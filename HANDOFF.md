@@ -27,6 +27,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/roller.js` | GM dice roller |
 | `src/viewer.js` | PDF viewer (user's own file, IndexedDB), text index, book setup |
 | `src/backup.js` | Campaign export and import |
+| `src/join.js`, `vendor/qrcode.js` | Join code for players (QR library is MIT, inlined) |
 | `src/gen.js`, `src/ask.js` | NPC generator; rules questions (GM and player) |
 | `src/boot.js` | Startup, Claude `db` sync, local-server mode, player actions |
 | `src/player.js` | Player page app (separate build target) |

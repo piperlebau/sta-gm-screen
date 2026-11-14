@@ -1,0 +1,10 @@
+// ---- join code for players (local table server only; QR made on this device by vendor/qrcode.js)
+function joinUI(){ const b = document.getElementById("joinBtn"); if(b) b.hidden = !(local && local.addrs && local.addrs.length); }
+function joinDlg(){
+  const addrs = (local && local.addrs) || [];
+  const card = u => { let svg = ""; try { const q = qrcode(0, "M"); q.addData(u); q.make(); svg = q.createSvgTag({cellSize: 6, margin: 4, scalable: true, alt: "QR code for " + u}); } catch(e) { svg = ""; }
+    return '<div class="joinCard">'+(svg ? '<div class="qr">'+svg+'</div>' : '')+'<p class="joinUrl">'+esc(u.replace(/^http:\/\//, ""))+'</p></div>'; };
+  openDlg("Join this table", '<p>Players on the same Wi-Fi scan the code with their phone camera, or type the address into their browser.</p>' + addrs.map(card).join("") +
+    (addrs.length > 1 ? '<p class="sub">This computer has more than one network address. Use the one on the same Wi-Fi as the players; it usually starts with 192.168.</p>' : ''), null, null, null);
+  $("#dlgCancel").textContent = "Close";
+}

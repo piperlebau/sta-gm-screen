@@ -147,7 +147,12 @@ dialog .trkBtns{margin-top:14px}
 .cardBtns{display:flex;gap:8px;flex-wrap:wrap}.cardBtns .btn{height:38px}
 .rosterBtn{display:none}
 #saveNote{padding:8px 4px 0;text-align:right}
-#bookSetup{text-align:right;font-size:13px;padding:0 4px}
+#bookSetup,#joinBtn{text-align:right;font-size:13px;padding:0 4px}
+#joinBtn[hidden]{display:none}
+.joinCard{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0}
+.qr{background:#fff;border-radius:8px;width:min(260px,70vw)}
+.qr svg{display:block;width:100%;height:auto}
+.joinUrl{font:500 28px var(--head);letter-spacing:.02em;margin:0}
 .bk{display:flex;align-items:center;gap:10px;padding:6px 0}.bk b{flex:1}
 #bkFiles{display:block;margin-top:8px;font-size:14px;color:var(--dim)}
 @media (max-width:760px){#saveNote,#bookSetup{flex:none;padding:0 8px;white-space:nowrap}}
@@ -371,6 +376,7 @@ SECTIONS.forEach(([s,label]) => { const b = document.createElement("button"); b.
 { const b = document.createElement("button"); b.className = "nav rosterBtn"; b.dataset.s = "__roster"; b.textContent = "Roster, notes"; rail.appendChild(b); }
 const fill = document.createElement("div"); fill.className = "railfill"; fill.setAttribute("aria-hidden","true"); rail.appendChild(fill);
 { const n = document.createElement("div"); n.id = "saveNote"; n.className = "sub"; rail.appendChild(n); }
+{ const b = document.createElement("button"); b.id = "joinBtn"; b.className = "lnk"; b.textContent = "Show join code"; b.hidden = true; rail.appendChild(b); }
 { const b = document.createElement("button"); b.id = "bookSetup"; b.className = "lnk"; b.textContent = "Rulebook files and backup"; rail.appendChild(b); }
 rail.addEventListener("click", ev => { const b = ev.target.closest(".nav"); if(!b) return;
   if(b.dataset.s === "__roster"){ document.body.classList.toggle("rv"); return; }

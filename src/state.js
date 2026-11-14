@@ -15,7 +15,7 @@ try { const s = JSON.parse(localStorage.getItem("sta.state") || "null"); if(s &&
 normalize(state);
 let local = null;
 let dbDoc = null, dbTimer = null, dbBusy = false, dbDirty = false, saveMode = "device";
-function setSaveNote(){ const n = $("#saveNote"); if(n && local){ n.textContent = (saveMode === "device" ? "Could not reach the table server. " : "Saved on this computer. ") + "Players join at " + (local.addrs && local.addrs.length ? local.addrs.join(" or ").replace(/http:\/\//g, "") : "this computer's network address") + (local.players != null ? " (" + local.players + " connected)" : ""); return; }
+function setSaveNote(){ if(typeof joinUI === "function") joinUI(); const n = $("#saveNote"); if(n && local){ n.textContent = (saveMode === "device" ? "Could not reach the table server. " : "Saved on this computer. ") + "Players join at " + (local.addrs && local.addrs.length ? local.addrs.join(" or ").replace(/http:\/\//g, "") : "this computer's network address") + (local.players != null ? " (" + local.players + " connected)" : ""); return; }
   if(n) n.textContent = saveMode === "cloud" ? "Campaign saved to your account" : saveMode === "pending" ? "Saving" : "Campaign saved on this device only"; }
 async function flush(){
   if(!dbDoc || dbBusy || !dbDirty) return;
