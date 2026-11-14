@@ -3,8 +3,25 @@ let tracks = cur().tracks;
 function saveTracks(){ cur().tracks = tracks; save(); }
 function marks(t){ if(!t.bt || t.size < 2) return []; const a = Math.ceil(t.size/2), b = a + Math.ceil((t.size-a)/2); return b > a && b <= t.size ? [a,b] : [a]; }
 const isC = t => t.kind === "consequence";
+const isK = t => t.kind === "challenge";
+function challengeHtml(t){
+  const next = t.tasks.findIndex(k => !k.done), done = t.tasks.filter(k => k.done).length;
+  const rows = t.tasks.map((k, i) => { const locked = t.linear && !k.done && i !== next; return '<div class="ktask'+(k.done ? ' done' : '')+(locked ? ' locked' : '')+'"><span class="kname">'+(t.linear ? (i + 1) + '. ' : '')+esc(k.name)+'</span><span class="sub">Difficulty '+esc(k.diff)+'</span><button class="btn" data-a="k" data-i="'+i+'" aria-pressed="'+(!!k.done)+'"'+(locked ? ' disabled' : '')+'>'+(k.done ? 'Done' : locked ? 'Locked' : 'Mark done')+'</button></div>'; }).join("");
+  let clock = "";
+  if(t.timed){ let bx = ""; for(let i = 1; i <= t.intervals; i++) bx += '<span class="bx'+(i <= t.used ? ' on' : '')+'"></span>'; for(let i = t.intervals + 1; i <= t.used; i++) bx += '<span class="bx on over"></span>';
+    clock = '<div class="boxes" role="img" aria-label="'+t.used+' of '+t.intervals+' used">'+bx+'<span class="sub">'+t.used+' of '+t.intervals+' '+esc(t.unit || "intervals")+' used</span></div>' +
+      '<div class="trkBtns"><button class="btn" data-a="att">Attempt (+'+t.per+')</button><button class="btn" data-a="save">Save time (−1)</button><button class="btn" data-a="comp">Complication (+1)</button></div><p class="sub" style="margin:0">Save time costs 2 Momentum after a success, or 2 Threat after a failure.</p>'; }
+  return '<div class="trk" data-t="'+t.id+'"><div class="trkHead"><b>'+esc(t.name)+'</b><span class="sub">Challenge, '+done+' of '+t.tasks.length+' key tasks'+(t.linear ? ', in order' : '')+'</span></div>' + rows + clock +
+    (t.alert ? '<div class="alert">'+esc(t.alert)+' <button class="lnk" data-a="fx">Challenge rules</button><button class="lnk" data-a="dismiss">Dismiss</button></div>' : '') +
+    '<div class="trkBtns"><button class="btn" data-a="edit">Edit</button><button class="btn" data-a="remove">Remove</button></div></div>';
+}
+function challengeCheck(t){
+  const all = t.tasks.length && t.tasks.every(k => k.done);
+  t.alert = all ? "Challenge complete." + (t.timed ? " " + t.used + " of " + t.intervals + " " + (t.unit || "intervals") + " used." : "") : t.timed && t.used >= t.intervals ? "Time is up: the consequence happens." : null;
+}
 function renderTracks(){
   $("#tracks").innerHTML = tracks.map(t => {
+    if(isK(t)) return challengeHtml(t);
     const m = marks(t), word = isC(t) ? "setback" : "breakthrough";
     let boxes = "";
     for(let i = 1; i <= t.size; i++) boxes += '<span class="bx'+(i<=t.done?' on':'')+(m.includes(i)?' bt':'')+'"></span>';
@@ -23,20 +40,33 @@ function advance(t, n){
   saveTracks(); renderTracks();
 }
 function editTrack(t){
-  const n = t || {name:"", kind:"task", size:12, diff:3, res:0, impact:4, bt:true};
-  openDlg(t ? "Edit track" : "Add extended task",
+  const n = t || {name:"", kind:"task", size:12, diff:3, res:0, impact:4, bt:true, tasks:[], linear:false, timed:false, intervals:6, unit:"minutes", per:2};
+  const taskText = (n.tasks || []).map(k => k.name + " | " + k.diff).join("\n");
+  openDlg(t ? "Edit track" : "Add a track",
     '<label for="fName">Name</label><input id="fName" type="text" value="'+esc(n.name)+'" placeholder="Defuse the mine">' +
-    '<label for="fKind">Kind</label><select id="fKind"><option value="task"'+(n.kind==="task"?" selected":"")+'>Extended task (players fill it)</option><option value="consequence"'+(n.kind==="consequence"?" selected":"")+'>Consequence (trouble fills it)</option></select>' +
-    field("fSize","Boxes on the track",n.size,1,40) + '<div id="fTaskOnly">'+field("fDiff","Difficulty",n.diff,0,6)+'</div>' + field("fRes","Resistance",n.res,0,6) +
-    '<div id="fConsOnly">'+field("fImpact","Impact per trigger",n.impact,1,8)+'</div>' +
-    '<label class="chk"><input id="fBt" type="checkbox"'+(n.bt?" checked":"")+'> Mark the halfway and three-quarter boxes</label>',
+    '<label for="fKind">Kind</label><select id="fKind"><option value="task"'+(n.kind==="task"?" selected":"")+'>Extended task (players fill it)</option><option value="consequence"'+(n.kind==="consequence"?" selected":"")+'>Consequence (trouble fills it)</option><option value="challenge"'+(n.kind==="challenge"?" selected":"")+'>Challenge (key tasks, optional time limit)</option></select>' +
+    '<div id="fTrackOnly">' + field("fSize","Boxes on the track",n.size||12,1,40) + '<div id="fTaskOnly">'+field("fDiff","Difficulty",n.diff ?? 3,0,6)+'</div>' + field("fRes","Resistance",n.res||0,0,6) +
+    '<div id="fConsOnly">'+field("fImpact","Impact per trigger",n.impact||4,1,8)+'</div>' +
+    '<label class="chk"><input id="fBt" type="checkbox"'+(n.bt?" checked":"")+'> Mark the halfway and three-quarter boxes</label></div>' +
+    '<div id="fChalOnly"><label for="fTasks">Key tasks, one per line, with the Difficulty after a bar</label><textarea id="fTasks" rows="4" placeholder="Bring the core to temperature | 2&#10;Inject fuel | 3&#10;Stabilise the reaction | 2">'+esc(taskText)+'</textarea>' +
+    '<label class="chk"><input id="fLin" type="checkbox"'+(n.linear?" checked":"")+'> Tasks must be done in order</label>' +
+    '<label class="chk"><input id="fTimed" type="checkbox"'+(n.timed?" checked":"")+'> Under time pressure</label>' +
+    '<div id="fTimeOnly"><div class="two"><span>'+field("fInt","Intervals available",n.intervals||6,1,40)+'</span><span><label for="fUnit">Each interval is</label><input id="fUnit" type="text" value="'+esc(n.unit||"minutes")+'" placeholder="minutes"></span></div>'+field("fPer","Intervals per attempt",n.per||2,1,10)+'</div></div>',
     t ? "Save" : "Add",
     () => {
-      const v = {name: $("#fName").value.trim() || "Extended task", kind: $("#fKind").value, size: Math.max(1, Math.min(40, num("fSize",12))), diff: num("fDiff",3), res: Math.max(0, num("fRes",0)), impact: num("fImpact",4), bt: $("#fBt").checked};
-      if(t){ Object.assign(t, v); t.done = Math.min(t.done, t.size); } else tracks.push(Object.assign({id: "t"+Date.now(), done: 0, alert: null}, v));
+      const kind = $("#fKind").value, name = $("#fName").value.trim();
+      if(kind === "challenge"){
+        const old = (t && t.tasks) || [], tasks = $("#fTasks").value.split("\n").map(l => l.trim()).filter(Boolean).slice(0, 12).map((l, i) => { const [nm, d] = l.split("|"); const k = {name: nm.trim() || "Task " + (i + 1), diff: Math.max(0, Math.min(9, parseInt(d, 10) || 2)), done: false}; const o = old.find(x => x.name === k.name); if(o) k.done = o.done; return k; });
+        const v = {name: name || "Challenge", kind, tasks: tasks.length ? tasks : [{name: "Key task", diff: 2, done: false}], linear: $("#fLin").checked, timed: $("#fTimed").checked, intervals: Math.max(1, Math.min(40, num("fInt",6))), unit: $("#fUnit").value.trim() || "intervals", per: Math.max(1, Math.min(10, num("fPer",2)))};
+        if(t) Object.assign(t, v); else tracks.push(t = Object.assign({id: "t"+Date.now(), used: 0, alert: null}, v));
+        challengeCheck(t);
+      } else {
+        const v = {name: name || "Extended task", kind, size: Math.max(1, Math.min(40, num("fSize",12))), diff: num("fDiff",3), res: Math.max(0, num("fRes",0)), impact: num("fImpact",4), bt: $("#fBt").checked};
+        if(t){ Object.assign(t, v); t.done = Math.min(t.done || 0, t.size); } else tracks.push(Object.assign({id: "t"+Date.now(), done: 0, alert: null}, v));
+      }
       saveTracks(); renderTracks();
     },
-    () => { const c = $("#fKind").value === "consequence"; $("#fTaskOnly").hidden = c; $("#fConsOnly").hidden = !c; });
+    () => { const k = $("#fKind").value, c = k === "consequence", ch = k === "challenge"; $("#fTrackOnly").hidden = ch; $("#fChalOnly").hidden = !ch; $("#fTaskOnly").hidden = c; $("#fConsOnly").hidden = !c; $("#fTimeOnly").hidden = !$("#fTimed").checked; });
 }
 function recordOn(t){
   const calc = () => isC(t)
@@ -54,12 +84,17 @@ $("#tracks").addEventListener("click", ev => {
   const b = ev.target.closest("[data-a]"); if(!b) return;
   const t = tracks.find(x => x.id === b.closest(".trk").dataset.t); if(!t) return;
   const a = b.dataset.a;
+  if(isK(t) && ["k", "att", "save", "comp"].includes(a)){
+    if(a === "k"){ const k = t.tasks[+b.dataset.i]; if(k) k.done = !k.done; }
+    else if(a === "att") t.used += t.per; else if(a === "save") t.used = Math.max(0, t.used - 1); else if(a === "comp") t.used += 1;
+    challengeCheck(t); saveTracks(); renderTracks(); return;
+  }
   if(a === "record") recordOn(t);
   else if(a === "plus") advance(t, 1);
   else if(a === "minus"){ t.done = Math.max(0, t.done - 1); t.alert = null; saveTracks(); renderTracks(); }
   else if(a === "edit") editTrack(t);
   else if(a === "dismiss"){ t.alert = null; saveTracks(); renderTracks(); }
-  else if(a === "fx") openDetail(isC(t) ? "extended-consequences" : "gm-extended-tasks");
+  else if(a === "fx") openDetail(isK(t) ? "challenge-structures" : isC(t) ? "extended-consequences" : "gm-extended-tasks");
   else if(a === "remove"){
     if(b.dataset.sure){ tracks = tracks.filter(x => x !== t); saveTracks(); renderTracks(); }
     else { b.dataset.sure = "1"; b.textContent = "Tap again to remove"; }

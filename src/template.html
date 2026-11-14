@@ -93,6 +93,12 @@ mark{background:var(--apricot);color:var(--bg);border-radius:2px;padding:0 1px}
 .bx.bt.on{background:var(--apricot)}
 .alert{background:#4A3320;color:#FFE2C2;border-radius:8px;padding:2px 10px}
 .trkBtns{display:flex;gap:8px;flex-wrap:wrap}
+.ktask{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center}
+.ktask .btn{height:38px}
+.ktask.done .kname{text-decoration:line-through;color:var(--dim)}
+.ktask.done .btn{background:var(--sky);color:var(--bg)}
+.ktask.locked{opacity:.55}
+.bx.over{background:#FF8A6B;border-color:#FF8A6B}
 dialog{background:#0F1626;color:var(--ink);border:2px solid var(--sky);border-radius:16px;padding:18px 20px;width:min(460px,calc(100% - 24px))}
 dialog::backdrop{background:rgba(8,12,22,.7)}
 dialog h2{font:500 26px var(--head);letter-spacing:.02em;margin:0 0 10px}
@@ -177,6 +183,8 @@ dialog .trkBtns{margin-top:14px}
 .tab .sub{font-weight:400;margin-left:6px}
 .card.away{opacity:.8}
 #tracks{flex:1;min-width:0}
+.srow:has(#tracks){align-items:flex-start}
+.srow:has(#tracks) .rl{padding-top:12px}
 .grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 14px;margin:0 0 10px}
 .grid6.form label{margin:6px 0 2px!important;font-size:13px}
 .sb{font-size:15px!important;margin:0 0 6px!important}
@@ -251,7 +259,7 @@ dialog .trkBtns{margin-top:14px}
 <div class="srow"><span class="rl">Traits</span><div id="traits"></div><form id="traitForm"><label class="sr" for="traitIn">New trait</label><input id="traitIn" type="text" placeholder="Add a trait"><button class="btn">Add</button></form></div>
 <div class="srow"><span class="rl">Turns</span><div id="turns"></div></div>
 <div class="srow"><span class="rl">Rolls</span><div id="logRow"></div></div>
-<div class="srow"><span class="rl">Tracks</span><button class="btn" id="addTrack">Add extended task</button><div id="tracks"></div></div>
+<div class="srow"><span class="rl">Tracks</span><button class="btn" id="addTrack">Add a track or challenge</button><div id="tracks"></div></div>
 </div></section>
 </div>
 </div>
