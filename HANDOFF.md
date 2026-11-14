@@ -24,7 +24,8 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/roster.js` | Characters, hits, sheets, scenes, turns, notes panel |
 | `src/ships.js` | Starship cards, damage, ship editor |
 | `src/tracker.js` | Extended task and consequence tracks |
-| `src/roller.js` | GM dice roller |
+| `src/roller.js` | GM dice roller, scene traits in Difficulty |
+| `src/attack.js` | Attack flow (uses the roller, then hitDlg) |
 | `src/viewer.js` | PDF viewer (user's own file, IndexedDB), text index, book setup |
 | `src/backup.js` | Campaign export and import |
 | `src/log.js` | Roll log |

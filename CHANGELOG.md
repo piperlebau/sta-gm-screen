@@ -9,6 +9,12 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-13 Task 8: attack flow (Claude Opus 5.5)
+- Changed: new src/attack.js; Attack button on every character card. Dialog: attacker, weapon (the attacker's own attacks, or the full weapons table for characters with none), target, Stun or Deadly (limited by the weapon), and an optional opposed task with "Roll for the target" (Daring or Control + Security, two dice, no focus assumed). It then opens the normal roller set to Daring + Security, Difficulty 1 (melee) or Control + Security, Difficulty 2 (ranged), or the defender's successes. On a hit it offers extra severity (2 Momentum each, 1 if Intense, at most +2), warns once about leftover Momentum, logs the attack, and opens the existing "Take a hit" dialog on the target with severity, type and name filled in. Deadly adds 1 Threat for the crew, costs 1 Threat for NPCs. roller.js: hooks for the attack box and the Deadly cost.
+- Tested: feature_test.py: PC ranged Stun attack on a Minor NPC (Difficulty 2, target 13, severity 4, NPC defeated, no Threat change, logged); NPC Deadly Intense attack on a PC (Threat 3 to 2, +2 severity for 2 Momentum, severity 6, avoided with 6 Stress, undo reverses it); opposed attack with a defender roll and a miss that reports the defender's Momentum.
+- Not tested: real play.
+- Not covered: ship-to-ship attacks (use the existing Take damage button on ship cards), Piercing personal weapons ignoring Protection, the defender's counterattack (apply it as a separate attack), Disarm and other combat spends.
+
 ## 2026-11-13 Task 10: scene traits in the roller (Claude Opus 5.5)
 - Changed: src/roller.js. When the scene has traits, the GM roller lists them, each set to No effect, Makes it harder, or Makes it easier. Each counts its potency (Smoke 2 harder = +2). The final Difficulty is shown in the cost line, never goes below 0, and is used for the result and the log.
 - Tested: feature_test.py: two traits listed; Smoke 2 harder plus Good light easier on base 1 gives Difficulty 2; the roll result uses it; all easier gives 0, not negative.

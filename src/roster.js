@@ -30,7 +30,7 @@ function cardHtml(c){
     (usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : '') +
     '<div class="chips">'+(c.defeated?'<span class="chip bad">Defeated</span>':'')+(fat?'<span class="chip bad">Fatigued</span>':'')+(c.kind==="notable"&&c.avoided?'<span class="chip">Avoid used this scene</span>':'') +
     c.injuries.map((j,i) => '<button class="chip bad" data-c="inj'+i+'" aria-label="Remove injury '+esc(j.name)+'">'+esc(j.name)+' ('+esc(j.type)+' '+esc(j.sev)+') ×</button>').join("")+'</div>' +
-    '<div class="cardBtns"><button class="btn" data-c="roll">Roll</button><button class="btn" data-c="hit">Take a hit</button>'+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+(c.defeated?'<button class="btn" data-c="revive">Back up</button>':'')+'</div></div>';
+    '<div class="cardBtns"><button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Take a hit</button>'+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+(c.defeated?'<button class="btn" data-c="revive">Back up</button>':'')+'</div></div>';
 }
 function renderRoster(){
   const here = state.chars.filter(c => c.sceneId === cur().id), away = state.chars.filter(c => c.sceneId !== cur().id);
@@ -47,6 +47,7 @@ $("#roster").addEventListener("click", ev => {
   if(isShip(c) && a !== "open" && a !== "move" && a !== "roll" && a !== "here"){ shipAction(c, a); return; }
   if(a === "open") return openSheet(c);
   if(a === "hit") return hitDlg(c);
+  if(a === "attack") return attackDlg(c);
   if(a === "roll") return openRoll(c);
   if(a === "move") return moveDlg(c);
   if(a === "here"){ c.sceneId = cur().id; c.acted = false; save(); renderRoster(); return; }

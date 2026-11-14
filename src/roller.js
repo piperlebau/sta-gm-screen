@@ -75,6 +75,7 @@ function rollShow(){
   if(mom) h += s.side === "gm" ? '<button type="button" class="btn pri" data-r="bank">Add '+mom+' to Threat</button>' : '<label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="'+mom+'" value="'+mom+'"><button type="button" class="btn pri" data-r="bank">Save to pool</button>';
   if(!s.manual) h += '<button type="button" class="btn" data-r="reroll">Re-roll selected dice</button>';
   h += '<button type="button" class="btn" data-r="spends">Momentum spends</button></div><p class="sub" id="rNote">'+(s.manual ? "" : "Tap dice to select them for a re-roll (Determination, talents, or Aim).")+'</p>';
+  if(roll.attack){ const box = attackBox(ok, mom, s.diff - total); h = h.replace('<div class="trkBtns">', box + '<div class="trkBtns">'); }
   $("#rResult").innerHTML = h;
 }
 $("#dlgBody").addEventListener("click", ev => {
@@ -92,6 +93,7 @@ $("#dlgBody").addEventListener("click", ev => {
     }
     if(!roll.applied){
       state.momentum -= s.useM; state.threat = Math.max(0, state.threat + s.addT - s.spendT);
+      if(roll.attack && roll.attack.deadly) state.threat = s.side === "gm" ? Math.max(0, state.threat - 1) : state.threat + 1;
       const c = rollWho(); if(s.po && c){ c.det = Math.max(0, c.det - 1); }
       roll.applied = true; save(); pools(); renderRoster();
     }
