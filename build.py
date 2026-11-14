@@ -58,7 +58,7 @@ for e in data:
     while e["id"] in ids: e["id"] += "-x"
     ids.add(e["id"])
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "ships.js", "roller.js", "gen.js", "ask.js", "boot.js"])
+app = "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "gen.js", "ask.js", "boot.js"])
 html = (root / "src/template.html").read_text().replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
 (root / "dist/index.html").write_text(html)
@@ -90,6 +90,7 @@ t = t[:i] + '<div id="side"><section class="panel" id="mePanel"><h2 class="strip
 i = t.index('<section class="panel" id="scene">'); j = t.index('</div></section>', i) + len('</div></section>')
 t = t[:i] + '<section class="panel" id="scene"><div class="cap" aria-hidden="true"></div><div id="sceneBody"><div id="sceneHead"><h2>Scene</h2><b id="pScene"></b><span class="sub" id="pConn" aria-live="polite"></span></div><div class="srow"><span class="rl">Traits</span><div id="traits"></div></div><div class="srow"><span class="rl">Turns</span><div id="turns"></div></div></div></section>' + t[j:]
 t = swap(t, '<button class="btn" id="askBtn">Ask</button>', '<button class="btn" id="pAsk">Ask</button>')
+t = swap(t, '<button class="btn" id="undoBtn" disabled title="Undo the last change (Ctrl+Z)">Undo</button>\n', '')
 t = swap(t, 'const SECTIONS = [["tasks","Tasks"],["conflict","Conflict"],["starships","Starships"],["gear","Gear"],["npcs","NPCs"],["species","Species"],["talents","Talents"],["gm","Gamemaster"]];', 'const SECTIONS = [["turn","My turn"],["tasks","Tasks"],["conflict","Conflict"],["starships","Starships"],["gear","Gear"],["species","Species"],["talents","Talents"]];')
 t = swap(t, 'let section = "tasks", tokens = [];', 'let section = "turn", tokens = [];')
 t = swap(t, 'b.textContent = "Roster, notes";', 'b.textContent = "My character";')

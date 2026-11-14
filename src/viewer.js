@@ -135,6 +135,7 @@ async function setupDlg(){
     '<div id="bkList"></div>' +
     '<label class="btn pri" for="bkFiles" style="display:inline-flex;align-items:center;margin-top:12px;cursor:pointer;color:var(--bg)">Choose PDF files</label><input id="bkFiles" type="file" accept="application/pdf,.pdf" multiple>' +
     '<label class="chk"><input id="bkSide" type="checkbox"> Always open the rulebook page next to a rule when I tap it</label>' +
+    '<p class="sub" style="margin-top:12px"><button type="button" class="lnk" data-bk="open" style="padding:0">Back up, move, or import your campaign</button></p>' +
     '<p id="bkMsg" class="alert" hidden></p><p class="sub">The files stay in this browser on this device. They are not uploaded or stored with the page. Each device needs this done once.</p>', null, null, null);
   $("#dlgCancel").textContent = "Done";
   $("#bkSide").checked = sideBook();

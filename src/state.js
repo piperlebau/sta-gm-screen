@@ -23,8 +23,19 @@ async function flush(){
   try { await dbDoc.set(JSON.parse(JSON.stringify(state))); saveMode = "cloud"; } catch(e) { saveMode = "device"; }
   dbBusy = false; setSaveNote(); if(dbDirty) flush();
 }
-function save(){
+// undo: the last 20 saved states, with bursts (typing, quick taps) merged into one step
+let undoStack = [], lastSaved = null, lastPush = 0, lastEl = null;
+const snap = () => { const c = Object.assign({}, state); delete c.updated; return JSON.stringify(c); };
+function undoUI(){ const b = document.getElementById("undoBtn"); if(b) b.disabled = !undoStack.length; }
+function save(noHist){
   state.updated = Date.now();
+  const now = snap();
+  if(!noHist && lastSaved !== null && lastSaved !== now){
+    const t = Date.now(), el = document.activeElement, typing = el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|search|number)$/.test(el.type))) && !(document.getElementById("dlg") || {}).open;
+    if(!(typing && el === lastEl && t - lastPush < 2500) || !undoStack.length){ undoStack.push(lastSaved); if(undoStack.length > 20) undoStack.shift(); }
+    lastPush = t; lastEl = typing ? el : null;
+  }
+  lastSaved = now; undoUI();
   try { localStorage.setItem("sta.state", JSON.stringify(state)); } catch(e) {}
   if(dbDoc){ dbDirty = true; saveMode = "pending"; setSaveNote(); clearTimeout(dbTimer); dbTimer = setTimeout(flush, local ? 250 : 1200); }
 }
@@ -55,3 +66,13 @@ function showDrawer(title, body, foot){
   $("#dtitle").textContent = title; $("#dbody").innerHTML = body; const pm = /page (\d+)/.exec(foot || ""); $("#dfoot").textContent = foot ? "Open " + foot : ""; $("#dfoot").dataset.page = pm ? pm[1] : ""; $("#dfoot").dataset.book = "core"; $("#dfoot").hidden = !foot;
   $("#detail").classList.add("open"); $("#dclose").focus();
 }
+
+function doUndo(){
+  if(!undoStack.length) return;
+  state = Object.assign(blank(), JSON.parse(undoStack.pop())); normalize(state);
+  lastSaved = snap(); lastPush = 0; save(true); redraw();
+  const b = $("#undoBtn"); if(b){ b.textContent = "Undone"; setTimeout(() => { b.textContent = "Undo"; }, 1200); }
+}
+document.addEventListener("keydown", ev => {
+  if((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && ev.key.toLowerCase() === "z" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !$("#dlg").open){ ev.preventDefault(); doUndo(); }
+});

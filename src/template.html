@@ -80,6 +80,7 @@ mark{background:var(--apricot);color:var(--bg);border-radius:2px;padding:0 1px}
 .sub{color:var(--dim);font-size:13px}
 .btn{height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--line);white-space:nowrap}
 .btn.pri{background:var(--sky);color:var(--bg);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
 .lnk{border:0;background:transparent;color:var(--sky);text-decoration:underline;min-height:44px;padding:0 6px}
 #tracks{display:flex;gap:12px;overflow-x:auto;scrollbar-color:var(--line) transparent}
 .trk{flex:0 0 min(430px,100%);background:var(--band);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
@@ -216,6 +217,7 @@ dialog .trkBtns{margin-top:14px}
 <div id="top">
 <label class="sr" for="q">Search rules</label>
 <input id="q" type="search" placeholder="Search, or type a question and press Enter" autocomplete="off">
+<button class="btn" id="undoBtn" disabled title="Undo the last change (Ctrl+Z)">Undo</button>
 <button class="btn" id="askBtn">Ask</button>
 <button class="btn pri" id="rollBtn">Roll</button>
 <div class="grow"></div>
@@ -369,7 +371,7 @@ SECTIONS.forEach(([s,label]) => { const b = document.createElement("button"); b.
 { const b = document.createElement("button"); b.className = "nav rosterBtn"; b.dataset.s = "__roster"; b.textContent = "Roster, notes"; rail.appendChild(b); }
 const fill = document.createElement("div"); fill.className = "railfill"; fill.setAttribute("aria-hidden","true"); rail.appendChild(fill);
 { const n = document.createElement("div"); n.id = "saveNote"; n.className = "sub"; rail.appendChild(n); }
-{ const b = document.createElement("button"); b.id = "bookSetup"; b.className = "lnk"; b.textContent = "Rulebook files"; rail.appendChild(b); }
+{ const b = document.createElement("button"); b.id = "bookSetup"; b.className = "lnk"; b.textContent = "Rulebook files and backup"; rail.appendChild(b); }
 rail.addEventListener("click", ev => { const b = ev.target.closest(".nav"); if(!b) return;
   if(b.dataset.s === "__roster"){ document.body.classList.toggle("rv"); return; }
   if(b.dataset.s === "__book"){ showPdf(null); return; }

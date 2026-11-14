@@ -12,6 +12,7 @@ cd /home/claude/gm-screen
 python3 build.py data        # writes dist/index.html, local/public/index.html, local/public/player.html
 python3 tools/smoke.py       # must print ALL OK before publishing or zipping
 python3 tools/privacy_test.py  # must print PRIVACY OK
+python3 tools/feature_test.py  # checks for features added after the baseline; must print FEATURES OK
 ```
 Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `sta-gm-screen/` and zip. Never include `campaign.json`.
 
@@ -25,6 +26,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/tracker.js` | Extended task and consequence tracks |
 | `src/roller.js` | GM dice roller |
 | `src/viewer.js` | PDF viewer (user's own file, IndexedDB), text index, book setup |
+| `src/backup.js` | Campaign export and import |
 | `src/gen.js`, `src/ask.js` | NPC generator; rules questions (GM and player) |
 | `src/boot.js` | Startup, Claude `db` sync, local-server mode, player actions |
 | `src/player.js` | Player page app (separate build target) |
@@ -48,7 +50,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 ## Working agreement (so the work can be reviewed later)
 - The project is a git repository. The baseline tag is `baseline-nov13`. **Commit after every task** with a plain message; do not rewrite history or move the tag.
 - After every task, add an entry to `CHANGELOG.md` (format is at the top of that file).
-- Before calling a task done: `python3 build.py data && python3 tools/smoke.py && python3 tools/privacy_test.py` must all pass. Do not edit the tests to make them pass; if a test is wrong, say so in the changelog.
+- Before calling a task done: `python3 build.py data && python3 tools/smoke.py && python3 tools/privacy_test.py && python3 tools/feature_test.py` must all pass. Do not edit the tests to make them pass; if a test is wrong, say so in the changelog.
 - A reviewer will follow `REVIEW.md`.
 
 ## Task queue, in suggested order

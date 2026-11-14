@@ -9,5 +9,12 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-13 Tasks 2 and 3: campaign export and import, undo (Claude Opus 5.5)
+- Committed together because both change save() and the boot sequence.
+- Changed: new src/backup.js (export to file in local mode, copy to clipboard on the hosted page, import from file or paste with a confirm step). Undo in src/state.js: last 20 states; typing in one box merges into one step, every other action is its own step; Undo button in the top bar and Ctrl+Z (ignored while typing or in a dialog). boot.js: adopt() split into redraw() and adopt(), which resets history on load. Rail link renamed "Rulebook files and backup". Undo button removed from the player page by build.py.
+- Tested: tools/feature_test.py (new): undo steps, Ctrl+Z, typing merge, persistence after reload, bad import rejected, import by paste and by file, undo reverses an import, hosted page offers copy only, local mode downloads a file. Smoke and privacy tests pass.
+- Not tested: clipboard copy on the hosted page (sandbox may refuse; falls back to selecting the text); download on Windows Edge/Chrome.
+- Notes: undo history is in memory only and is cleared on reload. Player actions in local mode are undoable from the GM screen like any other change.
+
 ## 2026-11-13 Baseline (Claude Fable 5.2)
 - State of the project as described in HANDOFF.md. Tag: baseline-nov13.

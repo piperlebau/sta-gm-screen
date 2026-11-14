@@ -1,5 +1,7 @@
 // ---- boot
-function adopt(){ normalize(state); tracks = cur().tracks; pools(); renderRoster(); renderScene(); renderTracks(); }
+function redraw(){ normalize(state); tracks = cur().tracks; pools(); renderRoster(); renderScene(); renderTracks(); }
+function adopt(){ redraw(); undoStack = []; lastSaved = snap(); undoUI(); }
+$("#undoBtn").onclick = doUndo;
 adopt(); setSaveNote();
 setTimeout(() => { ["core", "species"].forEach(k => getTextCached(k).catch(() => {})); }, 800);
 (async () => {
