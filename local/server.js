@@ -1,0 +1,117 @@
+// STA 2e GM Screen: local table server. No dependencies; needs Node.js 18 or newer.
+// The computer running this is the GM. Every other device on the network gets the player view.
+const http = require("http"), fs = require("fs"), path = require("path"), os = require("os");
+const PORT = parseInt(process.env.PORT || "8080", 10);
+const PUB = path.join(__dirname, "public"), SAVE = path.join(__dirname, "campaign.json");
+let cfg = {}; try { cfg = JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8")); } catch (e) { cfg = {}; }
+const API_KEY = process.env.ANTHROPIC_API_KEY || cfg.anthropicApiKey || "", MODEL = process.env.CLAUDE_MODEL || cfg.claudeModel || "claude-sonnet-5-5";
+// A model running on this computer (Ollama, LM Studio, llama.cpp). Used in preference to the API key when set.
+const LLM_MODEL = process.env.LLM_MODEL || cfg.localModel || "", LLM_URL = (process.env.LLM_URL || cfg.localUrl || "http://127.0.0.1:11434").replace(/\/+$/, "");
+const LLM_CTX = parseInt(process.env.LLM_CTX || cfg.localContext || "16384", 10);
+// Claude Code on this computer, signed in with the GM's own Claude account. Runs once per question: claude -p
+const USE_CLAUDE = /^(1|true|yes)$/i.test(String(process.env.USE_CLAUDE_CODE || cfg.useClaudeCode || "")), CLAUDE_CMD = process.env.CLAUDE_CMD || cfg.claudeCommand || "claude", CLAUDE_CLI_MODEL = cfg.claudeCodeModel || "";
+function claudeCode(prompt) {
+  return new Promise((resolve, reject) => {
+    const cwd = path.join(os.tmpdir(), "sta-gm-screen-claude"); try { fs.mkdirSync(cwd, {recursive: true}); } catch (e) {}
+    const args = ["-p", '"Follow the instructions given on standard input exactly. Reply with only the JSON object they ask for."'].concat(CLAUDE_CLI_MODEL ? ["--model", CLAUDE_CLI_MODEL] : []);
+    let out = "", err = "", done = false;
+    const child = require("child_process").spawn(CLAUDE_CMD, args, {cwd, shell: true, windowsHide: true});
+    const timer = setTimeout(() => { if (!done) { done = true; try { child.kill(); } catch (e) {} reject(new Error("Claude Code took too long to answer")); } }, 180000);
+    child.stdout.on("data", d => out += d); child.stderr.on("data", d => err += d);
+    child.on("error", e => { if (!done) { done = true; clearTimeout(timer); reject(new Error("Claude Code could not be started: " + e.message)); } });
+    child.on("close", code => { if (done) return; done = true; clearTimeout(timer); if (code !== 0 || !out.trim()) reject(new Error((err || out || "Claude Code exited with code " + code).trim().slice(0, 400))); else resolve(out.trim()); });
+    child.stdin.on("error", () => {}); child.stdin.write(prompt); child.stdin.end();
+  });
+}
+async function localModel(prompt) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 300000);
+  try {
+    const openai = /\/v1$/.test(LLM_URL);   // LM Studio and llama.cpp speak the OpenAI style; Ollama has its own
+    const r = await fetch(LLM_URL + (openai ? "/chat/completions" : "/api/chat"), {method: "POST", signal: ctl.signal, headers: {"content-type": "application/json"},
+      body: JSON.stringify(openai ? {model: LLM_MODEL, stream: false, temperature: 0.2, messages: [{role: "user", content: prompt}]}
+                                  : {model: LLM_MODEL, stream: false, format: "json", options: {num_ctx: LLM_CTX, temperature: 0.2}, messages: [{role: "user", content: prompt}]})});
+    const d = await r.json(); if (!r.ok) throw new Error((d && (d.error && (d.error.message || d.error))) || "local model request failed");
+    const text = openai ? (((d.choices || [])[0] || {}).message || {}).content : (d.message || {}).content;
+    return String(text || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  } finally { clearTimeout(timer); }
+}
+const TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json"};
+
+let state = null;
+try { state = JSON.parse(fs.readFileSync(SAVE, "utf8")); } catch (e) { state = null; }
+let saveTimer = null;
+function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { fs.writeFile(SAVE + ".tmp", JSON.stringify(state), err => { if (!err) fs.rename(SAVE + ".tmp", SAVE, () => {}); }); }, 300); }
+
+const isGM = req => { const a = req.socket.remoteAddress || ""; return a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1"; };
+const addrs = () => Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === "IPv4" && !i.internal).map(i => "http://" + i.address + ":" + PORT);
+const crew = c => c && (c.kind === "pc" || c.kind === "support");
+
+// What a player is allowed to see: pools, their own character, and their scene's name, traits and turn order.
+function publicView(charId) {
+  const s = state || {}, chars = s.chars || [], scenes = s.scenes || [];
+  const me = chars.find(c => c.id === charId && crew(c)) || null;
+  const sc = (me && scenes.find(x => x.id === me.sceneId)) || scenes[s.active || 0] || scenes[0] || null;
+  return {
+    momentum: s.momentum || 0, threat: s.threat || 0, me,
+    pcs: chars.filter(crew).map(c => ({id: c.id, name: c.name})),
+    scene: sc ? {name: sc.name || "", round: sc.round || 1, traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
+      turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !(c.kind === "ship" && c.side !== "gm")).map(c => ({name: c.name, acted: !!c.acted, crew: crew(c)}))} : null
+  };
+}
+
+const gms = new Set(), players = new Set();
+const sse = (res, event, data) => { try { res.write("event: " + event + "\ndata: " + JSON.stringify(data) + "\n\n"); } catch (e) {} };
+function broadcast() { for (const p of players) sse(p.res, "state", publicView(p.char)); }
+setInterval(() => { for (const g of gms) { try { g.write(": ping\n\n"); } catch (e) {} } for (const p of players) { try { p.res.write(": ping\n\n"); } catch (e) {} } }, 20000);
+
+function body(req, max) {
+  return new Promise((resolve, reject) => { let n = 0; const parts = []; req.on("data", c => { n += c.length; if (n > max) { reject(new Error("too large")); req.destroy(); } else parts.push(c); }); req.on("end", () => { try { resolve(JSON.parse(Buffer.concat(parts).toString("utf8") || "{}")); } catch (e) { reject(e); } }); req.on("error", reject); });
+}
+const json = (res, code, obj) => { res.writeHead(code, {"Content-Type": "application/json", "Cache-Control": "no-store"}); res.end(JSON.stringify(obj)); };
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, "http://x"), gm = isGM(req), p = url.pathname;
+  try {
+    if (p === "/api/whoami") return json(res, 200, {role: gm ? "gm" : "player", addrs: addrs(), ai: gm && !!(USE_CLAUDE || LLM_MODEL || API_KEY), aiKind: USE_CLAUDE ? "claude" : LLM_MODEL ? "local" : API_KEY ? "api" : ""});
+    if (p === "/api/events") {
+      res.writeHead(200, {"Content-Type": "text/event-stream", "Cache-Control": "no-store", "Connection": "keep-alive", "X-Accel-Buffering": "no"}); res.write("retry: 3000\n\n");
+      if (gm) { gms.add(res); req.on("close", () => gms.delete(res)); sse(res, "hello", {players: players.size}); }
+      else { const me = {res, char: url.searchParams.get("char") || "", cid: url.searchParams.get("cid") || ""}; players.add(me); req.on("close", () => { players.delete(me); for (const g of gms) sse(g, "players", {players: players.size}); }); sse(res, "state", publicView(me.char)); for (const g of gms) sse(g, "players", {players: players.size}); }
+      return;
+    }
+    if (p === "/api/state" && req.method === "GET") { if (!gm) return json(res, 403, {error: "gm only"}); return json(res, 200, {state}); }
+    if (p === "/api/state" && req.method === "PUT") { if (!gm) return json(res, 403, {error: "gm only"}); const b = await body(req, 8e6); if (!b || b.v !== 1) return json(res, 400, {error: "bad state"}); state = b; persist(); broadcast(); return json(res, 200, {ok: true}); }
+    if (p === "/api/action" && req.method === "POST") {
+      const a = await body(req, 2e4);
+      if (!gms.size) return json(res, 503, {error: "gm screen not open"});
+      for (const g of gms) sse(g, "action", a);
+      return json(res, 202, {ok: true});
+    }
+    if (p === "/api/reply" && req.method === "POST") {
+      if (!gm) return json(res, 403, {error: "gm only"});
+      const b = await body(req, 2e5); let sent = 0;
+      for (const pl of players) if (pl.cid && pl.cid === b.cid) { sse(pl.res, "answer", b); sent++; }
+      return json(res, 200, {sent});
+    }
+    if (p === "/api/sample" && req.method === "POST") {
+      if (!gm) return json(res, 403, {error: "gm only"}); if (!API_KEY && !LLM_MODEL && !USE_CLAUDE) return json(res, 501, {error: "no model set up"});
+      const b = await body(req, 4e5);
+      if (USE_CLAUDE) { try { return json(res, 200, {text: await claudeCode(String(b.prompt || ""))}); } catch (e) { console.error("Ask failed: " + (e && e.message || e)); return json(res, 502, {error: String(e && e.message || e)}); } }
+      if (LLM_MODEL) { try { return json(res, 200, {text: await localModel(String(b.prompt || ""))}); } catch (e) { return json(res, 502, {error: String(e && e.message || e)}); } }
+      const r = await fetch("https://api.anthropic.com/v1/messages", {method: "POST", headers: {"content-type": "application/json", "x-api-key": API_KEY, "anthropic-version": "2023-06-01"}, body: JSON.stringify({model: MODEL, max_tokens: 2000, messages: [{role: "user", content: String(b.prompt || "")}]})});
+      const d = await r.json(); if (!r.ok) return json(res, 502, {error: (d && d.error && d.error.message) || "request failed"});
+      return json(res, 200, {text: (d.content || []).filter(x => x.type === "text").map(x => x.text).join("")});
+    }
+    if (req.method !== "GET") return json(res, 405, {error: "method"});
+    let file = p === "/" ? (gm ? "index.html" : "player.html") : p.slice(1);
+    if (!gm && file === "index.html") file = "player.html";
+    if (!/^[a-z0-9.\-]+$/i.test(file) || !TYPES[path.extname(file)]) { res.writeHead(404); return res.end("Not found"); }
+    fs.readFile(path.join(PUB, file), (err, data) => { if (err) { res.writeHead(404); return res.end("Not found"); } res.writeHead(200, {"Content-Type": TYPES[path.extname(file)], "Cache-Control": "no-cache"}); res.end(data); });
+  } catch (e) { try { json(res, 400, {error: "bad request"}); } catch (e2) {} }
+});
+server.listen(PORT, "0.0.0.0", () => {
+  console.log("\nSTA 2e GM Screen is running.\n\n  GM screen (this computer):  http://localhost:" + PORT + "\n");
+  const a = addrs(); if (a.length) { console.log("  Players, on the same Wi-Fi, open:"); a.forEach(x => console.log("    " + x)); } else console.log("  No network address found. Connect to Wi-Fi and restart.");
+  console.log("\n  AI features (Ask, NPC generator): " + (USE_CLAUDE ? "on, using Claude Code with your Claude account" : LLM_MODEL ? "on, using local model " + LLM_MODEL + " at " + LLM_URL : API_KEY ? "on, using your API key" : "off (set localModel in config.json)") + "\n  Campaign file: " + SAVE + "\n\nLeave this window open while you play. Close it to stop.\n");
+});
+server.on("error", e => { console.error(e.code === "EADDRINUSE" ? "Port " + PORT + " is already in use. Close the other copy, or set PORT to another number." : String(e)); process.exit(1); });

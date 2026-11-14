@@ -1,0 +1,699 @@
+[
+ {
+  "id": "ktarian",
+  "name": "Ktarian",
+  "page": 68,
+  "summary": "Tough, single-minded Federation people from Ktaris, who combine two native species' traits and refuse to act without a clear advantage.",
+  "trait": "Ktarian",
+  "attributes": "+1 Control, +1 Reason, and either +1 Presence or +1 Fitness",
+  "ability": {
+   "name": "Deep Determination",
+   "text": "Once per mission, when you succeed at a task where you could have spent Determination but did not, you may spend 3 Momentum to gain 1 Determination."
+  },
+  "talents": [
+   {
+    "name": "From a Place of Strength",
+    "text": "Once per scene, when you attempt a task, choose one trait currently helping you on it and raise that trait's Potency by 1 for the duration of that task."
+   },
+   {
+    "name": "Relentless",
+    "text": "Whenever you gain or spend Determination, you recover 2 Stress."
+   }
+  ]
+ },
+ {
+  "id": "kwejian",
+  "name": "Kwejian",
+  "page": 70,
+  "summary": "Human-like refugees from a lost world, spiritually attuned to nature; some can empathically communicate with and influence plants and animals.",
+  "trait": "Kwejian",
+  "attributes": "+1 Daring, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Natural Balance",
+   "text": "You may take the Empathy talent (core rulebook, p.155). Also, when you attempt a task to understand the nature or behavior of an alien life-form, you may reroll 1d20."
+  },
+  "talents": [
+   {
+    "name": "Bait for the Carrion Reaver",
+    "text": "Once a scene wraps up, you can take up to 3 Momentum from the group pool and remove an equal amount of Threat."
+   },
+   {
+    "name": "Natural Bond",
+    "text": "Requires the Empathy talent. Make a Presence + Command task to project emotions and influence an animal's behavior; the gamemaster sets Difficulty by complexity and cooperation. Plants can be influenced similarly."
+   }
+  ]
+ },
+ {
+  "id": "kzinti",
+  "name": "Kzinti",
+  "page": 72,
+  "summary": "Tall, powerful feline carnivores from a militaristic, patriarchal culture, feared as hunters, raiders and privateers.",
+  "trait": "Kzinti",
+  "attributes": "+1 Daring, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Feline Predator",
+   "text": "You have retractable claws, so unarmed attacks may inflict Stun or Deadly Injuries. Your maximum Stress increases by 2, and on a Fitness test you may suffer 1 Stress to reroll 1d20."
+  },
+  "talents": [
+   {
+    "name": "Kzinti Telepath",
+    "text": "Works like the Telepathy talent (core rulebook, p.156), but each mind-reading costs you 1 Stress. An enemy you read may suffer 2 Stress (NPCs spend 2 Threat) to force you out."
+   },
+   {
+    "name": "Predatory Posture",
+    "text": "Add 2 Threat to adopt a menacing stance for a scene. Then you may reroll 1d20 on tasks to threaten, coerce or intimidate, and your Deadly Attacks add 0 Threat."
+   }
+  ],
+  "notes": "Rulebook advises a Session 0 discussion of Kzinti patriarchal society."
+ },
+ {
+  "id": "lanthanite",
+  "name": "Lanthanite",
+  "page": 74,
+  "summary": "Human-looking people who appear to be immortal, having lived for millennia and gathered odd habits, knowledge and keepsakes.",
+  "trait": "Lanthanite",
+  "attributes": "+1 Control, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Lived Nearly Forever",
+   "text": "Up to twice per adventure, you may declare you have experience in a particular field and gain an extra focus for the rest of the adventure."
+  },
+  "talents": [
+   {
+    "name": "Ancient Expertise",
+    "text": "Choose a department rated 4 or 5. When a task uses it and you lack an applicable focus, spend 1 Momentum to count as having one."
+   },
+   {
+    "name": "Esoteric Experiences",
+    "text": "When a task uses a department rated 1 or 2, add 2 Threat to use a different department and one of your foci instead, if the gamemaster accepts your explanation."
+   }
+  ],
+  "notes": "Lifepath characters always pick the Veteran option at Step Five."
+ },
+ {
+  "id": "liberated-borg",
+  "name": "Liberated Borg",
+  "page": 76,
+  "summary": "Former Borg drones freed from the Collective, rebuilding their individuality while living with cybernetic implants and lingering Collective influence.",
+  "trait": "Borg",
+  "attributes": "+1 Control, +1 Fitness, +1 Reason",
+  "ability": {
+   "name": "Borg Implants",
+   "text": "You are a Cyborg and may take cybernetic talents. Choose one to three Borg implants. Medicine tasks on you, and the complication range of social tasks, increase by your implant count. Remove one implant at each milestone."
+  },
+  "talents": [
+   {
+    "name": "Collective Insights",
+    "text": "Once per session, when you attempt a task, you may suffer 1 Stress to gain one extra focus of your choice for the rest of the session. It must reflect knowledge the Borg would have assimilated."
+   },
+   {
+    "name": "The Pursuit of Perfection",
+    "text": "Rolling for a task, you can take 1 Stress to roll again any die that would trigger a complication. You may do this on as many dice as you like."
+   }
+  ],
+  "notes": "Always mixed heritage: choose the species you were before assimilation."
+ },
+ {
+  "id": "lurian",
+  "name": "Lurian",
+  "page": 78,
+  "summary": "Passionate, hardy spacefarers famed as warriors, pilots and artists, who love adventure and need large quantities of food.",
+  "trait": "Lurian",
+  "attributes": "+1 Control, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Resistant Anatomy",
+   "text": "You have Protection 1 against all attacks, or 2 against Stun. Suffer 1 Stress to ignore effects or traits from toxins, drugs or poisons. The first time each adventure you are Defeated, you recover at once but keep the Injury."
+  },
+  "talents": [
+   {
+    "name": "Into the Breach",
+    "text": "When you succeed at a task roll using Daring, you generate 1 bonus Momentum, which cannot be saved."
+   },
+   {
+    "name": "Put Your Hearts into It",
+    "text": "When you succeed at a task where you purchased three additional dice, you score 3 bonus Momentum, which cannot be saved."
+   }
+  ]
+ },
+ {
+  "id": "medusan",
+  "name": "Medusan",
+  "page": 80,
+  "summary": "Non-corporeal telepathic beings of electromagnetic energy, curious explorers and art lovers whose true form harms corporeal beings who see it.",
+  "trait": "Medusan",
+  "attributes": "+1 Reason, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Sublime Mind, Hideous Form",
+   "text": "You have no body but have the Telepathy and Telepathic Projection talents. Corporeal beings who see you suffer a Deadly 5 Injury (Debilitating, Piercing) unless visored; Severity 3 for telepaths. You travel in a carried containment pod."
+  },
+  "talents": [
+   {
+    "name": "Containment Suit",
+    "text": "You replace your pod with a mobile suit with two arms and two legs, letting you operate technology and interact safely with others. You gain a Containment Suit trait."
+   },
+   {
+    "name": "Intuitive Navigator",
+    "text": "When plotting a starship course, you may reduce the task's Difficulty by 2, to a minimum of 0. If it reaches 0, you also gain 2 bonus Momentum on success, which cannot be saved."
+   }
+  ],
+  "notes": "Intentionally exposing your form to harm others adds 1 Threat per creature affected."
+ },
+ {
+  "id": "nanokin",
+  "name": "Nanokin",
+  "page": 82,
+  "summary": "Near-microscopic beings who deal with larger life through lifelike android suits, and scavenge technology from the creatures they call behemoths.",
+  "trait": "Nanokin",
+  "attributes": "+1 Daring, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Tiny Being in a Lifelike Android",
+   "text": "In your conveyance you may act like any other character. Outside it, you cannot be seen by the naked eye and attacks against you automatically fail, but the conveyance runs on autopilot and cannot attempt tasks of Difficulty 1 or higher."
+  },
+  "talents": [
+   {
+    "name": "Lifelike Conveyance",
+    "text": "Choose a species for your conveyance to pass as, giving that species' physical abilities. Detecting it is artificial is Difficulty 4. Its autopilot can attempt tasks of Difficulty 1 or higher but cannot buy extra d20s."
+   },
+   {
+    "name": "Inner Workings",
+    "text": "When away from your conveyance and able to reach a device's interior, you may reroll 1d20 on any Engineering task to operate, sabotage, repair or alter it."
+   }
+  ],
+  "notes": "You also have the Conveyance trait."
+ },
+ {
+  "id": "nausicaan",
+  "name": "Nausicaan",
+  "page": 84,
+  "summary": "Tall, brutish pirates and mercenaries from a near-anarchic culture, who respect strength and never back down from a challenge.",
+  "trait": "Nausicaan",
+  "attributes": "+1 Daring, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Brute Force",
+   "text": "When you make a melee attack or a Fitness task to break or force through an obstacle, you may reroll 1d20 and score 1 bonus Momentum on success (cannot be saved). You have +1 Protection against Stun Attacks."
+  },
+  "talents": [
+   {
+    "name": "Pack Hunter",
+    "text": "When you or an ally attacks an enemy who was already attacked this round by you or an ally, the attacker may reroll 1d20."
+   },
+   {
+    "name": "Let No Challenge Stand",
+    "text": "Against someone who already intimidated or attacked you this scene, your first bonus die on intimidate or attack tasks is free. While such an enemy is present, add 1 Threat each turn you do not retaliate."
+   }
+  ]
+ },
+ {
+  "id": "ocampa",
+  "name": "Ocampa",
+  "page": 86,
+  "summary": "Short-lived, curious Delta Quadrant humanoids who learn fast and carry dormant psychic potential.",
+  "trait": "Ocampa",
+  "attributes": "+1 Control, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Extraordinary Mind",
+   "text": "The first time each scene you Obtain Information after succeeding at a task using one of your focuses, that use is free. You may also buy talents from the core rulebook's Esoteric Talents list (p.155)."
+  },
+  "talents": [
+   {
+    "name": "Fresh Perspective",
+    "text": "When an ally fails a task using a focus you also have, you may add 1 Threat to create a trait representing your different viewpoint."
+   },
+   {
+    "name": "Quick Learner",
+    "text": "When you attempt a task you saw an ally attempt earlier this adventure, the first d20 you purchase is free."
+   }
+  ],
+  "notes": "Lifespan is only about ten years; discuss character duration in Session 0."
+ },
+ {
+  "id": "blue-orion",
+  "name": "Blue Orion",
+  "page": 88,
+  "summary": "A conformist, tradition-minded blue-skinned branch of the Orions, tied to House Azure and the Orion Syndicate and looked down on by other Orions.",
+  "trait": "Blue Orion (also the Orion trait, core rulebook p.109)",
+  "attributes": "+1 Control, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Honor Among Thieves",
+   "text": "When an ally tries to lie, cheat or steal from an enemy, spend 1 Momentum (Immediate) to assist that task automatically. This takes no action and does not stop you doing anything else."
+  },
+  "talents": [
+   {
+    "name": "Piratical Understanding",
+    "text": "Reroll 1d20 when bypassing a lock or security measure, and spend 1 Momentum (Repeatable) to ignore complications. You also have an Orion Multikey as standard issue."
+   },
+   {
+    "name": "True Blue",
+    "text": "When you notice an ally become Defeated, add 1 Momentum to the group pool."
+   }
+  ]
+ },
+ {
+  "id": "osnullus",
+  "name": "Osnullus",
+  "page": 90,
+  "summary": "Former caste-bound colony beings who now prize independence, whose expressionless faces are hard for other species to read.",
+  "trait": "Osnullus",
+  "attributes": "+1 Daring, +1 Fitness, +1 Reason",
+  "ability": {
+   "name": "Unreadable Face",
+   "text": "Lying to or misleading someone of another species means your first bonus d20 costs nothing."
+  },
+  "talents": [
+   {
+    "name": "Born to a Task",
+    "text": "Choose one department. When you attempt a task using it, you may suffer 1 Stress to reroll one d20. You may change the department when you gain a milestone."
+   },
+   {
+    "name": "Push Towards a Single Goal",
+    "text": "Assisting an ally, you can take 2 Stress to make your assist die a 1 without rolling it. Each further use in a mission costs 1 more Stress."
+   }
+  ]
+ },
+ {
+  "id": "pakled",
+  "name": "Pakled",
+  "page": 92,
+  "summary": "Strong, blunt humanoids who favor brute force and instinct, and cobble together other cultures' technology into improvised ships.",
+  "trait": "Pakled",
+  "attributes": "+1 Daring, +1 Fitness, +1 Insight",
+  "ability": {
+   "name": "Straightforward",
+   "text": "You have +1 Protection against Stun Attacks, and your maximum Stress equals your Fitness +3."
+  },
+  "talents": [
+   {
+    "name": "Make It Go",
+    "text": "When you attempt an Engineering task, you may reduce its Difficulty by 1, 2 or 3; the task's complication range increases by the same amount."
+   },
+   {
+    "name": "Too Stubborn to Die",
+    "text": "When you take a Deadly Injury, roll 1d20. Rolling at or below your Fitness means the Injury is considered treated, so it will not kill you when the scene ends."
+   }
+  ]
+ },
+ {
+  "id": "reman",
+  "name": "Reman",
+  "page": 94,
+  "summary": "Nocturnal, powerfully built people from Remus, long enslaved by the Romulans and now fighting for freedom, with some telepathic ability.",
+  "trait": "Reman",
+  "attributes": "+1 Daring, +1 Fitness, +1 Insight",
+  "ability": {
+   "name": "Born to the Dark",
+   "text": "Ignore the effects of traits relating to low light or darkness, but penalties from bright-light traits act as if +1 Potency. Maximum Stress +2. You may select the Telepathy and Telepathic Projection talents."
+  },
+  "talents": [
+   {
+    "name": "Familiar with Suffering",
+    "text": "Once per scene, when you suffer 1 or more Stress, reduce the Stress you suffer to 1."
+   },
+   {
+    "name": "Shock Assault",
+    "text": "When you attack an enemy who has not yet taken a turn this scene, or who is hindered by a trait that does not hinder you, reroll 1d20 and increase the attack's Severity (or Damage in space) by 1."
+   }
+  ],
+  "notes": "May also buy Romulan species talents. Optional Oppressed Lifepath rules apply."
+ },
+ {
+  "id": "rigellian-chelon",
+  "name": "Rigellian Chelon",
+  "page": 96,
+  "summary": "Hardy, shelled, semi-aquatic reptilians from Beta Rigel III, community-minded and peaceful but dangerous when threatened.",
+  "trait": "Rigellian Chelon",
+  "attributes": "+1 Daring, +1 Fitness, +1 Insight",
+  "ability": {
+   "name": "Atavistic Defenses",
+   "text": "Your shell gives Protection 1 and lets you ignore traits from dangerous radiation. Thanks to your beak and toxins, unarmed attacks cause Stun/Deadly 3 Injuries that carry the Debilitating quality."
+  },
+  "talents": [
+   {
+    "name": "Defensive Posture",
+    "text": "Your species Protection increases to 2, and one ally may shelter behind you and gain the benefit of cover."
+   },
+   {
+    "name": "Strength in Service",
+    "text": "When you assist an ally, you both recover 1 Stress; if the task succeeds you both recover 1 more, and Momentum spent that task on recovering Stress affects both of you."
+   }
+  ]
+ },
+ {
+  "id": "rigellian-jelna",
+  "name": "Rigellian Jelna",
+  "page": 98,
+  "summary": "Industrious, enterprising humanoids from Beta Rigel V, with four sexes split into hardy exosexes and subtler endosexes.",
+  "trait": "Rigellian Jelna",
+  "attributes": "+1 Fitness, +1 Presence, +1 Reason",
+  "ability": {
+   "name": "Divergent Physiology",
+   "text": "Choose Endosex or Exosex and gain the matching trait. Endosex: on Insight or Reason tasks, the first d20 is free and success gives 1 bonus Momentum. Exosex: same for Daring or Fitness tasks. Bonus Momentum cannot be saved."
+  },
+  "talents": [
+   {
+    "name": "Industrious Mind",
+    "text": "When you succeed at an Engineering or Science task to fix or adapt technology and spend 2 or more Momentum on something else, you may use Create Trait for free once on that task."
+   },
+   {
+    "name": "Inquisitive Drive",
+    "text": "If you are the first to attempt a task in a scene, you may reroll 1d20."
+   }
+  ]
+ },
+ {
+  "id": "risian",
+  "name": "Risian",
+  "page": 100,
+  "summary": "Open, generous people of the Federation's famed pleasure planet, with a ceremonial culture and a patient, peaceful outlook.",
+  "trait": "Risian",
+  "attributes": "+1 Control, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Clarity in Peace",
+   "text": "When an ally spends Determination while you are in the scene, you and that ally each immediately recover 2 Stress."
+  },
+  "talents": [
+   {
+    "name": "Open and Insightful",
+    "text": "When you assist using Insight or Reason, the ally you assist may reroll 1d20. If they succeed, they gain 1 bonus Momentum, which cannot be saved."
+   },
+   {
+    "name": "Peaceful Existence",
+    "text": "When you attempt a task to dissuade an individual or group from resorting to conflict, the first d20 you purchase is free."
+   }
+  ]
+ },
+ {
+  "id": "saurian",
+  "name": "Saurian",
+  "page": 102,
+  "summary": "Imposing, resourceful reptilian omnivores with keen senses, who value prudence and strike hard only when pushed.",
+  "trait": "Saurian",
+  "attributes": "+1 Daring, +1 Fitness, +1 Reason",
+  "ability": {
+   "name": "Superior Metabolism",
+   "text": "When exposed to a toxin, you may suffer 1 or more Stress to shrug it off; most need 1, potent ones more. Your claws mean unarmed strikes can inflict Stun or Deadly Injuries."
+  },
+  "talents": [
+   {
+    "name": "Hunter's Senses",
+    "text": "On a task to detect hidden creatures or recent passage, one of your d20s counts as rolled 1. On extended tasks to find or track a creature, Impact increases by 1."
+   },
+   {
+    "name": "Patience Before Aggression",
+    "text": "During combat, letting at least one enemy act ahead of you adds 1 Momentum to the group pool as your turn starts."
+   }
+  ]
+ },
+ {
+  "id": "sona",
+  "name": "Son'a",
+  "page": 104,
+  "summary": "Ruthless exiles from the Ba'ku who survive on constant medical treatment, hold a Briar Patch empire, and nurse grudges against the Federation.",
+  "trait": "Son'a",
+  "attributes": "+1 Control, +1 Daring, +1 Insight",
+  "ability": {
+   "name": "At All Costs",
+   "text": "When you succeed at a Deadly Attack, you score 1 bonus Momentum, which cannot be saved."
+  },
+  "talents": [
+   {
+    "name": "To the Fullest",
+    "text": "When you attempt a task and purchase the maximum number of d20s, after rolling you may choose to either reroll 1d20 or recover 2 Stress."
+   },
+   {
+    "name": "Particle Engineering",
+    "text": "On tasks to study or manipulate radiation or exotic particles, the first d20 you purchase is free, and you ignore the negative effects of one trait representing radiation or exotic particles."
+   }
+  ],
+  "notes": "Ba'ku are not suitable as player characters."
+ },
+ {
+  "id": "talaxian",
+  "name": "Talaxian",
+  "page": 106,
+  "summary": "Sociable, good-natured Delta Quadrant travelers who avoid fights, love food and company, and speak their mind.",
+  "trait": "Talaxian",
+  "attributes": "+1 Control, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Widely Traveled",
+   "text": "One time per mission, on a task that none of your focuses cover, you can announce that you do have a fitting focus. It lasts for the rest of the adventure."
+  },
+  "talents": [
+   {
+    "name": "Being of Many Talents",
+    "text": "When you attempt a task where more than one of your focuses applies, you may reroll 1d20."
+   },
+   {
+    "name": "Infectious Nature",
+    "text": "When you succeed at a Presence task, spend 1 Momentum to create a trait for your positive attitude. When you and an ally rest together, you both recover 1 more Stress than normal."
+   }
+  ]
+ },
+ {
+  "id": "terran",
+  "name": "Terran",
+  "page": 108,
+  "summary": "Mirror Universe Humans from the brutal Terran Empire: opportunistic, paranoid and ruthless, and quick to expect betrayal.",
+  "trait": "Terran (also the Mirror Universe trait)",
+  "attributes": "+1 to any three",
+  "ability": {
+   "name": "Accustomed to Violence",
+   "text": "Facing a Deadly Attack from an enemy, you can make it 1 Difficulty harder by adding 1 Threat. Spending Determination on your Deadly Attack adds no Threat. You always carry a dagger as standard issue."
+  },
+  "talents": [
+   {
+    "name": "Because We Feel Like It",
+    "text": "Once per adventure, spend Determination without needing a value. Once per adventure, when attacked or hindered, gain 1 Determination. Neither use adds a log entry."
+   },
+   {
+    "name": "Doppelganger",
+    "text": "Requires the Mirror Universe trait. You can pass as a Prime Universe counterpart; spotting you is Difficulty 5. If the counterpart is alive in your universe, add 1 Threat per scene you impersonate them."
+   },
+   {
+    "name": "Paranoia",
+    "text": "Your maximum Stress increases by an amount equal to your Security rating."
+   }
+  ]
+ },
+ {
+  "id": "vau-nakat",
+  "name": "Vau N'Akat",
+  "page": 110,
+  "summary": "Psychokinetic Delta Quadrant humanoids, impervious to telepathy, who shape their technology and heal themselves with mental effort.",
+  "trait": "Vau N'Akat",
+  "attributes": "+1 Control, +1 Daring, +1 Reason",
+  "ability": {
+   "name": "Neuroflux",
+   "text": "Recover 2 Stress at the start of any scene. When healing Injuries, treat Severity as 2 lower. You can operate Vau N'Akat technology directly without controls, making your eyes and skin patterns glow."
+  },
+  "talents": [
+   {
+    "name": "Heirloom",
+    "text": "You own a shape-shifting heirloom alloy item. Prepare or 1 Momentum (Immediate) changes it to a Blade, Heavy Blade (adds 1 Threat), shield, tool or restraints. Suffer 1 Stress to move it remotely, 6 to reform it."
+   },
+   {
+    "name": "Share Strength",
+    "text": "As a major action, attempt Control + Command, Difficulty 2 (1 if the target is Vau N'Akat), on an ally within Long range. On success you may suffer up to 5 Stress and the target recovers that much."
+   }
+  ],
+  "notes": "Vau N'Akat minds are immune to telepathy."
+ },
+ {
+  "id": "vorta",
+  "name": "Vorta",
+  "page": 112,
+  "summary": "Cloned, engineered servants of the Dominion who serve as its diplomats, administrators and scientists, devoted to the Founders and skilled at manipulation.",
+  "trait": "Vorta",
+  "attributes": "+1 Insight, +1 Presence, +1 Reason",
+  "ability": {
+   "name": "The Voice of the Founders",
+   "text": "When you use Direct or Assist to aid a Dominion servant, roll 2d20 for assist dice and apply both. If captured, a minor action triggers a termination implant that kills you. When you die, your next clone replaces you next mission."
+  },
+  "talents": [
+   {
+    "name": "Manipulative",
+    "text": "When you buy d20s on a task to deceive or intimidate, you may reroll 1d20. In social conflict using either, the Stress the target must suffer to resist is increased by 1."
+   },
+   {
+    "name": "Overseer",
+    "text": "When you take Assist or Direct in combat, you may spend Determination to apply the action's effect to two allies instead of one."
+   }
+  ],
+  "notes": "Some Vorta may buy Telepathy or Psychokinesis talents; special Vorta lifepath rules apply."
+ },
+ {
+  "id": "xahean",
+  "name": "Xahean",
+  "page": 114,
+  "summary": "Technologically gifted people who instinctively manipulate machinery and can cloak themselves, scattered into nomadic starship life after their homeworld's devastation.",
+  "trait": "Xahean",
+  "attributes": "+1 Control, +1 Insight, +1 Reason",
+  "ability": {
+   "name": "Camouflage Field",
+   "text": "Use Prepare and suffer 1 Stress to gain the Camouflaged trait: detecting you is harder, and you cannot be attacked unless found another way. It ends when you attack or Prepare again. Each use in a scene costs 1 more Stress."
+  },
+  "talents": [
+   {
+    "name": "Discerning Scientific Mind",
+    "text": "Your Impact is 1 higher on an extended task to work out what a piece of technology is for."
+   },
+   {
+    "name": "Technopathy",
+    "text": "You may suffer 1 Stress to operate technology within Close range as if holding it. Someone physically holding it may cancel or override your actions, and any required actions or rolls still apply."
+   }
+  ]
+ },
+ {
+  "id": "xindi-aquatic",
+  "name": "Xindi-Aquatic",
+  "page": 116,
+  "summary": "Patient, cautious, technically adept underwater Xindi who value consensus and were first among their people to reach sapience.",
+  "trait": "Xindi-Aquatic",
+  "attributes": "+1 Control, +1 Insight, +1 Reason",
+  "ability": {
+   "name": "Aquatic",
+   "text": "You move freely through water and ignore traits or injuries from extremely cold aquatic conditions. On land you are always considered Prone."
+  },
+  "talents": [
+   {
+    "name": "Circumspect",
+    "text": "Outside combat, before rolling a task you may double its time. If you do, on success you may either reduce the Difficulty by 2 or gain 2 bonus Momentum, which cannot be saved."
+   },
+   {
+    "name": "Seek Consensus",
+    "text": "When you spend Momentum to Obtain Information about another character's goals, perspective or state of mind, creating a trait costs only 1 Momentum. The trait must relate to what you learned."
+   }
+  ],
+  "notes": "Cannot survive long out of water."
+ },
+ {
+  "id": "xindi-arboreal",
+  "name": "Xindi-Arboreal",
+  "page": 118,
+  "summary": "Calm, slow-moving sloth-like Xindi with sharp minds, who work as peacemakers, diplomats and careful technical specialists.",
+  "trait": "Xindi-Arboreal",
+  "attributes": "+1 Control, +1 Insight, +1 Reason",
+  "ability": {
+   "name": "Calm Under Pressure",
+   "text": "Your maximum Stress equals your Control instead of Fitness. When affected by a trait or effect representing fear or panic, you may suffer 2 Stress to avoid it."
+  },
+  "talents": [
+   {
+    "name": "Patient Counsel",
+    "text": "In a social conflict, when you or an ally spends Momentum to buy d20s on a task, they may ignore the first complication rolled."
+   },
+   {
+    "name": "Unwavering Calm",
+    "text": "When you suffer Stress to avoid a fear or panic trait, you suffer only 1 Stress instead of 2. Your maximum Stress also increases by 2."
+   }
+  ]
+ },
+ {
+  "id": "xindi-insectoid",
+  "name": "Xindi-Insectoid",
+  "page": 120,
+  "summary": "Short-lived, fast-thinking Xindi with chitinous bodies, fiercely protective of their young and quick to decisive, aggressive action.",
+  "trait": "Xindi-Insectoid",
+  "attributes": "+1 Daring, +1 Fitness, +1 Reason",
+  "ability": {
+   "name": "Insectoid",
+   "text": "Your exoskeleton gives you Protection 1, and your rapid metabolism lets you reroll 1d20 on any task roll using Fitness."
+  },
+  "talents": [
+   {
+    "name": "Protective Instinct",
+    "text": "When you use the Guard major action to protect an ally within Reach, you recover 2 Stress and ignore the normal Difficulty increase for guarding."
+   },
+   {
+    "name": "Rapid Processing",
+    "text": "The first time each scene you Obtain Information after succeeding at a task using one of your focuses, that use is free."
+   }
+  ]
+ },
+ {
+  "id": "xindi-primate",
+  "name": "Xindi-Primate",
+  "page": 122,
+  "summary": "Ambitious, honest and inventive human-like Xindi, widely trusted, who most often serve in Starfleet as engineers, designers and researchers.",
+  "trait": "Xindi-Primate",
+  "attributes": "+1 Daring, +1 Reason, +1 Presence",
+  "ability": {
+   "name": "Adaptable and Talented",
+   "text": "Once per mission, when you attempt a task, choose one of your focuses. For the rest of the mission, each time you succeed at a task using it you score 1 bonus Momentum, which cannot be saved."
+  },
+  "talents": [
+   {
+    "name": "A Mind for Design",
+    "text": "Paying 2 or more Momentum for Obtain Information with a science or technology focus gets you a hypothesis trait at no cost. On extended science or engineering tasks, spend 2 Momentum to ignore Resistance for that roll."
+   },
+   {
+    "name": "Voice of the Xindi",
+    "text": "When a social conflict begins, you may create a trait for your reputation for honesty. While it lasts you may reroll 1d20 on Persuasion tasks if staying honest; any deception adds 1 Threat."
+   }
+  ]
+ },
+ {
+  "id": "xindi-reptilian",
+  "name": "Xindi-Reptilian",
+  "page": 124,
+  "summary": "Aggressive, militaristic carnivorous Xindi, competitive and ruthless, who thrive on proving themselves against any odds.",
+  "trait": "Xindi-Reptilian",
+  "attributes": "+1 Daring, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Durable Physiology",
+   "text": "You have Protection 1, which increases to 3 against Stun Attacks."
+  },
+  "talents": [
+   {
+    "name": "Triumph Against Any Odds",
+    "text": "On a task of Difficulty 3 or higher, you may suffer 1 Stress per d20 to reroll any number of dice, up to half the Difficulty (rounded up), without rerolling dice already rerolled."
+   },
+   {
+    "name": "Cold-Blooded Supremacy",
+    "text": "Your maximum Stress increases by 3. When you spend Determination on a task roll, you recover Stress equal to the task's Difficulty."
+   }
+  ]
+ },
+ {
+  "id": "yridian",
+  "name": "Yridian",
+  "page": 126,
+  "summary": "Hunched, sociable traders, brokers and spies with eidetic memories, who survive by looking harmless while collecting information.",
+  "trait": "Yridian",
+  "attributes": "+1 Control, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Eidetic Memory",
+   "text": "Spend 1 Momentum (and a major action in combat) to attempt an Insight + Science task, Difficulty 0, to recall an event you witnessed. Momentum spent may be used to Obtain Information about that memory."
+  },
+  "talents": [
+   {
+    "name": "Don't Look Threatening",
+    "text": "When you are attacked, the attacker must spend 1 Threat if an ally without this talent is within Close range. You lose this benefit while carrying weapons without the Hidden X quality."
+   },
+   {
+    "name": "See All, Admit Nothing",
+    "text": "Whenever an NPC suffers a complication, add 1 Momentum to the group pool. Once per mission, after doing so, spend 2 Momentum (Immediate) to create a truth representing an advantage from something trivial you noticed."
+   }
+  ]
+ },
+ {
+  "id": "zakdorn",
+  "name": "Zakdorn",
+  "page": 128,
+  "summary": "Short, meticulous Federation strategists with a reputation as the Galaxy's finest tacticians, officious and confident in their planning.",
+  "trait": "Zakdorn",
+  "attributes": "+1 Insight, +1 Presence, +1 Reason",
+  "ability": {
+   "name": "Several Moves Ahead",
+   "text": "One time per scene, after creating a trait for a plan or strategy, an additional 1 Momentum can either increase its Potency by 1 or give a second copy to an ally you can communicate with."
+  },
+  "talents": [
+   {
+    "name": "Master Strategist",
+    "text": "The first bonus d20 on Create a Trait tasks about strategy or tactics is free. While such a trait is active, when an enemy NPC suffers a complication, a PC yet to act may take an extra minor action."
+   },
+   {
+    "name": "Tactical Voice",
+    "text": "In combat, you may use Direct without paying its normal Momentum cost. Swift Action costs you only 1 Momentum if the second action is Assist or Direct."
+   }
+  ]
+ }
+]

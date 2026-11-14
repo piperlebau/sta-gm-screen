@@ -1,0 +1,1990 @@
+[
+ {
+  "id": "starfleet-officer",
+  "name": "Starfleet Officer",
+  "category": "minor",
+  "group": "Starfleet",
+  "page": 353,
+  "blurb": "Typical rank-and-file Starfleet crew member.",
+  "traits": [
+   "Species (add 3 points to attributes based on species)",
+   "Starfleet Officer"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "fitness": 8,
+   "presence": 9,
+   "daring": 10,
+   "insight": 8,
+   "reason": 9
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 1,
+   "medicine": 1,
+   "conn": 1,
+   "security": 1,
+   "science": 1
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser Type-1",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Hidden 1, Charge",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser Type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Intensive Training",
+    "text": "See page 351."
+   }
+  ]
+ },
+ {
+  "id": "section-31-operative",
+  "name": "Section 31 Operative",
+  "category": "notable",
+  "group": "Starfleet",
+  "page": 353,
+  "blurb": "Covert operative of Starfleet's secret intelligence branch.",
+  "traits": [
+   "Federation Species (add 3 points to attributes based on species)",
+   "Starfleet Intelligence Operative"
+  ],
+  "values": [
+   "The ends justify the means"
+  ],
+  "focuses": [
+   "Espionage",
+   "Infiltration"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 11,
+   "fitness": 7,
+   "presence": 9,
+   "daring": 8,
+   "insight": 10,
+   "reason": 9
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 2,
+   "medicine": 1,
+   "conn": 1,
+   "security": 3,
+   "science": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser Type-1",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Hidden 1, Charge",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser Type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Adaptable",
+    "text": "Spend 2 Threat to gain one focus for the rest of the scene."
+   },
+   {
+    "name": "Covert",
+    "text": "Gets an extra d20 on tasks to conceal Section 31 activities or maintain a cover identity."
+   },
+   {
+    "name": "Intensive Training",
+    "text": "See page 351."
+   }
+  ]
+ },
+ {
+  "id": "captain-tmek",
+  "name": "Captain T'Mek",
+  "category": "major",
+  "group": "Starfleet",
+  "page": 354,
+  "blurb": "Vulcan starship captain, a model Starfleet commanding officer.",
+  "traits": [
+   "Vulcan",
+   "Starfleet Officer",
+   "Commanding Officer"
+  ],
+  "values": [
+   "Wisdom is the beginning of logic, not the end",
+   "A failure to act can be as dangerous as acting rashly"
+  ],
+  "focuses": [
+   "Astrophysics",
+   "Composure",
+   "Diplomacy",
+   "Starship Tactics"
+  ],
+  "personalThreat": 8,
+  "protection": 0,
+  "attributes": {
+   "control": 12,
+   "fitness": 9,
+   "presence": 10,
+   "daring": 9,
+   "insight": 8,
+   "reason": 11
+  },
+  "departments": {
+   "command": 4,
+   "engineering": 2,
+   "medicine": 1,
+   "conn": 3,
+   "security": 2,
+   "science": 4
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Vulcan Nerve Pinch",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser Type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Hidden 1, Charge",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser Type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 5,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Considered Every Outcome",
+    "text": "On a successful Reason + Command task, she scores one extra Momentum."
+   },
+   {
+    "name": "Intensive Training",
+    "text": "See page 351."
+   },
+   {
+    "name": "Nerve Pinch (Vulcan Talent)",
+    "text": "See page 154."
+   }
+  ]
+ },
+ {
+  "id": "rear-admiral-thyran",
+  "name": "Rear Admiral Thy'ran",
+  "category": "major",
+  "group": "Starfleet",
+  "page": 354,
+  "blurb": "Andorian flag officer and fleet strategist.",
+  "traits": [
+   "Andorian",
+   "Starfleet Flag Officer",
+   "Strategist"
+  ],
+  "values": [
+   "There is no higher calling than to serve",
+   "We endure hardship, so that others do not have to"
+  ],
+  "focuses": [
+   "Endurance",
+   "Fleet Strategy and Tactics",
+   "Inspiration",
+   "Military History"
+  ],
+  "personalThreat": 8,
+  "protection": 0,
+  "attributes": {
+   "control": 8,
+   "fitness": 9,
+   "presence": 12,
+   "daring": 11,
+   "insight": 9,
+   "reason": 10
+  },
+  "departments": {
+   "command": 4,
+   "engineering": 3,
+   "medicine": 2,
+   "conn": 3,
+   "security": 3,
+   "science": 1
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser Type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Hidden 1, Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Proud and Honorable",
+    "text": "Spend Threat equal to a task's Difficulty to auto-succeed at resisting coercion into dishonorable acts."
+   },
+   {
+    "name": "Accomplished Strategist",
+    "text": "Spend 1 Threat to re-roll when creating a trait for a strategy or plan."
+   },
+   {
+    "name": "Counter-Ploy",
+    "text": "Spend 1 Threat to raise an enemy strategy-trait task Difficulty by 1; if it fails, spend 1 more to create his own trait."
+   },
+   {
+    "name": "Intensive Training",
+    "text": "See page 351."
+   }
+  ]
+ },
+ {
+  "id": "klingon-warrior",
+  "name": "Klingon Warrior",
+  "category": "minor",
+  "group": "Klingon Empire",
+  "page": 355,
+  "blurb": "Ordinary Klingon soldier.",
+  "traits": [
+   "Klingon",
+   "Warrior"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 1,
+  "attributes": {
+   "control": 7,
+   "fitness": 10,
+   "presence": 9,
+   "daring": 10,
+   "insight": 7,
+   "reason": 8
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 2,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "D'k tahg dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   },
+   {
+    "name": "Bat'leth",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "2H",
+    "qualities": "",
+    "escalation": 1
+   },
+   {
+    "name": "Disruptor Pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Warrior's Spirit",
+    "text": "See page 153."
+   }
+  ]
+ },
+ {
+  "id": "klingon-veteran",
+  "name": "Klingon Veteran",
+  "category": "notable",
+  "group": "Klingon Empire",
+  "page": 355,
+  "blurb": "Experienced, battle-hardened Klingon fighter.",
+  "traits": [
+   "Klingon",
+   "Warrior"
+  ],
+  "values": [
+   "Today is a Good Day to Die!"
+  ],
+  "focuses": [
+   "Hand-to-Hand Combat",
+   "Resilience"
+  ],
+  "personalThreat": 3,
+  "protection": 1,
+  "attributes": {
+   "control": 8,
+   "fitness": 10,
+   "presence": 10,
+   "daring": 11,
+   "insight": 8,
+   "reason": 7
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 1,
+   "medicine": 1,
+   "conn": 2,
+   "security": 3,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "D'k tahg dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   },
+   {
+    "name": "Bat'leth",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "2H",
+    "qualities": "",
+    "escalation": 1
+   },
+   {
+    "name": "Disruptor Pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Intense",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Warrior's Spirit",
+    "text": "See page 153."
+   },
+   {
+    "name": "Lead by Example",
+    "text": "After a successful attack, spend 2 Threat to assist another Klingon's next attack using Daring + Command."
+   }
+  ]
+ },
+ {
+  "id": "moqvar-son-of-koloth",
+  "name": "Moq'var, Son of Koloth",
+  "category": "major",
+  "group": "Klingon Empire",
+  "page": 356,
+  "blurb": "Klingon ship commander seeking honor and glory.",
+  "traits": [
+   "Klingon",
+   "Commanding Officer"
+  ],
+  "values": [
+   "There is nothing more honorable than victory",
+   "To kill the defenseless is not true battle"
+  ],
+  "focuses": [
+   "Hand-to-Hand Combat",
+   "Intimidation",
+   "Resilience",
+   "Starship Tactics"
+  ],
+  "personalThreat": 8,
+  "protection": 1,
+  "attributes": {
+   "control": 9,
+   "fitness": 10,
+   "presence": 11,
+   "daring": 12,
+   "insight": 9,
+   "reason": 8
+  },
+  "departments": {
+   "command": 3,
+   "engineering": 2,
+   "medicine": 2,
+   "conn": 3,
+   "security": 5,
+   "science": 1
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "D'k tahg dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Bat'leth",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "2H",
+    "qualities": "",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Hardy",
+    "text": "Shrugs off wounds; Personal Threat is raised by 2 (already included)."
+   },
+   {
+    "name": "Lead by Example",
+    "text": "After a successful attack, spend 2 Threat to assist another Klingon's next attack using Daring + Command."
+   },
+   {
+    "name": "Warrior's Spirit",
+    "text": "See page 153."
+   }
+  ]
+ },
+ {
+  "id": "romulan-uhlan",
+  "name": "Romulan Uhlan",
+  "category": "minor",
+  "group": "Romulan Star Empire",
+  "page": 356,
+  "blurb": "Rank-and-file Romulan soldier.",
+  "traits": [
+   "Romulan",
+   "Soldier"
+  ],
+  "values": [],
+  "focuses": [
+   "Astrophysics",
+   "Composure",
+   "Diplomacy",
+   "Starship Tactics"
+  ],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "fitness": 9,
+   "presence": 7,
+   "daring": 8,
+   "insight": 8,
+   "reason": 10
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 2,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1, Charge",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Intense",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Guile and Cunning",
+    "text": "See page 153."
+   },
+   {
+    "name": "Wary",
+    "text": "See page 154."
+   }
+  ]
+ },
+ {
+  "id": "romulan-centurion",
+  "name": "Romulan Centurion",
+  "category": "notable",
+  "group": "Romulan Star Empire",
+  "page": 357,
+  "blurb": "Experienced Romulan military officer.",
+  "traits": [
+   "Romulan",
+   "Imperial Navy Officer"
+  ],
+  "values": [
+   "I will not fail in my duty to the Empire"
+  ],
+  "focuses": [
+   "Guerilla Tactics",
+   "Paranoia"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 11,
+   "fitness": 9,
+   "presence": 7,
+   "daring": 9,
+   "insight": 9,
+   "reason": 9
+  },
+  "departments": {
+   "command": 3,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 2,
+   "security": 2,
+   "science": 1
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1, Charge",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Intense",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Group Ambush",
+    "text": "Attacking an unaware enemy, spend 2 Threat to raise severity by 1 on its and its subordinates' attacks this round."
+   },
+   {
+    "name": "Guile and Cunning",
+    "text": "See page 153."
+   },
+   {
+    "name": "Wary",
+    "text": "See page 154."
+   }
+  ]
+ },
+ {
+  "id": "major-verohk",
+  "name": "Major Verohk, Tal Shiar Agent",
+  "category": "major",
+  "group": "Romulan Star Empire",
+  "page": 357,
+  "blurb": "Romulan intelligence agent of the Tal Shiar.",
+  "traits": [
+   "Romulan",
+   "Agent of the Tal Shiar"
+  ],
+  "values": [
+   "The ends justify the means",
+   "Everything I do, I do for Romulus"
+  ],
+  "focuses": [
+   "Deception",
+   "Infiltration",
+   "Interrogation",
+   "Propaganda"
+  ],
+  "personalThreat": 8,
+  "protection": 0,
+  "attributes": {
+   "control": 11,
+   "fitness": 9,
+   "presence": 9,
+   "daring": 9,
+   "insight": 10,
+   "reason": 11
+  },
+  "departments": {
+   "command": 4,
+   "engineering": 3,
+   "medicine": 2,
+   "conn": 2,
+   "security": 2,
+   "science": 3
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1, Charge",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Intense",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Guile and Cunning",
+    "text": "See page 153."
+   },
+   {
+    "name": "Supreme Authority",
+    "text": "Spend 1 Threat to let a Romulan under her command re-roll a task resisting persuasion or intimidation, even if she is absent."
+   },
+   {
+    "name": "Wary",
+    "text": "See page 154."
+   }
+  ]
+ },
+ {
+  "id": "cardassian-soldier",
+  "name": "Cardassian Soldier",
+  "category": "minor",
+  "group": "Cardassian Union",
+  "page": 358,
+  "blurb": "Common soldier defending Cardassian interests.",
+  "traits": [
+   "Cardassian",
+   "Soldier"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 1,
+  "attributes": {
+   "control": 10,
+   "fitness": 8,
+   "presence": 8,
+   "daring": 9,
+   "insight": 7,
+   "reason": 9
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 3,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Intense",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Healthy Suspicions",
+    "text": "First d20 is free when trying to tell if someone is lying."
+   },
+   {
+    "name": "Loyal",
+    "text": "When assisting a superior's task, may reroll the assistance die."
+   }
+  ]
+ },
+ {
+  "id": "cardassian-glinn",
+  "name": "Cardassian Glinn",
+  "category": "notable",
+  "group": "Cardassian Union",
+  "page": 358,
+  "blurb": "Experienced Cardassian soldier who leads others.",
+  "traits": [
+   "Cardassian",
+   "Military Officer"
+  ],
+  "values": [
+   "Cardassians did not choose to be superior, fate made us this way"
+  ],
+  "focuses": [
+   "Military Tactics",
+   "Willpower"
+  ],
+  "personalThreat": 3,
+  "protection": 1,
+  "attributes": {
+   "control": 11,
+   "fitness": 7,
+   "presence": 10,
+   "daring": 8,
+   "insight": 8,
+   "reason": 10
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 2,
+   "security": 3,
+   "science": 1
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Intense",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Healthy Suspicions",
+    "text": "First d20 is free when trying to tell if someone is lying."
+   },
+   {
+    "name": "Expects Success",
+    "text": "When using Direct or Assist to aid a subordinate, the task may always Succeed at Cost."
+   },
+   {
+    "name": "Loyal",
+    "text": "When assisting a superior's task, may reroll the assist die."
+   }
+  ]
+ },
+ {
+  "id": "gul-tremak",
+  "name": "Gul Tremak",
+  "category": "major",
+  "group": "Cardassian Union",
+  "page": 359,
+  "blurb": "Cardassian warship or facility commander.",
+  "traits": [
+   "Cardassian",
+   "Military Officer"
+  ],
+  "values": [
+   "Cardassia expects everyone to do their duty",
+   "Knowledge is power, and power is everything"
+  ],
+  "focuses": [
+   "Debate",
+   "Military Tactics",
+   "Politics",
+   "Willpower"
+  ],
+  "personalThreat": 8,
+  "protection": 1,
+  "attributes": {
+   "control": 11,
+   "fitness": 8,
+   "presence": 12,
+   "daring": 9,
+   "insight": 9,
+   "reason": 10
+  },
+  "departments": {
+   "command": 4,
+   "engineering": 2,
+   "medicine": 1,
+   "conn": 4,
+   "security": 2,
+   "science": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Intense",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Cultured",
+    "text": "When speaking at length in social conflict and buying bonus d20s, may re-roll his dice pool."
+   },
+   {
+    "name": "Healthy Suspicions",
+    "text": "First d20 is free when trying to tell if someone is lying."
+   },
+   {
+    "name": "Loyal",
+    "text": "When assisting a superior's task, may reroll the assistance die."
+   },
+   {
+    "name": "Ruthless",
+    "text": "Attacking an unprepared or defenseless enemy, spend 1 Threat to re-roll any number of d20s."
+   }
+  ]
+ },
+ {
+  "id": "ferengi-menial",
+  "name": "Ferengi Menial",
+  "category": "minor",
+  "group": "Ferengi Alliance",
+  "page": 359,
+  "blurb": "Young or low-ambition Ferengi underling.",
+  "traits": [
+   "Ferengi",
+   "Underling"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 9,
+   "fitness": 7,
+   "presence": 10,
+   "daring": 7,
+   "insight": 10,
+   "reason": 8
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 2,
+   "medicine": 0,
+   "conn": 2,
+   "security": 1,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser Type-1",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Hidden 1, Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Greed Is Eternal",
+    "text": "See page 152."
+   }
+  ]
+ },
+ {
+  "id": "ferengi-salesman",
+  "name": "Ferengi Salesman",
+  "category": "notable",
+  "group": "Ferengi Alliance",
+  "page": 360,
+  "blurb": "Established Ferengi merchant always seeking a deal.",
+  "traits": [
+   "Ferengi",
+   "Merchant"
+  ],
+  "values": [
+   "First Rule of Acquisition: Once you have their money, never give it back"
+  ],
+  "focuses": [
+   "Economics",
+   "Negotiation"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 9,
+   "fitness": 7,
+   "presence": 10,
+   "daring": 8,
+   "insight": 9,
+   "reason": 8
+  },
+  "departments": {
+   "command": 3,
+   "engineering": 2,
+   "medicine": 0,
+   "conn": 1,
+   "security": 1,
+   "science": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor Pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Greed Is Eternal",
+    "text": "See page 152."
+   },
+   {
+    "name": "Never Place Friendship Above Profit",
+    "text": "See page 152."
+   }
+  ]
+ },
+ {
+  "id": "daimon-skel",
+  "name": "DaiMon Skel",
+  "category": "major",
+  "group": "Ferengi Alliance",
+  "page": 360,
+  "blurb": "Ferengi captain-businessman, cunning in trade and command.",
+  "traits": [
+   "Ferengi",
+   "Entrepreneur"
+  ],
+  "values": [
+   "48th Rule of Acquisition: The bigger the smile, the sharper the knife",
+   "211th Rule of Acquisition: Employees are the rungs on the ladder to success; don't hesitate to step on them"
+  ],
+  "focuses": [
+   "Bribery",
+   "Negotiation",
+   "Starship Tactics",
+   "Subterfuge"
+  ],
+  "personalThreat": 8,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "fitness": 8,
+   "presence": 11,
+   "daring": 11,
+   "insight": 10,
+   "reason": 9
+  },
+  "departments": {
+   "command": 4,
+   "engineering": 3,
+   "medicine": 1,
+   "conn": 3,
+   "security": 3,
+   "science": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Energy Whip",
+    "type": "Ranged",
+    "injury": "Stun",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser Type-1",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Charge, Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Free Advice Is Seldom Cheap",
+    "text": "Social tasks to persuade him get +2 Difficulty until he is offered something in trade."
+   },
+   {
+    "name": "You Can't Make a Deal If You're Dead",
+    "text": "Never makes Deadly attacks; gets a free bonus d20 when dealing with enemies he downed or who outmatch him."
+   },
+   {
+    "name": "Greed Is Eternal",
+    "text": "See page 152."
+   }
+  ]
+ },
+ {
+  "id": "jemhadar-warrior",
+  "name": "Jem'Hadar Warrior",
+  "category": "minor",
+  "group": "Dominion",
+  "page": 361,
+  "blurb": "Genetically engineered Dominion soldier.",
+  "traits": [
+   "Jem'Hadar",
+   "Warrior"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 1,
+  "attributes": {
+   "control": 8,
+   "fitness": 10,
+   "presence": 7,
+   "daring": 10,
+   "insight": 9,
+   "reason": 7
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 2,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun/Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Jem'Hadar Plasma Rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "2H",
+    "qualities": "Accurate, Debilitating",
+    "escalation": 0
+   },
+   {
+    "name": "Kar'takin",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "2H",
+    "qualities": "",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Brute Force",
+    "text": "Unarmed Strike gains Intense and may be used with Deadly force."
+   },
+   {
+    "name": "The Shroud",
+    "text": "Spend 1 Threat as a minor action to turn nearly invisible, +3 Difficulty to observe or target; lost without ketracel-white."
+   },
+   {
+    "name": "Immune to Fear",
+    "text": "See page 351."
+   },
+   {
+    "name": "Immune to Pain",
+    "text": "See page 351."
+   }
+  ]
+ },
+ {
+  "id": "jemhadar-first",
+  "name": "Jem'Hadar First",
+  "category": "notable",
+  "group": "Dominion",
+  "page": 361,
+  "blurb": "Veteran Jem'Hadar squad leader.",
+  "traits": [
+   "Jem'Hadar",
+   "Warrior"
+  ],
+  "values": [
+   "We are now dead; we go into battle to reclaim our lives"
+  ],
+  "focuses": [
+   "Combat Tactics",
+   "Hand-to-Hand"
+  ],
+  "personalThreat": 3,
+  "protection": 1,
+  "attributes": {
+   "control": 9,
+   "fitness": 11,
+   "presence": 8,
+   "daring": 10,
+   "insight": 9,
+   "reason": 7
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 1,
+   "medicine": 1,
+   "conn": 2,
+   "security": 3,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun/Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Jem'Hadar Plasma Rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "2H",
+    "qualities": "Accurate, Debilitating",
+    "escalation": 0
+   },
+   {
+    "name": "Kar'takin",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "2H",
+    "qualities": "",
+    "escalation": 1
+   }
+  ],
+  "special": [
+   {
+    "name": "Brute Force",
+    "text": "Unarmed Strike gains Intense and may be used with Deadly force."
+   },
+   {
+    "name": "The Shroud",
+    "text": "Spend 2 Threat as a minor action to turn nearly invisible, +3 Difficulty to observe or target; lost without ketracel-white."
+   },
+   {
+    "name": "Victory Is Life",
+    "text": "Add 1 Threat when it or a subordinate inflicts an Injury or achieves an objective."
+   },
+   {
+    "name": "Immune to Fear",
+    "text": "See page 351."
+   },
+   {
+    "name": "Immune to Pain",
+    "text": "See page 351."
+   }
+  ]
+ },
+ {
+  "id": "taris-vorta-overseer",
+  "name": "Taris, Vorta Overseer",
+  "category": "major",
+  "group": "Dominion",
+  "page": 362,
+  "blurb": "Vorta who commands Jem'Hadar on the Founders' behalf.",
+  "traits": [
+   "Vorta",
+   "Diplomat"
+  ],
+  "values": [
+   "I live to serve the Founders",
+   "There is nothing I will not do to succeed"
+  ],
+  "focuses": [
+   "Deception",
+   "Diplomacy",
+   "Observation",
+   "Psychology"
+  ],
+  "personalThreat": 8,
+  "protection": 0,
+  "attributes": {
+   "control": 9,
+   "fitness": 9,
+   "presence": 12,
+   "daring": 8,
+   "insight": 11,
+   "reason": 10
+  },
+  "departments": {
+   "command": 4,
+   "engineering": 2,
+   "medicine": 2,
+   "conn": 3,
+   "security": 2,
+   "science": 3
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "In the Name of the Founders",
+    "text": "Rolls 2d20 instead of 1d20 when using Direct or Assist to command Dominion servants."
+   },
+   {
+    "name": "Manipulative",
+    "text": "If she buys d20s on a deceive or intimidate task, may re-roll her dice pool."
+   }
+  ]
+ },
+ {
+  "id": "berengarian-dragon",
+  "name": "Berengarian Dragon",
+  "category": "major",
+  "group": "Creatures",
+  "page": 368,
+  "blurb": "Enormous flying fire-breathing predator of Berengaria VII.",
+  "traits": [
+   "Berengarian Dragon",
+   "Flying",
+   "Massive",
+   "Animal"
+  ],
+  "values": [
+   "Arboreal hunter",
+   "Pays small creatures little heed"
+  ],
+  "focuses": [
+   "Hunting",
+   "Melee",
+   "Observation"
+  ],
+  "personalThreat": 8,
+  "protection": 4,
+  "attributes": {
+   "control": 10,
+   "fitness": 12,
+   "presence": 10,
+   "daring": 12,
+   "insight": 5,
+   "reason": 4
+  },
+  "departments": {
+   "command": 3,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Claws",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Area",
+    "escalation": 0
+   },
+   {
+    "name": "Bite",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "1H",
+    "qualities": "Debilitating, Piercing",
+    "escalation": 0
+   },
+   {
+    "name": "Fire Breath",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Area",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Massive",
+    "text": "Must suffer three Injuries before being defeated."
+   }
+  ],
+  "creature": true
+ },
+ {
+  "id": "moopsy",
+  "name": "Moopsy",
+  "category": "notable",
+  "group": "Creatures",
+  "page": 368,
+  "blurb": "Cute-looking predator whose venom dissolves bone.",
+  "traits": [
+   "Moopsy",
+   "Deceptive",
+   "Small",
+   "Venomous"
+  ],
+  "values": [
+   "Moopsy!"
+  ],
+  "focuses": [],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 3,
+   "fitness": 3,
+   "presence": 6,
+   "daring": 5,
+   "insight": 5,
+   "reason": 3
+  },
+  "departments": {
+   "command": 0,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Venomous Bite",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense, Piercing",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Bone-Dissolving Venom",
+    "text": "A successful injury injects venom that dissolves the victim's skeleton."
+   }
+  ],
+  "creature": true
+ },
+ {
+  "id": "mugato",
+  "name": "Mugato",
+  "category": "notable",
+  "group": "Creatures",
+  "page": 369,
+  "blurb": "Horned white-furred predator with venomous bite.",
+  "traits": [
+   "Mugato",
+   "Venomous",
+   "Animal"
+  ],
+  "values": [
+   "Territorial hunter"
+  ],
+  "focuses": [
+   "Melee",
+   "Tracking"
+  ],
+  "personalThreat": 3,
+  "protection": 1,
+  "attributes": {
+   "control": 6,
+   "fitness": 11,
+   "presence": 10,
+   "daring": 8,
+   "insight": 4,
+   "reason": 6
+  },
+  "departments": {
+   "command": 0,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Claws",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Bite",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Cumbersome, Debilitating",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Venomous",
+    "text": "After a successful bite, spend 1 Threat to inflict a Poisoned Injury; victim stays defeated until cured."
+   }
+  ],
+  "creature": true
+ },
+ {
+  "id": "neural-parasite",
+  "name": "Neural Parasite",
+  "category": "minor",
+  "group": "Creatures",
+  "page": 369,
+  "blurb": "Small parasite that seizes control of a host's nervous system.",
+  "traits": [
+   "Neural Parasite",
+   "Limited Flight",
+   "Animal"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 9,
+   "fitness": 8,
+   "presence": 5,
+   "daring": 4,
+   "insight": 4,
+   "reason": 6
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 1,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed Strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Attach",
+    "text": "Its melee attack attaches instead of injuring; on success it fuses with and controls the victim."
+   }
+  ],
+  "creature": true
+ },
+ {
+  "id": "sehlat",
+  "name": "Sehlat",
+  "category": "notable",
+  "group": "Creatures",
+  "page": 369,
+  "blurb": "Large Vulcan predator, partly domesticable.",
+  "traits": [
+   "Sehlat",
+   "Desert Predator",
+   "Animal"
+  ],
+  "values": [
+   "Territorial hunter"
+  ],
+  "focuses": [
+   "Melee",
+   "Stealth"
+  ],
+  "personalThreat": 3,
+  "protection": 2,
+  "attributes": {
+   "control": 8,
+   "fitness": 12,
+   "presence": 9,
+   "daring": 11,
+   "insight": 6,
+   "reason": 2
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 3,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Claws and Teeth",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense, Debilitating",
+    "escalation": 0
+   }
+  ],
+  "special": [],
+  "creature": true
+ },
+ {
+  "id": "talarian-hook-spider",
+  "name": "Talarian Hook Spider",
+  "category": "minor",
+  "group": "Creatures",
+  "page": 370,
+  "blurb": "Small arachnid with long legs, found in warm places.",
+  "traits": [
+   "Talarian Hook Spider",
+   "Lurking",
+   "Arachnid"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 1,
+  "attributes": {
+   "control": 10,
+   "fitness": 8,
+   "presence": 2,
+   "daring": 7,
+   "insight": 2,
+   "reason": 4
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 3,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Hooks",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Bite",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Web",
+    "text": "Major action to fill its zone with webbing, making it difficult terrain cost 1 or adding 1 to existing cost."
+   }
+  ],
+  "creature": true
+ },
+ {
+  "id": "targ",
+  "name": "Targ",
+  "category": "minor",
+  "group": "Creatures",
+  "page": 370,
+  "blurb": "Qo'noS livestock animal with tusks, stubborn and charging.",
+  "traits": [
+   "Targ",
+   "Stubborn Beast",
+   "Animal"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 4,
+   "fitness": 11,
+   "presence": 8,
+   "daring": 10,
+   "insight": 5,
+   "reason": 2
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Tusks",
+    "type": "Melee",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Rush",
+    "text": "Major action to charge an enemy within Medium range, move adjacent and attack; a hit knocks the enemy prone."
+   }
+  ],
+  "creature": true
+ },
+ {
+  "id": "tribble",
+  "name": "Tribble",
+  "category": "minor",
+  "group": "Creatures",
+  "page": 370,
+  "blurb": "Harmless furry breeder that shrieks near Klingons.",
+  "traits": [
+   "Tribble",
+   "Animal"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 4,
+   "fitness": 4,
+   "presence": 9,
+   "daring": 8,
+   "insight": 6,
+   "reason": 6
+  },
+  "departments": {
+   "command": 0,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 0,
+   "security": 0,
+   "science": 1
+  },
+  "attacks": [],
+  "special": [
+   {
+    "name": "Klingon Disdain",
+    "text": "Automatically detects any Klingon within Close range; a disguised Klingon needs Control + Command Difficulty 2 to hide disgust."
+   }
+  ],
+  "creature": true
+ }
+]

@@ -1,0 +1,57 @@
+// ---- campaign state and saving
+const newScene = name => ({id: "s" + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36), name: name || "", round: 1, traits: [], tracks: [], note: ""});
+const blank = () => ({v:1, updated:0, momentum:0, threat:0, scenes:[newScene("")], active:0, collapsed:false, chars:[]});
+function normalize(s){
+  if(s.scene || !Array.isArray(s.scenes) || !s.scenes.length){ const o = s.scene || {}; const sc = newScene(o.name); sc.round = o.round || 1; sc.traits = o.traits || []; sc.tracks = s.tracks || []; s.scenes = [sc]; s.collapsed = !!o.collapsed; delete s.scene; delete s.tracks; }
+  s.scenes.forEach(x => { x.traits = x.traits || []; x.tracks = x.tracks || []; x.notes = x.notes || ""; }); s.notes = s.notes || "";
+  s.active = Math.max(0, Math.min(s.scenes.length - 1, s.active || 0));
+  s.chars = s.chars || []; s.chars.forEach(c => { if(!s.scenes.some(x => x.id === c.sceneId)) c.sceneId = s.scenes[0].id; });
+  return s;
+}
+const cur = () => state.scenes[state.active] || state.scenes[0];
+const sceneLabel = (x, i) => x.name || "Scene " + (i + 1);
+let state = blank();
+try { const s = JSON.parse(localStorage.getItem("sta.state") || "null"); if(s && s.v === 1) state = Object.assign(blank(), s); } catch(e) {}
+normalize(state);
+let local = null;
+let dbDoc = null, dbTimer = null, dbBusy = false, dbDirty = false, saveMode = "device";
+function setSaveNote(){ const n = $("#saveNote"); if(n && local){ n.textContent = (saveMode === "device" ? "Could not reach the table server. " : "Saved on this computer. ") + "Players join at " + (local.addrs && local.addrs.length ? local.addrs.join(" or ").replace(/http:\/\//g, "") : "this computer's network address") + (local.players != null ? " (" + local.players + " connected)" : ""); return; }
+  if(n) n.textContent = saveMode === "cloud" ? "Campaign saved to your account" : saveMode === "pending" ? "Saving" : "Campaign saved on this device only"; }
+async function flush(){
+  if(!dbDoc || dbBusy || !dbDirty) return;
+  dbBusy = true; dbDirty = false;
+  try { await dbDoc.set(JSON.parse(JSON.stringify(state))); saveMode = "cloud"; } catch(e) { saveMode = "device"; }
+  dbBusy = false; setSaveNote(); if(dbDirty) flush();
+}
+function save(){
+  state.updated = Date.now();
+  try { localStorage.setItem("sta.state", JSON.stringify(state)); } catch(e) {}
+  if(dbDoc){ dbDirty = true; saveMode = "pending"; setSaveNote(); clearTimeout(dbTimer); dbTimer = setTimeout(flush, local ? 250 : 1200); }
+}
+const uid = () => "c" + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+// pools
+function pools(){
+  $("#pips").innerHTML = Array.from({length:6},(_,i) => '<span class="pip'+(i<state.momentum?' on':'')+'"></span>').join("") + '<span class="sr">'+state.momentum+' of 6</span>';
+  $("#threatN").textContent = state.threat;
+}
+$("#mUp").onclick = () => { state.momentum = clamp(state.momentum+1,0,6); pools(); save(); };
+$("#mDown").onclick = () => { state.momentum = clamp(state.momentum-1,0,6); pools(); save(); };
+$("#tUp").onclick = () => { state.threat++; pools(); save(); };
+$("#tDown").onclick = () => { state.threat = Math.max(0, state.threat-1); pools(); save(); };
+// dialog helper
+const num = (id, d) => { const el = $("#"+id); const v = el ? parseInt(el.value, 10) : NaN; return isNaN(v) ? d : v; };
+const field = (id, label, val, min, max, step) => '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="number" inputmode="numeric" value="'+val+'" min="'+min+'" max="'+max+'" step="'+(step||1)+'">';
+let dlgDone = null;
+function openDlg(title, body, okLabel, onOk, onInput){
+  $("#dlgTitle").textContent = title; $("#dlgBody").innerHTML = body; $("#dlgOk").textContent = okLabel; $("#dlgOk").hidden = !onOk; $("#dlgCancel").textContent = "Cancel"; dlgDone = onOk;
+  $("#dlgBody").oninput = onInput || null; if(onInput) onInput();
+  if(!$("#dlg").open) $("#dlg").showModal();
+}
+function closeDlg(){ dlgDone = null; if($("#dlg").open) $("#dlg").close(); }
+$("#dlgForm").addEventListener("submit", ev => { ev.preventDefault(); const f = dlgDone; closeDlg(); if(f) f(); });
+$("#dlgCancel").onclick = closeDlg;
+function showDrawer(title, body, foot){
+  $("#dtitle").textContent = title; $("#dbody").innerHTML = body; const pm = /page (\d+)/.exec(foot || ""); $("#dfoot").textContent = foot ? "Open " + foot : ""; $("#dfoot").dataset.page = pm ? pm[1] : ""; $("#dfoot").dataset.book = "core"; $("#dfoot").hidden = !foot;
+  $("#detail").classList.add("open"); $("#dclose").focus();
+}

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STA 2e GM Screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#141C2E;--panel:#1D2740;--band:#253150;--line:#33405E;--ink:#E8ECF4;--dim:#AEB9CC;--apricot:#F2A65A;--sky:#7FC4EA;--lilac:#B9A5E8;--head:'Antonio','Arial Narrow',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.38 'Public Sans',system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sr{position:absolute;left:-9999px}
+#app{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:12px;height:100dvh}
+/* rail */
+#rail{display:flex;flex-direction:column;gap:6px;min-height:0}
+#rail h1{font:500 21px/1.15 var(--head);letter-spacing:.02em;margin:0;padding:6px 4px 10px}
+.nav{height:46px;border:0;border-radius:25px 0 0 25px;padding:0 14px 0 20px;text-align:right;font:500 19px var(--head);letter-spacing:.02em;color:var(--bg);background:var(--lilac)}
+.nav[aria-current=page]{background:var(--apricot)}
+.nav.book{background:var(--sky)}
+.railfill{flex:1;background:var(--lilac);border-radius:25px 0 0 0;opacity:.3;min-height:20px}
+/* main */
+#main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;min-width:0;min-height:0}
+#top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#q{width:min(420px,100%);height:48px;border-radius:24px;border:2px solid var(--sky);background:var(--panel);padding:0 20px;font-size:16px}
+#q::placeholder{color:var(--dim)}
+.grow{flex:1}
+.pool{height:48px;border-radius:24px;background:var(--panel);display:flex;align-items:center;gap:10px;padding:0 4px 0 18px}
+.rnd{min-width:44px;height:44px;border-radius:22px;border:0;background:var(--line);font-size:22px;line-height:1}
+.pips{display:flex;gap:4px}
+.pip{width:14px;height:24px;border-radius:3px;border:2px solid var(--sky)}
+.pip.on{background:var(--sky)}
+#threatN{font:500 26px var(--head);color:var(--apricot);min-width:28px;text-align:center}
+#mid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;min-height:0}
+#content{overflow:hidden;min-height:0}
+#cols{display:flex;gap:12px;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-color:var(--line) transparent}
+#cols .panel{flex:0 0 min(400px,100%);margin:0;display:flex;flex-direction:column;max-height:100%;scroll-snap-align:start}
+#cols .panel.wide{flex-basis:min(560px,100%)}
+#cols .panel.xwide{flex-basis:min(860px,100%)}
+#cols.list .panel{flex-basis:min(760px,100%)}
+.strip{flex:none}
+.pbody{overflow-y:auto;overflow-x:auto;min-height:0;scrollbar-color:var(--line) transparent}
+.panel{background:var(--panel);border-radius:0 16px 16px 0;overflow:hidden;break-inside:avoid;margin:0 0 12px}
+.strip{min-height:34px;display:flex;align-items:center;padding:4px 14px;margin:0;color:var(--bg);font:500 19px var(--head);letter-spacing:.02em}
+.c0{background:var(--apricot)}.c1{background:var(--sky)}.c2{background:var(--lilac)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;border:0;background:transparent;padding:8px 14px;min-height:44px}
+.row:nth-of-type(even){background:var(--band)}
+.row:hover,.row.sel{background:#2E3C62}
+.row b{font-weight:600}
+.row .cost{color:var(--apricot);font-weight:500;white-space:nowrap}
+.row .sum{grid-column:1/-1;color:var(--dim);font-size:14px}
+.row .where{grid-column:1/-1;color:var(--sky);font-size:13px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 14px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500;font-size:13px}
+tbody tr:nth-child(even) td{background:var(--band)}
+.thead{display:flex;width:100%;align-items:baseline;gap:8px;border:0;background:transparent;padding:10px 14px 4px;text-align:left;font-weight:600;min-height:44px}
+.thead span{color:var(--sky);font-weight:400;font-size:13px;margin-left:auto;white-space:nowrap}
+mark{background:var(--apricot);color:var(--bg);border-radius:2px;padding:0 1px}
+.empty{padding:14px;color:var(--dim)}
+#side{display:flex;flex-direction:column;min-height:0;gap:12px}
+#side .panel{flex:2 1 0;min-height:0;margin:0;display:flex;flex-direction:column}
+#side #notesPanel{flex:1 1 0}
+#side .panel.shut{flex:0 0 auto}
+#side .panel.shut .pbody{display:none}
+.fold{flex:1;display:flex;align-items:center;gap:8px;border:0;background:transparent;font:inherit;letter-spacing:inherit;color:inherit;padding:0;min-height:34px;text-align:left}
+.fold::before{content:"";width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--bg);transition:transform .15s}
+.fold[aria-expanded=false]::before{transform:rotate(-90deg)}
+#mid:has(#side.allshut){grid-template-columns:minmax(0,1fr) 150px}
+#notesBody{display:flex;flex-direction:column;gap:4px;padding:8px 12px 12px;flex:1}
+#notesBody textarea{flex:1;min-height:70px;resize:none;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit}
+@media (prefers-reduced-motion:reduce){.fold::before{transition:none}}
+#scene{display:flex;margin:0;min-height:76px}
+#sceneBody{flex:1;min-width:0;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+#sceneHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#sceneHead h2{font:500 20px var(--head);letter-spacing:.02em;margin:0}
+.sub{color:var(--dim);font-size:13px}
+.btn{height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--line);white-space:nowrap}
+.btn.pri{background:var(--sky);color:var(--bg);font-weight:600}
+.lnk{border:0;background:transparent;color:var(--sky);text-decoration:underline;min-height:44px;padding:0 6px}
+#tracks{display:flex;gap:12px;overflow-x:auto;scrollbar-color:var(--line) transparent}
+.trk{flex:0 0 min(430px,100%);background:var(--band);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.trkHead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.boxes{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.boxes .sub{margin-left:8px}
+.bx{width:15px;height:22px;border-radius:3px;border:2px solid var(--sky)}
+.bx.bt{border-color:var(--apricot);border-width:3px}
+.bx.on{background:var(--sky)}
+.bx.bt.on{background:var(--apricot)}
+.alert{background:#4A3320;color:#FFE2C2;border-radius:8px;padding:2px 10px}
+.trkBtns{display:flex;gap:8px;flex-wrap:wrap}
+dialog{background:#0F1626;color:var(--ink);border:2px solid var(--sky);border-radius:16px;padding:18px 20px;width:min(460px,calc(100% - 24px))}
+dialog::backdrop{background:rgba(8,12,22,.7)}
+dialog h2{font:500 26px var(--head);letter-spacing:.02em;margin:0 0 10px}
+#dlgBody label{display:block;margin:10px 0 4px;color:var(--dim)}
+#dlgBody input[type=number],#dlgBody input[type=text],#dlgBody select{width:100%;height:44px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;font:inherit}
+#dlgBody .chk{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:44px}
+#dlgBody .chk input{width:22px;height:22px}
+.out{font-size:17px;font-weight:600;margin:14px 0 4px}
+dialog .trkBtns{margin-top:14px}
+#scene .cap{width:34px;background:var(--apricot);flex:none}
+/* detail */
+#detail{position:fixed;top:72px;right:12px;bottom:12px;width:min(560px,calc(100% - 24px));background:#0F1626;border:2px solid var(--sky);border-radius:16px;display:none;flex-direction:column;z-index:5}
+#detail.open{display:flex}
+#dhead{display:flex;align-items:flex-start;gap:10px;padding:16px 16px 6px 20px}
+#dhead h2{font:500 30px/1.15 var(--head);letter-spacing:.02em;margin:0;flex:1}
+#dbody{padding:0 20px 16px;overflow:auto;flex:1}
+#dbody .meta{color:var(--dim);margin:0 0 12px}
+#dbody .meta strong{color:var(--apricot);font-weight:600}
+#dbody p{font-size:17px;margin:0 0 12px;max-width:60ch}
+#dbody ul,#dbody ol{margin:0 0 14px;padding-left:22px;max-width:60ch}
+#dbody h3{font:500 19px var(--head);letter-spacing:.02em;color:var(--sky);margin:14px 0 6px}
+#dbody .ex{background:var(--panel);border-radius:8px;padding:2px 14px 4px;margin:0 0 14px}
+#dbody .ex p{font-size:16px}
+#dbody li{margin:0 0 6px;font-size:16px}
+#dbody table{background:var(--panel);border-radius:8px;overflow:hidden;margin:0 0 14px}
+#dfoot{padding:12px 20px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--sky);font-weight:500;text-align:left;min-height:48px;text-decoration:underline}
+#pdfPane{position:fixed;top:72px;bottom:12px;left:164px;right:12px;background:#0F1626;border:2px solid var(--lilac);border-radius:16px;display:none;flex-direction:column;z-index:4;overflow:hidden}
+#pdfPane.open{display:flex}
+#detail.open ~ #pdfPane{right:calc(min(560px, 100% - 24px) + 24px)}
+#pdfHead{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#pdfGo{width:76px;height:40px;border-radius:8px;border:2px solid var(--line);background:var(--panel);padding:0 8px}
+#pdfMsg{margin:0;padding:10px 16px;background:#4A3320;color:#FFE2C2}
+#pdfPickRow{padding:14px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#pdfPickRow[hidden],#pdfMsg[hidden]{display:none}
+#pdfPickRow .btn{display:inline-flex;align-items:center;cursor:pointer}
+#pdfFile{font-size:14px;color:var(--dim)}
+#pdfScroll{flex:1;overflow:auto;background:#2A3144;text-align:center;padding:4px}
+#pdfCanvas{background:#fff;max-width:none}
+
+.stripBtn{margin-left:auto;height:28px;padding:0 14px;border-radius:14px;border:0;background:var(--bg);color:var(--ink);font:500 14px 'Public Sans',sans-serif}
+#side .pbody{flex:1}
+.rgroup{font:500 17px var(--head);letter-spacing:.02em;color:var(--dim);margin:0;padding:8px 14px 2px}
+.card{padding:8px 14px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
+.card.down{opacity:.62}
+.cardTop{display:flex;flex-direction:column;align-items:flex-start}
+.cname{border:0;background:transparent;font-weight:600;font-size:16px;padding:6px 0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);min-height:36px}
+.stp{display:flex;align-items:center;gap:6px}.stp span{flex:1}
+.sm{width:40px;height:36px;border-radius:18px;border:0;background:var(--line);font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:12px;padding:5px 10px;background:var(--line);font-size:13px}
+.chip.bad{background:#5A2E22;color:#FFD3C4}
+.cardBtns{display:flex;gap:8px;flex-wrap:wrap}.cardBtns .btn{height:38px}
+.rosterBtn{display:none}
+#saveNote{padding:8px 4px 0;text-align:right}
+#bookSetup{text-align:right;font-size:13px;padding:0 4px}
+.bk{display:flex;align-items:center;gap:10px;padding:6px 0}.bk b{flex:1}
+#bkFiles{display:block;margin-top:8px;font-size:14px;color:var(--dim)}
+@media (max-width:760px){#saveNote,#bookSetup{flex:none;padding:0 8px;white-space:nowrap}}
+#sceneName{height:44px;width:min(260px,100%);border-radius:8px;border:2px solid var(--line);background:var(--bg);padding:0 12px}
+.srow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rl{width:52px;color:var(--dim);font-size:13px;flex:none}
+#traits,#turns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#traitForm{display:flex;gap:8px}#traitIn{height:44px;width:170px;border-radius:22px;border:2px solid var(--line);background:var(--bg);padding:0 14px}
+.trait{display:inline-flex;align-items:center;background:var(--line);border-radius:22px;height:44px}
+.trait span{padding:0 4px}.trait button{width:40px;height:44px;border:0;background:transparent;font-size:18px;border-radius:22px}
+.turn{height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--sky);background:transparent;white-space:nowrap}
+.turn.npc{border-color:var(--apricot)}
+.turn.done{border-color:var(--line);color:var(--dim);text-decoration:line-through}
+#scene.shut .srow{display:none}
+#sceneTabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tab{height:44px;padding:0 16px;border-radius:10px 10px 0 0;border:0;border-bottom:4px solid transparent;background:var(--band);font-weight:600}
+.tab[aria-selected=true]{background:var(--line);border-bottom-color:var(--apricot)}
+.tab .sub{font-weight:400;margin-left:6px}
+.card.away{opacity:.8}
+#tracks{flex:1;min-width:0}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 14px;margin:0 0 10px}
+.grid6.form label{margin:6px 0 2px!important;font-size:13px}
+.sb{font-size:15px!important;margin:0 0 6px!important}
+.addRow{display:flex;gap:10px;align-items:center;margin-top:8px}.addRow input{width:72px;height:44px;border-radius:8px;border:2px solid var(--line);background:var(--panel);padding:0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.dice{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.die{width:52px;height:52px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font:600 22px var(--head);color:var(--dim)}
+.die.hit{border-color:var(--sky);color:var(--ink)}
+.die.crit{border-color:var(--sky);background:var(--sky);color:var(--bg)}
+.die.comp{border-color:#FF8A6B;border-style:dashed;border-width:3px}
+.die.pick{outline:3px solid #fff;outline-offset:2px}
+#rBank{width:70px;height:44px;border-radius:8px;border:2px solid var(--line);background:var(--panel);padding:0 8px}
+#rResult .alert{margin:8px 0}
+#dlg{width:min(560px,calc(100% - 24px))}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.row.ask b{color:var(--sky)}
+#dlgBody{max-height:62vh;overflow:auto;padding-right:4px}
+#dlgBody h3{font:500 18px var(--head);color:var(--sky);margin:12px 0 0}
+#dlgBody textarea{width:100%;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;font:inherit}
+@media (max-width:1100px){#pdfPane,#detail.open ~ #pdfPane{left:12px;right:12px;z-index:6} .rosterBtn{display:block} body.rv #content{display:none} body.rv #side{display:flex;min-height:300px}}
+@media (max-width:1100px){
+ #mid{grid-template-columns:minmax(0,1fr)}
+ #side{display:none}
+}
+@media (max-width:760px){
+ #app{display:block;height:auto;padding:8px}
+ #rail{flex-direction:row;overflow-x:auto;align-items:center;margin-bottom:8px;position:sticky;top:0;background:var(--bg);z-index:3;padding:4px 0}
+ #rail h1{display:none}.railfill{display:none}
+ .nav{border-radius:22px;height:44px;padding:0 16px;flex:none;text-align:center}
+ #main{display:block}
+ #top{position:sticky;top:56px;background:var(--bg);z-index:2;padding-bottom:8px;gap:8px}
+ #q{width:100%}.grow{display:none}
+ .pool{flex:1;justify-content:space-between;padding-left:14px}
+ #content{overflow:visible}#cols{display:block;height:auto;overflow:visible}#cols .panel{max-height:none;margin:0 0 12px}.pbody{overflow:visible}
+ #scene{margin-top:4px}
+ #detail{inset:0;width:auto;border-radius:0;border-width:0}
+ #pdfPane,#detail.open ~ #pdfPane{inset:0;border-radius:0;border-width:0;z-index:6}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<nav id="rail" aria-label="Sections">
+<h1>STA 2e GM Screen</h1>
+</nav>
+<div id="main">
+<div id="top">
+<label class="sr" for="q">Search rules</label>
+<input id="q" type="search" placeholder="Search, or type a question and press Enter" autocomplete="off">
+<button class="btn" id="askBtn">Ask</button>
+<button class="btn pri" id="rollBtn">Roll</button>
+<div class="grow"></div>
+<div class="pool"><span>Momentum</span><span class="pips" id="pips" aria-live="polite"></span><button class="rnd" id="mDown" aria-label="Spend 1 Momentum">−</button><button class="rnd" id="mUp" aria-label="Add 1 Momentum">+</button></div>
+<div class="pool"><span>Threat</span><span id="threatN" aria-live="polite">0</span><button class="rnd" id="tDown" aria-label="Spend 1 Threat">−</button><button class="rnd" id="tUp" aria-label="Add 1 Threat">+</button></div>
+</div>
+<div id="mid">
+<div id="content" tabindex="-1"><div id="cols"></div></div>
+<div id="side">
+<section class="panel" id="rosterPanel"><h2 class="strip c2"><button class="fold" id="foldRoster" aria-expanded="true" aria-controls="roster">Roster</button><button class="stripBtn" id="addChar">Add</button></h2><div class="pbody" id="roster"></div></section>
+<section class="panel" id="notesPanel"><h2 class="strip c1"><button class="fold" id="foldNotes" aria-expanded="true" aria-controls="notesBody">Notes</button></h2><div class="pbody" id="notesBody"><label for="noteScene" id="noteSceneL" class="sub">This scene</label><textarea id="noteScene" placeholder="Clues, names, what happened here"></textarea><label for="noteAll" class="sub">Whole campaign</label><textarea id="noteAll" placeholder="Plot threads, promises, things to remember"></textarea></div></section>
+</div>
+</div>
+<section class="panel" id="scene"><div class="cap" aria-hidden="true"></div><div id="sceneBody">
+<div id="sceneTabs" role="tablist" aria-label="Scenes"></div>
+<div id="sceneHead"><h2>Scene</h2><label class="sr" for="sceneName">Scene name</label><input id="sceneName" type="text" placeholder="Where are we?"><b id="roundN"></b><button class="btn" id="nextRound">Next round</button><button class="btn" id="newScene">New scene</button><button class="btn" id="toggleScene">Hide scene</button><span class="sub" id="sceneNote" aria-live="polite"></span></div>
+<div class="srow"><span class="rl">Traits</span><div id="traits"></div><form id="traitForm"><label class="sr" for="traitIn">New trait</label><input id="traitIn" type="text" placeholder="Add a trait"><button class="btn">Add</button></form></div>
+<div class="srow"><span class="rl">Turns</span><div id="turns"></div></div>
+<div class="srow"><span class="rl">Tracks</span><button class="btn" id="addTrack">Add extended task</button><div id="tracks"></div></div>
+</div></section>
+</div>
+</div>
+<dialog id="dlg"><form id="dlgForm"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div class="trkBtns"><button type="submit" class="btn pri" id="dlgOk">Save</button><button type="button" class="btn" id="dlgCancel">Cancel</button></div></form></dialog>
+<aside id="detail" aria-labelledby="dtitle">
+<div id="dhead"><h2 id="dtitle"></h2><button class="rnd" id="dclose" aria-label="Close">×</button></div>
+<div id="dbody"></div>
+<button id="dfoot" type="button"></button>
+</aside>
+<aside id="pdfPane" aria-label="Rulebook page">
+<div id="pdfHead"><b id="pdfTitle">Core Rulebook</b><span class="grow"></span><label for="pdfGo" class="sub">Page</label><input id="pdfGo" type="number" inputmode="numeric"><button class="sm" data-p="prev" aria-label="Previous page">‹</button><button class="sm" data-p="next" aria-label="Next page">›</button><button class="sm" data-p="out" aria-label="Zoom out">−</button><button class="sm" data-p="in" aria-label="Zoom in">+</button><button class="btn" data-p="pick">Change file</button><button class="rnd" data-p="close" aria-label="Close rulebook">×</button></div>
+<p id="pdfMsg" hidden></p>
+<div id="pdfPickRow" hidden><label class="btn pri" for="pdfFile" id="pdfPickLabel">Choose your Core Rulebook PDF</label><input id="pdfFile" type="file" accept="application/pdf,.pdf"><p class="sub">The file stays in this browser on this device. It is not uploaded anywhere.</p></div>
+<div id="pdfScroll"><canvas id="pdfCanvas"></canvas></div>
+</aside>
+<script>
+const DATA = /*DATA*/[];
+const SECTIONS = [["tasks","Tasks"],["conflict","Conflict"],["starships","Starships"],["gear","Gear"],["npcs","NPCs"],["species","Species"],["talents","Talents"],["gm","Gamemaster"]];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byId = Object.fromEntries(DATA.map(e => [e.id, e]));
+const secName = Object.fromEntries(SECTIONS);
+let section = "tasks", tokens = [];
+
+function hl(text){
+  let out = esc(text);
+  if(!tokens.length) return out;
+  const re = new RegExp("(" + tokens.map(t => esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") + ")","gi");
+  return out.replace(re,"<mark>$1</mark>");
+}
+function tableHtml(t){
+  if(!t || !t.rows) return "";
+  return "<table><thead><tr>" + (t.columns||[]).map(c => "<th>"+esc(c)+"</th>").join("") + "</tr></thead><tbody>" +
+    t.rows.map(r => "<tr>" + r.map(c => "<td>"+hl(c)+"</td>").join("") + "</tr>").join("") + "</tbody></table>";
+}
+function rowHtml(e, showWhere){
+  return '<button class="row" data-id="'+esc(e.id)+'"><b>'+hl(e.title)+'</b>' +
+    (e.cost ? '<span class="cost">'+hl(e.cost)+'</span>' : '<span></span>') +
+    '<span class="sum">'+hl(e.summary)+'</span>' +
+    (showWhere ? '<span class="where">'+esc(secName[e.section]||e.section)+', '+esc(e.group)+', p. '+esc(e.page)+'</span>' : '') + '</button>';
+}
+function renderSection(){
+  const groups = new Map();
+  DATA.filter(e => e.section === section).forEach(e => { if(!groups.has(e.group)) groups.set(e.group, []); groups.get(e.group).push(e); });
+  let i = 0, html = "";
+  for(const [g, list] of groups){
+    const wide = list.some(e => e.table && (e.table.columns||[]).length >= 3);
+    const xwide = list.some(e => e.table && (e.table.columns||[]).length >= 6);
+    html += '<section class="panel'+(xwide?' xwide':wide?' wide':'')+'"><h2 class="strip c'+(i++%3)+'">'+esc(g)+'</h2><div class="pbody">';
+    for(const e of list){
+      html += e.table ? '<button class="thead" data-id="'+esc(e.id)+'">'+esc(e.title)+'<span>p. '+esc(e.page)+'</span></button>'+tableHtml(e.table) : rowHtml(e,false);
+    }
+    html += '</div></section>';
+  }
+  $("#cols").className = ""; $("#cols").innerHTML = html || '<div class="empty">Nothing in this section yet.</div>';
+}
+function score(e){
+  if(e.dup) return 0;
+  const f = [[e.title,10],[(e.keywords||[]).join(" "),6],[e.group,3],[e.cost,2],[e.summary,2],[(e.details||[]).join(" "),1],[e.explain,1],[(e.steps||[]).join(" "),1],[e.example,1],[e.table?JSON.stringify(e.table):"",1]];
+  let total = 0;
+  for(const t of tokens){
+    let best = 0;
+    for(const [txt,w] of f){ const s = String(txt||"").toLowerCase(); if(s.includes(t)) best = Math.max(best, w + (w===10 && s.startsWith(t) ? 5 : 0)); }
+    if(!best) return 0;
+    total += best;
+  }
+  return total;
+}
+function renderSearch(){
+  const hits = DATA.map(e => [score(e), e]).filter(x => x[0]).sort((a,b) => b[0]-a[0]).slice(0,60);
+  $("#cols").className = "list"; $("#cols").innerHTML = '<section class="panel"><h2 class="strip c1">'+hits.length+(hits.length===1?' result':' results')+'</h2><div class="pbody">' +
+    '<button class="row ask" data-askq="1"><b>Ask Claude this as a question</b><span></span><span class="sum">Get a plain-words answer drawn from the rule entries, with links to them.</span></button>' +
+    noteHits() +
+    state.chars.filter(c => tokens.every(t => c.name.toLowerCase().includes(t))).map(c => '<button class="row" data-char="'+c.id+'"><b>'+hl(c.name)+'</b><span></span><span class="where">In your roster, '+KIND[c.kind]+'</span></button>').join("") +
+    (hits.length ? hits.map(h => rowHtml(h[1],true)).join("") : (typeof pdfLower !== "undefined" && pdfLower.core ? "" : '<div class="empty">No rule matches that. Try a shorter word, such as "stress" or "shields".</div>')) + bookHits() + '</div></section>';
+}
+function noteHits(){
+  const src = [["Whole campaign notes", state.notes || "", "all"]].concat(state.scenes.map((x, i) => ["Notes for " + sceneLabel(x, i), x.notes || "", String(i)]));
+  return src.filter(s => tokens.every(t => s[1].toLowerCase().includes(t))).map(s => { const i = Math.max(0, s[1].toLowerCase().indexOf(tokens[0]) - 40); return '<button class="row" data-note="'+s[2]+'"><b>'+esc(s[0])+'</b><span></span><span class="sum">'+(i ? "… " : "")+hl(s[1].slice(i, i + 140))+'</span><span class="where">In your notes</span></button>'; }).join("");
+}
+function bookHits(){
+  if(typeof pdfLower === "undefined") return "";
+  let h = "";
+  for(const key of ["core", "species"]){
+    const L = pdfLower[key]; if(!L) continue;
+    const top = pageFind(key, tokens, 40).filter(x => x[2] === tokens.length).slice(0, 5);
+    for(const [, p] of top){
+      const t = pdfText[key][p - 1], i = Math.max(0, L[p - 1].indexOf(tokens[0]) - 50);
+      h += '<button class="row" data-pdfp="'+(p - BOOKS[key].offset)+'" data-book="'+key+'"><b>'+esc(BOOKS[key].title)+', page '+(p - BOOKS[key].offset)+'</b><span></span><span class="sum">'+(i ? "… " : "")+hl(t.slice(i, i + 150))+' …</span><span class="where">In your PDF</span></button>';
+    }
+  }
+  return h;
+}
+function renderSearchTail(hits){
+  return (hits.length ? "" : '<div class="empty">No rule matches that. Try a shorter word, such as "stress" or "shields".</div>') + '</div></section>';
+}
+function render(){
+  document.querySelectorAll(".nav").forEach(b => b.setAttribute("aria-current", !tokens.length && b.dataset.s === section ? "page" : "false"));
+  tokens.length ? renderSearch() : renderSection();
+  $("#cols").scrollLeft = 0;
+}
+function openDetail(id){
+  const e = byId[id]; if(!e) return;
+  if(e.ship){ openShipEntry(e); document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); return; }
+  if(e.npc){ openNpc(e); document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); return; }
+  $("#dfoot").hidden = false;
+  $("#dtitle").textContent = e.title;
+  $("#dbody").innerHTML = '<p class="meta">'+esc(secName[e.section]||"")+', '+esc(e.group)+(e.cost?' <strong>'+esc(e.cost)+'</strong>':'')+'</p>' +
+    (e.explain ? e.explain.split("\n").map(x => '<p>'+hl(x)+'</p>').join("") : '<p>'+hl(e.summary)+'</p>') +
+    ((e.steps||[]).length ? '<h3>How it runs</h3><ol>'+e.steps.map(d => '<li>'+hl(d)+'</li>').join("")+'</ol>' : '') +
+    tableHtml(e.table) +
+    ((e.details||[]).length ? (e.explain ? '<h3>Also</h3>' : '') + '<ul>'+e.details.map(d => '<li>'+hl(d)+'</li>').join("")+'</ul>' : '') +
+    (e.example ? '<div class="ex"><h3>Example</h3><p>'+hl(e.example)+'</p></div>' : '');
+  $("#dfoot").textContent = "Open " + (e.book === "species" ? "Species Sourcebook" : "Core Rulebook") + ", page " + e.page; $("#dfoot").dataset.book = e.book || "core";
+  $("#dfoot").dataset.page = e.page;
+  $("#detail").classList.add("open");
+  document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel"));
+  const btn = document.querySelector('[data-id="'+CSS.escape(id)+'"]'); if(btn) btn.classList.add("sel");
+  $("#dclose").focus();
+  if(typeof sidePage === "function") sidePage(e);
+}
+function closeDetail(){
+  const sel = document.querySelector(".sel");
+  $("#detail").classList.remove("open");
+  if(typeof sideBook === "function" && sideBook()) $("#pdfPane").classList.remove("open");
+  if(sel){ sel.classList.remove("sel"); sel.focus(); }
+}
+// rail
+const rail = $("#rail");
+SECTIONS.forEach(([s,label]) => { const b = document.createElement("button"); b.className = "nav"; b.dataset.s = s; b.textContent = label; rail.appendChild(b); });
+{ const b = document.createElement("button"); b.className = "nav book"; b.dataset.s = "__book"; b.textContent = "Rulebook"; rail.appendChild(b); }
+{ const b = document.createElement("button"); b.className = "nav rosterBtn"; b.dataset.s = "__roster"; b.textContent = "Roster, notes"; rail.appendChild(b); }
+const fill = document.createElement("div"); fill.className = "railfill"; fill.setAttribute("aria-hidden","true"); rail.appendChild(fill);
+{ const n = document.createElement("div"); n.id = "saveNote"; n.className = "sub"; rail.appendChild(n); }
+{ const b = document.createElement("button"); b.id = "bookSetup"; b.className = "lnk"; b.textContent = "Rulebook files"; rail.appendChild(b); }
+rail.addEventListener("click", ev => { const b = ev.target.closest(".nav"); if(!b) return;
+  if(b.dataset.s === "__roster"){ document.body.classList.toggle("rv"); return; }
+  if(b.dataset.s === "__book"){ showPdf(null); return; }
+  document.body.classList.remove("rv"); $("#q").value = ""; tokens = []; location.hash = b.dataset.s; section = b.dataset.s; render(); });
+function fromHash(){ const h = location.hash.slice(1); if(secName[h]){ section = h; if(!tokens.length) render(); } }
+addEventListener("hashchange", fromHash);
+// search
+$("#q").addEventListener("input", ev => { tokens = ev.target.value.toLowerCase().split(/\s+/).filter(t => t.length > 1); render(); });
+$("#content").addEventListener("click", ev => { if(ev.target.closest("[data-askq]")){ askDlg($("#q").value.trim()); return; }
+  const nt = ev.target.closest("[data-note]"); if(nt){ openNotes(nt.dataset.note); return; }
+  const pp = ev.target.closest("[data-pdfp]"); if(pp){ showPdf(+pp.dataset.pdfp, pp.dataset.book); return; }
+  const ch = ev.target.closest("[data-char]"); if(ch){ const c = state.chars.find(x => x.id === ch.dataset.char); if(c) openSheet(c); return; }
+  const b = ev.target.closest("[data-id]"); if(b) openDetail(b.dataset.id); });
+$("#dclose").addEventListener("click", closeDetail);
+document.addEventListener("keydown", ev => {
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if(ev.key === "/" && !typing){ ev.preventDefault(); $("#q").focus(); $("#q").select(); }
+  else if(ev.key === "Escape" && !$("#dlg").open){
+    if($("#pdfPane").classList.contains("open")){ $("#pdfPane").classList.remove("open"); return; }
+    if($("#detail").classList.contains("open")) closeDetail();
+    else if($("#q").value){ $("#q").value = ""; tokens = []; render(); }
+  }
+  else if(ev.key === "Enter" && document.activeElement === $("#q")){ ev.preventDefault(); if(/\?\s*$/.test($("#q").value)){ askDlg($("#q").value.trim()); return; } const first = $("#content .row[data-id], #content .row[data-char]"); if(first) first.click(); }
+  else if(ev.key === "ArrowDown" && document.activeElement === $("#q")){ const first = $("#content .row"); if(first){ ev.preventDefault(); first.focus(); } }
+  else if((ev.key === "ArrowDown" || ev.key === "ArrowUp") && document.activeElement.classList.contains("row")){
+    ev.preventDefault();
+    const rows = [...document.querySelectorAll("#content .row")], i = rows.indexOf(document.activeElement);
+    const n = rows[i + (ev.key === "ArrowDown" ? 1 : -1)]; if(n) n.focus(); else if(ev.key === "ArrowUp") $("#q").focus();
+  }
+});
+/*APP*/
+fromHash(); render();
+
+</script>
+</body>
+</html>

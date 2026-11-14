@@ -1,0 +1,37 @@
+"""Smoke test: build output parses, both pages load without errors, core flows work. Run after every build."""
+import asyncio, json, pathlib, re, subprocess, sys
+from playwright.async_api import async_playwright
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+fails = []
+def check(name, ok, info=""):
+    print(("ok   " if ok else "FAIL ") + name + (" " + str(info) if info and not ok else ""))
+    if not ok: fails.append(name)
+async def main():
+    for f in ["dist/index.html", "local/public/index.html", "local/public/player.html"]:
+        h = (ROOT / f).read_text(); m = re.search(r"<script>([\s\S]*)</script>", h)
+        r = subprocess.run(["node", "-e", "new Function(require('fs').readFileSync(0,'utf8'))"], input=m.group(1), text=True, capture_output=True)
+        check("script parses: " + f, r.returncode == 0, r.stderr[-200:])
+    ph = (ROOT / "local/public/player.html").read_text()
+    check("player page has no NPC or GM data", '"npc":' not in ph and '"section":"gm"' not in ph)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        errs = []; pg = await b.new_page(viewport={"width": 1504, "height": 1003}); pg.set_default_timeout(8000)
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        await pg.goto("file://" + str(ROOT / "dist/index.html")); await pg.wait_for_timeout(1800)
+        if await pg.evaluate("document.querySelector('#dlg').open"): await pg.click("#dlgCancel")
+        for s in ["tasks", "conflict", "starships", "gear", "npcs", "species", "talents", "gm"]:
+            await pg.evaluate("s => { location.hash = s; }", s); await pg.wait_for_timeout(200)
+            check("section renders: " + s, await pg.locator("#cols [data-id]").count() > 3)
+        await pg.fill("#q", "stress"); await pg.wait_for_timeout(200); check("search finds rules", await pg.locator("#cols .row[data-id]").count() > 2); await pg.fill("#q", "")
+        await pg.click("#addChar"); await pg.click("#dlgOk"); await pg.wait_for_timeout(100); await pg.fill("#eName", "Test PC"); await pg.click("#dlgOk")
+        check("add a character", await pg.locator(".card").count() == 1)
+        await pg.click('.card [data-c="hit"]'); await pg.fill("#hSev", "3"); await pg.click('[data-h="avoid"]'); check("hit applies stress", await pg.evaluate("state.chars[0].stress") == 3)
+        await pg.click('.card [data-c="roll"]'); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 20"); await pg.click("#rGo")
+        check("roller interprets dice", "2 successes" in await pg.inner_text("#rResult")); await pg.click("#dlgCancel")
+        await pg.click("#addTrack"); await pg.click("#dlgOk"); await pg.click('[data-a="plus"]'); check("extended task track", await pg.evaluate("state.scenes[0].tracks[0].done") == 1)
+        await pg.click("#addScene"); check("second scene", await pg.locator(".tab").count() == 2)
+        await pg.reload(); await pg.wait_for_timeout(900); check("state survives reload", await pg.evaluate("state.chars.length === 1 && state.scenes.length === 2"))
+        check("no page errors (GM)", not errs, errs[:2])
+        await b.close()
+    print("ALL OK" if not fails else "FAILED: " + ", ".join(fails)); sys.exit(1 if fails else 0)
+asyncio.run(main())

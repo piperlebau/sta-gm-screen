@@ -1,0 +1,6 @@
+dist/index.html
+local/public/index.html
+local/public/player.html
+local/campaign.json*
+__pycache__/
+shot.py

@@ -1,0 +1,102 @@
+import json, sys, re, pathlib
+root = pathlib.Path(__file__).parent
+out_dir = pathlib.Path(sys.argv[1])
+data, seen, problems = [], set(), []
+for name in ["tasks", "conflict", "starships", "gear", "gm"]:
+    f = out_dir / f"{name}.json"
+    if not f.exists():
+        problems.append(f"missing {f}")
+        continue
+    for e in json.loads(f.read_text()):
+        if not isinstance(e, dict) or not all(k in e for k in ("id", "title", "group", "summary", "page")):
+            problems.append(f"{name}: bad entry {str(e)[:60]}")
+            continue
+        e["section"] = name
+        if e["id"] in seen:
+            e["id"] = f"{name}-{e['id']}"
+        seen.add(e["id"])
+        if not isinstance(e["page"], int):
+            m = re.search(r"\d+", str(e["page"]))
+            e["page"] = int(m.group()) if m else 0
+        t = e.get("table")
+        if t and not (isinstance(t, dict) and isinstance(t.get("rows"), list) and t["rows"]):
+            e.pop("table")
+        data.append(e)
+for e in data:
+    for r in (e.get("table") or {}).get("rows", []):
+        r[:] = [re.sub(r"^(\d+)-(\d+)$", "\\1\u2011\\2", c) if isinstance(c, str) else c for c in r]
+        r[:] = [re.sub(r"^(Opportunity|Escalation) (\d)$", "\\1\u00a0\\2", c) if isinstance(c, str) else c for c in r]
+for n in json.loads((out_dir / "npcs.json").read_text()):
+    cat = {"minor": "Minor NPC", "notable": "Notable NPC", "major": "Major NPC"}.get(n.get("category"), "Creature")
+    data.append({"id": "npc-" + n["id"], "section": "npcs", "group": n.get("group") or "Other", "title": n["name"], "cost": cat, "summary": n.get("blurb") or "", "page": n.get("page") or 0,
+                 "keywords": (n.get("traits") or []) + [a["name"] for a in n.get("attacks") or []] + [s["name"] for s in n.get("special") or []], "npc": n})
+def opt(name):
+    f = out_dir / name
+    return json.loads(f.read_text()) if f.exists() else []
+for n in opt("ships.json"):
+    data.append({"id": "ship-" + n["id"], "section": "npcs", "group": "Starships", "title": n["name"], "cost": "Scale " + str(n.get("scale", "?")), "summary": n.get("blurb") or "", "page": n.get("page") or 0,
+                 "keywords": (n.get("traits") or []) + [w["name"] for w in n.get("weapons") or []] + ["ship", "starship", "vessel", n.get("group") or ""], "ship": n})
+def species_entry(s, group, book):
+    d = []
+    if s.get("trait"): d.append("Trait: " + s["trait"] + ".")
+    if s.get("attributes"): d.append("Attributes: " + s["attributes"] + ".")
+    ab = s.get("ability") or {}
+    if ab.get("text"): d.append((ab.get("name") or "Species ability") + ": " + ab["text"])
+    for t in s.get("talents") or []: d.append("Talent, " + t["name"] + ": " + t["text"])
+    if s.get("notes"): d.append(s["notes"])
+    return {"id": "sp-" + book + "-" + s["id"], "section": "species", "group": group, "title": s["name"], "cost": s.get("attributes") or "", "summary": s.get("summary") or "", "explain": s.get("summary") or "", "details": d,
+            "page": s.get("page") or 0, "book": book, "keywords": ["species", s.get("trait") or ""] + [t["name"] for t in s.get("talents") or []]}
+for s in opt("species_core.json"): data.append(species_entry(s, "Core Rulebook", "core"))
+sb = opt("species_a.json") + opt("species_b.json")
+for i in range(0, len(sb), 12):
+    chunk = sb[i:i+12]
+    for s in chunk: data.append(species_entry(s, "Sourcebook: " + chunk[0]["name"] + " to " + chunk[-1]["name"], "species"))
+for t in opt("talents.json"):
+    data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Species talents" if (t.get("category") or "").lower().startswith("species") else (t.get("category") or "General"), "title": t["name"], "cost": t.get("requirement") or "", "summary": t.get("text") or "", "page": t.get("page") or 0, "keywords": ["talent"]})
+ids = set()
+for e in data:
+    while e["id"] in ids: e["id"] += "-x"
+    ids.add(e["id"])
+blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+app = "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "ships.js", "roller.js", "gen.js", "ask.js", "boot.js"])
+html = (root / "src/template.html").read_text().replace("/*DATA*/[]", blob).replace("/*APP*/", app)
+(root / "dist").mkdir(exist_ok=True)
+(root / "dist/index.html").write_text(html)
+print(len(data), "entries;", len(html) // 1024, "KB;", problems or "no problems")
+
+# ---- local table server bundle: GM page plus a player page with no GM-only data
+import shutil
+loc = root / "local" / "public"; loc.mkdir(parents=True, exist_ok=True)
+(loc / "index.html").write_text(html)
+for f in ["pdf.min.js", "pdf.worker.min.js"]:
+    if (root / "dist" / f).exists(): shutil.copy(root / "dist" / f, loc / f)
+PSEC = ["tasks", "conflict", "starships", "gear", "species", "talents"]
+pdata = [e for e in data if e["section"] in PSEC]
+TURN = [("On your turn", ["minor-actions", "major-actions", "attack", "combat-momentum"]), ("Any time you roll", ["task-roll", "buying-dice", "momentum-spends", "determination", "assistance"]),
+        ("When you are hurt", ["stress", "injuries", "recovering-stress"]), ("At a ship station", ["standard-ship-actions", "command-actions", "comms-actions", "helm-actions", "ops-actions", "sensor-actions", "tactical-actions", "ship-momentum"])]
+by = {e["id"]: e for e in pdata}; turn = []
+for g, ids in TURN:
+    for i in ids:
+        assert i in by, i
+        c = dict(by[i]); c["id"] = "turn-" + i; c["section"] = "turn"; c["group"] = g; c["dup"] = True; turn.append(c)
+pdata = turn + pdata
+pblob = json.dumps(pdata, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+t = (root / "src/template.html").read_text()
+def swap(s, a, b):
+    assert s.count(a) == 1, a
+    return s.replace(a, b)
+i = t.index('<div id="side">'); j = t.index('</section>\n</div>', i) + len('</section>\n</div>')
+t = t[:i] + '<div id="side"><section class="panel" id="mePanel"><h2 class="strip c2">My character</h2><div class="pbody" id="me"><div class="empty">Connecting to the GM screen.</div></div></section></div>' + t[j:]
+i = t.index('<section class="panel" id="scene">'); j = t.index('</div></section>', i) + len('</div></section>')
+t = t[:i] + '<section class="panel" id="scene"><div class="cap" aria-hidden="true"></div><div id="sceneBody"><div id="sceneHead"><h2>Scene</h2><b id="pScene"></b><span class="sub" id="pConn" aria-live="polite"></span></div><div class="srow"><span class="rl">Traits</span><div id="traits"></div></div><div class="srow"><span class="rl">Turns</span><div id="turns"></div></div></div></section>' + t[j:]
+t = swap(t, '<button class="btn" id="askBtn">Ask</button>', '<button class="btn" id="pAsk">Ask</button>')
+t = swap(t, 'const SECTIONS = [["tasks","Tasks"],["conflict","Conflict"],["starships","Starships"],["gear","Gear"],["npcs","NPCs"],["species","Species"],["talents","Talents"],["gm","Gamemaster"]];', 'const SECTIONS = [["turn","My turn"],["tasks","Tasks"],["conflict","Conflict"],["starships","Starships"],["gear","Gear"],["species","Species"],["talents","Talents"]];')
+t = swap(t, 'let section = "tasks", tokens = [];', 'let section = "turn", tokens = [];')
+t = swap(t, 'b.textContent = "Roster, notes";', 'b.textContent = "My character";')
+t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</title>')
+t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
+t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
+t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask{display:none!important}\n.pool{padding-right:18px}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n#me .card{border-bottom:0}\n@media (max-width:1100px){#side .panel{flex:none}#side .pbody{overflow:visible}body.rv #side{min-height:0}}\n</style>')
+t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", (root / "src/player.js").read_text())
+(loc / "player.html").write_text(t)
+print("local bundle:", len(pdata), "player entries;", len(t) // 1024, "KB player page")

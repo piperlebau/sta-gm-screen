@@ -1,0 +1,130 @@
+// ---- player view (served by the local table server to everyone except the GM's computer)
+const state = {chars: [], scenes: [], notes: ""}, KIND = {}, sceneLabel = () => "";
+function askDlg(){} function openNotes(){} function showPdf(){} function openSheet(){}
+const ATTR = ["control","daring","fitness","insight","presence","reason"], DEPT = ["command","conn","engineering","medicine","science","security"];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), list = v => (v || []).filter(Boolean);
+const d20 = () => { try { const a = new Uint32Array(1); let v; do { crypto.getRandomValues(a); v = a[0]; } while(v >= 4294967280); return v % 20 + 1; } catch(e) { return Math.floor(Math.random()*20) + 1; } };
+const BUY = [0, 1, 3, 6], scoreDie = (v, target, dept, focus) => v <= target ? ((v === 1 || (focus && v <= dept)) ? 2 : 1) : 0;
+const num = (id, d) => { const el = $("#"+id); const v = el ? parseInt(el.value, 10) : NaN; return isNaN(v) ? d : v; };
+const field = (id, label, val, min, max) => '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="number" inputmode="numeric" value="'+val+'" min="'+min+'" max="'+max+'">';
+{ const od = openDetail; openDetail = function(id){ od(id); $("#dfoot").textContent = $("#dfoot").textContent.replace(/^Open /, ""); }; }
+let pub = null, myId = "", es = null, roll = null, askRid = "";
+const cid = "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+try { myId = localStorage.getItem("sta.me") || ""; } catch(e) {}
+const conn = t => { $("#pConn").textContent = t || ""; };
+function send(a){
+  return fetch("api/action", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({charId: myId, cid}, a))})
+    .then(r => { if(!r.ok) throw 0; conn(""); return true; }).catch(() => { conn("The GM screen is not open, so that was not sent."); return false; });
+}
+function connect(){
+  if(es) es.close();
+  es = new EventSource("api/events?char=" + encodeURIComponent(myId) + "&cid=" + cid);
+  es.addEventListener("answer", ev => { try { showAnswer(JSON.parse(ev.data)); } catch(e) {} });
+  es.addEventListener("state", ev => { try { pub = JSON.parse(ev.data); draw(); } catch(e) {} });
+  es.onopen = () => conn(""); es.onerror = () => conn("Reconnecting to the GM screen.");
+}
+function draw(){
+  if(!pub) return;
+  $("#pips").innerHTML = Array.from({length: 6}, (_, i) => '<span class="pip'+(i < pub.momentum ? ' on' : '')+'"></span>').join("") + '<span class="sr">'+pub.momentum+' of 6</span>';
+  $("#threatN").textContent = pub.threat;
+  const sc = pub.scene;
+  $("#pScene").textContent = sc ? (sc.name || "Unnamed scene") + ", round " + sc.round : "No scene yet";
+  $("#traits").innerHTML = sc && sc.traits.length ? sc.traits.map(t => '<span class="chip">'+esc(t.name)+(t.potency > 1 ? ' '+t.potency : '')+'</span>').join("") : '<span class="sub">None</span>';
+  $("#turns").innerHTML = sc && sc.turns.length ? sc.turns.map(t => '<span class="turn '+(t.crew ? "crew" : "npc")+(t.acted ? " done" : "")+'" style="display:inline-flex;align-items:center">'+esc(t.name)+'</span>').join("") : '<span class="sub">Nobody yet</span>';
+  const c = pub.me, grid = (keys, src) => '<div class="grid6">'+keys.map(k => '<span>'+cap(k)+' <b>'+esc((src||{})[k] ?? 0)+'</b></span>').join("")+'</div>';
+  if(!c){
+    $("#me").innerHTML = pub.pcs.length ? '<div class="empty">Which character is yours?</div><div class="cardBtns" style="padding:0 14px 14px">'+pub.pcs.map(p => '<button class="btn" data-me="'+esc(p.id)+'">'+esc(p.name)+'</button>').join("")+'</div>' : '<div class="empty">The GM has not added any player characters yet. This will update by itself.</div>';
+    return;
+  }
+  const fat = c.stressMax > 0 && c.stress >= c.stressMax, step = (label, val, max, key) => '<div class="stp"><span>'+label+' <b>'+val+' / '+max+'</b></span><button class="sm" data-pa="'+key+'-" aria-label="Lower '+label+'">−</button><button class="sm" data-pa="'+key+'+" aria-label="Raise '+label+'">+</button></div>';
+  $("#me").innerHTML = '<div class="card"><div class="cardTop"><b style="font-size:18px">'+esc(c.name)+'</b>'+(c.protection ? '<span class="sub">Protection '+c.protection+'</span>' : '')+'</div>' +
+    (c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : '') + (c.kind === "pc" ? step("Determination", c.det, 3, "det") : '') +
+    '<div class="chips">'+(c.defeated ? '<span class="chip bad">Defeated</span>' : '')+(fat ? '<span class="chip bad">Fatigued</span>' : '')+list(c.injuries).map(j => '<span class="chip bad">'+esc(j.name)+' ('+esc(j.type)+' '+esc(j.sev)+')</span>').join("")+'</div>' +
+    '<div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="switch">Not my character</button></div>' +
+    '<h3 class="rgroup" style="padding-left:0">Attributes</h3>'+grid(ATTR, c.attributes)+'<h3 class="rgroup" style="padding-left:0">Departments</h3>'+grid(DEPT, c.departments) +
+    (list(c.focuses).length ? '<p class="sb"><b>Focuses:</b> '+c.focuses.map(esc).join(", ")+'</p>' : '') + (list(c.values).length ? '<p class="sb"><b>Values:</b> '+c.values.map(esc).join("; ")+'</p>' : '') +
+    (list(c.traits).length ? '<p class="sb"><b>Traits:</b> '+c.traits.map(esc).join(", ")+'</p>' : '') + (c.notes ? '<p class="sb"><b>Notes:</b> '+esc(c.notes)+'</p>' : '') + '</div>';
+}
+$("#me").addEventListener("click", ev => {
+  const pick = ev.target.closest("[data-me]"); if(pick){ myId = pick.dataset.me; try { localStorage.setItem("sta.me", myId); } catch(e) {} connect(); return; }
+  const b = ev.target.closest("[data-pa]"); if(!b || !pub || !pub.me) return; const a = b.dataset.pa;
+  if(a === "switch"){ myId = ""; try { localStorage.removeItem("sta.me"); } catch(e) {} connect(); }
+  else if(a === "roll") openRoll();
+  else send({t: a.slice(0, -1), d: a.endsWith("+") ? 1 : -1});
+});
+function openDlg(title, html){ $("#dlgTitle").textContent = title; $("#dlgBody").innerHTML = html; $("#dlgOk").hidden = true; $("#dlgCancel").textContent = "Close"; if(!$("#dlg").open) $("#dlg").showModal(); }
+$("#dlgForm").addEventListener("submit", ev => ev.preventDefault());
+$("#dlgCancel").onclick = () => $("#dlg").close();
+function openRoll(){
+  const c = pub.me; roll = {applied: false, dice: [], mom: 0};
+  const opt = arr => arr.map(x => '<option value="'+x+'">'+cap(x)+' '+((c.attributes||{})[x] ?? (c.departments||{})[x] ?? 0)+'</option>').join("");
+  const chk = (id, label, on, dis) => '<label class="chk"><input id="'+id+'" type="checkbox"'+(on ? " checked" : "")+(dis ? " disabled" : "")+'> '+label+'</label>';
+  openDlg("Roll for " + c.name,
+    '<div class="two"><span><label for="rAttr">Attribute</label><select id="rAttr">'+opt(ATTR)+'</select></span><span><label for="rDept">Department</label><select id="rDept">'+opt(DEPT)+'</select></span></div>' +
+    chk("rFocus","A focus applies", false) + '<div class="two"><span>'+field("rDiff","Difficulty (ask the GM)",1,0,9)+'</span><span>'+field("rRange","Complication range",1,1,5)+'</span></div>' +
+    '<div class="two"><span>'+field("rBuy","Extra dice bought",0,0,3)+'</span><span>'+field("rFree","Free dice from talents",0,0,3)+'</span></div>' +
+    chk("rUseM","Pay with Momentum first, then add Threat", true) + chk("rPO","Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0)) +
+    '<label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option><option value="manual">I will type in what I rolled</option></select>' +
+    '<div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20"></div>' +
+    '<p id="rCost" class="sub"></p><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button></div><div id="rResult" aria-live="polite"></div>');
+  $("#dlgBody").oninput = rollInfo; rollInfo();
+}
+function setup(){
+  const c = pub.me, buy = clamp(num("rBuy",0),0,3), cost = BUY[buy], useM = $("#rUseM").checked ? Math.min(pub.momentum, cost) : 0;
+  return {n: Math.min(5, 2 + buy + clamp(num("rFree",0),0,3)), cost, useM, addT: cost - useM, target: ((c.attributes||{})[$("#rAttr").value] || 0) + ((c.departments||{})[$("#rDept").value] || 0), dept: (c.departments||{})[$("#rDept").value] || 0,
+    focus: $("#rFocus").checked, diff: Math.max(0, num("rDiff",1)), range: clamp(num("rRange",1),1,5), manual: $("#rMode").value === "manual", po: $("#rPO").checked && !$("#rPO").disabled};
+}
+function rollInfo(){
+  const s = setup(); $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : (roll.applied ? "Roll again (no new cost)" : "Roll");
+  $("#rCost").textContent = s.n + " dice against target " + s.target + ". " + (roll.applied ? "Costs for this roll are already paid." : s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
+}
+$("#dlgBody").addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-r]"); if(!b || !roll) return; const a = b.dataset.r;
+  if(a === "go"){
+    const s = setup(); let dice;
+    if(s.manual){ dice = ($("#rDice").value.match(/\d+/g) || []).map(Number).filter(v => v >= 1 && v <= 20).slice(0, 5); if(!dice.length){ $("#rResult").innerHTML = '<p class="alert">Type the numbers you rolled, for example 3 16 20.</p>'; return; } }
+    else { dice = Array.from({length: s.n}, d20); if(s.po) dice[0] = 1; }
+    if(!roll.applied){ roll.applied = true; if(s.cost || s.po) await send({t: "roll", useM: s.useM, addT: s.addT, po: s.po}); }
+    const comp = v => v >= 21 - s.range, total = dice.reduce((x, v) => x + scoreDie(v, s.target, s.dept, s.focus), 0), comps = dice.filter(comp).length, ok = total >= s.diff, mom = ok ? total - s.diff : 0;
+    roll.mom = mom; roll.comps = comps;
+    const line = total + (total === 1 ? " success" : " successes") + " against Difficulty " + s.diff + ": " + (ok ? "success" + (mom ? ", with " + mom + " Momentum to spend or save." : ", with no Momentum.") : "failure, " + (s.diff - total) + " short.");
+    $("#rResult").innerHTML = '<div class="dice">'+dice.map(v => { const sc = scoreDie(v, s.target, s.dept, s.focus); return '<span class="die'+(sc === 2 ? " crit" : sc === 1 ? " hit" : "")+(comp(v) ? " comp" : "")+'" style="display:inline-flex;align-items:center;justify-content:center">'+v+'</span>'; }).join("")+'</div><p class="out">'+line+'</p>' +
+      (comps ? '<p class="alert">'+comps+(comps === 1 ? " complication" : " complications")+'. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for '+(comps*2)+' Threat</button></p>' : '') +
+      (mom ? '<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="'+mom+'" value="'+mom+'"><button type="button" class="btn pri" data-r="bank">Save to pool</button></div>' : '');
+    send({t: "result", text: pub.me.name + " rolled " + dice.join(", ") + " (" + cap($("#rAttr").value) + " + " + cap($("#rDept").value) + ", target " + s.target + "): " + line + (comps ? " " + comps + " complication" + (comps === 1 ? "." : "s.") : "")});
+    rollInfo(); return;
+  }
+  if(a === "bank"){ const n = clamp(num("rBank", roll.mom), 0, roll.mom); b.disabled = true; if(await send({t: "bank", n})) b.textContent = n + " sent to the pool"; return; }
+  if(a === "comp"){ b.disabled = true; if(await send({t: "comp", n: roll.comps * 2})) b.textContent = (roll.comps * 2) + " Threat added"; }
+});
+function askOpen(){
+  openDlg("Ask about the rules", '<label for="aQ">Your question</label><textarea id="aQ" rows="3" placeholder="Can I aim and still move this turn?"></textarea><p class="sub">Your question goes to the GM\'s screen, which answers from the rulebook. The GM can see what you asked.</p><p id="aMsg" class="alert" hidden></p><div class="trkBtns"><button type="button" class="btn pri" data-ask="go">Ask</button></div>');
+  $("#dlgBody").oninput = null;
+}
+function showAnswer(d){
+  if(!d || d.rid !== askRid) return;
+  const m = $("#aMsg");
+  if(d.held){ if(m){ m.textContent = "Sent. The GM will answer it from their screen."; m.hidden = false; } return; }
+  if(d.error){ if(m){ m.textContent = d.error; m.hidden = false; } else conn(d.error); return; }
+  let h = '<p class="meta">'+esc(d.q || "")+'</p>', inList = false;
+  for(const l of String(d.answer || "").split(/\n+/).map(x => x.trim()).filter(Boolean)){ const b = /^[-*•]\s+/.test(l); if(b && !inList){ h += "<ul>"; inList = true; } if(!b && inList){ h += "</ul>"; inList = false; } h += b ? "<li>"+esc(l.replace(/^[-*•]\s+/, ""))+"</li>" : "<p>"+esc(l)+"</p>"; }
+  if(inList) h += "</ul>";
+  if(d.covered === false) h += '<p class="alert">The rulebook pages that were read do not fully settle this. Ask the GM.</p>';
+  if((d.pages || []).length) h += '<p class="sub">From the Core Rulebook, page'+(d.pages.length > 1 ? "s " : " ")+d.pages.map(esc).join(", ")+'.</p>';
+  h += '<p class="sub">Written by an AI model reading the GM\'s rulebook. The GM has the final say.</p>';
+  if($("#dlg").open) $("#dlg").close();
+  $("#dtitle").textContent = "Answer"; $("#dbody").innerHTML = h; $("#dfoot").textContent = ""; $("#dfoot").hidden = true; $("#detail").classList.add("open"); $("#dclose").focus();
+}
+$("#dlgBody").addEventListener("click", async ev => {
+  if(!ev.target.closest('[data-ask="go"]')) return;
+  const q = $("#aQ").value.trim(), m = $("#aMsg"); if(!q){ m.textContent = "Type a question first."; m.hidden = false; return; }
+  askRid = "r" + Date.now().toString(36); m.textContent = "Sent to the GM's screen. Waiting for the answer."; m.hidden = false;
+  const ok = await send({t: "ask", q, rid: askRid}); if(!ok){ m.textContent = "The GM screen is not open, so the question was not sent."; }
+  else lastQ = q;
+});
+let lastQ = "";
+{ const sa = showAnswer; showAnswer = function(d){ if(d && !d.q) d.q = lastQ; sa(d); }; }
+$("#pAsk").onclick = askOpen;
+$("#rollBtn").onclick = () => { if(pub && pub.me) openRoll(); else document.body.classList.add("rv"); };
+document.body.classList.add("rv");
+connect();

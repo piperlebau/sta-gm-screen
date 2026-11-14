@@ -1,0 +1,1052 @@
+[
+ {
+  "id": "scene-flow",
+  "title": "Running a scene",
+  "group": "Running scenes",
+  "page": 316,
+  "summary": "Describe the scene, name its traits, let the players act, resolve, narrate, and end it when nothing worthwhile is left to do.",
+  "explain": "A scene is one stretch of meaningful activity in one place. You open it, the players drive it, and you respond through NPCs and Threat. Before describing it, settle five things quickly: what is happening, when, where, who is present or nearby, and why (which you may keep secret). Then pick out a few traits. Most opening traits should be neutral features such as Crowded Streets, not advantages for one side.",
+  "steps": [
+   "Describe what the characters perceive.",
+   "State the traits in play.",
+   "Players say what they do, freely or in a set order.",
+   "Resolve the action with them.",
+   "Narrate what changes as a result.",
+   "Repeat until the scene has run its course, then close it and ask what they do next."
+  ],
+  "details": [
+   "End a scene when the players leave, are only waiting, or the focus must shift to another part of a split group.",
+   "End-of-scene upkeep: effects that last for the scene end (most complications), the ship regains Reserve Power, shields return to full, and the Momentum pool loses 1.",
+   "When opening a scene, mention things that could later gain or cost Threat, such as an alarm or an unstable floor.",
+   "Framing tricks: ask each player why their character is here, start after arrival, or start in the middle of the action."
+  ],
+  "keywords": [
+   "scene",
+   "framing",
+   "end of scene",
+   "upkeep",
+   "establish scene",
+   "in medias res",
+   "flowchart"
+  ]
+ },
+ {
+  "id": "gm-difficulty",
+  "title": "Difficulty: judgement calls",
+  "group": "Running scenes",
+  "page": 319,
+  "summary": "Most tasks are Difficulty 1 or 2; save 4 and 5 for when the scene demands it, and ease off when the dice run cold.",
+  "explain": "You set the final number, using traits for circumstances such as bad conditions, obscure information, or missing tools. Opening a scene at Difficulty 4 or 5 is rarely wise: it is better to escalate through complications and Threat. If a task must succeed for the story to continue, keep it low or allow success at cost. If something should be very hard but a single huge roll would stall play, split it into a challenge of easier tasks.",
+  "details": [
+   "If you raise a Difficulty with Threat, do it before the player decides how many dice to buy.",
+   "The same trait can help one action and hinder another: a crowd hides you but slows you down.",
+   "After a tense scene, a few easier tasks let players rebuild Momentum."
+  ],
+  "keywords": [
+   "difficulty",
+   "pacing",
+   "too hard",
+   "set difficulty",
+   "gm advice"
+  ]
+ },
+ {
+  "id": "risk-cost-consequence",
+  "title": "What failure means: risks, costs, consequences",
+  "group": "Running scenes",
+  "page": 320,
+  "summary": "Before a roll, decide what can go wrong; if nothing can, the task should simply succeed.",
+  "explain": "Three ways to express what goes wrong. They also give you ready ideas for complications.",
+  "table": {
+   "columns": [
+    "Type",
+    "Meaning"
+   ],
+   "rows": [
+    [
+     "Risk",
+     "Might happen, typically on a complication. It does not change whether the task succeeds."
+    ],
+    [
+     "Cost",
+     "A price for getting the outcome, which the player can decline. Used for success at cost, or as the price of attempting something at all."
+    ],
+    [
+     "Consequence",
+     "Will happen, either on failure or simply because the task was attempted."
+    ]
+   ]
+  },
+  "keywords": [
+   "failure",
+   "stakes",
+   "risk",
+   "cost",
+   "consequence",
+   "what goes wrong"
+  ]
+ },
+ {
+  "id": "gm-traits",
+  "title": "Applying traits",
+  "group": "Running scenes",
+  "page": 321,
+  "summary": "A trait makes an action 1 easier, 1 harder, possible, or impossible, and can justify other bonuses or penalties.",
+  "explain": "Test a trait by finishing the sentence 'because of this, the activity is...'. If the sentence makes sense, the trait applies. Plus or minus 1 Difficulty is the usual effect, and 'harder' can also mean requiring a roll for something normally automatic. A trait with potency counts that many times, so Dense Smoke 2 could add 2 Difficulty or have two separate effects.",
+  "details": [
+   "Other effects a trait can justify: extra damage or a damage quality, more or less Protection or Resistance, a wider complication range, heavier consequences.",
+   "Optional: mark a trait beneficial (cheaper Momentum spends, a bonus on an extended task, acting through a team) or detrimental (blocks an option such as keeping the initiative or assisting, or lowers Protection or Resistance).",
+   "Traits last while true. Location traits can carry into the next scene; situation traits rarely outlast the scene."
+  ],
+  "example": "An enemy has the complication Shield Generator Damaged. You rule that attacks against it gain Piercing.",
+  "keywords": [
+   "trait",
+   "advantage",
+   "potency",
+   "beneficial",
+   "detrimental",
+   "adjudicate"
+  ]
+ },
+ {
+  "id": "gm-values",
+  "title": "Testing values and using Directives",
+  "group": "Running scenes",
+  "page": 322,
+  "summary": "Keep a list of the characters' values and build pressure on them; set Directives to shape the mission.",
+  "explain": "Before a session, check the list for values that clash between two characters, bonds that could be strained, values an adversary or situation could test, and values that conflict with a Directive. A handful of such moments per adventure is enough, and whoever missed out gets priority next time. Specific NPCs, especially returning ones, are the easiest way to apply pressure.",
+  "table": {
+   "columns": [
+    "Directive type",
+    "What it is",
+    "Usual effect in play"
+   ],
+   "rows": [
+    [
+     "Objective",
+     "A goal command wants achieved",
+     "An extra way to spend Determination"
+    ],
+    [
+     "Prohibition",
+     "An action command forbids, such as the Prime Directive",
+     "An extra way to earn Determination, by taking a complication or by challenging it"
+    ]
+   ]
+  },
+  "keywords": [
+   "values",
+   "directives",
+   "prime directive",
+   "determination",
+   "spotlight",
+   "objective",
+   "prohibition"
+  ]
+ },
+ {
+  "id": "gaining-threat",
+  "title": "Gaining Threat",
+  "group": "Threat",
+  "page": 325,
+  "cost": "Start with 2 per player",
+  "summary": "Threat comes from player risks, NPC successes, and dangerous circumstances.",
+  "explain": "The pool starts at 2 per player, adjusted for how tense the adventure is. Let it rise and fall: spend heavily for a hard scene, or let it build toward a climax.",
+  "table": {
+   "columns": [
+    "Source",
+    "Threat"
+   ],
+   "rows": [
+    [
+     "Player pays an Immediate Momentum spend with Threat",
+     "Equal to the cost"
+    ],
+    [
+     "Player (or you) buys off a complication",
+     "2"
+    ],
+    [
+     "Escalation: lethal force, heavy weapons in a populated place",
+     "1"
+    ],
+    [
+     "Threatening scene or circumstances",
+     "1 or 2 when the scene begins"
+    ],
+    [
+     "NPC with the Menacing rule arrives",
+     "Its Menacing rating"
+    ],
+    [
+     "Adversary's unspent Momentum",
+     "1 per Momentum"
+    ],
+    [
+     "Players dithering after a warning",
+     "2"
+    ]
+   ]
+  },
+  "details": [
+   "Say that an action risks escalation before the player commits to it.",
+   "Triggers the players can see and interrupt, such as an alarm, are better than automatic gains.",
+   "Trick: weak enemies who bank all their Momentum as Threat make an easy fight that pays for a harder one later."
+  ],
+  "keywords": [
+   "gain threat",
+   "escalation",
+   "menacing",
+   "dithering",
+   "starting threat",
+   "threat pool"
+  ]
+ },
+ {
+  "id": "spending-threat",
+  "title": "Spending Threat: the basics",
+  "group": "Threat",
+  "page": 326,
+  "summary": "Use Threat as the NPCs' Momentum, to create complications, and to bring in reinforcements.",
+  "explain": "There will always be more to spend on than you have Threat, by design. You can run a whole adventure using it only as Momentum for adversaries. Describe possible trouble before you pay for it, so that when it happens it feels earned and players have had a chance to prevent it.",
+  "table": {
+   "columns": [
+    "Spend",
+    "Cost",
+    "Notes"
+   ],
+   "rows": [
+    [
+     "Adversary Momentum",
+     "As Momentum",
+     "Buy dice, keep the initiative, add severity, and so on."
+    ],
+    [
+     "Adversary risky actions",
+     "What a player would add",
+     "A Deadly attack costs an NPC 1, for example."
+    ],
+    [
+     "Buy off an NPC's complication",
+     "2",
+     ""
+    ],
+    [
+     "Create a complication",
+     "2",
+     "Must follow from something that just happened."
+    ],
+    [
+     "Minor NPC reinforcement",
+     "1 each",
+     "Arrive at the start of a round and can act in it."
+    ],
+    [
+     "Notable NPC reinforcement",
+     "2 each",
+     "As above."
+    ],
+    [
+     "Starship reinforcement",
+     "Its Scale",
+     "Warps in, decloaks, or appears on sensors."
+    ],
+    [
+     "NPC acts first in a conflict",
+     "1",
+     "When it is unclear who should."
+    ],
+    [
+     "Escalation option on an NPC",
+     "1",
+     "Adds one listed upgrade to one NPC as it enters."
+    ],
+    [
+     "Extra NPC ship task with the same system",
+     "1",
+     ""
+    ]
+   ]
+  },
+  "details": [
+   "Optional: give the environment its own turn each round as the moment to gain or spend Threat for scene effects."
+  ],
+  "keywords": [
+   "spend threat",
+   "reinforcements",
+   "complication",
+   "foreshadowing",
+   "threat spends",
+   "adversary momentum"
+  ]
+ },
+ {
+  "id": "narrative-threat",
+  "title": "Spending Threat on the scene itself",
+  "group": "Threat",
+  "page": 326,
+  "summary": "Seven kinds of environmental and story effects, from flickering lights to ending the scene outright.",
+  "explain": "These use what you already described in the scene. Pick the smallest effect that does the job.",
+  "table": {
+   "columns": [
+    "Effect",
+    "Cost",
+    "What it does"
+   ],
+   "rows": [
+    [
+     "Incidental effect",
+     "1 per character",
+     "A minor nuisance for one character: +1 complication range, or a Difficulty 1 task where none was needed."
+    ],
+    [
+     "Change of circumstances",
+     "2 per trait",
+     "Add, remove, or replace a situation or location trait."
+    ],
+    [
+     "Immediate hazard",
+     "See hazard costs",
+     "Sudden harm to one character (or a zone, for double). The target may attempt a task to avoid it; easier avoidance makes it cheaper, minimum 1."
+    ],
+    [
+     "Lingering hazard",
+     "See hazard costs",
+     "A zone harms everyone in it at the start of each round. Pay when the players first notice it."
+    ],
+    [
+     "Divide the group",
+     "Number of PCs in the larger part",
+     "Split the party in two. They cannot interact directly, and reuniting takes time and effort."
+    ],
+    [
+     "Reveal",
+     "4",
+     "An unwelcome truth changes the scene: a betrayal, an ambush, a bomb."
+    ],
+    [
+     "Reversal",
+     "2 per PC present",
+     "Once per adventure. End the scene at once with things much worse. Cannot directly harm or kill the characters."
+    ]
+   ]
+  },
+  "keywords": [
+   "environmental effect",
+   "hazard",
+   "divide the group",
+   "split the party",
+   "reveal",
+   "reversal",
+   "change of circumstances",
+   "incidental"
+  ]
+ },
+ {
+  "id": "hazard-costs",
+  "title": "Hazard costs",
+  "group": "Threat",
+  "page": 328,
+  "summary": "Build a hazard by paying Threat for its severity or damage, then for area and other options.",
+  "explain": "Personal hazards cause an Injury that characters can avoid with Stress as usual. Starship hazards deal damage. Apply the area multiplier after everything else.",
+  "table": {
+   "columns": [
+    "Option",
+    "Personal",
+    "Starship"
+   ],
+   "rows": [
+    [
+     "Base",
+     "2 Threat for a severity 1 Injury",
+     "2 Threat for 3 damage"
+    ],
+    [
+     "Stronger",
+     "+2 Threat per +1 severity",
+     "+1 Threat per +1 damage"
+    ],
+    [
+     "Whole zone (immediate hazards only)",
+     "Total cost x2",
+     "Total cost x2"
+    ],
+    [
+     "More than one zone (lingering only)",
+     "+3",
+     "+3"
+    ],
+    [
+     "Spares adversaries (area or lingering only)",
+     "+3",
+     "+3"
+    ],
+    [
+     "Persistent",
+     "Not listed",
+     "+3"
+    ],
+    [
+     "Piercing",
+     "Not listed",
+     "+2"
+    ]
+   ]
+  },
+  "example": "A burst steam pipe that scalds everyone in one zone at severity 2: base 2, plus 2 for the extra severity, doubled for the zone, costs 8 Threat.",
+  "keywords": [
+   "hazard",
+   "trap",
+   "fire",
+   "explosion",
+   "radiation",
+   "environmental damage",
+   "hazard severity"
+  ]
+ },
+ {
+  "id": "gm-extended-tasks",
+  "title": "Extended tasks: when to use them and breakthrough effects",
+  "group": "Extended tasks and challenges",
+  "page": 329,
+  "summary": "Only use an extended task when there is pressure or danger; otherwise make it one roll or just say how long it takes.",
+  "explain": "An extended task is a pacing tool that creates tension because nobody knows how many rolls it will take. It suits a deadline with serious stakes, delicate work where failure is costly, work in an environment that harms the characters, and technical work during a fight, which gives non-combat characters something vital to do. Tell players the risks up front.",
+  "table": {
+   "columns": [
+    "Breakthrough effect",
+    "What changes"
+   ],
+   "rows": [
+    [
+     "Difficulty",
+     "The task's Difficulty goes up or down by 1."
+    ],
+    [
+     "Hindrance",
+     "Resistance goes up or down by 1, minimum 0."
+    ],
+    [
+     "Progress",
+     "The next roll gains +2 Impact."
+    ],
+    [
+     "Effect on the scene",
+     "Tasks elsewhere get easier, or an enemy's get harder."
+    ],
+    [
+     "Create a trait",
+     "A durable trait appears, changes, or goes."
+    ],
+    [
+     "Event",
+     "Something happens: enemies arrive, grow desperate, or change tactics."
+    ]
+   ]
+  },
+  "details": [
+   "Social use: peace talks or negotiations. After a failed roll, that side cannot try again until it changes its approach."
+  ],
+  "keywords": [
+   "extended task",
+   "breakthrough",
+   "progress track",
+   "pacing",
+   "when to use"
+  ]
+ },
+ {
+  "id": "extended-consequences",
+  "title": "Extended consequences",
+  "group": "Extended tasks and challenges",
+  "page": 331,
+  "summary": "A trouble track that fills when things go wrong, ending in something bad such as an alarm or a collapse.",
+  "explain": "This is an extended task in reverse. Nobody rolls against it. You define the triggers, usually failed tasks, complications, risky actions, or certain NPC actions. Each trigger marks spaces equal to the consequence's Impact, which is normally 3 or 4, less any Resistance.",
+  "table": {
+   "columns": [
+    "Setback effect",
+    "What changes"
+   ],
+   "rows": [
+    [
+     "Uncertainty",
+     "+1 complication range on related tasks."
+    ],
+    [
+     "Escalation",
+     "Add 2 Threat."
+    ],
+    [
+     "Create trait",
+     "A trait that hinders the players or helps the enemy."
+    ],
+    [
+     "Event",
+     "Arrivals, new tactics, a new danger, or Stress on a character."
+    ],
+    [
+     "Difficulty",
+     "+1 Difficulty on related tasks."
+    ],
+    [
+     "Instability",
+     "Resistance drops by 2, or the trouble rises by 2."
+    ]
+   ]
+  },
+  "details": [
+   "Setbacks sit on the track like breakthroughs.",
+   "You may spend up to 3 Threat on a trigger for +1 Impact each. Players cannot spend Momentum on it.",
+   "Pairs well with an extended task: successes add progress, failures add trouble.",
+   "Good uses: staying unnoticed, crossing unstable ground, touchy negotiations, tampering with secured technology."
+  ],
+  "example": "Sneaking through a base: track 15, Impact 4, Resistance 2, setbacks at 8 and 12. The first setback removes the Resistance; the second adds 1 Difficulty to stealth. A full track sounds the alarm.",
+  "keywords": [
+   "consequence",
+   "trouble track",
+   "setback",
+   "alarm",
+   "stealth",
+   "alert level",
+   "clock"
+  ]
+ },
+ {
+  "id": "challenge-structures",
+  "title": "Challenge structures",
+  "group": "Extended tasks and challenges",
+  "page": 332,
+  "summary": "Arrange key tasks in a line, behind gates, or freely, and let players add preparation tasks.",
+  "explain": "Tell the players what the key tasks are. By default they can be done in any order.",
+  "table": {
+   "columns": [
+    "Structure",
+    "How it works"
+   ],
+   "rows": [
+    [
+     "Basic",
+     "Key tasks can be done independently in any order."
+    ],
+    [
+     "Linear",
+     "Each task must be finished before the next can start. Clear, but less room for creativity."
+    ],
+    [
+     "Gated",
+     "Some tasks unlock only after others are done, allowing branching routes to a final task."
+    ],
+    [
+     "Non-key tasks",
+     "Optional preparation that adds a helpful trait or removes a hindering one."
+    ],
+    [
+     "Timed",
+     "Any of the above with a deadline counted in intervals."
+    ]
+   ]
+  },
+  "details": [
+   "Timed challenges: allow about 2 to 3 intervals per key task. Each attempt takes 2 intervals; Momentum shortens it and complications lengthen it. Preparation takes time too.",
+   "Key tasks can themselves be extended tasks."
+  ],
+  "keywords": [
+   "linear challenge",
+   "gated challenge",
+   "timed challenge",
+   "key task",
+   "non-key task",
+   "intervals"
+  ]
+ },
+ {
+  "id": "npc-categories",
+  "title": "NPC categories and Personal Threat",
+  "group": "NPC rules",
+  "page": 346,
+  "summary": "Minor, Notable, and Major NPCs differ in toughness, detail, and how much Threat of their own they carry.",
+  "explain": "NPCs act and roll exactly as player characters do. The differences are in how they take harm and what resources they have. Personal Threat is a private pool usable only for that NPC, alone or mixed with your main pool. It refills at the start of each scene the NPC appears in.",
+  "table": {
+   "columns": [
+    "Category",
+    "Role",
+    "Avoid Injury",
+    "Has",
+    "Personal Threat"
+   ],
+   "rows": [
+    [
+     "Minor",
+     "Nameless rank and file",
+     "Never. Any Injury defeats them.",
+     "No focuses, no values",
+     "None"
+    ],
+    [
+     "Notable",
+     "Named specialists and lieutenants",
+     "Once per scene, Threat equal to severity",
+     "A few focuses, one value",
+     "3"
+    ],
+    [
+     "Major",
+     "Leaders and recurring figures",
+     "Any number of times, Threat equal to severity",
+     "Up to six focuses, two to four values",
+     "6 plus 1 per value"
+    ]
+   ]
+  },
+  "details": [
+   "NPCs have no Stress and no Determination.",
+   "When an NPC's value works against them, add 3 to their Personal Threat. When it helps, they may spend 3 Threat for a Determination effect."
+  ],
+  "keywords": [
+   "minor npc",
+   "notable npc",
+   "major npc",
+   "personal threat",
+   "npc values",
+   "npc types"
+  ]
+ },
+ {
+  "id": "npc-allies",
+  "title": "Allied NPCs and changing sides",
+  "group": "NPC rules",
+  "page": 347,
+  "summary": "An allied NPC uses the players' Momentum pool and adds Threat the way a player would.",
+  "explain": "In any one scene, treat an NPC as either an adversary or an ally, never both.",
+  "table": {
+   "columns": [
+    "",
+    "Adversary",
+    "Ally"
+   ],
+   "rows": [
+    [
+     "Immediate spends",
+     "Paid from your Threat",
+     "Paid from group Momentum, or by adding Threat"
+    ],
+    [
+     "Leftover Momentum",
+     "Becomes Threat",
+     "Goes to the group pool"
+    ],
+    [
+     "Actions that add Threat for a player",
+     "Cost Threat",
+     "Add Threat"
+    ],
+    [
+     "Abilities with a Threat cost",
+     "Remove Threat",
+     "Add Threat, or use Personal Threat"
+    ]
+   ]
+  },
+  "details": [
+   "You may let the players roll for an allied NPC and choose its Momentum spends."
+  ],
+  "keywords": [
+   "ally",
+   "allied npc",
+   "friendly npc",
+   "changing allegiance",
+   "turncoat"
+  ]
+ },
+ {
+  "id": "creating-npcs",
+  "title": "Building an NPC",
+  "group": "NPC rules",
+  "page": 348,
+  "summary": "Quick recipes for Minor, Notable, and Major NPC statistics.",
+  "explain": "Start with species (its trait and special rule, ignoring any rule about Stress or Determination), add a trait for the NPC's job, then fill in numbers from the recipe. Give anyone meant to fight at least one weapon.",
+  "table": {
+   "columns": [
+    "",
+    "Minor",
+    "Notable",
+    "Major"
+   ],
+   "rows": [
+    [
+     "Attributes",
+     "9, 9, 8, 8, 7, 7",
+     "10 in the key one, then 9, 9, 8, 8, 7",
+     "All start at 7, add 14 points, maximum 12"
+    ],
+    [
+     "Departments",
+     "Two at 2, two at 1, two at 0",
+     "One at 3, two at 2, two at 1, one at 0",
+     "All start at 1, add 10 points, maximum 5"
+    ],
+    [
+     "Focuses",
+     "None",
+     "Two or three",
+     "Up to six"
+    ],
+    [
+     "Values",
+     "None",
+     "One",
+     "Two to four"
+    ],
+    [
+     "Special rules or talents",
+     "One or two",
+     "Two or three",
+     "Four"
+    ],
+    [
+     "Personal Threat",
+     "None",
+     "3",
+     "6 plus 1 per value"
+    ]
+   ]
+  },
+  "details": [
+   "Apply species attribute modifiers after assigning the numbers.",
+   "A Major NPC may take a third trait, such as a reputation."
+  ],
+  "keywords": [
+   "create npc",
+   "npc stats",
+   "build npc",
+   "statblock",
+   "generate npc",
+   "npc recipe"
+  ]
+ },
+ {
+  "id": "npc-escalation",
+  "title": "Escalation options and encounter balance",
+  "group": "NPC rules",
+  "page": 347,
+  "cost": "1 Threat",
+  "summary": "Spend 1 Threat as an NPC enters to give it one of its listed Escalation upgrades.",
+  "explain": "Many stat blocks mark heavier weapons or abilities as Escalation. Each costs 1 Threat, applied to one NPC of that type when it joins the scene. For ship battles, compare turns: an NPC ship acts once per point of Scale, so one Scale 3 ship gets about half the turns of a typical player crew. Small ships should come in groups whose combined Scale matches or exceeds the players' ship. Avoid giving your side far more turns than the players have.",
+  "keywords": [
+   "escalation",
+   "upgrade npc",
+   "encounter balance",
+   "scale",
+   "how many enemies"
+  ]
+ },
+ {
+  "id": "npc-abilities-explained",
+  "title": "What NPC special abilities are",
+  "group": "NPC special abilities",
+  "page": 349,
+  "summary": "The 'Special rules' lines at the end of a stat block: named abilities that let that NPC bend the normal rules, like talents do for players.",
+  "explain": "Every NPC stat block ends with a short list headed Special Rule or Special Rules. Each one is an exception to the normal rules that applies only to that NPC. They are what make a Klingon fight differently from a Romulan who has the same numbers. Read them before the scene starts, because most of them tell you when to spend Threat.\nThey come from three places. Species abilities and talents are shared with player characters of that species and are described in the talents chapter. General NPC rules are simple templates such as 'this task is easier' or 'first extra die is free'. Creature rules cover non-humanoid traits such as flight or natural armour.",
+  "table": {
+   "columns": [
+    "Kind",
+    "Example",
+    "What it does"
+   ],
+   "rows": [
+    [
+     "Species talent",
+     "Warrior's Spirit (Klingon), page 153",
+     "In melee, if the Klingon buys dice with Threat, it may re-roll its whole pool."
+    ],
+    [
+     "General NPC rule",
+     "Familiarity",
+     "One chosen kind of task is 2 Difficulty easier."
+    ],
+    [
+     "Creature rule",
+     "Natural Protection 2",
+     "The creature has 2 Protection."
+    ],
+    [
+     "Leader ability",
+     "Spend Threat for an effect",
+     "For example, pay 2 Threat to assist another NPC's attack."
+    ]
+   ]
+  },
+  "details": [
+   "A stat block that says 'see page X' is pointing at a talent with that name.",
+   "'Escalation' in a stat block is different: it marks optional upgrades that cost you 1 Threat to switch on.",
+   "A number after a rule's name, such as Menacing 2 or Camouflaged 1, is how strong it is."
+  ],
+  "keywords": [
+   "special rules",
+   "special abilities",
+   "npc abilities",
+   "stat block",
+   "talent",
+   "warrior's spirit",
+   "what does this mean"
+  ]
+ },
+ {
+  "id": "npc-special-rules",
+  "title": "General NPC special rules",
+  "group": "NPC special abilities",
+  "page": 349,
+  "summary": "Six flexible rules you tailor to a particular task or situation when building an NPC.",
+  "explain": "Each needs a limit that you choose, such as only for Security tasks or only when the NPC is threatened. NPCs can also take ordinary talents.",
+  "table": {
+   "columns": [
+    "Rule",
+    "Effect"
+   ],
+   "rows": [
+    [
+     "Additional Threat spend",
+     "With a chosen department, spend 1 Threat for a specific benefit you define."
+    ],
+    [
+     "Familiarity",
+     "A chosen task is 2 Difficulty easier, minimum 0."
+    ],
+    [
+     "Guidance",
+     "Re-roll the d20 when assisting another NPC in a chosen way."
+    ],
+    [
+     "Proficiency",
+     "On a chosen task, the first bought d20 is free."
+    ],
+    [
+     "Substitution",
+     "On a chosen task, use a different named department, or a focus with a different department."
+    ],
+    [
+     "Threatening",
+     "On a chosen task, when buying dice with Threat, re-roll one d20."
+    ],
+    [
+     "Intensive training",
+     "Every department is at least 1."
+    ],
+    [
+     "Menacing X",
+     "Add X Threat when this NPC enters a scene, whether ally or adversary."
+    ]
+   ]
+  },
+  "keywords": [
+   "familiarity",
+   "guidance",
+   "proficiency",
+   "substitution",
+   "threatening",
+   "menacing",
+   "intensive training",
+   "npc talents"
+  ]
+ },
+ {
+  "id": "creature-rules",
+  "title": "Creature and alien special rules",
+  "group": "NPC special abilities",
+  "page": 350,
+  "summary": "Rules for non-humanoid and unusual beings: movement, senses, toughness, and attacks.",
+  "explain": "Use these for creatures and truly alien adversaries. Creature attacks can also carry weapon qualities, listed on page 241.",
+  "table": {
+   "columns": [
+    "Rule",
+    "Effect"
+   ],
+   "rows": [
+    [
+     "Amphibious",
+     "Ignores complications for moving in a second, non-native environment. Any two environments."
+    ],
+    [
+     "Aquatic",
+     "In liquid, moves up to two zones with a minor action and cannot drown there."
+    ],
+    [
+     "Camouflaged X",
+     "Locating it is X harder (1 to 3)."
+    ],
+    [
+     "Coordination",
+     "A group can create advantages for itself, or complications for the characters, to represent tactics."
+    ],
+    [
+     "Energy based",
+     "+2 Protection against energy like its own. Touching it causes a Deadly Injury of severity 1."
+    ],
+    [
+     "Extraordinary attribute X",
+     "X automatic successes on tasks with that attribute."
+    ],
+    [
+     "Fast recovery",
+     "At the start of each turn, if Injured, roll d20: at or under Fitness removes one Injury. With none left it is no longer Defeated."
+    ],
+    [
+     "Flight",
+     "Moves vertically as well. In gravity it must spend a minor action moving each turn or fall. Falls if stunned."
+    ],
+    [
+     "Formless",
+     "Reshapes itself to squeeze through gaps or imitate forms, creating traits."
+    ],
+    [
+     "Hyper-agile",
+     "Ranged attacks against it are +1 Difficulty."
+    ],
+    [
+     "Incorporeal",
+     "+3 Protection. Crosses difficult terrain freely, but not solid barriers. A special attack may bypass this."
+    ],
+    [
+     "Initiative X",
+     "Takes X turns per round."
+    ],
+    [
+     "Machine",
+     "Immune to suffocation, vacuum, hunger, and thirst. Resisting extreme temperatures is 2 easier."
+    ],
+    [
+     "Mimicry",
+     "Copies something it has sensed: a voice, or a person's shape."
+    ],
+    [
+     "Multi-limbed",
+     "Adds 1 Threat when it hits with an attack."
+    ],
+    [
+     "Multidimensional",
+     "Passes through walls and sidesteps simple attacks, at your discretion."
+    ],
+    [
+     "Natural Protection X",
+     "Has X Protection."
+    ],
+    [
+     "Night vision",
+     "Ignores darkness and poor-light traits."
+    ],
+    [
+     "Ram",
+     "A Prepare minor action before a melee attack adds the Intense quality."
+    ],
+    [
+     "Resilient",
+     "When Injured, roll d20 before any other choice: at or under Fitness cancels the Injury."
+    ],
+    [
+     "Sense spectrum",
+     "Perceives by unusual means, such as X-rays or subspace particles."
+    ],
+    [
+     "Sturdy",
+     "Cannot be knocked prone."
+    ],
+    [
+     "Threat gesture",
+     "Once per encounter: opposed task with Presence + Command or Security. Characters who tie or lose are knocked prone."
+    ],
+    [
+     "Tool user",
+     "Can be taught or learn to use simple devices."
+    ],
+    [
+     "Toxic or venomous",
+     "Attacks by or against it can carry a poison trait you define."
+    ]
+   ]
+  },
+  "details": [
+   "The book's Machine entry says 'heat and cost', which is probably a misprint for heat and cold."
+  ],
+  "keywords": [
+   "creature",
+   "alien",
+   "amphibious",
+   "aquatic",
+   "camouflaged",
+   "energy being",
+   "flight",
+   "incorporeal",
+   "initiative",
+   "machine",
+   "resilient",
+   "sturdy",
+   "venom",
+   "poison",
+   "monster"
+  ]
+ },
+ {
+  "id": "immune-invulnerable",
+  "title": "Immune and Invulnerable creatures",
+  "group": "NPC special abilities",
+  "page": 351,
+  "summary": "Immunity removes one kind of harm; invulnerability removes Injuries altogether, with a twist you choose.",
+  "explain": "Immune to X covers one source of harm. Invulnerable creatures can be attacked but never Injured, and take one or more of the listed variations.",
+  "table": {
+   "columns": [
+    "Rule",
+    "Effect"
+   ],
+   "rows": [
+    [
+     "Immune to cold",
+     "No Stress or Injuries from extreme cold."
+    ],
+    [
+     "Immune to disease",
+     "Never shows symptoms, but can carry and spread it."
+    ],
+    [
+     "Immune to fear",
+     "Cannot be intimidated or threatened."
+    ],
+    [
+     "Immune to heat",
+     "No Stress or Injuries from extreme heat or fire."
+    ],
+    [
+     "Immune to pain",
+     "Ignores Stun Injuries and cannot be Defeated by them."
+    ],
+    [
+     "Immune to poison",
+     "No Stress or Injuries from toxins."
+    ],
+    [
+     "Immune to vacuum",
+     "No Injuries from vacuum or pressure extremes; cannot suffocate."
+    ],
+    [
+     "Invulnerable: specific weakness",
+     "Attacks using the weakness can Injure it, and bypass the other variations."
+    ],
+    [
+     "Invulnerable: staggered",
+     "Each would-be Injury costs it all actions on its next turn. Does not stack."
+    ],
+    [
+     "Invulnerable: wrathful",
+     "Each would-be Injury adds 2 Threat."
+    ]
+   ]
+  },
+  "keywords": [
+   "immune",
+   "invulnerable",
+   "weakness",
+   "cannot be hurt",
+   "immunity",
+   "staggered",
+   "wrathful"
+  ]
+ }
+]

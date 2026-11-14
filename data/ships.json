@@ -1,0 +1,831 @@
+[
+ {
+  "id": "constitution-class",
+  "name": "Constitution-class",
+  "group": "Federation (Starfleet)",
+  "page": 363,
+  "blurb": "Classic 23rd-century Starfleet multirole exploration cruiser",
+  "traits": [
+   "Federation Starship",
+   "Constitution class"
+  ],
+  "scale": 4,
+  "systems": {
+   "communications": 7,
+   "computers": 8,
+   "engines": 8,
+   "sensors": 8,
+   "structure": 7,
+   "weapons": 7
+  },
+  "departments": {
+   "command": 3,
+   "conn": 2,
+   "engineering": 2,
+   "medicine": 2,
+   "science": 3,
+   "security": 3
+  },
+  "resistance": 3,
+  "shields": 14,
+  "crewQuality": "Talented",
+  "crewAttribute": 10,
+  "crewDepartment": 3,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Phaser Banks",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 6,
+    "qualities": "Versatile 2"
+   },
+   {
+    "name": "Photon Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 4,
+    "qualities": "High Yield"
+   },
+   {
+    "name": "Tractor Beam",
+    "type": "Tractor Beam",
+    "range": "",
+    "damage": 3,
+    "qualities": "Strength 3"
+   }
+  ],
+  "special": [
+   {
+    "name": "Improved Hull Integrity",
+    "text": "See page 223."
+   },
+   {
+    "name": "Modular Laboratories",
+    "text": "See page 224."
+   },
+   {
+    "name": "Redundant Systems (Engines)",
+    "text": "See page 225."
+   },
+   {
+    "name": "Rugged Design",
+    "text": "See page 225."
+   },
+   {
+    "name": "Saucer Separation",
+    "text": "See page 196."
+   }
+  ],
+  "missionProfile": "Multirole Explorer"
+ },
+ {
+  "id": "galaxy-class",
+  "name": "Galaxy-class",
+  "group": "Federation (Starfleet)",
+  "page": 363,
+  "blurb": "24th-century deep-space explorer, often an admiral's flagship",
+  "traits": [
+   "Federation Starship",
+   "Galaxy class",
+   "A City in Space"
+  ],
+  "scale": 6,
+  "systems": {
+   "communications": 9,
+   "computers": 10,
+   "engines": 10,
+   "sensors": 10,
+   "structure": 10,
+   "weapons": 10
+  },
+  "departments": {
+   "command": 3,
+   "conn": 2,
+   "engineering": 2,
+   "medicine": 3,
+   "science": 3,
+   "security": 2
+  },
+  "resistance": 5,
+  "shields": 18,
+  "crewQuality": "Talented",
+  "crewAttribute": 10,
+  "crewDepartment": 3,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Phaser Arrays",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 8,
+    "qualities": "Versatile 2, Area or Spread"
+   },
+   {
+    "name": "Photon Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 5,
+    "qualities": "High Yield"
+   },
+   {
+    "name": "Tractor Beam",
+    "type": "Tractor Beam",
+    "range": "",
+    "damage": 5,
+    "qualities": "Strength 5"
+   }
+  ],
+  "special": [
+   {
+    "name": "Advanced Research Facilities",
+    "text": "See page 219."
+   },
+   {
+    "name": "High-Resolution Sensors",
+    "text": "See page 223."
+   },
+   {
+    "name": "Improved Power Systems",
+    "text": "See page 223."
+   },
+   {
+    "name": "Modular Laboratories",
+    "text": "See page 224."
+   },
+   {
+    "name": "Redundant Systems (Structure)",
+    "text": "See page 225."
+   },
+   {
+    "name": "Secondary Reactors",
+    "text": "See page 225."
+   },
+   {
+    "name": "Abundant Personnel",
+    "text": "See page 196."
+   },
+   {
+    "name": "Saucer Separation and Reconnection",
+    "text": "See page 196."
+   }
+  ],
+  "missionProfile": "Multirole Explorer"
+ },
+ {
+  "id": "d7-battlecruiser",
+  "name": "D7 Battlecruiser",
+  "group": "Klingon Empire",
+  "page": 364,
+  "blurb": "23rd-century mainstay battlecruiser of the Klingon Defense Force",
+  "traits": [
+   "Klingon Starship",
+   "Symbol of Klingon Unity"
+  ],
+  "scale": 4,
+  "systems": {
+   "communications": 7,
+   "computers": 7,
+   "engines": 8,
+   "sensors": 7,
+   "structure": 8,
+   "weapons": 10
+  },
+  "departments": {
+   "command": 2,
+   "conn": 3,
+   "engineering": 2,
+   "medicine": 1,
+   "science": 2,
+   "security": 5
+  },
+  "resistance": 3,
+  "shields": 17,
+  "crewQuality": "Proficient",
+  "crewAttribute": 9,
+  "crewDepartment": 2,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Disruptor Cannons",
+    "type": "Energy",
+    "range": "Close",
+    "damage": 8,
+    "qualities": "Intense"
+   },
+   {
+    "name": "Phaser Banks",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 7,
+    "qualities": "Versatile 2"
+   },
+   {
+    "name": "Photon Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 5,
+    "qualities": "High Yield"
+   },
+   {
+    "name": "Tractor Beam",
+    "type": "Tractor Beam",
+    "range": "",
+    "damage": 3,
+    "qualities": "Strength 3"
+   }
+  ],
+  "special": [
+   {
+    "name": "Backup EPS Conduits",
+    "text": "See page 220."
+   },
+   {
+    "name": "Cloaking Device",
+    "text": "See page 220."
+   },
+   {
+    "name": "Fast Targeting Systems",
+    "text": "See page 223."
+   },
+   {
+    "name": "Rugged Design",
+    "text": "See page 225."
+   }
+  ],
+  "missionProfile": "Battlecruiser"
+ },
+ {
+  "id": "brel-class-bird-of-prey",
+  "name": "B'rel-class Bird of Prey",
+  "group": "Klingon Empire",
+  "page": 364,
+  "blurb": "Common Klingon scout and raider",
+  "traits": [
+   "Klingon Starship",
+   "B'rel class",
+   "Bird of Prey",
+   "Agile Raider"
+  ],
+  "scale": 3,
+  "systems": {
+   "communications": 8,
+   "computers": 7,
+   "engines": 9,
+   "sensors": 8,
+   "structure": 7,
+   "weapons": 9
+  },
+  "departments": {
+   "command": 1,
+   "conn": 4,
+   "engineering": 1,
+   "medicine": 2,
+   "science": 2,
+   "security": 5
+  },
+  "resistance": 3,
+  "shields": 15,
+  "crewQuality": "Proficient",
+  "crewAttribute": 9,
+  "crewDepartment": 2,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Disruptor Cannons",
+    "type": "Energy",
+    "range": "Close",
+    "damage": 7,
+    "qualities": "Intense"
+   },
+   {
+    "name": "Photon Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 5,
+    "qualities": "High Yield"
+   },
+   {
+    "name": "Tractor Beam",
+    "type": "Tractor Beam",
+    "range": "",
+    "damage": 2,
+    "qualities": "Strength 2"
+   }
+  ],
+  "special": [
+   {
+    "name": "Cloaking Device",
+    "text": "See page 220."
+   },
+   {
+    "name": "Fast Targeting Systems",
+    "text": "See page 223."
+   },
+   {
+    "name": "High-Resolution Sensors",
+    "text": "See page 223."
+   },
+   {
+    "name": "Landing Gear",
+    "text": "See page 196."
+   }
+  ],
+  "missionProfile": "Patrol"
+ },
+ {
+  "id": "tliss-class-bird-of-prey",
+  "name": "T'Liss-class Bird of Prey",
+  "group": "Romulan Star Empire",
+  "page": 365,
+  "blurb": "23rd-century Romulan experimental scout and reconnaissance vessel",
+  "traits": [
+   "Romulan Bird of Prey",
+   "Experimental"
+  ],
+  "scale": 4,
+  "systems": {
+   "communications": 6,
+   "computers": 8,
+   "engines": 8,
+   "sensors": 9,
+   "structure": 7,
+   "weapons": 9
+  },
+  "departments": {
+   "command": 2,
+   "conn": 4,
+   "engineering": 3,
+   "medicine": 1,
+   "science": 2,
+   "security": 3
+  },
+  "resistance": 3,
+  "shields": 14,
+  "crewQuality": "Talented",
+  "crewAttribute": 10,
+  "crewDepartment": 3,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Disruptor Banks",
+    "type": "Energy",
+    "range": "Close",
+    "damage": 7,
+    "qualities": "Intense"
+   },
+   {
+    "name": "Plasma Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 7,
+    "qualities": "Calibration, Cumbersome, Persistent"
+   },
+   {
+    "name": "Tractor Beam",
+    "type": "Tractor Beam",
+    "range": "",
+    "damage": 3,
+    "qualities": "Strength 3"
+   }
+  ],
+  "special": [
+   {
+    "name": "Cloaking Device",
+    "text": "See page 220."
+   },
+   {
+    "name": "Electronic Warfare Systems",
+    "text": "See page 222."
+   },
+   {
+    "name": "Improved Reaction Control System",
+    "text": "See page 224."
+   },
+   {
+    "name": "Reduced Sensor Silhouette",
+    "text": "See page 225."
+   },
+   {
+    "name": "Prototype",
+    "text": "See page 216."
+   }
+  ],
+  "missionProfile": "Pathfinder and Reconnaissance Operations"
+ },
+ {
+  "id": "dderidex-class-warbird",
+  "name": "D'Deridex-class Warbird",
+  "group": "Romulan Star Empire",
+  "page": 365,
+  "blurb": "Mainstay 24th-century Romulan warship, strong against Federation and Klingon ships",
+  "traits": [
+   "Romulan Starship",
+   "Imposing"
+  ],
+  "scale": 6,
+  "systems": {
+   "communications": 9,
+   "computers": 10,
+   "engines": 10,
+   "sensors": 11,
+   "structure": 11,
+   "weapons": 9
+  },
+  "departments": {
+   "command": 3,
+   "conn": 2,
+   "engineering": 2,
+   "medicine": 1,
+   "science": 3,
+   "security": 4
+  },
+  "resistance": 6,
+  "shields": 21,
+  "crewQuality": "Talented",
+  "crewAttribute": 10,
+  "crewDepartment": 3,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Disruptor Banks",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 9,
+    "qualities": "Intense"
+   },
+   {
+    "name": "Plasma Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 7,
+    "qualities": "Persistent, Calibration, Cumbersome"
+   },
+   {
+    "name": "Tractor Beam",
+    "type": "Tractor Beam",
+    "range": "",
+    "damage": 5,
+    "qualities": "Strength 5"
+   }
+  ],
+  "special": [
+   {
+    "name": "Cloaking Device",
+    "text": "See page 220."
+   },
+   {
+    "name": "Electronic Warfare Systems",
+    "text": "See page 222."
+   },
+   {
+    "name": "Fast Targeting System",
+    "text": "See page 223."
+   },
+   {
+    "name": "Improved Damage Control",
+    "text": "See page 223."
+   },
+   {
+    "name": "Reduced Sensor Silhouette",
+    "text": "See page 225."
+   },
+   {
+    "name": "Secondary Reactors",
+    "text": "See page 225."
+   },
+   {
+    "name": "Abundant Personnel",
+    "text": "See page 196."
+   }
+  ],
+  "missionProfile": "Espionage and Intelligence"
+ },
+ {
+  "id": "galor-class-cruiser",
+  "name": "Galor-class Cruiser",
+  "group": "Cardassian Union",
+  "page": 366,
+  "blurb": "Dated but capable main Cardassian battle cruiser",
+  "traits": [
+   "Cardassian Starship",
+   "Galor class"
+  ],
+  "scale": 4,
+  "systems": {
+   "communications": 9,
+   "computers": 8,
+   "engines": 9,
+   "sensors": 8,
+   "structure": 8,
+   "weapons": 9
+  },
+  "departments": {
+   "command": 2,
+   "conn": 3,
+   "engineering": 2,
+   "medicine": 2,
+   "science": 2,
+   "security": 4
+  },
+  "resistance": 3,
+  "shields": 16,
+  "crewQuality": "Proficient",
+  "crewAttribute": 9,
+  "crewDepartment": 2,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Phaser Banks",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 7,
+    "qualities": "Versatile 2"
+   },
+   {
+    "name": "Disruptor Spinal Lance",
+    "type": "Energy",
+    "range": "Long",
+    "damage": 9,
+    "qualities": "Intense, Cumbersome"
+   },
+   {
+    "name": "Tractor Beam",
+    "type": "Tractor Beam",
+    "range": "",
+    "damage": 3,
+    "qualities": "Strength 3"
+   }
+  ],
+  "special": [
+   {
+    "name": "High-Resolution Sensors",
+    "text": "See page 213."
+   },
+   {
+    "name": "Rugged Design",
+    "text": "See page 214."
+   }
+  ],
+  "missionProfile": "Patrol"
+ },
+ {
+  "id": "dkora-class-marauder",
+  "name": "D'Kora-class Marauder",
+  "group": "Ferengi Alliance",
+  "page": 366,
+  "blurb": "Largest Ferengi navy ship, also sold to merchants",
+  "traits": [
+   "Ferengi Marauder",
+   "D'Kora class",
+   "The Best Latinum Can Buy"
+  ],
+  "scale": 5,
+  "systems": {
+   "communications": 9,
+   "computers": 8,
+   "engines": 10,
+   "sensors": 9,
+   "structure": 10,
+   "weapons": 7
+  },
+  "departments": {
+   "command": 4,
+   "conn": 1,
+   "engineering": 3,
+   "medicine": 1,
+   "science": 3,
+   "security": 3
+  },
+  "resistance": 5,
+  "shields": 18,
+  "crewQuality": "Proficient",
+  "crewAttribute": 9,
+  "crewDepartment": 2,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Phaser Banks",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 7,
+    "qualities": "Versatile 2"
+   },
+   {
+    "name": "Disruptor Banks",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 7,
+    "qualities": "Intense"
+   },
+   {
+    "name": "Electromagnetic Cannon",
+    "type": "Energy",
+    "range": "Close",
+    "damage": 8,
+    "qualities": "Dampening, Piercing"
+   },
+   {
+    "name": "Tractor Beam",
+    "type": "Tractor Beam",
+    "range": "",
+    "damage": 4,
+    "qualities": "Strength 4"
+   }
+  ],
+  "special": [
+   {
+    "name": "Advanced Shields",
+    "text": "See page 219."
+   },
+   {
+    "name": "Deluxe Galley",
+    "text": "See page 221."
+   },
+   {
+    "name": "Diplomatic Suites",
+    "text": "See page 221."
+   },
+   {
+    "name": "Electronic Warfare Systems",
+    "text": "See page 222."
+   },
+   {
+    "name": "High-Resolution Sensors",
+    "text": "See page 223."
+   }
+  ],
+  "missionProfile": "Flagship"
+ },
+ {
+  "id": "jemhadar-attack-ship",
+  "name": "Jem'Hadar Attack Ship",
+  "group": "Dominion",
+  "page": 367,
+  "blurb": "Dominion's primary fighter, a fast and fearsome attack craft",
+  "traits": [
+   "Dominion Warship"
+  ],
+  "scale": 3,
+  "systems": {
+   "communications": 7,
+   "computers": 7,
+   "engines": 8,
+   "sensors": 10,
+   "structure": 6,
+   "weapons": 10
+  },
+  "departments": {
+   "command": 1,
+   "conn": 5,
+   "engineering": 2,
+   "medicine": 1,
+   "science": 1,
+   "security": 4
+  },
+  "resistance": 2,
+  "shields": 13,
+  "crewQuality": "Talented",
+  "crewAttribute": 10,
+  "crewDepartment": 3,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Phased Polaron Beam Banks",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 6,
+    "qualities": "Intense, Piercing"
+   },
+   {
+    "name": "Disruptor Cannon",
+    "type": "Energy",
+    "range": "Close",
+    "damage": 7,
+    "qualities": "Intense"
+   },
+   {
+    "name": "Photon Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 5,
+    "qualities": "High Yield"
+   },
+   {
+    "name": "Tractor Beam",
+    "type": "Tractor Beam",
+    "range": "",
+    "damage": 2,
+    "qualities": "Strength 2"
+   }
+  ],
+  "special": [
+   {
+    "name": "Anti-Cloak Sensors",
+    "text": "Dominion vessels can always attack cloaked ships, but attacks against a cloaked ship are one Difficulty higher."
+   },
+   {
+    "name": "Improved Impulse Drive",
+    "text": "See page 223."
+   },
+   {
+    "name": "Improved Reaction Control System",
+    "text": "See page 224."
+   }
+  ],
+  "missionProfile": ""
+ },
+ {
+  "id": "jemhadar-battlecruiser",
+  "name": "Jem'Hadar Battlecruiser",
+  "group": "Dominion",
+  "page": 367,
+  "blurb": "Powerful Dominion warship able to subjugate planets",
+  "traits": [
+   "Dominion Warship"
+  ],
+  "scale": 6,
+  "systems": {
+   "communications": 9,
+   "computers": 8,
+   "engines": 9,
+   "sensors": 10,
+   "structure": 12,
+   "weapons": 12
+  },
+  "departments": {
+   "command": 3,
+   "conn": 2,
+   "engineering": 2,
+   "medicine": 0,
+   "science": 1,
+   "security": 5
+  },
+  "resistance": 6,
+  "shields": 23,
+  "crewQuality": "Talented",
+  "crewAttribute": 10,
+  "crewDepartment": 3,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Phased Polaron Beam Array",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 9,
+    "qualities": "Intense, Piercing, Area or Spread"
+   },
+   {
+    "name": "Photon Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 6,
+    "qualities": "High Yield"
+   },
+   {
+    "name": "Tractor Beam",
+    "type": "Tractor Beam",
+    "range": "",
+    "damage": 5,
+    "qualities": "Strength 5"
+   }
+  ],
+  "special": [
+   {
+    "name": "Anti-Cloak Sensors",
+    "text": "Dominion vessels can always attack cloaked ships, but attacks against a cloaked ship are one Difficulty higher."
+   },
+   {
+    "name": "Advanced Transporters",
+    "text": "See page 219."
+   },
+   {
+    "name": "Backup EPS Conduits",
+    "text": "See page 220."
+   },
+   {
+    "name": "High-Intensity Energy Weapons",
+    "text": "See page 223."
+   },
+   {
+    "name": "Improved Power Systems",
+    "text": "See page 223."
+   },
+   {
+    "name": "Rapid Fire Torpedo Launcher",
+    "text": "See page 225."
+   }
+  ],
+  "missionProfile": ""
+ }
+]

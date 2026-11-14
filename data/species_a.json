@@ -1,0 +1,652 @@
+[
+ {
+  "id": "android",
+  "name": "Android",
+  "page": 10,
+  "summary": "Synthetic, positronic or bioneural people built by Soong-era science, resistant to many hazards yet often regarded with suspicion over their legal personhood.",
+  "trait": "Android",
+  "attributes": "+1 Control, +1 Fitness, +1 Reason",
+  "ability": {
+   "name": "Synthetic Life-Form",
+   "text": "You gain +1 Protection against Stun attacks. Your injuries are recovered through Engineering tasks instead of Medicine. Any task roll that uses your Reason gains 1 automatic success."
+  },
+  "talents": [
+   {
+    "name": "Biosynthetic Construction",
+    "text": "Gain a second species trait, the species you pass for. Spotting you as an android needs a Difficulty 3 Reason + Engineering or Medicine task with a tricorder. Healed by Engineering or Medicine. Exclusive with Duranium Polyalloy Construction."
+   },
+   {
+    "name": "Duranium Polyalloy Construction",
+    "text": "You gain +1 Protection against all attacks, stacking with your species ability, and 1 automatic success on all Fitness task rolls. Exclusive with Biosynthetic Construction."
+   }
+  ],
+  "notes": "Both talents only at character creation or with GM permission. Trait may be renamed (Soong-type, Coppelius)."
+ },
+ {
+  "id": "aurelian",
+  "name": "Aurelian",
+  "page": 12,
+  "summary": "Winged, bird-like people who love open skies, honor the study of history and often serve as Federation science officers.",
+  "trait": "Aurelian",
+  "attributes": "+1 Daring, +1 Fitness, +1 Insight",
+  "ability": {
+   "name": "Airborne Avian",
+   "text": "Flight is available whenever you use a Movement minor action or Sprint major action: you cover one more zone and pass over difficult terrain and obstacles on the ground. Strong weather may count as difficult terrain. In enclosed spaces, increase the complication range of your tasks by 2."
+  },
+  "talents": [
+   {
+    "name": "Airborne Advantage",
+    "text": "When attacking an enemy below you, you may reroll 1d20, and you gain 1 bonus Momentum if the attack succeeds. This bonus Momentum cannot be saved."
+   },
+   {
+    "name": "An Eye on the Horizon",
+    "text": "Whenever you or a player character in your scene attempts a task whose complication range was increased, you may spend 1 Momentum to cancel that increase, returning the range to normal."
+   }
+  ],
+  "notes": "Flightless Novolare subspecies use Nimble Avian instead: reduce difficult terrain cost by 1; reroll 1d20 on Sprint Fitness + Conn."
+ },
+ {
+  "id": "barzan",
+  "name": "Barzan",
+  "page": 14,
+  "summary": "Duty-minded people from a resource-poor world who need breather implants off-planet and prize sacrifice for the community.",
+  "trait": "Barzan",
+  "attributes": "+1 Daring, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Unyielding Resolve",
+   "text": "Should a task fail even after you put a point of Determination into its roll, that Determination comes back to you."
+  },
+  "talents": [
+   {
+    "name": "Expert Quartermaster",
+    "text": "Reroll 1d20 when salvaging resources, materials or components from existing items. Once per session, when you gain equipment with an opportunity cost, reduce that cost by 1, to a minimum of 0."
+   },
+   {
+    "name": "Strive and Sacrifice",
+    "text": "Taking 1 Stress while assisting an ally lets you roll your assistance die again."
+   }
+  ]
+ },
+ {
+  "id": "benzite",
+  "name": "Benzite",
+  "page": 16,
+  "summary": "Meticulous, blue-green skinned people from Benzar, prized for exploration and investigation and often reliant on a breathing apparatus.",
+  "trait": "Benzite",
+  "attributes": "+1 Control, +1 Insight, +1 Reason",
+  "ability": {
+   "name": "All Fingers and Thumbs",
+   "text": "When you succeed at a task needing extremely fine motor skills, you generate 1 bonus Momentum. This bonus Momentum cannot be saved."
+  },
+  "talents": [
+   {
+    "name": "Meticulous Analysis",
+    "text": "After succeeding at a task to scan or study unidentified phenomena, spend 2 Momentum to make an extra Difficulty 0 task with the same department and focus. No bought dice; its successes become Momentum added to the first result."
+   },
+   {
+    "name": "Thorough and Methodical",
+    "text": "When you buy dice with Momentum on a Reason task, treat one die as having rolled your target number, a success. You cannot spend Momentum to reduce time, and cannot use this if you act first in a combat round."
+   }
+  ],
+  "notes": "Some Benzites need the Breathing Apparatus trait in Class-M atmospheres."
+ },
+ {
+  "id": "betelgeusian",
+  "name": "Betelgeusian",
+  "page": 18,
+  "summary": "Disciplined, honorable warriors with mineral-laced bones, famed as mercenaries who keep contracts to the letter and avoid cruelty.",
+  "trait": "Betelgeusian",
+  "attributes": "+1 Control, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Hardened for Battle",
+   "text": "You have +1 Protection against ranged attacks from phasers, disruptors and comparable energy weapons. When a trait or effect would impose fear or panic on you, you may suffer 1 Stress to ignore it."
+  },
+  "talents": [
+   {
+    "name": "Strength of the Elders",
+    "text": "You may make melee attacks with Fitness + Security instead of Daring + Security. Injuries inflicted by your melee attacks increase in Severity by 1."
+   },
+   {
+    "name": "Verbal Warfare",
+    "text": "When you win an opposed task during a social conflict, you generate 2 bonus Momentum. This bonus Momentum cannot be saved."
+   }
+  ]
+ },
+ {
+  "id": "bolian",
+  "name": "Bolian",
+  "page": 20,
+  "summary": "Friendly, talkative people from Bolarus IX who thrive in public-facing work and trade, and whose bodily fluids are toxic to other species.",
+  "trait": "Bolian",
+  "attributes": "+1 Control, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Amiable",
+   "text": "When you succeed at a Presence-based task, the Momentum cost to remove an ally's Stress is only 1. When you and an ally rest together for a meaningful part of the rest, you each recover 1 additional Stress."
+  },
+  "talents": [
+   {
+    "name": "Born Near a Warp Core",
+    "text": "When you suffer a complication from a task, roll a d20. A result at or below your Presence rating cancels the complication. You may do this once per scene."
+   },
+   {
+    "name": "Warm Welcome",
+    "text": "When you assist another character on a social task, that character may use your Presence rating instead of their own. You also reduce the Threat cost of assisting on that task by 1, to a minimum of 0."
+   }
+  ]
+ },
+ {
+  "id": "breen",
+  "name": "Breen",
+  "page": 22,
+  "summary": "Secretive, militaristic people with gelatinous bodies who wear refrigeration suits and whose minds cannot be sensed by telepaths.",
+  "trait": "Breen",
+  "attributes": "+1 Control, +1 Fitness, +1 Insight",
+  "ability": {
+   "name": "Gelatinous Form",
+   "text": "In your natural gelatinous state you may reroll 1d20 on any Control task. You can harden into a solid state by suffering 2 Stress, gaining 1 Protection but losing that reroll. In a refrigeration suit you gain 1 Protection free and stay gelatinous."
+  },
+  "talents": [
+   {
+    "name": "Cold Warrior",
+    "text": "When you attempt a task to hide from technological detection, you may pick one d20 and treat it as a roll of 1, because your refrigeration suit masks your signature."
+   },
+   {
+    "name": "Disregard for Hardship",
+    "text": "Using a value or Directive in a positive way restores 4 Stress to you. You can recover Stress this way even while Fatigued."
+   }
+  ]
+ },
+ {
+  "id": "brikar",
+  "name": "Brikar",
+  "page": 24,
+  "summary": "Huge, rock-skinned people from the Beta Quadrant who look intimidating but are thoughtful, curious and strongly attached to fairness.",
+  "trait": "Brikar",
+  "attributes": "+1 Fitness, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Rock Hard",
+   "text": "You have 2 Protection against all attacks. However, you add 1 Threat whenever you take an action in which your size and mass could pose a risk."
+  },
+  "talents": [
+   {
+    "name": "Ablative Hide",
+    "text": "Your Protection increases to 3, and your maximum Stress increases by 3."
+   },
+   {
+    "name": "Massive",
+    "text": "You gain 1 automatic success on Fitness-related tasks, and the Severity of all your melee attacks increases by 1. You carry a Gravity Compensator; if lost or damaged, you struggle to move in non-Brikar gravity."
+   }
+  ]
+ },
+ {
+  "id": "bynar",
+  "name": "Bynar",
+  "page": 26,
+  "summary": "Cybernetically enhanced people linked to their homeworld's computer, who live and work in inseparable pairs and communicate in binary bursts.",
+  "trait": "Bynar",
+  "attributes": "+1 Control, +1 Insight, +1 Reason",
+  "ability": {
+   "name": "Bynar Pair",
+   "text": "You are a Cyborg and may pick cybernetic talents. You always work with a Bynar partner, created as a supporting character, who starts with a value matching or referencing one of yours. They accompany you without needing Crew Support."
+  },
+  "talents": [
+   {
+    "name": "Entangled Consciousness",
+    "text": "Attempting a task, you can pay 1 Momentum (Immediate) to rely on one of your partner's focuses in place of one of yours. Or spend 2 Momentum (Immediate) to use one of their talents for the rest of the scene."
+   },
+   {
+    "name": "Synchronistic Operation",
+    "text": "When you and your partner work a task together, one assisting the other, each of you may reroll one d20. The assistant's successes count even if the task leader scores none."
+   }
+  ],
+  "notes": "Partner is an uncontrolled supporting character per core rulebook rules."
+ },
+ {
+  "id": "caitian",
+  "name": "Caitian",
+  "page": 28,
+  "summary": "Agile, cat-like people from Cait with a proud martial past and a deep love of art, philosophy and family.",
+  "trait": "Caitian",
+  "attributes": "+1 Daring, +1 Fitness, +1 Insight",
+  "ability": {
+   "name": "Feline Form",
+   "text": "You have a prehensile tail and retractable claws. The first d20 you buy on a balance or climbing task is free. You can hold objects with your tail, loosely. Unarmed attacks from you can cause Stun Injuries as well as Deadly ones."
+  },
+  "talents": [
+   {
+    "name": "Disarming Nature",
+    "text": "When you attempt a task to make another creature relax or trust you, reduce the Difficulty by 1. If it is an extended task, increase your Impact by 1."
+   },
+   {
+    "name": "Feral Aggression",
+    "text": "You gain 1 Protection. If you pick up a trait for pain or fear, adding 1 Threat gets rid of it at once."
+   }
+  ]
+ },
+ {
+  "id": "cetacean",
+  "name": "Cetacean",
+  "page": 30,
+  "summary": "Intelligent whales, dolphins and porpoises from Earth, who navigate by echolocation and serve in specialist roles aboard larger ships.",
+  "trait": "Cetacean",
+  "attributes": "+1 Daring, +1 Insight, +1 Reason",
+  "ability": {
+   "name": "Aquatic Mammal",
+   "text": "You move freely through water and ignore traits or injuries caused by extremely cold aquatic conditions. On land you are always considered Prone."
+  },
+  "talents": [
+   {
+    "name": "Song of the Ocean",
+    "text": "Your echolocation ignores normal distance penalties when detecting fine details, noticing movement, navigating complex paths, or communicating with echolocating aquatic creatures. You can perceive and communicate clearly up to 100 kilometers away."
+   },
+   {
+    "name": "Three-Dimensional Thinking",
+    "text": "When you pilot or navigate a starship (normally Conn) and suffer complications, you may spend 1 Momentum (Immediate, Repeatable) to ignore a complication."
+   }
+  ],
+  "notes": "Trait can be renamed for a specific Cetacean species; roughly Human-sized species recommended."
+ },
+ {
+  "id": "chameloid",
+  "name": "Chameloid",
+  "page": 32,
+  "summary": "Secretive shapeshifters able to copy other species or specific individuals, often viewed with suspicion and drawn to covert work.",
+  "trait": "Chameloid",
+  "attributes": "+1 Control, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Natural Shapeshifter",
+   "text": "At mission start you gain an extra trait for your chosen form, which may be a specific individual. Once per turn you may suffer 1 Stress as a minor action to change form. Spotting you without technology is a Difficulty 3 task."
+  },
+  "talents": [
+   {
+    "name": "Anatomical Expertise",
+    "text": "When you create a trait representing knowledge of a particular species' anatomical or physiological weakness, either the task's Difficulty or the trait's Momentum cost is reduced by 1."
+   },
+   {
+    "name": "Rapid Shift",
+    "text": "Changing form costs you no Stress and no minor action. You may change form at most twice per round when action order is in use."
+   }
+  ]
+ },
+ {
+  "id": "changeling",
+  "name": "Changeling",
+  "page": 34,
+  "summary": "Liquid shapeshifters, founders of the Dominion, who distrust solid beings and are nearly impossible to detect without special sensors.",
+  "trait": "Changeling",
+  "attributes": "+1 Control, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Morphogenic Matrix",
+   "text": "Once per turn, suffer 1 Stress as a minor action to take another form with a trait. No specific individuals. Liquefy for hours after 16 solid. Detecting you in disguise is Difficulty 5. Protection 2; immune to telepathy, heat, cold, vacuum."
+  },
+  "talents": [
+   {
+    "name": "Altered Changeling",
+    "text": "You can mimic a specific individual and hold the form indefinitely; the form's trait gains +2 Potency. Changing form costs 2 Stress, and you lose vacuum immunity. Cannot be taken with Morphogenic Mastery."
+   },
+   {
+    "name": "Morphogenic Mastery",
+    "text": "You can mimic a specific individual so well that even close friends may be fooled; the form's trait gains +1 Potency. You no longer need to revert to liquid to rest. Cannot be taken with Altered Changeling."
+   }
+  ]
+ },
+ {
+  "id": "child-of-tama",
+  "name": "Child of Tama",
+  "page": 36,
+  "summary": "Tamarians speak through allegory and mythic metaphor, drawing wisdom from ancestral stories and rituals.",
+  "trait": "Tamarian",
+  "attributes": "+1 Control, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Sokath, His Eyes Uncovered",
+   "text": "Whenever you refer back to an earlier use of one of your values, you also add 1 Momentum to the group pool."
+  },
+  "talents": [
+   {
+    "name": "Learn from the Past",
+    "text": "Researching or remembering historical events successfully produces 1 bonus Momentum for you. This bonus Momentum cannot be saved."
+   },
+   {
+    "name": "Storyteller",
+    "text": "When you take a break rest with others, roll 1d20; on a breather rest, roll 2d20. Each die rolling equal to or under your Presence adds 1 Momentum to the group pool."
+   }
+  ]
+ },
+ {
+  "id": "deltan",
+  "name": "Deltan",
+  "page": 38,
+  "summary": "Beautiful, empathic and telepathic humanoids whose strong pheromones lead most Starfleet Deltans to take suppressants and oaths of celibacy.",
+  "trait": "Deltan",
+  "attributes": "+1 Control, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Empath",
+   "text": "You have the Empathy talent from the core rulebook. You may later develop this further by taking the Telepathy talent as you advance."
+  },
+  "talents": [
+   {
+    "name": "Deltan Pheromones",
+    "text": "Against creatures affected by your pheromones, you gain 3 bonus Momentum on tasks to persuade them, but increase that task's complication range by 2. Bonus Momentum cannot be saved. The GM decides which species resist."
+   },
+   {
+    "name": "Empathic Touch",
+    "text": "Before you roll to persuade, provoke or manipulate a living creature, 2 Stress lets you place an emotion trait on it or take one off. While touching an ally, recovering their Stress with Momentum costs 1."
+   }
+  ],
+  "notes": "Deltans without Deltan Pheromones are assumed to use suppressants."
+ },
+ {
+  "id": "edosian",
+  "name": "Edosian",
+  "page": 40,
+  "summary": "Long-lived, three-armed, three-legged people devoted to contemplation and genealogy, who can multitask with each arm working independently.",
+  "trait": "Edosian",
+  "attributes": "+1 Fitness, +1 Insight, +1 Reason",
+  "ability": {
+   "name": "Trilateral Symmetry",
+   "text": "Choosing the Swift Action option for Momentum, you can take 1 Stress so the second action has no Difficulty increase. Likewise, 1 Stress negates the extra Difficulty that comes from the Override starship conflict action."
+  },
+  "talents": [
+   {
+    "name": "The Long View",
+    "text": "You gain two additional focuses."
+   },
+   {
+    "name": "Multi-Tasking",
+    "text": "You may perform one additional minor action per turn for free."
+   }
+  ]
+ },
+ {
+  "id": "efrosian",
+  "name": "Efrosian",
+  "page": 42,
+  "summary": "Musical, oral-tradition historians from Efros Delta, also prized as navigators, translators and communications experts.",
+  "trait": "Efrosian",
+  "attributes": "+1 Fitness, +1 Presence, +1 Reason",
+  "ability": {
+   "name": "Visual Spectrum",
+   "text": "You see from some infrared to ultraviolet light. Tasks where detecting those parts of the spectrum helps are reduced in Difficulty by 1. Location or situation traits such as low light do not affect your tasks."
+  },
+  "talents": [
+   {
+    "name": "Geospatial Awareness",
+    "text": "When working out a course or path through unknown territory, on a planet, in an artificial environment or through space, you may always reroll 1d20 and may ignore the first complication you suffer."
+   },
+   {
+    "name": "Oral Scholar",
+    "text": "After a task using one of your focuses succeeds, paying 1 or more Momentum for Obtain Information gets you a bonus question at no charge."
+   }
+  ]
+ },
+ {
+  "id": "el-aurian",
+  "name": "El-Aurian",
+  "page": 44,
+  "summary": "Human-like, very long-lived wanderers and listeners with an unusual awareness that reaches beyond ordinary space and time.",
+  "trait": "El-Aurian",
+  "attributes": "+1 Insight, +1 Reason, +1 Presence",
+  "ability": {
+   "name": "Transtemporal Awareness",
+   "text": "When a scene has a phenomenon caused by timeline changes, alternate dimensions or extradimensional entities, the GM must tell you something is wrong. Adding 1, 2 or 3 Threat buys the same number of Obtain Information questions concerning it."
+  },
+  "talents": [
+   {
+    "name": "Listener",
+    "text": "Once per scene, after talking with someone, spend 1 Momentum (Immediate) to ask one Obtain Information question about their emotions, mental state or dilemma. Those who talk problems through with you on a breather or break recover 1 more Stress."
+   },
+   {
+    "name": "Touched the Nexus",
+    "text": "When you use Transtemporal Awareness, your first question is free, and you may buy up to two additional questions by adding Threat."
+   }
+  ]
+ },
+ {
+  "id": "exocomp",
+  "name": "Exocomp",
+  "page": 46,
+  "summary": "Sapient, adaptable repair machines that can fabricate their own tools and excel at fine, delicate work.",
+  "trait": "Exocomp",
+  "attributes": "+1 Control, +1 Daring, +1 Reason",
+  "ability": {
+   "name": "Technological Life",
+   "text": "You have +1 Protection against Stun attacks and recover from injuries with Engineering, not Medicine. Your micro-replicator makes small one-handed tools and items with opportunity cost 1, for 1 Stress each. You cannot use tools made for other creatures."
+  },
+  "talents": [
+   {
+    "name": "Enhanced Thrusters",
+    "text": "When crossing difficult terrain or obstacles, you may reduce its Momentum cost by 1, to a minimum of 0. You may also suffer Stress instead of spending Momentum to cross it."
+   },
+   {
+    "name": "Extra Power Supply",
+    "text": "Your Maximum Stress increases by your Engineering rating."
+   }
+  ]
+ },
+ {
+  "id": "grazerite",
+  "name": "Grazerite",
+  "page": 48,
+  "summary": "Peaceful, goat-like people from a mountainous world who avoid conflict, seek agreement and rarely serve in tactical roles.",
+  "trait": "Grazerite",
+  "attributes": "+1 Control, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Agreeable",
+   "text": "When you succeed at an Insight task to discern a creature's mood, or a Presence task to defuse a conflict or confrontation, you may immediately recover 1 Stress."
+  },
+  "talents": [
+   {
+    "name": "Communal",
+    "text": "Whenever you assist another character, you always count as having an applicable focus. If you already have one, you may reroll your assistance die."
+   },
+   {
+    "name": "Horn-Sense",
+    "text": "When you attempt a task involving detecting or analyzing sound or vibrations, the first additional d20 you buy is free."
+   }
+  ]
+ },
+ {
+  "id": "hologram",
+  "name": "Hologram",
+  "page": 50,
+  "summary": "Light-and-force-field beings projected from holo-emitters, some of whom become truly sapient and champion photonic rights.",
+  "trait": "Hologram",
+  "attributes": "+1 to any three",
+  "ability": {
+   "name": "Photonic",
+   "text": "You have 2 Protection. Injuries and fatigue represent holomatrix disruption or emitter damage, and you recover using Engineering, not Medicine. You cannot be present in a scene without holo-emitters. You have no pastime."
+  },
+  "talents": [
+   {
+    "name": "Expanded Programming",
+    "text": "You may select up to two additional focuses, and you may now select a pastime."
+   },
+   {
+    "name": "Mobile Emitter",
+    "text": "While you carry your mobile emitter you can move freely where there are no holo-emitters. The device is vulnerable, so your Protection is reduced by 1."
+   }
+  ],
+  "notes": "May take a second species trait for the species the hologram emulates."
+ },
+ {
+  "id": "horta",
+  "name": "Horta",
+  "page": 52,
+  "summary": "Slow-moving, silicon-based rock creatures that tunnel with acid, communicate by scent and vibration, and live for tens of thousands of years.",
+  "trait": "Horta",
+  "attributes": "+1 Fitness, +1 Insight, +1 Reason",
+  "ability": {
+   "name": "Silicon-Based Burrower",
+   "text": "You have Protection 3 and can move through solid rock with little difficulty; very dense rock may count as difficult terrain. Your acid gives a melee attack inflicting Deadly 4 Injuries with the Debilitating and Piercing qualities."
+  },
+  "talents": [
+   {
+    "name": "Old as Dirt",
+    "text": "When attempting a task with an applicable focus, you may spend Determination to auto-succeed if the task's Difficulty is lower than the department rating you would use. For example, Science 4 auto-succeeds at Difficulty 3 or less."
+   },
+   {
+    "name": "Tunnel-wise",
+    "text": "When you try to discern hidden or obscured details in a subterranean environment, you may reroll 1d20."
+   }
+  ],
+  "notes": "Old as Dirt needs Veteran at lifepath step five (replaces the Veteran talent) or GM permission."
+ },
+ {
+  "id": "human-augment",
+  "name": "Human Augment",
+  "page": 54,
+  "summary": "Genetically engineered Humans with enhanced abilities, who are barred from Starfleet in principle and often hide what they are.",
+  "trait": "Augment",
+  "attributes": "+1 to any three",
+  "ability": {
+   "name": "Genetically Enhanced",
+   "text": "You are an Augment and may take one or two talents requiring the Augment trait, in addition to your normal talents. If you take two, you must add a trait for a severe personality flaw or neurological problem."
+  },
+  "talents": [
+   {
+    "name": "Heightened Senses",
+    "text": "Choose one sense. Noticing or detecting something using that sense is 2 Difficulty easier, with a floor of 0. You can also detect things with it that a normal Human could not."
+   },
+   {
+    "name": "Regenerative Healing",
+    "text": "You gain +1 Protection against Stun Injuries. At scene end, add Threat equal to an untreated injury's Severity to treat it. If all are treated, add Threat equal to a treated injury's Severity to heal it completely."
+   }
+  ],
+  "notes": "You also have the Human trait from the core rulebook."
+ },
+ {
+  "id": "illyrian",
+  "name": "Illyrian",
+  "page": 56,
+  "summary": "Genetically engineered colonists who adapt their bodies to hostile worlds, and who are often marginalized under Federation bans on augmentation.",
+  "trait": "Illyrian",
+  "attributes": "+1 Control, +1 Reason, +1 Presence",
+  "ability": {
+   "name": "Adapt and Excel",
+   "text": "You may have the Augment trait. When you create your character, choose one attribute; when you attempt a task using it, you may suffer 1 Stress to reroll a single d20."
+  },
+  "talents": [
+   {
+    "name": "Augmented Immunity",
+    "text": "When you would be affected by toxins or diseases, you may add 1 Threat to eliminate the infectious agent and ignore the effect. You visibly glow when this happens. Requires the Augment trait."
+   },
+   {
+    "name": "Rapid Comprehension",
+    "text": "Once per scene, when you use Obtain Information or create a trait for researched information, spend 1 Momentum (Immediate) to gain an extra related focus for the rest of the scene. Requires the Augment or Cyborg trait."
+   }
+  ]
+ },
+ {
+  "id": "jem-hadar",
+  "name": "Jem'Hadar",
+  "page": 58,
+  "summary": "Engineered reptilian soldiers of the Dominion, bred for obedience and war and dependent on ketracel-white to survive.",
+  "trait": "Jem'Hadar",
+  "attributes": "+1 Daring, +1 Fitness, +1 Insight",
+  "ability": {
+   "name": "Perfect Soldier",
+   "text": "Unarmed Strike inflicts Deadly Injuries with Intense. You have 1 Protection, no Stun Injuries, and +1 Difficulty on peaceful interaction (except Dominion superiors). Daily ketracel-white: recover 4 Stress per scene, no normal rest; without it, no Stress recovery and Withdrawal Symptoms."
+  },
+  "talents": [
+   {
+    "name": "The Shroud",
+    "text": "Using the Prepare minor action, you gain the Shrouded trait and are nearly invisible, raising Difficulty to detect you; you cannot be attacked unless the attacker detects you another way. Ends when you attack or Prepare again. Unusable without ketracel-white."
+   },
+   {
+    "name": "Victory is Life!",
+    "text": "When you defeat an enemy or achieve a specific objective commanded by your superior or a mission Directive, instantly recover 3 Stress. The GM may veto trivial or exploitable objectives."
+   }
+  ],
+  "notes": "Jem'Hadar lifepath uses Gamma or Alpha Hatchery instead of Environment and Upbringing; Starfleet (Enlisted) career."
+ },
+ {
+  "id": "kellerun",
+  "name": "Kellerun",
+  "page": 60,
+  "summary": "Intense, pragmatic people hardened by centuries of war, who value decisive action against threats and are slow to trust.",
+  "trait": "Kellerun",
+  "attributes": "+1 Daring, +1 Control, +1 Presence",
+  "ability": {
+   "name": "Intense Defiance",
+   "text": "When you suffer Stress, you may add 1 Threat to reduce the Stress by 1. Once per mission, when you become Fatigued, you may immediately add 2 Threat to recover 1 Stress."
+  },
+  "talents": [
+   {
+    "name": "Out of Necessity",
+    "text": "Once per mission, when your action would cause escalation (such as lethal force), insist it is necessary and ignore the escalation if it succeeds. Reroll 1d20 on intimidation or threat tasks to make an enemy back down."
+   },
+   {
+    "name": "Pragmatic Professional",
+    "text": "When you attempt a task with another character's assistance, or assist another's task, any character involved in that task may suffer 1 Stress to reroll 1d20."
+   }
+  ]
+ },
+ {
+  "id": "kelpien",
+  "name": "Kelpien",
+  "page": 62,
+  "summary": "Fast, keen-sensed people from Kaminar, who are either wary prey-minded or hunter-minded depending on whether they have undergone Vahar'ai.",
+  "trait": "Kelpien",
+  "attributes": "+1 Control, +1 Fitness, +1 Insight",
+  "ability": {
+   "name": "Hunter or Prey",
+   "text": "With a Movement minor action, reduce difficult terrain Momentum cost by 1; Sprint moves one extra zone. Pre-Vahar'ai: when the GM spends 3+ Threat at once, add 1 Momentum to the group pool. Post-Vahar'ai: natural ranged attack, Stun/Deadly 2 Injury."
+  },
+  "talents": [
+   {
+    "name": "Predator's Insight",
+    "text": "Studying a person or starship successfully makes creating a trait for a weakness you spotted cost 1 less. Requires Post-Vahar'ai."
+   },
+   {
+    "name": "Threat Awareness",
+    "text": "At the start of each scene, if the Threat pool exceeds twice the number of players, add 1 Momentum to the group pool. Requires Pre-Vahar'ai."
+   }
+  ],
+  "notes": "Choose Pre-Vahar'ai or Post-Vahar'ai trait; a Pre-Vahar'ai character may undergo Vahar'ai as a character arc."
+ },
+ {
+  "id": "klingon-quchha",
+  "name": "Klingon QuchHa'",
+  "page": 64,
+  "summary": "Ridgeless Klingons altered by a plague, driven to prove their worth through ruthless cunning despite being regarded as dishonorable.",
+  "trait": "QuchHa'",
+  "attributes": "+1 Control, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Superior Ambition",
+   "text": "Spending Determination, you can add 3 Threat and receive two of its benefits rather than one."
+  },
+  "talents": [
+   {
+    "name": "Cruel",
+    "text": "When identifying an enemy's weaknesses or sensitive matters, reduce the Difficulty by 1. If the enemy has a trait reflecting that weakness, you may reroll a single d20 on your next attack or Persuasion task against them."
+   },
+   {
+    "name": "To Battle!",
+    "text": "When you buy additional dice for a melee attack using Threat, the Severity of that melee attack increases by 1. Requires Klingon."
+   }
+  ],
+  "notes": "Also has Klingon trait. Late 23rd century: may undergo treatment, swapping Superior Ambition for Brak'lul and dropping QuchHa' trait."
+ },
+ {
+  "id": "klowahkan",
+  "name": "Klowahkan",
+  "page": 66,
+  "summary": "Colorful, bird-like humanoids with refined senses of taste and smell, whose culture prizes fine food and the culinary arts.",
+  "trait": "Klowahkan",
+  "attributes": "+1 Control, +1 Reason, +1 Insight",
+  "ability": {
+   "name": "Epicurean",
+   "text": "You detect things by smell and taste that others would miss, and tasks involving smell or taste are reduced in Difficulty by 2, to a minimum of 0. Stress from eating food others consider toxic is reduced by 1, to a minimum of 0."
+  },
+  "talents": [
+   {
+    "name": "Culinary Comforts",
+    "text": "The Ship's Cook or Ship's Chef role is yours, alongside any other roles you hold. The Stress you and your allies recover when you cook increases by 2."
+   },
+   {
+    "name": "The Spice of Life",
+    "text": "The first use in a mission of any specific attribute and department pairing puts 1 Momentum into the group pool before your roll."
+   }
+  ]
+ }
+]

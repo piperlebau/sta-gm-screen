@@ -1,0 +1,198 @@
+[
+ {
+  "id": "andorian",
+  "name": "Andorian",
+  "page": 100,
+  "summary": "Blue-skinned, passionate people from a frozen moon, with strong traditions of honor and ritual.",
+  "trait": "Andorian",
+  "attributes": "+1 Control, +1 Daring, +1 Presence",
+  "ability": {
+   "name": "Intense",
+   "text": "After a successful task in which you bought extra d20s by adding to Threat, you gain 1 bonus Momentum per d20 bought. This bonus Momentum cannot be saved."
+  },
+  "talents": [],
+  "notes": "Trait covers resisting extreme cold; antennae aid balance; high metabolism."
+ },
+ {
+  "id": "aenar",
+  "name": "Aenar",
+  "page": 101,
+  "summary": "Pale, usually blind, telepathic and pacifist Andorian subspecies who keep to isolated communities.",
+  "trait": "Aenar",
+  "attributes": "+1 Control, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "Telepathic",
+   "text": "You can sense nearby living minds and read thoughts, though your culture frowns on doing so without consent. Mechanics follow the Telepathy talent."
+  },
+  "talents": [],
+  "notes": "Typically blind with heightened other senses; often reluctant toward violence."
+ },
+ {
+  "id": "bajoran",
+  "name": "Bajoran",
+  "page": 102,
+  "summary": "Spiritual, resilient people of Bajor, scarred by the Cardassian Occupation and guided by faith in the Prophets.",
+  "trait": "Bajoran",
+  "attributes": "+1 Control, +1 Daring, +1 Insight",
+  "ability": {
+   "name": "The Will of the Prophets",
+   "text": "One time each adventure, you receive 1 Determination if the gamemaster uses 3 or more Threat in a single spend."
+  },
+  "talents": [],
+  "notes": ""
+ },
+ {
+  "id": "betazoid",
+  "name": "Betazoid",
+  "page": 103,
+  "summary": "Peaceful, openly honest telepaths from Betazed who look much like Humans.",
+  "trait": "Betazoid",
+  "attributes": "+1 Insight, +1 Presence, +1 Reason",
+  "ability": {
+   "name": "Telepathic",
+   "text": "You can sense nearby living minds and read thoughts and emotions. Each Betazoid has either the Telepathy or Empathy talent; part-Betazoids usually have Empathy."
+  },
+  "talents": [],
+  "notes": "Sensitive to telepathic attacks; uneasy around animals."
+ },
+ {
+  "id": "cardassian",
+  "name": "Cardassian",
+  "page": 104,
+  "summary": "Secretive, disciplined people of a militarized culture that prizes intrigue and suspicion.",
+  "trait": "Cardassian",
+  "attributes": "+1 Control, +1 Presence, +1 Reason",
+  "ability": {
+   "name": "Healthy Suspicions",
+   "text": "When dealing with an NPC, you may add 1 Threat to ask whether that NPC is lying about something. The gamemaster must answer Yes or No truthfully, without saying what the lie is."
+  },
+  "talents": [],
+  "notes": "Reptilian; prefers warm humid conditions and dislikes bright light."
+ },
+ {
+  "id": "denobulan",
+  "name": "Denobulan",
+  "page": 105,
+  "summary": "Sociable, long-lived and endlessly curious people from Denobula, with large communal families.",
+  "trait": "Denobulan",
+  "attributes": "+1 Fitness, +1 Insight, +1 Reason",
+  "ability": {
+   "name": "Breadth of Study",
+   "text": "You may choose two additional focuses."
+  },
+  "talents": [],
+  "notes": "Strong immune system, vulnerable to radiation poisoning; good climbers; no sleep but yearly hibernation."
+ },
+ {
+  "id": "ferengi",
+  "name": "Ferengi",
+  "page": 106,
+  "summary": "Profit-minded merchants from Ferenginar whose culture follows the Rules of Acquisition.",
+  "trait": "Ferengi",
+  "attributes": "+1 Control, +1 Insight, +1 Presence",
+  "ability": {
+   "name": "The Great Material Continuum",
+   "text": "Once per session, when obtaining extra equipment, you may lower an item's Opportunity Cost by 1, to a minimum of 0."
+  },
+  "talents": [],
+  "notes": "Sensitive hearing; telepaths cannot read Ferengi minds."
+ },
+ {
+  "id": "human",
+  "name": "Human",
+  "page": 107,
+  "summary": "Adaptable and ambitious people of Earth, founding members of the Federation.",
+  "trait": "Human",
+  "attributes": "Add 1 to any three attributes of your choice",
+  "ability": {
+   "name": "Faith of the Heart",
+   "text": "Using a value to gain or spend Determination also allows you to put 1 Momentum into the group pool."
+  },
+  "talents": [],
+  "notes": "Attribute bonuses are chosen freely."
+ },
+ {
+  "id": "klingon",
+  "name": "Klingon",
+  "page": 108,
+  "summary": "Proud, martial warriors from Qo'noS with a fierce sense of personal and family honor.",
+  "trait": "Klingon",
+  "attributes": "+1 Daring, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Brak'lul",
+   "text": "You gain 1 Protection that stacks with any armor worn. Also, when another character tries First Aid on you, they may re-roll one d20."
+  },
+  "talents": [],
+  "notes": "Redundant organs can cause medical complications; poor cold tolerance."
+ },
+ {
+  "id": "orion",
+  "name": "Orion",
+  "page": 109,
+  "summary": "Opportunistic traders and operators from Orion culture, whose murky reputation opens doors in shady places.",
+  "trait": "Orion",
+  "attributes": "+1 Daring, +1 Fitness, +1 Presence",
+  "ability": {
+   "name": "Never at Face Value",
+   "text": "One time per scene, 1 Threat buys a question to the gamemaster about the situation, just like Momentum spent on Obtain Information."
+  },
+  "talents": [],
+  "notes": "Reputation as thieves and pirates cuts both ways."
+ },
+ {
+  "id": "romulan",
+  "name": "Romulan",
+  "page": 110,
+  "summary": "Secretive, distrustful offshoot of the Vulcans who value cunning and strength of will.",
+  "trait": "Romulan",
+  "attributes": "+1 Control, +1 Fitness, +1 Reason",
+  "ability": {
+   "name": "Paranoia",
+   "text": "When an action scene starts and the gamemaster wants an adversary to act first, that costs them 1 more Threat than usual."
+  },
+  "talents": [],
+  "notes": "Medicine for Vulcans works poorly on them; sensors can distinguish Vulcan from Romulan."
+ },
+ {
+  "id": "tellarite",
+  "name": "Tellarite",
+  "page": 111,
+  "summary": "Stubborn, blunt debaters from Tellar Prime who treat argument as intellectual honesty.",
+  "trait": "Tellarite",
+  "attributes": "+1 Control, +1 Fitness, +1 Insight",
+  "ability": {
+   "name": "Sturdy",
+   "text": "You gain +1 Protection against Stun attacks only. A complication caused by a physical hindrance, or by being stunned, dazed or disoriented, can be dismissed, trait included, if you take 1 Stress."
+  },
+  "talents": [],
+  "notes": "Keen smell, hearing and spatial sense; high tolerance for drugs and toxins."
+ },
+ {
+  "id": "trill",
+  "name": "Trill",
+  "page": 112,
+  "summary": "Humanoid people of Trill, some of whom join with long-lived symbionts to form combined persons.",
+  "trait": "Trill",
+  "attributes": "+1 Control, +1 Presence, +1 Reason",
+  "ability": {
+   "name": "Patient",
+   "text": "After a successful task in which you bought extra d20s by spending Momentum, you gain 1 bonus Momentum per d20 bought. This bonus Momentum cannot be saved."
+  },
+  "talents": [],
+  "notes": "Resistant to parasites; allergic to venoms; Joined Trill dislike transporters."
+ },
+ {
+  "id": "vulcan",
+  "name": "Vulcan",
+  "page": 113,
+  "summary": "Stoic, logical and telepathic people who suppress strong emotions through discipline.",
+  "trait": "Vulcan",
+  "attributes": "+1 Control, +1 Fitness, +1 Reason",
+  "ability": {
+   "name": "Mental Discipline",
+   "text": "Your maximum Stress is based on Control instead of Fitness. You may take 2 Stress to avoid gaining a trait representing an emotional state; if you become Fatigued, such traits gain 1 Potency. Psychic use needs training; see Mind Meld."
+  },
+  "talents": [],
+  "notes": "Heat tolerant, about three times Human strength, keen senses."
+ }
+]

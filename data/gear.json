@@ -1,0 +1,457 @@
+[
+ {
+  "id": "obtaining-gear",
+  "title": "Getting equipment",
+  "group": "Equipment basics",
+  "page": 238,
+  "cost": "Opportunity = Momentum, Escalation = Threat",
+  "summary": "Standard issue gear is always on hand; anything else costs Momentum if time matters, and weapons may add Threat.",
+  "explain": "Most items are simply traits: a tricorder lets a character scan for things they could not otherwise detect, or makes a related task 1 easier. Characters always have their standard issue kit, and you should hand out anything the mission cannot work without, such as environment suits.\nIf there is no time pressure, extra gear is free. If time matters, each item has an Opportunity cost paid in Momentum. It is an Immediate spend, so it can be paid by adding Threat. Aggressive items also have an Escalation cost, paid by adding Threat.",
+  "table": {
+   "columns": [
+    "Cost",
+    "Applies to"
+   ],
+   "rows": [
+    [
+     "Opportunity 0",
+     "Standard issue or trivially available"
+    ],
+    [
+     "Opportunity 1",
+     "Easily replicated or in a nearby locker: most engineering tools and medical gear"
+    ],
+    [
+     "Opportunity 2",
+     "Bulky, highly specialised, or slow to set up"
+    ],
+    [
+     "Escalation 0",
+     "Sidearms, knives, and armour that is part of a uniform"
+    ],
+    [
+     "Escalation 1",
+     "Large melee weapons, heavier body armour, a security team"
+    ],
+    [
+     "Escalation 2",
+     "Rifles, heavy weapons, explosives, personal forcefields"
+    ]
+   ]
+  },
+  "details": [
+   "Each extra copy of an item costs its Opportunity again. Escalation is paid once per kind of item.",
+   "Rarer items need your permission and usually a task, or a challenge to invent them.",
+   "You decide whether an item's benefit is already assumed in a task's Difficulty. If it is, lacking the item makes the task harder or impossible."
+  ],
+  "keywords": [
+   "equipment",
+   "opportunity cost",
+   "escalation cost",
+   "standard issue",
+   "requisition",
+   "replicate",
+   "gear"
+  ],
+  "section": "gear"
+ },
+ {
+  "id": "carrying-and-teams",
+  "title": "Carrying limits and personnel teams",
+  "group": "Equipment basics",
+  "page": 240,
+  "summary": "A character carries two extra items or one large one, and can call on a team of crew as if it were a piece of equipment.",
+  "explain": "Beyond standard issue and what they wear, a character can carry two items, or one large item or two-handed weapon, and wear one suit. Each item past that adds an Overburdened trait.\nA team of about six people from one department, such as a Science Team, works like equipment: a trait that makes tasks easier or possible. It costs Opportunity 1. A security team also costs Escalation 1. A team is different from a supporting character, who is an individual with their own statistics.",
+  "keywords": [
+   "carry",
+   "encumbrance",
+   "overburdened",
+   "science team",
+   "medical team",
+   "security team",
+   "personnel"
+  ],
+  "section": "gear"
+ },
+ {
+  "id": "weapon-stats",
+  "title": "Reading a weapon",
+  "group": "Weapons and armour",
+  "page": 241,
+  "summary": "A weapon line gives type, Injury type, severity, size, and qualities.",
+  "explain": "Example: 'Disruptor Pistol: Ranged, Deadly 4, Size 1H, Intense'. Ranged is the attack type. Deadly is the kind of Injury; weapons that list both Stun and Deadly let the attacker choose. The number is the severity: what it costs in Stress to avoid, and how hard the wound is to treat. 1H or 2H is one- or two-handed. The words after that are qualities, defined in the table.",
+  "table": {
+   "columns": [
+    "Quality",
+    "Effect"
+   ],
+   "rows": [
+    [
+     "Accurate",
+     "After the Aim minor action, re-roll up to two d20s."
+    ],
+    [
+     "Area",
+     "On a hit, spend 1 Momentum per extra target in the same zone (Repeatable). May succeed at cost."
+    ],
+    [
+     "Charge",
+     "After a Prepare minor action, add Area, Intense, or Piercing to this attack. Area lowers severity by 1."
+    ],
+    [
+     "Cumbersome",
+     "Needs a Prepare minor action in the same turn before attacking."
+    ],
+    [
+     "Debilitating",
+     "Treating or healing the Injury is +1 Difficulty."
+    ],
+    [
+     "Grenade",
+     "Thrown up to Medium range. Enough for three attacks."
+    ],
+    [
+     "Hidden X",
+     "A minor action conceals it. Finding it is Insight or Reason + Security at Difficulty X."
+    ],
+    [
+     "Inaccurate",
+     "Gains nothing from the Aim minor action."
+    ],
+    [
+     "Intense",
+     "Extra severity costs 1 Momentum per +1, not 2 (Repeatable)."
+    ],
+    [
+     "Piercing",
+     "Ignores the target's Protection."
+    ]
+   ]
+  },
+  "details": [
+   "A two-handed weapon used in one hand is +1 Difficulty.",
+   "'Escalation 1' in front of a weapon in an NPC stat block means you pay 1 Threat to give that NPC the weapon."
+  ],
+  "keywords": [
+   "weapon qualities",
+   "accurate",
+   "area",
+   "charge",
+   "cumbersome",
+   "debilitating",
+   "grenade",
+   "hidden",
+   "inaccurate",
+   "intense",
+   "piercing",
+   "1H",
+   "2H",
+   "severity"
+  ],
+  "section": "gear"
+ },
+ {
+  "id": "weapons-table",
+  "title": "Weapons",
+  "group": "Weapons and armour",
+  "page": 243,
+  "summary": "Statistics for common melee and ranged weapons.",
+  "explain": "Costs apply to player characters fetching the weapon under time pressure. 'Not available' weapons are not Starfleet issue.",
+  "table": {
+   "columns": [
+    "Weapon",
+    "Type",
+    "Injury",
+    "Sev.",
+    "Size",
+    "Qualities",
+    "Cost"
+   ],
+   "rows": [
+    [
+     "Unarmed strike",
+     "Melee",
+     "Stun",
+     "2",
+     "1H",
+     "",
+     ""
+    ],
+    [
+     "Anesthetic hypospray",
+     "Melee",
+     "Stun",
+     "3",
+     "1H",
+     "Cumbersome, Intense",
+     "Opp. 1"
+    ],
+    [
+     "Knife or dagger",
+     "Melee",
+     "Deadly",
+     "2",
+     "1H",
+     "Hidden 1",
+     "Opp. 1"
+    ],
+    [
+     "Blade",
+     "Melee",
+     "Deadly",
+     "3",
+     "1H",
+     "",
+     "Opp. 1"
+    ],
+    [
+     "Heavy blade (bat'leth)",
+     "Melee",
+     "Deadly",
+     "3",
+     "2H",
+     "Intense",
+     "Opp. 1, Esc. 1"
+    ],
+    [
+     "Bludgeon",
+     "Melee",
+     "Stun or Deadly",
+     "3",
+     "1H",
+     "",
+     "Opp. 1"
+    ],
+    [
+     "Phaser type-1",
+     "Ranged",
+     "Stun or Deadly",
+     "3",
+     "1H",
+     "Charge, Hidden 1",
+     "Standard"
+    ],
+    [
+     "Phaser type-2",
+     "Ranged",
+     "Stun or Deadly",
+     "4",
+     "1H",
+     "Charge",
+     "Standard"
+    ],
+    [
+     "Phaser rifle (type-3)",
+     "Ranged",
+     "Stun or Deadly",
+     "5",
+     "2H",
+     "Accurate, Charge",
+     "Opp. 1, Esc. 2"
+    ],
+    [
+     "Pulse grenade",
+     "Ranged",
+     "Stun or Deadly",
+     "4",
+     "1H",
+     "Area, Grenade",
+     "Opp. 1, Esc. 2"
+    ],
+    [
+     "Phase pistol",
+     "Ranged",
+     "Stun or Deadly",
+     "3",
+     "1H",
+     "",
+     "Standard"
+    ],
+    [
+     "Particle rifle",
+     "Ranged",
+     "Stun or Deadly",
+     "4",
+     "2H",
+     "Accurate",
+     "Standard"
+    ],
+    [
+     "Andorian plasma rifle",
+     "Ranged",
+     "Deadly",
+     "4",
+     "2H",
+     "Accurate, Intense",
+     "Not available"
+    ],
+    [
+     "Disruptor pistol",
+     "Ranged",
+     "Deadly",
+     "4",
+     "1H",
+     "Intense",
+     "Not available"
+    ],
+    [
+     "Disruptor rifle",
+     "Ranged",
+     "Deadly",
+     "5",
+     "2H",
+     "Accurate, Intense",
+     "Not available"
+    ],
+    [
+     "Jem'Hadar plasma pistol",
+     "Ranged",
+     "Deadly",
+     "4",
+     "1H",
+     "Debilitating",
+     "Not available"
+    ],
+    [
+     "Jem'Hadar plasma rifle",
+     "Ranged",
+     "Deadly",
+     "5",
+     "2H",
+     "Accurate, Debilitating",
+     "Not available"
+    ]
+   ]
+  },
+  "details": [
+   "Improvised weapons: you set the statistics. Severity is typically 2, more if two-handed or especially destructive, and they are always Cumbersome."
+  ],
+  "keywords": [
+   "phaser",
+   "disruptor",
+   "bat'leth",
+   "knife",
+   "blade",
+   "grenade",
+   "rifle",
+   "pistol",
+   "weapon list",
+   "improvised weapon",
+   "hypospray"
+  ],
+  "section": "gear"
+ },
+ {
+  "id": "armour",
+  "title": "Armour and protective gear",
+  "group": "Weapons and armour",
+  "page": 244,
+  "summary": "Armour gives Protection, which lowers the severity of Injuries the wearer takes. Only one kind can be worn.",
+  "explain": "Protection is subtracted from an incoming Injury's severity, to a minimum of 1, which makes the Injury cheaper to avoid.",
+  "table": {
+   "columns": [
+    "Item",
+    "Protection",
+    "Cost"
+   ],
+   "rows": [
+    [
+     "Armoured vest",
+     "1",
+     "Standard issue"
+    ],
+    [
+     "Body armour",
+     "2",
+     "Opportunity 1, Escalation 1"
+    ],
+    [
+     "Environment suit",
+     "1",
+     "Opportunity 2, waived in a deadly environment"
+    ],
+    [
+     "Personal forcefield",
+     "3",
+     "Opportunity 1, Escalation 2"
+    ]
+   ]
+  },
+  "details": [
+   "Personal forcefield: when avoiding an Injury, the wearer may sacrifice the field. The Injury becomes a Stun Injury and the field burns out."
+  ],
+  "keywords": [
+   "armor",
+   "armour",
+   "protection",
+   "body armor",
+   "ev suit",
+   "forcefield",
+   "vest"
+  ],
+  "section": "gear"
+ },
+ {
+  "id": "notable-gear",
+  "title": "Tools with their own rules",
+  "group": "Equipment basics",
+  "page": 245,
+  "summary": "Most tools are plain traits, but a few have a specific cost or effect worth knowing.",
+  "explain": "Tricorders, communicators, and PADDs are standard issue and free. A medkit is standard for medical staff and Opportunity 1 for others. An engineering toolkit is standard for engineers and Opportunity 1 for others.",
+  "table": {
+   "columns": [
+    "Item",
+    "Cost",
+    "Note"
+   ],
+   "rows": [
+    [
+     "Medical device in sickbay",
+     "Opportunity reduced by 1",
+     "Minimum 0."
+    ],
+    [
+     "Emergency surgical kit",
+     "Opportunity 1",
+     "Field surgery supplies, single use."
+    ],
+    [
+     "Audio receiver",
+     "Standard for comms officers, otherwise Opportunity 1",
+     "-1 complication range on communications, starship operations, and sensor tasks."
+    ],
+    [
+     "Pattern enhancers",
+     "Opportunity 1",
+     "Three needed. Allow a transporter lock through interference. Two transports per power cell."
+    ],
+    [
+     "Anti-grav sled",
+     "Opportunity 2",
+     "Moves heavy loads."
+    ],
+    [
+     "Universal translator",
+     "In communicators; separate unit Opportunity 1",
+     "Without one, no conversation with unknown languages."
+    ],
+    [
+     "Plasma torch, mass spectrometer, beacon, holo-imager",
+     "Opportunity 1 each",
+     "Plain equipment traits."
+    ]
+   ]
+  },
+  "keywords": [
+   "tricorder",
+   "medkit",
+   "toolkit",
+   "communicator",
+   "padd",
+   "pattern enhancer",
+   "universal translator",
+   "audio receiver"
+  ],
+  "section": "gear"
+ }
+]

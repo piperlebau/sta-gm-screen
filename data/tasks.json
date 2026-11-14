@@ -1,0 +1,800 @@
+[
+ {
+  "id": "task-roll",
+  "title": "How to roll a task",
+  "group": "Attempting a task",
+  "page": 257,
+  "summary": "Add an attribute and a department to get a target number, roll at least 2d20, and count the dice that land at or under it.",
+  "explain": "Every uncertain action uses the same roll. The player picks the attribute and department that fit what they are doing, and the total is the number each die has to roll at or under. You say how many successes are needed (the Difficulty) before any dice are rolled, so the player can decide how much to invest.",
+  "steps": [
+   "Player chooses an attribute and a department, plus a focus if one fits. Attribute + department = target number.",
+   "You set the Difficulty, normally 0 to 5, and tell the player.",
+   "Player builds the pool: 2d20, plus any dice from talents, plus up to three bought dice. Five dice is the ceiling.",
+   "Optional: another character or the ship assists.",
+   "Roll. Each die at or under the target number is 1 success.",
+   "With a fitting focus, each die at or under the department rating counts as 2 successes. With no fitting focus, only a natural 1 counts as 2.",
+   "Each die showing 20 (or inside a widened complication range) causes a complication.",
+   "Successes equal to or above the Difficulty means the task succeeds. Every success beyond the Difficulty becomes 1 Momentum.",
+   "Describe the outcome, let the player spend Momentum, then apply complications."
+  ],
+  "example": "Ensign T'Lir realigns a sensor array: Reason 10 + Science 4 = target 14, with a Sensors focus, Difficulty 2. She rolls 3 and 16. The 3 is at or under her Science of 4, so it counts double. Two successes: she succeeds with no Momentum left over.",
+  "keywords": [
+   "target number",
+   "dice pool",
+   "successes",
+   "critical",
+   "focus",
+   "2d20",
+   "roll",
+   "check"
+  ]
+ },
+ {
+  "id": "when-to-roll",
+  "title": "When to call for a roll",
+  "group": "Attempting a task",
+  "page": 253,
+  "summary": "Only roll when the outcome is in doubt; otherwise just say yes or no.",
+  "explain": "The game assumes trained officers succeed at their jobs when they have time and tools. When a player states a goal, you have three answers. Yes: it simply happens. No: it cannot be done right now, usually because something is missing. Maybe: success is uncertain, and that is the only case that needs dice.",
+  "details": [
+   "A 'no' usually means missing time, tools, or access, not lack of skill. Tell the player what would change it to a 'maybe'.",
+   "You may swap the attribute and department pairing when a player's approach calls for a different one."
+  ],
+  "keywords": [
+   "yes no maybe",
+   "call for a roll",
+   "when to roll"
+  ]
+ },
+ {
+  "id": "buying-dice",
+  "title": "Buying extra dice",
+  "group": "Attempting a task",
+  "page": 255,
+  "cost": "1, then 2, then 3",
+  "summary": "A player can add up to three d20s to a roll by spending Momentum or by adding Threat, with each die costing more than the last.",
+  "explain": "Extra dice are bought after you announce the Difficulty and before the roll. The price climbs with each die, and the player may pay any part of it by handing you Threat in place of spending Momentum. Dice from talents are added first and count toward the five-dice ceiling.",
+  "table": {
+   "columns": [
+    "Dice bought",
+    "Cost of that die",
+    "Running total"
+   ],
+   "rows": [
+    [
+     "1st",
+     "1",
+     "1"
+    ],
+    [
+     "2nd",
+     "2",
+     "3"
+    ],
+    [
+     "3rd",
+     "3",
+     "6"
+    ]
+   ]
+  },
+  "details": [
+   "No roll may use more than 5d20.",
+   "Talents that discount bought dice still count them against the three-die limit.",
+   "For NPCs, you buy dice by spending Threat at the same prices.",
+   "Determination does not add dice; it improves the ones already in the pool."
+  ],
+  "example": "A player with 2 Momentum in the pool wants two extra dice (total cost 3). They spend the 2 Momentum and add 1 Threat to cover the rest.",
+  "keywords": [
+   "create opportunity",
+   "extra d20",
+   "bonus dice",
+   "improving the odds",
+   "buy dice"
+  ]
+ },
+ {
+  "id": "assistance",
+  "title": "Assistance and teamwork",
+  "group": "Attempting a task",
+  "page": 255,
+  "cost": "First helper free",
+  "summary": "Helpers each roll one d20 against their own target number, and their successes count only if the leader scores at least one.",
+  "explain": "One character leads the task and the others assist. Each assistant describes how they help, then rolls a single d20 using whatever attribute, department, and focus suits their contribution, which need not match the leader's. Their successes are added to the leader's total, but only when the leader gets at least one success alone.",
+  "details": [
+   "The first assistant is free. Each one after that costs 1 Momentum or adds 1 Threat.",
+   "An assistant only ever rolls 1d20, and that die can cause a complication.",
+   "If the leader scores no successes, the task fails regardless of the assistants' dice.",
+   "In an action scene, assisting uses up the assistant's turn."
+  ],
+  "example": "The captain directs fire while the tactical officer shoots. The captain rolls 1d20 against Reason + Command; a success is added to the tactical officer's total.",
+  "keywords": [
+   "assist",
+   "help",
+   "teamwork",
+   "leader",
+   "assistant"
+  ]
+ },
+ {
+  "id": "opposed-tasks",
+  "title": "Opposed tasks",
+  "group": "Attempting a task",
+  "page": 256,
+  "summary": "The defender rolls first, and the number of successes they score becomes the Difficulty for the attacker.",
+  "explain": "Use this when one character acts directly against another, such as striking someone who dodges or sneaking past a guard. The character resisting (reactive) rolls a normal pool against their own target number and simply counts successes. The character acting (active) then rolls against that number as the Difficulty.",
+  "steps": [
+   "Reactive character rolls and counts successes.",
+   "Reduce that count by 1 for each factor hampering the reactive character, to a minimum of 0. Factors in their favour add to it.",
+   "Adjust for anything else that affects the active character's task as you normally would.",
+   "Active character rolls against the resulting Difficulty.",
+   "If the active character wins, they get their goal and any Momentum as usual.",
+   "If they fail, the reactive character gains 1 Momentum for each success the active character fell short, and may spend it at once.",
+   "Resolve complications from both rolls last."
+  ],
+  "details": [
+   "Either side may be assisted."
+  ],
+  "example": "A guard searching for a hidden officer rolls 2 successes. The officer then needs 2 successes on Control + Security to stay hidden. If the officer scores only 1, the guard gains 1 Momentum.",
+  "keywords": [
+   "contest",
+   "versus",
+   "active",
+   "reactive",
+   "resist",
+   "dodge"
+  ]
+ },
+ {
+  "id": "complications",
+  "title": "Complications and complication range",
+  "group": "Attempting a task",
+  "page": 258,
+  "cost": "2 Threat to avoid",
+  "summary": "Each die that rolls a 20 creates a problem after the task resolves, whether or not the task succeeded.",
+  "explain": "A complication is a new difficulty that arises from the attempt, normally a negative trait you place on the character or scene. It takes effect once the task is resolved and is separate from success or failure. If the player does not want it, or you have nothing fitting in mind, it can be traded for 2 Threat instead. Some circumstances widen the range of die results that cause complications without making the task itself harder.",
+  "table": {
+   "columns": [
+    "Complication range",
+    "Complication on"
+   ],
+   "rows": [
+    [
+     "1 (normal)",
+     "20"
+    ],
+    [
+     "2",
+     "19-20"
+    ],
+    [
+     "3",
+     "18-20"
+    ],
+    [
+     "4",
+     "17-20"
+    ],
+    [
+     "5 (maximum)",
+     "16-20"
+    ]
+   ]
+  },
+  "details": [
+   "Give a reason whenever you widen the range: a trait in the scene, or Threat spent to represent a distraction.",
+   "An NPC's complication can be removed by you spending 2 Threat.",
+   "In an extended task, a complication may instead reduce Impact by 1."
+  ],
+  "example": "A hail to an unknown ship succeeds, but one die shows 20. You add the trait Mistranslation, which will hamper the next attempt to talk.",
+  "keywords": [
+   "20",
+   "complication range",
+   "buy off",
+   "mishap",
+   "problem"
+  ]
+ },
+ {
+  "id": "success-at-cost",
+  "title": "Success at cost",
+  "group": "Attempting a task",
+  "page": 259,
+  "summary": "You may let a failed roll succeed anyway in exchange for an automatic complication.",
+  "explain": "Use this for tasks where outright failure would stall the story, and the real question is whether it goes smoothly. You can offer it before the roll or after seeing the dice. If the player accepts, the task works, and they take one complication on top of any from 20s rolled.",
+  "details": [
+   "No Momentum can be spent on a task that succeeded this way.",
+   "The automatic complication can be traded for 2 Threat like any other.",
+   "You may set the price higher than one complication, as long as you say so when you make the offer."
+  ],
+  "example": "A disguise treatment fails the roll. You allow it to work, with the complication that it will wear off sooner than planned.",
+  "keywords": [
+   "succeed at cost",
+   "fail forward",
+   "partial success"
+  ]
+ },
+ {
+  "id": "rerolls",
+  "title": "Re-rolls",
+  "group": "Attempting a task",
+  "page": 253,
+  "summary": "The player picks which dice to roll again, and the new results replace the old ones even if they are worse.",
+  "explain": "When something grants a re-roll, it names how many dice may be rolled again, or allows the whole pool. The player may always choose fewer dice than allowed and keep the results they like.",
+  "keywords": [
+   "reroll",
+   "roll again"
+  ]
+ },
+ {
+  "id": "observation",
+  "title": "Noticing and searching",
+  "group": "Attempting a task",
+  "page": 255,
+  "summary": "Keep the Difficulty low for spotting things, give the minimum on a success, and let Momentum buy more detail.",
+  "explain": "Tasks to notice or find something usually use Insight or Reason with whichever department fits the situation. A bare success gives the essential fact. Players then spend Momentum on Obtain Information to learn more. If the information is vital to the mission, allow success at cost so the story cannot dead-end.",
+  "keywords": [
+   "perception",
+   "search",
+   "notice",
+   "scan",
+   "observation",
+   "investigate"
+  ]
+ },
+ {
+  "id": "setting-difficulty",
+  "title": "Setting the Difficulty",
+  "group": "Difficulty",
+  "page": 254,
+  "summary": "Start at 1 for most tasks, then move it up or down for each trait or circumstance that matters, and always tell the players the number.",
+  "explain": "Difficulty is the number of successes needed. Pick a base figure for the task, usually 1, then look at the traits in play: each one that hinders raises it by 1 and each one that helps lowers it by 1. Some traits do not change the number at all but make the task possible or impossible. The assumed baseline is that the character has proper tools; lacking them makes the task harder or impossible.",
+  "table": {
+   "columns": [
+    "Difficulty",
+    "Rough guide"
+   ],
+   "rows": [
+    [
+     "0",
+     "Routine upkeep; common knowledge; firing at a practice target"
+    ],
+    [
+     "1",
+     "Landing a blow in a brawl; diverting power in a crisis; specialist knowledge"
+    ],
+    [
+     "2",
+     "Shooting an enemy; fixing a transporter under fire; obscure knowledge"
+    ],
+    [
+     "3",
+     "Shooting an enemy in bad light; improvised repairs without tools; restricted knowledge"
+    ],
+    [
+     "4",
+     "Shooting an enemy in cover and bad light; merging incompatible alien technology; classified knowledge"
+    ],
+    [
+     "5",
+     "Hitting a small fast target in bad light; beaming between two ships at warp; deliberately erased records"
+    ]
+   ]
+  },
+  "example": "Emergency surgery is base Difficulty 2. The patient's unfamiliar biology adds 1 and the ship being under attack adds 1, making 4. Working in a well-equipped sickbay removes 1, for a final Difficulty of 3.",
+  "keywords": [
+   "difficulty table",
+   "how hard",
+   "set difficulty",
+   "modifiers",
+   "example difficulties"
+  ]
+ },
+ {
+  "id": "difficulty-zero",
+  "title": "Difficulty 0 and rounding",
+  "group": "Difficulty",
+  "page": 254,
+  "summary": "A Difficulty 0 task succeeds without a roll and earns no Momentum, unless you let the player roll and risk complications.",
+  "explain": "When a task drops to Difficulty 0, the default is to skip the dice: it works, nothing can go wrong, and no Momentum is earned or spent on it, including bonus Momentum. You may instead let the player roll. Every success then becomes Momentum, but any 20 still causes a complication.",
+  "details": [
+   "Whenever a calculation needs rounding, round up."
+  ],
+  "keywords": [
+   "simple task",
+   "automatic success",
+   "zero",
+   "round up",
+   "rounding"
+  ]
+ },
+ {
+  "id": "momentum-basics",
+  "title": "Momentum: earning, spending, saving",
+  "group": "Momentum",
+  "page": 259,
+  "cost": "Pool holds 6",
+  "summary": "Successes beyond the Difficulty become Momentum, which is spent to improve the result or banked in a shared pool of up to 6.",
+  "explain": "Momentum is the players' reward for doing better than required. After a successful task the player may spend it a point at a time, seeing each result before deciding on the next, so none is wasted. Whatever is left goes into one pool shared by the whole group. On later successful tasks, any player may draw on that pool as well as what they just rolled.",
+  "details": [
+   "The group starts each mission with no Momentum.",
+   "The pool cannot hold more than 6. Momentum that will not fit is lost unless spent immediately.",
+   "When each scene ends, take 1 Momentum out of the pool.",
+   "Bonus Momentum from talents or gear can never be banked, and may be restricted to one use.",
+   "Most spends can be used once per task, or once per round in a conflict. Spends marked Repeatable have no such limit.",
+   "Players can propose their own spends; anything you both agree fits the scene is allowed."
+  ],
+  "example": "A scan succeeds with 3 Momentum. The player spends 1 on a question, hears the answer, spends 1 more on a follow-up, and banks the last point for the group.",
+  "keywords": [
+   "momentum pool",
+   "group pool",
+   "save momentum",
+   "bonus momentum",
+   "lose momentum",
+   "end of scene"
+  ]
+ },
+ {
+  "id": "momentum-spends",
+  "title": "Common Momentum spends",
+  "group": "Momentum",
+  "page": 260,
+  "summary": "The seven standard things players buy with Momentum, with their costs.",
+  "explain": "These cover most of what players want. Immediate spends can be used at any time without first succeeding at a task, and may be paid for with Threat. Repeatable spends can be bought as many times as the player can afford.",
+  "table": {
+   "columns": [
+    "Spend",
+    "Cost",
+    "What it does"
+   ],
+   "rows": [
+    [
+     "Buy d20s (Immediate, Repeatable)",
+     "1, 2, 3",
+     "Adds dice to a roll before it is made, up to five dice in total."
+    ],
+    [
+     "Create a trait",
+     "2",
+     "Adds a trait to the scene, or changes, strengthens, or removes one. It must follow from the task just completed."
+    ],
+    [
+     "Keep the initiative (Immediate)",
+     "2",
+     "After your turn in an action scene, the next turn goes to an ally. Your side cannot do this again until an opponent has acted."
+    ],
+    [
+     "Obtain information (Repeatable)",
+     "1",
+     "Ask one question about the scene, related to the task. You answer truthfully, though not necessarily completely."
+    ],
+    [
+     "Reduce time",
+     "2",
+     "The activity takes about half as long. Not available in action scenes."
+    ],
+    [
+     "Swift action",
+     "2",
+     "Take a second major action this turn. Any task in it is 1 Difficulty harder."
+    ],
+    [
+     "Extra minor action",
+     "1",
+     "Take one more minor action this turn. No minor action may be repeated in a turn."
+    ]
+   ]
+  },
+  "details": [
+   "If the character had no way of learning the answer to an Obtain Information question, say so and give the Momentum back.",
+   "NPCs can Keep the Initiative too, paying with Threat."
+  ],
+  "keywords": [
+   "create opportunity",
+   "create a trait",
+   "keep the initiative",
+   "obtain information",
+   "reduce time",
+   "swift action",
+   "extra minor action",
+   "immediate",
+   "repeatable"
+  ]
+ },
+ {
+  "id": "paying-with-threat",
+  "title": "Paying with Threat",
+  "group": "Momentum",
+  "page": 264,
+  "summary": "Players may cover any Immediate Momentum spend by adding the same number of points to your Threat pool.",
+  "explain": "This is how players act when the pool is empty: they take a risk now and you get resources to cause trouble later. It works one for one, and a cost can be split between Momentum and Threat. It applies only to Immediate spends, in practice buying dice and keeping the initiative.",
+  "details": [
+   "After the dice are rolled, a player can only spend Momentum they earned or have in the pool. They cannot add Threat to pay for Obtain Information, extra damage, or other spends that are not Immediate."
+  ],
+  "keywords": [
+   "add threat",
+   "generate threat",
+   "immediate spend",
+   "no momentum"
+  ]
+ },
+ {
+  "id": "determination",
+  "title": "Determination",
+  "group": "Determination",
+  "page": 261,
+  "cost": "Start 1, hold up to 3",
+  "summary": "A personal resource players spend for a powerful boost when one of their values or a mission Directive supports what they are doing.",
+  "explain": "Each player character starts a mission with 1 Determination and can never hold more than 3; anything beyond that is discarded. To spend a point, the player must name a value of theirs, or a Directive of the mission, that fits the action. They then choose one of three benefits.",
+  "table": {
+   "columns": [
+    "Spend",
+    "When",
+    "Effect"
+   ],
+   "rows": [
+    [
+     "Perfect opportunity",
+     "Before rolling, after buying dice",
+     "Set one die to a 1. It counts as two successes."
+    ],
+    [
+     "Moment of inspiration",
+     "After rolling",
+     "Re-roll as many dice in the pool as you like."
+    ],
+    [
+     "Special technique",
+     "Any time",
+     "Gain one talent you qualify for until the scene ends. You may refuse talents that make no sense."
+    ]
+   ]
+  },
+  "details": [
+   "NPCs do not normally have Determination."
+  ],
+  "example": "A science officer whose value is about never abandoning a puzzle spends 1 Determination before a hard analysis roll and sets one die to 1.",
+  "keywords": [
+   "values",
+   "perfect opportunity",
+   "moment of inspiration",
+   "special technique",
+   "spend determination"
+  ]
+ },
+ {
+  "id": "gaining-determination",
+  "title": "Gaining Determination",
+  "group": "Determination",
+  "page": 263,
+  "cost": "+1 Determination",
+  "summary": "When a value makes things harder for a character, the player may either act against it or give in to it, and gains 1 Determination either way.",
+  "explain": "You can offer this whenever a character's value conflicts with what they are trying to do, and players can suggest it themselves. The player chooses how to respond. Both choices pay out 1 Determination once the situation is resolved.",
+  "table": {
+   "columns": [
+    "Choice",
+    "What happens"
+   ],
+   "rows": [
+    [
+     "Challenge the value",
+     "The character acts against the belief. Cross the value out for the rest of the mission and rewrite it afterwards to show how the character changed."
+    ],
+    [
+     "Comply with the value",
+     "The character gives in to the belief and takes a complication. It may make the action harder or rule it out entirely."
+    ]
+   ]
+  },
+  "example": "An officer who distrusts Cardassians is asked to rely on one. Complying might mean refusing the help and taking a complication. Challenging means accepting it and crossing out the value.",
+  "keywords": [
+   "challenge a value",
+   "comply",
+   "regain determination",
+   "value conflict"
+  ]
+ },
+ {
+  "id": "directives",
+  "title": "Directives",
+  "group": "Determination",
+  "page": 262,
+  "summary": "Directives are mission-wide values set by you, such as standing orders, that any player may use to spend or gain Determination.",
+  "explain": "A Directive belongs to the whole group for one mission. It represents an order, a restriction, or a principle of the service, with the Prime Directive as the classic case. Players use a Directive exactly as they would a personal value: acting with its backing to spend Determination, taking a complication from following it, or knowingly breaking it for good reason.",
+  "keywords": [
+   "prime directive",
+   "orders",
+   "mission directive",
+   "general order"
+  ]
+ },
+ {
+  "id": "threat-basics",
+  "title": "Threat: where it comes from",
+  "group": "Threat",
+  "page": 264,
+  "cost": "Start with 2 per PC",
+  "summary": "Threat is your counterpart to Momentum, built up by player risks and NPC successes and spent to raise the stakes.",
+  "explain": "Begin each adventure with 2 Threat for every player character, more for a tense mission or less for a quiet one. The pool grows through play and should be visible, so players can see their risks turning into consequences.",
+  "table": {
+   "columns": [
+    "Source",
+    "Threat added"
+   ],
+   "rows": [
+    [
+     "Player ignores a complication",
+     "2"
+    ],
+    [
+     "Player pays for an Immediate spend with Threat",
+     "Equal to the Momentum cost"
+    ],
+    [
+     "An action risks escalation, such as lethal force or carrying heavy weapons openly",
+     "1"
+    ],
+    [
+     "An NPC has leftover Momentum",
+     "1 per Momentum (NPCs have no pool of their own)"
+    ],
+    [
+     "A dangerous new scene or an NPC raising the alarm",
+     "1 or 2, at your discretion"
+    ]
+   ]
+  },
+  "details": [
+   "Player characters do not normally spend Threat."
+  ],
+  "keywords": [
+   "threat pool",
+   "starting threat",
+   "escalation",
+   "gain threat",
+   "generate threat"
+  ]
+ },
+ {
+  "id": "threat-spends",
+  "title": "Spending Threat",
+  "group": "Threat",
+  "page": 265,
+  "summary": "What you can buy with Threat: complications, reinforcements, scene changes, and everything NPCs would do with Momentum.",
+  "explain": "Threat does for NPCs what the Momentum pool does for players, so NPCs buy dice, keep the initiative, and use other spends from it. Whenever an action would make a player add Threat, an NPC doing the same thing must spend that much instead. The Gamemaster section has fuller guidance and more options.",
+  "table": {
+   "columns": [
+    "Spend",
+    "Cost",
+    "Effect"
+   ],
+   "rows": [
+    [
+     "Complication",
+     "2",
+     "Create a negative trait that follows naturally from the situation."
+    ],
+    [
+     "Remove an NPC's complication",
+     "2",
+     "Cancel a complication an NPC rolled."
+    ],
+    [
+     "NPC Momentum spends",
+     "As Momentum",
+     "Buy dice, keep the initiative, and so on."
+    ],
+    [
+     "NPC risky actions",
+     "Same as a player would add",
+     "Pay where a player would add Threat."
+    ],
+    [
+     "Reinforcements: Minor NPC",
+     "1 each",
+     "Must have a logical reason to arrive mid-scene."
+    ],
+    [
+     "Reinforcements: Notable NPC",
+     "2 each",
+     "As above."
+    ],
+    [
+     "Reinforcements: starship",
+     "Its Scale",
+     "As above."
+    ],
+    [
+     "Environment or story change",
+     "Varies",
+     "Cause trouble with the scene or surroundings."
+    ]
+   ]
+  },
+  "keywords": [
+   "reinforcements",
+   "threat spends",
+   "spend threat",
+   "npc momentum",
+   "negative trait"
+  ]
+ },
+ {
+  "id": "traits",
+  "title": "Traits: what they are and what they do",
+  "group": "Traits",
+  "page": 251,
+  "summary": "A trait is a short phrase stating one important fact, and it makes relevant actions easier, harder, possible, or impossible.",
+  "explain": "Traits are the main tool for describing a scene in rules terms. To apply one, finish the sentence 'because of this trait, the action is...' with easier, harder, possible, impossible, or unchanged. Easier and harder usually mean 1 Difficulty down or up. A trait lasts for as long as the fact it describes stays true, and disappears or changes when it stops being true. Set the traits openly at the start of a scene and take player suggestions.",
+  "table": {
+   "columns": [
+    "Type",
+    "Affects",
+    "Lasts"
+   ],
+   "rows": [
+    [
+     "Situation",
+     "Everyone in the scene",
+     "Until the scene ends at most"
+    ],
+    [
+     "Location",
+     "Anyone dealing with that feature of the place",
+     "As long as the place does"
+    ],
+    [
+     "Character",
+     "That character, and sometimes those dealing with them",
+     "Permanent or temporary (species, injuries, moods)"
+    ],
+    [
+     "Equipment",
+     "Whoever is using the item",
+     "While the item works; can be handed over"
+    ]
+   ]
+  },
+  "example": "Emergency Lighting is a situation trait: spotting a hidden panel is 1 harder. Tricorder is an equipment trait: it makes scanning for radiation possible at all.",
+  "keywords": [
+   "advantage",
+   "situation trait",
+   "location trait",
+   "character trait",
+   "equipment trait",
+   "scene traits"
+  ]
+ },
+ {
+  "id": "changing-traits",
+  "title": "Creating, changing, and potent traits",
+  "group": "Traits",
+  "page": 252,
+  "cost": "Task at Difficulty 2, or 2 Momentum",
+  "summary": "Characters add, remove, or alter a trait with a task, usually Difficulty 2, or by spending 2 Momentum after a related success.",
+  "explain": "Any action that would change the situation can change a trait, provided the new trait follows from what the character did. A trait with an unusually strong effect can be given a number, its potency, and then counts as that many copies of the same trait. Instead of creating a new trait, a character may raise or lower the potency of an existing one by 1.",
+  "details": [
+   "An ordinary trait has potency 1, which is not written down.",
+   "You can do the same with Threat: 2 Threat creates a negative trait or worsens one."
+  ],
+  "example": "Smoke in a corridor makes shooting 1 harder. A ruptured conduit worsens it to Thick Smoke 2, making it 2 harder. An engineer who vents the corridor reduces it back to Smoke.",
+  "keywords": [
+   "create a trait",
+   "remove a trait",
+   "potency",
+   "potent trait",
+   "advantage",
+   "complication"
+  ]
+ },
+ {
+  "id": "technobabble",
+  "title": "Technobabble tables",
+  "group": "Traits",
+  "page": 266,
+  "summary": "Random tables for inventing technical and medical jargon, used as traits for problems and their fixes.",
+  "explain": "Treat a technical problem as a trait on the scene and the players' clever fix as a trait they create to counter it. When you need wording, the book has a d20 table for engineering and science terms on page 266 and one for medical conditions and treatments on page 267. Note the traits you invent so they stay consistent later.",
+  "keywords": [
+   "treknobabble",
+   "medical babble",
+   "jargon",
+   "random table",
+   "technobabble generator"
+  ]
+ },
+ {
+  "id": "challenges",
+  "title": "Challenges",
+  "group": "Challenges and extended tasks",
+  "page": 268,
+  "summary": "A challenge is a problem broken into two or more key tasks that must all succeed, often in a set order.",
+  "explain": "Use a challenge when one roll would be too little for the problem. Decide the key tasks, the Difficulty of each, whether they must be done in sequence, and what failure means for each one: try again, or succeed at cost with a trait that makes later steps harder. Players may also attempt side tasks that do not count toward completion but remove complications, set up traits, or build Momentum.",
+  "details": [
+   "Group challenge: once a character has attempted or assisted a task, they cannot assist again, and each further task they attempt is 1 Difficulty harder, stacking each time. This pushes the whole crew to take part."
+  ],
+  "example": "Restarting a warp core: bring it to temperature (Difficulty 2; failing still continues but adds a negative trait), inject fuel (Difficulty 3, plus 1 if that trait exists; retry on failure), then stabilise the reaction (Difficulty 2; retry on failure).",
+  "keywords": [
+   "key tasks",
+   "group challenge",
+   "linear challenge",
+   "multi-step",
+   "skill challenge"
+  ]
+ },
+ {
+  "id": "time-pressure",
+  "title": "Time pressure",
+  "group": "Challenges and extended tasks",
+  "page": 269,
+  "cost": "2 Momentum or 2 Threat per interval saved",
+  "summary": "Put a clock on a challenge by counting intervals: each task normally takes two, and running out triggers a consequence.",
+  "explain": "Choose an interval length that suits the work, anywhere from a minute to a day. Decide how many intervals the crew has and what happens at zero. Each task attempt uses two intervals whether it succeeds or fails.",
+  "details": [
+   "After a success, 2 Momentum cuts the time by one interval.",
+   "After a failure, the player may add 2 Threat to cut one interval, representing giving up early.",
+   "Each complication adds one interval. Tasks under a clock often succeed at cost: they work but run long.",
+   "You may set a task at more than two intervals. Each 2 Momentum or 2 Threat still removes one, and a task never takes less than one.",
+   "If the deadline can be pushed back, such as a patrol that can be delayed, a successful stalling task adds one interval, plus one more per 2 Momentum. Each complication takes one away.",
+   "When tasks can run in parallel, use intervals to track who is busy."
+  ],
+  "example": "A bomb goes off in 6 minutes, with 1-minute intervals. Opening the casing succeeds with 2 Momentum spent: 1 minute used, 5 left. The next task fails, you allow success at cost, and its complication adds a minute: 3 minutes used, 2 left.",
+  "keywords": [
+   "timed challenge",
+   "countdown",
+   "clock",
+   "intervals",
+   "deadline",
+   "time limit"
+  ]
+ },
+ {
+  "id": "extended-tasks",
+  "title": "Extended tasks",
+  "group": "Challenges and extended tasks",
+  "page": 271,
+  "summary": "One big job done under pressure. Draw a row of boxes; each successful roll fills some, and the job is done when all are filled.",
+  "explain": "Use an extended task for work that would be routine with time to spare but is being done in danger or in a hurry. Think of it as a hit-point bar for a problem.\nYou set three numbers. The progress track is how many boxes there are (the size of the job). The Difficulty is what each roll must beat. Resistance, if any, is how many boxes are knocked off each success because the job is stubborn.\nImpact is how many boxes one success fills: the character's rating in the department they rolled.",
+  "steps": [
+   "The character attempts a task against the extended task's Difficulty.",
+   "On a success, or a success at cost, work out Impact: the rating of the department used. If the ship assisted, its department may be used instead.",
+   "Subtract the Resistance from Impact, but never below 1.",
+   "Fill that many spaces on the track."
+  ],
+  "details": [
+   "Additional progress (Repeatable): 2 Momentum adds 1 to Impact.",
+   "Each complication may reduce Impact by 1.",
+   "Traits in the scene change the Difficulty as usual.",
+   "An extended consequence is the same idea reversed: failures and complications fill a track toward something bad. See page 331."
+  ],
+  "example": "Track 12, Difficulty 3, Resistance 2. A pilot with Conn 4 succeeds with 2 Momentum to spare: Impact 4, less 2 for Resistance, plus 1 for the Momentum, fills 3 spaces.",
+  "keywords": [
+   "progress track",
+   "impact",
+   "resistance",
+   "work track",
+   "additional progress",
+   "extended consequence"
+  ]
+ },
+ {
+  "id": "breakthroughs",
+  "title": "Breakthroughs",
+  "group": "Challenges and extended tasks",
+  "page": 272,
+  "summary": "Two marked boxes on a progress track, at the halfway and three-quarter points. When progress reaches one, you change the situation.",
+  "explain": "A breakthrough is a milestone, not a roll. You mark two boxes on the progress track in advance. The moment the players' progress reaches a marked box, something about the job changes, and you decide what. It might get easier because they have cracked the hard part, harder because a new problem surfaces, or simply different.\nBreakthroughs are optional. Their purpose is to stop a long extended task from being the same roll five times in a row.\nTypical changes: the Difficulty or Resistance moves by 1, the next success gets +2 Impact, a trait appears or disappears, or an event happens such as enemies arriving. The Gamemaster section lists these under 'Extended tasks: when to use them and breakthrough effects'.",
+  "details": [
+   "First breakthrough: the halfway box, rounding up. On a 12-box track it is box 6; on a 9-box track, box 5.",
+   "Second breakthrough: halfway through the boxes left after the first, rounding up. On a 12-box track it is box 9."
+  ],
+  "keywords": [
+   "breakthrough",
+   "progress track",
+   "halfway",
+   "milestone",
+   "milestone",
+   "extended check"
+  ],
+  "example": "Flying through an anomaly: 12 boxes, Difficulty 3, Resistance 2. When the sixth box is filled, the turbulence worsens and Difficulty rises to 4. When the ninth is filled, the exit comes into view and Resistance drops to 1."
+ }
+]
