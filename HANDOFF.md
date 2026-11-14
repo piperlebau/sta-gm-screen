@@ -57,21 +57,14 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 - A reviewer will follow `REVIEW.md`.
 
 ## Task queue, in suggested order
-Each task: build, run smoke, test the new behaviour in a browser, then publish/zip. Report what was and was not tested.
+Tasks 2-10 were done on 2026-11-13 by Claude Opus 5.5 (see CHANGELOG.md, commits after `baseline-nov13`). Remaining:
 
 | # | Task | Notes | Difficulty |
 |---|---|---|---|
 | 1 | Fix whatever the first real Windows run turns up | Wait for the owner's report | varies |
-| 2 | Campaign export and import | Button under "Rulebook files": download/upload the `state` JSON. Hosted page cannot trigger downloads: offer copy-to-clipboard there | easy |
-| 3 | Undo last change | Keep the previous 20 `state` snapshots in memory inside `save()`; one Undo button | easy |
-| 4 | QR code for the join address | Must be generated locally (no external requests) | easy |
-| 5 | Player station picker | Player picks a bridge station; "My turn" shows only that station's table | easy |
-| 6 | Player ship view | Add the players' ship (shields, breaches, Reserve Power) to `publicView()` and the player page | medium |
-| 7 | Roll log | List of recent rolls in GM scene strip; optional to players | medium |
-| 8 | Attack flow | Attacker, weapon, target in one dialog: roll, severity, then the existing hit logic | medium |
-| 9 | Challenge tracker | Key tasks and timed intervals beside extended tasks (rules: data/tasks.json `challenges`, `time-pressure`) | medium |
-| 10 | Trait effects in the roller | Tick applicable scene traits to adjust Difficulty | easy |
 | 11 | Data audit | Compare NPC, ship, talent, species entries with the books page by page | needs the strongest model available, or the owner |
 | 12 | Spaceframes, ship talents, starship weapon tables | Core pp. 192-231; needs reading the book | needs a careful model |
 
-Tasks 2-10 are self-contained UI work with clear acceptance checks. Tasks 11-12 depend on reading rules accurately: do not give them to a small model unchecked.
+Tasks 11-12 depend on reading rules accurately: do not give them to a small model unchecked.
+
+Smaller follow-ups noted in CHANGELOG.md: ship assist and trait effects in the player roller; ship-to-ship attack flow; Piercing personal weapons; group-challenge rule.
