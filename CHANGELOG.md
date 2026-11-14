@@ -9,6 +9,11 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-13 Task 10: scene traits in the roller (Claude Opus 5.5)
+- Changed: src/roller.js. When the scene has traits, the GM roller lists them, each set to No effect, Makes it harder, or Makes it easier. Each counts its potency (Smoke 2 harder = +2). The final Difficulty is shown in the cost line, never goes below 0, and is used for the result and the log.
+- Tested: feature_test.py: two traits listed; Smoke 2 harder plus Good light easier on base 1 gives Difficulty 2; the roll result uses it; all easier gives 0, not negative.
+- Not tested: the player roller does not have this yet (players see traits but still type the Difficulty the GM gives them).
+
 ## 2026-11-13 Task 7: roll log (Claude Opus 5.5)
 - Changed: new src/log.js. state.log (last 40 entries, per scene) and state.shareLog (default off), with defaults in normalize(). GM roller logs each roll and updates the same entry on a re-roll; player roll results now go to the log instead of the scene note. Scene strip has a "Rolls" row (last two in this scene) and "All rolls" opens the full list with a share switch and a clear button. server.js publicView sends the last five entries of the player's scene only when sharing is on. NPC roll text never includes the target number.
 - Tested: feature_test.py: GM roll and player roll both appear on the GM screen; not shared by default; after switching sharing on, the player sees the entry. privacy_test.py extended: a seeded log entry is not sent while sharing is off.

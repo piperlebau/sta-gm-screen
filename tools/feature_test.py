@@ -68,6 +68,18 @@ async def main():
         async with pg.expect_download() as d: await pg.click('[data-bk="download"]')
         dl = await d.value; check("local mode downloads a campaign file", dl.suggested_filename.startswith("sta-campaign-") and json.loads(open(await dl.path()).read())["state"]["v"] == 1)
         check("no page errors (backup)", not errs, errs[:2])
+        # task 10: trait effects in the roller
+        pg, errs = await fresh(b)
+        await pg.fill("#traitIn", "Smoke"); await pg.press("#traitIn", "Enter"); await pg.click('#traits [data-tr="+"]')
+        await pg.fill("#traitIn", "Good light"); await pg.press("#traitIn", "Enter")
+        await pg.click("#rollBtn"); check("roller lists scene traits", await pg.locator("#rTraits select").count() == 2)
+        await pg.fill("#rDiff", "1"); await pg.select_option("#rt0", "1"); await pg.select_option("#rt1", "-1")
+        check("trait potency and direction change Difficulty", "Difficulty 2 after traits" in await pg.inner_text("#rCost"), await pg.inner_text("#rCost"))
+        await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "3 4"); await pg.click("#rGo")
+        check("roll uses the adjusted Difficulty", "against Difficulty 2" in await pg.inner_text("#rResult"))
+        await pg.select_option("#rt0", "-1"); await pg.select_option("#rt1", "-1"); await pg.fill("#rDiff", "1")
+        check("Difficulty never goes below 0", "Difficulty 0 after traits" in await pg.inner_text("#rCost"), await pg.inner_text("#rCost"))
+        check("no page errors (traits)", not errs, errs[:2])
         # task 4: join code
         pg, errs = await fresh(b)
         check("join button hidden without the table server", await pg.evaluate("document.querySelector('#joinBtn').hidden"))

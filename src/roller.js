@@ -16,6 +16,7 @@ function openRoll(c){
     '<div class="two"><span>'+field("rTarget","Target number",10,1,20)+'</span><span>'+field("rDeptV","Department rating",2,0,5)+'</span></div>' +
     chk("rFocus","A focus applies (dice at or under the department rating count double)", false) +
     '<div class="two"><span>'+field("rDiff","Difficulty",1,0,9)+'</span><span>'+field("rRange","Complication range",1,1,5)+'</span></div>' +
+    (cur().traits.length ? '<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p>'+cur().traits.map((t, i) => '<div class="rtRow"><label for="rt'+i+'">'+esc(t.name)+(t.potency > 1 ? ' '+t.potency : '')+'</label><select id="rt'+i+'" data-pot="'+(t.potency||1)+'"><option value="0">No effect</option><option value="1">Makes it harder</option><option value="-1">Makes it easier</option></select></div>').join("")+'</div>' : '') +
     '<div class="two"><span>'+field("rBuy","Extra dice bought",0,0,3)+'</span><span>'+field("rFree","Free dice from talents",0,0,3)+'</span></div>' +
     '<div id="rCrewOnly">'+chk("rUseM","Pay for bought dice with Momentum first, then add Threat", true)+chk("rPO","Spend 1 Determination: one die is set to 1", false)+'</div>' +
     (ships.length ? '<label for="rShip">Ship assisting</label><select id="rShip"><option value="">None</option>'+ships.map(x => '<option value="'+x.id+'">'+esc(x.name)+'</option>').join("")+'</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">'+opt(SYS)+'</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">'+opt(DEPT)+'</select></span></div>' : '') +
@@ -38,20 +39,21 @@ function rollFill(){
   else if(c){ $("#rTarget").value = (c.attributes[$("#rAttr").value] || 0) + (c.departments[$("#rDept").value] || 0); $("#rDeptV").value = c.departments[$("#rDept").value] || 0; }
   const po = $("#rPO"); if(po){ const ok = c && c.kind === "pc" && c.det > 0; po.disabled = !ok; if(!ok) po.checked = false; }
 }
+function traitMod(){ return [...document.querySelectorAll("#rTraits select")].reduce((a, el) => a + (parseInt(el.value, 10) || 0) * (parseInt(el.dataset.pot, 10) || 1), 0); }
 function rollSetup(){
   const buy = clamp(num("rBuy",0),0,3), free = clamp(num("rFree",0),0,3), n = Math.min(5, 2 + buy + free), side = rollSide(), cost = BUY[buy];
   const useM = side === "crew" && $("#rUseM").checked ? Math.min(state.momentum, cost) : 0;
   return {n, buy, cost, side, useM, addT: side === "crew" ? cost - useM : 0, spendT: side === "gm" ? cost : 0, target: clamp(num("rTarget",10),1,20), dept: clamp(num("rDeptV",0),0,5), focus: $("#rFocus").checked,
-    diff: Math.max(0, num("rDiff",1)), range: clamp(num("rRange",1),1,5), at: clamp(num("rAT",0),0,20), ad: clamp(num("rAD",0),0,5), af: $("#rAF").checked, manual: $("#rMode").value === "manual", po: $("#rPO").checked && !$("#rPO").disabled};
+    diff: Math.max(0, num("rDiff",1) + traitMod()), tmod: traitMod(), range: clamp(num("rRange",1),1,5), at: clamp(num("rAT",0),0,20), ad: clamp(num("rAD",0),0,5), af: $("#rAF").checked, manual: $("#rMode").value === "manual", po: $("#rPO").checked && !$("#rPO").disabled};
 }
 function rollInput(ev){
   const id = ev && ev.target ? ev.target.id : "";
   if(["rWho","rAttr","rDept","rShip","rSys","rSDept"].includes(id)) rollFill();
   const s = rollSetup(); $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : (roll.applied ? "Roll again (no new cost)" : "Roll");
-  let t = s.n + " dice against target " + s.target + ". ";
+  let t = s.n + " dice against target " + s.target + (s.tmod ? ", Difficulty " + s.diff + " after traits" : "") + ". ";
   if(s.cost) t += s.side === "gm" ? "Costs " + s.cost + " Threat" + (state.threat < s.cost ? " (you only have " + state.threat + ")." : ".") : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".");
   if(2 + s.buy + clamp(num("rFree",0),0,3) > 5) t += " Capped at five dice.";
-  if(roll.applied) t = s.n + " dice against target " + s.target + ". Costs for this roll are already paid.";
+  if(roll.applied) t = s.n + " dice against target " + s.target + (s.tmod ? ", Difficulty " + s.diff + " after traits" : "") + ". Costs for this roll are already paid.";
   $("#rCost").textContent = t;
 }
 function scoreDie(v, target, dept, focus){ return v <= target ? ((v === 1 || (focus && v <= dept)) ? 2 : 1) : 0; }
