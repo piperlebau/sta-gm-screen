@@ -47,6 +47,13 @@ const addrs = () => Object.values(os.networkInterfaces()).flat().filter(i => i &
 const crew = c => c && (c.kind === "pc" || c.kind === "support");
 
 // What a player is allowed to see: pools, their own character, and their scene's name, traits and turn order.
+// The players' own ship, preferring one in the player's scene. NPC ships are never included.
+function playerShip(chars, sc) {
+  const mine = chars.filter(c => c && c.kind === "ship" && c.side !== "gm"), x = (sc && mine.find(c => c.sceneId === sc.id)) || mine[0];
+  if (!x) return null;
+  return {name: x.name, scale: x.scale, shields: x.shields, shieldsMax: x.shieldsMax, resistance: x.resistance, reserve: !!x.reserve, defeated: !!x.defeated,
+    breaches: x.breaches || {}, systems: x.systems || {}, departments: x.departments || {}, weapons: (x.weapons || []).map(w => ({name: w.name, range: w.range, damage: w.damage, qualities: w.qualities}))};
+}
 function publicView(charId) {
   const s = state || {}, chars = s.chars || [], scenes = s.scenes || [];
   const me = chars.find(c => c.id === charId && crew(c)) || null;
@@ -54,6 +61,7 @@ function publicView(charId) {
   return {
     momentum: s.momentum || 0, threat: s.threat || 0, me,
     pcs: chars.filter(crew).map(c => ({id: c.id, name: c.name})),
+    ship: playerShip(chars, sc),
     scene: sc ? {name: sc.name || "", round: sc.round || 1, traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
       turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !(c.kind === "ship" && c.side !== "gm")).map(c => ({name: c.name, acted: !!c.acted, crew: crew(c)}))} : null
   };

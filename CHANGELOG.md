@@ -9,6 +9,13 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-13 Tasks 5 and 6: player station picker, player ship view (Claude Opus 5.5)
+- Committed together because both change the player page.
+- Changed: template.html renderSection skips entries with `hide`. player.js: "Bridge station" select on the player's card (remembered per device) hides the other stations' tables in My turn; everyone's actions and starship Momentum spends always stay. server.js: new playerShip() adds the players' ship (side not "gm", preferring the player's scene) to publicView with name, scale, shields, Resistance, Reserve Power, breaches, systems, departments, weapon names and damage; never NPC ships or ship notes. player.js shows it read-only under the character.
+- Tested: feature_test.py with the real server, a GM browser and a phone-sized player browser: default shows all stations; Helm hides Command and Tactical but keeps shared tables; choice survives reload; player sees the ship; GM damage (12 vs Resistance 4) updates the player's shields 16 to 8 live. privacy_test.py extended (tests strengthened, not weakened): player gets the players' ship but no NPC ship systems, weapons, or notes.
+- Not tested: real phones.
+- Notes: players cannot change ship values; the GM still applies damage and toggles Reserve Power. The player roller does not yet offer a ship assist die.
+
 ## 2026-11-13 Task 4: QR join code (Claude Opus 5.5)
 - Changed: vendor/qrcode.js (qrcode-generator 1.4.4, MIT, unmodified; inlined by build.py, no network requests). New src/join.js: "Show join code" link in the rail, visible only when the table server answers; dialog with a QR code and the address in large type for each network address.
 - Tested: feature_test.py: link hidden on the hosted page and shown in local mode; the QR is screenshotted and decoded with OpenCV and reads back the exact address.

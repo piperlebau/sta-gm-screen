@@ -97,7 +97,7 @@ t = swap(t, 'b.textContent = "Roster, notes";', 'b.textContent = "My character";
 t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</title>')
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
-t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask{display:none!important}\n.pool{padding-right:18px}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n#me .card{border-bottom:0}\n@media (max-width:1100px){#side .panel{flex:none}#side .pbody{overflow:visible}body.rv #side{min-height:0}}\n</style>')
+t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask{display:none!important}\n.pool{padding-right:18px}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n#me .card{border-bottom:0}\n.pSel{height:44px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;width:100%}\n.shBar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}\n.shBar i{display:block;height:100%;background:var(--sky)}\n@media (max-width:1100px){#side .panel{flex:none}#side .pbody{overflow:visible}body.rv #side{min-height:0}}\n</style>')
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", (root / "src/player.js").read_text())
 (loc / "player.html").write_text(t)
 print("local bundle:", len(pdata), "player entries;", len(t) // 1024, "KB player page")

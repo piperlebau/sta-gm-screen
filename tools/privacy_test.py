@@ -6,6 +6,8 @@ state = {"v": 1, "updated": 1, "momentum": 2, "threat": 3, "notes": "SECRET-CAMP
   "scenes": [{"id": "s1", "name": "Bridge", "round": 1, "traits": [{"id": "t", "name": "Red alert", "potency": 1}], "tracks": [{"id": "k", "name": "SECRET-TRACK"}], "notes": "SECRET-SCENE-NOTE", "note": ""}],
   "chars": [{"id": "pc1", "sceneId": "s1", "name": "Mine", "kind": "pc", "stress": 1, "stressMax": 9, "det": 1, "injuries": [], "attributes": {}, "departments": {}, "notes": "my own note"},
             {"id": "pc2", "sceneId": "s1", "name": "Other PC", "kind": "pc", "stress": 4, "stressMax": 9, "det": 1, "injuries": [], "attributes": {"control": 77}, "departments": {}, "notes": "SECRET-OTHER-PC"},
+            {"id": "sh1", "sceneId": "s1", "name": "USS Ours", "kind": "ship", "side": "crew", "scale": 4, "shields": 11, "shieldsMax": 16, "resistance": 2, "breaches": {"engines": 1}, "systems": {"engines": 10}, "departments": {}, "weapons": [{"name": "Phaser banks", "damage": 5}], "notes": "SECRET-OUR-SHIP-NOTE"},
+            {"id": "sh2", "sceneId": "s1", "name": "Raider", "kind": "ship", "side": "gm", "scale": 3, "shields": 9, "shieldsMax": 9, "systems": {"weapons": 99}, "departments": {}, "weapons": [{"name": "SECRET-WEAPON"}], "notes": "SECRET-RAIDER"},
             {"id": "n1", "sceneId": "s1", "name": "Villain", "kind": "major", "pthreat": 6, "pthreatMax": 6, "injuries": [], "attributes": {"daring": 99}, "departments": {}, "special": [{"name": "SECRET-ABILITY", "text": "x"}], "notes": "SECRET-NPC"}]}
 save.write_text(json.dumps(state))
 ip = subprocess.run("hostname -I", shell=True, capture_output=True, text=True).stdout.split()[0]
@@ -29,6 +31,8 @@ try:
     check("player stream carries own character", '"name":"Mine"' in mine and "my own note" in mine)
     check("player stream has pools, traits, turn names", '"momentum":2' in mine and "Red alert" in mine and "Villain" in mine)
     check("player stream has no GM notes, tracks, NPC details, or other sheets", "SECRET" not in mine and '"daring":99' not in mine and '"control":77' not in mine)
+    check("player stream has the players' ship with shields and breaches", "USS Ours" in mine and '"shields":11' in mine and '"engines":1' in mine)
+    check("player stream has no NPC ship details or ship notes", '"weapons":99' not in mine and "SECRET" not in mine)
     anon = sse("/api/events?char=n1&cid=y")
     check("claiming an NPC id reveals nothing", "SECRET" not in anon and '"daring":99' not in anon)
 finally:

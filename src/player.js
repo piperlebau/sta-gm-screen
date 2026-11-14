@@ -9,6 +9,14 @@ const num = (id, d) => { const el = $("#"+id); const v = el ? parseInt(el.value,
 const field = (id, label, val, min, max) => '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="number" inputmode="numeric" value="'+val+'" min="'+min+'" max="'+max+'">';
 { const od = openDetail; openDetail = function(id){ od(id); $("#dfoot").textContent = $("#dfoot").textContent.replace(/^Open /, ""); }; }
 let pub = null, myId = "", es = null, roll = null, askRid = "";
+const STATIONS = [["", "All stations"], ["command-actions", "Command"], ["comms-actions", "Communications"], ["helm-actions", "Helm"], ["ops-actions", "Navigator, operations, or engineering"], ["sensor-actions", "Sensors"], ["tactical-actions", "Tactical"]];
+let myStation = ""; try { myStation = localStorage.getItem("sta.station") || ""; } catch(e) {}
+function applyStation(){
+  DATA.forEach(e => { if(e.section === "turn" && STATIONS.some(s => s[0] && "turn-" + s[0] === e.id)) e.hide = !!myStation && e.id !== "turn-" + myStation; });
+  if(section === "turn" && !tokens.length) render();
+}
+applyStation();
+document.addEventListener("change", ev => { if(ev.target.id !== "pStation") return; myStation = ev.target.value; try { localStorage.setItem("sta.station", myStation); } catch(e) {} applyStation(); });
 const cid = "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
 try { myId = localStorage.getItem("sta.me") || ""; } catch(e) {}
 const conn = t => { $("#pConn").textContent = t || ""; };
@@ -41,9 +49,21 @@ function draw(){
     (c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : '') + (c.kind === "pc" ? step("Determination", c.det, 3, "det") : '') +
     '<div class="chips">'+(c.defeated ? '<span class="chip bad">Defeated</span>' : '')+(fat ? '<span class="chip bad">Fatigued</span>' : '')+list(c.injuries).map(j => '<span class="chip bad">'+esc(j.name)+' ('+esc(j.type)+' '+esc(j.sev)+')</span>').join("")+'</div>' +
     '<div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="switch">Not my character</button></div>' +
+    '<label for="pStation" class="sub" style="margin-top:6px">Bridge station, for the My turn list</label><select id="pStation" class="pSel">'+STATIONS.map(s => '<option value="'+s[0]+'"'+(s[0] === myStation ? " selected" : "")+'>'+s[1]+'</option>').join("")+'</select>' +
     '<h3 class="rgroup" style="padding-left:0">Attributes</h3>'+grid(ATTR, c.attributes)+'<h3 class="rgroup" style="padding-left:0">Departments</h3>'+grid(DEPT, c.departments) +
     (list(c.focuses).length ? '<p class="sb"><b>Focuses:</b> '+c.focuses.map(esc).join(", ")+'</p>' : '') + (list(c.values).length ? '<p class="sb"><b>Values:</b> '+c.values.map(esc).join("; ")+'</p>' : '') +
-    (list(c.traits).length ? '<p class="sb"><b>Traits:</b> '+c.traits.map(esc).join(", ")+'</p>' : '') + (c.notes ? '<p class="sb"><b>Notes:</b> '+esc(c.notes)+'</p>' : '') + '</div>';
+    (list(c.traits).length ? '<p class="sb"><b>Traits:</b> '+c.traits.map(esc).join(", ")+'</p>' : '') + (c.notes ? '<p class="sb"><b>Notes:</b> '+esc(c.notes)+'</p>' : '') + '</div>' + shipHtml(pub.ship);
+}
+const SYS = ["communications","computers","engines","sensors","structure","weapons"];
+function shipHtml(s){
+  if(!s) return "";
+  const grid = (keys, src) => '<div class="grid6">'+keys.map(k => '<span>'+cap(k)+' <b>'+esc((src||{})[k] ?? 0)+'</b></span>').join("")+'</div>', br = SYS.filter(k => (s.breaches||{})[k]);
+  const pct = s.shieldsMax ? Math.round(100 * s.shields / s.shieldsMax) : 0;
+  return '<div class="card"><h3 class="rgroup" style="padding-left:0">Our ship</h3><div class="cardTop"><b style="font-size:17px">'+esc(s.name)+'</b><span class="sub">Scale '+esc(s.scale)+', Resistance '+esc(s.resistance)+'</span></div>' +
+    '<div class="stp"><span>Shields <b>'+esc(s.shields)+' / '+esc(s.shieldsMax)+'</b></span></div><div class="shBar" role="img" aria-label="Shields '+pct+' percent"><i style="width:'+pct+'%"></i></div>' +
+    '<div class="chips"><span class="chip'+(s.reserve ? '' : ' bad')+'">Reserve Power: '+(s.reserve ? 'available' : 'used')+'</span>'+(s.defeated ? '<span class="chip bad">Destroyed</span>' : '')+br.map(k => '<span class="chip bad">'+cap(k)+' breach'+(s.breaches[k] > 1 ? ' '+s.breaches[k] : '')+'</span>').join("")+'</div>' +
+    '<h3 class="rgroup" style="padding-left:0">Systems</h3>'+grid(SYS, s.systems)+'<h3 class="rgroup" style="padding-left:0">Departments</h3>'+grid(DEPT, s.departments) +
+    (list(s.weapons).length ? '<p class="sb"><b>Weapons:</b> '+s.weapons.map(w => esc(w.name)+(w.damage ? ' ('+esc(w.damage)+')' : '')).join(", ")+'</p>' : '') + '</div>';
 }
 $("#me").addEventListener("click", ev => {
   const pick = ev.target.closest("[data-me]"); if(pick){ myId = pick.dataset.me; try { localStorage.setItem("sta.me", myId); } catch(e) {} connect(); return; }

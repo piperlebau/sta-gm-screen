@@ -1,5 +1,5 @@
 """Feature checks added after the baseline (one block per task). Run after smoke.py."""
-import asyncio, json, pathlib, sys
+import asyncio, json, os, pathlib, subprocess, sys, time
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 fails = []
@@ -14,6 +14,29 @@ async def fresh(b, w=1504, h=1003):
     return pg, errs
 async def add_pc(pg, name):
     await pg.click("#addChar"); await pg.click("#dlgOk"); await pg.wait_for_timeout(100); await pg.fill("#eName", name); await pg.click("#dlgOk")
+class Server:
+    """Runs the real table server on a spare port with an empty campaign, restoring any existing campaign.json afterwards."""
+    def __init__(self, port): self.port = str(port); self.save = ROOT / "local/campaign.json"
+    def __enter__(self):
+        self.had = self.save.read_text() if self.save.exists() else None; self.save.unlink(missing_ok=True)
+        self.p = subprocess.Popen(["node", str(ROOT / "local/server.js")], env=dict(os.environ, PORT=self.port), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+        self.ip = subprocess.run("hostname -I", shell=True, capture_output=True, text=True).stdout.split()[0]; return self
+    def __exit__(self, *a):
+        self.p.terminate(); self.save.unlink(missing_ok=True)
+        if self.had is not None: self.save.write_text(self.had)
+async def gm_and_player(b, srv):
+    gm = await (await b.new_context(viewport={"width": 1504, "height": 1003})).new_page(); gm.set_default_timeout(8000)
+    errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
+    await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
+    if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
+    await gm.evaluate("""() => { const pc = {id: 'pc1', name: 'T\\'Lir', kind: 'pc', sceneId: cur().id, stress: 0, stressMax: 8, det: 1, injuries: [], defeated: false, acted: false, attributes: {control: 9, daring: 9, fitness: 8, insight: 9, presence: 8, reason: 10}, departments: {command: 1, conn: 2, engineering: 2, medicine: 1, science: 4, security: 2}, focuses: [], values: [], traits: [], attacks: [], special: []};
+      state.chars.push(pc); state.chars.push(fromShip({id: 'x', name: 'USS Calloway', scale: 4, systems: {communications: 9, computers: 10, engines: 10, sensors: 11, structure: 9, weapons: 10}, departments: {command: 3, conn: 2, engineering: 3, medicine: 1, science: 3, security: 3}, weapons: [{name: 'Phaser banks', range: 'Medium', damage: 5}]}, 'USS Calloway', 'crew'));
+      save(); renderRoster(); renderScene(); }""")
+    await gm.wait_for_timeout(800)
+    pl = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); pl.set_default_timeout(8000)
+    pl.on("pageerror", lambda e: errs.append("PL " + str(e)))
+    await pl.goto("http://" + srv.ip + ":" + srv.port + "/"); await pl.wait_for_timeout(1000); await pl.click("[data-me]"); await pl.wait_for_timeout(400)
+    return gm, pl, errs
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
@@ -56,6 +79,21 @@ async def main():
         import cv2; got, _, _ = cv2.QRCodeDetector().detectAndDecode(cv2.imread("/tmp/qr_check.png"))
         check("QR scans back to the address", got == "http://192.168.1.23:8080", got)
         check("no page errors (join)", not errs, errs[:2])
+        # tasks 5 and 6: player station picker and player ship view
+        with Server(8821) as srv:
+            gm, pl, errs = await gm_and_player(b, srv)
+            await pl.evaluate("document.body.classList.remove('rv')")
+            names = lambda: pl.locator("#cols .thead, #cols .row").all_inner_texts()
+            allrows = " ".join(await names()); check("My turn shows every station by default", "Helm actions" in allrows and "Tactical actions" in allrows)
+            await pl.evaluate("document.body.classList.add('rv')"); await pl.select_option("#pStation", "helm-actions"); await pl.evaluate("document.body.classList.remove('rv')"); await pl.wait_for_timeout(200)
+            rows = " ".join(await names()); check("station picker keeps helm, everyone's actions, and ship Momentum", "Helm actions" in rows and "Actions open to every station" in rows and "Momentum spends in starship combat" in rows)
+            check("station picker hides other stations", "Tactical actions" not in rows and "Command actions" not in rows and "Minor actions" in rows)
+            await pl.reload(); await pl.wait_for_timeout(1200); check("station choice is remembered", await pl.input_value("#pStation") == "helm-actions" and "Tactical actions" not in " ".join(await names()))
+            me = await pl.inner_text("#me"); check("player sees the players' ship", "USS Calloway" in me and "Shields 16 / 16" in me and "Reserve Power: available" in me, me[-300:])
+            await gm.locator('.card:has-text("USS Calloway") [data-c="dmg"]').click(); await gm.fill("#sdDmg", "12"); await gm.select_option("#sdSys", "engines"); await gm.click('[data-d="apply"]'); await gm.click("#dlgCancel"); await gm.wait_for_timeout(1000)
+            me = await pl.inner_text("#me"); check("ship damage reaches the player live", "Shields 8 / 16" in me, me[-300:])
+            await pl.screenshot(path="/tmp/feature_player.png", full_page=True)
+            check("no page errors (player ship and stations)", not errs, errs[:2])
         await b.close()
     print("FEATURES OK" if not fails else "FEATURES FAILED: " + ", ".join(fails)); sys.exit(1 if fails else 0)
 asyncio.run(main())

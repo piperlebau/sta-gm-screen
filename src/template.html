@@ -285,7 +285,7 @@ function rowHtml(e, showWhere){
 }
 function renderSection(){
   const groups = new Map();
-  DATA.filter(e => e.section === section).forEach(e => { if(!groups.has(e.group)) groups.set(e.group, []); groups.get(e.group).push(e); });
+  DATA.filter(e => e.section === section && !e.hide).forEach(e => { if(!groups.has(e.group)) groups.set(e.group, []); groups.get(e.group).push(e); });
   let i = 0, html = "";
   for(const [g, list] of groups){
     const wide = list.some(e => e.table && (e.table.columns||[]).length >= 3);
