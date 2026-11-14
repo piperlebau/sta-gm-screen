@@ -62,6 +62,7 @@ function publicView(charId) {
     momentum: s.momentum || 0, threat: s.threat || 0, me,
     pcs: chars.filter(crew).map(c => ({id: c.id, name: c.name})),
     ship: playerShip(chars, sc),
+    log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id).slice(-5).map(x => ({t: x.t, text: x.text})) : [],
     scene: sc ? {name: sc.name || "", round: sc.round || 1, traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
       turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !(c.kind === "ship" && c.side !== "gm")).map(c => ({name: c.name, acted: !!c.acted, crew: crew(c)}))} : null
   };

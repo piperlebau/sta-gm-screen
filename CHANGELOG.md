@@ -9,6 +9,11 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-13 Task 7: roll log (Claude Opus 5.5)
+- Changed: new src/log.js. state.log (last 40 entries, per scene) and state.shareLog (default off), with defaults in normalize(). GM roller logs each roll and updates the same entry on a re-roll; player roll results now go to the log instead of the scene note. Scene strip has a "Rolls" row (last two in this scene) and "All rolls" opens the full list with a share switch and a clear button. server.js publicView sends the last five entries of the player's scene only when sharing is on. NPC roll text never includes the target number.
+- Tested: feature_test.py: GM roll and player roll both appear on the GM screen; not shared by default; after switching sharing on, the player sees the entry. privacy_test.py extended: a seeded log entry is not sent while sharing is off.
+- Not tested: real phones.
+
 ## 2026-11-13 Tasks 5 and 6: player station picker, player ship view (Claude Opus 5.5)
 - Committed together because both change the player page.
 - Changed: template.html renderSection skips entries with `hide`. player.js: "Bridge station" select on the player's card (remembered per device) hides the other stations' tables in My turn; everyone's actions and starship Momentum spends always stay. server.js: new playerShip() adds the players' ship (side not "gm", preferring the player's scene) to publicView with name, scale, shields, Resistance, Reserve Power, breaches, systems, departments, weapon names and damage; never NPC ships or ship notes. player.js shows it read-only under the character.

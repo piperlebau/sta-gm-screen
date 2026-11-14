@@ -61,6 +61,8 @@ function rollShow(){
   const aS = roll.assist ? scoreDie(roll.assist, s.at, s.ad, s.af) : 0, total = lead + (lead > 0 ? aS : 0);
   const comps = roll.dice.filter(comp).length + (roll.assist && comp(roll.assist) ? 1 : 0), ok = total >= s.diff, mom = ok ? total - s.diff : 0;
   roll.mom = mom;
+  { const who = rollWho(), name = who ? who.name : (s.side === "gm" ? "NPC" : "Crew member"), aname = $("#rAttr") && !$("#rPick").hidden ? cap($("#rAttr").value) + " + " + cap($("#rDept").value) + ", " : "";
+    roll.logText = name + " rolled " + roll.dice.join(", ") + (roll.assist ? " with assist " + roll.assist : "") + (s.side === "crew" ? " (" + aname + "target " + s.target + ")" : "") + ": " + total + (total === 1 ? " success" : " successes") + " against Difficulty " + s.diff + ", " + (ok ? "success" + (mom ? ", " + mom + " Momentum" : "") : "failure") + (comps ? ", " + comps + (comps === 1 ? " complication" : " complications") : "") + "."; }
   const die = (v, i, sc, isA) => '<button type="button" class="die'+(sc === 2 ? " crit" : sc === 1 ? " hit" : "")+(comp(v) ? " comp" : "")+(roll.picked.includes(i) ? " pick" : "")+'" data-r="pick" data-i="'+i+'"'+(isA ? " disabled" : "")+' aria-label="'+(isA ? "Assist die " : "Die ")+v+", "+sc+(sc === 1 ? " success" : " successes")+(comp(v) ? ", complication" : "")+'">'+v+'</button>';
   let h = '<div class="dice">'+roll.dice.map((v,i) => die(v, i, scoreDie(v, s.target, s.dept, s.focus), false)).join("")+(roll.assist ? '<span class="sub">assist</span>'+die(roll.assist, -1, aS, true) : '')+'</div>';
   h += '<p class="out">'+total+(total === 1 ? " success" : " successes")+" against Difficulty "+s.diff+": "+(ok ? "success" + (mom ? ", with " + mom + " Momentum to spend or save." : ", with no Momentum.") : "failure, " + (s.diff - total) + " short.")+'</p>';
@@ -91,10 +93,11 @@ $("#dlgBody").addEventListener("click", ev => {
       const c = rollWho(); if(s.po && c){ c.det = Math.max(0, c.det - 1); }
       roll.applied = true; save(); pools(); renderRoster();
     }
-    roll.setup = s; roll.dice = dice; roll.assist = assist; roll.picked = []; rollShow(); rollInput(); return;
+    roll.setup = s; roll.dice = dice; roll.assist = assist; roll.picked = []; rollShow(); rollInput();
+    roll.logId = uid(); addLog(roll.logText, cur().id, roll.logId); return;
   }
   if(a === "pick"){ const i = +b.dataset.i; if(i < 0) return; roll.picked = roll.picked.includes(i) ? roll.picked.filter(x => x !== i) : roll.picked.concat(i); return rollShow(); }
-  if(a === "reroll"){ if(!roll.picked.length){ $("#rNote").textContent = "Tap one or more dice first."; return; } roll.picked.forEach(i => roll.dice[i] = d20()); roll.picked = []; return rollShow(); }
+  if(a === "reroll"){ if(!roll.picked.length){ $("#rNote").textContent = "Tap one or more dice first."; return; } roll.picked.forEach(i => roll.dice[i] = d20()); roll.picked = []; rollShow(); addLog(roll.logText.replace(" rolled ", " re-rolled to "), cur().id, roll.logId); return; }
   if(a === "comp"){ const n = +(b.textContent.match(/\d+/) || [0])[0]; state.threat += n; save(); pools(); b.disabled = true; b.textContent = n + " Threat added"; return; }
   if(a === "bank"){
     if(roll.setup.side === "gm"){ state.threat += roll.mom; b.textContent = roll.mom + " added to Threat"; }

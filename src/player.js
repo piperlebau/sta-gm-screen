@@ -39,6 +39,7 @@ function draw(){
   $("#pScene").textContent = sc ? (sc.name || "Unnamed scene") + ", round " + sc.round : "No scene yet";
   $("#traits").innerHTML = sc && sc.traits.length ? sc.traits.map(t => '<span class="chip">'+esc(t.name)+(t.potency > 1 ? ' '+t.potency : '')+'</span>').join("") : '<span class="sub">None</span>';
   $("#turns").innerHTML = sc && sc.turns.length ? sc.turns.map(t => '<span class="turn '+(t.crew ? "crew" : "npc")+(t.acted ? " done" : "")+'" style="display:inline-flex;align-items:center">'+esc(t.name)+'</span>').join("") : '<span class="sub">Nobody yet</span>';
+  const lg = pub.log || []; $("#pLogRow").hidden = !lg.length; $("#logRow").innerHTML = lg.slice(-2).reverse().map(x => '<span class="logItem">'+esc(x.text)+'</span>').join("");
   const c = pub.me, grid = (keys, src) => '<div class="grid6">'+keys.map(k => '<span>'+cap(k)+' <b>'+esc((src||{})[k] ?? 0)+'</b></span>').join("")+'</div>';
   if(!c){
     $("#me").innerHTML = pub.pcs.length ? '<div class="empty">Which character is yours?</div><div class="cardBtns" style="padding:0 14px 14px">'+pub.pcs.map(p => '<button class="btn" data-me="'+esc(p.id)+'">'+esc(p.name)+'</button>').join("")+'</div>' : '<div class="empty">The GM has not added any player characters yet. This will update by itself.</div>';

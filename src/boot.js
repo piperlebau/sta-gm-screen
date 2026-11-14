@@ -30,7 +30,7 @@ function applyAction(a){
   else if(a.t === "bank") state.momentum = Math.min(6, state.momentum + n(a.n));
   else if(a.t === "comp") state.threat += n(a.n);
   else if(a.t === "ask"){ playerAsk(a); return; }
-  else if(a.t === "result"){ const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur(); sc.note = String(a.text || "").slice(0, 300); }
+  else if(a.t === "result"){ const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur(); addLog(String(a.text || ""), sc.id); return; }
   else return;
   save(); pools(); renderRoster(); renderScene();
 }

@@ -202,7 +202,7 @@ $("#sceneTabs").addEventListener("click", ev => {
   switchScene(0);
 });
 function renderScene(){
-  renderTabs(); renderSide();
+  renderTabs(); renderSide(); renderLog();
   $("#scene").classList.toggle("shut", !!state.collapsed);
   if(document.activeElement !== $("#sceneName")) $("#sceneName").value = cur().name || "";
   $("#roundN").textContent = "Round " + cur().round;
