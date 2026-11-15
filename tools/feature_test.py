@@ -77,6 +77,8 @@ async def main():
         check("Learn mode shows hints", await pg.is_visible("#dirHint"))
         await pg.click("#modeBtn"); check("Play mode: scene first, hints and side column hidden", await pg.evaluate("document.body.classList.contains('play')") and await pg.is_hidden("#dirHint") and await pg.is_hidden("#side"))
         await pg.reload(); await pg.wait_for_timeout(900); check("Play mode is remembered on this device", await pg.evaluate("document.body.classList.contains('play')"))
+        await pg.click("#addScene"); await pg.fill("#sceneName", "Bridge"); await pg.locator("#sceneTabs .tab").first.click(); await pg.wait_for_timeout(200)
+        check("renaming a scene then tapping another tab switches scenes", await pg.evaluate("state.active") == 0 and await pg.evaluate("state.scenes[1].name") == "Bridge")
         check("no page errors (6-12)", not errs, errs[:2])
         # task 2: export and import
         pg, errs = await fresh(b)

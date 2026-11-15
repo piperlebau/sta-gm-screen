@@ -246,7 +246,11 @@ function renderScene(){
   $("#sceneNote").textContent = cur().note || "";
   renderTurns();
 }
-$("#sceneName").addEventListener("change", ev => { cur().name = ev.target.value.trim(); save(); renderTabs(); renderRoster(); });
+$("#sceneName").addEventListener("input", ev => {
+  cur().name = ev.target.value.trim(); save();
+  const t = $('#sceneTabs .tab[data-i="'+state.active+'"]'); if(t && t.firstChild) t.firstChild.textContent = sceneLabel(cur(), state.active) + " ";
+  renderBar();
+});
 $("#traitForm").addEventListener("submit", ev => { ev.preventDefault(); const v = $("#traitIn").value.trim(); if(!v) return; cur().traits.push({id: uid(), name: v, potency: 1}); $("#traitIn").value = ""; save(); renderScene(); });
 $("#traits").addEventListener("click", ev => {
   const b = ev.target.closest("[data-tr]"); if(!b) return; const t = cur().traits.find(x => x.id === b.parentElement.dataset.id); if(!t) return;
