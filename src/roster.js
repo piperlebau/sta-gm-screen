@@ -20,6 +20,23 @@ function statBlockHtml(o){
 function stepper(label, val, max, key){
   return '<div class="stp"><span>'+label+' <b>'+val+(max != null ? ' / '+max : '')+'</b></span><button class="sm" data-c="'+key+'-" aria-label="Lower '+label+'">−</button><button class="sm" data-c="'+key+'+" aria-label="Raise '+label+'">+</button></div>';
 }
+// Minor NPCs from the same rulebook entry share one card with a tick per member
+function groupCards(arr){
+  const seen = new Set(); let h = "";
+  for(const c of arr){
+    if(seen.has(c.id)) continue;
+    const mates = c.kind === "minor" && c.src ? arr.filter(x => x.kind === "minor" && x.src === c.src) : [c];
+    if(mates.length < 2){ h += cardHtml(c); seen.add(c.id); continue; }
+    mates.forEach(x => seen.add(x.id));
+    const alive = mates.filter(x => !x.defeated), lead = alive[0] || mates[0], base = lead.name.replace(/\s+\d+$/, "");
+    h += '<div class="card grp'+(alive.length ? '' : ' down')+'" data-id="'+lead.id+'"><div class="cardTop"><button class="cname" data-c="open">'+esc(base)+' &times; '+mates.length+'</button><span class="sub">'+KIND[lead.kind]+(lead.protection ? ', Protection '+lead.protection : '')+', '+alive.length+' standing</span></div>' +
+      '<div class="ticks">'+mates.map(x => { const t = x.name.startsWith(base) ? (x.name.slice(base.length).trim() || "1") : x.name; return '<button class="tick'+(x.defeated ? ' down' : '')+'" data-c="tick" data-m="'+x.id+'" aria-pressed="'+!!x.defeated+'" aria-label="'+esc(x.name)+(x.defeated ? ', defeated. Tap to bring back.' : '. Tap to mark defeated.')+'">'+esc(t)+'</button>'; }).join("")+'</div>' +
+      (list(lead.special).length ? '<div class="chips abil">'+lead.special.map((x,i) => '<button class="chip ab" data-c="ab'+i+'" title="'+esc(x.text || "")+'">'+esc(x.name)+'</button>').join("")+'</div>' : '') +
+      '<p class="hint" style="margin:4px 0">Tap a number when that one is defeated. Minor NPCs go down from any hit they cannot avoid.</p>' +
+      (alive.length ? '<div class="cardBtns"><button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Hit one</button></div>' : '') + '</div>';
+  }
+  return h;
+}
 function cardHtml(c){
   if(isShip(c)) return shipCardHtml(c);
   const fat = usesStress(c) && c.stress >= c.stressMax;
@@ -31,12 +48,12 @@ function cardHtml(c){
     '<div class="chips">'+(c.defeated?'<span class="chip bad">Defeated</span>':'')+(fat?'<span class="chip bad">Fatigued</span>':'')+(c.kind==="notable"&&c.avoided?'<span class="chip">Avoid used this scene</span>':'') +
     c.injuries.map((j,i) => '<button class="chip bad" data-c="inj'+i+'" aria-label="Remove injury '+esc(j.name)+'">'+esc(j.name)+' ('+esc(j.type)+' '+esc(j.sev)+') ×</button>').join("")+'</div>' +
     (list(c.special).length ? '<div class="chips abil">'+c.special.map((x,i) => '<button class="chip ab" data-c="ab'+i+'" title="'+esc(x.text || "")+'">'+esc(x.name)+'</button>').join("")+'</div>' : '') +
-    '<div class="cardBtns">'+(local && c.kind === "pc" ? '<button class="btn pri" data-c="call">Call for a roll</button>' : '')+'<button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Take a hit</button>'+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+(c.defeated?'<button class="btn" data-c="revive">Back up</button>':'')+'</div></div>';
+    '<div class="cardBtns">'+(local && c.kind === "pc" ? '<button class="btn pri" data-c="call">Call for a roll</button>' : '')+'<button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Take a hit</button>'+(c.kind === "pc" ? '<button class="btn" data-c="value">Use a value</button>' : '')+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+(c.defeated?'<button class="btn" data-c="revive">Back up</button>':'')+'</div></div>';
 }
 function renderRoster(){
   const here = state.chars.filter(c => c.sceneId === cur().id), away = state.chars.filter(c => c.sceneId !== cur().id);
   const groups = [["Crew in this scene", here.filter(isCrew)], ["NPCs in this scene", here.filter(c => !isCrew(c) && !isShip(c))], ["Ships in this scene", here.filter(isShip)]];
-  const rh = (state.chars.length ? groups.filter(g => g[1].length).map(g => '<h3 class="rgroup">'+g[0]+'</h3>'+g[1].map(cardHtml).join("")).join("") : '<div class="empty">No characters yet. Add your crew, then the NPCs for this scene.</div>') +
+  const rh = (state.chars.length ? groups.filter(g => g[1].length).map(g => '<h3 class="rgroup">'+g[0]+'</h3>'+groupCards(g[1])).join("") : '<div class="empty">No characters yet. Add your crew, then the NPCs for this scene.</div>') +
     (state.chars.length && !here.length ? '<div class="empty">Nobody is in this scene yet. Add characters, or bring some over from another scene.</div>' : '') +
     (away.length ? '<h3 class="rgroup">In other scenes</h3>'+away.map(c => { const i = state.scenes.findIndex(x => x.id === c.sceneId); return '<div class="card away" data-id="'+c.id+'"><div class="cardTop"><button class="cname" data-c="open">'+esc(c.name)+'</button><span class="sub">'+KIND[c.kind]+', in '+esc(sceneLabel(state.scenes[i], i))+'</span></div><div class="cardBtns"><button class="btn" data-c="here">Bring to this scene</button></div></div>'; }).join("") : '');
   $("#roster").innerHTML = rh; $("#roster2").innerHTML = rh;
@@ -44,13 +61,15 @@ function renderRoster(){
 }
 ["#roster", "#roster2"].forEach(sel => $(sel).addEventListener("click", ev => {
   const b = ev.target.closest("[data-c]"); if(!b) return;
-  const c = state.chars.find(x => x.id === b.closest(".card").dataset.id); if(!c) return;
   const a = b.dataset.c;
+  if(a === "tick"){ const m = state.chars.find(x => x.id === b.dataset.m); if(m){ m.defeated = !m.defeated; if(m.defeated && !m.injuries.length) m.injuries.push({name: "Out of the fight", type: "Stun", sev: 0}); if(!m.defeated) m.injuries = []; save(); renderRoster(); } return; }
+  const c = state.chars.find(x => x.id === b.closest(".card").dataset.id); if(!c) return;
   if(isShip(c) && a !== "open" && a !== "move" && a !== "roll" && a !== "here"){ shipAction(c, a); return; }
   if(a === "open") return openSheet(c);
   if(/^ab\d+$/.test(a)){ const x = list(c.special)[+a.slice(2)]; if(x){ openDlg(x.name, '<p class="meta">'+esc(c.name)+', special ability</p><p>'+esc(x.text || "")+'</p>', "", null); $("#dlgCancel").textContent = "Close"; } return; }
   if(a === "hit") return hitDlg(c);
   if(a === "call") return callRoll(c);
+  if(a === "value") return valueDlg(c);
   if(a === "attack") return attackDlg(c);
   if(a === "roll") return openRoll(c);
   if(a === "move") return moveDlg(c);

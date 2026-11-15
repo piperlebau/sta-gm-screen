@@ -58,7 +58,7 @@ for e in data:
     while e["id"] in ids: e["id"] += "-x"
     ids.add(e["id"])
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "gen.js", "ask.js", "requests.js", "push.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "gen.js", "ask.js", "requests.js", "push.js", "play.js", "join.js", "log.js", "boot.js"])
 html = (root / "src/template.html").read_text().replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
 (root / "dist/index.html").write_text(html)
@@ -89,7 +89,7 @@ i = t.index('<!--SIDE-->'); j = t.index('<!--/SIDE-->', i) + len('<!--/SIDE-->')
 t = t[:i] + '<div id="side"><section class="panel" id="mePanel"><h2 class="strip c2">My character</h2><div class="pbody" id="me"><div class="empty">Connecting to the GM screen.</div></div></section></div>' + t[j:]
 i = t.index('<!--BAR-->'); j = t.index('<!--/BAR-->', i) + len('<!--/BAR-->'); t = t[:i] + t[j:]
 i = t.index('<!--SCENE-->'); j = t.index('<!--/SCENE-->', i) + len('<!--/SCENE-->')
-t = t[:i] + '<section class="panel" id="scene"><div class="cap" aria-hidden="true"></div><div id="sceneBody"><div id="sceneHead"><h2>Scene</h2><b id="pScene"></b><span class="sub" id="pConn" aria-live="polite"></span></div><div class="srow"><span class="rl">Traits</span><div id="traits"></div></div><div class="srow"><span class="rl">Turns</span><div id="turns"></div></div><div class="srow" id="pLogRow" hidden><span class="rl">Rolls</span><div id="logRow"></div></div></div></section>' + t[j:]
+t = t[:i] + '<section class="panel" id="scene"><div class="cap" aria-hidden="true"></div><div id="sceneBody"><div id="sceneHead"><h2>Scene</h2><b id="pScene"></b><span class="sub" id="pConn" aria-live="polite"></span></div><div class="srow"><span class="rl">Traits</span><div id="traits"></div></div><div class="srow"><span class="rl">Turns</span><div id="turns"></div></div><div class="srow" id="pDirRow" hidden><span class="rl">Directives</span><div id="pDirs"></div></div><div class="srow" id="pLogRow" hidden><span class="rl">Rolls</span><div id="logRow"></div></div></div></section>' + t[j:]
 t = swap(t, '<button class="btn" id="askBtn">Ask</button>', '<button class="btn" id="pAsk">Ask</button>')
 t = swap(t, '<button class="btn" id="undoBtn" disabled title="Undo the last change (Ctrl+Z)">Undo</button>\n', '')
 t = swap(t, 'const SECTIONS = [["tasks","Tasks"],["conflict","Conflict"],["starships","Starships"],["gear","Gear"],["npcs","NPCs"],["species","Species"],["talents","Talents"],["gm","Gamemaster"]];', 'const SECTIONS = [["turn","My turn"],["tasks","Tasks"],["conflict","Conflict"],["starships","Starships"],["gear","Gear"],["species","Species"],["talents","Talents"]];')

@@ -42,6 +42,7 @@ function draw(){
   $("#pScene").textContent = sc ? (sc.name || "Unnamed scene") + ", round " + sc.round : "No scene yet";
   $("#traits").innerHTML = sc && sc.traits.length ? sc.traits.map(t => '<span class="chip">'+esc(t.name)+(t.potency > 1 ? ' '+t.potency : '')+'</span>').join("") : '<span class="sub">None</span>';
   $("#turns").innerHTML = sc && sc.turns.length ? sc.turns.map(t => '<span class="turn '+(t.crew ? "crew" : "npc")+(t.acted ? " done" : "")+'" style="display:inline-flex;align-items:center">'+esc(t.name)+'</span>').join("") : '<span class="sub">Nobody yet</span>';
+  const dr = pub.directives || []; $("#pDirRow").hidden = !dr.length; $("#pDirs").innerHTML = dr.map(x => '<span class="chip">'+esc(x)+'</span>').join(" ");
   const lg = pub.log || []; $("#pLogRow").hidden = !lg.length; $("#logRow").innerHTML = lg.slice(-2).reverse().map(x => '<span class="logItem">'+esc(x.text)+'</span>').join("");
   const c = pub.me, grid = (keys, src) => '<div class="grid6">'+keys.map(k => '<span>'+cap(k)+' <b>'+esc((src||{})[k] ?? 0)+'</b></span>').join("")+'</div>';
   if(!c){
@@ -53,11 +54,12 @@ function draw(){
   $("#me").innerHTML = '<div class="card"><div class="cardTop"><b style="font-size:18px">'+esc(c.name)+'</b>'+(c.protection ? '<span class="sub">Protection '+c.protection+'</span>' : '')+'</div>' +
     (c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : '') + (c.kind === "pc" ? step("Determination", c.det, 3, "det") : '') +
     '<div class="chips">'+(c.defeated ? '<span class="chip bad">Defeated</span>' : '')+(fat ? '<span class="chip bad">Fatigued</span>' : '')+list(c.injuries).map(j => '<span class="chip bad">'+esc(j.name)+' ('+esc(j.type)+' '+esc(j.sev)+')</span>').join("")+'</div>' +
-    '<div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="edit">Edit my character</button><button class="btn" data-pa="switch">Not my character</button></div>' +
+    '<div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="edit">Edit my character</button></div>' +
+    '<p class="hint">You can change your own Stress and Determination with the buttons, roll, and edit your sheet. The GM sees every change. Momentum and Threat are shared: tap their names to see what they do.</p>' +
     '<label for="pStation" class="sub" style="margin-top:6px">Bridge station, for the My turn list</label><select id="pStation" class="pSel">'+STATIONS.map(s => '<option value="'+s[0]+'"'+(s[0] === myStation ? " selected" : "")+'>'+s[1]+'</option>').join("")+'</select>' +
     '<h3 class="rgroup" style="padding-left:0">Attributes</h3>'+grid(ATTR, c.attributes)+'<h3 class="rgroup" style="padding-left:0">Departments</h3>'+grid(DEPT, c.departments) +
     (list(c.focuses).length ? '<p class="sb"><b>Focuses:</b> '+c.focuses.map(esc).join(", ")+'</p>' : '') + (list(c.values).length ? '<p class="sb"><b>Values:</b> '+c.values.map(esc).join("; ")+'</p>' : '') +
-    (list(c.traits).length ? '<p class="sb"><b>Traits:</b> '+c.traits.map(esc).join(", ")+'</p>' : '') + (c.notes ? '<p class="sb"><b>Notes:</b> '+esc(c.notes)+'</p>' : '') + '</div>' + shipHtml(pub.ship);
+    (list(c.traits).length ? '<p class="sb"><b>Traits:</b> '+c.traits.map(esc).join(", ")+'</p>' : '') + (c.notes ? '<p class="sb"><b>Notes:</b> '+esc(c.notes)+'</p>' : '') + '</div>' + shipHtml(pub.ship) + '<p style="margin:14px 0 0"><button class="lnk" data-pa="switch">This is not my character: switch</button></p>';
 }
 const SYS = ["communications","computers","engines","sensors","structure","weapons"];
 function shipHtml(s){
@@ -230,8 +232,17 @@ function noteBar(text){
 const POOLTXT = {m: ["Momentum", "The crew's shared pool, up to 6. You earn it with extra successes on a roll, and spend it to buy dice or do more. Ask the GM when you want to spend some.", "momentum-spends"], t: ["Threat", "The GM's pool. It grows when the crew takes risks or pays with it, and the GM spends it to make trouble for you.", "threat-spends"]};
 function poolInfo(k){
   const [name, text, id] = POOLTXT[k], e = (typeof byId !== "undefined" && byId[id]) || DATA.find(x => x.id === id);
-  openDlg(name, '<p>'+text+'</p>' + (e && e.table ? '<h3 class="rgroup" style="padding-left:0">'+esc(e.title)+'</h3>'+e.table.rows.map(r => '<p class="sb"><b>'+esc(r[0])+'</b> <span class="sub">'+esc(r[1])+'</span><br><span class="sub">'+esc(r[2] || "")+'</span></p>').join("") : ''));
+  const can = k === "m" && pub && pub.me, have = pub ? pub.momentum : 0;
+  openDlg(name, '<p>'+text+'</p>' + (can ? '<p class="out">The pool has '+have+'. Spending takes it straight away and the GM sees it.</p>' : '') + (e && e.table ? '<h3 class="rgroup" style="padding-left:0">'+esc(e.title)+'</h3>'+e.table.rows.map(r => { const n = /^\d+$/.test(String(r[1]).split(/\s/)[0]) && !/,/.test(r[1]) ? parseInt(r[1], 10) : 0;
+    return '<div class="spRow"><div><b>'+esc(r[0])+'</b> <span class="sub">'+esc(r[1])+'</span><br><span class="sub">'+esc(r[2] || "")+'</span></div>'+(can && n ? '<button type="button" class="btn" data-psp="'+n+'" data-what="'+esc(r[0])+'"'+(n > have ? ' disabled' : '')+'>Spend '+n+'</button>' : '<span></span>')+'</div>'; }).join("") : '') + '<p id="pspMsg" class="sub" aria-live="polite"></p>');
+  $("#dlgBody").dataset.pool = k;
 }
+$("#dlgBody").addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-psp]"); if(!b) return; b.disabled = true;
+  const ok = await send({t: "spend", n: +b.dataset.psp, what: b.dataset.what});
+  $("#pspMsg").textContent = ok ? "Spent " + b.dataset.psp + " on " + b.dataset.what + ". Tell the table what you do with it." : "The GM screen is not open, so nothing was spent.";
+  if(!ok) b.disabled = false;
+});
 $("#mInfo").onclick = () => poolInfo("m"); $("#tInfo").onclick = () => poolInfo("t");
 document.body.classList.add("rv");
 connect();

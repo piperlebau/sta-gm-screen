@@ -45,9 +45,9 @@ function editTrack(t){
   openDlg(t ? "Edit track" : "Add a track",
     '<label for="fName">Name</label><input id="fName" type="text" value="'+esc(n.name)+'" placeholder="Defuse the mine">' +
     '<label for="fKind">Kind</label><select id="fKind"><option value="task"'+(n.kind==="task"?" selected":"")+'>Extended task (players fill it)</option><option value="consequence"'+(n.kind==="consequence"?" selected":"")+'>Consequence (trouble fills it)</option><option value="challenge"'+(n.kind==="challenge"?" selected":"")+'>Challenge (key tasks, optional time limit)</option></select>' +
-    '<div id="fTrackOnly">' + field("fSize","Boxes on the track",n.size||12,1,40) + '<div id="fTaskOnly">'+field("fDiff","Difficulty",n.diff ?? 3,0,6)+'</div>' + field("fRes","Resistance",n.res||0,0,6) +
+    '<div id="fTrackOnly">' + field("fSize","Boxes on the track",n.size||12,1,40) + '<p class="hint">The size of the job.</p><div id="fTaskOnly">'+field("fDiff","Difficulty",n.diff ?? 3,0,6)+'<p class="hint">What each roll must beat.</p></div>' + field("fRes","Resistance",n.res||0,0,6) + '<p class="hint">How stubborn the job is: each success fills this many fewer boxes. Core p. 271.</p>' +
     '<div id="fConsOnly">'+field("fImpact","Impact per trigger",n.impact||4,1,8)+'</div>' +
-    '<label class="chk"><input id="fBt" type="checkbox"'+(n.bt?" checked":"")+'> Mark the halfway and three-quarter boxes</label></div>' +
+    '<label class="chk"><input id="fBt" type="checkbox"'+(n.bt?" checked":"")+'> Mark the halfway and three-quarter boxes</label><p class="hint">These are breakthroughs: when progress reaches a marked box, something about the job changes, and you decide what. Core p. 272.</p></div>' +
     '<div id="fChalOnly"><label for="fTasks">Key tasks, one per line, with the Difficulty after a bar</label><textarea id="fTasks" rows="4" placeholder="Bring the core to temperature | 2&#10;Inject fuel | 3&#10;Stabilise the reaction | 2">'+esc(taskText)+'</textarea>' +
     '<label class="chk"><input id="fLin" type="checkbox"'+(n.linear?" checked":"")+'> Tasks must be done in order</label>' +
     '<label class="chk"><input id="fTimed" type="checkbox"'+(n.timed?" checked":"")+'> Under time pressure</label>' +

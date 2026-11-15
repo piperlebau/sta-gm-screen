@@ -34,6 +34,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/gen.js`, `src/ask.js` | NPC generator; rules questions (GM and player) |
 | `src/requests.js` | Player-made characters: GM approval queue (`state.requests`), player self-edits, input clamping |
 | `src/push.js` | GM to one phone: call for a roll, player hit choice, notices (`/api/push`); Momentum/Threat spend dialogs |
+| `src/play.js` | Learn/Play mode, Directives, Use a value, keep-the-initiative prompt, player spend undo; wraps renderScene() |
 | `src/boot.js` | Startup, Claude `db` sync, local-server mode, player actions |
 | `src/player.js` | Player page app (separate build target) |
 | `data/*.json` | Rule entries, NPCs, ships, species, talents |
@@ -70,6 +71,6 @@ Tasks 2-10 were done on 2026-11-13 by Claude Opus 5.5 (see CHANGELOG.md, commits
 
 Tasks 11-12 depend on reading rules accurately: do not give them to a small model unchecked.
 
-Round-table tier 2 (2026-11-15, tier 1 done): Learn/Play layout toggle; player-side Momentum spends (logged, GM can undo); keep-the-initiative prompt (2 Momentum, Core p. 260 table); "Switch character" rename and move; mook groups with ability chips; prep scenes. Earlier playtest follow-ups: "Value challenged" button on crew cards (adds Determination, logs it); Directives box in the scene, visible to players; plain-language hints for Resistance and tracker marks; trait hints in the roller.
+Round-table tiers 1 and 2 done 2026-11-15. Remaining from it: prep scenes, starship combat (task 12), data audit (task 11). Earlier playtest follow-ups: "Value challenged" button on crew cards (adds Determination, logs it); Directives box in the scene, visible to players; plain-language hints for Resistance and tracker marks; trait hints in the roller.
 
 Smaller follow-ups noted in CHANGELOG.md: ship assist and trait effects in the player roller; ship-to-ship attack flow; Piercing personal weapons; group-challenge rule.
