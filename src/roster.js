@@ -30,6 +30,7 @@ function cardHtml(c){
     (usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : '') +
     '<div class="chips">'+(c.defeated?'<span class="chip bad">Defeated</span>':'')+(fat?'<span class="chip bad">Fatigued</span>':'')+(c.kind==="notable"&&c.avoided?'<span class="chip">Avoid used this scene</span>':'') +
     c.injuries.map((j,i) => '<button class="chip bad" data-c="inj'+i+'" aria-label="Remove injury '+esc(j.name)+'">'+esc(j.name)+' ('+esc(j.type)+' '+esc(j.sev)+') ×</button>').join("")+'</div>' +
+    (list(c.special).length ? '<div class="chips abil">'+c.special.map((x,i) => '<button class="chip ab" data-c="ab'+i+'" title="'+esc(x.text || "")+'">'+esc(x.name)+'</button>').join("")+'</div>' : '') +
     '<div class="cardBtns"><button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Take a hit</button>'+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+(c.defeated?'<button class="btn" data-c="revive">Back up</button>':'')+'</div></div>';
 }
 function renderRoster(){
@@ -39,7 +40,7 @@ function renderRoster(){
     (state.chars.length && !here.length ? '<div class="empty">Nobody is in this scene yet. Add characters, or bring some over from another scene.</div>' : '') +
     (away.length ? '<h3 class="rgroup">In other scenes</h3>'+away.map(c => { const i = state.scenes.findIndex(x => x.id === c.sceneId); return '<div class="card away" data-id="'+c.id+'"><div class="cardTop"><button class="cname" data-c="open">'+esc(c.name)+'</button><span class="sub">'+KIND[c.kind]+', in '+esc(sceneLabel(state.scenes[i], i))+'</span></div><div class="cardBtns"><button class="btn" data-c="here">Bring to this scene</button></div></div>'; }).join("") : '');
   $("#roster").innerHTML = rh; $("#roster2").innerHTML = rh;
-  renderTurns();
+  renderTurns(); renderTabs();
 }
 ["#roster", "#roster2"].forEach(sel => $(sel).addEventListener("click", ev => {
   const b = ev.target.closest("[data-c]"); if(!b) return;
@@ -47,6 +48,7 @@ function renderRoster(){
   const a = b.dataset.c;
   if(isShip(c) && a !== "open" && a !== "move" && a !== "roll" && a !== "here"){ shipAction(c, a); return; }
   if(a === "open") return openSheet(c);
+  if(/^ab\d+$/.test(a)){ const x = list(c.special)[+a.slice(2)]; if(x){ openDlg(x.name, '<p class="meta">'+esc(c.name)+', special ability</p><p>'+esc(x.text || "")+'</p>', "", null); $("#dlgCancel").textContent = "Close"; } return; }
   if(a === "hit") return hitDlg(c);
   if(a === "attack") return attackDlg(c);
   if(a === "roll") return openRoll(c);

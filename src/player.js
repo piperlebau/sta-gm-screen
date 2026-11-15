@@ -83,16 +83,17 @@ $("#dlgForm").addEventListener("submit", ev => ev.preventDefault());
 $("#dlgCancel").onclick = () => $("#dlg").close();
 function openRoll(){
   const c = pub.me; roll = {applied: false, dice: [], mom: 0};
-  const opt = arr => arr.map(x => '<option value="'+x+'">'+cap(x)+' '+((c.attributes||{})[x] ?? (c.departments||{})[x] ?? 0)+'</option>').join("");
+  const opt = arr => '<option value="">Choose</option>' + arr.map(x => '<option value="'+x+'">'+cap(x)+' '+((c.attributes||{})[x] ?? (c.departments||{})[x] ?? 0)+'</option>').join("");
   const chk = (id, label, on, dis) => '<label class="chk"><input id="'+id+'" type="checkbox"'+(on ? " checked" : "")+(dis ? " disabled" : "")+'> '+label+'</label>';
   openDlg("Roll for " + c.name,
     '<div class="two"><span><label for="rAttr">Attribute</label><select id="rAttr">'+opt(ATTR)+'</select></span><span><label for="rDept">Department</label><select id="rDept">'+opt(DEPT)+'</select></span></div>' +
-    chk("rFocus","A focus applies", false) + '<div class="two"><span>'+field("rDiff","Difficulty (ask the GM)",1,0,9)+'</span><span>'+field("rRange","Complication range",1,1,5)+'</span></div>' +
-    '<div class="two"><span>'+field("rBuy","Extra dice bought",0,0,3)+'</span><span>'+field("rFree","Free dice from talents",0,0,3)+'</span></div>' +
-    chk("rUseM","Pay with Momentum first, then add Threat", true) + chk("rPO","Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0)) +
+    chk("rFocus","A focus applies", false) + '<div class="two"><span>'+field("rDiff","Difficulty (ask the GM)",1,0,9)+'</span><span>'+field("rBuy","Extra dice bought",0,0,3)+'</span></div>' +
+    chk("rUseM","Pay with Momentum first, then add Threat", true) +
+    '<details id="rMore"><summary>More options: Determination, talents, complication range</summary><div class="two"><span>'+field("rFree","Free dice from talents",0,0,3)+'</span><span>'+field("rRange","Complication range",1,1,5)+'</span></div>' +
+    chk("rPO","Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0)) + '</details>' +
     '<label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option><option value="manual">I will type in what I rolled</option></select>' +
     '<div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20"></div>' +
-    '<p id="rCost" class="sub"></p><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button></div><div id="rResult" aria-live="polite"></div>');
+    '<p id="rCost" class="sub"></p><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button></div><div id="rResult" aria-live="polite"></div>');
   $("#dlgBody").oninput = rollInfo; rollInfo();
 }
 function setup(){
@@ -101,11 +102,14 @@ function setup(){
     focus: $("#rFocus").checked, diff: Math.max(0, num("rDiff",1)), range: clamp(num("rRange",1),1,5), manual: $("#rMode").value === "manual", po: $("#rPO").checked && !$("#rPO").disabled};
 }
 function rollInfo(){
-  const s = setup(); $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : (roll.applied ? "Roll again (no new cost)" : "Roll");
+  const s = setup(), need = !$("#rAttr").value || !$("#rDept").value;
+  $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : "Roll"; $("#rGo").hidden = roll.applied && !s.manual; $("#rNew").hidden = !roll.applied; $("#rGo").disabled = need;
+  if(need){ $("#rCost").textContent = "Choose an attribute and a department to roll."; return; }
   $("#rCost").textContent = s.n + " dice against target " + s.target + ". " + (roll.applied ? "Costs for this roll are already paid." : s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
 }
 $("#dlgBody").addEventListener("click", async ev => {
   const b = ev.target.closest("[data-r]"); if(!b || !roll) return; const a = b.dataset.r;
+  if(a === "new") return openRoll();
   if(a === "go"){
     const s = setup(); let dice;
     if(s.manual){ dice = ($("#rDice").value.match(/\d+/g) || []).map(Number).filter(v => v >= 1 && v <= 20).slice(0, 5); if(!dice.length){ $("#rResult").innerHTML = '<p class="alert">Type the numbers you rolled, for example 3 16 20.</p>'; return; } }

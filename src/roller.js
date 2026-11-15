@@ -8,20 +8,22 @@ function openRoll(c){
   roll = {applied: false, dice: [], assist: null, picked: []};
   const here = state.chars.filter(x => x.sceneId === cur().id && !x.defeated && !(isShip(x) && x.side !== "gm"));
   const ships = state.chars.filter(x => x.sceneId === cur().id && isShip(x) && !x.defeated);
-  const opt = (arr, sel) => arr.map(x => '<option value="'+x+'"'+(x === sel ? " selected" : "")+'>'+cap(x)+'</option>').join("");
+  const opt = (arr, sel) => '<option value="">Choose</option>' + arr.map(x => '<option value="'+x+'"'+(x === sel ? " selected" : "")+'>'+cap(x)+'</option>').join("");
   const chk = (id, label, on) => '<label class="chk"><input id="'+id+'" type="checkbox"'+(on ? " checked" : "")+'> '+label+'</label>';
   openDlg("Roll a task",
     '<label for="rWho">Who is rolling</label><select id="rWho">'+here.map(x => '<option value="'+x.id+'"'+(c && c.id === x.id ? " selected" : "")+'>'+esc(x.name)+'</option>').join("")+'<option value="other-crew">Someone on the players\' side, not in the roster</option><option value="other-gm">An NPC not in the roster</option></select>' +
     '<div class="two" id="rPick"><span><label for="rAttr">Attribute</label><select id="rAttr">'+opt(ATTR)+'</select></span><span><label for="rDept">Department</label><select id="rDept">'+opt(DEPT)+'</select></span></div>' +
     '<div class="two"><span>'+field("rTarget","Target number",10,1,20)+'</span><span>'+field("rDeptV","Department rating",2,0,5)+'</span></div>' +
     chk("rFocus","A focus applies (dice at or under the department rating count double)", false) +
-    '<div class="two"><span>'+field("rDiff","Difficulty",1,0,9)+'</span><span>'+field("rRange","Complication range",1,1,5)+'</span></div>' +
+    '<div class="two"><span>'+field("rDiff","Difficulty",1,0,9)+'</span><span>'+field("rBuy","Extra dice bought",0,0,3)+'</span></div>' +
     (cur().traits.length ? '<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p>'+cur().traits.map((t, i) => '<div class="rtRow"><label for="rt'+i+'">'+esc(t.name)+(t.potency > 1 ? ' '+t.potency : '')+'</label><select id="rt'+i+'" data-pot="'+(t.potency||1)+'"><option value="0">No effect</option><option value="1">Makes it harder</option><option value="-1">Makes it easier</option></select></div>').join("")+'</div>' : '') +
-    '<div class="two"><span>'+field("rBuy","Extra dice bought",0,0,3)+'</span><span>'+field("rFree","Free dice from talents",0,0,3)+'</span></div>' +
-    '<div id="rCrewOnly">'+chk("rUseM","Pay for bought dice with Momentum first, then add Threat", true)+chk("rPO","Spend 1 Determination: one die is set to 1", false)+'</div>' +
+    '<div id="rCrewOnly">'+chk("rUseM","Pay for bought dice with Momentum first, then add Threat", true)+'</div>' +
+    '<details id="rMore"'+(ships.length ? ' open' : '')+'><summary>More options: Determination, talents, assists, complication range</summary>' +
+    '<div class="two"><span>'+field("rFree","Free dice from talents",0,0,3)+'</span><span>'+field("rRange","Complication range",1,1,5)+'</span></div>' +
+    '<div id="rCrewOnly2">'+chk("rPO","Spend 1 Determination: one die is set to 1", false)+'</div>' +
     (ships.length ? '<label for="rShip">Ship assisting</label><select id="rShip"><option value="">None</option>'+ships.map(x => '<option value="'+x.id+'">'+esc(x.name)+'</option>').join("")+'</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">'+opt(SYS)+'</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">'+opt(DEPT)+'</select></span></div>' : '') +
     '<div class="two"><span>'+field("rAT","Assist: its target number (0 for none)",0,0,20)+'</span><span>'+field("rAD","Assist: its department rating",0,0,5)+'</span></div>' +
-    chk("rAF","The assist has a focus (a ship always does)", true) +
+    chk("rAF","The assist has a focus (a ship always does)", true) + '</details>' +
     '<label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option><option value="manual">I will type in what was rolled</option></select>' +
     '<div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">'+field("rADie","Assist die, if any",0,0,20)+'</div>' +
     '<p id="rCost" class="sub"></p><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="btn" data-r="new">Start over</button></div><div id="rResult" aria-live="polite"></div>',
@@ -31,12 +33,12 @@ function openRoll(c){
   rollFill(); rollInput();
 }
 function rollFill(){
-  const c = rollWho(); $("#rPick").hidden = !c || isShip(c); $("#rCrewOnly").hidden = rollSide() !== "crew";
+  const c = rollWho(); $("#rPick").hidden = !c || isShip(c); $("#rCrewOnly").hidden = $("#rCrewOnly2").hidden = rollSide() !== "crew";
   const sh = $("#rShip") ? state.chars.find(x => x.id === $("#rShip").value) : null;
   if($("#rShipPick")) $("#rShipPick").hidden = !sh;
   if(sh){ $("#rAT").value = (sh.systems[$("#rSys").value] || 0) + (sh.departments[$("#rSDept").value] || 0); $("#rAD").value = sh.departments[$("#rSDept").value] || 0; $("#rAF").checked = true; }
   if(c && isShip(c)){ $("#rTarget").value = (c.crewAttribute || 9) + (c.crewDepartment || 2); $("#rDeptV").value = c.crewDepartment || 2; $("#rFocus").checked = true; }
-  else if(c){ $("#rTarget").value = (c.attributes[$("#rAttr").value] || 0) + (c.departments[$("#rDept").value] || 0); $("#rDeptV").value = c.departments[$("#rDept").value] || 0; }
+  else if(c){ const a = $("#rAttr").value, d = $("#rDept").value; $("#rTarget").value = a && d ? (c.attributes[a] || 0) + (c.departments[d] || 0) : ""; $("#rDeptV").value = d ? c.departments[d] || 0 : ""; }
   const po = $("#rPO"); if(po){ const ok = c && c.kind === "pc" && c.det > 0; po.disabled = !ok; if(!ok) po.checked = false; }
 }
 function traitMod(){ return [...document.querySelectorAll("#rTraits select")].reduce((a, el) => a + (parseInt(el.value, 10) || 0) * (parseInt(el.dataset.pot, 10) || 1), 0); }
@@ -49,7 +51,9 @@ function rollSetup(){
 function rollInput(ev){
   const id = ev && ev.target ? ev.target.id : "";
   if(["rWho","rAttr","rDept","rShip","rSys","rSDept"].includes(id)) rollFill();
-  const s = rollSetup(); $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : (roll.applied ? "Roll again (no new cost)" : "Roll");
+  const s = rollSetup(), c = rollWho(), need = c && !isShip(c) && (!$("#rAttr").value || !$("#rDept").value);
+  $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : "Roll"; $("#rGo").hidden = roll.applied && !s.manual; $("#rGo").disabled = need;
+  if(need){ $("#rCost").textContent = "Choose an attribute and a department for " + c.name + " to roll."; return; }
   let t = s.n + " dice against target " + s.target + (s.tmod ? ", Difficulty " + s.diff + " after traits" : "") + ". ";
   if(s.cost) t += s.side === "gm" ? "Costs " + s.cost + " Threat" + (state.threat < s.cost ? " (you only have " + state.threat + ")." : ".") : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".");
   if(2 + s.buy + clamp(num("rFree",0),0,3) > 5) t += " Capped at five dice.";

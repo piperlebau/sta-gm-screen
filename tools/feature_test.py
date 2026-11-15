@@ -50,6 +50,17 @@ async def main():
         await pg.click("#noteAll"); await pg.keyboard.type("hello world", delay=20); await pg.click("#cols"); await pg.click("#undoBtn"); check("typing burst is one undo step", await pg.evaluate("state.notes") == "")
         await pg.reload(); await pg.wait_for_timeout(900); check("undo survives as saved state", await pg.evaluate("state.chars.length === 0 && state.notes === ''"))
         check("no page errors (undo)", not errs, errs[:2])
+        # playtest fixes: free re-roll gone, ability chips, scene count
+        pg, errs = await fresh(b)
+        await pg.evaluate("() => { state.chars.push(fromNpc(byId['npc-talarian-hook-spider'] ? byId['npc-talarian-hook-spider'].npc : Object.values(byId).find(e => e.npc && (e.npc.special||[]).length).npc, 'Spider')); save(); renderRoster(); }")
+        check("scene tab count follows the roster", "1 character" in await pg.inner_text("#sceneTabs"), await pg.inner_text("#sceneTabs"))
+        chip = pg.locator('#roster2 .chip.ab').first
+        check("NPC special ability shows on its card", await chip.count() == 1)
+        await chip.click(); check("tapping the ability shows its text", len(await pg.inner_text("#dlgBody")) > 20); await pg.click("#dlgCancel")
+        await pg.locator('#roster2 [data-c="roll"]').first.click(); await pg.select_option("#rAttr", "daring"); await pg.select_option("#rDept", "security"); await pg.click("#rGo")
+        check("no free re-roll after a roll", await pg.is_hidden("#rGo") and await pg.locator('[data-r="reroll"]').count() == 1)
+        check("extra options are folded", not await pg.evaluate("document.querySelector('#rMore').open"))
+        check("no page errors (playtest fixes)", not errs, errs[:2])
         # task 2: export and import
         pg, errs = await fresh(b)
         await add_pc(pg, "Exported PC"); await pg.fill("#noteAll", "campaign note"); await pg.wait_for_timeout(300)
@@ -72,7 +83,7 @@ async def main():
         pg, errs = await fresh(b)
         await pg.fill("#traitIn", "Smoke"); await pg.press("#traitIn", "Enter"); await pg.click('#traits [data-tr="+"]')
         await pg.fill("#traitIn", "Good light"); await pg.press("#traitIn", "Enter")
-        await pg.click("#rollBtn"); check("roller lists scene traits", await pg.locator("#rTraits select").count() == 2)
+        await pg.click("#rollBtn"); check("roller lists scene traits", await pg.locator("#rTraits select").count() == 2); await pg.select_option("#rAttr", "control"); await pg.select_option("#rDept", "command");
         await pg.fill("#rDiff", "1"); await pg.select_option("#rt0", "1"); await pg.select_option("#rt1", "-1")
         check("trait potency and direction change Difficulty", "Difficulty 2 after traits" in await pg.inner_text("#rCost"), await pg.inner_text("#rCost"))
         await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "3 4"); await pg.click("#rGo")
@@ -159,9 +170,9 @@ async def main():
             await gm.locator('#roster2 .card:has-text("USS Calloway") [data-c="dmg"]').click(); await gm.fill("#sdDmg", "12"); await gm.select_option("#sdSys", "engines"); await gm.click('[data-d="apply"]'); await gm.click("#dlgCancel"); await gm.wait_for_timeout(1000)
             me = await pl.inner_text("#me"); check("ship damage reaches the player live", "Shields 8 / 16" in me, me[-300:])
             # task 7: roll log
-            await gm.locator('#roster2 .card:has-text("T") [data-c="roll"]').first.click(); await gm.select_option("#rMode", "manual"); await gm.fill("#rDiff", "1"); await gm.fill("#rDice", "3 19"); await gm.click("#rGo"); await gm.click("#dlgCancel")
+            await gm.locator('#roster2 .card:has-text("T") [data-c="roll"]').first.click(); await gm.select_option("#rAttr", "control"); await gm.select_option("#rDept", "command"); await gm.select_option("#rMode", "manual"); await gm.fill("#rDiff", "1"); await gm.fill("#rDice", "3 19"); await gm.click("#rGo"); await gm.click("#dlgCancel")
             log = await gm.inner_text("#logRow"); check("GM roll is logged in the scene strip", "rolled 3, 19" in log and "success" in log, log)
-            await pl.click('[data-pa="roll"]'); await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "20 20"); await pl.click("#rGo"); await pl.click("#dlgCancel"); await gm.wait_for_timeout(900)
+            await pl.click('[data-pa="roll"]'); check("player roll waits for attribute and department", await pl.is_disabled("#rGo")); await pl.select_option("#rAttr", "control"); await pl.select_option("#rDept", "command"); await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "20 20"); await pl.click("#rGo"); await pl.click("#dlgCancel"); await gm.wait_for_timeout(900)
             log = await gm.inner_text("#logRow"); check("player roll is logged on the GM screen", "rolled 20, 20" in log, log)
             check("log is not shared with players by default", await pl.evaluate("document.querySelector('#pLogRow').hidden"))
             await gm.click("#logAll"); await gm.check("#logShare"); await gm.click("#dclose"); await gm.wait_for_timeout(900)

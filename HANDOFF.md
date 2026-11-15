@@ -69,4 +69,6 @@ Tasks 2-10 were done on 2026-11-13 by Claude Opus 5.5 (see CHANGELOG.md, commits
 
 Tasks 11-12 depend on reading rules accurately: do not give them to a small model unchecked.
 
+Playtest follow-ups (2026-11-15): Threat spend list from the Threat counter; "Value challenged" button on crew cards (adds Determination, logs it); Directives box in the scene, visible to players; plain-language hints for Resistance and tracker marks; trait hints in the roller.
+
 Smaller follow-ups noted in CHANGELOG.md: ship assist and trait effects in the player roller; ship-to-ship attack flow; Piercing personal weapons; group-challenge rule.

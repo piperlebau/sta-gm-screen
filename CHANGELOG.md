@@ -9,6 +9,12 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-15 Playtest fixes 1-5 (Claude Opus 5.5)
+- Changed: roller.js and player.js rollers: attribute and department start on "Choose" and Roll stays disabled until both are picked (ships and off-roster rollers unaffected); "Roll again (no new cost)" removed (GM keeps Re-roll selected dice and Start over; player gets New roll); Determination, free talent dice, assists, ship assist and complication range folded under "More options" (opens by itself when a ship is in the scene). roster.js: scene tab counts refresh on every roster render (was stale after adding from the NPC list); NPC special abilities show as chips on roster cards, tap for the text.
+- Tested: smoke, privacy, features, ip_test all pass. New checks: roll blocked until chosen (GM and player), no free re-roll, options folded, ability chip and text, tab count. Screenshot of the roller at 1504x1003: fits without scrolling.
+- Test edits: rolls in smoke and feature tests now pick an attribute and department first, because the roller requires it.
+- Next from the playtest (not done): Threat spend list, "Value challenged" button, Directives box, tracker jargon hints, trait hints in the roller.
+
 ## 2026-11-15 Task 1 and owner requests: join address, scene layout, player characters (Claude Opus 5.5)
 - Changed: local/server.js ranks join addresses (Wi-Fi/LAN first; drops loopback, link-local and virtual adapters such as WSL, Hyper-V, VirtualBox, VPNs; prefers the default-route address and any address a player actually reached; `joinAddress` in config.json overrides). Join dialog shows one address, others behind "Other addresses". GM layout: page scrolls; scene is a full section below the tables (collapsible), with its own collapsible Roster and Notes; right column keeps Roster and Notes and folds to a slim strip; a slim sticky scene bar (collapsible, "Go to scene") replaces the ribbon and hides while the scene section is on screen; phone header no longer sticky. Players: "Make a new character" (GM approves via a top-bar button: add, add and open sheet, or decline) and "Edit my character" (all sheet fields, applied straight away, logged). New src/requests.js; player id now kept per device.
 - Tested: smoke, privacy (now with a seeded pending request), features (new: create, clamp, approve, arrive on device, edit reaches GM, decline and retry), new tools/ip_test.js with a fake Windows adapter list. Screenshots at 1504x1003 and 390x844.
