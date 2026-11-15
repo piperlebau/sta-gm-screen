@@ -43,7 +43,24 @@ let saveTimer = null;
 function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { fs.writeFile(SAVE + ".tmp", JSON.stringify(state), err => { if (!err) fs.rename(SAVE + ".tmp", SAVE, () => {}); }); }, 300); }
 
 const isGM = req => { const a = req.socket.remoteAddress || ""; return a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1"; };
-const addrs = () => Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === "IPv4" && !i.internal).map(i => "http://" + i.address + ":" + PORT);
+// Which of this computer's addresses players should use. Windows lists virtual adapters (WSL, Hyper-V, VPNs,
+// VirtualBox) and self-assigned 169.254 addresses; the right one is the adapter the computer uses to reach the network.
+const VIRTUAL = /vethernet|wsl|hyper-?v|virtualbox|vmware|vbox|docker|loopback|bluetooth|tailscale|zerotier|wireguard|vpn|tap-|tun|npcap|teredo|isatap|default switch/i;
+function rankAddrs(ifaces, routeIp, seenIp, override) {
+  const list = [];
+  for (const [name, arr] of Object.entries(ifaces || {})) for (const i of arr || []) {
+    if (!i || (i.family !== "IPv4" && i.family !== 4) || i.internal || /^127\./.test(i.address) || /^169\.254\./.test(i.address)) continue;
+    const a = i.address, priv = /^192\.168\./.test(a) ? 3 : /^10\./.test(a) ? 2 : /^172\.(1[6-9]|2\d|3[01])\./.test(a) ? 1 : 0;
+    list.push({a, score: (a === override ? 1000 : 0) + (a === seenIp ? 500 : 0) + (a === routeIp ? 200 : 0) + (VIRTUAL.test(name) ? -100 : 0) + priv * 10, name});
+  }
+  if (override && !list.some(x => x.a === override)) list.push({a: override, score: 1000, name: "config"});
+  return list.sort((x, y) => y.score - x.score).map(x => x.a);
+}
+let routeIp = "", seenIp = "";
+function findRoute() { try { const s = require("dgram").createSocket("udp4"); s.on("error", () => { try { s.close(); } catch (e) {} }); s.connect(53, "1.1.1.1", () => { try { routeIp = s.address().address; } catch (e) {} try { s.close(); } catch (e) {} }); } catch (e) {} }
+findRoute(); setInterval(findRoute, 60000).unref();
+const JOIN = String(process.env.JOIN_ADDRESS || cfg.joinAddress || "").replace(/^https?:\/\//, "").replace(/:\d+$/, "").trim();
+const addrs = () => rankAddrs(os.networkInterfaces(), routeIp, seenIp, JOIN).map(a => "http://" + a + ":" + PORT);
 const crew = c => c && (c.kind === "pc" || c.kind === "support");
 
 // What a player is allowed to see: pools, their own character, and their scene's name, traits and turn order.
@@ -71,7 +88,7 @@ function publicView(charId) {
 const gms = new Set(), players = new Set();
 const sse = (res, event, data) => { try { res.write("event: " + event + "\ndata: " + JSON.stringify(data) + "\n\n"); } catch (e) {} };
 function broadcast() { for (const p of players) sse(p.res, "state", publicView(p.char)); }
-setInterval(() => { for (const g of gms) { try { g.write(": ping\n\n"); } catch (e) {} } for (const p of players) { try { p.res.write(": ping\n\n"); } catch (e) {} } }, 20000);
+setInterval(() => { for (const g of gms) { try { g.write(": ping\n\n"); } catch (e) {} } for (const p of players) { try { p.res.write(": ping\n\n"); } catch (e) {} } }, 20000).unref();
 
 function body(req, max) {
   return new Promise((resolve, reject) => { let n = 0; const parts = []; req.on("data", c => { n += c.length; if (n > max) { reject(new Error("too large")); req.destroy(); } else parts.push(c); }); req.on("end", () => { try { resolve(JSON.parse(Buffer.concat(parts).toString("utf8") || "{}")); } catch (e) { reject(e); } }); req.on("error", reject); });
@@ -85,7 +102,8 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/events") {
       res.writeHead(200, {"Content-Type": "text/event-stream", "Cache-Control": "no-store", "Connection": "keep-alive", "X-Accel-Buffering": "no"}); res.write("retry: 3000\n\n");
       if (gm) { gms.add(res); req.on("close", () => gms.delete(res)); sse(res, "hello", {players: players.size}); }
-      else { const me = {res, char: url.searchParams.get("char") || "", cid: url.searchParams.get("cid") || ""}; players.add(me); req.on("close", () => { players.delete(me); for (const g of gms) sse(g, "players", {players: players.size}); }); sse(res, "state", publicView(me.char)); for (const g of gms) sse(g, "players", {players: players.size}); }
+      else { const la = String(req.socket.localAddress || "").replace(/^::ffff:/, ""); if (/^\d+\.\d+\.\d+\.\d+$/.test(la) && !/^127\./.test(la)) seenIp = la;
+        const me = {res, char: url.searchParams.get("char") || "", cid: url.searchParams.get("cid") || ""}; players.add(me); req.on("close", () => { players.delete(me); for (const g of gms) sse(g, "players", {players: players.size}); }); sse(res, "state", publicView(me.char)); for (const g of gms) sse(g, "players", {players: players.size}); }
       return;
     }
     if (p === "/api/state" && req.method === "GET") { if (!gm) return json(res, 403, {error: "gm only"}); return json(res, 200, {state}); }
@@ -118,9 +136,13 @@ const server = http.createServer(async (req, res) => {
     fs.readFile(path.join(PUB, file), (err, data) => { if (err) { res.writeHead(404); return res.end("Not found"); } res.writeHead(200, {"Content-Type": TYPES[path.extname(file)], "Cache-Control": "no-cache"}); res.end(data); });
   } catch (e) { try { json(res, 400, {error: "bad request"}); } catch (e2) {} }
 });
+module.exports = {rankAddrs};
+if (require.main !== module) return;
 server.listen(PORT, "0.0.0.0", () => {
+  setTimeout(() => {
   console.log("\nSTA 2e GM Screen is running.\n\n  GM screen (this computer):  http://localhost:" + PORT + "\n");
-  const a = addrs(); if (a.length) { console.log("  Players, on the same Wi-Fi, open:"); a.forEach(x => console.log("    " + x)); } else console.log("  No network address found. Connect to Wi-Fi and restart.");
+  const a = addrs(); if (a.length) { console.log("  Players, on the same Wi-Fi, open:"); console.log("    " + a[0]); if (a.length > 1) console.log("  (If that does not work, try: " + a.slice(1).join(", ") + ")"); } else console.log("  No network address found. Connect to Wi-Fi and restart.");
   console.log("\n  AI features (Ask, NPC generator): " + (USE_CLAUDE ? "on, using Claude Code with your Claude account" : LLM_MODEL ? "on, using local model " + LLM_MODEL + " at " + LLM_URL : API_KEY ? "on, using your API key" : "off (set localModel in config.json)") + "\n  Campaign file: " + SAVE + "\n\nLeave this window open while you play. Close it to stop.\n");
+  }, 400);
 });
 server.on("error", e => { console.error(e.code === "EADDRINUSE" ? "Port " + PORT + " is already in use. Close the other copy, or set PORT to another number." : String(e)); process.exit(1); });

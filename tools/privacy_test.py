@@ -2,7 +2,7 @@
 import json, os, pathlib, subprocess, sys, time, urllib.request, socket
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "local"
 save = ROOT / "campaign.json"; had = save.read_text() if save.exists() else None
-state = {"v": 1, "updated": 1, "momentum": 2, "threat": 3, "notes": "SECRET-CAMPAIGN-NOTE", "log": [{"id": "l1", "t": 1, "sceneId": "s1", "text": "SECRET-LOG-ENTRY"}], "shareLog": False, "active": 0,
+state = {"v": 1, "updated": 1, "momentum": 2, "threat": 3, "notes": "SECRET-CAMPAIGN-NOTE", "log": [{"id": "l1", "t": 1, "sceneId": "s1", "text": "SECRET-LOG-ENTRY"}], "shareLog": False, "active": 0, "requests": [{"id": "rq1", "cid": "zz", "sheet": {"name": "SECRET-PENDING-PC"}, "at": 1}],
   "scenes": [{"id": "s1", "name": "Bridge", "round": 1, "traits": [{"id": "t", "name": "Red alert", "potency": 1}], "tracks": [{"id": "k", "name": "SECRET-TRACK"}], "notes": "SECRET-SCENE-NOTE", "note": ""}],
   "chars": [{"id": "pc1", "sceneId": "s1", "name": "Mine", "kind": "pc", "stress": 1, "stressMax": 9, "det": 1, "injuries": [], "attributes": {}, "departments": {}, "notes": "my own note"},
             {"id": "pc2", "sceneId": "s1", "name": "Other PC", "kind": "pc", "stress": 4, "stressMax": 9, "det": 1, "injuries": [], "attributes": {"control": 77}, "departments": {}, "notes": "SECRET-OTHER-PC"},

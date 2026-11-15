@@ -45,6 +45,11 @@ If players cannot connect
     Wi-Fi > your network > Network profile type).
   - Guest networks and some public Wi-Fi block devices from seeing each other.
     A phone hotspot works as a fallback: connect everyone to it.
+  - If the join code or address does not work, open "Show join code" and try
+    the other addresses listed under it. When you find the one that works,
+    put it in config.json, for example "joinAddress": "192.168.1.47", and
+    restart. To find your Wi-Fi address yourself: Settings > Network >
+    Wi-Fi > your network > IPv4 address.
   - If Windows never asked about the firewall, search for "Allow an app
     through Windows Firewall" and allow Node.js on Private networks.
 

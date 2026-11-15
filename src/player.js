@@ -17,7 +17,9 @@ function applyStation(){
 }
 applyStation();
 document.addEventListener("change", ev => { if(ev.target.id !== "pStation") return; myStation = ev.target.value; try { localStorage.setItem("sta.station", myStation); } catch(e) {} applyStation(); });
-const cid = "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+let cid = ""; try { cid = localStorage.getItem("sta.cid") || ""; } catch(e) {}
+if(!cid){ cid = "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); try { localStorage.setItem("sta.cid", cid); } catch(e) {} }
+let pending = ""; try { pending = localStorage.getItem("sta.pending") || ""; } catch(e) {}
 try { myId = localStorage.getItem("sta.me") || ""; } catch(e) {}
 const conn = t => { $("#pConn").textContent = t || ""; };
 function send(a){
@@ -27,7 +29,7 @@ function send(a){
 function connect(){
   if(es) es.close();
   es = new EventSource("api/events?char=" + encodeURIComponent(myId) + "&cid=" + cid);
-  es.addEventListener("answer", ev => { try { showAnswer(JSON.parse(ev.data)); } catch(e) {} });
+  es.addEventListener("answer", ev => { try { const d = JSON.parse(ev.data); if(d && d.kind === "pc") pcAnswer(d); else showAnswer(d); } catch(e) {} });
   es.addEventListener("state", ev => { try { pub = JSON.parse(ev.data); draw(); } catch(e) {} });
   es.onopen = () => conn(""); es.onerror = () => conn("Reconnecting to the GM screen.");
 }
@@ -42,14 +44,15 @@ function draw(){
   const lg = pub.log || []; $("#pLogRow").hidden = !lg.length; $("#logRow").innerHTML = lg.slice(-2).reverse().map(x => '<span class="logItem">'+esc(x.text)+'</span>').join("");
   const c = pub.me, grid = (keys, src) => '<div class="grid6">'+keys.map(k => '<span>'+cap(k)+' <b>'+esc((src||{})[k] ?? 0)+'</b></span>').join("")+'</div>';
   if(!c){
-    $("#me").innerHTML = pub.pcs.length ? '<div class="empty">Which character is yours?</div><div class="cardBtns" style="padding:0 14px 14px">'+pub.pcs.map(p => '<button class="btn" data-me="'+esc(p.id)+'">'+esc(p.name)+'</button>').join("")+'</div>' : '<div class="empty">The GM has not added any player characters yet. This will update by itself.</div>';
+    $("#me").innerHTML = (pub.pcs.length ? '<div class="empty">Which character is yours?</div><div class="cardBtns" style="padding:0 14px 14px">'+pub.pcs.map(p => '<button class="btn" data-me="'+esc(p.id)+'">'+esc(p.name)+'</button>').join("")+'</div>' : '<div class="empty">No player characters yet. Pick yours when the GM adds it, or make one.</div>') +
+      (pending ? '<p class="sub" style="padding:0 14px" aria-live="polite">'+esc(pending)+' is waiting for the GM to approve it.</p>' : '<div class="cardBtns" style="padding:0 14px 14px"><button class="btn pri" data-new="1">Make a new character</button></div>');
     return;
   }
   const fat = c.stressMax > 0 && c.stress >= c.stressMax, step = (label, val, max, key) => '<div class="stp"><span>'+label+' <b>'+val+' / '+max+'</b></span><button class="sm" data-pa="'+key+'-" aria-label="Lower '+label+'">−</button><button class="sm" data-pa="'+key+'+" aria-label="Raise '+label+'">+</button></div>';
   $("#me").innerHTML = '<div class="card"><div class="cardTop"><b style="font-size:18px">'+esc(c.name)+'</b>'+(c.protection ? '<span class="sub">Protection '+c.protection+'</span>' : '')+'</div>' +
     (c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : '') + (c.kind === "pc" ? step("Determination", c.det, 3, "det") : '') +
     '<div class="chips">'+(c.defeated ? '<span class="chip bad">Defeated</span>' : '')+(fat ? '<span class="chip bad">Fatigued</span>' : '')+list(c.injuries).map(j => '<span class="chip bad">'+esc(j.name)+' ('+esc(j.type)+' '+esc(j.sev)+')</span>').join("")+'</div>' +
-    '<div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="switch">Not my character</button></div>' +
+    '<div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="edit">Edit my character</button><button class="btn" data-pa="switch">Not my character</button></div>' +
     '<label for="pStation" class="sub" style="margin-top:6px">Bridge station, for the My turn list</label><select id="pStation" class="pSel">'+STATIONS.map(s => '<option value="'+s[0]+'"'+(s[0] === myStation ? " selected" : "")+'>'+s[1]+'</option>').join("")+'</select>' +
     '<h3 class="rgroup" style="padding-left:0">Attributes</h3>'+grid(ATTR, c.attributes)+'<h3 class="rgroup" style="padding-left:0">Departments</h3>'+grid(DEPT, c.departments) +
     (list(c.focuses).length ? '<p class="sb"><b>Focuses:</b> '+c.focuses.map(esc).join(", ")+'</p>' : '') + (list(c.values).length ? '<p class="sb"><b>Values:</b> '+c.values.map(esc).join("; ")+'</p>' : '') +
@@ -68,7 +71,9 @@ function shipHtml(s){
 }
 $("#me").addEventListener("click", ev => {
   const pick = ev.target.closest("[data-me]"); if(pick){ myId = pick.dataset.me; try { localStorage.setItem("sta.me", myId); } catch(e) {} connect(); return; }
+  if(ev.target.closest("[data-new]")) return sheetForm(null);
   const b = ev.target.closest("[data-pa]"); if(!b || !pub || !pub.me) return; const a = b.dataset.pa;
+  if(a === "edit") return sheetForm(pub.me);
   if(a === "switch"){ myId = ""; try { localStorage.removeItem("sta.me"); } catch(e) {} connect(); }
   else if(a === "roll") openRoll();
   else send({t: a.slice(0, -1), d: a.endsWith("+") ? 1 : -1});
@@ -147,5 +152,44 @@ let lastQ = "";
 { const sa = showAnswer; showAnswer = function(d){ if(d && !d.q) d.q = lastQ; sa(d); }; }
 $("#pAsk").onclick = askOpen;
 $("#rollBtn").onclick = () => { if(pub && pub.me) openRoll(); else document.body.classList.add("rv"); };
+// ---- make or edit your own character
+function sheetForm(c){
+  const sp = DATA.filter(e => e.section === "species").map(e => e.title).filter((v, i, a) => a.indexOf(v) === i).sort();
+  const v = c || {attributes: {}, departments: {}}, at = v.attributes || {}, dp = v.departments || {}, joinL = (x, j) => esc(list(x).join(j));
+  const nums = (keys, src, pre, d, lo, hi) => '<div class="grid6">'+keys.map(k => '<span><label for="'+pre+k+'">'+cap(k)+'</label><input id="'+pre+k+'" type="number" inputmode="numeric" min="'+lo+'" max="'+hi+'" value="'+esc(src[k] ?? d)+'"></span>').join("")+'</div>';
+  openDlg(c ? "Edit my character" : "Make a new character",
+    '<label for="sName">Name</label><input id="sName" maxlength="60" value="'+esc(v.name || "")+'">' +
+    '<label for="sSpecies">Species</label><input id="sSpecies" list="sSpList" maxlength="60" value="'+esc(v.species || "")+'"><datalist id="sSpList">'+sp.map(x => '<option value="'+esc(x)+'">').join("")+'</datalist>' +
+    '<h3 class="rgroup" style="padding-left:0">Attributes, 7 to 12</h3>'+nums(ATTR, at, "sa-", 8, 6, 13) +
+    '<h3 class="rgroup" style="padding-left:0">Departments, 0 to 5</h3>'+nums(DEPT, dp, "sd-", 1, 0, 5) +
+    '<label for="sStress">Stress maximum (usually your Fitness)</label><input id="sStress" type="number" inputmode="numeric" min="0" max="20" value="'+esc(v.stressMax ?? "")+'" placeholder="Same as Fitness">' +
+    '<label for="sFoc">Focuses, separated by commas</label><input id="sFoc" value="'+joinL(v.focuses, ", ")+'">' +
+    '<label for="sVal">Values, one per line</label><textarea id="sVal" rows="3">'+joinL(v.values, "\n")+'</textarea>' +
+    '<label for="sTr">Traits, separated by commas</label><input id="sTr" value="'+joinL(v.traits, ", ")+'">' +
+    '<label for="sNotes">Notes</label><textarea id="sNotes" rows="3">'+esc(v.notes || "")+'</textarea>' +
+    '<p class="sub">'+(c ? "Changes show on the GM\'s screen straight away." : "The GM approves new characters before they join the game.")+'</p><p id="sMsg" class="alert" hidden></p>' +
+    '<div class="trkBtns"><button type="button" class="btn pri" data-sheet="'+(c ? "edit" : "new")+'">'+(c ? "Save changes" : "Send to the GM")+'</button></div>');
+  $("#dlgBody").oninput = null;
+}
+function readSheet(){
+  const n = (id, lo, hi, d) => clamp(num(id, d), lo, hi), split = (id, re) => $("#" + id).value.split(re).map(x => x.trim()).filter(Boolean);
+  const attributes = {}, departments = {}; ATTR.forEach(k => attributes[k] = n("sa-" + k, 6, 13, 8)); DEPT.forEach(k => departments[k] = n("sd-" + k, 0, 5, 1));
+  const sm = $("#sStress").value.trim();
+  return {name: $("#sName").value.trim(), species: $("#sSpecies").value.trim(), attributes, departments, stressMax: sm === "" ? attributes.fitness : n("sStress", 0, 20, attributes.fitness),
+    focuses: split("sFoc", /,/), values: split("sVal", /\n/), traits: split("sTr", /,/), notes: $("#sNotes").value.trim()};
+}
+$("#dlgBody").addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-sheet]"); if(!b) return;
+  const sheet = readSheet(), m = $("#sMsg"); if(!sheet.name){ m.textContent = "Give your character a name."; m.hidden = false; return; }
+  b.disabled = true;
+  if(b.dataset.sheet === "edit"){ if(await send({t: "editpc", sheet})) $("#dlg").close(); else { m.textContent = "The GM screen is not open, so nothing was saved."; m.hidden = false; b.disabled = false; } return; }
+  if(await send({t: "newpc", sheet})){ pending = sheet.name; try { localStorage.setItem("sta.pending", pending); } catch(e) {} $("#dlg").close(); draw(); }
+  else { m.textContent = "The GM screen is not open, so it was not sent."; m.hidden = false; b.disabled = false; }
+});
+function pcAnswer(d){
+  pending = ""; try { localStorage.removeItem("sta.pending"); } catch(e) {}
+  if(d.ok && d.id){ myId = d.id; try { localStorage.setItem("sta.me", myId); } catch(e) {} connect(); conn(d.name ? d.name + " is in the game." : "Your character is in the game."); }
+  else { draw(); conn("The GM did not add " + (d.name || "your character") + ". Talk to them, then try again."); }
+}
 document.body.classList.add("rv");
 connect();

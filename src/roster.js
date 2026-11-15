@@ -35,12 +35,13 @@ function cardHtml(c){
 function renderRoster(){
   const here = state.chars.filter(c => c.sceneId === cur().id), away = state.chars.filter(c => c.sceneId !== cur().id);
   const groups = [["Crew in this scene", here.filter(isCrew)], ["NPCs in this scene", here.filter(c => !isCrew(c) && !isShip(c))], ["Ships in this scene", here.filter(isShip)]];
-  $("#roster").innerHTML = (state.chars.length ? groups.filter(g => g[1].length).map(g => '<h3 class="rgroup">'+g[0]+'</h3>'+g[1].map(cardHtml).join("")).join("") : '<div class="empty">No characters yet. Add your crew, then the NPCs for this scene.</div>') +
+  const rh = (state.chars.length ? groups.filter(g => g[1].length).map(g => '<h3 class="rgroup">'+g[0]+'</h3>'+g[1].map(cardHtml).join("")).join("") : '<div class="empty">No characters yet. Add your crew, then the NPCs for this scene.</div>') +
     (state.chars.length && !here.length ? '<div class="empty">Nobody is in this scene yet. Add characters, or bring some over from another scene.</div>' : '') +
     (away.length ? '<h3 class="rgroup">In other scenes</h3>'+away.map(c => { const i = state.scenes.findIndex(x => x.id === c.sceneId); return '<div class="card away" data-id="'+c.id+'"><div class="cardTop"><button class="cname" data-c="open">'+esc(c.name)+'</button><span class="sub">'+KIND[c.kind]+', in '+esc(sceneLabel(state.scenes[i], i))+'</span></div><div class="cardBtns"><button class="btn" data-c="here">Bring to this scene</button></div></div>'; }).join("") : '');
+  $("#roster").innerHTML = rh; $("#roster2").innerHTML = rh;
   renderTurns();
 }
-$("#roster").addEventListener("click", ev => {
+["#roster", "#roster2"].forEach(sel => $(sel).addEventListener("click", ev => {
   const b = ev.target.closest("[data-c]"); if(!b) return;
   const c = state.chars.find(x => x.id === b.closest(".card").dataset.id); if(!c) return;
   const a = b.dataset.c;
@@ -60,7 +61,7 @@ $("#roster").addEventListener("click", ev => {
   else if(a === "revive"){ c.defeated = false; c.injuries = c.injuries.filter(j => j.type !== "Stun"); }
   else if(a.startsWith("inj")) c.injuries.splice(+a.slice(3), 1);
   save(); renderRoster();
-});
+}));
 function moveDlg(c){
   const others = state.scenes.map((x,i) => [x,i]).filter(p => p[0].id !== c.sceneId);
   if(others.length === 1){ c.sceneId = others[0][0].id; c.acted = false; save(); renderRoster(); return; }
@@ -186,7 +187,8 @@ $("#addChar").onclick = () => {
 // ---- scene
 function renderTurns(){
   const live = state.chars.filter(c => !c.defeated && c.sceneId === cur().id && !(isShip(c) && c.side !== "gm"));
-  $("#turns").innerHTML = live.length ? live.map(c => '<button class="turn '+(isCrew(c)?"crew":"npc")+(c.acted?" done":"")+'" data-id="'+c.id+'" aria-pressed="'+(!!c.acted)+'">'+esc(c.name)+(isShip(c) ? ' '+(c.turns||0)+'/'+c.scale : '')+'</button>').join("") : '<span class="sub">Nobody in this scene yet.</span>';
+  const th = live.length ? live.map(c => '<button class="turn '+(isCrew(c)?"crew":"npc")+(c.acted?" done":"")+'" data-id="'+c.id+'" aria-pressed="'+(!!c.acted)+'">'+esc(c.name)+(isShip(c) ? ' '+(c.turns||0)+'/'+c.scale : '')+'</button>').join("") : '<span class="sub">Nobody in this scene yet.</span>';
+  $("#turns").innerHTML = th; $("#barTurns").innerHTML = live.length ? th : '<span class="sub">Nobody in this scene yet.</span>';
 }
 function renderTabs(){
   $("#sceneTabs").innerHTML = state.scenes.map((x,i) => { const n = state.chars.filter(c => c.sceneId === x.id).length; return '<button class="tab" role="tab" aria-selected="'+(i === state.active)+'" data-i="'+i+'">'+esc(sceneLabel(x,i))+' <span class="sub">'+n+(n === 1 ? ' character' : ' characters')+', round '+x.round+'</span></button>'; }).join("") +
@@ -207,7 +209,7 @@ function renderScene(){
   $("#scene").classList.toggle("shut", !!state.collapsed);
   if(document.activeElement !== $("#sceneName")) $("#sceneName").value = cur().name || "";
   $("#roundN").textContent = "Round " + cur().round;
-  $("#toggleScene").textContent = state.collapsed ? "Show scene" : "Hide scene";
+  $("#toggleScene").setAttribute("aria-expanded", String(!state.collapsed)); renderBar();
   $("#traits").innerHTML = cur().traits.map(t => '<span class="trait" data-id="'+t.id+'"><button data-tr="-" aria-label="Lower or remove '+esc(t.name)+'">−</button><span>'+esc(t.name)+(t.potency > 1 ? ' '+t.potency : '')+'</span><button data-tr="+" aria-label="Raise potency of '+esc(t.name)+'">+</button></span>').join("");
   $("#sceneNote").textContent = cur().note || "";
   renderTurns();
@@ -219,7 +221,7 @@ $("#traits").addEventListener("click", ev => {
   if(b.dataset.tr === "+") t.potency++; else if(t.potency > 1) t.potency--; else cur().traits = cur().traits.filter(x => x !== t);
   save(); renderScene();
 });
-$("#turns").addEventListener("click", ev => { const b = ev.target.closest(".turn"); if(!b) return; const c = state.chars.find(x => x.id === b.dataset.id); if(c){ if(isShip(c)){ c.turns = ((c.turns||0) + 1) % (c.scale + 1); c.acted = c.turns >= c.scale; } else c.acted = !c.acted; save(); renderTurns(); } });
+["#turns", "#barTurns"].forEach(sel => $(sel).addEventListener("click", ev => { const b = ev.target.closest(".turn"); if(!b) return; const c = state.chars.find(x => x.id === b.dataset.id); if(c){ if(isShip(c)){ c.turns = ((c.turns||0) + 1) % (c.scale + 1); c.acted = c.turns >= c.scale; } else c.acted = !c.acted; save(); renderTurns(); } }));
 $("#nextRound").onclick = () => { state.chars.forEach(c => { if(c.sceneId === cur().id){ c.acted = false; c.turns = 0; } }); cur().round++; cur().note = ""; save(); renderScene(); };
 $("#newScene").onclick = () => {
   const had = state.momentum > 0; state.momentum = Math.max(0, state.momentum - 1);
@@ -235,16 +237,41 @@ function renderSide(){
   $("#rosterPanel").classList.toggle("shut", r); $("#notesPanel").classList.toggle("shut", n);
   $("#foldRoster").setAttribute("aria-expanded", String(!r)); $("#foldNotes").setAttribute("aria-expanded", String(!n));
   $("#addChar").hidden = r; $("#side").classList.toggle("allshut", r && n);
-  $("#noteSceneL").textContent = "Notes for " + sceneLabel(cur(), state.active);
-  if(document.activeElement !== $("#noteScene")) $("#noteScene").value = cur().notes || "";
-  if(document.activeElement !== $("#noteAll")) $("#noteAll").value = state.notes || "";
+  const sr = !!state.shutSRoster, sn = !!state.shutSNotes, sd = !!state.shutSide;
+  $("#sRosterPanel").classList.toggle("shut", sr); $("#sNotesPanel").classList.toggle("shut", sn); $("#addChar2").hidden = sr;
+  $("#foldSRoster").setAttribute("aria-expanded", String(!sr)); $("#foldSNotes").setAttribute("aria-expanded", String(!sn));
+  $("#mid").classList.toggle("sideShut", sd); $("#foldSide").setAttribute("aria-expanded", String(!sd));
+  const lbl = "Notes for " + sceneLabel(cur(), state.active);
+  $("#noteSceneL").textContent = lbl; $("#noteSceneL2").textContent = lbl;
+  for(const id of ["noteScene", "noteScene2"]) if(document.activeElement !== $("#" + id)) $("#" + id).value = cur().notes || "";
+  for(const id of ["noteAll", "noteAll2"]) if(document.activeElement !== $("#" + id)) $("#" + id).value = state.notes || "";
 }
+function renderBar(){
+  const sc = cur(), shut = !!state.barShut;
+  $("#barName").textContent = (sc.name || sceneLabel(sc, state.active)) + ", round " + sc.round;
+  $("#sceneBar").classList.toggle("shut", shut); $("#barOpen").hidden = !shut;
+  fitMid();
+}
+function fitMid(){
+  const m = $("#mid"); if(innerWidth <= 760){ m.style.height = ""; return; }
+  m.style.height = Math.max(420, innerHeight - 24 - $("#top").offsetHeight - $("#sceneBar").offsetHeight - 24) + "px";
+}
+addEventListener("resize", fitMid);
+if("IntersectionObserver" in window && $("#scene")) new IntersectionObserver(es => { for(const e of es) $("#sceneBar").classList.toggle("away", e.isIntersecting); }, {root: innerWidth > 760 ? $("#main") : null, threshold: 0.05}).observe($("#scene"));
+const goScene = () => { if(state.collapsed){ state.collapsed = false; save(); renderScene(); } $("#scene").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"}); };
+$("#barGo").onclick = goScene; $("#barJump").onclick = goScene;
+$("#barShut").onclick = () => { state.barShut = true; save(); renderBar(); };
+$("#barOpen").onclick = () => { state.barShut = false; save(); renderBar(); };
+$("#foldSide").onclick = () => { state.shutSide = !state.shutSide; save(); renderSide(); };
+$("#foldSRoster").onclick = () => { state.shutSRoster = !state.shutSRoster; save(); renderSide(); };
+$("#foldSNotes").onclick = () => { state.shutSNotes = !state.shutSNotes; save(); renderSide(); };
+$("#addChar2").onclick = () => $("#addChar").onclick();
 $("#foldRoster").onclick = () => { state.shutRoster = !state.shutRoster; save(); renderSide(); };
 $("#foldNotes").onclick = () => { state.shutNotes = !state.shutNotes; save(); renderSide(); };
-$("#noteScene").addEventListener("input", ev => { cur().notes = ev.target.value; save(); });
-$("#noteAll").addEventListener("input", ev => { state.notes = ev.target.value; save(); });
+for(const [a, b] of [["noteScene", "noteScene2"], ["noteScene2", "noteScene"]]) $("#" + a).addEventListener("input", ev => { cur().notes = ev.target.value; $("#" + b).value = ev.target.value; save(); });
+for(const [a, b] of [["noteAll", "noteAll2"], ["noteAll2", "noteAll"]]) $("#" + a).addEventListener("input", ev => { state.notes = ev.target.value; $("#" + b).value = ev.target.value; save(); });
 function openNotes(which){
-  document.body.classList.add("rv"); state.shutNotes = false;
+  state.shutSNotes = false; state.collapsed = false;
   if(which !== "all" && +which !== state.active) switchScene(+which);
-  save(); renderSide(); const el = which === "all" ? $("#noteAll") : $("#noteScene"); el.focus();
+  save(); renderScene(); const el = which === "all" ? $("#noteAll2") : $("#noteScene2"); $("#sNotesPanel").scrollIntoView({block: "start"}); el.focus();
 }

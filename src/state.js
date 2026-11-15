@@ -3,7 +3,7 @@ const newScene = name => ({id: "s" + Date.now().toString(36) + Math.floor(Math.r
 const blank = () => ({v:1, updated:0, momentum:0, threat:0, scenes:[newScene("")], active:0, collapsed:false, chars:[]});
 function normalize(s){
   if(s.scene || !Array.isArray(s.scenes) || !s.scenes.length){ const o = s.scene || {}; const sc = newScene(o.name); sc.round = o.round || 1; sc.traits = o.traits || []; sc.tracks = s.tracks || []; s.scenes = [sc]; s.collapsed = !!o.collapsed; delete s.scene; delete s.tracks; }
-  s.scenes.forEach(x => { x.traits = x.traits || []; x.tracks = x.tracks || []; x.notes = x.notes || ""; }); s.notes = s.notes || ""; s.log = Array.isArray(s.log) ? s.log.slice(-40) : []; s.shareLog = !!s.shareLog;
+  s.scenes.forEach(x => { x.traits = x.traits || []; x.tracks = x.tracks || []; x.notes = x.notes || ""; }); s.notes = s.notes || ""; s.log = Array.isArray(s.log) ? s.log.slice(-40) : []; s.shareLog = !!s.shareLog; s.requests = Array.isArray(s.requests) ? s.requests.slice(-10) : [];
   s.active = Math.max(0, Math.min(s.scenes.length - 1, s.active || 0));
   s.chars = s.chars || []; s.chars.forEach(c => { if(!s.scenes.some(x => x.id === c.sceneId)) c.sceneId = s.scenes[0].id; });
   return s;
@@ -15,7 +15,7 @@ try { const s = JSON.parse(localStorage.getItem("sta.state") || "null"); if(s &&
 normalize(state);
 let local = null;
 let dbDoc = null, dbTimer = null, dbBusy = false, dbDirty = false, saveMode = "device";
-function setSaveNote(){ if(typeof joinUI === "function") joinUI(); const n = $("#saveNote"); if(n && local){ n.textContent = (saveMode === "device" ? "Could not reach the table server. " : "Saved on this computer. ") + "Players join at " + (local.addrs && local.addrs.length ? local.addrs.join(" or ").replace(/http:\/\//g, "") : "this computer's network address") + (local.players != null ? " (" + local.players + " connected)" : ""); return; }
+function setSaveNote(){ if(typeof joinUI === "function") joinUI(); const n = $("#saveNote"); if(n && local){ n.textContent = (saveMode === "device" ? "Could not reach the table server. " : "Saved on this computer. ") + "Players join at " + (local.addrs && local.addrs.length ? local.addrs[0].replace(/http:\/\//, "") : "this computer's network address") + (local.players != null ? " (" + local.players + " connected)" : ""); return; }
   if(n) n.textContent = saveMode === "cloud" ? "Campaign saved to your account" : saveMode === "pending" ? "Saving" : "Campaign saved on this device only"; }
 async function flush(){
   if(!dbDoc || dbBusy || !dbDirty) return;

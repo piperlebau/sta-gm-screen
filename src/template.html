@@ -23,7 +23,8 @@ button{cursor:pointer}
 .nav.book{background:var(--sky)}
 .railfill{flex:1;background:var(--lilac);border-radius:25px 0 0 0;opacity:.3;min-height:20px}
 /* main */
-#main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;min-width:0;min-height:0}
+#main{display:block;overflow-y:auto;overflow-x:hidden;min-width:0;min-height:0;scrollbar-color:var(--line) transparent}
+#top{position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:12px}
 #top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #q{width:min(420px,100%);height:48px;border-radius:24px;border:2px solid var(--sky);background:var(--panel);padding:0 20px;font-size:16px}
 #q::placeholder{color:var(--dim)}
@@ -34,7 +35,12 @@ button{cursor:pointer}
 .pip{width:14px;height:24px;border-radius:3px;border:2px solid var(--sky)}
 .pip.on{background:var(--sky)}
 #threatN{font:500 26px var(--head);color:var(--apricot);min-width:28px;text-align:center}
-#mid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;min-height:0}
+#mid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;min-height:0;height:calc(100dvh - 160px);margin-bottom:12px}
+#mid.sideShut{grid-template-columns:minmax(0,1fr) 48px}
+#mid.sideShut #side .panel{display:none}
+.sideFold{flex:none!important;height:34px;padding:0 12px!important;border-radius:0 16px 16px 0!important;background:var(--lilac)!important;color:var(--bg)!important;font:500 19px var(--head)!important;letter-spacing:.02em}
+#mid.sideShut .sideFold{height:100%;writing-mode:vertical-rl;padding:12px 0!important;justify-content:flex-start;border-radius:0 16px 16px 0!important}
+#mid.sideShut .sideFold::before{transform:rotate(-90deg)}
 #content{overflow:hidden;min-height:0}
 #cols{display:flex;gap:12px;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-color:var(--line) transparent}
 #cols .panel{flex:0 0 min(400px,100%);margin:0;display:flex;flex-direction:column;max-height:100%;scroll-snap-align:start}
@@ -69,11 +75,29 @@ mark{background:var(--apricot);color:var(--bg);border-radius:2px;padding:0 1px}
 .fold{flex:1;display:flex;align-items:center;gap:8px;border:0;background:transparent;font:inherit;letter-spacing:inherit;color:inherit;padding:0;min-height:34px;text-align:left}
 .fold::before{content:"";width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--bg);transition:transform .15s}
 .fold[aria-expanded=false]::before{transform:rotate(-90deg)}
-#mid:has(#side.allshut){grid-template-columns:minmax(0,1fr) 150px}
-#notesBody{display:flex;flex-direction:column;gap:4px;padding:8px 12px 12px;flex:1}
-#notesBody textarea{flex:1;min-height:70px;resize:none;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit}
+#mid:not(.sideShut):has(#side.allshut){grid-template-columns:minmax(0,1fr) 150px}
+#notesBody,.notesBody{display:flex;flex-direction:column;gap:4px;padding:8px 12px 12px;flex:1}
+#notesBody textarea,.notesBody textarea{flex:1;min-height:70px;resize:none;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit}
 @media (prefers-reduced-motion:reduce){.fold::before{transition:none}}
-#scene{display:flex;margin:0;min-height:76px}
+#scene{display:block;margin:0 0 12px;scroll-margin-top:72px}
+#scene.shut #sceneBody{display:none}
+#sceneGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:16px;align-items:start}
+#sceneMain{display:flex;flex-direction:column;gap:10px;min-width:0}
+#sceneSide{display:flex;flex-direction:column;gap:12px}
+.panel.inner{background:var(--bg);border-radius:0 12px 12px 0;margin:0}
+.panel.inner.shut .pbody{display:none}
+#roster2{max-height:70vh;overflow-y:auto}
+.notesBody textarea{min-height:110px;resize:vertical}
+#sceneBar{position:sticky;bottom:0;z-index:3;margin:0 0 12px;display:flex;justify-content:flex-end}
+#barBody{flex:1;display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:0 16px 16px 0;padding:4px 6px 4px 0;min-height:52px;box-shadow:0 -6px 16px rgba(8,12,22,.55);min-width:0}
+#barBody .cap{width:34px;align-self:stretch;background:var(--apricot);flex:none}
+.barGo{border:0;background:transparent;text-align:left;min-height:44px;padding:0 4px;white-space:nowrap}
+.barGo b{font:500 19px var(--head);letter-spacing:.02em}
+#barTurns{display:flex;gap:6px;overflow-x:auto;min-width:0;scrollbar-width:none}
+#barTurns .turn{height:36px;padding:0 12px;font-size:14px}
+#sceneBar.shut #barBody{display:none}
+#sceneBar.away{visibility:hidden}
+#barOpen{box-shadow:0 -4px 12px rgba(8,12,22,.5)}
 #sceneBody{flex:1;min-width:0;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
 #sceneHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #sceneHead h2{font:500 20px var(--head);letter-spacing:.02em;margin:0}
@@ -172,7 +196,6 @@ dialog .trkBtns{margin-top:14px}
 .turn{height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--sky);background:transparent;white-space:nowrap}
 .turn.npc{border-color:var(--apricot)}
 .turn.done{border-color:var(--line);color:var(--dim);text-decoration:line-through}
-#scene.shut .srow{display:none}
 #logRow{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;font-size:14px}
 .logItem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #logRow .lnk{align-self:flex-start;min-height:32px;padding:0;font-size:13px}
@@ -211,7 +234,8 @@ dialog .trkBtns{margin-top:14px}
 #dlgBody textarea{width:100%;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;font:inherit}
 @media (max-width:1100px){#pdfPane,#detail.open ~ #pdfPane{left:12px;right:12px;z-index:6} .rosterBtn{display:block} body.rv #content{display:none} body.rv #side{display:flex;min-height:300px}}
 @media (max-width:1100px){
- #mid{grid-template-columns:minmax(0,1fr)}
+ #mid{grid-template-columns:minmax(0,1fr)!important}
+ #sceneGrid{grid-template-columns:minmax(0,1fr)}
  #side{display:none}
 }
 @media (max-width:760px){
@@ -219,8 +243,10 @@ dialog .trkBtns{margin-top:14px}
  #rail{flex-direction:row;overflow-x:auto;align-items:center;margin-bottom:8px;position:sticky;top:0;background:var(--bg);z-index:3;padding:4px 0}
  #rail h1{display:none}.railfill{display:none}
  .nav{border-radius:22px;height:44px;padding:0 16px;flex:none;text-align:center}
- #main{display:block}
- #top{position:sticky;top:56px;background:var(--bg);z-index:2;padding-bottom:8px;gap:8px}
+ #main{display:block;overflow:visible}
+ #mid{height:auto!important;margin-bottom:12px}
+ #barJump{display:none}
+ #top{position:static;background:var(--bg);z-index:2;padding-bottom:8px;gap:8px}
  #q{width:100%}.grow{display:none}
  .pool{flex:1;justify-content:space-between;padding-left:14px}
  #content{overflow:visible}#cols{display:block;height:auto;overflow:visible}#cols .panel{max-height:none;margin:0 0 12px}.pbody{overflow:visible}
@@ -248,19 +274,35 @@ dialog .trkBtns{margin-top:14px}
 </div>
 <div id="mid">
 <div id="content" tabindex="-1"><div id="cols"></div></div>
-<div id="side">
+<!--SIDE--><div id="side">
+<button class="fold sideFold" id="foldSide" aria-expanded="true" aria-controls="rosterPanel notesPanel">Roster and notes</button>
 <section class="panel" id="rosterPanel"><h2 class="strip c2"><button class="fold" id="foldRoster" aria-expanded="true" aria-controls="roster">Roster</button><button class="stripBtn" id="addChar">Add</button></h2><div class="pbody" id="roster"></div></section>
 <section class="panel" id="notesPanel"><h2 class="strip c1"><button class="fold" id="foldNotes" aria-expanded="true" aria-controls="notesBody">Notes</button></h2><div class="pbody" id="notesBody"><label for="noteScene" id="noteSceneL" class="sub">This scene</label><textarea id="noteScene" placeholder="Clues, names, what happened here"></textarea><label for="noteAll" class="sub">Whole campaign</label><textarea id="noteAll" placeholder="Plot threads, promises, things to remember"></textarea></div></section>
+</div><!--/SIDE-->
 </div>
-</div>
-<section class="panel" id="scene"><div class="cap" aria-hidden="true"></div><div id="sceneBody">
+<!--BAR--><div id="sceneBar">
+<div id="barBody"><span class="cap" aria-hidden="true"></span><button class="barGo" id="barGo"><b>Scene</b> <span id="barName"></span></button><div id="barTurns"></div><span class="grow"></span><button class="btn" id="barJump">Go to scene</button><button class="rnd" id="barShut" aria-label="Hide the scene bar">−</button></div>
+<button class="btn" id="barOpen" hidden>Show scene bar</button>
+</div><!--/BAR-->
+<!--SCENE--><section class="panel" id="scene">
+<h2 class="strip c0"><button class="fold" id="toggleScene" aria-expanded="true" aria-controls="sceneBody">Scene</button></h2>
+<div id="sceneBody">
 <div id="sceneTabs" role="tablist" aria-label="Scenes"></div>
-<div id="sceneHead"><h2>Scene</h2><label class="sr" for="sceneName">Scene name</label><input id="sceneName" type="text" placeholder="Where are we?"><b id="roundN"></b><button class="btn" id="nextRound">Next round</button><button class="btn" id="newScene">New scene</button><button class="btn" id="toggleScene">Hide scene</button><span class="sub" id="sceneNote" aria-live="polite"></span></div>
+<div id="sceneHead"><label class="sr" for="sceneName">Scene name</label><input id="sceneName" type="text" placeholder="Where are we?"><b id="roundN"></b><button class="btn" id="nextRound">Next round</button><button class="btn" id="newScene">New scene</button><span class="sub" id="sceneNote" aria-live="polite"></span></div>
+<div id="sceneGrid">
+<div id="sceneMain">
 <div class="srow"><span class="rl">Traits</span><div id="traits"></div><form id="traitForm"><label class="sr" for="traitIn">New trait</label><input id="traitIn" type="text" placeholder="Add a trait"><button class="btn">Add</button></form></div>
 <div class="srow"><span class="rl">Turns</span><div id="turns"></div></div>
 <div class="srow"><span class="rl">Rolls</span><div id="logRow"></div></div>
 <div class="srow"><span class="rl">Tracks</span><button class="btn" id="addTrack">Add a track or challenge</button><div id="tracks"></div></div>
-</div></section>
+</div>
+<div id="sceneSide">
+<section class="panel inner" id="sRosterPanel"><h3 class="strip c2"><button class="fold" id="foldSRoster" aria-expanded="true" aria-controls="roster2">Roster</button><button class="stripBtn" id="addChar2">Add</button></h3><div class="pbody" id="roster2"></div></section>
+<section class="panel inner" id="sNotesPanel"><h3 class="strip c1"><button class="fold" id="foldSNotes" aria-expanded="true" aria-controls="notesBody2">Notes</button></h3><div class="pbody notesBody" id="notesBody2"><label for="noteScene2" id="noteSceneL2" class="sub">This scene</label><textarea id="noteScene2" placeholder="Clues, names, what happened here"></textarea><label for="noteAll2" class="sub">Whole campaign</label><textarea id="noteAll2" placeholder="Plot threads, promises, things to remember"></textarea></div></section>
+</div>
+</div>
+</div>
+</section><!--/SCENE-->
 </div>
 </div>
 <dialog id="dlg"><form id="dlgForm"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div class="trkBtns"><button type="submit" class="btn pri" id="dlgOk">Save</button><button type="button" class="btn" id="dlgCancel">Cancel</button></div></form></dialog>
@@ -397,7 +439,7 @@ const fill = document.createElement("div"); fill.className = "railfill"; fill.se
 { const b = document.createElement("button"); b.id = "joinBtn"; b.className = "lnk"; b.textContent = "Show join code"; b.hidden = true; rail.appendChild(b); }
 { const b = document.createElement("button"); b.id = "bookSetup"; b.className = "lnk"; b.textContent = "Rulebook files and backup"; rail.appendChild(b); }
 rail.addEventListener("click", ev => { const b = ev.target.closest(".nav"); if(!b) return;
-  if(b.dataset.s === "__roster"){ document.body.classList.toggle("rv"); return; }
+  if(b.dataset.s === "__roster"){ const sr = document.getElementById("sRosterPanel"); if(sr){ sr.scrollIntoView({block: "start"}); return; } document.body.classList.toggle("rv"); return; }
   if(b.dataset.s === "__book"){ showPdf(null); return; }
   document.body.classList.remove("rv"); $("#q").value = ""; tokens = []; location.hash = b.dataset.s; section = b.dataset.s; render(); });
 function fromHash(){ const h = location.hash.slice(1); if(secName[h]){ section = h; if(!tokens.length) render(); } }

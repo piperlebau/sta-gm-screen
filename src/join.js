@@ -4,7 +4,7 @@ function joinDlg(){
   const addrs = (local && local.addrs) || [];
   const card = u => { let svg = ""; try { const q = qrcode(0, "M"); q.addData(u); q.make(); svg = q.createSvgTag({cellSize: 6, margin: 4, scalable: true, alt: "QR code for " + u}); } catch(e) { svg = ""; }
     return '<div class="joinCard">'+(svg ? '<div class="qr">'+svg+'</div>' : '')+'<p class="joinUrl">'+esc(u.replace(/^http:\/\//, ""))+'</p></div>'; };
-  openDlg("Join this table", '<p>Players on the same Wi-Fi scan the code with their phone camera, or type the address into their browser.</p>' + addrs.map(card).join("") +
-    (addrs.length > 1 ? '<p class="sub">This computer has more than one network address. Use the one on the same Wi-Fi as the players; it usually starts with 192.168.</p>' : ''), null, null, null);
+  openDlg("Join this table", '<p>Players on the same Wi-Fi scan the code with their phone camera, or type the address into their browser.</p>' + (addrs.length ? card(addrs[0]) : '<p class="alert">No network address found. Connect to Wi-Fi and restart the server.</p>') +
+    (addrs.length > 1 ? '<details><summary class="sub">If that address does not work, try another of this computer\'s addresses</summary>' + addrs.slice(1).map(card).join("") + '<p class="sub">To always use one address, put it in config.json as "joinAddress".</p></details>' : ''), null, null, null);
   $("#dlgCancel").textContent = "Close";
 }

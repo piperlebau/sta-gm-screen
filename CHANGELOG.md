@@ -9,6 +9,13 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-15 Task 1 and owner requests: join address, scene layout, player characters (Claude Opus 5.5)
+- Changed: local/server.js ranks join addresses (Wi-Fi/LAN first; drops loopback, link-local and virtual adapters such as WSL, Hyper-V, VirtualBox, VPNs; prefers the default-route address and any address a player actually reached; `joinAddress` in config.json overrides). Join dialog shows one address, others behind "Other addresses". GM layout: page scrolls; scene is a full section below the tables (collapsible), with its own collapsible Roster and Notes; right column keeps Roster and Notes and folds to a slim strip; a slim sticky scene bar (collapsible, "Go to scene") replaces the ribbon and hides while the scene section is on screen; phone header no longer sticky. Players: "Make a new character" (GM approves via a top-bar button: add, add and open sheet, or decline) and "Edit my character" (all sheet fields, applied straight away, logged). New src/requests.js; player id now kept per device.
+- Tested: smoke, privacy (now with a seeded pending request), features (new: create, clamp, approve, arrive on device, edit reaches GM, decline and retry), new tools/ip_test.js with a fake Windows adapter list. Screenshots at 1504x1003 and 390x844.
+- Test edits: smoke and feature locators now target `#roster2 .card`, because every card renders in both rosters; the checks themselves are unchanged.
+- Not tested: real Windows networking, real phones, QR scan on a phone camera.
+- Open: undo after accepting a request restores the request too (accepting again would add a duplicate).
+
 ## 2026-11-13 Task 9: challenge tracker (Claude Opus 5.5)
 - Changed: src/tracker.js. New track kind "challenge" in the same Add dialog (button renamed "Add a track or challenge"): key tasks typed one per line with a Difficulty after a bar, optional "in order" (later tasks locked until the previous one is done), optional time pressure with intervals available, a name for the interval, and intervals per attempt (default 2). Card buttons: Mark done per task, Attempt (+2), Save time (−1, with the Momentum or Threat cost shown), Complication (+1). Alerts for completion and for running out of time; editing keeps task progress by name. Rules from Core pp. 268-269 and 332.
 - Tested: feature_test.py: field switching, task list and Difficulty shown, locking, clock arithmetic (attempt, complication, save time), time-up alert, edit keeps progress and clears the alert, completion, undo, reload. Visual check by screenshot.

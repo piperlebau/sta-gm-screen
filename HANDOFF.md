@@ -13,13 +13,14 @@ python3 build.py data        # writes dist/index.html, local/public/index.html, 
 python3 tools/smoke.py       # must print ALL OK before publishing or zipping
 python3 tools/privacy_test.py  # must print PRIVACY OK
 python3 tools/feature_test.py  # checks for features added after the baseline; must print FEATURES OK
+node tools/ip_test.js         # join-address ranking; must print IP OK
 ```
 Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `sta-gm-screen/` and zip. Never include `campaign.json`.
 
 ## Layout
 | Path | Purpose |
 |---|---|
-| `src/template.html` | HTML, CSS, and core script (sections, search, detail drawer). `/*DATA*/[]` and `/*APP*/` are filled by the build. |
+| `src/template.html` | HTML, CSS, and core script (sections, search, detail drawer). `/*DATA*/[]` and `/*APP*/` are filled by the build. GM-only markup sits between `<!--SIDE-->`, `<!--BAR-->`, `<!--SCENE-->` markers; build.py cuts or replaces those for the player page, so keep them. Roster and notes render twice (right column and scene section, `#roster`/`#roster2`); tests target `#roster2`. |
 | `src/state.js` | Campaign state, save, pools, dialog and drawer helpers |
 | `src/roster.js` | Characters, hits, sheets, scenes, turns, notes panel |
 | `src/ships.js` | Starship cards, damage, ship editor |
@@ -31,6 +32,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/log.js` | Roll log |
 | `src/join.js`, `vendor/qrcode.js` | Join code for players (QR library is MIT, inlined) |
 | `src/gen.js`, `src/ask.js` | NPC generator; rules questions (GM and player) |
+| `src/requests.js` | Player-made characters: GM approval queue (`state.requests`), player self-edits, input clamping |
 | `src/boot.js` | Startup, Claude `db` sync, local-server mode, player actions |
 | `src/player.js` | Player page app (separate build target) |
 | `data/*.json` | Rule entries, NPCs, ships, species, talents |
@@ -61,7 +63,7 @@ Tasks 2-10 were done on 2026-11-13 by Claude Opus 5.5 (see CHANGELOG.md, commits
 
 | # | Task | Notes | Difficulty |
 |---|---|---|---|
-| 1 | Fix whatever the first real Windows run turns up | Wait for the owner's report | varies |
+| 1 | Fix whatever the first real Windows run turns up | Join address fixed 2026-11-15; wait for the next report | varies |
 | 11 | Data audit | Compare NPC, ship, talent, species entries with the books page by page | needs the strongest model available, or the owner |
 | 12 | Spaceframes, ship talents, starship weapon tables | Core pp. 192-231; needs reading the book | needs a careful model |
 
