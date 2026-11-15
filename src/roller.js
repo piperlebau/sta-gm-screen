@@ -11,10 +11,10 @@ function openRoll(c){
   const opt = (arr, sel) => '<option value="">Choose</option>' + arr.map(x => '<option value="'+x+'"'+(x === sel ? " selected" : "")+'>'+cap(x)+'</option>').join("");
   const chk = (id, label, on) => '<label class="chk"><input id="'+id+'" type="checkbox"'+(on ? " checked" : "")+'> '+label+'</label>';
   openDlg("Roll a task",
-    '<label for="rWho">Who is rolling</label><select id="rWho">'+here.map(x => '<option value="'+x.id+'"'+(c && c.id === x.id ? " selected" : "")+'>'+esc(x.name)+'</option>').join("")+'<option value="other-crew">Someone on the players\' side, not in the roster</option><option value="other-gm">An NPC not in the roster</option></select>' +
+    '<div id="rForm"><label for="rWho">Who is rolling</label><select id="rWho">'+here.map(x => '<option value="'+x.id+'"'+(c && c.id === x.id ? " selected" : "")+'>'+esc(x.name)+'</option>').join("")+'<option value="other-crew">Someone on the players\' side, not in the roster</option><option value="other-gm">An NPC not in the roster</option></select>' +
     '<div class="two" id="rPick"><span><label for="rAttr">Attribute</label><select id="rAttr">'+opt(ATTR)+'</select></span><span><label for="rDept">Department</label><select id="rDept">'+opt(DEPT)+'</select></span></div>' +
     '<div class="two"><span>'+field("rTarget","Target number",10,1,20)+'</span><span>'+field("rDeptV","Department rating",2,0,5)+'</span></div>' +
-    chk("rFocus","A focus applies (dice at or under the department rating count double)", false) +
+    chk("rFocus","A focus applies (dice at or under the department rating count double)", false) + '<p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p>' +
     '<div class="two"><span>'+field("rDiff","Difficulty",1,0,9)+'</span><span>'+field("rBuy","Extra dice bought",0,0,3)+'</span></div>' +
     (cur().traits.length ? '<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p>'+cur().traits.map((t, i) => '<div class="rtRow"><label for="rt'+i+'">'+esc(t.name)+(t.potency > 1 ? ' '+t.potency : '')+'</label><select id="rt'+i+'" data-pot="'+(t.potency||1)+'"><option value="0">No effect</option><option value="1">Makes it harder</option><option value="-1">Makes it easier</option></select></div>').join("")+'</div>' : '') +
     '<div id="rCrewOnly">'+chk("rUseM","Pay for bought dice with Momentum first, then add Threat", true)+'</div>' +
@@ -26,7 +26,7 @@ function openRoll(c){
     chk("rAF","The assist has a focus (a ship always does)", true) + '</details>' +
     '<label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option><option value="manual">I will type in what was rolled</option></select>' +
     '<div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">'+field("rADie","Assist die, if any",0,0,20)+'</div>' +
-    '<p id="rCost" class="sub"></p><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="btn" data-r="new">Start over</button></div><div id="rResult" aria-live="polite"></div>',
+    '<p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="btn" data-r="new">'+'Start over</button></div>',
     null, null, null);
   $("#dlgCancel").textContent = "Close";
   $("#dlgBody").oninput = rollInput;
@@ -39,6 +39,7 @@ function rollFill(){
   if(sh){ $("#rAT").value = (sh.systems[$("#rSys").value] || 0) + (sh.departments[$("#rSDept").value] || 0); $("#rAD").value = sh.departments[$("#rSDept").value] || 0; $("#rAF").checked = true; }
   if(c && isShip(c)){ $("#rTarget").value = (c.crewAttribute || 9) + (c.crewDepartment || 2); $("#rDeptV").value = c.crewDepartment || 2; $("#rFocus").checked = true; }
   else if(c){ const a = $("#rAttr").value, d = $("#rDept").value; $("#rTarget").value = a && d ? (c.attributes[a] || 0) + (c.departments[d] || 0) : ""; $("#rDeptV").value = d ? c.departments[d] || 0 : ""; }
+  const fl = c && !isShip(c) ? list(c.focuses) : []; $("#rFocusList").textContent = fl.length ? c.name + "'s focuses: " + fl.join(", ") : ""; $("#rFocusList").hidden = !fl.length;
   const po = $("#rPO"); if(po){ const ok = c && c.kind === "pc" && c.det > 0; po.disabled = !ok; if(!ok) po.checked = false; }
 }
 function traitMod(){ return [...document.querySelectorAll("#rTraits select")].reduce((a, el) => a + (parseInt(el.value, 10) || 0) * (parseInt(el.dataset.pot, 10) || 1), 0); }
@@ -52,7 +53,7 @@ function rollInput(ev){
   const id = ev && ev.target ? ev.target.id : "";
   if(["rWho","rAttr","rDept","rShip","rSys","rSDept"].includes(id)) rollFill();
   const s = rollSetup(), c = rollWho(), need = c && !isShip(c) && (!$("#rAttr").value || !$("#rDept").value);
-  $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : "Roll"; $("#rGo").hidden = roll.applied && !s.manual; $("#rGo").disabled = need;
+  $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : "Roll"; $("#rGo").hidden = roll.applied; $("#rForm").hidden = roll.applied; $("#rGo").disabled = need;
   if(need){ $("#rCost").textContent = "Choose an attribute and a department for " + c.name + " to roll."; return; }
   let t = s.n + " dice against target " + s.target + (s.tmod ? ", Difficulty " + s.diff + " after traits" : "") + ". ";
   if(s.cost) t += s.side === "gm" ? "Costs " + s.cost + " Threat" + (state.threat < s.cost ? " (you only have " + state.threat + ")." : ".") : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".");

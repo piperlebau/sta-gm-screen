@@ -30,6 +30,7 @@ function connect(){
   if(es) es.close();
   es = new EventSource("api/events?char=" + encodeURIComponent(myId) + "&cid=" + cid);
   es.addEventListener("answer", ev => { try { const d = JSON.parse(ev.data); if(d && d.kind === "pc") pcAnswer(d); else showAnswer(d); } catch(e) {} });
+  es.addEventListener("push", ev => { try { onPush(JSON.parse(ev.data)); } catch(e) {} });
   es.addEventListener("state", ev => { try { pub = JSON.parse(ev.data); draw(); } catch(e) {} });
   es.onopen = () => conn(""); es.onerror = () => conn("Reconnecting to the GM screen.");
 }
@@ -81,29 +82,33 @@ $("#me").addEventListener("click", ev => {
 function openDlg(title, html){ $("#dlgTitle").textContent = title; $("#dlgBody").innerHTML = html; $("#dlgOk").hidden = true; $("#dlgCancel").textContent = "Close"; if(!$("#dlg").open) $("#dlg").showModal(); }
 $("#dlgForm").addEventListener("submit", ev => ev.preventDefault());
 $("#dlgCancel").onclick = () => $("#dlg").close();
-function openRoll(){
-  const c = pub.me; roll = {applied: false, dice: [], mom: 0};
+function openRoll(call){
+  const c = pub.me; roll = {applied: false, dice: [], mom: 0, call: call || null};
+  const fsel = list(c.focuses).length ? '<label for="rFocusSel">Focus</label><select id="rFocusSel"><option value="">No focus applies</option>'+c.focuses.map(f => '<option'+(call && call.focus === f ? " selected" : "")+'>'+esc(f)+'</option>').join("")+'</select><p class="sub" style="margin:4px 0 0">A focus applies when it fits what you are doing. Dice at or under your department rating then count twice.</p><input id="rFocus" type="checkbox" hidden>' : '';
   const opt = arr => '<option value="">Choose</option>' + arr.map(x => '<option value="'+x+'">'+cap(x)+' '+((c.attributes||{})[x] ?? (c.departments||{})[x] ?? 0)+'</option>').join("");
   const chk = (id, label, on, dis) => '<label class="chk"><input id="'+id+'" type="checkbox"'+(on ? " checked" : "")+(dis ? " disabled" : "")+'> '+label+'</label>';
-  openDlg("Roll for " + c.name,
-    '<div class="two"><span><label for="rAttr">Attribute</label><select id="rAttr">'+opt(ATTR)+'</select></span><span><label for="rDept">Department</label><select id="rDept">'+opt(DEPT)+'</select></span></div>' +
-    chk("rFocus","A focus applies", false) + '<div class="two"><span>'+field("rDiff","Difficulty (ask the GM)",1,0,9)+'</span><span>'+field("rBuy","Extra dice bought",0,0,3)+'</span></div>' +
+  openDlg(call ? "The GM asks for a roll" : "Roll for " + c.name,
+    (call ? '<p class="out">'+(call.what ? esc(call.what)+': ' : '')+cap(call.attr)+' + '+cap(call.dept)+', Difficulty '+call.diff+(call.focus ? ', using your '+esc(call.focus)+' focus' : '')+'.</p><p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>' : '<p class="sub">Not sure which attribute and department? Ask the GM what to roll.</p>') +
+    '<div id="rForm"><div class="two"><span><label for="rAttr">Attribute</label><select id="rAttr">'+opt(ATTR)+'</select></span><span><label for="rDept">Department</label><select id="rDept">'+opt(DEPT)+'</select></span></div>' +
+    (fsel || chk("rFocus","A focus applies", false)) + '<div class="two"><span>'+field("rDiff","Difficulty (ask the GM)",1,0,9)+'</span><span>'+field("rBuy","Extra dice bought",0,0,3)+'</span></div>' +
     chk("rUseM","Pay with Momentum first, then add Threat", true) +
     '<details id="rMore"><summary>More options: Determination, talents, complication range</summary><div class="two"><span>'+field("rFree","Free dice from talents",0,0,3)+'</span><span>'+field("rRange","Complication range",1,1,5)+'</span></div>' +
     chk("rPO","Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0)) + '</details>' +
     '<label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option><option value="manual">I will type in what I rolled</option></select>' +
     '<div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20"></div>' +
-    '<p id="rCost" class="sub"></p><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button></div><div id="rResult" aria-live="polite"></div>');
+    '<p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button></div>');
+  if(call){ $("#rAttr").value = call.attr; $("#rDept").value = call.dept; $("#rDiff").value = call.diff; if(call.focus && !$("#rFocusSel")) $("#rFocus").checked = true; }
   $("#dlgBody").oninput = rollInfo; rollInfo();
 }
+const focusOn = () => $("#rFocusSel") ? !!$("#rFocusSel").value : $("#rFocus").checked;
 function setup(){
   const c = pub.me, buy = clamp(num("rBuy",0),0,3), cost = BUY[buy], useM = $("#rUseM").checked ? Math.min(pub.momentum, cost) : 0;
   return {n: Math.min(5, 2 + buy + clamp(num("rFree",0),0,3)), cost, useM, addT: cost - useM, target: ((c.attributes||{})[$("#rAttr").value] || 0) + ((c.departments||{})[$("#rDept").value] || 0), dept: (c.departments||{})[$("#rDept").value] || 0,
-    focus: $("#rFocus").checked, diff: Math.max(0, num("rDiff",1)), range: clamp(num("rRange",1),1,5), manual: $("#rMode").value === "manual", po: $("#rPO").checked && !$("#rPO").disabled};
+    focus: focusOn(), diff: Math.max(0, num("rDiff",1)), range: clamp(num("rRange",1),1,5), manual: $("#rMode").value === "manual", po: $("#rPO").checked && !$("#rPO").disabled};
 }
 function rollInfo(){
   const s = setup(), need = !$("#rAttr").value || !$("#rDept").value;
-  $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : "Roll"; $("#rGo").hidden = roll.applied && !s.manual; $("#rNew").hidden = !roll.applied; $("#rGo").disabled = need;
+  $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : "Roll"; $("#rGo").hidden = roll.applied; $("#rForm").hidden = roll.applied; $("#rNew").hidden = !roll.applied; $("#rGo").disabled = need;
   if(need){ $("#rCost").textContent = "Choose an attribute and a department to roll."; return; }
   $("#rCost").textContent = s.n + " dice against target " + s.target + ". " + (roll.applied ? "Costs for this roll are already paid." : s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
 }
@@ -121,7 +126,7 @@ $("#dlgBody").addEventListener("click", async ev => {
     $("#rResult").innerHTML = '<div class="dice">'+dice.map(v => { const sc = scoreDie(v, s.target, s.dept, s.focus); return '<span class="die'+(sc === 2 ? " crit" : sc === 1 ? " hit" : "")+(comp(v) ? " comp" : "")+'" style="display:inline-flex;align-items:center;justify-content:center">'+v+'</span>'; }).join("")+'</div><p class="out">'+line+'</p>' +
       (comps ? '<p class="alert">'+comps+(comps === 1 ? " complication" : " complications")+'. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for '+(comps*2)+' Threat</button></p>' : '') +
       (mom ? '<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="'+mom+'" value="'+mom+'"><button type="button" class="btn pri" data-r="bank">Save to pool</button></div>' : '');
-    send({t: "result", text: pub.me.name + " rolled " + dice.join(", ") + " (" + cap($("#rAttr").value) + " + " + cap($("#rDept").value) + ", target " + s.target + "): " + line + (comps ? " " + comps + " complication" + (comps === 1 ? "." : "s.") : "")});
+    send({t: "result", text: pub.me.name + " rolled " + dice.join(", ") + " (" + cap($("#rAttr").value) + " + " + cap($("#rDept").value) + (s.focus && $("#rFocusSel") ? ", focus " + $("#rFocusSel").value : "") + ", target " + s.target + "): " + line + (comps ? " " + comps + " complication" + (comps === 1 ? "." : "s.") : "")});
     rollInfo(); return;
   }
   if(a === "bank"){ const n = clamp(num("rBank", roll.mom), 0, roll.mom); b.disabled = true; if(await send({t: "bank", n})) b.textContent = n + " sent to the pool"; return; }
@@ -195,5 +200,38 @@ function pcAnswer(d){
   if(d.ok && d.id){ myId = d.id; try { localStorage.setItem("sta.me", myId); } catch(e) {} connect(); conn(d.name ? d.name + " is in the game." : "Your character is in the game."); }
   else { draw(); conn("The GM did not add " + (d.name || "your character") + ". Talk to them, then try again."); }
 }
+// ---- messages pushed from the GM screen
+let hitShown = "";
+function onPush(d){
+  if(!d || !pub || !pub.me) return;
+  if(d.kind === "call"){ if(roll && roll.applied === false && $("#dlg").open) $("#dlg").close(); openRoll(d); return; }
+  if(d.kind === "note") return noteBar(d.text);
+  if(d.kind === "hitdone"){ if(hitShown === d.hid && $("#dlg").open) $("#dlg").close(); hitShown = ""; return; }
+  if(d.kind === "hit"){
+    hitShown = d.hid;
+    openDlg("You are hit", '<p class="out">'+(d.from ? esc(d.from)+'. ' : '')+'Severity '+esc(d.sev)+' ('+esc(d.type)+').</p>' +
+      '<p class="sub">Choose how your character takes it. Avoiding uses Stress, which you recover by resting. Taking the Injury puts you out of the action.</p>' + (d.note ? '<p class="alert">'+esc(d.note)+'</p>' : '') +
+      '<div class="trkBtns" style="flex-direction:column;align-items:stretch">'+(d.avoid ? '<button type="button" class="btn pri" data-hit="avoid">'+esc(d.avoid)+'</button>' : '')+'<button type="button" class="btn" data-hit="take">'+esc(d.take)+'</button></div>');
+    $("#dlgBody").dataset.hid = d.hid;
+  }
+}
+$("#dlgBody").addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-hit]"); if(!b) return;
+  b.disabled = true; const ok = await send({t: "hitans", hid: $("#dlgBody").dataset.hid, choice: b.dataset.hit});
+  if(ok){ hitShown = ""; $("#dlg").close(); } else b.disabled = false;
+});
+function noteBar(text){
+  let n = $("#pNoteBar");
+  if(!n){ n = document.createElement("div"); n.id = "pNoteBar"; n.setAttribute("role", "status"); $("#mePanel").before(n); }
+  n.innerHTML = '<span>'+esc(text)+'</span><button type="button" class="sm" aria-label="Dismiss">×</button>'; n.hidden = false;
+  n.querySelector("button").onclick = () => { n.hidden = true; };
+}
+// what the pools mean, for players
+const POOLTXT = {m: ["Momentum", "The crew's shared pool, up to 6. You earn it with extra successes on a roll, and spend it to buy dice or do more. Ask the GM when you want to spend some.", "momentum-spends"], t: ["Threat", "The GM's pool. It grows when the crew takes risks or pays with it, and the GM spends it to make trouble for you.", "threat-spends"]};
+function poolInfo(k){
+  const [name, text, id] = POOLTXT[k], e = (typeof byId !== "undefined" && byId[id]) || DATA.find(x => x.id === id);
+  openDlg(name, '<p>'+text+'</p>' + (e && e.table ? '<h3 class="rgroup" style="padding-left:0">'+esc(e.title)+'</h3>'+e.table.rows.map(r => '<p class="sb"><b>'+esc(r[0])+'</b> <span class="sub">'+esc(r[1])+'</span><br><span class="sub">'+esc(r[2] || "")+'</span></p>').join("") : ''));
+}
+$("#mInfo").onclick = () => poolInfo("m"); $("#tInfo").onclick = () => poolInfo("t");
 document.body.classList.add("rv");
 connect();

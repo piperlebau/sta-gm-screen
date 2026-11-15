@@ -33,6 +33,11 @@ try:
     check("player stream has no GM notes, tracks, NPC details, or other sheets", "SECRET" not in mine and '"daring":99' not in mine and '"control":77' not in mine)
     check("player stream has the players' ship with shields and breaches", "USS Ours" in mine and '"shields":11' in mine and '"engines":1' in mine)
     check("player stream has no NPC ship details or ship notes", '"weapons":99' not in mine and "SECRET" not in mine)
+    def post(path, host, data):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"http://{host}:{port}{path}", data=json.dumps(data).encode(), headers={"Content-Type": "application/json"}, method="POST"), timeout=5) as r: return r.status
+        except urllib.error.HTTPError as e: return e.code
+    check("player cannot push messages to other phones", post("/api/push", ip, {"charId": "pc2", "kind": "note", "text": "x"}) == 403)
     anon = sse("/api/events?char=n1&cid=y")
     check("claiming an NPC id reveals nothing", "SECRET" not in anon and '"daring":99' not in anon)
 finally:

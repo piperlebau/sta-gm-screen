@@ -229,6 +229,10 @@ dialog .trkBtns{margin-top:14px}
 #rMore{margin:12px 0 4px;border-top:1px solid var(--line);padding-top:8px}
 #rMore summary{cursor:pointer;color:var(--sky);padding:6px 0;min-height:32px}
 #roster .chip.ab,#roster2 .chip.ab{background:transparent;border:1px solid var(--lilac);color:var(--lilac);cursor:pointer}
+.plbl{background:none;border:0;color:inherit;font:inherit;padding:4px 2px;cursor:pointer;text-decoration:underline dotted var(--dim);text-underline-offset:4px}
+.spRow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+#pNoteBar{background:#4A3320;color:#FFE2C2;border-radius:10px;padding:10px 14px;margin:0 0 12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+[data-hit]{white-space:normal!important;height:auto!important;min-height:44px;text-align:left;padding:10px 14px!important;line-height:1.3}
 #rGo:disabled{opacity:.45;cursor:not-allowed}
 #dlg{width:min(560px,calc(100% - 24px))}
 .srcs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
@@ -273,8 +277,8 @@ dialog .trkBtns{margin-top:14px}
 <button class="btn" id="askBtn">Ask</button>
 <button class="btn pri" id="rollBtn">Roll</button>
 <div class="grow"></div>
-<div class="pool"><span>Momentum</span><span class="pips" id="pips" aria-live="polite"></span><button class="rnd" id="mDown" aria-label="Spend 1 Momentum">−</button><button class="rnd" id="mUp" aria-label="Add 1 Momentum">+</button></div>
-<div class="pool"><span>Threat</span><span id="threatN" aria-live="polite">0</span><button class="rnd" id="tDown" aria-label="Spend 1 Threat">−</button><button class="rnd" id="tUp" aria-label="Add 1 Threat">+</button></div>
+<div class="pool"><button type="button" class="plbl" id="mInfo" aria-label="Momentum: what it is and how to spend it">Momentum</button><span class="pips" id="pips" aria-live="polite"></span><button class="rnd" id="mDown" aria-label="Spend 1 Momentum">−</button><button class="rnd" id="mUp" aria-label="Add 1 Momentum">+</button></div>
+<div class="pool"><button type="button" class="plbl" id="tInfo" aria-label="Threat: what it is and how to spend it">Threat</button><span id="threatN" aria-live="polite">0</span><button class="rnd" id="tDown" aria-label="Spend 1 Threat">−</button><button class="rnd" id="tUp" aria-label="Add 1 Threat">+</button></div>
 </div>
 <div id="mid">
 <div id="content" tabindex="-1"><div id="cols"></div></div>

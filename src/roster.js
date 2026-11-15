@@ -31,7 +31,7 @@ function cardHtml(c){
     '<div class="chips">'+(c.defeated?'<span class="chip bad">Defeated</span>':'')+(fat?'<span class="chip bad">Fatigued</span>':'')+(c.kind==="notable"&&c.avoided?'<span class="chip">Avoid used this scene</span>':'') +
     c.injuries.map((j,i) => '<button class="chip bad" data-c="inj'+i+'" aria-label="Remove injury '+esc(j.name)+'">'+esc(j.name)+' ('+esc(j.type)+' '+esc(j.sev)+') ×</button>').join("")+'</div>' +
     (list(c.special).length ? '<div class="chips abil">'+c.special.map((x,i) => '<button class="chip ab" data-c="ab'+i+'" title="'+esc(x.text || "")+'">'+esc(x.name)+'</button>').join("")+'</div>' : '') +
-    '<div class="cardBtns"><button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Take a hit</button>'+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+(c.defeated?'<button class="btn" data-c="revive">Back up</button>':'')+'</div></div>';
+    '<div class="cardBtns">'+(local && c.kind === "pc" ? '<button class="btn pri" data-c="call">Call for a roll</button>' : '')+'<button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Take a hit</button>'+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+(c.defeated?'<button class="btn" data-c="revive">Back up</button>':'')+'</div></div>';
 }
 function renderRoster(){
   const here = state.chars.filter(c => c.sceneId === cur().id), away = state.chars.filter(c => c.sceneId !== cur().id);
@@ -50,6 +50,7 @@ function renderRoster(){
   if(a === "open") return openSheet(c);
   if(/^ab\d+$/.test(a)){ const x = list(c.special)[+a.slice(2)]; if(x){ openDlg(x.name, '<p class="meta">'+esc(c.name)+', special ability</p><p>'+esc(x.text || "")+'</p>', "", null); $("#dlgCancel").textContent = "Close"; } return; }
   if(a === "hit") return hitDlg(c);
+  if(a === "call") return callRoll(c);
   if(a === "attack") return attackDlg(c);
   if(a === "roll") return openRoll(c);
   if(a === "move") return moveDlg(c);
@@ -72,6 +73,7 @@ function moveDlg(c){
 // taking a hit
 let hitChar = null;
 function hitDlg(c){
+  hitFrom = "";
   hitChar = c;
   openDlg("Hit on " + c.name,
     field("hSev","Severity of the attack or hazard",3,1,9) +
@@ -87,6 +89,7 @@ function hitDlg(c){
         else if(c.stress + sev <= c.stressMax) o = '<button type="button" class="btn pri" data-h="avoid">Avoid: mark '+sev+' Stress</button>';
         else o = '<button type="button" class="btn pri" data-h="avoid">Avoid: fill the Stress track and take a complication</button>';
         o += take;
+        if(local && c.kind === "pc") o += '<button type="button" class="btn" data-h="ask">Let the player choose</button>';
       } else if(usesThreat(c)){
         if(c.kind === "notable" && c.avoided) note = " Already avoided once this scene.";
         else if(c.pthreat + state.threat >= sev) o = '<button type="button" class="btn pri" data-h="avoid">Avoid: spend '+sev+' Threat ('+Math.min(c.pthreat, sev)+' Personal, '+Math.max(0, sev - c.pthreat)+' from the pool)</button>';
@@ -100,13 +103,21 @@ function hitDlg(c){
 $("#dlgBody").addEventListener("click", ev => {
   const b = ev.target.closest("[data-h]"); if(!b || !hitChar) return;
   const c = hitChar, sev = Math.max(1, num("hSev",3) - (c.protection||0)), type = $("#hType").value, a = b.dataset.h;
+  if(a === "ask") return askHit(c, {sev, type, name: $("#hName").value.trim()});
+  applyHit(c, {sev, type, name: $("#hName").value.trim()}, a);
+});
+function applyHit(c, h, a){
+  const {sev, type} = h; hitAskClear(c);
   if(a === "avoid"){
     if(isCrew(c)){ if(c.stress + sev > c.stressMax) cur().note = c.name + " filled the Stress track: give them a complication."; c.stress = clamp(c.stress + sev, 0, c.stressMax); }
     else { const p = Math.min(c.pthreat, sev); c.pthreat -= p; state.threat = Math.max(0, state.threat - (sev - p)); c.avoided = true; }
-  } else if(a === "take"){ c.injuries.push({name: $("#hName").value.trim() || type + " injury", type, sev}); c.defeated = true; }
+  } else if(a === "take"){ c.injuries.push({name: h.name || type + " injury", type, sev}); c.defeated = true; }
   else if(a === "down"){ c.defeated = true; c.injuries.push({name: type === "Deadly" ? "Killed" : "Unconscious", type, sev}); }
-  hitChar = null; closeDlg(); save(); pools(); renderRoster(); renderScene();
-});
+  else return;
+  if(isCrew(c)) notifyHit(c, h, a);
+  if(hitChar === c){ hitChar = null; closeDlg(); }
+  hitFrom = ""; save(); pools(); renderRoster(); renderScene();
+}
 // sheet
 let sheetChar = null;
 function openSheet(c){

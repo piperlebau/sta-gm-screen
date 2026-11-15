@@ -46,7 +46,7 @@ $("#dlgBody").addEventListener("click", ev => {
     $("#kOS").value = s; $("#kOR").textContent = T.name + " rolled " + d.join(" and ") + " against " + tn + " (" + cap(at) + " + Security, no focus assumed): " + s + (s === 1 ? " success." : " successes.");
     addLog(T.name + " defended: rolled " + d.join(", ") + ", " + s + (s === 1 ? " success." : " successes."), cur().id); attackInput(); return;
   }
-  atk = {targetId: T.id, weapon: w, deadly: $("#kI").value === "Deadly", melee: m, opposed: $("#kO").checked, sevAdded: 0, warned: false};
+  atk = {targetId: T.id, by: A.name, weapon: w, deadly: $("#kI").value === "Deadly", melee: m, opposed: $("#kO").checked, sevAdded: 0, warned: false};
   const diff = atk.opposed ? Math.max(0, num("kOS", 1)) : (m ? 1 : 2);
   closeDlg(); openRoll(A);
   roll.attack = atk; $("#rAttr").value = m ? "daring" : "control"; $("#rDept").value = "security"; $("#rDiff").value = diff;
@@ -70,7 +70,7 @@ $("#dlgBody").addEventListener("click", ev => {
   if(left > 0 && !banked && !a.warned){ a.warned = true; $("#kWarn").textContent = left + " Momentum would be left over. Save it or spend it first, or tap Apply again to drop it."; return; }
   const sev = (+a.weapon.severity || 1) + add, w = a.weapon;
   addLog(roll.logText.replace(/\.$/, "") + ", hitting " + T.name + " with " + w.name + " at severity " + sev + ".", cur().id, roll.logId);
-  roll = null; hitDlg(T);
+  roll = null; hitDlg(T); hitFrom = (a.by || "") + " hit you with " + w.name.replace(/\s*\(.*\)$/, "");
   $("#hSev").value = sev; $("#hType").value = a.deadly ? "Deadly" : "Stun"; $("#hName").value = (a.deadly ? "" : "Stunned by ") + w.name.replace(/\s*\(.*\)$/, "") + (a.deadly ? " wound" : "");
   if($("#dlgBody").oninput) $("#dlgBody").oninput();
 });

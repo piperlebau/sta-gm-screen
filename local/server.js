@@ -120,6 +120,12 @@ const server = http.createServer(async (req, res) => {
       for (const pl of players) if (pl.cid && pl.cid === b.cid) { sse(pl.res, "answer", b); sent++; }
       return json(res, 200, {sent});
     }
+    if (p === "/api/push" && req.method === "POST") {
+      if (!gm) return json(res, 403, {error: "gm only"});
+      const b = await body(req, 2e4); let sent = 0;
+      for (const pl of players) if (b && b.charId && pl.char === b.charId) { sse(pl.res, "push", b); sent++; }
+      return json(res, 200, {sent});
+    }
     if (p === "/api/sample" && req.method === "POST") {
       if (!gm) return json(res, 403, {error: "gm only"}); if (!API_KEY && !LLM_MODEL && !USE_CLAUDE) return json(res, 501, {error: "no model set up"});
       const b = await body(req, 4e5);

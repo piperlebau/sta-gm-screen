@@ -16,7 +16,7 @@ setTimeout(() => { ["core", "species"].forEach(k => getTextCached(k).catch(() =>
       if(d && d.v === 1 && (d.updated||0) > (state.updated||0)){ state = Object.assign(blank(), JSON.parse(JSON.stringify(d))); try { localStorage.setItem("sta.state", JSON.stringify(state)); } catch(e) {} adopt(); }
       else if((state.updated||0) > ((d && d.updated)||0)){ dbDirty = true; flush(); }
     } else if(state.updated){ dbDirty = true; flush(); }
-    saveMode = "cloud"; setSaveNote(); renderReqs();
+    saveMode = "cloud"; setSaveNote(); renderReqs(); renderRoster();
   } catch(e) { saveMode = "device"; setSaveNote(); }
 })();
 
@@ -32,6 +32,7 @@ function applyAction(a){
   else if(a.t === "ask"){ playerAsk(a); return; }
   else if(a.t === "newpc"){ playerNewPc(a); return; }
   else if(a.t === "editpc"){ playerEditPc(a, c); return; }
+  else if(a.t === "hitans"){ playerHitAnswer(a, c); return; }
   else if(a.t === "result"){ const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur(); addLog(String(a.text || ""), sc.id); return; }
   else return;
   save(); pools(); renderRoster(); renderScene();
