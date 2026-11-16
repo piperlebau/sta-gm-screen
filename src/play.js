@@ -39,8 +39,9 @@ $("#dlgBody").addEventListener("click", ev => {
   if(spend && c.det < 1){ m.textContent = c.name + " has no Determination to spend."; m.className = "alert"; return; }
   if(!spend && c.det >= 3){ m.textContent = c.name + " already has 3, the most anyone can hold."; m.className = "alert"; return; }
   c.det += spend ? -1 : 1;
-  const text = c.name + (spend ? " spent Determination on “" + which + "”: " + $("#vHow").value : " gained Determination from “" + which + "”") + ". Now " + c.det + " of 3.";
+  const how = $("#vHow").value, text = c.name + (spend ? " spent Determination on “" + which + "”: " + how : " gained Determination from “" + which + "”") + ". Now " + c.det + " of 3.";
   addLog(text, c.sceneId); notifyChar(c, text); save(); renderRoster(); closeDlg();
+  if(spend && /inspiration/i.test(how)) pushTo(c, {kind: "reroll"});
 });
 
 // Keeping the initiative (Core p. 260 Momentum table: 2, Immediate; not again until an opponent has acted)
@@ -96,4 +97,34 @@ $("#spendBar").addEventListener("click", ev => {
   state.lastSpend = null; save(); pools(); renderSpend();
 });
 
-{ const rs = renderScene; renderScene = function(){ rs(); renderDirs(); renderInit(); renderSpend(); }; }
+// Hits players land from their phones: the GM resolves the NPC side
+function playerAttackHit(a, c){
+  const T = state.chars.find(x => x.id === a.targetId);
+  if(!c || !T || isCrew(T) || T.sceneId !== c.sceneId) return;
+  const w = String(a.weapon || "a weapon").slice(0, 60), sev = clamp(parseInt(a.sev, 10) || 1, 1, 20), deadly = !!a.deadly;
+  state.pendingHits = (state.pendingHits || []).concat({id: uid(), by: c.name, targetId: T.id, weapon: w, sev, deadly}).slice(-8);
+  addLog(c.name + " hit " + T.name + " with " + w + " at severity " + sev + " (" + (deadly ? "Deadly" : "Stun") + ").", c.sceneId);
+  save(); renderHits();
+}
+function renderHits(){
+  const hs = (state.pendingHits || []).filter(h => state.chars.some(x => x.id === h.targetId));
+  $("#hitRow").hidden = !hs.length;
+  $("#hitBar").innerHTML = hs.map(h => { const T = state.chars.find(x => x.id === h.targetId); return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0"><span>'+esc(h.by)+' hit '+esc(T.name)+': '+esc(h.weapon)+', '+(h.deadly ? "Deadly" : "Stun")+' '+h.sev+'.</span><button class="btn pri" data-ph="go" data-id="'+h.id+'">Resolve</button><button class="btn" data-ph="no" data-id="'+h.id+'">Ignore</button></div>'; }).join("");
+}
+$("#hitBar").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-ph]"); if(!b) return;
+  const h = (state.pendingHits || []).find(x => x.id === b.dataset.id); if(!h) return;
+  state.pendingHits = state.pendingHits.filter(x => x !== h); save(); renderHits();
+  if(b.dataset.ph !== "go") return;
+  const T = state.chars.find(x => x.id === h.targetId); if(!T) return;
+  hitDlg(T); $("#hSev").value = h.sev; $("#hType").value = h.deadly ? "Deadly" : "Stun"; $("#hName").value = (h.deadly ? "" : "Stunned by ") + h.weapon + (h.deadly ? " wound" : "");
+  if($("#dlgBody").oninput) $("#dlgBody").oninput();
+});
+// Determination spent from a phone
+function playerDet(a, c){
+  if(!c || c.kind !== "pc" || c.det < 1) return;
+  c.det -= 1; const v = String(a.value || "").slice(0, 160), how = String(a.how || "Moment of inspiration").slice(0, 60);
+  addLog(c.name + " spent Determination" + (v ? " on \u201c" + v + "\u201d" : "") + ": " + how + ". Now " + c.det + " of 3.", c.sceneId);
+  save(); renderRoster();
+}
+{ const rs = renderScene; renderScene = function(){ rs(); renderDirs(); renderInit(); renderSpend(); renderHits(); }; }

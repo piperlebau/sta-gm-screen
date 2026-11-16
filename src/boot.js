@@ -34,6 +34,8 @@ function applyAction(a){
   else if(a.t === "editpc"){ playerEditPc(a, c); return; }
   else if(a.t === "hitans"){ playerHitAnswer(a, c); return; }
   else if(a.t === "spend"){ playerSpend(a, c); return; }
+  else if(a.t === "atkhit"){ playerAttackHit(a, c); return; }
+  else if(a.t === "detspend"){ playerDet(a, c); return; }
   else if(a.t === "result"){ const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur(); addLog(String(a.text || ""), sc.id); return; }
   else return;
   save(); pools(); renderRoster(); renderScene();

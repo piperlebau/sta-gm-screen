@@ -231,6 +231,7 @@ dialog .trkBtns{margin-top:14px}
 #rMore summary{cursor:pointer;color:var(--sky);padding:6px 0;min-height:32px}
 #roster .chip.ab,#roster2 .chip.ab{background:transparent;border:1px solid var(--lilac);color:var(--lilac);cursor:pointer}
 .plbl{background:none;border:0;color:inherit;font:inherit;padding:4px 2px;cursor:pointer;text-decoration:underline dotted var(--dim);text-underline-offset:4px}
+.spEach{width:56px;margin-right:6px}
 .spRow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 #pNoteBar{background:#4A3320;color:#FFE2C2;border-radius:10px;padding:10px 14px;margin:0 0 12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
 [data-hit]{white-space:normal!important;height:auto!important;min-height:44px;text-align:left;padding:10px 14px!important;line-height:1.3}
@@ -244,6 +245,8 @@ body.play #side,body.play #sceneBar,body.play #barOpen{display:none!important}
 .ticks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .tick{min-width:44px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .tick.down{background:#4A2028;border-color:#8A3A48;text-decoration:line-through;color:var(--dim)}
+.die.pick{border:2px dashed var(--sky);background:transparent;color:inherit;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.die.pick.on{background:var(--sky);color:#1D2740;border-style:solid}
 #rGo:disabled{opacity:.45;cursor:not-allowed}
 #dlg{width:min(560px,calc(100% - 24px))}
 .srcs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
@@ -315,6 +318,7 @@ body.play #side,body.play #sceneBar,body.play #barOpen{display:none!important}
 <div class="srow" id="initRow" hidden><span class="rl">Next turn</span><div id="initBar"></div></div>
 <div class="srow"><span class="rl">Directives</span><div id="dirs"></div><form id="dirForm"><label class="sr" for="dirIn">New Directive</label><input id="dirIn" type="text" maxlength="120" placeholder="Add a Directive"><button class="btn">Add</button></form></div>
 <p class="hint" id="dirHint">Directives are the mission's standing orders, like the Prime Directive. Players can use them like their own values to spend Determination. Players see them on their phones. Core p. 262.</p>
+<div class="srow" id="hitRow" hidden><span class="rl">Hits to resolve</span><div id="hitBar"></div></div>
 <div class="srow" id="spendRow" hidden><span class="rl">Player spend</span><div id="spendBar"></div></div>
 <div class="srow"><span class="rl">Rolls</span><div id="logRow"></div></div>
 <div class="srow"><span class="rl">Tracks</span><button class="btn" id="addTrack">Add a track or challenge</button><div id="tracks"></div></div>

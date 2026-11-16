@@ -20,6 +20,10 @@ function statBlockHtml(o){
 function stepper(label, val, max, key){
   return '<div class="stp"><span>'+label+' <b>'+val+(max != null ? ' / '+max : '')+'</b></span><button class="sm" data-c="'+key+'-" aria-label="Lower '+label+'">−</button><button class="sm" data-c="'+key+'+" aria-label="Raise '+label+'">+</button></div>';
 }
+function openNpcPicker(){
+  document.body.classList.remove("rv"); $("#q").value = ""; tokens = []; section = "npcs"; location.hash = "npcs"; render();
+  if(document.body.classList.contains("play")) $("#mid").scrollIntoView({block: "start"});
+}
 // Minor NPCs from the same rulebook entry share one card with a tick per member
 function groupCards(arr){
   const seen = new Set(); let h = "";
@@ -153,13 +157,13 @@ function fromNpc(n, name){
 }
 function openNpc(e){
   showDrawer(e.title, '<p class="meta">'+esc(e.group)+', <strong>'+esc(e.cost||"")+'</strong></p><p>'+esc(e.summary)+'</p>'+statBlockHtml(e.npc) +
-    '<div class="addRow"><label for="npcCount">How many</label><input id="npcCount" type="number" inputmode="numeric" value="1" min="1" max="8"><button class="btn pri" data-s="add" data-npc="'+esc(e.id)+'">Add to roster</button></div><p class="sub" id="addMsg" aria-live="polite"></p>',
+    '<div class="addRow"><label for="npcCount">How many</label><input id="npcCount" type="number" inputmode="numeric" value="'+(typeof npcPickCount !== "undefined" && npcPickCount ? npcPickCount : 1)+'" min="1" max="8"><button class="btn pri" data-s="add" data-npc="'+esc(e.id)+'">Add to roster</button></div><p class="sub" id="addMsg" aria-live="polite"></p>',
     "Core Rulebook, page " + e.page);
 }
 $("#dbody").addEventListener("click", ev => {
   const b = ev.target.closest("[data-s]"); if(!b) return; const a = b.dataset.s;
   if(a === "add"){
-    const e = byId[b.dataset.npc]; if(!e) return; const n = clamp(num("npcCount",1), 1, 8);
+    const e = byId[b.dataset.npc]; if(!e) return; const n = clamp(num("npcCount",1), 1, 8); npcPickCount = 0;
     const have = state.chars.filter(c => c.src === e.npc.id).length;
     for(let i = 0; i < n; i++) state.chars.push(fromNpc(e.npc, (n > 1 || have) ? e.title + " " + (have + i + 1) : e.title));
     save(); renderRoster(); $("#addMsg").textContent = "Added " + n + " to the roster.";
@@ -210,7 +214,7 @@ $("#addChar").onclick = () => {
   openDlg("Add to roster", '<label for="aKind">What are you adding?</label><select id="aKind"><option value="pc">Player character</option><option value="support">Supporting character</option><option value="book">NPC or starship from the rulebook</option><option value="ship">Custom starship</option><option value="gen">Generate an NPC from a description</option><option value="minor">Custom Minor NPC</option><option value="notable">Custom Notable NPC</option><option value="major">Custom Major NPC</option></select><p class="sub">Rulebook NPCs open the NPC list. Pick one and choose Add to roster.</p>',
     "Continue", () => {
       const k = $("#aKind").value;
-      if(k === "book"){ document.body.classList.remove("rv"); $("#q").value = ""; tokens = []; section = "npcs"; location.hash = "npcs"; render(); }
+      if(k === "book") openNpcPicker();
       else if(k === "ship") setTimeout(() => editShip(null), 0);
       else if(k === "gen") setTimeout(genDlg, 0);
       else setTimeout(() => editChar(null, k), 0);

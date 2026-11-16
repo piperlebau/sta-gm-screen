@@ -5,7 +5,8 @@ function cleanSheet(x){
   const int = (v, lo, hi, d) => { const n = parseInt(v, 10); return isNaN(n) ? d : clamp(n, lo, hi); };
   const attributes = {}, departments = {}, a = x.attributes || {}, d = x.departments || {};
   ATTR.forEach(k => attributes[k] = int(a[k], 6, 13, 8)); DEPT.forEach(k => departments[k] = int(d[k], 0, 5, 1));
-  return {name: str(x.name, 60) || "Unnamed", species: str(x.species, 60), attributes, departments, stressMax: int(x.stressMax, 0, 20, attributes.fitness),
+  const wt = WEAPONS(), attacks = (Array.isArray(x.weapons) ? x.weapons : []).slice(0, 6).map(n => wt.find(w => w.name === String(n))).filter(Boolean);
+  return {name: str(x.name, 60) || "Unnamed", species: str(x.species, 60), attributes, departments, stressMax: int(x.stressMax, 0, 20, attributes.fitness), attacks,
     focuses: arr(x.focuses, 8, 40), values: arr(x.values, 6, 160), traits: arr(x.traits, 6, 60), notes: str(x.notes, 2000)};
 }
 function pcFromSheet(s){

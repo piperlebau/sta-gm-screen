@@ -54,7 +54,7 @@ function draw(){
   $("#me").innerHTML = '<div class="card"><div class="cardTop"><b style="font-size:18px">'+esc(c.name)+'</b>'+(c.protection ? '<span class="sub">Protection '+c.protection+'</span>' : '')+'</div>' +
     (c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : '') + (c.kind === "pc" ? step("Determination", c.det, 3, "det") : '') +
     '<div class="chips">'+(c.defeated ? '<span class="chip bad">Defeated</span>' : '')+(fat ? '<span class="chip bad">Fatigued</span>' : '')+list(c.injuries).map(j => '<span class="chip bad">'+esc(j.name)+' ('+esc(j.type)+' '+esc(j.sev)+')</span>').join("")+'</div>' +
-    '<div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="edit">Edit my character</button></div>' +
+    '<div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="attack">Attack</button><button class="btn" data-pa="edit">Edit my character</button></div>' +
     '<p class="hint">You can change your own Stress and Determination with the buttons, roll, and edit your sheet. The GM sees every change. Momentum and Threat are shared: tap their names to see what they do.</p>' +
     '<label for="pStation" class="sub" style="margin-top:6px">Bridge station, for the My turn list</label><select id="pStation" class="pSel">'+STATIONS.map(s => '<option value="'+s[0]+'"'+(s[0] === myStation ? " selected" : "")+'>'+s[1]+'</option>').join("")+'</select>' +
     '<h3 class="rgroup" style="padding-left:0">Attributes</h3>'+grid(ATTR, c.attributes)+'<h3 class="rgroup" style="padding-left:0">Departments</h3>'+grid(DEPT, c.departments) +
@@ -77,6 +77,7 @@ $("#me").addEventListener("click", ev => {
   if(ev.target.closest("[data-new]")) return sheetForm(null);
   const b = ev.target.closest("[data-pa]"); if(!b || !pub || !pub.me) return; const a = b.dataset.pa;
   if(a === "edit") return sheetForm(pub.me);
+  if(a === "attack") return atkDlg();
   if(a === "switch"){ myId = ""; try { localStorage.removeItem("sta.me"); } catch(e) {} connect(); }
   else if(a === "roll") openRoll();
   else send({t: a.slice(0, -1), d: a.endsWith("+") ? 1 : -1});
@@ -84,20 +85,25 @@ $("#me").addEventListener("click", ev => {
 function openDlg(title, html){ $("#dlgTitle").textContent = title; $("#dlgBody").innerHTML = html; $("#dlgOk").hidden = true; $("#dlgCancel").textContent = "Close"; if(!$("#dlg").open) $("#dlg").showModal(); }
 $("#dlgForm").addEventListener("submit", ev => ev.preventDefault());
 $("#dlgCancel").onclick = () => $("#dlg").close();
-function openRoll(call){
-  const c = pub.me; roll = {applied: false, dice: [], mom: 0, call: call || null};
+const PWEAPONS = () => { const e = DATA.find(x => x.id === "weapons-table"); return e && e.table ? e.table.rows.map(r => ({name: r[0], type: r[1], injury: r[2], severity: +r[3], size: r[4], qualities: r[5]})) : []; };
+let detCredit = false;
+function openRoll(call, atk){
+  const c = pub.me; roll = {applied: false, dice: [], assist: null, mom: 0, used: 0, call: call || null, atk: atk || null, picked: [], rerolling: false, rerolled: false, hitSent: false, banked: false};
   const fsel = list(c.focuses).length ? '<label for="rFocusSel">Focus</label><select id="rFocusSel"><option value="">No focus applies</option>'+c.focuses.map(f => '<option'+(call && call.focus === f ? " selected" : "")+'>'+esc(f)+'</option>').join("")+'</select><p class="sub" style="margin:4px 0 0">A focus applies when it fits what you are doing. Dice at or under your department rating then count twice.</p><input id="rFocus" type="checkbox" hidden>' : '';
   const opt = arr => '<option value="">Choose</option>' + arr.map(x => '<option value="'+x+'">'+cap(x)+' '+((c.attributes||{})[x] ?? (c.departments||{})[x] ?? 0)+'</option>').join("");
   const chk = (id, label, on, dis) => '<label class="chk"><input id="'+id+'" type="checkbox"'+(on ? " checked" : "")+(dis ? " disabled" : "")+'> '+label+'</label>';
-  openDlg(call ? "The GM asks for a roll" : "Roll for " + c.name,
-    (call ? '<p class="out">'+(call.what ? esc(call.what)+': ' : '')+cap(call.attr)+' + '+cap(call.dept)+', Difficulty '+call.diff+(call.focus ? ', using your '+esc(call.focus)+' focus' : '')+'.</p><p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>' : '<p class="sub">Not sure which attribute and department? Ask the GM what to roll.</p>') +
+  const as = call && call.assist;
+  const head = atk ? '<p class="out">'+esc(call.what)+'. '+cap(call.attr)+' + Security, Difficulty '+call.diff+'.'+(atk.deadly ? ' Choosing Deadly adds 1 Threat.' : '')+'</p>'
+    : call ? '<p class="out">'+(call.what ? esc(call.what)+': ' : '')+cap(call.attr)+' + '+cap(call.dept)+', Difficulty '+call.diff+(call.focus ? ', using your '+esc(call.focus)+' focus' : '')+'.'+(as ? ' '+esc(as.name)+' assists with one die against '+as.at+'.' : '')+'</p><p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>'
+    : '<p class="sub">Not sure which attribute and department? Ask the GM what to roll.</p>';
+  openDlg(atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : "Roll for " + c.name, head +
     '<div id="rForm"><div class="two"><span><label for="rAttr">Attribute</label><select id="rAttr">'+opt(ATTR)+'</select></span><span><label for="rDept">Department</label><select id="rDept">'+opt(DEPT)+'</select></span></div>' +
     (fsel || chk("rFocus","A focus applies", false)) + '<div class="two"><span>'+field("rDiff","Difficulty (ask the GM)",1,0,9)+'</span><span>'+field("rBuy","Extra dice bought",0,0,3)+'</span></div>' +
     chk("rUseM","Pay with Momentum first, then add Threat", true) +
     '<details id="rMore"><summary>More options: Determination, talents, complication range</summary><div class="two"><span>'+field("rFree","Free dice from talents",0,0,3)+'</span><span>'+field("rRange","Complication range",1,1,5)+'</span></div>' +
     chk("rPO","Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0)) + '</details>' +
     '<label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option><option value="manual">I will type in what I rolled</option></select>' +
-    '<div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20"></div>' +
+    '<div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">'+(as ? '<label for="rADie">'+esc(as.name)+'\'s assist die</label><input id="rADie" type="number" inputmode="numeric" min="1" max="20">' : '')+'</div>' +
     '<p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button></div>');
   if(call){ $("#rAttr").value = call.attr; $("#rDept").value = call.dept; $("#rDiff").value = call.diff; if(call.focus && !$("#rFocusSel")) $("#rFocus").checked = true; }
   $("#dlgBody").oninput = rollInfo; rollInfo();
@@ -112,28 +118,95 @@ function rollInfo(){
   const s = setup(), need = !$("#rAttr").value || !$("#rDept").value;
   $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : "Roll"; $("#rGo").hidden = roll.applied; $("#rForm").hidden = roll.applied; $("#rNew").hidden = !roll.applied; $("#rGo").disabled = need;
   if(need){ $("#rCost").textContent = "Choose an attribute and a department to roll."; return; }
-  $("#rCost").textContent = s.n + " dice against target " + s.target + ". " + (roll.applied ? "Costs for this roll are already paid." : s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
+  $("#rCost").textContent = s.n + " dice against target " + s.target + ". " + (s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
+}
+function tally(){
+  const s = roll.s, as = roll.call && roll.call.assist, comp = v => v >= 21 - s.range;
+  const lead = roll.dice.reduce((x, v) => x + scoreDie(v, s.target, s.dept, s.focus), 0), aS = roll.assist ? scoreDie(roll.assist, as.at, as.ad, true) : 0, total = lead + (lead > 0 ? aS : 0);
+  const comps = roll.dice.filter(comp).length + (roll.assist && comp(roll.assist) ? 1 : 0), ok = total >= s.diff;
+  return {lead, aS, total, comps, ok, mom: ok ? total - s.diff : 0, comp};
+}
+function lineOf(t){ return t.total + (t.total === 1 ? " success" : " successes") + " against Difficulty " + roll.s.diff + ": " + (t.ok ? "success" + (t.mom ? ", with " + t.mom + " Momentum." : ", with no Momentum.") : "failure, " + (roll.s.diff - t.total) + " short."); }
+function showResult(){
+  const s = roll.s, t = tally(), c = pub.me, a = roll.atk, as = roll.call && roll.call.assist; roll.mom = t.mom; roll.comps = t.comps;
+  const left = Math.max(0, t.mom - roll.used);
+  const die = (v, i, sc, cls) => roll.rerolling && i >= 0 ? '<button type="button" class="die pick'+(roll.picked.includes(i) ? " on" : "")+'" data-pick="'+i+'" aria-pressed="'+roll.picked.includes(i)+'" aria-label="Die showing '+v+'. Tap to re-roll it.">'+v+'</button>' : '<span class="die'+(sc === 2 ? " crit" : sc === 1 ? " hit" : "")+(t.comp(v) ? " comp" : "")+(cls || "")+'" style="display:inline-flex;align-items:center;justify-content:center">'+v+'</span>';
+  let h = '<div class="dice">'+roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.dept, s.focus))).join("")+(roll.assist ? ' <span class="sub">'+esc(as.name)+'</span> '+die(roll.assist, -1, t.aS) : '')+'</div><p class="out">'+lineOf(t)+'</p>';
+  if(roll.assist && t.lead === 0 && t.aS) h += '<p class="sub">The ship\'s die succeeded, but it only counts when you score at least one success yourself.</p>';
+  if(t.comps) h += '<p class="alert">'+t.comps+(t.comps === 1 ? " complication" : " complications")+'. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for '+(t.comps*2)+' Threat</button></p>';
+  if(!t.ok) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too. Core p. 259.</p>';
+  if(a){
+    if(!t.ok) h += '<p class="alert">Miss.</p>';
+    else if(roll.hitSent) h += '<p class="out">Hit sent to the GM.</p>';
+    else { const intense = /intense/i.test(a.weapon.qualities || ""), cost = intense ? 1 : 2, maxAdd = Math.min(2, Math.floor(left / cost));
+      h += '<div class="atkBox"><p><b>Hit.</b> '+esc(a.weapon.name)+', '+(a.deadly ? "Deadly" : "Stun")+' severity '+(+a.weapon.severity || 1)+'.</p>' +
+        (maxAdd ? '<label for="pAdd">Spend Momentum on extra severity ('+cost+' each, at most +2)</label><select id="pAdd">'+Array.from({length: maxAdd + 1}, (_, i) => '<option value="'+i+'">+'+i+(i ? ' for '+(i*cost)+' Momentum' : '')+'</option>').join("")+'</select>' : '') +
+        '<div class="trkBtns"><button type="button" class="btn pri" data-r="hit">Send the hit to the GM</button></div></div>'; }
+  }
+  if(left && !roll.banked) h += '<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="'+left+'" value="'+left+'"><button type="button" class="btn" data-r="bank">Save to pool</button></div>';
+  if(roll.rerolling) h += '<div class="atkBox"><p><b>Moment of inspiration.</b> Tap the dice you want to re-roll.</p>' + (roll.detPaid ? '' : '<label for="rVal">Value or Directive you are drawing on</label><select id="rVal">'+list(c.values).concat((pub.directives || []).map(d => "Directive: " + d)).map(v => '<option>'+esc(v)+'</option>').join("")+'</select>') +
+      (s.manual ? '<label for="rReDice">New numbers for those dice</label><input id="rReDice" type="text" inputmode="numeric" placeholder="7 12">' : '') + '<div class="trkBtns"><button type="button" class="btn pri" data-r="redo">Re-roll the chosen dice</button></div></div>';
+  else if(!roll.rerolled && !roll.banked && !roll.hitSent && c.kind === "pc" && (c.det > 0 || detCredit) && (list(c.values).length || (pub.directives || []).length || detCredit)) h += '<p><button type="button" class="lnk" data-r="det">Spend Determination to re-roll some dice'+(detCredit ? " (already paid)" : "")+'</button></p>';
+  $("#rResult").innerHTML = h;
+}
+function sendResult(verb){
+  const t = tally(), s = roll.s;
+  send({t: "result", text: pub.me.name + " " + verb + " " + roll.dice.join(", ") + (roll.assist ? " with " + roll.call.assist.name + " assisting " + roll.assist : "") + " (" + cap($("#rAttr").value) + " + " + cap($("#rDept").value) + (s.focus && $("#rFocusSel") ? ", focus " + $("#rFocusSel").value : "") + ", target " + s.target + "): " + lineOf(t) + (t.comps ? " " + t.comps + " complication" + (t.comps === 1 ? "." : "s.") : "")});
 }
 $("#dlgBody").addEventListener("click", async ev => {
+  const pk = ev.target.closest("[data-pick]");
+  if(pk && roll && roll.rerolling){ const i = +pk.dataset.pick; roll.picked = roll.picked.includes(i) ? roll.picked.filter(x => x !== i) : roll.picked.concat(i); showResult(); return; }
   const b = ev.target.closest("[data-r]"); if(!b || !roll) return; const a = b.dataset.r;
   if(a === "new") return openRoll();
   if(a === "go"){
-    const s = setup(); let dice;
-    if(s.manual){ dice = ($("#rDice").value.match(/\d+/g) || []).map(Number).filter(v => v >= 1 && v <= 20).slice(0, 5); if(!dice.length){ $("#rResult").innerHTML = '<p class="alert">Type the numbers you rolled, for example 3 16 20.</p>'; return; } }
-    else { dice = Array.from({length: s.n}, d20); if(s.po) dice[0] = 1; }
-    if(!roll.applied){ roll.applied = true; if(s.cost || s.po) await send({t: "roll", useM: s.useM, addT: s.addT, po: s.po}); }
-    const comp = v => v >= 21 - s.range, total = dice.reduce((x, v) => x + scoreDie(v, s.target, s.dept, s.focus), 0), comps = dice.filter(comp).length, ok = total >= s.diff, mom = ok ? total - s.diff : 0;
-    roll.mom = mom; roll.comps = comps;
-    const line = total + (total === 1 ? " success" : " successes") + " against Difficulty " + s.diff + ": " + (ok ? "success" + (mom ? ", with " + mom + " Momentum to spend or save." : ", with no Momentum.") : "failure, " + (s.diff - total) + " short.");
-    $("#rResult").innerHTML = '<div class="dice">'+dice.map(v => { const sc = scoreDie(v, s.target, s.dept, s.focus); return '<span class="die'+(sc === 2 ? " crit" : sc === 1 ? " hit" : "")+(comp(v) ? " comp" : "")+'" style="display:inline-flex;align-items:center;justify-content:center">'+v+'</span>'; }).join("")+'</div><p class="out">'+line+'</p>' +
-      (comps ? '<p class="alert">'+comps+(comps === 1 ? " complication" : " complications")+'. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for '+(comps*2)+' Threat</button></p>' : '') +
-      (mom ? '<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="'+mom+'" value="'+mom+'"><button type="button" class="btn pri" data-r="bank">Save to pool</button></div>' : '');
-    send({t: "result", text: pub.me.name + " rolled " + dice.join(", ") + " (" + cap($("#rAttr").value) + " + " + cap($("#rDept").value) + (s.focus && $("#rFocusSel") ? ", focus " + $("#rFocusSel").value : "") + ", target " + s.target + "): " + line + (comps ? " " + comps + " complication" + (comps === 1 ? "." : "s.") : "")});
-    rollInfo(); return;
+    const s = setup(), as = roll.call && roll.call.assist; let dice, assist = null;
+    if(s.manual){ dice = ($("#rDice").value.match(/\d+/g) || []).map(Number).filter(v => v >= 1 && v <= 20).slice(0, 5); if(!dice.length){ $("#rResult").innerHTML = '<p class="alert">Type the numbers you rolled, for example 3 16 20.</p>'; return; }
+      if(as){ const v = num("rADie", 0); if(v >= 1 && v <= 20) assist = v; } }
+    else { dice = Array.from({length: s.n}, d20); if(s.po) dice[0] = 1; if(as) assist = d20(); }
+    if(!roll.applied){ roll.applied = true; const dt = roll.atk && roll.atk.deadly ? 1 : 0; if(s.cost || s.po || dt) await send({t: "roll", useM: s.useM, addT: s.addT + dt, po: s.po}); }
+    roll.s = s; roll.dice = dice; roll.assist = assist; showResult(); sendResult("rolled"); rollInfo(); return;
   }
-  if(a === "bank"){ const n = clamp(num("rBank", roll.mom), 0, roll.mom); b.disabled = true; if(await send({t: "bank", n})) b.textContent = n + " sent to the pool"; return; }
+  if(a === "det"){ roll.rerolling = true; roll.picked = []; roll.detPaid = detCredit; showResult(); return; }
+  if(a === "redo"){
+    if(!roll.picked.length){ return; }
+    let fresh = roll.picked.map(() => d20());
+    if(roll.s.manual){ const v = ($("#rReDice").value.match(/\d+/g) || []).map(Number).filter(x => x >= 1 && x <= 20); if(v.length < roll.picked.length) return; fresh = v; }
+    if(!roll.detPaid){ b.disabled = true; if(!await send({t: "detspend", value: $("#rVal") ? $("#rVal").value : "", how: "Moment of inspiration"})){ b.disabled = false; return; } }
+    detCredit = false; roll.picked.forEach((i, k) => { roll.dice[i] = fresh[k]; }); roll.rerolling = false; roll.rerolled = true; roll.picked = [];
+    showResult(); sendResult("re-rolled to"); return;
+  }
+  if(a === "hit"){
+    const w = roll.atk.weapon, intense = /intense/i.test(w.qualities || ""), add = $("#pAdd") ? +$("#pAdd").value : 0;
+    b.disabled = true;
+    if(await send({t: "atkhit", targetId: roll.atk.targetId, weapon: w.name, sev: (+w.severity || 1) + add, deadly: roll.atk.deadly})){ roll.used += add * (intense ? 1 : 2); roll.hitSent = true; showResult(); } else b.disabled = false;
+    return;
+  }
+  if(a === "bank"){ const left = Math.max(0, roll.mom - roll.used), n = clamp(num("rBank", left), 0, left); b.disabled = true; if(await send({t: "bank", n})){ roll.banked = true; b.textContent = n + " sent to the pool"; } return; }
   if(a === "comp"){ b.disabled = true; if(await send({t: "comp", n: roll.comps * 2})) b.textContent = (roll.comps * 2) + " Threat added"; }
 });
+// attacking from the phone
+function atkDlg(){
+  const c = pub.me, own = list(c.attacks), ws = own.length ? own : PWEAPONS(), foes = ((pub.scene || {}).turns || []).filter(t => !t.crew && t.id);
+  if(!foes.length) return openDlg("Attack", '<p>There is nobody to attack in your scene right now.</p>');
+  openDlg("Attack", (own.length ? '' : '<p class="sub">Your sheet has no weapons yet, so this lists every weapon. Add yours with Edit my character.</p>') +
+    '<label for="pW">Weapon</label><select id="pW">'+ws.map((w, i) => '<option value="'+i+'">'+esc(w.name)+' ('+esc([w.type, w.injury + " " + w.severity, w.qualities].filter(x => x && String(x).trim()).join(", "))+')</option>').join("")+'</select>' +
+    '<label for="pT">Target</label><select id="pT">'+foes.map(t => '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("")+'</select>' +
+    '<label for="pI">Injury</label><select id="pI"></select>' +
+    '<label class="chk"><input id="pO" type="checkbox"> Opposed: the target is defending in melee or in cover</label><div id="pOpp" hidden>'+field("pOS","Their successes (the GM tells you)",1,0,9)+'</div>' +
+    '<p class="out" id="pSum"></p><div class="trkBtns"><button type="button" class="btn pri" data-pa2="go">Continue to the roll</button></div>');
+  const upd = () => { const w = ws[+$("#pW").value] || {}, m = /melee/i.test(w.type || ""), inj = String(w.injury || "Stun"), keep = $("#pI").value;
+    $("#pI").innerHTML = (/stun/i.test(inj) && /deadly/i.test(inj) ? ["Stun", "Deadly"] : /deadly/i.test(inj) ? ["Deadly"] : ["Stun"]).map(o => '<option'+(o === keep ? " selected" : "")+'>'+o+'</option>').join("");
+    $("#pOpp").hidden = !$("#pO").checked;
+    $("#pSum").textContent = (m ? "Melee: Daring + Security. The target must be within reach." : "Ranged: Control + Security. The target must be in sight.") + " Difficulty " + ($("#pO").checked ? num("pOS", 1) : m ? 1 : 2) + "." + ($("#pI").value === "Deadly" ? " Choosing Deadly adds 1 Threat." : ""); };
+  $("#dlgBody").oninput = upd; upd(); $("#dlgBody").dataset.ws = own.length ? "own" : "all";
+}
+$("#dlgBody").addEventListener("click", ev => {
+  if(!ev.target.closest('[data-pa2="go"]')) return;
+  const c = pub.me, own = list(c.attacks), ws = own.length ? own : PWEAPONS(), w = ws[+$("#pW").value], tSel = $("#pT"), m = /melee/i.test(w.type || "");
+  const atk = {targetId: tSel.value, targetName: tSel.options[tSel.selectedIndex].text, weapon: w, deadly: $("#pI").value === "Deadly"};
+  openRoll({attr: m ? "daring" : "control", dept: "security", diff: $("#pO").checked ? Math.max(0, num("pOS", 1)) : m ? 1 : 2, what: "Attack " + atk.targetName + " with " + w.name}, atk);
+});
+
 function askOpen(){
   openDlg("Ask about the rules", '<label for="aQ">Your question</label><textarea id="aQ" rows="3" placeholder="Can I aim and still move this turn?"></textarea><p class="sub">Your question goes to the GM\'s screen, which answers from the rulebook. The GM can see what you asked.</p><p id="aMsg" class="alert" hidden></p><div class="trkBtns"><button type="button" class="btn pri" data-ask="go">Ask</button></div>');
   $("#dlgBody").oninput = null;
@@ -177,6 +250,7 @@ function sheetForm(c){
     '<label for="sFoc">Focuses, separated by commas</label><input id="sFoc" value="'+joinL(v.focuses, ", ")+'">' +
     '<label for="sVal">Values, one per line</label><textarea id="sVal" rows="3">'+joinL(v.values, "\n")+'</textarea>' +
     '<label for="sTr">Traits, separated by commas</label><input id="sTr" value="'+joinL(v.traits, ", ")+'">' +
+    '<details id="sWeap"><summary>Weapons ('+list(v.attacks).length+' chosen)</summary>'+PWEAPONS().map((w, i) => '<label class="chk"><input type="checkbox" data-wpn="'+esc(w.name)+'"'+(list(v.attacks).some(a => a.name === w.name) ? " checked" : "")+'> '+esc(w.name)+' <span class="sub">'+esc(w.type)+', '+esc(w.injury)+' '+esc(w.severity)+'</span></label>').join("")+'</details>' +
     '<label for="sNotes">Notes</label><textarea id="sNotes" rows="3">'+esc(v.notes || "")+'</textarea>' +
     '<p class="sub">'+(c ? "Changes show on the GM\'s screen straight away." : "The GM approves new characters before they join the game.")+'</p><p id="sMsg" class="alert" hidden></p>' +
     '<div class="trkBtns"><button type="button" class="btn pri" data-sheet="'+(c ? "edit" : "new")+'">'+(c ? "Save changes" : "Send to the GM")+'</button></div>');
@@ -187,7 +261,7 @@ function readSheet(){
   const attributes = {}, departments = {}; ATTR.forEach(k => attributes[k] = n("sa-" + k, 6, 13, 8)); DEPT.forEach(k => departments[k] = n("sd-" + k, 0, 5, 1));
   const sm = $("#sStress").value.trim();
   return {name: $("#sName").value.trim(), species: $("#sSpecies").value.trim(), attributes, departments, stressMax: sm === "" ? attributes.fitness : n("sStress", 0, 20, attributes.fitness),
-    focuses: split("sFoc", /,/), values: split("sVal", /\n/), traits: split("sTr", /,/), notes: $("#sNotes").value.trim()};
+    focuses: split("sFoc", /,/), values: split("sVal", /\n/), traits: split("sTr", /,/), notes: $("#sNotes").value.trim(), weapons: [...document.querySelectorAll("[data-wpn]:checked")].map(x => x.dataset.wpn)};
 }
 $("#dlgBody").addEventListener("click", async ev => {
   const b = ev.target.closest("[data-sheet]"); if(!b) return;
@@ -208,6 +282,7 @@ function onPush(d){
   if(!d || !pub || !pub.me) return;
   if(d.kind === "call"){ if(roll && roll.applied === false && $("#dlg").open) $("#dlg").close(); openRoll(d); return; }
   if(d.kind === "note") return noteBar(d.text);
+  if(d.kind === "reroll"){ if($("#dlg").open && roll && roll.applied && roll.s){ roll.rerolling = true; roll.detPaid = true; roll.picked = []; showResult(); } else { detCredit = true; noteBar("Determination spent on a Moment of inspiration. After your next roll, tap \u201cSpend Determination to re-roll\u201d: it is already paid."); } return; }
   if(d.kind === "hitdone"){ if(hitShown === d.hid && $("#dlg").open) $("#dlg").close(); hitShown = ""; return; }
   if(d.kind === "hit"){
     hitShown = d.hid;

@@ -75,6 +75,7 @@ $("#dlgBody").addEventListener("click", ev => {
   }
   if(!shaken && !breaches) out.push("No further effect.");
   $("#sdOut").innerHTML = '<p class="alert">' + out.map(esc).join(" ") + '</p>'; b.disabled = true;
+  if(c.side !== "gm") state.chars.filter(x => x.kind === "pc" && x.sceneId === c.sceneId).forEach(x => notifyChar(x, c.name + " was hit. " + out.join(" ")));
   save(); renderRoster();
 });
 function fromShip(n, name, side){

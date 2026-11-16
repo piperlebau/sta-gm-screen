@@ -7,16 +7,27 @@ async function pushTo(c, data){
 function notifyChar(c, text){ if(c && isCrew(c)) pushTo(c, {kind: "note", text}); }
 
 // call for a roll
+const lastCall = {};
+const crewShips = c => state.chars.filter(x => isShip(x) && x.side !== "gm" && x.sceneId === c.sceneId);
 function callRoll(c){
   const opt = (keys, src) => '<option value="">Choose</option>' + keys.map(k => '<option value="'+k+'">'+cap(k)+' '+((src||{})[k] ?? 0)+'</option>').join("");
+  const ships = crewShips(c), L = lastCall[c.id] || {};
   openDlg("Call for a roll: " + c.name,
     '<label for="cWhat">What they are doing (optional)</label><input id="cWhat" type="text" maxlength="120" placeholder="Scan the derelict for life signs">' +
     '<div class="two"><span><label for="cAttr">Attribute</label><select id="cAttr">'+opt(ATTR, c.attributes)+'</select></span><span><label for="cDept">Department</label><select id="cDept">'+opt(DEPT, c.departments)+'</select></span></div>' +
     '<div class="two"><span>'+field("cDiff","Difficulty",1,0,9)+'</span><span><label for="cFocus">Focus that applies</label><select id="cFocus"><option value="">None, or let them decide</option>'+list(c.focuses).map(f => '<option>'+esc(f)+'</option>').join("")+'</select></span></div>' +
+    (ships.length ? '<label for="cShip">Ship assisting</label><select id="cShip"><option value="">None</option>'+ships.map(x => '<option value="'+x.id+'">'+esc(x.name)+'</option>').join("")+'</select><div class="two" id="cShipPick" hidden><span><label for="cSys">Ship system</label><select id="cSys"></select></span><span><label for="cSDept">Ship department</label><select id="cSDept"></select></span></div>' : '') +
     '<p id="cMsg" class="sub" aria-live="polite">It appears on '+esc(c.name)+'\'s phone with these settings filled in. They tap Roll and the result shows in your roll log.</p>' +
     '<div class="trkBtns"><button type="button" class="btn pri" data-call="send">Send to '+esc(c.name)+'</button></div>', null, null, null);
   $("#dlgCancel").textContent = "Close";
   $("#dlgBody").dataset.callFor = c.id;
+  if(L.attr){ $("#cWhat").value = L.what || ""; $("#cAttr").value = L.attr; $("#cDept").value = L.dept; $("#cDiff").value = L.diff; $("#cFocus").value = L.focus || ""; }
+  if($("#cShip")){
+    const fillShip = () => { const sh = state.chars.find(x => x.id === $("#cShip").value); $("#cShipPick").hidden = !sh; if(!sh) return;
+      if(!$("#cSys").options.length){ $("#cSys").innerHTML = Object.keys(sh.systems || {}).map(k => '<option value="'+k+'">'+cap(k)+' '+sh.systems[k]+'</option>').join(""); $("#cSDept").innerHTML = DEPT.map(k => '<option value="'+k+'">'+cap(k)+' '+((sh.departments || {})[k] ?? 0)+'</option>').join(""); } };
+    $("#cShip").onchange = () => { $("#cSys").innerHTML = ""; fillShip(); };
+    if(L.ship && ships.some(x => x.id === L.ship)){ $("#cShip").value = L.ship; fillShip(); $("#cSys").value = L.sys; $("#cSDept").value = L.sdept; }
+  }
 }
 $("#dlgBody").addEventListener("click", async ev => {
   const b = ev.target.closest('[data-call="send"]'); if(!b) return;
@@ -24,11 +35,14 @@ $("#dlgBody").addEventListener("click", async ev => {
   const attr = $("#cAttr").value, dept = $("#cDept").value;
   if(!attr || !dept){ m.textContent = "Choose an attribute and a department first."; m.className = "alert"; return; }
   const what = $("#cWhat").value.trim().slice(0, 120), diff = clamp(num("cDiff", 1), 0, 9), focus = $("#cFocus").value;
+  const sh = $("#cShip") ? state.chars.find(x => x.id === $("#cShip").value) : null, sys = sh ? $("#cSys").value : "", sdept = sh ? $("#cSDept").value : "";
+  const assist = sh ? {name: sh.name, at: ((sh.systems || {})[sys] || 0) + ((sh.departments || {})[sdept] || 0), ad: (sh.departments || {})[sdept] || 0, sys, sdept} : null;
+  lastCall[c.id] = {what, attr, dept, diff, focus, ship: sh ? sh.id : "", sys, sdept};
   b.disabled = true;
-  const sent = await pushTo(c, {kind: "call", attr, dept, diff, focus, what});
+  const sent = await pushTo(c, {kind: "call", attr, dept, diff, focus, what, assist});
   b.disabled = false;
   if(!sent){ m.textContent = "Nobody has " + c.name + " open on a phone right now. Ask them to pick the character on the join page, or roll for them here."; m.className = "alert"; return; }
-  addLog("Called for a roll from " + c.name + ": " + (what ? what + ", " : "") + cap(attr) + " + " + cap(dept) + ", Difficulty " + diff + (focus ? ", focus " + focus : "") + ".", c.sceneId);
+  addLog("Called for a roll from " + c.name + ": " + (what ? what + ", " : "") + cap(attr) + " + " + cap(dept) + ", Difficulty " + diff + (focus ? ", focus " + focus : "") + (assist ? ", " + assist.name + " assisting with " + cap(sys) + " + " + cap(sdept) : "") + ".", c.sceneId);
   closeDlg();
 });
 
@@ -58,6 +72,7 @@ function notifyHit(c, h, a){
   notifyChar(c, who + (a === "avoid" ? "Severity " + h.sev + ": you marked Stress and are at " + c.stress + " of " + c.stressMax + "." : "You took " + (h.name || h.type + " injury") + " (" + h.type + " " + h.sev + ") and are Defeated."));
 }
 
+let npcPickCount = 0;
 // tap a pool to spend it
 const POOL = {
   m: {name: "Momentum", text: "The crew's shared pool, up to 6. Players earn it with extra successes and spend it to do more.", tables: ["momentum-spends", "combat-momentum"]},
@@ -72,7 +87,7 @@ function spendDlg(k){
     for(const r of e.table.rows){
       const n = /^\d+$/.test(String(r[1]).split(/\s/)[0]) && !/,/.test(r[1]) ? parseInt(r[1], 10) : 0;
       h += '<div class="spRow"><div><b>'+esc(r[0])+'</b> <span class="sub">'+esc(r[1])+'</span><br><span class="sub">'+esc(r[2] || "")+'</span></div>' +
-        (n ? '<button type="button" class="btn" data-sp="'+n+'" data-what="'+esc(r[0])+'"'+(n > have ? " disabled" : "")+'>Spend '+n+'</button>' : '<span></span>')+'</div>';
+        (n ? (/each/i.test(r[1]) ? '<span class="spEachW"><label class="sr" for="spE'+esc(id)+r[0].length+'">How many</label><input class="spEach" id="spE'+esc(id)+r[0].length+'" type="number" inputmode="numeric" min="1" max="9" value="1" aria-label="How many"> ' : '<span>')+'<button type="button" class="btn" data-sp="'+n+'" data-what="'+esc(r[0])+'"'+(n > have ? " disabled" : "")+'>Spend '+n+(/each/i.test(r[1]) ? ' each' : '')+'</button></span>' : '<span></span>')+'</div>';
     }
     h += '</div>';
   }
@@ -82,11 +97,14 @@ function spendDlg(k){
 $("#dlgBody").addEventListener("click", ev => {
   const b = ev.target.closest("[data-sp]"); if(!b) return;
   const k = $("#dlgBody").dataset.pool, P = POOL[k]; if(!P) return;
-  const n = b.dataset.sp === "custom" ? clamp(num("spN", 1), 1, 99) : +b.dataset.sp, have = k === "m" ? state.momentum : state.threat;
+  const each = b.parentElement.querySelector(".spEach"), times = each ? clamp(parseInt(each.value, 10) || 1, 1, 9) : 1;
+  const n = b.dataset.sp === "custom" ? clamp(num("spN", 1), 1, 99) : +b.dataset.sp * times, have = k === "m" ? state.momentum : state.threat;
   if(n > have){ $("#spMsg").textContent = "Not enough " + P.name + "."; return; }
   if(k === "m") state.momentum -= n; else state.threat -= n;
-  addLog("Spent " + n + " " + P.name + (b.dataset.what ? ": " + b.dataset.what : "") + ".", cur().id);
-  save(); pools(); spendDlg(k); $("#spMsg").textContent = "Spent " + n + ". Logged in the scene.";
+  addLog("Spent " + n + " " + P.name + (b.dataset.what ? ": " + b.dataset.what + (times > 1 ? " \u00d7 " + times : "") : "") + ".", cur().id);
+  save(); pools();
+  if(/reinforce/i.test(b.dataset.what || "")){ closeDlg(); npcPickCount = times; openNpcPicker(); return; }
+  spendDlg(k); $("#spMsg").textContent = "Spent " + n + ". Logged in the scene.";
 });
 $("#mInfo").onclick = () => spendDlg("m");
 $("#tInfo").onclick = () => spendDlg("t");

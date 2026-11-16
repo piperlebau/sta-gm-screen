@@ -3,7 +3,7 @@ const newScene = name => ({id: "s" + Date.now().toString(36) + Math.floor(Math.r
 const blank = () => ({v:1, updated:0, momentum:0, threat:0, scenes:[newScene("")], active:0, collapsed:false, chars:[]});
 function normalize(s){
   if(s.scene || !Array.isArray(s.scenes) || !s.scenes.length){ const o = s.scene || {}; const sc = newScene(o.name); sc.round = o.round || 1; sc.traits = o.traits || []; sc.tracks = s.tracks || []; s.scenes = [sc]; s.collapsed = !!o.collapsed; delete s.scene; delete s.tracks; }
-  s.scenes.forEach(x => { x.traits = x.traits || []; x.tracks = x.tracks || []; x.notes = x.notes || ""; }); s.notes = s.notes || ""; s.log = Array.isArray(s.log) ? s.log.slice(-40) : []; s.shareLog = !!s.shareLog; s.requests = Array.isArray(s.requests) ? s.requests.slice(-10) : []; s.directives = Array.isArray(s.directives) ? s.directives : [];
+  s.scenes.forEach(x => { x.traits = x.traits || []; x.tracks = x.tracks || []; x.notes = x.notes || ""; }); s.notes = s.notes || ""; s.log = Array.isArray(s.log) ? s.log.slice(-40) : []; s.shareLog = !!s.shareLog; s.requests = Array.isArray(s.requests) ? s.requests.slice(-10) : []; s.directives = Array.isArray(s.directives) ? s.directives : []; s.pendingHits = Array.isArray(s.pendingHits) ? s.pendingHits : [];
   s.active = Math.max(0, Math.min(s.scenes.length - 1, s.active || 0));
   s.chars = s.chars || []; s.chars.forEach(c => { if(!s.scenes.some(x => x.id === c.sceneId)) c.sceneId = s.scenes[0].id; });
   return s;
