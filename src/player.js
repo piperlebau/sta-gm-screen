@@ -97,7 +97,7 @@ function openRoll(call, atk){
     : call ? '<p class="out">'+(call.what ? esc(call.what)+': ' : '')+cap(call.attr)+' + '+cap(call.dept)+', Difficulty '+call.diff+(call.focus ? ', using your '+esc(call.focus)+' focus' : '')+'.'+(as ? ' '+esc(as.name)+' assists with one die against '+as.at+'.' : '')+'</p><p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>'
     : '<p class="sub">Not sure which attribute and department? Ask the GM what to roll.</p>';
   openDlg(atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : "Roll for " + c.name, head +
-    '<div id="rForm"><div class="two"><span><label for="rAttr">Attribute</label><select id="rAttr">'+opt(ATTR)+'</select></span><span><label for="rDept">Department</label><select id="rDept">'+opt(DEPT)+'</select></span></div>' +
+    '<div id="rGuide" hidden></div><div id="rForm"><div class="two"><span><label for="rAttr">Attribute</label><select id="rAttr">'+opt(ATTR)+'</select></span><span><label for="rDept">Department</label><select id="rDept">'+opt(DEPT)+'</select></span></div>' +
     (fsel || chk("rFocus","A focus applies", false)) + '<div class="two"><span>'+field("rDiff","Difficulty (ask the GM)",1,0,9)+'</span><span>'+field("rBuy","Extra dice bought",0,0,3)+'</span></div>' +
     chk("rUseM","Pay with Momentum first, then add Threat", true) +
     '<details id="rMore"><summary>More options: Determination, talents, complication range</summary><div class="two"><span>'+field("rFree","Free dice from talents",0,0,3)+'</span><span>'+field("rRange","Complication range",1,1,5)+'</span></div>' +
@@ -117,8 +117,12 @@ function setup(){
 function rollInfo(){
   const s = setup(), need = !$("#rAttr").value || !$("#rDept").value;
   $("#rManual").hidden = !s.manual; $("#rGo").textContent = s.manual ? "Interpret" : "Roll"; $("#rGo").hidden = roll.applied; $("#rForm").hidden = roll.applied; $("#rNew").hidden = !roll.applied; $("#rGo").disabled = need;
-  if(need){ $("#rCost").textContent = "Choose an attribute and a department to roll."; return; }
+  const g = !!(pub && pub.guide); $("#rGuide").hidden = !g || need; $("#rMode").hidden = g; $('label[for="rMode"]').hidden = g; if(g){ $("#rGo").hidden = true; $("#rManual").hidden = true; }
+  if(need){ $("#rCost").textContent = "Choose an attribute and a department" + (g ? " to see the steps." : " to roll."); return; }
   $("#rCost").textContent = s.n + " dice against target " + s.target + ". " + (s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
+  if(g){ const as = roll.call && roll.call.assist, a = roll.atk;
+    $("#rGuide").innerHTML = guideRollSteps({n: s.n, buy: clamp(num("rBuy",0),0,3), cost: s.cost, crew: true, target: s.target, tlabel: cap($("#rAttr").value) + " + " + cap($("#rDept").value), dept: s.dept, focus: s.focus, diff: s.diff, tmod: 0, range: s.range, at: as ? as.at : 0, ad: as ? as.ad : 0, af: true, aname: as ? as.name : "", po: s.po,
+      attack: a ? {weapon: a.weapon.name, sev: +a.weapon.severity || 1, deadly: a.deadly, intense: /intense/i.test(a.weapon.qualities || ""), crew: true, target: a.targetName} : null}); }
 }
 function tally(){
   const s = roll.s, as = roll.call && roll.call.assist, comp = v => v >= 21 - s.range;

@@ -119,6 +119,7 @@ function hitDlg(c){
         else note = " Not enough Threat to avoid it.";
         o += take;
       } else o = take;
+      if(guideOn()){ $("#hOut").innerHTML = guideHit(c); $("#hOpts").innerHTML = ""; return; }
       $("#hOut").textContent = "Severity " + sev + (c.protection ? " after Protection " + c.protection : "") + "." + note;
       $("#hOpts").innerHTML = o;
     });

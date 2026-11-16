@@ -76,7 +76,7 @@ function publicView(charId) {
   const me = chars.find(c => c.id === charId && crew(c)) || null;
   const sc = (me && scenes.find(x => x.id === me.sceneId)) || scenes[s.active || 0] || scenes[0] || null;
   return {
-    momentum: s.momentum || 0, threat: s.threat || 0, me, directives: (s.directives || []).map(String).slice(0, 8),
+    momentum: s.momentum || 0, threat: s.threat || 0, me, guide: !!s.guide, directives: (s.directives || []).map(String).slice(0, 8),
     pcs: chars.filter(crew).map(c => ({id: c.id, name: c.name})),
     ship: playerShip(chars, sc),
     log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id).slice(-5).map(x => ({t: x.t, text: x.text})) : [],

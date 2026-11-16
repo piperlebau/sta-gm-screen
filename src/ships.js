@@ -44,6 +44,7 @@ function damageDlg(c){
     '<label for="sdSys">System hit</label><select id="sdSys"><option value="">Roll for it</option>'+SYS.map(k => '<option value="'+k+'">'+cap(k)+'</option>').join("")+'</select>' +
     '<p id="sdPre" class="out"></p><div class="trkBtns"><button type="button" class="btn pri" data-d="apply">Apply damage</button></div><div id="sdOut" aria-live="polite"></div>',
     null, null, () => {
+      if(guideOn()){ $("#sdPre").innerHTML = guideShip(c); $('[data-d="apply"]').hidden = true; $("#sdSys").parentElement && ($("#sdSys").hidden = $('label[for="sdSys"]').hidden = true); return; }
       const d = Math.max(1, num("sdDmg",1) - ($("#sdPierce").checked ? 0 : c.resistance + Math.max(0, num("sdRes",0))));
       $("#sdPre").textContent = d + " damage after Resistance. Shields " + c.shields + " of " + c.shieldsMax + (c.shields === 0 ? ": already down, so this is a breach." : " would drop to " + Math.max(0, c.shields - d) + ".");
     });

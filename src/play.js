@@ -1,13 +1,16 @@
 // ---- Learn/Play mode, Directives, values, keeping the initiative, player spends
-// Learn/Play mode, per device
+// Learn, Play and Guide. Learn/Play is per device; Guide is shared with the phones (state.guide)
 let playMode = false; try { playMode = localStorage.getItem("sta.mode") === "play"; } catch(e) {}
+const MODES = {learn: ["Learn", "Rules first, with hints. Tap for Play mode."], play: ["Play", "Scene first, hints hidden. Tap for Guide mode."], guide: ["Guide", "Instructions instead of math, on every screen. Tap for Learn mode."]};
+const modeNow = () => state.guide ? "guide" : playMode ? "play" : "learn";
 { const b = document.createElement("button"); b.className = "btn"; b.id = "modeBtn"; b.type = "button"; $("#askBtn").after(b);
-  b.onclick = () => { playMode = !playMode; try { localStorage.setItem("sta.mode", playMode ? "play" : "learn"); } catch(e) {} applyMode(); if(playMode) $("#scene").scrollIntoView({block: "start"}); }; }
+  b.onclick = () => { const next = {learn: "play", play: "guide", guide: "learn"}[modeNow()];
+    playMode = next === "play"; state.guide = next === "guide"; save();
+    try { localStorage.setItem("sta.mode", playMode ? "play" : "learn"); } catch(e) {} applyMode(); if(playMode) $("#scene").scrollIntoView({block: "start"}); }; }
 function applyMode(){
-  document.body.classList.toggle("play", playMode);
-  const b = $("#modeBtn"); b.textContent = playMode ? "Play" : "Learn"; b.setAttribute("aria-pressed", String(playMode));
-  b.title = playMode ? "Scene first, hints hidden. Tap for Learn mode." : "Rules first, with hints. Tap for Play mode.";
-  if(playMode && state.collapsed){ state.collapsed = false; save(); renderScene(); }
+  const m = modeNow(); document.body.classList.toggle("play", m === "play"); document.body.classList.toggle("guide", m === "guide");
+  const b = $("#modeBtn"); b.textContent = MODES[m][0]; b.title = MODES[m][1]; b.setAttribute("aria-label", "Mode: " + MODES[m][0] + ". " + MODES[m][1]); b.setAttribute("aria-pressed", String(m !== "learn"));
+  if(m === "play" && state.collapsed){ state.collapsed = false; save(); renderScene(); }
   fitMid();
 }
 applyMode();
@@ -127,4 +130,4 @@ function playerDet(a, c){
   addLog(c.name + " spent Determination" + (v ? " on \u201c" + v + "\u201d" : "") + ": " + how + ". Now " + c.det + " of 3.", c.sceneId);
   save(); renderRoster();
 }
-{ const rs = renderScene; renderScene = function(){ rs(); renderDirs(); renderInit(); renderSpend(); renderHits(); }; }
+{ const rs = renderScene; renderScene = function(){ rs(); renderDirs(); renderInit(); renderSpend(); renderHits(); if($("#modeBtn") && $("#modeBtn").textContent !== MODES[modeNow()][0]) applyMode(); }; }

@@ -35,6 +35,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/requests.js` | Player-made characters: GM approval queue (`state.requests`), player self-edits, input clamping |
 | `src/push.js` | GM to one phone: call for a roll, player hit choice, notices (`/api/push`); Momentum/Threat spend dialogs |
 | `src/play.js` | Learn/Play mode, Directives, Use a value, keep-the-initiative prompt, player spend undo; wraps renderScene() |
+| `src/guidetext.js`, `src/guide.js` | Guide mode: step-by-step instructions instead of math (guidetext is shared with the player page) |
 | `src/boot.js` | Startup, Claude `db` sync, local-server mode, player actions |
 | `src/player.js` | Player page app (separate build target) |
 | `data/*.json` | Rule entries, NPCs, ships, species, talents |

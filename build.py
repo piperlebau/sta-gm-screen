@@ -58,7 +58,7 @@ for e in data:
     while e["id"] in ids: e["id"] += "-x"
     ids.add(e["id"])
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "gen.js", "ask.js", "requests.js", "push.js", "play.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "gen.js", "ask.js", "requests.js", "push.js", "play.js", "guidetext.js", "guide.js", "join.js", "log.js", "boot.js"])
 html = (root / "src/template.html").read_text().replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
 (root / "dist/index.html").write_text(html)
@@ -99,6 +99,6 @@ t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</tit
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
 t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask{display:none!important}\n.pool{padding-right:18px}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n#me .card{border-bottom:0}\n#main{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;overflow:visible!important}\n#top{position:static;padding-bottom:0}\n#mid{height:auto!important;margin:0}\n#scene{display:flex!important;margin:0}\n.srow[hidden]{display:none}\n.pSel{height:44px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;width:100%}\n.shBar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}\n.shBar i{display:block;height:100%;background:var(--sky)}\n@media (max-width:1100px){#side .panel{flex:none}#side .pbody{overflow:visible}body.rv #side{min-height:0}}\n</style>')
-t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", (root / "src/player.js").read_text())
+t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", (root / "src/guidetext.js").read_text() + "\n" + (root / "src/player.js").read_text())
 (loc / "player.html").write_text(t)
 print("local bundle:", len(pdata), "player entries;", len(t) // 1024, "KB player page")

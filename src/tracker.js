@@ -69,6 +69,7 @@ function editTrack(t){
     () => { const k = $("#fKind").value, c = k === "consequence", ch = k === "challenge"; $("#fTrackOnly").hidden = ch; $("#fChalOnly").hidden = !ch; $("#fTaskOnly").hidden = c; $("#fConsOnly").hidden = !c; $("#fTimeOnly").hidden = !$("#fTimed").checked; });
 }
 function recordOn(t){
+  if(guideOn()){ openDlg((isC(t) ? "Record trigger: " : "Record success: ") + t.name, guideTrack(t), null, null, null); $("#dlgCancel").textContent = "Close"; return; }
   const calc = () => isC(t)
     ? Math.max(1, t.impact - t.res) + Math.max(0, Math.min(3, num("rThreat",0)))
     : Math.max(0, Math.max(1, num("rDept",3) - t.res) + Math.floor(Math.max(0, num("rMom",0))/2) - Math.max(0, num("rComp",0)));

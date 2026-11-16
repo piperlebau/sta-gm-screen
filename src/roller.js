@@ -11,7 +11,7 @@ function openRoll(c){
   const opt = (arr, sel) => '<option value="">Choose</option>' + arr.map(x => '<option value="'+x+'"'+(x === sel ? " selected" : "")+'>'+cap(x)+'</option>').join("");
   const chk = (id, label, on) => '<label class="chk"><input id="'+id+'" type="checkbox"'+(on ? " checked" : "")+'> '+label+'</label>';
   openDlg("Roll a task",
-    '<div id="rForm"><label for="rWho">Who is rolling</label><select id="rWho">'+here.map(x => '<option value="'+x.id+'"'+(c && c.id === x.id ? " selected" : "")+'>'+esc(x.name)+'</option>').join("")+'<option value="other-crew">Someone on the players\' side, not in the roster</option><option value="other-gm">An NPC not in the roster</option></select>' +
+    '<div id="rGuide" hidden></div><div id="rForm"><label for="rWho">Who is rolling</label><select id="rWho">'+here.map(x => '<option value="'+x.id+'"'+(c && c.id === x.id ? " selected" : "")+'>'+esc(x.name)+'</option>').join("")+'<option value="other-crew">Someone on the players\' side, not in the roster</option><option value="other-gm">An NPC not in the roster</option></select>' +
     '<div class="two" id="rPick"><span><label for="rAttr">Attribute</label><select id="rAttr">'+opt(ATTR)+'</select></span><span><label for="rDept">Department</label><select id="rDept">'+opt(DEPT)+'</select></span></div>' +
     '<div class="two"><span>'+field("rTarget","Target number",10,1,20)+'</span><span>'+field("rDeptV","Department rating",2,0,5)+'</span></div>' +
     chk("rFocus","A focus applies (dice at or under the department rating count double)", false) + '<p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p>' +
@@ -60,6 +60,10 @@ function rollInput(ev){
   if(2 + s.buy + clamp(num("rFree",0),0,3) > 5) t += " Capped at five dice.";
   if(roll.applied) t = s.n + " dice against target " + s.target + (s.tmod ? ", Difficulty " + s.diff + " after traits" : "") + ". Costs for this roll are already paid.";
   $("#rCost").textContent = t;
+  const gd = $("#rGuide"); if(gd){ gd.hidden = !guideOn(); $("#rGo").hidden = $("#rGo").hidden || guideOn(); $("#rMode").parentElement && ($("#rMode").hidden = guideOn()); if($('label[for="rMode"]')) $('label[for="rMode"]').hidden = guideOn(); if(guideOn()) $("#rManual").hidden = true;
+    if(guideOn()){ const A = roll.attack, T = A ? state.chars.find(x => x.id === A.targetId) : null, cw = rollWho(), sh = $("#rShip") ? state.chars.find(x => x.id === $("#rShip").value) : null;
+      gd.innerHTML = guideRollSteps({n: s.n, buy: s.buy, cost: s.cost, crew: s.side === "crew", target: s.target, tlabel: cw && !isShip(cw) && $("#rAttr").value ? cap($("#rAttr").value) + " + " + cap($("#rDept").value) : "", dept: s.dept, focus: s.focus, diff: s.diff, tmod: s.tmod, range: s.range, at: s.at, ad: s.ad, af: s.af, aname: sh ? sh.name : "", po: s.po,
+        attack: A ? {weapon: A.weapon.name, sev: +A.weapon.severity || 1, deadly: A.deadly, intense: /intense/i.test(A.weapon.qualities || ""), crew: s.side === "crew", target: T ? T.name : "the target"} : null}); } }
 }
 function scoreDie(v, target, dept, focus){ return v <= target ? ((v === 1 || (focus && v <= dept)) ? 2 : 1) : 0; }
 function rollShow(){
