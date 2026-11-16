@@ -279,6 +279,7 @@ ol.guide li{margin:0 0 6px}
  #detail{inset:0;width:auto;border-radius:0;border-width:0}
  #pdfPane,#detail.open ~ #pdfPane{inset:0;border-radius:0;border-width:0;z-index:6}
 }
+.npcBar .frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.npcBar .flab{font-weight:600;min-width:6.5em}.npcBar summary{cursor:pointer;margin:6px 0;font-weight:600}.npcBar .chip .sub{margin-left:2px}
 </style>
 </head>
 <body>
@@ -375,8 +376,8 @@ function rowHtml(e, showWhere){
 }
 function renderSection(){
   const groups = new Map();
-  DATA.filter(e => e.section === section && !e.hide).forEach(e => { if(!groups.has(e.group)) groups.set(e.group, []); groups.get(e.group).push(e); });
-  let i = 0, html = "";
+  DATA.filter(e => e.section === section && !e.hide && (section !== "npcs" || typeof npcPass !== "function" || npcPass(e))).forEach(e => { if(!groups.has(e.group)) groups.set(e.group, []); groups.get(e.group).push(e); });
+  let i = 0, html = section === "npcs" && typeof npcBarHtml === "function" ? npcBarHtml() : "";
   for(const [g, list] of groups){
     const wide = list.some(e => e.table && (e.table.columns||[]).length >= 3);
     const xwide = list.some(e => e.table && (e.table.columns||[]).length >= 6);
@@ -386,7 +387,7 @@ function renderSection(){
     }
     html += '</div></section>';
   }
-  $("#cols").className = ""; $("#cols").innerHTML = html || '<div class="empty">Nothing in this section yet.</div>';
+  $("#cols").className = ""; $("#cols").innerHTML = (section === "npcs" && !groups.size ? html + '<div class="empty">No NPCs match these filters.</div>' : html) || '<div class="empty">Nothing in this section yet.</div>';
 }
 function score(e){
   if(e.dup) return 0;

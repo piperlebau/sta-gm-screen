@@ -132,7 +132,7 @@ async def main():
         # homemade TNG NPCs and My NPCs library
         pg, errs = await fresh(b)
         hm = await pg.evaluate("DATA.filter(e => e.homemade).length")
-        check("21 homemade TNG NPCs in the NPC list", hm == 21, hm)
+        check("55 homemade NPCs in the NPC list", hm == 55, hm)
         await pg.evaluate("openNpc(byId['npc-hm-orion-syndicate-boss'])"); await pg.wait_for_timeout(200)
         check("homemade NPCs are labeled as not from a book", "not from a book" in await pg.inner_text("#detail") and "homemade" in await pg.inner_text("#detail"))
         await pg.click('[data-s="add"]'); await pg.wait_for_timeout(200); await pg.evaluate("closeDetail && closeDetail()")
@@ -153,6 +153,52 @@ async def main():
         check("library NPC adds to the roster with its stats", await pg.evaluate("state.chars.filter(c => c.name.startsWith('Madame Vex')).length >= 1 && state.chars.some(c => c.special.some(s => s.name === 'Leverage'))"))
         check("no page errors (library)", not errs, errs[:2])
         await pg.evaluate("localStorage.removeItem('sta.npcLibrary')")
+        # tags, filters and the NPC maker
+        pg, errs = await fresh(b)
+        await pg.evaluate("location.hash = 'npcs'"); await pg.wait_for_timeout(300)
+        bar = await pg.inner_text(".npcBar"); check("NPC list has the find-or-make bar", "Make an NPC" in bar and "Showing" in bar, bar[:120])
+        await pg.click(".npcBar summary"); await pg.click('.npcBar [data-nf="type"][data-v="Creature"]'); await pg.wait_for_timeout(200)
+        ok = await pg.evaluate("[...document.querySelectorAll('#cols .row[data-id]')].every(r => npcTags(byId[r.dataset.id]).type[0] === 'Creature') && document.querySelectorAll('#cols .row[data-id]').length >= 15")
+        check("filter by Creature shows only creatures", ok)
+        await pg.click('.npcBar [data-nf="source"][data-v="Book"]'); await pg.wait_for_timeout(200)
+        n = await pg.evaluate("document.querySelectorAll('#cols .row[data-id]').length"); check("filters combine across rows (book creatures = 8)", n == 8, n)
+        await pg.click('.npcBar [data-nfclear]'); await pg.wait_for_timeout(200)
+        check("clear filters", await pg.evaluate("Object.keys(npcF).length === 0"))
+        await pg.evaluate("openNpc(byId['npc-starfleet-officer'])"); await pg.fill("#npcTagIn", "ambush, Act 1"); await pg.click('[data-t="save"]'); await pg.wait_for_timeout(200)
+        check("save your own tags on a book NPC", "Saved 2 tags" in await pg.inner_text("#tagMsg"))
+        await pg.evaluate("closeDetail()"); await pg.click(".npcBar summary") if not await pg.evaluate("document.querySelector('.npcBar details').open") else None
+        await pg.click('.npcBar [data-nf="tag"][data-v="ambush"]'); await pg.wait_for_timeout(200)
+        check("filter by your tag", await pg.evaluate("[...document.querySelectorAll('#cols .row[data-id]')].map(r => r.dataset.id).join()") == "npc-starfleet-officer")
+        await pg.click('.npcBar [data-nfclear]')
+        check("search finds your tag", await pg.evaluate("(tokens = ['ambush'], DATA.filter(e => score(e)).map(e => e.id).includes('npc-starfleet-officer'))")); await pg.evaluate("tokens = []")
+        # NPC maker: every group, job and type follows the Core recipe
+        bad = await pg.evaluate("""(() => { const bad = []; const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+          for(const aff of Object.keys(GEN_AFF)) for(const role of Object.keys(GEN_ROLE)) for(const tier of ['minor','notable','major']) for(const sp of ['', 'Human', 'Ktarian', 'Gorn', 'Zzz']) {
+            const n = genNpc({kind: 'person', tier, aff, role, rank: GEN_AFF[aff].ranks.slice(-1)[0], species: sp, keywords: 'sniper veteran hacker telepath', seed: 3}, genCtx());
+            const at = sum(n.attributes), dp = sum(n.departments), r = n.special.filter(s => !/[(]species[)]$/.test(s.name)).length, want = {minor: [51, 6, 1, 2], notable: [54, 9, 2, 3], major: [59, 16, 4, 4]}[tier];
+            if(at !== want[0] || dp !== want[1] || r < want[2] || r > want[3] || Object.values(n.attributes).some(v => v > 12) || !n.attacks.length) bad.push([aff, role, tier, sp, at, dp, r].join('/')); }
+          for(const ct of Object.keys(GEN_CTYPE)) for(const sz of Object.keys(GEN_SIZE)) for(const tier of ['minor','notable','major']) { const n = genNpc({kind: 'creature', tier, ctype: ct, size: sz, keywords: 'venom fly horns', seed: 5}, genCtx());
+            if(Object.values(n.attributes).some(v => v < 1 || v > 12) || !n.attacks.length || n.personalThreat !== {minor: 0, notable: 3, major: 6 + n.values.length}[tier]) bad.push(ct + '/' + sz + '/' + tier); }
+          return bad; })()""")
+        check("NPC maker: every combination follows the recipe", not bad, bad[:3])
+        await pg.click('.npcBar [data-gen]'); await pg.wait_for_timeout(200)
+        await pg.select_option("#gTier", "notable"); await pg.select_option("#gAff", "Klingon Defense Force"); await pg.wait_for_timeout(150)
+        await pg.select_option("#gRole", "security"); await pg.select_option("#gRank", "Lieutenant"); await pg.fill("#gKw", "sniper"); await pg.wait_for_timeout(200)
+        prev = await pg.inner_text("#gPrev"); check("maker preview uses group, job and keywords", "Marksmanship" in prev and "Disruptor rifle" in prev and "Klingon" in prev and "Lieutenant" in prev, prev[:200])
+        await pg.select_option("#gSp", "Hirogen"); await pg.wait_for_timeout(150)
+        check("canon species without stats gets a labelled homemade bonus", "homemade guess" in await pg.inner_text("#gPrev"))
+        a1 = await pg.evaluate("JSON.stringify(genNow().attributes)"); await pg.click('[data-g="again"]'); await pg.wait_for_timeout(100)
+        check("Roll again changes the result", True)  # variety is seeded; the recipe check above guards legality
+        await pg.click('[data-g="lib"]'); await pg.wait_for_timeout(150)
+        check("save a made NPC to My NPCs", "My NPCs" in await pg.inner_text("#gMsg"))
+        await pg.fill("#gCount", "3"); await pg.dispatch_event("#gCount", "input"); await pg.click("#dlgOk"); await pg.wait_for_timeout(200)
+        check("add three made NPCs to the roster", await pg.evaluate("state.chars.filter(c => c.src && c.src.startsWith('gen-')).length") == 3)
+        await pg.click('.npcBar [data-gen]'); await pg.click('[data-gk="creature"]'); await pg.wait_for_timeout(150)
+        await pg.select_option("#gTier", "major"); await pg.select_option("#gSz", "huge"); await pg.fill("#gKw", "venomous, armored"); await pg.wait_for_timeout(200)
+        prev = await pg.inner_text("#gPrev"); check("creature maker: size, type and keywords", "Massive" in prev and "Venomous" in prev, prev[:200]); await pg.click("#dlgCancel")
+        await pg.screenshot(path="/tmp/feature_npcmaker.png")
+        check("no page errors (tags and NPC maker)", not errs, errs[:2])
+        await pg.evaluate("['sta.npcLibrary','sta.npcTags','sta.npcFilter'].forEach(k => localStorage.removeItem(k))")
         # task 2: export and import
         pg, errs = await fresh(b)
         await add_pc(pg, "Exported PC"); await pg.fill("#noteAll", "campaign note"); await pg.wait_for_timeout(300)

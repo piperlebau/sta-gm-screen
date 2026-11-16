@@ -160,7 +160,8 @@ function fromNpc(n, name){
 function openNpc(e){
   showDrawer(e.title, '<p class="meta">'+esc(e.group)+', <strong>'+esc(e.cost||"")+'</strong></p><p>'+esc(e.summary)+'</p>'+statBlockHtml(e.npc) +
     '<div class="addRow"><label for="npcCount">How many</label><input id="npcCount" type="number" inputmode="numeric" value="'+(typeof npcPickCount !== "undefined" && npcPickCount ? npcPickCount : 1)+'" min="1" max="8"><button class="btn pri" data-s="add" data-npc="'+esc(e.id)+'">Add to roster</button></div><p class="sub" id="addMsg" aria-live="polite"></p>',
-    e.page ? "Core Rulebook, page " + e.page : e.lib ? "My NPC library, saved on this device" : "Homemade, built with the Core NPC rules (pp. 348 to 350); not from a book");
+    e.page ? "Core Rulebook, page " + e.page : e.lib ? "My NPC library, saved on this device" : e.npc.creature ? "Homemade, built with the Core creature rules (pp. 350 to 352); not from a book" : "Homemade, built with the Core NPC rules (pp. 348 to 350); not from a book");
+  if(typeof tagEditorHtml === "function") $("#dbody").insertAdjacentHTML("beforeend", tagEditorHtml(e));
   if(e.lib) $("#dbody").insertAdjacentHTML("beforeend", '<div class="trkBtns"><button class="btn" data-s="libdel" data-lib="'+esc(e.npc.id)+'">Remove from My NPCs</button></div><p class="sub">To change it, add it to the roster, edit it there, then save it again with the same name.</p>');
 }
 $("#dbody").addEventListener("click", ev => {

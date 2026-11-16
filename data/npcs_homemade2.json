@@ -1,0 +1,2679 @@
+[
+ {
+  "id": "hm2-klingon-bekk",
+  "name": "Klingon Bekk",
+  "category": "minor",
+  "group": "Klingon Empire",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "An enlisted Klingon trooper, loud, proud and keen to prove it in a fight.",
+  "traits": [
+   "Klingon",
+   "Klingon Warrior",
+   "Soldier"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 1,
+  "attributes": {
+   "fitness": 10,
+   "daring": 10,
+   "control": 8,
+   "insight": 8,
+   "presence": 8,
+   "reason": 7
+  },
+  "departments": {
+   "security": 2,
+   "command": 2,
+   "conn": 1,
+   "medicine": 1,
+   "engineering": 0,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Knife or dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Brak'lul (species)",
+    "text": "You gain 1 Protection that stacks with any armor worn. Also, when another character tries First Aid on you, they may re-roll one d20."
+   },
+   {
+    "name": "Threatening",
+    "text": "When making a melee attack and buying extra d20s with Threat, re-roll one d20."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting attacks during a firefight, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Made from keywords: brawler.",
+  "tags": [
+   "Klingon",
+   "Soldier",
+   "Bekk"
+  ]
+ },
+ {
+  "id": "hm2-klingon-ship-captain",
+  "name": "Klingon Ship Captain",
+  "category": "notable",
+  "group": "Klingon Empire",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Commands a Bird-of-Prey and expects honour, songs and a good fight from every mission.",
+  "traits": [
+   "Klingon",
+   "Klingon Warrior",
+   "Leader",
+   "Veteran",
+   "Captain"
+  ],
+  "values": [
+   "Today is a good day to die, but not cheaply"
+  ],
+  "focuses": [
+   "Bladed Weapons",
+   "Leadership",
+   "Survival"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "daring": 11,
+   "presence": 10,
+   "control": 9,
+   "insight": 8,
+   "reason": 8,
+   "fitness": 8
+  },
+  "departments": {
+   "security": 3,
+   "command": 2,
+   "conn": 2,
+   "engineering": 1,
+   "science": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Knife or dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Brak'lul (species)",
+    "text": "You gain 1 Protection that stacks with any armor worn. Also, when another character tries First Aid on you, they may re-roll one d20."
+   },
+   {
+    "name": "Guidance",
+    "text": "When assisting another NPC with orders or a plan, re-roll the assist die."
+   },
+   {
+    "name": "Guidance",
+    "text": "When helping another NPC in a dangerous situation, re-roll the assist die."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting Command tasks to direct others, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Made from keywords: veteran, blade, leader.",
+  "tags": [
+   "Klingon",
+   "Commander",
+   "Captain"
+  ]
+ },
+ {
+  "id": "hm2-tal-shiar-interrogator",
+  "name": "Tal Shiar Interrogator",
+  "category": "notable",
+  "group": "Romulan Star Empire",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Asks pleasant questions in a quiet room, and always knows more than they say.",
+  "traits": [
+   "Romulan",
+   "Tal Shiar",
+   "Intelligence Operative",
+   "Senior Agent"
+  ],
+  "values": [
+   "Nobody is who they say they are"
+  ],
+  "focuses": [
+   "Deception",
+   "Interrogation",
+   "Disguise"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 10,
+   "control": 10,
+   "insight": 9,
+   "daring": 8,
+   "reason": 9,
+   "fitness": 8
+  },
+  "departments": {
+   "command": 3,
+   "security": 2,
+   "science": 2,
+   "conn": 1,
+   "engineering": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Paranoia (species)",
+    "text": "When an action scene starts and the gamemaster wants an adversary to act first, that costs them 1 more Threat than usual."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When lying convincingly, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting tasks to deceive or stay hidden, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Made from keywords: interrogator, liar.",
+  "tags": [
+   "Romulan",
+   "Spy",
+   "Senior Agent"
+  ]
+ },
+ {
+  "id": "hm2-cardassian-gil-technician",
+  "name": "Cardassian Gil Technician",
+  "category": "minor",
+  "group": "Cardassian Union",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Keeps Cardassian systems running and reports every irregularity upward.",
+  "traits": [
+   "Cardassian",
+   "Cardassian Guard",
+   "Engineer"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "reason": 10,
+   "control": 10,
+   "insight": 8,
+   "fitness": 8,
+   "daring": 7,
+   "presence": 8
+  },
+  "departments": {
+   "engineering": 2,
+   "science": 2,
+   "conn": 1,
+   "security": 1,
+   "command": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Healthy Suspicions (species)",
+    "text": "When dealing with an NPC, you may add 1 Threat to ask whether that NPC is lying about something. The gamemaster must answer Yes or No truthfully, without saying what the lie is."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting Engineering tasks to repair or modify technology, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "",
+  "tags": [
+   "Cardassian",
+   "Engineer",
+   "Gil"
+  ]
+ },
+ {
+  "id": "hm2-cardassian-dal",
+  "name": "Cardassian Dal",
+  "category": "notable",
+  "group": "Cardassian Union",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A field officer who runs patrols by the book and expects the book to win.",
+  "traits": [
+   "Cardassian",
+   "Cardassian Guard",
+   "Soldier",
+   "Dal"
+  ],
+  "values": [
+   "Orders are orders"
+  ],
+  "focuses": [
+   "Tactics",
+   "Marksmanship",
+   "Intimidation"
+  ],
+  "personalThreat": 3,
+  "protection": 2,
+  "attributes": {
+   "reason": 11,
+   "fitness": 9,
+   "daring": 9,
+   "control": 9,
+   "insight": 8,
+   "presence": 8
+  },
+  "departments": {
+   "command": 3,
+   "security": 2,
+   "conn": 2,
+   "medicine": 1,
+   "engineering": 1,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Healthy Suspicions (species)",
+    "text": "When dealing with an NPC, you may add 1 Threat to ask whether that NPC is lying about something. The gamemaster must answer Yes or No truthfully, without saying what the lie is."
+   },
+   {
+    "name": "Additional Threat Spent",
+    "text": "When performing a Command task to direct an attack, may spend 1 Threat to give an ally a free bonus d20."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting attacks during a firefight, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Made from keywords: tactics, armored.",
+  "tags": [
+   "Cardassian",
+   "Soldier",
+   "Dal"
+  ]
+ },
+ {
+  "id": "hm2-ferengi-clerk",
+  "name": "Ferengi Clerk",
+  "category": "minor",
+  "group": "Ferengi Alliance",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Counts latinum, files contracts, and dreams of owning the shop.",
+  "traits": [
+   "Ferengi",
+   "Ferengi Businessman",
+   "Merchant"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "presence": 10,
+   "insight": 10,
+   "control": 9,
+   "reason": 8,
+   "daring": 7,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 2,
+   "science": 1,
+   "security": 1,
+   "conn": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phase pistol",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "The Great Material Continuum (species)",
+    "text": "Once per session, when obtaining extra equipment, you may lower an item's Opportunity Cost by 1, to a minimum of 0."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting tasks to strike a bargain, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "",
+  "tags": [
+   "Ferengi",
+   "Trader",
+   "Clerk"
+  ]
+ },
+ {
+  "id": "hm2-ferengi-smuggler",
+  "name": "Ferengi Smuggler",
+  "category": "notable",
+  "group": "Ferengi Alliance",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Runs a cargo hold with more hidden compartments than honest ones.",
+  "traits": [
+   "Ferengi",
+   "Ferengi Businessman",
+   "Merchant",
+   "Merchant"
+  ],
+  "values": [
+   "Profit is its own reward"
+  ],
+  "focuses": [
+   "Deception",
+   "Smuggling",
+   "Streetwise"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 11,
+   "daring": 9,
+   "insight": 10,
+   "control": 9,
+   "reason": 8,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "conn": 2,
+   "engineering": 2,
+   "science": 1,
+   "security": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phase pistol",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "The Great Material Continuum (species)",
+    "text": "Once per session, when obtaining extra equipment, you may lower an item's Opportunity Cost by 1, to a minimum of 0."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When lying convincingly, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting tasks to strike a bargain, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Made from keywords: smuggler, liar.",
+  "tags": [
+   "Ferengi",
+   "Trader",
+   "Merchant"
+  ]
+ },
+ {
+  "id": "hm2-jem-hadar-second",
+  "name": "Jem'Hadar Second",
+  "category": "notable",
+  "group": "Dominion",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Second in a Jem'Hadar unit; obeys the First, watches the Vorta, and never hesitates.",
+  "traits": [
+   "Jem'Hadar",
+   "Dominion",
+   "Soldier",
+   "Veteran",
+   "Jem'Hadar Second"
+  ],
+  "values": [
+   "Hold the line"
+  ],
+  "focuses": [
+   "Survival",
+   "Intimidation",
+   "Marksmanship"
+  ],
+  "personalThreat": 3,
+  "protection": 1,
+  "attributes": {
+   "fitness": 11,
+   "daring": 10,
+   "control": 9,
+   "presence": 8,
+   "insight": 9,
+   "reason": 7
+  },
+  "departments": {
+   "security": 3,
+   "command": 2,
+   "conn": 2,
+   "medicine": 1,
+   "engineering": 1,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Jem'Hadar plasma rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Debilitating",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Guidance",
+    "text": "When helping another NPC in a dangerous situation, re-roll the assist die."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting attacks during a firefight, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Made from keywords: veteran.",
+  "tags": [
+   "Jem'Hadar",
+   "Soldier",
+   "Jem'Hadar Second"
+  ]
+ },
+ {
+  "id": "hm2-vorta-negotiator",
+  "name": "Vorta Negotiator",
+  "category": "notable",
+  "group": "Dominion",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Smiles warmly while relaying the Founders' terms, which are never negotiable.",
+  "traits": [
+   "Vorta",
+   "Dominion",
+   "Diplomat",
+   "Vorta Overseer"
+  ],
+  "values": [
+   "Words before weapons"
+  ],
+  "focuses": [
+   "Negotiation",
+   "Deception",
+   "Persuasion"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 11,
+   "insight": 10,
+   "control": 9,
+   "reason": 9,
+   "daring": 8,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "science": 2,
+   "medicine": 2,
+   "conn": 1,
+   "security": 1,
+   "engineering": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Jem'Hadar plasma rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Debilitating",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "The Voice of the Founders (species)",
+    "text": "When you use Direct or Assist to aid a Dominion servant, roll 2d20 for assist dice and apply both. If captured, a minor action triggers a termination implant that kills you. When you die, your next clone replaces you next mission."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When negotiating a deal or treaty, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When lying convincingly, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting social tasks to persuade or negotiate, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Made from keywords: liar, diplomat.",
+  "tags": [
+   "Vorta",
+   "Diplomat",
+   "Vorta Overseer"
+  ]
+ },
+ {
+  "id": "hm2-bajoran-vedek",
+  "name": "Bajoran Vedek",
+  "category": "notable",
+  "group": "Bajor",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A senior cleric whose sermons can calm a crowd or start a protest.",
+  "traits": [
+   "Bajoran",
+   "Bajoran Clergy",
+   "Spiritual Leader",
+   "Fanatical"
+  ],
+  "values": [
+   "Faith endures"
+  ],
+  "focuses": [
+   "Psychology",
+   "Prophecy",
+   "Meditation"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "insight": 11,
+   "presence": 9,
+   "control": 10,
+   "reason": 8,
+   "daring": 9,
+   "fitness": 7
+  },
+  "departments": {
+   "medicine": 3,
+   "command": 2,
+   "science": 2,
+   "conn": 1,
+   "security": 1,
+   "engineering": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Threatening",
+    "text": "When acting for their cause and buying extra d20s with Threat, re-roll one d20."
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting tasks to inspire or comfort others, the first bonus d20 is free."
+   }
+  ],
+  "notes": "Made from keywords: devout, counsel.",
+  "tags": [
+   "Bajoran",
+   "Spiritual leader"
+  ]
+ },
+ {
+  "id": "hm2-bajoran-militia-deputy",
+  "name": "Bajoran Militia Deputy",
+  "category": "minor",
+  "group": "Bajor",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Keeps order on a station promenade or a provincial market.",
+  "traits": [
+   "Bajoran",
+   "Bajoran Militia",
+   "Security Officer"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "daring": 10,
+   "fitness": 9,
+   "control": 9,
+   "insight": 9,
+   "presence": 7,
+   "reason": 7
+  },
+  "departments": {
+   "security": 2,
+   "conn": 2,
+   "command": 1,
+   "science": 1,
+   "engineering": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Familiarity",
+    "text": "When attempting Security tasks in combat, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "",
+  "tags": [
+   "Bajoran",
+   "Security",
+   "Corporal"
+  ]
+ },
+ {
+  "id": "hm2-starfleet-counselor",
+  "name": "Starfleet Counselor",
+  "category": "notable",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Ship's counselor who senses what people won't say aloud.",
+  "traits": [
+   "Betazoid",
+   "Starfleet Officer",
+   "Doctor",
+   "Telepathic",
+   "Lieutenant"
+  ],
+  "values": [
+   "The Prime Directive is not a suggestion"
+  ],
+  "focuses": [
+   "Telepathy",
+   "Psychology",
+   "Triage"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "insight": 11,
+   "control": 9,
+   "reason": 10,
+   "fitness": 8,
+   "presence": 9,
+   "daring": 7
+  },
+  "departments": {
+   "medicine": 3,
+   "command": 2,
+   "science": 2,
+   "engineering": 1,
+   "security": 1,
+   "conn": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-1",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Charge, Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Telepathic (species)",
+    "text": "You can sense nearby living minds and read thoughts and emotions. Each Betazoid has either the Telepathy or Empathy talent; part-Betazoids usually have Empathy."
+   },
+   {
+    "name": "Telepathy (homemade)",
+    "text": "Can sense surface emotions of anyone within Close range; reading thoughts takes an Insight + Science task the target may oppose."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting Medicine tasks to treat the injured, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Made from keywords: counselor, telepath.",
+  "tags": [
+   "Betazoid",
+   "Medic",
+   "Lieutenant"
+  ]
+ },
+ {
+  "id": "hm2-starfleet-science-officer",
+  "name": "Starfleet Science Officer",
+  "category": "minor",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A junior scientist with a tricorder and a list of anomalies to catalogue.",
+  "traits": [
+   "Vulcan",
+   "Starfleet Officer",
+   "Scientist"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "reason": 10,
+   "insight": 9,
+   "control": 9,
+   "presence": 8,
+   "daring": 7,
+   "fitness": 8
+  },
+  "departments": {
+   "science": 2,
+   "engineering": 2,
+   "medicine": 1,
+   "command": 1,
+   "conn": 0,
+   "security": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-1",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Charge, Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Familiarity",
+    "text": "When attempting Science tasks to analyse the unknown, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "",
+  "tags": [
+   "Vulcan",
+   "Scientist",
+   "Ensign"
+  ]
+ },
+ {
+  "id": "hm2-starfleet-shuttle-pilot",
+  "name": "Starfleet Shuttle Pilot",
+  "category": "minor",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Flies the away team down and, if needed, back up through the storm.",
+  "traits": [
+   "Human",
+   "Starfleet Officer",
+   "Pilot"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "daring": 10,
+   "reason": 9,
+   "fitness": 8,
+   "insight": 7,
+   "presence": 7
+  },
+  "departments": {
+   "conn": 2,
+   "engineering": 2,
+   "security": 1,
+   "science": 1,
+   "command": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-1",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Charge, Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Proficiency",
+    "text": "When piloting a small craft or ship through danger, the first bonus d20 is free."
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting Conn tasks at the helm of a ship, the first bonus d20 is free."
+   }
+  ],
+  "notes": "Made from keywords: pilot.",
+  "tags": [
+   "Human",
+   "Pilot",
+   "Ensign"
+  ]
+ },
+ {
+  "id": "hm2-starfleet-starship-captain",
+  "name": "Starfleet Starship Captain",
+  "category": "major",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Commands another Federation starship: an ally, a rival, or a superior with other orders.",
+  "traits": [
+   "Human",
+   "Starfleet Officer",
+   "Leader",
+   "Captain"
+  ],
+  "values": [
+   "The Prime Directive is not a suggestion",
+   "My crew comes home, whatever it costs me"
+  ],
+  "focuses": [
+   "Negotiation",
+   "Leadership",
+   "Tactics",
+   "Composure",
+   "Rhetoric"
+  ],
+  "personalThreat": 8,
+  "protection": 0,
+  "attributes": {
+   "presence": 12,
+   "reason": 11,
+   "control": 11,
+   "insight": 9,
+   "daring": 8,
+   "fitness": 8
+  },
+  "departments": {
+   "command": 4,
+   "security": 3,
+   "conn": 3,
+   "science": 2,
+   "engineering": 2,
+   "medicine": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Familiarity",
+    "text": "When negotiating a deal or treaty, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Guidance",
+    "text": "When assisting another NPC with orders or a plan, re-roll the assist die."
+   },
+   {
+    "name": "Additional Threat Spent",
+    "text": "When performing a Command task to direct an attack, may spend 1 Threat to give an ally a free bonus d20."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting Command tasks to direct others, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Made from keywords: leader, diplomat, tactics.",
+  "tags": [
+   "Human",
+   "Commander",
+   "Captain"
+  ]
+ },
+ {
+  "id": "hm2-maquis-saboteur",
+  "name": "Maquis Saboteur",
+  "category": "minor",
+  "group": "The Maquis",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Plants charges on Cardassian supply depots and slips away before they blow.",
+  "traits": [
+   "Bajoran",
+   "Maquis",
+   "Engineer"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "reason": 9,
+   "control": 10,
+   "insight": 9,
+   "daring": 9,
+   "fitness": 7,
+   "presence": 7
+  },
+  "departments": {
+   "engineering": 2,
+   "science": 2,
+   "conn": 1,
+   "command": 1,
+   "security": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   },
+   {
+    "name": "Pulse grenade",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Area, Grenade",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Familiarity",
+    "text": "When attempting Engineering tasks to repair or modify technology, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Made from keywords: explosives.",
+  "tags": [
+   "Bajoran",
+   "Engineer",
+   "Fighter"
+  ]
+ },
+ {
+  "id": "hm2-orion-syndicate-assassin",
+  "name": "Orion Syndicate Assassin",
+  "category": "notable",
+  "group": "Orion Syndicate",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Closes the Syndicate's accounts permanently.",
+  "traits": [
+   "Orion",
+   "Orion Syndicate",
+   "Intelligence Operative",
+   "Enforcer"
+  ],
+  "values": [
+   "Nobody is who they say they are"
+  ],
+  "focuses": [
+   "Bladed Weapons",
+   "Stealth",
+   "Disguise"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "daring": 11,
+   "control": 9,
+   "insight": 9,
+   "reason": 8,
+   "presence": 9,
+   "fitness": 8
+  },
+  "departments": {
+   "security": 3,
+   "command": 2,
+   "science": 2,
+   "engineering": 1,
+   "conn": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Knife or dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Never at Face Value (species)",
+    "text": "One time per scene, 1 Threat buys a question to the gamemaster about the situation, just like Momentum spent on Obtain Information."
+   },
+   {
+    "name": "Substitution",
+    "text": "When hiding or moving unseen, may use Control + Security in place of the usual task."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting tasks to deceive or stay hidden, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Made from keywords: assassin, blade.",
+  "tags": [
+   "Orion",
+   "Spy",
+   "Enforcer"
+  ]
+ },
+ {
+  "id": "hm2-breen-thot",
+  "name": "Breen Thot",
+  "category": "major",
+  "group": "Breen Confederacy",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A Breen commander whose silence is more frightening than any threat.",
+  "traits": [
+   "Breen",
+   "Breen Militia",
+   "Leader",
+   "Thot"
+  ],
+  "values": [
+   "A plan is only as good as its backup",
+   "My crew comes home, whatever it costs me"
+  ],
+  "focuses": [
+   "Tactics",
+   "Negotiation",
+   "Starship Tactics",
+   "Leadership",
+   "Rhetoric"
+  ],
+  "personalThreat": 8,
+  "protection": 1,
+  "attributes": {
+   "reason": 11,
+   "presence": 10,
+   "control": 11,
+   "insight": 10,
+   "daring": 8,
+   "fitness": 9
+  },
+  "departments": {
+   "command": 4,
+   "security": 3,
+   "conn": 3,
+   "science": 2,
+   "engineering": 2,
+   "medicine": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Additional Threat Spent",
+    "text": "When performing a Command task to direct an attack, may spend 1 Threat to give an ally a free bonus d20."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting Command tasks to direct others, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting Command tasks to direct others, the first bonus d20 is free."
+   },
+   {
+    "name": "Guidance",
+    "text": "When assisting another NPC with Command tasks to direct others, re-roll the assist die."
+   }
+  ],
+  "notes": "Made from keywords: tactics, armored.",
+  "tags": [
+   "Breen",
+   "Commander",
+   "Thot"
+  ]
+ },
+ {
+  "id": "hm2-kazon-raider",
+  "name": "Kazon Raider",
+  "category": "minor",
+  "group": "Kazon Sects",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A young sect warrior desperate to earn a name by taking what others have.",
+  "traits": [
+   "Kazon",
+   "Kazon Sect Member",
+   "Criminal"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "fitness": 10,
+   "daring": 10,
+   "control": 8,
+   "presence": 9,
+   "insight": 7,
+   "reason": 7
+  },
+  "departments": {
+   "security": 2,
+   "conn": 2,
+   "command": 1,
+   "science": 1,
+   "engineering": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Threatening",
+    "text": "When making a melee attack and buying extra d20s with Threat, re-roll one d20."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting tasks to break the law and get away with it, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Kazon has no published 2e stats; the +1 to daring, fitness, presence is a homemade guess (sect-divided raiders). Made from keywords: brawler.",
+  "tags": [
+   "Kazon",
+   "Rogue"
+  ]
+ },
+ {
+  "id": "hm2-hirogen-hunter",
+  "name": "Hirogen Hunter",
+  "category": "notable",
+  "group": "Hirogen",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Stalks the most dangerous prey it can find and keeps trophies of the kill.",
+  "traits": [
+   "Hirogen",
+   "Hirogen Hunter",
+   "Security Officer"
+  ],
+  "values": [
+   "Threats are dealt with, not discussed"
+  ],
+  "focuses": [
+   "Tracking",
+   "Small Unit Tactics",
+   "Survival"
+  ],
+  "personalThreat": 3,
+  "protection": 1,
+  "attributes": {
+   "insight": 11,
+   "daring": 10,
+   "fitness": 10,
+   "control": 8,
+   "presence": 8,
+   "reason": 7
+  },
+  "departments": {
+   "security": 3,
+   "conn": 2,
+   "command": 2,
+   "science": 1,
+   "engineering": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Proficiency",
+    "text": "When tracking or ambushing prey, the first bonus d20 is free."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting Security tasks in combat, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Hirogen has no published 2e stats; the +1 to daring, fitness, insight is a homemade guess (hunters who live for the chase). Made from keywords: hunter, armored, rifle.",
+  "tags": [
+   "Hirogen",
+   "Security"
+  ]
+ },
+ {
+  "id": "hm2-vidiian-harvester",
+  "name": "Vidiian Harvester",
+  "category": "notable",
+  "group": "Vidiian Sodality",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Desperate to survive the Phage, takes the organs others won't give.",
+  "traits": [
+   "Vidiian",
+   "Vidiian Sodality",
+   "Doctor"
+  ],
+  "values": [
+   "First, do no harm"
+  ],
+  "focuses": [
+   "Emergency Medicine",
+   "Surgery"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "insight": 11,
+   "control": 10,
+   "reason": 10,
+   "presence": 8,
+   "fitness": 8,
+   "daring": 7
+  },
+  "departments": {
+   "medicine": 3,
+   "science": 2,
+   "command": 2,
+   "engineering": 1,
+   "security": 1,
+   "conn": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Familiarity",
+    "text": "When attempting Medicine tasks to treat the injured, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting Medicine tasks to treat the injured, the first bonus d20 is free."
+   }
+  ],
+  "notes": "Vidiian has no published 2e stats; the +1 to control, insight, reason is a homemade guess (ravaged by the phage, harvest organs).",
+  "tags": [
+   "Vidiian",
+   "Medic"
+  ]
+ },
+ {
+  "id": "hm2-gorn-mercenary",
+  "name": "Gorn Mercenary",
+  "category": "minor",
+  "group": "Mercenaries and Pirates",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Big, patient and very hard to stop once it decides to charge.",
+  "traits": [
+   "Gorn",
+   "Mercenary",
+   "Soldier"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "fitness": 10,
+   "daring": 10,
+   "control": 8,
+   "insight": 8,
+   "presence": 8,
+   "reason": 7
+  },
+  "departments": {
+   "security": 2,
+   "command": 2,
+   "conn": 1,
+   "medicine": 1,
+   "engineering": 0,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Threatening",
+    "text": "When making a melee attack and buying extra d20s with Threat, re-roll one d20."
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting attacks during a firefight, the first bonus d20 is free."
+   }
+  ],
+  "notes": "Gorn has no published 2e stats; the +1 to daring, fitness, presence is a homemade guess (reptilian, strong, territorial). Made from keywords: brawler.",
+  "tags": [
+   "Gorn",
+   "Soldier",
+   "Mercenary"
+  ]
+ },
+ {
+  "id": "hm2-tholian-envoy",
+  "name": "Tholian Envoy",
+  "category": "notable",
+  "group": "Tholian Assembly",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Delivers the Tholian Assembly's position exactly on time and never deviates from it.",
+  "traits": [
+   "Tholian",
+   "Tholian Assembly",
+   "Diplomat"
+  ],
+  "values": [
+   "Words before weapons"
+  ],
+  "focuses": [
+   "Persuasion",
+   "Etiquette"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 10,
+   "insight": 9,
+   "control": 10,
+   "reason": 9,
+   "daring": 8,
+   "fitness": 8
+  },
+  "departments": {
+   "command": 3,
+   "science": 2,
+   "medicine": 2,
+   "conn": 1,
+   "security": 1,
+   "engineering": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Proficiency",
+    "text": "When attempting social tasks to persuade or negotiate, the first bonus d20 is free."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting social tasks to persuade or negotiate, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Tholian has no published 2e stats; the +1 to control, reason, fitness is a homemade guess (crystalline, punctual, territorial).",
+  "tags": [
+   "Tholian",
+   "Diplomat"
+  ]
+ },
+ {
+  "id": "hm2-lissepian-smuggler",
+  "name": "Lissepian Smuggler",
+  "category": "minor",
+  "group": "Mercenaries and Pirates",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Flies a battered freighter and knows every customs officer's price.",
+  "traits": [
+   "Lissepian",
+   "Smuggler",
+   "Criminal"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 9,
+   "daring": 10,
+   "presence": 9,
+   "fitness": 8,
+   "insight": 8,
+   "reason": 7
+  },
+  "departments": {
+   "conn": 2,
+   "security": 2,
+   "command": 1,
+   "engineering": 1,
+   "science": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Proficiency",
+    "text": "When piloting a small craft or ship through danger, the first bonus d20 is free."
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting tasks to break the law and get away with it, the first bonus d20 is free."
+   }
+  ],
+  "notes": "Lissepian has no published 2e stats; the +1 to daring, presence, insight is a homemade guess (freighter crews and smugglers). Made from keywords: smuggler, pilot.",
+  "tags": [
+   "Lissepian",
+   "Rogue"
+  ]
+ },
+ {
+  "id": "hm2-cardassian-vole-infestation",
+  "name": "Cardassian Vole Infestation",
+  "category": "minor",
+  "creature": true,
+  "group": "Creatures",
+  "homemade": true,
+  "page": 0,
+  "blurb": "Six-legged vermin that chew through station wiring and breed in the walls.",
+  "traits": [
+   "Cardassian Vole Infestation",
+   "Animal",
+   "Swarm",
+   "Tiny"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "fitness": 1,
+   "presence": 1,
+   "daring": 7,
+   "insight": 4,
+   "reason": 1
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 2,
+   "science": 0
+  },
+  "extraordinary": null,
+  "attacks": [
+   {
+    "name": "Swarming bites",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 1,
+    "size": "1H",
+    "qualities": "Area",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Incorporeal",
+    "text": "+3 Protection (some special energy may ignore it); passes through rough terrain but not solid barriers."
+   },
+   {
+    "name": "Coordination",
+    "text": "A group of them works together; they can spend Threat to create advantages or complications as a group."
+   }
+  ],
+  "notes": "Made from keywords: chew.",
+  "tags": [
+   "Creature",
+   "Swarm",
+   "Tiny"
+  ],
+  "era": "TNG"
+ },
+ {
+  "id": "hm2-regulan-bloodworm",
+  "name": "Regulan Bloodworm",
+  "category": "minor",
+  "creature": true,
+  "group": "Creatures",
+  "homemade": true,
+  "page": 0,
+  "blurb": "A soft, boneless worm; a byword for disgusting, and a nasty infection risk.",
+  "traits": [
+   "Regulan Bloodworm",
+   "Animal",
+   "Parasite",
+   "Tiny"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 1,
+  "attributes": {
+   "control": 11,
+   "fitness": 1,
+   "presence": 1,
+   "daring": 5,
+   "insight": 4,
+   "reason": 4
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 2,
+   "science": 0
+  },
+  "extraordinary": null,
+  "attacks": [
+   {
+    "name": "Latch on",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 1,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Attach (homemade)",
+    "text": "Instead of injuring, a hit means it attaches to the victim; each later turn it may attempt to take control or feed, opposed by Control + Fitness."
+   },
+   {
+    "name": "Camouflaged 2",
+    "text": "Tasks to find it are 2 Difficulty harder."
+   }
+  ],
+  "notes": "Made from keywords: host, hide.",
+  "tags": [
+   "Creature",
+   "Parasite",
+   "Tiny"
+  ],
+  "era": "TNG"
+ },
+ {
+  "id": "hm2-le-matya",
+  "name": "Le-matya",
+  "category": "notable",
+  "creature": true,
+  "group": "Creatures",
+  "homemade": true,
+  "page": 0,
+  "blurb": "A Vulcan desert predator with poisoned claws.",
+  "traits": [
+   "Le-matya",
+   "Animal",
+   "Predator"
+  ],
+  "values": [
+   "Hunts what runs"
+  ],
+  "focuses": [
+   "Melee",
+   "Survival"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 6,
+   "fitness": 11,
+   "presence": 8,
+   "daring": 11,
+   "insight": 5,
+   "reason": 3
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 3,
+   "science": 0
+  },
+  "extraordinary": null,
+  "attacks": [
+   {
+    "name": "Claws",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Bite",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Piercing",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Camouflaged 2",
+    "text": "Tasks to find it are 2 Difficulty harder."
+   },
+   {
+    "name": "Venomous (homemade)",
+    "text": "After a successful bite, may spend 1 Threat to give the target a Poisoned Injury; they stay Defeated until treated with an antidote."
+   },
+   {
+    "name": "Threat Gesture",
+    "text": "Once per encounter, an opposed Presence + Command or Security task; anyone who ties or fails is knocked prone."
+   }
+  ],
+  "notes": "Made from keywords: venomous, camouflaged.",
+  "tags": [
+   "Creature",
+   "Predator",
+   "Medium"
+  ],
+  "era": "TNG"
+ },
+ {
+  "id": "hm2-ceti-eel",
+  "name": "Ceti Eel",
+  "category": "notable",
+  "creature": true,
+  "group": "Creatures",
+  "homemade": true,
+  "page": 0,
+  "blurb": "A burrowing larva that crawls into the ear and bends the host's will.",
+  "traits": [
+   "Ceti Eel",
+   "Animal",
+   "Parasite",
+   "Tiny"
+  ],
+  "values": [
+   "Seeks a host"
+  ],
+  "focuses": [
+   "Melee",
+   "Survival"
+  ],
+  "personalThreat": 3,
+  "protection": 1,
+  "attributes": {
+   "control": 11,
+   "fitness": 1,
+   "presence": 1,
+   "daring": 7,
+   "insight": 4,
+   "reason": 4
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 2,
+   "science": 0
+  },
+  "extraordinary": null,
+  "attacks": [
+   {
+    "name": "Latch on",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 1,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Immune to Heat",
+    "text": "Extreme heat and fire never cause it Stress or Injuries."
+   },
+   {
+    "name": "Attach (homemade)",
+    "text": "Instead of injuring, a hit means it attaches to the victim; each later turn it may attempt to take control or feed, opposed by Control + Fitness."
+   },
+   {
+    "name": "Camouflaged 2",
+    "text": "Tasks to find it are 2 Difficulty harder."
+   }
+  ],
+  "notes": "Made from keywords: host, hide, heat.",
+  "tags": [
+   "Creature",
+   "Parasite",
+   "Tiny"
+  ],
+  "era": "TNG"
+ },
+ {
+  "id": "hm2-kolar-beast",
+  "name": "Kolar Beast",
+  "category": "notable",
+  "creature": true,
+  "group": "Creatures",
+  "homemade": true,
+  "page": 0,
+  "blurb": "A big game animal hunted for sport; it hunts back.",
+  "traits": [
+   "Kolar Beast",
+   "Animal",
+   "Predator",
+   "Large"
+  ],
+  "values": [
+   "Hunts what runs"
+  ],
+  "focuses": [
+   "Melee",
+   "Survival"
+  ],
+  "personalThreat": 3,
+  "protection": 1,
+  "attributes": {
+   "control": 6,
+   "fitness": 12,
+   "presence": 9,
+   "daring": 11,
+   "insight": 5,
+   "reason": 3
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 3,
+   "science": 0
+  },
+  "extraordinary": null,
+  "attacks": [
+   {
+    "name": "Claws",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Bite",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "1H",
+    "qualities": "Piercing",
+    "escalation": 0
+   },
+   {
+    "name": "Horns",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Knockdown",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Resilient",
+    "text": "When it would suffer an Injury, roll a d20: at or under its Fitness, the Injury is ignored."
+   },
+   {
+    "name": "Threat Gesture",
+    "text": "Once per encounter, an opposed Presence + Command or Security task; anyone who ties or fails is knocked prone."
+   },
+   {
+    "name": "Sense Spectrum",
+    "text": "Perceives the world in a way humanoids cannot (heat, sound, subspace or similar), so darkness and simple disguises don't hide you from it."
+   }
+  ],
+  "notes": "Made from keywords: horns, tough.",
+  "tags": [
+   "Creature",
+   "Predator",
+   "Large"
+  ],
+  "era": "TNG"
+ },
+ {
+  "id": "hm2-wompat",
+  "name": "Wompat",
+  "category": "minor",
+  "creature": true,
+  "group": "Creatures",
+  "homemade": true,
+  "page": 0,
+  "blurb": "A small, affectionate pet that does not like strangers.",
+  "traits": [
+   "Wompat",
+   "Animal",
+   "Domesticated",
+   "Small"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 7,
+   "fitness": 3,
+   "presence": 9,
+   "daring": 5,
+   "insight": 8,
+   "reason": 4
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 1,
+   "science": 0
+  },
+  "extraordinary": null,
+  "attacks": [
+   {
+    "name": "Scratch or nip",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 1,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Sense Spectrum",
+    "text": "Perceives the world in a way humanoids cannot (heat, sound, subspace or similar), so darkness and simple disguises don't hide you from it."
+   },
+   {
+    "name": "Tool User",
+    "text": "Not self-aware, but can learn to use simple tools and devices."
+   }
+  ],
+  "notes": "",
+  "tags": [
+   "Creature",
+   "Domestic animal or pet",
+   "Small"
+  ],
+  "era": "TNG"
+ },
+ {
+  "id": "hm2-tarkalean-hawk",
+  "name": "Tarkalean Hawk",
+  "category": "minor",
+  "creature": true,
+  "group": "Creatures",
+  "homemade": true,
+  "page": 0,
+  "blurb": "A swift bird of prey prized by falconers.",
+  "traits": [
+   "Tarkalean Hawk",
+   "Animal",
+   "Flying",
+   "Small"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 11,
+   "fitness": 5,
+   "presence": 6,
+   "daring": 9,
+   "insight": 5,
+   "reason": 3
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 2,
+   "science": 0
+  },
+  "extraordinary": null,
+  "attacks": [
+   {
+    "name": "Talons",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Flight",
+    "text": "Moves between zones vertically as well as horizontally; in gravity it must move each turn or fall, and falls if stunned."
+   },
+   {
+    "name": "Hyper-Agile",
+    "text": "Ranged attacks against it are 1 Difficulty harder."
+   }
+  ],
+  "notes": "Made from keywords: agile.",
+  "tags": [
+   "Creature",
+   "Flyer",
+   "Small"
+  ],
+  "era": "TNG"
+ },
+ {
+  "id": "hm2-andorian-ice-bore",
+  "name": "Andorian Ice-Bore",
+  "category": "notable",
+  "creature": true,
+  "group": "Creatures",
+  "homemade": true,
+  "page": 0,
+  "blurb": "Tunnels through Andoria's ice; meeting one in its tunnel is a bad day.",
+  "traits": [
+   "Andorian Ice-Bore",
+   "Animal",
+   "Burrowing",
+   "Large"
+  ],
+  "values": [
+   "Erupts from below"
+  ],
+  "focuses": [
+   "Melee",
+   "Survival"
+  ],
+  "personalThreat": 3,
+  "protection": 2,
+  "attributes": {
+   "control": 5,
+   "fitness": 12,
+   "presence": 5,
+   "daring": 7,
+   "insight": 5,
+   "reason": 2
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 2,
+   "science": 0
+  },
+  "extraordinary": null,
+  "attacks": [
+   {
+    "name": "Mandibles",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Piercing",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Immune to Cold",
+    "text": "Extreme cold never causes it Stress or Injuries."
+   },
+   {
+    "name": "Sense Spectrum",
+    "text": "Perceives the world in a way humanoids cannot (heat, sound, subspace or similar), so darkness and simple disguises don't hide you from it."
+   },
+   {
+    "name": "Sturdy",
+    "text": "Cannot be knocked prone."
+   }
+  ],
+  "notes": "Made from keywords: cold, armored.",
+  "tags": [
+   "Creature",
+   "Burrower",
+   "Large"
+  ],
+  "era": "TNG"
+ },
+ {
+  "id": "hm2-denebian-slime-devil",
+  "name": "Denebian Slime Devil",
+  "category": "notable",
+  "creature": true,
+  "group": "Creatures",
+  "homemade": true,
+  "page": 0,
+  "blurb": "Shapeless, foul and acidic; its name is an insult for good reason.",
+  "traits": [
+   "Denebian Slime Devil",
+   "Animal",
+   "Venomous"
+  ],
+  "values": [
+   "Strikes from hiding"
+  ],
+  "focuses": [
+   "Melee",
+   "Survival"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 11,
+   "fitness": 6,
+   "presence": 5,
+   "daring": 9,
+   "insight": 4,
+   "reason": 2
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 2,
+   "science": 0
+  },
+  "extraordinary": null,
+  "attacks": [
+   {
+    "name": "Venomous bite",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Piercing",
+    "escalation": 0
+   },
+   {
+    "name": "Spit",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Area",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Formless",
+    "text": "Can squeeze through tiny gaps or change its shape drastically."
+   },
+   {
+    "name": "Venomous (homemade)",
+    "text": "After a successful bite, may spend 1 Threat to give the target a Poisoned Injury; they stay Defeated until treated with an antidote."
+   },
+   {
+    "name": "Camouflaged 2",
+    "text": "Tasks to find it are 2 Difficulty harder."
+   }
+  ],
+  "notes": "Made from keywords: ooze, spit.",
+  "tags": [
+   "Creature",
+   "Venomous",
+   "Medium"
+  ],
+  "era": "TNG"
+ },
+ {
+  "id": "hm2-crystalline-entity",
+  "name": "Crystalline Entity",
+  "category": "major",
+  "creature": true,
+  "group": "Creatures",
+  "homemade": true,
+  "page": 0,
+  "blurb": "A vast crystalline lattice that strips planets of all life. Use with care.",
+  "traits": [
+   "Crystalline Entity",
+   "Energy Being",
+   "Huge"
+  ],
+  "values": [
+   "Feeds on power sources",
+   "Curious about the corporeal"
+  ],
+  "focuses": [
+   "Melee",
+   "Survival",
+   "Observation"
+  ],
+  "personalThreat": 8,
+  "protection": 2,
+  "attributes": {
+   "control": 6,
+   "fitness": 11,
+   "presence": 12,
+   "daring": 6,
+   "insight": 8,
+   "reason": 6
+  },
+  "departments": {
+   "command": 3,
+   "engineering": 0,
+   "medicine": 0,
+   "conn": 0,
+   "security": 3,
+   "science": 0
+  },
+  "extraordinary": null,
+  "attacks": [
+   {
+    "name": "Energy discharge",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 6,
+    "size": "1H",
+    "qualities": "Area",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Massive (homemade)",
+    "text": "Must suffer three Injuries before it is Defeated."
+   },
+   {
+    "name": "Immune to Vacuum",
+    "text": "Takes no Injuries from hard vacuum or pressure extremes and cannot suffocate."
+   },
+   {
+    "name": "Menacing 2",
+    "text": "When it enters a scene, add 2 Threat."
+   },
+   {
+    "name": "Energy Based",
+    "text": "+2 Protection against energy like its own; anyone touching it takes a Deadly Injury, Severity 1."
+   }
+  ],
+  "notes": "Made from keywords: space, vacuum, menacing.",
+  "tags": [
+   "Creature",
+   "Energy being",
+   "Huge"
+  ],
+  "era": "TNG"
+ }
+]
