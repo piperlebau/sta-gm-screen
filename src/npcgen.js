@@ -136,6 +136,19 @@ const GEN_CKEYS = [[/venom|poison|sting/, "venom"], [/camo|hid|ambush|lurk|chame
   [/mimic|copy/, "mimicry"], [/clever|tool/, "toolUser"], [/agile|dodg/, "hyperAgile"], [/pack|herd|hive/, "coordination"], [/sense|smell|echo|infra/, "sense"], [/energy|plasma|electric/, "energy"], [/parasit|host/, "attach"], [/strong|mighty/, "extraordinary"]];
 
 const GEN_GROUP = {"Starfleet": "Starfleet and the Federation", "Klingon Defense Force": "Klingon Empire", "Mercenaries and pirates": "Mercenaries and Pirates", "Bajoran Militia": "Bajor", "Tal Shiar": "Romulan Star Empire", "Obsidian Order": "Cardassian Union", "Maquis": "The Maquis", "Borg Collective": "The Borg Collective", "Civilian": "Civilians"};
+// words offered by autocomplete; each must be understood by GEN_KEYS / GEN_CKEYS (feature_test checks this)
+const GEN_WORDS = {person: ["sniper", "marksman", "brawler", "strong", "blade", "sword", "knife", "bat'leth", "hacker", "computer expert", "telepath", "pilot", "ace", "medic", "doctor", "healer", "scientist", "researcher", "analyst",
+    "engineer", "mechanic", "diplomat", "negotiator", "ambassador", "spy", "infiltrator", "stealth", "assassin", "liar", "con artist", "manipulator", "leader", "captain", "boss", "tactician", "strategist",
+    "veteran", "experienced", "rookie", "cadet", "coward", "nervous", "fanatic", "zealot", "loyal", "smuggler", "gambler", "thief", "bodyguard", "guard", "hunter", "tracker", "armored", "heavy",
+    "rifle", "gunner", "grenade", "explosives", "scholar", "historian", "archaeologist", "priest", "vedek", "merchant", "trader", "broker", "cyborg", "implants", "interrogator", "counselor", "empath"],
+  creature: ["venomous", "poison", "sting", "camouflaged", "ambush", "lurker", "flying", "wings", "swimmer", "aquatic", "amphibious", "fast", "regenerates", "tough", "hardy", "menacing", "roar", "terrifying",
+    "many legs", "tentacles", "cold", "ice", "heat", "fire", "lava", "vacuum", "space", "berserk", "shapeshifter", "ooze", "mimic", "clever", "tool user", "agile", "pack", "herd", "hive",
+    "keen senses", "echolocation", "infrared", "energy", "electric", "plasma", "parasite", "host", "strong", "mighty", "horns", "tusks", "spit", "acid", "armored", "shell", "scales", "plates"]};
+const GEN_CEXTRA = [/horn|tusk|gore/, /spit|acid|breath/, /armou?r|shell|scale|plate|hide/, /clever|tool/, /sense|smell|echo/];
+function genKnows(word, kind){
+  const w = " " + String(word).toLowerCase().trim() + " "; if(w.trim().length < 2) return false;
+  return kind === "creature" ? GEN_CKEYS.some(k => k[0].test(w)) || GEN_CEXTRA.some(r => r.test(w)) : GEN_KEYS.some(k => k[0].test(w));
+}
 function genRng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const genFront = (arr, k) => { const i = arr.indexOf(k); if(i > 0){ arr.splice(i, 1); arr.unshift(k); } };
 const genPick = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
@@ -250,13 +263,17 @@ function genDlg(){
       '<label for="gSp">Species</label><select id="gSp"><option value="">Usual for the group ('+esc(aff.sp)+')</option>'+genSpeciesOptions(g.species)+'</select>'
     : '<label for="gCt">Kind of creature</label>'+sel("gCt", Object.entries(GEN_CTYPE).map(([k, t]) => [k, t.label]), g.ctype) +
       '<label for="gSz">Size</label>'+sel("gSz", Object.entries(GEN_SIZE).map(([k, s]) => [k, s.label]), g.size)) +
-    '<label for="gKw">Keywords (optional)</label><input id="gKw" type="text" maxlength="120" value="'+esc(g.keywords)+'" placeholder="'+(g.kind === "person" ? "sniper, veteran, hacker" : "venomous, camouflaged, horns")+'">' +
+    '<label for="gKw">Keywords (optional)</label><input id="gKw" type="text" maxlength="120" value="'+esc(g.keywords)+'" placeholder="'+(g.kind === "person" ? "sniper, veteran, hacker" : "venomous, camouflaged, horns")+'" autocomplete="off" aria-describedby="gKwOk">' +
+    '<div id="gKwSug" class="cardBtns kwSug" aria-label="Suggestions"></div><div id="gKwOk" class="cardBtns" aria-live="polite"></div>' +
+    '<details class="kwAll"><summary>Keywords it knows</summary><div class="cardBtns">'+GEN_WORDS[g.kind].map(w => '<button type="button" class="chip" data-kw="'+esc(w)+'">'+esc(w)+'</button>').join("")+'</div></details>' +
     '<label for="gName">Name (optional)</label><input id="gName" type="text" maxlength="80" value="'+esc(g.name)+'">' +
     '<div class="addRow"><label for="gCount">How many</label><input id="gCount" type="number" inputmode="numeric" min="1" max="8" value="'+g.count+'"><button type="button" class="btn" data-g="again">Roll again</button><button type="button" class="btn" data-g="lib">Save to My NPCs</button></div><p class="sub" id="gMsg" aria-live="polite"></p>' +
     '<div id="gPrev" class="ex"></div>';
   openDlg("Make an NPC", body, "Add to roster", () => { const n = genNow(); const c = clamp(+g.count || 1, 1, 8), have = state.chars.filter(x => x.src === n.id).length;
     for(let i = 0; i < c; i++) state.chars.push(fromNpc(n, c > 1 || have ? n.name + " " + (have + i + 1) : n.name)); save(); renderRoster(); if(typeof toast === "function") toast("Added " + c + " " + n.name + " to the roster."); }, genRead);
-  $("#dlgBody").onclick = ev => { if(!$("#gPrev")) return; const k = ev.target.closest("[data-gk]"), b = ev.target.closest("[data-g]");
+  $("#dlgBody").onclick = ev => { if(!$("#gPrev")) return; const k = ev.target.closest("[data-gk]"), b = ev.target.closest("[data-g]"), kwb = ev.target.closest("[data-kw]");
+    if(kwb){ const inp = $("#gKw"), parts = inp.value.split(","), fromSug = !!kwb.closest("#gKwSug"); if(fromSug) parts[parts.length - 1] = " " + kwb.dataset.kw; else if(!parts.map(x => x.trim().toLowerCase()).includes(kwb.dataset.kw)) { if(!parts[parts.length - 1].trim()) parts.pop(); parts.push(" " + kwb.dataset.kw); }
+      inp.value = parts.map(x => x.trim()).filter(Boolean).join(", ") + ", "; genRead(); if(fromSug) inp.focus(); return; }
     if(k){ g.kind = k.dataset.gk; g.name = ""; genDlg(); return; }
     if(b && b.dataset.g === "again"){ g.seed++; genRead(); }
     if(b && b.dataset.g === "lib"){ $("#gMsg").textContent = libSaveNpc(genNow()); } };
@@ -268,7 +285,16 @@ function genRead(){
   if(g.kind === "person"){ g.aff = v("gAff") || g.aff; g.role = v("gRole") || g.role; g.rank = v("gRank") || ""; g.species = v("gSp") || "";
     if(g.aff !== oldAff){ g.rank = ""; genDlg(); return; } }
   else { g.ctype = v("gCt") || g.ctype; g.size = v("gSz") || g.size; }
+  genKwPaint();
   const n = genNow();
   $("#gPrev").innerHTML = '<h3>'+esc(n.name)+' <span class="sub">'+esc(LIBLABEL[n.category] || "NPC")+'</span></h3><p class="sub">'+esc(n.blurb)+'</p>'+statBlockHtml(n)+(n.notes ? '<p class="sub">'+esc(n.notes)+'</p>' : '');
+}
+function genKwPaint(){
+  const inp = $("#gKw"); if(!inp) return; const kind = genState.kind, parts = inp.value.split(/[,;]/).map(x => x.trim()), last = parts.pop(), frag = last.toLowerCase();
+  const done = parts.filter(Boolean).concat(last && genKnows(last, kind) ? [last] : []); // the word being typed shows only once it's recognised
+  $("#gKwOk").innerHTML = done.map(w => genKnows(w, kind) ? '<span class="chip kwok">✓ '+esc(w)+'</span>' : '<span class="chip kwno">'+esc(w)+': not recognised</span>').join("");
+  const list = GEN_WORDS[kind], have = new Set(done.map(w => w.toLowerCase()));
+  const sug = !frag ? [] : list.filter(w => w.startsWith(frag)).concat(list.filter(w => !w.startsWith(frag) && w.includes(frag))).filter(w => w !== frag && !have.has(w)).slice(0, 8);
+  $("#gKwSug").innerHTML = sug.map(w => '<button type="button" class="chip" data-kw="'+esc(w)+'">'+esc(w)+'</button>').join("");
 }
 function genNow(){ const g = genState; return genNpc({kind: g.kind, tier: g.tier, aff: g.aff, role: g.role, rank: g.rank, species: g.species, keywords: g.keywords, name: g.name, ctype: g.ctype, size: g.size, seed: g.seed}, genCtx()); }

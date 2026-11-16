@@ -9,6 +9,10 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-16 NPC maker: keyword autocomplete and recognised-word ticks (Claude Opus 5.5)
+- Owner asked for a sign when a keyword isn't recognised, ideally text turning green as they type, or autocomplete. Colouring words inside a text box needs a layered copy that misbehaves on phones, so we did autocomplete plus ticks.
+- While typing, matching keywords appear as tappable suggestions under the box (prefix matches first); tapping one completes the word and keeps typing focus. Each entered word shows as a green ✓ chip when understood, or a dashed "not recognised" chip (text, not just colour). "Keywords it knows" lists every word for browsing. A test checks every offered word is actually understood.
+
 ## 2026-11-16 NPC tags and filters, NPC maker, 34 more homemade NPCs (Claude Opus 5.5)
 - Owner asked for tags and filters, more NPCs, NPCs made from simple categories and keywords (rank, species), and whether canon species and animals can be listed.
 - Tags and filters (src/tags.js): a "Find or make NPCs" bar at the top of the NPC list. Automatic tags: type (Minor, Notable, Major, Creature, Starship), source (Book, Homemade, My NPCs), group (similar names merged), species, job. "Your tags" on any NPC's sheet: stored on this device; library NPCs keep them in the export file, which also carries the device's tag list. Within a row any chip matches; across rows all must match. Tags also work in search. The filter is remembered.
