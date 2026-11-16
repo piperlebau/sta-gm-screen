@@ -47,7 +47,7 @@ function draw(){
   const c = pub.me, grid = (keys, src) => '<div class="grid6">'+keys.map(k => '<span>'+cap(k)+' <b>'+esc((src||{})[k] ?? 0)+'</b></span>').join("")+'</div>';
   if(!c){
     $("#me").innerHTML = (pub.pcs.length ? '<div class="empty">Which character is yours?</div><div class="cardBtns" style="padding:0 14px 14px">'+pub.pcs.map(p => '<button class="btn" data-me="'+esc(p.id)+'">'+esc(p.name)+'</button>').join("")+'</div>' : '<div class="empty">No player characters yet. Pick yours when the GM adds it, or make one.</div>') +
-      (pending ? '<p class="sub" style="padding:0 14px" aria-live="polite">'+esc(pending)+' is waiting for the GM to approve it.</p>' : '<div class="cardBtns" style="padding:0 14px 14px"><button class="btn pri" data-new="1">Make a new character</button></div>');
+      (pending ? '<p class="sub" style="padding:0 14px" aria-live="polite">'+esc(pending)+' is waiting for the GM to approve it.</p>' : '<div class="cardBtns" style="padding:0 14px 14px"><button class="btn pri" data-load="1">Load my character</button><a class="btn" href="builder.html" style="display:inline-flex;align-items:center;text-decoration:none">Build with the Lifepath</a><button class="btn" data-new="1">Quick character</button></div>');
     return;
   }
   const fat = c.stressMax > 0 && c.stress >= c.stressMax, step = (label, val, max, key) => '<div class="stp"><span>'+label+' <b>'+val+' / '+max+'</b></span><button class="sm" data-pa="'+key+'-" aria-label="Lower '+label+'">−</button><button class="sm" data-pa="'+key+'+" aria-label="Raise '+label+'">+</button></div>';
@@ -75,6 +75,7 @@ function shipHtml(s){
 $("#me").addEventListener("click", ev => {
   const pick = ev.target.closest("[data-me]"); if(pick){ myId = pick.dataset.me; try { localStorage.setItem("sta.me", myId); } catch(e) {} connect(); return; }
   if(ev.target.closest("[data-new]")) return sheetForm(null);
+  if(ev.target.closest("[data-load]")) return loadDlg();
   const b = ev.target.closest("[data-pa]"); if(!b || !pub || !pub.me) return; const a = b.dataset.pa;
   if(a === "edit") return sheetForm(pub.me);
   if(a === "attack") return atkDlg();
@@ -240,6 +241,22 @@ let lastQ = "";
 { const sa = showAnswer; showAnswer = function(d){ if(d && !d.q) d.q = lastQ; sa(d); }; }
 $("#pAsk").onclick = askOpen;
 $("#rollBtn").onclick = () => { if(pub && pub.me) openRoll(); else document.body.classList.add("rv"); };
+// ---- a character from the Lifepath builder: file, code, or the builder on this same device
+function loadDlg(){
+  let built = null; try { built = JSON.parse(localStorage.getItem("sta.built") || "null"); } catch(e) {}
+  openDlg("Load my character", (built && built.name ? '<p>From the builder on this device: <b>'+esc(built.name)+'</b></p><div class="trkBtns"><button type="button" class="btn pri" data-ld="built">Send '+esc(built.name)+' to the GM</button></div><h3 class="rgroup" style="padding-left:0">Or another character</h3>' : '') +
+    '<label for="ldFile">Character file</label><input type="file" id="ldFile" accept=".json,application/json"><label for="ldCode">Or paste a character code</label><textarea id="ldCode" rows="4" placeholder="STA2E:..."></textarea>' +
+    '<p id="ldMsg" class="sub" aria-live="polite">The GM approves it before it joins the game.</p><div class="trkBtns"><button type="button" class="btn'+(built ? '' : ' pri')+'" data-ld="go">Send to the GM</button></div>');
+}
+$("#dlgBody").addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-ld]"); if(!b) return; const m = $("#ldMsg");
+  let r; if(b.dataset.ld === "built"){ try { r = {sheet: JSON.parse(localStorage.getItem("sta.built"))}; } catch(e) { r = {error: "The builder's character could not be read."}; } }
+  else r = await readCharacterInput($("#ldFile"), $("#ldCode"));
+  if(r.error){ m.textContent = r.error; m.className = "alert"; return; }
+  b.disabled = true;
+  if(await send({t: "newpc", sheet: r.sheet})){ pending = r.sheet.name; try { localStorage.setItem("sta.pending", pending); } catch(e) {} $("#dlg").close(); draw(); }
+  else { m.textContent = "The GM screen is not open, so it was not sent."; m.className = "alert"; b.disabled = false; }
+});
 // ---- make or edit your own character
 function sheetForm(c){
   const sp = DATA.filter(e => e.section === "species").map(e => e.title).filter((v, i, a) => a.indexOf(v) === i).sort();

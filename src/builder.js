@@ -1,0 +1,434 @@
+// ---- STA 2e Lifepath character builder (Core Rulebook pp. 97-141). Runs from a single file, offline; drafts stay on this device.
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+const A = LP.attributes, D = LP.departments, F = LP.final;
+const d20 = () => 1 + Math.floor(Math.random() * 20);
+const STEPS = [["start","Start"],["species","1 Species"],["env","2 Environment"],["upb","3 Upbringing"],["car","4 Career"],["exp","5 Experience"],["ev","6 Events"],["fin","7 Finish"],["done","Done"]];
+const KEY = "sta.lifepath.draft";
+let d = load(), step = d.step || "start";
+function blank(){ return {v: 1, step: "start", species: {}, env: {}, upb: {}, car: {attrs: {}, minors: [], focuses: []}, exp: {}, ev: [{}, {}], fin: {moveA: [], plusA: [], moveD: [], plusD: [], talents: [], focuses: []}}; }
+function load(){ try { const x = JSON.parse(localStorage.getItem(KEY)); if(x && x.v === 1) return Object.assign(blank(), x); } catch(e) {} return blank(); }
+function save(){ d.step = step; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e) {} }
+
+// ---- species bonuses: fixed attributes, or a choice
+const spOf = id => SPECIES.find(s => s.id === id);
+function spBonus(s){
+  if(!s) return {fixed: [], choose: 0, from: []};
+  const t = String(s.attributes || "").toLowerCase(), names = A.filter(a => t.includes(a));
+  if(/any three|any 3/.test(t)) return {fixed: [], choose: 3, from: A.slice()};
+  const ei = t.indexOf("either");
+  if(ei >= 0) return {fixed: names.filter(a => t.indexOf(a) < ei), choose: 1, from: names.filter(a => t.indexOf(a) > ei)};
+  return {fixed: names, choose: 0, from: []};
+}
+const spAttrs = (s, picks) => { const b = spBonus(s); return b.fixed.concat((picks || []).slice(0, b.choose)); };
+
+// ---- everything worked out from the choices so far
+function derive(){
+  const at = Object.fromEntries(A.map(a => [a, 7])), dp = Object.fromEntries(D.map(x => [x, 1])), src = {at: {}, dp: {}};
+  const add = (o, k, n, why, key) => { if(!k || !(k in o)) return; o[k] += n; (src[key][k] = src[key][k] || []).push((n > 0 ? "+" : "") + n + " " + why); };
+  const r = {values: [], focuses: [], traits: [], talentsAuto: [], issues: {}, at, dp, src};
+  const need = (st, msg) => (r.issues[st] = r.issues[st] || []).push(msg);
+  const sp = spOf(d.species.id);
+  if(!sp) need("species", "Choose a species.");
+  else { const b = spBonus(sp); spAttrs(sp, d.species.pick).forEach(a => add(at, a, 1, sp.name, "at")); if((d.species.pick || []).length < b.choose) need("species", "Choose " + (b.choose - (d.species.pick || []).length) + " more attribute" + (b.choose > 1 ? "s" : "") + " for your species.");
+    r.traits.push(sp.trait || sp.name); }
+  const env = LP.environments.find(x => x.id === d.env.id);
+  if(!env) need("env", "Choose an environment.");
+  else {
+    const opts = envAttrOpts(env, sp); if(!opts.includes(d.env.attr)) need("env", "Choose an attribute."); else add(at, d.env.attr, 1, env.name, "at");
+    if(env.attr && env.attr.special === "otherSpecies" && !d.env.other) need("env", "Choose the species that raised you.");
+    if(!env.dept.includes(d.env.dept)) need("env", "Choose a department."); else add(dp, d.env.dept, 1, env.name, "dp");
+    r.values.push(d.env.value || "");
+  }
+  const up = LP.upbringings.find(x => x.id === d.upb.id);
+  if(!up) need("upb", "Choose an upbringing.");
+  else {
+    if(!d.upb.mode) need("upb", "Choose whether you accepted or rebelled."); else Object.entries(up[d.upb.mode]).forEach(([a, n]) => add(at, a, n, up.name, "at"));
+    if(!up.dept.includes(d.upb.dept)) need("upb", "Choose a department."); else add(dp, d.upb.dept, 1, up.name, "dp");
+    if(!d.upb.focus) need("upb", "Name a focus."); r.focuses.push(d.upb.focus || "");
+  }
+  const c = LP.careers.find(x => x.id === d.car.id);
+  if(!c) need("car", "Choose a career path.");
+  else {
+    const pts = Object.entries(d.car.attrs || {}).filter(([, n]) => n > 0), sum = pts.reduce((s, [, n]) => s + n, 0);
+    if(sum !== 3 || !(pts.length === 3 || (pts.length === 2 && pts.some(([, n]) => n === 2)))) need("car", "Spend 3 attribute points: +1 to three attributes, or +2 and +1.");
+    if(c.attrNeed && !pts.some(([a]) => c.attrNeed.includes(a))) need("car", "At least one of those must be " + c.attrNeed.map(cap).join(" or ") + ".");
+    pts.forEach(([a, n]) => add(at, a, n, c.name, "at"));
+    const mj = d.car.major, mn = (d.car.minors || []).filter(x => x !== mj);
+    if(!c.major.includes(mj)) need("car", "Choose your major department."); else add(dp, mj, 2, c.name + " (major)", "dp");
+    if(mn.length !== 2) need("car", "Choose two other departments for +1."); mn.forEach(x => add(dp, x, 1, c.name, "dp"));
+    if(c.swap && d.car.swapFrom && d.car.swapTo){ add(dp, d.car.swapFrom, -1, c.name + " (moved)", "dp"); add(dp, d.car.swapTo, 1, c.name + " (moved)", "dp"); }
+    if(c.cap4 && D.some(x => dp[x] > 4)) need("car", "This career doesn't allow any department above 4 at this step. Pick different departments.");
+    if((d.car.focuses || []).filter(Boolean).length < 3) need("car", "Name three focuses."); r.focuses.push(...(d.car.focuses || []).slice(0, 3));
+    r.traits.push(d.car.trait || c.trait); r.values.push(d.car.value || "");
+  }
+  const ex = LP.experience.find(x => x.id === d.exp.id);
+  if(!ex) need("exp", "Choose your experience.");
+  else { r.values.push(d.exp.value || ""); if(ex.talent) r.talentsAuto.push(ex.talent); if(ex.id === "novice" && !d.exp.untapped) need("exp", "Pick the attribute for Untapped Potential."); }
+  (d.ev || []).slice(0, 2).forEach((e, i) => {
+    const E = LP.careerEvents.find(x => x.id === e.id);
+    if(!E){ need("ev", "Choose career event " + (i + 1) + "."); return; }
+    const a = E.attr === "any" ? e.attr : E.attr, x = E.dept === "any" ? e.dept : E.dept;
+    if(!A.includes(a)) need("ev", "Choose the attribute for " + E.name + "."); else add(at, a, 1, E.name, "at");
+    if(!D.includes(x)) need("ev", "Choose the department for " + E.name + "."); else add(dp, x, 1, E.name, "dp");
+    if(!e.focus) need("ev", "Name a focus for " + E.name + "."); r.focuses.push(e.focus || "");
+    if(e.trait) r.traits.push(e.trait);
+  });
+  // finishing touches: bring things within the limits, then +2 attributes and +2 departments
+  const untapped = d.exp.id === "novice", aMax = untapped ? F.untappedAttrMax : F.attrMax, dMax = untapped ? F.untappedDeptMax : F.deptMax;
+  r.aMax = aMax; r.dMax = dMax;
+  r.fixA = limits(at, aMax, d.fin.keepA); r.fixD = limits(dp, dMax, d.fin.keepD);
+  r.preAt = {...at}; r.preDp = {...dp};
+  Object.entries(r.fixA.cut).forEach(([a, n]) => add(at, a, -n, "over the limit", "at"));
+  Object.entries(r.fixD.cut).forEach(([x, n]) => add(dp, x, -n, "over the limit", "dp"));
+  (d.fin.moveA || []).slice(0, r.fixA.points).forEach(a => add(at, a, 1, "moved point", "at"));
+  (d.fin.moveD || []).slice(0, r.fixD.points).forEach(x => add(dp, x, 1, "moved point", "dp"));
+  [...new Set(d.fin.plusA || [])].slice(0, 2).forEach(a => add(at, a, 1, "finishing touches", "at"));
+  [...new Set(d.fin.plusD || [])].slice(0, 2).forEach(x => add(dp, x, 1, "finishing touches", "dp"));
+  if((d.fin.moveA || []).length < r.fixA.points) need("fin", "Place " + (r.fixA.points - (d.fin.moveA || []).length) + " attribute point(s) taken off for being over the limit.");
+  if((d.fin.moveD || []).length < r.fixD.points) need("fin", "Place " + (r.fixD.points - (d.fin.moveD || []).length) + " department point(s) taken off for being over the limit.");
+  if(new Set(d.fin.plusA || []).size < 2) need("fin", "Pick two attributes for +1."); if(new Set(d.fin.plusD || []).size < 2) need("fin", "Pick two departments for +1.");
+  const overA = A.filter(a => at[a] > aMax), overD = D.filter(x => dp[x] > dMax);
+  if(overA.length || A.filter(a => at[a] === aMax).length > 1) need("fin", "Attributes: no more than " + aMax + ", and only one at " + aMax + ".");
+  if(overD.length || D.filter(x => dp[x] === dMax).length > 1) need("fin", "Departments: no more than " + dMax + ", and only one at " + dMax + ".");
+  r.values.push(d.fin.value || "");
+  r.focuses.push(...(d.fin.focuses || []));
+  const nf = r.focuses.filter(Boolean).length; if(nf < F.focuses) need("fin", "You have " + nf + " focuses; a finished character has " + F.focuses + ".");
+  r.talentNeed = F.talents - r.talentsAuto.length;
+  if((d.fin.talents || []).length !== r.talentNeed) need("fin", "Choose " + r.talentNeed + " talents (" + (d.fin.talents || []).length + " chosen).");
+  if(!String(d.fin.name || "").trim()) need("fin", "Give your character a name.");
+  r.totA = A.reduce((s, a) => s + at[a], 0); r.totD = D.reduce((s, x) => s + dp[x], 0);
+  r.stress = at.fitness; r.species = sp; r.career = c; r.untapped = untapped;
+  return r;
+}
+// over-limit points come off; if several sit at the cap, all but the kept one drop by 1
+function limits(o, max, keep){
+  const cut = {}; let points = 0;
+  Object.keys(o).forEach(k => { if(o[k] > max){ cut[k] = o[k] - max; points += cut[k]; } });
+  const atMax = Object.keys(o).filter(k => o[k] >= max);
+  if(atMax.length > 1){ const k = atMax.includes(keep) ? keep : atMax[0]; atMax.filter(x => x !== k).forEach(x => { cut[x] = (cut[x] || 0) + 1; points++; }); }
+  return {cut, points, atMax};
+}
+function envAttrOpts(env, sp){
+  if(!env) return [];
+  if(Array.isArray(env.attr)) return env.attr;
+  if(env.attr.special === "speciesAttr") return sp ? spAttrs(sp, d.species.pick) : [];
+  if(env.attr.special === "otherSpecies"){ const o = spOf(d.env.other); if(!o) return []; const b = spBonus(o); return b.choose ? (b.from.length ? b.from : A) : b.fixed; }
+  return [];
+}
+
+// ---- rulebooks on this device (optional), for page links
+const BOOKS = {core: "Core Rulebook", species: "Species Sourcebook"};
+function idb(mode, fn){ return new Promise((res, rej) => { const o = indexedDB.open("sta-builder-books", 1); o.onupgradeneeded = () => o.result.createObjectStore("books"); o.onerror = () => rej(o.error);
+  o.onsuccess = () => { const tx = o.result.transaction("books", mode), st = tx.objectStore("books"), q = fn(st); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }; }); }
+const bookGet = k => idb("readonly", s => s.get(k)).catch(() => null);
+let lib = null, docs = {}, view = null;
+async function pdfLib(){
+  if(lib) return lib;
+  if(!PDFLIB) throw new Error("no viewer");
+  await new Promise((res, rej) => { const s = document.createElement("script"); s.src = URL.createObjectURL(new Blob([PDFLIB], {type: "text/javascript"})); s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([PDFWORKER], {type: "text/javascript"})); return lib;
+}
+async function openPage(p, book){
+  const blob = await bookGet(book);
+  if(!blob) return dlg('<h2>'+esc(BOOKS[book])+', p. '+p+'</h2><p>Add your own copy of the '+esc(BOOKS[book])+' under <b>My rulebooks</b> and this link opens the page.</p>');
+  dlg('<h2>'+esc(BOOKS[book])+'</h2><div class="row"><button class="btn" data-pv="-1">Previous</button><span id="pvN" class="sub"></span><button class="btn" data-pv="1">Next</button></div><div id="pv"><p class="sub">Opening the page…</p></div>');
+  try { const L = await pdfLib(); docs[book] = docs[book] || await L.getDocument({data: await blob.arrayBuffer()}).promise; view = {book, page: p + 4}; drawPage(); }
+  catch(e){ $("#pv").innerHTML = '<p class="alert">This device could not open the PDF. Try on a computer, or use the page number in your book.</p>'; }
+}
+async function drawPage(){
+  const doc = docs[view.book], n = Math.max(1, Math.min(doc.numPages, view.page)); view.page = n; $("#pvN").textContent = "Page " + (n - 4);
+  const pg = await doc.getPage(n), w = Math.min(innerWidth - 60, 720), vp0 = pg.getViewport({scale: 1}), sc = w / vp0.width * (devicePixelRatio || 1), vp = pg.getViewport({scale: sc});
+  const cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height; await pg.render({canvasContext: cv.getContext("2d"), viewport: vp}).promise; $("#pv").replaceChildren(cv);
+}
+async function booksDlg(){
+  const have = {}; for(const k in BOOKS) have[k] = !!(await bookGet(k));
+  dlg('<h2>My rulebooks</h2><p>Optional. Pick your own PDFs and the page links in this builder open them. They stay on this device; nothing is uploaded.</p>' +
+    Object.entries(BOOKS).map(([k, n]) => '<label for="bk-'+k+'">'+esc(n)+(have[k] ? ' <span class="ok" style="display:inline;padding:2px 8px">added</span>' : '')+'</label><input type="file" accept="application/pdf" id="bk-'+k+'" data-book="'+k+'">').join("") +
+    '<p class="sub">The Core Rulebook is large, so the first page can take a while to open on a phone.</p><p id="bkMsg" class="sub" aria-live="polite"></p>');
+}
+document.addEventListener("change", async ev => {
+  const f = ev.target.closest("[data-book]"); if(!f || !f.files[0]) return;
+  $("#bkMsg").textContent = "Saving " + BOOKS[f.dataset.book] + " on this device…";
+  try { await idb("readwrite", s => s.put(f.files[0], f.dataset.book)); delete docs[f.dataset.book]; $("#bkMsg").textContent = BOOKS[f.dataset.book] + " added."; }
+  catch(e){ $("#bkMsg").textContent = "This browser would not store the file. Page numbers still work with your printed or PDF copy."; }
+});
+const pg = (p, book) => p ? '<button class="pg" data-page="'+p+'" data-bk="'+(book || "core")+'" aria-label="Open '+esc(BOOKS[book || "core"])+' page '+p+'">p. '+p+'</button>' : '';
+const spBook = s => s && s.book === "core" ? "core" : "species";
+
+// ---- small UI helpers
+function dlg(h){ $("#dlgBody").innerHTML = h; if(!$("#dlg").open) $("#dlg").showModal(); }
+$("#dlgClose").onclick = () => $("#dlg").close();
+$("#booksBtn").onclick = booksDlg;
+const pick = (key, val, on, label, dis) => '<button type="button" class="pick" data-set="'+key+'" data-val="'+esc(val)+'" aria-pressed="'+!!on+'"'+(dis ? " disabled" : "")+'>'+esc(label || cap(val))+'</button>';
+const opt = (key, o, on, extra) => '<button type="button" class="opt" data-set="'+key+'" data-val="'+esc(o.id)+'" aria-pressed="'+!!on+'"><b>'+esc(o.name)+(o.roll ? ' <span class="sub" style="display:inline">'+(Array.isArray(o.roll) ? o.roll.join("–") : o.roll)+'</span>' : '')+'</b><span class="sub">'+esc(o.summary || "")+'</span>'+(extra || "")+'</button>';
+const txt = (key, label, val, ph, hint) => '<label for="t-'+key+'">'+esc(label)+'</label><input type="text" id="t-'+key+'" data-text="'+key+'" value="'+esc(val || "")+'" placeholder="'+esc(ph || "")+'" maxlength="120">' + (hint ? '<p class="sub">'+esc(hint)+'</p>' : '');
+const sugg = (key, list) => '<div class="sugg">'+list.map(f => '<button type="button" data-sugg="'+key+'" data-val="'+esc(f)+'">'+esc(f)+'</button>').join("")+'</div>';
+const issues = st => { const r = derive(); return (r.issues[st] || []); };
+function getPath(p){ return p.split(".").reduce((o, k) => o == null ? o : o[k], d); }
+function setPath(p, v){ const ks = p.split("."), last = ks.pop(); const o = ks.reduce((o, k) => (o[k] = o[k] ?? (/^\d+$/.test(k) ? {} : {})), d); o[last] = v; }
+
+// ---- the steps
+function sheetBox(r){
+  const cell = (k, v, base, bad) => '<span class="'+(bad ? "bad" : v > base ? "up" : "")+'" title="'+esc((r.src[base === 7 ? "at" : "dp"][k] || []).join(", "))+'"><span>'+cap(k)+'</span><b>'+v+'</b></span>';
+  return '<details class="sheet"'+(innerWidth > 700 ? " open" : "")+'><summary>Your character so far</summary><p class="sub">Attributes start at 7 and departments at 1. Raised ones are highlighted.</p>' +
+    '<div class="grid6">'+A.map(a => cell(a, r.at[a], 7, r.at[a] > r.aMax)).join("")+'</div><div class="grid6">'+D.map(x => cell(x, r.dp[x], 1, r.dp[x] > r.dMax)).join("")+'</div>' +
+    '<p class="sub">Attributes total '+r.totA+' of '+F.attrTotal+', departments '+r.totD+' of '+F.deptTotal+'. Stress '+r.stress+'.</p>' +
+    (r.traits.filter(Boolean).length ? '<p class="sub">Traits: '+r.traits.filter(Boolean).map(esc).join(", ")+'</p>' : '') +
+    (r.focuses.filter(Boolean).length ? '<p class="sub">Focuses: '+r.focuses.filter(Boolean).map(esc).join(", ")+'</p>' : '') +
+    (r.values.filter(Boolean).length ? '<p class="sub">Values: '+r.values.filter(Boolean).map(esc).join("; ")+'</p>' : '') + '</details>';
+}
+function rollBtn(what){ return '<button type="button" class="btn" data-roll="'+what+'">Roll a d20</button>'; }
+const VIEWS = {
+  start(){
+    const has = d.species.id || d.env.id || d.car.id;
+    return '<h2>Build a character with the Lifepath</h2><p>Seven steps, each a choice. You can pick every option yourself or roll a d20 for any step and keep or ignore the result. Your progress is saved on this device as you go.</p>' +
+      '<p class="sub">Everything here follows the Core Rulebook, chapter 4. Descriptions are summaries; add your PDF under <b>My rulebooks</b> to open the real pages. '+pg(97)+'</p>' +
+      (has ? '<div class="ok">You have a character in progress. Tap Next to carry on, or start again.</div><div class="row"><button class="btn" data-act="reset">Start a new character</button></div>' : '') +
+      '<h3>When you finish</h3><p>You get a character file and a short code. Bring either to the table: on the player page, tap <b>Load my character</b>, and the GM approves it.</p>';
+  },
+  species(){
+    const r = derive(), sp = r.species, b = spBonus(sp), q = (d.species.q || "").toLowerCase();
+    const list = SPECIES.filter(s => !q || s.name.toLowerCase().includes(q)).map(s => opt("species.id", {id: s.id, name: s.name, summary: s.summary}, s.id === d.species.id, '<span class="sub">'+esc(s.attributes)+' · '+(s.book === "core" ? "Core" : "Species Sourcebook")+'</span>')).join("");
+    return '<h2>Step 1: Species</h2><p>Start at 7 in every attribute and 1 in every department. Your species gives a trait, +1 to three attributes, and a Species Ability. '+pg(99)+'</p>' +
+      (sp ? '<div class="sheet"><b>'+esc(sp.name)+'</b> '+pg(sp.page, spBook(sp))+'<p class="sub">Trait: '+esc(sp.trait || sp.name)+'. '+esc(sp.attributes)+'.</p>' + (sp.ability ? '<p><b>'+esc(sp.ability.name)+':</b> '+esc(sp.ability.text)+'</p>' : '') +
+        (b.choose ? '<p>Choose '+b.choose+':</p><div class="row">'+b.from.map(a => pick("species.pick", a, (d.species.pick || []).includes(a), cap(a), !(d.species.pick || []).includes(a) && (d.species.pick || []).length >= b.choose)).join("")+'</div>' : '') + '</div>' : '') +
+      '<label for="t-spq">Find a species</label><input type="text" id="t-spq" data-text="species.q" value="'+esc(d.species.q || "")+'" placeholder="Type a name"><div class="opts" id="spList">'+list+'</div>';
+  },
+  env(){
+    const r = derive(), e = LP.environments.find(x => x.id === d.env.id), sp = r.species;
+    let h = '<h2>Step 2: Environment</h2><p>Where you grew up. You gain a value, +1 to an attribute and +1 to a department. '+pg(115)+'</p><div class="row">'+rollBtn("env")+'<span id="rollOut" class="sub" aria-live="polite">'+esc(d.env.rolled || "")+'</span></div><div class="opts">' +
+      LP.environments.map(x => opt("env.id", x, x.id === d.env.id)).join("") + '</div>';
+    if(e){
+      h += '<h3>'+esc(e.name)+' '+pg(e.page)+'</h3>';
+      if(e.attr.special === "otherSpecies") h += '<label for="envOther">The species that raised you</label><select id="envOther" data-sel="env.other"><option value="">Choose</option>'+SPECIES.filter(s => !sp || s.id !== sp.id).map(s => '<option value="'+s.id+'"'+(s.id === d.env.other ? " selected" : "")+'>'+esc(s.name)+'</option>').join("")+'</select>';
+      const ao = envAttrOpts(e, sp);
+      h += '<p>Attribute +1:</p><div class="row">'+(ao.length ? ao.map(a => pick("env.attr", a, d.env.attr === a)).join("") : '<span class="sub">'+(e.attr.special === "speciesAttr" ? "Pick your species first." : "Pick a species above first.")+'</span>')+'</div>';
+      h += '<p>Department +1:</p><div class="row">'+e.dept.map(x => pick("env.dept", x, d.env.dept === x)).join("")+'</div>';
+      h += txt("env.value", "Value (you can leave this for later)", d.env.value, "", e.valueHint);
+    }
+    return h;
+  },
+  upb(){
+    const u = LP.upbringings.find(x => x.id === d.upb.id);
+    let h = '<h2>Step 3: Upbringing</h2><p>Your family, education and early influences, and whether you accepted them or rebelled. 3 attribute points, +1 department, a focus and a talent. '+pg(117)+'</p><div class="row">'+rollBtn("upb")+'<span id="rollOut" class="sub" aria-live="polite">'+esc(d.upb.rolled || "")+'</span></div><div class="opts">' +
+      LP.upbringings.map(x => opt("upb.id", x, x.id === d.upb.id)).join("") + '</div>';
+    if(u){
+      const bon = o => Object.entries(o).map(([a, n]) => cap(a) + " +" + n).join(", ");
+      h += '<h3>'+esc(u.name)+' '+pg(u.page)+'</h3><div class="opts">' +
+        '<button type="button" class="opt" data-set="upb.mode" data-val="accept" aria-pressed="'+(d.upb.mode === "accept")+'"><b>Accepted it: '+bon(u.accept)+'</b><span class="sub">'+esc(u.acceptText)+'</span></button>' +
+        '<button type="button" class="opt" data-set="upb.mode" data-val="rebel" aria-pressed="'+(d.upb.mode === "rebel")+'"><b>Rebelled: '+bon(u.rebel)+'</b><span class="sub">'+esc(u.rebelText)+'</span></button></div>' +
+        '<p>Department +1:</p><div class="row">'+u.dept.map(x => pick("upb.dept", x, d.upb.dept === x)).join("")+'</div>' +
+        txt("upb.focus", "Focus", d.upb.focus, "Something related to how you grew up") + sugg("upb.focus", u.focuses) +
+        '<p class="sub">You also gain a talent. You pick all your talents in Step 7, once your numbers are final.</p>';
+    }
+    return h;
+  },
+  car(){
+    const c = LP.careers.find(x => x.id === d.car.id), r = derive();
+    let h = '<h2>Step 4: Career Path</h2><p>Your training and profession: a trait, a value, 3 attribute points, +2 to a major department and +1 to two others, three focuses and a talent. '+pg(120)+'</p><div class="row">'+rollBtn("car")+'<span id="rollOut" class="sub" aria-live="polite">'+esc(d.car.rolled || "")+'</span></div><div class="opts">' +
+      LP.careers.map(x => opt("car.id", x, x.id === d.car.id)).join("") + '</div>';
+    if(c){
+      const ap = d.car.attrs || {}, used = Object.values(ap).reduce((s, n) => s + n, 0);
+      h += '<h3>'+esc(c.name)+' '+pg(c.page)+'</h3>' + txt("car.trait", "Trait", d.car.trait || c.trait, c.trait, c.traitNote) + txt("car.value", "Value (you can leave this for later)", d.car.value, "", c.valueHint) +
+        '<p>Attribute points: '+(3 - used)+' left. Either +1 to three attributes, or +2 to one and +1 to another.'+(c.attrNeed ? ' At least one must be '+c.attrNeed.map(cap).join(" or ")+'.' : '')+'</p>' +
+        '<div class="grid6 pts">'+A.map(a => '<span><span>'+cap(a)+' '+(ap[a] ? '+' + ap[a] : '')+'</span><span><button type="button" class="pick" data-cap="'+a+'" data-n="-1" aria-label="Less '+a+'"'+(ap[a] ? '' : ' disabled')+'>−</button> <button type="button" class="pick" data-cap="'+a+'" data-n="1" aria-label="More '+a+'"'+(used >= 3 || (ap[a] || 0) >= 2 ? ' disabled' : '')+'>+</button></span></span>').join("")+'</div>' +
+        '<p>Major department (+2):</p><div class="row">'+c.major.map(x => pick("car.major", x, d.car.major === x)).join("")+'</div>' +
+        '<p>Two other departments (+1 each):</p><div class="row">'+D.filter(x => x !== d.car.major).map(x => pick("car.minors", x, (d.car.minors || []).includes(x), cap(x), !(d.car.minors || []).includes(x) && (d.car.minors || []).length >= 2)).join("")+'</div>' +
+        (c.cap4 ? '<p class="sub">No department may go above 4 at this step.</p>' : '') +
+        (c.swap ? '<details'+(d.car.swapFrom ? " open" : "")+'><summary class="sub" style="cursor:pointer;min-height:32px">Optional: move a point between departments</summary><p class="sub">Lower one department you didn\'t raise in this step by 1, and add it to one you didn\'t raise either.</p>' +
+          '<p>Take 1 from:</p><div class="row">'+D.filter(x => x !== d.car.major && !(d.car.minors || []).includes(x)).map(x => pick("car.swapFrom", x, d.car.swapFrom === x)).join("")+'</div>' +
+          '<p>Give it to:</p><div class="row">'+D.filter(x => x !== d.car.major && !(d.car.minors || []).includes(x) && x !== d.car.swapFrom).map(x => pick("car.swapTo", x, d.car.swapTo === x)).join("")+'</div></details>' : '') +
+        '<h3>Three focuses</h3><p class="sub">At least one should fit this career.</p>' + [0, 1, 2].map(i => txt("car.focuses." + i, "Focus " + (i + 1), (d.car.focuses || [])[i], "")).join("") + sugg("car.focuses", c.focuses) +
+        '<p class="sub">You also gain a talent, picked in Step 7.</p>';
+    }
+    return h;
+  },
+  exp(){
+    const e = LP.experience.find(x => x.id === d.exp.id);
+    let h = '<h2>Step 5: Experience</h2><p>How far along your career you are. You gain a value and a talent. Choose this rather than rolling. '+pg(127)+'</p><div class="opts">' + LP.experience.map(x => opt("exp.id", x, x.id === d.exp.id)).join("") + '</div>';
+    if(e){
+      const t = LP.experienceTalents.find(x => x.id === e.talent);
+      h += '<h3>'+esc(e.name)+' '+pg(e.page)+'</h3>' + txt("exp.value", "Value (you can leave this for later)", d.exp.value, "", e.value) +
+        (t ? '<p><b>Talent: '+esc(t.name)+'.</b> '+esc(t.text)+' '+pg(t.page)+'</p>' : '<p class="sub">Talent: any one you qualify for, picked in Step 7.</p>') +
+        (e.id === "novice" ? '<p>Untapped Potential attribute:</p><div class="row">'+A.map(a => pick("exp.untapped", a, d.exp.untapped === a)).join("")+'</div>' : '');
+    }
+    return h;
+  },
+  ev(){
+    let h = '<h2>Step 6: Career Events</h2><p>Two turning points in your career. Each gives +1 to an attribute, +1 to a department and a focus, and sometimes an optional trait. '+pg(128)+'</p>';
+    [0, 1].forEach(i => {
+      const e = (d.ev[i] = d.ev[i] || {}), E = LP.careerEvents.find(x => x.id === e.id);
+      h += '<h3>Event '+(i + 1)+'</h3><div class="row">'+rollBtn("ev" + i)+'<span class="sub" aria-live="polite">'+esc(e.rolled || "")+'</span></div>' +
+        '<label for="ev'+i+'">Career event</label><select id="ev'+i+'" data-sel="ev.'+i+'.id"><option value="">Choose</option>'+LP.careerEvents.map(x => '<option value="'+x.id+'"'+(x.id === e.id ? " selected" : "")+(d.ev[1 - i] && d.ev[1 - i].id === x.id ? " disabled" : "")+'>'+x.roll+'. '+esc(x.name)+'</option>').join("")+'</select>';
+      if(E){
+        h += '<p class="sub">'+esc(E.summary)+' '+pg(E.page)+'</p>' +
+          '<p>Attribute: '+(E.attr === "any" ? '</p><div class="row">'+A.map(a => pick("ev."+i+".attr", a, e.attr === a)).join("")+'</div>' : '<b>'+cap(E.attr)+' +1</b></p>') +
+          '<p>Department: '+(E.dept === "any" ? '</p><div class="row">'+D.map(x => pick("ev."+i+".dept", x, e.dept === x)).join("")+'</div>' : '<b>'+cap(E.dept)+' +1</b></p>') +
+          txt("ev."+i+".focus", "Focus", e.focus, "") + sugg("ev."+i+".focus", E.focuses) +
+          (E.trait ? txt("ev."+i+".trait", "Optional trait", e.trait, E.trait) : '');
+      }
+    });
+    return h;
+  },
+  fin(){
+    const r = derive(), fa = r.fixA, fd = r.fixD;
+    let h = '<h2>Step 7: Finishing Touches</h2><p>A final value, bring numbers within the limits, +1 to two attributes and two departments, your talents, and personal details. '+pg(132)+'</p>';
+    h += txt("fin.value", "Final value", d.fin.value, "", "Something about your past, or a bond with someone or something.") + sugg("fin.value", LP.sampleValues);
+    const emptyV = r.values.filter(v => !v).length - (d.fin.value ? 0 : 1);
+    if(emptyV > 0) h += '<p class="sub">'+emptyV+' earlier value'+(emptyV > 1 ? "s are" : " is")+' still blank. You can go back and fill them in, or leave them to decide in play.</p>';
+    h += '<h3>Attributes</h3><p class="sub">Limit '+r.aMax+', and only one at '+r.aMax+(r.untapped ? ' (Untapped Potential)' : '')+'.</p>';
+    if(fa.atMax.length > 1) h += '<p>Several attributes reached '+r.aMax+'. Which one keeps it?</p><div class="row">'+fa.atMax.map(a => pick("fin.keepA", a, (d.fin.keepA || fa.atMax[0]) === a)).join("")+'</div>';
+    if(fa.points) h += '<p>Place '+fa.points+' point'+(fa.points > 1 ? "s" : "")+' taken off ('+(d.fin.moveA || []).length+' placed):</p><div class="row">'+A.map(a => '<button type="button" class="pick" data-move="moveA" data-val="'+a+'">'+cap(a)+' '+(r.at[a])+'</button>').join("")+'<button type="button" class="lnk" data-act="clearMoveA">Clear</button></div>';
+    h += '<p>+1 to two attributes:</p><div class="row">'+A.map(a => pick("fin.plusA", a, (d.fin.plusA || []).includes(a), cap(a) + " " + r.at[a], !(d.fin.plusA || []).includes(a) && (d.fin.plusA || []).length >= 2)).join("")+'</div>';
+    h += '<h3>Departments</h3><p class="sub">Limit '+r.dMax+', and only one at '+r.dMax+'.</p>';
+    if(fd.atMax.length > 1) h += '<p>Several departments reached '+r.dMax+'. Which one keeps it?</p><div class="row">'+fd.atMax.map(x => pick("fin.keepD", x, (d.fin.keepD || fd.atMax[0]) === x)).join("")+'</div>';
+    if(fd.points) h += '<p>Place '+fd.points+' point'+(fd.points > 1 ? "s" : "")+' taken off ('+(d.fin.moveD || []).length+' placed):</p><div class="row">'+D.map(x => '<button type="button" class="pick" data-move="moveD" data-val="'+x+'">'+cap(x)+' '+r.dp[x]+'</button>').join("")+'<button type="button" class="lnk" data-act="clearMoveD">Clear</button></div>';
+    h += '<p>+1 to two departments:</p><div class="row">'+D.map(x => pick("fin.plusD", x, (d.fin.plusD || []).includes(x), cap(x) + " " + r.dp[x], !(d.fin.plusD || []).includes(x) && (d.fin.plusD || []).length >= 2)).join("")+'</div>';
+    const nf = r.focuses.filter(Boolean).length - (d.fin.focuses || []).filter(Boolean).length;
+    if(nf < F.focuses) h += '<h3>Focuses</h3><p>You need '+(F.focuses - nf)+' more:</p>' + Array.from({length: F.focuses - nf}, (_, i) => txt("fin.focuses." + i, "Focus", (d.fin.focuses || [])[i], "")).join("");
+    h += '<h3>Talents</h3>' + (r.talentsAuto.length ? '<p class="sub">From Experience: '+r.talentsAuto.map(t => esc((LP.experienceTalents.find(x => x.id === t) || {}).name)).join(", ")+'.</p>' : '') +
+      '<p>Choose '+r.talentNeed+' ('+(d.fin.talents || []).length+' chosen). Ones you qualify for come first.</p>' + talentList(r);
+    h += '<h3>Personal details</h3>' + txt("fin.name", "Name", d.fin.name, "") + txt("fin.pronouns", "Pronouns", d.fin.pronouns, "") + txt("fin.pastime", "Pastime (optional)", d.fin.pastime, "", "A hobby or passion off duty.") + sugg("fin.pastime", LP.samplePastimes) +
+      '<label for="role">Role (often decided with the group)</label><select id="role" data-sel="fin.role"><option value="">Decide at the table</option>'+["Service", "Other"].map(g => '<optgroup label="'+g+' roles">'+LP.roles.filter(x => x.group === g).map(x => '<option value="'+x.id+'"'+(x.id === d.fin.role ? " selected" : "")+'>'+esc(x.name)+'</option>').join("")+'</optgroup>').join("")+'</select>' +
+      (d.fin.role ? (x => '<p class="sub">'+esc(x.benefit)+' '+pg(x.page)+'</p>')(LP.roles.find(x => x.id === d.fin.role)) : '') +
+      '<label for="rank">Rank (Starfleet and military)</label><select id="rank" data-sel="fin.rank"><option value="">None, or decide at the table</option>'+rankOpts(r)+'</select><p class="sub">'+pg(LP.ranks.page)+'</p>' +
+      '<label for="t-notes">Notes (optional)</label><textarea id="t-notes" data-text="fin.notes">'+esc(d.fin.notes || "")+'</textarea>';
+    return h;
+  },
+  done(){
+    const r = derive(), bad = Object.entries(r.issues);
+    if(bad.length) return '<h2>Almost there</h2><p>A few things still need choosing:</p>' + bad.map(([st, list]) => '<p><button class="lnk" data-go="'+st+'">'+esc(STEPS.find(s => s[0] === st)[1])+'</button>: '+list.map(esc).join(" ")+'</p>').join("");
+    const ch = sheetOut(r);
+    return '<h2>'+esc(ch.name)+'</h2><p class="ok">Done. Attributes total '+r.totA+', departments '+r.totD+', all within the limits.</p>' + sheetBox(r) +
+      '<p>Talents: '+ch.talents.map(esc).join(", ")+'.</p>' + (ch.role ? '<p>Role: '+esc(ch.role)+'.</p>' : '') + (ch.rank ? '<p>Rank: '+esc(ch.rank)+'.</p>' : '') +
+      '<p class="sub">Equipment: '+LP.equipment.all.map(esc).join("; ")+'. '+esc(LP.equipment.sidearm)+' '+pg(LP.equipment.page)+'</p>' +
+      '<h3>Take it to the table</h3><div class="row"><button class="btn pri" data-act="file">Save character file</button><button class="btn" data-act="code">Copy character code</button>'+(navigator.share ? '<button class="btn" data-act="share">Share</button>' : '')+'</div>' +
+      '<p class="sub">At the table, open the player page and tap <b>Load my character</b>. Pick the file or paste the code, and the GM approves it.</p><p id="outMsg" class="sub" aria-live="polite"></p>' +
+      '<div class="row"><button class="btn" data-act="reset">Start a new character</button></div>';
+  }
+};
+function rankOpts(r){
+  const R = LP.ranks, off = R.officer, enl = R.enlisted, ex = d.exp.id;
+  const ok = (list, kind) => list.filter((x, i) => (ex !== "novice" || i <= list.indexOf(R.untappedMax[kind])) && (ex !== "veteran" || i >= list.indexOf(R.veteranMin[kind])));
+  return '<optgroup label="Officers">'+ok(off, "officer").map(x => '<option'+(x === d.fin.rank ? " selected" : "")+'>'+esc(x)+'</option>').join("")+'</optgroup><optgroup label="Enlisted">'+ok(enl, "enlisted").map(x => '<option'+(x === d.fin.rank ? " selected" : "")+'>'+esc(x)+'</option>').join("")+'</optgroup>';
+}
+// talent requirements: departments and attributes are checked; species, traits and the rest are shown for the GM to judge
+function reqCheck(t, r){
+  const q = String(t.requirement || "").trim(); if(!q) return {ok: true};
+  if(/supporting character only|only available during character creation|^novice|^veteran/i.test(q)) return {ok: false, why: q};
+  const sp = r.species ? r.species.name.toLowerCase() : "";
+  const sm = q.match(/^([A-Za-z' -]+?)(?: female)?, or gamemaster's permission/i);
+  if(sm) return sm[1].toLowerCase() === sp ? {ok: true} : {ok: false, gm: true, why: q};
+  const parts = q.split(/;|,(?![^()]*\))/)[0];
+  const alts = parts.split(/ or /i).map(alt => alt.split(/ and /i).map(s => s.trim()).filter(Boolean));
+  const test = s => { const m = s.match(/^(\w+) (\d+)(\+?)$/); if(!m) return null; const k = m[1].toLowerCase(), n = +m[2], v = A.includes(k) ? r.at[k] : D.includes(k) ? r.dp[k] : null; return v == null ? null : (m[3] ? v >= n : v === n); };
+  let known = true; const okAlt = alts.some(conds => conds.every(c => { const t = test(c); if(t === null){ known = false; return true; } return t; }));
+  if(!known) return {ok: true, note: q};
+  return okAlt ? {ok: true, note: /,/.test(q) ? q : ""} : {ok: false, why: q};
+}
+function talentPool(r){
+  const sp = r.species, own = (sp && sp.talents || []).map(t => ({id: "sp-" + t.name, name: t.name, text: t.text, requirement: t.requirement || (sp.name + " only"), category: "Species (" + sp.name + ")", page: sp.page, book: spBook(sp), mine: true}));
+  const auto = new Set(r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name));
+  return own.concat(TALENTS.filter(t => !auto.has(t.name) && !/^Species \(/.test(t.category) || (sp && t.category === "Species (" + sp.name + ")")).map(t => Object.assign({}, t, {book: "core"})));
+}
+function talentList(r){
+  const chosen = d.fin.talents || [], pool = talentPool(r).map(t => Object.assign(t, {chk: t.mine ? {ok: true} : reqCheck(t, r)}));
+  pool.sort((a, b) => (chosen.includes(b.name) - chosen.includes(a.name)) || (b.chk.ok - a.chk.ok) || String(a.category).localeCompare(b.category) || a.name.localeCompare(b.name));
+  const tq = (d.fin.tq || "").toLowerCase();
+  return '<label for="t-tq">Find a talent</label><input type="text" id="t-tq" data-text="fin.tq" value="'+esc(d.fin.tq || "")+'" placeholder="Name or department">' +
+    '<div id="talList">' + pool.filter(t => !tq || chosen.includes(t.name) || (t.name + " " + t.category).toLowerCase().includes(tq)).slice(0, 80).map(t => { const on = chosen.includes(t.name);
+      return '<div class="tal'+(t.chk.ok || on ? "" : " no")+'"><label><input type="checkbox" data-tal="'+esc(t.name)+'"'+(on ? " checked" : "")+(!on && chosen.length >= r.talentNeed ? " disabled" : "")+'><span><b>'+esc(t.name)+'</b> <span class="sub">'+esc(t.category)+(t.requirement ? ', needs '+esc(t.requirement) : '')+'</span> '+pg(t.page, t.book)+'<br><span class="sub">'+esc(t.text)+'</span>'+
+        (t.chk.ok ? (t.chk.note ? '<br><span class="sub">Check the rest of this requirement with the GM.</span>' : '') : '<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">'+(t.chk.gm ? "Needs GM permission" : "You don't meet this yet")+'</span>')+'</span></label></div>'; }).join("") + '</div>';
+}
+function sheetOut(r){
+  const role = LP.roles.find(x => x.id === d.fin.role), sp = r.species;
+  const talents = r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).filter(Boolean).concat(d.fin.talents || []);
+  const life = [sp && sp.name, (LP.environments.find(x => x.id === d.env.id) || {}).name, (LP.upbringings.find(x => x.id === d.upb.id) || {}).name + (d.upb.mode === "rebel" ? " (rebelled)" : " (accepted)"), r.career && r.career.name, (LP.experience.find(x => x.id === d.exp.id) || {}).name].concat(d.ev.map(e => (LP.careerEvents.find(x => x.id === e.id) || {}).name)).filter(Boolean);
+  return {kind: "sta2e-character", v: 1, method: "lifepath", name: String(d.fin.name || "").trim(), pronouns: d.fin.pronouns || "", species: sp ? sp.name : "", attributes: r.at, departments: r.dp, stressMax: r.stress,
+    focuses: r.focuses.filter(Boolean), values: r.values.filter(Boolean), traits: r.traits.filter(Boolean), talents, untapped: r.untapped ? d.exp.untapped : "", role: role ? role.name : "", rank: d.fin.rank || "", pastime: d.fin.pastime || "",
+    notes: [d.fin.notes || "", "Lifepath: " + life.join(", ") + "."].filter(Boolean).join("\n")};
+}
+const toCode = o => "STA2E:" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+// ---- rendering and events
+function render(){
+  $("#main").innerHTML = '<div id="view">' + VIEWS[step]() + '</div><div id="status"></div>';
+  refresh();
+  const on = $('#steps [aria-selected="true"]'); if(on) on.scrollIntoView({block: "nearest", inline: "center"});
+}
+// redraw only the step tabs, the checks and the sheet: never the form someone is typing in
+function refresh(){
+  const i = STEPS.findIndex(s => s[0] === step), r = derive(), open = $("#status details.sheet") ? $("#status details.sheet").open : null;
+  $("#steps").innerHTML = STEPS.map(([k, n], j) => '<button type="button" role="tab" data-go="'+k+'" aria-selected="'+(k === step)+'" class="'+(k === step ? "on" : (j < i || (j > 0 && j < 8 && !r.issues[k])) ? "done" : "")+'">'+esc(n)+'</button>').join("");
+  $("#status").innerHTML = ["start", "done"].includes(step) ? "" : (r.issues[step] ? '<div class="alert">'+r.issues[step].map(esc).join(" ")+'</div>' : '<div class="ok">This step is complete.</div>') + sheetBox(r);
+  if(open !== null && $("#status details.sheet")) $("#status details.sheet").open = open;
+  $("#back").disabled = i === 0; $("#next").textContent = step === "fin" ? "Review" : step === "done" ? "Back to start" : "Next";
+  save();
+}
+function go(k){ step = k; render(); scrollTo(0, 0); }
+$("#back").onclick = () => { const i = STEPS.findIndex(s => s[0] === step); if(i > 0) go(STEPS[i - 1][0]); };
+$("#next").onclick = () => { const i = STEPS.findIndex(s => s[0] === step); go(step === "done" ? "start" : STEPS[i + 1][0]); };
+function rollFor(what){
+  const pickRange = (list, v) => list.find(x => Array.isArray(x.roll) ? v >= x.roll[0] && v <= x.roll[1] : x.roll === v);
+  let v = d20(), again = ""; const twice = list => { let o = pickRange(list, v); while(!o){ again += v + ", "; v = d20(); o = pickRange(list, v); } return o; };
+  if(what === "env"){ const o = twice(LP.environments); d.env = {id: o.id, rolled: "Rolled " + (again ? again + "then " : "") + v + ": " + o.name + "."}; }
+  else if(what === "upb"){ const o = twice(LP.upbringings); d.upb = {id: o.id, rolled: "Rolled " + (again ? again + "then " : "") + v + ": " + o.name + "."}; }
+  else if(what === "car"){
+    const tracks = LP.careers.filter(x => x.track), rest = LP.careers.filter(x => !x.track);
+    let o = rest.find(x => v >= x.roll[0] && v <= x.roll[1]), note = "Rolled " + v;
+    if(!o){ let t = d20(), tr; while(!(tr = LP.trackRoll.find(x => t >= x.roll[0] && t <= x.roll[1]))) t = d20(); o = tracks.find(x => x.track === tr.track); note += " (Starfleet Officer), track roll " + t; }
+    d.car = {id: o.id, attrs: {}, minors: [], focuses: [], rolled: note + ": " + o.name + "."};
+  }
+  else if(/^ev\d$/.test(what)){ const i = +what[2]; let e, n = 0; do { v = d20(); e = LP.careerEvents.find(x => x.roll === v); n++; } while(d.ev[1 - i] && d.ev[1 - i].id === e.id && n < 20); d.ev[i] = {id: e.id, rolled: "Rolled " + v + ": " + e.name + "."}; }
+  render();
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-set],[data-go],[data-roll],[data-cap],[data-sugg],[data-move],[data-act],[data-page],[data-pv]"); if(!t) return;
+  if(t.dataset.page) return openPage(+t.dataset.page, t.dataset.bk);
+  if(t.dataset.pv){ if(view && docs[view.book]){ view.page += +t.dataset.pv; drawPage(); } return; }
+  if(t.dataset.go) return go(t.dataset.go);
+  if(t.dataset.roll) return rollFor(t.dataset.roll);
+  if(t.dataset.cap){ const a = t.dataset.cap, ap = d.car.attrs = d.car.attrs || {}; ap[a] = Math.max(0, Math.min(2, (ap[a] || 0) + +t.dataset.n)); if(!ap[a]) delete ap[a]; return render(); }
+  if(t.dataset.sugg){ const k = t.dataset.sugg, v = t.dataset.val;
+    if(k === "car.focuses"){ const f = d.car.focuses = d.car.focuses || []; const i = [0, 1, 2].find(i => !f[i]); if(i === undefined || f.includes(v)) return; f[i] = v; }
+    else setPath(k, v); return render(); }
+  if(t.dataset.move){ const k = t.dataset.move, r = derive(), max = (k === "moveA" ? r.fixA : r.fixD).points; const l = d.fin[k] = d.fin[k] || []; if(l.length < max) l.push(t.dataset.val); return render(); }
+  if(t.dataset.act){ const a = t.dataset.act;
+    if(a === "reset"){ if(t.dataset.sure){ d = blank(); go("species"); } else { t.dataset.sure = "1"; t.textContent = "Tap again to clear this character"; } return; }
+    if(a === "clearMoveA"){ d.fin.moveA = []; return render(); } if(a === "clearMoveD"){ d.fin.moveD = []; return render(); }
+    const ch = sheetOut(derive()), code = toCode(ch), name = (ch.name || "character").replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-") || "character";
+    try { localStorage.setItem("sta.built", JSON.stringify(ch)); } catch(e) {}
+    if(a === "file"){ const u = URL.createObjectURL(new Blob([JSON.stringify(ch, null, 1)], {type: "application/json"})), l = document.createElement("a"); l.href = u; l.download = name + ".sta.json"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); $("#outMsg").textContent = "Saved as " + name + ".sta.json."; }
+    if(a === "code"){ (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => { $("#outMsg").textContent = "Code copied. Paste it into a message to yourself or the GM."; }).catch(() => dlg('<h2>Character code</h2><p>Copy all of this:</p><textarea readonly style="min-height:160px">'+esc(code)+'</textarea>')); }
+    if(a === "share") navigator.share({title: ch.name, text: code}).catch(() => {});
+    return;
+  }
+  if(t.dataset.set){
+    const k = t.dataset.set, v = t.dataset.val;
+    if(["species.pick", "car.minors", "fin.plusA", "fin.plusD"].includes(k)){ const l = getPath(k) || []; setPath(k, l.includes(v) ? l.filter(x => x !== v) : l.concat(v)); }
+    else if(k === "species.id"){ if(d.species.id !== v) d.species = {id: v, q: d.species.q}; }
+    else if(k === "env.id"){ if(d.env.id !== v) d.env = {id: v, value: d.env.value}; }
+    else if(k === "upb.id"){ if(d.upb.id !== v) d.upb = {id: v}; }
+    else if(k === "car.id"){ if(d.car.id !== v) d.car = {id: v, attrs: {}, minors: [], focuses: [], value: d.car.value}; }
+    else if(k === "car.major"){ d.car.major = v; d.car.minors = (d.car.minors || []).filter(x => x !== v); }
+    else if(["car.swapFrom", "car.swapTo"].includes(k)){ setPath(k, getPath(k) === v ? "" : v); }
+    else setPath(k, v);
+    if(k === "fin.keepA") d.fin.moveA = []; if(k === "fin.keepD") d.fin.moveD = [];
+    render();
+  }
+});
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if(t.dataset.text){ setPath(t.dataset.text, t.value); clearTimeout(refresh.t); refresh.t = setTimeout(refresh, 250);
+    if(t.dataset.text === "species.q"){ const q = t.value.toLowerCase(); $$("#spList .opt").forEach(b => { b.hidden = q && !b.textContent.toLowerCase().includes(q); }); }
+    if(t.dataset.text === "fin.tq"){ const r = derive(); const box = document.createElement("div"); box.innerHTML = talentList(r); $("#talList").replaceWith(box.querySelector("#talList")); } }
+});
+document.addEventListener("change", ev => {
+  const t = ev.target;
+  if(t.dataset.sel){ setPath(t.dataset.sel, t.value); if(t.dataset.sel === "env.other") d.env.attr = ""; if(/^ev\.\d\.id$/.test(t.dataset.sel)){ const i = +t.dataset.sel[3]; d.ev[i] = {id: t.value}; } render(); }
+  if(t.dataset.tal){ const l = d.fin.talents = d.fin.talents || [], n = t.dataset.tal; d.fin.talents = t.checked ? l.concat(n) : l.filter(x => x !== n); render(); }
+  if(t.dataset.text) refresh();
+});
+render();

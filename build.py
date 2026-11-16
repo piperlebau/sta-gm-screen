@@ -45,7 +45,7 @@ def species_entry(s, group, book):
     for t in s.get("talents") or []: d.append("Talent, " + t["name"] + ": " + t["text"])
     if s.get("notes"): d.append(s["notes"])
     return {"id": "sp-" + book + "-" + s["id"], "section": "species", "group": group, "title": s["name"], "cost": s.get("attributes") or "", "summary": s.get("summary") or "", "explain": s.get("summary") or "", "details": d,
-            "page": s.get("page") or 0, "book": book, "keywords": ["species", s.get("trait") or ""] + [t["name"] for t in s.get("talents") or []]}
+            "page": s.get("page") or 0, "book": book, "keywords": ["species", s.get("trait") or ""] + [t["name"] for t in s.get("talents") or []], "ability": ab or None}
 for s in opt("species_core.json"): data.append(species_entry(s, "Core Rulebook", "core"))
 sb = opt("species_a.json") + opt("species_b.json")
 for i in range(0, len(sb), 12):
@@ -57,8 +57,10 @@ ids = set()
 for e in data:
     while e["id"] in ids: e["id"] += "-x"
     ids.add(e["id"])
+for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
+    data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "gen.js", "ask.js", "requests.js", "push.js", "play.js", "guidetext.js", "guide.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "gen.js", "ask.js", "requests.js", "push.js", "play.js", "guidetext.js", "guide.js", "charcode.js", "join.js", "log.js", "boot.js"])
 html = (root / "src/template.html").read_text().replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
 (root / "dist/index.html").write_text(html)
@@ -99,6 +101,25 @@ t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</tit
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
 t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask{display:none!important}\n.pool{padding-right:18px}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n#me .card{border-bottom:0}\n#main{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;overflow:visible!important}\n#top{position:static;padding-bottom:0}\n#mid{height:auto!important;margin:0}\n#scene{display:flex!important;margin:0}\n.srow[hidden]{display:none}\n.pSel{height:44px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;width:100%}\n.shBar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}\n.shBar i{display:block;height:100%;background:var(--sky)}\n@media (max-width:1100px){#side .panel{flex:none}#side .pbody{overflow:visible}body.rv #side{min-height:0}}\n</style>')
-t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", (root / "src/guidetext.js").read_text() + "\n" + (root / "src/player.js").read_text())
+t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", (root / "src/guidetext.js").read_text() + "\n" + (root / "src/charcode.js").read_text() + "\n" + (root / "src/player.js").read_text())
 (loc / "player.html").write_text(t)
 print("local bundle:", len(pdata), "player entries;", len(t) // 1024, "KB player page")
+
+# ---- Lifepath character builder: one self-contained file (works offline, from a file or from the table server)
+def jsstr(x): return json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+lp = json.loads((out_dir / "lifepath.json").read_text())
+sp = []
+for f, book in [("species_core.json", "core"), ("species_a.json", "species"), ("species_b.json", "species")]:
+    for e in opt(f):
+        sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents")} | {"book": book})
+sp.sort(key=lambda e: e["name"])
+tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page")} for e in opt("talents.json")]
+lib = (root / "dist" / "pdf.min.js").read_text() if (root / "dist" / "pdf.min.js").exists() else ""
+wrk = (root / "dist" / "pdf.worker.min.js").read_text() if (root / "dist" / "pdf.worker.min.js").exists() else ""
+b = (root / "src/builder.html").read_text()
+for k, v in [("/*LIFEPATH*/{}", jsstr(lp)), ("/*SPECIES*/[]", jsstr(sp)), ("/*TALENTS*/[]", jsstr(tal)), ('/*PDFLIB*/""', jsstr(lib)), ('/*PDFWORKER*/""', jsstr(wrk))]:
+    assert b.count(k) == 1, k
+    b = b.replace(k, v)
+b = b.replace("/*APP*/", (root / "src/builder.js").read_text().replace("</", "<\\/"))
+(root / "dist" / "builder.html").write_text(b); (loc / "builder.html").write_text(b)
+print("builder:", len(sp), "species,", len(tal), "talents;", len(b) // 1024, "KB")

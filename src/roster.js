@@ -212,12 +212,13 @@ function editChar(c, kind){
     });
 }
 $("#addChar").onclick = () => {
-  openDlg("Add to roster", '<label for="aKind">What are you adding?</label><select id="aKind"><option value="pc">Player character</option><option value="support">Supporting character</option><option value="book">NPC or starship from the rulebook</option><option value="ship">Custom starship</option><option value="gen">Generate an NPC from a description</option><option value="minor">Custom Minor NPC</option><option value="notable">Custom Notable NPC</option><option value="major">Custom Major NPC</option></select><p class="sub">Rulebook NPCs open the NPC list. Pick one and choose Add to roster.</p>',
+  openDlg("Add to roster", '<label for="aKind">What are you adding?</label><select id="aKind"><option value="pc">Player character</option><option value="support">Supporting character</option><option value="file">Player character from a builder file or code</option><option value="book">NPC or starship from the rulebook</option><option value="ship">Custom starship</option><option value="gen">Generate an NPC from a description</option><option value="minor">Custom Minor NPC</option><option value="notable">Custom Notable NPC</option><option value="major">Custom Major NPC</option></select><p class="sub">Rulebook NPCs open the NPC list. Pick one and choose Add to roster.</p>',
     "Continue", () => {
       const k = $("#aKind").value;
       if(k === "book") openNpcPicker();
       else if(k === "ship") setTimeout(() => editShip(null), 0);
       else if(k === "gen") setTimeout(genDlg, 0);
+      else if(k === "file") setTimeout(importCharDlg, 0);
       else setTimeout(() => editChar(null, k), 0);
     });
 };

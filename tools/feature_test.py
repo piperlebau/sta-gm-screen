@@ -1,5 +1,5 @@
 """Feature checks added after the baseline (one block per task). Run after smoke.py."""
-import asyncio, json, os, pathlib, subprocess, sys, time
+import asyncio, base64, json, json as _json, os, pathlib, subprocess, sys, time
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 fails = []
@@ -277,6 +277,30 @@ async def main():
             await pl.click('[data-pa="roll"]'); await pl.select_option("#rAttr", "control"); await pl.select_option("#rDept", "security")
             check("phones follow Guide mode", await pl.is_visible("#rGuide") and await pl.is_hidden("#rGo") and "Target number 13" in await pl.inner_text("#rGuide")); await pl.click("#dlgCancel")
             await gm.evaluate("state.guide = false; save();")
+            # characters from the Lifepath builder
+            ch = {"kind": "sta2e-character", "v": 1, "method": "lifepath", "name": "Lt. Sela Voss", "pronouns": "she/her", "species": "Vulcan", "attributes": {"control": 10, "daring": 8, "fitness": 9, "insight": 9, "presence": 8, "reason": 12}, "departments": {"command": 2, "conn": 2, "engineering": 3, "medicine": 2, "science": 5, "security": 2}, "stressMax": 9, "focuses": ["Astrophysics", "Xenobiology", "Computers", "Quantum Mechanics", "Linguistics", "Cultural Studies"], "values": ["Logic first", "The crew is my family", "Knowledge is shared", "No one left behind"], "traits": ["Vulcan", "Starfleet Officer"], "talents": ["Untapped Potential", "Bold (X)"], "untapped": "reason", "role": "Science Officer", "rank": "Lieutenant", "pastime": "Music", "notes": "Lifepath: Vulcan."}
+            code = "STA2E:" + base64.urlsafe_b64encode(_json.dumps(ch).encode()).decode().rstrip("=")
+            pl3 = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); pl3.set_default_timeout(8000); pl3.on("pageerror", lambda e: errs.append("PL3 " + str(e)))
+            await pl3.goto("http://" + srv.ip + ":" + srv.port + "/"); await pl3.wait_for_timeout(1000)
+            check("join page links to the builder", await pl3.locator('a[href="builder.html"]').count() == 1)
+            r = await (await b.new_context()).request.get("http://" + srv.ip + ":" + srv.port + "/builder.html"); check("table server serves the builder", r.status == 200 and "Character Builder" in await r.text())
+            await pl3.click("[data-load]"); await pl3.fill("#ldCode", "garbage"); await pl3.click('[data-ld="go"]')
+            check("bad code is explained", "isn't a character" in await pl3.inner_text("#ldMsg"))
+            await pl3.fill("#ldCode", code); await pl3.click('[data-ld="go"]'); await gm.wait_for_timeout(900)
+            check("loaded character waits for approval", "waiting for the GM" in await pl3.inner_text("#me") and await gm.is_visible("#reqBtn"))
+            await gm.click("#reqBtn"); check("approval card shows talents and role", "Bold (X)" in await gm.inner_text("#dlgBody") and "Science Officer" in await gm.inner_text("#dlgBody"))
+            await gm.click('[data-rq="ok"]'); await pl3.wait_for_timeout(1200)
+            sv = await gm.evaluate("(() => { const c = state.chars.find(c => c.name === 'Lt. Sela Voss'); return c && {sp: c.special.map(x => x.name), un: (c.special.find(x => x.name === 'Untapped Potential') || {}).text, role: c.role, rank: c.rank, sci: c.departments.science}; })()")
+            check("approved builder character keeps ability, talents, role and rank", sv and sv["sp"][:1] != [] and "Bold (X)" in sv["sp"] and "Untapped Potential" in sv["sp"] and sv["role"] == "Science Officer" and sv["rank"] == "Lieutenant" and sv["sci"] == 5, sv)
+            check("Untapped Potential remembers its attribute", sv and "Reason" in (sv["un"] or ""), sv)
+            check("it arrives on the player's phone", "Lt. Sela Voss" in await pl3.inner_text("#me"))
+            await pl3.click('[data-pa="edit"]'); await pl3.fill("#sNotes", "Plays the lute"); await pl3.click('[data-sheet="edit"]'); await gm.wait_for_timeout(900)
+            check("a player's own edit keeps the talents", await gm.evaluate("state.chars.find(c => c.name === 'Lt. Sela Voss').special.length") >= 3)
+            await gm.click("#addChar"); await gm.select_option("#aKind", "file"); await gm.click("#dlgOk"); await gm.wait_for_timeout(200)
+            await gm.fill("#icCode", "STA2E:nonsense"); await gm.click('[data-ic="go"]'); check("GM import explains a bad code", "isn't a character" in await gm.inner_text("#icMsg"))
+            ch2 = dict(ch, name="Ens. Tarek"); await gm.fill("#icCode", "STA2E:" + base64.urlsafe_b64encode(_json.dumps(ch2).encode()).decode().rstrip("=")); await gm.click('[data-ic="go"]'); await gm.wait_for_timeout(300)
+            check("GM can add a builder character directly", await gm.evaluate("state.chars.some(c => c.name === 'Ens. Tarek' && c.special.length >= 3)"))
+            if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
             check("no page errors (1-4)", not errs, errs[:2])
             # players make and edit their own characters
             pl2 = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); pl2.set_default_timeout(8000); pl2.on("pageerror", lambda e: errs.append("PL2 " + str(e)))

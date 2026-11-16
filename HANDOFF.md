@@ -14,6 +14,7 @@ python3 tools/smoke.py       # must print ALL OK before publishing or zipping
 python3 tools/privacy_test.py  # must print PRIVACY OK
 python3 tools/feature_test.py  # checks for features added after the baseline; must print FEATURES OK
 node tools/ip_test.js         # join-address ranking; must print IP OK
+python3 tools/builder_test.py # Lifepath builder walk-through; must print BUILDER OK
 ```
 Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `sta-gm-screen/` and zip. Never include `campaign.json`.
 
@@ -36,6 +37,8 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/push.js` | GM to one phone: call for a roll, player hit choice, notices (`/api/push`); Momentum/Threat spend dialogs |
 | `src/play.js` | Learn/Play mode, Directives, Use a value, keep-the-initiative prompt, player spend undo; wraps renderScene() |
 | `src/guidetext.js`, `src/guide.js` | Guide mode: step-by-step instructions instead of math (guidetext is shared with the player page) |
+| `src/builder.html`, `src/builder.js`, `data/lifepath.json` | Lifepath character builder, built to dist/builder.html (standalone, pdf.js embedded) |
+| `src/charcode.js` | Reads builder files and STA2E: codes (GM and player pages) |
 | `src/boot.js` | Startup, Claude `db` sync, local-server mode, player actions |
 | `src/player.js` | Player page app (separate build target) |
 | `data/*.json` | Rule entries, NPCs, ships, species, talents |

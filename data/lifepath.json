@@ -1,0 +1,1247 @@
+{
+ "source": "Star Trek Adventures 2e Core Rulebook, chapter 4 (pp. 97 to 141). Descriptions and example values are our own words; numbers are as printed.",
+ "attributes": [
+  "control",
+  "daring",
+  "fitness",
+  "insight",
+  "presence",
+  "reason"
+ ],
+ "departments": [
+  "command",
+  "conn",
+  "engineering",
+  "medicine",
+  "science",
+  "security"
+ ],
+ "environments": [
+  {
+   "id": "another-species",
+   "name": "Another Species' World",
+   "roll": [
+    1,
+    3
+   ],
+   "page": 115,
+   "summary": "Raised among a different species, perhaps in a small enclave of your own people or after being taken in by others.",
+   "attr": {
+    "special": "otherSpecies"
+   },
+   "dept": [
+    "command",
+    "conn",
+    "engineering",
+    "medicine",
+    "science",
+    "security"
+   ],
+   "valueHint": "Something from the culture that raised you, or how you see your own people from the outside."
+  },
+  {
+   "id": "busy-colony",
+   "name": "Busy Colony",
+   "roll": [
+    4,
+    6
+   ],
+   "page": 115,
+   "summary": "One of your people's oldest, most successful colonies: proud, independent, used to managing on its own.",
+   "attr": [
+    "daring",
+    "presence"
+   ],
+   "dept": [
+    "command",
+    "security",
+    "science"
+   ],
+   "valueHint": "Pride, independence, or how you relate to the homeworld you never lived on."
+  },
+  {
+   "id": "frontier-colony",
+   "name": "Frontier Colony",
+   "roll": [
+    7,
+    9
+   ],
+   "page": 115,
+   "summary": "A colony at the edge of known space or on a tense border. Frontier folk are tough, stubborn and ready for trouble.",
+   "attr": [
+    "control",
+    "fitness"
+   ],
+   "dept": [
+    "conn",
+    "security",
+    "medicine"
+   ],
+   "valueHint": "Self-reliance, toughness, or what the frontier taught you."
+  },
+  {
+   "id": "homeworld",
+   "name": "Homeworld",
+   "roll": [
+    10,
+    12
+   ],
+   "page": 116,
+   "summary": "The world your civilization began on, steeped in its oldest traditions and at the heart of its politics.",
+   "attr": {
+    "special": "speciesAttr"
+   },
+   "dept": [
+    "command",
+    "security",
+    "science"
+   ],
+   "valueHint": "Your culture's traditions, and whether you embrace or question them."
+  },
+  {
+   "id": "isolated-colony",
+   "name": "Isolated Colony",
+   "roll": [
+    13,
+    15
+   ],
+   "page": 116,
+   "summary": "A remote settlement cut off from galactic society, often devoted to study, research or contemplation.",
+   "attr": [
+    "reason",
+    "insight"
+   ],
+   "dept": [
+    "engineering",
+    "science",
+    "medicine"
+   ],
+   "valueHint": "Learning, solitude, or seeing the wider galaxy for the first time."
+  },
+  {
+   "id": "starship-starbase",
+   "name": "Starship or Starbase",
+   "roll": [
+    16,
+    18
+   ],
+   "page": 117,
+   "summary": "You grew up in space, aboard a civilian ship or a station, learning shipboard life as a child.",
+   "attr": [
+    "control",
+    "insight"
+   ],
+   "dept": [
+    "command",
+    "conn",
+    "engineering"
+   ],
+   "valueHint": "Life between the stars, the crew as family, or never having had a planet to call home."
+  }
+ ],
+ "upbringings": [
+  {
+   "id": "agriculture",
+   "name": "Agriculture or Rural",
+   "roll": [
+    1,
+    3
+   ],
+   "page": 118,
+   "summary": "Grew up closer to nature than to cities: farms, frontier communities, growing real food.",
+   "accept": {
+    "control": 1,
+    "fitness": 2
+   },
+   "rebel": {
+    "presence": 1,
+    "reason": 2
+   },
+   "acceptText": "Hard, practical work built discipline and a strong body.",
+   "rebelText": "You turned to science, technology and city life instead.",
+   "dept": [
+    "conn",
+    "security",
+    "medicine"
+   ],
+   "focuses": [
+    "Animal Handling",
+    "Athletics",
+    "Emergency Medicine",
+    "Endurance",
+    "Ground Vehicles",
+    "Infectious Diseases",
+    "Navigation",
+    "Toxicology",
+    "Survival Training"
+   ]
+  },
+  {
+   "id": "artistic",
+   "name": "Artistic and Creative",
+   "roll": [
+    4,
+    6
+   ],
+   "page": 118,
+   "summary": "A home full of art and creativity, with every chance to express yourself and learn the great works of many cultures.",
+   "accept": {
+    "insight": 1,
+    "presence": 2
+   },
+   "rebel": {
+    "daring": 1,
+    "fitness": 2
+   },
+   "acceptText": "You learned to read emotion and to communicate.",
+   "rebelText": "You preferred action to expression.",
+   "dept": [
+    "command",
+    "engineering",
+    "science"
+   ],
+   "focuses": [
+    "Botany",
+    "Cultural Studies",
+    "Holoprogramming",
+    "Linguistics",
+    "Music",
+    "Observation",
+    "Persuasion",
+    "Psychology"
+   ]
+  },
+  {
+   "id": "business",
+   "name": "Business or Trade",
+   "roll": [
+    7,
+    9
+   ],
+   "page": 118,
+   "summary": "A family business with contacts across many worlds: traders, freight, deals with all kinds of people.",
+   "accept": {
+    "daring": 1,
+    "presence": 2
+   },
+   "rebel": {
+    "insight": 2,
+    "reason": 1
+   },
+   "acceptText": "A worldly, ambitious life.",
+   "rebelText": "You walked away from the family business to find yourself.",
+   "dept": [
+    "command",
+    "engineering",
+    "science"
+   ],
+   "focuses": [
+    "Finances",
+    "Geology",
+    "Linguistics",
+    "Manufacturing",
+    "Metallurgy",
+    "Negotiation",
+    "Survey"
+   ]
+  },
+  {
+   "id": "diplomacy",
+   "name": "Diplomacy and Politics",
+   "roll": [
+    10,
+    12
+   ],
+   "page": 118,
+   "summary": "Raised around politics, law and diplomacy, perhaps through a family member in those fields.",
+   "accept": {
+    "control": 1,
+    "presence": 2
+   },
+   "rebel": {
+    "fitness": 1,
+    "reason": 2
+   },
+   "acceptText": "Disciplined, and practised at debate.",
+   "rebelText": "You looked for something more tangible.",
+   "dept": [
+    "command",
+    "conn",
+    "security"
+   ],
+   "focuses": [
+    "Composure",
+    "Debate",
+    "Diplomacy",
+    "Espionage",
+    "Interrogation",
+    "Law",
+    "Philosophy",
+    "Starfleet Protocol"
+   ]
+  },
+  {
+   "id": "science",
+   "name": "Science and Technology",
+   "roll": [
+    13,
+    15
+   ],
+   "page": 119,
+   "summary": "A home of scientists, engineers or mentors who encouraged a technical mind.",
+   "accept": {
+    "control": 2,
+    "reason": 1
+   },
+   "rebel": {
+    "daring": 1,
+    "insight": 2
+   },
+   "acceptText": "Rational, methodical and precise.",
+   "rebelText": "Technically able, but you trust instinct over method.",
+   "dept": [
+    "conn",
+    "engineering",
+    "science",
+    "medicine"
+   ],
+   "focuses": [
+    "Astrophysics",
+    "Astronavigation",
+    "Computers",
+    "Cybernetics",
+    "Power Systems",
+    "Genetics",
+    "Physics",
+    "Subspace Communications",
+    "Surgery",
+    "Quantum Mechanics",
+    "Warp Field Dynamics",
+    "Xenobiology"
+   ]
+  },
+  {
+   "id": "military",
+   "name": "Starfleet or Military",
+   "roll": [
+    16,
+    18
+   ],
+   "page": 119,
+   "summary": "A family tradition of service in Starfleet or another military, which shaped your early years.",
+   "accept": {
+    "control": 2,
+    "fitness": 1
+   },
+   "rebel": {
+    "daring": 2,
+    "insight": 1
+   },
+   "acceptText": "An orderly life with a purpose.",
+   "rebelText": "You chose a bold, self-directed life.",
+   "dept": [
+    "command",
+    "conn",
+    "engineering",
+    "medicine",
+    "science",
+    "security"
+   ],
+   "focuses": [
+    "Astronavigation",
+    "Composure",
+    "Extra-Vehicular Activity",
+    "Hand-to-Hand Combat (or a named martial art)",
+    "Hand Phasers",
+    "Small Craft",
+    "Starfleet Protocol",
+    "Starship Recognition",
+    "History"
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "id": "sf-command",
+   "name": "Starfleet Officer: Command track",
+   "roll": [
+    1,
+    4
+   ],
+   "page": 121,
+   "summary": "Academy graduate trained to lead: decisions under pressure, diplomacy, protocol and flying the ship.",
+   "trait": "Starfleet Officer",
+   "major": [
+    "command",
+    "conn"
+   ],
+   "focuses": [
+    "Astronavigation",
+    "Composure",
+    "Diplomacy",
+    "Extra-Vehicular Activity",
+    "Evasive Action",
+    "Helm Operations",
+    "Inspiration",
+    "Persuasion",
+    "Small Craft",
+    "Starship Recognition",
+    "Starfleet Protocols",
+    "Team Dynamics"
+   ],
+   "cap4": true,
+   "track": "command",
+   "valueHint": "A belief you formed at the Academy."
+  },
+  {
+   "id": "sf-operations",
+   "name": "Starfleet Officer: Operations track",
+   "roll": [
+    1,
+    4
+   ],
+   "page": 122,
+   "summary": "Academy graduate on the practical side: engineering or security, technical or tactical.",
+   "trait": "Starfleet Officer",
+   "major": [
+    "engineering",
+    "security"
+   ],
+   "focuses": [
+    "Computers",
+    "Cybernetics",
+    "Electro-Plasma Power Systems",
+    "Espionage",
+    "Hand Phasers",
+    "Hand-to-Hand Combat",
+    "Infiltration",
+    "Interrogation",
+    "Shipboard Tactical Systems",
+    "Survival",
+    "Transporters & Replicators",
+    "Warp Field Dynamics"
+   ],
+   "cap4": true,
+   "track": "operations",
+   "valueHint": "A belief you formed at the Academy."
+  },
+  {
+   "id": "sf-sciences",
+   "name": "Starfleet Officer: Sciences track",
+   "roll": [
+    1,
+    4
+   ],
+   "page": 122,
+   "summary": "Academy graduate in the sciences or at Starfleet Medical: researchers, doctors, nurses and counselors.",
+   "trait": "Starfleet Officer",
+   "major": [
+    "science",
+    "medicine"
+   ],
+   "focuses": [
+    "Anthropology",
+    "Astrophysics",
+    "Botany",
+    "Computers",
+    "Cybernetics",
+    "Emergency Medicine",
+    "Exo-tectonics",
+    "Genetics",
+    "Geology",
+    "Infectious Diseases",
+    "Linguistics",
+    "Physics",
+    "Psychiatry",
+    "Quantum Mechanics",
+    "Trauma Surgery",
+    "Virology",
+    "Warp Field Dynamics",
+    "Xenobiology"
+   ],
+   "cap4": true,
+   "track": "sciences",
+   "traitNote": "You may also take a trait for your specialty, such as Physician.",
+   "valueHint": "A belief you formed at the Academy."
+  },
+  {
+   "id": "sf-enlisted",
+   "name": "Starfleet Enlisted",
+   "roll": [
+    5,
+    8
+   ],
+   "page": 123,
+   "summary": "Enlisted crew trained at the Technical Services Academy on Mars: practical, hands-on, highly valued.",
+   "trait": "Starfleet Crew",
+   "major": [
+    "conn",
+    "security",
+    "engineering",
+    "science"
+   ],
+   "focuses": [
+    "Computers",
+    "Electro-Plasma Power Systems",
+    "Emergency Medicine",
+    "EVA",
+    "Hand Phasers",
+    "Hand-to-hand Combat",
+    "Helm Operations",
+    "Shipboard Tactical Systems",
+    "Small Craft",
+    "Survival",
+    "Transporters and Replicators"
+   ],
+   "cap4": true,
+   "valueHint": "A belief from your early years in the service."
+  },
+  {
+   "id": "sf-intelligence",
+   "name": "Starfleet Intelligence",
+   "roll": [
+    9,
+    10
+   ],
+   "page": 123,
+   "summary": "An operative or analyst gathering information on Starfleet's neighbours, sometimes running covert work.",
+   "trait": "Intelligence Operative",
+   "major": [
+    "command",
+    "security"
+   ],
+   "focuses": [
+    "Computers",
+    "Diplomacy",
+    "Espionage",
+    "Hand Phasers",
+    "Hand-to-hand Combat",
+    "Infiltration",
+    "Interrogation",
+    "Linguistics",
+    "Persuasion",
+    "Politics"
+   ],
+   "cap4": true,
+   "valueHint": "A belief from your years in intelligence work."
+  },
+  {
+   "id": "diplomat",
+   "name": "Diplomatic Corps",
+   "roll": [
+    11,
+    12
+   ],
+   "page": 124,
+   "summary": "An envoy or ambassador speaking for a world or for the Federation, often travelling with Starfleet.",
+   "trait": "Diplomat",
+   "major": [
+    "command"
+   ],
+   "focuses": [
+    "Anthropology",
+    "Composure",
+    "Diplomacy",
+    "Espionage",
+    "History",
+    "Linguistics",
+    "Literature",
+    "Persuasion",
+    "Philosophy",
+    "Politics"
+   ],
+   "cap4": true,
+   "traitNote": "Diplomat or Ambassador. You can make it specific, like Federation Ambassador-at-large.",
+   "valueHint": "A belief from your time in diplomatic service."
+  },
+  {
+   "id": "physician",
+   "name": "Civilian Physician",
+   "roll": [
+    13,
+    14
+   ],
+   "page": 125,
+   "summary": "A doctor, paramedic, counselor or medical researcher devoted to helping people.",
+   "trait": "Physician",
+   "major": [
+    "medicine"
+   ],
+   "focuses": [
+    "Emergency Medicine",
+    "Surgery",
+    "Psychiatry",
+    "Virology",
+    "Cybernetics",
+    "Genetics",
+    "Xenobiology"
+   ],
+   "swap": true,
+   "traitNote": "You can make it specific, like Surgeon or Geneticist.",
+   "valueHint": "Why you went into medicine, or what you learned there."
+  },
+  {
+   "id": "scientist",
+   "name": "Civilian Scientist or Engineer",
+   "roll": [
+    15,
+    16
+   ],
+   "page": 125,
+   "summary": "A researcher or engineer chasing the next big discovery, usually in one specialist field.",
+   "trait": "Scientist",
+   "major": [
+    "science",
+    "engineering"
+   ],
+   "focuses": [
+    "Astrophysics",
+    "Botany",
+    "Cybernetics",
+    "Exo-Tectonics",
+    "Genetics",
+    "Quantum Mechanics",
+    "Subspace Mechanics",
+    "Temporal Mechanics",
+    "Transporters and Replicators",
+    "Warp Field Dynamics"
+   ],
+   "swap": true,
+   "attrNeed": [
+    "reason"
+   ],
+   "traitNote": "Use Scientist or Engineer, or something specific like Cyberneticist.",
+   "valueHint": "Why you pursue your research."
+  },
+  {
+   "id": "official",
+   "name": "Civilian Official",
+   "roll": [
+    17,
+    18
+   ],
+   "page": 126,
+   "summary": "A civil servant or administrator keeping a civilization running, sometimes posted aboard ships or stations.",
+   "trait": "Administrator",
+   "major": [
+    "command"
+   ],
+   "focuses": [
+    "Bureaucracy",
+    "Diplomacy",
+    "Politics",
+    "Linguistics",
+    "History",
+    "Philosophy"
+   ],
+   "swap": true,
+   "attrNeed": [
+    "insight",
+    "presence"
+   ],
+   "traitNote": "Change it to your actual title.",
+   "valueHint": "Why you serve, or how you weigh your decisions."
+  },
+  {
+   "id": "trader",
+   "name": "Civilian Trader",
+   "roll": [
+    19,
+    20
+   ],
+   "page": 126,
+   "summary": "A merchant trading goods or services for latinum and favours across the galaxy's markets.",
+   "trait": "Merchant",
+   "major": [
+    "command"
+   ],
+   "focuses": [
+    "Art",
+    "Cooking",
+    "Psychology",
+    "Economics",
+    "Logistics",
+    "Persuasion",
+    "Tailoring",
+    "Disruptors"
+   ],
+   "swap": true,
+   "attrNeed": [
+    "insight",
+    "presence"
+   ],
+   "traitNote": "You can make it specific, like Bartender or Free Trader.",
+   "valueHint": "What trade means to you."
+  }
+ ],
+ "trackRoll": [
+  {
+   "track": "command",
+   "roll": [
+    1,
+    6
+   ]
+  },
+  {
+   "track": "operations",
+   "roll": [
+    7,
+    12
+   ]
+  },
+  {
+   "track": "sciences",
+   "roll": [
+    13,
+    18
+   ]
+  }
+ ],
+ "experience": [
+  {
+   "id": "novice",
+   "name": "Novice",
+   "page": 127,
+   "summary": "Young and full of potential, but untested. Probably in your early twenties.",
+   "value": "Must show your inexperience or naivety.",
+   "talent": "untapped-potential"
+  },
+  {
+   "id": "experienced",
+   "name": "Experienced",
+   "page": 128,
+   "summary": "Years in your field and a promising career. The default.",
+   "value": "Any value you like.",
+   "talent": null
+  },
+  {
+   "id": "veteran",
+   "name": "Veteran",
+   "page": 128,
+   "summary": "Decades of experience; respected even by people who outrank you. Probably in your fifties or older.",
+   "value": "Must reflect your long experience.",
+   "talent": "veteran"
+  }
+ ],
+ "experienceTalents": [
+  {
+   "id": "untapped-potential",
+   "name": "Untapped Potential",
+   "page": 127,
+   "requirement": "Novice, during character creation only",
+   "text": "Pick an attribute. No attribute above 11 and no department above 4 while you have this. When you succeed at a task where you bought extra dice, roll a d20: at or under the chosen attribute gains 1 bonus Momentum, otherwise add 1 Threat. Rank limit: Lieutenant (junior grade) or Petty Officer."
+  },
+  {
+   "id": "veteran",
+   "name": "Veteran",
+   "page": 128,
+   "requirement": "Veteran, during character creation (or with GM permission)",
+   "text": "Whenever you spend Determination, roll a d20: at or under your Control, you get that point back. Starfleet or military characters are at least lieutenant commander (or chief petty officer)."
+  }
+ ],
+ "careerEvents": [
+  {
+   "id": "betrayed-ideals",
+   "name": "Betrayed Ideals for a Superior",
+   "roll": 1,
+   "page": 129,
+   "attr": "presence",
+   "dept": "command",
+   "focuses": [
+    "Persuasion",
+    "Inspiration",
+    "Investigation"
+   ],
+   "summary": "Forced to choose between a trusted superior and your ideals, you followed the superior."
+  },
+  {
+   "id": "breakthrough",
+   "name": "Breakthrough or Invention",
+   "roll": 2,
+   "page": 129,
+   "attr": "any",
+   "dept": "engineering",
+   "focuses": [
+    "Experimental Technology",
+    "Invention",
+    "Improvisation"
+   ],
+   "trait": "Inventor of X (optional)",
+   "summary": "You made a key discovery, a new use for technology, or a new invention."
+  },
+  {
+   "id": "called-out",
+   "name": "Called Out a Superior",
+   "roll": 3,
+   "page": 129,
+   "attr": "reason",
+   "dept": "conn",
+   "focuses": [
+    "Uniform Code of Justice",
+    "History",
+    "Starfleet Protocol"
+   ],
+   "summary": "Forced to choose between a trusted superior and your ideals, you followed your ideals."
+  },
+  {
+   "id": "hostile-culture",
+   "name": "Conflict with a Hostile Culture",
+   "roll": 4,
+   "page": 129,
+   "attr": "fitness",
+   "dept": "security",
+   "focuses": [
+    "Hand Phasers",
+    "Hand-to-Hand Combat",
+    "Tactical Systems"
+   ],
+   "summary": "You fought in a battle against a hostile force."
+  },
+  {
+   "id": "plague",
+   "name": "Dealt with a Plague",
+   "roll": 5,
+   "page": 129,
+   "attr": "insight",
+   "dept": "medicine",
+   "focuses": [
+    "Infectious Diseases",
+    "Emergency Medicine",
+    "Triage"
+   ],
+   "summary": "Your ship brought aid to a world fighting an epidemic."
+  },
+  {
+   "id": "death-of-friend",
+   "name": "Death of a Friend",
+   "roll": 6,
+   "page": 129,
+   "attr": "insight",
+   "dept": "medicine",
+   "focuses": [
+    "Counseling",
+    "Something you took up in their memory"
+   ],
+   "summary": "A friend of yours was killed in action."
+  },
+  {
+   "id": "artifact",
+   "name": "Discovered an Artifact",
+   "roll": 7,
+   "page": 129,
+   "attr": "reason",
+   "dept": "engineering",
+   "focuses": [
+    "Ancient Technology",
+    "Computers",
+    "Reverse Engineering"
+   ],
+   "summary": "You found technology left by a long-dead civilization."
+  },
+  {
+   "id": "truly-alien",
+   "name": "Encountered a Truly Alien Being",
+   "roll": 8,
+   "page": 130,
+   "attr": "reason",
+   "dept": "science",
+   "focuses": [
+    "Empathy",
+    "Philosophy",
+    "Xenobiology"
+   ],
+   "summary": "You met a life-form barely understandable to humanoids."
+  },
+  {
+   "id": "first-contact",
+   "name": "First Contact",
+   "roll": 9,
+   "page": 130,
+   "attr": "presence",
+   "dept": "any",
+   "focuses": [
+    "Cultural Studies",
+    "Diplomacy",
+    "Infiltration"
+   ],
+   "summary": "You took part in a first contact mission."
+  },
+  {
+   "id": "lauded",
+   "name": "Lauded by Another Culture",
+   "roll": 10,
+   "page": 130,
+   "attr": "presence",
+   "dept": "science",
+   "focuses": [
+    "X Culture (name the culture)",
+    "A skill or technique from that culture"
+   ],
+   "trait": "Friend to the X (optional)",
+   "summary": "A non-Federation culture officially praised you; they now count you as a friend."
+  },
+  {
+   "id": "unique-language",
+   "name": "Learned Unique Language",
+   "roll": 11,
+   "page": 130,
+   "attr": "insight",
+   "dept": "science",
+   "focuses": [
+    "Linguistics",
+    "Cultural Studies",
+    "Negotiations"
+   ],
+   "summary": "You learned to communicate with a species that talks in an unusual way."
+  },
+  {
+   "id": "mentored",
+   "name": "Mentored",
+   "roll": 12,
+   "page": 130,
+   "attr": "any",
+   "dept": "conn",
+   "focuses": [
+    "Composure",
+    "Etiquette",
+    "A focus from your mentor's specialty"
+   ],
+   "summary": "A respected officer took you on as pilot and aide and taught you what they knew."
+  },
+  {
+   "id": "treaty",
+   "name": "Negotiated a Treaty",
+   "roll": 13,
+   "page": 130,
+   "attr": "control",
+   "dept": "command",
+   "focuses": [
+    "Diplomacy",
+    "Negotiation",
+    "Galactic Politics"
+   ],
+   "summary": "You helped negotiate a treaty or alliance with a culture outside the Federation."
+  },
+  {
+   "id": "battle-strategy",
+   "name": "New Battle Strategy",
+   "roll": 14,
+   "page": 130,
+   "attr": "daring",
+   "dept": "security",
+   "focuses": [
+    "Combat Tactics",
+    "Hazard Awareness"
+   ],
+   "summary": "In combat, you came up with a new strategy or tactic."
+  },
+  {
+   "id": "take-command",
+   "name": "Required to Take Command",
+   "roll": 15,
+   "page": 130,
+   "attr": "daring",
+   "dept": "command",
+   "focuses": [
+    "Inspiration",
+    "Composure"
+   ],
+   "summary": "A crisis took your leader out of action and you had to take command."
+  },
+  {
+   "id": "serious-injury",
+   "name": "Serious Injury",
+   "roll": 16,
+   "page": 131,
+   "attr": "fitness",
+   "dept": "medicine",
+   "focuses": [
+    "Something about the injury, the recovery, or what you took up afterward"
+   ],
+   "trait": "A lasting effect, such as Prosthetic Implant (optional)",
+   "summary": "You were badly hurt and spent a long time recovering."
+  },
+  {
+   "id": "ship-destroyed",
+   "name": "Ship Destroyed",
+   "roll": 17,
+   "page": 131,
+   "attr": "daring",
+   "dept": "security",
+   "focuses": [
+    "Extra Vehicular Operations",
+    "Small Craft",
+    "Survival"
+   ],
+   "summary": "Your ship was destroyed on a mission, and you were one of the few survivors."
+  },
+  {
+   "id": "engineering-crisis",
+   "name": "Solved an Engineering Crisis",
+   "roll": 18,
+   "page": 131,
+   "attr": "control",
+   "dept": "engineering",
+   "focuses": [
+    "Electro-Plasma Power Systems",
+    "Fusion Reactors",
+    "Warp Engines"
+   ],
+   "summary": "You ended a crisis caused by failing technology and saved many lives."
+  },
+  {
+   "id": "commendation",
+   "name": "Special Commendation",
+   "roll": 19,
+   "page": 131,
+   "attr": "fitness",
+   "dept": "any",
+   "focuses": [
+    "Athletics",
+    "Survival",
+    "Emergency Medicine"
+   ],
+   "summary": "During a crisis you got colleagues to safety and were commended for it."
+  },
+  {
+   "id": "transporter-accident",
+   "name": "Transporter Accident",
+   "roll": 20,
+   "page": 131,
+   "attr": "control",
+   "dept": "conn",
+   "focuses": [
+    "Transporters & Replicators",
+    "Small Craft",
+    "Quantum Mechanics"
+   ],
+   "summary": "Something strange happened to you in a transporter."
+  }
+ ],
+ "roles": [
+  {
+   "id": "commanding-officer",
+   "name": "Commanding Officer",
+   "group": "Service",
+   "page": 135,
+   "benefit": "You can spend Determination to give 1 Determination to anyone you can communicate with, without it being tied to a value."
+  },
+  {
+   "id": "executive-officer",
+   "name": "Executive Officer",
+   "group": "Service",
+   "page": 136,
+   "benefit": "When an ally you can communicate with spends Determination, you can spend 3 Momentum (Immediate) to give it back to them."
+  },
+  {
+   "id": "operations-manager",
+   "name": "Operations Manager",
+   "group": "Service",
+   "page": 136,
+   "benefit": "When you create a trait for a piece of equipment or a modification, anyone who benefits from it while you're in the scene may re-roll a d20."
+  },
+  {
+   "id": "chief-engineer",
+   "name": "Chief Engineer",
+   "group": "Service",
+   "page": 136,
+   "benefit": "Engineering teams cost 1 less opportunity cost (minimum 0). On repairs or pushing the ship past its limits, spend 1 Momentum (Immediate) to re-roll a d20."
+  },
+  {
+   "id": "chief-of-security",
+   "name": "Chief of Security",
+   "group": "Service",
+   "page": 136,
+   "benefit": "Weapons and security teams cost 1 less opportunity cost (minimum 0). After a successful personal Attack, spend 1 Momentum to make that enemy's next Attack 1 harder."
+  },
+  {
+   "id": "chief-tactical-officer",
+   "name": "Chief Tactical Officer",
+   "group": "Service",
+   "page": 137,
+   "benefit": "After a successful ship weapons Attack, raising the weapon's damage costs 1 Momentum instead of 2."
+  },
+  {
+   "id": "flight-controller",
+   "name": "Flight Controller",
+   "group": "Service",
+   "page": 137,
+   "benefit": "Use Conn instead of Engineering for flight and propulsion engineering tasks. Succeeding at a Conn task to pilot a starship gives 1 bonus Momentum for that task."
+  },
+  {
+   "id": "navigator",
+   "name": "Navigator",
+   "group": "Service",
+   "page": 137,
+   "benefit": "Use Conn instead of Science for astrophysics or stellar navigation. When you attempt or assist maneuvering through dangerous terrain, spend 1 Momentum to ignore a complication (Repeatable)."
+  },
+  {
+   "id": "science-officer",
+   "name": "Science Officer",
+   "group": "Service",
+   "page": 137,
+   "benefit": "When you succeed at a task assisted by the ship's Sensors or Computers, or using a tricorder or other sensing device, ask one extra question as if you'd spent Momentum to Obtain Information."
+  },
+  {
+   "id": "chief-medical-officer",
+   "name": "Chief Medical Officer",
+   "group": "Service",
+   "page": 137,
+   "benefit": "Medical equipment and teams cost 1 less opportunity cost (minimum 0). Medicine tasks where you have assistance give 1 bonus Momentum."
+  },
+  {
+   "id": "ships-doctor",
+   "name": "Ship's Doctor",
+   "group": "Service",
+   "page": 137,
+   "benefit": "Two extra focuses, both in medical fields. Your ship can't use Crew Support to bring in medical supporting characters."
+  },
+  {
+   "id": "counselor",
+   "name": "Ship's Counselor",
+   "group": "Service",
+   "page": 138,
+   "benefit": "Re-roll your assist die when helping someone with a negative emotional trait. Once per mission, a scene of counselling lets someone who challenged a value rewrite it straight away and gain 1 Determination."
+  },
+  {
+   "id": "communications-officer",
+   "name": "Communications Officer",
+   "group": "Service",
+   "page": 138,
+   "benefit": "On tasks assisted by the ship's Computers or Communications, the ship's die counts as a 1 instead of being rolled."
+  },
+  {
+   "id": "bodyguard",
+   "name": "Bodyguard",
+   "group": "Other",
+   "page": 138,
+   "benefit": "Pick someone to protect. In the same zone, spend 1 Momentum (Immediate) when they're attacked to become the target instead; that Attack is 1 harder."
+  },
+  {
+   "id": "expert",
+   "name": "Expert",
+   "group": "Other",
+   "page": 138,
+   "benefit": "Gain an extra value about your work. Pick your expert focus: succeeding with it gives 1 bonus Momentum."
+  },
+  {
+   "id": "intelligence-agent",
+   "name": "Intelligence Agent",
+   "group": "Other",
+   "page": 138,
+   "benefit": "Once per adventure, create a trait for information, resources or access from your contacts, with no task or cost."
+  },
+  {
+   "id": "merchant",
+   "name": "Merchant",
+   "group": "Other",
+   "page": 138,
+   "benefit": "Once per adventure, ignore the opportunity cost on up to three items for other player characters, even restricted ones (add 1 Threat for each of those)."
+  },
+  {
+   "id": "political-liaison",
+   "name": "Political Liaison",
+   "group": "Other",
+   "page": 139,
+   "benefit": "You speak for your government and gain a personal Directive reflecting its stance, worked out with the GM."
+  },
+  {
+   "id": "translator",
+   "name": "Translator",
+   "group": "Other",
+   "page": 139,
+   "benefit": "Spend 2 Momentum (Immediate) to get a basic grasp of an unfamiliar language; social tasks in it have complication range 18 to 20."
+  }
+ ],
+ "ranks": {
+  "page": 140,
+  "officer": [
+   "Ensign",
+   "Lieutenant (junior grade)",
+   "Lieutenant",
+   "Lieutenant Commander",
+   "Commander",
+   "Captain",
+   "Fleet Captain",
+   "Commodore",
+   "Rear Admiral",
+   "Vice-Admiral",
+   "Admiral",
+   "Fleet Admiral"
+  ],
+  "enlisted": [
+   "Crewman 3rd Class",
+   "Crewman 2nd Class",
+   "Crewman 1st Class",
+   "Petty Officer 3rd Class",
+   "Petty Officer 2nd Class",
+   "Petty Officer 1st Class",
+   "Chief Petty Officer",
+   "Senior Chief Petty Officer",
+   "Master Chief Petty Officer"
+  ],
+  "untappedMax": {
+   "officer": "Lieutenant (junior grade)",
+   "enlisted": "Petty Officer 1st Class"
+  },
+  "veteranMin": {
+   "officer": "Lieutenant Commander",
+   "enlisted": "Chief Petty Officer"
+  }
+ },
+ "equipment": {
+  "page": 141,
+  "all": [
+   "Communicator",
+   "Access to a tricorder (medical tricorder for medical staff)",
+   "Uniforms, if Starfleet or military",
+   "If a trait, disability or your species makes Earth-normal conditions hard, equipment to compensate"
+  ],
+  "sidearm": "Starfleet: phaser type-1; security staff and lieutenant commanders or higher: phaser type-2. Military: phaser type-2 or disruptor pistol. Civilians: no sidearm.",
+  "tools": "Engineers may carry an engineer's toolkit; medical staff a medkit."
+ },
+ "final": {
+  "page": 132,
+  "attrTotal": 56,
+  "deptTotal": 16,
+  "attrMax": 12,
+  "deptMax": 5,
+  "untappedAttrMax": 11,
+  "untappedDeptMax": 4,
+  "oneAtMax": true,
+  "values": 4,
+  "talents": 4,
+  "focuses": 6,
+  "stress": "Fitness; your species, talents and other factors can change it (Core p. 277)"
+ },
+ "sampleValues": [
+  "I never leave anyone behind",
+  "Every problem has a solution if you look hard enough",
+  "My word is my bond",
+  "The unknown is worth the risk",
+  "Duty first, myself second",
+  "I trust people until they give me a reason not to",
+  "Rules exist for good reasons, until they don't",
+  "I owe the crew everything"
+ ],
+ "samplePastimes": [
+  "Music",
+  "Cooking",
+  "Holonovels",
+  "Sports",
+  "Painting",
+  "Gardening",
+  "Games of strategy",
+  "Poetry",
+  "Archaeology",
+  "Astronomy"
+ ],
+ "notes": [
+  "Upbringing talents may wait until the end (p. 117); any talent not yet picked is chosen in Finishing Touches (p. 132).",
+  "Career Path: departments may not go above 4 at this stage for Starfleet, Intelligence and Diplomatic careers.",
+  "Civilian careers: you may lower one other department by 1 and add it to a department not already raised in this step.",
+  "Career Events: if you roll more than two, mix and match, but take only two attribute points, two department points and two focuses in total.",
+  "Random creation: always choose Experience rather than rolling; if creating randomly, use Veteran.",
+  "The lifepath summary mentions a bonus damage rating; we found no personal rule for it, so it is not recorded."
+ ]
+}
