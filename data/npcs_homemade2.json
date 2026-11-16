@@ -68,12 +68,12 @@
     "text": "You gain 1 Protection that stacks with any armor worn. Also, when another character tries First Aid on you, they may re-roll one d20."
    },
    {
-    "name": "Threatening",
+    "name": "Brawler (Threatening)",
     "text": "When making a melee attack and buying extra d20s with Threat, re-roll one d20."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting attacks during a firefight, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Blood Fury (Threatening)",
+    "text": "When making a melee attack and buying extra d20s with Threat, re-roll one d20."
    }
   ],
   "notes": "Made from keywords: brawler.",
@@ -100,7 +100,7 @@
    "Captain"
   ],
   "values": [
-   "Today is a good day to die, but not cheaply"
+   "My House's honour is my own"
   ],
   "focuses": [
    "Bladed Weapons",
@@ -169,16 +169,16 @@
     "text": "You gain 1 Protection that stacks with any armor worn. Also, when another character tries First Aid on you, they may re-roll one d20."
    },
    {
-    "name": "Guidance",
+    "name": "Natural Leader (Guidance)",
     "text": "When assisting another NPC with orders or a plan, re-roll the assist die."
    },
    {
-    "name": "Guidance",
+    "name": "Veteran's Eye (Guidance)",
     "text": "When helping another NPC in a dangerous situation, re-roll the assist die."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting Command tasks to direct others, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Hunter's Instinct (Proficiency)",
+    "text": "When tracking or ambushing a foe, the first bonus d20 is free."
    }
   ],
   "notes": "Made from keywords: veteran, blade, leader.",
@@ -204,7 +204,7 @@
    "Senior Agent"
   ],
   "values": [
-   "Nobody is who they say they are"
+   "Fear is a tool"
   ],
   "focuses": [
    "Deception",
@@ -255,12 +255,12 @@
     "text": "When an action scene starts and the gamemaster wants an adversary to act first, that costs them 1 more Threat than usual."
    },
    {
-    "name": "Familiarity",
+    "name": "Smooth Liar (Familiarity)",
     "text": "When lying convincingly, reduce the Difficulty by 2, to a minimum of 0."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting tasks to deceive or stay hidden, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Interrogator (Familiarity)",
+    "text": "When extracting information from a captive, reduce the Difficulty by 2, to a minimum of 0."
    }
   ],
   "notes": "Made from keywords: interrogator, liar.",
@@ -330,8 +330,8 @@
     "text": "When dealing with an NPC, you may add 1 Threat to ask whether that NPC is lying about something. The gamemaster must answer Yes or No truthfully, without saying what the lie is."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting Engineering tasks to repair or modify technology, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Thorough Records (Proficiency)",
+    "text": "When searching or recalling official records, the first bonus d20 is free."
    }
   ],
   "notes": "",
@@ -408,12 +408,12 @@
     "text": "When dealing with an NPC, you may add 1 Threat to ask whether that NPC is lying about something. The gamemaster must answer Yes or No truthfully, without saying what the lie is."
    },
    {
-    "name": "Additional Threat Spent",
+    "name": "Tactician (Additional Threat Spent)",
     "text": "When performing a Command task to direct an attack, may spend 1 Threat to give an ally a free bonus d20."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting attacks during a firefight, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Interrogation Methods (Familiarity)",
+    "text": "When questioning a prisoner, reduce the Difficulty by 2, to a minimum of 0."
    }
   ],
   "notes": "Made from keywords: tactics, armored.",
@@ -483,8 +483,8 @@
     "text": "Once per session, when obtaining extra equipment, you may lower an item's Opportunity Cost by 1, to a minimum of 0."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting tasks to strike a bargain, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Everyone Has a Price (Additional Threat Spent)",
+    "text": "When offering a bribe, may spend 1 Threat to have the target look the other way for the scene."
    }
   ],
   "notes": "",
@@ -510,7 +510,7 @@
    "Merchant"
   ],
   "values": [
-   "Profit is its own reward"
+   "Family is good for business"
   ],
   "focuses": [
    "Deception",
@@ -561,12 +561,12 @@
     "text": "Once per session, when obtaining extra equipment, you may lower an item's Opportunity Cost by 1, to a minimum of 0."
    },
    {
-    "name": "Familiarity",
+    "name": "Smooth Liar (Familiarity)",
     "text": "When lying convincingly, reduce the Difficulty by 2, to a minimum of 0."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting tasks to strike a bargain, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Haggler (Familiarity)",
+    "text": "When negotiating a price, reduce the Difficulty by 2, to a minimum of 0."
    }
   ],
   "notes": "Made from keywords: smuggler, liar.",
@@ -593,7 +593,7 @@
    "Jem'Hadar Second"
   ],
   "values": [
-   "Hold the line"
+   "Obedience is strength"
   ],
   "focuses": [
    "Survival",
@@ -649,12 +649,12 @@
   ],
   "special": [
    {
-    "name": "Guidance",
+    "name": "Veteran's Eye (Guidance)",
     "text": "When helping another NPC in a dangerous situation, re-roll the assist die."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting attacks during a firefight, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Born for War (Proficiency)",
+    "text": "When making an attack, the first bonus d20 is free."
    }
   ],
   "notes": "Made from keywords: veteran.",
@@ -680,7 +680,7 @@
    "Vorta Overseer"
   ],
   "values": [
-   "Words before weapons"
+   "Obedience is strength"
   ],
   "focuses": [
    "Negotiation",
@@ -740,16 +740,16 @@
     "text": "When you use Direct or Assist to aid a Dominion servant, roll 2d20 for assist dice and apply both. If captured, a minor action triggers a termination implant that kills you. When you die, your next clone replaces you next mission."
    },
    {
-    "name": "Familiarity",
+    "name": "Negotiator (Familiarity)",
     "text": "When negotiating a deal or treaty, reduce the Difficulty by 2, to a minimum of 0."
    },
    {
-    "name": "Familiarity",
+    "name": "Smooth Liar (Familiarity)",
     "text": "When lying convincingly, reduce the Difficulty by 2, to a minimum of 0."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting social tasks to persuade or negotiate, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Born for War (Proficiency)",
+    "text": "When making an attack, the first bonus d20 is free."
    }
   ],
   "notes": "Made from keywords: liar, diplomat.",
@@ -775,7 +775,7 @@
    "Fanatical"
   ],
   "values": [
-   "Faith endures"
+   "Neighbours look after neighbours"
   ],
   "focuses": [
    "Psychology",
@@ -813,12 +813,12 @@
   ],
   "special": [
    {
-    "name": "Threatening",
+    "name": "True Believer (Threatening)",
     "text": "When acting for their cause and buying extra d20s with Threat, re-roll one d20."
    },
    {
-    "name": "Proficiency",
-    "text": "When attempting tasks to inspire or comfort others, the first bonus d20 is free."
+    "name": "Local Knowledge (Familiarity)",
+    "text": "When finding their way or finding someone locally, reduce the Difficulty by 2, to a minimum of 0."
    }
   ],
   "notes": "Made from keywords: devout, counsel.",
@@ -883,8 +883,8 @@
   ],
   "special": [
    {
-    "name": "Familiarity",
-    "text": "When attempting Security tasks in combat, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Faith Under Fire (Guidance)",
+    "text": "When assisting another NPC while protecting other Bajorans, re-roll the assist die."
    }
   ],
   "notes": "",
@@ -911,7 +911,7 @@
    "Lieutenant"
   ],
   "values": [
-   "The Prime Directive is not a suggestion"
+   "First, do no harm"
   ],
   "focuses": [
    "Telepathy",
@@ -966,8 +966,8 @@
     "text": "Can sense surface emotions of anyone within Close range; reading thoughts takes an Insight + Science task the target may oppose."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting Medicine tasks to treat the injured, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Steady Under Fire (Proficiency)",
+    "text": "When acting while under fire, the first bonus d20 is free."
    }
   ],
   "notes": "Made from keywords: counselor, telepath.",
@@ -1033,8 +1033,8 @@
   ],
   "special": [
    {
-    "name": "Familiarity",
-    "text": "When attempting Science tasks to analyse the unknown, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Steady Under Fire (Proficiency)",
+    "text": "When acting while under fire, the first bonus d20 is free."
    }
   ],
   "notes": "",
@@ -1100,12 +1100,12 @@
   ],
   "special": [
    {
-    "name": "Proficiency",
+    "name": "Ace Pilot (Proficiency)",
     "text": "When piloting a small craft or ship through danger, the first bonus d20 is free."
    },
    {
-    "name": "Proficiency",
-    "text": "When attempting Conn tasks at the helm of a ship, the first bonus d20 is free."
+    "name": "Steady Under Fire (Proficiency)",
+    "text": "When acting while under fire, the first bonus d20 is free."
    }
   ],
   "notes": "Made from keywords: pilot.",
@@ -1131,7 +1131,7 @@
    "Captain"
   ],
   "values": [
-   "The Prime Directive is not a suggestion",
+   "Explore first, shoot last",
    "My crew comes home, whatever it costs me"
   ],
   "focuses": [
@@ -1181,20 +1181,20 @@
   ],
   "special": [
    {
-    "name": "Familiarity",
+    "name": "Negotiator (Familiarity)",
     "text": "When negotiating a deal or treaty, reduce the Difficulty by 2, to a minimum of 0."
    },
    {
-    "name": "Guidance",
+    "name": "Natural Leader (Guidance)",
     "text": "When assisting another NPC with orders or a plan, re-roll the assist die."
    },
    {
-    "name": "Additional Threat Spent",
+    "name": "Tactician (Additional Threat Spent)",
     "text": "When performing a Command task to direct an attack, may spend 1 Threat to give an ally a free bonus d20."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting Command tasks to direct others, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Away Team Drills (Guidance)",
+    "text": "When assisting another NPC on an away mission, re-roll the assist die."
    }
   ],
   "notes": "Made from keywords: leader, diplomat, tactics.",
@@ -1269,8 +1269,8 @@
   ],
   "special": [
    {
-    "name": "Familiarity",
-    "text": "When attempting Engineering tasks to repair or modify technology, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Cell Loyalty (Guidance)",
+    "text": "When assisting another NPC alongside their own cell, re-roll the assist die."
    }
   ],
   "notes": "Made from keywords: explosives.",
@@ -1296,7 +1296,7 @@
    "Enforcer"
   ],
   "values": [
-   "Nobody is who they say they are"
+   "Anyone can be bought"
   ],
   "focuses": [
    "Bladed Weapons",
@@ -1365,12 +1365,12 @@
     "text": "One time per scene, 1 Threat buys a question to the gamemaster about the situation, just like Momentum spent on Obtain Information."
    },
    {
-    "name": "Substitution",
+    "name": "Shadow (Substitution)",
     "text": "When hiding or moving unseen, may use Control + Security in place of the usual task."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting tasks to deceive or stay hidden, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Syndicate Muscle (Guidance)",
+    "text": "When assisting another NPC in a fight or a shakedown, re-roll the assist die."
    }
   ],
   "notes": "Made from keywords: assassin, blade.",
@@ -1396,7 +1396,8 @@
    "Thot"
   ],
   "values": [
-   "A plan is only as good as its backup",
+   "The Confederacy keeps what it takes",
+   "Never show your face",
    "My crew comes home, whatever it costs me"
   ],
   "focuses": [
@@ -1406,7 +1407,7 @@
    "Leadership",
    "Rhetoric"
   ],
-  "personalThreat": 8,
+  "personalThreat": 9,
   "protection": 1,
   "attributes": {
    "reason": 11,
@@ -1446,20 +1447,20 @@
   ],
   "special": [
    {
-    "name": "Additional Threat Spent",
+    "name": "Tactician (Additional Threat Spent)",
     "text": "When performing a Command task to direct an attack, may spend 1 Threat to give an ally a free bonus d20."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting Command tasks to direct others, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Unreadable (Substitution)",
+    "text": "When resisting attempts to read or persuade them, may use Control + Security instead."
+   },
+   {
+    "name": "Strike from Nowhere (Proficiency)",
+    "text": "When attacking a target that hasn't seen them, the first bonus d20 is free."
    },
    {
     "name": "Proficiency",
     "text": "When attempting Command tasks to direct others, the first bonus d20 is free."
-   },
-   {
-    "name": "Guidance",
-    "text": "When assisting another NPC with Command tasks to direct others, re-roll the assist die."
    }
   ],
   "notes": "Made from keywords: tactics, armored.",
@@ -1534,12 +1535,12 @@
   ],
   "special": [
    {
-    "name": "Threatening",
+    "name": "Brawler (Threatening)",
     "text": "When making a melee attack and buying extra d20s with Threat, re-roll one d20."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting tasks to break the law and get away with it, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Paid Backup (Guidance)",
+    "text": "When assisting another NPC in combat, re-roll the assist die."
    }
   ],
   "notes": "Kazon has no published 2e stats; the +1 to daring, fitness, presence is a homemade guess (sect-divided raiders). Made from keywords: brawler.",
@@ -1563,7 +1564,7 @@
    "Security Officer"
   ],
   "values": [
-   "Threats are dealt with, not discussed"
+   "Nothing is free"
   ],
   "focuses": [
    "Tracking",
@@ -1628,12 +1629,12 @@
   ],
   "special": [
    {
-    "name": "Proficiency",
+    "name": "Tracker (Proficiency)",
     "text": "When tracking or ambushing prey, the first bonus d20 is free."
    },
    {
-    "name": "Familiarity",
-    "text": "When attempting Security tasks in combat, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Dirty Fighting (Threatening)",
+    "text": "When fighting up close and buying extra d20s with Threat, re-roll one d20."
    }
   ],
   "notes": "Hirogen has no published 2e stats; the +1 to daring, fitness, insight is a homemade guess (hunters who live for the chase). Made from keywords: hunter, armored, rifle.",
@@ -1657,7 +1658,7 @@
    "Doctor"
   ],
   "values": [
-   "First, do no harm"
+   "Survival justifies any harvest"
   ],
   "focuses": [
    "Emergency Medicine",
@@ -1694,8 +1695,8 @@
   ],
   "special": [
    {
-    "name": "Familiarity",
-    "text": "When attempting Medicine tasks to treat the injured, reduce the Difficulty by 2, to a minimum of 0."
+    "name": "Local Knowledge (Familiarity)",
+    "text": "When finding their way or finding someone locally, reduce the Difficulty by 2, to a minimum of 0."
    },
    {
     "name": "Proficiency",
@@ -1773,12 +1774,12 @@
   ],
   "special": [
    {
-    "name": "Threatening",
+    "name": "Brawler (Threatening)",
     "text": "When making a melee attack and buying extra d20s with Threat, re-roll one d20."
    },
    {
-    "name": "Proficiency",
-    "text": "When attempting attacks during a firefight, the first bonus d20 is free."
+    "name": "Paid Backup (Guidance)",
+    "text": "When assisting another NPC in combat, re-roll the assist die."
    }
   ],
   "notes": "Gorn has no published 2e stats; the +1 to daring, fitness, presence is a homemade guess (reptilian, strong, territorial). Made from keywords: brawler.",
@@ -1803,7 +1804,7 @@
    "Diplomat"
   ],
   "values": [
-   "Words before weapons"
+   "Neighbours look after neighbours"
   ],
   "focuses": [
    "Persuasion",
@@ -1840,8 +1841,8 @@
   ],
   "special": [
    {
-    "name": "Proficiency",
-    "text": "When attempting social tasks to persuade or negotiate, the first bonus d20 is free."
+    "name": "Local Knowledge (Familiarity)",
+    "text": "When finding their way or finding someone locally, reduce the Difficulty by 2, to a minimum of 0."
    },
    {
     "name": "Familiarity",
@@ -1919,12 +1920,12 @@
   ],
   "special": [
    {
-    "name": "Proficiency",
+    "name": "Ace Pilot (Proficiency)",
     "text": "When piloting a small craft or ship through danger, the first bonus d20 is free."
    },
    {
-    "name": "Proficiency",
-    "text": "When attempting tasks to break the law and get away with it, the first bonus d20 is free."
+    "name": "Dirty Fighting (Threatening)",
+    "text": "When fighting up close and buying extra d20s with Threat, re-roll one d20."
    }
   ],
   "notes": "Lissepian has no published 2e stats; the +1 to daring, presence, insight is a homemade guess (freighter crews and smugglers). Made from keywords: smuggler, pilot.",

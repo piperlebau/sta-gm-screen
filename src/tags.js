@@ -7,7 +7,7 @@ const NF_ROLES = [["Security", /security|guard|enforcer|soldier|warrior|uhlan|be
   ["Trader", /trader|merchant|salesman|broker|businessman|menial/i], ["Civilian", /civilian|colonist|farmer|villager/i], ["Spiritual", /vedek|priest|spiritual|monk/i]];
 function tagLoad(){ try { const t = JSON.parse(localStorage.getItem(TAGKEY)); return t && typeof t === "object" ? t : {}; } catch(e) { return {}; } }
 function tagStore(t){ try { localStorage.setItem(TAGKEY, JSON.stringify(t)); return true; } catch(e) { return false; } }
-let npcF = (() => { try { const f = JSON.parse(localStorage.getItem(NFKEY)); return f && typeof f === "object" ? f : {}; } catch(e) { return {}; } })();
+let npcF = (() => { try { const raw = localStorage.getItem(NFKEY); if(raw === null) return {bookOnly: typeof modeNow === "function" && modeNow() === "learn"}; const f = JSON.parse(raw); return f && typeof f === "object" ? f : {}; } catch(e) { return {}; } })();
 function nfSave(){ try { localStorage.setItem(NFKEY, JSON.stringify(npcF)); } catch(e) {} }
 const tagClean = s => String(s).split(",").map(x => x.trim().replace(/\s+/g, " ").slice(0, 30)).filter(Boolean);
 let SPECIES_NAMES = null;
@@ -33,6 +33,7 @@ function npcTags(e){
 }
 function npcPass(e){
   const t = npcTags(e);
+  if(npcF.bookOnly && t.source[0] === "Homemade") return false;
   return NF_DIMS.every(([k]) => !list(npcF[k]).length || npcF[k].some(v => t[k].includes(v)));
 }
 function npcApplyTags(){
@@ -43,21 +44,22 @@ const NF_TYPES = ["Minor", "Notable", "Major", "Creature", "Starship", "Other"];
 function npcBarHtml(){
   const all = DATA.filter(e => e.section === "npcs" && !e.hide), seen = {}; NF_DIMS.forEach(([k]) => seen[k] = new Map());
   all.forEach(e => { const t = npcTags(e); NF_DIMS.forEach(([k]) => t[k].forEach(v => seen[k].set(v, (seen[k].get(v) || 0) + 1))); });
-  const shown = all.filter(npcPass).length, on = NF_DIMS.reduce((s, [k]) => s + list(npcF[k]).length, 0);
+  const shown = all.filter(npcPass).length, chips = NF_DIMS.reduce((s, [k]) => s + list(npcF[k]).length, 0), on = chips + (npcF.bookOnly ? 1 : 0);
   const rows = NF_DIMS.filter(([k]) => seen[k].size > 1 || list(npcF[k]).length).map(([k, label]) => '<div class="frow"><span class="flab">'+label+'</span>' +
     [...seen[k].keys()].sort((a, b) => k === "type" ? NF_TYPES.indexOf(a) - NF_TYPES.indexOf(b) : a.localeCompare(b)).map(v => { const p = list(npcF[k]).includes(v);
       return '<button class="chip'+(p ? " on" : "")+'" aria-pressed="'+p+'" data-nf="'+k+'" data-v="'+esc(v)+'">'+esc(v)+' <span class="sub">'+seen[k].get(v)+'</span></button>'; }).join("") + '</div>').join("");
   return '<section class="panel xwide npcBar"><h2 class="strip c2">Find or make NPCs</h2><div class="pbody">' +
-    '<div class="cardBtns"><button class="btn pri" data-gen="1">Make an NPC</button><span class="sub" aria-live="polite">Showing '+shown+' of '+all.length+'</span>'+(on ? '<button class="lnk" data-nfclear="1">Clear filters</button>' : '')+'</div>' +
-    '<details'+(on ? " open" : "")+'><summary>Filters'+(on ? " (" + on + " on)" : "")+'</summary><p class="sub">Pick any chips. Within a row, any match counts; across rows, all must match. Add your own tags from an NPC\'s sheet.</p>'+rows+'</details></div></section>';
+    '<div class="cardBtns"><button class="btn pri" data-gen="1">Make an NPC</button><button class="chip'+(npcF.bookOnly ? " on" : "")+'" aria-pressed="'+!!npcF.bookOnly+'" data-nfbook="1" title="Hide homemade NPCs. Your own saved NPCs still show.">Book only <span class="sub">(and My NPCs)</span></button><span class="sub" aria-live="polite">Showing '+shown+' of '+all.length+'</span>'+(on ? '<button class="lnk" data-nfclear="1">Clear filters</button>' : '')+'</div>' +
+    '<details'+(chips ? " open" : "")+'><summary>Filters'+(chips ? " (" + chips + " on)" : "")+'</summary><p class="sub">Pick any chips. Within a row, any match counts; across rows, all must match. Add your own tags from an NPC\'s sheet.</p>'+rows+'</details></div></section>';
 }
 document.addEventListener("click", ev => {
-  const c = ev.target.closest("[data-nf],[data-nfclear],[data-gen]"); if(!c || !c.closest("#cols")) return;
+  const c = ev.target.closest("[data-nf],[data-nfclear],[data-gen],[data-nfbook]"); if(!c || !c.closest("#cols")) return;
   if(c.dataset.gen){ genDlg(); return; }
-  if(c.dataset.nfclear){ npcF = {}; }
+  if(c.dataset.nfbook){ npcF.bookOnly = !npcF.bookOnly; }
+  else if(c.dataset.nfclear){ npcF = {}; }
   else { const k = c.dataset.nf, v = c.dataset.v, l = list(npcF[k]); npcF[k] = l.includes(v) ? l.filter(x => x !== v) : l.concat(v); }
   nfSave(); const open = !!document.querySelector(".npcBar details[open]"); render(); const d = document.querySelector(".npcBar details"); if(d && open) d.open = true;
-  const again = document.querySelector('.npcBar [data-nf="'+(c.dataset.nf || "")+'"][data-v="'+CSS.escape(c.dataset.v || "")+'"]') || document.querySelector(".npcBar [data-gen]"); if(again) again.focus();
+  const again = c.dataset.nfbook ? document.querySelector(".npcBar [data-nfbook]") : document.querySelector('.npcBar [data-nf="'+(c.dataset.nf || "")+'"][data-v="'+CSS.escape(c.dataset.v || "")+'"]') || document.querySelector(".npcBar [data-gen]"); if(again) again.focus();
 });
 function tagEditorHtml(e){
   return '<label for="npcTagIn">Your tags</label><div class="addRow"><input id="npcTagIn" type="text" maxlength="200" value="'+esc(userTagsOf(e).join(", "))+'" placeholder="ambush, season 2, comic relief"><button class="btn" data-t="save" data-npc="'+esc(e.id)+'">Save tags</button></div><p class="sub" id="tagMsg" aria-live="polite">Separate tags with commas. Filter by them in the NPC list.</p>';

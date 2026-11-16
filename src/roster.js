@@ -148,7 +148,7 @@ let sheetChar = null;
 function openSheet(c){
   if(isShip(c)) return openShipSheet(c);
   sheetChar = c;
-  showDrawer(c.name, '<p class="meta">'+KIND[c.kind]+'</p>'+statBlockHtml(c)+(c.notes?'<h3>Notes</h3><p>'+esc(c.notes)+'</p>':'') +
+  showDrawer(c.name, (isCrew(c) ? '<p class="meta">'+KIND[c.kind]+'</p>'+sheetViewHtml(c, {name: false}) : '<p class="meta">'+KIND[c.kind]+'</p>'+statBlockHtml(c)+(c.notes?'<h3>Notes</h3><p>'+esc(c.notes)+'</p>':'')) +
     '<div class="trkBtns"><button class="btn pri" data-s="edit">Edit</button><button class="btn" data-s="copy">Duplicate</button>'+(isCrew(c) ? '' : '<button class="btn" data-s="lib">Save to My NPCs</button>')+'<button class="btn" data-s="remove">Remove from roster</button></div>',
     c.page ? "Core Rulebook, page " + c.page : "");
 }

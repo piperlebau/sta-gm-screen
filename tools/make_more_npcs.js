@@ -33,7 +33,7 @@ const LIST = [
  P("Breen Thot", "major", "Breen Confederacy", "command", "Thot", "Breen", "tactics, armored", "A Breen commander whose silence is more frightening than any threat.", {group: "Breen Confederacy"}),
  P("Kazon Raider", "minor", "Mercenaries and pirates", "criminal", "", "Kazon", "brawler", "A young sect warrior desperate to earn a name by taking what others have.", {group: "Kazon Sects", trait: "Kazon Sect Member"}),
  P("Hirogen Hunter", "notable", "Mercenaries and pirates", "security", "", "Hirogen", "hunter, armored, rifle", "Stalks the most dangerous prey it can find and keeps trophies of the kill.", {group: "Hirogen", trait: "Hirogen Hunter"}),
- P("Vidiian Harvester", "notable", "Civilian", "medic", "", "Vidiian", "", "Desperate to survive the Phage, takes the organs others won't give.", {group: "Vidiian Sodality", trait: "Vidiian Sodality"}),
+ P("Vidiian Harvester", "notable", "Civilian", "medic", "", "Vidiian", "", "Desperate to survive the Phage, takes the organs others won't give.", {group: "Vidiian Sodality", trait: "Vidiian Sodality", values: ["Survival justifies any harvest"]}),
  P("Gorn Mercenary", "minor", "Mercenaries and pirates", "soldier", "Mercenary", "Gorn", "brawler", "Big, patient and very hard to stop once it decides to charge."),
  P("Tholian Envoy", "notable", "Civilian", "diplomat", "", "Tholian", "", "Delivers the Tholian Assembly's position exactly on time and never deviates from it.", {group: "Tholian Assembly", trait: "Tholian Assembly"}),
  P("Lissepian Smuggler", "minor", "Mercenaries and pirates", "criminal", "", "Lissepian", "smuggler, pilot", "Flies a battered freighter and knows every customs officer's price.", {trait: "Smuggler"}),

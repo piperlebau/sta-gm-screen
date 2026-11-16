@@ -9,6 +9,14 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-16 Readable character sheets, NPC maker flavour, phone layout, Book only (Claude Opus 5.5)
+- Owner chose items 1 to 4 of the queue (TNG era only).
+- Readable sheet (src/sheetview.js, shared by both pages): our own layout, not the official sheet. Rank and role, species, pronouns, pastime; Stress, Determination, Protection; attributes and departments as tiles in the official order; values; focuses; talents and abilities that unfold to their text; traits; weapons; notes. Used for crew on the GM screen and for "My character" on the phone. NPCs keep the stat block.
+- Phone: the bridge station picker is folded under "Bridge station: …" at the end; the sheet sits right under the character's buttons.
+- NPC maker: every group has its own values and named special rules in our own words, built on the Core rule types (for example Klingon "Blood Fury (Threatening)", Cardassian "Interrogation Methods (Familiarity)", Borg "Adaptive Shielding (homemade)"). Keyword rules get names too ("Marksman (Proficiency)"). Default names read "Klingon Lieutenant (Security)". Values can be set by hand in the script (the Vidiian now values survival over "do no harm"). The 34 maker-built NPCs were regenerated.
+- NPC list: "Book only (and My NPCs)" hides homemade NPCs; on by default in Learn mode until you change the filters.
+- Tested: crew sheet on the GM screen (12 tiles, rank and role, value, talent, weapon), phone sheet, station picker folded, every group has flavour, Klingon major gets Klingon values and rules, Book only default and toggle. All suites pass.
+
 ## 2026-11-16 Playtest fixes: sent tick, quick picks, species search (Claude Opus 5.5)
 - From the three-viewpoint review of everything so far. Owner chose items 1, 2 and 4.
 - Phone: after any roll that goes to the GM, the result shows "✓ Sent to the GM." (or "Sending…", or a plain warning if the GM screen can't be reached).

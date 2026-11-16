@@ -42,6 +42,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/support.js` | Supporting characters step by step, Bring back improvements, Crew Support counter |
 | `src/library.js`, `data/npcs_homemade.json`, `tools/make_homemade_npcs.py` | My NPCs library (browser storage); homemade TNG NPCs, rebuilt and checked by the script |
 | `src/npcgen.js`, `src/tags.js`, `tools/make_more_npcs.js`, `data/npcs_homemade2.json` | NPC maker (pure genNpc plus dialog), NPC tags and filters, 34 maker-built homemade NPCs (rebuild with `node tools/make_more_npcs.js`) |
+| `src/sheetview.js` | Readable crew sheet, shared by the GM page and the phone page |
 | `src/boot.js` | Startup, Claude `db` sync, local-server mode, player actions |
 | `src/player.js` | Player page app (separate build target) |
 | `data/*.json` | Rule entries, NPCs, ships, species, talents |

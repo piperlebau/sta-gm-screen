@@ -56,10 +56,9 @@ function draw(){
     '<div class="chips">'+(c.defeated ? '<span class="chip bad">Defeated</span>' : '')+(fat ? '<span class="chip bad">Fatigued</span>' : '')+list(c.injuries).map(j => '<span class="chip bad">'+esc(j.name)+' ('+esc(j.type)+' '+esc(j.sev)+')</span>').join("")+'</div>' +
     '<div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="attack">Attack</button><button class="btn" data-pa="edit">Edit my character</button></div>' +
     '<p class="hint">You can change your own Stress and Determination with the buttons, roll, and edit your sheet. The GM sees every change. Momentum and Threat are shared: tap their names to see what they do.</p>' +
-    '<label for="pStation" class="sub" style="margin-top:6px">Bridge station, for the My turn list</label><select id="pStation" class="pSel">'+STATIONS.map(s => '<option value="'+s[0]+'"'+(s[0] === myStation ? " selected" : "")+'>'+s[1]+'</option>').join("")+'</select>' +
-    '<h3 class="rgroup" style="padding-left:0">Attributes</h3>'+grid(ATTR, c.attributes)+'<h3 class="rgroup" style="padding-left:0">Departments</h3>'+grid(DEPT, c.departments) +
-    (list(c.focuses).length ? '<p class="sb"><b>Focuses:</b> '+c.focuses.map(esc).join(", ")+'</p>' : '') + (list(c.values).length ? '<p class="sb"><b>Values:</b> '+c.values.map(esc).join("; ")+'</p>' : '') +
-    (list(c.traits).length ? '<p class="sb"><b>Traits:</b> '+c.traits.map(esc).join(", ")+'</p>' : '') + (c.notes ? '<p class="sb"><b>Notes:</b> '+esc(c.notes)+'</p>' : '') + '</div>' + shipHtml(pub.ship) + '<p style="margin:14px 0 0"><button class="lnk" data-pa="switch">This is not my character: switch</button></p>';
+    sheetViewHtml(c, {top: false}) + '</div>' + shipHtml(pub.ship) +
+    '<details class="pStation"><summary>Bridge station: '+esc((STATIONS.find(s => s[0] === myStation) || STATIONS[0])[1])+'</summary><label for="pStation" class="sub">Which station you sit at, for the My turn list</label><select id="pStation" class="pSel">'+STATIONS.map(s => '<option value="'+s[0]+'"'+(s[0] === myStation ? " selected" : "")+'>'+s[1]+'</option>').join("")+'</select></details>' +
+    '<p style="margin:14px 0 0"><button class="lnk" data-pa="switch">This is not my character: switch</button></p>';
 }
 const SYS = ["communications","computers","engines","sensors","structure","weapons"];
 function shipHtml(s){
