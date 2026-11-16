@@ -289,6 +289,7 @@ async def main():
             await pl3.fill("#ldCode", code); await pl3.click('[data-ld="go"]'); await gm.wait_for_timeout(900)
             check("loaded character waits for approval", "waiting for the GM" in await pl3.inner_text("#me") and await gm.is_visible("#reqBtn"))
             await gm.click("#reqBtn"); check("approval card shows talents and role", "Bold (X)" in await gm.inner_text("#dlgBody") and "Science Officer" in await gm.inner_text("#dlgBody"))
+            check("approval card flags a character that breaks the rules", "over the limit" in await gm.inner_text("#dlgBody") and "2 talents, not 4" in await gm.inner_text("#dlgBody"), (await gm.inner_text("#dlgBody"))[:400])
             await gm.click('[data-rq="ok"]'); await pl3.wait_for_timeout(1200)
             sv = await gm.evaluate("(() => { const c = state.chars.find(c => c.name === 'Lt. Sela Voss'); return c && {sp: c.special.map(x => x.name), un: (c.special.find(x => x.name === 'Untapped Potential') || {}).text, role: c.role, rank: c.rank, sci: c.departments.science}; })()")
             check("approved builder character keeps ability, talents, role and rank", sv and sv["sp"][:1] != [] and "Bold (X)" in sv["sp"] and "Untapped Potential" in sv["sp"] and sv["role"] == "Science Officer" and sv["rank"] == "Lieutenant" and sv["sci"] == 5, sv)
@@ -300,6 +301,9 @@ async def main():
             await gm.fill("#icCode", "STA2E:nonsense"); await gm.click('[data-ic="go"]'); check("GM import explains a bad code", "isn't a character" in await gm.inner_text("#icMsg"))
             ch2 = dict(ch, name="Ens. Tarek"); await gm.fill("#icCode", "STA2E:" + base64.urlsafe_b64encode(_json.dumps(ch2).encode()).decode().rstrip("=")); await gm.click('[data-ic="go"]'); await gm.wait_for_timeout(300)
             check("GM can add a builder character directly", await gm.evaluate("state.chars.some(c => c.name === 'Ens. Tarek' && c.special.length >= 3)"))
+            ok = await gm.evaluate("checkCharacter({attributes: {control: 10, daring: 9, fitness: 9, insight: 9, presence: 9, reason: 10}, departments: {command: 2, conn: 2, engineering: 3, medicine: 2, science: 4, security: 3}, focuses: [1,2,3,4,5,6], talents: [1,2,3,4], values: [1,2,3]})")
+            check("rules check passes a legal character and notes blank values", ok["ok"] and "3 of 4 values" in ok["text"], ok)
+            check("GM import logs the rules check", await gm.evaluate("state.log.some(x => /Ens. Tarek joined the crew. Rules check/.test(x.text))"))
             if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
             check("no page errors (1-4)", not errs, errs[:2])
             # players make and edit their own characters

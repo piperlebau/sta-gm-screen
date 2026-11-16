@@ -30,7 +30,8 @@ function pcFromSheet(s){
 function playerNewPc(a){
   state.requests = (state.requests || []).filter(r => r.cid !== a.cid);
   if(state.requests.length >= 10) return;
-  state.requests.push({id: uid(), cid: String(a.cid || "").slice(0, 40), sheet: cleanSheet(a.sheet), at: Date.now()});
+  const chk = a.sheet && a.sheet.kind === "sta2e-character" ? checkCharacter(a.sheet) : null;
+  state.requests.push({id: uid(), cid: String(a.cid || "").slice(0, 40), sheet: cleanSheet(a.sheet), at: Date.now(), check: chk});
   save(true); renderReqs();
 }
 function playerEditPc(a, c){
@@ -55,7 +56,7 @@ function renderReqs(){
 function openReqs(){
   const rs = state.requests || [];
   if(!rs.length) return closeDlg();
-  openDlg("Characters from players", '<div id="reqList">'+rs.map(r => '<div class="card"><b>'+esc(r.sheet.name)+'</b>'+reqSummary(r.sheet) +
+  openDlg("Characters from players", '<div id="reqList">'+rs.map(r => '<div class="card"><b>'+esc(r.sheet.name)+'</b>'+(r.check ? '<p class="'+(r.check.ok ? "sub" : "alert")+'">'+(r.check.ok ? "\u2713 " : "\u26a0 ")+esc(r.check.text)+'</p>' : '')+reqSummary(r.sheet) +
     '<div class="cardBtns"><button type="button" class="btn pri" data-rq="ok" data-id="'+esc(r.id)+'">Add to this scene</button><button type="button" class="btn" data-rq="open" data-id="'+esc(r.id)+'">Add and open sheet</button><button type="button" class="btn" data-rq="no" data-id="'+esc(r.id)+'">Decline</button></div></div>').join("")+'</div>' +
     '<p class="sub">Adding sends the character to that player\'s device. Declining tells them it was not added.</p>');
 }
@@ -78,6 +79,6 @@ $("#dlgBody").addEventListener("click", async ev => {
   if(!ev.target.closest('[data-ic="go"]')) return;
   const r = await readCharacterInput($("#icFile"), $("#icCode"));
   if(r.error){ $("#icMsg").textContent = r.error; $("#icMsg").className = "alert"; return; }
-  const c = pcFromSheet(cleanSheet(r.sheet)); state.chars.push(c); addLog(c.name + " joined the crew.", c.sceneId);
+  const ck = checkCharacter(r.sheet), c = pcFromSheet(cleanSheet(r.sheet)); state.chars.push(c); addLog(c.name + " joined the crew. " + ck.text, c.sceneId);
   save(); renderRoster(); renderScene(); closeDlg(); openSheet(c);
 });

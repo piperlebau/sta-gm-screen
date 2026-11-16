@@ -9,6 +9,12 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-16 Builder fixes from the three playtests (Claude Opus 5.5)
+- Changed (builder.js): Step 7 split into Limits (final value, points over the limits, +1s), Talents and focuses, and Personal details. Picking a species shows its choices right under it and scrolls there. "What the attributes and departments mean" (our own one-liners) on the Species and Career steps; "major department" explained. Clearer wording for points that came off. Talent requirements: every clause is checked; anything that can't be checked (traits, roles, female, and so on) now shows "Needs GM permission" instead of passing; "main character" counts as met.
+- Changed (charcode.js, requests.js): checkCharacter() applies the Core p. 132 final check (totals 56 and 16, caps including Untapped Potential, one at the cap, 6 focuses, 4 talents; blank values noted, not failed). Shown on the GM approval card (tick or warning) and logged when the GM imports a file.
+- Tested: builder_test adds checks for the inline species panel, meanings, each Step 7 screen, and trait-gated talents marked for the GM; feature_test adds the approval warning, a legal character passing, and the import log. All suites pass.
+- Test edits: builder_test follows the new screens and wording.
+
 ## 2026-11-16 Lifepath character builder (Claude Opus 5.5)
 - Owner asked for a player character-creation wizard; scope narrowed to the Lifepath (Core pp. 97-141), Core and Species Sourcebook species, usable at home without the GM's computer, with players' own PDFs for page links.
 - Data: new data/lifepath.json (environments, upbringings with accept/rebel, careers and tracks, experience and its two talents, 20 career events, roles, ranks, equipment, final limits). Numbers as printed; descriptions and example values in our own words. Checked independently page by page against the book (about 400 facts, no wrong numbers); its small gaps were fixed (Ambassador trait option, Stress note, science officer wording, martial art note, compensating equipment).

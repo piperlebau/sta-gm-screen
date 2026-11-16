@@ -16,6 +16,8 @@ async def main():
         await pg.click("#next")
         # 1 species: Human picks three attributes
         await pg.fill("#t-spq", "human"); await pg.click('#spList [data-val="human"]')
+        check("species choices appear right under the species", await pg.evaluate("document.querySelector('#spList [data-val=\"human\"]').nextElementSibling.id") == "spPanel")
+        check("attribute and department meanings are on hand", "Strength, stamina" in await pg.evaluate("document.querySelector('#main').textContent"))
         for a in ["control", "insight", "reason"]: await pg.click(f'[data-set="species.pick"][data-val="{a}"]')
         check("species step complete", "This step is complete" in await pg.inner_text("#main"))
         await pg.click("#next")
@@ -51,10 +53,10 @@ async def main():
         await pg.click("#next")
         # 7 finishing: reason is over the limit -> points to move
         t = await pg.inner_text("#main")
-        check("over-limit attribute points must be placed", "taken off" in t, t[:600])
+        check("over-limit attribute points must be placed", "came off" in t, t[:600])
         n = await pg.locator('[data-move="moveA"]').count()
         await pg.click('[data-move="moveA"][data-val="fitness"]')
-        while "taken off" in await pg.inner_text("#main") and "placed" in await pg.inner_text("#main"):
+        while "came off" in await pg.inner_text("#main") and "placed" in await pg.inner_text("#main"):
             r = await pg.evaluate("derive().fixA.points - (d.fin.moveA||[]).length")
             if r <= 0: break
             await pg.click('[data-move="moveA"][data-val="daring"]')
@@ -64,10 +66,15 @@ async def main():
             for _ in range(r): await pg.click('[data-move="moveD"][data-val="security"]')
         await pg.click('[data-set="fin.plusD"][data-val="conn"]'); await pg.click('[data-set="fin.plusD"][data-val="security"]')
         await pg.fill("#t-fin\\.value", "Every crew member comes home")
+        await pg.wait_for_timeout(400); check("limits screen is complete on its own", "This step is complete" in await pg.inner_text("#main"), (await pg.inner_text("#main"))[-300:])
+        await pg.click("#next"); check("talents are their own screen", "Talents and focuses" in await pg.inner_text("#main"))
+        aug = await pg.evaluate("(() => { const r = derive(); const t = talentPool(r).find(x => /Cyborg trait/.test(x.requirement || '')); return t ? reqCheck(t, r) : null; })()")
+        check("talents needing a trait are marked for the GM", aug and aug["ok"] is False and aug.get("gm"), aug)
         need = await pg.evaluate("derive().talentNeed")
         check("Experienced needs 4 talents", need == 4)
         boxes = pg.locator("#talList .tal:not(.no) input[type=checkbox]")
         for i in range(need): await boxes.nth(i).check(); await pg.wait_for_timeout(50)
+        await pg.click("#next"); check("personal details are their own screen", "Personal details" in await pg.inner_text("#main"))
         await pg.fill("#t-fin\\.name", "Lt. Maya Okonkwo"); await pg.fill("#t-fin\\.pronouns", "she/her")
         await pg.select_option("#role", "science-officer"); await pg.select_option("#rank", "Lieutenant")
         r = await pg.evaluate("(() => { const r = derive(); return {issues: r.issues, a: r.totA, d: r.totD, at: r.at, dp: r.dp, f: r.focuses.filter(Boolean).length, v: r.values.filter(Boolean).length}; })()")
@@ -91,7 +98,7 @@ async def main():
         await pg.evaluate("d.exp = {id: 'novice', untapped: 'insight'}; d.fin.moveA = []; d.fin.moveD = []; render();")
         r = await pg.evaluate("(() => { const r = derive(); return {aMax: r.aMax, dMax: r.dMax, auto: r.talentsAuto}; })()")
         check("Novice: limits 11 and 4, Untapped Potential granted", r["aMax"] == 11 and r["dMax"] == 4 and r["auto"] == ["untapped-potential"], r)
-        await pg.click('[data-go="fin"]'); check("rank list stops at Lieutenant (jg) for a Novice", await pg.locator('#rank option:text-is("Lieutenant")').count() == 0)
+        await pg.click('[data-go="per"]'); check("rank list stops at Lieutenant (jg) for a Novice", await pg.locator('#rank option:text-is("Lieutenant")').count() == 0)
         await pg.click('#booksBtn'); await pg.wait_for_timeout(400); check("rulebook picker opens", await pg.locator('[data-book="core"]').count() == 1); await pg.click("#dlgClose")
         await pg.click('.pg >> nth=0'); check("page link explains how to add the PDF", "My rulebooks" in await pg.inner_text("#dlgBody")); await pg.click("#dlgClose")
         await pg.screenshot(path="/tmp/builder_fin.png", full_page=False)

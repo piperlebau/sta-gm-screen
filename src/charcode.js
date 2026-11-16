@@ -14,3 +14,17 @@ async function readCharacterInput(fileInput, textArea){
   if(textArea && textArea.value.trim()) return readCharacter(textArea.value);
   return {error: "Pick a character file, or paste a character code."};
 }
+// Core p. 132 final check, for characters arriving from files or codes
+function checkCharacter(o){
+  const A6 = ["control","daring","fitness","insight","presence","reason"], D6 = ["command","conn","engineering","medicine","science","security"], bad = [];
+  const at = o.attributes || {}, dp = o.departments || {}, up = (o.talents || []).includes("Untapped Potential"), aMax = up ? 11 : 12, dMax = up ? 4 : 5;
+  const ta = A6.reduce((s, k) => s + (+at[k] || 0), 0), td = D6.reduce((s, k) => s + (+dp[k] || 0), 0);
+  if(ta !== 56) bad.push("attributes total " + ta + ", not 56");
+  if(td !== 16) bad.push("departments total " + td + ", not 16");
+  if(A6.some(k => at[k] > aMax) || A6.filter(k => at[k] === aMax).length > 1) bad.push("attributes over the limit (" + aMax + ", only one at " + aMax + ")");
+  if(D6.some(k => dp[k] > dMax) || D6.filter(k => dp[k] === dMax).length > 1) bad.push("departments over the limit (" + dMax + ", only one at " + dMax + ")");
+  if((o.focuses || []).length !== 6) bad.push((o.focuses || []).length + " focuses, not 6");
+  if((o.talents || []).length !== 4) bad.push((o.talents || []).length + " talents, not 4");
+  const nv = (o.values || []).length;
+  return {ok: !bad.length, text: bad.length ? "Rules check: " + bad.join("; ") + "." : "Rules check passed: totals 56 and 16, within the limits, 6 focuses, 4 talents" + (nv < 4 ? ", " + nv + " of 4 values (the rest can be decided in play)" : "") + "."};
+}

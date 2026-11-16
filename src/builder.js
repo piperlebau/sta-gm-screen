@@ -4,7 +4,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 const A = LP.attributes, D = LP.departments, F = LP.final;
 const d20 = () => 1 + Math.floor(Math.random() * 20);
-const STEPS = [["start","Start"],["species","1 Species"],["env","2 Environment"],["upb","3 Upbringing"],["car","4 Career"],["exp","5 Experience"],["ev","6 Events"],["fin","7 Finish"],["done","Done"]];
+const STEPS = [["start","Start"],["species","1 Species"],["env","2 Environment"],["upb","3 Upbringing"],["car","4 Career"],["exp","5 Experience"],["ev","6 Events"],["fin","7 Limits"],["tal","7 Talents"],["per","7 Personal"],["done","Done"]];
 const KEY = "sta.lifepath.draft";
 let d = load(), step = d.step || "start";
 function blank(){ return {v: 1, step: "start", species: {}, env: {}, upb: {}, car: {attrs: {}, minors: [], focuses: []}, exp: {}, ev: [{}, {}], fin: {moveA: [], plusA: [], moveD: [], plusD: [], talents: [], focuses: []}}; }
@@ -86,18 +86,18 @@ function derive(){
   (d.fin.moveD || []).slice(0, r.fixD.points).forEach(x => add(dp, x, 1, "moved point", "dp"));
   [...new Set(d.fin.plusA || [])].slice(0, 2).forEach(a => add(at, a, 1, "finishing touches", "at"));
   [...new Set(d.fin.plusD || [])].slice(0, 2).forEach(x => add(dp, x, 1, "finishing touches", "dp"));
-  if((d.fin.moveA || []).length < r.fixA.points) need("fin", "Place " + (r.fixA.points - (d.fin.moveA || []).length) + " attribute point(s) taken off for being over the limit.");
-  if((d.fin.moveD || []).length < r.fixD.points) need("fin", "Place " + (r.fixD.points - (d.fin.moveD || []).length) + " department point(s) taken off for being over the limit.");
+  if((d.fin.moveA || []).length < r.fixA.points) need("fin", "Place the " + (r.fixA.points - (d.fin.moveA || []).length) + " attribute point" + (r.fixA.points - (d.fin.moveA || []).length > 1 ? "s" : "") + " that came off for being over the limit.");
+  if((d.fin.moveD || []).length < r.fixD.points) need("fin", "Place the " + (r.fixD.points - (d.fin.moveD || []).length) + " department point" + (r.fixD.points - (d.fin.moveD || []).length > 1 ? "s" : "") + " that came off for being over the limit.");
   if(new Set(d.fin.plusA || []).size < 2) need("fin", "Pick two attributes for +1."); if(new Set(d.fin.plusD || []).size < 2) need("fin", "Pick two departments for +1.");
   const overA = A.filter(a => at[a] > aMax), overD = D.filter(x => dp[x] > dMax);
   if(overA.length || A.filter(a => at[a] === aMax).length > 1) need("fin", "Attributes: no more than " + aMax + ", and only one at " + aMax + ".");
   if(overD.length || D.filter(x => dp[x] === dMax).length > 1) need("fin", "Departments: no more than " + dMax + ", and only one at " + dMax + ".");
   r.values.push(d.fin.value || "");
   r.focuses.push(...(d.fin.focuses || []));
-  const nf = r.focuses.filter(Boolean).length; if(nf < F.focuses) need("fin", "You have " + nf + " focuses; a finished character has " + F.focuses + ".");
+  const nf = r.focuses.filter(Boolean).length; if(nf < F.focuses) need("tal", "You have " + nf + " focuses; a finished character has " + F.focuses + ".");
   r.talentNeed = F.talents - r.talentsAuto.length;
-  if((d.fin.talents || []).length !== r.talentNeed) need("fin", "Choose " + r.talentNeed + " talents (" + (d.fin.talents || []).length + " chosen).");
-  if(!String(d.fin.name || "").trim()) need("fin", "Give your character a name.");
+  if((d.fin.talents || []).length !== r.talentNeed) need("tal", "Choose " + r.talentNeed + " talents (" + (d.fin.talents || []).length + " chosen).");
+  if(!String(d.fin.name || "").trim()) need("per", "Give your character a name.");
   r.totA = A.reduce((s, a) => s + at[a], 0); r.totD = D.reduce((s, x) => s + dp[x], 0);
   r.stress = at.fitness; r.species = sp; r.career = c; r.untapped = untapped;
   return r;
@@ -169,6 +169,11 @@ const issues = st => { const r = derive(); return (r.issues[st] || []); };
 function getPath(p){ return p.split(".").reduce((o, k) => o == null ? o : o[k], d); }
 function setPath(p, v){ const ks = p.split("."), last = ks.pop(); const o = ks.reduce((o, k) => (o[k] = o[k] ?? (/^\d+$/.test(k) ? {} : {})), d); o[last] = v; }
 
+// ---- plain meanings for new players (our own summaries)
+const MEAN = {control: "Precision, discipline and self-control.", daring: "Boldness, quick reactions, taking risks.", fitness: "Strength, stamina and toughness. Your Stress equals it.", insight: "Intuition, empathy, reading people and situations.", presence: "Charisma, leadership, force of personality.", reason: "Logic, knowledge and analysis.",
+  command: "Leading, persuading, diplomacy.", conn: "Piloting ships and vehicles, navigation, Starfleet procedure.", engineering: "Building, repairing and understanding technology.", medicine: "Healing, biology and psychology.", science: "Research, sensors and scientific knowledge.", security: "Combat, tactics, investigation and protection."};
+const MEANINGS = '<details class="sheet"><summary>What the attributes and departments mean</summary><p class="sub">Every roll uses one attribute (how you act) plus one department (what you know). Both are added together into the number you roll under.</p>' +
+  '<p><b>Attributes</b></p>' + A.map(a => '<p class="sub"><b>'+cap(a)+':</b> '+MEAN[a]+'</p>').join("") + '<p><b>Departments</b></p>' + D.map(x => '<p class="sub"><b>'+cap(x)+':</b> '+MEAN[x]+'</p>').join("") + '</details>';
 // ---- the steps
 function sheetBox(r){
   const cell = (k, v, base, bad) => '<span class="'+(bad ? "bad" : v > base ? "up" : "")+'" title="'+esc((r.src[base === 7 ? "at" : "dp"][k] || []).join(", "))+'"><span>'+cap(k)+'</span><b>'+v+'</b></span>';
@@ -190,10 +195,11 @@ const VIEWS = {
   },
   species(){
     const r = derive(), sp = r.species, b = spBonus(sp), q = (d.species.q || "").toLowerCase();
-    const list = SPECIES.filter(s => !q || s.name.toLowerCase().includes(q)).map(s => opt("species.id", {id: s.id, name: s.name, summary: s.summary}, s.id === d.species.id, '<span class="sub">'+esc(s.attributes)+' · '+(s.book === "core" ? "Core" : "Species Sourcebook")+'</span>')).join("");
+    const panel = sp ? '<div class="sheet" id="spPanel"><b>'+esc(sp.name)+'</b> '+pg(sp.page, spBook(sp))+'<p class="sub">Trait: '+esc(sp.trait || sp.name)+'. '+esc(sp.attributes)+'.</p>' + (sp.ability ? '<p><b>'+esc(sp.ability.name)+':</b> '+esc(sp.ability.text)+'</p>' : '') +
+        (b.choose ? '<p><b>Choose '+b.choose+':</b></p><div class="row">'+b.from.map(a => pick("species.pick", a, (d.species.pick || []).includes(a), cap(a), !(d.species.pick || []).includes(a) && (d.species.pick || []).length >= b.choose)).join("")+'</div>' : '') + '</div>' : '';
+    const list = SPECIES.filter(s => !q || s.name.toLowerCase().includes(q)).map(s => opt("species.id", {id: s.id, name: s.name, summary: s.summary}, s.id === d.species.id, '<span class="sub">'+esc(s.attributes)+' · '+(s.book === "core" ? "Core" : "Species Sourcebook")+'</span>') + (s.id === d.species.id ? panel : '')).join("");
     return '<h2>Step 1: Species</h2><p>Start at 7 in every attribute and 1 in every department. Your species gives a trait, +1 to three attributes, and a Species Ability. '+pg(99)+'</p>' +
-      (sp ? '<div class="sheet"><b>'+esc(sp.name)+'</b> '+pg(sp.page, spBook(sp))+'<p class="sub">Trait: '+esc(sp.trait || sp.name)+'. '+esc(sp.attributes)+'.</p>' + (sp.ability ? '<p><b>'+esc(sp.ability.name)+':</b> '+esc(sp.ability.text)+'</p>' : '') +
-        (b.choose ? '<p>Choose '+b.choose+':</p><div class="row">'+b.from.map(a => pick("species.pick", a, (d.species.pick || []).includes(a), cap(a), !(d.species.pick || []).includes(a) && (d.species.pick || []).length >= b.choose)).join("")+'</div>' : '') + '</div>' : '') +
+      MEANINGS +
       '<label for="t-spq">Find a species</label><input type="text" id="t-spq" data-text="species.q" value="'+esc(d.species.q || "")+'" placeholder="Type a name"><div class="opts" id="spList">'+list+'</div>';
   },
   env(){
@@ -234,7 +240,7 @@ const VIEWS = {
       h += '<h3>'+esc(c.name)+' '+pg(c.page)+'</h3>' + txt("car.trait", "Trait", d.car.trait || c.trait, c.trait, c.traitNote) + txt("car.value", "Value (you can leave this for later)", d.car.value, "", c.valueHint) +
         '<p>Attribute points: '+(3 - used)+' left. Either +1 to three attributes, or +2 to one and +1 to another.'+(c.attrNeed ? ' At least one must be '+c.attrNeed.map(cap).join(" or ")+'.' : '')+'</p>' +
         '<div class="grid6 pts">'+A.map(a => '<span><span>'+cap(a)+' '+(ap[a] ? '+' + ap[a] : '')+'</span><span><button type="button" class="pick" data-cap="'+a+'" data-n="-1" aria-label="Less '+a+'"'+(ap[a] ? '' : ' disabled')+'>−</button> <button type="button" class="pick" data-cap="'+a+'" data-n="1" aria-label="More '+a+'"'+(used >= 3 || (ap[a] || 0) >= 2 ? ' disabled' : '')+'>+</button></span></span>').join("")+'</div>' +
-        '<p>Major department (+2):</p><div class="row">'+c.major.map(x => pick("car.major", x, d.car.major === x)).join("")+'</div>' +
+        MEANINGS + '<p>Major department (+2): the subject you trained hardest in.</p><div class="row">'+c.major.map(x => pick("car.major", x, d.car.major === x)).join("")+'</div>' +
         '<p>Two other departments (+1 each):</p><div class="row">'+D.filter(x => x !== d.car.major).map(x => pick("car.minors", x, (d.car.minors || []).includes(x), cap(x), !(d.car.minors || []).includes(x) && (d.car.minors || []).length >= 2)).join("")+'</div>' +
         (c.cap4 ? '<p class="sub">No department may go above 4 at this step.</p>' : '') +
         (c.swap ? '<details'+(d.car.swapFrom ? " open" : "")+'><summary class="sub" style="cursor:pointer;min-height:32px">Optional: move a point between departments</summary><p class="sub">Lower one department you didn\'t raise in this step by 1, and add it to one you didn\'t raise either.</p>' +
@@ -274,23 +280,33 @@ const VIEWS = {
   },
   fin(){
     const r = derive(), fa = r.fixA, fd = r.fixD;
-    let h = '<h2>Step 7: Finishing Touches</h2><p>A final value, bring numbers within the limits, +1 to two attributes and two departments, your talents, and personal details. '+pg(132)+'</p>';
+    let h = '<h2>Step 7: Finishing Touches</h2><p>A final value, numbers brought within the limits, then +1 to two attributes and two departments. Talents and personal details come next. '+pg(132)+'</p>';
     h += txt("fin.value", "Final value", d.fin.value, "", "Something about your past, or a bond with someone or something.") + sugg("fin.value", LP.sampleValues);
     const emptyV = r.values.filter(v => !v).length - (d.fin.value ? 0 : 1);
     if(emptyV > 0) h += '<p class="sub">'+emptyV+' earlier value'+(emptyV > 1 ? "s are" : " is")+' still blank. You can go back and fill them in, or leave them to decide in play.</p>';
     h += '<h3>Attributes</h3><p class="sub">Limit '+r.aMax+', and only one at '+r.aMax+(r.untapped ? ' (Untapped Potential)' : '')+'.</p>';
     if(fa.atMax.length > 1) h += '<p>Several attributes reached '+r.aMax+'. Which one keeps it?</p><div class="row">'+fa.atMax.map(a => pick("fin.keepA", a, (d.fin.keepA || fa.atMax[0]) === a)).join("")+'</div>';
-    if(fa.points) h += '<p>Place '+fa.points+' point'+(fa.points > 1 ? "s" : "")+' taken off ('+(d.fin.moveA || []).length+' placed):</p><div class="row">'+A.map(a => '<button type="button" class="pick" data-move="moveA" data-val="'+a+'">'+cap(a)+' '+(r.at[a])+'</button>').join("")+'<button type="button" class="lnk" data-act="clearMoveA">Clear</button></div>';
+    if(fa.points) h += '<p>'+fa.points+' attribute point'+(fa.points > 1 ? "s were" : " was")+' over the limit and came off. Tap where '+(fa.points > 1 ? "they go" : "it goes")+' ('+(d.fin.moveA || []).length+' of '+fa.points+' placed):</p><div class="row">'+A.map(a => '<button type="button" class="pick" data-move="moveA" data-val="'+a+'">'+cap(a)+' '+(r.at[a])+'</button>').join("")+'<button type="button" class="lnk" data-act="clearMoveA">Clear</button></div>';
     h += '<p>+1 to two attributes:</p><div class="row">'+A.map(a => pick("fin.plusA", a, (d.fin.plusA || []).includes(a), cap(a) + " " + r.at[a], !(d.fin.plusA || []).includes(a) && (d.fin.plusA || []).length >= 2)).join("")+'</div>';
     h += '<h3>Departments</h3><p class="sub">Limit '+r.dMax+', and only one at '+r.dMax+'.</p>';
     if(fd.atMax.length > 1) h += '<p>Several departments reached '+r.dMax+'. Which one keeps it?</p><div class="row">'+fd.atMax.map(x => pick("fin.keepD", x, (d.fin.keepD || fd.atMax[0]) === x)).join("")+'</div>';
-    if(fd.points) h += '<p>Place '+fd.points+' point'+(fd.points > 1 ? "s" : "")+' taken off ('+(d.fin.moveD || []).length+' placed):</p><div class="row">'+D.map(x => '<button type="button" class="pick" data-move="moveD" data-val="'+x+'">'+cap(x)+' '+r.dp[x]+'</button>').join("")+'<button type="button" class="lnk" data-act="clearMoveD">Clear</button></div>';
+    if(fd.points) h += '<p>'+fd.points+' department point'+(fd.points > 1 ? "s were" : " was")+' over the limit and came off. Tap where '+(fd.points > 1 ? "they go" : "it goes")+' ('+(d.fin.moveD || []).length+' of '+fd.points+' placed):</p><div class="row">'+D.map(x => '<button type="button" class="pick" data-move="moveD" data-val="'+x+'">'+cap(x)+' '+r.dp[x]+'</button>').join("")+'<button type="button" class="lnk" data-act="clearMoveD">Clear</button></div>';
     h += '<p>+1 to two departments:</p><div class="row">'+D.map(x => pick("fin.plusD", x, (d.fin.plusD || []).includes(x), cap(x) + " " + r.dp[x], !(d.fin.plusD || []).includes(x) && (d.fin.plusD || []).length >= 2)).join("")+'</div>';
+    return h;
+  },
+  tal(){
+    const r = derive();
+    let h = '<h2>Step 7: Talents and focuses</h2><p>A finished character has six focuses and four talents. '+pg(132)+'</p>';
     const nf = r.focuses.filter(Boolean).length - (d.fin.focuses || []).filter(Boolean).length;
     if(nf < F.focuses) h += '<h3>Focuses</h3><p>You need '+(F.focuses - nf)+' more:</p>' + Array.from({length: F.focuses - nf}, (_, i) => txt("fin.focuses." + i, "Focus", (d.fin.focuses || [])[i], "")).join("");
     h += '<h3>Talents</h3>' + (r.talentsAuto.length ? '<p class="sub">From Experience: '+r.talentsAuto.map(t => esc((LP.experienceTalents.find(x => x.id === t) || {}).name)).join(", ")+'.</p>' : '') +
       '<p>Choose '+r.talentNeed+' ('+(d.fin.talents || []).length+' chosen). Ones you qualify for come first.</p>' + talentList(r);
-    h += '<h3>Personal details</h3>' + txt("fin.name", "Name", d.fin.name, "") + txt("fin.pronouns", "Pronouns", d.fin.pronouns, "") + txt("fin.pastime", "Pastime (optional)", d.fin.pastime, "", "A hobby or passion off duty.") + sugg("fin.pastime", LP.samplePastimes) +
+    return h;
+  },
+  per(){
+    const r = derive();
+    let h = '<h2>Step 7: Personal details</h2><p>Who your character is. Role and rank are often decided with the rest of the group. '+pg(132)+'</p>';
+    h += '' + txt("fin.name", "Name", d.fin.name, "") + txt("fin.pronouns", "Pronouns", d.fin.pronouns, "") + txt("fin.pastime", "Pastime (optional)", d.fin.pastime, "", "A hobby or passion off duty.") + sugg("fin.pastime", LP.samplePastimes) +
       '<label for="role">Role (often decided with the group)</label><select id="role" data-sel="fin.role"><option value="">Decide at the table</option>'+["Service", "Other"].map(g => '<optgroup label="'+g+' roles">'+LP.roles.filter(x => x.group === g).map(x => '<option value="'+x.id+'"'+(x.id === d.fin.role ? " selected" : "")+'>'+esc(x.name)+'</option>').join("")+'</optgroup>').join("")+'</select>' +
       (d.fin.role ? (x => '<p class="sub">'+esc(x.benefit)+' '+pg(x.page)+'</p>')(LP.roles.find(x => x.id === d.fin.role)) : '') +
       '<label for="rank">Rank (Starfleet and military)</label><select id="rank" data-sel="fin.rank"><option value="">None, or decide at the table</option>'+rankOpts(r)+'</select><p class="sub">'+pg(LP.ranks.page)+'</p>' +
@@ -320,13 +336,16 @@ function reqCheck(t, r){
   if(/supporting character only|only available during character creation|^novice|^veteran/i.test(q)) return {ok: false, why: q};
   const sp = r.species ? r.species.name.toLowerCase() : "";
   const sm = q.match(/^([A-Za-z' -]+?)(?: female)?, or gamemaster's permission/i);
-  if(sm) return sm[1].toLowerCase() === sp ? {ok: true} : {ok: false, gm: true, why: q};
-  const parts = q.split(/;|,(?![^()]*\))/)[0];
-  const alts = parts.split(/ or /i).map(alt => alt.split(/ and /i).map(s => s.trim()).filter(Boolean));
-  const test = s => { const m = s.match(/^(\w+) (\d+)(\+?)$/); if(!m) return null; const k = m[1].toLowerCase(), n = +m[2], v = A.includes(k) ? r.at[k] : D.includes(k) ? r.dp[k] : null; return v == null ? null : (m[3] ? v >= n : v === n); };
-  let known = true; const okAlt = alts.some(conds => conds.every(c => { const t = test(c); if(t === null){ known = false; return true; } return t; }));
-  if(!known) return {ok: true, note: q};
-  return okAlt ? {ok: true, note: /,/.test(q) ? q : ""} : {ok: false, why: q};
+  if(sm) return sm[1].toLowerCase() === sp && !/female/i.test(q) ? {ok: true} : {ok: false, gm: true, why: q};
+  const stat = s => { const m = s.trim().match(/^(\w+) (\d+)(\+?)$/); if(!m) return null; const k = m[1].toLowerCase(), n = +m[2], v = A.includes(k) ? r.at[k] : D.includes(k) ? r.dp[k] : null; return v == null ? null : (m[3] ? v >= n : v === n); };
+  let unknown = false, fail = false;
+  q.split(/;|,/).map(c => c.trim()).filter(Boolean).forEach(c => {
+    if(/^main character( only)?$/i.test(c)) return;
+    const alts = c.split(/ or /i).map(alt => alt.split(/ and /i).map(stat));
+    if(alts.some(conds => conds.includes(null))){ unknown = true; return; }
+    if(!alts.some(conds => conds.every(Boolean))) fail = true;
+  });
+  return fail ? {ok: false, why: q} : unknown ? {ok: false, gm: true, why: q} : {ok: true};
 }
 function talentPool(r){
   const sp = r.species, own = (sp && sp.talents || []).map(t => ({id: "sp-" + t.name, name: t.name, text: t.text, requirement: t.requirement || (sp.name + " only"), category: "Species (" + sp.name + ")", page: sp.page, book: spBook(sp), mine: true}));
@@ -340,7 +359,7 @@ function talentList(r){
   return '<label for="t-tq">Find a talent</label><input type="text" id="t-tq" data-text="fin.tq" value="'+esc(d.fin.tq || "")+'" placeholder="Name or department">' +
     '<div id="talList">' + pool.filter(t => !tq || chosen.includes(t.name) || (t.name + " " + t.category).toLowerCase().includes(tq)).slice(0, 80).map(t => { const on = chosen.includes(t.name);
       return '<div class="tal'+(t.chk.ok || on ? "" : " no")+'"><label><input type="checkbox" data-tal="'+esc(t.name)+'"'+(on ? " checked" : "")+(!on && chosen.length >= r.talentNeed ? " disabled" : "")+'><span><b>'+esc(t.name)+'</b> <span class="sub">'+esc(t.category)+(t.requirement ? ', needs '+esc(t.requirement) : '')+'</span> '+pg(t.page, t.book)+'<br><span class="sub">'+esc(t.text)+'</span>'+
-        (t.chk.ok ? (t.chk.note ? '<br><span class="sub">Check the rest of this requirement with the GM.</span>' : '') : '<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">'+(t.chk.gm ? "Needs GM permission" : "You don't meet this yet")+'</span>')+'</span></label></div>'; }).join("") + '</div>';
+        (t.chk.ok ? '' : '<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">'+(t.chk.gm ? "Needs GM permission" : "You don't meet this yet")+'</span>')+'</span></label></div>'; }).join("") + '</div>';
 }
 function sheetOut(r){
   const role = LP.roles.find(x => x.id === d.fin.role), sp = r.species;
@@ -361,10 +380,10 @@ function render(){
 // redraw only the step tabs, the checks and the sheet: never the form someone is typing in
 function refresh(){
   const i = STEPS.findIndex(s => s[0] === step), r = derive(), open = $("#status details.sheet") ? $("#status details.sheet").open : null;
-  $("#steps").innerHTML = STEPS.map(([k, n], j) => '<button type="button" role="tab" data-go="'+k+'" aria-selected="'+(k === step)+'" class="'+(k === step ? "on" : (j < i || (j > 0 && j < 8 && !r.issues[k])) ? "done" : "")+'">'+esc(n)+'</button>').join("");
+  $("#steps").innerHTML = STEPS.map(([k, n], j) => '<button type="button" role="tab" data-go="'+k+'" aria-selected="'+(k === step)+'" class="'+(k === step ? "on" : (j < i || (j > 0 && j < STEPS.length - 1 && !r.issues[k])) ? "done" : "")+'">'+esc(n)+'</button>').join("");
   $("#status").innerHTML = ["start", "done"].includes(step) ? "" : (r.issues[step] ? '<div class="alert">'+r.issues[step].map(esc).join(" ")+'</div>' : '<div class="ok">This step is complete.</div>') + sheetBox(r);
   if(open !== null && $("#status details.sheet")) $("#status details.sheet").open = open;
-  $("#back").disabled = i === 0; $("#next").textContent = step === "fin" ? "Review" : step === "done" ? "Back to start" : "Next";
+  $("#back").disabled = i === 0; $("#next").textContent = step === "per" ? "Review" : step === "done" ? "Back to start" : "Next";
   save();
 }
 function go(k){ step = k; render(); scrollTo(0, 0); }
@@ -408,7 +427,7 @@ document.addEventListener("click", ev => {
   if(t.dataset.set){
     const k = t.dataset.set, v = t.dataset.val;
     if(["species.pick", "car.minors", "fin.plusA", "fin.plusD"].includes(k)){ const l = getPath(k) || []; setPath(k, l.includes(v) ? l.filter(x => x !== v) : l.concat(v)); }
-    else if(k === "species.id"){ if(d.species.id !== v) d.species = {id: v, q: d.species.q}; }
+    else if(k === "species.id"){ if(d.species.id !== v){ d.species = {id: v, q: d.species.q}; render(); const pn = $("#spPanel"); if(pn) pn.scrollIntoView({block: "center"}); return; } }
     else if(k === "env.id"){ if(d.env.id !== v) d.env = {id: v, value: d.env.value}; }
     else if(k === "upb.id"){ if(d.upb.id !== v) d.upb = {id: v}; }
     else if(k === "car.id"){ if(d.car.id !== v) d.car = {id: v, attrs: {}, minors: [], focuses: [], value: d.car.value}; }
