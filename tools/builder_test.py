@@ -94,6 +94,16 @@ async def main():
         check("code decodes to the same character", dec == ch)
         await pg.reload(); await pg.wait_for_timeout(400)
         check("draft survives a reload", "Lt. Maya Okonkwo" in await pg.inner_text("#main"))
+        await pg.click('[data-go="done"]'); await pg.click('[data-act="sheet"]'); await pg.wait_for_timeout(400)
+        check("official sheet asks for the player's own Core Rulebook", "My rulebooks" in await pg.inner_text("#dlgBody") and "p. 371" in await pg.inner_text("#dlgBody")); await pg.click("#dlgClose")
+        core = pathlib.Path("/mnt/user-data/uploads/771616704-STA2e-Core-Rulebook-DIGITAL-v1-0-1.pdf")
+        if core.exists():
+            await pg.click("#booksBtn"); await pg.wait_for_timeout(300); await pg.set_input_files('[data-book="core"]', str(core))
+            await pg.wait_for_function("document.querySelector('#bkMsg').textContent.includes('added')", timeout=90000); await pg.click("#dlgClose")
+            await pg.click('[data-act="sheet"]'); await pg.wait_for_selector("#shImg", timeout=120000)
+            check("sheet drawn from the player's PDF", "your copy" in await pg.inner_text("#shMsg") and await pg.evaluate("document.querySelector('#shImg').naturalWidth") > 1000)
+            await pg.click("#dlgClose")
+        else: print("skip official sheet render: no Core Rulebook PDF on this machine")
         # Novice: Untapped Potential lowers the caps
         await pg.evaluate("d.exp = {id: 'novice', untapped: 'insight'}; d.fin.moveA = []; d.fin.moveD = []; render();")
         r = await pg.evaluate("(() => { const r = derive(); return {aMax: r.aMax, dMax: r.dMax, auto: r.talentsAuto}; })()")

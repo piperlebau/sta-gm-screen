@@ -320,6 +320,7 @@ const VIEWS = {
     return '<h2>'+esc(ch.name)+'</h2><p class="ok">Done. Attributes total '+r.totA+', departments '+r.totD+', all within the limits.</p>' + sheetBox(r) +
       '<p>Talents: '+ch.talents.map(esc).join(", ")+'.</p>' + (ch.role ? '<p>Role: '+esc(ch.role)+'.</p>' : '') + (ch.rank ? '<p>Rank: '+esc(ch.rank)+'.</p>' : '') +
       '<p class="sub">Equipment: '+LP.equipment.all.map(esc).join("; ")+'. '+esc(LP.equipment.sidearm)+' '+pg(LP.equipment.page)+'</p>' +
+      '<h3>Official character sheet</h3><p class="sub">Fill your character into the sheet from your own Core Rulebook (p. 371), then save or print it.</p><div class="row"><button class="btn" data-act="sheet">Show on the official sheet</button></div>' +
       '<h3>Take it to the table</h3><div class="row"><button class="btn pri" data-act="file">Save character file</button><button class="btn" data-act="code">Copy character code</button>'+(navigator.share ? '<button class="btn" data-act="share">Share</button>' : '')+'</div>' +
       '<p class="sub">At the table, open the player page and tap <b>Load my character</b>. Pick the file or paste the code, and the GM approves it.</p><p id="outMsg" class="sub" aria-live="polite"></p>' +
       '<div class="row"><button class="btn" data-act="reset">Start a new character</button></div>';
@@ -416,6 +417,8 @@ document.addEventListener("click", ev => {
   if(t.dataset.move){ const k = t.dataset.move, r = derive(), max = (k === "moveA" ? r.fixA : r.fixD).points; const l = d.fin[k] = d.fin[k] || []; if(l.length < max) l.push(t.dataset.val); return render(); }
   if(t.dataset.act){ const a = t.dataset.act;
     if(a === "reset"){ if(t.dataset.sure){ d = blank(); go("species"); } else { t.dataset.sure = "1"; t.textContent = "Tap again to clear this character"; } return; }
+    if(a === "sheet") return officialSheet();
+    if(a === "printSheet") return printSheet();
     if(a === "clearMoveA"){ d.fin.moveA = []; return render(); } if(a === "clearMoveD"){ d.fin.moveD = []; return render(); }
     const ch = sheetOut(derive()), code = toCode(ch), name = (ch.name || "character").replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-") || "character";
     try { localStorage.setItem("sta.built", JSON.stringify(ch)); } catch(e) {}
@@ -451,3 +454,85 @@ document.addEventListener("change", ev => {
   if(t.dataset.text) refresh();
 });
 render();
+
+// ---- print on the official sheet, drawn from the player's own Core Rulebook PDF (printed p. 371). Only box positions live here, in PDF points.
+const SHEET = {printed: 371,
+  line: {name: [209, 99, 268], pronouns: [488, 99, 88], rank: [209, 131, 259], role: [209, 163, 266], species: [209, 195, 367]},
+  block: {env: [209, 228, 178, 3], upb: [398.6, 228, 178, 3], car: [209, 286, 178, 3], exp: [398.6, 286, 178, 3], ev1: [209, 345, 178, 3], ev2: [398.6, 345, 178, 3],
+    values: [109, 482, 226, 4], pastimes: [109, 666, 226, 1], ability: [350, 481, 226, 2], special: [350, 676, 226, 2], equip: [350, 724, 226, 3]},
+  attr: {control: [177, 416], fitness: [254, 416], presence: [330, 416], daring: [177, 442], insight: [254, 442], reason: [330, 442]},
+  dept: {command: [419, 416], engineering: [495, 416], medicine: [571, 416], conn: [419, 442], security: [495, 442], science: [571, 442]},
+  stressMax: [63, 323], stressBoxes: [[90.7, 311.8], [113.8, 311.8], [136.1, 311.8], [158.4, 311.8], [180.7, 311.8],
+    [44.6, 333.4], [67.7, 333.4], [90.7, 333.4], [113.8, 333.4], [136.1, 333.4], [158.4, 333.4], [180.7, 333.4],
+    [44.6, 355], [67.7, 355], [90.7, 355], [113.8, 355], [136.1, 355], [158.4, 355], [180.7, 355]], box: 13,
+  focuses: [109, 567, 113, 12], talents: [350, 528, 226, 120]};
+function sheetLines(r){
+  const ch = sheetOut(r), env = LP.environments.find(x => x.id === d.env.id), up = LP.upbringings.find(x => x.id === d.upb.id), c = r.career, ex = LP.experience.find(x => x.id === d.exp.id);
+  const bon = o => Object.entries(o || {}).map(([k, n]) => "+" + n + " " + cap(k)).join(", ");
+  const ev = i => { const e = d.ev[i] || {}, E = LP.careerEvents.find(x => x.id === e.id); if(!E) return ""; return E.name + ". +1 " + cap(E.attr === "any" ? e.attr : E.attr) + ", +1 " + cap(E.dept === "any" ? e.dept : E.dept) + ". Focus: " + (e.focus || "") + (e.trait ? ". Trait: " + e.trait : "") + "."; };
+  const role = LP.roles.find(x => x.id === d.fin.role), sp = r.species, t = r.talentsAuto.map(id => LP.experienceTalents.find(x => x.id === id)).filter(Boolean);
+  const pool = talentPool(r), tal = t.map(x => ({name: x.name + (x.id === "untapped-potential" && d.exp.untapped ? " (" + cap(d.exp.untapped) + ")" : ""), text: x.text})).concat((d.fin.talents || []).map(n => { const x = pool.find(p => p.name === n) || {}; return {name: n, text: x.text || ""}; }));
+  const side = c && /^sf-/.test(c.id) ? "Phaser type-1 (type-2 for security, or lieutenant commander and up)" : c && c.id === "sf-intelligence" ? "Phaser type-1" : "";
+  return {ch, tal,
+    line: {name: ch.name, pronouns: ch.pronouns, rank: ch.rank, role: ch.role, species: [sp && sp.name].concat(ch.traits.filter(x => !sp || x !== (sp.trait || sp.name))).filter(Boolean).join(", ")},
+    block: {env: env ? env.name + (d.env.other ? " (" + (spOf(d.env.other) || {}).name + ")" : "") + ". +1 " + cap(d.env.attr || "") + ", +1 " + cap(d.env.dept || "") + "." : "",
+      upb: up ? up.name + (d.upb.mode === "rebel" ? " (rebelled)" : " (accepted)") + ". " + bon(up[d.upb.mode]) + ", +1 " + cap(d.upb.dept || "") + ". Focus: " + (d.upb.focus || "") + "." : "",
+      car: c ? c.name + ". " + bon(d.car.attrs) + ". +2 " + cap(d.car.major || "") + ", +1 " + (d.car.minors || []).map(cap).join(", +1 ") + (d.car.swapFrom && d.car.swapTo ? ". Moved 1 from " + cap(d.car.swapFrom) + " to " + cap(d.car.swapTo) : "") + "." : "",
+      exp: ex ? ex.name + (t.length ? ". Talent: " + t.map(x => x.name).join(", ") : "") + "." : "", ev1: ev(0), ev2: ev(1),
+      values: ch.values.join("\n"), pastimes: ch.pastime, ability: sp && sp.ability ? sp.ability.name + ": " + sp.ability.text : "",
+      special: role ? "Role benefit (" + role.name + "): " + role.benefit : "",
+      equip: LP.equipment.all.slice(0, 3).join(", ") + (side ? ". Sidearm: " + side : "") + "."}};
+}
+function wrap(ctx, text, maxW){
+  const out = []; String(text || "").split("\n").forEach(par => { let line = ""; par.split(/\s+/).forEach(w => { const t = line ? line + " " + w : w; if(ctx.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; }); out.push(line); });
+  return out;
+}
+function fitBlock(ctx, text, x, y, maxW, maxLines, size, lh){
+  let s = size, lines;
+  for(; s >= 6; s -= 0.5){ ctx.font = "500 " + s + "px 'Public Sans', Arial, sans-serif"; lines = wrap(ctx, text, maxW); if(lines.length <= maxLines) break; }
+  if(lines.length > maxLines){ lines = lines.slice(0, maxLines); lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + "…"; }
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * (lh || s * 1.2)));
+  return lines.length * (lh || s * 1.2);
+}
+async function findSheetPage(doc){
+  const has = async n => { try { const t = await (await doc.getPage(n)).getTextContent(); const s = t.items.map(i => i.str).join(" ").toUpperCase(); return /PRONOUNS/.test(s) && /EXPERIENCE/.test(s) && /CAREER EVENT/.test(s); } catch(e) { return false; } };
+  if(await has(SHEET.printed + 4)) return SHEET.printed + 4;
+  for(let n = doc.numPages; n > Math.max(1, doc.numPages - 25); n--) if(await has(n)) return n;
+  return 0;
+}
+async function officialSheet(){
+  const r = derive(), blob = await bookGet("core");
+  if(!blob) return dlg('<h2>Official character sheet</h2><p>The sheet is printed in the Core Rulebook (p. '+SHEET.printed+'). Add your own copy under <b>My rulebooks</b>, then tap this again: the builder fills your character into the sheet from your copy.</p>');
+  dlg('<h2>Official character sheet</h2><p class="sub" id="shMsg" aria-live="polite">Drawing the sheet from your Core Rulebook…</p><div id="shOut"></div>');
+  try {
+    const L = await pdfLib(); docs.core = docs.core || await L.getDocument({data: await blob.arrayBuffer()}).promise;
+    const n = await findSheetPage(docs.core); if(!n){ $("#shMsg").textContent = "Couldn't find the character sheet in this PDF. Is it the Core Rulebook?"; return; }
+    const page = await docs.core.getPage(n), K = 2.5, vp = page.getViewport({scale: K}), cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height;
+    const ctx = cv.getContext("2d"); await page.render({canvasContext: ctx, viewport: vp}).promise;
+    const S = sheetLines(r), ink = "#14233F";
+    ctx.save(); ctx.scale(K, K); ctx.fillStyle = ink; ctx.textBaseline = "alphabetic";
+    Object.entries(SHEET.line).forEach(([k, [x, y, w]]) => fitBlock(ctx, S.line[k], x, y, w, 1, 10));
+    Object.entries(SHEET.block).forEach(([k, [x, y, w, n]]) => fitBlock(ctx, S.block[k], x, y, w, n, 8));
+    ctx.textAlign = "right"; ctx.font = "700 13px 'Public Sans', Arial, sans-serif";
+    Object.entries(SHEET.attr).forEach(([k, [x, y]]) => ctx.fillText(String(r.at[k]), x, y));
+    Object.entries(SHEET.dept).forEach(([k, [x, y]]) => ctx.fillText(String(r.dp[k]), x, y));
+    ctx.textAlign = "center"; ctx.font = "700 16px 'Public Sans', Arial, sans-serif"; ctx.fillText(String(r.stress), SHEET.stressMax[0], SHEET.stressMax[1]);
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.2; SHEET.stressBoxes.slice(r.stress).forEach(([x, y]) => { ctx.beginPath(); ctx.moveTo(x, y + SHEET.box); ctx.lineTo(x + SHEET.box, y); ctx.stroke(); });
+    ctx.textAlign = "left";
+    const [fx, fy, fw, fl] = SHEET.focuses; ctx.font = "500 9px 'Public Sans', Arial, sans-serif";
+    S.ch.focuses.slice(0, 6).forEach((f, i) => fitBlock(ctx, f, fx + (i % 2) * fw, fy + Math.floor(i / 2) * 22, fw - 6, 1, 9));
+    let [tx, ty, tw, th] = SHEET.talents, used = 0;
+    S.tal.forEach((t, i) => { const left = th - used, per = Math.max(18, (th - used) / (S.tal.length - i));
+      ctx.font = "700 8.5px 'Public Sans', Arial, sans-serif"; ctx.fillText(t.name, tx, ty + used); used += 10;
+      used += fitBlock(ctx, t.text, tx, ty + used, tw, Math.max(1, Math.floor((per - 10) / 8.4)), 7, 8.4) + 3; });
+    ctx.restore();
+    const url = cv.toDataURL("image/png"), name = (S.ch.name || "character").replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-") || "character";
+    $("#shMsg").textContent = "Drawn from your copy of the Core Rulebook, for your personal use.";
+    $("#shOut").innerHTML = '<div class="row"><a class="btn pri" download="'+esc(name)+'-sheet.png" href="'+url+'" style="display:inline-flex;align-items:center;text-decoration:none">Save as image</a><button class="btn" data-act="printSheet">Print</button></div><img id="shImg" alt="Your character on the official character sheet" src="'+url+'" style="width:100%;border-radius:6px;background:#fff">';
+  } catch(e) { $("#shMsg").textContent = "This device couldn't draw the sheet. Try on a computer."; }
+}
+function printSheet(){
+  const src = $("#shImg") && $("#shImg").src; if(!src) return;
+  const w = open("", "_blank"); if(!w){ $("#shMsg").textContent = "Your browser blocked the print window. Use Save as image and print that."; return; }
+  w.document.write('<!DOCTYPE html><title>Character sheet</title><style>@page{size:letter;margin:0}body{margin:0}img{width:100%;display:block}</style><img src="'+src+'" onload="setTimeout(()=>print(),100)">'); w.document.close();
+}

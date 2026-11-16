@@ -9,6 +9,12 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-16 Builder: fill the official character sheet (Claude Opus 5.5)
+- Owner asked to render characters on the official sheet. The sheet is Modiphius artwork, so nothing of it is stored or shipped: the builder finds the sheet page in the player's own Core Rulebook PDF (printed p. 371, PDF page 375; falls back to searching the last pages for its labels), draws it on the device, and writes the character into the boxes. Only box positions (PDF points, measured from the page) live in builder.js. The page itself grants photocopying for personal use.
+- Filled: name, pronouns, rank, role, species and traits, Environment, Upbringing, Career Path, Experience and both Career Events (choice plus bonuses), attributes, departments, Stress (unused track boxes struck through), values, focuses, pastime, species ability, talents with their text, role benefit under Special Rules, starting equipment and sidearm. Left blank for the table: assignment, reputation, Determination, resistance, attacks. Save as image or Print.
+- Tested: builder_test checks the "add your Core Rulebook" message and, when the PDF is present, that the sheet is drawn from it. Rendered with the real book and checked by eye; two boxes (species ability, special rules) were tightened to stop overlap.
+- Not tested: phones (the 68 MB PDF may be slow or too large for some), printing on paper.
+
 ## 2026-11-16 Builder fixes from the three playtests (Claude Opus 5.5)
 - Changed (builder.js): Step 7 split into Limits (final value, points over the limits, +1s), Talents and focuses, and Personal details. Picking a species shows its choices right under it and scrolls there. "What the attributes and departments mean" (our own one-liners) on the Species and Career steps; "major department" explained. Clearer wording for points that came off. Talent requirements: every clause is checked; anything that can't be checked (traits, roles, female, and so on) now shows "Needs GM permission" instead of passing; "main character" counts as met.
 - Changed (charcode.js, requests.js): checkCharacter() applies the Core p. 132 final check (totals 56 and 16, caps including Untapped Potential, one at the cap, 6 focuses, 4 talents; blank values noted, not failed). Shown on the GM approval card (tick or warning) and logged when the GM imports a file.
