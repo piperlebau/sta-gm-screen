@@ -9,6 +9,14 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-16 Playtest fixes: sent tick, quick picks, species search (Claude Opus 5.5)
+- From the three-viewpoint review of everything so far. Owner chose items 1, 2 and 4.
+- Phone: after any roll that goes to the GM, the result shows "✓ Sent to the GM." (or "Sending…", or a plain warning if the GM screen can't be reached).
+- Call for a roll: 12 quick picks (Repair or modify: Control + Engineering, Scan or analyse: Reason + Science, and so on) fill both dropdowns; either half can still be changed. Our own shortlist of common choices, not a book table.
+- NPC maker: species list starts with the ones usual for the chosen group, and a "Type to find a species" box narrows the list and picks the first match.
+- Fixed: hint text on a selected chip was unreadable.
+- Tested: quick pick fills both halves, phone confirms sending, usual species first, typing "gor" picks Gorn. All suites pass.
+
 ## 2026-11-16 NPC maker: keyword autocomplete and recognised-word ticks (Claude Opus 5.5)
 - Owner asked for a sign when a keyword isn't recognised, ideally text turning green as they type, or autocomplete. Colouring words inside a text box needs a layered copy that misbehaves on phones, so we did autocomplete plus ticks.
 - While typing, matching keywords appear as tappable suggestions under the box (prefix matches first); tapping one completes the word and keeps typing focus. Each entered word shows as a green ✓ chip when understood, or a dashed "not recognised" chip (text, not just colour). "Keywords it knows" lists every word for browsing. A test checks every offered word is actually understood.

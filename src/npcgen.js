@@ -246,9 +246,18 @@ function genCtx(){
     weapon: n => { const e = DATA.find(x => x.table && list(x.table.rows).some(r => r[0] === n)); if(!e) return null; const r = e.table.rows.find(r => r[0] === n);
       return {name: r[0].charAt(0).toUpperCase() + r[0].slice(1), type: r[1], injury: String(r[2]).replace(" or ", "/"), severity: +r[3] || 0, size: r[4] || "1H", qualities: r[5] || "", escalation: 0}; }};
 }
-function genSpeciesOptions(sel){
-  const book = DATA.filter(x => x.section === "species").map(x => x.title).sort(), extra = GEN_EXTRA_SPECIES.map(x => x[0]);
-  return '<optgroup label="With stats in your books">'+book.map(t => '<option'+(t === sel ? " selected" : "")+'>'+esc(t)+'</option>').join("")+'</optgroup><optgroup label="Canon, homemade bonus">'+extra.map(t => '<option'+(t === sel ? " selected" : "")+'>'+esc(t)+'</option>').join("")+'</optgroup>';
+const GEN_COMMON = {"Starfleet": ["Human", "Vulcan", "Andorian", "Tellarite", "Betazoid", "Bolian", "Trill", "Bajoran", "Benzite", "Denobulan"], "Klingon Defense Force": ["Klingon", "Klingon QuchHa'"],
+  "Romulan Star Empire": ["Romulan", "Reman"], "Tal Shiar": ["Romulan"], "Cardassian Union": ["Cardassian"], "Obsidian Order": ["Cardassian"], "Ferengi Alliance": ["Ferengi", "Dopterian"],
+  "Dominion": ["Jem'Hadar", "Vorta", "Changeling", "Karemma"], "Bajoran Militia": ["Bajoran"], "Maquis": ["Human", "Bajoran", "Vulcan", "Betazoid", "Trill"], "Breen Confederacy": ["Breen"],
+  "Orion Syndicate": ["Orion", "Nausicaan", "Human", "Yridian", "Lurian"], "Mercenaries and pirates": ["Nausicaan", "Orion", "Gorn", "Kazon", "Lissepian", "Pakled", "Talarian"], "Borg Collective": ["Liberated Borg"],
+  "Civilian": ["Human", "Bajoran", "Bolian", "Ferengi", "Talaxian", "Risian", "Zakdorn", "El-Aurian"]};
+function genSpeciesOptions(sel, aff, find){
+  const f = String(find || "").toLowerCase().trim(), ok = t => !f || t.toLowerCase().includes(f);
+  const book = DATA.filter(x => x.section === "species").map(x => x.title).sort(), extra = GEN_EXTRA_SPECIES.map(x => x[0]), all = new Set(book.concat(extra));
+  const common = (GEN_COMMON[aff] || []).filter(t => all.has(t) && ok(t));
+  const o = t => '<option'+(t === sel ? " selected" : "")+'>'+esc(t)+'</option>';
+  return (common.length ? '<optgroup label="Usual for this group">'+common.map(o).join("")+'</optgroup>' : '') +
+    '<optgroup label="With stats in your books">'+book.filter(t => ok(t) && !common.includes(t)).map(o).join("")+'</optgroup><optgroup label="Canon, homemade bonus">'+extra.filter(t => ok(t) && !common.includes(t)).map(o).join("")+'</optgroup>';
 }
 function genDlg(){
   genState = genState || {kind: "person", tier: "minor", aff: "Starfleet", role: "security", rank: "", species: "", keywords: "", name: "", ctype: "predator", size: "medium", count: 1, seed: 1};
@@ -260,7 +269,7 @@ function genDlg(){
       '<label for="gAff">Group</label>'+sel("gAff", Object.keys(GEN_AFF).map(k => [k, k]), g.aff) +
       '<label for="gRole">Job</label>'+sel("gRole", Object.entries(GEN_ROLE).map(([k, r]) => [k, r.label]), g.role) +
       '<label for="gRank">Rank</label>'+sel("gRank", [["", "None or unknown"]].concat(aff.ranks.filter(Boolean).map(r => [r, r])), g.rank) +
-      '<label for="gSp">Species</label><select id="gSp"><option value="">Usual for the group ('+esc(aff.sp)+')</option>'+genSpeciesOptions(g.species)+'</select>'
+      '<label for="gSp">Species</label><input id="gSpFind" type="search" maxlength="30" placeholder="Type to find a species" autocomplete="off" aria-label="Find a species" value="'+esc(g.spFind || "")+'"><select id="gSp" aria-label="Species"><option value="">Usual for the group ('+esc(aff.sp)+')</option>'+genSpeciesOptions(g.species, g.aff, g.spFind)+'</select>'
     : '<label for="gCt">Kind of creature</label>'+sel("gCt", Object.entries(GEN_CTYPE).map(([k, t]) => [k, t.label]), g.ctype) +
       '<label for="gSz">Size</label>'+sel("gSz", Object.entries(GEN_SIZE).map(([k, s]) => [k, s.label]), g.size)) +
     '<label for="gKw">Keywords (optional)</label><input id="gKw" type="text" maxlength="120" value="'+esc(g.keywords)+'" placeholder="'+(g.kind === "person" ? "sniper, veteran, hacker" : "venomous, camouflaged, horns")+'" autocomplete="off" aria-describedby="gKwOk">' +
@@ -283,6 +292,9 @@ function genRead(){
   if(!$("#gPrev")) return;
   const oldAff = g.aff; g.tier = v("gTier") || g.tier; g.keywords = v("gKw") || ""; g.name = v("gName") || ""; g.count = +v("gCount") || 1;
   if(g.kind === "person"){ g.aff = v("gAff") || g.aff; g.role = v("gRole") || g.role; g.rank = v("gRank") || ""; g.species = v("gSp") || "";
+    const fnd = v("gSpFind") || ""; if(fnd !== (g.spFind || "")){ g.spFind = fnd; const sel = $("#gSp"), keep = g.species;
+      sel.innerHTML = '<option value="">Usual for the group ('+esc((GEN_AFF[g.aff] || GEN_AFF.Starfleet).sp)+')</option>' + genSpeciesOptions(keep, g.aff, fnd);
+      const first = sel.querySelector("optgroup option"); if(fnd && first && !sel.querySelector("option[selected]")){ sel.value = first.value; } g.species = sel.value; }
     if(g.aff !== oldAff){ g.rank = ""; genDlg(); return; } }
   else { g.ctype = v("gCt") || g.ctype; g.size = v("gSz") || g.size; }
   genKwPaint();

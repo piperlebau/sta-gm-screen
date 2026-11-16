@@ -136,7 +136,7 @@ function showResult(){
   const s = roll.s, t = tally(), c = pub.me, a = roll.atk, as = roll.call && roll.call.assist; roll.mom = t.mom; roll.comps = t.comps;
   const left = Math.max(0, t.mom - roll.used);
   const die = (v, i, sc, cls) => roll.rerolling && i >= 0 ? '<button type="button" class="die pick'+(roll.picked.includes(i) ? " on" : "")+'" data-pick="'+i+'" aria-pressed="'+roll.picked.includes(i)+'" aria-label="Die showing '+v+'. Tap to re-roll it.">'+v+'</button>' : '<span class="die'+(sc === 2 ? " crit" : sc === 1 ? " hit" : "")+(t.comp(v) ? " comp" : "")+(cls || "")+'" style="display:inline-flex;align-items:center;justify-content:center">'+v+'</span>';
-  let h = '<div class="dice">'+roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.dept, s.focus))).join("")+(roll.assist ? ' <span class="sub">'+esc(as.name)+'</span> '+die(roll.assist, -1, t.aS) : '')+'</div><p class="out">'+lineOf(t)+'</p>';
+  let h = '<div class="dice">'+roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.dept, s.focus))).join("")+(roll.assist ? ' <span class="sub">'+esc(as.name)+'</span> '+die(roll.assist, -1, t.aS) : '')+'</div><p class="out">'+lineOf(t)+'</p><p id="rSent" aria-live="polite"></p>';
   if(roll.assist && t.lead === 0 && t.aS) h += '<p class="sub">The ship\'s die succeeded, but it only counts when you score at least one success yourself.</p>';
   if(t.comps) h += '<p class="alert">'+t.comps+(t.comps === 1 ? " complication" : " complications")+'. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for '+(t.comps*2)+' Threat</button></p>';
   if(!t.ok) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too. Core p. 259.</p>';
@@ -152,11 +152,16 @@ function showResult(){
   if(roll.rerolling) h += '<div class="atkBox"><p><b>Moment of inspiration.</b> Tap the dice you want to re-roll.</p>' + (roll.detPaid ? '' : '<label for="rVal">Value or Directive you are drawing on</label><select id="rVal">'+list(c.values).concat((pub.directives || []).map(d => "Directive: " + d)).map(v => '<option>'+esc(v)+'</option>').join("")+'</select>') +
       (s.manual ? '<label for="rReDice">New numbers for those dice</label><input id="rReDice" type="text" inputmode="numeric" placeholder="7 12">' : '') + '<div class="trkBtns"><button type="button" class="btn pri" data-r="redo">Re-roll the chosen dice</button></div></div>';
   else if(!roll.rerolled && !roll.banked && !roll.hitSent && c.kind === "pc" && (c.det > 0 || detCredit) && (list(c.values).length || (pub.directives || []).length || detCredit)) h += '<p><button type="button" class="lnk" data-r="det">Spend Determination to re-roll some dice'+(detCredit ? " (already paid)" : "")+'</button></p>';
-  $("#rResult").innerHTML = h;
+  $("#rResult").innerHTML = h; paintSent();
 }
 function sendResult(verb){
-  const t = tally(), s = roll.s;
-  send({t: "result", text: pub.me.name + " " + verb + " " + roll.dice.join(", ") + (roll.assist ? " with " + roll.call.assist.name + " assisting " + roll.assist : "") + " (" + cap($("#rAttr").value) + " + " + cap($("#rDept").value) + (s.focus && $("#rFocusSel") ? ", focus " + $("#rFocusSel").value : "") + ", target " + s.target + "): " + lineOf(t) + (t.comps ? " " + t.comps + " complication" + (t.comps === 1 ? "." : "s.") : "")});
+  const t = tally(), s = roll.s, r = roll; r.sent = "wait"; paintSent();
+  send({t: "result", text: pub.me.name + " " + verb + " " + roll.dice.join(", ") + (roll.assist ? " with " + roll.call.assist.name + " assisting " + roll.assist : "") + " (" + cap($("#rAttr").value) + " + " + cap($("#rDept").value) + (s.focus && $("#rFocusSel") ? ", focus " + $("#rFocusSel").value : "") + ", target " + s.target + "): " + lineOf(t) + (t.comps ? " " + t.comps + " complication" + (t.comps === 1 ? "." : "s.") : "")}).then(ok => { r.sent = ok ? "ok" : "fail"; if(roll === r) paintSent(); });
+}
+function paintSent(){
+  const el = $("#rSent"); if(!el || !roll) return;
+  el.textContent = roll.sent === "ok" ? "✓ Sent to the GM." : roll.sent === "fail" ? "Not sent: the GM screen isn't reachable. Tell the GM your result." : roll.sent === "wait" ? "Sending to the GM…" : "";
+  el.className = roll.sent === "fail" ? "alert" : "sub sentOk";
 }
 $("#dlgBody").addEventListener("click", async ev => {
   const pk = ev.target.closest("[data-pick]");

@@ -9,11 +9,17 @@ function notifyChar(c, text){ if(c && isCrew(c)) pushTo(c, {kind: "note", text})
 // call for a roll
 const lastCall = {};
 const crewShips = c => state.chars.filter(x => isShip(x) && x.side !== "gm" && x.sceneId === c.sceneId);
+// common starting points for a task (the GM can change either half); our own shortlist, not a book table
+const QUICK_ROLLS = [["Repair or modify", "control", "engineering"], ["Jury-rig in a hurry", "daring", "engineering"], ["Scan or analyse", "reason", "science"], ["Spot danger", "insight", "security"],
+  ["Pilot carefully", "control", "conn"], ["Risky manoeuvre", "daring", "conn"], ["Treat an injury", "control", "medicine"], ["Read someone", "insight", "command"],
+  ["Persuade or lead", "presence", "command"], ["Sneak or hide", "control", "security"], ["Fight up close", "daring", "security"], ["Push through", "fitness", "security"]];
+function quickRollsHtml(){ return '<p class="sub" style="margin:8px 0 2px">Quick picks (common choices; change either half if it fits better)</p><div class="cardBtns">'+QUICK_ROLLS.map((q, i) => '<button type="button" class="chip" data-qr="'+i+'" title="'+cap(q[1])+' + '+cap(q[2])+'">'+q[0]+' <span class="sub">'+cap(q[1])+' + '+cap(q[2])+'</span></button>').join("")+'</div>'; }
 function callRoll(c){
   const opt = (keys, src) => '<option value="">Choose</option>' + keys.map(k => '<option value="'+k+'">'+cap(k)+' '+((src||{})[k] ?? 0)+'</option>').join("");
   const ships = crewShips(c), L = lastCall[c.id] || {};
   openDlg("Call for a roll: " + c.name,
     '<label for="cWhat">What they are doing (optional)</label><input id="cWhat" type="text" maxlength="120" placeholder="Scan the derelict for life signs">' +
+    quickRollsHtml() +
     '<div class="two"><span><label for="cAttr">Attribute</label><select id="cAttr">'+opt(ATTR, c.attributes)+'</select></span><span><label for="cDept">Department</label><select id="cDept">'+opt(DEPT, c.departments)+'</select></span></div>' +
     '<div class="two"><span>'+field("cDiff","Difficulty",1,0,9)+'</span><span><label for="cFocus">Focus that applies</label><select id="cFocus"><option value="">None, or let them decide</option>'+list(c.focuses).map(f => '<option>'+esc(f)+'</option>').join("")+'</select></span></div>' +
     (ships.length ? '<label for="cShip">Ship assisting</label><select id="cShip"><option value="">None</option>'+ships.map(x => '<option value="'+x.id+'">'+esc(x.name)+'</option>').join("")+'</select><div class="two" id="cShipPick" hidden><span><label for="cSys">Ship system</label><select id="cSys"></select></span><span><label for="cSDept">Ship department</label><select id="cSDept"></select></span></div>' : '') +
@@ -29,6 +35,11 @@ function callRoll(c){
     if(L.ship && ships.some(x => x.id === L.ship)){ $("#cShip").value = L.ship; fillShip(); $("#cSys").value = L.sys; $("#cSDept").value = L.sdept; }
   }
 }
+$("#dlgBody").addEventListener("click", ev => {
+  const q = ev.target.closest("[data-qr]"); if(!q || !$("#cAttr")) return; const r = QUICK_ROLLS[+q.dataset.qr];
+  $("#cAttr").value = r[1]; $("#cDept").value = r[2]; if(!$("#cWhat").value) $("#cWhat").placeholder = r[0];
+  document.querySelectorAll("#dlgBody [data-qr]").forEach(x => { x.classList.toggle("on", x === q); x.setAttribute("aria-pressed", x === q); });
+});
 $("#dlgBody").addEventListener("click", async ev => {
   const b = ev.target.closest('[data-call="send"]'); if(!b) return;
   const c = state.chars.find(x => x.id === $("#dlgBody").dataset.callFor), m = $("#cMsg"); if(!c) return;
