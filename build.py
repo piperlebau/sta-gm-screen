@@ -30,6 +30,10 @@ for n in json.loads((out_dir / "npcs.json").read_text()):
     cat = {"minor": "Minor NPC", "notable": "Notable NPC", "major": "Major NPC"}.get(n.get("category"), "Creature")
     data.append({"id": "npc-" + n["id"], "section": "npcs", "group": n.get("group") or "Other", "title": n["name"], "cost": cat, "summary": n.get("blurb") or "", "page": n.get("page") or 0,
                  "keywords": (n.get("traits") or []) + [a["name"] for a in n.get("attacks") or []] + [s["name"] for s in n.get("special") or []], "npc": n})
+for n in json.loads((out_dir / "npcs_homemade.json").read_text()) if (out_dir / "npcs_homemade.json").exists() else []:
+    cat = {"minor": "Minor NPC", "notable": "Notable NPC", "major": "Major NPC"}.get(n.get("category"), "Creature")
+    data.append({"id": "npc-" + n["id"], "section": "npcs", "group": n.get("group") or "Other", "title": n["name"], "cost": cat + ", homemade", "summary": n.get("blurb") or "", "page": 0, "homemade": True,
+                 "keywords": (n.get("traits") or []) + [a["name"] for a in n.get("attacks") or []] + [s["name"] for s in n.get("special") or []] + ["homemade", "tng"], "npc": n})
 def opt(name):
     f = out_dir / name
     return json.loads(f.read_text()) if f.exists() else []
@@ -60,7 +64,7 @@ for e in data:
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "gen.js", "ask.js", "requests.js", "push.js", "play.js", "guidetext.js", "guide.js", "charcode.js", "support.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "gen.js", "ask.js", "requests.js", "push.js", "play.js", "guidetext.js", "guide.js", "charcode.js", "support.js", "library.js", "join.js", "log.js", "boot.js"])
 html = (root / "src/template.html").read_text().replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
 (root / "dist/index.html").write_text(html)

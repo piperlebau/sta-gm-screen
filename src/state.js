@@ -63,7 +63,7 @@ function closeDlg(){ dlgDone = null; if($("#dlg").open) $("#dlg").close(); }
 $("#dlgForm").addEventListener("submit", ev => { ev.preventDefault(); const f = dlgDone; closeDlg(); if(f) f(); });
 $("#dlgCancel").onclick = closeDlg;
 function showDrawer(title, body, foot){
-  $("#dtitle").textContent = title; $("#dbody").innerHTML = body; const pm = /page (\d+)/.exec(foot || ""); $("#dfoot").textContent = foot ? "Open " + foot : ""; $("#dfoot").dataset.page = pm ? pm[1] : ""; $("#dfoot").dataset.book = "core"; $("#dfoot").hidden = !foot;
+  $("#dtitle").textContent = title; $("#dbody").innerHTML = body; const pm = /page (\d+)/.exec(foot || ""); $("#dfoot").textContent = foot ? (pm ? "Open " : "") + foot : ""; $("#dfoot").disabled = !pm; $("#dfoot").style.textDecoration = pm ? "" : "none"; $("#dfoot").style.color = pm ? "" : "var(--dim)"; $("#dfoot").dataset.page = pm ? pm[1] : ""; $("#dfoot").dataset.book = "core"; $("#dfoot").hidden = !foot;
   $("#detail").classList.add("open"); $("#dclose").focus();
 }
 

@@ -40,6 +40,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/builder.html`, `src/builder.js`, `data/lifepath.json` | Lifepath character builder, built to dist/builder.html (standalone, pdf.js embedded) |
 | `src/charcode.js` | Reads builder files and STA2E: codes (GM and player pages) |
 | `src/support.js` | Supporting characters step by step, Bring back improvements, Crew Support counter |
+| `src/library.js`, `data/npcs_homemade.json`, `tools/make_homemade_npcs.py` | My NPCs library (browser storage); homemade TNG NPCs, rebuilt and checked by the script |
 | `src/boot.js` | Startup, Claude `db` sync, local-server mode, player actions |
 | `src/player.js` | Player page app (separate build target) |
 | `data/*.json` | Rule entries, NPCs, ships, species, talents |

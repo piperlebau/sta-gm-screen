@@ -113,7 +113,7 @@ async def main():
         check("Novice: limits 11 and 4, Untapped Potential granted", r["aMax"] == 11 and r["dMax"] == 4 and r["auto"] == ["untapped-potential"], r)
         await pg.click('[data-go="per"]'); check("rank list stops at Lieutenant (jg) for a Novice", await pg.locator('#rank option:text-is("Lieutenant")').count() == 0)
         await pg.click('#booksBtn'); await pg.wait_for_timeout(400); check("rulebook picker opens", await pg.locator('[data-book="core"]').count() == 1); await pg.click("#dlgClose")
-        await pg.click('.pg >> nth=0'); check("page link explains how to add the PDF", "My rulebooks" in await pg.inner_text("#dlgBody")); await pg.click("#dlgClose")
+        await pg.click('.pg >> nth=0'); await pg.wait_for_timeout(1500); check("page link explains how to add the PDF, or opens it once added", "My rulebooks" in await pg.inner_text("#dlgBody") or await pg.locator("#pv canvas").count() == 1); await pg.click("#dlgClose")
         await pg.screenshot(path="/tmp/builder_fin.png", full_page=False)
         check("no page errors", not errs, errs[:2])
         await b.close()

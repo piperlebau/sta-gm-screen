@@ -1,0 +1,1526 @@
+[
+ {
+  "id": "hm-starfleet-security-officer",
+  "name": "Starfleet Security Officer",
+  "category": "minor",
+  "group": "Starfleet and the Federation",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A gold-shirt on away team duty: steady, alert, and first through the door.",
+  "traits": [
+   "Human",
+   "Starfleet Officer",
+   "Security Division"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 9,
+   "fitness": 10,
+   "presence": 7,
+   "daring": 10,
+   "insight": 8,
+   "reason": 7
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 0,
+   "medicine": 1,
+   "conn": 2,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Guidance",
+    "text": "When assisting another NPC in a firefight or a search, re-roll the assist die."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-starfleet-field-medic",
+  "name": "Starfleet Field Medic",
+  "category": "minor",
+  "group": "Starfleet and the Federation",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "An away team medic who keeps people breathing until they reach sickbay.",
+  "traits": [
+   "Bolian",
+   "Starfleet Officer",
+   "Medical Division"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "fitness": 7,
+   "presence": 9,
+   "daring": 7,
+   "insight": 10,
+   "reason": 8
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 0,
+   "medicine": 2,
+   "conn": 0,
+   "security": 1,
+   "science": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-1",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Charge, Hidden 1",
+    "escalation": 0
+   },
+   {
+    "name": "Anesthetic hypospray",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Cumbersome, Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Proficiency",
+    "text": "When attempting first aid or triage under fire, the first bonus d20 is free."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-starfleet-engineer",
+  "name": "Starfleet Engineer",
+  "category": "minor",
+  "group": "Starfleet and the Federation",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "An engineering crewman who can coax one more hour out of anything with a power coupling.",
+  "traits": [
+   "Tellarite",
+   "Starfleet Officer",
+   "Operations Division"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "fitness": 9,
+   "presence": 7,
+   "daring": 7,
+   "insight": 9,
+   "reason": 9
+  },
+  "departments": {
+   "command": 0,
+   "engineering": 2,
+   "medicine": 0,
+   "conn": 1,
+   "security": 1,
+   "science": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-1",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Charge, Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Familiarity",
+    "text": "When attempting routine repairs or diagnostics on Federation technology, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-federation-colonist",
+  "name": "Federation Colonist",
+  "category": "minor",
+  "group": "Starfleet and the Federation",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A settler on a frontier world: practical, stubborn, and wary of outsiders bringing trouble.",
+  "traits": [
+   "Human",
+   "Colonist",
+   "Civilian"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 9,
+   "fitness": 10,
+   "presence": 7,
+   "daring": 7,
+   "insight": 10,
+   "reason": 8
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 2,
+   "medicine": 2,
+   "conn": 0,
+   "security": 0,
+   "science": 1
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Familiarity",
+    "text": "When attempting tasks about farming, building or surviving on their colony world, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-starfleet-chief-of-security",
+  "name": "Starfleet Chief of Security",
+  "category": "notable",
+  "group": "Starfleet and the Federation",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A seasoned security chief who plans for the worst and takes every breach personally.",
+  "traits": [
+   "Andorian",
+   "Starfleet Officer",
+   "Chief of Security"
+  ],
+  "values": [
+   "The crew's safety comes before my comfort or theirs"
+  ],
+  "focuses": [
+   "Hand Phasers",
+   "Security Systems",
+   "Tactics"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "fitness": 9,
+   "presence": 9,
+   "daring": 11,
+   "insight": 8,
+   "reason": 7
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 1,
+   "medicine": 1,
+   "conn": 2,
+   "security": 3,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser rifle (type-3)",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Intense (species)",
+    "text": "After a successful task in which you bought extra d20s by adding to Threat, you gain 1 bonus Momentum per d20 bought. This bonus Momentum cannot be saved."
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting Security tasks to secure an area or protect someone, the first bonus d20 is free."
+   },
+   {
+    "name": "Lead by Example",
+    "text": "When a Minor NPC under this officer's command attempts a task they just succeeded at, the Minor NPC may re-roll one d20."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-federation-diplomat",
+  "name": "Federation Diplomat",
+  "category": "notable",
+  "group": "Starfleet and the Federation",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A Federation envoy who reads a negotiating table better than most people read a padd.",
+  "traits": [
+   "Betazoid",
+   "Diplomat"
+  ],
+  "values": [
+   "Every conflict has a version that ends at the table"
+  ],
+  "focuses": [
+   "Diplomacy",
+   "Negotiation",
+   "Cultural Studies"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 8,
+   "fitness": 7,
+   "presence": 11,
+   "daring": 8,
+   "insight": 10,
+   "reason": 10
+  },
+  "departments": {
+   "command": 3,
+   "engineering": 1,
+   "medicine": 2,
+   "conn": 1,
+   "security": 0,
+   "science": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Telepathic (species)",
+    "text": "You can sense nearby living minds and read thoughts and emotions. Each Betazoid has either the Telepathy or Empathy talent; part-Betazoids usually have Empathy."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting persuading someone who has already agreed to talk, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Read the Room",
+    "text": "Once per scene, this NPC may ask the GM one question about the mood or intentions of the people present, as if 1 Momentum had been spent on Obtain Information."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-rogue-starfleet-admiral",
+  "name": "Rogue Starfleet Admiral",
+  "category": "major",
+  "group": "Starfleet and the Federation",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A decorated admiral quietly running an off-the-books operation for what they believe is the greater good.",
+  "traits": [
+   "Human",
+   "Starfleet Officer",
+   "Flag Officer",
+   "Conspirator"
+  ],
+  "values": [
+   "The Federation must be protected, even from itself",
+   "Rules are for people who don't know what's coming",
+   "I've buried too many crews to trust anyone"
+  ],
+  "focuses": [
+   "Starfleet Protocol",
+   "Politics",
+   "Strategy",
+   "Intelligence Networks",
+   "Persuasion"
+  ],
+  "personalThreat": 9,
+  "protection": 0,
+  "attributes": {
+   "control": 12,
+   "fitness": 7,
+   "presence": 12,
+   "daring": 8,
+   "insight": 10,
+   "reason": 10
+  },
+  "departments": {
+   "command": 5,
+   "engineering": 1,
+   "medicine": 1,
+   "conn": 2,
+   "security": 4,
+   "science": 3
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Supreme Authority",
+    "text": "When this NPC gives an order to Starfleet personnel, they may spend 1 Threat to make refusing it a task with Difficulty +1 for the refuser."
+   },
+   {
+    "name": "Contingency Plans",
+    "text": "Once per scene, spend 2 Threat to reveal that this NPC prepared for the current situation: create a trait or bring in a Minor NPC ally, without a task."
+   },
+   {
+    "name": "Bolster",
+    "text": "Once a Command task goes well in an action scene, 1 Momentum (Repeatable) restores 1 Stress to a single ally able to see and hear you. You may affect several allies, but each recovers only 1 Stress per use. (Talent, Core p. 156.)"
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting social tasks using Starfleet rank or regulations, the first bonus d20 is free."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-maquis-raider",
+  "name": "Maquis Raider",
+  "category": "minor",
+  "group": "The Maquis",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A colonist turned fighter, defending the Demilitarized Zone in a patched-up raider.",
+  "traits": [
+   "Bajoran",
+   "Maquis"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 9,
+   "fitness": 9,
+   "presence": 7,
+   "daring": 10,
+   "insight": 9,
+   "reason": 7
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 2,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   },
+   {
+    "name": "Knife or dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Hit and Run",
+    "text": "After making an Attack, this NPC may spend 1 Threat to move one zone as a free action."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-maquis-cell-leader",
+  "name": "Maquis Cell Leader",
+  "category": "notable",
+  "group": "The Maquis",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "An ex-Starfleet officer who knows exactly how the people chasing them think.",
+  "traits": [
+   "Human",
+   "Maquis",
+   "Former Starfleet Officer"
+  ],
+  "values": [
+   "Starfleet traded our homes for a treaty; we'll take them back"
+  ],
+  "focuses": [
+   "Small Craft",
+   "Guerrilla Tactics",
+   "Starfleet Protocol"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 8,
+   "fitness": 8,
+   "presence": 10,
+   "daring": 11,
+   "insight": 10,
+   "reason": 7
+  },
+  "departments": {
+   "command": 3,
+   "engineering": 1,
+   "medicine": 1,
+   "conn": 2,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Substitution",
+    "text": "When flying a small craft through dangerous terrain, this NPC may use Command instead of Conn."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting tasks to predict or evade Starfleet patrols, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-orion-syndicate-enforcer",
+  "name": "Orion Syndicate Enforcer",
+  "category": "minor",
+  "group": "Orion Syndicate",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "Muscle for the Syndicate: polite until told otherwise.",
+  "traits": [
+   "Orion",
+   "Orion Syndicate",
+   "Enforcer"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 8,
+   "fitness": 10,
+   "presence": 9,
+   "daring": 10,
+   "insight": 7,
+   "reason": 7
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 1,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Never at Face Value (species)",
+    "text": "One time per scene, 1 Threat buys a question to the gamemaster about the situation, just like Momentum spent on Obtain Information."
+   },
+   {
+    "name": "Intimidating",
+    "text": "When this NPC makes a threat, the target's next task to resist or defy them is +1 Difficulty."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-orion-syndicate-boss",
+  "name": "Orion Syndicate Boss",
+  "category": "major",
+  "group": "Orion Syndicate",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "Runs a Syndicate operation out of a lounge on a busy station, where every favour is a debt.",
+  "traits": [
+   "Orion",
+   "Orion Syndicate",
+   "Crime Boss"
+  ],
+  "values": [
+   "Everyone owes me something; most of them just don't know it yet",
+   "Loyalty is a contract, and contracts are enforced"
+  ],
+  "focuses": [
+   "Intimidation",
+   "Smuggling",
+   "Negotiation",
+   "Seduction",
+   "Underworld Contacts"
+  ],
+  "personalThreat": 8,
+  "protection": 0,
+  "attributes": {
+   "control": 9,
+   "fitness": 9,
+   "presence": 12,
+   "daring": 10,
+   "insight": 11,
+   "reason": 8
+  },
+  "departments": {
+   "command": 5,
+   "engineering": 1,
+   "medicine": 1,
+   "conn": 2,
+   "security": 4,
+   "science": 3
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Knife or dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Never at Face Value (species)",
+    "text": "One time per scene, 1 Threat buys a question to the gamemaster about the situation, just like Momentum spent on Obtain Information."
+   },
+   {
+    "name": "Bodyguards",
+    "text": "When this NPC is targeted by an Attack and a Minor NPC ally is in the same zone, spend 1 Threat to have the ally become the target instead."
+   },
+   {
+    "name": "Leverage",
+    "text": "Once per scene, spend 2 Threat to reveal that this NPC knows a damaging secret about a character present: create a trait reflecting it."
+   },
+   {
+    "name": "Guile and Cunning",
+    "text": "When attempting a task to deceive or manipulate, this NPC may re-roll one d20."
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting tasks to strike a deal or set terms, the first bonus d20 is free."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-bajoran-resistance-veteran",
+  "name": "Bajoran Resistance Veteran",
+  "category": "notable",
+  "group": "Bajor",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A survivor of the Occupation who still sleeps with a weapon in reach.",
+  "traits": [
+   "Bajoran",
+   "Bajoran Resistance"
+  ],
+  "values": [
+   "I didn't survive the Occupation to bow to anyone"
+  ],
+  "focuses": [
+   "Explosives",
+   "Ambush Tactics",
+   "Survival"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "fitness": 8,
+   "presence": 7,
+   "daring": 11,
+   "insight": 10,
+   "reason": 8
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 2,
+   "medicine": 1,
+   "conn": 2,
+   "security": 3,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phase pistol",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Particle rifle",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "2H",
+    "qualities": "Accurate",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Ambush",
+    "text": "In the first round of combat, if this NPC attacks before being noticed, the target cannot use Reactions against it."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting tasks to hide, sabotage or move unseen, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-obsidian-order-agent",
+  "name": "Obsidian Order Agent",
+  "category": "notable",
+  "group": "Cardassian Union",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A quiet observer who notices everything and forgets nothing.",
+  "traits": [
+   "Cardassian",
+   "Obsidian Order",
+   "Intelligence Operative"
+  ],
+  "values": [
+   "Everyone is guilty of something; my job is to find out what"
+  ],
+  "focuses": [
+   "Interrogation",
+   "Surveillance",
+   "Deception"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "fitness": 7,
+   "presence": 10,
+   "daring": 8,
+   "insight": 10,
+   "reason": 9
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 1,
+   "security": 3,
+   "science": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Healthy Suspicions (species)",
+    "text": "When dealing with an NPC, you may add 1 Threat to ask whether that NPC is lying about something. The gamemaster must answer Yes or No truthfully, without saying what the lie is."
+   },
+   {
+    "name": "Patience of the Order",
+    "text": "When this NPC succeeds at a task to observe or investigate, gain 1 bonus Momentum, used only on Obtain Information."
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting tasks to lie or keep a cover story, the first bonus d20 is free."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-breen-soldier",
+  "name": "Breen Soldier",
+  "category": "minor",
+  "group": "Breen Confederacy",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A silent figure in a refrigeration suit; nobody outside the Confederacy knows what is inside.",
+  "traits": [
+   "Breen",
+   "Breen Militia"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 1,
+  "attributes": {
+   "control": 10,
+   "fitness": 10,
+   "presence": 7,
+   "daring": 8,
+   "insight": 9,
+   "reason": 7
+  },
+  "departments": {
+   "command": 0,
+   "engineering": 2,
+   "medicine": 0,
+   "conn": 1,
+   "security": 2,
+   "science": 1
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor rifle",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 5,
+    "size": "2H",
+    "qualities": "Accurate, Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Refrigeration Suit",
+    "text": "Ignores cold environments, and gains Protection 1 against Stun injuries."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-pakled-crewman",
+  "name": "Pakled Crewman",
+  "category": "minor",
+  "group": "Pakleds",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A cheerful crewman who wants your ship's things and does not understand why you won't share.",
+  "traits": [
+   "Pakled",
+   "Pakled"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 8,
+   "fitness": 10,
+   "presence": 7,
+   "daring": 10,
+   "insight": 9,
+   "reason": 7
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 2,
+   "medicine": 0,
+   "conn": 1,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Borrowed Technology",
+    "text": "Once per scene, spend 1 Threat to reveal a piece of stolen gear that helps right now: create a trait for it."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-nausicaan-mercenary",
+  "name": "Nausicaan Mercenary",
+  "category": "minor",
+  "group": "Mercenaries and Pirates",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A towering hired fighter who settles disagreements quickly.",
+  "traits": [
+   "Nausicaan",
+   "Mercenary"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 8,
+   "fitness": 10,
+   "presence": 9,
+   "daring": 10,
+   "insight": 7,
+   "reason": 7
+  },
+  "departments": {
+   "command": 1,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 2,
+   "security": 2,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Brute Force (species)",
+    "text": "When you make a melee attack or a Fitness task to break or force through an obstacle, you may reroll 1d20 and score 1 bonus Momentum on success (cannot be saved). You have +1 Protection against Stun Attacks."
+   },
+   {
+    "name": "Brawler",
+    "text": "Unarmed and melee Attacks by this NPC gain +1 severity."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-independent-freighter-captain",
+  "name": "Independent Freighter Captain",
+  "category": "notable",
+  "group": "Mercenaries and Pirates",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "An independent hauler who'll carry nearly anything, as long as nobody asks too many questions.",
+  "traits": [
+   "Human",
+   "Freighter Captain",
+   "Civilian"
+  ],
+  "values": [
+   "My ship, my crew, my rules"
+  ],
+  "focuses": [
+   "Small Craft",
+   "Haggling",
+   "Smuggling"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 8,
+   "fitness": 8,
+   "presence": 11,
+   "daring": 10,
+   "insight": 10,
+   "reason": 7
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 2,
+   "medicine": 1,
+   "conn": 3,
+   "security": 1,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phase pistol",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Knows a Shortcut",
+    "text": "When piloting through a region they have travelled before, reduce the Difficulty by 1."
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting tasks to talk their way past inspections, the first bonus d20 is free."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-yridian-information-broker",
+  "name": "Yridian Information Broker",
+  "category": "notable",
+  "group": "Mercenaries and Pirates",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "Sells secrets by the gram and always keeps a copy.",
+  "traits": [
+   "Yridian",
+   "Information Broker"
+  ],
+  "values": [
+   "Everything is for sale, especially the truth"
+  ],
+  "focuses": [
+   "Negotiation",
+   "Rumours",
+   "Computers"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "fitness": 7,
+   "presence": 10,
+   "daring": 8,
+   "insight": 11,
+   "reason": 8
+  },
+  "departments": {
+   "command": 3,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 1,
+   "security": 2,
+   "science": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phase pistol",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Eidetic Memory (species)",
+    "text": "Spend 1 Momentum (and a major action in combat) to attempt an Insight + Science task, Difficulty 0, to recall an event you witnessed. Momentum spent may be used to Obtain Information about that memory."
+   },
+   {
+    "name": "Everything Has a Price",
+    "text": "When a character spends Momentum to Obtain Information from this NPC, each question costs 1 Momentum less (minimum 1) if they also pay something the NPC wants."
+   },
+   {
+    "name": "Familiarity",
+    "text": "When attempting tasks to find out who knows what, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "id": "hm-romulan-warbird-commander",
+  "name": "Romulan Warbird Commander",
+  "category": "major",
+  "group": "Romulan Star Empire",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A patient warbird commander who prefers victories the enemy never sees coming.",
+  "traits": [
+   "Romulan",
+   "Romulan Imperial Fleet",
+   "Commanding Officer"
+  ],
+  "values": [
+   "The Empire endures because we never show our hand",
+   "A trap is only wasted if they see it"
+  ],
+  "focuses": [
+   "Starship Tactics",
+   "Cloaking Technology",
+   "Deception",
+   "Romulan Politics"
+  ],
+  "personalThreat": 8,
+  "protection": 0,
+  "attributes": {
+   "control": 12,
+   "fitness": 9,
+   "presence": 10,
+   "daring": 8,
+   "insight": 9,
+   "reason": 11
+  },
+  "departments": {
+   "command": 5,
+   "engineering": 2,
+   "medicine": 1,
+   "conn": 3,
+   "security": 3,
+   "science": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Paranoia (species)",
+    "text": "When an action scene starts and the gamemaster wants an adversary to act first, that costs them 1 more Threat than usual."
+   },
+   {
+    "name": "Counter-Ploy",
+    "text": "When a player character creates an advantage against this NPC's ship, spend 2 Threat to reveal it was anticipated: the advantage becomes a complication instead."
+   },
+   {
+    "name": "Cloak and Strike",
+    "text": "When this NPC's ship decloaks to attack, the first Attack that round gains 1 bonus Momentum."
+   },
+   {
+    "name": "Bold (X)",
+    "text": "Pick a department. When you attempt a task with it and buy d20s by adding Threat, you may re-roll one d20. Take it once per department. You cannot pick a department for which you have Cautious. (Talent, Core p. 149.)"
+   },
+   {
+    "name": "Proficiency",
+    "text": "When attempting Command tasks to coordinate a ship's crew in combat, the first bonus d20 is free."
+   }
+  ],
+  "notes": "Bold (X): Command."
+ },
+ {
+  "id": "hm-borg-drone",
+  "name": "Borg Drone",
+  "category": "minor",
+  "group": "The Borg Collective",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A cybernetic drone of the Collective: silent, relentless, indifferent until you get in the way.",
+  "traits": [
+   "Human",
+   "Borg Drone",
+   "Cybernetic"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "fitness": 10,
+   "presence": 7,
+   "daring": 8,
+   "insight": 7,
+   "reason": 9
+  },
+  "departments": {
+   "command": 0,
+   "engineering": 2,
+   "medicine": 0,
+   "conn": 1,
+   "security": 2,
+   "science": 1
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Bludgeon",
+    "type": "Melee",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Adaptation",
+    "text": "After a type of energy weapon has hit any drone in this scene twice, spend 2 Threat: drones now ignore Attacks from that weapon type for the rest of the scene."
+   },
+   {
+    "name": "Hive Mind",
+    "text": "Drones cannot be persuaded, intimidated or deceived, and act together: when one assists another, re-roll the assist die."
+   }
+  ],
+  "notes": "Any species can be assimilated; this one was once Human. Assimilation tubules count as the bludgeon."
+ },
+ {
+  "id": "hm-rogue-hologram",
+  "name": "Rogue Hologram",
+  "category": "notable",
+  "group": "Holodeck and Holograms",
+  "page": 0,
+  "homemade": true,
+  "era": "TNG",
+  "blurb": "A holodeck character who has decided the program is real and the crew are the intruders.",
+  "traits": [
+   "Hologram",
+   "Hologram",
+   "Malfunctioning"
+  ],
+  "values": [
+   "This world is real, and you are the ones who don't belong"
+  ],
+  "focuses": [
+   "Period Combat",
+   "Holodeck Systems",
+   "Intimidation"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 8,
+   "fitness": 10,
+   "presence": 11,
+   "daring": 10,
+   "insight": 8,
+   "reason": 7
+  },
+  "departments": {
+   "command": 2,
+   "engineering": 1,
+   "medicine": 0,
+   "conn": 1,
+   "security": 3,
+   "science": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Photonic (species)",
+    "text": "You have 2 Protection. Injuries and fatigue represent holomatrix disruption or emitter damage, and you recover using Engineering, not Medicine. You cannot be present in a scene without holo-emitters. You have no pastime."
+   },
+   {
+    "name": "Holodeck Safeties Off",
+    "text": "While the safeties are off, this NPC's Attacks are Deadly, and it may spend 1 Threat to reshape the scenery into a trait."
+   },
+   {
+    "name": "Photonic Body",
+    "text": "Cannot leave the holodeck or holo-emitter range. Ignores injuries that only hurt living bodies, such as poison or vacuum."
+   }
+  ],
+  "notes": ""
+ }
+]

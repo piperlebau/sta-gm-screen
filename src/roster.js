@@ -149,7 +149,7 @@ function openSheet(c){
   if(isShip(c)) return openShipSheet(c);
   sheetChar = c;
   showDrawer(c.name, '<p class="meta">'+KIND[c.kind]+'</p>'+statBlockHtml(c)+(c.notes?'<h3>Notes</h3><p>'+esc(c.notes)+'</p>':'') +
-    '<div class="trkBtns"><button class="btn pri" data-s="edit">Edit</button><button class="btn" data-s="copy">Duplicate</button><button class="btn" data-s="remove">Remove from roster</button></div>',
+    '<div class="trkBtns"><button class="btn pri" data-s="edit">Edit</button><button class="btn" data-s="copy">Duplicate</button>'+(isCrew(c) ? '' : '<button class="btn" data-s="lib">Save to My NPCs</button>')+'<button class="btn" data-s="remove">Remove from roster</button></div>',
     c.page ? "Core Rulebook, page " + c.page : "");
 }
 function fromNpc(n, name){
@@ -160,7 +160,8 @@ function fromNpc(n, name){
 function openNpc(e){
   showDrawer(e.title, '<p class="meta">'+esc(e.group)+', <strong>'+esc(e.cost||"")+'</strong></p><p>'+esc(e.summary)+'</p>'+statBlockHtml(e.npc) +
     '<div class="addRow"><label for="npcCount">How many</label><input id="npcCount" type="number" inputmode="numeric" value="'+(typeof npcPickCount !== "undefined" && npcPickCount ? npcPickCount : 1)+'" min="1" max="8"><button class="btn pri" data-s="add" data-npc="'+esc(e.id)+'">Add to roster</button></div><p class="sub" id="addMsg" aria-live="polite"></p>',
-    "Core Rulebook, page " + e.page);
+    e.page ? "Core Rulebook, page " + e.page : e.lib ? "My NPC library, saved on this device" : "Homemade, built with the Core NPC rules (pp. 348 to 350); not from a book");
+  if(e.lib) $("#dbody").insertAdjacentHTML("beforeend", '<div class="trkBtns"><button class="btn" data-s="libdel" data-lib="'+esc(e.npc.id)+'">Remove from My NPCs</button></div><p class="sub">To change it, add it to the roster, edit it there, then save it again with the same name.</p>');
 }
 $("#dbody").addEventListener("click", ev => {
   const b = ev.target.closest("[data-s]"); if(!b) return; const a = b.dataset.s;
@@ -171,10 +172,12 @@ $("#dbody").addEventListener("click", ev => {
     save(); renderRoster(); $("#addMsg").textContent = "Added " + n + " to the roster.";
     return;
   }
+  if(a === "libdel"){ if(b.dataset.sure){ libRemove(b.dataset.lib); closeDetail(); } else { b.dataset.sure = "1"; b.textContent = "Tap again to remove"; } return; }
   if(a === "addship"){ const e = byId[b.dataset.ship]; if(!e) return; const have = state.chars.filter(c => c.src === e.ship.id).length; state.chars.push(fromShip(e.ship, have ? e.title + " " + (have + 1) : e.title, $("#shipSide").value)); save(); renderRoster(); $("#addMsg").textContent = "Added to the roster."; return; }
   const c = sheetChar; if(!c) return;
   if(a === "editship"){ closeDetail(); return editShip(c); }
   if(a === "edit"){ closeDetail(); editChar(c); }
+  else if(a === "lib"){ b.textContent = libSaveChar(c); b.disabled = true; }
   else if(a === "copy"){ const d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.name = c.name + " copy"; d.sceneId = cur().id; state.chars.push(d); save(); renderRoster(); closeDetail(); }
   else if(a === "remove"){
     if(b.dataset.sure){ state.chars = state.chars.filter(x => x !== c); sheetChar = null; save(); renderRoster(); closeDetail(); }
