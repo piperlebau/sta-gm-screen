@@ -1,6 +1,6 @@
 // ---- roster
 const KIND = {pc:"Player character", support:"Supporting character", minor:"Minor NPC", notable:"Notable NPC", major:"Major NPC", creature:"Creature", ship:"Starship"};
-const ATTR = ["control","daring","fitness","insight","presence","reason"], DEPT = ["command","conn","engineering","medicine","science","security"];
+const ATTR = ["control","fitness","presence","daring","insight","reason"], DEPT = ["command","engineering","medicine","conn","security","science"]; // the official sheet's order, read row by row
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const isCrew = c => c.kind === "pc" || c.kind === "support";
 const usesStress = c => isCrew(c) && c.stressMax > 0;

@@ -320,7 +320,7 @@ const VIEWS = {
     return '<h2>'+esc(ch.name)+'</h2><p class="ok">Done. Attributes total '+r.totA+', departments '+r.totD+', all within the limits.</p>' + sheetBox(r) +
       '<p>Talents: '+ch.talents.map(esc).join(", ")+'.</p>' + (ch.role ? '<p>Role: '+esc(ch.role)+'.</p>' : '') + (ch.rank ? '<p>Rank: '+esc(ch.rank)+'.</p>' : '') +
       '<p class="sub">Equipment: '+LP.equipment.all.map(esc).join("; ")+'. '+esc(LP.equipment.sidearm)+' '+pg(LP.equipment.page)+'</p>' +
-      '<h3>Official character sheet</h3><p class="sub">Fill your character into the sheet from your own Core Rulebook (p. 371), then save or print it.</p><div class="row"><button class="btn" data-act="sheet">Show on the official sheet</button></div>' +
+      '<h3>Character sheet</h3><p class="sub">Print a one-page character record, or fill the official sheet from your own Core Rulebook (p. 371).</p><div class="row"><button class="btn" data-act="record">Print character record</button><button class="btn" data-act="sheet">Show on the official sheet</button></div>' +
       '<h3>Take it to the table</h3><div class="row"><button class="btn pri" data-act="file">Save character file</button><button class="btn" data-act="code">Copy character code</button>'+(navigator.share ? '<button class="btn" data-act="share">Share</button>' : '')+'</div>' +
       '<p class="sub">At the table, open the player page and tap <b>Load my character</b>. Pick the file or paste the code, and the GM approves it.</p><p id="outMsg" class="sub" aria-live="polite"></p>' +
       '<div class="row"><button class="btn" data-act="reset">Start a new character</button></div>';
@@ -418,6 +418,7 @@ document.addEventListener("click", ev => {
   if(t.dataset.act){ const a = t.dataset.act;
     if(a === "reset"){ if(t.dataset.sure){ d = blank(); go("species"); } else { t.dataset.sure = "1"; t.textContent = "Tap again to clear this character"; } return; }
     if(a === "sheet") return officialSheet();
+    if(a === "record") return printRecord();
     if(a === "printSheet") return printSheet();
     if(a === "clearMoveA"){ d.fin.moveA = []; return render(); } if(a === "clearMoveD"){ d.fin.moveD = []; return render(); }
     const ch = sheetOut(derive()), code = toCode(ch), name = (ch.name || "character").replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-") || "character";
@@ -502,7 +503,7 @@ async function findSheetPage(doc){
 }
 async function officialSheet(){
   const r = derive(), blob = await bookGet("core");
-  if(!blob) return dlg('<h2>Official character sheet</h2><p>The sheet is printed in the Core Rulebook (p. '+SHEET.printed+'). Add your own copy under <b>My rulebooks</b>, then tap this again: the builder fills your character into the sheet from your copy.</p>');
+  if(!blob) return dlg('<h2>Official character sheet</h2><p>The sheet is printed in the Core Rulebook (p. '+SHEET.printed+'). Add your own copy under <b>My rulebooks</b>, then tap this again: the builder fills your character into the sheet from your copy.</p><p>No rulebook on this device? <button class="lnk" data-act="record">Print the character record instead</button>.</p>');
   dlg('<h2>Official character sheet</h2><p class="sub" id="shMsg" aria-live="polite">Drawing the sheet from your Core Rulebook…</p><div id="shOut"></div>');
   try {
     const L = await pdfLib(); docs.core = docs.core || await L.getDocument({data: await blob.arrayBuffer()}).promise;
@@ -535,4 +536,39 @@ function printSheet(){
   const src = $("#shImg") && $("#shImg").src; if(!src) return;
   const w = open("", "_blank"); if(!w){ $("#shMsg").textContent = "Your browser blocked the print window. Use Save as image and print that."; return; }
   w.document.write('<!DOCTYPE html><title>Character sheet</title><style>@page{size:letter;margin:0}body{margin:0}img{width:100%;display:block}</style><img src="'+src+'" onload="setTimeout(()=>print(),100)">'); w.document.close();
+}
+
+// ---- our own printable character record (no official artwork): same information, this app's design language
+function recordHtml(r){
+  const S = sheetLines(r), ch = S.ch, box = n => Array.from({length: n}, () => '<i></i>').join("");
+  const stat = (k, v, cls) => '<div class="st '+cls+'"><span>'+cap(k)+'</span><b>'+v+'</b></div>';
+  const L = (t, v) => '<div class="f"><span>'+esc(t)+'</span><p>'+esc(v || "")+'</p></div>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>'+esc(ch.name)+': character record</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600&family=Public+Sans:wght@400;500;600;700&display=swap"><style>' +
+    '@page{size:letter;margin:.45in}*{box-sizing:border-box}body{margin:0;color:#14233F;font:10px/1.35 "Public Sans",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    'h1{font:600 30px/1 Antonio,"Arial Narrow",sans-serif;margin:0}h2{font:600 13px/1 Antonio,"Arial Narrow",sans-serif;letter-spacing:.04em;margin:0 0 6px;padding:4px 8px;border-radius:0 10px 10px 0;color:#14233F}' +
+    '.a{background:#F2A65A}.s{background:#7FC4EA}.l{background:#B9A5E8}.wrap{max-width:7.6in;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14233F;padding-bottom:6px;margin-bottom:10px}' +
+    '.sub{color:#4B5A77;font-size:9px}.grid{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:2fr 1fr 1.4fr 1.4fr}' +
+    '.f{border:1px solid #9AA6BD;border-radius:6px;padding:4px 7px;min-height:34px}.f span{display:block;font:600 8px/1.2 "Public Sans",Arial;letter-spacing:.06em;color:#4B5A77;text-transform:uppercase}.f p{margin:2px 0 0;font-size:11px;font-weight:600}' +
+    '.sec{margin-top:10px}.st{display:flex;justify-content:space-between;align-items:center;border:1px solid #9AA6BD;border-radius:6px;padding:5px 9px}.st span{font-weight:600}.st b{font:600 22px/1 Antonio,"Arial Narrow",sans-serif}' +
+    '.track{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.track i{width:15px;height:15px;border:1.5px solid #14233F;border-radius:3px;display:inline-block}' +
+    'ul{margin:2px 0 0;padding-left:15px}li{margin:1px 0}.tal b{display:block;font-size:10.5px}.tal p{margin:0 0 5px}.lp p{margin:0 0 4px}.lp b{font-weight:700}.foot{margin-top:10px;color:#4B5A77;font-size:8px}' +
+    '@media screen{body{background:#E8ECF4;padding:16px}.wrap{background:#fff;padding:.45in;box-shadow:0 2px 12px rgba(0,0,0,.2)}}</style></head><body><div class="wrap">' +
+    '<div class="top"><div><div class="sub">Star Trek Adventures 2e: character record</div><h1>'+esc(ch.name)+'</h1></div><div class="sub" style="text-align:right">'+esc([ch.pronouns, ch.species].filter(Boolean).join(" · "))+'</div></div>' +
+    '<div class="grid g4">'+L("Rank", ch.rank)+L("Pronouns", ch.pronouns)+L("Role", ch.role)+L("Assignment", "")+'</div>' +
+    '<div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">'+L("Species and traits", S.line.species)+L("Reputation", "")+'</div>' +
+    '<div class="grid g2 sec"><div><h2 class="a">Attributes</h2><div class="grid g3">'+A.map(k => stat(k, r.at[k], "")).join("")+'</div></div><div><h2 class="s">Departments</h2><div class="grid g3">'+D.map(k => stat(k, r.dp[k], "")).join("")+'</div></div></div>' +
+    '<div class="grid g2 sec"><div class="f"><span>Stress (maximum '+r.stress+')</span><div class="track">'+box(r.stress)+'</div></div><div class="grid g2"><div class="f"><span>Determination (up to 3)</span><div class="track">'+box(3)+'</div></div><div class="f"><span>Resistance</span><p></p></div></div></div>' +
+    '<div class="grid g2 sec"><div><h2 class="l">Values</h2><ul>'+ch.values.map(v => '<li>'+esc(v)+'</li>').join("")+Array.from({length: Math.max(0, 4 - ch.values.length)}, () => '<li>&nbsp;</li>').join("")+'</ul>' +
+      '<h2 class="l" style="margin-top:8px">Focuses</h2><ul style="columns:2">'+ch.focuses.map(v => '<li>'+esc(v)+'</li>').join("")+'</ul>' +
+      '<h2 class="l" style="margin-top:8px">Species ability</h2><p>'+esc(S.block.ability)+'</p>' + (S.block.special ? '<h2 class="l" style="margin-top:8px">Role benefit</h2><p>'+esc(S.block.special.replace(/^Role benefit \([^)]*\): /, ""))+'</p>' : '') + '</div>' +
+      '<div><h2 class="a">Talents</h2><div class="tal">'+S.tal.map(t => '<b>'+esc(t.name)+'</b><p>'+esc(t.text)+'</p>').join("")+'</div></div></div>' +
+    '<div class="grid g2 sec"><div><h2 class="s">Lifepath</h2><div class="lp">'+[["Environment", S.block.env], ["Upbringing", S.block.upb], ["Career path", S.block.car], ["Experience", S.block.exp], ["Career event 1", S.block.ev1], ["Career event 2", S.block.ev2]].map(([k, v]) => '<p><b>'+k+':</b> '+esc(v)+'</p>').join("")+'</div></div>' +
+      '<div><h2 class="s">Equipment</h2><p>'+esc(S.block.equip)+'</p><div class="f" style="min-height:60px;margin-top:6px"><span>Attacks</span></div><div class="f" style="margin-top:6px"><span>Pastime</span><p>'+esc(ch.pastime)+'</p></div></div></div>' +
+    '<div class="f sec" style="min-height:70px"><span>Notes</span><p style="font-weight:400;white-space:pre-line">'+esc(d.fin.notes || "")+'</p></div>' +
+    '<p class="foot">Made with the Lifepath character builder. Rules summaries are our own words; see the Core Rulebook for the full rules.</p></div></body></html>';
+}
+function printRecord(){
+  const r = derive(), w = open("", "_blank");
+  if(!w) return dlg('<h2>Character record</h2><p>Your browser blocked the new window. Allow pop-ups for this page, then try again.</p>');
+  w.document.write(recordHtml(r).replace('</body>', '<script>document.fonts && document.fonts.ready.then(() => setTimeout(() => print(), 300)); setTimeout(() => print(), 2500);<\/script></body>')); w.document.close();
 }

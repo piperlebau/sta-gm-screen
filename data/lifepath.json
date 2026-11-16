@@ -2,19 +2,19 @@
  "source": "Star Trek Adventures 2e Core Rulebook, chapter 4 (pp. 97 to 141). Descriptions and example values are our own words; numbers are as printed.",
  "attributes": [
   "control",
-  "daring",
   "fitness",
-  "insight",
   "presence",
+  "daring",
+  "insight",
   "reason"
  ],
  "departments": [
   "command",
-  "conn",
   "engineering",
   "medicine",
-  "science",
-  "security"
+  "conn",
+  "security",
+  "science"
  ],
  "environments": [
   {

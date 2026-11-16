@@ -1,7 +1,7 @@
 // ---- player view (served by the local table server to everyone except the GM's computer)
 const state = {chars: [], scenes: [], notes: ""}, KIND = {}, sceneLabel = () => "";
 function askDlg(){} function openNotes(){} function showPdf(){} function openSheet(){}
-const ATTR = ["control","daring","fitness","insight","presence","reason"], DEPT = ["command","conn","engineering","medicine","science","security"];
+const ATTR = ["control","fitness","presence","daring","insight","reason"], DEPT = ["command","engineering","medicine","conn","security","science"]; // the official sheet's order, read row by row
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), list = v => (v || []).filter(Boolean);
 const d20 = () => { try { const a = new Uint32Array(1); let v; do { crypto.getRandomValues(a); v = a[0]; } while(v >= 4294967280); return v % 20 + 1; } catch(e) { return Math.floor(Math.random()*20) + 1; } };
 const BUY = [0, 1, 3, 6], scoreDie = (v, target, dept, focus) => v <= target ? ((v === 1 || (focus && v <= dept)) ? 2 : 1) : 0;
