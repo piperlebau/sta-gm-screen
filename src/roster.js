@@ -52,7 +52,7 @@ function cardHtml(c){
     '<div class="chips">'+(c.defeated?'<span class="chip bad">Defeated</span>':'')+(fat?'<span class="chip bad">Fatigued</span>':'')+(c.kind==="notable"&&c.avoided?'<span class="chip">Avoid used this scene</span>':'') +
     c.injuries.map((j,i) => '<button class="chip bad" data-c="inj'+i+'" aria-label="Remove injury '+esc(j.name)+'">'+esc(j.name)+' ('+esc(j.type)+' '+esc(j.sev)+') ×</button>').join("")+'</div>' +
     (list(c.special).length ? '<div class="chips abil">'+c.special.map((x,i) => '<button class="chip ab" data-c="ab'+i+'" title="'+esc(x.text || "")+'">'+esc(x.name)+'</button>').join("")+'</div>' : '') +
-    '<div class="cardBtns">'+(local && c.kind === "pc" ? '<button class="btn pri" data-c="call">Call for a roll</button>' : '')+'<button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Take a hit</button>'+(c.kind === "pc" ? '<button class="btn" data-c="value">Use a value</button>' : '')+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+(c.defeated?'<button class="btn" data-c="revive">Back up</button>':'')+'</div></div>';
+    '<div class="cardBtns">'+(local && c.kind === "pc" ? '<button class="btn pri" data-c="call">Call for a roll</button>' : '')+'<button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Take a hit</button>'+(c.kind === "pc" ? '<button class="btn" data-c="value">Use a value</button>' : '')+(c.kind === "support" ? '<button class="btn" data-c="back">Bring back</button>' : '')+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+(c.defeated?'<button class="btn" data-c="revive">Back up</button>':'')+'</div></div>';
 }
 function renderRoster(){
   const here = state.chars.filter(c => c.sceneId === cur().id), away = state.chars.filter(c => c.sceneId !== cur().id);
@@ -74,6 +74,7 @@ function renderRoster(){
   if(a === "hit") return hitDlg(c);
   if(a === "call") return callRoll(c);
   if(a === "value") return valueDlg(c);
+  if(a === "back") return backDlg(c);
   if(a === "attack") return attackDlg(c);
   if(a === "roll") return openRoll(c);
   if(a === "move") return moveDlg(c);
@@ -212,13 +213,14 @@ function editChar(c, kind){
     });
 }
 $("#addChar").onclick = () => {
-  openDlg("Add to roster", '<label for="aKind">What are you adding?</label><select id="aKind"><option value="pc">Player character</option><option value="support">Supporting character</option><option value="file">Player character from a builder file or code</option><option value="book">NPC or starship from the rulebook</option><option value="ship">Custom starship</option><option value="gen">Generate an NPC from a description</option><option value="minor">Custom Minor NPC</option><option value="notable">Custom Notable NPC</option><option value="major">Custom Major NPC</option></select><p class="sub">Rulebook NPCs open the NPC list. Pick one and choose Add to roster.</p>',
+  openDlg("Add to roster", '<label for="aKind">What are you adding?</label><select id="aKind"><option value="pc">Player character</option><option value="supwiz">Supporting character, step by step</option><option value="support">Supporting character, quick form</option><option value="file">Player character from a builder file or code</option><option value="book">NPC or starship from the rulebook</option><option value="ship">Custom starship</option><option value="gen">Generate an NPC from a description</option><option value="minor">Custom Minor NPC</option><option value="notable">Custom Notable NPC</option><option value="major">Custom Major NPC</option></select><p class="sub">Rulebook NPCs open the NPC list. Pick one and choose Add to roster.</p>',
     "Continue", () => {
       const k = $("#aKind").value;
       if(k === "book") openNpcPicker();
       else if(k === "ship") setTimeout(() => editShip(null), 0);
       else if(k === "gen") setTimeout(genDlg, 0);
       else if(k === "file") setTimeout(importCharDlg, 0);
+      else if(k === "supwiz") setTimeout(supDlg, 0);
       else setTimeout(() => editChar(null, k), 0);
     });
 };

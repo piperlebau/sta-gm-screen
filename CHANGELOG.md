@@ -9,6 +9,14 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-16 Supporting characters, step by step (Claude Opus 5.5)
+- Owner asked for a secondary-character tool on the GM screen, since players make them as a group. New src/support.js, from Core pp. 144 to 147 (rules in our own words):
+  - Add to roster has "Supporting character, step by step" (the old form stays as "quick form"). Five steps: purpose (department, role trait with suggestions, optional supervisory), species and attributes (10, 9, 9, 8, 8, 7, or 10, 10, 9, 9, 8, 8 supervisory, placed with pickers plus species bonuses including choices), departments (4, 3, 2, 2, 1, 1, or 4, 4, 3, 2, 2, 1; highest must match the purpose), focuses (3, or 4), finishing (name, rank no higher than lieutenant, a value for supervisory, notes). Supporting characters start with no values and no Stress; supervisory ones get one value, 1 Determination and Stress equal to Fitness.
+  - "Bring back" on supporting character cards: one improvement per return (value up to 4, focus up to 3, talent up to 4, +1 attribute once, +1 department once); Stress follows values (half Fitness rounded up with one, Fitness with two or more); options already used up are hidden.
+  - Crew Support counter (state.crewSupport): set the limit (defaults to a crew ship's Crew Support if known), each new or returning character spends 1 (2 supervisory), warns when over, "New adventure" resets.
+- Fixed on the way: a helper name clashed with play.js and stopped the page loading; renamed.
+- Tested: feature_test walks the whole tool (species picks, rating placement, highest-department rule, rank limit, no values/Stress, Crew Support), two Bring backs (value gives Stress 5 from Fitness 9; one-time options disappear), supervisory text, New adventure. All suites pass.
+
 ## 2026-11-16 Official sheet order; printable character record (Claude Opus 5.5)
 - Changed: ATTR and DEPT (roster.js, player.js) and the builder's lifepath.json now follow the official sheet, read row by row: Control, Fitness, Presence / Daring, Insight, Reason and Command, Engineering, Medicine / Conn, Security, Science. Every grid, picker and dropdown follows. Data is keyed by name, so saved campaigns are unaffected.
 - Added: builder "Print character record", an original one-page letter sheet in this app's own design (navy on white, apricot/sky/lilac section strips, Antonio headings). It has the same information as the official sheet: rank, pronouns, role, species and traits, attributes, departments, a Stress track sized to the character, Determination, values, focuses, species ability, role benefit, talents with text, the Lifepath summary, equipment, and blank attacks, assignment, reputation and resistance boxes. It uses no official artwork, layout or logos. It opens in a new window and prints (or saves as PDF from the print dialog). The official-sheet dialog offers it when no rulebook is on the device.
