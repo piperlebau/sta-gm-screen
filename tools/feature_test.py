@@ -132,7 +132,7 @@ async def main():
         # homemade TNG NPCs and My NPCs library
         pg, errs = await fresh(b)
         hm = await pg.evaluate("DATA.filter(e => e.homemade).length")
-        check("55 homemade NPCs in the NPC list", hm == 55, hm)
+        check("101 homemade NPCs in the NPC list", hm == 101, hm)
         await pg.evaluate("openNpc(byId['npc-hm-orion-syndicate-boss'])"); await pg.wait_for_timeout(200)
         check("homemade NPCs are labeled as not from a book", "not from a book" in await pg.inner_text("#detail") and "homemade" in await pg.inner_text("#detail"))
         await pg.click('[data-s="add"]'); await pg.wait_for_timeout(200); await pg.evaluate("closeDetail && closeDetail()")
@@ -167,6 +167,14 @@ async def main():
         n = await pg.evaluate("document.querySelectorAll('#cols .row[data-id]').length"); check("filters combine across rows (book creatures = 8)", n == 8, n)
         await pg.click('.npcBar [data-nfclear]'); await pg.wait_for_timeout(200)
         check("clear filters", await pg.evaluate("Object.keys(npcF).length === 0"))
+        await pg.click('.npcBar [data-nf="who"][data-v="Named character"]'); await pg.wait_for_timeout(200)
+        named = await pg.evaluate("[...document.querySelectorAll('#cols .row[data-id]')].map(r => byId[r.dataset.id].title)")
+        check("Who filter shows the 29 named TNG characters", len(named) == 29 and "Commander Tomalak" in named and "Guinan" in named, len(named))
+        await pg.evaluate("openNpc(byId['npc-hm3-gul-madred'])"); sb = await pg.inner_text("#detail")
+        check("named NPC credits Memory Alpha and is marked homemade", "Facts from Memory Alpha" in sb and "Master Interrogator" in sb and "homemade" in sb.lower(), sb[:160])
+        await pg.evaluate("closeDetail()")
+        check("new species in the NPC maker", await pg.evaluate("['Satarran','Lysian','Borg'].every(n => GEN_EXTRA_SPECIES.some(x => x[0] === n))"))
+        await pg.click('.npcBar [data-nfclear]'); await pg.wait_for_timeout(200)
         await pg.evaluate("openNpc(byId['npc-starfleet-officer'])"); await pg.fill("#npcTagIn", "ambush, Act 1"); await pg.click('[data-t="save"]'); await pg.wait_for_timeout(200)
         check("save your own tags on a book NPC", "Saved 2 tags" in await pg.inner_text("#tagMsg"))
         await pg.evaluate("closeDetail()"); await pg.click(".npcBar summary") if not await pg.evaluate("document.querySelector('.npcBar details').open") else None

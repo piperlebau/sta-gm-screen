@@ -9,6 +9,17 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-18 46 TNG NPCs from Memory Alpha: 29 named characters, 17 generic, 20 species (Claude Opus 5.5)
+- Owner asked for more NPCs of notable TNG species drawn from Memory Alpha, generic and named, about 20 species.
+- Read with the built-in browser: species pages (Satarran, Lysian, Children of Tama, Zakdorn, Ktarian, Benzite, El-Aurian, Gatherers, Talarian Republic and the earlier ones) and 29 character pages (role, rank, affiliation, key facts). Everything written in our own words; every NPC notes "Facts from Memory Alpha; stats are homemade."
+- tools/make_tng_npcs.js builds data/npcs_homemade3.json with the NPC maker plus hand-made attribute order, values, focuses, special rules (Core rule types, or labelled homemade) and weapons, then checks the Core recipe for every NPC.
+- Named (29): Tomalak, Sela, Duras, Lursa, B'Etor, Gul Madred, Gul Macet, DaiMon Bok, the Borg Queen, Hugh, Lore, Tolian Soran, Guinan, Lwaxana Troi, Tam Elbrun, Captain Dathon, Sirna Kolrami, Etana Jol, Mordock, Captain Endar, Sovereign Marouk, Yuta, Brull, Roga Danar, Prime Minister Nayrok, Mirasta Yale, Minister Krola, Ru'afo, and the Satarran posing as "Commander MacDuff". Ten are Major.
+- Generic (17): Romulan subcommander, Ferengi marauder crew (homemade energy whip), Betazoid attaché, Tamarian crew member, Zakdorn analyst, Ktarian agent, Benzite ensign, Talarian militia warrior, Sheliak director and envoy, Gatherer raider, Angosian veteran, Malcorian security officer, Son'a officer and soldier, Lysian soldier and Central Command officer.
+- NPC maker: new homemade species Satarran, Lysian and Borg (drones now use Borg rather than Liberated Borg); hand-made characters can set attribute order, values, focuses, rules, weapons and traits.
+- NPC list: a "Who" filter row (Named character / Generic); named NPCs are labelled "named character".
+- Fixed: the NPC drawer never showed an NPC's notes, which hid homemade-species notes and keyword notes; it does now.
+- Tested: 101 homemade NPCs, Who filter finds the 29 named, Gul Madred's sheet shows his rule and the Memory Alpha credit, new maker species present. All suites pass.
+
 ## 2026-11-18 TNG-era species filter; the 28 homemade species checked against Memory Alpha (Claude Opus 5.5)
 - Owner asked for items 9 (TNG era only) and 2 of the Memory Alpha list, read through the built-in browser (memory-alpha.fandom.com allowed in its settings).
 - data/species_era.json: for each of the 74 book species, the series and films it is seen or mentioned in, read from Memory Alpha's own API (tools/ma_species_era.js) and hand-checked. tng = The Next Generation, Deep Space Nine, Voyager or the four TNG films (45 species); after = Lower Decks or Prodigy, 2380-2385 (13); other (16). Hand corrections, noted in the file: Saurian's Deep Space Nine citation is only Saurian brandy; the Kzinti's First Contact and Voyager citations are background notes; QuchHa' appear in Deep Space Nine only as history; Horta and Deltan appear only on screens; Liberated Borg includes TNG's Hugh. build.py stops if a book species has no entry.

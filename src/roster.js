@@ -158,7 +158,7 @@ function fromNpc(n, name){
     focuses: list(n.focuses).slice(), values: list(n.values).slice(), traits: list(n.traits).slice(), attacks: list(n.attacks).slice(), special: list(n.special).slice(), escalation_options: list(n.escalation_options).slice(), notes: "", page: n.page || 0};
 }
 function openNpc(e){
-  showDrawer(e.title, '<p class="meta">'+esc(e.group)+', <strong>'+esc(e.cost||"")+'</strong></p><p>'+esc(e.summary)+'</p>'+statBlockHtml(e.npc) +
+  showDrawer(e.title, '<p class="meta">'+esc(e.group)+', <strong>'+esc(e.cost||"")+'</strong></p><p>'+esc(e.summary)+'</p>'+statBlockHtml(e.npc) + (e.npc && e.npc.notes ? '<p class="sub">'+esc(e.npc.notes)+'</p>' : '') +
     '<div class="addRow"><label for="npcCount">How many</label><input id="npcCount" type="number" inputmode="numeric" value="'+(typeof npcPickCount !== "undefined" && npcPickCount ? npcPickCount : 1)+'" min="1" max="8"><button class="btn pri" data-s="add" data-npc="'+esc(e.id)+'">Add to roster</button></div><p class="sub" id="addMsg" aria-live="polite"></p>',
     e.page ? "Core Rulebook, page " + e.page : e.lib ? "My NPC library, saved on this device" : e.npc.creature ? "Homemade, built with the Core creature rules (pp. 350 to 352); not from a book" : "Homemade, built with the Core NPC rules (pp. 348 to 350); not from a book");
   if(typeof tagEditorHtml === "function") $("#dbody").insertAdjacentHTML("beforeend", tagEditorHtml(e));

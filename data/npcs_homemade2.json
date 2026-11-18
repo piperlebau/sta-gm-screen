@@ -77,6 +77,7 @@
    }
   ],
   "notes": "Made from keywords: brawler.",
+  "named": false,
   "tags": [
    "Klingon",
    "Soldier",
@@ -182,6 +183,7 @@
    }
   ],
   "notes": "Made from keywords: veteran, blade, leader.",
+  "named": false,
   "tags": [
    "Klingon",
    "Commander",
@@ -264,6 +266,7 @@
    }
   ],
   "notes": "Made from keywords: interrogator, liar.",
+  "named": false,
   "tags": [
    "Romulan",
    "Spy",
@@ -335,6 +338,7 @@
    }
   ],
   "notes": "",
+  "named": false,
   "tags": [
    "Cardassian",
    "Engineer",
@@ -417,6 +421,7 @@
    }
   ],
   "notes": "Made from keywords: tactics, armored.",
+  "named": false,
   "tags": [
    "Cardassian",
    "Soldier",
@@ -488,6 +493,7 @@
    }
   ],
   "notes": "",
+  "named": false,
   "tags": [
    "Ferengi",
    "Trader",
@@ -570,6 +576,7 @@
    }
   ],
   "notes": "Made from keywords: smuggler, liar.",
+  "named": false,
   "tags": [
    "Ferengi",
    "Trader",
@@ -658,6 +665,7 @@
    }
   ],
   "notes": "Made from keywords: veteran.",
+  "named": false,
   "tags": [
    "Jem'Hadar",
    "Soldier",
@@ -753,6 +761,7 @@
    }
   ],
   "notes": "Made from keywords: liar, diplomat.",
+  "named": false,
   "tags": [
    "Vorta",
    "Diplomat",
@@ -822,6 +831,7 @@
    }
   ],
   "notes": "Made from keywords: devout, counsel.",
+  "named": false,
   "tags": [
    "Bajoran",
    "Spiritual leader"
@@ -888,6 +898,7 @@
    }
   ],
   "notes": "",
+  "named": false,
   "tags": [
    "Bajoran",
    "Security",
@@ -971,6 +982,7 @@
    }
   ],
   "notes": "Made from keywords: counselor, telepath.",
+  "named": false,
   "tags": [
    "Betazoid",
    "Medic",
@@ -1038,6 +1050,7 @@
    }
   ],
   "notes": "",
+  "named": false,
   "tags": [
    "Vulcan",
    "Scientist",
@@ -1109,6 +1122,7 @@
    }
   ],
   "notes": "Made from keywords: pilot.",
+  "named": false,
   "tags": [
    "Human",
    "Pilot",
@@ -1198,6 +1212,7 @@
    }
   ],
   "notes": "Made from keywords: leader, diplomat, tactics.",
+  "named": false,
   "tags": [
    "Human",
    "Commander",
@@ -1274,6 +1289,7 @@
    }
   ],
   "notes": "Made from keywords: explosives.",
+  "named": false,
   "tags": [
    "Bajoran",
    "Engineer",
@@ -1374,6 +1390,7 @@
    }
   ],
   "notes": "Made from keywords: assassin, blade.",
+  "named": false,
   "tags": [
    "Orion",
    "Spy",
@@ -1464,6 +1481,7 @@
    }
   ],
   "notes": "Made from keywords: tactics, armored.",
+  "named": false,
   "tags": [
    "Breen",
    "Commander",
@@ -1544,6 +1562,7 @@
    }
   ],
   "notes": "Kazon: Delta Quadrant warriors split into rival sects; young males must prove themselves to earn a name. No 2e stats are published, so +1 to daring, fitness, presence is our guess. Seen in Voyager (Memory Alpha). Made from keywords: brawler.",
+  "named": false,
   "tags": [
    "Kazon",
    "Rogue"
@@ -1638,6 +1657,7 @@
    }
   ],
   "notes": "Hirogen: Huge Delta Quadrant hunters with sharp senses; their whole culture centres on the hunt. No 2e stats are published, so +1 to daring, fitness, insight is our guess. Seen in Voyager (Memory Alpha). Made from keywords: hunter, armored, rifle.",
+  "named": false,
   "tags": [
    "Hirogen",
    "Security"
@@ -1704,6 +1724,7 @@
    }
   ],
   "notes": "Vidiian: Ravaged by the Phage for two thousand years, they harvest organs from other species to survive. No 2e stats are published, so +1 to control, insight, reason is our guess. Seen in Voyager (Memory Alpha).",
+  "named": false,
   "tags": [
    "Vidiian",
    "Medic"
@@ -1783,6 +1804,7 @@
    }
   ],
   "notes": "Gorn: Cold-blooded reptilians, about two metres tall and far stronger than most humanoids. No 2e stats are published, so +1 to fitness, daring, presence is our guess. Seen in Lower Decks and earlier series (Memory Alpha). Made from keywords: brawler.",
+  "named": false,
   "tags": [
    "Gorn",
    "Soldier",
@@ -1850,6 +1872,7 @@
    }
   ],
   "notes": "Tholian: Crystalline non-humanoids who prize punctuality and accuracy and fiercely guard their borders. No 2e stats are published, so +1 to control, reason, fitness is our guess. Seen in earlier series; mentioned in The Next Generation and Deep Space Nine (Memory Alpha).",
+  "named": false,
   "tags": [
    "Tholian",
    "Diplomat"
@@ -1929,6 +1952,7 @@
    }
   ],
   "notes": "Lissepian: Traders known for always paying their bills, often go-betweens for the Cardassians. No 2e stats are published, so +1 to presence, insight, control is our guess. Seen in Deep Space Nine (Memory Alpha). Made from keywords: smuggler, pilot.",
+  "named": false,
   "tags": [
    "Lissepian",
    "Rogue"

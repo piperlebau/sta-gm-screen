@@ -44,6 +44,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/npcgen.js`, `src/tags.js`, `tools/make_more_npcs.js`, `data/npcs_homemade2.json` | NPC maker (pure genNpc plus dialog), NPC tags and filters, 34 maker-built homemade NPCs (rebuild with `node tools/make_more_npcs.js`) |
 | `src/sheetview.js` | Readable crew sheet, shared by the GM page and the phone page |
 | `data/species_era.json`, `tools/ma_species_era.js` | Where each book species is seen on screen (Memory Alpha, via the built-in browser); drives the builder's and maker's TNG-era grouping. The shell can't reach Memory Alpha: re-run the JS in a Memory Alpha tab |
+| `tools/make_tng_npcs.js`, `data/npcs_homemade3.json` | 46 TNG NPCs (29 named) built from Memory Alpha facts; rebuild with `node tools/make_tng_npcs.js` |
 | `src/boot.js` | Startup, Claude `db` sync, local-server mode, player actions |
 | `src/player.js` | Player page app (separate build target) |
 | `data/*.json` | Rule entries, NPCs, ships, species, talents |

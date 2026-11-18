@@ -1,6 +1,6 @@
 // ---- NPC tags and filters (GM only). Automatic tags from each NPC, plus your own tags on any NPC (kept on this device; library NPCs carry theirs in the export file).
 const TAGKEY = "sta.npcTags", NFKEY = "sta.npcFilter";
-const NF_DIMS = [["type", "Type"], ["source", "Source"], ["group", "Group"], ["species", "Species"], ["role", "Job"], ["tag", "Your tags"]];
+const NF_DIMS = [["type", "Type"], ["who", "Who"], ["source", "Source"], ["group", "Group"], ["species", "Species"], ["role", "Job"], ["tag", "Your tags"]];
 const NF_ROLES = [["Security", /security|guard|enforcer|soldier|warrior|uhlan|bekk|centurion|thug|mercenar|militia|drone/i], ["Medical", /medic|doctor|healer|nurse/i], ["Engineering", /engineer|mechanic|technician/i],
   ["Science", /scien|research|scholar|archaeolog/i], ["Command", /command|captain|gul|daimon|admiral|general|leader|boss|first|officer\b|overseer|legate/i], ["Pilot", /pilot|helm|conn\b/i],
   ["Diplomat", /diplomat|ambassador|envoy|negotiat/i], ["Spy", /spy|agent|operative|tal shiar|obsidian|section 31|infiltrat/i], ["Criminal", /criminal|smuggl|pirate|syndicate|thief|raider|rogue|maquis/i],
@@ -21,10 +21,10 @@ const NF_GROUP = {"Starfleet and the Federation": "Starfleet", "Klingon Defense 
 function userTagsOf(e){ return e.lib ? list(e.npc.tags) : list(tagLoad()[e.id]); }
 function npcTags(e){
   const n = e.npc || {}, sp = speciesNames(), text = [e.title, list(n.traits).join(" "), e.summary, e.group].join(" ");
-  if(e.ship) return {type: ["Starship"], source: [e.lib ? "My NPCs" : "Book"], group: [e.group], species: [], role: [], tag: userTagsOf(e)};
+  if(e.ship) return {type: ["Starship"], who: [], source: [e.lib ? "My NPCs" : "Book"], group: [e.group], species: [], role: [], tag: userTagsOf(e)};
   const isCreature = n.creature || n.category === "creature" || e.group === "Creatures";
   const species = list(n.traits).map(t => sp.get(String(t).toLowerCase())).filter(Boolean);
-  return {type: [isCreature ? "Creature" : {minor: "Minor", notable: "Notable", major: "Major"}[n.category] || "Other"],
+  return {who: isCreature ? [] : [n.named ? "Named character" : "Generic"], type: [isCreature ? "Creature" : {minor: "Minor", notable: "Notable", major: "Major"}[n.category] || "Other"],
     source: [e.lib ? "My NPCs" : e.homemade ? "Homemade" : "Book"],
     group: [(g => NF_GROUP[g] || g)(e.lib ? (n.group && n.group !== "My NPCs" ? n.group : "Ungrouped") : e.group)],
     species: isCreature ? [] : [...new Set(species)].slice(0, 1),

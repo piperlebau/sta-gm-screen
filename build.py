@@ -32,8 +32,8 @@ for n in json.loads((out_dir / "npcs.json").read_text()):
                  "keywords": (n.get("traits") or []) + [a["name"] for a in n.get("attacks") or []] + [s["name"] for s in n.get("special") or []], "npc": n})
 for n in [n for f in sorted(out_dir.glob("npcs_homemade*.json")) for n in json.loads(f.read_text())]:
     cat = {"minor": "Minor NPC", "notable": "Notable NPC", "major": "Major NPC"}.get(n.get("category"), "Creature")
-    data.append({"id": "npc-" + n["id"], "section": "npcs", "group": n.get("group") or "Other", "title": n["name"], "cost": cat + (", creature" if n.get("creature") else "") + ", homemade", "summary": n.get("blurb") or "", "page": 0, "homemade": True,
-                 "keywords": (n.get("traits") or []) + [a["name"] for a in n.get("attacks") or []] + [s["name"] for s in n.get("special") or []] + (n.get("tags") or []) + ["homemade"] + (["tng"] if n.get("era") == "TNG" else []), "npc": n})
+    data.append({"id": "npc-" + n["id"], "section": "npcs", "group": n.get("group") or "Other", "title": n["name"], "cost": cat + (", creature" if n.get("creature") else "") + (", named character" if n.get("named") else "") + ", homemade", "summary": n.get("blurb") or "", "page": 0, "homemade": True,
+                 "keywords": (n.get("traits") or []) + [a["name"] for a in n.get("attacks") or []] + [s["name"] for s in n.get("special") or []] + (n.get("tags") or []) + ["homemade"] + (["tng"] if n.get("era") == "TNG" else []) + (["named"] if n.get("named") else []), "npc": n})
 def opt(name):
     f = out_dir / name
     return json.loads(f.read_text()) if f.exists() else []

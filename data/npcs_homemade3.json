@@ -1,0 +1,3575 @@
+[
+ {
+  "id": "hm3-commander-tomalak",
+  "name": "Commander Tomalak",
+  "category": "major",
+  "group": "Romulan Star Empire",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Romulan commander who faced the Enterprise again and again in the 2360s and 2370s: smooth, patient, and never short of a denial.",
+  "traits": [
+   "Romulan",
+   "Romulan Military"
+  ],
+  "values": [
+   "The Neutral Zone is wherever the Empire needs it to be",
+   "Never let a Federation captain have the last word",
+   "Patience wins more than any single battle"
+  ],
+  "focuses": [
+   "Starship Tactics",
+   "Deception",
+   "Diplomacy",
+   "Intelligence Analysis",
+   "Composure"
+  ],
+  "personalThreat": 9,
+  "protection": 0,
+  "attributes": {
+   "control": 12,
+   "insight": 10,
+   "presence": 10,
+   "reason": 10,
+   "daring": 8,
+   "fitness": 9
+  },
+  "departments": {
+   "command": 4,
+   "security": 3,
+   "conn": 3,
+   "science": 2,
+   "engineering": 2,
+   "medicine": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Paranoia (species)",
+    "text": "When an action scene starts and the gamemaster wants an adversary to act first, that costs them 1 more Threat than usual."
+   },
+   {
+    "name": "Practised Denials (Familiarity)",
+    "text": "When lying to or stonewalling Starfleet officers, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Warbird Commander (Proficiency)",
+    "text": "When commanding his warbird in a starship encounter, the first bonus d20 is free."
+   },
+   {
+    "name": "Neutral Zone Brinkmanship (Threatening)",
+    "text": "When threatening a ship or crew into backing down and buying extra d20s with Threat, re-roll one d20."
+   },
+   {
+    "name": "Expected Setback (Additional Threat Spent)",
+    "text": "When a plan of his fails, may spend 1 Threat to reveal he saw it coming: he withdraws safely, or a new complication appears."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Romulan",
+   "Commander",
+   "Commander"
+  ]
+ },
+ {
+  "id": "hm3-commander-sela",
+  "name": "Commander Sela",
+  "category": "major",
+  "group": "Romulan Star Empire",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Romulan commander and covert-operations mastermind, daughter of an alternate-timeline Tasha Yar; she backed the Duras sisters and planned an invasion of Vulcan.",
+  "traits": [
+   "Romulan",
+   "Romulan Military",
+   "Half-Human"
+  ],
+  "values": [
+   "I am more Romulan than any of them",
+   "My mother's people are my enemy",
+   "Every plan needs a second blade"
+  ],
+  "focuses": [
+   "Covert Operations",
+   "Starship Tactics",
+   "Deception",
+   "Klingon Politics",
+   "Interrogation"
+  ],
+  "personalThreat": 9,
+  "protection": 0,
+  "attributes": {
+   "control": 12,
+   "presence": 10,
+   "daring": 10,
+   "insight": 9,
+   "reason": 9,
+   "fitness": 9
+  },
+  "departments": {
+   "command": 4,
+   "security": 3,
+   "conn": 3,
+   "science": 2,
+   "engineering": 2,
+   "medicine": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Paranoia (species)",
+    "text": "When an action scene starts and the gamemaster wants an adversary to act first, that costs them 1 more Threat than usual."
+   },
+   {
+    "name": "Shadow War (Familiarity)",
+    "text": "When planning a covert operation against the Federation or the Klingon Empire, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Cloaked Ambush (Proficiency)",
+    "text": "When directing an ambush or a cloaked attack, the first bonus d20 is free."
+   },
+   {
+    "name": "Agents in Place (Additional Threat Spent)",
+    "text": "When she meets an enemy, may spend 1 Threat to reveal an agent or supply line already working among them."
+   },
+   {
+    "name": "Cold Resolve (homemade)",
+    "text": "Appeals to her Human heritage or her mother's memory never sway her; tasks that try are 2 Difficulty harder."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Romulan",
+   "Commander",
+   "Commander"
+  ]
+ },
+ {
+  "id": "hm3-romulan-subcommander",
+  "name": "Romulan Subcommander",
+  "category": "notable",
+  "group": "Romulan Star Empire",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Second-in-command of a warbird: watchful, ambitious, and loyal to the Empire before any captain.",
+  "traits": [
+   "Romulan",
+   "Romulan Military",
+   "Leader",
+   "Subcommander"
+  ],
+  "values": [
+   "Watch your allies closest"
+  ],
+  "focuses": [
+   "Tactics",
+   "Negotiation",
+   "Starship Tactics"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "reason": 11,
+   "presence": 9,
+   "control": 10,
+   "insight": 8,
+   "daring": 8,
+   "fitness": 8
+  },
+  "departments": {
+   "command": 3,
+   "security": 2,
+   "conn": 2,
+   "engineering": 1,
+   "science": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Paranoia (species)",
+    "text": "When an action scene starts and the gamemaster wants an adversary to act first, that costs them 1 more Threat than usual."
+   },
+   {
+    "name": "Tactician (Additional Threat Spent)",
+    "text": "When performing a Command task to direct an attack, may spend 1 Threat to give an ally a free bonus d20."
+   },
+   {
+    "name": "Ambush Doctrine (Proficiency)",
+    "text": "When attacking from concealment, the first bonus d20 is free."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Made from keywords: tactics.",
+  "named": false,
+  "tags": [
+   "Romulan",
+   "Commander",
+   "Subcommander"
+  ]
+ },
+ {
+  "id": "hm3-duras-son-of-ja-rod",
+  "name": "Duras, son of Ja'rod",
+  "category": "major",
+  "group": "Klingon Empire",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Ambitious head of the House of Duras in the late 2360s, who used dishonourable and treasonous means to chase the leadership of the Empire.",
+  "traits": [
+   "Klingon",
+   "House of Duras",
+   "High Council Member"
+  ],
+  "values": [
+   "The House of Duras will lead the Empire",
+   "Honour is a tool for fools",
+   "My father's treason must stay buried"
+  ],
+  "focuses": [
+   "Klingon Politics",
+   "Intimidation",
+   "Conspiracy",
+   "Bat'leth"
+  ],
+  "personalThreat": 9,
+  "protection": 0,
+  "attributes": {
+   "presence": 12,
+   "daring": 11,
+   "fitness": 11,
+   "control": 9,
+   "insight": 8,
+   "reason": 8
+  },
+  "departments": {
+   "command": 4,
+   "security": 3,
+   "conn": 3,
+   "engineering": 2,
+   "science": 2,
+   "medicine": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Knife or dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   },
+   {
+    "name": "Heavy blade (bat'leth)",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "2H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Brak'lul (species)",
+    "text": "You gain 1 Protection that stacks with any armor worn. Also, when another character tries First Aid on you, they may re-roll one d20."
+   },
+   {
+    "name": "Political Schemer (Familiarity)",
+    "text": "When manipulating the High Council or another Klingon house, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Brutal Duellist (Threatening)",
+    "text": "When fighting with a bladed weapon and buying extra d20s with Threat, re-roll one d20."
+   },
+   {
+    "name": "Romulan Friends (Additional Threat Spent)",
+    "text": "When he is in danger, may spend 1 Threat to call on secret Romulan help: a cloaked ship, forged evidence, or a way out."
+   },
+   {
+    "name": "Dishonourable Strike (homemade)",
+    "text": "Once per scene, attacking someone who isn't expecting it (mid-ritual or mid-conversation) is 1 Difficulty easier for him."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Klingon",
+   "Commander"
+  ]
+ },
+ {
+  "id": "hm3-lursa",
+  "name": "Lursa",
+  "category": "notable",
+  "group": "Klingon Empire",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Elder of the Duras sisters and the family's mastermind; with B'Etor she set off the Klingon Civil War.",
+  "traits": [
+   "Klingon",
+   "House of Duras"
+  ],
+  "values": [
+   "The House of Duras was born to rule"
+  ],
+  "focuses": [
+   "Klingon Politics",
+   "Starship Tactics",
+   "Deception"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 11,
+   "control": 9,
+   "insight": 9,
+   "daring": 9,
+   "reason": 8,
+   "fitness": 8
+  },
+  "departments": {
+   "command": 3,
+   "security": 2,
+   "conn": 2,
+   "engineering": 1,
+   "science": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Knife or dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Brak'lul (species)",
+    "text": "You gain 1 Protection that stacks with any armor worn. Also, when another character tries First Aid on you, they may re-roll one d20."
+   },
+   {
+    "name": "Mastermind (Familiarity)",
+    "text": "When plotting to seize power, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Sisters in Arms (Guidance)",
+    "text": "When assisting another NPC of the House of Duras, re-roll the assist die."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Klingon",
+   "Commander"
+  ]
+ },
+ {
+  "id": "hm3-b-etor",
+  "name": "B'Etor",
+  "category": "notable",
+  "group": "Klingon Empire",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Younger of the Duras sisters: bold, aggressive and persuasive, always at Lursa's side.",
+  "traits": [
+   "Klingon",
+   "House of Duras"
+  ],
+  "values": [
+   "No one stands between my family and the throne"
+  ],
+  "focuses": [
+   "Persuasion",
+   "Disruptors",
+   "Starship Tactics"
+  ],
+  "personalThreat": 3,
+  "protection": 1,
+  "attributes": {
+   "daring": 11,
+   "presence": 10,
+   "fitness": 10,
+   "control": 8,
+   "insight": 8,
+   "reason": 7
+  },
+  "departments": {
+   "security": 3,
+   "command": 2,
+   "conn": 2,
+   "engineering": 1,
+   "science": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Knife or dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Brak'lul (species)",
+    "text": "You gain 1 Protection that stacks with any armor worn. Also, when another character tries First Aid on you, they may re-roll one d20."
+   },
+   {
+    "name": "Dangerous Charm (Familiarity)",
+    "text": "When charming someone into helping the House of Duras, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Lursa's Right Hand (Guidance)",
+    "text": "When assisting another NPC Lursa, re-roll the assist die."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Klingon",
+   "Security"
+  ]
+ },
+ {
+  "id": "hm3-gul-madred",
+  "name": "Gul Madred",
+  "category": "major",
+  "group": "Cardassian Union",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Cardassian gul who interrogated Captain Picard on Celtris III in 2369; a cold professional shaped by a starving childhood on the streets of Lakat.",
+  "traits": [
+   "Cardassian",
+   "Cardassian Military"
+  ],
+  "values": [
+   "The State lifted me out of the gutter",
+   "A broken prisoner is a weapon for Cardassia",
+   "Weakness must be stamped out"
+  ],
+  "focuses": [
+   "Interrogation",
+   "Psychology",
+   "Intimidation",
+   "Cardassian Law",
+   "Composure"
+  ],
+  "personalThreat": 9,
+  "protection": 0,
+  "attributes": {
+   "control": 12,
+   "insight": 10,
+   "presence": 11,
+   "reason": 10,
+   "daring": 8,
+   "fitness": 8
+  },
+  "departments": {
+   "security": 4,
+   "command": 3,
+   "medicine": 3,
+   "science": 2,
+   "engineering": 2,
+   "conn": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Healthy Suspicions (species)",
+    "text": "When dealing with an NPC, you may add 1 Threat to ask whether that NPC is lying about something. The gamemaster must answer Yes or No truthfully, without saying what the lie is."
+   },
+   {
+    "name": "Master Interrogator (Familiarity)",
+    "text": "When questioning a prisoner, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Psychological Pressure (Threatening)",
+    "text": "When trying to break someone's will and buying extra d20s with Threat, re-roll one d20."
+   },
+   {
+    "name": "Absolute Control (Additional Threat Spent)",
+    "text": "When a captive is in a place he controls, may spend 1 Threat to give them a lasting complication such as Exhausted or Disoriented until they are freed."
+   },
+   {
+    "name": "Patience of the State (homemade)",
+    "text": "Over a long captivity he wears people down: each scene after the first that a prisoner resists him, their tasks to resist are 1 Difficulty harder, up to +2."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Cardassian",
+   "Spy",
+   "Gul"
+  ]
+ },
+ {
+  "id": "hm3-gul-macet",
+  "name": "Gul Macet",
+  "category": "notable",
+  "group": "Cardassian Union",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Commander of the warship Trager in 2367, who took a Starfleet captain's rogue attacks as proof the Federation wanted war.",
+  "traits": [
+   "Cardassian",
+   "Cardassian Military"
+  ],
+  "values": [
+   "Peace with the Federation is only a pause"
+  ],
+  "focuses": [
+   "Starship Tactics",
+   "Diplomacy"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 11,
+   "control": 10,
+   "insight": 9,
+   "daring": 8,
+   "reason": 9,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "security": 2,
+   "conn": 2,
+   "science": 1,
+   "engineering": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Healthy Suspicions (species)",
+    "text": "When dealing with an NPC, you may add 1 Threat to ask whether that NPC is lying about something. The gamemaster must answer Yes or No truthfully, without saying what the lie is."
+   },
+   {
+    "name": "Trager's Commander (Proficiency)",
+    "text": "When commanding his warship in a starship encounter, the first bonus d20 is free."
+   },
+   {
+    "name": "Guarded Diplomat (Familiarity)",
+    "text": "When negotiating with the Federation while hiding Cardassian plans, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Cardassian",
+   "Commander",
+   "Gul"
+  ]
+ },
+ {
+  "id": "hm3-daimon-bok",
+  "name": "DaiMon Bok",
+  "category": "major",
+  "group": "Ferengi Alliance",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Ferengi DaiMon whose son died in a 2355 battle with Picard's Stargazer; he spent years and a fortune on revenge, which Ferengi think is bad business.",
+  "traits": [
+   "Ferengi",
+   "Ferengi DaiMon"
+  ],
+  "values": [
+   "My son's death will be repaid",
+   "Revenge is worth more than profit",
+   "Never let anyone see the trap"
+  ],
+  "focuses": [
+   "Starship Tactics",
+   "Deception",
+   "Ferengi Technology",
+   "Negotiation"
+  ],
+  "personalThreat": 9,
+  "protection": 0,
+  "attributes": {
+   "presence": 12,
+   "control": 11,
+   "insight": 11,
+   "daring": 9,
+   "reason": 8,
+   "fitness": 8
+  },
+  "departments": {
+   "command": 4,
+   "engineering": 3,
+   "conn": 3,
+   "security": 2,
+   "science": 2,
+   "medicine": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phase pistol",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "The Great Material Continuum (species)",
+    "text": "Once per session, when obtaining extra equipment, you may lower an item's Opportunity Cost by 1, to a minimum of 0."
+   },
+   {
+    "name": "Old Grudge (Threatening)",
+    "text": "When acting against the person he blames for his son's death and buying extra d20s with Threat, re-roll one d20."
+   },
+   {
+    "name": "Marauder Commander (Proficiency)",
+    "text": "When commanding his marauder, the first bonus d20 is free."
+   },
+   {
+    "name": "Bought Loyalty (Additional Threat Spent)",
+    "text": "When dealing with other Ferengi, may spend 1 Threat to reveal that one of them is secretly working for him."
+   },
+   {
+    "name": "Thought Maker (homemade)",
+    "text": "He owns a Ferengi device that pushes thoughts and memories into a target's mind; resisting it is a Control + Command task, Difficulty 3."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Ferengi",
+   "Commander",
+   "DaiMon"
+  ]
+ },
+ {
+  "id": "hm3-ferengi-marauder-crew",
+  "name": "Ferengi Marauder Crew",
+  "category": "minor",
+  "group": "Ferengi Alliance",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A crew member of a Ferengi marauder, armed with an energy whip and an eye for anything worth taking.",
+  "traits": [
+   "Ferengi",
+   "Ferengi Businessman",
+   "Security Officer"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "daring": 9,
+   "fitness": 9,
+   "control": 9,
+   "presence": 9,
+   "insight": 8,
+   "reason": 7
+  },
+  "departments": {
+   "security": 2,
+   "conn": 2,
+   "command": 1,
+   "engineering": 1,
+   "science": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phase pistol",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Energy whip (homemade)",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "The Great Material Continuum (species)",
+    "text": "Once per session, when obtaining extra equipment, you may lower an item's Opportunity Cost by 1, to a minimum of 0."
+   },
+   {
+    "name": "Haggler (Familiarity)",
+    "text": "When negotiating a price, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": false,
+  "tags": [
+   "Ferengi",
+   "Security",
+   "Menial"
+  ]
+ },
+ {
+  "id": "hm3-the-borg-queen",
+  "name": "The Borg Queen",
+  "category": "major",
+  "group": "The Borg Collective",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "The one individual at the heart of the Borg Collective, who gives the hive direction; met in First Contact (2373). If her body is destroyed, she can return.",
+  "traits": [
+   "Borg",
+   "Borg Queen"
+  ],
+  "values": [
+   "I am the voice of the Collective",
+   "Every species will be brought into order",
+   "Those who refuse me will be made to understand"
+  ],
+  "focuses": [
+   "Assimilation",
+   "Borg Technology",
+   "Strategy",
+   "Manipulation",
+   "Cybernetics"
+  ],
+  "personalThreat": 9,
+  "protection": 2,
+  "attributes": {
+   "control": 12,
+   "presence": 10,
+   "reason": 11,
+   "insight": 9,
+   "fitness": 9,
+   "daring": 8
+  },
+  "departments": {
+   "command": 4,
+   "science": 3,
+   "engineering": 3,
+   "security": 2,
+   "medicine": 2,
+   "conn": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Assimilation tubules (homemade)",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Voice of the Collective (homemade)",
+    "text": "Every drone in the scene obeys her; once per round, one drone may act straight after her turn."
+   },
+   {
+    "name": "Adaptation (homemade)",
+    "text": "After she or a drone near her is hit by an energy weapon, further hits this scene from the same kind of weapon have their severity reduced by 2."
+   },
+   {
+    "name": "Seductive Offer (Familiarity)",
+    "text": "When tempting a captive to join her willingly, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Return (homemade)",
+    "text": "If her body is destroyed, she can come back in a later adventure with her memories intact."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Borg: Cybernetic drones of the Collective, linked in one hive mind and directed by the Borg Queen. No 2e stats are published, so +1 to fitness, control, reason is our guess. Seen in The Next Generation, Voyager, First Contact (Memory Alpha).",
+  "named": true,
+  "tags": [
+   "Borg",
+   "Commander"
+  ]
+ },
+ {
+  "id": "hm3-hugh",
+  "name": "Hugh",
+  "category": "notable",
+  "group": "The Borg Collective",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Once Third of Five, a drone rescued by the Enterprise in 2368 who discovered he was an individual; he later led other freed drones.",
+  "traits": [
+   "Borg",
+   "Former Borg Drone"
+  ],
+  "values": [
+   "Every drone deserves the chance to be free"
+  ],
+  "focuses": [
+   "Borg Technology",
+   "Cybernetics",
+   "Persuasion"
+  ],
+  "personalThreat": 3,
+  "protection": 1,
+  "attributes": {
+   "reason": 11,
+   "control": 10,
+   "insight": 9,
+   "fitness": 9,
+   "presence": 8,
+   "daring": 7
+  },
+  "departments": {
+   "engineering": 3,
+   "science": 2,
+   "command": 2,
+   "security": 1,
+   "medicine": 1,
+   "conn": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Borg Implants (species)",
+    "text": "You are a Cyborg and may take cybernetic talents. Choose one to three Borg implants. Medicine tasks on you, and the complication range of social tasks, increase by your implant count. Remove one implant at each milestone."
+   },
+   {
+    "name": "Knows the Collective (Familiarity)",
+    "text": "When working with or against Borg technology, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Leader of the Freed (Guidance)",
+    "text": "When assisting another NPC who is a former drone, re-roll the assist die."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Liberated Borg",
+   "Engineer"
+  ]
+ },
+ {
+  "id": "hm3-lore",
+  "name": "Lore",
+  "category": "major",
+  "group": "Rogues and renegades",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Data's older android brother, built by Noonien Soong on Omicron Theta: charming, cruel and sure he is the better creation. Disassembled in 2370.",
+  "traits": [
+   "Android",
+   "Soong-type Android"
+  ],
+  "values": [
+   "I am the perfect creation, not Data",
+   "Lesser beings exist to follow me",
+   "Father chose wrong"
+  ],
+  "focuses": [
+   "Manipulation",
+   "Cybernetics",
+   "Computers",
+   "Unarmed Combat",
+   "Deception"
+  ],
+  "personalThreat": 9,
+  "protection": 0,
+  "attributes": {
+   "fitness": 12,
+   "reason": 11,
+   "presence": 10,
+   "control": 10,
+   "daring": 8,
+   "insight": 8
+  },
+  "departments": {
+   "engineering": 4,
+   "command": 3,
+   "security": 3,
+   "science": 2,
+   "conn": 2,
+   "medicine": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Android strength (homemade)",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Synthetic Life-Form (species)",
+    "text": "You gain +1 Protection against Stun attacks. Your injuries are recovered through Engineering tasks instead of Medicine. Any task roll that uses your Reason gains 1 automatic success."
+   },
+   {
+    "name": "Perfect Impersonation (Familiarity)",
+    "text": "When passing himself off as Data, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Cult of Personality (Threatening)",
+    "text": "When persuading followers to serve him and buying extra d20s with Threat, re-roll one d20."
+   },
+   {
+    "name": "Unbreakable Grip (homemade)",
+    "text": "He can break restraints, doors and bulkheads that would hold any humanoid, and lifting or holding someone needs no task."
+   },
+   {
+    "name": "Emotional Override (homemade)",
+    "text": "With the right device he can push emotions into Data or another Soong-type mind; the target resists with Control + Command, Difficulty 3."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Android",
+   "Commander"
+  ]
+ },
+ {
+  "id": "hm3-dr-tolian-soran",
+  "name": "Dr. Tolian Soran",
+  "category": "major",
+  "group": "Rogues and renegades",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "El-Aurian scientist who lost his family to the Borg and spent decades trying to return to the Nexus, willing to destroy stars and worlds to get there (Generations, 2371).",
+  "traits": [
+   "El-Aurian",
+   "Obsessed with the Nexus"
+  ],
+  "values": [
+   "Nothing matters but returning to the Nexus",
+   "Millions of lives are a fair price for paradise",
+   "Time is running out, so waste none of it"
+  ],
+  "focuses": [
+   "Astrophysics",
+   "Trilithium Weapons",
+   "Sabotage",
+   "Deception",
+   "Survival"
+  ],
+  "personalThreat": 9,
+  "protection": 0,
+  "attributes": {
+   "reason": 12,
+   "control": 10,
+   "insight": 11,
+   "daring": 9,
+   "presence": 9,
+   "fitness": 8
+  },
+  "departments": {
+   "science": 4,
+   "engineering": 3,
+   "security": 3,
+   "command": 2,
+   "medicine": 2,
+   "conn": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Transtemporal Awareness (species)",
+    "text": "When a scene has a phenomenon caused by timeline changes, alternate dimensions or extradimensional entities, the GM must tell you something is wrong. Adding 1, 2 or 3 Threat buys the same number of Obtain Information questions concerning it."
+   },
+   {
+    "name": "Star Killer (Familiarity)",
+    "text": "When building or launching a weapon that affects a star, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Reads People (Proficiency)",
+    "text": "When working out someone's motives, the first bonus d20 is free."
+   },
+   {
+    "name": "Klingon Accomplices (Additional Threat Spent)",
+    "text": "When he is found out, may spend 1 Threat to reveal allies or a trap already in place."
+   },
+   {
+    "name": "Single-Minded (homemade)",
+    "text": "Attempts to talk him out of reaching the Nexus are 2 Difficulty harder."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "El-Aurian",
+   "Scientist"
+  ]
+ },
+ {
+  "id": "hm3-guinan",
+  "name": "Guinan",
+  "category": "notable",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Enigmatic El-Aurian who ran Ten Forward on the Enterprise-D; a listener whose advice proved invaluable many times.",
+  "traits": [
+   "El-Aurian",
+   "Bartender of Ten Forward"
+  ],
+  "values": [
+   "Listen first, then speak"
+  ],
+  "focuses": [
+   "Counselling",
+   "Galactic History",
+   "Mixology"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "insight": 11,
+   "presence": 10,
+   "control": 9,
+   "reason": 9,
+   "daring": 8,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "medicine": 2,
+   "science": 2,
+   "security": 1,
+   "conn": 1,
+   "engineering": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Transtemporal Awareness (species)",
+    "text": "When a scene has a phenomenon caused by timeline changes, alternate dimensions or extradimensional entities, the GM must tell you something is wrong. Adding 1, 2 or 3 Threat buys the same number of Obtain Information questions concerning it."
+   },
+   {
+    "name": "Listener (Familiarity)",
+    "text": "When reading someone's feelings or getting them to open up, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Old Friend (Guidance)",
+    "text": "When assisting another NPC Starfleet officers she trusts, re-roll the assist die."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "El-Aurian",
+   "Diplomat"
+  ]
+ },
+ {
+  "id": "hm3-lwaxana-troi",
+  "name": "Lwaxana Troi",
+  "category": "notable",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Flamboyant Betazoid ambassador and Deanna Troi's mother: wealthy, flirtatious, overprotective, and far sharper than she lets on.",
+  "traits": [
+   "Betazoid",
+   "Daughter of the Fifth House",
+   "Federation Ambassador"
+  ],
+  "values": [
+   "Life is meant to be lived out loud"
+  ],
+  "focuses": [
+   "Diplomacy",
+   "Etiquette",
+   "Betazoid Customs"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 11,
+   "insight": 10,
+   "daring": 9,
+   "control": 8,
+   "reason": 9,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "medicine": 2,
+   "science": 2,
+   "security": 1,
+   "conn": 1,
+   "engineering": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Telepathic (species)",
+    "text": "You can sense nearby living minds and read thoughts and emotions. Each Betazoid has either the Telepathy or Empathy talent; part-Betazoids usually have Empathy."
+   },
+   {
+    "name": "Daughter of the Fifth House (Familiarity)",
+    "text": "When using her rank and connections to get her way, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Impossible to Ignore (Threatening)",
+    "text": "When insisting on being heard and buying extra d20s with Threat, re-roll one d20."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Betazoid",
+   "Diplomat",
+   "Ambassador"
+  ]
+ },
+ {
+  "id": "hm3-tam-elbrun",
+  "name": "Tam Elbrun",
+  "category": "notable",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Betazoid first contact specialist whose unusually strong telepathy, which he can't switch off, suits him to very alien minds.",
+  "traits": [
+   "Betazoid",
+   "First Contact Specialist"
+  ],
+  "values": [
+   "Every mind deserves to be understood"
+  ],
+  "focuses": [
+   "First Contact",
+   "Xenopsychology",
+   "Telepathy"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "insight": 11,
+   "presence": 10,
+   "reason": 10,
+   "control": 8,
+   "daring": 8,
+   "fitness": 7
+  },
+  "departments": {
+   "science": 3,
+   "command": 2,
+   "medicine": 2,
+   "engineering": 1,
+   "conn": 1,
+   "security": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Telepathic (species)",
+    "text": "You can sense nearby living minds and read thoughts and emotions. Each Betazoid has either the Telepathy or Empathy talent; part-Betazoids usually have Empathy."
+   },
+   {
+    "name": "First Contact Specialist (Familiarity)",
+    "text": "When communicating with a non-humanoid or truly alien being, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Open Mind (homemade)",
+    "text": "He hears every mind nearby and can't shut them out: in crowds his tasks are 1 Difficulty harder, but he senses minds no one else can."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Betazoid",
+   "Diplomat"
+  ]
+ },
+ {
+  "id": "hm3-betazoid-attach",
+  "name": "Betazoid Attaché",
+  "category": "minor",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A junior member of a Federation diplomatic team, quietly reading the room for the ambassador.",
+  "traits": [
+   "Betazoid",
+   "Federation Diplomatic Staff",
+   "Diplomat"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "presence": 10,
+   "insight": 10,
+   "control": 8,
+   "daring": 8,
+   "reason": 8,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 2,
+   "science": 2,
+   "medicine": 1,
+   "conn": 1,
+   "security": 0,
+   "engineering": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Telepathic (species)",
+    "text": "You can sense nearby living minds and read thoughts and emotions. Each Betazoid has either the Telepathy or Empathy talent; part-Betazoids usually have Empathy."
+   },
+   {
+    "name": "Reads the Room (Proficiency)",
+    "text": "When sensing how a negotiation is going, the first bonus d20 is free."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": false,
+  "tags": [
+   "Betazoid",
+   "Diplomat"
+  ]
+ },
+ {
+  "id": "hm3-captain-dathon",
+  "name": "Captain Dathon",
+  "category": "notable",
+  "group": "The Children of Tama",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Tamarian captain who, in 2368, gave his life to open communication with the Federation by sharing a danger with Captain Picard on El-Adrel IV.",
+  "traits": [
+   "Tamarian",
+   "Tamarian Captain"
+  ],
+  "values": [
+   "Shared danger turns strangers into friends"
+  ],
+  "focuses": [
+   "Diplomacy",
+   "Survival",
+   "Knife Fighting"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 11,
+   "daring": 9,
+   "insight": 10,
+   "control": 9,
+   "fitness": 8,
+   "reason": 7
+  },
+  "departments": {
+   "command": 3,
+   "security": 2,
+   "conn": 2,
+   "science": 1,
+   "engineering": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Knife or dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Sokath, His Eyes Uncovered (species)",
+    "text": "Whenever you refer back to an earlier use of one of your values, you also add 1 Momentum to the group pool."
+   },
+   {
+    "name": "Speaks in Stories (homemade)",
+    "text": "He speaks only through references to Tamarian stories; until someone learns the story behind a phrase, tasks to understand him are 2 Difficulty harder."
+   },
+   {
+    "name": "Side by Side (Guidance)",
+    "text": "When assisting another NPC facing danger alongside a stranger, re-roll the assist die."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Child of Tama",
+   "Commander",
+   "Captain"
+  ]
+ },
+ {
+  "id": "hm3-tamarian-crew-member",
+  "name": "Tamarian Crew Member",
+  "category": "minor",
+  "group": "The Children of Tama",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A Tamarian sailor whose every sentence is a story; patient with outsiders who are trying to understand.",
+  "traits": [
+   "Tamarian",
+   "Tamarian Crew",
+   "Soldier"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "fitness": 9,
+   "daring": 9,
+   "control": 9,
+   "insight": 9,
+   "presence": 8,
+   "reason": 7
+  },
+  "departments": {
+   "security": 2,
+   "command": 2,
+   "conn": 1,
+   "medicine": 1,
+   "engineering": 0,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Knife or dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Sokath, His Eyes Uncovered (species)",
+    "text": "Whenever you refer back to an earlier use of one of your values, you also add 1 Momentum to the group pool."
+   },
+   {
+    "name": "Speaks in Stories (homemade)",
+    "text": "It speaks only through Tamarian stories; understanding it is 2 Difficulty harder until someone learns the story."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": false,
+  "tags": [
+   "Child of Tama",
+   "Soldier"
+  ]
+ },
+ {
+  "id": "hm3-sirna-kolrami",
+  "name": "Sirna Kolrami",
+  "category": "notable",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Zakdorn master strategist and third-level grand master of Strategema, sent to observe a Starfleet battle simulation in 2365.",
+  "traits": [
+   "Zakdorn",
+   "Master Strategist"
+  ],
+  "values": [
+   "A true strategist is never surprised"
+  ],
+  "focuses": [
+   "Strategema",
+   "Starship Tactics",
+   "Simulations"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "reason": 11,
+   "insight": 10,
+   "presence": 10,
+   "control": 8,
+   "daring": 8,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "science": 2,
+   "conn": 2,
+   "security": 1,
+   "engineering": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Several Moves Ahead (species)",
+    "text": "One time per scene, after creating a trait for a plan or strategy, an additional 1 Momentum can either increase its Potency by 1 or give a second copy to an ally you can communicate with."
+   },
+   {
+    "name": "Grand Master (Familiarity)",
+    "text": "When playing a strategy game or planning a battle ahead of time, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "By the Book (homemade)",
+    "text": "Unorthodox tactics rattle him: after an opponent does something he didn't predict, his next task is 1 Difficulty harder."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Zakdorn",
+   "Commander"
+  ]
+ },
+ {
+  "id": "hm3-zakdorn-strategic-analyst",
+  "name": "Zakdorn Strategic Analyst",
+  "category": "minor",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A Federation analyst from Zakdorn, a people famed for nine thousand years as the galaxy's best strategists.",
+  "traits": [
+   "Zakdorn",
+   "Starfleet Officer",
+   "Leader"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "reason": 10,
+   "presence": 10,
+   "control": 8,
+   "insight": 9,
+   "daring": 7,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 2,
+   "security": 2,
+   "conn": 1,
+   "science": 1,
+   "engineering": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Several Moves Ahead (species)",
+    "text": "One time per scene, after creating a trait for a plan or strategy, an additional 1 Momentum can either increase its Potency by 1 or give a second copy to an ally you can communicate with."
+   },
+   {
+    "name": "Tactician (Additional Threat Spent)",
+    "text": "When performing a Command task to direct an attack, may spend 1 Threat to give an ally a free bonus d20."
+   },
+   {
+    "name": "Starfleet Training (Familiarity)",
+    "text": "When following a standard Starfleet procedure, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Made from keywords: tactics.",
+  "named": false,
+  "tags": [
+   "Zakdorn",
+   "Commander"
+  ]
+ },
+ {
+  "id": "hm3-etana-jol",
+  "name": "Etana Jol",
+  "category": "notable",
+  "group": "Ktarians",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Ktarian agent who, in 2368, met a Starfleet officer on Risa and used an addictive, mind-controlling game in a plot to take over Starfleet.",
+  "traits": [
+   "Ktarian",
+   "Rogue Ktarian Agent"
+  ],
+  "values": [
+   "Control the crew and the ship is yours"
+  ],
+  "focuses": [
+   "Seduction",
+   "Psychology",
+   "Deception"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 11,
+   "control": 10,
+   "insight": 9,
+   "reason": 9,
+   "daring": 8,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "security": 2,
+   "science": 2,
+   "engineering": 1,
+   "medicine": 1,
+   "conn": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "The Game (homemade)",
+    "text": "She hands out an addictive headset game that bends the player's will; putting it down needs a Control + Command task, Difficulty 2, rising by 1 for each scene spent playing."
+   },
+   {
+    "name": "Charming Stranger (Familiarity)",
+    "text": "When winning someone's trust on shore leave, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Ktarian",
+   "Spy"
+  ]
+ },
+ {
+  "id": "hm3-ktarian-agent",
+  "name": "Ktarian Agent",
+  "category": "minor",
+  "group": "Ktarians",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "One of the rogue Ktarians who spread their mind-controlling game through Starfleet.",
+  "traits": [
+   "Ktarian",
+   "Rogue Ktarian Agent",
+   "Intelligence Operative"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "control": 10,
+   "insight": 9,
+   "daring": 8,
+   "presence": 9,
+   "reason": 8,
+   "fitness": 7
+  },
+  "departments": {
+   "security": 2,
+   "command": 2,
+   "science": 1,
+   "conn": 1,
+   "engineering": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Spread the Game (Familiarity)",
+    "text": "When persuading someone to try the Game, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": false,
+  "tags": [
+   "Ktarian",
+   "Spy"
+  ]
+ },
+ {
+  "id": "hm3-mordock",
+  "name": "Mordock",
+  "category": "notable",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "The first Benzite to win a place at Starfleet Academy (2364) and creator of the Mordock Strategy.",
+  "traits": [
+   "Benzite",
+   "Starfleet Academy Cadet"
+  ],
+  "values": [
+   "Fairness matters more than winning"
+  ],
+  "focuses": [
+   "The Mordock Strategy",
+   "Starship Tactics",
+   "Theoretical Physics"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "reason": 11,
+   "control": 10,
+   "insight": 10,
+   "presence": 8,
+   "daring": 8,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "science": 2,
+   "engineering": 2,
+   "conn": 1,
+   "security": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-1",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Charge, Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "All Fingers and Thumbs (species)",
+    "text": "When you succeed at a task needing extremely fine motor skills, you generate 1 bonus Momentum. This bonus Momentum cannot be saved."
+   },
+   {
+    "name": "The Mordock Strategy (Proficiency)",
+    "text": "When planning a starship manoeuvre, the first bonus d20 is free."
+   },
+   {
+    "name": "Top of the Exam (Familiarity)",
+    "text": "When answering questions of fact under test conditions, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Benzite",
+   "Scientist",
+   "Cadet"
+  ]
+ },
+ {
+  "id": "hm3-benzite-ensign",
+  "name": "Benzite Ensign",
+  "category": "minor",
+  "group": "Starfleet and the Federation",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A thorough young Starfleet officer from Benzar who likes to solve a problem completely before reporting it.",
+  "traits": [
+   "Benzite",
+   "Starfleet Officer",
+   "Scientist"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "reason": 10,
+   "insight": 10,
+   "control": 9,
+   "daring": 8,
+   "presence": 7,
+   "fitness": 7
+  },
+  "departments": {
+   "science": 2,
+   "engineering": 2,
+   "medicine": 1,
+   "conn": 1,
+   "command": 0,
+   "security": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-1",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Charge, Hidden 1",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "All Fingers and Thumbs (species)",
+    "text": "When you succeed at a task needing extremely fine motor skills, you generate 1 bonus Momentum. This bonus Momentum cannot be saved."
+   },
+   {
+    "name": "Starfleet Training (Familiarity)",
+    "text": "When following a standard Starfleet procedure, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": false,
+  "tags": [
+   "Benzite",
+   "Scientist",
+   "Ensign"
+  ]
+ },
+ {
+  "id": "hm3-captain-endar",
+  "name": "Captain Endar",
+  "category": "notable",
+  "group": "Talarian Republic",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Talarian militia captain of the warship Q'Maire who, after losing his son in a border war, raised a Human boy as his own under Talarian law.",
+  "traits": [
+   "Talarian",
+   "Talarian Militia"
+  ],
+  "values": [
+   "Our customs are the law, even among strangers"
+  ],
+  "focuses": [
+   "Starship Tactics",
+   "Talarian Law",
+   "Ground Combat"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "daring": 11,
+   "presence": 10,
+   "fitness": 10,
+   "control": 8,
+   "insight": 8,
+   "reason": 7
+  },
+  "departments": {
+   "command": 3,
+   "security": 2,
+   "conn": 2,
+   "engineering": 1,
+   "science": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Warship Captain (Proficiency)",
+    "text": "When commanding a Talarian ship in combat, the first bonus d20 is free."
+   },
+   {
+    "name": "Rigid Traditions (homemade)",
+    "text": "He won't back down on a matter of Talarian law: persuading him is 2 Difficulty harder unless the argument rests on that law."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Talarian: A rigidly patriarchal warrior culture with strict traditions; they wear gloves to touch aliens. No 2e stats are published, so +1 to daring, fitness, presence is our guess. Seen in The Next Generation, Deep Space Nine (Memory Alpha).",
+  "named": true,
+  "tags": [
+   "Talarian",
+   "Commander",
+   "Captain"
+  ]
+ },
+ {
+  "id": "hm3-talarian-militia-warrior",
+  "name": "Talarian Militia Warrior",
+  "category": "minor",
+  "group": "Talarian Republic",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A warrior of the Talarian Republic militia: disciplined, traditional, and wary of aliens.",
+  "traits": [
+   "Talarian",
+   "Talarian Militia",
+   "Soldier"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "fitness": 10,
+   "daring": 10,
+   "control": 8,
+   "presence": 9,
+   "insight": 7,
+   "reason": 7
+  },
+  "departments": {
+   "security": 2,
+   "command": 2,
+   "conn": 1,
+   "engineering": 1,
+   "medicine": 0,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Militia Discipline (Guidance)",
+    "text": "When assisting another NPC in combat, re-roll the assist die."
+   },
+   {
+    "name": "Brawler (Threatening)",
+    "text": "When making a melee attack and buying extra d20s with Threat, re-roll one d20."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Talarian: A rigidly patriarchal warrior culture with strict traditions; they wear gloves to touch aliens. No 2e stats are published, so +1 to daring, fitness, presence is our guess. Seen in The Next Generation, Deep Space Nine (Memory Alpha).",
+  "named": false,
+  "tags": [
+   "Talarian",
+   "Soldier"
+  ]
+ },
+ {
+  "id": "hm3-sheliak-director",
+  "name": "Sheliak Director",
+  "category": "notable",
+  "group": "Sheliak Corporate",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A senior voice of the Sheliak Corporate, which deals with humanoids only through the exact wording of treaties.",
+  "traits": [
+   "Sheliak",
+   "Sheliak Corporate",
+   "Diplomat"
+  ],
+  "values": [
+   "The treaty is the only truth"
+  ],
+  "focuses": [
+   "Treaty Law",
+   "Negotiation"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 11,
+   "insight": 9,
+   "control": 10,
+   "daring": 8,
+   "reason": 9,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "science": 2,
+   "medicine": 2,
+   "conn": 1,
+   "security": 1,
+   "engineering": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Letter of the Treaty (Familiarity)",
+    "text": "When citing or enforcing the terms of a treaty, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Disdain for Humanoids (homemade)",
+    "text": "Appeals to sympathy or fairness never work on it; only treaty terms do."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Sheliak: Non-humanoid beings who deal with other species only through exact treaty terms. No 2e stats are published, so +1 to control, reason, presence is our guess. Seen in The Next Generation (Memory Alpha).",
+  "named": false,
+  "tags": [
+   "Sheliak",
+   "Diplomat"
+  ]
+ },
+ {
+  "id": "hm3-sheliak-envoy",
+  "name": "Sheliak Envoy",
+  "category": "minor",
+  "group": "Sheliak Corporate",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A non-humanoid Sheliak who delivers the Corporate's demands, word for word, and expects them obeyed.",
+  "traits": [
+   "Sheliak",
+   "Sheliak Corporate",
+   "Diplomat"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "presence": 10,
+   "insight": 9,
+   "control": 9,
+   "reason": 9,
+   "daring": 7,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 2,
+   "science": 2,
+   "medicine": 1,
+   "conn": 1,
+   "security": 0,
+   "engineering": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Treaty Terms (Familiarity)",
+    "text": "When quoting the exact terms of an agreement, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Sheliak: Non-humanoid beings who deal with other species only through exact treaty terms. No 2e stats are published, so +1 to control, reason, presence is our guess. Seen in The Next Generation (Memory Alpha).",
+  "named": false,
+  "tags": [
+   "Sheliak",
+   "Diplomat"
+  ]
+ },
+ {
+  "id": "hm3-sovereign-marouk",
+  "name": "Sovereign Marouk",
+  "category": "notable",
+  "group": "Acamar and the Gatherers",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Leader of Acamar III in 2366, who worked with the Federation to bring the raiding Gatherers home.",
+  "traits": [
+   "Acamarian",
+   "Sovereign of Acamar"
+  ],
+  "values": [
+   "Acamar's clans must finally live in peace"
+  ],
+  "focuses": [
+   "Diplomacy",
+   "Acamarian History",
+   "Negotiation"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 11,
+   "insight": 9,
+   "control": 10,
+   "reason": 8,
+   "daring": 9,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "science": 2,
+   "medicine": 2,
+   "security": 1,
+   "conn": 1,
+   "engineering": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Sovereign's Authority (Familiarity)",
+    "text": "When negotiating on behalf of Acamar, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Peacemaker (Guidance)",
+    "text": "When assisting another NPC in talks between feuding sides, re-roll the assist die."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Acamarian: Clan-based people of Acamar III; feuds between clans can run for generations. No 2e stats are published, so +1 to control, daring, presence is our guess. Seen in The Next Generation, Lower Decks (Memory Alpha).",
+  "named": true,
+  "tags": [
+   "Acamarian",
+   "Diplomat",
+   "Sovereign"
+  ]
+ },
+ {
+  "id": "hm3-yuta",
+  "name": "Yuta",
+  "category": "notable",
+  "group": "Acamar and the Gatherers",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "The Sovereign's cook and food taster, secretly the last of Clan Tralesta, altered to live for a century so she could take revenge on the clan that destroyed hers.",
+  "traits": [
+   "Acamarian",
+   "Clan Tralesta",
+   "Genetically Altered"
+  ],
+  "values": [
+   "Clan Tralesta will be avenged"
+  ],
+  "focuses": [
+   "Cooking",
+   "Infiltration",
+   "Clan Histories"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 11,
+   "insight": 9,
+   "presence": 10,
+   "daring": 9,
+   "fitness": 8,
+   "reason": 7
+  },
+  "departments": {
+   "security": 3,
+   "medicine": 2,
+   "command": 2,
+   "science": 1,
+   "engineering": 1,
+   "conn": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Microvirus touch (homemade)",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "Only harms one clan",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Living Weapon (homemade)",
+    "text": "She carries a microvirus tailored to one clan's DNA: her touch is a Deadly attack against that clan's members and harmless to anyone else."
+   },
+   {
+    "name": "Harmless Servant (homemade)",
+    "text": "No one suspects the quiet cook: tasks to see through her are 2 Difficulty harder until she strikes."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Acamarian: Clan-based people of Acamar III; feuds between clans can run for generations. No 2e stats are published, so +1 to control, daring, presence is our guess. Seen in The Next Generation, Lower Decks (Memory Alpha).",
+  "named": true,
+  "tags": [
+   "Acamarian",
+   "Spy"
+  ]
+ },
+ {
+  "id": "hm3-brull",
+  "name": "Brull",
+  "category": "notable",
+  "group": "Acamar and the Gatherers",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Gatherer leader of the outpost on Gamma Hromi II, whose raiders hit Federation outposts; he wanted a better life for his sons.",
+  "traits": [
+   "Acamarian",
+   "Gatherer"
+  ],
+  "values": [
+   "My sons deserve better than a raider's life"
+  ],
+  "focuses": [
+   "Raiding",
+   "Survival",
+   "Negotiation"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "daring": 11,
+   "presence": 10,
+   "insight": 9,
+   "fitness": 8,
+   "control": 9,
+   "reason": 7
+  },
+  "departments": {
+   "security": 3,
+   "command": 2,
+   "conn": 2,
+   "engineering": 1,
+   "science": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Raid Leader (Proficiency)",
+    "text": "When leading a raid on an outpost or ship, the first bonus d20 is free."
+   },
+   {
+    "name": "Gatherer Loyalty (Guidance)",
+    "text": "When assisting another NPC who is a Gatherer, re-roll the assist die."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Acamarian: Clan-based people of Acamar III; feuds between clans can run for generations. No 2e stats are published, so +1 to control, daring, presence is our guess. Seen in The Next Generation, Lower Decks (Memory Alpha).",
+  "named": true,
+  "tags": [
+   "Acamarian",
+   "Rogue"
+  ]
+ },
+ {
+  "id": "hm3-gatherer-raider",
+  "name": "Gatherer Raider",
+  "category": "minor",
+  "group": "Acamar and the Gatherers",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A nomadic Acamarian marauder with clan tattoos, living off raids on ships and outposts.",
+  "traits": [
+   "Acamarian",
+   "Gatherer",
+   "Criminal"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "daring": 10,
+   "control": 10,
+   "presence": 9,
+   "insight": 8,
+   "fitness": 7,
+   "reason": 7
+  },
+  "departments": {
+   "security": 2,
+   "conn": 2,
+   "command": 1,
+   "science": 1,
+   "engineering": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   },
+   {
+    "name": "Blade",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Dirty Fighting (Threatening)",
+    "text": "When fighting up close and buying extra d20s with Threat, re-roll one d20."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Acamarian: Clan-based people of Acamar III; feuds between clans can run for generations. No 2e stats are published, so +1 to control, daring, presence is our guess. Seen in The Next Generation, Lower Decks (Memory Alpha).",
+  "named": false,
+  "tags": [
+   "Acamarian",
+   "Rogue"
+  ]
+ },
+ {
+  "id": "hm3-subhadar-roga-danar",
+  "name": "Subhadar Roga Danar",
+  "category": "major",
+  "group": "Angosia",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Angosian veteran altered by his government to be a perfect soldier for the Tarsian War, then locked away when the war ended (2366).",
+  "traits": [
+   "Angosian",
+   "Engineered Super-Soldier",
+   "Tarsian War Veteran"
+  ],
+  "values": [
+   "We fought for Angosia; Angosia must take us back",
+   "I will not kill unless I have to",
+   "Never be caged again"
+  ],
+  "focuses": [
+   "Hand-to-Hand Combat",
+   "Stealth",
+   "Escape",
+   "Survival",
+   "Small Unit Tactics"
+  ],
+  "personalThreat": 9,
+  "protection": 0,
+  "attributes": {
+   "fitness": 11,
+   "daring": 10,
+   "control": 11,
+   "insight": 10,
+   "reason": 9,
+   "presence": 8
+  },
+  "departments": {
+   "security": 4,
+   "conn": 3,
+   "engineering": 3,
+   "command": 2,
+   "science": 2,
+   "medicine": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Danger Response (Additional Threat Spent)",
+    "text": "When he is attacked or cornered, may spend 1 Threat to gain 1 automatic success on his next task."
+   },
+   {
+    "name": "No Life Signs (homemade)",
+    "text": "His altered body doesn't show up on ordinary life-sign scans; finding him with sensors is 2 Difficulty harder."
+   },
+   {
+    "name": "Escape Artist (Familiarity)",
+    "text": "When escaping custody or slipping past guards, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Trained Killer (Threatening)",
+    "text": "When fighting hand to hand and buying extra d20s with Threat, re-roll one d20."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Angosian: Peaceful, intellectual people of Angosia III. Their Tarsian War veterans were altered into super-soldiers: add keywords like \"veteran\" and \"stealth\" for one. No 2e stats are published, so +1 to reason, insight, control is our guess. Seen in The Next Generation (Memory Alpha).",
+  "named": true,
+  "tags": [
+   "Angosian",
+   "Soldier",
+   "Subhadar"
+  ]
+ },
+ {
+  "id": "hm3-prime-minister-nayrok",
+  "name": "Prime Minister Nayrok",
+  "category": "notable",
+  "group": "Angosia",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Prime Minister of Angosia III, who sought Federation membership while his war veterans sat in a prison colony (2366).",
+  "traits": [
+   "Angosian",
+   "Angosian Senate"
+  ],
+  "values": [
+   "Angosia's peace must not be disturbed"
+  ],
+  "focuses": [
+   "Politics",
+   "Persuasion",
+   "Angosian Law"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 10,
+   "reason": 10,
+   "insight": 10,
+   "control": 9,
+   "daring": 8,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "science": 2,
+   "medicine": 2,
+   "engineering": 1,
+   "security": 1,
+   "conn": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Political Spin (Familiarity)",
+    "text": "When justifying his government's actions to outsiders, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Cabinet Support (Guidance)",
+    "text": "When assisting another NPC his officials, re-roll the assist die."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Angosian: Peaceful, intellectual people of Angosia III. Their Tarsian War veterans were altered into super-soldiers: add keywords like \"veteran\" and \"stealth\" for one. No 2e stats are published, so +1 to reason, insight, control is our guess. Seen in The Next Generation (Memory Alpha).",
+  "named": true,
+  "tags": [
+   "Angosian",
+   "Diplomat",
+   "Prime Minister"
+  ]
+ },
+ {
+  "id": "hm3-angosian-veteran",
+  "name": "Angosian Veteran",
+  "category": "minor",
+  "group": "Angosia",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "One of Angosia's altered Tarsian War soldiers: calm until threatened, then terrifyingly fast.",
+  "traits": [
+   "Angosian",
+   "Tarsian War Veteran",
+   "Soldier"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "fitness": 9,
+   "daring": 9,
+   "control": 9,
+   "insight": 9,
+   "presence": 7,
+   "reason": 8
+  },
+  "departments": {
+   "security": 2,
+   "command": 2,
+   "conn": 1,
+   "medicine": 1,
+   "engineering": 0,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Danger Response (Additional Threat Spent)",
+    "text": "When it is attacked or cornered, may spend 1 Threat to gain 1 automatic success on its next task."
+   },
+   {
+    "name": "Trained Killer (Threatening)",
+    "text": "When fighting hand to hand and buying extra d20s with Threat, re-roll one d20."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Angosian: Peaceful, intellectual people of Angosia III. Their Tarsian War veterans were altered into super-soldiers: add keywords like \"veteran\" and \"stealth\" for one. No 2e stats are published, so +1 to reason, insight, control is our guess. Seen in The Next Generation (Memory Alpha).",
+  "named": false,
+  "tags": [
+   "Angosian",
+   "Soldier"
+  ]
+ },
+ {
+  "id": "hm3-mirasta-yale",
+  "name": "Mirasta Yale",
+  "category": "notable",
+  "group": "Malcor III",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Malcorian astronomer and head of the Space Bureau, running her world's warp programme in 2367; she had dreamed of space since childhood.",
+  "traits": [
+   "Malcorian",
+   "Malcorian Space Bureau"
+  ],
+  "values": [
+   "Malcor must reach the stars"
+  ],
+  "focuses": [
+   "Astronomy",
+   "Warp Theory",
+   "Science Policy"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "reason": 11,
+   "insight": 10,
+   "daring": 9,
+   "control": 9,
+   "presence": 8,
+   "fitness": 7
+  },
+  "departments": {
+   "science": 3,
+   "engineering": 2,
+   "command": 2,
+   "conn": 1,
+   "medicine": 1,
+   "security": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Warp Programme Director (Familiarity)",
+    "text": "When working on early warp technology, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Dreamer of Space (Guidance)",
+    "text": "When assisting another NPC studying space travel, re-roll the assist die."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Malcorian: A people on the edge of warp flight; many believe their world is the centre of the universe. No 2e stats are published, so +1 to insight, reason, control is our guess. Seen in The Next Generation (Memory Alpha).",
+  "named": true,
+  "tags": [
+   "Malcorian",
+   "Scientist",
+   "Minister of Science"
+  ]
+ },
+ {
+  "id": "hm3-minister-krola",
+  "name": "Minister Krola",
+  "category": "notable",
+  "group": "Malcor III",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Malcor III's Minister of Security, a conservative who feared change and would harm himself to make outsiders look dangerous.",
+  "traits": [
+   "Malcorian",
+   "Malcorian Government"
+  ],
+  "values": [
+   "Change must come slowly, or not at all"
+  ],
+  "focuses": [
+   "Security",
+   "Politics",
+   "Propaganda"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "control": 11,
+   "presence": 9,
+   "daring": 9,
+   "insight": 9,
+   "reason": 9,
+   "fitness": 7
+  },
+  "departments": {
+   "security": 3,
+   "command": 2,
+   "medicine": 2,
+   "science": 1,
+   "engineering": 1,
+   "conn": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Fear of Outsiders (Familiarity)",
+    "text": "When turning Malcorians against aliens, reduce the Difficulty by 2, to a minimum of 0."
+   },
+   {
+    "name": "Desperate Gambit (homemade)",
+    "text": "Once per adventure he can stage an incident, even injuring himself, that makes outsiders look guilty."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Malcorian: A people on the edge of warp flight; many believe their world is the centre of the universe. No 2e stats are published, so +1 to insight, reason, control is our guess. Seen in The Next Generation (Memory Alpha).",
+  "named": true,
+  "tags": [
+   "Malcorian",
+   "Security",
+   "Minister of Security"
+  ]
+ },
+ {
+  "id": "hm3-malcorian-security-officer",
+  "name": "Malcorian Security Officer",
+  "category": "minor",
+  "group": "Malcor III",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A guard of a pre-warp world, suspicious of anyone who looks a little different.",
+  "traits": [
+   "Malcorian",
+   "Malcorian Security",
+   "Security Officer"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "daring": 9,
+   "fitness": 9,
+   "control": 9,
+   "insight": 9,
+   "presence": 7,
+   "reason": 8
+  },
+  "departments": {
+   "security": 2,
+   "conn": 2,
+   "command": 1,
+   "engineering": 1,
+   "science": 0,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Bludgeon",
+    "type": "Melee",
+    "injury": "Stun/Deadly",
+    "severity": 3,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Suspicious of Strangers (Familiarity)",
+    "text": "When spotting someone who doesn't belong, reduce the Difficulty by 2, to a minimum of 0."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Malcorian: A people on the edge of warp flight; many believe their world is the centre of the universe. No 2e stats are published, so +1 to insight, reason, control is our guess. Seen in The Next Generation (Memory Alpha).",
+  "named": false,
+  "tags": [
+   "Malcorian",
+   "Security"
+  ]
+ },
+ {
+  "id": "hm3-ahdar-ru-afo",
+  "name": "Ahdar Ru'afo",
+  "category": "major",
+  "group": "Son'a Command",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "Leader of the Son'a, once a young Ba'ku exiled for trying to seize the colony; in 2375 he tried to take the Ba'ku planet's rejuvenating rings (Insurrection).",
+  "traits": [
+   "Son'a",
+   "Leader of the Son'a"
+  ],
+  "values": [
+   "The rings will make us young again",
+   "The Ba'ku threw us out; we owe them nothing",
+   "Partners are tools to be used"
+  ],
+  "focuses": [
+   "Starship Tactics",
+   "Intimidation",
+   "Metaphasic Technology",
+   "Politics"
+  ],
+  "personalThreat": 9,
+  "protection": 0,
+  "attributes": {
+   "presence": 11,
+   "control": 11,
+   "daring": 11,
+   "reason": 9,
+   "insight": 9,
+   "fitness": 8
+  },
+  "departments": {
+   "command": 4,
+   "security": 3,
+   "science": 3,
+   "engineering": 2,
+   "conn": 2,
+   "medicine": 2
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "At All Costs (species)",
+    "text": "When you succeed at a Deadly Attack, you score 1 bonus Momentum, which cannot be saved."
+   },
+   {
+    "name": "Son'a Commander (Proficiency)",
+    "text": "When commanding Son'a ships or soldiers, the first bonus d20 is free."
+   },
+   {
+    "name": "Ruthless Ambition (Threatening)",
+    "text": "When ordering an attack on those in his way and buying extra d20s with Threat, re-roll one d20."
+   },
+   {
+    "name": "Hidden Holoship (Additional Threat Spent)",
+    "text": "When his plans are exposed, may spend 1 Threat to reveal a disguise, a holographic fake or a hidden ship he prepared."
+   },
+   {
+    "name": "Borrowed Youth (homemade)",
+    "text": "He relies on constant cosmetic and medical treatment: each scene he goes without it, he gains a complication."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": true,
+  "tags": [
+   "Son'a",
+   "Commander",
+   "Ahdar"
+  ]
+ },
+ {
+  "id": "hm3-son-a-officer",
+  "name": "Son'a Officer",
+  "category": "notable",
+  "group": "Son'a Command",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A Son'a officer, ageing and bitter, who will do anything to keep the treatments coming.",
+  "traits": [
+   "Son'a",
+   "Son'a Command",
+   "Leader"
+  ],
+  "values": [
+   "Our exile will end in youth or not at all"
+  ],
+  "focuses": [
+   "Starship Tactics",
+   "Intimidation"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 10,
+   "control": 10,
+   "insight": 10,
+   "reason": 8,
+   "daring": 9,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "security": 2,
+   "conn": 2,
+   "engineering": 1,
+   "science": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "At All Costs (species)",
+    "text": "When you succeed at a Deadly Attack, you score 1 bonus Momentum, which cannot be saved."
+   },
+   {
+    "name": "Exile's Ruthlessness (Threatening)",
+    "text": "When making an attack and buying extra d20s with Threat, re-roll one d20."
+   },
+   {
+    "name": "Command of Subject Races (Guidance)",
+    "text": "When assisting another NPC Tarlac or Ellora workers and soldiers, re-roll the assist die."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": false,
+  "tags": [
+   "Son'a",
+   "Commander"
+  ]
+ },
+ {
+  "id": "hm3-son-a-soldier",
+  "name": "Son'a Soldier",
+  "category": "minor",
+  "group": "Son'a Command",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A Son'a trooper: well armed, poorly loved, and terrified of growing old.",
+  "traits": [
+   "Son'a",
+   "Son'a Command",
+   "Soldier"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "fitness": 9,
+   "daring": 10,
+   "control": 9,
+   "presence": 8,
+   "insight": 8,
+   "reason": 7
+  },
+  "departments": {
+   "security": 2,
+   "command": 2,
+   "conn": 1,
+   "medicine": 1,
+   "engineering": 0,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "At All Costs (species)",
+    "text": "When you succeed at a Deadly Attack, you score 1 bonus Momentum, which cannot be saved."
+   },
+   {
+    "name": "Desperate Trooper (Threatening)",
+    "text": "When making an attack and buying extra d20s with Threat, re-roll one d20."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade.",
+  "named": false,
+  "tags": [
+   "Son'a",
+   "Soldier"
+  ]
+ },
+ {
+  "id": "hm3-commander-macduff",
+  "name": "'Commander MacDuff'",
+  "category": "notable",
+  "group": "Satarrans and Lysians",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A Satarran operative who wiped the Enterprise-D crew's memories in 2368 and posed as its first officer to turn the ship against the Lysians.",
+  "traits": [
+   "Satarran",
+   "Posing as a Starfleet Officer"
+  ],
+  "values": [
+   "The Lysians must be destroyed, by any hand"
+  ],
+  "focuses": [
+   "Infiltration",
+   "Deception",
+   "Starship Command"
+  ],
+  "personalThreat": 3,
+  "protection": 1,
+  "attributes": {
+   "fitness": 11,
+   "control": 10,
+   "insight": 10,
+   "daring": 8,
+   "presence": 8,
+   "reason": 7
+  },
+  "departments": {
+   "security": 3,
+   "command": 2,
+   "conn": 2,
+   "engineering": 1,
+   "science": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Phaser type-2",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Charge",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Memory Thief (homemade)",
+    "text": "With Satarran technology he can wipe a whole crew's memories, rewrite their records, and join them as a trusted officer."
+   },
+   {
+    "name": "Satarran Toughness (homemade)",
+    "text": "+1 Protection; a single hand-phaser stun hit doesn't stop him: it takes two in the same round."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Satarran: Very strong, tough people of Sothis III, at war with the Lysians; they once wiped a starship crew's memories to make it fight for them. No 2e stats are published, so +1 to fitness, control, insight is our guess. Seen in The Next Generation (Memory Alpha).",
+  "named": true,
+  "tags": [
+   "Satarran",
+   "Spy"
+  ]
+ },
+ {
+  "id": "hm3-lysian-soldier",
+  "name": "Lysian Soldier",
+  "category": "minor",
+  "group": "Satarrans and Lysians",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "A soldier of the Lysian Alliance, hardened by decades of war with the Satarrans.",
+  "traits": [
+   "Lysian",
+   "Lysian Alliance",
+   "Soldier"
+  ],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {
+   "fitness": 9,
+   "daring": 10,
+   "control": 9,
+   "insight": 8,
+   "presence": 7,
+   "reason": 8
+  },
+  "departments": {
+   "security": 2,
+   "command": 2,
+   "conn": 1,
+   "medicine": 1,
+   "engineering": 0,
+   "science": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "War-Hardened (Guidance)",
+    "text": "When assisting another NPC in combat, re-roll the assist die."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Lysian: People of the Lysian Alliance, in a decades-long war with the Satarrans; their weapons are about a century behind the Federation's. No 2e stats are published, so +1 to control, daring, reason is our guess. Seen in The Next Generation (Memory Alpha).",
+  "named": false,
+  "tags": [
+   "Lysian",
+   "Soldier"
+  ]
+ },
+ {
+  "id": "hm3-lysian-central-command-officer",
+  "name": "Lysian Central Command Officer",
+  "category": "notable",
+  "group": "Satarrans and Lysians",
+  "homemade": true,
+  "era": "TNG",
+  "page": 0,
+  "blurb": "An officer of Lysian Central Command, running a long war with weapons a century behind the Federation's.",
+  "traits": [
+   "Lysian",
+   "Lysian Alliance",
+   "Leader"
+  ],
+  "values": [
+   "The Satarrans will never take Lysia"
+  ],
+  "focuses": [
+   "Defence Planning",
+   "Starship Tactics"
+  ],
+  "personalThreat": 3,
+  "protection": 0,
+  "attributes": {
+   "presence": 10,
+   "control": 10,
+   "insight": 9,
+   "reason": 9,
+   "daring": 9,
+   "fitness": 7
+  },
+  "departments": {
+   "command": 3,
+   "security": 2,
+   "conn": 2,
+   "science": 1,
+   "engineering": 1,
+   "medicine": 0
+  },
+  "attacks": [
+   {
+    "name": "Unarmed strike",
+    "type": "Melee",
+    "injury": "Stun",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "",
+    "escalation": 0
+   },
+   {
+    "name": "Disruptor pistol",
+    "type": "Ranged",
+    "injury": "Deadly",
+    "severity": 4,
+    "size": "1H",
+    "qualities": "Intense",
+    "escalation": 0
+   }
+  ],
+  "special": [
+   {
+    "name": "Central Command (Guidance)",
+    "text": "When assisting another NPC Lysian forces, re-roll the assist die."
+   },
+   {
+    "name": "Outgunned and Unafraid (Threatening)",
+    "text": "When defending Lysian space and buying extra d20s with Threat, re-roll one d20."
+   }
+  ],
+  "notes": "Facts from Memory Alpha; stats are homemade. Lysian: People of the Lysian Alliance, in a decades-long war with the Satarrans; their weapons are about a century behind the Federation's. No 2e stats are published, so +1 to control, daring, reason is our guess. Seen in The Next Generation (Memory Alpha).",
+  "named": false,
+  "tags": [
+   "Lysian",
+   "Commander"
+  ]
+ }
+]

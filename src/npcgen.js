@@ -28,7 +28,10 @@ const GEN_EXTRA_SPECIES = [ // canon species with no 2e stats in the owner's boo
   ["Trabe", ["control", "presence", "reason"], "Former masters of the Kazon, who kept the sects fighting each other.", "Voyager", "tng"],
   ["Ullian", ["insight", "presence", "reason"], "Gentle telepathic historians who can recover lost memories.", "The Next Generation", "tng"],
   ["Vidiian", ["control", "insight", "reason"], "Ravaged by the Phage for two thousand years, they harvest organs from other species to survive.", "Voyager", "tng"],
-  ["Wadi", ["daring", "insight", "presence"], "Gamma Quadrant visitors obsessed with games of chance.", "Deep Space Nine, Lower Decks", "tng"]
+  ["Wadi", ["daring", "insight", "presence"], "Gamma Quadrant visitors obsessed with games of chance.", "Deep Space Nine, Lower Decks", "tng"],
+  ["Satarran", ["fitness", "control", "insight"], "Very strong, tough people of Sothis III, at war with the Lysians; they once wiped a starship crew's memories to make it fight for them.", "The Next Generation", "tng"],
+  ["Lysian", ["control", "daring", "reason"], "People of the Lysian Alliance, in a decades-long war with the Satarrans; their weapons are about a century behind the Federation's.", "The Next Generation", "tng"],
+  ["Borg", ["fitness", "control", "reason"], "Cybernetic drones of the Collective, linked in one hive mind and directed by the Borg Queen.", "The Next Generation, Voyager, First Contact", "tng"]
 ];
 const GEN_AFF = {
   "Starfleet": {ranks: ["Crewman", "Petty Officer", "Chief Petty Officer", "Ensign", "Lieutenant (junior grade)", "Lieutenant", "Lieutenant Commander", "Commander", "Captain", "Admiral"], sp: "Human", arm: ["Phaser type-1", "Phaser type-2"], heavy: "Phaser rifle (type-3)", trait: "Starfleet Officer", value: "The Prime Directive is not a suggestion"},
@@ -44,7 +47,7 @@ const GEN_AFF = {
   "Breen Confederacy": {ranks: ["Soldier", "Officer", "Thot"], sp: "Breen", arm: ["Disruptor pistol"], heavy: "Disruptor rifle", trait: "Breen Militia", armor: 1, value: "Say nothing, give nothing"},
   "Orion Syndicate": {ranks: ["Thug", "Enforcer", "Lieutenant", "Boss"], sp: "Orion", arm: ["Disruptor pistol", "Knife or dagger"], trait: "Orion Syndicate", value: "Loyalty is bought and paid for"},
   "Mercenaries and pirates": {ranks: ["Hireling", "Mercenary", "Lieutenant", "Captain"], sp: "Nausicaan", arm: ["Disruptor pistol", "Blade"], heavy: "Disruptor rifle", trait: "Mercenary", value: "Money first, questions never"},
-  "Borg Collective": {ranks: ["Drone"], sp: "Liberated Borg", arm: ["Unarmed strike"], trait: "Borg Drone", armor: 2, value: "Resistance is futile"},
+  "Borg Collective": {ranks: ["Drone"], sp: "Borg", arm: ["Unarmed strike"], trait: "Borg Drone", armor: 2, value: "Resistance is futile"},
   "Civilian": {ranks: ["", "Official", "Elder", "Magistrate"], sp: "Human", arm: ["Unarmed strike"], trait: "Civilian", value: "Home and family come first"}
 };
 // group flavour: values and named special rules in our own words, built on the Core rule types (pp. 349-350)
@@ -210,12 +213,12 @@ function genNpc(o, ctx){
 function genPerson(o, ctx){
   const rnd = genRng(o.seed || 1), tier = o.tier || "minor", aff = GEN_AFF[o.aff] || GEN_AFF.Civilian, role = GEN_ROLE[o.role] || GEN_ROLE.civilian;
   const kw = String(o.keywords || "").toLowerCase(), hits = GEN_KEYS.filter(k => k[0].test(" " + kw + " ")).map(k => k[1]);
-  const at = role.at.slice(), dp = role.dp.slice();
-  // light variety: swap two of the lower attributes and departments
-  if(rnd() < .5) [at[3], at[4]] = [at[4], at[3]]; if(rnd() < .5) [dp[3], dp[4]] = [dp[4], dp[3]];
+  const at = (o.at || role.at).slice(), dp = (o.dp || role.dp).slice();
+  // light variety: swap two of the lower attributes and departments (not when the order was given by hand)
+  if(!o.at && rnd() < .5) [at[3], at[4]] = [at[4], at[3]]; if(!o.dp && rnd() < .5) [dp[3], dp[4]] = [dp[4], dp[3]];
   hits.slice().reverse().forEach(h => { if(h.at) genFront(at, h.at); if(h.dp) genFront(dp, h.dp); });
   const ri = aff.ranks.indexOf(o.rank), senior = ri >= 0 && ri >= Math.ceil(aff.ranks.length / 2);
-  if(senior && dp.indexOf("command") > 1){ dp.splice(dp.indexOf("command"), 1); dp.splice(1, 0, "command"); }
+  if(senior && !o.dp && dp.indexOf("command") > 1){ dp.splice(dp.indexOf("command"), 1); dp.splice(1, 0, "command"); }
   const AV = {minor: [9, 9, 8, 8, 7, 7], notable: [10, 9, 9, 8, 8, 7], major: [11, 10, 10, 9, 8, 8]}[tier], DV = {minor: [2, 2, 1, 1, 0, 0], notable: [3, 2, 2, 1, 1, 0], major: [4, 3, 3, 2, 2, 2]}[tier];
   const attributes = {}, departments = {}; at.forEach((a, i) => attributes[a] = AV[i]); dp.forEach((d, i) => departments[d] = DV[i]);
   // species
@@ -227,17 +230,20 @@ function genPerson(o, ctx){
   else { bonus = at.slice(0, 3); spNote = spName ? spName + " has no stats here; +1 to the three highest attributes as a stand-in." : ""; }
   bonus.forEach(a => attributes[a] = Math.min(12, attributes[a] + 1));
   // traits
-  const traits = [spTrait, o.trait || aff.trait]; if(role.trait !== aff.trait && !(o.aff === "Civilian" && o.role === "civilian")) traits.push(role.trait);
+  let traits = [spTrait, o.trait || aff.trait]; if(role.trait !== aff.trait && !(o.aff === "Civilian" && o.role === "civilian")) traits.push(role.trait);
   hits.forEach(h => { if(h.tr && !traits.includes(h.tr)) traits.push(h.tr); });
   if(o.rank && tier !== "minor") traits.push(o.rank);
+  if(o.named) traits = [spTrait].concat(o.trait ? [o.trait] : []); // named characters: species plus their own traits only
+  (o.traitsExtra || []).forEach(t => { if(!traits.includes(t)) traits.push(t); });
   // focuses
   let focuses = [];
   if(tier !== "minor"){ const want = tier === "notable" ? 2 + (hits.some(h => h.fo) ? 1 : 0) : 5; const pool = role.fo.slice().sort(() => rnd() - .5);
     hits.forEach(h => { if(h.fo && !focuses.includes(h.fo)) focuses.push(h.fo); }); pool.forEach(f => { if(!focuses.includes(f)) focuses.push(f); }); focuses = focuses.slice(0, Math.min(want, tier === "notable" ? 3 : 6)); }
+  if(o.focuses && tier !== "minor") focuses = o.focuses.slice(0, tier === "notable" ? 3 : 6);
   // values
   const fl = GEN_FLAV[o.aff] || GEN_FLAV.Civilian, nv = tier === "notable" ? 1 : tier === "major" ? 2 + (rnd() < .5 ? 1 : 0) : 0;
   const fv = fl.values.slice().sort(() => rnd() - .5), rv = role.values.slice().sort(() => rnd() - .5);
-  const values = o.values ? o.values.slice(0, Math.max(nv, 0)) : (nv === 1 ? [rnd() < .7 ? fv[0] : rv[0]] : fv.slice(0, nv - 1).concat(rv[0])).slice(0, nv);
+  const values = o.values ? o.values.slice(0, tier === "notable" ? 1 : tier === "major" ? 4 : 0) : (nv === 1 ? [rnd() < .7 ? fv[0] : rv[0]] : fv.slice(0, nv - 1).concat(rv[0])).slice(0, nv);
   // special rules
   const nr = tier === "minor" ? (hits.some(h => h.rule) ? 2 : 1) : tier === "notable" ? 2 + (hits.filter(h => h.rule).length > 1 ? 1 : 0) : 4;
   const roleRules = [["Familiarity", "When attempting " + role.task + ", reduce the Difficulty by 2, to a minimum of 0."], ["Proficiency", "When attempting " + role.task + ", the first bonus d20 is free."],
@@ -246,20 +252,22 @@ function genPerson(o, ctx){
   const fr = fl.rules.slice().sort(() => rnd() - .5);
   hits.forEach(h => { if(h.rule) add(h.rule); });
   fr.slice(0, tier === "major" ? 2 : 1).forEach(add); add(roleRules[Math.floor(rnd() * 2)]); fr.forEach(add); roleRules.forEach(add);
+  if(o.special) rules.splice(0, rules.length, ...o.special.map(r => Array.isArray(r) ? {name: r[0], text: r[1]} : r));
   // weapons and protection
   const wn = ["Unarmed strike"].concat(o.aff === "Starfleet" ? [["security", "soldier", "command"].includes(o.role) ? "Phaser type-2" : "Phaser type-1"] : aff.arm.filter(w => w !== "Unarmed strike"));
   hits.forEach(h => { if(h.wp){ const w = h.wp === "rifle" ? ({"Starfleet": "Phaser rifle (type-3)", "Bajoran Militia": "Phaser rifle (type-3)", "Maquis": "Phaser rifle (type-3)", "Dominion": "Jem'Hadar plasma rifle"}[o.aff] || "Disruptor rifle") : h.wp; if(!wn.includes(w)) wn.push(w); } });
   if(tier === "major" && aff.heavy && ["security", "soldier"].includes(o.role) && !wn.includes(aff.heavy)) wn.push(aff.heavy);
-  const attacks = wn.map(w => ctx.weapon(w)).filter(Boolean);
-  const protection = Math.min(3, ((["security", "soldier"].includes(o.role) || o.aff === "Borg Collective") ? aff.armor || 0 : 0) + hits.reduce((s, h) => s + (h.pr || 0), 0));
+  (o.weapons || []).forEach(w => { if(!wn.includes(w)) wn.push(w); });
+  const attacks = wn.map(w => ctx.weapon(w)).filter(Boolean).concat(o.attacks || []);
+  const protection = o.protection != null ? o.protection : Math.min(3, ((["security", "soldier"].includes(o.role) || o.aff === "Borg Collective") ? aff.armor || 0 : 0) + hits.reduce((s, h) => s + (h.pr || 0), 0));
   const adj = {"Klingon Defense Force": "Klingon", "Romulan Star Empire": "Romulan", "Cardassian Union": "Cardassian", "Ferengi Alliance": "Ferengi", "Bajoran Militia": "Bajoran", "Breen Confederacy": "Breen", "Orion Syndicate": "Syndicate", "Mercenaries and pirates": "Mercenary", "Borg Collective": "Borg", "Civilian": ""}[o.aff] ?? o.aff;
   const pre = adj && !(o.rank || "").startsWith(adj) && !/^(Jem'Hadar|Vorta)/.test(o.rank || "") ? adj + " " : "";
   const name = (o.name || "").trim() || (o.rank ? pre + o.rank + " (" + role.label + ")" : (pre + role.label).replace(/^Mercenary Soldier$/, "Mercenary"));
   const pt = tier === "minor" ? 0 : tier === "notable" ? 3 : 6 + values.length;
-  const notes = [spNote, o.keywords ? "Made from keywords: " + o.keywords + "." : ""].filter(Boolean).join(" ");
+  const notes = [o.notes || "", spNote, o.keywords ? "Made from keywords: " + o.keywords + "." : ""].filter(Boolean).join(" ");
   return {id: o.id || "gen-" + genSlug(name) + "-" + (o.seed || 1), name, category: tier, group: o.group || (typeof NF_GROUP !== "undefined" && NF_GROUP[o.aff]) || GEN_GROUP[o.aff] || o.aff, homemade: true, generated: true, era: "TNG", page: 0,
     blurb: o.blurb || (o.rank ? o.rank + ", " : "") + role.label.toLowerCase() + " of the " + o.aff + (spName ? " (" + spName + ")" : "") + ". Made with the NPC maker.",
-    traits, values, focuses, personalThreat: pt, protection, attributes, departments, attacks, special: spRule.concat(rules), notes,
+    traits, values, focuses, personalThreat: pt, protection, attributes, departments, attacks, special: spRule.concat(rules), notes, named: !!o.named,
     tags: [spName, role.label].concat(o.rank ? [o.rank] : []).filter(Boolean)};
 }
 function genCreature(o, ctx){
@@ -303,7 +311,7 @@ function genCtx(){
 const GEN_COMMON = {"Starfleet": ["Human", "Vulcan", "Andorian", "Tellarite", "Betazoid", "Bolian", "Trill", "Bajoran", "Benzite", "Denobulan"], "Klingon Defense Force": ["Klingon"],
   "Romulan Star Empire": ["Romulan", "Reman"], "Tal Shiar": ["Romulan"], "Cardassian Union": ["Cardassian"], "Obsidian Order": ["Cardassian"], "Ferengi Alliance": ["Ferengi", "Dopterian"],
   "Dominion": ["Jem'Hadar", "Vorta", "Changeling", "Karemma"], "Bajoran Militia": ["Bajoran"], "Maquis": ["Human", "Bajoran", "Vulcan", "Betazoid", "Trill"], "Breen Confederacy": ["Breen"],
-  "Orion Syndicate": ["Orion", "Nausicaan", "Human", "Yridian", "Lurian"], "Mercenaries and pirates": ["Nausicaan", "Orion", "Gorn", "Kazon", "Lissepian", "Pakled", "Talarian"], "Borg Collective": ["Liberated Borg"],
+  "Orion Syndicate": ["Orion", "Nausicaan", "Human", "Yridian", "Lurian"], "Mercenaries and pirates": ["Nausicaan", "Orion", "Gorn", "Kazon", "Lissepian", "Pakled", "Talarian"], "Borg Collective": ["Borg", "Liberated Borg"],
   "Civilian": ["Human", "Bajoran", "Bolian", "Ferengi", "Talaxian", "Risian", "Zakdorn", "El-Aurian"]};
 function genSpeciesOptions(sel, aff, find){
   const f = String(find || "").toLowerCase().trim(), ok = t => !f || t.toLowerCase().includes(f);
