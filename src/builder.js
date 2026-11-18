@@ -156,6 +156,9 @@ document.addEventListener("change", async ev => {
 });
 const pg = (p, book) => p ? '<button class="pg" data-page="'+p+'" data-bk="'+(book || "core")+'" aria-label="Open '+esc(BOOKS[book || "core"])+' page '+p+'">p. '+p+'</button>' : '';
 const spBook = s => s && s.book === "core" ? "core" : "species";
+// TNG-era grouping (data/species_era.json, from Memory Alpha). Other eras stay hidden unless asked for, searched for, or already chosen.
+const ERAS = [["tng", "Seen in the TNG era"], ["after", "Seen just after it: Lower Decks and Prodigy (2380 to 2385)"], ["other", "Seen in other eras"]];
+const spVisible = (s, q, all) => q ? s.name.toLowerCase().includes(q) : (s.era !== "other" || all || s.id === d.species.id);
 
 // ---- small UI helpers
 function dlg(h){ $("#dlgBody").innerHTML = h; if(!$("#dlg").open) $("#dlg").showModal(); }
@@ -194,13 +197,18 @@ const VIEWS = {
       '<h3>When you finish</h3><p>You get a character file and a short code. Bring either to the table: on the player page, tap <b>Load my character</b>, and the GM approves it.</p>';
   },
   species(){
-    const r = derive(), sp = r.species, b = spBonus(sp), q = (d.species.q || "").toLowerCase();
+    const r = derive(), sp = r.species, b = spBonus(sp), q = (d.species.q || "").toLowerCase(), all = !!d.species.all;
     const panel = sp ? '<div class="sheet" id="spPanel"><b>'+esc(sp.name)+'</b> '+pg(sp.page, spBook(sp))+'<p class="sub">Trait: '+esc(sp.trait || sp.name)+'. '+esc(sp.attributes)+'.</p>' + (sp.ability ? '<p><b>'+esc(sp.ability.name)+':</b> '+esc(sp.ability.text)+'</p>' : '') +
+        (sp.seen && sp.seen.length ? '<p class="sub">On screen in: '+esc(sp.seen.join(", "))+'.'+(sp.eraNote ? ' '+esc(sp.eraNote) : '')+' (Memory Alpha)</p>' : '') +
         (b.choose ? '<p><b>Choose '+b.choose+':</b></p><div class="row">'+b.from.map(a => pick("species.pick", a, (d.species.pick || []).includes(a), cap(a), !(d.species.pick || []).includes(a) && (d.species.pick || []).length >= b.choose)).join("")+'</div>' : '') + '</div>' : '';
-    const list = SPECIES.filter(s => !q || s.name.toLowerCase().includes(q)).map(s => opt("species.id", {id: s.id, name: s.name, summary: s.summary}, s.id === d.species.id, '<span class="sub">'+esc(s.attributes)+' · '+(s.book === "core" ? "Core" : "Species Sourcebook")+'</span>') + (s.id === d.species.id ? panel : '')).join("");
+    const item = s => { const hide = !spVisible(s, q, all); return opt("species.id", {id: s.id, name: s.name, summary: s.summary}, s.id === d.species.id, '<span class="sub">'+esc(s.attributes)+' · '+(s.book === "core" ? "Core" : "Species Sourcebook")+'</span>' +
+      (s.era !== "tng" && s.seen && s.seen.length ? '<span class="sub eraTag">Seen in '+esc(s.seen.join(", "))+'</span>' : '')).replace('<button ', '<button data-era="'+s.era+'"'+(hide ? ' hidden' : '')+' ') + (s.id === d.species.id ? panel : ''); };
+    const list = ERAS.map(([era, label]) => { const L = SPECIES.filter(s => s.era === era); return '<h3 class="eraHead" data-erah="'+era+'"'+(L.some(s => spVisible(s, q, all)) ? '' : ' hidden')+'>'+label+'</h3>' + L.map(item).join(""); }).join("");
     return '<h2>Step 1: Species</h2><p>Start at 7 in every attribute and 1 in every department. Your species gives a trait, +1 to three attributes, and a Species Ability. '+pg(99)+'</p>' +
       MEANINGS +
-      '<label for="t-spq">Find a species</label><input type="text" id="t-spq" data-text="species.q" value="'+esc(d.species.q || "")+'" placeholder="Type a name"><div class="opts" id="spList">'+list+'</div>';
+      '<p class="sub">Species seen in the TNG era come first. The Species Sourcebook says any species can appear in any era if your group agrees '+pg(4, "species")+'.</p>' +
+      '<label class="chk"><input type="checkbox" data-spall="1"'+(all ? ' checked' : '')+'> Show species from other eras (ask your GM)</label>' +
+      '<label for="t-spq">Find a species</label><input type="text" id="t-spq" data-text="species.q" value="'+esc(d.species.q || "")+'" placeholder="Type a name (searches every era)"><div class="opts" id="spList">'+list+'</div>';
   },
   env(){
     const r = derive(), e = LP.environments.find(x => x.id === d.env.id), sp = r.species;
@@ -208,7 +216,7 @@ const VIEWS = {
       LP.environments.map(x => opt("env.id", x, x.id === d.env.id)).join("") + '</div>';
     if(e){
       h += '<h3>'+esc(e.name)+' '+pg(e.page)+'</h3>';
-      if(e.attr.special === "otherSpecies") h += '<label for="envOther">The species that raised you</label><select id="envOther" data-sel="env.other"><option value="">Choose</option>'+SPECIES.filter(s => !sp || s.id !== sp.id).map(s => '<option value="'+s.id+'"'+(s.id === d.env.other ? " selected" : "")+'>'+esc(s.name)+'</option>').join("")+'</select>';
+      if(e.attr.special === "otherSpecies") h += '<label for="envOther">The species that raised you</label><select id="envOther" data-sel="env.other"><option value="">Choose</option>'+ERAS.map(([era, label]) => '<optgroup label="'+esc(label)+'">'+SPECIES.filter(s => s.era === era && (!sp || s.id !== sp.id)).map(s => '<option value="'+s.id+'"'+(s.id === d.env.other ? " selected" : "")+'>'+esc(s.name)+'</option>').join("")+'</optgroup>').join("")+'</select>';
       const ao = envAttrOpts(e, sp);
       h += '<p>Attribute +1:</p><div class="row">'+(ao.length ? ao.map(a => pick("env.attr", a, d.env.attr === a)).join("") : '<span class="sub">'+(e.attr.special === "speciesAttr" ? "Pick your species first." : "Pick a species above first.")+'</span>')+'</div>';
       h += '<p>Department +1:</p><div class="row">'+e.dept.map(x => pick("env.dept", x, d.env.dept === x)).join("")+'</div>';
@@ -431,7 +439,7 @@ document.addEventListener("click", ev => {
   if(t.dataset.set){
     const k = t.dataset.set, v = t.dataset.val;
     if(["species.pick", "car.minors", "fin.plusA", "fin.plusD"].includes(k)){ const l = getPath(k) || []; setPath(k, l.includes(v) ? l.filter(x => x !== v) : l.concat(v)); }
-    else if(k === "species.id"){ if(d.species.id !== v){ d.species = {id: v, q: d.species.q}; render(); const pn = $("#spPanel"); if(pn) pn.scrollIntoView({block: "center"}); return; } }
+    else if(k === "species.id"){ if(d.species.id !== v){ d.species = {id: v, q: d.species.q, all: d.species.all}; render(); const pn = $("#spPanel"); if(pn) pn.scrollIntoView({block: "center"}); return; } }
     else if(k === "env.id"){ if(d.env.id !== v) d.env = {id: v, value: d.env.value}; }
     else if(k === "upb.id"){ if(d.upb.id !== v) d.upb = {id: v}; }
     else if(k === "car.id"){ if(d.car.id !== v) d.car = {id: v, attrs: {}, minors: [], focuses: [], value: d.car.value}; }
@@ -445,12 +453,15 @@ document.addEventListener("click", ev => {
 document.addEventListener("input", ev => {
   const t = ev.target;
   if(t.dataset.text){ setPath(t.dataset.text, t.value); clearTimeout(refresh.t); refresh.t = setTimeout(refresh, 250);
-    if(t.dataset.text === "species.q"){ const q = t.value.toLowerCase(); $$("#spList .opt").forEach(b => { b.hidden = q && !b.textContent.toLowerCase().includes(q); }); }
+    if(t.dataset.text === "species.q"){ const q = t.value.toLowerCase().trim();
+      $$("#spList .opt").forEach(b => { const s = SPECIES.find(x => x.id === b.dataset.val); b.hidden = !!s && !spVisible(s, q, !!d.species.all); });
+      $$("#spList .eraHead").forEach(h => { h.hidden = !$$('#spList .opt[data-era="'+h.dataset.erah+'"]').some(b => !b.hidden); }); }
     if(t.dataset.text === "fin.tq"){ const r = derive(); const box = document.createElement("div"); box.innerHTML = talentList(r); $("#talList").replaceWith(box.querySelector("#talList")); } }
 });
 document.addEventListener("change", ev => {
   const t = ev.target;
   if(t.dataset.sel){ setPath(t.dataset.sel, t.value); if(t.dataset.sel === "env.other") d.env.attr = ""; if(/^ev\.\d\.id$/.test(t.dataset.sel)){ const i = +t.dataset.sel[3]; d.ev[i] = {id: t.value}; } render(); }
+  if(t.dataset.spall){ d.species.all = t.checked; render(); return; }
   if(t.dataset.tal){ const l = d.fin.talents = d.fin.talents || [], n = t.dataset.tal; d.fin.talents = t.checked ? l.concat(n) : l.filter(x => x !== n); render(); }
   if(t.dataset.text) refresh();
 });

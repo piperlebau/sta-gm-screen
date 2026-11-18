@@ -40,6 +40,13 @@ def opt(name):
 for n in opt("ships.json"):
     data.append({"id": "ship-" + n["id"], "section": "npcs", "group": "Starships", "title": n["name"], "cost": "Scale " + str(n.get("scale", "?")), "summary": n.get("blurb") or "", "page": n.get("page") or 0,
                  "keywords": (n.get("traits") or []) + [w["name"] for w in n.get("weapons") or []] + ["ship", "starship", "vessel", n.get("group") or ""], "ship": n})
+ERA = {k: v for k, v in json.loads((out_dir / "species_era.json").read_text()).items() if not k.startswith("_")} if (out_dir / "species_era.json").exists() else {}
+SERIES = {"TOS": "The Original Series", "TAS": "The Animated Series", "TNG": "The Next Generation", "DS9": "Deep Space Nine", "VOY": "Voyager", "ENT": "Enterprise", "DIS": "Discovery",
+          "PIC": "Picard", "LD": "Lower Decks", "PRO": "Prodigy", "SNW": "Strange New Worlds", "ST": "Short Treks"}
+FILMS = ["", "The Motion Picture", "The Wrath of Khan", "The Search for Spock", "The Voyage Home", "The Final Frontier", "The Undiscovered Country", "Generations", "First Contact",
+         "Insurrection", "Nemesis", "Star Trek (2009)", "Into Darkness", "Beyond", "Section 31"]
+def seen_names(codes): return [FILMS[int(c[4:])] if c.startswith("film") else SERIES.get(c, c) for c in codes or []]
+ERA_WORD = {"tng": "Seen in the TNG era", "after": "Seen just after the TNG era (Lower Decks, Prodigy)", "other": "Not seen in the TNG era"}
 def species_entry(s, group, book):
     d = []
     if s.get("trait"): d.append("Trait: " + s["trait"] + ".")
@@ -48,8 +55,11 @@ def species_entry(s, group, book):
     if ab.get("text"): d.append((ab.get("name") or "Species ability") + ": " + ab["text"])
     for t in s.get("talents") or []: d.append("Talent, " + t["name"] + ": " + t["text"])
     if s.get("notes"): d.append(s["notes"])
+    er = ERA.get(s["name"]) or {}
+    if er: d.append(ERA_WORD[er["era"]] + ". On screen in: " + ", ".join(seen_names(er.get("seen"))) + "." + (" " + er["note"] if er.get("note") else "") + " (Memory Alpha)")
     return {"id": "sp-" + book + "-" + s["id"], "section": "species", "group": group, "title": s["name"], "cost": s.get("attributes") or "", "summary": s.get("summary") or "", "explain": s.get("summary") or "", "details": d,
-            "page": s.get("page") or 0, "book": book, "keywords": ["species", s.get("trait") or ""] + [t["name"] for t in s.get("talents") or []], "ability": ab or None}
+            "page": s.get("page") or 0, "book": book, "keywords": ["species", s.get("trait") or ""] + [t["name"] for t in s.get("talents") or []] + (["tng era"] if er.get("era") == "tng" else []), "ability": ab or None,
+            "era": er.get("era") or ""}
 for s in opt("species_core.json"): data.append(species_entry(s, "Core Rulebook", "core"))
 sb = opt("species_a.json") + opt("species_b.json")
 for i in range(0, len(sb), 12):
@@ -115,8 +125,10 @@ lp = json.loads((out_dir / "lifepath.json").read_text())
 sp = []
 for f, book in [("species_core.json", "core"), ("species_a.json", "species"), ("species_b.json", "species")]:
     for e in opt(f):
-        sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents")} | {"book": book})
+        er = ERA.get(e["name"]) or {}
+        sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents")} | {"book": book, "era": er.get("era") or "tng", "seen": seen_names(er.get("seen")), "eraNote": er.get("note") or ""})
 sp.sort(key=lambda e: e["name"])
+if ERA: assert not [e["name"] for e in sp if e["name"] not in ERA], [e["name"] for e in sp if e["name"] not in ERA]
 tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page")} for e in opt("talents.json")]
 lib = (root / "dist" / "pdf.min.js").read_text() if (root / "dist" / "pdf.min.js").exists() else ""
 wrk = (root / "dist" / "pdf.worker.min.js").read_text() if (root / "dist" / "pdf.worker.min.js").exists() else ""

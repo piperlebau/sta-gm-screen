@@ -9,6 +9,16 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-18 TNG-era species filter; the 28 homemade species checked against Memory Alpha (Claude Opus 5.5)
+- Owner asked for items 9 (TNG era only) and 2 of the Memory Alpha list, read through the built-in browser (memory-alpha.fandom.com allowed in its settings).
+- data/species_era.json: for each of the 74 book species, the series and films it is seen or mentioned in, read from Memory Alpha's own API (tools/ma_species_era.js) and hand-checked. tng = The Next Generation, Deep Space Nine, Voyager or the four TNG films (45 species); after = Lower Decks or Prodigy, 2380-2385 (13); other (16). Hand corrections, noted in the file: Saurian's Deep Space Nine citation is only Saurian brandy; the Kzinti's First Contact and Voyager citations are background notes; QuchHa' appear in Deep Space Nine only as history; Horta and Deltan appear only on screens; Liberated Borg includes TNG's Hugh. build.py stops if a book species has no entry.
+- The Species Sourcebook (p. 4) allows any species in any era if the group agrees, so this is a guide, not a lock.
+- Builder: species are grouped (TNG era, just after it, other eras). Other eras are hidden unless "Show species from other eras" is ticked, the player searches, or it is already chosen; each is labelled with where it is seen. The chosen species shows where it is on screen. The "species that raised you" list is grouped the same way.
+- NPC maker: the species list is grouped the same way; the usual species for a group leave out other eras (QuchHa' removed from the Klingon list).
+- GM screen: each species entry ends with where it is seen (Memory Alpha).
+- The 28 homemade species, checked page by page: descriptions rewritten in our own words from Memory Alpha facts, with where each is seen. Bonuses changed for Acamarian, Angosian (peaceful intellectuals; their super-soldiers are a keyword job), Antedian (Memory Alpha's spelling, was Antedean), Dosi, Karemma, Lissepian and Mintakan. Gorn are filed under Lower Decks: Deep Space Nine only mentions Kirk's old fight. The maker-built NPCs were regenerated.
+- Tested: builder era headings, hidden other eras, labelled "just after" species, search across eras, Show all on and off, every species has an era; maker groups and Gorn's group; GM entry line checked by hand. All suites pass.
+
 ## 2026-11-16 Readable character sheets, NPC maker flavour, phone layout, Book only (Claude Opus 5.5)
 - Owner chose items 1 to 4 of the queue (TNG era only).
 - Readable sheet (src/sheetview.js, shared by both pages): our own layout, not the official sheet. Rank and role, species, pronouns, pastime; Stress, Determination, Protection; attributes and departments as tiles in the official order; values; focuses; talents and abilities that unfold to their text; traits; weapons; notes. Used for crew on the GM screen and for "My character" on the phone. NPCs keep the stat block.

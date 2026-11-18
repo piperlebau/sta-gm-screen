@@ -1,20 +1,34 @@
 // ---- NPC maker: builds a rules-legal NPC (Core pp. 348-352) from simple choices and keywords. Pure core (genNpc) + GM dialog.
 // Species without published game stats get a homemade bonus, clearly labelled. Creature rules are paraphrased from Core pp. 350-352.
-const GEN_EXTRA_SPECIES = [ // canon TNG-era species with no 2e stats in the owner's books: our own guess at a bonus
-  ["Acamarian", ["daring", "presence", "insight"], "Clan feuds run for generations"], ["Angosian", ["daring", "fitness", "control"], "Engineered super-soldiers"],
-  ["Antedean", ["control", "insight", "reason"], "Fish-like, hate space travel"], ["Antican", ["daring", "fitness", "insight"], "Canine hunters, enemies of the Selay"],
-  ["Ba'ku", ["insight", "presence", "control"], "Long-lived, shun technology"], ["Bandi", ["control", "presence", "insight"], "Deneb IV builders"],
-  ["Dopterian", ["control", "insight", "presence"], "Ferengi cousins, petty thieves"], ["Dosi", ["presence", "daring", "control"], "Ruthless Gamma Quadrant traders"],
-  ["Gorn", ["daring", "fitness", "presence"], "Reptilian, strong, territorial"], ["Hekaran", ["insight", "reason", "control"], "Scientists of Hekaras II"],
-  ["Hirogen", ["daring", "fitness", "insight"], "Hunters who live for the chase"], ["Karemma", ["control", "insight", "reason"], "Dominion trade partners"],
-  ["Kazon", ["daring", "fitness", "presence"], "Sect-divided raiders"], ["Krenim", ["control", "reason", "insight"], "Temporal scientists"],
-  ["Lissepian", ["daring", "presence", "insight"], "Freighter crews and smugglers"], ["Malcorian", ["insight", "reason", "control"], "Wary of first contact"],
-  ["Malon", ["daring", "fitness", "reason"], "Industrial waste haulers"], ["Mintakan", ["insight", "presence", "reason"], "Proto-Vulcan villagers"],
-  ["Paradan", ["control", "reason", "insight"], "Makers of perfect replicants"], ["Selay", ["control", "fitness", "daring"], "Reptilian, enemies of the Anticans"],
-  ["Sheliak", ["control", "reason", "presence"], "Rigidly legalistic, disdain humanoids"], ["Skrreea", ["fitness", "insight", "presence"], "Farmers, matriarchal"],
-  ["Talarian", ["daring", "fitness", "presence"], "Militaristic, tradition-bound"], ["Tholian", ["control", "reason", "fitness"], "Crystalline, punctual, territorial"],
-  ["Trabe", ["control", "presence", "reason"], "Former rulers of the Kazon"], ["Ullian", ["insight", "presence", "reason"], "Telepathic historians"],
-  ["Vidiian", ["control", "insight", "reason"], "Ravaged by the Phage, harvest organs"], ["Wadi", ["daring", "insight", "presence"], "Love games of chance"]
+const GEN_EXTRA_SPECIES = [ // canon species with no 2e stats in the owner's books: [name, our guessed +1s, description in our own words, where seen (Memory Alpha), era]
+  ["Acamarian", ["control", "daring", "presence"], "Clan-based people of Acamar III; feuds between clans can run for generations.", "The Next Generation, Lower Decks", "tng"],
+  ["Angosian", ["reason", "insight", "control"], "Peaceful, intellectual people of Angosia III. Their Tarsian War veterans were altered into super-soldiers: add keywords like \"veteran\" and \"stealth\" for one.", "The Next Generation", "tng"],
+  ["Antedian", ["control", "daring", "fitness"], "Fish-like people from Antede III who fall into a trance to endure space travel.", "The Next Generation, Lower Decks", "tng"],
+  ["Antican", ["daring", "fitness", "insight"], "Large, furry carnivores from Antica, bitter enemies of the Selay.", "The Next Generation, Deep Space Nine", "tng"],
+  ["Ba'ku", ["control", "insight", "presence"], "Ageless pacifist farmers who shun advanced technology; their planet's rings keep them young.", "Insurrection", "tng"],
+  ["Bandi", ["presence", "insight", "control"], "Deneb IV builders who secretly used a captured space creature to make Farpoint Station.", "The Next Generation", "tng"],
+  ["Dopterian", ["control", "insight", "presence"], "Unscrupulous cousins of the Ferengi; like them, they can't be read by telepaths.", "The Next Generation, Deep Space Nine", "tng"],
+  ["Dosi", ["presence", "daring", "insight"], "Gamma Quadrant traders who negotiate so aggressively that deals can turn deadly.", "Deep Space Nine", "tng"],
+  ["Gorn", ["fitness", "daring", "presence"], "Cold-blooded reptilians, about two metres tall and far stronger than most humanoids.", "Lower Decks and earlier series", "after"],
+  ["Hekaran", ["reason", "insight", "control"], "Scientists of Hekaras II, a Federation world, who proved that warp travel was damaging their region of space.", "The Next Generation", "tng"],
+  ["Hirogen", ["daring", "fitness", "insight"], "Huge Delta Quadrant hunters with sharp senses; their whole culture centres on the hunt.", "Voyager", "tng"],
+  ["Karemma", ["insight", "presence", "reason"], "Gamma Quadrant traders, an economic power within the Dominion.", "Deep Space Nine, Lower Decks", "tng"],
+  ["Kazon", ["daring", "fitness", "presence"], "Delta Quadrant warriors split into rival sects; young males must prove themselves to earn a name.", "Voyager", "tng"],
+  ["Krenim", ["reason", "control", "insight"], "A Delta Quadrant empire with advanced temporal science.", "Voyager", "tng"],
+  ["Lissepian", ["presence", "insight", "control"], "Traders known for always paying their bills, often go-betweens for the Cardassians.", "Deep Space Nine", "tng"],
+  ["Malcorian", ["insight", "reason", "control"], "A people on the edge of warp flight; many believe their world is the centre of the universe.", "The Next Generation", "tng"],
+  ["Malon", ["daring", "fitness", "reason"], "Delta Quadrant industrialists whose freighters dump toxic waste in other people's space.", "Voyager", "tng"],
+  ["Mintakan", ["reason", "insight", "control"], "Bronze Age proto-Vulcans of Mintaka III; rational and peaceful.", "The Next Generation", "tng"],
+  ["Paradan", ["reason", "control", "insight"], "Gamma Quadrant makers of perfect replicants; their scent changes with their mood.", "Deep Space Nine, Voyager", "tng"],
+  ["Selay", ["fitness", "daring", "control"], "Cobra-like reptilian carnivores, long-time enemies of the Anticans.", "The Next Generation", "tng"],
+  ["Sheliak", ["control", "reason", "presence"], "Non-humanoid beings who deal with other species only through exact treaty terms.", "The Next Generation", "tng"],
+  ["Skrreea", ["fitness", "insight", "presence"], "Matriarchal farmers from the Gamma Quadrant.", "Deep Space Nine", "tng"],
+  ["Talarian", ["daring", "fitness", "presence"], "A rigidly patriarchal warrior culture with strict traditions; they wear gloves to touch aliens.", "The Next Generation, Deep Space Nine", "tng"],
+  ["Tholian", ["control", "reason", "fitness"], "Crystalline non-humanoids who prize punctuality and accuracy and fiercely guard their borders.", "earlier series; mentioned in The Next Generation and Deep Space Nine", "tng"],
+  ["Trabe", ["control", "presence", "reason"], "Former masters of the Kazon, who kept the sects fighting each other.", "Voyager", "tng"],
+  ["Ullian", ["insight", "presence", "reason"], "Gentle telepathic historians who can recover lost memories.", "The Next Generation", "tng"],
+  ["Vidiian", ["control", "insight", "reason"], "Ravaged by the Phage for two thousand years, they harvest organs from other species to survive.", "Voyager", "tng"],
+  ["Wadi", ["daring", "insight", "presence"], "Gamma Quadrant visitors obsessed with games of chance.", "Deep Space Nine, Lower Decks", "tng"]
 ];
 const GEN_AFF = {
   "Starfleet": {ranks: ["Crewman", "Petty Officer", "Chief Petty Officer", "Ensign", "Lieutenant (junior grade)", "Lieutenant", "Lieutenant Commander", "Commander", "Captain", "Admiral"], sp: "Human", arm: ["Phaser type-1", "Phaser type-2"], heavy: "Phaser rifle (type-3)", trait: "Starfleet Officer", value: "The Prime Directive is not a suggestion"},
@@ -209,7 +223,7 @@ function genPerson(o, ctx){
   let bonus = [], spTrait = spName, spRule = [], spNote = "";
   if(sp){ spTrait = sp.trait || spName; bonus = sp.b.fixed.concat(at.filter(a => sp.b.from.includes(a) && !sp.b.fixed.includes(a)).slice(0, sp.b.choose));
     const ab = sp.ability; if(ab && ab.text && !/Stress|Determination/.test(ab.text)) spRule = [{name: ab.name + " (species)", text: ab.text}]; }
-  else if(extra){ bonus = extra[1]; spNote = spName + " has no published 2e stats; the +1 to " + extra[1].join(", ") + " is a homemade guess (" + extra[2].toLowerCase() + ")."; }
+  else if(extra){ bonus = extra[1]; spNote = spName + ": " + extra[2] + " No 2e stats are published, so +1 to " + extra[1].join(", ") + " is our guess. Seen in " + extra[3] + " (Memory Alpha)."; }
   else { bonus = at.slice(0, 3); spNote = spName ? spName + " has no stats here; +1 to the three highest attributes as a stand-in." : ""; }
   bonus.forEach(a => attributes[a] = Math.min(12, attributes[a] + 1));
   // traits
@@ -286,18 +300,24 @@ function genCtx(){
     weapon: n => { const e = DATA.find(x => x.table && list(x.table.rows).some(r => r[0] === n)); if(!e) return null; const r = e.table.rows.find(r => r[0] === n);
       return {name: r[0].charAt(0).toUpperCase() + r[0].slice(1), type: r[1], injury: String(r[2]).replace(" or ", "/"), severity: +r[3] || 0, size: r[4] || "1H", qualities: r[5] || "", escalation: 0}; }};
 }
-const GEN_COMMON = {"Starfleet": ["Human", "Vulcan", "Andorian", "Tellarite", "Betazoid", "Bolian", "Trill", "Bajoran", "Benzite", "Denobulan"], "Klingon Defense Force": ["Klingon", "Klingon QuchHa'"],
+const GEN_COMMON = {"Starfleet": ["Human", "Vulcan", "Andorian", "Tellarite", "Betazoid", "Bolian", "Trill", "Bajoran", "Benzite", "Denobulan"], "Klingon Defense Force": ["Klingon"],
   "Romulan Star Empire": ["Romulan", "Reman"], "Tal Shiar": ["Romulan"], "Cardassian Union": ["Cardassian"], "Obsidian Order": ["Cardassian"], "Ferengi Alliance": ["Ferengi", "Dopterian"],
   "Dominion": ["Jem'Hadar", "Vorta", "Changeling", "Karemma"], "Bajoran Militia": ["Bajoran"], "Maquis": ["Human", "Bajoran", "Vulcan", "Betazoid", "Trill"], "Breen Confederacy": ["Breen"],
   "Orion Syndicate": ["Orion", "Nausicaan", "Human", "Yridian", "Lurian"], "Mercenaries and pirates": ["Nausicaan", "Orion", "Gorn", "Kazon", "Lissepian", "Pakled", "Talarian"], "Borg Collective": ["Liberated Borg"],
   "Civilian": ["Human", "Bajoran", "Bolian", "Ferengi", "Talaxian", "Risian", "Zakdorn", "El-Aurian"]};
 function genSpeciesOptions(sel, aff, find){
   const f = String(find || "").toLowerCase().trim(), ok = t => !f || t.toLowerCase().includes(f);
-  const book = DATA.filter(x => x.section === "species").map(x => x.title).sort(), extra = GEN_EXTRA_SPECIES.map(x => x[0]), all = new Set(book.concat(extra));
-  const common = (GEN_COMMON[aff] || []).filter(t => all.has(t) && ok(t));
-  const o = t => '<option'+(t === sel ? " selected" : "")+'>'+esc(t)+'</option>';
-  return (common.length ? '<optgroup label="Usual for this group">'+common.map(o).join("")+'</optgroup>' : '') +
-    '<optgroup label="With stats in your books">'+book.filter(t => ok(t) && !common.includes(t)).map(o).join("")+'</optgroup><optgroup label="Canon, homemade bonus">'+extra.filter(t => ok(t) && !common.includes(t)).map(o).join("")+'</optgroup>';
+  const bookE = DATA.filter(x => x.section === "species"), eraOf = t => { const b = bookE.find(x => x.title === t); if(b) return b.era || "tng"; const x = GEN_EXTRA_SPECIES.find(x => x[0] === t); return x ? x[4] : "tng"; };
+  const book = bookE.map(x => x.title).sort(), extra = GEN_EXTRA_SPECIES.map(x => x[0]), all = new Set(book.concat(extra));
+  const common = (GEN_COMMON[aff] || []).filter(t => all.has(t) && ok(t) && eraOf(t) !== "other");
+  const o = (t, hm) => '<option value="'+esc(t)+'"'+(t === sel ? " selected" : "")+'>'+esc(t)+(hm ? " (homemade bonus)" : "")+'</option>';
+  const grp = (label, l) => l.length ? '<optgroup label="'+label+'">'+l.join("")+'</optgroup>' : '';
+  const rest = t => ok(t) && !common.includes(t);
+  return grp("Usual for this group", common.map(t => o(t, extra.includes(t)))) +
+    grp("TNG era, stats in your books", book.filter(t => rest(t) && eraOf(t) === "tng").map(t => o(t))) +
+    grp("TNG era, homemade bonus", extra.filter(t => rest(t) && eraOf(t) === "tng").map(t => o(t, true))) +
+    grp("Just after the TNG era (Lower Decks, Prodigy)", book.filter(t => rest(t) && eraOf(t) === "after").map(t => o(t)).concat(extra.filter(t => rest(t) && eraOf(t) === "after").map(t => o(t, true)))) +
+    grp("Other eras, stats in your books", book.filter(t => rest(t) && eraOf(t) === "other").map(t => o(t)));
 }
 function genDlg(){
   genState = genState || {kind: "person", tier: "minor", aff: "Starfleet", role: "security", rank: "", species: "", keywords: "", name: "", ctype: "predator", size: "medium", count: 1, seed: 1};

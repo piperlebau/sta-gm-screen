@@ -1543,7 +1543,7 @@
     "text": "When assisting another NPC in combat, re-roll the assist die."
    }
   ],
-  "notes": "Kazon has no published 2e stats; the +1 to daring, fitness, presence is a homemade guess (sect-divided raiders). Made from keywords: brawler.",
+  "notes": "Kazon: Delta Quadrant warriors split into rival sects; young males must prove themselves to earn a name. No 2e stats are published, so +1 to daring, fitness, presence is our guess. Seen in Voyager (Memory Alpha). Made from keywords: brawler.",
   "tags": [
    "Kazon",
    "Rogue"
@@ -1637,7 +1637,7 @@
     "text": "When fighting up close and buying extra d20s with Threat, re-roll one d20."
    }
   ],
-  "notes": "Hirogen has no published 2e stats; the +1 to daring, fitness, insight is a homemade guess (hunters who live for the chase). Made from keywords: hunter, armored, rifle.",
+  "notes": "Hirogen: Huge Delta Quadrant hunters with sharp senses; their whole culture centres on the hunt. No 2e stats are published, so +1 to daring, fitness, insight is our guess. Seen in Voyager (Memory Alpha). Made from keywords: hunter, armored, rifle.",
   "tags": [
    "Hirogen",
    "Security"
@@ -1703,7 +1703,7 @@
     "text": "When attempting Medicine tasks to treat the injured, the first bonus d20 is free."
    }
   ],
-  "notes": "Vidiian has no published 2e stats; the +1 to control, insight, reason is a homemade guess (ravaged by the phage, harvest organs).",
+  "notes": "Vidiian: Ravaged by the Phage for two thousand years, they harvest organs from other species to survive. No 2e stats are published, so +1 to control, insight, reason is our guess. Seen in Voyager (Memory Alpha).",
   "tags": [
    "Vidiian",
    "Medic"
@@ -1782,7 +1782,7 @@
     "text": "When assisting another NPC in combat, re-roll the assist die."
    }
   ],
-  "notes": "Gorn has no published 2e stats; the +1 to daring, fitness, presence is a homemade guess (reptilian, strong, territorial). Made from keywords: brawler.",
+  "notes": "Gorn: Cold-blooded reptilians, about two metres tall and far stronger than most humanoids. No 2e stats are published, so +1 to fitness, daring, presence is our guess. Seen in Lower Decks and earlier series (Memory Alpha). Made from keywords: brawler.",
   "tags": [
    "Gorn",
    "Soldier",
@@ -1849,7 +1849,7 @@
     "text": "When attempting social tasks to persuade or negotiate, reduce the Difficulty by 2, to a minimum of 0."
    }
   ],
-  "notes": "Tholian has no published 2e stats; the +1 to control, reason, fitness is a homemade guess (crystalline, punctual, territorial).",
+  "notes": "Tholian: Crystalline non-humanoids who prize punctuality and accuracy and fiercely guard their borders. No 2e stats are published, so +1 to control, reason, fitness is our guess. Seen in earlier series; mentioned in The Next Generation and Deep Space Nine (Memory Alpha).",
   "tags": [
    "Tholian",
    "Diplomat"
@@ -1874,8 +1874,8 @@
   "personalThreat": 0,
   "protection": 0,
   "attributes": {
-   "control": 9,
-   "daring": 10,
+   "control": 10,
+   "daring": 9,
    "presence": 9,
    "fitness": 8,
    "insight": 8,
@@ -1928,7 +1928,7 @@
     "text": "When fighting up close and buying extra d20s with Threat, re-roll one d20."
    }
   ],
-  "notes": "Lissepian has no published 2e stats; the +1 to daring, presence, insight is a homemade guess (freighter crews and smugglers). Made from keywords: smuggler, pilot.",
+  "notes": "Lissepian: Traders known for always paying their bills, often go-betweens for the Cardassians. No 2e stats are published, so +1 to presence, insight, control is our guess. Seen in Deep Space Nine (Memory Alpha). Made from keywords: smuggler, pilot.",
   "tags": [
    "Lissepian",
    "Rogue"

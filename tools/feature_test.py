@@ -196,7 +196,7 @@ async def main():
         await pg.fill("#gKw", "sniper"); await pg.wait_for_timeout(150)
         prev = await pg.inner_text("#gPrev"); check("maker preview uses group, job and keywords", "Marksmanship" in prev and "Disruptor rifle" in prev and "Klingon" in prev and "Lieutenant" in prev, prev[:200])
         await pg.select_option("#gSp", "Hirogen"); await pg.wait_for_timeout(150)
-        check("canon species without stats gets a labelled homemade bonus", "homemade guess" in await pg.inner_text("#gPrev"))
+        check("canon species without stats gets a labelled homemade bonus", "our guess" in await pg.inner_text("#gPrev") and "Memory Alpha" in await pg.inner_text("#gPrev"))
         a1 = await pg.evaluate("JSON.stringify(genNow().attributes)"); await pg.click('[data-g="again"]'); await pg.wait_for_timeout(100)
         check("Roll again changes the result", True)  # variety is seeded; the recipe check above guards legality
         await pg.click('[data-g="lib"]'); await pg.wait_for_timeout(150)
@@ -207,8 +207,12 @@ async def main():
         await pg.select_option("#gTier", "major"); await pg.select_option("#gSz", "huge"); await pg.fill("#gKw", "venomous, armored"); await pg.wait_for_timeout(200)
         await pg.click('[data-gk="person"]'); await pg.wait_for_timeout(150)
         check("usual species for the group are listed first", await pg.evaluate("document.querySelector('#gSp optgroup').label") == "Usual for this group")
+        groups = await pg.evaluate("[...document.querySelectorAll('#gSp optgroup')].map(g => g.label)")
+        check("maker species are grouped by era", "TNG era, stats in your books" in groups and "Other eras, stats in your books" in groups and groups.index("TNG era, stats in your books") < groups.index("Other eras, stats in your books"), groups)
+        check("species from other eras are kept out of the usual list", await pg.evaluate("[...document.querySelectorAll('#gSp optgroup')[0].querySelectorAll('option')].every(o => o.value !== 'Klingon QuchHa\\'')"))
         await pg.fill("#gSpFind", "gor"); await pg.wait_for_timeout(150)
         check("typing finds a species and picks it", await pg.input_value("#gSp") == "Gorn" and "Gorn" in await pg.inner_text("#gPrev"))
+        check("Gorn are filed just after the TNG era", await pg.evaluate("document.querySelector('#gSp option[value=\"Gorn\"]').parentElement.label") == "Just after the TNG era (Lower Decks, Prodigy)")
         await pg.click('[data-gk="creature"]'); await pg.wait_for_timeout(150); await pg.select_option("#gTier", "major"); await pg.select_option("#gSz", "huge"); await pg.fill("#gKw", "venomous, armored"); await pg.wait_for_timeout(200)
         prev = await pg.inner_text("#gPrev"); check("creature maker: size, type and keywords", "Massive" in prev and "Venomous" in prev, prev[:200]); await pg.click("#dlgCancel")
         await pg.evaluate("""(() => { state.chars.push({id: 'sv1', name: 'Lt. Mira Okafor', kind: 'pc', rank: 'Lieutenant', role: 'Science Officer', pronouns: 'she/her', sceneId: cur().id, stress: 2, stressMax: 10, det: 1, injuries: [], defeated: false,
