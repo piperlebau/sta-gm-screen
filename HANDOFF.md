@@ -45,6 +45,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/sheetview.js` | Readable crew sheet, shared by the GM page and the phone page |
 | `data/species_era.json`, `tools/ma_species_era.js` | Where each book species is seen on screen (Memory Alpha, via the built-in browser); drives the builder's and maker's TNG-era grouping. The shell can't reach Memory Alpha: re-run the JS in a Memory Alpha tab |
 | `tools/make_tng_npcs.js`, `data/npcs_homemade3.json` | 46 TNG NPCs (29 named) built from Memory Alpha facts; rebuild with `node tools/make_tng_npcs.js` |
+| `data/c24.json`, `tools/overlap_check.py` | 24th Century Campaign Guide options (builder environments, Vigilante, historical career events, talents, starship talents) in our own words; `overlap_check.py data/c24.json book.txt` flags copied runs of 7+ words |
 | `src/boot.js` | Startup, Claude `db` sync, local-server mode, player actions |
 | `src/player.js` | Player page app (separate build target) |
 | `data/*.json` | Rule entries, NPCs, ships, species, talents |

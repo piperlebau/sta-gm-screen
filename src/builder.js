@@ -69,7 +69,7 @@ function derive(){
   (d.ev || []).slice(0, 2).forEach((e, i) => {
     const E = LP.careerEvents.find(x => x.id === e.id);
     if(!E){ need("ev", "Choose career event " + (i + 1) + "."); return; }
-    const a = E.attr === "any" ? e.attr : E.attr, x = E.dept === "any" ? e.dept : E.dept;
+    const a = choiceOf(E.attr, e.attr), x = choiceOf(E.dept, e.dept);
     if(!A.includes(a)) need("ev", "Choose the attribute for " + E.name + "."); else add(at, a, 1, E.name, "at");
     if(!D.includes(x)) need("ev", "Choose the department for " + E.name + "."); else add(dp, x, 1, E.name, "dp");
     if(!e.focus) need("ev", "Name a focus for " + E.name + "."); r.focuses.push(e.focus || "");
@@ -119,7 +119,12 @@ function envAttrOpts(env, sp){
 }
 
 // ---- rulebooks on this device (optional), for page links
-const BOOKS = {core: "Core Rulebook", species: "Species Sourcebook"};
+const BOOKS = {core: "Core Rulebook", species: "Species Sourcebook", c24: "24th Century Campaign Guide"};
+// options from the 24th Century Campaign Guide carry book: "c24" and have no roll: they are chosen, never rolled
+const EV_GROUPS = [["Core Rulebook (roll or choose)", x => !x.book], ["24th Century history, 2311 to 2379", x => x.book === "c24" && x.era !== "after"], ["After the TNG era, 2384 to 2387 (ask your GM)", x => x.book === "c24" && x.era === "after"]];
+const fromBook = (list, book) => list.filter(x => (x.book || "core") === book);
+const bookHead = '<h3 class="eraHead">From the 24th Century Campaign Guide <span class="sub">(choose instead of rolling)</span></h3>';
+const choiceOf = (v, picked) => Array.isArray(v) ? (v.includes(picked) ? picked : null) : v === "any" ? picked : v;
 function idb(mode, fn){ return new Promise((res, rej) => { const o = indexedDB.open("sta-builder-books", 1); o.onupgradeneeded = () => o.result.createObjectStore("books"); o.onerror = () => rej(o.error);
   o.onsuccess = () => { const tx = o.result.transaction("books", mode), st = tx.objectStore("books"), q = fn(st); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }; }); }
 const bookGet = k => idb("readonly", s => s.get(k)).catch(() => null);
@@ -213,9 +218,10 @@ const VIEWS = {
   env(){
     const r = derive(), e = LP.environments.find(x => x.id === d.env.id), sp = r.species;
     let h = '<h2>Step 2: Environment</h2><p>Where you grew up. You gain a value, +1 to an attribute and +1 to a department. '+pg(115)+'</p><div class="row">'+rollBtn("env")+'<span id="rollOut" class="sub" aria-live="polite">'+esc(d.env.rolled || "")+'</span></div><div class="opts">' +
-      LP.environments.map(x => opt("env.id", x, x.id === d.env.id)).join("") + '</div>';
+      fromBook(LP.environments, "core").map(x => opt("env.id", x, x.id === d.env.id)).join("") + '</div>' +
+      (fromBook(LP.environments, "c24").length ? bookHead + '<p class="sub">Specific worlds, open to any species. '+pg(8, "c24")+'</p><div class="opts">' + fromBook(LP.environments, "c24").map(x => opt("env.id", x, x.id === d.env.id)).join("") + '</div>' : '');
     if(e){
-      h += '<h3>'+esc(e.name)+' '+pg(e.page)+'</h3>';
+      h += '<h3>'+esc(e.name)+' '+pg(e.page, e.book)+'</h3>';
       if(e.attr.special === "otherSpecies") h += '<label for="envOther">The species that raised you</label><select id="envOther" data-sel="env.other"><option value="">Choose</option>'+ERAS.map(([era, label]) => '<optgroup label="'+esc(label)+'">'+SPECIES.filter(s => s.era === era && (!sp || s.id !== sp.id)).map(s => '<option value="'+s.id+'"'+(s.id === d.env.other ? " selected" : "")+'>'+esc(s.name)+'</option>').join("")+'</optgroup>').join("")+'</select>';
       const ao = envAttrOpts(e, sp);
       h += '<p>Attribute +1:</p><div class="row">'+(ao.length ? ao.map(a => pick("env.attr", a, d.env.attr === a)).join("") : '<span class="sub">'+(e.attr.special === "speciesAttr" ? "Pick your species first." : "Pick a species above first.")+'</span>')+'</div>';
@@ -242,10 +248,11 @@ const VIEWS = {
   car(){
     const c = LP.careers.find(x => x.id === d.car.id), r = derive();
     let h = '<h2>Step 4: Career Path</h2><p>Your training and profession: a trait, a value, 3 attribute points, +2 to a major department and +1 to two others, three focuses and a talent. '+pg(120)+'</p><div class="row">'+rollBtn("car")+'<span id="rollOut" class="sub" aria-live="polite">'+esc(d.car.rolled || "")+'</span></div><div class="opts">' +
-      LP.careers.map(x => opt("car.id", x, x.id === d.car.id)).join("") + '</div>';
+      fromBook(LP.careers, "core").map(x => opt("car.id", x, x.id === d.car.id)).join("") + '</div>' +
+      (fromBook(LP.careers, "c24").length ? bookHead + '<div class="opts">' + fromBook(LP.careers, "c24").map(x => opt("car.id", x, x.id === d.car.id)).join("") + '</div>' : '');
     if(c){
       const ap = d.car.attrs || {}, used = Object.values(ap).reduce((s, n) => s + n, 0);
-      h += '<h3>'+esc(c.name)+' '+pg(c.page)+'</h3>' + txt("car.trait", "Trait", d.car.trait || c.trait, c.trait, c.traitNote) + txt("car.value", "Value (you can leave this for later)", d.car.value, "", c.valueHint) +
+      h += '<h3>'+esc(c.name)+' '+pg(c.page, c.book)+'</h3>' + txt("car.trait", "Trait", d.car.trait || c.trait, c.trait, c.traitNote) + txt("car.value", "Value (you can leave this for later)", d.car.value, "", c.valueHint) +
         '<p>Attribute points: '+(3 - used)+' left. Either +1 to three attributes, or +2 to one and +1 to another.'+(c.attrNeed ? ' At least one must be '+c.attrNeed.map(cap).join(" or ")+'.' : '')+'</p>' +
         '<div class="grid6 pts">'+A.map(a => '<span><span>'+cap(a)+' '+(ap[a] ? '+' + ap[a] : '')+'</span><span><button type="button" class="pick" data-cap="'+a+'" data-n="-1" aria-label="Less '+a+'"'+(ap[a] ? '' : ' disabled')+'>−</button> <button type="button" class="pick" data-cap="'+a+'" data-n="1" aria-label="More '+a+'"'+(used >= 3 || (ap[a] || 0) >= 2 ? ' disabled' : '')+'>+</button></span></span>').join("")+'</div>' +
         MEANINGS + '<p>Major department (+2): the subject you trained hardest in.</p><div class="row">'+c.major.map(x => pick("car.major", x, d.car.major === x)).join("")+'</div>' +
@@ -271,15 +278,17 @@ const VIEWS = {
     return h;
   },
   ev(){
-    let h = '<h2>Step 6: Career Events</h2><p>Two turning points in your career. Each gives +1 to an attribute, +1 to a department and a focus, and sometimes an optional trait. '+pg(128)+'</p>';
+    let h = '<h2>Step 6: Career Events</h2><p>Two turning points in your career. Each gives +1 to an attribute, +1 to a department and a focus, and sometimes an optional trait. '+pg(128)+'</p><p class="sub">You can also pick a real moment in 24th-century history instead (24th Century Campaign Guide '+pg(12, "c24")+'). Those are chosen, never rolled.</p>';
     [0, 1].forEach(i => {
       const e = (d.ev[i] = d.ev[i] || {}), E = LP.careerEvents.find(x => x.id === e.id);
       h += '<h3>Event '+(i + 1)+'</h3><div class="row">'+rollBtn("ev" + i)+'<span class="sub" aria-live="polite">'+esc(e.rolled || "")+'</span></div>' +
-        '<label for="ev'+i+'">Career event</label><select id="ev'+i+'" data-sel="ev.'+i+'.id"><option value="">Choose</option>'+LP.careerEvents.map(x => '<option value="'+x.id+'"'+(x.id === e.id ? " selected" : "")+(d.ev[1 - i] && d.ev[1 - i].id === x.id ? " disabled" : "")+'>'+x.roll+'. '+esc(x.name)+'</option>').join("")+'</select>';
+        '<label for="ev'+i+'">Career event</label><select id="ev'+i+'" data-sel="ev.'+i+'.id"><option value="">Choose</option>' + EV_GROUPS.map(([label, keep]) => { const L = LP.careerEvents.filter(keep); return L.length ? '<optgroup label="'+esc(label)+'">'+L.map(x => '<option value="'+x.id+'"'+(x.id === e.id ? " selected" : "")+(d.ev[1 - i] && d.ev[1 - i].id === x.id ? " disabled" : "")+'>'+(x.roll ? x.roll + '. ' : esc(x.years) + ': ')+esc(x.name)+'</option>').join("")+'</optgroup>' : ''; }).join("") + '</select>';
       if(E){
-        h += '<p class="sub">'+esc(E.summary)+' '+pg(E.page)+'</p>' +
-          '<p>Attribute: '+(E.attr === "any" ? '</p><div class="row">'+A.map(a => pick("ev."+i+".attr", a, e.attr === a)).join("")+'</div>' : '<b>'+cap(E.attr)+' +1</b></p>') +
-          '<p>Department: '+(E.dept === "any" ? '</p><div class="row">'+D.map(x => pick("ev."+i+".dept", x, e.dept === x)).join("")+'</div>' : '<b>'+cap(E.dept)+' +1</b></p>') +
+        const choose = (key, v, all, cur) => Array.isArray(v) ? '</p><div class="row">'+v.map(a => pick(key, a, cur === a)).join("")+'</div>' : v === "any" ? '</p><div class="row">'+all.map(a => pick(key, a, cur === a)).join("")+'</div>' : '<b>'+cap(v)+' +1</b></p>';
+        h += (E.years ? '<p><b>'+esc(E.years)+'.</b> <span class="sub">Your character must be old enough to have been there'+(E.era === "after" ? ', and it\'s after the TNG era: ask your GM' : '')+'.</span></p>' : '') +
+          '<p class="sub">'+esc(E.summary)+' '+pg(E.page, E.book)+(E.note ? ' '+esc(E.note) : '')+'</p>' +
+          '<p>Attribute'+(Array.isArray(E.attr) ? ' (choose one)' : '')+': '+choose("ev."+i+".attr", E.attr, A, e.attr) +
+          '<p>Department'+(Array.isArray(E.dept) ? ' (choose one)' : '')+': '+choose("ev."+i+".dept", E.dept, D, e.dept) +
           txt("ev."+i+".focus", "Focus", e.focus, "") + sugg("ev."+i+".focus", E.focuses) +
           (E.trait ? txt("ev."+i+".trait", "Optional trait", e.trait, E.trait) : '');
       }
@@ -359,7 +368,7 @@ function reqCheck(t, r){
 function talentPool(r){
   const sp = r.species, own = (sp && sp.talents || []).map(t => ({id: "sp-" + t.name, name: t.name, text: t.text, requirement: t.requirement || (sp.name + " only"), category: "Species (" + sp.name + ")", page: sp.page, book: spBook(sp), mine: true}));
   const auto = new Set(r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name));
-  return own.concat(TALENTS.filter(t => !auto.has(t.name) && !/^Species \(/.test(t.category) || (sp && t.category === "Species (" + sp.name + ")")).map(t => Object.assign({}, t, {book: "core"})));
+  return own.concat(TALENTS.filter(t => !auto.has(t.name) && !/^Species \(/.test(t.category) || (sp && t.category === "Species (" + sp.name + ")")).map(t => Object.assign({}, t, {book: t.book || "core"})));
 }
 function talentList(r){
   const chosen = d.fin.talents || [], pool = talentPool(r).map(t => Object.assign(t, {chk: t.mine ? {ok: true} : reqCheck(t, r)}));
@@ -405,7 +414,7 @@ function rollFor(what){
   else if(what === "upb"){ const o = twice(LP.upbringings); d.upb = {id: o.id, rolled: "Rolled " + (again ? again + "then " : "") + v + ": " + o.name + "."}; }
   else if(what === "car"){
     const tracks = LP.careers.filter(x => x.track), rest = LP.careers.filter(x => !x.track);
-    let o = rest.find(x => v >= x.roll[0] && v <= x.roll[1]), note = "Rolled " + v;
+    let o = rest.find(x => x.roll && v >= x.roll[0] && v <= x.roll[1]), note = "Rolled " + v;
     if(!o){ let t = d20(), tr; while(!(tr = LP.trackRoll.find(x => t >= x.roll[0] && t <= x.roll[1]))) t = d20(); o = tracks.find(x => x.track === tr.track); note += " (Starfleet Officer), track roll " + t; }
     d.car = {id: o.id, attrs: {}, minors: [], focuses: [], rolled: note + ": " + o.name + "."};
   }
@@ -481,7 +490,7 @@ const SHEET = {printed: 371,
 function sheetLines(r){
   const ch = sheetOut(r), env = LP.environments.find(x => x.id === d.env.id), up = LP.upbringings.find(x => x.id === d.upb.id), c = r.career, ex = LP.experience.find(x => x.id === d.exp.id);
   const bon = o => Object.entries(o || {}).map(([k, n]) => "+" + n + " " + cap(k)).join(", ");
-  const ev = i => { const e = d.ev[i] || {}, E = LP.careerEvents.find(x => x.id === e.id); if(!E) return ""; return E.name + ". +1 " + cap(E.attr === "any" ? e.attr : E.attr) + ", +1 " + cap(E.dept === "any" ? e.dept : E.dept) + ". Focus: " + (e.focus || "") + (e.trait ? ". Trait: " + e.trait : "") + "."; };
+  const ev = i => { const e = d.ev[i] || {}, E = LP.careerEvents.find(x => x.id === e.id); if(!E) return ""; return E.name + (E.years ? " (" + E.years + ")" : "") + ". +1 " + cap(choiceOf(E.attr, e.attr) || "") + ", +1 " + cap(choiceOf(E.dept, e.dept) || "") + ". Focus: " + (e.focus || "") + (e.trait ? ". Trait: " + e.trait : "") + "."; };
   const role = LP.roles.find(x => x.id === d.fin.role), sp = r.species, t = r.talentsAuto.map(id => LP.experienceTalents.find(x => x.id === id)).filter(Boolean);
   const pool = talentPool(r), tal = t.map(x => ({name: x.name + (x.id === "untapped-potential" && d.exp.untapped ? " (" + cap(d.exp.untapped) + ")" : ""), text: x.text})).concat((d.fin.talents || []).map(n => { const x = pool.find(p => p.name === n) || {}; return {name: n, text: x.text || ""}; }));
   const side = c && /^sf-/.test(c.id) ? "Phaser type-1 (type-2 for security, or lieutenant commander and up)" : c && c.id === "sf-intelligence" ? "Phaser type-1" : "";

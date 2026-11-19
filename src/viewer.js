@@ -1,5 +1,5 @@
 // ---- rulebook viewer (reads the user's own PDF; nothing is uploaded)
-const BOOKS = {core: {key: "core", title: "Core Rulebook", offset: 4, pages: 384}, species: {key: "species", title: "Species Sourcebook", offset: 4, pages: 140}};
+const BOOKS = {core: {key: "core", title: "Core Rulebook", offset: 4, pages: 384}, species: {key: "species", title: "Species Sourcebook", offset: 4, pages: 140}, c24: {key: "c24", title: "24th Century Campaign Guide", offset: 4, pages: 136}};
 let BOOK = BOOKS.core; const pdfDocs = {};
 let pdfDoc = null, pdfPage = 1 + 4, pdfZoom = 1, pdfLib = null, pdfTask = null, pdfSeq = 0;
 function idb(mode, fn){
@@ -154,7 +154,7 @@ $("#dlgBody").addEventListener("change", async ev => {
       msg("Opening " + f.name + ".");
       let doc = null; try { doc = await lib.getDocument({data: await f.arrayBuffer()}).promise; } catch(e) {}
       if(!doc){ notes.push(f.name + " could not be read as a PDF."); continue; }
-      const n = doc.numPages, key = Object.keys(BOOKS).find(k => BOOKS[k].pages === n) || (/species/i.test(f.name) ? "species" : /core|rulebook/i.test(f.name) ? "core" : null);
+      const n = doc.numPages, key = Object.keys(BOOKS).find(k => BOOKS[k].pages === n) || (/species/i.test(f.name) ? "species" : /24th|century|campaign/i.test(f.name) ? "c24" : /core|rulebook/i.test(f.name) ? "core" : null);
       if(!key){ notes.push(f.name + " (" + n + " pages) is not a book this screen uses, so it was skipped."); continue; }
       let kept = true; try { await idb("readwrite", s => s.put(f, key)); } catch(e) { kept = false; }
       pdfDocs[key] = doc; if(BOOK.key === key) pdfDoc = doc;

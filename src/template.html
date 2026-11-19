@@ -456,7 +456,7 @@ function openDetail(id){
     tableHtml(e.table) +
     ((e.details||[]).length ? (e.explain ? '<h3>Also</h3>' : '') + '<ul>'+e.details.map(d => '<li>'+hl(d)+'</li>').join("")+'</ul>' : '') +
     (e.example ? '<div class="ex"><h3>Example</h3><p>'+hl(e.example)+'</p></div>' : '');
-  $("#dfoot").textContent = "Open " + (e.book === "species" ? "Species Sourcebook" : "Core Rulebook") + ", page " + e.page; $("#dfoot").dataset.book = e.book || "core";
+  $("#dfoot").textContent = "Open " + (BOOKS[e.book || "core"] || BOOKS.core).title + ", page " + e.page; $("#dfoot").dataset.book = e.book || "core";
   $("#dfoot").dataset.page = e.page;
   $("#detail").classList.add("open");
   document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel"));

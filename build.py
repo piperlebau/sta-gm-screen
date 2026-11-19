@@ -71,6 +71,11 @@ ids = set()
 for e in data:
     while e["id"] in ids: e["id"] += "-x"
     ids.add(e["id"])
+C24 = json.loads((out_dir / "c24.json").read_text()) if (out_dir / "c24.json").exists() else {}
+for t in C24.get("talents") or []:
+    data.append({"id": "tal-c24-" + t["id"], "section": "talents", "group": "24th Century Campaign Guide", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "keywords": ["talent", "24th century", (t.get("category") or "").lower()]})
+for t in C24.get("shipTalents") or []:
+    data.append({"id": "shiptal-c24-" + t["id"], "section": "starships", "group": "Starship talents (24th Century)", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "keywords": ["starship talent", "ship talent", "24th century"]})
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -122,6 +127,9 @@ print("local bundle:", len(pdata), "player entries;", len(t) // 1024, "KB player
 # ---- Lifepath character builder: one self-contained file (works offline, from a file or from the table server)
 def jsstr(x): return json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 lp = json.loads((out_dir / "lifepath.json").read_text())
+lp["environments"] += C24.get("environments") or []
+lp["careers"] += C24.get("careers") or []
+lp["careerEvents"] += [e | {"era": "after" if e["start"] > 2379 else "tng"} for e in C24.get("careerEvents") or []]
 sp = []
 for f, book in [("species_core.json", "core"), ("species_a.json", "species"), ("species_b.json", "species")]:
     for e in opt(f):
@@ -129,7 +137,7 @@ for f, book in [("species_core.json", "core"), ("species_a.json", "species"), ("
         sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents")} | {"book": book, "era": er.get("era") or "tng", "seen": seen_names(er.get("seen")), "eraNote": er.get("note") or ""})
 sp.sort(key=lambda e: e["name"])
 if ERA: assert not [e["name"] for e in sp if e["name"] not in ERA], [e["name"] for e in sp if e["name"] not in ERA]
-tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page")} for e in opt("talents.json")]
+tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page")} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in C24.get("talents") or []]
 lib = (root / "dist" / "pdf.min.js").read_text() if (root / "dist" / "pdf.min.js").exists() else ""
 wrk = (root / "dist" / "pdf.worker.min.js").read_text() if (root / "dist" / "pdf.worker.min.js").exists() else ""
 b = (root / "src/builder.html").read_text()

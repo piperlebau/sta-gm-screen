@@ -33,7 +33,7 @@ function askFind(q){
   }).filter(x => x[0] > 0).sort((a,b) => b[0]-a[0]).slice(0, 8).map(x => x[1]);
 }
 function askEntryText(e){
-  let t = "[" + e.id + "] " + e.title + " (" + (secName[e.section]||e.section) + ", " + (e.book === "species" ? "Species Sourcebook" : "Core Rulebook") + " p. " + e.page + ")" + (e.cost ? " Cost: " + e.cost + "." : "") + "\n" + (e.explain || e.summary || "");
+  let t = "[" + e.id + "] " + e.title + " (" + (secName[e.section]||e.section) + ", " + (BOOKS[e.book || "core"] || BOOKS.core).title + " p. " + e.page + ")" + (e.cost ? " Cost: " + e.cost + "." : "") + "\n" + (e.explain || e.summary || "");
   if((e.steps||[]).length) t += "\nSteps: " + e.steps.map((s,i) => (i+1) + ". " + s).join(" ");
   if(e.table) t += "\nTable (" + (e.table.columns||[]).join(" | ") + "): " + e.table.rows.map(r => r.join(" | ")).join("; ");
   if((e.details||[]).length) t += "\nAlso: " + e.details.join(" ");
@@ -64,7 +64,7 @@ async function askRun(){
   const bookOnly = !!($("#aBook") && $("#aBook").checked), small = !!(local && local.aiKind === "local"), maxPages = bookOnly ? (small ? 4 : 7) : (small ? 3 : 5);
   const pages = [];
   try {
-    for(const key of ["core", "species"]){
+    for(const key of Object.keys(BOOKS)){
       let T = null;
       try { T = key === "core" ? await getText(key, (i, n) => msg("Reading your " + BOOKS[key].title + " for the first time: page " + i + " of " + n + ". This happens once.")) : await getTextCached(key); } catch(e) { T = null; }
       if(!T) continue;
