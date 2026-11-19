@@ -4,7 +4,7 @@ const CAMP_SCOPES = [["all", "Any species"], ["tng", "Seen in the TNG era"], ["n
 const campDefault = () => ({v: 1, year: 0, minAge: 18, species: {scope: "all", plus: [], minus: []}, homeworlds: C24_HOMEWORLDS.map(h => h[0]), vigilante: true, history: true});
 function campSpecies(){ const seen = new Set(); return DATA.filter(e => e.section === "species" && !seen.has(e.title) && seen.add(e.title)).map(e => ({name: e.title, era: e.era || "tng"})).sort((a, b) => a.name.localeCompare(b.name)); }
 const campAllowed = campSpeciesOk; // rules.js
-const campCode = c => "STA2E-CAMPAIGN:" + btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const campCode = c => packCode("STA2E-CAMPAIGN:", c);
 function campSummary(c){
   if(!c) return "No campaign settings: players can pick anything in the builder.";
   const n = campSpecies().filter(s => campAllowed(c, s)).length, hw = list(c.homeworlds).length;

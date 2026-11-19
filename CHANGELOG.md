@@ -9,6 +9,12 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Refactor step 2: one copy of shared codes and wording (Claude Opus 5.5)
+- One encoder and decoder for share codes (common.js packCode, unpackCode): the builder's character code, the GM's campaign code, the builder's campaign reader and the GM and phone character readers all use it.
+- One glossary (terms.js, now on the GM page too): QUALITY holds one wording per weapon quality, used by the GM's ship sheets and Fire dialog and by the phone's tap-to-explain words. Small wording changes where the two copies differed (for example Piercing now reads "The weapon ignores the target's Resistance." on both).
+- rules_test.js: 151 checks, adding share-code round trips (accents, pasted line breaks, wrong prefix, garbage) and the glossary (every weapon quality in the tables and book ships has an explanation; tap-to-explain keys unique; termify marks first uses and escapes text).
+- Tested: rules RULES OK; smoke, privacy, ip, builder and feature suites all pass unchanged.
+
 ## 2026-11-19 Refactor step 1: rules maths in shared modules, with fast tests (Claude Opus 5.5)
 - Owner asked for the refactor plan: step 1 is a safety net. No behaviour change.
 - New src/common.js (helpers shared by all three pages: ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, num, field), src/rules.js (dice scoring and rollTally, ship damage shipHit with an injectable die, weapon tables and buildWeapon/refitWeapon, quality helpers, spendTotals, campaign checks) and src/lifepath.js (makeLifepath(LP, SPECIES): the builder's derive, limits, species bonuses). None of them touch the page.

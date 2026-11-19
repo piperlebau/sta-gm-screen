@@ -1,10 +1,10 @@
 // Fast tests for the rules maths (src/common.js, src/rules.js, src/lifepath.js). No browser.
 // Run after build.py: node tools/rules_test.js   (must print RULES OK). The builder's data is read from dist/builder.html, so the test checks what ships.
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, "..");
-const ctx = {crypto: globalThis.crypto, console};
+const ctx = {crypto: globalThis.crypto, console, btoa, atob, document: {addEventListener(){}}, esc: s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]))};
 vm.createContext(ctx);
-const expose = "\n;Object.assign(this, {ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath});";
-vm.runInContext(["common.js", "rules.js", "lifepath.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose, ctx);
+const expose = "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath});";
+vm.runInContext(["common.js", "rules.js", "lifepath.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose, ctx);
 const R = ctx;
 let fails = 0, n = 0;
 const check = (name, ok, info) => { n++; if(!ok){ fails++; console.log("FAIL " + name + (info === undefined ? "" : "  " + JSON.stringify(info))); } };
@@ -130,6 +130,20 @@ check("Lifepath: a campaign checks the age at an event", (L.derive(wd, {v: 1, ye
 eq("Lifepath: limits cut over-cap points, then all but the kept one at the cap", L.limits({a: 13, b: 12, c: 9}, 12, "b"), {cut: {a: 2}, points: 2, atMax: ["a", "b"]});
 eq("Lifepath: limits keep the chosen one", L.limits({a: 12, b: 12, c: 9}, 12, "b"), {cut: {a: 1}, points: 1, atMax: ["a", "b"]});
 eq("Lifepath: species bonuses", [L.spBonus({attributes: "Any three attributes"}).choose, L.spBonus({attributes: "+1 Control, Fitness, Presence"}).fixed.length], [3, 3]);
+
+// ---- share codes and the glossary
+const sample = {kind: "sta2e-character", name: "Ševa ch'Thane ⭐", focuses: ["Warp theory"]};
+eq("codes: a character code round-trips, accents and all", R.unpackCode("STA2E:", R.packCode("STA2E:", sample)), sample);
+eq("codes: spaces and line breaks in a pasted code are fine", R.unpackCode("STA2E:", R.packCode("STA2E:", sample).replace(/(.{20})/g, "$1\n ")), sample);
+eq("codes: the wrong prefix is refused", R.unpackCode("STA2E-CAMPAIGN:", R.packCode("STA2E:", sample)), null);
+eq("codes: garbage is refused", R.unpackCode("STA2E:", "STA2E:not-a-code!!"), null);
+const quals = new Set();
+[R.ENERGY_T, R.MOUNT_T, R.TORP_T].forEach(T => T.forEach(row => R.wQual({qualities: row[row.length - 1]}).forEach(q => R.qName(q).forEach(n => quals.add(n)))));
+BOOK.forEach(sh => sh.weapons.forEach(w => R.wQual(w).filter(q => !/^strength/i.test(q)).forEach(q => R.qName(q).forEach(n => quals.add(n)))));
+check("glossary: every weapon quality in the tables and book ships is explained", [...quals].every(n => R.QUALITY[n]), [...quals].filter(n => !R.QUALITY[n]));
+check("glossary: tap-to-explain keys are unique", new Set(R.TERMS.map(t => t[0])).size === R.TERMS.length);
+const tf = R.termify("Shaken <b>twice</b>: shaken again, 1 breach and Piercing.");
+check("glossary: termify marks the first use only and escapes the rest", (tf.match(/data-term="shaken"/g) || []).length === 1 && tf.includes("&lt;b&gt;") && tf.includes('data-term="breach"') && tf.includes('data-term="piercing"'), tf);
 
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

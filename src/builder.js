@@ -13,8 +13,7 @@ function save(){ d.step = step; try { localStorage.setItem(KEY, JSON.stringify(d
 const CKEY = "sta.lifepath.campaign";
 let camp = (() => { try { const x = JSON.parse(localStorage.getItem(CKEY)); return x && x.v === 1 ? x : null; } catch(e) { return null; } })();
 function setCamp(c, source){ camp = c ? Object.assign({}, c, {source}) : null; try { if(camp) localStorage.setItem(CKEY, JSON.stringify(camp)); else localStorage.removeItem(CKEY); } catch(e) {} }
-function campFromCode(text){ const s = String(text || "").trim(); if(!/^STA2E-CAMPAIGN:/i.test(s)) return null;
-  try { const b = s.slice(15).replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"), o = JSON.parse(decodeURIComponent(escape(atob(b + "===".slice((b.length + 3) % 4))))); return o && o.v === 1 ? o : null; } catch(e) { return null; } }
+function campFromCode(text){ const o = unpackCode("STA2E-CAMPAIGN:", text); return o && o.v === 1 ? o : null; }
 const spAllowed = s => campSpeciesOk(camp, s), envAllowed = e => campEnvOk(camp, e), carAllowed = c => campCareerOk(camp, c);
 const evStatus = E => campEventStatus(camp, E, d.fin.age);
 function campText(){
@@ -302,7 +301,7 @@ function sheetOut(r){
     age: String(d.fin.age || "").trim(), campaignYear: camp && camp.year || 0, history: d.ev.map(e => LP.careerEvents.find(x => x.id === e.id)).filter(E => E && E.years).map(E => ({name: E.name, start: E.start, end: E.end})),
     notes: [d.fin.notes || "", "Lifepath: " + life.join(", ") + ".", String(d.fin.age || "").trim() ? "Age " + String(d.fin.age).trim() + (camp && camp.year ? " in " + camp.year : "") + "." : ""].filter(Boolean).join("\n")};
 }
-const toCode = o => "STA2E:" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const toCode = o => packCode("STA2E:", o);
 
 // ---- rendering and events
 function render(){

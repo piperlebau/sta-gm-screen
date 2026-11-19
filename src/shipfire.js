@@ -1,24 +1,7 @@
 // ---- starship combat: firing a ship's weapons (Core pp. 226 to 229 and 302 to 307), weapon building, Persistent damage
-// Quality notes are short summaries in our own words; the Core Rulebook page has the full rule.
-const SHIPQ = {
-  "Area": "Hit more ships in the same zone: 1 Momentum for each extra target.",
-  "Calibration": "Needs a Prepare minor action earlier in the same turn before it can fire.",
-  "Cumbersome": "+1 Difficulty. A Cumbersome torpedo cannot be fired as a salvo.",
-  "Dampening": "A hit takes away the target's Reserve Power.",
-  "Depleting": "Never makes the target shaken, but extra damage costs only 1 Momentum a point.",
-  "Devastating": "Breaches from this weapon are +1 Difficulty to repair.",
-  "Hidden": "Concealed from scans; finding it is a scan at the listed Difficulty.",
-  "High Yield": "If the hit breaches a system, add one more breach.",
-  "Intense": "Extra damage costs only 1 Momentum a point.",
-  "Jamming": "Until the round ends, the target's tasks assisted by Comms or Sensors are +1 Difficulty.",
-  "Persistent": "Spend 1 to 3 Momentum: for that many rounds, the target takes half the weapon's damage again at the end of each round.",
-  "Piercing": "Ignores the target's Resistance.",
-  "Slowing": "Until the round ends, the target's crew cannot Keep the Initiative.",
-  "Spread": "Devastating Attack costs 1 Momentum instead of 2, and can be bought more than once.",
-  "Versatile": "A hit gains that much bonus Momentum, which cannot be saved."
-};
+// Quality notes come from the shared glossary (terms.js, QUALITY).
 // weapon tables, buildWeapon, refitWeapon, wType, hasQ, fireQuals and the spend maths are in rules.js
-function qualityNotes(qs){ const seen = [...new Set(qs.flatMap(qName))].filter(n => SHIPQ[n]); return seen.map(n => '<li><b>' + esc(n) + '</b>: ' + esc(SHIPQ[n]) + '</li>').join(""); }
+function qualityNotes(qs){ const seen = [...new Set(qs.flatMap(qName))].filter(n => QUALITY[n]); return seen.map(n => '<li><b>' + esc(n) + '</b>: ' + esc(QUALITY[n]) + '</li>').join(""); }
 const shipWeapons = c => list(c && c.weapons).filter(w => /energy|torpedo/i.test(wType(w)));
 const charById = id => state.chars.find(x => x.id === id);
 

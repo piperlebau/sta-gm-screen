@@ -7,6 +7,12 @@ const list = v => (v || []).filter(Boolean);
 // a fair d20 from the browser's crypto source, falling back to Math.random
 const d20 = () => { try { const a = new Uint32Array(1); let v; do { crypto.getRandomValues(a); v = a[0]; } while(v >= 4294967280); return v % 20 + 1; } catch(e) { return Math.floor(Math.random() * 20) + 1; } };
 const BUY = [0, 1, 3, 6]; // total cost of buying 0 to 3 extra dice (Core p. 255)
+// share codes (characters "STA2E:", campaign settings "STA2E-CAMPAIGN:"): a prefix, then the JSON in URL-safe base64
+const packCode = (prefix, o) => prefix + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function unpackCode(prefix, text){
+  const s = String(text || "").trim(); if(s.slice(0, prefix.length).toUpperCase() !== prefix.toUpperCase()) return null;
+  try { const b = s.slice(prefix.length).replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(decodeURIComponent(escape(atob(b + "===".slice((b.length + 3) % 4))))); } catch(e) { return null; }
+}
 // form helpers (they need the page's $ when called)
 const num = (id, d) => { const el = $("#" + id); const v = el ? parseInt(el.value, 10) : NaN; return isNaN(v) ? d : v; };
 const field = (id, label, val, min, max, step) => '<label for="' + id + '">' + label + '</label><input id="' + id + '" type="number" inputmode="numeric" value="' + val + '" min="' + min + '" max="' + max + '" step="' + (step || 1) + '">';

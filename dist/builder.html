@@ -90,6 +90,12 @@ const list = v => (v || []).filter(Boolean);
 // a fair d20 from the browser's crypto source, falling back to Math.random
 const d20 = () => { try { const a = new Uint32Array(1); let v; do { crypto.getRandomValues(a); v = a[0]; } while(v >= 4294967280); return v % 20 + 1; } catch(e) { return Math.floor(Math.random() * 20) + 1; } };
 const BUY = [0, 1, 3, 6]; // total cost of buying 0 to 3 extra dice (Core p. 255)
+// share codes (characters "STA2E:", campaign settings "STA2E-CAMPAIGN:"): a prefix, then the JSON in URL-safe base64
+const packCode = (prefix, o) => prefix + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function unpackCode(prefix, text){
+  const s = String(text || "").trim(); if(s.slice(0, prefix.length).toUpperCase() !== prefix.toUpperCase()) return null;
+  try { const b = s.slice(prefix.length).replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(decodeURIComponent(escape(atob(b + "===".slice((b.length + 3) % 4))))); } catch(e) { return null; }
+}
 // form helpers (they need the page's $ when called)
 const num = (id, d) => { const el = $("#" + id); const v = el ? parseInt(el.value, 10) : NaN; return isNaN(v) ? d : v; };
 const field = (id, label, val, min, max, step) => '<label for="' + id + '">' + label + '<\/label><input id="' + id + '" type="number" inputmode="numeric" value="' + val + '" min="' + min + '" max="' + max + '" step="' + (step || 1) + '">';
@@ -335,8 +341,7 @@ function save(){ d.step = step; try { localStorage.setItem(KEY, JSON.stringify(d
 const CKEY = "sta.lifepath.campaign";
 let camp = (() => { try { const x = JSON.parse(localStorage.getItem(CKEY)); return x && x.v === 1 ? x : null; } catch(e) { return null; } })();
 function setCamp(c, source){ camp = c ? Object.assign({}, c, {source}) : null; try { if(camp) localStorage.setItem(CKEY, JSON.stringify(camp)); else localStorage.removeItem(CKEY); } catch(e) {} }
-function campFromCode(text){ const s = String(text || "").trim(); if(!/^STA2E-CAMPAIGN:/i.test(s)) return null;
-  try { const b = s.slice(15).replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"), o = JSON.parse(decodeURIComponent(escape(atob(b + "===".slice((b.length + 3) % 4))))); return o && o.v === 1 ? o : null; } catch(e) { return null; } }
+function campFromCode(text){ const o = unpackCode("STA2E-CAMPAIGN:", text); return o && o.v === 1 ? o : null; }
 const spAllowed = s => campSpeciesOk(camp, s), envAllowed = e => campEnvOk(camp, e), carAllowed = c => campCareerOk(camp, c);
 const evStatus = E => campEventStatus(camp, E, d.fin.age);
 function campText(){
@@ -624,7 +629,7 @@ function sheetOut(r){
     age: String(d.fin.age || "").trim(), campaignYear: camp && camp.year || 0, history: d.ev.map(e => LP.careerEvents.find(x => x.id === e.id)).filter(E => E && E.years).map(E => ({name: E.name, start: E.start, end: E.end})),
     notes: [d.fin.notes || "", "Lifepath: " + life.join(", ") + ".", String(d.fin.age || "").trim() ? "Age " + String(d.fin.age).trim() + (camp && camp.year ? " in " + camp.year : "") + "." : ""].filter(Boolean).join("\n")};
 }
-const toCode = o => "STA2E:" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const toCode = o => packCode("STA2E:", o);
 
 // ---- rendering and events
 function render(){
