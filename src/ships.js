@@ -114,9 +114,8 @@ onDlg("sk", b => {
   save();
   renderRoster();
 });
-let dmgShip = null;
 function damageDlg(c) {
-  dmgShip = c;
+  dlg.dmgShip = c;
   openDlg(
     "Damage to " + c.name,
     html`${field("sdDmg", "Damage of the attack, after any Momentum", 6, 1, 40)}${field("sdRes", "Extra Resistance (2 if shields were modulated)", 0, 0, 6)}
@@ -148,8 +147,8 @@ function damageDlg(c) {
 }
 // one hit on a ship: shipHit is in rules.js
 onDlg("d", b => {
-  if (!dmgShip) return;
-  const c = dmgShip;
+  if (!dlg.dmgShip) return;
+  const c = dlg.dmgShip;
   const r = shipHit(c, {dmg: num("sdDmg", 1), res: num("sdRes", 0), pierce: $("#sdPierce").checked, sys: $("#sdSys").value});
   $("#sdOut").innerHTML = html`<p class="alert">${r.out.join(" ")}</p>${shakenPickHtml(c)}`;
   b.disabled = true;
@@ -215,8 +214,8 @@ function openShipSheet(c) {
 }
 const CREWQ = {Basic: [8, 1], Proficient: [9, 2], Talented: [10, 3], Exceptional: [11, 4]};
 function editShip(c) {
-  editW = list(c && c.weapons).slice();
-  editWFrom = c ? {scale: c.scale, systems: {weapons: (c.systems || {}).weapons || 0}} : null;
+  dlg.editW = list(c && c.weapons).slice();
+  dlg.editWFrom = c ? {scale: c.scale, systems: {weapons: (c.systems || {}).weapons || 0}} : null;
   const S = c ? c.systems : Object.fromEntries(SYS.map(k => [k, 8])),
     Dp = c ? c.departments : Object.fromEntries(DEPT.map(k => [k, 2]));
   const g = (keys, src, pre, max) =>
@@ -274,8 +273,8 @@ function editShip(c) {
       t.crewAttribute = q ? q[0] : 0;
       t.crewDepartment = q ? q[1] : 0;
       t.notes = $("#sNotes").value.trim();
-      t.weapons = (editW || list(t.weapons)).map(w => refitWeapon(w, editWFrom, t));
-      editW = null;
+      t.weapons = (dlg.editW || list(t.weapons)).map(w => refitWeapon(w, dlg.editWFrom, t));
+      dlg.editW = null;
       if (!c) state.chars.push(t);
       save();
       renderRoster();

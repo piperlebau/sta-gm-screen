@@ -9,9 +9,8 @@ const shipWeapons = c => list(c && c.weapons).filter(w => /energy|torpedo/i.test
 const charById = id => state.chars.find(x => x.id === id);
 
 // ---- the Fire dialog: weapon, target, options, then the roller here or the shooter's phone (Core p. 306)
-let fire = null;
 function fireDlg(c) {
-  fire = {shipId: c.id};
+  dlg.fire = {shipId: c.id};
   const ws = shipWeapons(c),
     targets = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated);
   if (!ws.length) {
@@ -70,7 +69,7 @@ function fireDlg(c) {
   $("#dlgCancel").textContent = "Cancel";
 }
 function fireNow() {
-  const c = charById(fire.shipId),
+  const c = charById(dlg.fire.shipId),
     w = shipWeapons(c)[+$("#fW").value] || {},
     T = charById($("#fT").value);
   const torp = /torpedo/i.test(wType(w)),
@@ -116,7 +115,7 @@ const shotOf = f => ({
   torp: f.torp
 });
 function fireInput() {
-  if (!fire || !$("#fW")) return;
+  if (!dlg.fire || !$("#fW")) return;
   const f = fireNow(),
     again = f.npc && (f.c.sysUsed || {}).weapons,
     crewT = f.T && f.T.side !== "gm";
@@ -177,10 +176,10 @@ function fireInput() {
   $("#fWarn").textContent = warn.join(" ");
 }
 onDlg("f", async b => {
-  if (!fire) return;
+  if (!dlg.fire) return;
   if (b.dataset.f === "edit") {
-    const c = charById(fire.shipId);
-    fire = null;
+    const c = charById(dlg.fire.shipId);
+    dlg.fire = null;
     closeDlg();
     if (c) editShip(c);
     return;
@@ -240,7 +239,7 @@ onDlg("f", async b => {
     const ev2 = $("#fOK").value === "evasive",
       dept = ev2 ? "conn" : "security",
       sys = ev2 ? "structure" : "weapons";
-    fire.oid = uid();
+    dlg.fire.oid = uid();
     b.disabled = true;
     const sent = await pushTo(P, {
       kind: "call",
@@ -256,7 +255,7 @@ onDlg("f", async b => {
         sys,
         sdept: dept
       },
-      opp: {oid: fire.oid}
+      opp: {oid: dlg.fire.oid}
     });
     b.disabled = false;
     $("#fOR").dataset.done = "1";
@@ -325,7 +324,7 @@ onDlg("f", async b => {
         " assisting.",
       f.c.sceneId
     );
-    fire = null;
+    dlg.fire = null;
     closeDlg();
     save();
     renderRoster();
@@ -333,7 +332,7 @@ onDlg("f", async b => {
   }
   const by = f.npc ? f.c : charById($("#fBy") ? $("#fBy").value : "") || null,
     sh = shotOf(f);
-  fire = null;
+  dlg.fire = null;
   closeDlg();
   openRoll(by);
   if (!by) $("#rWho").value = "other-crew";
@@ -391,11 +390,10 @@ function shipTurnUsed(c) {
   c.conds = list(c.conds).filter(k => k !== "brace");
 }
 
-// ---- after the roll: Momentum spends and the hit (Core pp. 226, 228, 307 and 309). "shot" is the hit being worked on, from this screen's roller or a player's phone.
-let shot = null;
+// ---- after the roll: Momentum spends and the hit (Core pp. 226, 228, 307 and 309). dlg.shot is the hit being worked on, from this screen's roller or a player's phone.
 function shipSpendCalc() {
-  const f = shot.f,
-    mom = shot.mom || 0,
+  const f = dlg.shot.f,
+    mom = dlg.shot.mom || 0,
     v = versOf(f.qs),
     cost = dmgCost(f.qs),
     devCost = devCostOf(f.qs);
@@ -410,7 +408,7 @@ function shipSpendCalc() {
   );
 }
 function shipHitBox(ok, mom, fail, comps) {
-  const f = shot && shot.f;
+  const f = dlg.shot && dlg.shot.f;
   if (!f) return "";
   if (f.done) return html`${raw(f.html)}${list(f.hit).map(id => shakenPickHtml(charById(id)))}`; // f.html was built with html`` when the hit was applied
   const T = charById(f.targetId),
@@ -484,9 +482,9 @@ function shipHitBox(ok, mom, fail, comps) {
     <div class="trkBtns"><button type="button" class="btn pri" data-r="shiphit">Apply the hit to ${T.name}</button></div></div>`;
 }
 function shipBoxCalc() {
-  if (!shot || !shot.f || !$("#xLeft")) return;
+  if (!dlg.shot || !dlg.shot.f || !$("#xLeft")) return;
   const x = shipSpendCalc(),
-    gm = shot.f.side === "gm";
+    gm = dlg.shot.f.side === "gm";
   $("#xLeft").textContent =
     x.left < 0
       ? "That is " + -x.left + " Momentum more than you have."
@@ -503,8 +501,8 @@ $("#dlgBody").addEventListener("input", ev => {
   if (ev.target.closest(".shipBox")) shipBoxCalc();
 });
 onDlg(["r=shiphit", "r=shipback"], b => {
-  if (!shot || !shot.f || shot.f.done) return;
-  const f = shot.f,
+  if (!dlg.shot || !dlg.shot.f || dlg.shot.f.done) return;
+  const f = dlg.shot.f,
     T = charById(f.targetId),
     A = charById(f.shipId);
   if (!T || !A) return;
@@ -561,8 +559,8 @@ onDlg(["r=shiphit", "r=shipback"], b => {
       }
     }
     addLog(
-      String(shot.logText || "").replace(/\.$/, "") +
-        (shot.logText ? ", hitting " : "Hit ") +
+      String(dlg.shot.logText || "").replace(/\.$/, "") +
+        (dlg.shot.logText ? ", hitting " : "Hit ") +
         T.name +
         " with " +
         f.weapon.name +
@@ -571,7 +569,7 @@ onDlg(["r=shiphit", "r=shipback"], b => {
         " damage. " +
         out.join(" "),
       A.sceneId,
-      shot.logId || undefined
+      dlg.shot.logId || undefined
     );
   }
   f.done = true;
@@ -585,7 +583,7 @@ onDlg(["r=shiphit", "r=shipback"], b => {
   save();
   pools();
   renderRoster();
-  if (shot.redraw) shot.redraw();
+  if (dlg.shot.redraw) dlg.shot.redraw();
 });
 function shipNotify(ship, out) {
   if (ship.side !== "gm")
@@ -615,7 +613,7 @@ function openShotDlg(sid) {
   if (!p || !p.res) return;
   const f = p.shot,
     T = charById(f.targetId);
-  shot = {f, mom: p.res.mom, comps: p.res.comps, logText: p.res.text, logId: null, redraw: () => openShotDlg(sid)};
+  dlg.shot = {f, mom: p.res.mom, comps: p.res.comps, logText: p.res.text, logId: null, redraw: () => openShotDlg(sid)};
   const sp = !f.done && p.spend;
   openDlg(
     f.by + " fires " + f.weapon.name + " at " + (T ? T.name : "the target"),
@@ -692,7 +690,7 @@ function playerShotSpend(a, c) {
 }
 function playerOpp(a, c) {
   const n = clamp(parseInt(a.total, 10) || 0, 0, 20);
-  if (fire && fire.oid && fire.oid === a.oid && $("#fOS")) {
+  if (dlg.fire && dlg.fire.oid && dlg.fire.oid === a.oid && $("#fOS")) {
     $("#fOS").value = n;
     $("#fOR").dataset.done = "1";
     $("#fOR").textContent =
@@ -728,9 +726,7 @@ function shipRoundEnd(sid) {
   return out.join(" ");
 }
 
-// ---- the weapon builder inside Edit ship
-let editW = null,
-  editWFrom = null;
+// ---- the weapon builder inside Edit ship (dlg.editW: the list being edited; dlg.editWFrom: the ship as it was)
 function shipFormNow() {
   return {scale: clamp(num("sScale", 4), 1, 12), systems: {weapons: num("sS_weapons", 8)}};
 }
@@ -757,9 +753,9 @@ function weaponFormHtml() {
     <p class="sub" id="sWPrev"></p><div class="trkBtns"><button type="button" class="btn" data-w="add">Add this weapon</button></div>`;
 }
 function weaponFormInput() {
-  if (!editW || !$("#sWList")) return;
+  if (!dlg.editW || !$("#sWList")) return;
   const n = shipFormNow(),
-    now = editW.map(w => refitWeapon(w, editWFrom, n));
+    now = dlg.editW.map(w => refitWeapon(w, dlg.editWFrom, n));
   $("#sWList").innerHTML = now.length
     ? html`<ul class="wList">
       ${now.map((w, i) => html`<li><span><b>${w.name}</b>: ${weaponLine(w)}</span><button type="button" class="lnk" data-w="del" data-i="${i}" aria-label="Remove ${w.name}">Remove</button></li>`)}</ul>`
@@ -775,8 +771,8 @@ function weaponFormInput() {
     ".";
 }
 onDlg("w", b => {
-  if (!editW) return;
-  if (b.dataset.w === "add") editW.push(newWeaponNow());
-  else editW.splice(+b.dataset.i, 1);
+  if (!dlg.editW) return;
+  if (b.dataset.w === "add") dlg.editW.push(newWeaponNow());
+  else dlg.editW.splice(+b.dataset.i, 1);
   weaponFormInput();
 });

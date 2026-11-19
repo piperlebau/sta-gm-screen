@@ -159,6 +159,14 @@ $("#tDown").onclick = () => {
 };
 // dialog helper
 let dlgDone = null;
+// What the open dialog is working on: the ship taking damage (dlg.dmgShip), the Fire setup (dlg.fire), the hit being
+// applied (dlg.shot), weapons being edited, the character taking a hit, the support-character wizard, and so on.
+// Emptied when the dialog closes, so nothing carries over into the next one. Set it before openDlg when the dialog's
+// input handler needs it. ("close" fires after the current task, so an OK handler can still read it.)
+let dlg = {};
+$("#dlg").addEventListener("close", () => {
+  if (!$("#dlg").open) dlg = {};
+});
 function openDlg(title, body, okLabel, onOk, onInput) {
   $("#dlgTitle").textContent = title;
   $("#dlgBody").innerHTML = body;

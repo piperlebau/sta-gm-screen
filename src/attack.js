@@ -1,5 +1,4 @@
 // ---- attack flow: attacker, weapon, target, then the roller, then the hit (Core Rulebook p. 290)
-let atk = null;
 const fighters = () => state.chars.filter(x => x.sceneId === cur().id && !x.defeated && !isShip(x));
 function weaponsFor(c) {
   const own = list(c && c.attacks);
@@ -110,7 +109,7 @@ onDlg("k", b => {
     attackInput();
     return;
   }
-  atk = {
+  dlg.atk = {
     targetId: T.id,
     by: A.name,
     weapon: w,
@@ -120,10 +119,10 @@ onDlg("k", b => {
     sevAdded: 0,
     warned: false
   };
-  const diff = atk.opposed ? Math.max(0, num("kOS", 1)) : m ? 1 : 2;
+  const diff = dlg.atk.opposed ? Math.max(0, num("kOS", 1)) : m ? 1 : 2;
   closeDlg();
   openRoll(A);
-  roll.attack = atk;
+  roll.attack = dlg.atk;
   $("#rAttr").value = m ? "daring" : "control";
   $("#rDept").value = "security";
   $("#rDiff").value = diff;

@@ -114,10 +114,10 @@ function valueDlg(c) {
     }
   );
   $("#dlgCancel").textContent = "Close";
-  $("#dlgBody").dataset.valFor = c.id;
+  dlg.valFor = c.id;
 }
 onDlg("val=go", () => {
-  const c = state.chars.find(x => x.id === $("#dlgBody").dataset.valFor);
+  const c = state.chars.find(x => x.id === dlg.valFor);
   if (!c) return;
   const which = $("#vWhich").value,
     spend = $("#vDo").value === "spend",

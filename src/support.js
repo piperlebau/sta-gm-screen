@@ -27,7 +27,6 @@ const SUP_TRAITS = [
   "Technician",
   "Counselor"
 ];
-let sw = null;
 function crewSupport() {
   state.crewSupport = state.crewSupport || {limit: 0, used: 0};
   const sh = state.chars.find(x => isShip(x) && x.side !== "gm" && x.crewSupport);
@@ -61,7 +60,7 @@ function spInfo(title) {
   return {e, b, trait};
 }
 function supDlg() {
-  sw = {
+  dlg.sw = {
     step: 1,
     sup: false,
     dept: "",
@@ -79,13 +78,13 @@ function supDlg() {
   supDraw();
 }
 function supStats() {
-  const R = sw.sup ? SUP.supervisory : SUP.normal,
-    sp = spInfo(sw.species),
+  const R = dlg.sw.sup ? SUP.supervisory : SUP.normal,
+    sp = spInfo(dlg.sw.species),
     at = {},
     dp = {},
     bad = [];
-  ATTR.forEach(a => (at[a] = +sw.at[a] || 0));
-  DEPT.forEach(x => (dp[x] = +sw.dp[x] || 0));
+  ATTR.forEach(a => (at[a] = +dlg.sw.at[a] || 0));
+  DEPT.forEach(x => (dp[x] = +dlg.sw.dp[x] || 0));
   const same = (o, keys, arr) =>
     keys
       .map(k => o[k])
@@ -93,10 +92,10 @@ function supStats() {
       .join() === arr.slice().sort().join();
   if (!same(at, ATTR, R.attrs)) bad.push("Use each attribute rating once: " + R.attrs.join(", ") + ".");
   if (!same(dp, DEPT, R.depts)) bad.push("Use each department rating once: " + R.depts.join(", ") + ".");
-  else if (sw.dept && dp[sw.dept] < Math.max(...R.depts)) bad.push(cap(sw.dept) + " should be the highest department.");
+  else if (dlg.sw.dept && dp[dlg.sw.dept] < Math.max(...R.depts)) bad.push(cap(dlg.sw.dept) + " should be the highest department.");
   if (sp) {
-    sp.b.fixed.concat(sw.pick.slice(0, sp.b.choose)).forEach(a => (at[a] += 1));
-    if (sw.pick.length < sp.b.choose) bad.push("Choose " + (sp.b.choose - sw.pick.length) + " more species attribute(s).");
+    sp.b.fixed.concat(dlg.sw.pick.slice(0, sp.b.choose)).forEach(a => (at[a] += 1));
+    if (dlg.sw.pick.length < sp.b.choose) bad.push("Choose " + (sp.b.choose - dlg.sw.pick.length) + " more species attribute(s).");
   }
   return {R, sp, at, dp, bad};
 }
@@ -112,7 +111,7 @@ function supLeft(o, keys, arr) {
 function supDraw() {
   const S = supStats(),
     R = S.R,
-    st = sw.step,
+    st = dlg.sw.step,
     steps = ["Purpose", "Attributes and species", "Departments", "Focuses", "Finishing up"];
   let h = '<p class="sub">Step ' + st + " of 5: " + steps[st - 1] + "</p>";
   const assign = (keys, o, arr, key) =>
@@ -149,13 +148,13 @@ function supDraw() {
     h +=
       "<p>What does this person do aboard? Pick their department and a short trait for their job.</p>" +
       '<label class="chk"><input type="checkbox" id="swSup"' +
-      (sw.sup ? " checked" : "") +
+      (dlg.sw.sup ? " checked" : "") +
       "> Supervisory (a senior officer: better ratings, four focuses, one value, Stress, costs 2 Crew Support)</label>" +
       '<label for="swDept">Department</label><select id="swDept"><option value="">Choose</option>' +
-      DEPT.map(x => '<option value="' + x + '"' + (sw.dept === x ? " selected" : "") + ">" + cap(x) + "</option>").join("") +
+      DEPT.map(x => '<option value="' + x + '"' + (dlg.sw.dept === x ? " selected" : "") + ">" + cap(x) + "</option>").join("") +
       "</select>" +
       '<label for="swTrait">Trait for their role</label><input id="swTrait" type="text" maxlength="60" value="' +
-      esc(sw.trait) +
+      esc(dlg.sw.trait) +
       '" placeholder="Starfleet Enlisted Crew"><div class="cardBtns">' +
       SUP_TRAITS.map(t => '<button type="button" class="chip" data-swt="' + esc(t) + '">' + esc(t) + "</button>").join("") +
       "</div>" +
@@ -167,7 +166,7 @@ function supDraw() {
       DATA.filter(x => x.section === "species")
         .map(x => x.title)
         .sort()
-        .map(t => "<option" + (t === sw.species ? " selected" : "") + ">" + esc(t) + "</option>")
+        .map(t => "<option" + (t === dlg.sw.species ? " selected" : "") + ">" + esc(t) + "</option>")
         .join("") +
       "</select>" +
       (sp
@@ -186,9 +185,9 @@ function supDraw() {
                 .map(
                   a =>
                     '<button type="button" class="chip' +
-                    (sw.pick.includes(a) ? " on" : "") +
+                    (dlg.sw.pick.includes(a) ? " on" : "") +
                     '" aria-pressed="' +
-                    sw.pick.includes(a) +
+                    dlg.sw.pick.includes(a) +
                     '" data-swp="' +
                     a +
                     '">' +
@@ -202,16 +201,16 @@ function supDraw() {
       "<p>Attribute ratings: " +
       R.attrs.join(", ") +
       ", in any order. The species bonus is added on top.</p>" +
-      assign(ATTR, sw.at, R.attrs, "at");
+      assign(ATTR, dlg.sw.at, R.attrs, "at");
   }
   if (st === 3)
     h +=
       "<p>Department ratings: " +
       R.depts.join(", ") +
       ", in any order. The highest goes in " +
-      (sw.dept ? cap(sw.dept) : "their department") +
+      (dlg.sw.dept ? cap(dlg.sw.dept) : "their department") +
       ".</p>" +
-      assign(DEPT, sw.dp, R.depts, "dp");
+      assign(DEPT, dlg.sw.dp, R.depts, "dp");
   if (st === 4)
     h +=
       "<p>Choose " +
@@ -229,24 +228,24 @@ function supDraw() {
           '" type="text" maxlength="40" data-swf="' +
           i +
           '" value="' +
-          esc(sw.focuses[i]) +
+          esc(dlg.sw.focuses[i]) +
           '">'
       ).join("");
   if (st === 5)
     h +=
       '<label for="swName">Name</label><input id="swName" type="text" maxlength="60" value="' +
-      esc(sw.name) +
+      esc(dlg.sw.name) +
       '">' +
       '<label for="swRank">Rank (no higher than lieutenant)</label><select id="swRank"><option value="">None or civilian</option>' +
-      SUP_RANKS.map(r => "<option" + (r === sw.rank ? " selected" : "") + ">" + r + "</option>").join("") +
+      SUP_RANKS.map(r => "<option" + (r === dlg.sw.rank ? " selected" : "") + ">" + r + "</option>").join("") +
       "</select>" +
-      (sw.sup
+      (dlg.sw.sup
         ? '<label for="swVal">Value (a supervisory character starts with one)</label><input id="swVal" type="text" maxlength="160" value="' +
-          esc(sw.value) +
+          esc(dlg.sw.value) +
           '">'
         : '<p class="sub">No values yet. They gain one each time you bring them back and choose a value; their first value gives them Stress.</p>') +
       '<label for="swNotes">Notes</label><textarea id="swNotes" rows="2">' +
-      esc(sw.notes) +
+      esc(dlg.sw.notes) +
       "</textarea>" +
       '<p class="sub">Standard issue equipment for their job. Attributes: ' +
       ATTR.map(a => cap(a) + " " + S.at[a]).join(", ") +
@@ -254,11 +253,11 @@ function supDraw() {
       DEPT.map(x => cap(x) + " " + S.dp[x]).join(", ") +
       ".</p>" +
       csLine(R.cost);
-  const probs = (st === 1 && !sw.dept ? ["Choose a department."] : [])
-    .concat(st === 2 ? S.bad.filter(x => !/department/i.test(x)).concat(sw.species ? [] : ["Choose a species."]) : [])
+  const probs = (st === 1 && !dlg.sw.dept ? ["Choose a department."] : [])
+    .concat(st === 2 ? S.bad.filter(x => !/department/i.test(x)).concat(dlg.sw.species ? [] : ["Choose a species."]) : [])
     .concat(st === 3 ? S.bad.filter(x => /department/i.test(x)) : [])
-    .concat(st === 4 && sw.focuses.slice(0, R.focuses).filter(x => x.trim()).length < R.focuses ? ["Fill in every focus."] : [])
-    .concat(st === 5 && !sw.name.trim() ? ["Give them a name."] : []);
+    .concat(st === 4 && dlg.sw.focuses.slice(0, R.focuses).filter(x => x.trim()).length < R.focuses ? ["Fill in every focus."] : [])
+    .concat(st === 5 && !dlg.sw.name.trim() ? ["Give them a name."] : []);
   h +=
     (probs.length ? '<p class="alert">' + probs.map(esc).join(" ") + "</p>" : "") +
     '<div class="trkBtns">' +
@@ -270,16 +269,16 @@ function supDraw() {
     "</button></div>";
   openDlg("New supporting character", h, null, null, null);
   $("#dlgCancel").textContent = "Close";
-  $("#dlgBody").dataset.sw = "1";
+  dlg.swOn = true;
 }
 $("#dlgBody").addEventListener("input", ev => {
-  if (!sw || !$("#dlgBody").dataset.sw) return;
+  if (!dlg.sw || !dlg.swOn) return;
   const t = ev.target;
-  if (t.id === "swTrait") sw.trait = t.value;
-  else if (t.id === "swName") sw.name = t.value;
-  else if (t.id === "swVal") sw.value = t.value;
-  else if (t.id === "swNotes") sw.notes = t.value;
-  else if (t.dataset.swf) sw.focuses[+t.dataset.swf] = t.value;
+  if (t.id === "swTrait") dlg.sw.trait = t.value;
+  else if (t.id === "swName") dlg.sw.name = t.value;
+  else if (t.id === "swVal") dlg.sw.value = t.value;
+  else if (t.id === "swNotes") dlg.sw.notes = t.value;
+  else if (t.dataset.swf) dlg.sw.focuses[+t.dataset.swf] = t.value;
   else if (t.id === "csLim") {
     crewSupport().limit = clamp(parseInt(t.value, 10) || 0, 0, 20);
     save();
@@ -299,36 +298,36 @@ $("#dlgBody").addEventListener("input", ev => {
   }
 });
 $("#dlgBody").addEventListener("change", ev => {
-  if (!sw || !$("#dlgBody").dataset.sw) return;
+  if (!dlg.sw || !dlg.swOn) return;
   const t = ev.target;
   if (t.id === "swSup") {
-    sw.sup = t.checked;
-    sw.at = {};
-    sw.dp = {};
-  } else if (t.id === "swDept") sw.dept = t.value;
+    dlg.sw.sup = t.checked;
+    dlg.sw.at = {};
+    dlg.sw.dp = {};
+  } else if (t.id === "swDept") dlg.sw.dept = t.value;
   else if (t.id === "swSp") {
-    sw.species = t.value;
-    sw.pick = [];
-  } else if (t.id === "swRank") sw.rank = t.value;
+    dlg.sw.species = t.value;
+    dlg.sw.pick = [];
+  } else if (t.id === "swRank") dlg.sw.rank = t.value;
   else if (t.dataset.swa) {
-    (t.dataset.swa === "at" ? sw.at : sw.dp)[t.dataset.k] = t.value ? +t.value : "";
+    (t.dataset.swa === "at" ? dlg.sw.at : dlg.sw.dp)[t.dataset.k] = t.value ? +t.value : "";
   } else return;
   supDraw();
 });
 onDlg(["sw", "swt", "swp"], b => {
-  if (!sw || !$("#dlgBody").dataset.sw) return;
+  if (!dlg.sw || !dlg.swOn) return;
   if (b.dataset.swt) {
-    sw.trait = b.dataset.swt;
+    dlg.sw.trait = b.dataset.swt;
     return supDraw();
   }
   if (b.dataset.swp) {
     const a = b.dataset.swp,
       S = supStats();
-    sw.pick = sw.pick.includes(a)
-      ? sw.pick.filter(x => x !== a)
-      : sw.pick.length < (S.sp ? S.sp.b.choose : 0)
-        ? sw.pick.concat(a)
-        : sw.pick;
+    dlg.sw.pick = dlg.sw.pick.includes(a)
+      ? dlg.sw.pick.filter(x => x !== a)
+      : dlg.sw.pick.length < (S.sp ? S.sp.b.choose : 0)
+        ? dlg.sw.pick.concat(a)
+        : dlg.sw.pick;
     return supDraw();
   }
   const a = b.dataset.sw;
@@ -339,11 +338,11 @@ onDlg(["sw", "swt", "swp"], b => {
     return supDraw();
   }
   if (a === "back") {
-    sw.step--;
+    dlg.sw.step--;
     return supDraw();
   }
-  if (a === "next" && sw.step < 5) {
-    sw.step++;
+  if (a === "next" && dlg.sw.step < 5) {
+    dlg.sw.step++;
     return supDraw();
   }
   if (a === "next") {
@@ -353,26 +352,26 @@ onDlg(["sw", "swt", "swp"], b => {
     const c = {
       id: uid(),
       kind: "support",
-      name: sw.name.trim(),
+      name: dlg.sw.name.trim(),
       sceneId: cur().id,
       attributes: S.at,
       departments: S.dp,
-      focuses: sw.focuses.slice(0, S.R.focuses).map(x => x.trim()),
-      values: sw.sup && sw.value.trim() ? [sw.value.trim()] : [],
-      traits: [sp ? sp.trait : "", sw.trait.trim()].filter(Boolean),
-      species: sw.species,
-      rank: sw.rank,
-      supervisory: sw.sup,
+      focuses: dlg.sw.focuses.slice(0, S.R.focuses).map(x => x.trim()),
+      values: dlg.sw.sup && dlg.sw.value.trim() ? [dlg.sw.value.trim()] : [],
+      traits: [sp ? sp.trait : "", dlg.sw.trait.trim()].filter(Boolean),
+      species: dlg.sw.species,
+      rank: dlg.sw.rank,
+      supervisory: dlg.sw.sup,
       improved: {},
       stress: 0,
-      det: sw.sup ? 1 : 0,
+      det: dlg.sw.sup ? 1 : 0,
       protection: 0,
       injuries: [],
       defeated: false,
       acted: false,
       attacks: [],
       special: sp && sp.e.ability && sp.e.ability.text ? [{name: sp.e.ability.name || "Species ability", text: sp.e.ability.text}] : [],
-      notes: sw.notes.trim(),
+      notes: dlg.sw.notes.trim(),
       page: 0
     };
     c.stressMax = supStress(c);
@@ -381,15 +380,15 @@ onDlg(["sw", "swt", "swp"], b => {
     addLog(
       c.name +
         " joins as a " +
-        (sw.sup ? "supervisory " : "") +
+        (dlg.sw.sup ? "supervisory " : "") +
         "supporting character. Crew Support " +
         cs.used +
         (cs.limit ? " of " + cs.limit : "") +
         ".",
       c.sceneId
     );
-    sw = null;
-    delete $("#dlgBody").dataset.sw;
+    dlg.sw = null;
+    dlg.swOn = false;
     save();
     renderRoster();
     renderScene();
@@ -449,10 +448,10 @@ function backDlg(c) {
     }
   );
   $("#dlgCancel").textContent = "Close";
-  $("#dlgBody").dataset.bkFor = c.id;
+  dlg.bkFor = c.id;
 }
 onDlg("back", () => {
-  const c = state.chars.find(x => x.id === $("#dlgBody").dataset.bkFor);
+  const c = state.chars.find(x => x.id === dlg.bkFor);
   if (!c) return;
   const im = (c.improved = c.improved || {}),
     w = $("#bkWhat") ? $("#bkWhat").value : "",

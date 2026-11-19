@@ -96,7 +96,7 @@ function callRoll(c) {
     null
   );
   $("#dlgCancel").textContent = "Close";
-  $("#dlgBody").dataset.callFor = c.id;
+  dlg.callFor = c.id;
   if (L.attr) {
     $("#cWhat").value = L.what || "";
     $("#cAttr").value = L.attr;
@@ -142,7 +142,7 @@ onDlg("qr", q => {
   });
 });
 onDlg("call=send", async b => {
-  const c = state.chars.find(x => x.id === $("#dlgBody").dataset.callFor),
+  const c = state.chars.find(x => x.id === dlg.callFor),
     m = $("#cMsg");
   if (!c) return;
   const attr = $("#cAttr").value,
@@ -320,10 +320,10 @@ function spendDlg(k) {
     '" value="1"><button type="button" class="btn" data-sp="custom">Spend</button></div><p id="spMsg" class="sub" aria-live="polite"></p>';
   openDlg(P.name, h, null, null, null);
   $("#dlgCancel").textContent = "Close";
-  $("#dlgBody").dataset.pool = k;
+  dlg.pool = k;
 }
 onDlg("sp", b => {
-  const k = $("#dlgBody").dataset.pool,
+  const k = dlg.pool,
     P = POOL[k];
   if (!P) return;
   const each = b.parentElement.querySelector(".spEach"),

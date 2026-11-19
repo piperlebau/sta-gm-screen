@@ -380,7 +380,7 @@ function rollShow() {
     h = h.replace('<div class="trkBtns">', box + '<div class="trkBtns">');
   }
   if (roll.ship) {
-    shot = {f: roll.ship, mom, comps, logText: roll.logText, logId: roll.logId, redraw: rollShow};
+    dlg.shot = {f: roll.ship, mom, comps, logText: roll.logText, logId: roll.logId, redraw: rollShow};
     const box = shipHitBox(ok, mom, s.diff - total, comps);
     h = h.replace('<div class="trkBtns">', box + '<div class="trkBtns">');
   }

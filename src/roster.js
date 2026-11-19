@@ -314,11 +314,10 @@ function moveDlg(c) {
     }
   );
 }
-// taking a hit
-let hitChar = null;
+// taking a hit (dlg.hitChar)
 function hitDlg(c) {
   hitFrom = "";
-  hitChar = c;
+  dlg.hitChar = c;
   openDlg(
     "Hit on " + c.name,
     field("hSev", "Severity of the attack or hazard", 3, 1, 9) +
@@ -367,8 +366,8 @@ function hitDlg(c) {
   );
 }
 onDlg("h", b => {
-  if (!hitChar) return;
-  const c = hitChar,
+  if (!dlg.hitChar) return;
+  const c = dlg.hitChar,
     sev = Math.max(1, num("hSev", 3) - (c.protection || 0)),
     type = $("#hType").value,
     a = b.dataset.h;
@@ -396,8 +395,8 @@ function applyHit(c, h, a) {
     c.injuries.push({name: type === "Deadly" ? "Killed" : "Unconscious", type, sev});
   } else return;
   if (isCrew(c)) notifyHit(c, h, a);
-  if (hitChar === c) {
-    hitChar = null;
+  if (dlg.hitChar === c) {
+    dlg.hitChar = null;
     closeDlg();
   }
   hitFrom = "";

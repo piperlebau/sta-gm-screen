@@ -70,7 +70,6 @@ function backupDlg() {
   );
   $("#dlgCancel").textContent = "Done";
 }
-let pendingImport = null;
 function importCheck(text) {
   const m = t => {
     $("#bkImpMsg").textContent = t;
@@ -82,10 +81,10 @@ function importCheck(text) {
   } catch (e) {}
   const s = d && d.state ? d.state : d;
   if (!s || s.v !== 1 || !Array.isArray(s.chars) || !(Array.isArray(s.scenes) || s.scene)) {
-    pendingImport = null;
+    dlg.pendingImport = null;
     return m("That is not a campaign saved from this screen.");
   }
-  pendingImport = s;
+  dlg.pendingImport = s;
   m(
     "This replaces your current campaign (" +
       state.chars.length +
@@ -118,9 +117,9 @@ onDlg("bk", async b => {
       b.textContent = "Select the text below and copy it";
     }
   } else if (a === "paste") importCheck($("#bkImpText").value);
-  else if (a === "confirm" && pendingImport) {
-    state = Object.assign(blank(), JSON.parse(JSON.stringify(pendingImport)));
-    pendingImport = null;
+  else if (a === "confirm" && dlg.pendingImport) {
+    state = Object.assign(blank(), JSON.parse(JSON.stringify(dlg.pendingImport)));
+    dlg.pendingImport = null;
     normalize(state);
     save();
     redraw();
