@@ -37,7 +37,9 @@ function fireDlg(c) {
     html`<option value="${i}">${w.name} (${[w.damage ? "damage " + w.damage : "", w.range].filter(Boolean).join(", ")})</option>`;
   openDlg(
     "Fire: " + c.name,
-    html`<label for="fW">Weapon</label><select id="fW">${ws.map(wOpt)}</select>
+    html`<label for="fW">Weapon</label><select id="fW">${ws.map(wOpt)}<option value="ram">Ram: collision damage (Core p. 302)</option></select>
+      <div id="fRamW" hidden>${field("fZones", "Zones it moved this turn before the collision", 0, 0, 9)}</div>
+      <div id="fHiewW" hidden>${chk("fHiew", "Reserve Power is rerouted to Weapons: +2 damage (High-Intensity Energy Weapons)")}</div>
       <label for="fT">Target</label><select id="fT">
       ${targets.map(x => html`<option value="${x.id}">${x.name}${x.side === c.side ? " (same side)" : ""}</option>`)}</select>
       ${c.side === "gm" ? "" : html`<label for="fBy">Who fires, at tactical</label><select id="fBy">${crewOf(c).map(x => html`<option value="${x.id}">${x.name}</option>`)}<option value="">Someone not in the roster</option></select>`}
@@ -60,7 +62,7 @@ function fireDlg(c) {
       <label for="fSys">System hit</label><select id="fSys"><option value="">Roll for it</option>
       ${SYS.map(k => html`<option value="${k}">${cap(k)} (Targeting Solution)</option>`)}</select></details>
       <ul class="fQ" id="fQ"></ul><p class="out" id="fSum"></p><p class="sub" id="fWarn" aria-live="polite"></p><div class="trkBtns">
-      <button type="button" class="btn pri" data-f="go">Continue to the roll</button>
+      ${c.side === "gm" ? html`<button type="button" class="btn pri" data-f="now">Roll now</button><button type="button" class="btn" data-f="go">Set up the roll first</button>` : html`<button type="button" class="btn pri" data-f="go">Continue to the roll</button>`}
       <button type="button" class="btn" data-f="phone" id="fPhone" hidden>Send to their phone</button></div>`,
     null,
     null,
@@ -68,9 +70,20 @@ function fireDlg(c) {
   );
   $("#dlgCancel").textContent = "Cancel";
 }
+// Ram (Core pp. 302 and 309): collision damage is Scale plus half the zones moved first; Devastating and Piercing, and
+// Intense for the rammer. The target's collision damage comes back at the rammer if it hits.
+const ramWeapon = (c, zones) => ({
+  name: "Ram",
+  type: "Ram",
+  range: "Close",
+  damage: (c.scale || 1) + Math.floor(zones / 2),
+  qualities: "Intense, Devastating, Piercing"
+});
 function fireNow() {
   const c = charById(dlg.fire.shipId),
-    w = shipWeapons(c)[+$("#fW").value] || {},
+    ram = $("#fW").value === "ram",
+    zones = ram ? Math.max(0, num("fZones", 0)) : 0,
+    w = ram ? ramWeapon(c, zones) : shipWeapons(c)[+$("#fW").value] || {},
     T = charById($("#fT").value);
   const torp = /torpedo/i.test(wType(w)),
     wq = wQual(w),
@@ -80,7 +93,13 @@ function fireNow() {
   const qs = fireQuals(w, salvo, $("#fAoSel").value),
     opp = $("#fOpp").checked,
     npc = c.side === "gm";
-  const mods = (cumb ? 1 : 0) + ($("#fEva").checked ? 1 : 0),
+  // starship talents that change attacks (Core pp. 218 to 225)
+  const fts = hasTalent(c, "Fast Targeting Systems"),
+    hiew = !ram && !torp && /energy/i.test(wType(w)) && hasTalent(c, "High-Intensity Energy Weapons"),
+    rftl = salvo && hasTalent(c, "Rapid-Fire Torpedo Launcher"),
+    pds = !!T && torp && hasTalent(T, "Point Defense System") && !((T.breaches || {}).weapons > 0),
+    asm = !!T && hasTalent(T, "Adaptive Shield Modulator");
+  const mods = (cumb ? 1 : 0) + ($("#fEva").checked ? 1 : 0) + (pds ? 1 : 0),
     base = opp ? Math.max(0, num("fOS", 1)) : torp ? 3 : 2;
   return {
     c,
@@ -96,8 +115,16 @@ function fireNow() {
     diff: base + mods,
     base,
     mods,
-    dmg: (+w.damage || 0) + (salvo ? 1 : 0) + ($("#fCal").checked ? 1 : 0),
-    threat: torp ? (salvo ? 3 : 1) : 0
+    dmg: (+w.damage || 0) + (salvo ? 1 : 0) + (!ram && $("#fCal").checked ? 1 : 0) + (rftl ? 1 : 0) + (hiew && $("#fHiew").checked ? 2 : 0),
+    fts,
+    hiew,
+    rftl,
+    pds,
+    asm,
+    threat: torp ? (salvo ? 3 : 1) : 0,
+    ram,
+    zones,
+    back: ram && T ? (T.scale || 1) + Math.floor(zones / 2) : 0
   };
 }
 const shotOf = f => ({
@@ -110,9 +137,11 @@ const shotOf = f => ({
   dmg: f.dmg,
   threat: f.threat,
   sys: $("#fSys").value,
-  res: $("#fMod").checked ? 2 : 0,
+  res: $("#fMod").checked ? (f.asm ? 3 : 2) : 0,
   opp: f.opp ? $("#fOK").value : "",
-  torp: f.torp
+  torp: f.torp,
+  ram: f.ram,
+  back: f.back
 });
 function fireInput() {
   if (!dlg.fire || !$("#fW")) return;
@@ -124,6 +153,8 @@ function fireInput() {
   if (f.cumb) $("#fSalvo").checked = false;
   $("#fSalvoW").hidden = !f.torp || f.cumb;
   $("#fAoS").hidden = !f.aos;
+  $("#fRamW").hidden = !f.ram;
+  $("#fHiewW").hidden = !f.hiew;
   $("#fOppBox").hidden = !f.opp;
   $("#fDefRoll").hidden = !f.T || crewT || guideOn();
   $("#fOWrow").hidden = !f.opp || !crewT || !local;
@@ -146,8 +177,8 @@ function fireInput() {
   if (by) $("#fPhone").textContent = "Send to " + by.name + "'s phone";
   $("#fQ").innerHTML = qualityNotes(f.qs);
   $("#fSum").textContent =
-    (f.npc ? f.c.name + "'s crew" : "Control + Security") +
-    ", assisted by the ship's Weapons + Security. Difficulty " +
+    (f.npc ? f.c.name + "'s crew" : f.ram ? "Daring + Conn" : "Control + Security") +
+    (f.ram ? ", assisted by the ship's Engines + Conn. Difficulty " : ", assisted by the ship's Weapons + Security. Difficulty ") +
     f.diff +
     (f.opp
       ? " (the target's " +
@@ -155,17 +186,35 @@ function fireInput() {
         " successes" +
         (f.cumb ? ", +1 Cumbersome" : "") +
         ($("#fEva").checked ? ", +1 Evasive Action" : "") +
+        (f.pds ? ", +1 Point Defense" : "") +
         ")"
       : " (" +
-        (f.torp ? "torpedo 3" : "energy weapon 2") +
+        (f.ram ? "ram 2" : f.torp ? "torpedo 3" : "energy weapon 2") +
         (f.cumb ? ", +1 Cumbersome" : "") +
         ($("#fEva").checked ? ", +1 Evasive Action" : "") +
+        (f.pds ? ", +1 Point Defense" : "") +
         ")") +
     ". Damage " +
     f.dmg +
-    " if it hits." +
+    (f.ram
+      ? " if it hits (Scale " +
+        f.c.scale +
+        " plus half of " +
+        f.zones +
+        " zones moved), and " +
+        f.c.name +
+        " takes " +
+        f.back +
+        " back from " +
+        f.T.name +
+        ". Needs Reserve Power and the Prepare minor action first."
+      : " if it hits.") +
     (f.threat ? (f.npc ? " Costs " + f.threat + " Threat." : " Adds " + f.threat + " Threat.") : "") +
-    (again ? " Weapons already assisted a task this round: 1 more Threat to fire again." : "");
+    (again ? " Weapons already assisted a task this round: 1 more Threat to fire again." : "") +
+    (f.fts ? " Fast Targeting Systems: with a Targeting Solution, also re-roll one d20." : "") +
+    (f.rftl ? " Rapid-Fire Torpedo Launcher: +1 damage, and Tactical may re-roll one d20." : "") +
+    (f.pds ? " " + f.T.name + "'s Point Defense System gives it Cover against torpedoes." : "") +
+    (f.asm && $("#fMod").checked ? " " + f.T.name + "'s Adaptive Shield Modulator makes it +3 Resistance." : "");
   const warn = [],
     br = (f.c.breaches || {}).weapons || 0;
   if (f.npc && list(f.c.conds).includes("brace")) warn.push("Braced: its next turn has no major action, so it can't fire on that turn.");
@@ -173,6 +222,7 @@ function fireInput() {
   if (br >= Math.ceil(f.c.scale / 2)) warn.push("Weapons is destroyed: tasks it assists fail.");
   if (totalBreaches(f.c) > f.c.scale) warn.push(f.c.name + " has critical damage and can take no actions.");
   if (f.T && f.w.range === "Close") warn.push("Close range only: the target must be in the same zone.");
+  if (f.ram && !f.npc && !f.c.reserve) warn.push("Reserve Power is used up, and ramming needs it.");
   $("#fWarn").textContent = warn.join(" ");
 }
 onDlg("f", async b => {
@@ -267,22 +317,25 @@ onDlg("f", async b => {
   if (b.dataset.f === "phone") {
     const P = $("#fBy") ? charById($("#fBy").value) : null;
     if (!P) return;
+    if (f.ram && !f.c.reserve) return ($("#fWarn").textContent = "Reserve Power is used up, and ramming needs it (Core p. 302).");
     const sid = uid(),
       sh = Object.assign(shotOf(f), {sid, charId: P.id, by: P.name});
     b.disabled = true;
+    const sys = f.ram ? "engines" : "weapons",
+      sdept = f.ram ? "conn" : "security";
     const sent = await pushTo(P, {
       kind: "call",
-      attr: "control",
-      dept: "security",
+      attr: f.ram ? "daring" : "control",
+      dept: sdept,
       diff: f.diff,
       focus: "",
-      what: "Fire " + f.w.name + " at " + f.T.name,
+      what: f.ram ? "Ram " + f.T.name : "Fire " + f.w.name + " at " + f.T.name,
       assist: {
         name: f.c.name,
-        at: ((f.c.systems || {}).weapons || 0) + ((f.c.departments || {}).security || 0),
-        ad: (f.c.departments || {}).security || 0,
-        sys: "weapons",
-        sdept: "security"
+        at: ((f.c.systems || {})[sys] || 0) + ((f.c.departments || {})[sdept] || 0),
+        ad: (f.c.departments || {})[sdept] || 0,
+        sys,
+        sdept
       },
       shot: {
         sid,
@@ -310,14 +363,12 @@ onDlg("f", async b => {
       .filter(([, v]) => !v.shot.done)
       .slice(-7);
     state.shots = Object.fromEntries(keep.concat([[sid, {shot: sh, at: Date.now()}]]));
+    if (f.ram) f.c.reserve = false;
     addLog(
       "Called " +
         P.name +
-        " to fire " +
-        f.w.name +
-        " at " +
-        f.T.name +
-        ": Control + Security, Difficulty " +
+        (f.ram ? " to ram " + f.T.name + ": Daring + Conn" : " to fire " + f.w.name + " at " + f.T.name + ": Control + Security") +
+        ", Difficulty " +
         f.diff +
         ", " +
         f.c.name +
@@ -330,6 +381,10 @@ onDlg("f", async b => {
     renderRoster();
     return;
   }
+  if (f.ram && !f.npc) {
+    if (!f.c.reserve) return ($("#fWarn").textContent = "Reserve Power is used up, and ramming needs it (Core p. 302).");
+    f.c.reserve = false;
+  }
   const by = f.npc ? f.c : charById($("#fBy") ? $("#fBy").value : "") || null,
     sh = shotOf(f);
   dlg.fire = null;
@@ -338,18 +393,19 @@ onDlg("f", async b => {
   if (!by) $("#rWho").value = "other-crew";
   roll.ship = sh;
   if (by && !f.npc) {
-    $("#rAttr").value = "control";
-    $("#rDept").value = "security";
+    $("#rAttr").value = f.ram ? "daring" : "control";
+    $("#rDept").value = f.ram ? "conn" : "security";
   }
   if ($("#rShip")) {
     $("#rShip").value = f.c.id;
-    $("#rSys").value = "weapons";
-    $("#rSDept").value = "security";
+    $("#rSys").value = f.ram ? "engines" : "weapons";
+    $("#rSDept").value = f.ram ? "conn" : "security";
   }
   $("#rDiff").value = f.diff;
   rollFill();
   rollInput();
-  $("#dlgTitle").textContent = f.c.name + " fires " + f.w.name + " at " + f.T.name;
+  $("#dlgTitle").textContent = f.ram ? f.c.name + " rams " + f.T.name : f.c.name + " fires " + f.w.name + " at " + f.T.name;
+  if (b.dataset.f === "now") $("#rGo").click();
 });
 
 // ---- costs the roller adds: torpedoes (p. 228), an NPC ship using one system twice in a round (p. 297); each NPC ship roll is one of its turns
@@ -388,6 +444,8 @@ function shipTurnUsed(c) {
   c.turns = Math.min(c.scale, (c.turns || 0) + 1);
   c.acted = c.turns >= c.scale;
   c.conds = list(c.conds).filter(k => k !== "brace");
+  turnDone(c); // the crew may keep the initiative after it (p. 260)
+  renderInit();
 }
 
 // ---- after the roll: Momentum spends and the hit (Core pp. 226, 228, 307 and 309). dlg.shot is the hit being worked on, from this screen's roller or a player's phone.
@@ -529,6 +587,8 @@ onDlg(["r=shiphit", "r=shipback"], b => {
     for (let i = 0; i < x.dev; i++)
       hit(T, Math.ceil(total / 2), "", f.qs, "Devastating Attack (" + Math.ceil(total / 2) + " damage): ", hy);
     x.area.forEach(s => hit(s, total, "", f.qs, s.name + " (Area): ", hy));
+    if (f.ram && f.back > 0)
+      hit(A, f.back, "", ["Devastating", "Piercing"], A.name + " takes the collision back (" + f.back + " damage): ", {left: false});
     if (hasQ(f.qs, "Dampening"))
       [T]
         .concat(x.area)
@@ -544,6 +604,8 @@ onDlg(["r=shiphit", "r=shipback"], b => {
         "Persistent: " + T.name + " takes " + pd + " damage at the end of each round for " + x.per + (x.per === 1 ? " round." : " rounds.")
       );
     }
+    if (/energy/i.test(wType(f.weapon)) && hasTalent(T, "Siphoning Shields"))
+      out.push("Siphoning Shields: adding 2 Threat restores " + ((T.departments || {}).security || 0) + " of " + T.name + "'s shields.");
     if (hasQ(f.qs, "Jamming"))
       out.push("Jamming: until the round ends, " + T.name + "'s tasks assisted by Comms or Sensors are +1 Difficulty.");
     if (hasQ(f.qs, "Slowing")) out.push("Slowing: until the round ends, " + T.name + "'s crew cannot Keep the Initiative.");

@@ -1,4 +1,19 @@
 // ---- starships
+// a stat block's "See page 223." becomes the talent's summary, when it is one (data/ship_talents.json, c24)
+let talentMap = null;
+function shipTalentEntry(name) {
+  if (!talentMap) {
+    talentMap = {};
+    Object.values(byId).forEach(e => {
+      if (e && /^Starship talents/.test(e.group || "")) talentMap[talentKey(e.title)] = e;
+    });
+  }
+  return talentMap[talentKey(name)];
+}
+const specialText = s => {
+  const t = /^see page \d+\.?$/i.test(String(s.text || "").trim()) && shipTalentEntry(s.name);
+  return t ? t.summary + " (p. " + t.page + ")" : s.text;
+};
 function shipBlockHtml(o) {
   const grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`;
   const weapons = list(o.weapons).length ? o.weapons : [],
@@ -14,7 +29,7 @@ function shipBlockHtml(o) {
     <h3>Departments</h3>${grid(DEPT, o.departments)}
     ${weapons.length ? html`<h3>Weapons</h3><ul>${weapons.map(w => html`<li><b>${w.name}</b>: ${wLine(w)}</li>`)}</ul>` : ""}
     ${notes ? html`<details class="qNotes"><summary>What these qualities do</summary><ul>${notes}</ul><p class="sub">Short summaries. Core Rulebook pages 226 to 229 have the full rules.</p></details>` : ""}
-    ${list(o.special).length ? html`<h3>Talents and special rules</h3><ul>${o.special.map(s => html`<li><b>${s.name}</b>: ${s.text}</li>`)}</ul>` : ""}`;
+    ${list(o.special).length ? html`<h3>Talents and special rules</h3><ul>${o.special.map(s => html`<li><b>${s.name}</b>: ${specialText(s)}</li>`)}</ul>` : ""}`;
 }
 function shipCardHtml(c) {
   const crit = totalBreaches(c) > c.scale,

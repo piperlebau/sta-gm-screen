@@ -372,6 +372,19 @@ function spendTotals(o) {
   return {avail, spent, left, keep: Math.max(0, Math.min(mom, left)), total: Math.max(1, (o.dmg || 0) + (o.add || 0) - (o.cut || 0))};
 }
 
+// ---- starship talents by name, however a stat block spells them (Core pp. 218 to 225)
+const talentKey = s =>
+  String(s || "")
+    .toLowerCase()
+    .replace(/\(.*?\)/g, "")
+    .replace(/[^a-z]+/g, " ")
+    .trim()
+    .split(" ")
+    .map(w => w.replace(/s$/, ""))
+    .join(" ");
+const hasTalent = (c, name) =>
+  list(c && c.special).some(s => talentKey(s.name) === talentKey(name)) || new RegExp("\\b" + name + "\\b", "i").test((c && c.notes) || "");
+
 // ---- values: a challenged value is crossed out and can't be used until it is rewritten at the end of the mission (Core p. 263)
 const isChallenged = (c, v) => list(c && c.challenged).includes(v);
 const usableValues = c => list(c && c.values).filter(v => !isChallenged(c, v));

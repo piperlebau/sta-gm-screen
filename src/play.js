@@ -178,7 +178,9 @@ onDlg("val=go", () => {
 
 // Keeping the initiative (Core p. 260 Momentum table: 2, Immediate; not again until an opponent has acted)
 const sideOf = c => ((isShip(c) ? c.side !== "gm" : isCrew(c)) ? "crew" : "gm");
-const left = (sc, side) => state.chars.some(x => x.sceneId === sc.id && !x.defeated && !x.acted && sideOf(x) === side);
+// who can still take a turn: players' ships don't take turns (their crew do); NPC ships take as many as their Scale (p. 297)
+const takesTurns = x => !(isShip(x) && x.side !== "gm");
+const left = (sc, side) => state.chars.some(x => x.sceneId === sc.id && !x.defeated && !x.acted && takesTurns(x) && sideOf(x) === side);
 function turnDone(c) {
   const sc = state.scenes.find(x => x.id === c.sceneId) || cur(),
     side = sideOf(c),
@@ -246,11 +248,14 @@ $("#initBar").addEventListener("click", ev => {
     const b = ev.target.closest(".turn");
     if (!b) return;
     const c = state.chars.find(x => x.id === b.dataset.id);
-    if (c && c.acted && !isShip(c)) {
+    // an NPC ship's tick is one of its turns; ticking past its last turn resets it (roster.js runs first)
+    const tookTurn = c && (isShip(c) ? (c.turns || 0) > 0 : c.acted),
+      undone = c && (isShip(c) ? !(c.turns || 0) : !c.acted);
+    if (tookTurn) {
       turnDone(c);
       save();
       renderInit();
-    } else if (c && !c.acted) {
+    } else if (undone) {
       const sc = state.scenes.find(x => x.id === c.sceneId);
       if (sc && sc.init && sc.init.by === c.name) {
         sc.init = null;

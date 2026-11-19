@@ -445,9 +445,9 @@ onDlg("r", b => {
     roll.dice = dice;
     roll.assist = assist;
     roll.picked = [];
+    roll.logId = uid(); // before rollShow, so a ship hit's log line replaces this one instead of repeating it
     rollShow();
     rollInput();
-    roll.logId = uid();
     addLog(roll.logText, cur().id, roll.logId);
     return;
   }

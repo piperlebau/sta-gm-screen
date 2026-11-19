@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -412,6 +412,10 @@ check(
   check("values: a challenged value is not usable", R.usableValues(c).join() === "A" && R.isChallenged(c, "B") && !R.isChallenged(c, "A"));
   check("values: no marks, all usable; nothing, nothing", R.usableValues({values: ["A"]}).join() === "A" && R.usableValues(null).length === 0);
 }
+
+// ---- starship talents by name, however spelled (Core pp. 218 to 225)
+check("talents: plural, hyphen and parameter don't matter", R.talentKey("Fast Targeting System") === R.talentKey("Fast Targeting Systems") && R.talentKey("Rapid Fire Torpedo Launcher") === R.talentKey("Rapid-Fire Torpedo Launcher") && R.talentKey("Redundant Systems (Engines)") === R.talentKey("Redundant Systems"));
+check("talents: found in special rules or notes", R.hasTalent({special: [{name: "Point Defense System"}]}, "Point Defense System") && R.hasTalent({notes: "Has Fast Targeting Systems."}, "Fast Targeting Systems") && !R.hasTalent({special: [{name: "Rugged Design"}]}, "Point Defense System"));
 
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);
