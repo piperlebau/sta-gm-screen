@@ -130,11 +130,29 @@ function renderTracks() {
         let boxes = "";
         for (let i = 1; i <= t.size; i++)
           boxes += '<span class="bx' + (i <= t.done ? " on" : "") + (m.includes(i) ? " bt" : "") + '"></span>';
+        // the words on the card can be tapped for a plain explanation (terms.js)
+        const term = (k, w) => '<button type="button" class="term" data-term="' + k + '">' + w + "</button>";
         const stats = isC(t)
-          ? "Consequence, Impact " + t.impact + ", Resistance " + t.res
-          : "Extended task, Difficulty " + t.diff + ", Resistance " + t.res;
+          ? term("consequence", "Consequence") +
+            ", " +
+            term("impact", "Impact") +
+            " " +
+            t.impact +
+            ", " +
+            term("tres", "Resistance") +
+            " " +
+            t.res
+          : term("extended", "Extended task") +
+            ", " +
+            term("tdiff", "Difficulty") +
+            " " +
+            t.diff +
+            ", " +
+            term("tres", "Resistance") +
+            " " +
+            t.res;
         return (
-          '<div class="trk" data-t="' +
+          '<div class="trk" data-tips="1" data-t="' +
           t.id +
           '"><div class="trkHead"><b>' +
           esc(t.name) +
@@ -151,8 +169,8 @@ function renderTracks() {
           t.done +
           " of " +
           t.size +
-          (m.length ? ", " + word + "s at " + m.join(" and ") : "") +
-          "</span></div>" +
+          (m.length ? ", " + term(word, word + "s") + " at " + m.join(" and ") : "") +
+          '</span></div><p class="termTip" hidden></p>' +
           (t.alert
             ? '<div class="alert">' +
               esc(t.alert) +

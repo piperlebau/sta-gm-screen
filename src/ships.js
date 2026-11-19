@@ -11,7 +11,7 @@ function shipTalentEntry(name) {
   return talentMap[talentKey(name)];
 }
 const specialText = s => {
-  const t = /^see page \d+\.?$/i.test(String(s.text || "").trim()) && shipTalentEntry(s.name);
+  const t = /^(see page \d+\.?)?$/i.test(String(s.text || "").trim()) && shipTalentEntry(s.name);
   return t ? t.summary + " (p. " + t.page + ")" : s.text;
 };
 function shipBlockHtml(o) {
@@ -228,6 +228,7 @@ function openShipSheet(c) {
   );
 }
 const CREWQ = {Basic: [8, 1], Proficient: [9, 2], Talented: [10, 3], Exceptional: [11, 4]};
+onDlg("sfopen", () => spaceframeDlg());
 function editShip(c) {
   dlg.editW = list(c && c.weapons).slice();
   dlg.editWFrom = c ? {scale: c.scale, systems: {weapons: (c.systems || {}).weapons || 0}} : null;
@@ -239,7 +240,8 @@ function editShip(c) {
   const npc = c && c.side === "gm";
   openDlg(
     c ? "Edit " + c.name : "Add a starship",
-    html`<label for="sName">Name</label><input id="sName" type="text" value="${c ? c.name : ""}" placeholder="USS Calloway">
+    html`${c ? "" : html`<p class="sub">Or <button type="button" class="lnk" data-sfopen="1">build it from a spaceframe</button>, step by step as in the book.</p>`}
+      <label for="sName">Name</label><input id="sName" type="text" value="${c ? c.name : ""}" placeholder="USS Calloway">
       <label for="sSide">Whose ship</label><select id="sSide"><option value="crew"${npc ? "" : " selected"}>The players' ship</option>
       <option value="gm"${npc ? " selected" : ""}>An NPC ship</option></select>
       ${field("sScale", "Scale", c ? c.scale : 4, 1, 12)}

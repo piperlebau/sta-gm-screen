@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -416,6 +416,25 @@ check(
 // ---- starship talents by name, however spelled (Core pp. 218 to 225)
 check("talents: plural, hyphen and parameter don't matter", R.talentKey("Fast Targeting System") === R.talentKey("Fast Targeting Systems") && R.talentKey("Rapid Fire Torpedo Launcher") === R.talentKey("Rapid-Fire Torpedo Launcher") && R.talentKey("Redundant Systems (Engines)") === R.talentKey("Redundant Systems"));
 check("talents: found in special rules or notes", R.hasTalent({special: [{name: "Point Defense System"}]}, "Point Defense System") && R.hasTalent({notes: "Has Fast Targeting Systems."}, "Fast Targeting Systems") && !R.hasTalent({special: [{name: "Rugged Design"}]}, "Point Defense System"));
+
+// ---- building a ship from a spaceframe (Core pp. 192 to 217)
+{
+  const SF = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/spaceframes.json"), "utf8"));
+  const g = R.frameShip(SF, {frame: "galaxy", profile: "multirole", anySys: "engines", ptalent: "Rugged Design", more: ["Improved Hull Integrity", "Advanced Shields", "Fast Targeting Systems"], year: 2371, refits: ["structure"], name: "Venture"});
+  check("spaceframe: Galaxy, Multirole (+1 Engines), one refit to Structure", g.ship.systems.engines === 11 && g.ship.systems.structure === 11 && g.due === 1 && !g.warn.length, g.warn);
+  check("spaceframe: departments are the profile's plus the class's", g.ship.departments.command === 3 && g.ship.departments.medicine === 3 && g.ship.departments.conn === 2);
+  check("spaceframe: Resistance 3 + Structure bonus 3 + Improved Hull Integrity 1, shields 11 + 6 + 2 + Advanced Shields 5", g.ship.resistance === 7 && g.ship.shieldsMax === 24);
+  check("spaceframe: Abundant Personnel doubles Crew Support", g.ship.crewSupport === 12);
+  check("spaceframe: weapon damage from Scale and the Weapons bonus", g.ship.weapons[0].damage === 8 && g.ship.weapons[1].damage === 5 && g.ship.weapons[2].qualities === "Strength 5");
+  const c = R.frameShip(SF, {frame: "constitution", profile: "science", ptalent: "Modular Laboratories", year: 2280, refits: ["computers", "computers", "computers"]});
+  check("spaceframe: a refit every full 10 years (2243 to 2280 is 3)", c.due === 3);
+  check("spaceframe: no system refit more than twice", c.ship.systems.computers === 7 + 1 + 2 && c.warn.some(w => /more than twice/.test(w)), c.warn);
+  check("spaceframe: Modular Laboratories twice is flagged", c.warn.some(w => /only be taken once/.test(w)));
+  const i = R.frameShip(SF, {frame: "intrepid", profile: "science", ptalent: "Modular Laboratories", year: 2391, refits: ["computers", "computers"]});
+  check("spaceframe: nothing goes above 12", i.ship.systems.computers === 12 && i.warn.some(w => /above 12/.test(w)), i.warn);
+  const n = R.frameShip(SF, {frame: "nx", profile: "multirole", anySys: "structure", ptalent: "Rugged Design", record: "prototype", year: 2151});
+  check("spaceframe: Polarized Hull Plating makes shields equal Structure; a Prototype gets 2 refits", n.ship.shieldsMax === 7 && n.due === 2 && n.ship.traits.includes("Prototype"));
+}
 
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

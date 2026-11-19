@@ -19,6 +19,38 @@ const QUALITY = {
 };
 // [key, pattern (non-capturing groups only), title, explanation, page]
 const TERMS = [
+  // tracker words (Core pp. 271, 272, 331): never matched in free text ((?!) can't match), only tapped on tracker cards
+  [
+    "extended",
+    /(?!)/,
+    "Extended task",
+    "A job too big for one roll, done under pressure. Each success fills boxes on its track, and it is done when the track is full",
+    "Core p. 271"
+  ],
+  [
+    "consequence",
+    /(?!)/,
+    "Extended consequence",
+    "The reverse: a danger that fills up as things go wrong, with setbacks instead of breakthroughs. When it is full, the bad thing happens",
+    "Core pp. 271 and 331"
+  ],
+  ["tdiff", /(?!)/, "Difficulty", "What every roll at this job must beat. Traits in the scene can change it", "Core p. 271"],
+  ["tres", /(?!)/, "Resistance", "How stubborn the job is: each success fills this many fewer boxes, but always at least 1", "Core p. 271"],
+  [
+    "impact",
+    /(?!)/,
+    "Impact",
+    "How many boxes a success fills: the department rating used (or the ship's, if it assisted), less Resistance, plus 1 for every 2 Momentum, less 1 per complication. On a consequence, the boxes each trigger fills",
+    "Core p. 271"
+  ],
+  [
+    "breakthrough",
+    /(?!)/,
+    "Breakthrough",
+    "A marked box, halfway and three-quarters along. Filling it changes the situation: better, worse or just different, as the GM decides",
+    "Core p. 272"
+  ],
+  ["setback", /(?!)/, "Setback", "A marked box on a consequence. Reaching it makes things worse in a way the GM decides", "Core p. 331"],
   [
     "casualty",
     /\bcasualties and minor damage\b/,

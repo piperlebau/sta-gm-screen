@@ -9,6 +9,21 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Tracker words explain themselves (Claude Opus 5.5)
+- The playtest's "tracker jargon hints": on extended task and consequence cards, Extended task, Consequence, Difficulty, Resistance, Impact, breakthroughs and setbacks are underlined and show a plain explanation when tapped (Core pp. 271, 272, 331), in Learn and Play mode alike. The words are in terms.js but never match free text, so phone notes are unchanged.
+- The other half, trait hints in the roller, was already there ("Scene traits that affect this task", with the question to ask).
+- Tested: 2 feature checks.
+
+## 2026-11-19 Starships finished: initiative, Roll now, Ram, talents, spaceframes (Claude Opus 5.5)
+- Keep the Initiative after an NPC ship's turn, whether ticked on the turn bar or used by a roll (Core pp. 260, 297). Players' ships no longer count as someone who can still act (their crew do).
+- NPC ships' Fire dialog has "Roll now": weapon and target, one tap, and the roll is done.
+- Ram (pp. 302, 309) is a choice in the Fire dialog: Daring + Conn with Engines + Conn, Difficulty 2, damage Scale + half the zones moved, Intense, Devastating, Piercing; the target's collision damage comes back on a hit; players' ships need Reserve Power, here or on a phone.
+- Fixed: after a ship hit, the log kept the roll line and added a second line repeating it.
+- 53 core starship talents (pp. 218 to 225) in our own words (data/ship_talents.json; overlap check clean). Stat blocks show them instead of "See page 223". The Fire dialog applies Fast Targeting Systems, High-Intensity Energy Weapons (a box appears), Rapid-Fire Torpedo Launcher, Point Defense System, Adaptive Shield Modulator, and notes Siphoning Shields after a hit.
+- Build from a spaceframe (pp. 192 to 217): from Add a starship. Year of play (classes not yet built are greyed out), 15 spaceframes, 10 mission profiles, 6 service records, refits (counted from the year, rolled or picked; none twice, none past 12), talents up to Scale, with a live preview and warnings for anything unsettled. Spaceframes, mission profiles, service records and spaceframe special rules are also library entries (data/spaceframes.json).
+- Tested: rules 171 checks (10 spaceframe, 2 talent); feature suite with 18 new starship checks; smoke, privacy, ip, builder pass.
+- Not done: supplements' spaceframes and mission profiles (only Core's), and talents' requirements aren't enforced (they are shown next to each talent).
+
 ## 2026-11-19 Values challenged, personal combat gaps, phones tied to their character (Claude Opus 5.5)
 - Owner asked for everything in the queue that doesn't need a test game. This entry covers three items.
 - Values (Core pp. 261 to 263): the crew card's "Use a value" is now "Values". Besides spending, it records a challenge (they act against the value: it is crossed out until rewritten at the end of the mission, +1 Determination) or giving in (a complication, optionally added to the scene as a trait, +1 Determination). A Directive can be challenged or given in to, but is never crossed out. At 3 Determination the extra point is lost, as the rule says (it used to refuse). Crossed-out values show struck through on the GM's and the player's sheets, can't be picked to spend on the GM screen or on the phone, and come back when the value is edited.

@@ -76,12 +76,29 @@ for t in C24.get("talents") or []:
     data.append({"id": "tal-c24-" + t["id"], "section": "talents", "group": "24th Century Campaign Guide", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "keywords": ["talent", "24th century", (t.get("category") or "").lower()]})
 for t in opt("ship_talents.json"):  # Core pp. 218 to 225, own-words summaries
     data.append({"id": "shiptal-" + t["id"], "section": "starships", "group": "Starship talents", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["starship talent", "ship talent"]})
+# spaceframes, mission profiles, service records and their special rules (Core pp. 192 to 217) as library entries
+_sf = opt("spaceframes.json") or {}
+_cap = lambda k: k[:1].upper() + k[1:]
+for f in _sf.get("frames") or []:
+    w = ", ".join(x.get("name") or (x["t"] + " " + x["m"] if x["kind"] == "energy" else x["t"] + " Torpedoes" if x["kind"] == "torpedo" else "Tractor Beam (Strength " + str(x["strength"]) + ")") for x in f["weapons"])
+    data.append({"id": "sf-" + f["id"], "section": "starships", "group": "Spaceframes", "title": f["name"] + " class", "cost": "Launched " + str(f["year"]) + ", Scale " + str(f["scale"]),
+                 "summary": "Systems: " + ", ".join(_cap(k) + " " + str(v) for k, v in f["systems"].items()) + ". Departments: " + ", ".join("+" + str(v) + " " + _cap(k) for k, v in f["depts"].items()) + ". Weapons: " + w + "." + (" Talents: " + ", ".join(f["talents"]) + "." if f["talents"] else "") + (" Special rules: " + ", ".join(f["special"]) + "." if f["special"] else "") + " Usual mission profiles: " + ", ".join(f["profiles"]) + ".",
+                 "page": f["page"], "keywords": ["spaceframe", "starship class", "ship class", f["name"]] + f["traits"]})
+for p in _sf.get("profiles") or []:
+    data.append({"id": "mp-" + p["id"], "section": "starships", "group": "Mission profiles", "title": p["name"], "cost": "+1 " + ("to any one system" if p["system"] == "any" else _cap(p["system"])),
+                 "summary": "Departments: " + ", ".join(_cap(k) + " " + str(v) for k, v in p["depts"].items()) + ". Pick one talent: " + ", ".join(p["talents"]) + ".", "page": p["page"], "keywords": ["mission profile", "starship creation"]})
+for r in _sf.get("records") or []:
+    data.append({"id": "sr-" + r["id"], "section": "starships", "group": "Service records", "title": r["name"], "cost": r["rule"], "summary": r["text"], "page": r["page"], "keywords": ["service record", "starship creation"]})
+for n, txt in (_sf.get("specialRules") or {}).items():
+    data.append({"id": "sfr-" + n.lower().replace(" ", "-"), "section": "starships", "group": "Spaceframe special rules", "title": n, "summary": txt, "page": 208 if n == "Prototype Cloak" else 196, "keywords": ["spaceframe", "special rule"]})
 for t in C24.get("shipTalents") or []:
     data.append({"id": "shiptal-c24-" + t["id"], "section": "starships", "group": "Starship talents (24th Century)", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "keywords": ["starship talent", "ship talent", "24th century"]})
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "terms.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "shipfire.js", "gen.js", "ask.js", "requests.js", "campaign.js", "push.js", "play.js", "guidetext.js", "guide.js", "charcode.js", "sheetview.js", "support.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "terms.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "shipfire.js", "gen.js", "ask.js", "requests.js", "campaign.js", "push.js", "play.js", "guidetext.js", "guide.js", "charcode.js", "sheetview.js", "support.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
+SF = opt("spaceframes.json") or {"frames": [], "profiles": [], "records": [], "specialRules": {}, "refitTable": []}
+app = "const SPACEFRAMES = " + json.dumps(SF, ensure_ascii=False).replace("</", "<\\/") + ";\n" + app
 app = "const C24_HOMEWORLDS = " + json.dumps([[e["id"], e["name"]] for e in C24.get("environments") or []]) + ";\n" + app
 def one_name_each(page, code):
     # every page is one script: a second top-level "function x" silently replaces the first, so refuse to build

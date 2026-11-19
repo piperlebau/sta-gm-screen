@@ -385,6 +385,91 @@ const talentKey = s =>
 const hasTalent = (c, name) =>
   list(c && c.special).some(s => talentKey(s.name) === talentKey(name)) || new RegExp("\\b" + name + "\\b", "i").test((c && c.notes) || "");
 
+// ---- a ship built from a spaceframe (Core pp. 192 to 217). SF is data/spaceframes.json; ch holds the choices:
+// {frame, profile, anySys, ptalent, more: [talents], record, x (the battle for Survivor of X), year, refits: [systems], name, side}
+const refitsDue = (F, year, R) => Math.max(0, Math.floor(((+year || F.year) - F.year) / 10)) + ((R && R.refits) || 0);
+function frameShip(SF, ch) {
+  const F = SF.frames.find(f => f.id === ch.frame),
+    P = SF.profiles.find(p => p.id === ch.profile),
+    R = SF.records.find(r => r.id === ch.record) || null;
+  if (!F || !P) return null;
+  const warn = [],
+    systems = Object.assign({}, F.systems);
+  // nothing raises a system past 12, though a spaceframe may start higher (p. 194)
+  const bump = (k, why) => (systems[k] >= 12 ? warn.push(why + ": " + cap(k) + " can't go above 12.") : (systems[k] += 1));
+  const psys = P.system === "any" ? ch.anySys : P.system;
+  if (SYS.includes(psys)) bump(psys, "Mission profile");
+  else warn.push("Pick the system the mission profile improves.");
+  const due = refitsDue(F, ch.year, R),
+    picked = list(ch.refits)
+      .slice(0, due)
+      .filter(k => SYS.includes(k)),
+    times = {};
+  picked.forEach(k => {
+    times[k] = (times[k] || 0) + 1;
+    if (times[k] > 2) warn.push("Refits: no system can be refit more than twice (" + cap(k) + ").");
+    else bump(k, "Refit");
+  });
+  if (picked.length < due) warn.push("Refits: " + (due - picked.length) + " still to pick.");
+  const departments = Object.fromEntries(DEPT.map(k => [k, (P.depts[k] || 0) + (F.depts[k] || 0)]));
+  DEPT.forEach(k => {
+    if (departments[k] > 5) {
+      warn.push(cap(k) + " is over 5: move the extra to another department.");
+      departments[k] = 5;
+    }
+  });
+  const talents = F.talents.concat(ch.ptalent ? [ch.ptalent] : [], list(ch.more)),
+    key = n => talentKey(n),
+    has = n => talents.some(t => key(t) === key(n)),
+    repeatable = ["Adaptable Energy Weapons", "Expanded Munitions"].map(key);
+  talents.forEach((t, i) => {
+    if (talents.findIndex(u => key(u) === key(t)) !== i && !repeatable.includes(key(t))) warn.push(t + " can only be taken once.");
+  });
+  if (talents.length < F.scale)
+    warn.push("Talents: " + talents.length + " of " + F.scale + "; pick " + (F.scale - talents.length) + " more.");
+  if (talents.length > F.scale) warn.push("Talents: " + talents.length + ", more than its Scale of " + F.scale + ".");
+  if (has("Expanded Munitions")) warn.push("Expanded Munitions: add its extra weapon in Edit.");
+  const polar = F.special.includes("Polarized Hull Plating"),
+    resistance =
+      Math.ceil(F.scale / 2) + structBonus(systems.structure) + (has("Ablative Armor") ? 2 : 0) + (has("Improved Hull Integrity") ? 1 : 0),
+    shieldsMax = polar ? systems.structure : systems.structure + F.scale + departments.security + (has("Advanced Shields") ? 5 : 0);
+  let crewSupport = F.scale + (R && R.id === "aging-relic" ? 1 : 0);
+  if (has("Extensive Automation")) crewSupport = Math.ceil(crewSupport / 2);
+  if (F.special.includes("Abundant Personnel")) crewSupport *= 2;
+  const ship = {scale: F.scale, systems};
+  const weapons = F.weapons.map(b => {
+    const w = buildWeapon(b, ship);
+    if (b.kind === "tractor") w.qualities = "Strength " + (b.strength + (has("High-Power Tractor Beam") ? 2 : 0));
+    if (b.name) w.name = b.name;
+    return w;
+  });
+  const traits = F.traits.concat(R ? [R.id === "survivor" ? "Survivor of " + (String(ch.x || "").trim() || "X") : R.name] : []);
+  const special = talents
+    .map(n => ({name: n, text: ""}))
+    .concat(F.special.map(n => ({name: n, text: SF.specialRules[n] || ""})))
+    .concat(R ? [{name: R.rule + " (" + R.name + ")", text: R.text + " (p. " + R.page + ")"}] : []);
+  return {
+    due,
+    warn,
+    frame: F,
+    profile: P,
+    ship: Object.assign(ship, {
+      name: String(ch.name || "").trim() || "U.S.S. " + F.name,
+      side: ch.side === "gm" ? "gm" : "crew",
+      kind: "ship",
+      departments,
+      resistance,
+      shieldsMax,
+      shields: shieldsMax,
+      crewSupport,
+      weapons,
+      traits,
+      special,
+      notes: F.name + " class, " + P.name + (ch.year ? ", built for " + ch.year : "") + ". Crew Support " + crewSupport + "."
+    })
+  };
+}
+
 // ---- values: a challenged value is crossed out and can't be used until it is rewritten at the end of the mission (Core p. 263)
 const isChallenged = (c, v) => list(c && c.challenged).includes(v);
 const usableValues = c => list(c && c.values).filter(v => !isChallenged(c, v));
