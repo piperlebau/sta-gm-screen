@@ -24,7 +24,8 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/template.html` | HTML, CSS, and core script (sections, search, detail drawer). `/*DATA*/[]` and `/*APP*/` are filled by the build. GM-only markup sits between `<!--SIDE-->`, `<!--BAR-->`, `<!--SCENE-->` markers; build.py cuts or replaces those for the player page, so keep them. Roster and notes render twice (right column and scene section, `#roster`/`#roster2`); tests target `#roster2`. |
 | `src/state.js` | Campaign state, save, pools, dialog and drawer helpers |
 | `src/roster.js` | Characters, hits, sheets, scenes, turns, notes panel |
-| `src/ships.js` | Starship cards, damage, ship editor |
+| `src/ships.js` | Starship cards, damage (shipHit is the one place a hit is resolved), ship editor |
+| `src/shipfire.js` | Starship combat: Fire dialog, torpedo and system-use Threat, Momentum spends after a hit, quality summaries, Persistent damage at round end, weapon builder |
 | `src/tracker.js` | Extended task and consequence tracks |
 | `src/roller.js` | GM dice roller, scene traits in Difficulty |
 | `src/attack.js` | Attack flow (uses the roller, then hitDlg) |

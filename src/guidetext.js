@@ -11,6 +11,7 @@ function guideRollSteps(g){
     g.at ? (g.aname || "The assist") + " rolls 1d20 against " + g.at + "; at or under " + g.ad + " is 2 successes. Its successes only count if the main roll scores at least 1." : "",
     "Count your successes. You need " + g.diff + (g.tmod ? " (that includes " + (g.tmod > 0 ? "+" : "") + g.tmod + " from traits)" : "") + ". Each success over that is 1 Momentum" + (g.crew ? ": save it to the pool or spend it." : "; an NPC can keep it by adding it to Threat."),
     "If you fall short, the GM may offer success at a cost.",
+    g.ship ? "If it hits: " + g.ship.weapon + ", damage " + g.ship.dmg + "." + (g.ship.vers ? " Versatile gives " + g.ship.vers + " bonus Momentum." : "") + " Each +1 damage costs " + g.ship.cost + " Momentum. " + (g.ship.extra ? g.ship.extra + " " : "") + "Then use Take damage on " + g.ship.target + "'s card." : "",
     a ? "If it hits: " + a.weapon + ", " + (a.deadly ? "Deadly" : "Stun") + " severity " + a.sev + ". Each +1 severity costs " + (a.intense ? 1 : 2) + " Momentum, at most +2." + (a.deadly ? (a.crew ? " Choosing Deadly adds 1 Threat." : " Choosing Deadly costs 1 Threat.") : "") + " Then work out the Injury on " + a.target + "." : ""
-  ], a ? "Core pp. 254 to 256 and 290." : "Core pp. 254 to 256.");
+  ], a ? "Core pp. 254 to 256 and 290." : g.ship ? "Core pp. 254 to 256, 226 to 229 and 306 to 307." : "Core pp. 254 to 256.");
 }

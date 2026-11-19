@@ -58,12 +58,14 @@ function rollInput(ev){
   let t = s.n + " dice against target " + s.target + (s.tmod ? ", Difficulty " + s.diff + " after traits" : "") + ". ";
   if(s.cost) t += s.side === "gm" ? "Costs " + s.cost + " Threat" + (state.threat < s.cost ? " (you only have " + state.threat + ")." : ".") : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".");
   if(2 + s.buy + clamp(num("rFree",0),0,3) > 5) t += " Capped at five dice.";
+  const sx = shipRollCost(); if(sx.text) t += " " + sx.text;
   if(roll.applied) t = s.n + " dice against target " + s.target + (s.tmod ? ", Difficulty " + s.diff + " after traits" : "") + ". Costs for this roll are already paid.";
   $("#rCost").textContent = t;
   const gd = $("#rGuide"); if(gd){ gd.hidden = !guideOn(); $("#rGo").hidden = $("#rGo").hidden || guideOn(); $("#rMode").parentElement && ($("#rMode").hidden = guideOn()); if($('label[for="rMode"]')) $('label[for="rMode"]').hidden = guideOn(); if(guideOn()) $("#rManual").hidden = true;
     if(guideOn()){ const A = roll.attack, T = A ? state.chars.find(x => x.id === A.targetId) : null, cw = rollWho(), sh = $("#rShip") ? state.chars.find(x => x.id === $("#rShip").value) : null;
       gd.innerHTML = guideRollSteps({n: s.n, buy: s.buy, cost: s.cost, crew: s.side === "crew", target: s.target, tlabel: cw && !isShip(cw) && $("#rAttr").value ? cap($("#rAttr").value) + " + " + cap($("#rDept").value) : "", dept: s.dept, focus: s.focus, diff: s.diff, tmod: s.tmod, range: s.range, at: s.at, ad: s.ad, af: s.af, aname: sh ? sh.name : "", po: s.po,
-        attack: A ? {weapon: A.weapon.name, sev: +A.weapon.severity || 1, deadly: A.deadly, intense: /intense/i.test(A.weapon.qualities || ""), crew: s.side === "crew", target: T ? T.name : "the target"} : null}); } }
+        attack: A ? {weapon: A.weapon.name, sev: +A.weapon.severity || 1, deadly: A.deadly, intense: /intense/i.test(A.weapon.qualities || ""), crew: s.side === "crew", target: T ? T.name : "the target"} : null,
+        ship: roll.ship ? {weapon: roll.ship.weapon.name, dmg: roll.ship.dmg, cost: hasQ(roll.ship.qs, "Intense") || hasQ(roll.ship.qs, "Depleting") ? 1 : 2, vers: versOf(roll.ship.qs), target: (charById(roll.ship.targetId) || {name: "the target"}).name, extra: sx.text} : null}); } }
 }
 function scoreDie(v, target, dept, focus){ return v <= target ? ((v === 1 || (focus && v <= dept)) ? 2 : 1) : 0; }
 function rollShow(){
@@ -81,11 +83,13 @@ function rollShow(){
   if(comps) h += '<p class="alert">'+comps+(comps === 1 ? " complication" : " complications")+": add a problem as a trait for each, or trade each for 2 Threat. <button type=\"button\" class=\"lnk\" data-r=\"comp\">Take "+(comps*2)+" Threat instead</button></p>";
   if(!ok) h += '<p class="sub">If failing would stall the story, you can allow success at cost: it works, with one extra complication and no Momentum.</p>';
   h += '<div class="trkBtns">';
-  if(mom) h += s.side === "gm" ? '<button type="button" class="btn pri" data-r="bank">Add '+mom+' to Threat</button>' : '<label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="'+mom+'" value="'+mom+'"><button type="button" class="btn pri" data-r="bank">Save to pool</button>';
-  if(!s.manual) h += '<button type="button" class="btn" data-r="reroll">Re-roll selected dice</button>';
+  if(mom && !roll.ship) h += s.side === "gm" ? '<button type="button" class="btn pri" data-r="bank">Add '+mom+' to Threat</button>' : '<label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="'+mom+'" value="'+mom+'"><button type="button" class="btn pri" data-r="bank">Save to pool</button>';
+  if(!s.manual && !(roll.ship && roll.ship.done)) h += '<button type="button" class="btn" data-r="reroll">Re-roll selected dice</button>';
   h += '<button type="button" class="btn" data-r="spends">Momentum spends</button></div><p class="sub" id="rNote">'+(s.manual ? "" : "Tap dice to select them for a re-roll (Determination, talents, or Aim).")+'</p>';
   if(roll.attack){ const box = attackBox(ok, mom, s.diff - total); h = h.replace('<div class="trkBtns">', box + '<div class="trkBtns">'); }
+  if(roll.ship){ const box = shipHitBox(ok, mom, s.diff - total); h = h.replace('<div class="trkBtns">', box + '<div class="trkBtns">'); }
   $("#rResult").innerHTML = h;
+  if(roll.ship) shipBoxCalc();
 }
 $("#dlgBody").addEventListener("click", ev => {
   const b = ev.target.closest("[data-r]"); if(!b || !roll) return; const a = b.dataset.r;
@@ -97,11 +101,12 @@ $("#dlgBody").addEventListener("click", ev => {
       if(dice.length < 1){ $("#rResult").innerHTML = '<p class="alert">Type the numbers that were rolled, for example 3 16 20.</p>'; return; }
       const av = num("rADie", 0); if(s.at && av >= 1 && av <= 20) assist = av;
     } else {
-      if(!roll.applied && s.spendT > state.threat){ $("#rResult").innerHTML = '<p class="alert">Not enough Threat to buy those dice.</p>'; return; }
+      if(!roll.applied && s.spendT + shipRollCost().spend > state.threat){ $("#rResult").innerHTML = '<p class="alert">Not enough Threat for this roll: it needs ' + (s.spendT + shipRollCost().spend) + '.</p>'; return; }
       dice = Array.from({length: s.n}, d20); if(s.po) dice[0] = 1; if(s.at) assist = d20();
     }
     if(!roll.applied){
-      state.momentum -= s.useM; state.threat = Math.max(0, state.threat + s.addT - s.spendT);
+      const sx = shipRollCost(); shipRollPaid();
+      state.momentum -= s.useM; state.threat = Math.max(0, state.threat + s.addT - s.spendT + sx.add - sx.spend);
       if(roll.attack && roll.attack.deadly) state.threat = s.side === "gm" ? Math.max(0, state.threat - 1) : state.threat + 1;
       const c = rollWho(); if(s.po && c){ c.det = Math.max(0, c.det - 1); }
       roll.applied = true; save(); pools(); renderRoster();

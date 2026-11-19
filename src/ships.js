@@ -11,7 +11,8 @@ function shipBlockHtml(o){
     '<p class="sb"><b>Scale:</b> '+esc(o.scale)+' &nbsp; <b>Resistance:</b> '+esc(o.resistance)+' &nbsp; <b>Shields:</b> '+esc(o.shieldsMax ?? o.shields)+'</p>' +
     (o.crewQuality ? '<p class="sb"><b>Crew:</b> '+esc(o.crewQuality)+(o.crewAttribute ? ' (attribute '+esc(o.crewAttribute)+', department '+esc(o.crewDepartment)+')' : '')+'</p>' : '') +
     '<h3>Systems</h3>'+grid(SYS, o.systems)+'<h3>Departments</h3>'+grid(DEPT, o.departments) +
-    (list(o.weapons).length ? '<h3>Weapons</h3><ul>'+o.weapons.map(w => '<li><b>'+esc(w.name)+'</b>: '+[w.type, w.range ? w.range+" range" : "", w.damage ? "damage "+w.damage : "", w.qualities].filter(x => x && String(x).trim()).map(esc).join(", ")+'</li>').join("")+'</ul>' : '') +
+    (list(o.weapons).length ? '<h3>Weapons</h3><ul>'+o.weapons.map(w => '<li><b>'+esc(w.name)+'</b>: '+[w.type, w.range ? w.range+" range" : "", w.damage ? "damage "+w.damage : "", w.qualities].filter(x => x && String(x).trim()).map(esc).join(", ")+'</li>').join("")+'</ul>' +
+      (qualityNotes(o.weapons.flatMap(wQual)) ? '<details class="qNotes"><summary>What these qualities do</summary><ul>'+qualityNotes(o.weapons.flatMap(wQual))+'</ul><p class="sub">Short summaries. Core Rulebook pages 226 to 229 have the full rules.</p></details>' : '') : '') +
     (list(o.special).length ? '<h3>Talents and special rules</h3><ul>'+o.special.map(s => '<li><b>'+esc(s.name)+'</b>: '+esc(s.text)+'</li>').join("")+'</ul>' : '');
 }
 function shipCardHtml(c){
@@ -21,15 +22,19 @@ function shipCardHtml(c){
     stepper("Shields", c.shields, c.shieldsMax, "sh") +
     '<div class="chips">'+(c.side === "gm" ? '' : '<button class="chip'+(c.reserve ? "" : " bad")+'" data-c="reserve" aria-pressed="'+(!!c.reserve)+'">Reserve Power: '+(c.reserve ? "available" : "used")+'</button>') +
     (c.defeated ? '<span class="chip bad">Destroyed</span>' : crit ? '<span class="chip bad">Critical damage: no actions</span>' : '') +
-    SYS.filter(k => (c.breaches||{})[k]).map(k => '<button class="chip bad" data-c="br-'+k+'" aria-label="Repair one '+k+' breach">'+cap(k)+' breach'+(c.breaches[k] > 1 ? ' '+c.breaches[k] : '')+(c.breaches[k] >= Math.ceil(c.scale/2) ? ', destroyed' : '')+' ×</button>').join("")+'</div>' +
-    '<div class="cardBtns"><button class="btn" data-c="dmg">Take damage</button>'+(c.side === "gm" ? '<button class="btn" data-c="roll">Roll</button>' : '')+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+'</div></div>';
+    SYS.filter(k => (c.breaches||{})[k]).map(k => '<button class="chip bad" data-c="br-'+k+'" aria-label="Repair one '+k+' breach">'+cap(k)+' breach'+(c.breaches[k] > 1 ? ' '+c.breaches[k] : '')+(c.breaches[k] >= Math.ceil(c.scale/2) ? ', destroyed' : '')+' ×</button>').join("") +
+    list(c.persist).map((p, i) => '<button class="chip bad" data-c="pe-'+i+'" aria-label="Stop the Persistent damage from '+esc(p.name)+'">'+esc(p.name)+': '+p.dmg+' a round, '+p.rounds+' left ×</button>').join("") +
+    (c.side === "gm" && Object.keys(c.sysUsed || {}).length ? '<span class="chip">Used this round: '+Object.keys(c.sysUsed).map(cap).join(", ")+'</span>' : '')+'</div>' +
+    '<div class="cardBtns">'+(shipWeapons(c).length ? '<button class="btn" data-c="fire">Fire</button>' : '')+'<button class="btn" data-c="dmg">Take damage</button>'+(c.side === "gm" ? '<button class="btn" data-c="roll">Roll</button>' : '')+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+'</div></div>';
 }
 function shipAction(c, a){
   if(a === "sh+") c.shields = clamp(c.shields+1, 0, c.shieldsMax);
   else if(a === "sh-") c.shields = clamp(c.shields-1, 0, c.shieldsMax);
   else if(a === "reserve") c.reserve = !c.reserve;
   else if(a.startsWith("br-")){ const k = a.slice(3); c.breaches[k] = Math.max(0, (c.breaches[k]||0) - 1); if(c.defeated && totalBreaches(c) <= c.scale) c.defeated = false; }
+  else if(a.startsWith("pe-")) c.persist = list(c.persist).filter((p, i) => i !== +a.slice(3));
   else if(a === "dmg") return damageDlg(c), true;
+  else if(a === "fire") return fireDlg(c), true;
   else return false;
   save(); renderRoster(); return true;
 }
@@ -50,24 +55,26 @@ function damageDlg(c){
     });
   $("#dlgCancel").textContent = "Close";
 }
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-d]"); if(!b || !dmgShip) return; const c = dmgShip;
-  const d = Math.max(1, num("sdDmg",1) - ($("#sdPierce").checked ? 0 : c.resistance + Math.max(0, num("sdRes",0))));
+// one hit on a ship (Core pp. 307 to 309). o = {dmg, res, pierce, sys ("" rolls it), depleting, hy: {left} for High Yield}
+function shipHit(c, o){
+  const d = Math.max(1, o.dmg - (o.pierce ? 0 : c.resistance + Math.max(0, o.res || 0)));
   let breaches = 0, shaken = 0; const before = c.shields, max = c.shieldsMax, out = [];
-  if(before === 0) breaches = 1;
+  if(before === 0){ breaches = 1; out.push("Shields are down, so the hit is a breach."); }
   else {
     c.shields = Math.max(0, before - d);
     if(before >= max/2 && c.shields < max/2) shaken++;
     if(before >= max/4 && c.shields < max/4){ if(shaken) breaches++; else shaken++; }
     if(c.shields === 0) breaches++;
-    out.push("Shields " + before + " to " + c.shields + ".");
+    out.push(d + " damage" + (o.pierce ? " (Piercing)" : " after Resistance") + ": shields " + before + " to " + c.shields + ".");
   }
+  if(shaken && o.depleting){ shaken = 0; out.push("Depleting: not shaken."); }
   if(shaken){
     if(c.side === "gm") out.push("Shaken. NPC ships always brace for impact: its next turn has no major action.");
     else { let v = d20(); while(v >= 19) v = d20(); if(v > 6 && v <= 12) c.reserve = false; out.push("Shaken (rolled " + v + "). " + SHAKEN(v) + " The commanding officer may choose a different result."); }
   }
+  if(breaches && o.hy && o.hy.left){ breaches++; o.hy.left = false; out.push("High Yield adds a breach."); }
   if(breaches){
-    const pick = $("#sdSys").value, roll20 = d20(), sys = pick || SYSHIT(roll20), was = totalBreaches(c) > c.scale;
+    const pick = o.sys || "", roll20 = d20(), sys = pick || SYSHIT(roll20), was = totalBreaches(c) > c.scale;
     c.breaches[sys] = (c.breaches[sys] || 0) + breaches;
     out.push(breaches + (breaches === 1 ? " breach" : " breaches") + " to " + cap(sys) + (pick ? "" : " (rolled " + roll20 + ")") + ".");
     if(c.breaches[sys] >= Math.ceil(c.scale/2)) out.push(cap(sys) + " is destroyed: tasks it would assist fail automatically.");
@@ -75,8 +82,13 @@ $("#dlgBody").addEventListener("click", ev => {
     else if(totalBreaches(c) > c.scale) out.push("Critical damage: the ship can take no further actions." + (c.side === "gm" ? " You may rule an NPC ship destroyed at this point." : "") + (c.breaches.engines >= Math.ceil(c.scale/2) ? " Engines are destroyed too: roll for a reactor breach each round." : ""));
   }
   if(!shaken && !breaches) out.push("No further effect.");
-  $("#sdOut").innerHTML = '<p class="alert">' + out.map(esc).join(" ") + '</p>'; b.disabled = true;
-  if(c.side !== "gm") state.chars.filter(x => x.kind === "pc" && x.sceneId === c.sceneId).forEach(x => notifyChar(x, c.name + " was hit. " + out.join(" ")));
+  return {out, d, shaken, breaches};
+}
+$("#dlgBody").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-d]"); if(!b || !dmgShip) return; const c = dmgShip;
+  const r = shipHit(c, {dmg: num("sdDmg",1), res: num("sdRes",0), pierce: $("#sdPierce").checked, sys: $("#sdSys").value});
+  $("#sdOut").innerHTML = '<p class="alert">' + r.out.map(esc).join(" ") + '</p>'; b.disabled = true;
+  shipNotify(c, r.out);
   save(); renderRoster();
 });
 function fromShip(n, name, side){
@@ -96,6 +108,7 @@ function openShipSheet(c){
 }
 const CREWQ = {Basic:[8,1], Proficient:[9,2], Talented:[10,3], Exceptional:[11,4]};
 function editShip(c){
+  editW = list(c && c.weapons).slice(); editWFrom = c ? {scale: c.scale, systems: {weapons: (c.systems || {}).weapons || 0}} : null;
   const S = c ? c.systems : Object.fromEntries(SYS.map(k => [k, 8])), Dp = c ? c.departments : Object.fromEntries(DEPT.map(k => [k, 2]));
   const g = (keys, src, pre, max) => '<div class="grid6 form">'+keys.map(x => '<span><label for="'+pre+x+'">'+cap(x)+'</label><input id="'+pre+x+'" type="number" inputmode="numeric" min="0" max="'+max+'" value="'+esc(src[x] ?? 0)+'"></span>').join("")+'</div>';
   openDlg(c ? "Edit " + c.name : "Add a starship",
@@ -105,7 +118,8 @@ function editShip(c){
     '<label class="chk"><input id="sAuto" type="checkbox"'+(c ? "" : " checked")+'> Work out Resistance and shields from the numbers above</label>' +
     '<div class="two"><span>'+field("sRes","Resistance", c ? c.resistance : 3, 0, 15)+'</span><span>'+field("sSh","Maximum shields", c ? c.shieldsMax : 14, 0, 60)+'</span></div>' +
     '<label for="sCrew">Crew quality (NPC ships)</label><select id="sCrew">'+["", "Basic", "Proficient", "Talented", "Exceptional"].map(q => '<option'+(c && c.crewQuality === q ? " selected" : "")+'>'+q+'</option>').join("")+'</select>' +
-    '<label for="sNotes">Notes (weapons, talents, reminders)</label><textarea id="sNotes" rows="3">'+esc(c ? c.notes : "")+'</textarea>',
+    weaponFormHtml() +
+    '<label for="sNotes">Notes (talents, reminders)</label><textarea id="sNotes" rows="3">'+esc(c ? c.notes : "")+'</textarea>',
     c ? "Save" : "Add to roster",
     () => {
       const t = c || {id: uid(), kind: "ship", src: null, sceneId: cur().id, breaches: {}, defeated: false, acted: false, turns: 0, traits: [], weapons: [], special: [], injuries: [], page: 0};
@@ -114,7 +128,8 @@ function editShip(c){
       if($("#sAuto").checked){ t.resistance = shipResistance(t); t.shieldsMax = shipShields(t); } else { t.resistance = Math.max(0, num("sRes",0)); t.shieldsMax = Math.max(0, num("sSh",0)); }
       t.shields = c ? clamp(c.shields, 0, t.shieldsMax) : t.shieldsMax; if(!c) t.reserve = t.side !== "gm";
       t.crewQuality = $("#sCrew").value; const q = CREWQ[t.crewQuality]; t.crewAttribute = q ? q[0] : 0; t.crewDepartment = q ? q[1] : 0; t.notes = $("#sNotes").value.trim();
+      t.weapons = (editW || list(t.weapons)).map(w => refitWeapon(w, editWFrom, t)); editW = null;
       if(!c) state.chars.push(t);
       save(); renderRoster();
-    });
+    }, weaponFormInput);
 }

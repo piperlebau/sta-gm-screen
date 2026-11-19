@@ -270,11 +270,12 @@ $("#traits").addEventListener("click", ev => {
   save(); renderScene();
 });
 ["#turns", "#barTurns"].forEach(sel => $(sel).addEventListener("click", ev => { const b = ev.target.closest(".turn"); if(!b) return; const c = state.chars.find(x => x.id === b.dataset.id); if(c){ if(isShip(c)){ c.turns = ((c.turns||0) + 1) % (c.scale + 1); c.acted = c.turns >= c.scale; } else c.acted = !c.acted; save(); renderTurns(); } }));
-$("#nextRound").onclick = () => { state.chars.forEach(c => { if(c.sceneId === cur().id){ c.acted = false; c.turns = 0; } }); cur().round++; cur().note = ""; save(); renderScene(); };
+$("#nextRound").onclick = () => { const pn = shipRoundEnd(cur().id); state.chars.forEach(c => { if(c.sceneId === cur().id){ c.acted = false; c.turns = 0; } }); cur().round++; cur().note = pn; save(); renderRoster(); renderScene(); };
 $("#newScene").onclick = () => {
   const had = state.momentum > 0; state.momentum = Math.max(0, state.momentum - 1);
-  state.chars.forEach(c => { if(c.sceneId === cur().id){ c.acted = false; c.avoided = false; c.pthreat = c.pthreatMax || 0; } });
-  cur().round = 1; cur().note = "New scene: " + (had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled. Remove traits that no longer apply.";
+  const ships = state.chars.some(c => c.sceneId === cur().id && isShip(c));
+  state.chars.forEach(c => { if(c.sceneId === cur().id){ c.acted = false; c.avoided = false; c.pthreat = c.pthreatMax || 0; if(isShip(c)){ c.shields = c.shieldsMax; c.persist = []; c.sysUsed = {}; } } });
+  cur().round = 1; cur().note = "New scene: " + (had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled" + (ships ? ", ship shields back to full" : "") + ". Remove traits that no longer apply.";
   save(); pools(); renderRoster(); renderScene();
 };
 $("#toggleScene").onclick = () => { state.collapsed = !state.collapsed; save(); renderScene(); };

@@ -79,7 +79,7 @@ for t in C24.get("shipTalents") or []:
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "gen.js", "ask.js", "requests.js", "push.js", "play.js", "guidetext.js", "guide.js", "charcode.js", "sheetview.js", "support.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "shipfire.js", "gen.js", "ask.js", "requests.js", "push.js", "play.js", "guidetext.js", "guide.js", "charcode.js", "sheetview.js", "support.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
 html = (root / "src/template.html").read_text().replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
 (root / "dist/index.html").write_text(html)

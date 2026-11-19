@@ -1,0 +1,245 @@
+// ---- starship combat: firing a ship's weapons (Core pp. 226 to 229 and 302 to 307), weapon building, Persistent damage
+// Quality notes are short summaries in our own words; the Core Rulebook page has the full rule.
+const SHIPQ = {
+  "Area": "Hit more ships in the same zone: 1 Momentum for each extra target.",
+  "Calibration": "Needs a Prepare minor action earlier in the same turn before it can fire.",
+  "Cumbersome": "+1 Difficulty. A Cumbersome torpedo cannot be fired as a salvo.",
+  "Dampening": "A hit takes away the target's Reserve Power.",
+  "Depleting": "Never makes the target shaken, but extra damage costs only 1 Momentum a point.",
+  "Devastating": "Breaches from this weapon are +1 Difficulty to repair.",
+  "Hidden": "Concealed from scans; finding it is a scan at the listed Difficulty.",
+  "High Yield": "If the hit breaches a system, add one more breach.",
+  "Intense": "Extra damage costs only 1 Momentum a point.",
+  "Jamming": "Until the round ends, the target's tasks assisted by Comms or Sensors are +1 Difficulty.",
+  "Persistent": "Spend 1 to 3 Momentum: for that many rounds, the target takes half the weapon's damage again at the end of each round.",
+  "Piercing": "Ignores the target's Resistance.",
+  "Slowing": "Until the round ends, the target's crew cannot Keep the Initiative.",
+  "Spread": "Devastating Attack costs 1 Momentum instead of 2, and can be bought more than once.",
+  "Versatile": "A hit gains that much bonus Momentum, which cannot be saved."
+};
+// weapon building (Core pp. 226 to 229): energy type and mount, or torpedo type; damage gains the Weapons rating bonus
+const ENERGY_T = [["Antiproton Beam","High Yield"],["Disruptor","Intense"],["Electromagnetic","Dampening, Piercing"],["Free Electron Laser",""],["Graviton Beam","Devastating, Piercing"],["Phase Pulse","Versatile 1"],["Phased Polaron Beam","Intense, Piercing"],["Phaser","Versatile 2"],["Proton Beam","Persistent"],["Tetryon Beam","Depleting"]];
+const MOUNT_T = [["Cannons","Close",2,""],["Banks","Medium",1,""],["Arrays","Medium",0,"Area or Spread"],["Spinal Lance","Long",3,"Cumbersome"]];
+const TORP_T = [["Chroniton","Long",3,"Calibration, Slowing"],["Gravimetric","Long",5,"Calibration, Cumbersome, High Yield, Piercing"],["Neutronic","Long",4,"Calibration, Dampening"],["Nuclear","Medium",3,"Calibration, Intense"],["Photon","Long",3,"High Yield"],["Photonic","Long",2,"High Yield"],["Plasma","Long",5,"Calibration, Cumbersome, Persistent"],["Polaron","Long",3,"Calibration, Piercing"],["Positron","Long",5,"Calibration, Cumbersome, Dampening"],["Quantum","Long",4,"Calibration, High Yield, Intense"],["Spatial","Medium",2,""],["Tetryonic","Long",2,"Depleting, High Yield"],["Transphasic","Long",4,"Calibration, Devastating, Piercing"],["Tricobalt","Long",6,"Area, Calibration, Cumbersome"]];
+function buildWeapon(b, s){
+  const sc = s.scale || 1, wb = structBonus((s.systems || {}).weapons || 0);
+  if(b.kind === "energy"){ const e = ENERGY_T.find(x => x[0] === b.t) || ENERGY_T[7], m = MOUNT_T.find(x => x[0] === b.m) || MOUNT_T[1];
+    return {name: e[0] + " " + m[0], type: "Energy", range: m[1], damage: sc + m[2] + wb, qualities: [e[1], m[3]].filter(Boolean).join(", "), build: b}; }
+  if(b.kind === "torpedo"){ const t = TORP_T.find(x => x[0] === b.t) || TORP_T[4]; return {name: t[0] + " Torpedoes", type: "Torpedo", range: t[1], damage: t[2] + wb, qualities: t[3], build: b}; }
+  return {name: "Tractor Beam", type: "Tractor Beam", range: "", damage: 0, qualities: "Strength " + Math.max(1, sc - 1), build: {kind: "tractor"}};
+}
+// a book weapon keeps its printed damage, moved by any change to Scale (energy only) or to the Weapons bonus
+function refitWeapon(w, o, n){
+  if(w.build) return buildWeapon(w.build, n);
+  if(!o) return w;
+  const dw = structBonus((n.systems || {}).weapons || 0) - structBonus((o.systems || {}).weapons || 0);
+  if(/energy/i.test(w.type || "")) return Object.assign({}, w, {damage: (+w.damage || 0) + (n.scale - o.scale) + dw});
+  if(/torpedo/i.test(w.type || "")) return Object.assign({}, w, {damage: (+w.damage || 0) + dw});
+  return w;
+}
+const wQual = w => String((w && w.qualities) || "").split(/\s*,\s*/).map(s => s.trim()).filter(Boolean);
+const hasQ = (qs, n) => qs.some(q => q.toLowerCase() === n.toLowerCase() || new RegExp("^" + n + " \\d+$", "i").test(q));
+const versOf = qs => { const q = qs.find(q => /^versatile \d+$/i.test(q)); return q ? +q.match(/\d+/)[0] : 0; };
+const qName = q => /^area or spread$/i.test(q) ? ["Area", "Spread"] : [q.replace(/\s*\d+$/, "")];
+function qualityNotes(qs){ const seen = [...new Set(qs.flatMap(qName))].filter(n => SHIPQ[n]); return seen.map(n => '<li><b>' + esc(n) + '</b>: ' + esc(SHIPQ[n]) + '</li>').join(""); }
+function fireQuals(w, salvo, aos){
+  const raw = wQual(w), choice = raw.some(q => /^area or spread$/i.test(q)) || salvo, qs = raw.filter(q => !/^area or spread$/i.test(q));
+  if(choice) qs.push(aos === "Spread" ? "Spread" : "Area");
+  return [...new Set(qs)];
+}
+const shipWeapons = c => list(c && c.weapons).filter(w => /energy|torpedo/i.test(w.type || ""));
+const charById = id => state.chars.find(x => x.id === id);
+
+// ---- the Fire dialog: weapon, target, options, then the roller (Core p. 306)
+let fire = null;
+function fireDlg(c){
+  const ws = shipWeapons(c), targets = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated);
+  if(!ws.length || !targets.length){ openDlg("Fire", '<p>' + (!ws.length ? esc(c.name) + ' has no weapons listed. Add them with Edit on its sheet.' : 'Put a target ship in this scene first.') + '</p>', null, null, null); $("#dlgCancel").textContent = "Close"; return; }
+  targets.sort((a, b) => (a.side === c.side) - (b.side === c.side));
+  const crew = c.side === "gm" ? [] : state.chars.filter(x => x.sceneId === c.sceneId && isCrew(x) && !x.defeated);
+  const chk = (id, label) => '<label class="chk"><input id="' + id + '" type="checkbox"> ' + label + '</label>';
+  fire = {shipId: c.id};
+  openDlg("Fire: " + c.name,
+    '<label for="fW">Weapon</label><select id="fW">' + ws.map((w, i) => '<option value="' + i + '">' + esc(w.name) + ' (' + esc([w.damage ? "damage " + w.damage : "", w.range].filter(Boolean).join(", ")) + ')</option>').join("") + '</select>' +
+    '<label for="fT">Target</label><select id="fT">' + targets.map(x => '<option value="' + x.id + '">' + esc(x.name) + (x.side === c.side ? " (same side)" : "") + '</option>').join("") + '</select>' +
+    (c.side === "gm" ? '' : '<label for="fBy">Who fires, at tactical</label><select id="fBy">' + crew.map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join("") + '<option value="">Someone not in the roster</option></select>') +
+    '<div id="fAoS"><label for="fAoSel">Area or Spread, chosen before rolling</label><select id="fAoSel"><option>Area</option><option>Spread</option></select></div>' +
+    '<div id="fSalvoW">' + chk("fSalvo", "Fire a salvo: 3 Threat instead of 1, +1 damage, and Area or Spread") + '</div>' +
+    '<details id="fMore"><summary>Calibrate, evasive action, targeting, opposed</summary>' +
+      chk("fCal", "Calibrate Weapons was used this turn: +1 damage") + chk("fEva", "This ship is taking Evasive Action: +1 Difficulty") + chk("fMod", "The target modulated its shields: +2 Resistance") +
+      '<label for="fSys">System hit</label><select id="fSys"><option value="">Roll for it</option>' + SYS.map(k => '<option value="' + k + '">' + cap(k) + ' (Targeting Solution)</option>').join("") + '</select>' +
+      chk("fOpp", "Opposed: the target is taking Evasive Action or using Defensive Fire") +
+      '<div id="fOppBox"><label for="fOK">How the target resists</label><select id="fOK"><option value="evasive">Evasive Action: Daring + Conn, ship\'s Structure + Conn</option><option value="dfire">Defensive Fire: Daring + Security, ship\'s Weapons + Security</option></select>' +
+      '<div class="two"><span>' + field("fOS", "Target's successes (this sets the Difficulty)", 1, 0, 12) + '</span><span><label>&nbsp;</label><button type="button" class="btn" data-f="defroll" id="fDefRoll" style="width:100%">Roll for the target</button></span></div><p class="sub" id="fOR"></p></div>' +
+    '</details>' +
+    '<ul class="fQ" id="fQ"></ul><p class="out" id="fSum"></p><p class="sub" id="fWarn"></p><div class="trkBtns"><button type="button" class="btn pri" data-f="go">Continue to the roll</button></div>',
+    null, null, fireInput);
+  $("#dlgCancel").textContent = "Cancel";
+}
+function fireNow(){
+  const c = charById(fire.shipId), w = shipWeapons(c)[+$("#fW").value] || {}, T = charById($("#fT").value);
+  const torp = /torpedo/i.test(w.type || ""), raw = wQual(w), cumb = hasQ(raw, "Cumbersome");
+  const salvo = torp && !cumb && $("#fSalvo").checked, aos = raw.some(q => /^area or spread$/i.test(q)) || salvo;
+  const qs = fireQuals(w, salvo, $("#fAoSel").value), opp = $("#fOpp").checked, npc = c.side === "gm";
+  const mods = (cumb ? 1 : 0) + ($("#fEva").checked ? 1 : 0), base = opp ? Math.max(0, num("fOS", 1)) : (torp ? 3 : 2);
+  return {c, w, T, torp, cumb, salvo, aos, qs, opp, npc, diff: base + mods, base, mods, dmg: (+w.damage || 0) + (salvo ? 1 : 0) + ($("#fCal").checked ? 1 : 0), threat: torp ? (salvo ? 3 : 1) : 0};
+}
+function fireInput(){
+  if(!fire || !$("#fW")) return;
+  const f = fireNow(), again = f.npc && (f.c.sysUsed || {}).weapons;
+  $("#fSalvoW").hidden = !f.torp; $("#fSalvo").disabled = f.cumb; if(f.cumb) $("#fSalvo").checked = false;
+  $("#fAoS").hidden = !f.aos; $("#fOppBox").hidden = !f.opp;
+  $("#fDefRoll").hidden = !f.T || f.T.side !== "gm" || guideOn();
+  if(f.opp && f.T && f.T.side !== "gm") $("#fOR").textContent = "Ask the player at " + ($("#fOK").value === "evasive" ? "the helm" : "tactical") + " to roll, then type their successes.";
+  else if(!$("#fOR").dataset.done) $("#fOR").textContent = "";
+  $("#fQ").innerHTML = qualityNotes(f.qs);
+  $("#fSum").textContent = (f.npc ? f.c.name + "'s crew" : "Control + Security") + ", assisted by the ship's Weapons + Security. Difficulty " + f.diff +
+    (f.opp ? " (the target's " + f.base + " successes" + (f.mods ? ", +" + f.mods : "") + ")" : " (" + (f.torp ? "torpedo 3" : "energy weapon 2") + (f.cumb ? ", +1 Cumbersome" : "") + ($("#fEva").checked ? ", +1 Evasive Action" : "") + ")") +
+    ". Damage " + f.dmg + " if it hits." + (f.threat ? (f.npc ? " Costs " + f.threat + " Threat." : " Adds " + f.threat + " Threat.") : "") + (again ? " Weapons already assisted a task this round: 1 more Threat to fire again." : "");
+  const warn = [], br = (f.c.breaches || {}).weapons || 0;
+  if(br >= Math.ceil(f.c.scale / 2)) warn.push("Weapons is destroyed: tasks it assists fail.");
+  if(totalBreaches(f.c) > f.c.scale) warn.push(f.c.name + " has critical damage and can take no actions.");
+  if(f.T && f.w.range === "Close") warn.push("Close range only: the target must be in the same zone.");
+  $("#fWarn").textContent = warn.join(" ");
+}
+$("#dlgBody").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-f]"); if(!b || !fire) return;
+  const f = fireNow(); if(!f.T) return;
+  if(b.dataset.f === "defroll"){
+    const T = f.T, ev2 = $("#fOK").value === "evasive", dept = ev2 ? "conn" : "security", sys = ev2 ? "structure" : "weapons";
+    const tn = (T.crewAttribute || 9) + (T.crewDepartment || 2), dv = T.crewDepartment || 2, d = [d20(), d20()], s = d.reduce((a, v) => a + scoreDie(v, tn, dv, true), 0);
+    const at = ((T.systems || {})[sys] || 0) + ((T.departments || {})[dept] || 0), ad = (T.departments || {})[dept] || 0, av = d20(), as = s > 0 ? scoreDie(av, at, ad, true) : 0;
+    $("#fOS").value = s + as; $("#fOR").dataset.done = "1";
+    $("#fOR").textContent = T.name + " rolled " + d.join(" and ") + " against " + tn + ", and the ship's die " + av + " against " + at + ": " + (s + as) + (s + as === 1 ? " success." : " successes.") + (s === 0 && as === 0 && av <= at ? " The ship's die does not count without a crew success." : "");
+    addLog(T.name + " " + (ev2 ? "took evasive action" : "used defensive fire") + ": rolled " + d.join(", ") + " with ship die " + av + ", " + (s + as) + (s + as === 1 ? " success." : " successes."), cur().id);
+    fireInput(); return;
+  }
+  const by = f.npc ? f.c : charById($("#fBy") ? $("#fBy").value : "") || null;
+  const shot = {shipId: f.c.id, targetId: f.T.id, weapon: f.w, side: f.c.side, qs: f.qs, salvo: f.salvo, dmg: f.dmg, threat: f.threat, sys: $("#fSys").value, res: $("#fMod").checked ? 2 : 0, opp: f.opp ? $("#fOK").value : "", torp: f.torp};
+  fire = null; closeDlg(); openRoll(by);
+  if(!by) $("#rWho").value = "other-crew";
+  roll.ship = shot;
+  if(by && !f.npc){ $("#rAttr").value = "control"; $("#rDept").value = "security"; }
+  if($("#rShip")){ $("#rShip").value = f.c.id; $("#rSys").value = "weapons"; $("#rSDept").value = "security"; }
+  $("#rDiff").value = f.diff; rollFill(); rollInput();
+  $("#dlgTitle").textContent = f.c.name + " fires " + f.w.name + " at " + f.T.name;
+});
+
+// ---- costs the roller adds: torpedoes (p. 228) and an NPC ship using one system twice in a round (p. 297)
+function npcSysUse(){
+  const c = rollWho(), sh = $("#rShip") ? charById($("#rShip").value) : null, sys = $("#rSys") ? $("#rSys").value : "";
+  return c && sh === c && isShip(c) && c.side === "gm" && sys ? {c, sys, again: !!(c.sysUsed || {})[sys]} : null;
+}
+function shipRollCost(){
+  const u = npcSysUse(), f = roll && roll.ship, t = f ? f.threat : 0, npc = f ? f.side === "gm" : !!u, again = u && u.again ? 1 : 0, txt = [];
+  if(t) txt.push((f.salvo ? "Torpedo salvo: " : "Torpedo: ") + (npc ? "costs " : "adds ") + t + " Threat.");
+  if(again) txt.push(cap(u.sys) + " already assisted a task this round: 1 Threat to use it again.");
+  return {spend: (npc ? t : 0) + again, add: npc ? 0 : t, text: txt.join(" ")};
+}
+function shipRollPaid(){ const u = npcSysUse(); if(u) u.c.sysUsed = Object.assign({}, u.c.sysUsed, {[u.sys]: 1}); }
+
+// ---- after the roll: Momentum spends and the hit (Core pp. 226, 228 and 307)
+function shipSpendCalc(){
+  const f = roll.ship, mom = roll.mom || 0, v = versOf(f.qs), cost = hasQ(f.qs, "Intense") || hasQ(f.qs, "Depleting") ? 1 : 2, devCost = hasQ(f.qs, "Spread") ? 1 : 2;
+  const add = $("#xAdd") ? +$("#xAdd").value : 0, dev = $("#xDev") ? +$("#xDev").value : 0, per = $("#xPer") ? +$("#xPer").value : 0;
+  const area = [...document.querySelectorAll(".xArea:checked")].map(el => charById(el.value)).filter(Boolean);
+  const avail = mom + v, spent = add * cost + dev * devCost + area.length + per, left = avail - spent;
+  return {mom, v, cost, devCost, add, dev, per, area, avail, spent, left, keep: Math.max(0, Math.min(mom, left))};
+}
+function shipHitBox(ok, mom, fail){
+  const f = roll.ship; if(!f) return "";
+  if(f.done) return f.html;
+  const T = charById(f.targetId), A = charById(f.shipId); if(!T || !A) return "";
+  if(!ok){
+    let t = "Miss.", btn = "";
+    if(f.opp && fail > 0){
+      if(f.opp === "evasive") t += " " + T.name + " won the opposed task and may move 1 zone.";
+      else { const back = shipWeapons(T).find(w => /energy/i.test(w.type || "")); t += " " + T.name + " won the opposed task with " + fail + " Momentum." + (back && fail >= 2 ? " For 2 of it, it can fire back." : "");
+        if(back && fail >= 2) btn = '<div class="trkBtns"><button type="button" class="btn" data-r="shipback">' + esc(T.name) + ' fires back: ' + esc(back.name) + ', damage ' + esc(back.damage) + '</button></div>'; }
+    }
+    return '<div class="atkBox"><p class="alert">' + esc(t) + '</p>' + btn + '</div>';
+  }
+  const v = versOf(f.qs), cost = hasQ(f.qs, "Intense") || hasQ(f.qs, "Depleting") ? 1 : 2, devCost = hasQ(f.qs, "Spread") ? 1 : 2, avail = mom + v;
+  const others = hasQ(f.qs, "Area") ? state.chars.filter(x => x.sceneId === T.sceneId && isShip(x) && x !== T && x !== A && !x.defeated) : [];
+  const sel = (id, label, n, opt) => n < 1 ? "" : '<label for="' + id + '">' + label + '</label><select id="' + id + '">' + Array.from({length: n + 1}, (_, i) => '<option value="' + i + '">' + (i ? opt(i) : "None") + '</option>').join("") + '</select>';
+  return '<div class="atkBox shipBox"><p><b>Hit.</b> Damage ' + f.dmg + ' before Momentum. You have ' + mom + ' Momentum' + (v ? ' and ' + v + ' bonus from Versatile, which cannot be saved' : '') + '.</p>' +
+    (avail ? sel("xAdd", "Extra damage, " + cost + " Momentum a point", Math.floor(avail / cost), i => "+" + i + " damage for " + i * cost + " Momentum") +
+      sel("xDev", "Devastating Attack: another system takes half damage", devCost === 1 ? Math.min(avail, 5) : Math.min(1, Math.floor(avail / 2)), i => i + (i === 1 ? " extra system hit" : " extra system hits") + " for " + i * devCost + " Momentum") +
+      (hasQ(f.qs, "Persistent") ? sel("xPer", "Persistent: half damage again at the end of each round", Math.min(3, avail), i => i + (i === 1 ? " round" : " rounds") + " for " + i + " Momentum") : "") +
+      (others.length ? '<p class="sub" style="margin:8px 0 0">Area: also hit ships in the same zone, 1 Momentum each</p>' + others.map(x => '<label class="chk"><input class="xArea" type="checkbox" value="' + x.id + '"> ' + esc(x.name) + '</label>').join("") : "") : "") +
+    '<p class="sub" id="xLeft"></p>' +
+    '<div class="trkBtns"><button type="button" class="btn pri" data-r="shiphit">Apply the hit to ' + esc(T.name) + '</button></div></div>';
+}
+function shipBoxCalc(){
+  if(!roll || !roll.ship || !$("#xLeft")) return;
+  const x = shipSpendCalc(), f = roll.ship, gm = f.side === "gm";
+  $("#xLeft").textContent = x.left < 0 ? "That is " + (-x.left) + " Momentum more than you have." :
+    "Damage " + (f.dmg + x.add) + ". " + (x.keep ? x.keep + " Momentum left over will be " + (gm ? "added to Threat" : "saved to the pool") + " when you apply." : "Nothing left over.") + (x.left > x.keep ? " Unused bonus Momentum is lost." : "");
+  $('[data-r="shiphit"]').disabled = x.left < 0;
+}
+$("#dlgBody").addEventListener("input", ev => { if(ev.target.closest(".shipBox")) shipBoxCalc(); });
+$("#dlgBody").addEventListener("click", ev => {
+  const b = ev.target.closest('[data-r="shiphit"], [data-r="shipback"]'); if(!b || !roll || !roll.ship || roll.ship.done) return;
+  const f = roll.ship, T = charById(f.targetId), A = charById(f.shipId); if(!T || !A) return;
+  const out = [];
+  const hit = (ship, dmg, sys, qs, label, hy) => { const r = shipHit(ship, {dmg, res: ship === T ? f.res : 0, pierce: hasQ(qs, "Piercing"), sys, depleting: hasQ(qs, "Depleting"), hy}); out.push(label + r.out.join(" ")); shipNotify(ship, r.out); return r; };
+  if(b.dataset.r === "shipback"){
+    const w = shipWeapons(T).find(x => /energy/i.test(x.type || "")); if(!w) return;
+    hit(A, +w.damage || 1, "", wQual(w), A.name + " takes the return fire: ", {left: hasQ(wQual(w), "High Yield")});
+    addLog(T.name + " fired back at " + A.name + " with " + w.name + ". " + out.join(" "), cur().id);
+  } else {
+    const x = shipSpendCalc(); if(x.left < 0) return;
+    const total = f.dmg + x.add, hy = {left: hasQ(f.qs, "High Yield")};
+    hit(T, total, f.sys, f.qs, T.name + ": ", hy);
+    for(let i = 0; i < x.dev; i++) hit(T, Math.ceil(total / 2), "", f.qs, "Devastating Attack (" + Math.ceil(total / 2) + " damage): ", hy);
+    x.area.forEach(s => hit(s, total, "", f.qs, s.name + " (Area): ", hy));
+    if(hasQ(f.qs, "Dampening")) [T].concat(x.area).filter(s => s.side !== "gm" && s.reserve).forEach(s => { s.reserve = false; out.push("Dampening: " + s.name + " loses Reserve Power."); });
+    if(x.per){ T.persist = list(T.persist).concat({id: uid(), name: f.weapon.name, dmg: Math.max(1, Math.ceil((+f.weapon.damage || 0) / 2)), rounds: x.per, pierce: hasQ(f.qs, "Piercing")}); out.push("Persistent: " + T.name + " takes " + Math.max(1, Math.ceil((+f.weapon.damage || 0) / 2)) + " damage at the end of each round for " + x.per + (x.per === 1 ? " round." : " rounds.")); }
+    if(hasQ(f.qs, "Jamming")) out.push("Jamming: until the round ends, " + T.name + "'s tasks assisted by Comms or Sensors are +1 Difficulty.");
+    if(hasQ(f.qs, "Slowing")) out.push("Slowing: until the round ends, " + T.name + "'s crew cannot Keep the Initiative.");
+    if(hasQ(f.qs, "Devastating") && out.some(t => /breach/.test(t))) out.push("Devastating: repairing these breaches is +1 Difficulty.");
+    if(x.keep){ if(f.side === "gm"){ state.threat += x.keep; out.push(x.keep + " Momentum left over added to Threat."); } else { const put = Math.min(x.keep, 6 - state.momentum); state.momentum += put; out.push(put + " Momentum saved to the pool" + (put < x.keep ? ", which is full." : ".")); } }
+    addLog(roll.logText.replace(/\.$/, "") + ", hitting " + T.name + " with " + f.weapon.name + " for " + total + " damage. " + out.join(" "), cur().id, roll.logId);
+  }
+  f.done = true; f.html = '<div class="atkBox"><p class="alert">' + out.map(esc).join("<br>") + '</p></div>';
+  save(); pools(); renderRoster(); rollShow();
+});
+function shipNotify(ship, out){ if(ship.side !== "gm") state.chars.filter(x => x.kind === "pc" && x.sceneId === ship.sceneId).forEach(x => notifyChar(x, ship.name + " was hit. " + out.join(" "))); }
+
+// ---- end of a round: Persistent damage lands; NPC ships may use each system again (Core pp. 226 and 297)
+function shipRoundEnd(sid){
+  const out = [];
+  state.chars.filter(c => c.sceneId === sid && isShip(c)).forEach(c => {
+    c.sysUsed = {};
+    if(c.defeated || !list(c.persist).length) return;
+    c.persist.forEach(p => { const r = shipHit(c, {dmg: p.dmg, pierce: p.pierce}); p.rounds--; shipNotify(c, r.out);
+      out.push(c.name + ", Persistent damage from " + p.name + ": " + r.out.join(" ") + (p.rounds > 0 ? " " + p.rounds + (p.rounds === 1 ? " round" : " rounds") + " left." : " That was the last round.")); });
+    c.persist = c.persist.filter(p => p.rounds > 0);
+  });
+  out.forEach(t => addLog(t, sid));
+  return out.join(" ");
+}
+
+// ---- the weapon builder inside Edit ship
+let editW = null, editWFrom = null;
+function shipFormNow(){ return {scale: clamp(num("sScale", 4), 1, 12), systems: {weapons: num("sS_weapons", 8)}}; }
+function newWeaponNow(){ const v = $("#sWT").value; return buildWeapon(v === "tractor" ? {kind: "tractor"} : v.startsWith("e:") ? {kind: "energy", t: v.slice(2), m: $("#sWM").value} : {kind: "torpedo", t: v.slice(2)}, shipFormNow()); }
+const weaponLine = w => esc([w.type, w.range, w.damage ? "damage " + w.damage : "", w.qualities].filter(x => x && String(x).trim()).join(", "));
+function weaponFormHtml(){
+  return '<h3>Weapons</h3><div id="sWList"></div>' +
+    '<div class="two"><span><label for="sWT">Add a weapon</label><select id="sWT"><optgroup label="Energy weapons">' + ENERGY_T.map(e => '<option value="e:' + e[0] + '"' + (e[0] === "Phaser" ? " selected" : "") + '>' + e[0] + '</option>').join("") + '</optgroup><optgroup label="Torpedoes">' + TORP_T.map(t => '<option value="t:' + t[0] + '">' + t[0] + ' torpedoes</option>').join("") + '</optgroup><option value="tractor">Tractor beam</option></select></span>' +
+    '<span id="sWMs"><label for="sWM">Mounted as</label><select id="sWM">' + MOUNT_T.map(m => '<option' + (m[0] === "Arrays" ? " selected" : "") + '>' + m[0] + '</option>').join("") + '</select></span></div>' +
+    '<p class="sub" id="sWPrev"></p><div class="trkBtns"><button type="button" class="btn" data-w="add">Add this weapon</button></div>';
+}
+function weaponFormInput(){
+  if(!editW || !$("#sWList")) return;
+  const n = shipFormNow(), now = editW.map(w => refitWeapon(w, editWFrom, n));
+  $("#sWList").innerHTML = now.length ? '<ul class="wList">' + now.map((w, i) => '<li><span><b>' + esc(w.name) + '</b>: ' + weaponLine(w) + '</span><button type="button" class="lnk" data-w="del" data-i="' + i + '" aria-label="Remove ' + esc(w.name) + '">Remove</button></li>').join("") + '</ul>' : '<p class="sub">No weapons yet.</p>';
+  $("#sWMs").hidden = !$("#sWT").value.startsWith("e:");
+  const w = newWeaponNow(); $("#sWPrev").textContent = w.name + ": " + [w.type, w.range, w.damage ? "damage " + w.damage + " at Scale " + n.scale + " and Weapons " + n.systems.weapons : "", w.qualities].filter(Boolean).join(", ") + ".";
+}
+$("#dlgBody").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-w]"); if(!b || !editW) return;
+  if(b.dataset.w === "add") editW.push(newWeaponNow()); else editW.splice(+b.dataset.i, 1);
+  weaponFormInput();
+});
