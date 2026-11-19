@@ -1,139 +1,42 @@
 // ---- starships
 function shipBlockHtml(o) {
-  const grid = (keys, src) =>
-    '<div class="grid6">' + keys.map(k => "<span>" + cap(k) + " <b>" + esc((src || {})[k] ?? 0) + "</b></span>").join("") + "</div>";
-  return (
-    (list(o.traits).length ? '<p class="sb"><b>Traits:</b> ' + o.traits.map(esc).join(", ") + "</p>" : "") +
-    '<p class="sb"><b>Scale:</b> ' +
-    esc(o.scale) +
-    " &nbsp; <b>Resistance:</b> " +
-    esc(o.resistance) +
-    " &nbsp; <b>Shields:</b> " +
-    esc(o.shieldsMax ?? o.shields) +
-    "</p>" +
-    (o.crewQuality
-      ? '<p class="sb"><b>Crew:</b> ' +
-        esc(o.crewQuality) +
-        (o.crewAttribute ? " (attribute " + esc(o.crewAttribute) + ", department " + esc(o.crewDepartment) + ")" : "") +
-        "</p>"
-      : "") +
-    "<h3>Systems</h3>" +
-    grid(SYS, o.systems) +
-    "<h3>Departments</h3>" +
-    grid(DEPT, o.departments) +
-    (list(o.weapons).length
-      ? "<h3>Weapons</h3><ul>" +
-        o.weapons
-          .map(
-            w =>
-              "<li><b>" +
-              esc(w.name) +
-              "</b>: " +
-              [wType(w), w.range ? w.range + " range" : "", w.damage ? "damage " + w.damage : "", w.qualities]
-                .filter(x => x && String(x).trim())
-                .map(esc)
-                .join(", ") +
-              "</li>"
-          )
-          .join("") +
-        "</ul>" +
-        (qualityNotes(o.weapons.flatMap(wQual))
-          ? '<details class="qNotes"><summary>What these qualities do</summary><ul>' +
-            qualityNotes(o.weapons.flatMap(wQual)) +
-            '</ul><p class="sub">Short summaries. Core Rulebook pages 226 to 229 have the full rules.</p></details>'
-          : "")
-      : "") +
-    (list(o.special).length
-      ? "<h3>Talents and special rules</h3><ul>" +
-        o.special.map(s => "<li><b>" + esc(s.name) + "</b>: " + esc(s.text) + "</li>").join("") +
-        "</ul>"
-      : "")
-  );
+  const grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`;
+  const weapons = list(o.weapons).length ? o.weapons : [],
+    notes = weapons.length ? qualityNotes(weapons.flatMap(wQual)) : "";
+  const wLine = w =>
+    [wType(w), w.range ? w.range + " range" : "", w.damage ? "damage " + w.damage : "", w.qualities]
+      .filter(x => x && String(x).trim())
+      .join(", ");
+  return html`${list(o.traits).length ? html`<p class="sb"><b>Traits:</b> ${o.traits.join(", ")}</p>` : ""}
+    <p class="sb"><b>Scale:</b> ${o.scale} &nbsp; <b>Resistance:</b> ${o.resistance} &nbsp; <b>Shields:</b> ${o.shieldsMax ?? o.shields}</p>
+    ${o.crewQuality ? html`<p class="sb"><b>Crew:</b> ${o.crewQuality}${o.crewAttribute ? html` (attribute ${o.crewAttribute}, department ${o.crewDepartment})` : ""}</p>` : ""}
+    <h3>Systems</h3>${grid(SYS, o.systems)}
+    <h3>Departments</h3>${grid(DEPT, o.departments)}
+    ${weapons.length ? html`<h3>Weapons</h3><ul>${weapons.map(w => html`<li><b>${w.name}</b>: ${wLine(w)}</li>`)}</ul>` : ""}
+    ${notes ? html`<details class="qNotes"><summary>What these qualities do</summary><ul>${notes}</ul><p class="sub">Short summaries. Core Rulebook pages 226 to 229 have the full rules.</p></details>` : ""}
+    ${list(o.special).length ? html`<h3>Talents and special rules</h3><ul>${o.special.map(s => html`<li><b>${s.name}</b>: ${s.text}</li>`)}</ul>` : ""}`;
 }
 function shipCardHtml(c) {
-  const tb = totalBreaches(c),
-    crit = tb > c.scale;
-  return (
-    '<div class="card' +
-    (c.defeated ? " down" : "") +
-    '" data-id="' +
-    c.id +
-    '">' +
-    '<div class="cardTop"><button class="cname" data-c="open">' +
-    esc(c.name) +
-    '</button><span class="sub">' +
-    (c.side === "gm" ? "NPC ship" : "Player ship") +
-    ", Scale " +
-    c.scale +
-    ", Resistance " +
-    c.resistance +
-    "</span></div>" +
-    stepper("Shields", c.shields, c.shieldsMax, "sh") +
-    '<div class="chips">' +
-    (c.side === "gm"
-      ? ""
-      : '<button class="chip' +
-        (c.reserve ? "" : " bad") +
-        '" data-c="reserve" aria-pressed="' +
-        !!c.reserve +
-        '">Reserve Power: ' +
-        (c.reserve ? "available" : "used") +
-        "</button>") +
-    (c.defeated ? '<span class="chip bad">Destroyed</span>' : crit ? '<span class="chip bad">Critical damage: no actions</span>' : "") +
-    SYS.filter(k => (c.breaches || {})[k])
-      .map(
-        k =>
-          '<button class="chip bad" data-c="br-' +
-          k +
-          '" aria-label="Repair one ' +
-          k +
-          ' breach">' +
-          cap(k) +
-          " breach" +
-          (c.breaches[k] > 1 ? " " + c.breaches[k] : "") +
-          (c.breaches[k] >= Math.ceil(c.scale / 2) ? ", destroyed" : "") +
-          " ×</button>"
-      )
-      .join("") +
-    list(c.persist)
-      .map(
-        (p, i) =>
-          '<button class="chip bad" data-c="pe-' +
-          i +
-          '" aria-label="Stop the Persistent damage from ' +
-          esc(p.name) +
-          '">' +
-          esc(p.name) +
-          ": " +
-          p.dmg +
-          " a round, " +
-          p.rounds +
-          " left ×</button>"
-      )
-      .join("") +
-    (c.shakenPending ? '<button class="chip bad" data-c="shaken">Shaken: the captain picks a result</button>' : "") +
-    list(c.conds)
-      .map(
-        k =>
-          '<button class="chip bad" data-c="cd-' +
-          k +
-          '" aria-label="Clear: ' +
-          esc(SHIP_COND[k] || k) +
-          '">' +
-          esc(SHIP_COND[k] || k) +
-          " ×</button>"
-      )
-      .join("") +
-    shotChips(c) +
-    (c.side === "gm" && Object.keys(c.sysUsed || {}).length
-      ? '<span class="chip">Used this round: ' + Object.keys(c.sysUsed).map(cap).join(", ") + "</span>"
-      : "") +
-    "</div>" +
-    '<div class="cardBtns"><button class="btn" data-c="fire">Fire</button><button class="btn" data-c="dmg">Take damage</button>' +
-    (c.side === "gm" ? '<button class="btn" data-c="roll">Roll</button>' : "") +
-    (state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : "") +
-    "</div></div>"
-  );
+  const crit = totalBreaches(c) > c.scale,
+    used = Object.keys(c.sysUsed || {}),
+    br = c.breaches || {};
+  return html`<div class="card${c.defeated ? " down" : ""}" data-id="${c.id}">
+    <div class="cardTop"><button class="cname" data-c="open">${c.name}</button>
+    <span class="sub">${c.side === "gm" ? "NPC ship" : "Player ship"}, Scale ${c.scale}, Resistance ${c.resistance}</span></div>
+    ${stepper("Shields", c.shields, c.shieldsMax, "sh")}
+    <div class="chips">
+      ${c.side === "gm" ? "" : html`<button class="chip${c.reserve ? "" : " bad"}" data-c="reserve" aria-pressed="${String(!!c.reserve)}">Reserve Power: ${c.reserve ? "available" : "used"}</button>`}
+      ${c.defeated ? html`<span class="chip bad">Destroyed</span>` : crit ? html`<span class="chip bad">Critical damage: no actions</span>` : ""}
+      ${SYS.filter(k => br[k]).map(k => html`<button class="chip bad" data-c="br-${k}" aria-label="Repair one ${k} breach">${cap(k)} breach${br[k] > 1 ? " " + br[k] : ""}${br[k] >= Math.ceil(c.scale / 2) ? ", destroyed" : ""} ×</button>`)}
+      ${list(c.persist).map((p, i) => html`<button class="chip bad" data-c="pe-${i}" aria-label="Stop the Persistent damage from ${p.name}">${p.name}: ${p.dmg} a round, ${p.rounds} left ×</button>`)}
+      ${c.shakenPending ? html`<button class="chip bad" data-c="shaken">Shaken: the captain picks a result</button>` : ""}
+      ${list(c.conds).map(k => html`<button class="chip bad" data-c="cd-${k}" aria-label="Clear: ${SHIP_COND[k] || k}">${SHIP_COND[k] || k} ×</button>`)}
+      ${shotChips(c)}
+      ${c.side === "gm" && used.length ? html`<span class="chip">Used this round: ${used.map(cap).join(", ")}</span>` : ""}
+    </div>
+    <div class="cardBtns"><button class="btn" data-c="fire">Fire</button><button class="btn" data-c="dmg">Take damage</button>
+    ${c.side === "gm" ? html`<button class="btn" data-c="roll">Roll</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}</div>
+  </div>`;
 }
 function shipAction(c, a) {
   if (a === "sh+") c.shields = clamp(c.shields + 1, 0, c.shieldsMax);
@@ -166,22 +69,12 @@ const SHAKE_OPTS = [
 const SHIP_COND = {brace: "Braced: next turn has no major action", regain: "Next Regain Power +1 Difficulty"};
 function shakenPickHtml(c) {
   if (!c || !c.shakenPending) return "";
-  return (
-    '<div class="atkBox skBox"><p><b>' +
-    esc(c.name) +
-    " is shaken.</b> The captain, or the highest-ranking officer aboard, picks one, or rolls for it." +
-    (c.shakenPending > 1 ? " " + c.shakenPending + " results to pick." : "") +
-    '</p><div class="cardBtns">' +
-    SHAKE_OPTS.map(o => '<button type="button" class="btn" data-sk="' + o[0] + '" data-skship="' + c.id + '">' + o[1] + "</button>").join(
-      ""
-    ) +
-    '<button type="button" class="btn" data-sk="roll" data-skship="' +
-    c.id +
-    '">Roll for it</button></div>' +
-    '<p class="sub">' +
-    SHAKE_OPTS.map(o => "<b>" + o[1] + ":</b> " + o[2]).join(" ") +
-    " Core p. 308.</p></div>"
-  );
+  return html`<div class="atkBox skBox">
+    <p><b>${c.name} is shaken.</b> The captain, or the highest-ranking officer aboard, picks one, or rolls for it.${c.shakenPending > 1 ? " " + c.shakenPending + " results to pick." : ""}</p>
+    <div class="cardBtns">
+    ${SHAKE_OPTS.map(o => html`<button type="button" class="btn" data-sk="${o[0]}" data-skship="${c.id}">${o[1]}</button>`)}
+    <button type="button" class="btn" data-sk="roll" data-skship="${c.id}">Roll for it</button></div>
+    <p class="sub">${SHAKE_OPTS.map((o, i) => html`${i ? " " : ""}<b>${o[1]}:</b> ${o[2]}`)} Core p. 308.</p></div>`;
 }
 function shakenApply(c, k) {
   if (k === "brace") {
@@ -217,7 +110,7 @@ document.addEventListener("click", ev => {
   const box = b.closest(".skBox");
   if (box) {
     const d = document.createElement("div");
-    d.innerHTML = '<p class="alert">' + esc(msg) + "</p>" + shakenPickHtml(c);
+    d.innerHTML = html`<p class="alert">${msg}</p>${shakenPickHtml(c)}`;
     box.replaceWith(...d.childNodes);
   }
   save();
@@ -228,13 +121,12 @@ function damageDlg(c) {
   dmgShip = c;
   openDlg(
     "Damage to " + c.name,
-    field("sdDmg", "Damage of the attack, after any Momentum", 6, 1, 40) +
-      field("sdRes", "Extra Resistance (2 if shields were modulated)", 0, 0, 6) +
-      '<label class="chk"><input id="sdPierce" type="checkbox"> Piercing: ignore Resistance</label>' +
-      '<label for="sdSys">System hit</label><select id="sdSys"><option value="">Roll for it</option>' +
-      SYS.map(k => '<option value="' + k + '">' + cap(k) + "</option>").join("") +
-      "</select>" +
-      '<p id="sdPre" class="out"></p><div class="trkBtns"><button type="button" class="btn pri" data-d="apply">Apply damage</button></div><div id="sdOut" aria-live="polite"></div>',
+    html`${field("sdDmg", "Damage of the attack, after any Momentum", 6, 1, 40)}${field("sdRes", "Extra Resistance (2 if shields were modulated)", 0, 0, 6)}
+      <label class="chk"><input id="sdPierce" type="checkbox"> Piercing: ignore Resistance</label>
+      <label for="sdSys">System hit</label><select id="sdSys"><option value="">Roll for it</option>
+      ${SYS.map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>
+      <p id="sdPre" class="out"></p><div class="trkBtns"><button type="button" class="btn pri" data-d="apply">Apply damage</button></div>
+      <div id="sdOut" aria-live="polite"></div>`,
     null,
     null,
     () => {
@@ -262,7 +154,7 @@ $("#dlgBody").addEventListener("click", ev => {
   if (!b || !dmgShip) return;
   const c = dmgShip;
   const r = shipHit(c, {dmg: num("sdDmg", 1), res: num("sdRes", 0), pierce: $("#sdPierce").checked, sys: $("#sdSys").value});
-  $("#sdOut").innerHTML = '<p class="alert">' + r.out.map(esc).join(" ") + "</p>" + shakenPickHtml(c);
+  $("#sdOut").innerHTML = html`<p class="alert">${r.out.join(" ")}</p>${shakenPickHtml(c)}`;
   b.disabled = true;
   shipNotify(c, r.out);
   save();
@@ -299,27 +191,17 @@ function fromShip(n, name, side) {
   };
 }
 function openShipEntry(e) {
+  const midScene = cur().round > 1 || state.chars.some(c => c.sceneId === cur().id && (c.acted || c.turns));
   showDrawer(
     e.title,
-    '<p class="meta">' +
-      esc(e.group) +
-      ", <strong>" +
-      esc(e.cost || "") +
-      "</strong></p><p>" +
-      esc(e.summary) +
-      "</p>" +
-      shipBlockHtml(e.ship) +
-      '<label for="shipName">Name (optional)</label><input id="shipName" type="text" maxlength="60" placeholder="' +
-      esc(e.title) +
-      '">' +
-      '<div class="addRow"><label for="shipSide">Add as</label><select id="shipSide"><option value="gm">NPC ship</option><option value="crew">Player ship</option></select><button class="btn pri" data-s="addship" data-ship="' +
-      esc(e.id) +
-      '">Add to roster</button></div>' +
-      '<label class="chk" id="shipReinfL"><input id="shipReinf" type="checkbox"' +
-      (cur().round > 1 || state.chars.some(c => c.sceneId === cur().id && (c.acted || c.turns)) ? " checked" : "") +
-      "> Arriving during the scene: spend " +
-      (e.ship.scale || 1) +
-      ' Threat (reinforcements, Core p. 326)</label><p class="sub" id="addMsg" aria-live="polite"></p>',
+    html`<p class="meta">${e.group}, <strong>${e.cost || ""}</strong></p><p>${e.summary}</p>${shipBlockHtml(e.ship)}
+      <label for="shipName">Name (optional)</label><input id="shipName" type="text" maxlength="60" placeholder="${e.title}">
+      <div class="addRow"><label for="shipSide">Add as</label><select id="shipSide"><option value="gm">NPC ship</option>
+      <option value="crew">Player ship</option></select><button class="btn pri" data-s="addship" data-ship="${e.id}">Add to roster</button>
+      </div>
+      <label class="chk" id="shipReinfL">
+      <input id="shipReinf" type="checkbox"${midScene ? " checked" : ""}> Arriving during the scene: spend ${e.ship.scale || 1} Threat (reinforcements, Core p. 326)</label>
+      <p class="sub" id="addMsg" aria-live="polite"></p>`,
     "Core Rulebook, page " + e.page
   );
 }
@@ -327,12 +209,10 @@ function openShipSheet(c) {
   sheetChar = c;
   showDrawer(
     c.name,
-    '<p class="meta">' +
-      (c.side === "gm" ? "NPC ship" : "Player ship") +
-      "</p>" +
-      shipBlockHtml(c) +
-      (c.notes ? "<h3>Notes</h3><p>" + esc(c.notes) + "</p>" : "") +
-      '<div class="trkBtns"><button class="btn pri" data-s="editship">Edit</button><button class="btn" data-s="remove">Remove from roster</button></div>',
+    html`<p class="meta">${c.side === "gm" ? "NPC ship" : "Player ship"}</p>
+      ${shipBlockHtml(c)}${c.notes ? html`<h3>Notes</h3><p>${c.notes}</p>` : ""}
+      <div class="trkBtns"><button class="btn pri" data-s="editship">Edit</button>
+      <button class="btn" data-s="remove">Remove from roster</button></div>`,
     c.page ? "Core Rulebook, page " + c.page : ""
   );
 }
@@ -343,58 +223,24 @@ function editShip(c) {
   const S = c ? c.systems : Object.fromEntries(SYS.map(k => [k, 8])),
     Dp = c ? c.departments : Object.fromEntries(DEPT.map(k => [k, 2]));
   const g = (keys, src, pre, max) =>
-    '<div class="grid6 form">' +
-    keys
-      .map(
-        x =>
-          '<span><label for="' +
-          pre +
-          x +
-          '">' +
-          cap(x) +
-          '</label><input id="' +
-          pre +
-          x +
-          '" type="number" inputmode="numeric" min="0" max="' +
-          max +
-          '" value="' +
-          esc(src[x] ?? 0) +
-          '"></span>'
-      )
-      .join("") +
-    "</div>";
+    html`<div class="grid6 form">
+      ${keys.map(x => html`<span><label for="${pre}${x}">${cap(x)}</label><input id="${pre}${x}" type="number" inputmode="numeric" min="0" max="${max}" value="${src[x] ?? 0}"></span>`)}</div>`;
+  const npc = c && c.side === "gm";
   openDlg(
     c ? "Edit " + c.name : "Add a starship",
-    '<label for="sName">Name</label><input id="sName" type="text" value="' +
-      esc(c ? c.name : "") +
-      '" placeholder="USS Calloway">' +
-      '<label for="sSide">Whose ship</label><select id="sSide"><option value="crew"' +
-      (c && c.side === "gm" ? "" : " selected") +
-      '>The players\' ship</option><option value="gm"' +
-      (c && c.side === "gm" ? " selected" : "") +
-      ">An NPC ship</option></select>" +
-      field("sScale", "Scale", c ? c.scale : 4, 1, 12) +
-      "<h3>Systems</h3>" +
-      g(SYS, S, "sS_", 15) +
-      "<h3>Departments</h3>" +
-      g(DEPT, Dp, "sD_", 5) +
-      '<label class="chk"><input id="sAuto" type="checkbox"' +
-      (c ? "" : " checked") +
-      "> Work out Resistance and shields from the numbers above</label>" +
-      '<div class="two"><span>' +
-      field("sRes", "Resistance", c ? c.resistance : 3, 0, 15) +
-      "</span><span>" +
-      field("sSh", "Maximum shields", c ? c.shieldsMax : 14, 0, 60) +
-      "</span></div>" +
-      '<label for="sCrew">Crew quality (NPC ships)</label><select id="sCrew">' +
-      ["", "Basic", "Proficient", "Talented", "Exceptional"]
-        .map(q => "<option" + (c && c.crewQuality === q ? " selected" : "") + ">" + q + "</option>")
-        .join("") +
-      "</select>" +
-      weaponFormHtml() +
-      '<label for="sNotes">Notes (talents, reminders)</label><textarea id="sNotes" rows="3">' +
-      esc(c ? c.notes : "") +
-      "</textarea>",
+    html`<label for="sName">Name</label><input id="sName" type="text" value="${c ? c.name : ""}" placeholder="USS Calloway">
+      <label for="sSide">Whose ship</label><select id="sSide"><option value="crew"${npc ? "" : " selected"}>The players' ship</option>
+      <option value="gm"${npc ? " selected" : ""}>An NPC ship</option></select>
+      ${field("sScale", "Scale", c ? c.scale : 4, 1, 12)}
+      <h3>Systems</h3>${g(SYS, S, "sS_", 15)}
+      <h3>Departments</h3>${g(DEPT, Dp, "sD_", 5)}
+      <label class="chk"><input id="sAuto" type="checkbox"${c ? "" : " checked"}> Work out Resistance and shields from the numbers above</label>
+      <div class="two"><span>${field("sRes", "Resistance", c ? c.resistance : 3, 0, 15)}</span><span>
+      ${field("sSh", "Maximum shields", c ? c.shieldsMax : 14, 0, 60)}</span></div>
+      <label for="sCrew">Crew quality (NPC ships)</label><select id="sCrew">
+      ${["", "Basic", "Proficient", "Talented", "Exceptional"].map(q => html`<option${c && c.crewQuality === q ? " selected" : ""}>${q}</option>`)}</select>
+      ${weaponFormHtml()}
+      <label for="sNotes">Notes (talents, reminders)</label><textarea id="sNotes" rows="3">${c ? c.notes : ""}</textarea>`,
     c ? "Save" : "Add to roster",
     () => {
       const t = c || {

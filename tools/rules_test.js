@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -378,6 +378,32 @@ check(
     tf.includes('data-term="breach"') &&
     tf.includes('data-term="piercing"'),
   tf
+);
+
+// ---- safe screen text
+const who = '<img src=x onerror="alert(1)">';
+eq("html: values are escaped", String(R.html`<b>${who}</b>`), "<b>&lt;img src=x onerror=&quot;alert(1)&quot;&gt;</b>");
+eq(
+  "html: nested html and raw go in as they are",
+  String(R.html`<p>${R.html`<i>${"a&b"}</i>`}${R.raw("<br>")}</p>`),
+  "<p><i>a&amp;b</i><br></p>"
+);
+eq("html: arrays are joined", String(R.html`<ul>${["x", "y"].map(v => R.html`<li>${v}</li>`)}</ul>`), "<ul><li>x</li><li>y</li></ul>");
+eq(
+  "html: null, undefined and false give nothing; 0 and empty strings are kept as text",
+  String(R.html`[${null}${undefined}${false}${0}${""}]`),
+  "[0]"
+);
+eq(
+  "html: line breaks and their indentation are dropped, spaces kept",
+  String(R.html`<p>a
+    b ${"c"}
+  </p>`),
+  "<p>ab c</p>"
+);
+check(
+  "html: works where strings do",
+  "x" + R.html`<b>y</b>` === "x<b>y</b>" && [R.html`<i>1</i>`, R.html`<i>2</i>`].join("") === "<i>1</i><i>2</i>"
 );
 
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");

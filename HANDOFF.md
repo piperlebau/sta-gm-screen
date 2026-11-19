@@ -12,6 +12,7 @@ cd /home/claude/gm-screen
 python3 build.py data        # writes dist/index.html, dist/builder.html, local/public/index.html, local/public/player.html
 node tools/rules_test.js     # the rules maths, no browser, under a second; must print RULES OK. Run it first.
 # Formatting (dev-only, nothing ships): Prettier 3 with .prettierrc.json, e.g. npx prettier@3 --write "src/*.js" tools/rules_test.js
+python3 tools/html_snapshot.py /tmp/a.json  # refactoring screen code: snapshot the ship and campaign screens before and after; the files must match
 python3 tools/smoke.py       # must print ALL OK before publishing or zipping
 python3 tools/privacy_test.py  # must print PRIVACY OK
 python3 tools/feature_test.py  # checks for features added after the baseline; must print FEATURES OK
@@ -24,7 +25,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | Path | Purpose |
 |---|---|
 | `src/template.html` | HTML, CSS, and core script (sections, search, detail drawer). `/*DATA*/[]` and `/*APP*/` are filled by the build. GM-only markup sits between `<!--SIDE-->`, `<!--BAR-->`, `<!--SCENE-->` markers; build.py cuts or replaces those for the player page, so keep them. Roster and notes render twice (right column and scene section, `#roster`/`#roster2`); tests target `#roster2`. |
-| `src/common.js` | Shared by all three pages, loaded first: ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, num, field, packCode and unpackCode (share codes). Each page brings its own `$` and `esc` |
+| `src/common.js` | Shared by all three pages, loaded first: ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, num, field, packCode and unpackCode (share codes), and the `html` / `raw` helpers for safe screen markup (rule 7). Each page brings its own `$` and `esc` |
 | `src/rules.js` | Shared by all three pages, no DOM or page state: dice (scoreDie, rollTally), ships (shipHit is the one place a hit is resolved; pass a die function to test it), weapon tables, buildWeapon and refitWeapon, quality helpers, spendTotals, campaign checks (campSpeciesOk, campEventStatus and so on). Tested by tools/rules_test.js |
 | `src/lifepath.js` | Builder only, no DOM: makeLifepath(LP, SPECIES) gives derive(draft, camp), limits, species bonuses. builder.js wraps it with its own draft |
 | `src/terms.js` | GM and player pages: the glossary. QUALITY (one wording per weapon quality, used by ship sheets, the Fire dialog and the phone) and the phone's tap-to-explain words (TERMS, termify). Any element with data-tips holding a .termTip shows the explanation for a [data-term] button inside it |
@@ -67,6 +68,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 4. **Design**: hybrid D (dark navy, Antonio headings, Public Sans body, apricot/sky/lilac strips, banded tables). No emoji, no gradient cards, sentence case, touch targets 44px.
 5. **State is one object** (`state`), saved through `save()`. New fields need defaults in `normalize()`.
 6. Printed page + 4 = PDF page, for both books.
+7. **Screen markup goes through `html```** (common.js). It escapes every `${value}`, so names typed by players or the GM can't become markup. Rules: values that are already markup must be `html``` too, or `raw(...)` for trusted markup built elsewhere (search for `raw(` when reviewing); embed arrays directly, never `.join()` them first (a joined string gets escaped); write `${cond ? html`...` : ""}`, not `cond && ...` (0 would print); attribute flags as strings, `aria-pressed="${String(on)}"`; anything saved in `state` must be `String(...)` first. Line breaks and the indentation after them are dropped, so break lines only between tags, never before a space that matters. Converted so far: ships.js, shipfire.js, campaign.js, `field` and `stepper`; older screens still use `esc()` with string joins and can be converted the same way.
 
 ## Verified vs not
 - Verified in a sandbox browser: every feature's logic, including sync between a GM and a player browser through the real server, and the PDF viewer and index with the real Core Rulebook.

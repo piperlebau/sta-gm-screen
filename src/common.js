@@ -47,18 +47,21 @@ const num = (id, d) => {
   return isNaN(v) ? d : v;
 };
 const field = (id, label, val, min, max, step) =>
-  '<label for="' +
-  id +
-  '">' +
-  label +
-  '</label><input id="' +
-  id +
-  '" type="number" inputmode="numeric" value="' +
-  val +
-  '" min="' +
-  min +
-  '" max="' +
-  max +
-  '" step="' +
-  (step || 1) +
-  '">';
+  html`<label for="${id}">${label}</label><input id="${id}" type="number" inputmode="numeric" value="${val}" min="${min}" max="${max}" step="${step || 1}">`;
+// ---- safe screen text. html`<b>${name}</b>` escapes every value it is given, so text from players, books or the GM
+// can never become markup by accident. Values that are already html`` (or raw(...), for markup built elsewhere) go in as
+// they are; arrays are joined; null, undefined and false give nothing, so ${cond ? html`...` : ""} and ${flag && "x"} work.
+// Write attribute flags as strings: aria-pressed="${String(on)}". Line breaks in the template, and the indentation after
+// them, are dropped, so templates can be laid out over several lines.
+class SafeHtml {
+  constructor(s) {
+    this.s = s;
+  }
+  toString() {
+    return this.s;
+  }
+}
+const raw = s => new SafeHtml(String(s ?? ""));
+const htmlVal = v => (v == null || v === false ? "" : v instanceof SafeHtml ? v.s : Array.isArray(v) ? v.map(htmlVal).join("") : esc(v));
+const html = (strings, ...vals) =>
+  new SafeHtml(strings.reduce((out, s, i) => out + s.replace(/\n\s*/g, "") + (i < vals.length ? htmlVal(vals[i]) : ""), ""));

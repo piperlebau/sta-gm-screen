@@ -3,7 +3,7 @@
 // weapon tables, buildWeapon, refitWeapon, wType, hasQ, fireQuals and the spend maths are in rules.js
 function qualityNotes(qs) {
   const seen = [...new Set(qs.flatMap(qName))].filter(n => QUALITY[n]);
-  return seen.map(n => "<li><b>" + esc(n) + "</b>: " + esc(QUALITY[n]) + "</li>").join("");
+  return seen.length ? html`${seen.map(n => html`<li><b>${n}</b>: ${QUALITY[n]}</li>`)}` : "";
 }
 const shipWeapons = c => list(c && c.weapons).filter(w => /energy|torpedo/i.test(wType(w)));
 const charById = id => state.chars.find(x => x.id === id);
@@ -17,11 +17,8 @@ function fireDlg(c) {
   if (!ws.length) {
     openDlg(
       "Fire: " + c.name,
-      "<p>" +
-        esc(c.name) +
-        " has no weapons that can fire yet." +
-        (/phaser|torpedo|disruptor|cannon|beam/i.test(c.notes || "") ? " Weapons written in its notes don't count." : "") +
-        ' Add them in Edit: pick the kind, and the damage is worked out for you.</p><div class="trkBtns"><button type="button" class="btn pri" data-f="edit">Add weapons</button></div>',
+      html`<p>${c.name} has no weapons that can fire yet.${/phaser|torpedo|disruptor|cannon|beam/i.test(c.notes || "") ? " Weapons written in its notes don't count." : ""} Add them in Edit: pick the kind, and the damage is worked out for you.</p>
+        <div class="trkBtns"><button type="button" class="btn pri" data-f="edit">Add weapons</button></div>`,
       null,
       null,
       null
@@ -36,52 +33,36 @@ function fireDlg(c) {
   }
   targets.sort((a, b) => (a.side === c.side) - (b.side === c.side));
   const crewOf = ship => state.chars.filter(x => x.sceneId === ship.sceneId && isCrew(x) && !x.defeated);
-  const chk = (id, label) => '<label class="chk"><input id="' + id + '" type="checkbox"> ' + label + "</label>";
+  const chk = (id, label) => html`<label class="chk"><input id="${id}" type="checkbox"> ${label}</label>`;
+  const wOpt = (w, i) =>
+    html`<option value="${i}">${w.name} (${[w.damage ? "damage " + w.damage : "", w.range].filter(Boolean).join(", ")})</option>`;
   openDlg(
     "Fire: " + c.name,
-    '<label for="fW">Weapon</label><select id="fW">' +
-      ws
-        .map(
-          (w, i) =>
-            '<option value="' +
-            i +
-            '">' +
-            esc(w.name) +
-            " (" +
-            esc([w.damage ? "damage " + w.damage : "", w.range].filter(Boolean).join(", ")) +
-            ")</option>"
-        )
-        .join("") +
-      "</select>" +
-      '<label for="fT">Target</label><select id="fT">' +
-      targets.map(x => '<option value="' + x.id + '">' + esc(x.name) + (x.side === c.side ? " (same side)" : "") + "</option>").join("") +
-      "</select>" +
-      (c.side === "gm"
-        ? ""
-        : '<label for="fBy">Who fires, at tactical</label><select id="fBy">' +
-          crewOf(c)
-            .map(x => '<option value="' + x.id + '">' + esc(x.name) + "</option>")
-            .join("") +
-          '<option value="">Someone not in the roster</option></select>') +
-      '<div id="fAoS"><label for="fAoSel">Area or Spread, chosen before rolling</label><select id="fAoSel"><option>Area</option><option>Spread</option></select></div>' +
-      '<div id="fSalvoW">' +
-      chk("fSalvo", "Fire a salvo: 3 Threat instead of 1, +1 damage, and Area or Spread") +
-      "</div>" +
-      chk("fOpp", "Opposed: the target is taking Evasive Action or using Defensive Fire") +
-      '<div id="fOppBox"><label for="fOK">How the target resists</label><select id="fOK"><option value="evasive">Evasive Action: Daring + Conn, ship\'s Structure + Conn</option><option value="dfire">Defensive Fire: Daring + Security, ship\'s Weapons + Security</option></select>' +
-      '<div id="fOWrow"><label for="fOW">Who rolls for the target</label><div class="addRow"><select id="fOW"></select><button type="button" class="btn" data-f="oppcall">Send to their phone</button></div></div>' +
-      '<div class="two"><span>' +
-      field("fOS", "Target's successes (this sets the Difficulty)", 1, 0, 12) +
-      '</span><span><label>&nbsp;</label><button type="button" class="btn" data-f="defroll" id="fDefRoll" style="width:100%">Roll for the target</button></span></div><p class="sub" id="fOR" aria-live="polite"></p></div>' +
-      '<details id="fMore"><summary>Calibrate, this ship\'s evasive action, modulated shields, targeting</summary>' +
-      chk("fCal", "Calibrate Weapons was used this turn: +1 damage") +
-      chk("fEva", "This ship is taking Evasive Action: +1 Difficulty") +
-      chk("fMod", "The target modulated its shields: +2 Resistance") +
-      '<label for="fSys">System hit</label><select id="fSys"><option value="">Roll for it</option>' +
-      SYS.map(k => '<option value="' + k + '">' + cap(k) + " (Targeting Solution)</option>").join("") +
-      "</select>" +
-      "</details>" +
-      '<ul class="fQ" id="fQ"></ul><p class="out" id="fSum"></p><p class="sub" id="fWarn" aria-live="polite"></p><div class="trkBtns"><button type="button" class="btn pri" data-f="go">Continue to the roll</button><button type="button" class="btn" data-f="phone" id="fPhone" hidden>Send to their phone</button></div>',
+    html`<label for="fW">Weapon</label><select id="fW">${ws.map(wOpt)}</select>
+      <label for="fT">Target</label><select id="fT">
+      ${targets.map(x => html`<option value="${x.id}">${x.name}${x.side === c.side ? " (same side)" : ""}</option>`)}</select>
+      ${c.side === "gm" ? "" : html`<label for="fBy">Who fires, at tactical</label><select id="fBy">${crewOf(c).map(x => html`<option value="${x.id}">${x.name}</option>`)}<option value="">Someone not in the roster</option></select>`}
+      <div id="fAoS"><label for="fAoSel">Area or Spread, chosen before rolling</label><select id="fAoSel"><option>Area</option>
+      <option>Spread</option></select></div>
+      <div id="fSalvoW">${chk("fSalvo", "Fire a salvo: 3 Threat instead of 1, +1 damage, and Area or Spread")}</div>
+      ${chk("fOpp", "Opposed: the target is taking Evasive Action or using Defensive Fire")}
+      <div id="fOppBox"><label for="fOK">How the target resists</label><select id="fOK">
+      <option value="evasive">Evasive Action: Daring + Conn, ship's Structure + Conn</option>
+      <option value="dfire">Defensive Fire: Daring + Security, ship's Weapons + Security</option></select>
+      <div id="fOWrow"><label for="fOW">Who rolls for the target</label><div class="addRow"><select id="fOW"></select>
+      <button type="button" class="btn" data-f="oppcall">Send to their phone</button></div></div>
+      <div class="two"><span>${field("fOS", "Target's successes (this sets the Difficulty)", 1, 0, 12)}</span><span><label>&nbsp;</label>
+      <button type="button" class="btn" data-f="defroll" id="fDefRoll" style="width:100%">Roll for the target</button></span></div>
+      <p class="sub" id="fOR" aria-live="polite"></p></div>
+      <details id="fMore"><summary>Calibrate, this ship's evasive action, modulated shields, targeting</summary>
+      ${chk("fCal", "Calibrate Weapons was used this turn: +1 damage")}
+      ${chk("fEva", "This ship is taking Evasive Action: +1 Difficulty")}
+      ${chk("fMod", "The target modulated its shields: +2 Resistance")}
+      <label for="fSys">System hit</label><select id="fSys"><option value="">Roll for it</option>
+      ${SYS.map(k => html`<option value="${k}">${cap(k)} (Targeting Solution)</option>`)}</select></details>
+      <ul class="fQ" id="fQ"></ul><p class="out" id="fSum"></p><p class="sub" id="fWarn" aria-live="polite"></p><div class="trkBtns">
+      <button type="button" class="btn pri" data-f="go">Continue to the roll</button>
+      <button type="button" class="btn" data-f="phone" id="fPhone" hidden>Send to their phone</button></div>`,
     null,
     null,
     fireInput
@@ -93,10 +74,10 @@ function fireNow() {
     w = shipWeapons(c)[+$("#fW").value] || {},
     T = charById($("#fT").value);
   const torp = /torpedo/i.test(wType(w)),
-    raw = wQual(w),
-    cumb = hasQ(raw, "Cumbersome");
+    wq = wQual(w),
+    cumb = hasQ(wq, "Cumbersome");
   const salvo = torp && !cumb && $("#fSalvo").checked,
-    aos = raw.some(q => /^area or spread$/i.test(q)) || salvo;
+    aos = wq.some(q => /^area or spread$/i.test(q)) || salvo;
   const qs = fireQuals(w, salvo, $("#fAoSel").value),
     opp = $("#fOpp").checked,
     npc = c.side === "gm";
@@ -150,9 +131,7 @@ function fireInput() {
   if (f.opp && crewT && local) {
     const keep = $("#fOW").value,
       crew = state.chars.filter(x => x.sceneId === f.T.sceneId && isCrew(x) && !x.defeated);
-    $("#fOW").innerHTML = crew
-      .map(x => '<option value="' + x.id + '"' + (x.id === keep ? " selected" : "") + ">" + esc(x.name) + "</option>")
-      .join("");
+    $("#fOW").innerHTML = html`${crew.map(x => html`<option value="${x.id}"${x.id === keep ? " selected" : ""}>${x.name}</option>`)}`;
   }
   if (!$("#fOR").dataset.done)
     $("#fOR").textContent =
@@ -434,13 +413,7 @@ function shipSpendCalc() {
 function shipHitBox(ok, mom, fail, comps) {
   const f = shot && shot.f;
   if (!f) return "";
-  if (f.done)
-    return (
-      f.html +
-      list(f.hit)
-        .map(id => shakenPickHtml(charById(id)))
-        .join("")
-    );
+  if (f.done) return html`${raw(f.html)}${list(f.hit).map(id => shakenPickHtml(charById(id)))}`; // f.html was built with html`` when the hit was applied
   const T = charById(f.targetId),
     A = charById(f.shipId);
   if (!T || !A) return "";
@@ -454,17 +427,11 @@ function shipHitBox(ok, mom, fail, comps) {
         t +=
           " " + T.name + " won the opposed task with " + fail + " Momentum." + (back && fail >= 2 ? " For 2 of it, it can fire back." : "");
         if (back && fail >= 2)
-          btn =
-            '<div class="trkBtns"><button type="button" class="btn" data-r="shipback">' +
-            esc(T.name) +
-            " fires back: " +
-            esc(back.name) +
-            ", damage " +
-            esc(back.damage) +
-            "</button></div>";
+          btn = html`<div class="trkBtns">
+            <button type="button" class="btn" data-r="shipback">${T.name} fires back: ${back.name}, damage ${back.damage}</button></div>`;
       }
     }
-    return '<div class="atkBox"><p class="alert">' + esc(t) + "</p>" + btn + "</div>";
+    return html`<div class="atkBox"><p class="alert">${t}</p>${btn}</div>`;
   }
   const v = versOf(f.qs),
     cost = dmgCost(f.qs),
@@ -476,63 +443,46 @@ function shipHitBox(ok, mom, fail, comps) {
   const sel = (id, label, n, opt) =>
     n < 1
       ? ""
-      : '<label for="' +
-        id +
-        '">' +
-        label +
-        '</label><select id="' +
-        id +
-        '">' +
-        Array.from({length: n + 1}, (_, i) => '<option value="' + i + '">' + (i ? opt(i) : "None") + "</option>").join("") +
-        "</select>";
-  return (
-    '<div class="atkBox shipBox"><p><b>Hit.</b> Damage ' +
-    f.dmg +
-    " before Momentum. " +
-    (f.side === "gm" ? "The attacker has " : "You have ") +
-    mom +
-    " Momentum" +
-    (v ? " and " + v + " bonus from Versatile, which cannot be saved" : "") +
-    ".</p>" +
-    (avail
-      ? sel(
-          "xAdd",
-          "Extra damage, " + cost + " Momentum a point",
-          Math.floor(avail / cost),
-          i => "+" + i + " damage for " + i * cost + " Momentum"
-        ) +
-        sel(
-          "xDev",
-          "Devastating Attack: another system takes half damage",
-          devCost === 1 ? Math.min(avail, 5) : Math.min(1, Math.floor(avail / 2)),
-          i => i + (i === 1 ? " extra system hit" : " extra system hits") + " for " + i * devCost + " Momentum"
-        ) +
-        (hasQ(f.qs, "Persistent")
-          ? sel(
-              "xPer",
-              "Persistent: half damage again at the end of each round",
-              Math.min(3, avail),
-              i => i + (i === 1 ? " round" : " rounds") + " for " + i + " Momentum"
-            )
-          : "") +
-        (others.length
-          ? '<p class="sub" style="margin:8px 0 0">Area: also hit ships in the same zone, 1 Momentum each</p>' +
-            others
-              .map(x => '<label class="chk"><input class="xArea" type="checkbox" value="' + x.id + '"> ' + esc(x.name) + "</label>")
-              .join("")
-          : "")
-      : "") +
+      : html`<label for="${id}">${label}</label><select id="${id}">${Array.from({length: n + 1}, (_, i) => html`<option value="${i}">${i ? opt(i) : "None"}</option>`)}</select>`;
+  const many = (i, one, more) => i + (i === 1 ? one : more);
+  const areaBox = x => html`<label class="chk"><input class="xArea" type="checkbox" value="${x.id}"> ${x.name}</label>`;
+  const spends = [
     sel(
-      "xComp",
-      "Complications: take 1 off the damage for each (the GM's choice, Core p. 309)",
-      Math.min(5, comps || 0),
-      i => "−" + i + " damage"
-    ) +
-    '<p class="sub" id="xLeft"></p>' +
-    '<div class="trkBtns"><button type="button" class="btn pri" data-r="shiphit">Apply the hit to ' +
-    esc(T.name) +
-    "</button></div></div>"
+      "xAdd",
+      "Extra damage, " + cost + " Momentum a point",
+      Math.floor(avail / cost),
+      i => "+" + i + " damage for " + i * cost + " Momentum"
+    ),
+    sel(
+      "xDev",
+      "Devastating Attack: another system takes half damage",
+      devCost === 1 ? Math.min(avail, 5) : Math.min(1, Math.floor(avail / 2)),
+      i => many(i, " extra system hit", " extra system hits") + " for " + i * devCost + " Momentum"
+    ),
+    hasQ(f.qs, "Persistent")
+      ? sel(
+          "xPer",
+          "Persistent: half damage again at the end of each round",
+          Math.min(3, avail),
+          i => many(i, " round", " rounds") + " for " + i + " Momentum"
+        )
+      : "",
+    others.length
+      ? html`<p class="sub" style="margin:8px 0 0">Area: also hit ships in the same zone, 1 Momentum each</p>${others.map(areaBox)}`
+      : ""
+  ];
+  const compSel = sel(
+    "xComp",
+    "Complications: take 1 off the damage for each (the GM's choice, Core p. 309)",
+    Math.min(5, comps || 0),
+    i => "−" + i + " damage"
   );
+  return html`<div class="atkBox shipBox">
+    <p><b>Hit.</b> Damage ${f.dmg} before Momentum. ${f.side === "gm" ? "The attacker has " : "You have "}${mom} Momentum${v ? " and " + v + " bonus from Versatile, which cannot be saved" : ""}.</p>
+    ${avail ? spends : ""}
+    ${compSel}
+    <p class="sub" id="xLeft"></p>
+    <div class="trkBtns"><button type="button" class="btn pri" data-r="shiphit">Apply the hit to ${T.name}</button></div></div>`;
 }
 function shipBoxCalc() {
   if (!shot || !shot.f || !$("#xLeft")) return;
@@ -628,7 +578,8 @@ $("#dlgBody").addEventListener("click", ev => {
   }
   f.done = true;
   f.hit = [...new Set(hitIds)];
-  f.html = '<div class="atkBox"><p class="alert">' + out.map(esc).join("<br>") + "</p></div>";
+  // saved with the game, so stored as a plain string
+  f.html = String(html`<div class="atkBox"><p class="alert">${out.map((t, i) => (i ? html`<br>${t}` : t))}</p></div>`);
   if (f.charId && f.sid) {
     const P = charById(f.charId);
     if (P) pushTo(P, {kind: "shotdone", sid: f.sid, text: "The GM applied your hit. " + out.join(" ")});
@@ -647,31 +598,19 @@ function shipNotify(ship, out) {
 
 // ---- a shot rolled on a player's phone: waiting, hit (the GM applies it here) or miss
 function shotChips(c) {
-  return Object.entries(state.shots || {})
+  const chip = (sid, p) => {
+    const T = charById(p.shot.targetId),
+      tn = T ? T.name : "the target",
+      by = p.shot.by;
+    return !p.res
+      ? html`<button class="chip" data-c="shotx-${sid}" aria-label="Stop waiting for ${by}">Waiting for ${by} to fire ×</button>`
+      : p.res.ok
+        ? html`<button class="chip on" data-c="shot-${sid}">${by} hit ${tn}${p.spend ? ": apply" : ": choosing spends"}</button>`
+        : html`<button class="chip" data-c="shotx-${sid}" aria-label="Clear">${by} missed ${tn} ×</button>`;
+  };
+  return html`${Object.entries(state.shots || {})
     .filter(([, p]) => p.shot.shipId === c.id && !p.shot.done)
-    .map(([sid, p]) => {
-      const T = charById(p.shot.targetId),
-        tn = T ? T.name : "the target";
-      return !p.res
-        ? '<button class="chip" data-c="shotx-' +
-            sid +
-            '" aria-label="Stop waiting for ' +
-            esc(p.shot.by) +
-            '">Waiting for ' +
-            esc(p.shot.by) +
-            " to fire ×</button>"
-        : p.res.ok
-          ? '<button class="chip on" data-c="shot-' +
-            sid +
-            '">' +
-            esc(p.shot.by) +
-            " hit " +
-            esc(tn) +
-            (p.spend ? ": apply" : ": choosing spends") +
-            "</button>"
-          : '<button class="chip" data-c="shotx-' + sid + '" aria-label="Clear">' + esc(p.shot.by) + " missed " + esc(tn) + " ×</button>";
-    })
-    .join("");
+    .map(([sid, p]) => chip(sid, p))}`;
 }
 function openShotDlg(sid) {
   const p = (state.shots || {})[sid];
@@ -682,15 +621,9 @@ function openShotDlg(sid) {
   const sp = !f.done && p.spend;
   openDlg(
     f.by + " fires " + f.weapon.name + " at " + (T ? T.name : "the target"),
-    '<p class="sub">' +
-      esc(p.res.text || "") +
-      "</p>" +
-      (sp
-        ? '<p class="out">' + esc(f.by) + " chose: " + esc(spendLine(sp, f)) + ".</p>"
-        : !f.done
-          ? '<p class="sub">' + esc(f.by) + " is still choosing how to spend the Momentum. You can wait, or set it here.</p>"
-          : "") +
-      shipHitBox(p.res.ok, p.res.mom, 0, p.res.comps),
+    html`<p class="sub">${p.res.text || ""}</p>
+      ${sp ? html`<p class="out">${f.by} chose: ${spendLine(sp, f)}.</p>` : !f.done ? html`<p class="sub">${f.by} is still choosing how to spend the Momentum. You can wait, or set it here.</p>` : ""}
+      ${shipHitBox(p.res.ok, p.res.mom, 0, p.res.comps)}`,
     null,
     null,
     null
@@ -814,44 +747,25 @@ function newWeaponNow() {
     shipFormNow()
   );
 }
-const weaponLine = w =>
-  esc([w.type, w.range, w.damage ? "damage " + w.damage : "", w.qualities].filter(x => x && String(x).trim()).join(", "));
+const weaponLine = w => [w.type, w.range, w.damage ? "damage " + w.damage : "", w.qualities].filter(x => x && String(x).trim()).join(", ");
 function weaponFormHtml() {
-  return (
-    '<h3>Weapons</h3><div id="sWList"></div>' +
-    '<div class="two"><span><label for="sWT">Add a weapon</label><select id="sWT"><optgroup label="Energy weapons">' +
-    ENERGY_T.map(e => '<option value="e:' + e[0] + '"' + (e[0] === "Phaser" ? " selected" : "") + ">" + e[0] + "</option>").join("") +
-    '</optgroup><optgroup label="Torpedoes">' +
-    TORP_T.map(t => '<option value="t:' + t[0] + '">' + t[0] + " torpedoes</option>").join("") +
-    '</optgroup><option value="tractor">Tractor beam</option></select></span>' +
-    '<span id="sWMs"><label for="sWM">Mounted as</label><select id="sWM">' +
-    MOUNT_T.map(m => "<option" + (m[0] === "Arrays" ? " selected" : "") + ">" + m[0] + "</option>").join("") +
-    "</select></span></div>" +
-    '<p class="sub" id="sWPrev"></p><div class="trkBtns"><button type="button" class="btn" data-w="add">Add this weapon</button></div>'
-  );
+  return html`<h3>Weapons</h3><div id="sWList"></div>
+    <div class="two"><span><label for="sWT">Add a weapon</label><select id="sWT"><optgroup label="Energy weapons">
+    ${ENERGY_T.map(e => html`<option value="e:${e[0]}"${e[0] === "Phaser" ? " selected" : ""}>${e[0]}</option>`)}</optgroup>
+    <optgroup label="Torpedoes">${TORP_T.map(t => html`<option value="t:${t[0]}">${t[0]} torpedoes</option>`)}</optgroup>
+    <option value="tractor">Tractor beam</option></select></span>
+    <span id="sWMs"><label for="sWM">Mounted as</label><select id="sWM">
+    ${MOUNT_T.map(m => html`<option${m[0] === "Arrays" ? " selected" : ""}>${m[0]}</option>`)}</select></span></div>
+    <p class="sub" id="sWPrev"></p><div class="trkBtns"><button type="button" class="btn" data-w="add">Add this weapon</button></div>`;
 }
 function weaponFormInput() {
   if (!editW || !$("#sWList")) return;
   const n = shipFormNow(),
     now = editW.map(w => refitWeapon(w, editWFrom, n));
   $("#sWList").innerHTML = now.length
-    ? '<ul class="wList">' +
-      now
-        .map(
-          (w, i) =>
-            "<li><span><b>" +
-            esc(w.name) +
-            "</b>: " +
-            weaponLine(w) +
-            '</span><button type="button" class="lnk" data-w="del" data-i="' +
-            i +
-            '" aria-label="Remove ' +
-            esc(w.name) +
-            '">Remove</button></li>'
-        )
-        .join("") +
-      "</ul>"
-    : '<p class="sub">No weapons yet.</p>';
+    ? html`<ul class="wList">
+      ${now.map((w, i) => html`<li><span><b>${w.name}</b>: ${weaponLine(w)}</span><button type="button" class="lnk" data-w="del" data-i="${i}" aria-label="Remove ${w.name}">Remove</button></li>`)}</ul>`
+    : html`<p class="sub">No weapons yet.</p>`;
   $("#sWMs").hidden = !$("#sWT").value.startsWith("e:");
   const w = newWeaponNow();
   $("#sWPrev").textContent =

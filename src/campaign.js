@@ -48,64 +48,31 @@ function campSummary(c) {
 function campaignDlg() {
   const c = Object.assign(campDefault(), state.campaign || {}),
     all = campSpecies();
-  const chk = (id, label, on) =>
-    '<label class="chk"><input id="' + id + '" type="checkbox"' + (on ? " checked" : "") + "> " + label + "</label>";
+  const chk = (id, label, on) => html`<label class="chk"><input id="${id}" type="checkbox"${on ? " checked" : ""}> ${label}</label>`;
   const eras = [
     ["tng", "Seen in the TNG era"],
     ["after", "Seen just after it (Lower Decks, Prodigy)"],
     ["other", "Seen in other eras"]
   ];
+  const spBox = s =>
+    html`<label class="chk"><input type="checkbox" class="cpSp" value="${s.name}" data-era="${s.era}"${campAllowed(c, s) ? " checked" : ""}> ${s.name}</label>`;
   openDlg(
     "Campaign settings",
-    '<p class="sub">What players can pick in the Lifepath builder. With the table server running, the builder at the join address uses these by itself. Otherwise, give players the campaign code below.</p>' +
-      '<div class="two"><span>' +
-      field("cpYear", "Campaign year (blank for any)", c.year || "", 2100, 2600) +
-      "</span><span>" +
-      field("cpAge", "Youngest age for a career event", c.minAge, 5, 80) +
-      "</span></div>" +
-      '<label for="cpScope">Species players can choose</label><select id="cpScope">' +
-      CAMP_SCOPES.map(([k, l]) => '<option value="' + k + '"' + (k === c.species.scope ? " selected" : "") + ">" + l + "</option>").join(
-        ""
-      ) +
-      "</select>" +
-      '<details id="cpList"><summary>Fine-tune the list: <span id="cpN"></span> allowed</summary>' +
-      eras
-        .map(
-          ([era, label]) =>
-            '<p class="sub" style="margin:10px 0 0">' +
-            label +
-            '</p><div class="cpGrid">' +
-            all
-              .filter(s => s.era === era)
-              .map(
-                s =>
-                  '<label class="chk"><input type="checkbox" class="cpSp" value="' +
-                  esc(s.name) +
-                  '" data-era="' +
-                  era +
-                  '"' +
-                  (campAllowed(c, s) ? " checked" : "") +
-                  "> " +
-                  esc(s.name) +
-                  "</label>"
-              )
-              .join("") +
-            "</div>"
-        )
-        .join("") +
-      "</details>" +
-      "<h3>From the 24th Century Campaign Guide</h3>" +
-      C24_HOMEWORLDS.map(([id, name]) => chk("cpHw-" + id, name + " as a homeworld", list(c.homeworlds).includes(id))).join("") +
-      chk("cpVig", "Vigilante career path", c.vigilante) +
-      chk(
-        "cpHist",
-        "Historical career events: only ones that have happened by the campaign year, and only if the character was old enough",
-        c.history
-      ) +
-      '<label for="cpCode">Campaign code for players</label><textarea id="cpCode" readonly rows="3"></textarea>' +
-      '<div class="trkBtns"><button type="button" class="btn" data-cp="copy">Copy code</button>' +
-      (state.campaign ? '<button type="button" class="btn" data-cp="clear">Clear settings</button>' : "") +
-      '</div><p class="sub" id="cpMsg" aria-live="polite"></p>',
+    html`<p class="sub">What players can pick in the Lifepath builder. With the table server running, the builder at the join address uses these by itself. Otherwise, give players the campaign code below.</p>
+      <div class="two"><span>${field("cpYear", "Campaign year (blank for any)", c.year || "", 2100, 2600)}</span><span>
+      ${field("cpAge", "Youngest age for a career event", c.minAge, 5, 80)}</span></div>
+      <label for="cpScope">Species players can choose</label><select id="cpScope">
+      ${CAMP_SCOPES.map(([k, l]) => html`<option value="${k}"${k === c.species.scope ? " selected" : ""}>${l}</option>`)}</select>
+      <details id="cpList"><summary>Fine-tune the list: <span id="cpN"></span> allowed</summary>
+      ${eras.map(([era, label]) => html`<p class="sub" style="margin:10px 0 0">${label}</p><div class="cpGrid">${all.filter(s => s.era === era).map(spBox)}</div>`)}</details>
+      <h3>From the 24th Century Campaign Guide</h3>
+      ${C24_HOMEWORLDS.map(([id, name]) => chk("cpHw-" + id, name + " as a homeworld", list(c.homeworlds).includes(id)))}
+      ${chk("cpVig", "Vigilante career path", c.vigilante)}
+      ${chk("cpHist", "Historical career events: only ones that have happened by the campaign year, and only if the character was old enough", c.history)}
+      <label for="cpCode">Campaign code for players</label><textarea id="cpCode" readonly rows="3"></textarea>
+      <div class="trkBtns"><button type="button" class="btn" data-cp="copy">Copy code</button>
+      ${state.campaign ? html`<button type="button" class="btn" data-cp="clear">Clear settings</button>` : ""}</div>
+      <p class="sub" id="cpMsg" aria-live="polite"></p>`,
     "Save",
     () => {
       state.campaign = campRead();

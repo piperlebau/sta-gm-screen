@@ -9,6 +9,15 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Refactor step 3b: safe screen markup (Claude Opus 5.5)
+- New `html``...``` helper in common.js escapes every value by default; `raw()` marks trusted markup. HANDOFF rule 7 has the rules.
+- Converted the starship screens (ships.js, shipfire.js), the campaign settings dialog (campaign.js), and the shared `field` and `stepper`. Those three files no longer call `esc()` at all; the one `raw()` is a hit report the screen built itself.
+- .prettierrc.json: embeddedLanguageFormatting off, because Prettier would otherwise reflow html`` templates and could drop spaces.
+- New tools/html_snapshot.py renders 64 ship and campaign screens (fixtures with <, &, quotes in names) for before/after comparison.
+- One visible difference: a stepper with a missing number now shows nothing instead of the word "undefined".
+- Tested: snapshots before and after are identical; rules RULES OK (6 new html checks); smoke, privacy, ip, builder and feature suites pass.
+- Not converted yet: the older screens (roster, roller, library, player phone and others). They still escape correctly by hand.
+
 ## 2026-11-19 Refactor step 3a: source formatted (Claude Opus 5.5)
 - Ran Prettier 3 (a developer-only tool; settings in .prettierrc.json: 140 columns, double quotes, no trailing commas) over src/*.js and tools/rules_test.js. No code changes: about 4,000 dense lines became 13,400; lines over 300 characters went from 161 to 15, and those are long text strings (AI prompts, help sentences) the formatter leaves whole.
 - The shipped pages grow a little (GM page 977 KB, was 936).

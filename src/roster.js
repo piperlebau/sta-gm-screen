@@ -56,22 +56,7 @@ function statBlockHtml(o) {
   );
 }
 function stepper(label, val, max, key) {
-  return (
-    '<div class="stp"><span>' +
-    label +
-    " <b>" +
-    val +
-    (max != null ? " / " + max : "") +
-    '</b></span><button class="sm" data-c="' +
-    key +
-    '-" aria-label="Lower ' +
-    label +
-    '">−</button><button class="sm" data-c="' +
-    key +
-    '+" aria-label="Raise ' +
-    label +
-    '">+</button></div>'
-  );
+  return html`<div class="stp"><span>${label} <b>${val}${max != null ? " / " + max : ""}</b></span><button class="sm" data-c="${key}-" aria-label="Lower ${label}">−</button><button class="sm" data-c="${key}+" aria-label="Raise ${label}">+</button></div>`;
 }
 function openNpcPicker() {
   document.body.classList.remove("rv");
