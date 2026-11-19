@@ -10,6 +10,31 @@ let d = load(), step = d.step || "start";
 function blank(){ return {v: 1, step: "start", species: {}, env: {}, upb: {}, car: {attrs: {}, minors: [], focuses: []}, exp: {}, ev: [{}, {}], fin: {moveA: [], plusA: [], moveD: [], plusD: [], talents: [], focuses: []}}; }
 function load(){ try { const x = JSON.parse(localStorage.getItem(KEY)); if(x && x.v === 1) return Object.assign(blank(), x); } catch(e) {} return blank(); }
 function save(){ d.step = step; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e) {} }
+// ---- campaign settings from the GM: the table server (/api/campaign), a campaign code, or a #campaign= link. Same rules as the GM screen (campaign.js).
+const CKEY = "sta.lifepath.campaign";
+let camp = (() => { try { const x = JSON.parse(localStorage.getItem(CKEY)); return x && x.v === 1 ? x : null; } catch(e) { return null; } })();
+function setCamp(c, source){ camp = c ? Object.assign({}, c, {source}) : null; try { if(camp) localStorage.setItem(CKEY, JSON.stringify(camp)); else localStorage.removeItem(CKEY); } catch(e) {} }
+function campFromCode(text){ const s = String(text || "").trim(); if(!/^STA2E-CAMPAIGN:/i.test(s)) return null;
+  try { const b = s.slice(15).replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"), o = JSON.parse(decodeURIComponent(escape(atob(b + "===".slice((b.length + 3) % 4))))); return o && o.v === 1 ? o : null; } catch(e) { return null; } }
+const inScope = (scope, s) => scope === "all" || (scope === "tng" && s.era === "tng") || (scope === "near" && s.era !== "other");
+const spAllowed = s => { const sp = camp && camp.species; if(!sp || !s) return true; return (sp.plus || []).includes(s.name) || (inScope(sp.scope, s) && !(sp.minus || []).includes(s.name)); };
+const envAllowed = e => !camp || !e || e.book !== "c24" || (camp.homeworlds || []).includes(e.id);
+const carAllowed = c => !camp || !c || c.book !== "c24" || camp.vigilante !== false;
+// a historical event: allowed by the GM, already happened by the campaign year, and the character old enough to have been there
+function evStatus(E){
+  if(!E || !E.years || !camp) return {ok: true, show: true};
+  if(camp.history === false) return {ok: false, show: false, why: "your GM's campaign doesn't use historical events."};
+  if(camp.year && E.start > camp.year) return {ok: false, show: false, why: "it hasn't happened yet in " + camp.year + "."};
+  const age = parseInt(d.fin.age, 10); if(!camp.year || isNaN(age)) return {ok: true, show: true};
+  const at = age - (camp.year - Math.min(E.end || E.start, camp.year)), min = camp.minAge || 18;
+  return at >= min ? {ok: true, show: true, at} : {ok: false, show: true, at, why: (at < 0 ? "your character wasn't born yet" : "your character was " + at) + ", and your GM's campaign needs " + min + "."};
+}
+function campText(){
+  const hw = LP.environments.filter(e => e.book === "c24" && envAllowed(e)).map(e => e.name);
+  return (camp.year ? "Campaign year " + camp.year + ". " : "") + SPECIES.filter(spAllowed).length + " species allowed. " +
+    "From the 24th Century Campaign Guide: " + (hw.length ? hw.join(", ") + " as homeworlds" : "no homeworlds") + "; " + (camp.vigilante === false ? "no Vigilante career" : "the Vigilante career") + "; " +
+    (camp.history === false ? "no historical events." : "historical events" + (camp.year ? " up to " + camp.year + ", if your character was at least " + (camp.minAge || 18) : "") + ".");
+}
 
 // ---- species bonuses: fixed attributes, or a choice
 const spOf = id => SPECIES.find(s => s.id === id);
@@ -32,8 +57,10 @@ function derive(){
   const sp = spOf(d.species.id);
   if(!sp) need("species", "Choose a species.");
   else { const b = spBonus(sp); spAttrs(sp, d.species.pick).forEach(a => add(at, a, 1, sp.name, "at")); if((d.species.pick || []).length < b.choose) need("species", "Choose " + (b.choose - (d.species.pick || []).length) + " more attribute" + (b.choose > 1 ? "s" : "") + " for your species.");
-    r.traits.push(sp.trait || sp.name); }
+    r.traits.push(sp.trait || sp.name);
+    if(!spAllowed(sp)) need("species", sp.name + " isn't in your GM's campaign. Choose another, or ask your GM."); }
   const env = LP.environments.find(x => x.id === d.env.id);
+  if(env && !envAllowed(env)) need("env", env.name + " isn't in your GM's campaign. Choose another environment, or ask your GM.");
   if(!env) need("env", "Choose an environment.");
   else {
     const opts = envAttrOpts(env, sp); if(!opts.includes(d.env.attr)) need("env", "Choose an attribute."); else add(at, d.env.attr, 1, env.name, "at");
@@ -49,6 +76,7 @@ function derive(){
     if(!d.upb.focus) need("upb", "Name a focus."); r.focuses.push(d.upb.focus || "");
   }
   const c = LP.careers.find(x => x.id === d.car.id);
+  if(c && !carAllowed(c)) need("car", c.name + " isn't in your GM's campaign. Choose another career path, or ask your GM.");
   if(!c) need("car", "Choose a career path.");
   else {
     const pts = Object.entries(d.car.attrs || {}).filter(([, n]) => n > 0), sum = pts.reduce((s, [, n]) => s + n, 0);
@@ -69,6 +97,7 @@ function derive(){
   (d.ev || []).slice(0, 2).forEach((e, i) => {
     const E = LP.careerEvents.find(x => x.id === e.id);
     if(!E){ need("ev", "Choose career event " + (i + 1) + "."); return; }
+    const st = evStatus(E); if(!st.ok) need("ev", E.name + ": " + st.why);
     const a = choiceOf(E.attr, e.attr), x = choiceOf(E.dept, e.dept);
     if(!A.includes(a)) need("ev", "Choose the attribute for " + E.name + "."); else add(at, a, 1, E.name, "at");
     if(!D.includes(x)) need("ev", "Choose the department for " + E.name + "."); else add(dp, x, 1, E.name, "dp");
@@ -163,7 +192,7 @@ const pg = (p, book) => p ? '<button class="pg" data-page="'+p+'" data-bk="'+(bo
 const spBook = s => s && s.book === "core" ? "core" : "species";
 // TNG-era grouping (data/species_era.json, from Memory Alpha). Other eras stay hidden unless asked for, searched for, or already chosen.
 const ERAS = [["tng", "Seen in the TNG era"], ["after", "Seen just after it: Lower Decks and Prodigy (2380 to 2385)"], ["other", "Seen in other eras"]];
-const spVisible = (s, q, all) => q ? s.name.toLowerCase().includes(q) : (s.era !== "other" || all || s.id === d.species.id);
+const spVisible = (s, q, all) => camp && camp.species ? (spAllowed(s) || s.id === d.species.id) && (!q || s.name.toLowerCase().includes(q)) : q ? s.name.toLowerCase().includes(q) : (s.era !== "other" || all || s.id === d.species.id);
 
 // ---- small UI helpers
 function dlg(h){ $("#dlgBody").innerHTML = h; if(!$("#dlg").open) $("#dlg").showModal(); }
@@ -199,6 +228,8 @@ const VIEWS = {
     return '<h2>Build a character with the Lifepath</h2><p>Seven steps, each a choice. You can pick every option yourself or roll a d20 for any step and keep or ignore the result. Your progress is saved on this device as you go.</p>' +
       '<p class="sub">Everything here follows the Core Rulebook, chapter 4. Descriptions are summaries; add your PDF under <b>My rulebooks</b> to open the real pages. '+pg(97)+'</p>' +
       (has ? '<div class="ok">You have a character in progress. Tap Next to carry on, or start again.</div><div class="row"><button class="btn" data-act="reset">Start a new character</button></div>' : '') +
+      '<h3>Your GM\'s campaign</h3>' + (camp ? '<div class="ok">'+esc(campText())+'</div>' + (camp.source === "table" ? '<p class="sub">Set by your GM at the table.</p>' : '<div class="row"><button class="btn" data-act="campOff">Remove campaign settings</button></div>') :
+        '<p class="sub">If your GM gave you a campaign code, paste it here. It limits the choices to what fits the campaign. At the table, the builder picks up the GM\'s settings by itself.</p><label for="campIn">Campaign code</label><textarea id="campIn" placeholder="STA2E-CAMPAIGN:..."></textarea><div class="row"><button class="btn" data-act="campOn">Use this code</button></div><p id="campMsg" class="sub" aria-live="polite"></p>') +
       '<h3>When you finish</h3><p>You get a character file and a short code. Bring either to the table: on the player page, tap <b>Load my character</b>, and the GM approves it.</p>';
   },
   species(){
@@ -212,14 +243,14 @@ const VIEWS = {
     return '<h2>Step 1: Species</h2><p>Start at 7 in every attribute and 1 in every department. Your species gives a trait, +1 to three attributes, and a Species Ability. '+pg(99)+'</p>' +
       MEANINGS +
       '<p class="sub">Species seen in the TNG era come first. The Species Sourcebook says any species can appear in any era if your group agrees '+pg(4, "species")+'.</p>' +
-      '<label class="chk"><input type="checkbox" data-spall="1"'+(all ? ' checked' : '')+'> Show species from other eras (ask your GM)</label>' +
+      (camp && camp.species ? '<p class="ok">Your GM\'s campaign allows '+SPECIES.filter(spAllowed).length+' species.</p>' : '<label class="chk"><input type="checkbox" data-spall="1"'+(all ? ' checked' : '')+'> Show species from other eras (ask your GM)</label>') +
       '<label for="t-spq">Find a species</label><input type="text" id="t-spq" data-text="species.q" value="'+esc(d.species.q || "")+'" placeholder="Type a name (searches every era)"><div class="opts" id="spList">'+list+'</div>';
   },
   env(){
     const r = derive(), e = LP.environments.find(x => x.id === d.env.id), sp = r.species;
     let h = '<h2>Step 2: Environment</h2><p>Where you grew up. You gain a value, +1 to an attribute and +1 to a department. '+pg(115)+'</p><div class="row">'+rollBtn("env")+'<span id="rollOut" class="sub" aria-live="polite">'+esc(d.env.rolled || "")+'</span></div><div class="opts">' +
       fromBook(LP.environments, "core").map(x => opt("env.id", x, x.id === d.env.id)).join("") + '</div>' +
-      (fromBook(LP.environments, "c24").length ? bookHead + '<p class="sub">Specific worlds, open to any species. '+pg(8, "c24")+'</p><div class="opts">' + fromBook(LP.environments, "c24").map(x => opt("env.id", x, x.id === d.env.id)).join("") + '</div>' : '');
+      (fromBook(LP.environments, "c24").filter(x => envAllowed(x) || x.id === d.env.id).length ? bookHead + '<p class="sub">Specific worlds, open to any species. '+pg(8, "c24")+'</p><div class="opts">' + fromBook(LP.environments, "c24").filter(x => envAllowed(x) || x.id === d.env.id).map(x => opt("env.id", x, x.id === d.env.id)).join("") + '</div>' : '');
     if(e){
       h += '<h3>'+esc(e.name)+' '+pg(e.page, e.book)+'</h3>';
       if(e.attr.special === "otherSpecies") h += '<label for="envOther">The species that raised you</label><select id="envOther" data-sel="env.other"><option value="">Choose</option>'+ERAS.map(([era, label]) => '<optgroup label="'+esc(label)+'">'+SPECIES.filter(s => s.era === era && (!sp || s.id !== sp.id)).map(s => '<option value="'+s.id+'"'+(s.id === d.env.other ? " selected" : "")+'>'+esc(s.name)+'</option>').join("")+'</optgroup>').join("")+'</select>';
@@ -249,7 +280,7 @@ const VIEWS = {
     const c = LP.careers.find(x => x.id === d.car.id), r = derive();
     let h = '<h2>Step 4: Career Path</h2><p>Your training and profession: a trait, a value, 3 attribute points, +2 to a major department and +1 to two others, three focuses and a talent. '+pg(120)+'</p><div class="row">'+rollBtn("car")+'<span id="rollOut" class="sub" aria-live="polite">'+esc(d.car.rolled || "")+'</span></div><div class="opts">' +
       fromBook(LP.careers, "core").map(x => opt("car.id", x, x.id === d.car.id)).join("") + '</div>' +
-      (fromBook(LP.careers, "c24").length ? bookHead + '<div class="opts">' + fromBook(LP.careers, "c24").map(x => opt("car.id", x, x.id === d.car.id)).join("") + '</div>' : '');
+      (fromBook(LP.careers, "c24").filter(x => carAllowed(x) || x.id === d.car.id).length ? bookHead + '<div class="opts">' + fromBook(LP.careers, "c24").filter(x => carAllowed(x) || x.id === d.car.id).map(x => opt("car.id", x, x.id === d.car.id)).join("") + '</div>' : '');
     if(c){
       const ap = d.car.attrs || {}, used = Object.values(ap).reduce((s, n) => s + n, 0);
       h += '<h3>'+esc(c.name)+' '+pg(c.page, c.book)+'</h3>' + txt("car.trait", "Trait", d.car.trait || c.trait, c.trait, c.traitNote) + txt("car.value", "Value (you can leave this for later)", d.car.value, "", c.valueHint) +
@@ -278,14 +309,17 @@ const VIEWS = {
     return h;
   },
   ev(){
-    let h = '<h2>Step 6: Career Events</h2><p>Two turning points in your career. Each gives +1 to an attribute, +1 to a department and a focus, and sometimes an optional trait. '+pg(128)+'</p><p class="sub">You can also pick a real moment in 24th-century history instead (24th Century Campaign Guide '+pg(12, "c24")+'). Those are chosen, never rolled.</p>';
+    let h = '<h2>Step 6: Career Events</h2><p>Two turning points in your career. Each gives +1 to an attribute, +1 to a department and a focus, and sometimes an optional trait. '+pg(128)+'</p>' +
+      (camp && camp.history === false ? '' : '<p class="sub">You can also pick a real moment in 24th-century history instead (24th Century Campaign Guide '+pg(12, "c24")+'). Those are chosen, never rolled.</p>') +
+      (camp && camp.year && camp.history !== false ? txt("fin.age", "How old is your character in " + camp.year + "?", d.fin.age, "For example, 28", "Your GM's campaign is set in " + camp.year + ". Your age decides which historical events you were old enough to take part in.") : '');
     [0, 1].forEach(i => {
       const e = (d.ev[i] = d.ev[i] || {}), E = LP.careerEvents.find(x => x.id === e.id);
       h += '<h3>Event '+(i + 1)+'</h3><div class="row">'+rollBtn("ev" + i)+'<span class="sub" aria-live="polite">'+esc(e.rolled || "")+'</span></div>' +
-        '<label for="ev'+i+'">Career event</label><select id="ev'+i+'" data-sel="ev.'+i+'.id"><option value="">Choose</option>' + EV_GROUPS.map(([label, keep]) => { const L = LP.careerEvents.filter(keep); return L.length ? '<optgroup label="'+esc(label)+'">'+L.map(x => '<option value="'+x.id+'"'+(x.id === e.id ? " selected" : "")+(d.ev[1 - i] && d.ev[1 - i].id === x.id ? " disabled" : "")+'>'+(x.roll ? x.roll + '. ' : esc(x.years) + ': ')+esc(x.name)+'</option>').join("")+'</optgroup>' : ''; }).join("") + '</select>';
+        '<label for="ev'+i+'">Career event</label><select id="ev'+i+'" data-sel="ev.'+i+'.id"><option value="">Choose</option>' + EV_GROUPS.map(([label, keep]) => { const L = LP.careerEvents.filter(keep).filter(x => evStatus(x).show || x.id === e.id); return L.length ? '<optgroup label="'+esc(label)+'">'+L.map(x => { const st = evStatus(x); return '<option value="'+x.id+'"'+(x.id === e.id ? " selected" : "")+((d.ev[1 - i] && d.ev[1 - i].id === x.id) || (!st.ok && x.id !== e.id) ? " disabled" : "")+'>'+(x.roll ? x.roll + '. ' : esc(x.years) + ': ')+esc(x.name)+(st.at != null ? ' (you were ' + (st.at < 0 ? 'not born' : st.at) + ')' : '')+'</option>'; }).join("")+'</optgroup>' : ''; }).join("") + '</select>';
       if(E){
         const choose = (key, v, all, cur) => Array.isArray(v) ? '</p><div class="row">'+v.map(a => pick(key, a, cur === a)).join("")+'</div>' : v === "any" ? '</p><div class="row">'+all.map(a => pick(key, a, cur === a)).join("")+'</div>' : '<b>'+cap(v)+' +1</b></p>';
-        h += (E.years ? '<p><b>'+esc(E.years)+'.</b> <span class="sub">Your character must be old enough to have been there'+(E.era === "after" ? ', and it\'s after the TNG era: ask your GM' : '')+'.</span></p>' : '') +
+        const st = evStatus(E);
+        h += (E.years ? '<p><b>'+esc(E.years)+'.</b> <span class="sub">'+(!st.ok ? 'Not open to you: '+esc(st.why) : st.at != null ? 'Your character was '+st.at+(E.end > E.start ? ' by its end' : '')+'.' : 'Your character must be old enough to have been there'+(E.era === "after" && !(camp && camp.year) ? ', and it\'s after the TNG era: ask your GM' : '')+'.')+'</span></p>' : '') +
           '<p class="sub">'+esc(E.summary)+' '+pg(E.page, E.book)+(E.note ? ' '+esc(E.note) : '')+'</p>' +
           '<p>Attribute'+(Array.isArray(E.attr) ? ' (choose one)' : '')+': '+choose("ev."+i+".attr", E.attr, A, e.attr) +
           '<p>Department'+(Array.isArray(E.dept) ? ' (choose one)' : '')+': '+choose("ev."+i+".dept", E.dept, D, e.dept) +
@@ -323,7 +357,7 @@ const VIEWS = {
   per(){
     const r = derive();
     let h = '<h2>Step 7: Personal details</h2><p>Who your character is. Role and rank are often decided with the rest of the group. '+pg(132)+'</p>';
-    h += '' + txt("fin.name", "Name", d.fin.name, "") + txt("fin.pronouns", "Pronouns", d.fin.pronouns, "") + txt("fin.pastime", "Pastime (optional)", d.fin.pastime, "", "A hobby or passion off duty.") + sugg("fin.pastime", LP.samplePastimes) +
+    h += '' + txt("fin.name", "Name", d.fin.name, "") + txt("fin.pronouns", "Pronouns", d.fin.pronouns, "") + txt("fin.age", "Age (optional)", d.fin.age, "", camp && camp.year ? "In " + camp.year + ", your GM's campaign year." : "") + txt("fin.pastime", "Pastime (optional)", d.fin.pastime, "", "A hobby or passion off duty.") + sugg("fin.pastime", LP.samplePastimes) +
       '<label for="role">Role (often decided with the group)</label><select id="role" data-sel="fin.role"><option value="">Decide at the table</option>'+["Service", "Other"].map(g => '<optgroup label="'+g+' roles">'+LP.roles.filter(x => x.group === g).map(x => '<option value="'+x.id+'"'+(x.id === d.fin.role ? " selected" : "")+'>'+esc(x.name)+'</option>').join("")+'</optgroup>').join("")+'</select>' +
       (d.fin.role ? (x => '<p class="sub">'+esc(x.benefit)+' '+pg(x.page)+'</p>')(LP.roles.find(x => x.id === d.fin.role)) : '') +
       '<label for="rank">Rank (Starfleet and military)</label><select id="rank" data-sel="fin.rank"><option value="">None, or decide at the table</option>'+rankOpts(r)+'</select><p class="sub">'+pg(LP.ranks.page)+'</p>' +
@@ -385,7 +419,8 @@ function sheetOut(r){
   const life = [sp && sp.name, (LP.environments.find(x => x.id === d.env.id) || {}).name, (LP.upbringings.find(x => x.id === d.upb.id) || {}).name + (d.upb.mode === "rebel" ? " (rebelled)" : " (accepted)"), r.career && r.career.name, (LP.experience.find(x => x.id === d.exp.id) || {}).name].concat(d.ev.map(e => (LP.careerEvents.find(x => x.id === e.id) || {}).name)).filter(Boolean);
   return {kind: "sta2e-character", v: 1, method: "lifepath", name: String(d.fin.name || "").trim(), pronouns: d.fin.pronouns || "", species: sp ? sp.name : "", attributes: r.at, departments: r.dp, stressMax: r.stress,
     focuses: r.focuses.filter(Boolean), values: r.values.filter(Boolean), traits: r.traits.filter(Boolean), talents, untapped: r.untapped ? d.exp.untapped : "", role: role ? role.name : "", rank: d.fin.rank || "", pastime: d.fin.pastime || "",
-    notes: [d.fin.notes || "", "Lifepath: " + life.join(", ") + "."].filter(Boolean).join("\n")};
+    age: String(d.fin.age || "").trim(), campaignYear: camp && camp.year || 0, history: d.ev.map(e => LP.careerEvents.find(x => x.id === e.id)).filter(E => E && E.years).map(E => ({name: E.name, start: E.start, end: E.end})),
+    notes: [d.fin.notes || "", "Lifepath: " + life.join(", ") + ".", String(d.fin.age || "").trim() ? "Age " + String(d.fin.age).trim() + (camp && camp.year ? " in " + camp.year : "") + "." : ""].filter(Boolean).join("\n")};
 }
 const toCode = o => "STA2E:" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
@@ -438,6 +473,8 @@ document.addEventListener("click", ev => {
     if(a === "record") return printRecord();
     if(a === "printSheet") return printSheet();
     if(a === "clearMoveA"){ d.fin.moveA = []; return render(); } if(a === "clearMoveD"){ d.fin.moveD = []; return render(); }
+    if(a === "campOn"){ const o = campFromCode($("#campIn").value); if(!o){ $("#campMsg").textContent = "That isn't a campaign code. Check you copied all of it, starting with STA2E-CAMPAIGN."; return; } setCamp(o, "code"); return render(); }
+    if(a === "campOff"){ setCamp(null); return render(); }
     const ch = sheetOut(derive()), code = toCode(ch), name = (ch.name || "character").replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-") || "character";
     try { localStorage.setItem("sta.built", JSON.stringify(ch)); } catch(e) {}
     if(a === "file"){ const u = URL.createObjectURL(new Blob([JSON.stringify(ch, null, 1)], {type: "application/json"})), l = document.createElement("a"); l.href = u; l.download = name + ".sta.json"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); $("#outMsg").textContent = "Saved as " + name + ".sta.json."; }
@@ -472,9 +509,16 @@ document.addEventListener("change", ev => {
   if(t.dataset.sel){ setPath(t.dataset.sel, t.value); if(t.dataset.sel === "env.other") d.env.attr = ""; if(/^ev\.\d\.id$/.test(t.dataset.sel)){ const i = +t.dataset.sel[3]; d.ev[i] = {id: t.value}; } render(); }
   if(t.dataset.spall){ d.species.all = t.checked; render(); return; }
   if(t.dataset.tal){ const l = d.fin.talents = d.fin.talents || [], n = t.dataset.tal; d.fin.talents = t.checked ? l.concat(n) : l.filter(x => x !== n); render(); }
+  if(t.dataset.text === "fin.age") return render();
   if(t.dataset.text) refresh();
 });
+{ const hc = location.hash.match(/campaign=([^&]+)/); if(hc){ const o = campFromCode(decodeURIComponent(hc[1])); if(o) setCamp(o, "link"); } }
 render();
+if(/^https?:$/.test(location.protocol)) fetch("/api/campaign", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => {
+  if(!j || !("campaign" in j)) return;
+  if(j.campaign) setCamp(j.campaign, "table"); else if(camp && camp.source === "table") setCamp(null); else return;
+  render();
+}).catch(() => {});
 
 // ---- print on the official sheet, drawn from the player's own Core Rulebook PDF (printed p. 371). Only box positions live here, in PDF points.
 const SHEET = {printed: 371,

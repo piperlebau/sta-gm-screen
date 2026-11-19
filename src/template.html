@@ -177,7 +177,10 @@ dialog .trkBtns{margin-top:14px}
 .cardBtns{display:flex;gap:8px;flex-wrap:wrap}.cardBtns .btn{height:38px}
 .rosterBtn{display:none}
 #saveNote{padding:8px 4px 0;text-align:right}
-#bookSetup,#joinBtn{text-align:right;font-size:13px;padding:0 4px}
+#bookSetup,#joinBtn,#campBtn{text-align:right;font-size:13px;padding:0 4px}
+.cpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));column-gap:10px}
+#cpList{margin:10px 0 4px;border-top:1px solid var(--line);padding-top:8px}
+#cpList summary{cursor:pointer;color:var(--sky);padding:6px 0;min-height:32px}
 #joinBtn[hidden]{display:none}
 .joinCard{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0}
 .qr{background:#fff;border-radius:8px;width:min(260px,70vw)}
@@ -485,6 +488,7 @@ SECTIONS.forEach(([s,label]) => { const b = document.createElement("button"); b.
 const fill = document.createElement("div"); fill.className = "railfill"; fill.setAttribute("aria-hidden","true"); rail.appendChild(fill);
 { const n = document.createElement("div"); n.id = "saveNote"; n.className = "sub"; rail.appendChild(n); }
 { const b = document.createElement("button"); b.id = "joinBtn"; b.className = "lnk"; b.textContent = "Show join code"; b.hidden = true; rail.appendChild(b); }
+{ const b = document.createElement("button"); b.id = "campBtn"; b.className = "lnk"; b.textContent = "Campaign settings"; rail.appendChild(b); }
 { const b = document.createElement("button"); b.id = "bookSetup"; b.className = "lnk"; b.textContent = "Rulebook files and backup"; rail.appendChild(b); }
 rail.addEventListener("click", ev => { const b = ev.target.closest(".nav"); if(!b) return;
   if(b.dataset.s === "__roster"){ const sr = document.getElementById("sRosterPanel"); if(sr){ sr.scrollIntoView({block: "start"}); return; } document.body.classList.toggle("rv"); return; }

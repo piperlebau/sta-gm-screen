@@ -106,6 +106,7 @@ const server = http.createServer(async (req, res) => {
         const me = {res, char: url.searchParams.get("char") || "", cid: url.searchParams.get("cid") || ""}; players.add(me); req.on("close", () => { players.delete(me); for (const g of gms) sse(g, "players", {players: players.size}); }); sse(res, "state", publicView(me.char)); for (const g of gms) sse(g, "players", {players: players.size}); }
       return;
     }
+    if (p === "/api/campaign") { const c = state && state.campaign; return json(res, 200, {campaign: c && typeof c === "object" ? {v: 1, year: +c.year || 0, minAge: +c.minAge || 18, species: c.species || null, homeworlds: Array.isArray(c.homeworlds) ? c.homeworlds : [], vigilante: !!c.vigilante, history: !!c.history} : null}); }
     if (p === "/api/state" && req.method === "GET") { if (!gm) return json(res, 403, {error: "gm only"}); return json(res, 200, {state}); }
     if (p === "/api/state" && req.method === "PUT") { if (!gm) return json(res, 403, {error: "gm only"}); const b = await body(req, 8e6); if (!b || b.v !== 1) return json(res, 400, {error: "bad state"}); state = b; persist(); broadcast(); return json(res, 200, {ok: true}); }
     if (p === "/api/action" && req.method === "POST") {

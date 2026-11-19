@@ -3,6 +3,7 @@ function redraw(){ normalize(state); tracks = cur().tracks; pools(); renderRoste
 function adopt(){ redraw(); undoStack = []; lastSaved = snap(); undoUI(); }
 $("#undoBtn").onclick = doUndo;
 $("#joinBtn").onclick = joinDlg;
+$("#campBtn").onclick = campaignDlg;
 adopt(); setSaveNote();
 setTimeout(() => { ["core", "species"].forEach(k => getTextCached(k).catch(() => {})); }, 800);
 (async () => {

@@ -25,6 +25,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/state.js` | Campaign state, save, pools, dialog and drawer helpers |
 | `src/roster.js` | Characters, hits, sheets, scenes, turns, notes panel |
 | `src/ships.js` | Starship cards, damage (shipHit is the one place a hit is resolved), ship editor |
+| `src/campaign.js` | Campaign settings for the builder (year, species, guide options), the campaign code, and the campaign check on arriving characters. The builder repeats the same rules (camp, spAllowed, evStatus in builder.js); the server exposes them at GET /api/campaign |
 | `src/shipfire.js` | Starship combat: Fire dialog, torpedo and system-use Threat, Momentum spends after a hit, quality summaries, Persistent damage at round end, weapon builder |
 | `src/tracker.js` | Extended task and consequence tracks |
 | `src/roller.js` | GM dice roller, scene traits in Difficulty |

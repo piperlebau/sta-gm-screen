@@ -31,6 +31,7 @@ function playerNewPc(a){
   state.requests = (state.requests || []).filter(r => r.cid !== a.cid);
   if(state.requests.length >= 10) return;
   const chk = a.sheet && a.sheet.kind === "sta2e-character" ? checkCharacter(a.sheet) : null;
+  if(chk) chk.text += campCheck(a.sheet);
   state.requests.push({id: uid(), cid: String(a.cid || "").slice(0, 40), sheet: cleanSheet(a.sheet), at: Date.now(), check: chk});
   save(true); renderReqs();
 }
@@ -79,6 +80,6 @@ $("#dlgBody").addEventListener("click", async ev => {
   if(!ev.target.closest('[data-ic="go"]')) return;
   const r = await readCharacterInput($("#icFile"), $("#icCode"));
   if(r.error){ $("#icMsg").textContent = r.error; $("#icMsg").className = "alert"; return; }
-  const ck = checkCharacter(r.sheet), c = pcFromSheet(cleanSheet(r.sheet)); state.chars.push(c); addLog(c.name + " joined the crew. " + ck.text, c.sceneId);
+  const ck = checkCharacter(r.sheet), c = pcFromSheet(cleanSheet(r.sheet)); state.chars.push(c); addLog(c.name + " joined the crew. " + ck.text + campCheck(r.sheet), c.sceneId);
   save(); renderRoster(); renderScene(); closeDlg(); openSheet(c);
 });
