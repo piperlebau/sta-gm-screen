@@ -409,31 +409,23 @@ async function askRun() {
   }
   askBusy = false;
 }
-$("#dlgBody").addEventListener("click", ev => {
-  if (ev.target.closest('[data-q="go"]')) askRun();
-  const h = ev.target.closest("[data-ph]");
-  if (h) {
-    const a = playerHeld.splice(+h.dataset.ph, 1)[0];
-    if (a) {
-      playerQueue.push(a);
-      playerPump();
-      h.disabled = true;
-      h.textContent = "Answering";
-    }
+onDlg("q=go", () => askRun());
+onDlg("ph", h => {
+  const a = playerHeld.splice(+h.dataset.ph, 1)[0];
+  if (a) {
+    playerQueue.push(a);
+    playerPump();
+    h.disabled = true;
+    h.textContent = "Answering";
   }
 });
-$("#dbody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-open]");
-  if (!b) return;
+onDrawer("open", b => {
   if (b.dataset.open === "__ask") {
     closeDetail();
     askDlg("");
   } else openDetail(b.dataset.open);
 });
-$("#dbody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-pdfp]");
-  if (b) showPdf(+b.dataset.pdfp, b.dataset.book);
-});
+onDrawer("pdfp", b => showPdf(+b.dataset.pdfp, b.dataset.book));
 $("#askBtn").onclick = () => askDlg("");
 
 // ---- questions sent from players' devices (local table server only)

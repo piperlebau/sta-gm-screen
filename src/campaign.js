@@ -111,9 +111,7 @@ function campInput(ev) {
   $("#cpN").textContent = document.querySelectorAll(".cpSp:checked").length + " of " + document.querySelectorAll(".cpSp").length;
   $("#cpCode").value = campCode(c);
 }
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-cp]");
-  if (!b) return;
+onDlg("cp", b => {
   if (b.dataset.cp === "copy") {
     const t = $("#cpCode").value;
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())

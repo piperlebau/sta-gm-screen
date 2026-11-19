@@ -315,9 +315,8 @@ $("#dlgBody").addEventListener("change", ev => {
   } else return;
   supDraw();
 });
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-sw],[data-swt],[data-swp]");
-  if (!b || !sw || !$("#dlgBody").dataset.sw) return;
+onDlg(["sw", "swt", "swp"], b => {
+  if (!sw || !$("#dlgBody").dataset.sw) return;
   if (b.dataset.swt) {
     sw.trait = b.dataset.swt;
     return supDraw();
@@ -425,7 +424,7 @@ function backDlg(c) {
           (can("dept") ? '<option value="dept">+1 to a department (once)</option>' : "") +
           "</select>" +
           '<div id="bkIn"></div>') +
-      '<p id="bkMsg" class="sub" aria-live="polite"></p><div class="trkBtns"><button type="button" class="btn pri" data-bk="go">Bring them in</button></div>',
+      '<p id="bkMsg" class="sub" aria-live="polite"></p><div class="trkBtns"><button type="button" class="btn pri" data-back="go">Bring them in</button></div>',
     null,
     null,
     () => {
@@ -452,9 +451,7 @@ function backDlg(c) {
   $("#dlgCancel").textContent = "Close";
   $("#dlgBody").dataset.bkFor = c.id;
 }
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-bk]");
-  if (!b) return;
+onDlg("back", () => {
   const c = state.chars.find(x => x.id === $("#dlgBody").dataset.bkFor);
   if (!c) return;
   const im = (c.improved = c.improved || {}),

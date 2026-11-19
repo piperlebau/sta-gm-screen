@@ -1590,44 +1590,41 @@ function genDlg() {
     },
     genRead
   );
-  $("#dlgBody").onclick = ev => {
-    if (!$("#gPrev")) return;
-    const k = ev.target.closest("[data-gk]"),
-      b = ev.target.closest("[data-g]"),
-      kwb = ev.target.closest("[data-kw]");
-    if (kwb) {
-      const inp = $("#gKw"),
-        parts = inp.value.split(","),
-        fromSug = !!kwb.closest("#gKwSug");
-      if (fromSug) parts[parts.length - 1] = " " + kwb.dataset.kw;
-      else if (!parts.map(x => x.trim().toLowerCase()).includes(kwb.dataset.kw)) {
-        if (!parts[parts.length - 1].trim()) parts.pop();
-        parts.push(" " + kwb.dataset.kw);
-      }
-      inp.value =
-        parts
-          .map(x => x.trim())
-          .filter(Boolean)
-          .join(", ") + ", ";
-      genRead();
-      if (fromSug) inp.focus();
-      return;
-    }
-    if (k) {
-      g.kind = k.dataset.gk;
-      g.name = "";
-      genDlg();
-      return;
-    }
-    if (b && b.dataset.g === "again") {
-      g.seed++;
-      genRead();
-    }
-    if (b && b.dataset.g === "lib") {
-      $("#gMsg").textContent = libSaveNpc(genNow());
-    }
-  };
 }
+// NPC maker buttons (only while its dialog is showing: #gPrev is its preview)
+onDlg("kw", kwb => {
+  if (!$("#gPrev")) return;
+  const inp = $("#gKw"),
+    parts = inp.value.split(","),
+    fromSug = !!kwb.closest("#gKwSug");
+  if (fromSug) parts[parts.length - 1] = " " + kwb.dataset.kw;
+  else if (!parts.map(x => x.trim().toLowerCase()).includes(kwb.dataset.kw)) {
+    if (!parts[parts.length - 1].trim()) parts.pop();
+    parts.push(" " + kwb.dataset.kw);
+  }
+  inp.value =
+    parts
+      .map(x => x.trim())
+      .filter(Boolean)
+      .join(", ") + ", ";
+  genRead();
+  if (fromSug) inp.focus();
+});
+onDlg("gk", k => {
+  if (!$("#gPrev")) return;
+  genState.kind = k.dataset.gk;
+  genState.name = "";
+  genDlg();
+});
+onDlg("g=again", () => {
+  if (!$("#gPrev")) return;
+  genState.seed++;
+  genRead();
+});
+onDlg("g=lib", () => {
+  if (!$("#gPrev")) return;
+  $("#gMsg").textContent = libSaveNpc(genNow());
+});
 function genRead() {
   const g = genState,
     v = id => {

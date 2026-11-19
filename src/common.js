@@ -48,6 +48,32 @@ const num = (id, d) => {
 };
 const field = (id, label, val, min, max, step) =>
   html`<label for="${id}">${label}</label><input id="${id}" type="number" inputmode="numeric" value="${val}" min="${min}" max="${max}" step="${step || 1}">`;
+// ---- clicks in the dialog (#dlgBody) and the side drawer (#dbody): one listener each, set up on first use.
+// A feature says what its buttons do by data attribute: onDlg("bk", b => ...) answers <button data-bk="copy">, and
+// onDlg("r=shiphit", ...) answers that one value, ahead of a plain "r". Each key can be registered once (a second
+// registration throws when the page loads), so two features can never both answer one button. The innermost element
+// with a registered key gets the click; the handler receives (element, event).
+const CLICKS = {};
+function onClick(boxId, keys, fn) {
+  let t = CLICKS[boxId];
+  if (!t) {
+    t = CLICKS[boxId] = Object.create(null);
+    const box = document.getElementById(boxId);
+    box.addEventListener("click", ev => {
+      for (let el = ev.target; el && el !== box; el = el.parentElement)
+        for (const k in el.dataset) {
+          const f = t[k + "=" + el.dataset[k]] || t[k];
+          if (f) return f(el, ev);
+        }
+    });
+  }
+  for (const k of [].concat(keys)) {
+    if (t[k]) throw new Error("Two click handlers for data-" + k + " in #" + boxId);
+    t[k] = fn;
+  }
+}
+const onDlg = (keys, fn) => onClick("dlgBody", keys, fn);
+const onDrawer = (keys, fn) => onClick("dbody", keys, fn);
 // ---- safe screen text. html`<b>${name}</b>` escapes every value it is given, so text from players, books or the GM
 // can never become markup by accident. Values that are already html`` (or raw(...), for markup built elsewhere) go in as
 // they are; arrays are joined; null, undefined and false give nothing, so ${cond ? html`...` : ""} and ${flag && "x"} work.

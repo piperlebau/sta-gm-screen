@@ -83,9 +83,7 @@ function attackInput(ev) {
     "." +
     (deadly ? (A && isCrew(A) ? " Choosing Deadly adds 1 Threat." : " Choosing Deadly costs 1 Threat.") : "");
 }
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-k]");
-  if (!b) return;
+onDlg("k", b => {
   const A = state.chars.find(x => x.id === $("#kA").value),
     T = state.chars.find(x => x.id === $("#kT").value),
     w = weaponsFor(A)[+$("#kW").value];
@@ -169,8 +167,8 @@ function attackBox(ok, mom, fail) {
     '</button></div><p class="sub" id="kWarn"></p></div>'
   );
 }
-$("#dlgBody").addEventListener("click", ev => {
-  if (!ev.target.closest('[data-r="applyhit"]') || !roll || !roll.attack) return;
+onDlg("r=applyhit", () => {
+  if (!roll || !roll.attack) return;
   const a = roll.attack,
     T = state.chars.find(x => x.id === a.targetId);
   if (!T) return;

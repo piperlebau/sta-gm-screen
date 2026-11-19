@@ -130,9 +130,8 @@ function callRoll(c) {
     }
   }
 }
-$("#dlgBody").addEventListener("click", ev => {
-  const q = ev.target.closest("[data-qr]");
-  if (!q || !$("#cAttr")) return;
+onDlg("qr", q => {
+  if (!$("#cAttr")) return;
   const r = QUICK_ROLLS[+q.dataset.qr];
   $("#cAttr").value = r[1];
   $("#cDept").value = r[2];
@@ -142,9 +141,7 @@ $("#dlgBody").addEventListener("click", ev => {
     x.setAttribute("aria-pressed", x === q);
   });
 });
-$("#dlgBody").addEventListener("click", async ev => {
-  const b = ev.target.closest('[data-call="send"]');
-  if (!b) return;
+onDlg("call=send", async b => {
   const c = state.chars.find(x => x.id === $("#dlgBody").dataset.callFor),
     m = $("#cMsg");
   if (!c) return;
@@ -325,9 +322,7 @@ function spendDlg(k) {
   $("#dlgCancel").textContent = "Close";
   $("#dlgBody").dataset.pool = k;
 }
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-sp]");
-  if (!b) return;
+onDlg("sp", b => {
   const k = $("#dlgBody").dataset.pool,
     P = POOL[k];
   if (!P) return;

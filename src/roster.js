@@ -366,9 +366,8 @@ function hitDlg(c) {
     }
   );
 }
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-h]");
-  if (!b || !hitChar) return;
+onDlg("h", b => {
+  if (!hitChar) return;
   const c = hitChar,
     sev = Math.max(1, num("hSev", 3) - (c.protection || 0)),
     type = $("#hType").value,
@@ -487,9 +486,7 @@ function openNpc(e) {
         '">Remove from My NPCs</button></div><p class="sub">To change it, add it to the roster, edit it there, then save it again with the same name.</p>'
     );
 }
-$("#dbody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-s]");
-  if (!b) return;
+onDrawer("s", b => {
   const a = b.dataset.s;
   if (a === "add") {
     const e = byId[b.dataset.npc];

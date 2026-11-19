@@ -226,9 +226,7 @@ function tagEditorHtml(e) {
     '">Save tags</button></div><p class="sub" id="tagMsg" aria-live="polite">Separate tags with commas. Filter by them in the NPC list.</p>'
   );
 }
-$("#dbody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-t]");
-  if (!b) return;
+onDrawer("t", b => {
   const e = byId[b.dataset.npc];
   if (!e) return;
   const tags = [...new Set(tagClean($("#npcTagIn").value))].slice(0, 20);

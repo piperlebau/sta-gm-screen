@@ -756,9 +756,8 @@ function shotCalc() {
 $("#dlgBody").addEventListener("input", ev => {
   if (ev.target.closest(".shotBox")) shotCalc();
 });
-$("#dlgBody").addEventListener("click", async ev => {
-  const b = ev.target.closest('[data-r="shotsend"]');
-  if (!b || !roll || !roll.call || !roll.call.shot) return;
+onDlg("r=shotsend", async b => {
+  if (!roll || !roll.call || !roll.call.shot) return;
   const x = shotPick();
   if (x.left < 0) return;
   b.disabled = true;
@@ -829,16 +828,14 @@ function paintSent() {
           : "";
   el.className = roll.sent === "fail" ? "alert" : "sub sentOk";
 }
-$("#dlgBody").addEventListener("click", async ev => {
-  const pk = ev.target.closest("[data-pick]");
-  if (pk && roll && roll.rerolling) {
-    const i = +pk.dataset.pick;
-    roll.picked = roll.picked.includes(i) ? roll.picked.filter(x => x !== i) : roll.picked.concat(i);
-    showResult();
-    return;
-  }
-  const b = ev.target.closest("[data-r]");
-  if (!b || !roll) return;
+onDlg("pick", pk => {
+  if (!roll || !roll.rerolling) return;
+  const i = +pk.dataset.pick;
+  roll.picked = roll.picked.includes(i) ? roll.picked.filter(x => x !== i) : roll.picked.concat(i);
+  showResult();
+});
+onDlg("r", async b => {
+  if (!roll) return;
   const a = b.dataset.r;
   if (a === "new") return openRoll();
   if (a === "go") {
@@ -992,8 +989,7 @@ function atkDlg() {
   upd();
   $("#dlgBody").dataset.ws = own.length ? "own" : "all";
 }
-$("#dlgBody").addEventListener("click", ev => {
-  if (!ev.target.closest('[data-pa2="go"]')) return;
+onDlg("pa2=go", () => {
   const c = pub.me,
     own = list(c.attacks),
     ws = own.length ? own : PWEAPONS(),
@@ -1066,8 +1062,7 @@ function showAnswer(d) {
   $("#detail").classList.add("open");
   $("#dclose").focus();
 }
-$("#dlgBody").addEventListener("click", async ev => {
-  if (!ev.target.closest('[data-ask="go"]')) return;
+onDlg("ask=go", async () => {
   const q = $("#aQ").value.trim(),
     m = $("#aMsg");
   if (!q) {
@@ -1117,9 +1112,7 @@ function loadDlg() {
       '" data-ld="go">Send to the GM</button></div>'
   );
 }
-$("#dlgBody").addEventListener("click", async ev => {
-  const b = ev.target.closest("[data-ld]");
-  if (!b) return;
+onDlg("ld", async b => {
   const m = $("#ldMsg");
   let r;
   if (b.dataset.ld === "built") {
@@ -1268,9 +1261,7 @@ function readSheet() {
     weapons: [...document.querySelectorAll("[data-wpn]:checked")].map(x => x.dataset.wpn)
   };
 }
-$("#dlgBody").addEventListener("click", async ev => {
-  const b = ev.target.closest("[data-sheet]");
-  if (!b) return;
+onDlg("sheet", async b => {
   const sheet = readSheet(),
     m = $("#sMsg");
   if (!sheet.name) {
@@ -1377,9 +1368,7 @@ function onPush(d) {
     $("#dlgBody").dataset.hid = d.hid;
   }
 }
-$("#dlgBody").addEventListener("click", async ev => {
-  const b = ev.target.closest("[data-hit]");
-  if (!b) return;
+onDlg("hit", async b => {
   b.disabled = true;
   const ok = await send({t: "hitans", hid: $("#dlgBody").dataset.hid, choice: b.dataset.hit});
   if (ok) {
@@ -1463,9 +1452,7 @@ function poolInfo(k) {
   );
   $("#dlgBody").dataset.pool = k;
 }
-$("#dlgBody").addEventListener("click", async ev => {
-  const b = ev.target.closest("[data-psp]");
-  if (!b) return;
+onDlg("psp", async b => {
   b.disabled = true;
   const ok = await send({t: "spend", n: +b.dataset.psp, what: b.dataset.what});
   $("#pspMsg").textContent = ok

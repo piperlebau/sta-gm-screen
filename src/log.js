@@ -67,9 +67,7 @@ $("#dbody").addEventListener("change", ev => {
     save();
   }
 });
-$("#dbody").addEventListener("click", ev => {
-  const b = ev.target.closest('[data-lg="clear"]');
-  if (!b) return;
+onDrawer("lg=clear", b => {
   if (!b.dataset.sure) {
     b.dataset.sure = "1";
     b.textContent = "Tap again to clear";

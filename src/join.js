@@ -42,6 +42,4 @@ function joinDlg() {
   $("#dlgCancel").textContent = "Close";
 }
 
-$("#dlgBody").addEventListener("click", ev => {
-  if (ev.target.closest("[data-cpopen]")) campaignDlg();
-});
+onDlg("cpopen", () => campaignDlg());

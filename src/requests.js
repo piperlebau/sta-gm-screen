@@ -159,9 +159,7 @@ function openReqs() {
       '<p class="sub">Adding sends the character to that player\'s device. Declining tells them it was not added.</p>'
   );
 }
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-rq]");
-  if (!b) return;
+onDlg("rq", b => {
   const rs = state.requests || [],
     r = rs.find(x => x.id === b.dataset.id);
   if (!r) return;
@@ -196,8 +194,7 @@ function importCharDlg() {
   );
   $("#dlgCancel").textContent = "Close";
 }
-$("#dlgBody").addEventListener("click", async ev => {
-  if (!ev.target.closest('[data-ic="go"]')) return;
+onDlg("ic=go", async () => {
   const r = await readCharacterInput($("#icFile"), $("#icCode"));
   if (r.error) {
     $("#icMsg").textContent = r.error;

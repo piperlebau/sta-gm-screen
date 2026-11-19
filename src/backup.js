@@ -102,9 +102,7 @@ function importCheck(text) {
     '<button type="button" class="btn pri" data-bk="confirm">Replace my campaign</button>'
   );
 }
-$("#dlgBody").addEventListener("click", async ev => {
-  const b = ev.target.closest("[data-bk]");
-  if (!b) return;
+onDlg("bk", async b => {
   const a = b.dataset.bk;
   if (a === "open") return backupDlg();
   if (a === "download") {
@@ -139,9 +137,7 @@ $("#dlgBody").addEventListener("change", ev => {
   ev.target.value = "";
 });
 
-$("#dlgBody").addEventListener("click", async ev => {
-  const b = ev.target.closest("[data-lb]");
-  if (!b) return;
+onDlg("lb", async b => {
   const a = b.dataset.lb,
     m = $("#lbMsg");
   if (a === "download") {

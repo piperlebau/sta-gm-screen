@@ -91,9 +91,7 @@ function shakenApply(c, k) {
   }
   return "Casualties and minor damage: the ship takes a complication. Name it and add it as a trait.";
 }
-document.addEventListener("click", ev => {
-  const b = ev.target.closest("[data-sk]");
-  if (!b) return;
+onDlg("sk", b => {
   const c = state.chars.find(x => x.id === b.dataset.skship);
   if (!c || !c.shakenPending) return;
   let k = b.dataset.sk,
@@ -149,9 +147,8 @@ function damageDlg(c) {
   $("#dlgCancel").textContent = "Close";
 }
 // one hit on a ship: shipHit is in rules.js
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-d]");
-  if (!b || !dmgShip) return;
+onDlg("d", b => {
+  if (!dmgShip) return;
   const c = dmgShip;
   const r = shipHit(c, {dmg: num("sdDmg", 1), res: num("sdRes", 0), pierce: $("#sdPierce").checked, sys: $("#sdSys").value});
   $("#sdOut").innerHTML = html`<p class="alert">${r.out.join(" ")}</p>${shakenPickHtml(c)}`;

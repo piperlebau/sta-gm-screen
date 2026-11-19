@@ -176,9 +176,8 @@ function fireInput() {
   if (f.T && f.w.range === "Close") warn.push("Close range only: the target must be in the same zone.");
   $("#fWarn").textContent = warn.join(" ");
 }
-$("#dlgBody").addEventListener("click", async ev => {
-  const b = ev.target.closest("[data-f]");
-  if (!b || !fire) return;
+onDlg("f", async b => {
+  if (!fire) return;
   if (b.dataset.f === "edit") {
     const c = charById(fire.shipId);
     fire = null;
@@ -503,9 +502,8 @@ function shipBoxCalc() {
 $("#dlgBody").addEventListener("input", ev => {
   if (ev.target.closest(".shipBox")) shipBoxCalc();
 });
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest('[data-r="shiphit"], [data-r="shipback"]');
-  if (!b || !shot || !shot.f || shot.f.done) return;
+onDlg(["r=shiphit", "r=shipback"], b => {
+  if (!shot || !shot.f || shot.f.done) return;
   const f = shot.f,
     T = charById(f.targetId),
     A = charById(f.shipId);
@@ -776,9 +774,8 @@ function weaponFormInput() {
       .join(", ") +
     ".";
 }
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-w]");
-  if (!b || !editW) return;
+onDlg("w", b => {
+  if (!editW) return;
   if (b.dataset.w === "add") editW.push(newWeaponNow());
   else editW.splice(+b.dataset.i, 1);
   weaponFormInput();

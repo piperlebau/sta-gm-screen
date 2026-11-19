@@ -142,12 +142,9 @@ async function genRun() {
   }
   genBusy = false;
 }
-$("#dlgBody").addEventListener("click", ev => {
-  if (ev.target.closest('[data-g="go"]')) genRun();
-});
-$("#dbody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-s]");
-  if (!b || !genLast) return;
+onDlg("g=go", () => genRun());
+onDrawer(["s=genadd", "s=genagain"], b => {
+  if (!genLast) return;
   if (b.dataset.s === "genadd") {
     const c = fromNpc(genLast.npc, genLast.npc.name);
     c.src = null;

@@ -116,8 +116,7 @@ function valueDlg(c) {
   $("#dlgCancel").textContent = "Close";
   $("#dlgBody").dataset.valFor = c.id;
 }
-$("#dlgBody").addEventListener("click", ev => {
-  if (!ev.target.closest('[data-val="go"]')) return;
+onDlg("val=go", () => {
   const c = state.chars.find(x => x.id === $("#dlgBody").dataset.valFor);
   if (!c) return;
   const which = $("#vWhich").value,

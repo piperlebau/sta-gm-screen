@@ -387,9 +387,8 @@ function rollShow() {
   $("#rResult").innerHTML = h;
   if (roll.ship) shipBoxCalc();
 }
-$("#dlgBody").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-r]");
-  if (!b || !roll) return;
+onDlg("r", b => {
+  if (!roll) return;
   const a = b.dataset.r;
   if (a === "new") {
     const c = rollWho();
