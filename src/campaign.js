@@ -3,8 +3,7 @@
 const CAMP_SCOPES = [["all", "Any species"], ["tng", "Seen in the TNG era"], ["near", "TNG era and just after (Lower Decks, Prodigy)"]];
 const campDefault = () => ({v: 1, year: 0, minAge: 18, species: {scope: "all", plus: [], minus: []}, homeworlds: C24_HOMEWORLDS.map(h => h[0]), vigilante: true, history: true});
 function campSpecies(){ const seen = new Set(); return DATA.filter(e => e.section === "species" && !seen.has(e.title) && seen.add(e.title)).map(e => ({name: e.title, era: e.era || "tng"})).sort((a, b) => a.name.localeCompare(b.name)); }
-const inScope = (scope, s) => scope === "all" || (scope === "tng" && s.era === "tng") || (scope === "near" && s.era !== "other");
-function campAllowed(c, s){ const sp = c && c.species; if(!sp) return true; return list(sp.plus).includes(s.name) || (inScope(sp.scope, s) && !list(sp.minus).includes(s.name)); }
+const campAllowed = campSpeciesOk; // rules.js
 const campCode = c => "STA2E-CAMPAIGN:" + btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 function campSummary(c){
   if(!c) return "No campaign settings: players can pick anything in the builder.";
@@ -50,11 +49,11 @@ function campCheck(s){
   const c = state.campaign; if(!c || !s) return "";
   const bad = [], sp = campSpecies().find(x => x.name === s.species);
   if(s.species && !campAllowed(c, sp || {name: s.species, era: "other"})) bad.push(s.species + " is not on your species list");
-  const age = parseInt(s.age, 10);
   list(s.history).forEach(h => {
-    if(!c.history) bad.push(h.name + ": historical events are off");
-    else if(c.year && h.start > c.year) bad.push(h.name + " has not happened by " + c.year);
-    else if(c.year && !isNaN(age)){ const at = age - (c.year - Math.min(h.end || h.start, c.year)); if(at < c.minAge) bad.push((s.name || "they") + " was " + at + " at " + h.name); }
+    const st = campEventStatus(c, {start: +h.start || 0, end: +h.end || 0}, s.age);
+    if(st.code === "off") bad.push(h.name + ": historical events are off");
+    else if(st.code === "future") bad.push(h.name + " has not happened by " + c.year);
+    else if(st.code === "young") bad.push((s.name || "they") + " was " + st.at + " at " + h.name);
   });
   return bad.length ? " Campaign check: " + bad.join("; ") + "." : " Campaign check passed.";
 }

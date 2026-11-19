@@ -9,6 +9,14 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Refactor step 1: rules maths in shared modules, with fast tests (Claude Opus 5.5)
+- Owner asked for the refactor plan: step 1 is a safety net. No behaviour change.
+- New src/common.js (helpers shared by all three pages: ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, num, field), src/rules.js (dice scoring and rollTally, ship damage shipHit with an injectable die, weapon tables and buildWeapon/refitWeapon, quality helpers, spendTotals, campaign checks) and src/lifepath.js (makeLifepath(LP, SPECIES): the builder's derive, limits, species bonuses). None of them touch the page.
+- Removed the copies: roster.js, state.js, roller.js, ships.js, shipfire.js, campaign.js, player.js and builder.js now use the shared code. The GM roller and the phone both score rolls with rollTally; the GM hit box and the phone's spend box both use spendTotals; the GM's arrival check and the builder both use campEventStatus. The builder's d20 now uses the same crypto source as the other pages.
+- build.py puts common.js and rules.js first on every page, and lifepath.js on the builder.
+- New tools/rules_test.js: 144 checks in about 0.05 seconds, no browser. Covers dice, every book ship's shields, Resistance and weapon damage against the formulas (all 10 ships, all weapons), shields and breaches, High Yield, Depleting, Piercing, critical damage, weapon building and refits, spends, campaign rules, and a whole Lifepath character from the data the builder ships.
+- Tested: node tools/rules_test.js RULES OK; smoke ALL OK; privacy PRIVACY OK; ip IP OK; builder BUILDER OK; feature FEATURES OK (283 checks, unchanged).
+
 ## 2026-11-19 Phones choose ship-hit Momentum; tap-to-explain words (Claude Opus 5.5)
 - Owner: "knock those out" (the two items left from the starship playtest).
 - The phone chooses the Momentum spends for a ship hit (player.js shotSpendHtml): extra damage, Devastating Attack (repeatable at 1 with Spread), Persistent rounds, and Area targets (names of ships in the same zone, sent with the call; players already see NPC names in the turn order). A preview shows the damage and what goes to the pool; "Send the hit to the GM" sends {t: "shotspend"}. The GM's card chip reads "choosing spends", then "apply"; the hit box opens filled in with the player's choice ("T'Lir chose: +1 damage") and the GM taps Apply (they can still change it, or take damage off for complications). When applied, the phone is told ("The GM applied your hit", push kind "shotdone") and stops offering spends. Spends arriving after the GM applied are ignored; ship ids are checked.

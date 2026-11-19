@@ -1,12 +1,6 @@
 // ---- player view (served by the local table server to everyone except the GM's computer)
 const state = {chars: [], scenes: [], notes: ""}, KIND = {}, sceneLabel = () => "";
 function askDlg(){} function openNotes(){} function showPdf(){} function openSheet(){}
-const ATTR = ["control","fitness","presence","daring","insight","reason"], DEPT = ["command","engineering","medicine","conn","security","science"]; // the official sheet's order, read row by row
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), list = v => (v || []).filter(Boolean);
-const d20 = () => { try { const a = new Uint32Array(1); let v; do { crypto.getRandomValues(a); v = a[0]; } while(v >= 4294967280); return v % 20 + 1; } catch(e) { return Math.floor(Math.random()*20) + 1; } };
-const BUY = [0, 1, 3, 6], scoreDie = (v, target, dept, focus) => v <= target ? ((v === 1 || (focus && v <= dept)) ? 2 : 1) : 0;
-const num = (id, d) => { const el = $("#"+id); const v = el ? parseInt(el.value, 10) : NaN; return isNaN(v) ? d : v; };
-const field = (id, label, val, min, max) => '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="number" inputmode="numeric" value="'+val+'" min="'+min+'" max="'+max+'">';
 { const od = openDetail; openDetail = function(id){ od(id); $("#dfoot").textContent = $("#dfoot").textContent.replace(/^Open /, ""); }; }
 let pub = null, myId = "", es = null, roll = null, askRid = "";
 const STATIONS = [["", "All stations"], ["command-actions", "Command"], ["comms-actions", "Communications"], ["helm-actions", "Helm"], ["ops-actions", "Navigator, operations, or engineering"], ["sensor-actions", "Sensors"], ["tactical-actions", "Tactical"]];
@@ -60,7 +54,6 @@ function draw(){
     '<details class="pStation"><summary>Bridge station: '+esc((STATIONS.find(s => s[0] === myStation) || STATIONS[0])[1])+'</summary><label for="pStation" class="sub">Which station you sit at, for the My turn list</label><select id="pStation" class="pSel">'+STATIONS.map(s => '<option value="'+s[0]+'"'+(s[0] === myStation ? " selected" : "")+'>'+s[1]+'</option>').join("")+'</select></details>' +
     '<p style="margin:14px 0 0"><button class="lnk" data-pa="switch">This is not my character: switch</button></p>';
 }
-const SYS = ["communications","computers","engines","sensors","structure","weapons"];
 function shipHtml(s){
   if(!s) return "";
   const grid = (keys, src) => '<div class="grid6">'+keys.map(k => '<span>'+cap(k)+' <b>'+esc((src||{})[k] ?? 0)+'</b></span>').join("")+'</div>', br = SYS.filter(k => (s.breaches||{})[k]);
@@ -130,12 +123,7 @@ function rollInfo(){
     $("#rGuide").innerHTML = guideRollSteps({n: s.n, buy: clamp(num("rBuy",0),0,3), cost: s.cost, crew: true, target: s.target, tlabel: cap($("#rAttr").value) + " + " + cap($("#rDept").value), dept: s.dept, focus: s.focus, diff: s.diff, tmod: 0, range: s.range, at: as ? as.at : 0, ad: as ? as.ad : 0, af: true, aname: as ? as.name : "", po: s.po,
       attack: a ? {weapon: a.weapon.name, sev: +a.weapon.severity || 1, deadly: a.deadly, intense: /intense/i.test(a.weapon.qualities || ""), crew: true, target: a.targetName} : null}); }
 }
-function tally(){
-  const s = roll.s, as = roll.call && roll.call.assist, comp = v => v >= 21 - s.range;
-  const lead = roll.dice.reduce((x, v) => x + scoreDie(v, s.target, s.dept, s.focus), 0), aS = roll.assist ? scoreDie(roll.assist, as.at, as.ad, true) : 0, total = lead + (lead > 0 ? aS : 0);
-  const comps = roll.dice.filter(comp).length + (roll.assist && comp(roll.assist) ? 1 : 0), ok = total >= s.diff;
-  return {lead, aS, total, comps, ok, mom: ok ? total - s.diff : 0, comp};
-}
+function tally(){ const s = roll.s, as = roll.call && roll.call.assist; return rollTally({dice: roll.dice, target: s.target, dept: s.dept, focus: s.focus, assist: roll.assist, at: as ? as.at : 0, ad: as ? as.ad : 0, af: true, diff: s.diff, range: s.range}); }
 function lineOf(t){ if(roll.call && roll.call.opp) return t.total + (t.total === 1 ? " success" : " successes") + ": that is the attacker's Difficulty."; return t.total + (t.total === 1 ? " success" : " successes") + " against Difficulty " + roll.s.diff + ": " + (t.ok ? "success" + (t.mom ? ", with " + t.mom + " Momentum." : ", with no Momentum.") : "failure, " + (roll.s.diff - t.total) + " short."); }
 function showResult(){
   const s = roll.s, t = tally(), c = pub.me, a = roll.atk, as = roll.call && roll.call.assist; roll.mom = t.mom; roll.comps = t.comps;
@@ -173,8 +161,8 @@ function shotSpendHtml(sh, mom){
 }
 function shotPick(){
   const sh = roll.call.shot, mom = roll.mom || 0, v = (id) => $("#" + id) ? +$("#" + id).value : 0, area = [...document.querySelectorAll(".pxArea:checked")].map(el => el.value);
-  const add = v("pxAdd"), dev = v("pxDev"), per = v("pxPer"), spent = add * sh.cost + dev * (sh.dev || 2) + per + area.length, left = mom + (sh.vers || 0) - spent;
-  return {add, dev, per, area, left, keep: Math.max(0, Math.min(mom, left)), dmg: sh.dmg + add};
+  const add = v("pxAdd"), dev = v("pxDev"), per = v("pxPer"), t = spendTotals({dmg: sh.dmg, mom, vers: sh.vers, cost: sh.cost, devCost: sh.dev || 2, add, dev, per, area: area.length});
+  return {add, dev, per, area, left: t.left, keep: t.keep, dmg: t.total};
 }
 function shotLine(x){
   const names = x.area.map(id => ((roll.call.shot.area || []).find(a => a.id === id) || {}).name).filter(Boolean);

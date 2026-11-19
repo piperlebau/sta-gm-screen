@@ -17,40 +17,10 @@ const SHIPQ = {
   "Spread": "Devastating Attack costs 1 Momentum instead of 2, and can be bought more than once.",
   "Versatile": "A hit gains that much bonus Momentum, which cannot be saved."
 };
-// weapon building (Core pp. 226 to 229): energy type and mount, or torpedo type; damage gains the Weapons rating bonus
-const ENERGY_T = [["Antiproton Beam","High Yield"],["Disruptor","Intense"],["Electromagnetic","Dampening, Piercing"],["Free Electron Laser",""],["Graviton Beam","Devastating, Piercing"],["Phase Pulse","Versatile 1"],["Phased Polaron Beam","Intense, Piercing"],["Phaser","Versatile 2"],["Proton Beam","Persistent"],["Tetryon Beam","Depleting"]];
-const MOUNT_T = [["Cannons","Close",2,""],["Banks","Medium",1,""],["Arrays","Medium",0,"Area or Spread"],["Spinal Lance","Long",3,"Cumbersome"]];
-const TORP_T = [["Chroniton","Long",3,"Calibration, Slowing"],["Gravimetric","Long",5,"Calibration, Cumbersome, High Yield, Piercing"],["Neutronic","Long",4,"Calibration, Dampening"],["Nuclear","Medium",3,"Calibration, Intense"],["Photon","Long",3,"High Yield"],["Photonic","Long",2,"High Yield"],["Plasma","Long",5,"Calibration, Cumbersome, Persistent"],["Polaron","Long",3,"Calibration, Piercing"],["Positron","Long",5,"Calibration, Cumbersome, Dampening"],["Quantum","Long",4,"Calibration, High Yield, Intense"],["Spatial","Medium",2,""],["Tetryonic","Long",2,"Depleting, High Yield"],["Transphasic","Long",4,"Calibration, Devastating, Piercing"],["Tricobalt","Long",6,"Area, Calibration, Cumbersome"]];
-function buildWeapon(b, s){
-  const sc = s.scale || 1, wb = structBonus((s.systems || {}).weapons || 0);
-  if(b.kind === "energy"){ const e = ENERGY_T.find(x => x[0] === b.t) || ENERGY_T[7], m = MOUNT_T.find(x => x[0] === b.m) || MOUNT_T[1];
-    return {name: e[0] + " " + m[0], type: "Energy", range: m[1], damage: sc + m[2] + wb, qualities: [e[1], m[3]].filter(Boolean).join(", "), build: b}; }
-  if(b.kind === "torpedo"){ const t = TORP_T.find(x => x[0] === b.t) || TORP_T[4]; return {name: t[0] + " Torpedoes", type: "Torpedo", range: t[1], damage: t[2] + wb, qualities: t[3], build: b}; }
-  return {name: "Tractor Beam", type: "Tractor Beam", range: "", damage: 0, qualities: "Strength " + Math.max(1, sc - 1), build: {kind: "tractor"}};
-}
-// a book weapon keeps its printed damage, moved by any change to Scale (energy only) or to the Weapons bonus
-const wType = w => (w && w.type) || (/tractor/i.test((w && w.name) || "") ? "Tractor Beam" : /torpedo/i.test((w && w.name) || "") ? "Torpedo" : "Energy");
-function refitWeapon(w, o, n){
-  if(w.build) return buildWeapon(w.build, n);
-  if(!o) return w;
-  const dw = structBonus((n.systems || {}).weapons || 0) - structBonus((o.systems || {}).weapons || 0);
-  if(/energy/i.test(wType(w))) return Object.assign({}, w, {damage: (+w.damage || 0) + (n.scale - o.scale) + dw});
-  if(/torpedo/i.test(wType(w))) return Object.assign({}, w, {damage: (+w.damage || 0) + dw});
-  return w;
-}
-const wQual = w => String((w && w.qualities) || "").split(/\s*,\s*/).map(s => s.trim()).filter(Boolean);
-const hasQ = (qs, n) => qs.some(q => q.toLowerCase() === n.toLowerCase() || new RegExp("^" + n + " \\d+$", "i").test(q));
-const versOf = qs => { const q = qs.find(q => /^versatile \d+$/i.test(q)); return q ? +q.match(/\d+/)[0] : 0; };
-const qName = q => /^area or spread$/i.test(q) ? ["Area", "Spread"] : [q.replace(/\s*\d+$/, "")];
+// weapon tables, buildWeapon, refitWeapon, wType, hasQ, fireQuals and the spend maths are in rules.js
 function qualityNotes(qs){ const seen = [...new Set(qs.flatMap(qName))].filter(n => SHIPQ[n]); return seen.map(n => '<li><b>' + esc(n) + '</b>: ' + esc(SHIPQ[n]) + '</li>').join(""); }
-function fireQuals(w, salvo, aos){
-  const raw = wQual(w), choice = raw.some(q => /^area or spread$/i.test(q)) || salvo, qs = raw.filter(q => !/^area or spread$/i.test(q));
-  if(choice) qs.push(aos === "Spread" ? "Spread" : "Area");
-  return [...new Set(qs)];
-}
 const shipWeapons = c => list(c && c.weapons).filter(w => /energy|torpedo/i.test(wType(w)));
 const charById = id => state.chars.find(x => x.id === id);
-const dmgCost = qs => hasQ(qs, "Intense") || hasQ(qs, "Depleting") ? 1 : 2;
 
 // ---- the Fire dialog: weapon, target, options, then the roller here or the shooter's phone (Core p. 306)
 let fire = null;
@@ -183,11 +153,10 @@ function shipTurnUsed(c){ if(!c || !isShip(c) || c.side !== "gm") return; c.turn
 // ---- after the roll: Momentum spends and the hit (Core pp. 226, 228, 307 and 309). "shot" is the hit being worked on, from this screen's roller or a player's phone.
 let shot = null;
 function shipSpendCalc(){
-  const f = shot.f, mom = shot.mom || 0, v = versOf(f.qs), cost = dmgCost(f.qs), devCost = hasQ(f.qs, "Spread") ? 1 : 2;
+  const f = shot.f, mom = shot.mom || 0, v = versOf(f.qs), cost = dmgCost(f.qs), devCost = devCostOf(f.qs);
   const add = $("#xAdd") ? +$("#xAdd").value : 0, dev = $("#xDev") ? +$("#xDev").value : 0, per = $("#xPer") ? +$("#xPer").value : 0, cut = $("#xComp") ? +$("#xComp").value : 0;
   const area = [...document.querySelectorAll(".xArea:checked")].map(el => charById(el.value)).filter(Boolean);
-  const avail = mom + v, spent = add * cost + dev * devCost + area.length + per, left = avail - spent;
-  return {mom, v, cost, devCost, add, dev, per, cut, area, avail, spent, left, keep: Math.max(0, Math.min(mom, left)), total: Math.max(1, f.dmg + add - cut)};
+  return Object.assign({mom, v, cost, devCost, add, dev, per, cut, area}, spendTotals({dmg: f.dmg, mom, vers: v, cost, devCost, add, dev, per, cut, area: area.length}));
 }
 function shipHitBox(ok, mom, fail, comps){
   const f = shot && shot.f; if(!f) return "";

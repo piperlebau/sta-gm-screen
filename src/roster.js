@@ -1,11 +1,8 @@
 // ---- roster
 const KIND = {pc:"Player character", support:"Supporting character", minor:"Minor NPC", notable:"Notable NPC", major:"Major NPC", creature:"Creature", ship:"Starship"};
-const ATTR = ["control","fitness","presence","daring","insight","reason"], DEPT = ["command","engineering","medicine","conn","security","science"]; // the official sheet's order, read row by row
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const isCrew = c => c.kind === "pc" || c.kind === "support";
 const usesStress = c => isCrew(c) && c.stressMax > 0;
 const usesThreat = c => c.kind === "notable" || c.kind === "major";
-const list = v => (v || []).filter(Boolean);
 function statBlockHtml(o){
   const line = (label, arr) => list(arr).length ? '<p class="sb"><b>'+label+':</b> '+list(arr).map(esc).join(", ")+'</p>' : '';
   const grid = (keys, src, ex) => '<div class="grid6">'+keys.map(k => '<span>'+cap(k)+' <b>'+esc((src||{})[k] ?? 0)+((ex||{})[k]?' (+'+esc(ex[k])+')':'')+'</b></span>').join("")+'</div>';

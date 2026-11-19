@@ -1,0 +1,108 @@
+// ---- the rules maths, with no page state and no DOM: shared by the GM screen, the player page and the builder,
+// and tested in seconds by tools/rules_test.js. Page numbers are the Core Rulebook unless said otherwise.
+
+// ---- dice (pp. 255 to 257)
+// one d20: 0, 1 or 2 successes. A 1 is always 2; with a focus, so is anything at or under the department.
+function scoreDie(v, target, dept, focus){ return v <= target ? ((v === 1 || (focus && v <= dept)) ? 2 : 1) : 0; }
+// a whole roll: the assist die only counts when the main dice score at least one success
+function rollTally(o){
+  const comp = v => v >= 21 - (o.range || 1), dice = o.dice || [];
+  const lead = dice.reduce((a, v) => a + scoreDie(v, o.target, o.dept, o.focus), 0), aS = o.assist ? scoreDie(o.assist, o.at, o.ad, o.af !== false) : 0, total = lead + (lead > 0 ? aS : 0);
+  const comps = dice.filter(comp).length + (o.assist && comp(o.assist) ? 1 : 0), ok = total >= o.diff;
+  return {lead, aS, total, comps, ok, mom: ok ? total - o.diff : 0, comp};
+}
+
+// ---- starships (pp. 226 to 229 and 306 to 310)
+const isShip = c => c.kind === "ship";
+const structBonus = v => v >= 13 ? 4 : v >= 11 ? 3 : v >= 9 ? 2 : v >= 7 ? 1 : 0; // also the Weapons damage bonus
+const shipResistance = s => Math.ceil((s.scale || 1) / 2) + structBonus((s.systems || {}).structure || 0);
+const shipShields = s => ((s.systems || {}).structure || 0) + (s.scale || 0) + ((s.departments || {}).security || 0);
+const totalBreaches = c => SYS.reduce((a, k) => a + ((c.breaches || {})[k] || 0), 0);
+const SYSHIT = v => v === 1 ? "communications" : v === 2 ? "computers" : v <= 6 ? "engines" : v <= 9 ? "sensors" : v <= 17 ? "structure" : "weapons";
+// one hit on a ship. o = {dmg, res (extra Resistance), pierce, sys ("" rolls it), depleting, hy: {left} for High Yield}; rnd rolls the system.
+// Changes the ship; returns what happened in words. NPC ships always brace; a players' ship waits for the captain's choice.
+function shipHit(c, o, rnd){
+  rnd = rnd || d20; c.breaches = c.breaches || {};
+  const d = Math.max(1, o.dmg - (o.pierce ? 0 : c.resistance + Math.max(0, o.res || 0)));
+  let breaches = 0, shaken = 0; const before = c.shields, max = c.shieldsMax, out = [];
+  if(before === 0){ breaches = 1; out.push("Shields are down, so the hit is a breach."); }
+  else {
+    c.shields = Math.max(0, before - d);
+    if(before >= max / 2 && c.shields < max / 2) shaken++;
+    if(before >= max / 4 && c.shields < max / 4){ if(shaken) breaches++; else shaken++; }
+    if(c.shields === 0) breaches++;
+    out.push(d + " damage" + (o.pierce ? " (Piercing)" : " after Resistance") + ": shields " + before + " to " + c.shields + ".");
+  }
+  if(shaken && o.depleting){ shaken = 0; out.push("Depleting: not shaken."); }
+  if(shaken){
+    if(c.side === "gm"){ c.conds = [...new Set(list(c.conds).concat("brace"))]; out.push("Shaken. NPC ships always brace for impact: its next turn has no major action."); }
+    else { c.shakenPending = (c.shakenPending || 0) + shaken; out.push("Shaken: the captain picks a result, or rolls for it."); }
+  }
+  if(breaches && o.hy && o.hy.left){ breaches++; o.hy.left = false; out.push("High Yield adds a breach."); }
+  if(breaches){
+    const pick = o.sys || "", roll20 = rnd(), sys = pick || SYSHIT(roll20), was = totalBreaches(c) > c.scale;
+    c.breaches[sys] = (c.breaches[sys] || 0) + breaches;
+    out.push(breaches + (breaches === 1 ? " breach" : " breaches") + " to " + cap(sys) + (pick ? "" : " (rolled " + roll20 + ")") + ".");
+    if(c.breaches[sys] >= Math.ceil(c.scale / 2)) out.push(cap(sys) + " is destroyed: tasks it would assist fail automatically.");
+    if(was){ c.defeated = true; out.push("The ship was already at critical damage, so it is destroyed."); }
+    else if(totalBreaches(c) > c.scale) out.push("Critical damage: the ship can take no further actions." + (c.side === "gm" ? " You may rule an NPC ship destroyed at this point." : "") + (c.breaches.engines >= Math.ceil(c.scale / 2) ? " Engines are destroyed too: roll for a reactor breach each round." : ""));
+  }
+  if(!shaken && !breaches) out.push("No further effect.");
+  return {out, d, shaken, breaches};
+}
+
+// ---- starship weapons (pp. 226 to 229): energy type and mount, or torpedo type; damage gains the Weapons bonus
+const ENERGY_T = [["Antiproton Beam","High Yield"],["Disruptor","Intense"],["Electromagnetic","Dampening, Piercing"],["Free Electron Laser",""],["Graviton Beam","Devastating, Piercing"],["Phase Pulse","Versatile 1"],["Phased Polaron Beam","Intense, Piercing"],["Phaser","Versatile 2"],["Proton Beam","Persistent"],["Tetryon Beam","Depleting"]];
+const MOUNT_T = [["Cannons","Close",2,""],["Banks","Medium",1,""],["Arrays","Medium",0,"Area or Spread"],["Spinal Lance","Long",3,"Cumbersome"]];
+const TORP_T = [["Chroniton","Long",3,"Calibration, Slowing"],["Gravimetric","Long",5,"Calibration, Cumbersome, High Yield, Piercing"],["Neutronic","Long",4,"Calibration, Dampening"],["Nuclear","Medium",3,"Calibration, Intense"],["Photon","Long",3,"High Yield"],["Photonic","Long",2,"High Yield"],["Plasma","Long",5,"Calibration, Cumbersome, Persistent"],["Polaron","Long",3,"Calibration, Piercing"],["Positron","Long",5,"Calibration, Cumbersome, Dampening"],["Quantum","Long",4,"Calibration, High Yield, Intense"],["Spatial","Medium",2,""],["Tetryonic","Long",2,"Depleting, High Yield"],["Transphasic","Long",4,"Calibration, Devastating, Piercing"],["Tricobalt","Long",6,"Area, Calibration, Cumbersome"]];
+function buildWeapon(b, s){
+  const sc = s.scale || 1, wb = structBonus((s.systems || {}).weapons || 0);
+  if(b.kind === "energy"){ const e = ENERGY_T.find(x => x[0] === b.t) || ENERGY_T[7], m = MOUNT_T.find(x => x[0] === b.m) || MOUNT_T[1];
+    return {name: e[0] + " " + m[0], type: "Energy", range: m[1], damage: sc + m[2] + wb, qualities: [e[1], m[3]].filter(Boolean).join(", "), build: b}; }
+  if(b.kind === "torpedo"){ const t = TORP_T.find(x => x[0] === b.t) || TORP_T[4]; return {name: t[0] + " Torpedoes", type: "Torpedo", range: t[1], damage: t[2] + wb, qualities: t[3], build: b}; }
+  return {name: "Tractor Beam", type: "Tractor Beam", range: "", damage: 0, qualities: "Strength " + Math.max(1, sc - 1), build: {kind: "tractor"}};
+}
+// a weapon saved without a type gets one from its name
+const wType = w => (w && w.type) || (/tractor/i.test((w && w.name) || "") ? "Tractor Beam" : /torpedo/i.test((w && w.name) || "") ? "Torpedo" : "Energy");
+// a book weapon keeps its printed damage, moved by any change to Scale (energy only) or to the Weapons bonus
+function refitWeapon(w, o, n){
+  if(w.build) return buildWeapon(w.build, n);
+  if(!o) return w;
+  const dw = structBonus((n.systems || {}).weapons || 0) - structBonus((o.systems || {}).weapons || 0);
+  if(/energy/i.test(wType(w))) return Object.assign({}, w, {damage: (+w.damage || 0) + (n.scale - o.scale) + dw});
+  if(/torpedo/i.test(wType(w))) return Object.assign({}, w, {damage: (+w.damage || 0) + dw});
+  return w;
+}
+const wQual = w => String((w && w.qualities) || "").split(/\s*,\s*/).map(s => s.trim()).filter(Boolean);
+const hasQ = (qs, n) => qs.some(q => q.toLowerCase() === n.toLowerCase() || new RegExp("^" + n + " \\d+$", "i").test(q));
+const versOf = qs => { const q = qs.find(q => /^versatile \d+$/i.test(q)); return q ? +q.match(/\d+/)[0] : 0; };
+const qName = q => /^area or spread$/i.test(q) ? ["Area", "Spread"] : [q.replace(/\s*\d+$/, "")];
+// the qualities of one attack: "Area or Spread" (and a torpedo salvo) become the one the attacker chose
+function fireQuals(w, salvo, aos){
+  const raw = wQual(w), choice = raw.some(q => /^area or spread$/i.test(q)) || salvo, qs = raw.filter(q => !/^area or spread$/i.test(q));
+  if(choice) qs.push(aos === "Spread" ? "Spread" : "Area");
+  return [...new Set(qs)];
+}
+const dmgCost = qs => hasQ(qs, "Intense") || hasQ(qs, "Depleting") ? 1 : 2; // Momentum per extra point of damage
+const devCostOf = qs => hasQ(qs, "Spread") ? 1 : 2;                         // Momentum per Devastating Attack
+// spending a hit's Momentum: bonus Momentum (Versatile) goes first and can't be saved; damage is never below 1
+function spendTotals(o){
+  const mom = o.mom || 0, avail = mom + (o.vers || 0), spent = (o.add || 0) * o.cost + (o.dev || 0) * o.devCost + (o.area || 0) + (o.per || 0), left = avail - spent;
+  return {avail, spent, left, keep: Math.max(0, Math.min(mom, left)), total: Math.max(1, (o.dmg || 0) + (o.add || 0) - (o.cut || 0))};
+}
+
+// ---- campaign settings for the builder (the GM screen sets them; the builder and the GM's arrival check apply them)
+const inScope = (scope, s) => scope === "all" || (scope === "tng" && s.era === "tng") || (scope === "near" && s.era !== "other");
+function campSpeciesOk(camp, s){ const sp = camp && camp.species; if(!sp || !s) return true; return list(sp.plus).includes(s.name) || (inScope(sp.scope, s) && !list(sp.minus).includes(s.name)); }
+const campEnvOk = (camp, e) => !camp || !e || e.book !== "c24" || list(camp.homeworlds).includes(e.id);
+const campCareerOk = (camp, c) => !camp || !c || c.book !== "c24" || camp.vigilante !== false;
+// a historical career event (24th Century Campaign Guide p. 12): on in the campaign, already happened by its year, and the character old enough.
+// code: "ok", "off", "future" or "young"; at: the character's age at the event (its end, or the campaign year if sooner)
+function campEventStatus(camp, E, ageText){
+  if(!E || E.start == null || !camp) return {ok: true, show: true, code: "ok"};
+  if(camp.history === false) return {ok: false, show: false, code: "off", why: "your GM's campaign doesn't use historical events."};
+  if(camp.year && E.start > camp.year) return {ok: false, show: false, code: "future", why: "it hasn't happened yet in " + camp.year + "."};
+  const age = parseInt(ageText, 10); if(!camp.year || isNaN(age)) return {ok: true, show: true, code: "ok"};
+  const at = age - (camp.year - Math.min(E.end || E.start, camp.year)), min = camp.minAge || 18;
+  return at >= min ? {ok: true, show: true, code: "ok", at} : {ok: false, show: true, code: "young", at, why: (at < 0 ? "your character wasn't born yet" : "your character was " + at) + ", and your GM's campaign needs " + min + "."};
+}

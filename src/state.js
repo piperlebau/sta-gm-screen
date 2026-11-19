@@ -40,7 +40,6 @@ function save(noHist){
   if(dbDoc){ dbDirty = true; saveMode = "pending"; setSaveNote(); clearTimeout(dbTimer); dbTimer = setTimeout(flush, local ? 250 : 1200); }
 }
 const uid = () => "c" + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36);
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // pools
 function pools(){
   $("#pips").innerHTML = Array.from({length:6},(_,i) => '<span class="pip'+(i<state.momentum?' on':'')+'"></span>').join("") + '<span class="sr">'+state.momentum+' of 6</span>';
@@ -51,8 +50,6 @@ $("#mDown").onclick = () => { state.momentum = clamp(state.momentum-1,0,6); pool
 $("#tUp").onclick = () => { state.threat++; pools(); save(); };
 $("#tDown").onclick = () => { state.threat = Math.max(0, state.threat-1); pools(); save(); };
 // dialog helper
-const num = (id, d) => { const el = $("#"+id); const v = el ? parseInt(el.value, 10) : NaN; return isNaN(v) ? d : v; };
-const field = (id, label, val, min, max, step) => '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="number" inputmode="numeric" value="'+val+'" min="'+min+'" max="'+max+'" step="'+(step||1)+'">';
 let dlgDone = null;
 function openDlg(title, body, okLabel, onOk, onInput){
   $("#dlgTitle").textContent = title; $("#dlgBody").innerHTML = body; $("#dlgOk").textContent = okLabel; $("#dlgOk").hidden = !onOk; $("#dlgCancel").textContent = "Cancel"; dlgDone = onOk;

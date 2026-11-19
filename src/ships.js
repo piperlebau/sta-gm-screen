@@ -1,10 +1,4 @@
 // ---- starships
-const SYS = ["communications","computers","engines","sensors","structure","weapons"];
-const isShip = c => c.kind === "ship";
-const structBonus = v => v >= 13 ? 4 : v >= 11 ? 3 : v >= 9 ? 2 : v >= 7 ? 1 : 0;
-const shipResistance = s => Math.ceil((s.scale||1) / 2) + structBonus((s.systems||{}).structure || 0);
-const shipShields = s => ((s.systems||{}).structure || 0) + (s.scale||0) + ((s.departments||{}).security || 0);
-const totalBreaches = c => SYS.reduce((a, k) => a + ((c.breaches||{})[k] || 0), 0);
 function shipBlockHtml(o){
   const grid = (keys, src) => '<div class="grid6">'+keys.map(k => '<span>'+cap(k)+' <b>'+esc((src||{})[k] ?? 0)+'</b></span>').join("")+'</div>';
   return (list(o.traits).length ? '<p class="sb"><b>Traits:</b> '+o.traits.map(esc).join(", ")+'</p>' : '') +
@@ -44,7 +38,6 @@ function shipAction(c, a){
   else return false;
   save(); renderRoster(); return true;
 }
-const SYSHIT = v => v === 1 ? "communications" : v === 2 ? "computers" : v <= 6 ? "engines" : v <= 9 ? "sensors" : v <= 17 ? "structure" : "weapons";
 // shaken on a players' ship: the captain (or highest-ranking officer aboard) picks a result or rolls for it (Core pp. 308 to 309)
 const SHAKE_OPTS = [["brace", "Brace for impact", "the next turn taken aboard has no major action."], ["power", "Losing power", "Reserve Power is lost, and the next Regain Power task is +1 Difficulty."], ["casualty", "Casualties and minor damage", "the ship takes a complication."]];
 const SHIP_COND = {brace: "Braced: next turn has no major action", regain: "Next Regain Power +1 Difficulty"};
@@ -85,35 +78,7 @@ function damageDlg(c){
     });
   $("#dlgCancel").textContent = "Close";
 }
-// one hit on a ship (Core pp. 307 to 309). o = {dmg, res, pierce, sys ("" rolls it), depleting, hy: {left} for High Yield}
-function shipHit(c, o){
-  const d = Math.max(1, o.dmg - (o.pierce ? 0 : c.resistance + Math.max(0, o.res || 0)));
-  let breaches = 0, shaken = 0; const before = c.shields, max = c.shieldsMax, out = [];
-  if(before === 0){ breaches = 1; out.push("Shields are down, so the hit is a breach."); }
-  else {
-    c.shields = Math.max(0, before - d);
-    if(before >= max/2 && c.shields < max/2) shaken++;
-    if(before >= max/4 && c.shields < max/4){ if(shaken) breaches++; else shaken++; }
-    if(c.shields === 0) breaches++;
-    out.push(d + " damage" + (o.pierce ? " (Piercing)" : " after Resistance") + ": shields " + before + " to " + c.shields + ".");
-  }
-  if(shaken && o.depleting){ shaken = 0; out.push("Depleting: not shaken."); }
-  if(shaken){
-    if(c.side === "gm"){ c.conds = [...new Set(list(c.conds).concat("brace"))]; out.push("Shaken. NPC ships always brace for impact: its next turn has no major action."); }
-    else { c.shakenPending = (c.shakenPending || 0) + shaken; out.push("Shaken: the captain picks a result, or rolls for it."); }
-  }
-  if(breaches && o.hy && o.hy.left){ breaches++; o.hy.left = false; out.push("High Yield adds a breach."); }
-  if(breaches){
-    const pick = o.sys || "", roll20 = d20(), sys = pick || SYSHIT(roll20), was = totalBreaches(c) > c.scale;
-    c.breaches[sys] = (c.breaches[sys] || 0) + breaches;
-    out.push(breaches + (breaches === 1 ? " breach" : " breaches") + " to " + cap(sys) + (pick ? "" : " (rolled " + roll20 + ")") + ".");
-    if(c.breaches[sys] >= Math.ceil(c.scale/2)) out.push(cap(sys) + " is destroyed: tasks it would assist fail automatically.");
-    if(was){ c.defeated = true; out.push("The ship was already at critical damage, so it is destroyed."); }
-    else if(totalBreaches(c) > c.scale) out.push("Critical damage: the ship can take no further actions." + (c.side === "gm" ? " You may rule an NPC ship destroyed at this point." : "") + (c.breaches.engines >= Math.ceil(c.scale/2) ? " Engines are destroyed too: roll for a reactor breach each round." : ""));
-  }
-  if(!shaken && !breaches) out.push("No further effect.");
-  return {out, d, shaken, breaches};
-}
+// one hit on a ship: shipHit is in rules.js
 $("#dlgBody").addEventListener("click", ev => {
   const b = ev.target.closest("[data-d]"); if(!b || !dmgShip) return; const c = dmgShip;
   const r = shipHit(c, {dmg: num("sdDmg",1), res: num("sdRes",0), pierce: $("#sdPierce").checked, sys: $("#sdSys").value});

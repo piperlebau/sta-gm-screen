@@ -1,6 +1,4 @@
 // ---- dice roller and interpreter
-const d20 = () => { try { const a = new Uint32Array(1); let v; do { crypto.getRandomValues(a); v = a[0]; } while(v >= 4294967280); return v % 20 + 1; } catch(e) { return Math.floor(Math.random()*20) + 1; } };
-const BUY = [0, 1, 3, 6];
 let roll = null;
 function rollWho(){ const v = $("#rWho").value; return state.chars.find(c => c.id === v) || null; }
 function rollSide(){ const c = rollWho(); return c ? (isCrew(c) ? "crew" : "gm") : ($("#rWho").value === "other-gm" ? "gm" : "crew"); }
@@ -67,12 +65,9 @@ function rollInput(ev){
         attack: A ? {weapon: A.weapon.name, sev: +A.weapon.severity || 1, deadly: A.deadly, intense: /intense/i.test(A.weapon.qualities || ""), crew: s.side === "crew", target: T ? T.name : "the target"} : null,
         ship: roll.ship ? {weapon: roll.ship.weapon.name, dmg: roll.ship.dmg, cost: hasQ(roll.ship.qs, "Intense") || hasQ(roll.ship.qs, "Depleting") ? 1 : 2, vers: versOf(roll.ship.qs), target: (charById(roll.ship.targetId) || {name: "the target"}).name, extra: sx.text} : null}); } }
 }
-function scoreDie(v, target, dept, focus){ return v <= target ? ((v === 1 || (focus && v <= dept)) ? 2 : 1) : 0; }
 function rollShow(){
-  const s = roll.setup, comp = v => v >= 21 - s.range;
-  const lead = roll.dice.reduce((a, v) => a + scoreDie(v, s.target, s.dept, s.focus), 0);
-  const aS = roll.assist ? scoreDie(roll.assist, s.at, s.ad, s.af) : 0, total = lead + (lead > 0 ? aS : 0);
-  const comps = roll.dice.filter(comp).length + (roll.assist && comp(roll.assist) ? 1 : 0), ok = total >= s.diff, mom = ok ? total - s.diff : 0;
+  const s = roll.setup, T = rollTally({dice: roll.dice, target: s.target, dept: s.dept, focus: s.focus, assist: roll.assist, at: s.at, ad: s.ad, af: s.af, diff: s.diff, range: s.range});
+  const comp = T.comp, lead = T.lead, aS = T.aS, total = T.total, comps = T.comps, ok = T.ok, mom = T.mom;
   roll.mom = mom;
   { const who = rollWho(), name = who ? who.name : (s.side === "gm" ? "NPC" : "Crew member"), aname = $("#rAttr") && !$("#rPick").hidden ? cap($("#rAttr").value) + " + " + cap($("#rDept").value) + ", " : "";
     roll.logText = name + " rolled " + roll.dice.join(", ") + (roll.assist ? " with assist " + roll.assist : "") + (s.side === "crew" ? " (" + aname + "target " + s.target + ")" : "") + ": " + total + (total === 1 ? " success" : " successes") + " against Difficulty " + s.diff + ", " + (ok ? "success" + (mom ? ", " + mom + " Momentum" : "") : "failure") + (comps ? ", " + comps + (comps === 1 ? " complication" : " complications") : "") + "."; }

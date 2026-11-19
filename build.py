@@ -79,7 +79,7 @@ for t in C24.get("shipTalents") or []:
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "shipfire.js", "gen.js", "ask.js", "requests.js", "campaign.js", "push.js", "play.js", "guidetext.js", "guide.js", "charcode.js", "sheetview.js", "support.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "shipfire.js", "gen.js", "ask.js", "requests.js", "campaign.js", "push.js", "play.js", "guidetext.js", "guide.js", "charcode.js", "sheetview.js", "support.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
 app = "const C24_HOMEWORLDS = " + json.dumps([[e["id"], e["name"]] for e in C24.get("environments") or []]) + ";\n" + app
 html = (root / "src/template.html").read_text().replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
@@ -121,7 +121,7 @@ t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</tit
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
 t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask{display:none!important}\n.pool{padding-right:18px}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n#me .card{border-bottom:0}\n#main{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;overflow:visible!important}\n#top{position:static;padding-bottom:0}\n#mid{height:auto!important;margin:0}\n#scene{display:flex!important;margin:0}\n.srow[hidden]{display:none}\n.pSel{height:44px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;width:100%}\n.shBar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}\n.shBar i{display:block;height:100%;background:var(--sky)}\n@media (max-width:1100px){#side .panel{flex:none}#side .pbody{overflow:visible}body.rv #side{min-height:0}}\n</style>')
-t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", (root / "src/guidetext.js").read_text() + "\n" + (root / "src/terms.js").read_text() + "\n" + (root / "src/sheetview.js").read_text() + "\n" + (root / "src/charcode.js").read_text() + "\n" + (root / "src/player.js").read_text())
+t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", (root / "src/common.js").read_text() + "\n" + (root / "src/rules.js").read_text() + "\n" + (root / "src/guidetext.js").read_text() + "\n" + (root / "src/terms.js").read_text() + "\n" + (root / "src/sheetview.js").read_text() + "\n" + (root / "src/charcode.js").read_text() + "\n" + (root / "src/player.js").read_text())
 (loc / "player.html").write_text(t)
 print("local bundle:", len(pdata), "player entries;", len(t) // 1024, "KB player page")
 
@@ -145,6 +145,6 @@ b = (root / "src/builder.html").read_text()
 for k, v in [("/*LIFEPATH*/{}", jsstr(lp)), ("/*SPECIES*/[]", jsstr(sp)), ("/*TALENTS*/[]", jsstr(tal)), ('/*PDFLIB*/""', jsstr(lib)), ('/*PDFWORKER*/""', jsstr(wrk))]:
     assert b.count(k) == 1, k
     b = b.replace(k, v)
-b = b.replace("/*APP*/", (root / "src/builder.js").read_text().replace("</", "<\\/"))
+b = b.replace("/*APP*/", "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "lifepath.js", "builder.js"]).replace("</", "<\\/"))
 (root / "dist" / "builder.html").write_text(b); (loc / "builder.html").write_text(b)
 print("builder:", len(sp), "species,", len(tal), "talents;", len(b) // 1024, "KB")
