@@ -9,6 +9,18 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 LCARS frame and a readable Play mode (Claude Opus 5.5)
+- Owner reviewed a mockup (canvas "GM Screen: calmer Play mode") and asked for it to be built.
+- Frame: true black ground; the rail is a column of colour blocks joined by swept elbows to a bar along the top and a status bar along the bottom ("Saved on this computer. Players join at …"). Join code, Campaign and Files and backup are rail blocks instead of small links. On phones the frame bars are hidden.
+- Session clock at the top of the rail: time since the session started (restarts by itself after 16 hours, or tap it to restart), with the campaign year under it. Saved as state.sessionStart.
+- Top bar: Learn, Play and Guide are three buttons (the current one lit) instead of one button that cycled; Momentum, Threat and Roll sit together; buttons use the narrow LCARS font.
+- Roster cards: a coloured name bar (crew lilac, NPCs apricot, ships sky) with a PC, SUP, NPC or SHIP block; Stress, Determination, Personal Threat and Shields show a row of cells under the numbers; the first button is the lit one; "Call for a roll" is now "Ask to roll". In Play mode the roster spreads across the full width as a grid instead of a narrow column. Scene row labels are LCARS tabs. Checkboxes use the screen's colours.
+- Roll dialog: the target number is a large readout, and the Roll and Start over buttons stay in view at the bottom while the options scroll.
+- Fixed: in Play mode the scene section could be squeezed to the window height, cutting off the roster.
+- Tests changed: the three mode checks click Learn, Play or Guide and read aria-pressed, since the cycling button is gone.
+- Tested: rules, smoke, privacy, builder, ip and the full feature suite; screenshots at 1440, 1280 and a 390 phone.
+- Not done from the mockup: attribute and department as tap buttons in the roll dialog (still dropdowns), a separate "Turns this round" panel (the Turns row does that job), a "More" menu on cards (all buttons stay visible), and "On phone" tags on cards.
+
 ## 2026-11-19 Older screens build their markup with html`` (Claude Opus 5.5)
 - Changed: roster, roller, tracker, push list, support wizard, requests, ask, log, tags, join, terms, viewer, backup, play, attack, NPC generator, the player's phone page and the readable sheet (22 files) now build screen markup with html`` instead of "<b>" + esc(x) + "</b>" joins. 153 string-building expressions converted by a script that keeps the output the same: text that was escaped is escaped by html``; values that were inserted as is are wrapped in raw(...) (132 left, each one a spot to review), except numbers, ids and plain words. 19 spots that only ever hold plain text (stat lines, "Protection 2", "failure, 2 short.") are now escaped too. Renamed two locals that hid html and raw (player.js openDlg's parameter, a tags.js variable).
 - Fixed while checking: the script would have broken the support character's "Which one" picker (lost parentheses in (w === "attr" ? ATTR : DEPT).map); caught before it shipped.

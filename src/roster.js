@@ -30,9 +30,13 @@ function statBlockHtml(o) {
     }${list(o.special).length ? html`<h3>Special abilities</h3><ul>${o.special.map(s => html`<li><b>${s.name}</b>: ${s.text}</li>`)}</ul>` : ""}${list(o.escalation_options).length ? html`<h3>Escalation options (1 Threat each)</h3><ul>${o.escalation_options.map(s => html`<li>${s}</li>`)}</ul>` : ""}`;
 }
 function stepper(label, val, max, key) {
+  // a track of cells under the numbers when the maximum is small enough to count at a glance
+  const n = max != null && max > 0 && max <= 24 ? max : 0;
   return html`<div class="stp"><span>${label} <b>${val}${max != null ? " / " + max : ""}</b></span>
     <button class="sm" data-c="${key}-" aria-label="Lower ${label}">−</button>
-    <button class="sm" data-c="${key}+" aria-label="Raise ${label}">+</button></div>`;
+    <button class="sm" data-c="${key}+" aria-label="Raise ${label}">+</button></div>${
+      n ? html`<div class="segs s-${key}" aria-hidden="true">${Array.from({length: n}, (_, i) => html`<i${i < val ? raw(' class="on"') : ""}></i>`)}</div>` : ""
+    }`;
 }
 function openNpcPicker() {
   document.body.classList.remove("rv");
@@ -59,7 +63,7 @@ function groupCards(arr) {
     const alive = mates.filter(x => !x.defeated),
       lead = alive[0] || mates[0],
       base = lead.name.replace(/\s+\d+$/, "");
-    h += html`<div class="card grp${alive.length ? "" : " down"}" data-id="${lead.id}"><div class="cardTop">
+    h += html`<div class="card grp k-${lead.kind}${alive.length ? "" : " down"}" data-id="${lead.id}"><div class="cardTop">
       <button class="cname" data-c="open">${base} &times; ${mates.length}</button><span class="sub">
       ${KIND[lead.kind]}${lead.protection ? ", Protection " + lead.protection : ""}, ${alive.length} standing</span></div>
       <div class="ticks">${mates.map(x => {
@@ -74,12 +78,12 @@ function groupCards(arr) {
 function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
   const fat = usesStress(c) && c.stress >= c.stressMax;
-  return html`<div class="card${c.defeated ? " down" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
+  return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${c.protection ? ", Protection " + c.protection : ""}</span></div>
     ${usesStress(c) ? stepper("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? stepper("Determination", c.det, 3, "det") : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
     <div class="chips">${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${fat ? html`<span class="chip bad">Fatigued</span>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}) ×</button>`)}
     </div>${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
-    <div class="cardBtns">${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Call for a roll</button>` : ""}
+    <div class="cardBtns">${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Ask to roll</button>` : ""}
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button>
     <button class="btn" data-c="hit">Take a hit</button>
     ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}${c.defeated ? html`<button class="btn" data-c="revive">Back up</button>` : ""}
@@ -101,7 +105,7 @@ function renderRoster() {
     away.length
       ? html`<h3 class="rgroup">In other scenes</h3>${away.map(c => {
           const i = state.scenes.findIndex(x => x.id === c.sceneId);
-          return html`<div class="card away" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">${c.name}</button><span class="sub">${KIND[c.kind]}, in ${sceneLabel(state.scenes[i], i)}</span></div><div class="cardBtns"><button class="btn" data-c="here">Bring to this scene</button></div></div>`;
+          return html`<div class="card away k-${c.kind}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">${c.name}</button><span class="sub">${KIND[c.kind]}, in ${sceneLabel(state.scenes[i], i)}</span></div><div class="cardBtns"><button class="btn" data-c="here">Bring to this scene</button></div></div>`;
         })}`
       : ""
   }`;
@@ -782,7 +786,8 @@ function fitMid() {
     m.style.height = "";
     return;
   }
-  m.style.height = Math.max(420, innerHeight - 24 - $("#top").offsetHeight - $("#sceneBar").offsetHeight - 24) + "px";
+  // #main's height already leaves out the frame bars; take off its padding (26px), the top bar and the scene bar
+  m.style.height = Math.max(420, $("#main").clientHeight - 26 - $("#top").offsetHeight - $("#sceneBar").offsetHeight - 12) + "px";
 }
 addEventListener("resize", fitMid);
 if ("IntersectionObserver" in window && $("#scene"))

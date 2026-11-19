@@ -35,7 +35,7 @@ function shipCardHtml(c) {
   const crit = totalBreaches(c) > c.scale,
     used = Object.keys(c.sysUsed || {}),
     br = c.breaches || {};
-  return html`<div class="card${c.defeated ? " down" : ""}" data-id="${c.id}">
+  return html`<div class="card k-ship${c.defeated ? " down" : ""}" data-id="${c.id}">
     <div class="cardTop"><button class="cname" data-c="open">${c.name}</button>
     <span class="sub">${c.side === "gm" ? "NPC ship" : "Player ship"}, Scale ${c.scale}, Resistance ${c.resistance}</span></div>
     ${stepper("Shields", c.shields, c.shieldsMax, "sh")}

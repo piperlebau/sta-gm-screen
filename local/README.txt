@@ -32,7 +32,7 @@ Players
 Character builder
   - Players can open builder.html at the same address to build a Lifepath
     character, then bring it in with "Load my character".
-  - "Campaign settings" at the bottom left of the GM screen sets the year,
+  - "Campaign" in the left column of the GM screen sets the year,
     which species are allowed and which 24th Century Campaign Guide options
     are open. The builder at the table uses them by itself. For players
     building at home, copy the campaign code from the same window.
@@ -53,7 +53,7 @@ If players cannot connect
     Wi-Fi > your network > Network profile type).
   - Guest networks and some public Wi-Fi block devices from seeing each other.
     A phone hotspot works as a fallback: connect everyone to it.
-  - If the join code or address does not work, open "Show join code" and try
+  - If the join code or address does not work, open "Join code" (left column) and try
     the other addresses listed under it. When you find the one that works,
     put it in config.json, for example "joinAddress": "192.168.1.47", and
     restart. To find your Wi-Fi address yourself: Settings > Network >

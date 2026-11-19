@@ -6,7 +6,7 @@
 <title>STA 2e GM Screen</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600&family=Public+Sans:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#141C2E;--panel:#1D2740;--band:#253150;--line:#33405E;--ink:#E8ECF4;--dim:#AEB9CC;--apricot:#F2A65A;--sky:#7FC4EA;--lilac:#B9A5E8;--head:'Antonio','Arial Narrow',sans-serif}
+:root{--bg:#000;--panel:#1D2740;--band:#253150;--line:#33405E;--ink:#E8ECF4;--dim:#AEB9CC;--apricot:#F2A65A;--sky:#7FC4EA;--lilac:#B9A5E8;--head:'Antonio','Arial Narrow',sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.38 'Public Sans',system-ui,sans-serif}
@@ -176,8 +176,6 @@ dialog .trkBtns{margin-top:14px}
 .chip.bad{background:#5A2E22;color:#FFD3C4}
 .cardBtns{display:flex;gap:8px;flex-wrap:wrap}.cardBtns .btn{height:38px}
 .rosterBtn{display:none}
-#saveNote{padding:8px 4px 0;text-align:right}
-#bookSetup,#joinBtn,#campBtn{text-align:right;font-size:13px;padding:0 4px}
 .cpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));column-gap:10px}
 #cpList{margin:10px 0 4px;border-top:1px solid var(--line);padding-top:8px}
 #cpList summary{cursor:pointer;color:var(--sky);padding:6px 0;min-height:32px}
@@ -188,11 +186,10 @@ dialog .trkBtns{margin-top:14px}
 .joinUrl{font:500 28px var(--head);letter-spacing:.02em;margin:0}
 .bk{display:flex;align-items:center;gap:10px;padding:6px 0}.bk b{flex:1}
 #bkFiles{display:block;margin-top:8px;font-size:14px;color:var(--dim)}
-@media (max-width:760px){#saveNote,#bookSetup{flex:none;padding:0 8px;white-space:nowrap}}
 #sceneName{height:44px;width:min(260px,100%);border-radius:8px;border:2px solid var(--line);background:var(--bg);padding:0 12px}
 .srow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .srow[hidden]{display:none!important}
-.rl{width:52px;color:var(--dim);font-size:13px;flex:none}
+.rl{flex:none}
 #traits,#turns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #traitForm,#dirForm{display:flex;gap:8px}#traitIn,#dirIn{height:44px;width:170px;border-radius:22px;border:2px solid var(--line);background:var(--bg);padding:0 14px}
 .trait{display:inline-flex;align-items:center;background:var(--line);border-radius:22px;height:44px}
@@ -303,6 +300,84 @@ ol.guide li{margin:0 0 6px}
 .svTal{border-bottom:1px solid var(--line);padding:4px 0}.svTal summary{cursor:pointer;font-weight:600}.svTal p{margin:4px 0 6px;color:var(--dim)}.svAtk{margin:0;padding-left:18px}.svAtk li{margin:3px 0}.svNotes{white-space:pre-wrap;margin:0}
 .pStation{margin-top:12px}.pStation summary{cursor:pointer;color:var(--sky);padding:6px 0}
 @media (max-width:420px){.svGrid{gap:4px}.svCell{padding:5px 7px}.svCell b{font-size:19px}}
+/* LCARS frame: the rail's colour blocks join bars along the top and bottom of the screen with swept elbows */
+#app{grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0}
+#rail{grid-row:1/4;gap:4px}
+#rail h1{min-height:64px;margin:0;padding:10px 12px 6px;border-radius:44px 0 0 0;background:var(--lilac);color:#000;text-align:right;font:600 19px/1.1 var(--head);letter-spacing:.06em;text-transform:uppercase}
+#sessClock{border:0;background:var(--apricot);color:#000;display:flex;flex-direction:column;align-items:flex-end;padding:6px 12px 7px;font-family:var(--head);text-transform:uppercase;letter-spacing:.06em;line-height:1.1}
+#sessClock span{font-size:13px;font-weight:600}#sessClock b{font-size:32px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}
+.nav{border-radius:0;height:44px;padding:0 12px;font:600 18px var(--head);letter-spacing:.06em;text-transform:uppercase;color:#000}
+.railfill{background:#3B3561;opacity:1;border-radius:0}
+.util{border:0;min-height:44px;padding:0 12px;text-align:right;color:#000;font:600 16px var(--head);letter-spacing:.06em;text-transform:uppercase}
+#joinBtn{background:var(--apricot)}#campBtn{background:var(--lilac)}#bookSetup{background:var(--sky);min-height:64px;border-radius:0 0 0 44px;display:flex;align-items:flex-end;justify-content:flex-end;padding-bottom:10px}
+.lbar{display:flex;gap:4px;position:relative;grid-column:2}
+.lbar i{display:block}
+#frameTop{grid-row:1;height:16px}
+#frameTop i:nth-child(1){flex:3;background:var(--lilac)}#frameTop i:nth-child(2){flex:0 0 120px;background:var(--apricot)}#frameTop i:nth-child(3){flex:1;background:var(--lilac)}#frameTop i:nth-child(4){flex:0 0 36px;background:var(--sky);border-radius:0 8px 8px 0}
+#frameTop::after{content:"";position:absolute;left:0;top:100%;width:30px;height:30px;background:radial-gradient(circle at 100% 100%,transparent 29.5px,var(--lilac) 30px)}
+#frameBot{grid-row:3;min-height:22px;align-items:stretch}
+#frameBot::before{content:"";position:absolute;left:0;bottom:100%;width:30px;height:30px;background:radial-gradient(circle at 100% 0,transparent 29.5px,var(--sky) 30px)}
+#frameBot i{flex:0 0 48px;background:var(--sky)}#frameBot i:last-child{flex:1;border-radius:0 8px 8px 0}
+@media (max-height:820px) and (min-width:761px){.nav{height:38px;font-size:17px}#rail h1{min-height:52px}}
+#saveNote{display:flex;align-items:center;padding:0 12px;background:var(--apricot);color:#000;font:600 14px var(--head);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:75%}
+#saveNote:empty{display:none}
+#main{grid-column:2;grid-row:2;padding:0 0 12px 26px}
+#top{padding-top:14px}
+/* top bar: mode switch, and the pools and Roll kept together */
+.seg{display:flex;gap:4px}
+.segB{height:44px;border:0;padding:0 16px;background:var(--line);color:var(--ink);font:600 17px var(--head);letter-spacing:.04em}
+.segB:first-child{border-radius:22px 4px 4px 22px}.segB:last-child{border-radius:4px 22px 22px 4px}.segB:not(:first-child):not(:last-child){border-radius:4px}
+.segB[aria-pressed=true]{background:var(--lilac);color:#000}
+.pools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#rollBtn{height:48px;padding:0 30px;font:600 21px var(--head);letter-spacing:.06em}
+.btn{font-family:var(--head);font-size:17px;font-weight:600;letter-spacing:.03em}
+@media (max-width:760px){
+ #frameTop,#frameTop::after,#frameBot::before{display:none}
+ #frameBot{margin:12px 0}
+ #sessClock{flex:none;flex-direction:row;align-items:baseline;gap:6px;border-radius:22px;height:44px;padding:0 14px}#sessClock b{font-size:22px;margin:0}
+ .util{flex:none;border-radius:22px!important;min-height:44px!important;padding:0 16px!important}
+ .pools{display:contents}#rollBtn{order:1}.pool{order:2}
+ #main{padding:0}
+}
+/* roster cards: a coloured name bar (crew lilac, NPCs apricot, ships sky), tracks as cells, buttons as one joined row */
+:is(#roster,#roster2) .card{padding:10px 0 14px;gap:8px;border-bottom:0}
+:is(#roster,#roster2) .cardTop{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:4px}
+:is(#roster,#roster2) .cname{flex:1 1 0;min-width:0;min-height:38px;padding:0 14px;border-radius:19px 4px 4px 19px;background:var(--lilac);color:#000;font:600 19px var(--head);letter-spacing:.04em;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#roster,#roster2) .cardTop::after{content:"PC";display:flex;align-items:center;padding:0 12px;border-radius:4px 19px 19px 4px;background:var(--lilac);color:#000;font:600 15px var(--head);letter-spacing:.06em}
+:is(#roster,#roster2) .cardTop .sub{flex:1 0 100%;padding:2px 2px 0}
+:is(#roster,#roster2) .k-support .cardTop::after{content:"SUP"}
+:is(#roster,#roster2) .k-minor .cname,:is(#roster,#roster2) .k-minor .cardTop::after,:is(#roster,#roster2) .k-notable .cname,:is(#roster,#roster2) .k-notable .cardTop::after,:is(#roster,#roster2) .k-major .cname,:is(#roster,#roster2) .k-major .cardTop::after{background:var(--apricot)}
+:is(#roster,#roster2) .k-minor .cardTop::after,:is(#roster,#roster2) .k-notable .cardTop::after,:is(#roster,#roster2) .k-major .cardTop::after{content:"NPC"}
+:is(#roster,#roster2) .k-ship .cname,:is(#roster,#roster2) .k-ship .cardTop::after{background:var(--sky)}:is(#roster,#roster2) .k-ship .cardTop::after{content:"SHIP"}
+.stp b{font:600 20px var(--head);letter-spacing:.03em;margin-left:4px}
+.segs{display:flex;gap:3px;margin:-2px 0 2px}.segs i{flex:1;height:10px;border-radius:2px;background:#1A2236}
+.segs i.on{background:var(--sky)}.s-det i.on{background:var(--lilac)}.s-pt i.on{background:var(--apricot)}
+.chip{border-radius:4px}.chip.bad{background:var(--apricot);color:#000;font-weight:600}
+.cardBtns{gap:4px}.cardBtns .btn{height:40px;border-radius:4px;padding:0 14px}
+.cardBtns .btn:first-child{border-radius:20px 4px 4px 20px;background:var(--sky);color:#000}
+.cardBtns .btn:last-child{border-radius:4px 20px 20px 4px}.cardBtns .btn:only-child{border-radius:20px}
+.rgroup{grid-column:1/-1;font:600 16px var(--head);letter-spacing:.06em;text-transform:uppercase;padding:12px 0 2px}
+#scene{background:transparent}
+body.play #sceneGrid{grid-template-columns:minmax(0,1fr)}
+body.play #roster2{max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px;padding:0 4px}
+body.play #roster2 .empty{grid-column:1/-1}
+body.play #scene,body.play #mid,body.play #top{flex-shrink:0}
+:is(#roster,#roster2) .cname{order:0}:is(#roster,#roster2) .cardTop::after{order:1}:is(#roster,#roster2) .cardTop .sub{order:2}
+/* scene rows: labels as LCARS tabs */
+.rl{width:104px;min-height:32px;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;border-radius:16px 0 0 16px;background:var(--sky);color:#000;font:600 15px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.srow:nth-child(3n+2) .rl{background:var(--lilac)}.srow:nth-child(3n) .rl{background:var(--apricot)}
+/* checkboxes in the screen's colours */
+input[type=checkbox]{appearance:none;width:22px;height:22px;margin:0 8px 0 0;flex:none;border:2px solid var(--sky);border-radius:5px;background:transparent;display:inline-grid;place-content:center;vertical-align:middle;cursor:pointer}
+input[type=checkbox]:checked{background:var(--sky)}
+input[type=checkbox]:checked::after{content:"";width:10px;height:5px;border:solid #000;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
+input[type=checkbox]:disabled{opacity:.45;cursor:default}
+/* roll dialog: the target number as a readout, and Roll kept in view at the bottom while the options scroll */
+.rTgtRow{display:flex;align-items:stretch;gap:4px;margin:12px 0 4px}
+.rTgtL{display:flex;align-items:center;padding:0 12px;border-radius:16px 0 0 16px;background:var(--apricot);color:#000;font:600 15px var(--head);letter-spacing:.06em;text-transform:uppercase}
+#rTgt{display:flex;align-items:center;min-width:56px;justify-content:center;padding:0 12px;background:#1A2236;color:var(--apricot);font:600 32px var(--head)}
+#rCost{flex:1;margin:0;display:flex;align-items:center;padding:6px 12px;background:#0E1424;color:var(--ink);font-size:14px}
+#dlgBody .rBar{position:sticky;bottom:0;z-index:1;background:#0F1626;margin-top:10px;padding:10px 0 4px;border-top:1px solid var(--line)}
+#rGo{min-width:150px;height:48px;font-size:21px;letter-spacing:.06em}
 </style>
 </head>
 <body>
@@ -310,16 +385,19 @@ ol.guide li{margin:0 0 6px}
 <nav id="rail" aria-label="Sections">
 <h1>STA 2e GM Screen</h1>
 </nav>
+<div id="frameTop" class="lbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div id="main">
 <div id="top">
 <label class="sr" for="q">Search rules</label>
 <input id="q" type="search" placeholder="Search, or type a question and press Enter" autocomplete="off">
 <button class="btn" id="undoBtn" disabled title="Undo the last change (Ctrl+Z)">Undo</button>
 <button class="btn" id="askBtn">Ask</button>
-<button class="btn pri" id="rollBtn">Roll</button>
 <div class="grow"></div>
+<div class="pools">
 <div class="pool"><button type="button" class="plbl" id="mInfo" aria-label="Momentum: what it is and how to spend it">Momentum</button><span class="pips" id="pips" aria-live="polite"></span><button class="rnd" id="mDown" aria-label="Spend 1 Momentum">−</button><button class="rnd" id="mUp" aria-label="Add 1 Momentum">+</button></div>
 <div class="pool"><button type="button" class="plbl" id="tInfo" aria-label="Threat: what it is and how to spend it">Threat</button><span id="threatN" aria-live="polite">0</span><button class="rnd" id="tDown" aria-label="Spend 1 Threat">−</button><button class="rnd" id="tUp" aria-label="Add 1 Threat">+</button></div>
+<button class="btn pri" id="rollBtn">Roll</button>
+</div>
 </div>
 <div id="mid">
 <div id="content" tabindex="-1"><div id="cols"></div></div>
@@ -358,6 +436,7 @@ ol.guide li{margin:0 0 6px}
 </div>
 </section><!--/SCENE-->
 </div>
+<div id="frameBot" class="lbar"><i></i><i></i></div>
 </div>
 <dialog id="dlg"><form id="dlgForm"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div class="trkBtns"><button type="submit" class="btn pri" id="dlgOk">Save</button><button type="button" class="btn" id="dlgCancel">Cancel</button></div></form></dialog>
 <aside id="detail" aria-labelledby="dtitle">
@@ -486,10 +565,10 @@ SECTIONS.forEach(([s,label]) => { const b = document.createElement("button"); b.
 { const b = document.createElement("button"); b.className = "nav book"; b.dataset.s = "__book"; b.textContent = "Rulebook"; rail.appendChild(b); }
 { const b = document.createElement("button"); b.className = "nav rosterBtn"; b.dataset.s = "__roster"; b.textContent = "Roster, notes"; rail.appendChild(b); }
 const fill = document.createElement("div"); fill.className = "railfill"; fill.setAttribute("aria-hidden","true"); rail.appendChild(fill);
-{ const n = document.createElement("div"); n.id = "saveNote"; n.className = "sub"; rail.appendChild(n); }
-{ const b = document.createElement("button"); b.id = "joinBtn"; b.className = "lnk"; b.textContent = "Show join code"; b.hidden = true; rail.appendChild(b); }
-{ const b = document.createElement("button"); b.id = "campBtn"; b.className = "lnk"; b.textContent = "Campaign settings"; rail.appendChild(b); }
-{ const b = document.createElement("button"); b.id = "bookSetup"; b.className = "lnk"; b.textContent = "Rulebook files and backup"; rail.appendChild(b); }
+{ const n = document.createElement("span"); n.id = "saveNote"; $("#frameBot i").after(n); }
+{ const b = document.createElement("button"); b.id = "joinBtn"; b.className = "util"; b.textContent = "Join code"; b.hidden = true; rail.appendChild(b); }
+{ const b = document.createElement("button"); b.id = "campBtn"; b.className = "util"; b.textContent = "Campaign"; rail.appendChild(b); }
+{ const b = document.createElement("button"); b.id = "bookSetup"; b.className = "util"; b.textContent = "Files and backup"; rail.appendChild(b); }
 rail.addEventListener("click", ev => { const b = ev.target.closest(".nav"); if(!b) return;
   if(b.dataset.s === "__roster"){ const sr = document.getElementById("sRosterPanel"); if(sr){ sr.scrollIntoView({block: "start"}); return; } document.body.classList.toggle("rv"); return; }
   if(b.dataset.s === "__book"){ showPdf(null); return; }

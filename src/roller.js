@@ -46,7 +46,8 @@ function openRoll(c) {
       <option value="digital">Roll for me</option><option value="manual">I will type in what was rolled</option></select>
       <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
       <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}</div>
-      <p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns">
+      <div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b><p id="rCost" class="sub"></p></div></div>
+      <div id="rResult" aria-live="polite"></div><div class="trkBtns rBar">
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
       <button type="button" class="btn" data-r="new">Start over</button></div>`,
     null,
@@ -137,6 +138,7 @@ function rollInput(ev) {
   $("#rGo").hidden = roll.applied;
   $("#rForm").hidden = roll.applied;
   $("#rGo").disabled = need;
+  $("#rTgt").textContent = need ? "–" : s.target;
   if (need) {
     $("#rCost").textContent = "Choose an attribute and a department for " + c.name + " to roll.";
     return;

@@ -5,21 +5,26 @@ try {
   playMode = localStorage.getItem("sta.mode") === "play";
 } catch (e) {}
 const MODES = {
-  learn: ["Learn", "Rules first, with hints. Tap for Play mode."],
-  play: ["Play", "Scene first, hints hidden. Tap for Guide mode."],
-  guide: ["Guide", "Instructions instead of math, on every screen. Tap for Learn mode."]
+  learn: ["Learn", "Rules first, with hints"],
+  play: ["Play", "Scene first, hints hidden"],
+  guide: ["Guide", "Instructions instead of math, on every screen"]
 };
 const modeNow = () => (state.guide ? "guide" : playMode ? "play" : "learn");
 {
-  const b = document.createElement("button");
-  b.className = "btn";
-  b.id = "modeBtn";
-  b.type = "button";
-  $("#askBtn").after(b);
-  b.onclick = () => {
-    const next = {learn: "play", play: "guide", guide: "learn"}[modeNow()];
-    playMode = next === "play";
-    state.guide = next === "guide";
+  const g = document.createElement("div");
+  g.id = "modeSeg";
+  g.className = "seg";
+  g.setAttribute("role", "group");
+  g.setAttribute("aria-label", "Mode");
+  g.innerHTML = html`${Object.keys(MODES).map(
+    m => html`<button type="button" class="segB" data-mode="${m}" title="${MODES[m][1]}">${MODES[m][0]}</button>`
+  )}`;
+  $("#q").after(g);
+  g.onclick = ev => {
+    const b = ev.target.closest("[data-mode]");
+    if (!b || b.dataset.mode === modeNow()) return;
+    playMode = b.dataset.mode === "play";
+    state.guide = b.dataset.mode === "guide";
     save();
     try {
       localStorage.setItem("sta.mode", playMode ? "play" : "learn");
@@ -32,11 +37,7 @@ function applyMode() {
   const m = modeNow();
   document.body.classList.toggle("play", m === "play");
   document.body.classList.toggle("guide", m === "guide");
-  const b = $("#modeBtn");
-  b.textContent = MODES[m][0];
-  b.title = MODES[m][1];
-  b.setAttribute("aria-label", "Mode: " + MODES[m][0] + ". " + MODES[m][1]);
-  b.setAttribute("aria-pressed", String(m !== "learn"));
+  document.querySelectorAll("#modeSeg [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
   if (m === "play" && state.collapsed) {
     state.collapsed = false;
     save();
@@ -44,6 +45,35 @@ function applyMode() {
   }
   fitMid();
 }
+// Session clock: time since this session started, and the campaign year, at the top of the rail
+function sessionClock() {
+  let b = $("#sessClock");
+  if (!b) {
+    b = document.createElement("button");
+    b.type = "button";
+    b.id = "sessClock";
+    $("#rail h1").after(b);
+    b.onclick = () =>
+      openDlg(
+        "Session clock",
+        html`<p>It shows how long this session has been running. Restart it when a new session begins.</p>`,
+        "Restart the clock",
+        () => {
+          state.sessionStart = Date.now();
+          save();
+          sessionClock();
+        }
+      );
+  }
+  const min = Math.max(0, Math.floor((Date.now() - (state.sessionStart || Date.now())) / 60000)),
+    t = Math.floor(min / 60) + ":" + String(min % 60).padStart(2, "0"),
+    yr = state.campaign && state.campaign.year;
+  b.innerHTML = html`<span>Session</span><b>${t}</b><span>${yr ? "Year " + yr : "No year set"}</span>`;
+  b.setAttribute("aria-label", "Session time " + t + (yr ? ", campaign year " + yr : "") + ". Tap to restart the clock.");
+}
+if (!state.sessionStart || Date.now() - state.sessionStart > 16 * 3600000) state.sessionStart = Date.now();
+sessionClock();
+setInterval(sessionClock, 20000);
 applyMode();
 
 // Directives: the whole mission's, shown to players
@@ -362,6 +392,7 @@ function playerDet(a, c) {
     renderInit();
     renderSpend();
     renderHits();
-    if ($("#modeBtn") && $("#modeBtn").textContent !== MODES[modeNow()][0]) applyMode();
+    if (document.querySelector("#modeSeg [aria-pressed=true]") !== document.querySelector('#modeSeg [data-mode="' + modeNow() + '"]')) applyMode();
+    sessionClock();
   };
 }
