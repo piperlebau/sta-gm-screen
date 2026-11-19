@@ -29,6 +29,14 @@ Players
   - They cannot see NPC stat blocks, your notes, or other characters' sheets.
   - Their screen only updates while your GM screen is open in your browser.
 
+Character builder
+  - Players can open builder.html at the same address to build a Lifepath
+    character, then bring it in with "Load my character".
+  - "Campaign settings" at the bottom left of the GM screen sets the year,
+    which species are allowed and which 24th Century Campaign Guide options
+    are open. The builder at the table uses them by itself. For players
+    building at home, copy the campaign code from the same window.
+
 Your campaign
   - Saved in campaign.json in this folder. Copy that file to back it up.
   - If you used the Claude-hosted version before, that campaign does not move
