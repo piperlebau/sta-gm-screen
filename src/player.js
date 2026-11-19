@@ -110,7 +110,7 @@ function draw() {
   if (!pub) return;
   $("#pips").innerHTML =
     html`${raw(Array.from({length: 6}, (_, i) => html`<span class="pip${i < pub.momentum ? " on" : ""}"></span>`).join(""))}
-      <span class="sr">${pub.momentum} of 6</span>`;
+      <span class="sr">${pub.momentum} of 6</span><b class="pnum" aria-hidden="true">${pub.momentum}</b>`;
   $("#threatN").textContent = pub.threat;
   const sc = pub.scene;
   $("#pScene").textContent = sc ? (sc.name || "Unnamed scene") + ", round " + sc.round : "No scene yet";

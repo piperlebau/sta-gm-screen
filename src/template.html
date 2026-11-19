@@ -399,6 +399,21 @@ input[type=checkbox][hidden]{display:none}
  .srow:has(#tracks) #tracks{flex-basis:100%}
  #top{gap:8px}
 }
+/* phones: one tidy top bar. Momentum and Threat side by side as readouts, then search with Ask and Roll, then (GM) the mode switch and Undo */
+.pnum{display:none}
+@media (max-width:760px){
+ #top{padding:8px 0 10px;gap:8px}
+ .pool{order:0;flex:1 1 calc(50% - 4px);min-width:0;height:auto;min-height:58px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;align-items:center;column-gap:4px;row-gap:0;padding:6px 8px 6px 16px;border-radius:29px 6px 6px 29px}
+ .pools .pool:nth-child(2){border-radius:6px 29px 29px 6px}
+ .plbl{grid-column:1;grid-row:1;padding:0;text-align:left;text-decoration:none;color:var(--dim);font:600 13px var(--head);letter-spacing:.06em;text-transform:uppercase}
+ #pips,#threatN{grid-column:1;grid-row:2;line-height:1}
+ .pool .rnd{grid-row:1/3;width:38px;height:38px}
+ .pip{display:none}#pips .pnum{display:inline;font:600 28px var(--head);color:var(--sky)}#threatN{font:600 28px var(--head);color:var(--apricot);justify-self:start;text-align:left;min-width:0;margin:0}
+ #q{order:1;flex:1 1 0;width:auto;min-width:0}
+ #askBtn,#pAsk{order:2}
+ #rollBtn{order:3}
+ #modeSeg{order:4}#undoBtn{order:5;margin-left:auto}
+}
 </style>
 </head>
 <body>

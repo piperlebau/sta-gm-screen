@@ -9,6 +9,11 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Phone top bar rebuilt (Claude Opus 5.5)
+- Owner: "the top bar is just kinda a mess on mobile."
+- Changed on phones (760 px and narrower), GM and player pages: Momentum and Threat sit side by side as two halves of one readout, each a small label over a big number (Momentum shows its number instead of six pips), with − and + beside it on the GM screen. Below: the search box with Ask and Roll on the same row. The GM's Learn/Play/Guide switch and Undo get the last row. Wider screens are unchanged.
+- Tested: smoke, privacy, full feature suite; screenshots of both pages at 390 px.
+
 ## 2026-11-19 Phone fixes after the LCARS pass (Claude Opus 5.5)
 - Fixed: hidden checkboxes showed up as empty boxes (the new checkbox style overrode the hidden attribute), for example under the focus list in a player's roll.
 - Fixed: "Build with the Lifepath" on a player's phone was dark blue text on navy.

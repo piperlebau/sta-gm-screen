@@ -130,7 +130,7 @@ const uid = () => "c" + Date.now().toString(36) + Math.floor(Math.random() * 1e4
 function pools() {
   $("#pips").innerHTML =
     html`${raw(Array.from({length: 6}, (_, i) => html`<span class="pip${i < state.momentum ? " on" : ""}"></span>`).join(""))}
-      <span class="sr">${state.momentum} of 6</span>`;
+      <span class="sr">${state.momentum} of 6</span><b class="pnum" aria-hidden="true">${state.momentum}</b>`;
   $("#threatN").textContent = state.threat;
 }
 $("#mUp").onclick = () => {
