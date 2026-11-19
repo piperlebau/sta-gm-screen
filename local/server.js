@@ -69,7 +69,7 @@ function playerShip(chars, sc) {
   const mine = chars.filter(c => c && c.kind === "ship" && c.side !== "gm"), x = (sc && mine.find(c => c.sceneId === sc.id)) || mine[0];
   if (!x) return null;
   return {name: x.name, scale: x.scale, shields: x.shields, shieldsMax: x.shieldsMax, resistance: x.resistance, reserve: !!x.reserve, defeated: !!x.defeated,
-    breaches: x.breaches || {}, systems: x.systems || {}, departments: x.departments || {}, weapons: (x.weapons || []).map(w => ({name: w.name, range: w.range, damage: w.damage, qualities: w.qualities}))};
+    breaches: x.breaches || {}, conds: (Array.isArray(x.conds) ? x.conds : []).filter(k => k === "brace" || k === "regain"), shaken: +x.shakenPending || 0, systems: x.systems || {}, departments: x.departments || {}, weapons: (x.weapons || []).map(w => ({name: w.name, range: w.range, damage: w.damage, qualities: w.qualities}))};
 }
 function publicView(charId) {
   const s = state || {}, chars = s.chars || [], scenes = s.scenes || [];

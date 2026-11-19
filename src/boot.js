@@ -37,6 +37,7 @@ function applyAction(a){
   else if(a.t === "spend"){ playerSpend(a, c); return; }
   else if(a.t === "atkhit"){ playerAttackHit(a, c); return; }
   else if(a.t === "shotres"){ playerShot(a, c); return; }
+  else if(a.t === "shotspend"){ playerShotSpend(a, c); return; }
   else if(a.t === "oppres"){ playerOpp(a, c); return; }
   else if(a.t === "detspend"){ playerDet(a, c); return; }
   else if(a.t === "result"){ const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur(); addLog(String(a.text || ""), sc.id); return; }

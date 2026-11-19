@@ -1,0 +1,44 @@
+// ---- tap-to-explain words in notes and ship tags on the phone: short summaries in our own words, with the page for the full rule
+// [key, pattern (non-capturing groups only), title, explanation, page]
+const TERMS = [
+  ["casualty", /\bcasualties and minor damage\b/, "Casualties and minor damage", "One shaken result: the ship takes a complication, a problem the GM describes, like a fire on deck 5.", "Core p. 308"],
+  ["brace", /\bbrace for impact\b|\bbraced\b/, "Brace for impact", "One shaken result: the next turn taken aboard the ship has no major action.", "Core p. 308"],
+  ["power", /\blosing power\b/, "Losing power", "One shaken result: the ship loses its Reserve Power, and the next Regain Power task is 1 harder.", "Core p. 308"],
+  ["critical", /\bcritical damage\b/, "Critical damage", "More breaches than the ship's Scale. The ship can't act, and one more breach destroys it.", "Core p. 310"],
+  ["reserve", /\breserve power\b/, "Reserve Power", "Spare power the ship starts each scene with. Reroute Power, Regenerate Shields and Warp use it up; the Regain Power action gets it back.", "Core pp. 184 to 185"],
+  ["regain", /\bregain power\b/, "Regain Power", "A major action that gets the ship's Reserve Power back.", "Core p. 303"],
+  ["shaken", /\bshaken\b/, "Shaken", "Minor damage. It happens when the shields drop below half, and again below a quarter. The captain picks one result: Brace for impact, Losing power, or Casualties and minor damage.", "Core pp. 308 to 309"],
+  ["shields", /\bshields\b/, "Shields", "The ship's deflectors. Damage comes off them first. Below half and below a quarter the ship is shaken; at 0, every hit is a breach. A new scene starts them at maximum again.", "Core pp. 306 to 309"],
+  ["resistance", /\bresistance\b/, "Resistance", "Hull strength. It comes off every hit's damage, but a hit always does at least 1.", "Core p. 309"],
+  ["breach", /\bbreach(?:es)?\b/, "Breach", "Serious damage to one system. It makes tasks with that system harder, or impossible. A system with breaches equal to half the ship's Scale is destroyed.", "Core pp. 309 to 310"],
+  ["destroyed", /\bdestroyed\b/, "Destroyed", "A destroyed system can't help: any task it would assist fails. A destroyed ship is out of the fight.", "Core p. 310"],
+  ["piercing", /\bpiercing\b/, "Piercing", "The weapon ignores the target's Resistance.", "Core p. 226"],
+  ["persistent", /\bpersistent\b/, "Persistent", "The hit keeps burning: half the weapon's damage again at the end of each round, for 1 to 3 rounds.", "Core p. 226"],
+  ["devastating", /\bdevastating(?: attack)?\b/, "Devastating", "A Devastating Attack hits a second system for half the damage. Breaches from a Devastating weapon are harder to repair.", "Core pp. 226 and 307"],
+  ["highyield", /\bhigh yield\b/, "High Yield", "If the hit causes a breach, it causes one more.", "Core p. 226"],
+  ["depleting", /\bdepleting\b/, "Depleting", "The hit can't make the ship shaken.", "Core p. 226"],
+  ["dampening", /\bdampening\b/, "Dampening", "The hit drains the ship's Reserve Power.", "Core p. 226"],
+  ["jamming", /\bjamming\b/, "Jamming", "Until the round ends, tasks the ship's Comms or Sensors assist are 1 harder.", "Core p. 226"],
+  ["slowing", /\bslowing\b/, "Slowing", "Until the round ends, the crew can't Keep the Initiative.", "Core p. 226"],
+  ["complication", /\bcomplications?\b/, "Complication", "A problem from a roll of 20 (or another number in the complication range). The GM turns it into trouble, such as a new trait.", "Core p. 257"],
+  ["stress", /\bstress\b/, "Stress", "Strain your character can take. Marking Stress equal to a hit's severity lets you avoid an Injury.", "Core pp. 290 to 292"],
+  ["injury", /\binjur(?:y|ies)\b/, "Injury", "A wound. Taking one leaves your character Defeated.", "Core pp. 290 to 291"],
+  ["defeated", /\bdefeated\b/, "Defeated", "Down and unable to act for the rest of the scene, unless someone revives you.", "Core p. 291"],
+  ["deadly", /\bdeadly\b/, "Deadly", "An attack meant to kill. Defeated with a Deadly injury, your character dies at the end of the scene unless someone treats them.", "Core p. 291"],
+  ["stun", /\bstun(?:ned)?\b/, "Stun", "An attack meant to knock out. The injury fades soon after your character is no longer Defeated.", "Core p. 291"]
+];
+const TERM_RE = new RegExp(TERMS.map(t => "(" + t[1].source + ")").join("|"), "gi");
+// escape the text, then turn the first use of each known word into a button
+function termify(text){
+  const used = new Set();
+  return esc(text).replace(TERM_RE, (m, ...g) => { const i = g.findIndex((x, k) => k < TERMS.length && x !== undefined); if(i < 0) return m; const key = TERMS[i][0]; if(used.has(key)) return m; used.add(key);
+    return '<button type="button" class="term" data-term="' + key + '">' + m + '</button>'; });
+}
+function termTip(key){ const t = TERMS.find(x => x[0] === key); return t ? '<b>' + esc(t[2]) + '.</b> ' + esc(t[3]) + ' <span class="sub">' + esc(t[4]) + '.</span>' : ""; }
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-term]"); if(!b) return;
+  const box = b.closest("[data-tips]"), tip = box && box.querySelector(".termTip"); if(!tip) return;
+  const same = !tip.hidden && tip.dataset.key === b.dataset.term;
+  tip.hidden = same; tip.dataset.key = same ? "" : b.dataset.term; tip.innerHTML = same ? "" : termTip(b.dataset.term);
+  box.querySelectorAll("[data-term]").forEach(x => x.setAttribute("aria-expanded", String(!same && x === b)));
+});

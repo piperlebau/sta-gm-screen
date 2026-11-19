@@ -67,7 +67,10 @@ function shipHtml(s){
   const pct = s.shieldsMax ? Math.round(100 * s.shields / s.shieldsMax) : 0;
   return '<div class="card"><h3 class="rgroup" style="padding-left:0">Our ship</h3><div class="cardTop"><b style="font-size:17px">'+esc(s.name)+'</b><span class="sub">Scale '+esc(s.scale)+', Resistance '+esc(s.resistance)+'</span></div>' +
     '<div class="stp"><span>Shields <b>'+esc(s.shields)+' / '+esc(s.shieldsMax)+'</b></span></div><div class="shBar" role="img" aria-label="Shields '+pct+' percent"><i style="width:'+pct+'%"></i></div>' +
-    '<div class="chips"><span class="chip'+(s.reserve ? '' : ' bad')+'">Reserve Power: '+(s.reserve ? 'available' : 'used')+'</span>'+(s.defeated ? '<span class="chip bad">Destroyed</span>' : '')+br.map(k => '<span class="chip bad">'+cap(k)+' breach'+(s.breaches[k] > 1 ? ' '+s.breaches[k] : '')+'</span>').join("")+'</div>' +
+    '<div data-tips="1"><div class="chips"><button type="button" class="chip'+(s.reserve ? '' : ' bad')+'" data-term="reserve">Reserve Power: '+(s.reserve ? 'available' : 'used')+'</button>'+(s.defeated ? '<button type="button" class="chip bad" data-term="destroyed">Destroyed</button>' : '') +
+      br.map(k => '<button type="button" class="chip bad" data-term="breach">'+cap(k)+' breach'+(s.breaches[k] > 1 ? ' '+s.breaches[k] : '')+'</button>').join("") +
+      (s.shaken ? '<button type="button" class="chip bad" data-term="shaken">Shaken: the captain is choosing a result</button>' : '') +
+      list(s.conds).map(k => k === "brace" ? '<button type="button" class="chip bad" data-term="brace">Braced: next turn has no major action</button>' : k === "regain" ? '<button type="button" class="chip bad" data-term="regain">Next Regain Power +1 Difficulty</button>' : '').join("")+'</div><p class="termTip" hidden></p></div>' +
     '<h3 class="rgroup" style="padding-left:0">Systems</h3>'+grid(SYS, s.systems)+'<h3 class="rgroup" style="padding-left:0">Departments</h3>'+grid(DEPT, s.departments) +
     (list(s.weapons).length ? '<p class="sb"><b>Weapons:</b> '+s.weapons.map(w => esc(w.name)+(w.damage ? ' ('+esc(w.damage)+')' : '')).join(", ")+'</p>' : '') + '</div>';
 }
@@ -143,7 +146,7 @@ function showResult(){
   if(t.comps) h += '<p class="alert">'+t.comps+(t.comps === 1 ? " complication" : " complications")+'. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for '+(t.comps*2)+' Threat</button></p>';
   const sh = roll.call && roll.call.shot, op = roll.call && roll.call.opp;
   if(!t.ok && !op) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too. Core p. 259.</p>';
-  if(sh) h += t.ok ? '<div class="atkBox"><p><b>Hit.</b> '+esc(sh.weapon)+', damage '+sh.dmg+'. You have '+t.mom+' Momentum'+(sh.vers ? ', plus '+sh.vers+' from Versatile' : '')+'. Tell the GM how to spend it: +1 damage costs '+sh.cost+' each.</p><p class="sub">The GM applies the hit and saves what is left to the pool.</p></div>' : '<p class="alert">Miss.</p>';
+  if(sh) h += !t.ok ? '<p class="alert">Miss.</p>' : roll.hitSent ? '<p class="out">'+esc(roll.spendText || "Hit sent to the GM.")+'</p>' : shotSpendHtml(sh, t.mom);
   if(a){
     if(!t.ok) h += '<p class="alert">Miss.</p>';
     else if(roll.hitSent) h += '<p class="out">Hit sent to the GM.</p>';
@@ -156,8 +159,41 @@ function showResult(){
   if(roll.rerolling) h += '<div class="atkBox"><p><b>Moment of inspiration.</b> Tap the dice you want to re-roll.</p>' + (roll.detPaid ? '' : '<label for="rVal">Value or Directive you are drawing on</label><select id="rVal">'+list(c.values).concat((pub.directives || []).map(d => "Directive: " + d)).map(v => '<option>'+esc(v)+'</option>').join("")+'</select>') +
       (s.manual ? '<label for="rReDice">New numbers for those dice</label><input id="rReDice" type="text" inputmode="numeric" placeholder="7 12">' : '') + '<div class="trkBtns"><button type="button" class="btn pri" data-r="redo">Re-roll the chosen dice</button></div></div>';
   else if(!roll.rerolled && !roll.banked && !roll.hitSent && c.kind === "pc" && (c.det > 0 || detCredit) && (list(c.values).length || (pub.directives || []).length || detCredit)) h += '<p><button type="button" class="lnk" data-r="det">Spend Determination to re-roll some dice'+(detCredit ? " (already paid)" : "")+'</button></p>';
-  $("#rResult").innerHTML = h; paintSent();
+  $("#rResult").innerHTML = h; paintSent(); shotCalc();
 }
+// spending Momentum on a ship hit, on the phone (the GM applies it): extra damage, Devastating Attack, Persistent, Area (Core pp. 226 and 307)
+function shotSpendHtml(sh, mom){
+  const avail = mom + (sh.vers || 0), sel = (id, label, n, opt) => n < 1 ? "" : '<label for="'+id+'">'+label+'</label><select id="'+id+'">' + Array.from({length: n + 1}, (_, i) => '<option value="'+i+'">'+(i ? opt(i) : "None")+'</option>').join("") + '</select>';
+  return '<div class="atkBox shotBox"><p><b>Hit.</b> '+esc(sh.weapon)+', damage '+sh.dmg+'. You have '+mom+' Momentum'+(sh.vers ? ', plus '+sh.vers+' from Versatile that can\'t be saved' : '')+'. Choose how to spend it, then send it to the GM.</p>' +
+    (avail ? sel("pxAdd", "Extra damage, "+sh.cost+" Momentum a point", Math.floor(avail / sh.cost), i => "+"+i+" damage for "+i * sh.cost+" Momentum") +
+      sel("pxDev", "Devastating Attack: another system takes half damage", sh.dev === 1 ? Math.min(avail, sh.devMax || 5) : Math.min(1, Math.floor(avail / 2)), i => i+(i === 1 ? " extra system hit" : " extra system hits")+" for "+i * (sh.dev || 2)+" Momentum") +
+      (sh.per ? sel("pxPer", "Persistent: half damage again at the end of each round", Math.min(3, avail), i => i+(i === 1 ? " round" : " rounds")+" for "+i+" Momentum") : "") +
+      (list(sh.area).length ? '<p class="sub" style="margin:8px 0 0">Area: also hit ships in the same zone, 1 Momentum each</p>' + sh.area.map(x => '<label class="chk"><input class="pxArea" type="checkbox" value="'+esc(x.id)+'"> '+esc(x.name)+'</label>').join("") : "") : "") +
+    '<p class="sub" id="pxLeft"></p><div class="trkBtns"><button type="button" class="btn pri" data-r="shotsend">Send the hit to the GM</button></div></div>';
+}
+function shotPick(){
+  const sh = roll.call.shot, mom = roll.mom || 0, v = (id) => $("#" + id) ? +$("#" + id).value : 0, area = [...document.querySelectorAll(".pxArea:checked")].map(el => el.value);
+  const add = v("pxAdd"), dev = v("pxDev"), per = v("pxPer"), spent = add * sh.cost + dev * (sh.dev || 2) + per + area.length, left = mom + (sh.vers || 0) - spent;
+  return {add, dev, per, area, left, keep: Math.max(0, Math.min(mom, left)), dmg: sh.dmg + add};
+}
+function shotLine(x){
+  const names = x.area.map(id => ((roll.call.shot.area || []).find(a => a.id === id) || {}).name).filter(Boolean);
+  return [x.add ? "+" + x.add + " damage (" + x.dmg + " in all)" : "damage " + x.dmg, x.dev ? x.dev + (x.dev === 1 ? " extra system hit" : " extra system hits") : "", x.per ? "Persistent for " + x.per + (x.per === 1 ? " round" : " rounds") : "", names.length ? "Area: " + names.join(", ") : ""].filter(Boolean).join(", ");
+}
+function shotCalc(){
+  if(!$("#pxLeft") || !roll || !roll.call || !roll.call.shot) return;
+  const x = shotPick();
+  $("#pxLeft").textContent = x.left < 0 ? "That is " + (-x.left) + " Momentum more than you have." : "Damage " + x.dmg + ". " + (x.keep ? x.keep + " Momentum left over goes to the pool when the GM applies it." : "Nothing left over.");
+  $('[data-r="shotsend"]').disabled = x.left < 0;
+}
+$("#dlgBody").addEventListener("input", ev => { if(ev.target.closest(".shotBox")) shotCalc(); });
+$("#dlgBody").addEventListener("click", async ev => {
+  const b = ev.target.closest('[data-r="shotsend"]'); if(!b || !roll || !roll.call || !roll.call.shot) return;
+  const x = shotPick(); if(x.left < 0) return;
+  b.disabled = true;
+  if(await send({t: "shotspend", sid: roll.call.shot.sid, add: x.add, dev: x.dev, per: x.per, area: x.area})){ roll.hitSent = true; roll.spendText = "Sent to the GM: " + shotLine(x) + ". The GM applies the hit."; showResult(); }
+  else b.disabled = false;
+});
 function sendResult(verb){
   const t = tally(), s = roll.s, r = roll; r.sent = "wait"; paintSent();
   if(roll.call && roll.call.opp) send({t: "oppres", oid: roll.call.opp.oid, total: t.total});
@@ -314,6 +350,7 @@ function onPush(d){
   if(!d || !pub || !pub.me) return;
   if(d.kind === "call"){ if(roll && roll.applied === false && $("#dlg").open) $("#dlg").close(); openRoll(d); return; }
   if(d.kind === "note") return noteBar(d.text);
+  if(d.kind === "shotdone"){ if(roll && roll.call && roll.call.shot && roll.call.shot.sid === d.sid){ roll.hitSent = true; roll.spendText = "The GM applied your hit."; if($("#dlg").open) showResult(); } return noteBar(d.text || "The GM applied your hit."); }
   if(d.kind === "reroll"){ if($("#dlg").open && roll && roll.applied && roll.s){ roll.rerolling = true; roll.detPaid = true; roll.picked = []; showResult(); } else { detCredit = true; noteBar("Determination spent on a Moment of inspiration. After your next roll, tap \u201cSpend Determination to re-roll\u201d: it is already paid."); } return; }
   if(d.kind === "hitdone"){ if(hitShown === d.hid && $("#dlg").open) $("#dlg").close(); hitShown = ""; return; }
   if(d.kind === "hit"){
@@ -332,7 +369,7 @@ $("#dlgBody").addEventListener("click", async ev => {
 function noteBar(text){
   let n = $("#pNoteBar");
   if(!n){ n = document.createElement("div"); n.id = "pNoteBar"; n.setAttribute("role", "status"); $("#mePanel").before(n); }
-  n.innerHTML = '<span>'+esc(text)+'</span><button type="button" class="sm" aria-label="Dismiss">×</button>'; n.hidden = false;
+  n.innerHTML = '<div data-tips="1" style="flex:1"><span>'+termify(text)+'</span><p class="termTip" hidden></p></div><button type="button" class="sm" aria-label="Dismiss">×</button>'; n.hidden = false;
   n.querySelector("button").onclick = () => { n.hidden = true; };
 }
 // what the pools mean, for players

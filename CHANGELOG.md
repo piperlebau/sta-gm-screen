@@ -9,6 +9,14 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Phones choose ship-hit Momentum; tap-to-explain words (Claude Opus 5.5)
+- Owner: "knock those out" (the two items left from the starship playtest).
+- The phone chooses the Momentum spends for a ship hit (player.js shotSpendHtml): extra damage, Devastating Attack (repeatable at 1 with Spread), Persistent rounds, and Area targets (names of ships in the same zone, sent with the call; players already see NPC names in the turn order). A preview shows the damage and what goes to the pool; "Send the hit to the GM" sends {t: "shotspend"}. The GM's card chip reads "choosing spends", then "apply"; the hit box opens filled in with the player's choice ("T'Lir chose: +1 damage") and the GM taps Apply (they can still change it, or take damage off for complications). When applied, the phone is told ("The GM applied your hit", push kind "shotdone") and stops offering spends. Spends arriving after the GM applied are ignored; ship ids are checked.
+- Tap-to-explain (new src/terms.js, player page): words in the phone's notes (Shaken, Piercing, breach, shields, Reserve Power, Brace for impact, Persistent, complication, Stress, Deadly and so on, 25 terms) are tappable; the first use of each word in a note is underlined, and tapping shows a one-line explanation with the page underneath (tap again to hide). The "Our ship" tags do the same, and now include "Shaken: the captain is choosing a result" and the kept results (Braced, Next Regain Power +1 Difficulty), which the server's player view now carries (conds, shaken).
+- Wording is ours: overlap_check.py passes on the explanations (one shared 7-word run, "full at the start of each scene", was reworded).
+- Tested: python3 build.py data; feature_test.py FEATURES OK with 14 new or changed checks on the live server (spend box offered, chip while choosing, preview, sent summary, chip ready, hit box prefilled, applied with the player's Momentum, phone told; tappable words, explanation with page, swap, hide, ship tags including the pending choice); smoke, privacy, ip and builder suites pass. Screenshots of the phone spend box and an explained note checked at 390 px.
+- Test edits: the old "phone leaves the Momentum to the GM" and "hit waits on the card" checks now follow the new flow.
+
 ## 2026-11-19 Starship playtest fixes: captain's choice, turns, complications, phones at the helm and tactical (Claude Opus 5.5)
 - From the three-viewpoint starship playtest; owner said do items 1 to 7.
 - Fixed (roller.js): an NPC's complications are bought off by spending 2 Threat each (Core p. 326); the button used to add Threat. Players still add Threat.

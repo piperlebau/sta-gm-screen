@@ -143,7 +143,8 @@ $("#dlgBody").addEventListener("click", async ev => {
     b.disabled = true;
     const sent = await pushTo(P, {kind: "call", attr: "control", dept: "security", diff: f.diff, focus: "", what: "Fire " + f.w.name + " at " + f.T.name,
       assist: {name: f.c.name, at: ((f.c.systems || {}).weapons || 0) + ((f.c.departments || {}).security || 0), ad: (f.c.departments || {}).security || 0, sys: "weapons", sdept: "security"},
-      shot: {sid, weapon: f.w.name, dmg: f.dmg, target: f.T.name, cost: dmgCost(f.qs), vers: versOf(f.qs)}});
+      shot: {sid, weapon: f.w.name, dmg: f.dmg, target: f.T.name, cost: dmgCost(f.qs), vers: versOf(f.qs), dev: hasQ(f.qs, "Spread") ? 1 : 2, devMax: hasQ(f.qs, "Spread") ? 5 : 1, per: hasQ(f.qs, "Persistent"),
+        area: hasQ(f.qs, "Area") ? state.chars.filter(x => x.sceneId === f.T.sceneId && isShip(x) && x !== f.T && x !== f.c && !x.defeated).map(x => ({id: x.id, name: x.name})) : []}});
     b.disabled = false;
     if(!sent){ $("#fWarn").textContent = "Nobody has " + P.name + " open on a phone. Use Continue to the roll instead."; return; }
     const keep = Object.entries(state.shots || {}).filter(([, v]) => !v.shot.done).slice(-7);
@@ -245,6 +246,7 @@ $("#dlgBody").addEventListener("click", ev => {
     addLog(String(shot.logText || "").replace(/\.$/, "") + (shot.logText ? ", hitting " : "Hit ") + T.name + " with " + f.weapon.name + " for " + total + " damage. " + out.join(" "), A.sceneId, shot.logId || undefined);
   }
   f.done = true; f.hit = [...new Set(hitIds)]; f.html = '<div class="atkBox"><p class="alert">' + out.map(esc).join("<br>") + '</p></div>';
+  if(f.charId && f.sid){ const P = charById(f.charId); if(P) pushTo(P, {kind: "shotdone", sid: f.sid, text: "The GM applied your hit. " + out.join(" ")}); }
   save(); pools(); renderRoster(); if(shot.redraw) shot.redraw();
 });
 function shipNotify(ship, out){ if(ship.side !== "gm") state.chars.filter(x => x.kind === "pc" && x.sceneId === ship.sceneId).forEach(x => notifyChar(x, ship.name + " was hit. " + out.join(" "))); }
@@ -254,7 +256,7 @@ function shotChips(c){
   return Object.entries(state.shots || {}).filter(([, p]) => p.shot.shipId === c.id && !p.shot.done).map(([sid, p]) => {
     const T = charById(p.shot.targetId), tn = T ? T.name : "the target";
     return !p.res ? '<button class="chip" data-c="shotx-' + sid + '" aria-label="Stop waiting for ' + esc(p.shot.by) + '">Waiting for ' + esc(p.shot.by) + ' to fire ×</button>'
-      : p.res.ok ? '<button class="chip on" data-c="shot-' + sid + '">' + esc(p.shot.by) + ' hit ' + esc(tn) + ': apply</button>'
+      : p.res.ok ? '<button class="chip on" data-c="shot-' + sid + '">' + esc(p.shot.by) + ' hit ' + esc(tn) + (p.spend ? ': apply' : ': choosing spends') + '</button>'
       : '<button class="chip" data-c="shotx-' + sid + '" aria-label="Clear">' + esc(p.shot.by) + ' missed ' + esc(tn) + ' ×</button>';
   }).join("");
 }
@@ -262,14 +264,30 @@ function openShotDlg(sid){
   const p = (state.shots || {})[sid]; if(!p || !p.res) return;
   const f = p.shot, T = charById(f.targetId);
   shot = {f, mom: p.res.mom, comps: p.res.comps, logText: p.res.text, logId: null, redraw: () => openShotDlg(sid)};
-  openDlg(f.by + " fires " + f.weapon.name + " at " + (T ? T.name : "the target"), '<p class="sub">' + esc(p.res.text || "") + '</p>' + shipHitBox(p.res.ok, p.res.mom, 0, p.res.comps), null, null, null);
-  $("#dlgCancel").textContent = "Close"; shipBoxCalc();
+  const sp = !f.done && p.spend;
+  openDlg(f.by + " fires " + f.weapon.name + " at " + (T ? T.name : "the target"), '<p class="sub">' + esc(p.res.text || "") + '</p>' +
+    (sp ? '<p class="out">' + esc(f.by) + ' chose: ' + esc(spendLine(sp, f)) + '.</p>' : !f.done ? '<p class="sub">' + esc(f.by) + ' is still choosing how to spend the Momentum. You can wait, or set it here.</p>' : '') + shipHitBox(p.res.ok, p.res.mom, 0, p.res.comps), null, null, null);
+  $("#dlgCancel").textContent = "Close";
+  if(sp){ const set = (id, v) => { const el = $("#" + id); if(el && [...el.options].some(o => +o.value === v)) el.value = String(v); };
+    set("xAdd", sp.add); set("xDev", sp.dev); set("xPer", sp.per); document.querySelectorAll(".xArea").forEach(el => { el.checked = sp.area.includes(el.value); }); }
+  shipBoxCalc();
 }
 function playerShot(a, c){
   const p = (state.shots || {})[a.sid]; if(!p || !c || c.id !== p.shot.charId || p.shot.done) return;
   if(!p.paid && p.shot.threat){ state.threat += p.shot.threat; addLog(c.name + "'s torpedo " + (p.shot.salvo ? "salvo adds " : "adds ") + p.shot.threat + " Threat.", c.sceneId); }
   p.paid = true; p.res = {ok: !!a.ok, mom: clamp(parseInt(a.mom, 10) || 0, 0, 20), comps: clamp(parseInt(a.comps, 10) || 0, 0, 5), text: String(a.text || "").slice(0, 400)};
   save(); pools(); renderRoster();
+}
+function spendLine(sp, f){
+  const names = sp.area.map(id => (charById(id) || {}).name).filter(Boolean);
+  return [sp.add ? "+" + sp.add + " damage" : "no extra damage", sp.dev ? sp.dev + (sp.dev === 1 ? " extra system hit" : " extra system hits") : "", sp.per ? "Persistent for " + sp.per + (sp.per === 1 ? " round" : " rounds") : "", names.length ? "Area: " + names.join(", ") : ""].filter(Boolean).join(", ");
+}
+function playerShotSpend(a, c){
+  const p = (state.shots || {})[a.sid]; if(!p || !c || c.id !== p.shot.charId || p.shot.done || !p.res || !p.res.ok) return;
+  const n = v => clamp(parseInt(v, 10) || 0, 0, 20);
+  p.spend = {add: n(a.add), dev: n(a.dev), per: Math.min(3, n(a.per)), area: (Array.isArray(a.area) ? a.area : []).map(String).filter(id => { const x = charById(id); return x && isShip(x); }).slice(0, 6)};
+  addLog(c.name + " chose how to spend the Momentum on the hit: " + spendLine(p.spend, p.shot) + ".", c.sceneId);
+  save(); renderRoster();
 }
 function playerOpp(a, c){
   const n = clamp(parseInt(a.total, 10) || 0, 0, 20);
