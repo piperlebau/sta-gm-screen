@@ -9,6 +9,11 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Refactor step 3a: source formatted (Claude Opus 5.5)
+- Ran Prettier 3 (a developer-only tool; settings in .prettierrc.json: 140 columns, double quotes, no trailing commas) over src/*.js and tools/rules_test.js. No code changes: about 4,000 dense lines became 13,400; lines over 300 characters went from 161 to 15, and those are long text strings (AI prompts, help sentences) the formatter leaves whole.
+- The shipped pages grow a little (GM page 977 KB, was 936).
+- Tested: rules RULES OK; smoke, privacy, ip, builder and feature suites all pass unchanged.
+
 ## 2026-11-19 Refactor step 5: dead code removed; handoff updated (Claude Opus 5.5)
 - Deleted src/template_built.html (an unused copy of the template from the baseline) and two unused functions: renderSearchTail (template.html) and genPick (npcgen.js). A scan of every top-level function and constant across src found no others.
 - HANDOFF: the new shared files (common.js, rules.js, lifepath.js, terms.js) in the layout table; rules_test.js first in the test list; new rules maths belongs in rules.js with a check.

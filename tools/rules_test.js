@@ -1,13 +1,34 @@
 // Fast tests for the rules maths (src/common.js, src/rules.js, src/lifepath.js). No browser.
 // Run after build.py: node tools/rules_test.js   (must print RULES OK). The builder's data is read from dist/builder.html, so the test checks what ships.
-const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, "..");
-const ctx = {crypto: globalThis.crypto, console, btoa, atob, document: {addEventListener(){}}, esc: s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]))};
+const fs = require("fs"),
+  path = require("path"),
+  vm = require("vm"),
+  root = path.join(__dirname, "..");
+const ctx = {
+  crypto: globalThis.crypto,
+  console,
+  btoa,
+  atob,
+  document: {addEventListener() {}},
+  esc: s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c])
+};
 vm.createContext(ctx);
-const expose = "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath});";
-vm.runInContext(["common.js", "rules.js", "lifepath.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose, ctx);
+const expose =
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath});";
+vm.runInContext(
+  ["common.js", "rules.js", "lifepath.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
+  ctx
+);
 const R = ctx;
-let fails = 0, n = 0;
-const check = (name, ok, info) => { n++; if(!ok){ fails++; console.log("FAIL " + name + (info === undefined ? "" : "  " + JSON.stringify(info))); } };
+let fails = 0,
+  n = 0;
+const check = (name, ok, info) => {
+  n++;
+  if (!ok) {
+    fails++;
+    console.log("FAIL " + name + (info === undefined ? "" : "  " + JSON.stringify(info)));
+  }
+};
 const eq = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), {got, want});
 
 // ---- dice
@@ -24,60 +45,154 @@ t = R.rollTally({dice: [19, 3], target: 11, dept: 2, focus: false, diff: 1, rang
 eq("complication range 2 counts a 19", t.comps, 1);
 eq("Momentum is successes over the Difficulty", R.rollTally({dice: [1, 1, 5], target: 10, dept: 2, focus: false, diff: 2}).mom, 3);
 eq("buying dice costs 1, then 2 more, then 3 more", R.BUY, [0, 1, 3, 6]);
-let lo = 20, hi = 1; for(let i = 0; i < 2000; i++){ const v = R.d20(); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+let lo = 20,
+  hi = 1;
+for (let i = 0; i < 2000; i++) {
+  const v = R.d20();
+  lo = Math.min(lo, v);
+  hi = Math.max(hi, v);
+}
 eq("d20 rolls 1 to 20", [lo, hi], [1, 20]);
 
 // ---- ships: the formulas against every book ship
 eq("Weapons and Structure bonus table", [6, 7, 8, 9, 10, 11, 12, 13, 14].map(R.structBonus), [0, 1, 1, 2, 2, 3, 3, 4, 4]);
 const BOOK = JSON.parse(fs.readFileSync(path.join(root, "data/ships.json"), "utf8"));
-for(const s of BOOK){
+for (const s of BOOK) {
   eq(s.name + ": shields = Structure + Scale + Security", R.shipShields(s), s.shields);
   eq(s.name + ": Resistance = half Scale, rounded up, + Structure bonus", R.shipResistance(s), s.resistance);
-  for(const w of s.weapons){
-    if(/tractor/i.test(w.type)){ eq(s.name + " " + w.name + ": tractor Strength is Scale - 1", w.qualities, "Strength " + (s.scale - 1)); continue; }
-    const torp = /torpedo/i.test(w.type), tt = torp ? R.TORP_T.find(x => w.name.startsWith(x[0])) : null;
-    const et = torp ? null : R.ENERGY_T.slice().sort((a, b) => b[0].length - a[0].length).find(x => w.name.replace(/ Beam/, "").startsWith(x[0].replace(/ Beam/, ""))), mt = torp ? null : R.MOUNT_T.find(x => new RegExp(x[0].replace(/s$/, ""), "i").test(w.name));
+  for (const w of s.weapons) {
+    if (/tractor/i.test(w.type)) {
+      eq(s.name + " " + w.name + ": tractor Strength is Scale - 1", w.qualities, "Strength " + (s.scale - 1));
+      continue;
+    }
+    const torp = /torpedo/i.test(w.type),
+      tt = torp ? R.TORP_T.find(x => w.name.startsWith(x[0])) : null;
+    const et = torp
+        ? null
+        : R.ENERGY_T.slice()
+            .sort((a, b) => b[0].length - a[0].length)
+            .find(x => w.name.replace(/ Beam/, "").startsWith(x[0].replace(/ Beam/, ""))),
+      mt = torp ? null : R.MOUNT_T.find(x => new RegExp(x[0].replace(/s$/, ""), "i").test(w.name));
     check(s.name + " " + w.name + ": found in the weapon tables", torp ? !!tt : !!(et && mt), w.name);
-    if(torp && tt) eq(s.name + " " + w.name + ": damage = torpedo + Weapons bonus", w.damage, tt[2] + R.structBonus(s.systems.weapons));
-    if(!torp && et && mt) eq(s.name + " " + w.name + ": damage = Scale + mount + Weapons bonus", w.damage, s.scale + mt[2] + R.structBonus(s.systems.weapons));
+    if (torp && tt) eq(s.name + " " + w.name + ": damage = torpedo + Weapons bonus", w.damage, tt[2] + R.structBonus(s.systems.weapons));
+    if (!torp && et && mt)
+      eq(s.name + " " + w.name + ": damage = Scale + mount + Weapons bonus", w.damage, s.scale + mt[2] + R.structBonus(s.systems.weapons));
   }
 }
-const ship = (o) => Object.assign({kind: "ship", side: "crew", scale: 4, resistance: 3, shields: 14, shieldsMax: 14, breaches: {}, reserve: true}, o);
-const rolls = (...v) => () => v.shift();
-let c = ship(), r = R.shipHit(c, {dmg: 6});
+const ship = o =>
+  Object.assign({kind: "ship", side: "crew", scale: 4, resistance: 3, shields: 14, shieldsMax: 14, breaches: {}, reserve: true}, o);
+const rolls =
+  (...v) =>
+  () =>
+    v.shift();
+let c = ship(),
+  r = R.shipHit(c, {dmg: 6});
 eq("hit: damage less Resistance comes off the shields", [r.d, c.shields, r.shaken, r.breaches], [3, 11, 0, 0]);
-c = ship(); r = R.shipHit(c, {dmg: 2}); eq("hit: never below 1", [r.d, c.shields], [1, 13]);
-c = ship(); r = R.shipHit(c, {dmg: 8, pierce: true}); eq("hit: Piercing ignores Resistance", [r.d, c.shields], [8, 6]);
-c = ship(); r = R.shipHit(c, {dmg: 8, res: 2}); eq("hit: modulated shields add Resistance", r.d, 3);
-c = ship(); r = R.shipHit(c, {dmg: 10}); eq("hit: exactly half is not below half", [c.shields, r.shaken, r.breaches, c.shakenPending], [7, 0, 0, undefined]);
-c = ship({shields: 8}); r = R.shipHit(c, {dmg: 5}); eq("hit: crossing half shakes the players' ship (choice pending)", [c.shields, r.shaken, c.shakenPending], [6, 1, 1]);
-c = ship({side: "gm", shields: 8}); r = R.shipHit(c, {dmg: 5}); eq("hit: an NPC ship braces instead", [r.shaken, c.conds], [1, ["brace"]]);
-c = ship(); r = R.shipHit(c, {dmg: 14}, rolls(12)); eq("hit: crossing half and a quarter at once is shaken plus a breach", [c.shields, r.shaken, r.breaches, c.breaches], [3, 1, 1, {structure: 1}]);
-c = ship({shields: 4}); r = R.shipHit(c, {dmg: 10}, rolls(4)); eq("hit: reaching 0 is a breach (and crossing a quarter shakes)", [c.shields, r.shaken, r.breaches, c.breaches], [0, 1, 1, {engines: 1}]);
-c = ship({shields: 0}); r = R.shipHit(c, {dmg: 4}, rolls(19)); eq("hit: shields already down is a breach", [c.shields, r.breaches, c.breaches], [0, 1, {weapons: 1}]);
-c = ship({shields: 8}); r = R.shipHit(c, {dmg: 5, depleting: true}); eq("hit: Depleting never shakes", [r.shaken, c.shakenPending], [0, undefined]);
-const hy = {left: true}; c = ship({shields: 0}); R.shipHit(c, {dmg: 4, hy}, rolls(12)); R.shipHit(c, {dmg: 4, hy}, rolls(12));
+c = ship();
+r = R.shipHit(c, {dmg: 2});
+eq("hit: never below 1", [r.d, c.shields], [1, 13]);
+c = ship();
+r = R.shipHit(c, {dmg: 8, pierce: true});
+eq("hit: Piercing ignores Resistance", [r.d, c.shields], [8, 6]);
+c = ship();
+r = R.shipHit(c, {dmg: 8, res: 2});
+eq("hit: modulated shields add Resistance", r.d, 3);
+c = ship();
+r = R.shipHit(c, {dmg: 10});
+eq("hit: exactly half is not below half", [c.shields, r.shaken, r.breaches, c.shakenPending], [7, 0, 0, undefined]);
+c = ship({shields: 8});
+r = R.shipHit(c, {dmg: 5});
+eq("hit: crossing half shakes the players' ship (choice pending)", [c.shields, r.shaken, c.shakenPending], [6, 1, 1]);
+c = ship({side: "gm", shields: 8});
+r = R.shipHit(c, {dmg: 5});
+eq("hit: an NPC ship braces instead", [r.shaken, c.conds], [1, ["brace"]]);
+c = ship();
+r = R.shipHit(c, {dmg: 14}, rolls(12));
+eq(
+  "hit: crossing half and a quarter at once is shaken plus a breach",
+  [c.shields, r.shaken, r.breaches, c.breaches],
+  [3, 1, 1, {structure: 1}]
+);
+c = ship({shields: 4});
+r = R.shipHit(c, {dmg: 10}, rolls(4));
+eq("hit: reaching 0 is a breach (and crossing a quarter shakes)", [c.shields, r.shaken, r.breaches, c.breaches], [0, 1, 1, {engines: 1}]);
+c = ship({shields: 0});
+r = R.shipHit(c, {dmg: 4}, rolls(19));
+eq("hit: shields already down is a breach", [c.shields, r.breaches, c.breaches], [0, 1, {weapons: 1}]);
+c = ship({shields: 8});
+r = R.shipHit(c, {dmg: 5, depleting: true});
+eq("hit: Depleting never shakes", [r.shaken, c.shakenPending], [0, undefined]);
+const hy = {left: true};
+c = ship({shields: 0});
+R.shipHit(c, {dmg: 4, hy}, rolls(12));
+R.shipHit(c, {dmg: 4, hy}, rolls(12));
 eq("hit: High Yield adds one breach, once per attack", c.breaches, {structure: 3});
-c = ship({shields: 0}); r = R.shipHit(c, {dmg: 4, sys: "sensors"}); eq("hit: Targeting Solution picks the system", c.breaches, {sensors: 1});
-c = ship({shields: 0, breaches: {sensors: 1}}); r = R.shipHit(c, {dmg: 4, sys: "sensors"}); check("hit: breaches equal to half the Scale destroy a system", r.out.join(" ").includes("Sensors is destroyed"));
-c = ship({shields: 0, breaches: {sensors: 2, engines: 2}}); r = R.shipHit(c, {dmg: 4, sys: "weapons"}); check("hit: more breaches than the Scale is critical damage", r.out.join(" ").includes("Critical damage") && !c.defeated);
-r = R.shipHit(c, {dmg: 4, sys: "weapons"}); check("hit: one more breach after critical damage destroys the ship", c.defeated === true);
-eq("system hit table", [1, 2, 3, 6, 7, 9, 10, 17, 18, 20].map(R.SYSHIT), ["communications", "computers", "engines", "engines", "sensors", "sensors", "structure", "structure", "weapons", "weapons"]);
+c = ship({shields: 0});
+r = R.shipHit(c, {dmg: 4, sys: "sensors"});
+eq("hit: Targeting Solution picks the system", c.breaches, {sensors: 1});
+c = ship({shields: 0, breaches: {sensors: 1}});
+r = R.shipHit(c, {dmg: 4, sys: "sensors"});
+check("hit: breaches equal to half the Scale destroy a system", r.out.join(" ").includes("Sensors is destroyed"));
+c = ship({shields: 0, breaches: {sensors: 2, engines: 2}});
+r = R.shipHit(c, {dmg: 4, sys: "weapons"});
+check("hit: more breaches than the Scale is critical damage", r.out.join(" ").includes("Critical damage") && !c.defeated);
+r = R.shipHit(c, {dmg: 4, sys: "weapons"});
+check("hit: one more breach after critical damage destroys the ship", c.defeated === true);
+eq("system hit table", [1, 2, 3, 6, 7, 9, 10, 17, 18, 20].map(R.SYSHIT), [
+  "communications",
+  "computers",
+  "engines",
+  "engines",
+  "sensors",
+  "sensors",
+  "structure",
+  "structure",
+  "weapons",
+  "weapons"
+]);
 
 // ---- weapons and spends
 const S49 = {scale: 4, systems: {weapons: 9}};
 let w = R.buildWeapon({kind: "energy", t: "Phaser", m: "Arrays"}, S49);
-eq("built phaser arrays at Scale 4, Weapons 9", [w.name, w.range, w.damage, w.qualities], ["Phaser Arrays", "Medium", 6, "Versatile 2, Area or Spread"]);
-eq("built spinal lance", [R.buildWeapon({kind: "energy", t: "Disruptor", m: "Spinal Lance"}, S49).damage, R.buildWeapon({kind: "energy", t: "Disruptor", m: "Spinal Lance"}, S49).qualities], [9, "Intense, Cumbersome"]);
-eq("built photon torpedoes", [R.buildWeapon({kind: "torpedo", t: "Photon"}, S49).damage, R.buildWeapon({kind: "torpedo", t: "Photon"}, S49).range], [5, "Long"]);
+eq(
+  "built phaser arrays at Scale 4, Weapons 9",
+  [w.name, w.range, w.damage, w.qualities],
+  ["Phaser Arrays", "Medium", 6, "Versatile 2, Area or Spread"]
+);
+eq(
+  "built spinal lance",
+  [
+    R.buildWeapon({kind: "energy", t: "Disruptor", m: "Spinal Lance"}, S49).damage,
+    R.buildWeapon({kind: "energy", t: "Disruptor", m: "Spinal Lance"}, S49).qualities
+  ],
+  [9, "Intense, Cumbersome"]
+);
+eq(
+  "built photon torpedoes",
+  [R.buildWeapon({kind: "torpedo", t: "Photon"}, S49).damage, R.buildWeapon({kind: "torpedo", t: "Photon"}, S49).range],
+  [5, "Long"]
+);
 eq("built tractor beam", R.buildWeapon({kind: "tractor"}, S49).qualities, "Strength 3");
-const bookPhaser = {name: "Phaser Banks", type: "Energy", damage: 6}, bookTorp = {name: "Photon Torpedoes", type: "Torpedo", damage: 4};
-const o = {scale: 4, systems: {weapons: 7}}, nw = {scale: 5, systems: {weapons: 11}};
+const bookPhaser = {name: "Phaser Banks", type: "Energy", damage: 6},
+  bookTorp = {name: "Photon Torpedoes", type: "Torpedo", damage: 4};
+const o = {scale: 4, systems: {weapons: 7}},
+  nw = {scale: 5, systems: {weapons: 11}};
 eq("refit: energy moves with Scale and the Weapons bonus", R.refitWeapon(bookPhaser, o, nw).damage, 6 + 1 + 2);
 eq("refit: torpedoes move with the Weapons bonus only", R.refitWeapon(bookTorp, o, nw).damage, 4 + 2);
-eq("weapons without a type get one from the name", ["Old torpedoes", "Tractor beam", "Phaser banks"].map(name => R.wType({name})), ["Torpedo", "Tractor Beam", "Energy"]);
-eq("qualities split and match", [R.hasQ(R.wQual({qualities: "Versatile 2, Area or Spread"}), "Versatile"), R.versOf(["Versatile 2"]), R.hasQ(["Area or Spread"], "Area")], [true, 2, false]);
-eq("Area or Spread becomes the chosen one", R.fireQuals({qualities: "Versatile 2, Area or Spread"}, false, "Spread"), ["Versatile 2", "Spread"]);
+eq(
+  "weapons without a type get one from the name",
+  ["Old torpedoes", "Tractor beam", "Phaser banks"].map(name => R.wType({name})),
+  ["Torpedo", "Tractor Beam", "Energy"]
+);
+eq(
+  "qualities split and match",
+  [R.hasQ(R.wQual({qualities: "Versatile 2, Area or Spread"}), "Versatile"), R.versOf(["Versatile 2"]), R.hasQ(["Area or Spread"], "Area")],
+  [true, 2, false]
+);
+eq("Area or Spread becomes the chosen one", R.fireQuals({qualities: "Versatile 2, Area or Spread"}, false, "Spread"), [
+  "Versatile 2",
+  "Spread"
+]);
 eq("a salvo adds Area or Spread", R.fireQuals({qualities: "High Yield"}, true, "Area"), ["High Yield", "Area"]);
 eq("extra damage costs", [R.dmgCost(["Intense"]), R.dmgCost(["Depleting"]), R.dmgCost(["Versatile 2"])], [1, 1, 2]);
 eq("Devastating Attack costs", [R.devCostOf(["Spread"]), R.devCostOf([])], [1, 2]);
@@ -89,12 +204,48 @@ eq("spends: complications take damage off, never below 1", R.spendTotals({dmg: 2
 eq("spends: overspending shows as negative", R.spendTotals({dmg: 6, mom: 1, cost: 2, devCost: 2, add: 1}).left, -1);
 
 // ---- campaign settings
-const camp = {v: 1, year: 2370, minAge: 18, species: {scope: "tng", plus: ["Kelpien"], minus: ["Vorta"]}, homeworlds: ["bajor"], vigilante: false, history: true};
-eq("species: in scope, added, removed, out of scope", [{name: "Human", era: "tng"}, {name: "Kelpien", era: "other"}, {name: "Vorta", era: "tng"}, {name: "Xahean", era: "other"}].map(s => R.campSpeciesOk(camp, s)), [true, true, false, false]);
+const camp = {
+  v: 1,
+  year: 2370,
+  minAge: 18,
+  species: {scope: "tng", plus: ["Kelpien"], minus: ["Vorta"]},
+  homeworlds: ["bajor"],
+  vigilante: false,
+  history: true
+};
+eq(
+  "species: in scope, added, removed, out of scope",
+  [
+    {name: "Human", era: "tng"},
+    {name: "Kelpien", era: "other"},
+    {name: "Vorta", era: "tng"},
+    {name: "Xahean", era: "other"}
+  ].map(s => R.campSpeciesOk(camp, s)),
+  [true, true, false, false]
+);
 eq("species: no campaign allows all", R.campSpeciesOk(null, {name: "Xahean", era: "other"}), true);
-eq("scopes", ["all", "tng", "near"].map(sc => [R.inScope(sc, {era: "tng"}), R.inScope(sc, {era: "after"}), R.inScope(sc, {era: "other"})]), [[true, true, true], [true, false, false], [true, true, false]]);
-eq("homeworlds and careers from the guide", [R.campEnvOk(camp, {id: "bajor", book: "c24"}), R.campEnvOk(camp, {id: "ferenginar", book: "c24"}), R.campEnvOk(camp, {id: "homeworld"}), R.campCareerOk(camp, {id: "vigilante", book: "c24"})], [true, false, true, false]);
-const wolf = {start: 2367, end: 2367}, war = {start: 2373, end: 2375}, bajor = {start: 2319, end: 2369};
+eq(
+  "scopes",
+  ["all", "tng", "near"].map(sc => [R.inScope(sc, {era: "tng"}), R.inScope(sc, {era: "after"}), R.inScope(sc, {era: "other"})]),
+  [
+    [true, true, true],
+    [true, false, false],
+    [true, true, false]
+  ]
+);
+eq(
+  "homeworlds and careers from the guide",
+  [
+    R.campEnvOk(camp, {id: "bajor", book: "c24"}),
+    R.campEnvOk(camp, {id: "ferenginar", book: "c24"}),
+    R.campEnvOk(camp, {id: "homeworld"}),
+    R.campCareerOk(camp, {id: "vigilante", book: "c24"})
+  ],
+  [true, false, true, false]
+);
+const wolf = {start: 2367, end: 2367},
+  war = {start: 2373, end: 2375},
+  bajor = {start: 2319, end: 2369};
 eq("event: not happened yet", R.campEventStatus(camp, war, "30").code, "future");
 eq("event: too young", [R.campEventStatus(camp, wolf, "20").code, R.campEventStatus(camp, wolf, "20").at], ["young", 17]);
 eq("event: old enough", [R.campEventStatus(camp, wolf, "30").ok, R.campEventStatus(camp, wolf, "30").at], [true, 27]);
@@ -104,46 +255,130 @@ eq("event: historical events off", R.campEventStatus(Object.assign({}, camp, {hi
 eq("event: core events are never limited", R.campEventStatus(camp, {id: "x"}, "5").ok, true);
 
 // ---- Lifepath: a whole character from the data the builder ships
-const B = fs.readFileSync(path.join(root, "dist/builder.html"), "utf8"), grab = k => JSON.parse(B.match(new RegExp("^const " + k + " = (.*);$", "m"))[1]);
-const L = R.makeLifepath(grab("LP"), grab("SPECIES")), LP = grab("LP");
-const draft = () => ({species: {id: "human", pick: ["control", "insight", "reason"]}, env: {id: "homeworld", attr: "control", dept: LP.environments.find(e => e.id === "homeworld").dept[0]},
+const B = fs.readFileSync(path.join(root, "dist/builder.html"), "utf8"),
+  grab = k => JSON.parse(B.match(new RegExp("^const " + k + " = (.*);$", "m"))[1]);
+const L = R.makeLifepath(grab("LP"), grab("SPECIES")),
+  LP = grab("LP");
+const draft = () => ({
+  species: {id: "human", pick: ["control", "insight", "reason"]},
+  env: {id: "homeworld", attr: "control", dept: LP.environments.find(e => e.id === "homeworld").dept[0]},
   upb: {id: LP.upbringings[0].id, mode: "accept", dept: LP.upbringings[0].dept[0], focus: "Astronomy"},
-  car: (() => { const k = LP.careers.find(x => !x.book && !x.attrNeed && !x.cap4); return {id: k.id, attrs: {daring: 2, fitness: 1}, major: k.major[0], minors: L.D.filter(x => x !== k.major[0]).slice(0, 2), focuses: ["Diplomacy", "Composure", "Starship Tactics"]}; })(),
-  exp: {id: "experienced"}, ev: LP.careerEvents.filter(e => e.roll).slice(0, 2).map((E, i) => ({id: E.id, attr: Array.isArray(E.attr) ? E.attr[0] : E.attr === "any" ? "presence" : E.attr, dept: Array.isArray(E.dept) ? E.dept[0] : E.dept === "any" ? "science" : E.dept, focus: "Focus " + i})),
-  fin: {name: "Test", plusA: ["fitness", "presence"], plusD: ["medicine", "science"], talents: [], focuses: ["Extra"], moveA: [], moveD: []}});
-let dd = draft(), rr = L.derive(dd, null);
+  car: (() => {
+    const k = LP.careers.find(x => !x.book && !x.attrNeed && !x.cap4);
+    return {
+      id: k.id,
+      attrs: {daring: 2, fitness: 1},
+      major: k.major[0],
+      minors: L.D.filter(x => x !== k.major[0]).slice(0, 2),
+      focuses: ["Diplomacy", "Composure", "Starship Tactics"]
+    };
+  })(),
+  exp: {id: "experienced"},
+  ev: LP.careerEvents
+    .filter(e => e.roll)
+    .slice(0, 2)
+    .map((E, i) => ({
+      id: E.id,
+      attr: Array.isArray(E.attr) ? E.attr[0] : E.attr === "any" ? "presence" : E.attr,
+      dept: Array.isArray(E.dept) ? E.dept[0] : E.dept === "any" ? "science" : E.dept,
+      focus: "Focus " + i
+    })),
+  fin: {name: "Test", plusA: ["fitness", "presence"], plusD: ["medicine", "science"], talents: [], focuses: ["Extra"], moveA: [], moveD: []}
+});
+let dd = draft(),
+  rr = L.derive(dd, null);
 dd.fin.talents = Array.from({length: rr.talentNeed}, (_, i) => "Talent " + i);
-for(let k = 0; k < 3; k++){ rr = L.derive(dd, null); if(rr.fixA.points) dd.fin.moveA = L.A.filter(a => rr.preAt[a] < rr.aMax - 1).slice(0, rr.fixA.points); if(rr.fixD.points) dd.fin.moveD = L.D.filter(x => rr.preDp[x] < rr.dMax - 1).slice(0, rr.fixD.points); }
+for (let k = 0; k < 3; k++) {
+  rr = L.derive(dd, null);
+  if (rr.fixA.points) dd.fin.moveA = L.A.filter(a => rr.preAt[a] < rr.aMax - 1).slice(0, rr.fixA.points);
+  if (rr.fixD.points) dd.fin.moveD = L.D.filter(x => rr.preDp[x] < rr.dMax - 1).slice(0, rr.fixD.points);
+}
 rr = L.derive(dd, null);
 eq("Lifepath: a complete draft has no issues", rr.issues, {});
 eq("Lifepath: totals match the book's final check", [rr.totA, rr.totD], [L.F.attrTotal, L.F.deptTotal]);
-check("Lifepath: within the limits, one at most at the cap", L.A.every(a => rr.at[a] <= rr.aMax) && L.A.filter(a => rr.at[a] === rr.aMax).length <= 1 && L.D.every(x => rr.dp[x] <= rr.dMax), {at: rr.at, dp: rr.dp});
+check(
+  "Lifepath: within the limits, one at most at the cap",
+  L.A.every(a => rr.at[a] <= rr.aMax) && L.A.filter(a => rr.at[a] === rr.aMax).length <= 1 && L.D.every(x => rr.dp[x] <= rr.dMax),
+  {at: rr.at, dp: rr.dp}
+);
 eq("Lifepath: Stress is Fitness", rr.stress, rr.at.fitness);
-check("Lifepath: where each point came from is recorded", rr.src.at.control.some(x => /Human/.test(x)));
-let bad = draft(); bad.car.attrs = {daring: 3};
-check("Lifepath: career points must be +1/+1/+1 or +2/+1", (L.derive(bad, null).issues.car || []).some(x => /Spend 3 attribute points/.test(x)));
-bad = draft(); bad.species.pick = ["control"];
-check("Lifepath: species picks are counted", (L.derive(bad, null).issues.species || []).some(x => /2 more attributes/.test(x)));
-check("Lifepath: a campaign can rule out a species", (L.derive(draft(), {v: 1, species: {scope: "all", plus: [], minus: ["Human"]}}).issues.species || []).some(x => /isn't in your GM's campaign/.test(x)));
-const wd = draft(); wd.ev[0] = {id: "battle-of-wolf-359", attr: "reason", dept: "engineering", focus: "Engineering"}; wd.fin.age = "20";
-check("Lifepath: a campaign checks the age at an event", (L.derive(wd, {v: 1, year: 2370, minAge: 18, history: true}).issues.ev || []).some(x => /your character was 17/.test(x)));
-eq("Lifepath: limits cut over-cap points, then all but the kept one at the cap", L.limits({a: 13, b: 12, c: 9}, 12, "b"), {cut: {a: 2}, points: 2, atMax: ["a", "b"]});
+check(
+  "Lifepath: where each point came from is recorded",
+  rr.src.at.control.some(x => /Human/.test(x))
+);
+let bad = draft();
+bad.car.attrs = {daring: 3};
+check(
+  "Lifepath: career points must be +1/+1/+1 or +2/+1",
+  (L.derive(bad, null).issues.car || []).some(x => /Spend 3 attribute points/.test(x))
+);
+bad = draft();
+bad.species.pick = ["control"];
+check(
+  "Lifepath: species picks are counted",
+  (L.derive(bad, null).issues.species || []).some(x => /2 more attributes/.test(x))
+);
+check(
+  "Lifepath: a campaign can rule out a species",
+  (L.derive(draft(), {v: 1, species: {scope: "all", plus: [], minus: ["Human"]}}).issues.species || []).some(x =>
+    /isn't in your GM's campaign/.test(x)
+  )
+);
+const wd = draft();
+wd.ev[0] = {id: "battle-of-wolf-359", attr: "reason", dept: "engineering", focus: "Engineering"};
+wd.fin.age = "20";
+check(
+  "Lifepath: a campaign checks the age at an event",
+  (L.derive(wd, {v: 1, year: 2370, minAge: 18, history: true}).issues.ev || []).some(x => /your character was 17/.test(x))
+);
+eq("Lifepath: limits cut over-cap points, then all but the kept one at the cap", L.limits({a: 13, b: 12, c: 9}, 12, "b"), {
+  cut: {a: 2},
+  points: 2,
+  atMax: ["a", "b"]
+});
 eq("Lifepath: limits keep the chosen one", L.limits({a: 12, b: 12, c: 9}, 12, "b"), {cut: {a: 1}, points: 1, atMax: ["a", "b"]});
-eq("Lifepath: species bonuses", [L.spBonus({attributes: "Any three attributes"}).choose, L.spBonus({attributes: "+1 Control, Fitness, Presence"}).fixed.length], [3, 3]);
+eq(
+  "Lifepath: species bonuses",
+  [L.spBonus({attributes: "Any three attributes"}).choose, L.spBonus({attributes: "+1 Control, Fitness, Presence"}).fixed.length],
+  [3, 3]
+);
 
 // ---- share codes and the glossary
 const sample = {kind: "sta2e-character", name: "Ševa ch'Thane ⭐", focuses: ["Warp theory"]};
 eq("codes: a character code round-trips, accents and all", R.unpackCode("STA2E:", R.packCode("STA2E:", sample)), sample);
-eq("codes: spaces and line breaks in a pasted code are fine", R.unpackCode("STA2E:", R.packCode("STA2E:", sample).replace(/(.{20})/g, "$1\n ")), sample);
+eq(
+  "codes: spaces and line breaks in a pasted code are fine",
+  R.unpackCode("STA2E:", R.packCode("STA2E:", sample).replace(/(.{20})/g, "$1\n ")),
+  sample
+);
 eq("codes: the wrong prefix is refused", R.unpackCode("STA2E-CAMPAIGN:", R.packCode("STA2E:", sample)), null);
 eq("codes: garbage is refused", R.unpackCode("STA2E:", "STA2E:not-a-code!!"), null);
 const quals = new Set();
-[R.ENERGY_T, R.MOUNT_T, R.TORP_T].forEach(T => T.forEach(row => R.wQual({qualities: row[row.length - 1]}).forEach(q => R.qName(q).forEach(n => quals.add(n)))));
-BOOK.forEach(sh => sh.weapons.forEach(w => R.wQual(w).filter(q => !/^strength/i.test(q)).forEach(q => R.qName(q).forEach(n => quals.add(n)))));
-check("glossary: every weapon quality in the tables and book ships is explained", [...quals].every(n => R.QUALITY[n]), [...quals].filter(n => !R.QUALITY[n]));
+[R.ENERGY_T, R.MOUNT_T, R.TORP_T].forEach(T =>
+  T.forEach(row => R.wQual({qualities: row[row.length - 1]}).forEach(q => R.qName(q).forEach(n => quals.add(n))))
+);
+BOOK.forEach(sh =>
+  sh.weapons.forEach(w =>
+    R.wQual(w)
+      .filter(q => !/^strength/i.test(q))
+      .forEach(q => R.qName(q).forEach(n => quals.add(n)))
+  )
+);
+check(
+  "glossary: every weapon quality in the tables and book ships is explained",
+  [...quals].every(n => R.QUALITY[n]),
+  [...quals].filter(n => !R.QUALITY[n])
+);
 check("glossary: tap-to-explain keys are unique", new Set(R.TERMS.map(t => t[0])).size === R.TERMS.length);
 const tf = R.termify("Shaken <b>twice</b>: shaken again, 1 breach and Piercing.");
-check("glossary: termify marks the first use only and escapes the rest", (tf.match(/data-term="shaken"/g) || []).length === 1 && tf.includes("&lt;b&gt;") && tf.includes('data-term="breach"') && tf.includes('data-term="piercing"'), tf);
+check(
+  "glossary: termify marks the first use only and escapes the rest",
+  (tf.match(/data-term="shaken"/g) || []).length === 1 &&
+    tf.includes("&lt;b&gt;") &&
+    tf.includes('data-term="breach"') &&
+    tf.includes('data-term="piercing"'),
+  tf
+);
 
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

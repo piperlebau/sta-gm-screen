@@ -1,64 +1,173 @@
 // ---- boot
-function redraw(){ normalize(state); tracks = cur().tracks; pools(); renderRoster(); renderScene(); renderTracks(); }
-function adopt(){ redraw(); undoStack = []; lastSaved = snap(); undoUI(); }
+function redraw() {
+  normalize(state);
+  tracks = cur().tracks;
+  pools();
+  renderRoster();
+  renderScene();
+  renderTracks();
+}
+function adopt() {
+  redraw();
+  undoStack = [];
+  lastSaved = snap();
+  undoUI();
+}
 $("#undoBtn").onclick = doUndo;
 $("#joinBtn").onclick = joinDlg;
 $("#campBtn").onclick = campaignDlg;
-adopt(); setSaveNote();
-setTimeout(() => { ["core", "species"].forEach(k => getTextCached(k).catch(() => {})); }, 800);
+adopt();
+setSaveNote();
+setTimeout(() => {
+  ["core", "species"].forEach(k => getTextCached(k).catch(() => {}));
+}, 800);
 (async () => {
   try {
-    if(!window.claude || !claude.use) return;
-    const db = await claude.use("db"); if(!db) return;
-    const doc = db.doc("campaign/main"), snap = await doc.get();
+    if (!window.claude || !claude.use) return;
+    const db = await claude.use("db");
+    if (!db) return;
+    const doc = db.doc("campaign/main"),
+      snap = await doc.get();
     dbDoc = doc;
-    if(snap.exists){
+    if (snap.exists) {
       const d = snap.data();
-      if(d && d.v === 1 && (d.updated||0) > (state.updated||0)){ state = Object.assign(blank(), JSON.parse(JSON.stringify(d))); try { localStorage.setItem("sta.state", JSON.stringify(state)); } catch(e) {} adopt(); }
-      else if((state.updated||0) > ((d && d.updated)||0)){ dbDirty = true; flush(); }
-    } else if(state.updated){ dbDirty = true; flush(); }
-    saveMode = "cloud"; setSaveNote(); renderReqs(); renderRoster();
-  } catch(e) { saveMode = "device"; setSaveNote(); }
+      if (d && d.v === 1 && (d.updated || 0) > (state.updated || 0)) {
+        state = Object.assign(blank(), JSON.parse(JSON.stringify(d)));
+        try {
+          localStorage.setItem("sta.state", JSON.stringify(state));
+        } catch (e) {}
+        adopt();
+      } else if ((state.updated || 0) > ((d && d.updated) || 0)) {
+        dbDirty = true;
+        flush();
+      }
+    } else if (state.updated) {
+      dbDirty = true;
+      flush();
+    }
+    saveMode = "cloud";
+    setSaveNote();
+    renderReqs();
+    renderRoster();
+  } catch (e) {
+    saveMode = "device";
+    setSaveNote();
+  }
 })();
 
 // ---- local table server mode: this page is the GM and the authority; players send small actions
-function applyAction(a){
-  if(!a || typeof a !== "object") return;
-  const c = state.chars.find(x => x.id === a.charId && isCrew(x)), n = v => Math.max(0, Math.min(12, parseInt(v, 10) || 0));
-  if(a.t === "stress" && c) c.stress = clamp(c.stress + (a.d > 0 ? 1 : -1), 0, c.stressMax);
-  else if(a.t === "det" && c) c.det = clamp(c.det + (a.d > 0 ? 1 : -1), 0, 3);
-  else if(a.t === "roll"){ state.momentum = Math.max(0, state.momentum - n(a.useM)); state.threat += n(a.addT); if(a.po && c) c.det = Math.max(0, c.det - 1); }
-  else if(a.t === "bank") state.momentum = Math.min(6, state.momentum + n(a.n));
-  else if(a.t === "comp") state.threat += n(a.n);
-  else if(a.t === "ask"){ playerAsk(a); return; }
-  else if(a.t === "newpc"){ playerNewPc(a); return; }
-  else if(a.t === "editpc"){ playerEditPc(a, c); return; }
-  else if(a.t === "hitans"){ playerHitAnswer(a, c); return; }
-  else if(a.t === "spend"){ playerSpend(a, c); return; }
-  else if(a.t === "atkhit"){ playerAttackHit(a, c); return; }
-  else if(a.t === "shotres"){ playerShot(a, c); return; }
-  else if(a.t === "shotspend"){ playerShotSpend(a, c); return; }
-  else if(a.t === "oppres"){ playerOpp(a, c); return; }
-  else if(a.t === "detspend"){ playerDet(a, c); return; }
-  else if(a.t === "result"){ const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur(); addLog(String(a.text || ""), sc.id); return; }
-  else return;
-  save(); pools(); renderRoster(); renderScene();
+function applyAction(a) {
+  if (!a || typeof a !== "object") return;
+  const c = state.chars.find(x => x.id === a.charId && isCrew(x)),
+    n = v => Math.max(0, Math.min(12, parseInt(v, 10) || 0));
+  if (a.t === "stress" && c) c.stress = clamp(c.stress + (a.d > 0 ? 1 : -1), 0, c.stressMax);
+  else if (a.t === "det" && c) c.det = clamp(c.det + (a.d > 0 ? 1 : -1), 0, 3);
+  else if (a.t === "roll") {
+    state.momentum = Math.max(0, state.momentum - n(a.useM));
+    state.threat += n(a.addT);
+    if (a.po && c) c.det = Math.max(0, c.det - 1);
+  } else if (a.t === "bank") state.momentum = Math.min(6, state.momentum + n(a.n));
+  else if (a.t === "comp") state.threat += n(a.n);
+  else if (a.t === "ask") {
+    playerAsk(a);
+    return;
+  } else if (a.t === "newpc") {
+    playerNewPc(a);
+    return;
+  } else if (a.t === "editpc") {
+    playerEditPc(a, c);
+    return;
+  } else if (a.t === "hitans") {
+    playerHitAnswer(a, c);
+    return;
+  } else if (a.t === "spend") {
+    playerSpend(a, c);
+    return;
+  } else if (a.t === "atkhit") {
+    playerAttackHit(a, c);
+    return;
+  } else if (a.t === "shotres") {
+    playerShot(a, c);
+    return;
+  } else if (a.t === "shotspend") {
+    playerShotSpend(a, c);
+    return;
+  } else if (a.t === "oppres") {
+    playerOpp(a, c);
+    return;
+  } else if (a.t === "detspend") {
+    playerDet(a, c);
+    return;
+  } else if (a.t === "result") {
+    const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur();
+    addLog(String(a.text || ""), sc.id);
+    return;
+  } else return;
+  save();
+  pools();
+  renderRoster();
+  renderScene();
 }
 (async () => {
   try {
-    if(!/^https?:$/.test(location.protocol)) return;
-    const r = await fetch("api/whoami", {cache: "no-store"}); if(!r.ok) return;
-    const w = await r.json(); if(!w || w.role !== "gm") return;
+    if (!/^https?:$/.test(location.protocol)) return;
+    const r = await fetch("api/whoami", {cache: "no-store"});
+    if (!r.ok) return;
+    const w = await r.json();
+    if (!w || w.role !== "gm") return;
     local = w;
     const g = await (await fetch("api/state", {cache: "no-store"})).json();
-    dbDoc = {set: async d => { const x = await fetch("api/state", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d)}); if(!x.ok) throw new Error("save failed"); }};
-    if(g && g.state && g.state.v === 1 && (g.state.updated || 0) > (state.updated || 0)){ state = Object.assign(blank(), g.state); try { localStorage.setItem("sta.state", JSON.stringify(state)); } catch(e) {} adopt(); }
-    else { dbDirty = true; flush(); }
-    saveMode = "cloud"; setSaveNote();
-    const es = new EventSource("api/events"), cnt = ev => { try { local.players = JSON.parse(ev.data).players; setSaveNote(); } catch(e) {} };
-    es.addEventListener("action", ev => { try { applyAction(JSON.parse(ev.data)); } catch(e) {} });
-    es.addEventListener("players", cnt); es.addEventListener("hello", cnt);
-    if(w.aiKind === "local"){ const sd = showDrawer; showDrawer = function(t, body, foot){ sd(t, String(body).replace(/Written by Claude/g, "Written by the model on this computer"), foot); }; }
-    if(w.ai) sampler = {json: async prompt => { const x = await fetch("api/sample", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({prompt})}); if(!x.ok) throw {code: "failed"}; const t = (await x.json()).text || "", m = t.match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : t); }};
-  } catch(e) {}
+    dbDoc = {
+      set: async d => {
+        const x = await fetch("api/state", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d)});
+        if (!x.ok) throw new Error("save failed");
+      }
+    };
+    if (g && g.state && g.state.v === 1 && (g.state.updated || 0) > (state.updated || 0)) {
+      state = Object.assign(blank(), g.state);
+      try {
+        localStorage.setItem("sta.state", JSON.stringify(state));
+      } catch (e) {}
+      adopt();
+    } else {
+      dbDirty = true;
+      flush();
+    }
+    saveMode = "cloud";
+    setSaveNote();
+    const es = new EventSource("api/events"),
+      cnt = ev => {
+        try {
+          local.players = JSON.parse(ev.data).players;
+          setSaveNote();
+        } catch (e) {}
+      };
+    es.addEventListener("action", ev => {
+      try {
+        applyAction(JSON.parse(ev.data));
+      } catch (e) {}
+    });
+    es.addEventListener("players", cnt);
+    es.addEventListener("hello", cnt);
+    if (w.aiKind === "local") {
+      const sd = showDrawer;
+      showDrawer = function (t, body, foot) {
+        sd(t, String(body).replace(/Written by Claude/g, "Written by the model on this computer"), foot);
+      };
+    }
+    if (w.ai)
+      sampler = {
+        json: async prompt => {
+          const x = await fetch("api/sample", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({prompt})
+          });
+          if (!x.ok) throw {code: "failed"};
+          const t = (await x.json()).text || "",
+            m = t.match(/\{[\s\S]*\}/);
+          return JSON.parse(m ? m[0] : t);
+        }
+      };
+  } catch (e) {}
 })();

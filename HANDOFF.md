@@ -11,6 +11,7 @@ Owner's standing preferences: concise replies, lead with the deliverable, say pl
 cd /home/claude/gm-screen
 python3 build.py data        # writes dist/index.html, dist/builder.html, local/public/index.html, local/public/player.html
 node tools/rules_test.js     # the rules maths, no browser, under a second; must print RULES OK. Run it first.
+# Formatting (dev-only, nothing ships): Prettier 3 with .prettierrc.json, e.g. npx prettier@3 --write "src/*.js" tools/rules_test.js
 python3 tools/smoke.py       # must print ALL OK before publishing or zipping
 python3 tools/privacy_test.py  # must print PRIVACY OK
 python3 tools/feature_test.py  # checks for features added after the baseline; must print FEATURES OK
