@@ -29,7 +29,7 @@ function openRoll(c) {
           ${here.map(x => html`<option value="${x.id}"${c && c.id === x.id ? " selected" : ""}>${x.name}</option>`)}
           <option value="other-crew">Someone on the players' side, not in the roster</option>
           <option value="other-gm">An NPC not in the roster</option></select>`
-    }<div class="two" id="rPick"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
+    }<div class="two pickPair" id="rPick"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
       <span>${pickGrid("rDept", DEPT, "Department")}</span></div><div class="two"><span>${field("rTarget", "Target number", 10, 1, 20)}</span>
       <span>${field("rDeptV", "Department rating", 2, 0, 5)}</span></div>
       ${chk("rFocus", "A focus applies (dice at or under the department rating count double)", false)}

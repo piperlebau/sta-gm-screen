@@ -264,7 +264,7 @@ function openRoll(call, atk) {
           : '<p class="sub">Not sure which attribute and department? Ask the GM what to roll.</p>';
   openDlg(
     atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : "Roll for " + c.name,
-    html`${raw(head)}<div id="rGuide" hidden></div><div id="rForm"><div class="two"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
+    html`${raw(head)}<div id="rGuide" hidden></div><div id="rForm"><div class="two pickPair"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
       <span>${pickGrid("rDept", DEPT, "Department")}</span></div>${raw(fsel || chk("rFocus", "A focus applies", false))}<div class="two"><span>
       ${field("rDiff", "Difficulty (ask the GM)", 1, 0, 9)}</span><span>${field("rBuy", "Extra dice bought", 0, 0, 3)}</span></div>
       ${chk("rUseM", "Pay with Momentum first, then add Threat", true)}<details id="rMore">
@@ -275,7 +275,7 @@ function openRoll(call, atk) {
       <option value="manual">I will type in what I rolled</option></select><div id="rManual" hidden>
       <label for="rDice">Dice rolled, separated by spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">
       ${as ? html`<label for="rADie">${as.name}'s assist die</label><input id="rADie" type="number" inputmode="numeric" min="1" max="20">` : ""}
-      </div><p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns">
+      </div><p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns rBar">
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
       <button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button></div>`
   );

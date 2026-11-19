@@ -9,6 +9,13 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Phone fixes after the LCARS pass (Claude Opus 5.5)
+- Fixed: hidden checkboxes showed up as empty boxes (the new checkbox style overrode the hidden attribute), for example under the focus list in a player's roll.
+- Fixed: "Build with the Lifepath" on a player's phone was dark blue text on navy.
+- Fixed: the Tracks row squeezed "No extended tasks running" into a sliver on narrow screens.
+- Changed on phones: attribute and department pickers stack, three buttons to a row, so names like Engineering fit; the player's roll keeps Roll in view at the bottom like the GM's; Roll sits beside Threat instead of on a row of its own; scene labels are narrower.
+- Tested: smoke, privacy and the full feature suite; screenshots of the GM screen and the player page at 390 px.
+
 ## 2026-11-19 Character builder: LCARS look, summary beside the steps (Claude Opus 5.5)
 - Changed: the builder matches the GM screen: black ground, an elbow and bar framing the header, steps as colour blocks (lit for the current step, lilac once passed), Back and Next as the end caps of one bar, option cards and pickers as flat blocks, checkboxes in the screen's colours.
 - On wide screens (1100px and up) "Your character so far" sits beside the step and stays in view instead of under it.
