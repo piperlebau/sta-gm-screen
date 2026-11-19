@@ -9,6 +9,12 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Data audit against the books (Claude Opus 5.5)
+- Checked every stat, bonus and page reference we carry against the book text: Core NPCs (27), Core ships (10), talents (163), Core species (14), species sourcebook (60), lifepath (environments, upbringings, careers, experience, 20 career events, 19 roles, finishing limits), 24th Century Campaign Guide (environments, Vigilante, 14 career events, 7 talents, 6 starship talents), starship talents, spaceframes, profiles, service records, and the rules library's 101 page references plus the weapons table.
+- Fixed two page numbers: Starship or Starbase environment is Core p. 116 (was 117); Vigilante career is 24th Century p. 11 (was 10).
+- Everything else matched. Two things that look wrong but are the book's: Core NPC ship stat blocks print Resistance without talent bonuses (Constitution 3 despite Improved Hull Integrity), and we show them as printed; the D'Kora's High-Resolution Sensors line says "See page 213", which is a misprint for the talent's real page.
+- Tested: builder, rules and smoke suites after the fix. The audit scripts are throwaway (they read the books, which stay out of the repo).
+
 ## 2026-11-19 Tracker words explain themselves (Claude Opus 5.5)
 - The playtest's "tracker jargon hints": on extended task and consequence cards, Extended task, Consequence, Difficulty, Resistance, Impact, breakthroughs and setbacks are underlined and show a plain explanation when tapped (Core pp. 271, 272, 331), in Learn and Play mode alike. The words are in terms.js but never match free text, so phone notes are unchanged.
 - The other half, trait hints in the roller, was already there ("Scene traits that affect this task", with the question to ask).
