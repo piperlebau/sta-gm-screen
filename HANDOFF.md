@@ -41,7 +41,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/backup.js` | Campaign export and import |
 | `src/log.js` | Roll log |
 | `src/join.js`, `vendor/qrcode.js` | Join code for players (QR library is MIT, inlined) |
-| `src/gen.js`, `src/ask.js` | NPC generator; rules questions (GM and player) |
+| `src/gen.js`, `src/ask.js` | Describe an NPC (Claude, or the table server's model, writes one from the GM's description; always reviewed before it is added); rules questions (GM and player) |
 | `src/requests.js` | Player-made characters: GM approval queue (`state.requests`), player self-edits, input clamping |
 | `src/push.js` | GM to one phone: call for a roll, player hit choice, notices (`/api/push`); Momentum/Threat spend dialogs |
 | `src/play.js` | Learn/Play mode, Directives, Use a value, keep-the-initiative prompt, player spend undo; wraps renderScene() |
@@ -71,7 +71,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 7. **Screen markup goes through `html```** (common.js). It escapes every `${value}`, so names typed by players or the GM can't become markup. Rules: values that are already markup must be `html``` too, or `raw(...)` for trusted markup built elsewhere (search for `raw(` when reviewing); embed arrays directly, never `.join()` them first (a joined string gets escaped); write `${cond ? html`...` : ""}`, not `cond && ...` (0 would print); attribute flags as strings, `aria-pressed="${String(on)}"`; anything saved in `state` must be `String(...)` first. Line breaks and the indentation after them are dropped, so break lines only between tags, never before a space that matters. Converted so far: ships.js, shipfire.js, campaign.js, `field` and `stepper`; older screens still use `esc()` with string joins and can be converted the same way.
 8. **Buttons in the dialog and the drawer are registered, not listened for.** `onDlg("key", (el, ev) => ...)` / `onDrawer(...)` (common.js) answer clicks on elements with `data-key`; `"key=value"` answers one value ahead of a plain `"key"`. Never add another click listener to `#dlgBody` or `#dbody`. A key can be registered once: a second registration throws when the page loads, and the smoke test fails. Pick a new attribute name for a new feature (the old shared `data-bk` let the Crew Support button fire during backups).
 9. **What the open dialog is working on lives in `dlg`** (state.js): set it before `openDlg` if the dialog's input handler needs it. It is emptied when the dialog closes. Don't keep dialog state in new globals or on `#dlgBody.dataset`. Other named state: `state` (the saved game), `roll` (the roller), `sync` (saving outside this browser), `undo`, `pdf` (viewer), `hitReq` (a hit waiting on a phone), `playerQs` (players' rules questions).
-10. **One name per page.** Every page is a single script, so build.py refuses to build if a top-level name is declared twice (a second `function x` would silently replace the first; that is how the AI NPC generator in gen.js became unreachable).
+10. **One name per page.** Every page is a single script, so build.py refuses to build if a top-level name is declared twice (a second `function x` would silently replace the first; that is how the AI NPC generator in gen.js was unreachable from 2026-11-16 until it was restored on 2026-11-19).
 
 ## Verified vs not
 - Verified in a sandbox browser: every feature's logic, including sync between a GM and a player browser through the real server, and the PDF viewer and index with the real Core Rulebook.

@@ -1574,6 +1574,7 @@ function genDlg() {
     '<div class="addRow"><label for="gCount">How many</label><input id="gCount" type="number" inputmode="numeric" min="1" max="8" value="' +
     g.count +
     '"><button type="button" class="btn" data-g="again">Roll again</button><button type="button" class="btn" data-g="lib">Save to My NPCs</button></div><p class="sub" id="gMsg" aria-live="polite"></p>' +
+    '<p class="sub">Or describe one in your own words: <button type="button" class="lnk" data-gai="1">Describe an NPC</button></p>' +
     '<div id="gPrev" class="ex"></div>';
   openDlg(
     "Make an NPC",
@@ -1621,6 +1622,7 @@ onDlg("g=again", () => {
   genState.seed++;
   genRead();
 });
+onDlg("gai", () => aiGenDlg());
 onDlg("g=lib", () => {
   if (!$("#gPrev")) return;
   $("#gMsg").textContent = libSaveNpc(genNow());

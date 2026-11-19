@@ -169,7 +169,7 @@ function npcBarHtml() {
     .join("");
   return (
     '<section class="panel xwide npcBar"><h2 class="strip c2">Find or make NPCs</h2><div class="pbody">' +
-    '<div class="cardBtns"><button class="btn pri" data-gen="1">Make an NPC</button><button class="chip' +
+    '<div class="cardBtns"><button class="btn pri" data-gen="1">Make an NPC</button><button class="btn" data-gen="ai">Describe an NPC</button><button class="chip' +
     (npcF.bookOnly ? " on" : "") +
     '" aria-pressed="' +
     !!npcF.bookOnly +
@@ -193,7 +193,8 @@ document.addEventListener("click", ev => {
   const c = ev.target.closest("[data-nf],[data-nfclear],[data-gen],[data-nfbook]");
   if (!c || !c.closest("#cols")) return;
   if (c.dataset.gen) {
-    genDlg();
+    if (c.dataset.gen === "ai") aiGenDlg();
+    else genDlg();
     return;
   }
   if (c.dataset.nfbook) {

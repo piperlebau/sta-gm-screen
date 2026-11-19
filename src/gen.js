@@ -1,4 +1,5 @@
-// ---- NPC generator (asks Claude; the result is always shown for review before it is added)
+// ---- "Describe an NPC": Claude (or the table server's model) writes one from the GM's description. The result is
+// always shown for review before it is added. The NPC maker (npcgen.js) is the no-AI way to make one.
 let sampler = null,
   genLast = null,
   genBusy = false;
@@ -84,14 +85,13 @@ function genClean(r) {
     notes: str(r.notes)
   };
 }
-// Not reachable: npcgen.js's genDlg (the NPC maker) took over the button. Kept until the owner decides.
 function aiGenDlg() {
   openDlg(
-    "Generate an NPC",
-    '<label for="gDesc">Describe the NPC</label><textarea id="gDesc" rows="4" placeholder="A tired Romulan customs officer who takes bribes but hates being lied to"></textarea>' +
-      '<label for="gCat">Category</label><select id="gCat"><option value="any">Let Claude choose</option><option value="minor">Minor</option><option value="notable">Notable</option><option value="major">Major</option></select>' +
-      '<p class="sub">Claude writes the stat block from the rulebook\'s NPC recipe. You see it before anything is added, and can edit it afterwards.</p><p id="gMsg" class="alert" hidden></p>' +
-      '<div class="trkBtns"><button type="button" class="btn pri" data-g="go">Generate</button></div>',
+    "Describe an NPC",
+    html`<label for="gDesc">Describe the NPC</label><textarea id="gDesc" rows="4" placeholder="A tired Romulan customs officer who takes bribes but hates being lied to"></textarea>
+      <label for="gCat">Category</label><select id="gCat"><option value="any">Let ${aiWho()} choose</option><option value="minor">Minor</option><option value="notable">Notable</option><option value="major">Major</option></select>
+      <p class="sub">${cap(aiWho())} writes the stat block from the rulebook's NPC recipe. You see it before anything is added, and can edit it afterwards.</p><p id="gMsg" class="alert" hidden></p>
+      <div class="trkBtns"><button type="button" class="btn pri" data-g="go">Write the NPC</button><button type="button" class="btn" data-gmaker="1">Use the NPC maker instead</button></div>`,
     null,
     null,
     null
@@ -99,6 +99,7 @@ function aiGenDlg() {
   $("#dlgCancel").textContent = "Close";
   if (genLast && genLast.desc) $("#gDesc").value = genLast.desc;
 }
+const aiWho = () => (local && local.aiKind === "local" ? "the model on this computer" : "Claude");
 async function genRun() {
   const desc = $("#gDesc").value.trim(),
     cat = $("#gCat").value,
@@ -107,7 +108,12 @@ async function genRun() {
       $("#gMsg").hidden = !t;
     };
   if (!desc) return msg("Type a short description first.");
-  if (!sampler) return msg("NPC generation is not available in this view. It needs the page opened in Claude while signed in.");
+  if (!sampler)
+    return msg(
+      local
+        ? "The table server has no AI model set up, so it can't write NPCs. README.txt explains how to add one. The NPC maker works without one."
+        : "Writing NPCs needs this page opened in Claude while signed in. The NPC maker works anywhere."
+    );
   if (genBusy) return;
   genBusy = true;
   msg(
@@ -122,14 +128,11 @@ async function genRun() {
     closeDlg();
     showDrawer(
       npc.name,
-      '<p class="meta">Generated, <strong>' +
-        KIND[npc.category] +
-        "</strong></p><p>" +
-        esc(npc.blurb) +
-        "</p>" +
-        statBlockHtml(npc) +
-        (npc.notes ? "<h3>How to play them</h3><p>" + esc(npc.notes) + "</p>" : "") +
-        '<p class="sub">Written by Claude from your description. Check the numbers before relying on them.</p><div class="trkBtns"><button class="btn pri" data-s="genadd">Add to roster</button><button class="btn" data-s="genagain">Try again</button></div>',
+      html`<p class="meta">Generated, <strong>${KIND[npc.category]}</strong></p><p>${npc.blurb}</p>${raw(statBlockHtml(npc))}
+        ${npc.notes ? html`<h3>How to play them</h3><p>${npc.notes}</p>` : ""}
+        <p class="sub">Written by Claude from your description. Check the numbers before relying on them.</p>
+        <div class="trkBtns"><button class="btn pri" data-s="genadd">Add to roster</button><button class="btn" data-s="gensave">Save to My NPCs</button><button class="btn" data-s="genagain">Try again</button></div>
+        <p class="sub" id="genMsg" aria-live="polite"></p>`,
       ""
     );
   } catch (e) {
@@ -144,9 +147,11 @@ async function genRun() {
   genBusy = false;
 }
 onDlg("g=go", () => genRun());
-onDrawer(["s=genadd", "s=genagain"], b => {
+onDlg("gmaker", () => genDlg());
+onDrawer(["s=genadd", "s=gensave", "s=genagain"], b => {
   if (!genLast) return;
-  if (b.dataset.s === "genadd") {
+  const a = b.dataset.s;
+  if (a === "genadd") {
     const c = fromNpc(genLast.npc, genLast.npc.name);
     c.src = null;
     c.notes = genLast.npc.notes;
@@ -154,8 +159,9 @@ onDrawer(["s=genadd", "s=genagain"], b => {
     save();
     renderRoster();
     closeDetail();
-  } else if (b.dataset.s === "genagain") {
+  } else if (a === "gensave") $("#genMsg").textContent = libSaveNpc(genLast.npc);
+  else {
     closeDetail();
-    genDlg();
+    aiGenDlg();
   }
 });
