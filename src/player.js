@@ -109,161 +109,74 @@ function connect() {
 function draw() {
   if (!pub) return;
   $("#pips").innerHTML =
-    Array.from({length: 6}, (_, i) => '<span class="pip' + (i < pub.momentum ? " on" : "") + '"></span>').join("") +
-    '<span class="sr">' +
-    pub.momentum +
-    " of 6</span>";
+    html`${raw(Array.from({length: 6}, (_, i) => html`<span class="pip${i < pub.momentum ? " on" : ""}"></span>`).join(""))}
+      <span class="sr">${pub.momentum} of 6</span>`;
   $("#threatN").textContent = pub.threat;
   const sc = pub.scene;
   $("#pScene").textContent = sc ? (sc.name || "Unnamed scene") + ", round " + sc.round : "No scene yet";
   $("#traits").innerHTML =
     sc && sc.traits.length
-      ? sc.traits.map(t => '<span class="chip">' + esc(t.name) + (t.potency > 1 ? " " + t.potency : "") + "</span>").join("")
+      ? sc.traits.map(t => html`<span class="chip">${t.name}${t.potency > 1 ? " " + t.potency : ""}</span>`).join("")
       : '<span class="sub">None</span>';
   $("#turns").innerHTML =
     sc && sc.turns.length
       ? sc.turns
           .map(
             t =>
-              '<span class="turn ' +
-              (t.crew ? "crew" : "npc") +
-              (t.acted ? " done" : "") +
-              '" style="display:inline-flex;align-items:center">' +
-              esc(t.name) +
-              "</span>"
+              html`<span class="turn ${t.crew ? "crew" : "npc"}${t.acted ? " done" : ""}" style="display:inline-flex;align-items:center">
+                ${t.name}</span>`
           )
           .join("")
       : '<span class="sub">Nobody yet</span>';
   const dr = pub.directives || [];
   $("#pDirRow").hidden = !dr.length;
-  $("#pDirs").innerHTML = dr.map(x => '<span class="chip">' + esc(x) + "</span>").join(" ");
+  $("#pDirs").innerHTML = dr.map(x => html`<span class="chip">${x}</span>`).join(" ");
   const lg = pub.log || [];
   $("#pLogRow").hidden = !lg.length;
   $("#logRow").innerHTML = lg
     .slice(-2)
     .reverse()
-    .map(x => '<span class="logItem">' + esc(x.text) + "</span>")
+    .map(x => html`<span class="logItem">${x.text}</span>`)
     .join("");
   const c = pub.me,
-    grid = (keys, src) =>
-      '<div class="grid6">' + keys.map(k => "<span>" + cap(k) + " <b>" + esc((src || {})[k] ?? 0) + "</b></span>").join("") + "</div>";
+    grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`;
   if (!c) {
     $("#me").innerHTML =
-      (pub.pcs.length
-        ? '<div class="empty">Which character is yours?</div><div class="cardBtns" style="padding:0 14px 14px">' +
-          pub.pcs.map(p => '<button class="btn" data-me="' + esc(p.id) + '">' + esc(p.name) + "</button>").join("") +
-          "</div>"
-        : '<div class="empty">No player characters yet. Pick yours when the GM adds it, or make one.</div>') +
-      (pending
-        ? '<p class="sub" style="padding:0 14px" aria-live="polite">' + esc(pending) + " is waiting for the GM to approve it.</p>"
-        : '<div class="cardBtns" style="padding:0 14px 14px"><button class="btn pri" data-load="1">Load my character</button><a class="btn" href="builder.html" style="display:inline-flex;align-items:center;text-decoration:none">Build with the Lifepath</a><button class="btn" data-new="1">Quick character</button></div>');
+      html`${pub.pcs.length ? html`<div class="empty">Which character is yours?</div><div class="cardBtns" style="padding:0 14px 14px">${pub.pcs.map(p => html`<button class="btn" data-me="${p.id}">${p.name}</button>`)}</div>` : html`<div class="empty">No player characters yet. Pick yours when the GM adds it, or make one.</div>`}${pending ? html`<p class="sub" style="padding:0 14px" aria-live="polite">${pending} is waiting for the GM to approve it.</p>` : html`<div class="cardBtns" style="padding:0 14px 14px"><button class="btn pri" data-load="1">Load my character</button><a class="btn" href="builder.html" style="display:inline-flex;align-items:center;text-decoration:none">Build with the Lifepath</a><button class="btn" data-new="1">Quick character</button></div>`}`;
     return;
   }
   const fat = c.stressMax > 0 && c.stress >= c.stressMax,
     step = (label, val, max, key) =>
-      '<div class="stp"><span>' +
-      label +
-      " <b>" +
-      val +
-      " / " +
-      max +
-      '</b></span><button class="sm" data-pa="' +
-      key +
-      '-" aria-label="Lower ' +
-      label +
-      '">−</button><button class="sm" data-pa="' +
-      key +
-      '+" aria-label="Raise ' +
-      label +
-      '">+</button></div>';
-  $("#me").innerHTML =
-    '<div class="card"><div class="cardTop"><b style="font-size:18px">' +
-    esc(c.name) +
-    "</b>" +
-    (c.protection ? '<span class="sub">Protection ' + c.protection + "</span>" : "") +
-    "</div>" +
-    (c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : "") +
-    (c.kind === "pc" ? step("Determination", c.det, 3, "det") : "") +
-    '<div class="chips">' +
-    (c.defeated ? '<span class="chip bad">Defeated</span>' : "") +
-    (fat ? '<span class="chip bad">Fatigued</span>' : "") +
-    list(c.injuries)
-      .map(j => '<span class="chip bad">' + esc(j.name) + " (" + esc(j.type) + " " + esc(j.sev) + ")</span>")
-      .join("") +
-    "</div>" +
-    '<div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="attack">Attack</button><button class="btn" data-pa="edit">Edit my character</button></div>' +
-    '<p class="hint">You can change your own Stress and Determination with the buttons, roll, and edit your sheet. The GM sees every change. Momentum and Threat are shared: tap their names to see what they do.</p>' +
-    sheetViewHtml(c, {top: false}) +
-    "</div>" +
-    shipHtml(pub.ship) +
-    '<details class="pStation"><summary>Bridge station: ' +
-    esc((STATIONS.find(s => s[0] === myStation) || STATIONS[0])[1]) +
-    '</summary><label for="pStation" class="sub">Which station you sit at, for the My turn list</label><select id="pStation" class="pSel">' +
-    STATIONS.map(s => '<option value="' + s[0] + '"' + (s[0] === myStation ? " selected" : "") + ">" + s[1] + "</option>").join("") +
-    "</select></details>" +
-    '<p style="margin:14px 0 0"><button class="lnk" data-pa="switch">This is not my character: switch</button></p>';
+      html`<div class="stp"><span>${raw(label)} <b>${raw(val)} / ${max}</b></span>
+        <button class="sm" data-pa="${raw(key)}-" aria-label="Lower ${raw(label)}">−</button>
+        <button class="sm" data-pa="${raw(key)}+" aria-label="Raise ${raw(label)}">+</button></div>`;
+  $("#me").innerHTML = html`<div class="card"><div class="cardTop"><b style="font-size:18px">${c.name}</b>
+    ${c.protection ? html`<span class="sub">Protection ${c.protection}</span>` : ""}</div>
+    ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}
+    <div class="chips">${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${fat ? html`<span class="chip bad">Fatigued</span>` : ""}${list(c.injuries).map(j => html`<span class="chip bad">${j.name} (${j.type} ${j.sev})</span>`)}
+    </div><div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="attack">Attack</button>
+    <button class="btn" data-pa="edit">Edit my character</button></div>
+    <p class="hint">You can change your own Stress and Determination with the buttons, roll, and edit your sheet. The GM sees every change. Momentum and Threat are shared: tap their names to see what they do.</p>
+    ${sheetViewHtml(c, {top: false})}</div>${shipHtml(pub.ship)}<details class="pStation">
+    <summary>Bridge station: ${(STATIONS.find(s => s[0] === myStation) || STATIONS[0])[1]}</summary>
+    <label for="pStation" class="sub">Which station you sit at, for the My turn list</label><select id="pStation" class="pSel">
+    ${STATIONS.map(s => html`<option value="${raw(s[0])}"${s[0] === myStation ? " selected" : ""}>${raw(s[1])}</option>`)}</select>
+    </details><p style="margin:14px 0 0"><button class="lnk" data-pa="switch">This is not my character: switch</button></p>`;
 }
 function shipHtml(s) {
   if (!s) return "";
-  const grid = (keys, src) =>
-      '<div class="grid6">' + keys.map(k => "<span>" + cap(k) + " <b>" + esc((src || {})[k] ?? 0) + "</b></span>").join("") + "</div>",
+  const grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`,
     br = SYS.filter(k => (s.breaches || {})[k]);
   const pct = s.shieldsMax ? Math.round((100 * s.shields) / s.shieldsMax) : 0;
-  return (
-    '<div class="card"><h3 class="rgroup" style="padding-left:0">Our ship</h3><div class="cardTop"><b style="font-size:17px">' +
-    esc(s.name) +
-    '</b><span class="sub">Scale ' +
-    esc(s.scale) +
-    ", Resistance " +
-    esc(s.resistance) +
-    "</span></div>" +
-    '<div class="stp"><span>Shields <b>' +
-    esc(s.shields) +
-    " / " +
-    esc(s.shieldsMax) +
-    '</b></span></div><div class="shBar" role="img" aria-label="Shields ' +
-    pct +
-    ' percent"><i style="width:' +
-    pct +
-    '%"></i></div>' +
-    '<div data-tips="1"><div class="chips"><button type="button" class="chip' +
-    (s.reserve ? "" : " bad") +
-    '" data-term="reserve">Reserve Power: ' +
-    (s.reserve ? "available" : "used") +
-    "</button>" +
-    (s.defeated ? '<button type="button" class="chip bad" data-term="destroyed">Destroyed</button>' : "") +
-    br
-      .map(
-        k =>
-          '<button type="button" class="chip bad" data-term="breach">' +
-          cap(k) +
-          " breach" +
-          (s.breaches[k] > 1 ? " " + s.breaches[k] : "") +
-          "</button>"
-      )
-      .join("") +
-    (s.shaken ? '<button type="button" class="chip bad" data-term="shaken">Shaken: the captain is choosing a result</button>' : "") +
-    list(s.conds)
-      .map(k =>
-        k === "brace"
-          ? '<button type="button" class="chip bad" data-term="brace">Braced: next turn has no major action</button>'
-          : k === "regain"
-            ? '<button type="button" class="chip bad" data-term="regain">Next Regain Power +1 Difficulty</button>'
-            : ""
-      )
-      .join("") +
-    '</div><p class="termTip" hidden></p></div>' +
-    '<h3 class="rgroup" style="padding-left:0">Systems</h3>' +
-    grid(SYS, s.systems) +
-    '<h3 class="rgroup" style="padding-left:0">Departments</h3>' +
-    grid(DEPT, s.departments) +
-    (list(s.weapons).length
-      ? '<p class="sb"><b>Weapons:</b> ' +
-        s.weapons.map(w => esc(w.name) + (w.damage ? " (" + esc(w.damage) + ")" : "")).join(", ") +
-        "</p>"
-      : "") +
-    "</div>"
-  );
+  return html`<div class="card"><h3 class="rgroup" style="padding-left:0">Our ship</h3><div class="cardTop"><b style="font-size:17px">
+    ${s.name}</b><span class="sub">Scale ${s.scale}, Resistance ${s.resistance}</span></div><div class="stp"><span>Shields <b>
+    ${s.shields} / ${s.shieldsMax}</b></span></div><div class="shBar" role="img" aria-label="Shields ${pct} percent">
+    <i style="width:${pct}%"></i></div><div data-tips="1"><div class="chips">
+    <button type="button" class="chip${s.reserve ? "" : " bad"}" data-term="reserve">Reserve Power: ${s.reserve ? "available" : "used"}
+    </button>${s.defeated ? html`<button type="button" class="chip bad" data-term="destroyed">Destroyed</button>` : ""}${br.map(k => html`<button type="button" class="chip bad" data-term="breach">${cap(k)} breach${s.breaches[k] > 1 ? " " + s.breaches[k] : ""}</button>`)}${s.shaken ? html`<button type="button" class="chip bad" data-term="shaken">Shaken: the captain is choosing a result</button>` : ""}${list(s.conds).map(k => (k === "brace" ? html`<button type="button" class="chip bad" data-term="brace">Braced: next turn has no major action</button>` : k === "regain" ? html`<button type="button" class="chip bad" data-term="regain">Next Regain Power +1 Difficulty</button>` : ""))}
+    </div><p class="termTip" hidden></p></div><h3 class="rgroup" style="padding-left:0">Systems</h3>${grid(SYS, s.systems)}
+    <h3 class="rgroup" style="padding-left:0">Departments</h3>
+    ${grid(DEPT, s.departments)}${list(s.weapons).length ? html`<p class="sb"><b>Weapons:</b> ${raw(s.weapons.map(w => html`${w.name}${w.damage ? html` (${w.damage})` : ""}`).join(", "))}</p>` : ""}</div>`;
 }
 $("#me").addEventListener("click", ev => {
   const pick = ev.target.closest("[data-me]");
@@ -291,9 +204,9 @@ $("#me").addEventListener("click", ev => {
   } else if (a === "roll") openRoll();
   else send({t: a.slice(0, -1), d: a.endsWith("+") ? 1 : -1});
 });
-function openDlg(title, html) {
+function openDlg(title, body) {
   $("#dlgTitle").textContent = title;
-  $("#dlgBody").innerHTML = html;
+  $("#dlgBody").innerHTML = body;
   $("#dlgOk").hidden = true;
   $("#dlgCancel").textContent = "Close";
   if (!$("#dlg").open) $("#dlg").showModal();
@@ -322,103 +235,50 @@ function openRoll(call, atk) {
     banked: false
   };
   const fsel = list(c.focuses).length
-    ? '<label for="rFocusSel">Focus</label><select id="rFocusSel"><option value="">No focus applies</option>' +
-      c.focuses.map(f => "<option" + (call && call.focus === f ? " selected" : "") + ">" + esc(f) + "</option>").join("") +
-      '</select><p class="sub" style="margin:4px 0 0">A focus applies when it fits what you are doing. Dice at or under your department rating then count twice.</p><input id="rFocus" type="checkbox" hidden>'
+    ? html`<label for="rFocusSel">Focus</label><select id="rFocusSel"><option value="">No focus applies</option>
+      ${c.focuses.map(f => html`<option${call && call.focus === f ? " selected" : ""}>${f}</option>`)}</select>
+      <p class="sub" style="margin:4px 0 0">A focus applies when it fits what you are doing. Dice at or under your department rating then count twice.</p>
+      <input id="rFocus" type="checkbox" hidden>`
     : "";
   const opt = arr =>
-    '<option value="">Choose</option>' +
-    arr
-      .map(x => '<option value="' + x + '">' + cap(x) + " " + ((c.attributes || {})[x] ?? (c.departments || {})[x] ?? 0) + "</option>")
-      .join("");
+    html`<option value="">Choose</option>
+      ${arr.map(x => html`<option value="${raw(x)}">${cap(x)} ${(c.attributes || {})[x] ?? (c.departments || {})[x] ?? 0}</option>`)}`;
   const chk = (id, label, on, dis) =>
-    '<label class="chk"><input id="' +
-    id +
-    '" type="checkbox"' +
-    (on ? " checked" : "") +
-    (dis ? " disabled" : "") +
-    "> " +
-    label +
-    "</label>";
+    html`<label class="chk"><input id="${id}" type="checkbox"${on ? " checked" : ""}${dis ? " disabled" : ""}> ${raw(label)}</label>`;
   const as = call && call.assist;
   const head = atk
-    ? '<p class="out">' +
-      esc(call.what) +
-      ". " +
-      cap(call.attr) +
-      " + Security, Difficulty " +
-      call.diff +
-      "." +
-      (atk.deadly ? " Choosing Deadly adds 1 Threat." : "") +
-      "</p>"
+    ? html`<p class="out">
+      ${call.what}. ${cap(call.attr)} + Security, Difficulty ${call.diff}.${atk.deadly ? " Choosing Deadly adds 1 Threat." : ""}</p>`
     : call && call.opp
-      ? '<p class="out">' +
-        esc(call.what) +
-        ": " +
-        cap(call.attr) +
-        " + " +
-        cap(call.dept) +
-        "." +
-        (as ? " " + esc(as.name) + " assists with one die against " + as.at + "." : "") +
-        '</p><p class="sub">Count your successes: they become the attacker\'s Difficulty. Tap Roll.</p>'
+      ? html`<p class="out">
+        ${call.what}: ${cap(call.attr)} + ${cap(call.dept)}.${as ? html` ${as.name} assists with one die against ${as.at}.` : ""}</p>
+        <p class="sub">Count your successes: they become the attacker's Difficulty. Tap Roll.</p>`
       : call && call.shot
-        ? '<p class="out">' +
-          esc(call.what) +
-          ": " +
-          cap(call.attr) +
-          " + " +
-          cap(call.dept) +
-          ", Difficulty " +
-          call.diff +
-          "." +
-          (as ? " " + esc(as.name) + " assists with one die against " + as.at + "." : "") +
-          '</p><p class="sub">If it hits: damage ' +
-          call.shot.dmg +
-          ". Everything is filled in. Tap Roll.</p>"
+        ? html`<p class="out">
+          ${call.what}: ${cap(call.attr)} + ${cap(call.dept)}, Difficulty ${call.diff}.${as ? html` ${as.name} assists with one die against ${as.at}.` : ""}
+          </p><p class="sub">If it hits: damage ${call.shot.dmg}. Everything is filled in. Tap Roll.</p>`
         : call
-          ? '<p class="out">' +
-            (call.what ? esc(call.what) + ": " : "") +
-            cap(call.attr) +
-            " + " +
-            cap(call.dept) +
-            ", Difficulty " +
-            call.diff +
-            (call.focus ? ", using your " + esc(call.focus) + " focus" : "") +
-            "." +
-            (as ? " " + esc(as.name) + " assists with one die against " + as.at + "." : "") +
-            '</p><p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>'
+          ? html`<p class="out">
+            ${call.what ? html`${call.what}: ` : ""}${cap(call.attr)} + ${cap(call.dept)}, Difficulty ${call.diff}${call.focus ? html`, using your ${call.focus} focus` : ""}.${as ? html` ${as.name} assists with one die against ${as.at}.` : ""}
+            </p><p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>`
           : '<p class="sub">Not sure which attribute and department? Ask the GM what to roll.</p>';
   openDlg(
     atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : "Roll for " + c.name,
-    head +
-      '<div id="rGuide" hidden></div><div id="rForm"><div class="two"><span><label for="rAttr">Attribute</label><select id="rAttr">' +
-      opt(ATTR) +
-      '</select></span><span><label for="rDept">Department</label><select id="rDept">' +
-      opt(DEPT) +
-      "</select></span></div>" +
-      (fsel || chk("rFocus", "A focus applies", false)) +
-      '<div class="two"><span>' +
-      field("rDiff", "Difficulty (ask the GM)", 1, 0, 9) +
-      "</span><span>" +
-      field("rBuy", "Extra dice bought", 0, 0, 3) +
-      "</span></div>" +
-      chk("rUseM", "Pay with Momentum first, then add Threat", true) +
-      '<details id="rMore"><summary>More options: Determination, talents, complication range</summary><div class="two"><span>' +
-      field("rFree", "Free dice from talents", 0, 0, 3) +
-      "</span><span>" +
-      field("rRange", "Complication range", 1, 1, 5) +
-      "</span></div>" +
-      chk("rPO", "Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0)) +
-      "</details>" +
-      '<label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option><option value="manual">I will type in what I rolled</option></select>' +
-      '<div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">' +
-      (as
-        ? '<label for="rADie">' +
-          esc(as.name) +
-          '\'s assist die</label><input id="rADie" type="number" inputmode="numeric" min="1" max="20">'
-        : "") +
-      "</div>" +
-      '<p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button></div>'
+    html`${raw(head)}<div id="rGuide" hidden></div><div id="rForm"><div class="two"><span><label for="rAttr">Attribute</label>
+      <select id="rAttr">${opt(ATTR)}</select></span><span><label for="rDept">Department</label><select id="rDept">${opt(DEPT)}</select>
+      </span></div>${raw(fsel || chk("rFocus", "A focus applies", false))}<div class="two"><span>
+      ${field("rDiff", "Difficulty (ask the GM)", 1, 0, 9)}</span><span>${field("rBuy", "Extra dice bought", 0, 0, 3)}</span></div>
+      ${chk("rUseM", "Pay with Momentum first, then add Threat", true)}<details id="rMore">
+      <summary>More options: Determination, talents, complication range</summary><div class="two"><span>
+      ${field("rFree", "Free dice from talents", 0, 0, 3)}</span><span>${field("rRange", "Complication range", 1, 1, 5)}</span></div>
+      ${chk("rPO", "Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0))}</details>
+      <label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option>
+      <option value="manual">I will type in what I rolled</option></select><div id="rManual" hidden>
+      <label for="rDice">Dice rolled, separated by spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">
+      ${as ? html`<label for="rADie">${as.name}'s assist die</label><input id="rADie" type="number" inputmode="numeric" min="1" max="20">` : ""}
+      </div><p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns">
+      <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
+      <button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button></div>`
   );
   if (call) {
     $("#rAttr").value = call.attr;
@@ -553,41 +413,18 @@ function showResult() {
   const left = Math.max(0, t.mom - roll.used);
   const die = (v, i, sc, cls) =>
     roll.rerolling && i >= 0
-      ? '<button type="button" class="die pick' +
-        (roll.picked.includes(i) ? " on" : "") +
-        '" data-pick="' +
-        i +
-        '" aria-pressed="' +
-        roll.picked.includes(i) +
-        '" aria-label="Die showing ' +
-        v +
-        '. Tap to re-roll it.">' +
-        v +
-        "</button>"
-      : '<span class="die' +
-        (sc === 2 ? " crit" : sc === 1 ? " hit" : "") +
-        (t.comp(v) ? " comp" : "") +
-        (cls || "") +
-        '" style="display:inline-flex;align-items:center;justify-content:center">' +
-        v +
-        "</span>";
-  let h =
-    '<div class="dice">' +
-    roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.dept, s.focus))).join("") +
-    (roll.assist ? ' <span class="sub">' + esc(as.name) + "</span> " + die(roll.assist, -1, t.aS) : "") +
-    '</div><p class="out">' +
-    lineOf(t) +
-    '</p><p id="rSent" aria-live="polite"></p>';
+      ? html`<button type="button" class="die pick${roll.picked.includes(i) ? " on" : ""}" data-pick="${i}" aria-pressed="${String(roll.picked.includes(i))}" aria-label="Die showing ${raw(v)}. Tap to re-roll it.">
+        ${raw(v)}</button>`
+      : html`<span class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${t.comp(v) ? " comp" : ""}${raw(cls || "")}" style="display:inline-flex;align-items:center;justify-content:center">
+        ${raw(v)}</span>`;
+  let h = html`<div class="dice">
+    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.dept, s.focus)))}${roll.assist ? html` <span class="sub">${as.name}</span> ${die(roll.assist, -1, t.aS)}` : ""}
+    </div><p class="out">${raw(lineOf(t))}</p><p id="rSent" aria-live="polite"></p>`;
   if (roll.assist && t.lead === 0 && t.aS)
     h += '<p class="sub">The ship\'s die succeeded, but it only counts when you score at least one success yourself.</p>';
   if (t.comps)
-    h +=
-      '<p class="alert">' +
-      t.comps +
-      (t.comps === 1 ? " complication" : " complications") +
-      '. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for ' +
-      t.comps * 2 +
-      " Threat</button></p>";
+    h += html`<p class="alert">
+      ${t.comps}${t.comps === 1 ? " complication" : " complications"}. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for ${t.comps * 2} Threat</button></p>`;
   const sh = roll.call && roll.call.shot,
     op = roll.call && roll.call.opp;
   if (!t.ok && !op) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too. Core p. 259.</p>';
@@ -595,7 +432,7 @@ function showResult() {
     h += !t.ok
       ? '<p class="alert">Miss.</p>'
       : roll.hitSent
-        ? '<p class="out">' + esc(roll.spendText || "Hit sent to the GM.") + "</p>"
+        ? html`<p class="out">${roll.spendText || "Hit sent to the GM."}</p>`
         : shotSpendHtml(sh, t.mom);
   if (a) {
     if (!t.ok) h += '<p class="alert">Miss.</p>';
@@ -604,49 +441,32 @@ function showResult() {
       const intense = /intense/i.test(a.weapon.qualities || ""),
         cost = intense ? 1 : 2,
         maxAdd = Math.min(2, Math.floor(left / cost));
-      h +=
-        '<div class="atkBox"><p><b>Hit.</b> ' +
-        esc(a.weapon.name) +
-        ", " +
-        (a.deadly ? "Deadly" : "Stun") +
-        " severity " +
-        (+a.weapon.severity || 1) +
-        ".</p>" +
-        (maxAdd
-          ? '<label for="pAdd">Spend Momentum on extra severity (' +
-            cost +
-            ' each, at most +2)</label><select id="pAdd">' +
-            Array.from(
-              {length: maxAdd + 1},
-              (_, i) => '<option value="' + i + '">+' + i + (i ? " for " + i * cost + " Momentum" : "") + "</option>"
-            ).join("") +
-            "</select>"
-          : "") +
-        '<div class="trkBtns"><button type="button" class="btn pri" data-r="hit">Send the hit to the GM</button></div></div>';
+      h += html`<div class="atkBox"><p>
+        <b>Hit.</b> ${a.weapon.name}, ${a.deadly ? "Deadly" : "Stun"} severity ${+a.weapon.severity || 1}.</p>${
+          maxAdd
+            ? html`<label for="pAdd">Spend Momentum on extra severity (${cost} each, at most +2)</label><select id="pAdd">${raw(
+                Array.from(
+                  {length: maxAdd + 1},
+                  (_, i) => html`<option value="${i}">+${i}${i ? " for " + i * cost + " Momentum" : ""}</option>`
+                ).join("")
+              )}</select>`
+            : ""
+        }<div class="trkBtns"><button type="button" class="btn pri" data-r="hit">Send the hit to the GM</button></div></div>`;
     }
   }
   if (left && !roll.banked && !sh && !op)
-    h +=
-      '<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="' +
-      left +
-      '" value="' +
-      left +
-      '"><button type="button" class="btn" data-r="bank">Save to pool</button></div>';
+    h += html`<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label>
+      <input id="rBank" type="number" inputmode="numeric" min="0" max="${left}" value="${left}">
+      <button type="button" class="btn" data-r="bank">Save to pool</button></div>`;
   if (roll.rerolling)
-    h +=
-      '<div class="atkBox"><p><b>Moment of inspiration.</b> Tap the dice you want to re-roll.</p>' +
-      (roll.detPaid
+    h += html`<div class="atkBox"><p><b>Moment of inspiration.</b> Tap the dice you want to re-roll.</p>${
+      roll.detPaid
         ? ""
-        : '<label for="rVal">Value or Directive you are drawing on</label><select id="rVal">' +
-          usableValues(c)
+        : html`<label for="rVal">Value or Directive you are drawing on</label><select id="rVal">${usableValues(c)
             .concat((pub.directives || []).map(d => "Directive: " + d))
-            .map(v => "<option>" + esc(v) + "</option>")
-            .join("") +
-          "</select>") +
-      (s.manual
-        ? '<label for="rReDice">New numbers for those dice</label><input id="rReDice" type="text" inputmode="numeric" placeholder="7 12">'
-        : "") +
-      '<div class="trkBtns"><button type="button" class="btn pri" data-r="redo">Re-roll the chosen dice</button></div></div>';
+            .map(v => html`<option>${v}</option>`)}</select>`
+    }${s.manual ? html`<label for="rReDice">New numbers for those dice</label><input id="rReDice" type="text" inputmode="numeric" placeholder="7 12">` : ""}
+      <div class="trkBtns"><button type="button" class="btn pri" data-r="redo">Re-roll the chosen dice</button></div></div>`;
   else if (
     !roll.rerolled &&
     !roll.banked &&
@@ -655,10 +475,8 @@ function showResult() {
     (c.det > 0 || detCredit) &&
     (usableValues(c).length || (pub.directives || []).length || detCredit)
   )
-    h +=
-      '<p><button type="button" class="lnk" data-r="det">Spend Determination to re-roll some dice' +
-      (detCredit ? " (already paid)" : "") +
-      "</button></p>";
+    h += html`<p><button type="button" class="lnk" data-r="det">Spend Determination to re-roll some dice${detCredit ? " (already paid)" : ""}
+      </button></p>`;
   $("#rResult").innerHTML = h;
   paintSent();
   shotCalc();
@@ -669,55 +487,34 @@ function shotSpendHtml(sh, mom) {
     sel = (id, label, n, opt) =>
       n < 1
         ? ""
-        : '<label for="' +
-          id +
-          '">' +
-          label +
-          '</label><select id="' +
-          id +
-          '">' +
-          Array.from({length: n + 1}, (_, i) => '<option value="' + i + '">' + (i ? opt(i) : "None") + "</option>").join("") +
-          "</select>";
-  return (
-    '<div class="atkBox shotBox"><p><b>Hit.</b> ' +
-    esc(sh.weapon) +
-    ", damage " +
-    sh.dmg +
-    ". You have " +
-    mom +
-    " Momentum" +
-    (sh.vers ? ", plus " + sh.vers + " from Versatile that can't be saved" : "") +
-    ". Choose how to spend it, then send it to the GM.</p>" +
-    (avail
-      ? sel(
-          "pxAdd",
-          "Extra damage, " + sh.cost + " Momentum a point",
-          Math.floor(avail / sh.cost),
-          i => "+" + i + " damage for " + i * sh.cost + " Momentum"
-        ) +
-        sel(
-          "pxDev",
-          "Devastating Attack: another system takes half damage",
-          sh.dev === 1 ? Math.min(avail, sh.devMax || 5) : Math.min(1, Math.floor(avail / 2)),
-          i => i + (i === 1 ? " extra system hit" : " extra system hits") + " for " + i * (sh.dev || 2) + " Momentum"
-        ) +
-        (sh.per
-          ? sel(
-              "pxPer",
-              "Persistent: half damage again at the end of each round",
-              Math.min(3, avail),
-              i => i + (i === 1 ? " round" : " rounds") + " for " + i + " Momentum"
-            )
-          : "") +
-        (list(sh.area).length
-          ? '<p class="sub" style="margin:8px 0 0">Area: also hit ships in the same zone, 1 Momentum each</p>' +
-            sh.area
-              .map(x => '<label class="chk"><input class="pxArea" type="checkbox" value="' + esc(x.id) + '"> ' + esc(x.name) + "</label>")
-              .join("")
-          : "")
-      : "") +
-    '<p class="sub" id="pxLeft"></p><div class="trkBtns"><button type="button" class="btn pri" data-r="shotsend">Send the hit to the GM</button></div></div>'
-  );
+        : html`<label for="${id}">${raw(label)}</label><select id="${id}">
+          ${raw(Array.from({length: n + 1}, (_, i) => html`<option value="${i}">${i ? raw(opt(i)) : "None"}</option>`).join(""))}</select>`;
+  return html`<div class="atkBox shotBox"><p>
+    <b>Hit.</b> ${sh.weapon}, damage ${sh.dmg}. You have ${mom} Momentum${sh.vers ? ", plus " + sh.vers + " from Versatile that can't be saved" : ""}. Choose how to spend it, then send it to the GM.</p>${
+      avail
+        ? html`${sel(
+            "pxAdd",
+            "Extra damage, " + sh.cost + " Momentum a point",
+            Math.floor(avail / sh.cost),
+            i => "+" + i + " damage for " + i * sh.cost + " Momentum"
+          )}${sel(
+            "pxDev",
+            "Devastating Attack: another system takes half damage",
+            sh.dev === 1 ? Math.min(avail, sh.devMax || 5) : Math.min(1, Math.floor(avail / 2)),
+            i => i + (i === 1 ? " extra system hit" : " extra system hits") + " for " + i * (sh.dev || 2) + " Momentum"
+          )}${
+            sh.per
+              ? sel(
+                  "pxPer",
+                  "Persistent: half damage again at the end of each round",
+                  Math.min(3, avail),
+                  i => i + (i === 1 ? " round" : " rounds") + " for " + i + " Momentum"
+                )
+              : ""
+          }${list(sh.area).length ? html`<p class="sub" style="margin:8px 0 0">Area: also hit ships in the same zone, 1 Momentum each</p>${sh.area.map(x => html`<label class="chk"><input class="pxArea" type="checkbox" value="${x.id}"> ${x.name}</label>`)}` : ""}`
+        : ""
+    }<p class="sub" id="pxLeft"></p><div class="trkBtns">
+    <button type="button" class="btn pri" data-r="shotsend">Send the hit to the GM</button></div></div>`;
 }
 function shotPick() {
   const sh = roll.call.shot,
@@ -945,29 +742,14 @@ function atkDlg() {
   if (!foes.length) return openDlg("Attack", "<p>There is nobody to attack in your scene right now.</p>");
   openDlg(
     "Attack",
-    (own.length ? "" : '<p class="sub">Your sheet has no weapons yet, so this lists every weapon. Add yours with Edit my character.</p>') +
-      '<label for="pW">Weapon</label><select id="pW">' +
-      ws
-        .map(
-          (w, i) =>
-            '<option value="' +
-            i +
-            '">' +
-            esc(w.name) +
-            " (" +
-            esc([w.type, w.injury + " " + w.severity, w.qualities].filter(x => x && String(x).trim()).join(", ")) +
-            ")</option>"
-        )
-        .join("") +
-      "</select>" +
-      '<label for="pT">Target</label><select id="pT">' +
-      foes.map(t => '<option value="' + esc(t.id) + '">' + esc(t.name) + "</option>").join("") +
-      "</select>" +
-      '<label for="pI">Injury</label><select id="pI"></select>' +
-      '<label class="chk"><input id="pO" type="checkbox"> Opposed: the target is defending in melee or in cover</label><div id="pOpp" hidden>' +
-      field("pOS", "Their successes (the GM tells you)", 1, 0, 9) +
-      "</div>" +
-      '<p class="out" id="pSum"></p><div class="trkBtns"><button type="button" class="btn pri" data-pa2="go">Continue to the roll</button></div>'
+    html`${own.length ? "" : html`<p class="sub">Your sheet has no weapons yet, so this lists every weapon. Add yours with Edit my character.</p>`}
+      <label for="pW">Weapon</label><select id="pW">
+      ${ws.map((w, i) => html`<option value="${i}">${w.name} (${[w.type, w.injury + " " + w.severity, w.qualities].filter(x => x && String(x).trim()).join(", ")})</option>`)}
+      </select><label for="pT">Target</label><select id="pT">${foes.map(t => html`<option value="${t.id}">${t.name}</option>`)}</select>
+      <label for="pI">Injury</label><select id="pI"></select><label class="chk">
+      <input id="pO" type="checkbox"> Opposed: the target is defending in melee or in cover</label><div id="pOpp" hidden>
+      ${field("pOS", "Their successes (the GM tells you)", 1, 0, 9)}</div><p class="out" id="pSum"></p><div class="trkBtns">
+      <button type="button" class="btn pri" data-pa2="go">Continue to the roll</button></div>`
   );
   const upd = () => {
     const w = ws[+$("#pW").value] || {},
@@ -975,7 +757,7 @@ function atkDlg() {
       inj = String(w.injury || "Stun"),
       keep = $("#pI").value;
     $("#pI").innerHTML = (/stun/i.test(inj) && /deadly/i.test(inj) ? ["Stun", "Deadly"] : /deadly/i.test(inj) ? ["Deadly"] : ["Stun"])
-      .map(o => "<option" + (o === keep ? " selected" : "") + ">" + o + "</option>")
+      .map(o => html`<option${o === keep ? " selected" : ""}>${raw(o)}</option>`)
       .join("");
     $("#pOpp").hidden = !$("#pO").checked;
     $("#pSum").textContent =
@@ -1032,7 +814,7 @@ function showAnswer(d) {
     } else conn(d.error);
     return;
   }
-  let h = '<p class="meta">' + esc(d.q || "") + "</p>",
+  let h = html`<p class="meta">${d.q || ""}</p>`,
     inList = false;
   for (const l of String(d.answer || "")
     .split(/\n+/)
@@ -1047,12 +829,12 @@ function showAnswer(d) {
       h += "</ul>";
       inList = false;
     }
-    h += b ? "<li>" + esc(l.replace(/^[-*•]\s+/, "")) + "</li>" : "<p>" + esc(l) + "</p>";
+    h += b ? html`<li>${l.replace(/^[-*•]\s+/, "")}</li>` : html`<p>${l}</p>`;
   }
   if (inList) h += "</ul>";
   if (d.covered === false) h += '<p class="alert">The rulebook pages that were read do not fully settle this. Ask the GM.</p>';
   if ((d.pages || []).length)
-    h += '<p class="sub">From the Core Rulebook, page' + (d.pages.length > 1 ? "s " : " ") + d.pages.map(esc).join(", ") + ".</p>";
+    h += html`<p class="sub">From the Core Rulebook, page${d.pages.length > 1 ? "s " : " "}${d.pages.join(", ")}.</p>`;
   h += '<p class="sub">Written by an AI model reading the GM\'s rulebook. The GM has the final say.</p>';
   if ($("#dlg").open) $("#dlg").close();
   $("#dtitle").textContent = "Answer";
@@ -1099,17 +881,11 @@ function loadDlg() {
   } catch (e) {}
   openDlg(
     "Load my character",
-    (built && built.name
-      ? "<p>From the builder on this device: <b>" +
-        esc(built.name) +
-        '</b></p><div class="trkBtns"><button type="button" class="btn pri" data-ld="built">Send ' +
-        esc(built.name) +
-        ' to the GM</button></div><h3 class="rgroup" style="padding-left:0">Or another character</h3>'
-      : "") +
-      '<label for="ldFile">Character file</label><input type="file" id="ldFile" accept=".json,application/json"><label for="ldCode">Or paste a character code</label><textarea id="ldCode" rows="4" placeholder="STA2E:..."></textarea>' +
-      '<p id="ldMsg" class="sub" aria-live="polite">The GM approves it before it joins the game.</p><div class="trkBtns"><button type="button" class="btn' +
-      (built ? "" : " pri") +
-      '" data-ld="go">Send to the GM</button></div>'
+    html`${built && built.name ? html`<p>From the builder on this device: <b>${built.name}</b></p><div class="trkBtns"><button type="button" class="btn pri" data-ld="built">Send ${built.name} to the GM</button></div><h3 class="rgroup" style="padding-left:0">Or another character</h3>` : ""}
+      <label for="ldFile">Character file</label><input type="file" id="ldFile" accept=".json,application/json">
+      <label for="ldCode">Or paste a character code</label><textarea id="ldCode" rows="4" placeholder="STA2E:..."></textarea>
+      <p id="ldMsg" class="sub" aria-live="polite">The GM approves it before it joins the game.</p><div class="trkBtns">
+      <button type="button" class="btn${built ? "" : " pri"}" data-ld="go">Send to the GM</button></div>`
   );
 }
 onDlg("ld", async b => {
@@ -1152,87 +928,25 @@ function sheetForm(c) {
     dp = v.departments || {},
     joinL = (x, j) => esc(list(x).join(j));
   const nums = (keys, src, pre, d, lo, hi) =>
-    '<div class="grid6">' +
-    keys
-      .map(
-        k =>
-          '<span><label for="' +
-          pre +
-          k +
-          '">' +
-          cap(k) +
-          '</label><input id="' +
-          pre +
-          k +
-          '" type="number" inputmode="numeric" min="' +
-          lo +
-          '" max="' +
-          hi +
-          '" value="' +
-          esc(src[k] ?? d) +
-          '"></span>'
-      )
-      .join("") +
-    "</div>";
+    html`<div class="grid6">
+      ${keys.map(k => html`<span><label for="${raw(pre)}${k}">${cap(k)}</label><input id="${raw(pre)}${k}" type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${src[k] ?? d}"></span>`)}</div>`;
   openDlg(
     c ? "Edit my character" : "Make a new character",
-    '<label for="sName">Name</label><input id="sName" maxlength="60" value="' +
-      esc(v.name || "") +
-      '">' +
-      '<label for="sSpecies">Species</label><input id="sSpecies" list="sSpList" maxlength="60" value="' +
-      esc(v.species || "") +
-      '"><datalist id="sSpList">' +
-      sp.map(x => '<option value="' + esc(x) + '">').join("") +
-      "</datalist>" +
-      '<h3 class="rgroup" style="padding-left:0">Attributes, 7 to 12</h3>' +
-      nums(ATTR, at, "sa-", 8, 6, 13) +
-      '<h3 class="rgroup" style="padding-left:0">Departments, 0 to 5</h3>' +
-      nums(DEPT, dp, "sd-", 1, 0, 5) +
-      '<label for="sStress">Stress maximum (usually your Fitness)</label><input id="sStress" type="number" inputmode="numeric" min="0" max="20" value="' +
-      esc(v.stressMax ?? "") +
-      '" placeholder="Same as Fitness">' +
-      '<label for="sFoc">Focuses, separated by commas</label><input id="sFoc" value="' +
-      joinL(v.focuses, ", ") +
-      '">' +
-      '<label for="sVal">Values, one per line</label><textarea id="sVal" rows="3">' +
-      joinL(v.values, "\n") +
-      "</textarea>" +
-      '<label for="sTr">Traits, separated by commas</label><input id="sTr" value="' +
-      joinL(v.traits, ", ") +
-      '">' +
-      '<details id="sWeap"><summary>Weapons (' +
-      list(v.attacks).length +
-      " chosen)</summary>" +
-      PWEAPONS()
-        .map(
-          (w, i) =>
-            '<label class="chk"><input type="checkbox" data-wpn="' +
-            esc(w.name) +
-            '"' +
-            (list(v.attacks).some(a => a.name === w.name) ? " checked" : "") +
-            "> " +
-            esc(w.name) +
-            ' <span class="sub">' +
-            esc(w.type) +
-            ", " +
-            esc(w.injury) +
-            " " +
-            esc(w.severity) +
-            "</span></label>"
-        )
-        .join("") +
-      "</details>" +
-      '<label for="sNotes">Notes</label><textarea id="sNotes" rows="3">' +
-      esc(v.notes || "") +
-      "</textarea>" +
-      '<p class="sub">' +
-      (c ? "Changes show on the GM\'s screen straight away." : "The GM approves new characters before they join the game.") +
-      '</p><p id="sMsg" class="alert" hidden></p>' +
-      '<div class="trkBtns"><button type="button" class="btn pri" data-sheet="' +
-      (c ? "edit" : "new") +
-      '">' +
-      (c ? "Save changes" : "Send to the GM") +
-      "</button></div>"
+    html`<label for="sName">Name</label><input id="sName" maxlength="60" value="${v.name || ""}"><label for="sSpecies">Species</label>
+      <input id="sSpecies" list="sSpList" maxlength="60" value="${v.species || ""}"><datalist id="sSpList">
+      ${sp.map(x => html`<option value="${x}">`)}</datalist><h3 class="rgroup" style="padding-left:0">Attributes, 7 to 12</h3>
+      ${nums(ATTR, at, "sa-", 8, 6, 13)}<h3 class="rgroup" style="padding-left:0">Departments, 0 to 5</h3>${nums(DEPT, dp, "sd-", 1, 0, 5)}
+      <label for="sStress">Stress maximum (usually your Fitness)</label>
+      <input id="sStress" type="number" inputmode="numeric" min="0" max="20" value="${v.stressMax ?? ""}" placeholder="Same as Fitness">
+      <label for="sFoc">Focuses, separated by commas</label><input id="sFoc" value="${raw(joinL(v.focuses, ", "))}">
+      <label for="sVal">Values, one per line</label><textarea id="sVal" rows="3">${raw(joinL(v.values, "\n"))}</textarea>
+      <label for="sTr">Traits, separated by commas</label><input id="sTr" value="${raw(joinL(v.traits, ", "))}"><details id="sWeap">
+      <summary>Weapons (${list(v.attacks).length} chosen)</summary>
+      ${PWEAPONS().map((w, i) => html`<label class="chk"><input type="checkbox" data-wpn="${w.name}"${list(v.attacks).some(a => a.name === w.name) ? " checked" : ""}> ${w.name} <span class="sub">${w.type}, ${w.injury} ${w.severity}</span></label>`)}
+      </details><label for="sNotes">Notes</label><textarea id="sNotes" rows="3">${v.notes || ""}</textarea><p class="sub">
+      ${c ? html`Changes show on the GM's screen straight away.` : "The GM approves new characters before they join the game."}</p>
+      <p id="sMsg" class="alert" hidden></p><div class="trkBtns"><button type="button" class="btn pri" data-sheet="${c ? "edit" : "new"}">
+      ${c ? "Save changes" : "Send to the GM"}</button></div>`
   );
   $("#dlgBody").oninput = null;
 }
@@ -1350,20 +1064,11 @@ function onPush(d) {
     hitShown = d.hid;
     openDlg(
       "You are hit",
-      '<p class="out">' +
-        (d.from ? esc(d.from) + ". " : "") +
-        "Severity " +
-        esc(d.sev) +
-        " (" +
-        esc(d.type) +
-        ").</p>" +
-        '<p class="sub">Choose how your character takes it. Avoiding uses Stress, which you recover by resting. Taking the Injury puts you out of the action.</p>' +
-        (d.note ? '<p class="alert">' + esc(d.note) + "</p>" : "") +
-        '<div class="trkBtns" style="flex-direction:column;align-items:stretch">' +
-        (d.avoid ? '<button type="button" class="btn pri" data-hit="avoid">' + esc(d.avoid) + "</button>" : "") +
-        '<button type="button" class="btn" data-hit="take">' +
-        esc(d.take) +
-        "</button></div>"
+      html`<p class="out">${d.from ? html`${d.from}. ` : ""}Severity ${d.sev} (${d.type}).</p>
+        <p class="sub">Choose how your character takes it. Avoiding uses Stress, which you recover by resting. Taking the Injury puts you out of the action.</p>
+        ${d.note ? html`<p class="alert">${d.note}</p>` : ""}<div class="trkBtns" style="flex-direction:column;align-items:stretch">
+        ${d.avoid ? html`<button type="button" class="btn pri" data-hit="avoid">${d.avoid}</button>` : ""}
+        <button type="button" class="btn" data-hit="take">${d.take}</button></div>`
     );
     $("#dlgBody").dataset.hid = d.hid;
   }
@@ -1384,10 +1089,8 @@ function noteBar(text) {
     n.setAttribute("role", "status");
     $("#mePanel").before(n);
   }
-  n.innerHTML =
-    '<div data-tips="1" style="flex:1"><span>' +
-    termify(text) +
-    '</span><p class="termTip" hidden></p></div><button type="button" class="sm" aria-label="Dismiss">×</button>';
+  n.innerHTML = html`<div data-tips="1" style="flex:1"><span>${raw(termify(text))}</span><p class="termTip" hidden></p></div>
+    <button type="button" class="sm" aria-label="Dismiss">×</button>`;
   n.hidden = false;
   n.querySelector("button").onclick = () => {
     n.hidden = true;
@@ -1413,42 +1116,15 @@ function poolInfo(k) {
     have = pub ? pub.momentum : 0;
   openDlg(
     name,
-    "<p>" +
-      text +
-      "</p>" +
-      (can ? '<p class="out">The pool has ' + have + ". Spending takes it straight away and the GM sees it.</p>" : "") +
-      (e && e.table
-        ? '<h3 class="rgroup" style="padding-left:0">' +
-          esc(e.title) +
-          "</h3>" +
-          e.table.rows
-            .map(r => {
+    html`<p>${raw(text)}</p>
+      ${can ? html`<p class="out">The pool has ${have}. Spending takes it straight away and the GM sees it.</p>` : ""}${
+        e && e.table
+          ? html`<h3 class="rgroup" style="padding-left:0">${e.title}</h3>${e.table.rows.map(r => {
               const n = /^\d+$/.test(String(r[1]).split(/\s/)[0]) && !/,/.test(r[1]) ? parseInt(r[1], 10) : 0;
-              return (
-                '<div class="spRow"><div><b>' +
-                esc(r[0]) +
-                '</b> <span class="sub">' +
-                esc(r[1]) +
-                '</span><br><span class="sub">' +
-                esc(r[2] || "") +
-                "</span></div>" +
-                (can && n
-                  ? '<button type="button" class="btn" data-psp="' +
-                    n +
-                    '" data-what="' +
-                    esc(r[0]) +
-                    '"' +
-                    (n > have ? " disabled" : "") +
-                    ">Spend " +
-                    n +
-                    "</button>"
-                  : "<span></span>") +
-                "</div>"
-              );
-            })
-            .join("")
-        : "") +
-      '<p id="pspMsg" class="sub" aria-live="polite"></p>'
+              return html`<div class="spRow"><div><b>${r[0]}</b> <span class="sub">${r[1]}</span><br><span class="sub">${r[2] || ""}</span></div>${can && n ? html`<button type="button" class="btn" data-psp="${n}" data-what="${r[0]}"${n > have ? " disabled" : ""}>Spend ${n}</button>` : html`<span></span>`}</div>`;
+            })}`
+          : ""
+      }<p id="pspMsg" class="sub" aria-live="polite"></p>`
   );
   $("#dlgBody").dataset.pool = k;
 }

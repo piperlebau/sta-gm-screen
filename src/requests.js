@@ -98,21 +98,9 @@ function playerEditPc(a, c) {
   renderScene();
 }
 function reqSummary(s) {
-  return (
-    '<p class="sub">' +
-    (s.species ? esc(s.species) + ", " : "") +
-    ATTR.map(k => cap(k) + " " + s.attributes[k]).join(", ") +
-    '</p><p class="sub">' +
-    DEPT.map(k => cap(k) + " " + s.departments[k]).join(", ") +
-    ", Stress " +
-    s.stressMax +
-    "</p>" +
-    (s.focuses.length ? '<p class="sub">Focuses: ' + s.focuses.map(esc).join(", ") + "</p>" : "") +
-    (s.values.length ? '<p class="sub">Values: ' + s.values.map(esc).join("; ") + "</p>" : "") +
-    (s.traits.length ? '<p class="sub">Traits: ' + s.traits.map(esc).join(", ") + "</p>" : "") +
-    (list(s.special).length ? '<p class="sub">Talents and abilities: ' + s.special.map(x => esc(x.name)).join(", ") + "</p>" : "") +
-    (s.role || s.rank ? '<p class="sub">' + esc([s.rank, s.role].filter(Boolean).join(", ")) + "</p>" : "")
-  );
+  return html`<p class="sub">${s.species ? html`${s.species}, ` : ""}${ATTR.map(k => cap(k) + " " + s.attributes[k]).join(", ")}</p>
+    <p class="sub">${DEPT.map(k => cap(k) + " " + s.departments[k]).join(", ")}, Stress ${s.stressMax}</p>
+    ${s.focuses.length ? html`<p class="sub">Focuses: ${s.focuses.join(", ")}</p>` : ""}${s.values.length ? html`<p class="sub">Values: ${s.values.join("; ")}</p>` : ""}${s.traits.length ? html`<p class="sub">Traits: ${s.traits.join(", ")}</p>` : ""}${list(s.special).length ? html`<p class="sub">Talents and abilities: ${s.special.map(x => x.name).join(", ")}</p>` : ""}${s.role || s.rank ? html`<p class="sub">${[s.rank, s.role].filter(Boolean).join(", ")}</p>` : ""}`;
 }
 function renderReqs() {
   let b = $("#reqBtn");
@@ -135,28 +123,9 @@ function openReqs() {
   if (!rs.length) return closeDlg();
   openDlg(
     "Characters from players",
-    '<div id="reqList">' +
-      rs
-        .map(
-          r =>
-            '<div class="card"><b>' +
-            esc(r.sheet.name) +
-            "</b>" +
-            (r.check
-              ? '<p class="' + (r.check.ok ? "sub" : "alert") + '">' + (r.check.ok ? "\u2713 " : "\u26a0 ") + esc(r.check.text) + "</p>"
-              : "") +
-            reqSummary(r.sheet) +
-            '<div class="cardBtns"><button type="button" class="btn pri" data-rq="ok" data-id="' +
-            esc(r.id) +
-            '">Add to this scene</button><button type="button" class="btn" data-rq="open" data-id="' +
-            esc(r.id) +
-            '">Add and open sheet</button><button type="button" class="btn" data-rq="no" data-id="' +
-            esc(r.id) +
-            '">Decline</button></div></div>'
-        )
-        .join("") +
-      "</div>" +
-      '<p class="sub">Adding sends the character to that player\'s device. Declining tells them it was not added.</p>'
+    html`<div id="reqList">
+      ${rs.map(r => html`<div class="card"><b>${r.sheet.name}</b>${r.check ? html`<p class="${r.check.ok ? "sub" : "alert"}">${r.check.ok ? "\u2713 " : "\u26a0 "}${r.check.text}</p>` : ""}${reqSummary(r.sheet)}<div class="cardBtns"><button type="button" class="btn pri" data-rq="ok" data-id="${r.id}">Add to this scene</button><button type="button" class="btn" data-rq="open" data-id="${r.id}">Add and open sheet</button><button type="button" class="btn" data-rq="no" data-id="${r.id}">Decline</button></div></div>`)}
+      </div><p class="sub">Adding sends the character to that player's device. Declining tells them it was not added.</p>`
   );
 }
 onDlg("rq", b => {

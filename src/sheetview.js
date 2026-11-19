@@ -21,80 +21,15 @@ function sheetViewHtml(c, opt) {
     ["Pastime", c.pastime]
   ].filter(f => f[1]);
   const box = (keys, src) =>
-    '<div class="svGrid">' +
-    keys.map(k => '<div class="svCell"><span>' + svCap(k) + "</span><b>" + e((src || {})[k] ?? 0) + "</b></div>").join("") +
-    "</div>";
+    html`<div class="svGrid">${keys.map(k => html`<div class="svCell"><span>${svCap(k)}</span><b>${(src || {})[k] ?? 0}</b></div>`)}</div>`;
   const special = L(c.special),
     atk = L(c.attacks);
-  return (
-    '<div class="sv">' +
-    (showName || sub || facts.length
-      ? '<div class="svHead">' +
-        (showName ? '<div class="svName">' + e(c.name) + "</div>" : "") +
-        (sub ? '<div class="svSub">' + e(sub) + "</div>" : "") +
-        (facts.length
-          ? '<div class="svFacts">' + facts.map(f => "<span><i>" + f[0] + "</i> " + e(f[1]) + "</span>").join("") + "</div>"
-          : "") +
-        "</div>"
-      : "") +
-    (top
-      ? '<div class="svNums"><span><i>Stress</i> ' +
-        e(c.stress || 0) +
-        " / " +
-        e(c.stressMax || 0) +
-        "</span>" +
-        (c.kind === "pc" ? "<span><i>Determination</i> " + e(c.det || 0) + " / 3</span>" : "") +
-        (c.protection ? "<span><i>Protection</i> " + e(c.protection) + "</span>" : "") +
-        "</div>"
-      : "") +
-    '<h4 class="svH">Attributes</h4>' +
-    box(SV_ATTR, c.attributes) +
-    '<h4 class="svH">Departments</h4>' +
-    box(SV_DEPT, c.departments) +
-    (L(c.values).length
-      ? '<h4 class="svH">Values</h4><ul class="svVals">' +
-        c.values
-          .map(
-            v =>
-              "<li>" +
-              (isChallenged(c, v)
-                ? "<s>" + e(v) + '</s> <span class="sub">challenged: rewrite it at the end of the mission</span>'
-                : e(v)) +
-              "</li>"
-          )
-          .join("") +
-        "</ul>"
-      : "") +
-    (L(c.focuses).length
-      ? '<h4 class="svH">Focuses</h4><div class="svChips">' + c.focuses.map(f => "<span>" + e(f) + "</span>").join("") + "</div>"
-      : "") +
-    (special.length
-      ? '<h4 class="svH">Talents and abilities</h4>' +
-        special.map(s => '<details class="svTal"><summary>' + e(s.name) + "</summary><p>" + e(s.text || "") + "</p></details>").join("")
-      : "") +
-    (L(c.traits).length > 1
-      ? '<h4 class="svH">Traits</h4><div class="svChips">' +
-        c.traits
-          .slice(1)
-          .map(t => "<span>" + e(t) + "</span>")
-          .join("") +
-        "</div>"
-      : "") +
-    (atk.length
-      ? '<h4 class="svH">Weapons</h4><ul class="svAtk">' +
-        atk
-          .map(
-            a =>
-              "<li><b>" +
-              e(a.name) +
-              "</b> " +
-              e([a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities].filter(x => x && String(x).trim()).join(", ")) +
-              "</li>"
-          )
-          .join("") +
-        "</ul>"
-      : "") +
-    (c.notes ? '<h4 class="svH">Notes</h4><p class="svNotes">' + e(c.notes) + "</p>" : "") +
-    "</div>"
-  );
+  return html`<div class="sv">
+    ${showName || sub || facts.length ? html`<div class="svHead">${showName ? html`<div class="svName">${c.name}</div>` : ""}${sub ? html`<div class="svSub">${sub}</div>` : ""}${facts.length ? html`<div class="svFacts">${facts.map(f => html`<span><i>${raw(f[0])}</i> ${f[1]}</span>`)}</div>` : ""}</div>` : ""}${top ? html`<div class="svNums"><span><i>Stress</i> ${c.stress || 0} / ${c.stressMax || 0}</span>${c.kind === "pc" ? html`<span><i>Determination</i> ${c.det || 0} / 3</span>` : ""}${c.protection ? html`<span><i>Protection</i> ${c.protection}</span>` : ""}</div>` : ""}
+    <h4 class="svH">Attributes</h4>${box(SV_ATTR, c.attributes)}<h4 class="svH">Departments</h4>
+    ${box(SV_DEPT, c.departments)}${L(c.values).length ? html`<h4 class="svH">Values</h4><ul class="svVals">${c.values.map(v => html`<li>${isChallenged(c, v) ? html`<s>${v}</s> <span class="sub">challenged: rewrite it at the end of the mission</span>` : v}</li>`)}</ul>` : ""}${L(c.focuses).length ? html`<h4 class="svH">Focuses</h4><div class="svChips">${c.focuses.map(f => html`<span>${f}</span>`)}</div>` : ""}${special.length ? html`<h4 class="svH">Talents and abilities</h4>${special.map(s => html`<details class="svTal"><summary>${s.name}</summary><p>${s.text || ""}</p></details>`)}` : ""}${
+      L(c.traits).length > 1
+        ? html`<h4 class="svH">Traits</h4><div class="svChips">${c.traits.slice(1).map(t => html`<span>${t}</span>`)}</div>`
+        : ""
+    }${atk.length ? html`<h4 class="svH">Weapons</h4><ul class="svAtk">${atk.map(a => html`<li><b>${a.name}</b> ${[a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities].filter(x => x && String(x).trim()).join(", ")}</li>`)}</ul>` : ""}${c.notes ? html`<h4 class="svH">Notes</h4><p class="svNotes">${c.notes}</p>` : ""}</div>`;
 }

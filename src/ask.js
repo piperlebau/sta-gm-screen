@@ -177,30 +177,12 @@ function askEntryText(e) {
 function askDlg(q) {
   openDlg(
     "Ask about the rules",
-    '<label for="aQ">Your question</label><textarea id="aQ" rows="3" placeholder="Can a player keep the initiative twice in a row?">' +
-      esc(q || "") +
-      "</textarea>" +
-      '<label class="chk"><input id="aBook" type="checkbox"> Answer from my rulebook\'s text only, not this screen\'s summaries</label>' +
-      '<p class="sub" id="aBookNote"></p><p id="aMsg" class="alert" hidden></p>' +
-      '<div class="trkBtns"><button type="button" class="btn pri" data-q="go">Ask</button></div>' +
-      (local
-        ? '<label class="chk" style="margin-top:10px"><input id="aPlayers" type="checkbox"' +
-          (playerAskOn() ? " checked" : "") +
-          "> Let players send rules questions from their devices</label>" +
-          (playerQs.held.length
-            ? "<h3>Waiting for you</h3>" +
-              playerQs.held
-                .map(
-                  (a, i) =>
-                    '<div class="bk"><span style="flex:1">' +
-                    esc(((state.chars.find(x => x.id === a.charId) || {}).name || "A player") + ": " + String(a.q || "").slice(0, 200)) +
-                    '</span><button type="button" class="btn" data-ph="' +
-                    i +
-                    '">Answer</button></div>'
-                )
-                .join("")
-            : "")
-        : ""),
+    html`<label for="aQ">Your question</label><textarea id="aQ" rows="3" placeholder="Can a player keep the initiative twice in a row?">
+      ${q || ""}</textarea><label class="chk">
+      <input id="aBook" type="checkbox"> Answer from my rulebook's text only, not this screen's summaries</label>
+      <p class="sub" id="aBookNote"></p><p id="aMsg" class="alert" hidden></p><div class="trkBtns">
+      <button type="button" class="btn pri" data-q="go">Ask</button></div>
+      ${local ? html`<label class="chk" style="margin-top:10px"><input id="aPlayers" type="checkbox"${playerAskOn() ? " checked" : ""}> Let players send rules questions from their devices</label>${playerQs.held.length ? html`<h3>Waiting for you</h3>${playerQs.held.map((a, i) => html`<div class="bk"><span style="flex:1">${((state.chars.find(x => x.id === a.charId) || {}).name || "A player") + ": " + String(a.q || "").slice(0, 200)}</span><button type="button" class="btn" data-ph="${i}">Answer</button></div>`)}` : ""}` : ""}`,
     null,
     null,
     null
@@ -330,7 +312,7 @@ async function askRun() {
       .split(/\n+/)
       .map(l => l.trim())
       .filter(Boolean);
-    let h = '<p class="meta">' + esc(q) + "</p>",
+    let h = html`<p class="meta">${q}</p>`,
       inList = false;
     for (const l of body) {
       const b = /^[-*•]\s+/.test(l);
@@ -342,7 +324,7 @@ async function askRun() {
         h += "</ul>";
         inList = false;
       }
-      h += b ? "<li>" + esc(l.replace(/^[-*•]\s+/, "")) + "</li>" : "<p>" + esc(l) + "</p>";
+      h += b ? html`<li>${l.replace(/^[-*•]\s+/, "")}</li>` : html`<p>${l}</p>`;
     }
     if (inList) h += "</ul>";
     if (r && r.covered === false) h += '<p class="alert">The material read does not fully settle this. Check the rulebook.</p>';
@@ -353,49 +335,20 @@ async function askRun() {
       .slice(0, 4);
     if (src.length || pg.length) h += "<h3>Based on</h3>";
     if (pg.length)
-      h +=
-        '<div class="srcs">' +
-        pg
-          .map(
-            p =>
-              '<button class="btn" data-pdfp="' +
-              p.printed +
-              '" data-book="' +
-              p.key +
-              '">' +
-              esc(BOOKS[p.key].title) +
-              ' <span class="sub">p. ' +
-              p.printed +
-              "</span></button>"
-          )
-          .join("") +
-        "</div>";
+      h += html`<div class="srcs">
+        ${pg.map(p => html`<button class="btn" data-pdfp="${p.printed}" data-book="${raw(p.key)}">${BOOKS[p.key].title} <span class="sub">p. ${p.printed}</span></button>`)}</div>`;
     if (src.length)
-      h +=
-        '<div class="srcs">' +
-        src
-          .map(
-            id =>
-              '<button class="btn" data-open="' +
-              esc(id) +
-              '">' +
-              esc(byId[id].title) +
-              ' <span class="sub">p. ' +
-              esc(byId[id].page) +
-              "</span></button>"
-          )
-          .join("") +
-        "</div>";
-    h +=
-      '<p class="sub">' +
-      (bookOnly
+      h += html`<div class="srcs">
+        ${src.map(id => html`<button class="btn" data-open="${id}">${byId[id].title} <span class="sub">p. ${byId[id].page}</span></button>`)}</div>`;
+    h += html`<p class="sub">${
+      bookOnly
         ? "Written by Claude from the text of your rulebook (pages " +
           pages.map(p => p.printed).join(", ") +
           " were read) and your current scene. This screen's summaries were not used."
         : pages.length
           ? "Written by Claude from your rulebook pages, the summaries, and your current scene."
-          : "Written by Claude from the summaries and your current scene only. Open any page link and choose your rulebook PDF once, and future answers will read the actual pages too.") +
-      ' Open a source to check it.</p><div class="trkBtns"><button class="btn pri" data-open="__ask">Ask another question</button></div>';
+          : "Written by Claude from the summaries and your current scene only. Open any page link and choose your rulebook PDF once, and future answers will read the actual pages too."
+    } Open a source to check it.</p><div class="trkBtns"><button class="btn pri" data-open="__ask">Ask another question</button></div>`;
     closeDlg();
     showDrawer("Answer", h, "");
   } catch (e) {

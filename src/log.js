@@ -25,11 +25,7 @@ function renderLog() {
     .filter(x => x.sceneId === cur().id)
     .slice(-2)
     .reverse();
-  el.innerHTML =
-    (mine.length
-      ? mine.map(x => '<span class="logItem">' + esc(x.text) + "</span>").join("")
-      : '<span class="sub">No rolls yet in this scene.</span>') +
-    (state.log.length ? '<button class="lnk" id="logAll">All rolls</button>' : "");
+  el.innerHTML = html`${mine.length ? mine.map(x => html`<span class="logItem">${x.text}</span>`) : html`<span class="sub">No rolls yet in this scene.</span>`}${state.log.length ? html`<button class="lnk" id="logAll">All rolls</button>` : ""}`;
 }
 function logDrawer() {
   const rows = state.log
@@ -37,24 +33,15 @@ function logDrawer() {
     .reverse()
     .map(x => {
       const i = state.scenes.findIndex(s => s.id === x.sceneId);
-      return (
-        '<li><span class="sub">' +
-        esc(logTime(x.t)) +
-        (i >= 0 ? ", " + esc(sceneLabel(state.scenes[i], i)) : "") +
-        "</span><br>" +
-        esc(x.text) +
-        "</li>"
-      );
+      return html`<li><span class="sub">${logTime(x.t)}${i >= 0 ? html`, ${sceneLabel(state.scenes[i], i)}` : ""}</span><br>${x.text}</li>`;
     })
     .join("");
   showDrawer(
     "Rolls",
-    '<label class="chk"><input id="logShare" type="checkbox"' +
-      (state.shareLog ? " checked" : "") +
-      "> Show rolls to players (their own scene only)</label>" +
-      '<p class="sub">NPC rolls are shown without target numbers. Only works with the table server on this computer.</p>' +
-      (rows ? '<ul class="logList">' + rows + "</ul>" : "<p>No rolls yet.</p>") +
-      (rows ? '<div class="trkBtns"><button class="btn" data-lg="clear">Clear the log</button></div>' : ""),
+    html`<label class="chk">
+      <input id="logShare" type="checkbox"${state.shareLog ? " checked" : ""}> Show rolls to players (their own scene only)</label>
+      <p class="sub">NPC rolls are shown without target numbers. Only works with the table server on this computer.</p>
+      ${rows ? html`<ul class="logList">${raw(rows)}</ul>` : html`<p>No rolls yet.</p>`}${rows ? html`<div class="trkBtns"><button class="btn" data-lg="clear">Clear the log</button></div>` : ""}`,
     ""
   );
 }

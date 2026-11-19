@@ -35,15 +35,11 @@ function crewSupport() {
 }
 function csLine(cost) {
   const cs = crewSupport();
-  return (
-    '<div class="srow" style="margin:8px 0"><span class="sub">Crew Support this adventure: <b>' +
-    cs.used +
-    '</b> used of</span><input id="csLim" type="number" inputmode="numeric" min="0" max="20" value="' +
-    cs.limit +
-    '" style="width:64px" aria-label="Crew Support limit"><button type="button" class="btn" data-sw="csReset">New adventure</button>' +
-    (cost && cs.limit && cs.used + cost > cs.limit ? '<span class="alert">This would go over the limit.</span>' : "") +
-    '</div><p class="hint">The ship\'s Crew Support caps how many supporting characters can be brought into one adventure (a supervisory one counts as 2). Core pp. 146 to 147.</p>'
-  );
+  return html`<div class="srow" style="margin:8px 0"><span class="sub">Crew Support this adventure: <b>${cs.used}</b> used of</span>
+    <input id="csLim" type="number" inputmode="numeric" min="0" max="20" value="${cs.limit}" style="width:64px" aria-label="Crew Support limit">
+    <button type="button" class="btn" data-sw="csReset">New adventure</button>
+    ${cost && cs.limit && cs.used + cost > cs.limit ? html`<span class="alert">This would go over the limit.</span>` : ""}</div>
+    <p class="hint">The ship's Crew Support caps how many supporting characters can be brought into one adventure (a supervisory one counts as 2). Core pp. 146 to 147.</p>`;
 }
 function spInfo(title) {
   const e = DATA.find(x => x.section === "species" && x.title === title);
@@ -113,160 +109,63 @@ function supDraw() {
     R = S.R,
     st = dlg.sw.step,
     steps = ["Purpose", "Attributes and species", "Departments", "Focuses", "Finishing up"];
-  let h = '<p class="sub">Step ' + st + " of 5: " + steps[st - 1] + "</p>";
+  let h = html`<p class="sub">Step ${st} of 5: ${raw(steps[st - 1])}</p>`;
   const assign = (keys, o, arr, key) =>
-    "<p>Left to place: <b>" +
-    (supLeft(o, keys, arr).join(", ") || "none") +
-    '</b></p><div class="grid6 form">' +
-    keys
-      .map(
-        k =>
-          '<span><label for="sw-' +
-          key +
-          "-" +
-          k +
-          '">' +
-          cap(k) +
-          '</label><select id="sw-' +
-          key +
-          "-" +
-          k +
-          '" data-swa="' +
-          key +
-          '" data-k="' +
-          k +
-          '"><option value="">-</option>' +
-          [...new Set(arr)]
-            .sort((a, b) => b - a)
-            .map(v => "<option" + (+o[k] === v ? " selected" : "") + ">" + v + "</option>")
-            .join("") +
-          "</select></span>"
-      )
-      .join("") +
-    "</div>";
+    html`<p>Left to place: <b>${supLeft(o, keys, arr).join(", ") || "none"}</b></p><div class="grid6 form">${keys.map(
+      k =>
+        html`<span><label for="sw-${raw(key)}-${k}">${cap(k)}</label><select id="sw-${raw(key)}-${k}" data-swa="${raw(key)}" data-k="${k}"><option value="">-</option>${[
+          ...new Set(arr)
+        ]
+          .sort((a, b) => b - a)
+          .map(v => html`<option${+o[k] === v ? " selected" : ""}>${raw(v)}</option>`)}</select></span>`
+    )}</div>`;
   if (st === 1)
-    h +=
-      "<p>What does this person do aboard? Pick their department and a short trait for their job.</p>" +
-      '<label class="chk"><input type="checkbox" id="swSup"' +
-      (dlg.sw.sup ? " checked" : "") +
-      "> Supervisory (a senior officer: better ratings, four focuses, one value, Stress, costs 2 Crew Support)</label>" +
-      '<label for="swDept">Department</label><select id="swDept"><option value="">Choose</option>' +
-      DEPT.map(x => '<option value="' + x + '"' + (dlg.sw.dept === x ? " selected" : "") + ">" + cap(x) + "</option>").join("") +
-      "</select>" +
-      '<label for="swTrait">Trait for their role</label><input id="swTrait" type="text" maxlength="60" value="' +
-      esc(dlg.sw.trait) +
-      '" placeholder="Starfleet Enlisted Crew"><div class="cardBtns">' +
-      SUP_TRAITS.map(t => '<button type="button" class="chip" data-swt="' + esc(t) + '">' + esc(t) + "</button>").join("") +
-      "</div>" +
-      csLine(R.cost);
+    h += html`<p>What does this person do aboard? Pick their department and a short trait for their job.</p><label class="chk">
+      <input type="checkbox" id="swSup"${dlg.sw.sup ? " checked" : ""}> Supervisory (a senior officer: better ratings, four focuses, one value, Stress, costs 2 Crew Support)</label>
+      <label for="swDept">Department</label><select id="swDept"><option value="">Choose</option>
+      ${DEPT.map(x => html`<option value="${raw(x)}"${dlg.sw.dept === x ? " selected" : ""}>${cap(x)}</option>`)}</select>
+      <label for="swTrait">Trait for their role</label>
+      <input id="swTrait" type="text" maxlength="60" value="${dlg.sw.trait}" placeholder="Starfleet Enlisted Crew"><div class="cardBtns">
+      ${SUP_TRAITS.map(t => html`<button type="button" class="chip" data-swt="${t}">${t}</button>`)}</div>${csLine(R.cost)}`;
   if (st === 2) {
     const sp = S.sp;
-    h +=
-      '<label for="swSp">Species</label><select id="swSp"><option value="">Choose</option>' +
-      DATA.filter(x => x.section === "species")
-        .map(x => x.title)
-        .sort()
-        .map(t => "<option" + (t === dlg.sw.species ? " selected" : "") + ">" + esc(t) + "</option>")
-        .join("") +
-      "</select>" +
-      (sp
-        ? '<p class="sub">' +
-          esc(sp.e.cost) +
-          ". Trait: " +
-          esc(sp.trait) +
-          "." +
-          (sp.e.ability && sp.e.ability.name ? " Ability: " + esc(sp.e.ability.name) + "." : "") +
-          "</p>" +
-          (sp.b.choose
-            ? "<p>Species bonus, choose " +
-              sp.b.choose +
-              ':</p><div class="cardBtns">' +
-              sp.b.from
-                .map(
-                  a =>
-                    '<button type="button" class="chip' +
-                    (dlg.sw.pick.includes(a) ? " on" : "") +
-                    '" aria-pressed="' +
-                    dlg.sw.pick.includes(a) +
-                    '" data-swp="' +
-                    a +
-                    '">' +
-                    cap(a) +
-                    "</button>"
-                )
-                .join("") +
-              "</div>"
-            : "")
-        : "") +
-      "<p>Attribute ratings: " +
-      R.attrs.join(", ") +
-      ", in any order. The species bonus is added on top.</p>" +
-      assign(ATTR, dlg.sw.at, R.attrs, "at");
+    h += html`<label for="swSp">Species</label><select id="swSp"><option value="">Choose</option>${DATA.filter(x => x.section === "species")
+      .map(x => x.title)
+      .sort()
+      .map(
+        t => html`<option${t === dlg.sw.species ? " selected" : ""}>${t}</option>`
+      )}</select>${sp ? html`<p class="sub">${sp.e.cost}. Trait: ${sp.trait}.${sp.e.ability && sp.e.ability.name ? html` Ability: ${sp.e.ability.name}.` : ""}</p>${sp.b.choose ? html`<p>Species bonus, choose ${sp.b.choose}:</p><div class="cardBtns">${sp.b.from.map(a => html`<button type="button" class="chip${dlg.sw.pick.includes(a) ? " on" : ""}" aria-pressed="${String(dlg.sw.pick.includes(a))}" data-swp="${raw(a)}">${cap(a)}</button>`)}</div>` : ""}` : ""}
+      <p>Attribute ratings: ${R.attrs.join(", ")}, in any order. The species bonus is added on top.</p>
+      ${assign(ATTR, dlg.sw.at, R.attrs, "at")}`;
   }
   if (st === 3)
-    h +=
-      "<p>Department ratings: " +
-      R.depts.join(", ") +
-      ", in any order. The highest goes in " +
-      (dlg.sw.dept ? cap(dlg.sw.dept) : "their department") +
-      ".</p>" +
-      assign(DEPT, dlg.sw.dp, R.depts, "dp");
+    h += html`<p>Department ratings: ${R.depts.join(", ")}, in any order. The highest goes in ${dlg.sw.dept ? cap(dlg.sw.dept) : "their department"}.</p>
+      ${assign(DEPT, dlg.sw.dp, R.depts, "dp")}`;
   if (st === 4)
-    h +=
-      "<p>Choose " +
-      R.focuses +
-      " focuses. At least one should fit their job.</p>" +
+    h += html`<p>Choose ${R.focuses} focuses. At least one should fit their job.</p>${raw(
       Array.from(
         {length: R.focuses},
         (_, i) =>
-          '<label for="swF' +
-          i +
-          '">Focus ' +
-          (i + 1) +
-          '</label><input id="swF' +
-          i +
-          '" type="text" maxlength="40" data-swf="' +
-          i +
-          '" value="' +
-          esc(dlg.sw.focuses[i]) +
-          '">'
-      ).join("");
+          html`<label for="swF${i}">Focus ${i + 1}</label><input id="swF${i}" type="text" maxlength="40" data-swf="${i}" value="${dlg.sw.focuses[i]}">`
+      ).join("")
+    )}`;
   if (st === 5)
-    h +=
-      '<label for="swName">Name</label><input id="swName" type="text" maxlength="60" value="' +
-      esc(dlg.sw.name) +
-      '">' +
-      '<label for="swRank">Rank (no higher than lieutenant)</label><select id="swRank"><option value="">None or civilian</option>' +
-      SUP_RANKS.map(r => "<option" + (r === dlg.sw.rank ? " selected" : "") + ">" + r + "</option>").join("") +
-      "</select>" +
-      (dlg.sw.sup
-        ? '<label for="swVal">Value (a supervisory character starts with one)</label><input id="swVal" type="text" maxlength="160" value="' +
-          esc(dlg.sw.value) +
-          '">'
-        : '<p class="sub">No values yet. They gain one each time you bring them back and choose a value; their first value gives them Stress.</p>') +
-      '<label for="swNotes">Notes</label><textarea id="swNotes" rows="2">' +
-      esc(dlg.sw.notes) +
-      "</textarea>" +
-      '<p class="sub">Standard issue equipment for their job. Attributes: ' +
-      ATTR.map(a => cap(a) + " " + S.at[a]).join(", ") +
-      ". Departments: " +
-      DEPT.map(x => cap(x) + " " + S.dp[x]).join(", ") +
-      ".</p>" +
-      csLine(R.cost);
+    h += html`<label for="swName">Name</label><input id="swName" type="text" maxlength="60" value="${dlg.sw.name}">
+      <label for="swRank">Rank (no higher than lieutenant)</label><select id="swRank"><option value="">None or civilian</option>
+      ${SUP_RANKS.map(r => html`<option${r === dlg.sw.rank ? " selected" : ""}>${raw(r)}</option>`)}</select>
+      ${dlg.sw.sup ? html`<label for="swVal">Value (a supervisory character starts with one)</label><input id="swVal" type="text" maxlength="160" value="${dlg.sw.value}">` : html`<p class="sub">No values yet. They gain one each time you bring them back and choose a value; their first value gives them Stress.</p>`}
+      <label for="swNotes">Notes</label><textarea id="swNotes" rows="2">${dlg.sw.notes}</textarea>
+      <p class="sub">Standard issue equipment for their job. Attributes: ${ATTR.map(a => cap(a) + " " + S.at[a]).join(", ")}. Departments: ${DEPT.map(x => cap(x) + " " + S.dp[x]).join(", ")}.</p>
+      ${csLine(R.cost)}`;
   const probs = (st === 1 && !dlg.sw.dept ? ["Choose a department."] : [])
     .concat(st === 2 ? S.bad.filter(x => !/department/i.test(x)).concat(dlg.sw.species ? [] : ["Choose a species."]) : [])
     .concat(st === 3 ? S.bad.filter(x => /department/i.test(x)) : [])
     .concat(st === 4 && dlg.sw.focuses.slice(0, R.focuses).filter(x => x.trim()).length < R.focuses ? ["Fill in every focus."] : [])
     .concat(st === 5 && !dlg.sw.name.trim() ? ["Give them a name."] : []);
-  h +=
-    (probs.length ? '<p class="alert">' + probs.map(esc).join(" ") + "</p>" : "") +
-    '<div class="trkBtns">' +
-    (st > 1 ? '<button type="button" class="btn" data-sw="back">Back</button>' : "") +
-    '<button type="button" class="btn pri" data-sw="next"' +
-    (probs.length ? " disabled" : "") +
-    ">" +
-    (st === 5 ? "Add to this scene" : "Next") +
-    "</button></div>";
+  h += html`${probs.length ? html`<p class="alert">${probs.join(" ")}</p>` : ""}<div class="trkBtns">
+    ${st > 1 ? html`<button type="button" class="btn" data-sw="back">Back</button>` : ""}
+    <button type="button" class="btn pri" data-sw="next"${probs.length ? " disabled" : ""}>${st === 5 ? "Add to this scene" : "Next"}
+    </button></div>`;
   openDlg("New supporting character", h, null, null, null);
   $("#dlgCancel").textContent = "Close";
   dlg.swOn = true;
@@ -411,19 +310,10 @@ function backDlg(c) {
   const done = Object.keys(IMP).every(k => !can(k));
   openDlg(
     "Bring back " + c.name,
-    "<p>Each time a supporting character returns in a new adventure, pick one improvement. Core p. 146.</p>" +
-      csLine(c.supervisory ? 2 : 1) +
-      (done
-        ? '<p class="alert">' + esc(c.name) + " has every improvement already. They can still be brought back.</p>"
-        : '<label for="bkWhat">Improvement</label><select id="bkWhat">' +
-          (can("value") ? '<option value="value">A value (' + n("value") + " of 4)</option>" : "") +
-          (can("focus") ? '<option value="focus">A focus (' + n("focus") + " of 3)</option>" : "") +
-          (can("talent") ? '<option value="talent">A talent (' + n("talent") + " of 4)</option>" : "") +
-          (can("attr") ? '<option value="attr">+1 to an attribute (once)</option>' : "") +
-          (can("dept") ? '<option value="dept">+1 to a department (once)</option>' : "") +
-          "</select>" +
-          '<div id="bkIn"></div>') +
-      '<p id="bkMsg" class="sub" aria-live="polite"></p><div class="trkBtns"><button type="button" class="btn pri" data-back="go">Bring them in</button></div>',
+    html`<p>Each time a supporting character returns in a new adventure, pick one improvement. Core p. 146.</p>
+      ${csLine(c.supervisory ? 2 : 1)}${done ? html`<p class="alert">${c.name} has every improvement already. They can still be brought back.</p>` : html`<label for="bkWhat">Improvement</label><select id="bkWhat">${can("value") ? html`<option value="value">A value (${raw(n("value"))} of 4)</option>` : ""}${can("focus") ? html`<option value="focus">A focus (${raw(n("focus"))} of 3)</option>` : ""}${can("talent") ? html`<option value="talent">A talent (${raw(n("talent"))} of 4)</option>` : ""}${can("attr") ? html`<option value="attr">+1 to an attribute (once)</option>` : ""}${can("dept") ? html`<option value="dept">+1 to a department (once)</option>` : ""}</select><div id="bkIn"></div>`}
+      <p id="bkMsg" class="sub" aria-live="polite"></p><div class="trkBtns">
+      <button type="button" class="btn pri" data-back="go">Bring them in</button></div>`,
     null,
     null,
     () => {
@@ -433,18 +323,14 @@ function backDlg(c) {
       box.dataset.w = w;
       box.innerHTML =
         w === "value" || w === "focus"
-          ? '<label for="bkTxt">' + (w === "value" ? "The value" : "The focus") + '</label><input id="bkTxt" type="text" maxlength="160">'
+          ? html`<label for="bkTxt">${w === "value" ? "The value" : "The focus"}</label><input id="bkTxt" type="text" maxlength="160">`
           : w === "talent"
-            ? '<label for="bkTal">Talent</label><select id="bkTal">' +
-              DATA.filter(x => x.section === "talents" && !/^Species/.test(x.group) && x.group !== "Experience")
-                .map(x => "<option>" + esc(x.title) + "</option>")
-                .join("") +
-              '</select><p class="sub">They must meet its requirement.</p>'
-            : '<label for="bkKey">Which one</label><select id="bkKey">' +
-              (w === "attr" ? ATTR : DEPT)
-                .map(k => '<option value="' + k + '">' + cap(k) + " " + (w === "attr" ? c.attributes[k] : c.departments[k]) + "</option>")
-                .join("") +
-              "</select>";
+            ? html`<label for="bkTal">Talent</label><select id="bkTal">
+              ${DATA.filter(x => x.section === "talents" && !/^Species/.test(x.group) && x.group !== "Experience").map(x => html`<option>${x.title}</option>`)}
+              </select><p class="sub">They must meet its requirement.</p>`
+            : html`<label for="bkKey">Which one</label><select id="bkKey">
+              ${(w === "attr" ? ATTR : DEPT).map(k => html`<option value="${k}">${cap(k)} ${w === "attr" ? c.attributes[k] : c.departments[k]}</option>`)}
+              </select>`;
     }
   );
   $("#dlgCancel").textContent = "Close";

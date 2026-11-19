@@ -42,9 +42,9 @@ function tagStore(t) {
 }
 let npcF = (() => {
   try {
-    const raw = localStorage.getItem(NFKEY);
-    if (raw === null) return {bookOnly: typeof modeNow === "function" && modeNow() === "learn"};
-    const f = JSON.parse(raw);
+    const saved = localStorage.getItem(NFKEY);
+    if (saved === null) return {bookOnly: typeof modeNow === "function" && modeNow() === "learn"};
+    const f = JSON.parse(saved);
     return f && typeof f === "object" ? f : {};
   } catch (e) {
     return {};
@@ -140,54 +140,22 @@ function npcBarHtml() {
   const rows = NF_DIMS.filter(([k]) => seen[k].size > 1 || list(npcF[k]).length)
     .map(
       ([k, label]) =>
-        '<div class="frow"><span class="flab">' +
-        label +
-        "</span>" +
-        [...seen[k].keys()]
+        html`<div class="frow"><span class="flab">${raw(label)}</span>${[...seen[k].keys()]
           .sort((a, b) => (k === "type" ? NF_TYPES.indexOf(a) - NF_TYPES.indexOf(b) : a.localeCompare(b)))
           .map(v => {
             const p = list(npcF[k]).includes(v);
-            return (
-              '<button class="chip' +
-              (p ? " on" : "") +
-              '" aria-pressed="' +
-              p +
-              '" data-nf="' +
-              k +
-              '" data-v="' +
-              esc(v) +
-              '">' +
-              esc(v) +
-              ' <span class="sub">' +
-              seen[k].get(v) +
-              "</span></button>"
-            );
-          })
-          .join("") +
-        "</div>"
+            return html`<button class="chip${p ? " on" : ""}" aria-pressed="${raw(p)}" data-nf="${k}" data-v="${v}">${v} <span class="sub">${raw(seen[k].get(v))}</span></button>`;
+          })}</div>`
     )
     .join("");
-  return (
-    '<section class="panel xwide npcBar"><h2 class="strip c2">Find or make NPCs</h2><div class="pbody">' +
-    '<div class="cardBtns"><button class="btn pri" data-gen="1">Make an NPC</button><button class="btn" data-gen="ai">Describe an NPC</button><button class="chip' +
-    (npcF.bookOnly ? " on" : "") +
-    '" aria-pressed="' +
-    !!npcF.bookOnly +
-    '" data-nfbook="1" title="Hide homemade NPCs. Your own saved NPCs still show.">Book only <span class="sub">(and My NPCs)</span></button><span class="sub" aria-live="polite">Showing ' +
-    shown +
-    " of " +
-    all.length +
-    "</span>" +
-    (on ? '<button class="lnk" data-nfclear="1">Clear filters</button>' : "") +
-    "</div>" +
-    "<details" +
-    (chips ? " open" : "") +
-    "><summary>Filters" +
-    (chips ? " (" + chips + " on)" : "") +
-    '</summary><p class="sub">Pick any chips. Within a row, any match counts; across rows, all must match. Add your own tags from an NPC\'s sheet.</p>' +
-    rows +
-    "</details></div></section>"
-  );
+  return html`<section class="panel xwide npcBar"><h2 class="strip c2">Find or make NPCs</h2><div class="pbody"><div class="cardBtns">
+    <button class="btn pri" data-gen="1">Make an NPC</button><button class="btn" data-gen="ai">Describe an NPC</button>
+    <button class="chip${npcF.bookOnly ? " on" : ""}" aria-pressed="${String(!!npcF.bookOnly)}" data-nfbook="1" title="Hide homemade NPCs. Your own saved NPCs still show.">Book only <span class="sub">(and My NPCs)</span>
+    </button><span class="sub" aria-live="polite">Showing ${raw(shown)} of ${all.length}</span>
+    ${on ? html`<button class="lnk" data-nfclear="1">Clear filters</button>` : ""}</div><details${chips ? " open" : ""}>
+    <summary>Filters${chips ? raw(" (" + chips + " on)") : ""}</summary>
+    <p class="sub">Pick any chips. Within a row, any match counts; across rows, all must match. Add your own tags from an NPC's sheet.</p>
+    ${raw(rows)}</details></div></section>`;
 }
 document.addEventListener("click", ev => {
   const c = ev.target.closest("[data-nf],[data-nfclear],[data-gen],[data-nfbook]");
@@ -219,13 +187,10 @@ document.addEventListener("click", ev => {
   if (again) again.focus();
 });
 function tagEditorHtml(e) {
-  return (
-    '<label for="npcTagIn">Your tags</label><div class="addRow"><input id="npcTagIn" type="text" maxlength="200" value="' +
-    esc(userTagsOf(e).join(", ")) +
-    '" placeholder="ambush, season 2, comic relief"><button class="btn" data-t="save" data-npc="' +
-    esc(e.id) +
-    '">Save tags</button></div><p class="sub" id="tagMsg" aria-live="polite">Separate tags with commas. Filter by them in the NPC list.</p>'
-  );
+  return html`<label for="npcTagIn">Your tags</label><div class="addRow">
+    <input id="npcTagIn" type="text" maxlength="200" value="${userTagsOf(e).join(", ")}" placeholder="ambush, season 2, comic relief">
+    <button class="btn" data-t="save" data-npc="${e.id}">Save tags</button></div>
+    <p class="sub" id="tagMsg" aria-live="polite">Separate tags with commas. Filter by them in the NPC list.</p>`;
 }
 onDrawer("t", b => {
   const e = byId[b.dataset.npc];

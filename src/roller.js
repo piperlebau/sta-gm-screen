@@ -13,88 +13,42 @@ function openRoll(c) {
   const here = state.chars.filter(x => x.sceneId === cur().id && !x.defeated && !(isShip(x) && x.side !== "gm"));
   const ships = state.chars.filter(x => x.sceneId === cur().id && isShip(x) && !x.defeated);
   const opt = (arr, sel) =>
-    '<option value="">Choose</option>' +
-    arr.map(x => '<option value="' + x + '"' + (x === sel ? " selected" : "") + ">" + cap(x) + "</option>").join("");
-  const chk = (id, label, on) =>
-    '<label class="chk"><input id="' + id + '" type="checkbox"' + (on ? " checked" : "") + "> " + label + "</label>";
+    html`<option value="">Choose</option>
+      ${arr.map(x => html`<option value="${raw(x)}"${x === sel ? " selected" : ""}>${cap(x)}</option>`)}`;
+  const chk = (id, label, on) => html`<label class="chk"><input id="${id}" type="checkbox"${on ? " checked" : ""}> ${raw(label)}</label>`;
   openDlg(
     "Roll a task",
-    '<div id="rGuide" hidden></div><div id="rForm"><label for="rWho">Who is rolling</label><select id="rWho">' +
-      here.map(x => '<option value="' + x.id + '"' + (c && c.id === x.id ? " selected" : "") + ">" + esc(x.name) + "</option>").join("") +
-      '<option value="other-crew">Someone on the players\' side, not in the roster</option><option value="other-gm">An NPC not in the roster</option></select>' +
-      '<div class="two" id="rPick"><span><label for="rAttr">Attribute</label><select id="rAttr">' +
-      opt(ATTR) +
-      '</select></span><span><label for="rDept">Department</label><select id="rDept">' +
-      opt(DEPT) +
-      "</select></span></div>" +
-      '<div class="two"><span>' +
-      field("rTarget", "Target number", 10, 1, 20) +
-      "</span><span>" +
-      field("rDeptV", "Department rating", 2, 0, 5) +
-      "</span></div>" +
-      chk("rFocus", "A focus applies (dice at or under the department rating count double)", false) +
-      '<p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p>' +
-      '<div class="two"><span>' +
-      field("rDiff", "Difficulty", 1, 0, 9) +
-      "</span><span>" +
-      field("rBuy", "Extra dice bought", 0, 0, 3) +
-      "</span></div>" +
-      '<p class="hint" id="rGroup" hidden></p>' +
-      (cur().traits.length
-        ? '<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number. Core p. 251.</p>' +
-          cur()
-            .traits.map(
+    html`<div id="rGuide" hidden></div><div id="rForm"><label for="rWho">Who is rolling</label><select id="rWho">
+      ${here.map(x => html`<option value="${x.id}"${c && c.id === x.id ? " selected" : ""}>${x.name}</option>`)}
+      <option value="other-crew">Someone on the players' side, not in the roster</option>
+      <option value="other-gm">An NPC not in the roster</option></select><div class="two" id="rPick"><span>
+      <label for="rAttr">Attribute</label><select id="rAttr">${opt(ATTR)}</select></span><span><label for="rDept">Department</label>
+      <select id="rDept">${opt(DEPT)}</select></span></div><div class="two"><span>${field("rTarget", "Target number", 10, 1, 20)}</span>
+      <span>${field("rDeptV", "Department rating", 2, 0, 5)}</span></div>
+      ${chk("rFocus", "A focus applies (dice at or under the department rating count double)", false)}
+      <p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p><div class="two"><span>${field("rDiff", "Difficulty", 1, 0, 9)}</span>
+      <span>${field("rBuy", "Extra dice bought", 0, 0, 3)}</span></div><p class="hint" id="rGroup" hidden></p>${
+        cur().traits.length
+          ? html`<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number. Core p. 251.</p>${cur().traits.map(
               (t, i) =>
-                '<div class="rtRow"><label for="rt' +
-                i +
-                '">' +
-                esc(t.name) +
-                (t.potency > 1 ? " " + t.potency : "") +
-                '</label><select id="rt' +
-                i +
-                '" data-pot="' +
-                (t.potency || 1) +
-                '"><option value="0">No effect</option><option value="1">Makes it harder</option><option value="-1">Makes it easier</option></select></div>'
-            )
-            .join("") +
-          "</div>"
-        : "") +
-      '<div id="rCrewOnly">' +
-      chk("rUseM", "Pay for bought dice with Momentum first, then add Threat", true) +
-      "</div>" +
-      '<details id="rMore"' +
-      (ships.length ? " open" : "") +
-      "><summary>More options: Determination, talents, assists, complication range</summary>" +
-      '<div class="two"><span>' +
-      field("rFree", "Free dice from talents", 0, 0, 3) +
-      "</span><span>" +
-      field("rRange", "Complication range", 1, 1, 5) +
-      "</span></div>" +
-      '<div id="rCrewOnly2">' +
-      chk("rPO", "Spend 1 Determination: one die is set to 1", false) +
-      "</div>" +
-      (ships.length
-        ? '<label for="rShip">Ship assisting</label><select id="rShip"><option value="">None</option>' +
-          ships.map(x => '<option value="' + x.id + '">' + esc(x.name) + "</option>").join("") +
-          '</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">' +
-          opt(SYS) +
-          '</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">' +
-          opt(DEPT) +
-          "</select></span></div>"
-        : "") +
-      '<div class="two"><span>' +
-      field("rAT", "Assist: its target number (0 for none)", 0, 0, 20) +
-      "</span><span>" +
-      field("rAD", "Assist: its department rating", 0, 0, 5) +
-      "</span></div>" +
-      chk("rAF", "The assist has a focus (a ship always does)", true) +
-      "</details>" +
-      '<label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option><option value="manual">I will type in what was rolled</option></select>' +
-      '<div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">' +
-      field("rADie", "Assist die, if any", 0, 0, 20) +
-      "</div>" +
-      '<p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="btn" data-r="new">' +
-      "Start over</button></div>",
+                html`<div class="rtRow"><label for="rt${i}">${t.name}${t.potency > 1 ? " " + t.potency : ""}</label><select id="rt${i}" data-pot="${t.potency || 1}"><option value="0">No effect</option><option value="1">Makes it harder</option><option value="-1">Makes it easier</option></select></div>`
+            )}</div>`
+          : ""
+      }<div id="rCrewOnly">${chk("rUseM", "Pay for bought dice with Momentum first, then add Threat", true)}</div>
+      <details id="rMore"${ships.length ? " open" : ""}><summary>More options: Determination, talents, assists, complication range</summary>
+      <div class="two"><span>${field("rFree", "Free dice from talents", 0, 0, 3)}</span><span>
+      ${field("rRange", "Complication range", 1, 1, 5)}</span></div><div id="rCrewOnly2">
+      ${chk("rPO", "Spend 1 Determination: one die is set to 1", false)}</div>
+      ${ships.length ? html`<label for="rShip">Ship assisting</label><select id="rShip"><option value="">None</option>${ships.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">${opt(SYS)}</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">${opt(DEPT)}</select></span></div>` : ""}
+      <div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
+      ${field("rAD", "Assist: its department rating", 0, 0, 5)}</span></div>
+      ${chk("rAF", "The assist has a focus (a ship always does)", true)}</details><label for="rMode">Dice</label><select id="rMode">
+      <option value="digital">Roll for me</option><option value="manual">I will type in what was rolled</option></select>
+      <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
+      <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}</div>
+      <p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns">
+      <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
+      <button type="button" class="btn" data-r="new">Start over</button></div>`,
     null,
     null,
     null
@@ -300,67 +254,22 @@ function rollShow() {
       ".";
   }
   const die = (v, i, sc, isA) =>
-    '<button type="button" class="die' +
-    (sc === 2 ? " crit" : sc === 1 ? " hit" : "") +
-    (comp(v) ? " comp" : "") +
-    (roll.picked.includes(i) ? " pick" : "") +
-    '" data-r="pick" data-i="' +
-    i +
-    '"' +
-    (isA ? " disabled" : "") +
-    ' aria-label="' +
-    (isA ? "Assist die " : "Die ") +
-    v +
-    ", " +
-    sc +
-    (sc === 1 ? " success" : " successes") +
-    (comp(v) ? ", complication" : "") +
-    '">' +
-    v +
-    "</button>";
-  let h =
-    '<div class="dice">' +
-    roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.dept, s.focus), false)).join("") +
-    (roll.assist ? '<span class="sub">assist</span>' + die(roll.assist, -1, aS, true) : "") +
-    "</div>";
-  h +=
-    '<p class="out">' +
-    total +
-    (total === 1 ? " success" : " successes") +
-    " against Difficulty " +
-    s.diff +
-    ": " +
-    (ok
-      ? "success" + (mom ? ", with " + mom + " Momentum to spend or save." : ", with no Momentum.")
-      : "failure, " + (s.diff - total) + " short.") +
-    "</p>";
+    html`<button type="button" class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${comp(v) ? " comp" : ""}${roll.picked.includes(i) ? " pick" : ""}" data-r="pick" data-i="${i}"${isA ? " disabled" : ""} aria-label="${isA ? "Assist die " : "Die "}${raw(v)}, ${raw(sc)}${sc === 1 ? " success" : " successes"}${comp(v) ? ", complication" : ""}">
+      ${raw(v)}</button>`;
+  let h = html`<div class="dice">
+    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.dept, s.focus), false))}${roll.assist ? html`<span class="sub">assist</span>${die(roll.assist, -1, aS, true)}` : ""}</div>`;
+  h += html`<p class="out">
+    ${total}${total === 1 ? " success" : " successes"} against Difficulty ${s.diff}: ${ok ? raw("success" + (mom ? ", with " + mom + " Momentum to spend or save." : ", with no Momentum.")) : "failure, " + (s.diff - total) + " short."}</p>`;
   if (roll.assist && lead === 0 && aS)
     h += '<p class="sub">The assist die succeeded, but it does not count because the leader scored no successes.</p>';
   if (comps)
     h +=
       s.side === "gm"
-        ? '<p class="alert">' +
-          comps +
-          (comps === 1 ? " complication" : " complications") +
-          ": add a problem as a trait for each, or buy each off for 2 Threat (Core p. 326)." +
-          (roll.ship ? " On an attack, you can also take 1 off the damage for each (below)." : "") +
-          ' <button type="button" class="lnk" data-r="comp" data-gm="1"' +
-          (state.threat < comps * 2 ? " disabled" : "") +
-          ">Spend " +
-          comps * 2 +
-          " Threat to buy " +
-          (comps === 1 ? "it" : "them") +
-          " off</button>" +
-          (state.threat < comps * 2 ? ' <span class="sub">(you have ' + state.threat + ")</span>" : "") +
-          "</p>"
-        : '<p class="alert">' +
-          comps +
-          (comps === 1 ? " complication" : " complications") +
-          ": add a problem as a trait for each, or trade each for 2 Threat." +
-          (roll.ship ? " On an attack, you can also take 1 off the damage for each (below)." : "") +
-          ' <button type="button" class="lnk" data-r="comp">Take ' +
-          comps * 2 +
-          " Threat instead</button></p>";
+        ? html`<p class="alert">
+          ${comps}${comps === 1 ? " complication" : " complications"}: add a problem as a trait for each, or buy each off for 2 Threat (Core p. 326).${roll.ship ? " On an attack, you can also take 1 off the damage for each (below)." : ""} <button type="button" class="lnk" data-r="comp" data-gm="1"${state.threat < comps * 2 ? " disabled" : ""}>Spend ${comps * 2} Threat to buy ${comps === 1 ? "it" : "them"} off</button>
+          ${state.threat < comps * 2 ? html` <span class="sub">(you have ${state.threat})</span>` : ""}</p>`
+        : html`<p class="alert">
+          ${comps}${comps === 1 ? " complication" : " complications"}: add a problem as a trait for each, or trade each for 2 Threat.${roll.ship ? " On an attack, you can also take 1 off the damage for each (below)." : ""} <button type="button" class="lnk" data-r="comp">Take ${comps * 2} Threat instead</button></p>`;
   if (!ok)
     h +=
       '<p class="sub">If failing would stall the story, you can allow success at cost: it works, with one extra complication and no Momentum.</p>';
@@ -368,25 +277,21 @@ function rollShow() {
   if (mom && !roll.ship)
     h +=
       s.side === "gm"
-        ? '<button type="button" class="btn pri" data-r="bank">Add ' + mom + " to Threat</button>"
-        : '<label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="' +
-          mom +
-          '" value="' +
-          mom +
-          '"><button type="button" class="btn pri" data-r="bank">Save to pool</button>';
+        ? html`<button type="button" class="btn pri" data-r="bank">Add ${mom} to Threat</button>`
+        : html`<label for="rBank" class="sub">Momentum to save</label>
+          <input id="rBank" type="number" inputmode="numeric" min="0" max="${mom}" value="${mom}">
+          <button type="button" class="btn pri" data-r="bank">Save to pool</button>`;
   if (!s.manual && !(roll.ship && roll.ship.done)) h += '<button type="button" class="btn" data-r="reroll">Re-roll selected dice</button>';
-  h +=
-    '<button type="button" class="btn" data-r="spends">Momentum spends</button></div><p class="sub" id="rNote">' +
-    (s.manual ? "" : "Tap dice to select them for a re-roll (Determination, talents, or Aim).") +
-    "</p>";
+  h += html`<button type="button" class="btn" data-r="spends">Momentum spends</button></div><p class="sub" id="rNote">
+    ${s.manual ? "" : "Tap dice to select them for a re-roll (Determination, talents, or Aim)."}</p>`;
   if (roll.attack) {
     const box = attackBox(ok, mom, s.diff - total);
-    h = h.replace('<div class="trkBtns">', box + '<div class="trkBtns">');
+    h = h.replace('<div class="trkBtns">', html`${raw(box)}<div class="trkBtns">`);
   }
   if (roll.ship) {
     dlg.shot = {f: roll.ship, mom, comps, logText: roll.logText, logId: roll.logId, redraw: rollShow};
     const box = shipHitBox(ok, mom, s.diff - total, comps);
-    h = h.replace('<div class="trkBtns">', box + '<div class="trkBtns">');
+    h = h.replace('<div class="trkBtns">', html`${raw(box)}<div class="trkBtns">`);
   }
   $("#rResult").innerHTML = h;
   if (roll.attack) attackCalc();
@@ -417,8 +322,7 @@ onDlg("r", b => {
       if (s.at && av >= 1 && av <= 20) assist = av;
     } else {
       if (!roll.applied && s.spendT + shipRollCost().spend > state.threat) {
-        $("#rResult").innerHTML =
-          '<p class="alert">Not enough Threat for this roll: it needs ' + (s.spendT + shipRollCost().spend) + ".</p>";
+        $("#rResult").innerHTML = html`<p class="alert">Not enough Threat for this roll: it needs ${s.spendT + shipRollCost().spend}.</p>`;
         return;
       }
       dice = Array.from({length: s.n}, d20);

@@ -1442,9 +1442,8 @@ function genSpeciesOptions(sel, aff, find) {
     extra = GEN_EXTRA_SPECIES.map(x => x[0]),
     all = new Set(book.concat(extra));
   const common = (GEN_COMMON[aff] || []).filter(t => all.has(t) && ok(t) && eraOf(t) !== "other");
-  const o = (t, hm) =>
-    '<option value="' + esc(t) + '"' + (t === sel ? " selected" : "") + ">" + esc(t) + (hm ? " (homemade bonus)" : "") + "</option>";
-  const grp = (label, l) => (l.length ? '<optgroup label="' + label + '">' + l.join("") + "</optgroup>" : "");
+  const o = (t, hm) => html`<option value="${t}"${t === sel ? " selected" : ""}>${t}${hm ? " (homemade bonus)" : ""}</option>`;
+  const grp = (label, l) => (l.length ? html`<optgroup label="${raw(label)}">${raw(l.join(""))}</optgroup>` : "");
   const rest = t => ok(t) && !common.includes(t);
   return (
     grp(
@@ -1489,93 +1488,53 @@ function genDlg() {
   };
   const g = genState,
     sel = (id, opts, val) =>
-      '<select id="' +
-      id +
-      '">' +
-      opts.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === val ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") +
-      "</select>";
+      html`<select id="${id}">${opts.map(o => html`<option value="${o[0]}"${o[0] === val ? " selected" : ""}>${o[1]}</option>`)}</select>`;
   const aff = GEN_AFF[g.aff] || GEN_AFF.Starfleet;
-  const body =
-    '<div class="cardBtns" role="group" aria-label="Kind">' +
+  const body = html`<div class="cardBtns" role="group" aria-label="Kind">${[
+    ["person", "Person"],
+    ["creature", "Creature"]
+  ].map(
+    k =>
+      html`<button type="button" class="chip${g.kind === k[0] ? " on" : ""}" aria-pressed="${String(g.kind === k[0])}" data-gk="${raw(k[0])}">${raw(k[1])}</button>`
+  )}</div><label for="gTier">Type</label>${sel(
+    "gTier",
     [
-      ["person", "Person"],
-      ["creature", "Creature"]
-    ]
-      .map(
-        k =>
-          '<button type="button" class="chip' +
-          (g.kind === k[0] ? " on" : "") +
-          '" aria-pressed="' +
-          (g.kind === k[0]) +
-          '" data-gk="' +
-          k[0] +
-          '">' +
-          k[1] +
-          "</button>"
-      )
-      .join("") +
-    "</div>" +
-    '<label for="gTier">Type</label>' +
-    sel(
-      "gTier",
-      [
-        ["minor", "Minor (goes down in one hit)"],
-        ["notable", "Notable"],
-        ["major", "Major (a named rival)"]
-      ],
-      g.tier
-    ) +
-    (g.kind === "person"
-      ? '<label for="gAff">Group</label>' +
-        sel(
+      ["minor", "Minor (goes down in one hit)"],
+      ["notable", "Notable"],
+      ["major", "Major (a named rival)"]
+    ],
+    g.tier
+  )}${
+    g.kind === "person"
+      ? html`<label for="gAff">Group</label>${sel(
           "gAff",
           Object.keys(GEN_AFF).map(k => [k, k]),
           g.aff
-        ) +
-        '<label for="gRole">Job</label>' +
-        sel(
+        )}<label for="gRole">Job</label>${sel(
           "gRole",
           Object.entries(GEN_ROLE).map(([k, r]) => [k, r.label]),
           g.role
-        ) +
-        '<label for="gRank">Rank</label>' +
-        sel("gRank", [["", "None or unknown"]].concat(aff.ranks.filter(Boolean).map(r => [r, r])), g.rank) +
-        '<label for="gSp">Species</label><input id="gSpFind" type="search" maxlength="30" placeholder="Type to find a species" autocomplete="off" aria-label="Find a species" value="' +
-        esc(g.spFind || "") +
-        '"><select id="gSp" aria-label="Species"><option value="">Usual for the group (' +
-        esc(aff.sp) +
-        ")</option>" +
-        genSpeciesOptions(g.species, g.aff, g.spFind) +
-        "</select>"
-      : '<label for="gCt">Kind of creature</label>' +
-        sel(
+        )}<label for="gRank">Rank</label>${sel("gRank", [["", "None or unknown"]].concat(aff.ranks.filter(Boolean).map(r => [r, r])), g.rank)}<label for="gSp">Species</label><input id="gSpFind" type="search" maxlength="30" placeholder="Type to find a species" autocomplete="off" aria-label="Find a species" value="${g.spFind || ""}"><select id="gSp" aria-label="Species"><option value="">Usual for the group (${aff.sp})</option>${raw(genSpeciesOptions(g.species, g.aff, g.spFind))}</select>`
+      : html`<label for="gCt">Kind of creature</label>${sel(
           "gCt",
           Object.entries(GEN_CTYPE).map(([k, t]) => [k, t.label]),
           g.ctype
-        ) +
-        '<label for="gSz">Size</label>' +
-        sel(
+        )}<label for="gSz">Size</label>${sel(
           "gSz",
           Object.entries(GEN_SIZE).map(([k, s]) => [k, s.label]),
           g.size
-        )) +
-    '<label for="gKw">Keywords (optional)</label><input id="gKw" type="text" maxlength="120" value="' +
-    esc(g.keywords) +
-    '" placeholder="' +
-    (g.kind === "person" ? "sniper, veteran, hacker" : "venomous, camouflaged, horns") +
-    '" autocomplete="off" aria-describedby="gKwOk">' +
-    '<div id="gKwSug" class="cardBtns kwSug" aria-label="Suggestions"></div><div id="gKwOk" class="cardBtns" aria-live="polite"></div>' +
-    '<details class="kwAll"><summary>Keywords it knows</summary><div class="cardBtns">' +
-    GEN_WORDS[g.kind].map(w => '<button type="button" class="chip" data-kw="' + esc(w) + '">' + esc(w) + "</button>").join("") +
-    "</div></details>" +
-    '<label for="gName">Name (optional)</label><input id="gName" type="text" maxlength="80" value="' +
-    esc(g.name) +
-    '">' +
-    '<div class="addRow"><label for="gCount">How many</label><input id="gCount" type="number" inputmode="numeric" min="1" max="8" value="' +
-    g.count +
-    '"><button type="button" class="btn" data-g="again">Roll again</button><button type="button" class="btn" data-g="lib">Save to My NPCs</button></div><p class="sub" id="gMsg" aria-live="polite"></p>' +
-    '<p class="sub">Or describe one in your own words: <button type="button" class="lnk" data-gai="1">Describe an NPC</button></p>' +
-    '<div id="gPrev" class="ex"></div>';
+        )}`
+  }<label for="gKw">Keywords (optional)</label>
+    <input id="gKw" type="text" maxlength="120" value="${g.keywords}" placeholder="${g.kind === "person" ? "sniper, veteran, hacker" : "venomous, camouflaged, horns"}" autocomplete="off" aria-describedby="gKwOk">
+    <div id="gKwSug" class="cardBtns kwSug" aria-label="Suggestions"></div><div id="gKwOk" class="cardBtns" aria-live="polite"></div>
+    <details class="kwAll"><summary>Keywords it knows</summary><div class="cardBtns">
+    ${GEN_WORDS[g.kind].map(w => html`<button type="button" class="chip" data-kw="${w}">${w}</button>`)}</div></details>
+    <label for="gName">Name (optional)</label><input id="gName" type="text" maxlength="80" value="${g.name}"><div class="addRow">
+    <label for="gCount">How many</label><input id="gCount" type="number" inputmode="numeric" min="1" max="8" value="${g.count}">
+    <button type="button" class="btn" data-g="again">Roll again</button>
+    <button type="button" class="btn" data-g="lib">Save to My NPCs</button></div><p class="sub" id="gMsg" aria-live="polite"></p>
+    <p class="sub">Or describe one in your own words: <button type="button" class="lnk" data-gai="1">Describe an NPC</button></p>
+    <div id="gPrev" class="ex"></div>`;
   openDlg(
     "Make an NPC",
     body,
@@ -1649,11 +1608,8 @@ function genRead() {
       g.spFind = fnd;
       const sel = $("#gSp"),
         keep = g.species;
-      sel.innerHTML =
-        '<option value="">Usual for the group (' +
-        esc((GEN_AFF[g.aff] || GEN_AFF.Starfleet).sp) +
-        ")</option>" +
-        genSpeciesOptions(keep, g.aff, fnd);
+      sel.innerHTML = html`<option value="">Usual for the group (${(GEN_AFF[g.aff] || GEN_AFF.Starfleet).sp})</option>
+        ${raw(genSpeciesOptions(keep, g.aff, fnd))}`;
       const first = sel.querySelector("optgroup option");
       if (fnd && first && !sel.querySelector("option[selected]")) {
         sel.value = first.value;
@@ -1671,16 +1627,8 @@ function genRead() {
   }
   genKwPaint();
   const n = genNow();
-  $("#gPrev").innerHTML =
-    "<h3>" +
-    esc(n.name) +
-    ' <span class="sub">' +
-    esc(LIBLABEL[n.category] || "NPC") +
-    '</span></h3><p class="sub">' +
-    esc(n.blurb) +
-    "</p>" +
-    statBlockHtml(n) +
-    (n.notes ? '<p class="sub">' + esc(n.notes) + "</p>" : "");
+  $("#gPrev").innerHTML = html`<h3>${n.name} <span class="sub">${LIBLABEL[n.category] || "NPC"}</span></h3><p class="sub">${n.blurb}</p>
+    ${statBlockHtml(n)}${n.notes ? html`<p class="sub">${n.notes}</p>` : ""}`;
 }
 function genKwPaint() {
   const inp = $("#gKw");
@@ -1691,11 +1639,7 @@ function genKwPaint() {
     frag = last.toLowerCase();
   const done = parts.filter(Boolean).concat(last && genKnows(last, kind) ? [last] : []); // the word being typed shows only once it's recognised
   $("#gKwOk").innerHTML = done
-    .map(w =>
-      genKnows(w, kind)
-        ? '<span class="chip kwok">✓ ' + esc(w) + "</span>"
-        : '<span class="chip kwno">' + esc(w) + ": not recognised</span>"
-    )
+    .map(w => (genKnows(w, kind) ? html`<span class="chip kwok">✓ ${w}</span>` : html`<span class="chip kwno">${w}: not recognised</span>`))
     .join("");
   const list = GEN_WORDS[kind],
     have = new Set(done.map(w => w.toLowerCase()));
@@ -1706,7 +1650,7 @@ function genKwPaint() {
         .concat(list.filter(w => !w.startsWith(frag) && w.includes(frag)))
         .filter(w => w !== frag && !have.has(w))
         .slice(0, 8);
-  $("#gKwSug").innerHTML = sug.map(w => '<button type="button" class="chip" data-kw="' + esc(w) + '">' + esc(w) + "</button>").join("");
+  $("#gKwSug").innerHTML = sug.map(w => html`<button type="button" class="chip" data-kw="${w}">${w}</button>`).join("");
 }
 function genNow() {
   const g = genState;

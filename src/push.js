@@ -37,60 +37,26 @@ const QUICK_ROLLS = [
   ["Push through", "fitness", "security"]
 ];
 function quickRollsHtml() {
-  return (
-    '<p class="sub" style="margin:8px 0 2px">Quick picks (common choices; change either half if it fits better)</p><div class="cardBtns">' +
-    QUICK_ROLLS.map(
-      (q, i) =>
-        '<button type="button" class="chip" data-qr="' +
-        i +
-        '" title="' +
-        cap(q[1]) +
-        " + " +
-        cap(q[2]) +
-        '">' +
-        q[0] +
-        ' <span class="sub">' +
-        cap(q[1]) +
-        " + " +
-        cap(q[2]) +
-        "</span></button>"
-    ).join("") +
-    "</div>"
-  );
+  return html`<p class="sub" style="margin:8px 0 2px">Quick picks (common choices; change either half if it fits better)</p>
+    <div class="cardBtns">
+    ${QUICK_ROLLS.map((q, i) => html`<button type="button" class="chip" data-qr="${i}" title="${cap(q[1])} + ${cap(q[2])}">${raw(q[0])} <span class="sub">${cap(q[1])} + ${cap(q[2])}</span></button>`)}</div>`;
 }
 function callRoll(c) {
   const opt = (keys, src) =>
-    '<option value="">Choose</option>' +
-    keys.map(k => '<option value="' + k + '">' + cap(k) + " " + ((src || {})[k] ?? 0) + "</option>").join("");
+    html`<option value="">Choose</option>${keys.map(k => html`<option value="${k}">${cap(k)} ${(src || {})[k] ?? 0}</option>`)}`;
   const ships = crewShips(c),
     L = lastCall[c.id] || {};
   openDlg(
     "Call for a roll: " + c.name,
-    '<label for="cWhat">What they are doing (optional)</label><input id="cWhat" type="text" maxlength="120" placeholder="Scan the derelict for life signs">' +
-      quickRollsHtml() +
-      '<div class="two"><span><label for="cAttr">Attribute</label><select id="cAttr">' +
-      opt(ATTR, c.attributes) +
-      '</select></span><span><label for="cDept">Department</label><select id="cDept">' +
-      opt(DEPT, c.departments) +
-      "</select></span></div>" +
-      '<div class="two"><span>' +
-      field("cDiff", "Difficulty", 1, 0, 9) +
-      '</span><span><label for="cFocus">Focus that applies</label><select id="cFocus"><option value="">None, or let them decide</option>' +
-      list(c.focuses)
-        .map(f => "<option>" + esc(f) + "</option>")
-        .join("") +
-      "</select></span></div>" +
-      (ships.length
-        ? '<label for="cShip">Ship assisting</label><select id="cShip"><option value="">None</option>' +
-          ships.map(x => '<option value="' + x.id + '">' + esc(x.name) + "</option>").join("") +
-          '</select><div class="two" id="cShipPick" hidden><span><label for="cSys">Ship system</label><select id="cSys"></select></span><span><label for="cSDept">Ship department</label><select id="cSDept"></select></span></div>'
-        : "") +
-      '<p id="cMsg" class="sub" aria-live="polite">It appears on ' +
-      esc(c.name) +
-      "'s phone with these settings filled in. They tap Roll and the result shows in your roll log.</p>" +
-      '<div class="trkBtns"><button type="button" class="btn pri" data-call="send">Send to ' +
-      esc(c.name) +
-      "</button></div>",
+    html`<label for="cWhat">What they are doing (optional)</label>
+      <input id="cWhat" type="text" maxlength="120" placeholder="Scan the derelict for life signs">${quickRollsHtml()}<div class="two">
+      <span><label for="cAttr">Attribute</label><select id="cAttr">${opt(ATTR, c.attributes)}</select></span><span>
+      <label for="cDept">Department</label><select id="cDept">${opt(DEPT, c.departments)}</select></span></div><div class="two"><span>
+      ${field("cDiff", "Difficulty", 1, 0, 9)}</span><span><label for="cFocus">Focus that applies</label><select id="cFocus">
+      <option value="">None, or let them decide</option>${list(c.focuses).map(f => html`<option>${f}</option>`)}</select></span></div>
+      ${ships.length ? html`<label for="cShip">Ship assisting</label><select id="cShip"><option value="">None</option>${ships.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select><div class="two" id="cShipPick" hidden><span><label for="cSys">Ship system</label><select id="cSys"></select></span><span><label for="cSDept">Ship department</label><select id="cSDept"></select></span></div>` : ""}
+      <p id="cMsg" class="sub" aria-live="polite">It appears on ${c.name}'s phone with these settings filled in. They tap Roll and the result shows in your roll log.</p>
+      <div class="trkBtns"><button type="button" class="btn pri" data-call="send">Send to ${c.name}</button></div>`,
     null,
     null,
     null
@@ -111,11 +77,9 @@ function callRoll(c) {
       if (!sh) return;
       if (!$("#cSys").options.length) {
         $("#cSys").innerHTML = Object.keys(sh.systems || {})
-          .map(k => '<option value="' + k + '">' + cap(k) + " " + sh.systems[k] + "</option>")
+          .map(k => html`<option value="${k}">${cap(k)} ${sh.systems[k]}</option>`)
           .join("");
-        $("#cSDept").innerHTML = DEPT.map(
-          k => '<option value="' + k + '">' + cap(k) + " " + ((sh.departments || {})[k] ?? 0) + "</option>"
-        ).join("");
+        $("#cSDept").innerHTML = DEPT.map(k => html`<option value="${k}">${cap(k)} ${(sh.departments || {})[k] ?? 0}</option>`).join("");
       }
     };
     $("#cShip").onchange = () => {
@@ -270,63 +234,23 @@ const POOL = {
 function spendDlg(k) {
   const P = POOL[k],
     have = k === "m" ? state.momentum : state.threat;
-  let h = "<p>" + P.text + '</p><p class="out">You have ' + have + ".</p>";
+  let h = html`<p>${raw(P.text)}</p><p class="out">You have ${have}.</p>`;
   for (const id of P.tables) {
     const e = byId[id];
     if (!e || !e.table) continue;
-    h +=
-      '<h3 class="rgroup" style="padding-left:0">' +
-      esc(e.title) +
-      (e.page ? ' <span class="sub">p. ' + e.page + "</span>" : "") +
-      '</h3><div class="spList">';
+    h += html`<h3 class="rgroup" style="padding-left:0">${e.title}${e.page ? html` <span class="sub">p. ${e.page}</span>` : ""}</h3>
+      <div class="spList">`;
     for (const r of e.table.rows) {
       const n = /^\d+$/.test(String(r[1]).split(/\s/)[0]) && !/,|\bor\b/.test(r[1]) ? parseInt(r[1], 10) : 0,
         pick = /,|\bor\b/.test(r[1]) ? (String(r[1]).match(/\d+/g) || []).map(Number) : []; // "1 or 2" (Disarm), "1, 2, 3" (Buy d20s)
-      h +=
-        '<div class="spRow"><div><b>' +
-        esc(r[0]) +
-        '</b> <span class="sub">' +
-        esc(r[1]) +
-        '</span><br><span class="sub">' +
-        esc(r[2] || "") +
-        "</span></div>" +
-        (n
-          ? (/each/i.test(r[1])
-              ? '<span class="spEachW"><label class="sr" for="spE' +
-                esc(id) +
-                r[0].length +
-                '">How many</label><input class="spEach" id="spE' +
-                esc(id) +
-                r[0].length +
-                '" type="number" inputmode="numeric" min="1" max="9" value="1" aria-label="How many"> '
-              : "<span>") +
-            '<button type="button" class="btn" data-sp="' +
-            n +
-            '" data-what="' +
-            esc(r[0]) +
-            '"' +
-            (n > have ? " disabled" : "") +
-            ">Spend " +
-            n +
-            (/each/i.test(r[1]) ? " each" : "") +
-            "</button></span>"
-          : pick.length
-            ? '<span><select class="spAmt" aria-label="How much">' +
-              pick.map(v => "<option" + (v > have ? " disabled" : "") + ">" + v + "</option>").join("") +
-              '</select> <button type="button" class="btn" data-sp="pick" data-what="' +
-              esc(r[0]) +
-              '"' +
-              (pick[0] > have ? " disabled" : "") +
-              ">Spend</button></span>"
-            : "<span></span>") +
-        "</div>";
+      h += html`<div class="spRow"><div><b>${r[0]}</b> <span class="sub">${r[1]}</span><br><span class="sub">${r[2] || ""}</span></div>
+        ${n ? html`${/each/i.test(r[1]) ? html`<span class="spEachW"><label class="sr" for="spE${id}${r[0].length}">How many</label><input class="spEach" id="spE${id}${r[0].length}" type="number" inputmode="numeric" min="1" max="9" value="1" aria-label="How many"> ` : html`<span>`}<button type="button" class="btn" data-sp="${n}" data-what="${r[0]}"${n > have ? " disabled" : ""}>Spend ${n}${/each/i.test(r[1]) ? " each" : ""}</button></span>` : pick.length ? html`<span><select class="spAmt" aria-label="How much">${pick.map(v => html`<option${v > have ? " disabled" : ""}>${raw(v)}</option>`)}</select> <button type="button" class="btn" data-sp="pick" data-what="${r[0]}"${pick[0] > have ? " disabled" : ""}>Spend</button></span>` : html`<span></span>`}</div>`;
     }
     h += "</div>";
   }
-  h +=
-    '<div class="addRow"><label for="spN">Other amount</label><input id="spN" type="number" inputmode="numeric" min="1" max="' +
-    Math.max(1, have) +
-    '" value="1"><button type="button" class="btn" data-sp="custom">Spend</button></div><p id="spMsg" class="sub" aria-live="polite"></p>';
+  h += html`<div class="addRow"><label for="spN">Other amount</label>
+    <input id="spN" type="number" inputmode="numeric" min="1" max="${Math.max(1, have)}" value="1">
+    <button type="button" class="btn" data-sp="custom">Spend</button></div><p id="spMsg" class="sub" aria-live="polite"></p>`;
   openDlg(P.name, h, null, null, null);
   $("#dlgCancel").textContent = "Close";
   dlg.pool = k;

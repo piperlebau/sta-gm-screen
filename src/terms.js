@@ -177,12 +177,12 @@ function termify(text) {
     const key = TERMS[i][0];
     if (used.has(key)) return m;
     used.add(key);
-    return '<button type="button" class="term" data-term="' + key + '">' + m + "</button>";
+    return html`<button type="button" class="term" data-term="${raw(key)}">${raw(m)}</button>`;
   });
 }
 function termTip(key) {
   const t = TERMS.find(x => x[0] === key);
-  return t ? "<b>" + esc(t[2]) + ".</b> " + esc(t[3]) + ' <span class="sub">' + esc(t[4]) + ".</span>" : "";
+  return t ? html`<b>${t[2]}.</b> ${t[3]} <span class="sub">${t[4]}.</span>` : "";
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-term]");

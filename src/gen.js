@@ -128,7 +128,7 @@ async function genRun() {
     closeDlg();
     showDrawer(
       npc.name,
-      html`<p class="meta">Generated, <strong>${KIND[npc.category]}</strong></p><p>${npc.blurb}</p>${raw(statBlockHtml(npc))}
+      html`<p class="meta">Generated, <strong>${KIND[npc.category]}</strong></p><p>${npc.blurb}</p>${statBlockHtml(npc)}
         ${npc.notes ? html`<h3>How to play them</h3><p>${npc.notes}</p>` : ""}
         <p class="sub">Written by Claude from your description. Check the numbers before relying on them.</p>
         <div class="trkBtns"><button class="btn pri" data-s="genadd">Add to roster</button><button class="btn" data-s="gensave">Save to My NPCs</button><button class="btn" data-s="genagain">Try again</button></div>

@@ -46,24 +46,22 @@ function backupDlg() {
   const canDownload = canSaveFiles();
   openDlg(
     "Back up or move your campaign",
-    "<p>Save everything (roster, scenes, notes, tracks, pools) as a file, or bring a saved campaign in. Your rulebook PDFs are not included.</p>" +
-      '<h3>Export</h3><div class="trkBtns">' +
-      (canDownload ? '<button type="button" class="btn pri" data-bk="download">Download campaign file</button>' : "") +
-      '<button type="button" class="btn' +
-      (canDownload ? "" : " pri") +
-      '" data-bk="copy">Copy to clipboard</button></div>' +
-      (canDownload
-        ? ""
-        : '<p class="sub">This page cannot save files. Copy the campaign, then paste it into a text file, or straight into Import on the other copy of the screen.</p>') +
-      '<h3>Import</h3><label class="btn" for="bkImpFile" style="display:inline-flex;align-items:center;cursor:pointer">Choose a campaign file</label><input id="bkImpFile" type="file" accept=".json,application/json,text/plain">' +
-      '<label for="bkImpText">Or paste a copied campaign</label><textarea id="bkImpText" rows="3" placeholder="Paste here"></textarea>' +
-      '<div class="trkBtns"><button type="button" class="btn" data-bk="paste">Import pasted campaign</button></div><p id="bkImpMsg" class="alert" hidden></p>' +
-      '<h3>My NPC library</h3><p class="sub">' +
-      libLoad().length +
-      ' saved NPCs on this device, shared by every campaign. Move them to another device or share them with another GM.</p><div class="trkBtns">' +
-      (canDownload ? '<button type="button" class="btn" data-lb="download">Download NPC library</button>' : "") +
-      '<button type="button" class="btn" data-lb="copy">Copy NPC library</button></div>' +
-      '<label for="lbFile">Add NPCs from a library file</label><input id="lbFile" type="file" accept=".json,application/json"><label for="lbText">Or paste a copied library</label><textarea id="lbText" rows="2"></textarea><div class="trkBtns"><button type="button" class="btn" data-lb="import">Add to My NPCs</button></div><p id="lbMsg" class="sub" aria-live="polite"></p>',
+    html`<p>Save everything (roster, scenes, notes, tracks, pools) as a file, or bring a saved campaign in. Your rulebook PDFs are not included.</p>
+      <h3>Export</h3><div class="trkBtns">
+      ${canDownload ? html`<button type="button" class="btn pri" data-bk="download">Download campaign file</button>` : ""}
+      <button type="button" class="btn${canDownload ? "" : " pri"}" data-bk="copy">Copy to clipboard</button></div>
+      ${canDownload ? "" : html`<p class="sub">This page cannot save files. Copy the campaign, then paste it into a text file, or straight into Import on the other copy of the screen.</p>`}
+      <h3>Import</h3><label class="btn" for="bkImpFile" style="display:inline-flex;align-items:center;cursor:pointer">Choose a campaign file</label>
+      <input id="bkImpFile" type="file" accept=".json,application/json,text/plain"><label for="bkImpText">Or paste a copied campaign</label>
+      <textarea id="bkImpText" rows="3" placeholder="Paste here"></textarea><div class="trkBtns">
+      <button type="button" class="btn" data-bk="paste">Import pasted campaign</button></div><p id="bkImpMsg" class="alert" hidden></p>
+      <h3>My NPC library</h3><p class="sub">
+      ${libLoad().length} saved NPCs on this device, shared by every campaign. Move them to another device or share them with another GM.</p>
+      <div class="trkBtns">${canDownload ? html`<button type="button" class="btn" data-lb="download">Download NPC library</button>` : ""}
+      <button type="button" class="btn" data-lb="copy">Copy NPC library</button></div>
+      <label for="lbFile">Add NPCs from a library file</label><input id="lbFile" type="file" accept=".json,application/json">
+      <label for="lbText">Or paste a copied library</label><textarea id="lbText" rows="2"></textarea><div class="trkBtns">
+      <button type="button" class="btn" data-lb="import">Add to My NPCs</button></div><p id="lbMsg" class="sub" aria-live="polite"></p>`,
     null,
     null,
     null

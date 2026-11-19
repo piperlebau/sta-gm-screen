@@ -184,7 +184,7 @@ async def main():
         await pg.locator('#roster2 .card[data-id="a"] [data-c="value"]').click(); await pg.select_option("#vDo", "challenge"); await pg.click('[data-val="go"]')
         ch = await pg.evaluate("(() => { const c = state.chars.find(c => c.id === 'a'); return {det: c.det, ch: c.challenged}; })()")
         check("challenging a value crosses it out and gains Determination", ch["det"] == 1 and ch["ch"] == ["Curiosity before caution"] and "crossed out" in await pg.inner_text("#logRow"), ch)
-        check("the sheet shows it crossed out", "<s>Curiosity before caution</s>" in await pg.evaluate("sheetViewHtml(state.chars.find(c => c.id === 'a'), {})"))
+        check("the sheet shows it crossed out", "<s>Curiosity before caution</s>" in await pg.evaluate("String(sheetViewHtml(state.chars.find(c => c.id === 'a'), {}))"))
         await pg.locator('#roster2 .card[data-id="a"] [data-c="value"]').click()
         check("a challenged value can't be used until it is rewritten", await pg.locator("#vWhich option:disabled").count() == 1 and await pg.eval_on_selector("#vWhich", "s => s.value") == "Directive: Prime Directive")
         await pg.select_option("#vDo", "comply"); await pg.fill("#vComp", "Bound by orders"); await pg.click('[data-val="go"]')

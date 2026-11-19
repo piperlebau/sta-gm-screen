@@ -12,51 +12,27 @@ const isCrew = c => c.kind === "pc" || c.kind === "support";
 const usesStress = c => isCrew(c) && c.stressMax > 0;
 const usesThreat = c => c.kind === "notable" || c.kind === "major";
 function statBlockHtml(o) {
-  const line = (label, arr) => (list(arr).length ? '<p class="sb"><b>' + label + ":</b> " + list(arr).map(esc).join(", ") + "</p>" : "");
+  const line = (label, arr) => (list(arr).length ? html`<p class="sb"><b>${raw(label)}:</b> ${list(arr).join(", ")}</p>` : "");
   const grid = (keys, src, ex) =>
-    '<div class="grid6">' +
-    keys
-      .map(k => "<span>" + cap(k) + " <b>" + esc((src || {})[k] ?? 0) + ((ex || {})[k] ? " (+" + esc(ex[k]) + ")" : "") + "</b></span>")
-      .join("") +
-    "</div>";
-  return (
-    line("Traits", o.traits) +
-    line("Values", o.values) +
-    line("Focuses", o.focuses) +
-    "<h3>Attributes</h3>" +
-    grid(ATTR, o.attributes, o.extraordinary) +
-    "<h3>Departments</h3>" +
-    grid(DEPT, o.departments) +
-    (o.protection ? '<p class="sb"><b>Protection:</b> ' + esc(o.protection) + "</p>" : "") +
-    (o.personalThreat || o.pthreatMax ? '<p class="sb"><b>Personal Threat:</b> ' + esc(o.personalThreat || o.pthreatMax) + "</p>" : "") +
-    (list(o.attacks).length
-      ? "<h3>Attacks</h3><ul>" +
-        o.attacks
-          .map(
+    html`<div class="grid6">
+      ${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}${(ex || {})[k] ? html` (+${ex[k]})` : ""}</b></span>`)}</div>`;
+  return html`${line("Traits", o.traits)}${line("Values", o.values)}${line("Focuses", o.focuses)}<h3>Attributes</h3>
+    ${grid(ATTR, o.attributes, o.extraordinary)}<h3>Departments</h3>
+    ${grid(DEPT, o.departments)}${o.protection ? html`<p class="sb"><b>Protection:</b> ${o.protection}</p>` : ""}${o.personalThreat || o.pthreatMax ? html`<p class="sb"><b>Personal Threat:</b> ${o.personalThreat || o.pthreatMax}</p>` : ""}${
+      list(o.attacks).length
+        ? html`<h3>Attacks</h3><ul>${o.attacks.map(
             a =>
-              "<li><b>" +
-              esc(a.name) +
-              "</b>: " +
-              [a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities]
+              html`<li><b>${a.name}</b>: ${[a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities]
                 .filter(x => x && String(x).trim())
-                .map(esc)
-                .join(", ") +
-              (a.escalation ? ' <span class="sub">(costs ' + esc(a.escalation) + " Threat to equip)</span>" : "") +
-              "</li>"
-          )
-          .join("") +
-        "</ul>"
-      : "") +
-    (list(o.special).length
-      ? "<h3>Special abilities</h3><ul>" + o.special.map(s => "<li><b>" + esc(s.name) + "</b>: " + esc(s.text) + "</li>").join("") + "</ul>"
-      : "") +
-    (list(o.escalation_options).length
-      ? "<h3>Escalation options (1 Threat each)</h3><ul>" + o.escalation_options.map(s => "<li>" + esc(s) + "</li>").join("") + "</ul>"
-      : "")
-  );
+                .join(", ")}${a.escalation ? html` <span class="sub">(costs ${a.escalation} Threat to equip)</span>` : ""}</li>`
+          )}</ul>`
+        : ""
+    }${list(o.special).length ? html`<h3>Special abilities</h3><ul>${o.special.map(s => html`<li><b>${s.name}</b>: ${s.text}</li>`)}</ul>` : ""}${list(o.escalation_options).length ? html`<h3>Escalation options (1 Threat each)</h3><ul>${o.escalation_options.map(s => html`<li>${s}</li>`)}</ul>` : ""}`;
 }
 function stepper(label, val, max, key) {
-  return html`<div class="stp"><span>${label} <b>${val}${max != null ? " / " + max : ""}</b></span><button class="sm" data-c="${key}-" aria-label="Lower ${label}">−</button><button class="sm" data-c="${key}+" aria-label="Raise ${label}">+</button></div>`;
+  return html`<div class="stp"><span>${label} <b>${val}${max != null ? " / " + max : ""}</b></span>
+    <button class="sm" data-c="${key}-" aria-label="Lower ${label}">−</button>
+    <button class="sm" data-c="${key}+" aria-label="Raise ${label}">+</button></div>`;
 }
 function openNpcPicker() {
   document.body.classList.remove("rv");
@@ -83,117 +59,31 @@ function groupCards(arr) {
     const alive = mates.filter(x => !x.defeated),
       lead = alive[0] || mates[0],
       base = lead.name.replace(/\s+\d+$/, "");
-    h +=
-      '<div class="card grp' +
-      (alive.length ? "" : " down") +
-      '" data-id="' +
-      lead.id +
-      '"><div class="cardTop"><button class="cname" data-c="open">' +
-      esc(base) +
-      " &times; " +
-      mates.length +
-      '</button><span class="sub">' +
-      KIND[lead.kind] +
-      (lead.protection ? ", Protection " + lead.protection : "") +
-      ", " +
-      alive.length +
-      " standing</span></div>" +
-      '<div class="ticks">' +
-      mates
-        .map(x => {
-          const t = x.name.startsWith(base) ? x.name.slice(base.length).trim() || "1" : x.name;
-          return (
-            '<button class="tick' +
-            (x.defeated ? " down" : "") +
-            '" data-c="tick" data-m="' +
-            x.id +
-            '" aria-pressed="' +
-            !!x.defeated +
-            '" aria-label="' +
-            esc(x.name) +
-            (x.defeated ? ", defeated. Tap to bring back." : ". Tap to mark defeated.") +
-            '">' +
-            esc(t) +
-            "</button>"
-          );
-        })
-        .join("") +
-      "</div>" +
-      (list(lead.special).length
-        ? '<div class="chips abil">' +
-          lead.special
-            .map((x, i) => '<button class="chip ab" data-c="ab' + i + '" title="' + esc(x.text || "") + '">' + esc(x.name) + "</button>")
-            .join("") +
-          "</div>"
-        : "") +
-      '<p class="hint" style="margin:4px 0">Tap a number when that one is defeated. Minor NPCs go down from any hit they cannot avoid.</p>' +
-      (alive.length
-        ? '<div class="cardBtns"><button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Hit one</button></div>'
-        : "") +
-      "</div>";
+    h += html`<div class="card grp${alive.length ? "" : " down"}" data-id="${lead.id}"><div class="cardTop">
+      <button class="cname" data-c="open">${base} &times; ${mates.length}</button><span class="sub">
+      ${KIND[lead.kind]}${lead.protection ? ", Protection " + lead.protection : ""}, ${alive.length} standing</span></div>
+      <div class="ticks">${mates.map(x => {
+        const t = x.name.startsWith(base) ? x.name.slice(base.length).trim() || "1" : x.name;
+        return html`<button class="tick${x.defeated ? " down" : ""}" data-c="tick" data-m="${x.id}" aria-pressed="${String(!!x.defeated)}" aria-label="${x.name}${x.defeated ? ", defeated. Tap to bring back." : ". Tap to mark defeated."}">${t}</button>`;
+      })}</div>${list(lead.special).length ? html`<div class="chips abil">${lead.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
+      <p class="hint" style="margin:4px 0">Tap a number when that one is defeated. Minor NPCs go down from any hit they cannot avoid.</p>
+      ${alive.length ? html`<div class="cardBtns"><button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Hit one</button></div>` : ""}</div>`;
   }
   return h;
 }
 function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
   const fat = usesStress(c) && c.stress >= c.stressMax;
-  return (
-    '<div class="card' +
-    (c.defeated ? " down" : "") +
-    '" data-id="' +
-    c.id +
-    '">' +
-    '<div class="cardTop"><button class="cname" data-c="open">' +
-    esc(c.name) +
-    '</button><span class="sub">' +
-    KIND[c.kind] +
-    (c.protection ? ", Protection " + c.protection : "") +
-    "</span></div>" +
-    (usesStress(c) ? stepper("Stress", c.stress, c.stressMax, "stress") : "") +
-    (c.kind === "pc" ? stepper("Determination", c.det, 3, "det") : "") +
-    (usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : "") +
-    '<div class="chips">' +
-    (c.defeated ? '<span class="chip bad">Defeated</span>' : "") +
-    (fat ? '<span class="chip bad">Fatigued</span>' : "") +
-    (c.kind === "notable" && c.avoided ? '<span class="chip">Avoid used this scene</span>' : "") +
-    list(c.dropped)
-      .map(
-        (w, i) => '<button class="chip bad" data-c="drop' + i + '" aria-label="Picked up ' + esc(w) + '">Dropped: ' + esc(w) + " ×</button>"
-      )
-      .join("") +
-    c.injuries
-      .map(
-        (j, i) =>
-          '<button class="chip bad" data-c="inj' +
-          i +
-          '" aria-label="Remove injury ' +
-          esc(j.name) +
-          '">' +
-          esc(j.name) +
-          " (" +
-          esc(j.type) +
-          " " +
-          esc(j.sev) +
-          ") ×</button>"
-      )
-      .join("") +
-    "</div>" +
-    (list(c.special).length
-      ? '<div class="chips abil">' +
-        c.special
-          .map((x, i) => '<button class="chip ab" data-c="ab' + i + '" title="' + esc(x.text || "") + '">' + esc(x.name) + "</button>")
-          .join("") +
-        "</div>"
-      : "") +
-    '<div class="cardBtns">' +
-    (local && c.kind === "pc" ? '<button class="btn pri" data-c="call">Call for a roll</button>' : "") +
-    '<button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Take a hit</button>' +
-    (c.kind === "pc" ? '<button class="btn" data-c="value">Values</button>' : "") +
-    (c.kind === "support" ? '<button class="btn" data-c="back">Bring back</button>' : "") +
-    (state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : "") +
-    (c.defeated ? '<button class="btn" data-c="revive">Back up</button>' : "") +
-    "</div></div>"
-  );
+  return html`<div class="card${c.defeated ? " down" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
+    ${c.name}</button><span class="sub">${KIND[c.kind]}${c.protection ? ", Protection " + c.protection : ""}</span></div>
+    ${usesStress(c) ? stepper("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? stepper("Determination", c.det, 3, "det") : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
+    <div class="chips">${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${fat ? html`<span class="chip bad">Fatigued</span>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}) ×</button>`)}
+    </div>${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
+    <div class="cardBtns">${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Call for a roll</button>` : ""}
+    <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button>
+    <button class="btn" data-c="hit">Take a hit</button>
+    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}${c.defeated ? html`<button class="btn" data-c="revive">Back up</button>` : ""}
+    </div></div>`;
 }
 function renderRoster() {
   const here = state.chars.filter(c => c.sceneId === cur().id),
@@ -203,35 +93,18 @@ function renderRoster() {
     ["NPCs in this scene", here.filter(c => !isCrew(c) && !isShip(c))],
     ["Ships in this scene", here.filter(isShip)]
   ];
-  const rh =
-    (state.chars.length
-      ? groups
-          .filter(g => g[1].length)
-          .map(g => '<h3 class="rgroup">' + g[0] + "</h3>" + groupCards(g[1]))
-          .join("")
-      : '<div class="empty">No characters yet. Add your crew, then the NPCs for this scene.</div>') +
-    (state.chars.length && !here.length
-      ? '<div class="empty">Nobody is in this scene yet. Add characters, or bring some over from another scene.</div>'
-      : "") +
-    (away.length
-      ? '<h3 class="rgroup">In other scenes</h3>' +
-        away
-          .map(c => {
-            const i = state.scenes.findIndex(x => x.id === c.sceneId);
-            return (
-              '<div class="card away" data-id="' +
-              c.id +
-              '"><div class="cardTop"><button class="cname" data-c="open">' +
-              esc(c.name) +
-              '</button><span class="sub">' +
-              KIND[c.kind] +
-              ", in " +
-              esc(sceneLabel(state.scenes[i], i)) +
-              '</span></div><div class="cardBtns"><button class="btn" data-c="here">Bring to this scene</button></div></div>'
-            );
-          })
-          .join("")
-      : "");
+  const rh = html`${
+    state.chars.length
+      ? groups.filter(g => g[1].length).map(g => html`<h3 class="rgroup">${raw(g[0])}</h3>${raw(groupCards(g[1]))}`)
+      : html`<div class="empty">No characters yet. Add your crew, then the NPCs for this scene.</div>`
+  }${state.chars.length && !here.length ? html`<div class="empty">Nobody is in this scene yet. Add characters, or bring some over from another scene.</div>` : ""}${
+    away.length
+      ? html`<h3 class="rgroup">In other scenes</h3>${away.map(c => {
+          const i = state.scenes.findIndex(x => x.id === c.sceneId);
+          return html`<div class="card away" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">${c.name}</button><span class="sub">${KIND[c.kind]}, in ${sceneLabel(state.scenes[i], i)}</span></div><div class="cardBtns"><button class="btn" data-c="here">Bring to this scene</button></div></div>`;
+        })}`
+      : ""
+  }`;
   $("#roster").innerHTML = rh;
   $("#roster2").innerHTML = rh;
   renderTurns();
@@ -263,7 +136,7 @@ function renderRoster() {
     if (/^ab\d+$/.test(a)) {
       const x = list(c.special)[+a.slice(2)];
       if (x) {
-        openDlg(x.name, '<p class="meta">' + esc(c.name) + ", special ability</p><p>" + esc(x.text || "") + "</p>", "", null);
+        openDlg(x.name, html`<p class="meta">${c.name}, special ability</p><p>${x.text || ""}</p>`, "", null);
         $("#dlgCancel").textContent = "Close";
       }
       return;
@@ -308,9 +181,8 @@ function moveDlg(c) {
   }
   openDlg(
     "Move " + c.name,
-    '<label for="mvTo">Move to</label><select id="mvTo">' +
-      others.map(p => '<option value="' + p[0].id + '">' + esc(sceneLabel(p[0], p[1])) + "</option>").join("") +
-      "</select>",
+    html`<label for="mvTo">Move to</label><select id="mvTo">
+      ${others.map(p => html`<option value="${p[0].id}">${sceneLabel(p[0], p[1])}</option>`)}</select>`,
     "Move",
     () => {
       c.sceneId = $("#mvTo").value;
@@ -329,15 +201,11 @@ function hitDlg(c) {
   dlg.hitChar = c;
   openDlg(
     "Hit on " + c.name,
-    field("hSev", "Severity of the attack or hazard", 3, 1, 9) +
-      '<label for="hType">Injury type</label><select id="hType"><option>Stun</option><option>Deadly</option></select>' +
-      '<label for="hName">Name of the injury, if it lands</label><input id="hName" type="text" placeholder="Disruptor burn">' +
-      (c.protection
-        ? '<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection ' +
-          esc(c.protection) +
-          " (Core p. 242)</label>"
-        : "") +
-      '<p id="hOut" class="out"></p><div id="hOpts" class="trkBtns"></div>',
+    html`${field("hSev", "Severity of the attack or hazard", 3, 1, 9)}<label for="hType">Injury type</label><select id="hType">
+      <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
+      <input id="hName" type="text" placeholder="Disruptor burn">
+      ${c.protection ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection ${c.protection} (Core p. 242)</label>` : ""}
+      <p id="hOut" class="out"></p><div id="hOpts" class="trkBtns"></div>`,
     null,
     null,
     () => {
@@ -351,21 +219,14 @@ function hitDlg(c) {
       } else if (isCrew(c)) {
         if (c.stress >= c.stressMax) note = " Fatigued, so the Injury cannot be avoided.";
         else if (c.stress + sev <= c.stressMax)
-          o = '<button type="button" class="btn pri" data-h="avoid">Avoid: mark ' + sev + " Stress</button>";
+          o = html`<button type="button" class="btn pri" data-h="avoid">Avoid: mark ${sev} Stress</button>`;
         else o = '<button type="button" class="btn pri" data-h="avoid">Avoid: fill the Stress track and take a complication</button>';
         o += take;
         if (local && c.kind === "pc") o += '<button type="button" class="btn" data-h="ask">Let the player choose</button>';
       } else if (usesThreat(c)) {
         if (c.kind === "notable" && c.avoided) note = " Already avoided once this scene.";
         else if (c.pthreat + state.threat >= sev)
-          o =
-            '<button type="button" class="btn pri" data-h="avoid">Avoid: spend ' +
-            sev +
-            " Threat (" +
-            Math.min(c.pthreat, sev) +
-            " Personal, " +
-            Math.max(0, sev - c.pthreat) +
-            " from the pool)</button>";
+          o = html`<button type="button" class="btn pri" data-h="avoid">Avoid: spend ${sev} Threat (${Math.min(c.pthreat, sev)} Personal, ${Math.max(0, sev - c.pthreat)} from the pool)</button>`;
         else note = " Not enough Threat to avoid it.";
         o += take;
       } else o = take;
@@ -448,12 +309,10 @@ function openSheet(c) {
   sheetChar = c;
   showDrawer(
     c.name,
-    (isCrew(c)
-      ? '<p class="meta">' + KIND[c.kind] + "</p>" + sheetViewHtml(c, {name: false})
-      : '<p class="meta">' + KIND[c.kind] + "</p>" + statBlockHtml(c) + (c.notes ? "<h3>Notes</h3><p>" + esc(c.notes) + "</p>" : "")) +
-      '<div class="trkBtns"><button class="btn pri" data-s="edit">Edit</button><button class="btn" data-s="copy">Duplicate</button>' +
-      (isCrew(c) ? "" : '<button class="btn" data-s="lib">Save to My NPCs</button>') +
-      '<button class="btn" data-s="remove">Remove from roster</button></div>',
+    html`${isCrew(c) ? html`<p class="meta">${KIND[c.kind]}</p>${sheetViewHtml(c, {name: false})}` : html`<p class="meta">${KIND[c.kind]}</p>${statBlockHtml(c)}${c.notes ? html`<h3>Notes</h3><p>${c.notes}</p>` : ""}`}
+      <div class="trkBtns"><button class="btn pri" data-s="edit">Edit</button><button class="btn" data-s="copy">Duplicate</button>
+      ${isCrew(c) ? "" : html`<button class="btn" data-s="lib">Save to My NPCs</button>`}
+      <button class="btn" data-s="remove">Remove from roster</button></div>`,
     c.page ? "Core Rulebook, page " + c.page : ""
   );
 }
@@ -490,20 +349,12 @@ function fromNpc(n, name) {
 function openNpc(e) {
   showDrawer(
     e.title,
-    '<p class="meta">' +
-      esc(e.group) +
-      ", <strong>" +
-      esc(e.cost || "") +
-      "</strong></p><p>" +
-      esc(e.summary) +
-      "</p>" +
-      statBlockHtml(e.npc) +
-      (e.npc && e.npc.notes ? '<p class="sub">' + esc(e.npc.notes) + "</p>" : "") +
-      '<div class="addRow"><label for="npcCount">How many</label><input id="npcCount" type="number" inputmode="numeric" value="' +
-      (typeof npcPickCount !== "undefined" && npcPickCount ? npcPickCount : 1) +
-      '" min="1" max="8"><button class="btn pri" data-s="add" data-npc="' +
-      esc(e.id) +
-      '">Add to roster</button></div><p class="sub" id="addMsg" aria-live="polite"></p>',
+    html`<p class="meta">${e.group}, <strong>${e.cost || ""}</strong></p><p>${e.summary}</p>
+      ${statBlockHtml(e.npc)}${e.npc && e.npc.notes ? html`<p class="sub">${e.npc.notes}</p>` : ""}<div class="addRow">
+      <label for="npcCount">How many</label>
+      <input id="npcCount" type="number" inputmode="numeric" value="${typeof npcPickCount !== "undefined" && npcPickCount ? npcPickCount : 1}" min="1" max="8">
+      <button class="btn pri" data-s="add" data-npc="${e.id}">Add to roster</button></div><p class="sub" id="addMsg" aria-live="polite">
+      </p>`,
     e.page
       ? "Core Rulebook, page " + e.page
       : e.lib
@@ -516,9 +367,8 @@ function openNpc(e) {
   if (e.lib)
     $("#dbody").insertAdjacentHTML(
       "beforeend",
-      '<div class="trkBtns"><button class="btn" data-s="libdel" data-lib="' +
-        esc(e.npc.id) +
-        '">Remove from My NPCs</button></div><p class="sub">To change it, add it to the roster, edit it there, then save it again with the same name.</p>'
+      html`<div class="trkBtns"><button class="btn" data-s="libdel" data-lib="${e.npc.id}">Remove from My NPCs</button></div>
+        <p class="sub">To change it, add it to the roster, edit it there, then save it again with the same name.</p>`
     );
 }
 onDrawer("s", b => {
@@ -633,66 +483,29 @@ function editChar(c, kind) {
   const A = c ? c.attributes : Object.fromEntries(ATTR.map((a, i) => [a, d[0][i]])),
     Dp = c ? c.departments : Object.fromEntries(DEPT.map((a, i) => [a, d[1][i]]));
   const g = (keys, src, pre, max) =>
-    '<div class="grid6 form">' +
-    keys
-      .map(
-        x =>
-          '<span><label for="' +
-          pre +
-          x +
-          '">' +
-          cap(x) +
-          '</label><input id="' +
-          pre +
-          x +
-          '" type="number" inputmode="numeric" min="0" max="' +
-          max +
-          '" value="' +
-          esc(src[x] ?? 0) +
-          '"></span>'
-      )
-      .join("") +
-    "</div>";
+    html`<div class="grid6 form">
+      ${keys.map(x => html`<span><label for="${raw(pre)}${raw(x)}">${cap(x)}</label><input id="${raw(pre)}${raw(x)}" type="number" inputmode="numeric" min="0" max="${max}" value="${src[x] ?? 0}"></span>`)}</div>`;
   const txt = (id, label, val, ph) =>
-    '<label for="' +
-    id +
-    '">' +
-    label +
-    '</label><input id="' +
-    id +
-    '" type="text" value="' +
-    esc(val || "") +
-    '" placeholder="' +
-    (ph || "") +
-    '">';
+    html`<label for="${id}">${raw(label)}</label><input id="${id}" type="text" value="${val || ""}" placeholder="${raw(ph || "")}">`;
   const crew = k === "pc" || k === "support",
     thr = k === "notable" || k === "major";
   openDlg(
     c ? "Edit " + c.name : "Add " + KIND[k].toLowerCase(),
-    txt("eName", "Name", c ? c.name : "", "") +
-      "<h3>Attributes</h3>" +
-      g(ATTR, A, "eA_", 15) +
-      "<h3>Departments</h3>" +
-      g(DEPT, Dp, "eD_", 5) +
-      (crew
-        ? field(
-            "eStress",
-            k === "pc"
-              ? "Maximum Stress (normally equal to Fitness)"
-              : "Maximum Stress (0 with no values, half Fitness with one, Fitness with two or more)",
-            c ? c.stressMax : k === "pc" ? A.fitness : 0,
-            0,
-            20
-          )
-        : "") +
-      (thr ? field("ePT", "Personal Threat", c ? c.pthreatMax : k === "major" ? 6 : 3, 0, 12) : "") +
-      field("eProt", "Protection", c ? c.protection : 0, 0, 5) +
-      txt("eTr", "Traits, separated by commas", c ? list(c.traits).join(", ") : "", "Human, Starfleet officer") +
-      txt("eFoc", "Focuses, separated by commas", c ? list(c.focuses).join(", ") : "", "") +
-      txt("eVal", "Values, separated by semicolons", c ? list(c.values).join("; ") : "", "") +
-      '<label for="eNotes">Notes (talents, gear, reminders)</label><textarea id="eNotes" rows="3">' +
-      esc(c ? c.notes : "") +
-      "</textarea>",
+    html`${txt("eName", "Name", c ? c.name : "", "")}<h3>Attributes</h3>${g(ATTR, A, "eA_", 15)}<h3>Departments</h3>
+      ${g(DEPT, Dp, "eD_", 5)}${
+        crew
+          ? field(
+              "eStress",
+              k === "pc"
+                ? "Maximum Stress (normally equal to Fitness)"
+                : "Maximum Stress (0 with no values, half Fitness with one, Fitness with two or more)",
+              c ? c.stressMax : k === "pc" ? A.fitness : 0,
+              0,
+              20
+            )
+          : ""
+      }${thr ? field("ePT", "Personal Threat", c ? c.pthreatMax : k === "major" ? 6 : 3, 0, 12) : ""}${field("eProt", "Protection", c ? c.protection : 0, 0, 5)}${txt("eTr", "Traits, separated by commas", c ? list(c.traits).join(", ") : "", "Human, Starfleet officer")}${txt("eFoc", "Focuses, separated by commas", c ? list(c.focuses).join(", ") : "", "")}${txt("eVal", "Values, separated by semicolons", c ? list(c.values).join("; ") : "", "")}
+      <label for="eNotes">Notes (talents, gear, reminders)</label><textarea id="eNotes" rows="3">${c ? c.notes : ""}</textarea>`,
     c ? "Save" : "Add to roster",
     () => {
       const t = c || {
@@ -760,17 +573,8 @@ function renderTurns() {
     ? live
         .map(
           c =>
-            '<button class="turn ' +
-            (isCrew(c) ? "crew" : "npc") +
-            (c.acted ? " done" : "") +
-            '" data-id="' +
-            c.id +
-            '" aria-pressed="' +
-            !!c.acted +
-            '">' +
-            esc(c.name) +
-            (isShip(c) ? " " + (c.turns || 0) + "/" + c.scale : "") +
-            "</button>"
+            html`<button class="turn ${isCrew(c) ? "crew" : "npc"}${c.acted ? " done" : ""}" data-id="${c.id}" aria-pressed="${String(!!c.acted)}">
+              ${c.name}${isShip(c) ? " " + (c.turns || 0) + "/" + c.scale : ""}</button>`
         )
         .join("")
     : '<span class="sub">Nobody in this scene yet.</span>';
@@ -778,28 +582,11 @@ function renderTurns() {
   $("#barTurns").innerHTML = live.length ? th : '<span class="sub">Nobody in this scene yet.</span>';
 }
 function renderTabs() {
-  $("#sceneTabs").innerHTML =
-    state.scenes
-      .map((x, i) => {
-        const n = state.chars.filter(c => c.sceneId === x.id).length;
-        return (
-          '<button class="tab" role="tab" aria-selected="' +
-          (i === state.active) +
-          '" data-i="' +
-          i +
-          '">' +
-          esc(sceneLabel(x, i)) +
-          ' <span class="sub">' +
-          n +
-          (n === 1 ? " character" : " characters") +
-          ", round " +
-          x.round +
-          "</span></button>"
-        );
-      })
-      .join("") +
-    '<button class="btn" id="addScene">Add scene</button>' +
-    (state.scenes.length > 1 ? '<button class="btn" id="delScene">Remove this scene</button>' : "");
+  $("#sceneTabs").innerHTML = html`${state.scenes.map((x, i) => {
+    const n = state.chars.filter(c => c.sceneId === x.id).length;
+    return html`<button class="tab" role="tab" aria-selected="${String(i === state.active)}" data-i="${i}">${sceneLabel(x, i)} <span class="sub">${n}${n === 1 ? " character" : " characters"}, round ${x.round}</span></button>`;
+  })}<button class="btn" id="addScene">Add scene</button>
+    ${state.scenes.length > 1 ? html`<button class="btn" id="delScene">Remove this scene</button>` : ""}`;
 }
 function switchScene(i) {
   state.active = clamp(i, 0, state.scenes.length - 1);
@@ -848,16 +635,9 @@ function renderScene() {
   $("#traits").innerHTML = cur()
     .traits.map(
       t =>
-        '<span class="trait" data-id="' +
-        t.id +
-        '"><button data-tr="-" aria-label="Lower or remove ' +
-        esc(t.name) +
-        '">−</button><span>' +
-        esc(t.name) +
-        (t.potency > 1 ? " " + t.potency : "") +
-        '</span><button data-tr="+" aria-label="Raise potency of ' +
-        esc(t.name) +
-        '">+</button></span>'
+        html`<span class="trait" data-id="${t.id}"><button data-tr="-" aria-label="Lower or remove ${t.name}">−</button><span>
+          ${t.name}${t.potency > 1 ? " " + t.potency : ""}</span><button data-tr="+" aria-label="Raise potency of ${t.name}">+</button>
+          </span>`
     )
     .join("");
   $("#sceneNote").textContent = cur().note || "";

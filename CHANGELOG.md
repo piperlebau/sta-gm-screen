@@ -9,6 +9,13 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Older screens build their markup with html`` (Claude Opus 5.5)
+- Changed: roster, roller, tracker, push list, support wizard, requests, ask, log, tags, join, terms, viewer, backup, play, attack, NPC generator, the player's phone page and the readable sheet (22 files) now build screen markup with html`` instead of "<b>" + esc(x) + "</b>" joins. 153 string-building expressions converted by a script that keeps the output the same: text that was escaped is escaped by html``; values that were inserted as is are wrapped in raw(...) (132 left, each one a spot to review), except numbers, ids and plain words. 19 spots that only ever hold plain text (stat lines, "Protection 2", "failure, 2 short.") are now escaped too. Renamed two locals that hid html and raw (player.js openDlg's parameter, a tags.js variable).
+- Fixed while checking: the script would have broken the support character's "Which one" picker (lost parentheses in (w === "attr" ? ATTR : DEPT).map); caught before it shipped.
+- Tested: before converting, the old code was instrumented at every converted spot (612) and run through the feature, smoke and privacy suites: 429 spots were reached, with no value that would print differently (no arrays, booleans or objects where text was escaped, no null where markup was inserted). After converting: rules 171, smoke, privacy, builder, ip, and the full feature suite pass; the starship snapshot is unchanged except the spaceframe link added earlier today.
+- Test changed: feature_test's "the sheet shows it crossed out" now wraps sheetViewHtml(...) in String(), because the function returns html`` now (an object), not a string.
+- Not done: builder.js (116 joins; standalone page with its own test). Long template lines remain where conditions nest; the wrapper only breaks top-level templates, since breaking nested ones made Prettier produce worse layouts.
+
 ## 2026-11-19 Data audit against the books (Claude Opus 5.5)
 - Checked every stat, bonus and page reference we carry against the book text: Core NPCs (27), Core ships (10), talents (163), Core species (14), species sourcebook (60), lifepath (environments, upbringings, careers, experience, 20 career events, 19 roles, finishing limits), 24th Century Campaign Guide (environments, Vigilante, 14 career events, 7 talents, 6 starship talents), starship talents, spaceframes, profiles, service records, and the rules library's 101 page references plus the weapons table.
 - Fixed two page numbers: Starship or Starbase environment is Core p. 116 (was 117); Vigilante career is 24th Century p. 11 (was 10).

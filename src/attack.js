@@ -31,18 +31,18 @@ function attackDlg(c) {
   const a0 = c && f.includes(c) ? c : f[0];
   openDlg(
     "Attack",
-    '<label for="kA">Attacker</label><select id="kA">' +
-      f.map(x => '<option value="' + x.id + '"' + (x === a0 ? " selected" : "") + ">" + esc(x.name) + "</option>").join("") +
-      "</select>" +
-      '<label for="kW">Weapon</label><select id="kW"></select>' +
-      '<label for="kT">Target</label><select id="kT"></select>' +
-      '<label for="kI">Injury</label><select id="kI"></select>' +
-      '<div id="kChW" hidden><label for="kCh">Charged: took the Prepare minor action first (Core p. 241)</label><select id="kCh"><option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option><option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option><option value="Area">Yes, Area: severity 1 less, and it can hit others nearby</option></select></div>' +
-      '<label class="chk"><input id="kO" type="checkbox"> Opposed: the target is defending in melee, or in cover</label>' +
-      '<div id="kOpp" hidden><div class="two"><span>' +
-      field("kOS", "Target\'s successes (this becomes the Difficulty)", 1, 0, 9) +
-      '</span><span><label>&nbsp;</label><button type="button" class="btn" data-k="defroll" style="width:100%">Roll for the target</button></span></div><p class="sub" id="kOR"></p></div>' +
-      '<p class="out" id="kSum"></p><div class="trkBtns"><button type="button" class="btn pri" data-k="go">Continue to the roll</button></div>',
+    html`<label for="kA">Attacker</label><select id="kA">
+      ${f.map(x => html`<option value="${x.id}"${x === a0 ? " selected" : ""}>${x.name}</option>`)}</select><label for="kW">Weapon</label>
+      <select id="kW"></select><label for="kT">Target</label><select id="kT"></select><label for="kI">Injury</label><select id="kI">
+      </select><div id="kChW" hidden><label for="kCh">Charged: took the Prepare minor action first (Core p. 241)</label><select id="kCh">
+      <option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option>
+      <option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option>
+      <option value="Area">Yes, Area: severity 1 less, and it can hit others nearby</option></select></div><label class="chk">
+      <input id="kO" type="checkbox"> Opposed: the target is defending in melee, or in cover</label><div id="kOpp" hidden><div class="two">
+      <span>${field("kOS", "Target\'s successes (this becomes the Difficulty)", 1, 0, 9)}</span><span><label>&nbsp;</label>
+      <button type="button" class="btn" data-k="defroll" style="width:100%">Roll for the target</button></span></div>
+      <p class="sub" id="kOR"></p></div><p class="out" id="kSum"></p><div class="trkBtns">
+      <button type="button" class="btn pri" data-k="go">Continue to the roll</button></div>`,
     null,
     null,
     attackInput
@@ -63,23 +63,14 @@ function attackFill(lists) {
     $("#kW").innerHTML = weaponsFor(A)
       .map(
         (w, i) =>
-          '<option value="' +
-          i +
-          '">' +
-          esc(w.name) +
-          " (" +
-          esc([w.type, (w.injury || "") + " " + (w.severity ?? ""), w.qualities].filter(x => x && String(x).trim()).join(", ")) +
-          ")" +
-          (list(A && A.dropped).includes(w.name) ? ", dropped: pick it up first" : "") +
-          "</option>"
+          html`<option value="${i}">
+            ${w.name} (${[w.type, (w.injury || "") + " " + (w.severity ?? ""), w.qualities].filter(x => x && String(x).trim()).join(", ")})${list(A && A.dropped).includes(w.name) ? ", dropped: pick it up first" : ""}</option>`
       )
       .join("");
-    $("#kT").innerHTML = f
-      .map(x => '<option value="' + x.id + '"' + (x.id === keepT ? " selected" : "") + ">" + esc(x.name) + "</option>")
-      .join("");
+    $("#kT").innerHTML = f.map(x => html`<option value="${x.id}"${x.id === keepT ? " selected" : ""}>${x.name}</option>`).join("");
   }
   $("#kI").innerHTML = injuryOpts(weaponsFor(A)[+$("#kW").value])
-    .map(o => "<option>" + o + "</option>")
+    .map(o => html`<option>${raw(o)}</option>`)
     .join("");
 }
 function attackInput(ev) {
@@ -170,12 +161,14 @@ function attackBox(ok, mom, fail) {
     a.charge === "Area" ? "1 less for the Area charge" : ""
   ].filter(Boolean);
   const areaBox = x => html`<label class="chk"><input class="kArea" type="checkbox" value="${x.id}"> ${x.name}</label>`;
-  return html`<div class="atkBox kBox"><p><b>Hit.</b> Severity ${atkBase(a)} (${a.deadly ? "Deadly" : "Stun"}${notes.length ? "; " + notes.join("; ") : ""}).</p>
+  return html`<div class="atkBox kBox"><p>
+    <b>Hit.</b> Severity ${atkBase(a)} (${a.deadly ? "Deadly" : "Stun"}${notes.length ? "; " + notes.join("; ") : ""}).</p>
     ${maxAdd ? html`<label for="kAdd">Spend Momentum on extra severity (${cost} each, at most +2)</label><select id="kAdd">${Array.from({length: maxAdd + 1}, (_, i) => html`<option value="${i}">+${i}${i ? " for " + i * cost + " Momentum" : ""}</option>`)}</select>` : ""}
     ${others.length && mom ? html`<p class="sub" style="margin:8px 0 0">Area: also hit others in the same zone, 1 Momentum each (Core p. 241)</p>${others.map(areaBox)}` : ""}
     ${dis.length && mom ? html`<label for="kDis">Disarm: they drop a weapon within Reach (Core p. 293)</label><select id="kDis"><option value="">No</option>${dis.map((d, i) => html`<option value="${i}">${d.name} for ${d.cost} Momentum</option>`)}</select>` : ""}
     <p class="sub" id="kLeft"></p>
-    <div class="trkBtns"><button type="button" class="btn pri" data-r="applyhit">Apply the hit to ${T.name}</button></div><p class="sub" id="kWarn"></p></div>`;
+    <div class="trkBtns"><button type="button" class="btn pri" data-r="applyhit">Apply the hit to ${T.name}</button></div>
+    <p class="sub" id="kWarn"></p></div>`;
 }
 // the Momentum this hit's choices cost, and what is left (Core pp. 241 and 293)
 function attackSpend(a) {

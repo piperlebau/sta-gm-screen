@@ -52,14 +52,7 @@ function renderDirs() {
   $("#dirs").innerHTML = d.length
     ? d
         .map(
-          (x, i) =>
-            '<span class="chip">' +
-            esc(x) +
-            ' <button class="lnk" data-dir="' +
-            i +
-            '" aria-label="Remove Directive ' +
-            esc(x) +
-            '">×</button></span>'
+          (x, i) => html`<span class="chip">${x} <button class="lnk" data-dir="${i}" aria-label="Remove Directive ${x}">×</button></span>`
         )
         .join(" ")
     : '<span class="sub">None set</span>';
@@ -105,7 +98,8 @@ function valueDlg(c) {
       <div id="vSpendWrap"><label for="vHow">Benefit</label><select id="vHow">${
         det && det.table ? det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`) : html`<option>Spent</option>`
       }</select></div>
-      <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label><input id="vComp" type="text" maxlength="80"></div>
+      <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label>
+      <input id="vComp" type="text" maxlength="80"></div>
       <p class="hint" id="vHint"></p>
       <p id="vMsg" class="sub" aria-live="polite">Determination now ${c.det} of 3. Nobody holds more than 3; any extra is lost (Core p. 261).</p>
       ${any ? html`<div class="trkBtns"><button type="button" class="btn pri" data-val="go">Record it</button></div>` : ""}`,
@@ -195,25 +189,20 @@ function renderInit() {
   if (!i) return;
   const crew = i.side === "crew",
     again = sc.keptBy === i.side;
-  let h = "<span>" + esc(i.by) + "'s turn is done. Next turn goes to " + (crew ? "the NPCs" : "the crew") + ".</span> ";
+  let h = html`<span>${i.by}'s turn is done. Next turn goes to ${crew ? "the NPCs" : "the crew"}.</span> `;
   if (again)
-    h +=
-      '<span class="sub">' +
-      (crew ? "The crew" : "The NPCs") +
-      " kept it last time, so cannot again until the other side has acted.</span>";
+    h += html`<span class="sub">
+      ${crew ? "The crew" : "The NPCs"} kept it last time, so cannot again until the other side has acted.</span>`;
   else if (crew)
-    h +=
-      (state.momentum >= 2 ? '<button class="btn" data-init="m">Keep the initiative: 2 Momentum</button>' : "") +
-      '<button class="btn" data-init="t">Keep it: add 2 Threat</button>';
+    h += html`${state.momentum >= 2 ? html`<button class="btn" data-init="m">Keep the initiative: 2 Momentum</button>` : ""}
+      <button class="btn" data-init="t">Keep it: add 2 Threat</button>`;
   else
     h +=
       state.threat >= 2
         ? '<button class="btn" data-init="g">Keep the initiative: 2 Threat</button>'
         : '<span class="sub">Keeping it needs 2 Threat.</span>';
-  h +=
-    '<button class="btn" data-init="pass">' +
-    (again ? "OK" : "Pass the turn") +
-    '</button><span class="hint" style="display:block">Keeping the initiative lets an ally act next instead of an opponent. Core p. 260.</span>';
+  h += html`<button class="btn" data-init="pass">${again ? "OK" : "Pass the turn"}</button>
+    <span class="hint" style="display:block">Keeping the initiative lets an ally act next instead of an opponent. Core p. 260.</span>`;
   $("#initBar").innerHTML = h;
 }
 $("#initBar").addEventListener("click", ev => {
@@ -295,7 +284,7 @@ function renderSpend() {
   $("#spendRow").hidden = !l;
   if (!l) return;
   $("#spendBar").innerHTML =
-    "<span>" + esc(l.text) + '</span> <button class="btn" data-spu="undo">Undo</button><button class="btn" data-spu="ok">OK</button>';
+    html`<span>${l.text}</span> <button class="btn" data-spu="undo">Undo</button><button class="btn" data-spu="ok">OK</button>`;
 }
 $("#spendBar").addEventListener("click", ev => {
   const b = ev.target.closest("[data-spu]");
@@ -331,23 +320,10 @@ function renderHits() {
   $("#hitBar").innerHTML = hs
     .map(h => {
       const T = state.chars.find(x => x.id === h.targetId);
-      return (
-        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0"><span>' +
-        esc(h.by) +
-        " hit " +
-        esc(T.name) +
-        ": " +
-        esc(h.weapon) +
-        ", " +
-        (h.deadly ? "Deadly" : "Stun") +
-        " " +
-        h.sev +
-        '.</span><button class="btn pri" data-ph="go" data-id="' +
-        h.id +
-        '">Resolve</button><button class="btn" data-ph="no" data-id="' +
-        h.id +
-        '">Ignore</button></div>'
-      );
+      return html`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0"><span>
+        ${h.by} hit ${T.name}: ${h.weapon}, ${h.deadly ? "Deadly" : "Stun"} ${h.sev}.</span>
+        <button class="btn pri" data-ph="go" data-id="${h.id}">Resolve</button>
+        <button class="btn" data-ph="no" data-id="${h.id}">Ignore</button></div>`;
     })
     .join("");
 }

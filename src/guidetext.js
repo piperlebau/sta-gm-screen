@@ -1,15 +1,10 @@
 // ---- Guide mode: the steps with this roll's numbers filled in; the results are left to you (shared by GM and player pages)
 function guideList(items, pages) {
-  return (
-    '<ol class="guide">' +
-    items
-      .filter(Boolean)
-      .map(x => "<li>" + esc(x) + "</li>")
-      .join("") +
-    '</ol><p class="sub">' +
-    esc(pages) +
-    " Nothing is recorded in Guide mode: change Momentum, Threat and the sheets yourself.</p>"
-  );
+  return html`<ol class="guide">${items
+    .filter(Boolean)
+    .map(
+      x => html`<li>${x}</li>`
+    )}</ol><p class="sub">${pages} Nothing is recorded in Guide mode: change Momentum, Threat and the sheets yourself.</p>`;
 }
 function guideRollSteps(g) {
   const a = g.attack;
