@@ -37,6 +37,7 @@ function normalize(s) {
   s.chars = s.chars || [];
   s.chars.forEach(c => {
     if (!s.scenes.some(x => x.id === c.sceneId)) c.sceneId = s.scenes[0].id;
+    if (c.challenged) c.challenged = list(c.challenged).filter(v => list(c.values).includes(v));
   });
   return s;
 }

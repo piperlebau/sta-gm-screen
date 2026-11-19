@@ -2,7 +2,7 @@
 const guideOn = () => !!state.guide;
 function guideHit(c) {
   const sevIn = num("hSev", 3),
-    p = c.protection || 0;
+    p = pierced() ? 0 : c.protection || 0;
   const who =
     c.kind === "minor" || (c.kind === "support" && !c.stressMax)
       ? c.name + " cannot avoid Injuries: any hit that lands Defeats them."

@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -405,6 +405,13 @@ check(
   "html: works where strings do",
   "x" + R.html`<b>y</b>` === "x<b>y</b>" && [R.html`<i>1</i>`, R.html`<i>2</i>`].join("") === "<i>1</i><i>2</i>"
 );
+
+// ---- values (Core p. 263): a challenged value is crossed out until rewritten
+{
+  const c = {values: ["A", "B"], challenged: ["B"]};
+  check("values: a challenged value is not usable", R.usableValues(c).join() === "A" && R.isChallenged(c, "B") && !R.isChallenged(c, "A"));
+  check("values: no marks, all usable; nothing, nothing", R.usableValues({values: ["A"]}).join() === "A" && R.usableValues(null).length === 0);
+}
 
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

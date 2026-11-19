@@ -9,6 +9,14 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Values challenged, personal combat gaps, phones tied to their character (Claude Opus 5.5)
+- Owner asked for everything in the queue that doesn't need a test game. This entry covers three items.
+- Values (Core pp. 261 to 263): the crew card's "Use a value" is now "Values". Besides spending, it records a challenge (they act against the value: it is crossed out until rewritten at the end of the mission, +1 Determination) or giving in (a complication, optionally added to the scene as a trait, +1 Determination). A Directive can be challenged or given in to, but is never crossed out. At 3 Determination the extra point is lost, as the rule says (it used to refuse). Crossed-out values show struck through on the GM's and the player's sheets, can't be picked to spend on the GM screen or on the phone, and come back when the value is edited.
+- Personal combat (Core pp. 241 to 242, 268, 292 to 293): weapons with Charge offer the Prepare choices (Piercing, Intense, or Area with 1 less severity). Piercing carries into the hit dialog, which now has a Piercing box that ignores Protection. Area lets the attacker pay 1 Momentum per extra target in the scene, and each one gets its own hit dialog in turn. Disarm (1 Momentum one-handed, 2 two-handed) can be paid from the hit; the dropped weapon shows on the target's card and in its attack list until tapped away. The Momentum list lets "1 or 2" and "1, 2, 3" spends pick their amount. Challenges can be group challenges: tap who took part, the card shows each person's next-task penalty, and the roller reminds the GM.
+- Table server: a phone can only send actions for the character it is connected as. Others get 403 and the phone says it wasn't sent.
+- Tested: rules 159 checks; feature suite with 5 value checks and 17 personal-combat checks; privacy suite with 4 new checks for the phone binding; smoke, ip, builder, snapshots unchanged.
+- Not tested: real phones on a real network (the binding uses the phone's existing device id, so nothing changes for players).
+
 ## 2026-11-19 Describe an NPC is back (Claude Opus 5.5)
 - Owner asked for the AI NPC generator back. "Describe an NPC" sits next to "Make an NPC" in the NPC list, and each dialog links to the other.
 - Describe the NPC, pick a category or let Claude choose; Claude (or the table server's model) writes it from the Core NPC recipe and it opens for review. New: "Save to My NPCs" beside "Add to roster"; "Try again" now reopens this dialog with the description kept (it used to open the NPC maker).

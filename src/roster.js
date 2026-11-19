@@ -156,6 +156,11 @@ function cardHtml(c) {
     (c.defeated ? '<span class="chip bad">Defeated</span>' : "") +
     (fat ? '<span class="chip bad">Fatigued</span>' : "") +
     (c.kind === "notable" && c.avoided ? '<span class="chip">Avoid used this scene</span>' : "") +
+    list(c.dropped)
+      .map(
+        (w, i) => '<button class="chip bad" data-c="drop' + i + '" aria-label="Picked up ' + esc(w) + '">Dropped: ' + esc(w) + " ×</button>"
+      )
+      .join("") +
     c.injuries
       .map(
         (j, i) =>
@@ -183,7 +188,7 @@ function cardHtml(c) {
     '<div class="cardBtns">' +
     (local && c.kind === "pc" ? '<button class="btn pri" data-c="call">Call for a roll</button>' : "") +
     '<button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Take a hit</button>' +
-    (c.kind === "pc" ? '<button class="btn" data-c="value">Use a value</button>' : "") +
+    (c.kind === "pc" ? '<button class="btn" data-c="value">Values</button>' : "") +
     (c.kind === "support" ? '<button class="btn" data-c="back">Bring back</button>' : "") +
     (state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : "") +
     (c.defeated ? '<button class="btn" data-c="revive">Back up</button>' : "") +
@@ -287,6 +292,7 @@ function renderRoster() {
       c.defeated = false;
       c.injuries = c.injuries.filter(j => j.type !== "Stun");
     } else if (a.startsWith("inj")) c.injuries.splice(+a.slice(3), 1);
+    else if (a.startsWith("drop")) c.dropped = list(c.dropped).filter((w, i) => i !== +a.slice(4));
     save();
     renderRoster();
   })
@@ -315,6 +321,9 @@ function moveDlg(c) {
   );
 }
 // taking a hit (dlg.hitChar)
+// severity after Protection, which reduces it to a minimum of 1 unless the attack is Piercing (Core pp. 242 and 292)
+const pierced = () => !!($("#hPierce") && $("#hPierce").checked);
+const hitSev = c => Math.max(1, num("hSev", 3) - (pierced() ? 0 : c.protection || 0));
 function hitDlg(c) {
   hitReq.from = "";
   dlg.hitChar = c;
@@ -323,11 +332,16 @@ function hitDlg(c) {
     field("hSev", "Severity of the attack or hazard", 3, 1, 9) +
       '<label for="hType">Injury type</label><select id="hType"><option>Stun</option><option>Deadly</option></select>' +
       '<label for="hName">Name of the injury, if it lands</label><input id="hName" type="text" placeholder="Disruptor burn">' +
+      (c.protection
+        ? '<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection ' +
+          esc(c.protection) +
+          " (Core p. 242)</label>"
+        : "") +
       '<p id="hOut" class="out"></p><div id="hOpts" class="trkBtns"></div>',
     null,
     null,
     () => {
-      const sev = Math.max(1, num("hSev", 3) - (c.protection || 0));
+      const sev = hitSev(c);
       let o = "",
         note = "";
       const take = '<button type="button" class="btn" data-h="take">Take the Injury (Defeated)</button>';
@@ -360,7 +374,12 @@ function hitDlg(c) {
         $("#hOpts").innerHTML = "";
         return;
       }
-      $("#hOut").textContent = "Severity " + sev + (c.protection ? " after Protection " + c.protection : "") + "." + note;
+      $("#hOut").textContent =
+        "Severity " +
+        sev +
+        (c.protection ? (pierced() ? ", Piercing ignores Protection" : " after Protection " + c.protection) : "") +
+        "." +
+        note;
       $("#hOpts").innerHTML = o;
     }
   );
@@ -368,12 +387,29 @@ function hitDlg(c) {
 onDlg("h", b => {
   if (!dlg.hitChar) return;
   const c = dlg.hitChar,
-    sev = Math.max(1, num("hSev", 3) - (c.protection || 0)),
+    sev = hitSev(c),
     type = $("#hType").value,
-    a = b.dataset.h;
+    a = b.dataset.h,
+    next = list(dlg.hitNext);
   if (a === "ask") return askHit(c, {sev, type, name: $("#hName").value.trim()});
   applyHit(c, {sev, type, name: $("#hName").value.trim()}, a);
+  if (next.length) hitNextOpen(next);
 });
+// an Area attack hits the others one after another, each with its own chance to avoid (Core p. 241)
+function hitNextOpen(next) {
+  const [n, ...rest] = next,
+    c = state.chars.find(x => x.id === n.id && !x.defeated);
+  if (!c) return rest.length ? hitNextOpen(rest) : undefined;
+  hitDlg(c);
+  dlg.hitNext = rest;
+  hitReq.from = n.from;
+  $("#dlgTitle").textContent = "Area: hit on " + c.name;
+  $("#hSev").value = n.sev;
+  $("#hType").value = n.type;
+  $("#hName").value = n.name;
+  if ($("#hPierce")) $("#hPierce").checked = !!n.pierce;
+  if ($("#dlgBody").oninput) $("#dlgBody").oninput();
+}
 function applyHit(c, h, a) {
   const {sev, type} = h;
   hitAskClear(c);
@@ -693,6 +729,7 @@ function editChar(c, kind) {
       t.traits = sp("eTr", /,/);
       t.focuses = sp("eFoc", /,/);
       t.values = sp("eVal", /;/);
+      t.challenged = list(t.challenged).filter(v => t.values.includes(v)); // a rewritten value is no longer crossed out
       t.notes = $("#eNotes").value.trim();
       if (!c) state.chars.push(t);
       save();

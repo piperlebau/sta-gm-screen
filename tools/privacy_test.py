@@ -38,6 +38,14 @@ try:
             with urllib.request.urlopen(urllib.request.Request(f"http://{host}:{port}{path}", data=json.dumps(data).encode(), headers={"Content-Type": "application/json"}, method="POST"), timeout=5) as r: return r.status
         except urllib.error.HTTPError as e: return e.code
     check("player cannot push messages to other phones", post("/api/push", ip, {"charId": "pc2", "kind": "note", "text": "x"}) == 403)
+    def hold(path, host):  # an event stream kept open, like a connected phone or GM screen
+        s = socket.create_connection((host, int(port)), timeout=5); s.sendall(f"GET {path} HTTP/1.1\r\nHost: x\r\n\r\n".encode()); time.sleep(0.3); return s
+    gm_es, phone = hold("/api/events", "127.0.0.1"), hold("/api/events?char=pc1&cid=x", ip)
+    check("a phone can act for its own character", post("/api/action", ip, {"t": "det", "d": 1, "charId": "pc1", "cid": "x"}) == 202)
+    check("a phone cannot act for another character", post("/api/action", ip, {"t": "det", "d": 1, "charId": "pc2", "cid": "x"}) == 403)
+    check("an unknown phone cannot act for a character", post("/api/action", ip, {"t": "det", "d": 1, "charId": "pc1", "cid": "nobody"}) == 403)
+    check("a phone with no character yet can still send a new character", post("/api/action", ip, {"t": "newpc", "cid": "x"}) == 202)
+    gm_es.close(); phone.close()
     anon = sse("/api/events?char=n1&cid=y")
     check("claiming an NPC id reveals nothing", "SECRET" not in anon and '"daring":99' not in anon)
 finally:

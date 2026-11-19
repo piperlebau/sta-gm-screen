@@ -112,6 +112,8 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/action" && req.method === "POST") {
       const a = await body(req, 2e4);
       if (!gms.size) return json(res, 503, {error: "gm screen not open"});
+      // a phone acts only for the character it is connected as (its event stream's char and cid)
+      if (!gm && a && a.charId && ![...players].some(pl => pl.cid && pl.cid === a.cid && pl.char === a.charId)) return json(res, 403, {error: "not your character"});
       for (const g of gms) sse(g, "action", a);
       return json(res, 202, {ok: true});
     }

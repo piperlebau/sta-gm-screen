@@ -76,6 +76,7 @@ function challengeHtml(t) {
     "</span></div>" +
     rows +
     clock +
+    groupRow(t) +
     (t.alert
       ? '<div class="alert">' +
         esc(t.alert) +
@@ -83,6 +84,33 @@ function challengeHtml(t) {
       : "") +
     '<div class="trkBtns"><button class="btn" data-a="edit">Edit</button><button class="btn" data-a="remove">Remove</button></div></div>'
   );
+}
+// group challenge (Core p. 268): once someone attempts or assists a task, they can't assist again, and each further task
+// they attempt is 1 Difficulty harder, adding up. t.acted counts it per character.
+function groupRow(t) {
+  if (!t.group) return "";
+  const crew = state.chars.filter(x => x.sceneId === cur().id && isCrew(x)),
+    acted = t.acted || {};
+  const chip = x =>
+    html`<button class="chip${acted[x.id] ? " on" : ""}" data-a="gp" data-who="${x.id}">${x.name}${acted[x.id] ? ": next task +" + acted[x.id] : ""}</button>`;
+  return html`<p class="sub" style="margin:6px 0 2px">Group challenge: tap someone each time they attempt or assist a task. After that they can't assist, and each further task they attempt is 1 Difficulty harder, adding up (Core p. 268).</p>
+    <div class="chips">${crew.map(chip)}${Object.keys(acted).length ? html`<button class="lnk" data-a="gpclear">Clear</button>` : ""}</div>`;
+}
+function groupNote(c) {
+  if (!c) return "";
+  return tracks
+    .filter(t => isK(t) && t.group && (t.acted || {})[c.id])
+    .map(
+      t =>
+        "Group challenge “" +
+        t.name +
+        "”: " +
+        c.name +
+        "'s next task in it is +" +
+        t.acted[c.id] +
+        " Difficulty, and they can't assist in it (Core p. 268)."
+    )
+    .join(" ");
 }
 function challengeCheck(t) {
   const all = t.tasks.length && t.tasks.every(k => k.done);
@@ -198,6 +226,9 @@ function editTrack(t) {
       '<label class="chk"><input id="fLin" type="checkbox"' +
       (n.linear ? " checked" : "") +
       "> Tasks must be done in order</label>" +
+      '<label class="chk"><input id="fGroup" type="checkbox"' +
+      (n.group ? " checked" : "") +
+      "> Group challenge: everyone takes part, and each person's further tasks get harder (Core p. 268)</label>" +
       '<label class="chk"><input id="fTimed" type="checkbox"' +
       (n.timed ? " checked" : "") +
       "> Under time pressure</label>" +
@@ -231,6 +262,7 @@ function editTrack(t) {
           kind,
           tasks: tasks.length ? tasks : [{name: "Key task", diff: 2, done: false}],
           linear: $("#fLin").checked,
+          group: $("#fGroup").checked,
           timed: $("#fTimed").checked,
           intervals: Math.max(1, Math.min(40, num("fInt", 6))),
           unit: $("#fUnit").value.trim() || "intervals",
@@ -316,8 +348,12 @@ $("#tracks").addEventListener("click", ev => {
   const t = tracks.find(x => x.id === b.closest(".trk").dataset.t);
   if (!t) return;
   const a = b.dataset.a;
-  if (isK(t) && ["k", "att", "save", "comp"].includes(a)) {
-    if (a === "k") {
+  if (isK(t) && ["k", "att", "save", "comp", "gp", "gpclear"].includes(a)) {
+    if (a === "gp") {
+      t.acted = t.acted || {};
+      t.acted[b.dataset.who] = (t.acted[b.dataset.who] || 0) + 1;
+    } else if (a === "gpclear") t.acted = {};
+    else if (a === "k") {
       const k = t.tasks[+b.dataset.i];
       if (k) k.done = !k.done;
     } else if (a === "att") t.used += t.per;

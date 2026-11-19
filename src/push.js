@@ -280,7 +280,8 @@ function spendDlg(k) {
       (e.page ? ' <span class="sub">p. ' + e.page + "</span>" : "") +
       '</h3><div class="spList">';
     for (const r of e.table.rows) {
-      const n = /^\d+$/.test(String(r[1]).split(/\s/)[0]) && !/,/.test(r[1]) ? parseInt(r[1], 10) : 0;
+      const n = /^\d+$/.test(String(r[1]).split(/\s/)[0]) && !/,|\bor\b/.test(r[1]) ? parseInt(r[1], 10) : 0,
+        pick = /,|\bor\b/.test(r[1]) ? (String(r[1]).match(/\d+/g) || []).map(Number) : []; // "1 or 2" (Disarm), "1, 2, 3" (Buy d20s)
       h +=
         '<div class="spRow"><div><b>' +
         esc(r[0]) +
@@ -309,7 +310,15 @@ function spendDlg(k) {
             n +
             (/each/i.test(r[1]) ? " each" : "") +
             "</button></span>"
-          : "<span></span>") +
+          : pick.length
+            ? '<span><select class="spAmt" aria-label="How much">' +
+              pick.map(v => "<option" + (v > have ? " disabled" : "") + ">" + v + "</option>").join("") +
+              '</select> <button type="button" class="btn" data-sp="pick" data-what="' +
+              esc(r[0]) +
+              '"' +
+              (pick[0] > have ? " disabled" : "") +
+              ">Spend</button></span>"
+            : "<span></span>") +
         "</div>";
     }
     h += "</div>";
@@ -328,7 +337,9 @@ onDlg("sp", b => {
   if (!P) return;
   const each = b.parentElement.querySelector(".spEach"),
     times = each ? clamp(parseInt(each.value, 10) || 1, 1, 9) : 1;
-  const n = b.dataset.sp === "custom" ? clamp(num("spN", 1), 1, 99) : +b.dataset.sp * times,
+  const amt = b.parentElement.querySelector(".spAmt"),
+    n =
+      b.dataset.sp === "custom" ? clamp(num("spN", 1), 1, 99) : b.dataset.sp === "pick" ? +(amt && amt.value) || 1 : +b.dataset.sp * times,
     have = k === "m" ? state.momentum : state.threat;
   if (n > have) {
     $("#spMsg").textContent = "Not enough " + P.name + ".";

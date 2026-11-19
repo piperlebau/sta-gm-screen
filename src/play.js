@@ -84,33 +84,47 @@ $("#dirs").addEventListener("click", ev => {
 // Using a value or Directive for Determination
 function valueDlg(c) {
   const det = byId["determination"],
-    opts =
-      list(c.values)
-        .map(v => "<option>" + esc(v) + "</option>")
-        .join("") +
-      (state.directives || []).map(v => '<option value="Directive: ' + esc(v) + '">Directive: ' + esc(v) + "</option>").join("");
+    vals = list(c.values),
+    dirs = state.directives || [];
+  const any = usableValues(c).length || dirs.length;
+  const opt = v =>
+    isChallenged(c, v)
+      ? html`<option disabled>${v} (challenged: rewrite it at the end of the mission)</option>`
+      : html`<option>${v}</option>`;
   openDlg(
-    c.name + ": use a value",
-    (opts
-      ? '<label for="vWhich">Value or Directive</label><select id="vWhich">' + opts + "</select>"
-      : '<p class="alert">' +
-        esc(c.name) +
-        " has no values yet, and there are no Directives. Add them on the sheet or in the scene first.</p>") +
-      '<p class="hint">To spend Determination, the player names a value or Directive that fits what they are doing. How values and Directives earn Determination, and how they get challenged: Core pp. 261 to 262.</p>' +
-      '<label for="vDo">What happens</label><select id="vDo"><option value="spend">Spend 1 Determination</option><option value="gain">Gain 1 Determination</option></select>' +
-      '<div id="vSpendWrap"><label for="vHow">Benefit</label><select id="vHow">' +
-      (det && det.table
-        ? det.table.rows.map(r => '<option value="' + esc(r[0]) + '">' + esc(r[0]) + ": " + esc(r[2]) + "</option>").join("")
-        : "<option>Spent</option>") +
-      "</select></div>" +
-      '<p id="vMsg" class="sub" aria-live="polite">Determination now ' +
-      c.det +
-      " of 3.</p>" +
-      (opts ? '<div class="trkBtns"><button type="button" class="btn pri" data-val="go">Record it</button></div>' : ""),
+    c.name + ": values",
+    html`${
+      any
+        ? html`<label for="vWhich">Value or Directive</label><select id="vWhich">${vals.map(opt)}${dirs.map(v => html`<option value="Directive: ${v}">Directive: ${v}</option>`)}</select>`
+        : html`<p class="alert">${c.name} has no values to use${vals.length ? " until the challenged ones are rewritten" : " yet"}, and there are no Directives. Add them on the sheet or in the scene first.</p>`
+    }
+      <label for="vDo">What happens</label><select id="vDo">
+      <option value="spend">It helps: spend 1 Determination</option>
+      <option value="challenge">It gets in the way, and they go against it: gain 1 Determination</option>
+      <option value="comply">It gets in the way, and they give in to it: gain 1 Determination</option></select>
+      <div id="vSpendWrap"><label for="vHow">Benefit</label><select id="vHow">${
+        det && det.table ? det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`) : html`<option>Spent</option>`
+      }</select></div>
+      <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label><input id="vComp" type="text" maxlength="80"></div>
+      <p class="hint" id="vHint"></p>
+      <p id="vMsg" class="sub" aria-live="polite">Determination now ${c.det} of 3. Nobody holds more than 3; any extra is lost (Core p. 261).</p>
+      ${any ? html`<div class="trkBtns"><button type="button" class="btn pri" data-val="go">Record it</button></div>` : ""}`,
     null,
     null,
     () => {
-      if ($("#vSpendWrap")) $("#vSpendWrap").hidden = $("#vDo").value !== "spend";
+      const act = $("#vDo").value,
+        dir = $("#vWhich") && $("#vWhich").value.startsWith("Directive: ");
+      $("#vSpendWrap").hidden = act !== "spend";
+      $("#vCompWrap").hidden = act !== "comply";
+      $("#vHint").textContent =
+        act === "spend"
+          ? "Spend when a value or Directive fits what they are doing. Core p. 262."
+          : act === "challenge"
+            ? (dir
+                ? "They knowingly disobey the Directive and accept what follows."
+                : "They act against the value: it is crossed out and can't be used until they rewrite it at the end of the mission.") +
+              " They gain the point once the task is done. Core p. 263."
+            : "They follow the value or Directive and take a complication: the GM says how it gets in the way, or stops them. Core p. 263.";
     }
   );
   $("#dlgCancel").textContent = "Close";
@@ -120,32 +134,46 @@ onDlg("val=go", () => {
   const c = state.chars.find(x => x.id === dlg.valFor);
   if (!c) return;
   const which = $("#vWhich").value,
-    spend = $("#vDo").value === "spend",
+    act = $("#vDo").value,
+    how = $("#vHow").value,
+    dir = which.startsWith("Directive: "),
     m = $("#vMsg");
-  if (spend && c.det < 1) {
+  if (act === "spend" && c.det < 1) {
     m.textContent = c.name + " has no Determination to spend.";
     m.className = "alert";
     return;
   }
-  if (!spend && c.det >= 3) {
-    m.textContent = c.name + " already has 3, the most anyone can hold.";
-    m.className = "alert";
-    return;
+  let text;
+  if (act === "spend") {
+    c.det -= 1;
+    text = c.name + " spent Determination on “" + which + "”: " + how + ". Now " + c.det + " of 3.";
+  } else {
+    const before = c.det;
+    c.det = Math.min(3, c.det + 1);
+    const now = " Determination now " + c.det + " of 3" + (c.det === before ? ": they already had 3, so the extra point is lost." : ".");
+    if (act === "challenge") {
+      if (!dir) c.challenged = [...new Set(list(c.challenged).concat(which))];
+      text =
+        c.name +
+        " challenged “" +
+        which +
+        "”" +
+        (dir ? ", knowingly going against it." : ": it is crossed out until they rewrite it at the end of the mission.") +
+        now;
+    } else {
+      const comp = $("#vComp").value.trim().slice(0, 80),
+        sc = state.scenes.find(x => x.id === c.sceneId) || cur();
+      if (comp) sc.traits.push({id: uid(), name: comp, potency: 1});
+      text = c.name + " gave in to “" + which + "” and takes a complication" + (comp ? ": " + comp : "") + "." + now;
+    }
   }
-  c.det += spend ? -1 : 1;
-  const how = $("#vHow").value,
-    text =
-      c.name +
-      (spend ? " spent Determination on “" + which + "”: " + how : " gained Determination from “" + which + "”") +
-      ". Now " +
-      c.det +
-      " of 3.";
   addLog(text, c.sceneId);
   notifyChar(c, text);
   save();
   renderRoster();
+  renderScene();
   closeDlg();
-  if (spend && /inspiration/i.test(how)) pushTo(c, {kind: "reroll"});
+  if (act === "spend" && /inspiration/i.test(how)) pushTo(c, {kind: "reroll"});
 });
 
 // Keeping the initiative (Core p. 260 Momentum table: 2, Immediate; not again until an opponent has acted)

@@ -52,7 +52,18 @@ function sheetViewHtml(c, opt) {
     '<h4 class="svH">Departments</h4>' +
     box(SV_DEPT, c.departments) +
     (L(c.values).length
-      ? '<h4 class="svH">Values</h4><ul class="svVals">' + c.values.map(v => "<li>" + e(v) + "</li>").join("") + "</ul>"
+      ? '<h4 class="svH">Values</h4><ul class="svVals">' +
+        c.values
+          .map(
+            v =>
+              "<li>" +
+              (isChallenged(c, v)
+                ? "<s>" + e(v) + '</s> <span class="sub">challenged: rewrite it at the end of the mission</span>'
+                : e(v)) +
+              "</li>"
+          )
+          .join("") +
+        "</ul>"
       : "") +
     (L(c.focuses).length
       ? '<h4 class="svH">Focuses</h4><div class="svChips">' + c.focuses.map(f => "<span>" + e(f) + "</span>").join("") + "</div>"

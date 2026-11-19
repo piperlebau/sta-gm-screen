@@ -372,6 +372,10 @@ function spendTotals(o) {
   return {avail, spent, left, keep: Math.max(0, Math.min(mom, left)), total: Math.max(1, (o.dmg || 0) + (o.add || 0) - (o.cut || 0))};
 }
 
+// ---- values: a challenged value is crossed out and can't be used until it is rewritten at the end of the mission (Core p. 263)
+const isChallenged = (c, v) => list(c && c.challenged).includes(v);
+const usableValues = c => list(c && c.values).filter(v => !isChallenged(c, v));
+
 // ---- campaign settings for the builder (the GM screen sets them; the builder and the GM's arrival check apply them)
 const inScope = (scope, s) => scope === "all" || (scope === "tng" && s.era === "tng") || (scope === "near" && s.era !== "other");
 function campSpeciesOk(camp, s) {

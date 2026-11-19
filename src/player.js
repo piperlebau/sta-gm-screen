@@ -638,7 +638,7 @@ function showResult() {
       (roll.detPaid
         ? ""
         : '<label for="rVal">Value or Directive you are drawing on</label><select id="rVal">' +
-          list(c.values)
+          usableValues(c)
             .concat((pub.directives || []).map(d => "Directive: " + d))
             .map(v => "<option>" + esc(v) + "</option>")
             .join("") +
@@ -653,7 +653,7 @@ function showResult() {
     !roll.hitSent &&
     c.kind === "pc" &&
     (c.det > 0 || detCredit) &&
-    (list(c.values).length || (pub.directives || []).length || detCredit)
+    (usableValues(c).length || (pub.directives || []).length || detCredit)
   )
     h +=
       '<p><button type="button" class="lnk" data-r="det">Spend Determination to re-roll some dice' +

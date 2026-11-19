@@ -39,6 +39,7 @@ function openRoll(c) {
       "</span><span>" +
       field("rBuy", "Extra dice bought", 0, 0, 3) +
       "</span></div>" +
+      '<p class="hint" id="rGroup" hidden></p>' +
       (cur().traits.length
         ? '<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number. Core p. 251.</p>' +
           cur()
@@ -173,7 +174,10 @@ function rollInput(ev) {
   if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept"].includes(id)) rollFill();
   const s = rollSetup(),
     c = rollWho(),
-    need = c && !isShip(c) && (!$("#rAttr").value || !$("#rDept").value);
+    need = c && !isShip(c) && (!$("#rAttr").value || !$("#rDept").value),
+    gn = groupNote(c);
+  $("#rGroup").textContent = gn;
+  $("#rGroup").hidden = !gn;
   $("#rManual").hidden = !s.manual;
   $("#rGo").textContent = s.manual ? "Interpret" : "Roll";
   $("#rGo").hidden = roll.applied;
@@ -385,6 +389,7 @@ function rollShow() {
     h = h.replace('<div class="trkBtns">', box + '<div class="trkBtns">');
   }
   $("#rResult").innerHTML = h;
+  if (roll.attack) attackCalc();
   if (roll.ship) shipBoxCalc();
 }
 onDlg("r", b => {
