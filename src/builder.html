@@ -68,10 +68,60 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .eraHead{margin:12px 0 0;font-size:17px}.opts .eraHead:first-child{margin-top:0}.opt .eraTag{color:var(--apricot)}
 label.chk{display:flex;align-items:center;gap:10px;margin:8px 0 4px;cursor:pointer}label.chk input{width:22px;height:22px;accent-color:var(--sky)}
+/* LCARS look, matching the GM screen: black ground, an elbow and bar framing the header, colour-block steps and buttons */
+:root{--bg:#000;--card:#0E1424;--cell:#1A2236}
+header{display:grid;grid-template-columns:120px minmax(0,1fr);grid-template-rows:16px auto;padding:10px 12px 0;border-bottom:0}
+.elb{grid-row:1/3;background:var(--lilac);border-radius:40px 0 0 0;color:#000;font:600 16px var(--head);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 10px 8px}
+.hbar{display:flex;gap:4px;position:relative}.hbar i{display:block;background:var(--lilac)}
+.hbar i:nth-child(1){flex:3}.hbar i:nth-child(2){flex:0 0 100px;background:var(--apricot)}.hbar i:nth-child(3){flex:1;border-radius:0 8px 8px 0;background:var(--sky)}
+.hbar::after{content:"";position:absolute;left:0;top:100%;width:28px;height:28px;background:radial-gradient(circle at 100% 100%,transparent 27.5px,var(--lilac) 28px)}
+.hcon{padding:12px 0 4px 26px;min-width:0}
+h1{font:600 26px/1.1 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--apricot)}
+.btn{font:600 17px var(--head);letter-spacing:.03em}
+.steps{gap:4px;padding:10px 0 8px}
+.steps button{border-radius:4px;min-height:38px;padding:0 12px;background:var(--cell);color:var(--dim);font:600 16px var(--head);letter-spacing:.05em;text-transform:uppercase}
+.steps button:first-child{border-radius:19px 4px 4px 19px}.steps button:last-child{border-radius:4px 19px 19px 4px}
+.steps button.done{background:var(--lilac);color:#000}
+.steps button.on{background:var(--apricot);color:#000}
+h2{color:var(--apricot);letter-spacing:.02em}
+h3{letter-spacing:.03em}
+.opt{border:0;border-radius:4px;background:var(--card);box-shadow:inset 0 0 0 2px var(--cell)}
+.opt[aria-pressed="true"]{background:#16213A;box-shadow:inset 0 0 0 3px var(--sky)}.opt[aria-pressed="true"] b{color:var(--sky)}
+.pick{border:0;border-radius:4px;background:var(--cell);font:500 16px var(--head);letter-spacing:.03em}
+.pick[aria-pressed="true"]{background:var(--sky);color:#000}
+.sugg button{border-radius:4px;background:var(--cell)}
+input[type=text],textarea,select{border-radius:6px;background:var(--card);border-color:var(--line)}
+.alert{background:var(--apricot);color:#000;border-radius:4px;font-weight:500}
+.ok{background:#16302B;border-radius:4px}
+.sheet{background:var(--card);border-radius:4px;padding:0 14px 12px}
+.sheet summary{margin:0 -14px 8px;padding:6px 14px;background:var(--lilac);color:#000;border-radius:18px 4px 0 0;font:600 17px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.grid6 span{border-bottom-color:var(--cell)}.grid6 b{font:600 18px var(--head)}
+/* bottom bar: Back and Next as end caps of one bar */
+nav.bot{gap:4px;align-items:center;border-top:0;background:var(--bg)}
+nav.bot .btn{flex:0 1 220px;min-height:48px;font-size:19px}
+#back{border-radius:24px 4px 4px 24px}#next{order:2;border-radius:4px 24px 24px 4px}
+nav.bot::before{content:"";order:1;flex:1;height:18px;border-radius:2px;background:var(--lilac)}
+/* checkboxes in the screen's colours */
+input[type=checkbox],label.chk input,.tal input{appearance:none;width:22px;height:22px;flex:none;margin:0;border:2px solid var(--sky);border-radius:5px;background:transparent;display:inline-grid;place-content:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--sky)}
+input[type=checkbox]:checked::after{content:"";width:10px;height:5px;border:solid #000;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
+input[type=checkbox]:disabled{opacity:.45;cursor:default}
+/* wide screens: the character so far stays beside the step instead of under it */
+@media (min-width:1100px){
+ main{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
+ #status{position:sticky;top:150px}
+ #status .sheet{margin-top:0}
+}
+@media (max-width:600px){
+ header{grid-template-columns:56px minmax(0,1fr)}.elb{font-size:0;border-radius:28px 0 0 0}
+ .hcon{padding-left:16px}.hbar::after{width:20px;height:20px;background:radial-gradient(circle at 100% 100%,transparent 19.5px,var(--lilac) 20px)}
+ h1{font-size:19px;white-space:nowrap}#booksBtn{min-height:38px;padding:0 12px;font-size:15px;white-space:nowrap}.hcon{padding-top:8px}
+ nav.bot .btn{flex:1 1 0}nav.bot::before{flex:0 0 24px}
+}
 </style>
 </head>
 <body>
-<header><div class="top"><h1>Character Builder</h1><button class="btn" id="booksBtn">My rulebooks</button></div><div class="steps" id="steps" role="tablist" aria-label="Lifepath steps"></div></header>
+<header><div class="elb" aria-hidden="true">STA 2e</div><div class="hbar" aria-hidden="true"><i></i><i></i><i></i></div><div class="hcon"><div class="top"><h1>Character Builder</h1><button class="btn" id="booksBtn">My rulebooks</button></div><div class="steps" id="steps" role="tablist" aria-label="Lifepath steps"></div></div></header>
 <main id="main" aria-live="polite"></main>
 <nav class="bot" id="nav"><button class="btn" id="back">Back</button><button class="btn pri" id="next">Next</button></nav>
 <dialog id="dlg"><div id="dlgBody"></div><div class="row" style="justify-content:flex-end"><button class="btn" id="dlgClose">Close</button></div></dialog>

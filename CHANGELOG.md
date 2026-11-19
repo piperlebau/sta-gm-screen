@@ -9,6 +9,14 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Character builder: LCARS look, summary beside the steps (Claude Opus 5.5)
+- Changed: the builder matches the GM screen: black ground, an elbow and bar framing the header, steps as colour blocks (lit for the current step, lilac once passed), Back and Next as the end caps of one bar, option cards and pickers as flat blocks, checkboxes in the screen's colours.
+- On wide screens (1100px and up) "Your character so far" sits beside the step and stays in view instead of under it.
+- The three finishing screens are now numbered 7a Limits, 7b Talents, 7c Personal (they were all "7").
+- Kept as dropdowns on purpose: career events (34), roles (19), ranks and another species' homeworld are long lists, where a dropdown is the better choice.
+- Code: builder.js builds its markup with html`` like the other pages (64 expressions, same script and checks as before: the old code was instrumented and run through the builder test first, no value that would print differently). recordHtml() returns html`` now, so the builder test reads it with String().
+- Tested: builder, rules, smoke, ip; screenshots on a laptop and a 390 phone.
+
 ## 2026-11-19 Roll dialogs: tap to choose instead of dropdowns (Claude Opus 5.5)
 - Changed: attribute and department are tap buttons showing the character's ratings (Reason 11, Science 4), on the GM's roll dialog and on players' phones. Who is rolling is tap buttons too when six or fewer people are in the scene (plus Other crew and Other NPC); more than that keeps the dropdown. Each picker writes into a hidden input with the old id (rAttr, rDept, rWho), so the code that fills them in (attacks, ship fire, a GM's called roll) works unchanged. Shared helpers pickGrid, pickSync and pickTap are in common.js.
 - Tests changed: the 18 places that chose an attribute or department from a dropdown now tap the button.

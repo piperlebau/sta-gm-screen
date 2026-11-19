@@ -13,9 +13,9 @@ const STEPS = [
   ["car", "4 Career"],
   ["exp", "5 Experience"],
   ["ev", "6 Events"],
-  ["fin", "7 Limits"],
-  ["tal", "7 Talents"],
-  ["per", "7 Personal"],
+  ["fin", "7a Limits"],
+  ["tal", "7b Talents"],
+  ["per", "7c Personal"],
   ["done", "Done"]
 ];
 const KEY = "sta.lifepath.draft";
@@ -141,18 +141,12 @@ async function openPage(p, book) {
   const blob = await bookGet(book);
   if (!blob)
     return dlg(
-      "<h2>" +
-        esc(BOOKS[book]) +
-        ", p. " +
-        p +
-        "</h2><p>Add your own copy of the " +
-        esc(BOOKS[book]) +
-        " under <b>My rulebooks</b> and this link opens the page.</p>"
+      html`<h2>${BOOKS[book]}, p. ${raw(p)}</h2>
+        <p>Add your own copy of the ${BOOKS[book]} under <b>My rulebooks</b> and this link opens the page.</p>`
     );
   dlg(
-    "<h2>" +
-      esc(BOOKS[book]) +
-      '</h2><div class="row"><button class="btn" data-pv="-1">Previous</button><span id="pvN" class="sub"></span><button class="btn" data-pv="1">Next</button></div><div id="pv"><p class="sub">Opening the page…</p></div>'
+    html`<h2>${BOOKS[book]}</h2><div class="row"><button class="btn" data-pv="-1">Previous</button><span id="pvN" class="sub"></span>
+      <button class="btn" data-pv="1">Next</button></div><div id="pv"><p class="sub">Opening the page…</p></div>`
   );
   try {
     const L = await pdfLib();
@@ -183,23 +177,11 @@ async function booksDlg() {
   const have = {};
   for (const k in BOOKS) have[k] = !!(await bookGet(k));
   dlg(
-    "<h2>My rulebooks</h2><p>Optional. Pick your own PDFs and the page links in this builder open them. They stay on this device; nothing is uploaded.</p>" +
-      Object.entries(BOOKS)
-        .map(
-          ([k, n]) =>
-            '<label for="bk-' +
-            k +
-            '">' +
-            esc(n) +
-            (have[k] ? ' <span class="ok" style="display:inline;padding:2px 8px">added</span>' : "") +
-            '</label><input type="file" accept="application/pdf" id="bk-' +
-            k +
-            '" data-book="' +
-            k +
-            '">'
-        )
-        .join("") +
-      '<p class="sub">The Core Rulebook is large, so the first page can take a while to open on a phone.</p><p id="bkMsg" class="sub" aria-live="polite"></p>'
+    html`<h2>My rulebooks</h2>
+      <p>Optional. Pick your own PDFs and the page links in this builder open them. They stay on this device; nothing is uploaded.</p>
+      ${Object.entries(BOOKS).map(([k, n]) => html`<label for="bk-${k}">${n}${have[k] ? html` <span class="ok" style="display:inline;padding:2px 8px">added</span>` : ""}</label><input type="file" accept="application/pdf" id="bk-${k}" data-book="${k}">`)}
+      <p class="sub">The Core Rulebook is large, so the first page can take a while to open on a phone.</p>
+      <p id="bkMsg" class="sub" aria-live="polite"></p>`
   );
 }
 document.addEventListener("change", async ev => {
@@ -216,17 +198,7 @@ document.addEventListener("change", async ev => {
 });
 const pg = (p, book) =>
   p
-    ? '<button class="pg" data-page="' +
-      p +
-      '" data-bk="' +
-      (book || "core") +
-      '" aria-label="Open ' +
-      esc(BOOKS[book || "core"]) +
-      " page " +
-      p +
-      '">p. ' +
-      p +
-      "</button>"
+    ? html`<button class="pg" data-page="${raw(p)}" data-bk="${raw(book || "core")}" aria-label="Open ${BOOKS[book || "core"]} page ${raw(p)}">p. ${raw(p)}</button>`
     : "";
 const spBook = s => (s && s.book === "core" ? "core" : "species");
 // TNG-era grouping (data/species_era.json, from Memory Alpha). Other eras stay hidden unless asked for, searched for, or already chosen.
@@ -250,51 +222,18 @@ function dlg(h) {
 $("#dlgClose").onclick = () => $("#dlg").close();
 $("#booksBtn").onclick = booksDlg;
 const pick = (key, val, on, label, dis) =>
-  '<button type="button" class="pick" data-set="' +
-  key +
-  '" data-val="' +
-  esc(val) +
-  '" aria-pressed="' +
-  !!on +
-  '"' +
-  (dis ? " disabled" : "") +
-  ">" +
-  esc(label || cap(val)) +
-  "</button>";
+  html`<button type="button" class="pick" data-set="${raw(key)}" data-val="${val}" aria-pressed="${String(!!on)}"${dis ? " disabled" : ""}>
+    ${label || cap(val)}</button>`;
 const opt = (key, o, on, extra) =>
-  '<button type="button" class="opt" data-set="' +
-  key +
-  '" data-val="' +
-  esc(o.id) +
-  '" aria-pressed="' +
-  !!on +
-  '"><b>' +
-  esc(o.name) +
-  (o.roll ? ' <span class="sub" style="display:inline">' + (Array.isArray(o.roll) ? o.roll.join("–") : o.roll) + "</span>" : "") +
-  '</b><span class="sub">' +
-  esc(o.summary || "") +
-  "</span>" +
-  (extra || "") +
-  "</button>";
+  html`<button type="button" class="opt" data-set="${raw(key)}" data-val="${o.id}" aria-pressed="${String(!!on)}"><b>
+    ${o.name}${o.roll ? html` <span class="sub" style="display:inline">${Array.isArray(o.roll) ? raw(o.roll.join("–")) : raw(o.roll)}</span>` : ""}
+    </b><span class="sub">${o.summary || ""}</span>${raw(extra || "")}</button>`;
 const txt = (key, label, val, ph, hint) =>
-  '<label for="t-' +
-  key +
-  '">' +
-  esc(label) +
-  '</label><input type="text" id="t-' +
-  key +
-  '" data-text="' +
-  key +
-  '" value="' +
-  esc(val || "") +
-  '" placeholder="' +
-  esc(ph || "") +
-  '" maxlength="120">' +
-  (hint ? '<p class="sub">' + esc(hint) + "</p>" : "");
+  html`<label for="t-${raw(key)}">${label}</label>
+    <input type="text" id="t-${raw(key)}" data-text="${raw(key)}" value="${val || ""}" placeholder="${ph || ""}" maxlength="120">
+    ${hint ? html`<p class="sub">${hint}</p>` : ""}`;
 const sugg = (key, list) =>
-  '<div class="sugg">' +
-  list.map(f => '<button type="button" data-sugg="' + key + '" data-val="' + esc(f) + '">' + esc(f) + "</button>").join("") +
-  "</div>";
+  html`<div class="sugg">${list.map(f => html`<button type="button" data-sugg="${raw(key)}" data-val="${f}">${f}</button>`)}</div>`;
 const issues = st => {
   const r = derive();
   return r.issues[st] || [];
@@ -324,76 +263,36 @@ const MEAN = {
   science: "Research, sensors and scientific knowledge.",
   security: "Combat, tactics, investigation and protection."
 };
-const MEANINGS =
-  '<details class="sheet"><summary>What the attributes and departments mean</summary><p class="sub">Every roll uses one attribute (how you act) plus one department (what you know). Both are added together into the number you roll under.</p>' +
-  "<p><b>Attributes</b></p>" +
-  A.map(a => '<p class="sub"><b>' + cap(a) + ":</b> " + MEAN[a] + "</p>").join("") +
-  "<p><b>Departments</b></p>" +
-  D.map(x => '<p class="sub"><b>' + cap(x) + ":</b> " + MEAN[x] + "</p>").join("") +
-  "</details>";
+const MEANINGS = html`<details class="sheet"><summary>What the attributes and departments mean</summary>
+  <p class="sub">Every roll uses one attribute (how you act) plus one department (what you know). Both are added together into the number you roll under.</p>
+  <p><b>Attributes</b></p>${A.map(a => html`<p class="sub"><b>${cap(a)}:</b> ${raw(MEAN[a])}</p>`)}<p><b>Departments</b></p>
+  ${D.map(x => html`<p class="sub"><b>${cap(x)}:</b> ${raw(MEAN[x])}</p>`)}</details>`;
 // ---- the steps
 function sheetBox(r) {
   const cell = (k, v, base, bad) =>
-    '<span class="' +
-    (bad ? "bad" : v > base ? "up" : "") +
-    '" title="' +
-    esc((r.src[base === 7 ? "at" : "dp"][k] || []).join(", ")) +
-    '"><span>' +
-    cap(k) +
-    "</span><b>" +
-    v +
-    "</b></span>";
-  return (
-    '<details class="sheet"' +
-    (innerWidth > 700 ? " open" : "") +
-    '><summary>Your character so far</summary><p class="sub">Attributes start at 7 and departments at 1. Raised ones are highlighted.</p>' +
-    '<div class="grid6">' +
-    A.map(a => cell(a, r.at[a], 7, r.at[a] > r.aMax)).join("") +
-    '</div><div class="grid6">' +
-    D.map(x => cell(x, r.dp[x], 1, r.dp[x] > r.dMax)).join("") +
-    "</div>" +
-    '<p class="sub">Attributes total ' +
-    r.totA +
-    " of " +
-    F.attrTotal +
-    ", departments " +
-    r.totD +
-    " of " +
-    F.deptTotal +
-    ". Stress " +
-    r.stress +
-    ".</p>" +
-    (r.traits.filter(Boolean).length ? '<p class="sub">Traits: ' + r.traits.filter(Boolean).map(esc).join(", ") + "</p>" : "") +
-    (r.focuses.filter(Boolean).length ? '<p class="sub">Focuses: ' + r.focuses.filter(Boolean).map(esc).join(", ") + "</p>" : "") +
-    (r.values.filter(Boolean).length ? '<p class="sub">Values: ' + r.values.filter(Boolean).map(esc).join("; ") + "</p>" : "") +
-    "</details>"
-  );
+    html`<span class="${bad ? "bad" : v > base ? "up" : ""}" title="${(r.src[base === 7 ? "at" : "dp"][k] || []).join(", ")}"><span>
+      ${cap(k)}</span><b>${raw(v)}</b></span>`;
+  return html`<details class="sheet"${innerWidth > 700 ? " open" : ""}><summary>Your character so far</summary>
+    <p class="sub">Attributes start at 7 and departments at 1. Raised ones are highlighted.</p><div class="grid6">
+    ${A.map(a => cell(a, r.at[a], 7, r.at[a] > r.aMax))}</div><div class="grid6">${D.map(x => cell(x, r.dp[x], 1, r.dp[x] > r.dMax))}</div>
+    <p class="sub">Attributes total ${raw(r.totA)} of ${raw(F.attrTotal)}, departments ${raw(r.totD)} of ${raw(F.deptTotal)}. Stress ${raw(r.stress)}.</p>
+    ${r.traits.filter(Boolean).length ? html`<p class="sub">Traits: ${r.traits.filter(Boolean).join(", ")}</p>` : ""}${r.focuses.filter(Boolean).length ? html`<p class="sub">Focuses: ${r.focuses.filter(Boolean).join(", ")}</p>` : ""}${r.values.filter(Boolean).length ? html`<p class="sub">Values: ${r.values.filter(Boolean).join("; ")}</p>` : ""}
+    </details>`;
 }
 function rollBtn(what) {
-  return '<button type="button" class="btn" data-roll="' + what + '">Roll a d20</button>';
+  return html`<button type="button" class="btn" data-roll="${raw(what)}">Roll a d20</button>`;
 }
 const VIEWS = {
   start() {
     const has = d.species.id || d.env.id || d.car.id;
-    return (
-      "<h2>Build a character with the Lifepath</h2><p>Seven steps, each a choice. You can pick every option yourself or roll a d20 for any step and keep or ignore the result. Your progress is saved on this device as you go.</p>" +
-      '<p class="sub">Everything here follows the Core Rulebook, chapter 4. Descriptions are summaries; add your PDF under <b>My rulebooks</b> to open the real pages. ' +
-      pg(97) +
-      "</p>" +
-      (has
-        ? '<div class="ok">You have a character in progress. Tap Next to carry on, or start again.</div><div class="row"><button class="btn" data-act="reset">Start a new character</button></div>'
-        : "") +
-      "<h3>Your GM's campaign</h3>" +
-      (camp
-        ? '<div class="ok">' +
-          esc(campText()) +
-          "</div>" +
-          (camp.source === "table"
-            ? '<p class="sub">Set by your GM at the table.</p>'
-            : '<div class="row"><button class="btn" data-act="campOff">Remove campaign settings</button></div>')
-        : '<p class="sub">If your GM gave you a campaign code, paste it here. It limits the choices to what fits the campaign. At the table, the builder picks up the GM\'s settings by itself.</p><label for="campIn">Campaign code</label><textarea id="campIn" placeholder="STA2E-CAMPAIGN:..."></textarea><div class="row"><button class="btn" data-act="campOn">Use this code</button></div><p id="campMsg" class="sub" aria-live="polite"></p>') +
-      "<h3>When you finish</h3><p>You get a character file and a short code. Bring either to the table: on the player page, tap <b>Load my character</b>, and the GM approves it.</p>"
-    );
+    return html`<h2>Build a character with the Lifepath</h2>
+      <p>Seven steps, each a choice. You can pick every option yourself or roll a d20 for any step and keep or ignore the result. Your progress is saved on this device as you go.</p>
+      <p class="sub">Everything here follows the Core Rulebook, chapter 4. Descriptions are summaries; add your PDF under <b>My rulebooks</b> to open the real pages. ${pg(97)}
+      </p>${has ? html`<div class="ok">You have a character in progress. Tap Next to carry on, or start again.</div><div class="row"><button class="btn" data-act="reset">Start a new character</button></div>` : ""}
+      <h3>Your GM's campaign</h3>
+      ${camp ? html`<div class="ok">${campText()}</div>${camp.source === "table" ? html`<p class="sub">Set by your GM at the table.</p>` : html`<div class="row"><button class="btn" data-act="campOff">Remove campaign settings</button></div>`}` : html`<p class="sub">If your GM gave you a campaign code, paste it here. It limits the choices to what fits the campaign. At the table, the builder picks up the GM's settings by itself.</p><label for="campIn">Campaign code</label><textarea id="campIn" placeholder="STA2E-CAMPAIGN:..."></textarea><div class="row"><button class="btn" data-act="campOn">Use this code</button></div><p id="campMsg" class="sub" aria-live="polite"></p>`}
+      <h3>When you finish</h3>
+      <p>You get a character file and a short code. Bring either to the table: on the player page, tap <b>Load my character</b>, and the GM approves it.</p>`;
   },
   species() {
     const r = derive(),
@@ -402,29 +301,11 @@ const VIEWS = {
       q = (d.species.q || "").toLowerCase(),
       all = !!d.species.all;
     const panel = sp
-      ? '<div class="sheet" id="spPanel"><b>' +
-        esc(sp.name) +
-        "</b> " +
-        pg(sp.page, spBook(sp)) +
-        '<p class="sub">Trait: ' +
-        esc(sp.trait || sp.name) +
-        ". " +
-        esc(sp.attributes) +
-        ".</p>" +
-        (sp.ability ? "<p><b>" + esc(sp.ability.name) + ":</b> " + esc(sp.ability.text) + "</p>" : "") +
-        (sp.seen && sp.seen.length
-          ? '<p class="sub">On screen in: ' +
-            esc(sp.seen.join(", ")) +
-            "." +
-            (sp.eraNote ? " " + esc(sp.eraNote) : "") +
-            " (Memory Alpha)</p>"
-          : "") +
-        (b.choose
-          ? "<p><b>Choose " +
-            b.choose +
-            ':</b></p><div class="row">' +
-            b.from
-              .map(a =>
+      ? html`<div class="sheet" id="spPanel"><b>${sp.name}</b> ${pg(sp.page, spBook(sp))}
+        <p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}.</p>
+        ${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${sp.seen && sp.seen.length ? html`<p class="sub">On screen in: ${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""} (Memory Alpha)</p>` : ""}${
+          b.choose
+            ? html`<p><b>Choose ${raw(b.choose)}:</b></p><div class="row">${b.from.map(a =>
                 pick(
                   "species.pick",
                   a,
@@ -432,395 +313,197 @@ const VIEWS = {
                   cap(a),
                   !(d.species.pick || []).includes(a) && (d.species.pick || []).length >= b.choose
                 )
-              )
-              .join("") +
-            "</div>"
-          : "") +
-        "</div>"
+              )}</div>`
+            : ""
+        }</div>`
       : "";
     const item = s => {
       const hide = !spVisible(s, q, all);
       return (
-        opt(
-          "species.id",
-          {id: s.id, name: s.name, summary: s.summary},
-          s.id === d.species.id,
-          '<span class="sub">' +
-            esc(s.attributes) +
-            " · " +
-            (s.book === "core" ? "Core" : "Species Sourcebook") +
-            "</span>" +
-            (s.era !== "tng" && s.seen && s.seen.length ? '<span class="sub eraTag">Seen in ' + esc(s.seen.join(", ")) + "</span>" : "")
-        ).replace("<button ", '<button data-era="' + s.era + '"' + (hide ? " hidden" : "") + " ") + (s.id === d.species.id ? panel : "")
+        String(
+          opt(
+            "species.id",
+            {id: s.id, name: s.name, summary: s.summary},
+            s.id === d.species.id,
+            html`<span class="sub">${s.attributes} · ${s.book === "core" ? "Core" : "Species Sourcebook"}</span>
+            ${s.era !== "tng" && s.seen && s.seen.length ? html`<span class="sub eraTag">Seen in ${s.seen.join(", ")}</span>` : ""}`
+          )
+        ).replace("<button ", html`<button data-era="${raw(s.era)}"${hide ? " hidden" : ""} `) + (s.id === d.species.id ? panel : "")
       );
     };
     const list = ERAS.map(([era, label]) => {
       const L = SPECIES.filter(s => s.era === era);
-      return (
-        '<h3 class="eraHead" data-erah="' +
-        era +
-        '"' +
-        (L.some(s => spVisible(s, q, all)) ? "" : " hidden") +
-        ">" +
-        label +
-        "</h3>" +
-        L.map(item).join("")
-      );
+      return html`<h3 class="eraHead" data-erah="${raw(era)}"${L.some(s => spVisible(s, q, all)) ? "" : " hidden"}>${raw(label)}</h3>
+        ${raw(L.map(item).join(""))}`;
     }).join("");
-    return (
-      "<h2>Step 1: Species</h2><p>Start at 7 in every attribute and 1 in every department. Your species gives a trait, +1 to three attributes, and a Species Ability. " +
-      pg(99) +
-      "</p>" +
-      MEANINGS +
-      '<p class="sub">Species seen in the TNG era come first. The Species Sourcebook says any species can appear in any era if your group agrees ' +
-      pg(4, "species") +
-      ".</p>" +
-      (camp && camp.species
-        ? '<p class="ok">Your GM\'s campaign allows ' + SPECIES.filter(spAllowed).length + " species.</p>"
-        : '<label class="chk"><input type="checkbox" data-spall="1"' +
-          (all ? " checked" : "") +
-          "> Show species from other eras (ask your GM)</label>") +
-      '<label for="t-spq">Find a species</label><input type="text" id="t-spq" data-text="species.q" value="' +
-      esc(d.species.q || "") +
-      '" placeholder="Type a name (searches every era)"><div class="opts" id="spList">' +
-      list +
-      "</div>"
-    );
+    return html`<h2>Step 1: Species</h2>
+      <p>Start at 7 in every attribute and 1 in every department. Your species gives a trait, +1 to three attributes, and a Species Ability. ${pg(99)}
+      </p>${raw(MEANINGS)}<p class="sub">Species seen in the TNG era come first. The Species Sourcebook says any species can appear in any era if your group agrees ${pg(4, "species")}.</p>
+      ${camp && camp.species ? html`<p class="ok">Your GM's campaign allows ${raw(SPECIES.filter(spAllowed).length)} species.</p>` : html`<label class="chk"><input type="checkbox" data-spall="1"${all ? " checked" : ""}> Show species from other eras (ask your GM)</label>`}
+      <label for="t-spq">Find a species</label>
+      <input type="text" id="t-spq" data-text="species.q" value="${d.species.q || ""}" placeholder="Type a name (searches every era)">
+      <div class="opts" id="spList">${raw(list)}</div>`;
   },
   env() {
     const r = derive(),
       e = LP.environments.find(x => x.id === d.env.id),
       sp = r.species;
-    let h =
-      "<h2>Step 2: Environment</h2><p>Where you grew up. You gain a value, +1 to an attribute and +1 to a department. " +
-      pg(115) +
-      '</p><div class="row">' +
-      rollBtn("env") +
-      '<span id="rollOut" class="sub" aria-live="polite">' +
-      esc(d.env.rolled || "") +
-      '</span></div><div class="opts">' +
-      fromBook(LP.environments, "core")
-        .map(x => opt("env.id", x, x.id === d.env.id))
-        .join("") +
-      "</div>" +
-      (fromBook(LP.environments, "c24").filter(x => envAllowed(x) || x.id === d.env.id).length
-        ? bookHead +
-          '<p class="sub">Specific worlds, open to any species. ' +
-          pg(8, "c24") +
-          '</p><div class="opts">' +
-          fromBook(LP.environments, "c24")
-            .filter(x => envAllowed(x) || x.id === d.env.id)
-            .map(x => opt("env.id", x, x.id === d.env.id))
-            .join("") +
-          "</div>"
-        : "");
+    let h = html`<h2>Step 2: Environment</h2><p>Where you grew up. You gain a value, +1 to an attribute and +1 to a department. ${pg(115)}
+      </p><div class="row">${rollBtn("env")}<span id="rollOut" class="sub" aria-live="polite">${d.env.rolled || ""}</span></div>
+      <div class="opts">${fromBook(LP.environments, "core").map(x => opt("env.id", x, x.id === d.env.id))}</div>${
+        fromBook(LP.environments, "c24").filter(x => envAllowed(x) || x.id === d.env.id).length
+          ? html`${raw(bookHead)}<p class="sub">Specific worlds, open to any species. ${pg(8, "c24")}</p><div class="opts">${fromBook(
+              LP.environments,
+              "c24"
+            )
+              .filter(x => envAllowed(x) || x.id === d.env.id)
+              .map(x => opt("env.id", x, x.id === d.env.id))}</div>`
+          : ""
+      }`;
     if (e) {
-      h += "<h3>" + esc(e.name) + " " + pg(e.page, e.book) + "</h3>";
+      h += html`<h3>${e.name} ${pg(e.page, e.book)}</h3>`;
       if (e.attr.special === "otherSpecies")
-        h +=
-          '<label for="envOther">The species that raised you</label><select id="envOther" data-sel="env.other"><option value="">Choose</option>' +
-          ERAS.map(
-            ([era, label]) =>
-              '<optgroup label="' +
-              esc(label) +
-              '">' +
-              SPECIES.filter(s => s.era === era && (!sp || s.id !== sp.id))
-                .map(s => '<option value="' + s.id + '"' + (s.id === d.env.other ? " selected" : "") + ">" + esc(s.name) + "</option>")
-                .join("") +
-              "</optgroup>"
-          ).join("") +
-          "</select>";
+        h += html`<label for="envOther">The species that raised you</label><select id="envOther" data-sel="env.other">
+          <option value="">Choose</option>
+          ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => s.era === era && (!sp || s.id !== sp.id)).map(s => html`<option value="${raw(s.id)}"${s.id === d.env.other ? " selected" : ""}>${s.name}</option>`)}</optgroup>`)}
+          </select>`;
       const ao = envAttrOpts(e, sp);
-      h +=
-        '<p>Attribute +1:</p><div class="row">' +
-        (ao.length
-          ? ao.map(a => pick("env.attr", a, d.env.attr === a)).join("")
-          : '<span class="sub">' +
-            (e.attr.special === "speciesAttr" ? "Pick your species first." : "Pick a species above first.") +
-            "</span>") +
-        "</div>";
-      h += '<p>Department +1:</p><div class="row">' + e.dept.map(x => pick("env.dept", x, d.env.dept === x)).join("") + "</div>";
+      h += html`<p>Attribute +1:</p><div class="row">
+        ${ao.length ? ao.map(a => pick("env.attr", a, d.env.attr === a)) : html`<span class="sub">${e.attr.special === "speciesAttr" ? "Pick your species first." : "Pick a species above first."}</span>`}</div>`;
+      h += html`<p>Department +1:</p><div class="row">${e.dept.map(x => pick("env.dept", x, d.env.dept === x))}</div>`;
       h += txt("env.value", "Value (you can leave this for later)", d.env.value, "", e.valueHint);
     }
     return h;
   },
   upb() {
     const u = LP.upbringings.find(x => x.id === d.upb.id);
-    let h =
-      "<h2>Step 3: Upbringing</h2><p>Your family, education and early influences, and whether you accepted them or rebelled. 3 attribute points, +1 department, a focus and a talent. " +
-      pg(117) +
-      '</p><div class="row">' +
-      rollBtn("upb") +
-      '<span id="rollOut" class="sub" aria-live="polite">' +
-      esc(d.upb.rolled || "") +
-      '</span></div><div class="opts">' +
-      LP.upbringings.map(x => opt("upb.id", x, x.id === d.upb.id)).join("") +
-      "</div>";
+    let h = html`<h2>Step 3: Upbringing</h2>
+      <p>Your family, education and early influences, and whether you accepted them or rebelled. 3 attribute points, +1 department, a focus and a talent. ${pg(117)}
+      </p><div class="row">${rollBtn("upb")}<span id="rollOut" class="sub" aria-live="polite">${d.upb.rolled || ""}</span></div>
+      <div class="opts">${LP.upbringings.map(x => opt("upb.id", x, x.id === d.upb.id))}</div>`;
     if (u) {
       const bon = o =>
         Object.entries(o)
           .map(([a, n]) => cap(a) + " +" + n)
           .join(", ");
-      h +=
-        "<h3>" +
-        esc(u.name) +
-        " " +
-        pg(u.page) +
-        '</h3><div class="opts">' +
-        '<button type="button" class="opt" data-set="upb.mode" data-val="accept" aria-pressed="' +
-        (d.upb.mode === "accept") +
-        '"><b>Accepted it: ' +
-        bon(u.accept) +
-        '</b><span class="sub">' +
-        esc(u.acceptText) +
-        "</span></button>" +
-        '<button type="button" class="opt" data-set="upb.mode" data-val="rebel" aria-pressed="' +
-        (d.upb.mode === "rebel") +
-        '"><b>Rebelled: ' +
-        bon(u.rebel) +
-        '</b><span class="sub">' +
-        esc(u.rebelText) +
-        "</span></button></div>" +
-        '<p>Department +1:</p><div class="row">' +
-        u.dept.map(x => pick("upb.dept", x, d.upb.dept === x)).join("") +
-        "</div>" +
-        txt("upb.focus", "Focus", d.upb.focus, "Something related to how you grew up") +
-        sugg("upb.focus", u.focuses) +
-        '<p class="sub">You also gain a talent. You pick all your talents in Step 7, once your numbers are final.</p>';
+      h += html`<h3>${u.name} ${pg(u.page)}</h3><div class="opts">
+        <button type="button" class="opt" data-set="upb.mode" data-val="accept" aria-pressed="${String(d.upb.mode === "accept")}">
+        <b>Accepted it: ${raw(bon(u.accept))}</b><span class="sub">${u.acceptText}</span></button>
+        <button type="button" class="opt" data-set="upb.mode" data-val="rebel" aria-pressed="${String(d.upb.mode === "rebel")}">
+        <b>Rebelled: ${raw(bon(u.rebel))}</b><span class="sub">${u.rebelText}</span></button></div><p>Department +1:</p><div class="row">
+        ${u.dept.map(x => pick("upb.dept", x, d.upb.dept === x))}</div>
+        ${txt("upb.focus", "Focus", d.upb.focus, "Something related to how you grew up")}${sugg("upb.focus", u.focuses)}
+        <p class="sub">You also gain a talent. You pick all your talents in Step 7, once your numbers are final.</p>`;
     }
     return h;
   },
   car() {
     const c = LP.careers.find(x => x.id === d.car.id),
       r = derive();
-    let h =
-      "<h2>Step 4: Career Path</h2><p>Your training and profession: a trait, a value, 3 attribute points, +2 to a major department and +1 to two others, three focuses and a talent. " +
-      pg(120) +
-      '</p><div class="row">' +
-      rollBtn("car") +
-      '<span id="rollOut" class="sub" aria-live="polite">' +
-      esc(d.car.rolled || "") +
-      '</span></div><div class="opts">' +
-      fromBook(LP.careers, "core")
-        .map(x => opt("car.id", x, x.id === d.car.id))
-        .join("") +
-      "</div>" +
-      (fromBook(LP.careers, "c24").filter(x => carAllowed(x) || x.id === d.car.id).length
-        ? bookHead +
-          '<div class="opts">' +
-          fromBook(LP.careers, "c24")
-            .filter(x => carAllowed(x) || x.id === d.car.id)
-            .map(x => opt("car.id", x, x.id === d.car.id))
-            .join("") +
-          "</div>"
-        : "");
+    let h = html`<h2>Step 4: Career Path</h2>
+      <p>Your training and profession: a trait, a value, 3 attribute points, +2 to a major department and +1 to two others, three focuses and a talent. ${pg(120)}
+      </p><div class="row">${rollBtn("car")}<span id="rollOut" class="sub" aria-live="polite">${d.car.rolled || ""}</span></div>
+      <div class="opts">${fromBook(LP.careers, "core").map(x => opt("car.id", x, x.id === d.car.id))}</div>${
+        fromBook(LP.careers, "c24").filter(x => carAllowed(x) || x.id === d.car.id).length
+          ? html`${raw(bookHead)}<div class="opts">${fromBook(LP.careers, "c24")
+              .filter(x => carAllowed(x) || x.id === d.car.id)
+              .map(x => opt("car.id", x, x.id === d.car.id))}</div>`
+          : ""
+      }`;
     if (c) {
       const ap = d.car.attrs || {},
         used = Object.values(ap).reduce((s, n) => s + n, 0);
-      h +=
-        "<h3>" +
-        esc(c.name) +
-        " " +
-        pg(c.page, c.book) +
-        "</h3>" +
-        txt("car.trait", "Trait", d.car.trait || c.trait, c.trait, c.traitNote) +
-        txt("car.value", "Value (you can leave this for later)", d.car.value, "", c.valueHint) +
-        "<p>Attribute points: " +
-        (3 - used) +
-        " left. Either +1 to three attributes, or +2 to one and +1 to another." +
-        (c.attrNeed ? " At least one must be " + c.attrNeed.map(cap).join(" or ") + "." : "") +
-        "</p>" +
-        '<div class="grid6 pts">' +
-        A.map(
-          a =>
-            "<span><span>" +
-            cap(a) +
-            " " +
-            (ap[a] ? "+" + ap[a] : "") +
-            '</span><span><button type="button" class="pick" data-cap="' +
-            a +
-            '" data-n="-1" aria-label="Less ' +
-            a +
-            '"' +
-            (ap[a] ? "" : " disabled") +
-            '>−</button> <button type="button" class="pick" data-cap="' +
-            a +
-            '" data-n="1" aria-label="More ' +
-            a +
-            '"' +
-            (used >= 3 || (ap[a] || 0) >= 2 ? " disabled" : "") +
-            ">+</button></span></span>"
-        ).join("") +
-        "</div>" +
-        MEANINGS +
-        '<p>Major department (+2): the subject you trained hardest in.</p><div class="row">' +
-        c.major.map(x => pick("car.major", x, d.car.major === x)).join("") +
-        "</div>" +
-        '<p>Two other departments (+1 each):</p><div class="row">' +
-        D.filter(x => x !== d.car.major)
-          .map(x =>
-            pick(
-              "car.minors",
-              x,
-              (d.car.minors || []).includes(x),
-              cap(x),
-              !(d.car.minors || []).includes(x) && (d.car.minors || []).length >= 2
-            )
+      h += html`<h3>${c.name} ${pg(c.page, c.book)}</h3>
+        ${txt("car.trait", "Trait", d.car.trait || c.trait, c.trait, c.traitNote)}${txt("car.value", "Value (you can leave this for later)", d.car.value, "", c.valueHint)}
+        <p>Attribute points: ${raw(3 - used)} left. Either +1 to three attributes, or +2 to one and +1 to another.${c.attrNeed ? raw(" At least one must be " + c.attrNeed.map(cap).join(" or ") + ".") : ""}
+        </p><div class="grid6 pts">
+        ${A.map(a => html`<span><span>${cap(a)} ${ap[a] ? raw("+" + ap[a]) : ""}</span><span><button type="button" class="pick" data-cap="${raw(a)}" data-n="-1" aria-label="Less ${raw(a)}"${ap[a] ? "" : " disabled"}>−</button> <button type="button" class="pick" data-cap="${raw(a)}" data-n="1" aria-label="More ${raw(a)}"${used >= 3 || (ap[a] || 0) >= 2 ? " disabled" : ""}>+</button></span></span>`)}
+        </div>${raw(MEANINGS)}<p>Major department (+2): the subject you trained hardest in.</p><div class="row">
+        ${c.major.map(x => pick("car.major", x, d.car.major === x))}</div><p>Two other departments (+1 each):</p><div class="row">
+        ${D.filter(x => x !== d.car.major).map(x =>
+          pick(
+            "car.minors",
+            x,
+            (d.car.minors || []).includes(x),
+            cap(x),
+            !(d.car.minors || []).includes(x) && (d.car.minors || []).length >= 2
           )
-          .join("") +
-        "</div>" +
-        (c.cap4 ? '<p class="sub">No department may go above 4 at this step.</p>' : "") +
-        (c.swap
-          ? "<details" +
-            (d.car.swapFrom ? " open" : "") +
-            '><summary class="sub" style="cursor:pointer;min-height:32px">Optional: move a point between departments</summary><p class="sub">Lower one department you didn\'t raise in this step by 1, and add it to one you didn\'t raise either.</p>' +
-            '<p>Take 1 from:</p><div class="row">' +
-            D.filter(x => x !== d.car.major && !(d.car.minors || []).includes(x))
-              .map(x => pick("car.swapFrom", x, d.car.swapFrom === x))
-              .join("") +
-            "</div>" +
-            '<p>Give it to:</p><div class="row">' +
-            D.filter(x => x !== d.car.major && !(d.car.minors || []).includes(x) && x !== d.car.swapFrom)
-              .map(x => pick("car.swapTo", x, d.car.swapTo === x))
-              .join("") +
-            "</div></details>"
-          : "") +
-        '<h3>Three focuses</h3><p class="sub">At least one should fit this career.</p>' +
-        [0, 1, 2].map(i => txt("car.focuses." + i, "Focus " + (i + 1), (d.car.focuses || [])[i], "")).join("") +
-        sugg("car.focuses", c.focuses) +
-        '<p class="sub">You also gain a talent, picked in Step 7.</p>';
+        )}</div>${c.cap4 ? html`<p class="sub">No department may go above 4 at this step.</p>` : ""}${c.swap ? html`<details${d.car.swapFrom ? " open" : ""}><summary class="sub" style="cursor:pointer;min-height:32px">Optional: move a point between departments</summary><p class="sub">Lower one department you didn't raise in this step by 1, and add it to one you didn't raise either.</p><p>Take 1 from:</p><div class="row">${D.filter(x => x !== d.car.major && !(d.car.minors || []).includes(x)).map(x => pick("car.swapFrom", x, d.car.swapFrom === x))}</div><p>Give it to:</p><div class="row">${D.filter(x => x !== d.car.major && !(d.car.minors || []).includes(x) && x !== d.car.swapFrom).map(x => pick("car.swapTo", x, d.car.swapTo === x))}</div></details>` : ""}
+        <h3>Three focuses</h3><p class="sub">At least one should fit this career.</p>
+        ${[0, 1, 2].map(i => txt("car.focuses." + i, "Focus " + (i + 1), (d.car.focuses || [])[i], ""))}${sugg("car.focuses", c.focuses)}
+        <p class="sub">You also gain a talent, picked in Step 7.</p>`;
     }
     return h;
   },
   exp() {
     const e = LP.experience.find(x => x.id === d.exp.id);
-    let h =
-      "<h2>Step 5: Experience</h2><p>How far along your career you are. You gain a value and a talent. Choose this rather than rolling. " +
-      pg(127) +
-      '</p><div class="opts">' +
-      LP.experience.map(x => opt("exp.id", x, x.id === d.exp.id)).join("") +
-      "</div>";
+    let h = html`<h2>Step 5: Experience</h2>
+      <p>How far along your career you are. You gain a value and a talent. Choose this rather than rolling. ${pg(127)}</p><div class="opts">
+      ${LP.experience.map(x => opt("exp.id", x, x.id === d.exp.id))}</div>`;
     if (e) {
       const t = LP.experienceTalents.find(x => x.id === e.talent);
-      h +=
-        "<h3>" +
-        esc(e.name) +
-        " " +
-        pg(e.page) +
-        "</h3>" +
-        txt("exp.value", "Value (you can leave this for later)", d.exp.value, "", e.value) +
-        (t
-          ? "<p><b>Talent: " + esc(t.name) + ".</b> " + esc(t.text) + " " + pg(t.page) + "</p>"
-          : '<p class="sub">Talent: any one you qualify for, picked in Step 7.</p>') +
-        (e.id === "novice"
-          ? '<p>Untapped Potential attribute:</p><div class="row">' +
-            A.map(a => pick("exp.untapped", a, d.exp.untapped === a)).join("") +
-            "</div>"
-          : "");
+      h += html`<h3>${e.name} ${pg(e.page)}</h3>
+        ${txt("exp.value", "Value (you can leave this for later)", d.exp.value, "", e.value)}${t ? html`<p><b>Talent: ${t.name}.</b> ${t.text} ${pg(t.page)}</p>` : html`<p class="sub">Talent: any one you qualify for, picked in Step 7.</p>`}${e.id === "novice" ? html`<p>Untapped Potential attribute:</p><div class="row">${A.map(a => pick("exp.untapped", a, d.exp.untapped === a))}</div>` : ""}`;
     }
     return h;
   },
   ev() {
-    let h =
-      "<h2>Step 6: Career Events</h2><p>Two turning points in your career. Each gives +1 to an attribute, +1 to a department and a focus, and sometimes an optional trait. " +
-      pg(128) +
-      "</p>" +
-      (camp && camp.history === false
-        ? ""
-        : '<p class="sub">You can also pick a real moment in 24th-century history instead (24th Century Campaign Guide ' +
-          pg(12, "c24") +
-          "). Those are chosen, never rolled.</p>") +
-      (camp && camp.year && camp.history !== false
-        ? txt(
-            "fin.age",
-            "How old is your character in " + camp.year + "?",
-            d.fin.age,
-            "For example, 28",
-            "Your GM's campaign is set in " + camp.year + ". Your age decides which historical events you were old enough to take part in."
-          )
-        : "");
+    let h = html`<h2>Step 6: Career Events</h2>
+      <p>Two turning points in your career. Each gives +1 to an attribute, +1 to a department and a focus, and sometimes an optional trait. ${pg(128)}
+      </p>${camp && camp.history === false ? "" : html`<p class="sub">You can also pick a real moment in 24th-century history instead (24th Century Campaign Guide ${pg(12, "c24")}). Those are chosen, never rolled.</p>`}${
+        camp && camp.year && camp.history !== false
+          ? txt(
+              "fin.age",
+              "How old is your character in " + camp.year + "?",
+              d.fin.age,
+              "For example, 28",
+              "Your GM's campaign is set in " +
+                camp.year +
+                ". Your age decides which historical events you were old enough to take part in."
+            )
+          : ""
+      }`;
     [0, 1].forEach(i => {
       const e = (d.ev[i] = d.ev[i] || {}),
         E = LP.careerEvents.find(x => x.id === e.id);
-      h +=
-        "<h3>Event " +
-        (i + 1) +
-        '</h3><div class="row">' +
-        rollBtn("ev" + i) +
-        '<span class="sub" aria-live="polite">' +
-        esc(e.rolled || "") +
-        "</span></div>" +
-        '<label for="ev' +
-        i +
-        '">Career event</label><select id="ev' +
-        i +
-        '" data-sel="ev.' +
-        i +
-        '.id"><option value="">Choose</option>' +
-        EV_GROUPS.map(([label, keep]) => {
+      h += html`<h3>Event ${i + 1}</h3><div class="row">${rollBtn("ev" + i)}<span class="sub" aria-live="polite">${e.rolled || ""}</span>
+        </div><label for="ev${i}">Career event</label><select id="ev${i}" data-sel="ev.${i}.id"><option value="">Choose</option>
+        ${EV_GROUPS.map(([label, keep]) => {
           const L = LP.careerEvents.filter(keep).filter(x => evStatus(x).show || x.id === e.id);
           return L.length
-            ? '<optgroup label="' +
-                esc(label) +
-                '">' +
+            ? html`<optgroup label="${label}">${raw(
                 L.map(x => {
                   const st = evStatus(x);
-                  return (
-                    '<option value="' +
-                    x.id +
-                    '"' +
-                    (x.id === e.id ? " selected" : "") +
-                    ((d.ev[1 - i] && d.ev[1 - i].id === x.id) || (!st.ok && x.id !== e.id) ? " disabled" : "") +
-                    ">" +
-                    (x.roll ? x.roll + ". " : esc(x.years) + ": ") +
-                    esc(x.name) +
-                    (st.at != null ? " (you were " + (st.at < 0 ? "not born" : st.at) + ")" : "") +
-                    "</option>"
-                  );
-                }).join("") +
-                "</optgroup>"
+                  return html`<option value="${x.id}"${x.id === e.id ? " selected" : ""}${(d.ev[1 - i] && d.ev[1 - i].id === x.id) || (!st.ok && x.id !== e.id) ? " disabled" : ""}>${x.roll ? raw(x.roll + ". ") : html`${x.years}: `}${x.name}${st.at != null ? raw(" (you were " + (st.at < 0 ? "not born" : st.at) + ")") : ""}</option>`;
+                }).join("")
+              )}</optgroup>`
             : "";
-        }).join("") +
-        "</select>";
+        })}</select>`;
       if (E) {
         const choose = (key, v, all, cur) =>
           Array.isArray(v)
-            ? '</p><div class="row">' + v.map(a => pick(key, a, cur === a)).join("") + "</div>"
+            ? html`</p><div class="row">${v.map(a => pick(key, a, cur === a))}</div>`
             : v === "any"
-              ? '</p><div class="row">' + all.map(a => pick(key, a, cur === a)).join("") + "</div>"
-              : "<b>" + cap(v) + " +1</b></p>";
+              ? html`</p><div class="row">${all.map(a => pick(key, a, cur === a))}</div>`
+              : html`<b>${raw(cap(v))} +1</b></p>`;
         const st = evStatus(E);
-        h +=
-          (E.years
-            ? "<p><b>" +
-              esc(E.years) +
-              '.</b> <span class="sub">' +
-              (!st.ok
-                ? "Not open to you: " + esc(st.why)
-                : st.at != null
-                  ? "Your character was " + st.at + (E.end > E.start ? " by its end" : "") + "."
-                  : "Your character must be old enough to have been there" +
-                    (E.era === "after" && !(camp && camp.year) ? ", and it's after the TNG era: ask your GM" : "") +
-                    ".") +
-              "</span></p>"
-            : "") +
-          '<p class="sub">' +
-          esc(E.summary) +
-          " " +
-          pg(E.page, E.book) +
-          (E.note ? " " + esc(E.note) : "") +
-          "</p>" +
-          "<p>Attribute" +
-          (Array.isArray(E.attr) ? " (choose one)" : "") +
-          ": " +
-          choose("ev." + i + ".attr", E.attr, A, e.attr) +
-          "<p>Department" +
-          (Array.isArray(E.dept) ? " (choose one)" : "") +
-          ": " +
-          choose("ev." + i + ".dept", E.dept, D, e.dept) +
-          txt("ev." + i + ".focus", "Focus", e.focus, "") +
-          sugg("ev." + i + ".focus", E.focuses) +
-          (E.trait ? txt("ev." + i + ".trait", "Optional trait", e.trait, E.trait) : "");
+        h += html`${
+          E.years
+            ? html`<p><b>${E.years}.</b> <span class="sub">${
+                !st.ok
+                  ? html`Not open to you: ${st.why}`
+                  : st.at != null
+                    ? raw("Your character was " + st.at + (E.end > E.start ? " by its end" : "") + ".")
+                    : raw(
+                        "Your character must be old enough to have been there" +
+                          (E.era === "after" && !(camp && camp.year) ? ", and it's after the TNG era: ask your GM" : "") +
+                          "."
+                      )
+              }</span></p>`
+            : ""
+        }<p class="sub">${E.summary} ${pg(E.page, E.book)}${E.note ? html` ${E.note}` : ""}</p>
+          <p>Attribute${Array.isArray(E.attr) ? " (choose one)" : ""}: ${raw(choose("ev." + i + ".attr", E.attr, A, e.attr))}
+          <p>Department${Array.isArray(E.dept) ? " (choose one)" : ""}: ${raw(choose("ev." + i + ".dept", E.dept, D, e.dept))}${txt("ev." + i + ".focus", "Focus", e.focus, "")}${sugg("ev." + i + ".focus", E.focuses)}${E.trait ? txt("ev." + i + ".trait", "Optional trait", e.trait, E.trait) : ""}`;
       }
     });
     return h;
@@ -829,215 +512,101 @@ const VIEWS = {
     const r = derive(),
       fa = r.fixA,
       fd = r.fixD;
-    let h =
-      "<h2>Step 7: Finishing Touches</h2><p>A final value, numbers brought within the limits, then +1 to two attributes and two departments. Talents and personal details come next. " +
-      pg(132) +
-      "</p>";
+    let h = html`<h2>Step 7: Finishing Touches</h2>
+      <p>A final value, numbers brought within the limits, then +1 to two attributes and two departments. Talents and personal details come next. ${pg(132)}</p>`;
     h +=
       txt("fin.value", "Final value", d.fin.value, "", "Something about your past, or a bond with someone or something.") +
       sugg("fin.value", LP.sampleValues);
     const emptyV = r.values.filter(v => !v).length - (d.fin.value ? 0 : 1);
     if (emptyV > 0)
-      h +=
-        '<p class="sub">' +
-        emptyV +
-        " earlier value" +
-        (emptyV > 1 ? "s are" : " is") +
-        " still blank. You can go back and fill them in, or leave them to decide in play.</p>";
-    h +=
-      '<h3>Attributes</h3><p class="sub">Limit ' +
-      r.aMax +
-      ", and only one at " +
-      r.aMax +
-      (r.untapped ? " (Untapped Potential)" : "") +
-      ".</p>";
+      h += html`<p class="sub">
+        ${raw(emptyV)} earlier value${emptyV > 1 ? "s are" : " is"} still blank. You can go back and fill them in, or leave them to decide in play.</p>`;
+    h += html`<h3>Attributes</h3>
+      <p class="sub">Limit ${raw(r.aMax)}, and only one at ${raw(r.aMax)}${r.untapped ? " (Untapped Potential)" : ""}.</p>`;
     if (fa.atMax.length > 1)
-      h +=
-        "<p>Several attributes reached " +
-        r.aMax +
-        '. Which one keeps it?</p><div class="row">' +
-        fa.atMax.map(a => pick("fin.keepA", a, (d.fin.keepA || fa.atMax[0]) === a)).join("") +
-        "</div>";
+      h += html`<p>Several attributes reached ${raw(r.aMax)}. Which one keeps it?</p><div class="row">
+        ${fa.atMax.map(a => pick("fin.keepA", a, (d.fin.keepA || fa.atMax[0]) === a))}</div>`;
     if (fa.points)
-      h +=
-        "<p>" +
-        fa.points +
-        " attribute point" +
-        (fa.points > 1 ? "s were" : " was") +
-        " over the limit and came off. Tap where " +
-        (fa.points > 1 ? "they go" : "it goes") +
-        " (" +
-        (d.fin.moveA || []).length +
-        " of " +
-        fa.points +
-        ' placed):</p><div class="row">' +
-        A.map(
-          a => '<button type="button" class="pick" data-move="moveA" data-val="' + a + '">' + cap(a) + " " + r.at[a] + "</button>"
-        ).join("") +
-        '<button type="button" class="lnk" data-act="clearMoveA">Clear</button></div>';
-    h +=
-      '<p>+1 to two attributes:</p><div class="row">' +
-      A.map(a =>
-        pick(
-          "fin.plusA",
-          a,
-          (d.fin.plusA || []).includes(a),
-          cap(a) + " " + r.at[a],
-          !(d.fin.plusA || []).includes(a) && (d.fin.plusA || []).length >= 2
-        )
-      ).join("") +
-      "</div>";
-    h += '<h3>Departments</h3><p class="sub">Limit ' + r.dMax + ", and only one at " + r.dMax + ".</p>";
+      h += html`<p>${raw(fa.points)} attribute point${fa.points > 1 ? "s were" : " was"} over the limit and came off. Tap where ${fa.points > 1 ? "they go" : "it goes"} (${raw((d.fin.moveA || []).length)} of ${raw(fa.points)} placed):</p>
+        <div class="row">${A.map(a => html`<button type="button" class="pick" data-move="moveA" data-val="${raw(a)}">${cap(a)} ${raw(r.at[a])}</button>`)}
+        <button type="button" class="lnk" data-act="clearMoveA">Clear</button></div>`;
+    h += html`<p>+1 to two attributes:</p><div class="row">${A.map(a =>
+      pick(
+        "fin.plusA",
+        a,
+        (d.fin.plusA || []).includes(a),
+        cap(a) + " " + r.at[a],
+        !(d.fin.plusA || []).includes(a) && (d.fin.plusA || []).length >= 2
+      )
+    )}</div>`;
+    h += html`<h3>Departments</h3><p class="sub">Limit ${raw(r.dMax)}, and only one at ${raw(r.dMax)}.</p>`;
     if (fd.atMax.length > 1)
-      h +=
-        "<p>Several departments reached " +
-        r.dMax +
-        '. Which one keeps it?</p><div class="row">' +
-        fd.atMax.map(x => pick("fin.keepD", x, (d.fin.keepD || fd.atMax[0]) === x)).join("") +
-        "</div>";
+      h += html`<p>Several departments reached ${raw(r.dMax)}. Which one keeps it?</p><div class="row">
+        ${fd.atMax.map(x => pick("fin.keepD", x, (d.fin.keepD || fd.atMax[0]) === x))}</div>`;
     if (fd.points)
-      h +=
-        "<p>" +
-        fd.points +
-        " department point" +
-        (fd.points > 1 ? "s were" : " was") +
-        " over the limit and came off. Tap where " +
-        (fd.points > 1 ? "they go" : "it goes") +
-        " (" +
-        (d.fin.moveD || []).length +
-        " of " +
-        fd.points +
-        ' placed):</p><div class="row">' +
-        D.map(
-          x => '<button type="button" class="pick" data-move="moveD" data-val="' + x + '">' + cap(x) + " " + r.dp[x] + "</button>"
-        ).join("") +
-        '<button type="button" class="lnk" data-act="clearMoveD">Clear</button></div>';
-    h +=
-      '<p>+1 to two departments:</p><div class="row">' +
-      D.map(x =>
-        pick(
-          "fin.plusD",
-          x,
-          (d.fin.plusD || []).includes(x),
-          cap(x) + " " + r.dp[x],
-          !(d.fin.plusD || []).includes(x) && (d.fin.plusD || []).length >= 2
-        )
-      ).join("") +
-      "</div>";
+      h += html`<p>${raw(fd.points)} department point${fd.points > 1 ? "s were" : " was"} over the limit and came off. Tap where ${fd.points > 1 ? "they go" : "it goes"} (${raw((d.fin.moveD || []).length)} of ${raw(fd.points)} placed):</p>
+        <div class="row">${D.map(x => html`<button type="button" class="pick" data-move="moveD" data-val="${raw(x)}">${cap(x)} ${raw(r.dp[x])}</button>`)}
+        <button type="button" class="lnk" data-act="clearMoveD">Clear</button></div>`;
+    h += html`<p>+1 to two departments:</p><div class="row">${D.map(x =>
+      pick(
+        "fin.plusD",
+        x,
+        (d.fin.plusD || []).includes(x),
+        cap(x) + " " + r.dp[x],
+        !(d.fin.plusD || []).includes(x) && (d.fin.plusD || []).length >= 2
+      )
+    )}</div>`;
     return h;
   },
   tal() {
     const r = derive();
-    let h = "<h2>Step 7: Talents and focuses</h2><p>A finished character has six focuses and four talents. " + pg(132) + "</p>";
+    let h = html`<h2>Step 7: Talents and focuses</h2><p>A finished character has six focuses and four talents. ${pg(132)}</p>`;
     const nf = r.focuses.filter(Boolean).length - (d.fin.focuses || []).filter(Boolean).length;
     if (nf < F.focuses)
-      h +=
-        "<h3>Focuses</h3><p>You need " +
-        (F.focuses - nf) +
-        " more:</p>" +
-        Array.from({length: F.focuses - nf}, (_, i) => txt("fin.focuses." + i, "Focus", (d.fin.focuses || [])[i], "")).join("");
-    h +=
-      "<h3>Talents</h3>" +
-      (r.talentsAuto.length
-        ? '<p class="sub">From Experience: ' +
-          r.talentsAuto.map(t => esc((LP.experienceTalents.find(x => x.id === t) || {}).name)).join(", ") +
-          ".</p>"
-        : "") +
-      "<p>Choose " +
-      r.talentNeed +
-      " (" +
-      (d.fin.talents || []).length +
-      " chosen). Ones you qualify for come first.</p>" +
-      talentList(r);
+      h += html`<h3>Focuses</h3><p>You need ${raw(F.focuses - nf)} more:</p>
+        ${raw(Array.from({length: F.focuses - nf}, (_, i) => txt("fin.focuses." + i, "Focus", (d.fin.focuses || [])[i], "")).join(""))}`;
+    h += html`<h3>Talents</h3>
+      ${r.talentsAuto.length ? html`<p class="sub">From Experience: ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(", ")}.</p>` : ""}
+      <p>Choose ${raw(r.talentNeed)} (${raw((d.fin.talents || []).length)} chosen). Ones you qualify for come first.</p>${talentList(r)}`;
     return h;
   },
   per() {
     const r = derive();
-    let h =
-      "<h2>Step 7: Personal details</h2><p>Who your character is. Role and rank are often decided with the rest of the group. " +
-      pg(132) +
-      "</p>";
-    h +=
-      "" +
-      txt("fin.name", "Name", d.fin.name, "") +
-      txt("fin.pronouns", "Pronouns", d.fin.pronouns, "") +
-      txt("fin.age", "Age (optional)", d.fin.age, "", camp && camp.year ? "In " + camp.year + ", your GM's campaign year." : "") +
-      txt("fin.pastime", "Pastime (optional)", d.fin.pastime, "", "A hobby or passion off duty.") +
-      sugg("fin.pastime", LP.samplePastimes) +
-      '<label for="role">Role (often decided with the group)</label><select id="role" data-sel="fin.role"><option value="">Decide at the table</option>' +
-      ["Service", "Other"]
-        .map(
-          g =>
-            '<optgroup label="' +
-            g +
-            ' roles">' +
-            LP.roles
-              .filter(x => x.group === g)
-              .map(x => '<option value="' + x.id + '"' + (x.id === d.fin.role ? " selected" : "") + ">" + esc(x.name) + "</option>")
-              .join("") +
-            "</optgroup>"
-        )
-        .join("") +
-      "</select>" +
-      (d.fin.role ? (x => '<p class="sub">' + esc(x.benefit) + " " + pg(x.page) + "</p>")(LP.roles.find(x => x.id === d.fin.role)) : "") +
-      '<label for="rank">Rank (Starfleet and military)</label><select id="rank" data-sel="fin.rank"><option value="">None, or decide at the table</option>' +
-      rankOpts(r) +
-      '</select><p class="sub">' +
-      pg(LP.ranks.page) +
-      "</p>" +
-      '<label for="t-notes">Notes (optional)</label><textarea id="t-notes" data-text="fin.notes">' +
-      esc(d.fin.notes || "") +
-      "</textarea>";
+    let h = html`<h2>Step 7: Personal details</h2>
+      <p>Who your character is. Role and rank are often decided with the rest of the group. ${pg(132)}</p>`;
+    h += html`${txt("fin.name", "Name", d.fin.name, "")}${txt("fin.pronouns", "Pronouns", d.fin.pronouns, "")}${txt("fin.age", "Age (optional)", d.fin.age, "", camp && camp.year ? "In " + camp.year + ", your GM's campaign year." : "")}${txt("fin.pastime", "Pastime (optional)", d.fin.pastime, "", "A hobby or passion off duty.")}${sugg("fin.pastime", LP.samplePastimes)}
+      <label for="role">Role (often decided with the group)</label><select id="role" data-sel="fin.role">
+      <option value="">Decide at the table</option>${["Service", "Other"].map(
+        g =>
+          html`<optgroup label="${raw(g)} roles">${LP.roles
+            .filter(x => x.group === g)
+            .map(x => html`<option value="${x.id}"${x.id === d.fin.role ? " selected" : ""}>${x.name}</option>`)}</optgroup>`
+      )}</select>${d.fin.role ? raw((x => html`<p class="sub">${x.benefit} ${pg(x.page)}</p>`)(LP.roles.find(x => x.id === d.fin.role))) : ""}
+      <label for="rank">Rank (Starfleet and military)</label><select id="rank" data-sel="fin.rank">
+      <option value="">None, or decide at the table</option>${rankOpts(r)}</select><p class="sub">${pg(LP.ranks.page)}</p>
+      <label for="t-notes">Notes (optional)</label><textarea id="t-notes" data-text="fin.notes">${d.fin.notes || ""}</textarea>`;
     return h;
   },
   done() {
     const r = derive(),
       bad = Object.entries(r.issues);
     if (bad.length)
-      return (
-        "<h2>Almost there</h2><p>A few things still need choosing:</p>" +
-        bad
-          .map(
-            ([st, list]) =>
-              '<p><button class="lnk" data-go="' +
-              st +
-              '">' +
-              esc(STEPS.find(s => s[0] === st)[1]) +
-              "</button>: " +
-              list.map(esc).join(" ") +
-              "</p>"
-          )
-          .join("")
-      );
+      return html`<h2>Almost there</h2><p>A few things still need choosing:</p>
+        ${bad.map(([st, list]) => html`<p><button class="lnk" data-go="${st}">${STEPS.find(s => s[0] === st)[1]}</button>: ${list.join(" ")}</p>`)}`;
     const ch = sheetOut(r);
-    return (
-      "<h2>" +
-      esc(ch.name) +
-      '</h2><p class="ok">Done. Attributes total ' +
-      r.totA +
-      ", departments " +
-      r.totD +
-      ", all within the limits.</p>" +
-      sheetBox(r) +
-      "<p>Talents: " +
-      ch.talents.map(esc).join(", ") +
-      ".</p>" +
-      (ch.role ? "<p>Role: " + esc(ch.role) + ".</p>" : "") +
-      (ch.rank ? "<p>Rank: " + esc(ch.rank) + ".</p>" : "") +
-      '<p class="sub">Equipment: ' +
-      LP.equipment.all.map(esc).join("; ") +
-      ". " +
-      esc(LP.equipment.sidearm) +
-      " " +
-      pg(LP.equipment.page) +
-      "</p>" +
-      '<h3>Character sheet</h3><p class="sub">Print a one-page character record, or fill the official sheet from your own Core Rulebook (p. 371).</p><div class="row"><button class="btn" data-act="record">Print character record</button><button class="btn" data-act="sheet">Show on the official sheet</button></div>' +
-      '<h3>Take it to the table</h3><div class="row"><button class="btn pri" data-act="file">Save character file</button><button class="btn" data-act="code">Copy character code</button>' +
-      (navigator.share ? '<button class="btn" data-act="share">Share</button>' : "") +
-      "</div>" +
-      '<p class="sub">At the table, open the player page and tap <b>Load my character</b>. Pick the file or paste the code, and the GM approves it.</p><p id="outMsg" class="sub" aria-live="polite"></p>' +
-      '<div class="row"><button class="btn" data-act="reset">Start a new character</button></div>'
-    );
+    return html`<h2>${ch.name}</h2>
+      <p class="ok">Done. Attributes total ${raw(r.totA)}, departments ${raw(r.totD)}, all within the limits.</p>${sheetBox(r)}
+      <p>Talents: ${ch.talents.join(", ")}.</p>
+      ${ch.role ? html`<p>Role: ${ch.role}.</p>` : ""}${ch.rank ? html`<p>Rank: ${ch.rank}.</p>` : ""}
+      <p class="sub">Equipment: ${LP.equipment.all.join("; ")}. ${LP.equipment.sidearm} ${pg(LP.equipment.page)}</p><h3>Character sheet</h3>
+      <p class="sub">Print a one-page character record, or fill the official sheet from your own Core Rulebook (p. 371).</p>
+      <div class="row"><button class="btn" data-act="record">Print character record</button>
+      <button class="btn" data-act="sheet">Show on the official sheet</button></div><h3>Take it to the table</h3><div class="row">
+      <button class="btn pri" data-act="file">Save character file</button><button class="btn" data-act="code">Copy character code</button>
+      ${navigator.share ? html`<button class="btn" data-act="share">Share</button>` : ""}</div>
+      <p class="sub">At the table, open the player page and tap <b>Load my character</b>. Pick the file or paste the code, and the GM approves it.</p>
+      <p id="outMsg" class="sub" aria-live="polite"></p><div class="row"><button class="btn" data-act="reset">Start a new character</button>
+      </div>`;
   }
 };
 function rankOpts(r) {
@@ -1049,17 +618,9 @@ function rankOpts(r) {
     list.filter(
       (x, i) => (ex !== "novice" || i <= list.indexOf(R.untappedMax[kind])) && (ex !== "veteran" || i >= list.indexOf(R.veteranMin[kind]))
     );
-  return (
-    '<optgroup label="Officers">' +
-    ok(off, "officer")
-      .map(x => "<option" + (x === d.fin.rank ? " selected" : "") + ">" + esc(x) + "</option>")
-      .join("") +
-    '</optgroup><optgroup label="Enlisted">' +
-    ok(enl, "enlisted")
-      .map(x => "<option" + (x === d.fin.rank ? " selected" : "") + ">" + esc(x) + "</option>")
-      .join("") +
-    "</optgroup>"
-  );
+  return html`<optgroup label="Officers">${ok(off, "officer").map(x => html`<option${x === d.fin.rank ? " selected" : ""}>${x}</option>`)}
+    </optgroup><optgroup label="Enlisted">${ok(enl, "enlisted").map(x => html`<option${x === d.fin.rank ? " selected" : ""}>${x}</option>`)}
+    </optgroup>`;
 }
 // talent requirements: departments and attributes are checked; species, traits and the rest are shown for the GM to judge
 function reqCheck(t, r) {
@@ -1123,45 +684,14 @@ function talentList(r) {
       a.name.localeCompare(b.name)
   );
   const tq = (d.fin.tq || "").toLowerCase();
-  return (
-    '<label for="t-tq">Find a talent</label><input type="text" id="t-tq" data-text="fin.tq" value="' +
-    esc(d.fin.tq || "") +
-    '" placeholder="Name or department">' +
-    '<div id="talList">' +
-    pool
+  return html`<label for="t-tq">Find a talent</label>
+    <input type="text" id="t-tq" data-text="fin.tq" value="${d.fin.tq || ""}" placeholder="Name or department"><div id="talList">${pool
       .filter(t => !tq || chosen.includes(t.name) || (t.name + " " + t.category).toLowerCase().includes(tq))
       .slice(0, 80)
       .map(t => {
         const on = chosen.includes(t.name);
-        return (
-          '<div class="tal' +
-          (t.chk.ok || on ? "" : " no") +
-          '"><label><input type="checkbox" data-tal="' +
-          esc(t.name) +
-          '"' +
-          (on ? " checked" : "") +
-          (!on && chosen.length >= r.talentNeed ? " disabled" : "") +
-          "><span><b>" +
-          esc(t.name) +
-          '</b> <span class="sub">' +
-          esc(t.category) +
-          (t.requirement ? ", needs " + esc(t.requirement) : "") +
-          "</span> " +
-          pg(t.page, t.book) +
-          '<br><span class="sub">' +
-          esc(t.text) +
-          "</span>" +
-          (t.chk.ok
-            ? ""
-            : '<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">' +
-              (t.chk.gm ? "Needs GM permission" : "You don't meet this yet") +
-              "</span>") +
-          "</span></label></div>"
-        );
-      })
-      .join("") +
-    "</div>"
-  );
+        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && chosen.length >= r.talentNeed ? " disabled" : ""}><span><b>${t.name}</b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}</span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}</span>`}</span></label></div>`;
+      })}</div>`;
 }
 function sheetOut(r) {
   const role = LP.roles.find(x => x.id === d.fin.role),
@@ -1216,7 +746,7 @@ const toCode = o => packCode("STA2E:", o);
 
 // ---- rendering and events
 function render() {
-  $("#main").innerHTML = '<div id="view">' + VIEWS[step]() + '</div><div id="status"></div>';
+  $("#main").innerHTML = html`<div id="view">${raw(VIEWS[step]())}</div><div id="status"></div>`;
   refresh();
   const on = $('#steps [aria-selected="true"]');
   if (on) on.scrollIntoView({block: "nearest", inline: "center"});
@@ -1228,21 +758,12 @@ function refresh() {
     open = $("#status details.sheet") ? $("#status details.sheet").open : null;
   $("#steps").innerHTML = STEPS.map(
     ([k, n], j) =>
-      '<button type="button" role="tab" data-go="' +
-      k +
-      '" aria-selected="' +
-      (k === step) +
-      '" class="' +
-      (k === step ? "on" : j < i || (j > 0 && j < STEPS.length - 1 && !r.issues[k]) ? "done" : "") +
-      '">' +
-      esc(n) +
-      "</button>"
+      html`<button type="button" role="tab" data-go="${k}" aria-selected="${String(k === step)}" class="${k === step ? "on" : j < i || (j > 0 && j < STEPS.length - 1 && !r.issues[k]) ? "done" : ""}">
+        ${n}</button>`
   ).join("");
   $("#status").innerHTML = ["start", "done"].includes(step)
     ? ""
-    : (r.issues[step]
-        ? '<div class="alert">' + r.issues[step].map(esc).join(" ") + "</div>"
-        : '<div class="ok">This step is complete.</div>') + sheetBox(r);
+    : html`${r.issues[step] ? html`<div class="alert">${r.issues[step].join(" ")}</div>` : html`<div class="ok">This step is complete.</div>`}${sheetBox(r)}`;
   if (open !== null && $("#status details.sheet")) $("#status details.sheet").open = open;
   $("#back").disabled = i === 0;
   $("#next").textContent = step === "per" ? "Review" : step === "done" ? "Back to start" : "Next";
@@ -1408,7 +929,7 @@ document.addEventListener("click", ev => {
           $("#outMsg").textContent = "Code copied. Paste it into a message to yourself or the GM.";
         })
         .catch(() =>
-          dlg('<h2>Character code</h2><p>Copy all of this:</p><textarea readonly style="min-height:160px">' + esc(code) + "</textarea>")
+          dlg(html`<h2>Character code</h2><p>Copy all of this:</p><textarea readonly style="min-height:160px">${code}</textarea>`)
         );
     }
     if (a === "share") navigator.share({title: ch.name, text: code}).catch(() => {});
@@ -1714,9 +1235,9 @@ async function officialSheet() {
     blob = await bookGet("core");
   if (!blob)
     return dlg(
-      "<h2>Official character sheet</h2><p>The sheet is printed in the Core Rulebook (p. " +
-        SHEET.printed +
-        '). Add your own copy under <b>My rulebooks</b>, then tap this again: the builder fills your character into the sheet from your copy.</p><p>No rulebook on this device? <button class="lnk" data-act="record">Print the character record instead</button>.</p>'
+      html`<h2>Official character sheet</h2>
+        <p>The sheet is printed in the Core Rulebook (p. ${raw(SHEET.printed)}). Add your own copy under <b>My rulebooks</b>, then tap this again: the builder fills your character into the sheet from your copy.</p>
+        <p>No rulebook on this device? <button class="lnk" data-act="record">Print the character record instead</button>.</p>`
     );
   dlg(
     '<h2>Official character sheet</h2><p class="sub" id="shMsg" aria-live="polite">Drawing the sheet from your Core Rulebook…</p><div id="shOut"></div>'
@@ -1782,14 +1303,10 @@ async function officialSheet() {
           .trim()
           .replace(/\s+/g, "-") || "character";
     $("#shMsg").textContent = "Drawn from your copy of the Core Rulebook, for your personal use.";
-    $("#shOut").innerHTML =
-      '<div class="row"><a class="btn pri" download="' +
-      esc(name) +
-      '-sheet.png" href="' +
-      url +
-      '" style="display:inline-flex;align-items:center;text-decoration:none">Save as image</a><button class="btn" data-act="printSheet">Print</button></div><img id="shImg" alt="Your character on the official character sheet" src="' +
-      url +
-      '" style="width:100%;border-radius:6px;background:#fff">';
+    $("#shOut").innerHTML = html`<div class="row">
+      <a class="btn pri" download="${name}-sheet.png" href="${raw(url)}" style="display:inline-flex;align-items:center;text-decoration:none">Save as image</a>
+      <button class="btn" data-act="printSheet">Print</button></div>
+      <img id="shImg" alt="Your character on the official character sheet" src="${raw(url)}" style="width:100%;border-radius:6px;background:#fff">`;
   } catch (e) {
     $("#shMsg").textContent = "This device couldn't draw the sheet. Try on a computer.";
   }
@@ -1803,9 +1320,8 @@ function printSheet() {
     return;
   }
   w.document.write(
-    '<!DOCTYPE html><title>Character sheet</title><style>@page{size:letter;margin:0}body{margin:0}img{width:100%;display:block}</style><img src="' +
-      src +
-      '" onload="setTimeout(()=>print(),100)">'
+    html`<!DOCTYPE html><title>Character sheet</title><style>@page{size:letter;margin:0}body{margin:0}img{width:100%;display:block}</style>
+      <img src="${raw(src)}" onload="setTimeout(()=>print(),100)">`
   );
   w.document.close();
 }
@@ -1815,94 +1331,46 @@ function recordHtml(r) {
   const S = sheetLines(r),
     ch = S.ch,
     box = n => Array.from({length: n}, () => "<i></i>").join("");
-  const stat = (k, v, cls) => '<div class="st ' + cls + '"><span>' + cap(k) + "</span><b>" + v + "</b></div>";
-  const L = (t, v) => '<div class="f"><span>' + esc(t) + "</span><p>" + esc(v || "") + "</p></div>";
-  return (
-    '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' +
-    esc(ch.name) +
-    ': character record</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600&family=Public+Sans:wght@400;500;600;700&display=swap"><style>' +
-    '@page{size:letter;margin:.45in}*{box-sizing:border-box}body{margin:0;color:#14233F;font:10px/1.35 "Public Sans",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-    'h1{font:600 30px/1 Antonio,"Arial Narrow",sans-serif;margin:0}h2{font:600 13px/1 Antonio,"Arial Narrow",sans-serif;letter-spacing:.04em;margin:0 0 6px;padding:4px 8px;border-radius:0 10px 10px 0;color:#14233F}' +
-    ".a{background:#F2A65A}.s{background:#7FC4EA}.l{background:#B9A5E8}.wrap{max-width:7.6in;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14233F;padding-bottom:6px;margin-bottom:10px}" +
-    ".sub{color:#4B5A77;font-size:9px}.grid{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:2fr 1fr 1.4fr 1.4fr}" +
-    '.f{border:1px solid #9AA6BD;border-radius:6px;padding:4px 7px;min-height:34px}.f span{display:block;font:600 8px/1.2 "Public Sans",Arial;letter-spacing:.06em;color:#4B5A77;text-transform:uppercase}.f p{margin:2px 0 0;font-size:11px;font-weight:600}' +
-    '.sec{margin-top:10px}.st{display:flex;justify-content:space-between;align-items:center;border:1px solid #9AA6BD;border-radius:6px;padding:5px 9px}.st span{font-weight:600}.st b{font:600 22px/1 Antonio,"Arial Narrow",sans-serif}' +
-    ".track{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.track i{width:15px;height:15px;border:1.5px solid #14233F;border-radius:3px;display:inline-block}" +
-    "ul{margin:2px 0 0;padding-left:15px}li{margin:1px 0}.tal b{display:block;font-size:10.5px}.tal p{margin:0 0 5px}.lp p{margin:0 0 4px}.lp b{font-weight:700}.foot{margin-top:10px;color:#4B5A77;font-size:8px}" +
-    '@media screen{body{background:#E8ECF4;padding:16px}.wrap{background:#fff;padding:.45in;box-shadow:0 2px 12px rgba(0,0,0,.2)}}</style></head><body><div class="wrap">' +
-    '<div class="top"><div><div class="sub">Star Trek Adventures 2e: character record</div><h1>' +
-    esc(ch.name) +
-    '</h1></div><div class="sub" style="text-align:right">' +
-    esc([ch.pronouns, ch.species].filter(Boolean).join(" · ")) +
-    "</div></div>" +
-    '<div class="grid g4">' +
-    L("Rank", ch.rank) +
-    L("Pronouns", ch.pronouns) +
-    L("Role", ch.role) +
-    L("Assignment", "") +
-    "</div>" +
-    '<div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">' +
-    L("Species and traits", S.line.species) +
-    L("Reputation", "") +
-    "</div>" +
-    '<div class="grid g2 sec"><div><h2 class="a">Attributes</h2><div class="grid g3">' +
-    A.map(k => stat(k, r.at[k], "")).join("") +
-    '</div></div><div><h2 class="s">Departments</h2><div class="grid g3">' +
-    D.map(k => stat(k, r.dp[k], "")).join("") +
-    "</div></div></div>" +
-    '<div class="grid g2 sec"><div class="f"><span>Stress (maximum ' +
-    r.stress +
-    ')</span><div class="track">' +
-    box(r.stress) +
-    '</div></div><div class="grid g2"><div class="f"><span>Determination (up to 3)</span><div class="track">' +
-    box(3) +
-    '</div></div><div class="f"><span>Resistance</span><p></p></div></div></div>' +
-    '<div class="grid g2 sec"><div><h2 class="l">Values</h2><ul>' +
-    ch.values.map(v => "<li>" + esc(v) + "</li>").join("") +
-    Array.from({length: Math.max(0, 4 - ch.values.length)}, () => "<li>&nbsp;</li>").join("") +
-    "</ul>" +
-    '<h2 class="l" style="margin-top:8px">Focuses</h2><ul style="columns:2">' +
-    ch.focuses.map(v => "<li>" + esc(v) + "</li>").join("") +
-    "</ul>" +
-    '<h2 class="l" style="margin-top:8px">Species ability</h2><p>' +
-    esc(S.block.ability) +
-    "</p>" +
-    (S.block.special
-      ? '<h2 class="l" style="margin-top:8px">Role benefit</h2><p>' + esc(S.block.special.replace(/^Role benefit \([^)]*\): /, "")) + "</p>"
-      : "") +
-    "</div>" +
-    '<div><h2 class="a">Talents</h2><div class="tal">' +
-    S.tal.map(t => "<b>" + esc(t.name) + "</b><p>" + esc(t.text) + "</p>").join("") +
-    "</div></div></div>" +
-    '<div class="grid g2 sec"><div><h2 class="s">Lifepath</h2><div class="lp">' +
-    [
+  const stat = (k, v, cls) => html`<div class="st ${raw(cls)}"><span>${cap(k)}</span><b>${raw(v)}</b></div>`;
+  const L = (t, v) => html`<div class="f"><span>${t}</span><p>${v || ""}</p></div>`;
+  return html`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${ch.name}: character record</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600&family=Public+Sans:wght@400;500;600;700&display=swap">
+    <style>@page{size:letter;margin:.45in}*{box-sizing:border-box}body{margin:0;color:#14233F;font:10px/1.35 "Public Sans",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font:600 30px/1 Antonio,"Arial Narrow",sans-serif;margin:0}h2{font:600 13px/1 Antonio,"Arial Narrow",sans-serif;letter-spacing:.04em;margin:0 0 6px;padding:4px 8px;border-radius:0 10px 10px 0;color:#14233F}.a{background:#F2A65A}.s{background:#7FC4EA}.l{background:#B9A5E8}.wrap{max-width:7.6in;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14233F;padding-bottom:6px;margin-bottom:10px}.sub{color:#4B5A77;font-size:9px}.grid{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:2fr 1fr 1.4fr 1.4fr}.f{border:1px solid #9AA6BD;border-radius:6px;padding:4px 7px;min-height:34px}.f span{display:block;font:600 8px/1.2 "Public Sans",Arial;letter-spacing:.06em;color:#4B5A77;text-transform:uppercase}.f p{margin:2px 0 0;font-size:11px;font-weight:600}.sec{margin-top:10px}.st{display:flex;justify-content:space-between;align-items:center;border:1px solid #9AA6BD;border-radius:6px;padding:5px 9px}.st span{font-weight:600}.st b{font:600 22px/1 Antonio,"Arial Narrow",sans-serif}.track{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.track i{width:15px;height:15px;border:1.5px solid #14233F;border-radius:3px;display:inline-block}ul{margin:2px 0 0;padding-left:15px}li{margin:1px 0}.tal b{display:block;font-size:10.5px}.tal p{margin:0 0 5px}.lp p{margin:0 0 4px}.lp b{font-weight:700}.foot{margin-top:10px;color:#4B5A77;font-size:8px}@media screen{body{background:#E8ECF4;padding:16px}.wrap{background:#fff;padding:.45in;box-shadow:0 2px 12px rgba(0,0,0,.2)}}</style>
+    </head><body><div class="wrap"><div class="top"><div><div class="sub">Star Trek Adventures 2e: character record</div><h1>${ch.name}</h1>
+    </div><div class="sub" style="text-align:right">${[ch.pronouns, ch.species].filter(Boolean).join(" · ")}</div></div>
+    <div class="grid g4">${L("Rank", ch.rank)}${L("Pronouns", ch.pronouns)}${L("Role", ch.role)}${L("Assignment", "")}</div>
+    <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">${L("Species and traits", S.line.species)}${L("Reputation", "")}
+    </div><div class="grid g2 sec"><div><h2 class="a">Attributes</h2><div class="grid g3">${A.map(k => stat(k, r.at[k], ""))}</div></div>
+    <div><h2 class="s">Departments</h2><div class="grid g3">${D.map(k => stat(k, r.dp[k], ""))}</div></div></div><div class="grid g2 sec">
+    <div class="f"><span>Stress (maximum ${raw(r.stress)})</span><div class="track">${raw(box(r.stress))}</div></div><div class="grid g2">
+    <div class="f"><span>Determination (up to 3)</span><div class="track">${raw(box(3))}</div></div><div class="f"><span>Resistance</span>
+    <p></p></div></div></div><div class="grid g2 sec"><div><h2 class="l">Values</h2><ul>
+    ${ch.values.map(v => html`<li>${v}</li>`)}${raw(Array.from({length: Math.max(0, 4 - ch.values.length)}, () => "<li>&nbsp;</li>").join(""))}
+    </ul><h2 class="l" style="margin-top:8px">Focuses</h2><ul style="columns:2">${ch.focuses.map(v => html`<li>${v}</li>`)}</ul>
+    <h2 class="l" style="margin-top:8px">Species ability</h2><p>${S.block.ability}</p>
+    ${S.block.special ? html`<h2 class="l" style="margin-top:8px">Role benefit</h2><p>${S.block.special.replace(/^Role benefit \([^)]*\): /, "")}</p>` : ""}
+    </div><div><h2 class="a">Talents</h2><div class="tal">${S.tal.map(t => html`<b>${t.name}</b><p>${t.text}</p>`)}</div></div></div>
+    <div class="grid g2 sec"><div><h2 class="s">Lifepath</h2><div class="lp">${[
       ["Environment", S.block.env],
       ["Upbringing", S.block.upb],
       ["Career path", S.block.car],
       ["Experience", S.block.exp],
       ["Career event 1", S.block.ev1],
       ["Career event 2", S.block.ev2]
-    ]
-      .map(([k, v]) => "<p><b>" + k + ":</b> " + esc(v) + "</p>")
-      .join("") +
-    "</div></div>" +
-    '<div><h2 class="s">Equipment</h2><p>' +
-    esc(S.block.equip) +
-    '</p><div class="f" style="min-height:60px;margin-top:6px"><span>Attacks</span></div><div class="f" style="margin-top:6px"><span>Pastime</span><p>' +
-    esc(ch.pastime) +
-    "</p></div></div></div>" +
-    '<div class="f sec" style="min-height:70px"><span>Notes</span><p style="font-weight:400;white-space:pre-line">' +
-    esc(d.fin.notes || "") +
-    "</p></div>" +
-    '<p class="foot">Made with the Lifepath character builder. Rules summaries are our own words; see the Core Rulebook for the full rules.</p></div></body></html>'
-  );
+    ].map(
+      ([k, v]) => html`<p><b>${k}:</b> ${v}</p>`
+    )}</div></div><div><h2 class="s">Equipment</h2><p>${S.block.equip}</p><div class="f" style="min-height:60px;margin-top:6px">
+    <span>Attacks</span></div><div class="f" style="margin-top:6px"><span>Pastime</span><p>${ch.pastime}</p></div></div></div>
+    <div class="f sec" style="min-height:70px"><span>Notes</span><p style="font-weight:400;white-space:pre-line">${d.fin.notes || ""}</p>
+    </div><p class="foot">Made with the Lifepath character builder. Rules summaries are our own words; see the Core Rulebook for the full rules.</p>
+    </div></body></html>`;
 }
 function printRecord() {
   const r = derive(),
     w = open("", "_blank");
   if (!w) return dlg("<h2>Character record</h2><p>Your browser blocked the new window. Allow pop-ups for this page, then try again.</p>");
   w.document.write(
-    recordHtml(r).replace(
+    String(recordHtml(r)).replace(
       "</body>",
       "<script>document.fonts && document.fonts.ready.then(() => setTimeout(() => print(), 300)); setTimeout(() => print(), 2500);<\/script></body>"
     )
