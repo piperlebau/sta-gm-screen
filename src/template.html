@@ -378,6 +378,14 @@ input[type=checkbox]:disabled{opacity:.45;cursor:default}
 #rCost{flex:1;margin:0;display:flex;align-items:center;padding:6px 12px;background:#0E1424;color:var(--ink);font-size:14px}
 #dlgBody .rBar{position:sticky;bottom:0;z-index:1;background:#0F1626;margin-top:10px;padding:10px 0 4px;border-top:1px solid var(--line)}
 #rGo{min-width:150px;height:48px;font-size:21px;letter-spacing:.06em}
+/* attribute and department as tap buttons with the character's rating */
+.pickL{font-size:13px;color:var(--dim);margin:8px 0 6px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.pickB{min-height:44px;border:0;border-radius:4px;padding:0 10px;background:#1A2236;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:6px;font:500 16px var(--head);letter-spacing:.03em;text-align:left}
+.pickB b{font-size:21px;font-weight:600}
+.pickB[aria-pressed=true]{background:var(--sky);color:#000}
+.pick.who{grid-template-columns:repeat(3,minmax(0,1fr))}.pick.who .pickB{padding:6px 10px;line-height:1.15}.pick.who .pickB[aria-pressed=true]{background:var(--lilac)}
+@media (max-width:420px){.pickB{font-size:15px;padding:0 8px}}
 </style>
 </head>
 <body>

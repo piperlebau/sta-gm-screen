@@ -164,7 +164,7 @@ async def main():
         chip = pg.locator('#roster2 .chip.ab').first
         check("NPC special ability shows on its card", await chip.count() == 1)
         await chip.click(); check("tapping the ability shows its text", len(await pg.inner_text("#dlgBody")) > 20); await pg.click("#dlgCancel")
-        await pg.locator('#roster2 [data-c="roll"]').first.click(); await pg.select_option("#rAttr", "daring"); await pg.select_option("#rDept", "security"); await pg.click("#rGo")
+        await pg.locator('#roster2 [data-c="roll"]').first.click(); await pg.click('[data-pickfor="rAttr"] [data-pk="daring"]'); await pg.click('[data-pickfor="rDept"] [data-pk="security"]'); await pg.click("#rGo")
         check("no free re-roll after a roll", await pg.is_hidden("#rGo") and await pg.locator('[data-r="reroll"]').count() == 1)
         check("extra options are folded", not await pg.evaluate("document.querySelector('#rMore').open"))
         check("no page errors (playtest fixes)", not errs, errs[:2])
@@ -199,7 +199,7 @@ async def main():
         await pg.click('#modeSeg [data-mode="guide"]'); check("third mode is Guide", await pg.get_attribute('#modeSeg [data-mode="guide"]', 'aria-pressed') == 'true' and await pg.evaluate("state.guide === true"))
         snap = "JSON.stringify([state.momentum, state.threat, state.log.length, state.chars.filter(c => c.id !== 'shg').map(c => [c.id, c.stress, c.det, c.defeated])])"
         before = await pg.evaluate(snap)
-        await pg.locator('#roster2 .card[data-id="b"] [data-c="roll"]').click(); await pg.select_option("#rAttr", "control"); await pg.select_option("#rDept", "command")
+        await pg.locator('#roster2 .card[data-id="b"] [data-c="roll"]').click(); await pg.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pg.click('[data-pickfor="rDept"] [data-pk="command"]')
         check("Guide roll shows steps, no Roll button", await pg.is_visible("#rGuide") and "Target number" in await pg.inner_text("#rGuide") and await pg.is_hidden("#rGo")); await pg.click("#dlgCancel")
         await pg.locator('#roster2 .card[data-id="b"] [data-c="attack"]').click(); await pg.click('[data-k="go"]')
         check("Guide attack includes the hit steps", "If it hits" in await pg.inner_text("#rGuide")); await pg.click("#dlgCancel")
@@ -395,13 +395,13 @@ async def main():
         pg, errs = await fresh(b)
         await pg.fill("#traitIn", "Smoke"); await pg.press("#traitIn", "Enter"); await pg.click('#traits [data-tr="+"]')
         await pg.fill("#traitIn", "Good light"); await pg.press("#traitIn", "Enter")
-        await pg.click("#rollBtn"); check("roller lists scene traits", await pg.locator("#rTraits select").count() == 2); await pg.select_option("#rAttr", "control"); await pg.select_option("#rDept", "command");
+        await pg.click("#rollBtn"); check("roller lists scene traits", await pg.locator("#rTraits select").count() == 2); await pg.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pg.click('[data-pickfor="rDept"] [data-pk="command"]');
         await pg.fill("#rDiff", "1"); await pg.select_option("#rt0", "1"); await pg.select_option("#rt1", "-1")
         check("trait potency and direction change Difficulty", "Difficulty 2 after traits" in await pg.inner_text("#rCost"), await pg.inner_text("#rCost"))
         await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "3 4"); await pg.click("#rGo")
         check("roll uses the adjusted Difficulty", "against Difficulty 2" in await pg.inner_text("#rResult"))
         check("setup folds away after the roll, result first", await pg.is_hidden("#rForm") and await pg.is_visible("#rResult"))
-        await pg.click('[data-r="new"]'); await pg.select_option("#rAttr", "control"); await pg.select_option("#rDept", "command")
+        await pg.click('[data-r="new"]'); await pg.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pg.click('[data-pickfor="rDept"] [data-pk="command"]')
         await pg.select_option("#rt0", "-1"); await pg.select_option("#rt1", "-1"); await pg.fill("#rDiff", "1")
         check("Difficulty never goes below 0", "Difficulty 0 after traits" in await pg.inner_text("#rCost"), await pg.inner_text("#rCost"))
         check("no page errors (traits)", not errs, errs[:2])
@@ -591,9 +591,9 @@ async def main():
             await gm.locator('#roster2 .card:has-text("USS Calloway") [data-c="dmg"]').click(); await gm.fill("#sdDmg", "12"); await gm.select_option("#sdSys", "engines"); await gm.click('[data-d="apply"]'); await gm.click("#dlgCancel"); await gm.wait_for_timeout(1000)
             me = await pl.inner_text("#me"); check("ship damage reaches the player live", "Shields 8 / 16" in me, me[-300:])
             # task 7: roll log
-            await gm.locator('#roster2 .card:has-text("T") [data-c="roll"]').first.click(); await gm.select_option("#rAttr", "control"); await gm.select_option("#rDept", "command"); await gm.select_option("#rMode", "manual"); await gm.fill("#rDiff", "1"); await gm.fill("#rDice", "3 19"); await gm.click("#rGo"); await gm.click("#dlgCancel")
+            await gm.locator('#roster2 .card:has-text("T") [data-c="roll"]').first.click(); await gm.click('[data-pickfor="rAttr"] [data-pk="control"]'); await gm.click('[data-pickfor="rDept"] [data-pk="command"]'); await gm.select_option("#rMode", "manual"); await gm.fill("#rDiff", "1"); await gm.fill("#rDice", "3 19"); await gm.click("#rGo"); await gm.click("#dlgCancel")
             log = await gm.inner_text("#logRow"); check("GM roll is logged in the scene strip", "rolled 3, 19" in log and "success" in log, log)
-            await pl.click('[data-pa="roll"]'); check("player roll waits for attribute and department", await pl.is_disabled("#rGo")); await pl.select_option("#rAttr", "control"); await pl.select_option("#rDept", "command"); await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "20 20"); await pl.click("#rGo"); await pl.click("#dlgCancel"); await gm.wait_for_timeout(900)
+            await pl.click('[data-pa="roll"]'); check("player roll waits for attribute and department", await pl.is_disabled("#rGo")); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="command"]'); await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "20 20"); await pl.click("#rGo"); await pl.click("#dlgCancel"); await gm.wait_for_timeout(900)
             log = await gm.inner_text("#logRow"); check("player roll is logged on the GM screen", "rolled 20, 20" in log, log)
             check("log is not shared with players by default", await pl.evaluate("document.querySelector('#pLogRow').hidden"))
             await gm.click("#logAll"); await gm.check("#logShare"); await gm.click("#dclose"); await gm.wait_for_timeout(900)
@@ -641,7 +641,7 @@ async def main():
             check("GM gets the hit to resolve", await gm.is_visible("#hitRow") and "Spider X" in await gm.inner_text("#hitBar"))
             await gm.click('[data-ph="go"]'); check("Resolve opens the hit dialog filled in", await gm.inner_text("#dlgTitle") != "" and int(await gm.input_value("#hSev")) >= 1); await gm.click("#dlgCancel")
             await pl.click("#dlgCancel")
-            await pl.click('[data-pa="roll"]'); await pl.select_option("#rAttr", "control"); await pl.select_option("#rDept", "security"); await pl.fill("#rDiff", "2"); await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "18 19"); await pl.click("#rGo"); await pl.wait_for_timeout(300)
+            await pl.click('[data-pa="roll"]'); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="security"]'); await pl.fill("#rDiff", "2"); await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "18 19"); await pl.click("#rGo"); await pl.wait_for_timeout(300)
             check("failure on the phone mentions success at a cost", "success at a cost" in await pl.inner_text("#rResult"))
             await pl.click('[data-r="det"]'); await pl.click('[data-pick="0"]'); await pl.click('[data-pick="1"]'); await pl.fill("#rReDice", "1 3"); await pl.click('[data-r="redo"]'); await gm.wait_for_timeout(900)
             check("Determination re-roll changes the result on the phone", "success" in (await pl.inner_text("#rResult")).split("against")[1][:30])
@@ -661,7 +661,7 @@ async def main():
             check("weapons chosen on the phone land on the sheet", await gm.evaluate("state.chars.find(c => c.id === 'pc1').attacks.map(a => a.name).join()") == "Phaser type-2")
             await pl.wait_for_timeout(600); await pl.click('[data-pa="attack"]'); check("attack then lists only their own weapons", await pl.locator("#pW option").count() == 1); await pl.click("#dlgCancel")
             await gm.evaluate("state.guide = true; save();"); await pl.wait_for_timeout(900)
-            await pl.click('[data-pa="roll"]'); await pl.select_option("#rAttr", "control"); await pl.select_option("#rDept", "security")
+            await pl.click('[data-pa="roll"]'); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="security"]')
             check("phones follow Guide mode", await pl.is_visible("#rGuide") and await pl.is_hidden("#rGo") and "Target number 13" in await pl.inner_text("#rGuide")); await pl.click("#dlgCancel")
             await gm.evaluate("state.guide = false; save();")
             # characters from the Lifepath builder

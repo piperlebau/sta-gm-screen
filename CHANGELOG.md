@@ -9,6 +9,11 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Roll dialogs: tap to choose instead of dropdowns (Claude Opus 5.5)
+- Changed: attribute and department are tap buttons showing the character's ratings (Reason 11, Science 4), on the GM's roll dialog and on players' phones. Who is rolling is tap buttons too when six or fewer people are in the scene (plus Other crew and Other NPC); more than that keeps the dropdown. Each picker writes into a hidden input with the old id (rAttr, rDept, rWho), so the code that fills them in (attacks, ship fire, a GM's called roll) works unchanged. Shared helpers pickGrid, pickSync and pickTap are in common.js.
+- Tests changed: the 18 places that chose an attribute or department from a dropdown now tap the button.
+- Tested: rules, smoke, privacy, builder and the full feature suite.
+
 ## 2026-11-19 LCARS frame and a readable Play mode (Claude Opus 5.5)
 - Owner reviewed a mockup (canvas "GM Screen: calmer Play mode") and asked for it to be built.
 - Frame: true black ground; the rail is a column of colour blocks joined by swept elbows to a bar along the top and a status bar along the bottom ("Saved on this computer. Players join at …"). Join code, Campaign and Files and backup are rail blocks instead of small links. On phones the frame bars are hidden.

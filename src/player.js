@@ -264,9 +264,8 @@ function openRoll(call, atk) {
           : '<p class="sub">Not sure which attribute and department? Ask the GM what to roll.</p>';
   openDlg(
     atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : "Roll for " + c.name,
-    html`${raw(head)}<div id="rGuide" hidden></div><div id="rForm"><div class="two"><span><label for="rAttr">Attribute</label>
-      <select id="rAttr">${opt(ATTR)}</select></span><span><label for="rDept">Department</label><select id="rDept">${opt(DEPT)}</select>
-      </span></div>${raw(fsel || chk("rFocus", "A focus applies", false))}<div class="two"><span>
+    html`${raw(head)}<div id="rGuide" hidden></div><div id="rForm"><div class="two"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
+      <span>${pickGrid("rDept", DEPT, "Department")}</span></div>${raw(fsel || chk("rFocus", "A focus applies", false))}<div class="two"><span>
       ${field("rDiff", "Difficulty (ask the GM)", 1, 0, 9)}</span><span>${field("rBuy", "Extra dice bought", 0, 0, 3)}</span></div>
       ${chk("rUseM", "Pay with Momentum first, then add Threat", true)}<details id="rMore">
       <summary>More options: Determination, talents, complication range</summary><div class="two"><span>
@@ -316,6 +315,8 @@ function setup() {
 function rollInfo() {
   const s = setup(),
     need = !$("#rAttr").value || !$("#rDept").value;
+  pickSync("rAttr", (pub.me || {}).attributes);
+  pickSync("rDept", (pub.me || {}).departments);
   $("#rManual").hidden = !s.manual;
   $("#rGo").textContent = s.manual ? "Interpret" : "Roll";
   $("#rGo").hidden = roll.applied;
@@ -1140,3 +1141,4 @@ $("#mInfo").onclick = () => poolInfo("m");
 $("#tInfo").onclick = () => poolInfo("t");
 document.body.classList.add("rv");
 connect();
+onDlg("pk", pickTap);

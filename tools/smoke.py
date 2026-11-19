@@ -26,7 +26,7 @@ async def main():
         await pg.click("#addChar"); await pg.click("#dlgOk"); await pg.wait_for_timeout(100); await pg.fill("#eName", "Test PC"); await pg.click("#dlgOk")
         check("add a character", await pg.locator("#roster .card").count() == 1 and await pg.locator("#roster2 .card").count() == 1)
         await pg.click('#roster2 .card [data-c="hit"]'); await pg.fill("#hSev", "3"); await pg.click('[data-h="avoid"]'); check("hit applies stress", await pg.evaluate("state.chars[0].stress") == 3)
-        await pg.click('#roster2 .card [data-c="roll"]'); check("roll waits for attribute and department", await pg.is_disabled("#rGo")); await pg.select_option("#rAttr", "control"); await pg.select_option("#rDept", "command"); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 20"); await pg.click("#rGo")
+        await pg.click('#roster2 .card [data-c="roll"]'); check("roll waits for attribute and department", await pg.is_disabled("#rGo")); await pg.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pg.click('[data-pickfor="rDept"] [data-pk="command"]'); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 20"); await pg.click("#rGo")
         check("roller interprets dice", "2 successes" in await pg.inner_text("#rResult")); await pg.click("#dlgCancel")
         await pg.click("#addTrack"); await pg.click("#dlgOk"); await pg.click('[data-a="plus"]'); check("extended task track", await pg.evaluate("state.scenes[0].tracks[0].done") == 1)
         await pg.click("#addScene"); check("second scene", await pg.locator(".tab").count() == 2)

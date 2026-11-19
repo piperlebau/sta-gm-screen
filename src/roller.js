@@ -18,12 +18,19 @@ function openRoll(c) {
   const chk = (id, label, on) => html`<label class="chk"><input id="${id}" type="checkbox"${on ? " checked" : ""}> ${raw(label)}</label>`;
   openDlg(
     "Roll a task",
-    html`<div id="rGuide" hidden></div><div id="rForm"><label for="rWho">Who is rolling</label><select id="rWho">
-      ${here.map(x => html`<option value="${x.id}"${c && c.id === x.id ? " selected" : ""}>${x.name}</option>`)}
-      <option value="other-crew">Someone on the players' side, not in the roster</option>
-      <option value="other-gm">An NPC not in the roster</option></select><div class="two" id="rPick"><span>
-      <label for="rAttr">Attribute</label><select id="rAttr">${opt(ATTR)}</select></span><span><label for="rDept">Department</label>
-      <select id="rDept">${opt(DEPT)}</select></span></div><div class="two"><span>${field("rTarget", "Target number", 10, 1, 20)}</span>
+    html`<div id="rGuide" hidden></div><div id="rForm">${
+      // up to six people in the scene: tap buttons; more than that: a dropdown
+      here.length <= 6
+        ? html`<div class="pickL" id="rWhoL">Who is rolling</div><input type="hidden" id="rWho" value="${c && here.some(x => x.id === c.id) ? c.id : here.length ? here[0].id : "other-crew"}">
+          <div class="pick who" role="group" aria-labelledby="rWhoL" data-pickfor="rWho">${here.map(
+            x => html`<button type="button" class="pickB" data-pk="${x.id}" aria-pressed="false"><span>${x.name}</span><b></b></button>`
+          )}<button type="button" class="pickB" data-pk="other-crew" aria-pressed="false" title="Someone on the players' side, not in the roster"><span>Other crew</span><b></b></button><button type="button" class="pickB" data-pk="other-gm" aria-pressed="false" title="An NPC not in the roster"><span>Other NPC</span><b></b></button></div>`
+        : html`<label for="rWho">Who is rolling</label><select id="rWho">
+          ${here.map(x => html`<option value="${x.id}"${c && c.id === x.id ? " selected" : ""}>${x.name}</option>`)}
+          <option value="other-crew">Someone on the players' side, not in the roster</option>
+          <option value="other-gm">An NPC not in the roster</option></select>`
+    }<div class="two" id="rPick"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
+      <span>${pickGrid("rDept", DEPT, "Department")}</span></div><div class="two"><span>${field("rTarget", "Target number", 10, 1, 20)}</span>
       <span>${field("rDeptV", "Department rating", 2, 0, 5)}</span></div>
       ${chk("rFocus", "A focus applies (dice at or under the department rating count double)", false)}
       <p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p><div class="two"><span>${field("rDiff", "Difficulty", 1, 0, 9)}</span>
@@ -131,6 +138,9 @@ function rollInput(ev) {
     c = rollWho(),
     need = c && !isShip(c) && (!$("#rAttr").value || !$("#rDept").value),
     gn = groupNote(c);
+  pickSync("rWho");
+  pickSync("rAttr", c && c.attributes);
+  pickSync("rDept", c && c.departments);
   $("#rGroup").textContent = gn;
   $("#rGroup").hidden = !gn;
   $("#rManual").hidden = !s.manual;
@@ -412,3 +422,4 @@ onDlg("r", b => {
   }
 });
 $("#rollBtn").onclick = () => openRoll(null);
+onDlg("pk", pickTap);

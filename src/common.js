@@ -73,6 +73,26 @@ function onClick(boxId, keys, fn) {
   }
 }
 const onDlg = (keys, fn) => onClick("dlgBody", keys, fn);
+// Attribute or department picked by tapping: a hidden input (#id) holds the choice; each button shows the character's rating
+function pickGrid(id, keys, label) {
+  return html`<div class="pickL" id="${id}L">${label}</div><input type="hidden" id="${id}" value="">
+    <div class="pick" role="group" aria-labelledby="${id}L" data-pickfor="${id}">${keys.map(
+      k => html`<button type="button" class="pickB" data-pk="${k}" aria-pressed="false"><span>${cap(k)}</span><b></b></button>`
+    )}</div>`;
+}
+function pickSync(id, ratings) {
+  const v = $("#" + id) ? $("#" + id).value : "";
+  document.querySelectorAll('[data-pickfor="' + id + '"] [data-pk]').forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.pk === v));
+    b.querySelector("b").textContent = ratings && ratings[b.dataset.pk] != null ? String(ratings[b.dataset.pk]) : "";
+  });
+}
+// each page that shows a picker registers this once: onDlg("pk", pickTap)
+function pickTap(el) {
+  const inp = $("#" + el.closest("[data-pickfor]").dataset.pickfor);
+  inp.value = el.dataset.pk;
+  inp.dispatchEvent(new Event("input", {bubbles: true}));
+}
 const onDrawer = (keys, fn) => onClick("dbody", keys, fn);
 // ---- safe screen text. html`<b>${name}</b>` escapes every value it is given, so text from players, books or the GM
 // can never become markup by accident. Values that are already html`` (or raw(...), for markup built elsewhere) go in as
