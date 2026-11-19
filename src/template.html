@@ -449,9 +449,6 @@ function bookHits(){
   }
   return h;
 }
-function renderSearchTail(hits){
-  return (hits.length ? "" : '<div class="empty">No rule matches that. Try a shorter word, such as "stress" or "shields".</div>') + '</div></section>';
-}
 function render(){
   document.querySelectorAll(".nav").forEach(b => b.setAttribute("aria-current", !tokens.length && b.dataset.s === section ? "page" : "false"));
   tokens.length ? renderSearch() : renderSection();

@@ -204,7 +204,6 @@ function genKnows(word, kind){
 }
 function genRng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const genFront = (arr, k) => { const i = arr.indexOf(k); if(i > 0){ arr.splice(i, 1); arr.unshift(k); } };
-const genPick = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
 const genSlug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // ctx: {species(name) -> {trait, b:{fixed, choose, from}, ability:{name,text}} | null, weapon(name) -> attack | null}
 function genNpc(o, ctx){

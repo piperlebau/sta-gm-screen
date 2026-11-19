@@ -9,7 +9,8 @@ Owner's standing preferences: concise replies, lead with the deliverable, say pl
 ## Build
 ```
 cd /home/claude/gm-screen
-python3 build.py data        # writes dist/index.html, local/public/index.html, local/public/player.html
+python3 build.py data        # writes dist/index.html, dist/builder.html, local/public/index.html, local/public/player.html
+node tools/rules_test.js     # the rules maths, no browser, under a second; must print RULES OK. Run it first.
 python3 tools/smoke.py       # must print ALL OK before publishing or zipping
 python3 tools/privacy_test.py  # must print PRIVACY OK
 python3 tools/feature_test.py  # checks for features added after the baseline; must print FEATURES OK
@@ -22,11 +23,14 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | Path | Purpose |
 |---|---|
 | `src/template.html` | HTML, CSS, and core script (sections, search, detail drawer). `/*DATA*/[]` and `/*APP*/` are filled by the build. GM-only markup sits between `<!--SIDE-->`, `<!--BAR-->`, `<!--SCENE-->` markers; build.py cuts or replaces those for the player page, so keep them. Roster and notes render twice (right column and scene section, `#roster`/`#roster2`); tests target `#roster2`. |
+| `src/common.js` | Shared by all three pages, loaded first: ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, num, field, packCode and unpackCode (share codes). Each page brings its own `$` and `esc` |
+| `src/rules.js` | Shared by all three pages, no DOM or page state: dice (scoreDie, rollTally), ships (shipHit is the one place a hit is resolved; pass a die function to test it), weapon tables, buildWeapon and refitWeapon, quality helpers, spendTotals, campaign checks (campSpeciesOk, campEventStatus and so on). Tested by tools/rules_test.js |
+| `src/lifepath.js` | Builder only, no DOM: makeLifepath(LP, SPECIES) gives derive(draft, camp), limits, species bonuses. builder.js wraps it with its own draft |
+| `src/terms.js` | GM and player pages: the glossary. QUALITY (one wording per weapon quality, used by ship sheets, the Fire dialog and the phone) and the phone's tap-to-explain words (TERMS, termify). Any element with data-tips holding a .termTip shows the explanation for a [data-term] button inside it |
 | `src/state.js` | Campaign state, save, pools, dialog and drawer helpers |
 | `src/roster.js` | Characters, hits, sheets, scenes, turns, notes panel |
-| `src/ships.js` | Starship cards, damage (shipHit is the one place a hit is resolved), ship editor |
-| `src/terms.js` | Player page only: tap-to-explain words (TERMS, termify, termTip). Any element with data-tips holding a .termTip shows the explanation for a [data-term] button inside it |
-| `src/campaign.js` | Campaign settings for the builder (year, species, guide options), the campaign code, and the campaign check on arriving characters. The builder repeats the same rules (camp, spAllowed, evStatus in builder.js); the server exposes them at GET /api/campaign |
+| `src/ships.js` | Starship cards, the damage dialog, the captain's shaken choice, ship editor (the damage maths is shipHit in rules.js) |
+| `src/campaign.js` | Campaign settings for the builder (year, species, guide options), the campaign code, and the campaign check on arriving characters. The rules themselves are in rules.js, shared with the builder; the server exposes them at GET /api/campaign |
 | `src/shipfire.js` | Starship combat: Fire dialog, torpedo and system-use Threat, NPC turns, Momentum spends after a hit (the `shot` context serves the roller and phone shots), quality summaries, Persistent damage at round end, phone shots (`state.shots`) and opposed calls, weapon builder. Ships carry `conds` (brace, regain) and `shakenPending` for the captain's choice (ships.js) |
 | `src/tracker.js` | Extended task and consequence tracks |
 | `src/roller.js` | GM dice roller, scene traits in Difficulty |
@@ -71,7 +75,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 ## Working agreement (so the work can be reviewed later)
 - The project is a git repository. The baseline tag is `baseline-nov13`. **Commit after every task** with a plain message; do not rewrite history or move the tag.
 - After every task, add an entry to `CHANGELOG.md` (format is at the top of that file).
-- Before calling a task done: `python3 build.py data && python3 tools/smoke.py && python3 tools/privacy_test.py && python3 tools/feature_test.py` must all pass. Do not edit the tests to make them pass; if a test is wrong, say so in the changelog.
+- Before calling a task done: `python3 build.py data && node tools/rules_test.js && python3 tools/smoke.py && python3 tools/privacy_test.py && python3 tools/builder_test.py && python3 tools/feature_test.py` must all pass. New rules maths goes in rules.js (or lifepath.js) with a check in rules_test.js; the screens only call it. Do not edit the tests to make them pass; if a test is wrong, say so in the changelog.
 - A reviewer will follow `REVIEW.md`.
 
 ## Task queue, in suggested order

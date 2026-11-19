@@ -9,6 +9,11 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Refactor step 5: dead code removed; handoff updated (Claude Opus 5.5)
+- Deleted src/template_built.html (an unused copy of the template from the baseline) and two unused functions: renderSearchTail (template.html) and genPick (npcgen.js). A scan of every top-level function and constant across src found no others.
+- HANDOFF: the new shared files (common.js, rules.js, lifepath.js, terms.js) in the layout table; rules_test.js first in the test list; new rules maths belongs in rules.js with a check.
+- Tested: rules RULES OK; smoke, privacy, ip, builder and feature suites all pass.
+
 ## 2026-11-19 Refactor step 2: one copy of shared codes and wording (Claude Opus 5.5)
 - One encoder and decoder for share codes (common.js packCode, unpackCode): the builder's character code, the GM's campaign code, the builder's campaign reader and the GM and phone character readers all use it.
 - One glossary (terms.js, now on the GM page too): QUALITY holds one wording per weapon quality, used by the GM's ship sheets and Fire dialog and by the phone's tap-to-explain words. Small wording changes where the two copies differed (for example Piercing now reads "The weapon ignores the target's Resistance." on both).
