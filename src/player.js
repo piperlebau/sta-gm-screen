@@ -94,6 +94,8 @@ function openRoll(call, atk){
   const chk = (id, label, on, dis) => '<label class="chk"><input id="'+id+'" type="checkbox"'+(on ? " checked" : "")+(dis ? " disabled" : "")+'> '+label+'</label>';
   const as = call && call.assist;
   const head = atk ? '<p class="out">'+esc(call.what)+'. '+cap(call.attr)+' + Security, Difficulty '+call.diff+'.'+(atk.deadly ? ' Choosing Deadly adds 1 Threat.' : '')+'</p>'
+    : call && call.opp ? '<p class="out">'+esc(call.what)+': '+cap(call.attr)+' + '+cap(call.dept)+'.'+(as ? ' '+esc(as.name)+' assists with one die against '+as.at+'.' : '')+'</p><p class="sub">Count your successes: they become the attacker\'s Difficulty. Tap Roll.</p>'
+    : call && call.shot ? '<p class="out">'+esc(call.what)+': '+cap(call.attr)+' + '+cap(call.dept)+', Difficulty '+call.diff+'.'+(as ? ' '+esc(as.name)+' assists with one die against '+as.at+'.' : '')+'</p><p class="sub">If it hits: damage '+call.shot.dmg+'. Everything is filled in. Tap Roll.</p>'
     : call ? '<p class="out">'+(call.what ? esc(call.what)+': ' : '')+cap(call.attr)+' + '+cap(call.dept)+', Difficulty '+call.diff+(call.focus ? ', using your '+esc(call.focus)+' focus' : '')+'.'+(as ? ' '+esc(as.name)+' assists with one die against '+as.at+'.' : '')+'</p><p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>'
     : '<p class="sub">Not sure which attribute and department? Ask the GM what to roll.</p>';
   openDlg(atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : "Roll for " + c.name, head +
@@ -106,6 +108,7 @@ function openRoll(call, atk){
     '<div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">'+(as ? '<label for="rADie">'+esc(as.name)+'\'s assist die</label><input id="rADie" type="number" inputmode="numeric" min="1" max="20">' : '')+'</div>' +
     '<p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns"><button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button></div>');
   if(call){ $("#rAttr").value = call.attr; $("#rDept").value = call.dept; $("#rDiff").value = call.diff; if(call.focus && !$("#rFocusSel")) $("#rFocus").checked = true; }
+  if(call && call.opp){ $("#rDiff").value = 0; $("#rDiff").parentElement.hidden = true; }
   $("#dlgBody").oninput = rollInfo; rollInfo();
 }
 const focusOn = () => $("#rFocusSel") ? !!$("#rFocusSel").value : $("#rFocus").checked;
@@ -130,7 +133,7 @@ function tally(){
   const comps = roll.dice.filter(comp).length + (roll.assist && comp(roll.assist) ? 1 : 0), ok = total >= s.diff;
   return {lead, aS, total, comps, ok, mom: ok ? total - s.diff : 0, comp};
 }
-function lineOf(t){ return t.total + (t.total === 1 ? " success" : " successes") + " against Difficulty " + roll.s.diff + ": " + (t.ok ? "success" + (t.mom ? ", with " + t.mom + " Momentum." : ", with no Momentum.") : "failure, " + (roll.s.diff - t.total) + " short."); }
+function lineOf(t){ if(roll.call && roll.call.opp) return t.total + (t.total === 1 ? " success" : " successes") + ": that is the attacker's Difficulty."; return t.total + (t.total === 1 ? " success" : " successes") + " against Difficulty " + roll.s.diff + ": " + (t.ok ? "success" + (t.mom ? ", with " + t.mom + " Momentum." : ", with no Momentum.") : "failure, " + (roll.s.diff - t.total) + " short."); }
 function showResult(){
   const s = roll.s, t = tally(), c = pub.me, a = roll.atk, as = roll.call && roll.call.assist; roll.mom = t.mom; roll.comps = t.comps;
   const left = Math.max(0, t.mom - roll.used);
@@ -138,7 +141,9 @@ function showResult(){
   let h = '<div class="dice">'+roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.dept, s.focus))).join("")+(roll.assist ? ' <span class="sub">'+esc(as.name)+'</span> '+die(roll.assist, -1, t.aS) : '')+'</div><p class="out">'+lineOf(t)+'</p><p id="rSent" aria-live="polite"></p>';
   if(roll.assist && t.lead === 0 && t.aS) h += '<p class="sub">The ship\'s die succeeded, but it only counts when you score at least one success yourself.</p>';
   if(t.comps) h += '<p class="alert">'+t.comps+(t.comps === 1 ? " complication" : " complications")+'. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for '+(t.comps*2)+' Threat</button></p>';
-  if(!t.ok) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too. Core p. 259.</p>';
+  const sh = roll.call && roll.call.shot, op = roll.call && roll.call.opp;
+  if(!t.ok && !op) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too. Core p. 259.</p>';
+  if(sh) h += t.ok ? '<div class="atkBox"><p><b>Hit.</b> '+esc(sh.weapon)+', damage '+sh.dmg+'. You have '+t.mom+' Momentum'+(sh.vers ? ', plus '+sh.vers+' from Versatile' : '')+'. Tell the GM how to spend it: +1 damage costs '+sh.cost+' each.</p><p class="sub">The GM applies the hit and saves what is left to the pool.</p></div>' : '<p class="alert">Miss.</p>';
   if(a){
     if(!t.ok) h += '<p class="alert">Miss.</p>';
     else if(roll.hitSent) h += '<p class="out">Hit sent to the GM.</p>';
@@ -147,7 +152,7 @@ function showResult(){
         (maxAdd ? '<label for="pAdd">Spend Momentum on extra severity ('+cost+' each, at most +2)</label><select id="pAdd">'+Array.from({length: maxAdd + 1}, (_, i) => '<option value="'+i+'">+'+i+(i ? ' for '+(i*cost)+' Momentum' : '')+'</option>').join("")+'</select>' : '') +
         '<div class="trkBtns"><button type="button" class="btn pri" data-r="hit">Send the hit to the GM</button></div></div>'; }
   }
-  if(left && !roll.banked) h += '<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="'+left+'" value="'+left+'"><button type="button" class="btn" data-r="bank">Save to pool</button></div>';
+  if(left && !roll.banked && !sh && !op) h += '<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="'+left+'" value="'+left+'"><button type="button" class="btn" data-r="bank">Save to pool</button></div>';
   if(roll.rerolling) h += '<div class="atkBox"><p><b>Moment of inspiration.</b> Tap the dice you want to re-roll.</p>' + (roll.detPaid ? '' : '<label for="rVal">Value or Directive you are drawing on</label><select id="rVal">'+list(c.values).concat((pub.directives || []).map(d => "Directive: " + d)).map(v => '<option>'+esc(v)+'</option>').join("")+'</select>') +
       (s.manual ? '<label for="rReDice">New numbers for those dice</label><input id="rReDice" type="text" inputmode="numeric" placeholder="7 12">' : '') + '<div class="trkBtns"><button type="button" class="btn pri" data-r="redo">Re-roll the chosen dice</button></div></div>';
   else if(!roll.rerolled && !roll.banked && !roll.hitSent && c.kind === "pc" && (c.det > 0 || detCredit) && (list(c.values).length || (pub.directives || []).length || detCredit)) h += '<p><button type="button" class="lnk" data-r="det">Spend Determination to re-roll some dice'+(detCredit ? " (already paid)" : "")+'</button></p>';
@@ -155,6 +160,8 @@ function showResult(){
 }
 function sendResult(verb){
   const t = tally(), s = roll.s, r = roll; r.sent = "wait"; paintSent();
+  if(roll.call && roll.call.opp) send({t: "oppres", oid: roll.call.opp.oid, total: t.total});
+  if(roll.call && roll.call.shot) send({t: "shotres", sid: roll.call.shot.sid, ok: t.ok, mom: t.mom, comps: t.comps, text: pub.me.name + " " + verb + " " + roll.dice.join(", ") + (roll.assist ? " with " + roll.call.assist.name + " assisting " + roll.assist : "") + ": " + lineOf(t)});
   send({t: "result", text: pub.me.name + " " + verb + " " + roll.dice.join(", ") + (roll.assist ? " with " + roll.call.assist.name + " assisting " + roll.assist : "") + " (" + cap($("#rAttr").value) + " + " + cap($("#rDept").value) + (s.focus && $("#rFocusSel") ? ", focus " + $("#rFocusSel").value : "") + ", target " + s.target + "): " + lineOf(t) + (t.comps ? " " + t.comps + " complication" + (t.comps === 1 ? "." : "s.") : "")}).then(ok => { r.sent = ok ? "ok" : "fail"; if(roll === r) paintSent(); });
 }
 function paintSent(){

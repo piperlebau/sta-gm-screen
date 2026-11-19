@@ -174,7 +174,12 @@ $("#dbody").addEventListener("click", ev => {
     return;
   }
   if(a === "libdel"){ if(b.dataset.sure){ libRemove(b.dataset.lib); closeDetail(); } else { b.dataset.sure = "1"; b.textContent = "Tap again to remove"; } return; }
-  if(a === "addship"){ const e = byId[b.dataset.ship]; if(!e) return; const have = state.chars.filter(c => c.src === e.ship.id).length; state.chars.push(fromShip(e.ship, have ? e.title + " " + (have + 1) : e.title, $("#shipSide").value)); save(); renderRoster(); $("#addMsg").textContent = "Added to the roster."; return; }
+  if(a === "addship"){ const e = byId[b.dataset.ship]; if(!e) return; const have = state.chars.filter(c => c.src === e.ship.id).length, side = $("#shipSide").value, nm = ($("#shipName").value || "").trim().slice(0, 60), sc = e.ship.scale || 1;
+    const reinf = side === "gm" && $("#shipReinf") && $("#shipReinf").checked;
+    if(reinf && state.threat < sc){ $("#addMsg").textContent = "Not enough Threat: bringing in " + e.title + " costs " + sc + ", and you have " + state.threat + "."; return; }
+    const ship = fromShip(e.ship, nm || (have ? e.title + " " + (have + 1) : e.title), side); state.chars.push(ship);
+    if(reinf){ state.threat -= sc; addLog(ship.name + " arrives as reinforcements: " + sc + " Threat spent.", cur().id); }
+    save(); pools(); renderRoster(); $("#addMsg").textContent = "Added " + ship.name + " to the roster." + (reinf ? " Spent " + sc + " Threat." : ""); $("#shipName").value = ""; return; }
   const c = sheetChar; if(!c) return;
   if(a === "editship"){ closeDetail(); return editShip(c); }
   if(a === "edit"){ closeDetail(); editChar(c); }
@@ -269,7 +274,7 @@ $("#traits").addEventListener("click", ev => {
   if(b.dataset.tr === "+") t.potency++; else if(t.potency > 1) t.potency--; else cur().traits = cur().traits.filter(x => x !== t);
   save(); renderScene();
 });
-["#turns", "#barTurns"].forEach(sel => $(sel).addEventListener("click", ev => { const b = ev.target.closest(".turn"); if(!b) return; const c = state.chars.find(x => x.id === b.dataset.id); if(c){ if(isShip(c)){ c.turns = ((c.turns||0) + 1) % (c.scale + 1); c.acted = c.turns >= c.scale; } else c.acted = !c.acted; save(); renderTurns(); } }));
+["#turns", "#barTurns"].forEach(sel => $(sel).addEventListener("click", ev => { const b = ev.target.closest(".turn"); if(!b) return; const c = state.chars.find(x => x.id === b.dataset.id); if(c){ if(isShip(c)){ const was = c.turns || 0; c.turns = (was + 1) % (c.scale + 1); c.acted = c.turns >= c.scale; if(c.turns > was) c.conds = list(c.conds).filter(k => k !== "brace"); } else { c.acted = !c.acted; if(c.acted && isCrew(c)) state.chars.forEach(x => { if(isShip(x) && x.side !== "gm" && x.sceneId === c.sceneId) x.conds = list(x.conds).filter(k => k !== "brace"); }); } save(); renderTurns(); renderRoster(); } }));
 $("#nextRound").onclick = () => { const pn = shipRoundEnd(cur().id); state.chars.forEach(c => { if(c.sceneId === cur().id){ c.acted = false; c.turns = 0; } }); cur().round++; cur().note = pn; save(); renderRoster(); renderScene(); };
 $("#newScene").onclick = () => {
   const had = state.momentum > 0; state.momentum = Math.max(0, state.momentum - 1);

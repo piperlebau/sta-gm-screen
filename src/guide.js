@@ -20,7 +20,7 @@ function guideShip(c){
     "Damage: " + num("sdDmg", 1) + ", less Resistance " + c.resistance + (num("sdRes", 0) ? " plus " + num("sdRes", 0) : "") + ($("#sdPierce").checked ? " (Piercing: skip this)" : "") + ", never below 1.",
     "Shields are " + c.shields + " of " + c.shieldsMax + ". Subtract the damage." + (c.shields === 0 ? " They are already down, so this is a breach instead." : ""),
     "Dropping below " + half + " (half) makes the ship Shaken. Dropping below " + quarter + " (a quarter) is Shaken again, or a breach if this hit already Shook it. Reaching 0 is a breach.",
-    c.side === "gm" ? "Shaken NPC ships brace for impact: no major action on their next turn." : "Shaken: roll 1d20, re-rolling 19 and 20. 1 to 6: brace for impact. 7 to 12: Reserve Power is lost and the next Regain Power task is +1 Difficulty. 13 to 18: the ship takes a complication. The commanding officer may pick a different result.",
+    c.side === "gm" ? "Shaken NPC ships brace for impact: no major action on their next turn." : "Shaken: the captain picks one of these, or rolls 1d20 for it (re-rolling 19 and 20). 1 to 6: brace for impact. 7 to 12: Reserve Power is lost and the next Regain Power task is +1 Difficulty. 13 to 18: the ship takes a complication.",
     "Breach: roll 1d20 for the system. 1 Communications, 2 Computers, 3 to 6 Engines, 7 to 9 Sensors, 10 to 17 Structure, 18 to 20 Weapons.",
     "A system with " + sysDead + " or more breaches is destroyed. More than " + c.scale + " breaches in total is critical damage.",
     "Change the shields yourself with the buttons on the ship's card."

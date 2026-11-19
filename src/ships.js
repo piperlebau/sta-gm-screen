@@ -11,7 +11,7 @@ function shipBlockHtml(o){
     '<p class="sb"><b>Scale:</b> '+esc(o.scale)+' &nbsp; <b>Resistance:</b> '+esc(o.resistance)+' &nbsp; <b>Shields:</b> '+esc(o.shieldsMax ?? o.shields)+'</p>' +
     (o.crewQuality ? '<p class="sb"><b>Crew:</b> '+esc(o.crewQuality)+(o.crewAttribute ? ' (attribute '+esc(o.crewAttribute)+', department '+esc(o.crewDepartment)+')' : '')+'</p>' : '') +
     '<h3>Systems</h3>'+grid(SYS, o.systems)+'<h3>Departments</h3>'+grid(DEPT, o.departments) +
-    (list(o.weapons).length ? '<h3>Weapons</h3><ul>'+o.weapons.map(w => '<li><b>'+esc(w.name)+'</b>: '+[w.type, w.range ? w.range+" range" : "", w.damage ? "damage "+w.damage : "", w.qualities].filter(x => x && String(x).trim()).map(esc).join(", ")+'</li>').join("")+'</ul>' +
+    (list(o.weapons).length ? '<h3>Weapons</h3><ul>'+o.weapons.map(w => '<li><b>'+esc(w.name)+'</b>: '+[wType(w), w.range ? w.range+" range" : "", w.damage ? "damage "+w.damage : "", w.qualities].filter(x => x && String(x).trim()).map(esc).join(", ")+'</li>').join("")+'</ul>' +
       (qualityNotes(o.weapons.flatMap(wQual)) ? '<details class="qNotes"><summary>What these qualities do</summary><ul>'+qualityNotes(o.weapons.flatMap(wQual))+'</ul><p class="sub">Short summaries. Core Rulebook pages 226 to 229 have the full rules.</p></details>' : '') : '') +
     (list(o.special).length ? '<h3>Talents and special rules</h3><ul>'+o.special.map(s => '<li><b>'+esc(s.name)+'</b>: '+esc(s.text)+'</li>').join("")+'</ul>' : '');
 }
@@ -24,8 +24,11 @@ function shipCardHtml(c){
     (c.defeated ? '<span class="chip bad">Destroyed</span>' : crit ? '<span class="chip bad">Critical damage: no actions</span>' : '') +
     SYS.filter(k => (c.breaches||{})[k]).map(k => '<button class="chip bad" data-c="br-'+k+'" aria-label="Repair one '+k+' breach">'+cap(k)+' breach'+(c.breaches[k] > 1 ? ' '+c.breaches[k] : '')+(c.breaches[k] >= Math.ceil(c.scale/2) ? ', destroyed' : '')+' ×</button>').join("") +
     list(c.persist).map((p, i) => '<button class="chip bad" data-c="pe-'+i+'" aria-label="Stop the Persistent damage from '+esc(p.name)+'">'+esc(p.name)+': '+p.dmg+' a round, '+p.rounds+' left ×</button>').join("") +
+    (c.shakenPending ? '<button class="chip bad" data-c="shaken">Shaken: the captain picks a result</button>' : '') +
+    list(c.conds).map(k => '<button class="chip bad" data-c="cd-'+k+'" aria-label="Clear: '+esc(SHIP_COND[k] || k)+'">'+esc(SHIP_COND[k] || k)+' ×</button>').join("") +
+    shotChips(c) +
     (c.side === "gm" && Object.keys(c.sysUsed || {}).length ? '<span class="chip">Used this round: '+Object.keys(c.sysUsed).map(cap).join(", ")+'</span>' : '')+'</div>' +
-    '<div class="cardBtns">'+(shipWeapons(c).length ? '<button class="btn" data-c="fire">Fire</button>' : '')+'<button class="btn" data-c="dmg">Take damage</button>'+(c.side === "gm" ? '<button class="btn" data-c="roll">Roll</button>' : '')+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+'</div></div>';
+    '<div class="cardBtns"><button class="btn" data-c="fire">Fire</button><button class="btn" data-c="dmg">Take damage</button>'+(c.side === "gm" ? '<button class="btn" data-c="roll">Roll</button>' : '')+(state.scenes.length > 1 ? '<button class="btn" data-c="move">Move</button>' : '')+'</div></div>';
 }
 function shipAction(c, a){
   if(a === "sh+") c.shields = clamp(c.shields+1, 0, c.shieldsMax);
@@ -33,13 +36,40 @@ function shipAction(c, a){
   else if(a === "reserve") c.reserve = !c.reserve;
   else if(a.startsWith("br-")){ const k = a.slice(3); c.breaches[k] = Math.max(0, (c.breaches[k]||0) - 1); if(c.defeated && totalBreaches(c) <= c.scale) c.defeated = false; }
   else if(a.startsWith("pe-")) c.persist = list(c.persist).filter((p, i) => i !== +a.slice(3));
+  else if(a.startsWith("cd-")) c.conds = list(c.conds).filter(k => k !== a.slice(3));
+  else if(a === "shaken"){ openDlg("Shaken: " + c.name, shakenPickHtml(c) || '<p>Nothing left to pick.</p>', null, null, null); $("#dlgCancel").textContent = "Close"; return true; }
+  else if(a.startsWith("shot-")) return openShotDlg(a.slice(5)), true;
   else if(a === "dmg") return damageDlg(c), true;
   else if(a === "fire") return fireDlg(c), true;
   else return false;
   save(); renderRoster(); return true;
 }
 const SYSHIT = v => v === 1 ? "communications" : v === 2 ? "computers" : v <= 6 ? "engines" : v <= 9 ? "sensors" : v <= 17 ? "structure" : "weapons";
-const SHAKEN = v => v <= 6 ? "Brace for impact: the next turn taken aboard has no major action." : v <= 12 ? "Losing power: Reserve Power is lost, and the next Regain Power task is +1 Difficulty." : "Casualties and minor damage: the ship takes a complication.";
+// shaken on a players' ship: the captain (or highest-ranking officer aboard) picks a result or rolls for it (Core pp. 308 to 309)
+const SHAKE_OPTS = [["brace", "Brace for impact", "the next turn taken aboard has no major action."], ["power", "Losing power", "Reserve Power is lost, and the next Regain Power task is +1 Difficulty."], ["casualty", "Casualties and minor damage", "the ship takes a complication."]];
+const SHIP_COND = {brace: "Braced: next turn has no major action", regain: "Next Regain Power +1 Difficulty"};
+function shakenPickHtml(c){
+  if(!c || !c.shakenPending) return "";
+  return '<div class="atkBox skBox"><p><b>' + esc(c.name) + ' is shaken.</b> The captain, or the highest-ranking officer aboard, picks one, or rolls for it.' + (c.shakenPending > 1 ? ' ' + c.shakenPending + ' results to pick.' : '') + '</p><div class="cardBtns">' +
+    SHAKE_OPTS.map(o => '<button type="button" class="btn" data-sk="' + o[0] + '" data-skship="' + c.id + '">' + o[1] + '</button>').join("") + '<button type="button" class="btn" data-sk="roll" data-skship="' + c.id + '">Roll for it</button></div>' +
+    '<p class="sub">' + SHAKE_OPTS.map(o => '<b>' + o[1] + ':</b> ' + o[2]).join(" ") + ' Core p. 308.</p></div>';
+}
+function shakenApply(c, k){
+  if(k === "brace"){ c.conds = [...new Set(list(c.conds).concat("brace"))]; return "Brace for impact: the next turn taken aboard has no major action."; }
+  if(k === "power"){ const had = !!c.reserve; c.reserve = false; c.conds = [...new Set(list(c.conds).concat("regain"))]; return "Losing power: " + (had ? "Reserve Power is lost" : "no Reserve Power to lose") + ", and the next Regain Power task is +1 Difficulty."; }
+  return "Casualties and minor damage: the ship takes a complication. Name it and add it as a trait.";
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-sk]"); if(!b) return;
+  const c = state.chars.find(x => x.id === b.dataset.skship); if(!c || !c.shakenPending) return;
+  let k = b.dataset.sk, v = 0;
+  if(k === "roll"){ v = d20(); while(v >= 19) v = d20(); k = v <= 6 ? "brace" : v <= 12 ? "power" : "casualty"; }
+  const msg = c.name + (v ? ", shaken: rolled " + v + ". " : ", shaken: the captain chose. ") + shakenApply(c, k);
+  c.shakenPending--; addLog(msg, c.sceneId);
+  state.chars.filter(x => x.kind === "pc" && x.sceneId === c.sceneId).forEach(x => notifyChar(x, msg));
+  const box = b.closest(".skBox"); if(box){ const d = document.createElement("div"); d.innerHTML = '<p class="alert">' + esc(msg) + '</p>' + shakenPickHtml(c); box.replaceWith(...d.childNodes); }
+  save(); renderRoster();
+});
 let dmgShip = null;
 function damageDlg(c){
   dmgShip = c;
@@ -69,8 +99,8 @@ function shipHit(c, o){
   }
   if(shaken && o.depleting){ shaken = 0; out.push("Depleting: not shaken."); }
   if(shaken){
-    if(c.side === "gm") out.push("Shaken. NPC ships always brace for impact: its next turn has no major action.");
-    else { let v = d20(); while(v >= 19) v = d20(); if(v > 6 && v <= 12) c.reserve = false; out.push("Shaken (rolled " + v + "). " + SHAKEN(v) + " The commanding officer may choose a different result."); }
+    if(c.side === "gm"){ c.conds = [...new Set(list(c.conds).concat("brace"))]; out.push("Shaken. NPC ships always brace for impact: its next turn has no major action."); }
+    else { c.shakenPending = (c.shakenPending || 0) + shaken; out.push("Shaken: the captain picks a result, or rolls for it."); }
   }
   if(breaches && o.hy && o.hy.left){ breaches++; o.hy.left = false; out.push("High Yield adds a breach."); }
   if(breaches){
@@ -87,7 +117,7 @@ function shipHit(c, o){
 $("#dlgBody").addEventListener("click", ev => {
   const b = ev.target.closest("[data-d]"); if(!b || !dmgShip) return; const c = dmgShip;
   const r = shipHit(c, {dmg: num("sdDmg",1), res: num("sdRes",0), pierce: $("#sdPierce").checked, sys: $("#sdSys").value});
-  $("#sdOut").innerHTML = '<p class="alert">' + r.out.map(esc).join(" ") + '</p>'; b.disabled = true;
+  $("#sdOut").innerHTML = '<p class="alert">' + r.out.map(esc).join(" ") + '</p>' + shakenPickHtml(c); b.disabled = true;
   shipNotify(c, r.out);
   save(); renderRoster();
 });
@@ -98,7 +128,9 @@ function fromShip(n, name, side){
 }
 function openShipEntry(e){
   showDrawer(e.title, '<p class="meta">'+esc(e.group)+', <strong>'+esc(e.cost||"")+'</strong></p><p>'+esc(e.summary)+'</p>'+shipBlockHtml(e.ship) +
-    '<div class="addRow"><label for="shipSide">Add as</label><select id="shipSide"><option value="gm">NPC ship</option><option value="crew">Player ship</option></select><button class="btn pri" data-s="addship" data-ship="'+esc(e.id)+'">Add to roster</button></div><p class="sub" id="addMsg" aria-live="polite"></p>',
+    '<label for="shipName">Name (optional)</label><input id="shipName" type="text" maxlength="60" placeholder="'+esc(e.title)+'">' +
+    '<div class="addRow"><label for="shipSide">Add as</label><select id="shipSide"><option value="gm">NPC ship</option><option value="crew">Player ship</option></select><button class="btn pri" data-s="addship" data-ship="'+esc(e.id)+'">Add to roster</button></div>' +
+    '<label class="chk" id="shipReinfL"><input id="shipReinf" type="checkbox"'+((cur().round > 1 || state.chars.some(c => c.sceneId === cur().id && (c.acted || c.turns))) ? " checked" : "")+'> Arriving during the scene: spend '+(e.ship.scale || 1)+' Threat (reinforcements, Core p. 326)</label><p class="sub" id="addMsg" aria-live="polite"></p>',
     "Core Rulebook, page " + e.page);
 }
 function openShipSheet(c){
@@ -133,3 +165,4 @@ function editShip(c){
       save(); renderRoster();
     }, weaponFormInput);
 }
+document.addEventListener("change", ev => { if(ev.target.id === "shipSide" && $("#shipReinfL")) $("#shipReinfL").hidden = ev.target.value !== "gm"; });

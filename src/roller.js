@@ -80,14 +80,16 @@ function rollShow(){
   let h = '<div class="dice">'+roll.dice.map((v,i) => die(v, i, scoreDie(v, s.target, s.dept, s.focus), false)).join("")+(roll.assist ? '<span class="sub">assist</span>'+die(roll.assist, -1, aS, true) : '')+'</div>';
   h += '<p class="out">'+total+(total === 1 ? " success" : " successes")+" against Difficulty "+s.diff+": "+(ok ? "success" + (mom ? ", with " + mom + " Momentum to spend or save." : ", with no Momentum.") : "failure, " + (s.diff - total) + " short.")+'</p>';
   if(roll.assist && lead === 0 && aS) h += '<p class="sub">The assist die succeeded, but it does not count because the leader scored no successes.</p>';
-  if(comps) h += '<p class="alert">'+comps+(comps === 1 ? " complication" : " complications")+": add a problem as a trait for each, or trade each for 2 Threat. <button type=\"button\" class=\"lnk\" data-r=\"comp\">Take "+(comps*2)+" Threat instead</button></p>";
+  if(comps) h += s.side === "gm"
+    ? '<p class="alert">'+comps+(comps === 1 ? " complication" : " complications")+": add a problem as a trait for each, or buy each off for 2 Threat (Core p. 326)."+(roll.ship ? " On an attack, you can also take 1 off the damage for each (below)." : "")+' <button type="button" class="lnk" data-r="comp" data-gm="1"'+(state.threat < comps*2 ? " disabled" : "")+'>Spend '+(comps*2)+' Threat to buy '+(comps === 1 ? "it" : "them")+' off</button>'+(state.threat < comps*2 ? ' <span class="sub">(you have '+state.threat+')</span>' : '')+'</p>'
+    : '<p class="alert">'+comps+(comps === 1 ? " complication" : " complications")+": add a problem as a trait for each, or trade each for 2 Threat."+(roll.ship ? " On an attack, you can also take 1 off the damage for each (below)." : "")+' <button type="button" class="lnk" data-r="comp">Take '+(comps*2)+' Threat instead</button></p>';
   if(!ok) h += '<p class="sub">If failing would stall the story, you can allow success at cost: it works, with one extra complication and no Momentum.</p>';
   h += '<div class="trkBtns">';
   if(mom && !roll.ship) h += s.side === "gm" ? '<button type="button" class="btn pri" data-r="bank">Add '+mom+' to Threat</button>' : '<label for="rBank" class="sub">Momentum to save</label><input id="rBank" type="number" inputmode="numeric" min="0" max="'+mom+'" value="'+mom+'"><button type="button" class="btn pri" data-r="bank">Save to pool</button>';
   if(!s.manual && !(roll.ship && roll.ship.done)) h += '<button type="button" class="btn" data-r="reroll">Re-roll selected dice</button>';
   h += '<button type="button" class="btn" data-r="spends">Momentum spends</button></div><p class="sub" id="rNote">'+(s.manual ? "" : "Tap dice to select them for a re-roll (Determination, talents, or Aim).")+'</p>';
   if(roll.attack){ const box = attackBox(ok, mom, s.diff - total); h = h.replace('<div class="trkBtns">', box + '<div class="trkBtns">'); }
-  if(roll.ship){ const box = shipHitBox(ok, mom, s.diff - total); h = h.replace('<div class="trkBtns">', box + '<div class="trkBtns">'); }
+  if(roll.ship){ shot = {f: roll.ship, mom, comps, logText: roll.logText, logId: roll.logId, redraw: rollShow}; const box = shipHitBox(ok, mom, s.diff - total, comps); h = h.replace('<div class="trkBtns">', box + '<div class="trkBtns">'); }
   $("#rResult").innerHTML = h;
   if(roll.ship) shipBoxCalc();
 }
@@ -105,7 +107,7 @@ $("#dlgBody").addEventListener("click", ev => {
       dice = Array.from({length: s.n}, d20); if(s.po) dice[0] = 1; if(s.at) assist = d20();
     }
     if(!roll.applied){
-      const sx = shipRollCost(); shipRollPaid();
+      const sx = shipRollCost(); shipRollPaid(); shipTurnUsed(rollWho());
       state.momentum -= s.useM; state.threat = Math.max(0, state.threat + s.addT - s.spendT + sx.add - sx.spend);
       if(roll.attack && roll.attack.deadly) state.threat = s.side === "gm" ? Math.max(0, state.threat - 1) : state.threat + 1;
       const c = rollWho(); if(s.po && c){ c.det = Math.max(0, c.det - 1); }
@@ -116,7 +118,10 @@ $("#dlgBody").addEventListener("click", ev => {
   }
   if(a === "pick"){ const i = +b.dataset.i; if(i < 0) return; roll.picked = roll.picked.includes(i) ? roll.picked.filter(x => x !== i) : roll.picked.concat(i); return rollShow(); }
   if(a === "reroll"){ if(!roll.picked.length){ $("#rNote").textContent = "Tap one or more dice first."; return; } roll.picked.forEach(i => roll.dice[i] = d20()); roll.picked = []; rollShow(); addLog(roll.logText.replace(" rolled ", " re-rolled to "), cur().id, roll.logId); return; }
-  if(a === "comp"){ const n = +(b.textContent.match(/\d+/) || [0])[0]; state.threat += n; save(); pools(); b.disabled = true; b.textContent = n + " Threat added"; return; }
+  if(a === "comp"){ const n = +(b.textContent.match(/\d+/) || [0])[0];
+    if(b.dataset.gm){ if(state.threat < n) return; state.threat -= n; b.textContent = n + " Threat spent"; addLog("Spent " + n + " Threat to buy off " + (n > 2 ? "complications." : "a complication."), cur().id); }
+    else { state.threat += n; b.textContent = n + " Threat added"; }
+    save(); pools(); b.disabled = true; return; }
   if(a === "bank"){
     if(roll.setup.side === "gm"){ state.threat += roll.mom; b.textContent = roll.mom + " added to Threat"; }
     else { const want = clamp(num("rBank", roll.mom), 0, roll.mom), room = 6 - state.momentum, put = Math.min(want, room); state.momentum += put; b.textContent = put + " saved" + (put < want ? ", pool is full" : ""); }
