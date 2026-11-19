@@ -2888,6 +2888,24 @@
     "size": "1H",
     "qualities": "",
     "escalation": 0
+   },
+   {
+    "name": "Knife or dagger",
+    "type": "Melee",
+    "injury": "Deadly",
+    "severity": 2,
+    "size": "1H",
+    "qualities": "Hidden 1",
+    "escalation": 0
+   },
+   {
+    "name": "Particle rifle",
+    "type": "Ranged",
+    "injury": "Stun/Deadly",
+    "severity": 4,
+    "size": "2H",
+    "qualities": "Accurate",
+    "escalation": 0
    }
   ],
   "special": [

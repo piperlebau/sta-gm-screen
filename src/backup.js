@@ -1,7 +1,20 @@
 // ---- campaign export and import
+// saving a file: the artifact viewer's downloads capability when the page runs on claude.ai (the viewer asks first), a plain download everywhere else
+let dlNs = null; const inViewer = !!(window.claude && window.claude.use);
+(async () => { try { if(inViewer) dlNs = await claude.use("downloads"); } catch(e) { dlNs = null; } })();
+const canSaveFiles = () => inViewer ? !!dlNs : true;
+async function saveFile(name, text){
+  if(inViewer){
+    if(!dlNs) return {ok: false, msg: "Saving files isn't available here. Use Copy instead."};
+    try { await dlNs.save({filename: name, data: text}); return {ok: true, msg: "Saved as " + name + "."}; }
+    catch(e){ const c = e && e.code; return {ok: false, msg: c === "declined" ? "Not saved." : c === "rate_limited" ? "Another save is waiting for an answer. Try again in a moment." : "Saving files isn't available here. Use Copy instead."}; }
+  }
+  const u = URL.createObjectURL(new Blob([text], {type: "application/json"})), l = document.createElement("a"); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  return {ok: true, msg: "Saved as " + name + "."};
+}
 function backupText(){ return JSON.stringify({app: "sta-gm-screen", exported: new Date().toISOString(), state}, null, 1); }
 function backupDlg(){
-  const canDownload = !!local;
+  const canDownload = canSaveFiles();
   openDlg("Back up or move your campaign",
     '<p>Save everything (roster, scenes, notes, tracks, pools) as a file, or bring a saved campaign in. Your rulebook PDFs are not included.</p>' +
     '<h3>Export</h3><div class="trkBtns">'+(canDownload ? '<button type="button" class="btn pri" data-bk="download">Download campaign file</button>' : '')+'<button type="button" class="btn'+(canDownload ? '' : ' pri')+'" data-bk="copy">Copy to clipboard</button></div>' +
@@ -26,11 +39,8 @@ function importCheck(text){
 $("#dlgBody").addEventListener("click", async ev => {
   const b = ev.target.closest("[data-bk]"); if(!b) return; const a = b.dataset.bk;
   if(a === "open") return backupDlg();
-  if(a === "download"){
-    const url = URL.createObjectURL(new Blob([backupText()], {type: "application/json"})), link = document.createElement("a");
-    link.href = url; link.download = "sta-campaign-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
-    b.textContent = "Downloaded";
-  } else if(a === "copy"){
+  if(a === "download"){ const r = await saveFile("sta-campaign-" + new Date().toISOString().slice(0, 10) + ".json", backupText()); b.textContent = r.ok ? "Saved" : r.msg; }
+  else if(a === "copy"){
     try { await navigator.clipboard.writeText(backupText()); b.textContent = "Copied"; }
     catch(e) { $("#bkImpText").value = backupText(); $("#bkImpText").select(); b.textContent = "Select the text below and copy it"; }
   } else if(a === "paste") importCheck($("#bkImpText").value);
@@ -46,7 +56,7 @@ $("#dlgBody").addEventListener("change", ev => {
 
 $("#dlgBody").addEventListener("click", async ev => {
   const b = ev.target.closest("[data-lb]"); if(!b) return; const a = b.dataset.lb, m = $("#lbMsg");
-  if(a === "download"){ const u = URL.createObjectURL(new Blob([libExport()], {type: "application/json"})), l = document.createElement("a"); l.href = u; l.download = "my-npcs.json"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); m.textContent = "Saved as my-npcs.json."; }
+  if(a === "download"){ const r = await saveFile("my-npcs.json", libExport()); m.textContent = r.msg; }
   if(a === "copy"){ try { await navigator.clipboard.writeText(libExport()); m.textContent = "Copied."; } catch(e) { $("#lbText").value = libExport(); $("#lbText").select(); m.textContent = "Select the text above and copy it."; } }
   if(a === "import"){ const f = $("#lbFile").files[0]; const t = f ? await f.text() : $("#lbText").value; m.textContent = t.trim() ? libImport(t) : "Choose a library file or paste one first."; }
 });

@@ -155,7 +155,7 @@ function openSheet(c){
 function fromNpc(n, name){
   return {id: uid(), name, kind: n.category in KIND ? n.category : "creature", src: n.id, stress: 0, stressMax: 0, det: 0, pthreat: n.personalThreat||0, pthreatMax: n.personalThreat||0, avoided: false, protection: n.protection||0,
     injuries: [], defeated: false, acted: false, sceneId: cur().id, attributes: Object.assign({}, n.attributes), departments: Object.assign({}, n.departments), extraordinary: n.extraordinary || null,
-    focuses: list(n.focuses).slice(), values: list(n.values).slice(), traits: list(n.traits).slice(), attacks: list(n.attacks).slice(), special: list(n.special).slice(), escalation_options: list(n.escalation_options).slice(), notes: "", page: n.page || 0};
+    focuses: list(n.focuses).slice(), values: list(n.values).slice(), traits: list(n.traits).slice(), attacks: list(n.attacks).slice(), special: list(n.special).slice(), escalation_options: list(n.escalation_options).slice(), notes: String(n.notes || ""), page: n.page || 0};
 }
 function openNpc(e){
   showDrawer(e.title, '<p class="meta">'+esc(e.group)+', <strong>'+esc(e.cost||"")+'</strong></p><p>'+esc(e.summary)+'</p>'+statBlockHtml(e.npc) + (e.npc && e.npc.notes ? '<p class="sub">'+esc(e.npc.notes)+'</p>' : '') +

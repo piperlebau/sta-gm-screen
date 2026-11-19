@@ -221,7 +221,7 @@ const LIST = [
    blurb: "Prime Minister of Angosia III, who sought Federation membership while his war veterans sat in a prison colony (2366).",
    values: ["Angosia's peace must not be disturbed"], focuses: ["Politics", "Persuasion", "Angosian Law"],
    special: [R("Political Spin", "Familiarity", "justifying his government's actions to outsiders"), R("Cabinet Support", "Guidance", "his officials")]}),
- P({name: "Angosian Veteran", tier: "minor", aff: "Civilian", group: "Angosia", role: "soldier", species: "Angosian", trait: "Tarsian War Veteran", special: [R("Danger Response", "Additional Threat Spent", "it is attacked or cornered", "gain 1 automatic success on its next task"), R("Trained Killer", "Threatening", "fighting hand to hand")],
+ P({name: "Angosian Veteran", tier: "minor", aff: "Civilian", group: "Angosia", role: "soldier", species: "Angosian", trait: "Tarsian War Veteran", weapons: ["Knife or dagger", "Particle rifle"], special: [R("Danger Response", "Additional Threat Spent", "it is attacked or cornered", "gain 1 automatic success on its next task"), R("Trained Killer", "Threatening", "fighting hand to hand")],
    blurb: "One of Angosia's altered Tarsian War soldiers: calm until threatened, then terrifyingly fast."}),
  // ---- Malcor III
  P({name: "Mirasta Yale", named: true, tier: "notable", aff: "Civilian", group: "Malcor III", role: "science", rank: "Minister of Science", species: "Malcorian", trait: "Malcorian Space Bureau",

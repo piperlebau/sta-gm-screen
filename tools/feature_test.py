@@ -119,6 +119,8 @@ async def main():
         check("campaign settings save the year, species changes and options", cmp["year"] == 2371 and cmp["species"] == {"scope": "near", "plus": ["Kelpien"], "minus": []} and "ferenginar" not in cmp["homeworlds"] and len(cmp["homeworlds"]) == 3, cmp)
         check("campaign code holds the same settings", json.loads(base64.urlsafe_b64decode(code.split(":", 1)[1] + "==").decode()) == cmp)
         check("the log notes the campaign settings", await pg.evaluate("state.log.some(x => /Campaign settings saved. Campaign year 2371/.test(x.text))"))
+        check("NPC notes travel into the roster", "Facts from Memory Alpha" in await pg.evaluate("fromNpc(byId['npc-hm3-gul-madred'].npc, 'Madred').notes"))
+        check("the Angosian Veteran is armed", await pg.evaluate("byId['npc-hm3-angosian-veteran'].npc.attacks.map(a => a.name).join()") == "Unarmed strike,Knife or dagger,Particle rifle")
         check("no page errors (starship combat)", not errs, errs[:2])
         # playtest fixes: free re-roll gone, ability chips, scene count
         pg, errs = await fresh(b)
@@ -315,7 +317,7 @@ async def main():
         await add_pc(pg, "Exported PC"); await pg.fill("#noteAll", "campaign note"); await pg.wait_for_timeout(300)
         text = await pg.evaluate("backupText()")
         await pg.click("#bookSetup"); await pg.click('[data-bk="open"]')
-        check("hosted export offers copy, not download", await pg.locator('[data-bk="copy"]').count() == 1 and await pg.locator('[data-bk="download"]').count() == 0)
+        check("a page opened as a file offers download and copy", await pg.locator('[data-bk="copy"]').count() == 1 and await pg.locator('[data-bk="download"]').count() == 1)
         await pg.fill("#bkImpText", "not json"); await pg.click('[data-bk="paste"]'); check("bad import is rejected", "not a campaign" in await pg.inner_text("#bkImpMsg"))
         other = json.loads(text); other["state"]["chars"][0]["name"] = "Imported PC"; other["state"]["notes"] = "imported note"
         await pg.fill("#bkImpText", json.dumps(other)); await pg.click('[data-bk="paste"]'); await pg.click('[data-bk="confirm"]')
@@ -328,6 +330,20 @@ async def main():
         async with pg.expect_download() as d: await pg.click('[data-bk="download"]')
         dl = await d.value; check("local mode downloads a campaign file", dl.suggested_filename.startswith("sta-campaign-") and json.loads(open(await dl.path()).read())["state"]["v"] == 1)
         check("no page errors (backup)", not errs, errs[:2])
+        # the hosted page: files go through the viewer's downloads capability (simulated here); without it, copy only
+        async def hosted(dl_on):
+            hp = await (await b.new_context(viewport={"width": 1504, "height": 1003})).new_page(); hp.set_default_timeout(8000); herr = []; hp.on("pageerror", lambda e: herr.append(str(e)))
+            await hp.add_init_script("window.__saved = []; window.claude = {use: n => new Promise(r => setTimeout(() => r(n === 'downloads' && " + ("true" if dl_on else "false") + " ? Object.freeze({save: async o => { window.__saved.push(o.filename + ':' + (typeof o.data === 'string' && o.data.length > 10)); return {status: 'saved'}; }}) : null), 50))};")
+            await hp.goto("file://" + str(ROOT / "dist/index.html")); await hp.wait_for_timeout(1500)
+            if await hp.evaluate("document.querySelector('#dlg').open"): await hp.click("#dlgCancel")
+            await hp.click("#bookSetup"); await hp.click('[data-bk="open"]'); return hp, herr
+        hp, herr = await hosted(False)
+        check("hosted page without the downloads capability offers copy only", await hp.locator('[data-bk="copy"]').count() == 1 and await hp.locator('[data-bk="download"]').count() == 0 and await hp.locator('[data-lb="download"]').count() == 0)
+        hp, herr2 = await hosted(True)
+        await hp.click('[data-bk="download"]'); await hp.click('[data-lb="download"]'); await hp.wait_for_timeout(200)
+        saved = await hp.evaluate("window.__saved")
+        check("hosted page saves the campaign and the NPC library through the viewer", len(saved) == 2 and saved[0].startswith("sta-campaign-") and saved[0].endswith(".json:true") and saved[1] == "my-npcs.json:true", saved)
+        check("no page errors (hosted saves)", not herr and not herr2, (herr + herr2)[:2])
         # task 10: trait effects in the roller
         pg, errs = await fresh(b)
         await pg.fill("#traitIn", "Smoke"); await pg.press("#traitIn", "Enter"); await pg.click('#traits [data-tr="+"]')

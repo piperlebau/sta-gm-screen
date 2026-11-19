@@ -9,6 +9,13 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Quick fixes: hosted downloads, Angosian Veteran's weapons, NPC notes in the roster (Claude Opus 5.5)
+- Hosted downloads (src/backup.js): saving the campaign file and the NPC library now goes through saveFile(). On claude.ai it uses the artifact viewer's downloads capability (declared on the artifact; the viewer asks the GM to confirm each save; declined or unavailable saves say so and Copy still works). Outside the viewer (table server or the file opened directly) it is a plain download, so a page opened as a file now offers Download too.
+- Test changed, on purpose: "hosted export offers copy, not download" assumed the file page stood in for the hosted page. It now checks that a file page offers both, and two new checks simulate the viewer: without the capability, copy only; with it, both files are saved through the viewer.
+- The Angosian Veteran has a knife and a particle rifle (tools/make_tng_npcs.js, data regenerated; no other NPC changed).
+- NPCs added to the roster keep their notes (roster.js fromNpc), so homemade NPCs show "Facts from Memory Alpha; stats are homemade." on their roster sheet.
+- Tested: python3 build.py data; smoke.py ALL OK; privacy_test.py PRIVACY OK; ip_test.js IP OK; builder_test.py BUILDER OK; feature_test.py FEATURES OK (new: hosted saves with and without the capability, veteran's attacks, notes in the roster).
+
 ## 2026-11-19 Campaign settings for the Lifepath builder (Claude Opus 5.5)
 - New src/campaign.js and a "Campaign settings" link in the rail (also in the join dialog). The GM sets the campaign year, the youngest age for a career event (default 18), which species players can choose (any, TNG era, or TNG era and just after, then fine-tuned one by one), and which 24th Century Campaign Guide options are open (each homeworld, Vigilante, historical career events). Saved in state.campaign and logged.
 - Players get the settings three ways: the builder served by the table server reads GET /api/campaign (public, only those fields); a campaign code (STA2E-CAMPAIGN:...) pasted on the builder's first page; or a builder link ending #campaign=<code>. Table settings follow the GM (cleared there, cleared in the builder); a pasted code can be removed by the player.
