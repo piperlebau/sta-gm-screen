@@ -187,9 +187,9 @@ function askDlg(q) {
         ? '<label class="chk" style="margin-top:10px"><input id="aPlayers" type="checkbox"' +
           (playerAskOn() ? " checked" : "") +
           "> Let players send rules questions from their devices</label>" +
-          (playerHeld.length
+          (playerQs.held.length
             ? "<h3>Waiting for you</h3>" +
-              playerHeld
+              playerQs.held
                 .map(
                   (a, i) =>
                     '<div class="bk"><span style="flex:1">' +
@@ -411,9 +411,9 @@ async function askRun() {
 }
 onDlg("q=go", () => askRun());
 onDlg("ph", h => {
-  const a = playerHeld.splice(+h.dataset.ph, 1)[0];
+  const a = playerQs.held.splice(+h.dataset.ph, 1)[0];
   if (a) {
-    playerQueue.push(a);
+    playerQs.queue.push(a);
     playerPump();
     h.disabled = true;
     h.textContent = "Answering";
@@ -431,9 +431,9 @@ $("#askBtn").onclick = () => askDlg("");
 // ---- questions sent from players' devices (local table server only)
 const PLAYER_SECTIONS = ["tasks", "conflict", "starships", "gear", "species", "talents"],
   PLAYER_MAX_PAGE = 314;
-let playerQueue = [],
-  playerBusy = false;
-const playerLast = {};
+// players' rules questions: waiting to be answered (queue), one being answered (busy), when each player last asked
+// (last), and the ones held for the GM to allow (held)
+const playerQs = {queue: [], busy: false, last: {}, held: []};
 const playerAskOn = () => {
   try {
     return localStorage.getItem("sta.playerAsk") !== "0";
@@ -529,10 +529,10 @@ async function playerAnswer(a) {
   };
 }
 async function playerPump() {
-  if (playerBusy) return;
-  playerBusy = true;
-  while (playerQueue.length) {
-    const a = playerQueue.shift();
+  if (playerQs.busy) return;
+  playerQs.busy = true;
+  while (playerQs.queue.length) {
+    const a = playerQs.queue.shift();
     let out;
     try {
       out = await playerAnswer(a);
@@ -541,7 +541,7 @@ async function playerPump() {
     }
     await playerReply(a, out);
   }
-  playerBusy = false;
+  playerQs.busy = false;
 }
 function playerAsk(a) {
   const who = (state.chars.find(x => x.id === a.charId) || {}).name || "A player",
@@ -551,14 +551,13 @@ function playerAsk(a) {
   save();
   renderScene();
   if (!playerAskOn()) return playerReply(a, {error: "The GM has turned off questions from players."});
-  if (now - (playerLast[key] || 0) < 15000) return playerReply(a, {error: "Give it a few seconds before asking again."});
-  playerLast[key] = now;
-  if (playerQueue.length >= 6) return playerReply(a, {error: "Several questions are already waiting. Try again shortly."});
+  if (now - (playerQs.last[key] || 0) < 15000) return playerReply(a, {error: "Give it a few seconds before asking again."});
+  playerQs.last[key] = now;
+  if (playerQs.queue.length >= 6) return playerReply(a, {error: "Several questions are already waiting. Try again shortly."});
   if (local && local.aiKind === "claude") {
-    playerHeld.push(a);
+    playerQs.held.push(a);
     return playerReply(a, {held: true});
   }
-  playerQueue.push(a);
+  playerQs.queue.push(a);
   playerPump();
 }
-const playerHeld = [];

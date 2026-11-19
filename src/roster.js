@@ -316,7 +316,7 @@ function moveDlg(c) {
 }
 // taking a hit (dlg.hitChar)
 function hitDlg(c) {
-  hitFrom = "";
+  hitReq.from = "";
   dlg.hitChar = c;
   openDlg(
     "Hit on " + c.name,
@@ -399,7 +399,7 @@ function applyHit(c, h, a) {
     dlg.hitChar = null;
     closeDlg();
   }
-  hitFrom = "";
+  hitReq.from = "";
   save();
   pools();
   renderRoster();

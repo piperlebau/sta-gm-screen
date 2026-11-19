@@ -1,6 +1,6 @@
 // ---- messages from the GM screen to one player's phone (local table server only)
-let hitFrom = "",
-  hitAsk = null;
+// a hit sent to a player's phone, waiting for them to take it or avoid it (ask), and who it came from (from)
+const hitReq = {from: "", ask: null};
 async function pushTo(c, data) {
   if (!local || !c) return 0;
   try {
@@ -209,7 +209,7 @@ function hitOptions(c, sev) {
 async function askHit(c, h) {
   const hid = uid(),
     o = hitOptions(c, h.sev),
-    from = hitFrom;
+    from = hitReq.from;
   const sent = await pushTo(c, {
     kind: "hit",
     hid,
@@ -226,24 +226,24 @@ async function askHit(c, h) {
     if (out) out.textContent = "Nobody has " + c.name + " open on a phone. Choose here instead.";
     return;
   }
-  hitAsk = {hid, charId: c.id, h: Object.assign({}, h), from};
+  hitReq.ask = {hid, charId: c.id, h: Object.assign({}, h), from};
   if (out) out.textContent = "Sent to " + c.name + "'s phone. Waiting for them to choose. You can still choose here.";
 }
 function hitAskClear(c) {
-  if (hitAsk && hitAsk.charId === c.id) {
-    pushTo(c, {kind: "hitdone", hid: hitAsk.hid});
-    hitAsk = null;
+  if (hitReq.ask && hitReq.ask.charId === c.id) {
+    pushTo(c, {kind: "hitdone", hid: hitReq.ask.hid});
+    hitReq.ask = null;
   }
 }
 function playerHitAnswer(a, c) {
-  if (!hitAsk || !c || a.hid !== hitAsk.hid || c.id !== hitAsk.charId) return;
-  const pend = hitAsk;
-  hitAsk = null;
-  hitFrom = pend.from;
+  if (!hitReq.ask || !c || a.hid !== hitReq.ask.hid || c.id !== hitReq.ask.charId) return;
+  const pend = hitReq.ask;
+  hitReq.ask = null;
+  hitReq.from = pend.from;
   applyHit(c, pend.h, a.choice === "avoid" && hitOptions(c, pend.h.sev).avoid ? "avoid" : "take");
 }
 function notifyHit(c, h, a) {
-  const who = hitFrom ? hitFrom + ". " : "You were hit. ";
+  const who = hitReq.from ? hitReq.from + ". " : "You were hit. ";
   notifyChar(
     c,
     who +

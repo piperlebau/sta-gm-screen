@@ -6,12 +6,9 @@ const BOOKS = {
 };
 let BOOK = BOOKS.core;
 const pdfDocs = {};
-let pdfDoc = null,
-  pdfPage = 1 + 4,
-  pdfZoom = 1,
-  pdfLib = null,
-  pdfTask = null,
-  pdfSeq = 0;
+// the PDF viewer: the open document, page (PDF numbering), zoom, the pdf.js library, the page being drawn, a counter so
+// only the latest draw lands, and the resize timer
+const pdf = {doc: null, page: 1 + 4, zoom: 1, lib: null, task: null, seq: 0, resizeTimer: null};
 function idb(mode, fn) {
   return new Promise((res, rej) => {
     try {
@@ -35,8 +32,8 @@ function idb(mode, fn) {
   });
 }
 function loadLib() {
-  if (pdfLib) return pdfLib;
-  pdfLib = new Promise((res, rej) => {
+  if (pdf.lib) return pdf.lib;
+  pdf.lib = new Promise((res, rej) => {
     const s = document.createElement("script");
     s.src = "pdf.min.js";
     s.onload = () => {
@@ -45,12 +42,12 @@ function loadLib() {
       res(window.pdfjsLib);
     };
     s.onerror = () => {
-      pdfLib = null;
+      pdf.lib = null;
       rej(new Error("viewer failed to load"));
     };
     document.head.appendChild(s);
   });
-  return pdfLib;
+  return pdf.lib;
 }
 const pdfMsg = t => {
   $("#pdfMsg").textContent = t || "";
@@ -62,41 +59,41 @@ const needFile = show => {
 };
 async function openBlob(blob) {
   const lib = await loadLib();
-  pdfDoc = await lib.getDocument({data: await blob.arrayBuffer()}).promise;
-  pdfDocs[BOOK.key] = pdfDoc;
+  pdf.doc = await lib.getDocument({data: await blob.arrayBuffer()}).promise;
+  pdfDocs[BOOK.key] = pdf.doc;
 }
 async function drawPage() {
-  if (!pdfDoc) return;
-  pdfPage = clamp(pdfPage, 1, pdfDoc.numPages);
-  const seq = ++pdfSeq,
-    printed = pdfPage - BOOK.offset;
+  if (!pdf.doc) return;
+  pdf.page = clamp(pdf.page, 1, pdf.doc.numPages);
+  const seq = ++pdf.seq,
+    printed = pdf.page - BOOK.offset;
   $("#pdfGo").value = printed;
   $("#pdfTitle").textContent = BOOK.title + ", page " + printed;
-  const page = await pdfDoc.getPage(pdfPage);
-  if (seq !== pdfSeq) return;
+  const page = await pdf.doc.getPage(pdf.page);
+  if (seq !== pdf.seq) return;
   const box = $("#pdfScroll"),
     base = page.getViewport({scale: 1});
-  const scale = Math.max(0.2, (box.clientWidth - 8) / base.width) * pdfZoom,
+  const scale = Math.max(0.2, (box.clientWidth - 8) / base.width) * pdf.zoom,
     dpr = Math.min(window.devicePixelRatio || 1, 2);
   const vp = page.getViewport({scale: scale * dpr}),
     cv = $("#pdfCanvas");
-  if (pdfTask) {
+  if (pdf.task) {
     try {
-      pdfTask.cancel();
+      pdf.task.cancel();
     } catch (e) {}
   }
   cv.width = Math.floor(vp.width);
   cv.height = Math.floor(vp.height);
   cv.style.width = Math.floor(vp.width / dpr) + "px";
   cv.style.height = Math.floor(vp.height / dpr) + "px";
-  pdfTask = page.render({canvasContext: cv.getContext("2d"), viewport: vp});
+  pdf.task = page.render({canvasContext: cv.getContext("2d"), viewport: vp});
   try {
-    await pdfTask.promise;
-    if (seq === pdfSeq) {
+    await pdf.task.promise;
+    if (seq === pdf.seq) {
       pdfMsg(
-        pdfDoc.numPages !== BOOK.pages
+        pdf.doc.numPages !== BOOK.pages
           ? "This file has " +
-              pdfDoc.numPages +
+              pdf.doc.numPages +
               " pages. The digital " +
               BOOK.title +
               " has " +
@@ -112,14 +109,14 @@ async function showPdf(printed, book) {
   $("#pdfPane").classList.add("open");
   if (book && BOOKS[book] && BOOKS[book] !== BOOK) {
     BOOK = BOOKS[book];
-    pdfDoc = pdfDocs[BOOK.key] || null;
-    pdfPage = 1 + BOOK.offset;
-    pdfSeq++;
+    pdf.doc = pdfDocs[BOOK.key] || null;
+    pdf.page = 1 + BOOK.offset;
+    pdf.seq++;
     $("#pdfTitle").textContent = BOOK.title;
   }
-  if (printed) pdfPage = printed + BOOK.offset;
+  if (printed) pdf.page = printed + BOOK.offset;
   try {
-    if (!pdfDoc) {
+    if (!pdf.doc) {
       pdfMsg("Opening the rulebook.");
       let blob = null;
       try {
@@ -135,7 +132,7 @@ async function showPdf(printed, book) {
     needFile(false);
     await drawPage();
   } catch (e) {
-    pdfDoc = null;
+    pdf.doc = null;
     pdfMsg("The rulebook could not be opened. Choose the PDF again.");
     needFile(true);
   }
@@ -153,7 +150,7 @@ async function getDoc(key) {
   const lib = await loadLib(),
     d = await lib.getDocument({data: await blob.arrayBuffer()}).promise;
   pdfDocs[key] = d;
-  if (BOOK.key === key) pdfDoc = d;
+  if (BOOK.key === key) pdf.doc = d;
   return d;
 }
 function setText(key, arr) {
@@ -261,7 +258,7 @@ $("#pdfFile").addEventListener("change", async ev => {
     await drawPage();
     if (!kept) pdfMsg("Opened, but this browser would not store the file. You will need to choose it again next time.");
   } catch (e) {
-    pdfDoc = null;
+    pdf.doc = null;
     pdfMsg("That file could not be read as a PDF. Choose another.");
     needFile(true);
   }
@@ -273,16 +270,16 @@ $("#pdfHead").addEventListener("click", ev => {
   const a = b.dataset.p;
   if (a === "close") return $("#pdfPane").classList.remove("open");
   if (a === "pick") return needFile($("#pdfPickRow").hidden);
-  if (a === "prev") pdfPage--;
-  else if (a === "next") pdfPage++;
-  else if (a === "in") pdfZoom = Math.min(3, pdfZoom * 1.25);
-  else if (a === "out") pdfZoom = Math.max(0.5, pdfZoom / 1.25);
+  if (a === "prev") pdf.page--;
+  else if (a === "next") pdf.page++;
+  else if (a === "in") pdf.zoom = Math.min(3, pdf.zoom * 1.25);
+  else if (a === "out") pdf.zoom = Math.max(0.5, pdf.zoom / 1.25);
   drawPage();
 });
 $("#pdfGo").addEventListener("change", ev => {
   const v = parseInt(ev.target.value, 10);
   if (!isNaN(v)) {
-    pdfPage = v + BOOK.offset;
+    pdf.page = v + BOOK.offset;
     drawPage();
   }
 });
@@ -290,10 +287,9 @@ $("#dfoot").addEventListener("click", () => {
   const p = parseInt($("#dfoot").dataset.page, 10);
   if (p) showPdf(p, $("#dfoot").dataset.book);
 });
-let pdfRz = null;
 addEventListener("resize", () => {
-  clearTimeout(pdfRz);
-  pdfRz = setTimeout(() => {
+  clearTimeout(pdf.resizeTimer);
+  pdf.resizeTimer = setTimeout(() => {
     if ($("#pdfPane").classList.contains("open")) drawPage();
   }, 250);
 });
@@ -401,7 +397,7 @@ $("#dlgBody").addEventListener("change", async ev => {
         kept = false;
       }
       pdfDocs[key] = doc;
-      if (BOOK.key === key) pdfDoc = doc;
+      if (BOOK.key === key) pdf.doc = doc;
       delete pdfText[key];
       delete pdfLower[key];
       try {

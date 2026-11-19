@@ -81,6 +81,13 @@ for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTal
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "terms.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "roller.js", "attack.js", "shipfire.js", "gen.js", "ask.js", "requests.js", "campaign.js", "push.js", "play.js", "guidetext.js", "guide.js", "charcode.js", "sheetview.js", "support.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
 app = "const C24_HOMEWORLDS = " + json.dumps([[e["id"], e["name"]] for e in C24.get("environments") or []]) + ";\n" + app
+def one_name_each(page, code):
+    # every page is one script: a second top-level "function x" silently replaces the first, so refuse to build
+    import collections
+    names = re.findall(r"^(?:async )?function\s+([A-Za-z0-9_$]+)|^(?:const|let|class)\s+([A-Za-z0-9_$]+)", code, re.M)
+    dup = [n for n, k in collections.Counter(a or b for a, b in names).items() if k > 1]
+    if dup: raise SystemExit(page + ": declared more than once at the top level: " + ", ".join(sorted(dup)))
+one_name_each("GM page", app)
 html = (root / "src/template.html").read_text().replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
 (root / "dist/index.html").write_text(html)
@@ -121,7 +128,9 @@ t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</tit
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
 t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask{display:none!important}\n.pool{padding-right:18px}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n#me .card{border-bottom:0}\n#main{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;overflow:visible!important}\n#top{position:static;padding-bottom:0}\n#mid{height:auto!important;margin:0}\n#scene{display:flex!important;margin:0}\n.srow[hidden]{display:none}\n.pSel{height:44px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;width:100%}\n.shBar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}\n.shBar i{display:block;height:100%;background:var(--sky)}\n@media (max-width:1100px){#side .panel{flex:none}#side .pbody{overflow:visible}body.rv #side{min-height:0}}\n</style>')
-t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", (root / "src/common.js").read_text() + "\n" + (root / "src/rules.js").read_text() + "\n" + (root / "src/guidetext.js").read_text() + "\n" + (root / "src/terms.js").read_text() + "\n" + (root / "src/sheetview.js").read_text() + "\n" + (root / "src/charcode.js").read_text() + "\n" + (root / "src/player.js").read_text())
+papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "guidetext.js", "terms.js", "sheetview.js", "charcode.js", "player.js"])
+one_name_each("player page", papp)
+t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", papp)
 (loc / "player.html").write_text(t)
 print("local bundle:", len(pdata), "player entries;", len(t) // 1024, "KB player page")
 
@@ -145,6 +154,8 @@ b = (root / "src/builder.html").read_text()
 for k, v in [("/*LIFEPATH*/{}", jsstr(lp)), ("/*SPECIES*/[]", jsstr(sp)), ("/*TALENTS*/[]", jsstr(tal)), ('/*PDFLIB*/""', jsstr(lib)), ('/*PDFWORKER*/""', jsstr(wrk))]:
     assert b.count(k) == 1, k
     b = b.replace(k, v)
-b = b.replace("/*APP*/", "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "lifepath.js", "builder.js"]).replace("</", "<\\/"))
+bapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "lifepath.js", "builder.js"])
+one_name_each("builder", bapp)
+b = b.replace("/*APP*/", bapp.replace("</", "<\\/"))
 (root / "dist" / "builder.html").write_text(b); (loc / "builder.html").write_text(b)
 print("builder:", len(sp), "species,", len(tal), "talents;", len(b) // 1024, "KB")

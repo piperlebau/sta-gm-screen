@@ -84,7 +84,8 @@ function genClean(r) {
     notes: str(r.notes)
   };
 }
-function genDlg() {
+// Not reachable: npcgen.js's genDlg (the NPC maker) took over the button. Kept until the owner decides.
+function aiGenDlg() {
   openDlg(
     "Generate an NPC",
     '<label for="gDesc">Describe the NPC</label><textarea id="gDesc" rows="4" placeholder="A tired Romulan customs officer who takes bribes but hates being lied to"></textarea>' +

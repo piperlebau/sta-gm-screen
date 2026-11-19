@@ -186,7 +186,7 @@ onDlg("r=applyhit", () => {
   addLog(roll.logText.replace(/\.$/, "") + ", hitting " + T.name + " with " + w.name + " at severity " + sev + ".", cur().id, roll.logId);
   roll = null;
   hitDlg(T);
-  hitFrom = (a.by || "") + " hit you with " + w.name.replace(/\s*\(.*\)$/, "");
+  hitReq.from = (a.by || "") + " hit you with " + w.name.replace(/\s*\(.*\)$/, "");
   $("#hSev").value = sev;
   $("#hType").value = a.deadly ? "Deadly" : "Stun";
   $("#hName").value = (a.deadly ? "" : "Stunned by ") + w.name.replace(/\s*\(.*\)$/, "") + (a.deadly ? " wound" : "");

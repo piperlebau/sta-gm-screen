@@ -9,8 +9,8 @@ function redraw() {
 }
 function adopt() {
   redraw();
-  undoStack = [];
-  lastSaved = snap();
+  undo.stack = [];
+  undo.saved = snap();
   undoUI();
 }
 $("#undoBtn").onclick = doUndo;
@@ -28,7 +28,7 @@ setTimeout(() => {
     if (!db) return;
     const doc = db.doc("campaign/main"),
       snap = await doc.get();
-    dbDoc = doc;
+    sync.doc = doc;
     if (snap.exists) {
       const d = snap.data();
       if (d && d.v === 1 && (d.updated || 0) > (state.updated || 0)) {
@@ -38,19 +38,19 @@ setTimeout(() => {
         } catch (e) {}
         adopt();
       } else if ((state.updated || 0) > ((d && d.updated) || 0)) {
-        dbDirty = true;
+        sync.dirty = true;
         flush();
       }
     } else if (state.updated) {
-      dbDirty = true;
+      sync.dirty = true;
       flush();
     }
-    saveMode = "cloud";
+    sync.mode = "cloud";
     setSaveNote();
     renderReqs();
     renderRoster();
   } catch (e) {
-    saveMode = "device";
+    sync.mode = "device";
     setSaveNote();
   }
 })();
@@ -117,7 +117,7 @@ function applyAction(a) {
     if (!w || w.role !== "gm") return;
     local = w;
     const g = await (await fetch("api/state", {cache: "no-store"})).json();
-    dbDoc = {
+    sync.doc = {
       set: async d => {
         const x = await fetch("api/state", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d)});
         if (!x.ok) throw new Error("save failed");
@@ -130,10 +130,10 @@ function applyAction(a) {
       } catch (e) {}
       adopt();
     } else {
-      dbDirty = true;
+      sync.dirty = true;
       flush();
     }
-    saveMode = "cloud";
+    sync.mode = "cloud";
     setSaveNote();
     const es = new EventSource("api/events"),
       cnt = ev => {

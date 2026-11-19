@@ -9,6 +9,15 @@ Format:
 - Not tested: what was not, and why
 - Open questions for the owner or reviewer
 
+## 2026-11-19 Refactor step 4: simpler wiring (Claude Opus 5.5)
+- One click handler each for the dialog and the drawer (common.js `onDlg` / `onDrawer`), replacing 30 listeners on the GM page, 8 on the phone page, the NPC maker's dialog onclick and a page-wide shaken-pick listener. A button key can be registered once; HANDOFF rule 8.
+- Fixed: after bringing a supporting character back (Crew Support), the backup buttons ran the bring-back again: Crew Support was spent twice, "is back" was logged twice, and the backup dialog closed as it opened. Both features used data-bk; the bring-back button is now data-back.
+- What the open dialog is working on is one object, `dlg`, emptied when the dialog closes (HANDOFF rule 9). It replaces nine loose variables and five values that were kept on the dialog element and outlived their dialog.
+- Loose variables grouped into named objects: `sync` (saving outside the browser), `undo`, `pdf` (viewer), `hitReq`, `playerQs`. Renames done with a scope-aware script.
+- build.py refuses a top-level name declared twice on a page (HANDOFF rule 10). It found one: gen.js and npcgen.js both declared genDlg, so the "ask Claude to write an NPC" dialog has been unreachable since the NPC maker arrived on 2026-11-16. Its declaration is renamed aiGenDlg; nothing else changed.
+- Tested: screen snapshots identical; rules RULES OK; smoke, privacy, ip, builder pass; feature suite passes with 4 new checks (duplicate keys throw, the backup link after a bring-back, dialog state empty after Escape, no page errors). Manual script: undo, saving to the artifact's storage, the PDF viewer and resize work after the renames.
+- Open question for the owner: bring back the AI NPC generator (for example as a button in the NPC maker), or delete it?
+
 ## 2026-11-19 Refactor step 3b: safe screen markup (Claude Opus 5.5)
 - New `html``...``` helper in common.js escapes every value by default; `raw()` marks trusted markup. HANDOFF rule 7 has the rules.
 - Converted the starship screens (ships.js, shipfire.js), the campaign settings dialog (campaign.js), and the shared `field` and `stepper`. Those three files no longer call `esc()` at all; the one `raw()` is a hit report the screen built itself.

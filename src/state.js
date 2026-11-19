@@ -49,17 +49,15 @@ try {
 } catch (e) {}
 normalize(state);
 let local = null;
-let dbDoc = null,
-  dbTimer = null,
-  dbBusy = false,
-  dbDirty = false,
-  saveMode = "device";
+// the copy saved outside this browser (the artifact's storage, or the table server): where to write, a pending
+// write, and mode: "device" (this browser only), "pending" or "cloud"
+const sync = {doc: null, timer: null, busy: false, dirty: false, mode: "device"};
 function setSaveNote() {
   if (typeof joinUI === "function") joinUI();
   const n = $("#saveNote");
   if (n && local) {
     n.textContent =
-      (saveMode === "device" ? "Could not reach the table server. " : "Saved on this computer. ") +
+      (sync.mode === "device" ? "Could not reach the table server. " : "Saved on this computer. ") +
       "Players join at " +
       (local.addrs && local.addrs.length ? local.addrs[0].replace(/http:\/\//, "") : "this computer's network address") +
       (local.players != null ? " (" + local.players + " connected)" : "");
@@ -67,27 +65,26 @@ function setSaveNote() {
   }
   if (n)
     n.textContent =
-      saveMode === "cloud" ? "Campaign saved to your account" : saveMode === "pending" ? "Saving" : "Campaign saved on this device only";
+      sync.mode === "cloud" ? "Campaign saved to your account" : sync.mode === "pending" ? "Saving" : "Campaign saved on this device only";
 }
 async function flush() {
-  if (!dbDoc || dbBusy || !dbDirty) return;
-  dbBusy = true;
-  dbDirty = false;
+  if (!sync.doc || sync.busy || !sync.dirty) return;
+  sync.busy = true;
+  sync.dirty = false;
   try {
-    await dbDoc.set(JSON.parse(JSON.stringify(state)));
-    saveMode = "cloud";
+    await sync.doc.set(JSON.parse(JSON.stringify(state)));
+    sync.mode = "cloud";
   } catch (e) {
-    saveMode = "device";
+    sync.mode = "device";
   }
-  dbBusy = false;
+  sync.busy = false;
   setSaveNote();
-  if (dbDirty) flush();
+  if (sync.dirty) flush();
 }
 // undo: the last 20 saved states, with bursts (typing, quick taps) merged into one step
-let undoStack = [],
-  lastSaved = null,
-  lastPush = 0,
-  lastEl = null;
+// stack: earlier states; saved: the state as last saved; time and typingEl: when the last step was added, and the box
+// being typed in then, so a burst of typing makes one step
+const undo = {stack: [], saved: null, time: 0, typingEl: null};
 const snap = () => {
   const c = Object.assign({}, state);
   delete c.updated;
@@ -95,36 +92,36 @@ const snap = () => {
 };
 function undoUI() {
   const b = document.getElementById("undoBtn");
-  if (b) b.disabled = !undoStack.length;
+  if (b) b.disabled = !undo.stack.length;
 }
 function save(noHist) {
   state.updated = Date.now();
   const now = snap();
-  if (!noHist && lastSaved !== null && lastSaved !== now) {
+  if (!noHist && undo.saved !== null && undo.saved !== now) {
     const t = Date.now(),
       el = document.activeElement,
       typing =
         el &&
         (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|search|number)$/.test(el.type))) &&
         !(document.getElementById("dlg") || {}).open;
-    if (!(typing && el === lastEl && t - lastPush < 2500) || !undoStack.length) {
-      undoStack.push(lastSaved);
-      if (undoStack.length > 20) undoStack.shift();
+    if (!(typing && el === undo.typingEl && t - undo.time < 2500) || !undo.stack.length) {
+      undo.stack.push(undo.saved);
+      if (undo.stack.length > 20) undo.stack.shift();
     }
-    lastPush = t;
-    lastEl = typing ? el : null;
+    undo.time = t;
+    undo.typingEl = typing ? el : null;
   }
-  lastSaved = now;
+  undo.saved = now;
   undoUI();
   try {
     localStorage.setItem("sta.state", JSON.stringify(state));
   } catch (e) {}
-  if (dbDoc) {
-    dbDirty = true;
-    saveMode = "pending";
+  if (sync.doc) {
+    sync.dirty = true;
+    sync.mode = "pending";
     setSaveNote();
-    clearTimeout(dbTimer);
-    dbTimer = setTimeout(flush, local ? 250 : 1200);
+    clearTimeout(sync.timer);
+    sync.timer = setTimeout(flush, local ? 250 : 1200);
   }
 }
 const uid = () => "c" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
@@ -205,11 +202,11 @@ function showDrawer(title, body, foot) {
 }
 
 function doUndo() {
-  if (!undoStack.length) return;
-  state = Object.assign(blank(), JSON.parse(undoStack.pop()));
+  if (!undo.stack.length) return;
+  state = Object.assign(blank(), JSON.parse(undo.stack.pop()));
   normalize(state);
-  lastSaved = snap();
-  lastPush = 0;
+  undo.saved = snap();
+  undo.time = 0;
   save(true);
   redraw();
   const b = $("#undoBtn");
