@@ -43,9 +43,11 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/log.js` | Roll log |
 | `src/join.js`, `vendor/qrcode.js` | Join code for players (QR library is MIT, inlined) |
 | `src/gen.js`, `src/ask.js` | Describe an NPC (Claude, or the table server's model, writes one from the GM's description; always reviewed before it is added); rules questions (GM and player) |
-| `src/requests.js` | Player-made characters: GM approval queue (`state.requests`), player self-edits, input clamping |
+| `src/requests.js` | Player-made characters: GM approval queue (`state.requests`), player self-edits, input clamping, open slots named in play (`playerDefine`) |
 | `src/push.js` | GM to one phone: call for a roll, player hit choice, notices (`/api/push`); Momentum/Threat spend dialogs |
-| `src/play.js` | Learn/Play mode, Directives, Use a value, keep-the-initiative prompt, player spend undo; wraps renderScene() |
+| `src/play.js` | Learn/Play mode, the Play board (`boardLayout` moves the scene's parts into columns and back) and its rules drawer, Directives, Use a value, phone value choices (`playerValue`), keep-the-initiative prompt, player spend undo; wraps renderScene() |
+| `src/incoming.js` | The Incoming tray: hits, new crew, spends and value choices, phone rolls; the "need you" counter beside Roll |
+| `src/inplay.js` | Creation in Play (Core pp. 142-143), pure: `cipDerive`, `cipOpenText`, `CIP`. Builder (All at once), GM page and phone (open slots); tested in rules_test |
 | `src/guidetext.js`, `src/guide.js` | Guide mode: step-by-step instructions instead of math (guidetext is shared with the player page) |
 | `src/builder.html`, `src/builder.js`, `data/lifepath.json` | Lifepath character builder, built to dist/builder.html (standalone, pdf.js embedded) |
 | `src/charcode.js` | Reads builder files and STA2E: codes (GM and player pages) |
@@ -101,7 +103,7 @@ Round-table tiers 1 and 2 done 2026-11-15. Remaining from it: prep scenes, stars
 Smaller follow-ups noted in CHANGELOG.md: ship assist and trait effects in the player roller; ship-to-ship attack flow; Piercing personal weapons; group-challenge rule.
 
 ## Running two test suites at once
-feature_test.py, privacy_test.py and playtest_test.py start the table server on fixed ports (8821, 8811, 8831). Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
+feature_test.py, privacy_test.py, playtest_test.py and batch2_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8844). Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
 
 ## How the work is organised
 Claude is project manager, designer and developer in one session, under the owner's direction. Separate agents are used only for playtest rounds (see tools/playtest/README.md) and the occasional independent check. Mockups only for big new screens or layout changes; everything else is built directly and shown as screenshots. Pending designs awaiting the owner's decisions: "GM Screen: Batch 2 designs for review" (artifact), source in /home/claude/design-batch2.
