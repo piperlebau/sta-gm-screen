@@ -94,7 +94,8 @@ function publicView(charId) {
   const me = chars.find(c => c.id === charId && crew(c)) || null;
   const sc = (me && scenes.find(x => x.id === me.sceneId)) || scenes[s.active || 0] || scenes[0] || null;
   return {
-    momentum: s.momentum || 0, threat: s.threat || 0, me, guide: !!s.guide, directives: (s.directives || []).map(String).slice(0, 8),
+    // lastAtk is the GM's remembered attack setup; its target can be a hidden character, so it stays on the GM side
+    momentum: s.momentum || 0, threat: s.threat || 0, me: me && (({lastAtk, ...rest}) => rest)(me), guide: !!s.guide, directives: (s.directives || []).map(String).slice(0, 8),
     pcs: chars.filter(crew).map(c => ({id: c.id, name: c.name})),
     ship: playerShip(chars, sc),
     // a log line that names a hidden character is left out entirely

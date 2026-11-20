@@ -381,8 +381,17 @@ input[type=checkbox]:disabled{opacity:.45;cursor:default}
 .rTgtRow{display:flex;align-items:stretch;gap:4px;margin:12px 0 4px}
 .rTgtL{display:flex;align-items:center;padding:0 12px;border-radius:16px 0 0 16px;background:var(--apricot);color:#000;font:600 15px var(--head);letter-spacing:.06em;text-transform:uppercase}
 #rTgt{display:flex;align-items:center;min-width:56px;justify-content:center;padding:0 12px;background:#1A2236;color:var(--apricot);font:600 32px var(--head)}
-#rCost{flex:1;margin:0;display:flex;align-items:center;padding:6px 12px;background:#0E1424;color:var(--ink);font-size:14px}
-#dlgBody .rBar{position:sticky;bottom:0;z-index:1;background:#0F1626;margin-top:10px;padding:10px 0 4px;border-top:1px solid var(--line)}
+.rReadBox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:6px 12px;background:#0E1424}
+.rRead{margin:0;color:var(--apricot);font:600 16px var(--head);letter-spacing:.03em}
+.rRead:empty{display:none}
+#rCost{margin:0;color:var(--ink);font-size:14px}
+#rCost:empty{display:none}
+#dlgBody .rBar{position:sticky;bottom:0;z-index:1;background:#0F1626;margin-top:10px;padding:6px 0 4px;border-top:1px solid var(--line)}
+.rBar .rTgtRow{margin:4px 0 8px}
+.rBar>.rReadBox{margin:4px 0 8px;border-radius:0 16px 16px 0}
+.stepper{display:flex;align-items:stretch;gap:4px}
+.stepper input{flex:1;min-width:0;text-align:center}
+.stepB{min-width:44px;height:44px;padding:0;font-size:22px;line-height:1}
 #rGo{min-width:150px;height:48px;font-size:21px;letter-spacing:.06em}
 /* attribute and department as tap buttons with the character's rating */
 .pickL{font-size:13px;color:var(--dim);margin:8px 0 6px}

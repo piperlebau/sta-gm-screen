@@ -33,8 +33,8 @@ function openRoll(c) {
       <span>${pickGrid("rDept", DEPT, "Department")}</span></div><div class="two"><span>${field("rTarget", "Target number", 10, 1, 20)}</span>
       <span>${field("rDeptV", "Department rating", 2, 0, 5)}</span></div>
       ${chk("rFocus", "A focus applies (dice at or under the department rating count double)", false)}
-      <p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p><div class="two"><span>${field("rDiff", "Difficulty", 1, 0, 9)}</span>
-      <span>${field("rBuy", "Extra dice bought", 0, 0, 3)}</span></div><p class="hint" id="rGroup" hidden></p>${
+      <p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p><div class="two"><span>${numStep("rDiff", "Difficulty", 1, 0, 9)}</span>
+      <span>${numStep("rBuy", "Extra dice bought", 0, 0, 3)}</span></div><p class="hint" id="rGroup" hidden></p>${
         cur().traits.length
           ? html`<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number. Core p. 251.</p>${cur().traits.map(
               (t, i) =>
@@ -43,8 +43,8 @@ function openRoll(c) {
           : ""
       }<div id="rCrewOnly">${chk("rUseM", "Pay for bought dice with Momentum first, then add Threat", true)}</div>
       <details id="rMore"${ships.length ? " open" : ""}><summary>More options: Determination, talents, assists, complication range</summary>
-      <div class="two"><span>${field("rFree", "Free dice from talents", 0, 0, 3)}</span><span>
-      ${field("rRange", "Complication range", 1, 1, 5)}</span></div><div id="rCrewOnly2">
+      <div class="two"><span>${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>
+      ${numStep("rRange", "Complication range", 1, 1, 5)}</span></div><div id="rCrewOnly2">
       ${chk("rPO", "Spend 1 Determination: one die is set to 1", false)}</div>
       ${ships.length ? html`<label for="rShip">Ship assisting</label><select id="rShip"><option value="">None</option>${ships.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">${opt(SYS)}</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">${opt(DEPT)}</select></span></div>` : ""}
       <div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
@@ -53,10 +53,13 @@ function openRoll(c) {
       <option value="digital">Roll for me</option><option value="manual">I will type in what was rolled</option></select>
       <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
       <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}</div>
-      <div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b><p id="rCost" class="sub"></p></div></div>
-      <div id="rResult" aria-live="polite"></div><div class="trkBtns rBar">
+      </div>
+      <div id="rResult" aria-live="polite"></div><div class="rBar"><div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b>
+      <div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div></div><div class="trkBtns">
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
-      <button type="button" class="btn" data-r="new">Start over</button></div>`,
+      <button type="button" class="btn pri" data-r="again" id="rAgain" hidden>Roll again</button>
+      <button type="button" class="btn" data-r="edit" id="rEdit" hidden>Change setup</button>
+      <button type="button" class="btn" data-r="new" id="rNewG">Start over</button></div></div>`,
     null,
     null,
     null
@@ -155,6 +158,15 @@ function rollInput(ev) {
   $("#rForm").hidden = roll.applied;
   $("#rGo").disabled = need || s.fat.fails;
   $("#rTgt").textContent = need ? "–" : s.target;
+  // the readout beside Roll: dice, Difficulty and complication range, kept on the result (it sits in the pinned bar)
+  $("#rRead").textContent = need
+    ? ""
+    : s.n + " dice, Difficulty " + s.diff + ", complication on " + (s.range > 1 ? 21 - s.range + " to 20" : "20");
+  const again = roll.applied && !roll.ship && !s.manual;
+  $("#rAgain").hidden = !again;
+  $("#rAgain").textContent = roll.attack ? "Attack again" : "Roll again";
+  $("#rEdit").hidden = !roll.applied || !!roll.ship;
+  $("#rNewG").hidden = roll.applied && !roll.ship;
   if (need) {
     $("#rCost").textContent = "Choose an attribute and a department for " + c.name + " to roll.";
     return;
@@ -170,11 +182,7 @@ function rollInput(ev) {
   }
   const after = [s.tmod ? "traits" : "", s.fat.on ? "Fatigued +1" : ""].filter(Boolean).join(" and ");
   let t =
-    s.n +
-    " dice against target " +
-    s.target +
-    (after ? ", Difficulty " + s.diff + " after " + after : "") +
-    ". " +
+    (after ? "Difficulty " + s.diff + " after " + after + ". " : "") +
     (s.fat.needPick ? c.name + " is Fatigued: choose the attribute that shuts down on their card. " : "");
   if (s.cost)
     t +=
@@ -185,13 +193,8 @@ function rollInput(ev) {
   const sx = shipRollCost();
   if (sx.text) t += " " + sx.text;
   if (roll.applied)
-    t =
-      s.n +
-      " dice against target " +
-      s.target +
-      (after ? ", Difficulty " + s.diff + " after " + after : "") +
-      ". Costs for this roll are already paid.";
-  $("#rCost").textContent = t;
+    t = (after ? "Difficulty " + s.diff + " after " + after + ". " : "") + (s.cost ? "Costs for this roll are already paid." : "");
+  $("#rCost").textContent = t.trim();
   const gd = $("#rGuide");
   if (gd) {
     gd.hidden = !guideOn();
@@ -340,6 +343,21 @@ onDlg("r", b => {
     closeDlg();
     return openRoll(c);
   }
+  // same setup again: a fresh roll (it pays its cost again), or the setup reopened to change something first
+  if (a === "again" || a === "edit") {
+    roll = {
+      applied: false,
+      dice: [],
+      assist: null,
+      picked: [],
+      attack: roll.attack ? Object.assign({}, roll.attack, {sevAdded: 0, warned: false}) : undefined,
+      focusPick: roll.focusPick
+    };
+    $("#rResult").innerHTML = "";
+    rollInput();
+    if (a === "again") $("#rGo").click();
+    return;
+  }
   if (a === "go") {
     const s = rollSetup();
     let dice,
@@ -448,3 +466,4 @@ onDlg("r", b => {
 });
 $("#rollBtn").onclick = () => openRoll(null);
 onDlg("pk", pickTap);
+onDlg("nudge", nudgeTap);

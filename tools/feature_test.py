@@ -401,7 +401,7 @@ async def main():
         await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "3 4"); await pg.click("#rGo")
         check("roll uses the adjusted Difficulty", "against Difficulty 2" in await pg.inner_text("#rResult"))
         check("setup folds away after the roll, result first", await pg.is_hidden("#rForm") and await pg.is_visible("#rResult"))
-        await pg.click('[data-r="new"]'); await pg.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pg.click('[data-pickfor="rDept"] [data-pk="command"]')
+        await pg.click("#rEdit"); await pg.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pg.click('[data-pickfor="rDept"] [data-pk="command"]')
         await pg.select_option("#rt0", "-1"); await pg.select_option("#rt1", "-1"); await pg.fill("#rDiff", "1")
         check("Difficulty never goes below 0", "Difficulty 0 after traits" in await pg.inner_text("#rCost"), await pg.inner_text("#rCost"))
         check("no page errors (traits)", not errs, errs[:2])

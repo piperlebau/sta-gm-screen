@@ -301,18 +301,19 @@ function openRoll(call, atk) {
     atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : "Roll for " + c.name,
     html`${raw(head)}<div id="rGuide" hidden></div><div id="rForm"><div class="two pickPair"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
       <span>${pickGrid("rDept", DEPT, "Department")}</span></div>${raw(fsel || chk("rFocus", "A focus applies", false))}<div class="two"><span>
-      ${field("rDiff", "Difficulty (ask the GM)", 1, 0, 9)}</span><span>${field("rBuy", "Extra dice bought", 0, 0, 3)}</span></div>
+      ${numStep("rDiff", "Difficulty (ask the GM)", 1, 0, 9)}</span><span>${numStep("rBuy", "Extra dice bought", 0, 0, 3)}</span></div>
       ${chk("rUseM", "Pay with Momentum first, then add Threat", true)}<details id="rMore">
       <summary>More options: Determination, talents, complication range</summary><div class="two"><span>
-      ${field("rFree", "Free dice from talents", 0, 0, 3)}</span><span>${field("rRange", "Complication range", 1, 1, 5)}</span></div>
+      ${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>${numStep("rRange", "Complication range", 1, 1, 5)}</span></div>
       ${chk("rPO", "Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0))}</details>
       <label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option>
       <option value="manual">I will type in what I rolled</option></select><div id="rManual" hidden>
       <label for="rDice">Dice rolled, separated by spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">
       ${as ? html`<label for="rADie">${as.name}'s assist die</label><input id="rADie" type="number" inputmode="numeric" min="1" max="20">` : ""}
-      </div><p id="rCost" class="sub"></p></div><div id="rResult" aria-live="polite"></div><div class="trkBtns rBar">
+      </div></div><div id="rResult" aria-live="polite"></div><div class="rBar"><div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div><div class="trkBtns">
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
-      <button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button></div>`
+      <button type="button" class="btn pri" data-r="again" id="rAgain" hidden>Roll again</button>
+      <button type="button" class="btn" data-r="new" id="rNew" hidden>Change setup</button></div></div>`
   );
   if (call) {
     $("#rAttr").value = call.attr;
@@ -360,6 +361,8 @@ function rollInfo() {
   $("#rGo").hidden = roll.applied;
   $("#rForm").hidden = roll.applied;
   $("#rNew").hidden = !roll.applied;
+  $("#rAgain").hidden = !roll.applied || !!s.manual;
+  $("#rAgain").textContent = roll.atk ? "Attack again" : "Roll again";
   $("#rGo").disabled = need || s.fat.fails;
   const g = !!(pub && pub.guide);
   $("#rGuide").hidden = !g || need;
@@ -369,6 +372,8 @@ function rollInfo() {
     $("#rGo").hidden = true;
     $("#rManual").hidden = true;
   }
+  $("#rRead").textContent =
+    need || s.fat.fails ? "" : s.n + " dice against " + s.target + ", Difficulty " + s.diff + ", complication on " + (s.range > 1 ? 21 - s.range + " to 20" : "20");
   if (need) {
     $("#rCost").textContent = "Choose an attribute and a department" + (g ? " to see the steps." : " to roll.");
     return;
@@ -382,13 +387,10 @@ function rollInfo() {
     return;
   }
   $("#rCost").textContent =
-    s.n +
-    " dice against target " +
-    s.target +
-    ". " +
     (s.fat.on && !(roll.call && roll.call.opp) ? "Fatigued: Difficulty " + s.diff + " includes +1. " : "") +
     (s.fat.needPick ? "Choose the attribute that shuts down: tap Fatigued on your card. " : "") +
     (s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
+  if (roll.applied) $("#rCost").textContent = s.cost ? "Costs for this roll are already paid." : "";
   if (g) {
     const as = roll.call && roll.call.assist,
       a = roll.atk;
@@ -691,7 +693,14 @@ onDlg("pick", pk => {
 onDlg("r", async b => {
   if (!roll) return;
   const a = b.dataset.r;
-  if (a === "new") return openRoll();
+  // Change setup keeps every choice and reopens them; Roll again also rolls straight away (paying its cost again)
+  if (a === "new" || a === "again") {
+    roll = Object.assign(roll, {applied: false, dice: [], assist: null, mom: 0, picked: []});
+    $("#rResult").innerHTML = "";
+    rollInfo();
+    if (a === "again") $("#rGo").click();
+    return;
+  }
   if (a === "go") {
     const s = setup(),
       as = roll.call && roll.call.assist;
@@ -791,6 +800,14 @@ onDlg("r", async b => {
   }
 });
 // attacking from the phone
+const lastAtkKey = () => "sta.lastAtk." + ((pub && pub.me && pub.me.id) || "");
+function lastAtk() {
+  try {
+    return JSON.parse(localStorage.getItem(lastAtkKey()) || "{}") || {};
+  } catch (e) {
+    return {};
+  }
+}
 function atkDlg() {
   const c = pub.me,
     own = list(c.attacks),
@@ -808,11 +825,21 @@ function atkDlg() {
       ${field("pOS", "Their successes (the GM tells you)", 1, 0, 9)}</div><p class="out" id="pSum"></p><div class="trkBtns">
       <button type="button" class="btn pri" data-pa2="go">Continue to the roll</button></div>`
   );
+  // start on the last weapon, injury and target this character used (kept on this phone)
+  const last = lastAtk(),
+    wi = ws.findIndex(w => w.name === last.w);
+  if (wi >= 0) {
+    $("#pW").value = String(wi);
+    $("#pW").options[wi].textContent += ", last used";
+  }
+  if (foes.some(t => t.id === last.t)) $("#pT").value = last.t;
+  let firstI = wi >= 0 ? last.i : "";
   const upd = ev => {
     const w = ws[+$("#pW").value] || {},
       m = /melee/i.test(w.type || ""),
       inj = String(w.injury || "Stun"),
-      keep = $("#pI").value;
+      keep = firstI || $("#pI").value;
+    firstI = "";
     if (!ev || ev.target.id === "pW") $("#pO").checked = m; // melee is opposed when the target can defend (Core p. 290)
     $("#pI").innerHTML = (/stun/i.test(inj) && /deadly/i.test(inj) ? ["Stun", "Deadly"] : /deadly/i.test(inj) ? ["Deadly"] : ["Stun"])
       .map(o => html`<option${o === keep ? " selected" : ""}>${raw(o)}</option>`)
@@ -836,6 +863,11 @@ onDlg("pa2=go", () => {
     w = ws[+$("#pW").value],
     tSel = $("#pT"),
     m = /melee/i.test(w.type || "");
+  try {
+    localStorage.setItem(lastAtkKey(), JSON.stringify({w: w.name, i: $("#pI").value, t: tSel.value}));
+  } catch (e) {
+    /* private mode: just not remembered */
+  }
   const atk = {
     targetId: tSel.value,
     targetName: tSel.options[tSel.selectedIndex].text,
@@ -1252,3 +1284,4 @@ $("#tInfo").onclick = () => poolInfo("t");
 document.body.classList.add("rv");
 connect();
 onDlg("pk", pickTap);
+onDlg("nudge", nudgeTap);

@@ -68,10 +68,18 @@ function attackFill(lists) {
             ${w.name} (${[w.type, (w.injury || "") + " " + (w.severity ?? ""), w.qualities].filter(x => x && String(x).trim()).join(", ")})${list(A && A.dropped).includes(w.name) ? ", dropped: pick it up first" : ""}</option>`
       )
       .join("");
-    $("#kT").innerHTML = f.map(x => html`<option value="${x.id}"${x.id === keepT ? " selected" : ""}>${x.name}</option>`).join("");
+    const last = (A && A.lastAtk) || {},
+      wi = weaponsFor(A).findIndex(w => w.name === last.w),
+      tPick = keepT || (f.some(x => x.id === last.t) ? last.t : "");
+    if (wi >= 0) {
+      $("#kW").value = String(wi);
+      $("#kW").options[wi].textContent += ", last used";
+    }
+    $("#kT").innerHTML = f.map(x => html`<option value="${x.id}"${x.id === tPick ? " selected" : ""}>${x.name}</option>`).join("");
   }
+  const lastI = A && A.lastAtk && weaponsFor(A)[+$("#kW").value] && weaponsFor(A)[+$("#kW").value].name === A.lastAtk.w ? A.lastAtk.i : "";
   $("#kI").innerHTML = injuryOpts(weaponsFor(A)[+$("#kW").value])
-    .map(o => html`<option>${raw(o)}</option>`)
+    .map(o => html`<option${o === lastI ? raw(" selected") : ""}>${raw(o)}</option>`)
     .join("");
 }
 function attackInput(ev) {
@@ -145,7 +153,7 @@ onDlg("k", b => {
       T.name + " defended: rolled " + d.join(", ") + (foc ? " with " + foc : "") + ", " + s + (s === 1 ? " success." : " successes."),
       cur().id
     );
-    attackInput();
+    attackInput({target: $("#kOS")}); // as if the successes were typed: keeps Opposed and the defender's focus as they are
     return;
   }
   if ($("#kI").value === "Deadly" && !isCrew(A) && state.threat < 1) return attackInput(); // an NPC's Deadly attack needs 1 Threat
@@ -161,6 +169,7 @@ onDlg("k", b => {
     sevAdded: 0,
     warned: false
   };
+  A.lastAtk = {w: String(w.name || ""), i: String($("#kI").value), t: String(T.id)}; // remembered for the next attack (saved with the character)
   const diff = dlg.atk.opposed ? Math.max(0, num("kOS", 1)) : m ? 1 : 2;
   closeDlg();
   openRoll(A);

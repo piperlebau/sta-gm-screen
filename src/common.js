@@ -87,6 +87,17 @@ function pickSync(id, ratings) {
     b.querySelector("b").textContent = ratings && ratings[b.dataset.pk] != null ? String(ratings[b.dataset.pk]) : "";
   });
 }
+// A number with − and + beside it, for thumbs. The input keeps its id and can still be typed into.
+// Each page that shows one registers onDlg("nudge", nudgeTap) once.
+const numStep = (id, label, val, min, max) =>
+  html`<label for="${id}">${label}</label><div class="stepper"><button type="button" class="btn stepB" data-nudge="-1" data-for="${id}" aria-label="Less ${label}">−</button><input id="${id}" type="number" inputmode="numeric" value="${val}" min="${min}" max="${max}"><button type="button" class="btn stepB" data-nudge="1" data-for="${id}" aria-label="More ${label}">+</button></div>`;
+function nudgeTap(el) {
+  const inp = $("#" + el.dataset.for),
+    lo = inp.min === "" ? -Infinity : +inp.min,
+    hi = inp.max === "" ? Infinity : +inp.max;
+  inp.value = String(Math.min(hi, Math.max(lo, (+inp.value || 0) + +el.dataset.nudge)));
+  inp.dispatchEvent(new Event("input", {bubbles: true}));
+}
 // each page that shows a picker registers this once: onDlg("pk", pickTap)
 function pickTap(el) {
   const inp = $("#" + el.closest("[data-pickfor]").dataset.pickfor);
