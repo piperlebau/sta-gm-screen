@@ -102,3 +102,6 @@ Smaller follow-ups noted in CHANGELOG.md: ship assist and trait effects in the p
 
 ## Running two test suites at once
 feature_test.py, privacy_test.py and playtest_test.py start the table server on fixed ports (8821, 8811, 8831). Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
+
+## How the work is organised
+Claude is project manager, designer and developer in one session, under the owner's direction. Separate agents are used only for playtest rounds (see tools/playtest/README.md) and the occasional independent check. Mockups only for big new screens or layout changes; everything else is built directly and shown as screenshots. Pending designs awaiting the owner's decisions: "GM Screen: Batch 2 designs for review" (artifact), source in /home/claude/design-batch2.
