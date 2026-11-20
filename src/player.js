@@ -172,11 +172,10 @@ function draw() {
     ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}
     <div class="chips">${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad">Dying</span>` : ""}${fat ? html`<button type="button" class="chip bad" data-pa="shut">Fatigued: ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${list(c.injuries).map(j => html`<span class="chip bad">${j.name} (${j.type} ${j.sev})</span>`)}
     </div>${conditionHtml(c)}${openHtml(c)}<div class="cardBtns"><button class="btn pri" data-pa="roll"${out}>Roll</button><button class="btn" data-pa="attack"${out}>Attack</button>
-    <button class="btn" data-pa="edit">Edit my character</button></div>
-    <p class="hint">You can change your own Stress and Determination with the buttons, roll, and edit your sheet. The GM sees every change. Momentum and Threat are shared: tap their names to see what they do.</p>
+    <button class="btn" data-pa="edit">Edit my character</button></div>${helpHtml()}${valuesHtml(c)}
     ${sheetViewHtml(c, {top: false})}</div>${shipHtml(pub.ship)}<details class="pStation">
     <summary>Bridge station: ${(STATIONS.find(s => s[0] === myStation) || STATIONS[0])[1]}</summary>
-    <label for="pStation" class="sub">Which station you sit at, for the My turn list</label><select id="pStation" class="pSel">
+    <label for="pStation" class="sub">Which station you sit at, for the On your turn list in Rules</label><select id="pStation" class="pSel">
     ${STATIONS.map(s => html`<option value="${raw(s[0])}"${s[0] === myStation ? " selected" : ""}>${raw(s[1])}</option>`)}</select>
     </details><p style="margin:14px 0 0"><button class="lnk" data-pa="switch">This is not my character: switch</button></p>`;
 }
@@ -209,6 +208,14 @@ $("#me").addEventListener("click", ev => {
   if (ev.target.closest("[data-load]")) return loadDlg();
   const df = ev.target.closest("[data-def]");
   if (df && pub && pub.me) return defineDlg(df.dataset.def);
+  const uv = ev.target.closest("[data-useval]");
+  if (uv && pub && pub.me) return valueSheet(uv.dataset.useval);
+  if (ev.target.closest("[data-help]")) {
+    try {
+      localStorage.setItem("sta.helpSeen", "1");
+    } catch (e) {}
+    return draw();
+  }
   const b = ev.target.closest("[data-pa]");
   if (!b || !pub || !pub.me) return;
   const a = b.dataset.pa;
@@ -223,6 +230,88 @@ $("#me").addEventListener("click", ev => {
     connect();
   } else if (a === "roll") openRoll();
   else send({t: a.slice(0, -1), d: a.endsWith("+") ? 1 : -1});
+});
+// ---- the help shows once, with Got it; after that it folds into How this screen works
+const HELP = [
+  "Roll and Ask are always at the bottom, beside Momentum and Threat.",
+  "Change your own Stress and Determination with − and +. The GM sees every change.",
+  "Tap a value or Directive to spend Determination, challenge it or comply with it.",
+  "Rules has search and every rules section, including On your turn."
+];
+function helpHtml() {
+  let seen = false;
+  try {
+    seen = !!localStorage.getItem("sta.helpSeen");
+  } catch (e) {}
+  const li = html`<ul class="helpList">${HELP.map(t => html`<li>${t}</li>`)}</ul>`;
+  return seen
+    ? html`<details class="helpBox"><summary>How this screen works</summary>${li}</details>`
+    : html`<div class="helpBox first"><p><b>How this screen works</b></p>${li}<button type="button" class="btn" data-help="ok">Got it</button></div>`;
+}
+// values and Directives: tap one to use it (Core pp. 262 and 263)
+function valuesHtml(c) {
+  if (c.kind !== "pc") return "";
+  const vs = list(c.values),
+    dr = (pub.directives || []).map(d => "Directive: " + d);
+  if (!vs.length && !dr.length) return "";
+  return html`<div class="valBox"><p class="valHead">Values and Directives: tap one to use it</p>${vs
+    .map(v =>
+      isChallenged(c, v)
+        ? html`<div class="valRow off"><s>${v}</s><span class="sub">challenged: rewrite it at the end of the mission</span></div>`
+        : html`<button type="button" class="valRow" data-useval="${v}"><i>${v}</i><span class="use">Use</span></button>`
+    )
+    .concat(dr.map(v => html`<button type="button" class="valRow" data-useval="${v}"><span>${v}</span><span class="use">Use</span></button>`))}</div>`;
+}
+function valueSheet(v) {
+  const c = pub.me,
+    tal = DATA.filter(e => e.section === "talents").map(e => e.title).sort(),
+    can = c.det > 0;
+  openDlg(
+    v.startsWith("Directive: ") ? "Your Directive" : "Your value",
+    html`<p class="valName">${v}</p><div class="valPick">
+      <div class="valOpt spend"><b>Spend 1 Determination</b><p class="sub">${can ? html`It helps right now. You have ${raw(c.det)}. Core p. 262.` : "You have no Determination to spend."}</p>
+        ${can ? html`<div class="cardBtns"><button type="button" class="btn" data-vu="po">Set a die to 1 on my next roll</button><button type="button" class="btn" data-vu="mi">Re-roll after I roll</button><button type="button" class="btn" data-vu="st">Borrow a talent for this scene</button></div>
+        <div id="vuTal" hidden><label for="vuTalIn">The talent (you must meet its requirements)</label><input id="vuTalIn" list="vuTalL" maxlength="60"><datalist id="vuTalL">${tal.map(t => html`<option value="${t}">`)}</datalist>
+        <div class="trkBtns"><button type="button" class="btn pri" data-vu="stgo">Spend it</button></div></div>` : ""}</div>
+      <button type="button" class="valOpt challenge" data-vu="challenge"><b>Challenge it</b><span class="sub">${v.startsWith("Directive: ") ? "Knowingly go against it and accept what follows." : "Act against it. It's crossed out now, and you rewrite it at the end of the mission."} You gain 1 Determination once this is done. Core p. 263.</span></button>
+      <button type="button" class="valOpt comply" data-vu="comply"><b>Comply with it</b><span class="sub">Let it hold you back: the GM gives you a complication, and you gain 1 Determination. Core p. 263.</span></button></div>
+      <p class="sub">The GM sees your choice and can undo it.</p><p id="vuMsg" class="alert" hidden></p>`
+  );
+  valueSheet.v = v;
+}
+onDlg("vu", async b => {
+  const k = b.dataset.vu,
+    v = valueSheet.v,
+    m = $("#vuMsg");
+  if (k === "st") {
+    $("#vuTal").hidden = false;
+    return $("#vuTalIn").focus();
+  }
+  if (k === "po" || k === "mi") {
+    $("#dlg").close();
+    openRoll();
+    if ($("#rVal")) $("#rVal").value = v;
+    if (k === "po" && $("#rPO")) {
+      $("#rMore").open = true;
+      $("#rPO").checked = true;
+      $("#rPO").dispatchEvent(new Event("input", {bubbles: true}));
+    }
+    if (k === "mi") $("#rResult").innerHTML = html`<p class="sub">After you roll, tap <b>Spend Determination to re-roll some dice</b> and pick ${v}.</p>`;
+    return;
+  }
+  let a;
+  if (k === "stgo") {
+    const t = $("#vuTalIn").value.trim();
+    if (!t) return $("#vuTalIn").focus();
+    a = {t: "detspend", value: v, how: "Special technique: " + t.slice(0, 40)};
+  } else a = {t: "valuse", act: k, value: v};
+  b.disabled = true;
+  if (await send(a)) $("#dlg").close();
+  else {
+    m.textContent = "The GM screen is not open, so it wasn't sent.";
+    m.hidden = false;
+    b.disabled = false;
+  }
 });
 // ---- Creation in Play: what this character still has open, named when it first matters (Core p. 143)
 function openHtml(c) {
@@ -1334,6 +1423,30 @@ onDlg("psp", async b => {
 });
 $("#mInfo").onclick = () => poolInfo("m");
 $("#tInfo").onclick = () => poolInfo("t");
+// two tabs (D3): My turn is the character and the scene; Rules has search and every section, On your turn included.
+// The search sits at the top of Rules; Momentum, Threat, Ask and Roll stay in one bar (at the bottom on a phone).
+{
+  const tabs = document.createElement("div");
+  tabs.id = "pTabs";
+  tabs.setAttribute("role", "tablist");
+  tabs.innerHTML = html`<button type="button" role="tab" class="ptab" data-ptab="me">My turn</button><button type="button" role="tab" class="ptab" data-ptab="rules">Rules</button>`;
+  $("#rail").prepend(tabs);
+  const qw = document.createElement("div");
+  qw.id = "qWrap";
+  qw.append($("#q"));
+  $("#content").prepend(qw);
+  tabs.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-ptab]");
+    if (!b) return;
+    document.body.classList.toggle("rv", b.dataset.ptab === "me");
+    if (b.dataset.ptab === "rules") render();
+    scrollTo(0, 0);
+  });
+  const sync = () =>
+    tabs.querySelectorAll("[data-ptab]").forEach(b => b.setAttribute("aria-selected", String(document.body.classList.contains("rv") === (b.dataset.ptab === "me"))));
+  new MutationObserver(sync).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+  sync();
+}
 document.body.classList.add("rv");
 connect();
 onDlg("pk", pickTap);

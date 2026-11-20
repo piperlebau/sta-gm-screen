@@ -64,7 +64,7 @@ button{cursor:pointer}
 .inItem{display:grid;grid-template-columns:62px minmax(0,1fr);border-radius:0 12px 12px 0;background:#141C2E;overflow:hidden}
 .inType{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:6px 8px;background:var(--sky);color:#000;text-align:right;font:500 14px/1.05 var(--head);letter-spacing:.04em;text-transform:uppercase}
 .inType span{font-size:11px}
-.t-hit .inType{background:var(--apricot)}.t-newcrew .inType{background:var(--lilac)}.t-spend .inType{background:#8C9AB8}
+.t-hit .inType{background:var(--apricot)}.t-value .inType{background:var(--lilac)}.t-newcrew .inType{background:var(--lilac)}.t-spend .inType{background:#8C9AB8}
 .inItem:not(.need){opacity:.92}
 .inBody{padding:8px 10px}
 .inBody p{margin:0 0 4px}
@@ -453,6 +453,43 @@ body.guide .cmean{display:block}
 .endPick .btn span{font:400 13px/1.35 'Public Sans',sans-serif;color:var(--dim);letter-spacing:0;text-transform:none}
 .endDying{margin:6px 0}
 @media (max-width:760px){.endPick{grid-template-columns:1fr}#poolMean{flex-direction:column;gap:4px}}
+/* player page (D3): two tabs, search at the top of Rules, the help once, values to tap */
+#pTabs{display:none}
+body.player #pTabs{display:flex;gap:4px;width:100%;flex:none}
+.ptab{flex:1;height:48px;border-radius:24px 4px 4px 24px;background:var(--band);color:var(--ink);font:600 20px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.ptab+.ptab{border-radius:4px 24px 24px 4px}
+.ptab[aria-selected=true]{background:var(--apricot);color:#000}
+body.player #qWrap{margin:0 0 10px}body.player #qWrap #q{width:100%}
+body.player.rv #qWrap{display:none}
+#me .svOpen{display:none}
+.helpBox{margin:10px 0;padding:8px 12px;border-left:4px solid var(--lilac);background:#141C2E}
+.helpBox.first{background:#1E1830}
+.helpBox p{margin:0 0 4px}.helpBox summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--sky)}
+.helpList{margin:4px 0 8px;padding-left:20px}.helpList li{margin:3px 0}
+.valBox{margin:10px 0;padding:6px 10px 8px;background:#141C2E;border-radius:0 12px 12px 0}
+.valHead{margin:2px 0 6px;font:500 17px var(--head);letter-spacing:.03em;color:var(--lilac)}
+.valRow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 10px;margin:4px 0;border:0;border-radius:6px;background:var(--band);color:var(--ink);text-align:left;font:inherit}
+.valRow .use{flex:none;border:2px solid var(--sky);border-radius:12px;padding:1px 10px;color:var(--sky);font:600 14px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.valRow.off{display:block;background:transparent}.valRow.off .sub{display:block}
+.valName{font:italic 600 22px var(--head);margin:0 0 8px}
+.valPick{display:flex;flex-direction:column;gap:8px}
+.valOpt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border:0;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;background:var(--band);color:var(--ink);text-align:left;font:inherit}
+.valOpt.challenge{border-left-color:var(--apricot)}.valOpt.comply{border-left-color:var(--lilac)}
+.valOpt b{font:500 20px var(--head);letter-spacing:.02em}
+.valOpt .cardBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+@media (max-width:760px){
+ body.player #rail .nav{display:none}
+ body.player:not(.rv) #rail .nav[data-s]:not([data-s=__book]):not([data-s=__roster]){display:block;height:40px;padding:0 12px;font-size:16px}
+ body.player #rail{flex-wrap:wrap;gap:6px}
+ body.player #top{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:5;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line);flex-wrap:nowrap}
+ body.player .pools{display:contents}
+ body.player .pool{order:0;flex:1 1 0;min-width:0;min-height:52px;padding:4px 8px 4px 14px}
+ body.player #pAsk{order:1}body.player #rollBtn{order:2}
+ body.player #pAsk,body.player #rollBtn{flex:none;height:52px;padding:0 18px;font-size:20px}
+ body.player #rollBtn{padding:0 26px}
+ body.player #app{padding-bottom:90px}
+ html:has(body.player){scroll-padding-bottom:96px}
+}
 /* the rules drawer */
 body.play.rulesOpen #mid{display:grid;grid-template-columns:minmax(0,1fr)!important;position:absolute;z-index:6;top:var(--topH,120px);left:26px;right:0;bottom:10px;height:auto!important;margin:0;padding:10px;background:#000;border:2px solid var(--sky);border-radius:0 0 0 24px}
 body.play.rulesOpen #content{display:flex;flex-direction:column;gap:10px}

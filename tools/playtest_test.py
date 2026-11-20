@@ -133,7 +133,7 @@ async def main():
         first = await pg.locator("#cols .row[data-id]").first.inner_text()
         check("GM: 'how do I attack' finds the personal attack first", first.startswith("Making an attack"), first[:60])
         pl, perrs = await fresh(b, 390, 844, "local/public/player.html")
-        await pl.fill("#q", "how do I attack"); await pl.press("#q", "Enter"); await pl.wait_for_timeout(300)
+        await pl.click('[data-ptab="rules"]'); await pl.fill("#q", "how do I attack"); await pl.press("#q", "Enter"); await pl.wait_for_timeout(300)
         check("phone: a search result opens (no BOOKS error on the player page)", await pl.evaluate("document.querySelector('#detail').classList.contains('open')") and "Making an attack" in await pl.inner_text("#dtitle"))
         check("phone start screen: results show straight away", await pl.is_visible("#cols .row[data-id]") and (await pl.locator("#cols .row[data-id]").first.inner_text()).startswith("Making an attack"))
         # F4 and F9 on the phone: Quick character with an empty Stress maximum, a Vulcan gets Control

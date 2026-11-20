@@ -417,9 +417,12 @@ function spendAct(how) {
   const l = state.lastSpend;
   if (!l) return;
   if (how === "undo") {
-    state.momentum = Math.min(6, state.momentum + l.n);
+    state.momentum = Math.min(6, state.momentum + (l.n || 0));
     addLog("GM undid: " + l.text, cur().id);
     const c = state.chars.find(x => x.id === l.charId);
+    if (c && l.det != null) c.det = l.det;
+    if (c && l.unchallenge) c.challenged = list(c.challenged).filter(v => v !== l.unchallenge);
+    if (l.inbox) state.inbox = (state.inbox || []).filter(x => x.id !== l.inbox);
     notifyChar(c, "The GM undid your spend: " + l.text);
   }
   state.lastSpend = null;
@@ -459,6 +462,35 @@ function hitAct(id, how) {
   if ($("#dlgBody").oninput) $("#dlgBody").oninput();
 }
 // Determination spent from a phone
+// a player taps a value or Directive on their phone and challenges it or complies with it (Core p. 263): 1 Determination
+// either way. A challenged value is crossed out; complying means a complication, which waits in Incoming for the GM.
+// Either shows in Incoming with Undo, like a spend.
+function playerValue(a, c) {
+  if (!c || c.kind !== "pc") return;
+  const v = String(a.value || "").slice(0, 160),
+    dir = v.startsWith("Directive: "),
+    ok = dir ? (state.directives || []).includes(v.slice(11)) : list(c.values).includes(v) && !isChallenged(c, v);
+  if (!ok || !["challenge", "comply"].includes(a.act)) return;
+  const before = c.det;
+  c.det = Math.min(3, c.det + 1);
+  const now = " Determination " + c.det + " of 3" + (c.det === before ? ": they already had 3, so the extra point is lost." : ".");
+  let text, inbox;
+  if (a.act === "challenge") {
+    if (!dir) c.challenged = [...new Set(list(c.challenged).concat(v))];
+    text = c.name + " challenged \u201c" + v + "\u201d" + (dir ? ", knowingly going against it." : ": crossed out until they rewrite it at the end of the mission.") + now;
+  } else {
+    inbox = uid();
+    text = c.name + " complies with \u201c" + v + "\u201d and takes a complication." + now;
+    state.inbox = (state.inbox || [])
+      .concat({id: inbox, charId: c.id, title: c.name + ": complies with a value", text: "\u201c" + v + "\u201d gets in their way: say how, or add it as a trait.", comps: 1})
+      .slice(-8);
+  }
+  state.lastSpend = {id: uid(), n: 0, who: c.name, charId: c.id, title: c.name + (a.act === "challenge" ? " challenged a value" : " complied with a value"), text, det: before, unchallenge: a.act === "challenge" && !dir ? v : "", inbox};
+  addLog(text, c.sceneId);
+  save();
+  renderRoster();
+  renderSpend();
+}
 function playerDet(a, c) {
   if (!c || c.kind !== "pc" || c.det < 1) return;
   c.det -= 1;

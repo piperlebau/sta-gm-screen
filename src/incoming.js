@@ -65,7 +65,7 @@ function incomingItems() {
       btns: [["Add a trait", "ib", "trait", x.id, 1], ["Done", "ib", "done", x.id]]
     });
   const l = state.lastSpend;
-  if (l) out.push({type: "Spend", need: false, title: l.who + " spent Momentum", text: l.text, btns: [["OK", "spu", "ok", "", 1], ["Undo", "spu", "undo", ""]]});
+  if (l) out.push({type: l.title ? "Value" : "Spend", need: false, title: l.title || l.who + " spent Momentum", text: l.text, btns: [["OK", "spu", "ok", "", 1], ["Undo", "spu", "undo", ""]]});
   for (const x of inRolls)
     out.push({
       type: "Roll",
