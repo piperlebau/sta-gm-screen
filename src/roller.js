@@ -87,8 +87,11 @@ function rollFill() {
     $("#rTarget").value = a && d ? (c.attributes[a] || 0) + (c.departments[d] || 0) : "";
     $("#rDeptV").value = d ? c.departments[d] || 0 : "";
   }
-  const fl = c && !isShip(c) ? list(c.focuses) : [];
-  $("#rFocusList").textContent = fl.length ? c.name + "'s focuses: " + fl.join(", ") : "";
+  const fl = c && !isShip(c) ? list(c.focuses) : [],
+    fp = roll.focusPick && fl.includes(roll.focusPick) ? roll.focusPick : "";
+  $("#rFocusList").textContent = fl.length
+    ? c.name + "'s focuses: " + fl.join(", ") + (fp ? ". " + fp + " fits this attack, so it is ticked: untick it if it doesn't apply." : "")
+    : "";
   $("#rFocusList").hidden = !fl.length;
   const po = $("#rPO");
   if (po) {
@@ -104,7 +107,9 @@ function traitMod() {
   );
 }
 function rollSetup() {
-  const buy = clamp(num("rBuy", 0), 0, 3),
+  const who = rollWho(),
+    fat = fatigueTask(who, $("#rAttr").value, 0),
+    buy = clamp(num("rBuy", 0), 0, 3),
     free = clamp(num("rFree", 0), 0, 3),
     n = Math.min(5, 2 + buy + free),
     side = rollSide(),
@@ -121,8 +126,9 @@ function rollSetup() {
     target: clamp(num("rTarget", 10), 1, 20),
     dept: clamp(num("rDeptV", 0), 0, 5),
     focus: $("#rFocus").checked,
-    diff: Math.max(0, num("rDiff", 1) + traitMod()),
+    diff: Math.max(0, num("rDiff", 1) + traitMod()) + (fat.on ? 1 : 0), // Fatigued: +1 Difficulty (Core p. 278)
     tmod: traitMod(),
+    fat,
     range: clamp(num("rRange", 1), 1, 5),
     at: clamp(num("rAT", 0), 0, 20),
     ad: clamp(num("rAD", 0), 0, 5),
@@ -139,7 +145,7 @@ function rollInput(ev) {
     need = c && !isShip(c) && (!$("#rAttr").value || !$("#rDept").value),
     gn = groupNote(c);
   pickSync("rWho");
-  pickSync("rAttr", c && c.attributes);
+  pickSync("rAttr", c && c.attributes && Object.assign({}, c.attributes, shutAttr(c) ? {[shutAttr(c)]: "off"} : {}));
   pickSync("rDept", c && c.departments);
   $("#rGroup").textContent = gn;
   $("#rGroup").hidden = !gn;
@@ -147,13 +153,29 @@ function rollInput(ev) {
   $("#rGo").textContent = s.manual ? "Interpret" : "Roll";
   $("#rGo").hidden = roll.applied;
   $("#rForm").hidden = roll.applied;
-  $("#rGo").disabled = need;
+  $("#rGo").disabled = need || s.fat.fails;
   $("#rTgt").textContent = need ? "–" : s.target;
   if (need) {
     $("#rCost").textContent = "Choose an attribute and a department for " + c.name + " to roll.";
     return;
   }
-  let t = s.n + " dice against target " + s.target + (s.tmod ? ", Difficulty " + s.diff + " after traits" : "") + ". ";
+  if (s.fat.fails) {
+    $("#rGo").textContent = cap($("#rAttr").value) + " is shut down";
+    $("#rCost").textContent =
+      cap($("#rAttr").value) +
+      " is shut down while " +
+      c.name +
+      " is Fatigued, so this task fails automatically (Core p. 278). Pick another attribute if the task allows it.";
+    return;
+  }
+  const after = [s.tmod ? "traits" : "", s.fat.on ? "Fatigued +1" : ""].filter(Boolean).join(" and ");
+  let t =
+    s.n +
+    " dice against target " +
+    s.target +
+    (after ? ", Difficulty " + s.diff + " after " + after : "") +
+    ". " +
+    (s.fat.needPick ? c.name + " is Fatigued: choose the attribute that shuts down on their card. " : "");
   if (s.cost)
     t +=
       s.side === "gm"
@@ -167,7 +189,7 @@ function rollInput(ev) {
       s.n +
       " dice against target " +
       s.target +
-      (s.tmod ? ", Difficulty " + s.diff + " after traits" : "") +
+      (after ? ", Difficulty " + s.diff + " after " + after : "") +
       ". Costs for this roll are already paid.";
   $("#rCost").textContent = t;
   const gd = $("#rGuide");
@@ -286,7 +308,8 @@ function rollShow() {
     h +=
       '<p class="sub">If failing would stall the story, you can allow success at cost: it works, with one extra complication and no Momentum.</p>';
   h += '<div class="trkBtns">';
-  if (mom && !roll.ship)
+  // an NPC's attack puts its leftover Momentum into Threat from the hit box itself (attack.js), so it can't be lost or paid twice
+  if (mom && !roll.ship && !(roll.attack && s.side === "gm"))
     h +=
       s.side === "gm"
         ? html`<button type="button" class="btn pri" data-r="bank">Add ${mom} to Threat</button>`
@@ -297,7 +320,7 @@ function rollShow() {
   h += html`<button type="button" class="btn" data-r="spends">Momentum spends</button></div><p class="sub" id="rNote">
     ${s.manual ? "" : "Tap dice to select them for a re-roll (Determination, talents, or Aim)."}</p>`;
   if (roll.attack) {
-    const box = attackBox(ok, mom, s.diff - total);
+    const box = attackBox(ok, mom, oppGain(s.diff, total));
     h = h.replace('<div class="trkBtns">', html`${raw(box)}<div class="trkBtns">`);
   }
   if (roll.ship) {
@@ -333,8 +356,10 @@ onDlg("r", b => {
       const av = num("rADie", 0);
       if (s.at && av >= 1 && av <= 20) assist = av;
     } else {
-      if (!roll.applied && s.spendT + shipRollCost().spend > state.threat) {
-        $("#rResult").innerHTML = html`<p class="alert">Not enough Threat for this roll: it needs ${s.spendT + shipRollCost().spend}.</p>`;
+      const dT = roll.attack && roll.attack.deadly && s.side === "gm" ? 1 : 0; // an NPC's Deadly attack costs 1 Threat (Core p. 290)
+      if (!roll.applied && s.spendT + shipRollCost().spend + dT > state.threat) {
+        $("#rResult").innerHTML =
+          html`<p class="alert">Not enough Threat for this roll: it needs ${s.spendT + shipRollCost().spend + dT}${dT ? ", including 1 for the Deadly attack" : ""}, and you have ${state.threat}.</p>`;
         return;
       }
       dice = Array.from({length: s.n}, d20);

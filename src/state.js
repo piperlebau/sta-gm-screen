@@ -168,6 +168,7 @@ function openDlg(title, body, okLabel, onOk, onInput) {
   $("#dlgBody").innerHTML = body;
   $("#dlgOk").textContent = okLabel;
   $("#dlgOk").hidden = !onOk;
+  $("#dlgOk").disabled = false;
   $("#dlgCancel").textContent = "Cancel";
   dlgDone = onOk;
   $("#dlgBody").oninput = onInput || null;

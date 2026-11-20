@@ -248,18 +248,31 @@ function recordOn(t) {
     isC(t) ? "Record trigger: " + t.name : "Record success: " + t.name,
     html`${
       isC(t)
-        ? field("rThreat", "Threat spent to worsen it (0 to 3)", 0, 0, 3)
+        ? field("rThreat", "Threat spent to worsen it (0 to 3, from the pool)", 0, 0, 3)
         : raw(
             field("rDept", "Department rating used (or the ship's, if it assisted)", 3, 0, 5) +
-              field("rMom", "Momentum spent on additional progress (2 per extra box)", 0, 0, 12, 2) +
+              field("rMom", "Momentum spent on additional progress (2 per extra box, from the pool)", 0, 0, 12, 2) +
               field("rComp", "Complications used to reduce Impact", 0, 0, 5)
           )
     }<p id="rOut" class="out"></p>
       <p class="sub">Impact = rating, less Resistance ${t.res} (never below 1)${isC(t) ? ", plus Threat." : ", plus 1 per 2 Momentum, less 1 per complication."}</p>`,
     "Fill boxes",
-    () => advance(t, calc()),
     () => {
-      const n = calc();
+      // the Momentum or Threat spent comes out of its pool (Core p. 271): 2 Momentum a box, or 1 to 3 Threat
+      const p = trackPay(t);
+      if (p.short) return;
+      if (p.mom) state.momentum -= p.mom;
+      if (p.thr) state.threat -= p.thr;
+      if (p.mom || p.thr) {
+        addLog(t.name + ": spent " + (p.mom ? p.mom + " Momentum on extra progress." : p.thr + " Threat to worsen it."), cur().id);
+        save();
+        pools();
+      }
+      advance(t, calc());
+    },
+    () => {
+      const n = calc(),
+        p = trackPay(t);
       $("#rOut").textContent =
         "Fills " +
         n +
@@ -270,9 +283,20 @@ function recordOn(t) {
         Math.min(t.size, t.done + n) +
         " of " +
         t.size +
-        ".";
+        "." +
+        (p.mom ? " Takes " + p.mom + " Momentum from the pool (" + state.momentum + " now)." : "") +
+        (p.thr ? " Takes " + p.thr + " Threat from the pool (" + state.threat + " now)." : "") +
+        (p.short ? " The pool only has " + (isC(t) ? state.threat + " Threat." : state.momentum + " Momentum.") : "");
+      $("#rOut").className = p.short ? "alert" : "out";
+      $("#dlgOk").disabled = p.short;
     }
   );
+}
+// what recording progress takes from the pools: whole boxes of Momentum (2 each), or the Threat spent on a consequence
+function trackPay(t) {
+  const mom = isC(t) ? 0 : 2 * Math.floor(Math.max(0, num("rMom", 0)) / 2),
+    thr = isC(t) ? Math.max(0, Math.min(3, num("rThreat", 0))) : 0;
+  return {mom, thr, short: mom > state.momentum || thr > state.threat};
 }
 $("#addTrack").onclick = () => editTrack(null);
 $("#tracks").addEventListener("click", ev => {

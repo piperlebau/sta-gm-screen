@@ -18,6 +18,7 @@ python3 tools/privacy_test.py  # must print PRIVACY OK
 python3 tools/feature_test.py  # checks for features added after the baseline; must print FEATURES OK
 node tools/ip_test.js         # join-address ranking; must print IP OK
 python3 tools/builder_test.py # Lifepath builder walk-through; must print BUILDER OK
+python3 tools/playtest_test.py # fixes from the 2026-11-20 playtest (NPC list, conditions, attacks, Threat, search); must print PLAYTEST OK. Not at the same time as feature_test.py
 ```
 Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `sta-gm-screen/` and zip. Never include `campaign.json`.
 
@@ -51,7 +52,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/support.js` | Supporting characters step by step, Bring back improvements, Crew Support counter |
 | `src/library.js`, `data/npcs_homemade.json`, `tools/make_homemade_npcs.py` | My NPCs library (browser storage); homemade TNG NPCs, rebuilt and checked by the script |
 | `src/npcgen.js`, `src/tags.js`, `tools/make_more_npcs.js`, `data/npcs_homemade2.json` | NPC maker (pure genNpc plus dialog), NPC tags and filters, 34 maker-built homemade NPCs (rebuild with `node tools/make_more_npcs.js`) |
-| `src/sheetview.js` | Readable crew sheet, shared by the GM page and the phone page |
+| `src/sheetview.js` | Readable crew sheet, shared by the GM page and the phone page; also a character's species (speciesName: the species field, or a trait naming one), the texts that change maximum Stress (stressTexts), and Fatigued/Defeated/Dying in words (conditionHtml) |
 | `data/species_era.json`, `tools/ma_species_era.js` | Where each book species is seen on screen (Memory Alpha, via the built-in browser); drives the builder's and maker's TNG-era grouping. The shell can't reach Memory Alpha: re-run the JS in a Memory Alpha tab |
 | `tools/make_tng_npcs.js`, `data/npcs_homemade3.json` | 46 TNG NPCs (29 named) built from Memory Alpha facts; rebuild with `node tools/make_tng_npcs.js` |
 | `data/c24.json`, `tools/overlap_check.py` | 24th Century Campaign Guide options (builder environments, Vigilante, historical career events, talents, starship talents) in our own words; `overlap_check.py data/c24.json book.txt` flags copied runs of 7+ words |
@@ -100,4 +101,4 @@ Round-table tiers 1 and 2 done 2026-11-15. Remaining from it: prep scenes, stars
 Smaller follow-ups noted in CHANGELOG.md: ship assist and trait effects in the player roller; ship-to-ship attack flow; Piercing personal weapons; group-challenge rule.
 
 ## Running two test suites at once
-feature_test.py and privacy_test.py start the table server on fixed ports (8821, 8811). Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
+feature_test.py, privacy_test.py and playtest_test.py start the table server on fixed ports (8821, 8811, 8831). Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.

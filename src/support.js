@@ -294,11 +294,13 @@ onDlg(["sw", "swt", "swp"], b => {
     closeDlg();
   }
 });
+// supporting characters (Core p. 278): Stress as a main character's with two or more values (or supervisory), half with one.
+// "A main character's" is Fitness, or Control for a Vulcan (stressMaxOf, rules.js)
 const supStress = c =>
   c.supervisory || list(c.values).length >= 2
-    ? c.attributes.fitness
+    ? stressMaxOf(c, stressTexts(c))
     : list(c.values).length === 1
-      ? Math.ceil(c.attributes.fitness / 2)
+      ? Math.ceil(stressMaxOf(c, stressTexts(c)) / 2)
       : 0;
 
 // bringing one back in a later adventure: one improvement each time

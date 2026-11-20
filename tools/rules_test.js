@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -302,6 +302,20 @@ check(
   {at: rr.at, dp: rr.dp}
 );
 eq("Lifepath: Stress is Fitness", rr.stress, rr.at.fitness);
+{
+  // a Vulcan's maximum Stress is Control (Mental Discipline, p. 113); a talent such as Tough adds to it
+  const vd = JSON.parse(JSON.stringify(dd));
+  vd.species = {id: "vulcan", pick: []};
+  const LT = R.makeLifepath(grab("LP"), grab("SPECIES"), grab("TALENTS")),
+    vr = LT.derive(vd, null);
+  eq(
+    "Lifepath: a Vulcan's Stress is Control",
+    [vr.stress, vr.stressFrom, vr.at.control !== vr.at.fitness],
+    [vr.at.control, "control", true]
+  );
+  vd.fin.talents = ["Tough"].concat(vd.fin.talents.slice(1));
+  eq("Lifepath: Tough adds 2", LT.derive(vd, null).stress, vr.at.control + 2);
+}
 check(
   "Lifepath: where each point came from is recorded",
   rr.src.at.control.some(x => /Human/.test(x))
@@ -411,6 +425,106 @@ check(
   const c = {values: ["A", "B"], challenged: ["B"]};
   check("values: a challenged value is not usable", R.usableValues(c).join() === "A" && R.isChallenged(c, "B") && !R.isChallenged(c, "A"));
   check("values: no marks, all usable; nothing, nothing", R.usableValues({values: ["A"]}).join() === "A" && R.usableValues(null).length === 0);
+}
+
+// ---- playtest fixes 2026-11-20: Stress maximum, Fatigued, Dying, opposed attacks, starting Threat, focus for an attack
+{
+  const sp = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/species_core.json"), "utf8")),
+    vul = sp.find(s => s.name === "Vulcan").ability.text,
+    at = {control: 10, daring: 8, fitness: 9, insight: 9, presence: 8, reason: 12},
+    dp = {command: 1, conn: 2, engineering: 2, medicine: 3, science: 5, security: 3};
+  eq(
+    "stress: Vulcan Mental Discipline uses Control (p. 113)",
+    [R.stressAttr([vul]), R.stressMaxOf({attributes: at}, [vul])],
+    ["control", 10]
+  );
+  eq("stress: no special rule is Fitness", R.stressMaxOf({attributes: at}, []), 9);
+  eq(
+    "stress: +2 from Tough, + Security from a talent",
+    R.stressMaxOf({attributes: at, departments: dp}, [
+      "Your maximum Stress increases by 2.",
+      "Your maximum Stress increases by an amount equal to your Security rating."
+    ]),
+    14
+  );
+  eq(
+    "stress: 'equals your Fitness +3'",
+    R.stressMaxOf({attributes: at}, ["You have +1 Protection against Stun Attacks, and your maximum Stress equals your Fitness +3."]),
+    12
+  );
+  eq("stress: text about something else is ignored", R.stressRule("Recover 2 Stress when you rest."), null);
+  const tir = {kind: "pc", stress: 9, stressMax: 9, shut: "daring"};
+  check(
+    "fatigued at maximum Stress, not below",
+    R.isFatigued(tir) && !R.isFatigued({kind: "pc", stress: 8, stressMax: 9}) && !R.isFatigued({kind: "notable", stress: 9, stressMax: 9})
+  );
+  eq(
+    "fatigued: +1 Difficulty; the shut-down attribute fails (p. 278)",
+    [R.fatigueTask(tir, "reason", 2), R.fatigueTask(tir, "daring", 1).fails],
+    [{on: true, diff: 3, fails: false, needPick: false}, true]
+  );
+  eq(
+    "fatigued with no attribute picked yet asks for one",
+    R.fatigueTask({kind: "pc", stress: 9, stressMax: 9}, "reason", 1).needPick,
+    true
+  );
+  eq(
+    "not fatigued: nothing changes, and an old pick no longer counts",
+    [
+      R.fatigueTask({kind: "pc", stress: 2, stressMax: 9, shut: "daring"}, "daring", 1),
+      R.shutAttr({kind: "pc", stress: 2, stressMax: 9, shut: "daring"})
+    ],
+    [{on: false, diff: 1, fails: false, needPick: false}, ""]
+  );
+  eq(
+    "defending while fatigued sets 1 less; with the shut-down attribute, none (p. 256)",
+    [R.defendSuccesses(3, tir, "control"), R.defendSuccesses(3, tir, "daring"), R.defendSuccesses(2, {kind: "pc"}, "daring")],
+    [2, 0, 2]
+  );
+  const dead = {kind: "pc", defeated: true, injuries: [{type: "Deadly", sev: 4}]};
+  check("Dying: Defeated with a Deadly Injury (p. 292)", R.isDying(dead) && R.isDying(Object.assign({}, dead, {kind: "notable"})));
+  check(
+    "not Dying: Stun only, not Defeated, or a minor NPC killed outright (p. 291)",
+    !R.isDying({kind: "pc", defeated: true, injuries: [{type: "Stun"}]}) &&
+      !R.isDying(Object.assign({}, dead, {defeated: false})) &&
+      !R.isDying(Object.assign({}, dead, {kind: "minor"})) &&
+      !R.isDying(Object.assign({}, dead, {kind: "support", stressMax: 0}))
+  );
+  eq(
+    "opposed attack lost: defender gains 1 Momentum per success short (p. 256)",
+    [R.oppGain(3, 1), R.oppGain(2, 2), R.oppGain(1, 3)],
+    [2, 0, 0]
+  );
+  eq("starting Threat is 2 per player character (p. 264)", [R.startingThreat(3), R.startingThreat(0)], [6, 0]);
+  eq(
+    "focus: the weapon's own focus first, then a melee one",
+    [
+      R.focusFor(["Hand-to-Hand Combat", "Bat'leth"], {weapon: {name: "Bat'leth"}, melee: true}),
+      R.focusFor(["Hand-to-Hand Combat", "Resilience"], {weapon: {name: "Bat'leth"}, melee: true})
+    ],
+    ["Bat'leth", "Hand-to-Hand Combat"]
+  );
+  eq(
+    "focus: phasers and disruptors",
+    [
+      R.focusFor(["Astrophysics", "Hand Phasers"], {weapon: {name: "Phaser Type-2"}, melee: false}),
+      R.focusFor(["Disruptors"], {weapon: {name: "Disruptor Pistol"}})
+    ],
+    ["Hand Phasers", "Disruptors"]
+  );
+  eq(
+    "focus: none fits, none chosen; a phaser focus doesn't help in melee",
+    [
+      R.focusFor(["Starship Tactics", "Debate"], {weapon: {name: "Phaser Type-1"}}),
+      R.focusFor(["Hand Phasers"], {weapon: {name: "Unarmed Strike"}, melee: true})
+    ],
+    ["", ""]
+  );
+  eq(
+    "focus: a melee defence uses a melee focus",
+    R.focusFor(["Hand Phasers", "Hand-to-Hand"], {melee: true, defend: true}),
+    "Hand-to-Hand"
+  );
 }
 
 // ---- starship talents by name, however spelled (Core pp. 218 to 225)
