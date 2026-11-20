@@ -1,7 +1,16 @@
 // ---- player view (served by the local table server to everyone except the GM's computer)
 const state = {chars: [], scenes: [], notes: ""},
   KIND = {},
-  sceneLabel = () => "";
+  sceneLabel = () => "",
+  // the rule drawer (template.html openDetail) names the book under each entry; phones have no PDF viewer (viewer.js)
+  BOOKS = {
+    core: {title: "Core Rulebook", offset: 4},
+    species: {title: "Species Sourcebook", offset: 4},
+    c24: {title: "24th Century Campaign Guide", offset: 4}
+  };
+// Campaign settings are the GM's (year, species, builder options); the builder already reads them from the server, so
+// phones have no use for the button
+document.getElementById("campBtn").remove();
 function askDlg() {}
 function openNotes() {}
 function showPdf() {}
@@ -101,6 +110,7 @@ function connect() {
     try {
       pub = JSON.parse(ev.data);
       draw();
+      poolRefresh();
     } catch (e) {}
   });
   es.onopen = () => conn("");
@@ -591,6 +601,7 @@ function sendResult(verb) {
     });
   send({
     t: "result",
+    atk: !!(roll.atk || (roll.call && roll.call.shot)),
     text:
       pub.me.name +
       " " +
@@ -1118,7 +1129,7 @@ function poolInfo(k) {
   openDlg(
     name,
     html`<p>${raw(text)}</p>
-      ${can ? html`<p class="out">The pool has ${have}. Spending takes it straight away and the GM sees it.</p>` : ""}${
+      ${can ? html`<p class="out" id="pspHave">The pool has ${have}. Spending takes it straight away and the GM sees it.</p>` : ""}${
         e && e.table
           ? html`<h3 class="rgroup" style="padding-left:0">${e.title}</h3>${e.table.rows.map(r => {
               const n = /^\d+$/.test(String(r[1]).split(/\s/)[0]) && !/,/.test(r[1]) ? parseInt(r[1], 10) : 0;
@@ -1129,13 +1140,25 @@ function poolInfo(k) {
   );
   $("#dlgBody").dataset.pool = k;
 }
+// an open pool dialog follows the pool as the GM or another player changes it (called on every update from the GM)
+function poolRefresh() {
+  if (!pub || !$("#dlg").open || !$("#pspMsg") || $("#dlgBody").dataset.pool !== "m") return;
+  const have = pub.momentum;
+  if ($("#pspHave")) $("#pspHave").textContent = "The pool has " + have + ". Spending takes it straight away and the GM sees it.";
+  document.querySelectorAll("#dlgBody [data-psp]").forEach(b => {
+    if (!b.dataset.busy) b.disabled = +b.dataset.psp > have;
+  });
+}
 onDlg("psp", async b => {
   b.disabled = true;
+  b.dataset.busy = "1";
   const ok = await send({t: "spend", n: +b.dataset.psp, what: b.dataset.what});
+  delete b.dataset.busy;
   $("#pspMsg").textContent = ok
     ? "Spent " + b.dataset.psp + " on " + b.dataset.what + ". Tell the table what you do with it."
     : "The GM screen is not open, so nothing was spent.";
-  if (!ok) b.disabled = false;
+  if (ok) poolRefresh();
+  else b.disabled = false;
 });
 $("#mInfo").onclick = () => poolInfo("m");
 $("#tInfo").onclick = () => poolInfo("t");

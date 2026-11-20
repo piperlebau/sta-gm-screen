@@ -101,7 +101,11 @@ function applyAction(a) {
   } else if (a.t === "result") {
     const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur();
     addLog(String(a.text || ""), sc.id);
-    return;
+    // an attack rolled on a phone (personal, or the ship's weapons) ends that player's turn, as a tap on it here does
+    if (!a.atk || !c || c.acted || c.defeated) return;
+    crewActed(c);
+    turnDone(c);
+    renderInit();
   } else return;
   save();
   pools();

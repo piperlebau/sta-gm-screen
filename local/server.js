@@ -71,17 +71,37 @@ function playerShip(chars, sc) {
   return {name: x.name, scale: x.scale, shields: x.shields, shieldsMax: x.shieldsMax, resistance: x.resistance, reserve: !!x.reserve, defeated: !!x.defeated,
     breaches: x.breaches || {}, conds: (Array.isArray(x.conds) ? x.conds : []).filter(k => k === "brace" || k === "regain"), shaken: +x.shakenPending || 0, systems: x.systems || {}, departments: x.departments || {}, weapons: (x.weapons || []).map(w => ({name: w.name, range: w.range, damage: w.damage, qualities: w.qualities}))};
 }
+// NPCs and NPC ships the GM has not revealed yet (c.hidden): phones never get them, nor their names in any text.
+const veiled = c => !!(c && c.hidden && !crew(c) && !(c.kind === "ship" && c.side !== "gm"));
+// Finds hidden characters' names in text, whole words only. Visible names are in the pattern too, longest first, so
+// "Klingon Warrior 2" (visible) is not mistaken for a hidden "Klingon Warrior".
+function veilMatcher(chars) {
+  const hid = new Set(), all = new Set();
+  for (const c of chars || []) { const n = String((c && c.name) || "").trim(); if (!n) continue; all.add(n.toLowerCase()); if (veiled(c)) hid.add(n.toLowerCase()); }
+  for (const c of chars || []) if (!veiled(c)) hid.delete(String((c && c.name) || "").trim().toLowerCase());
+  if (!hid.size) return null;
+  const alts = [...all].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return {hid, re: new RegExp("(?<![\\p{L}\\p{N}_])(?:" + alts.join("|") + ")(?![\\p{L}\\p{N}_])", "giu")};
+}
+const veilHits = (m, s) => !!m && [...String(s).matchAll(m.re)].some(x => m.hid.has(x[0].toLowerCase()));
+function veilText(m, s) {
+  if (!m) return s;
+  return String(s).replace(m.re, (x, at, all) => (!m.hid.has(x.toLowerCase()) ? x : at === 0 || /[.!?:]\s*$/.test(all.slice(0, at)) ? "Someone unseen" : "someone unseen"));
+}
+const veilAll = (m, v) => !m ? v : typeof v === "string" ? veilText(m, v) : Array.isArray(v) ? v.map(x => veilAll(m, x)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, veilAll(m, x)])) : v;
 function publicView(charId) {
-  const s = state || {}, chars = s.chars || [], scenes = s.scenes || [];
+  const s = state || {}, chars = s.chars || [], scenes = s.scenes || [], m = veilMatcher(chars);
   const me = chars.find(c => c.id === charId && crew(c)) || null;
   const sc = (me && scenes.find(x => x.id === me.sceneId)) || scenes[s.active || 0] || scenes[0] || null;
   return {
     momentum: s.momentum || 0, threat: s.threat || 0, me, guide: !!s.guide, directives: (s.directives || []).map(String).slice(0, 8),
     pcs: chars.filter(crew).map(c => ({id: c.id, name: c.name})),
     ship: playerShip(chars, sc),
-    log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id).slice(-5).map(x => ({t: x.t, text: x.text})) : [],
-    scene: sc ? {name: sc.name || "", round: sc.round || 1, traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
-      turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !(c.kind === "ship" && c.side !== "gm")).map(c => ({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c)}))} : null
+    // a log line that names a hidden character is left out entirely
+    log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id && !veilHits(m, x.text)).slice(-5).map(x => ({t: x.t, text: x.text})) : [],
+    // an unnamed scene is "Scene 2" on the GM screen (sceneLabel in state.js), so the same here
+    scene: sc ? {name: sc.name || "Scene " + (scenes.indexOf(sc) + 1), round: sc.round || 1, traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
+      turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !veiled(c) && !(c.kind === "ship" && c.side !== "gm")).map(c => ({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c)}))} : null
   };
 }
 
@@ -126,7 +146,8 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/push" && req.method === "POST") {
       if (!gm) return json(res, 403, {error: "gm only"});
       const b = await body(req, 2e4); let sent = 0;
-      for (const pl of players) if (b && b.charId && pl.char === b.charId) { sse(pl.res, "push", b); sent++; }
+      const out = b && typeof b === "object" ? Object.assign(veilAll(veilMatcher((state || {}).chars), b), {charId: b.charId, kind: b.kind}) : b;
+      for (const pl of players) if (b && b.charId && pl.char === b.charId) { sse(pl.res, "push", out); sent++; }
       return json(res, 200, {sent});
     }
     if (p === "/api/sample" && req.method === "POST") {
@@ -145,7 +166,7 @@ const server = http.createServer(async (req, res) => {
     fs.readFile(path.join(PUB, file), (err, data) => { if (err) { res.writeHead(404); return res.end("Not found"); } res.writeHead(200, {"Content-Type": TYPES[path.extname(file)], "Cache-Control": "no-cache"}); res.end(data); });
   } catch (e) { try { json(res, 400, {error: "bad request"}); } catch (e2) {} }
 });
-module.exports = {rankAddrs};
+module.exports = {rankAddrs, veilMatcher, veilText};
 if (require.main !== module) return;
 server.listen(PORT, "0.0.0.0", () => {
   setTimeout(() => {

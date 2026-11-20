@@ -11,6 +11,24 @@ const KIND = {
 const isCrew = c => c.kind === "pc" || c.kind === "support";
 const usesStress = c => isCrew(c) && c.stressMax > 0;
 const usesThreat = c => c.kind === "notable" || c.kind === "major";
+// NPCs and NPC ships can be hidden from the players (c.hidden): new ones start hidden, older saves without the flag stay
+// visible. The table server leaves hidden ones out of everything it sends to phones (local/server.js, veiled).
+const hideable = c => !isCrew(c) && !(isShip(c) && c.side !== "gm");
+// the NPCs one Reveal or Hide covers: a Minor NPC group card covers every member in its scene
+const veilMates = c =>
+  c.kind === "minor" && c.src ? state.chars.filter(x => x.kind === "minor" && x.src === c.src && x.sceneId === c.sceneId) : [c];
+function veilToggle(c) {
+  const mates = veilMates(c).filter(hideable),
+    hide = !mates.some(x => x.hidden);
+  mates.forEach(x => (x.hidden = hide));
+  save();
+  renderRoster();
+}
+const veilChip = on => (on ? html`<span class="chip hidChip">Hidden from players</span>` : "");
+const veilBtn = (c, on) =>
+  hideable(c)
+    ? html`<button class="btn${on ? " pri" : ""}" data-c="veil" aria-pressed="${String(!!on)}">${on ? "Reveal to players" : "Hide from players"}</button>`
+    : "";
 function statBlockHtml(o) {
   const line = (label, arr) => (list(arr).length ? html`<p class="sb"><b>${raw(label)}:</b> ${list(arr).join(", ")}</p>` : "");
   const grid = (keys, src, ex) =>
@@ -35,7 +53,9 @@ function stepper(label, val, max, key) {
   return html`<div class="stp"><span>${label} <b>${val}${max != null ? " / " + max : ""}</b></span>
     <button class="sm" data-c="${key}-" aria-label="Lower ${label}">−</button>
     <button class="sm" data-c="${key}+" aria-label="Raise ${label}">+</button></div>${
-      n ? html`<div class="segs s-${key}" aria-hidden="true">${Array.from({length: n}, (_, i) => html`<i${i < val ? raw(' class="on"') : ""}></i>`)}</div>` : ""
+      n
+        ? html`<div class="segs s-${key}" aria-hidden="true">${Array.from({length: n}, (_, i) => html`<i${i < val ? raw(' class="on"') : ""}></i>`)}</div>`
+        : ""
     }`;
 }
 function openNpcPicker() {
@@ -62,32 +82,33 @@ function groupCards(arr) {
     mates.forEach(x => seen.add(x.id));
     const alive = mates.filter(x => !x.defeated),
       lead = alive[0] || mates[0],
-      base = lead.name.replace(/\s+\d+$/, "");
-    h += html`<div class="card grp k-${lead.kind}${alive.length ? "" : " down"}" data-id="${lead.id}"><div class="cardTop">
+      base = lead.name.replace(/\s+\d+$/, ""),
+      hid = mates.some(x => x.hidden);
+    h += html`<div class="card grp k-${lead.kind}${alive.length ? "" : " down"}${hid ? " hid" : ""}" data-id="${lead.id}"><div class="cardTop">
       <button class="cname" data-c="open">${base} &times; ${mates.length}</button><span class="sub">
       ${KIND[lead.kind]}${lead.protection ? ", Protection " + lead.protection : ""}, ${alive.length} standing</span></div>
       <div class="ticks">${mates.map(x => {
         const t = x.name.startsWith(base) ? x.name.slice(base.length).trim() || "1" : x.name;
         return html`<button class="tick${x.defeated ? " down" : ""}" data-c="tick" data-m="${x.id}" aria-pressed="${String(!!x.defeated)}" aria-label="${x.name}${x.defeated ? ", defeated. Tap to bring back." : ". Tap to mark defeated."}">${t}</button>`;
-      })}</div>${list(lead.special).length ? html`<div class="chips abil">${lead.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
+      })}</div>${hid ? html`<div class="chips">${veilChip(true)}</div>` : ""}${list(lead.special).length ? html`<div class="chips abil">${lead.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
       <p class="hint" style="margin:4px 0">Tap a number when that one is defeated. Minor NPCs go down from any hit they cannot avoid.</p>
-      ${alive.length ? html`<div class="cardBtns"><button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Hit one</button></div>` : ""}</div>`;
+      <div class="cardBtns">${alive.length ? html`<button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Hit one</button>` : ""}${veilBtn(lead, hid)}</div></div>`;
   }
   return h;
 }
 function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
   const fat = usesStress(c) && c.stress >= c.stressMax;
-  return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
+  return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${c.protection ? ", Protection " + c.protection : ""}</span></div>
     ${usesStress(c) ? stepper("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? stepper("Determination", c.det, 3, "det") : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
-    <div class="chips">${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${fat ? html`<span class="chip bad">Fatigued</span>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}) ×</button>`)}
+    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${fat ? html`<span class="chip bad">Fatigued</span>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}) ×</button>`)}
     </div>${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     <div class="cardBtns">${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Ask to roll</button>` : ""}
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button>
     <button class="btn" data-c="hit">Take a hit</button>
     ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}${c.defeated ? html`<button class="btn" data-c="revive">Back up</button>` : ""}
-    </div></div>`;
+    ${veilBtn(c, c.hidden)}</div></div>`;
 }
 function renderRoster() {
   const here = state.chars.filter(c => c.sceneId === cur().id),
@@ -132,6 +153,7 @@ function renderRoster() {
     }
     const c = state.chars.find(x => x.id === b.closest(".card").dataset.id);
     if (!c) return;
+    if (a === "veil") return veilToggle(c);
     if (isShip(c) && a !== "open" && a !== "move" && a !== "roll" && a !== "here") {
       shipAction(c, a);
       return;
@@ -336,6 +358,7 @@ function fromNpc(n, name) {
     injuries: [],
     defeated: false,
     acted: false,
+    hidden: true,
     sceneId: cur().id,
     attributes: Object.assign({}, n.attributes),
     departments: Object.assign({}, n.departments),
@@ -523,6 +546,7 @@ function editChar(c, kind) {
         injuries: [],
         defeated: false,
         acted: false,
+        hidden: !crew,
         sceneId: cur().id,
         attacks: [],
         special: [],
@@ -571,14 +595,21 @@ $("#addChar").onclick = () => {
   );
 };
 // ---- scene
+// a crew member's turn is done (a tap on their turn, or an attack from their phone): their ship's Brace ends with it
+function crewActed(c) {
+  c.acted = true;
+  state.chars.forEach(x => {
+    if (isShip(x) && x.side !== "gm" && x.sceneId === c.sceneId) x.conds = list(x.conds).filter(k => k !== "brace");
+  });
+}
 function renderTurns() {
   const live = state.chars.filter(c => !c.defeated && c.sceneId === cur().id && !(isShip(c) && c.side !== "gm"));
   const th = live.length
     ? live
         .map(
           c =>
-            html`<button class="turn ${isCrew(c) ? "crew" : "npc"}${c.acted ? " done" : ""}" data-id="${c.id}" aria-pressed="${String(!!c.acted)}">
-              ${c.name}${isShip(c) ? " " + (c.turns || 0) + "/" + c.scale : ""}</button>`
+            html`<button class="turn ${isCrew(c) ? "crew" : "npc"}${c.acted ? " done" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}" aria-pressed="${String(!!c.acted)}">
+              ${c.name}${isShip(c) ? " " + (c.turns || 0) + "/" + c.scale : ""}${c.hidden ? html`<span class="hidTag">, hidden</span>` : ""}</button>`
         )
         .join("")
     : '<span class="sub">Nobody in this scene yet.</span>';
@@ -686,11 +717,9 @@ $("#traits").addEventListener("click", ev => {
         c.acted = c.turns >= c.scale;
         if (c.turns > was) c.conds = list(c.conds).filter(k => k !== "brace");
       } else {
-        c.acted = !c.acted;
-        if (c.acted && isCrew(c))
-          state.chars.forEach(x => {
-            if (isShip(x) && x.side !== "gm" && x.sceneId === c.sceneId) x.conds = list(x.conds).filter(k => k !== "brace");
-          });
+        if (c.acted) c.acted = false;
+        else if (isCrew(c)) crewActed(c);
+        else c.acted = true;
       }
       save();
       renderTurns();

@@ -63,7 +63,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 
 ## Rules that must not be broken
 1. **No book text in shipped files.** Entries are own-words summaries with page numbers. The PDFs are loaded by the user into her browser only. Never embed, host, or preload them or their extracted text.
-2. **Players never receive GM data.** `publicView()` in server.js and `playerAnswer()` in ask.js are the gates. Player questions read Core Rulebook pages up to 314 only.
+2. **Players never receive GM data.** `publicView()` in server.js and `playerAnswer()` in ask.js are the gates. Player questions read Core Rulebook pages up to 314 only. NPCs and NPC ships with `hidden` set (new ones start hidden; roster.js `hideable`, `veilToggle`) are left out of `publicView()` (turns, so also attack targets), log lines naming them are dropped, and `/api/push` replaces their names with "someone unseen" (server.js `veilMatcher`). `pushTo()` saves first so the server knows the latest flags.
 3. **2e only.** No Challenge Dice. The uploaded GM screen PDF is 1st edition and was used for layout ideas only.
 4. **Design**: hybrid D (dark navy, Antonio headings, Public Sans body, apricot/sky/lilac strips, banded tables). No emoji, no gradient cards, sentence case, touch targets 44px.
 5. **State is one object** (`state`), saved through `save()`. New fields need defaults in `normalize()`.

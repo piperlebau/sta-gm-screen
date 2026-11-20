@@ -38,6 +38,8 @@ function normalize(s) {
   s.chars.forEach(c => {
     if (!s.scenes.some(x => x.id === c.sceneId)) c.sceneId = s.scenes[0].id;
     if (c.challenged) c.challenged = list(c.challenged).filter(v => list(c.values).includes(v));
+    // hidden from players (roster.js hideable): only NPCs and NPC ships; a save without the flag stays visible
+    c.hidden = !!c.hidden && c.kind !== "pc" && c.kind !== "support" && !(c.kind === "ship" && c.side !== "gm");
   });
   return s;
 }

@@ -35,12 +35,12 @@ function shipCardHtml(c) {
   const crit = totalBreaches(c) > c.scale,
     used = Object.keys(c.sysUsed || {}),
     br = c.breaches || {};
-  return html`<div class="card k-ship${c.defeated ? " down" : ""}" data-id="${c.id}">
+  return html`<div class="card k-ship${c.defeated ? " down" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}">
     <div class="cardTop"><button class="cname" data-c="open">${c.name}</button>
     <span class="sub">${c.side === "gm" ? "NPC ship" : "Player ship"}, Scale ${c.scale}, Resistance ${c.resistance}</span></div>
     ${stepper("Shields", c.shields, c.shieldsMax, "sh")}
     <div class="chips">
-      ${c.side === "gm" ? "" : html`<button class="chip${c.reserve ? "" : " bad"}" data-c="reserve" aria-pressed="${String(!!c.reserve)}">Reserve Power: ${c.reserve ? "available" : "used"}</button>`}
+      ${veilChip(c.hidden)}${c.side === "gm" ? "" : html`<button class="chip${c.reserve ? "" : " bad"}" data-c="reserve" aria-pressed="${String(!!c.reserve)}">Reserve Power: ${c.reserve ? "available" : "used"}</button>`}
       ${c.defeated ? html`<span class="chip bad">Destroyed</span>` : crit ? html`<span class="chip bad">Critical damage: no actions</span>` : ""}
       ${SYS.filter(k => br[k]).map(k => html`<button class="chip bad" data-c="br-${k}" aria-label="Repair one ${k} breach">${cap(k)} breach${br[k] > 1 ? " " + br[k] : ""}${br[k] >= Math.ceil(c.scale / 2) ? ", destroyed" : ""} ×</button>`)}
       ${list(c.persist).map((p, i) => html`<button class="chip bad" data-c="pe-${i}" aria-label="Stop the Persistent damage from ${p.name}">${p.name}: ${p.dmg} a round, ${p.rounds} left ×</button>`)}
@@ -50,7 +50,8 @@ function shipCardHtml(c) {
       ${c.side === "gm" && used.length ? html`<span class="chip">Used this round: ${used.map(cap).join(", ")}</span>` : ""}
     </div>
     <div class="cardBtns"><button class="btn" data-c="fire">Fire</button><button class="btn" data-c="dmg">Take damage</button>
-    ${c.side === "gm" ? html`<button class="btn" data-c="roll">Roll</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}</div>
+    ${c.side === "gm" ? html`<button class="btn" data-c="roll">Roll</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
+    ${veilBtn(c, c.hidden)}</div>
   </div>`;
 }
 function shipAction(c, a) {
@@ -119,7 +120,7 @@ onDlg("sk", b => {
   const msg = c.name + (v ? ", shaken: rolled " + v + ". " : ", shaken: the captain chose. ") + shakenApply(c, k);
   c.shakenPending--;
   addLog(msg, c.sceneId);
-  state.chars.filter(x => x.kind === "pc" && x.sceneId === c.sceneId).forEach(x => notifyChar(x, msg));
+  if (!c.hidden) state.chars.filter(x => x.kind === "pc" && x.sceneId === c.sceneId).forEach(x => notifyChar(x, msg));
   const box = b.closest(".skBox");
   if (box) {
     const d = document.createElement("div");
@@ -187,6 +188,7 @@ function fromShip(n, name, side) {
     shields: n.shields || shipShields(n),
     breaches: {},
     reserve: side !== "gm",
+    hidden: side === "gm",
     defeated: false,
     acted: false,
     turns: 0,
@@ -285,6 +287,8 @@ function editShip(c) {
       }
       t.shields = c ? clamp(c.shields, 0, t.shieldsMax) : t.shieldsMax;
       if (!c) t.reserve = t.side !== "gm";
+      if (!c) t.hidden = t.side === "gm";
+      else if (t.side !== "gm") t.hidden = false;
       t.crewQuality = $("#sCrew").value;
       const q = CREWQ[t.crewQuality];
       t.crewAttribute = q ? q[0] : 0;

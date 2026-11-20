@@ -133,6 +133,7 @@ function sfAdd() {
     injuries: [],
     page: r.frame.page,
     reserve: r.ship.side !== "gm",
+    hidden: r.ship.side === "gm",
     crewQuality: "",
     crewAttribute: 0,
     crewDepartment: 0

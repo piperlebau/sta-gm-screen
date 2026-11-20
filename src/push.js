@@ -4,6 +4,11 @@ const hitReq = {from: "", ask: null};
 async function pushTo(c, data) {
   if (!local || !c) return 0;
   try {
+    // the server hides the names of hidden NPCs in what reaches a phone, so it needs the latest save first
+    if (sync.dirty && !sync.busy) {
+      clearTimeout(sync.timer);
+      await flush();
+    }
     const r = await fetch("api/push", {
       method: "POST",
       headers: {"Content-Type": "application/json"},

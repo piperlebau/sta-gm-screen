@@ -48,6 +48,35 @@ try:
     gm_es.close(); phone.close()
     anon = sse("/api/events?char=n1&cid=y")
     check("claiming an NPC id reveals nothing", "SECRET" not in anon and '"daring":99' not in anon)
+    # hidden NPCs and NPC ships (c.hidden): no name in turns, targets, the shared log or pushes until the GM reveals them
+    def put(st):
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/state", data=json.dumps(st).encode(), headers={"Content-Type": "application/json"}, method="PUT")
+        with urllib.request.urlopen(req, timeout=5) as r: return r.status
+    st2 = json.loads(json.dumps(state)); st2["shareLog"] = True; st2["scenes"][0]["name"] = ""
+    st2["log"] = [{"id": "l2", "t": 2, "sceneId": "s1", "text": "Gorn Ambusher rolled 3, 4 to stay out of sight."}, {"id": "l3", "t": 3, "sceneId": "s1", "text": "Villain rolled 5, 6."}]
+    st2["chars"] += [{"id": "h1", "sceneId": "s1", "name": "Gorn Ambusher", "kind": "minor", "hidden": True, "injuries": [], "attributes": {}, "departments": {}},
+                     {"id": "h2", "sceneId": "s1", "name": "Cloaked Warbird", "kind": "ship", "side": "gm", "hidden": True, "scale": 5, "systems": {}, "departments": {}}]
+    check("GM saves a state with hidden characters", put(st2) == 200)
+    hid = sse("/api/events?char=pc1&cid=x")
+    check("a hidden NPC's and ship's names never reach a phone", "Ambusher" not in hid and "Warbird" not in hid)
+    check("visible NPCs and their log lines still do", "Villain" in hid and "Villain rolled 5, 6." in hid)
+    check("an unnamed scene reaches phones as the GM screen names it", '"name":"Scene 1"' in hid)
+    gm_es, phone = hold("/api/events", "127.0.0.1"), hold("/api/events?char=pc1&cid=x", ip)
+    phone.recv(200000)
+    post("/api/push", "127.0.0.1", {"charId": "pc1", "kind": "hit", "hid": "q1", "from": "Gorn Ambusher hit you with a claw", "take": "Take the Injury from Gorn Ambusher"})
+    time.sleep(0.5); pushed = phone.recv(200000).decode("utf8", "replace")
+    check("a push from the GM loses a hidden name", "Ambusher" not in pushed and "Someone unseen hit you with a claw" in pushed and "Take the Injury from someone unseen" in pushed and '"charId":"pc1"' in pushed)
+    gm_es.close(); phone.close()
+    for c in st2["chars"]:
+        if c["id"] == "h1": c["hidden"] = False
+    put(st2); shown = sse("/api/events?char=pc1&cid=x")
+    check("after Reveal the NPC and its log line reach phones", '"name":"Gorn Ambusher"' in shown and "Gorn Ambusher rolled 3, 4" in shown and "Warbird" not in shown)
+    r = subprocess.run(["node", "-e", """const {veilMatcher, veilText} = require(process.argv[1]);
+      const m = veilMatcher([{name: 'Klingon Warrior', kind: 'minor', hidden: true}, {name: 'Klingon Warrior 2', kind: 'minor'}, {name: 'Kor', kind: 'ship', side: 'gm', hidden: true}, {name: 'Rhea', kind: 'pc', hidden: true}]);
+      console.log(JSON.stringify([veilText(m, 'Klingon Warrior hit Rhea. Klingon Warrior 2 missed.'), veilText(m, 'Korvat is far: kor fires.'), veilMatcher([{name: 'X', kind: 'minor'}])]));""", str(ROOT / "server.js")], capture_output=True, text=True)
+    out = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else r.stderr
+    check("names are matched whole, visible look-alikes and crew are left alone", out == ["Someone unseen hit Rhea. Klingon Warrior 2 missed.", "Korvat is far: Someone unseen fires.", None])
+    if out != ["Someone unseen hit Rhea. Klingon Warrior 2 missed.", "Korvat is far: Someone unseen fires.", None]: print("     got", out)
 finally:
     srv.terminate()
     if had is None: save.unlink(missing_ok=True)
