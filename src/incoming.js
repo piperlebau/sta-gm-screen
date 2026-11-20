@@ -1,0 +1,163 @@
+// ---- Incoming: what players send the GM, in one tray (design batch 2, D1).
+// Items that need the GM (a hit to resolve, a character asking to join, a roll with a complication) stay until handled,
+// and their buttons do the job in place. A routine roll from a phone shows for 6 s, then leaves (it is in the roll log);
+// Keep holds it. Needs-you items live in state (pendingHits, requests, inbox), so they survive a reload; routine rolls don't.
+const INCOMING_MS = 6000;
+let inRolls = []; // routine rolls on screen: {id, title, text, keep}
+function incomingAddRoll(c, a) {
+  const comps = clamp(parseInt(a.comps, 10) || 0, 0, 5),
+    text = String(a.text || "").slice(0, 400),
+    item = {id: uid(), charId: c ? c.id : "", title: (c ? c.name : "A player") + ": " + (comps ? (comps === 1 ? "a complication" : comps + " complications") : "a roll"), text, comps};
+  if (comps) state.inbox = (state.inbox || []).concat(item).slice(-8);
+  else {
+    inRolls = inRolls.concat(item).slice(-4);
+    setTimeout(() => {
+      const it = inRolls.find(x => x.id === item.id);
+      if (it && !it.keep) {
+        inRolls = inRolls.filter(x => x !== it);
+        renderIncoming();
+      }
+    }, INCOMING_MS);
+  }
+  inAnnounce(item.title);
+}
+// a player traded their complication for Threat: that settles it
+function incomingCompTraded(c, n) {
+  const box = (state.inbox || []).filter(x => x.charId === (c && c.id));
+  if (!box.length) return;
+  const last = box[box.length - 1];
+  state.inbox = state.inbox.filter(x => x !== last);
+  addLog((c ? c.name : "A player") + " traded a complication for " + n + " Threat.", (c && c.sceneId) || cur().id);
+}
+function inAnnounce(text) {
+  const el = $("#inLive");
+  if (el) el.textContent = text;
+}
+function incomingItems() {
+  const out = [],
+    ch = id => state.chars.find(x => x.id === id);
+  for (const h of state.pendingHits || []) {
+    const T = ch(h.targetId);
+    if (!T) continue;
+    out.push({
+      type: "Hit",
+      need: true,
+      title: "Hit to resolve: " + T.name,
+      text: h.by + " hit with " + h.weapon + ": " + (h.deadly ? "Deadly" : "Stun") + ", severity " + h.sev + ".",
+      btns: [["Resolve hit", "ph", "go", h.id, 1], ["Ignore", "ph", "no", h.id]]
+    });
+  }
+  for (const r of state.requests || [])
+    out.push({
+      type: "New crew",
+      need: true,
+      title: r.sheet.name + " wants to join",
+      text: [r.sheet.species, r.check ? r.check.text : ""].filter(Boolean).join(". "),
+      warn: !!(r.check && !r.check.ok),
+      btns: [["Add to this scene", "rq", "ok", r.id, 1], ["Look first", "rq", "look", r.id], ["Decline", "rq", "no", r.id]]
+    });
+  for (const x of state.inbox || [])
+    out.push({
+      type: "Roll",
+      need: true,
+      title: x.title,
+      text: x.text + " Stays until you add the problem as a trait, or mark it done.",
+      btns: [["Add a trait", "ib", "trait", x.id, 1], ["Done", "ib", "done", x.id]]
+    });
+  const l = state.lastSpend;
+  if (l) out.push({type: "Spend", need: false, title: l.who + " spent Momentum", text: l.text, btns: [["OK", "spu", "ok", "", 1], ["Undo", "spu", "undo", ""]]});
+  for (const x of inRolls)
+    out.push({
+      type: "Roll",
+      need: false,
+      title: x.title,
+      text: x.text,
+      foot: x.keep ? "" : "Moves to the roll log in a few seconds.",
+      btns: x.keep ? [["Done", "ib", "gone", x.id]] : [["Keep", "ib", "keep", x.id]]
+    });
+  return out;
+}
+function incomingNeeds() {
+  return incomingItems().filter(x => x.need).length;
+}
+function renderIncoming() {
+  const box = $("#inList");
+  if (!box) return;
+  const items = incomingItems(),
+    need = items.filter(x => x.need).length;
+  $("#incoming").hidden = !items.length && !document.body.classList.contains("play");
+  $("#inCount").hidden = !need;
+  $("#inCount").textContent = need + " need you";
+  $("#needBtn").hidden = !need;
+  $("#needN").textContent = String(need);
+  box.innerHTML = items.length
+    ? items
+        .map(
+          it => html`<div class="inItem t-${it.type.toLowerCase().replace(/ /g, "")}${it.need ? " need" : ""}">
+            <div class="inType"><b>${it.type}</b>${it.need ? html`<span>needs you</span>` : ""}</div>
+            <div class="inBody"><p class="inTitle">${it.title}</p>${it.text ? html`<p class="${it.warn ? "alert" : "sub"}">${it.text}</p>` : ""}
+            <div class="cardBtns">${it.btns.map(([label, k, v, id, pri]) => html`<button type="button" class="btn${pri ? " pri" : ""}" data-${raw(k)}="${v}" data-id="${id}">${label}</button>`)}</div>
+            ${it.foot ? html`<p class="sub inFoot">${it.foot}</p>` : ""}</div></div>`
+        )
+        .join("")
+    : html`<p class="sub">Nothing waiting. Hits, new crew and rolls from players' phones show up here.</p>`;
+}
+$("#inList").addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.ph) return hitAct(d.id, d.ph);
+  if (d.rq) return reqAct(d.id, d.rq);
+  if (d.spu) return spendAct(d.spu);
+  if (!d.ib) return;
+  const r = inRolls.find(x => x.id === d.id);
+  if (d.ib === "keep" && r) r.keep = true;
+  else if (d.ib === "gone") inRolls = inRolls.filter(x => x !== r);
+  else if (d.ib === "done" || d.ib === "trait") {
+    const x = (state.inbox || []).find(y => y.id === d.id);
+    if (!x) return;
+    if (d.ib === "trait") return compTraitDlg(x);
+    state.inbox = state.inbox.filter(y => y !== x);
+    save();
+  }
+  renderIncoming();
+});
+// the complication becomes a trait in that player's scene
+function compTraitDlg(x) {
+  const c = state.chars.find(y => y.id === x.charId),
+    sc = (c && state.scenes.find(s => s.id === c.sceneId)) || cur();
+  openDlg(
+    "Add the complication as a trait",
+    html`<p class="sub">${x.text}</p><label for="ctName">The problem, as a trait in ${sceneLabel(sc, state.scenes.indexOf(sc))}</label>
+      <input id="ctName" type="text" maxlength="60" placeholder="Jammed tricorder"><div class="trkBtns"><button type="button" class="btn pri" data-ct="add">Add trait</button></div>`
+  );
+  $("#dlgBody").dataset.ct = x.id;
+  setTimeout(() => $("#ctName").focus(), 0);
+}
+onDlg("ct", () => {
+  const v = $("#ctName").value.trim(),
+    x = (state.inbox || []).find(y => y.id === $("#dlgBody").dataset.ct);
+  if (!v || !x) return $("#ctName").focus();
+  const c = state.chars.find(y => y.id === x.charId),
+    sc = (c && state.scenes.find(s => s.id === c.sceneId)) || cur();
+  sc.traits.push({id: uid(), name: v.slice(0, 60), potency: 1});
+  state.inbox = state.inbox.filter(y => y !== x);
+  addLog("Complication for " + (c ? c.name : "a player") + ": " + v.slice(0, 60) + " (trait).", sc.id);
+  save();
+  closeDlg();
+  renderScene();
+  renderIncoming();
+});
+$("#needBtn").onclick = () => {
+  // a sheet or rule open in the drawer covers the tray, so it closes first
+  if ($("#detail").classList.contains("open")) closeDetail();
+  document.body.classList.remove("rulesOpen");
+  if (state.shutSide && !document.body.classList.contains("play")) {
+    state.shutSide = false;
+    save();
+    renderSide();
+  }
+  $("#incoming").scrollIntoView({block: "nearest"});
+  const first = $("#inList .need button");
+  if (first) first.focus();
+};

@@ -108,23 +108,13 @@ function reqSummary(s) {
     ${s.focuses.length ? html`<p class="sub">Focuses: ${s.focuses.join(", ")}</p>` : ""}${s.values.length ? html`<p class="sub">Values: ${s.values.join("; ")}</p>` : ""}${s.traits.length ? html`<p class="sub">Traits: ${s.traits.join(", ")}</p>` : ""}${list(s.special).length ? html`<p class="sub">Talents and abilities: ${s.special.map(x => x.name).join(", ")}</p>` : ""}${s.role || s.rank ? html`<p class="sub">${[s.rank, s.role].filter(Boolean).join(", ")}</p>` : ""}`;
 }
 function renderReqs() {
-  let b = $("#reqBtn");
-  if (!b && local) {
-    b = document.createElement("button");
-    b.className = "btn pri";
-    b.id = "reqBtn";
-    b.type = "button";
-    $("#askBtn").after(b);
-    b.onclick = openReqs;
-  }
-  if (!b) return;
-  const n = (state.requests || []).length;
-  b.hidden = !n;
-  b.textContent = n === 1 ? "1 new character" : n + " new characters";
-  if ($("#dlg").open && $("#reqList")) openReqs();
+  renderIncoming();
+  if ($("#dlg").open && $("#reqList")) openReqs(openReqs.only);
 }
-function openReqs() {
-  const rs = state.requests || [];
+// the approval dialog: every waiting character, or one (Look first in the Incoming tray)
+function openReqs(only) {
+  openReqs.only = only || "";
+  const rs = (state.requests || []).filter(r => !only || r.id === only);
   if (!rs.length) return closeDlg();
   openDlg(
     "Characters from players",
@@ -133,12 +123,14 @@ function openReqs() {
       </div><p class="sub">Adding sends the character to that player's device. Declining tells them it was not added.</p>`
   );
 }
-onDlg("rq", b => {
+onDlg("rq", b => reqAct(b.dataset.id, b.dataset.rq));
+function reqAct(id, how) {
   const rs = state.requests || [],
-    r = rs.find(x => x.id === b.dataset.id);
+    r = rs.find(x => x.id === id);
   if (!r) return;
+  if (how === "look") return openReqs(id);
   state.requests = rs.filter(x => x !== r);
-  if (b.dataset.rq === "no") {
+  if (how === "no") {
     save();
     playerReply({cid: r.cid}, {kind: "pc", ok: false, name: r.sheet.name});
     renderReqs();
@@ -151,12 +143,12 @@ onDlg("rq", b => {
   renderRoster();
   renderScene();
   playerReply({cid: r.cid}, {kind: "pc", ok: true, id: c.id, name: c.name});
-  if (b.dataset.rq === "open") {
+  if (how === "open") {
     closeDlg();
     renderReqs();
     openSheet(c);
   } else renderReqs();
-});
+}
 
 function importCharDlg() {
   openDlg(

@@ -37,6 +37,11 @@ function applyMode() {
   const m = modeNow();
   document.body.classList.toggle("play", m === "play");
   document.body.classList.toggle("guide", m === "guide");
+  if (m !== "play") document.body.classList.remove("rulesOpen");
+  boardLayout(m === "play");
+  renderIncoming();
+  // in Learn and Guide the same block jumps down to the scene
+  if ($("#rail .boardNav")) $("#rail .boardNav").textContent = m === "play" ? "Scene board" : "Scene";
   document.querySelectorAll("#modeSeg [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
   if (m === "play" && state.collapsed) {
     state.collapsed = false;
@@ -44,6 +49,101 @@ function applyMode() {
     renderScene();
   }
   fitMid();
+}
+// ---- Play mode board (D2). The scene's own parts move into three columns while Play is on and go back after, so every
+// handler keeps working: the traits join the scene bar; Turns and notes on the left; the roster in the middle;
+// Incoming, rolls, tracks and Directives on the right.
+const boardMarks = new Map();
+function boardMove(el, parent, before) {
+  if (!el) return;
+  if (!boardMarks.has(el)) {
+    const m = document.createComment("board");
+    el.before(m);
+    boardMarks.set(el, m);
+  }
+  parent.insertBefore(el, before || null);
+}
+function boardLayout(on) {
+  const row = id => $(id) && $(id).closest(".srow");
+  if (on) {
+    boardMove(row("#traits"), $("#sceneHead"), $("#nextRound"));
+    boardMove(row("#turns"), $("#bLeft"));
+    boardMove($("#initRow"), $("#bLeft"));
+    boardMove($("#sNotesPanel"), $("#bLeft"));
+    boardMove($("#sRosterPanel"), $("#bMid"));
+    boardMove($("#incoming"), $("#bRight"));
+    boardMove(row("#logRow"), $("#bRight"));
+    boardMove(row("#tracks"), $("#bRight"));
+    boardMove(row("#dirs"), $("#bRight"));
+  } else {
+    for (const [el, m] of boardMarks) m.replaceWith(el);
+    boardMarks.clear();
+  }
+  $("#board").hidden = !on;
+}
+// the rules drawer: in Play the reference opens over the board, with every section along its top
+function rulesDrawer(open) {
+  document.body.classList.toggle("rulesOpen", !!open);
+  if (!open) return;
+  $("#main").style.setProperty("--topH", $("#top").offsetHeight + "px");
+  $("#drawerHead").innerHTML = html`${SECTIONS.map(([s, label]) => html`<button type="button" class="btn" data-ds="${s}" aria-pressed="${String(!tokens.length && s === section)}">${label}</button>`)}
+    <span class="grow"></span><button type="button" class="btn" id="drawerClose">Back to the board</button>`;
+}
+$("#drawerHead").addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.id === "drawerClose") return rulesDrawer(false);
+  $("#q").value = "";
+  tokens = [];
+  location.hash = section = b.dataset.ds;
+  render();
+  rulesDrawer(true);
+});
+{
+  const mk = (cls, s, label) => {
+    const b = document.createElement("button");
+    b.className = "nav " + cls;
+    b.dataset.s = s;
+    b.textContent = label;
+    return b;
+  };
+  const first = $("#rail .nav");
+  first.before(mk("boardNav", "__board", "Scene board"), mk("rulesNav", "__rules", "Rules"));
+  // runs before the rail's own handler: Scene board and Rules are not sections, and in Play a section opens the drawer
+  $("#rail").addEventListener(
+    "click",
+    ev => {
+      const b = ev.target.closest(".nav");
+      if (!b) return;
+      const s = b.dataset.s;
+      if (s === "__board") {
+        ev.stopPropagation();
+        if (modeNow() === "play") return rulesDrawer(false);
+        return $("#scene").scrollIntoView({block: "start"});
+      }
+      if (s === "__rules") {
+        ev.stopPropagation();
+        if (section === "npcs" || section === "starships") {
+          location.hash = section = "tasks";
+          tokens = [];
+          $("#q").value = "";
+          render();
+        }
+        return rulesDrawer(true);
+      }
+      if (modeNow() === "play" && secName[s]) setTimeout(() => rulesDrawer(true), 0);
+    },
+    true
+  );
+  // a search typed in Play opens the drawer with the results; Escape closes it
+  $("#q").addEventListener("input", () => {
+    if (modeNow() === "play" && tokens.length) rulesDrawer(true);
+  });
+  document.addEventListener("keydown", ev => {
+    if (ev.key !== "Escape" || $("#dlg").open || !document.body.classList.contains("rulesOpen")) return;
+    if ($("#detail").classList.contains("open") || $("#pdfPane").classList.contains("open") || $("#q").value) return;
+    rulesDrawer(false);
+  });
 }
 // Session clock: time since this session started, and the campaign year, at the top of the rail
 function sessionClock() {
@@ -310,17 +410,12 @@ function playerSpend(a, c) {
   renderSpend();
 }
 function renderSpend() {
-  const l = state.lastSpend;
-  $("#spendRow").hidden = !l;
-  if (!l) return;
-  $("#spendBar").innerHTML =
-    html`<span>${l.text}</span> <button class="btn" data-spu="undo">Undo</button><button class="btn" data-spu="ok">OK</button>`;
+  renderIncoming();
 }
-$("#spendBar").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-spu]");
+function spendAct(how) {
   const l = state.lastSpend;
-  if (!b || !l) return;
-  if (b.dataset.spu === "undo") {
+  if (!l) return;
+  if (how === "undo") {
     state.momentum = Math.min(6, state.momentum + l.n);
     addLog("GM undid: " + l.text, cur().id);
     const c = state.chars.find(x => x.id === l.charId);
@@ -330,7 +425,7 @@ $("#spendBar").addEventListener("click", ev => {
   save();
   pools();
   renderSpend();
-});
+}
 
 // Hits players land from their phones: the GM resolves the NPC side
 function playerAttackHit(a, c) {
@@ -345,27 +440,15 @@ function playerAttackHit(a, c) {
   renderHits();
 }
 function renderHits() {
-  const hs = (state.pendingHits || []).filter(h => state.chars.some(x => x.id === h.targetId));
-  $("#hitRow").hidden = !hs.length;
-  $("#hitBar").innerHTML = hs
-    .map(h => {
-      const T = state.chars.find(x => x.id === h.targetId);
-      return html`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0"><span>
-        ${h.by} hit ${T.name}: ${h.weapon}, ${h.deadly ? "Deadly" : "Stun"} ${h.sev}.</span>
-        <button class="btn pri" data-ph="go" data-id="${h.id}">Resolve</button>
-        <button class="btn" data-ph="no" data-id="${h.id}">Ignore</button></div>`;
-    })
-    .join("");
+  renderIncoming();
 }
-$("#hitBar").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-ph]");
-  if (!b) return;
-  const h = (state.pendingHits || []).find(x => x.id === b.dataset.id);
+function hitAct(id, how) {
+  const h = (state.pendingHits || []).find(x => x.id === id);
   if (!h) return;
   state.pendingHits = state.pendingHits.filter(x => x !== h);
   save();
   renderHits();
-  if (b.dataset.ph !== "go") return;
+  if (how !== "go") return;
   const T = state.chars.find(x => x.id === h.targetId);
   if (!T) return;
   hitDlg(T);
@@ -373,7 +456,7 @@ $("#hitBar").addEventListener("click", ev => {
   $("#hType").value = h.deadly ? "Deadly" : "Stun";
   $("#hName").value = (h.deadly ? "" : "Stunned by ") + h.weapon + (h.deadly ? " wound" : "");
   if ($("#dlgBody").oninput) $("#dlgBody").oninput();
-});
+}
 // Determination spent from a phone
 function playerDet(a, c) {
   if (!c || c.kind !== "pc" || c.det < 1) return;

@@ -54,6 +54,26 @@ button{cursor:pointer}
 .panel{background:var(--panel);border-radius:0 16px 16px 0;overflow:hidden;break-inside:avoid;margin:0 0 12px}
 .strip{min-height:34px;display:flex;align-items:center;padding:4px 14px;margin:0;color:var(--bg);font:500 19px var(--head);letter-spacing:.02em}
 .c0{background:var(--apricot)}.c1{background:var(--sky)}.c2{background:var(--lilac)}
+/* Incoming tray (D1): a coloured type block per item; "needs you" items keep a bright edge */
+#side #incoming{flex:0 1 auto;max-height:55%}
+#side #incoming[hidden]{display:none}
+#incoming .strip{background:var(--apricot);justify-content:space-between}
+.inCount{background:var(--bg);color:var(--apricot);border-radius:12px;padding:1px 10px;font:500 15px var(--head);letter-spacing:.03em}
+#inList{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+#inList>.sub{margin:4px 2px}
+.inItem{display:grid;grid-template-columns:62px minmax(0,1fr);border-radius:0 12px 12px 0;background:#141C2E;overflow:hidden}
+.inType{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:6px 8px;background:var(--sky);color:#000;text-align:right;font:500 14px/1.05 var(--head);letter-spacing:.04em;text-transform:uppercase}
+.inType span{font-size:11px}
+.t-hit .inType{background:var(--apricot)}.t-newcrew .inType{background:var(--lilac)}.t-spend .inType{background:#8C9AB8}
+.inItem:not(.need){opacity:.92}
+.inBody{padding:8px 10px}
+.inBody p{margin:0 0 4px}
+.inTitle{font:500 18px var(--head);letter-spacing:.02em}
+.inBody .cardBtns{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.inFoot{font-size:12px}
+.btn.needBtn{background:var(--apricot);color:#000;display:inline-flex;align-items:center;gap:8px}
+.needBtn b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:#000;color:var(--apricot);font:600 15px var(--head)}
+.needBtn[hidden]{display:none}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;border:0;background:transparent;padding:8px 14px;min-height:44px}
 .row:nth-of-type(even){background:var(--band)}
 .row:hover,.row.sel{background:#2E3C62}
@@ -253,8 +273,13 @@ dialog .trkBtns{margin-top:14px}
 .cond{margin:4px 0;padding:6px 10px;border-left:4px solid var(--apricot);background:#2A2333;color:var(--ink);font-size:14px;border-radius:0 6px 6px 0}
 .cond.dying{border-left-color:#FF8A7A;background:#4A1E1E;color:#FFE4DE}.chip.bad.dying{background:#FF8A7A;color:#000}.cardWhy{margin:2px 0 0}
 body.play .hint{display:none!important}
-body.play #main{display:flex;flex-direction:column}
-body.play #top{order:0} body.play #scene{order:1;margin-bottom:12px} body.play #mid{order:2;height:52vh!important;grid-template-columns:minmax(0,1fr)!important}
+/* Play (D2): one fixed board. Pools and Roll, the scene bar, then Turns | In this scene | Incoming; the rules open over it */
+body.play #main{display:flex;flex-direction:column;overflow:hidden;position:relative}
+body.play #top{order:0;flex:none}
+body.play #scene{order:1;flex:1 1 auto;min-height:0;margin:0 0 10px;display:flex}
+body.play #scene>.strip,body.play #sceneGrid{display:none}
+body.play #sceneBody{min-height:0;padding:0;gap:10px}
+body.play #mid{display:none}
 body.play #side,body.play #sceneBar,body.play #barOpen{display:none!important}
 #modeBtn[aria-pressed="true"]{background:var(--lilac);color:#1D2740}
 .grp{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}
@@ -364,10 +389,64 @@ ol.guide li{margin:0 0 6px}
 .cardBtns .btn:last-child{border-radius:4px 20px 20px 4px}.cardBtns .btn:only-child{border-radius:20px}
 .rgroup{grid-column:1/-1;font:600 16px var(--head);letter-spacing:.06em;text-transform:uppercase;padding:12px 0 2px}
 #scene{background:transparent}
-body.play #sceneGrid{grid-template-columns:minmax(0,1fr)}
-body.play #roster2{max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:20px;padding:0 4px}
-body.play #roster2 .empty{grid-column:1/-1}
-body.play #scene,body.play #mid,body.play #top{flex-shrink:0}
+#board[hidden],#drawerHead{display:none}
+#board{display:grid;grid-template-columns:190px minmax(0,1fr) 300px;gap:12px;flex:1;min-height:0}
+.bcol{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;scrollbar-color:var(--line) transparent}
+.bcol>*{flex-shrink:0}
+#bLeft .turn{width:100%;height:auto;min-height:44px;padding:4px 14px}
+#bLeft .srow{flex-direction:column;align-items:stretch;gap:6px}
+#bLeft .rl,#bRight .srow>.rl{align-self:flex-start}
+#bLeft #turns{display:flex;flex-direction:column;gap:6px}
+#bLeft .turn{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;white-space:normal}
+.turn .tw{display:none}
+#bLeft .turn .tw{display:inline;flex:none;font:500 13px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);text-decoration:none}
+#bLeft .turn.next{border-width:3px;border-color:var(--ink)}
+#bLeft .turn.next .tw{color:var(--ink)}
+#bMid #sRosterPanel{flex:1 0 auto}
+#bMid #roster2{max-height:none;overflow:visible;padding:0 6px}
+#bRight #incoming{flex:0 0 auto;max-height:none}
+#bRight .srow{align-items:flex-start}
+#bRight #logRow{flex:1 1 100%}
+/* In this scene: one row per character */
+body.play #roster2 .card:not(.away){display:grid;grid-template-columns:170px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+body.play #roster2 .card>*{grid-column:2;min-width:0}
+body.play #roster2 .card>.cardTop{grid-column:1;grid-row:1/span 8;align-self:start}
+body.play #roster2 .card>.cardBtns{grid-column:3;grid-row:1/span 8;align-self:center;max-width:250px;justify-content:flex-end}
+body.play #roster2 .cardTop .sub,body.play #roster2 .card .hint{display:none}
+body.play #roster2 .chips:empty{display:none}
+body.play #sceneName{width:210px}
+@media (max-width:1400px) and (min-width:1101px){
+ #board{grid-template-columns:176px minmax(0,1fr) 270px}
+ body.play #roster2 .card:not(.away){grid-template-columns:140px minmax(0,1fr) auto}
+ body.play #roster2 .card>.cardBtns{max-width:200px}
+}
+/* the rules drawer */
+body.play.rulesOpen #mid{display:grid;grid-template-columns:minmax(0,1fr)!important;position:absolute;z-index:6;top:var(--topH,120px);left:26px;right:0;bottom:10px;height:auto!important;margin:0;padding:10px;background:#000;border:2px solid var(--sky);border-radius:0 0 0 24px}
+body.play.rulesOpen #content{display:flex;flex-direction:column;gap:10px}
+body.play.rulesOpen #drawerHead{display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:none}
+body.play.rulesOpen #cols{flex:1;min-height:0}
+#drawerHead .btn{height:40px;border-radius:4px}
+#drawerHead .btn[aria-pressed=true]{background:var(--apricot);color:#000}
+#drawerHead .grow{flex:1}
+body.play.rulesOpen #detail{z-index:8}body.play.rulesOpen #pdfPane{z-index:7}
+#drawerHead #drawerClose{border-radius:20px;background:var(--sky);color:#000}
+/* the rail in Play: Scene board, Rules, NPCs, Starships, Rulebook */
+.nav.boardNav{background:var(--apricot)}
+.nav.rulesNav{display:none}
+body.play .nav.rulesNav{display:block}
+body.play .nav[data-s]:not([data-s=npcs]):not([data-s=starships]):not([data-s=__book]):not([data-s=__board]):not([data-s=__rules]):not([data-s=__roster]){display:none}
+body.play .nav.boardNav{background:var(--apricot)}
+body:not(.play) .nav.boardNav{background:var(--lilac)}
+@media (max-width:1100px){
+ body.play #main{overflow-y:auto}
+ body.play #scene{flex:none}
+ #board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"left right" "mid mid"}
+ #bLeft{grid-area:left}#bMid{grid-area:mid}#bRight{grid-area:right}
+ .bcol{overflow:visible}
+ body.play #roster2 .card:not(.away){grid-template-columns:140px minmax(0,1fr)}
+ body.play #roster2 .card>.cardBtns{grid-column:1/-1;grid-row:auto;max-width:none;justify-content:flex-start}
+}
+@media (max-width:760px){#board{grid-template-columns:minmax(0,1fr);grid-template-areas:"left" "right" "mid"}}
 :is(#roster,#roster2) .cname{order:0}:is(#roster,#roster2) .cardTop::after{order:1}:is(#roster,#roster2) .cardTop .sub{order:2}
 /* scene rows: labels as LCARS tabs */
 .rl{width:104px;min-height:32px;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;border-radius:16px 0 0 16px;background:var(--sky);color:#000;font:600 15px var(--head);letter-spacing:.06em;text-transform:uppercase}
@@ -448,11 +527,14 @@ input[type=checkbox][hidden]{display:none}
 <div class="pool"><button type="button" class="plbl" id="mInfo" aria-label="Momentum: what it is and how to spend it">Momentum</button><span class="pips" id="pips" aria-live="polite"></span><button class="rnd" id="mDown" aria-label="Spend 1 Momentum">−</button><button class="rnd" id="mUp" aria-label="Add 1 Momentum">+</button></div>
 <div class="pool"><button type="button" class="plbl" id="tInfo" aria-label="Threat: what it is and how to spend it">Threat</button><span id="threatN" aria-live="polite">0</span><button class="rnd" id="tDown" aria-label="Spend 1 Threat">−</button><button class="rnd" id="tUp" aria-label="Add 1 Threat">+</button></div>
 <button class="btn pri" id="rollBtn">Roll</button>
+<button type="button" class="btn needBtn" id="needBtn" hidden><b id="needN">0</b> need you</button>
 </div>
 </div>
 <div id="mid">
-<div id="content" tabindex="-1"><div id="cols"></div></div>
+<div id="content" tabindex="-1"><div id="drawerHead" role="group" aria-label="Rules sections"></div><div id="cols"></div></div>
 <!--SIDE--><div id="side">
+<section class="panel" id="incoming" hidden aria-labelledby="inHead"><h2 class="strip c3" id="inHead"><span>Incoming</span><span class="inCount" id="inCount" hidden></span></h2>
+<div class="pbody" id="inList"></div><p class="sr" id="inLive" aria-live="polite"></p></section>
 <button class="fold sideFold" id="foldSide" aria-expanded="true" aria-controls="rosterPanel notesPanel">Roster and notes</button>
 <section class="panel" id="rosterPanel"><h2 class="strip c2"><button class="fold" id="foldRoster" aria-expanded="true" aria-controls="roster">Roster</button><button class="stripBtn" id="addChar">Add</button></h2><div class="pbody" id="roster"></div></section>
 <section class="panel" id="notesPanel"><h2 class="strip c1"><button class="fold" id="foldNotes" aria-expanded="true" aria-controls="notesBody">Notes</button></h2><div class="pbody" id="notesBody"><label for="noteScene" id="noteSceneL" class="sub">This scene</label><textarea id="noteScene" placeholder="Clues, names, what happened here"></textarea><label for="noteAll" class="sub">Whole campaign</label><textarea id="noteAll" placeholder="Plot threads, promises, things to remember"></textarea></div></section>
@@ -474,8 +556,6 @@ input[type=checkbox][hidden]{display:none}
 <div class="srow" id="initRow" hidden><span class="rl">Next turn</span><div id="initBar"></div></div>
 <div class="srow"><span class="rl">Directives</span><div id="dirs"></div><form id="dirForm"><label class="sr" for="dirIn">New Directive</label><input id="dirIn" type="text" maxlength="120" placeholder="Add a Directive"><button class="btn">Add</button></form></div>
 <p class="hint" id="dirHint">Directives are the mission's standing orders, like the Prime Directive. Players can use them like their own values to spend Determination. Players see them on their phones. Core p. 262.</p>
-<div class="srow" id="hitRow" hidden><span class="rl">Hits to resolve</span><div id="hitBar"></div></div>
-<div class="srow" id="spendRow" hidden><span class="rl">Player spend</span><div id="spendBar"></div></div>
 <div class="srow"><span class="rl">Rolls</span><div id="logRow"></div></div>
 <div class="srow"><span class="rl">Tracks</span><button class="btn" id="addTrack">Add a track or challenge</button><div id="tracks"></div></div>
 </div>
@@ -484,6 +564,7 @@ input[type=checkbox][hidden]{display:none}
 <section class="panel inner" id="sNotesPanel"><h3 class="strip c1"><button class="fold" id="foldSNotes" aria-expanded="true" aria-controls="notesBody2">Notes</button></h3><div class="pbody notesBody" id="notesBody2"><label for="noteScene2" id="noteSceneL2" class="sub">This scene</label><textarea id="noteScene2" placeholder="Clues, names, what happened here"></textarea><label for="noteAll2" class="sub">Whole campaign</label><textarea id="noteAll2" placeholder="Plot threads, promises, things to remember"></textarea></div></section>
 </div>
 </div>
+<div id="board" hidden><div class="bcol" id="bLeft"></div><div class="bcol" id="bMid"></div><div class="bcol" id="bRight"></div></div>
 </div>
 </section><!--/SCENE-->
 </div>

@@ -649,6 +649,7 @@ function sendResult(verb) {
   send({
     t: "result",
     atk: !!(roll.atk || (roll.call && roll.call.shot)),
+    comps: t.comps || 0,
     text:
       pub.me.name +
       " " +

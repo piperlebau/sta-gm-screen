@@ -98,11 +98,95 @@ async def d4(b):
               await ph.input_value("#pW") == str(wl) and "last used" in await ph.evaluate("$('#pW').selectedOptions[0].text") and await ph.input_value("#pT") == "npc2")
         await ph.click("#dlgCancel")
         check("no page errors (phone, D4)", not errs, errs[:2])
+async def d1(b):
+    # Incoming tray: phone rolls show briefly, complications stay until handled, the counter sits beside Roll
+    with Server(8841 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm = await (await b.new_context(viewport={"width": 1366, "height": 768})).new_page(); gm.set_default_timeout(8000)
+        errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
+        await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
+        if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
+        await gm.evaluate(PC); await gm.wait_for_timeout(600)
+        check("the tray is out of the way while nothing is waiting", not await gm.is_visible("#incoming") and not await gm.is_visible("#needBtn"))
+        ph = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); ph.set_default_timeout(8000)
+        ph.on("pageerror", lambda e: errs.append("PL " + str(e)))
+        await ph.goto("http://" + srv.ip + ":" + srv.port + "/"); await ph.wait_for_timeout(1000); await ph.click("[data-me]"); await ph.wait_for_timeout(500)
+        async def phone_roll(dice):
+            await ph.click('#me [data-pa="roll"]'); await ph.click('[data-pickfor="rAttr"] [data-pk="control"]'); await ph.click('[data-pickfor="rDept"] [data-pk="security"]')
+            await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", dice); await ph.click("#rGo"); await gm.wait_for_timeout(900)
+        await phone_roll("3 5")
+        check("a routine phone roll shows in the tray", await gm.is_visible("#incoming") and "T'Lir: a roll" in await gm.inner_text("#inList") and not await gm.is_visible("#needBtn"))
+        await gm.wait_for_timeout(6500)
+        check("a routine roll leaves the tray after 6 s (it stays in the roll log)", "T'Lir: a roll" not in await gm.inner_text("#inList") and "T'Lir" in await gm.evaluate("state.log.map(x => x.text).join(' ')"))
+        await ph.click("#dlgCancel"); await phone_roll("4 6")
+        await gm.click('#inList [data-ib="keep"]'); await gm.wait_for_timeout(6500)
+        check("Keep holds a routine roll", "T'Lir: a roll" in await gm.inner_text("#inList"))
+        await gm.click('#inList [data-ib="gone"]')
+        await ph.click("#dlgCancel"); await phone_roll("20 5")
+        check("a complication needs the GM: counter beside Roll, item stays", await gm.is_visible("#needBtn") and await gm.inner_text("#needN") == "1" and "a complication" in await gm.inner_text("#inList"))
+        await gm.wait_for_timeout(6500)
+        check("it doesn't fade", "a complication" in await gm.inner_text("#inList"))
+        await gm.click('#inList [data-ib="trait"]'); await gm.fill("#ctName", "Jammed tricorder"); await gm.click('[data-ct="add"]')
+        check("Add a trait puts it in the scene and settles the item", await gm.evaluate("cur().traits.some(t => t.name === 'Jammed tricorder')") and not await gm.is_visible("#needBtn"))
+        await ph.click("#dlgCancel"); await phone_roll("19 20")
+        t0 = await gm.evaluate("state.threat"); await ph.click('[data-r="comp"]'); await gm.wait_for_timeout(900)
+        check("the player trading it for Threat settles it", await gm.evaluate("state.threat") == t0 + 2 and not await gm.is_visible("#needBtn") and "complication" not in await gm.inner_text("#inList"),
+              [await gm.evaluate("state.threat"), t0])
+        await phone_roll_done(ph)
+        await gm.evaluate("(() => { state.pendingHits = [{id: 'h1', by: \"T'Lir\", targetId: 'pc1', weapon: 'Phaser', sev: 3, deadly: false}]; save(); renderHits(); })()")
+        check("a hit to resolve needs the GM", await gm.inner_text("#needN") == "1" and "Hit to resolve" in await gm.inner_text("#inList"))
+        await gm.click("#needBtn"); focused = await gm.evaluate("document.activeElement && document.activeElement.dataset.ph")
+        check("the counter takes you to the first item that needs you", focused == "go", focused)
+        await gm.click('#inList [data-ph="go"]')
+        check("Resolve hit opens the hit dialog", await gm.evaluate("document.querySelector('#dlg').open") and await gm.input_value("#hSev") == "3"); await gm.click("#dlgCancel")
+        check("no page errors (D1)", not errs, errs[:2])
+async def phone_roll_done(ph):
+    if await ph.evaluate("document.querySelector('#dlg').open"): await ph.click("#dlgCancel")
+SETUP = """() => {
+  const pc = {id: 'pc1', name: "T'Lir", kind: 'pc', sceneId: cur().id, stress: 3, stressMax: 9, det: 1, injuries: [], defeated: false, acted: false, protection: 0,
+    attributes: {control: 9, daring: 9, fitness: 9, insight: 10, presence: 8, reason: 11}, departments: {command: 2, conn: 2, engineering: 3, medicine: 1, science: 4, security: 2},
+    traits: ['Vulcan'], values: [], focuses: [], special: [], attacks: []};
+  state.chars.push(pc, Object.assign({}, pc, {id: 'pc2', name: 'Okafor', acted: true}));
+  const k = Object.values(byId).find(e => e.npc && /klingon/i.test(e.title)); for (const n of [1, 2, 3]) { const c = fromNpc(k.npc, k.title + ' ' + n); c.hidden = false; state.chars.push(c); }
+  cur().traits.push({id: 't1', name: 'Darkness', potency: 1}); cur().init = {side: 'crew', by: 'Okafor'};
+  state.pendingHits = [{id: 'h1', by: 'Okafor', targetId: state.chars[2].id, weapon: 'Phaser type-2', sev: 3, deadly: false}];
+  save(); renderRoster(); renderScene(); }"""
+async def d2(b):
+    for w, h in [(1366, 768), (1280, 720)]:
+        pg, errs = await fresh(b, w, h)
+        await pg.evaluate(SETUP); await pg.click("#modeSeg [data-mode=play]"); await pg.wait_for_timeout(300)
+        fit = await pg.evaluate("[$('#main').scrollHeight, $('#main').clientHeight, document.documentElement.scrollHeight, innerHeight]")
+        check(f"Play is one board at {w}x{h}: nothing scrolls the page", fit[0] <= fit[1] + 1 and fit[2] <= fit[3] + 1, fit)
+        boxes = await pg.evaluate("['#bLeft', '#bMid', '#bRight'].map(s => { const r = $(s).getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; })")
+        check(f"three columns side by side at {w}", boxes[0][1] <= boxes[1][0] and boxes[1][1] <= boxes[2][0] and all(x[3] <= h for x in boxes), boxes)
+        check("Turns, the roster and Incoming are in their columns", await pg.evaluate("!!$('#bLeft #turns') && !!$('#bMid #roster2') && !!$('#bRight #incoming') && !!$('#sceneHead #traits')"))
+        check("Incoming shows on the board with its hit", await pg.is_visible("#bRight #incoming") and "Hit to resolve" in await pg.inner_text("#inList"))
+        words = await pg.evaluate("[...document.querySelectorAll('#bLeft .turn .tw')].map(x => x.textContent)")
+        check("turn chips say Acted, Next or Ready in words", words[:2] == ["Ready", "Acted"] and "Next" in words, words)
+        check("the rules are folded into one rail block in Play", await pg.is_visible('#rail [data-s="__rules"]') and not await pg.is_visible('#rail [data-s="tasks"]') and await pg.is_visible('#rail [data-s="npcs"]'))
+        await pg.click('#rail [data-s="__rules"]'); await pg.wait_for_timeout(200)
+        check("Rules opens the drawer over the board, with the sections along its top", await pg.is_visible("#cols .panel") and await pg.is_visible('#drawerHead [data-ds="conflict"]'))
+        await pg.click('#drawerHead [data-ds="conflict"]'); await pg.wait_for_timeout(100)
+        check("a section tab switches the drawer", await pg.evaluate("section") == "conflict" and await pg.is_visible("#cols .panel"))
+        await pg.click("#drawerClose"); await pg.wait_for_timeout(100)
+        check("Back to the board closes it", not await pg.is_visible("#cols"))
+        await pg.fill("#q", "stress"); await pg.wait_for_timeout(200)
+        check("a search in Play opens the drawer with results", await pg.is_visible("#cols .row"))
+        await pg.fill("#q", ""); await pg.press("#q", "Escape"); await pg.wait_for_timeout(100)
+        check("Escape closes the drawer", not await pg.is_visible("#cols"))
+        await pg.click('#rail [data-s="npcs"]'); await pg.wait_for_timeout(200)
+        check("NPCs opens in the drawer too", await pg.is_visible("#cols .panel") and await pg.evaluate("section") == "npcs")
+        await pg.click('#rail [data-s="__board"]'); await pg.wait_for_timeout(100)
+        check("Scene board brings the board back", not await pg.is_visible("#cols") and await pg.is_visible("#bMid"))
+        await pg.click('#bMid .card[data-id="pc1"] [data-c="stress+"]')
+        check("roster buttons still work on the board", await pg.evaluate("state.chars[0].stress") == 4)
+        await pg.click("#modeSeg [data-mode=learn]"); await pg.wait_for_timeout(200)
+        check("Learn puts every part back", await pg.evaluate("!!$('#sceneMain #traits') && !!$('#sceneMain #turns') && !!$('#sceneSide #roster2') && !!$('#side #incoming') && !!$('#sceneMain #tracks') && $('#board').hidden"))
+        check("no page errors (D2)", not errs, errs[:2])
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-        for name, fn in [("d4", d4)]:
+        for name, fn in [("d4", d4), ("d1", d1), ("d2", d2)]:
             if not only or name in only: await fn(b)
         await b.close()
     print("BATCH2 OK" if not fails else "BATCH2 FAILED: " + ", ".join(fails)); sys.exit(1 if fails else 0)

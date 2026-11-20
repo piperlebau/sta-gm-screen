@@ -70,7 +70,10 @@ function applyAction(a) {
     state.threat += n(a.addT);
     if (a.po && c) c.det = Math.max(0, c.det - 1);
   } else if (a.t === "bank") state.momentum = Math.min(6, state.momentum + n(a.n));
-  else if (a.t === "comp") state.threat += n(a.n);
+  else if (a.t === "comp") {
+    state.threat += n(a.n);
+    incomingCompTraded(c, n(a.n));
+  }
   else if (a.t === "ask") {
     playerAsk(a);
     return;
@@ -104,6 +107,9 @@ function applyAction(a) {
   } else if (a.t === "result") {
     const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur();
     addLog(String(a.text || ""), sc.id);
+    incomingAddRoll(c, a);
+    renderIncoming();
+    save();
     // an attack rolled on a phone (personal, or the ship's weapons) ends that player's turn, as a tap on it here does
     if (!a.atk || !c || c.acted || c.defeated) return;
     crewActed(c);

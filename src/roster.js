@@ -658,14 +658,17 @@ function crewActed(c) {
   });
 }
 function renderTurns() {
-  const live = state.chars.filter(c => !c.defeated && c.sceneId === cur().id && !(isShip(c) && c.side !== "gm"));
+  const live = state.chars.filter(c => !c.defeated && c.sceneId === cur().id && !(isShip(c) && c.side !== "gm")),
+    i = cur().init,
+    nextSide = i ? (i.side === "crew" ? "npc" : "crew") : ""; // after a turn, the other side goes next (Core p. 260)
   const th = live.length
     ? live
-        .map(
-          c =>
-            html`<button class="turn ${isCrew(c) ? "crew" : "npc"}${c.acted ? " done" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}" aria-pressed="${String(!!c.acted)}">
-              ${c.name}${isShip(c) ? " " + (c.turns || 0) + "/" + c.scale : ""}${c.hidden ? html`<span class="hidTag">, hidden</span>` : ""}</button>`
-        )
+        .map(c => {
+          const side = isCrew(c) ? "crew" : "npc",
+            word = c.acted ? "Acted" : side === nextSide ? "Next" : "Ready";
+          return html`<button class="turn ${side}${c.acted ? " done" : ""}${!c.acted && side === nextSide ? " next" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}" aria-pressed="${String(!!c.acted)}">
+              <span>${c.name}${isShip(c) ? " " + (c.turns || 0) + "/" + c.scale : ""}${c.hidden ? html`<span class="hidTag">, hidden</span>` : ""}</span><span class="tw">${word}</span></button>`;
+        })
         .join("")
     : '<span class="sub">Nobody in this scene yet.</span>';
   $("#turns").innerHTML = th;
