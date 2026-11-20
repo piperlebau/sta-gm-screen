@@ -34,23 +34,30 @@ function checkCharacter(o) {
     up = (o.talents || []).includes("Untapped Potential"),
     aMax = up ? 11 : 12,
     dMax = up ? 4 : 5;
-  const ta = A6.reduce((s, k) => s + (+at[k] || 0), 0),
-    td = D6.reduce((s, k) => s + (+dp[k] || 0), 0);
+  // Creation in Play leaves some of it open for play (Core p. 143): that counts towards the totals
+  const op = o.open || {},
+    od = (op.depts || []).reduce((s, n) => s + n, 0),
+    ta = A6.reduce((s, k) => s + (+at[k] || 0), 0),
+    td = D6.reduce((s, k) => s + (+dp[k] || 0), 0) + od;
   if (ta !== 56) bad.push("attributes total " + ta + ", not 56");
   if (td !== 16) bad.push("departments total " + td + ", not 16");
   if (A6.some(k => at[k] > aMax) || A6.filter(k => at[k] === aMax).length > 1)
     bad.push("attributes over the limit (" + aMax + ", only one at " + aMax + ")");
   if (D6.some(k => dp[k] > dMax) || D6.filter(k => dp[k] === dMax).length > 1)
     bad.push("departments over the limit (" + dMax + ", only one at " + dMax + ")");
-  if ((o.focuses || []).length !== 6) bad.push((o.focuses || []).length + " focuses, not 6");
-  if ((o.talents || []).length !== 4) bad.push((o.talents || []).length + " talents, not 4");
-  const nv = (o.values || []).length;
+  const nf = (o.focuses || []).length + (op.focuses || 0),
+    nt = (o.talents || []).length + (op.talents || 0);
+  if (nf !== 6) bad.push(nf + " focuses, not 6");
+  if (nt !== 4) bad.push(nt + " talents, not 4");
+  const nv = (o.values || []).length + (op.values || 0),
+    left = typeof cipOpenText === "function" ? cipOpenText(op) : "";
   return {
     ok: !bad.length,
     text: bad.length
       ? "Rules check: " + bad.join("; ") + "."
       : "Rules check passed: totals 56 and 16, within the limits, 6 focuses, 4 talents" +
         (nv < 4 ? ", " + nv + " of 4 values (the rest can be decided in play)" : "") +
+        (left ? ". Open for play: " + left : "") +
         "."
   };
 }

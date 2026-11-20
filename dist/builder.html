@@ -106,6 +106,43 @@ input[type=checkbox],label.chk input,.tal input{appearance:none;width:22px;heigh
 input[type=checkbox]:checked{background:var(--sky)}
 input[type=checkbox]:checked::after{content:"";width:10px;height:5px;border:solid #000;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
 input[type=checkbox]:disabled{opacity:.45;cursor:default}
+/* start page: two ways in (D7) */
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.way{min-height:150px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.way b{font:600 24px var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--apricot)}
+.way+.way b{color:var(--sky)}
+.tag{background:var(--apricot);color:#000;border-radius:12px;padding:1px 10px;font:600 13px var(--head);letter-spacing:.05em;text-transform:uppercase}
+/* All at once: numbered sections, ratings to place, totals pinned */
+.aSec{margin:16px 0;padding:0 0 4px 14px;border-left:4px solid var(--line)}
+.aSec.ok2{border-left-color:var(--lilac)}
+.aSec h3{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.aNum{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:16px;background:var(--cell);color:var(--ink);font:600 18px var(--head)}
+.aSec.ok2 .aNum{background:var(--lilac);color:#000}
+.rates{flex-wrap:nowrap;gap:6px}
+.rates .pick{flex:1;min-width:0;max-width:72px;min-height:48px;padding:0;font:600 22px var(--head)}
+.rates .pick:disabled{opacity:.25;text-decoration:line-through}
+.aAttrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.aAt{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 12px;border:2px dashed var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:500 17px var(--head);letter-spacing:.03em;text-transform:uppercase}
+.aAt.set{border-style:solid;border-color:var(--sky)}
+.aAt b{font:600 24px var(--head)}.aAt small{font-size:15px;color:var(--apricot)}
+.aTot{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:2;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:10px 0;padding:10px 14px;border-radius:4px 24px 24px 4px;background:var(--band);font-size:15px}
+.aTot b{font:600 20px var(--head);color:var(--sky)}
+.aTot .todo,.aTot .ready{margin-left:auto;border-radius:12px;padding:2px 12px;font:600 15px var(--head);letter-spacing:.05em;text-transform:uppercase}
+.aTot .todo{background:var(--apricot);color:#000}.aTot .ready{background:var(--lilac);color:#000}
+.later .row{margin-bottom:6px}.later p{margin:8px 0 4px}
+h4{margin:16px 0 4px;font:600 18px var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+/* Lifepath: the pick opens in place, the rest fold away (D5) */
+.picked{margin:10px 0;padding:0 0 6px 12px;border-left:4px solid var(--apricot)}
+.picked>.opt{width:100%}
+.followHead{margin:8px 0 0;font:600 16px var(--head);letter-spacing:.05em;text-transform:uppercase;color:var(--apricot)}
+.others{margin:10px 0}
+.others>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--sky);font:600 17px var(--head);letter-spacing:.04em;text-transform:uppercase}
+.row.need{outline:2px dashed var(--apricot);outline-offset:4px;border-radius:6px}
+.steps .todo{display:block;font-size:11px;letter-spacing:.04em;line-height:1}
+#nextWarn{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:6;max-width:760px;margin:0 auto;box-shadow:0 6px 20px #000}
+#nextWarn .row{margin:8px 0 0}
+#outMsg .btn{margin-left:8px;display:inline-flex;align-items:center;text-decoration:none}
+@media (max-width:600px){.ways{grid-template-columns:1fr}.way{min-height:0}.aAttrs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* wide screens: the character so far stays beside the step instead of under it */
 @media (min-width:1100px){
  main{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
@@ -889,6 +926,98 @@ function makeLifepath(LP, SPECIES, TALENTS) {
   return {A, D, F, spOf, spBonus, spAttrs, choiceOf, limits, envAttrOpts, derive};
 }
 
+// ---- Creation in Play (Core pp. 142 and 143): a character ready in a few minutes, the rest decided during play.
+// Pure, no page state: cipDerive works everything out from a draft c; tools/rules_test.js tests it.
+// The draft: {name, pronouns, role, trait, attr: {control: 0..5 (index into the ratings)}, spPick: [attrs], split: "53" | "44",
+//   d1, d2, value, fill: bool, values: [3], focuses: [6], talents: [4], later: {dept: 3 | 2 | 1}}
+const CIP = {page: 142, attrs: [10, 10, 9, 9, 8, 7], splits: {53: [5, 3], 44: [4, 4]}, later: [3, 2, 2, 1], values: 3, focuses: 6, talents: 4};
+function cipDerive(c, ctx) {
+  c = c || {};
+  const {A, D, F} = ctx,
+    sp = ctx.species || null,
+    issues = [],
+    at = {},
+    dp = {},
+    idx = c.attr || {},
+    str = v => String(v == null ? "" : v).trim();
+  // attributes: each of 10, 10, 9, 9, 8, 7 placed once (p. 142), then the species' +1s (p. 143)
+  const used = A.map(a => idx[a]).filter(i => Number.isInteger(i) && i >= 0 && i < 6);
+  A.forEach(a => (at[a] = Number.isInteger(idx[a]) && CIP.attrs[idx[a]] ? CIP.attrs[idx[a]] : 0));
+  const placed = used.length === 6 && new Set(used).size === 6;
+  if (!c.role) issues.push("Choose a role.");
+  if (!str(c.trait)) issues.push("Give a trait for the career, such as Starfleet Officer.");
+  if (!placed) issues.push("Place every attribute rating: " + (6 - new Set(used).size) + " left.");
+  let spAt = [];
+  if (!sp) issues.push("Choose a species.");
+  else {
+    const b = ctx.spBonus(sp),
+      picks = (c.spPick || []).filter(a => b.from.includes(a)).slice(0, b.choose);
+    if (picks.length < b.choose) issues.push("Choose " + (b.choose - picks.length) + " more attribute" + (b.choose - picks.length > 1 ? "s" : "") + " for your species.");
+    spAt = ctx.spAttrs(sp, picks);
+    if (placed) spAt.forEach(a => (at[a] += 1));
+  }
+  // two departments: 5 and 3, or 4 and 4; the other four start blank (p. 143)
+  D.forEach(k => (dp[k] = 0));
+  const pair = CIP.splits[c.split];
+  if (!pair) issues.push("Choose 5 and 3, or 4 and 4.");
+  if (!c.d1 || !c.d2 || c.d1 === c.d2 || !D.includes(c.d1) || !D.includes(c.d2)) issues.push("Choose two departments.");
+  else if (pair) {
+    dp[c.d1] = pair[0];
+    dp[c.d2] = pair[1];
+  }
+  if (!str(c.value)) issues.push("Write one value.");
+  const rest = D.filter(k => k !== c.d1 && k !== c.d2),
+    values = [str(c.value)].filter(Boolean),
+    focuses = [],
+    talents = [],
+    more = [],
+    left = CIP.later.slice();
+  // the rest: left open for play, or filled in now
+  if (c.fill) {
+    more.push(...(c.values || []).map(str).filter(Boolean).slice(0, CIP.values));
+    values.push(...more);
+    focuses.push(...(c.focuses || []).map(str).filter(Boolean).slice(0, CIP.focuses));
+    talents.push(...(c.talents || []).map(str).filter(Boolean).slice(0, CIP.talents));
+    let twice = false;
+    rest.forEach(k => {
+      const n = (c.later || {})[k];
+      if (!n) return;
+      const i = left.indexOf(n);
+      if (i < 0) twice = true;
+      else {
+        left.splice(i, 1);
+        dp[k] = n;
+      }
+    });
+    if (twice) issues.push("Each of 3, 2, 2 and 1 goes to one department.");
+  }
+  // the final limits (p. 132) still hold for whatever is filled in
+  const up = talents.includes("Untapped Potential"),
+    aMax = up ? F.untappedAttrMax : F.attrMax,
+    dMax = up ? F.untappedDeptMax : F.deptMax;
+  if (A.some(a => at[a] > aMax) || A.filter(a => at[a] === aMax).length > 1)
+    issues.push("Attributes go over the limit: " + aMax + " at most, and only one at " + aMax + ".");
+  if (D.some(k => dp[k] > dMax) || D.filter(k => dp[k] === dMax).length > 1)
+    issues.push("Departments go over the limit: " + dMax + " at most, and only one at " + dMax + (up ? " with Untapped Potential" : "") + ".");
+  const open = {
+    values: CIP.values - more.length,
+    focuses: CIP.focuses - focuses.length,
+    talents: CIP.talents - talents.length,
+    depts: left
+  };
+  return {at, dp, values, focuses, talents, open, rest, spAt, placed, issues, ready: !issues.length};
+}
+// what is left to decide in play, in words
+function cipOpenText(o) {
+  if (!o) return "";
+  const p = [];
+  if (o.values) p.push(o.values + (o.values === 1 ? " value" : " values") + " (each gives 1 Determination when named)");
+  if (o.focuses) p.push(o.focuses + (o.focuses === 1 ? " focus" : " focuses"));
+  if (o.talents) p.push(o.talents + (o.talents === 1 ? " talent" : " talents"));
+  if (o.depts && o.depts.length) p.push("departments at " + o.depts.join(", "));
+  return p.join("; ");
+}
+
 // ---- STA 2e Lifepath character builder (Core Rulebook pp. 97-141). Runs from a single file, offline; drafts stay on this device.
 const $ = s => document.querySelector(s),
   $$ = s => [...document.querySelectorAll(s)];
@@ -922,13 +1051,14 @@ function blank() {
     car: {attrs: {}, minors: [], focuses: []},
     exp: {},
     ev: [{}, {}],
-    fin: {moveA: [], plusA: [], moveD: [], plusD: [], talents: [], focuses: []}
+    fin: {moveA: [], plusA: [], moveD: [], plusD: [], talents: [], focuses: []},
+    aao: {attr: {}, spPick: [], later: {}, values: [], focuses: [], talents: []}
   };
 }
 function load() {
   try {
     const x = JSON.parse(localStorage.getItem(KEY));
-    if (x && x.v === 1) return Object.assign(blank(), x);
+    if (x && x.v === 1) return Object.assign(blank(), x, {aao: Object.assign(blank().aao, x.aao)});
   } catch (e) {}
   return blank();
 }
@@ -1176,10 +1306,12 @@ function rollBtn(what) {
 const VIEWS = {
   start() {
     const has = d.species.id || d.env.id || d.car.id;
-    return html`<h2>Build a character with the Lifepath<\/h2>
-      <p>Seven steps, each a choice. You can pick every option yourself or roll a d20 for any step and keep or ignore the result. Your progress is saved on this device as you go.<\/p>
-      <p class="sub">Everything here follows the Core Rulebook, chapter 4. Descriptions are summaries; add your PDF under <b>My rulebooks<\/b> to open the real pages. ${pg(97)}
-      <\/p>${has ? html`<div class="ok">You have a character in progress. Tap Next to carry on, or start again.<\/div><div class="row"><button class="btn" data-act="reset">Start a new character<\/button><\/div>` : ""}
+    return html`<h2>Make a character<\/h2><div class="ways">
+      <button type="button" class="opt way" data-go="aao"><b>All at once<\/b><span class="tag">Good for a first session<\/span>
+      <span class="sub">About five minutes on one screen: role, attributes, species, two departments and a value. The rest gets decided as you play. Core p. 142.<\/span><\/button>
+      <button type="button" class="opt way" data-go="species"><b>Lifepath<\/b><span class="sub">Seven steps that tell your backstory: species, where you grew up, career and the events that shaped you. You pick or roll a d20 for each. Core p. 97.<\/span><\/button><\/div>
+      <p class="sub">Everything here follows the Core Rulebook, chapter 4. Descriptions are summaries; add your PDF under <b>My rulebooks<\/b> to open the real pages. Your progress is saved on this device as you go.
+      <\/p>${has ? html`<div class="ok">You have a Lifepath character in progress. Tap Lifepath to carry on, or start again.<\/div><div class="row"><button class="btn" data-act="reset">Start a new character<\/button><\/div>` : ""}
       <h3>Your GM's campaign<\/h3>
       ${camp ? html`<div class="ok">${campText()}<\/div>${camp.source === "table" ? html`<p class="sub">Set by your GM at the table.<\/p>` : html`<div class="row"><button class="btn" data-act="campOff">Remove campaign settings<\/button><\/div>`}` : html`<p class="sub">If your GM gave you a campaign code, paste it here. It limits the choices to what fits the campaign. At the table, the builder picks up the GM's settings by itself.<\/p><label for="campIn">Campaign code<\/label><textarea id="campIn" placeholder="STA2E-CAMPAIGN:..."><\/textarea><div class="row"><button class="btn" data-act="campOn">Use this code<\/button><\/div><p id="campMsg" class="sub" aria-live="polite"><\/p>`}
       <h3>When you finish<\/h3>
@@ -1478,6 +1610,46 @@ const VIEWS = {
       <label for="t-notes">Notes (optional)<\/label><textarea id="t-notes" data-text="fin.notes">${d.fin.notes || ""}<\/textarea>`;
     return h;
   },
+  // All at once: Creation in Play (Core pp. 142 and 143) on one screen; the totals stay pinned at the bottom
+  aao() {
+    const c = d.aao,
+      r = aaoDerive(),
+      sp = aaoSp(),
+      b = spBonus(sp),
+      picks = (c.spPick || []).filter(a => b.from.includes(a)),
+      role = LP.roles.find(x => x.id === c.role),
+      has = a => Number.isInteger(c.attr[a]),
+      used = i => A.some(a => c.attr[a] === i),
+      str = v => String(v || "").trim(),
+      sec = (n, title, done, body) =>
+        html`<section class="aSec${done ? " ok2" : ""}"><h3><span class="aNum" aria-hidden="true">${done ? "✓" : String(n)}<\/span>${title}${done ? html`<span class="sr">: done<\/span>` : ""}<\/h3>${body}<\/section>`,
+      groups = [...new Set(LP.roles.map(x => x.group))];
+    return html`<h2>All at once<\/h2>
+      <p>Creation in Play: the basics now, then values, focuses, talents and four departments get decided as you play. ${pg(142)}<\/p>
+      ${txt("aao.name", "Name", c.name, "Ensign T'Lara")}${txt("aao.pronouns", "Pronouns (optional)", c.pronouns, "")}
+      ${sec(1, "Role and trait", c.role && str(c.trait), html`<label for="aRole">Role<\/label><select id="aRole" data-sel="aao.role"><option value="">Choose<\/option>
+        ${groups.map(g => html`<optgroup label="${g}">${LP.roles.filter(x => x.group === g).map(x => html`<option value="${x.id}"${x.id === c.role ? " selected" : ""}>${x.name}<\/option>`)}<\/optgroup>`)}<\/select>
+        ${role ? html`<p class="sub">${role.benefit} ${pg(role.page)}<\/p>` : ""}${txt("aao.trait", "A trait for their career", c.trait, "Starfleet Officer")}${sugg("aao.trait", ["Starfleet Officer", "Diplomat", "Civilian Scientist", "Merchant", "Starfleet Enlisted"])}`)}
+      ${sec(2, "Attributes", r.placed, html`<p class="sub">Tap a rating, then the attribute it goes to. Each rating is used once; tap an attribute again to take its rating back.<\/p>
+        <div class="row rates" role="group" aria-label="Ratings">${CIP.attrs.map((v, i) => html`<button type="button" class="pick rate" data-rate="${raw(i)}" aria-pressed="${String(aaoSel() === i)}"${used(i) ? " disabled" : ""}>${raw(v)}<\/button>`)}<\/div>
+        <div class="aAttrs">${A.map(a => html`<button type="button" class="aAt${has(a) ? " set" : ""}" data-aat="${raw(a)}"><span>${cap(a)}<\/span><b>${has(a) ? raw(CIP.attrs[c.attr[a]]) : "–"}${r.spAt.includes(a) ? html`<small> +1<\/small>` : ""}<\/b><\/button>`)}<\/div>
+        ${raw(MEANINGS)}`)}
+      ${sec(3, "Species", sp && picks.length >= b.choose, html`<label for="aSp">Species<\/label><select id="aSp" data-sel="aao.species"><option value="">Choose<\/option>
+        ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => s.era === era && (!(camp && camp.species) || spAllowed(s) || s.id === c.species)).map(s => html`<option value="${raw(s.id)}"${s.id === c.species ? " selected" : ""}>${s.name}<\/option>`)}<\/optgroup>`)}<\/select>
+        ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}<\/p>${sp.ability ? html`<p><b>${sp.ability.name}:<\/b> ${sp.ability.text}<\/p>` : ""}${
+          b.choose ? html`<p><b>Choose ${raw(b.choose)}:<\/b><\/p><div class="row">${b.from.map(a => pick("aao.spPick", a, picks.includes(a), cap(a), !picks.includes(a) && picks.length >= b.choose))}<\/div>` : ""
+        }` : ""}`)}
+      ${sec(4, "Two departments", CIP.splits[c.split] && c.d1 && c.d2, html`<div class="row">${pick("aao.split", "53", c.split === "53", "5 and 3")}${pick("aao.split", "44", c.split === "44", "4 and 4")}<\/div>
+        <p>${c.split === "44" ? "One at 4:" : "At 5:"}<\/p><div class="row">${D.map(k => pick("aao.d1", k, c.d1 === k))}<\/div>
+        <p>${c.split === "44" ? "The other at 4:" : "At 3:"}<\/p><div class="row">${D.filter(k => k !== c.d1).map(k => pick("aao.d2", k, c.d2 === k))}<\/div>
+        <p class="sub">A Starfleet officer's first one usually matches their division, such as Medicine for a doctor. The other four stay blank until they come up in play.<\/p>`)}
+      ${sec(5, "One value", str(c.value), html`${txt("aao.value", "Value", c.value, "", "A belief that sums up who they are.")}${sugg("aao.value", LP.sampleValues.slice(0, 6))}`)}
+      ${sec(6, "The rest", false, html`<div class="ways">
+        <button type="button" class="opt" data-act="fillLater" aria-pressed="${String(!c.fill)}"><b>Leave the rest for play<\/b><span class="sub">Still open: ${cipOpenText({values: 3, focuses: 6, talents: 4, depts: CIP.later})}. Each one gets named when it first matters.<\/span><\/button>
+        <button type="button" class="opt" data-act="fillNow" aria-pressed="${String(!!c.fill)}"><b>Fill in everything now<\/b><span class="sub">Three more values, six focuses, four talents and the other departments. Anything you skip stays open.<\/span><\/button><\/div>
+        ${c.fill ? aaoFill(r) : ""}`)}
+      <div id="aaoEnd">${aaoEnd()}<\/div><div class="aTot" id="aTot" role="status">${aaoStatus()}<\/div>`;
+  },
   done() {
     const r = derive(),
       bad = Object.entries(r.issues);
@@ -1485,18 +1657,14 @@ const VIEWS = {
       return html`<h2>Almost there<\/h2><p>A few things still need choosing:<\/p>
         ${bad.map(([st, list]) => html`<p><button class="lnk" data-go="${st}">${STEPS.find(s => s[0] === st)[1]}<\/button>: ${list.join(" ")}<\/p>`)}`;
     const ch = sheetOut(r);
-    return html`<h2>${ch.name}<\/h2>
+    return html`<h2>${ch.name}<\/h2>${atTable ? tableBlock(ch) : ""}
       <p class="ok">Done. Attributes total ${raw(r.totA)}, departments ${raw(r.totD)}, all within the limits.<\/p>${sheetBox(r)}
       <p>Talents: ${ch.talents.join(", ")}.<\/p>
       ${ch.role ? html`<p>Role: ${ch.role}.<\/p>` : ""}${ch.rank ? html`<p>Rank: ${ch.rank}.<\/p>` : ""}
       <p class="sub">Equipment: ${LP.equipment.all.join("; ")}. ${LP.equipment.sidearm} ${pg(LP.equipment.page)}<\/p><h3>Character sheet<\/h3>
       <p class="sub">Print a one-page character record, or fill the official sheet from your own Core Rulebook (p. 371).<\/p>
       <div class="row"><button class="btn" data-act="record">Print character record<\/button>
-      <button class="btn" data-act="sheet">Show on the official sheet<\/button><\/div><h3>Take it to the table<\/h3><div class="row">
-      <button class="btn pri" data-act="file">Save character file<\/button><button class="btn" data-act="code">Copy character code<\/button>
-      ${navigator.share ? html`<button class="btn" data-act="share">Share<\/button>` : ""}<\/div>
-      <p class="sub">At the table, open the player page and tap <b>Load my character<\/b>. Pick the file or paste the code, and the GM approves it.<\/p>
-      <p id="outMsg" class="sub" aria-live="polite"><\/p><div class="row"><button class="btn" data-act="reset">Start a new character<\/button>
+      <button class="btn" data-act="sheet">Show on the official sheet<\/button><\/div>${atTable ? "" : tableBlock(ch)}<div class="row"><button class="btn" data-act="reset">Start a new character<\/button>
       <\/div>`;
   }
 };
@@ -1633,31 +1801,185 @@ function sheetOut(r) {
       .join("\n")
   };
 }
+// ---- All at once (Creation in Play): the rules are in inplay.js
+const aaoSp = () => spOf(d.aao.species);
+// the rating waiting to be placed: the one tapped, or else the next one not yet used (so tapping attributes in order just works)
+function aaoSel() {
+  const c = d.aao;
+  if (Number.isInteger(c.sel) && !A.some(a => c.attr[a] === c.sel)) return c.sel;
+  if (c.sel === null) return null;
+  const i = CIP.attrs.findIndex((v, j) => !A.some(a => c.attr[a] === j));
+  return i >= 0 ? i : null;
+}
+const aaoDerive = () => cipDerive(d.aao, {A, D, F, species: aaoSp(), spBonus, spAttrs});
+const aaoIssues = r => (String(d.aao.name || "").trim() ? [] : ["Give your character a name."]).concat(r.issues);
+function aaoSheet() {
+  const c = d.aao,
+    r = aaoDerive(),
+    sp = aaoSp(),
+    role = LP.roles.find(x => x.id === c.role),
+    open = cipOpenText(r.open);
+  return {
+    kind: "sta2e-character",
+    v: 1,
+    method: "in-play",
+    name: String(c.name || "").trim(),
+    pronouns: c.pronouns || "",
+    species: sp ? sp.name : "",
+    attributes: r.at,
+    departments: r.dp,
+    focuses: r.focuses,
+    values: r.values,
+    traits: [sp && (sp.trait || sp.name), String(c.trait || "").trim()].filter(Boolean),
+    talents: r.talents,
+    role: role ? role.name : "",
+    rank: "",
+    pastime: "",
+    age: "",
+    campaignYear: (camp && camp.year) || 0,
+    history: [],
+    open: r.open,
+    notes: "Made with Creation in Play (Core p. 142)." + (open ? " Still open: " + open + "." : "")
+  };
+}
+// Fill in everything now: what Creation in Play leaves open, checked against the final limits
+function aaoFill(r) {
+  const c = d.aao,
+    left = r.open.depts;
+  return html`<h4>Three more values<\/h4><p class="sub">Your first is above. ${pg(132)}<\/p>${[0, 1, 2].map(i => txt("aao.values." + i, "Value " + (i + 2), (c.values || [])[i], ""))}
+    <h4>Six focuses<\/h4>${[0, 1, 2, 3, 4, 5].map(i => txt("aao.focuses." + i, "Focus " + (i + 1), (c.focuses || [])[i], ""))}
+    <h4>The other departments<\/h4><p class="sub">${left.length ? "Still to give: " + left.join(", ") + "." : "All given."} Each of 3, 2, 2 and 1 goes to one department.<\/p>
+    <div class="later">${r.rest.map(k => html`<p><b>${cap(k)}<\/b><\/p><div class="row">${[3, 2, 1].map(n => pick("aao.later." + k, String(n), (c.later || {})[k] === n, String(n)))}<\/div>`)}<\/div>
+    <h4>Four talents<\/h4>${aaoTalents(r)}`;
+}
+function aaoTalents(r) {
+  const chosen = d.aao.talents || [],
+    rr = {species: aaoSp(), at: r.at, dp: r.dp, talentsAuto: []},
+    q = (d.aao.tq || "").toLowerCase(),
+    pool = talentPool(rr).map(t => Object.assign(t, {chk: t.mine ? {ok: true} : reqCheck(t, rr)}));
+  pool.sort((a, b) => chosen.includes(b.name) - chosen.includes(a.name) || b.chk.ok - a.chk.ok || a.name.localeCompare(b.name));
+  return html`<label for="t-aao.tq">Find a talent<\/label><input type="text" id="t-aao.tq" data-text="aao.tq" value="${d.aao.tq || ""}" placeholder="Name or department">
+    <div id="aTalList">${pool
+      .filter(t => !q || chosen.includes(t.name) || (t.name + " " + t.category).toLowerCase().includes(q))
+      .slice(0, 60)
+      .map(t => {
+        const on = chosen.includes(t.name);
+        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-atal="${t.name}"${on ? " checked" : ""}${!on && chosen.length >= CIP.talents ? " disabled" : ""}><span><b>${t.name}<\/b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}<\/span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}<\/span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.gm ? "Needs GM permission" : "You don't meet this yet"}<\/span>`}<\/span><\/label><\/div>`;
+      })}<\/div>`;
+}
+function aaoEnd() {
+  const left = aaoIssues(aaoDerive());
+  return left.length ? html`<div class="alert" id="aaoLeft"><b>Still to do:<\/b> ${left.join(" ")}<\/div>` : tableBlock(aaoSheet());
+}
+function aaoStatus() {
+  const r = aaoDerive(),
+    sum = o => Object.values(o).reduce((s, n) => s + n, 0),
+    od = r.open.depts.reduce((s, n) => s + n, 0),
+    n = aaoIssues(r).length;
+  return html`<span>Attributes <b>${raw(sum(r.at))}<\/b> of ${raw(F.attrTotal)}<\/span>
+    <span>Departments <b>${raw(sum(r.dp))}<\/b>${od ? raw(" + " + od + " in play") : ""} of ${raw(F.deptTotal)}<\/span>
+    <span class="${n ? "todo" : "ready"}">${n ? raw(n + " to do") : "Ready"}<\/span>`;
+}
+// Take it to the table: Send leads when the builder is open from the table server
+let atTable = false;
+function tableBlock(ch) {
+  const who = ch.name || "your character";
+  return html`<h3>Take ${who} to the table<\/h3>
+    ${atTable ? html`<div class="row"><button class="btn pri" data-act="send">Send ${who} to the table<\/button><\/div><p class="sub">The GM sees it arrive and adds it. Then open the player page to play.<\/p>` : ""}
+    <div class="row"><button class="btn${atTable ? "" : " pri"}" data-act="file">Save character file<\/button><button class="btn" data-act="code">Copy character code<\/button>
+    ${navigator.share ? html`<button class="btn" data-act="share">Share<\/button>` : ""}<\/div>
+    ${atTable ? "" : html`<p class="sub">At the table, open the player page and tap <b>Load my character<\/b>. Pick the file or paste the code, and the GM approves it.<\/p>`}
+    <p id="outMsg" class="sub" aria-live="polite"><\/p>`;
+}
+async function sendToTable(ch) {
+  let cid = "";
+  try {
+    cid = localStorage.getItem("sta.cid") || "";
+    if (!cid) localStorage.setItem("sta.cid", (cid = "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)));
+  } catch (e) {}
+  const ok = await fetch("/api/action", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({cid, t: "newpc", sheet: ch})})
+    .then(r => r.ok)
+    .catch(() => false);
+  if (ok)
+    try {
+      localStorage.setItem("sta.pending", ch.name);
+    } catch (e) {}
+  $("#outMsg").innerHTML = ok
+    ? html`Sent. The GM will add ${ch.name}. <a class="btn pri" href="./">Player page<\/a>`
+    : "The GM screen isn't open, so it wasn't sent. Save the file or copy the code instead.";
+}
+// Lifepath: the picked option opens in place with its follow-ups under it, and the other options fold away
+function foldPicked() {
+  if (!["env", "upb", "car", "exp"].includes(step)) return;
+  const key = step + ".id",
+    chosen = $('#view .opt[data-set="' + key + '"][aria-pressed="true"]');
+  if (!chosen) return;
+  const lists = $$("#view .opts").filter(l => l.querySelector('.opt[data-set="' + key + '"]')),
+    first = lists[0],
+    last = lists[lists.length - 1],
+    follow = document.createElement("div"),
+    box = document.createElement("div"),
+    others = document.createElement("details"),
+    n = (derive().issues[step] || []).length;
+  follow.className = "follow";
+  while (last.nextSibling) follow.appendChild(last.nextSibling);
+  box.className = "picked";
+  others.className = "others";
+  others.innerHTML = "<summary>Choose a different one<\/summary>";
+  first.before(box, others);
+  while (others.nextSibling) others.appendChild(others.nextSibling);
+  const head = document.createElement("p");
+  head.className = "followHead";
+  head.textContent = n ? n + (n === 1 ? " more choice" : " more choices") + " for this pick" : "All set for this pick";
+  box.append(chosen, head, follow);
+  // groups still waiting for a choice get a dashed edge
+  $$("#view .follow .row").forEach(row => {
+    const ps = [...row.querySelectorAll(".pick")];
+    row.classList.toggle("need", ps.length > 0 && !ps.some(p => p.getAttribute("aria-pressed") === "true") && ps.some(p => !p.disabled));
+  });
+}
 const toCode = o => packCode("STA2E:", o);
 
 // ---- rendering and events
 function render() {
   $("#main").innerHTML = html`<div id="view">${raw(VIEWS[step]())}<\/div><div id="status"><\/div>`;
+  foldPicked();
   refresh();
   const on = $('#steps [aria-selected="true"]');
   if (on) on.scrollIntoView({block: "nearest", inline: "center"});
 }
 // redraw only the step tabs, the checks and the sheet: never the form someone is typing in
 function refresh() {
+  $("#next").hidden = step === "aao";
+  if (step === "aao") {
+    $("#steps").innerHTML = html`<button type="button" role="tab" data-go="start" aria-selected="false">Start<\/button><button type="button" role="tab" data-go="aao" aria-selected="true" class="on">All at once<\/button>`;
+    $("#status").innerHTML = "";
+    if ($("#aTot")) $("#aTot").innerHTML = aaoStatus();
+    // typing a name or value can finish the character: the end of the page follows without redrawing the form
+    const end = $("#aaoEnd"),
+      want = String(aaoEnd());
+    if (end && end.dataset.was !== want && !end.contains(document.activeElement)) {
+      end.innerHTML = want;
+      end.dataset.was = want;
+    }
+    $("#back").disabled = false;
+    return save();
+  }
   const i = STEPS.findIndex(s => s[0] === step),
     r = derive(),
     open = $("#status details.sheet") ? $("#status details.sheet").open : null;
-  $("#steps").innerHTML = STEPS.map(
-    ([k, n], j) =>
-      html`<button type="button" role="tab" data-go="${k}" aria-selected="${String(k === step)}" class="${k === step ? "on" : j < i || (j > 0 && j < STEPS.length - 1 && !r.issues[k]) ? "done" : ""}">
-        ${n}<\/button>`
-  ).join("");
+  // each step the player has reached says how much is left on it
+  $("#steps").innerHTML = STEPS.map(([k, n], j) => {
+    const left = j > 0 && j < STEPS.length - 1 && j <= i && r.issues[k] ? r.issues[k].length : 0;
+    return html`<button type="button" role="tab" data-go="${k}" aria-selected="${String(k === step)}" class="${k === step ? "on" : j < i || (j > 0 && j < STEPS.length - 1 && !r.issues[k]) ? "done" : ""}">
+        ${n}${left ? html`<span class="todo">${raw(left)} to do<\/span>` : ""}<\/button>`;
+  }).join("");
   $("#status").innerHTML = ["start", "done"].includes(step)
     ? ""
     : html`${r.issues[step] ? html`<div class="alert">${r.issues[step].join(" ")}<\/div>` : html`<div class="ok">This step is complete.<\/div>`}${sheetBox(r)}`;
   if (open !== null && $("#status details.sheet")) $("#status details.sheet").open = open;
   $("#back").disabled = i === 0;
-  $("#next").textContent = step === "per" ? "Review" : step === "done" ? "Back to start" : "Next";
+  $("#next").textContent = step === "per" ? "Review" : step === "done" ? (atTable ? "Player page" : "Back to start") : "Next";
   save();
 }
 function go(k) {
@@ -1667,10 +1989,24 @@ function go(k) {
 }
 $("#back").onclick = () => {
   const i = STEPS.findIndex(s => s[0] === step);
-  if (i > 0) go(STEPS[i - 1][0]);
+  if (step === "aao") go("start");
+  else if (i > 0) go(STEPS[i - 1][0]);
 };
+// Next on an unfinished step says so first, with Show me and Next anyway
 $("#next").onclick = () => {
   const i = STEPS.findIndex(s => s[0] === step);
+  if (step === "done" && atTable) return (location.href = "./");
+  const left = derive().issues[step];
+  if (left && !["start", "done"].includes(step) && !$("#nextWarn")) {
+    const w = document.createElement("div");
+    w.id = "nextWarn";
+    w.className = "alert";
+    w.setAttribute("role", "alert");
+    w.innerHTML = html`<b>${STEPS[i][1].replace(/^\d+\w?\s/, "")} isn't finished.<\/b> ${left.join(" ")}
+      <div class="row"><button type="button" class="btn" data-act="showNeed">Show me<\/button><button type="button" class="btn" data-act="nextAnyway">Next anyway<\/button><\/div>`;
+    $("#main").appendChild(w);
+    return w.querySelector("button").focus();
+  }
   go(step === "done" ? "start" : STEPS[i + 1][0]);
 };
 function rollFor(what) {
@@ -1719,8 +2055,32 @@ function rollFor(what) {
   render();
 }
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-set],[data-go],[data-roll],[data-cap],[data-sugg],[data-move],[data-act],[data-page],[data-pv]");
+  const t = ev.target.closest("[data-set],[data-go],[data-roll],[data-cap],[data-sugg],[data-move],[data-act],[data-page],[data-pv],[data-rate],[data-aat]");
   if (!t) return;
+  // All at once: tap a rating, then the attribute it goes to; tap a placed attribute to take its rating back
+  if (t.dataset.rate) {
+    d.aao.sel = aaoSel() === +t.dataset.rate ? null : +t.dataset.rate;
+    return render();
+  }
+  if (t.dataset.aat) {
+    const c = d.aao,
+      a = t.dataset.aat,
+      sel = aaoSel();
+    if (Number.isInteger(c.attr[a]) && (sel === null || c.sel === undefined || !Number.isInteger(c.sel))) {
+      c.sel = c.attr[a];
+      delete c.attr[a];
+    } else if (Number.isInteger(sel)) {
+      c.attr[a] = sel;
+      c.sel = undefined;
+    } else if (Number.isInteger(c.attr[a])) {
+      c.sel = c.attr[a];
+      delete c.attr[a];
+    }
+    render();
+    const b = $('[data-aat="' + a + '"]');
+    if (b) b.focus();
+    return;
+  }
   if (t.dataset.page) return openPage(+t.dataset.page, t.dataset.bk);
   if (t.dataset.pv) {
     if (view && docs[view.book]) {
@@ -1770,6 +2130,22 @@ document.addEventListener("click", ev => {
       return;
     }
     if (a === "sheet") return officialSheet();
+    if (a === "fillNow" || a === "fillLater") {
+      d.aao.fill = a === "fillNow";
+      return render();
+    }
+    if (a === "showNeed" || a === "nextAnyway") {
+      $("#nextWarn").remove();
+      if (a === "nextAnyway") return go(STEPS[STEPS.findIndex(s => s[0] === step) + 1][0]);
+      const el = $("#view .need") || $("#view .follow input:placeholder-shown") || $("#status .alert");
+      if (el) {
+        el.scrollIntoView({block: "center"});
+        const f = el.matches("input") ? el : el.querySelector("button:not(:disabled),input");
+        if (f) f.focus();
+      }
+      return;
+    }
+    if (a === "selAll") return $("#codeBox").select();
     if (a === "record") return printRecord();
     if (a === "printSheet") return printSheet();
     if (a === "clearMoveA") {
@@ -1793,7 +2169,7 @@ document.addEventListener("click", ev => {
       setCamp(null);
       return render();
     }
-    const ch = sheetOut(derive()),
+    const ch = step === "aao" ? aaoSheet() : sheetOut(derive()),
       code = toCode(ch),
       name =
         (ch.name || "character")
@@ -1819,17 +2195,29 @@ document.addEventListener("click", ev => {
         .then(() => {
           $("#outMsg").textContent = "Code copied. Paste it into a message to yourself or the GM.";
         })
-        .catch(() =>
-          dlg(html`<h2>Character code<\/h2><p>Copy all of this:<\/p><textarea readonly style="min-height:160px">${code}<\/textarea>`)
-        );
+        .catch(() => {
+          // copying is blocked here (some browsers, or no https): the code comes up selected, with a file as the other way
+          dlg(html`<h2>Character code<\/h2><p>Copying is blocked here. The code is selected: copy it from your device's menu, or save it as a file.<\/p>
+            <textarea id="codeBox" readonly style="min-height:160px">${code}<\/textarea>
+            <div class="row"><button class="btn" data-act="selAll">Select all<\/button><button class="btn pri" data-act="file">Save file<\/button><\/div>`);
+          $("#codeBox").focus();
+          $("#codeBox").select();
+        });
     }
+    if (a === "send") return sendToTable(ch);
     if (a === "share") navigator.share({title: ch.name, text: code}).catch(() => {});
     return;
   }
   if (t.dataset.set) {
     const k = t.dataset.set,
       v = t.dataset.val;
-    if (["species.pick", "car.minors", "fin.plusA", "fin.plusD"].includes(k)) {
+    if (k.startsWith("aao.later.")) {
+      const n = +v;
+      setPath(k, getPath(k) === n ? 0 : n);
+    } else if (k === "aao.d1") {
+      d.aao.d1 = v;
+      if (d.aao.d2 === v) d.aao.d2 = "";
+    } else if (["species.pick", "car.minors", "fin.plusA", "fin.plusD", "aao.spPick"].includes(k)) {
       const l = getPath(k) || [];
       setPath(k, l.includes(v) ? l.filter(x => x !== v) : l.concat(v));
     } else if (k === "species.id") {
@@ -1873,6 +2261,11 @@ document.addEventListener("input", ev => {
         h.hidden = !$$('#spList .opt[data-era="' + h.dataset.erah + '"]').some(b => !b.hidden);
       });
     }
+    if (t.dataset.text === "aao.tq") {
+      const box = document.createElement("div");
+      box.innerHTML = aaoTalents(aaoDerive());
+      $("#aTalList").replaceWith(box.querySelector("#aTalList"));
+    }
     if (t.dataset.text === "fin.tq") {
       const r = derive();
       const box = document.createElement("div");
@@ -1886,6 +2279,7 @@ document.addEventListener("change", ev => {
   if (t.dataset.sel) {
     setPath(t.dataset.sel, t.value);
     if (t.dataset.sel === "env.other") d.env.attr = "";
+    if (t.dataset.sel === "aao.species") d.aao.spPick = [];
     if (/^ev\.\d\.id$/.test(t.dataset.sel)) {
       const i = +t.dataset.sel[3];
       d.ev[i] = {id: t.value};
@@ -1895,6 +2289,15 @@ document.addEventListener("change", ev => {
   if (t.dataset.spall) {
     d.species.all = t.checked;
     render();
+    return;
+  }
+  if (t.dataset.atal) {
+    const l = d.aao.talents || [],
+      n = t.dataset.atal;
+    d.aao.talents = t.checked ? l.concat(n).slice(0, CIP.talents) : l.filter(x => x !== n);
+    render();
+    const b = $('[data-atal="' + CSS.escape(n) + '"]');
+    if (b) b.focus();
     return;
   }
   if (t.dataset.tal) {
@@ -1919,6 +2322,8 @@ if (/^https?:$/.test(location.protocol))
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
       if (!j || !("campaign" in j)) return;
+      atTable = true;
+      if (["done", "aao"].includes(step)) render();
       if (j.campaign) setCamp(j.campaign, "table");
       else if (camp && camp.source === "table") setCamp(null);
       else return;

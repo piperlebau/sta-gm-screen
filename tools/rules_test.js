@@ -14,9 +14,9 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText});";
 vm.runInContext(
-  ["common.js", "rules.js", "lifepath.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
+  ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
 );
 const R = ctx;
@@ -548,6 +548,39 @@ check("talents: found in special rules or notes", R.hasTalent({special: [{name: 
   check("spaceframe: nothing goes above 12", i.ship.systems.computers === 12 && i.warn.some(w => /above 12/.test(w)), i.warn);
   const n = R.frameShip(SF, {frame: "nx", profile: "multirole", anySys: "structure", ptalent: "Rugged Design", record: "prototype", year: 2151});
   check("spaceframe: Polarized Hull Plating makes shields equal Structure; a Prototype gets 2 refits", n.ship.shieldsMax === 7 && n.due === 2 && n.ship.traits.includes("Prototype"));
+}
+
+// ---- Creation in Play (Core pp. 142 and 143)
+{
+  const LC = R.makeLifepath(grab("LP"), grab("SPECIES"), grab("TALENTS")),
+    SP = grab("SPECIES"),
+    human = SP.find(s => s.name === "Human"),
+    vulcan = SP.find(s => s.name === "Vulcan"),
+    ctx = sp => ({A: LC.A, D: LC.D, F: grab("LP").final, species: sp, spBonus: LC.spBonus, spAttrs: LC.spAttrs});
+  const base = {role: "science-officer", trait: "Starfleet Officer", attr: {control: 2, daring: 4, fitness: 3, insight: 1, presence: 5, reason: 0}, split: "53", d1: "science", d2: "medicine", value: "Knowledge is its own reward"};
+  let r = R.cipDerive(base, ctx(vulcan));
+  const tot = o => Object.values(o).reduce((s, n) => s + n, 0);
+  check("in play: ratings 10, 10, 9, 9, 8, 7 plus the species' three +1s make 56", r.ready && tot(r.at) === 56 && r.at.reason >= 10, r);
+  eq("in play: two departments at 5 and 3, the other four blank", [r.dp.science, r.dp.medicine, tot(r.dp)], [5, 3, 8]);
+  eq("in play: what stays open (p. 143)", r.open, {values: 3, focuses: 6, talents: 4, depts: [3, 2, 2, 1]});
+  eq("in play: open departments plus the two chosen make 16", tot(r.dp) + r.open.depts.reduce((s, n) => s + n, 0), 16);
+  r = R.cipDerive(Object.assign({}, base, {split: "44"}), ctx(vulcan));
+  eq("in play: or two 4s", [r.dp.science, r.dp.medicine], [4, 4]);
+  r = R.cipDerive(Object.assign({}, base, {attr: Object.assign({}, base.attr, {daring: 0})}), ctx(vulcan));
+  check("in play: a rating used twice isn't accepted", !r.ready && r.issues.some(x => /Place every attribute rating: 1 left/.test(x)), r.issues);
+  r = R.cipDerive(Object.assign({}, base, {d2: "science"}), ctx(vulcan));
+  check("in play: two different departments", r.issues.includes("Choose two departments."), r.issues);
+  r = R.cipDerive(base, ctx(human));
+  check("in play: a Human chooses their three attributes", r.issues.some(x => /Choose 3 more attributes for your species/.test(x)), r.issues);
+  r = R.cipDerive(Object.assign({}, base, {spPick: ["control", "daring", "reason"]}), ctx(human));
+  check("in play: then the Human is ready", r.ready && r.at.reason === 11 && r.at.control === 10, r.at);
+  const full = Object.assign({}, base, {fill: true, values: ["Duty first", "", "Curiosity"], focuses: ["Astrophysics", "Xenobiology"], talents: ["Untapped Potential"], later: {command: 3, conn: 2, engineering: 2, security: 1}});
+  r = R.cipDerive(full, ctx(vulcan));
+  eq("fill in now: what's filled and what stays open", [r.values.length, r.open, tot(r.dp)], [3, {values: 1, focuses: 4, talents: 3, depts: []}, 16]);
+  check("fill in now: the final limits apply (Untapped Potential caps departments at 4)", r.issues.some(x => /Departments go over the limit: 4/.test(x)), r.issues);
+  r = R.cipDerive(Object.assign({}, full, {talents: [], later: {command: 3, conn: 3}}), ctx(vulcan));
+  check("fill in now: each of 3, 2, 2 and 1 is used once", r.issues.some(x => /Each of 3, 2, 2 and 1/.test(x)) && r.dp.conn === 0, [r.issues, r.dp]);
+  eq("in play: the open slots in words", R.cipOpenText({values: 3, focuses: 6, talents: 4, depts: [3, 2, 2, 1]}), "3 values (each gives 1 Determination when named); 6 focuses; 4 talents; departments at 3, 2, 2, 1");
 }
 
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");

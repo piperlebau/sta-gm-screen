@@ -30,6 +30,15 @@ function cleanSheet(x) {
     if (k in x) extra[k] = str(x[k], 60);
   });
   if (Array.isArray(x.talents)) extra.special = talentSpecial(str(x.species, 60), x.talents, str(x.untapped, 12));
+  // Creation in Play: what is still open, to be named during play (Core p. 143); departments only from 3, 2, 2 and 1
+  if (x.open && typeof x.open === "object") {
+    const pool = CIP.later.slice(),
+      depts = (Array.isArray(x.open.depts) ? x.open.depts : []).map(n => parseInt(n, 10)).filter(n => {
+        const i = pool.indexOf(n);
+        return i >= 0 && pool.splice(i, 1);
+      });
+    extra.open = {values: int(x.open.values, 0, 3, 0), focuses: int(x.open.focuses, 0, 8, 0), talents: int(x.open.talents, 0, 4, 0), depts};
+  }
   return Object.assign(extra, {
     name: str(x.name, 60) || "Unnamed",
     species: str(x.species, 60),
@@ -95,9 +104,46 @@ function playerNewPc(a) {
 }
 function playerEditPc(a, c) {
   if (!c) return;
-  Object.assign(c, cleanSheet(a.sheet));
+  const s = cleanSheet(a.sheet);
+  delete s.open; // what is still open is kept here, and changes only through playerDefine
+  Object.assign(c, s);
   c.stress = Math.min(c.stress, c.stressMax || c.stress);
   addLog(c.name + " updated their character sheet.", c.sceneId);
+  save();
+  renderRoster();
+  renderScene();
+}
+// Creation in Play: the player names something left open, during play (Core p. 143). A value gives 1 Determination
+// straight away; a department takes one of the ratings still left (3, 2, 2, 1).
+function playerDefine(a, c) {
+  const o = c && c.open;
+  if (!o) return;
+  const what = String(a.what || ""),
+    text = String(a.text || "")
+      .trim()
+      .slice(0, what === "value" ? 160 : 60);
+  let said = "";
+  if (what === "value" && o.values > 0 && text) {
+    c.values = list(c.values).concat(text);
+    o.values--;
+    c.det = Math.min(3, (c.det || 0) + 1);
+    said = c.name + " names the value \u201c" + text + "\u201d and gains 1 Determination (Core p. 143).";
+  } else if (what === "focus" && o.focuses > 0 && text) {
+    c.focuses = list(c.focuses).concat(text);
+    o.focuses--;
+    said = c.name + " names a focus: " + text + ".";
+  } else if (what === "talent" && o.talents > 0 && text) {
+    const t = talentSpecial("", [text]);
+    c.special = list(c.special).concat(t);
+    o.talents--;
+    said = c.name + " takes the talent " + text + ".";
+  } else if (what === "dept" && DEPT.includes(a.dept) && !(c.departments || {})[a.dept] && o.depts.includes(+a.n)) {
+    c.departments[a.dept] = +a.n;
+    o.depts.splice(o.depts.indexOf(+a.n), 1);
+    said = c.name + " sets " + cap(a.dept) + " at " + a.n + ".";
+  } else return;
+  if (!o.values && !o.focuses && !o.talents && !o.depts.length) delete c.open;
+  addLog(said, c.sceneId);
   save();
   renderRoster();
   renderScene();
@@ -105,7 +151,7 @@ function playerEditPc(a, c) {
 function reqSummary(s) {
   return html`<p class="sub">${s.species ? html`${s.species}, ` : ""}${ATTR.map(k => cap(k) + " " + s.attributes[k]).join(", ")}</p>
     <p class="sub">${DEPT.map(k => cap(k) + " " + s.departments[k]).join(", ")}, Stress ${s.stressMax}</p>
-    ${s.focuses.length ? html`<p class="sub">Focuses: ${s.focuses.join(", ")}</p>` : ""}${s.values.length ? html`<p class="sub">Values: ${s.values.join("; ")}</p>` : ""}${s.traits.length ? html`<p class="sub">Traits: ${s.traits.join(", ")}</p>` : ""}${list(s.special).length ? html`<p class="sub">Talents and abilities: ${s.special.map(x => x.name).join(", ")}</p>` : ""}${s.role || s.rank ? html`<p class="sub">${[s.rank, s.role].filter(Boolean).join(", ")}</p>` : ""}`;
+    ${s.focuses.length ? html`<p class="sub">Focuses: ${s.focuses.join(", ")}</p>` : ""}${s.values.length ? html`<p class="sub">Values: ${s.values.join("; ")}</p>` : ""}${s.traits.length ? html`<p class="sub">Traits: ${s.traits.join(", ")}</p>` : ""}${list(s.special).length ? html`<p class="sub">Talents and abilities: ${s.special.map(x => x.name).join(", ")}</p>` : ""}${s.role || s.rank ? html`<p class="sub">${[s.rank, s.role].filter(Boolean).join(", ")}</p>` : ""}${s.open ? html`<p class="sub">Open for play: ${cipOpenText(s.open)}.</p>` : ""}`;
 }
 function renderReqs() {
   renderIncoming();

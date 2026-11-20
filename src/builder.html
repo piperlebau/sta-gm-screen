@@ -106,6 +106,43 @@ input[type=checkbox],label.chk input,.tal input{appearance:none;width:22px;heigh
 input[type=checkbox]:checked{background:var(--sky)}
 input[type=checkbox]:checked::after{content:"";width:10px;height:5px;border:solid #000;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
 input[type=checkbox]:disabled{opacity:.45;cursor:default}
+/* start page: two ways in (D7) */
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.way{min-height:150px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.way b{font:600 24px var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--apricot)}
+.way+.way b{color:var(--sky)}
+.tag{background:var(--apricot);color:#000;border-radius:12px;padding:1px 10px;font:600 13px var(--head);letter-spacing:.05em;text-transform:uppercase}
+/* All at once: numbered sections, ratings to place, totals pinned */
+.aSec{margin:16px 0;padding:0 0 4px 14px;border-left:4px solid var(--line)}
+.aSec.ok2{border-left-color:var(--lilac)}
+.aSec h3{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.aNum{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:16px;background:var(--cell);color:var(--ink);font:600 18px var(--head)}
+.aSec.ok2 .aNum{background:var(--lilac);color:#000}
+.rates{flex-wrap:nowrap;gap:6px}
+.rates .pick{flex:1;min-width:0;max-width:72px;min-height:48px;padding:0;font:600 22px var(--head)}
+.rates .pick:disabled{opacity:.25;text-decoration:line-through}
+.aAttrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.aAt{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 12px;border:2px dashed var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:500 17px var(--head);letter-spacing:.03em;text-transform:uppercase}
+.aAt.set{border-style:solid;border-color:var(--sky)}
+.aAt b{font:600 24px var(--head)}.aAt small{font-size:15px;color:var(--apricot)}
+.aTot{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:2;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:10px 0;padding:10px 14px;border-radius:4px 24px 24px 4px;background:var(--band);font-size:15px}
+.aTot b{font:600 20px var(--head);color:var(--sky)}
+.aTot .todo,.aTot .ready{margin-left:auto;border-radius:12px;padding:2px 12px;font:600 15px var(--head);letter-spacing:.05em;text-transform:uppercase}
+.aTot .todo{background:var(--apricot);color:#000}.aTot .ready{background:var(--lilac);color:#000}
+.later .row{margin-bottom:6px}.later p{margin:8px 0 4px}
+h4{margin:16px 0 4px;font:600 18px var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+/* Lifepath: the pick opens in place, the rest fold away (D5) */
+.picked{margin:10px 0;padding:0 0 6px 12px;border-left:4px solid var(--apricot)}
+.picked>.opt{width:100%}
+.followHead{margin:8px 0 0;font:600 16px var(--head);letter-spacing:.05em;text-transform:uppercase;color:var(--apricot)}
+.others{margin:10px 0}
+.others>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--sky);font:600 17px var(--head);letter-spacing:.04em;text-transform:uppercase}
+.row.need{outline:2px dashed var(--apricot);outline-offset:4px;border-radius:6px}
+.steps .todo{display:block;font-size:11px;letter-spacing:.04em;line-height:1}
+#nextWarn{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:6;max-width:760px;margin:0 auto;box-shadow:0 6px 20px #000}
+#nextWarn .row{margin:8px 0 0}
+#outMsg .btn{margin-left:8px;display:inline-flex;align-items:center;text-decoration:none}
+@media (max-width:600px){.ways{grid-template-columns:1fr}.way{min-height:0}.aAttrs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* wide screens: the character so far stays beside the step instead of under it */
 @media (min-width:1100px){
  main{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}

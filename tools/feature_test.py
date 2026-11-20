@@ -730,7 +730,7 @@ async def main():
             # players make and edit their own characters
             pl2 = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); pl2.set_default_timeout(8000); pl2.on("pageerror", lambda e: errs.append("PL2 " + str(e)))
             await pl2.goto("http://" + srv.ip + ":" + srv.port + "/"); await pl2.wait_for_timeout(1000)
-            await pl2.click("[data-new]"); await pl2.fill("#sName", "Ensign Vel"); await pl2.fill("#sSpecies", "Vulcan"); await pl2.fill("#sa-reason", "12"); await pl2.fill("#sa-fitness", "99"); await pl2.fill("#sd-science", "4"); await pl2.fill("#sFoc", "Astrophysics, Botany"); await pl2.fill("#sVal", "Logic first\nNever leave a crewmate")
+            await pl2.evaluate("sheetForm(null)"); await pl2.fill("#sName", "Ensign Vel"); await pl2.fill("#sSpecies", "Vulcan"); await pl2.fill("#sa-reason", "12"); await pl2.fill("#sa-fitness", "99"); await pl2.fill("#sd-science", "4"); await pl2.fill("#sFoc", "Astrophysics, Botany"); await pl2.fill("#sVal", "Logic first\nNever leave a crewmate")
             await pl2.click('[data-sheet="new"]'); await gm.wait_for_timeout(900)
             check("new character waits on the player's screen", "waiting for the GM" in await pl2.inner_text("#me"))
             check("GM sees a request, nothing added yet", await gm.is_visible('#inList [data-rq="ok"]') and await gm.evaluate("!state.chars.some(c => c.name === 'Ensign Vel')"))
@@ -740,9 +740,9 @@ async def main():
             check("approved character is in the GM roster", await gm.locator('#roster2 .card:has-text("Ensign Vel")').count() == 1 and not await gm.is_visible('#inList [data-rq="ok"]'))
             await pl2.click('[data-pa="edit"]'); await pl2.fill("#sName", "Lt. Vel"); await pl2.fill("#sd-science", "5"); await pl2.click('[data-sheet="edit"]'); await gm.wait_for_timeout(900)
             check("player edit reaches the GM", await gm.evaluate("(state.chars.find(c => c.name === 'Lt. Vel') || {departments: {}}).departments.science") == 5)
-            await pl2.click('[data-pa="switch"]'); await pl2.click("[data-new]"); await pl2.fill("#sName", "Reject Me"); await pl2.click('[data-sheet="new"]'); await gm.wait_for_timeout(900)
+            await pl2.click('[data-pa="switch"]'); await pl2.evaluate("sheetForm(null)"); await pl2.fill("#sName", "Reject Me"); await pl2.click('[data-sheet="new"]'); await gm.wait_for_timeout(900)
             await gm.click("#needBtn"); await gm.click('#inList [data-rq="no"]'); await pl2.wait_for_timeout(900)
-            check("declined player is told and can try again", "did not add Reject Me" in await pl2.inner_text("#pConn") and await pl2.locator("[data-new]").count() == 1 and await gm.evaluate("!state.chars.some(c => c.name === 'Reject Me')"))
+            check("declined player is told and can try again", "did not add Reject Me" in await pl2.inner_text("#pConn") and await pl2.locator('a[href="builder.html"]').count() == 1 and await gm.evaluate("!state.chars.some(c => c.name === 'Reject Me')"))
             await pl2.screenshot(path="/tmp/feature_player2.png", full_page=True)
             # campaign settings: the builder at the table picks them up; arriving characters are checked against them
             await gm.click("#campBtn"); await gm.fill("#cpYear", "2370"); await gm.select_option("#cpScope", "tng"); await gm.click("#dlgOk"); await gm.wait_for_timeout(900)

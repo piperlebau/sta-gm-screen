@@ -70,6 +70,7 @@ function applyAction(a) {
     state.threat += n(a.addT);
     if (a.po && c) c.det = Math.max(0, c.det - 1);
   } else if (a.t === "bank") state.momentum = Math.min(6, state.momentum + n(a.n));
+  else if (a.t === "define") playerDefine(a, c);
   else if (a.t === "comp") {
     state.threat += n(a.n);
     incomingCompTraded(c, n(a.n));

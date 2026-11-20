@@ -156,7 +156,8 @@ function draw() {
     grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`;
   if (!c) {
     $("#me").innerHTML =
-      html`${pub.pcs.length ? html`<div class="empty">Which character is yours?</div><div class="cardBtns" style="padding:0 14px 14px">${pub.pcs.map(p => html`<button class="btn" data-me="${p.id}">${p.name}</button>`)}</div>` : html`<div class="empty">No player characters yet. Pick yours when the GM adds it, or make one.</div>`}${pending ? html`<p class="sub" style="padding:0 14px" aria-live="polite">${pending} is waiting for the GM to approve it.</p>` : html`<div class="cardBtns" style="padding:0 14px 14px"><button class="btn pri" data-load="1">Load my character</button><a class="btn" href="builder.html" style="display:inline-flex;align-items:center;text-decoration:none">Build with the Lifepath</a><button class="btn" data-new="1">Quick character</button></div>`}`;
+      html`${pub.pcs.length ? html`<div class="empty">Which character is yours?</div><div class="cardBtns" style="padding:0 14px 14px">${pub.pcs.map(p => html`<button class="btn" data-me="${p.id}">${p.name}</button>`)}</div>` : html`<div class="empty">No player characters yet. Pick yours when the GM adds it, or make one.</div>`}${pending ? html`<p class="sub" style="padding:0 14px" aria-live="polite">${pending} is waiting for the GM to approve it.</p>` : html`<div class="cardBtns" style="padding:0 14px 14px"><a class="btn pri" href="builder.html" style="display:inline-flex;align-items:center;text-decoration:none">Make a character</a><button class="btn" data-load="1">Load my character</button></div>
+      <p class="sub" style="padding:0 14px 14px">Make a character opens the builder: All at once takes about five minutes, or follow the Lifepath for a backstory.</p>`}`;
     return;
   }
   const fat = isFatigued(c),
@@ -170,7 +171,7 @@ function draw() {
     ${c.protection ? html`<span class="sub">Protection ${c.protection}</span>` : ""}</div>
     ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}
     <div class="chips">${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad">Dying</span>` : ""}${fat ? html`<button type="button" class="chip bad" data-pa="shut">Fatigued: ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${list(c.injuries).map(j => html`<span class="chip bad">${j.name} (${j.type} ${j.sev})</span>`)}
-    </div>${conditionHtml(c)}<div class="cardBtns"><button class="btn pri" data-pa="roll"${out}>Roll</button><button class="btn" data-pa="attack"${out}>Attack</button>
+    </div>${conditionHtml(c)}${openHtml(c)}<div class="cardBtns"><button class="btn pri" data-pa="roll"${out}>Roll</button><button class="btn" data-pa="attack"${out}>Attack</button>
     <button class="btn" data-pa="edit">Edit my character</button></div>
     <p class="hint">You can change your own Stress and Determination with the buttons, roll, and edit your sheet. The GM sees every change. Momentum and Threat are shared: tap their names to see what they do.</p>
     ${sheetViewHtml(c, {top: false})}</div>${shipHtml(pub.ship)}<details class="pStation">
@@ -206,6 +207,8 @@ $("#me").addEventListener("click", ev => {
   }
   if (ev.target.closest("[data-new]")) return sheetForm(null);
   if (ev.target.closest("[data-load]")) return loadDlg();
+  const df = ev.target.closest("[data-def]");
+  if (df && pub && pub.me) return defineDlg(df.dataset.def);
   const b = ev.target.closest("[data-pa]");
   if (!b || !pub || !pub.me) return;
   const a = b.dataset.pa;
@@ -220,6 +223,55 @@ $("#me").addEventListener("click", ev => {
     connect();
   } else if (a === "roll") openRoll();
   else send({t: a.slice(0, -1), d: a.endsWith("+") ? 1 : -1});
+});
+// ---- Creation in Play: what this character still has open, named when it first matters (Core p. 143)
+function openHtml(c) {
+  const o = c.open;
+  if (!o) return "";
+  const b = (what, label, n) => (n ? html`<button type="button" class="btn" data-def="${what}">${label}</button>` : "");
+  return html`<div class="openBox"><p><b>Open for play:</b> ${cipOpenText(o)}.</p><p class="sub">Name one when it first matters, even in the middle of a roll.</p>
+    <div class="cardBtns">${b("value", "Name a value", o.values)}${b("focus", "Name a focus", o.focuses)}${b("talent", "Take a talent", o.talents)}${b("dept", "Set a department", o.depts.length)}</div></div>`;
+}
+function defineDlg(what) {
+  const c = pub.me,
+    o = c.open || {},
+    tal = DATA.filter(e => e.section === "talents").map(e => e.title).sort();
+  const body = {
+    value: html`<label for="defText">The value</label><input id="defText" maxlength="160" placeholder="I never leave anyone behind">
+      <p class="sub">A belief that fits what your character is doing right now. You gain 1 Determination, and can use it with this value straight away. Core p. 143.</p>`,
+    focus: html`<label for="defText">The focus</label><input id="defText" maxlength="60" placeholder="Astrophysics">
+      <p class="sub">A specialty that fits the task in front of you; the task then uses it. Core p. 143.</p>`,
+    talent: html`<label for="defText">The talent</label><input id="defText" list="defTal" maxlength="60"><datalist id="defTal">${tal.map(t => html`<option value="${t}">`)}</datalist>
+      <p class="sub">You must meet its requirements, and it doesn't change what has already happened. Core p. 143.</p>`,
+    dept: html`<div class="pickL">Department</div><div class="pick" role="group">${DEPT.filter(k => !(c.departments || {})[k]).map(k => html`<button type="button" class="pickB" data-dk="${k}" aria-pressed="false"><span>${cap(k)}</span><b>–</b></button>`)}</div>
+      <div class="pickL">Rating, from what's left</div><div class="pick" role="group">${[...new Set(o.depts || [])].map(n => html`<button type="button" class="pickB" data-dn="${raw(n)}" aria-pressed="false"><span>Rating</span><b>${raw(n)}</b></button>`)}</div>
+      <p class="sub">Choose it when a task calls for it; the task then uses the new rating. Core p. 143.</p>`
+  }[what];
+  openDlg({value: "Name a value", focus: "Name a focus", talent: "Take a talent", dept: "Set a department"}[what],
+    html`${body}<p id="defMsg" class="alert" hidden></p><div class="trkBtns"><button type="button" class="btn pri" data-defgo="${what}">Save</button></div>`);
+  const t = $("#defText");
+  if (t) t.focus();
+}
+onDlg("dk", b => {
+  document.querySelectorAll("[data-dk]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+});
+onDlg("dn", b => {
+  document.querySelectorAll("[data-dn]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+});
+onDlg("defgo", async b => {
+  const what = b.dataset.defgo,
+    m = $("#defMsg"),
+    k = $('[data-dk][aria-pressed="true"]'),
+    n = $('[data-dn][aria-pressed="true"]'),
+    text = $("#defText") ? $("#defText").value.trim() : "";
+  if (what === "dept" ? !k || !n : !text) {
+    m.textContent = what === "dept" ? "Choose a department and a rating." : "Write it in first.";
+    m.hidden = false;
+    return;
+  }
+  b.disabled = true;
+  if (await send({t: "define", what, text, dept: k && k.dataset.dk, n: n && +n.dataset.dn})) $("#dlg").close();
+  else b.disabled = false;
 });
 function openDlg(title, body) {
   $("#dlgTitle").textContent = title;
