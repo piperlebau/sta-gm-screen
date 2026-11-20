@@ -182,11 +182,44 @@ async def d2(b):
         await pg.click("#modeSeg [data-mode=learn]"); await pg.wait_for_timeout(200)
         check("Learn puts every part back", await pg.evaluate("!!$('#sceneMain #traits') && !!$('#sceneMain #turns') && !!$('#sceneSide #roster2') && !!$('#side #incoming') && !!$('#sceneMain #tracks') && $('#board').hidden"))
         check("no page errors (D2)", not errs, errs[:2])
+async def d6(b):
+    pg, errs = await fresh(b)
+    await pg.evaluate(SETUP)
+    await pg.evaluate("(() => { const c = state.chars[0]; c.defeated = true; c.injuries.push({name: 'Wound', type: 'Deadly', sev: 3}); state.momentum = 3; const k = state.chars[2]; k.kind = 'notable'; k.pthreatMax = 2; k.pthreat = 0; save(); pools(); renderRoster(); renderScene(); })()")
+    check("Add scene says what it is for", await pg.inner_text("#addScene") == "Add a scene alongside")
+    await pg.click("#newScene"); body = await pg.inner_text("#dlgBody")
+    check("End scene explains what happens first", await pg.inner_text("#newScene") == "End scene" and "Momentum drops by 1 (3 to 2)" in body and "Personal Threat refills" in body, [await pg.inner_text("#newScene"), body[:300]])
+    check("it warns about anyone Dying", "T'Lir is Dying" in body and "Core p. 292). Treat" in body)
+    await pg.click("#dlgCancel"); check("Not yet changes nothing", await pg.evaluate("state.momentum") == 3)
+    await pg.click("#newScene"); await pg.click('[data-end="here"]'); await pg.wait_for_timeout(100)
+    st = await pg.evaluate("[state.momentum, cur().round, state.chars[2].pthreat === state.chars[2].pthreatMax, state.chars[1].acted, isDying(state.chars[0]), state.log.some(x => /was Dying when the scene ended/.test(x.text))]")
+    check("same place: Momentum -1, round 1, Personal Threat refilled, turns reset; Dying only flagged and logged", st == [2, 1, True, False, True, True], st)
+    await pg.click("#newScene"); await pg.click('[data-end="new"]'); await pg.click('[data-end="go"]')
+    check("somewhere new needs a name", await pg.evaluate("document.querySelector('#dlg').open") and await pg.evaluate("state.scenes.length") == 1)
+    await pg.fill("#endName", "Engineering"); await pg.click('[data-end="go"]'); await pg.wait_for_timeout(100)
+    st = await pg.evaluate("[state.scenes.length, state.active, cur().name, state.chars.filter(c => c.sceneId === cur().id).map(c => c.name).sort().join(), state.scenes[0].traits.length]")
+    check("somewhere new: a new scene with the crew brought over; the old one keeps its NPCs and traits", st == [2, 1, "Engineering", "Okafor,T'Lir", 1], st)
+    # Guide: the First session walkthrough, Show me, plain meanings
+    pg, errs2 = await fresh(b); errs += errs2
+    check("no walkthrough or meanings in Learn", not await pg.is_visible("#walk") and not await pg.is_visible("#poolMean"))
+    await pg.click("#modeSeg [data-mode=guide]"); await pg.wait_for_timeout(200)
+    check("Guide shows the First session walkthrough and plain meanings", await pg.is_visible("#walk") and await pg.is_visible("#poolMean") and "Players make characters" in await pg.inner_text("#walkList"))
+    await pg.evaluate(SETUP); await pg.wait_for_timeout(100)
+    check("steps tick themselves off from the campaign", await pg.evaluate("document.querySelectorAll('#walkList .wStep.done').length") >= 2)
+    check("Stress and Determination meanings on the cards in Guide", await pg.is_visible('#roster .card[data-id="pc1"] .cmean'))
+    await pg.click('#walkList .wStep.now [data-walk="show"]'); await pg.wait_for_timeout(100)
+    check("Show me rings the control and says what to do", await pg.evaluate("document.querySelectorAll('.showMe').length") == 1 and await pg.is_visible("#showNote"))
+    await pg.click("#walkList .wStep.now .wTitle")
+    check("the next tap clears it", await pg.evaluate("document.querySelectorAll('.showMe').length") == 0)
+    await pg.click('#walkList .wStep.now [data-walk="do"]'); await pg.wait_for_timeout(100)
+    check("Set starting Threat: 2 per player character", await pg.evaluate("state.threat") == 4)
+    await pg.click("#walkHide"); check("Hide the walkthrough", not await pg.is_visible("#walk"))
+    check("no page errors (D6)", not errs, errs[:2])
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-        for name, fn in [("d4", d4), ("d1", d1), ("d2", d2)]:
+        for name, fn in [("d4", d4), ("d1", d1), ("d2", d2), ("d6", d6)]:
             if not only or name in only: await fn(b)
         await b.close()
     print("BATCH2 OK" if not fails else "BATCH2 FAILED: " + ", ".join(fails)); sys.exit(1 if fails else 0)

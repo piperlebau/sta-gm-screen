@@ -40,6 +40,7 @@ function applyMode() {
   if (m !== "play") document.body.classList.remove("rulesOpen");
   boardLayout(m === "play");
   renderIncoming();
+  renderWalk();
   // in Learn and Guide the same block jumps down to the scene
   if ($("#rail .boardNav")) $("#rail .boardNav").textContent = m === "play" ? "Scene board" : "Scene";
   document.querySelectorAll("#modeSeg [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
@@ -475,6 +476,7 @@ function playerDet(a, c) {
     renderInit();
     renderSpend();
     renderHits();
+    renderWalk();
     if (document.querySelector("#modeSeg [aria-pressed=true]") !== document.querySelector('#modeSeg [data-mode="' + modeNow() + '"]'))
       applyMode();
     sessionClock();

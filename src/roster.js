@@ -103,7 +103,7 @@ function cardHtml(c) {
     out = c.defeated ? "Defeated: no actions for the rest of the scene" : "";
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${c.protection ? ", Protection " + c.protection : ""}</span></div>
-    ${usesStress(c) ? stepper("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? stepper("Determination", c.det, 3, "det") : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
+    ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
     <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}) ×</button>`)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out} (Core p. 292).</p>` : ""}<div class="cardBtns">${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call"${out ? raw(" disabled") : ""}>Ask to roll</button>` : ""}
@@ -678,7 +678,7 @@ function renderTabs() {
   $("#sceneTabs").innerHTML = html`${state.scenes.map((x, i) => {
     const n = state.chars.filter(c => c.sceneId === x.id).length;
     return html`<button class="tab" role="tab" aria-selected="${String(i === state.active)}" data-i="${i}">${sceneLabel(x, i)} <span class="sub">${n}${n === 1 ? " character" : " characters"}, round ${x.round}</span></button>`;
-  })}<button class="btn" id="addScene">Add scene</button>
+  })}<button class="btn" id="addScene" title="A second scene running at the same time, such as an away team while others stay on the bridge">Add a scene alongside</button>
     ${state.scenes.length > 1 ? html`<button class="btn" id="delScene">Remove this scene</button>` : ""}`;
 }
 function switchScene(i) {
@@ -799,34 +799,80 @@ $("#nextRound").onclick = () => {
   renderRoster();
   renderScene();
 };
-$("#newScene").onclick = () => {
-  const had = state.momentum > 0;
-  state.momentum = Math.max(0, state.momentum - 1);
-  const ships = state.chars.some(c => c.sceneId === cur().id && isShip(c));
-  state.chars.forEach(c => {
-    if (c.sceneId === cur().id) {
-      c.acted = false;
-      c.avoided = false;
-      c.pthreat = c.pthreatMax || 0;
-      if (isShip(c)) {
-        c.shields = c.shieldsMax;
-        c.persist = [];
-        c.sysUsed = {};
-      }
+// End scene (D6): says what happens before it happens, flags anyone Dying (it doesn't kill them), then asks where the
+// story goes: the next scene here, or a new scene with the crew brought over (this one stays as it was left)
+$("#newScene").onclick = () => endSceneDlg();
+function endSceneDlg() {
+  const sc = cur(),
+    here = state.chars.filter(c => c.sceneId === sc.id),
+    m = state.momentum,
+    dying = here.filter(isDying);
+  openDlg(
+    "End this scene",
+    html`<p>When it ends:</p><ul class="endList">
+      <li>${m ? html`Momentum drops by 1 (${raw(m)} to ${raw(m - 1)}).` : "Momentum is already 0, so it stays there."} Core p. 261.</li>
+      <li>Turns and rounds start again.${here.some(c => usesThreat(c)) ? " NPCs' Personal Threat refills (p. 346)." : ""}</li>
+      ${here.some(c => isShip(c)) ? html`<li>Ships' shields come back to full (p. 309).</li>` : ""}
+      <li>Traits: you choose which to keep.</li></ul>
+      ${dying.map(c => html`<p class="alert endDying"><b>${c.name} is Dying.</b> Without medical attention they die when the scene ends (Core p. 292).
+        ${" "}Treat them first, or end it anyway: their card stays marked so you can decide what happened.</p>`)}
+      <p>Then where does the story go?</p><div class="endPick">
+      <button type="button" class="btn" data-end="here"><b>Next scene, same place</b><span>Everyone stays. Remove the traits that no longer apply.</span></button>
+      <button type="button" class="btn" data-end="new"><b>Next scene, somewhere new</b><span>Opens a new scene and brings the crew over. This one stays as you left it.</span></button></div>
+      <div id="endNew" hidden><label for="endName">Where are we now?</label><input id="endName" type="text" maxlength="60" placeholder="Engineering, deck 12">
+      <div class="trkBtns"><button type="button" class="btn pri" data-end="go">Start the new scene</button></div></div>`
+  );
+  $("#dlgCancel").textContent = "Not yet";
+}
+onDlg("end", b => {
+  const k = b.dataset.end;
+  if (k === "new") {
+    $("#endNew").hidden = false;
+    return $("#endName").focus();
+  }
+  if (k === "go" && !$("#endName").value.trim()) return $("#endName").focus();
+  endScene(k === "go" ? $("#endName").value.trim() : "");
+  closeDlg();
+});
+function endScene(newName) {
+  const sc = cur(),
+    had = state.momentum,
+    here = state.chars.filter(c => c.sceneId === sc.id),
+    ships = here.some(isShip);
+  state.momentum = Math.max(0, had - 1); // Core p. 261
+  for (const c of here) {
+    c.acted = false;
+    c.turns = 0;
+    c.avoided = false;
+    c.pthreat = c.pthreatMax || 0; // p. 346
+    if (isShip(c)) {
+      c.shields = c.shieldsMax; // p. 309
+      c.persist = [];
+      c.sysUsed = {};
     }
-  });
-  cur().round = 1;
-  cur().note =
-    "New scene: " +
-    (had ? "Momentum reduced by 1, " : "") +
-    "turns reset, Personal Threat refilled" +
-    (ships ? ", ship shields back to full" : "") +
-    ". Remove traits that no longer apply.";
+    if (isDying(c)) addLog(c.name + " was Dying when the scene ended (Core p. 292).", sc.id);
+  }
+  sc.round = 1;
+  sc.init = null;
+  sc.keptBy = null;
+  const what =
+    (had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled" + (ships ? ", ship shields back to full" : "");
+  addLog("Scene ended: " + what + ".", sc.id);
+  state.guideDone = Object.assign({}, state.guideDone, {ended: true});
+  if (newName) {
+    const ns = newScene(newName.slice(0, 60));
+    state.scenes.push(ns);
+    for (const c of here) if (isCrew(c) || (isShip(c) && c.side !== "gm")) c.sceneId = ns.id;
+    ns.note = "New scene. The crew came over from " + sceneLabel(sc, state.scenes.indexOf(sc)) + ", which stays as you left it.";
+    pools();
+    return switchScene(state.scenes.length - 1);
+  }
+  sc.note = "Next scene: " + what + ". Remove traits that no longer apply.";
   save();
   pools();
   renderRoster();
   renderScene();
-};
+}
 $("#toggleScene").onclick = () => {
   state.collapsed = !state.collapsed;
   save();

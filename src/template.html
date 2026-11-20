@@ -420,6 +420,37 @@ body.play #sceneName{width:210px}
  body.play #roster2 .card:not(.away){grid-template-columns:140px minmax(0,1fr) auto}
  body.play #roster2 .card>.cardBtns{max-width:200px}
 }
+/* Guide (D6): plain meanings, the First session walkthrough, Show me, End scene */
+.gmean{display:none}
+body.guide .gmean{display:flex}
+#poolMean{flex:1 1 100%;gap:12px;margin:0}
+#poolMean p{flex:1;margin:0;padding:6px 12px;border-left:4px solid var(--sky);background:#141C2E;font-size:14px}
+#poolMean p+p{border-left-color:var(--apricot)}
+#poolMean b,.cmean b{font:500 16px var(--head);letter-spacing:.03em;margin-right:6px}
+.cmean{display:none;margin:0;font-size:13px;color:var(--dim)}
+body.guide .cmean{display:block}
+#side #walk{flex:0 1 auto;max-height:60%}
+#side #walk[hidden]{display:none}
+#walk .pbody{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.wStep{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:6px 8px;border-radius:0 10px 10px 0;background:#141C2E}
+.wStep.now{outline:2px solid var(--apricot);outline-offset:-2px}
+.wStep p{margin:0 0 4px}
+.wNum{display:grid;place-items:center;height:34px;background:#1A2236;color:var(--ink);font:600 18px var(--head)}
+.wStep.done .wNum{background:var(--lilac);color:#000}
+.wStep.done{padding:4px 8px}.wStep.done .wTitle{color:var(--dim)}
+.wTitle{font:500 17px var(--head);letter-spacing:.02em}
+#walkHide{align-self:flex-start;margin:6px 2px}
+.showMe{outline:3px solid var(--apricot)!important;outline-offset:3px;box-shadow:0 0 0 8px rgba(242,166,90,.25)!important}
+#showNote{position:fixed;z-index:20;max-width:320px;padding:10px 14px;border-radius:0 14px 14px 14px;background:var(--apricot);color:#000;font-size:14px;box-shadow:0 6px 18px #000}
+.endList{margin:4px 0 10px;padding-left:20px}
+.endPick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.endPick .btn{height:auto;min-height:72px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border-radius:0 12px 12px 0;border-left:4px solid var(--sky);text-align:left}
+.endPick .btn+.btn{border-left-color:var(--lilac)}
+.endPick .btn b{font:500 18px var(--head);letter-spacing:.02em}
+.endPick .btn{white-space:normal;min-width:0}
+.endPick .btn span{font:400 13px/1.35 'Public Sans',sans-serif;color:var(--dim);letter-spacing:0;text-transform:none}
+.endDying{margin:6px 0}
+@media (max-width:760px){.endPick{grid-template-columns:1fr}#poolMean{flex-direction:column;gap:4px}}
 /* the rules drawer */
 body.play.rulesOpen #mid{display:grid;grid-template-columns:minmax(0,1fr)!important;position:absolute;z-index:6;top:var(--topH,120px);left:26px;right:0;bottom:10px;height:auto!important;margin:0;padding:10px;background:#000;border:2px solid var(--sky);border-radius:0 0 0 24px}
 body.play.rulesOpen #content{display:flex;flex-direction:column;gap:10px}
@@ -528,6 +559,8 @@ input[type=checkbox][hidden]{display:none}
 <div class="pool"><button type="button" class="plbl" id="tInfo" aria-label="Threat: what it is and how to spend it">Threat</button><span id="threatN" aria-live="polite">0</span><button class="rnd" id="tDown" aria-label="Spend 1 Threat">−</button><button class="rnd" id="tUp" aria-label="Add 1 Threat">+</button></div>
 <button class="btn pri" id="rollBtn">Roll</button>
 <button type="button" class="btn needBtn" id="needBtn" hidden><b id="needN">0</b> need you</button>
+<div class="gmean" id="poolMean"><p><b>Momentum</b> The crew's shared extra successes, up to 6. Players spend it to do more.</p>
+<p><b>Threat</b> Your pool for making trouble: NPC extras, complications, reinforcements.</p></div>
 </div>
 </div>
 <div id="mid">
@@ -535,6 +568,8 @@ input[type=checkbox][hidden]{display:none}
 <!--SIDE--><div id="side">
 <section class="panel" id="incoming" hidden aria-labelledby="inHead"><h2 class="strip c3" id="inHead"><span>Incoming</span><span class="inCount" id="inCount" hidden></span></h2>
 <div class="pbody" id="inList"></div><p class="sr" id="inLive" aria-live="polite"></p></section>
+<section class="panel" id="walk" hidden aria-labelledby="walkHead"><h2 class="strip c0" id="walkHead">First session, step by step</h2>
+<div class="pbody"><div id="walkList"></div><button type="button" class="lnk" id="walkHide">Hide the walkthrough</button></div></section>
 <button class="fold sideFold" id="foldSide" aria-expanded="true" aria-controls="rosterPanel notesPanel">Roster and notes</button>
 <section class="panel" id="rosterPanel"><h2 class="strip c2"><button class="fold" id="foldRoster" aria-expanded="true" aria-controls="roster">Roster</button><button class="stripBtn" id="addChar">Add</button></h2><div class="pbody" id="roster"></div></section>
 <section class="panel" id="notesPanel"><h2 class="strip c1"><button class="fold" id="foldNotes" aria-expanded="true" aria-controls="notesBody">Notes</button></h2><div class="pbody" id="notesBody"><label for="noteScene" id="noteSceneL" class="sub">This scene</label><textarea id="noteScene" placeholder="Clues, names, what happened here"></textarea><label for="noteAll" class="sub">Whole campaign</label><textarea id="noteAll" placeholder="Plot threads, promises, things to remember"></textarea></div></section>
@@ -548,7 +583,7 @@ input[type=checkbox][hidden]{display:none}
 <h2 class="strip c0"><button class="fold" id="toggleScene" aria-expanded="true" aria-controls="sceneBody">Scene</button></h2>
 <div id="sceneBody">
 <div id="sceneTabs" role="tablist" aria-label="Scenes"></div>
-<div id="sceneHead"><label class="sr" for="sceneName">Scene name</label><input id="sceneName" type="text" placeholder="Where are we?"><b id="roundN"></b><button class="btn" id="nextRound">Next round</button><button class="btn" id="newScene">New scene</button><span class="sub" id="sceneNote" aria-live="polite"></span></div>
+<div id="sceneHead"><label class="sr" for="sceneName">Scene name</label><input id="sceneName" type="text" placeholder="Where are we?"><b id="roundN"></b><button class="btn" id="nextRound">Next round</button><button class="btn" id="newScene">End scene</button><span class="sub" id="sceneNote" aria-live="polite"></span></div>
 <div id="sceneGrid">
 <div id="sceneMain">
 <div class="srow"><span class="rl">Traits</span><div id="traits"></div><form id="traitForm"><label class="sr" for="traitIn">New trait</label><input id="traitIn" type="text" placeholder="Add a trait"><button class="btn">Add</button></form></div>

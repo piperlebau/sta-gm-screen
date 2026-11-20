@@ -87,3 +87,135 @@ function guideTrack(t) {
     "Core pp. 271 to 272."
   );
 }
+
+// ---- First session walkthrough (D6): shown while Guide is on, until every step is done. Each step has a button that
+// does it, and Show me points at the control. Steps tick themselves off from what is in the campaign.
+function walkSteps() {
+  const pcs = state.chars.filter(c => c.kind === "pc"),
+    sc = cur(),
+    n = startingThreat(pcs.filter(c => c.sceneId === sc.id).length || pcs.length),
+    gd = state.guideDone || {};
+  return [
+    local && {
+      id: "join",
+      title: "Let the players join",
+      text: "Show the join code. Each player scans it with their phone.",
+      done: !!(local.players || pcs.length || gd.join),
+      act: ["Show the join code", () => ((gd.join = true), $("#joinBtn").click())],
+      show: "#joinBtn"
+    },
+    {
+      id: "pcs",
+      title: "Players make characters",
+      text: local ? "They build one on their phone and send it; it arrives in Incoming for you to add." : "Add each player's character to the roster.",
+      done: pcs.length > 0,
+      act: ["Add a character yourself", () => $("#addChar").click()],
+      show: local ? "#needBtn" : "#addChar"
+    },
+    {
+      id: "threat",
+      title: "Set starting Threat",
+      text: "2 for each player character" + (pcs.length ? ": " + n + " for this table" : "") + ". Core p. 264.",
+      done: state.threat > 0 || !!gd.threat,
+      act: pcs.length ? ["Set Threat to " + n, () => ((state.threat = n), (gd.threat = true), pools())] : null,
+      show: "#tInfo"
+    },
+    {
+      id: "scene",
+      title: "Name the scene, add a trait",
+      text: 'Where are we, and what is in the way? "Darkness" makes seeing harder.',
+      done: !!(sc.name && sc.traits.length),
+      act: ["Go to the scene", () => $("#sceneName").focus()],
+      show: "#sceneName"
+    },
+    {
+      id: "roll",
+      title: "Ask for a roll",
+      text: local ? "Tap Ask to roll on a character's card: their phone fills itself in." : "Tap Roll and pick who is rolling.",
+      done: (state.log || []).some(x => / rolled /.test(x.text)) || !!gd.roll,
+      act: ["Roll", () => ((gd.roll = true), $("#rollBtn").click())],
+      show: local && pcs.length ? '#roster2 [data-c="call"]' : "#rollBtn"
+    },
+    {
+      id: "npc",
+      title: "Bring in trouble",
+      text: "Add an NPC from the NPC list, then use Attack on its card.",
+      done: state.chars.some(c => !isCrew(c) && !isShip(c)),
+      act: ["Open the NPC list", () => openNpcPicker()],
+      show: '#rail [data-s="npcs"]'
+    },
+    {
+      id: "end",
+      title: "End the scene",
+      text: "It wraps this scene up and starts the next one.",
+      done: !!gd.ended,
+      act: ["End scene", () => endSceneDlg()],
+      show: "#newScene"
+    }
+  ].filter(Boolean);
+}
+function renderWalk() {
+  const p = $("#walk");
+  if (!p) return;
+  const steps = walkSteps(),
+    left = steps.filter(s => !s.done).length,
+    on = !!state.guide && left > 0 && !(state.guideDone || {}).hidden;
+  p.hidden = !on;
+  if (!on) return;
+  const first = steps.findIndex(s => !s.done);
+  $("#walkList").innerHTML = steps
+    .map(
+      (s, i) => html`<div class="wStep${s.done ? " done" : ""}${i === first ? " now" : ""}"><span class="wNum" aria-hidden="true">${s.done ? "✓" : String(i + 1)}</span>
+        <div><p class="wTitle">${s.title}${s.done ? html`<span class="sr">: done</span>` : ""}</p>${s.done ? "" : html`<p class="sub">${s.text}</p>
+        <div class="cardBtns">${s.act ? html`<button type="button" class="btn pri" data-walk="do" data-i="${i}">${s.act[0]}</button>` : ""}<button type="button" class="btn" data-walk="show" data-i="${i}">Show me</button></div>`}</div></div>`
+    )
+    .join("");
+}
+$("#walkList").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-walk]");
+  if (!b) return;
+  const s = walkSteps()[+b.dataset.i];
+  if (!s) return;
+  if (b.dataset.walk === "show") return showMe(s.show, s.text, b.closest(".wStep"));
+  state.guideDone = state.guideDone || {};
+  s.act[1]();
+  state.guideDone = Object.assign({}, state.guideDone);
+  save();
+  renderWalk();
+});
+$("#walkHide").onclick = () => {
+  state.guideDone = Object.assign({}, state.guideDone, {hidden: true});
+  save();
+  renderWalk();
+};
+// Show me: the control gets a bright ring and a short note beside it, until the next tap
+function showMe(sel, text, fallback) {
+  let el = document.querySelector(sel);
+  if (!el || !el.getClientRects().length) el = fallback; // the control isn't on screen yet (say, nothing waiting in Incoming)
+  document.querySelectorAll(".showMe").forEach(x => x.classList.remove("showMe"));
+  const old = $("#showNote");
+  if (old) old.remove();
+  if (!el) return;
+  el.scrollIntoView({block: "nearest"});
+  el.classList.add("showMe");
+  const r = el.getBoundingClientRect(),
+    n = document.createElement("div");
+  n.id = "showNote";
+  n.setAttribute("role", "status");
+  n.textContent = text;
+  n.style.top = Math.min(innerHeight - 90, r.bottom + 10) + "px";
+  n.style.left = Math.max(12, Math.min(innerWidth - 332, r.left)) + "px";
+  document.body.appendChild(n);
+  setTimeout(
+    () =>
+      document.addEventListener(
+        "click",
+        () => {
+          el.classList.remove("showMe");
+          n.remove();
+        },
+        {once: true}
+      ),
+    0
+  );
+}

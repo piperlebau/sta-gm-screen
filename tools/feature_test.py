@@ -126,7 +126,7 @@ async def main():
         await pg.evaluate("state.guide = true; save();"); th = await pg.evaluate("state.threat")
         await pg.click('#roster2 .card[data-id="tl"] [data-c="fire"]'); await pg.select_option("#fT", "gx"); await pg.click('[data-f="go"]'); await pg.wait_for_timeout(100)
         check("Guide mode: firing explains damage and spends nothing", "If it hits:" in await pg.inner_text("#rGuide") and await pg.evaluate("state.threat") == th); await pg.click("#dlgCancel"); await pg.evaluate("state.guide = false; save();")
-        await pg.evaluate("document.querySelector('#newScene').click()"); await pg.wait_for_timeout(100)
+        await pg.evaluate("document.querySelector('#newScene').click()"); await pg.click('[data-end="here"]'); await pg.wait_for_timeout(100)
         check("a new scene restores ship shields", await pg.evaluate("state.chars.filter(c => c.kind === 'ship').every(c => c.shields === c.shieldsMax && !(c.persist || []).length)"))
         await pg.click("#campBtn"); await pg.fill("#cpYear", "2371"); await pg.select_option("#cpScope", "near"); await pg.wait_for_timeout(50)
         await pg.click("#cpList summary"); await pg.check('.cpSp[value="Kelpien"]'); await pg.uncheck("#cpHw-ferenginar"); await pg.wait_for_timeout(50)
