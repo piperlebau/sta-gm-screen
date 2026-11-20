@@ -1,6 +1,7 @@
 """Batch 2 (design review): roll readout and Roll again, remembered attacks, steppers (D4); later parts add their own checks.
-Run after build.py. Uses the table server on port 8841 + PORT_OFFSET; don't run it at the same time as the other server tests
-(they share local/campaign.json)."""
+Run after build.py. Uses the table server on ports 8841 to 8844 + PORT_OFFSET, one per test (a page left open by an earlier test would
+reconnect to the same port and push its own state). Don't run it at the same time as the other server tests (they
+share local/campaign.json)."""
 import asyncio, os, pathlib, subprocess, sys, time
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -100,7 +101,7 @@ async def d4(b):
         check("no page errors (phone, D4)", not errs, errs[:2])
 async def d1(b):
     # Incoming tray: phone rolls show briefly, complications stay until handled, the counter sits beside Roll
-    with Server(8841 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+    with Server(8842 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
         gm = await (await b.new_context(viewport={"width": 1366, "height": 768})).new_page(); gm.set_default_timeout(8000)
         errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
         await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
@@ -259,7 +260,7 @@ async def d57(b):
     check("Next anyway moves on", await pg.evaluate("step") == "upb")
     check("no page errors (builder)", not errs, errs[:2])
     # At the table: Send, the GM's Incoming, open slots named during play on the phone
-    with Server(8841 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+    with Server(8843 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
         gm = await (await b.new_context(viewport={"width": 1366, "height": 768})).new_page(); gm.set_default_timeout(8000)
         errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
         await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
@@ -291,7 +292,7 @@ async def d57(b):
         check("the GM's sheet shows what's open", "Open for play" in await gm.evaluate("String(sheetViewHtml(state.chars.find(c => c.name === \"T'Lara\"), {}))"))
         check("no page errors (table, D5 and D7)", not errs, errs[:2])
 async def d3(b):
-    with Server(8841 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+    with Server(8844 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
         gm = await (await b.new_context(viewport={"width": 1366, "height": 768})).new_page(); gm.set_default_timeout(8000)
         errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
         await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
@@ -321,7 +322,8 @@ async def d3(b):
         check("comply: 1 Determination, and the complication waits for the GM", await gm.evaluate("state.chars.find(c => c.id === 'pc1').det") == 2 and await gm.is_visible("#needBtn") and "complies" in await gm.inner_text("#inList"))
         await ph.click('[data-useval="Never give up"]'); await ph.click('[data-vu="st"]'); await ph.fill("#vuTalIn", "Bold: Command"); await ph.click('[data-vu="stgo"]'); await gm.wait_for_timeout(900)
         check("spend: borrow a talent for the scene (Special Technique, p. 262)", await gm.evaluate("state.chars.find(c => c.id === 'pc1').det") == 1 and "Special technique: Bold: Command" in await gm.evaluate("state.log.map(x => x.text).join(' ')"))
-        await ph.wait_for_timeout(500); await ph.click('[data-useval="Never give up"]'); await ph.click('[data-vu="po"]')
+        await ph.wait_for_timeout(500)
+        await ph.click('[data-useval="Never give up"]'); await ph.click('[data-vu="po"]')
         check("spend: set a die to 1 opens the roll with it ticked", await ph.evaluate("$('#rPO') && $('#rPO').checked"))
         check("no page errors (D3)", not errs, errs[:2])
 async def main():
