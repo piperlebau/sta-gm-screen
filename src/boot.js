@@ -60,7 +60,10 @@ function applyAction(a) {
   if (!a || typeof a !== "object") return;
   const c = state.chars.find(x => x.id === a.charId && isCrew(x)),
     n = v => Math.max(0, Math.min(12, parseInt(v, 10) || 0));
-  if (a.t === "stress" && c) c.stress = clamp(c.stress + (a.d > 0 ? 1 : -1), 0, c.stressMax);
+  if (a.t === "stress" && c) {
+    c.stress = clamp(c.stress + (a.d > 0 ? 1 : -1), 0, c.stressMax);
+    if (!isFatigued(c)) c.shut = ""; // the shut-down attribute lasts only while Fatigued (Core p. 278)
+  } else if (a.t === "shut" && c && isFatigued(c) && ATTR.includes(a.attr)) c.shut = a.attr;
   else if (a.t === "det" && c) c.det = clamp(c.det + (a.d > 0 ? 1 : -1), 0, 3);
   else if (a.t === "roll") {
     state.momentum = Math.max(0, state.momentum - n(a.useM));

@@ -240,6 +240,15 @@ function spendDlg(k) {
   const P = POOL[k],
     have = k === "m" ? state.momentum : state.threat;
   let h = html`<p>${raw(P.text)}</p><p class="out">You have ${have}.</p>`;
+  if (k === "t") {
+    // starting Threat, 2 per player character present (Core p. 264): one tap at the start of an adventure
+    const here = state.chars.filter(c => c.kind === "pc" && c.sceneId === cur().id).length,
+      pcs = here || state.chars.filter(c => c.kind === "pc").length,
+      n = startingThreat(pcs);
+    h += html`<div class="spRow"><div><b>Starting Threat</b> <span class="sub">2 per player character, p. 264</span><br><span class="sub">
+      For the start of an adventure. ${pcs ? html`${pcs} player ${pcs === 1 ? "character" : "characters"}: ${n} Threat. ` : "Add the player characters first. "}Use more for high stakes, less for a quiet story.</span></div>
+      <button type="button" class="btn" data-tstart="${n}"${pcs ? "" : raw(" disabled")}>Set Threat to ${n}</button></div>`;
+  }
   for (const id of P.tables) {
     const e = byId[id];
     if (!e || !e.table) continue;
@@ -290,6 +299,15 @@ onDlg("sp", b => {
   }
   spendDlg(k);
   $("#spMsg").textContent = "Spent " + n + ". Logged in the scene.";
+});
+onDlg("tstart", b => {
+  const n = +b.dataset.tstart || 0;
+  state.threat = n;
+  addLog("Threat set to " + n + " for the start of the adventure (2 per player character).", cur().id);
+  save();
+  pools();
+  spendDlg("t");
+  $("#spMsg").textContent = "Threat is now " + n + ".";
 });
 $("#mInfo").onclick = () => spendDlg("m");
 $("#tInfo").onclick = () => spendDlg("t");

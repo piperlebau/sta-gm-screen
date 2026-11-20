@@ -98,14 +98,16 @@ function groupCards(arr) {
 }
 function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
-  const fat = usesStress(c) && c.stress >= c.stressMax;
-  return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
+  const fat = isFatigued(c),
+    shut = shutAttr(c),
+    out = c.defeated ? "Defeated: no actions for the rest of the scene" : "";
+  return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${c.protection ? ", Protection " + c.protection : ""}</span></div>
     ${usesStress(c) ? stepper("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? stepper("Determination", c.det, 3, "det") : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
-    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${fat ? html`<span class="chip bad">Fatigued</span>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}) ×</button>`)}
-    </div>${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
-    <div class="cardBtns">${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Ask to roll</button>` : ""}
-    <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button>
+    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}) ×</button>`)}
+    </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
+    ${out ? html`<p class="sub cardWhy">${out} (Core p. 292).</p>` : ""}<div class="cardBtns">${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call"${out ? raw(" disabled") : ""}>Ask to roll</button>` : ""}
+    <button class="btn" data-c="roll"${out ? raw(" disabled") : ""} title="${out}">Roll</button><button class="btn" data-c="attack"${out ? raw(" disabled") : ""} title="${out}">Attack</button>
     <button class="btn" data-c="hit">Take a hit</button>
     ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}${c.defeated ? html`<button class="btn" data-c="revive">Back up</button>` : ""}
     ${veilBtn(c, c.hidden)}</div></div>`;
@@ -167,6 +169,7 @@ function renderRoster() {
       }
       return;
     }
+    if (a === "fat") return shutDlg(c);
     if (a === "hit") return hitDlg(c);
     if (a === "call") return callRoll(c);
     if (a === "value") return valueDlg(c);
@@ -182,8 +185,10 @@ function renderRoster() {
       return;
     }
     if (a === "stress+") c.stress = clamp(c.stress + 1, 0, c.stressMax);
-    else if (a === "stress-") c.stress = clamp(c.stress - 1, 0, c.stressMax);
-    else if (a === "det+") c.det = clamp(c.det + 1, 0, 3);
+    else if (a === "stress-") {
+      c.stress = clamp(c.stress - 1, 0, c.stressMax);
+      if (!isFatigued(c)) c.shut = ""; // the shut-down attribute lasts only while Fatigued
+    } else if (a === "det+") c.det = clamp(c.det + 1, 0, 3);
     else if (a === "det-") c.det = clamp(c.det - 1, 0, 3);
     else if (a === "pt+") c.pthreat = clamp(c.pthreat + 1, 0, c.pthreatMax);
     else if (a === "pt-") c.pthreat = clamp(c.pthreat - 1, 0, c.pthreatMax);
@@ -196,6 +201,28 @@ function renderRoster() {
     renderRoster();
   })
 );
+// Fatigued (Core p. 278): the player picks the attribute that is shut down while Fatigued
+function shutDlg(c) {
+  dlg.shutChar = c;
+  openDlg(
+    c.name + " is Fatigued",
+    html`<p>At maximum Stress: every task is +1 Difficulty. The player picks one attribute; any task using it fails until ${c.name} recovers Stress. Core p. 278.</p>
+      ${pickGrid("shutA", ATTR, "Shut down")}`,
+    null,
+    null,
+    () => {
+      if ($("#shutA").value && dlg.shutChar) {
+        dlg.shutChar.shut = $("#shutA").value;
+        save();
+        renderRoster();
+        closeDlg();
+      }
+    }
+  );
+  $("#shutA").value = shutAttr(c);
+  pickSync("shutA", Object.fromEntries(ATTR.map(k => [k, (c.attributes || {})[k] ?? 0])));
+  $("#dlgCancel").textContent = "Close";
+}
 function moveDlg(c) {
   const others = state.scenes.map((x, i) => [x, i]).filter(p => p[0].id !== c.sceneId);
   if (others.length === 1) {
@@ -376,12 +403,12 @@ function fromNpc(n, name) {
 function openNpc(e) {
   showDrawer(
     e.title,
-    html`<p class="meta">${e.group}, <strong>${e.cost || ""}</strong></p><p>${e.summary}</p>
-      ${statBlockHtml(e.npc)}${e.npc && e.npc.notes ? html`<p class="sub">${e.npc.notes}</p>` : ""}<div class="addRow">
+    // the add action first, so it is in view without scrolling past the stat block (playtest, 1366x768)
+    html`<p class="meta">${e.group}, <strong>${e.cost || ""}</strong></p><div class="addRow">
       <label for="npcCount">How many</label>
       <input id="npcCount" type="number" inputmode="numeric" value="${typeof npcPickCount !== "undefined" && npcPickCount ? npcPickCount : 1}" min="1" max="8">
       <button class="btn pri" data-s="add" data-npc="${e.id}">Add to roster</button></div><p class="sub" id="addMsg" aria-live="polite">
-      </p>`,
+      </p><p>${e.summary}</p>${statBlockHtml(e.npc)}${e.npc && e.npc.notes ? html`<p class="sub">${e.npc.notes}</p>` : ""}`,
     e.page
       ? "Core Rulebook, page " + e.page
       : e.lib
@@ -524,14 +551,14 @@ function editChar(c, kind) {
           ? field(
               "eStress",
               k === "pc"
-                ? "Maximum Stress (normally equal to Fitness)"
+                ? "Maximum Stress (follows Fitness, or Control for Vulcans, until you type your own)"
                 : "Maximum Stress (0 with no values, half Fitness with one, Fitness with two or more)",
-              c ? c.stressMax : k === "pc" ? A.fitness : 0,
+              c ? c.stressMax : k === "pc" ? stressMaxOf({attributes: A, departments: Dp}, stressTexts(c)) : 0,
               0,
               20
             )
           : ""
-      }${thr ? field("ePT", "Personal Threat", c ? c.pthreatMax : k === "major" ? 6 : 3, 0, 12) : ""}${field("eProt", "Protection", c ? c.protection : 0, 0, 5)}${txt("eTr", "Traits, separated by commas", c ? list(c.traits).join(", ") : "", "Human, Starfleet officer")}${txt("eFoc", "Focuses, separated by commas", c ? list(c.focuses).join(", ") : "", "")}${txt("eVal", "Values, separated by semicolons", c ? list(c.values).join("; ") : "", "")}
+      }<p class="sub" id="eStressWhy"></p>${thr ? field("ePT", "Personal Threat", c ? c.pthreatMax : k === "major" ? 6 : 3, 0, 12) : ""}${field("eProt", "Protection", c ? c.protection : 0, 0, 5)}${txt("eTr", "Traits, separated by commas", c ? list(c.traits).join(", ") : "", "Human, Starfleet officer")}${txt("eFoc", "Focuses, separated by commas", c ? list(c.focuses).join(", ") : "", "")}${txt("eVal", "Values, separated by semicolons", c ? list(c.values).join("; ") : "", "")}
       <label for="eNotes">Notes (talents, gear, reminders)</label><textarea id="eNotes" rows="3">${c ? c.notes : ""}</textarea>`,
     c ? "Save" : "Add to roster",
     () => {
@@ -557,6 +584,7 @@ function editChar(c, kind) {
       t.departments = Object.fromEntries(DEPT.map(x => [x, num("eD_" + x, 0)]));
       t.stressMax = crew ? Math.max(0, num("eStress", 0)) : 0;
       t.stress = clamp(t.stress, 0, t.stressMax);
+      if (!isFatigued(t)) t.shut = "";
       const pm = thr ? Math.max(0, num("ePT", 0)) : 0;
       if (!c) t.pthreat = pm;
       t.pthreatMax = pm;
@@ -575,8 +603,35 @@ function editChar(c, kind) {
       if (!c) state.chars.push(t);
       save();
       renderRoster();
-    }
+    },
+    k === "pc" ? ev => formStress(c, ev) : null
   );
+}
+// the PC form's maximum Stress follows Fitness (Control for a Vulcan: species ability, Core p. 113) until the GM types a
+// number of their own. An existing character whose maximum already matches the rule keeps following it.
+function formStress(c, ev) {
+  const el = $("#eStress");
+  if (!el) return;
+  const traits = $("#eTr")
+      .value.split(",")
+      .map(x => x.trim())
+      .filter(Boolean),
+    who = {species: c ? c.species : "", traits, special: c ? c.special : [], attributes: {}, departments: {}};
+  ATTR.forEach(x => (who.attributes[x] = num("eA_" + x, 8)));
+  DEPT.forEach(x => (who.departments[x] = num("eD_" + x, 0)));
+  const tx = stressTexts(who),
+    want = stressMaxOf(who, tx),
+    from = stressAttr(tx);
+  if (!ev) el.dataset.auto = !c || c.stressMax === want ? "1" : "";
+  else if (ev.target === el) el.dataset.auto = el.value === "" || +el.value === want ? "1" : "";
+  if (el.dataset.auto) el.value = want;
+  $("#eStressWhy").textContent = el.dataset.auto
+    ? "Worked out: " +
+      cap(from) +
+      (want !== who.attributes[from] ? " plus species or talent bonuses" : "") +
+      (speciesName(who) ? " (" + speciesName(who) + ")" : "") +
+      "."
+    : "Typed by hand. The rule gives " + want + " (" + cap(from) + "); clear the box to follow it again.";
 }
 $("#addChar").onclick = () => {
   openDlg(
@@ -815,8 +870,8 @@ function fitMid() {
     m.style.height = "";
     return;
   }
-  // #main's height already leaves out the frame bars; take off its padding (26px), the top bar and the scene bar
-  m.style.height = Math.max(420, $("#main").clientHeight - 26 - $("#top").offsetHeight - $("#sceneBar").offsetHeight - 12) + "px";
+  // #main's height already leaves out the frame bars; the top bar and the scene bar (with its own spacing) take the rest
+  m.style.height = Math.max(420, $("#main").clientHeight - $("#top").offsetHeight - $("#sceneBar").offsetHeight) + "px";
 }
 addEventListener("resize", fitMid);
 if ("IntersectionObserver" in window && $("#scene"))

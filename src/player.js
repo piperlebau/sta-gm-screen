@@ -11,7 +11,11 @@ const state = {chars: [], scenes: [], notes: ""},
 // Campaign settings are the GM's (year, species, builder options); the builder already reads them from the server, so
 // phones have no use for the button
 document.getElementById("campBtn").remove();
-function askDlg() {}
+function askDlg(q) {
+  // a search ending in "?" and Enter: ask it as a rules question
+  askOpen();
+  $("#aQ").value = q || "";
+}
 function openNotes() {}
 function showPdf() {}
 function openSheet() {}
@@ -155,7 +159,9 @@ function draw() {
       html`${pub.pcs.length ? html`<div class="empty">Which character is yours?</div><div class="cardBtns" style="padding:0 14px 14px">${pub.pcs.map(p => html`<button class="btn" data-me="${p.id}">${p.name}</button>`)}</div>` : html`<div class="empty">No player characters yet. Pick yours when the GM adds it, or make one.</div>`}${pending ? html`<p class="sub" style="padding:0 14px" aria-live="polite">${pending} is waiting for the GM to approve it.</p>` : html`<div class="cardBtns" style="padding:0 14px 14px"><button class="btn pri" data-load="1">Load my character</button><a class="btn" href="builder.html" style="display:inline-flex;align-items:center;text-decoration:none">Build with the Lifepath</a><button class="btn" data-new="1">Quick character</button></div>`}`;
     return;
   }
-  const fat = c.stressMax > 0 && c.stress >= c.stressMax,
+  const fat = isFatigued(c),
+    shut = shutAttr(c),
+    out = c.defeated ? raw(" disabled") : "",
     step = (label, val, max, key) =>
       html`<div class="stp"><span>${raw(label)} <b>${raw(val)} / ${max}</b></span>
         <button class="sm" data-pa="${raw(key)}-" aria-label="Lower ${raw(label)}">−</button>
@@ -163,8 +169,8 @@ function draw() {
   $("#me").innerHTML = html`<div class="card"><div class="cardTop"><b style="font-size:18px">${c.name}</b>
     ${c.protection ? html`<span class="sub">Protection ${c.protection}</span>` : ""}</div>
     ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}
-    <div class="chips">${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${fat ? html`<span class="chip bad">Fatigued</span>` : ""}${list(c.injuries).map(j => html`<span class="chip bad">${j.name} (${j.type} ${j.sev})</span>`)}
-    </div><div class="cardBtns"><button class="btn pri" data-pa="roll">Roll</button><button class="btn" data-pa="attack">Attack</button>
+    <div class="chips">${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad">Dying</span>` : ""}${fat ? html`<button type="button" class="chip bad" data-pa="shut">Fatigued: ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${list(c.injuries).map(j => html`<span class="chip bad">${j.name} (${j.type} ${j.sev})</span>`)}
+    </div>${conditionHtml(c)}<div class="cardBtns"><button class="btn pri" data-pa="roll"${out}>Roll</button><button class="btn" data-pa="attack"${out}>Attack</button>
     <button class="btn" data-pa="edit">Edit my character</button></div>
     <p class="hint">You can change your own Stress and Determination with the buttons, roll, and edit your sheet. The GM sees every change. Momentum and Threat are shared: tap their names to see what they do.</p>
     ${sheetViewHtml(c, {top: false})}</div>${shipHtml(pub.ship)}<details class="pStation">
@@ -205,6 +211,7 @@ $("#me").addEventListener("click", ev => {
   const a = b.dataset.pa;
   if (a === "edit") return sheetForm(pub.me);
   if (a === "attack") return atkDlg();
+  if (a === "shut") return shutPick();
   if (a === "switch") {
     myId = "";
     try {
@@ -223,6 +230,24 @@ function openDlg(title, body) {
 }
 $("#dlgForm").addEventListener("submit", ev => ev.preventDefault());
 $("#dlgCancel").onclick = () => $("#dlg").close();
+// Fatigued (Core p. 278): the player picks the attribute that is shut down; the GM's screen keeps it
+function shutPick() {
+  const c = pub.me;
+  openDlg(
+    "You are Fatigued",
+    html`<p>Your Stress track is full. Every task is +1 Difficulty, and you pick one attribute: any task using it fails until you recover Stress. Core p. 278.</p>
+      ${pickGrid("pShut", ATTR, "Shut down")}<p class="sub" id="pShutMsg" aria-live="polite"></p>`
+  );
+  $("#pShut").value = shutAttr(c);
+  pickSync("pShut", c.attributes);
+  $("#dlgBody").oninput = async () => {
+    const v = $("#pShut").value;
+    pickSync("pShut", c.attributes);
+    $("#pShutMsg").textContent = (await send({t: "shut", attr: v}))
+      ? cap(v) + " is shut down. The GM sees it."
+      : "Not sent: the GM screen isn't open.";
+  };
+}
 const PWEAPONS = () => {
   const e = DATA.find(x => x.id === "weapons-table");
   return e && e.table ? e.table.rows.map(r => ({name: r[0], type: r[1], injury: r[2], severity: +r[3], size: r[4], qualities: r[5]})) : [];
@@ -316,7 +341,9 @@ function setup() {
     target: ((c.attributes || {})[$("#rAttr").value] || 0) + ((c.departments || {})[$("#rDept").value] || 0),
     dept: (c.departments || {})[$("#rDept").value] || 0,
     focus: focusOn(),
-    diff: Math.max(0, num("rDiff", 1)),
+    attr: $("#rAttr").value,
+    fat: fatigueTask(c, $("#rAttr").value, 0),
+    diff: Math.max(0, num("rDiff", 1)) + (isFatigued(c) && !(roll && roll.call && roll.call.opp) ? 1 : 0), // Fatigued: +1 (Core p. 278)
     range: clamp(num("rRange", 1), 1, 5),
     manual: $("#rMode").value === "manual",
     po: $("#rPO").checked && !$("#rPO").disabled
@@ -325,14 +352,15 @@ function setup() {
 function rollInfo() {
   const s = setup(),
     need = !$("#rAttr").value || !$("#rDept").value;
-  pickSync("rAttr", (pub.me || {}).attributes);
-  pickSync("rDept", (pub.me || {}).departments);
+  const me = pub.me || {};
+  pickSync("rAttr", me.attributes && Object.assign({}, me.attributes, shutAttr(me) ? {[shutAttr(me)]: "off"} : {}));
+  pickSync("rDept", me.departments);
   $("#rManual").hidden = !s.manual;
   $("#rGo").textContent = s.manual ? "Interpret" : "Roll";
   $("#rGo").hidden = roll.applied;
   $("#rForm").hidden = roll.applied;
   $("#rNew").hidden = !roll.applied;
-  $("#rGo").disabled = need;
+  $("#rGo").disabled = need || s.fat.fails;
   const g = !!(pub && pub.guide);
   $("#rGuide").hidden = !g || need;
   $("#rMode").hidden = g;
@@ -345,11 +373,21 @@ function rollInfo() {
     $("#rCost").textContent = "Choose an attribute and a department" + (g ? " to see the steps." : " to roll.");
     return;
   }
+  if (s.fat.fails) {
+    $("#rGo").textContent = cap(s.attr) + " is shut down";
+    $("#rCost").textContent =
+      cap(s.attr) +
+      " is shut down while you are Fatigued, so this task fails automatically (Core p. 278). Pick another attribute if the task allows it.";
+    $("#rGuide").hidden = true;
+    return;
+  }
   $("#rCost").textContent =
     s.n +
     " dice against target " +
     s.target +
     ". " +
+    (s.fat.on && !(roll.call && roll.call.opp) ? "Fatigued: Difficulty " + s.diff + " includes +1. " : "") +
+    (s.fat.needPick ? "Choose the attribute that shuts down: tap Fatigued on your card. " : "") +
     (s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
   if (g) {
     const as = roll.call && roll.call.assist,
@@ -387,7 +425,7 @@ function rollInfo() {
 function tally() {
   const s = roll.s,
     as = roll.call && roll.call.assist;
-  return rollTally({
+  const t = rollTally({
     dice: roll.dice,
     target: s.target,
     dept: s.dept,
@@ -399,6 +437,9 @@ function tally() {
     diff: s.diff,
     range: s.range
   });
+  // defending in an opposed task while Fatigued: 1 less success, or none with the shut-down attribute (Core pp. 256 and 278)
+  if (roll.call && roll.call.opp) t.total = defendSuccesses(t.total, pub.me, s.attr);
+  return t;
 }
 function lineOf(t) {
   if (roll.call && roll.call.opp) return t.total + (t.total === 1 ? " success" : " successes") + ": that is the attacker's Difficulty.";
@@ -446,7 +487,11 @@ function showResult() {
         ? html`<p class="out">${roll.spendText || "Hit sent to the GM."}</p>`
         : shotSpendHtml(sh, t.mom);
   if (a) {
-    if (!t.ok) h += '<p class="alert">Miss.</p>';
+    if (!t.ok)
+      h +=
+        a.opposed && oppGain(s.diff, t.total)
+          ? html`<p class="alert">Miss. ${a.targetName} won the opposed roll and gains ${oppGain(s.diff, t.total)} Momentum: the GM adds it to Threat${oppGain(s.diff, t.total) >= 2 ? ", or spends 2 to hit you back" : ""} (Core p. 290).</p>`
+          : '<p class="alert">Miss.</p>';
     else if (roll.hitSent) h += '<p class="out">Hit sent to the GM.</p>';
     else {
       const intense = /intense/i.test(a.weapon.qualities || ""),
@@ -763,11 +808,12 @@ function atkDlg() {
       ${field("pOS", "Their successes (the GM tells you)", 1, 0, 9)}</div><p class="out" id="pSum"></p><div class="trkBtns">
       <button type="button" class="btn pri" data-pa2="go">Continue to the roll</button></div>`
   );
-  const upd = () => {
+  const upd = ev => {
     const w = ws[+$("#pW").value] || {},
       m = /melee/i.test(w.type || ""),
       inj = String(w.injury || "Stun"),
       keep = $("#pI").value;
+    if (!ev || ev.target.id === "pW") $("#pO").checked = m; // melee is opposed when the target can defend (Core p. 290)
     $("#pI").innerHTML = (/stun/i.test(inj) && /deadly/i.test(inj) ? ["Stun", "Deadly"] : /deadly/i.test(inj) ? ["Deadly"] : ["Stun"])
       .map(o => html`<option${o === keep ? " selected" : ""}>${raw(o)}</option>`)
       .join("");
@@ -790,12 +836,19 @@ onDlg("pa2=go", () => {
     w = ws[+$("#pW").value],
     tSel = $("#pT"),
     m = /melee/i.test(w.type || "");
-  const atk = {targetId: tSel.value, targetName: tSel.options[tSel.selectedIndex].text, weapon: w, deadly: $("#pI").value === "Deadly"};
+  const atk = {
+    targetId: tSel.value,
+    targetName: tSel.options[tSel.selectedIndex].text,
+    weapon: w,
+    deadly: $("#pI").value === "Deadly",
+    opposed: $("#pO").checked
+  };
   openRoll(
     {
       attr: m ? "daring" : "control",
       dept: "security",
       diff: $("#pO").checked ? Math.max(0, num("pOS", 1)) : m ? 1 : 2,
+      focus: focusFor(c.focuses, {weapon: w, melee: m}), // e.g. Hand Phasers for a phaser
       what: "Attack " + atk.targetName + " with " + w.name
     },
     atk
@@ -882,6 +935,13 @@ let lastQ = "";
 }
 $("#pAsk").onclick = askOpen;
 $("#rollBtn").onclick = () => {
+  if (pub && pub.me && pub.me.defeated) {
+    openDlg(
+      "You are Defeated",
+      "<p>A Defeated character can't take actions for the rest of the scene (Core p. 292). An ally can try First Aid to get you back up.</p>"
+    );
+    return;
+  }
   if (pub && pub.me) openRoll();
   else document.body.classList.add("rv");
 };
@@ -948,8 +1008,8 @@ function sheetForm(c) {
       <input id="sSpecies" list="sSpList" maxlength="60" value="${v.species || ""}"><datalist id="sSpList">
       ${sp.map(x => html`<option value="${x}">`)}</datalist><h3 class="rgroup" style="padding-left:0">Attributes, 7 to 12</h3>
       ${nums(ATTR, at, "sa-", 8, 6, 13)}<h3 class="rgroup" style="padding-left:0">Departments, 0 to 5</h3>${nums(DEPT, dp, "sd-", 1, 0, 5)}
-      <label for="sStress">Stress maximum (usually your Fitness)</label>
-      <input id="sStress" type="number" inputmode="numeric" min="0" max="20" value="${v.stressMax ?? ""}" placeholder="Same as Fitness">
+      <label for="sStress">Stress maximum (leave it empty: Fitness, or Control for a Vulcan)</label>
+      <input id="sStress" type="number" inputmode="numeric" min="0" max="20" value="${v.stressMax ?? ""}" placeholder="Worked out for you">
       <label for="sFoc">Focuses, separated by commas</label><input id="sFoc" value="${raw(joinL(v.focuses, ", "))}">
       <label for="sVal">Values, one per line</label><textarea id="sVal" rows="3">${raw(joinL(v.values, "\n"))}</textarea>
       <label for="sTr">Traits, separated by commas</label><input id="sTr" value="${raw(joinL(v.traits, ", "))}"><details id="sWeap">
@@ -973,13 +1033,15 @@ function readSheet() {
     departments = {};
   ATTR.forEach(k => (attributes[k] = n("sa-" + k, 6, 13, 8)));
   DEPT.forEach(k => (departments[k] = n("sd-" + k, 0, 5, 1)));
-  const sm = $("#sStress").value.trim();
+  const sm = $("#sStress").value.trim(),
+    // maximum Stress from the species: Fitness, or Control for a Vulcan (Mental Discipline, Core p. 113)
+    auto = stressMaxOf({attributes, departments}, stressTexts({species: $("#sSpecies").value.trim()}));
   return {
     name: $("#sName").value.trim(),
     species: $("#sSpecies").value.trim(),
     attributes,
     departments,
-    stressMax: sm === "" ? attributes.fitness : n("sStress", 0, 20, attributes.fitness),
+    stressMax: sm === "" ? auto : n("sStress", 0, 20, auto),
     focuses: split("sFoc", /,/),
     values: split("sVal", /\n/),
     traits: split("sTr", /,/),
@@ -1062,7 +1124,8 @@ function onPush(d) {
     } else {
       detCredit = true;
       noteBar(
-        "Determination spent on a Moment of inspiration. After your next roll, tap \u201cSpend Determination to re-roll\u201d: it is already paid."
+        "Determination spent on a Moment of inspiration. After your next roll, tap \u201cSpend Determination to re-roll\u201d: it is already paid.",
+        true
       );
     }
     return;
@@ -1093,7 +1156,11 @@ onDlg("hit", async b => {
     $("#dlg").close();
   } else b.disabled = false;
 });
-function noteBar(text) {
+// a notice above the sheet. Routine ones fade after a few seconds (NOTE_MS); keep = the player still has to act on it,
+// so it stays until they close it. Touching a notice (to read a term in it, say) also keeps it.
+const NOTE_MS = 6000;
+let noteTimer = 0;
+function noteBar(text, keep) {
   let n = $("#pNoteBar");
   if (!n) {
     n = document.createElement("div");
@@ -1104,7 +1171,27 @@ function noteBar(text) {
   n.innerHTML = html`<div data-tips="1" style="flex:1"><span>${raw(termify(text))}</span><p class="termTip" hidden></p></div>
     <button type="button" class="sm" aria-label="Dismiss">×</button>`;
   n.hidden = false;
+  n.classList.remove("fade");
+  n.dataset.keep = keep ? "1" : "";
+  clearTimeout(noteTimer);
+  // count only the time it is on screen (not while the rules are showing, the phone is asleep, or a finger is on it)
+  let seen = 0;
+  const tick = () => {
+    if (n.dataset.keep || n.hidden) return;
+    if (n.offsetParent !== null && !document.hidden && !n.matches(":hover") && !n.contains(document.activeElement)) seen += 1000;
+    if (seen < NOTE_MS) return (noteTimer = setTimeout(tick, 1000));
+    n.classList.add("fade");
+    noteTimer = setTimeout(() => {
+      if (n.classList.contains("fade")) n.hidden = true;
+    }, 600);
+  };
+  if (!keep) noteTimer = setTimeout(tick, 1000);
+  n.onpointerdown = () => {
+    n.dataset.keep = "1";
+    n.classList.remove("fade");
+  };
   n.querySelector("button").onclick = () => {
+    clearTimeout(noteTimer);
     n.hidden = true;
   };
 }

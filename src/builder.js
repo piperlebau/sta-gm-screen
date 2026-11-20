@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s),
   $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
 // the rules themselves live in lifepath.js and rules.js (shared, tested by tools/rules_test.js)
-const LPR = makeLifepath(LP, SPECIES),
+const LPR = makeLifepath(LP, SPECIES, TALENTS),
   {A, D, F, spOf, spBonus, spAttrs, choiceOf, limits} = LPR;
 const STEPS = [
   ["start", "Start"],
@@ -275,7 +275,7 @@ function sheetBox(r) {
   return html`<details class="sheet"${innerWidth > 700 ? " open" : ""}><summary>Your character so far</summary>
     <p class="sub">Attributes start at 7 and departments at 1. Raised ones are highlighted.</p><div class="grid6">
     ${A.map(a => cell(a, r.at[a], 7, r.at[a] > r.aMax))}</div><div class="grid6">${D.map(x => cell(x, r.dp[x], 1, r.dp[x] > r.dMax))}</div>
-    <p class="sub">Attributes total ${raw(r.totA)} of ${raw(F.attrTotal)}, departments ${raw(r.totD)} of ${raw(F.deptTotal)}. Stress ${raw(r.stress)}.</p>
+    <p class="sub">Attributes total ${raw(r.totA)} of ${raw(F.attrTotal)}, departments ${raw(r.totD)} of ${raw(F.deptTotal)}. Stress ${raw(r.stress)}${r.stressFrom !== "fitness" ? raw(" (from " + cap(r.stressFrom) + ")") : ""}.</p>
     ${r.traits.filter(Boolean).length ? html`<p class="sub">Traits: ${r.traits.filter(Boolean).join(", ")}</p>` : ""}${r.focuses.filter(Boolean).length ? html`<p class="sub">Focuses: ${r.focuses.filter(Boolean).join(", ")}</p>` : ""}${r.values.filter(Boolean).length ? html`<p class="sub">Values: ${r.values.filter(Boolean).join("; ")}</p>` : ""}
     </details>`;
 }

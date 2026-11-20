@@ -297,6 +297,80 @@ function frameShip(SF, ch) {
 const isChallenged = (c, v) => list(c && c.challenged).includes(v);
 const usableValues = c => list(c && c.values).filter(v => !isChallenged(c, v));
 
+// ---- maximum Stress (p. 277): Fitness, unless a species ability or talent says otherwise. Vulcans use Control (Mental
+// Discipline, p. 113); others add a number or a department. rule() reads what one ability's text does to it.
+const STRESS_ATTR = new RegExp("maximum stress (?:is based on|equals) (?:your )?(" + ATTR.join("|") + ")", "i"),
+  STRESS_DEPT = new RegExp("maximum stress (?:also )?increases by (?:an amount equal to )?your (" + DEPT.join("|") + ") rating", "i");
+function stressRule(text) {
+  const t = String(text || "");
+  if (!/maximum stress/i.test(t)) return null;
+  const a = STRESS_ATTR.exec(t),
+    d = STRESS_DEPT.exec(t),
+    p = /maximum stress (?:also )?increases by (\d+)|maximum stress equals your \w+ ?\+ ?(\d+)|maximum stress \+(\d+)/i.exec(t);
+  return {attr: a ? a[1].toLowerCase() : "", plus: p ? +(p[1] || p[2] || p[3]) : 0, dept: d ? d[1].toLowerCase() : ""};
+}
+// the attribute maximum Stress is based on, given the texts of the species ability and talents
+const stressAttr = texts =>
+  (
+    list(texts)
+      .map(stressRule)
+      .find(r => r && r.attr) || {}
+  ).attr || "fitness";
+function stressMaxOf(c, texts) {
+  const rs = list(texts).map(stressRule).filter(Boolean);
+  return (
+    ((c && c.attributes) || {})[stressAttr(texts)] +
+      rs.reduce((s, r) => s + r.plus + (r.dept ? ((c && c.departments) || {})[r.dept] || 0 : 0), 0) || 0
+  );
+}
+
+// ---- conditions in play (pp. 278 and 292)
+const crewKind = c => !!c && (c.kind === "pc" || c.kind === "support");
+// Fatigued: at maximum Stress. Every task is +1 Difficulty, and one attribute the player picks is shut down: any task using it fails
+const isFatigued = c => crewKind(c) && c.stressMax > 0 && c.stress >= c.stressMax;
+const shutAttr = c => (isFatigued(c) && ATTR.includes(c.shut) ? c.shut : "");
+function fatigueTask(c, attr, diff) {
+  const on = isFatigued(c);
+  return {on, diff: Math.max(0, +diff || 0) + (on ? 1 : 0), fails: on && !!attr && shutAttr(c) === attr, needPick: on && !shutAttr(c)};
+}
+// the reactive side of an opposed task sets the Difficulty with its successes; each hindrance takes 1 off (p. 256)
+function defendSuccesses(succ, c, attr) {
+  const f = fatigueTask(c, attr, 0);
+  return f.fails ? 0 : Math.max(0, succ - (f.on ? 1 : 0));
+}
+// Dying: Defeated with a Deadly Injury; dies at the end of the scene without medical attention. Minor NPCs and supporting
+// characters with no values are killed outright by a Deadly hit instead (p. 291), so they are never Dying.
+const isDying = c =>
+  !!c &&
+  !!c.defeated &&
+  c.kind !== "minor" &&
+  c.kind !== "ship" &&
+  !(c.kind === "support" && !c.stressMax) &&
+  list(c.injuries).some(j => j.type === "Deadly");
+// opposed attack lost (pp. 256 and 290): the defender gains 1 Momentum per success short, and may spend 2 to Counterattack
+const oppGain = (diff, total) => Math.max(0, (+diff || 0) - (+total || 0));
+// the GM's starting Threat for an adventure: 2 per player character present (p. 264)
+const startingThreat = pcs => 2 * Math.max(0, pcs || 0);
+
+// ---- which focus fits an attack or a defence (the GM can always change it; a focus applies when it fits, p. 254)
+const FOCUS_MELEE =
+    /hand[- ]to[- ]hand|unarmed|melee|martial|mok.?bara|brawl|boxing|wrestl|close[- ](?:combat|quarters)|ground combat|knife|blade|sword|bat.?leth|mek.?leth|tal.?shaya|suus mahna|anbo|lirpa|fenc/i,
+  FOCUS_RANGED = /phaser|disruptor|marksman|small arms|ranged|firearm|energy weapon|rifle|pistol|sharpshoot|sniper|ground combat/i;
+function focusFor(focuses, o) {
+  const fs = list(focuses),
+    words = String((o && o.weapon && o.weapon.name) || "")
+      .toLowerCase()
+      .split(/[^a-z']+/)
+      .filter(w => w.length >= 4 && !/^(type|strike|class|hand|heavy|light)$/.test(w)),
+    stem = w => w.replace(/s$/, "");
+  if (o && !o.defend) {
+    const own = fs.find(f => words.some(w => f.toLowerCase().includes(stem(w))));
+    if (own) return own;
+  }
+  const re = o && o.melee ? FOCUS_MELEE : o && o.defend ? new RegExp(FOCUS_RANGED.source + "|evasi|cover", "i") : FOCUS_RANGED;
+  return fs.find(f => re.test(f)) || "";
+}
+
 // ---- campaign settings for the builder (the GM screen sets them; the builder and the GM's arrival check apply them)
 const inScope = (scope, s) => scope === "all" || (scope === "tng" && s.era === "tng") || (scope === "near" && s.era !== "other");
 function campSpeciesOk(camp, s) {

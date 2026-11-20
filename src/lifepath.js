@@ -1,6 +1,6 @@
 // ---- the Lifepath rules (Core pp. 97 to 141), with no page state: everything worked out from a draft d.
 // makeLifepath(LP, SPECIES) gives the builder its rules; tools/rules_test.js tests them in seconds.
-function makeLifepath(LP, SPECIES) {
+function makeLifepath(LP, SPECIES, TALENTS) {
   const A = LP.attributes,
     D = LP.departments,
     F = LP.final;
@@ -206,7 +206,19 @@ function makeLifepath(LP, SPECIES) {
     if (!String(d.fin.name || "").trim()) need("per", "Give your character a name.");
     r.totA = A.reduce((s, a) => s + at[a], 0);
     r.totD = D.reduce((s, x) => s + dp[x], 0);
-    r.stress = at.fitness;
+    // maximum Stress: Fitness, or what the species ability and the chosen talents say (Vulcans: Control, p. 113)
+    const stx = [sp && sp.ability && sp.ability.text].concat(
+      (d.fin.talents || []).map(
+        n =>
+          (
+            list(TALENTS)
+              .concat(list(sp && sp.talents))
+              .find(t => t && t.name === n) || {}
+          ).text
+      )
+    );
+    r.stress = stressMaxOf({attributes: at, departments: dp}, stx);
+    r.stressFrom = stressAttr(stx);
     r.species = sp;
     r.career = c;
     r.untapped = untapped;

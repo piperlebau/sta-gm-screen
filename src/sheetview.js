@@ -8,12 +8,32 @@ function svCap(s) {
   s = String(s || "");
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+// the species entry for a name (core book first), and a character's species: the species field, or else a trait that names one
+// (characters made on the GM's form keep it as a trait). A trait such as "Bold: Security" is never taken for the species.
+function speciesEntry(name) {
+  const n = String(name || "")
+    .trim()
+    .toLowerCase();
+  return (n && typeof DATA !== "undefined" && DATA.find(e => e.section === "species" && e.title.toLowerCase() === n)) || null;
+}
+function speciesName(c) {
+  if (c && String(c.species || "").trim()) return String(c.species).trim();
+  const t = (c && c.traits ? c.traits : []).find(x => speciesEntry(x));
+  return t ? speciesEntry(t).title : "";
+}
+// the ability texts that can change maximum Stress (rules.js stressMaxOf): the species ability and the special rules
+function stressTexts(c, spName) {
+  const e = speciesEntry(spName == null ? speciesName(c) : spName);
+  // once each: a builder character's special rules repeat the species ability
+  return [...new Set([e && e.ability && e.ability.text].concat((c && c.special ? c.special : []).map(x => x && x.text)).filter(Boolean))];
+}
 function sheetViewHtml(c, opt) {
   const showName = !opt || (opt.top !== false && opt.name !== false),
     top = !opt || opt.top !== false;
   const L = v => (v || []).filter(Boolean),
     e = svEsc;
-  const species = L(c.traits)[0] || "";
+  const species = speciesName(c),
+    traits = L(c.traits).filter(t => t.toLowerCase() !== species.toLowerCase());
   const sub = [c.rank, c.role].filter(Boolean).join(", ");
   const facts = [
     ["Species", species],
@@ -25,11 +45,21 @@ function sheetViewHtml(c, opt) {
   const special = L(c.special),
     atk = L(c.attacks);
   return html`<div class="sv">
-    ${showName || sub || facts.length ? html`<div class="svHead">${showName ? html`<div class="svName">${c.name}</div>` : ""}${sub ? html`<div class="svSub">${sub}</div>` : ""}${facts.length ? html`<div class="svFacts">${facts.map(f => html`<span><i>${raw(f[0])}</i> ${f[1]}</span>`)}</div>` : ""}</div>` : ""}${top ? html`<div class="svNums"><span><i>Stress</i> ${c.stress || 0} / ${c.stressMax || 0}</span>${c.kind === "pc" ? html`<span><i>Determination</i> ${c.det || 0} / 3</span>` : ""}${c.protection ? html`<span><i>Protection</i> ${c.protection}</span>` : ""}</div>` : ""}
+    ${showName || sub || facts.length ? html`<div class="svHead">${showName ? html`<div class="svName">${c.name}</div>` : ""}${sub ? html`<div class="svSub">${sub}</div>` : ""}${facts.length ? html`<div class="svFacts">${facts.map(f => html`<span><i>${raw(f[0])}</i> ${f[1]}</span>`)}</div>` : ""}</div>` : ""}${top ? html`<div class="svNums"><span><i>Stress</i> ${c.stress || 0} / ${c.stressMax || 0}</span>${c.kind === "pc" ? html`<span><i>Determination</i> ${c.det || 0} / 3</span>` : ""}${c.protection ? html`<span><i>Protection</i> ${c.protection}</span>` : ""}</div>${conditionHtml(c)}` : ""}
     <h4 class="svH">Attributes</h4>${box(SV_ATTR, c.attributes)}<h4 class="svH">Departments</h4>
     ${box(SV_DEPT, c.departments)}${L(c.values).length ? html`<h4 class="svH">Values</h4><ul class="svVals">${c.values.map(v => html`<li>${isChallenged(c, v) ? html`<s>${v}</s> <span class="sub">challenged: rewrite it at the end of the mission</span>` : v}</li>`)}</ul>` : ""}${L(c.focuses).length ? html`<h4 class="svH">Focuses</h4><div class="svChips">${c.focuses.map(f => html`<span>${f}</span>`)}</div>` : ""}${special.length ? html`<h4 class="svH">Talents and abilities</h4>${special.map(s => html`<details class="svTal"><summary>${s.name}</summary><p>${s.text || ""}</p></details>`)}` : ""}${
-      L(c.traits).length > 1
-        ? html`<h4 class="svH">Traits</h4><div class="svChips">${c.traits.slice(1).map(t => html`<span>${t}</span>`)}</div>`
-        : ""
+      traits.length ? html`<h4 class="svH">Traits</h4><div class="svChips">${traits.map(t => html`<span>${t}</span>`)}</div>` : ""
     }${atk.length ? html`<h4 class="svH">Weapons</h4><ul class="svAtk">${atk.map(a => html`<li><b>${a.name}</b> ${[a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities].filter(x => x && String(x).trim()).join(", ")}</li>`)}</ul>` : ""}${c.notes ? html`<h4 class="svH">Notes</h4><p class="svNotes">${c.notes}</p>` : ""}</div>`;
+}
+// Fatigued, Defeated and Dying in plain words (Core pp. 278 and 292), for the sheet, the GM's card and the phone
+function conditionHtml(c) {
+  const f = fatigueTask(c, "", 0),
+    shut = shutAttr(c);
+  return html`${f.on ? html`<p class="cond">Fatigued: every task is +1 Difficulty${shut ? html`, and ${svCap(shut)} is shut down: any task using it fails` : ", and one attribute is shut down (not chosen yet)"}. Core p. 278.</p>` : ""}${
+    isDying(c)
+      ? html`<p class="cond dying"><b>Dying.</b> Defeated with a Deadly Injury: dies at the end of the scene without medical attention (First Aid, Daring + Medicine, Difficulty 2). Core p. 292.</p>`
+      : c.defeated
+        ? html`<p class="cond">Defeated: can't take actions for the rest of the scene. Core p. 292.</p>`
+        : ""
+  }`;
 }

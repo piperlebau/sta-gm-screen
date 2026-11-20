@@ -392,7 +392,8 @@ function playerDet(a, c) {
     renderInit();
     renderSpend();
     renderHits();
-    if (document.querySelector("#modeSeg [aria-pressed=true]") !== document.querySelector('#modeSeg [data-mode="' + modeNow() + '"]')) applyMode();
+    if (document.querySelector("#modeSeg [aria-pressed=true]") !== document.querySelector('#modeSeg [data-mode="' + modeNow() + '"]'))
+      applyMode();
     sessionClock();
   };
 }

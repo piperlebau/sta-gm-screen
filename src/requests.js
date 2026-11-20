@@ -35,7 +35,12 @@ function cleanSheet(x) {
     species: str(x.species, 60),
     attributes,
     departments,
-    stressMax: int(x.stressMax, 0, 20, attributes.fitness),
+    stressMax: int(
+      x.stressMax,
+      0,
+      20,
+      stressMaxOf({attributes, departments}, stressTexts({species: x.species, traits: arr(x.traits, 6, 60)}))
+    ),
     attacks,
     focuses: arr(x.focuses, 8, 40),
     values: arr(x.values, 6, 160),

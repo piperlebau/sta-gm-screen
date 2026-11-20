@@ -47,6 +47,8 @@ button{cursor:pointer}
 #cols .panel.wide{flex-basis:min(560px,100%)}
 #cols .panel.xwide{flex-basis:min(860px,100%)}
 #cols.list .panel{flex-basis:min(760px,100%)}
+#cols.npcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-rows:max-content;align-content:start;align-items:start;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none}
+#cols.npcs .panel{max-height:none}#cols.npcs .npcBar,#cols.npcs>.empty{grid-column:1/-1}
 .strip{flex:none}
 .pbody{overflow-y:auto;overflow-x:auto;min-height:0;scrollbar-color:var(--line) transparent}
 .panel{background:var(--panel);border-radius:0 16px 16px 0;overflow:hidden;break-inside:avoid;margin:0 0 12px}
@@ -88,7 +90,7 @@ mark{background:var(--apricot);color:var(--bg);border-radius:2px;padding:0 1px}
 .panel.inner.shut .pbody{display:none}
 #roster2{max-height:70vh;overflow-y:auto}
 .notesBody textarea{min-height:110px;resize:vertical}
-#sceneBar{position:sticky;bottom:0;z-index:3;margin:0 0 12px;display:flex;justify-content:flex-end}
+#sceneBar{position:sticky;bottom:0;z-index:3;margin:0;padding-bottom:12px;background:var(--bg);display:flex;justify-content:flex-end}
 #barBody{flex:1;display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:0 16px 16px 0;padding:4px 6px 4px 0;min-height:52px;box-shadow:0 -6px 16px rgba(8,12,22,.55);min-width:0}
 #barBody .cap{width:34px;align-self:stretch;background:var(--apricot);flex:none}
 .barGo{border:0;background:transparent;text-align:left;min-height:44px;padding:0 4px;white-space:nowrap}
@@ -166,7 +168,7 @@ dialog .trkBtns{margin-top:14px}
 #side .pbody{flex:1}
 .rgroup{font:500 17px var(--head);letter-spacing:.02em;color:var(--dim);margin:0;padding:8px 14px 2px}
 .card{padding:8px 14px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
-.card.down{opacity:.62}
+.card.down{opacity:.62}.card.down.dying{opacity:1}
 .cardTop{display:flex;flex-direction:column;align-items:flex-start}
 .cname{border:0;background:transparent;font-weight:600;font-size:16px;padding:6px 0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);min-height:36px}
 .stp{display:flex;align-items:center;gap:6px}.stp span{flex:1}
@@ -244,9 +246,12 @@ dialog .trkBtns{margin-top:14px}
 .term{display:inline;background:none;border:0;padding:0;margin:0;min-height:0;color:inherit;font:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 .termTip{margin:8px 0 0;font-size:14px;line-height:1.4}
 #pNoteBar .termTip .sub{color:inherit;opacity:.8}
-#pNoteBar{background:#4A3320;color:#FFE2C2;border-radius:10px;padding:10px 14px;margin:0 0 12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+#pNoteBar{background:#4A3320;color:#FFE2C2;border-radius:10px;padding:10px 14px;margin:0 0 12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;transition:opacity .5s}
+#pNoteBar.fade{opacity:0}@media (prefers-reduced-motion:reduce){#pNoteBar{transition:none}}
 [data-hit]{white-space:normal!important;height:auto!important;min-height:44px;text-align:left;padding:10px 14px!important;line-height:1.3}
 .hint{font-size:13px;color:var(--dim);margin:2px 0 8px;max-width:72ch}
+.cond{margin:4px 0;padding:6px 10px;border-left:4px solid var(--apricot);background:#2A2333;color:var(--ink);font-size:14px;border-radius:0 6px 6px 0}
+.cond.dying{border-left-color:#FF8A7A;background:#4A1E1E;color:#FFE4DE}.chip.bad.dying{background:#FF8A7A;color:#000}.cardWhy{margin:2px 0 0}
 body.play .hint{display:none!important}
 body.play #main{display:flex;flex-direction:column}
 body.play #top{order:0} body.play #scene{order:1;margin-bottom:12px} body.play #mid{order:2;height:52vh!important;grid-template-columns:minmax(0,1fr)!important}
@@ -285,7 +290,7 @@ ol.guide li{margin:0 0 6px}
  #top{position:static;background:var(--bg);z-index:2;padding-bottom:8px;gap:8px}
  #q{width:100%}.grow{display:none}
  .pool{flex:1;justify-content:space-between;padding-left:14px}
- #content{overflow:visible}#cols{display:block;height:auto;overflow:visible}#cols .panel{max-height:none;margin:0 0 12px}.pbody{overflow:visible}
+ #content{overflow:visible}#cols,#cols.npcs{display:block;height:auto;overflow:visible}#cols .panel{max-height:none;margin:0 0 12px}.pbody{overflow:visible}
  #scene{margin-top:4px}
  #detail{inset:0;width:auto;border-radius:0;border-width:0}
  #pdfPane,#detail.open ~ #pdfPane{inset:0;border-radius:0;border-width:0;z-index:6}
@@ -322,7 +327,7 @@ ol.guide li{margin:0 0 6px}
 @media (max-height:820px) and (min-width:761px){.nav{height:38px;font-size:17px}#rail h1{min-height:52px}}
 #saveNote{display:flex;align-items:center;padding:0 12px;background:var(--apricot);color:#000;font:600 14px var(--head);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:75%}
 #saveNote:empty{display:none}
-#main{grid-column:2;grid-row:2;padding:0 0 12px 26px}
+#main{grid-column:2;grid-row:2;padding:0 0 0 26px}
 #top{padding-top:14px}
 /* top bar: mode switch, and the pools and Roll kept together */
 .seg{display:flex;gap:4px}
@@ -526,19 +531,28 @@ function renderSection(){
     }
     html += '</div></section>';
   }
-  $("#cols").className = ""; $("#cols").innerHTML = (section === "npcs" && !groups.size ? html + '<div class="empty">No NPCs match these filters.</div>' : html) || '<div class="empty">Nothing in this section yet.</div>';
+  $("#cols").className = section === "npcs" ? "npcs" : ""; $("#cols").innerHTML = (section === "npcs" && !groups.size ? html + '<div class="empty">No NPCs match these filters.</div>' : html) || '<div class="empty">Nothing in this section yet.</div>';
 }
+// search words: small words such as "how", "do" and "I" are dropped, so "how do I attack" looks for "attack"
+const SEARCH_STOP = new Set("a an and are at be by can could did do does for from get got how i if in into is it its me my of on or should so than that the then there this to was we what when where which who why will with would you your".split(" "));
+const searchWords = q => String(q || "").toLowerCase().split(/[^a-z0-9'+-]+/).filter(t => t.length > 1 && !SEARCH_STOP.has(t));
 function score(e){
   if(e.dup) return 0;
   const f = [[e.title,10],[(e.keywords||[]).join(" "),6],[e.group,3],[e.cost,2],[e.summary,2],[(e.details||[]).join(" "),1],[e.explain,1],[(e.steps||[]).join(" "),1],[e.example,1],[e.table?JSON.stringify(e.table):"",1]];
-  let total = 0;
+  let total = 0, inTitle = 0;
   for(const t of tokens){
     let best = 0;
-    for(const [txt,w] of f){ const s = String(txt||"").toLowerCase(); if(s.includes(t)) best = Math.max(best, w + (w===10 && s.startsWith(t) ? 5 : 0)); }
+    // a whole word or the start of one counts fully; inside a longer word ("do" in "down") only for longer search words
+    const word = new RegExp("(^|[^a-z0-9])" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    for(const [txt,w] of f){ const s = String(txt||"").toLowerCase(); if(word.test(s) || (t.length > 3 && s.includes(t))) best = Math.max(best, (word.test(s) ? w : w / 2) + (w===10 && s.startsWith(t) ? 5 : 0)); }
     if(!best) return 0;
+    if(best >= 10) inTitle++;
     total += best;
   }
-  return total;
+  // every word in the title ranks above a match in the text; shorter titles (closer matches) first. Rules come before
+  // the catalogues (talents, species, NPCs), so "attack" finds the attack rule before the Attack Run talent
+  total += inTitle === tokens.length ? 20 - Math.min(10, String(e.title).length / 4) : 0;
+  return /^(talents|species|npcs)$/.test(e.section) ? total * 0.7 : total;
 }
 function renderSearch(){
   const hits = DATA.map(e => [score(e), e]).filter(x => x[0]).sort((a,b) => b[0]-a[0]).slice(0,60);
@@ -582,7 +596,9 @@ function openDetail(id){
     tableHtml(e.table) +
     ((e.details||[]).length ? (e.explain ? '<h3>Also</h3>' : '') + '<ul>'+e.details.map(d => '<li>'+hl(d)+'</li>').join("")+'</ul>' : '') +
     (e.example ? '<div class="ex"><h3>Example</h3><p>'+hl(e.example)+'</p></div>' : '');
-  $("#dfoot").textContent = "Open " + (BOOKS[e.book || "core"] || BOOKS.core).title + ", page " + e.page; $("#dfoot").dataset.book = e.book || "core";
+  // the player page has no PDF viewer (BOOKS lives in viewer.js), so it names the book without one
+  const bk = typeof BOOKS !== "undefined" ? BOOKS[e.book || "core"] || BOOKS.core : {title: e.book === "species" ? "Species Sourcebook" : e.book === "c24" ? "24th Century Campaign Guide" : "Core Rulebook"};
+  $("#dfoot").textContent = "Open " + bk.title + ", page " + e.page; $("#dfoot").dataset.book = e.book || "core";
   $("#dfoot").dataset.page = e.page;
   $("#detail").classList.add("open");
   document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel"));
@@ -613,7 +629,8 @@ rail.addEventListener("click", ev => { const b = ev.target.closest(".nav"); if(!
 function fromHash(){ const h = location.hash.slice(1); if(secName[h]){ section = h; if(!tokens.length) render(); } }
 addEventListener("hashchange", fromHash);
 // search
-$("#q").addEventListener("input", ev => { tokens = ev.target.value.toLowerCase().split(/\s+/).filter(t => t.length > 1); render(); });
+// results show wherever the search was typed: on a phone or a narrow window the character view (body.rv) gives way to them
+$("#q").addEventListener("input", ev => { tokens = searchWords(ev.target.value); if(tokens.length) document.body.classList.remove("rv"); render(); });
 $("#content").addEventListener("click", ev => { if(ev.target.closest("[data-askq]")){ askDlg($("#q").value.trim()); return; }
   const nt = ev.target.closest("[data-note]"); if(nt){ openNotes(nt.dataset.note); return; }
   const pp = ev.target.closest("[data-pdfp]"); if(pp){ showPdf(+pp.dataset.pdfp, pp.dataset.book); return; }

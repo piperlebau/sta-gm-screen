@@ -38,7 +38,8 @@ function attackDlg(c) {
       <option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option>
       <option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option>
       <option value="Area">Yes, Area: severity 1 less, and it can hit others nearby</option></select></div><label class="chk">
-      <input id="kO" type="checkbox"> Opposed: the target is defending in melee, or in cover</label><div id="kOpp" hidden><div class="two">
+      <input id="kO" type="checkbox"> Opposed: the target is aware and defending in melee, or is in cover (Core p. 290)</label><div id="kOpp" hidden>
+      <label for="kDF">Target's focus for the defence</label><select id="kDF"></select><div class="two">
       <span>${field("kOS", "Target\'s successes (this becomes the Difficulty)", 1, 0, 9)}</span><span><label>&nbsp;</label>
       <button type="button" class="btn" data-k="defroll" style="width:100%">Roll for the target</button></span></div>
       <p class="sub" id="kOR"></p></div><p class="out" id="kSum"></p><div class="trkBtns">
@@ -77,15 +78,26 @@ function attackInput(ev) {
   const id = ev && ev.target ? ev.target.id : "";
   if (id === "kA") attackFill(true);
   else if (id === "kW") attackFill(false);
-  $("#kOpp").hidden = !$("#kO").checked;
   const A = state.chars.find(x => x.id === $("#kA").value),
     w = weaponsFor(A)[+$("#kW").value] || {},
-    charge = hasQ(wQual(w), "Charge");
+    charge = hasQ(wQual(w), "Charge"),
+    m = isMelee(w),
+    T = state.chars.find(x => x.id === $("#kT").value);
+  // a melee attack is opposed when the target can defend itself, so that is the default (Core p. 290); the GM can untick it
+  if (!ev || id === "kA" || id === "kW") $("#kO").checked = m;
+  if (!ev || ["kA", "kW", "kT"].includes(id)) {
+    const fs = list(T && T.focuses),
+      pick = focusFor(fs, {melee: m, defend: true});
+    $("#kDF").innerHTML =
+      html`<option value="">None applies</option>${fs.map(f => html`<option${f === pick ? " selected" : ""}>${f}</option>`)}`;
+    $("#kDF").disabled = !fs.length;
+  }
+  $("#kOpp").hidden = !$("#kO").checked;
   $("#kChW").hidden = !charge;
   if (!charge) $("#kCh").value = "";
-  ((m = isMelee(w)), (T = state.chars.find(x => x.id === $("#kT").value)));
   const diff = $("#kO").checked ? Math.max(0, num("kOS", 1)) : m ? 1 : 2,
-    deadly = $("#kI").value === "Deadly";
+    deadly = $("#kI").value === "Deadly",
+    broke = deadly && A && !isCrew(A) && state.threat < 1;
   $("#kSum").textContent =
     (m ? "Melee: Daring + Security, target must be within Reach" : "Ranged: Control + Security, target must be visible") +
     ". Difficulty " +
@@ -93,6 +105,9 @@ function attackInput(ev) {
     (T ? " against " + T.name : "") +
     "." +
     (deadly ? (A && isCrew(A) ? " Choosing Deadly adds 1 Threat." : " Choosing Deadly costs 1 Threat.") : "");
+  $("#kSum").className = broke ? "alert" : "out";
+  if (broke) $("#kSum").textContent += " You have 0 Threat: choose Stun, or add Threat first.";
+  $('[data-k="go"]').disabled = !!broke;
 }
 onDlg("k", b => {
   const A = state.chars.find(x => x.id === $("#kA").value),
@@ -103,8 +118,11 @@ onDlg("k", b => {
   if (b.dataset.k === "defroll") {
     const at = m ? "daring" : "control",
       tn = (T.attributes[at] || 0) + (T.departments.security || 0),
+      foc = $("#kDF").value,
       d = [d20(), d20()],
-      s = d.reduce((x, v) => x + scoreDie(v, tn, T.departments.security || 0, false), 0);
+      rolled = d.reduce((x, v) => x + scoreDie(v, tn, T.departments.security || 0, !!foc), 0),
+      s = defendSuccesses(rolled, T, at), // Fatigued sets 1 less, or none with the shut-down attribute (Core pp. 256 and 278)
+      fat = s !== rolled ? (shutAttr(T) === at ? ", none: " + cap(at) + " is shut down while Fatigued" : ", 1 less for Fatigued") : "";
     $("#kOS").value = s;
     $("#kOR").textContent =
       T.name +
@@ -114,13 +132,23 @@ onDlg("k", b => {
       tn +
       " (" +
       cap(at) +
-      " + Security, no focus assumed): " +
+      " + Security, " +
+      (foc ? "focus " + foc : "no focus") +
+      "): " +
+      rolled +
+      (rolled === 1 ? " success" : " successes") +
+      fat +
+      ". Difficulty " +
       s +
-      (s === 1 ? " success." : " successes.");
-    addLog(T.name + " defended: rolled " + d.join(", ") + ", " + s + (s === 1 ? " success." : " successes."), cur().id);
+      ".";
+    addLog(
+      T.name + " defended: rolled " + d.join(", ") + (foc ? " with " + foc : "") + ", " + s + (s === 1 ? " success." : " successes."),
+      cur().id
+    );
     attackInput();
     return;
   }
+  if ($("#kI").value === "Deadly" && !isCrew(A) && state.threat < 1) return attackInput(); // an NPC's Deadly attack needs 1 Threat
   dlg.atk = {
     targetId: T.id,
     attackerId: A.id,
@@ -137,6 +165,8 @@ onDlg("k", b => {
   closeDlg();
   openRoll(A);
   roll.attack = dlg.atk;
+  roll.focusPick = focusFor(A.focuses, {weapon: w, melee: m}); // e.g. Hand Phasers for a phaser, Hand-to-Hand for a bat'leth
+  $("#rFocus").checked = !!roll.focusPick;
   $("#rAttr").value = m ? "daring" : "control";
   $("#rDept").value = "security";
   $("#rDiff").value = diff;
@@ -149,8 +179,7 @@ function attackBox(ok, mom, fail) {
   if (!a) return "";
   const T = state.chars.find(x => x.id === a.targetId);
   if (!T) return "";
-  if (!ok)
-    return html`<p class="alert">Miss.${a.opposed && fail > 0 ? " The target won the opposed task and gains " + fail + " Momentum. With 2 of it they can hit back." : ""}</p>`;
+  if (!ok) return a.opposed && fail > 0 ? oppWinBox(a, T, fail) : html`<p class="alert">Miss.</p>`;
   const qs = pQuals(a),
     cost = hasQ(qs, "Intense") ? 1 : 2,
     maxAdd = Math.min(2, Math.floor(mom / cost)),
@@ -166,7 +195,11 @@ function attackBox(ok, mom, fail) {
     ${maxAdd ? html`<label for="kAdd">Spend Momentum on extra severity (${cost} each, at most +2)</label><select id="kAdd">${Array.from({length: maxAdd + 1}, (_, i) => html`<option value="${i}">+${i}${i ? " for " + i * cost + " Momentum" : ""}</option>`)}</select>` : ""}
     ${others.length && mom ? html`<p class="sub" style="margin:8px 0 0">Area: also hit others in the same zone, 1 Momentum each (Core p. 241)</p>${others.map(areaBox)}` : ""}
     ${dis.length && mom ? html`<label for="kDis">Disarm: they drop a weapon within Reach (Core p. 293)</label><select id="kDis"><option value="">No</option>${dis.map((d, i) => html`<option value="${i}">${d.name} for ${d.cost} Momentum</option>`)}</select>` : ""}
-    <p class="sub" id="kLeft"></p>
+    <p class="sub" id="kLeft"></p>${
+      roll.setup && roll.setup.side === "gm"
+        ? html`<label class="chk"><input id="kToT" type="checkbox" checked> Add the Momentum left over to Threat when the hit is applied (an NPC can't save Momentum, Core p. 265)</label>`
+        : ""
+    }
     <div class="trkBtns"><button type="button" class="btn pri" data-r="applyhit">Apply the hit to ${T.name}</button></div>
     <p class="sub" id="kWarn"></p></div>`;
 }
@@ -184,8 +217,17 @@ function attackCalc() {
   if (!roll || !roll.attack || !$("#kLeft")) return;
   const x = attackSpend(roll.attack);
   $("#kLeft").textContent =
-    x.left < 0 ? "That is " + -x.left + " Momentum more than you have." : x.spent ? x.left + " Momentum left after these." : "";
+    x.left < 0
+      ? "That is " + -x.left + " Momentum more than you have."
+      : x.spent || $("#kToT")
+        ? x.left + " Momentum left after these."
+        : "";
   $('[data-r="applyhit"]').disabled = x.left < 0;
+  if ($("#kToT")) {
+    $("#kToT").closest("label").hidden = x.left <= 0;
+    $('[data-r="applyhit"]').textContent =
+      "Apply the hit to " + x.T.name + (x.left > 0 && $("#kToT").checked ? " and add " + x.left + " to Threat" : "");
+  }
 }
 $("#dlgBody").addEventListener("input", ev => {
   if (ev.target.closest(".kBox")) attackCalc();
@@ -196,7 +238,8 @@ onDlg("r=applyhit", () => {
     x = attackSpend(a),
     T = x.T;
   if (!T || x.left < 0) return;
-  const banked = !$("#rBank") || ($('[data-r="bank"]') && $('[data-r="bank"]').disabled);
+  const toThreat = $("#kToT") && $("#kToT").checked && x.left > 0 ? x.left : 0,
+    banked = !!$("#kToT") || !$("#rBank") || ($('[data-r="bank"]') && $('[data-r="bank"]').disabled);
   if (x.left > 0 && !banked && !a.warned) {
     a.warned = true;
     $("#kWarn").textContent = x.left + " Momentum would be left over. Save it or spend it first, or tap Apply again to drop it.";
@@ -221,10 +264,16 @@ onDlg("r=applyhit", () => {
       (pierce ? ", Piercing" : "") +
       "." +
       (x.area.length ? " Area: also hits " + x.area.map(c => c.name).join(", ") + "." : "") +
-      (x.dis ? " Disarm: " + T.name + " drops " + (x.dis.named ? "their " : "") + x.dis.name + " within Reach." : ""),
+      (x.dis ? " Disarm: " + T.name + " drops " + (x.dis.named ? "their " : "") + x.dis.name + " within Reach." : "") +
+      (toThreat ? " " + toThreat + " Momentum left over added to Threat." : ""),
     cur().id,
     roll.logId
   );
+  if (toThreat) {
+    state.threat += toThreat;
+    save();
+    pools();
+  }
   roll = null;
   hitDlg(T);
   hitReq.from = from;
@@ -233,5 +282,77 @@ onDlg("r=applyhit", () => {
   $("#hName").value = name;
   if ($("#hPierce")) $("#hPierce").checked = pierce;
   dlg.hitNext = x.area.map(c => ({id: c.id, sev, type, name, pierce, from}));
+  if ($("#dlgBody").oninput) $("#dlgBody").oninput();
+});
+// the defender won an opposed attack (Core pp. 256 and 290): they gain 1 Momentum per success short. They may spend 2 to
+// Counterattack, hitting the attacker with one of their weapons; the rest is saved (crew: the Momentum pool; NPCs: Threat)
+function oppWinBox(a, T, gain) {
+  const A = state.chars.find(x => x.id === a.attackerId),
+    crew = isCrew(T),
+    ws = weaponsFor(T).filter(w => !list(T.dropped).includes(w.name)),
+    first = Math.max(
+      0,
+      ws.findIndex(w => isMelee(w) === a.melee)
+    ),
+    save = crew ? "Save " + gain + " to the Momentum pool" : "Add " + gain + " to Threat";
+  roll.oppN = gain;
+  if (roll.oppDone) return html`<p class="alert">Miss. ${roll.oppDone}</p>`;
+  return html`<div class="atkBox kBox"><p><b>Miss.</b> ${T.name} won the opposed task and gains ${gain} Momentum (Core p. 256).</p>${
+    gain >= 2 && A && ws.length
+      ? html`<p class="sub" style="margin:8px 0 0">Counterattack: ${T.name} spends 2 of it to hit ${A.name} back (Core p. 290)${gain > 2 ? html`; the other ${gain - 2} ${crew ? "go to the Momentum pool" : "go to Threat"}` : ""}.</p>
+        <div class="two"><span><label for="kCW">Weapon</label><select id="kCW">${ws.map((w, i) => html`<option value="${i}"${i === first ? " selected" : ""}>${w.name} (${w.injury || ""} ${w.severity ?? ""})</option>`)}</select></span>
+        <span><label for="kCI">Injury</label><select id="kCI"><option>Stun</option><option>Deadly</option></select></span></div>
+        <div class="trkBtns"><button type="button" class="btn pri" data-r="counter">Counterattack ${A.name}</button>`
+      : html`<div class="trkBtns">`
+  }<button type="button" class="btn${gain >= 2 && A && ws.length ? "" : " pri"}" data-r="oppbank">${save}</button></div><p class="sub" id="kCWarn"></p></div>`;
+}
+function oppKeep(T, n) {
+  if (n <= 0) return "";
+  if (!isCrew(T)) {
+    state.threat += n;
+    return n + " added to Threat.";
+  }
+  const put = Math.min(n, 6 - state.momentum);
+  state.momentum += put;
+  return put + " saved to the Momentum pool" + (put < n ? " (it is full)." : ".");
+}
+onDlg("r=oppbank", () => {
+  if (!roll || !roll.attack || roll.oppDone) return;
+  const T = state.chars.find(x => x.id === roll.attack.targetId),
+    gain = roll.oppN || 0;
+  if (!T) return;
+  roll.oppDone = T.name + " won: " + oppKeep(T, gain);
+  addLog(T.name + " won the opposed attack: " + roll.oppDone.replace(/^.*?won: /, ""), cur().id);
+  save();
+  pools();
+  rollShow();
+});
+onDlg("r=counter", () => {
+  if (!roll || !roll.attack || roll.oppDone) return;
+  const a = roll.attack,
+    T = state.chars.find(x => x.id === a.targetId),
+    A = state.chars.find(x => x.id === a.attackerId),
+    gain = roll.oppN || 0;
+  if (!T || !A || gain < 2) return;
+  const w = weaponsFor(T).filter(x => !list(T.dropped).includes(x.name))[+$("#kCW").value],
+    type = $("#kCI").value,
+    deadly = type === "Deadly";
+  if (!w) return;
+  if (deadly && !injuryOpts(w).includes("Deadly")) return ($("#kCWarn").textContent = w.name + " can only Stun.");
+  if (deadly && !isCrew(T) && state.threat < 1)
+    return ($("#kCWarn").textContent = "A Deadly counterattack costs 1 Threat, and you have 0.");
+  if (deadly) state.threat = isCrew(T) ? state.threat + 1 : state.threat - 1; // Deadly: crew add 1 Threat, NPCs pay 1 (Core p. 290)
+  const kept = oppKeep(T, gain - 2),
+    wn = w.name.replace(/\s*\(.*\)$/, "");
+  addLog(T.name + " won the opposed attack and counterattacks " + A.name + " with " + wn + (kept ? ". " + kept : "."), cur().id);
+  save();
+  pools();
+  roll = null;
+  hitDlg(A);
+  hitReq.from = T.name + " counterattacked with " + wn;
+  $("#dlgTitle").textContent = "Counterattack: " + T.name + " hits " + A.name;
+  $("#hSev").value = +w.severity || 1;
+  $("#hType").value = type;
+  $("#hName").value = (deadly ? "" : "Stunned by ") + wn + (deadly ? " wound" : "");
   if ($("#dlgBody").oninput) $("#dlgBody").oninput();
 });
