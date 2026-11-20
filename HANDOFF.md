@@ -98,3 +98,6 @@ Tasks 11-12 depend on reading rules accurately: do not give them to a small mode
 Round-table tiers 1 and 2 done 2026-11-15. Remaining from it: prep scenes, starship combat (task 12), data audit (task 11). Earlier playtest follow-ups: "Value challenged" button on crew cards (adds Determination, logs it); Directives box in the scene, visible to players; plain-language hints for Resistance and tracker marks; trait hints in the roller.
 
 Smaller follow-ups noted in CHANGELOG.md: ship assist and trait effects in the player roller; ship-to-ship attack flow; Piercing personal weapons; group-challenge rule.
+
+## Running two test suites at once
+feature_test.py and privacy_test.py start the table server on fixed ports (8821, 8811). Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.

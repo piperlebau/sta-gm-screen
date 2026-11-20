@@ -577,7 +577,7 @@ async def main():
         check("QR scans back to the address", got == "http://192.168.1.23:8080", got)
         check("no page errors (join)", not errs, errs[:2])
         # tasks 5 and 6: player station picker and player ship view
-        with Server(8821) as srv:
+        with Server(8821 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
             gm, pl, errs = await gm_and_player(b, srv)
             await pl.evaluate("document.body.classList.remove('rv')")
             names = lambda: pl.locator("#cols .thead, #cols .row").all_inner_texts()

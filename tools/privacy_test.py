@@ -11,7 +11,7 @@ state = {"v": 1, "updated": 1, "momentum": 2, "threat": 3, "notes": "SECRET-CAMP
             {"id": "n1", "sceneId": "s1", "name": "Villain", "kind": "major", "pthreat": 6, "pthreatMax": 6, "injuries": [], "attributes": {"daring": 99}, "departments": {}, "special": [{"name": "SECRET-ABILITY", "text": "x"}], "notes": "SECRET-NPC"}]}
 save.write_text(json.dumps(state))
 ip = subprocess.run("hostname -I", shell=True, capture_output=True, text=True).stdout.split()[0]
-port = "8811"; srv = subprocess.Popen(["node", str(ROOT / "server.js")], env=dict(os.environ, PORT=port), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+port = str(8811 + int(os.environ.get("PORT_OFFSET", "0"))); srv = subprocess.Popen(["node", str(ROOT / "server.js")], env=dict(os.environ, PORT=port), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 fails = []
 def check(name, ok):
     print(("ok   " if ok else "FAIL ") + name)
