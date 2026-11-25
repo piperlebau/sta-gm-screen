@@ -131,7 +131,10 @@ async def table(b):
         await settle(600); await pl.click('[data-pa="attack"]'); check("attack then lists only their own weapons", await pl.locator("#pW option").count() == 1); await shut(pl)
         await gm.evaluate("state.guide = true; save();"); await settle(900)
         await pl.click('#rollBtn'); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="security"]')
-        check("phones follow real dice: the steps show, the player types the dice, and the roll still sends", await pl.is_visible("#rGuide") and await pl.is_visible("#rDice") and await pl.inner_text("#rGo") == "Count my dice" and "Target number 13" in await pl.inner_text("#rGuide")); await shut(pl)
+        check("phones follow real dice: the steps show, the player types the dice, and the roll still sends", await pl.is_visible("#rGuide") and await pl.is_visible("#rDice") and await pl.inner_text("#rGo") == "Count my dice" and "Target number 13" in await pl.inner_text("#rGuide"))
+        check("with real dice, Count my dice waits for the dice and says so", await pl.is_disabled("#rGo") and "Type the dice" in await pl.inner_text("#rCost"))
+        await pl.fill("#rDice", "4 12"); await pl.dispatch_event("#rDice", "input")
+        check("and is ready once they're typed", not await pl.is_disabled("#rGo")); await shut(pl)
         await gm.evaluate("state.guide = false; save();")
         # characters from the Lifepath builder
         ch = {"kind": "sta2e-character", "v": 1, "method": "lifepath", "name": "Lt. Sela Voss", "pronouns": "she/her", "species": "Vulcan", "attributes": {"control": 10, "daring": 8, "fitness": 9, "insight": 9, "presence": 8, "reason": 12}, "departments": {"command": 2, "conn": 2, "engineering": 3, "medicine": 2, "science": 5, "security": 2}, "stressMax": 9, "focuses": ["Astrophysics", "Xenobiology", "Computers", "Quantum Mechanics", "Linguistics", "Cultural Studies"], "values": ["Logic first", "The crew is my family", "Knowledge is shared", "No one left behind"], "traits": ["Vulcan", "Starfleet Officer"], "talents": ["Untapped Potential", "Bold (X)"], "untapped": "reason", "role": "Science Officer", "rank": "Lieutenant", "pastime": "Music", "notes": "Lifepath: Vulcan."}

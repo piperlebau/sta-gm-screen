@@ -800,8 +800,8 @@ $("#nextRound").onclick = () => {
   if (!waiting.length) return nextRoundGo();
   openDlg(
     "Start round " + (cur().round + 1) + "?",
-    html`<p>${waiting.map(c => c.name).join(", ")} ${waiting.length === 1 ? "hasn't" : "haven't"} acted this round. A round ends once everyone has had a turn (Core p. 277).</p>
-      <div class="trkBtns"><button type="button" class="btn pri" data-nr="go">Start the next round anyway</button></div>`
+    html`<p>${waiting.map(c => c.name).join(", ")} ${waiting.length === 1 ? "hasn't" : "haven't"} acted this round. A round ends once everyone has had a turn.</p>
+      <div class="trkBtns"><button type="button" class="btn pri" data-nr="go">Start the next round anyway</button></div><p class="cite">Rules: Core p. 277.</p>`
   );
   $("#dlgCancel").textContent = "Not yet";
 };
@@ -837,15 +837,15 @@ function endSceneDlg() {
   openDlg(
     "End this scene",
     html`<p>When it ends:</p><ul class="endList">
-      <li>${m ? html`Momentum drops by 1 (${raw(m)} to ${raw(m - 1)}).` : "Momentum is already 0, so it stays there."} Core p. 261.</li>
-      <li>Turns and rounds start again.${here.some(c => usesThreat(c)) ? " NPCs' Personal Threat refills (p. 346)." : ""}</li>
-      ${here.some(c => isShip(c)) ? html`<li>Ships' shields come back to full (p. 308).</li>` : ""}
+      <li>${m ? html`Momentum drops by 1 (${raw(m)} to ${raw(m - 1)}).` : "Momentum is already 0, so it stays there."}</li>
+      <li>Turns and rounds start again.${here.some(c => usesThreat(c)) ? " NPCs' Personal Threat refills." : ""}</li>
+      ${here.some(c => isShip(c)) ? html`<li>Ships' shields come back to full.</li>` : ""}
       <li>Traits: you choose which to keep.</li></ul>
-      ${dying.map(c => html`<p class="alert endDying"><b>${c.name} is Dying.</b> Without medical attention they die when the scene ends (Core p. 292).
+      ${dying.map(c => html`<p class="alert endDying"><b>${c.name} is Dying.</b> Without medical attention they die when the scene ends.
         ${" "}Treat them first, or end it anyway: their card stays marked so you can decide what happened.</p>`)}
       <p>Then where does the story go?</p><div class="endPick">
       <button type="button" class="btn" data-end="here"><b>Next scene, same place</b><span>Everyone stays. Remove the traits that no longer apply.</span></button>
-      <button type="button" class="btn" data-end="new"><b>Next scene, somewhere new</b><span>Opens a new scene and brings the crew over. This one stays as you left it.</span></button></div>
+      <button type="button" class="btn" data-end="new"><b>Next scene, somewhere new</b><span>Opens a new scene and brings the crew over. This one stays as you left it.</span></button></div><p class="cite">Rules: Core pp. 261, 292, 308 and 346.</p>
       <div id="endNew" hidden><label for="endName">Where are we now?</label><input id="endName" type="text" maxlength="60" placeholder="Engineering, deck 12">
       <div class="trkBtns"><button type="button" class="btn pri" data-end="go">Start the new scene</button></div></div>
       <p>Or stop here:</p><div class="trkBtns"><button type="button" class="btn" data-end="session">End the session</button>

@@ -3,6 +3,25 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 Fixes from the independent review (Claude Opus 5.5)
+An independent reviewer checked the phone, GM screen and builder against the spec and found 15 confirmed gaps; the design check had missed most of them. Fixed:
+- GM dialogs are wider (760 px) and taller, and the main button is pinned at the bottom of the scrolling body (it started 40 to 300 px below the fold at 1366x768). Ask to roll's phone preview rides in the pinned row; Difficulty sits at the top beside the quick picks. Phone dialogs pin their main button the same way (Edit my character).
+- Incoming folds from three cards; when crowded, Just in collapses to "Show N" under To handle. Only To handle cards fold, and a card's only action stays in sight.
+- Prep's side column: panels take their natural height and the column scrolls (Incoming was clipped to 125 px with its buttons outside).
+- Phone New roll starts a blank roll (it was a two-tap re-roll, used to fish).
+- The GM's Ask shows only when something can answer; search then offers "Ask this as a question", otherwise its placeholder says Search the rules. The no-model message points to Campaign file, not "Rulebook files".
+- A Defeated card leads with Revive (First Aid); Ask to roll, Roll and Attack are gone rather than greyed out.
+- Phone real dice: the dice field sits in the pinned bar, and Count my dice waits for the dice and says so. After a result, the setup summary steps aside.
+- Citations: End scene, Next round, the Threat spend list and the value sheet's note use one line at the foot; inline ones in labels and results are gone.
+- Colours by meaning: the GM's labels are the neutral frame colour (they cycled sky, lilac, apricot by position), Threat's number is coral, the session timer is neutral; the phone's Help tab, "How this screen works" and Focuses lost apricot and sky.
+- Help off hides the empty-state explanations (Incoming, extended tasks).
+- Builder: used-up department ratings aren't shown at all (they were disabled); the rating buttons are 56 px wide; talents the character can't take yet fold behind Show all; the start page badges are plain text; the stray bar between Back and Next is gone.
+- Phone open departments show "not set yet" in words, not only to screen readers.
+- design_test.py: a dialog's main button must be in sight when it opens (rule 8); this found the phone's Edit my character.
+- Tests changed to match: Defeated card, New roll, Dying warning wording, builder ratings shown/not shown, Just in folding; new checks for hidden Ask, colours, typed dice.
+- Left as judgment calls: the board at 1024x768 still puts the roster below Turns and Incoming (the top bar is now one row); Prep's horizontal rules strip can cut a panel at the right edge; End scene's "Next scene:" note stays (it reports what changed).
+- Tested: full tier passes.
+
 ## 2026-11-25 Builder redesign (Claude Opus 5.5)
 - All at once: tapping the rating shown as next picks it (it used to toggle it off, so the first tap seemed to do nothing); "Next to place: 10" says which rating goes next.
 - Fill in everything now: a department rating already given out isn't offered to another department (it used to be offered and then flagged).

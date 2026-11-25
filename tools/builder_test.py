@@ -29,7 +29,7 @@ async def all_at_once(b):
     check("the sheet: 56 attributes, two departments, one value, the rest open", sum(sh["attributes"].values()) == 56 and sh["departments"]["science"] == 5 and sh["open"] == {"values": 3, "focuses": 6, "talents": 4, "depts": [3, 2, 2, 1]} and sh["traits"] == ["Vulcan", "Starfleet Officer"], sh)
     check("off the table: Save file and Copy code, no Send", await pg.is_visible('#aaoEnd [data-act="file"]') and not await pg.is_visible('[data-act="send"]'))
     await pg.click('[data-act="fillNow"]'); await pg.fill('[data-text="aao.focuses.0"]', "Astrophysics"); await pg.click('[data-set="aao.later.command"][data-val="3"]')
-    check("fill in now: each of 3, 2, 2 and 1 goes once (a 3 given out isn't offered again)", await pg.is_disabled('[data-set="aao.later.conn"][data-val="3"]'))
+    check("fill in now: each of 3, 2, 2 and 1 goes once (a 3 given out isn't shown again)", await pg.locator('[data-set="aao.later.conn"][data-val="3"]').count() == 0)
     await pg.click('[data-set="aao.later.conn"][data-val="2"]'); await pg.locator("#aTalList input:not([disabled])").first.check(); await settle(300)
     sh = await pg.evaluate("aaoSheet()")
     check("fill in now: what's filled leaves the open list", sh["open"]["focuses"] == 5 and sh["open"]["depts"] == [2, 1] and sh["open"]["talents"] == 3 and sh["departments"]["command"] == 3, sh["open"])
@@ -97,7 +97,7 @@ async def redesign(b):
     rest = await pg.evaluate("[...document.querySelectorAll('[data-set^=\"aao.later.\"]')].map(x => x.dataset.set)")
     k1, k2 = sorted(set(rest))[:2]
     await pg.click(f'[data-set="{k1}"][data-val="3"]'); await settle(100)
-    check("Fill in everything: a rating given out isn't offered to another department", await pg.is_disabled(f'[data-set="{k2}"][data-val="3"]') and not await pg.is_disabled(f'[data-set="{k2}"][data-val="2"]'), [k1, k2])
+    check("Fill in everything: a rating given out isn't shown for another department", await pg.locator(f'[data-set="{k2}"][data-val="3"]').count() == 0 and await pg.is_visible(f'[data-set="{k2}"][data-val="2"]'), [k1, k2])
     await pg.click('[data-act="fillLater"]'); await settle(200)
     await pg.evaluate("document.querySelector('[data-act=\"file\"]').scrollIntoView({block: 'end'})"); await settle(200)
     pos = await pg.evaluate("(() => { const f = document.querySelector('[data-act=\"file\"]').getBoundingClientRect(), t = document.querySelector('.aTot'); return [Math.round(f.bottom), t ? Math.round(t.getBoundingClientRect().top) : 9999]; })()")

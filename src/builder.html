@@ -165,6 +165,11 @@ h4{margin:16px 0 4px;font:600 18px var(--head);letter-spacing:.04em;text-transfo
 .sugg button,.pick{min-height:44px}
 .aTot .todo,.aTot .ready{border-radius:4px 12px 12px 4px}
 main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+/* independent review: the start page badges read as buttons, the bar between Back and Next shrank to a stray square,
+   and the later-department ratings were 31 px wide */
+.tag{background:none;color:var(--ink);border-radius:0;padding:0}
+nav.bot::before{display:none}
+.later .pick{flex:0 0 auto;min-width:56px;max-width:none}
 html{scroll-padding-bottom:170px}
 </style>
 </head>

@@ -197,7 +197,7 @@ function adHtml(c) {
       open = od && !D[d];
     return html`<div><span>${cap(a)}${a === shut ? ", shut down" : ""}</span><b>${A[a] ?? 0}</b></div>${
       open
-        ? html`<div class="open"><span>${cap(d)}</span><b aria-label="not set yet">–</b><button type="button" class="btn go" data-def="dept" data-pre="${d}">Set</button></div>`
+        ? html`<div class="open"><span>${cap(d)}<small class="notSet">not set yet</small></span><b aria-hidden="true">–</b><button type="button" class="btn go" data-def="dept" data-pre="${d}">Set</button></div>`
         : html`<div><span>${cap(d)}</span><b>${D[d] ?? 0}</b></div>`
     }`;
   })}</div>`;
@@ -281,7 +281,7 @@ function helpSet(on) {
   draw();
 }
 function helpHtml() {
-  return html`<div class="pHd apr"><h2>How this screen works</h2></div><ul class="pHelpList">${HELP.map(t => html`<li>${t}</li>`)}</ul>
+  return html`<div class="pHd"><h2>How this screen works</h2></div><ul class="pHelpList">${HELP.map(t => html`<li>${t}</li>`)}</ul>
     <div class="pEnd"><button type="button" class="btn" data-help="ok">Got it, hide help</button></div>`;
 }
 // values and Directives: tap one to use it (Core pp. 262 and 263)
@@ -306,7 +306,7 @@ function focusHtml(c) {
   const fs = list(c.focuses),
     of = (c.open && c.open.focuses) || 0;
   if (!fs.length && !of) return "";
-  return html`<div class="pHd sky"><h2>Focuses</h2></div>${fs.map(f => html`<div class="pRow s"><span>${f}</span></div>`)}${openRow(
+  return html`<div class="pHd"><h2>Focuses</h2></div>${fs.map(f => html`<div class="pRow s"><span>${f}</span></div>`)}${openRow(
     of,
     "A focus you haven't named yet",
     " focuses you haven't named yet",
@@ -749,7 +749,7 @@ function showResult() {
       ${t.comps}${t.comps === 1 ? " complication" : " complications"}. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for ${t.comps * 2} Threat</button></p>`;
   const sh = roll.call && roll.call.shot,
     op = roll.call && roll.call.opp;
-  if (!t.ok && !op) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too. Core p. 259.</p>';
+  if (!t.ok && !op) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too.</p>';
   if (sh)
     h += !t.ok
       ? '<p class="alert">Miss.</p>'

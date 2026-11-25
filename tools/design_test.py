@@ -41,6 +41,9 @@ AUDIT = r"""([sel, rules]) => {
   if (rules.includes(8)) {
     const sc = [root, ...root.querySelectorAll('*')].filter(e => e.scrollTop > 0);
     if (sc.length) out.push('8 opens scrolled down: ' + sc.map(name).join(', '));
+    // the main button is in sight when the dialog opens (found by the independent review at 1366x768)
+    const dr = root.getBoundingClientRect();
+    [...root.querySelectorAll('.btn.pri')].filter(vis).forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom > Math.min(innerHeight, dr.bottom) + 1) out.push('8 main button below the fold: ' + name(b)); });
   }
   return [...new Set(out)];
 }"""

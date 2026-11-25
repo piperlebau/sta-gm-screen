@@ -28,7 +28,7 @@ body.player #pTop{position:sticky;top:0;z-index:6;display:grid;grid-template-col
 .ptab{flex:1}
 .ptab[aria-selected=true]{background:var(--ink)}
 #pHelp{flex:none;width:72px;justify-content:center;border-radius:0 24px 24px 0;background:var(--pf2)}
-#pHelp[aria-pressed=true]{background:var(--apricot)}
+#pHelp[aria-pressed=true]{background:var(--ink)}
 #pStrip{display:none}
 body.player #pStrip{position:fixed;z-index:3;left:var(--pl);top:0;bottom:calc(10px + env(safe-area-inset-bottom));width:22px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
 #pStrip i{display:block;flex:none;background:var(--pf)}
@@ -65,6 +65,8 @@ body.player label.chk{min-height:44px;display:flex;align-items:center;gap:10px}
 body.player select,body.player input:not([type=checkbox]):not([type=radio]):not([type=hidden]),body.player textarea{min-height:44px;box-sizing:border-box}
 body.player .pickB{min-height:44px}
 body.player #dlg .trkBtns{flex-wrap:wrap}
+/* the main button stays in sight in long dialogs (Edit my character) */
+body.player #dlgBody .trkBtns:has(> .btn.pri){position:sticky;bottom:0;z-index:2;margin-top:10px;padding:8px 0 4px;background:#0F1626;box-shadow:0 -10px 12px -6px #0F1626}
 body.player #dlg .btn{white-space:normal;padding-top:6px;padding-bottom:6px}
 body.player #pNoteBar[hidden]{display:none}
 
@@ -100,6 +102,7 @@ body.player .cond{margin:6px 0;padding:0;border:0;background:none;color:var(--re
 .pAD span{flex:1;color:var(--dim);font-size:14px}
 .pAD b{font:600 22px/1 var(--head);font-variant-numeric:tabular-nums}
 .pAD .open b{color:var(--apricot)}
+.pAD .notSet{display:block;color:var(--apricot);font-size:12px}
 .pAD .open{border-bottom-color:var(--apricot)}
 .pRow{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
 .pRow:last-child{border-bottom:0}

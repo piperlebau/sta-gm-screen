@@ -251,7 +251,7 @@ function valueDlg(c) {
       <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label>
       <input id="vComp" type="text" maxlength="80"></div>
       <p class="hint" id="vHint"></p>
-      <p id="vMsg" class="sub" aria-live="polite">Determination now ${c.det} of 3. Nobody holds more than 3; any extra is lost (Core p. 261).</p>
+      <p id="vMsg" class="sub" aria-live="polite">Determination now ${c.det} of 3. Nobody holds more than 3; any extra is lost.</p>
       ${any ? html`<div class="trkBtns"><button type="button" class="btn pri" data-val="go">Record it</button></div>` : ""}`,
     null,
     null,

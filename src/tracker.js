@@ -117,7 +117,7 @@ function renderTracks() {
           <button class="btn" data-a="plus" aria-label="Fill one box">+</button><button class="btn" data-a="edit">Edit</button>
           <button class="btn" data-a="remove">Remove</button></div></div>`;
       })
-      .join("") || '<div class="sub" style="padding:4px 0">No extended tasks running.</div>';
+      .join("") || '<div class="sub hint" style="padding:4px 0">No extended tasks running.</div>';
 }
 function advance(t, n) {
   const before = t.done;

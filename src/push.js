@@ -282,14 +282,14 @@ function spendDlg(k) {
     const here = state.chars.filter(c => c.kind === "pc" && c.sceneId === cur().id).length,
       pcs = here || state.chars.filter(c => c.kind === "pc").length,
       n = startingThreat(pcs);
-    h += html`<div class="spRow"><div><b>Starting Threat</b> <span class="sub">2 per player character, p. 264</span><br><span class="sub">
+    h += html`<div class="spRow"><div><b>Starting Threat</b> <span class="sub">2 per player character</span><br><span class="sub">
       For the start of an adventure. ${pcs ? html`${pcs} player ${pcs === 1 ? "character" : "characters"}: ${n} Threat. ` : "Add the player characters first. "}Use more for high stakes, less for a quiet story.</span></div>
       <button type="button" class="btn" data-tstart="${n}"${pcs ? "" : raw(" disabled")}>Set Threat to ${n}</button></div>`;
   }
   for (const id of P.tables) {
     const e = byId[id];
     if (!e || !e.table) continue;
-    h += html`<h3 class="rgroup" style="padding-left:0">${e.title}${e.page ? html` <span class="sub">p. ${e.page}</span>` : ""}</h3>
+    h += html`<h3 class="rgroup" style="padding-left:0">${e.title}</h3>
       <div class="spList">`;
     for (const r of e.table.rows) {
       const n = /^\d+$/.test(String(r[1]).split(/\s/)[0]) && !/,|\bor\b/.test(r[1]) ? parseInt(r[1], 10) : 0,
@@ -302,6 +302,9 @@ function spendDlg(k) {
   h += html`<div class="addRow"><label for="spN">Other amount</label>
     <input id="spN" type="number" inputmode="numeric" min="1" max="${Math.max(1, have)}" value="1">
     <button type="button" class="btn" data-sp="custom">Spend</button></div><p id="spMsg" class="sub" aria-live="polite"></p>`;
+  // one citation, at the foot (DESIGN.md rule 4)
+  const pgs = [...new Set([k === "t" ? 264 : 0, ...P.tables.map(id => byId[id] && byId[id].page).filter(Boolean)].filter(Boolean))].sort((a, b) => a - b);
+  if (pgs.length) h += html`<p class="cite">Rules: Core ${pgs.length > 1 ? "pp. " + pgs.slice(0, -1).join(", ") + " and " + pgs[pgs.length - 1] : "p. " + pgs[0]}.</p>`;
   openDlg(P.name, h, null, null, null);
   $("#dlgCancel").textContent = "Close";
   dlg.pool = k;

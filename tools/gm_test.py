@@ -640,7 +640,7 @@ async def end_scene(b):
     check("Add scene says what it is for", await pg.inner_text("#addScene") == "Add a scene alongside")
     await pg.click("#newScene"); body = await pg.inner_text("#dlgBody")
     check("End scene explains what happens first", await pg.inner_text("#newScene") == "End scene" and "Momentum drops by 1 (3 to 2)" in body and "Personal Threat refills" in body, [await pg.inner_text("#newScene"), body[:300]])
-    check("it warns about anyone Dying", "T'Lir is Dying" in body and "Core p. 292). Treat" in body)
+    check("it warns about anyone Dying (the citation is at the foot now)", "T'Lir is Dying" in body and "the scene ends. Treat" in body and "Rules: Core pp. 261, 292" in body)
     await pg.click("#dlgCancel"); check("Not yet changes nothing", await pg.evaluate("state.momentum") == 3)
     await pg.click("#newScene"); await pg.click('[data-end="here"]'); await pg.wait_for_timeout(100)
     st = await pg.evaluate("[state.momentum, cur().round, state.chars[2].pthreat === state.chars[2].pthreatMax, state.chars[1].acted, isDying(state.chars[0]), state.log.some(x => /was Dying when the scene ended/.test(x.text))]")
@@ -910,6 +910,8 @@ async def redesign(b):
     check("crowded: each card shows its title and main button, the rest folds", await pg.evaluate("$('#inList').classList.contains('compact')") and await pg.locator(first + " >> .btn.pri").is_visible() and not await pg.locator(first + " >> .inMore").first.is_visible())
     await pg.locator(first + " >> .inTog").click(); await settle(100)
     check("More opens that card whole", await pg.locator(first + " >> .inMore").first.is_visible() and await pg.locator(first + " >> .inTog").inner_text() == "Less")
+    check("without a model, the GM's Ask is hidden and search offers no question", await pg.is_hidden("#askBtn") and "Search the rules" == await pg.get_attribute("#q", "placeholder"))
+    check("Threat's number is coral (NPCs and Threat), labels are the neutral frame colour", await pg.evaluate("getComputedStyle($('#threatN')).color") == "rgb(229, 138, 123)" and len(set(await pg.evaluate("[...document.querySelectorAll('.srow .rl')].map(x => getComputedStyle(x).backgroundColor)"))) == 1)
     check("no page errors (redesign)", not errs, errs[:2])
 
 async def main():

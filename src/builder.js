@@ -830,7 +830,7 @@ function aaoFill(r) {
     <h4>The other departments</h4><p class="sub">${left.length ? "Still to give: " + left.join(", ") + "." : "All given."} Each of 3, 2, 2 and 1 goes to one department.</p>
     <div class="later">${r.rest.map(k => {
       const mine = (c.later || {})[k];
-      return html`<p><b>${cap(k)}</b></p><div class="row">${[3, 2, 1].map(n => pick("aao.later." + k, String(n), mine === n, String(n), mine !== n && !left.includes(n)))}</div>`;
+      return html`<p><b>${cap(k)}</b></p><div class="row">${[3, 2, 1].filter(n => mine === n || left.includes(n)).map(n => pick("aao.later." + k, String(n), mine === n, String(n)))}</div>`;
     })}</div>
     <h4>Four talents</h4>${aaoTalents(r)}`;
 }
@@ -841,7 +841,11 @@ function aaoTalents(r) {
     pool = talentPool(rr).map(t => Object.assign(t, {chk: t.mine ? {ok: true} : reqCheck(t, rr)}));
   pool.sort((a, b) => chosen.includes(b.name) - chosen.includes(a.name) || b.chk.ok - a.chk.ok || a.name.localeCompare(b.name));
   return html`<label for="t-aao.tq">Find a talent</label><input type="text" id="t-aao.tq" data-text="aao.tq" value="${d.aao.tq || ""}" placeholder="Name or department">
-    <div id="aTalList">${pool
+    ${(() => {
+      const hidden = pool.filter(t => !t.chk.ok && !chosen.includes(t.name)).length;
+      return hidden ? html`<p class="sub">${d.aao.tAll ? "Showing every talent." : raw(hidden + " talents need something you don't have yet.")} <button type="button" class="btn" data-act="talAll">${d.aao.tAll ? "Only ones I can take" : "Show all"}</button></p>` : "";
+    })()}<div id="aTalList">${pool
+      .filter(t => d.aao.tAll || t.chk.ok || chosen.includes(t.name))
       .filter(t => !q || chosen.includes(t.name) || (t.name + " " + t.category).toLowerCase().includes(q))
       .slice(0, 60)
       .map(t => {
@@ -1112,6 +1116,10 @@ document.addEventListener("click", ev => {
       return;
     }
     if (a === "sheet") return officialSheet();
+    if (a === "talAll") {
+      d.aao.tAll = !d.aao.tAll;
+      return render();
+    }
     if (a === "fillNow" || a === "fillLater") {
       d.aao.fill = a === "fillNow";
       return render();

@@ -116,7 +116,7 @@ function renderIncoming() {
             }`
           : ""
       }`
-    : html`<p class="sub">Nothing waiting. Hits, new crew and rolls from players' phones show up here.</p>`;
+    : html`<p class="sub">Nothing waiting.<span class="hint"> Hits, new crew and rolls from players' phones show up here.</span></p>`;
 }
 const inOpen = new Set();
 $("#inList").addEventListener("click", ev => {
