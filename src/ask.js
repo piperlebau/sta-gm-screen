@@ -203,7 +203,7 @@ function askDlg(q) {
   $("#aBook").disabled = !has;
   $("#aBookNote").textContent = has
     ? "The matching pages of your own PDF are read for each question. Your scene and roster are included too."
-    : "Your rulebook PDF is not loaded here yet, so answers can only use this screen's summaries. Load it under Rulebook files to answer from the book itself.";
+    : "Your rulebook PDF is not loaded here yet, so answers can only use this screen's summaries. Set it up under Campaign file to answer from the book itself.";
   $("#aBook").onchange = () => {
     try {
       localStorage.setItem("sta.askBook", $("#aBook").checked ? "1" : "0");
@@ -380,6 +380,13 @@ onDrawer("open", b => {
 });
 onDrawer("pdfp", b => showPdf(+b.dataset.pdfp, b.dataset.book));
 $("#askBtn").onclick = () => askDlg("");
+// Ask shows only when something can answer: Claude (the page opened in Claude) or the table server's model.
+// Without one it was a dead end (DESIGN.md decision 6); the search still works.
+function askSync() {
+  $("#askBtn").hidden = !sampler;
+  $("#q").placeholder = sampler ? "Search, or type a question and press Enter" : "Search the rules";
+}
+askSync();
 
 // ---- questions sent from players' devices (local table server only)
 const PLAYER_SECTIONS = ["tasks", "conflict", "starships", "gear", "species", "talents"],

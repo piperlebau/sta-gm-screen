@@ -57,6 +57,7 @@ button{cursor:pointer}
 /* Incoming tray (D1): a coloured type block per item; "needs you" items keep a bright edge */
 #side #incoming{flex:0 1 auto;max-height:55%}
 #side #incoming[hidden]{display:none}
+#askBtn[hidden]{display:none}
 #incoming .strip{background:var(--apricot);justify-content:space-between}
 .inCount{background:var(--bg);color:var(--apricot);border-radius:12px;padding:1px 10px;font:500 15px var(--head);letter-spacing:.03em}
 #inList{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
@@ -750,7 +751,7 @@ function score(e){
 function renderSearch(){
   const hits = DATA.map(e => [score(e), e]).filter(x => x[0]).sort((a,b) => b[0]-a[0]).slice(0,60);
   $("#cols").className = "list"; $("#cols").innerHTML = '<section class="panel"><h2 class="strip c1">'+hits.length+(hits.length===1?' result':' results')+'</h2><div class="pbody">' +
-    '<button class="row ask" data-askq="1"><b>Ask Claude this as a question</b><span></span><span class="sum">Get a plain-words answer drawn from the rule entries, with links to them.</span></button>' +
+    (typeof sampler !== "undefined" && sampler ? '<button class="row ask" data-askq="1"><b>Ask this as a question</b><span></span><span class="sum">Get a plain-words answer drawn from the rule entries, with links to them.</span></button>' : '') +
     noteHits() +
     state.chars.filter(c => tokens.every(t => c.name.toLowerCase().includes(t))).map(c => '<button class="row" data-char="'+c.id+'"><b>'+hl(c.name)+'</b><span></span><span class="where">In your roster, '+KIND[c.kind]+'</span></button>').join("") +
     (hits.length ? hits.map(h => rowHtml(h[1],true)).join("") : (typeof pdfLower !== "undefined" && pdfLower.core ? "" : '<div class="empty">No rule matches that. Try a shorter word, such as "stress" or "shields".</div>')) + bookHits() + '</div></section>';

@@ -542,10 +542,10 @@ function openRoll(call, atk) {
       ${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>${numStep("rRange", "Complication range", 1, 1, 5)}</span></div>
       ${chk("rPO", "Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0))}</details>
       <label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option>
-      <option value="manual">I will type in what I rolled</option></select><div id="rManual" hidden>
-      <label for="rDice">Dice rolled, separated by spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">
+      <option value="manual">I will type in what I rolled</option></select></div><div id="rResult" aria-live="polite"></div><div class="rBar"><div id="rManual" hidden>
+      <label for="rDice">Dice you rolled, with spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">
       ${as ? html`<label for="rADie">${as.name}'s assist die</label><input id="rADie" type="number" inputmode="numeric" min="1" max="20">` : ""}
-      </div></div><div id="rResult" aria-live="polite"></div><div class="rBar"><div class="rReadBox"><p id="rChip" class="rChip"></p><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div><div class="trkBtns">
+      </div><div class="rReadBox"><p id="rChip" class="rChip"></p><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div><div class="trkBtns">
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
       <button type="button" class="btn pri" data-r="again" id="rAgain" hidden>Roll again</button>
       <button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button></div></div>`
@@ -635,9 +635,9 @@ function rollInfo() {
     $("#rGo").disabled = true;
     $("#rRead").textContent = "";
     $("#rCost").innerHTML = openDept
-      ? html`${cap(dk)} isn't set yet. Give it one of the ratings you have left (Core p. 143):
+      ? html`${cap(dk)} isn't set yet. Give it one of the ratings you have left:
         ${[...new Set(op.depts)].map(n => html` <button type="button" class="btn" data-r="setdept" data-n="${raw(n)}">${raw(n)}</button>`)}`
-      : html`<label for="rNewFocus">Name the focus you are using (Core p. 143)</label><input id="rNewFocus" maxlength="60" placeholder="Astrophysics">
+      : html`<label for="rNewFocus">Name the focus you are using</label><input id="rNewFocus" maxlength="60" placeholder="Astrophysics">
         <button type="button" class="btn" data-r="setfocus">Name it</button>`;
     return;
   }
@@ -645,7 +645,7 @@ function rollInfo() {
     $("#rGo").textContent = cap(s.attr) + " is shut down";
     $("#rCost").textContent =
       cap(s.attr) +
-      " is shut down while you are Fatigued, so this task fails automatically (Core p. 278). Pick another attribute if the task allows it.";
+      " is shut down while you are Fatigued, so this task fails automatically. Pick another attribute if the task allows it.";
     $("#rGuide").hidden = true;
     return;
   }
@@ -685,6 +685,11 @@ function rollInfo() {
           }
         : null
     });
+  }
+  // typed dice: Count my dice waits for the dice, with the reason in the pinned bar (independent review)
+  if (s.manual && !roll.applied && !/\d/.test($("#rDice").value)) {
+    $("#rGo").disabled = true;
+    $("#rCost").textContent = "Type the dice you rolled to count them.";
   }
 }
 function tally() {
@@ -990,7 +995,8 @@ onDlg("r", async b => {
     }
     return rollInfo();
   }
-  if (a === "new" || a === "again") {
+  if (a === "new") return openRoll();
+  if (a === "again") {
     roll = Object.assign(roll, {applied: false, dice: [], assist: null, mom: 0, picked: [], repeat: a === "again"});
     $("#rResult").innerHTML = "";
     rollInfo();

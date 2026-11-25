@@ -188,5 +188,6 @@ function applyAction(a) {
           return JSON.parse(m ? m[0] : t);
         }
       };
+    askSync();
   } catch (e) {}
 })();

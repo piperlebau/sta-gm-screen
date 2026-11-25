@@ -756,7 +756,7 @@ async def playtest(b):
     await pg.evaluate("(() => { const c = state.chars[0]; c.defeated = true; c.injuries.push({name: 'Disruptor wound', type: 'Deadly', sev: 4}); save(); renderRoster(); })()")
     txt = await pg.inner_text(card)
     check("Defeated with a Deadly Injury shows Dying", "Dying" in txt and "end of the scene" in txt, txt)
-    check("a Defeated character's Roll and Attack are off, with the reason", await pg.is_disabled(card + ' [data-c="roll"]') and await pg.is_disabled(card + ' [data-c="attack"]') and "no actions for the rest of the scene" in txt)
+    check("a Defeated character's card says why, drops Roll and Attack, and leads with Revive (First Aid)", await pg.locator(card + ' [data-c="roll"]').count() == 0 and await pg.locator(card + ' [data-c="attack"]').count() == 0 and "no actions f" in await pg.inner_text(card) and await pg.is_visible(card + ' .btn.pri[data-c="revive"]'))
     await pg.click(card + " .cname"); check("the sheet says Dying too", "Dying." in await pg.inner_text("#dbody")); await pg.click("#dclose")
     # F9: species on the sheet
     sv = await pg.evaluate("String(sheetViewHtml({name: 'Jess', species: 'Human', traits: ['Bold: Security'], attributes: {}, departments: {}}))")

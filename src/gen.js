@@ -9,6 +9,7 @@ let sampler = null,
   } catch (e) {
     sampler = null;
   }
+  askSync();
 })();
 const WEAPONS = () => {
   const e = byId["weapons-table"];

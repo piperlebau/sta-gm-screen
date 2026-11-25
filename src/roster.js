@@ -106,10 +106,15 @@ function cardHtml(c) {
     ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
     <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}) ×</button>`)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
-    ${out ? html`<p class="sub cardWhy">${out} (Core p. 292).</p>` : ""}<div class="cardBtns">${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call"${out ? raw(" disabled") : ""}>Ask to roll</button>` : ""}
-    <button class="btn" data-c="roll"${out ? raw(" disabled") : ""} title="${out}">Roll</button><button class="btn" data-c="attack"${out ? raw(" disabled") : ""} title="${out}">Attack</button>
+    ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
+      // Defeated: Revive leads and the actions it can't take are gone, not greyed out (DESIGN.md rule 6)
+      c.defeated
+        ? html`<button class="btn pri" data-c="revive">Revive (First Aid)</button>`
+        : html`${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Ask to roll</button>` : ""}
+    <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button>`
+    }
     <button class="btn" data-c="hit">Take a hit</button>
-    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}${c.defeated ? html`<button class="btn" data-c="revive">Revive (First Aid)</button>` : ""}
+    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     ${veilBtn(c, c.hidden)}</div></div>`;
 }
 function renderRoster() {

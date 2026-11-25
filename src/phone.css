@@ -123,6 +123,9 @@ body.player .pStation summary{color:var(--sky);padding:0}
 /* dialogs: one way to call something out (rule 1) */
 body.player .valOpt{border:0;border-radius:0 16px 16px 0;background:var(--band)}
 body.player .valOpt.challenge,body.player .valOpt.comply{border:0}
-.rChip{margin:0 0 6px;color:var(--apricot);font-weight:600}
+.rChip{margin:0 0 6px;color:var(--ink);font-weight:600}
+/* once the result shows, the setup summary steps aside (independent review: it cut across Save to pool at 360 px) */
+#rResult:not(:empty) ~ .rBar .rReadBox{display:none}
+body.player .rBar #rManual label{margin-top:0}
 .rChip:empty{display:none}
 .pCite{margin:12px 0 0;color:var(--dim);font-size:14px}
