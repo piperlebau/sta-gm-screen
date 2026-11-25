@@ -19,6 +19,7 @@ python3 tools/feature_test.py  # checks for features added after the baseline; m
 node tools/ip_test.js         # join-address ranking; must print IP OK
 python3 tools/builder_test.py # Lifepath builder walk-through; must print BUILDER OK
 python3 tools/engine_test.py  # engine batch (dice, Protection, kept asks, open slots, End mission, turns); must print ENGINE OK
+python3 tools/design_test.py  # DESIGN.md rules 1-4, 7, 8; no argument = to-do list (exit 0); `phone`, `gm` or `builder` = strict for that surface once rebuilt
 python3 tools/playtest_test.py # fixes from the 2026-11-20 playtest (NPC list, conditions, attacks, Threat, search); must print PLAYTEST OK. Not at the same time as feature_test.py
 ```
 Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `sta-gm-screen/` and zip. Never include `campaign.json`.
@@ -89,6 +90,8 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 - A reviewer will follow `REVIEW.md`.
 
 ## Task queue, in suggested order
+**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup for approval, then phone, GM board, builder; each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
+
 Tasks 2-10 were done on 2026-11-13 by Claude Opus 5.5 (see CHANGELOG.md, commits after `baseline-nov13`). Remaining:
 
 | # | Task | Notes | Difficulty |
@@ -104,7 +107,7 @@ Round-table tiers 1 and 2 done 2026-11-15. Remaining from it: prep scenes, stars
 Smaller follow-ups noted in CHANGELOG.md: ship assist and trait effects in the player roller; ship-to-ship attack flow; Piercing personal weapons; group-challenge rule.
 
 ## Running two test suites at once
-feature_test.py, privacy_test.py, playtest_test.py, batch2_test.py and engine_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8844, 8851). Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
+feature_test.py, privacy_test.py, playtest_test.py, batch2_test.py, engine_test.py and design_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8844, 8851, 8861). Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
 
 ## How the work is organised
 Claude is project manager, designer and developer in one session, under the owner's direction. Separate agents are used only for playtest rounds (see tools/playtest/README.md) and the occasional independent check. Mockups only for big new screens or layout changes; everything else is built directly and shown as screenshots. Pending designs awaiting the owner's decisions: "GM Screen: Batch 2 designs for review" (artifact), source in /home/claude/design-batch2.

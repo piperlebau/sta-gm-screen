@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 Redesign step 1: design rules and their check (Claude Opus 5.5)
+- New DESIGN.md: the ten approved design rules and the fuller-LCARS direction. New tools/design_test.py checks rules 1-4, 7 and 8 on the GM page, the phone and the builder (port 8861); no argument lists to-dos, a surface name makes it strict. New tools/testkit.py holds the shared browser-test helpers (engine_test now imports it; batch2 keeps its own copy).
+- Baseline to-do count: GM 8, phone 27, builder 48 (left-edge boxes, page numbers in labels, under-44 px targets, a result dialog opening scrolled down).
+- Not tested: the check itself against a design that passes; that comes with the rebuilt phone.
+
 ## 2026-11-25 Engine batch: rules and data-loss fixes from the playtest and simulated game (Claude Opus 5.5, project manager and developer)
 - E1 Dice (rules.js `diceBuy`, roller.js, player.js): free dice from talents fill the 3 extra-dice slots (Core p. 255), so a task never rolls more than 5d20 (p. 257); buying costs only the slots bought. Was: free dice were added on top and charged at the wrong step.
 - E2 Protection (rules.js `SPECIES_PROT`/`speciesProtection`, roster.js `protOf`, guide.js): player characters get their species' Protection (Klingon Brak'lul p. 108, and the others with one); cards say "Protection 1 (2 against Stun)" where it differs; the hit dialog takes it off, Piercing ignores it (p. 292).

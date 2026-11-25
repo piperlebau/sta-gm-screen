@@ -4,12 +4,7 @@ Run after build.py. The table server parts use port 8851 + PORT_OFFSET. Don't ru
 tests (they share local/campaign.json)."""
 import asyncio, os, sys
 from playwright.async_api import async_playwright
-import importlib.util
-spec = importlib.util.spec_from_file_location("b2", os.path.join(os.path.dirname(__file__), "batch2_test.py"))
-# batch2_test runs its suite on import, so take only its helpers by reading the file up to its first test
-src = open(spec.origin).read().split("async def d4(b):")[0]
-h = {"__file__": spec.origin}; exec(compile(src, spec.origin, "exec"), h)
-check, shut, fresh, PC, NPC, Server, fails = h["check"], h["shut"], h["fresh"], h["PC"], h["NPC"], h["Server"], h["fails"]
+from testkit import check, shut, fresh, PC, NPC, Server, fails
 
 async def gm_only(b):
     pg, errs = await fresh(b)

@@ -1,0 +1,139 @@
+"""Design rules check (DESIGN.md rules 1-4, 7 and 8) on the GM page, the phone and the builder.
+No argument: lists every violation as a to-do and exits 0. With surfaces (gm, phone, builder): strict for those, exits 1
+on any violation. Uses the table server on port 8861 + PORT_OFFSET; not at the same time as the other server tests."""
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+from testkit import shut, PC, NPC, Server, ROOT
+
+AUDIT = r"""([sel, rules]) => {
+  const root = document.querySelector(sel), out = [];
+  if (!root) return out;
+  const vis = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !el.closest('[hidden]'); };
+  const name = el => (el.id ? '#' + el.id : el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : '')) + ' "' + (el.textContent || el.value || '').trim().replace(/\s+/g, ' ').slice(0, 28) + '"';
+  const tap = 'button, a.btn, select, input:not([type=checkbox]):not([type=radio]):not([type=hidden]), summary, [role=tab], label.chk';
+  const own = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+  const filled = s => (s.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor)) || s.backgroundImage !== 'none';
+  const PAGE = /\b(?:pp?\.)\s?\d+/g;
+  for (const el of root.querySelectorAll('*')) {
+    if (!vis(el)) continue;
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (rules.includes(1)) {
+      const bl = parseFloat(s.borderLeftWidth) || 0, br = parseFloat(s.borderRightWidth) || 0;
+      if (s.borderLeftStyle !== 'none' && bl >= 3 && bl > br + 1) out.push('1 left-edge box: ' + name(el));
+    }
+    if (rules.includes(2) && own(el) && filled(s) && r.height <= 60 && !el.closest('button, a, input, select, summary, label, [role=tab]')) {
+      const h = r.height / 2 - 1, rad = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'].map(k => parseFloat(s[k]) || 0);
+      if (rad.every(x => x >= Math.min(h, r.width / 2 - 1))) out.push('2 pill that is not a button: ' + name(el));
+    }
+    if (rules.includes(4) && el.tagName === 'LABEL' && PAGE.test(el.textContent)) out.push('4 page number inside a label: ' + name(el));
+    PAGE.lastIndex = 0;
+    if (rules.includes(7) && el.matches(tap) && (r.height < 44 || r.width < 44)) out.push('7 under 44 px (' + Math.round(r.width) + 'x' + Math.round(r.height) + '): ' + name(el));
+  }
+  if (rules.includes(3)) {
+    const pri = [...root.querySelectorAll('.btn.pri')].filter(vis);
+    if (pri.length > 1) out.push('3 ' + pri.length + ' main buttons: ' + pri.map(b => '"' + b.textContent.trim().slice(0, 20) + '"').join(', '));
+    pri.filter(b => /^(ok|submit|yes)$/i.test(b.textContent.trim())).forEach(b => out.push('3 vague main button: ' + name(b)));
+  }
+  if (rules.includes(4)) {
+    const n = ((root.innerText || '').match(PAGE) || []).length;
+    if (n > 1) out.push('4 ' + n + ' page references (one per dialog)');
+  }
+  if (rules.includes(8)) {
+    const sc = [root, ...root.querySelectorAll('*')].filter(e => e.scrollTop > 0);
+    if (sc.length) out.push('8 opens scrolled down: ' + sc.map(name).join(', '));
+  }
+  return [...new Set(out)];
+}"""
+DLG = [1, 2, 3, 4, 8]
+todo = {}
+
+async def audit(pg, surface, where, sel, rules):
+    v = await pg.evaluate(AUDIT, [sel, rules])
+    todo.setdefault(surface, []).extend(where + ": rule " + x for x in v)
+    print(("ok   " if not v else "TODO ") + surface + " / " + where + ("" if not v else " (" + str(len(v)) + ")"))
+    for x in v[:12]: print("       rule " + x)
+    if len(v) > 12: print("       ... and " + str(len(v) - 12) + " more")
+
+async def opened(pg):
+    await pg.wait_for_timeout(150)
+    return await pg.evaluate("document.querySelector('#dlg') && document.querySelector('#dlg').open")
+
+async def gm(b, srv):
+    surf = "gm"
+    for w, h in [(1366, 768), (1280, 720)]:
+        pg = await (await b.new_context(viewport={"width": w, "height": h})).new_page(); pg.set_default_timeout(8000)
+        await pg.goto("http://127.0.0.1:" + srv.port + "/"); await pg.wait_for_timeout(1500)
+        if await pg.evaluate("document.querySelector('#dlg').open"): await pg.click("#dlgCancel")
+        if w == 1366:
+            await pg.evaluate(PC, {"species": "Klingon"}); await pg.evaluate(NPC, ["Klingon Warrior", "npc1"])
+        await pg.click("#modeSeg [data-mode=play]"); await pg.wait_for_timeout(300)
+        fit = await pg.evaluate("[document.documentElement.scrollHeight, innerHeight, $('#main').scrollHeight, $('#main').clientHeight]")
+        bad = [] if fit[0] <= fit[1] + 1 and fit[2] <= fit[3] + 1 else ["8 the page scrolls in Play (" + str(fit) + ")"]
+        todo.setdefault(surf, []).extend(f"board {w}x{h}: rule " + x for x in bad)
+        print(("ok   " if not bad else "TODO ") + f"gm / board fits {w}x{h}")
+        if w != 1366:
+            await pg.context.close(); continue  # a second GM page would push its own copy of the state
+        await audit(pg, surf, "board in Play", "body", [1, 2])
+        card = '#roster2 .card[data-id="pc1"]'
+        async def roll():
+            await pg.click(card + ' [data-c="roll"]'); await pg.click('[data-pickfor="rAttr"] [data-pk="reason"]'); await pg.click('[data-pickfor="rDept"] [data-pk="science"]')
+        async def end_mission():
+            await pg.click("#newScene"); await pg.click('[data-end="mission"]')
+        steps = [("roll", roll), ("attack", lambda: pg.click(card + ' [data-c="attack"]')), ("take a hit", lambda: pg.click(card + ' [data-c="hit"]')),
+                 ("ask to roll", lambda: pg.click(card + ' [data-c="call"]')), ("end scene", lambda: pg.click("#newScene")), ("end mission", end_mission),
+                 ("next round", lambda: pg.click("#nextRound")), ("join", lambda: pg.click("#joinBtn"))]
+        for where, fn in steps:
+            await pg.evaluate("$('#cols') && ($('#cols').hidden = true)")
+            await fn()
+            if await opened(pg): await audit(pg, surf, where, "#dlg", DLG)
+            else: print("skip gm / " + where + " (no dialog opened)")
+            for _ in range(3):
+                if await pg.evaluate("document.querySelector('#dlg').open"): await pg.click("#dlgCancel"); await pg.wait_for_timeout(80)
+        yield pg
+
+async def phone(b, srv, gm_page):
+    surf = "phone"
+    ph = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); ph.set_default_timeout(8000)
+    await ph.goto("http://" + srv.ip + ":" + srv.port + "/"); await ph.wait_for_timeout(1000); await ph.click('[data-me="pc1"]'); await ph.wait_for_timeout(500)
+    await audit(ph, surf, "My turn", "body", [1, 2, 7])
+    await ph.click('[data-ptab="rules"]'); await ph.wait_for_timeout(200); await audit(ph, surf, "Rules tab", "body", [1, 2, 7]); await ph.click('[data-ptab="me"]')
+    async def roll():
+        await ph.click('#me [data-pa="roll"]'); await ph.click('[data-pickfor="rAttr"] [data-pk="control"]'); await ph.click('[data-pickfor="rDept"] [data-pk="security"]')
+    async def result():
+        await roll(); await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", "1 2"); await ph.click("#rGo")
+    async def value():
+        await ph.evaluate("document.querySelector('[data-useval]') && document.querySelector('[data-useval]').click()")
+    async def hit():
+        await gm_page.evaluate("askHit(state.chars.find(c => c.id === 'pc1'), {sev: 2, type: 'Stun', name: ''})"); await ph.wait_for_timeout(700)
+    steps = [("roll", roll), ("roll result", result), ("attack", lambda: ph.click('#me [data-pa="attack"]')), ("value", value), ("you are hit", hit)]
+    for where, fn in steps:
+        await fn()
+        if await opened(ph): await audit(ph, surf, where, "#dlg", DLG + [7])
+        else: print("skip phone / " + where + " (no dialog opened)")
+        if where == "you are hit": await ph.click('[data-hit="avoid"]'); await ph.wait_for_timeout(300)
+        await shut(ph)
+
+async def builder(b):
+    surf = "builder"
+    pg = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); pg.set_default_timeout(8000)
+    await pg.goto("file://" + str(ROOT / "dist/builder.html")); await pg.wait_for_timeout(1200)
+    await audit(pg, surf, "start", "body", [1, 2, 7])
+    await pg.click('[data-go="aao"]'); await pg.wait_for_timeout(300)
+    await audit(pg, surf, "All at once", "body", [1, 2, 7])
+
+async def main():
+    strict = [a for a in sys.argv[1:] if a in ("gm", "phone", "builder")]
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        with Server(8861 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+            pages = [pg async for pg in gm(b, srv)]
+            await pages[0].evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); c.values = ['Duty first']; save(); })()"); await pages[0].wait_for_timeout(600)
+            await phone(b, srv, pages[0])
+        await builder(b)
+        await b.close()
+    n = sum(len(v) for v in todo.values())
+    print("DESIGN TODO: " + ", ".join(f"{k} {len(v)}" for k, v in todo.items()) if n else "DESIGN OK")
+    bad = [s for s in strict if todo.get(s)]
+    if strict: print("DESIGN " + ("FAILED: " + ", ".join(bad) if bad else "OK (" + ", ".join(strict) + ")"))
+    sys.exit(1 if bad else 0)
+asyncio.run(main())
