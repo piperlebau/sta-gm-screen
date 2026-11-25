@@ -98,8 +98,8 @@ function renderIncoming() {
     return html`<div class="inItem t-${it.type.toLowerCase().replace(/ /g, "")}${it.need ? " need" : ""}${open ? " open" : ""}">
       <div class="inType"><b>${it.type}</b></div>
       <div class="inBody"><p class="inTitle">${it.title}</p>${it.text ? html`<p class="${it.warn ? "alert" : "sub"} inMore">${it.text}</p>` : ""}
-      <div class="cardBtns">${it.btns.map(([label, k, v, id, pri]) => html`<button type="button" class="btn${pri ? " pri" : raw(" inMore")}" data-${raw(k)}="${v}" data-id="${id}">${label}</button>`)}${
-        it.btns.some(x => !x[4]) || it.text || it.foot ? html`<button type="button" class="btn inTog" data-inopen="${key}" aria-expanded="${String(open)}">${open ? "Less" : "More"}</button>` : ""
+      <div class="cardBtns">${it.btns.map(([label, k, v, id, pri], i) => html`<button type="button" class="btn${pri ? " pri" : i === 0 && !it.btns.some(x => x[4]) ? "" : raw(" inMore")}" data-${raw(k)}="${v}" data-id="${id}">${label}</button>`)}${
+        it.btns.some((x, i) => !x[4] && (i > 0 || it.btns.some(y => y[4]))) || it.text || it.foot ? html`<button type="button" class="btn inTog" data-inopen="${key}" aria-expanded="${String(open)}">${open ? "Less" : "More"}</button>` : ""
       }</div>
       ${it.foot ? html`<p class="sub inFoot inMore">${it.foot}</p>` : ""}</div></div>`;
   };

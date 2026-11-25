@@ -67,6 +67,7 @@ async def table(b):
         await gm.evaluate("state.momentum = 3; save(); pools();"); await settle(900)
         check("an open Momentum dialog on the phone follows the pool", "The pool has 3" in await pl.inner_text("#pspHave") and await pl.locator('[data-psp="2"]:not([disabled])').count() > 0, await pl.inner_text("#pspHave"))
         await pl.locator('[data-psp="2"]:not([disabled])').first.click(); await settle(900)
+        if await gm.locator('[data-inopen="__justin"][aria-expanded="false"]').count(): await gm.click('[data-inopen="__justin"]'); await settle(200)  # crowded: Just in folds to a count
         check("player spend takes Momentum and shows on the GM screen", await gm.evaluate("state.momentum") == 1 and await gm.is_visible('#inList [data-spu="undo"]'))
         check("the open dialog shows the new total after the spend", "The pool has 1" in await pl.inner_text("#pspHave") and await pl.locator('[data-psp="2"]:not([disabled])').count() == 0); await shut(pl)
         await gm.click('[data-spu="undo"]'); await settle(900)

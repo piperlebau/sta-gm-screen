@@ -433,8 +433,11 @@ body.help .gmean{display:flex}
 .cmean{display:none;margin:0;font-size:13px;color:var(--dim)}
 body.help .cmean{display:block}
 #side #walk{flex:0 1 auto;max-height:40%}
-body:not(.player) #side{overflow-y:auto}
-body:not(.player) #side .panel{min-height:120px}
+body:not(.player):not(.play) #side{overflow-y:auto}
+body:not(.player):not(.play) #side>*{flex:0 0 auto}
+body:not(.player):not(.play) #side .panel{min-height:120px;max-height:none}
+body:not(.player):not(.play) #side .panel .pbody{flex:0 0 auto;max-height:none;overflow:visible}
+body:not(.player):not(.play) #side #incoming{max-height:none}
 #side #walk[hidden]{display:none}
 #walk .pbody{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
 .wStep{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:6px 8px;border-radius:0 10px 10px 0;background:#141C2E}
@@ -454,8 +457,8 @@ body:not(.player) #side .panel{min-height:120px}
 .cite{margin:12px 0 0;color:var(--dim);font-size:14px}
 .inGroup{margin:10px 0 4px;font:600 16px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--apricot)}.inGroup+.inItem{margin-top:0}
 #inList .inGroup:nth-of-type(2),#inList .inItem:not(.need)~.inGroup{color:var(--dim)}
-.inTog{display:none}#inList.compact .inTog{display:inline-flex}
-#inList.compact .inItem:not(.open) .inMore{display:none}
+.inTog{display:none}#inList.compact .inItem.need .inTog,#inList.compact .inGroup .inTog{display:inline-flex}
+#inList.compact .inItem.need:not(.open) .inMore{display:none}
 .callTop{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:start}.callDiff label{display:block}
 .callPrev{flex:1 1 100%;margin:0;padding:6px 14px;border-radius:0 18px 18px 0;background:#141C2E}.callPrev p{margin:2px 0}
 @media (max-width:760px){.callTop{grid-template-columns:1fr}}
