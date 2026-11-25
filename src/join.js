@@ -22,10 +22,7 @@ function joinDlg() {
     "Join this table",
     html`<p>Players on the same Wi-Fi scan the code with their phone camera, or type the address into their browser.</p>
       ${addrs.length ? card(addrs[0]) : html`<p class="alert">No network address found. Connect to Wi-Fi and restart the server.</p>`}${addrs.length > 1 ? html`<details><summary class="sub">If that address does not work, try another of this computer's addresses</summary>${addrs.slice(1).map(card)}<p class="sub">To always use one address, put it in config.json as "joinAddress".</p></details>` : ""}
-      <h3 class="rgroup" style="padding-left:0">Character builder</h3>
-      <p class="sub">Players can build a Lifepath character at the table from the join page, or at home with the file <b>builder.html</b> (in this program's public folder) on any computer or phone. They bring back a file or code and tap Load my character.</p>
-      <p class="sub">${campSummary(state.campaign)}</p><div class="trkBtns">
-      <button type="button" class="btn" data-cpopen="1">Campaign settings</button></div>`,
+      <p class="sub">Players with no character tap Make a character on that page.</p>`,
     null,
     null,
     null

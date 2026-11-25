@@ -89,7 +89,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 - A reviewer will follow `REVIEW.md`.
 
 ## Task queue, in suggested order
-**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup (approved), phone (done 2026-11-25, src/phone.css), test regrouping (done), then the GM board (done: 1 Prep/Play/Help/Real dice, 2 dialog design rules, 3 rail names and Revive; next: Ask to roll preview, Threat complication names a trait, Join = address + QR, Incoming split To handle / Just in, then the LCARS frame and board styling per the approved mockup LcarsBoard), then the builder; each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
+**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup (approved), phone (done 2026-11-25, src/phone.css), test regrouping (done), then the GM board (done: 1 Prep/Play/Help/Real dice, 2 dialog design rules, 3 rail names and Revive, 4 Join and Threat complications; next: Ask to roll preview, Incoming split To handle / Just in, then the LCARS frame and board styling per the approved mockup LcarsBoard), then the builder; each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
 
 Tasks 2-10 were done on 2026-11-13 by Claude Opus 5.5 (see CHANGELOG.md, commits after `baseline-nov13`). Remaining:
 

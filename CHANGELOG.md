@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 GM step 4: Join and Threat complications (Claude Opus 5.5)
+- Join is the address and QR code, with one line for players without a character; the builder file path and Campaign settings left it (settings stay on the rail).
+- Spending 2 Threat on Create a complication asks for its name and adds it as a scene trait (Skip leaves it unnamed), so the Threat and the trait aren't two jobs.
+- Tests: gm_test "redesign" covers both.
+
 ## 2026-11-25 GM step 3: rail and card names (Claude Opus 5.5)
 - The rail's Rulebook button is gone (page links open the PDF); Files and backup is Campaign file and opens the backup dialog, which links to the rulebook PDF setup.
 - A Defeated character's card says Revive (First Aid), not Back up (the simulated game's GM read it as backing up the file).

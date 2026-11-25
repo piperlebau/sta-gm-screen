@@ -320,8 +320,31 @@ onDlg("sp", b => {
     openNpcPicker();
     return;
   }
+  // a complication bought with Threat (Core p. 326) is a trait: name it now, so the Threat and the trait aren't two jobs
+  if (k === "t" && /^create a complication$/i.test(b.dataset.what || "")) {
+    return threatCompDlg();
+  }
   spendDlg(k);
   $("#spMsg").textContent = "Spent " + n + ". Logged in the scene.";
+});
+function threatCompDlg() {
+  openDlg(
+    "Name the complication",
+    html`<p class="sub">2 Threat spent. The complication becomes a trait in ${sceneLabel(cur(), state.active)}.</p>
+      <label for="tcName">The problem</label><input id="tcName" type="text" maxlength="60" placeholder="Coolant leak">
+      <div class="trkBtns"><button type="button" class="btn pri" data-tc="add">Add trait</button></div>`
+  );
+  $("#dlgCancel").textContent = "Skip";
+  setTimeout(() => $("#tcName").focus(), 0);
+}
+onDlg("tc", () => {
+  const v = $("#tcName").value.trim();
+  if (!v) return $("#tcName").focus();
+  cur().traits.push({id: uid(), name: v.slice(0, 60), potency: 1});
+  addLog("Complication from Threat: " + v.slice(0, 60) + " (trait).", cur().id);
+  save();
+  closeDlg();
+  renderScene();
 });
 onDlg("tstart", b => {
   const n = +b.dataset.tstart || 0;

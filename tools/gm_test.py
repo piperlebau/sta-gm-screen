@@ -884,6 +884,14 @@ async def redesign(b):
     check("and links to the rulebook PDFs", "rulebooks" in await pg.inner_text("#dlgTitle")); await pg.click("#dlgCancel")
     await pg.evaluate(PC, {"defeated": True}); await settle(300)
     check("a Defeated character's card offers Revive (First Aid)", await pg.inner_text('#roster2 .card[data-id="pc1"] [data-c="revive"]') == "Revive (First Aid)")
+    await pg.evaluate("(() => { local = {addrs: ['http://192.168.1.23:8080']}; joinUI(); })()"); await pg.click("#joinBtn"); await settle(300)
+    body = await pg.inner_text("#dlgBody")
+    check("Join is just the address and a QR code", await pg.locator("#dlgBody .qr").count() == 1 and "192.168.1.23:8080" in body and "builder.html" not in body and "Campaign settings" not in body, body[:200])
+    await pg.click("#dlgCancel")
+    await pg.evaluate("(() => { state.threat = 3; save(); pools(); spendDlg('t'); })()"); await pg.click('#dlgBody [data-sp][data-what="Create a complication"]'); await settle(300)
+    check("spending 2 Threat on a complication asks for its name", await pg.is_visible("#tcName") and await pg.evaluate("state.threat") == 1)
+    await pg.fill("#tcName", "Coolant leak"); await pg.click('[data-tc="add"]'); await settle(300)
+    check("and adds it as a scene trait", await pg.evaluate("cur().traits.some(t => t.name === 'Coolant leak')") and "Coolant leak" in await pg.evaluate("state.log.map(x => x.text).join(' ')"))
     check("no page errors (redesign)", not errs, errs[:2])
 
 async def main():
