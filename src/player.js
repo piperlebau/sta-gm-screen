@@ -1507,16 +1507,17 @@ function noteBar(text, keep) {
   clearTimeout(noteTimer);
   // count only the time it is on screen (not while the rules are showing, the phone is asleep, or a finger is on it)
   let seen = 0;
+  const step = Math.min(1000, (window.STA_FADE_MS || NOTE_MS) / 4);
   const tick = () => {
     if (n.dataset.keep || n.hidden) return;
-    if (n.offsetParent !== null && !document.hidden && !n.matches(":hover") && !n.contains(document.activeElement)) seen += 1000;
-    if (seen < NOTE_MS) return (noteTimer = setTimeout(tick, 1000));
+    if (n.offsetParent !== null && !document.hidden && !n.matches(":hover") && !n.contains(document.activeElement)) seen += step;
+    if (seen < (window.STA_FADE_MS || NOTE_MS)) return (noteTimer = setTimeout(tick, step)); // STA_FADE_MS: tests use a short fade
     n.classList.add("fade");
     noteTimer = setTimeout(() => {
       if (n.classList.contains("fade")) n.hidden = true;
     }, 600);
   };
-  if (!keep) noteTimer = setTimeout(tick, 1000);
+  if (!keep) noteTimer = setTimeout(tick, step);
   n.onpointerdown = () => {
     n.dataset.keep = "1";
     n.classList.remove("fade");

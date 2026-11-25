@@ -17,7 +17,7 @@ function incomingAddRoll(c, a) {
         inRolls = inRolls.filter(x => x !== it);
         renderIncoming();
       }
-    }, INCOMING_MS);
+    }, window.STA_FADE_MS || INCOMING_MS); // STA_FADE_MS: tests set a short fade instead of waiting 6 s
   }
   inAnnounce(item.title);
 }

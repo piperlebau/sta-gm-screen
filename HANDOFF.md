@@ -90,7 +90,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 - A reviewer will follow `REVIEW.md`.
 
 ## Task queue, in suggested order
-**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup (approved), phone (done 2026-11-25, src/phone.css), then test regrouping (two tiers, by screen, no fixed sleeps), GM board, builder; each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
+**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup (approved), phone (done 2026-11-25, src/phone.css), then test regrouping (IN PROGRESS: tools/run.py, testkit settle(), gm_test.py passes 3 runs; next: get phone_test.py passing, then delete feature/batch2/playtest/engine_test.py, update the test list above, changelog, commit), GM board, builder; each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
 
 Tasks 2-10 were done on 2026-11-13 by Claude Opus 5.5 (see CHANGELOG.md, commits after `baseline-nov13`). Remaining:
 

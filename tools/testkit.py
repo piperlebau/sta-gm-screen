@@ -1,5 +1,7 @@
-"""Shared helpers for the browser tests: check/fails, shut (close a phone dialog), fresh (GM page from file), PC and NPC
-snippets, and Server (the table server on a given port, restoring local/campaign.json after)."""
+"""Shared helpers for the browser suites (gm_test, phone_test, builder_test, design_test).
+check/fails; shut (close a phone dialog); fresh (GM page from file); gm_and_player (GM and phone on a table server);
+Server (the real table server on a port, restoring local/campaign.json after); PC and NPC snippets;
+launch (Chrome with every page watched) and settle (wait until every page has gone quiet, instead of a fixed pause)."""
 import asyncio, os, pathlib, subprocess, sys, time
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -7,27 +9,102 @@ fails = []
 def check(name, ok, info=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok or not info else " " + str(info)))
     if not ok: fails.append(name)
+def finish(label):
+    print(label + (" OK" if not fails else " FAILED: " + ", ".join(fails))); sys.exit(1 if fails else 0)
+
+# ---- settle: every page records its last activity (DOM change, server event, request); settle() returns once all
+# pages have been quiet for QUIET ms with no request in flight and no GM save waiting to go out, or after cap ms.
+ACT_JS = r"""(() => {
+  window.__act = Date.now(); window.__inflight = 0;
+  const bump = () => { window.__act = Date.now(); };
+  const ES = window.EventSource;
+  if (ES) window.EventSource = class extends ES {
+    constructor(...a) { super(...a); const add = this.addEventListener.bind(this); this.addEventListener = (t, f, o) => add(t, e => { bump(); return f(e); }, o);
+      for (const k of ['onmessage', 'onopen', 'onerror']) { let h = null; Object.defineProperty(this, k, {get: () => h, set: f => { h = f; super[k] = f ? e => { bump(); return f(e); } : null; }}); } }
+  };
+  // short timers (under 1 s: debounces, delayed renders) count as work still to come
+  window.__timers = 0; const st = window.setTimeout, ct = window.clearTimeout, live = new Set();
+  window.setTimeout = (fn, ms, ...r) => { if (!(ms >= 1000)) { const id = st(() => { live.delete(id); window.__timers = live.size; bump(); typeof fn === 'function' ? fn(...r) : 0; }, ms); live.add(id); window.__timers = live.size; return id; } return st(fn, ms, ...r); };
+  window.clearTimeout = id => { if (live.delete(id)) window.__timers = live.size; return ct(id); };
+  // IndexedDB (the NPC library, rulebooks): an open transaction is work in flight
+  if (window.IDBDatabase) { const tx = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (...a) { const t = tx.apply(this, a); window.__inflight++; bump(); const done = () => { window.__inflight--; bump(); }; t.addEventListener('complete', done); t.addEventListener('error', done); t.addEventListener('abort', done); return t; }; }
+  const f = window.fetch;
+  window.fetch = (...a) => { window.__inflight++; bump(); return f(...a).finally(() => { window.__inflight--; bump(); }); };
+  new MutationObserver(bump).observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
+})();"""
+CTXS = []
+QUIET = 150
+async def launch(p):
+    b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    orig = b.new_context
+    async def new_context(*a, **k):
+        ctx = await orig(*a, **k); await ctx.add_init_script(ACT_JS); CTXS.append(ctx); return ctx
+    b.new_context = new_context
+    return b
+async def settle(cap=1500):
+    t0 = time.monotonic(); await asyncio.sleep(0.06)
+    while time.monotonic() - t0 < cap / 1000:
+        busy = False
+        for ctx in CTXS:
+            for pg in ctx.pages:
+                if pg.is_closed(): continue
+                try:
+                    st = await pg.evaluate("[Date.now() - (window.__act || 0), (window.__inflight || 0) + (window.__timers || 0), typeof sync !== 'undefined' && !!(sync && sync.dirty)]")
+                except Exception:  # mid-navigation: not settled yet
+                    busy = True; break
+                if st[0] < QUIET or st[1] or st[2]: busy = True; break
+            if busy: break
+        if not busy: return
+        await asyncio.sleep(0.03)
+
+async def until(page, js, timeout=6000):
+    """True once the page expression is true (checked as it changes), False after timeout: for checks after a reload."""
+    try:
+        await page.wait_for_function(js, timeout=timeout); return True
+    except Exception:
+        return False
 async def shut(p):
     """Close a phone dialog. A result with Momentum not yet saved asks once before closing, so press Close until it's shut."""
     for _ in range(3):
         if not await p.evaluate("document.querySelector('#dlg') && document.querySelector('#dlg').open"): return
         await p.click("#dlgCancel"); await p.wait_for_timeout(50)
-async def fresh(b, w=1366, h=768, page="dist/index.html"):
-    pg = await (await b.new_context(viewport={"width": w, "height": h})).new_page(); pg.set_default_timeout(8000)
+async def fresh(b, w=1366, h=768, page="dist/index.html", downloads=False):
+    pg = await (await b.new_context(viewport={"width": w, "height": h}, accept_downloads=downloads)).new_page(); pg.set_default_timeout(8000)
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-    await pg.goto("file://" + str(ROOT / page)); await pg.wait_for_timeout(1500)
+    await pg.goto("file://" + str(ROOT / page)); await pg.wait_for_timeout(1500)  # after a load, fixed: some setup runs after awaits settle() cannot see
     if await pg.evaluate("!!document.querySelector('#dlg') && document.querySelector('#dlg').open"): await pg.click("#dlgCancel")
     return pg, errs
+async def add_pc(pg, name):
+    await pg.click("#addChar"); await pg.click("#dlgOk"); await pg.wait_for_timeout(100); await pg.fill("#eName", name); await pg.click("#dlgOk")
 PC = """(o) => { const c = Object.assign({id: 'pc1', name: "T'Lir", kind: 'pc', sceneId: cur().id, stress: 0, stressMax: 9, det: 1, protection: 0, injuries: [], defeated: false, acted: false,
   attributes: {control: 10, daring: 9, fitness: 9, insight: 9, presence: 8, reason: 11}, departments: {command: 1, conn: 2, engineering: 2, medicine: 2, science: 4, security: 3},
   focuses: ['Hand Phasers', 'Hand-to-Hand Combat'], values: [], traits: [], attacks: [], special: []}, o || {}); state.chars.push(c); save(); renderRoster(); renderScene(); return c.id; }"""
 NPC = """(a) => { const e = Object.values(byId).find(x => x.npc && x.title === a[0]); const c = fromNpc(e.npc, a[0]); c.id = a[1]; c.hidden = false; state.chars.push(c); save(); renderRoster(); renderScene(); }"""
 class Server:
+    """Runs the real table server on a spare port with an empty campaign, restoring any existing campaign.json afterwards."""
     def __init__(self, port): self.port = str(port); self.save = ROOT / "local/campaign.json"
     def __enter__(self):
         self.had = self.save.read_text() if self.save.exists() else None; self.save.unlink(missing_ok=True)
-        self.p = subprocess.Popen(["node", str(ROOT / "local/server.js")], env=dict(os.environ, PORT=self.port), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-        self.ip = subprocess.run("hostname -I", shell=True, capture_output=True, text=True).stdout.split()[0]; return self
+        self.p = subprocess.Popen(["node", str(ROOT / "local/server.js")], env=dict(os.environ, PORT=self.port), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.ip = subprocess.run("hostname -I", shell=True, capture_output=True, text=True).stdout.split()[0]
+        import socket
+        for _ in range(50):  # until the server answers, instead of a fixed second
+            try: socket.create_connection(("127.0.0.1", int(self.port)), 0.1).close(); break
+            except OSError: time.sleep(0.05)
+        return self
     def __exit__(self, *a):
-        self.p.terminate(); self.save.unlink(missing_ok=True)
+        self.p.terminate(); self.p.wait(); self.save.unlink(missing_ok=True)
         if self.had is not None: self.save.write_text(self.had)
+async def gm_and_player(b, srv):
+    gm = await (await b.new_context(viewport={"width": 1504, "height": 1003})).new_page(); gm.set_default_timeout(8000)
+    errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
+    await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
+    if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
+    await gm.evaluate("""() => { const pc = {id: 'pc1', name: 'T\\'Lir', kind: 'pc', sceneId: cur().id, stress: 0, stressMax: 8, det: 1, injuries: [], defeated: false, acted: false, attributes: {control: 9, daring: 9, fitness: 8, insight: 9, presence: 8, reason: 10}, departments: {command: 1, conn: 2, engineering: 2, medicine: 1, science: 4, security: 2}, focuses: [], values: [], traits: [], attacks: [], special: []};
+      state.chars.push(pc); state.chars.push(fromShip({id: 'x', name: 'USS Calloway', scale: 4, systems: {communications: 9, computers: 10, engines: 10, sensors: 11, structure: 9, weapons: 10}, departments: {command: 3, conn: 2, engineering: 3, medicine: 1, science: 3, security: 3}, weapons: [{name: 'Phaser banks', range: 'Medium', damage: 5}]}, 'USS Calloway', 'crew'));
+      save(); renderRoster(); renderScene(); }""")
+    await settle(800)
+    pl = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); pl.set_default_timeout(8000)
+    pl.on("pageerror", lambda e: errs.append("PL " + str(e)))
+    await pl.goto("http://" + srv.ip + ":" + srv.port + "/"); await pl.wait_for_timeout(1000); await pl.click("[data-me]"); await settle(400)
+    return gm, pl, errs

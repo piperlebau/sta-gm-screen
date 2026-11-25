@@ -425,7 +425,8 @@ setTimeout(async () => {
     try {
       asked = !!localStorage.getItem("sta.booksAsked");
     } catch (e) {}
-    if (asked || $("#dlg").open) return;
+    // not under test automation: the offer lands 1.5 s after load, on top of whatever a test is doing
+    if (asked || $("#dlg").open || navigator.webdriver) return;
     const st = await bookStatus();
     if (st.core) return;
     try {
