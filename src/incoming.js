@@ -105,9 +105,17 @@ function renderIncoming() {
   };
   const needs = items.filter(x => x.need),
     rest = items.filter(x => !x.need);
-  box.classList.toggle("compact", items.length > 3);
+  const crowded = items.length > 2,
+    jiOpen = inOpen.has("__justin");
+  box.classList.toggle("compact", crowded);
   box.innerHTML = items.length
-    ? html`${needs.length ? html`<h3 class="inGroup">To handle</h3>${needs.map(card)}` : ""}${rest.length ? html`<h3 class="inGroup">Just in</h3>${rest.map(card)}` : ""}`
+    ? html`${needs.length ? html`<h3 class="inGroup">To handle</h3>${needs.map(card)}` : ""}${
+        rest.length
+          ? html`<h3 class="inGroup">Just in${crowded && needs.length ? html` <button type="button" class="btn inTog" data-inopen="__justin" aria-expanded="${String(jiOpen)}">${jiOpen ? "Hide" : "Show " + rest.length}</button>` : ""}</h3>${
+              !crowded || !needs.length || jiOpen ? rest.map(card) : ""
+            }`
+          : ""
+      }`
     : html`<p class="sub">Nothing waiting. Hits, new crew and rolls from players' phones show up here.</p>`;
 }
 const inOpen = new Set();

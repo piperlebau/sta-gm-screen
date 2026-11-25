@@ -456,8 +456,8 @@ body:not(.player) #side .panel{min-height:120px}
 #inList .inGroup:nth-of-type(2),#inList .inItem:not(.need)~.inGroup{color:var(--dim)}
 .inTog{display:none}#inList.compact .inTog{display:inline-flex}
 #inList.compact .inItem:not(.open) .inMore{display:none}
-.callTop{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:end}.callDiff label{display:block}
-.callPrev{margin:12px 0 0;padding:8px 14px;border-radius:0 18px 18px 0;background:#141C2E}.callPrev p{margin:2px 0}
+.callTop{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:start}.callDiff label{display:block}
+.callPrev{flex:1 1 100%;margin:0;padding:6px 14px;border-radius:0 18px 18px 0;background:#141C2E}.callPrev p{margin:2px 0}
 @media (max-width:760px){.callTop{grid-template-columns:1fr}}
 .endPick .btn b{font:500 18px var(--head);letter-spacing:.02em}
 .endPick .btn{white-space:normal;min-width:0}
@@ -596,6 +596,14 @@ body:not(.player) :is(#roster,#roster2) .cname{flex:none;min-height:32px;padding
 body:not(.player) :is(#roster,#roster2) :is(.k-minor,.k-notable,.k-major) .cname{color:var(--coral)}
 body:not(.player) :is(#roster,#roster2) .k-ship .cname{color:var(--sky)}
 body.play:not(.player) #roster2 .cardTop .sub{display:block;color:var(--dim);font-size:13px}
+/* dialogs: wider, taller, and the main button pinned at the bottom of the scrolling body, so it is never below the fold
+   (independent review: at 1366x768 the main button started 40 to 300 px below the visible part) */
+body:not(.player) #dlg{width:min(760px,calc(100% - 24px))}
+/* 1024 wide: a narrower search keeps the top bar on one row (independent review: Ask wrapped to a second row) */
+@media (max-width:1100px) and (min-width:761px){body:not(.player) #top #q{flex:1 1 160px;min-width:140px;width:auto}}
+}
+body:not(.player) #dlgBody{max-height:calc(100vh - 170px)}
+body:not(.player) #dlgBody .trkBtns:has(> .btn.pri){position:sticky;bottom:0;z-index:2;margin-top:10px;padding:8px 0 4px;background:#0F1626;box-shadow:0 -10px 12px -6px #0F1626}
 </style>
 </head>
 <body>
