@@ -3,6 +3,15 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 Tests regrouped by screen, two tiers, no fixed pauses (Claude Opus 5.5)
+- tools/run.py: `quick` (rules, join address, smoke, privacy, design phone strict; about 30 s) after every change, `full` (plus builder, gm, phone; about 4.5 min, was about 6.3) before publishing. Logs in /tmp/sta-tests/.
+- feature_test, batch2_test, playtest_test and engine_test are gone; their 632 checks moved unchanged into gm_test.py (GM screen) and phone_test.py (phone over the table server), and the batch 2 All at once / Lifepath checks into builder_test.py. Each suite runs a named part on its own (`python3 tools/phone_test.py incoming`).
+- tools/testkit.py: one set of helpers. settle() waits until every page is quiet (no DOM change, server event, request, IndexedDB transaction or short timer for 150 ms) instead of fixed pauses; until(page, js) waits for a condition (used after reloads); the server start waits for its port, not a second. Fixed pauses stay only right after page loads.
+- App: the 6 s fades (Incoming routine rolls, phone notes) read window.STA_FADE_MS when a test sets it; the automatic rulebook offer is skipped under test automation (navigator.webdriver), where it used to land on top of other steps.
+- Test fixes found on the way: my engine check for "Attack again is hidden" overrode Math.random, but dice come from crypto.getRandomValues, so it passed only when the random roll hit; it now forces the dice. A storage write at page start made reload checks lose localStorage; removed.
+- No obsolete checks removed this time: the phone checks were already rewritten with the phone, and the GM board checks wait for the GM rebuild.
+- Tested: full tier three times (GM suite three more on its own), all pass.
+
 ## 2026-11-25 Redesign step 2: the phone (Claude Opus 5.5)
 - New src/phone.css (build.py adds it to the player page; the phone rules left the template): fuller LCARS frame at every width, one column up to 600 px. Top elbow with My turn, Rules and Help (stays at the top), a thin rail, bottom bar with Momentum, Threat, Ask and Roll. Buttons 44 px and up.
 - My turn (player.js draw): turn block (Your turn, Waiting, Acted or Defeated, with scene, round, turn order and scene traits), name with Attack, Stress and Determination, attributes beside departments, Values and Directives with Use, Focuses, Talents and abilities, Traits and weapons, recent rolls when shared. Open slots sit where they belong: an unset department shows a dash and Set; unnamed values, focuses and talents get a row with Name it or Take it. "Open for play" box and "Still to name" are gone.

@@ -19,8 +19,8 @@ ACT_JS = r"""(() => {
   const bump = () => { window.__act = Date.now(); };
   const ES = window.EventSource;
   if (ES) window.EventSource = class extends ES {
-    constructor(...a) { super(...a); const add = this.addEventListener.bind(this); this.addEventListener = (t, f, o) => add(t, e => { bump(); return f(e); }, o);
-      for (const k of ['onmessage', 'onopen', 'onerror']) { let h = null; Object.defineProperty(this, k, {get: () => h, set: f => { h = f; super[k] = f ? e => { bump(); return f(e); } : null; }}); } }
+    constructor(...a) { super(...a); const add = this.addEventListener.bind(this); this.addEventListener = (t, f, o) => add(t, t === 'error' ? f : e => { bump(); return f(e); }, o);
+      for (const k of ['onmessage', 'onopen']) { let h = null; Object.defineProperty(this, k, {get: () => h, set: f => { h = f; super[k] = f ? e => { bump(); return f(e); } : null; }}); } }
   };
   // short timers (under 1 s: debounces, delayed renders) count as work still to come
   window.__timers = 0; const st = window.setTimeout, ct = window.clearTimeout, live = new Set();
@@ -41,6 +41,12 @@ async def launch(p):
         ctx = await orig(*a, **k); await ctx.add_init_script(ACT_JS); CTXS.append(ctx); return ctx
     b.new_context = new_context
     return b
+async def close_all():
+    """Close every page opened so far (between suite parts), so settle() only watches live ones."""
+    for ctx in CTXS:
+        try: await ctx.close()
+        except Exception: pass
+    CTXS.clear()
 async def settle(cap=1500):
     t0 = time.monotonic(); await asyncio.sleep(0.06)
     while time.monotonic() - t0 < cap / 1000:

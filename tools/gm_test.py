@@ -2,7 +2,7 @@
 Run one part: python3 tools/gm_test.py board. Regrouped 2026-11-25 from the feature, batch2, playtest and engine suites."""
 import asyncio, base64, json, json as _json, os, pathlib, subprocess, sys, time
 from playwright.async_api import async_playwright
-from testkit import ROOT, until, check, fails, finish, shut, fresh, add_pc, gm_and_player, Server, PC, NPC, launch, settle
+from testkit import ROOT, until, check, fails, finish, shut, fresh, add_pc, gm_and_player, Server, PC, NPC, launch, settle, close_all
 SETUP = """() => {
   const pc = {id: 'pc1', name: "T'Lir", kind: 'pc', sceneId: cur().id, stress: 3, stressMax: 9, det: 1, injuries: [], defeated: false, acted: false, protection: 0,
     attributes: {control: 9, daring: 9, fitness: 9, insight: 10, presence: 8, reason: 11}, departments: {command: 2, conn: 2, engineering: 3, medicine: 1, science: 4, security: 2},
@@ -690,7 +690,7 @@ async def engine(b):
     await pg.evaluate("state.chars.forEach(c => c.acted = false); save(); renderRoster();")
     await pg.click(card + ' [data-c="attack"]'); await pg.select_option("#kT", "npc1"); await pg.dispatch_event("#kT", "input")
     await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
-    await pg.evaluate("window._r = Math.random; Math.random = () => 0"); await pg.click("#rGo"); await pg.wait_for_timeout(150); await pg.evaluate("Math.random = window._r")
+    await pg.evaluate("(() => { window._g = crypto.getRandomValues; crypto.getRandomValues = a => a.fill(0); })()"); await pg.click("#rGo"); await pg.wait_for_timeout(150); await pg.evaluate("(() => { crypto.getRandomValues = window._g; })()")
     check("E7 attacking marks the attacker as acted", await pg.evaluate("state.chars.find(c => c.id === 'pc1').acted"))
     pend = await pg.evaluate("!!$('#rResult [data-r=\"applyhit\"]')")
     check("E7 Attack again is hidden while the hit waits to be applied", pend and not await pg.is_visible("#rAgain"), pend)
@@ -878,7 +878,7 @@ async def main():
         b = await launch(p)
         for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring)]:
             if not only or name in only:
-                t0 = time.monotonic(); await fn(b); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
+                t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
     finish("GM")
 asyncio.run(main())

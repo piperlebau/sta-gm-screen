@@ -13,14 +13,13 @@ python3 build.py data        # writes dist/index.html, dist/builder.html, local/
 node tools/rules_test.js     # the rules maths, no browser, under a second; must print RULES OK. Run it first.
 # Formatting (dev-only, nothing ships): Prettier 3 with .prettierrc.json, e.g. npx prettier@3 --write "src/*.js" tools/rules_test.js
 python3 tools/html_snapshot.py /tmp/a.json  # refactoring screen code: snapshot the ship and campaign screens before and after; the files must match
-python3 tools/smoke.py       # must print ALL OK before publishing or zipping
-python3 tools/privacy_test.py  # must print PRIVACY OK
-python3 tools/feature_test.py  # checks for features added after the baseline; must print FEATURES OK
-node tools/ip_test.js         # join-address ranking; must print IP OK
-python3 tools/builder_test.py # Lifepath builder walk-through; must print BUILDER OK
-python3 tools/engine_test.py  # engine batch (dice, Protection, kept asks, open slots, End mission, turns); must print ENGINE OK
-python3 tools/design_test.py phone  # DESIGN.md rules 1-4, 7, 8; must print DESIGN OK (phone). No argument = to-do list for the rest; `gm`, `builder` join once rebuilt
-python3 tools/playtest_test.py # fixes from the 2026-11-20 playtest (NPC list, conditions, attacks, Threat, search); must print PLAYTEST OK. Not at the same time as feature_test.py
+python3 tools/run.py quick --build  # after every change, about 30 s: rules, join address, smoke, privacy, design (phone strict)
+python3 tools/run.py full --build   # before publishing or zipping, about 4.5 min: quick, then builder, gm, phone; must print ALL OK
+python3 tools/run.py gm             # one suite; or run a part: python3 tools/gm_test.py board (phone_test.py incoming, ...)
+# Suites (logs in /tmp/sta-tests/): rules_test.js, ip_test.js, smoke.py, privacy_test.py, design_test.py (DESIGN.md rules 1-4, 7, 8;
+# `phone` strict, no argument = to-do list), builder_test.py, gm_test.py (GM screen), phone_test.py (phone over the table server).
+# Shared helpers in tools/testkit.py. Wait with settle() (all pages quiet) or until(page, js), not fixed pauses; a fixed pause
+# stays only right after a page load. Tests that need a short fade set window.STA_FADE_MS.
 ```
 Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `sta-gm-screen/` and zip. Never include `campaign.json`.
 
@@ -86,11 +85,11 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 ## Working agreement (so the work can be reviewed later)
 - The project is a git repository. The baseline tag is `baseline-nov13`. **Commit after every task** with a plain message; do not rewrite history or move the tag.
 - After every task, add an entry to `CHANGELOG.md` (format is at the top of that file).
-- Before calling a task done: `python3 build.py data && node tools/rules_test.js && python3 tools/smoke.py && python3 tools/privacy_test.py && python3 tools/builder_test.py && python3 tools/feature_test.py` must all pass. New rules maths goes in rules.js (or lifepath.js) with a check in rules_test.js; the screens only call it. Do not edit the tests to make them pass; if a test is wrong, say so in the changelog.
+- Before calling a task done: `python3 tools/run.py full --build` must print ALL OK. New rules maths goes in rules.js (or lifepath.js) with a check in rules_test.js; the screens only call it. Do not edit the tests to make them pass; if a test is wrong, say so in the changelog.
 - A reviewer will follow `REVIEW.md`.
 
 ## Task queue, in suggested order
-**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup (approved), phone (done 2026-11-25, src/phone.css), then test regrouping (IN PROGRESS: tools/run.py, testkit settle(), gm_test.py passes 3 runs; next: get phone_test.py passing, then delete feature/batch2/playtest/engine_test.py, update the test list above, changelog, commit), GM board, builder; each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
+**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup (approved), phone (done 2026-11-25, src/phone.css), test regrouping (done 2026-11-25), then the GM board, then the builder; each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
 
 Tasks 2-10 were done on 2026-11-13 by Claude Opus 5.5 (see CHANGELOG.md, commits after `baseline-nov13`). Remaining:
 
@@ -107,7 +106,7 @@ Round-table tiers 1 and 2 done 2026-11-15. Remaining from it: prep scenes, stars
 Smaller follow-ups noted in CHANGELOG.md: ship assist and trait effects in the player roller; ship-to-ship attack flow; Piercing personal weapons; group-challenge rule.
 
 ## Running two test suites at once
-feature_test.py, privacy_test.py, playtest_test.py, batch2_test.py, engine_test.py and design_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8844, 8851, 8861). Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
+phone_test.py, gm_test.py, builder_test.py, privacy_test.py and design_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8844, 8851, 8861). run.py runs suites one at a time because they share local/campaign.json. Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
 
 ## How the work is organised
 Claude is project manager, designer and developer in one session, under the owner's direction. Separate agents are used only for playtest rounds (see tools/playtest/README.md) and the occasional independent check. Mockups only for big new screens or layout changes; everything else is built directly and shown as screenshots. Pending designs awaiting the owner's decisions: "GM Screen: Batch 2 designs for review" (artifact), source in /home/claude/design-batch2.

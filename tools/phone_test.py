@@ -3,7 +3,7 @@ must print PHONE OK. Run one part: python3 tools/phone_test.py incoming. Regroup
 playtest and engine suites. Uses the server ports of the suites it came from (8821, 8831, 8841-8844, 8851)."""
 import asyncio, base64, json, json as _json, os, pathlib, subprocess, sys, time
 from playwright.async_api import async_playwright
-from testkit import ROOT, until, check, fails, finish, shut, fresh, add_pc, gm_and_player, Server, PC, NPC, launch, settle
+from testkit import ROOT, until, check, fails, finish, shut, fresh, add_pc, gm_and_player, Server, PC, NPC, launch, settle, close_all
 NPC1 = """(n) => { const e = Object.values(byId).find(x => x.npc && x.title === n); const c = fromNpc(e.npc, n); c.id = 'npc1'; state.chars.push(c); save(); renderRoster(); renderScene(); }"""
 async def phone_roll_done(ph):
     if await ph.evaluate("document.querySelector('#dlg').open"): await shut(ph)
@@ -474,7 +474,7 @@ async def main():
         b = await launch(p)
         for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest)]:
             if not only or name in only:
-                t0 = time.monotonic(); await fn(b); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
+                t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
     finish("PHONE")
 asyncio.run(main())
