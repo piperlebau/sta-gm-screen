@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 GM step 5: Ask to roll (Claude Opus 5.5)
+- The dialog is titled Ask to roll, like its button; Difficulty (a stepper) sits beside the quick picks; a live preview shows the phone's own wording before sending.
+- Every GM dialog opens scrolled to the top (state.js openDlg), which the simulated game's GM tripped on.
+- Tests: gm_test "redesign" covers the title, layout, preview and scroll position.
+
 ## 2026-11-25 GM step 4: Join and Threat complications (Claude Opus 5.5)
 - Join is the address and QR code, with one line for players without a character; the builder file path and Campaign settings left it (settings stay on the rail).
 - Spending 2 Threat on Create a complication asks for its name and adds it as a scene trait (Skip leaves it unnamed), so the Threat and the trait aren't two jobs.

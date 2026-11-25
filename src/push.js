@@ -60,25 +60,38 @@ function quickRollsHtml() {
     <div class="cardBtns">
     ${QUICK_ROLLS.map((q, i) => html`<button type="button" class="chip" data-qr="${i}" title="${cap(q[1])} + ${cap(q[2])}">${raw(q[0])} <span class="sub">${cap(q[1])} + ${cap(q[2])}</span></button>`)}</div>`;
 }
+// what the phone will show for this call, in the phone's own words (player.js openRoll)
+function callPreview() {
+  if (!$("#cPrev")) return;
+  const a = $("#cAttr").value,
+    d = $("#cDept").value,
+    w = $("#cWhat").value.trim(),
+    f = $("#cFocus").value;
+  $("#cPrev").textContent =
+    a && d
+      ? (w ? w + ": " : "") + cap(a) + " + " + cap(d) + ", Difficulty " + num("cDiff", 1) + (f ? ", using your " + f + " focus" : "") + "."
+      : "Choose an attribute and a department.";
+}
 function callRoll(c) {
   const opt = (keys, src) =>
     html`<option value="">Choose</option>${keys.map(k => html`<option value="${k}">${cap(k)} ${(src || {})[k] ?? 0}</option>`)}`;
   const ships = crewShips(c),
     L = lastCall[c.id] || {};
   openDlg(
-    "Call for a roll: " + c.name,
+    "Ask to roll: " + c.name,
     html`<label for="cWhat">What they are doing (optional)</label>
-      <input id="cWhat" type="text" maxlength="120" placeholder="Scan the derelict for life signs">${quickRollsHtml()}<div class="two">
+      <input id="cWhat" type="text" maxlength="120" placeholder="Scan the derelict for life signs"><div class="callTop"><div>${quickRollsHtml()}</div>
+      <div class="callDiff">${numStep("cDiff", "Difficulty", 1, 0, 9)}</div></div><div class="two">
       <span><label for="cAttr">Attribute</label><select id="cAttr">${opt(ATTR, c.attributes)}</select></span><span>
-      <label for="cDept">Department</label><select id="cDept">${opt(DEPT, c.departments)}</select></span></div><div class="two"><span>
-      ${field("cDiff", "Difficulty", 1, 0, 9)}</span><span><label for="cFocus">Focus that applies</label><select id="cFocus">
+      <label for="cDept">Department</label><select id="cDept">${opt(DEPT, c.departments)}</select></span></div><div class="two"><span><label for="cFocus">Focus that applies</label><select id="cFocus">
       <option value="">None, or let them decide</option>${list(c.focuses).map(f => html`<option>${f}</option>`)}</select></span></div>
       ${ships.length ? html`<label for="cShip">Ship assisting</label><select id="cShip"><option value="">None</option>${ships.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select><div class="two" id="cShipPick" hidden><span><label for="cSys">Ship system</label><select id="cSys"></select></span><span><label for="cSDept">Ship department</label><select id="cSDept"></select></span></div>` : ""}
-      <p id="cMsg" class="sub" aria-live="polite">It appears on ${c.name}'s phone with these settings filled in. They tap Roll and the result shows in your roll log.</p>
+      <div class="callPrev"><p class="sub">${c.name}'s phone will show:</p><p class="out" id="cPrev"></p></div>
+      <p id="cMsg" class="sub" aria-live="polite">They tap Roll and the result comes back to Incoming and the roll log.</p>
       <div class="trkBtns"><button type="button" class="btn pri" data-call="send">Send to ${c.name}</button></div>`,
     null,
     null,
-    null
+    callPreview
   );
   $("#dlgCancel").textContent = "Close";
   dlg.callFor = c.id;
@@ -89,6 +102,7 @@ function callRoll(c) {
     $("#cDiff").value = L.diff;
     $("#cFocus").value = L.focus || "";
   }
+  callPreview();
   if ($("#cShip")) {
     const fillShip = () => {
       const sh = state.chars.find(x => x.id === $("#cShip").value);
@@ -123,6 +137,7 @@ onDlg("qr", q => {
     x.classList.toggle("on", x === q);
     x.setAttribute("aria-pressed", x === q);
   });
+  callPreview();
 });
 onDlg("call=send", async b => {
   const c = state.chars.find(x => x.id === dlg.callFor),

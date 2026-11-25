@@ -892,6 +892,14 @@ async def redesign(b):
     check("spending 2 Threat on a complication asks for its name", await pg.is_visible("#tcName") and await pg.evaluate("state.threat") == 1)
     await pg.fill("#tcName", "Coolant leak"); await pg.click('[data-tc="add"]'); await settle(300)
     check("and adds it as a scene trait", await pg.evaluate("cur().traits.some(t => t.name === 'Coolant leak')") and "Coolant leak" in await pg.evaluate("state.log.map(x => x.text).join(' ')"))
+    await pg.evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); c.defeated = false; save(); renderRoster(); })()"); await settle(200)
+    await pg.click('#roster2 .card[data-id="pc1"] [data-c="call"]'); await settle(300)
+    check("Ask to roll keeps its name in the dialog and opens at the top", (await pg.inner_text("#dlgTitle")).startswith("Ask to roll:") and await pg.evaluate("$('#dlgBody').scrollTop === 0 && $('#dlg').scrollTop === 0"))
+    check("Difficulty sits beside the quick picks", await pg.evaluate("!!$('.callTop #cDiff') && !!$('.callTop [data-qr]')"))
+    await pg.click('#dlgBody [data-qr="0"]'); await pg.fill("#cWhat", "Scan the derelict"); await pg.click('[data-nudge="1"][data-for="cDiff"]')
+    prev = await pg.inner_text("#cPrev")
+    check("a preview shows what the phone will show", prev.startswith("Scan the derelict: ") and "Difficulty 2" in prev, prev)
+    await pg.click("#dlgCancel")
     check("no page errors (redesign)", not errs, errs[:2])
 
 async def main():

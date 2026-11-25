@@ -176,6 +176,9 @@ function openDlg(title, body, okLabel, onOk, onInput) {
   $("#dlgBody").oninput = onInput || null;
   if (onInput) onInput();
   if (!$("#dlg").open) $("#dlg").showModal();
+  // a dialog always opens at its top (DESIGN.md rule 8)
+  $("#dlg").scrollTop = 0;
+  $("#dlgBody").scrollTop = 0;
 }
 function closeDlg() {
   dlgDone = null;
