@@ -28,8 +28,8 @@ async def all_at_once(b):
     sh = await pg.evaluate("aaoSheet()")
     check("the sheet: 56 attributes, two departments, one value, the rest open", sum(sh["attributes"].values()) == 56 and sh["departments"]["science"] == 5 and sh["open"] == {"values": 3, "focuses": 6, "talents": 4, "depts": [3, 2, 2, 1]} and sh["traits"] == ["Vulcan", "Starfleet Officer"], sh)
     check("off the table: Save file and Copy code, no Send", await pg.is_visible('#aaoEnd [data-act="file"]') and not await pg.is_visible('[data-act="send"]'))
-    await pg.click('[data-act="fillNow"]'); await pg.fill('[data-text="aao.focuses.0"]', "Astrophysics"); await pg.click('[data-set="aao.later.command"][data-val="3"]'); await pg.click('[data-set="aao.later.conn"][data-val="3"]')
-    check("fill in now: each of 3, 2, 2 and 1 goes once", "Each of 3, 2, 2 and 1" in await pg.inner_text("#aaoEnd"))
+    await pg.click('[data-act="fillNow"]'); await pg.fill('[data-text="aao.focuses.0"]', "Astrophysics"); await pg.click('[data-set="aao.later.command"][data-val="3"]')
+    check("fill in now: each of 3, 2, 2 and 1 goes once (a 3 given out isn't offered again)", await pg.is_disabled('[data-set="aao.later.conn"][data-val="3"]'))
     await pg.click('[data-set="aao.later.conn"][data-val="2"]'); await pg.locator("#aTalList input:not([disabled])").first.check(); await settle(300)
     sh = await pg.evaluate("aaoSheet()")
     check("fill in now: what's filled leaves the open list", sh["open"]["focuses"] == 5 and sh["open"]["depts"] == [2, 1] and sh["open"]["talents"] == 3 and sh["departments"]["command"] == 3, sh["open"])
@@ -81,6 +81,30 @@ async def all_at_once(b):
         check("the GM's sheet shows what's open", "Open for play" in await gm.evaluate("String(sheetViewHtml(state.chars.find(c => c.name === \"T'Lara\"), {}))"))
         check("no page errors (table, D5 and D7)", not errs, errs[:2])
 
+async def redesign(b):
+    """Builder redesign: the start page's timings, Next to place, a rating tap that picks, used-up department ratings, Send clear of the bars."""
+    pg, errs = await fresh(b, 390, 844, "dist/builder.html")
+    check("Lifepath says how long it takes", "about 20 minutes" in (await pg.inner_text('.ways [data-go="species"]')).lower())
+    await pg.click('[data-go="aao"]'); await settle(200)
+    check("All at once says which rating goes next", "Next to place: 10" in await pg.inner_text(".aNext"))
+    await pg.click('[data-rate="0"]'); await settle(100)
+    check("tapping the rating shown as next keeps it picked (it used to drop it)", await pg.get_attribute('[data-rate="0"]', "aria-pressed") == "true")
+    await pg.click('[data-aat="reason"]'); await settle(100)
+    check("then an attribute takes it", "10" in await pg.inner_text('[data-aat="reason"]') and "Next to place: 10" in await pg.inner_text(".aNext"), await pg.inner_text('[data-aat="reason"]'))
+    pg, errs2 = await fresh(b, 390, 844, "dist/builder.html"); errs += errs2
+    await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(800)
+    await aao_fill(pg, "T'Lara"); await pg.click('[data-act="fillNow"]'); await settle(200)
+    rest = await pg.evaluate("[...document.querySelectorAll('[data-set^=\"aao.later.\"]')].map(x => x.dataset.set)")
+    k1, k2 = sorted(set(rest))[:2]
+    await pg.click(f'[data-set="{k1}"][data-val="3"]'); await settle(100)
+    check("Fill in everything: a rating given out isn't offered to another department", await pg.is_disabled(f'[data-set="{k2}"][data-val="3"]') and not await pg.is_disabled(f'[data-set="{k2}"][data-val="2"]'), [k1, k2])
+    await pg.click('[data-act="fillLater"]'); await settle(200)
+    await pg.evaluate("document.querySelector('[data-act=\"file\"]').scrollIntoView({block: 'end'})"); await settle(200)
+    pos = await pg.evaluate("(() => { const f = document.querySelector('[data-act=\"file\"]').getBoundingClientRect(), t = document.querySelector('.aTot'); return [Math.round(f.bottom), t ? Math.round(t.getBoundingClientRect().top) : 9999]; })()")
+    await pg.evaluate("scrollTo(0, document.body.scrollHeight)"); await settle(200)
+    end = await pg.evaluate("(() => { const f = document.querySelector('[data-act=\"file\"]').getBoundingClientRect(), t = document.querySelector('.aTot'); return [Math.round(f.bottom), t ? Math.round(t.getBoundingClientRect().top) : 9999]; })()")
+    check("at the end of the page, the take-it-to-the-table buttons sit clear of the pinned totals", end[0] <= end[1], [pos, end])
+    check("no page errors (builder redesign)", not errs, errs[:2])
 async def main():
     async with async_playwright() as p:
         b = await launch(p)
@@ -263,6 +287,7 @@ async def main():
         check("a #campaign= link applies the settings", await pg.evaluate("!!camp && camp.year === 2370 && camp.source === 'link'"))
         check("no page errors", not errs, errs[:2])
         await all_at_once(b)
+        await redesign(b)
         await b.close()
 asyncio.run(main())
 print("BUILDER OK" if not fails else "BUILDER FAILED: " + ", ".join(fails)); sys.exit(1 if fails else 0)

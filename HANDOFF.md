@@ -13,7 +13,7 @@ python3 build.py data        # writes dist/index.html, dist/builder.html, local/
 node tools/rules_test.js     # the rules maths, no browser, under a second; must print RULES OK. Run it first.
 # Formatting (dev-only, nothing ships): Prettier 3 with .prettierrc.json, e.g. npx prettier@3 --write "src/*.js" tools/rules_test.js
 python3 tools/html_snapshot.py /tmp/a.json  # refactoring screen code: snapshot the ship and campaign screens before and after; the files must match
-python3 tools/run.py quick --build  # after every change, about 30 s: rules, join address, smoke, privacy, design (phone and GM strict)
+python3 tools/run.py quick --build  # after every change, about 30 s: rules, join address, smoke, privacy, design (phone, GM and builder strict)
 python3 tools/run.py full --build   # before publishing or zipping, about 4.5 min: quick, then builder, gm, phone; must print ALL OK
 python3 tools/run.py gm             # one suite; or run a part: python3 tools/gm_test.py board (phone_test.py incoming, ...)
 # Suites (logs in /tmp/sta-tests/): rules_test.js, ip_test.js, smoke.py, privacy_test.py, design_test.py (DESIGN.md rules 1-4, 7, 8;
@@ -89,7 +89,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 - A reviewer will follow `REVIEW.md`.
 
 ## Task queue, in suggested order
-**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup (approved), phone (done 2026-11-25, src/phone.css), test regrouping (done), then the GM board (done: 1 Prep/Play/Help/Real dice, 2 dialog design rules, 3 rail names and Revive, 4 Join and Threat complications, 5 Ask to roll, 6 Incoming split and folding, 7 LCARS details (turn caps, Incoming labels, card names); next: column headings as frame bars, pool blocks in the top bar (step 8 fixed the Prep side squeeze), then publish and a fresh-eyes review of GM and phone against the spec), then the builder; each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
+**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup (approved), phone (done 2026-11-25, src/phone.css), test regrouping (done), then the GM board (done: 1 Prep/Play/Help/Real dice, 2 dialog design rules, 3 rail names and Revive, 4 Join and Threat complications, 5 Ask to roll, 6 Incoming split and folding, 7 LCARS details (turn caps, Incoming labels, card names); next: column headings as frame bars, pool blocks in the top bar (step 8 fixed the Prep side squeeze), then publish and a fresh-eyes review of GM and phone against the spec), then the builder (done 2026-11-25: rating tap, Next to place, used-up department ratings, Send clear of the bars, Lifepath timing, 44 px targets; design_test builder strict); each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
 
 Tasks 2-10 were done on 2026-11-13 by Claude Opus 5.5 (see CHANGELOG.md, commits after `baseline-nov13`). Remaining:
 

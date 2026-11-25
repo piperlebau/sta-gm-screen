@@ -3,6 +3,15 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 Builder redesign (Claude Opus 5.5)
+- All at once: tapping the rating shown as next picks it (it used to toggle it off, so the first tap seemed to do nothing); "Next to place: 10" says which rating goes next.
+- Fill in everything now: a department rating already given out isn't offered to another department (it used to be offered and then flagged).
+- The start page says Lifepath takes about 20 minutes and is best before the session.
+- The end of the page scrolls clear of the pinned totals and the bottom bar, so Save, Copy and Send aren't half hidden.
+- Design rules: 44 px targets (steps, suggestions, picks, page links), no coloured left edge on sections, the section number and totals badge are frame caps, not pills. design_test.py builder is strict and in the quick tier.
+- Tests: new builder_test part "redesign"; the fill-now check now asserts the second 3 is not offered (it used to click it and read the warning).
+- Tested: full tier passes.
+
 ## 2026-11-25 GM step 8: Help no longer squeezes the side column (Claude Opus 5.5)
 - With Help on in Prep, the First session walkthrough takes at most 40% of the side column, each side panel keeps room for its header (the roster's Add was getting clipped), and the column scrolls if it must.
 - The phone suite's GM page runs with Help on again (the workaround from step 1 is gone).

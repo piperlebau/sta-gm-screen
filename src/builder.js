@@ -289,7 +289,7 @@ const VIEWS = {
     return html`<h2>Make a character</h2><div class="ways">
       <button type="button" class="opt way" data-go="aao"><b>All at once</b><span class="tag">Good for a first session</span>
       <span class="sub">About five minutes on one screen: role, attributes, species, two departments and a value. The rest gets decided as you play. Core p. 142.</span></button>
-      <button type="button" class="opt way" data-go="species"><b>Lifepath</b><span class="sub">Seven steps that tell your backstory: species, where you grew up, career and the events that shaped you. You pick or roll a d20 for each. Core p. 97.</span></button></div>
+      <button type="button" class="opt way" data-go="species"><b>Lifepath</b><span class="tag">About 20 minutes: best before the session</span><span class="sub">Seven steps that tell your backstory: species, where you grew up, career and the events that shaped you. You pick or roll a d20 for each. Core p. 97.</span></button></div>
       <p class="sub">Everything here follows the Core Rulebook, chapter 4. Descriptions are summaries; add your PDF under <b>My rulebooks</b> to open the real pages. Your progress is saved on this device as you go.
       </p>${has ? html`<div class="ok">You have a Lifepath character in progress. Tap Lifepath to carry on, or start again.</div><div class="row"><button class="btn" data-act="reset">Start a new character</button></div>` : ""}
       <h3>Your GM's campaign</h3>
@@ -610,7 +610,7 @@ const VIEWS = {
       ${sec(1, "Role and trait", c.role && str(c.trait), html`<label for="aRole">Role</label><select id="aRole" data-sel="aao.role"><option value="">Choose</option>
         ${groups.map(g => html`<optgroup label="${g}">${LP.roles.filter(x => x.group === g).map(x => html`<option value="${x.id}"${x.id === c.role ? " selected" : ""}>${x.name}</option>`)}</optgroup>`)}</select>
         ${role ? html`<p class="sub">${role.benefit} ${pg(role.page)}</p>` : ""}${txt("aao.trait", "A trait for their career", c.trait, "Starfleet Officer")}${sugg("aao.trait", ["Starfleet Officer", "Diplomat", "Civilian Scientist", "Merchant", "Starfleet Enlisted"])}`)}
-      ${sec(2, "Attributes", r.placed, html`<p class="sub">Tap a rating, then the attribute it goes to. Each rating is used once; tap an attribute again to take its rating back.</p>
+      ${sec(2, "Attributes", r.placed, html`<p class="aNext">${aaoSel() === null ? "All six ratings placed." : html`Next to place: <b>${raw(CIP.attrs[aaoSel()])}</b>. Tap an attribute to give it this rating, or tap another rating first. Tap an attribute again to take its rating back.`}</p>
         <div class="row rates" role="group" aria-label="Ratings">${CIP.attrs.map((v, i) => html`<button type="button" class="pick rate" data-rate="${raw(i)}" aria-pressed="${String(aaoSel() === i)}"${used(i) ? " disabled" : ""}>${raw(v)}</button>`)}</div>
         <div class="aAttrs">${A.map(a => html`<button type="button" class="aAt${has(a) ? " set" : ""}" data-aat="${raw(a)}"><span>${cap(a)}</span><b>${has(a) ? raw(CIP.attrs[c.attr[a]]) : "–"}${r.spAt.includes(a) ? html`<small> +1</small>` : ""}</b></button>`)}</div>
         ${raw(MEANINGS)}`)}
@@ -828,7 +828,10 @@ function aaoFill(r) {
   return html`<h4>Three more values</h4><p class="sub">Your first is above. ${pg(132)}</p>${[0, 1, 2].map(i => txt("aao.values." + i, "Value " + (i + 2), (c.values || [])[i], ""))}
     <h4>Six focuses</h4>${[0, 1, 2, 3, 4, 5].map(i => txt("aao.focuses." + i, "Focus " + (i + 1), (c.focuses || [])[i], ""))}
     <h4>The other departments</h4><p class="sub">${left.length ? "Still to give: " + left.join(", ") + "." : "All given."} Each of 3, 2, 2 and 1 goes to one department.</p>
-    <div class="later">${r.rest.map(k => html`<p><b>${cap(k)}</b></p><div class="row">${[3, 2, 1].map(n => pick("aao.later." + k, String(n), (c.later || {})[k] === n, String(n)))}</div>`)}</div>
+    <div class="later">${r.rest.map(k => {
+      const mine = (c.later || {})[k];
+      return html`<p><b>${cap(k)}</b></p><div class="row">${[3, 2, 1].map(n => pick("aao.later." + k, String(n), mine === n, String(n), mine !== n && !left.includes(n)))}</div>`;
+    })}</div>
     <h4>Four talents</h4>${aaoTalents(r)}`;
 }
 function aaoTalents(r) {
@@ -1038,7 +1041,7 @@ document.addEventListener("click", ev => {
   if (!t) return;
   // All at once: tap a rating, then the attribute it goes to; tap a placed attribute to take its rating back
   if (t.dataset.rate) {
-    d.aao.sel = aaoSel() === +t.dataset.rate ? null : +t.dataset.rate;
+    d.aao.sel = +t.dataset.rate;
     return render();
   }
   if (t.dataset.aat) {
