@@ -342,7 +342,7 @@ async def features(b):
     pg, errs = await fresh(b, 1504, 1003, downloads=True)
     await add_pc(pg, "Exported PC"); await pg.fill("#noteAll", "campaign note"); await settle(300)
     text = await pg.evaluate("backupText()")
-    await pg.click("#bookSetup"); await pg.click('[data-bk="open"]')
+    await pg.click("#bookSetup")
     check("a page opened as a file offers download and copy", await pg.locator('[data-bk="copy"]').count() == 1 and await pg.locator('[data-bk="download"]').count() == 1)
     await pg.fill("#bkImpText", "not json"); await pg.click('[data-bk="paste"]'); check("bad import is rejected", "not a campaign" in await pg.inner_text("#bkImpMsg"))
     other = json.loads(text); other["state"]["chars"][0]["name"] = "Imported PC"; other["state"]["notes"] = "imported note"
@@ -350,9 +350,9 @@ async def features(b):
     check("import replaces campaign", await pg.evaluate("state.chars[0].name") == "Imported PC" and "Imported PC" in await pg.inner_text("#roster"))
     await pg.click("#undoBtn"); check("undo reverses an import", await pg.evaluate("state.chars[0].name + '|' + state.notes") == "Exported PC|campaign note")
     raw = json.loads(text)["state"]; raw["chars"] = []
-    await pg.click("#bookSetup"); await pg.click('[data-bk="open"]'); await pg.set_input_files("#bkImpFile", files=[{"name": "c.json", "mimeType": "application/json", "buffer": json.dumps(raw).encode()}])
+    await pg.click("#bookSetup"); await pg.set_input_files("#bkImpFile", files=[{"name": "c.json", "mimeType": "application/json", "buffer": json.dumps(raw).encode()}])
     await pg.wait_for_selector('[data-bk="confirm"]'); await pg.click('[data-bk="confirm"]'); check("import from file (raw state)", await pg.evaluate("state.chars.length") == 0)
-    await pg.evaluate("local = {addrs: []}"); await pg.click("#bookSetup"); await pg.click('[data-bk="open"]')
+    await pg.evaluate("local = {addrs: []}"); await pg.click("#bookSetup")
     async with pg.expect_download() as d: await pg.click('[data-bk="download"]')
     dl = await d.value; check("local mode downloads a campaign file", dl.suggested_filename.startswith("sta-campaign-") and json.loads(open(await dl.path()).read())["state"]["v"] == 1)
     check("no page errors (backup)", not errs, errs[:2])
@@ -362,7 +362,7 @@ async def features(b):
         await hp.add_init_script("window.__saved = []; window.claude = {use: n => new Promise(r => setTimeout(() => r(n === 'downloads' && " + ("true" if dl_on else "false") + " ? Object.freeze({save: async o => { window.__saved.push(o.filename + ':' + (typeof o.data === 'string' && o.data.length > 10)); return {status: 'saved'}; }}) : null), 50))};")
         await hp.goto("file://" + str(ROOT / "dist/index.html")); await hp.wait_for_timeout(1500)
         if await hp.evaluate("document.querySelector('#dlg').open"): await hp.click("#dlgCancel")
-        await hp.click("#bookSetup"); await hp.click('[data-bk="open"]'); return hp, herr
+        await hp.click("#bookSetup"); return hp, herr
     hp, herr = await hosted(False)
     check("hosted page without the downloads capability offers copy only", await hp.locator('[data-bk="copy"]').count() == 1 and await hp.locator('[data-bk="download"]').count() == 0 and await hp.locator('[data-lb="download"]').count() == 0)
     hp, herr2 = await hosted(True)
@@ -836,9 +836,9 @@ async def wiring(b):
     if await pg.locator("#bkWhat").count(): await pg.select_option("#bkWhat", "value"); await pg.fill("#bkTxt", "Do good")
     await pg.click('[data-back="go"]'); await pg.wait_for_timeout(200)
     used = await pg.evaluate("state.crewSupport.used")
-    await pg.click("#bookSetup"); await pg.wait_for_timeout(200); await pg.click('[data-bk="open"]'); await settle(300)
+    await pg.click("#bookSetup"); await settle(300)
     backs = await pg.evaluate("state.log.filter(l => /is back/.test(l.text || l)).length")
-    check("after a bring-back, the backup link opens the backup dialog and spends nothing", await pg.evaluate("$('#dlg').open") and "Back up" in await pg.inner_text("#dlgTitle") and await pg.evaluate("state.crewSupport.used") == used and backs == 1, [used, backs])
+    check("after a bring-back, Campaign file opens the backup dialog and spends nothing", await pg.evaluate("$('#dlg').open") and "Back up" in await pg.inner_text("#dlgTitle") and await pg.evaluate("state.crewSupport.used") == used and backs == 1, [used, backs])
     await pg.click("#dlgCancel"); await pg.wait_for_timeout(100)
     await pg.evaluate("(() => { const E = Object.values(byId).filter(e => e && e.ship); const s = fromShip(E[0].ship, 'Target', 'gm'); state.chars.push(s); damageDlg(s); })()")
     had = await pg.evaluate("!!dlg.dmgShip")
@@ -873,11 +873,24 @@ async def wiring(b):
     await pg.evaluate("localStorage.removeItem('sta.npcLibrary')")
     check("no page errors (Describe an NPC)", not errs, errs[:2])
 
+async def redesign(b):
+    """GM redesign: the rail (no Rulebook button, Campaign file), Revive (First Aid)."""
+    pg, errs = await fresh(b)
+    check("the rail has no Rulebook button; page links open the PDF", await pg.locator('#rail [data-s="__book"]').count() == 0)
+    check("Files and backup is now Campaign file", (await pg.inner_text("#bookSetup")).strip().lower() == "campaign file")
+    await pg.click("#bookSetup"); await settle(300)
+    check("Campaign file opens the backup dialog", "Back up" in await pg.inner_text("#dlgTitle") and await pg.is_visible('[data-bk="books"]'))
+    await pg.click('[data-bk="books"]'); await settle(300)
+    check("and links to the rulebook PDFs", "rulebooks" in await pg.inner_text("#dlgTitle")); await pg.click("#dlgCancel")
+    await pg.evaluate(PC, {"defeated": True}); await settle(300)
+    check("a Defeated character's card offers Revive (First Aid)", await pg.inner_text('#roster2 .card[data-id="pc1"] [data-c="revive"]') == "Revive (First Aid)")
+    check("no page errors (redesign)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

@@ -761,13 +761,12 @@ function closeDetail(){
 // rail
 const rail = $("#rail");
 SECTIONS.forEach(([s,label]) => { const b = document.createElement("button"); b.className = "nav"; b.dataset.s = s; b.textContent = label; rail.appendChild(b); });
-{ const b = document.createElement("button"); b.className = "nav book"; b.dataset.s = "__book"; b.textContent = "Rulebook"; rail.appendChild(b); }
 { const b = document.createElement("button"); b.className = "nav rosterBtn"; b.dataset.s = "__roster"; b.textContent = "Roster, notes"; rail.appendChild(b); }
 const fill = document.createElement("div"); fill.className = "railfill"; fill.setAttribute("aria-hidden","true"); rail.appendChild(fill);
 { const n = document.createElement("span"); n.id = "saveNote"; $("#frameBot i").after(n); }
 { const b = document.createElement("button"); b.id = "joinBtn"; b.className = "util"; b.textContent = "Join code"; b.hidden = true; rail.appendChild(b); }
 { const b = document.createElement("button"); b.id = "campBtn"; b.className = "util"; b.textContent = "Campaign"; rail.appendChild(b); }
-{ const b = document.createElement("button"); b.id = "bookSetup"; b.className = "util"; b.textContent = "Files and backup"; rail.appendChild(b); }
+{ const b = document.createElement("button"); b.id = "bookSetup"; b.className = "util"; b.textContent = "Campaign file"; rail.appendChild(b); }
 rail.addEventListener("click", ev => { const b = ev.target.closest(".nav"); if(!b) return;
   if(b.dataset.s === "__roster"){ const sr = document.getElementById("sRosterPanel"); if(sr){ sr.scrollIntoView({block: "start"}); return; } document.body.classList.toggle("rv"); return; }
   if(b.dataset.s === "__book"){ showPdf(null); return; }

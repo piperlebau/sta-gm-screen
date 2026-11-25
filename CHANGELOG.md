@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 GM step 3: rail and card names (Claude Opus 5.5)
+- The rail's Rulebook button is gone (page links open the PDF); Files and backup is Campaign file and opens the backup dialog, which links to the rulebook PDF setup.
+- A Defeated character's card says Revive (First Aid), not Back up (the simulated game's GM read it as backing up the file).
+- Tests: new gm_test part "redesign"; backup checks click Campaign file directly.
+
 ## 2026-11-25 GM step 2: GM dialogs follow the design rules (Claude Opus 5.5)
 - One citation per dialog, at its foot (`.cite`): attack setup (pp. 290 to 293), hit (pp. 277, 290 to 292), End mission (pp. 259 to 264); none left inside a label (Charged, Opposed, Disarm, Piercing, Momentum to Threat, the End mission boxes).
 - No coloured left edges: End scene's two choices and the pool meanings are plain blocks.

@@ -109,7 +109,7 @@ function cardHtml(c) {
     ${out ? html`<p class="sub cardWhy">${out} (Core p. 292).</p>` : ""}<div class="cardBtns">${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call"${out ? raw(" disabled") : ""}>Ask to roll</button>` : ""}
     <button class="btn" data-c="roll"${out ? raw(" disabled") : ""} title="${out}">Roll</button><button class="btn" data-c="attack"${out ? raw(" disabled") : ""} title="${out}">Attack</button>
     <button class="btn" data-c="hit">Take a hit</button>
-    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}${c.defeated ? html`<button class="btn" data-c="revive">Back up</button>` : ""}
+    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}${c.defeated ? html`<button class="btn" data-c="revive">Revive (First Aid)</button>` : ""}
     ${veilBtn(c, c.hidden)}</div></div>`;
 }
 function renderRoster() {

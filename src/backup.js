@@ -46,7 +46,8 @@ function backupDlg() {
   const canDownload = canSaveFiles();
   openDlg(
     "Back up or move your campaign",
-    html`<p>Save everything (roster, scenes, notes, tracks, pools) as a file, or bring a saved campaign in. Your rulebook PDFs are not included.</p>
+    html`<p>Save everything (roster, scenes, notes, tracks, pools) as a file, or bring a saved campaign in. Your rulebook PDFs are not included:
+      <button type="button" class="lnk" data-bk="books" style="padding:0">set up your rulebook PDFs</button>.</p>
       <h3>Export</h3><div class="trkBtns">
       ${canDownload ? html`<button type="button" class="btn pri" data-bk="download">Download campaign file</button>` : ""}
       <button type="button" class="btn${canDownload ? "" : " pri"}" data-bk="copy">Copy to clipboard</button></div>
@@ -102,6 +103,7 @@ function importCheck(text) {
 onDlg("bk", async b => {
   const a = b.dataset.bk;
   if (a === "open") return backupDlg();
+  if (a === "books") return setupDlg();
   if (a === "download") {
     const r = await saveFile("sta-campaign-" + new Date().toISOString().slice(0, 10) + ".json", backupText());
     b.textContent = r.ok ? "Saved" : r.msg;
