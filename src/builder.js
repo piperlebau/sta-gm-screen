@@ -797,8 +797,7 @@ function aaoSheet() {
   const c = d.aao,
     r = aaoDerive(),
     sp = aaoSp(),
-    role = LP.roles.find(x => x.id === c.role),
-    open = cipOpenText(r.open);
+    role = LP.roles.find(x => x.id === c.role);
   return {
     kind: "sta2e-character",
     v: 1,
@@ -819,7 +818,7 @@ function aaoSheet() {
     campaignYear: (camp && camp.year) || 0,
     history: [],
     open: r.open,
-    notes: "Made with Creation in Play (Core p. 142)." + (open ? " Still open: " + open + "." : "")
+    notes: "Made with Creation in Play (Core p. 142)."
   };
 }
 // Fill in everything now: what Creation in Play leaves open, checked against the final limits

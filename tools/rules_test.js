@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, speciesProtection});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -583,5 +583,12 @@ check("talents: found in special rules or notes", R.hasTalent({special: [{name: 
   eq("in play: the open slots in words", R.cipOpenText({values: 3, focuses: 6, talents: 4, depts: [3, 2, 2, 1]}), "3 values (each gives 1 Determination when named); 6 focuses; 4 talents; departments at 3, 2, 2, 1");
 }
 
+// ---- extra dice (Core p. 255 and p. 257)
+eq("extra dice: 1, 2, 3 bought cost 1, 3, 6", [1, 2, 3].map(b => R.diceBuy(0, b).cost), [1, 3, 6]);
+eq("extra dice: a free talent die takes the first slot, so 2 bought cost 2 + 3", R.diceBuy(1, 2), {free: 1, buy: 2, n: 5, cost: 5, maxBuy: 2});
+eq("extra dice: never past 5d20 (1 free, 3 asked for)", [R.diceBuy(1, 3).n, R.diceBuy(1, 3).buy, R.diceBuy(1, 3).cost], [5, 2, 5]);
+eq("extra dice: 3 free leave nothing to buy, at no cost", [R.diceBuy(3, 3).n, R.diceBuy(3, 3).cost, R.diceBuy(3, 3).maxBuy], [5, 0, 0]);
+eq("species Protection: Klingon Brak'lul 1 (p. 108), Tellarite only against Stun, Xindi-Reptilian 3 against Stun",
+  [R.speciesProtection("Klingon", false), R.speciesProtection("Tellarite", false), R.speciesProtection("Tellarite", true), R.speciesProtection("Xindi-Reptilian", true), R.speciesProtection("Human", false)], [1, 0, 1, 3, 0]);
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

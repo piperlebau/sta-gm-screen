@@ -9,6 +9,11 @@ fails = []
 def check(name, ok, info=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok or not info else " " + str(info)))
     if not ok: fails.append(name)
+async def shut(p):
+    """Close a phone dialog. A result with Momentum not yet saved asks once before closing, so press Close until it's shut."""
+    for _ in range(3):
+        if not await p.evaluate("document.querySelector('#dlg') && document.querySelector('#dlg').open"): return
+        await p.click("#dlgCancel"); await p.wait_for_timeout(50)
 async def fresh(b, w=1366, h=768, page="dist/index.html"):
     pg = await (await b.new_context(viewport={"width": w, "height": h})).new_page(); pg.set_default_timeout(8000)
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -89,15 +94,15 @@ async def d4(b):
         check("phone: Roll again rolls with the same setup", await ph.evaluate("roll.applied") and await ph.input_value("#rDiff") == "2")
         await ph.click("#rNew"); await ph.wait_for_timeout(100)
         check("phone: Change setup reopens the setup", await ph.is_visible("#rGo") and await ph.is_visible("#rForm") and await ph.input_value("#rAttr") == "control")
-        await ph.click("#dlgCancel"); await ph.wait_for_timeout(200)
+        await shut(ph); await ph.wait_for_timeout(200)
         await ph.click('#me [data-pa="attack"]')
         wl = await ph.evaluate("[...$('#pW').options].findIndex(o => /melee/i.test(o.text))")
         await ph.select_option("#pW", str(wl)); await ph.select_option("#pT", "npc2")
-        await ph.click('[data-pa2="go"]'); await ph.wait_for_timeout(200); await ph.click("#dlgCancel"); await ph.wait_for_timeout(200)
+        await ph.click('[data-pa2="go"]'); await ph.wait_for_timeout(200); await shut(ph); await ph.wait_for_timeout(200)
         await ph.click('#me [data-pa="attack"]')
         check("phone: the next attack starts on the last weapon and target",
               await ph.input_value("#pW") == str(wl) and "last used" in await ph.evaluate("$('#pW').selectedOptions[0].text") and await ph.input_value("#pT") == "npc2")
-        await ph.click("#dlgCancel")
+        await shut(ph)
         check("no page errors (phone, D4)", not errs, errs[:2])
 async def d1(b):
     # Incoming tray: phone rolls show briefly, complications stay until handled, the counter sits beside Roll
@@ -118,17 +123,17 @@ async def d1(b):
         check("a routine phone roll shows in the tray", await gm.is_visible("#incoming") and "T'Lir: a roll" in await gm.inner_text("#inList") and not await gm.is_visible("#needBtn"))
         await gm.wait_for_timeout(6500)
         check("a routine roll leaves the tray after 6 s (it stays in the roll log)", "T'Lir: a roll" not in await gm.inner_text("#inList") and "T'Lir" in await gm.evaluate("state.log.map(x => x.text).join(' ')"))
-        await ph.click("#dlgCancel"); await phone_roll("4 6")
+        await shut(ph); await phone_roll("4 6")
         await gm.click('#inList [data-ib="keep"]'); await gm.wait_for_timeout(6500)
         check("Keep holds a routine roll", "T'Lir: a roll" in await gm.inner_text("#inList"))
         await gm.click('#inList [data-ib="gone"]')
-        await ph.click("#dlgCancel"); await phone_roll("20 5")
+        await shut(ph); await phone_roll("20 5")
         check("a complication needs the GM: counter beside Roll, item stays", await gm.is_visible("#needBtn") and await gm.inner_text("#needN") == "1" and "a complication" in await gm.inner_text("#inList"))
         await gm.wait_for_timeout(6500)
         check("it doesn't fade", "a complication" in await gm.inner_text("#inList"))
         await gm.click('#inList [data-ib="trait"]'); await gm.fill("#ctName", "Jammed tricorder"); await gm.click('[data-ct="add"]')
         check("Add a trait puts it in the scene and settles the item", await gm.evaluate("cur().traits.some(t => t.name === 'Jammed tricorder')") and not await gm.is_visible("#needBtn"))
-        await ph.click("#dlgCancel"); await phone_roll("19 20")
+        await shut(ph); await phone_roll("19 20")
         t0 = await gm.evaluate("state.threat"); await ph.click('[data-r="comp"]'); await gm.wait_for_timeout(900)
         check("the player trading it for Threat settles it", await gm.evaluate("state.threat") == t0 + 2 and not await gm.is_visible("#needBtn") and "complication" not in await gm.inner_text("#inList"),
               [await gm.evaluate("state.threat"), t0])
@@ -141,7 +146,7 @@ async def d1(b):
         check("Resolve hit opens the hit dialog", await gm.evaluate("document.querySelector('#dlg').open") and await gm.input_value("#hSev") == "3"); await gm.click("#dlgCancel")
         check("no page errors (D1)", not errs, errs[:2])
 async def phone_roll_done(ph):
-    if await ph.evaluate("document.querySelector('#dlg').open"): await ph.click("#dlgCancel")
+    if await ph.evaluate("document.querySelector('#dlg').open"): await shut(ph)
 SETUP = """() => {
   const pc = {id: 'pc1', name: "T'Lir", kind: 'pc', sceneId: cur().id, stress: 3, stressMax: 9, det: 1, injuries: [], defeated: false, acted: false, protection: 0,
     attributes: {control: 9, daring: 9, fitness: 9, insight: 10, presence: 8, reason: 11}, departments: {command: 2, conn: 2, engineering: 3, medicine: 1, science: 4, security: 2},

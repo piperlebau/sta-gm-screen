@@ -55,9 +55,8 @@ function checkCharacter(o) {
     ok: !bad.length,
     text: bad.length
       ? "Rules check: " + bad.join("; ") + "."
-      : "Rules check passed: totals 56 and 16, within the limits, 6 focuses, 4 talents" +
-        (nv < 4 ? ", " + nv + " of 4 values (the rest can be decided in play)" : "") +
-        (left ? ". Open for play: " + left : "") +
+      : "Rules check passed: totals 56 and 16, within the limits" +
+        (left ? ". Open for play: " + left : ", 6 focuses, 4 talents" + (nv < 4 ? ", " + nv + " of 4 values (the rest can be decided in play)" : "")) +
         "."
   };
 }

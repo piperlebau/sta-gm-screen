@@ -112,11 +112,11 @@ function traitMod() {
 function rollSetup() {
   const who = rollWho(),
     fat = fatigueTask(who, $("#rAttr").value, 0),
-    buy = clamp(num("rBuy", 0), 0, 3),
-    free = clamp(num("rFree", 0), 0, 3),
-    n = Math.min(5, 2 + buy + free),
+    db = diceBuy(num("rFree", 0), num("rBuy", 0)),
+    buy = db.buy,
+    n = db.n,
     side = rollSide(),
-    cost = BUY[buy];
+    cost = db.cost;
   const useM = side === "crew" && $("#rUseM").checked ? Math.min(state.momentum, cost) : 0;
   return {
     n,
@@ -162,13 +162,23 @@ function rollInput(ev) {
   $("#rRead").textContent = need
     ? ""
     : s.n + " dice, Difficulty " + s.diff + ", complication on " + (s.range > 1 ? 21 - s.range + " to 20" : "20");
-  const again = roll.applied && !roll.ship && !s.manual;
+  const again = roll.applied && !roll.ship && !s.manual && !$('#rResult [data-r="applyhit"]');
   $("#rAgain").hidden = !again;
   $("#rAgain").textContent = roll.attack ? "Attack again" : "Roll again";
   $("#rEdit").hidden = !roll.applied || !!roll.ship;
   $("#rNewG").hidden = roll.applied && !roll.ship;
   if (need) {
     $("#rCost").textContent = "Choose an attribute and a department for " + c.name + " to roll.";
+    return;
+  }
+  // Creation in Play (Core p. 143): an open department is set the first time a task uses it, not rolled as 0
+  const dk = $("#rDept").value;
+  if (c && c.open && (c.open.depts || []).length && dk && !(c.departments || {})[dk]) {
+    $("#rGo").disabled = true;
+    $("#rTgt").textContent = "–";
+    $("#rRead").textContent = "";
+    $("#rCost").innerHTML = html`${c.name}'s ${cap(dk)} isn't set yet. The player gives it one of the ratings left (Core p. 143):
+      ${[...new Set(c.open.depts)].map(n => html` <button type="button" class="btn" data-r="setdept" data-n="${raw(n)}">${raw(n)}</button>`)}`;
     return;
   }
   if (s.fat.fails) {
@@ -189,7 +199,13 @@ function rollInput(ev) {
       s.side === "gm"
         ? "Costs " + s.cost + " Threat" + (state.threat < s.cost ? " (you only have " + state.threat + ")." : ".")
         : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".");
-  if (2 + s.buy + clamp(num("rFree", 0), 0, 3) > 5) t += " Capped at five dice.";
+  // free dice use up the extra-dice slots, so the stepper stops where a task reaches 5d20
+  const mb = diceBuy(num("rFree", 0), 0).maxBuy;
+  $("#rBuy").max = String(mb);
+  if (num("rBuy", 0) > mb) {
+    $("#rBuy").value = String(mb);
+    t += " At most " + mb + " more " + (mb === 1 ? "die" : "dice") + " can be bought with your free dice: a task rolls 5d20 at most.";
+  }
   const sx = shipRollCost();
   if (sx.text) t += " " + sx.text;
   if (roll.applied)
@@ -343,6 +359,12 @@ onDlg("r", b => {
     closeDlg();
     return openRoll(c);
   }
+  if (a === "setdept") {
+    const c = rollWho();
+    playerDefine({what: "dept", dept: $("#rDept").value, n: +b.dataset.n}, c);
+    rollFill();
+    return rollInput();
+  }
   // same setup again: a fresh roll (it pays its cost again), or the setup reopened to change something first
   if (a === "again" || a === "edit") {
     roll = {
@@ -351,7 +373,8 @@ onDlg("r", b => {
       assist: null,
       picked: [],
       attack: roll.attack ? Object.assign({}, roll.attack, {sevAdded: 0, warned: false}) : undefined,
-      focusPick: roll.focusPick
+      focusPick: roll.focusPick,
+      repeat: a === "again"
     };
     $("#rResult").innerHTML = "";
     rollInput();
@@ -396,9 +419,16 @@ onDlg("r", b => {
         c.det = Math.max(0, c.det - 1);
       }
       roll.applied = true;
+      const A = roll.attack && state.chars.find(x => x.id === roll.attack.attackerId);
+      if (A && !isShip(A) && !A.acted) {
+        if (isCrew(A)) crewActed(A);
+        else A.acted = true;
+        turnDone(A);
+      }
       save();
       pools();
       renderRoster();
+      renderScene();
     }
     roll.setup = s;
     roll.dice = dice;
@@ -407,7 +437,7 @@ onDlg("r", b => {
     roll.logId = uid(); // before rollShow, so a ship hit's log line replaces this one instead of repeating it
     rollShow();
     rollInput();
-    addLog(roll.logText, cur().id, roll.logId);
+    addLog(roll.logText + (roll.repeat ? " (rolled again, same setup)" : ""), cur().id, roll.logId);
     return;
   }
   if (a === "pick") {

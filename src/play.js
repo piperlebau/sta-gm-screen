@@ -385,12 +385,6 @@ $("#initBar").addEventListener("click", ev => {
     }
   })
 );
-$("#nextRound").addEventListener("click", () => {
-  cur().init = null;
-  cur().keptBy = "";
-  save();
-  renderInit();
-});
 
 // Player spends from their phones: shown here with Undo
 function playerSpend(a, c) {

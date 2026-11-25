@@ -302,6 +302,37 @@ function scoreDie(v, target, dept, focus) {
   return v <= target ? (v === 1 || (focus && v <= dept) ? 2 : 1) : 0;
 }
 // a whole roll: the assist die only counts when the main dice score at least one success
+// Protection a species ability gives (Core p. 108 Brak'lul; other books' species as our data summarises them).
+// all: against every attack; stun: the total against Stun attacks. It stacks with armour (Core p. 292).
+// Conditional ones (Breen hardening, Betelgeusian against energy weapons) are left to the GM.
+const SPECIES_PROT = {
+  Klingon: {all: 1, stun: 1},
+  Tellarite: {all: 0, stun: 1},
+  Android: {all: 0, stun: 1},
+  Exocomp: {all: 0, stun: 1},
+  Nausicaan: {all: 0, stun: 1},
+  Pakled: {all: 0, stun: 1},
+  Brikar: {all: 2, stun: 2},
+  Changeling: {all: 2, stun: 2},
+  Hologram: {all: 2, stun: 2},
+  Horta: {all: 3, stun: 3},
+  "Jem'Hadar": {all: 1, stun: 1},
+  Lurian: {all: 1, stun: 2},
+  "Rigellian Chelon": {all: 1, stun: 1},
+  "Xindi-Insectoid": {all: 1, stun: 1},
+  "Xindi-Reptilian": {all: 1, stun: 3}
+};
+function speciesProtection(name, stun) {
+  const p = SPECIES_PROT[String(name || "").trim()];
+  return p ? (stun ? p.stun : p.all) : 0;
+}
+// Extra dice (Core p. 255 and p. 257): free dice from talents still count among the three extra dice a task can have,
+// so bought dice continue the 1, 2, 3 price ladder after them, and a task never rolls more than 5d20.
+function diceBuy(free, buy) {
+  const f = Math.max(0, Math.min(3, Math.floor(+free || 0))),
+    b = Math.max(0, Math.min(3 - f, Math.floor(+buy || 0)));
+  return {free: f, buy: b, n: 2 + f + b, cost: BUY[f + b] - BUY[f], maxBuy: 3 - f};
+}
 function rollTally(o) {
   const comp = v => v >= 21 - (o.range || 1),
     dice = o.dice || [];
@@ -1817,8 +1848,7 @@ function aaoSheet() {
   const c = d.aao,
     r = aaoDerive(),
     sp = aaoSp(),
-    role = LP.roles.find(x => x.id === c.role),
-    open = cipOpenText(r.open);
+    role = LP.roles.find(x => x.id === c.role);
   return {
     kind: "sta2e-character",
     v: 1,
@@ -1839,7 +1869,7 @@ function aaoSheet() {
     campaignYear: (camp && camp.year) || 0,
     history: [],
     open: r.open,
-    notes: "Made with Creation in Play (Core p. 142)." + (open ? " Still open: " + open + "." : "")
+    notes: "Made with Creation in Play (Core p. 142)."
   };
 }
 // Fill in everything now: what Creation in Play leaves open, checked against the final limits

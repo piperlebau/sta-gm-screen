@@ -95,7 +95,7 @@ function publicView(charId) {
   const sc = (me && scenes.find(x => x.id === me.sceneId)) || scenes[s.active || 0] || scenes[0] || null;
   return {
     // lastAtk is the GM's remembered attack setup; its target can be a hidden character, so it stays on the GM side
-    momentum: s.momentum || 0, threat: s.threat || 0, me: me && (({lastAtk, ...rest}) => rest)(me), guide: !!s.guide, directives: (s.directives || []).map(String).slice(0, 8),
+    momentum: s.momentum || 0, threat: s.threat || 0, me: me && (({lastAtk, ownerCid, ...rest}) => rest)(me), guide: !!s.guide, directives: (s.directives || []).map(String).slice(0, 8),
     pcs: chars.filter(crew).map(c => ({id: c.id, name: c.name})),
     ship: playerShip(chars, sc),
     // a log line that names a hidden character is left out entirely
@@ -124,7 +124,12 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {"Content-Type": "text/event-stream", "Cache-Control": "no-store", "Connection": "keep-alive", "X-Accel-Buffering": "no"}); res.write("retry: 3000\n\n");
       if (gm) { gms.add(res); req.on("close", () => gms.delete(res)); sse(res, "hello", {players: players.size}); }
       else { const la = String(req.socket.localAddress || "").replace(/^::ffff:/, ""); if (/^\d+\.\d+\.\d+\.\d+$/.test(la) && !/^127\./.test(la)) seenIp = la;
-        const me = {res, char: url.searchParams.get("char") || "", cid: url.searchParams.get("cid") || ""}; players.add(me); req.on("close", () => { players.delete(me); for (const g of gms) sse(g, "players", {players: players.size}); }); sse(res, "state", publicView(me.char)); for (const g of gms) sse(g, "players", {players: players.size}); }
+        const me = {res, char: url.searchParams.get("char") || "", cid: url.searchParams.get("cid") || ""}; players.add(me); req.on("close", () => { players.delete(me); for (const g of gms) sse(g, "players", {players: players.size}); }); sse(res, "state", publicView(me.char));
+        // a phone with no character yet whose character the GM has approved learns which one is its own
+        if (!me.char && me.cid && url.searchParams.get("wait") === "1") { const own = ((state || {}).chars || []).find(c => c && c.ownerCid === me.cid && crew(c)); if (own) sse(res, "answer", {kind: "pc", ok: true, id: own.id, name: own.name}); }
+        // a hit choice or roll request still waiting for this character is sent again (veiled like any push)
+        if (me.char) { const m = veilMatcher((state || {}).chars); for (const a of ((state || {}).asks || [])) if (a && a.charId === me.char && a.push) sse(res, "push", Object.assign(veilAll(m, a.push), {charId: a.charId, kind: a.push.kind})); }
+        for (const g of gms) sse(g, "players", {players: players.size}); }
       return;
     }
     if (p === "/api/campaign") { const c = state && state.campaign; return json(res, 200, {campaign: c && typeof c === "object" ? {v: 1, year: +c.year || 0, minAge: +c.minAge || 18, species: c.species || null, homeworlds: Array.isArray(c.homeworlds) ? c.homeworlds : [], vigilante: !!c.vigilante, history: !!c.history} : null}); }

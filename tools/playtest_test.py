@@ -8,6 +8,11 @@ fails = []
 def check(name, ok, info=""):
     print(("ok   " if ok else "FAIL ") + name + ("" if ok or not info else " " + str(info)))
     if not ok: fails.append(name)
+async def shut(p):
+    """Close a phone dialog. A result with Momentum not yet saved asks once before closing, so press Close until it's shut."""
+    for _ in range(3):
+        if not await p.evaluate("document.querySelector('#dlg') && document.querySelector('#dlg').open"): return
+        await p.click("#dlgCancel"); await p.wait_for_timeout(50)
 async def fresh(b, w=1366, h=768, page="dist/index.html"):
     pg = await (await b.new_context(viewport={"width": w, "height": h})).new_page(); pg.set_default_timeout(8000)
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -140,7 +145,7 @@ async def main():
         await pl.evaluate("sheetForm(null)"); await pl.fill("#sSpecies", "Vulcan"); await pl.fill("#sa-control", "11"); await pl.fill("#sa-fitness", "9")
         check("phone Quick character: a Vulcan's Stress maximum is Control", await pl.evaluate("readSheet().stressMax") == 11)
         await pl.fill("#sSpecies", "Human"); check("phone Quick character: a Human's is Fitness", await pl.evaluate("readSheet().stressMax") == 9)
-        await pl.click("#dlgCancel")
+        await shut(pl)
         # F8: routine notices fade once they have been on screen a few seconds; one the player must act on stays
         await pl.evaluate("noteBar('The GM recorded a Value challenge.')"); await pl.wait_for_timeout(7500)
         check("a notice doesn't fade while the rules cover it", not await pl.evaluate("document.querySelector('#pNoteBar').hidden"))
@@ -162,11 +167,11 @@ async def main():
             await ph.goto("http://" + srv.ip + ":" + srv.port + "/"); await ph.wait_for_timeout(1000); await ph.click("[data-me]"); await ph.wait_for_timeout(500)
             await ph.click('#me [data-pa="shut"]'); await ph.click('[data-pickfor="pShut"] [data-pk="fitness"]'); await gm.wait_for_timeout(700)
             check("phone: the player picks the shut-down attribute and the GM keeps it", await gm.evaluate("state.chars.find(c => c.id === 'pc1').shut") == "fitness")
-            await ph.click("#dlgCancel"); await ph.wait_for_timeout(300)
+            await shut(ph); await ph.wait_for_timeout(300)
             await ph.click('#me [data-pa="roll"]'); await ph.click('[data-pickfor="rAttr"] [data-pk="fitness"]'); await ph.click('[data-pickfor="rDept"] [data-pk="security"]')
             check("phone: the shut-down attribute fails automatically", await ph.is_disabled("#rGo") and "fails automatically" in await ph.inner_text("#rCost"))
             await ph.click('[data-pickfor="rAttr"] [data-pk="control"]')
-            check("phone: Fatigued adds 1 Difficulty", "Difficulty 2 includes +1" in await ph.inner_text("#rCost"), await ph.inner_text("#rCost")); await ph.click("#dlgCancel")
+            check("phone: Fatigued adds 1 Difficulty", "Difficulty 2 includes +1" in await ph.inner_text("#rCost"), await ph.inner_text("#rCost")); await shut(ph)
             await gm.evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); c.stress = 0; c.shut = ''; save(); renderRoster(); })()"); await ph.wait_for_timeout(700)
             await ph.click('#me [data-pa="attack"]')
             await ph.select_option("#pW", label=await ph.evaluate("[...document.querySelectorAll('#pW option')].find(o => /^Phaser type-2/i.test(o.text)).text"))
@@ -175,7 +180,7 @@ async def main():
             check("phone: a melee attack is opposed by default", await ph.is_checked("#pO"))
             await ph.select_option("#pW", label=await ph.evaluate("[...document.querySelectorAll('#pW option')].find(o => /^Phaser type-2/i.test(o.text)).text"))
             await ph.click('[data-pa2="go"]'); await ph.wait_for_timeout(200)
-            check("phone: Hand Phasers is preselected for a phaser attack", await ph.input_value("#rFocusSel") == "Hand Phasers"); await ph.click("#dlgCancel")
+            check("phone: Hand Phasers is preselected for a phaser attack", await ph.input_value("#rFocusSel") == "Hand Phasers"); await shut(ph)
             await gm.evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); c.defeated = true; c.injuries.push({name: 'Burn', type: 'Deadly', sev: 3}); save(); renderRoster(); })()"); await ph.wait_for_timeout(700)
             me = await ph.inner_text("#me")
             check("phone: Defeated turns off Roll and Attack and says why; Dying shows", await ph.is_disabled('#me [data-pa="roll"]') and await ph.is_disabled('#me [data-pa="attack"]') and "Dying" in me and "end of the scene" in me, me[:300])

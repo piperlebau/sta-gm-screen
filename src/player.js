@@ -97,7 +97,7 @@ function send(a) {
 }
 function connect() {
   if (es) es.close();
-  es = new EventSource("api/events?char=" + encodeURIComponent(myId) + "&cid=" + cid);
+  es = new EventSource("api/events?char=" + encodeURIComponent(myId) + "&cid=" + cid + (pending && !myId ? "&wait=1" : ""));
   es.addEventListener("answer", ev => {
     try {
       const d = JSON.parse(ev.data);
@@ -168,7 +168,7 @@ function draw() {
         <button class="sm" data-pa="${raw(key)}-" aria-label="Lower ${raw(label)}">−</button>
         <button class="sm" data-pa="${raw(key)}+" aria-label="Raise ${raw(label)}">+</button></div>`;
   $("#me").innerHTML = html`<div class="card"><div class="cardTop"><b style="font-size:18px">${c.name}</b>
-    ${c.protection ? html`<span class="sub">Protection ${c.protection}</span>` : ""}</div>
+    ${pProt(c) ? html`<span class="sub">Protection ${pProt(c)}</span>` : ""}</div>
     ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}
     <div class="chips">${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad">Dying</span>` : ""}${fat ? html`<button type="button" class="chip bad" data-pa="shut">Fatigued: ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${list(c.injuries).map(j => html`<span class="chip bad">${j.name} (${j.type} ${j.sev})</span>`)}
     </div>${conditionHtml(c)}${openHtml(c)}<div class="cardBtns"><button class="btn pri" data-pa="roll"${out}>Roll</button><button class="btn" data-pa="attack"${out}>Attack</button>
@@ -231,6 +231,8 @@ $("#me").addEventListener("click", ev => {
   } else if (a === "roll") openRoll();
   else send({t: a.slice(0, -1), d: a.endsWith("+") ? 1 : -1});
 });
+// armour plus the species ability (Core p. 292; Klingon Brak'lul p. 108)
+const pProt = c => (c.protection || 0) + speciesProtection(speciesName(c), false);
 // ---- the help shows once, with Got it; after that it folds into How this screen works
 const HELP = [
   "Roll and Ask are always at the bottom, beside Momentum and Threat.",
@@ -262,6 +264,15 @@ function valuesHtml(c) {
     )
     .concat(dr.map(v => html`<button type="button" class="valRow" data-useval="${v}"><span>${v}</span><span class="use">Use</span></button>`))}</div>`;
 }
+// "Set a die to 1 on my next roll" (Perfect Opportunity, Core p. 262) waits for the next roll the player opens, attack or not
+let poPending = "";
+function poApply() {
+  if (!poPending || !$("#rPO")) return;
+  if ($("#rMore")) $("#rMore").open = true;
+  $("#rPO").checked = true;
+  if ($("#rVal")) $("#rVal").value = poPending;
+  $("#rPO").dispatchEvent(new Event("input", {bubbles: true}));
+}
 function valueSheet(v) {
   const c = pub.me,
     tal = DATA.filter(e => e.section === "talents").map(e => e.title).sort(),
@@ -291,11 +302,8 @@ onDlg("vu", async b => {
     $("#dlg").close();
     openRoll();
     if ($("#rVal")) $("#rVal").value = v;
-    if (k === "po" && $("#rPO")) {
-      $("#rMore").open = true;
-      $("#rPO").checked = true;
-      $("#rPO").dispatchEvent(new Event("input", {bubbles: true}));
-    }
+    if (k === "po") poPending = v;
+    poApply();
     if (k === "mi") $("#rResult").innerHTML = html`<p class="sub">After you roll, tap <b>Spend Determination to re-roll some dice</b> and pick ${v}.</p>`;
     return;
   }
@@ -363,6 +371,7 @@ onDlg("defgo", async b => {
   else b.disabled = false;
 });
 function openDlg(title, body) {
+  $("#dlgBody").oninput = null;
   $("#dlgTitle").textContent = title;
   $("#dlgBody").innerHTML = body;
   $("#dlgOk").hidden = true;
@@ -370,7 +379,18 @@ function openDlg(title, body) {
   if (!$("#dlg").open) $("#dlg").showModal();
 }
 $("#dlgForm").addEventListener("submit", ev => ev.preventDefault());
-$("#dlgCancel").onclick = () => $("#dlg").close();
+$("#dlgCancel").onclick = () => {
+  const left = roll && roll.applied && !roll.banked && $("#rBank") ? num("rBank", 0) : 0;
+  if (left > 0 && !roll.leftWarned && $("#dlg").open && $("#rResult")) {
+    roll.leftWarned = true;
+    const w = document.createElement("p");
+    w.className = "alert";
+    w.textContent = left + " Momentum isn't saved yet. Tap Save to pool to keep it, or Close again to let it go.";
+    $("#rResult").prepend(w);
+    return;
+  }
+  $("#dlg").close();
+};
 // Fatigued (Core p. 278): the player picks the attribute that is shut down; the GM's screen keeps it
 function shutPick() {
   const c = pub.me;
@@ -412,7 +432,9 @@ function openRoll(call, atk) {
   };
   const fsel = list(c.focuses).length
     ? html`<label for="rFocusSel">Focus</label><select id="rFocusSel"><option value="">No focus applies</option>
-      ${c.focuses.map(f => html`<option${call && call.focus === f ? " selected" : ""}>${f}</option>`)}</select>
+      ${c.focuses.map(f => html`<option${call && call.focus === f ? " selected" : ""}>${f}</option>`)}${
+        c.open && c.open.focuses ? html`<option value="__new">A new focus (name it)</option>` : ""
+      }</select>
       <p class="sub" style="margin:4px 0 0">A focus applies when it fits what you are doing. Dice at or under your department rating then count twice.</p>
       <input id="rFocus" type="checkbox" hidden>`
     : "";
@@ -467,16 +489,22 @@ function openRoll(call, atk) {
     $("#rDiff").parentElement.hidden = true;
   }
   $("#dlgBody").oninput = rollInfo;
+  poApply();
   rollInfo();
 }
 const focusOn = () => ($("#rFocusSel") ? !!$("#rFocusSel").value : $("#rFocus").checked);
 function setup() {
   const c = pub.me,
-    buy = clamp(num("rBuy", 0), 0, 3),
-    cost = BUY[buy],
+    db = diceBuy(num("rFree", 0), num("rBuy", 0)),
+    buy = db.buy,
+    cost = db.cost,
     useM = $("#rUseM").checked ? Math.min(pub.momentum, cost) : 0;
+  if ($("#rBuy")) {
+    $("#rBuy").max = String(db.maxBuy);
+    if (num("rBuy", 0) > db.maxBuy) $("#rBuy").value = String(db.maxBuy);
+  }
   return {
-    n: Math.min(5, 2 + buy + clamp(num("rFree", 0), 0, 3)),
+    n: db.n,
     cost,
     useM,
     addT: cost - useM,
@@ -519,6 +547,25 @@ function rollInfo() {
     $("#rCost").textContent = "Choose an attribute and a department" + (g ? " to see the steps." : " to roll.");
     return;
   }
+  // Creation in Play (Core p. 143): an open department or focus is named the first time a task uses it, not rolled as 0
+  const op = me.open,
+    dk = $("#rDept").value,
+    openDept = !!(op && dk && !(me.departments || {})[dk] && (op.depts || []).length),
+    openFocus = !!(
+      op &&
+      op.focuses &&
+      (($("#rFocusSel") && $("#rFocusSel").value === "__new") || (!$("#rFocusSel") && $("#rFocus").checked && !list(me.focuses).length))
+    );
+  if (openDept || openFocus) {
+    $("#rGo").disabled = true;
+    $("#rRead").textContent = "";
+    $("#rCost").innerHTML = openDept
+      ? html`${cap(dk)} isn't set yet. Give it one of the ratings you have left (Core p. 143):
+        ${[...new Set(op.depts)].map(n => html` <button type="button" class="btn" data-r="setdept" data-n="${raw(n)}">${raw(n)}</button>`)}`
+      : html`<label for="rNewFocus">Name the focus you are using (Core p. 143)</label><input id="rNewFocus" maxlength="60" placeholder="Astrophysics">
+        <button type="button" class="btn" data-r="setfocus">Name it</button>`;
+    return;
+  }
   if (s.fat.fails) {
     $("#rGo").textContent = cap(s.attr) + " is shut down";
     $("#rCost").textContent =
@@ -528,6 +575,7 @@ function rollInfo() {
     return;
   }
   $("#rCost").textContent =
+    (s.po ? "Spending 1 Determination: one die is set to 1. " : "") +
     (s.fat.on && !(roll.call && roll.call.opp) ? "Fatigued: Difficulty " + s.diff + " includes +1. " : "") +
     (s.fat.needPick ? "Choose the attribute that shuts down: tap Fatigued on your card. " : "") +
     (s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
@@ -537,7 +585,7 @@ function rollInfo() {
       a = roll.atk;
     $("#rGuide").innerHTML = guideRollSteps({
       n: s.n,
-      buy: clamp(num("rBuy", 0), 0, 3),
+      buy: diceBuy(num("rFree", 0), num("rBuy", 0)).buy,
       cost: s.cost,
       crew: true,
       target: s.target,
@@ -663,7 +711,7 @@ function showResult() {
         ? ""
         : html`<label for="rVal">Value or Directive you are drawing on</label><select id="rVal">${usableValues(c)
             .concat((pub.directives || []).map(d => "Directive: " + d))
-            .map(v => html`<option>${v}</option>`)}</select>`
+            .map(v => html`<option${v === roll.rerollVal ? " selected" : ""}>${v}</option>`)}</select>`
     }${s.manual ? html`<label for="rReDice">New numbers for those dice</label><input id="rReDice" type="text" inputmode="numeric" placeholder="7 12">` : ""}
       <div class="trkBtns"><button type="button" class="btn pri" data-r="redo">Re-roll the chosen dice</button></div></div>`;
   else if (
@@ -789,9 +837,11 @@ function sendResult(verb) {
     });
   send({
     t: "result",
+    callId: (roll.call && roll.call.callId) || "",
     atk: !!(roll.atk || (roll.call && roll.call.shot)),
     comps: t.comps || 0,
     text:
+      (roll.repeat ? "(Rolled again, same setup.) " : "") +
       pub.me.name +
       " " +
       verb +
@@ -828,6 +878,7 @@ function paintSent() {
 }
 onDlg("pick", pk => {
   if (!roll || !roll.rerolling) return;
+  if ($("#rVal")) roll.rerollVal = $("#rVal").value;
   const i = +pk.dataset.pick;
   roll.picked = roll.picked.includes(i) ? roll.picked.filter(x => x !== i) : roll.picked.concat(i);
   showResult();
@@ -836,8 +887,37 @@ onDlg("r", async b => {
   if (!roll) return;
   const a = b.dataset.r;
   // Change setup keeps every choice and reopens them; Roll again also rolls straight away (paying its cost again)
+  // naming an open department or focus from inside the roll (Creation in Play, Core p. 143)
+  if (a === "setdept" || a === "setfocus") {
+    const me = pub.me,
+      dk = $("#rDept").value,
+      n = +b.dataset.n,
+      text = a === "setfocus" ? $("#rNewFocus").value.trim() : "";
+    if (a === "setfocus" && !text) return $("#rNewFocus").focus();
+    b.disabled = true;
+    if (!(await send(a === "setdept" ? {t: "define", what: "dept", dept: dk, n} : {t: "define", what: "focus", text}))) {
+      b.disabled = false;
+      return;
+    }
+    // the GM's copy follows with the next update; this one changes now so the roll can go ahead
+    if (a === "setdept") {
+      me.departments = Object.assign({}, me.departments, {[dk]: n});
+      me.open.depts.splice(me.open.depts.indexOf(n), 1);
+    } else {
+      me.focuses = list(me.focuses).concat(text);
+      me.open.focuses--;
+      const sel = $("#rFocusSel");
+      if (sel) {
+        const o = document.createElement("option");
+        o.textContent = text;
+        sel.querySelector('option[value="__new"]').before(o);
+        sel.value = text;
+      }
+    }
+    return rollInfo();
+  }
   if (a === "new" || a === "again") {
-    roll = Object.assign(roll, {applied: false, dice: [], assist: null, mom: 0, picked: []});
+    roll = Object.assign(roll, {applied: false, dice: [], assist: null, mom: 0, picked: [], repeat: a === "again"});
     $("#rResult").innerHTML = "";
     rollInfo();
     if (a === "again") $("#rGo").click();
@@ -869,7 +949,8 @@ onDlg("r", async b => {
     if (!roll.applied) {
       roll.applied = true;
       const dt = roll.atk && roll.atk.deadly ? 1 : 0;
-      if (s.cost || s.po || dt) await send({t: "roll", useM: s.useM, addT: s.addT + dt, po: s.po});
+      if (s.cost || s.po || dt) await send({t: "roll", useM: s.useM, addT: s.addT + dt, po: s.po, poValue: s.po ? poPending || ($("#rVal") ? $("#rVal").value : "") : ""});
+      if (s.po) poPending = "";
     }
     roll.s = s;
     roll.dice = dice;
@@ -1276,6 +1357,7 @@ let hitShown = "";
 function onPush(d) {
   if (!d || !pub || !pub.me) return;
   if (d.kind === "call") {
+    if (d.callId && roll && roll.call && roll.call.callId === d.callId && $("#dlg").open) return;
     if (roll && roll.applied === false && $("#dlg").open) $("#dlg").close();
     openRoll(d);
     return;
@@ -1310,6 +1392,7 @@ function onPush(d) {
     return;
   }
   if (d.kind === "hit") {
+    if (hitShown === d.hid && $("#dlg").open) return;
     hitShown = d.hid;
     openDlg(
       "You are hit",

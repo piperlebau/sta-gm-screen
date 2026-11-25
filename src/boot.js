@@ -68,7 +68,10 @@ function applyAction(a) {
   else if (a.t === "roll") {
     state.momentum = Math.max(0, state.momentum - n(a.useM));
     state.threat += n(a.addT);
-    if (a.po && c) c.det = Math.max(0, c.det - 1);
+    if (a.po && c) {
+      c.det = Math.max(0, c.det - 1);
+      addLog(c.name + " spent 1 Determination" + (a.poValue ? " on \u201c" + String(a.poValue).slice(0, 160) + "\u201d" : "") + ": one die is set to 1 (Perfect opportunity).", c.sceneId);
+    }
   } else if (a.t === "bank") state.momentum = Math.min(6, state.momentum + n(a.n));
   else if (a.t === "define") playerDefine(a, c);
   else if (a.t === "valuse") playerValue(a, c);
@@ -109,6 +112,7 @@ function applyAction(a) {
   } else if (a.t === "result") {
     const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur();
     addLog(String(a.text || ""), sc.id);
+    if (a.callId) askDrop("call", String(a.callId));
     incomingAddRoll(c, a);
     renderIncoming();
     save();

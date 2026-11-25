@@ -183,6 +183,9 @@ function reqAct(id, how) {
     return;
   }
   const c = pcFromSheet(r.sheet);
+  // the device that sent it: when it connects without a character (it missed the answer, or reloaded), the server
+  // tells it which character is its own. Never sent to phones.
+  if (r.cid) c.ownerCid = String(r.cid).slice(0, 64);
   state.chars.push(c);
   addLog(c.name + " joined the crew.", c.sceneId);
   save();

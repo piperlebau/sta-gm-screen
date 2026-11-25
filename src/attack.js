@@ -70,7 +70,8 @@ function attackFill(lists) {
       .join("");
     const last = (A && A.lastAtk) || {},
       wi = weaponsFor(A).findIndex(w => w.name === last.w),
-      tPick = keepT || (f.some(x => x.id === last.t) ? last.t : "");
+      foe = A && f.find(x => isCrew(x) !== isCrew(A) && !x.defeated),
+      tPick = keepT || (f.some(x => x.id === last.t) ? last.t : foe ? foe.id : "");
     if (wi >= 0) {
       $("#kW").value = String(wi);
       $("#kW").options[wi].textContent += ", last used";

@@ -1,6 +1,20 @@
 // ---- messages from the GM screen to one player's phone (local table server only)
 // a hit sent to a player's phone, waiting for them to take it or avoid it (ask), and who it came from (from)
 const hitReq = {from: "", ask: null};
+// A hit choice or a roll request waiting on a phone is kept in the campaign (state.asks), so neither is lost when the
+// phone or the GM page reloads: the server sends a character's open asks again when its phone connects.
+function askSave(c, kind, id, push, extra) {
+  state.asks = (state.asks || [])
+    .filter(x => !(x.kind === kind && x.charId === c.id))
+    .concat(Object.assign({id, charId: c.id, kind, push}, extra || {}))
+    .slice(-20);
+  save();
+}
+function askDrop(kind, id, charId) {
+  const before = (state.asks || []).length;
+  state.asks = (state.asks || []).filter(x => !(x.kind === kind && (id ? x.id === id : x.charId === charId)));
+  if (state.asks.length !== before) save();
+}
 async function pushTo(c, data) {
   if (!local || !c) return 0;
   try {
@@ -138,8 +152,11 @@ onDlg("call=send", async b => {
     : null;
   lastCall[c.id] = {what, attr, dept, diff, focus, ship: sh ? sh.id : "", sys, sdept};
   b.disabled = true;
-  const sent = await pushTo(c, {kind: "call", attr, dept, diff, focus, what, assist});
+  const callId = uid(),
+    callPush = {kind: "call", callId, attr, dept, diff, focus, what, assist},
+    sent = await pushTo(c, callPush);
   b.disabled = false;
+  if (sent) askSave(c, "call", callId, callPush);
   if (!sent) {
     m.textContent =
       "Nobody has " + c.name + " open on a phone right now. Ask them to pick the character on the join page, or roll for them here.";
@@ -179,35 +196,41 @@ async function askHit(c, h) {
   const hid = uid(),
     o = hitOptions(c, h.sev),
     from = hitReq.from;
-  const sent = await pushTo(c, {
-    kind: "hit",
-    hid,
-    sev: h.sev,
-    type: h.type,
-    name: h.name,
-    from,
-    avoid: o.avoid,
-    note: o.note,
-    take: "Take the Injury" + (h.name ? ": " + h.name : "") + " (" + h.type + " " + h.sev + "). You are Defeated."
-  });
+  const push = {
+      kind: "hit",
+      hid,
+      sev: h.sev,
+      type: h.type,
+      name: h.name,
+      from,
+      avoid: o.avoid,
+      note: o.note,
+      take: "Take the Injury" + (h.name ? ": " + h.name : "") + " (" + h.type + " " + h.sev + "). You are Defeated."
+    },
+    sent = await pushTo(c, push);
   const out = $("#hOut");
   if (!sent) {
     if (out) out.textContent = "Nobody has " + c.name + " open on a phone. Choose here instead.";
     return;
   }
   hitReq.ask = {hid, charId: c.id, h: Object.assign({}, h), from};
+  askSave(c, "hit", hid, push, {h: Object.assign({}, h), from});
   if (out) out.textContent = "Sent to " + c.name + "'s phone. Waiting for them to choose. You can still choose here.";
 }
 function hitAskClear(c) {
-  if (hitReq.ask && hitReq.ask.charId === c.id) {
-    pushTo(c, {kind: "hitdone", hid: hitReq.ask.hid});
-    hitReq.ask = null;
-  }
+  const kept = (state.asks || []).find(x => x.kind === "hit" && x.charId === c.id),
+    hid = (hitReq.ask && hitReq.ask.charId === c.id && hitReq.ask.hid) || (kept && kept.id);
+  if (hid) pushTo(c, {kind: "hitdone", hid});
+  if (hitReq.ask && hitReq.ask.charId === c.id) hitReq.ask = null;
+  askDrop("hit", "", c.id);
 }
 function playerHitAnswer(a, c) {
-  if (!hitReq.ask || !c || a.hid !== hitReq.ask.hid || c.id !== hitReq.ask.charId) return;
-  const pend = hitReq.ask;
+  // the hit may have been sent before this page reloaded: then it is only in state.asks
+  const kept = (state.asks || []).find(x => x.kind === "hit" && x.id === a.hid),
+    pend = hitReq.ask && hitReq.ask.hid === a.hid ? hitReq.ask : kept && {hid: kept.id, charId: kept.charId, h: kept.h, from: kept.from};
+  if (!pend || !c || c.id !== pend.charId) return;
   hitReq.ask = null;
+  askDrop("hit", pend.hid);
   hitReq.from = pend.from;
   applyHit(c, pend.h, a.choice === "avoid" && hitOptions(c, pend.h.sev).avoid ? "avoid" : "take");
 }

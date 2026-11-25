@@ -102,7 +102,7 @@ function cardHtml(c) {
     shut = shutAttr(c),
     out = c.defeated ? "Defeated: no actions for the rest of the scene" : "";
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
-    ${c.name}</button><span class="sub">${KIND[c.kind]}${c.protection ? ", Protection " + c.protection : ""}</span></div>
+    ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
     ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
     <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}) ×</button>`)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
@@ -248,7 +248,15 @@ function moveDlg(c) {
 // taking a hit (dlg.hitChar)
 // severity after Protection, which reduces it to a minimum of 1 unless the attack is Piercing (Core pp. 242 and 292)
 const pierced = () => !!($("#hPierce") && $("#hPierce").checked);
-const hitSev = c => Math.max(1, num("hSev", 3) - (pierced() ? 0 : c.protection || 0));
+// ", Protection 1", or ", Protection 1 (2 against Stun)" when a species ability adds more against Stun
+const protWords = c => {
+  const a = protOf(c, false),
+    s = protOf(c, true);
+  return a || s ? ", Protection " + a + (s !== a ? " (" + s + " against Stun)" : "") : "";
+};
+const protOf = (c, stun) => (c.protection || 0) + (isCrew(c) ? speciesProtection(speciesName(c), stun) : 0);
+const hitStun = () => !$("#hType") || $("#hType").value !== "Deadly";
+const hitSev = c => Math.max(1, num("hSev", 3) - (pierced() ? 0 : protOf(c, hitStun())));
 function hitDlg(c) {
   hitReq.from = "";
   dlg.hitChar = c;
@@ -257,7 +265,7 @@ function hitDlg(c) {
     html`${field("hSev", "Severity of the attack or hazard", 3, 1, 9)}<label for="hType">Injury type</label><select id="hType">
       <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
       <input id="hName" type="text" placeholder="Disruptor burn">
-      ${c.protection ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection ${c.protection} (Core p. 242)</label>` : ""}
+      ${protOf(c, true) || protOf(c, false) ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection (Core p. 242)</label>` : ""}
       <p id="hOut" class="out"></p><div id="hOpts" class="trkBtns"></div>`,
     null,
     null,
@@ -291,7 +299,7 @@ function hitDlg(c) {
       $("#hOut").textContent =
         "Severity " +
         sev +
-        (c.protection ? (pierced() ? ", Piercing ignores Protection" : " after Protection " + c.protection) : "") +
+        (protOf(c, hitStun()) ? (pierced() ? ", Piercing ignores Protection" : " after Protection " + protOf(c, hitStun())) : "") +
         "." +
         note;
       $("#hOpts").innerHTML = o;
@@ -786,6 +794,22 @@ $("#traits").addEventListener("click", ev => {
   })
 );
 $("#nextRound").onclick = () => {
+  const waiting = state.chars.filter(c => c.sceneId === cur().id && !c.defeated && !isShip(c) && !c.acted);
+  if (!waiting.length) return nextRoundGo();
+  openDlg(
+    "Start round " + (cur().round + 1) + "?",
+    html`<p>${waiting.map(c => c.name).join(", ")} ${waiting.length === 1 ? "hasn't" : "haven't"} acted this round. A round ends once everyone has had a turn (Core p. 277).</p>
+      <div class="trkBtns"><button type="button" class="btn pri" data-nr="go">Start the next round anyway</button></div>`
+  );
+  $("#dlgCancel").textContent = "Not yet";
+};
+onDlg("nr", () => {
+  closeDlg();
+  nextRoundGo();
+});
+function nextRoundGo() {
+  cur().init = null;
+  cur().keptBy = "";
   const pn = shipRoundEnd(cur().id);
   state.chars.forEach(c => {
     if (c.sceneId === cur().id) {
@@ -798,7 +822,8 @@ $("#nextRound").onclick = () => {
   save();
   renderRoster();
   renderScene();
-};
+  renderInit();
+}
 // End scene (D6): says what happens before it happens, flags anyone Dying (it doesn't kill them), then asks where the
 // story goes: the next scene here, or a new scene with the crew brought over (this one stays as it was left)
 $("#newScene").onclick = () => endSceneDlg();
@@ -812,7 +837,7 @@ function endSceneDlg() {
     html`<p>When it ends:</p><ul class="endList">
       <li>${m ? html`Momentum drops by 1 (${raw(m)} to ${raw(m - 1)}).` : "Momentum is already 0, so it stays there."} Core p. 261.</li>
       <li>Turns and rounds start again.${here.some(c => usesThreat(c)) ? " NPCs' Personal Threat refills (p. 346)." : ""}</li>
-      ${here.some(c => isShip(c)) ? html`<li>Ships' shields come back to full (p. 309).</li>` : ""}
+      ${here.some(c => isShip(c)) ? html`<li>Ships' shields come back to full (p. 308).</li>` : ""}
       <li>Traits: you choose which to keep.</li></ul>
       ${dying.map(c => html`<p class="alert endDying"><b>${c.name} is Dying.</b> Without medical attention they die when the scene ends (Core p. 292).
         ${" "}Treat them first, or end it anyway: their card stays marked so you can decide what happened.</p>`)}
@@ -820,7 +845,9 @@ function endSceneDlg() {
       <button type="button" class="btn" data-end="here"><b>Next scene, same place</b><span>Everyone stays. Remove the traits that no longer apply.</span></button>
       <button type="button" class="btn" data-end="new"><b>Next scene, somewhere new</b><span>Opens a new scene and brings the crew over. This one stays as you left it.</span></button></div>
       <div id="endNew" hidden><label for="endName">Where are we now?</label><input id="endName" type="text" maxlength="60" placeholder="Engineering, deck 12">
-      <div class="trkBtns"><button type="button" class="btn pri" data-end="go">Start the new scene</button></div></div>`
+      <div class="trkBtns"><button type="button" class="btn pri" data-end="go">Start the new scene</button></div></div>
+      <p>Or stop here:</p><div class="trkBtns"><button type="button" class="btn" data-end="session">End the session</button>
+      <button type="button" class="btn" data-end="mission">End the mission</button></div>`
   );
   $("#dlgCancel").textContent = "Not yet";
 }
@@ -833,6 +860,70 @@ onDlg("end", b => {
   if (k === "go" && !$("#endName").value.trim()) return $("#endName").focus();
   endScene(k === "go" ? $("#endName").value.trim() : "");
   closeDlg();
+  if (k === "session") endSessionDlg();
+  if (k === "mission") endMissionDlg();
+});
+// ---- End session: the scene has ended; everyone is told, and the campaign is saved (and can be backed up)
+function endSessionDlg() {
+  const pcs = state.chars.filter(c => c.kind === "pc");
+  pcs.forEach(c => notifyChar(c, "The session is over. Your character stays in the GM's campaign for next time."));
+  addLog("Session ended.", cur().id);
+  save();
+  openDlg(
+    "Session over",
+    html`<ul class="endList"><li>Each player's phone has been told; their characters stay in this campaign.</li>
+      <li>The campaign is saved ${local ? "on the table server and on this device" : "on this device"}. A backup file keeps it safe if this browser's data is cleared.</li>
+      <li>Momentum, Threat, Determination and injuries stay as they are until the mission ends.</li></ul>
+      <div class="trkBtns"><button type="button" class="btn pri" data-endx="backup">Back up the campaign</button></div>`
+  );
+}
+// ---- End mission: the book's resets, listed first and each one optional (Core pp. 259, 261, 263, 264)
+function endMissionDlg() {
+  const pcs = state.chars.filter(c => c.kind === "pc"),
+    hurt = state.chars.filter(c => isCrew(c) && (c.injuries || []).length),
+    chal = pcs.filter(c => list(c.challenged).length),
+    thr = startingThreat(pcs.length),
+    box = (id, on, text) => html`<label class="chk"><input type="checkbox" id="${id}"${on ? " checked" : ""}> ${text}</label>`;
+  openDlg(
+    "End the mission",
+    html`<p>Tick what to do now. Each can be changed later on the cards and pools.</p>
+      ${box("emDet", true, html`Determination back to 1 for every player character (each mission starts with 1, Core p. 261)`)}
+      ${box("emMom", true, html`Momentum to 0 (a mission starts with none, p. 259); it is ${raw(state.momentum)} now`)}
+      ${chal.length ? box("emChal", true, html`Challenged values can be rewritten (p. 263): ${chal.map(c => c.name).join(", ")}`) : ""}
+      ${pcs.length ? box("emThr", false, html`Set Threat to ${raw(thr)} for the next mission (2 for each player character, p. 264); it is ${raw(state.threat)} now`) : ""}
+      ${hurt.length ? html`<p class="alert">Still injured: ${hurt.map(c => c.name).join(", ")}. Decide with the players what treatment happened between missions.</p>` : ""}
+      <div class="trkBtns"><button type="button" class="btn pri" data-endx="mission">End the mission</button></div>`
+  );
+}
+onDlg("endx", b => {
+  if (b.dataset.endx === "backup") return backupDlg();
+  const pcs = state.chars.filter(c => c.kind === "pc"),
+    did = [],
+    on = id => $("#" + id) && $("#" + id).checked;
+  if (on("emDet")) {
+    pcs.forEach(c => (c.det = 1));
+    did.push("Determination 1 each");
+  }
+  if (on("emMom")) {
+    state.momentum = 0;
+    did.push("Momentum 0");
+  }
+  if (on("emChal")) {
+    const names = pcs.filter(c => list(c.challenged).length).map(c => c.name);
+    pcs.forEach(c => (c.challenged = []));
+    pcs.filter(c => names.includes(c.name)).forEach(c => notifyChar(c, "The mission is over: rewrite your challenged value. Tap Edit my character to change it."));
+    did.push("challenged values ready to rewrite");
+  }
+  if (on("emThr")) {
+    state.threat = startingThreat(pcs.length);
+    did.push("Threat " + state.threat);
+  }
+  addLog("Mission ended" + (did.length ? ": " + did.join(", ") : "") + ".", cur().id);
+  save();
+  pools();
+  renderRoster();
+  renderScene();
+  endSessionDlg();
 });
 function endScene(newName) {
   const sc = cur(),
@@ -846,7 +937,7 @@ function endScene(newName) {
     c.avoided = false;
     c.pthreat = c.pthreatMax || 0; // p. 346
     if (isShip(c)) {
-      c.shields = c.shieldsMax; // p. 309
+      c.shields = c.shieldsMax; // p. 308
       c.persist = [];
       c.sysUsed = {};
     }
@@ -855,6 +946,7 @@ function endScene(newName) {
   sc.round = 1;
   sc.init = null;
   sc.keptBy = null;
+  state.asks = (state.asks || []).filter(x => x.kind !== "call"); // roll requests belong to the scene that ended
   const what =
     (had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled" + (ships ? ", ship shields back to full" : "");
   addLog("Scene ended: " + what + ".", sc.id);
