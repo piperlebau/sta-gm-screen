@@ -87,7 +87,7 @@ async def table(b):
         check("E4 the phone never sees who owns a character", await ph.evaluate("!!pub.me && !('ownerCid' in pub.me) && !('lastAtk' in pub.me)"))
         # E5 on the phone: an open department is named from inside the roll and reaches the GM
         await gm.evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); c.departments.command = 0; c.open = {depts: [3]}; save(); })()"); await ph.wait_for_timeout(700)
-        await ph.click('#me [data-pa="roll"]'); await ph.click('[data-pickfor="rAttr"] [data-pk="presence"]'); await ph.click('[data-pickfor="rDept"] [data-pk="command"]')
+        await ph.click('#rollBtn'); await ph.click('[data-pickfor="rAttr"] [data-pk="presence"]'); await ph.click('[data-pickfor="rDept"] [data-pk="command"]')
         check("E5 phone: an unset department blocks the roll", await ph.is_disabled("#rGo") and await ph.is_visible('[data-r="setdept"][data-n="3"]'))
         await ph.click('[data-r="setdept"][data-n="3"]'); await gm.wait_for_timeout(700)
         check("E5 phone: setting it reaches the GM", await gm.evaluate("state.chars.find(c => c.id === 'pc1').departments.command") == 3 and not await ph.is_disabled("#rGo"))
@@ -103,7 +103,8 @@ async def table(b):
         await ph.evaluate("document.querySelector('[data-useval=\"Duty first\"]').click()"); await ph.click('[data-vu="po"]'); await ph.wait_for_timeout(200)
         check("E8 Set a die to 1 opens a roll with it ticked", await ph.is_checked("#rPO") and await ph.evaluate("poPending") == "Duty first")
         await shut(ph); await ph.click('#me [data-pa="attack"]'); await ph.select_option("#pT", "npc1"); await ph.click('[data-pa2="go"]'); await ph.wait_for_timeout(200)
-        check("E8 it carries into the attack roll", await ph.is_checked("#rPO") and "one die is set to 1" in await ph.inner_text("#rCost"))
+        chip = await ph.inner_text("#rChip")
+        check("E8 it carries into the attack roll, shown as a line on the roll", await ph.is_checked("#rPO") and "Duty first" in chip and "set to 1" in chip, chip)
         await ph.click("#rGo"); await gm.wait_for_timeout(900)
         log = await gm.evaluate("state.log.map(x => x.text).join(' | ')")
         check("E8 the GM's log names the value and the die set to 1", "spent 1 Determination on “Duty first”: one die is set to 1" in log, log[-300:])

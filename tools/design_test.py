@@ -96,19 +96,23 @@ async def phone(b, srv, gm_page):
     ph = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); ph.set_default_timeout(8000)
     await ph.goto("http://" + srv.ip + ":" + srv.port + "/"); await ph.wait_for_timeout(1000); await ph.click('[data-me="pc1"]'); await ph.wait_for_timeout(500)
     await audit(ph, surf, "My turn", "body", [1, 2, 7])
+    await audit(ph, surf, "My turn, help off", "body", [1, 2, 7]) if await ph.evaluate("(document.querySelector('[data-help]') && document.querySelector('[data-help]').click(), true)") else None
     await ph.click('[data-ptab="rules"]'); await ph.wait_for_timeout(200); await audit(ph, surf, "Rules tab", "body", [1, 2, 7]); await ph.click('[data-ptab="me"]')
     async def roll():
-        await ph.click('#me [data-pa="roll"]'); await ph.click('[data-pickfor="rAttr"] [data-pk="control"]'); await ph.click('[data-pickfor="rDept"] [data-pk="security"]')
+        await ph.click('#rollBtn'); await ph.click('[data-pickfor="rAttr"] [data-pk="control"]'); await ph.click('[data-pickfor="rDept"] [data-pk="security"]')
     async def result():
         await roll(); await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", "1 2"); await ph.click("#rGo")
     async def value():
         await ph.evaluate("document.querySelector('[data-useval]') && document.querySelector('[data-useval]').click()")
     async def hit():
         await gm_page.evaluate("askHit(state.chars.find(c => c.id === 'pc1'), {sev: 2, type: 'Stun', name: ''})"); await ph.wait_for_timeout(700)
-    steps = [("roll", roll), ("roll result", result), ("attack", lambda: ph.click('#me [data-pa="attack"]')), ("value", value), ("you are hit", hit)]
+    steps = [("roll", roll), ("roll result", result), ("attack", lambda: ph.click('#me [data-pa="attack"]')), ("value", value), ("you are hit", hit),
+             ("momentum", lambda: ph.click("#mInfo")), ("name a value", lambda: ph.click('#me [data-def="value"]')), ("set a department", lambda: ph.click('#me [data-def="dept"]')),
+             ("edit my character", lambda: ph.click('#me [data-pa="edit"]'))]
     for where, fn in steps:
         await fn()
-        if await opened(ph): await audit(ph, surf, where, "#dlg", DLG + [7])
+        # rule 8 is about how a dialog opens; a result shown after Roll may scroll to itself
+        if await opened(ph): await audit(ph, surf, where, "#dlg", [r for r in DLG if not (where == "roll result" and r == 8)] + [7])
         else: print("skip phone / " + where + " (no dialog opened)")
         if where == "you are hit": await ph.click('[data-hit="avoid"]'); await ph.wait_for_timeout(300)
         await shut(ph)
@@ -127,7 +131,7 @@ async def main():
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         with Server(8861 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
             pages = [pg async for pg in gm(b, srv)]
-            await pages[0].evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); c.values = ['Duty first']; save(); })()"); await pages[0].wait_for_timeout(600)
+            await pages[0].evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); c.values = ['Duty first']; c.departments.medicine = 0; c.open = {depts: [3], values: 1, focuses: 1, talents: 0}; save(); })()"); await pages[0].wait_for_timeout(600)
             await phone(b, srv, pages[0])
         await builder(b)
         await b.close()

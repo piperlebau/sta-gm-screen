@@ -134,10 +134,10 @@ def swap(s, a, b):
     assert s.count(a) == 1, a
     return s.replace(a, b)
 i = t.index('<!--SIDE-->'); j = t.index('<!--/SIDE-->', i) + len('<!--/SIDE-->')
-t = t[:i] + '<div id="side"><section class="panel" id="mePanel"><h2 class="strip c2">My character</h2><div class="pbody" id="me"><div class="empty">Connecting to the GM screen.</div></div></section></div>' + t[j:]
+t = t[:i] + '<div id="side"><section class="panel" id="mePanel" aria-label="My turn"><div id="me"><p class="pEmpty">Connecting to the GM screen.</p></div></section></div>' + t[j:]
 i = t.index('<!--BAR-->'); j = t.index('<!--/BAR-->', i) + len('<!--/BAR-->'); t = t[:i] + t[j:]
 i = t.index('<!--SCENE-->'); j = t.index('<!--/SCENE-->', i) + len('<!--/SCENE-->')
-t = t[:i] + '<section class="panel" id="scene"><div class="cap" aria-hidden="true"></div><div id="sceneBody"><div id="sceneHead"><h2>Scene</h2><b id="pScene"></b><span class="sub" id="pConn" aria-live="polite"></span></div><div class="srow"><span class="rl">Traits</span><div id="traits"></div></div><div class="srow"><span class="rl">Turns</span><div id="turns"></div></div><div class="srow" id="pDirRow" hidden><span class="rl">Directives</span><div id="pDirs"></div></div><div class="srow" id="pLogRow" hidden><span class="rl">Rolls</span><div id="logRow"></div></div></div></section>' + t[j:]
+t = t[:i] + '<p id="pConn" class="pConn" role="status"></p>' + t[j:]
 t = swap(t, '<button class="btn" id="askBtn">Ask</button>', '<button class="btn" id="pAsk">Ask</button>')
 t = swap(t, '<button class="btn" id="undoBtn" disabled title="Undo the last change (Ctrl+Z)">Undo</button>\n', '')
 t = swap(t, '<body>', '<body class="player">')
@@ -147,7 +147,7 @@ t = swap(t, 'b.textContent = "Roster, notes";', 'b.textContent = "My character";
 t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</title>')
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
-t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask{display:none!important}\n.pool{padding-right:18px}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n#me .card{border-bottom:0}\n#main{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;overflow:visible!important}\n#top{position:static;padding-bottom:0}\n#mid{height:auto!important;margin:0}\n#scene{display:flex!important;margin:0}\n.srow[hidden]{display:none}\n.pSel{height:44px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;width:100%}\n.shBar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}\n.shBar i{display:block;height:100%;background:var(--sky)}\n@media (max-width:1100px){#side .panel{flex:none}#side .pbody{overflow:visible}body.rv #side{min-height:0}}\n</style>')
+t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
 papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "inplay.js", "guidetext.js", "terms.js", "sheetview.js", "charcode.js", "player.js"])
 one_name_each("player page", papp)
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", papp)

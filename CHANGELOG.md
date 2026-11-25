@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 Redesign step 2: the phone (Claude Opus 5.5)
+- New src/phone.css (build.py adds it to the player page; the phone rules left the template): fuller LCARS frame at every width, one column up to 600 px. Top elbow with My turn, Rules and Help (stays at the top), a thin rail, bottom bar with Momentum, Threat, Ask and Roll. Buttons 44 px and up.
+- My turn (player.js draw): turn block (Your turn, Waiting, Acted or Defeated, with scene, round, turn order and scene traits), name with Attack, Stress and Determination, attributes beside departments, Values and Directives with Use, Focuses, Talents and abilities, Traits and weapons, recent rolls when shared. Open slots sit where they belong: an unset department shows a dash and Set; unnamed values, focuses and talents get a row with Name it or Take it. "Open for play" box and "Still to name" are gone.
+- server.js: the player view says whether Ask can be answered (`ask`) and which side goes next (`scene.next`). Ask is hidden without a rules model.
+- Roll: real dice (the GM's Guide switch for now) keeps a "Count my dice" button and sends the roll; no Roll again on the phone; Change setup is New roll; a Determination spend shows as a line on the roll. The value sheet has one citation at its foot. Help: on for a first visit, then a toggle; dialogs open at the top.
+- Fixed on the way: a dismissed hit note left a blank band (hidden didn't hide it); tapping the first word in a note closed the note; the rules drawer opened under the frame; a Defeated character's Roll now turns off.
+- Tests: design_test phone is strict and passes (12 screens and dialogs). Changed for the new phone: Roll is #rollBtn; turn order #pTurns; scene line #pScene ("Scene 1."); recent rolls #pLog; sheet grid .pAD; help is a toggle; no phone Roll again; Ask hidden without a model; real dice shows Count my dice; the Determination line is #rChip.
+- Tested: rules, ip, smoke, privacy, builder, playtest, batch2, feature, engine and design (phone strict) all pass; screenshots at 390x844 and 360x740.
+- Not tested: real phones; the GM still calls the real-dice switch Guide until the GM board is rebuilt.
+
 ## 2026-11-25 Redesign step 1: design rules and their check (Claude Opus 5.5)
 - New DESIGN.md: the ten approved design rules and the fuller-LCARS direction. New tools/design_test.py checks rules 1-4, 7 and 8 on the GM page, the phone and the builder (port 8861); no argument lists to-dos, a surface name makes it strict. New tools/testkit.py holds the shared browser-test helpers (engine_test now imports it; batch2 keeps its own copy).
 - Baseline to-do count: GM 8, phone 27, builder 48 (left-edge boxes, page numbers in labels, under-44 px targets, a result dialog opening scrolled down).

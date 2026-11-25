@@ -455,13 +455,6 @@ body.guide .cmean{display:block}
 .endDying{margin:6px 0}
 @media (max-width:760px){.endPick{grid-template-columns:1fr}#poolMean{flex-direction:column;gap:4px}}
 /* player page (D3): two tabs, search at the top of Rules, the help once, values to tap */
-#pTabs{display:none}
-body.player #pTabs{display:flex;gap:4px;width:100%;flex:none}
-.ptab{flex:1;height:48px;border-radius:24px 4px 4px 24px;background:var(--band);color:var(--ink);font:600 20px var(--head);letter-spacing:.06em;text-transform:uppercase}
-.ptab+.ptab{border-radius:4px 24px 24px 4px}
-.ptab[aria-selected=true]{background:var(--apricot);color:#000}
-body.player #qWrap{margin:0 0 10px}body.player #qWrap #q{width:100%}
-body.player.rv #qWrap{display:none}
 #me .svOpen{display:none}
 .helpBox{margin:10px 0;padding:8px 12px;border-left:4px solid var(--lilac);background:#141C2E}
 .helpBox.first{background:#1E1830}
@@ -478,19 +471,6 @@ body.player.rv #qWrap{display:none}
 .valOpt.challenge{border-left-color:var(--apricot)}.valOpt.comply{border-left-color:var(--lilac)}
 .valOpt b{font:500 20px var(--head);letter-spacing:.02em}
 .valOpt .cardBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-@media (max-width:760px){
- body.player #rail .nav{display:none}
- body.player:not(.rv) #rail .nav[data-s]:not([data-s=__book]):not([data-s=__roster]){display:block;height:40px;padding:0 12px;font-size:16px}
- body.player #rail{flex-wrap:wrap;gap:6px}
- body.player #top{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:5;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line);flex-wrap:nowrap}
- body.player .pools{display:contents}
- body.player .pool{order:0;flex:1 1 0;min-width:0;min-height:52px;padding:4px 8px 4px 14px}
- body.player #pAsk{order:1}body.player #rollBtn{order:2}
- body.player #pAsk,body.player #rollBtn{flex:none;height:52px;padding:0 18px;font-size:20px}
- body.player #rollBtn{padding:0 26px}
- body.player #app{padding-bottom:90px}
- html:has(body.player){scroll-padding-bottom:96px}
-}
 /* the rules drawer */
 body.play.rulesOpen #mid{display:grid;grid-template-columns:minmax(0,1fr)!important;position:absolute;z-index:6;top:var(--topH,120px);left:26px;right:0;bottom:10px;height:auto!important;margin:0;padding:10px;background:#000;border:2px solid var(--sky);border-radius:0 0 0 24px}
 body.play.rulesOpen #content{display:flex;flex-direction:column;gap:10px}

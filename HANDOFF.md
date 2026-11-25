@@ -19,7 +19,7 @@ python3 tools/feature_test.py  # checks for features added after the baseline; m
 node tools/ip_test.js         # join-address ranking; must print IP OK
 python3 tools/builder_test.py # Lifepath builder walk-through; must print BUILDER OK
 python3 tools/engine_test.py  # engine batch (dice, Protection, kept asks, open slots, End mission, turns); must print ENGINE OK
-python3 tools/design_test.py  # DESIGN.md rules 1-4, 7, 8; no argument = to-do list (exit 0); `phone`, `gm` or `builder` = strict for that surface once rebuilt
+python3 tools/design_test.py phone  # DESIGN.md rules 1-4, 7, 8; must print DESIGN OK (phone). No argument = to-do list for the rest; `gm`, `builder` join once rebuilt
 python3 tools/playtest_test.py # fixes from the 2026-11-20 playtest (NPC list, conditions, attacks, Threat, search); must print PLAYTEST OK. Not at the same time as feature_test.py
 ```
 Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `sta-gm-screen/` and zip. Never include `campaign.json`.
@@ -90,7 +90,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 - A reviewer will follow `REVIEW.md`.
 
 ## Task queue, in suggested order
-**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup for approval, then phone, GM board, builder; each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
+**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup (approved), phone (done 2026-11-25, src/phone.css), then test regrouping (two tiers, by screen, no fixed sleeps), GM board, builder; each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
 
 Tasks 2-10 were done on 2026-11-13 by Claude Opus 5.5 (see CHANGELOG.md, commits after `baseline-nov13`). Remaining:
 

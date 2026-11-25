@@ -95,13 +95,14 @@ function publicView(charId) {
   const sc = (me && scenes.find(x => x.id === me.sceneId)) || scenes[s.active || 0] || scenes[0] || null;
   return {
     // lastAtk is the GM's remembered attack setup; its target can be a hidden character, so it stays on the GM side
-    momentum: s.momentum || 0, threat: s.threat || 0, me: me && (({lastAtk, ownerCid, ...rest}) => rest)(me), guide: !!s.guide, directives: (s.directives || []).map(String).slice(0, 8),
+    // ask: whether a rules question can be answered at all (the phone hides Ask when it can't)
+    ask: !!(USE_CLAUDE || LLM_MODEL || API_KEY), momentum: s.momentum || 0, threat: s.threat || 0, me: me && (({lastAtk, ownerCid, ...rest}) => rest)(me), guide: !!s.guide, directives: (s.directives || []).map(String).slice(0, 8),
     pcs: chars.filter(crew).map(c => ({id: c.id, name: c.name})),
     ship: playerShip(chars, sc),
     // a log line that names a hidden character is left out entirely
     log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id && !veilHits(m, x.text)).slice(-5).map(x => ({t: x.t, text: x.text})) : [],
     // an unnamed scene is "Scene 2" on the GM screen (sceneLabel in state.js), so the same here
-    scene: sc ? {name: sc.name || "Scene " + (scenes.indexOf(sc) + 1), round: sc.round || 1, traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
+    scene: sc ? {name: sc.name || "Scene " + (scenes.indexOf(sc) + 1), round: sc.round || 1, next: sc.init && sc.init.side ? (sc.init.side === "crew" ? "npc" : "crew") : "", traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
       turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !veiled(c) && !(c.kind === "ship" && c.side !== "gm")).map(c => ({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c)}))} : null
   };
 }
