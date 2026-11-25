@@ -900,6 +900,16 @@ async def redesign(b):
     prev = await pg.inner_text("#cPrev")
     check("a preview shows what the phone will show", prev.startswith("Scan the derelict: ") and "Difficulty 2" in prev, prev)
     await pg.click("#dlgCancel")
+    await pg.click('#modeSeg [data-mode="play"]'); await settle(200)
+    await pg.evaluate("""(() => { state.pendingHits = [{id: 'h1', by: 'Okafor', targetId: 'pc1', weapon: 'Phaser', sev: 3, deadly: false}, {id: 'h2', by: 'Okafor', targetId: 'pc1', weapon: 'Phaser', sev: 2, deadly: false}];
+      state.inbox = [{id: 'i1', charId: 'pc1', title: "T'Lir: a complication", text: 'Control + Engineering, 1 success', comps: 1}]; save(); renderHits();
+      incomingAddRoll(state.chars.find(c => c.id === 'pc1'), {text: '2 successes', comps: 0}); renderIncoming(); })()"""); await settle(200)
+    t = await pg.inner_text("#inList")
+    check("Incoming splits into To handle and Just in", t.upper().index("TO HANDLE") < t.upper().index("JUST IN"), t[:120])
+    first = '#inList .inItem.need >> nth=0'
+    check("crowded: each card shows its title and main button, the rest folds", await pg.evaluate("$('#inList').classList.contains('compact')") and await pg.locator(first + " >> .btn.pri").is_visible() and not await pg.locator(first + " >> .inMore").first.is_visible())
+    await pg.locator(first + " >> .inTog").click(); await settle(100)
+    check("More opens that card whole", await pg.locator(first + " >> .inMore").first.is_visible() and await pg.locator(first + " >> .inTog").inner_text() == "Less")
     check("no page errors (redesign)", not errs, errs[:2])
 
 async def main():

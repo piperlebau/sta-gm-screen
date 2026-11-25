@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 GM step 6: Incoming split and folding (Claude Opus 5.5)
+- Incoming groups its cards under To handle (needs the GM) and Just in (routine rolls); the "needs you" tag on each card is gone (the heading says it).
+- With more than three cards, each folds to its title and main button; More opens one card whole (fixes cards squeezed to about 40 px with their buttons hidden).
+- Tests: gm_test "redesign" covers the groups, folding and More.
+
 ## 2026-11-25 GM step 5: Ask to roll (Claude Opus 5.5)
 - The dialog is titled Ask to roll, like its button; Difficulty (a stepper) sits beside the quick picks; a live preview shows the phone's own wording before sending.
 - Every GM dialog opens scrolled to the top (state.js openDlg), which the simulated game's GM tripped on.

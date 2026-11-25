@@ -450,6 +450,10 @@ body.help .cmean{display:block}
 .endPick .btn{height:auto;min-height:72px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border-radius:0 22px 22px 0;background:var(--band);color:var(--ink);text-align:left}
 .endPick .btn[aria-pressed=true],.endPick .btn:hover{background:var(--line)}
 .cite{margin:12px 0 0;color:var(--dim);font-size:14px}
+.inGroup{margin:10px 0 4px;font:600 16px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--apricot)}.inGroup+.inItem{margin-top:0}
+#inList .inGroup:nth-of-type(2),#inList .inItem:not(.need)~.inGroup{color:var(--dim)}
+.inTog{display:none}#inList.compact .inTog{display:inline-flex}
+#inList.compact .inItem:not(.open) .inMore{display:none}
 .callTop{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:end}.callDiff label{display:block}
 .callPrev{margin:12px 0 0;padding:8px 14px;border-radius:0 18px 18px 0;background:#141C2E}.callPrev p{margin:2px 0}
 @media (max-width:760px){.callTop{grid-template-columns:1fr}}

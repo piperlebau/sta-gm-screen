@@ -90,22 +90,36 @@ function renderIncoming() {
   $("#inCount").textContent = need + " need you";
   $("#needBtn").hidden = !need;
   $("#needN").textContent = String(need);
+  // To handle (needs the GM) above Just in (routine rolls). With more than three, each card shrinks to its title and main
+  // button; More opens one (DESIGN.md: every card shows whole, buttons included, or folds to the main one)
+  const card = it => {
+    const key = it.id || (it.btns[0] && it.btns[0][3]) || it.type + ":" + it.title,
+      open = inOpen.has(key);
+    return html`<div class="inItem t-${it.type.toLowerCase().replace(/ /g, "")}${it.need ? " need" : ""}${open ? " open" : ""}">
+      <div class="inType"><b>${it.type}</b></div>
+      <div class="inBody"><p class="inTitle">${it.title}</p>${it.text ? html`<p class="${it.warn ? "alert" : "sub"} inMore">${it.text}</p>` : ""}
+      <div class="cardBtns">${it.btns.map(([label, k, v, id, pri]) => html`<button type="button" class="btn${pri ? " pri" : raw(" inMore")}" data-${raw(k)}="${v}" data-id="${id}">${label}</button>`)}${
+        it.btns.some(x => !x[4]) || it.text || it.foot ? html`<button type="button" class="btn inTog" data-inopen="${key}" aria-expanded="${String(open)}">${open ? "Less" : "More"}</button>` : ""
+      }</div>
+      ${it.foot ? html`<p class="sub inFoot inMore">${it.foot}</p>` : ""}</div></div>`;
+  };
+  const needs = items.filter(x => x.need),
+    rest = items.filter(x => !x.need);
+  box.classList.toggle("compact", items.length > 3);
   box.innerHTML = items.length
-    ? items
-        .map(
-          it => html`<div class="inItem t-${it.type.toLowerCase().replace(/ /g, "")}${it.need ? " need" : ""}">
-            <div class="inType"><b>${it.type}</b>${it.need ? html`<span>needs you</span>` : ""}</div>
-            <div class="inBody"><p class="inTitle">${it.title}</p>${it.text ? html`<p class="${it.warn ? "alert" : "sub"}">${it.text}</p>` : ""}
-            <div class="cardBtns">${it.btns.map(([label, k, v, id, pri]) => html`<button type="button" class="btn${pri ? " pri" : ""}" data-${raw(k)}="${v}" data-id="${id}">${label}</button>`)}</div>
-            ${it.foot ? html`<p class="sub inFoot">${it.foot}</p>` : ""}</div></div>`
-        )
-        .join("")
+    ? html`${needs.length ? html`<h3 class="inGroup">To handle</h3>${needs.map(card)}` : ""}${rest.length ? html`<h3 class="inGroup">Just in</h3>${rest.map(card)}` : ""}`
     : html`<p class="sub">Nothing waiting. Hits, new crew and rolls from players' phones show up here.</p>`;
 }
+const inOpen = new Set();
 $("#inList").addEventListener("click", ev => {
   const b = ev.target.closest("button");
   if (!b) return;
   const d = b.dataset;
+  if (d.inopen) {
+    if (inOpen.has(d.inopen)) inOpen.delete(d.inopen);
+    else inOpen.add(d.inopen);
+    return renderIncoming();
+  }
   if (d.ph) return hitAct(d.id, d.ph);
   if (d.rq) return reqAct(d.id, d.rq);
   if (d.spu) return spendAct(d.spu);
