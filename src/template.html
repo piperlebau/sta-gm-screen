@@ -432,7 +432,9 @@ body.help .gmean{display:flex}
 #poolMean b,.cmean b{font:500 16px var(--head);letter-spacing:.03em;margin-right:6px}
 .cmean{display:none;margin:0;font-size:13px;color:var(--dim)}
 body.help .cmean{display:block}
-#side #walk{flex:0 1 auto;max-height:60%}
+#side #walk{flex:0 1 auto;max-height:40%}
+body:not(.player) #side{overflow-y:auto}
+body:not(.player) #side .panel{min-height:120px}
 #side #walk[hidden]{display:none}
 #walk .pbody{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
 .wStep{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:6px 8px;border-radius:0 10px 10px 0;background:#141C2E}

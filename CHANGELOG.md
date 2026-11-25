@@ -3,6 +3,10 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 GM step 8: Help no longer squeezes the side column (Claude Opus 5.5)
+- With Help on in Prep, the First session walkthrough takes at most 40% of the side column, each side panel keeps room for its header (the roster's Add was getting clipped), and the column scrolls if it must.
+- The phone suite's GM page runs with Help on again (the workaround from step 1 is gone).
+
 ## 2026-11-25 GM step 7: LCARS details on the board (Claude Opus 5.5)
 - template.html, a GM-only block at the end of the first stylesheet: turns are rows with a coloured cap (lilac crew, coral NPCs) and the state in words; Next is a light row; Incoming shows the kind as a word above the title instead of a coloured block down the side; roster names are display type coloured by side (NPCs coral), with kind and Protection under them, instead of name and PC/NPC pills.
 - Test: the import check compares names without case (CSS capitals show in innerText).
