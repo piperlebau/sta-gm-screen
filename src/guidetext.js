@@ -1,10 +1,10 @@
-// ---- Guide mode: the steps with this roll's numbers filled in; the results are left to you (shared by GM and player pages)
+// ---- Help steps: the rules for this roll with its numbers filled in (shared by the GM and player pages; shown when Help is on)
 function guideList(items, pages) {
   return html`<ol class="guide">${items
     .filter(Boolean)
     .map(
       x => html`<li>${x}</li>`
-    )}</ol><p class="sub">${pages} Nothing is recorded in Guide mode: change Momentum, Threat and the sheets yourself.</p>`;
+    )}</ol>${pages ? html`<p class="sub">${pages}</p>` : ""}`;
 }
 function guideRollSteps(g) {
   const a = g.attack;

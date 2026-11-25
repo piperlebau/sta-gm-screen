@@ -13,7 +13,7 @@ python3 build.py data        # writes dist/index.html, dist/builder.html, local/
 node tools/rules_test.js     # the rules maths, no browser, under a second; must print RULES OK. Run it first.
 # Formatting (dev-only, nothing ships): Prettier 3 with .prettierrc.json, e.g. npx prettier@3 --write "src/*.js" tools/rules_test.js
 python3 tools/html_snapshot.py /tmp/a.json  # refactoring screen code: snapshot the ship and campaign screens before and after; the files must match
-python3 tools/run.py quick --build  # after every change, about 30 s: rules, join address, smoke, privacy, design (phone strict)
+python3 tools/run.py quick --build  # after every change, about 30 s: rules, join address, smoke, privacy, design (phone and GM strict)
 python3 tools/run.py full --build   # before publishing or zipping, about 4.5 min: quick, then builder, gm, phone; must print ALL OK
 python3 tools/run.py gm             # one suite; or run a part: python3 tools/gm_test.py board (phone_test.py incoming, ...)
 # Suites (logs in /tmp/sta-tests/): rules_test.js, ip_test.js, smoke.py, privacy_test.py, design_test.py (DESIGN.md rules 1-4, 7, 8;

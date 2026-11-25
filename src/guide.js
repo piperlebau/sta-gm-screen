@@ -1,4 +1,4 @@
-// ---- Guide mode on the GM screen: injuries, ship damage and extended tasks as instructions
+// ---- Help on the GM screen: injuries, ship damage and extended tasks explained step by step, beside the normal controls
 // Help (the top bar, per device) shows the step-by-step instructions beside the normal controls
 const guideOn = () => gmHelp;
 function guideHit(c) {
@@ -33,9 +33,9 @@ function guideHit(c) {
       "Severity: " + sevIn + (p ? ", less Protection " + p + " (never below 1)." : "."),
       who,
       "If it is not avoided, the " + $("#hType").value + " Injury lands and " + c.name + " is Defeated.",
-      "Mark it yourself: the Stress buttons on the card, and Back up when they recover."
+      "Then choose below how it is taken; the card updates itself."
     ],
-    "Core pp. 277 and 290 to 292."
+    ""
   );
 }
 function guideShip(c) {

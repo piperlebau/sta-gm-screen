@@ -1,5 +1,5 @@
 """Run the tests in two tiers. Suites run one after another (the server suites share local/campaign.json).
-  python3 tools/run.py quick    after every change, about 2 minutes: rules, join address, smoke, privacy, design (phone strict)
+  python3 tools/run.py quick    after every change, about 2 minutes: rules, join address, smoke, privacy, design (phone and GM strict)
   python3 tools/run.py full     before publishing: quick, then the builder, GM and phone suites
   python3 tools/run.py gm phone one or more suites by name
 Add --build to run build.py first. Each suite's output goes to /tmp/sta-tests/<suite>.log; a failure prints its last lines."""
@@ -10,7 +10,7 @@ SUITES = {
     "ip": ["node", "tools/ip_test.js"],
     "smoke": ["python3", "tools/smoke.py"],
     "privacy": ["python3", "tools/privacy_test.py"],
-    "design": ["python3", "tools/design_test.py", "phone"],
+    "design": ["python3", "tools/design_test.py", "phone", "gm"],
     "builder": ["python3", "tools/builder_test.py"],
     "gm": ["python3", "tools/gm_test.py"],
     "phone": ["python3", "tools/phone_test.py"],

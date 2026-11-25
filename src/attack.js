@@ -34,16 +34,16 @@ function attackDlg(c) {
     html`<label for="kA">Attacker</label><select id="kA">
       ${f.map(x => html`<option value="${x.id}"${x === a0 ? " selected" : ""}>${x.name}</option>`)}</select><label for="kW">Weapon</label>
       <select id="kW"></select><label for="kT">Target</label><select id="kT"></select><label for="kI">Injury</label><select id="kI">
-      </select><div id="kChW" hidden><label for="kCh">Charged: took the Prepare minor action first (Core p. 241)</label><select id="kCh">
+      </select><div id="kChW" hidden><label for="kCh">Charged: took the Prepare minor action first</label><select id="kCh">
       <option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option>
       <option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option>
       <option value="Area">Yes, Area: severity 1 less, and it can hit others nearby</option></select></div><label class="chk">
-      <input id="kO" type="checkbox"> Opposed: the target is aware and defending in melee, or is in cover (Core p. 290)</label><div id="kOpp" hidden>
+      <input id="kO" type="checkbox"> Opposed: the target is aware and defending in melee, or is in cover</label><div id="kOpp" hidden>
       <label for="kDF">Target's focus for the defence</label><select id="kDF"></select><div class="two">
       <span>${field("kOS", "Target\'s successes (this becomes the Difficulty)", 1, 0, 9)}</span><span><label>&nbsp;</label>
       <button type="button" class="btn" data-k="defroll" style="width:100%">Roll for the target</button></span></div>
       <p class="sub" id="kOR"></p></div><p class="out" id="kSum"></p><div class="trkBtns">
-      <button type="button" class="btn pri" data-k="go">Continue to the roll</button></div>`,
+      <button type="button" class="btn pri" data-k="go">Continue to the roll</button></div><p class="cite">Rules: Core pp. 290 to 293.</p>`,
     null,
     null,
     attackInput
@@ -204,10 +204,10 @@ function attackBox(ok, mom, fail) {
     <b>Hit.</b> Severity ${atkBase(a)} (${a.deadly ? "Deadly" : "Stun"}${notes.length ? "; " + notes.join("; ") : ""}).</p>
     ${maxAdd ? html`<label for="kAdd">Spend Momentum on extra severity (${cost} each, at most +2)</label><select id="kAdd">${Array.from({length: maxAdd + 1}, (_, i) => html`<option value="${i}">+${i}${i ? " for " + i * cost + " Momentum" : ""}</option>`)}</select>` : ""}
     ${others.length && mom ? html`<p class="sub" style="margin:8px 0 0">Area: also hit others in the same zone, 1 Momentum each (Core p. 241)</p>${others.map(areaBox)}` : ""}
-    ${dis.length && mom ? html`<label for="kDis">Disarm: they drop a weapon within Reach (Core p. 293)</label><select id="kDis"><option value="">No</option>${dis.map((d, i) => html`<option value="${i}">${d.name} for ${d.cost} Momentum</option>`)}</select>` : ""}
+    ${dis.length && mom ? html`<label for="kDis">Disarm: they drop a weapon within Reach</label><select id="kDis"><option value="">No</option>${dis.map((d, i) => html`<option value="${i}">${d.name} for ${d.cost} Momentum</option>`)}</select>` : ""}
     <p class="sub" id="kLeft"></p>${
       roll.setup && roll.setup.side === "gm"
-        ? html`<label class="chk"><input id="kToT" type="checkbox" checked> Add the Momentum left over to Threat when the hit is applied (an NPC can't save Momentum, Core p. 265)</label>`
+        ? html`<label class="chk"><input id="kToT" type="checkbox" checked> Add the Momentum left over to Threat when the hit is applied (an NPC can't save Momentum)</label>`
         : ""
     }
     <div class="trkBtns"><button type="button" class="btn pri" data-r="applyhit">Apply the hit to ${T.name}</button></div>

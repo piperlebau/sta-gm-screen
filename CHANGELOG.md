@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 GM step 2: GM dialogs follow the design rules (Claude Opus 5.5)
+- One citation per dialog, at its foot (`.cite`): attack setup (pp. 290 to 293), hit (pp. 277, 290 to 292), End mission (pp. 259 to 264); none left inside a label (Charged, Opposed, Disarm, Piercing, Momentum to Threat, the End mission boxes).
+- No coloured left edges: End scene's two choices and the pool meanings are plain blocks.
+- Help steps no longer say "Nothing is recorded in Guide mode" (no longer true); the hit steps end with "choose below how it is taken".
+- design_test.py gm is now strict and in the quick tier.
+- Tested: full tier passes.
+
 ## 2026-11-25 GM step 1: Prep, Play, Help and Real dice (Claude Opus 5.5)
 - play.js: Learn, Play and Guide became Prep and Play (per device) plus two switches: Help (per device, on for a first visit) and Real dice (shared with phones; stored in state.guide so saved campaigns carry over; logged when switched).
 - Help shows the hints, the First session walkthrough, the plain meanings and the step-by-step instructions beside the normal controls. Guide used to replace the controls: no Roll button, no hit choices, no Apply damage, no Fill boxes. Now they always stay (DESIGN.md rules 6 and decision 3).

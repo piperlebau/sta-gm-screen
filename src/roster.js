@@ -265,8 +265,8 @@ function hitDlg(c) {
     html`${field("hSev", "Severity of the attack or hazard", 3, 1, 9)}<label for="hType">Injury type</label><select id="hType">
       <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
       <input id="hName" type="text" placeholder="Disruptor burn">
-      ${protOf(c, true) || protOf(c, false) ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection (Core p. 242)</label>` : ""}
-      <p id="hOut" class="out"></p><div id="hOpts" class="trkBtns"></div>`,
+      ${protOf(c, true) || protOf(c, false) ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}
+      <p id="hOut" class="out"></p><div id="hOpts" class="trkBtns"></div><p class="cite">Rules: Core pp. 277 and 290 to 292.</p>`,
     null,
     null,
     () => {
@@ -884,12 +884,12 @@ function endMissionDlg() {
   openDlg(
     "End the mission",
     html`<p>Tick what to do now. Each can be changed later on the cards and pools.</p>
-      ${box("emDet", true, html`Determination back to 1 for every player character (each mission starts with 1, Core p. 261)`)}
-      ${box("emMom", true, html`Momentum to 0 (a mission starts with none, p. 259); it is ${raw(state.momentum)} now`)}
-      ${chal.length ? box("emChal", true, html`Challenged values can be rewritten (p. 263): ${chal.map(c => c.name).join(", ")}`) : ""}
-      ${pcs.length ? box("emThr", false, html`Set Threat to ${raw(thr)} for the next mission (2 for each player character, p. 264); it is ${raw(state.threat)} now`) : ""}
+      ${box("emDet", true, html`Determination back to 1 for every player character (each mission starts with 1)`)}
+      ${box("emMom", true, html`Momentum to 0 (a mission starts with none); it is ${raw(state.momentum)} now`)}
+      ${chal.length ? box("emChal", true, html`Challenged values can be rewritten: ${chal.map(c => c.name).join(", ")}`) : ""}
+      ${pcs.length ? box("emThr", false, html`Set Threat to ${raw(thr)} for the next mission (2 for each player character); it is ${raw(state.threat)} now`) : ""}
       ${hurt.length ? html`<p class="alert">Still injured: ${hurt.map(c => c.name).join(", ")}. Decide with the players what treatment happened between missions.</p>` : ""}
-      <div class="trkBtns"><button type="button" class="btn pri" data-endx="mission">End the mission</button></div>`
+      <div class="trkBtns"><button type="button" class="btn pri" data-endx="mission">End the mission</button></div><p class="cite">Rules: Core pp. 259 to 264.</p>`
   );
 }
 onDlg("endx", b => {

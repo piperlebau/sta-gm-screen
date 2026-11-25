@@ -427,7 +427,7 @@ body.play #sceneName{width:210px}
 .gmean{display:none}
 body.help .gmean{display:flex}
 #poolMean{flex:1 1 100%;gap:12px;margin:0}
-#poolMean p{flex:1;margin:0;padding:6px 12px;border-left:4px solid var(--sky);background:#141C2E;font-size:14px}
+#poolMean p{flex:1;margin:0;padding:6px 14px;border-radius:0 18px 18px 0;background:#141C2E;font-size:14px}
 #poolMean p+p{border-left-color:var(--apricot)}
 #poolMean b,.cmean b{font:500 16px var(--head);letter-spacing:.03em;margin-right:6px}
 .cmean{display:none;margin:0;font-size:13px;color:var(--dim)}
@@ -447,8 +447,9 @@ body.help .cmean{display:block}
 #showNote{position:fixed;z-index:20;max-width:320px;padding:10px 14px;border-radius:0 14px 14px 14px;background:var(--apricot);color:#000;font-size:14px;box-shadow:0 6px 18px #000}
 .endList{margin:4px 0 10px;padding-left:20px}
 .endPick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
-.endPick .btn{height:auto;min-height:72px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border-radius:0 12px 12px 0;border-left:4px solid var(--sky);text-align:left}
-.endPick .btn+.btn{border-left-color:var(--lilac)}
+.endPick .btn{height:auto;min-height:72px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border-radius:0 22px 22px 0;background:var(--band);color:var(--ink);text-align:left}
+.endPick .btn[aria-pressed=true],.endPick .btn:hover{background:var(--line)}
+.cite{margin:12px 0 0;color:var(--dim);font-size:14px}
 .endPick .btn b{font:500 18px var(--head);letter-spacing:.02em}
 .endPick .btn{white-space:normal;min-width:0}
 .endPick .btn span{font:400 13px/1.35 'Public Sans',sans-serif;color:var(--dim);letter-spacing:0;text-transform:none}
