@@ -1,33 +1,50 @@
-// ---- Learn/Play mode, Directives, values, keeping the initiative, player spends
-// Learn, Play and Guide. Learn/Play is per device; Guide is shared with the phones (state.guide)
-let playMode = false;
+// ---- Prep/Play mode, Help, Real dice, Directives, values, keeping the initiative, player spends
+// Prep and Play (DESIGN.md decision 2) and Help are per device. Real dice is shared with the phones: it is kept in
+// state.guide, the old Guide flag, so saved campaigns carry over. With it on, rolls are typed in from physical dice;
+// a roll screen always keeps its Roll button (decision 3). Help shows the hints and the step-by-step instructions.
+let playMode = false,
+  gmHelp = true;
 try {
   playMode = localStorage.getItem("sta.mode") === "play";
+  const h = localStorage.getItem("sta.gmHelp");
+  gmHelp = h ? h === "1" : true;
 } catch (e) {}
 const MODES = {
-  learn: ["Learn", "Rules first, with hints"],
-  play: ["Play", "Scene first, hints hidden"],
-  guide: ["Guide", "Instructions instead of math, on every screen"]
+  prep: ["Prep", "Rules, NPCs and scenes, with room to read"],
+  play: ["Play", "The scene board"]
 };
-const modeNow = () => (state.guide ? "guide" : playMode ? "play" : "learn");
+const modeNow = () => (playMode ? "play" : "prep");
+const realDice = () => !!state.guide;
 {
   const g = document.createElement("div");
   g.id = "modeSeg";
   g.className = "seg";
   g.setAttribute("role", "group");
   g.setAttribute("aria-label", "Mode");
-  g.innerHTML = html`${Object.keys(MODES).map(
+  g.innerHTML = html`<button type="button" class="segB tog" data-tog="help" aria-pressed="false" title="Hints and step-by-step instructions">Help</button><button type="button" class="segB tog" data-tog="dice" aria-pressed="false" title="Everyone rolls physical dice and types them in; phones too">Real dice</button>${Object.keys(MODES).map(
     m => html`<button type="button" class="segB" data-mode="${m}" title="${MODES[m][1]}">${MODES[m][0]}</button>`
   )}`;
   $("#q").after(g);
   g.onclick = ev => {
+    const t = ev.target.closest("[data-tog]");
+    if (t) {
+      if (t.dataset.tog === "help") {
+        gmHelp = !gmHelp;
+        try {
+          localStorage.setItem("sta.gmHelp", gmHelp ? "1" : "0");
+        } catch (e) {}
+      } else {
+        state.guide = !state.guide;
+        addLog(state.guide ? "Real dice on: everyone types in what they roll." : "Real dice off: the screen rolls.", cur().id);
+        save();
+      }
+      return applyMode();
+    }
     const b = ev.target.closest("[data-mode]");
     if (!b || b.dataset.mode === modeNow()) return;
     playMode = b.dataset.mode === "play";
-    state.guide = b.dataset.mode === "guide";
-    save();
     try {
-      localStorage.setItem("sta.mode", playMode ? "play" : "learn");
+      localStorage.setItem("sta.mode", playMode ? "play" : "prep");
     } catch (e) {}
     applyMode();
     if (playMode) $("#scene").scrollIntoView({block: "start"});
@@ -36,12 +53,14 @@ const modeNow = () => (state.guide ? "guide" : playMode ? "play" : "learn");
 function applyMode() {
   const m = modeNow();
   document.body.classList.toggle("play", m === "play");
-  document.body.classList.toggle("guide", m === "guide");
+  document.body.classList.toggle("help", gmHelp);
+  document.body.classList.toggle("realdice", realDice());
+  document.querySelectorAll("#modeSeg [data-tog]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tog === "help" ? gmHelp : realDice())));
   if (m !== "play") document.body.classList.remove("rulesOpen");
   boardLayout(m === "play");
   renderIncoming();
   renderWalk();
-  // in Learn and Guide the same block jumps down to the scene
+  // in Prep the same block jumps down to the scene
   if ($("#rail .boardNav")) $("#rail .boardNav").textContent = m === "play" ? "Scene board" : "Scene";
   document.querySelectorAll("#modeSeg [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
   if (m === "play" && state.collapsed) {

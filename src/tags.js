@@ -43,7 +43,7 @@ function tagStore(t) {
 let npcF = (() => {
   try {
     const saved = localStorage.getItem(NFKEY);
-    if (saved === null) return {bookOnly: typeof modeNow === "function" && modeNow() === "learn"};
+    if (saved === null) return {bookOnly: typeof modeNow === "function" && modeNow() === "prep"};
     const f = JSON.parse(saved);
     return f && typeof f === "object" ? f : {};
   } catch (e) {

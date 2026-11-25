@@ -143,12 +143,6 @@ function damageDlg(c) {
     null,
     null,
     () => {
-      if (guideOn()) {
-        $("#sdPre").innerHTML = guideShip(c);
-        $('[data-d="apply"]').hidden = true;
-        $("#sdSys").parentElement && ($("#sdSys").hidden = $('label[for="sdSys"]').hidden = true);
-        return;
-      }
       const d = Math.max(1, num("sdDmg", 1) - ($("#sdPierce").checked ? 0 : c.resistance + Math.max(0, num("sdRes", 0))));
       $("#sdPre").textContent =
         d +
@@ -157,6 +151,8 @@ function damageDlg(c) {
         " of " +
         c.shieldsMax +
         (c.shields === 0 ? ": already down, so this is a breach." : " would drop to " + Math.max(0, c.shields - d) + ".");
+      // Help adds the steps; Apply damage stays
+      if (guideOn()) $("#sdPre").insertAdjacentHTML("beforeend", guideShip(c));
     }
   );
   $("#dlgCancel").textContent = "Close";

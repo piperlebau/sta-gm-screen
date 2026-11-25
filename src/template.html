@@ -272,7 +272,7 @@ dialog .trkBtns{margin-top:14px}
 .hint{font-size:13px;color:var(--dim);margin:2px 0 8px;max-width:72ch}
 .cond{margin:4px 0;padding:6px 10px;border-left:4px solid var(--apricot);background:#2A2333;color:var(--ink);font-size:14px;border-radius:0 6px 6px 0}
 .cond.dying{border-left-color:#FF8A7A;background:#4A1E1E;color:#FFE4DE}.chip.bad.dying{background:#FF8A7A;color:#000}.cardWhy{margin:2px 0 0}
-body.play .hint{display:none!important}
+body:not(.help) .hint{display:none!important}
 /* Play (D2): one fixed board. Pools and Roll, the scene bar, then Turns | In this scene | Incoming; the rules open over it */
 body.play #main{display:flex;flex-direction:column;overflow:hidden;position:relative}
 body.play #top{order:0;flex:none}
@@ -425,13 +425,13 @@ body.play #sceneName{width:210px}
 }
 /* Guide (D6): plain meanings, the First session walkthrough, Show me, End scene */
 .gmean{display:none}
-body.guide .gmean{display:flex}
+body.help .gmean{display:flex}
 #poolMean{flex:1 1 100%;gap:12px;margin:0}
 #poolMean p{flex:1;margin:0;padding:6px 12px;border-left:4px solid var(--sky);background:#141C2E;font-size:14px}
 #poolMean p+p{border-left-color:var(--apricot)}
 #poolMean b,.cmean b{font:500 16px var(--head);letter-spacing:.03em;margin-right:6px}
 .cmean{display:none;margin:0;font-size:13px;color:var(--dim)}
-body.guide .cmean{display:block}
+body.help .cmean{display:block}
 #side #walk{flex:0 1 auto;max-height:60%}
 #side #walk[hidden]{display:none}
 #walk .pbody{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}

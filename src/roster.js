@@ -291,17 +291,14 @@ function hitDlg(c) {
         else note = " Not enough Threat to avoid it.";
         o += take;
       } else o = take;
-      if (guideOn()) {
-        $("#hOut").innerHTML = guideHit(c);
-        $("#hOpts").innerHTML = "";
-        return;
-      }
       $("#hOut").textContent =
         "Severity " +
         sev +
         (protOf(c, hitStun()) ? (pierced() ? ", Piercing ignores Protection" : " after Protection " + protOf(c, hitStun())) : "") +
         "." +
         note;
+      // Help adds the steps; the choices stay
+      if (guideOn()) $("#hOut").insertAdjacentHTML("beforeend", guideHit(c));
       $("#hOpts").innerHTML = o;
     }
   );

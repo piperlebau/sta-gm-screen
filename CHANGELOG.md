@@ -3,6 +3,14 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 GM step 1: Prep, Play, Help and Real dice (Claude Opus 5.5)
+- play.js: Learn, Play and Guide became Prep and Play (per device) plus two switches: Help (per device, on for a first visit) and Real dice (shared with phones; stored in state.guide so saved campaigns carry over; logged when switched).
+- Help shows the hints, the First session walkthrough, the plain meanings and the step-by-step instructions beside the normal controls. Guide used to replace the controls: no Roll button, no hit choices, no Apply damage, no Fill boxes. Now they always stay (DESIGN.md rules 6 and decision 3).
+- Real dice: the GM roller opens on typed dice; the button reads Count the dice (was Interpret). Phones already did this.
+- Tests: the Guide checks are now Help and Real dice checks (the old ones asserted the missing buttons); the phone suite's GM page runs with Help off.
+- Known, for the GM board work: with Help on in Prep, the walkthrough squeezes the side column at 1504x1003 and the roster's Add can end up covered.
+- Tested: full tier passes.
+
 ## 2026-11-25 Tests regrouped by screen, two tiers, no fixed pauses (Claude Opus 5.5)
 - tools/run.py: `quick` (rules, join address, smoke, privacy, design phone strict; about 30 s) after every change, `full` (plus builder, gm, phone; about 4.5 min, was about 6.3) before publishing. Logs in /tmp/sta-tests/.
 - feature_test, batch2_test, playtest_test and engine_test are gone; their 632 checks moved unchanged into gm_test.py (GM screen) and phone_test.py (phone over the table server), and the batch 2 All at once / Lifepath checks into builder_test.py. Each suite runs a named part on its own (`python3 tools/phone_test.py incoming`).

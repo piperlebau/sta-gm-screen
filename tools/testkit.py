@@ -106,6 +106,8 @@ async def gm_and_player(b, srv):
     errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
     await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
     if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
+    # the phone suite drives the GM page as an experienced GM: Help off (its walkthrough squeezes the side column; GM board work)
+    await gm.evaluate("(() => { gmHelp = false; applyMode(); })()")
     await gm.evaluate("""() => { const pc = {id: 'pc1', name: 'T\\'Lir', kind: 'pc', sceneId: cur().id, stress: 0, stressMax: 8, det: 1, injuries: [], defeated: false, acted: false, attributes: {control: 9, daring: 9, fitness: 8, insight: 9, presence: 8, reason: 10}, departments: {command: 1, conn: 2, engineering: 2, medicine: 1, science: 4, security: 2}, focuses: [], values: [], traits: [], attacks: [], special: []};
       state.chars.push(pc); state.chars.push(fromShip({id: 'x', name: 'USS Calloway', scale: 4, systems: {communications: 9, computers: 10, engines: 10, sensors: 11, structure: 9, weapons: 10}, departments: {command: 3, conn: 2, engineering: 3, medicine: 1, science: 3, security: 3}, weapons: [{name: 'Phaser banks', range: 'Medium', damage: 5}]}, 'USS Calloway', 'crew'));
       save(); renderRoster(); renderScene(); }""")

@@ -1,5 +1,6 @@
 // ---- Guide mode on the GM screen: injuries, ship damage and extended tasks as instructions
-const guideOn = () => !!state.guide;
+// Help (the top bar, per device) shows the step-by-step instructions beside the normal controls
+const guideOn = () => gmHelp;
 function guideHit(c) {
   const sevIn = num("hSev", 3),
     p = pierced() ? 0 : protOf(c, hitStun());
@@ -159,7 +160,7 @@ function renderWalk() {
   if (!p) return;
   const steps = walkSteps(),
     left = steps.filter(s => !s.done).length,
-    on = !!state.guide && left > 0 && !(state.guideDone || {}).hidden;
+    on = gmHelp && left > 0 && !(state.guideDone || {}).hidden;
   p.hidden = !on;
   if (!on) return;
   const first = steps.findIndex(s => !s.done);

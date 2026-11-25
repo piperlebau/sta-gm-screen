@@ -156,7 +156,7 @@ function fireInput() {
   $("#fRamW").hidden = !f.ram;
   $("#fHiewW").hidden = !f.hiew;
   $("#fOppBox").hidden = !f.opp;
-  $("#fDefRoll").hidden = !f.T || crewT || guideOn();
+  $("#fDefRoll").hidden = !f.T || crewT;
   $("#fOWrow").hidden = !f.opp || !crewT || !local;
   if (f.opp && crewT && local) {
     const keep = $("#fOW").value,

@@ -235,11 +235,6 @@ function editTrack(t) {
   );
 }
 function recordOn(t) {
-  if (guideOn()) {
-    openDlg((isC(t) ? "Record trigger: " : "Record success: ") + t.name, guideTrack(t), null, null, null);
-    $("#dlgCancel").textContent = "Close";
-    return;
-  }
   const calc = () =>
     isC(t)
       ? Math.max(1, t.impact - t.res) + Math.max(0, Math.min(3, num("rThreat", 0)))
@@ -254,7 +249,7 @@ function recordOn(t) {
               field("rMom", "Momentum spent on additional progress (2 per extra box, from the pool)", 0, 0, 12, 2) +
               field("rComp", "Complications used to reduce Impact", 0, 0, 5)
           )
-    }<p id="rOut" class="out"></p>
+    }<p id="rOut" class="out"></p>${guideOn() ? raw(guideTrack(t)) : ""}
       <p class="sub">Impact = rating, less Resistance ${t.res} (never below 1)${isC(t) ? ", plus Threat." : ", plus 1 per 2 Momentum, less 1 per complication."}</p>`,
     "Fill boxes",
     () => {

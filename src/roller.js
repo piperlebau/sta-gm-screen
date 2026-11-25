@@ -50,7 +50,7 @@ function openRoll(c) {
       <div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
       ${field("rAD", "Assist: its department rating", 0, 0, 5)}</span></div>
       ${chk("rAF", "The assist has a focus (a ship always does)", true)}</details><label for="rMode">Dice</label><select id="rMode">
-      <option value="digital">Roll for me</option><option value="manual">I will type in what was rolled</option></select>
+      <option value="digital"${realDice() ? "" : " selected"}>Roll for me</option><option value="manual"${realDice() ? " selected" : ""}>I will type in what was rolled</option></select>
       <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
       <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}</div>
       </div>
@@ -153,7 +153,7 @@ function rollInput(ev) {
   $("#rGroup").textContent = gn;
   $("#rGroup").hidden = !gn;
   $("#rManual").hidden = !s.manual;
-  $("#rGo").textContent = s.manual ? "Interpret" : "Roll";
+  $("#rGo").textContent = s.manual ? "Count the dice" : "Roll";
   $("#rGo").hidden = roll.applied;
   $("#rForm").hidden = roll.applied;
   $("#rGo").disabled = need || s.fat.fails;
@@ -213,11 +213,8 @@ function rollInput(ev) {
   $("#rCost").textContent = t.trim();
   const gd = $("#rGuide");
   if (gd) {
-    gd.hidden = !guideOn();
-    $("#rGo").hidden = $("#rGo").hidden || guideOn();
-    $("#rMode").parentElement && ($("#rMode").hidden = guideOn());
-    if ($('label[for="rMode"]')) $('label[for="rMode"]').hidden = guideOn();
-    if (guideOn()) $("#rManual").hidden = true;
+    // Help shows the steps beside the controls; Roll stays (DESIGN.md decision 3)
+    gd.hidden = !guideOn() || roll.applied;
     if (guideOn()) {
       const A = roll.attack,
         T = A ? state.chars.find(x => x.id === A.targetId) : null,
