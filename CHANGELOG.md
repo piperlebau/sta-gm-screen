@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-25 GM step 7: LCARS details on the board (Claude Opus 5.5)
+- template.html, a GM-only block at the end of the first stylesheet: turns are rows with a coloured cap (lilac crew, coral NPCs) and the state in words; Next is a light row; Incoming shows the kind as a word above the title instead of a coloured block down the side; roster names are display type coloured by side (NPCs coral), with kind and Protection under them, instead of name and PC/NPC pills.
+- Test: the import check compares names without case (CSS capitals show in innerText).
+- Screenshots at 1366x768, 1280x720, 1024x768: the board fits each without page scroll.
+- Not done from the mockup yet: the column headings as frame bars, the top bar's pool blocks, the elbow at the bottom left. The side squeeze with Help on in Prep is still open.
+
 ## 2026-11-25 GM step 6: Incoming split and folding (Claude Opus 5.5)
 - Incoming groups its cards under To handle (needs the GM) and Just in (routine rolls); the "needs you" tag on each card is gone (the heading says it).
 - With more than three cards, each folds to its title and main button; More opens one card whole (fixes cards squeezed to about 40 px with their buttons hidden).

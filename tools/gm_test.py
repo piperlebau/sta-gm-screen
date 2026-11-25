@@ -347,7 +347,7 @@ async def features(b):
     await pg.fill("#bkImpText", "not json"); await pg.click('[data-bk="paste"]'); check("bad import is rejected", "not a campaign" in await pg.inner_text("#bkImpMsg"))
     other = json.loads(text); other["state"]["chars"][0]["name"] = "Imported PC"; other["state"]["notes"] = "imported note"
     await pg.fill("#bkImpText", json.dumps(other)); await pg.click('[data-bk="paste"]'); await pg.click('[data-bk="confirm"]')
-    check("import replaces campaign", await pg.evaluate("state.chars[0].name") == "Imported PC" and "Imported PC" in await pg.inner_text("#roster"))
+    check("import replaces campaign", await pg.evaluate("state.chars[0].name") == "Imported PC" and "imported pc" in (await pg.inner_text("#roster")).lower())
     await pg.click("#undoBtn"); check("undo reverses an import", await pg.evaluate("state.chars[0].name + '|' + state.notes") == "Exported PC|campaign note")
     raw = json.loads(text)["state"]; raw["chars"] = []
     await pg.click("#bookSetup"); await pg.set_input_files("#bkImpFile", files=[{"name": "c.json", "mimeType": "application/json", "buffer": json.dumps(raw).encode()}])
