@@ -719,11 +719,12 @@ function renderTurns() {
   renderRoster();
 }
 function renderTabs() {
-  $("#sceneTabs").innerHTML = html`${(state.scenes.length > 1 ? state.scenes : []).map((x, i) => {
+  $("#sceneTabs").innerHTML = html`${state.scenes.map((x, i) => {
+    if (i === state.active) return "";
     const n = state.chars.filter(c => c.sceneId === x.id).length;
-    return html`<button class="tab" role="tab" aria-selected="${String(i === state.active)}" data-i="${i}">${sceneLabel(x, i)} <span class="sub">${n}${n === 1 ? " character" : " characters"}, round ${x.round}</span></button>`;
+    return html`<button class="tab" data-i="${i}" title="Switch to this scene">${sceneLabel(x, i)} <span class="sub">${n}${n === 1 ? " character" : " characters"}, round ${x.round}</span></button>`;
   })}<button class="btn" id="addScene" title="A second scene running at the same time, such as an away team while others stay on the bridge">Add a scene alongside</button>
-    ${state.scenes.length > 1 ? html`<button class="btn" id="delScene">Remove this scene</button>` : ""}`;
+    ${state.scenes.length > 1 ? html`<button class="btn" id="delScene" title="Remove this scene; its characters move to the first scene">Remove scene</button>` : ""}`;
 }
 function switchScene(i) {
   state.active = clamp(i, 0, state.scenes.length - 1);

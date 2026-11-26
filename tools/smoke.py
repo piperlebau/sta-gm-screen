@@ -29,7 +29,7 @@ async def main():
         await pg.click('#roster .card [data-c="roll"]'); check("roll waits for attribute and department", await pg.is_disabled("#rGo")); await pg.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pg.click('[data-pickfor="rDept"] [data-pk="command"]'); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 20"); await pg.click("#rGo")
         check("roller interprets dice", "2 successes" in await pg.inner_text("#rResult")); await pg.click("#dlgCancel")
         await pg.click('#rail [data-s="__board"]'); await pg.click("#addTrack"); await pg.click("#dlgOk"); await pg.click('[data-a="plus"]'); check("extended task track", await pg.evaluate("state.scenes[0].tracks[0].done") == 1)
-        await pg.click("#addScene"); check("second scene", await pg.locator(".tab").count() == 2)
+        await pg.click("#addScene"); check("second scene: the other one shows as a tab beside the name", await pg.locator("#sceneTabs .tab").count() == 1)
         await pg.reload(); await pg.wait_for_timeout(900); check("state survives reload", await pg.evaluate("state.chars.length === 1 && state.scenes.length === 2"))
         check("no page errors (GM)", not errs, errs[:2])
         await b.close()

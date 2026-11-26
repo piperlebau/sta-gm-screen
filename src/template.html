@@ -586,6 +586,13 @@ body:not(.player) #initRow:not([hidden]){display:block}
 body:not(.player) #initBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 body:not(.player) #incoming{margin:0;max-height:none}
 body:not(.player) #side [hidden]{display:none!important}
+/* requests in the column: no panel heading (the header's "need you" count jumps here); To handle cards tinted apricot */
+body:not(.player) #side #incoming{background:transparent;border-radius:0}
+body:not(.player) #side #incoming>.strip{display:none}
+body:not(.player) #side #inList{padding:0}
+body:not(.player) #side .inItem.need{background:#2B2216}
+body:not(.player) #side .btn{font-size:15px;padding:0 12px}
+body:not(.player) #initBar>span{flex:1 1 100%}
 body:not(.player) #addChar{align-self:flex-start}
 #roster .who{display:grid;grid-template-columns:6px minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid #1E2638}
 #roster .who::before{content:"";align-self:stretch;border-radius:3px;background:var(--lilac)}
@@ -597,7 +604,7 @@ body:not(.player) #addChar{align-self:flex-start}
 .whoLine{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
 .whoBar{flex:none;width:80px;height:6px;background:#253150;overflow:hidden}.whoBar i{display:block;height:100%;background:var(--sky)}
 .who .turn{min-width:72px;height:44px;border:0;border-radius:22px;padding:0 12px;background:#2A3552;color:var(--ink);font:600 14px var(--head);letter-spacing:.06em;text-transform:uppercase}
-.who .turn.done{background:#141414;color:#7D879C}
+.who .turn.done{background:#141414;color:#7D879C;text-decoration:none}
 .who .turn.next{background:var(--ink);color:#000}
 .who .turn.hid{outline:2px dashed var(--line);outline-offset:-2px}
 .who.open{border-bottom:0}
@@ -650,7 +657,7 @@ body:not(.player) #addChar{align-self:flex-start}
 </div>
 <!--BAR--><!--/BAR-->
 <!--SCENE--><section id="scene" class="view" aria-label="Scene">
-<div id="sceneHead"><label class="sr" for="sceneName">Scene name</label><input id="sceneName" type="text" placeholder="Where are we?"><div id="sceneTabs" role="tablist" aria-label="Scenes"></div><span class="grow"></span><button class="btn" id="newScene">End scene</button><span class="sub" id="sceneNote" aria-live="polite"></span></div>
+<div id="sceneHead"><label class="sr" for="sceneName">Scene name</label><input id="sceneName" type="text" placeholder="Where are we?"><div id="sceneTabs" role="group" aria-label="Other scenes"></div><span class="grow"></span><button class="btn" id="newScene">End scene</button><span class="sub" id="sceneNote" aria-live="polite"></span></div>
 <div class="srow" id="traitRow"><span class="rl">Traits</span><div id="traits"></div><form id="traitForm"><label class="sr" for="traitIn">New trait</label><input id="traitIn" type="text" placeholder="Add a trait"><button class="btn">Add</button></form></div>
 <div id="sceneGrid">
 <div class="scol">
