@@ -765,6 +765,8 @@ function renderScene() {
   renderNotes();
   renderLog();
   if (document.activeElement !== $("#sceneName")) $("#sceneName").value = cur().name || "";
+  // an unnamed scene shows the name phones use for it ("Scene 1") until the GM types one
+  $("#sceneName").placeholder = sceneLabel(cur(), state.active) + ": name it";
   $("#roundN").textContent = "Round " + cur().round;
   $("#traits").innerHTML = cur()
     .traits.map(
