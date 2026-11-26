@@ -126,7 +126,7 @@ function walkSteps() {
       title: "Name the scene, add a trait",
       text: 'Where are we, and what is in the way? "Darkness" makes seeing harder.',
       done: !!(sc.name && sc.traits.length),
-      act: ["Go to the scene", () => $("#sceneName").focus()],
+      act: ["Go to the scene", () => (setView("scene"), $("#sceneName").focus())],
       show: "#sceneName"
     },
     {

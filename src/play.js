@@ -11,6 +11,7 @@ try {
 } catch (e) {}
 const realDice = () => !!state.guide;
 const VIEWS = {scene: "#scene", rules: "#content", notes: "#notesView", start: "#startView"};
+$("#main").appendChild($("#side"));
 let view = "scene";
 function setView(v) {
   view = VIEWS[v] ? v : "scene";
@@ -134,11 +135,20 @@ $("#drawerHead").addEventListener("click", ev => {
   $("#q").addEventListener("input", () => {
     if (tokens.length) setView("rules");
   });
-  document.addEventListener("keydown", ev => {
-    if (ev.key !== "Escape" || $("#dlg").open || view !== "rules") return;
-    if ($("#detail").classList.contains("open") || $("#pdfPane").classList.contains("open") || $("#q").value) return;
-    setView("scene");
-  });
+  // capture phase, before the page's own Escape (which closes a drawer or clears the search), so one Escape does one thing
+  document.addEventListener(
+    "keydown",
+    ev => {
+      if (ev.key !== "Escape" || $("#dlg").open) return;
+      if ($("#detail").classList.contains("open") || $("#pdfPane").classList.contains("open") || $("#q").value) return;
+      if (openCard && document.activeElement && document.activeElement.closest("#roster")) {
+        const id = openCard;
+        return showCard(id, false);
+      }
+      if (view === "rules") setView("scene");
+    },
+    true
+  );
 }
 // Session clock: time since this session started, and the campaign year, at the top of the rail
 function sessionClock() {
@@ -182,6 +192,7 @@ function renderDirs() {
         )
         .join(" ")
     : '<span class="sub">None set</span>';
+  $("#dirHint").hidden = d.length > 0;
 }
 $("#dirForm").addEventListener("submit", ev => {
   ev.preventDefault();
@@ -327,8 +338,7 @@ function renderInit() {
       state.threat >= 2
         ? '<button class="btn" data-init="g">Keep the initiative: 2 Threat</button>'
         : '<span class="sub">Keeping it needs 2 Threat.</span>';
-  h += html`<button class="btn" data-init="pass">${again ? "OK" : "Pass the turn"}</button>
-    <span class="hint" style="display:block">Keeping the initiative lets an ally act next instead of an opponent. Core p. 260.</span>`;
+  h += html`<button class="btn" data-init="pass">${again ? "OK" : "Pass the turn"}</button>`;
   $("#initBar").innerHTML = h;
 }
 $("#initBar").addEventListener("click", ev => {
@@ -357,29 +367,19 @@ $("#initBar").addEventListener("click", ev => {
   save();
   pools();
   renderInit();
+  renderRoster();
 });
-["#roster"].forEach(sel =>
-  $(sel).addEventListener("click", ev => {
-    const b = ev.target.closest(".turn");
-    if (!b) return;
-    const c = state.chars.find(x => x.id === b.dataset.id);
-    // an NPC ship's tick is one of its turns; ticking past its last turn resets it (roster.js runs first)
-    const tookTurn = c && (isShip(c) ? (c.turns || 0) > 0 : c.acted),
-      undone = c && (isShip(c) ? !(c.turns || 0) : !c.acted);
-    if (tookTurn) {
-      turnDone(c);
-      save();
-      renderInit();
-    } else if (undone) {
-      const sc = state.scenes.find(x => x.id === c.sceneId);
-      if (sc && sc.init && sc.init.by === c.name) {
-        sc.init = null;
-        save();
-        renderInit();
-      }
-    }
-  })
-);
+// after a tap on a turn (roster.js has just changed it): a finished turn offers the initiative; taking it back withdraws
+// the offer. An NPC ship's tick is one of its turns; ticking past its last turn resets it.
+function turnInit(c) {
+  const tookTurn = isShip(c) ? (c.turns || 0) > 0 : c.acted,
+    undone = isShip(c) ? !(c.turns || 0) : !c.acted;
+  if (tookTurn) turnDone(c);
+  else if (undone) {
+    const sc = state.scenes.find(x => x.id === c.sceneId);
+    if (sc && sc.init && sc.init.by === c.name) sc.init = null;
+  }
+}
 
 // Player spends from their phones: shown here with Undo
 function playerSpend(a, c) {

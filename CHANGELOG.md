@@ -8,11 +8,22 @@ The owner's screen is 1280x800 (2560x1600 at 200%), about 1280x670 in a maximize
 - One header row: search, Momentum, Threat, Roll, Undo, needs-you count. The pool explanations no longer take a row (the pool names still open them).
 - The rail: Scene, Rules, NPCs, Notes; Start here while the walkthrough has steps left; Help and Real dice as switches; Join code; Campaign, with the campaign file inside it. The rules sections are tabs at the top of the Rules view.
 - One main view at a time. The Prep/Play switch is gone, and so are the scene bar and the stacked side panels.
-- "In this scene" on the right in every view: round and Next round, Keep the initiative, Incoming, then one row per character with Stress (or what applies) and its turn word; Turns merged into it. Tapping a name opens that character's card, one at a time; a new character opens by itself. The card gained a Sheet button.
+- "In this scene" on the right in every view: round and Next round, Keep the initiative, Incoming, then one row per character with Stress (or what applies) and its turn word; Turns merged into it. Tapping a name opens that character's card, one at a time. The card gained a Sheet button.
 - Scene view: name, other scenes and Add a scene alongside, End scene; traits; Tracks and Directives beside Rolls and this scene's notes. Notes view: this scene's and the whole campaign's notes.
 - The NPC list starts with every NPC (Book only off); it was on in Prep.
 - design_test.py checks the GM page at 1280x670, 1280x800 and 1024x768, in every view, and a new cut-off rule: nothing clipped by a box that doesn't scroll, cut inside its own box, or pushed off the screen. It finds 33 such problems in the old build's Prep view at 1280x670 and none in the new layout.
 - The test suites run at 1280x670. They set window.STA_OPEN_ALL so every card stays open; the fit check and smoke test don't.
+- An independent check at 1280x670, 1280x800 and 1024x768 found 1 blocker, 8 should-fix and 12 nits. Fixed:
+  - Blocker: with two requests and the Keep the initiative prompt, no character rows were in sight. Requests now keep at most a third of the column and scroll inside it; the roster scrolls on its own below; from two requests each card folds to its title and main button; Add a character sits beside Next round.
+  - Turns: Next shows on the other side's rows as soon as a turn is done (it waited for another redraw), and clears when the prompt is answered. One tap on a turn is one undo step (it was two).
+  - The prompt stays in sight at the top of the column; its Help line is gone (Help adds no rows on the board). The Directives explanation shows only while none are set.
+  - An opened card brings its row to the top of the roster, and the row stays there while the card scrolls, so its name is always in sight. A character added with Add a character or accepted from a join request opens the same way (NPCs added from the list don't).
+  - Escape does one thing at a time: a drawer, then a search, then an open card, then back to the Scene view.
+  - The walkthrough's Go to the scene switches to the Scene view.
+  - The Scene view shows the last 4 rolls whole, wrapping (2 were cut short with an ellipsis).
+  - The column comes after the views in the page: at 760 px and narrower the views come first, and Tab reaches the scene before the column.
+  - Smaller: status lines stay one line (hidden NPCs, NPC ships); NPC ships are coral like other NPCs; Start here looks selected when it is; the rule and sheet drawers open below the header; the In this scene card's buttons and steppers are 44 px; "1 / 3" doesn't break; a Rules tab shows two panels side by side from 700 px.
+  - Not changed: the header wraps to two rows below 1100 px (recorded in DESIGN.md); chips and some dialog buttons are still under 44 px; Move with exactly two scenes still moves at once, as before.
 - Tested: full tier passes.
 
 ## 2026-11-26 Last items from the skeptics' verdict (Claude Opus 5.5)

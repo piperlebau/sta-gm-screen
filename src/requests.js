@@ -188,6 +188,7 @@ function reqAct(id, how) {
   if (r.cid) c.ownerCid = String(r.cid).slice(0, 64);
   state.chars.push(c);
   addLog(c.name + " joined the crew.", c.sceneId);
+  openCard = c.id;
   save();
   renderRoster();
   renderScene();

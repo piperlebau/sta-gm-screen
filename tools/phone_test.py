@@ -5,6 +5,13 @@ import asyncio, base64, json, json as _json, os, pathlib, subprocess, sys, time
 from playwright.async_api import async_playwright
 from testkit import ROOT, until, check, fails, finish, shut, fresh, add_pc, gm_and_player, Server, PC, NPC, launch, settle, close_all
 NPC1 = """(n) => { const e = Object.values(byId).find(x => x.npc && x.title === n); const c = fromNpc(e.npc, n); c.id = 'npc1'; state.chars.push(c); save(); renderRoster(); renderScene(); }"""
+
+async def tap_in(gm, sel):
+    """Tap a button on an Incoming card. With two or more waiting, cards fold to their main button: open the card first."""
+    b = '#inList ' + sel
+    if not await gm.is_visible(b): await gm.click('#inList .inItem:has(' + sel + ') .inTog')
+    await gm.click(b)
+
 async def phone_roll_done(ph):
     if await ph.evaluate("document.querySelector('#dlg').open"): await shut(ph)
 
@@ -77,7 +84,7 @@ async def table(b):
         check("new NPCs and NPC ships start hidden", await gm.evaluate("state.chars.filter(c => c.id === 'amb' || c.id === 'clk').every(c => c.hidden)"))
         card = await gm.inner_text('#roster .card[data-id="amb"]'); ship = await gm.inner_text('#roster .card[data-id="clk"]')
         check("the GM sees them marked hidden, with Reveal", "Hidden from players" in card and "Reveal to players" in card and "Hidden from players" in ship and "Reveal to players" in ship, card[:200])
-        check("hidden ones are marked in the GM's In this scene rows", "hidden" in await gm.inner_text('#roster .who[data-row="amb"]'))
+        check("hidden ones are marked in the GM's In this scene rows", "hidden" in await gm.evaluate("$('#roster .who[data-row=amb]').textContent"))
         check("an older save's NPC without the flag stays visible", await gm.evaluate("normalize({v: 1, scenes: [{id: 'q'}], chars: [{id: 'o', kind: 'minor', sceneId: 'q'}, {id: 'p', kind: 'pc', hidden: true, sceneId: 'q'}]}).chars.map(c => c.hidden).join()") == "false,false")
         page = await pl.content(); check("phones get no hidden names: turns, log, anything", "Ambusher" not in page and "Cloaked Raider" not in page and "Ambusher" not in await pl.evaluate("JSON.stringify(pub)"))
         await pl.click('[data-pa="attack"]'); check("a hidden NPC is not an attack target on the phone", "Ambusher" not in await pl.inner_text("#dlgBody")); await shut(pl)
@@ -87,7 +94,7 @@ async def table(b):
         check("the hit's notice has no hidden name either", "Someone unseen hit you" in await pl.inner_text("#pNoteBar") and "Ambusher" not in await pl.content())
         await gm.click('#roster .card[data-id="amb"] [data-c="veil"]'); await settle(900)
         check("Reveal shows the NPC on phones, the ship stays hidden", await gm.evaluate("!state.chars.find(c => c.id === 'amb').hidden") and "Ambusher Kroll" in await pl.inner_text("#pTurns") and "Cloaked Raider" not in await pl.content())
-        check("after Reveal the GM card offers Hide", "Hide from players" in await gm.inner_text('#roster .card[data-id="amb"]') and "hidden" not in await gm.inner_text('#roster .who[data-row="amb"]'))
+        check("after Reveal the GM card offers Hide", "Hide from players" in await gm.inner_text('#roster .card[data-id="amb"]') and "hidden" not in await gm.evaluate("$('#roster .who[data-row=amb]').textContent"))
         await gm.click('#roster .card[data-id="amb"] [data-c="veil"]'); await settle(900)
         check("Hide takes it off the phones again", await gm.evaluate("state.chars.find(c => c.id === 'amb').hidden") and "Ambusher" not in await pl.content())
         await gm.evaluate("state.chars = state.chars.filter(c => !['amb', 'clk'].includes(c.id)); save(); renderRoster(); renderScene();")
@@ -147,7 +154,8 @@ async def table(b):
         check("bad code is explained", "isn't a character" in await pl3.inner_text("#ldMsg"))
         await pl3.fill("#ldCode", code); await pl3.click('[data-ld="go"]'); await settle(900)
         check("loaded character waits for approval", "waiting for the GM" in await pl3.inner_text("#me") and await gm.is_visible('#inList [data-rq="ok"]'))
-        await gm.click("#needBtn"); await gm.click('#inList [data-rq="look"]'); check("approval card shows talents and role", "Bold (X)" in await gm.inner_text("#dlgBody") and "Science Officer" in await gm.inner_text("#dlgBody"))
+        await gm.click("#needBtn")
+        await tap_in(gm, '[data-rq="look"]'); check("approval card shows talents and role", "Bold (X)" in await gm.inner_text("#dlgBody") and "Science Officer" in await gm.inner_text("#dlgBody"))
         check("approval card flags a character that breaks the rules", "over the limit" in await gm.inner_text("#dlgBody") and "2 talents, not 4" in await gm.inner_text("#dlgBody"), (await gm.inner_text("#dlgBody"))[:400])
         await gm.click('#dlgBody [data-rq="ok"]'); await settle(1200)
         sv = await gm.evaluate("(() => { const c = state.chars.find(c => c.name === 'Lt. Sela Voss'); return c && {sp: c.special.map(x => x.name), un: (c.special.find(x => x.name === 'Untapped Potential') || {}).text, role: c.role, rank: c.rank, sci: c.departments.science}; })()")
@@ -173,13 +181,13 @@ async def table(b):
         check("new character waits on the player's screen", "waiting for the GM" in await pl2.inner_text("#me"))
         check("GM sees a request, nothing added yet", await gm.is_visible('#inList [data-rq="ok"]') and await gm.evaluate("!state.chars.some(c => c.name === 'Ensign Vel')"))
         check("player input is clamped", await gm.evaluate("state.requests[0].sheet.attributes.fitness") == 13)
-        await gm.click("#needBtn"); await gm.click('#inList [data-rq="ok"]'); await settle(1200)
+        await gm.click("#needBtn"); await tap_in(gm, '[data-rq="ok"]'); await settle(1200)
         me2 = await pl2.inner_text("#me"); check("approved character arrives on the player's device", "Ensign Vel" in me2 and "Astrophysics" in me2, me2[:200])
         check("approved character is in the GM roster", await gm.locator('#roster .card:has-text("Ensign Vel")').count() == 1 and not await gm.is_visible('#inList [data-rq="ok"]'))
         await pl2.click('[data-pa="edit"]'); await pl2.fill("#sName", "Lt. Vel"); await pl2.fill("#sd-science", "5"); await pl2.click('[data-sheet="edit"]'); await settle(900)
         check("player edit reaches the GM", await gm.evaluate("(state.chars.find(c => c.name === 'Lt. Vel') || {departments: {}}).departments.science") == 5)
         await pl2.click('[data-pa="switch"]'); await pl2.evaluate("sheetForm(null)"); await pl2.fill("#sName", "Reject Me"); await pl2.click('[data-sheet="new"]'); await settle(900)
-        await gm.click("#needBtn"); await gm.click('#inList [data-rq="no"]'); await settle(900)
+        await gm.click("#needBtn"); await tap_in(gm, '[data-rq="no"]'); await settle(900)
         check("declined player is told and can try again", "did not add Reject Me" in await pl2.inner_text("#pConn") and await pl2.locator('a[href="builder.html"]').count() == 1 and await gm.evaluate("!state.chars.some(c => c.name === 'Reject Me')"))
         await pl2.screenshot(path="/tmp/feature_player2.png", full_page=True)
         # campaign settings: the builder at the table picks them up; arriving characters are checked against them
@@ -301,14 +309,14 @@ async def incoming(b):
         await gm.wait_for_timeout(2200)
         check("a routine roll leaves the tray after its fade time (6 s; 1.5 s here) (it stays in the roll log)", "T'Lir: a roll" not in await gm.inner_text("#inList") and "T'Lir" in await gm.evaluate("state.log.map(x => x.text).join(' ')"))
         await shut(ph); await phone_roll("4 6")
-        await gm.click('#inList [data-ib="keep"]'); await gm.wait_for_timeout(2200)
+        await tap_in(gm, '[data-ib="keep"]'); await gm.wait_for_timeout(2200)
         check("Keep holds a routine roll", "T'Lir: a roll" in await gm.inner_text("#inList"))
-        await gm.click('#inList [data-ib="gone"]')
+        await tap_in(gm, '[data-ib="gone"]')
         await shut(ph); await phone_roll("20 5")
         check("a complication needs the GM: counter beside Roll, item stays", await gm.is_visible("#needBtn") and await gm.inner_text("#needN") == "1" and "a complication" in await gm.inner_text("#inList"))
         await gm.wait_for_timeout(2200)
         check("it doesn't fade", "a complication" in await gm.inner_text("#inList"))
-        await gm.click('#inList [data-ib="trait"]'); await gm.fill("#ctName", "Jammed tricorder"); await gm.click('[data-ct="add"]')
+        await tap_in(gm, '[data-ib="trait"]'); await gm.fill("#ctName", "Jammed tricorder"); await gm.click('[data-ct="add"]')
         check("Add a trait puts it in the scene and settles the item", await gm.evaluate("cur().traits.some(t => t.name === 'Jammed tricorder')") and not await gm.is_visible("#needBtn"))
         await shut(ph); await phone_roll("19 20")
         t0 = await gm.evaluate("state.threat"); await ph.click('[data-r="comp"]'); await settle(900)
@@ -319,7 +327,7 @@ async def incoming(b):
         check("a hit to resolve needs the GM", await gm.inner_text("#needN") == "1" and "Hit to resolve" in await gm.inner_text("#inList"))
         await gm.click("#needBtn"); focused = await gm.evaluate("document.activeElement && document.activeElement.dataset.ph")
         check("the counter takes you to the first item that needs you", focused == "go", focused)
-        await gm.click('#inList [data-ph="go"]')
+        await tap_in(gm, '[data-ph="go"]')
         check("Resolve hit opens the hit dialog", await gm.evaluate("document.querySelector('#dlg').open") and await gm.input_value("#hSev") == "3"); await gm.click("#dlgCancel")
         check("no page errors (D1)", not errs, errs[:2])
 
@@ -349,7 +357,7 @@ async def phone(b):
         check("challenge: 1 Determination and the value is crossed out (p. 263)", c["det"] == 2 and "Logic first" in c["challenged"], [c["det"], c.get("challenged")])
         check("the GM sees it in Incoming with Undo", "challenged a value" in await gm.inner_text("#inList") and await gm.is_visible('#inList [data-spu="undo"]'))
         check("phone: the challenged value can't be tapped", await ph.locator('[data-useval="Logic first"]').count() == 0 and "challenged" in await ph.inner_text("#me"))
-        await gm.click('#inList [data-spu="undo"]'); await settle(600)
+        await tap_in(gm, '[data-spu="undo"]'); await settle(600)
         c = await gm.evaluate("state.chars.find(c => c.id === 'pc1')")
         check("Undo puts it back", c["det"] == 1 and "Logic first" not in (c.get("challenged") or []), [c["det"], c.get("challenged")])
         await settle(600); await ph.click('[data-useval="Directive: Recover the logs"]'); await ph.click('[data-vu="comply"]'); await settle(900)

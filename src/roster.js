@@ -124,18 +124,12 @@ const cardOpen = c => !!window.STA_OPEN_ALL || openCard === c.id;
 function whoLine(c) {
   const bar = (v, max) => html`<span class="whoBar" aria-hidden="true"><i style="width:${String(max ? Math.round((100 * v) / max) : 0)}%"></i></span>`;
   if (c.defeated) return isShip(c) ? "Destroyed" : "Defeated";
-  let s = isDying(c)
-    ? html`<span>Dying</span>`
-    : usesStress(c)
-      ? html`${raw(bar(c.stress, c.stressMax))}<span>Stress ${c.stress} of ${c.stressMax}</span>`
-      : isShip(c)
-        ? html`${raw(bar(c.shields, c.shieldsMax))}<span>Shields ${c.shields} of ${c.shieldsMax}${c.side === "gm" ? ", turns " + (c.turns || 0) + " of " + c.scale : ""}</span>`
-        : usesThreat(c)
-          ? html`<span>${KIND[c.kind]}, Personal Threat ${c.pthreat}</span>`
-          : c.kind === "minor"
-            ? html`<span>Minor: any Injury defeats it</span>`
-            : html`<span>${KIND[c.kind]}</span>`;
-  return s + (c.hidden ? html`<span>, hidden</span>` : "");
+  const hid = c.hidden ? ", hidden" : "";
+  if (isDying(c)) return html`<span>Dying${hid}</span>`;
+  if (usesStress(c)) return html`${raw(bar(c.stress, c.stressMax))}<span>Stress ${c.stress} of ${c.stressMax}${hid}</span>`;
+  if (isShip(c))
+    return html`${raw(bar(c.shields, c.shieldsMax))}<span>Shields ${c.shields} of ${c.shieldsMax}${c.side === "gm" ? ", turns " + (c.turns || 0) + " of " + c.scale : ""}${hid}</span>`;
+  return html`<span>${usesThreat(c) ? KIND[c.kind] + ", Personal Threat " + c.pthreat : c.kind === "minor" ? "Minor: any Injury defeats it" : KIND[c.kind]}${hid}</span>`;
 }
 function renderRoster() {
   const here = state.chars.filter(c => c.sceneId === cur().id),
@@ -145,7 +139,7 @@ function renderRoster() {
     nextSide = i ? (i.side === "crew" ? "npc" : "crew") : "", // after a turn, the other side goes next (Core p. 260)
     shown = new Set();
   const rows = order.map(c => {
-    const side = isShip(c) ? "ship" : isCrew(c) ? "crew" : "npc",
+    const side = isShip(c) && c.side !== "gm" ? "ship" : isCrew(c) ? "crew" : "npc",
       turns = !c.defeated && !(isShip(c) && c.side !== "gm"),
       tside = isCrew(c) || (isShip(c) && c.side !== "gm") ? "crew" : "npc",
       word = c.acted ? "Acted" : tside === nextSide ? "Next" : "Ready",
@@ -178,13 +172,19 @@ function renderRoster() {
   $("#roundN").textContent = "Round " + cur().round;
   renderTabs();
 }
+// open a character's card and bring its row to the top of the roster (the row stays there while the card scrolls)
+function showCard(id, open) {
+  if (open !== undefined) openCard = open ? id : "";
+  renderRoster();
+  const r = document.querySelector('#roster [data-x="' + CSS.escape(id) + '"]'),
+    box = $("#roster");
+  if (!r) return;
+  if (openCard === id) box.scrollTop += r.closest(".who").getBoundingClientRect().top - box.getBoundingClientRect().top;
+  r.focus({preventScroll: true});
+}
 $("#roster").addEventListener("click", ev => {
   const x = ev.target.closest("[data-x]");
-  if (!x) return;
-  openCard = openCard === x.dataset.x ? "" : x.dataset.x;
-  renderRoster();
-  const r = document.querySelector('#roster [data-x="' + CSS.escape(x.dataset.x) + '"]');
-  if (r) r.focus();
+  if (x) showCard(x.dataset.x, openCard !== x.dataset.x);
 });
 ["#roster"].forEach(sel =>
   $(sel).addEventListener("click", ev => {
@@ -248,6 +248,9 @@ $("#roster").addEventListener("click", ev => {
     else if (a.startsWith("drop")) c.dropped = list(c.dropped).filter((w, i) => i !== +a.slice(4));
     save();
     renderRoster();
+    // keep the keyboard where it was: the same button on the redrawn card, else the character's name
+    const again = document.querySelector('#roster .card[data-id="' + CSS.escape(c.id) + '"] [data-c="' + CSS.escape(a) + '"]') || document.querySelector('#roster [data-x="' + CSS.escape(c.id) + '"]');
+    if (again) again.focus({preventScroll: true});
   })
 );
 // Fatigued (Core p. 278): the player picks the attribute that is shut down while Fatigued
@@ -656,7 +659,8 @@ function editChar(c, kind) {
       t.notes = $("#eNotes").value.trim();
       if (!c) {
         state.chars.push(t);
-        openCard = t.id; // a new character opens in In this scene, ready to use
+        openCard = t.id; // a new character opens in In this scene, ready to use (shown once the dialog closes)
+        setTimeout(() => showCard(t.id), 0);
       }
       save();
       renderRoster();
@@ -823,8 +827,10 @@ $("#traits").addEventListener("click", ev => {
         else if (isCrew(c)) crewActed(c);
         else c.acted = true;
       }
+      turnInit(c);
       save();
       renderRoster();
+      renderInit();
     }
   })
 );

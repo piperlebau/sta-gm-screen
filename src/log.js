@@ -23,7 +23,7 @@ function renderLog() {
   if (!el) return;
   const mine = state.log
     .filter(x => x.sceneId === cur().id)
-    .slice(-2)
+    .slice(-4)
     .reverse();
   el.innerHTML = html`${mine.length ? mine.map(x => html`<span class="logItem">${x.text}</span>`) : html`<span class="sub">No rolls yet in this scene.</span>`}${state.log.length ? html`<button class="lnk" id="logAll">All rolls</button>` : ""}`;
 }

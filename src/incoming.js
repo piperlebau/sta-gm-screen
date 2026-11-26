@@ -105,7 +105,8 @@ function renderIncoming() {
   };
   const needs = items.filter(x => x.need),
     rest = items.filter(x => !x.need);
-  const crowded = items.length > 2,
+  // the GM's column has room for two whole cards only beside the roster: from two, each folds to its title and main button
+  const crowded = items.length > 1,
     jiOpen = inOpen.has("__justin");
   box.classList.toggle("compact", crowded);
   box.innerHTML = items.length

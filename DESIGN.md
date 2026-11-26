@@ -26,11 +26,14 @@ Every screen follows these. `tools/design_test.py` checks the ones marked [check
 
 ## Layout (fresh layout, approved 2026-11-26: canvas "GM screen at 1280×670: fresh layout")
 
-- One header row: search, Momentum, Threat, Roll, Undo, and the "need you" count when something waits.
+- One header row at 1280 px and wider: search, Momentum, Threat, Roll, Undo, and the "need you" count when something
+  waits. Below 1100 px it may wrap to two rows.
 - The rail picks one main view: Scene, Rules (sections as tabs; NPCs has its own rail item), Notes, Start here (while
   the walkthrough has steps left). Then Help and Real dice as switches, Join code, Campaign (the campaign file is inside).
 - "In this scene" is always on the right: round and Next round, the Keep the initiative prompt, Incoming, then one row
-  per character with its turn word. Tapping a name opens that character's card under it, one at a time.
+  per character with its turn word. Tapping a name opens that character's card under it, one at a time. Requests
+  keep at most a third of the column and scroll inside it, so character rows always show; from two requests each card
+  folds to its title and main button.
 - Help never adds a row to the board; it adds lines inside dialogs and cards.
 
 ## Look

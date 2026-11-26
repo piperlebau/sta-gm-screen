@@ -202,6 +202,7 @@ dialog .trkBtns{margin-top:14px}
 .turn.hid{border-style:dashed}.turn .hidTag{color:var(--dim);font-size:.85em}.card.hid{outline:2px dashed var(--dim);outline-offset:-2px}.chip.hidChip{background:transparent;border:1px dashed var(--dim);color:var(--ink)}
 #logRow{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;font-size:14px}
 .logItem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.player) #scene .logItem{white-space:normal;overflow:visible;padding:4px 0;border-bottom:1px solid #1E2638}
 #logRow .lnk{align-self:flex-start;min-height:32px;padding:0;font-size:13px}
 .logList{padding-left:18px}.logList li{margin:0 0 10px}
 #sceneTabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -487,8 +488,8 @@ body:not(.player) #sessClock{background:#5E6E99}
 /* Prep's rules strip shows whole panels: two or three share the width instead of a fixed 400 px that cut the last one
    mid-word (independent review) */
 body:not(.player) #cols:not(.npcs):not(.list){container-type:inline-size}
-@container (max-width:799px){body:not(.player) #cols .panel{flex-basis:100cqw}}
-@container (min-width:800px) and (max-width:1219px){body:not(.player) #cols .panel{flex-basis:calc((100cqw - 12px) / 2)}}
+@container (max-width:699px){body:not(.player) #cols .panel{flex-basis:100cqw}}
+@container (min-width:700px) and (max-width:1219px){body:not(.player) #cols .panel{flex-basis:calc((100cqw - 12px) / 2)}}
 @container (min-width:1220px){body:not(.player) #cols .panel{flex-basis:calc((100cqw - 24px) / 3)}}
 /* Incoming: the kind is a word above the title, not a coloured block down the side */
 body:not(.player) .inItem{display:block;border-radius:0 16px 16px 0;background:#141414}
@@ -516,7 +517,7 @@ body:not(.player) #sessClock{padding:4px 10px 5px}body:not(.player) #sessClock b
 body:not(.player) .nav,body:not(.player) .util{height:auto;min-height:44px;padding:4px 10px;font-size:16px;display:flex;align-items:center;justify-content:flex-end;text-align:right;line-height:1.05}
 body:not(.player) .nav[data-s]:not([data-s=npcs]):not([data-s=__board]):not([data-s=__rules]):not([data-s=__notes]):not([data-s=__start]),body:not(.player) .rosterBtn,body:not(.player) #bookSetup{display:none}
 body:not(.player) .nav[aria-current=page]{background:var(--ink)}
-body:not(.player) .nav.startNav{background:var(--apricot)}body:not(.player) .nav.startNav[hidden]{display:none}
+body:not(.player) .nav.startNav{background:var(--apricot)}body:not(.player) .nav.startNav[aria-current=page]{background:var(--ink)}body:not(.player) .nav.startNav[hidden]{display:none}
 body:not(.player) .railTog{flex-direction:column;align-items:flex-end;justify-content:center;background:#1D2740;color:var(--ink)}
 body:not(.player) .railTog small{font:500 11px 'Public Sans',sans-serif;letter-spacing:0;text-transform:none;color:var(--dim)}
 body:not(.player) .railTog[aria-pressed=true]{background:var(--lilac);color:#000}body:not(.player) .railTog[aria-pressed=true] small{color:#000}
@@ -532,6 +533,10 @@ body:not(.player) #rollBtn{order:2;height:44px;padding:0 26px}
 body:not(.player) #undoBtn{order:3}body:not(.player) #askBtn{order:4}
 body:not(.player) #top .grow{order:5}body:not(.player) #needBtn{order:6}
 body:not(.player) #poolMean{display:none!important}
+/* the rule and sheet drawers open below the header row */
+@media (min-width:761px){body:not(.player) #detail,body:not(.player) #pdfPane{top:92px}}
+/* touch: the In this scene card's buttons and steppers are 44 px (the owner's screen is a touch screen) */
+#side .cardBtns .btn{height:44px}#roster .stp .sm{min-width:44px;height:44px}.stp b{white-space:nowrap}
 /* views share the left column; one shows at a time */
 body:not(.player) #content,body:not(.player) .view{grid-column:1;grid-row:2;min-width:0;min-height:0}
 body:not(.player) #content[hidden],body:not(.player) .view[hidden]{display:none!important}
@@ -572,7 +577,7 @@ body:not(.player) .sblock{display:flex;flex-direction:column;gap:8px;min-width:0
 body:not(.player) .sblock>.btn{align-self:flex-start}
 body:not(.player) #tracks{flex-direction:column;overflow:visible}
 body:not(.player) #tracks .trk{flex:none}
-body:not(.player) #dirs{display:flex;flex-wrap:wrap;gap:6px}
+body:not(.player) #dirs{display:flex;flex-wrap:wrap;gap:6px}body:not(.player) #dirHint[hidden]{display:none!important}
 body:not(.player) #dirForm{display:flex;gap:6px}body:not(.player) #dirForm input{flex:1;min-width:0}
 body:not(.player) #noteScene2,body:not(.player) .notesCol textarea{min-height:96px;resize:vertical;border-radius:0 14px 14px 0;border:1px solid var(--line);background:#141414;color:var(--ink);padding:8px 12px;font:inherit}
 /* Notes view and Start here */
@@ -582,8 +587,13 @@ body:not(.player) .notesCol{display:flex;flex-direction:column;gap:6px;min-heigh
 body:not(.player) .notesCol textarea{flex:1;min-height:240px}
 body:not(.player) #startView #walk{margin:0;max-width:720px}
 /* In this scene */
-body:not(.player) #side{grid-column:2;grid-row:2;display:flex!important;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px;scrollbar-color:var(--line) transparent}
+body:not(.player) #side{grid-column:2;grid-row:2;display:flex!important;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
 body:not(.player) #side>*{flex:none}
+/* requests keep at most a third of the height, scrolling inside; the roster takes the rest and scrolls on its own, so rows always show */
+body:not(.player) #side #incoming{max-height:32vh;overflow-y:auto;scrollbar-color:var(--line) transparent}
+body:not(.player) #roster{flex:1 1 auto;min-height:120px;overflow-y:auto;overflow-x:hidden;padding-right:2px;scrollbar-color:var(--line) transparent}
+/* an open card's row stays in sight while its card scrolls */
+#roster .who.open{position:sticky;top:0;z-index:1;background:var(--bg)}
 body:not(.player) #roundRow{display:flex;gap:6px}
 body:not(.player) #initRow:not([hidden]){display:block}
 body:not(.player) #initBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
@@ -592,11 +602,11 @@ body:not(.player) #side [hidden]{display:none!important}
 /* requests in the column: no panel heading (the header's "need you" count jumps here); To handle cards tinted apricot */
 body:not(.player) #side #incoming{background:transparent;border-radius:0}
 body:not(.player) #side #incoming>.strip{display:none}
-body:not(.player) #side #inList{padding:0}
+body:not(.player) #side #inList{padding:0}body:not(.player) #side #inList>*{flex:none}
 body:not(.player) #side .inItem.need{background:#2B2216}
 body:not(.player) #side .btn{font-size:15px;padding:0 12px}
 body:not(.player) #initBar>span{flex:1 1 100%}
-body:not(.player) #addChar{align-self:flex-start}
+
 #roster .who{display:grid;grid-template-columns:6px minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid #1E2638}
 #roster .who::before{content:"";align-self:stretch;border-radius:3px;background:var(--lilac)}
 #roster .who.npc::before{background:var(--coral)}#roster .who.ship::before{background:var(--sky)}
@@ -604,7 +614,7 @@ body:not(.player) #addChar{align-self:flex-start}
 .whoName{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:44px;justify-content:center;border:0;background:none;padding:2px 0;text-align:left;min-width:0}
 .whoName b{font:600 18px/1.05 var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--lilac);overflow-wrap:anywhere}
 .who.npc .whoName b{color:var(--coral)}.who.ship .whoName b{color:var(--sky)}
-.whoLine{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.whoLine{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}.whoLine>span:last-child{min-width:0}
 .whoBar{flex:none;width:80px;height:6px;background:#253150;overflow:hidden}.whoBar i{display:block;height:100%;background:var(--sky)}
 .who .turn{min-width:72px;height:44px;border:0;border-radius:22px;padding:0 12px;background:#2A3552;color:var(--ink);font:600 14px var(--head);letter-spacing:.06em;text-transform:uppercase}
 .who .turn.done{background:#141414;color:#7D879C;text-decoration:none}
@@ -620,7 +630,8 @@ body:not(.player) #addChar{align-self:flex-start}
  body:not(.player) #main{display:flex;flex-direction:column;padding:0;overflow:visible}
  body:not(.player) #top{flex-wrap:wrap}
  body:not(.player) #sceneGrid,body:not(.player) .notesGrid{grid-template-columns:minmax(0,1fr)}
- body:not(.player) #side,body:not(.player) #scene,body:not(.player) #content{overflow:visible}
+ body:not(.player) #side,body:not(.player) #scene,body:not(.player) #content,body:not(.player) #roster,body:not(.player) #side #incoming{overflow:visible;max-height:none}
+ body:not(.player) #roster .who.open{position:static}
 }
 </style>
 </head>
@@ -650,12 +661,11 @@ body:not(.player) #addChar{align-self:flex-start}
 <div id="content" tabindex="-1"><div id="drawerHead" role="group" aria-label="Rules sections"></div><div id="cols"></div></div>
 <!--SIDE--><div id="side" aria-labelledby="sideHead">
 <h2 class="fbar" id="sideHead"><span>In this scene</span><span class="fbarTag" id="roundN"></span></h2>
-<div id="roundRow"><button class="btn" id="nextRound">Next round</button></div>
+<div id="roundRow"><button class="btn" id="nextRound">Next round</button><button class="btn" id="addChar">Add a character</button></div>
 <div id="initRow" hidden><div id="initBar"></div></div>
 <section class="panel" id="incoming" hidden aria-labelledby="inHead"><h2 class="strip c3" id="inHead"><span>Incoming</span><span class="inCount" id="inCount" hidden></span></h2>
 <div class="pbody" id="inList"></div><p class="sr" id="inLive" aria-live="polite"></p></section>
 <div id="roster"></div>
-<button class="btn" id="addChar">Add a character</button>
 </div><!--/SIDE-->
 </div>
 <!--BAR--><!--/BAR-->
