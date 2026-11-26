@@ -581,6 +581,12 @@ body:not(.player){--coral:#E58A7B}
 body:not(.player) .srow .rl,body:not(.player) .srow:nth-child(3n+2) .rl,body:not(.player) .srow:nth-child(3n) .rl{background:#8E9AC0}
 body:not(.player) #threatN{color:var(--coral)}
 body:not(.player) #sessClock{background:#5E6E99}
+/* Prep's rules strip shows whole panels: two or three share the width instead of a fixed 400 px that cut the last one
+   mid-word (independent review) */
+body:not(.player) #cols:not(.npcs):not(.list){container-type:inline-size}
+@container (max-width:799px){body:not(.player) #cols .panel{flex-basis:100cqw}}
+@container (min-width:800px) and (max-width:1219px){body:not(.player) #cols .panel{flex-basis:calc((100cqw - 12px) / 2)}}
+@container (min-width:1220px){body:not(.player) #cols .panel{flex-basis:calc((100cqw - 24px) / 3)}}
 /* Play board: section names sit in full-width frame bars above their content (mockup "GM Play board, fuller LCARS") */
 body.play:not(.player) #board .srow{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;height:auto;max-height:none}
 body.play:not(.player) #board .srow .rl{width:auto;align-self:stretch;min-height:26px;padding:0 12px;border-radius:13px 0 0 13px;font-size:15px}

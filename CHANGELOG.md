@@ -6,6 +6,7 @@ Format:
 ## 2026-11-26 GM board: frame bars and 1024 wide (Claude Opus 5.5)
 - Play board: every section name (Turns, Next turn, Rolls, Tracks, Directives) sits in a full-width frame bar above its content, as in the approved mockup. The Rolls section no longer wraps into two columns.
 - 1024 to 1100 px wide: the roster takes the wide column with Turns and Incoming stacked beside it, so character cards are in sight without scrolling (they started at y=1040 before); the top bar stays on one row.
+- Prep's rules strip shows whole panels: three, two or one share its width (a container query), instead of fixed 400 px panels that cut the last one mid-word.
 - Tested: full tier passes; screenshots at 1366x768, 1280x720, 1024x768.
 
 ## 2026-11-25 Fixes from the independent review (Claude Opus 5.5)
