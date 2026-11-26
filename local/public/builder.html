@@ -1395,7 +1395,7 @@ const VIEWS = {
             "species.id",
             {id: s.id, name: s.name, summary: s.summary},
             s.id === d.species.id,
-            html`<span class="sub">${s.attributes} · ${s.book === "core" ? "Core" : "Species Sourcebook"}<\/span>
+            html`<span class="sub">${s.attributes}, ${s.book === "core" ? "Core" : "Species Sourcebook"}<\/span>
             ${s.era !== "tng" && s.seen && s.seen.length ? html`<span class="sub eraTag">Seen in ${s.seen.join(", ")}<\/span>` : ""}`
           )
         ).replace("<button ", html`<button data-era="${raw(s.era)}"${hide ? " hidden" : ""} `) + (s.id === d.species.id ? panel : "")
@@ -2690,7 +2690,7 @@ function recordHtml(r) {
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600&family=Public+Sans:wght@400;500;600;700&display=swap">
     <style>@page{size:letter;margin:.45in}*{box-sizing:border-box}body{margin:0;color:#14233F;font:10px/1.35 "Public Sans",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font:600 30px/1 Antonio,"Arial Narrow",sans-serif;margin:0}h2{font:600 13px/1 Antonio,"Arial Narrow",sans-serif;letter-spacing:.04em;margin:0 0 6px;padding:4px 8px;border-radius:0 10px 10px 0;color:#14233F}.a{background:#F2A65A}.s{background:#7FC4EA}.l{background:#B9A5E8}.wrap{max-width:7.6in;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14233F;padding-bottom:6px;margin-bottom:10px}.sub{color:#4B5A77;font-size:9px}.grid{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:2fr 1fr 1.4fr 1.4fr}.f{border:1px solid #9AA6BD;border-radius:6px;padding:4px 7px;min-height:34px}.f span{display:block;font:600 8px/1.2 "Public Sans",Arial;letter-spacing:.06em;color:#4B5A77;text-transform:uppercase}.f p{margin:2px 0 0;font-size:11px;font-weight:600}.sec{margin-top:10px}.st{display:flex;justify-content:space-between;align-items:center;border:1px solid #9AA6BD;border-radius:6px;padding:5px 9px}.st span{font-weight:600}.st b{font:600 22px/1 Antonio,"Arial Narrow",sans-serif}.track{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.track i{width:15px;height:15px;border:1.5px solid #14233F;border-radius:3px;display:inline-block}ul{margin:2px 0 0;padding-left:15px}li{margin:1px 0}.tal b{display:block;font-size:10.5px}.tal p{margin:0 0 5px}.lp p{margin:0 0 4px}.lp b{font-weight:700}.foot{margin-top:10px;color:#4B5A77;font-size:8px}@media screen{body{background:#E8ECF4;padding:16px}.wrap{background:#fff;padding:.45in;box-shadow:0 2px 12px rgba(0,0,0,.2)}}<\/style>
     <\/head><body><div class="wrap"><div class="top"><div><div class="sub">Star Trek Adventures 2e: character record<\/div><h1>${ch.name}<\/h1>
-    <\/div><div class="sub" style="text-align:right">${[ch.pronouns, ch.species].filter(Boolean).join(" · ")}<\/div><\/div>
+    <\/div><div class="sub" style="text-align:right">${[ch.pronouns, ch.species].filter(Boolean).join(", ")}<\/div><\/div>
     <div class="grid g4">${L("Rank", ch.rank)}${L("Pronouns", ch.pronouns)}${L("Role", ch.role)}${L("Assignment", "")}<\/div>
     <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">${L("Species and traits", S.line.species)}${L("Reputation", "")}
     <\/div><div class="grid g2 sec"><div><h2 class="a">Attributes<\/h2><div class="grid g3">${A.map(k => stat(k, r.at[k], ""))}<\/div><\/div>

@@ -38,7 +38,7 @@ function attackDlg(c) {
       <option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option>
       <option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option>
       <option value="Area">Yes, Area: severity 1 less, and it can hit others nearby</option></select></div><label class="chk">
-      <input id="kO" type="checkbox"> Opposed: the target is aware and defending in melee, or is in cover</label><div id="kOpp" hidden>
+      <input id="kO" type="checkbox"> Opposed<span class="hint">: the target is aware and defending in melee, or is in cover</span></label><div id="kOpp" hidden>
       <label for="kDF">Target's focus for the defence</label><select id="kDF"></select><div class="two">
       <span>${field("kOS", "Target\'s successes (this becomes the Difficulty)", 1, 0, 9)}</span><span><label>&nbsp;</label>
       <button type="button" class="btn" data-k="defroll" style="width:100%">Roll for the target</button></span></div>
@@ -207,7 +207,7 @@ function attackBox(ok, mom, fail) {
     ${dis.length && mom ? html`<label for="kDis">Disarm: they drop a weapon within Reach</label><select id="kDis"><option value="">No</option>${dis.map((d, i) => html`<option value="${i}">${d.name} for ${d.cost} Momentum</option>`)}</select>` : ""}
     <p class="sub" id="kLeft"></p>${
       roll.setup && roll.setup.side === "gm"
-        ? html`<label class="chk"><input id="kToT" type="checkbox" checked> Add the Momentum left over to Threat when the hit is applied (an NPC can't save Momentum)</label>`
+        ? html`<label class="chk"><input id="kToT" type="checkbox" checked> Leftover Momentum goes to Threat<span class="hint"> when the hit is applied (an NPC can't save Momentum)</span></label>`
         : ""
     }
     <div class="trkBtns"><button type="button" class="btn pri" data-r="applyhit">Apply the hit to ${T.name}</button></div>
