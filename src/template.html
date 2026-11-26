@@ -581,6 +581,9 @@ body:not(.player){--coral:#E58A7B}
 body:not(.player) .srow .rl,body:not(.player) .srow:nth-child(3n+2) .rl,body:not(.player) .srow:nth-child(3n) .rl{background:#8E9AC0}
 body:not(.player) #threatN{color:var(--coral)}
 body:not(.player) #sessClock{background:#5E6E99}
+/* Play board: section names sit in full-width frame bars above their content (mockup "GM Play board, fuller LCARS") */
+body.play:not(.player) #board .srow{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;height:auto;max-height:none}
+body.play:not(.player) #board .srow .rl{width:auto;align-self:stretch;min-height:26px;padding:0 12px;border-radius:13px 0 0 13px;font-size:15px}
 /* turns: a row with a coloured cap and the state in words (Ready, Next, Acted) */
 body:not(.player) .turn{position:relative;border:0;border-radius:22px 0 0 22px;background:#141414;color:var(--ink);padding-left:30px;text-decoration:none}
 body:not(.player) .turn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;border-radius:22px 0 0 22px;background:var(--lilac)}
@@ -608,7 +611,11 @@ body.play:not(.player) #roster2 .cardTop .sub{display:block;color:var(--dim);fon
    (independent review: at 1366x768 the main button started 40 to 300 px below the visible part) */
 body:not(.player) #dlg{width:min(760px,calc(100% - 24px))}
 /* 1024 wide: a narrower search keeps the top bar on one row (independent review: Ask wrapped to a second row) */
-@media (max-width:1100px) and (min-width:761px){body:not(.player) #top #q{flex:1 1 160px;min-width:140px;width:auto}}
+@media (max-width:1100px) and (min-width:761px){body:not(.player) #top #q{flex:1 1 160px;min-width:140px;width:auto}
+ /* the roster takes the wide column; Turns and Incoming stack beside it (independent review: at 1024x768 no card was in sight) */
+ body.play:not(.player) #board{grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"mid left" "mid right"}
+ body.play:not(.player) #bLeft{max-height:40vh;overflow:auto}
+}
 }
 body:not(.player) #dlgBody{max-height:calc(100vh - 170px)}
 body:not(.player) #dlgBody .trkBtns:has(> .btn.pri){position:sticky;bottom:0;z-index:2;margin-top:10px;padding:8px 0 4px;background:#0F1626;box-shadow:0 -10px 12px -6px #0F1626}

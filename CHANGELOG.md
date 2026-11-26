@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-26 GM board: frame bars and 1024 wide (Claude Opus 5.5)
+- Play board: every section name (Turns, Next turn, Rolls, Tracks, Directives) sits in a full-width frame bar above its content, as in the approved mockup. The Rolls section no longer wraps into two columns.
+- 1024 to 1100 px wide: the roster takes the wide column with Turns and Incoming stacked beside it, so character cards are in sight without scrolling (they started at y=1040 before); the top bar stays on one row.
+- Tested: full tier passes; screenshots at 1366x768, 1280x720, 1024x768.
+
 ## 2026-11-25 Fixes from the independent review (Claude Opus 5.5)
 An independent reviewer checked the phone, GM screen and builder against the spec and found 15 confirmed gaps; the design check had missed most of them. Fixed:
 - GM dialogs are wider (760 px) and taller, and the main button is pinned at the bottom of the scrolling body (it started 40 to 300 px below the fold at 1366x768). Ask to roll's phone preview rides in the pinned row; Difficulty sits at the top beside the quick picks. Phone dialogs pin their main button the same way (Edit my character).
