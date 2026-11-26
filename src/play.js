@@ -1,123 +1,69 @@
-// ---- Prep/Play mode, Help, Real dice, Directives, values, keeping the initiative, player spends
-// Prep and Play (DESIGN.md decision 2) and Help are per device. Real dice is shared with the phones: it is kept in
-// state.guide, the old Guide flag, so saved campaigns carry over. With it on, rolls are typed in from physical dice;
-// a roll screen always keeps its Roll button (decision 3). Help shows the hints and the step-by-step instructions.
-let playMode = false,
-  gmHelp = true;
+// ---- Views, Help, Real dice, Directives, values, keeping the initiative, player spends
+// Fresh layout (2026-11-26, approved canvas "GM screen at 1280×670: fresh layout"): one main view at a time, picked on
+// the rail: Scene, Rules (NPCs is the Rules view on its NPC section), Notes and Start here. "In this scene" stays on
+// the right in every view. The Prep/Play switch is gone. Help is per device. Real dice is shared with the phones: it is
+// kept in state.guide, the old Guide flag, so saved campaigns carry over. With it on, rolls are typed in from physical
+// dice; a roll screen always keeps its Roll button (decision 3). Help shows the hints and the step-by-step instructions.
+let gmHelp = true;
 try {
-  playMode = localStorage.getItem("sta.mode") === "play";
   const h = localStorage.getItem("sta.gmHelp");
   gmHelp = h ? h === "1" : true;
 } catch (e) {}
-const MODES = {
-  prep: ["Prep", "Rules, NPCs and scenes, with room to read"],
-  play: ["Play", "The scene board"]
-};
-const modeNow = () => (playMode ? "play" : "prep");
 const realDice = () => !!state.guide;
+const VIEWS = {scene: "#scene", rules: "#content", notes: "#notesView", start: "#startView"};
+let view = "scene";
+function setView(v) {
+  view = VIEWS[v] ? v : "scene";
+  for (const [k, sel] of Object.entries(VIEWS)) $(sel).hidden = k !== view;
+  document.body.classList.toggle("rulesOpen", view === "rules");
+  if (view === "rules") rulesTabs();
+  railMark();
+}
+// the rail shows where you are; the rules sections are tabs along the top of the Rules view
+function railMark() {
+  document.querySelectorAll("#rail .nav").forEach(b => {
+    const s = b.dataset.s,
+      npcs = !tokens.length && section === "npcs",
+      on =
+        s === "__board" ? view === "scene" : s === "__notes" ? view === "notes" : s === "__start" ? view === "start" : s === "npcs" ? view === "rules" && npcs : s === "__rules" ? view === "rules" && !npcs : false;
+    b.setAttribute("aria-current", on ? "page" : "false");
+  });
+}
+function rulesTabs() {
+  $("#drawerHead").innerHTML =
+    !tokens.length && section === "npcs"
+      ? ""
+      : html`${SECTIONS.filter(([s]) => s !== "npcs").map(([s, label]) => html`<button type="button" class="btn" role="tab" data-ds="${s}" aria-selected="${String(!tokens.length && s === section)}" aria-pressed="${String(!tokens.length && s === section)}">${label}</button>`)}`;
+}
+// older callers open and close the "drawer": that is now the Rules view
+const rulesDrawer = open => setView(open ? "rules" : "scene");
 {
-  const g = document.createElement("div");
-  g.id = "modeSeg";
-  g.className = "seg";
-  g.setAttribute("role", "group");
-  g.setAttribute("aria-label", "Mode");
-  g.innerHTML = html`<button type="button" class="segB tog" data-tog="help" aria-pressed="false" title="Hints and step-by-step instructions">Help</button><button type="button" class="segB tog" data-tog="dice" aria-pressed="false" title="Everyone rolls physical dice and types them in; phones too">Real dice</button>${Object.keys(MODES).map(
-    m => html`<button type="button" class="segB" data-mode="${m}" title="${MODES[m][1]}">${MODES[m][0]}</button>`
-  )}`;
-  $("#q").after(g);
-  g.onclick = ev => {
-    const t = ev.target.closest("[data-tog]");
-    if (t) {
-      if (t.dataset.tog === "help") {
-        gmHelp = !gmHelp;
-        try {
-          localStorage.setItem("sta.gmHelp", gmHelp ? "1" : "0");
-        } catch (e) {}
-      } else {
-        state.guide = !state.guide;
-        addLog(state.guide ? "Real dice on: everyone types in what they roll." : "Real dice off: the screen rolls.", cur().id);
-        save();
-      }
-      return applyMode();
-    }
-    const b = ev.target.closest("[data-mode]");
-    if (!b || b.dataset.mode === modeNow()) return;
-    playMode = b.dataset.mode === "play";
-    try {
-      localStorage.setItem("sta.mode", playMode ? "play" : "prep");
-    } catch (e) {}
-    applyMode();
-    if (playMode) $("#scene").scrollIntoView({block: "start"});
+  const r = render;
+  render = function () {
+    r();
+    if (view === "rules") rulesTabs();
+    railMark();
   };
 }
 function applyMode() {
-  const m = modeNow();
-  document.body.classList.toggle("play", m === "play");
   document.body.classList.toggle("help", gmHelp);
   document.body.classList.toggle("realdice", realDice());
-  document.querySelectorAll("#modeSeg [data-tog]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tog === "help" ? gmHelp : realDice())));
-  if (m !== "play") document.body.classList.remove("rulesOpen");
-  boardLayout(m === "play");
+  document.querySelectorAll("#rail [data-tog]").forEach(b => {
+    const on = b.dataset.tog === "help" ? gmHelp : realDice();
+    b.setAttribute("aria-pressed", String(on));
+    b.querySelector("small").textContent = on ? "On" : "Off";
+  });
   renderIncoming();
   renderWalk();
-  // in Prep the same block jumps down to the scene
-  if ($("#rail .boardNav")) $("#rail .boardNav").textContent = m === "play" ? "Scene board" : "Scene";
-  document.querySelectorAll("#modeSeg [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
-  if (m === "play" && state.collapsed) {
-    state.collapsed = false;
-    save();
-    renderScene();
-  }
-  fitMid();
-}
-// ---- Play mode board (D2). The scene's own parts move into three columns while Play is on and go back after, so every
-// handler keeps working: the traits join the scene bar; Turns and notes on the left; the roster in the middle;
-// Incoming, rolls, tracks and Directives on the right.
-const boardMarks = new Map();
-function boardMove(el, parent, before) {
-  if (!el) return;
-  if (!boardMarks.has(el)) {
-    const m = document.createComment("board");
-    el.before(m);
-    boardMarks.set(el, m);
-  }
-  parent.insertBefore(el, before || null);
-}
-function boardLayout(on) {
-  const row = id => $(id) && $(id).closest(".srow");
-  if (on) {
-    boardMove(row("#traits"), $("#sceneHead"), $("#nextRound"));
-    boardMove(row("#turns"), $("#bLeft"));
-    boardMove($("#initRow"), $("#bLeft"));
-    boardMove($("#sNotesPanel"), $("#bLeft"));
-    boardMove($("#sRosterPanel"), $("#bMid"));
-    boardMove($("#incoming"), $("#bRight"));
-    boardMove(row("#logRow"), $("#bRight"));
-    boardMove(row("#tracks"), $("#bRight"));
-    boardMove(row("#dirs"), $("#bRight"));
-  } else {
-    for (const [el, m] of boardMarks) m.replaceWith(el);
-    boardMarks.clear();
-  }
-  $("#board").hidden = !on;
-}
-// the rules drawer: in Play the reference opens over the board, with every section along its top
-function rulesDrawer(open) {
-  document.body.classList.toggle("rulesOpen", !!open);
-  if (!open) return;
-  $("#main").style.setProperty("--topH", $("#top").offsetHeight + "px");
-  $("#drawerHead").innerHTML = html`${SECTIONS.map(([s, label]) => html`<button type="button" class="btn" data-ds="${s}" aria-pressed="${String(!tokens.length && s === section)}">${label}</button>`)}
-    <span class="grow"></span><button type="button" class="btn" id="drawerClose">Back to the board</button>`;
 }
 $("#drawerHead").addEventListener("click", ev => {
-  const b = ev.target.closest("button");
+  const b = ev.target.closest("[data-ds]");
   if (!b) return;
-  if (b.id === "drawerClose") return rulesDrawer(false);
   $("#q").value = "";
   tokens = [];
   location.hash = section = b.dataset.ds;
   render();
-  rulesDrawer(true);
+  setView("rules");
 });
 {
   const mk = (cls, s, label) => {
@@ -127,42 +73,71 @@ $("#drawerHead").addEventListener("click", ev => {
     b.textContent = label;
     return b;
   };
-  const first = $("#rail .nav");
-  first.before(mk("boardNav", "__board", "Scene board"), mk("rulesNav", "__rules", "Rules"));
-  // runs before the rail's own handler: Scene board and Rules are not sections, and in Play a section opens the drawer
+  $("#rail .nav").before(mk("boardNav", "__board", "Scene"), mk("rulesNav", "__rules", "Rules"));
+  $('#rail .nav[data-s="gm"]').after(mk("notesNav", "__notes", "Notes"));
+  const start = mk("startNav", "__start", "Start here");
+  start.id = "startBtn";
+  start.hidden = true;
+  $("#joinBtn").before(start);
+  const tog = (k, label, title) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "util railTog";
+    b.dataset.tog = k;
+    b.title = title;
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = html`${label}<small>Off</small>`;
+    return b;
+  };
+  $("#joinBtn").before(tog("help", "Help", "Hints and step-by-step instructions"), tog("dice", "Real dice", "Everyone rolls physical dice and types them in; phones too"));
+  // runs before the rail's own handler: Scene, Rules, Notes and Start here are views, not sections
   $("#rail").addEventListener(
     "click",
     ev => {
+      const t = ev.target.closest("[data-tog]");
+      if (t) {
+        if (t.dataset.tog === "help") {
+          gmHelp = !gmHelp;
+          try {
+            localStorage.setItem("sta.gmHelp", gmHelp ? "1" : "0");
+          } catch (e) {}
+        } else {
+          state.guide = !state.guide;
+          addLog(state.guide ? "Real dice on: everyone types in what they roll." : "Real dice off: the screen rolls.", cur().id);
+          save();
+        }
+        return applyMode();
+      }
       const b = ev.target.closest(".nav");
       if (!b) return;
-      const s = b.dataset.s;
-      if (s === "__board") {
+      const s = b.dataset.s,
+        go = {__board: "scene", __notes: "notes", __start: "start"}[s];
+      if (go) {
         ev.stopPropagation();
-        if (modeNow() === "play") return rulesDrawer(false);
-        return $("#scene").scrollIntoView({block: "start"});
+        return setView(go);
       }
       if (s === "__rules") {
         ev.stopPropagation();
-        if (section === "npcs" || section === "starships") {
-          location.hash = section = "tasks";
+        if (section === "npcs" || tokens.length) {
+          if (section === "npcs") location.hash = section = "tasks";
           tokens = [];
           $("#q").value = "";
           render();
         }
-        return rulesDrawer(true);
+        return setView("rules");
       }
-      if (modeNow() === "play" && secName[s]) setTimeout(() => rulesDrawer(true), 0);
+      if (secName[s]) setTimeout(() => setView("rules"), 0);
     },
     true
   );
-  // a search typed in Play opens the drawer with the results; Escape closes it
+  // a search opens the Rules view with the results; Escape goes back to the scene
   $("#q").addEventListener("input", () => {
-    if (modeNow() === "play" && tokens.length) rulesDrawer(true);
+    if (tokens.length) setView("rules");
   });
   document.addEventListener("keydown", ev => {
-    if (ev.key !== "Escape" || $("#dlg").open || !document.body.classList.contains("rulesOpen")) return;
+    if (ev.key !== "Escape" || $("#dlg").open || view !== "rules") return;
     if ($("#detail").classList.contains("open") || $("#pdfPane").classList.contains("open") || $("#q").value) return;
-    rulesDrawer(false);
+    setView("scene");
   });
 }
 // Session clock: time since this session started, and the campaign year, at the top of the rail
@@ -195,6 +170,7 @@ if (!state.sessionStart || Date.now() - state.sessionStart > 16 * 3600000) state
 sessionClock();
 setInterval(sessionClock, 20000);
 applyMode();
+setView("scene");
 
 // Directives: the whole mission's, shown to players
 function renderDirs() {
@@ -382,7 +358,7 @@ $("#initBar").addEventListener("click", ev => {
   pools();
   renderInit();
 });
-["#turns", "#barTurns"].forEach(sel =>
+["#roster"].forEach(sel =>
   $(sel).addEventListener("click", ev => {
     const b = ev.target.closest(".turn");
     if (!b) return;
@@ -522,8 +498,6 @@ function playerDet(a, c) {
     renderSpend();
     renderHits();
     renderWalk();
-    if (document.querySelector("#modeSeg [aria-pressed=true]") !== document.querySelector('#modeSeg [data-mode="' + modeNow() + '"]'))
-      applyMode();
     sessionClock();
   };
 }

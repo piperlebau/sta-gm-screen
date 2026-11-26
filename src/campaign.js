@@ -58,7 +58,8 @@ function campaignDlg() {
     html`<label class="chk"><input type="checkbox" class="cpSp" value="${s.name}" data-era="${s.era}"${campAllowed(c, s) ? " checked" : ""}> ${s.name}</label>`;
   openDlg(
     "Campaign settings",
-    html`<p class="sub">What players can pick in the Lifepath builder. With the table server running, the builder at the join address uses these by itself. Otherwise, give players the campaign code below.</p>
+    html`<div class="trkBtns" style="margin-top:0"><button type="button" class="btn" data-cp="file">Campaign file: save, move or restore</button></div>
+      <p class="sub">What players can pick in the Lifepath builder. With the table server running, the builder at the join address uses these by itself. Otherwise, give players the campaign code below.</p>
       <div class="two"><span>${field("cpYear", "Campaign year (blank for any)", c.year || "", 2100, 2600)}</span><span>
       ${field("cpAge", "Youngest age for a career event", c.minAge, 5, 80)}</span></div>
       <label for="cpScope">Species players can choose</label><select id="cpScope">
@@ -112,6 +113,8 @@ function campInput(ev) {
   $("#cpCode").value = campCode(c);
 }
 onDlg("cp", b => {
+  // the campaign file lives here now that the rail is shorter (fresh layout)
+  if (b.dataset.cp === "file") return backupDlg();
   if (b.dataset.cp === "copy") {
     const t = $("#cpCode").value;
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())

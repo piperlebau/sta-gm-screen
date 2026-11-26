@@ -36,7 +36,7 @@ function openRoll(c) {
       <p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p><div class="two"><span>${numStep("rDiff", "Difficulty", 1, 0, 9)}</span>
       <span>${numStep("rBuy", "Extra dice bought", 0, 0, 3)}</span></div><p class="hint" id="rGroup" hidden></p>${
         cur().traits.length
-          ? html`<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number. Core p. 251.</p>${cur().traits.map(
+          ? html`<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number.</p>${cur().traits.map(
               (t, i) =>
                 html`<div class="rtRow"><label for="rt${i}">${t.name}${t.potency > 1 ? " " + t.potency : ""}</label><select id="rt${i}" data-pot="${t.potency || 1}"><option value="0">No effect</option><option value="1">Makes it harder</option><option value="-1">Makes it easier</option></select></div>`
             )}</div>`

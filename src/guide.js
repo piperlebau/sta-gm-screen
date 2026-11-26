@@ -135,7 +135,7 @@ function walkSteps() {
       text: local ? "Tap Ask to roll on a character's card: their phone fills itself in." : "Tap Roll and pick who is rolling.",
       done: (state.log || []).some(x => / rolled /.test(x.text)) || !!gd.roll,
       act: ["Roll", () => ((gd.roll = true), $("#rollBtn").click())],
-      show: local && pcs.length ? '#roster2 [data-c="call"]' : "#rollBtn"
+      show: local && pcs.length ? "#roster .whoName" : "#rollBtn"
     },
     {
       id: "npc",
@@ -162,7 +162,12 @@ function renderWalk() {
     left = steps.filter(s => !s.done).length,
     on = gmHelp && left > 0 && !(state.guideDone || {}).hidden;
   p.hidden = !on;
-  if (!on) return;
+  // the walkthrough is the Start here view; its rail button shows while there are steps left
+  $("#startBtn").hidden = !on;
+  if (!on) {
+    if (view === "start") setView("scene");
+    return;
+  }
   const first = steps.findIndex(s => !s.done);
   $("#walkList").innerHTML = steps
     .map(
@@ -192,6 +197,9 @@ $("#walkHide").onclick = () => {
 // Show me: the control gets a bright ring and a short note beside it, until the next tap
 function showMe(sel, text, fallback) {
   let el = document.querySelector(sel);
+  // a control in another view: switch to that view first (Start here is a view of its own)
+  const v = el && el.closest(".view, #content");
+  if (v && v.hidden) setView(Object.keys(VIEWS).find(k => $(VIEWS[k]) === v));
   if (!el || !el.getClientRects().length) el = fallback; // the control isn't on screen yet (say, nothing waiting in Incoming)
   document.querySelectorAll(".showMe").forEach(x => x.classList.remove("showMe"));
   const old = $("#showNote");

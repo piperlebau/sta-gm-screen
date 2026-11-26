@@ -1,4 +1,5 @@
-"""Design rules check (DESIGN.md rules 1-4, 7 and 8) on the GM page, the phone and the builder.
+"""Design rules check (DESIGN.md rules 1-4 and 7-9) on the GM page, the phone and the builder.
+The GM page is checked at the owner's screen: 1280x670 (a maximized browser on a 1280x800 display) and 1280x800, plus 1024x768.
 No argument: lists every violation as a to-do and exits 0. With surfaces (gm, phone, builder): strict for those, exits 1
 on any violation. Uses the table server on port 8861 + PORT_OFFSET; not at the same time as the other server tests."""
 import asyncio, os, sys
@@ -47,6 +48,30 @@ AUDIT = r"""([sel, rules]) => {
   }
   return [...new Set(out)];
 }"""
+
+# rule 9 (fresh layout, 2026-11-26): nothing on the board is cut off. Content may sit in a part that scrolls; it may not be
+# clipped by a box that doesn't scroll, cut inside its own box, or pushed off the screen. A scroller with its scrollbar
+# hidden counts as clipping (the old scene bar cut names that way).
+FIT = r"""() => {
+  const out = [], root = document.querySelector('#app');
+  const vis = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !el.closest('[hidden]'); };
+  const name = el => (el.id ? '#' + el.id : el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : '')) + ' "' + (el.textContent || el.value || el.placeholder || '').trim().replace(/\s+/g, ' ').slice(0, 28) + '"';
+  const scrolls = s => /auto|scroll/.test(s.overflowX + s.overflowY) && s.scrollbarWidth !== 'none';
+  const clips = s => /hidden|clip/.test(s.overflowX + s.overflowY) || (/auto|scroll/.test(s.overflowX + s.overflowY) && s.scrollbarWidth === 'none');
+  for (const el of root.querySelectorAll('button, input, textarea, select, a, h1, h2, h3, p, label, td, th, b, .sub')) {
+    if (!vis(el) || el.closest('.sr')) continue;
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    if (clips(s) && !scrolls(s) && s.textOverflow !== 'ellipsis' && !/INPUT|TEXTAREA|SELECT/.test(el.tagName) && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) out.push('9 cut inside its own box: ' + name(el));
+    let reach = false;
+    for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const as = getComputedStyle(a);
+      if (scrolls(as)) { reach = true; break; }
+      if (clips(as)) { const ar = a.getBoundingClientRect(); if (r.bottom > ar.bottom + 1 || r.right > ar.right + 1 || r.top < ar.top - 1 || r.left < ar.left - 1) { out.push('9 cut off by ' + name(a) + ': ' + name(el)); break; } }
+    }
+    if (!reach && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1)) out.push('9 off the screen: ' + name(el));
+  }
+  return [...new Set(out)];
+}"""
 DLG = [1, 2, 3, 4, 8]
 todo = {}
 
@@ -61,23 +86,40 @@ async def opened(pg):
     await pg.wait_for_timeout(150)
     return await pg.evaluate("document.querySelector('#dlg') && document.querySelector('#dlg').open")
 
+async def fits(pg, surf, where):
+    v = await pg.evaluate(FIT)
+    fit = await pg.evaluate("[document.documentElement.scrollHeight, innerHeight, document.documentElement.scrollWidth, innerWidth]")
+    if fit[0] > fit[1] + 1 or fit[2] > fit[3] + 1: v = ["8 the page scrolls (" + str(fit) + ")"] + v
+    todo.setdefault(surf, []).extend(where + ": rule " + x for x in v)
+    print(("ok   " if not v else "TODO ") + surf + " / " + where + ("" if not v else " (" + str(len(v)) + ")"))
+    for x in v[:12]: print("       rule " + x)
+
+SCENE = """() => { const c = state.chars.find(c => c.id === 'pc1'); c.values = ['Duty first'];
+  for (const [n, id, s] of [["Okafor", "pc2", 2], ["Sorel", "pc3", 6]]) state.chars.push(Object.assign({}, c, {id, name: n, stress: s, acted: id === 'pc2', injuries: [], values: []}));
+  const sc = cur(); sc.name = 'Derelict freighter, cargo bay'; sc.traits.push({id: 't1', name: 'Darkness', potency: 1}, {id: 't2', name: 'Coolant leak', potency: 2});
+  sc.tracks.push({id: 'k1', name: 'Restore main power', kind: 'extended', size: 12, done: 7, diff: 2, res: 1, bt: 2}); tracks = sc.tracks;
+  state.directives = ['Prime Directive', 'Recover the flight recorder'];
+  for (const x of ["T'Lir rolled Reason + Science: 3 successes.", "Okafor rolled Fitness + Security: 1 success.", "Sorel rolled Control + Engineering: 1 complication."]) addLog(x, sc.id);
+  cur().notes = 'The manifest lists 40 crates; only 38 are here.'; save(); renderRoster(); renderScene(); renderTracks(); }"""
+
 async def gm(b, srv):
     surf = "gm"
-    for w, h in [(1366, 768), (1280, 720)]:
+    for w, h in [(1280, 670), (1280, 800), (1024, 768)]:
         pg = await (await b.new_context(viewport={"width": w, "height": h})).new_page(); pg.set_default_timeout(8000)
         await pg.goto("http://127.0.0.1:" + srv.port + "/"); await pg.wait_for_timeout(1500)
         if await pg.evaluate("document.querySelector('#dlg').open"): await pg.click("#dlgCancel")
-        if w == 1366:
-            await pg.evaluate(PC, {"species": "Klingon"}); await pg.evaluate(NPC, ["Klingon Warrior", "npc1"])
-        await pg.click("#modeSeg [data-mode=play]"); await pg.wait_for_timeout(300)
-        fit = await pg.evaluate("[document.documentElement.scrollHeight, innerHeight, $('#main').scrollHeight, $('#main').clientHeight]")
-        bad = [] if fit[0] <= fit[1] + 1 and fit[2] <= fit[3] + 1 else ["8 the page scrolls in Play (" + str(fit) + ")"]
-        todo.setdefault(surf, []).extend(f"board {w}x{h}: rule " + x for x in bad)
-        print(("ok   " if not bad else "TODO ") + f"gm / board fits {w}x{h}")
-        if w != 1366:
+        if (w, h) == (1280, 670):
+            await pg.evaluate(PC, {"species": "Klingon"}); await pg.evaluate(NPC, ["Klingon Warrior", "npc1"]); await pg.evaluate(SCENE); await pg.wait_for_timeout(300)
+        for view in ["scene", "rules", "notes"]:
+            await pg.evaluate("v => setView(v)", view); await pg.wait_for_timeout(150)
+            await fits(pg, surf, f"{view} view {w}x{h}")
+        await pg.evaluate("setView('scene')")
+        await pg.click('[data-x="pc1"]'); await pg.wait_for_timeout(150)
+        await fits(pg, surf, f"scene view, a card open {w}x{h}")
+        if (w, h) != (1280, 670):
             await pg.context.close(); continue  # a second GM page would push its own copy of the state
-        await audit(pg, surf, "board in Play", "body", [1, 2])
-        card = '#roster2 .card[data-id="pc1"]'
+        await audit(pg, surf, "board", "body", [1, 2])
+        card = '#roster .card[data-id="pc1"]'
         async def roll():
             await pg.click(card + ' [data-c="roll"]'); await pg.click('[data-pickfor="rAttr"] [data-pk="reason"]'); await pg.click('[data-pickfor="rDept"] [data-pk="science"]')
         async def end_mission():
@@ -86,7 +128,6 @@ async def gm(b, srv):
                  ("ask to roll", lambda: pg.click(card + ' [data-c="call"]')), ("end scene", lambda: pg.click("#newScene")), ("end mission", end_mission),
                  ("next round", lambda: pg.click("#nextRound")), ("join", lambda: pg.click("#joinBtn"))]
         for where, fn in steps:
-            await pg.evaluate("$('#cols') && ($('#cols').hidden = true)")
             await fn()
             if await opened(pg): await audit(pg, surf, where, "#dlg", DLG)
             else: print("skip gm / " + where + " (no dialog opened)")

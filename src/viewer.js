@@ -418,7 +418,7 @@ $("#dlgBody").addEventListener("change", async ev => {
   msg(notes.join(" "));
   ev.target.value = "";
 });
-// the rail's Campaign file: back up, move or import; the rulebook PDFs are set up from there or from any page link
+// Campaign file (in the Campaign dialog): back up, move or import; the rulebook PDFs are set up from there or from any page link
 $("#bookSetup").onclick = () => backupDlg();
 setTimeout(async () => {
   try {

@@ -65,7 +65,7 @@ function openNpcPicker() {
   section = "npcs";
   location.hash = "npcs";
   render();
-  if (document.body.classList.contains("play")) $("#mid").scrollIntoView({block: "start"});
+  setView("rules");
 }
 // Minor NPCs from the same rulebook entry share one card with a tick per member
 function groupCards(arr) {
@@ -115,19 +115,57 @@ function cardHtml(c) {
     }
     <button class="btn" data-c="hit">Take a hit</button>
     ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
-    ${veilBtn(c, c.hidden)}</div></div>`;
+    <button class="btn" data-c="open">Sheet</button>${veilBtn(c, c.hidden)}</div></div>`;
+}
+// In this scene (fresh layout): one row per character with its turn; tapping a name opens its card under it. One card is
+// open at a time (openCard); tests set window.STA_OPEN_ALL to keep every card open.
+let openCard = "";
+const cardOpen = c => !!window.STA_OPEN_ALL || openCard === c.id;
+function whoLine(c) {
+  const bar = (v, max) => html`<span class="whoBar" aria-hidden="true"><i style="width:${String(max ? Math.round((100 * v) / max) : 0)}%"></i></span>`;
+  if (c.defeated) return isShip(c) ? "Destroyed" : "Defeated";
+  let s = isDying(c)
+    ? html`<span>Dying</span>`
+    : usesStress(c)
+      ? html`${raw(bar(c.stress, c.stressMax))}<span>Stress ${c.stress} of ${c.stressMax}</span>`
+      : isShip(c)
+        ? html`${raw(bar(c.shields, c.shieldsMax))}<span>Shields ${c.shields} of ${c.shieldsMax}${c.side === "gm" ? ", turns " + (c.turns || 0) + " of " + c.scale : ""}</span>`
+        : usesThreat(c)
+          ? html`<span>${KIND[c.kind]}, Personal Threat ${c.pthreat}</span>`
+          : c.kind === "minor"
+            ? html`<span>Minor: any Injury defeats it</span>`
+            : html`<span>${KIND[c.kind]}</span>`;
+  return s + (c.hidden ? html`<span>, hidden</span>` : "");
 }
 function renderRoster() {
   const here = state.chars.filter(c => c.sceneId === cur().id),
-    away = state.chars.filter(c => c.sceneId !== cur().id);
-  const groups = [
-    ["Crew in this scene", here.filter(isCrew)],
-    ["NPCs in this scene", here.filter(c => !isCrew(c) && !isShip(c))],
-    ["Ships in this scene", here.filter(isShip)]
-  ];
-  const rh = html`${
+    away = state.chars.filter(c => c.sceneId !== cur().id),
+    order = [...here.filter(isCrew), ...here.filter(c => !isCrew(c) && !isShip(c)), ...here.filter(isShip)],
+    i = cur().init,
+    nextSide = i ? (i.side === "crew" ? "npc" : "crew") : "", // after a turn, the other side goes next (Core p. 260)
+    shown = new Set();
+  const rows = order.map(c => {
+    const side = isShip(c) ? "ship" : isCrew(c) ? "crew" : "npc",
+      turns = !c.defeated && !(isShip(c) && c.side !== "gm"),
+      tside = isCrew(c) || (isShip(c) && c.side !== "gm") ? "crew" : "npc",
+      word = c.acted ? "Acted" : tside === nextSide ? "Next" : "Ready",
+      open = cardOpen(c),
+      mates = c.kind === "minor" && c.src ? here.filter(x => x.kind === "minor" && x.src === c.src) : [c],
+      key = mates.length > 1 ? "g:" + c.src : c.id;
+    let card = "";
+    if (open && !shown.has(key)) {
+      shown.add(key);
+      card = groupCards(mates);
+    }
+    return html`<div class="who ${side}${c.defeated ? " down" : ""}${open ? " open" : ""}" data-row="${c.id}"><button class="whoName" data-x="${c.id}" aria-expanded="${String(open)}"><b>${c.name}</b><span class="whoLine">${raw(whoLine(c))}</span></button>${
+      turns
+        ? html`<button class="turn ${tside}${c.acted ? " done" : ""}${!c.acted && tside === nextSide ? " next" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}" aria-pressed="${String(!!c.acted)}" aria-label="${c.name}: ${word}. Tap when their turn is done.">${word}</button>`
+        : ""
+    }</div>${raw(card)}`;
+  });
+  $("#roster").innerHTML = html`${
     state.chars.length
-      ? groups.filter(g => g[1].length).map(g => html`<h3 class="rgroup">${raw(g[0])}</h3>${raw(groupCards(g[1]))}`)
+      ? rows
       : html`<div class="empty">No characters yet. Add your crew, then the NPCs for this scene.</div>`
   }${state.chars.length && !here.length ? html`<div class="empty">Nobody is in this scene yet. Add characters, or bring some over from another scene.</div>` : ""}${
     away.length
@@ -137,12 +175,18 @@ function renderRoster() {
         })}`
       : ""
   }`;
-  $("#roster").innerHTML = rh;
-  $("#roster2").innerHTML = rh;
-  renderTurns();
+  $("#roundN").textContent = "Round " + cur().round;
   renderTabs();
 }
-["#roster", "#roster2"].forEach(sel =>
+$("#roster").addEventListener("click", ev => {
+  const x = ev.target.closest("[data-x]");
+  if (!x) return;
+  openCard = openCard === x.dataset.x ? "" : x.dataset.x;
+  renderRoster();
+  const r = document.querySelector('#roster [data-x="' + CSS.escape(x.dataset.x) + '"]');
+  if (r) r.focus();
+});
+["#roster"].forEach(sel =>
   $(sel).addEventListener("click", ev => {
     const b = ev.target.closest("[data-c]");
     if (!b) return;
@@ -610,7 +654,10 @@ function editChar(c, kind) {
       t.values = sp("eVal", /;/);
       t.challenged = list(t.challenged).filter(v => t.values.includes(v)); // a rewritten value is no longer crossed out
       t.notes = $("#eNotes").value.trim();
-      if (!c) state.chars.push(t);
+      if (!c) {
+        state.chars.push(t);
+        openCard = t.id; // a new character opens in In this scene, ready to use
+      }
       save();
       renderRoster();
     },
@@ -667,25 +714,12 @@ function crewActed(c) {
     if (isShip(x) && x.side !== "gm" && x.sceneId === c.sceneId) x.conds = list(x.conds).filter(k => k !== "brace");
   });
 }
+// the turns are part of the In this scene rows
 function renderTurns() {
-  const live = state.chars.filter(c => !c.defeated && c.sceneId === cur().id && !(isShip(c) && c.side !== "gm")),
-    i = cur().init,
-    nextSide = i ? (i.side === "crew" ? "npc" : "crew") : ""; // after a turn, the other side goes next (Core p. 260)
-  const th = live.length
-    ? live
-        .map(c => {
-          const side = isCrew(c) ? "crew" : "npc",
-            word = c.acted ? "Acted" : side === nextSide ? "Next" : "Ready";
-          return html`<button class="turn ${side}${c.acted ? " done" : ""}${!c.acted && side === nextSide ? " next" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}" aria-pressed="${String(!!c.acted)}">
-              <span>${c.name}${isShip(c) ? " " + (c.turns || 0) + "/" + c.scale : ""}${c.hidden ? html`<span class="hidTag">, hidden</span>` : ""}</span><span class="tw">${word}</span></button>`;
-        })
-        .join("")
-    : '<span class="sub">Nobody in this scene yet.</span>';
-  $("#turns").innerHTML = th;
-  $("#barTurns").innerHTML = live.length ? th : '<span class="sub">Nobody in this scene yet.</span>';
+  renderRoster();
 }
 function renderTabs() {
-  $("#sceneTabs").innerHTML = html`${state.scenes.map((x, i) => {
+  $("#sceneTabs").innerHTML = html`${(state.scenes.length > 1 ? state.scenes : []).map((x, i) => {
     const n = state.chars.filter(c => c.sceneId === x.id).length;
     return html`<button class="tab" role="tab" aria-selected="${String(i === state.active)}" data-i="${i}">${sceneLabel(x, i)} <span class="sub">${n}${n === 1 ? " character" : " characters"}, round ${x.round}</span></button>`;
   })}<button class="btn" id="addScene" title="A second scene running at the same time, such as an away team while others stay on the bridge">Add a scene alongside</button>
@@ -728,13 +762,10 @@ $("#sceneTabs").addEventListener("click", ev => {
 });
 function renderScene() {
   renderTabs();
-  renderSide();
+  renderNotes();
   renderLog();
-  $("#scene").classList.toggle("shut", !!state.collapsed);
   if (document.activeElement !== $("#sceneName")) $("#sceneName").value = cur().name || "";
   $("#roundN").textContent = "Round " + cur().round;
-  $("#toggleScene").setAttribute("aria-expanded", String(!state.collapsed));
-  renderBar();
   $("#traits").innerHTML = cur()
     .traits.map(
       t =>
@@ -751,7 +782,7 @@ $("#sceneName").addEventListener("input", ev => {
   save();
   const t = $('#sceneTabs .tab[data-i="' + state.active + '"]');
   if (t && t.firstChild) t.firstChild.textContent = sceneLabel(cur(), state.active) + " ";
-  renderBar();
+  renderNotes();
 });
 $("#traitForm").addEventListener("submit", ev => {
   ev.preventDefault();
@@ -773,7 +804,7 @@ $("#traits").addEventListener("click", ev => {
   save();
   renderScene();
 });
-["#turns", "#barTurns"].forEach(sel =>
+["#roster"].forEach(sel =>
   $(sel).addEventListener("click", ev => {
     const b = ev.target.closest(".turn");
     if (!b) return;
@@ -790,7 +821,6 @@ $("#traits").addEventListener("click", ev => {
         else c.acted = true;
       }
       save();
-      renderTurns();
       renderRoster();
     }
   })
@@ -967,109 +997,14 @@ function endScene(newName) {
   renderRoster();
   renderScene();
 }
-$("#toggleScene").onclick = () => {
-  state.collapsed = !state.collapsed;
-  save();
-  renderScene();
-};
-
-// ---- collapsible roster and notes
-function renderSide() {
-  const r = !!state.shutRoster,
-    n = !!state.shutNotes;
-  $("#rosterPanel").classList.toggle("shut", r);
-  $("#notesPanel").classList.toggle("shut", n);
-  $("#foldRoster").setAttribute("aria-expanded", String(!r));
-  $("#foldNotes").setAttribute("aria-expanded", String(!n));
-  $("#addChar").hidden = r;
-  $("#side").classList.toggle("allshut", r && n);
-  const sr = !!state.shutSRoster,
-    sn = !!state.shutSNotes,
-    sd = !!state.shutSide;
-  $("#sRosterPanel").classList.toggle("shut", sr);
-  $("#sNotesPanel").classList.toggle("shut", sn);
-  $("#addChar2").hidden = sr;
-  $("#foldSRoster").setAttribute("aria-expanded", String(!sr));
-  $("#foldSNotes").setAttribute("aria-expanded", String(!sn));
-  $("#mid").classList.toggle("sideShut", sd);
-  $("#foldSide").setAttribute("aria-expanded", String(!sd));
+// ---- notes: this scene's (in the Scene view and the Notes view) and the whole campaign's (Notes view)
+function renderNotes() {
   const lbl = "Notes for " + sceneLabel(cur(), state.active);
   $("#noteSceneL").textContent = lbl;
   $("#noteSceneL2").textContent = lbl;
   for (const id of ["noteScene", "noteScene2"]) if (document.activeElement !== $("#" + id)) $("#" + id).value = cur().notes || "";
-  for (const id of ["noteAll", "noteAll2"]) if (document.activeElement !== $("#" + id)) $("#" + id).value = state.notes || "";
+  if (document.activeElement !== $("#noteAll")) $("#noteAll").value = state.notes || "";
 }
-function renderBar() {
-  const sc = cur(),
-    shut = !!state.barShut;
-  $("#barName").textContent = (sc.name || sceneLabel(sc, state.active)) + ", round " + sc.round;
-  $("#sceneBar").classList.toggle("shut", shut);
-  $("#barOpen").hidden = !shut;
-  fitMid();
-}
-function fitMid() {
-  const m = $("#mid");
-  if (innerWidth <= 760) {
-    m.style.height = "";
-    return;
-  }
-  // #main's height already leaves out the frame bars; the top bar and the scene bar (with its own spacing) take the rest
-  m.style.height = Math.max(420, $("#main").clientHeight - $("#top").offsetHeight - $("#sceneBar").offsetHeight) + "px";
-}
-addEventListener("resize", fitMid);
-if ("IntersectionObserver" in window && $("#scene"))
-  new IntersectionObserver(
-    es => {
-      for (const e of es) $("#sceneBar").classList.toggle("away", e.isIntersecting);
-    },
-    {root: innerWidth > 760 ? $("#main") : null, threshold: 0.05}
-  ).observe($("#scene"));
-const goScene = () => {
-  if (state.collapsed) {
-    state.collapsed = false;
-    save();
-    renderScene();
-  }
-  $("#scene").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
-};
-$("#barGo").onclick = goScene;
-$("#barJump").onclick = goScene;
-$("#barShut").onclick = () => {
-  state.barShut = true;
-  save();
-  renderBar();
-};
-$("#barOpen").onclick = () => {
-  state.barShut = false;
-  save();
-  renderBar();
-};
-$("#foldSide").onclick = () => {
-  state.shutSide = !state.shutSide;
-  save();
-  renderSide();
-};
-$("#foldSRoster").onclick = () => {
-  state.shutSRoster = !state.shutSRoster;
-  save();
-  renderSide();
-};
-$("#foldSNotes").onclick = () => {
-  state.shutSNotes = !state.shutSNotes;
-  save();
-  renderSide();
-};
-$("#addChar2").onclick = () => $("#addChar").onclick();
-$("#foldRoster").onclick = () => {
-  state.shutRoster = !state.shutRoster;
-  save();
-  renderSide();
-};
-$("#foldNotes").onclick = () => {
-  state.shutNotes = !state.shutNotes;
-  save();
-  renderSide();
-};
 for (const [a, b] of [
   ["noteScene", "noteScene2"],
   ["noteScene2", "noteScene"]
@@ -1079,22 +1014,13 @@ for (const [a, b] of [
     $("#" + b).value = ev.target.value;
     save();
   });
-for (const [a, b] of [
-  ["noteAll", "noteAll2"],
-  ["noteAll2", "noteAll"]
-])
-  $("#" + a).addEventListener("input", ev => {
-    state.notes = ev.target.value;
-    $("#" + b).value = ev.target.value;
-    save();
-  });
-function openNotes(which) {
-  state.shutSNotes = false;
-  state.collapsed = false;
-  if (which !== "all" && +which !== state.active) switchScene(+which);
+$("#noteAll").addEventListener("input", ev => {
+  state.notes = ev.target.value;
   save();
-  renderScene();
-  const el = which === "all" ? $("#noteAll2") : $("#noteScene2");
-  $("#sNotesPanel").scrollIntoView({block: "start"});
-  el.focus();
+});
+function openNotes(which) {
+  if (which !== "all" && +which !== state.active) switchScene(+which);
+  setView("notes");
+  renderNotes();
+  (which === "all" ? $("#noteAll") : $("#noteScene")).focus();
 }

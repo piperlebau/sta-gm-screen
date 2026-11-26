@@ -203,7 +203,7 @@ function askDlg(q) {
   $("#aBook").disabled = !has;
   $("#aBookNote").textContent = has
     ? "The matching pages of your own PDF are read for each question. Your scene and roster are included too."
-    : "Your rulebook PDF is not loaded here yet, so answers can only use this screen's summaries. Set it up under Campaign file to answer from the book itself.";
+    : "Your rulebook PDF is not loaded here yet, so answers can only use this screen's summaries. Set it up under Campaign, then Campaign file, to answer from the book itself.";
   $("#aBook").onchange = () => {
     try {
       localStorage.setItem("sta.askBook", $("#aBook").checked ? "1" : "0");

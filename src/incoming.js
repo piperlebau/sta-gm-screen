@@ -85,7 +85,7 @@ function renderIncoming() {
   if (!box) return;
   const items = incomingItems(),
     need = items.filter(x => x.need).length;
-  $("#incoming").hidden = !items.length && !document.body.classList.contains("play");
+  $("#incoming").hidden = !items.length;
   $("#inCount").hidden = !need;
   $("#inCount").textContent = need + " need you";
   $("#needBtn").hidden = !need;
@@ -173,12 +173,6 @@ onDlg("ct", () => {
 $("#needBtn").onclick = () => {
   // a sheet or rule open in the drawer covers the tray, so it closes first
   if ($("#detail").classList.contains("open")) closeDetail();
-  document.body.classList.remove("rulesOpen");
-  if (state.shutSide && !document.body.classList.contains("play")) {
-    state.shutSide = false;
-    save();
-    renderSide();
-  }
   $("#incoming").scrollIntoView({block: "nearest"});
   const first = $("#inList .need button");
   if (first) first.focus();
