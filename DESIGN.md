@@ -16,10 +16,22 @@ Every screen follows these. `tools/design_test.py` checks the ones marked [check
 6. **No dead ends.** A control that can't work right now is hidden, not explained.
 7. **Thumb-sized.** Touch targets at least 44 px on the phone and in the builder; phone actions sit in the bottom bar.
    [checked: visible buttons, links styled as buttons, selects, text inputs, tabs and checkbox labels are 44 x 44 or more]
-8. **Fits the screen.** The GM board fits 1366x768 and 1280x720 without page scroll; dialogs open scrolled to the top.
-   [checked: page scroll at both sizes in Play; dialog scroll position when it opens]
+8. **Fits the owner's screen.** The GM page is designed for 1280x670 (a maximized browser on the owner's 1280x800
+   display, 2560x1600 at 200%) and also fits 1280x800 and 1024x768 without page scroll; dialogs open scrolled to the top.
+   Nothing is cut off: content either shows whole or sits in a part that scrolls with a visible scrollbar.
+   [checked: page scroll and cut-off content in every view at all three sizes (rule 9 in the check); dialog scroll
+   position when it opens; the main button in sight]
 9. **Numbers, not adjectives.** "Momentum 3 to 2", "Stress 4 of 10". No emoji, no "Successfully".
 10. **Turns in words everywhere.** Ready, Next and Acted on the GM board; "You go next" or "Waiting" on each phone.
+
+## Layout (fresh layout, approved 2026-11-26: canvas "GM screen at 1280×670: fresh layout")
+
+- One header row: search, Momentum, Threat, Roll, Undo, and the "need you" count when something waits.
+- The rail picks one main view: Scene, Rules (sections as tabs; NPCs has its own rail item), Notes, Start here (while
+  the walkthrough has steps left). Then Help and Real dice as switches, Join code, Campaign (the campaign file is inside).
+- "In this scene" is always on the right: round and Next round, the Keep the initiative prompt, Incoming, then one row
+  per character with its turn word. Tapping a name opens that character's card under it, one at a time.
+- Help never adds a row to the board; it adds lines inside dialogs and cards.
 
 ## Look
 

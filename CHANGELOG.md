@@ -3,6 +3,18 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-26 Fresh layout at the owner's screen size (Claude Opus 5.5)
+The owner's screen is 1280x800 (2560x1600 at 200%), about 1280x670 in a maximized browser. The board had been designed and tested mostly at 1504x1003, so at the real size it was crammed and cut things off (the walkthrough card, a folded Roster's empty block, turn chips running off the scene bar). Rebuilt to the approved canvas "GM screen at 1280×670: fresh layout", with the owner's three choices:
+- One header row: search, Momentum, Threat, Roll, Undo, needs-you count. The pool explanations no longer take a row (the pool names still open them).
+- The rail: Scene, Rules, NPCs, Notes; Start here while the walkthrough has steps left; Help and Real dice as switches; Join code; Campaign, with the campaign file inside it. The rules sections are tabs at the top of the Rules view.
+- One main view at a time. The Prep/Play switch is gone, and so are the scene bar and the stacked side panels.
+- "In this scene" on the right in every view: round and Next round, Keep the initiative, Incoming, then one row per character with Stress (or what applies) and its turn word; Turns merged into it. Tapping a name opens that character's card, one at a time; a new character opens by itself. The card gained a Sheet button.
+- Scene view: name, other scenes and Add a scene alongside, End scene; traits; Tracks and Directives beside Rolls and this scene's notes. Notes view: this scene's and the whole campaign's notes.
+- The NPC list starts with every NPC (Book only off); it was on in Prep.
+- design_test.py checks the GM page at 1280x670, 1280x800 and 1024x768, in every view, and a new cut-off rule: nothing clipped by a box that doesn't scroll, cut inside its own box, or pushed off the screen. It finds 33 such problems in the old build's Prep view at 1280x670 and none in the new layout.
+- The test suites run at 1280x670. They set window.STA_OPEN_ALL so every card stays open; the fit check and smoke test don't.
+- Tested: full tier passes.
+
 ## 2026-11-26 Last items from the skeptics' verdict (Claude Opus 5.5)
 - Attack labels say what the box does; the reason shows only with Help: "Opposed" (was a full sentence), "Leftover Momentum goes to Threat".
 - Builder: no middle-dot meta strings ("Attributes, Core"; "she/her, Vulcan").
