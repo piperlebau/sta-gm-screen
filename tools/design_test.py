@@ -113,6 +113,11 @@ async def gm(b, srv):
         for view in ["scene", "rules", "notes"]:
             await pg.evaluate("v => setView(v)", view); await pg.wait_for_timeout(150)
             await fits(pg, surf, f"{view} view {w}x{h}")
+        await pg.evaluate("setView('rules'); showSteps(true)"); await pg.wait_for_timeout(150)
+        await fits(pg, surf, f"step by step {w}x{h}")
+        await pg.evaluate("startPractice('hit'); pracStep.hit = 3; renderSheets()"); await pg.wait_for_timeout(150)
+        await fits(pg, surf, f"practising a hit {w}x{h}")
+        await pg.evaluate("endPractice(); showSteps(false)")
         await pg.evaluate("setView('scene')")
         await pg.click('[data-x="pc1"]'); await pg.wait_for_timeout(150)
         await fits(pg, surf, f"scene view, a card open {w}x{h}")

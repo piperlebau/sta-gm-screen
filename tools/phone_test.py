@@ -480,11 +480,23 @@ async def playtest(b):
         check("phone: Defeated turns off Roll and Attack and says why; Dying shows", await ph.is_disabled('#rollBtn') and await ph.is_disabled('#me [data-pa="attack"]') and "Dying" in me and "end of the scene" in me, me[:300])
         check("no page errors (phone)", not gerrs and not perrs, (gerrs + perrs)[:2])
 
+async def practice(b):
+    """The GM's practice scene and its test characters never reach the phones."""
+    with Server(8845 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        before = await pl.evaluate("pub && pub.scene && pub.scene.name")
+        await gm.evaluate("startPractice('hit')"); await settle(900)
+        v = await pl.evaluate("[pub.scene && pub.scene.name, pub.pcs.map(c => c.name).join()]")
+        check("phones stay on the real scene during practice", v[0] == before, v)
+        check("phones never list the test character", "Test character" not in v[1], v[1])
+        await gm.evaluate("endPractice()"); await settle(600)
+        check("no page errors (practice)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

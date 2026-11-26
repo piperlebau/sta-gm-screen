@@ -542,6 +542,27 @@ body:not(.player) #content,body:not(.player) .view{grid-column:1;grid-row:2;min-
 body:not(.player) #content[hidden],body:not(.player) .view[hidden]{display:none!important}
 body:not(.player) #content{display:flex;flex-direction:column;gap:8px;overflow:hidden}
 body:not(.player) #cols{flex:1;min-height:0}
+body:not(.player) #cols[hidden],#stepsView[hidden]{display:none!important}
+/* Step by step (sheets.js): the sheets on the left, the open one beside them */
+body:not(.player) #stepsView{flex:1;min-height:0;display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}
+.sheetList{display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto}
+.sheetBtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:6px 12px;border:0;border-radius:0 14px 14px 0;background:#141414;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.sheetBtn b{font-weight:600}.sheetBtn span{font-size:12px;color:var(--dim)}
+.sheetBtn[aria-current=true]{background:var(--ink);color:#000}.sheetBtn[aria-current=true] span{color:#3D4D59}
+.sheet{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}.sheet>*{flex:none}
+.sheet>.sheetBody{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px;scrollbar-color:var(--line) transparent;display:flex;flex-direction:column;gap:8px}
+.fbar.f-coral{color:var(--coral)}
+.sheetTools{display:flex;flex-wrap:wrap;gap:6px}
+.pracBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:0 22px 22px 0;background:#13283A;outline:2px solid var(--sky);outline-offset:-2px;font-size:13px}
+.pracBar p{margin:0;flex:1 1 200px}.pracBar[hidden]{display:none}
+ol.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:8px 0;border-bottom:1px solid #1E2638}
+.steps .num{display:grid;place-items:center;width:32px;height:32px;border-radius:16px;background:#2A3552;font:600 18px var(--head)}
+.steps p{margin:0}.steps .note{margin-top:3px;font-size:13px;color:var(--dim)}.steps .try{margin-top:4px;font-size:13px;color:var(--apricot)}
+.steps li.done{color:var(--dim)}.steps li.done .num{background:#141414;color:var(--sky)}
+.steps li.now{background:#1D2740;border-radius:0 14px 14px 0;padding:8px 8px 8px 6px}.steps li.now .num{background:var(--apricot);color:#000}
+.steps .acts{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.sheetMore{margin:0;font-size:13px;color:var(--dim)}.sheetMore button{background:none;border:0;padding:0;color:var(--sky);text-decoration:underline;font:inherit;cursor:pointer}
 body:not(.player) #drawerHead{display:flex;flex-wrap:wrap;gap:4px;flex:none}
 body:not(.player) #drawerHead:empty{display:none}
 body:not(.player) #drawerHead .btn{border-radius:4px;background:#1D2740;color:var(--ink);text-transform:uppercase;letter-spacing:.05em;font-size:15px}

@@ -35,6 +35,8 @@ Every screen follows these. `tools/design_test.py` checks the ones marked [check
   keep at most a third of the column and scroll inside it, so character rows always show; from two requests each card
   folds to its title and main button.
 - Help never adds a row to the board; it adds lines inside dialogs and cards.
+- Step by step is the Rules view's first tab: cheat sheets whose steps lead with one line to act on, with the detail
+  under it in smaller type, and a button that does the step. Practise runs a sheet in a throwaway scene.
 
 ## Look
 

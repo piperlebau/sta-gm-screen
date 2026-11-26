@@ -92,7 +92,7 @@ function guideTrack(t) {
 // ---- First session walkthrough (D6): shown while Guide is on, until every step is done. Each step has a button that
 // does it, and Show me points at the control. Steps tick themselves off from what is in the campaign.
 function walkSteps() {
-  const pcs = state.chars.filter(c => c.kind === "pc"),
+  const pcs = state.chars.filter(c => c.kind === "pc" && !c.practice),
     sc = cur(),
     n = startingThreat(pcs.filter(c => c.sceneId === sc.id).length || pcs.length),
     gd = state.guideDone || {};

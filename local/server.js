@@ -90,9 +90,11 @@ function veilText(m, s) {
 }
 const veilAll = (m, v) => !m ? v : typeof v === "string" ? veilText(m, v) : Array.isArray(v) ? v.map(x => veilAll(m, x)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, veilAll(m, x)])) : v;
 function publicView(charId) {
-  const s = state || {}, chars = s.chars || [], scenes = s.scenes || [], m = veilMatcher(chars);
+  // the GM's practice scene (Step by step, Practise) and its test characters never reach the phones
+  const s = state || {}, prac = s.practice ? s.practice.sceneId : "", chars = (s.chars || []).filter(c => !c.practice && c.sceneId !== prac), scenes = (s.scenes || []).filter(x => x.id !== prac), m = veilMatcher(chars);
   const me = chars.find(c => c.id === charId && crew(c)) || null;
-  const sc = (me && scenes.find(x => x.id === me.sceneId)) || scenes[s.active || 0] || scenes[0] || null;
+  const act = (s.scenes || [])[s.active || 0], back = act && act.id === prac ? scenes.find(x => x.id === s.practice.back) : act;
+  const sc = (me && scenes.find(x => x.id === me.sceneId)) || back || scenes[0] || null;
   return {
     // lastAtk is the GM's remembered attack setup; its target can be a hidden character, so it stays on the GM side
     // ask: whether a rules question can be answered at all (the phone hides Ask when it can't)

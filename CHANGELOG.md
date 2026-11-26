@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-26 Step by step: cheat sheets and practice (Claude Opus 5.5)
+Built boards A and C of the canvas "GM screen: step-by-step cheat sheets" (src/sheets.js).
+- Rules view: a first tab, Step by step, with three sheets: Attempting a task (p. 257), Someone gets hit (pp. 290 to 292) and A combat round (p. 277). Each step is a lead line to act on, with the detail and exceptions under it in smaller type. Every step was checked against the Core Rulebook pages named.
+- A step's button does that step (Ask to roll, Roll, Attack, Take a hit, Revive, Next round). When more than one character in the scene fits, it asks who first.
+- Each sheet links its rule entries ("More detail") and opens the rulebook at its page. A search lists matching sheets above the rule results.
+- Practise with a test character: a practice scene with a test character and a Klingon Warrior. The sheet tracks the current step, with a "Try it" line, and brings it into view. Finish practice (on the sheet and in the Scene view) removes the scene, its characters and log lines, and puts Momentum and Threat back. Phones never see the practice scene or its characters (server.js publicView), and the walkthrough doesn't count the test character.
+- The sheets correct one thing I'd told the owner in chat: a player character without enough room left to avoid an Injury can still avoid it by filling the Stress track and taking a complication (Core p. 277); only at full Stress (Fatigued) is there no avoiding it. The app already worked this way.
+- Not built yet: board B (a sheet pinned beside the scene) and the other three sheets (Spending Momentum and Threat, Extended tasks, Ending a scene or a mission).
+- Tests: gm_test.py part "sheets", phone_test.py part "practice" (port 8845), and the design check covers Step by step and practice at all three sizes. Full tier passes.
+
 ## 2026-11-26 Fresh layout at the owner's screen size (Claude Opus 5.5)
 The owner's screen is 1280x800 (2560x1600 at 200%), about 1280x670 in a maximized browser. The board had been designed and tested mostly at 1504x1003, so at the real size it was crammed and cut things off (the walkthrough card, a folded Roster's empty block, turn chips running off the scene bar). Rebuilt to the approved canvas "GM screen at 1280×670: fresh layout", with the owner's three choices:
 - One header row: search, Momentum, Threat, Roll, Undo, needs-you count. The pool explanations no longer take a row (the pool names still open them).

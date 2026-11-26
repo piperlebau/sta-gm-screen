@@ -927,11 +927,54 @@ async def redesign(b):
     check("Threat's number is coral (NPCs and Threat), labels are the neutral frame colour", await pg.evaluate("getComputedStyle($('#threatN')).color") == "rgb(229, 138, 123)" and len(set(await pg.evaluate("[...document.querySelectorAll('.srow .rl')].map(x => getComputedStyle(x).backgroundColor)"))) == 1)
     check("no page errors (redesign)", not errs, errs[:2])
 
+async def sheets(b):
+    """Step by step (2026-11-26): cheat sheets as the Rules view's first tab, step buttons with a who-is-it chooser, a search
+    that finds them, and Practise in a throwaway scene that leaves the real one, Momentum and Threat as they were."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(SETUP); await settle(300)
+    await pg.evaluate("state.momentum = 3; state.threat = 6; save(); pools()")
+    await pg.click('#rail [data-s="__rules"]'); await pg.wait_for_timeout(150)
+    check("Step by step is the first tab in Rules", await pg.evaluate("$('#drawerHead .btn').dataset.ds") == "__steps")
+    await pg.click('#drawerHead [data-ds="__steps"]'); await pg.wait_for_timeout(150)
+    check("it shows the cheat sheets in place of the rules", await pg.is_visible("#stepsView") and not await pg.is_visible("#cols") and await pg.locator("#stepsView .sheetBtn").count() == 3 and await pg.get_attribute('#drawerHead [data-ds="__steps"]', "aria-selected") == "true")
+    await pg.click('#stepsView [data-sheet="task"]')
+    check("a sheet opens with numbered steps, a lead line each and the page", await pg.locator("#stepsView ol.steps > li").count() == 7 and "p. 257" in await pg.inner_text("#stepsView .sheetTools"))
+    await pg.click('#stepsView [data-sheet="hit"]')
+    await pg.click('#stepsView [data-act="hit"]'); await pg.wait_for_timeout(150)
+    check("a step's button asks who, when more than one fits", await pg.inner_text("#dlgTitle") == "Who is hit?" and await pg.locator("#dlgBody [data-who]").count() >= 2)
+    await pg.click('#dlgBody [data-who="pc1"]'); await pg.wait_for_timeout(150)
+    check("then does the step for that character", (await pg.inner_text("#dlgTitle")).startswith("Hit on"))
+    await pg.click("#dlgCancel")
+    await pg.click('#stepsView [data-more="injuries"]'); await pg.wait_for_timeout(150)
+    check("More detail opens the rule entry", await pg.evaluate("document.querySelector('#detail').classList.contains('open')") and "Injur" in await pg.inner_text("#dtitle"))
+    await pg.press("body", "Escape"); await pg.wait_for_timeout(100)
+    check("Escape closes the entry and keeps Step by step", await pg.is_visible("#stepsView"))
+    await pg.fill("#q", "initiative"); await pg.wait_for_timeout(250)
+    check("a search lists matching sheets above the rules", await pg.locator('.sheetHits [data-sheethit="round"]').count() == 1)
+    await pg.click('.sheetHits [data-sheethit="round"]'); await pg.wait_for_timeout(150)
+    check("picking one opens it in Step by step", await pg.is_visible("#stepsView") and "a combat round" in (await pg.inner_text("#sheetHead")).lower())
+    # Practise
+    real = await pg.evaluate("[state.scenes.length, cur().id, state.chars.length]")
+    await pg.click('#stepsView [data-sheet="hit"]'); await pg.click('#stepsView [data-prac="start"]'); await pg.wait_for_timeout(200)
+    check("Practise opens a practice scene with a test character and a Klingon Warrior", await pg.evaluate("state.practice && cur().id === state.practice.sceneId && state.chars.filter(c => c.sceneId === cur().id).map(c => c.name).join()") == "Test character,Klingon Warrior")
+    check("the column says it's practice, and the sheet tracks the step", "PRACTICE" in (await pg.inner_text("#sideHead")).upper() and await pg.locator("#stepsView li.now").count() == 1 and await pg.locator("#stepsView .try").count() == 1)
+    await pg.click('#stepsView li.now [data-step]'); await pg.wait_for_timeout(100)
+    check("Next step moves on and marks the last one done", await pg.locator("#stepsView li.done").count() == 1 and await pg.evaluate("pracStep.hit") == 1)
+    await pg.click('#stepsView [data-act="hit"]'); await pg.click('#dlgBody [data-who]:has-text("Test character")'); await pg.click('#dlgBody [data-h="avoid"]'); await pg.wait_for_timeout(150)
+    check("the step's button works in practice: Stress marked", await pg.evaluate("state.chars.find(c => c.name === 'Test character').stress") == 3 and await pg.evaluate("pracStep.hit") == 3)
+    await pg.click('#rail [data-s="__board"]'); await pg.wait_for_timeout(100)
+    check("the Scene view says it's the practice scene, with a way out", await pg.is_visible("#practiceBar") and await pg.is_visible('#practiceBar [data-prac="end"]'))
+    await pg.evaluate("state.threat = 9; state.momentum = 0; save(); pools()")
+    await pg.click('#practiceBar [data-prac="end"]'); await pg.wait_for_timeout(200)
+    after = await pg.evaluate("[state.scenes.length, cur().id, state.chars.length, !!state.practice, state.momentum, state.threat, state.chars.some(c => c.practice), state.log.some(x => /Practice/.test(x.text))]")
+    check("Finish practice removes it all and puts Momentum and Threat back", after == [real[0], real[1], real[2], False, 3, 6, False, False], after)
+    check("no page errors (Step by step)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

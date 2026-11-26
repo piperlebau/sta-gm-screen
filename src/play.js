@@ -12,13 +12,21 @@ try {
 const realDice = () => !!state.guide;
 const VIEWS = {scene: "#scene", rules: "#content", notes: "#notesView", start: "#startView"};
 $("#main").appendChild($("#side"));
-let view = "scene";
+let view = "scene",
+  stepsOn = false; // the Rules view's first tab, Step by step (sheets.js), in place of a rules section
 function setView(v) {
   view = VIEWS[v] ? v : "scene";
   for (const [k, sel] of Object.entries(VIEWS)) $(sel).hidden = k !== view;
   document.body.classList.toggle("rulesOpen", view === "rules");
-  if (view === "rules") rulesTabs();
+  if (view === "rules") showSteps(stepsOn);
   railMark();
+}
+function showSteps(on) {
+  stepsOn = on && !tokens.length;
+  $("#stepsView").hidden = !stepsOn;
+  $("#cols").hidden = stepsOn;
+  if (stepsOn) renderSheets();
+  rulesTabs();
 }
 // the rail shows where you are; the rules sections are tabs along the top of the Rules view
 function railMark() {
@@ -34,7 +42,9 @@ function rulesTabs() {
   $("#drawerHead").innerHTML =
     !tokens.length && section === "npcs"
       ? ""
-      : html`${SECTIONS.filter(([s]) => s !== "npcs").map(([s, label]) => html`<button type="button" class="btn" role="tab" data-ds="${s}" aria-selected="${String(!tokens.length && s === section)}" aria-pressed="${String(!tokens.length && s === section)}">${label}</button>`)}`;
+      : html`<button type="button" class="btn" role="tab" data-ds="__steps" aria-selected="${String(stepsOn)}" aria-pressed="${String(stepsOn)}">Step by step</button>${SECTIONS.filter(([s]) => s !== "npcs").map(
+          ([s, label]) => html`<button type="button" class="btn" role="tab" data-ds="${s}" aria-selected="${String(!stepsOn && !tokens.length && s === section)}" aria-pressed="${String(!stepsOn && !tokens.length && s === section)}">${label}</button>`
+        )}`;
 }
 // older callers open and close the "drawer": that is now the Rules view
 const rulesDrawer = open => setView(open ? "rules" : "scene");
@@ -42,6 +52,7 @@ const rulesDrawer = open => setView(open ? "rules" : "scene");
   const r = render;
   render = function () {
     r();
+    sheetSearch();
     if (view === "rules") rulesTabs();
     railMark();
   };
@@ -62,6 +73,12 @@ $("#drawerHead").addEventListener("click", ev => {
   if (!b) return;
   $("#q").value = "";
   tokens = [];
+  if (b.dataset.ds === "__steps") {
+    render();
+    setView("rules");
+    return showSteps(true);
+  }
+  stepsOn = false;
   location.hash = section = b.dataset.ds;
   render();
   setView("rules");
@@ -127,13 +144,19 @@ $("#drawerHead").addEventListener("click", ev => {
         }
         return setView("rules");
       }
-      if (secName[s]) setTimeout(() => setView("rules"), 0);
+      if (secName[s]) {
+        stepsOn = false;
+        setTimeout(() => setView("rules"), 0);
+      }
     },
     true
   );
   // a search opens the Rules view with the results; Escape goes back to the scene
   $("#q").addEventListener("input", () => {
-    if (tokens.length) setView("rules");
+    if (tokens.length) {
+      stepsOn = false;
+      setView("rules");
+    }
   });
   // capture phase, before the page's own Escape (which closes a drawer or clears the search), so one Escape does one thing
   document.addEventListener(
@@ -498,6 +521,7 @@ function playerDet(a, c) {
     renderSpend();
     renderHits();
     renderWalk();
+    practiceBar();
     sessionClock();
   };
 }

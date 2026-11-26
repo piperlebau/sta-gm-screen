@@ -1,0 +1,286 @@
+// ---- Step by step: cheat sheets for situations at the table (2026-11-26; canvas "GM screen: step-by-step cheat sheets",
+// boards A and C). Each sheet runs one situation in the order it happens, in our own words, checked step by step against
+// the Core Rulebook pages it names. A step's button does that step in the app. "Practise" opens a throwaway scene with a
+// test character and a Klingon Warrior; finishing removes it and puts Momentum and Threat back.
+// Each step leads with one line to act on; "note" holds the detail and exceptions in smaller type.
+const SHEETS = [
+  {
+    id: "task",
+    title: "Attempting a task",
+    pages: "p. 257",
+    page: 257,
+    more: ["task-roll", "setting-difficulty", "buying-dice", "assistance", "complications", "momentum-basics"],
+    steps: [
+      {t: "The player picks an attribute and a department, plus a focus if one fits.", note: "The two ratings added together are the target number.", act: "call"},
+      {t: "You set the Difficulty, usually 0 to 5.", note: "It's how many successes the task needs."},
+      {t: "The pool is 2d20, plus any dice from talents and bought dice.", note: "Up to 3 more can be bought with Momentum or Threat: the first costs 1, the second 2 more, the third 3 more. Never more than 5d20."},
+      {t: "Optional: another character or the ship assists."},
+      {
+        t: "Roll. Each die at or under the target number is a success.",
+        note: "With a fitting focus, each die at or under the department rating counts 2; without one, only a 1 does. Each 20 causes a complication (and any number in a widened complication range).",
+        act: "roll",
+        try: "Roll for the test character: pick an attribute and a department, set Difficulty 2, and roll."
+      },
+      {t: "Successes at or above the Difficulty: the task succeeds.", note: "Each success beyond the Difficulty becomes 1 Momentum.", try: "The roll's result says whether it passed and how much Momentum it made."},
+      {t: "You describe what happens.", note: "On a success the player can spend Momentum; then apply any complications."}
+    ]
+  },
+  {
+    id: "hit",
+    title: "Someone gets hit",
+    pages: "pp. 290 to 292",
+    page: 290,
+    more: ["attack", "injuries", "stress", "npc-harm", "healing"],
+    steps: [
+      {t: "The attacker picks a weapon, a target, and Stun or Deadly.", note: "Deadly adds 1 Threat.", act: "attack", try: "Attack with the Klingon Warrior, aimed at the test character."},
+      {
+        t: "Roll. Melee: Daring + Security, Difficulty 1. Ranged: Control + Security, Difficulty 2.",
+        note: "Melee needs the target in Reach, and is opposed by their Daring + Security if they see it coming and can defend. Ranged needs them in sight, and is opposed by their Control + Security if they have cover."
+      },
+      {
+        t: "On a success the target suffers an Injury; the weapon sets its severity.",
+        note: "Each 2 Momentum adds 1 severity, up to 2 more. Protection lowers it, to no less than 1. If the attack was opposed and the defender won, they can step out of Reach, or spend 2 Momentum to hit back."
+      },
+      {
+        t: "A player character can avoid it by marking Stress equal to the severity.",
+        note: "Without that much room left: fill the track and take a complication. At full Stress (Fatigued): no avoiding. NPCs have no Stress: a Minor one is Defeated at once; a Notable one can spend that much Threat, once per scene; a Major one whenever there's Threat.",
+        act: "hit",
+        try: "Take a hit on the test character, severity 3, and avoid it. Then set their Stress to 9 and take another: there's room for 1, so they fill the track and take a complication. At 10 of 10 they can't avoid at all."
+      },
+      {t: "An Injury that lands Defeats them: prone, and out for the rest of the scene.", note: "With a Deadly Injury they're also Dying, and die at the end of the scene without medical attention.", try: "Take one more hit on the test character, and take the Injury."},
+      {t: "First Aid: an ally in Reach rolls Daring + Medicine, Difficulty 2.", note: "On a success the patient is no longer Defeated.", act: "revive", try: "Revive the test character."}
+    ]
+  },
+  {
+    id: "round",
+    title: "A combat round",
+    pages: "p. 277",
+    page: 277,
+    more: ["rounds-and-turns", "major-actions", "minor-actions", "paying-with-threat"],
+    steps: [
+      {
+        t: "You pick who goes first: normally a player character.",
+        note: "The one the story points to, or the highest Daring if unclear. If the NPCs clearly have the jump, as in an ambush, an NPC can go first; if it's unclear, 1 Threat lets one."
+      },
+      {t: "That character takes one major action and any minor actions.", note: "Tap their turn word in In this scene when they're done.", try: "Tap Ready on the test character's row."},
+      {
+        t: "The other side picks who goes next, from those who haven't acted.",
+        note: "To keep the initiative instead: 2 Momentum (a player can add 2 Threat instead; NPCs pay 2 Threat). Whoever gets the turn then hands the next one to the other side.",
+        try: "The choice is at the top of In this scene: keep it, or pass the turn."
+      },
+      {t: "Nobody acts twice in a round.", note: "When one side has nobody left, the other side finishes its turns.", try: "Tap Ready on the Klingon Warrior's row."},
+      {t: "When everyone has acted, start the next round.", act: "next", try: "Start the next round: every row goes back to Ready."}
+    ]
+  }
+];
+const ACTS = {
+  call: ["Ask to roll", "Who should roll?", c => isCrew(c) && c.kind === "pc", c => callRoll(c)],
+  roll: ["Roll", "Who rolls?", c => !isShip(c), c => openRoll(c)],
+  attack: ["Attack", "Who attacks?", c => !isShip(c), c => attackDlg(c)],
+  hit: ["Take a hit", "Who is hit?", c => !isShip(c) && !c.defeated, c => hitDlg(c)],
+  revive: ["Revive", "Who is revived?", c => c.defeated && !isShip(c), c => reviveChar(c)],
+  next: ["Next round", "", null, () => $("#nextRound").click()]
+};
+let sheetOn = "hit",
+  pracStep = {};
+const stepsBox = document.createElement("div");
+stepsBox.id = "stepsView";
+stepsBox.hidden = true;
+$("#cols").before(stepsBox);
+const practising = () => !!(state.practice && state.scenes.some(s => s.id === state.practice.sceneId));
+const inPractice = () => practising() && cur().id === state.practice.sceneId;
+function reviveChar(c) {
+  c.defeated = false;
+  c.injuries = c.injuries.filter(j => j.type !== "Stun");
+  addLog(c.name + " was revived.", c.sceneId);
+  save();
+  renderRoster();
+}
+function renderSheets() {
+  const s = SHEETS.find(x => x.id === sheetOn) || SHEETS[0],
+    prac = inPractice() && state.practice.sheet === s.id,
+    at = prac ? pracStep[s.id] || 0 : -1,
+    tick = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2"></path></svg>',
+    old = stepsBox.querySelector(".sheetBody"),
+    keep = old && stepsBox.dataset.on === s.id ? old.scrollTop : 0;
+  stepsBox.dataset.on = s.id;
+  stepsBox.innerHTML = html`<nav class="sheetList" aria-label="Cheat sheets">${SHEETS.map(
+    x =>
+      html`<button type="button" class="sheetBtn" data-sheet="${x.id}" aria-current="${String(x.id === s.id)}"><b>${x.title}</b><span>${
+        inPractice() && state.practice.sheet === x.id ? "Practising, step " + ((pracStep[x.id] || 0) + 1) + " of " + x.steps.length : x.steps.length + " steps, " + x.pages
+      }</span></button>`
+  )}</nav><section class="sheet" aria-labelledby="sheetHead"><h2 class="fbar f-coral" id="sheetHead">${s.title}</h2>${
+    prac
+      ? html`<div class="pracBar"><p>Practice scene: a test character and a Klingon Warrior. Your real scene isn't touched, and Momentum and Threat go back when you finish.</p><button type="button" class="btn pri" data-prac="end">Finish practice</button></div>`
+      : html`<div class="sheetTools">${
+          practising()
+            ? html`<button type="button" class="btn" data-prac="go">Back to the practice scene</button>`
+            : html`<button type="button" class="btn pri" data-prac="start">Practise with a test character</button>`
+        }<button type="button" class="btn" data-pg="${String(s.page)}">Open the rulebook, ${s.pages}</button></div>`
+  }<div class="sheetBody"><ol class="steps">${s.steps.map((st, i) => {
+    const done = prac && i < at,
+      now = prac && i === at,
+      a = st.act && ACTS[st.act];
+    return html`<li class="${done ? "done" : now ? "now" : ""}"${now ? raw(' aria-current="step"') : ""}><span class="num" aria-hidden="true">${done ? raw(tick) : String(i + 1)}</span><div><p>${st.t}</p>${st.note ? html`<p class="note">${st.note}</p>` : ""}${
+      prac && now && st.try ? html`<p class="try">Try it: ${st.try}</p>` : ""
+    }</div><div class="acts">${a ? html`<button type="button" class="btn" data-act="${st.act}" data-i="${String(i)}">${a[0]}</button>` : ""}${
+      now ? html`<button type="button" class="btn" data-step="${String(i + 1)}">${i + 1 < s.steps.length ? "Next step" : "Start again"}</button>` : ""
+    }</div></li>`;
+  })}</ol><p class="sheetMore">More detail: ${s.more
+    .filter(id => byId[id])
+    .map((id, i) => html`${i ? ", " : ""}<button type="button" data-more="${id}">${byId[id].title}</button>`)}</p></div></section>`;
+  // a redraw keeps the sheet where it was; while practising, the current step comes into view
+  const sh = stepsBox.querySelector(".sheetBody"),
+    now = sh.querySelector("li.now");
+  sh.scrollTop = keep;
+  if (now) {
+    const top = now.getBoundingClientRect().top - sh.getBoundingClientRect().top,
+      bottom = top + now.offsetHeight;
+    if (top < 0 || bottom > sh.clientHeight) sh.scrollTop += top - 8;
+  }
+}
+// do a step: pick who it's for when more than one character fits
+function runAct(k) {
+  const [, ask, fits, run] = ACTS[k];
+  if (!fits) return run();
+  const who = state.chars.filter(c => c.sceneId === cur().id && fits(c));
+  if (who.length === 1) return run(who[0]);
+  if (!who.length)
+    return openDlg(ask.replace("?", ""), html`<p>Nobody in this scene fits. ${k === "revive" ? "Nobody here is Defeated." : "Add a character first."}</p>`, null, null);
+  openDlg(ask, html`<div class="trkBtns">${who.map(c => html`<button type="button" class="btn" data-who="${c.id}">${c.name}</button>`)}</div>`, null, null);
+  dlg.whoRun = run;
+}
+onDlg("who", b => {
+  const c = state.chars.find(x => x.id === b.dataset.who),
+    run = dlg.whoRun;
+  if (!c || !run) return;
+  dlg.whoRun = null;
+  run(c);
+});
+stepsBox.addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.dataset.sheet) {
+    sheetOn = b.dataset.sheet;
+    renderSheets();
+    const again = stepsBox.querySelector('[data-sheet="' + sheetOn + '"]');
+    if (again) again.focus();
+  } else if (b.dataset.act) {
+    if (inPractice() && state.practice.sheet === sheetOn) pracStep[sheetOn] = +b.dataset.i;
+    renderSheets();
+    runAct(b.dataset.act);
+  } else if (b.dataset.step) {
+    const s = SHEETS.find(x => x.id === sheetOn);
+    pracStep[sheetOn] = +b.dataset.step % s.steps.length;
+    renderSheets();
+    const n = stepsBox.querySelector("li.now [data-step]");
+    if (n) n.focus();
+  } else if (b.dataset.pg) showPdf(+b.dataset.pg, "core");
+  else if (b.dataset.more) openDetail(b.dataset.more);
+  else if (b.dataset.prac === "start") startPractice(sheetOn);
+  else if (b.dataset.prac === "go") {
+    switchScene(state.scenes.findIndex(s => s.id === state.practice.sceneId));
+    state.practice.sheet = sheetOn;
+    renderSheets();
+  } else if (b.dataset.prac === "end") endPractice();
+});
+// ---- Practise: a scene of its own, a test character and a Klingon Warrior; phones never see them (server.js)
+function startPractice(sheet) {
+  if (practising()) return;
+  const back = cur().id,
+    sc = newScene("Practice");
+  state.practice = {sceneId: sc.id, back, momentum: state.momentum, threat: state.threat, sheet};
+  state.scenes.push(sc);
+  state.active = state.scenes.length - 1;
+  tracks = cur().tracks;
+  const pc = pcFromSheet({
+    name: "Test character",
+    practice: true,
+    stressMax: 10,
+    values: ["Here to learn"],
+    attributes: {control: 9, daring: 10, fitness: 10, insight: 9, presence: 9, reason: 9},
+    departments: {command: 2, conn: 2, engineering: 2, medicine: 3, science: 2, security: 3},
+    focuses: [],
+    traits: []
+  });
+  pc.sceneId = sc.id;
+  state.chars.push(pc);
+  const kw = Object.values(byId).find(x => x.npc && x.title === "Klingon Warrior");
+  if (kw) {
+    const n = fromNpc(kw.npc, "Klingon Warrior");
+    Object.assign(n, {practice: true, hidden: false, sceneId: sc.id});
+    state.chars.push(n);
+  }
+  pracStep[sheet] = 0;
+  openCard = pc.id;
+  addLog("Practice started.", sc.id);
+  save();
+  renderRoster();
+  renderScene();
+  renderTracks();
+  renderSheets();
+}
+function endPractice() {
+  const p = state.practice;
+  if (!p) return;
+  const gone = new Set(state.chars.filter(c => c.practice || c.sceneId === p.sceneId).map(c => c.id));
+  state.chars = state.chars.filter(c => !gone.has(c.id));
+  state.pendingHits = list(state.pendingHits).filter(h => !gone.has(h.targetId));
+  state.log = state.log.filter(x => x.sceneId !== p.sceneId);
+  state.scenes = state.scenes.filter(s => s.id !== p.sceneId);
+  state.momentum = p.momentum;
+  state.threat = p.threat;
+  const i = state.scenes.findIndex(s => s.id === p.back);
+  state.practice = null;
+  pracStep = {};
+  if (gone.has(openCard)) openCard = "";
+  pools();
+  switchScene(i < 0 ? 0 : i);
+  renderIncoming();
+  renderSheets();
+}
+// the Scene view says when it's the practice scene, with the way out
+function practiceBar() {
+  let bar = $("#practiceBar");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "practiceBar";
+    bar.className = "pracBar";
+    $("#sceneHead").before(bar);
+    bar.addEventListener("click", ev => {
+      const b = ev.target.closest("[data-prac]");
+      if (!b) return;
+      if (b.dataset.prac === "end") endPractice();
+      else {
+        sheetOn = state.practice.sheet;
+        setView("rules");
+        showSteps(true);
+      }
+    });
+  }
+  bar.hidden = !inPractice();
+  if (!bar.hidden)
+    bar.innerHTML = html`<p>Practice scene. Your real scene isn't touched.</p><button type="button" class="btn" data-prac="sheet">Back to the steps</button><button type="button" class="btn pri" data-prac="end">Finish practice</button>`;
+}
+// a search lists the sheets that match, above the rule results
+function sheetSearch() {
+  if (!tokens.length || !$("#cols").firstElementChild) return;
+  const hits = SHEETS.filter(s => {
+    const text = (s.title + " " + s.steps.map(x => x.t + " " + (x.note || "")).join(" ")).toLowerCase();
+    return tokens.every(t => text.includes(t));
+  });
+  if (!hits.length) return;
+  $("#cols").insertAdjacentHTML(
+    "afterbegin",
+    html`<section class="panel sheetHits"><h2 class="strip c0">Step by step</h2><div class="pbody">${hits.map(s => html`<button type="button" class="row" data-sheethit="${s.id}"><b>${s.title}</b> <span class="sub">${s.steps.length} steps</span></button>`)}</div></section>`
+  );
+}
+$("#cols").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-sheethit]");
+  if (!b) return;
+  sheetOn = b.dataset.sheethit;
+  $("#q").value = "";
+  tokens = [];
+  render();
+  showSteps(true);
+});

@@ -169,7 +169,7 @@ function renderRoster() {
         })}`
       : ""
   }`;
-  $("#roundN").textContent = "Round " + cur().round;
+  $("#roundN").textContent = (state.practice && state.practice.sceneId === cur().id ? "Practice, round " : "Round ") + cur().round;
   renderTabs();
 }
 // open a character's card and bring its row to the top of the roster (the row stays there while the card scrolls)
