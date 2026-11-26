@@ -557,6 +557,9 @@ body:not(.player) #sceneHead{display:flex;align-items:center;gap:8px;flex-wrap:w
 body:not(.player) #sceneName{flex:0 1 320px;min-width:180px;width:auto;height:44px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:0 2px;font:600 24px var(--head);letter-spacing:.04em;text-transform:uppercase}
 body:not(.player) #sceneName:hover,body:not(.player) #sceneName:focus{border-bottom-color:var(--line)}
 body:not(.player) #sceneTabs{gap:6px}
+/* the name and End scene keep the first line; with other scenes, their tabs take a line of their own under it */
+body:not(.player) #sceneName{order:0}body:not(.player) #sceneTabs{order:1}body:not(.player) #sceneHead .grow{order:2}body:not(.player) #newScene{order:3}body:not(.player) #sceneNote{order:4}
+body:not(.player) #sceneTabs:has(.tab){order:5;flex-basis:100%}
 body:not(.player) #sceneTabs .tab{border-radius:22px;border:0;background:#2A3552;font-weight:500}
 body:not(.player) #sceneTabs .tab .sub{display:none}
 body:not(.player) #sceneTabs .tab[aria-selected=true]{background:var(--ink);color:#000}
@@ -607,7 +610,7 @@ body:not(.player) #addChar{align-self:flex-start}
 .who .turn.done{background:#141414;color:#7D879C;text-decoration:none}
 .who .turn.next{background:var(--ink);color:#000}
 .who .turn.hid{outline:2px dashed var(--line);outline-offset:-2px}
-.who.open{border-bottom:0}
+.who.open{border-bottom:0}.who.open .whoLine{display:none}
 #roster .who+.card{padding:2px 0 10px 16px;border-bottom:1px solid #1E2638}
 #roster .who+.card .cname{display:none}
 #roster .who+.card .cardTop .sub{display:block;padding:0}
