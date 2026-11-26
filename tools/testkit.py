@@ -15,6 +15,7 @@ def finish(label):
 # ---- settle: every page records its last activity (DOM change, server event, request); settle() returns once all
 # pages have been quiet for QUIET ms with no request in flight and no GM save waiting to go out, or after cap ms.
 ACT_JS = r"""(() => {
+  window.STA_OPEN_ALL = true; // every In this scene card open, so the suites reach card buttons directly (the fit check and smoke test do not set it)
   window.__act = Date.now(); window.__inflight = 0;
   const bump = () => { window.__act = Date.now(); };
   const ES = window.EventSource;
@@ -74,7 +75,7 @@ async def shut(p):
     for _ in range(3):
         if not await p.evaluate("document.querySelector('#dlg') && document.querySelector('#dlg').open"): return
         await p.click("#dlgCancel"); await p.wait_for_timeout(50)
-async def fresh(b, w=1366, h=768, page="dist/index.html", downloads=False):
+async def fresh(b, w=1280, h=670, page="dist/index.html", downloads=False):
     pg = await (await b.new_context(viewport={"width": w, "height": h}, accept_downloads=downloads)).new_page(); pg.set_default_timeout(8000)
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     await pg.goto("file://" + str(ROOT / page)); await pg.wait_for_timeout(1500)  # after a load, fixed: some setup runs after awaits settle() cannot see
@@ -102,7 +103,7 @@ class Server:
         self.p.terminate(); self.p.wait(); self.save.unlink(missing_ok=True)
         if self.had is not None: self.save.write_text(self.had)
 async def gm_and_player(b, srv):
-    gm = await (await b.new_context(viewport={"width": 1504, "height": 1003})).new_page(); gm.set_default_timeout(8000)
+    gm = await (await b.new_context(viewport={"width": 1280, "height": 670})).new_page(); gm.set_default_timeout(8000)
     errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
     await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
     if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
