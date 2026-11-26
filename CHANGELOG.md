@@ -10,7 +10,8 @@ Built boards A and C of the canvas "GM screen: step-by-step cheat sheets" (src/s
 - Each sheet links its rule entries ("More detail") and opens the rulebook at its page. A search lists matching sheets above the rule results.
 - Practise with a test character: a practice scene with a test character and a Klingon Warrior. The sheet tracks the current step, with a "Try it" line, and brings it into view. Finish practice (on the sheet and in the Scene view) removes the scene, its characters and log lines, and puts Momentum and Threat back. Phones never see the practice scene or its characters (server.js publicView), and the walkthrough doesn't count the test character.
 - The sheets correct one thing I'd told the owner in chat: a player character without enough room left to avoid an Injury can still avoid it by filling the Stress track and taking a complication (Core p. 277); only at full Stress (Fatigued) is there no avoiding it. The app already worked this way.
-- Not built yet: board B (a sheet pinned beside the scene) and the other three sheets (Spending Momentum and Threat, Extended tasks, Ending a scene or a mission).
+- Three more sheets the same day, each step checked against the book: Spending Momentum and Threat (pp. 259 to 265), Extended tasks (pp. 271 to 272), and Ending a scene or a mission (pp. 259 to 264, with pp. 292, 308 and 346 for the scene end). Their buttons: Add a track, Show the tracks, End scene, End mission. The ending sheet has no Practise, since ending the practice scene would leave a real one behind.
+- Not built yet: board B (a sheet pinned beside the scene).
 - Tests: gm_test.py part "sheets", phone_test.py part "practice" (port 8845), and the design check covers Step by step and practice at all three sizes. Full tier passes.
 
 ## 2026-11-26 Fresh layout at the owner's screen size (Claude Opus 5.5)

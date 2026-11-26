@@ -71,6 +71,84 @@ const SHEETS = [
       {t: "Nobody acts twice in a round.", note: "When one side has nobody left, the other side finishes its turns.", try: "Tap Ready on the Klingon Warrior's row."},
       {t: "When everyone has acted, start the next round.", act: "next", try: "Start the next round: every row goes back to Ready."}
     ]
+  },
+  {
+    id: "pools",
+    title: "Spending Momentum and Threat",
+    pages: "pp. 259 to 265",
+    page: 259,
+    more: ["momentum-basics", "momentum-spends", "paying-with-threat", "threat-basics", "threat-spends"],
+    steps: [
+      {
+        t: "A task's extra successes become Momentum.",
+        note: "Each success beyond the Difficulty is 1. The player spends it a point at a time, seeing each result before the next.",
+        act: "roll",
+        try: "Roll for the test character at Difficulty 1 and watch the extra successes become Momentum."
+      },
+      {
+        t: "Spend it to improve the result.",
+        note: "The common spends: buy d20s (1, 2, 3), create a trait (2), keep the initiative (2), obtain information (1 a question), reduce time (2), a swift action (2), an extra minor action (1). Players can propose others that fit the scene."
+      },
+      {t: "What's left goes into the group pool, up to 6.", note: "Anything that won't fit is lost unless spent right away. On a later success, any player can spend from the pool as well.", try: "The Momentum bar in the header is the group pool."},
+      {t: "Immediate spends can be paid with Threat instead, point for point.", note: "In practice, buying dice and keeping the initiative. Once the dice are rolled, only Momentum pays for anything else."},
+      {
+        t: "You gain Threat when players take risks.",
+        note: "2 for each complication a player ignores, 1 for escalation such as lethal force, and whatever is paid in place of Momentum. Also 1 per leftover NPC Momentum, and 1 or 2 for a dangerous new scene or an NPC raising the alarm. An adventure starts with 2 per player character."
+      },
+      {
+        t: "You spend Threat to make trouble and to power NPCs.",
+        note: "A complication costs 2, cancelling an NPC's complication 2. Reinforcements: 1 per Minor NPC, 2 per Notable, a ship's Scale. NPCs pay Threat wherever players would spend Momentum or add Threat."
+      },
+      {t: "When a scene ends, 1 Momentum leaves the pool.", note: "A mission starts with none."}
+    ]
+  },
+  {
+    id: "extended",
+    title: "Extended tasks",
+    pages: "pp. 271 to 272",
+    page: 271,
+    more: ["extended-tasks", "breakthroughs", "challenges"],
+    steps: [
+      {
+        t: "You set the track: how many boxes, the Difficulty, and any Resistance.",
+        note: "For work that would be routine without pressure, done in a hurry or in danger. Breakthroughs, if you use them, sit at the halfway and three-quarter boxes.",
+        act: "track",
+        try: "Add a track: 8 boxes, Difficulty 2, Resistance 1."
+      },
+      {t: "A character rolls a task against that Difficulty.", note: "A success at cost counts too.", act: "roll", try: "Roll for the test character with Engineering (rating 2) at Difficulty 2."},
+      {t: "On a success, Impact is the rating of the department they used.", note: "If the ship assisted, its department can be used instead. Talents and other things can change it."},
+      {
+        t: "Take the Resistance off Impact, never below 1, and fill that many boxes.",
+        note: "Each 2 Momentum adds 1 Impact (Repeatable); each complication can take 1 away.",
+        act: "tracks",
+        try: "Record the success on the track: Engineering 2 less Resistance 1 fills 1 box."
+      },
+      {t: "Reaching a breakthrough box changes the situation; you decide how.", note: "Better, worse, or just different: for example the Difficulty or Resistance moves by 1, a trait appears or goes, or something happens."},
+      {t: "When every box is filled, the job is done."}
+    ]
+  },
+  {
+    id: "end",
+    title: "Ending a scene or a mission",
+    pages: "pp. 259 to 264",
+    page: 261,
+    noPractice: true,
+    more: ["momentum-basics", "injuries", "determination", "gaining-determination", "threat-basics"],
+    steps: [
+      {t: "Before the scene ends, check for anyone Dying.", note: "A character Defeated with a Deadly Injury dies at the end of the scene without medical attention."},
+      {
+        t: "End the scene: 1 Momentum leaves the pool.",
+        note: "Turns start again. NPCs' Personal Threat refills, and a Notable NPC can avoid an Injury again. Ships' shields come back to full. You decide which traits stay.",
+        act: "endscene"
+      },
+      {t: "Pick where the story goes: the same place, or somewhere new.", note: "Somewhere new opens a new scene and brings the crew over."},
+      {t: "Ending a session changes nothing by the rules.", note: "Momentum, Threat, Determination and injuries carry on until the mission ends."},
+      {
+        t: "End the mission: Determination back to 1 for each player character, Momentum to 0.",
+        note: "Threat for the next adventure: 2 per player character, more for a tense one, less for a quiet one. Challenged values get rewritten. Anyone still injured: decide with the players what treatment happened.",
+        act: "endmission"
+      }
+    ]
   }
 ];
 const ACTS = {
@@ -79,7 +157,11 @@ const ACTS = {
   attack: ["Attack", "Who attacks?", c => !isShip(c), c => attackDlg(c)],
   hit: ["Take a hit", "Who is hit?", c => !isShip(c) && !c.defeated, c => hitDlg(c)],
   revive: ["Revive", "Who is revived?", c => c.defeated && !isShip(c), c => reviveChar(c)],
-  next: ["Next round", "", null, () => $("#nextRound").click()]
+  next: ["Next round", "", null, () => $("#nextRound").click()],
+  track: ["Add a track", "", null, () => editTrack(null)],
+  tracks: ["Show the tracks", "", null, () => setView("scene")],
+  endscene: ["End scene", "", null, () => endSceneDlg()],
+  endmission: ["End mission", "", null, () => endMissionDlg()]
 };
 let sheetOn = "hit",
   pracStep = {};
@@ -113,9 +195,11 @@ function renderSheets() {
     prac
       ? html`<div class="pracBar"><p>Practice scene: a test character and a Klingon Warrior. Your real scene isn't touched, and Momentum and Threat go back when you finish.</p><button type="button" class="btn pri" data-prac="end">Finish practice</button></div>`
       : html`<div class="sheetTools">${
-          practising()
-            ? html`<button type="button" class="btn" data-prac="go">Back to the practice scene</button>`
-            : html`<button type="button" class="btn pri" data-prac="start">Practise with a test character</button>`
+          s.noPractice
+            ? ""
+            : practising()
+              ? html`<button type="button" class="btn" data-prac="go">Back to the practice scene</button>`
+              : html`<button type="button" class="btn pri" data-prac="start">Practise with a test character</button>`
         }<button type="button" class="btn" data-pg="${String(s.page)}">Open the rulebook, ${s.pages}</button></div>`
   }<div class="sheetBody"><ol class="steps">${s.steps.map((st, i) => {
     const done = prac && i < at,
