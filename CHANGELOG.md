@@ -16,7 +16,7 @@ Follow-up to the talent reminders: the owner asked for the "not covered" items 1
 - Fire dialog: Thread the Needle, +1 (or +2 against a ship of double Scale or more) when an enemy ship attacks a smaller player ship whose pilot has it.
 - Reminders added to the roller's own list: Close Protection and Covering Advance after a success, and Fellowship Specialty.
 - An independent agent checked all 30 new entries against the book. It found 8 problems, all fixed: Chief of Staff is the assistant's, not an ally's; Collaboration, Methodical Planning and Hands-On Pilot need no presence; NPCs spend Threat; Covering Advance's effect; Close Protection covers one attack; Thread the Needle only against enemies. It also found Fellowship Specialty, which is now added.
-- Still not covered: Ushaan and Warrior's Spirit when defending (no one at the table plays those species); the other ship-combat talents (Precise Evasion, Attack Run, Glancing Impact, Strafing Run, Efficient Evasion); assist talents on the phone (the phone has no assist picker and doesn't receive other characters' talents).
+- Still not covered: Ushaan and Warrior's Spirit when defending (waiting to hear whether anyone at the table plays an Andorian or Klingon); the other ship-combat talents (Precise Evasion, Attack Run, Glancing Impact, Strafing Run, Efficient Evasion); assist talents on the phone (the phone has no assist picker and doesn't receive other characters' talents).
 - Tests: gm_test.py part ships_talents extended; builder_test.py checks a talent choice. Full tier passes.
 
 ## 2026-11-26 Ship damage in rolls, small craft, ships elsewhere, talent reminders (Claude Opus 5.5)
