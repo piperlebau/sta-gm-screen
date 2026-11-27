@@ -89,37 +89,22 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 - Before calling a task done: `python3 tools/run.py full --build` must print ALL OK. New rules maths goes in rules.js (or lifepath.js) with a check in rules_test.js; the screens only call it. Do not edit the tests to make them pass; if a test is wrong, say so in the changelog.
 - A reviewer will follow `REVIEW.md`.
 
-## Task queue, in suggested order
-**Proposed (2026-11-26): book-completeness gaps, owner said yes to the list.** In suggested order:
-1. Breaches and destroyed systems count in rolls and ship assistance.
-2. Small craft (Core pp. 232-234): shuttlepod, shuttlecraft, runabout. 0 Resistance, Reroute Power only, +1 Difficulty when a full-size ship attacks them.
-3. Ship assistance from a ship in another scene.
-4. Talent reminders in the roll dialog. List the roller's talents that match the attribute, department or focus. Each gets a checkbox, and the app does the maths. The GM decides; the app never applies a talent on its own. Caveat: data/talents.json is not audited against the book (see Verified vs not), so check each effect against its page before encoding it.
-5. Character development (pp. 166-175): end-of-adventure personal log (prefilled from challenged values), milestones and arcs, Reputation with awards and reprimands.
-6. Social conflict step-by-step sheet.
-7. Later: repairs as a task (p. 312), station actions that change numbers, starship cheat sheets.
+## Task queue, in suggested order (tidied 2026-11-26)
+Done and recorded in CHANGELOG.md, no longer listed here: the redesign and fresh layout, step-by-step sheets, the book-completeness items 1 to 4 (ship damage in rolls, small craft, ships elsewhere, talent reminders), talents with a choice and talents held by others, the melee defence, the Ship builder rules, and spaceframes, ship talents and weapon tables (the old task 12; a 2364 Galaxy build was checked against Core pp. 192 to 231).
 
-Not doing: auto-detecting talents, adventure text, gear inventories, ship positions on a map. Crew Support is already tracked (support.js); an earlier audit wrongly listed it as missing.
-BUILT 2026-11-26: items 1 to 4 (rules.js sysDamage and isSmallCraft, roller.js, push.js, shipfire.js, data/ships.json small craft, src/talentfx.js); see CHANGELOG. Next: 5 to 7 when the owner asks.
-**Proposed (2026-11-26): step-by-step cheat sheets.** Mockup canvas "GM screen: step-by-step cheat sheets" (slug fbaf4cd8-a6b5-46b8-bc13-376ff9d95828, source /home/claude/design-sheets/project): A a Step by step tab in Rules (list of 6 sheets, numbered steps with do-it buttons and page refs); B a sheet pinned beside the scene in place of Rolls and notes, tracking the current step; C Practise a hit in a throwaway practice scene. Step text comes from the app's own rule entries (task-roll, attack, injuries, npc-harm, rounds-and-turns). BUILT 2026-11-26: A and C with all six sheets, checked against the book; see CHANGELOG. Next if wanted: B (pin beside the scene), after the owner's next session (about 2026-12-03).
+The owner's table: the Enterprise-D (Galaxy class) in 2364, running "The Celestial Algorithm" (Quickstart Guide). Players are a Saurian, a Klingon, a Vulcan and an android. Prep doc: "The Celestial Algorithm on the Enterprise-D: GM prep" (a Docs artifact).
 
-**Next (2026-11-26): fresh look at the GM layout.** The owner's real screen: 2560x1600 at 200% scale = 1280x800 CSS px; a maximized browser leaves about 1280x670. Tests mostly ran at 1504x1003, and DESIGN rule 8 only checked page scroll, so the board is crammed and clips inside panels (walkthrough cut off, folded Roster keeps an empty block, turn chips run off the bar). In Play at 1280x670 the header rows take about 265 px. Mockup published: canvas "GM screen at 1280×670: fresh layout" (slug b1886d75-80d1-4a61-95c0-ed6fb8e4cade, source /home/claude/design-fresh/project). Proposal: one header row (search, pools, Roll, Undo, needs-you count); rail = Scene, Rules, NPCs, Notes, then Start here, Join code, Campaign, Help and Real dice toggles; one main view at a time (Rules sections become tabs); an 'In this scene' column always at the right that merges Turns and Roster (Ready/Acted per character, tap to expand actions) with To-handle cards on top; Prep/Play toggle retired (the rail picks the view); no scene bar; help adds no rows. APPROVED 2026-11-26 with all three recommendations (retire Prep/Play, merge Turns into the roster column, Campaign file inside Campaign). Build order: 1 tests and design check at 1280x670 and 1280x800 (clipping inside panels too); 2 one header row, Help and Real dice to the rail; 3 shorter rail, Rules sections as tabs, one main view; 4 In this scene column; 5 Scene view, scene bar and walkthrough panel removed; 6 independent check, publish, packages. Progress is ticked in CHANGELOG under 'Fresh layout'. Status (2026-11-26): built, independently checked (1 blocker, 8 should-fix fixed; see CHANGELOG), merged to main, published and packaged. Open: the owner's look at the real screen; the real-phone check. The approved LCARS mockup (design-deai/project/LcarsBoard.dc.html) had one header row and six rail items; the build drifted to three rows and twelve.
+| # | Task | Notes |
+|---|---|---|
+| 1 | Fix whatever the first real session turns up | Ask the owner after the session (around 2026-12-03) |
+| 2 | Data audit | Checked so far: roll-affecting talents (Core pp. 149 to 165), the Galaxy build, the four species above and the Quickstart NPCs. Still unchecked: the rest of the NPC and ship library, the other species. Use an independent checker against the books |
+| 3 | Character development (Core pp. 166 to 175) | End-of-adventure personal log, filled in from challenged values; milestones and arcs; Reputation with awards and reprimands |
+| 4 | Social conflict step-by-step sheet | |
+| 5 | Repairs as a task (p. 312), station actions that change numbers, starship step-by-step sheets | |
+| 6 | Small gaps | Other ship-combat talents (Precise Evasion, Attack Run, Glancing Impact, Strafing Run, Efficient Evasion); talents held by others on the phone; department-only Crew Support as its own pool in support.js |
+| 7 | Nice-to-haves | Cheat sheet pinned beside the scene (design board B), more sheets (Determination and values, starting a mission), preparing scenes ahead |
 
-**Now: the redesign** (spec approved 2026-11-25: https://claude.ai/artifact/HJnLzjnVES6aD1WotECd7d; rules in DESIGN.md). Order: fuller-LCARS mockup (approved), phone (done 2026-11-25, src/phone.css), test regrouping (done), then the GM board (done: 1 Prep/Play/Help/Real dice, 2 dialog design rules, 3 rail names and Revive, 4 Join and Threat complications, 5 Ask to roll, 6 Incoming split and folding, 7 LCARS details (turn caps, Incoming labels, card names); independent review done and its fixes in; frame bars and 1024 layout done 2026-11-26; Prep strip shows whole panels; open: a real-phone check by the owner), then the builder (done 2026-11-25: rating tap, Next to place, used-up department ratings, Send clear of the bars, Lifepath timing, 44 px targets; design_test builder strict); each surface joins the must-pass list with `design_test.py <surface>`. Then a small rules batch (bat'leth escalation p. 326, Human Faith of the Heart, combat carry-over).
-
-Tasks 2-10 were done on 2026-11-13 by Claude Opus 5.5 (see CHANGELOG.md, commits after `baseline-nov13`). Remaining:
-
-| # | Task | Notes | Difficulty |
-|---|---|---|---|
-| 1 | Fix whatever the first real Windows run turns up | Join address fixed 2026-11-15; wait for the next report | varies |
-| 11 | Data audit | Compare NPC, ship, talent, species entries with the books page by page | needs the strongest model available, or the owner |
-| 12 | Spaceframes, ship talents, starship weapon tables | Core pp. 192-231; needs reading the book | needs a careful model |
-
-Tasks 11-12 depend on reading rules accurately: do not give them to a small model unchecked.
-
-Round-table tiers 1 and 2 done 2026-11-15. Remaining from it: prep scenes, starship combat (task 12), data audit (task 11). Earlier playtest follow-ups: "Value challenged" button on crew cards (adds Determination, logs it); Directives box in the scene, visible to players; plain-language hints for Resistance and tracker marks; trait hints in the roller.
-
-Smaller follow-ups noted in CHANGELOG.md: ship assist and trait effects in the player roller; ship-to-ship attack flow; Piercing personal weapons; group-challenge rule.
+Not doing: auto-detecting talents, adventure text, gear inventories, ship positions on a map.
 
 ## Running two test suites at once
 phone_test.py, gm_test.py, builder_test.py, privacy_test.py and design_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8846, 8851, 8861). run.py runs suites one at a time because they share local/campaign.json. Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
