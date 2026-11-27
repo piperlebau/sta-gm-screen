@@ -951,7 +951,7 @@ async def sheets(b):
     await pg.click('#rail [data-s="__rules"]'); await pg.wait_for_timeout(150)
     check("Step by step is the first tab in Rules", await pg.evaluate("$('#drawerHead .btn').dataset.ds") == "__steps")
     await pg.click('#drawerHead [data-ds="__steps"]'); await pg.wait_for_timeout(150)
-    check("it shows the cheat sheets in place of the rules", await pg.is_visible("#stepsView") and not await pg.is_visible("#cols") and await pg.locator("#stepsView .sheetBtn").count() == 6 and await pg.get_attribute('#drawerHead [data-ds="__steps"]', "aria-selected") == "true")
+    check("it shows the cheat sheets in place of the rules", await pg.is_visible("#stepsView") and not await pg.is_visible("#cols") and await pg.locator("#stepsView .sheetBtn").count() == 7 and await pg.get_attribute('#drawerHead [data-ds="__steps"]', "aria-selected") == "true")
     await pg.click('#stepsView [data-sheet="task"]')
     check("a sheet opens with numbered steps, a lead line each and the page", await pg.locator("#stepsView ol.steps > li").count() == 7 and "p. 257" in await pg.inner_text("#stepsView .sheetTools"))
     await pg.click('#stepsView [data-sheet="hit"]')
@@ -993,6 +993,13 @@ async def sheets(b):
     await pg.click('#stepsView [data-sheet="extended"]'); await pg.click('#stepsView [data-act="track"]'); await pg.wait_for_timeout(150)
     check("the extended task sheet's Add a track opens the track dialog", await pg.evaluate("document.querySelector('#dlg').open"))
     await pg.click("#dlgCancel")
+    # the social conflict sheet: its steps and do-it buttons (Core pp. 278 to 283)
+    await pg.evaluate("setView('rules'); showSteps(true)"); await pg.click('#stepsView [data-sheet="social"]')
+    txt = await pg.inner_text("#stepsView .sheet")
+    check("the social conflict sheet: yield or resist, tools, the opposed roll, Stress", all(k in txt for k in ["yields or resists", "social tool", "successes set the Difficulty", "taking Stress"]), txt[:200])
+    check("its trait and Stress steps have do-it buttons", await pg.locator('#stepsView .sheet [data-act="trait"]').count() == 1 and await pg.locator('#stepsView .sheet [data-act="stress"]').count() == 1)
+    await pg.click('#stepsView .sheet [data-act="trait"]')
+    check("Add a trait goes to the scene's trait box", await pg.evaluate("document.activeElement && document.activeElement.id === 'traitIn'"))
     check("no page errors (Step by step)", not errs, errs[:2])
 
 async def ships_talents(b):

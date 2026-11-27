@@ -128,6 +128,45 @@ const SHEETS = [
     ]
   },
   {
+    id: "social",
+    title: "Social conflict: making a request",
+    pages: "pp. 278 to 283",
+    page: 279,
+    more: ["persuasion", "social-tools", "lying-to-players", "talking-in-combat"],
+    steps: [
+      {
+        t: "Say what one side asks of the other: one request.",
+        note: "Split a big goal into smaller requests. There are no set attribute and department pairs: pick what fits what is being said (p. 280).",
+        try: "The Klingon Warrior demands the test character's phaser."
+      },
+      {
+        t: "The other side yields or resists.",
+        note: "Yield: they agree as far as is reasonable, with no roll. Resist: it becomes an opposed task. A refused request can't be asked again unless it, or the situation, changes (p. 279).",
+        try: "The test character resists."
+      },
+      {
+        t: "Either side may use a social tool first. Each is an action and usually leaves a trait.",
+        note: "Deception: opposed, the liar rolls first; a fooled target gains a trait for the lie. Evidence: a trait that makes asking possible or 1 easier. Intimidation: opposed, easier from strength; it leaves a fear trait, or makes later threats harder, and breeds hostility. Negotiation: an offer trait and a complication for its cost (pp. 280 to 283).",
+        act: "trait",
+        try: "Add the trait Outnumbered to the scene: the Klingon's intimidation worked."
+      },
+      {
+        t: "The asker rolls first: their successes set the Difficulty.",
+        note: "Traits from the social tools can make it harder or easier.",
+        act: "roll",
+        try: "Roll for the Klingon Warrior: Presence + Command. Note the successes."
+      },
+      {t: "The resister rolls whatever attribute and department fit.", note: "They need as many successes as the asker scored.", act: "roll", try: "Roll for the test character, with that Difficulty."},
+      {t: "Resister wins: the request is refused, and nothing else happens.", note: "", try: "If the test character won, the phaser stays put."},
+      {
+        t: "Asker wins: the resister gives in, or keeps refusing by taking Stress.",
+        note: "Stress equal to the asker's successes, +1 for each 2 Momentum the asker spends, +1 for each lie that worked and each piece of evidence accepted. NPCs have no Stress: a Notable or Major NPC may spend Threat instead to avoid a consequence (pp. 278 and 280).",
+        act: "stress",
+        try: "If the Klingon won, mark the test character's Stress, or hand over the phaser."
+      }
+    ]
+  },
+  {
     id: "end",
     title: "Ending a scene or a mission",
     pages: "pp. 259 to 264",
@@ -161,7 +200,25 @@ const ACTS = {
   track: ["Add a track", "", null, () => editTrack(null)],
   tracks: ["Show the tracks", "", null, () => setView("scene")],
   endscene: ["End scene", "", null, () => endSceneDlg()],
-  endmission: ["End mission", "", null, () => endMissionDlg()]
+  endmission: ["End mission", "", null, () => endMissionDlg()],
+  trait: [
+    "Add a trait",
+    "",
+    null,
+    () => {
+      setView("scene");
+      if ($("#traitIn")) $("#traitIn").focus();
+    }
+  ],
+  stress: [
+    "Mark Stress",
+    "Who takes the Stress?",
+    c => usesStress(c),
+    c => {
+      setView("scene");
+      showCard(c.id, true);
+    }
+  ]
 };
 let sheetOn = "hit",
   pracStep = {};

@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-26 Step by step: social conflict (Claude Opus 5.5)
+- New sheet "Social conflict: making a request" (Core pp. 278 to 283), in 7 steps: the request, yield or resist, social tools (deception, evidence, intimidation, negotiation), the asker's roll setting the Difficulty, the resister's roll, and the outcomes. A won request costs the resister Stress (+1 per 2 Momentum, per lie that worked, and per piece of evidence accepted), or Threat for a Notable or Major NPC. It can be practised with the test character and the Klingon Warrior.
+- New do-it buttons: "Add a trait" goes to the scene's trait box; "Mark Stress" opens the chosen character's card.
+- Tests: gm_test.py part sheets (7 sheets; the social sheet's steps and buttons).
+
 ## 2026-11-26 The players' species: Saurian, Klingon, Vulcan, android (Claude Opus 5.5)
 An independent check of the four species against the Core Rulebook and the Species Sourcebook found 92 of 94 items correct. These are the fixes, plus the abilities that change numbers now wired into play.
 - Data:
