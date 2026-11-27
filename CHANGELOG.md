@@ -3,6 +3,20 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-26 Quickstart NPCs; Galaxy-class build checked (Claude Opus 5.5)
+The owner is running "The Celestial Algorithm" (Quickstart Guide) on the Enterprise-D in 2364.
+- The NPC list has a new group, Quickstart: The Celestial Algorithm, with Zara Khethex (Major NPC) and Orion Free Trader (Minor NPC). It holds numbers and own-words talents only, and each entry cites "Quickstart Guide, page 33" (data/npcs_quickstart.json, build.py, roster.js). The NPCs stay off the player page (privacy test).
+- An independent agent checked the Galaxy spaceframe build for 2364 against Core pp. 192 to 231. All the numbers match. It found missing checks, which are not fixed yet:
+  - talent year and rating requirements aren't enforced (for example, Ablative Armor needs 2368 or later);
+  - Redundant Systems and similar talents have no system choice;
+  - service records aren't limited by the ship's age;
+  - there is no registry field or U.S.S. prefix;
+  - department-only Crew Support from talents isn't counted;
+  - Small Craft Readiness isn't worked out;
+  - saving in Edit drops talent bonuses (for example, High-Power Tractor Beam's Strength 7);
+  - Saucer Separation's text is missing a line.
+- The owner's prep doc for the adventure is a Docs artifact: "The Celestial Algorithm on the Enterprise-D: GM prep".
+
 ## 2026-11-26 Defending in melee: bought dice, Warrior's Spirit (Claude Opus 5.5)
 One player will play a Klingon.
 - In the attack dialog's opposed defence, the target can buy up to 3 extra dice (Core pp. 255 and 256). A player character pays with Momentum first, then adds Threat (or just adds Threat); an NPC spends Threat. The log records the cost.

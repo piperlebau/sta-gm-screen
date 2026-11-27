@@ -1,0 +1,54 @@
+[
+ {
+  "id": "qs-zara-khethex",
+  "name": "Zara Khethex",
+  "category": "major",
+  "group": "Quickstart: The Celestial Algorithm",
+  "page": 0,
+  "source": "Quickstart Guide, page 33",
+  "named": true,
+  "blurb": "Orion free trader, thief and smuggler with a code: she won't prey on the innocent or the powerless. Captain of the Sapphire Nexus.",
+  "traits": ["Orion", "Free Trader", "Rogue"],
+  "values": ["Cheat to win", "Steal from the rich", "Honor among thieves", "Freedom is a functional warp drive"],
+  "focuses": ["Commerce", "Criminal Networks", "Deception", "Dom-Jot", "Stealth", "Starship Tactics"],
+  "personalThreat": 10,
+  "protection": 0,
+  "attributes": {"control": 10, "fitness": 9, "presence": 10, "daring": 12, "insight": 9, "reason": 9},
+  "departments": {"command": 3, "engineering": 2, "medicine": 1, "conn": 4, "security": 4, "science": 2},
+  "attacks": [
+   {"name": "Unarmed Strike", "type": "Melee", "injury": "Stun", "severity": 2, "size": "1H", "qualities": "", "escalation": 0},
+   {"name": "Disruptor Pistol", "type": "Ranged", "injury": "Deadly", "severity": 4, "size": "1H", "qualities": "Intense", "escalation": 0}
+  ],
+  "special": [
+   {"name": "Dom-Jot Shark", "text": "On a task to do with Dom-Jot, the first bonus d20 she buys is free."},
+   {"name": "Freighter Familiarity", "text": "Engineering repairs on a cargo hauler are 2 Difficulty easier, to a minimum of 0."},
+   {"name": "Stealth Proficiency", "text": "Staying hidden or unnoticed with Security: the first bonus d20 she buys is free."},
+   {"name": "Wary", "text": "Noticing or detecting an enemy or hazard: she may re-roll one d20."}
+  ],
+  "notes": ""
+ },
+ {
+  "id": "qs-orion-free-trader",
+  "name": "Orion Free Trader",
+  "category": "minor",
+  "group": "Quickstart: The Celestial Algorithm",
+  "page": 0,
+  "source": "Quickstart Guide, page 33",
+  "blurb": "One of Khethex's crew of three: they work merchant ships for profit and intrigue. Cooperative, hostile or out cold, as the GM likes.",
+  "traits": ["Orion", "Free Trader"],
+  "values": [],
+  "focuses": [],
+  "personalThreat": 0,
+  "protection": 0,
+  "attributes": {"control": 7, "fitness": 9, "presence": 9, "daring": 10, "insight": 7, "reason": 9},
+  "departments": {"command": 0, "engineering": 1, "medicine": 0, "conn": 2, "security": 2, "science": 1},
+  "attacks": [
+   {"name": "Unarmed Strike", "type": "Melee", "injury": "Stun", "severity": 2, "size": "1H", "qualities": "", "escalation": 0},
+   {"name": "Disruptor Pistol", "type": "Ranged", "injury": "Deadly", "severity": 4, "size": "1H", "qualities": "Intense", "escalation": 0}
+  ],
+  "special": [
+   {"name": "Wary", "text": "Noticing or detecting an enemy or hazard: may re-roll one d20."}
+  ],
+  "notes": ""
+ }
+]

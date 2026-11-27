@@ -1083,6 +1083,9 @@ async def ships_talents(b):
     await pg.click("#kDefRe"); await pg.wait_for_timeout(80)
     check("the re-roll is logged, costs nothing more, and is used up", await pg.evaluate("state.log.some(l => /re-rolled their defence with Warrior's Spirit/.test(l.text))") and await pg.evaluate("state.threat") == t0 + 1 and not await pg.is_visible("#kDefRe"))
     await pg.evaluate("closeDlg()")
+    # the Quickstart adventure's NPCs are in the library, cited by the Quickstart's page
+    q = await pg.evaluate("Object.values(byId).filter(e => e.npc && /Quickstart/.test(e.group)).map(e => e.title + '|' + e.source + '|' + e.cost).join(';')")
+    check("the Quickstart NPCs are in the library", "Zara Khethex|Quickstart Guide, page 33|Major NPC, named character" in q and "Orion Free Trader|Quickstart Guide, page 33|Minor NPC" in q, q)
     # a talent's choice, set on the card
     await pg.evaluate("renderRoster(); showCard('pc2', true)")
     await pg.click('#roster .card[data-id="pc2"] [data-c="ab2"]')

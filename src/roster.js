@@ -492,7 +492,9 @@ function openNpc(e) {
       </p><p>${e.summary}</p>${statBlockHtml(e.npc)}${e.npc && e.npc.notes ? html`<p class="sub">${e.npc.notes}</p>` : ""}`,
     e.page
       ? "Core Rulebook, page " + e.page
-      : e.lib
+      : e.source
+        ? e.source
+        : e.lib
         ? "My NPC library, saved on this device"
         : e.npc.creature
           ? "Homemade, built with the Core creature rules (pp. 350 to 352); not from a book"
