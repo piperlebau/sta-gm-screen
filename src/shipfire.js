@@ -103,7 +103,10 @@ function fireNow() {
     asm = !!T && hasTalent(T, "Adaptive Shield Modulator");
   // a full-size ship attacking a small craft: +1 Difficulty (Core p. 233)
   // Attack Pattern on the target (Core p. 302): attacks on it are 1 easier. Scan for Weakness (p. 304): +2 damage or Piercing
-  const pat = !!T && list(T.conds).includes("pattern"),
+  // Attack Run (p. 158): the target's helm flew its Attack Pattern without making it easier to hit
+  const tPat = !!T && list(T.conds).includes("pattern"),
+    aRun = tPat && hasTalent(condBy(T, "pattern"), "Attack Run"),
+    pat = tPat && !aRun,
     weak = !!T && list(T.conds).includes("weak") ? $("#fWeak").value : "",
     qs = weak === "pierce" && !hasQ(qs0, "Piercing") ? qs0.concat("Piercing") : qs0;
   const sc = !!T && isSmallCraft(T) && !isSmallCraft(c),
@@ -113,7 +116,13 @@ function fireNow() {
   const tnBy = T && T.side !== "gm" && c.side === "gm" && (c.scale || 1) > (T.scale || 1) ? state.chars.find(x => x.sceneId === T.sceneId && isCrew(x) && !isShip(x) && hasTalent(x, "Thread the Needle")) : null,
     tn = tnBy ? ((c.scale || 1) >= 2 * (T.scale || 1) ? 2 : 1) : 0,
     tnOn = tn && $("#fTn").checked ? tn : 0;
-  const mods = (cumb ? 1 : 0) + ($("#fEva").checked ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0) + tnOn - (pat ? 1 : 0),
+  // this ship's own Evasive Action: +1, but not with Precise Evasion (p. 158). Its Attack Pattern: the helm assists (p. 302).
+  // The target's Evasive Action with Glancing Impact (p. 158): +2 Resistance against a hit.
+  const ownEva = list(c.conds).includes("evasive"),
+    prec = ownEva && hasTalent(condBy(c, "evasive"), "Precise Evasion"),
+    helm = list(c.conds).includes("pattern") ? condBy(c, "pattern") || (npc ? c : null) : null,
+    glance = !!T && list(T.conds).includes("evasive") && hasTalent(condBy(T, "evasive"), "Glancing Impact");
+  const mods = (cumb ? 1 : 0) + ($("#fEva").checked && !prec ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0) + tnOn - (pat ? 1 : 0),
     base = opp ? Math.max(0, num("fOS", 1)) : torp ? 3 : 2;
   return {
     c,
@@ -130,6 +139,10 @@ function fireNow() {
     base,
     mods,
     pat,
+    aRun,
+    prec,
+    helm,
+    glance,
     weak,
     sc,
     bw,
@@ -159,7 +172,7 @@ const shotOf = f => ({
   weak: f.weak,
   threat: f.threat,
   sys: $("#fSys").value,
-  res: $("#fMod").checked ? (f.asm ? 3 : 2) : 0,
+  res: ($("#fMod").checked ? (f.asm ? 3 : 2) : 0) + (f.glance ? 2 : 0),
   opp: f.opp ? $("#fOK").value : "",
   torp: f.torp,
   ram: f.ram,
@@ -167,6 +180,26 @@ const shotOf = f => ({
 });
 function fireInput() {
   if (!dlg.fire || !$("#fW")) return;
+  // a new target taking Evasive Action or Defensive Fire (Stations): the attack is opposed that way, rolled by whoever took it
+  const T0 = charById($("#fT").value);
+  if (T0 && dlg.fire.lastO !== T0.id) {
+    dlg.fire.lastO = T0.id;
+    const ok = ["evasive", "dfire"].find(k => list(T0.conds).includes(k));
+    if (ok) {
+      $("#fOpp").checked = true;
+      $("#fOK").value = ok;
+      dlg.fire.oppBy = (condBy(T0, ok) || {}).id || "";
+    }
+  }
+  // this ship's own Evasive Action ticks itself once
+  if (!dlg.fire.evaSet) {
+    dlg.fire.evaSet = true;
+    const A0 = charById(dlg.fire.shipId);
+    if (A0 && list(A0.conds).includes("evasive")) {
+      $("#fEva").checked = true;
+      $("#fMore").open = true;
+    }
+  }
   const f = fireNow(),
     again = f.npc && (f.c.sysUsed || {}).weapons,
     crewT = f.T && f.T.side !== "gm";
@@ -192,7 +225,7 @@ function fireInput() {
   $("#fDefRoll").hidden = !f.T || crewT;
   $("#fOWrow").hidden = !f.opp || !crewT || !local;
   if (f.opp && crewT && local) {
-    const keep = $("#fOW").value,
+    const keep = $("#fOW").value || dlg.fire.oppBy,
       crew = state.chars.filter(x => x.sceneId === f.T.sceneId && isCrew(x) && !x.defeated);
     $("#fOW").innerHTML = html`${crew.map(x => html`<option value="${x.id}"${x.id === keep ? " selected" : ""}>${x.name}</option>`)}`;
   }
@@ -218,20 +251,20 @@ function fireInput() {
         f.base +
         " successes" +
         (f.cumb ? ", +1 Cumbersome" : "") +
-        ($("#fEva").checked ? ", +1 Evasive Action" : "") +
+        ($("#fEva").checked ? (f.prec ? ", no +1 for Evasive Action (Precise Evasion)" : ", +1 Evasive Action") : "") +
         (f.pds ? ", +1 Point Defense" : "") +
         (f.sc ? ", +1 small craft target" : "") +
         (f.tnOn ? ", +" + f.tnOn + " Thread the Needle" : "") +
-        (f.pat ? ", -1 Attack Pattern" : "") +
+        (f.pat ? ", -1 Attack Pattern" : f.aRun ? ", no -1 for its Attack Pattern (Attack Run)" : "") +
         ")"
       : " (" +
         (f.ram ? "ram 2" : f.torp ? "torpedo 3" : "energy weapon 2") +
         (f.cumb ? ", +1 Cumbersome" : "") +
-        ($("#fEva").checked ? ", +1 Evasive Action" : "") +
+        ($("#fEva").checked ? (f.prec ? ", no +1 for Evasive Action (Precise Evasion)" : ", +1 Evasive Action") : "") +
         (f.pds ? ", +1 Point Defense" : "") +
         (f.sc ? ", +1 small craft target" : "") +
         (f.tnOn ? ", +" + f.tnOn + " Thread the Needle" : "") +
-        (f.pat ? ", -1 Attack Pattern" : "") +
+        (f.pat ? ", -1 Attack Pattern" : f.aRun ? ", no -1 for its Attack Pattern (Attack Run)" : "") +
         ")") +
     ". Damage " +
     f.dmg +
@@ -246,9 +279,11 @@ function fireInput() {
         f.back +
         " back from " +
         f.T.name +
-        ". Needs Reserve Power and the Prepare minor action first."
+        "."
       : " if it hits.") +
     (f.threat ? (f.npc ? " Costs " + f.threat + " Threat." : " Adds " + f.threat + " Threat.") : "") +
+    (f.helm ? (f.helm === f.c ? " Its helm assists too (Attack Pattern): the crew's numbers." : " " + f.helm.name + " assists too from the helm (Attack Pattern): Control + Conn.") : "") +
+    (f.glance ? " " + f.T.name + "'s pilot has Glancing Impact: +2 Resistance against this hit while it takes Evasive Action." : "") +
     (again ? " Weapons already assisted a task this round: 1 more Threat to fire again." : "") +
     (f.fts ? " Fast Targeting Systems: with a Targeting Solution, also re-roll one d20." : "") +
     (f.rftl ? " Rapid-Fire Torpedo Launcher: +1 damage, and Tactical may re-roll one d20." : "") +
@@ -382,6 +417,7 @@ onDlg("f", async b => {
         sys,
         sdept
       },
+      assist2: f.helm && !f.ram && f.helm !== P && !isShip(f.helm) ? {name: f.helm.name, at: ((f.helm.attributes || {}).control || 0) + ((f.helm.departments || {}).conn || 0), ad: (f.helm.departments || {}).conn || 0, af: true} : null,
       shot: {
         sid,
         weapon: f.w.name,
@@ -444,6 +480,18 @@ onDlg("f", async b => {
   }
   $("#rDiff").value = f.diff;
   rollFill();
+  // Attack Pattern: the helm's die beside the ship's (Core p. 302); an NPC ship's helm rolls with its crew's numbers
+  if (f.helm && f.helm !== by && !f.ram) {
+    if (isShip(f.helm)) {
+      $("#rAT2").value = (f.helm.crewAttribute || 9) + (f.helm.crewDepartment || 2);
+      $("#rAD2").value = f.helm.crewDepartment || 2;
+    } else if ($("#rAsst") && [...$("#rAsst").options].some(o => o.value === f.helm.id)) {
+      $("#rAsst").value = f.helm.id;
+      $("#rAsA").value = "control";
+      $("#rAsD").value = "conn";
+      rollFill();
+    }
+  }
   rollInput();
   $("#dlgTitle").textContent = f.ram ? f.c.name + " rams " + f.T.name : f.c.name + " fires " + f.w.name + " at " + f.T.name;
   if (b.dataset.f === "now") $("#rGo").click();

@@ -98,11 +98,10 @@ The owner's table: the Enterprise-D (Galaxy class) in 2364, running "The Celesti
 |---|---|---|
 | 1 | Fix whatever the first real session turns up | Ask the owner after the session (around 2026-12-03) |
 | 2 | Data audit | Checked so far: roll-affecting talents (Core pp. 149 to 165), the Galaxy build, the four species above and the Quickstart NPCs. Still unchecked: the rest of the NPC and ship library, the other species. Use an independent checker against the books |
-| 3 | Character development (Core pp. 166 to 175) | End-of-adventure personal log, filled in from challenged values; milestones and arcs; Reputation with awards and reprimands |
-| 4 | Social conflict step-by-step sheet | |
-| 5 | Repairs as a task (p. 312), station actions that change numbers, starship step-by-step sheets | |
-| 6 | Small gaps | Other ship-combat talents (Precise Evasion, Attack Run, Glancing Impact, Strafing Run, Efficient Evasion); talents held by others on the phone; department-only Crew Support as its own pool in support.js |
-| 7 | Nice-to-haves | Cheat sheet pinned beside the scene (design board B), more sheets (Determination and values, starting a mission), preparing scenes ahead |
+| 3 | Nice-to-haves | Cheat sheet pinned beside the scene (design board B), more sheets (Determination and values, starting a mission), preparing scenes ahead |
+| 4 | Character development (Core pp. 166 to 175), last | End-of-adventure personal log, filled in from challenged values; milestones and arcs; Reputation with awards and reprimands |
+
+Done (see CHANGELOG): the social conflict and starship step-by-step sheets; station actions, breach patches and repairs; the five ship-combat Conn talents; other player characters' talents on the phone; department-only Crew Support.
 
 Not doing: auto-detecting talents, adventure text, gear inventories, ship positions on a map.
 

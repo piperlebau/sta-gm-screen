@@ -524,21 +524,23 @@ function openRoll(call, atk) {
       ${arr.map(x => html`<option value="${raw(x)}">${cap(x)} ${(c.attributes || {})[x] ?? (c.departments || {})[x] ?? 0}</option>`)}`;
   const chk = (id, label, on, dis) =>
     html`<label class="chk"><input id="${id}" type="checkbox"${on ? " checked" : ""}${dis ? " disabled" : ""}> ${raw(label)}</label>`;
-  const as = call && call.assist;
+  const as = call && call.assist,
+    as2 = call && call.assist2,
+    asT = (as ? " " + as.name + " assists with one die against " + as.at + "." : "") + (as2 ? " " + as2.name + " assists too, against " + as2.at + "." : "");
   const head = atk
     ? html`<p class="out">
       ${call.what}. ${cap(call.attr)} + Security, Difficulty ${call.diff}.${atk.deadly ? " Choosing Deadly adds 1 Threat." : ""}</p>`
     : call && call.opp
       ? html`<p class="out">
-        ${call.what}: ${cap(call.attr)} + ${cap(call.dept)}.${as ? html` ${as.name} assists with one die against ${as.at}.` : ""}</p>
+        ${call.what}: ${cap(call.attr)} + ${cap(call.dept)}.${asT}</p>
         <p class="sub">Count your successes: they become the attacker's Difficulty. Tap Roll.</p>`
       : call && call.shot
         ? html`<p class="out">
-          ${call.what}: ${cap(call.attr)} + ${cap(call.dept)}, Difficulty ${call.diff}.${as ? html` ${as.name} assists with one die against ${as.at}.` : ""}
+          ${call.what}: ${cap(call.attr)} + ${cap(call.dept)}, Difficulty ${call.diff}.${asT}
           </p><p class="sub">If it hits: damage ${call.shot.dmg}. Everything is filled in. Tap Roll.</p>`
         : call
           ? html`<p class="out">
-            ${call.what ? html`${call.what}: ` : ""}${cap(call.attr)} + ${cap(call.dept)}, Difficulty ${call.diff}${call.focus ? html`, using your ${call.focus} focus` : ""}.${as ? html` ${as.name} assists with one die against ${as.at}.` : ""}
+            ${call.what ? html`${call.what}: ` : ""}${cap(call.attr)} + ${cap(call.dept)}, Difficulty ${call.diff}${call.focus ? html`, using your ${call.focus} focus` : ""}.${asT}
             </p><p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>`
           : '<p class="sub hint">Not sure which attribute and department? Ask the GM what to roll.</p>';
   openDlg(
@@ -554,6 +556,7 @@ function openRoll(call, atk) {
       <option value="manual">I will type in what I rolled</option></select></div><div id="rResult" aria-live="polite"></div><div class="rBar"><div id="rManual" hidden>
       <label for="rDice">Dice you rolled, with spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">
       ${as ? html`<label for="rADie">${as.name}'s assist die</label><input id="rADie" type="number" inputmode="numeric" min="1" max="20">` : ""}
+      ${as2 ? html`<label for="rADie2">${as2.name}'s assist die</label><input id="rADie2" type="number" inputmode="numeric" min="1" max="20">` : ""}
       </div><div class="rReadBox"><p id="rChip" class="rChip"></p><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div><div class="trkBtns">
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
       <button type="button" class="btn pri" data-r="again" id="rAgain" hidden>Roll again</button>
@@ -588,7 +591,7 @@ function setup() {
   roll.tal = roll.tal || {};
   if ($("#rTal")) talentRead(roll.tal);
   // the player's talents that bear on this roll (talentfx.js): ticked ones change the numbers here
-  const rows = talentRows(c, {
+  const ctx = {
       crew: true,
       attr: $("#rAttr").value,
       dept: $("#rDept").value,
@@ -603,13 +606,20 @@ function setup() {
       aimed: false,
       atk: roll.atk ? (/melee/i.test((roll.atk.weapon || {}).type || "") ? "melee" : "ranged") : "",
       deadly: !!(roll.atk && roll.atk.deadly),
-      po
-    }),
+      po,
+      strafe: !!(pub.scene && pub.scene.strafe)
+    },
+    // the player's own talents, then the other player characters' that bear on this roll (pub.pcs: talent names only)
+    rows = talentRows(c, ctx).concat(
+      ...list(pub.pcs)
+        .filter(x => x.id !== c.id && Array.isArray(x.tal) && x.tal.length)
+        .map(x => talentRows({id: x.id, name: x.name, kind: "pc", special: x.tal.map(n => ({name: n})), departments: x.departments || {}}, ctx, "ally"))
+    ),
     tm = talentMods(rows, roll.tal, base),
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
     cost = db.cost + tm.cost,
     useM = $("#rUseM").checked ? Math.min(pub.momentum, cost) : 0,
-    dept = (c.departments || {})[$("#rDept").value] || 0;
+    dept = tm.collab != null ? clamp(tm.collab, 0, 5) : (c.departments || {})[$("#rDept").value] || 0; // Collaboration: the ally's rating
   if ($("#rBuy")) {
     $("#rBuy").max = String(db.maxBuy);
     if (num("rBuy", 0) > db.maxBuy) $("#rBuy").value = String(db.maxBuy);
@@ -622,7 +632,7 @@ function setup() {
     target: ((c.attributes || {})[$("#rAttr").value] || 0) + dept,
     dept,
     sdept: tm.crit ? dept * 2 : dept, // Dedicated Focus: dice at or under twice the department count 2
-    focus: focusOn(),
+    focus: focusOn() || tm.collab != null,
     attr: $("#rAttr").value,
     fat: fatigueTask(c, $("#rAttr").value, 0),
     diff: tm.diff,
@@ -749,6 +759,7 @@ function tally() {
     at: as ? as.at : 0,
     ad: as ? as.ad * (s.tm && s.tm.shipCrit ? 2 : 1) : 0, // Hands-On Pilot: the ship's die scores 2 at up to double
     af: true,
+    more: roll.assist2 && roll.call && roll.call.assist2 ? [{v: roll.assist2, at: roll.call.assist2.at, ad: roll.call.assist2.ad, af: roll.call.assist2.af !== false}] : [],
     diff: s.diff,
     range: s.range,
     auto: s.auto || 0
@@ -786,9 +797,9 @@ function showResult() {
       : html`<span class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${t.comp(v) ? " comp" : ""}${raw(cls || "")}" style="display:inline-flex;align-items:center;justify-content:center">
         ${raw(v)}</span>`;
   let h = html`<div class="dice">
-    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.sdept ?? s.dept, s.focus)))}${roll.assist ? html` <span class="sub">${as.name}</span> ${die(roll.assist, -1, t.aS)}` : ""}
+    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.sdept ?? s.dept, s.focus)))}${roll.assist ? html` <span class="sub">${as.name}</span> ${die(roll.assist, -1, scoreDie(roll.assist, as.at, as.ad * (s.tm && s.tm.shipCrit ? 2 : 1), true))}` : ""}${roll.assist2 ? html` <span class="sub">${roll.call.assist2.name}</span> ${die(roll.assist2, -1, scoreDie(roll.assist2, roll.call.assist2.at, roll.call.assist2.ad, roll.call.assist2.af !== false))}` : ""}
     </div><p class="out">${raw(lineOf(t))}</p><p id="rSent" aria-live="polite"></p>`;
-  if (roll.assist && t.lead === 0 && t.aS)
+  if ((roll.assist || roll.assist2) && t.lead === 0 && t.aS)
     h += '<p class="sub">The ship\'s die succeeded, but it only counts when you score at least one success yourself.</p>';
   if (s.tm) h += talentResult(s.tm, t.ok, s.diff);
   if (t.comps)
@@ -970,6 +981,7 @@ function sendResult(verb) {
         " " +
         roll.dice.join(", ") +
         (roll.assist ? " with " + roll.call.assist.name + " assisting " + roll.assist : "") +
+        (roll.assist2 ? " and " + roll.call.assist2.name + " " + roll.assist2 : "") +
         ": " +
         lineOf(t)
     });
@@ -986,6 +998,7 @@ function sendResult(verb) {
       " " +
       roll.dice.join(", ") +
       (roll.assist ? " with " + roll.call.assist.name + " assisting " + roll.assist : "") +
+      (roll.assist2 ? " and " + roll.call.assist2.name + " " + roll.assist2 : "") +
       " (" +
       cap($("#rAttr").value) +
       " + " +
@@ -1057,7 +1070,7 @@ onDlg("r", async b => {
   }
   if (a === "new") return openRoll();
   if (a === "again") {
-    roll = Object.assign(roll, {applied: false, dice: [], assist: null, mom: 0, picked: [], repeat: a === "again"});
+    roll = Object.assign(roll, {applied: false, dice: [], assist: null, assist2: null, mom: 0, picked: [], repeat: a === "again"});
     $("#rResult").innerHTML = "";
     rollInfo();
     if (a === "again") $("#rGo").click();
@@ -1065,9 +1078,11 @@ onDlg("r", async b => {
   }
   if (a === "go") {
     const s = setup(),
-      as = roll.call && roll.call.assist;
+      as = roll.call && roll.call.assist,
+      as2 = roll.call && roll.call.assist2;
     let dice,
-      assist = null;
+      assist = null,
+      assist2 = null;
     if (s.manual) {
       dice = ($("#rDice").value.match(/\d+/g) || [])
         .map(Number)
@@ -1081,11 +1096,16 @@ onDlg("r", async b => {
         const v = num("rADie", 0);
         if (v >= 1 && v <= 20) assist = v;
       }
+      if (as2) {
+        const v = num("rADie2", 0);
+        if (v >= 1 && v <= 20) assist2 = v;
+      }
     } else {
       dice = Array.from({length: s.n}, d20);
       if (s.po) dice[0] = 1;
       if (s.one) dice[s.po && dice.length > 1 ? 1 : 0] = 1; // Meticulous: one die counts as a 1
       if (as) assist = d20();
+      if (as2) assist2 = d20();
     }
     if (!roll.applied) {
       roll.applied = true;
@@ -1096,6 +1116,7 @@ onDlg("r", async b => {
     roll.s = s;
     roll.dice = dice;
     roll.assist = assist;
+    roll.assist2 = assist2;
     showResult();
     sendResult("rolled");
     rollInfo();

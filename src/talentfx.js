@@ -125,6 +125,7 @@ const TALENT_OTHER = [
   {n: "Methodical Planning", role: "ally", w: () => "Their plan or strategy trait helps this task", s: "They may assist even if they aren't here; in combat it doesn't use their turn."},
   {n: "Follow My Lead", role: "ally", w: () => "They spent Determination after a success to direct you", s: "This task counts as assisted by their Presence + Command, the die counting as a 1."},
   {n: "Expedition Expert", role: "ally", re: 1, w: () => "They prepared for this away mission (2 Momentum), and the task is crossing terrain or avoiding a hazard", s: "Re-roll one d20 (the team has re-rolls up to their Science in all)."},
+  {n: "Strafing Run", role: "ally", re: 1, on: 1, t: c => !!c.strafe && (!!c.atk || c.shipAtk), s: "They flew Attack Pattern and the crew kept the initiative for free: re-roll one d20 on this attack."},
   {n: "Hands-On Pilot", role: "ally", t: c => c.dept === "conn", w: () => "Piloting their ship", s: "Complication range +1 when anyone else pilots it.", fx: {range: 1}},
   // the target of the attack, and the target's side
   {n: "Defensive Training", role: "target", t: (c, x) => !!c.atk && talIs(x, c.atk), w: (c, x) => (x && x !== "X" ? "" : "If they trained against this kind of attack"), s: "1 Difficulty harder.", fx: {diff: 1}, on: 1},

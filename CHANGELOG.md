@@ -3,10 +3,26 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-27 Small gaps: helm actions, Conn talents, second assist, phones, Crew Support (Claude Opus 5.5)
+- Stations asks who takes the action on a players' ship, and remembers who flew or fired a marked action. It also has Evasive Action (Helm) and Defensive Fire (Tactical) as marks, which can't be on together (Core pp. 302 and 305). Both clear when the round turns over and when the scene ends.
+- Fire reads the marks: an attack on a ship taking Evasive Action or Defensive Fire starts as opposed that way, rolled by whoever took it; a ship's own Evasive Action ticks its +1.
+- Attack Pattern: the helm's Control + Conn now assists the ship's attacks beside the ship's own die (p. 302), on this screen and on the shooter's phone. An NPC ship's helm uses its crew's numbers.
+- A second assist die: a ship and a character can now both assist a roll; the character's die is the second. It can also be typed under More options.
+- Conn talents (pp. 158 and 159), held by whoever took the action:
+  - Precise Evasion: no +1 to the ship's own attacks.
+  - Attack Run: attacks on the ship get no -1 from its Attack Pattern.
+  - Glancing Impact: +2 Resistance against a hit while the ship takes Evasive Action. In 2e Evasive Action is an opposed roll, so "succeed" is read as taking it.
+  - Efficient Evasion: a second Evasive Action in a row (consecutive rounds) adds 1 Momentum.
+  - Strafing Run: Keeping the Initiative right after that Attack Pattern is free, and the next attack may re-roll one d20.
+- Phones: the other player characters' talents that bear on a roll (Collaboration, Strafing Run and the rest of the "ally" list) now show on the phone, as on this screen. The phone gets their talent names and department ratings only.
+- Crew Support for one department (Dedicated Personnel +2, an Advanced Medical Ward +1 for Medicine) is its own pool, used before the ship's general Crew Support, and shown in the supporting-character steps.
+- Fix: the ram summary in Fire still said it needed Reserve Power.
+- Tests: gm_test.py part helm; phone_test.py part talents (Collaboration from another player).
+
 ## 2026-11-27 Starship extras: stations, breaches, repairs (Claude Opus 5.5)
 - Stations: a "Stations" button on each ship's card lists the actions that change the ship's numbers (Core pp. 300 to 305), each with a Roll button set up with the right attribute, department, Difficulty and assisting system. Reserve Power is used where the action needs it.
   - Regenerate Shields: adds the Engineering rating, +1 per Momentum spent, up to the maximum. Regain Power: Difficulty rises with each try this scene; Succeed at Cost is offered.
-  - Modulate Shields (+2 Resistance against the next hit) and Attack Pattern (the ship's next attacks -1 Difficulty) last until the next round.
+  - Modulate Shields (+2 Resistance) and Attack Pattern (the helm can assist the ship's attacks; attacks on the ship are 1 easier) last until the next round.
   - Scan for Weakness: the next attack on that target gets +2 damage or Piercing, chosen in Fire, then it's used up. Tractor beam, sensor sweep, reveal, maneuvers, warp and rally are listed with their numbers.
 - Breaches: tapping a breach on the card opens patch and repair. A patch (Damage Control, p. 303) stops the Difficulty increase until a new breach on that system; a repair (p. 312) removes the breach. The chip shows how many are patched.
 - Fix: ramming no longer needs Reserve Power. On p. 302 that rule belongs to Warp.

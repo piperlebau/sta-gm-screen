@@ -1211,11 +1211,76 @@ async def stations(b):
     check("Regain Power gets 1 harder with each try this scene", "Control + Engineering, Difficulty 1" in t1 and "Control + Engineering, Difficulty 2" in await pg.inner_text("#dlgBody"))
     check("no page errors (stations)", not errs, errs[:3])
 
+async def helm(b):
+    """Attack Pattern, Evasive Action and Defensive Fire marked in Stations, with who took them; a second assist die (the
+    helm beside the ship); and the Conn talents that change them: Precise Evasion, Attack Run, Glancing Impact, Efficient
+    Evasion, Strafing Run (Core pp. 158, 159, 302 and 305)."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {"id": "tac", "name": "Tac"})
+    await pg.evaluate(PC, {"id": "hlm", "name": "Helmsman", "attributes": {"control": 11, "daring": 10, "fitness": 9, "insight": 9, "presence": 8, "reason": 9},
+        "departments": {"command": 1, "conn": 4, "engineering": 2, "medicine": 1, "science": 2, "security": 2},
+        "special": [{"name": n} for n in ["Precise Evasion", "Attack Run", "Glancing Impact", "Efficient Evasion", "Strafing Run"]]})
+    await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      const add = (t, n, side, id) => { const c = fromShip(sh(t), n, side); c.id = id; state.chars.push(c); return c; };
+      add('Constitution-class', 'USS Ajax', 'crew', 'aj'); add('D7 Battlecruiser', 'IKS Gorkon', 'gm', 'd7'); save(); renderRoster(); renderScene(); }""")
+    two = await pg.evaluate("[rollTally({dice: [5, 15], target: 10, dept: 2, focus: true, assist: 20, at: 12, ad: 2, af: true, diff: 1}), rollTally({dice: [5, 15], target: 10, dept: 2, focus: true, assist: 20, at: 12, ad: 2, af: true, more: [{v: 1, at: 15, ad: 4, af: true}], diff: 1})].map(t => [t.aS, t.comps].join()).join(';')")
+    check("a second assist die adds its successes and complications", two == "0,1;2,1", two)
+    # Attack Pattern by the helm; a free Keep the Initiative after it (Strafing Run)
+    await pg.evaluate("stationsDlg(charById('aj'))")
+    sb = await pg.inner_text("#dlgBody")
+    check("Stations asks who takes the action, and lists Evasive Action and Defensive Fire", await pg.locator("#stBy").count() == 1 and all(k in sb for k in ["Evasive Action", "Defensive Fire"]))
+    await pg.select_option("#stBy", "hlm"); await pg.click('[data-sta="pattern"]')
+    check("Attack Pattern records who flew it", await pg.evaluate("charById('aj').condBy.pattern") == "hlm" and "Marked (Helmsman)" in await pg.inner_text("#dlgBody"))
+    m0 = await pg.evaluate("state.momentum")
+    await pg.evaluate("closeDlg(); const h = charById('hlm'); h.acted = true; turnInit(h); renderInit()")
+    free = pg.locator('#initBar [data-init="s"]')
+    check("Strafing Run: keeping the initiative after the Attack Pattern is free", await free.count() == 1)
+    await free.click()
+    check("the free Keep costs nothing and sets up the re-roll", await pg.evaluate("state.momentum") == m0 and await pg.evaluate("!!cur().strafeRe"))
+    # firing with the Attack Pattern: the helm assists beside the ship
+    await pg.evaluate("fireDlg(charById('aj'))"); await pg.select_option("#fT", "d7"); await pg.select_option("#fBy", "tac"); await pg.dispatch_event("#fT", "input")
+    check("Fire says the helm assists too", "Helmsman assists too from the helm" in await pg.inner_text("#fSum"))
+    await pg.click('[data-f="go"]'); await pg.wait_for_timeout(100)
+    got = await pg.evaluate("[$('#rShip').value, $('#rAsst').value, $('#rAT2').value, $('#rAD2').value].join()")
+    check("the roll has the ship's die and the helm's Control + Conn as the second", got == "aj,hlm,15,4", got)
+    check("the next attacker may re-roll a d20 (Strafing Run)", "Strafing Run" in await pg.inner_text("#rTal"))
+    await pg.click("#rGo"); await pg.wait_for_timeout(120)
+    check("both assist dice are rolled and logged", await pg.evaluate("!!roll.assist && !!roll.assist2") and await pg.evaluate("/and Helmsman \\d+/.test(roll.logText)"), await pg.evaluate("roll.logText"))
+    await pg.evaluate("closeDlg(); openRoll(charById('tac'))"); await pg.select_option("#rShip", "aj"); await pg.dispatch_event("#rShip", "input")
+    await pg.select_option("#rAsst", "hlm"); await pg.dispatch_event("#rAsst", "input"); await pg.select_option("#rAsst", ""); await pg.dispatch_event("#rAsst", "input")
+    check("taking the character out clears the second assist and keeps the ship's", await pg.evaluate("[$('#rShip').value, $('#rAT2').value].join()") == "aj,0")
+    # the enemy firing back: Attack Run withholds the -1
+    await pg.evaluate("closeDlg(); fireDlg(charById('d7'))")
+    check("Attack Run: attacks on the ship aren't easier for its Attack Pattern", await pg.evaluate("[fireNow().pat, fireNow().aRun].join()") == "false,true" and "Attack Run" in await pg.inner_text("#fSum"))
+    # Evasive Action: opposed, Glancing Impact, Precise Evasion; again next round: Efficient Evasion
+    await pg.evaluate("closeDlg(); nextRoundGo()"); await pg.wait_for_timeout(100)
+    check("Attack Pattern ends when the round turns over", await pg.evaluate("!charById('aj').conds.includes('pattern')"))
+    await pg.evaluate("stationsDlg(charById('aj'))"); await pg.select_option("#stBy", "hlm"); await pg.click('[data-sta="evasive"]')
+    check("Defensive Fire can't be marked during Evasive Action", await pg.evaluate("document.querySelector('[data-sta=\"dfire\"]').disabled"))
+    await pg.evaluate("closeDlg(); fireDlg(charById('d7'))")
+    got = await pg.evaluate("[$('#fOpp').checked, $('#fOK').value, fireNow().glance, shotOf(fireNow()).res].join()")
+    check("an attack on the evading ship is opposed by Evasive Action, with Glancing Impact's +2 Resistance", got == "true,evasive,true,2", got)
+    await pg.evaluate("closeDlg(); fireDlg(charById('aj'))"); await pg.select_option("#fT", "d7"); await pg.dispatch_event("#fT", "input")
+    got = await pg.evaluate("[$('#fEva').checked, fireNow().prec, fireNow().mods].join()")
+    check("its own attacks: Evasive Action ticked, but Precise Evasion takes the +1 off", got == "true,true,0", got)
+    m1 = await pg.evaluate("state.momentum")
+    await pg.evaluate("closeDlg(); nextRoundGo()"); await pg.wait_for_timeout(100)
+    await pg.evaluate("stationsDlg(charById('aj'))"); await pg.select_option("#stBy", "hlm"); await pg.click('[data-sta="evasive"]')
+    check("Efficient Evasion: a second Evasive Action in a row adds 1 Momentum", await pg.evaluate("state.momentum") == min(6, m1 + 1))
+    # Crew Support for one department only (Dedicated Personnel, Core p. 220): used first for that department
+    await pg.evaluate("const a = charById('aj'); a.crewSupport = 4; a.crewFor = {engineering: 2}; state.crewSupport = null; save()")
+    got = await pg.evaluate("[csSpend('engineering', 1), csSpend('engineering', 2), csSpend('science', 1), crewSupport().used, crewSupport().deptUsed.engineering, crewSupport().limit].join()")
+    check("department-only Crew Support is spent first, then the ship's", got == "1,1,0,2,2,4", got)
+    check("the Crew Support line shows the department's pool", "Engineering supporting characters only: 2 used of 2" in await pg.evaluate("String(csLine(1, 'engineering'))"))
+    await pg.evaluate("closeDlg(); endScene()")
+    check("ending the scene clears the helm and tactical actions", await pg.evaluate("!charById('aj').conds.some(k => ['evasive', 'dfire', 'pattern'].includes(k)) && charById('aj').evaLast == null"))
+    check("no page errors (helm)", not errs, errs[:3])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

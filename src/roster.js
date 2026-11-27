@@ -882,8 +882,8 @@ function nextRoundGo() {
     if (c.sceneId === cur().id) {
       c.acted = false;
       c.turns = 0;
-      // Modulate Shields and Attack Pattern last "until the next turn": cleared when the round turns over (stations.js)
-      if (isShip(c) && c.conds) c.conds = c.conds.filter(k => k !== "mod" && k !== "pattern");
+      // Modulate Shields, Attack Pattern, Evasive Action and Defensive Fire last "until the next turn": cleared when the round turns over (stations.js)
+      if (isShip(c) && c.conds) c.conds = c.conds.filter(k => !["mod", "pattern", "evasive", "dfire"].includes(k));
     }
   });
   cur().round++;
@@ -1010,7 +1010,8 @@ function endScene(newName) {
       c.persist = [];
       c.sysUsed = {};
       c.regainTries = 0; // Regain Power gets harder with each try in a scene (p. 303)
-      c.conds = list(c.conds).filter(k => !["mod", "pattern", "weak", "tractor"].includes(k));
+      c.conds = list(c.conds).filter(k => !["mod", "pattern", "weak", "tractor", "evasive", "dfire"].includes(k));
+      c.evaLast = null;
     }
     if (isDying(c)) addLog(c.name + " was Dying when the scene ended (Core p. 292).", sc.id);
   }

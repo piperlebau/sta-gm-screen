@@ -9,6 +9,8 @@ const STATION_ACTS = [
     s: "Reserve Power back. 1 harder for each try this scene. It may Succeed at Cost."},
   {k: "dc", st: "Operations", n: "Damage Control", s: "Patch a breach: tap the breach on the card."},
   {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until its next turn."},
+  {k: "dfire", st: "Tactical", n: "Defensive Fire", cond: "dfire", not: "evasive",
+    s: "No roll now: until its next turn, attacks on this ship are opposed by Daring + Security, assisted by Weapons + Security. Winning lets it spend 2 Momentum to hit back. Not with Evasive Action."},
   {k: "tractor", st: "Tactical", n: "Tractor Beam", roll: ["control", "security"], assist: ["structure", "security"], diff: () => 2, target: true,
     s: "Holds a target within Close range. Breaking free is a task at Difficulty equal to the beam's Strength."},
   {k: "scan", st: "Sensors", n: "Scan for Weakness", roll: ["control", "science"], assist: ["sensors", "security"], diff: () => 2, target: true,
@@ -18,6 +20,8 @@ const STATION_ACTS = [
   {k: "reveal", st: "Sensors", n: "Reveal", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 3,
     s: "Finds the zone of one hidden ship within Long range; attacks on it are 2 harder."},
   {k: "pattern", st: "Helm", n: "Attack Pattern", cond: "pattern", s: "No roll: until the helm's next turn, the helm assists this ship's attacks (Control + Conn), and attacks on this ship are 1 easier."},
+  {k: "evasive", st: "Helm", n: "Evasive Action", cond: "evasive", not: "dfire",
+    s: "No roll now: until the helm's next turn, attacks on this ship are opposed by Daring + Conn, assisted by Structure + Conn, and this ship's own attacks are 1 harder. Not with Defensive Fire."},
   {k: "maneuver", st: "Helm", n: "Maneuver", roll: ["control", "conn"], assist: ["engines", "conn"], diff: () => 0, s: "Generates Momentum, usually to cross difficult terrain."},
   {k: "warp", st: "Helm", n: "Warp", roll: ["control", "conn"], assist: ["engines", "conn"], diff: () => 1, reserve: true,
     s: "Moves as many zones as Engines, or leaves the battle. Needs Reserve Power and a Prepare minor action first."},
@@ -26,15 +30,39 @@ const STATION_ACTS = [
 Object.assign(SHIP_COND, {
   mod: "Shields modulated: +2 Resistance until its next turn",
   pattern: "Attack Pattern: attacks on it are 1 easier until the helm's next turn",
+  evasive: "Evasive Action: attacks on it are opposed tasks, and its own are 1 harder",
+  dfire: "Defensive Fire: attacks on it are opposed tasks",
   weak: "Scanned for weakness: the next attack on it gets +2 damage or Piercing",
   tractor: "Held by a tractor beam"
 });
+// the crew who can take a station action on a players' ship: its crew in the ship's scene
+const stationCrew = c => state.chars.filter(x => x.sceneId === c.sceneId && isCrew(x) && !isShip(x) && !x.defeated);
+// who took a marked action (Attack Pattern, Evasive Action, Defensive Fire), or null for an NPC ship's crew
+const condBy = (c, k) => charById((c && c.condBy && c.condBy[k]) || "") || null;
+const condWho = (c, k) => (condBy(c, k) ? " (" + condBy(c, k).name + ")" : "");
+// talents that act when a helm action is taken (Core pp. 158 and 159)
+function helmTalents(c, k, by) {
+  const sc = state.scenes.find(x => x.id === c.sceneId) || cur();
+  if (k === "evasive") {
+    // Efficient Evasion: the second Evasive Action in a row in a scene (the round before too) adds 1 Momentum
+    if (by && hasTalent(by, "Efficient Evasion") && c.evaLast === sc.round - 1 && c.side !== "gm") {
+      state.momentum = Math.min(6, state.momentum + 1);
+      addLog(by.name + " kept up the evasive flying (Efficient Evasion): +1 Momentum.", c.sceneId);
+    }
+    c.evaLast = sc.round;
+  }
+  // Strafing Run: Keeping the Initiative right after this Attack Pattern costs nothing (play.js), and the next attacker re-rolls a d20
+  if (k === "pattern" && by && hasTalent(by, "Strafing Run")) sc.strafe = {by: by.id, round: sc.round};
+}
 function stationsDlg(c) {
   dlg.stShip = c.id;
-  const foes = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated);
+  const foes = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated),
+    crew = c.side === "gm" ? [] : stationCrew(c),
+    by = crew.find(x => x.id === dlg.stBy) || crew[0];
   openDlg(
     "Station actions: " + c.name,
-    html`<p class="sub">Major actions from the bridge stations that change the ship's numbers. Firing, Evasive Action and Defensive Fire are in Fire. Core pp. 300 to 305.</p>
+    html`<p class="sub">Major actions from the bridge stations that change the ship's numbers. Firing is in Fire. Core pp. 300 to 305.</p>
+      ${crew.length ? html`<label for="stBy">Who takes the action</label><select id="stBy">${crew.map(x => html`<option value="${x.id}"${x === by ? " selected" : ""}>${x.name}</option>`)}</select>` : ""}
       ${foes.length ? html`<label for="stT">Target, for actions that need one</label><select id="stT">${foes.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>` : ""}
       ${["Operations", "Tactical", "Sensors", "Helm", "Command"].map(
         st => html`<h3>${st}</h3>${STATION_ACTS.filter(a => a.st === st).map(a => {
@@ -46,9 +74,9 @@ function stationsDlg(c) {
                   a.k === "regen" || a.k === "regain" || a.target ? html`<button type="button" class="btn" data-sta="${a.k}" data-ok="1"${need ? " disabled" : ""}>It worked</button>` : ""
                 }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
               : a.cond
-                ? html`<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}">${list(c.conds).includes(a.cond) ? "Marked" : "Mark it"}</button>`
+                ? html`<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${a.not && list(c.conds).includes(a.not) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) : "Mark it"}</button>`
                 : ""
-          }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}</div>`;
+          }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
         })}`
       )}`,
     null,
@@ -60,10 +88,17 @@ onDlg("sta", b => {
   const c = charById(dlg.stShip),
     a = STATION_ACTS.find(x => x.k === b.dataset.sta);
   if (!c || !a) return;
+  const by = $("#stBy") ? charById($("#stBy").value) : null;
+  if (by) dlg.stBy = by.id;
   if (a.cond) {
-    c.conds = list(c.conds).includes(a.cond) ? list(c.conds).filter(k => k !== a.cond) : list(c.conds).concat(a.cond);
-    addLog(c.name + (list(c.conds).includes(a.cond) ? ": " + a.n + "." : ": " + a.n + " ended."), c.sceneId);
+    const on = !list(c.conds).includes(a.cond);
+    if (on && a.not && list(c.conds).includes(a.not)) return;
+    c.conds = on ? list(c.conds).concat(a.cond) : list(c.conds).filter(k => k !== a.cond);
+    c.condBy = Object.assign({}, c.condBy, {[a.cond]: on && by ? by.id : ""}); // who flew or fired it: their talents apply (Fire)
+    addLog(c.name + (on ? ": " + a.n + (by ? " (" + by.name + ")" : "") + "." : ": " + a.n + " ended."), c.sceneId);
+    if (on) helmTalents(c, a.cond, by);
     save();
+    pools();
     renderRoster();
     return stationsDlg(c);
   }
@@ -81,9 +116,10 @@ function shipActRoll(c, a, act) {
     c.regainTries = (c.regainTries || 0) + 1;
     c.conds = list(c.conds).filter(k => k !== "regain");
   }
-  const d = typeof a.diff === "function" ? a.diff(c) : a.diff;
+  const d = typeof a.diff === "function" ? a.diff(c) : a.diff,
+    by = c.side === "gm" ? c : charById(dlg.stBy);
   closeDlg();
-  openRoll(c.side === "gm" ? c : undefined);
+  openRoll(by && by.sceneId === cur().id ? by : undefined);
   roll.shipAct = act;
   if (c.side !== "gm") {
     $("#rAttr").value = a.roll[0];

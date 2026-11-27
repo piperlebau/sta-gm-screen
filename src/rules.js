@@ -60,9 +60,11 @@ function rollTally(o) {
     dice = o.dice || [];
   // auto: automatic successes from talents (Augmented Ability, Procedural Compliance), scored by the leader
   const lead = dice.reduce((a, v) => a + scoreDie(v, o.target, o.dept, o.focus), 0) + (o.auto || 0),
-    aS = o.assist ? scoreDie(o.assist, o.at, o.ad, o.af !== false) : 0,
+    // more: further assist dice [{v, at, ad, af}], such as a character assisting alongside the ship (Attack Pattern, p. 302)
+    more = list(o.more).filter(m => m && m.v),
+    aS = (o.assist ? scoreDie(o.assist, o.at, o.ad, o.af !== false) : 0) + more.reduce((a, m) => a + scoreDie(m.v, m.at, m.ad, m.af !== false), 0),
     total = lead + (lead > 0 ? aS : 0);
-  const comps = dice.filter(comp).length + (o.assist && comp(o.assist) ? 1 : 0),
+  const comps = dice.filter(comp).length + (o.assist && comp(o.assist) ? 1 : 0) + more.filter(m => comp(m.v)).length,
     ok = total >= o.diff;
   return {lead, aS, total, comps, ok, mom: ok ? total - o.diff : 0, comp};
 }

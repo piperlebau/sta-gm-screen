@@ -340,8 +340,12 @@ function turnDone(c) {
     side = sideOf(c),
     other = side === "crew" ? "gm" : "crew";
   if (sc.keptBy && sc.keptBy !== side) sc.keptBy = "";
-  sc.init = left(sc, other) && left(sc, side) ? {side, by: c.name} : null;
+  // Strafing Run's re-roll lasts for the one turn after the free Keep the Initiative (talentfx.js)
+  sc.strafeRe = null;
+  sc.init = left(sc, other) && left(sc, side) ? {side, by: c.name, id: c.id} : null;
 }
+// Strafing Run (Core p. 159): the helm flew Attack Pattern this turn, so keeping the initiative after it costs nothing
+const strafeFree = sc => !!(sc.init && sc.strafe && sc.strafe.by === sc.init.id && sc.strafe.round === sc.round);
 function renderInit() {
   const sc = cur(),
     i = sc.init;
@@ -354,7 +358,7 @@ function renderInit() {
     h += html`<span class="sub">
       ${crew ? "The crew" : "The NPCs"} kept it last time, so cannot again until the other side has acted.</span>`;
   else if (crew)
-    h += html`${state.momentum >= 2 ? html`<button class="btn" data-init="m">Keep the initiative: 2 Momentum</button>` : ""}
+    h += html`${strafeFree(sc) ? html`<button class="btn" data-init="s">Keep the initiative: free (Strafing Run)</button>` : ""}${state.momentum >= 2 ? html`<button class="btn" data-init="m">Keep the initiative: 2 Momentum</button>` : ""}
       <button class="btn" data-init="t">Keep it: add 2 Threat</button>`;
   else
     h +=
@@ -374,14 +378,18 @@ $("#initBar").addEventListener("click", ev => {
   if (k !== "pass") {
     if (k === "m") state.momentum -= 2;
     else if (k === "t") state.threat += 2;
-    else state.threat -= 2;
+    else if (k === "s") {
+      if (!strafeFree(sc)) return;
+      sc.strafe = null;
+      sc.strafeRe = {round: sc.round};
+    } else state.threat -= 2;
     sc.keptBy = i.side;
     addLog(
       (i.side === "crew" ? "The crew" : "The NPCs") +
         " kept the initiative after " +
         i.by +
         "'s turn (" +
-        (k === "m" ? "2 Momentum" : k === "t" ? "added 2 Threat" : "2 Threat") +
+        (k === "m" ? "2 Momentum" : k === "t" ? "added 2 Threat" : k === "s" ? "free, Strafing Run: the next attack may re-roll one d20" : "2 Threat") +
         ").",
       sc.id
     );

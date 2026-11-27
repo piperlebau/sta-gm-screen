@@ -58,10 +58,13 @@ function openRoll(c) {
           : ""
       }<div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
       ${field("rAD", "Assist: its department rating", 0, 0, 5)}</span></div>
-      ${chk("rAF", "The assist has a focus (a ship always does)", true)}</details><label for="rMode">Dice</label><select id="rMode">
+      ${chk("rAF", "The assist has a focus (a ship always does)", true)}
+      <p class="sub" style="margin:10px 0 0">A second assist: a character helping alongside the ship, such as the helm after Attack Pattern</p><div class="two"><span>${field("rAT2", "Second assist: its target number (0 for none)", 0, 0, 20)}</span><span>
+      ${field("rAD2", "Second assist: its department rating", 0, 0, 5)}</span></div>
+      ${chk("rAF2", "The second assist has a focus", true)}</details><label for="rMode">Dice</label><select id="rMode">
       <option value="digital"${realDice() ? "" : " selected"}>Roll for me</option><option value="manual"${realDice() ? " selected" : ""}>I will type in what was rolled</option></select>
       <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
-      <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}</div>
+      <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}${field("rADie2", "Second assist die, if any", 0, 0, 20)}</div>
       </div>
       <div id="rResult" aria-live="polite"></div><div class="rBar"><div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b>
       <div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div></div><div class="trkBtns">
@@ -101,8 +104,15 @@ function rollFill() {
     if (!$("#rAsD").value) $("#rAsD").value = $("#rDept").value || "";
     const a2 = $("#rAsA").value,
       d2 = $("#rAsD").value;
-    $("#rAT").value = a2 && d2 ? ((as.attributes || {})[a2] || 0) + ((as.departments || {})[d2] || 0) : 0;
-    $("#rAD").value = d2 ? (as.departments || {})[d2] || 0 : 0;
+    // beside a ship assisting, the character is the second assist die; on their own, the first
+    const k = sh ? "2" : "";
+    $("#rAT" + k).value = a2 && d2 ? ((as.attributes || {})[a2] || 0) + ((as.departments || {})[d2] || 0) : 0;
+    $("#rAD" + k).value = d2 ? (as.departments || {})[d2] || 0 : 0;
+    if (!sh && roll.as2) $("#rAT2").value = $("#rAD2").value = 0;
+    roll.as2 = !!sh;
+  } else if (roll.as2) {
+    $("#rAT2").value = $("#rAD2").value = 0;
+    roll.as2 = false;
   }
   // breaches on the assisting system are traits (Core p. 310): shown like a scene trait, set to harder to start with
   const sys = sh ? $("#rSys").value : "",
@@ -196,7 +206,8 @@ function talCtx(side, base, buy, buyT, buyM) {
     deadly: !!(A && A.deadly),
     po: $("#rPO").checked && !$("#rPO").disabled,
     asAttr: as ? $("#rAsA").value : "",
-    asDept: as ? $("#rAsD").value : ""
+    asDept: as ? $("#rAsD").value : "",
+    strafe: side === "crew" && !!(cur().strafeRe && cur().strafeRe.round === cur().round) // Strafing Run (play.js)
   };
 }
 // talents held by others in the scene that bear on this roll: the assistant, allies, the attack's target, and for a GM
@@ -258,6 +269,10 @@ function rollSetup() {
     ad,
     sad: tm.shipCrit ? ad * 2 : ad, // Hands-On Pilot: the same for the ship's die
     af: $("#rAF").checked,
+    at2: clamp(num("rAT2", 0), 0, 20),
+    ad2: clamp(num("rAD2", 0), 0, 5),
+    af2: $("#rAF2").checked,
+    as2: !!roll.as2, // the character assisting has the second die (Voice of Authority makes that one a 1)
     manual: $("#rMode").value === "manual",
     po: $("#rPO").checked && !$("#rPO").disabled,
     one: tm.one,
@@ -269,9 +284,7 @@ function rollSetup() {
 }
 function rollInput(ev) {
   const id = ev && ev.target ? ev.target.id : "";
-  // one assist die: a character assisting and a ship assisting take turns in it
-  if (id === "rAsst" && $("#rAsst").value && $("#rShip")) $("#rShip").value = "";
-  if (id === "rShip" && $("#rShip").value && $("#rAsst")) $("#rAsst").value = "";
+  // a ship and a character can both assist: the character's die is then the second (rollFill)
   if ((id === "rAsst" || id === "rShip") && !($("#rShip") && $("#rShip").value) && !($("#rAsst") && $("#rAsst").value)) {
     $("#rAT").value = 0;
     $("#rAD").value = 0;
@@ -414,6 +427,7 @@ function rollShow() {
       at: s.at,
       ad: s.sad ?? s.ad,
       af: s.af,
+      more: roll.assist2 ? [{v: roll.assist2, at: s.at2, ad: s.ad2, af: s.af2}] : [],
       diff: s.diff,
       range: s.range,
       auto: s.auto || 0
@@ -434,7 +448,8 @@ function rollShow() {
       name +
       " rolled " +
       roll.dice.join(", ") +
-      (roll.assist ? " with " + (($("#rAsst") && (charById($("#rAsst").value) || {}).name) || "assist") + " " + roll.assist : "") +
+      (roll.assist ? " with " + ((!s.as2 && $("#rAsst") && (charById($("#rAsst").value) || {}).name) || ($("#rShip") && (charById($("#rShip").value) || {}).name) || "assist") + " " + roll.assist : "") +
+      (roll.assist2 ? (roll.assist ? " and " : " with ") + ((s.as2 && $("#rAsst") && (charById($("#rAsst").value) || {}).name) || "a second assist") + " " + roll.assist2 : "") +
       (s.side === "crew" ? " (" + aname + "target " + s.target + ")" : "") +
       ": " +
       total +
@@ -451,10 +466,10 @@ function rollShow() {
     html`<button type="button" class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${comp(v) ? " comp" : ""}${roll.picked.includes(i) ? " pick" : ""}" data-r="pick" data-i="${i}"${isA ? " disabled" : ""} aria-label="${isA ? "Assist die " : "Die "}${raw(v)}, ${raw(sc)}${sc === 1 ? " success" : " successes"}${comp(v) ? ", complication" : ""}">
       ${raw(v)}</button>`;
   let h = html`<div class="dice">
-    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.sdept ?? s.dept, s.focus), false))}${roll.assist ? html`<span class="sub">assist</span>${die(roll.assist, -1, aS, true)}` : ""}</div>`;
+    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.sdept ?? s.dept, s.focus), false))}${roll.assist ? html`<span class="sub">assist</span>${die(roll.assist, -1, scoreDie(roll.assist, s.at, s.sad ?? s.ad, s.af), true)}` : ""}${roll.assist2 ? html`<span class="sub">assist</span>${die(roll.assist2, -1, scoreDie(roll.assist2, s.at2, s.ad2, s.af2), true)}` : ""}</div>`;
   h += html`<p class="out">
     ${total}${total === 1 ? " success" : " successes"} against Difficulty ${s.diff}: ${ok ? raw("success" + (mom ? ", with " + mom + " Momentum to spend or save." : ", with no Momentum.")) : "failure, " + (s.diff - total) + " short."}</p>`;
-  if (roll.assist && lead === 0 && aS)
+  if ((roll.assist || roll.assist2) && lead === 0 && aS)
     h += '<p class="sub">The assist die succeeded, but it does not count because the leader scored no successes.</p>';
   if (s.tm) h += talentResult(s.tm, ok, s.diff);
   if (roll.shipAct) h += shipActBox(ok, mom);
@@ -514,6 +529,8 @@ onDlg("r", b => {
       applied: false,
       dice: [],
       assist: null,
+      assist2: null,
+      as2: roll.as2,
       picked: [],
       tal: roll.tal,
       attack: roll.attack ? Object.assign({}, roll.attack, {sevAdded: 0, warned: false}) : undefined,
@@ -528,7 +545,8 @@ onDlg("r", b => {
   if (a === "go") {
     const s = rollSetup();
     let dice,
-      assist = null;
+      assist = null,
+      assist2 = null;
     if (s.manual) {
       dice = ($("#rDice").value.match(/\d+/g) || [])
         .map(Number)
@@ -538,9 +556,12 @@ onDlg("r", b => {
         $("#rResult").innerHTML = '<p class="alert">Type the numbers that were rolled, for example 3 16 20.</p>';
         return;
       }
-      const av = num("rADie", 0);
+      const av = num("rADie", 0),
+        av2 = num("rADie2", 0);
       if (s.at && av >= 1 && av <= 20) assist = av;
-      if (s.at && s.assistOne) assist = 1;
+      if (s.at2 && av2 >= 1 && av2 <= 20) assist2 = av2;
+      if (s.at && s.assistOne && !s.as2) assist = 1;
+      if (s.at2 && s.assistOne && s.as2) assist2 = 1;
     } else {
       const dT = roll.attack && roll.attack.deadly && s.side === "gm" ? 1 : 0; // an NPC's Deadly attack costs 1 Threat (Core p. 290)
       if (!roll.applied && s.spendT + shipRollCost().spend + dT > state.threat) {
@@ -551,7 +572,8 @@ onDlg("r", b => {
       dice = Array.from({length: s.n}, d20);
       if (s.po) dice[0] = 1;
       if (s.one) dice[s.po && dice.length > 1 ? 1 : 0] = 1; // Meticulous: one die counts as a 1
-      if (s.at) assist = s.assistOne ? 1 : d20(); // Voice of Authority: the assist die counts as a 1
+      if (s.at) assist = s.assistOne && !s.as2 ? 1 : d20(); // Voice of Authority: the character's assist die counts as a 1
+      if (s.at2) assist2 = s.assistOne && s.as2 ? 1 : d20();
     }
     if (!roll.applied) {
       const sx = shipRollCost();
@@ -581,6 +603,7 @@ onDlg("r", b => {
     roll.setup = s;
     roll.dice = dice;
     roll.assist = assist;
+    roll.assist2 = assist2;
     roll.picked = [];
     roll.logId = uid(); // before rollShow, so a ship hit's log line replaces this one instead of repeating it
     rollShow();
