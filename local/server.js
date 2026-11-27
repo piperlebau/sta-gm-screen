@@ -83,6 +83,11 @@ function veilMatcher(chars) {
   const alts = [...all].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   return {hid, re: new RegExp("(?<![\\p{L}\\p{N}_])(?:" + alts.join("|") + ")(?![\\p{L}\\p{N}_])", "giu")};
 }
+// the matcher for a whole state: NPCs in a scene prepared ahead count as hidden (publicView)
+function veilState(st) {
+  const s = st || {}, prep = new Set((s.scenes || []).filter(x => x && x.prep).map(x => x.id));
+  return veilMatcher((s.chars || []).map(c => (c && prep.has(c.sceneId) && !crew(c) ? Object.assign({}, c, {hidden: true}) : c)));
+}
 const veilHits = (m, s) => !!m && [...String(s).matchAll(m.re)].some(x => m.hid.has(x[0].toLowerCase()));
 function veilText(m, s) {
   if (!m) return s;
@@ -91,9 +96,13 @@ function veilText(m, s) {
 const veilAll = (m, v) => !m ? v : typeof v === "string" ? veilText(m, v) : Array.isArray(v) ? v.map(x => veilAll(m, x)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, veilAll(m, x)])) : v;
 function publicView(charId) {
   // the GM's practice scene (Step by step, Practise) and its test characters never reach the phones
-  const s = state || {}, prac = s.practice ? s.practice.sceneId : "", chars = (s.chars || []).filter(c => !c.practice && c.sceneId !== prac), scenes = (s.scenes || []).filter(x => x.id !== prac), m = veilMatcher(chars);
+  // scenes the GM has prepared ahead (x.prep) are left out too, with everyone in them but the crew, until the GM starts them;
+  // their NPCs' names are veiled like hidden ones
+  const s = state || {}, prac = s.practice ? s.practice.sceneId : "", prep = new Set((s.scenes || []).filter(x => x && x.prep).map(x => x.id));
+  const all = (s.chars || []).filter(c => !c.practice && c.sceneId !== prac), chars = all.filter(c => !prep.has(c.sceneId) || crew(c)), scenes = (s.scenes || []).filter(x => x.id !== prac && !prep.has(x.id));
+  const m = veilState({scenes: s.scenes, chars: all});
   const me = chars.find(c => c.id === charId && crew(c)) || null;
-  const act = (s.scenes || [])[s.active || 0], back = act && act.id === prac ? scenes.find(x => x.id === s.practice.back) : act;
+  const act = (s.scenes || [])[s.active || 0], back = act && act.id === prac ? scenes.find(x => x.id === s.practice.back) : act && !prep.has(act.id) ? act : null;
   const sc = (me && scenes.find(x => x.id === me.sceneId)) || back || scenes[0] || null;
   return {
     // lastAtk is the GM's remembered attack setup; its target can be a hidden character, so it stays on the GM side
@@ -133,7 +142,7 @@ const server = http.createServer(async (req, res) => {
         // a phone with no character yet whose character the GM has approved learns which one is its own
         if (!me.char && me.cid && url.searchParams.get("wait") === "1") { const own = ((state || {}).chars || []).find(c => c && c.ownerCid === me.cid && crew(c)); if (own) sse(res, "answer", {kind: "pc", ok: true, id: own.id, name: own.name}); }
         // a hit choice or roll request still waiting for this character is sent again (veiled like any push)
-        if (me.char) { const m = veilMatcher((state || {}).chars); for (const a of ((state || {}).asks || [])) if (a && a.charId === me.char && a.push) sse(res, "push", Object.assign(veilAll(m, a.push), {charId: a.charId, kind: a.push.kind})); }
+        if (me.char) { const m = veilState(state); for (const a of ((state || {}).asks || [])) if (a && a.charId === me.char && a.push) sse(res, "push", Object.assign(veilAll(m, a.push), {charId: a.charId, kind: a.push.kind})); }
         for (const g of gms) sse(g, "players", {players: players.size}); }
       return;
     }
@@ -157,7 +166,7 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/push" && req.method === "POST") {
       if (!gm) return json(res, 403, {error: "gm only"});
       const b = await body(req, 2e4); let sent = 0;
-      const out = b && typeof b === "object" ? Object.assign(veilAll(veilMatcher((state || {}).chars), b), {charId: b.charId, kind: b.kind}) : b;
+      const out = b && typeof b === "object" ? Object.assign(veilAll(veilState(state), b), {charId: b.charId, kind: b.kind}) : b;
       for (const pl of players) if (b && b.charId && pl.char === b.charId) { sse(pl.res, "push", out); sent++; }
       return json(res, 200, {sent});
     }

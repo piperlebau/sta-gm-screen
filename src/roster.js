@@ -752,8 +752,9 @@ function renderTabs() {
   $("#sceneTabs").innerHTML = html`${state.scenes.map((x, i) => {
     if (i === state.active) return "";
     const n = state.chars.filter(c => c.sceneId === x.id).length;
-    return html`<button class="tab" data-i="${i}" title="Switch to this scene">${sceneLabel(x, i)} <span class="sub">${n}${n === 1 ? " character" : " characters"}, round ${x.round}</span></button>`;
+    return html`<button class="tab" data-i="${i}" title="${x.prep ? "Prepared: players see nothing of it until you start it" : "Switch to this scene"}">${sceneLabel(x, i)}${x.prep ? " (prepared)" : ""} <span class="sub">${n}${n === 1 ? " character" : " characters"}${x.prep ? "" : ", round " + x.round}</span></button>`;
   })}<button class="btn" id="addScene" title="A second scene running at the same time, such as an away team while others stay on the bridge">Add a scene alongside</button>
+    <button class="btn" id="prepScene" title="Set up a later scene: its name, traits, notes and NPCs. Players see nothing of it until you start it">Prepare a scene</button>
     ${state.scenes.length > 1 ? html`<button class="btn" id="delScene" title="Remove this scene; its characters move to the first scene">Remove scene</button>` : ""}`;
 }
 function switchScene(i) {
@@ -767,8 +768,8 @@ function switchScene(i) {
 $("#sceneTabs").addEventListener("click", ev => {
   const t = ev.target.closest(".tab");
   if (t) return switchScene(+t.dataset.i);
-  if (ev.target.closest("#addScene")) {
-    state.scenes.push(newScene(""));
+  if (ev.target.closest("#addScene") || ev.target.closest("#prepScene")) {
+    state.scenes.push(Object.assign(newScene(""), ev.target.closest("#prepScene") ? {prep: true} : {}));
     switchScene(state.scenes.length - 1);
     $("#sceneName").focus();
     return;
@@ -994,7 +995,7 @@ onDlg("endx", b => {
   renderScene();
   endSessionDlg();
 });
-function endScene(newName) {
+function endScene(newName, into) {
   const sc = cur(),
     had = state.momentum,
     here = state.chars.filter(c => c.sceneId === sc.id),
@@ -1023,17 +1024,64 @@ function endScene(newName) {
     (had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled" + (ships ? ", ship shields back to full" : "");
   addLog("Scene ended: " + what + ".", sc.id);
   state.guideDone = Object.assign({}, state.guideDone, {ended: true});
-  if (newName) {
-    const ns = newScene(newName.slice(0, 60));
-    state.scenes.push(ns);
+  if (newName || into) {
+    // somewhere new, or a scene prepared ahead (into): the crew and their ship come over
+    const ns = into || newScene(newName.slice(0, 60));
+    if (!into) state.scenes.push(ns);
+    ns.prep = false;
     for (const c of here) if (isCrew(c) || (isShip(c) && c.side !== "gm")) c.sceneId = ns.id;
-    ns.note = "New scene. The crew came over from " + sceneLabel(sc, state.scenes.indexOf(sc)) + ", which stays as you left it.";
+    ns.note = (into ? "The prepared scene has started. " : "New scene. ") + "The crew came over from " + sceneLabel(sc, state.scenes.indexOf(sc)) + ", which stays as you left it.";
     pools();
-    return switchScene(state.scenes.length - 1);
+    return switchScene(state.scenes.indexOf(ns));
   }
   sc.note = "Next scene: " + what + ". Remove traits that no longer apply.";
   save();
   pools();
+  renderRoster();
+  renderScene();
+}
+// ---- a scene prepared ahead: phones see nothing of it (server.js) until it starts. Starting it ends the crew's scene, with
+// the usual end-of-scene steps, and brings the crew and their ship over; or it can start alongside, the crew staying put.
+// The crew's scene: the live one with the most player characters.
+const crewScene = () =>
+  state.scenes
+    .filter(x => !x.prep)
+    .map(x => [x, state.chars.filter(c => c.sceneId === x.id && c.kind === "pc").length])
+    .sort((a, b) => b[1] - a[1])
+    .map(a => a[0])[0] || null;
+function prepBar() {
+  let bar = $("#prepBar");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "prepBar";
+    bar.className = "pracBar";
+    $("#sceneHead").before(bar);
+    bar.addEventListener("click", ev => {
+      const b = ev.target.closest("[data-prep]");
+      if (b) startPrepared(b.dataset.prep);
+    });
+  }
+  const sc = cur(),
+    from = crewScene();
+  bar.hidden = !sc.prep;
+  $("#newScene").hidden = !!sc.prep; // a prepared scene starts from this bar; it has nothing to end yet
+  if (!bar.hidden)
+    bar.innerHTML = html`<p>Prepared scene: players see nothing of it, or of anyone in it, until it starts.</p>${
+      from ? html`<button type="button" class="btn pri" data-prep="move">End ${sceneLabel(from, state.scenes.indexOf(from))} and bring the crew here</button>` : ""
+    }<button type="button" class="btn" data-prep="alongside">Start it alongside</button>`;
+}
+function startPrepared(how) {
+  const into = cur(),
+    from = crewScene();
+  if (!into.prep) return;
+  addLog("Prepared scene started: " + sceneLabel(into, state.scenes.indexOf(into)) + ".", into.id);
+  if (how === "move" && from) {
+    state.active = state.scenes.indexOf(from);
+    tracks = cur().tracks;
+    return endScene("", into);
+  }
+  into.prep = false;
+  save();
   renderRoster();
   renderScene();
 }

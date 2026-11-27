@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-27 Nice-to-haves: pinned sheet, two more sheets, scenes prepared ahead (Claude Opus 5.5)
+- Pin a sheet beside the scene (board B of the canvas "GM screen: step-by-step cheat sheets"). In Step by step, "Pin beside the scene" puts the sheet in the Scene view in place of Rolls and notes. It keeps its own current step: earlier steps are ticked, and only the current one shows its detail. Next step moves on; tapping a step's number jumps to it; the step buttons work as on the full sheet. Unpin brings Rolls and notes back. Phones never get it.
+- New sheet "Starting a mission" (pp. 259 to 264 and 318). Steps: Threat at 2 per player character; Momentum 0; Determination 1 each; Directives; Crew Support fresh; frame the first scene; ask why each character is there. Its buttons set Momentum and Determination, open the Threat panel, go to the Directive box, and restart Crew Support.
+- New sheet "Determination and values" (pp. 261 to 263): spending needs a fitting value or Directive; the three spends; challenge or comply; Directives work the same way. Its Values button opens a character's values dialog. It can be practised.
+- Prepare a scene: a scene set up ahead (name, traits, notes, NPCs) that players see nothing of. That covers the scene, its traits and the NPCs in it, whose names are veiled and whose log lines are left out. This holds even while the GM has it open. Its tab says "(prepared)". To start it: either end the crew's scene (the usual end-of-scene steps) and bring the crew and their ship over, or start it alongside.
+- Tests: gm_test.py parts sheets (10 sheets, the pinned sheet) and end_scene (a prepared scene); privacy_test.py (a prepared scene never reaches a phone); the layout check covers a pinned sheet at all three sizes.
+
 ## 2026-11-27 Small gaps: helm actions, Conn talents, second assist, phones, Crew Support (Claude Opus 5.5)
 - Stations asks who takes the action on a players' ship, and remembers who flew or fired a marked action. It also has Evasive Action (Helm) and Defensive Fire (Tactical) as marks, which can't be on together (Core pp. 302 and 305). Both clear when the round turns over and when the scene ends.
 - Fire reads the marks: an attack on a ship taking Evasive Action or Defensive Fire starts as opposed that way, rolled by whoever took it; a ship's own Evasive Action ticks its +1.

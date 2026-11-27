@@ -545,6 +545,8 @@ function playerDet(a, c) {
     renderHits();
     renderWalk();
     practiceBar();
+    prepBar();
+    renderPin();
     sessionClock();
   };
 }

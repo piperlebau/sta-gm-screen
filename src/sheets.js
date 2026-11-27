@@ -167,6 +167,72 @@ const SHEETS = [
     ]
   },
   {
+    id: "start",
+    title: "Starting a mission",
+    pages: "pp. 259 to 264 and 318",
+    page: 264,
+    noPractice: true,
+    more: ["threat-basics", "gaining-threat", "momentum-basics", "determination", "directives"],
+    steps: [
+      {
+        t: "Threat starts at 2 for each player character present.",
+        note: "Use more for a high-stakes adventure, less for a quiet one (pp. 264 and 325). The Threat panel sets it in one tap.",
+        act: "threat"
+      },
+      {t: "Momentum starts at 0: it only comes from what the players do.", note: "p. 259.", act: "mom0"},
+      {t: "Each player character starts with 1 Determination.", note: "Never more than 3; anything over that is lost (p. 261).", act: "det1"},
+      {
+        t: "Choose the mission's Directives.",
+        note: "Standing orders such as the Prime Directive, plus this mission's orders. A written adventure lists its own. Players can use them like values (p. 262).",
+        act: "dirs"
+      },
+      {
+        t: "Crew Support starts fresh: count supporting characters from 0 again.",
+        note: "The ship's Crew Support caps how many supporting characters come into one adventure; a supervisory one counts as 2 (pp. 146 and 147).",
+        act: "crew"
+      },
+      {
+        t: "Frame the first scene: where they are, and a trait or two for what's there.",
+        note: "Starting in the middle of the action (a cold open) works well. A dangerous place can add 1 or 2 Threat as the scene begins (pp. 318 and 325).",
+        act: "trait"
+      },
+      {t: "Ask each player why their character is there.", note: "Their answers give you ideas and tie them into the scene (p. 318)."}
+    ]
+  },
+  {
+    id: "det",
+    title: "Determination and values",
+    pages: "pp. 261 to 263",
+    page: 262,
+    more: ["determination", "directives", "gm-values"],
+    steps: [
+      {t: "Each player character starts the mission with 1 Determination, up to 3.", note: "Anything over 3 is lost at once (p. 261)."},
+      {
+        t: "To spend 1, one of their values or a mission Directive has to fit what they're doing.",
+        note: "A challenged value can't be used until it's rewritten at the end of the mission (p. 262).",
+        act: "values",
+        try: "Open the test character's values and spend Determination with Here to learn."
+      },
+      {
+        t: "Spend it on one: re-roll any of their d20s after rolling; or before rolling, set one d20 to a 1; or use a talent they don't have for the rest of the scene.",
+        note: "Set to a 1: after buying dice. The borrowed talent: they must meet its requirements, and you can veto one that makes no sense (p. 262).",
+        act: "roll",
+        try: "Roll for the test character with Spend 1 Determination ticked: one die is a 1."
+      },
+      {t: "When a value would make things harder, you can offer 1 Determination: they challenge it or comply with it.", note: "A player can suggest it too (p. 263)."},
+      {
+        t: "Challenge: they go against the value and cross it out. Once the task is done, they gain 1 Determination.",
+        note: "At the end of the mission they rewrite the value to show how they've changed (pp. 263 and 166).",
+        act: "values"
+      },
+      {t: "Comply: they give in to the value and take a complication. Then they gain 1 Determination.", note: "The complication may make what they're trying harder, or rule it out (p. 263).", act: "values"},
+      {
+        t: "Directives work the same way.",
+        note: "A complication from a Directive is reluctance to break orders; challenging one is knowingly disobeying for a good reason, and accepting what follows (p. 262)."
+      }
+    ]
+  },
+  {
     id: "ship",
     title: "Starship combat: a round",
     pages: "pp. 294 to 312",
@@ -245,6 +311,52 @@ const ACTS = {
       if ($("#traitIn")) $("#traitIn").focus();
     }
   ],
+  threat: ["Threat panel", "", null, () => spendDlg("t")],
+  mom0: [
+    "Momentum to 0",
+    "",
+    null,
+    () => {
+      state.momentum = 0;
+      addLog("New mission: Momentum 0.", cur().id);
+      save();
+      pools();
+    }
+  ],
+  det1: [
+    "Determination to 1",
+    "",
+    null,
+    () => {
+      const pcs = state.chars.filter(c => c.kind === "pc" && !c.practice);
+      pcs.forEach(c => (c.det = 1));
+      addLog("New mission: Determination 1 for " + (pcs.map(c => c.name).join(", ") || "nobody yet") + ".", cur().id);
+      save();
+      renderRoster();
+    }
+  ],
+  dirs: [
+    "Add a Directive",
+    "",
+    null,
+    () => {
+      setView("scene");
+      if ($("#dirIn")) $("#dirIn").focus();
+    }
+  ],
+  crew: [
+    "Start Crew Support again",
+    "",
+    null,
+    () => {
+      const cs = crewSupport();
+      cs.used = 0;
+      cs.deptUsed = {};
+      addLog("New adventure: Crew Support reset.", cur().id);
+      save();
+    }
+  ],
+  values: ["Values", "Whose values?", c => c.kind === "pc", c => valueDlg(c)],
   fire: ["Fire", "Which ship fires?", c => isShip(c) && !c.defeated, c => fireDlg(c)],
   shipdmg: ["Take damage", "Which ship is hit?", c => isShip(c), c => damageDlg(c)],
   stations: ["Stations", "Which ship?", c => isShip(c) && !c.defeated, c => stationsDlg(c)],
@@ -295,7 +407,7 @@ function renderSheets() {
             : practising()
               ? html`<button type="button" class="btn" data-prac="go">Back to the practice scene</button>`
               : html`<button type="button" class="btn pri" data-prac="start">Practise with a test character</button>`
-        }<button type="button" class="btn" data-pg="${String(s.page)}">Open the rulebook, ${s.pages}</button></div>`
+        }<button type="button" class="btn" data-pin="${s.id}"${state.pin && state.pin.sheet === s.id ? " disabled" : ""}>${state.pin && state.pin.sheet === s.id ? "Pinned beside the scene" : "Pin beside the scene"}</button><button type="button" class="btn" data-pg="${String(s.page)}">Open the rulebook, ${s.pages}</button></div>`
   }<div class="sheetBody"><ol class="steps">${s.steps.map((st, i) => {
     const done = prac && i < at,
       now = prac && i === at,
@@ -355,13 +467,71 @@ stepsBox.addEventListener("click", ev => {
     const n = stepsBox.querySelector("li.now [data-step]");
     if (n) n.focus();
   } else if (b.dataset.pg) showPdf(+b.dataset.pg, "core");
-  else if (b.dataset.more) openDetail(b.dataset.more);
+  else if (b.dataset.pin) {
+    state.pin = {sheet: b.dataset.pin, step: 0};
+    save();
+    setView("scene");
+    renderScene();
+    const h = $("#pinBlock [data-pnext]");
+    if (h) h.focus();
+  } else if (b.dataset.more) openDetail(b.dataset.more);
   else if (b.dataset.prac === "start") startPractice(sheetOn);
   else if (b.dataset.prac === "go") {
     switchScene(state.scenes.findIndex(s => s.id === state.practice.sceneId));
     state.practice.sheet = sheetOn;
     renderSheets();
   } else if (b.dataset.prac === "end") endPractice();
+});
+// ---- a sheet pinned in the Scene view, in place of Rolls and notes (canvas board B). It keeps its own current step
+// (state.pin.step): earlier steps are ticked, the current one shows its detail. Phones never get state.pin.
+function renderPin() {
+  const box = $("#pinBlock");
+  if (!box) return;
+  const p = state.pin,
+    s = p && SHEETS.find(x => x.id === p.sheet);
+  box.hidden = !s;
+  $("#rollsBlock").hidden = $("#notesBlock").hidden = !!s;
+  if (!s) {
+    box.innerHTML = "";
+    return;
+  }
+  const at = clamp(p.step || 0, 0, s.steps.length - 1),
+    tick = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2"></path></svg>';
+  box.innerHTML = html`<h3 class="fbar f-coral" id="pinHead">${s.title}</h3><div class="pinTools"><p class="sub">Pinned in place of Rolls and notes. Step ${String(at + 1)} of ${String(s.steps.length)}.</p><button type="button" class="btn" data-ppg="${String(s.page)}">${s.pages}</button><button type="button" class="btn" data-punpin="1">Unpin</button></div>
+    <ol class="steps pinSteps">${s.steps.map((st, i) => {
+      const done = i < at,
+        now = i === at,
+        a = st.act && ACTS[st.act];
+      return html`<li class="${done ? "done" : now ? "now" : ""}"${now ? raw(' aria-current="step"') : ""}><button type="button" class="num" data-pstep="${String(i)}" aria-label="${"Step " + (i + 1) + (done ? ", done" : "") + ": make it the current step"}">${done ? raw(tick) : String(i + 1)}</button><div><p>${st.t}</p>${now && st.note ? html`<p class="note">${st.note}</p>` : ""}</div><div class="acts">${
+        a ? html`<button type="button" class="btn" data-pact="${st.act}" data-i="${String(i)}">${a[0]}</button>` : ""
+      }${now ? html`<button type="button" class="btn" data-pnext="${String(i + 1)}">${i + 1 < s.steps.length ? "Next step" : "Start again"}</button>` : ""}</div></li>`;
+    })}</ol>`;
+}
+$("#pinBlock").addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b || !state.pin) return;
+  const s = SHEETS.find(x => x.id === state.pin.sheet);
+  if (b.dataset.punpin) {
+    state.pin = null;
+    save();
+    renderPin();
+    return;
+  }
+  if (b.dataset.ppg) return showPdf(+b.dataset.ppg, "core");
+  if (b.dataset.pstep || b.dataset.pnext) {
+    state.pin.step = (+(b.dataset.pstep || b.dataset.pnext) || 0) % (s ? s.steps.length : 1);
+    save();
+    renderPin();
+    const n = $("#pinBlock li.now [data-pnext]");
+    if (n) n.focus();
+    return;
+  }
+  if (b.dataset.pact) {
+    state.pin.step = +b.dataset.i;
+    save();
+    renderPin();
+    runAct(b.dataset.pact);
+  }
 });
 // ---- Practise: a scene of its own, a test character and a Klingon Warrior; phones never see them (server.js)
 function startPractice(sheet) {

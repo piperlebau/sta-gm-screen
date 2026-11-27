@@ -578,6 +578,11 @@ ol.steps{list-style:none;margin:0;padding:0}
 .steps li.done{color:var(--dim)}.steps li.done .num{background:#141414;color:var(--sky)}
 .steps li.now{background:#1D2740;border-radius:0 14px 14px 0;padding:8px 8px 8px 6px}.steps li.now .num{background:var(--apricot);color:#000}
 .steps .acts{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+/* a sheet pinned in the Scene view, in place of Rolls and notes (sheets.js, renderPin) */
+body:not(.player) #pinBlock[hidden],body:not(.player) #rollsBlock[hidden],body:not(.player) #notesBlock[hidden]{display:none}
+.pinTools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.pinTools .sub{flex:1 1 160px;margin:0}
+.pinSteps li{padding:6px 0}.pinSteps li.now{padding:8px 8px 8px 6px}
+.pinSteps .num{border:0;color:inherit;cursor:pointer;padding:0}.pinSteps li.done .num{color:var(--sky)}
 .sheetMore{margin:0;font-size:13px;color:var(--dim)}.sheetMore button{background:none;border:0;padding:0;color:var(--sky);text-decoration:underline;font:inherit;cursor:pointer}
 body:not(.player) #drawerHead{display:flex;flex-wrap:wrap;gap:4px;flex:none}
 body:not(.player) #drawerHead:empty{display:none}
@@ -715,8 +720,9 @@ body:not(.player) #initBar>span{flex:1 1 100%}
 <section class="sblock" aria-labelledby="dirsHead"><h3 class="fbar f-lilac" id="dirsHead">Directives</h3><div id="dirs"></div><form id="dirForm"><label class="sr" for="dirIn">New Directive</label><input id="dirIn" type="text" maxlength="120" placeholder="Add a Directive"><button class="btn">Add</button></form><p class="hint" id="dirHint">Directives are the mission's standing orders, like the Prime Directive. Players can use them like their own values to spend Determination. Players see them on their phones. Core p. 262.</p></section>
 </div>
 <div class="scol">
-<section class="sblock" aria-labelledby="rollsHead"><h3 class="fbar f-sky" id="rollsHead">Rolls</h3><div id="logRow"></div></section>
-<section class="sblock"><h3 class="fbar f-deep"><label for="noteScene2" id="noteSceneL2">Notes for this scene</label></h3><textarea id="noteScene2" placeholder="Clues, names, what happened here"></textarea></section>
+<section class="sblock" id="pinBlock" aria-labelledby="pinHead" hidden></section>
+<section class="sblock" id="rollsBlock" aria-labelledby="rollsHead"><h3 class="fbar f-sky" id="rollsHead">Rolls</h3><div id="logRow"></div></section>
+<section class="sblock" id="notesBlock"><h3 class="fbar f-deep"><label for="noteScene2" id="noteSceneL2">Notes for this scene</label></h3><textarea id="noteScene2" placeholder="Clues, names, what happened here"></textarea></section>
 </div>
 </div>
 </section>

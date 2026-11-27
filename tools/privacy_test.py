@@ -71,6 +71,17 @@ try:
         if c["id"] == "h1": c["hidden"] = False
     put(st2); shown = sse("/api/events?char=pc1&cid=x")
     check("after Reveal the NPC and its log line reach phones", '"name":"Gorn Ambusher"' in shown and "Gorn Ambusher rolled 3, 4" in shown and "Warbird" not in shown)
+    # a scene prepared ahead (x.prep): its name, traits and NPCs stay off the phones until it starts, even while the GM views it
+    st3 = json.loads(json.dumps(st2))
+    st3["scenes"].append({"id": "s9", "name": "Romulan ambush at Galorndon Core", "round": 1, "traits": [{"id": "t9", "name": "Ion storm", "potency": 1}], "tracks": [], "notes": "", "prep": True})
+    st3["chars"].append({"id": "r9", "sceneId": "s9", "name": "Subcommander Tavek", "kind": "notable", "injuries": [], "attributes": {}, "departments": {}})
+    st3["log"].append({"id": "l9", "t": 9, "sceneId": "s1", "text": "Subcommander Tavek is waiting."})
+    st3["active"] = len(st3["scenes"]) - 1
+    put(st3); prep = sse("/api/events?char=pc1&cid=x"); anon2 = sse("/api/events")
+    check("a prepared scene, its traits and its NPCs never reach a phone (a log line naming one is left out)", all(k not in prep + anon2 for k in ["Galorndon", "Ion storm", "Tavek", "is waiting"]))
+    st3["scenes"][-1]["prep"] = False; put(st3); started = sse("/api/events")
+    check("once started, a phone with no character sees it", "Galorndon" in started)
+    put(st2)
     r = subprocess.run(["node", "-e", """const {veilMatcher, veilText} = require(process.argv[1]);
       const m = veilMatcher([{name: 'Klingon Warrior', kind: 'minor', hidden: true}, {name: 'Klingon Warrior 2', kind: 'minor'}, {name: 'Kor', kind: 'ship', side: 'gm', hidden: true}, {name: 'Rhea', kind: 'pc', hidden: true}]);
       console.log(JSON.stringify([veilText(m, 'Klingon Warrior hit Rhea. Klingon Warrior 2 missed.'), veilText(m, 'Korvat is far: kor fires.'), veilMatcher([{name: 'X', kind: 'minor'}])]));""", str(ROOT / "server.js")], capture_output=True, text=True)

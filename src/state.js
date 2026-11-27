@@ -33,6 +33,7 @@ function normalize(s) {
   s.pendingHits = Array.isArray(s.pendingHits) ? s.pendingHits : [];
   s.guide = !!s.guide;
   if (s.crewSupport && typeof s.crewSupport !== "object") s.crewSupport = null;
+  if (s.pin && (typeof s.pin !== "object" || typeof s.pin.sheet !== "string")) s.pin = null; // a sheet pinned in the Scene view (sheets.js)
   s.active = Math.max(0, Math.min(s.scenes.length - 1, s.active || 0));
   s.chars = s.chars || [];
   s.chars.forEach(c => {
