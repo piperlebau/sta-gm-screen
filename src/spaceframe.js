@@ -8,12 +8,15 @@ const sfTalents = () =>
     .sort((a, b) => a.title.localeCompare(b.title));
 function spaceframeDlg() {
   const year = (state.campaign && +state.campaign.year) || 2371;
-  dlg.sf = {frame: "", profile: "", anySys: "", ptalent: "", more: [], record: "", x: "", year, refits: [], name: "", side: "crew"};
+  dlg.sf = {frame: "", profile: "", anySys: "", ptalent: "", more: [], record: "", x: "", year, refits: [], name: "", registry: "", side: "crew", tch: {}, crew: ""};
   openDlg(
     "Build from a spaceframe",
     html`<p class="sub">Pick a class and how it is fitted out; the numbers follow the book's starship creation steps (Core pp. 192 to 217).</p>
-      <div class="two"><span><label for="sfName">Name</label><input id="sfName" type="text" maxlength="60" placeholder="U.S.S. Calloway"></span>
-      <span><label for="sfSide">Whose ship</label><select id="sfSide"><option value="crew">The players' ship</option><option value="gm">An NPC ship</option></select></span></div>
+      <div class="two"><span><label for="sfName">Name</label><input id="sfName" type="text" maxlength="60" placeholder="Calloway"></span>
+      <span><label for="sfReg">Registry</label><input id="sfReg" type="text" maxlength="20" placeholder="NCC-71834"></span></div>
+      <p class="hint">A Federation ship gets "U.S.S." in front of its name unless you type another prefix.</p>
+      <div class="two"><span><label for="sfSide">Whose ship</label><select id="sfSide"><option value="crew">The players' ship</option><option value="gm">An NPC ship</option></select></span>
+      <span id="sfCrewW"><label for="sfCrew">NPC crew quality</label><select id="sfCrew"><option value="">Choose</option>${Object.keys(CREWQ).map(q => sfOpt(q, q))}</select></span></div>
       ${field("sfYear", "Year of play", year, 2100, 2500)}
       <label for="sfFrame">Spaceframe</label><select id="sfFrame"></select>
       <label for="sfProf">Mission profile</label><select id="sfProf">${SPACEFRAMES.profiles.map(p => sfOpt(p.id, p.name + " (p. " + p.page + ")"))}</select>
@@ -23,7 +26,7 @@ function spaceframeDlg() {
       <div id="sfXW"><label for="sfX">Survivor of which battle or war</label><input id="sfX" type="text" maxlength="40" placeholder="Wolf 359"></div>
       <h3>Refits</h3><p class="sub" id="sfRefN"></p><div id="sfRefits" class="grid6 form"></div>
       <div class="trkBtns"><button type="button" class="btn" data-sf="roll">Roll the refits</button></div>
-      <h3>More talents</h3><p class="sub" id="sfMoreN"></p><div id="sfMore"></div>
+      <h3>More talents</h3><p class="sub" id="sfMoreN"></p><div id="sfMore"></div><div id="sfTch"></div>
       <h3>The ship</h3><div id="sfPrev" class="ex"></div><p class="alert" id="sfWarn"></p>`,
     "Add to roster",
     sfAdd,
@@ -34,7 +37,9 @@ function sfRead() {
   const s = dlg.sf;
   if (!s || !$("#sfFrame")) return null;
   s.name = $("#sfName").value;
+  s.registry = $("#sfReg").value;
   s.side = $("#sfSide").value;
+  s.crew = s.side === "gm" ? $("#sfCrew").value : "";
   s.year = num("sfYear", s.year);
   s.frame = $("#sfFrame").value || s.frame;
   s.profile = $("#sfProf").value;
@@ -44,6 +49,7 @@ function sfRead() {
   s.x = $("#sfX").value;
   s.refits = [...document.querySelectorAll(".sfRef")].map(el => el.value);
   s.more = [...document.querySelectorAll(".sfMoreT")].map(el => el.value);
+  document.querySelectorAll("[data-tch]").forEach(el => (s.tch[el.dataset.tch] = el.value));
   return s;
 }
 function sfInput() {
@@ -58,8 +64,17 @@ function sfInput() {
     P = SPACEFRAMES.profiles.find(p => p.id === s.profile),
     R = SPACEFRAMES.records.find(r => r.id === s.record);
   $("#sfAnyW").hidden = P.system !== "any";
-  if (!P.talents.includes(s.ptalent)) s.ptalent = P.talents[0];
-  $("#sfPT").innerHTML = html`${P.talents.map(t => sfOpt(t, t, t === s.ptalent))}`;
+  $("#sfCrewW").hidden = s.side !== "gm";
+  // a talent's year and rating requirements (Core p. 218), checked against the ship before any extra talents
+  const base = frameShip(SPACEFRAMES, Object.assign({}, s, {ptalent: "", more: []})),
+    reqOf = n => (SPACEFRAMES.talentReq || {})[Object.keys(SPACEFRAMES.talentReq || {}).find(k => talentKey(k) === talentKey(n))] || "",
+    why = n => (base ? shipTalentReq(reqOf(n), base.ship, s.year) : {ok: true}),
+    taken = n => F.talents.some(t => talentKey(t) === talentKey(n));
+  if (!P.talents.includes(s.ptalent) || !why(s.ptalent).ok) s.ptalent = P.talents.find(t => why(t).ok && !taken(t)) || P.talents[0];
+  $("#sfPT").innerHTML = html`${P.talents.map(t => {
+    const q = why(t);
+    return sfOpt(t, t + (q.ok ? (taken(t) ? " (the class has it already)" : "") : ": needs " + q.why), t === s.ptalent, !q.ok);
+  })}`;
   $("#sfXW").hidden = s.record !== "survivor";
   // one refit per full 10 years since launch, two more for a Prototype (p. 217)
   const due = refitsDue(F, s.year, R);
@@ -85,15 +100,33 @@ function sfInput() {
     (F.talents.length ? F.talents.join(", ") : "none") +
     ", and the mission profile one" +
     (need ? ", so pick " + need + " more." : ".");
+  s.more = s.more.map(n => (n && why(n).ok ? n : "")); // a pick the ship no longer qualifies for is cleared
   $("#sfMore").innerHTML =
-    html`${Array.from({length: need}, (_, i) => html`<label for="sfMore${i}">Talent ${fixed + i + 1}</label><select id="sfMore${i}" class="sfMoreT"><option value="">Pick</option>${all.map(e => sfOpt(e.title, e.title + (e.cost ? " (" + e.cost + ")" : ""), s.more[i] === e.title))}</select>`)}`;
+    html`${Array.from({length: need}, (_, i) => html`<label for="sfMore${i}">Talent ${fixed + i + 1}</label><select id="sfMore${i}" class="sfMoreT"><option value="">Pick</option>${all.map(e => {
+      const q = why(e.title);
+      return sfOpt(e.title, e.title + (e.cost ? " (" + e.cost + ")" : "") + (q.ok ? "" : ": needs " + q.why), s.more[i] === e.title, !q.ok);
+    })}</select>`)}`;
+  // talents with a choice: which system or department (Redundant Systems, Dedicated Personnel, Expansive Department)
+  const withChoice = F.talents
+    .concat([s.ptalent], s.more)
+    .filter(Boolean)
+    .map(n => [n, SHIP_TALENT_CHOICE[talentKey(n)]])
+    .filter(x => x[1]);
+  $("#sfTch").innerHTML = withChoice.length
+    ? html`<h3>Talent choices</h3>${withChoice.map(([n, c]) => {
+        const opts = c.what === "system" ? SYS : c.id === "expansivedepartment" && base ? DEPT.filter(k => base.ship.departments[k] >= 5) : DEPT;
+        return html`<label for="sfTch-${c.id}">${n.replace(/\s*\([^)]*\)$/, "")}: which ${c.what}</label><select id="sfTch-${c.id}" data-tch="${c.id}"><option value="">Choose</option>${opts.map(k => sfOpt(k, cap(k), s.tch[c.id] === k))}</select>`;
+      })}`
+    : "";
   sfRead();
   const r = frameShip(SPACEFRAMES, s);
   if (!r) return;
   const sh = r.ship,
     grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${src[k]}</b></span>`)}</div>`;
-  $("#sfPrev").innerHTML = html`<p class="sb"><b>Traits:</b> ${sh.traits.join(", ")}</p>
-    <p class="sb"><b>Scale:</b> ${sh.scale} &nbsp; <b>Resistance:</b> ${sh.resistance} &nbsp; <b>Shields:</b> ${sh.shieldsMax} &nbsp; <b>Crew Support:</b> ${sh.crewSupport}</p>
+  $("#sfPrev").innerHTML = html`<p class="sb"><b>${sh.name}</b>${sh.registry ? ", " + sh.registry : ""}</p><p class="sb"><b>Traits:</b> ${sh.traits.join(", ")}</p>
+    <p class="sb"><b>Scale:</b> ${sh.scale} &nbsp; <b>Resistance:</b> ${sh.resistance} &nbsp; <b>Shields:</b> ${sh.shieldsMax} &nbsp; <b>Crew Support:</b> ${sh.crewSupport}${Object.keys(
+      sh.crewFor
+    ).map(k => " (+" + sh.crewFor[k] + " " + cap(k) + " only)")} &nbsp; <b>Small Craft Readiness:</b> ${sh.smallCraftReady}</p>
     <h3>Systems</h3>${grid(SYS, sh.systems)}<h3>Departments</h3>${grid(DEPT, sh.departments)}
     <h3>Weapons</h3><ul>${sh.weapons.map(w => html`<li><b>${w.name}</b>: ${[w.range, w.damage ? "damage " + w.damage : "", w.qualities].filter(Boolean).join(", ")}</li>`)}</ul>
     <h3>Talents and special rules</h3><ul>${sh.special.map(x => html`<li><b>${x.name}</b>${x.text ? html`: ${x.text}` : ""}</li>`)}</ul>`;
@@ -134,9 +167,10 @@ function sfAdd() {
     page: r.frame.page,
     reserve: r.ship.side !== "gm",
     hidden: r.ship.side === "gm",
-    crewQuality: "",
-    crewAttribute: 0,
-    crewDepartment: 0
+    // an NPC ship's crew quality (Core p. 296); the players' ship has none
+    crewQuality: r.ship.side === "gm" ? s.crew || "" : "",
+    crewAttribute: r.ship.side === "gm" && CREWQ[s.crew] ? CREWQ[s.crew][0] : 0,
+    crewDepartment: r.ship.side === "gm" && CREWQ[s.crew] ? CREWQ[s.crew][1] : 0
   });
   if (r.warn.length) t.notes += " Still to settle: " + r.warn.join(" ");
   state.chars.push(t);

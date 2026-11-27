@@ -37,7 +37,7 @@ function shipCardHtml(c) {
     br = c.breaches || {};
   return html`<div class="card k-ship${c.defeated ? " down" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}">
     <div class="cardTop"><button class="cname" data-c="open">${c.name}</button>
-    <span class="sub">${c.side === "gm" ? "NPC ship" : "Player ship"}, Scale ${c.scale}, Resistance ${c.resistance}</span></div>
+    <span class="sub">${c.side === "gm" ? "NPC ship" : "Player ship"}${c.registry ? ", " + c.registry : ""}, Scale ${c.scale}, Resistance ${c.resistance}</span></div>
     ${stepper("Shields", c.shields, c.shieldsMax, "sh")}
     <div class="chips">
       ${veilChip(c.hidden)}${c.side === "gm" ? "" : html`<button class="chip${c.reserve ? "" : " bad"}" data-c="reserve" aria-pressed="${String(!!c.reserve)}">Reserve Power: ${c.reserve ? "available" : "used"}</button>`}
@@ -239,7 +239,8 @@ function editShip(c) {
   openDlg(
     c ? "Edit " + c.name : "Add a starship",
     html`${c ? "" : html`<p class="sub">Or <button type="button" class="lnk" data-sfopen="1">build it from a spaceframe</button>, step by step as in the book.</p>`}
-      <label for="sName">Name</label><input id="sName" type="text" value="${c ? c.name : ""}" placeholder="USS Calloway">
+      <div class="two"><span><label for="sName">Name</label><input id="sName" type="text" value="${c ? c.name : ""}" placeholder="U.S.S. Calloway"></span>
+      <span><label for="sReg">Registry</label><input id="sReg" type="text" maxlength="20" value="${c ? c.registry || "" : ""}" placeholder="NCC-71834"></span></div>
       <label for="sSide">Whose ship</label><select id="sSide"><option value="crew"${npc ? "" : " selected"}>The players' ship</option>
       <option value="gm"${npc ? " selected" : ""}>An NPC ship</option></select>
       ${field("sScale", "Scale", c ? c.scale : 4, 1, 12)}
@@ -270,13 +271,16 @@ function editShip(c) {
         page: 0
       };
       t.name = $("#sName").value.trim() || "Starship";
+      t.registry = $("#sReg").value.trim().slice(0, 20);
       t.side = $("#sSide").value;
       t.scale = clamp(num("sScale", 4), 1, 12);
       t.systems = Object.fromEntries(SYS.map(k => [k, num("sS_" + k, 8)]));
       t.departments = Object.fromEntries(DEPT.map(k => [k, num("sD_" + k, 0)]));
       if ($("#sAuto").checked) {
-        t.resistance = shipResistance(t);
-        t.shieldsMax = shipShields(t);
+        // a ship built from a spaceframe keeps what its talents add (c.mods: Ablative Armor, Advanced Shields...)
+        const m = t.mods || {};
+        t.resistance = shipResistance(t) + (m.res || 0);
+        t.shieldsMax = m.polar ? t.systems.structure || 0 : shipShields(t) + (m.shields || 0);
       } else {
         t.resistance = Math.max(0, num("sRes", 0));
         t.shieldsMax = Math.max(0, num("sSh", 0));

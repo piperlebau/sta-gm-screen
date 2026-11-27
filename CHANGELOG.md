@@ -3,6 +3,19 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-26 Ship builder: the book's rules for any ship (Claude Opus 5.5)
+Fixes for the gaps the Galaxy-class check found. They're general, so every class, profile and year benefits; the owner asked for exactly that.
+- **Talent requirements (Core p. 218):** a talent's year ("2368 or later", "24th century or later", "2371 to 2380") and rating ("Security 3+", "Computers 10+", "a department at 5") are checked against the ship as built. Talents that don't qualify are greyed out in the lists with the reason, and a pick that stops qualifying (for example, after the year changes) is cleared. frameShip leaves such a talent out and warns. Cloaking Device's "or the GM agrees" is allowed, with a reminder. A profile talent the class already has is marked, and isn't picked to start with.
+- **Talent choices:** Redundant Systems (a system), Dedicated Personnel and Expansive Department (a department; Expansive needs one at 5) ask for the choice, and the name records it, e.g. "Redundant Systems (Engines)" (pp. 220, 222 and 225).
+- **Editing keeps talent bonuses:** a built ship stores what its talents add (c.mods: Ablative Armor, Improved Hull Integrity, Advanced Shields, High-Power Tractor Beam, Polarized Hull Plating). Edit's "work out Resistance and shields" and the weapon rebuild keep those bonuses, and keep custom weapon names.
+- **Name and registry:** a registry field, in the builder and in Edit, shown on the card. A Federation ship gets "U.S.S." unless another prefix is typed (p. 194). A blank name becomes "Unnamed Galaxy-class ship", not the class's first ship.
+- **Department-only Crew Support:** Dedicated Personnel (+2) and an Advanced Medical Ward (+1 Medicine) are shown and noted, doubled by Abundant Personnel. They aren't yet separate pools in the Crew Support counter.
+- **Small Craft Readiness:** Scale - 1 (p. 186), +Scale - 1 with Extensive Shuttlebays (p. 223), 0 for a Compact Vessel. Shown in the preview and the notes.
+- **Service records:** Aging Relic on a class under 20 years old, and Prototype on a class that isn't brand new, are questioned (p. 216).
+- **NPC ships** built from a spaceframe ask for crew quality, which sets the crew's numbers (p. 296).
+- Saucer Separation and Reconnection notes that the secondary hull is commanded from main engineering (p. 196).
+- Tests: rules_test.js (9 new spaceframe checks, with requirements loaded as build.py does) and gm_test.py features (builder and Edit). Full tier passes.
+
 ## 2026-11-26 Quickstart NPCs; Galaxy-class build checked (Claude Opus 5.5)
 The owner is running "The Celestial Algorithm" (Quickstart Guide) on the Enterprise-D in 2364.
 - The NPC list has a new group, Quickstart: The Celestial Algorithm, with Zara Khethex (Major NPC) and Orion Free Trader (Minor NPC). It holds numbers and own-words talents only, and each entry cites "Quickstart Guide, page 33" (data/npcs_quickstart.json, build.py, roster.js). The NPCs stay off the player page (privacy test).

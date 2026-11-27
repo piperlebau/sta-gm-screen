@@ -536,8 +536,10 @@ check("talents: found in special rules or notes", R.hasTalent({special: [{name: 
 // ---- building a ship from a spaceframe (Core pp. 192 to 217)
 {
   const SF = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/spaceframes.json"), "utf8"));
-  const g = R.frameShip(SF, {frame: "galaxy", profile: "multirole", anySys: "engines", ptalent: "Rugged Design", more: ["Improved Hull Integrity", "Advanced Shields", "Fast Targeting Systems"], year: 2371, refits: ["structure"], name: "Venture"});
-  check("spaceframe: Galaxy, Multirole (+1 Engines), one refit to Structure", g.ship.systems.engines === 11 && g.ship.systems.structure === 11 && g.due === 1 && !g.warn.length, g.warn);
+  // as build.py does: each ship talent's requirement, by name
+  SF.talentReq = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname, "../data/ship_talents.json"), "utf8")).map(t => [t.name, t.requirement || ""]));
+  const g = R.frameShip(SF, {frame: "galaxy", profile: "multirole", anySys: "engines", ptalent: "Rugged Design", more: ["Improved Hull Integrity", "Advanced Shields", "Extensive Shuttlebays"], year: 2371, refits: ["structure"], name: "Venture", tch: {redundantsystems: "engines"}});
+  check("spaceframe: Galaxy, Multirole (+1 Engines), one refit to Structure", g.ship.systems.engines === 11 && g.ship.systems.structure === 11 && g.due === 1 && !g.warn.length && g.ship.name === "U.S.S. Venture", g.warn);
   check("spaceframe: departments are the profile's plus the class's", g.ship.departments.command === 3 && g.ship.departments.medicine === 3 && g.ship.departments.conn === 2);
   check("spaceframe: Resistance 3 + Structure bonus 3 + Improved Hull Integrity 1, shields 11 + 6 + 2 + Advanced Shields 5", g.ship.resistance === 7 && g.ship.shieldsMax === 24);
   check("spaceframe: Abundant Personnel doubles Crew Support", g.ship.crewSupport === 12);
@@ -550,6 +552,19 @@ check("talents: found in special rules or notes", R.hasTalent({special: [{name: 
   check("spaceframe: nothing goes above 12", i.ship.systems.computers === 12 && i.warn.some(w => /above 12/.test(w)), i.warn);
   const n = R.frameShip(SF, {frame: "nx", profile: "multirole", anySys: "structure", ptalent: "Rugged Design", record: "prototype", year: 2151});
   check("spaceframe: Polarized Hull Plating makes shields equal Structure; a Prototype gets 2 refits", n.ship.shieldsMax === 7 && n.due === 2 && n.ship.traits.includes("Prototype"));
+  // requirements, choices, names, readiness and department Crew Support (Core pp. 186, 194, 196, 216 and 218 to 225)
+  const ent = o => R.frameShip(SF, Object.assign({frame: "galaxy", profile: "multirole", anySys: "structure", ptalent: "Rugged Design", more: [], year: 2364, name: "Enterprise", registry: "NCC-1701-D", tch: {redundantsystems: "warp core"}}, o));
+  const e1 = ent({more: ["Ablative Armor", "Fast Targeting Systems", "High-Power Tractor Beam"]});
+  check("spaceframe: talents a 2364 Galaxy can't have aren't counted, and say why", e1.ship.resistance === 6 && e1.warn.some(w => /Ablative Armor needs not before 2368/.test(w)) && e1.warn.some(w => /Fast Targeting Systems needs Security 3 or more/.test(w)) && !e1.ship.special.some(x => /Ablative/.test(x.name)), e1.warn);
+  check("spaceframe: a talent's bonus is kept on the ship for later edits", e1.ship.weapons[2].qualities === "Strength 7" && e1.ship.mods.tractor === 2 && e1.ship.mods.res === 0);
+  check("spaceframe: U.S.S. added, registry kept, Redundant Systems names its system", e1.ship.name === "U.S.S. Enterprise" && e1.ship.registry === "NCC-1701-D" && e1.ship.special.some(x => x.name === "Redundant Systems (Warp core)"), e1.ship.special.map(x => x.name));
+  check("spaceframe: an unchosen Redundant Systems is flagged", ent({tch: {}}).warn.some(w => /Redundant Systems: pick its system/.test(w)));
+  check("spaceframe: Small Craft Readiness is Scale - 1, doubled by Extensive Shuttlebays", ent({}).ship.smallCraftReady === 5 && ent({more: ["Extensive Shuttlebays"]}).ship.smallCraftReady === 10);
+  const e2 = ent({more: ["Dedicated Personnel (department)", "Advanced Medical Ward or Sickbay"], tch: {redundantsystems: "engines", dedicatedpersonnel: "science"}});
+  check("spaceframe: department-only Crew Support, doubled by Abundant Personnel", e2.ship.crewSupport === 12 && e2.ship.crewFor.science === 4 && e2.ship.crewFor.medicine === 2 && /\+4 for Science supporting characters only/.test(e2.ship.notes), [e2.ship.crewFor, e2.warn]);
+  check("spaceframe: Aging Relic on a 5-year-old class is questioned", ent({record: "aging-relic"}).warn.some(w => /decades/.test(w)));
+  check("spaceframe: a blank name stays a placeholder, not the class's first ship", ent({name: ""}).ship.name === "Unnamed Galaxy-class ship");
+  check("spaceframe: an NPC ship asks for its crew quality", ent({side: "gm"}).warn.some(w => /crew's quality/.test(w)) && !ent({side: "gm", crew: "Talented"}).warn.some(w => /crew's quality/.test(w)));
 }
 
 // ---- Creation in Play (Core pp. 142 and 143)
