@@ -167,6 +167,41 @@ const SHEETS = [
     ]
   },
   {
+    id: "ship",
+    title: "Starship combat: a round",
+    pages: "pp. 294 to 312",
+    page: 307,
+    noPractice: true,
+    more: ["ship-combat-basics", "npc-ships", "stations", "ship-attack", "ship-damage", "ship-momentum", "breaches", "repairs"],
+    steps: [
+      {
+        t: "Each player character at a station gets a turn. An NPC ship gets one turn for each point of its Scale.",
+        note: "An NPC crew rolls with its crew quality (Basic 8 and 1 to Exceptional 11 and 4) and always counts a focus. Each NPC ship uses each system once a round; 1 Threat for each repeat (p. 296)."
+      },
+      {
+        t: "On a turn: a minor action and a major action, from that character's station.",
+        note: "Actions that change the ship's numbers, such as Regenerate Shields, Modulate Shields or Scan for Weakness, are under Stations on its card (pp. 300 to 305).",
+        act: "stations"
+      },
+      {
+        t: "Fire: Control + Security, assisted by the ship's Weapons + Security. Difficulty 2 for energy weapons, 3 for torpedoes.",
+        note: "A torpedo adds 1 Threat. Evasive Action or Defensive Fire turns the attack into an opposed task (pp. 305 to 307).",
+        act: "fire"
+      },
+      {
+        t: "A hit: its damage, minus the target's Resistance (to a minimum of 1), comes off the shields.",
+        note: "2 Momentum: +1 damage (Repeatable). A complication can take 1 off. A hit on a ship already at 0 shields is a breach instead (pp. 307 and 309).",
+        act: "shipdmg"
+      },
+      {
+        t: "Below half shields the ship is shaken. Below a quarter, shaken again, or a breach if this hit already shook it. At 0, a breach.",
+        note: "Shaken: brace for impact, lose Reserve Power, or casualties (p. 308). A breach hits a random system: tasks it assists are 1 harder; it's destroyed at half the Scale, and past the Scale the ship has critical damage (pp. 310 and 311)."
+      },
+      {t: "Patch breaches in battle with Damage Control; proper repairs come later.", note: "Tap the breach on the ship's card (pp. 303 and 312)."},
+      {t: "When everyone has acted, start the next round.", note: "When the scene ends, shields go back to full (p. 308).", act: "next"}
+    ]
+  },
+  {
     id: "end",
     title: "Ending a scene or a mission",
     pages: "pp. 259 to 264",
@@ -210,6 +245,9 @@ const ACTS = {
       if ($("#traitIn")) $("#traitIn").focus();
     }
   ],
+  fire: ["Fire", "Which ship fires?", c => isShip(c) && !c.defeated, c => fireDlg(c)],
+  shipdmg: ["Take damage", "Which ship is hit?", c => isShip(c), c => damageDlg(c)],
+  stations: ["Stations", "Which ship?", c => isShip(c) && !c.defeated, c => stationsDlg(c)],
   stress: [
     "Mark Stress",
     "Who takes the Stress?",

@@ -57,10 +57,12 @@ function fireDlg(c) {
       <p class="sub" id="fOR" aria-live="polite"></p></div>
       <details id="fMore"><summary>Calibrate, this ship's evasive action, modulated shields, targeting</summary>
       ${chk("fCal", "Calibrate Weapons was used this turn: +1 damage")}
-      ${chk("fEva", "This ship is taking Evasive Action: +1 Difficulty")}<label class="chk" id="fTnW" hidden><input id="fTn" type="checkbox"> <span id="fTnL"></span></label>
+      ${chk("fEva", "This ship is taking Evasive Action: +1 Difficulty")}
       ${chk("fMod", "The target modulated its shields: +2 Resistance")}
       <label for="fSys">System hit</label><select id="fSys"><option value="">Roll for it</option>
       ${SYS.map(k => html`<option value="${k}">${cap(k)} (Targeting Solution)</option>`)}</select></details>
+      <label class="chk" id="fTnW" hidden><input id="fTn" type="checkbox"> <span id="fTnL"></span></label>
+      <div id="fWeakW" hidden><label for="fWeak">The target was scanned for weakness</label><select id="fWeak"><option value="dmg">+2 damage</option><option value="pierce">Piercing</option><option value="">Not on this attack</option></select></div>
       <ul class="fQ" id="fQ"></ul><p class="out" id="fSum"></p><p class="sub" id="fWarn" aria-live="polite"></p><div class="trkBtns">
       ${c.side === "gm" ? html`<button type="button" class="btn pri" data-f="now">Roll now</button><button type="button" class="btn" data-f="go">Set up the roll first</button>` : html`<button type="button" class="btn pri" data-f="go">Continue to the roll</button>`}
       <button type="button" class="btn" data-f="phone" id="fPhone" hidden>Send to their phone</button></div>`,
@@ -90,7 +92,7 @@ function fireNow() {
     cumb = hasQ(wq, "Cumbersome");
   const salvo = torp && !cumb && $("#fSalvo").checked,
     aos = wq.some(q => /^area or spread$/i.test(q)) || salvo;
-  const qs = fireQuals(w, salvo, $("#fAoSel").value),
+  const qs0 = fireQuals(w, salvo, $("#fAoSel").value),
     opp = $("#fOpp").checked,
     npc = c.side === "gm";
   // starship talents that change attacks (Core pp. 218 to 225)
@@ -100,6 +102,10 @@ function fireNow() {
     pds = !!T && torp && hasTalent(T, "Point Defense System") && !((T.breaches || {}).weapons > 0),
     asm = !!T && hasTalent(T, "Adaptive Shield Modulator");
   // a full-size ship attacking a small craft: +1 Difficulty (Core p. 233)
+  // Attack Pattern on the target (Core p. 302): attacks on it are 1 easier. Scan for Weakness (p. 304): +2 damage or Piercing
+  const pat = !!T && list(T.conds).includes("pattern"),
+    weak = !!T && list(T.conds).includes("weak") ? $("#fWeak").value : "",
+    qs = weak === "pierce" && !hasQ(qs0, "Piercing") ? qs0.concat("Piercing") : qs0;
   const sc = !!T && isSmallCraft(T) && !isSmallCraft(c),
     bw = sysDamage(c, ram ? "engines" : "weapons");
   // Thread the Needle (Core p. 159): a pilot on the target ship who used Impulse or Warp makes attacks from a larger ship
@@ -107,7 +113,7 @@ function fireNow() {
   const tnBy = T && T.side !== "gm" && c.side === "gm" && (c.scale || 1) > (T.scale || 1) ? state.chars.find(x => x.sceneId === T.sceneId && isCrew(x) && !isShip(x) && hasTalent(x, "Thread the Needle")) : null,
     tn = tnBy ? ((c.scale || 1) >= 2 * (T.scale || 1) ? 2 : 1) : 0,
     tnOn = tn && $("#fTn").checked ? tn : 0;
-  const mods = (cumb ? 1 : 0) + ($("#fEva").checked ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0) + tnOn,
+  const mods = (cumb ? 1 : 0) + ($("#fEva").checked ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0) + tnOn - (pat ? 1 : 0),
     base = opp ? Math.max(0, num("fOS", 1)) : torp ? 3 : 2;
   return {
     c,
@@ -123,12 +129,14 @@ function fireNow() {
     diff: base + mods,
     base,
     mods,
+    pat,
+    weak,
     sc,
     bw,
     tnBy,
     tn,
     tnOn,
-    dmg: (+w.damage || 0) + (salvo ? 1 : 0) + (!ram && $("#fCal").checked ? 1 : 0) + (rftl ? 1 : 0) + (hiew && $("#fHiew").checked ? 2 : 0),
+    dmg: (+w.damage || 0) + (salvo ? 1 : 0) + (!ram && $("#fCal").checked ? 1 : 0) + (rftl ? 1 : 0) + (hiew && $("#fHiew").checked ? 2 : 0) + (weak === "dmg" ? 2 : 0),
     fts,
     hiew,
     rftl,
@@ -148,6 +156,7 @@ const shotOf = f => ({
   qs: f.qs,
   salvo: f.salvo,
   dmg: f.dmg,
+  weak: f.weak,
   threat: f.threat,
   sys: $("#fSys").value,
   res: $("#fMod").checked ? (f.asm ? 3 : 2) : 0,
@@ -163,6 +172,15 @@ function fireInput() {
     crewT = f.T && f.T.side !== "gm";
   $("#fSalvoW").hidden = !f.torp;
   $("#fTnW").hidden = !f.tnBy;
+  $("#fWeakW").hidden = !(f.T && list(f.T.conds).includes("weak"));
+  // a new target: its modulated shields tick themselves (Modulate Shields, p. 305)
+  if (f.T && dlg.fire.lastT !== f.T.id) {
+    dlg.fire.lastT = f.T.id;
+    if (list(f.T.conds).includes("mod")) {
+      $("#fMod").checked = true;
+      $("#fMore").open = true; // show why the Resistance went up
+    }
+  }
   if (f.tnBy) $("#fTnL").textContent = f.tnBy.name + " flew " + f.T.name + " with Impulse or Warp since their last turn (Thread the Needle): +" + f.tn + " Difficulty";
   $("#fSalvo").disabled = f.cumb;
   if (f.cumb) $("#fSalvo").checked = false;
@@ -204,6 +222,7 @@ function fireInput() {
         (f.pds ? ", +1 Point Defense" : "") +
         (f.sc ? ", +1 small craft target" : "") +
         (f.tnOn ? ", +" + f.tnOn + " Thread the Needle" : "") +
+        (f.pat ? ", -1 Attack Pattern" : "") +
         ")"
       : " (" +
         (f.ram ? "ram 2" : f.torp ? "torpedo 3" : "energy weapon 2") +
@@ -212,6 +231,7 @@ function fireInput() {
         (f.pds ? ", +1 Point Defense" : "") +
         (f.sc ? ", +1 small craft target" : "") +
         (f.tnOn ? ", +" + f.tnOn + " Thread the Needle" : "") +
+        (f.pat ? ", -1 Attack Pattern" : "") +
         ")") +
     ". Damage " +
     f.dmg +
@@ -248,7 +268,6 @@ function fireInput() {
     if (dd.critical || dd.destroyed)
       warn.push(f.T.name + (dd.critical ? " has critical damage, so it can't oppose: use no opposed roll." : "'s " + cap(ds) + " is destroyed, so that defence fails."));
   }
-  if (f.ram && !f.npc && !f.c.reserve) warn.push("Reserve Power is used up, and ramming needs it.");
   $("#fWarn").textContent = warn.join(" ");
 }
 onDlg("f", async b => {
@@ -343,7 +362,6 @@ onDlg("f", async b => {
   if (b.dataset.f === "phone") {
     const P = $("#fBy") ? charById($("#fBy").value) : null;
     if (!P) return;
-    if (f.ram && !f.c.reserve) return ($("#fWarn").textContent = "Reserve Power is used up, and ramming needs it (Core p. 302).");
     if (f.bw.critical || f.bw.destroyed) return;
     const sid = uid(),
       sh = Object.assign(shotOf(f), {sid, charId: P.id, by: P.name});
@@ -390,7 +408,6 @@ onDlg("f", async b => {
       .filter(([, v]) => !v.shot.done)
       .slice(-7);
     state.shots = Object.fromEntries(keep.concat([[sid, {shot: sh, at: Date.now()}]]));
-    if (f.ram) f.c.reserve = false;
     addLog(
       "Called " +
         P.name +
@@ -408,10 +425,7 @@ onDlg("f", async b => {
     renderRoster();
     return;
   }
-  if (f.ram && !f.npc) {
-    if (!f.c.reserve) return ($("#fWarn").textContent = "Reserve Power is used up, and ramming needs it (Core p. 302).");
-    f.c.reserve = false;
-  }
+  // Ram needs no Reserve Power: the table row above it on Core p. 302 belongs to Warp (checked on the page, 2026-11-26)
   const by = f.npc ? f.c : charById($("#fBy") ? $("#fBy").value : "") || null,
     sh = shotOf(f);
   dlg.fire = null;
@@ -611,6 +625,7 @@ onDlg(["r=shiphit", "r=shipback"], b => {
     const total = x.total,
       hy = {left: hasQ(f.qs, "High Yield")};
     hit(T, total, f.sys, f.qs, T.name + ": ", hy);
+    if (f.weak) T.conds = list(T.conds).filter(k => k !== "weak"); // the weakness found by a scan is used up
     for (let i = 0; i < x.dev; i++)
       hit(T, Math.ceil(total / 2), "", f.qs, "Devastating Attack (" + Math.ceil(total / 2) + " damage): ", hy);
     x.area.forEach(s => hit(s, total, "", f.qs, s.name + " (Area): ", hy));

@@ -424,7 +424,7 @@ function rollShow() {
     total = T.total,
     comps = T.comps,
     ok = T.ok,
-    mom = T.mom;
+    mom = Math.max(0, T.mom - (roll.spentM || 0)); // Momentum already spent on a station action's effect
   roll.mom = mom;
   {
     const who = rollWho(),
@@ -457,6 +457,7 @@ function rollShow() {
   if (roll.assist && lead === 0 && aS)
     h += '<p class="sub">The assist die succeeded, but it does not count because the leader scored no successes.</p>';
   if (s.tm) h += talentResult(s.tm, ok, s.diff);
+  if (roll.shipAct) h += shipActBox(ok, mom);
   if (comps)
     h +=
       s.side === "gm"

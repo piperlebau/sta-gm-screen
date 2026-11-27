@@ -489,8 +489,8 @@ async def features(b):
     check("its rolled turn also offers Keep the Initiative", await pg.is_visible("#initRow"))
     await pg.evaluate("(() => { const c = state.chars.find(c => c.name === 'Calloway'); c.reserve = false; fireDlg(c); })()")
     await pg.select_option("#fW", "ram"); await pg.dispatch_event("#fW", "input"); await pg.click('[data-f="go"]')
-    check("a players' ship can't ram without Reserve Power", "Reserve Power is used up" in await pg.inner_text("#fWarn") and await pg.inner_text("#dlgTitle") == "Fire: Calloway")
-    await pg.click("#dlgCancel")
+    check("a players' ship can ram without Reserve Power (Core p. 302: only Warp needs it)", "Reserve Power" not in await pg.inner_text("#dlgBody") and await pg.inner_text("#dlgTitle") != "Fire: Calloway")
+    await pg.evaluate("closeDlg()")
     await pg.evaluate("""() => { const E = Object.values(byId).filter(e => e && e.ship); const j = fromShip(E.find(e => /Battlecruiser/.test(e.title) && /Jem/.test(e.title)).ship, 'Vorta', 'gm'); state.chars.push(j);
       const t = state.chars.find(c => c.name === 'Calloway'); t.special = list(t.special).concat({name: 'Point Defense System', text: 'See page 224.'}); save(); fireDlg(j); }""")
     sm = await pg.inner_text("#fSum")
@@ -951,7 +951,7 @@ async def sheets(b):
     await pg.click('#rail [data-s="__rules"]'); await pg.wait_for_timeout(150)
     check("Step by step is the first tab in Rules", await pg.evaluate("$('#drawerHead .btn').dataset.ds") == "__steps")
     await pg.click('#drawerHead [data-ds="__steps"]'); await pg.wait_for_timeout(150)
-    check("it shows the cheat sheets in place of the rules", await pg.is_visible("#stepsView") and not await pg.is_visible("#cols") and await pg.locator("#stepsView .sheetBtn").count() == 7 and await pg.get_attribute('#drawerHead [data-ds="__steps"]', "aria-selected") == "true")
+    check("it shows the cheat sheets in place of the rules", await pg.is_visible("#stepsView") and not await pg.is_visible("#cols") and await pg.locator("#stepsView .sheetBtn").count() == 8 and await pg.get_attribute('#drawerHead [data-ds="__steps"]', "aria-selected") == "true")
     await pg.click('#stepsView [data-sheet="task"]')
     check("a sheet opens with numbered steps, a lead line each and the page", await pg.locator("#stepsView ol.steps > li").count() == 7 and "p. 257" in await pg.inner_text("#stepsView .sheetTools"))
     await pg.click('#stepsView [data-sheet="hit"]')
@@ -1158,11 +1158,64 @@ async def species(b):
     check("Saurian: only once a round", await pg.evaluate("state.momentum") == min(6, m0 + 1))
     check("no page errors (species)", not errs, errs[:3])
 
+async def stations(b):
+    """Starship station actions and repairs: Damage Control patches, repairs, Regenerate Shields, Regain Power, Modulate
+    Shields, Scan for Weakness (Core pp. 300 to 305 and 310 to 312)."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC)
+    await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      const add = (t, n, side, id) => { const c = fromShip(sh(t), n, side); c.id = id; state.chars.push(c); return c; };
+      const a = add('Constitution-class', 'USS Ajax', 'crew', 'aj'); add('D7 Battlecruiser', 'IKS Gorkon', 'gm', 'd7');
+      a.breaches = {weapons: 2}; a.shields = 5; save(); renderRoster(); renderScene(); showCard('aj', true); }""")
+    chip = pg.locator('#roster [data-c="br-weapons"]')
+    check("a breach chip opens patch and repair choices, not an instant removal", await chip.count() == 1)
+    await chip.click()
+    body = await pg.inner_text("#dlgBody")
+    check("the breach dialog: Difficulty 3 for the second breach, Damage Control and proper repairs", "Repairs are Difficulty 3" in body and "Damage Control" in body and "6 hours" in body, body[:200])
+    await pg.click('[data-brd="patch-roll"]')
+    check("Damage Control rolls Presence + Engineering at the breach's Difficulty", await pg.evaluate("[$('#rAttr').value, $('#rDept').value, $('#rDiff').value].join()") == "presence,engineering,3")
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 2"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
+    await pg.click('[data-sact="apply"]')
+    check("a success patches one breach: it stops counting for penalties", await pg.evaluate("[charById('aj').patched.weapons, sysDamage(charById('aj'), 'weapons').n].join()") == "1,1")
+    await pg.evaluate("closeDlg(); renderRoster()")
+    check("the chip says how many are patched", "1 patched" in await pg.inner_text('#roster [data-c="br-weapons"]'))
+    await pg.evaluate("shipHit(charById('aj'), {dmg: 20, sys: 'weapons'})")
+    check("a new breach on that system brings the patches back", await pg.evaluate("charById('aj').patched.weapons") == 0)
+    await pg.evaluate("renderRoster(); showCard('aj', true)"); await pg.click('#roster [data-c="br-weapons"]'); await pg.click('[data-brd="repair"]')
+    check("Repaired removes a breach", await pg.evaluate("charById('aj').breaches.weapons") == 2)
+    # stations
+    await pg.evaluate("const a = charById('aj'); a.shields = 5; a.reserve = true; save(); renderRoster(); showCard('aj', true)")
+    await pg.click('#roster .card[data-id="aj"] [data-c="stations"]')
+    sb = await pg.inner_text("#dlgBody")
+    check("Stations lists the actions by station", all(k in sb for k in ["Regenerate Shields", "Regain Power", "Scan for Weakness", "Modulate Shields", "Attack Pattern", "Rally"]))
+    await pg.click('[data-sta="regen"]:not([data-ok])')
+    check("Regenerate Shields uses Reserve Power and sets up the roll", await pg.evaluate("[charById('aj').reserve, $('#rAttr').value, $('#rDept').value, $('#rDiff').value, $('#rShip').value, $('#rSys').value].join()") == "false,control,engineering,2,aj,structure")
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 2"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
+    await pg.select_option("#saM", "1"); await pg.click('[data-sact="apply"]')
+    check("shields back: Engineering 2, +2 for 1 Momentum, and that Momentum isn't saved", await pg.evaluate("charById('aj').shields") == 9 and await pg.evaluate("roll.mom") == await pg.evaluate("rollTally({dice: roll.dice, target: roll.setup.target, dept: roll.setup.dept, focus: roll.setup.focus, assist: roll.assist, at: roll.setup.at, ad: roll.setup.ad, af: roll.setup.af, diff: roll.setup.diff, range: roll.setup.range}).mom - 1"))
+    await pg.evaluate("closeDlg(); stationsDlg(charById('aj'))")
+    check("with Reserve Power used, Regenerate Shields waits for Regain Power", await pg.evaluate("document.querySelector('[data-sta=\"regen\"]:not([data-ok])').disabled"))
+    await pg.click('[data-sta="mod"]')
+    check("Modulate Shields marks the ship", await pg.evaluate("charById('aj').conds.includes('mod')"))
+    await pg.select_option("#stT", "d7"); await pg.click('[data-sta="scan"][data-ok]')
+    check("a scan that worked marks the target's weakness", await pg.evaluate("charById('d7').conds.includes('weak')"))
+    await pg.evaluate("closeDlg(); damageDlg(charById('aj'))")
+    check("Take damage starts with +2 Resistance while shields are modulated", await pg.input_value("#sdRes") == "2")
+    await pg.evaluate("closeDlg(); fireDlg(charById('aj'))"); await pg.select_option("#fT", "d7"); await pg.dispatch_event("#fT", "input")
+    check("firing at the scanned ship offers +2 damage", await pg.is_visible("#fWeakW") and await pg.evaluate("fireNow().dmg") == await pg.evaluate("(+fireNow().w.damage || 0) + 2"))
+    await pg.evaluate("closeDlg(); nextRoundGo()"); await pg.wait_for_timeout(150)
+    check("Modulate Shields ends when the round turns over; the weakness waits for an attack", await pg.evaluate("!charById('aj').conds.includes('mod') && charById('d7').conds.includes('weak')"))
+    await pg.evaluate("stationsDlg(charById('aj'))")
+    t1 = await pg.inner_text("#dlgBody")
+    await pg.click('[data-sta="regain"]:not([data-ok])'); await pg.evaluate("closeDlg(); stationsDlg(charById('aj'))")
+    check("Regain Power gets 1 harder with each try this scene", "Control + Engineering, Difficulty 1" in t1 and "Control + Engineering, Difficulty 2" in await pg.inner_text("#dlgBody"))
+    check("no page errors (stations)", not errs, errs[:3])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

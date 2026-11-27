@@ -42,14 +42,17 @@ function shipCardHtml(c) {
     <div class="chips">
       ${veilChip(c.hidden)}${c.side === "gm" ? "" : html`<button class="chip${c.reserve ? "" : " bad"}" data-c="reserve" aria-pressed="${String(!!c.reserve)}">Reserve Power: ${c.reserve ? "available" : "used"}</button>`}
       ${c.defeated ? html`<span class="chip bad">Destroyed</span>` : crit ? html`<span class="chip bad">Critical damage: no actions</span>` : ""}
-      ${SYS.filter(k => br[k]).map(k => html`<button class="chip bad" data-c="br-${k}" aria-label="Repair one ${k} breach">${cap(k)} breach${br[k] > 1 ? " " + br[k] : ""}${br[k] >= Math.ceil(c.scale / 2) ? ", destroyed" : ""} ×</button>`)}
+      ${SYS.filter(k => br[k]).map(k => {
+        const pt = (c.patched || {})[k] || 0;
+        return html`<button class="chip bad" data-c="br-${k}" aria-label="Patch or repair a ${k} breach">${cap(k)} breach${br[k] > 1 ? " " + br[k] : ""}${pt ? ", " + pt + " patched" : ""}${sysDamage(c, k).destroyed ? ", destroyed" : ""}</button>`;
+      })}
       ${list(c.persist).map((p, i) => html`<button class="chip bad" data-c="pe-${i}" aria-label="Stop the Persistent damage from ${p.name}">${p.name}: ${p.dmg} a round, ${p.rounds} left ×</button>`)}
       ${c.shakenPending ? html`<button class="chip bad" data-c="shaken">Shaken: the captain picks a result</button>` : ""}
       ${list(c.conds).map(k => html`<button class="chip bad" data-c="cd-${k}" aria-label="Clear: ${SHIP_COND[k] || k}">${SHIP_COND[k] || k} ×</button>`)}
       ${shotChips(c)}
       ${c.side === "gm" && used.length ? html`<span class="chip">Used this round: ${used.map(cap).join(", ")}</span>` : ""}
     </div>
-    <div class="cardBtns"><button class="btn" data-c="fire">Fire</button><button class="btn" data-c="dmg">Take damage</button>
+    <div class="cardBtns"><button class="btn" data-c="fire">Fire</button><button class="btn" data-c="dmg">Take damage</button><button class="btn" data-c="stations">Stations</button>
     ${c.side === "gm" ? html`<button class="btn" data-c="roll">Roll</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     ${veilBtn(c, c.hidden)}</div>
   </div>`;
@@ -58,11 +61,9 @@ function shipAction(c, a) {
   if (a === "sh+") c.shields = clamp(c.shields + 1, 0, c.shieldsMax);
   else if (a === "sh-") c.shields = clamp(c.shields - 1, 0, c.shieldsMax);
   else if (a === "reserve") c.reserve = !c.reserve;
-  else if (a.startsWith("br-")) {
-    const k = a.slice(3);
-    c.breaches[k] = Math.max(0, (c.breaches[k] || 0) - 1);
-    if (c.defeated && totalBreaches(c) <= c.scale) c.defeated = false;
-  } else if (a.startsWith("pe-")) c.persist = list(c.persist).filter((p, i) => i !== +a.slice(3));
+  else if (a.startsWith("br-")) return (breachDlg(c, a.slice(3)), true);
+  else if (a === "stations") return (stationsDlg(c), true);
+  else if (a.startsWith("pe-")) c.persist = list(c.persist).filter((p, i) => i !== +a.slice(3));
   else if (a.startsWith("cd-")) c.conds = list(c.conds).filter(k => k !== a.slice(3));
   else if (a === "shaken") {
     openDlg("Shaken: " + c.name, shakenPickHtml(c) || "<p>Nothing left to pick.</p>", null, null, null);
@@ -134,7 +135,7 @@ function damageDlg(c) {
   dlg.dmgShip = c;
   openDlg(
     "Damage to " + c.name,
-    html`${field("sdDmg", "Damage of the attack, after any Momentum", 6, 1, 40)}${field("sdRes", "Extra Resistance (2 if shields were modulated)", 0, 0, 6)}
+    html`${field("sdDmg", "Damage of the attack, after any Momentum", 6, 1, 40)}${field("sdRes", "Extra Resistance (2 if shields were modulated)", list(c.conds).includes("mod") ? 2 : 0, 0, 6)}
       <label class="chk"><input id="sdPierce" type="checkbox"> Piercing: ignore Resistance</label>
       <label for="sdSys">System hit</label><select id="sdSys"><option value="">Roll for it</option>
       ${SYS.map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>

@@ -107,11 +107,16 @@ const isSmallCraft = c => !!c && (c.traits || []).some(t => /^small craft$/i.tes
 // what a ship's damage means for a task one of its systems assists (Core pp. 310 and 311): each breach is a trait that
 // usually makes the task harder; a system with breaches of at least half the Scale is destroyed and the task fails;
 // more breaches than the Scale is critical damage, and the ship can take no actions at all
+// Damage Control patches a breach (Core pp. 303 and 312): it stops imposing penalties or effects but is still there, so
+// a patched breach doesn't count here, but does count toward critical damage and for repairs
 function sysDamage(sh, sys) {
   const sc = (sh && sh.scale) || 1,
-    n = (sh && sys && (sh.breaches || {})[sys]) || 0;
-  return {n, destroyed: n > 0 && n >= Math.ceil(sc / 2), critical: !!sh && totalBreaches(sh) > sc};
+    all = (sh && sys && (sh.breaches || {})[sys]) || 0,
+    n = Math.max(0, all - ((sh && sys && (sh.patched || {})[sys]) || 0));
+  return {n, all, destroyed: n > 0 && n >= Math.ceil(sc / 2), critical: !!sh && totalBreaches(sh) > sc};
 }
+// a breach's repair Difficulty (p. 312): 2, +1 for each other breach to the same system
+const breachDiff = (sh, sys) => 2 + Math.max(0, ((sh.breaches || {})[sys] || 0) - 1);
 const SYSHIT = v =>
   v === 1 ? "communications" : v === 2 ? "computers" : v <= 6 ? "engines" : v <= 9 ? "sensors" : v <= 17 ? "structure" : "weapons";
 // one hit on a ship. o = {dmg, res (extra Resistance), pierce, sys ("" rolls it), depleting, hy: {left} for High Yield}; rnd rolls the system.
@@ -162,6 +167,11 @@ function shipHit(c, o, rnd) {
       sys = pick || SYSHIT(roll20),
       was = totalBreaches(c) > c.scale;
     c.breaches[sys] = (c.breaches[sys] || 0) + breaches;
+    // a new breach to a patched system brings its patched breaches back (p. 312)
+    if (c.patched && c.patched[sys]) {
+      out.push("The patches on " + cap(sys) + " give way.");
+      c.patched[sys] = 0;
+    }
     out.push(breaches + (breaches === 1 ? " breach" : " breaches") + " to " + cap(sys) + (pick ? "" : " (rolled " + roll20 + ")") + ".");
     if (c.breaches[sys] >= Math.ceil(c.scale / 2)) out.push(cap(sys) + " is destroyed: tasks it would assist fail automatically.");
     if (was) {

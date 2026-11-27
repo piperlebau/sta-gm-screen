@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -611,7 +611,10 @@ eq("species Protection: Klingon Brak'lul 1 (p. 108), Tellarite only against Stun
 eq("sysDamage: Scale 4, 1 breach, 2 destroyed, 5 in all critical; Scale 1 small craft destroyed at 1",
   [R.sysDamage({scale: 4, breaches: {weapons: 1}}, "weapons"), R.sysDamage({scale: 4, breaches: {weapons: 2}}, "weapons").destroyed,
    R.sysDamage({scale: 4, breaches: {weapons: 2, engines: 3}}, "sensors").critical, R.sysDamage({scale: 1, breaches: {engines: 1}}, "engines").destroyed],
-  [{n: 1, destroyed: false, critical: false}, true, true, true]);
+  [{n: 1, all: 1, destroyed: false, critical: false}, true, true, true]);
+eq("a patched breach stops counting for penalties and destruction, but still counts for critical damage and repairs (pp. 303, 312)",
+  [R.sysDamage({scale: 4, breaches: {weapons: 2}, patched: {weapons: 1}}, "weapons"), R.breachDiff({breaches: {weapons: 2}}, "weapons"), R.sysDamage({scale: 2, breaches: {weapons: 2, engines: 1}, patched: {weapons: 2}}, "engines").critical],
+  [{n: 1, all: 2, destroyed: false, critical: false}, 3, true]);
 eq("small craft have 0 Resistance (p. 232)", [R.shipResistance({scale: 2, systems: {structure: 7}, traits: ["Light Starship", "Small Craft"]}), R.shipResistance({scale: 2, systems: {structure: 7}})], [0, 2]);
 eq("automatic successes count for the leader, so the assist die counts too", R.rollTally({dice: [19], target: 11, dept: 2, assist: 3, at: 12, ad: 2, diff: 2, auto: 1}).total, 2);
 // talents (talentfx.js): which show, and what ticking them does

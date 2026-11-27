@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-27 Starship extras: stations, breaches, repairs (Claude Opus 5.5)
+- Stations: a "Stations" button on each ship's card lists the actions that change the ship's numbers (Core pp. 300 to 305), each with a Roll button set up with the right attribute, department, Difficulty and assisting system. Reserve Power is used where the action needs it.
+  - Regenerate Shields: adds the Engineering rating, +1 per Momentum spent, up to the maximum. Regain Power: Difficulty rises with each try this scene; Succeed at Cost is offered.
+  - Modulate Shields (+2 Resistance against the next hit) and Attack Pattern (the ship's next attacks -1 Difficulty) last until the next round.
+  - Scan for Weakness: the next attack on that target gets +2 damage or Piercing, chosen in Fire, then it's used up. Tractor beam, sensor sweep, reveal, maneuvers, warp and rally are listed with their numbers.
+- Breaches: tapping a breach on the card opens patch and repair. A patch (Damage Control, p. 303) stops the Difficulty increase until a new breach on that system; a repair (p. 312) removes the breach. The chip shows how many are patched.
+- Fix: ramming no longer needs Reserve Power. On p. 302 that rule belongs to Warp.
+- New sheet "Starship combat: a round" (pp. 294 to 312), with Fire, Take damage, Stations and Next round buttons.
+- Tests: gm_test.py part stations, sheets (8 sheets), rules_test.js.
+
 ## 2026-11-26 Step by step: social conflict (Claude Opus 5.5)
 - New sheet "Social conflict: making a request" (Core pp. 278 to 283), in 7 steps: the request, yield or resist, social tools (deception, evidence, intimidation, negotiation), the asker's roll setting the Difficulty, the resister's roll, and the outcomes. A won request costs the resister Stress (+1 per 2 Momentum, per lie that worked, and per piece of evidence accepted), or Threat for a Notable or Major NPC. It can be practised with the test character and the Klingon Warrior.
 - New do-it buttons: "Add a trait" goes to the scene's trait box; "Mark Stress" opens the chosen character's card.
