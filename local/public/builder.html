@@ -61,6 +61,8 @@ nav.bot .btn{flex:1;max-width:340px}
 .tal label{display:flex;gap:10px;align-items:flex-start;margin:0;color:var(--ink);font-size:15px}
 .tal input{width:22px;height:22px;margin-top:2px;flex:none}
 .tal.no{opacity:.55}
+.talCh{margin:6px 0 2px 32px;max-width:360px}
+.tal .talCh input{appearance:auto;width:100%;height:auto;min-height:44px;display:block;border:2px solid var(--line);border-radius:6px;background:var(--card);padding:8px 10px;cursor:text}
 dialog{border:2px solid var(--sky);border-radius:14px;background:var(--panel);color:var(--ink);padding:14px;max-width:min(96vw,760px);width:100%}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 #pv canvas{width:100%;height:auto;background:#fff;border-radius:6px}
@@ -359,6 +361,34 @@ function rollTally(o) {
   const comps = dice.filter(comp).length + (o.assist && comp(o.assist) ? 1 : 0),
     ok = total >= o.diff;
   return {lead, aS, total, comps, ok, mom: ok ? total - o.diff : 0, comp};
+}
+
+// ---- talents with a choice made when taken (Core pp. 149, 155, 161, 163 and 165): what is chosen. "Bold (X)" becomes
+// "Bold (Command)" once chosen, so the roll dialog (talentfx.js) can tell when it applies.
+const TALENT_CHOICE = {
+  bold: {what: "dept", label: "Department"},
+  cautious: {what: "dept", label: "Department"},
+  collaboration: {what: "dept", label: "Department"},
+  augmentedability: {what: "attr", label: "Attribute"},
+  defensivetraining: {what: ["Melee", "Ranged"], label: "Attacks against you"},
+  dedicatedfocus: {what: "focus", label: "Focus"},
+  fellowshipspecialty: {what: "focus", label: "Focus"}
+};
+const talChoiceKey = n =>
+  String(n || "")
+    .toLowerCase()
+    .replace(/\(.*?\)/g, "")
+    .replace(/[^a-z0-9]/g, "");
+// the choice already in a talent's name ("" for none or X)
+const talentChoiceOf = n => {
+  const m = String(n || "").match(/\(([^)]*)\)\s*$/),
+    v = m ? m[1].trim() : "";
+  return v && v !== "X" ? v : "";
+};
+// "Bold (X)" + "command" gives "Bold (Command)"; "Augmented Ability" + "control" gives "Augmented Ability (Control)"
+function talentWithChoice(name, v) {
+  if (!v || !TALENT_CHOICE[talChoiceKey(name)]) return name;
+  return String(name).replace(/\s*\([^)]*\)\s*$/, "") + " (" + (/^[a-z]+$/.test(v) ? cap(v) : v) + ")";
 }
 
 // ---- starships (pp. 226 to 229 and 306 to 310)
@@ -1791,6 +1821,21 @@ function talentPool(r) {
     )
   );
 }
+// the choice a talent needs once taken (rules.js TALENT_CHOICE): a department, attribute, attack type or focus
+function talChoiceHtml(scope, n, focuses) {
+  const k = talChoiceKey(n),
+    T = TALENT_CHOICE[k];
+  if (!T) return "";
+  const v = ((d[scope] || {}).tch || {})[k] || "",
+    id = scope + ".tch." + k,
+    opts = T.what === "dept" ? DEPT : T.what === "attr" ? ATTR : Array.isArray(T.what) ? T.what : null;
+  return html`<div class="talCh"><label for="s-${id}">${T.label} for ${n.replace(/\s*\(X\)$/, "")}<\/label>${
+    opts
+      ? html`<select id="s-${id}" data-sel="${id}"><option value="">Choose<\/option>${opts.map(o => html`<option value="${o}"${o === v ? " selected" : ""}>${cap(o)}<\/option>`)}<\/select>`
+      : html`<input id="s-${id}" type="text" data-text="${id}" value="${v}" list="dl-${k}" maxlength="60" placeholder="One of your focuses"><datalist id="dl-${k}">${list(focuses).map(f => html`<option>${f}<\/option>`)}<\/datalist>`
+  }<\/div>`;
+}
+const talNamed = (scope, n) => talentWithChoice(n, ((d[scope] || {}).tch || {})[talChoiceKey(n)]);
 function talentList(r) {
   const chosen = d.fin.talents || [],
     pool = talentPool(r).map(t => Object.assign(t, {chk: t.mine ? {ok: true} : reqCheck(t, r)}));
@@ -1808,7 +1853,7 @@ function talentList(r) {
       .slice(0, 80)
       .map(t => {
         const on = chosen.includes(t.name);
-        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && chosen.length >= r.talentNeed ? " disabled" : ""}><span><b>${t.name}<\/b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}<\/span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}<\/span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}<\/span>`}<\/span><\/label><\/div>`;
+        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && chosen.length >= r.talentNeed ? " disabled" : ""}><span><b>${t.name}<\/b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}<\/span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}<\/span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}<\/span>`}<\/span><\/label>${on ? raw(talChoiceHtml("fin", t.name, r.focuses)) : ""}<\/div>`;
       })}<\/div>`;
 }
 function sheetOut(r) {
@@ -1840,7 +1885,7 @@ function sheetOut(r) {
     focuses: r.focuses.filter(Boolean),
     values: r.values.filter(Boolean),
     traits: r.traits.filter(Boolean),
-    talents,
+    talents: talents.map(n => talNamed("fin", n)),
     untapped: r.untapped ? d.exp.untapped : "",
     role: role ? role.name : "",
     rank: d.fin.rank || "",
@@ -1889,7 +1934,7 @@ function aaoSheet() {
     focuses: r.focuses,
     values: r.values,
     traits: [sp && (sp.trait || sp.name), String(c.trait || "").trim()].filter(Boolean),
-    talents: r.talents,
+    talents: r.talents.map(n => talNamed("aao", n)),
     role: role ? role.name : "",
     rank: "",
     pastime: "",
@@ -1929,7 +1974,7 @@ function aaoTalents(r) {
       .slice(0, 60)
       .map(t => {
         const on = chosen.includes(t.name);
-        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-atal="${t.name}"${on ? " checked" : ""}${!on && chosen.length >= CIP.talents ? " disabled" : ""}><span><b>${t.name}<\/b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}<\/span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}<\/span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.gm ? "Needs GM permission" : "You don't meet this yet"}<\/span>`}<\/span><\/label><\/div>`;
+        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-atal="${t.name}"${on ? " checked" : ""}${!on && chosen.length >= CIP.talents ? " disabled" : ""}><span><b>${t.name}<\/b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}<\/span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}<\/span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.gm ? "Needs GM permission" : "You don't meet this yet"}<\/span>`}<\/span><\/label>${on ? raw(talChoiceHtml("aao", t.name, r.focuses)) : ""}<\/div>`;
       })}<\/div>`;
 }
 function aaoEnd() {
@@ -2481,7 +2526,7 @@ function sheetLines(r) {
       .concat(
         (d.fin.talents || []).map(n => {
           const x = pool.find(p => p.name === n) || {};
-          return {name: n, text: x.text || ""};
+          return {name: talNamed("fin", n), text: x.text || ""};
         })
       );
   const side =

@@ -712,6 +712,21 @@ function talentPool(r) {
     )
   );
 }
+// the choice a talent needs once taken (rules.js TALENT_CHOICE): a department, attribute, attack type or focus
+function talChoiceHtml(scope, n, focuses) {
+  const k = talChoiceKey(n),
+    T = TALENT_CHOICE[k];
+  if (!T) return "";
+  const v = ((d[scope] || {}).tch || {})[k] || "",
+    id = scope + ".tch." + k,
+    opts = T.what === "dept" ? DEPT : T.what === "attr" ? ATTR : Array.isArray(T.what) ? T.what : null;
+  return html`<div class="talCh"><label for="s-${id}">${T.label} for ${n.replace(/\s*\(X\)$/, "")}</label>${
+    opts
+      ? html`<select id="s-${id}" data-sel="${id}"><option value="">Choose</option>${opts.map(o => html`<option value="${o}"${o === v ? " selected" : ""}>${cap(o)}</option>`)}</select>`
+      : html`<input id="s-${id}" type="text" data-text="${id}" value="${v}" list="dl-${k}" maxlength="60" placeholder="One of your focuses"><datalist id="dl-${k}">${list(focuses).map(f => html`<option>${f}</option>`)}</datalist>`
+  }</div>`;
+}
+const talNamed = (scope, n) => talentWithChoice(n, ((d[scope] || {}).tch || {})[talChoiceKey(n)]);
 function talentList(r) {
   const chosen = d.fin.talents || [],
     pool = talentPool(r).map(t => Object.assign(t, {chk: t.mine ? {ok: true} : reqCheck(t, r)}));
@@ -729,7 +744,7 @@ function talentList(r) {
       .slice(0, 80)
       .map(t => {
         const on = chosen.includes(t.name);
-        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && chosen.length >= r.talentNeed ? " disabled" : ""}><span><b>${t.name}</b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}</span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}</span>`}</span></label></div>`;
+        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && chosen.length >= r.talentNeed ? " disabled" : ""}><span><b>${t.name}</b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}</span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}</span>`}</span></label>${on ? raw(talChoiceHtml("fin", t.name, r.focuses)) : ""}</div>`;
       })}</div>`;
 }
 function sheetOut(r) {
@@ -761,7 +776,7 @@ function sheetOut(r) {
     focuses: r.focuses.filter(Boolean),
     values: r.values.filter(Boolean),
     traits: r.traits.filter(Boolean),
-    talents,
+    talents: talents.map(n => talNamed("fin", n)),
     untapped: r.untapped ? d.exp.untapped : "",
     role: role ? role.name : "",
     rank: d.fin.rank || "",
@@ -810,7 +825,7 @@ function aaoSheet() {
     focuses: r.focuses,
     values: r.values,
     traits: [sp && (sp.trait || sp.name), String(c.trait || "").trim()].filter(Boolean),
-    talents: r.talents,
+    talents: r.talents.map(n => talNamed("aao", n)),
     role: role ? role.name : "",
     rank: "",
     pastime: "",
@@ -850,7 +865,7 @@ function aaoTalents(r) {
       .slice(0, 60)
       .map(t => {
         const on = chosen.includes(t.name);
-        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-atal="${t.name}"${on ? " checked" : ""}${!on && chosen.length >= CIP.talents ? " disabled" : ""}><span><b>${t.name}</b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}</span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.gm ? "Needs GM permission" : "You don't meet this yet"}</span>`}</span></label></div>`;
+        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-atal="${t.name}"${on ? " checked" : ""}${!on && chosen.length >= CIP.talents ? " disabled" : ""}><span><b>${t.name}</b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}</span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.gm ? "Needs GM permission" : "You don't meet this yet"}</span>`}</span></label>${on ? raw(talChoiceHtml("aao", t.name, r.focuses)) : ""}</div>`;
       })}</div>`;
 }
 function aaoEnd() {
@@ -1402,7 +1417,7 @@ function sheetLines(r) {
       .concat(
         (d.fin.talents || []).map(n => {
           const x = pool.find(p => p.name === n) || {};
-          return {name: n, text: x.text || ""};
+          return {name: talNamed("fin", n), text: x.text || ""};
         })
       );
   const side =

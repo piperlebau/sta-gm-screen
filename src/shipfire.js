@@ -57,7 +57,7 @@ function fireDlg(c) {
       <p class="sub" id="fOR" aria-live="polite"></p></div>
       <details id="fMore"><summary>Calibrate, this ship's evasive action, modulated shields, targeting</summary>
       ${chk("fCal", "Calibrate Weapons was used this turn: +1 damage")}
-      ${chk("fEva", "This ship is taking Evasive Action: +1 Difficulty")}
+      ${chk("fEva", "This ship is taking Evasive Action: +1 Difficulty")}<label class="chk" id="fTnW" hidden><input id="fTn" type="checkbox"> <span id="fTnL"></span></label>
       ${chk("fMod", "The target modulated its shields: +2 Resistance")}
       <label for="fSys">System hit</label><select id="fSys"><option value="">Roll for it</option>
       ${SYS.map(k => html`<option value="${k}">${cap(k)} (Targeting Solution)</option>`)}</select></details>
@@ -102,7 +102,12 @@ function fireNow() {
   // a full-size ship attacking a small craft: +1 Difficulty (Core p. 233)
   const sc = !!T && isSmallCraft(T) && !isSmallCraft(c),
     bw = sysDamage(c, ram ? "engines" : "weapons");
-  const mods = (cumb ? 1 : 0) + ($("#fEva").checked ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0),
+  // Thread the Needle (Core p. 159): a pilot on the target ship who used Impulse or Warp makes attacks from a larger ship
+  // 1 harder, 2 if the attacker's Scale is double or more
+  const tnBy = T && T.side !== "gm" && c.side === "gm" && (c.scale || 1) > (T.scale || 1) ? state.chars.find(x => x.sceneId === T.sceneId && isCrew(x) && !isShip(x) && hasTalent(x, "Thread the Needle")) : null,
+    tn = tnBy ? ((c.scale || 1) >= 2 * (T.scale || 1) ? 2 : 1) : 0,
+    tnOn = tn && $("#fTn").checked ? tn : 0;
+  const mods = (cumb ? 1 : 0) + ($("#fEva").checked ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0) + tnOn,
     base = opp ? Math.max(0, num("fOS", 1)) : torp ? 3 : 2;
   return {
     c,
@@ -120,6 +125,9 @@ function fireNow() {
     mods,
     sc,
     bw,
+    tnBy,
+    tn,
+    tnOn,
     dmg: (+w.damage || 0) + (salvo ? 1 : 0) + (!ram && $("#fCal").checked ? 1 : 0) + (rftl ? 1 : 0) + (hiew && $("#fHiew").checked ? 2 : 0),
     fts,
     hiew,
@@ -154,6 +162,8 @@ function fireInput() {
     again = f.npc && (f.c.sysUsed || {}).weapons,
     crewT = f.T && f.T.side !== "gm";
   $("#fSalvoW").hidden = !f.torp;
+  $("#fTnW").hidden = !f.tnBy;
+  if (f.tnBy) $("#fTnL").textContent = f.tnBy.name + " flew " + f.T.name + " with Impulse or Warp since their last turn (Thread the Needle): +" + f.tn + " Difficulty";
   $("#fSalvo").disabled = f.cumb;
   if (f.cumb) $("#fSalvo").checked = false;
   $("#fSalvoW").hidden = !f.torp || f.cumb;
@@ -193,6 +203,7 @@ function fireInput() {
         ($("#fEva").checked ? ", +1 Evasive Action" : "") +
         (f.pds ? ", +1 Point Defense" : "") +
         (f.sc ? ", +1 small craft target" : "") +
+        (f.tnOn ? ", +" + f.tnOn + " Thread the Needle" : "") +
         ")"
       : " (" +
         (f.ram ? "ram 2" : f.torp ? "torpedo 3" : "energy weapon 2") +
@@ -200,6 +211,7 @@ function fireInput() {
         ($("#fEva").checked ? ", +1 Evasive Action" : "") +
         (f.pds ? ", +1 Point Defense" : "") +
         (f.sc ? ", +1 small craft target" : "") +
+        (f.tnOn ? ", +" + f.tnOn + " Thread the Needle" : "") +
         ")") +
     ". Damage " +
     f.dmg +

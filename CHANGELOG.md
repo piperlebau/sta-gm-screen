@@ -3,6 +3,22 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-26 Talent choices, talents held by others (Claude Opus 5.5)
+Follow-up to the talent reminders: the owner asked for the "not covered" items 1, 2 and 4.
+- Talent choices (rules.js TALENT_CHOICE): Bold, Cautious, Collaboration (department), Augmented Ability (attribute), Defensive Training (melee or ranged), Dedicated Focus and Fellowship Specialty (focus). Ticking one in the builder asks for the choice, and the sheet then names it, e.g. "Bold (Science)". For characters already in play, tap the talent on the character card to set it. The roll dialog then shows the talent only when it applies.
+- Who assists: the roll dialog's extra options can name the assistant. Their attribute and department start as the leader's, and their numbers fill in. A ship or a character assists, never both (the app has one assist die). The log names the assistant.
+- Talents held by someone else now show in the roll dialog, with the holder's name:
+  - the assistant's: Advisor, Call Out Targets, Pack Tactics, Student of War, Voice of Authority (the die is a 1 and 2 Threat are added), Chief of Staff, Parent Figure and more;
+  - other player characters', present or not: Collaboration (1 Momentum, their rating and a focus), Plan of Action, Teacher, Methodical Planning, Expedition Expert, Follow My Lead, and Hands-On Pilot's drawback for anyone else flying;
+  - the target's and its side's: Defensive Training (ticked when the choice matches), Killer's Instinct's defence, Close Protection;
+  - Guile and Cunning on a GM roll.
+- An NPC pays Threat from the pool where a player adds it (Core p. 347).
+- Fire dialog: Thread the Needle, +1 (or +2 against a ship of double Scale or more) when an enemy ship attacks a smaller player ship whose pilot has it.
+- Reminders added to the roller's own list: Close Protection and Covering Advance after a success, and Fellowship Specialty.
+- An independent agent checked all 30 new entries against the book. It found 8 problems, all fixed: Chief of Staff is the assistant's, not an ally's; Collaboration, Methodical Planning and Hands-On Pilot need no presence; NPCs spend Threat; Covering Advance's effect; Close Protection covers one attack; Thread the Needle only against enemies. It also found Fellowship Specialty, which is now added.
+- Still not covered: Ushaan and Warrior's Spirit when defending (no one at the table plays those species); the other ship-combat talents (Precise Evasion, Attack Run, Glancing Impact, Strafing Run, Efficient Evasion); assist talents on the phone (the phone has no assist picker and doesn't receive other characters' talents).
+- Tests: gm_test.py part ships_talents extended; builder_test.py checks a talent choice. Full tier passes.
+
 ## 2026-11-26 Ship damage in rolls, small craft, ships elsewhere, talent reminders (Claude Opus 5.5)
 Items 1 to 4 of the book-completeness list in HANDOFF.md. The owner said yes to all four.
 - Ship damage counts (Core pp. 310 and 311). In the roll dialog, a breach on the assisting system shows as a trait, set to harder (+1 Difficulty for each breach); the GM can set it to No effect. If that system is destroyed, the task can't be rolled, and the dialog says why. A ship with critical damage can't assist. Ask to roll does the same: a breach counts unless unticked, and a destroyed system stops the call. The Fire dialog warns, and a shot sent to a phone carries the breaches. A defender whose defending system is destroyed gets a warning.

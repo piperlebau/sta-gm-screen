@@ -64,7 +64,7 @@ function talentSpecial(spName, names, untapped) {
   if (sp && sp.ability && sp.ability.text) out.push({name: sp.ability.name || "Species ability", text: sp.ability.text});
   names.slice(0, 8).forEach(n => {
     n = String(n).slice(0, 60);
-    const t = DATA.find(e => e.section === "talents" && e.title === n);
+    const t = DATA.find(e => e.section === "talents" && (e.title === n || talChoiceKey(e.title) === talChoiceKey(n)));
     let text = t ? t.summary : "";
     if (!t && sp) {
       const l = (sp.details || []).find(s => s.startsWith("Talent, " + n + ":"));

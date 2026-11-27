@@ -50,6 +50,34 @@ function rollTally(o) {
   return {lead, aS, total, comps, ok, mom: ok ? total - o.diff : 0, comp};
 }
 
+// ---- talents with a choice made when taken (Core pp. 149, 155, 161, 163 and 165): what is chosen. "Bold (X)" becomes
+// "Bold (Command)" once chosen, so the roll dialog (talentfx.js) can tell when it applies.
+const TALENT_CHOICE = {
+  bold: {what: "dept", label: "Department"},
+  cautious: {what: "dept", label: "Department"},
+  collaboration: {what: "dept", label: "Department"},
+  augmentedability: {what: "attr", label: "Attribute"},
+  defensivetraining: {what: ["Melee", "Ranged"], label: "Attacks against you"},
+  dedicatedfocus: {what: "focus", label: "Focus"},
+  fellowshipspecialty: {what: "focus", label: "Focus"}
+};
+const talChoiceKey = n =>
+  String(n || "")
+    .toLowerCase()
+    .replace(/\(.*?\)/g, "")
+    .replace(/[^a-z0-9]/g, "");
+// the choice already in a talent's name ("" for none or X)
+const talentChoiceOf = n => {
+  const m = String(n || "").match(/\(([^)]*)\)\s*$/),
+    v = m ? m[1].trim() : "";
+  return v && v !== "X" ? v : "";
+};
+// "Bold (X)" + "command" gives "Bold (Command)"; "Augmented Ability" + "control" gives "Augmented Ability (Control)"
+function talentWithChoice(name, v) {
+  if (!v || !TALENT_CHOICE[talChoiceKey(name)]) return name;
+  return String(name).replace(/\s*\([^)]*\)\s*$/, "") + " (" + (/^[a-z]+$/.test(v) ? cap(v) : v) + ")";
+}
+
 // ---- starships (pp. 226 to 229 and 306 to 310)
 const isShip = c => c.kind === "ship";
 const structBonus = v => (v >= 13 ? 4 : v >= 11 ? 3 : v >= 9 ? 2 : v >= 7 ? 1 : 0); // also the Weapons damage bonus

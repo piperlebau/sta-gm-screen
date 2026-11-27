@@ -13,7 +13,8 @@ function openRoll(c) {
   const here = state.chars.filter(x => x.sceneId === cur().id && !x.defeated && !(isShip(x) && x.side !== "gm"));
   const ships = state.chars.filter(x => x.sceneId === cur().id && isShip(x) && !x.defeated),
     // a ship in another scene can still help, such as sensors or communications from orbit (the GM decides if it fits)
-    away = state.chars.filter(x => x.sceneId !== cur().id && isShip(x) && !x.defeated);
+    away = state.chars.filter(x => x.sceneId !== cur().id && isShip(x) && !x.defeated),
+    others = here.filter(x => !isShip(x)); // who can assist: their talents come into the roll (talentfx.js)
   const opt = (arr, sel) =>
     html`<option value="">Choose</option>
       ${arr.map(x => html`<option value="${raw(x)}"${x === sel ? " selected" : ""}>${cap(x)}</option>`)}`;
@@ -49,7 +50,13 @@ function openRoll(c) {
       ${numStep("rRange", "Complication range", 1, 1, 5)}</span></div><div id="rCrewOnly2">
       ${chk("rPO", "Spend 1 Determination: one die is set to 1", false)}</div>
       ${ships.length || away.length ? html`<label for="rShip">Ship assisting</label><select id="rShip">${raw(shipOpts(ships, away))}</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">${opt(SYS)}</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">${opt(DEPT)}</select></span></div><div id="rBreach"></div>` : ""}
-      <div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
+      ${
+        others.length
+          ? html`<label for="rAsst">Who assists</label><select id="rAsst"><option value="">Nobody, or type the numbers below</option>${others.map(
+              x => html`<option value="${x.id}">${x.name}</option>`
+            )}</select><div class="two" id="rAsstPick" hidden><span><label for="rAsA">Their attribute</label><select id="rAsA">${opt(ATTR)}</select></span><span><label for="rAsD">Their department</label><select id="rAsD">${opt(DEPT)}</select></span></div>`
+          : ""
+      }<div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
       ${field("rAD", "Assist: its department rating", 0, 0, 5)}</span></div>
       ${chk("rAF", "The assist has a focus (a ship always does)", true)}</details><label for="rMode">Dice</label><select id="rMode">
       <option value="digital"${realDice() ? "" : " selected"}>Roll for me</option><option value="manual"${realDice() ? " selected" : ""}>I will type in what was rolled</option></select>
@@ -81,6 +88,21 @@ function rollFill() {
     $("#rAT").value = (sh.systems[$("#rSys").value] || 0) + (sh.departments[$("#rSDept").value] || 0);
     $("#rAD").value = sh.departments[$("#rSDept").value] || 0;
     $("#rAF").checked = true;
+  }
+  // a character assisting: their own attribute and department (the leader's to start with), their own focus (Core p. 255)
+  let as = $("#rAsst") ? charById($("#rAsst").value) : null;
+  if (as && as === c) {
+    $("#rAsst").value = ""; // nobody assists themselves
+    as = null;
+  }
+  if ($("#rAsstPick")) $("#rAsstPick").hidden = !as;
+  if (as) {
+    if (!$("#rAsA").value) $("#rAsA").value = $("#rAttr").value || "";
+    if (!$("#rAsD").value) $("#rAsD").value = $("#rDept").value || "";
+    const a2 = $("#rAsA").value,
+      d2 = $("#rAsD").value;
+    $("#rAT").value = a2 && d2 ? ((as.attributes || {})[a2] || 0) + ((as.departments || {})[d2] || 0) : 0;
+    $("#rAD").value = d2 ? (as.departments || {})[d2] || 0 : 0;
   }
   // breaches on the assisting system are traits (Core p. 310): shown like a scene trait, set to harder to start with
   const sys = sh ? $("#rSys").value : "",
@@ -154,6 +176,7 @@ function traitMod() {
 // what the roller's talents need to know about this roll (talentfx.js)
 function talCtx(side, base, buy, buyT, buyM) {
   const sh = $("#rShip") ? charById($("#rShip").value) : null,
+    as = $("#rAsst") ? charById($("#rAsst").value) : null,
     A = roll.attack,
     F = roll.ship;
   return {
@@ -171,8 +194,28 @@ function talCtx(side, base, buy, buyT, buyM) {
     aimed: !!(F && F.sys),
     atk: A ? (A.melee ? "melee" : "ranged") : "",
     deadly: !!(A && A.deadly),
-    po: $("#rPO").checked && !$("#rPO").disabled
+    po: $("#rPO").checked && !$("#rPO").disabled,
+    asAttr: as ? $("#rAsA").value : "",
+    asDept: as ? $("#rAsD").value : ""
   };
+}
+// talents held by others in the scene that bear on this roll: the assistant, allies, the attack's target, and for a GM
+// roll the player characters (Close Protection, Guile and Cunning)
+function talOthers(who, side) {
+  const T = roll.attack ? charById(roll.attack.targetId) : null,
+    as = $("#rAsst") ? charById($("#rAsst").value) : null,
+    near = state.chars.filter(x => x.sceneId === cur().id && !isShip(x) && !x.defeated && x !== who && isCrew(x)),
+    // the other player characters, wherever they are: Collaboration and Methodical Planning need no presence (Core pp. 149 and 150)
+    pcs = state.chars.filter(x => x.kind === "pc" && !x.defeated && x !== who && (!x.practice || x.sceneId === cur().id)),
+    out = as ? [{c: as, role: "assist"}] : [];
+  if (side === "crew") pcs.forEach(c => out.push({c, role: "ally"}));
+  if (T && !isShip(T)) out.push({c: T, role: "target"});
+  if (side === "gm")
+    near.forEach(c => {
+      if (T && isCrew(T) && c !== T) out.push({c, role: "guard"});
+      out.push({c, role: "foe"});
+    });
+  return out;
 }
 function rollSetup() {
   const who = rollWho(),
@@ -185,12 +228,14 @@ function rollSetup() {
   roll.tal = roll.tal || {};
   if ($("#rTal")) talentRead(roll.tal);
   // talents can add free dice, remove one, change the Difficulty and complication range, and cost Momentum or Threat
-  const rows = who && !isShip(who) ? talentRows(who, talCtx(side, base, db0.buy, db0.cost > useM0, useM0 > 0)) : [],
+  const tc = talCtx(side, base, db0.buy, db0.cost > useM0, useM0 > 0),
+    rows = (who && !isShip(who) ? talentRows(who, tc) : []).concat(...talOthers(who, side).map(o => talentRows(o.c, tc, o.role))),
     tm = talentMods(rows, roll.tal, base),
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
     cost = db.cost + tm.cost,
     useM = side === "crew" && $("#rUseM").checked ? Math.min(state.momentum, cost) : 0,
-    dept = clamp(num("rDeptV", 0), 0, 5),
+    dept0 = clamp(num("rDeptV", 0), 0, 5),
+    dept = tm.collab != null ? clamp(tm.collab, 0, 5) : dept0, // Collaboration: the ally's department rating
     ad = clamp(num("rAD", 0), 0, 5);
   return {
     n: Math.max(1, db.n - tm.drop),
@@ -198,12 +243,12 @@ function rollSetup() {
     cost,
     side,
     useM,
-    addT: side === "crew" ? cost - useM + tm.threat : 0,
-    spendT: side === "gm" ? cost + tm.threat : 0,
-    target: clamp(num("rTarget", 10), 1, 20),
+    addT: (side === "crew" ? cost - useM : 0) + tm.threat, // Threat a talent adds always goes into the pool
+    spendT: (side === "gm" ? cost : 0) + tm.spendT,
+    target: clamp(num("rTarget", 10) - dept0 + dept, 1, 20),
     dept,
     sdept: tm.crit ? dept * 2 : dept, // Dedicated Focus: dice at or under twice the department count 2
-    focus: $("#rFocus").checked,
+    focus: $("#rFocus").checked || tm.collab != null,
     diff: tm.diff,
     base,
     tmod: traitMod(),
@@ -217,13 +262,21 @@ function rollSetup() {
     po: $("#rPO").checked && !$("#rPO").disabled,
     one: tm.one,
     auto: tm.auto,
+    assistOne: tm.assistOne,
     tm,
     rows
   };
 }
 function rollInput(ev) {
   const id = ev && ev.target ? ev.target.id : "";
-  if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept"].includes(id)) rollFill();
+  // one assist die: a character assisting and a ship assisting take turns in it
+  if (id === "rAsst" && $("#rAsst").value && $("#rShip")) $("#rShip").value = "";
+  if (id === "rShip" && $("#rShip").value && $("#rAsst")) $("#rAsst").value = "";
+  if ((id === "rAsst" || id === "rShip") && !($("#rShip") && $("#rShip").value) && !($("#rAsst") && $("#rAsst").value)) {
+    $("#rAT").value = 0;
+    $("#rAD").value = 0;
+  }
+  if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept", "rAsst", "rAsA", "rAsD"].includes(id)) rollFill();
   const s = rollSetup(),
     c = rollWho(),
     need = c && !isShip(c) && (!$("#rAttr").value || !$("#rDept").value),
@@ -381,7 +434,7 @@ function rollShow() {
       name +
       " rolled " +
       roll.dice.join(", ") +
-      (roll.assist ? " with assist " + roll.assist : "") +
+      (roll.assist ? " with " + (($("#rAsst") && (charById($("#rAsst").value) || {}).name) || "assist") + " " + roll.assist : "") +
       (s.side === "crew" ? " (" + aname + "target " + s.target + ")" : "") +
       ": " +
       total +
@@ -486,6 +539,7 @@ onDlg("r", b => {
       }
       const av = num("rADie", 0);
       if (s.at && av >= 1 && av <= 20) assist = av;
+      if (s.at && s.assistOne) assist = 1;
     } else {
       const dT = roll.attack && roll.attack.deadly && s.side === "gm" ? 1 : 0; // an NPC's Deadly attack costs 1 Threat (Core p. 290)
       if (!roll.applied && s.spendT + shipRollCost().spend + dT > state.threat) {
@@ -496,7 +550,7 @@ onDlg("r", b => {
       dice = Array.from({length: s.n}, d20);
       if (s.po) dice[0] = 1;
       if (s.one) dice[s.po && dice.length > 1 ? 1 : 0] = 1; // Meticulous: one die counts as a 1
-      if (s.at) assist = d20();
+      if (s.at) assist = s.assistOne ? 1 : d20(); // Voice of Authority: the assist die counts as a 1
     }
     if (!roll.applied) {
       const sx = shipRollCost();

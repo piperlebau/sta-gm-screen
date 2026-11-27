@@ -212,10 +212,34 @@ $("#roster").addEventListener("click", ev => {
     if (a === "open") return openSheet(c);
     if (/^ab\d+$/.test(a)) {
       const x = list(c.special)[+a.slice(2)];
-      if (x) {
-        openDlg(x.name, html`<p class="meta">${c.name}, special ability</p><p>${x.text || ""}</p>`, "", null);
-        $("#dlgCancel").textContent = "Close";
-      }
+      if (!x) return;
+      // a talent with a choice (Bold, Augmented Ability...): set it here, so the roll dialog knows when it applies
+      const T = TALENT_CHOICE[talChoiceKey(x.name)],
+        v = talentChoiceOf(x.name),
+        opts = T ? (T.what === "dept" ? DEPT : T.what === "attr" ? ATTR : Array.isArray(T.what) ? T.what : list(c.focuses)) : [];
+      openDlg(
+        x.name,
+        html`<p class="meta">${c.name}, special ability</p><p>${x.text || ""}</p>${
+          T
+            ? html`<label for="abCh">${T.label}${v ? "" : ": not chosen yet"}</label>${
+                T.what === "focus"
+                  ? html`<input id="abCh" maxlength="60" list="abChL" value="${v}"><datalist id="abChL">${opts.map(o => html`<option>${o}</option>`)}</datalist>`
+                  : html`<select id="abCh"><option value="">Choose</option>${opts.map(o => html`<option value="${o}"${cap(o) === v || o === v ? " selected" : ""}>${cap(o)}</option>`)}</select>`
+              }<p class="hint">The roll dialog uses it to show this talent only when it applies.</p>`
+            : ""
+        }`,
+        T ? "Save" : "",
+        T
+          ? () => {
+              const nv = $("#abCh").value.trim();
+              if (!nv) return;
+              x.name = talentWithChoice(x.name, nv);
+              save();
+              renderRoster();
+            }
+          : null
+      );
+      $("#dlgCancel").textContent = T ? "Cancel" : "Close";
       return;
     }
     if (a === "fat") return shutDlg(c);

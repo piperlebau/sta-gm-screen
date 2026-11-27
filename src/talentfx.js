@@ -58,6 +58,7 @@ const TALENT_FX = [
   {n: "Precision Maneuvering", re: 1, w: () => "Careful maneuvering, or a risk of collision", s: "Re-roll one d20."},
   {n: "Push the Limits", t: c => c.dept === "conn", w: () => "The environment or engine damage made it harder", s: "Add 1 Threat to ignore that increase.", fx: {diff: "pick", pick: 3, floor: 0, threat: 1, pickLabel: "increase ignored"}},
   {n: "Spacewalk", w: () => "Low or zero gravity made it harder", s: "Ignore that increase.", fx: {diff: "pick", pick: 3, floor: 0, pickLabel: "increase ignored"}},
+  {n: "Covering Advance", w: () => "A task to maneuver your ship", s: "On a success: 2 Momentum. Until your next turn, if the nearest enemy ship attacks someone other than you, that attack's Difficulty equals your ship's Scale.", res: "ok"},
   {n: "Visit Every Star", w: () => "A navigation task", s: "1 bonus Momentum on a success, to spend now.", fx: {bonus: 1}},
   {n: "Starship Expert", t: c => c.dept === "conn", w: () => "Identifying or understanding a type of starship", s: "On a success: 1 bonus Momentum for Obtain Information or a weakness trait.", res: "ok"},
   {n: "Zero-G Combat", t: c => !!c.atk, w: () => "In zero or micro gravity", s: "Use the higher of Conn or Security, and ignore gravity's Difficulty increase."},
@@ -71,6 +72,7 @@ const TALENT_FX = [
   {n: "Procedural Compliance", t: c => c.dept === "engineering", s: "Remove one d20 before rolling for 1 automatic success.", fx: {drop: 1, auto: 1}},
   {n: "Transporter Chief", w: () => "Operating, fixing or altering a transporter", s: "Add 2 Threat: 2 Difficulty lower (not below 0).", fx: {threat: 2, diff: -2, floor: 0}},
   // Security (pp. 161 to 162)
+  {n: "Close Protection", t: c => !!c.atk && c.crew, s: "On a hit: 1 Momentum to protect an ally within Close range, so the next attack on them before your next turn is 1 harder.", res: "ok"},
   {n: "Precision Targeting", re: 1, t: c => c.shipAtk && c.aimed, s: "A starship attack at a chosen system: re-roll one d20."},
   {n: "Lead Investigator", re: 1, w: () => "Finding or analysing evidence of a crime", s: "Re-roll one d20."},
   // Science (pp. 162 to 164)
@@ -92,38 +94,86 @@ const TALENT_FX = [
   {n: "Practice Makes Perfect", t: c => c.dept === "medicine", w: () => "The same kind of injury or illness you treated this scene", s: "1 Difficulty lower.", fx: {diff: -1, floor: 0}},
   {n: "Psychoanalyst", t: c => c.dept === "medicine", w: () => "Social conflict", s: "Raise the complication range by 1 to 3: one Obtain Information question for each.", fx: {range: "pick", pick: 3, pickLabel: "range raised by"}},
   {n: "Quick Study", w: () => "Something unfamiliar: a practice, technique, procedure or species", s: "Ignore Difficulty or complication range added for being unfamiliar."},
+  {n: "Fellowship Specialty", t: (c, x) => c.dept === "medicine" && c.focus && (!c.focusName || talIs(x, c.focusName)), w: (c, x) => (x && x !== "X" && c.focusName ? "" : "If the focus that applies is your chosen one"), s: "On a success: creating a trait with Momentum costs only 1.", res: "ok"},
   {n: "Diagnostic Expertise", t: c => c.dept === "medicine", w: () => "Diagnosing a medical problem", s: "On a success: one Obtain Information question for each die bought with Momentum.", res: "ok"}
 ];
+// talents held by someone else that bear on this roll. role: "assist" (the holder is the assistant), "ally" (another player
+// character, here or not: Collaboration and Methodical Planning need no presence), "target" (the holder is the target of this
+// attack), "guard" (the holder is on the target's side), "foe" (the holder is on the other side of a GM roll). Same fields
+// as above. Checked against the book on 2026-11-26 by an independent agent.
+const TALENT_OTHER = [
+  // the assistant (Core pp. 150 to 164)
+  {n: "Advisor", role: "assist", re: 1, t: c => c.asDept === "command", s: "They assist with Command: you may re-roll one d20."},
+  {n: "Call Out Targets", role: "assist", t: c => !!c.atk || c.shipAtk, s: "They assist your attack: 2 bonus Momentum if it succeeds, to spend now.", fx: {bonus: 2}, on: 1},
+  {n: "Pack Tactics", role: "assist", w: c => (c.atk ? "" : "In combat"), s: "1 bonus Momentum on a success, to spend now.", fx: {bonus: 1}, on: 1},
+  {n: "Student of War", role: "assist", re: 1, w: c => (c.atk ? "" : "You are using the Guard action in combat"), s: "Re-roll one d20."},
+  {n: "Voice of Authority", role: "assist", t: c => c.asAttr === "presence", s: "They add 2 Threat: their assist die counts as a 1 without rolling.", fx: {threat: 2, assistOne: 1}},
+  {n: "Parent Figure", role: "assist", w: () => "Two or more other characters are involved", s: "Ignore the first complication on the task."},
+  {n: "Coordinated Efforts", role: "assist", w: () => "An extended task", s: "Your Impact is 1 higher."},
+  {n: "Insightful Guidance", role: "assist", w: () => "Social conflict, drawing on psychology or emotions", s: "You also gain a Psychological Profile trait."},
+  {n: "Never Place Friendship Above Profit", role: "assist", s: "If complications come up, they may add 1 Threat to avoid any ill effects to themselves."},
+  {n: "Chief of Staff", role: "assist", t: c => c.dept === "medicine", s: "On a Medicine task they assist, every assistant may re-roll their assist die."},
+  // another player character (pp. 149 to 165)
+  {n: "Collaboration", role: "ally", t: (c, x) => talIs(x, c.dept), w: (c, x) => (x && x !== "X" ? "" : "If this is their chosen department"), s: "They spend 1 Momentum: you use their department rating and one of their focuses.", fx: {cost: 1, collab: 1}},
+  {n: "Teacher", role: "ally", re: 1, w: () => "A trait they made for their advice helps this task", s: "Re-roll one d20 (once for that trait)."},
+  {n: "Plan of Action", role: "ally", w: () => "Their plan or strategy trait makes this task possible or easier", s: "2 bonus Momentum on a success, to spend now.", fx: {bonus: 2}},
+  {n: "Methodical Planning", role: "ally", w: () => "Their plan or strategy trait helps this task", s: "They may assist even if they aren't here; in combat it doesn't use their turn."},
+  {n: "Follow My Lead", role: "ally", w: () => "They spent Determination after a success to direct you", s: "This task counts as assisted by their Presence + Command, the die counting as a 1."},
+  {n: "Expedition Expert", role: "ally", re: 1, w: () => "They prepared for this away mission (2 Momentum), and the task is crossing terrain or avoiding a hazard", s: "Re-roll one d20 (the team has re-rolls up to their Science in all)."},
+  {n: "Hands-On Pilot", role: "ally", t: c => c.dept === "conn", w: () => "Piloting their ship", s: "Complication range +1 when anyone else pilots it.", fx: {range: 1}},
+  // the target of the attack, and the target's side
+  {n: "Defensive Training", role: "target", t: (c, x) => !!c.atk && talIs(x, c.atk), w: (c, x) => (x && x !== "X" ? "" : "If they trained against this kind of attack"), s: "1 Difficulty harder.", fx: {diff: 1}, on: 1},
+  {n: "Killer's Instinct", role: "target", t: c => !!c.atk && c.deadly, s: "They may add 1 Threat to make this Deadly attack 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
+  {n: "Close Protection", role: "guard", t: c => !!c.atk, w: () => "They protected the target after a successful attack, and this is the first attack on the target since, before their next turn", s: "1 Difficulty harder.", fx: {diff: 1}},
+  {n: "Guile and Cunning", role: "foe", w: () => "Detecting them or uncovering their actions", s: "They may add 1 Threat: 1 Difficulty harder.", fx: {diff: 1, threat: 1}}
+];
+const ROLE_WORD = {assist: "assisting", ally: "", target: "the target", guard: "", foe: ""};
 const talKey = s =>
   String(s || "")
     .toLowerCase()
     .replace(/\(.*?\)/g, "")
     .replace(/[^a-z0-9]/g, "");
 const TALENT_BY = Object.fromEntries(TALENT_FX.map(e => [talKey(e.n), e]));
-// the talents of c that bear on a roll with context ctx: [{key, name, x, e, w}]. ctx = {crew, attr, dept, focus, focusName,
-// diff, buy, buyT, buyM, shipSys, shipAtk, aimed, atk ("melee" | "ranged" | ""), deadly, po}
-function talentRows(c, ctx) {
-  const seen = new Set();
+const TALENT_OTHER_BY = {};
+TALENT_OTHER.forEach(e => ((TALENT_OTHER_BY[e.role] = TALENT_OTHER_BY[e.role] || {})[talKey(e.n)] = e));
+// the talents of c that bear on a roll with context ctx: [{key, name, label, x, e, w}]. role: "" for the roller, or the
+// holder's part (TALENT_OTHER). ctx = {crew, attr, dept, focus, focusName, diff, buy, buyT, buyM, shipSys, shipAtk, aimed,
+// atk ("melee" | "ranged" | ""), deadly, po, asAttr, asDept (the assistant's)}
+function talentRows(c, ctx, role) {
+  const seen = new Set(),
+    by = role ? TALENT_OTHER_BY[role] || {} : TALENT_BY;
   return list(c && c.special)
     .map(sp => {
       const name = String(sp.name || ""),
-        e = TALENT_BY[talKey(name)],
+        e = by[talKey(name)],
         m = name.match(/\(([^)]*)\)/),
         x = m ? m[1].trim() : "";
       if (!e || seen.has(e.n) || (e.t && !e.t(ctx, x))) return null;
       seen.add(e.n);
-      return {key: talKey(e.n), name, x, e, w: e.w ? e.w(ctx, x) : ""};
+      return {
+        key: (role ? role + "-" + c.id + "-" : "") + talKey(e.n),
+        name,
+        label: role ? name + " (" + c.name + ")" : name,
+        who: role ? c.name + (ROLE_WORD[role] ? ", " + ROLE_WORD[role] : "") : "",
+        x,
+        e,
+        w: e.w ? e.w(ctx, x) : "",
+        collab: e.fx && e.fx.collab ? (c.departments || {})[ctx.dept] || 0 : 0,
+        npc: !!c && (c.kind === "npc" || c.side === "gm") // an NPC pays Threat from the pool where a player adds it (Core p. 347)
+      };
     })
     .filter(Boolean);
 }
 // what the ticked rows change. st = {key: {on, pick}}; base = the Difficulty before talents (traits and Fatigued included)
 function talentMods(rows, st, base) {
-  const m = {free: 0, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, bonus: 0, stress: 0, diff: base, used: [], after: [], re: []};
-  rows.forEach(r => {
+  const m = {free: 0, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, assistOne: false, collab: null, spendT: 0, bonus: 0, stress: 0, diff: base, used: [], after: [], re: []};
+  // increases first, so a floor applies to the final Difficulty
+  const up = r => (r.e.fx && r.e.fx.diff > 0 ? 1 : 0);
+  rows.slice().sort((a, b) => up(b) - up(a)).forEach(r => {
     const f = r.e.fx;
     if (!f) {
-      m.after.push({on: r.e.res || "", text: r.name + ": " + (r.w ? r.w + ". " : "") + r.e.s});
-      if (r.e.re) m.re.push({name: r.name, n: r.e.re});
+      m.after.push({on: r.e.res || "", text: r.label + ": " + (r.w ? r.w + ". " : "") + r.e.s});
+      if (r.e.re) m.re.push({name: r.label, n: r.e.re});
       return;
     }
     const o = st[r.key] || {},
@@ -131,27 +181,31 @@ function talentMods(rows, st, base) {
     if (!on) return;
     const p = clamp(+o.pick || 1, 1, f.pick || 1),
       v = k => (f[k] === "pick" ? p : f[k] || 0);
-    m.used.push(r.name);
+    m.used.push(r.label);
     m.free = Math.min(1, m.free + v("free")); // every such talent frees the same first bought die
     m.drop += v("drop");
     m.auto += v("auto");
     if (f.range !== "cut") m.range += v("range");
     m.cost += v("cost");
-    m.threat += v("threat");
+    if (r.npc) m.spendT += v("threat");
+    else m.threat += v("threat");
     m.crit = m.crit || !!f.crit;
     m.shipCrit = m.shipCrit || !!f.shipCrit;
     m.one = m.one || !!f.one;
     m.deadlyFree = m.deadlyFree || !!f.deadlyFree;
+    m.assistOne = m.assistOne || !!f.assistOne; // Voice of Authority: the assist die counts as a 1
+    if (f.collab) m.collab = r.collab; // Collaboration: the ally's department rating, and a focus
     if (f.diff) {
       const d = f.diff === "pick" ? -p : f.diff,
-        fl = f.floor || 0;
-      const was = m.diff;
-      m.diff = Math.max(Math.min(m.diff, fl), m.diff + d);
+        fl = f.floor || 0,
+        was = m.diff;
+      // a talent on the other side makes it harder; ours make it easier, down to their floor
+      m.diff = d > 0 ? m.diff + d : Math.max(Math.min(m.diff, fl), m.diff + d);
       if (f.range === "cut") m.range += was - m.diff; // Pathfinder: range up only by the points taken off
     }
     if (f.stress) m.stress = Math.max(m.stress, base);
-    if (f.bonus) m.after.push({on: "ok", text: r.name + ": ", bonus: f.bonus === "diff" ? "diff" : v("bonus")});
-    if (f.stress) m.after.push({on: "", text: r.name + ": take " + base + " Stress."});
+    if (f.bonus) m.after.push({on: "ok", text: r.label + ": ", bonus: f.bonus === "diff" ? "diff" : v("bonus")});
+    if (f.stress) m.after.push({on: "", text: r.label + ": take " + base + " Stress."});
   });
   return m;
 }
@@ -161,11 +215,11 @@ function talentPanel(rows, st) {
   return html`<div class="talBox"><p class="sub">Talents that may apply. Tick one to use it: the numbers update.</p>${rows.map(r => {
     const f = r.e.fx,
       o = st[r.key] || {},
-      lead = html`<b>${r.name}</b> ${r.w ? html`<span class="talW">${r.w}:</span> ` : ""}${r.e.s}`;
+      lead = html`<b>${r.name}</b>${r.who ? html` <span class="talW">(${r.who})</span>` : ""} ${r.w ? html`<span class="talW">${r.w}:</span> ` : ""}${r.e.s}`;
     if (!f) return html`<p class="talR">${lead}</p>`;
     const on = o.on ?? (!!r.e.on && !r.w),
       pk = f.pick
-        ? html` <select data-tp="${r.key}" aria-label="${r.name}: ${f.pickLabel || "how many"}">${[1, 2, 3]
+        ? html` <select data-tp="${r.key}" aria-label="${r.label}: ${f.pickLabel || "how many"}">${[1, 2, 3]
             .slice(0, f.pick)
             .map(n => html`<option${+o.pick === n ? " selected" : ""}>${n}</option>`)}</select>`
         : "";
