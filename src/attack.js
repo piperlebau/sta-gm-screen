@@ -21,6 +21,8 @@ function disarmOpts(T) {
       ]
     : [];
 }
+// the defender's talent for re-rolling a melee defence, if any (Core pp. 151 and 153)
+const defTalent = T => (hasTalent(T, "Warrior's Spirit") ? "Warrior's Spirit" : hasTalent(T, "The Ushaan") ? "The Ushaan" : "");
 function attackDlg(c) {
   const f = fighters();
   if (f.length < 2) {
@@ -40,8 +42,10 @@ function attackDlg(c) {
       <option value="Area">Yes, Area: severity 1 less, and it can hit others nearby</option></select></div><label class="chk">
       <input id="kO" type="checkbox"> Opposed<span class="hint">: the target is aware and defending in melee, or is in cover</span></label><div id="kOpp" hidden>
       <label for="kDF">Target's focus for the defence</label><select id="kDF"></select><div class="two">
-      <span>${field("kOS", "Target\'s successes (this becomes the Difficulty)", 1, 0, 9)}</span><span><label>&nbsp;</label>
-      <button type="button" class="btn" data-k="defroll" style="width:100%">Roll for the target</button></span></div>
+      <span>${field("kOS", "Target\'s successes (this becomes the Difficulty)", 1, 0, 9)}</span><span>${numStep("kDB", "Extra dice the target buys", 0, 0, 3)}</span></div>
+      <label class="chk" id="kDMW"><input id="kDM" type="checkbox" checked> Pay with Momentum first, then add Threat</label>
+      <p class="hint" id="kTal" hidden></p><div class="trkBtns"><button type="button" class="btn" data-k="defroll">Roll for the target</button>
+      <button type="button" class="btn" data-k="defre" id="kDefRe" hidden></button></div>
       <p class="sub" id="kOR"></p></div><p class="out" id="kSum"></p><div class="trkBtns">
       <button type="button" class="btn pri" data-k="go">Continue to the roll</button></div><p class="cite">Rules: Core pp. 290 to 293.</p>`,
     null,
@@ -102,6 +106,18 @@ function attackInput(ev) {
     $("#kDF").disabled = !fs.length;
   }
   $("#kOpp").hidden = !$("#kO").checked;
+  // the defender's own melee talents (Core pp. 151 and 153): Warrior's Spirit and The Ushaan re-roll when they buy dice by adding Threat
+  const dt = T && m ? defTalent(T) : "";
+  $("#kDMW").hidden = !T || !isCrew(T);
+  $("#kTal").hidden = !dt;
+  if (dt)
+    $("#kTal").textContent =
+      T.name +
+      " has " +
+      dt +
+      ": when they buy dice by adding Threat to defend, they may re-roll " +
+      (dt === "The Ushaan" ? "any of their dice." : "the whole pool.") +
+      " If they roll real dice, type their successes after it.";
   $("#kChW").hidden = !charge;
   if (!charge) $("#kCh").value = "";
   const diff = $("#kO").checked ? Math.max(0, num("kOS", 1)) : m ? 1 : 2,
@@ -124,11 +140,26 @@ onDlg("k", b => {
     w = weaponsFor(A)[+$("#kW").value];
   if (!A || !T || !w) return;
   const m = isMelee(w);
-  if (b.dataset.k === "defroll") {
+  if (b.dataset.k === "defroll" || b.dataset.k === "defre") {
     const at = m ? "daring" : "control",
       tn = (T.attributes[at] || 0) + (T.departments.security || 0),
       foc = $("#kDF").value,
-      d = [d20(), d20()],
+      again = b.dataset.k === "defre" && dlg.def && dlg.def.t === T.id,
+      db = diceBuy(0, num("kDB", 0)),
+      crew = isCrew(T),
+      useM = crew && $("#kDM").checked ? Math.min(state.momentum, db.cost) : 0,
+      addT = crew ? db.cost - useM : 0;
+    // bought dice: a player pays Momentum or adds Threat, an NPC spends Threat (Core pp. 255 and 256)
+    if (!again && !crew && db.cost > state.threat) {
+      $("#kOR").textContent = "Not enough Threat: " + db.cost + " for " + db.buy + (db.buy === 1 ? " die" : " dice") + ", and you have " + state.threat + ".";
+      return;
+    }
+    if (!again) {
+      state.momentum -= useM;
+      state.threat = Math.max(0, state.threat + addT - (crew ? 0 : db.cost));
+      dlg.def = {t: T.id, n: db.n, threat: addT > 0, used: false};
+    } else dlg.def.used = true;
+    const d = Array.from({length: again ? dlg.def.n : db.n}, d20),
       rolled = d.reduce((x, v) => x + scoreDie(v, tn, T.departments.security || 0, !!foc), 0),
       s = defendSuccesses(rolled, T, at), // Fatigued sets 1 less, or none with the shut-down attribute (Core pp. 256 and 278)
       fat = s !== rolled ? (shutAttr(T) === at ? ", none: " + cap(at) + " is shut down while Fatigued" : ", 1 less for Fatigued") : "";
@@ -151,9 +182,22 @@ onDlg("k", b => {
       s +
       ".";
     addLog(
-      T.name + " defended: rolled " + d.join(", ") + (foc ? " with " + foc : "") + ", " + s + (s === 1 ? " success." : " successes."),
+      T.name +
+        (again ? " re-rolled their defence with " + defTalent(T) + ": " : " defended: rolled ") +
+        d.join(", ") +
+        (foc ? " with " + foc : "") +
+        ", " +
+        s +
+        (s === 1 ? " success." : " successes.") +
+        (!again && db.cost ? (useM ? " " + useM + " Momentum spent." : "") + (addT ? " " + addT + " Threat added." : "") + (!crew ? " " + db.cost + " Threat spent." : "") : ""),
       cur().id
     );
+    // Warrior's Spirit or The Ushaan: one re-roll of the defence, when the dice were bought by adding Threat
+    const dt = m ? defTalent(T) : "";
+    $("#kDefRe").hidden = !dt || !dlg.def.threat || dlg.def.used;
+    $("#kDefRe").textContent = dt + ": re-roll " + (dt === "The Ushaan" ? "their dice" : "the whole pool");
+    save();
+    pools();
     attackInput({target: $("#kOS")}); // as if the successes were typed: keeps Opposed and the defender's focus as they are
     return;
   }

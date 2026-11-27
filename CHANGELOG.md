@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-26 Defending in melee: bought dice, Warrior's Spirit (Claude Opus 5.5)
+One player will play a Klingon.
+- In the attack dialog's opposed defence, the target can buy up to 3 extra dice (Core pp. 255 and 256). A player character pays with Momentum first, then adds Threat (or just adds Threat); an NPC spends Threat. The log records the cost.
+- A target with Warrior's Spirit (p. 153) or The Ushaan (p. 151) is pointed out on a melee attack. Once its bought dice are paid by adding Threat, one button re-rolls the defence. Warrior's Spirit re-rolls the whole pool. The Ushaan may re-roll any of its dice, and the button re-rolls all of them. With real dice, type the successes in instead.
+- Test: gm_test.py part ships_talents. Full tier passes.
+
 ## 2026-11-26 Talent choices, talents held by others (Claude Opus 5.5)
 Follow-up to the talent reminders: the owner asked for the "not covered" items 1, 2 and 4.
 - Talent choices (rules.js TALENT_CHOICE): Bold, Cautious, Collaboration (department), Augmented Ability (attribute), Defensive Training (melee or ranged), Dedicated Focus and Fellowship Specialty (focus). Ticking one in the builder asks for the choice, and the sheet then names it, e.g. "Bold (Science)". For characters already in play, tap the talent on the character card to set it. The roll dialog then shows the talent only when it applies.
@@ -16,7 +22,7 @@ Follow-up to the talent reminders: the owner asked for the "not covered" items 1
 - Fire dialog: Thread the Needle, +1 (or +2 against a ship of double Scale or more) when an enemy ship attacks a smaller player ship whose pilot has it.
 - Reminders added to the roller's own list: Close Protection and Covering Advance after a success, and Fellowship Specialty.
 - An independent agent checked all 30 new entries against the book. It found 8 problems, all fixed: Chief of Staff is the assistant's, not an ally's; Collaboration, Methodical Planning and Hands-On Pilot need no presence; NPCs spend Threat; Covering Advance's effect; Close Protection covers one attack; Thread the Needle only against enemies. It also found Fellowship Specialty, which is now added.
-- Still not covered: Ushaan and Warrior's Spirit when defending (waiting to hear whether anyone at the table plays an Andorian or Klingon); the other ship-combat talents (Precise Evasion, Attack Run, Glancing Impact, Strafing Run, Efficient Evasion); assist talents on the phone (the phone has no assist picker and doesn't receive other characters' talents).
+- Still not covered: the other ship-combat talents (Precise Evasion, Attack Run, Glancing Impact, Strafing Run, Efficient Evasion); assist talents on the phone (the phone has no assist picker and doesn't receive other characters' talents).
 - Tests: gm_test.py part ships_talents extended; builder_test.py checks a talent choice. Full tier passes.
 
 ## 2026-11-26 Ship damage in rolls, small craft, ships elsewhere, talent reminders (Claude Opus 5.5)

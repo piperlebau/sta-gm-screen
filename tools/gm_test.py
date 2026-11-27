@@ -1071,6 +1071,18 @@ async def ships_talents(b):
     check("an attack on T'Lir: Defensive Training ticked, Close Protection offered", "Defensive Training (Ranged) (T'Lir, the target)" in tal and "Close Protection (Kirk)" in tal, tal)
     check("Defensive Training makes the ranged attack 1 harder", "Difficulty 3" in await pg.inner_text("#rRead"), await pg.inner_text("#rRead"))
     await pg.evaluate("closeDlg()")
+    # a Klingon defending in melee: buys a die by adding Threat, then Warrior's Spirit re-rolls the whole pool once
+    await pg.evaluate("charById('pc1').special.push({name: \"Warrior's Spirit\", text: 'x'}); state.momentum = 0; save(); attackDlg(charById('kw'))")
+    await pg.select_option("#kT", "pc1"); await pg.dispatch_event("#kT", "input")
+    mel = await pg.evaluate("[...$('#kW').options].findIndex(o => /melee/i.test(o.text))")
+    await pg.select_option("#kW", str(mel)); await pg.dispatch_event("#kW", "input")
+    check("the defender's Warrior's Spirit is pointed out", await pg.is_visible("#kTal") and "Warrior's Spirit" in await pg.inner_text("#kTal"))
+    t0 = await pg.evaluate("state.threat"); await pg.click('[data-nudge="1"][data-for="kDB"]'); await pg.click('[data-k="defroll"]'); await pg.wait_for_timeout(80)
+    check("a bought defence die adds Threat for a player character", await pg.evaluate("state.threat") == t0 + 1 and await pg.evaluate("state.log.some(l => /T'Lir defended: rolled \\d+, \\d+, \\d+/.test(l.text))"))
+    check("Warrior's Spirit offers one re-roll", await pg.is_visible("#kDefRe"))
+    await pg.click("#kDefRe"); await pg.wait_for_timeout(80)
+    check("the re-roll is logged, costs nothing more, and is used up", await pg.evaluate("state.log.some(l => /re-rolled their defence with Warrior's Spirit/.test(l.text))") and await pg.evaluate("state.threat") == t0 + 1 and not await pg.is_visible("#kDefRe"))
+    await pg.evaluate("closeDlg()")
     # a talent's choice, set on the card
     await pg.evaluate("renderRoster(); showCard('pc2', true)")
     await pg.click('#roster .card[data-id="pc2"] [data-c="ab2"]')
