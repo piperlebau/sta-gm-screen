@@ -57,7 +57,7 @@ function conditionHtml(c) {
     shut = shutAttr(c);
   return html`${f.on ? html`<p class="cond">Fatigued: every task is +1 Difficulty${shut ? html`, and ${svCap(shut)} is shut down: any task using it fails` : ", and one attribute is shut down (not chosen yet)"}. Core p. 278.</p>` : ""}${
     isDying(c)
-      ? html`<p class="cond dying"><b>Dying.</b> Defeated with a Deadly Injury: dies at the end of the scene without medical attention (First Aid, Daring + Medicine, Difficulty 2). Core p. 292.</p>`
+      ? html`<p class="cond dying"><b>Dying.</b> Defeated with a Deadly Injury: dies at the end of the scene without medical attention (First Aid, Daring + ${healDept(c, speciesName(c))}, Difficulty 2). Core p. 292.</p>`
       : c.defeated
         ? html`<p class="cond">Defeated: can't take actions for the rest of the scene. Core p. 292.</p>`
         : ""

@@ -71,7 +71,7 @@ for i in range(0, len(sb), 12):
     chunk = sb[i:i+12]
     for s in chunk: data.append(species_entry(s, "Sourcebook: " + chunk[0]["name"] + " to " + chunk[-1]["name"], "species"))
 for t in opt("talents.json"):
-    data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Species talents" if (t.get("category") or "").lower().startswith("species") else (t.get("category") or "General"), "title": t["name"], "cost": t.get("requirement") or "", "summary": t.get("text") or "", "page": t.get("page") or 0, "keywords": ["talent"]})
+    data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Species talents" if (t.get("category") or "").lower().startswith("species") else (t.get("category") or "General"), "title": t["name"], "cost": t.get("requirement") or "", "summary": t.get("text") or "", "page": t.get("page") or 0, "keywords": ["talent"], **({"book": t["book"]} if t.get("book") else {})})
 ids = set()
 for e in data:
     while e["id"] in ids: e["id"] += "-x"
@@ -173,7 +173,7 @@ for f, book in [("species_core.json", "core"), ("species_a.json", "species"), ("
         sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents")} | {"book": book, "era": er.get("era") or "tng", "seen": seen_names(er.get("seen")), "eraNote": er.get("note") or ""})
 sp.sort(key=lambda e: e["name"])
 if ERA: assert not [e["name"] for e in sp if e["name"] not in ERA], [e["name"] for e in sp if e["name"] not in ERA]
-tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page")} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in C24.get("talents") or []]
+tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in C24.get("talents") or []]
 lib = (root / "dist" / "pdf.min.js").read_text() if (root / "dist" / "pdf.min.js").exists() else ""
 wrk = (root / "dist" / "pdf.worker.min.js").read_text() if (root / "dist" / "pdf.worker.min.js").exists() else ""
 b = (root / "src/builder.html").read_text()

@@ -214,6 +214,12 @@ async def main():
         check("code decodes to the same character", dec == ch)
         await pg.reload(); await pg.wait_for_timeout(400)
         check("draft survives a reload", "Lt. Maya Okonkwo" in await pg.inner_text("#main"))
+        # the two android constructions rule each other out (Species Sourcebook p. 11)
+        ex = await pg.evaluate("""(() => { const sp = SPECIES.find(x => x.id === 'android'), pool = talentPool({species: sp, talentsAuto: []});
+          const dur = pool.find(t => t.name === 'Duranium Polyalloy Construction'); return [dur.page, exclCheck(dur, ['Biosynthetic Construction']).ok, exclCheck(dur, []).ok]; })()""")
+        check("android: the two constructions exclude each other; their page is 11", ex == [11, False, True], ex)
+        kl = await pg.evaluate("talentPool({species: SPECIES.find(x => x.id === 'klingon'), talentsAuto: []}).filter(t => t.category === 'Species (Klingon)').map(t => t.name + '|' + (t.book || '')).join(',')")
+        check("Klingon: To Battle! can be taken, from the Species Sourcebook", "To Battle!|species" in kl, kl)
         rec = await pg.evaluate("String(recordHtml(derive()))")
         check("character record holds the character, in the official sheet's order", "Lt. Maya Okonkwo" in rec and rec.index(">Fitness<") < rec.index(">Daring<") and rec.index(">Engineering<") < rec.index(">Conn<"))
         check("character record carries no official artwork", "<img" not in rec and "pdf" not in rec.lower())

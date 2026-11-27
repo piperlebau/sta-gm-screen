@@ -31,6 +31,23 @@ function speciesProtection(name, stun) {
   const p = SPECIES_PROT[String(name || "").trim()];
   return p ? (stun ? p.stun : p.all) : 0;
 }
+// Protection from talents (Species Sourcebook p. 11): Duranium Polyalloy Construction, +1 against all attacks
+const talentProtection = c => (hasTalent(c, "Duranium Polyalloy Construction") ? 1 : 0);
+// the department that treats this character's injuries: an android is repaired with Engineering, or either with
+// Biosynthetic Construction (Species Sourcebook pp. 10 and 11)
+function healDept(c, sp) {
+  if (!/^android$/i.test(String(sp || "").trim())) return "Medicine";
+  return hasTalent(c, "Biosynthetic Construction") ? "Engineering or Medicine" : "Engineering";
+}
+// a character's own weapons as their species and talents shape them: a Saurian's claws make an Unarmed Strike Stun or
+// Deadly (Species Sourcebook p. 102); Nerve Pinch is a Melee, Stun 3, Intense attack that may use Science or Medicine
+// instead of Security (Core p. 154)
+function speciesWeapons(c, ws, sp) {
+  let out = list(ws).map(w => (/^saurian$/i.test(String(sp || "").trim()) && /unarmed/i.test(w.name || "") && !/deadly/i.test(w.injury || "") ? Object.assign({}, w, {injury: "Stun, Deadly", claws: true}) : w));
+  if (hasTalent(c, "Nerve Pinch") && !out.some(w => /nerve pinch/i.test(w.name || "")))
+    out = out.concat({name: "Nerve Pinch", type: "Melee", injury: "Stun", severity: 3, size: "", qualities: "Intense", escalation: 0, nerve: true});
+  return out;
+}
 // Extra dice (Core p. 255 and p. 257): free dice from talents still count among the three extra dice a task can have,
 // so bought dice continue the 1, 2, 3 price ladder after them, and a task never rolls more than 5d20.
 function diceBuy(free, buy) {

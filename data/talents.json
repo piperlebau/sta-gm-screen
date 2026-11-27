@@ -344,6 +344,15 @@
   "page": 153
  },
  {
+  "id": "to-battle",
+  "name": "To Battle!",
+  "category": "Species (Klingon)",
+  "requirement": "Klingon, or gamemaster's permission",
+  "text": "When you buy extra dice for a melee attack by adding Threat, the attack's Severity goes up by 1.",
+  "page": 65,
+  "book": "species"
+ },
+ {
   "id": "pheromones",
   "name": "Pheromones",
   "category": "Species (Orion)",
@@ -420,7 +429,7 @@
   "name": "Mind Meld",
   "category": "Species (Vulcan)",
   "requirement": "Vulcan, or gamemaster's permission",
-  "text": "By touch, you link minds with another, sharing thoughts and memories. It needs a task, normally Control + Science, at Difficulty 1 or higher, which an unwilling subject may oppose. Momentum buys more information. Complications can cause Stress, pain or lingering effects.",
+  "text": "By touch, you link minds with another, sharing thoughts and memories both ways; it is tiring and can be hazardous. It needs a task, normally Control + Science, at Difficulty 1 or higher, which an unwilling subject may oppose. Momentum buys more information or deeper exchanges. Complications can cause Stress, pain, disorientation or lingering effects.",
   "page": 154
  },
  {

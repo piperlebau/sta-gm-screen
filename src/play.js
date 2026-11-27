@@ -397,11 +397,26 @@ $("#initBar").addEventListener("click", ev => {
 function turnInit(c) {
   const tookTurn = isShip(c) ? (c.turns || 0) > 0 : c.acted,
     undone = isShip(c) ? !(c.turns || 0) : !c.acted;
-  if (tookTurn) turnDone(c);
-  else if (undone) {
+  if (tookTurn) {
+    turnDone(c);
+    patience(c);
+  } else if (undone) {
     const sc = state.scenes.find(x => x.id === c.sceneId);
     if (sc && sc.init && sc.init.by === c.name) sc.init = null;
   }
+}
+
+// Patience Before Aggression (Species Sourcebook p. 103): in combat, a character who let at least one enemy act first adds
+// 1 Momentum to the group pool as their turn begins; once a round
+function patience(c) {
+  const sc = state.scenes.find(x => x.id === c.sceneId);
+  if (!sc || !isCrew(c) || !hasTalent(c, "Patience Before Aggression") || c.patRound === sc.round) return;
+  const foesActed = state.chars.some(x => x.sceneId === c.sceneId && !isCrew(x) && x.side !== "crew" && (isShip(x) ? (x.turns || 0) > 0 : x.acted));
+  if (!foesActed) return;
+  c.patRound = sc.round;
+  state.momentum = Math.min(6, state.momentum + 1);
+  addLog(c.name + " let the enemy move first (Patience Before Aggression): +1 Momentum.", c.sceneId);
+  pools();
 }
 
 // Player spends from their phones: shown here with Undo

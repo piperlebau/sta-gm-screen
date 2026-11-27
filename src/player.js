@@ -171,7 +171,7 @@ function turnHtml(c) {
 const pSeg = (n, max) => html`<span class="pSeg" aria-hidden="true">${Array.from({length: max}, (_, i) => (i < n ? raw('<i class="on"></i>') : raw("<i></i>")))}</span>`;
 function whoHtml(c) {
   const out = c.defeated ? raw(" disabled") : "",
-    sub = [speciesName(c), c.role || c.rank].filter(Boolean).join(", ") + (pProt(c) ? ". Protection " + pProt(c) : ""),
+    sub = [speciesName(c), c.role || c.rank].filter(Boolean).join(", ") + (pProtTxt(c) ? ". " + pProtTxt(c) : ""),
     step = (label, val, max, key) =>
       html`<div class="pStep"><span>${raw(label)} <b>${raw(val)}</b> of ${raw(max)}</span>${pSeg(val, max)}<button type="button" class="sm" data-pa="${raw(key)}-" aria-label="Less ${raw(label)}">−</button><button type="button" class="sm" data-pa="${raw(key)}+" aria-label="More ${raw(label)}">+</button></div>`;
   return html`<div class="pWho"><div><h1>${c.name}</h1>${sub ? html`<p>${sub}</p>` : ""}</div><button type="button" class="btn" data-pa="attack"${out}>Attack</button></div>
@@ -250,7 +250,15 @@ $("#me").addEventListener("click", ev => {
   else send({t: a.slice(0, -1), d: a.endsWith("+") ? 1 : -1});
 });
 // armour plus the species ability (Core p. 292; Klingon Brak'lul p. 108)
-const pProt = c => (c.protection || 0) + speciesProtection(speciesName(c), false);
+// a phone attack's Severity: the weapon's, plus a talent's once rolled (To Battle!)
+const pSev = a => (+a.weapon.severity || 1) + ((roll && roll.s && roll.s.tm && roll.s.tm.sev) || 0);
+const pProt = c => (c.protection || 0) + speciesProtection(speciesName(c), false) + talentProtection(c);
+// shown as "Protection 1, 2 against Stun" when they differ (an android's species ability)
+const pProtTxt = c => {
+  const a = pProt(c),
+    s = (c.protection || 0) + speciesProtection(speciesName(c), true) + talentProtection(c);
+  return !a && !s ? "" : !a ? "Protection " + s + " against Stun" : "Protection " + a + (s !== a ? ", " + s + " against Stun" : "");
+};
 // ---- the help shows once, with Got it; after that it folds into How this screen works
 const HELP = [
   "The block at the top says when it's your turn.",
@@ -714,7 +722,7 @@ function rollInfo() {
       attack: a
         ? {
             weapon: a.weapon.name,
-            sev: +a.weapon.severity || 1,
+            sev: pSev(a),
             deadly: a.deadly,
             intense: /intense/i.test(a.weapon.qualities || ""),
             crew: true,
@@ -807,7 +815,7 @@ function showResult() {
         cost = intense ? 1 : 2,
         maxAdd = Math.min(2, Math.floor(left / cost));
       h += html`<div class="atkBox"><p>
-        <b>Hit.</b> ${a.weapon.name}, ${a.deadly ? "Deadly" : "Stun"} severity ${+a.weapon.severity || 1}.</p>${
+        <b>Hit.</b> ${a.weapon.name}, ${a.deadly ? "Deadly" : "Stun"} severity ${pSev(a)}.</p>${
           maxAdd
             ? html`<label for="pAdd">Spend Momentum on extra severity (${cost} each, at most +2)</label><select id="pAdd">${raw(
                 Array.from(
@@ -1149,7 +1157,7 @@ onDlg("r", async b => {
       intense = /intense/i.test(w.qualities || ""),
       add = $("#pAdd") ? +$("#pAdd").value : 0;
     b.disabled = true;
-    if (await send({t: "atkhit", targetId: roll.atk.targetId, weapon: w.name, sev: (+w.severity || 1) + add, deadly: roll.atk.deadly})) {
+    if (await send({t: "atkhit", targetId: roll.atk.targetId, weapon: w.name, sev: pSev(roll.atk) + add, deadly: roll.atk.deadly})) {
       roll.used += add * (intense ? 1 : 2);
       roll.hitSent = true;
       showResult();
@@ -1183,7 +1191,7 @@ function lastAtk() {
 function atkDlg() {
   const c = pub.me,
     own = list(c.attacks),
-    ws = own.length ? own : PWEAPONS(),
+    ws = speciesWeapons(c, own.length ? own : PWEAPONS(), speciesName(c)),
     foes = ((pub.scene || {}).turns || []).filter(t => !t.crew && t.id);
   if (!foes.length) return openDlg("Attack", "<p>There is nobody to attack in your scene right now.</p>");
   openDlg(
@@ -1231,7 +1239,7 @@ function atkDlg() {
 onDlg("pa2=go", () => {
   const c = pub.me,
     own = list(c.attacks),
-    ws = own.length ? own : PWEAPONS(),
+    ws = speciesWeapons(c, own.length ? own : PWEAPONS(), speciesName(c)),
     w = ws[+$("#pW").value],
     tSel = $("#pT"),
     m = /melee/i.test(w.type || "");
@@ -1250,7 +1258,8 @@ onDlg("pa2=go", () => {
   openRoll(
     {
       attr: m ? "daring" : "control",
-      dept: "security",
+      // Nerve Pinch may use Science or Medicine instead of Security (Core p. 154): the best of the three
+      dept: w.nerve ? ["security", "science", "medicine"].reduce((a, k) => ((c.departments || {})[k] > (c.departments || {})[a] ? k : a), "security") : "security",
       diff: $("#pO").checked ? Math.max(0, num("pOS", 1)) : m ? 1 : 2,
       focus: focusFor(c.focuses, {weapon: w, melee: m}), // e.g. Hand Phasers for a phaser
       what: "Attack " + atk.targetName + " with " + w.name

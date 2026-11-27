@@ -558,6 +558,7 @@ onDlg("r", b => {
       shipTurnUsed(rollWho());
       state.momentum -= s.useM;
       state.threat = Math.max(0, state.threat + s.addT - s.spendT + sx.add - sx.spend);
+      if (roll.attack) roll.attack.talSev = (s.tm && s.tm.sev) || 0; // To Battle!
       // Killer's Instinct: a Deadly attack adds no Threat
       if (roll.attack && roll.attack.deadly) state.threat = s.side === "gm" ? Math.max(0, state.threat - 1) : state.threat + (s.tm && s.tm.deadlyFree ? 0 : 1);
       const c = rollWho();

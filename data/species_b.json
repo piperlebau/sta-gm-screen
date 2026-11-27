@@ -394,13 +394,18 @@
   "talents": [
    {
     "name": "Hunter's Senses",
-    "text": "On a task to detect hidden creatures or recent passage, one of your d20s counts as rolled 1. On extended tasks to find or track a creature, Impact increases by 1."
+    "text": "On a task to detect hidden creatures or recent passage, one of your d20s counts as rolled 1. On extended tasks to find or track a creature, Impact increases by 1.",
+    "page": 103,
+    "requirement": "Saurian, or gamemaster's permission"
    },
    {
     "name": "Patience Before Aggression",
-    "text": "During combat, letting at least one enemy act ahead of you adds 1 Momentum to the group pool as your turn starts."
+    "text": "During combat, letting at least one enemy act ahead of you adds 1 Momentum to the group pool as your turn starts.",
+    "page": 103,
+    "requirement": "Saurian, or gamemaster's permission"
    }
-  ]
+  ],
+  "notes": "Six nasal canals give a keen sense of smell, and large eyes see far; sharp fangs and claws. A high tolerance for alcohol. Prudent, but fierce when pushed into a fight."
  },
  {
   "id": "sona",

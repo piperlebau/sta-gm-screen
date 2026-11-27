@@ -330,7 +330,7 @@ const protWords = c => {
     s = protOf(c, true);
   return a || s ? ", Protection " + a + (s !== a ? " (" + s + " against Stun)" : "") : "";
 };
-const protOf = (c, stun) => (c.protection || 0) + (isCrew(c) ? speciesProtection(speciesName(c), stun) : 0);
+const protOf = (c, stun) => (c.protection || 0) + (isCrew(c) ? speciesProtection(speciesName(c), stun) + talentProtection(c) : 0);
 const hitStun = () => !$("#hType") || $("#hType").value !== "Deadly";
 const hitSev = c => Math.max(1, num("hSev", 3) - (pierced() ? 0 : protOf(c, hitStun())));
 function hitDlg(c) {

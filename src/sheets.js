@@ -48,7 +48,7 @@ const SHEETS = [
         try: "Take a hit on the test character, severity 3, and avoid it. Then set their Stress to 9 and take another: there's room for 1, so they fill the track and take a complication. At 10 of 10 they can't avoid at all."
       },
       {t: "An Injury that lands Defeats them: prone, and out for the rest of the scene.", note: "With a Deadly Injury they're also Dying, and die at the end of the scene without medical attention.", try: "Take one more hit on the test character, and take the Injury."},
-      {t: "First Aid: an ally in Reach rolls Daring + Medicine, Difficulty 2.", note: "On a success the patient is no longer Defeated.", act: "revive", try: "Revive the test character."}
+      {t: "First Aid: an ally in Reach rolls Daring + Medicine, Difficulty 2 (an android is repaired with Engineering instead).", note: "On a success the patient is no longer Defeated.", act: "revive", try: "Revive the test character."}
     ]
   },
   {

@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -628,6 +628,17 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("talents: Pathfinder 3 stops at 1, and the range goes up only by what came off", [m({pathfinder: {on: true, pick: 3}}, 3).diff, m({pathfinder: {on: true, pick: 3}}, 3).range, m({pathfinder: {on: true, pick: 3}}, 0).diff, m({pathfinder: {on: true, pick: 3}}, 0).range], [1, 2, 0, 0]);
   const two = R.talentRows({special: [{name: "Computer Expertise"}, {name: "Applied Research"}]}, ctx({}));
   eq("talents: two first-die-free talents still free one die", R.talentMods(two, {computerexpertise: {on: true}, appliedresearch: {on: true}}, 1).free, 1);
+}
+// species in play (Core p. 154; Species Sourcebook pp. 10, 11, 65, 102 and 103)
+{
+  const sw = R.speciesWeapons({special: [{name: "Nerve Pinch"}]}, [{name: "Unarmed Strike", type: "Melee", injury: "Stun", severity: 2}], "Saurian");
+  eq("a Saurian's claws make an Unarmed Strike Stun or Deadly; Nerve Pinch is a Melee Stun 3 Intense attack", [sw[0].injury, sw[1].name, sw[1].severity, sw[1].qualities, sw[1].nerve], ["Stun, Deadly", "Nerve Pinch", 3, "Intense", true]);
+  eq("an android is repaired with Engineering, or either with Biosynthetic Construction", [R.healDept({}, "Android"), R.healDept({special: [{name: "Biosynthetic Construction"}]}, "Android"), R.healDept({}, "Vulcan")], ["Engineering", "Engineering or Medicine", "Medicine"]);
+  eq("Duranium Polyalloy Construction: +1 Protection", [R.talentProtection({special: [{name: "Duranium Polyalloy Construction"}]}), R.talentProtection({})], [1, 0]);
+  const an = {special: [{name: "Synthetic Life-Form"}, {name: "Duranium Polyalloy Construction"}, {name: "To Battle!"}]},
+    rws = o => R.talentRows(an, Object.assign({crew: true, attr: "reason", dept: "science", diff: 2, buy: 0}, o));
+  eq("android: an automatic success on Reason and (Duranium) Fitness tasks, ticked to start with", [R.talentMods(rws({}), {}, 2).auto, R.talentMods(rws({attr: "fitness"}), {}, 2).auto, R.talentMods(rws({attr: "daring"}), {}, 2).auto], [1, 1, 0]);
+  eq("To Battle!: +1 Severity on a melee attack with dice bought by adding Threat", [R.talentMods(rws({atk: "melee", buy: 1, buyT: true}), {}, 1).sev, R.talentMods(rws({atk: "melee", buy: 1, buyM: true}), {}, 1).sev], [1, 0]);
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

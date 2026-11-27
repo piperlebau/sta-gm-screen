@@ -3,7 +3,7 @@
   "id": "android",
   "name": "Android",
   "page": 10,
-  "summary": "Synthetic, positronic or bioneural people built by Soong-era science, resistant to many hazards yet often regarded with suspicion over their legal personhood.",
+  "summary": "Artificial beings, mostly built in the Federation on Soong-type positronic designs: highly resistant to many hazards, yet often met with suspicion over their personhood.",
   "trait": "Android",
   "attributes": "+1 Control, +1 Fitness, +1 Reason",
   "ability": {
@@ -13,14 +13,21 @@
   "talents": [
    {
     "name": "Biosynthetic Construction",
-    "text": "Gain a second species trait, the species you pass for. Spotting you as an android needs a Difficulty 3 Reason + Engineering or Medicine task with a tricorder. Healed by Engineering or Medicine. Exclusive with Duranium Polyalloy Construction."
+    "text": "Gain a second species trait, the species you pass for. Spotting you as an android needs a Difficulty 3 Reason + Engineering or Medicine task with a tricorder. Healed by Engineering or Medicine. Exclusive with Duranium Polyalloy Construction.",
+    "page": 11,
+    "requirement": "Android; at character creation or with GM permission; not with Duranium Polyalloy Construction",
+    "excludes": "Duranium Polyalloy Construction"
    },
    {
     "name": "Duranium Polyalloy Construction",
-    "text": "You gain +1 Protection against all attacks, stacking with your species ability, and 1 automatic success on all Fitness task rolls. Exclusive with Biosynthetic Construction."
+    "text": "You gain +1 Protection against all attacks, stacking with your species ability, and 1 automatic success on all Fitness task rolls. Exclusive with Biosynthetic Construction.",
+    "page": 11,
+    "requirement": "Android; at character creation or with GM permission; not with Biosynthetic Construction",
+    "excludes": "Biosynthetic Construction"
    }
   ],
-  "notes": "Both talents only at character creation or with GM permission. Trait may be renamed (Soong-type, Coppelius)."
+  "notes": "Resistant to vacuum, disease, radiation, suffocation, toxins and telepathy; ionized atmospheres and strong electromagnetic discharges hit hard. The two construction talents exclude each other, and either needs character creation or GM permission. Trait may be renamed (Soong-type, Coppelius). Many cultures have built androids; the bioneural A500 synths of the 2380s were not sapient.",
+  "traitNote": "The Android trait: highly resistant to hard vacuum, disease, radiation, suffocation, toxins and telepathy; badly affected by highly ionized atmospheres, intense electromagnetic discharges and the like."
  },
  {
   "id": "aurelian",
@@ -622,7 +629,8 @@
    },
    {
     "name": "To Battle!",
-    "text": "When you buy additional dice for a melee attack using Threat, the Severity of that melee attack increases by 1. Requires Klingon."
+    "text": "When you buy additional dice for a melee attack using Threat, the Severity of that melee attack increases by 1. Requires Klingon.",
+    "page": 65
    }
   ],
   "notes": "Also has Klingon trait. Late 23rd century: may undergo treatment, swapping Superior Ambition for Brak'lul and dropping QuchHa' trait."

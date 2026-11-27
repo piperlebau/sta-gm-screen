@@ -30,6 +30,11 @@ const TALENT_FX = [
   // species (pp. 151 to 154) and augments (p. 155)
   {n: "The Ushaan", re: "any", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: re-roll any number of dice."},
   {n: "Warrior's Spirit", re: "pool", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: re-roll the whole pool."},
+  {n: "To Battle!", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: Severity +1.", fx: {sev: 1}, on: 1},
+  // species abilities that change a roll (sp: the species, so it counts even when the sheet doesn't list the ability)
+  {n: "Synthetic Life-Form", sp: "Android", t: c => c.attr === "reason", s: "A Reason task: 1 automatic success.", fx: {auto: 1}, on: 1},
+  {n: "Duranium Polyalloy Construction", t: c => c.attr === "fitness", s: "A Fitness task: 1 automatic success.", fx: {auto: 1}, on: 1},
+  {n: "Hunter's Senses", w: () => "Detecting hidden creatures, or whether creatures passed through recently", s: "One die counts as a 1. Tracking in an extended task: Impact +1.", fx: {one: 1}},
   {n: "Acute Senses", re: 1, w: () => "Detecting something hidden or hard to perceive", s: "Re-roll one d20."},
   {n: "Chosen Speaker", re: 1, w: () => "Talking telepathically with a willing being", s: "Re-roll one d20."},
   {n: "Strong Pagh", w: () => "Resisting coercion or threats", s: "Succeed automatically by taking Stress equal to the Difficulty."},
@@ -141,32 +146,40 @@ TALENT_OTHER.forEach(e => ((TALENT_OTHER_BY[e.role] = TALENT_OTHER_BY[e.role] ||
 // atk ("melee" | "ranged" | ""), deadly, po, asAttr, asDept (the assistant's)}
 function talentRows(c, ctx, role) {
   const seen = new Set(),
-    by = role ? TALENT_OTHER_BY[role] || {} : TALENT_BY;
+    by = role ? TALENT_OTHER_BY[role] || {} : TALENT_BY,
+    sp = !role && typeof speciesName === "function" ? String(speciesName(c) || "").trim() : "";
   return list(c && c.special)
-    .map(sp => {
-      const name = String(sp.name || ""),
+    .map(it => {
+      const name = String(it.name || ""),
         e = by[talKey(name)],
         m = name.match(/\(([^)]*)\)/),
         x = m ? m[1].trim() : "";
       if (!e || seen.has(e.n) || (e.t && !e.t(ctx, x))) return null;
       seen.add(e.n);
-      return {
-        key: (role ? role + "-" + c.id + "-" : "") + talKey(e.n),
-        name,
-        label: role ? name + " (" + c.name + ")" : name,
-        who: role ? c.name + (ROLE_WORD[role] ? ", " + ROLE_WORD[role] : "") : "",
-        x,
-        e,
-        w: e.w ? e.w(ctx, x) : "",
-        collab: e.fx && e.fx.collab ? (c.departments || {})[ctx.dept] || 0 : 0,
-        npc: !!c && (c.kind === "npc" || c.side === "gm") // an NPC pays Threat from the pool where a player adds it (Core p. 347)
-      };
+      return talRow(c, ctx, role, e, name, x);
     })
+    .concat(
+      // a species ability the sheet doesn't list still counts (an android imported from a PDF, say)
+      TALENT_FX.filter(e => sp && e.sp && e.sp.toLowerCase() === sp.toLowerCase() && !seen.has(e.n) && (!e.t || e.t(ctx, ""))).map(e => talRow(c, ctx, role, e, e.n, ""))
+    )
     .filter(Boolean);
+}
+function talRow(c, ctx, role, e, name, x) {
+  return {
+    key: (role ? role + "-" + c.id + "-" : "") + talKey(e.n),
+    name,
+    label: role ? name + " (" + c.name + ")" : name,
+    who: role ? c.name + (ROLE_WORD[role] ? ", " + ROLE_WORD[role] : "") : "",
+    x,
+    e,
+    w: e.w ? e.w(ctx, x) : "",
+    collab: e.fx && e.fx.collab ? (c.departments || {})[ctx.dept] || 0 : 0,
+    npc: !!c && (c.kind === "npc" || c.side === "gm") // an NPC pays Threat from the pool where a player adds it (Core p. 347)
+  };
 }
 // what the ticked rows change. st = {key: {on, pick}}; base = the Difficulty before talents (traits and Fatigued included)
 function talentMods(rows, st, base) {
-  const m = {free: 0, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, assistOne: false, collab: null, spendT: 0, bonus: 0, stress: 0, diff: base, used: [], after: [], re: []};
+  const m = {free: 0, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, assistOne: false, collab: null, spendT: 0, sev: 0, bonus: 0, stress: 0, diff: base, used: [], after: [], re: []};
   // increases first, so a floor applies to the final Difficulty
   const up = r => (r.e.fx && r.e.fx.diff > 0 ? 1 : 0);
   rows.slice().sort((a, b) => up(b) - up(a)).forEach(r => {
@@ -189,6 +202,7 @@ function talentMods(rows, st, base) {
     m.cost += v("cost");
     if (r.npc) m.spendT += v("threat");
     else m.threat += v("threat");
+    m.sev += v("sev"); // To Battle!: the melee attack's Severity
     m.crit = m.crit || !!f.crit;
     m.shipCrit = m.shipCrit || !!f.shipCrit;
     m.one = m.one || !!f.one;

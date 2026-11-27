@@ -519,6 +519,8 @@ async def talents(b):
         await ph.click('#rResult [data-r="redo"]'); await settle(600)
         check("phone: no Determination spent, and the GM's log names the talent", await gm.evaluate("state.chars.find(c => c.id === 'pc1').det") == 1 and await gm.evaluate("state.log.some(l => /used Bold \\(Security\\) and re-rolled/.test(l.text))"))
         check("phone: the talent's re-roll is used up for this roll", await ph.locator('#rResult [data-r="talre"]', has_text='Bold').count() == 0 and await ph.locator('#rResult [data-r="talre"]', has_text='Acute').count() == 1)
+        await gm.evaluate("const c = state.chars.find(c => c.id === 'pc1'); c.species = 'Android'; save()"); await settle(800)
+        check("phone: an android sees their Protection against Stun", "Protection 1 against Stun" in await ph.evaluate("document.body.innerText"))
         check("no page errors (phone talents)", not errs, errs[:2])
 
 async def main():

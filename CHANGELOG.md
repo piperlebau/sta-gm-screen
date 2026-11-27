@@ -3,6 +3,25 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-11-26 The players' species: Saurian, Klingon, Vulcan, android (Claude Opus 5.5)
+An independent check of the four species against the Core Rulebook and the Species Sourcebook found 92 of 94 items correct. These are the fixes, plus the abilities that change numbers now wired into play.
+- Data:
+  - "To Battle!" (Species SB p. 65) is now offered to Klingons: +1 Severity on a melee attack whose dice were bought by adding Threat.
+  - The android's resistances and weaknesses are now recorded, and its summary is corrected (not every android is Soong-type; the A500 synths weren't sapient).
+  - The two android construction talents exclude each other in the builder, and their page is 11.
+  - The Saurian has notes, and its talents' page is 103.
+  - Mind Meld's summary now says the link goes both ways and is draining and risky.
+  - Talents from other books keep their book (a "book" field in talents.json).
+- In play:
+  - An android gets 1 automatic success on Reason tasks (Synthetic Life-Form), and on Fitness tasks with Duranium Polyalloy Construction, which also gives +1 Protection. These are ticked automatically, and count even when the sheet doesn't list the ability.
+  - An android is repaired with Engineering: the Dying note and the First Aid step say so, or "Engineering or Medicine" with Biosynthetic Construction.
+  - The phone shows Protection against Stun, e.g. "Protection 1 against Stun".
+  - A Saurian's Unarmed Strike can be Stun or Deadly (claws, Species SB p. 102). Hunter's Senses offers a die that counts as a 1. Patience Before Aggression adds 1 Momentum, once a round, when the Saurian's turn starts after an enemy has acted.
+  - A Vulcan with Nerve Pinch gets it as an attack (Melee, Stun 3, Intense), rolled with the best of Security, Science or Medicine (Core p. 154), on the GM screen and the phone.
+  - To Battle!'s +1 Severity applies on both screens.
+- Not automated: Brak'lul's First Aid re-roll for the healer; Mental Discipline, Kolinahr and Superior Metabolism's Stress costs (left to the GM).
+- Tests: gm_test.py part species, plus rules_test.js, builder_test.py and phone_test.py checks. Full tier passes.
+
 ## 2026-11-26 Ship builder: the book's rules for any ship (Claude Opus 5.5)
 Fixes for the gaps the Galaxy-class check found. They're general, so every class, profile and year benefits; the owner asked for exactly that.
 - **Talent requirements (Core p. 218):** a talent's year ("2368 or later", "24th century or later", "2371 to 2380") and rating ("Security 3+", "Computers 10+", "a department at 5") are checked against the ship as built. Talents that don't qualify are greyed out in the lists with the reason, and a pick that stops qualifying (for example, after the year changes) is cleared. frameShip leaves such a talent out and warns. Cloaking Device's "or the GM agrees" is allowed, with a reminder. A profile talent the class already has is marked, and isn't picked to start with.

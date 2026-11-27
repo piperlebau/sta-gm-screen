@@ -1108,11 +1108,54 @@ async def ships_talents(b):
     check("the card sets a talent's choice", await pg.evaluate("charById('pc2').special[2].name") == "Collaboration (Engineering)")
     check("no page errors (ships and talents)", not errs, errs[:3])
 
+async def species(b):
+    """The players' four species in play: android automatic successes, healing and Protection; a Saurian's claws and
+    patience; a Vulcan's nerve pinch; a Klingon's To Battle! (Core p. 154; Species Sourcebook pp. 10, 11, 65, 102, 103)."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {"id": "and", "name": "Ada", "species": "Android", "special": [{"name": "Synthetic Life-Form", "text": "x"}, {"name": "Duranium Polyalloy Construction", "text": "x"}]})
+    await pg.evaluate(PC, {"id": "sau", "name": "Linus", "species": "Saurian", "attacks": [{"name": "Unarmed Strike", "type": "Melee", "injury": "Stun", "severity": 2, "size": "1H", "qualities": ""}], "special": [{"name": "Patience Before Aggression", "text": "x"}]})
+    await pg.evaluate(PC, {"id": "vul", "name": "Selek", "species": "Vulcan", "special": [{"name": "Nerve Pinch", "text": "x"}], "departments": {"command": 1, "conn": 1, "engineering": 1, "medicine": 4, "science": 3, "security": 2}})
+    await pg.evaluate(PC, {"id": "kli", "name": "Kurn", "species": "Klingon", "attacks": [{"name": "Bat'leth", "type": "Melee", "injury": "Deadly", "severity": 3, "size": "2H", "qualities": ""}], "special": [{"name": "To Battle!", "text": "x"}]})
+    await pg.evaluate(NPC, ["Klingon Warrior", "kw"])
+    # android
+    await pg.evaluate("openRoll(charById('and')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); rollInput()")
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "18 19"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
+    out = await pg.inner_text("#rResult")
+    check("android: a Reason task gets its automatic success, ticked by itself", "1 success" in out and "automatic success" in out, out[:200])
+    await pg.evaluate("closeDlg()")
+    check("android: Protection 1, and 2 against Stun with Duranium Polyalloy", await pg.evaluate("[protOf(charById('and'), false), protOf(charById('and'), true)].join()") == "1,2")
+    await pg.evaluate("const a = charById('and'); a.defeated = true; a.injuries = [{type: 'Deadly', sev: 3}]; save()")
+    check("android: dying, and repaired with Engineering", "Daring + Engineering" in await pg.evaluate("String(conditionHtml(charById('and')))"))
+    # Saurian claws and the Vulcan nerve pinch
+    await pg.evaluate("attackDlg(charById('sau'))")
+    check("Saurian: an Unarmed Strike can be Deadly", await pg.evaluate("injuryOpts(weaponsFor(charById('sau'))[0]).join()") == "Stun,Deadly")
+    await pg.evaluate("closeDlg(); attackDlg(charById('vul'))")
+    np = await pg.evaluate("weaponsFor(charById('vul')).findIndex(w => w.name === 'Nerve Pinch')")
+    await pg.select_option("#kT", "kw"); await pg.select_option("#kW", str(np)); await pg.dispatch_event("#kW", "input")
+    await pg.evaluate("$('#kO').checked = false"); await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    check("Vulcan: Nerve Pinch is an attack, rolled with their best of Security, Science or Medicine", np >= 0 and await pg.evaluate("$('#rDept').value") == "medicine")
+    await pg.evaluate("closeDlg()")
+    # Klingon: To Battle!
+    await pg.evaluate("state.momentum = 0; save(); attackDlg(charById('kli'))")
+    await pg.select_option("#kT", "kw"); await pg.dispatch_event("#kT", "input"); await pg.evaluate("$('#kO').checked = false"); await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    await pg.evaluate("$('#rBuy').value = 1; rollInput({target: $('#rBuy')})")
+    check("Klingon: To Battle! shows on a melee attack with a die bought by adding Threat", "To Battle!" in await pg.inner_text("#rTal"))
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 2 3"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
+    check("Klingon: the hit's Severity is 1 higher", await pg.evaluate("atkBase(roll.attack)") == 4, await pg.evaluate("atkBase(roll.attack)"))
+    await pg.evaluate("closeDlg()")
+    # Saurian: Patience Before Aggression
+    m0 = await pg.evaluate("state.momentum")
+    await pg.evaluate("charById('kw').acted = true; const s = charById('sau'); s.acted = true; turnInit(s); save()")
+    check("Saurian: letting an enemy act first adds 1 Momentum as their turn begins", await pg.evaluate("state.momentum") == min(6, m0 + 1) and await pg.evaluate("state.log.some(l => /Patience Before Aggression/.test(l.text))"))
+    await pg.evaluate("const s = charById('sau'); s.acted = false; turnInit(s); s.acted = true; turnInit(s)")
+    check("Saurian: only once a round", await pg.evaluate("state.momentum") == min(6, m0 + 1))
+    check("no page errors (species)", not errs, errs[:3])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
