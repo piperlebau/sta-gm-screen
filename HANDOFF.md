@@ -37,7 +37,8 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/campaign.js` | Campaign settings for the builder (year, species, guide options), the campaign code, and the campaign check on arriving characters. The rules themselves are in rules.js, shared with the builder; the server exposes them at GET /api/campaign |
 | `src/shipfire.js` | Starship combat: Fire dialog, torpedo and system-use Threat, NPC turns, Momentum spends after a hit (the `shot` context serves the roller and phone shots), quality summaries, Persistent damage at round end, phone shots (`state.shots`) and opposed calls, weapon builder. Ships carry `conds` (brace, regain) and `shakenPending` for the captain's choice (ships.js) |
 | `src/tracker.js` | Extended task and consequence tracks |
-| `src/roller.js` | GM dice roller, scene traits in Difficulty |
+| `src/roller.js` | GM dice roller, scene traits in Difficulty, ship damage as traits (breaches) or a block (destroyed, critical) |
+| `src/talentfx.js` | GM and phone: talent reminders in the roll dialog (TALENT_FX, own words, checked against Core pp. 149-165) and their maths |
 | `src/attack.js` | Attack flow (uses the roller, then hitDlg) |
 | `src/viewer.js` | PDF viewer (user's own file, IndexedDB), text index, book setup |
 | `src/backup.js` | Campaign export and import |
@@ -89,6 +90,17 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 - A reviewer will follow `REVIEW.md`.
 
 ## Task queue, in suggested order
+**Proposed (2026-11-26): book-completeness gaps, owner said yes to the list.** In suggested order:
+1. Breaches and destroyed systems count in rolls and ship assistance.
+2. Small craft (Core pp. 232-234): shuttlepod, shuttlecraft, runabout. 0 Resistance, Reroute Power only, +1 Difficulty when a full-size ship attacks them.
+3. Ship assistance from a ship in another scene.
+4. Talent reminders in the roll dialog. List the roller's talents that match the attribute, department or focus. Each gets a checkbox, and the app does the maths. The GM decides; the app never applies a talent on its own. Caveat: data/talents.json is not audited against the book (see Verified vs not), so check each effect against its page before encoding it.
+5. Character development (pp. 166-175): end-of-adventure personal log (prefilled from challenged values), milestones and arcs, Reputation with awards and reprimands.
+6. Social conflict step-by-step sheet.
+7. Later: repairs as a task (p. 312), station actions that change numbers, starship cheat sheets.
+
+Not doing: auto-detecting talents, adventure text, gear inventories, ship positions on a map. Crew Support is already tracked (support.js); an earlier audit wrongly listed it as missing.
+BUILT 2026-11-26: items 1 to 4 (rules.js sysDamage and isSmallCraft, roller.js, push.js, shipfire.js, data/ships.json small craft, src/talentfx.js); see CHANGELOG. Next: 5 to 7 when the owner asks.
 **Proposed (2026-11-26): step-by-step cheat sheets.** Mockup canvas "GM screen: step-by-step cheat sheets" (slug fbaf4cd8-a6b5-46b8-bc13-376ff9d95828, source /home/claude/design-sheets/project): A a Step by step tab in Rules (list of 6 sheets, numbered steps with do-it buttons and page refs); B a sheet pinned beside the scene in place of Rolls and notes, tracking the current step; C Practise a hit in a throwaway practice scene. Step text comes from the app's own rule entries (task-roll, attack, injuries, npc-harm, rounds-and-turns). BUILT 2026-11-26: A and C with all six sheets, checked against the book; see CHANGELOG. Next if wanted: B (pin beside the scene), after the owner's next session (about 2026-12-03).
 
 **Next (2026-11-26): fresh look at the GM layout.** The owner's real screen: 2560x1600 at 200% scale = 1280x800 CSS px; a maximized browser leaves about 1280x670. Tests mostly ran at 1504x1003, and DESIGN rule 8 only checked page scroll, so the board is crammed and clips inside panels (walkthrough cut off, folded Roster keeps an empty block, turn chips run off the bar). In Play at 1280x670 the header rows take about 265 px. Mockup published: canvas "GM screen at 1280×670: fresh layout" (slug b1886d75-80d1-4a61-95c0-ed6fb8e4cade, source /home/claude/design-fresh/project). Proposal: one header row (search, pools, Roll, Undo, needs-you count); rail = Scene, Rules, NPCs, Notes, then Start here, Join code, Campaign, Help and Real dice toggles; one main view at a time (Rules sections become tabs); an 'In this scene' column always at the right that merges Turns and Roster (Ready/Acted per character, tap to expand actions) with To-handle cards on top; Prep/Play toggle retired (the rail picks the view); no scene bar; help adds no rows. APPROVED 2026-11-26 with all three recommendations (retire Prep/Play, merge Turns into the roster column, Campaign file inside Campaign). Build order: 1 tests and design check at 1280x670 and 1280x800 (clipping inside panels too); 2 one header row, Help and Real dice to the rail; 3 shorter rail, Rules sections as tabs, one main view; 4 In this scene column; 5 Scene view, scene bar and walkthrough panel removed; 6 independent check, publish, packages. Progress is ticked in CHANGELOG under 'Fresh layout'. Status (2026-11-26): built, independently checked (1 blocker, 8 should-fix fixed; see CHANGELOG), merged to main, published and packaged. Open: the owner's look at the real screen; the real-phone check. The approved LCARS mockup (design-deai/project/LcarsBoard.dc.html) had one header row and six rail items; the build drifted to three rows and twelve.
@@ -110,7 +122,7 @@ Round-table tiers 1 and 2 done 2026-11-15. Remaining from it: prep scenes, stars
 Smaller follow-ups noted in CHANGELOG.md: ship assist and trait effects in the player roller; ship-to-ship attack flow; Piercing personal weapons; group-challenge rule.
 
 ## Running two test suites at once
-phone_test.py, gm_test.py, builder_test.py, privacy_test.py and design_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8844, 8851, 8861). run.py runs suites one at a time because they share local/campaign.json. Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
+phone_test.py, gm_test.py, builder_test.py, privacy_test.py and design_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8846, 8851, 8861). run.py runs suites one at a time because they share local/campaign.json. Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
 
 ## How the work is organised
 Claude is project manager, designer and developer in one session, under the owner's direction. Separate agents are used only for playtest rounds (see tools/playtest/README.md) and the occasional independent check. Mockups only for big new screens or layout changes; everything else is built directly and shown as screenshots. Pending designs awaiting the owner's decisions: "GM Screen: Batch 2 designs for review" (artifact), source in /home/claude/design-batch2.

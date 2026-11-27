@@ -500,7 +500,8 @@ function openRoll(call, atk) {
     rerolling: false,
     rerolled: false,
     hitSent: false,
-    banked: false
+    banked: false,
+    tal: {}
   };
   const fsel = list(c.focuses).length
     ? html`<label for="rFocusSel">Focus</label><select id="rFocusSel"><option value="">No focus applies</option>
@@ -537,7 +538,7 @@ function openRoll(call, atk) {
     html`${raw(head)}<div id="rGuide" hidden></div><div id="rForm"><div class="two pickPair"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
       <span>${pickGrid("rDept", DEPT, "Department")}</span></div>${raw(fsel || chk("rFocus", "A focus applies", false))}<div class="two"><span>
       ${numStep("rDiff", "Difficulty (ask the GM)", 1, 0, 9)}</span><span>${numStep("rBuy", "Extra dice bought", 0, 0, 3)}</span></div>
-      ${chk("rUseM", "Pay with Momentum first, then add Threat", true)}<details id="rMore">
+      ${chk("rUseM", "Pay with Momentum first, then add Threat", true)}<div id="rTal" hidden></div><details id="rMore">
       <summary>More options: Determination, talents, complication range</summary><div class="two"><span>
       ${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>${numStep("rRange", "Complication range", 1, 1, 5)}</span></div>
       ${chk("rPO", "Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0))}</details>
@@ -569,33 +570,68 @@ function openRoll(call, atk) {
 const focusOn = () => ($("#rFocusSel") ? !!$("#rFocusSel").value : $("#rFocus").checked);
 function setup() {
   const c = pub.me,
-    db = diceBuy(num("rFree", 0), num("rBuy", 0)),
-    buy = db.buy,
-    cost = db.cost,
-    useM = $("#rUseM").checked ? Math.min(pub.momentum, cost) : 0;
+    call = roll && roll.call,
+    as = call && call.assist,
+    buy0 = num("rBuy", 0),
+    db0 = diceBuy(num("rFree", 0), buy0),
+    useM0 = $("#rUseM").checked ? Math.min(pub.momentum, db0.cost) : 0,
+    po = $("#rPO").checked && !$("#rPO").disabled,
+    base = Math.max(0, num("rDiff", 1)) + (isFatigued(c) && !(call && call.opp) ? 1 : 0); // Fatigued: +1 (Core p. 278)
+  roll.tal = roll.tal || {};
+  if ($("#rTal")) talentRead(roll.tal);
+  // the player's talents that bear on this roll (talentfx.js): ticked ones change the numbers here
+  const rows = talentRows(c, {
+      crew: true,
+      attr: $("#rAttr").value,
+      dept: $("#rDept").value,
+      focus: focusOn(),
+      focusName: $("#rFocusSel") ? $("#rFocusSel").value : "",
+      diff: base,
+      buy: db0.buy,
+      buyT: db0.cost > useM0,
+      buyM: useM0 > 0,
+      shipSys: as ? as.sys || "" : "",
+      shipAtk: !!(call && call.shot),
+      aimed: false,
+      atk: roll.atk ? (/melee/i.test((roll.atk.weapon || {}).type || "") ? "melee" : "ranged") : "",
+      deadly: !!(roll.atk && roll.atk.deadly),
+      po
+    }),
+    tm = talentMods(rows, roll.tal, base),
+    db = diceBuy(num("rFree", 0) + tm.free, buy0),
+    cost = db.cost + tm.cost,
+    useM = $("#rUseM").checked ? Math.min(pub.momentum, cost) : 0,
+    dept = (c.departments || {})[$("#rDept").value] || 0;
   if ($("#rBuy")) {
     $("#rBuy").max = String(db.maxBuy);
     if (num("rBuy", 0) > db.maxBuy) $("#rBuy").value = String(db.maxBuy);
   }
   return {
-    n: db.n,
+    n: Math.max(1, db.n - tm.drop),
     cost,
     useM,
-    addT: cost - useM,
-    target: ((c.attributes || {})[$("#rAttr").value] || 0) + ((c.departments || {})[$("#rDept").value] || 0),
-    dept: (c.departments || {})[$("#rDept").value] || 0,
+    addT: cost - useM + tm.threat,
+    target: ((c.attributes || {})[$("#rAttr").value] || 0) + dept,
+    dept,
+    sdept: tm.crit ? dept * 2 : dept, // Dedicated Focus: dice at or under twice the department count 2
     focus: focusOn(),
     attr: $("#rAttr").value,
     fat: fatigueTask(c, $("#rAttr").value, 0),
-    diff: Math.max(0, num("rDiff", 1)) + (isFatigued(c) && !(roll && roll.call && roll.call.opp) ? 1 : 0), // Fatigued: +1 (Core p. 278)
-    range: clamp(num("rRange", 1), 1, 5),
+    diff: tm.diff,
+    base,
+    range: clamp(num("rRange", 1) + tm.range, 1, 20),
     manual: $("#rMode").value === "manual",
-    po: $("#rPO").checked && !$("#rPO").disabled
+    po,
+    one: tm.one,
+    auto: tm.auto,
+    tm,
+    rows
   };
 }
 function rollInfo() {
   const s = setup(),
     need = !$("#rAttr").value || !$("#rDept").value;
+  talentSync(need ? [] : s.rows, roll.tal);
   $("#rChip").textContent = s.po ? "Spending 1 Determination" + (poPending ? " on \u201c" + poPending + "\u201d" : "") + ": one die is set to 1." : "";
   const me = pub.me || {};
   pickSync("rAttr", me.attributes && Object.assign({}, me.attributes, shutAttr(me) ? {[shutAttr(me)]: "off"} : {}));
@@ -617,7 +653,7 @@ function rollInfo() {
   $("#rMode").hidden = g;
   $('label[for="rMode"]').hidden = g;
   $("#rRead").textContent =
-    need || s.fat.fails ? "" : s.n + " dice against " + s.target + ", Difficulty " + s.diff + ", complication on " + (s.range > 1 ? 21 - s.range + " to 20" : "20");
+    need || s.fat.fails ? "" : s.n + (s.n === 1 ? " die" : " dice") + " against " + s.target + ", Difficulty " + s.diff + ", complication on " + (s.range > 1 ? 21 - s.range + " to 20" : "20");
   if (need) {
     $("#rCost").textContent = "Choose an attribute and a department" + (g ? " to see the steps." : " to roll.");
     return;
@@ -651,6 +687,7 @@ function rollInfo() {
   }
   $("#rCost").textContent =
     (s.fat.on && !(roll.call && roll.call.opp) ? "Fatigued: Difficulty " + s.diff + " includes +1. " : "") +
+    (s.diff !== s.base ? "Difficulty " + s.diff + " after talents. " : "") +
     (s.fat.needPick ? "Choose the attribute that shuts down: tap Fatigued on your card. " : "") +
     (s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
   if (roll.applied) $("#rCost").textContent = s.cost ? "Costs for this roll are already paid." : "";
@@ -664,7 +701,7 @@ function rollInfo() {
       crew: true,
       target: s.target,
       tlabel: cap($("#rAttr").value) + " + " + cap($("#rDept").value),
-      dept: s.dept,
+      dept: s.sdept,
       focus: s.focus,
       diff: s.diff,
       tmod: 0,
@@ -698,14 +735,15 @@ function tally() {
   const t = rollTally({
     dice: roll.dice,
     target: s.target,
-    dept: s.dept,
+    dept: s.sdept ?? s.dept,
     focus: s.focus,
     assist: roll.assist,
     at: as ? as.at : 0,
-    ad: as ? as.ad : 0,
+    ad: as ? as.ad * (s.tm && s.tm.shipCrit ? 2 : 1) : 0, // Hands-On Pilot: the ship's die scores 2 at up to double
     af: true,
     diff: s.diff,
-    range: s.range
+    range: s.range,
+    auto: s.auto || 0
   });
   // defending in an opposed task while Fatigued: 1 less success, or none with the shut-down attribute (Core pp. 256 and 278)
   if (roll.call && roll.call.opp) t.total = defendSuccesses(t.total, pub.me, s.attr);
@@ -740,10 +778,11 @@ function showResult() {
       : html`<span class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${t.comp(v) ? " comp" : ""}${raw(cls || "")}" style="display:inline-flex;align-items:center;justify-content:center">
         ${raw(v)}</span>`;
   let h = html`<div class="dice">
-    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.dept, s.focus)))}${roll.assist ? html` <span class="sub">${as.name}</span> ${die(roll.assist, -1, t.aS)}` : ""}
+    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.sdept ?? s.dept, s.focus)))}${roll.assist ? html` <span class="sub">${as.name}</span> ${die(roll.assist, -1, t.aS)}` : ""}
     </div><p class="out">${raw(lineOf(t))}</p><p id="rSent" aria-live="polite"></p>`;
   if (roll.assist && t.lead === 0 && t.aS)
     h += '<p class="sub">The ship\'s die succeeded, but it only counts when you score at least one success yourself.</p>';
+  if (s.tm) h += talentResult(s.tm, t.ok, s.diff);
   if (t.comps)
     h += html`<p class="alert">
       ${t.comps}${t.comps === 1 ? " complication" : " complications"}. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for ${t.comps * 2} Threat</button></p>`;
@@ -784,7 +823,11 @@ function showResult() {
     h += html`<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label>
       <input id="rBank" type="number" inputmode="numeric" min="0" max="${left}" value="${left}">
       <button type="button" class="btn" data-r="bank">Save to pool</button></div>`;
-  if (roll.rerolling)
+  if (roll.rerolling && roll.reTal)
+    h += html`<div class="atkBox"><p><b>${roll.reTal.name}.</b> ${roll.reTal.n === 1 ? "Tap the die you want to re-roll." : "Tap the dice you want to re-roll."}</p>${
+      s.manual ? html`<label for="rReDice">New numbers for those dice</label><input id="rReDice" type="text" inputmode="numeric" placeholder="7 12">` : ""
+    }<div class="trkBtns"><button type="button" class="btn pri" data-r="redo">Re-roll the chosen dice</button></div></div>`;
+  else if (roll.rerolling)
     h += html`<div class="atkBox"><p><b>Moment of inspiration.</b> Tap the dice you want to re-roll.</p>${
       roll.detPaid
         ? ""
@@ -803,6 +846,14 @@ function showResult() {
   )
     h += html`<p><button type="button" class="lnk" data-r="det">Spend Determination to re-roll some dice${detCredit ? " (already paid)" : ""}
       </button></p>`;
+  // talents that allow a re-roll: one button each, used once per roll (talentfx.js re)
+  const tre = (s.tm && s.tm.re) || [];
+  if (!roll.rerolling && tre.some(r => !(roll.talUsed || []).includes(r.name)))
+    h += html`<div class="cardBtns">${tre.map((r, i) =>
+      (roll.talUsed || []).includes(r.name)
+        ? ""
+        : html`<button type="button" class="btn" data-r="talre" data-i="${i}">${r.name}: re-roll ${r.n === 1 ? "one die" : r.n === "pool" ? "all the dice" : "some dice"}</button>`
+    )}</div>`;
   $("#rResult").innerHTML = h;
   paintSent();
   shotCalc();
@@ -936,7 +987,8 @@ function sendResult(verb) {
       s.target +
       "): " +
       lineOf(t) +
-      (t.comps ? " " + t.comps + " complication" + (t.comps === 1 ? "." : "s.") : "")
+      (t.comps ? " " + t.comps + " complication" + (t.comps === 1 ? "." : "s.") : "") +
+      (s.tm && s.tm.used.length ? " Talents used: " + s.tm.used.join(", ") + "." : "")
   }).then(ok => {
     r.sent = ok ? "ok" : "fail";
     if (roll === r) paintSent();
@@ -959,7 +1011,7 @@ onDlg("pick", pk => {
   if (!roll || !roll.rerolling) return;
   if ($("#rVal")) roll.rerollVal = $("#rVal").value;
   const i = +pk.dataset.pick;
-  roll.picked = roll.picked.includes(i) ? roll.picked.filter(x => x !== i) : roll.picked.concat(i);
+  roll.picked = roll.picked.includes(i) ? roll.picked.filter(x => x !== i) : roll.reTal && roll.reTal.n === 1 ? [i] : roll.picked.concat(i);
   showResult();
 });
 onDlg("r", async b => {
@@ -1024,12 +1076,13 @@ onDlg("r", async b => {
     } else {
       dice = Array.from({length: s.n}, d20);
       if (s.po) dice[0] = 1;
+      if (s.one) dice[s.po && dice.length > 1 ? 1 : 0] = 1; // Meticulous: one die counts as a 1
       if (as) assist = d20();
     }
     if (!roll.applied) {
       roll.applied = true;
-      const dt = roll.atk && roll.atk.deadly ? 1 : 0;
-      if (s.cost || s.po || dt) await send({t: "roll", useM: s.useM, addT: s.addT + dt, po: s.po, poValue: s.po ? poPending || ($("#rVal") ? $("#rVal").value : "") : ""});
+      const dt = roll.atk && roll.atk.deadly && !(s.tm && s.tm.deadlyFree) ? 1 : 0; // Killer's Instinct: no Threat for Deadly
+      if (s.cost || s.addT || s.po || dt) await send({t: "roll", useM: s.useM, addT: s.addT + dt, po: s.po, poValue: s.po ? poPending || ($("#rVal") ? $("#rVal").value : "") : ""});
       if (s.po) poPending = "";
     }
     roll.s = s;
@@ -1047,7 +1100,20 @@ onDlg("r", async b => {
     showResult();
     return;
   }
-  if (a === "redo") {
+  // a talent's re-roll (talentfx.js re): no Determination; the whole pool goes at once, otherwise the player picks
+  if (a === "talre") {
+    const r = (roll.s.tm.re || [])[+b.dataset.i];
+    if (!r || (roll.talUsed || []).includes(r.name)) return;
+    roll.reTal = r;
+    roll.picked = r.n === "pool" ? roll.dice.map((_, i) => i) : [];
+    roll.rerolling = true;
+    if (r.n !== "pool" || roll.s.manual) {
+      showResult();
+      return;
+    }
+  }
+  // the whole pool from a talent goes straight on to the re-roll below
+  if (a === "redo" || a === "talre") {
     if (!roll.picked.length) {
       return;
     }
@@ -1057,22 +1123,25 @@ onDlg("r", async b => {
       if (v.length < roll.picked.length) return;
       fresh = v;
     }
-    if (!roll.detPaid) {
+    const tr = roll.reTal;
+    if (!tr && !roll.detPaid) {
       b.disabled = true;
       if (!(await send({t: "detspend", value: $("#rVal") ? $("#rVal").value : "", how: "Moment of inspiration"}))) {
         b.disabled = false;
         return;
       }
     }
-    detCredit = false;
+    if (!tr) detCredit = false;
     roll.picked.forEach((i, k) => {
       roll.dice[i] = fresh[k];
     });
     roll.rerolling = false;
-    roll.rerolled = true;
+    if (tr) roll.talUsed = (roll.talUsed || []).concat(tr.name);
+    else roll.rerolled = true;
+    roll.reTal = null;
     roll.picked = [];
     showResult();
-    sendResult("re-rolled to");
+    sendResult(tr ? "used " + tr.name + " and re-rolled to" : "re-rolled to");
     return;
   }
   if (a === "hit") {

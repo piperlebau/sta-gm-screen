@@ -41,7 +41,8 @@ function diceBuy(free, buy) {
 function rollTally(o) {
   const comp = v => v >= 21 - (o.range || 1),
     dice = o.dice || [];
-  const lead = dice.reduce((a, v) => a + scoreDie(v, o.target, o.dept, o.focus), 0),
+  // auto: automatic successes from talents (Augmented Ability, Procedural Compliance), scored by the leader
+  const lead = dice.reduce((a, v) => a + scoreDie(v, o.target, o.dept, o.focus), 0) + (o.auto || 0),
     aS = o.assist ? scoreDie(o.assist, o.at, o.ad, o.af !== false) : 0,
     total = lead + (lead > 0 ? aS : 0);
   const comps = dice.filter(comp).length + (o.assist && comp(o.assist) ? 1 : 0),
@@ -52,9 +53,20 @@ function rollTally(o) {
 // ---- starships (pp. 226 to 229 and 306 to 310)
 const isShip = c => c.kind === "ship";
 const structBonus = v => (v >= 13 ? 4 : v >= 11 ? 3 : v >= 9 ? 2 : v >= 7 ? 1 : 0); // also the Weapons damage bonus
-const shipResistance = s => Math.ceil((s.scale || 1) / 2) + structBonus((s.systems || {}).structure || 0);
+// small craft have 0 Resistance unless a talent says otherwise (Core p. 232)
+const shipResistance = s => (isSmallCraft(s) ? 0 : Math.ceil((s.scale || 1) / 2) + structBonus((s.systems || {}).structure || 0));
 const shipShields = s => ((s.systems || {}).structure || 0) + (s.scale || 0) + ((s.departments || {}).security || 0);
 const totalBreaches = c => SYS.reduce((a, k) => a + ((c.breaches || {})[k] || 0), 0);
+// small craft (Core pp. 232 and 233): shuttles and runabouts carry the Small Craft trait
+const isSmallCraft = c => !!c && (c.traits || []).some(t => /^small craft$/i.test(String(t).trim()));
+// what a ship's damage means for a task one of its systems assists (Core pp. 310 and 311): each breach is a trait that
+// usually makes the task harder; a system with breaches of at least half the Scale is destroyed and the task fails;
+// more breaches than the Scale is critical damage, and the ship can take no actions at all
+function sysDamage(sh, sys) {
+  const sc = (sh && sh.scale) || 1,
+    n = (sh && sys && (sh.breaches || {})[sys]) || 0;
+  return {n, destroyed: n > 0 && n >= Math.ceil(sc / 2), critical: !!sh && totalBreaches(sh) > sc};
+}
 const SYSHIT = v =>
   v === 1 ? "communications" : v === 2 ? "computers" : v <= 6 ? "engines" : v <= 9 ? "sensors" : v <= 17 ? "structure" : "weapons";
 // one hit on a ship. o = {dmg, res (extra Resistance), pierce, sys ("" rolls it), depleting, hy: {left} for High Yield}; rnd rolls the system.

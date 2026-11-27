@@ -39,7 +39,18 @@ function notifyChar(c, text) {
 
 // call for a roll
 const lastCall = {};
-const crewShips = c => state.chars.filter(x => isShip(x) && x.side !== "gm" && x.sceneId === c.sceneId);
+// the players' ships that can assist c: the ones in c's scene first, then the rest (one in orbit can still help)
+const crewShips = c => state.chars.filter(x => isShip(x) && x.side !== "gm" && !x.defeated && x.sceneId === c.sceneId);
+const crewShipsAway = c => state.chars.filter(x => isShip(x) && x.side !== "gm" && !x.defeated && x.sceneId !== c.sceneId);
+// breaches on the system a call's ship assist uses (Core pp. 310 and 311): +1 Difficulty each when counted, or no roll at all
+function callShipDmg() {
+  const sh = $("#cShip") ? state.chars.find(x => x.id === $("#cShip").value) : null;
+  return sh ? Object.assign(sysDamage(sh, $("#cSys").value), {sh, sys: $("#cSys").value}) : null;
+}
+const callDiff = () => {
+  const d = callShipDmg();
+  return clamp(num("cDiff", 1), 0, 9) + (d && $("#cBrOn") && $("#cBrOn").checked && !d.destroyed && !d.critical ? d.n : 0);
+};
 // common starting points for a task (the GM can change either half); our own shortlist, not a book table
 const QUICK_ROLLS = [
   ["Repair or modify", "control", "engineering"],
@@ -69,13 +80,33 @@ function callPreview() {
     f = $("#cFocus").value;
   $("#cPrev").textContent =
     a && d
-      ? (w ? w + ": " : "") + cap(a) + " + " + cap(d) + ", Difficulty " + num("cDiff", 1) + (f ? ", using your " + f + " focus" : "") + "."
+      ? (w ? w + ": " : "") + cap(a) + " + " + cap(d) + ", Difficulty " + callDiff() + (f ? ", using your " + f + " focus" : "") + "."
       : "Choose an attribute and a department.";
+  const dm = callShipDmg(),
+    br = $("#cBr");
+  if (br) {
+    const show = !!dm && dm.n > 0 && !dm.destroyed && !dm.critical;
+    br.hidden = !show;
+    if (show) $("#cBrL").textContent = "Count the " + (dm.n === 1 ? "breach" : dm.n + " breaches") + " on " + cap(dm.sys) + ": +" + dm.n + " Difficulty";
+  }
+  const stop = $("#cShipStop");
+  if (stop) {
+    stop.hidden = !dm || !(dm.destroyed || dm.critical);
+    if (dm)
+      stop.textContent = dm.critical
+        ? dm.sh.name + " has critical damage and can take no actions (Core p. 311). Choose None, or another ship."
+        : dm.destroyed
+          ? cap(dm.sys) + " is destroyed, so a task it would assist fails automatically (Core p. 311)."
+          : "";
+  }
 }
 function callRoll(c) {
   const opt = (keys, src) =>
     html`<option value="">Choose</option>${keys.map(k => html`<option value="${k}">${cap(k)} ${(src || {})[k] ?? 0}</option>`)}`;
   const ships = crewShips(c),
+    away = crewShipsAway(c),
+    sn = id => (state.scenes.find(z => z.id === id) || {}).name || "another scene",
+    all = ships.concat(away),
     L = lastCall[c.id] || {};
   openDlg(
     "Ask to roll: " + c.name,
@@ -85,7 +116,8 @@ function callRoll(c) {
       <span><label for="cAttr">Attribute</label><select id="cAttr">${opt(ATTR, c.attributes)}</select></span><span>
       <label for="cDept">Department</label><select id="cDept">${opt(DEPT, c.departments)}</select></span></div><div class="two"><span><label for="cFocus">Focus that applies</label><select id="cFocus">
       <option value="">None, or let them decide</option>${list(c.focuses).map(f => html`<option>${f}</option>`)}</select></span></div>
-      ${ships.length ? html`<label for="cShip">Ship assisting</label><select id="cShip"><option value="">None</option>${ships.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select><div class="two" id="cShipPick" hidden><span><label for="cSys">Ship system</label><select id="cSys"></select></span><span><label for="cSDept">Ship department</label><select id="cSDept"></select></span></div>` : ""}
+      ${all.length ? html`<label for="cShip">Ship assisting</label><select id="cShip"><option value="">None</option>${ships.map(x => html`<option value="${x.id}">${x.name}</option>`)}${away.map(x => html`<option value="${x.id}">${x.name}, in ${sn(x.sceneId)}</option>`)}</select><div class="two" id="cShipPick" hidden><span><label for="cSys">Ship system</label><select id="cSys"></select></span><span><label for="cSDept">Ship department</label><select id="cSDept"></select></span></div>
+        <label class="chk" id="cBr" hidden><input id="cBrOn" type="checkbox" checked> <span id="cBrL"></span></label><p class="alert" id="cShipStop" hidden></p>` : ""}
       <p id="cMsg" class="sub" aria-live="polite">They tap Roll and the result comes back to Incoming and the roll log.</p>
       <div class="trkBtns callSend"><div class="callPrev"><p class="sub">${c.name}'s phone will show:</p><p class="out" id="cPrev"></p></div><button type="button" class="btn pri" data-call="send">Send to ${c.name}</button></div>`,
     null,
@@ -109,7 +141,10 @@ function callRoll(c) {
       if (!sh) return;
       if (!$("#cSys").options.length) {
         $("#cSys").innerHTML = Object.keys(sh.systems || {})
-          .map(k => html`<option value="${k}">${cap(k)} ${sh.systems[k]}</option>`)
+          .map(k => {
+            const d = sysDamage(sh, k);
+            return html`<option value="${k}">${cap(k)} ${sh.systems[k]}${d.destroyed ? ", destroyed" : d.n ? ", " + (d.n === 1 ? "1 breach" : d.n + " breaches") : ""}</option>`;
+          })
           .join("");
         $("#cSDept").innerHTML = DEPT.map(k => html`<option value="${k}">${cap(k)} ${(sh.departments || {})[k] ?? 0}</option>`).join("");
       }
@@ -117,12 +152,14 @@ function callRoll(c) {
     $("#cShip").onchange = () => {
       $("#cSys").innerHTML = "";
       fillShip();
+      callPreview();
     };
-    if (L.ship && ships.some(x => x.id === L.ship)) {
+    if (L.ship && all.some(x => x.id === L.ship)) {
       $("#cShip").value = L.ship;
       fillShip();
       $("#cSys").value = L.sys;
       $("#cSDept").value = L.sdept;
+      callPreview();
     }
   }
 }
@@ -149,8 +186,14 @@ onDlg("call=send", async b => {
     m.className = "alert";
     return;
   }
+  const dm = callShipDmg();
+  if (dm && (dm.destroyed || dm.critical)) {
+    m.textContent = $("#cShipStop").textContent;
+    m.className = "alert";
+    return;
+  }
   const what = $("#cWhat").value.trim().slice(0, 120),
-    diff = clamp(num("cDiff", 1), 0, 9),
+    diff = Math.min(9, callDiff()),
     focus = $("#cFocus").value;
   const sh = $("#cShip") ? state.chars.find(x => x.id === $("#cShip").value) : null,
     sys = sh ? $("#cSys").value : "",
@@ -164,7 +207,7 @@ onDlg("call=send", async b => {
         sdept
       }
     : null;
-  lastCall[c.id] = {what, attr, dept, diff, focus, ship: sh ? sh.id : "", sys, sdept};
+  lastCall[c.id] = {what, attr, dept, diff: clamp(num("cDiff", 1), 0, 9), focus, ship: sh ? sh.id : "", sys, sdept};
   b.disabled = true;
   const callId = uid(),
     callPush = {kind: "call", callId, attr, dept, diff, focus, what, assist},

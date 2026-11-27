@@ -14,9 +14,9 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, speciesProtection});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods});";
 vm.runInContext(
-  ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
+  ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
 );
 const R = ctx;
@@ -65,6 +65,8 @@ for (const s of BOOK) {
       eq(s.name + " " + w.name + ": tractor Strength is Scale - 1", w.qualities, "Strength " + (s.scale - 1));
       continue;
     }
+    // small craft weapons are given whole in their entries (Core p. 234: the runabout's micro-torpedoes are in no table)
+    if (R.isSmallCraft(s) && /torpedo/i.test(w.type)) continue;
     const torp = /torpedo/i.test(w.type),
       tt = torp ? R.TORP_T.find(x => w.name.startsWith(x[0])) : null;
     const et = torp
@@ -590,5 +592,27 @@ eq("extra dice: never past 5d20 (1 free, 3 asked for)", [R.diceBuy(1, 3).n, R.di
 eq("extra dice: 3 free leave nothing to buy, at no cost", [R.diceBuy(3, 3).n, R.diceBuy(3, 3).cost, R.diceBuy(3, 3).maxBuy], [5, 0, 0]);
 eq("species Protection: Klingon Brak'lul 1 (p. 108), Tellarite only against Stun, Xindi-Reptilian 3 against Stun",
   [R.speciesProtection("Klingon", false), R.speciesProtection("Tellarite", false), R.speciesProtection("Tellarite", true), R.speciesProtection("Xindi-Reptilian", true), R.speciesProtection("Human", false)], [1, 0, 1, 3, 0]);
+// ship damage in rolls (Core pp. 310 and 311): a system is destroyed at half the Scale rounded up; more breaches than the Scale is critical
+eq("sysDamage: Scale 4, 1 breach, 2 destroyed, 5 in all critical; Scale 1 small craft destroyed at 1",
+  [R.sysDamage({scale: 4, breaches: {weapons: 1}}, "weapons"), R.sysDamage({scale: 4, breaches: {weapons: 2}}, "weapons").destroyed,
+   R.sysDamage({scale: 4, breaches: {weapons: 2, engines: 3}}, "sensors").critical, R.sysDamage({scale: 1, breaches: {engines: 1}}, "engines").destroyed],
+  [{n: 1, destroyed: false, critical: false}, true, true, true]);
+eq("small craft have 0 Resistance (p. 232)", [R.shipResistance({scale: 2, systems: {structure: 7}, traits: ["Light Starship", "Small Craft"]}), R.shipResistance({scale: 2, systems: {structure: 7}})], [0, 2]);
+eq("automatic successes count for the leader, so the assist die counts too", R.rollTally({dice: [19], target: 11, dept: 2, assist: 3, at: 12, ad: 2, diff: 2, auto: 1}).total, 2);
+// talents (talentfx.js): which show, and what ticking them does
+{
+  const c = {special: [{name: "Bold (Command)"}, {name: "Cautious (X)"}, {name: "Extra Effort"}, {name: "Pathfinder"}, {name: "Cutting-Edge Medicine"}, {name: "Augmented Ability"}, {name: "Not A Talent"}]},
+    ctx = o => Object.assign({crew: true, attr: "control", dept: "command", focus: false, diff: 2, buy: 0, buyT: false, buyM: false}, o),
+    names = o => R.talentRows(c, ctx(o)).map(r => r.name);
+  eq("talents: Bold needs its department and dice bought with Threat; an unknown choice still shows", [names({}).includes("Bold (Command)"), names({buy: 1, buyT: true}).includes("Bold (Command)"), names({buy: 1, buyT: true, dept: "conn"}).includes("Bold (Command)"), names({buy: 1, buyM: true, dept: "conn"}).includes("Cautious (X)")], [false, true, false, true]);
+  eq("talents: Cutting-Edge Medicine only for Medicine at Difficulty 3+", [names({dept: "medicine", diff: 2}).includes("Cutting-Edge Medicine"), names({dept: "medicine", diff: 3}).includes("Cutting-Edge Medicine")], [false, true]);
+  const rows = R.talentRows(c, ctx({diff: 3})),
+    m = (st, base) => R.talentMods(rows, st, base);
+  eq("talents: nothing ticked changes nothing; an unknown Augmented Ability starts unticked", [m({}, 3).diff, m({}, 3).auto, m({}, 3).range], [3, 0, 0]);
+  eq("talents: Extra Effort 1 lower and Stress = the original Difficulty", [m({extraeffort: {on: true}}, 3).diff, m({extraeffort: {on: true}}, 3).stress], [2, 3]);
+  eq("talents: Pathfinder 3 stops at 1, and the range goes up only by what came off", [m({pathfinder: {on: true, pick: 3}}, 3).diff, m({pathfinder: {on: true, pick: 3}}, 3).range, m({pathfinder: {on: true, pick: 3}}, 0).diff, m({pathfinder: {on: true, pick: 3}}, 0).range], [1, 2, 0, 0]);
+  const two = R.talentRows({special: [{name: "Computer Expertise"}, {name: "Applied Research"}]}, ctx({}));
+  eq("talents: two first-die-free talents still free one die", R.talentMods(two, {computerexpertise: {on: true}, appliedresearch: {on: true}}, 1).free, 1);
+}
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

@@ -980,11 +980,69 @@ async def sheets(b):
     await pg.click("#dlgCancel")
     check("no page errors (Step by step)", not errs, errs[:2])
 
+async def ships_talents(b):
+    """Ship damage in rolls (breaches harder, destroyed fails, critical can't act), ships in other scenes, small craft,
+    and talent reminders in the roll dialog (Core pp. 148 to 165, 232 to 234, 310 and 311)."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {"special": [{"name": "Extra Effort", "text": "x"}, {"name": "Augmented Ability (Control)", "text": "x"}, {"name": "Bold (Command)", "text": "x"},
+                                       {"name": "Procedural Compliance", "text": "x"}, {"name": "Self-Reliant", "text": "x"}, {"name": "Acute Senses", "text": "x"}, {"name": "Pathfinder", "text": "x"}]})
+    await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      const add = (t, n, side, id) => { const c = fromShip(sh(t), n, side); c.id = id; state.chars.push(c); return c; };
+      add('Constitution-class', 'USS Ajax', 'crew', 'aj'); add('D7 Battlecruiser', 'IKS Gorkon', 'gm', 'd7'); add('Shuttlecraft', 'Galileo', 'gm', 'sh'); add('Runabout', 'Rubicon', 'crew', 'rb');
+      charById('aj').breaches = {weapons: 1}; save(); renderRoster(); renderScene(); }""")
+    check("small craft: 0 Resistance, shields as normal", await pg.evaluate("[charById('sh').resistance, charById('sh').shieldsMax, charById('rb').resistance, charById('rb').shieldsMax].join()") == "0,6,0,10")
+    check("small craft add no Crew Support", await pg.evaluate("crewSupport().limit") == 0)
+    await pg.evaluate("openRoll(charById('pc1')); $('#rAttr').value = 'control'; $('#rDept').value = 'security'; rollFill(); rollInput()")
+    await pg.select_option("#rShip", "aj"); await pg.select_option("#rSys", "weapons"); await pg.dispatch_event("#rSys", "input")
+    check("a breach on the assisting system is a trait, harder to start with", await pg.locator("#rBr").count() == 1 and "Difficulty 2" in await pg.inner_text("#rRead"), await pg.inner_text("#rRead"))
+    await pg.select_option("#rBr", "0"); await pg.dispatch_event("#rBr", "input")
+    check("the breach can be set to no effect", "Difficulty 1" in await pg.inner_text("#rRead"))
+    await pg.evaluate("charById('aj').breaches = {weapons: 2}; $('#rSys').value = 'sensors'; rollInput({target: $('#rSys')}); $('#rSys').value = 'weapons'; rollInput({target: $('#rSys')})")
+    check("a destroyed system: the task can't be rolled, with the reason", await pg.evaluate("$('#rGo').disabled") and "fails automatically" in await pg.inner_text("#rCost"))
+    await pg.evaluate("charById('aj').breaches = {weapons: 1, sensors: 2, engines: 2}; $('#rSys').value = 'structure'; rollInput({target: $('#rSys')})")
+    check("critical damage: the ship can't assist", await pg.evaluate("$('#rGo').disabled") and "critical damage" in await pg.inner_text("#rCost"))
+    await pg.evaluate("closeDlg(); charById('aj').breaches = {}; const s = newScene('Orbit'); state.scenes.push(s); charById('aj').sceneId = s.id; switchScene(0)")
+    await pg.evaluate("openRoll(charById('pc1'))")
+    opts = await pg.evaluate("[...document.querySelectorAll('#rShip optgroup')].map(g => g.label + ':' + [...g.children].map(o => o.text).join('/')).join(' | ')")
+    check("a ship in another scene can assist, listed after the ones here", "In another scene:USS Ajax, Orbit" in opts and opts.startswith("In this scene"), opts)
+    await pg.evaluate("closeDlg(); charById('aj').breaches = {sensors: 1}; callRoll(charById('pc1'))")
+    await pg.select_option("#cAttr", "reason"); await pg.select_option("#cDept", "science"); await pg.select_option("#cShip", "aj"); await pg.dispatch_event("#cShip", "change")
+    await pg.select_option("#cSys", "sensors"); await pg.dispatch_event("#cSys", "input")
+    check("ask to roll: ships elsewhere too, and a breach counts (+1) unless unticked", "in Orbit" in await pg.evaluate("$('#cShip').innerHTML") and "Difficulty 2" in await pg.inner_text("#cPrev"))
+    await pg.uncheck("#cBrOn"); check("unticking the breach takes it off", "Difficulty 1" in await pg.inner_text("#cPrev"))
+    await pg.evaluate("closeDlg(); charById('aj').sceneId = cur().id; save(); renderRoster(); fireDlg(charById('d7'))")
+    await pg.select_option("#fT", "sh"); await pg.dispatch_event("#fT", "input")
+    sm = await pg.inner_text("#fSum")
+    check("a full-size ship attacking a small craft: +1 Difficulty", "+1 small craft target" in sm and "Difficulty 3" in sm, sm)
+    await pg.evaluate("closeDlg()")
+    # talents
+    await pg.evaluate("openRoll(charById('pc1')); $('#rAttr').value = 'control'; $('#rDept').value = 'command'; rollFill(); rollInput()")
+    tal = await pg.inner_text("#rTal")
+    check("talents: only the ones that can bear on this roll", all(k in tal for k in ["Extra Effort", "Augmented Ability", "Self-Reliant", "Acute Senses", "Pathfinder"]) and "Bold" not in tal and "Procedural" not in tal, tal)
+    check("talents: one that always applies is ticked (range +2)", "complication on 18 to 20" in await pg.inner_text("#rRead"))
+    await pg.check('#rTal [data-tk="extraeffort"]')
+    check("talents: ticking Extra Effort lowers the Difficulty", "Difficulty 0" in await pg.inner_text("#rRead"))
+    await pg.uncheck('#rTal [data-tk="extraeffort"]'); await pg.evaluate("$('#rDiff').value = 3; rollInput({target: $('#rDiff')})"); await pg.check('#rTal [data-tk="pathfinder"]'); await pg.select_option('#rTal [data-tp="pathfinder"]', "2"); await pg.dispatch_event('#rTal [data-tp="pathfinder"]', "input")
+    rd = await pg.inner_text("#rRead")
+    check("talents: a picked amount and its range cost (Difficulty 3, Pathfinder 2, Augmented Ability)", "Difficulty 1" in rd and "complication on 16 to 20" in rd, rd)
+    await pg.uncheck('#rTal [data-tk="pathfinder"]'); await pg.evaluate("$('#rDiff').value = 1; rollInput({target: $('#rDiff')})")
+    await pg.evaluate("state.momentum = 0; $('#rBuy').value = 1; rollInput({target: $('#rBuy')})")
+    tal = await pg.inner_text("#rTal")
+    check("talents: buying dice by adding Threat brings in Bold and drops Self-Reliant", "Bold" in tal and "Self-Reliant" not in tal, tal)
+    await pg.evaluate("$('#rBuy').value = 0; rollInput({target: $('#rBuy')}); $('#rDept').value = 'engineering'; rollInput({target: $('#rDept')})")
+    await pg.check('#rTal [data-tk="proceduralcompliance"]')
+    check("talents: Procedural Compliance removes a die", (await pg.inner_text("#rRead")).startswith("1 die,"), await pg.inner_text("#rRead"))
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "15"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(150)
+    out = await pg.inner_text("#rResult")
+    check("talents: automatic successes count and are named", "2 successes" in out and "2 automatic successes" in out, out)
+    check("talents: reminders come back with the result, and the log names the talents used", "Acute Senses" in out and await pg.evaluate("state.log.some(l => /Talents used: .*Procedural Compliance/.test(l.text))"))
+    check("no page errors (ships and talents)", not errs, errs[:3])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

@@ -827,5 +827,189 @@
    }
   ],
   "missionProfile": ""
+ },
+ {
+  "id": "shuttlepod",
+  "name": "Shuttlepod",
+  "group": "Small craft",
+  "page": 233,
+  "blurb": "Tiny sublight craft for a few people or a little cargo over short hops. Unarmed, no transporter, no warp.",
+  "traits": [
+   "Shuttlepod",
+   "Sublight",
+   "Small Craft",
+   "Unarmed"
+  ],
+  "scale": 1,
+  "systems": {
+   "communications": 3,
+   "computers": 2,
+   "engines": 3,
+   "sensors": 3,
+   "structure": 3,
+   "weapons": 0
+  },
+  "departments": {
+   "command": 0,
+   "conn": 1,
+   "engineering": 1,
+   "medicine": 0,
+   "science": 1,
+   "security": 0
+  },
+  "resistance": 0,
+  "shields": 4,
+  "crewQuality": "",
+  "crewAttribute": 0,
+  "crewDepartment": 0,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [],
+  "special": [
+   {
+    "name": "Small craft",
+    "text": "0 Resistance and no Crew Support. Its small power plant powers actions only through Reroute Power. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
+   },
+   {
+    "name": "Rugged Design",
+    "text": "See page 225."
+   },
+   {
+    "name": "Crew",
+    "text": "1 or 2, plus 2 passengers."
+   }
+  ],
+  "missionProfile": ""
+ },
+ {
+  "id": "shuttlecraft",
+  "name": "Shuttlecraft",
+  "group": "Small craft",
+  "page": 233,
+  "blurb": "Small craft for groups or modest cargo, in-system or a short way between stars. Low warp.",
+  "traits": [
+   "Shuttlecraft",
+   "Short-Range",
+   "Small Craft",
+   "Unarmed"
+  ],
+  "scale": 1,
+  "systems": {
+   "communications": 5,
+   "computers": 5,
+   "engines": 5,
+   "sensors": 4,
+   "structure": 5,
+   "weapons": 0
+  },
+  "departments": {
+   "command": 0,
+   "conn": 1,
+   "engineering": 1,
+   "medicine": 0,
+   "science": 1,
+   "security": 0
+  },
+  "resistance": 0,
+  "shields": 6,
+  "crewQuality": "",
+  "crewAttribute": 0,
+  "crewDepartment": 0,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [],
+  "special": [
+   {
+    "name": "Small craft",
+    "text": "0 Resistance and no Crew Support. Its small power plant powers actions only through Reroute Power. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
+   },
+   {
+    "name": "Rugged Design",
+    "text": "See page 225."
+   },
+   {
+    "name": "Crew",
+    "text": "1 or 2, plus up to 6 passengers depending on the type."
+   },
+   {
+    "name": "Armed option",
+    "text": "A Phaser Bank (Energy, Medium, Damage 2, Versatile 2) removes Unarmed. Escalation cost 1. The book gives no Weapons rating for it, so set one in the ship editor if it fires."
+   },
+   {
+    "name": "Transporter option",
+    "text": "Some carry an escape transporter. Opportunity cost 1."
+   }
+  ],
+  "missionProfile": ""
+ },
+ {
+  "id": "runabout",
+  "name": "Runabout",
+  "group": "Small craft",
+  "page": 234,
+  "blurb": "Danube-class style light starship for independent missions: sustained warp, a small transporter and replicator.",
+  "traits": [
+   "Light Starship",
+   "Small Craft"
+  ],
+  "scale": 2,
+  "systems": {
+   "communications": 9,
+   "computers": 8,
+   "engines": 7,
+   "sensors": 7,
+   "structure": 7,
+   "weapons": 7
+  },
+  "departments": {
+   "command": 0,
+   "conn": 2,
+   "engineering": 1,
+   "medicine": 0,
+   "science": 0,
+   "security": 1
+  },
+  "resistance": 0,
+  "shields": 10,
+  "crewQuality": "",
+  "crewAttribute": 0,
+  "crewDepartment": 0,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Phaser Banks",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 4,
+    "qualities": "Versatile 2"
+   },
+   {
+    "name": "Micro-Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 3,
+    "qualities": "High Yield"
+   }
+  ],
+  "special": [
+   {
+    "name": "Small craft",
+    "text": "0 Resistance and no Crew Support. Its small power plant powers actions only through Reroute Power. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
+   },
+   {
+    "name": "Rugged Design",
+    "text": "See page 225."
+   },
+   {
+    "name": "Crew",
+    "text": "1 to 4."
+   },
+   {
+    "name": "Modules",
+    "text": "One module, fitted at a starbase, a surface facility or a ship with Extensive Shuttlebays. Opportunity cost 1 each: cargo, combat (+1 weapon damage and +2 Shields, escalation cost 1), long duration quarters for 4, passengers (10, or 40 for 2 hours in an emergency), or sensors (+1 Computers and Sensors and the High-Resolution Sensors talent). See page 234."
+   }
+  ],
+  "missionProfile": ""
  }
 ]

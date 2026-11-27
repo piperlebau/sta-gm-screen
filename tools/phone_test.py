@@ -1,6 +1,6 @@
 """Phone checks: the player page with a GM page over the table server (some from the page file). Run after build.py;
 must print PHONE OK. Run one part: python3 tools/phone_test.py incoming. Regrouped 2026-11-25 from the feature, batch2,
-playtest and engine suites. Uses the server ports of the suites it came from (8821, 8831, 8841-8844, 8851)."""
+playtest and engine suites. Uses the server ports of the suites it came from (8821, 8831, 8841-8846, 8851)."""
 import asyncio, base64, json, json as _json, os, pathlib, subprocess, sys, time
 from playwright.async_api import async_playwright
 from testkit import ROOT, until, check, fails, finish, shut, fresh, add_pc, gm_and_player, Server, PC, NPC, launch, settle, close_all
@@ -492,11 +492,40 @@ async def practice(b):
         await gm.evaluate("endPractice()"); await settle(600)
         check("no page errors (practice)", not errs, errs[:2])
 
+async def talents(b):
+    """Talent reminders on the phone: ticking one changes the numbers; a talent's re-roll needs no Determination and the GM sees it."""
+    with Server(8846 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm = await (await b.new_context(viewport={"width": 1280, "height": 670})).new_page(); gm.set_default_timeout(8000)
+        errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
+        await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
+        if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
+        await gm.evaluate(PC, {"special": [{"name": "Extra Effort", "text": "x"}, {"name": "Bold (Security)", "text": "x"}, {"name": "Acute Senses", "text": "x"}]})
+        await gm.evaluate("state.momentum = 0; state.threat = 0; save()"); await settle(600)
+        ph = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); ph.set_default_timeout(8000)
+        ph.on("pageerror", lambda e: errs.append("PL " + str(e)))
+        await ph.goto("http://" + srv.ip + ":" + srv.port + "/"); await ph.wait_for_timeout(1000); await ph.click("[data-me]"); await settle(500)
+        await ph.click('#rollBtn'); await ph.click('[data-pickfor="rAttr"] [data-pk="control"]'); await ph.click('[data-pickfor="rDept"] [data-pk="security"]')
+        tal = await ph.inner_text("#rTal")
+        check("phone: the player's talents that fit are listed", "Extra Effort" in tal and "Acute Senses" in tal and "Bold" not in tal, tal)
+        await ph.check('#rTal [data-tk="extraeffort"]')
+        check("phone: ticking Extra Effort lowers the Difficulty", "Difficulty 0" in await ph.inner_text("#rRead"), await ph.inner_text("#rRead"))
+        await ph.uncheck('#rTal [data-tk="extraeffort"]')
+        await ph.click('[data-nudge="1"][data-for="rBuy"]')
+        check("phone: buying a die by adding Threat brings in Bold", "Bold (Security)" in await ph.inner_text("#rTal"))
+        await ph.click("#rGo"); await ph.wait_for_timeout(300); await settle(500)
+        check("phone: the bought die added 1 Threat at the GM", await gm.evaluate("state.threat") == 1)
+        await ph.click('#rResult [data-r="talre"]'); await ph.click('#rResult [data-pick="1"]'); await ph.click('#rResult [data-pick="0"]')
+        check("phone: Bold re-rolls one die only", await ph.evaluate("roll.picked.length") == 1)
+        await ph.click('#rResult [data-r="redo"]'); await settle(600)
+        check("phone: no Determination spent, and the GM's log names the talent", await gm.evaluate("state.chars.find(c => c.id === 'pc1').det") == 1 and await gm.evaluate("state.log.some(l => /used Bold \\(Security\\) and re-rolled/.test(l.text))"))
+        check("phone: the talent's re-roll is used up for this roll", await ph.locator('#rResult [data-r="talre"]', has_text='Bold').count() == 0 and await ph.locator('#rResult [data-r="talre"]', has_text='Acute').count() == 1)
+        check("no page errors (phone talents)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

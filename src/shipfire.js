@@ -99,7 +99,10 @@ function fireNow() {
     rftl = salvo && hasTalent(c, "Rapid-Fire Torpedo Launcher"),
     pds = !!T && torp && hasTalent(T, "Point Defense System") && !((T.breaches || {}).weapons > 0),
     asm = !!T && hasTalent(T, "Adaptive Shield Modulator");
-  const mods = (cumb ? 1 : 0) + ($("#fEva").checked ? 1 : 0) + (pds ? 1 : 0),
+  // a full-size ship attacking a small craft: +1 Difficulty (Core p. 233)
+  const sc = !!T && isSmallCraft(T) && !isSmallCraft(c),
+    bw = sysDamage(c, ram ? "engines" : "weapons");
+  const mods = (cumb ? 1 : 0) + ($("#fEva").checked ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0),
     base = opp ? Math.max(0, num("fOS", 1)) : torp ? 3 : 2;
   return {
     c,
@@ -115,6 +118,8 @@ function fireNow() {
     diff: base + mods,
     base,
     mods,
+    sc,
+    bw,
     dmg: (+w.damage || 0) + (salvo ? 1 : 0) + (!ram && $("#fCal").checked ? 1 : 0) + (rftl ? 1 : 0) + (hiew && $("#fHiew").checked ? 2 : 0),
     fts,
     hiew,
@@ -187,12 +192,14 @@ function fireInput() {
         (f.cumb ? ", +1 Cumbersome" : "") +
         ($("#fEva").checked ? ", +1 Evasive Action" : "") +
         (f.pds ? ", +1 Point Defense" : "") +
+        (f.sc ? ", +1 small craft target" : "") +
         ")"
       : " (" +
         (f.ram ? "ram 2" : f.torp ? "torpedo 3" : "energy weapon 2") +
         (f.cumb ? ", +1 Cumbersome" : "") +
         ($("#fEva").checked ? ", +1 Evasive Action" : "") +
         (f.pds ? ", +1 Point Defense" : "") +
+        (f.sc ? ", +1 small craft target" : "") +
         ")") +
     ". Damage " +
     f.dmg +
@@ -216,12 +223,19 @@ function fireInput() {
     (f.pds ? " " + f.T.name + "'s Point Defense System gives it Cover against torpedoes." : "") +
     (f.asm && $("#fMod").checked ? " " + f.T.name + "'s Adaptive Shield Modulator makes it +3 Resistance." : "");
   const warn = [],
-    br = (f.c.breaches || {}).weapons || 0;
+    bs = f.ram ? "Engines" : "Weapons";
   if (f.npc && list(f.c.conds).includes("brace")) warn.push("Braced: its next turn has no major action, so it can't fire on that turn.");
   if (f.npc && (f.c.turns || 0) >= f.c.scale) warn.push("It has used all " + f.c.scale + " of its turns this round.");
-  if (br >= Math.ceil(f.c.scale / 2)) warn.push("Weapons is destroyed: tasks it assists fail.");
-  if (totalBreaches(f.c) > f.c.scale) warn.push(f.c.name + " has critical damage and can take no actions.");
+  if (f.bw.critical) warn.push(f.c.name + " has critical damage and can take no actions.");
+  else if (f.bw.destroyed) warn.push(bs + " is destroyed: tasks it assists fail.");
+  else if (f.bw.n) warn.push(bs + " has " + (f.bw.n === 1 ? "a breach" : f.bw.n + " breaches") + ": the roll counts +" + f.bw.n + " Difficulty unless you set it to no effect there.");
   if (f.T && f.w.range === "Close") warn.push("Close range only: the target must be in the same zone.");
+  if (f.opp && f.T) {
+    const ds = $("#fOK").value === "evasive" ? "structure" : "weapons",
+      dd = sysDamage(f.T, ds);
+    if (dd.critical || dd.destroyed)
+      warn.push(f.T.name + (dd.critical ? " has critical damage, so it can't oppose: use no opposed roll." : "'s " + cap(ds) + " is destroyed, so that defence fails."));
+  }
   if (f.ram && !f.npc && !f.c.reserve) warn.push("Reserve Power is used up, and ramming needs it.");
   $("#fWarn").textContent = warn.join(" ");
 }
@@ -318,6 +332,7 @@ onDlg("f", async b => {
     const P = $("#fBy") ? charById($("#fBy").value) : null;
     if (!P) return;
     if (f.ram && !f.c.reserve) return ($("#fWarn").textContent = "Reserve Power is used up, and ramming needs it (Core p. 302).");
+    if (f.bw.critical || f.bw.destroyed) return;
     const sid = uid(),
       sh = Object.assign(shotOf(f), {sid, charId: P.id, by: P.name});
     b.disabled = true;
@@ -327,7 +342,7 @@ onDlg("f", async b => {
       kind: "call",
       attr: f.ram ? "daring" : "control",
       dept: sdept,
-      diff: f.diff,
+      diff: Math.min(9, f.diff + f.bw.n),
       focus: "",
       what: f.ram ? "Ram " + f.T.name : "Fire " + f.w.name + " at " + f.T.name,
       assist: {
