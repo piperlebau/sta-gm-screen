@@ -273,7 +273,8 @@ function devWriteLog(c) {
   c.challenged = list(c.challenged).filter(v => list(c.values).includes(v));
   c.plog = list(c.plog).concat(e);
   d.entry = e.id;
-  d.used = uses.length > 0;
+  // the adjustment needs a value used (p. 167): Directives aren't values
+  d.used = uses.some(u => !u.v.startsWith("Directive: "));
   if (d.notes) delete d.notes[c.id];
   save();
   d.step = d.used || e.ms ? "change" : "rep";
@@ -421,7 +422,7 @@ function devSpendList(c, opts, pool, kind) {
       return html`<div class="devOpt"><label for="dvAw-${o.k}">${o.n}</label><div class="addRow"><select id="dvAw-${o.k}">${list2.map(a => html`<option value="${a.n}">${a.n} (${String(a.cost)}): ${o.k === "award" ? a.cond : a.ben}</option>`)}</select><button type="button" class="btn" data-dv="spend" data-what="${o.k}">${o.k === "award" ? "Award it" : "Strip it"}</button></div></div>`;
     }
     if (o.k === "favor" || o.k === "antipathy")
-      return html`<div class="devOpt"><label for="dvCost-${o.k}">${o.n}. ${o.s}</label><div class="addRow"><input id="dvCost-${o.k}" type="number" min="1" max="5" value="1" style="width:70px" aria-label="Cost"><input id="dvTxt-${o.k}" type="text" maxlength="60" placeholder="Who"><button type="button" class="btn" data-dv="spend" data-what="${o.k}">Take it</button></div></div>`;
+      return html`<div class="devOpt"><label for="dvCost-${o.k}">${o.n}. ${o.s}</label><div class="addRow"><input id="dvCost-${o.k}" type="number" min="1" max="${o.k === "antipathy" ? "3" : "5"}" value="1" style="width:70px" aria-label="Cost"><input id="dvTxt-${o.k}" type="text" maxlength="60" placeholder="Who"><button type="button" class="btn" data-dv="spend" data-what="${o.k}">Take it</button></div></div>`;
     if (o.k === "commend" || o.k === "shame") {
       if (o.k === "commend" && !others.length) return "";
       return html`<div class="devOpt"><span>${o.n} (${String(cost)}). ${o.s}</span>${
@@ -471,7 +472,8 @@ function devSpend(c, what, costAttr) {
     if (!award) return;
     cost = award.cost;
   } else if (what === "favor" || what === "antipathy") {
-    cost = clamp(num("dvCost-" + what, 1), 1, 5);
+    // a favor costs up to 5 Acclaim (p. 172), an antipathy up to 3 Reprimands (p. 175)
+    cost = clamp(num("dvCost-" + what, 1), 1, what === "antipathy" ? 3 : 5);
     if (!who) return msg("Say who.");
   } else if (what === "rep") cost = acc ? rep + 1 : rep;
   else if (what === "status" && !trait) return msg("Write the trait.");

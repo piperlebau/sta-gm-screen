@@ -1388,13 +1388,13 @@ async def develop(b):
     await pg.fill("#dvDice", "20"); await pg.click('[data-dv="typed"]')
     got = await pg.evaluate("[dlg.dev.rep.t.ok, dlg.dev.rep.t.reprimands, charById('sci').reprimands, $('[data-dv=\"next\"]').disabled].join()")
     check("a fail: 2 short + 1 complication = 3 Reprimands; Next waits for one option", got == "false,3,3,true", got)
-    await pg.fill("#dvTxt-antipathy", "Dr. Vex"); await pg.click('[data-dv="spend"][data-what="antipathy"]')
-    check("one option bought: 2 Reprimands left over", await pg.evaluate("[charById('sci').reprimands, $('[data-dv=\"next\"]').disabled].join()") == "2,false")
+    await pg.fill("#dvTxt-antipathy", "Dr. Vex"); await pg.fill("#dvCost-antipathy", "5"); await pg.click('[data-dv="spend"][data-what="antipathy"]')
+    check("one option bought; an antipathy costs at most 3 (p. 175): none left over", await pg.evaluate("[charById('sci').reprimands, $('[data-dv=\"next\"]').disabled].join()") == "0,false")
     await pg.click('[data-dv="next"]'); await settle(300)
     check("the walk ends at the session dialog, which Escape closes", await pg.evaluate("[$('#dlgTitle').textContent, !!dlg.keep, !!dlg.onClose].join()") == "Session over,false,false")
     check("the log names who was done", await pg.evaluate("state.log.some(l => /Personal logs and Reputation done for Captain Ro, T'Pel/.test(l.text))"))
     sv = await pg.evaluate("String(sheetViewHtml(charById('sci')))")
-    check("the sheet shows Reputation, Reprimands and the personal log", all(t in sv for t in ["Reputation", "Reprimands", "Personal log", "Milestone: called back to First contact"]), sv[-400:])
+    check("the sheet shows Reputation and the personal log; no Reprimands line at 0", all(t in sv for t in ["Reputation", "Personal log", "Milestone: called back to First contact"]) and "Reprimands" not in sv, sv[-400:])
     check("the sheet shows an award's benefit", "Daring" in await pg.evaluate("String(sheetViewHtml(charById('co')))"))
     # an arc: calling back to a milestone that called back to the first use
     await pg.evaluate("""() => { const c = charById('co'); c.plog = [{id: 'a', title: 'A', uses: [{v: 'Curiosity', how: '+'}]}, {id: 'b', title: 'B', ms: 'a', cbv: 'Curiosity', uses: [{v: 'Curiosity', how: '+'}]}];
@@ -1431,6 +1431,11 @@ async def develop(b):
     await pg.evaluate("charById('sci').vuses = [{id: 'y', v: 'Logic', how: '+'}]; endMissionDlg(); $('#emDev').checked = false")
     await pg.click('[data-endx="mission"]'); await settle(300)
     check("without the walk: straight to the session dialog, notes cleared", await pg.evaluate("[$('#dlgTitle').textContent, charById('sci').vuses.length].join()") == "Session over,0")
+    # only a Directive used: no adjustment, it needs a value (p. 167)
+    await pg.evaluate("charById('co').vuses = [{id: 'z', v: 'Directive: Prime Directive', how: '+'}]; charById('co').cb = null; charById('sci').vuses = []; charById('sci').cb = null; devStart({})")
+    await pg.select_option("#dvCo", "co"); await pg.click('[data-dv="begin"]'); await pg.click('[data-dv="log"]')
+    check("a Directive alone doesn't unlock the adjustment: straight to Reputation", await pg.evaluate("$('#dlgTitle').textContent") == "Captain Ro: Reputation")
+    await pg.click("#dlgCancel"); await settle(300)
     check("no page errors (develop)", not errs, errs[:3])
 
 async def main():

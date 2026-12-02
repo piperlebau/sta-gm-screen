@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-01 Core Rulebook coverage check; two fixes in the end-of-mission walk (Claude Opus 5.5)
+- docs/core-coverage.md: every rule in Core chapters 4 to 9 and 11 (1,157 rows) marked Automated (435), Tracked (85), Reminder (83), Reference (447), Missing (37), Differs (20) or Not app material (50), with where it lives in the app. Seven Sonnet checkers, one page range each, writing as they went; the lead spot-checked 20 findings against the book and the code (17 confirmed, 1 overstated, 2 settled the other way). A prioritized list on top: 8 small fixes, 10 rules often met at the table, 5 bigger pieces, 4 rulings for the owner.
+- Fixed (found by the check, in this week's code): a Directive used in the adventure no longer unlocks the adjustment; only values do (p. 167). Antipathy costs at most 3 Reprimands (p. 175); a favor still up to 5 Acclaim (p. 172).
+- Tests: gm_test part develop checks both. Changed test: the antipathy check now types a cost of 5 and expects 3 charged, so the sheet's Reprimands line is gone at 0 (the check says so).
+
 ## 2026-12-01 The player reference: rules, guides and the character away from the table (Claude Opus 5.5)
 - New page, dist/reference.html (src/reference.js), published as its own artifact for players to read anywhere with internet: no table server, nothing from the GM.
   - Rules: the same player entries as the phone (Core sections up to p. 314, with On your turn).

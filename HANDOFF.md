@@ -46,6 +46,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 |---|---|
 | `src/template.html` | HTML, CSS, and core script (sections, search, detail drawer). `/*DATA*/[]` and `/*APP*/` are filled by the build. GM-only markup sits between `<!--SIDE-->`, `<!--BAR-->`, `<!--SCENE-->` markers; build.py cuts or replaces those for the player page, so keep them. Roster and notes render twice (right column and scene section, `#roster`/`#roster2`); tests target `#roster2`. |
 | `src/common.js` | Shared by all three pages, loaded first: ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, num, field, packCode and unpackCode (share codes), the `html` / `raw` helpers for safe screen markup (rule 7), and `onDlg` / `onDrawer` for dialog and drawer buttons (rule 8). Each page brings its own `$` and `esc` |
+| `docs/core-coverage.md` | The Core Rulebook coverage check (2026-12-01): what the app does with each rule, the priorities, and the brief the checkers used (docs/core-coverage-brief.md). Re-run a range with that brief after big changes |
 | `src/rules.js` | Shared by all three pages, no DOM or page state: dice (scoreDie, rollTally), ships (shipHit is the one place a hit is resolved; pass a die function to test it), weapon tables, buildWeapon and refitWeapon, quality helpers, spendTotals, campaign checks (campSpeciesOk, campEventStatus and so on). Tested by tools/rules_test.js |
 | `src/sheetdata.js` | The step-by-step sheets' text (SHEETS), shared by the GM page (sheets.js: buttons, pinning, practice) and the player reference |
 | `src/sheetfrom.js` | cleanSheet, talentSpecial and WEAPONS: a builder character made ready for the sheets. GM page and player reference |
@@ -164,6 +165,8 @@ Done and recorded in CHANGELOG.md, no longer listed here: the redesign and fresh
 The owner's table: the Enterprise-D (Galaxy class) in 2364, running "The Celestial Algorithm" (Quickstart Guide). Players are a Saurian, a Klingon, a Vulcan and an android. Prep doc: "The Celestial Algorithm on the Enterprise-D: GM prep" (a Docs artifact).
 
 ### To do for feature completion (one list, 2026-12-01)
+**Start with docs/core-coverage.md** (the Core Rulebook check, 2026-12-01: 1,157 rules, each marked Automated, Tracked, Reminder, Reference, Missing or Differs). Its "Priorities" section is the to-do list for rules: wrong today (8 small fixes), rules met often at the table (10), bigger pieces to decide (5), and rulings for the owner (4). The items below are the ones that check didn't produce. Item 8 here is priority 12 there.
+
 Features to build (none touch the table server unless noted):
 1. **Our ship on the player reference.** Players can look up their ship's class, but not the crew's ship as the GM screen tracks it (mission profile, talents, damage). Needs a ship code exported from the GM screen, read by the reference page like the character code. About an hour. Asked for 2026-12-01.
 2. **A call back from the phone.** The book says the player decides (p. 167); today the GM does it from the value dialog. Touches player.js.
