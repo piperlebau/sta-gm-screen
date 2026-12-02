@@ -501,6 +501,134 @@ function frameShip(SF, ch) {
   };
 }
 
+// ---- character development (Core pp. 166 to 175). Main characters only.
+// Reputation starts at 3 (p. 169). The Reputation roll (p. 171): target 7 + Reputation, Difficulty = negative influences,
+// one d20 per positive influence (no limit); a die at or under Reputation scores 2. Complications: 20, widened by 1 for
+// each Reprimand left over from earlier adventures, up to 15 to 20 (p. 172). A pass gives 1 Acclaim per success over the
+// Difficulty; a fail gives 1 Reprimand per success short, plus 1 per complication.
+const repOf = c => (c && Number.isFinite(+c.rep) && c.rep !== "" && c.rep != null ? clamp(+c.rep, 0, 5) : 3);
+const repRange = left => Math.min(6, Math.max(0, +left || 0) + 1);
+function repTally(o) {
+  const rep = clamp(+o.rep || 0, 0, 5),
+    t = 7 + rep,
+    r = repRange(o.left),
+    dice = list(o.dice),
+    succ = dice.reduce((a, v) => a + (v <= rep ? 2 : v <= t ? 1 : 0), 0),
+    comps = dice.filter(v => v >= 21 - r).length,
+    ok = succ >= (o.diff || 0);
+  return {succ, comps, ok, target: t, range: r, acclaim: ok ? succ - (o.diff || 0) : 0, reprimands: ok ? 0 : (o.diff || 0) - succ + comps};
+}
+// a character arc needs 3 adventures, and 1 more for each arc already completed (p. 169)
+const arcNeed = done => 3 + (+done || 0);
+// the chain of log entries behind a call back: the entry called back to, then the one it called back to, and so on,
+// while they share the value. Returns how many adventures the arc would hold, counting this one.
+function arcLength(log, backId, v) {
+  let n = 1,
+    e = list(log).find(x => x.id === backId);
+  const seen = new Set();
+  while (e && !seen.has(e.id)) {
+    seen.add(e.id);
+    n++;
+    if (!e.ms || e.cbv !== v) break;
+    e = list(log).find(x => x.id === e.ms);
+  }
+  return n;
+}
+// the log entries a value can call back to: unused entries where it was used, or where it was written as a rewrite (p. 167)
+const callBackable = (c, v) => list(c && c.plog).filter(e => !e.called && (list(e.uses).some(u => u.v === v) || list(e.rewrote).some(r => r.to === v)));
+// a development change (pp. 167 and 169). mode: "adjust" (any value used), "milestone", "arc". ch = {what, up, down, old,
+// text, sup}. Checks it against the book's limits and applies it; returns {ok, why, text}. ship: the crew's ship; sup: the
+// supporting character, for "support".
+function devChange(c, ch, mode, ship, sup) {
+  const A = c.attributes || (c.attributes = {}),
+    D = c.departments || (c.departments = {}),
+    up = ch.up,
+    down = ch.down,
+    no = why => ({ok: false, why}),
+    ms = (c.msUp = c.msUp || {attr: {}, dept: {}});
+  const swap = (o, lo, hi, name) => {
+    if (!up || !down || up === down) return no("Pick two different " + name + ".");
+    if ((o[up] || 0) + 1 > hi) return no(cap(up) + " can't go above " + hi + ".");
+    if ((o[down] || 0) - 1 < lo) return no(cap(down) + " can't go below " + lo + ".");
+    o[up] = (o[up] || 0) + 1;
+    o[down] = (o[down] || 0) - 1;
+    return {ok: true, text: cap(up) + " +1, " + cap(down) + " -1"};
+  };
+  const raise = (o, hi, once, name) => {
+    if (!up) return no("Pick the " + name + ".");
+    if ((o[up] || 0) + 1 > hi) return no(cap(up) + " can't go above " + hi + ".");
+    if (once && once[up]) return no(cap(up) + " was already raised by a milestone.");
+    o[up] = (o[up] || 0) + 1;
+    if (once) once[up] = 1;
+    return {ok: true, text: cap(up) + " +1"};
+  };
+  const swapItem = (arr, label) => {
+    const t = String(ch.text || "").trim().slice(0, 80);
+    if (!ch.old || !t) return no("Pick the " + label + " to replace, and write the new one.");
+    const i = arr.findIndex(x => (x && x.name ? x.name : x) === ch.old);
+    if (i < 0) return no("That " + label + " isn't on the sheet.");
+    arr[i] = arr[i] && arr[i].name ? {name: t, text: ""} : t;
+    return {ok: true, text: ch.old + " became " + t};
+  };
+  const addItem = (arr, label, max) => {
+    const t = String(ch.text || "").trim().slice(0, 80);
+    if (!t) return no("Write the new " + label + ".");
+    if (max && arr.length >= max) return no("No more than " + max + " " + label + "s.");
+    arr.push(label === "talent" ? {name: t, text: ""} : t);
+    return {ok: true, text: "new " + label + ": " + t};
+  };
+  const w = ch.what;
+  if (w === "support") {
+    if (!sup) return no("Pick the supporting character.");
+    const sub = Object.assign({}, ch.sub || {}, {what: (ch.sub || {}).what});
+    if (mode === "adjust") {
+      const r = devChange(sup, sub, "adjust");
+      return r.ok ? {ok: true, text: sup.name + ": " + r.text} : r;
+    }
+    // a milestone: +1 to an attribute or department, or one more focus (up to 6) or talent (up to 4)
+    const S = sub.what,
+      r =
+        S === "attr"
+          ? raise(sup.attributes || (sup.attributes = {}), 12, null, "attribute")
+          : S === "dept"
+            ? raise(sup.departments || (sup.departments = {}), 5, null, "department")
+            : S === "focus"
+              ? addItem(sup.focuses || (sup.focuses = []), "focus", 6)
+              : S === "talent"
+                ? addItem(sup.special || (sup.special = []), "talent", 4)
+                : no("Pick what improves.");
+    return r.ok ? {ok: true, text: sup.name + ": " + r.text} : r;
+  }
+  if (mode === "adjust") {
+    if (w === "attr") return swap(A, 7, 11, "attributes");
+    if (w === "dept") return swap(D, 1, 4, "departments");
+    if (w === "focus") return swapItem(c.focuses || (c.focuses = []), "focus");
+    if (w === "talent") return swapItem(c.special || (c.special = []), "talent");
+    return no("Pick an adjustment.");
+  }
+  if (mode === "milestone") {
+    if (w === "attr") return raise(A, 11, ms.attr, "attribute");
+    if (w === "dept") return raise(D, 4, ms.dept, "department");
+    if (w === "focus") return addItem(c.focuses || (c.focuses = []), "focus");
+    if (w === "talent") return addItem(c.special || (c.special = []), "talent");
+    if (!ship) return no("There is no crew ship to change.");
+    if (w === "shipsys") return swap(ship.systems || (ship.systems = {}), 6, 11, "systems");
+    if (w === "shipdept") return swap(ship.departments || (ship.departments = {}), 1, 4, "departments");
+    if (w === "shiptal") return swapItem(ship.special || (ship.special = []), "talent");
+    return no("Pick a change.");
+  }
+  // a character arc (p. 169)
+  if (w === "attr") return raise(A, 12, null, "attribute");
+  if (w === "dept") return raise(D, 5, null, "department");
+  if (w === "value") return addItem(c.values || (c.values = []), "value");
+  if (!ship) return no("There is no crew ship to change.");
+  ship.arcUp = ship.arcUp || {sys: {}, dept: {}};
+  if (w === "shipsys") return raise(ship.systems || (ship.systems = {}), 99, ship.arcUp.sys, "system");
+  if (w === "shipdept") return raise(ship.departments || (ship.departments = {}), 5, ship.arcUp.dept, "department");
+  if (w === "shiptal") return addItem(ship.special || (ship.special = []), "talent");
+  return no("Pick a change.");
+}
+
 // ---- values: a challenged value is crossed out and can't be used until it is rewritten at the end of the mission (Core p. 263)
 const isChallenged = (c, v) => list(c && c.challenged).includes(v);
 const usableValues = c => list(c && c.values).filter(v => !isChallenged(c, v));
