@@ -164,6 +164,14 @@ Done and recorded in CHANGELOG.md, no longer listed here: the redesign and fresh
 
 The owner's table: the Enterprise-D (Galaxy class) in 2364, running "The Celestial Algorithm" (Quickstart Guide). Players are a Saurian, a Klingon, a Vulcan and an android. Prep doc: "The Celestial Algorithm on the Enterprise-D: GM prep" (a Docs artifact).
 
+### Order of work (agreed with the owner 2026-12-01)
+The owner's standard: everything built for the Core rules rests on the official rules with no mistakes, and every own-words summary is as accurate as the rule it restates (no dropped condition, number or exception). Where the book is unclear or contradicts itself, read the whole passage and the pages it points to, then bring her both readings.
+1. Before her first session (about 2026-12-03): her trial run; her Glancing Impact ruling (pending); Phase 1 of the accuracy check (read-only; text fixes may ship).
+2. After the session: fix what it turns up.
+3. Accuracy check phases 2 to 4, each followed by that area's fixes from the list below. Phase 2: the rules code. Phase 3: talents, species, builder, development. Phase 4: NPCs, ships, creatures, spaceframes and species numbers, and homemade NPCs against the NPC rules (this replaces the paused data audit, item 10). Method: docs/accuracy-brief.md; results in docs/accuracy-*.md.
+4. New features once the rules under them are checked (items 1 to 6 below).
+5. The owner's call, any time: the undecided features and the "bigger pieces" in docs/core-coverage.md.
+
 ### To do for feature completion (one list, 2026-12-01)
 **Start with docs/core-coverage.md** (the Core Rulebook check, 2026-12-01: 1,157 rules, each marked Automated, Tracked, Reminder, Reference, Missing or Differs). Its "Priorities" section is the to-do list for rules: wrong today (8 small fixes), rules met often at the table (10), bigger pieces to decide (5), and rulings for the owner (4). The items below are the ones that check didn't produce. Item 8 here is priority 12 there.
 
