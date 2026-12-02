@@ -3,6 +3,10 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-01 Challenged values stay crossed out until rewritten (Claude Opus 5.5)
+- End the mission no longer un-crosses challenged values. A value stays crossed out until it is rewritten (Core p. 167): in the personal log, through Edit my character on the phone, or in the GM's edit. The tick now asks players to rewrite and tells them it stays crossed out until they do. The owner's ruling: everything in line with the books.
+- Changed test: end_scene E6 expected the value freed; it now expects it still crossed out.
+
 ## 2026-12-02 Character development: personal logs, milestones and arcs, Reputation (Claude Opus 5.5)
 - In play: every use of a value or Directive is noted on the character as it happens (spend +, comply -, challenge !), from the GM's value dialog and from phones. Undoing a phone's challenge or comply also removes its note.
 - The call back (Core p. 167): the value dialog offers the earlier log entries where the chosen value was used (or written as a rewrite). Calling back gives +1 Determination (still up to 3), marks the entry used, and earns a milestone at the end of the adventure. Once an adventure; values only, not Directives. Phones can't call back yet: the GM does it from the value dialog.

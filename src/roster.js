@@ -959,7 +959,7 @@ function endMissionDlg() {
     html`<p>Tick what to do now. Each can be changed later on the cards and pools.</p>
       ${box("emDet", true, html`Determination back to 1 for every player character (each mission starts with 1)`)}
       ${box("emMom", true, html`Momentum to 0 (a mission starts with none); it is ${raw(state.momentum)} now`)}
-      ${chal.length ? box("emChal", true, html`Challenged values can be rewritten: ${chal.map(c => c.name).join(", ")}`) : ""}
+      ${chal.length ? box("emChal", true, html`Ask players to rewrite their challenged values: ${chal.map(c => c.name).join(", ")}. They stay crossed out until rewritten`) : ""}
       ${pcs.length ? box("emThr", false, html`Set Threat to ${raw(thr)} for the next mission (2 for each player character); it is ${raw(state.threat)} now`) : ""}
       ${mains().length ? box("emDev", true, html`Personal logs and Reputation, one main character at a time`) : ""}
       ${hurt.length ? html`<p class="alert">Still injured: ${hurt.map(c => c.name).join(", ")}. Decide with the players what treatment happened between missions.</p>` : ""}
@@ -971,7 +971,7 @@ onDlg("endx", b => {
   const pcs = state.chars.filter(c => c.kind === "pc"),
     did = [],
     on = id => $("#" + id) && $("#" + id).checked,
-    // the challenged values, copied before they're cleared: the personal log offers to rewrite them (develop.js)
+    // the challenged values: the personal log offers to rewrite them (develop.js)
     chalCopy = Object.fromEntries(pcs.map(c => [c.id, list(c.challenged).slice()])),
     dev = on("emDev");
   if (on("emDet")) {
@@ -982,11 +982,11 @@ onDlg("endx", b => {
     state.momentum = 0;
     did.push("Momentum 0");
   }
+  // a challenged value stays crossed out until it is rewritten (Core p. 167): the personal log, Edit my character or the
+  // GM's edit clears it, by changing the value
   if (on("emChal")) {
-    const names = pcs.filter(c => list(c.challenged).length).map(c => c.name);
-    pcs.forEach(c => (c.challenged = []));
-    pcs.filter(c => names.includes(c.name)).forEach(c => notifyChar(c, "The mission is over: rewrite your challenged value. Tap Edit my character to change it."));
-    did.push("challenged values ready to rewrite");
+    pcs.filter(c => list(c.challenged).length).forEach(c => notifyChar(c, "The mission is over: rewrite your challenged value. Tap Edit my character to change it. It stays crossed out until you do."));
+    did.push("players asked to rewrite challenged values");
   }
   if (on("emThr")) {
     state.threat = startingThreat(pcs.length);

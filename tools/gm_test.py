@@ -765,7 +765,7 @@ async def engine(b):
     await pg.uncheck("#emDev")  # personal logs and Reputation: tested in the part "develop"
     await pg.click('[data-endx="mission"]'); await pg.wait_for_timeout(100)
     got = await pg.evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); return [c.det, c.challenged.length, state.momentum, state.threat]; })()")
-    check("E6 Determination 1, values freed, Momentum 0, Threat kept", got == [1, 0, 0, 7], got)
+    check("E6 Determination 1, the challenged value still crossed out until rewritten (p. 167), Momentum 0, Threat kept", got == [1, 1, 0, 7], got)
     check("E6 then the session-over sheet with backup", "Session over" in await pg.inner_text("#dlg") and "Mission ended" in await pg.evaluate("state.log.map(x => x.text).join(' ')"))
     await pg.click("#dlgCancel")
     check("no page errors (engine, GM)", not errs, errs[:2])
@@ -1345,7 +1345,7 @@ async def develop(b):
     await pg.evaluate("spendAct('undo')")
     check("undoing the phone's challenge removes the note", await pg.evaluate("charById('co').vuses.length") == 0)
     await pg.evaluate("playerValue({value: 'Duty', act: 'challenge'}, charById('co'))")
-    # End the mission with the walk ticked; the challenged value was copied before it was cleared
+    # End the mission with the walk ticked; the challenged value is offered for a rewrite
     await pg.evaluate("endMissionDlg()")
     check("End the mission offers personal logs and Reputation, ticked", await pg.evaluate("$('#emDev') && $('#emDev').checked"))
     await pg.click('[data-endx="mission"]'); await settle(300)

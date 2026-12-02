@@ -119,7 +119,7 @@ Folded in from the review doc "STA 2e GM Screen: my understanding, for review". 
 
 ### The spirit of the project
 - **Purpose:** help Piper run STA 2e at her table with less page-flipping. The app does the bookkeeping (Momentum, Threat, Stress, ships, turns), and players roll on their phones.
-- **The books are the authority.** Own words, page numbers, 2e only. Where the book is unclear, make a ruling, label it as a ruling, and let her decide.
+- **The books are the authority.** Own words, page numbers, 2e only. Where the book is unclear, make a ruling, label it as a ruling, and let her decide. Her words (2026-12-01): "everything should be in line with the books". Known approximations (see Rulings below) are candidates to bring in line.
 - **General, not tuned to her table:** any crew, ship, era or adventure. Her table is the test case, not the spec.
 - **Teach while playing:** step-by-step sheets, practice, plain words. She is learning to GM.
 - **She owns the decisions.** Claude is project manager, designer and developer, and brings her options with their risks and costs. Say plainly what's untested.
