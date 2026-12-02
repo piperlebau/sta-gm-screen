@@ -147,7 +147,7 @@ How to keep agents cheap and safe:
 - Have them **write findings to a file as they go**. The four checkers on 2026-11-27 were cut off by the weekly limit and lost everything.
 - Prefer one or two at a time, in batches; never more than 4.
 - For mechanical comparisons, consider a cheaper model, and spot-check what it finds. The original data was extracted by a smaller model, which is why it needs auditing.
-- **Before anything big** (several agents, or a wide audit), tell her the rough cost in plain words and ask. She is on a weekly limit, and the first session is around 2026-12-03.
+- **Before anything big** (several agents, or a wide audit), tell her the rough cost in plain words and ask. She is on a weekly limit. Her game runs on Sunday evenings.
 
 ### Player reference (2026-12-01)
 - dist/reference.html, built from the template like the phone page (build.py), with src/reference.js. Published as its own artifact: slug 8a2cac54-6af2-4d68-aa89-7abd1652acc2 (private until the owner shares it). The owner shares it with players herself, and decides whether the GM page goes back to private (it holds the NPC library, including the Quickstart's).
@@ -162,11 +162,11 @@ How to keep agents cheap and safe:
 ## Task queue, in suggested order (tidied 2026-11-26)
 Done and recorded in CHANGELOG.md, no longer listed here: the redesign and fresh layout, step-by-step sheets, the book-completeness items 1 to 4 (ship damage in rolls, small craft, ships elsewhere, talent reminders), talents with a choice and talents held by others, the melee defence, the Ship builder rules, and spaceframes, ship talents and weapon tables (the old task 12; a 2364 Galaxy build was checked against Core pp. 192 to 231).
 
-The owner's table: the Enterprise-D (Galaxy class) in 2364, running "The Celestial Algorithm" (Quickstart Guide). Players are a Saurian, a Klingon, a Vulcan and an android. Prep doc: "The Celestial Algorithm on the Enterprise-D: GM prep" (a Docs artifact).
+The owner's table (Sunday evenings, first session 2026-12-06): the Enterprise-D (Galaxy class) in 2364, running "The Celestial Algorithm" (Quickstart Guide). Players are a Saurian, a Klingon, a Vulcan and an android. Prep doc: "The Celestial Algorithm on the Enterprise-D: GM prep" (a Docs artifact).
 
 ### Order of work (agreed with the owner 2026-12-01)
 The owner's standard: everything built for the Core rules rests on the official rules with no mistakes, and every own-words summary is as accurate as the rule it restates (no dropped condition, number or exception). Where the book is unclear or contradicts itself, read the whole passage and the pages it points to, then bring her both readings.
-1. Before her first session (about 2026-12-03): Phase 1 of the accuracy check, DONE. The owner chose to SKIP the trial run (2026-12-02): Windows, real phones and the network are untested going into the session, so ask first about setup problems (Node.js, firewall, Wi-Fi set to Private, campaign.json location; README.txt covers them). Fallback she was given: the GM screen alone, real dice, the player page for rules. Glancing Impact: ruled and confirmed, to build.
+1. Before her first session (Sunday 2026-12-06, evening; the game runs every Sunday evening, corrected by the owner 2026-12-02): Phase 1 of the accuracy check, DONE. The owner chose to SKIP the trial run (2026-12-02): Windows, real phones and the network are untested going into the session, so ask first about setup problems. Work between sessions: anything risky ships by Friday, so Saturday and Sunday run on a version she has had time to see; nothing ships on a Sunday before the game (Node.js, firewall, Wi-Fi set to Private, campaign.json location; README.txt covers them). Fallback she was given: the GM screen alone, real dice, the player page for rules. Glancing Impact: ruled and confirmed, to build.
 2. After the session: fix what it turns up.
 3. Accuracy check phases 2 to 4, each followed by that area's fixes from the list below. Phase 2: the rules code. Phase 3: talents, species, builder, development. Phase 4: NPCs, ships, creatures, spaceframes and species numbers, and homemade NPCs against the NPC rules (this replaces the paused data audit, item 10). Method: docs/accuracy-brief.md; results in docs/accuracy-*.md. Phase 1 (the rules text) DONE 2026-12-01: docs/accuracy-phase1.md. Lesson from it: verify every finding with a whole-book search (/tmp/sta/raw/whole-book.txt, made with pdftotext -raw); both rejected findings came from reading only the cited page.
 4. New features once the rules under them are checked (items 1 to 6 below).
@@ -195,7 +195,7 @@ In line with the books (the owner's rule):
 Not decided: the owner's call (see the line under Rulings): auto-detecting talents (partly there), adventure text (own notes only), gear inventories, ship positions on a map.
 
 Not features, but needed before calling it done:
-9. **Fix whatever the first real session turns up.** Ask the owner after it (around 2026-12-03).
+9. **Fix whatever the first real session turns up.** Ask the owner after it (Sunday 2026-12-06, evening).
 10. **Data audit: PAUSED by the owner on 2026-12-01 to save tokens.** Checked: roll-affecting talents (Core pp. 149 to 165), the Galaxy build, the four players' species, the Quickstart NPCs. Unchecked: the other 27 book NPCs and 13 NPC ships (Core pp. 353 to 370, 233 and 234), the other 14 spaceframes, mission profiles and ship talents (pp. 180 to 231), the other ~80 species, and whether the 101 homemade NPCs follow the NPC rules. Four checker agents were started on 2026-11-27 and cut off by the weekly usage limit with no reports written. Don't restart them without asking her. One small lead from the species checker: Benzite's Meticulous Analysis summary may leave out that the extra roll uses Reason.
 11. **Real hardware:** never tried on real phones, on Windows, with several players at once, or with a real model call; the player reference never tried in Claude's viewer on a phone.
 
