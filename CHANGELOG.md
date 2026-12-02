@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 Two "rulings" settled by the whole book (Claude Opus 5.5)
+- Supporting characters' Stress was not a contradiction: pp. 146, 147, 278 and 291 read together give half Fitness with one value, full Stress with two or more, and full Stress for a supervisory character. The app's code already did this; the rules text now names the supervisory exception (p. 147).
+- Glancing Impact: the owner's ruling (only after the pilot wins) is what the book says: neighbouring talents say "attempt" and "use" Evasive Action, and the book's example has the pilot win the opposed task. Still to build.
+- HANDOFF: search the whole book for every mention before bringing the owner a ruling.
+
 ## 2026-12-01 Accuracy check, Phase 1: the rules text (Claude Opus 5.5)
 - The owner's standard: everything built for the Core rules rests on the official rules with no mistakes, own-words summaries included. Method in docs/accuracy-brief.md (the book in reading order, whole passages, whole-book search); results in docs/accuracy-phase1.md.
 - 250 items: the tasks, conflict, starship, gear and GM rules entries, the 53 starship talents, spaceframes, mission profiles, service records, the step-by-step guides and the glossary. Every finding verified against the whole book by the lead; 27 Correct verdicts rechecked, all right.

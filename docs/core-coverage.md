@@ -51,7 +51,7 @@ Fixed 2026-12-01: a Directive no longer unlocks the end-of-mission adjustment (p
 - Ship damage (pp. 311 and 348): SETTLED 2026-12-01, no conflict. A system is destroyed at half the Scale (p. 311, done); an NPC ship is defeated one breach later on that system, or past its Scale in total (p. 348): to build.
 - Untapped Potential (p. 127): RULED 2026-12-01: several ratings may sit at the lowered ceiling. To build.
 - Reprimands (pp. 174 and 175): SETTLED 2026-12-01: every die in the complication range adds one, as the app does.
-- Glancing Impact (p. 158): RULED 2026-12-01: +2 Resistance only after the pilot wins an opposed Evasive Action roll, until their next turn. To build.
+- Glancing Impact (p. 158): RULED 2026-12-01: +2 Resistance only after the pilot wins an opposed Evasive Action roll, until their next turn. To build. Confirmed 2026-12-02 by the whole book: neighbouring talents say "attempt" and "use" Evasive Action; "succeed" means winning, as in the Defiant example.
 
 ## Core Rulebook coverage: Character Creation (pp. 85 to 147)
 Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.

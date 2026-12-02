@@ -22,7 +22,7 @@ The Core rules text the GM and players read most, checked statement by statement
 - Glossary: Difficulty is reached, not beaten (p. 257); shaken and shields: one hit crossing both lines makes the second a breach, NPC ships always Brace (p. 309); Resistance per successful roll (p. 271); 14 page numbers.
 - Step by step, Someone gets hit: the android repair rule now cites its source, the Species Sourcebook p. 10 (official, not Core).
 
-**For the owner (the book contradicts itself):** a supporting character with two or more values has full Stress like a main character on p. 278, but p. 291 says supporting characters with values have half. The app follows p. 278.
+**Not a contradiction after all** (corrected 2026-12-02 by a whole-book search): supporting characters' Stress. p. 278 gives half Fitness with one value and full Stress with two or more; p. 291's "half the amount of initial Stress" fits the one-value start; p. 146 gives a Stress track once they have a value; p. 147 gives a supervisory character full Stress. The app's code (support.js supStress) already follows all of this; the rules text now names the supervisory exception.
 
 ## Accuracy check: Tasks, gear and the GM chapter
 Checked by Sonnet 5.5, 2026-12-02.
