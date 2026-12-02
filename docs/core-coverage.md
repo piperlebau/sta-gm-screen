@@ -14,6 +14,8 @@ What the app does with each rule in the Star Trek Adventures 2nd edition Core Ru
 
 **Read "Automated" with care.** 74 Automated rows have notes that limit the claim; they are marked "Automated, see notes". A sample of 20 Automated rows, each checked against the whole passage (2026-12-01): 15 fully right, 5 only partly done (opposed tasks only inside attacks; Area without Succeed at Cost; Threat for Immediate spends only on dice and initiative; NPC leftover Momentum only on attacks; Reserve Power without Reroute Power), none wrong. So roughly a fifth of "Automated" means "partly".
 
+**The rules entries' own text** (what the GM and players read) was not part of this check. A random sample of 15 from tasks, conflict, starships, gear and the GM chapter, each read against the whole passage (2026-12-01): all 15 right (Technobabble, traits, minor Injuries, Momentum, social conflict, ship turns, assistance, social conflict in a fight, Compact Vessel, Difficulty 0, Fatigued, Reserve Power, Prototype Cloak, rounds and turns, breakthroughs). Species and talents entries were checked separately (talents: all 163 present and matching; one wording fix, Second Wind).
+
 ## Priorities (the lead's ordering)
 ### Wrong today: small fixes
 1. Denobulan Breadth of Study: two more focuses (p. 105); charcode.js checkCharacter demands exactly 6.
