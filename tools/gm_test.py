@@ -1229,6 +1229,18 @@ async def species(b):
     check("Saurian: letting an enemy act first adds 1 Momentum as their turn begins", await pg.evaluate("state.momentum") == min(6, m0 + 1) and await pg.evaluate("state.log.some(l => /Patience Before Aggression/.test(l.text))"))
     await pg.evaluate("const s = charById('sau'); s.acted = false; turnInit(s); s.acted = true; turnInit(s)")
     check("Saurian: only once a round", await pg.evaluate("state.momentum") == min(6, m0 + 1))
+    # Mental Discipline and Superior Metabolism from the card (Core p. 113; Species Sourcebook p. 102)
+    await pg.evaluate("const v = charById('vul'); v.stress = 0; v.stressMax = 9; const s = charById('sau'); s.stress = 0; s.stressMax = 10; save(); renderRoster()")
+    vb = pg.locator('#roster .card[data-id="vul"] [data-c="shrug-emotion"]')
+    check("Vulcan: Resist an emotion (2 Stress) on their card, not on the Saurian's", await vb.count() == 1 and "2 Stress" in await vb.inner_text() and await pg.locator('#roster .card[data-id="sau"] [data-c="shrug-emotion"]').count() == 0)
+    await vb.click()
+    check("Vulcan: resisting takes 2 Stress and is logged", await pg.evaluate("charById('vul').stress") == 2 and await pg.evaluate("state.log.some(l => /resisted an emotion/.test(l.text))"))
+    await pg.evaluate("charById('vul').stress = 9; save(); renderRoster()")
+    check("Vulcan Fatigued: no button, and emotional traits +1 Potency", await pg.locator('#roster .card[data-id="vul"] [data-c="shrug-emotion"]').count() == 0 and "+1 Potency" in await pg.inner_text('#roster .card[data-id="vul"]'))
+    await pg.locator('#roster .card[data-id="sau"] [data-c="shrug-toxin"]').click()
+    await pg.click('[data-nudge="1"][data-for="shN"]'); await pg.click('[data-shrug="toxin"]')
+    got = await pg.evaluate("[charById('sau').stress, document.querySelector('#dlg').open].join()")
+    check("Saurian: shrugging off a potent toxin takes the Stress picked (2), and the dialog closes", got == "2,false", got)
     check("no page errors (species)", not errs, errs[:3])
 
 async def stations(b):

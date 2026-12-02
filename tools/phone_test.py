@@ -531,6 +531,14 @@ async def talents(b):
         await ph.evaluate("document.querySelector('#dlg').close()")
         await gm.evaluate("const c = state.chars.find(c => c.id === 'pc1'); c.species = 'Android'; save()"); await settle(800)
         check("phone: an android sees their Protection against Stun", "Protection 1 against Stun" in await ph.evaluate("document.body.innerText"))
+        # Mental Discipline and Superior Metabolism from the phone (Core p. 113; Species Sourcebook p. 102)
+        await gm.evaluate("const c = state.chars.find(c => c.id === 'pc1'); c.species = 'Vulcan'; c.stress = 0; c.stressMax = 9; save()"); await settle(800)
+        await ph.click('[data-pa="shrug:emotion"]'); await settle(800)
+        check("phone: a Vulcan resists an emotion, and the GM screen takes 2 Stress", await gm.evaluate("state.chars.find(c => c.id === 'pc1').stress") == 2 and await gm.evaluate("state.log.some(l => /resisted an emotion/.test(l.text))"))
+        await gm.evaluate("const c = state.chars.find(c => c.id === 'pc1'); c.species = 'Saurian'; save()"); await settle(800)
+        await ph.click('[data-pa="shrug:toxin"]'); await ph.click('[data-pshrug="3"]'); await settle(800)
+        check("phone: a Saurian shrugs off a potent toxin for the Stress picked (3)", await gm.evaluate("state.chars.find(c => c.id === 'pc1').stress") == 5, await gm.evaluate("state.chars.find(c => c.id === 'pc1').stress"))
+        await ph.evaluate("document.querySelector('#dlg').close()")
         check("no page errors (phone talents)", not errs, errs[:2])
 
 async def main():

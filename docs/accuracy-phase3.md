@@ -41,7 +41,7 @@ The Species Sourcebook was uploaded afterwards and checked the same day (area E)
 | Brak'lul's and Sturdy's Protection; Mental Discipline's Stress on Control | 108, 111, 113 | Correct | | | |
 | Intense (Andorian), Patient (Trill): bonus Momentum per die bought | 100, 112 | Not built | Nothing in the roller | | A reminder with the result, player characters only |
 | Brak'lul: whoever gives First Aid may re-roll a d20 (HANDOFF item 8) | 108 | Not built | | | Said where a Klingon is Defeated or Dying: their sheet, the GM's card, the phone |
-| Mental Discipline and Kolinahr: 2 Stress (1) to avoid an emotional trait; Fatigued: +1 Potency | 113, 154 | Not built | | | Left for the owner (HANDOFF item 8: a button on the card and phone) |
+| Mental Discipline and Kolinahr: 2 Stress (1) to avoid an emotional trait; Fatigued: +1 Potency | 113, 154 | Not built | | | Built after the check at the owner's request: a button on the card and the phone, and the Fatigued reminder (rules.js SHRUG) |
 | Paranoia (Romulan), Healthy Suspicions, Never at Face Value, The Will of the Prophets, Great Material Continuum | 102 to 110 | Not built (reference) | The GM applies them | | Left for the owner |
 | Mixed heritage: two species traits, the primary's attributes and ability, both species' talents | 99 | Not built | The builder takes one species | | Left for the owner |
 | Species Sourcebook species (about 60) and their talents | Sourcebook | Not checked | | | Needs the Species Sourcebook |
@@ -112,7 +112,7 @@ The Species Sourcebook was uploaded afterwards and checked the same day (area E)
 | Unarmed Strike: Caitian and Kzinti claws, Jem'Hadar (Intense), Rigellian Chelon (Severity 3, Debilitating) | 28, 58, 72, 96 | Not built | Only the Saurian's claws | Stun or Deadly, with the extras named | rules.js SPECIES_UNARMED |
 | Protection from talents: Ablative Hide, Feral Aggression, Regenerative Healing (Stun only), Defensive Posture | 25, 29, 55, 97 | Not built | Not applied | | rules.js talentProtection, now with a Stun-only part |
 | Liberated Borg implants' Protection (Cortical Node, Exo-Plating) | 77 | Not built | | | Left to the GM: implants aren't recorded |
-| Superior Metabolism: Stress to shrug off a toxin (HANDOFF item 8); Jem'Hadar can't take Stun Injuries; other species abilities that change rolls | 58, 102 and others | Not built (reference) | | | Left for the owner |
+| Superior Metabolism: Stress to shrug off a toxin (HANDOFF item 8); Jem'Hadar can't take Stun Injuries; other species abilities that change rolls | 58, 102 and others | Not built (reference) | | | Superior Metabolism built after the check (a button on the card and the phone); the rest left for the owner |
 
 ## Summary
 | Area | Rules checked | Correct | Wrong | Incomplete | Not built | Not checked |
@@ -132,8 +132,10 @@ Fixed:
 - Builder: extra focuses from Breadth of Study, Visit Every Star and the Ship's Doctor role (builder, Creation in Play, the GM's check, imports); the Expert role's value; a civilian's moved department point checked again; Untapped Potential lets several sit at 11 or 4 (the owner's ruling); bringing a supporting character back offers a new talent each time, their species' talents too, and Constant Presence costs no Crew Support.
 - Development: supporting characters train to four talents; arcs respect Untapped Potential; Bedside Manner's extra positive influence; Status can remove a trait or go to the ship.
 
-Left for the owner (not built; the GM does them by hand): Mental Discipline and Kolinahr's Stress to resist an emotion, and the Fatigued Potency reminder (HANDOFF item 8); the Threat and initiative talents (Constantly Watching, Gut Feeling, No Hesitation, Decisive Leadership, Quick to Action, Close-Knit Crew) and species abilities of the same kind (Paranoia and others); mixed heritage in the builder; augments, cyborgs and unusual species; Reputation in place of a department; the Expert role's extra value in Creation in Play.
+Built after the check, at the owner's request: Mental Discipline and Kolinahr's Stress to resist an emotion with the Fatigued Potency reminder, and Superior Metabolism's Stress to shrug off a toxin (HANDOFF item 8).
+
+Left for the owner (not built; the GM does them by hand): the Threat and initiative talents (Constantly Watching, Gut Feeling, No Hesitation, Decisive Leadership, Quick to Action, Close-Knit Crew) and species abilities of the same kind (Paranoia and others); mixed heritage in the builder; augments, cyborgs and unusual species; Reputation in place of a department; the Expert role's extra value in Creation in Play.
 
 - Species Sourcebook: the 16 findings above fixed in the data; requirements and pages for its talents; exocomps and holograms heal with Engineering; four more species' unarmed strikes; four Protection talents.
 
-Left for the owner from E: Jem'Hadar Hatcheries in the builder; Superior Metabolism's Stress; the Jem'Hadar's immunity to Stun Injuries; Borg implants; other Sourcebook abilities that change rolls (the GM applies them).
+Left for the owner from E: Jem'Hadar Hatcheries in the builder; the Jem'Hadar's immunity to Stun Injuries; Borg implants; other Sourcebook abilities that change rolls (the GM applies them).

@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 Resist an emotion and Shrug off a toxin (Claude Opus 5.5)
+- HANDOFF item 8, chosen by the owner: Mental Discipline and Kolinahr (Core pp. 113 and 154) and Superior Metabolism (Species Sourcebook p. 102) as buttons on the GM card and the phone. Resist an emotion takes 2 Stress (1 with Kolinahr); Shrug off a toxin takes the Stress picked (1 for most toxins; the GM may rule more). Hidden while Fatigued, since no more Stress can be taken (p. 278); past the maximum, the track fills and the log names the complication (p. 277). The rule is in rules.js (SHRUG, shrugStress, emotionPotency); the GM side is play.js shrugApply and toxinDlg; the phone sends action "shrug" (no server change).
+- A Fatigued Vulcan's sheet, card and phone say emotional traits are +1 Potency (not with Kolinahr).
+- HANDOFF: the open-decisions list tidied (Q2, Q3 and Q7 settled; Q6 is the owner's).
+- Tests: rules_test (costs, Kolinahr, overflow, Fatigued, Potency); gm_test species (card buttons, toxin dialog, Fatigued); phone_test talents (both buttons from the phone).
+
 ## 2026-12-02 Handoff: the Friday cut-off loosened (Claude Opus 5.5)
 - The owner loosened the rule that risky changes ship by Friday and nothing ships on a Sunday: work ships when it's ready and the full suite passes, ranked by importance rather than the game's date. Big changes are still named plainly.
 

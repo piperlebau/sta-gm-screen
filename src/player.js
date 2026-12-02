@@ -175,8 +175,26 @@ function whoHtml(c) {
     step = (label, val, max, key) =>
       html`<div class="pStep"><span>${raw(label)} <b>${raw(val)}</b> of ${raw(max)}</span>${pSeg(val, max)}<button type="button" class="sm" data-pa="${raw(key)}-" aria-label="Less ${raw(label)}">−</button><button type="button" class="sm" data-pa="${raw(key)}+" aria-label="More ${raw(label)}">+</button></div>`;
   return html`<div class="pWho"><div><h1>${c.name}</h1>${sub ? html`<p>${sub}</p>` : ""}</div><button type="button" class="btn" data-pa="attack"${out}>Attack</button></div>
-    ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}`;
+    ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}${pShrugHtml(c)}`;
 }
+// Mental Discipline and Superior Metabolism (rules.js SHRUG): the player takes Stress to shrug something off; the GM screen
+// applies it. Not while Fatigued or Defeated (Core p. 278)
+function pShrugHtml(c) {
+  const ks = c.stressMax > 0 && !c.defeated && !isFatigued(c) ? shrugsOf(c, speciesName(c)) : [];
+  return ks.length
+    ? html`<div class="pRow">${ks.map(k => html`<button type="button" class="btn" data-pa="shrug:${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : ""}</button>`)}</div>`
+    : "";
+}
+function pToxin() {
+  openDlg(
+    "Shrug off a toxin",
+    html`<p>Superior Metabolism: take Stress to shrug off a toxin's effects. Most toxins need 1; the GM may rule a potent one needs more. Species Sourcebook p. 102.</p>
+      <div class="pRow">${[1, 2, 3].map(n => html`<button type="button" class="btn" data-pshrug="${String(n)}">${String(n)} Stress</button>`)}</div><p class="sub" id="pShMsg" aria-live="polite"></p>`
+  );
+}
+onDlg("pshrug", async el => {
+  $("#pShMsg").textContent = (await send({t: "shrug", what: "toxin", n: +el.dataset.pshrug})) ? "Sent: the GM screen takes the Stress." : "Not sent: the GM screen isn't open.";
+});
 // Defeated, Dying, Fatigued and injuries: red text, the one kind of call-out (DESIGN.md rule 1)
 function condHtml(c) {
   const shut = shutAttr(c);
@@ -240,6 +258,8 @@ $("#me").addEventListener("click", ev => {
   if (a === "edit") return sheetForm(pub.me);
   if (a === "attack") return atkDlg();
   if (a === "shut") return shutPick();
+  if (a === "shrug:toxin") return pToxin();
+  if (a === "shrug:emotion") return send({t: "shrug", what: "emotion"});
   if (a === "switch") {
     myId = "";
     try {

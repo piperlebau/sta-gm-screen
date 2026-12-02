@@ -100,7 +100,14 @@ function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
   const fat = isFatigued(c),
     shut = shutAttr(c),
-    out = c.defeated ? "Defeated: no actions for the rest of the scene" + (brakNote(c) ? ". " + brakNote(c) : "") : "";
+    sh = usesStress(c) && !c.defeated && !fat ? shrugsOf(c, speciesName(c)) : [],
+    out = [
+      c.defeated ? "Defeated: no actions for the rest of the scene" : "",
+      c.defeated ? brakNote(c) : "",
+      emotionPotency(c, speciesName(c)) ? "Mental Discipline: while Fatigued, emotional traits on them are +1 Potency (Core p. 113)" : ""
+    ]
+      .filter(Boolean)
+      .join(". ");
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
     ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
@@ -112,7 +119,7 @@ function cardHtml(c) {
         ? html`<button class="btn pri" data-c="revive">Revive (First Aid)</button>`
         : html`${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Ask to roll</button>` : ""}
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button>`
-    }
+    }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : ""}</button>`)}
     <button class="btn" data-c="hit">Take a hit</button>
     ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn" data-c="open">Sheet</button>${veilBtn(c, c.hidden)}</div></div>`;
@@ -248,6 +255,8 @@ $("#roster").addEventListener("click", ev => {
     if (a === "value") return valueDlg(c);
     if (a === "back") return backDlg(c);
     if (a === "attack") return attackDlg(c);
+    if (a === "shrug-toxin") return toxinDlg(c);
+    if (a === "shrug-emotion") return void shrugApply(c, "emotion");
     if (a === "roll") return openRoll(c);
     if (a === "move") return moveDlg(c);
     if (a === "here") {

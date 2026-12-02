@@ -74,7 +74,7 @@ function conditionHtml(c) {
   const f = fatigueTask(c, "", 0),
     shut = shutAttr(c),
     brak = brakNote(c) ? " " + brakNote(c) + "." : "";
-  return html`${f.on ? html`<p class="cond">Fatigued: every task is +1 Difficulty${shut ? html`, and ${svCap(shut)} is shut down: any task using it fails` : ", and one attribute is shut down (not chosen yet)"}. Core p. 278.</p>` : ""}${
+  return html`${f.on ? html`<p class="cond">Fatigued: every task is +1 Difficulty${shut ? html`, and ${svCap(shut)} is shut down: any task using it fails` : ", and one attribute is shut down (not chosen yet)"}. Core p. 278.${emotionPotency(c, speciesName(c)) ? " Mental Discipline: emotional traits on them are +1 Potency while Fatigued (Core p. 113)." : ""}</p>` : ""}${
     isDying(c)
       ? html`<p class="cond dying"><b>Dying.</b> Defeated with a Deadly Injury: dies at the end of the scene without medical attention (First Aid, Daring + ${healDept(c, speciesName(c))}, Difficulty 2). Core p. 292.${brak}</p>`
       : c.defeated

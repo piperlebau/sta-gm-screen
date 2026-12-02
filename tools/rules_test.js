@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -421,6 +421,18 @@ eq(
 {
   const nov = {special: [{name: "Untapped Potential"}], attributes: {daring: 11}, departments: {conn: 4}};
   eq("an arc can't take a character with Untapped Potential past 11 or 4 (Core pp. 127, 169)", [R.devChange(nov, {what: "attr", up: "daring"}, "arc").ok, R.devChange(nov, {what: "dept", up: "conn"}, "arc").ok], [false, false]);
+}
+{
+  // Mental Discipline (Core p. 113), Kolinahr (p. 154), Superior Metabolism (Species Sourcebook p. 102), Stress (pp. 277, 278)
+  const vul = {kind: "pc", stress: 3, stressMax: 9, special: []},
+    kol = {kind: "pc", stress: 8, stressMax: 9, special: [{name: "Kolinahr"}]},
+    sau = {kind: "pc", stress: 0, stressMax: 10, special: []};
+  eq("shrug-offs: a Vulcan resists emotions, a Saurian shrugs off toxins, a Human neither", [R.shrugsOf(vul, "Vulcan").join(), R.shrugsOf(sau, "Saurian").join(), R.shrugsOf(sau, "Human").join()], ["emotion", "toxin", ""]);
+  eq("Mental Discipline costs 2 Stress, 1 with Kolinahr", [R.shrugStress(vul, "emotion").stress, R.shrugStress(kol, "emotion").stress], [5, 9]);
+  const over = R.shrugStress(Object.assign({}, vul, {stress: 8}), "emotion");
+  eq("past the maximum: the track fills and a complication follows (p. 277)", [over.stress, over.comp], [9, true]);
+  eq("Fatigued: no more Stress (p. 278); a toxin's Stress is picked, 1 to 5", [R.shrugStress(Object.assign({}, vul, {stress: 9}), "emotion").ok, R.shrugStress(sau, "toxin", 3).stress, R.shrugStress(sau, "toxin", 0).cost], [false, 3, 1]);
+  eq("Fatigued: emotional traits +1 Potency for a Vulcan, not with Kolinahr", [R.emotionPotency(Object.assign({}, vul, {stress: 9}), "Vulcan"), R.emotionPotency(Object.assign({}, kol, {stress: 9}), "Vulcan")], [true, false]);
 }
 eq("Lifepath: Untapped Potential lowers the ceiling only, several may stay at 11 (the owner's ruling, p. 127)", L.limits({a: 12, b: 11, c: 11}, 11, "", false), {cut: {a: 1}, points: 1, atMax: ["a", "b", "c"]});eq(
   "Lifepath: species bonuses",

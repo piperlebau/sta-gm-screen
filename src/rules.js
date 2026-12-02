@@ -709,6 +709,29 @@ function extraFocuses(texts) {
 }
 const ROLE_FOCUSES = {"Ship's Doctor": 2}; // the role benefit (p. 137), for pages without the builder's role list
 
+// ---- species abilities that spend Stress to shrug something off; the player chooses, the app takes the Stress.
+// Mental Discipline: 2 Stress to avoid gaining an emotional trait (Core p. 113), 1 with Kolinahr (p. 154); while Fatigued,
+// emotional traits gain 1 Potency, not with Kolinahr. Superior Metabolism: Stress to shrug off a toxin, 1 for most, more for
+// potent ones as the GM rules (Species Sourcebook p. 102). sp: the character's species name.
+const SHRUG = {
+  emotion: {ab: "Mental Discipline", sp: "Vulcan", label: "Resist an emotion", log: "resisted an emotion (Mental Discipline)", page: "Core p. 113"},
+  toxin: {ab: "Superior Metabolism", sp: "Saurian", label: "Shrug off a toxin", log: "shrugged off a toxin (Superior Metabolism)", page: "Species Sourcebook p. 102"}
+};
+const shrugsOf = (c, sp) => Object.keys(SHRUG).filter(k => hasTalent(c, SHRUG[k].ab) || String(sp || "").trim().toLowerCase() === SHRUG[k].sp.toLowerCase());
+const shrugCost = (c, k, n) => (k === "emotion" ? (hasTalent(c, "Kolinahr") ? 1 : 2) : clamp(parseInt(n, 10) || 1, 1, 5));
+// taking that Stress (pp. 277 and 278): not without a Stress track or while Fatigued; past the maximum, the track fills
+// and a complication follows
+function shrugStress(c, k, n) {
+  const cost = shrugCost(c, k, n),
+    now = (c && c.stress) || 0;
+  if (!SHRUG[k]) return {ok: false, why: "Not an ability the app knows."};
+  if (!(c && c.stressMax > 0)) return {ok: false, why: "They have no Stress track."};
+  if (isFatigued(c)) return {ok: false, why: "They're Fatigued, so they can't take more Stress (Core p. 278)."};
+  return {ok: true, cost, stress: Math.min(c.stressMax, now + cost), comp: now + cost > c.stressMax};
+}
+// Mental Discipline's drawback while Fatigued
+const emotionPotency = (c, sp) => isFatigued(c) && shrugsOf(c, sp).includes("emotion") && !hasTalent(c, "Kolinahr");
+
 // ---- values: a challenged value is crossed out and can't be used until it is rewritten at the end of the mission (Core p. 263)
 const isChallenged = (c, v) => list(c && c.challenged).includes(v);
 const usableValues = c => list(c && c.values).filter(v => !isChallenged(c, v));

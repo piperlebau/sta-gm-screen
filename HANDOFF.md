@@ -155,7 +155,7 @@ How to keep agents cheap and safe:
 
 ### Next tasks, in order
 1. Fix whatever her first session turns up. Ask her after it.
-2. Her open decisions from this doc: Q2 (the walk ticked by default, or done between sessions), Q6 (the hosted page is public), Q7 (when an arc counts), and the challenged-values fix (Q3).
+2. Her open decision: Q6 (the hosted GM page is public; it holds the NPC library). Hers to change on claude.ai; she asked (2026-12-02) not to be reminded. Settled, checked in the code 2026-12-02: Q2, the end-of-mission walk is ticked by default and a stopped walk waits in Incoming (state.devPending); Q3, challenged values stay crossed out until rewritten; Q7, an arc counts once the chain is long enough (Rulings below).
 3. The data audit (paused). A good fit for agents in small batches, once she agrees to the cost.
 4. Then ask her what's next. Don't invent new features.
 
@@ -187,8 +187,7 @@ In line with the books (the owner's rule):
 7. DONE 2026-12-02: Evasive Action, Defensive Fire, Attack Pattern and Modulate Shields last until the taker's next turn (stations.js condsTurnStart).
 8. **Talents left to the GM, which the app could do** (checked 2026-12-01; three of the four affect the owner's players):
     - Brak'lul (Klingon, p. 108): DONE 2026-12-02 as a note beside Defeated and Dying (sheet, GM card, phone; sheetview.js brakNote). Not in the roller: "ally" rows leave out Defeated characters, and the server sends no talents for them.
-    - Mental Discipline and Kolinahr (Vulcan, pp. 113 and 154): a "Resist an emotion" button on the card and the phone, taking 2 Stress (1 with Kolinahr) and logging it; the Fatigued reminder that emotional traits gain 1 Potency (not with Kolinahr). Small.
-    - Superior Metabolism (Saurian, p. 102): a "Shrug off a toxin" button, the Stress picked (1 for most, more for potent ones). Small.
+    - Mental Discipline and Kolinahr (Vulcan, pp. 113 and 154) and Superior Metabolism (Saurian, Species Sourcebook p. 102): DONE 2026-12-02. "Resist an emotion" (2 Stress, 1 with Kolinahr) and "Shrug off a toxin" (the GM picks 1 to 5 on the card, the player 1 to 3 on the phone) on the GM card and the phone; hidden while Fatigued (no more Stress, p. 278); past the maximum the track fills and the log names the complication (p. 277). The phone sends action "shrug" (boot.js applyAction, play.js shrugApply; the rule is rules.js SHRUG and shrugStress). A Fatigued Vulcan's sheet, card and phone say emotional traits are +1 Potency (not with Kolinahr). Other species with Stress shrug-offs (Tellarite Sturdy, Lurian, Borg Cortical Node) could join SHRUG in a line each; not done.
     - The Ushaan (p. 151) when defending: DONE 2026-12-02, only the ticked dice are re-rolled (attack.js).
     - Already done 2026-11-27 (an older CHANGELOG note still lists them as missing): Warrior's Spirit and The Ushaan when defending, talents that help someone else, Hands-On Pilot's drawback for other pilots.
 
@@ -217,7 +216,7 @@ Read the whole section, its boxes and sidebars, and the pages it points to: neve
 - **Ramming** doesn't need Reserve Power. On p. 302 that rule belongs to Warp (reread in full 2026-12-01: right).
 - **Strafing Run** (p. 159): the free Keep the Initiative is offered only right after the helm's own Attack Pattern turn. The re-roll lasts one turn. Reread 2026-12-01: right. The talent says "succeed at the Attack Pattern task", but Attack Pattern has no task in 2e, so it means taking the action.
 - **Efficient Evasion** (p. 158): "in a row" means Evasive Action in consecutive rounds. Reread 2026-12-01: right. The app remembers the ship's last Evasive Action, not the pilot's: a change of pilot could count wrongly (rare).
-- **Not automated, on purpose:** the Stress costs of Mental Discipline, Kolinahr and Superior Metabolism (still HANDOFF item 8). Brak'lul's re-roll is a note, not a roller row.
+- **Brak'lul's re-roll** is a note beside Defeated and Dying, not a roller row.
 - **Focuses at creation** (pp. 132 and 143): six plus any a species ability, talent or role grants; a focus gained "for the rest of" an adventure or session doesn't count (rules.js extraFocuses reads the texts). Roles aren't on the GM page, so charcode.js uses ROLE_FOCUSES for the Ship's Doctor.
 - **Supporting characters trained by milestones:** their species ability (marked `ability: true` on new ones, known by name on old ones) isn't one of their four talents (rules.js supTalents).
 - **Character arcs:** an arc counts as soon as the chain is long enough, whatever change the player takes (p. 169, the owner's rule: in line with the books). An entry that completed an arc (arcDone) starts the next chain: the book doesn't say, so this is a ruling.

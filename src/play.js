@@ -438,6 +438,42 @@ function patience(c) {
   pools();
 }
 
+// Mental Discipline and Superior Metabolism (rules.js SHRUG): the character takes the Stress, from the card or their phone.
+// Returns the reason when it can't be done.
+function shrugApply(c, k, n, fromPhone) {
+  if (!c || !shrugsOf(c, speciesName(c)).includes(k)) return "They don't have that ability.";
+  const r = shrugStress(c, k, n);
+  if (!r.ok) {
+    if (fromPhone) notifyChar(c, r.why);
+    return r.why;
+  }
+  c.stress = r.stress;
+  const text =
+    c.name + " " + SHRUG[k].log + ": " + r.cost + " Stress" + (r.comp ? ", more than the track holds: it fills, and they take a complication" : "") + ". Stress " + c.stress + " of " + c.stressMax + (isFatigued(c) ? ": Fatigued." : ".");
+  addLog(text, c.sceneId);
+  save();
+  renderRoster();
+  return "";
+}
+// Superior Metabolism: the GM picks the Stress, 1 for most toxins
+function toxinDlg(c) {
+  openDlg(
+    c.name + ": shrug off a toxin",
+    html`<p>Superior Metabolism: take Stress to shrug off a toxin's effects. Most toxins need 1; you may rule a potent one needs more. Species Sourcebook p. 102.</p>${numStep("shN", "Stress", 1, 1, 5)}
+      <div class="trkBtns"><button type="button" class="btn pri" data-shrug="toxin">Take the Stress</button></div><p class="sub" id="shMsg" aria-live="polite"></p>`,
+    null,
+    null,
+    null
+  );
+  $("#dlgCancel").textContent = "Cancel";
+  dlg.shrugFor = c.id;
+}
+onDlg("shrug", el => {
+  const why = shrugApply(charById(dlg.shrugFor), el.dataset.shrug, num("shN", 1));
+  if (why) $("#shMsg").textContent = why;
+  else closeDlg();
+});
+
 // Player spends from their phones: shown here with Undo
 function playerSpend(a, c) {
   const n = clamp(parseInt(a.n, 10) || 0, 1, 6),
