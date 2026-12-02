@@ -47,7 +47,7 @@ function cleanSheet(x) {
         const i = pool.indexOf(n);
         return i >= 0 && pool.splice(i, 1);
       });
-    extra.open = {values: int(x.open.values, 0, 3, 0), focuses: int(x.open.focuses, 0, 8, 0), talents: int(x.open.talents, 0, 4, 0), depts};
+    extra.open = {values: int(x.open.values, 0, 3, 0), focuses: int(x.open.focuses, 0, 12, 0), talents: int(x.open.talents, 0, 4, 0), depts};
   }
   return Object.assign(extra, {
     name: str(x.name, 60) || "Unnamed",
@@ -61,7 +61,7 @@ function cleanSheet(x) {
       stressMaxOf({attributes, departments}, stressTexts({species: x.species, traits: arr(x.traits, 6, 60)}))
     ),
     attacks,
-    focuses: arr(x.focuses, 8, 40),
+    focuses: arr(x.focuses, 12, 40), // six, plus up to 2 from a species, 2 from a role and some from talents (Core p. 132)
     values: arr(x.values, 6, 160),
     traits: arr(x.traits, 6, 60),
     notes: str(x.notes, 2000)

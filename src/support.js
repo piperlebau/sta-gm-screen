@@ -293,7 +293,7 @@ onDlg(["sw", "swt", "swp"], b => {
       defeated: false,
       acted: false,
       attacks: [],
-      special: sp && sp.e.ability && sp.e.ability.text ? [{name: sp.e.ability.name || "Species ability", text: sp.e.ability.text}] : [],
+      special: sp && sp.e.ability && sp.e.ability.text ? [{name: sp.e.ability.name || "Species ability", text: sp.e.ability.text, ability: true}] : [],
       notes: dlg.sw.notes.trim(),
       page: 0
     };
@@ -320,6 +320,15 @@ const supStress = c =>
 
 // bringing one back in a later adventure: one improvement each time
 const IMP = {value: 4, attr: 1, dept: 1, focus: 3, talent: 4};
+// Constant Presence (Core p. 149): bringing them back no longer costs Crew Support
+const backCost = c => (hasTalent(c, "Constant Presence") ? 0 : c.supervisory ? 2 : 1);
+// talents they could take when brought back: a different one each time (p. 146); their own species' talents too
+const backTalents = c => {
+  const sp = String(speciesName(c) || "").trim().toLowerCase();
+  return DATA.filter(
+    x => x.section === "talents" && x.group !== "Experience" && !hasTalent(c, x.title) && (!/^Species/.test(x.group) || (!!sp && String(x.cost || "").toLowerCase().startsWith(sp + ",")))
+  );
+};
 function backDlg(c) {
   const im = (c.improved = c.improved || {}),
     n = k => im[k] || 0,
@@ -328,7 +337,7 @@ function backDlg(c) {
   openDlg(
     "Bring back " + c.name,
     html`<p>Each time a supporting character returns in a new adventure, pick one improvement. Core p. 146.</p>
-      ${csLine(c.supervisory ? 2 : 1, supDept(c))}${done ? html`<p class="alert">${c.name} has every improvement already. They can still be brought back.</p>` : html`<label for="bkWhat">Improvement</label><select id="bkWhat">${can("value") ? html`<option value="value">A value (${raw(n("value"))} of 4)</option>` : ""}${can("focus") ? html`<option value="focus">A focus (${raw(n("focus"))} of 3)</option>` : ""}${can("talent") ? html`<option value="talent">A talent (${raw(n("talent"))} of 4)</option>` : ""}${can("attr") ? html`<option value="attr">+1 to an attribute (once)</option>` : ""}${can("dept") ? html`<option value="dept">+1 to a department (once)</option>` : ""}</select><div id="bkIn"></div>`}
+      ${csLine(backCost(c), supDept(c))}${backCost(c) ? "" : html`<p class="sub">Constant Presence: no Crew Support needed, and they gain 1 Determination the first time they are used this adventure (Core p. 149).</p>`}${done ? html`<p class="alert">${c.name} has every improvement already. They can still be brought back.</p>` : html`<label for="bkWhat">Improvement</label><select id="bkWhat">${can("value") ? html`<option value="value">A value (${raw(n("value"))} of 4)</option>` : ""}${can("focus") ? html`<option value="focus">A focus (${raw(n("focus"))} of 3)</option>` : ""}${can("talent") ? html`<option value="talent">A talent (${raw(n("talent"))} of 4)</option>` : ""}${can("attr") ? html`<option value="attr">+1 to an attribute (once)</option>` : ""}${can("dept") ? html`<option value="dept">+1 to a department (once)</option>` : ""}</select><div id="bkIn"></div>`}
       <p id="bkMsg" class="sub" aria-live="polite"></p><div class="trkBtns">
       <button type="button" class="btn pri" data-back="go">Bring them in</button></div>`,
     null,
@@ -343,7 +352,7 @@ function backDlg(c) {
           ? html`<label for="bkTxt">${w === "value" ? "The value" : "The focus"}</label><input id="bkTxt" type="text" maxlength="160">`
           : w === "talent"
             ? html`<label for="bkTal">Talent</label><select id="bkTal">
-              ${DATA.filter(x => x.section === "talents" && !/^Species/.test(x.group) && x.group !== "Experience").map(x => html`<option>${x.title}</option>`)}
+              ${backTalents(c).map(x => html`<option>${x.title}</option>`)}
               </select><p class="sub">They must meet its requirement.</p>`
             : html`<label for="bkKey">Which one</label><select id="bkKey">
               ${(w === "attr" ? ATTR : DEPT).map(k => html`<option value="${k}">${cap(k)} ${w === "attr" ? c.attributes[k] : c.departments[k]}</option>`)}
@@ -385,8 +394,9 @@ onDlg("back", () => {
   c.stress = Math.min(c.stress, c.stressMax);
   c.sceneId = cur().id;
   c.defeated = false;
-  const own = csSpend(supDept(c), c.supervisory ? 2 : 1);
-  addLog(c.name + " is back" + (what ? ", with a new " + what : "") + ". " + csLogText(supDept(c), own), c.sceneId);
+  const cost = backCost(c),
+    own = cost ? csSpend(supDept(c), cost) : 0;
+  addLog(c.name + " is back" + (what ? ", with a new " + what : "") + ". " + (cost ? csLogText(supDept(c), own) : "Constant Presence: no Crew Support, and 1 Determination the first time they are used this adventure."), c.sceneId);
   save();
   renderRoster();
   renderScene();

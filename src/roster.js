@@ -100,7 +100,7 @@ function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
   const fat = isFatigued(c),
     shut = shutAttr(c),
-    out = c.defeated ? "Defeated: no actions for the rest of the scene" : "";
+    out = c.defeated ? "Defeated: no actions for the rest of the scene" + (brakNote(c) ? ". " + brakNote(c) : "") : "";
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
     ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}

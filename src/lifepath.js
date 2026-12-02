@@ -20,8 +20,9 @@ function makeLifepath(LP, SPECIES, TALENTS) {
     return b.fixed.concat((picks || []).slice(0, b.choose));
   };
   const choiceOf = (v, picked) => (Array.isArray(v) ? (v.includes(picked) ? picked : null) : v === "any" ? picked : v);
-  // over-limit points come off; if several sit at the cap, all but the kept one drop by 1
-  function limits(o, max, keep) {
+  // over-limit points come off; if several sit at the cap, all but the kept one drop by 1 (one = false: several may sit
+  // at it, as with Untapped Potential, the owner's ruling on p. 127: only the ceiling drops)
+  function limits(o, max, keep, one = true) {
     const cut = {};
     let points = 0;
     Object.keys(o).forEach(k => {
@@ -31,7 +32,7 @@ function makeLifepath(LP, SPECIES, TALENTS) {
       }
     });
     const atMax = Object.keys(o).filter(k => o[k] >= max);
-    if (atMax.length > 1) {
+    if (one && atMax.length > 1) {
       const k = atMax.includes(keep) ? keep : atMax[0];
       atMax
         .filter(x => x !== k)
@@ -118,9 +119,15 @@ function makeLifepath(LP, SPECIES, TALENTS) {
       else add(dp, mj, 2, c.name + " (major)", "dp");
       if (mn.length !== 2) need("car", "Choose two other departments for +1.");
       mn.forEach(x => add(dp, x, 1, c.name, "dp"));
+      // civilian careers may move 1 point between two departments this step didn't raise (pp. 125 and 126)
       if (c.swap && d.car.swapFrom && d.car.swapTo) {
-        add(dp, d.car.swapFrom, -1, c.name + " (moved)", "dp");
-        add(dp, d.car.swapTo, 1, c.name + " (moved)", "dp");
+        const raised = [mj].concat(mn);
+        if (raised.includes(d.car.swapFrom) || raised.includes(d.car.swapTo) || d.car.swapFrom === d.car.swapTo)
+          need("car", "The optional move must take from and give to departments this step didn't raise. Pick it again.");
+        else {
+          add(dp, d.car.swapFrom, -1, c.name + " (moved)", "dp");
+          add(dp, d.car.swapTo, 1, c.name + " (moved)", "dp");
+        }
       }
       if (c.cap4 && D.some(x => dp[x] > 4))
         need("car", "This career doesn't allow any department above 4 at this step. Pick different departments.");
@@ -160,8 +167,8 @@ function makeLifepath(LP, SPECIES, TALENTS) {
       dMax = untapped ? F.untappedDeptMax : F.deptMax;
     r.aMax = aMax;
     r.dMax = dMax;
-    r.fixA = limits(at, aMax, d.fin.keepA);
-    r.fixD = limits(dp, dMax, d.fin.keepD);
+    r.fixA = limits(at, aMax, d.fin.keepA, !untapped);
+    r.fixD = limits(dp, dMax, d.fin.keepD, !untapped);
     r.preAt = {...at};
     r.preDp = {...dp};
     Object.entries(r.fixA.cut).forEach(([a, n]) => add(at, a, -n, "over the limit", "at"));
@@ -192,14 +199,19 @@ function makeLifepath(LP, SPECIES, TALENTS) {
     if (new Set(d.fin.plusD || []).size < 2) need("fin", "Pick two departments for +1.");
     const overA = A.filter(a => at[a] > aMax),
       overD = D.filter(x => dp[x] > dMax);
-    if (overA.length || A.filter(a => at[a] === aMax).length > 1)
-      need("fin", "Attributes: no more than " + aMax + ", and only one at " + aMax + ".");
-    if (overD.length || D.filter(x => dp[x] === dMax).length > 1)
-      need("fin", "Departments: no more than " + dMax + ", and only one at " + dMax + ".");
+    if (overA.length || (!untapped && A.filter(a => at[a] === aMax).length > 1))
+      need("fin", "Attributes: no more than " + aMax + (untapped ? "" : ", and only one at " + aMax) + ".");
+    if (overD.length || (!untapped && D.filter(x => dp[x] === dMax).length > 1))
+      need("fin", "Departments: no more than " + dMax + (untapped ? "" : ", and only one at " + dMax) + ".");
     r.values.push(d.fin.value || "");
+    if (d.fin.role === "expert") r.values.push(d.fin.roleValue || ""); // the Expert role's extra value (p. 138)
     r.focuses.push(...(d.fin.focuses || []));
+    // six focuses, plus any the species ability, a chosen talent or the role grants (p. 132)
+    const tTexts = (d.fin.talents || []).map(n => (list(TALENTS).concat(list(sp && sp.talents)).find(t => t && t.name === n) || {}).text),
+      role = list(LP.roles).find(x => x.id === d.fin.role);
+    r.focusNeed = F.focuses + extraFocuses([sp && sp.ability && sp.ability.text, role && role.benefit].concat(tTexts));
     const nf = r.focuses.filter(Boolean).length;
-    if (nf < F.focuses) need("tal", "You have " + nf + " focuses; a finished character has " + F.focuses + ".");
+    if (nf < r.focusNeed) need("tal", "You have " + nf + " focuses; this character finishes with " + r.focusNeed + ".");
     r.talentNeed = F.talents - r.talentsAuto.length;
     if ((d.fin.talents || []).length !== r.talentNeed)
       need("tal", "Choose " + r.talentNeed + " talents (" + (d.fin.talents || []).length + " chosen).");
@@ -207,16 +219,7 @@ function makeLifepath(LP, SPECIES, TALENTS) {
     r.totA = A.reduce((s, a) => s + at[a], 0);
     r.totD = D.reduce((s, x) => s + dp[x], 0);
     // maximum Stress: Fitness, or what the species ability and the chosen talents say (Vulcans: Control, p. 113)
-    const stx = [sp && sp.ability && sp.ability.text].concat(
-      (d.fin.talents || []).map(
-        n =>
-          (
-            list(TALENTS)
-              .concat(list(sp && sp.talents))
-              .find(t => t && t.name === n) || {}
-          ).text
-      )
-    );
+    const stx = [sp && sp.ability && sp.ability.text].concat(tTexts);
     r.stress = stressMaxOf({attributes: at, departments: dp}, stx);
     r.stressFrom = stressAttr(stx);
     r.species = sp;

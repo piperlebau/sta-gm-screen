@@ -378,6 +378,8 @@ function devApplyChanges(c) {
   d.step = "rep";
   devDraw();
 }
+// Bedside Manner (Core p. 164): one more positive influence on the Reputation roll
+const devBedside = c => (hasTalent(c, "Bedside Manner") ? 1 : 0);
 // the Reputation roll (p. 171): the questions, then the dice; Acclaim or Reprimands to spend
 function devRepHtml(c) {
   const d = dlg.dev,
@@ -391,7 +393,7 @@ function devRepHtml(c) {
     pre = {dvPos: dirUse("+") ? [1] : [], dvNeg: dirUse("!") ? [1] : []},
     q = (arr, cls) => arr.map((t, i) => html`<label class="chk"><input type="checkbox" class="${cls}" data-i="${String(i)}"${r ? " disabled" : ""}${(r || pre)[cls].includes(i) ? " checked" : ""}> ${t}</label>`);
   const h = [html`<p>Reputation ${String(rep)}: target ${String(7 + rep)}; dice at or under ${String(rep)} score 2. ${left ? html`${String(left)} Reprimands left over: complications on ${String(21 - repRange(left))} to 20.` : "Complications on 20."}</p>
-    <p class="sub" style="margin:8px 0 0">Positive influences: one d20 each${extraP ? html` (+${String(extraP)} commended)` : ""}</p>${q(REP_POS, "dvPos")}
+    <p class="sub" style="margin:8px 0 0">Positive influences: one d20 each${extraP ? html` (+${String(extraP)} commended)` : ""}${devBedside(c) ? " (+1 Bedside Manner, p. 164)" : ""}</p>${q(REP_POS, "dvPos")}
     <p class="sub" style="margin:8px 0 0">Negative influences: each adds 1 Difficulty${extraN ? html` (+${String(extraN)} shame by association)` : ""}</p>${q(REP_NEG, "dvNeg")}`];
   if (!r)
     return html`${h}<label for="dvDice">Dice, if rolled at the table (leave empty to roll here)</label><input id="dvDice" type="text" inputmode="numeric" placeholder="4 12 19">
@@ -431,14 +433,19 @@ function devSpendList(c, opts, pool, kind) {
     }
     const used = o.k === "rep" && (kind === "a" ? c.repUpAt : c.repDownAt) === d.walk,
       off = used || (kind === "a" && cost > pool) || (o.k === "rep" && kind === "a" && rep >= 5) || (o.k === "rep" && kind === "r" && rep <= 0);
-    return html`<div class="devOpt"><span>${o.n} (${String(cost)})${o.s ? ". " + o.s : ""}</span>${o.k === "status" ? html`<input id="dvTxt-${kind}status" type="text" maxlength="60" placeholder="The trait">` : ""}<button type="button" class="btn" data-dv="spend" data-what="${o.k}" data-cost="${String(cost)}"${off ? " disabled" : ""}>Take it</button></div>`;
+    // Status (pp. 172 and 175): add a trait, remove one, or, for the commanding officer, give the ship the trait
+    const stSel =
+      o.k === "status"
+        ? html`<select id="dvSt-${kind}status" aria-label="Status: where the trait goes"><option value="me">Give them the trait</option><option value="off">Remove that trait from them</option>${c.id === d.co && crewShip() ? html`<option value="ship">Give ${crewShip().name} the trait (commanding officer)</option>` : ""}</select>`
+        : "";
+    return html`<div class="devOpt"><span>${o.n} (${String(cost)})${o.s ? ". " + o.s : ""}</span>${o.k === "status" ? html`<input id="dvTxt-${kind}status" type="text" maxlength="60" placeholder="The trait">${stSel}` : ""}<button type="button" class="btn" data-dv="spend" data-what="${o.k}" data-cost="${String(cost)}"${off ? " disabled" : ""}>Take it</button></div>`;
   })}</div>`;
 }
 function devRepRoll(c, typed) {
   const d = dlg.dev,
     pos = [...document.querySelectorAll("#dlgBody .dvPos:checked")].map(el => +el.dataset.i),
     neg = [...document.querySelectorAll("#dlgBody .dvNeg:checked")].map(el => +el.dataset.i),
-    n = pos.length + (d.commend[c.id] || 0),
+    n = pos.length + (d.commend[c.id] || 0) + devBedside(c),
     diff = neg.length + (c.id !== d.co ? d.shame : 0);
   let dice;
   if (typed) {
@@ -477,6 +484,9 @@ function devSpend(c, what, costAttr) {
     if (!who) return msg("Say who.");
   } else if (what === "rep") cost = acc ? rep + 1 : rep;
   else if (what === "status" && !trait) return msg("Write the trait.");
+  const stWhere = what === "status" ? ($("#dvSt-" + (acc ? "a" : "r") + "status") || {}).value || "me" : "",
+    ship = stWhere === "ship" ? crewShip() : null;
+  if (stWhere === "off" && !list(c.traits).includes(trait)) return msg("They don't have that trait: type it as it is written on the sheet.");
   else if (what === "commend" && !other) return;
   if (cost > r.pool) return msg("Not enough " + (acc ? "Acclaim" : "Reprimands") + ".");
   let text;
@@ -499,8 +509,16 @@ function devSpend(c, what, costAttr) {
     d.shame++;
     text = "shamed the crew by association (+1 negative influence each)";
   } else if (what === "status") {
-    c.traits = list(c.traits).concat(trait);
-    text = "a new trait: " + trait;
+    if (ship) {
+      ship.traits = list(ship.traits).concat(trait);
+      text = "a new trait for " + ship.name + ": " + trait;
+    } else if (stWhere === "off") {
+      c.traits = list(c.traits).filter(t => t !== trait);
+      text = "trait removed: " + trait;
+    } else {
+      c.traits = list(c.traits).concat(trait);
+      text = "a new trait: " + trait;
+    }
   } else text = {elevate: "elevated to officer", promote: "promoted", court: "court martial", demote: "demoted one rank", detain: "detention: sits out the next mission"}[what] || what;
   r.pool -= cost;
   if (!acc) {

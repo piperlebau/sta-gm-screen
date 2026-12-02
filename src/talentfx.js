@@ -1,7 +1,8 @@
 // ---- talent reminders in the roll dialogs (GM page and phone). Shared, page-agnostic apart from the panel helpers at the end.
 // The roller's talents (c.special) that can bear on this roll are listed; ones that change numbers get a checkbox and the
 // dialog does the maths, the rest are reminders. The app never decides that a talent applies: the GM or player ticks it.
-// Own-words summaries of Core pp. 149 to 165, checked against the book on 2026-11-26 by an independent agent; each page is in data/talents.json.
+// Own-words summaries of Core pp. 149 to 165, checked against the book on 2026-11-26 by an independent agent and again in
+// the Phase 3 accuracy check (docs/accuracy-phase3.md); each page is in data/talents.json.
 // Entry: n (talent name without its bracketed choice), t(ctx, x) (false hides it for this roll; x = the bracketed choice,
 // "" when the sheet doesn't say), w(ctx, x) (the situation it needs, "" when the app can tell it fits), s (what it does),
 // and fx (what ticking it changes; no fx = a reminder):
@@ -48,6 +49,8 @@ const TALENT_FX = [
   {n: "Pheromones", w: () => "Persuading or commanding males of a species your pheromones affect", s: "2 bonus Momentum on a success, to spend now. (With females of those species, complication range +1 instead.)", fx: {bonus: 2}},
   {n: "Wary", re: 1, w: () => "Watching for an enemy or hazard", s: "Re-roll one d20."},
   {n: "Asking the Right Questions", re: 1, w: () => "A task tied to Obtain Information answers from this scene", s: "Re-roll one d20."},
+  {n: "Intense", sp: "Andorian", t: c => c.crew && c.buyT, s: "Dice bought by adding Threat: on a success, 1 bonus Momentum for each of them, to spend now (it can't be saved).", res: "ok"},
+  {n: "Patient", sp: "Trill", t: c => c.crew && c.buyM, s: "Dice bought with Momentum: on a success, 1 bonus Momentum for each of them, to spend now (it can't be saved).", res: "ok"},
   {n: "Former Initiate", re: "pool", t: c => c.po && (c.attr === "control" || c.attr === "reason"), s: "Determination set a die to 1: after rolling, re-roll the whole pool too."},
   {n: "Augmented Ability", t: (c, x) => talIs(x, c.attr), w: (c, x) => (x && x !== "X" ? "" : "If this is the augmented attribute"), s: "1 automatic success; complication range +2.", fx: {auto: 1, range: 2}, on: 1},
   {n: "Calm and Logical", w: () => "A mood or emotional trait would affect the task", s: "Take 1 Stress to ignore that trait for this task: set it to No effect above."},
@@ -63,7 +66,7 @@ const TALENT_FX = [
   {n: "Precision Maneuvering", re: 1, w: () => "Careful maneuvering, or a risk of collision", s: "Re-roll one d20."},
   {n: "Push the Limits", t: c => c.dept === "conn", w: () => "The environment or engine damage made it harder", s: "Add 1 Threat to ignore that increase.", fx: {diff: "pick", pick: 3, floor: 0, threat: 1, pickLabel: "increase ignored"}},
   {n: "Spacewalk", w: () => "Low or zero gravity made it harder", s: "Ignore that increase.", fx: {diff: "pick", pick: 3, floor: 0, pickLabel: "increase ignored"}},
-  {n: "Covering Advance", w: () => "A task to maneuver your ship", s: "On a success: 2 Momentum. Until your next turn, if the nearest enemy ship attacks someone other than you, that attack's Difficulty equals your ship's Scale.", res: "ok"},
+  {n: "Covering Advance", w: () => "A task to maneuver your ship", s: "On a success: 2 Momentum. The next enemy ship to attack before your next turn, if your ship is the closest to it and it targets someone else, has that attack's Difficulty equal to your ship's Scale.", res: "ok"},
   {n: "Visit Every Star", w: () => "A navigation task", s: "1 bonus Momentum on a success, to spend now.", fx: {bonus: 1}},
   {n: "Starship Expert", t: c => c.dept === "conn", w: () => "Identifying or understanding a type of starship", s: "On a success: 1 bonus Momentum for Obtain Information or a weakness trait.", res: "ok"},
   {n: "Zero-G Combat", t: c => !!c.atk, w: () => "In zero or micro gravity", s: "Use the higher of Conn or Security, and ignore gravity's Difficulty increase."},
@@ -77,6 +80,11 @@ const TALENT_FX = [
   {n: "Procedural Compliance", t: c => c.dept === "engineering", s: "Remove one d20 before rolling for 1 automatic success.", fx: {drop: 1, auto: 1}},
   {n: "Transporter Chief", w: () => "Operating, fixing or altering a transporter", s: "Add 2 Threat: 2 Difficulty lower (not below 0).", fx: {threat: 2, diff: -2, floor: 0}},
   // Security (pp. 161 to 162)
+  {n: "Ambush Tactics", t: c => !!c.atk, w: () => "The target is unaware of you, or has a trait or complication that is a weakness", s: "On a hit: Severity +2.", fx: {sev: 2}},
+  {n: "Steady Hands", t: c => c.atk === "ranged", w: () => "You took the Aim minor action before this attack", s: "Severity +1, on top of what aiming does.", fx: {sev: 1}},
+  {n: "Applied Force", t: c => c.atk === "melee", s: "You may use Fitness instead of Daring: change the attribute above. (Your Unarmed Strike's Severity already includes its +1.)"},
+  {n: "Saboteur", t: c => !!c.atk, w: () => "Attacking a structure, machine or stationary vehicle", s: "You may use Engineering instead of Security: change the department above."},
+  {n: "Interrogation", w: () => "Coercing someone to reveal information in social conflict", s: "On a success: one free Obtain Information question.", res: "ok"},
   {n: "Close Protection", t: c => !!c.atk && c.crew, s: "On a hit: 1 Momentum to protect an ally within Close range, so the next attack on them before your next turn is 1 harder.", res: "ok"},
   {n: "Precision Targeting", re: 1, t: c => c.shipAtk && c.aimed, s: "A starship attack at a chosen system: re-roll one d20."},
   {n: "Lead Investigator", re: 1, w: () => "Finding or analysing evidence of a crime", s: "Re-roll one d20."},
@@ -85,12 +93,14 @@ const TALENT_FX = [
   {n: "Applied Research", w: () => "Once a scene: a task tied to Obtain Information from this scene", s: "The first die you buy is free.", fx: {free: 1}},
   {n: "Computer Expertise", w: () => "Programming or studying a computer system", s: "The first die you buy is free.", fx: {free: 1}},
   {n: "Dedicated Focus", t: (c, x) => c.focus && (!c.focusName || talIs(x, c.focusName)), w: (c, x) => (x && x !== "X" && c.focusName ? "" : "If the focus that applies is your chosen one"), s: "Dice at or under twice the department score 2.", fx: {crit: 1}},
+  {n: "Baffling Briefing", t: c => c.dept === "command", w: () => "Deceiving someone in social conflict with your technical knowledge", s: "You may use Science instead of Command: change the department above."},
   {n: "Did the Reading", s: "Spend 1 Momentum to use Science instead and count a focus (1 more for each later use this scene)."},
-  {n: "Testing a Theory", t: c => c.dept === "engineering" || c.dept === "science", w: () => "You succeeded at a task in this field earlier this adventure", s: "The first die you buy is free. (On a task tied to a hypothesis trait you made, you may re-roll one d20 instead.)", fx: {free: 1}},
+  {n: "Testing a Theory", t: c => c.dept === "engineering" || c.dept === "science", w: () => "You succeeded at a task in this field earlier this adventure", s: "The first die you buy is free. (Also: on a task tied to a hypothesis trait you made, you may re-roll one d20.)", fx: {free: 1}},
   {n: "Theory into Practice", t: c => c.dept === "engineering" || c.dept === "science", w: () => "Using Testing a Theory's free die, or your hypothesis trait", s: "2 bonus Momentum on a success, to spend now.", fx: {bonus: 2}},
   {n: "Learn from Failure", t: c => c.dept === "science", s: "If it fails: 3 Threat, 1 less for each success rolled, creates a trait for what you learned.", res: "fail"},
   {n: "Walking Encyclopedia", s: "Once a session, 2 Momentum: a new focus for the session (its tasks are complication range +1)."},
   // Medicine (pp. 164 to 165)
+  {n: "Doctor's Orders", t: c => c.dept === "command", w: () => "Coordinating others, or pressing someone to take or avoid a course of action", s: "You may use Medicine instead of Command: change the department above."},
   {n: "Combat Medic", t: c => c.dept === "medicine", w: () => "In combat", s: "Ignore one trait that makes it harder: set it to No effect above."},
   {n: "Cutting-Edge Medicine", t: c => c.dept === "medicine" && c.diff >= 3, s: "Up to 3 Momentum: that much Difficulty lower (not below 1); complication range up by the same.", fx: {cost: "pick", diff: "pick", range: "pick", pick: 3, floor: 1, pickLabel: "Momentum spent"}},
   {n: "Cyberneticist", w: () => "Working on, fitting or removing a patient's cybernetics", s: "The first die you buy is free.", fx: {free: 1}},

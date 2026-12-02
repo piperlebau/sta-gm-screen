@@ -67,14 +67,18 @@ function devSheetHtml(c) {
   }`;
 }
 // Fatigued, Defeated and Dying in plain words (Core pp. 278 and 292), for the sheet, the GM's card and the phone
+// Brak'lul (Core p. 108): whoever gives a Klingon First Aid may re-roll a d20. Shown with Defeated on the sheet, card and phone
+const brakNote = c =>
+  hasTalent(c, "Brak'lul") || /^klingon$/i.test(String(speciesName(c) || "").trim()) ? "Brak'lul: whoever gives them First Aid may re-roll one d20 (Core p. 108)" : "";
 function conditionHtml(c) {
   const f = fatigueTask(c, "", 0),
-    shut = shutAttr(c);
+    shut = shutAttr(c),
+    brak = brakNote(c) ? " " + brakNote(c) + "." : "";
   return html`${f.on ? html`<p class="cond">Fatigued: every task is +1 Difficulty${shut ? html`, and ${svCap(shut)} is shut down: any task using it fails` : ", and one attribute is shut down (not chosen yet)"}. Core p. 278.</p>` : ""}${
     isDying(c)
-      ? html`<p class="cond dying"><b>Dying.</b> Defeated with a Deadly Injury: dies at the end of the scene without medical attention (First Aid, Daring + ${healDept(c, speciesName(c))}, Difficulty 2). Core p. 292.</p>`
+      ? html`<p class="cond dying"><b>Dying.</b> Defeated with a Deadly Injury: dies at the end of the scene without medical attention (First Aid, Daring + ${healDept(c, speciesName(c))}, Difficulty 2). Core p. 292.${brak}</p>`
       : c.defeated
-        ? html`<p class="cond">Defeated: can't take actions for the rest of the scene. Core p. 292.</p>`
+        ? html`<p class="cond">Defeated: can't take actions for the rest of the scene. Core p. 292.${brak}</p>`
         : ""
   }`;
 }

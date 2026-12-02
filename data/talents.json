@@ -148,7 +148,7 @@
   "name": "Second Wind",
   "category": "General",
   "requirement": "",
-  "text": "Starting your turn, you can use Determination to shake off the Defeated state and get back Stress until you reach half your maximum. Normal rules for spending Determination still apply.",
+  "text": "At the start of your turn, you may spend Determination to remove the Defeated state and clear up to half your maximum Stress. The normal requirements for spending Determination still apply.",
   "page": 150
  },
  {
@@ -476,7 +476,7 @@
   "id": "empathy",
   "name": "Empathy",
   "category": "Esoteric",
-  "requirement": "",
+  "requirement": "Gamemaster's discretion",
   "text": "You sense the emotions of most nearby living beings and can talk telepathically with empaths, telepaths and those you know extremely well. You cannot switch this off except against resistant beings. Singling out or blocking emotions needs a task, harder when stressful or crowded.",
   "page": 155
  },
@@ -484,7 +484,7 @@
   "id": "extrasensory-perception",
   "name": "Extrasensory Perception",
   "category": "Esoteric",
-  "requirement": "",
+  "requirement": "Gamemaster's discretion",
   "text": "You gain hints beyond normal senses, as guesses or flashes of insight, and are vulnerable to psychic dangers. At any time you may ask the gamemaster for hints, or they may offer them. Each hint adds 1 Threat, and you may decline.",
   "page": 155
  },
@@ -492,15 +492,15 @@
   "id": "psychokinesis",
   "name": "Psychokinesis",
   "category": "Esoteric",
-  "requirement": "",
-  "text": "You can move objects at Close range with force equal to your physical strength. Spend 1 Momentum (Repeatable) per extra person's force; Medium range costs 1, Long 2. To strike, add 1 Threat for a Control + Security Ranged Attack, Difficulty 2, Severity 3.",
+  "requirement": "Gamemaster's discretion",
+  "text": "You can move objects at Close range with the force your body could exert, with concentration and never violently. 1 Momentum (Immediate, Repeatable) adds one more person's worth of force; reaching Medium range costs 1 Momentum, Long 2. To strike instead, add 1 Threat: a Control + Security Ranged Attack at Difficulty 2, a Stun or Deadly Injury of Severity 3.",
   "page": 156
  },
  {
   "id": "telepathic-projection",
   "name": "Telepathic Projection",
   "category": "Esoteric",
-  "requirement": "Telepathy",
+  "requirement": "Telepathy; gamemaster's discretion",
   "text": "You can project thoughts into minds of any creature not immune to telepathy and read its replies. Offensively, make a Presence + Security task at Difficulty 2, plus 1 per range category beyond Close, to inflict a Stun or Deadly Injury, Severity 3, Piercing.",
   "page": 156
  },
@@ -508,7 +508,7 @@
   "id": "telepathy",
   "name": "Telepathy",
   "category": "Esoteric",
-  "requirement": "",
+  "requirement": "Gamemaster's discretion",
   "text": "You sense surface thoughts and emotions of most nearby living beings and talk telepathically with empaths, telepaths and those you know extremely well. You cannot switch this off except against resistant beings. Singling out minds or searching memories needs a task, harder in difficult conditions.",
   "page": 156
  },
@@ -541,7 +541,7 @@
   "name": "Bolster",
   "category": "Command",
   "requirement": "Command 3+",
-  "text": "Once a Command task goes well in an action scene, 1 Momentum (Repeatable) restores 1 Stress to a single ally able to see and hear you. You may affect several allies, but each recovers only 1 Stress per use.",
+  "text": "Once a Command task succeeds in an action scene, 1 Momentum (Repeatable) lets one ally who can see and hear you recover 1 Stress. You may affect several allies, but each recovers only 1 Stress per use.",
   "page": 156
  },
  {
@@ -653,7 +653,7 @@
   "name": "Covering Advance",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "After succeeding at a task to maneuver your ship, you may spend 2 Momentum to cover allied ships. If an enemy ship nearest to you attacks before your next turn without targeting you, its Attack Difficulty equals your ship's Scale.",
+  "text": "After succeeding at a task to maneuver your ship, you may spend 2 Momentum to cover allied ships. The next enemy ship to attack before your next turn, if your ship is the closest one to it and it targets someone else, has an Attack Difficulty equal to your ship's Scale.",
   "page": 158
  },
  {
@@ -1293,7 +1293,7 @@
   "name": "Stimulant Shot",
   "category": "Medicine",
   "requirement": "Medicine 3+",
-  "text": "Reviving a Defeated ally through First Aid, you can add 1 Threat to let them regain Stress equal to your Medicine rating. Each character can benefit only once per adventure.",
+  "text": "When you revive a Defeated ally with First Aid, you can add 1 Threat to let them recover Stress equal to your Medicine rating. Each character can benefit only once per adventure.",
   "page": 165
  },
  {

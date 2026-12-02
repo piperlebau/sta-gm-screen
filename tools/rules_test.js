@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -384,7 +384,45 @@ eq("Lifepath: limits cut over-cap points, then all but the kept one at the cap",
   atMax: ["a", "b"]
 });
 eq("Lifepath: limits keep the chosen one", L.limits({a: 12, b: 12, c: 9}, 12, "b"), {cut: {a: 1}, points: 1, atMax: ["a", "b"]});
+{
+  // a civilian career's optional move (Core pp. 125 and 126) can't involve a department the step raised
+  const sw = draft();
+  sw.car.swapFrom = sw.car.major;
+  sw.car.swapTo = L.D.find(x => x !== sw.car.major && !sw.car.minors.includes(x));
+  check("Lifepath: a civilian's moved point can't come from a department the career raised", (L.derive(sw, null).issues.car || []).some(x => /optional move/.test(x)), L.derive(sw, null).issues);
+}
 eq(
+  "Focuses at creation: Breadth of Study +2, Visit Every Star +1, Ship's Doctor +2; a focus for the rest of an adventure doesn't count (Core pp. 105, 132, 137, 143, 154, 159)",
+  [
+    R.extraFocuses(["You may choose two additional focuses."]),
+    R.extraFocuses([L.spOf("denobulan").ability.text]),
+    R.extraFocuses([grab("TALENTS").find(t => t.name === "Visit Every Star").text]),
+    R.extraFocuses([LP.roles.find(x => x.id === "ships-doctor").benefit]),
+    R.extraFocuses([grab("TALENTS").find(t => t.name === "Joined").text, grab("TALENTS").find(t => t.name === "Walking Encyclopedia").text]),
+    R.extraFocuses([L.spOf("human").ability.text, "", null])
+  ],
+  [2, 2, 1, 2, 0, 0]
+);
+{
+  const LT2 = R.makeLifepath(grab("LP"), grab("SPECIES"), grab("TALENTS")),
+    den = Object.assign(draft(), {species: {id: "denobulan", pick: []}});
+  den.fin.talents = ["Visit Every Star"];
+  eq("Lifepath: a Denobulan with Visit Every Star finishes with 9 focuses", LT2.derive(den, null).focusNeed, 9);
+  const ctx = {A: L.A, D: L.D, F: LP.final, species: L.spOf("denobulan"), spBonus: L.spBonus, spAttrs: L.spAttrs, roles: LP.roles, talents: grab("TALENTS")};
+  eq("Creation in Play: a Denobulan Ship's Doctor has 10 focuses open", R.cipDerive({role: "ships-doctor"}, ctx).open.focuses, 10);
+}
+{
+  // a milestone trains a supporting character up to 4 talents; their species ability doesn't count (Core p. 167)
+  const s3 = {kind: "support", special: [{name: "Brak'lul", ability: true}, {name: "Tough"}, {name: "Bold"}, {name: "Dauntless"}]};
+  const r1 = R.devChange(s3, {what: "talent", text: "Studious"}, "train"),
+    r2 = R.devChange(s3, {what: "talent", text: "Cautious"}, "train");
+  eq("milestone training: a 4th talent beside the species ability, then no more", [r1.ok, r2.ok, R.supTalents(s3).length], [true, false, 4]);
+}
+{
+  const nov = {special: [{name: "Untapped Potential"}], attributes: {daring: 11}, departments: {conn: 4}};
+  eq("an arc can't take a character with Untapped Potential past 11 or 4 (Core pp. 127, 169)", [R.devChange(nov, {what: "attr", up: "daring"}, "arc").ok, R.devChange(nov, {what: "dept", up: "conn"}, "arc").ok], [false, false]);
+}
+eq("Lifepath: Untapped Potential lowers the ceiling only, several may stay at 11 (the owner's ruling, p. 127)", L.limits({a: 12, b: 11, c: 11}, 11, "", false), {cut: {a: 1}, points: 1, atMax: ["a", "b", "c"]});eq(
   "Lifepath: species bonuses",
   [L.spBonus({attributes: "Any three attributes"}).choose, L.spBonus({attributes: "+1 Control, Fitness, Presence"}).fixed.length],
   [3, 3]
@@ -669,6 +707,13 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("a Saurian's claws make an Unarmed Strike Stun or Deadly; Nerve Pinch is a Melee Stun 3 Intense attack", [sw[0].injury, sw[1].name, sw[1].severity, sw[1].qualities, sw[1].nerve], ["Stun, Deadly", "Nerve Pinch", 3, "Intense", true]);
   eq("an android is repaired with Engineering, or either with Biosynthetic Construction", [R.healDept({}, "Android"), R.healDept({special: [{name: "Biosynthetic Construction"}]}, "Android"), R.healDept({}, "Vulcan")], ["Engineering", "Engineering or Medicine", "Medicine"]);
   eq("Duranium Polyalloy Construction: +1 Protection", [R.talentProtection({special: [{name: "Duranium Polyalloy Construction"}]}), R.talentProtection({})], [1, 0]);
+  eq("Durability: Protection 2 (Core p. 155)", R.talentProtection({special: [{name: "Durability"}]}), 2);
+  const fist = R.speciesWeapons({special: [{name: "Martial Artist"}, {name: "Mean Right Hook"}, {name: "Applied Force"}]}, [{name: "Unarmed Strike", type: "Melee", injury: "Stun", severity: 2, qualities: ""}, {name: "Phaser"}], "Human");
+  eq("Martial Artist, Mean Right Hook, Applied Force: the Unarmed Strike is Stun or Deadly, Intense, Severity +1; other weapons untouched (Core pp. 161, 162)", [fist[0].injury, fist[0].qualities, fist[0].severity, fist[1].severity], ["Stun, Deadly", "Intense", 3, undefined]);
+  const sp = (s, o) => R.talentRows({special: [{name: s}]}, Object.assign({crew: true, attr: "control", dept: "science", diff: 2, buy: 1}, o)).map(r => r.e.n).join();
+  eq("Intense (Andorian) and Patient (Trill): shown when dice were bought with Threat or Momentum, for player characters only (Core pp. 100, 112)", [sp("Intense", {buyT: true}), sp("Intense", {buyM: true}), sp("Patient", {buyM: true}), sp("Patient", {buyM: true, crew: false})], ["Intense", "", "Patient", ""]);
+  const amb = R.talentRows({special: [{name: "Ambush Tactics"}, {name: "Steady Hands"}]}, {crew: true, atk: "ranged"});
+  eq("Ambush Tactics and Steady Hands: Severity +2 and +1 once ticked (Core pp. 161, 162)", R.talentMods(amb, {ambushtactics: {on: true}, steadyhands: {on: true}}, 2).sev, 3);
   const an = {special: [{name: "Synthetic Life-Form"}, {name: "Duranium Polyalloy Construction"}, {name: "To Battle!"}]},
     rws = o => R.talentRows(an, Object.assign({crew: true, attr: "reason", dept: "science", diff: 2, buy: 0}, o));
   eq("android: an automatic success on Reason and (Duranium) Fitness tasks, ticked to start with", [R.talentMods(rws({}), {}, 2).auto, R.talentMods(rws({attr: "fitness"}), {}, 2).auto, R.talentMods(rws({attr: "daring"}), {}, 2).auto], [1, 1, 0]);

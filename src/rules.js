@@ -31,8 +31,9 @@ function speciesProtection(name, stun) {
   const p = SPECIES_PROT[String(name || "").trim()];
   return p ? (stun ? p.stun : p.all) : 0;
 }
-// Protection from talents (Species Sourcebook p. 11): Duranium Polyalloy Construction, +1 against all attacks
-const talentProtection = c => (hasTalent(c, "Duranium Polyalloy Construction") ? 1 : 0);
+// Protection from talents: Durability, Protection 2 (Core p. 155); Duranium Polyalloy Construction, +1 against all attacks
+// (Species Sourcebook p. 11)
+const talentProtection = c => (hasTalent(c, "Durability") ? 2 : 0) + (hasTalent(c, "Duranium Polyalloy Construction") ? 1 : 0);
 // the department that treats this character's injuries: an android is repaired with Engineering, or either with
 // Biosynthetic Construction (Species Sourcebook pp. 10 and 11)
 function healDept(c, sp) {
@@ -40,10 +41,22 @@ function healDept(c, sp) {
   return hasTalent(c, "Biosynthetic Construction") ? "Engineering or Medicine" : "Engineering";
 }
 // a character's own weapons as their species and talents shape them: a Saurian's claws make an Unarmed Strike Stun or
-// Deadly (Species Sourcebook p. 102); Nerve Pinch is a Melee, Stun 3, Intense attack that may use Science or Medicine
-// instead of Security (Core p. 154)
+// Deadly (Species Sourcebook p. 102), as Martial Artist does (Core p. 162); Mean Right Hook gives it Intense (p. 162);
+// Applied Force adds 1 to its Severity (p. 161); Nerve Pinch is a Melee, Stun 3, Intense attack that may use Science or
+// Medicine instead of Security (Core p. 154)
 function speciesWeapons(c, ws, sp) {
-  let out = list(ws).map(w => (/^saurian$/i.test(String(sp || "").trim()) && /unarmed/i.test(w.name || "") && !/deadly/i.test(w.injury || "") ? Object.assign({}, w, {injury: "Stun, Deadly", claws: true}) : w));
+  const claws = /^saurian$/i.test(String(sp || "").trim()),
+    martial = hasTalent(c, "Martial Artist"),
+    hook = hasTalent(c, "Mean Right Hook"),
+    force = hasTalent(c, "Applied Force");
+  let out = list(ws).map(w => {
+    if (!/unarmed/i.test(w.name || "")) return w;
+    const x = Object.assign({}, w);
+    if ((claws || martial) && !/deadly/i.test(x.injury || "")) Object.assign(x, {injury: "Stun, Deadly"}, claws ? {claws: true} : {});
+    if (hook && !hasQ(wQual(x), "Intense")) x.qualities = [x.qualities, "Intense"].filter(q => q && String(q).trim()).join(", ");
+    if (force) x.severity = (+x.severity || 1) + 1;
+    return x;
+  });
   if (hasTalent(c, "Nerve Pinch") && !out.some(w => /nerve pinch/i.test(w.name || "")))
     out = out.concat({name: "Nerve Pinch", type: "Melee", injury: "Stun", severity: 3, size: "", qualities: "Intense", escalation: 0, nerve: true});
   return out;
@@ -576,6 +589,12 @@ function arcLength(log, backId, v) {
 }
 // the log entries a value can call back to: unused entries where it was used, or where it was written as a rewrite (p. 167)
 const callBackable = (c, v) => list(c && c.plog).filter(e => !e.called && (list(e.uses).some(u => u.v === v) || list(e.rewrote).some(r => r.to === v)));
+// a supporting character's talents, without the species ability their sheet lists too (support.js marks it; older ones are
+// known by the species' ability name, on pages that have the species list)
+const supTalents = c =>
+  list(c && c.special).filter(
+    x => !(x && x.ability) && !(typeof speciesEntry === "function" && typeof speciesName === "function" && ((speciesEntry(speciesName(c)) || {}).ability || {}).name === (x && x.name))
+  );
 // a development change (pp. 167 and 169). mode: "adjust" (any value used), "milestone", "arc". ch = {what, up, down, old,
 // text, sup}. Checks it against the book's limits and applies it; returns {ok, why, text}. ship: the crew's ship; sup: the
 // supporting character, for "support".
@@ -629,7 +648,7 @@ function devChange(c, ch, mode, ship, sup) {
     if (w === "attr") return raise(A, 12, null, "attribute");
     if (w === "dept") return raise(D, 5, null, "department");
     if (w === "focus") return addItem(c.focuses || (c.focuses = []), "focus", 6);
-    if (w === "talent") return addItem(c.special || (c.special = []), "talent", 4);
+    if (w === "talent") return supTalents(c).length >= 4 ? no("No more than 4 talents.") : addItem(c.special || (c.special = []), "talent");
     return no("Pick what improves.");
   }
   if (mode === "adjust") {
@@ -650,9 +669,10 @@ function devChange(c, ch, mode, ship, sup) {
     if (w === "shiptal") return swapItem(ship.special || (ship.special = []), "talent");
     return no("Pick a change.");
   }
-  // a character arc (p. 169)
-  if (w === "attr") return raise(A, 12, null, "attribute");
-  if (w === "dept") return raise(D, 5, null, "department");
+  // a character arc (p. 169); Untapped Potential still holds attributes to 11 and departments to 4 (p. 127)
+  const untapped = hasTalent(c, "Untapped Potential");
+  if (w === "attr") return raise(A, untapped ? 11 : 12, null, "attribute");
+  if (w === "dept") return raise(D, untapped ? 4 : 5, null, "department");
   if (w === "value") return addItem(c.values || (c.values = []), "value");
   if (!ship) return no("There is no crew ship to change.");
   ship.arcUp = ship.arcUp || {sys: {}, dept: {}};
@@ -661,6 +681,20 @@ function devChange(c, ch, mode, ship, sup) {
   if (w === "shiptal") return addItem(ship.special || (ship.special = []), "talent");
   return no("Pick a change.");
 }
+
+// ---- focuses at creation (Core p. 132): six, plus any a species ability, talent or role grants, such as Breadth of Study
+// (+2, p. 105), Visit Every Star (+1, p. 159) or the Ship's Doctor role (+2, p. 137). A focus gained only for the rest of an
+// adventure or session (Joined, Walking Encyclopedia) doesn't count.
+const FOCUS_N = {a: 1, an: 1, one: 1, 1: 1, two: 2, 2: 2};
+function extraFocuses(texts) {
+  return list(texts).reduce((s, t) => {
+    t = String(t || "");
+    if (/for the rest of/i.test(t)) return s;
+    const m = /\b(?:gain|choose|select|take)s?\s+(?:up to\s+)?(an?|one|two|1|2)\s+(?:additional|extra)\s+focus/i.exec(t) || /^\s*(two|2|an?)\s+extra\s+focuses\b/i.exec(t);
+    return s + (m ? FOCUS_N[m[1].toLowerCase()] || 0 : 0);
+  }, 0);
+}
+const ROLE_FOCUSES = {"Ship's Doctor": 2}; // the role benefit (p. 137), for pages without the builder's role list
 
 // ---- values: a challenged value is crossed out and can't be used until it is rewritten at the end of the mission (Core p. 263)
 const isChallenged = (c, v) => list(c && c.challenged).includes(v);

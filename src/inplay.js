@@ -3,6 +3,14 @@
 // The draft: {name, pronouns, role, trait, attr: {control: 0..5 (index into the ratings)}, spPick: [attrs], split: "53" | "44",
 //   d1, d2, value, fill: bool, values: [3], focuses: [6], talents: [4], later: {dept: 3 | 2 | 1}}
 const CIP = {page: 142, attrs: [10, 10, 9, 9, 8, 7], splits: {53: [5, 3], 44: [4, 4]}, later: [3, 2, 2, 1], values: 3, focuses: 6, talents: 4};
+// six focuses, plus any the species ability, the role or a talent grants (p. 143; extraFocuses in rules.js).
+// ctx.roles and ctx.talents are the builder's lists; without them only the species ability counts
+function cipFocuses(c, ctx, talents) {
+  const sp = ctx.species || null,
+    role = list(ctx.roles).find(x => x.id === (c || {}).role),
+    tx = list(talents).map(n => (list(ctx.talents).concat(list(sp && sp.talents)).find(t => t && t.name === n) || {}).text);
+  return CIP.focuses + extraFocuses([sp && sp.ability && sp.ability.text, role && role.benefit].concat(tx));
+}
 function cipDerive(c, ctx) {
   c = c || {};
   const {A, D, F} = ctx,
@@ -48,8 +56,8 @@ function cipDerive(c, ctx) {
   if (c.fill) {
     more.push(...(c.values || []).map(str).filter(Boolean).slice(0, CIP.values));
     values.push(...more);
-    focuses.push(...(c.focuses || []).map(str).filter(Boolean).slice(0, CIP.focuses));
     talents.push(...(c.talents || []).map(str).filter(Boolean).slice(0, CIP.talents));
+    focuses.push(...(c.focuses || []).map(str).filter(Boolean).slice(0, cipFocuses(c, ctx, talents)));
     let twice = false;
     rest.forEach(k => {
       const n = (c.later || {})[k];
@@ -67,17 +75,18 @@ function cipDerive(c, ctx) {
   const up = talents.includes("Untapped Potential"),
     aMax = up ? F.untappedAttrMax : F.attrMax,
     dMax = up ? F.untappedDeptMax : F.deptMax;
-  if (A.some(a => at[a] > aMax) || A.filter(a => at[a] === aMax).length > 1)
-    issues.push("Attributes go over the limit: " + aMax + " at most, and only one at " + aMax + ".");
-  if (D.some(k => dp[k] > dMax) || D.filter(k => dp[k] === dMax).length > 1)
-    issues.push("Departments go over the limit: " + dMax + " at most, and only one at " + dMax + (up ? " with Untapped Potential" : "") + ".");
+  // Untapped Potential lowers the ceiling only: several may sit at it (the owner's ruling on p. 127)
+  if (A.some(a => at[a] > aMax) || (!up && A.filter(a => at[a] === aMax).length > 1))
+    issues.push("Attributes go over the limit: " + aMax + " at most" + (up ? " with Untapped Potential" : ", and only one at " + aMax) + ".");
+  if (D.some(k => dp[k] > dMax) || (!up && D.filter(k => dp[k] === dMax).length > 1))
+    issues.push("Departments go over the limit: " + dMax + " at most" + (up ? " with Untapped Potential" : ", and only one at " + dMax) + ".");
   const open = {
     values: CIP.values - more.length,
-    focuses: CIP.focuses - focuses.length,
+    focuses: cipFocuses(c, ctx, talents) - focuses.length,
     talents: CIP.talents - talents.length,
     depts: left
   };
-  return {at, dp, values, focuses, talents, open, rest, spAt, placed, issues, ready: !issues.length};
+  return {at, dp, values, focuses, talents, open, rest, spAt, placed, issues, ready: !issues.length, nFocus: cipFocuses(c, ctx, talents)};
 }
 // what is left to decide in play, in words
 function cipOpenText(o) {

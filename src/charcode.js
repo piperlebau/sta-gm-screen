@@ -41,13 +41,18 @@ function checkCharacter(o) {
     td = D6.reduce((s, k) => s + (+dp[k] || 0), 0) + od;
   if (ta !== 56) bad.push("attributes total " + ta + ", not 56");
   if (td !== 16) bad.push("departments total " + td + ", not 16");
-  if (A6.some(k => at[k] > aMax) || A6.filter(k => at[k] === aMax).length > 1)
-    bad.push("attributes over the limit (" + aMax + ", only one at " + aMax + ")");
-  if (D6.some(k => dp[k] > dMax) || D6.filter(k => dp[k] === dMax).length > 1)
-    bad.push("departments over the limit (" + dMax + ", only one at " + dMax + ")");
+  // Untapped Potential lowers the ceiling only: several may sit at 11 or 4 (the owner's ruling on p. 127)
+  if (A6.some(k => at[k] > aMax) || (!up && A6.filter(k => at[k] === aMax).length > 1))
+    bad.push("attributes over the limit (" + aMax + (up ? "" : ", only one at " + aMax) + ")");
+  if (D6.some(k => dp[k] > dMax) || (!up && D6.filter(k => dp[k] === dMax).length > 1))
+    bad.push("departments over the limit (" + dMax + (up ? "" : ", only one at " + dMax) + ")");
   const nf = (o.focuses || []).length + (op.focuses || 0),
     nt = (o.talents || []).length + (op.talents || 0);
-  if (nf !== 6) bad.push(nf + " focuses, not 6");
+  // six focuses, plus any the species ability, talents or role grant (Core p. 132)
+  const sp = typeof speciesEntry === "function" ? speciesEntry(o.species) : null,
+    tx = (o.talents || []).map(n => (typeof DATA !== "undefined" ? DATA.find(e => e.section === "talents" && e.title === n) || {} : {}).summary),
+    fn = 6 + extraFocuses([sp && sp.ability && sp.ability.text].concat(tx)) + (ROLE_FOCUSES[o.role] || 0);
+  if (nf !== fn) bad.push(nf + " focuses, not " + fn);
   if (nt !== 4) bad.push(nt + " talents, not 4");
   const nv = (o.values || []).length + (op.values || 0),
     left = typeof cipOpenText === "function" ? cipOpenText(op) : "";
@@ -56,7 +61,7 @@ function checkCharacter(o) {
     text: bad.length
       ? "Rules check: " + bad.join("; ") + "."
       : "Rules check passed: totals 56 and 16, within the limits" +
-        (left ? ". Open for play: " + left : ", 6 focuses, 4 talents" + (nv < 4 ? ", " + nv + " of 4 values (the rest can be decided in play)" : "")) +
+        (left ? ". Open for play: " + left : ", " + fn + " focuses, 4 talents" + (nv < 4 ? ", " + nv + " of 4 values (the rest can be decided in play)" : "")) +
         "."
   };
 }

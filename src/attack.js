@@ -46,7 +46,7 @@ function attackDlg(c) {
       <span>${field("kOS", "Target\'s successes (this becomes the Difficulty)", 1, 0, 9)}</span><span>${numStep("kDB", "Extra dice the target buys", 0, 0, 3)}</span></div>
       <label class="chk" id="kDMW"><input id="kDM" type="checkbox" checked> Pay with Momentum first, then add Threat</label>
       <p class="hint" id="kTal" hidden></p><div class="trkBtns"><button type="button" class="btn" data-k="defroll">Roll for the target</button>
-      <button type="button" class="btn" data-k="defre" id="kDefRe" hidden></button></div>
+      <button type="button" class="btn" data-k="defre" id="kDefRe" hidden></button></div><div id="kDefDice"></div>
       <p class="sub" id="kOR"></p></div><p class="out" id="kSum"></p><div class="trkBtns">
       <button type="button" class="btn pri" data-k="go">Continue to the roll</button></div><p class="cite">Rules: Core pp. 290 to 293.</p>`,
     null,
@@ -92,6 +92,11 @@ function attackInput(ev) {
   const id = ev && ev.target ? ev.target.id : "";
   if (id === "kA") attackFill(true);
   else if (id === "kW") attackFill(false);
+  if (id === "kA" || id === "kT") {
+    // a defence re-roll belongs to the target that rolled it
+    $("#kDefDice").innerHTML = "";
+    $("#kDefRe").hidden = true;
+  }
   const A = state.chars.find(x => x.id === $("#kA").value),
     w = weaponsFor(A)[+$("#kW").value] || {},
     charge = hasQ(wQual(w), "Charge"),
@@ -155,12 +160,19 @@ onDlg("k", b => {
       $("#kOR").textContent = "Not enough Threat: " + db.cost + " for " + db.buy + (db.buy === 1 ? " die" : " dice") + ", and you have " + state.threat + ".";
       return;
     }
+    // The Ushaan re-rolls any number of the dice (Core p. 151): only the ticked ones; Warrior's Spirit re-rolls the pool (p. 153)
+    const ush = again && defTalent(T) === "The Ushaan" && list(dlg.def.d).length,
+      pick = ush ? [...document.querySelectorAll("#kDefDice [data-dd]")].filter(x => x.checked).map(x => +x.dataset.dd) : [];
+    if (ush && !pick.length) {
+      $("#kOR").textContent = "Tick the dice to re-roll first.";
+      return;
+    }
     if (!again) {
       state.momentum -= useM;
       state.threat = Math.max(0, state.threat + addT - (crew ? 0 : db.cost));
       dlg.def = {t: T.id, n: db.n, threat: addT > 0, used: false};
     } else dlg.def.used = true;
-    const d = Array.from({length: again ? dlg.def.n : db.n}, d20),
+    const d = ush ? dlg.def.d.map((v, i) => (pick.includes(i) ? d20() : v)) : Array.from({length: again ? dlg.def.n : db.n}, d20),
       rolled = d.reduce((x, v) => x + scoreDie(v, tn, T.departments.security || 0, !!foc), 0),
       s = defendSuccesses(rolled, T, at), // Fatigued sets 1 less, or none with the shut-down attribute (Core pp. 256 and 278)
       fat = s !== rolled ? (shutAttr(T) === at ? ", none: " + cap(at) + " is shut down while Fatigued" : ", 1 less for Fatigued") : "";
@@ -194,9 +206,17 @@ onDlg("k", b => {
       cur().id
     );
     // Warrior's Spirit or The Ushaan: one re-roll of the defence, when the dice were bought by adding Threat
-    const dt = m ? defTalent(T) : "";
-    $("#kDefRe").hidden = !dt || !dlg.def.threat || dlg.def.used;
-    $("#kDefRe").textContent = dt + ": re-roll " + (dt === "The Ushaan" ? "their dice" : "the whole pool");
+    const dt = m ? defTalent(T) : "",
+      can = !!dt && dlg.def.threat && !dlg.def.used,
+      sec = T.departments.security || 0;
+    dlg.def.d = d;
+    $("#kDefRe").hidden = !can;
+    $("#kDefRe").textContent = dt + ": re-roll " + (dt === "The Ushaan" ? "the ticked dice" : "the whole pool");
+    // The Ushaan: the dice that scored nothing are ticked to start with; the player may change that
+    $("#kDefDice").innerHTML =
+      can && dt === "The Ushaan"
+        ? html`<p class="sub">Dice to re-roll:</p><div class="row">${d.map((v, i) => html`<label class="chk"><input type="checkbox" data-dd="${String(i)}"${scoreDie(v, tn, sec, !!foc) ? "" : " checked"}> ${String(v)}</label>`)}</div>`
+        : "";
     save();
     pools();
     attackInput({target: $("#kOS")}); // as if the successes were typed: keeps Opposed and the defender's focus as they are

@@ -525,8 +525,8 @@ const VIEWS = {
       h += html`<p class="sub">
         ${raw(emptyV)} earlier value${emptyV > 1 ? "s are" : " is"} still blank. You can go back and fill them in, or leave them to decide in play.</p>`;
     h += html`<h3>Attributes</h3>
-      <p class="sub">Limit ${raw(r.aMax)}, and only one at ${raw(r.aMax)}${r.untapped ? " (Untapped Potential)" : ""}.</p>`;
-    if (fa.atMax.length > 1)
+      <p class="sub">${r.untapped ? html`Limit ${raw(r.aMax)} while you have Untapped Potential; more than one may be at ${raw(r.aMax)} (p. 127).` : html`Limit ${raw(r.aMax)}, and only one at ${raw(r.aMax)}.`}</p>`;
+    if (fa.atMax.length > 1 && !r.untapped)
       h += html`<p>Several attributes reached ${raw(r.aMax)}. Which one keeps it?</p><div class="row">
         ${fa.atMax.map(a => pick("fin.keepA", a, (d.fin.keepA || fa.atMax[0]) === a))}</div>`;
     if (fa.points)
@@ -542,8 +542,8 @@ const VIEWS = {
         !(d.fin.plusA || []).includes(a) && (d.fin.plusA || []).length >= 2
       )
     )}</div>`;
-    h += html`<h3>Departments</h3><p class="sub">Limit ${raw(r.dMax)}, and only one at ${raw(r.dMax)}.</p>`;
-    if (fd.atMax.length > 1)
+    h += html`<h3>Departments</h3><p class="sub">${r.untapped ? html`Limit ${raw(r.dMax)} while you have Untapped Potential; more than one may be at ${raw(r.dMax)} (p. 127).` : html`Limit ${raw(r.dMax)}, and only one at ${raw(r.dMax)}.`}</p>`;
+    if (fd.atMax.length > 1 && !r.untapped)
       h += html`<p>Several departments reached ${raw(r.dMax)}. Which one keeps it?</p><div class="row">
         ${fd.atMax.map(x => pick("fin.keepD", x, (d.fin.keepD || fd.atMax[0]) === x))}</div>`;
     if (fd.points)
@@ -565,9 +565,9 @@ const VIEWS = {
     const r = derive();
     let h = html`<h2>Step 7: Talents and focuses</h2><p>A finished character has six focuses and four talents. ${pg(132)}</p>`;
     const nf = r.focuses.filter(Boolean).length - (d.fin.focuses || []).filter(Boolean).length;
-    if (nf < F.focuses)
-      h += html`<h3>Focuses</h3><p>You need ${raw(F.focuses - nf)} more:</p>
-        ${raw(Array.from({length: F.focuses - nf}, (_, i) => txt("fin.focuses." + i, "Focus", (d.fin.focuses || [])[i], "")).join(""))}`;
+    if (nf < r.focusNeed)
+      h += html`<h3>Focuses</h3><p>You need ${raw(r.focusNeed - nf)} more${r.focusNeed > F.focuses ? html` (six, plus ${raw(r.focusNeed - F.focuses)} from your species, talents or role, p. 132)` : ""}:</p>
+        ${raw(Array.from({length: r.focusNeed - nf}, (_, i) => txt("fin.focuses." + i, "Focus", (d.fin.focuses || [])[i], "")).join(""))}`;
     h += html`<h3>Talents</h3>
       ${r.talentsAuto.length ? html`<p class="sub">From Experience: ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(", ")}.</p>` : ""}
       <p>Choose ${raw(r.talentNeed)} (${raw((d.fin.talents || []).length)} chosen). Ones you qualify for come first.</p>${talentList(r)}`;
@@ -584,7 +584,9 @@ const VIEWS = {
           html`<optgroup label="${raw(g)} roles">${LP.roles
             .filter(x => x.group === g)
             .map(x => html`<option value="${x.id}"${x.id === d.fin.role ? " selected" : ""}>${x.name}</option>`)}</optgroup>`
-      )}</select>${d.fin.role ? raw((x => html`<p class="sub">${x.benefit} ${pg(x.page)}</p>`)(LP.roles.find(x => x.id === d.fin.role))) : ""}
+      )}</select>${d.fin.role ? raw((x => html`<p class="sub">${x.benefit} ${pg(x.page)}</p>`)(LP.roles.find(x => x.id === d.fin.role))) : ""}${
+        d.fin.role === "expert" ? txt("fin.roleValue", "The Expert's extra value", d.fin.roleValue, "", "What your work means to you. You can leave it to decide in play.") : ""
+      }
       <label for="rank">Rank (Starfleet and military)</label><select id="rank" data-sel="fin.rank">
       <option value="">None, or decide at the table</option>${rankOpts(r)}</select><p class="sub">${pg(LP.ranks.page)}</p>
       <label for="t-notes">Notes (optional)</label><textarea id="t-notes" data-text="fin.notes">${d.fin.notes || ""}</textarea>`;
@@ -808,7 +810,7 @@ function aaoSel() {
   const i = CIP.attrs.findIndex((v, j) => !A.some(a => c.attr[a] === j));
   return i >= 0 ? i : null;
 }
-const aaoDerive = () => cipDerive(d.aao, {A, D, F, species: aaoSp(), spBonus, spAttrs});
+const aaoDerive = () => cipDerive(d.aao, {A, D, F, species: aaoSp(), spBonus, spAttrs, roles: LP.roles, talents: TALENTS});
 const aaoIssues = r => (String(d.aao.name || "").trim() ? [] : ["Give your character a name."]).concat(r.issues);
 function aaoSheet() {
   const c = d.aao,
@@ -843,7 +845,7 @@ function aaoFill(r) {
   const c = d.aao,
     left = r.open.depts;
   return html`<h4>Three more values</h4><p class="sub">Your first is above. ${pg(132)}</p>${[0, 1, 2].map(i => txt("aao.values." + i, "Value " + (i + 2), (c.values || [])[i], ""))}
-    <h4>Six focuses</h4>${[0, 1, 2, 3, 4, 5].map(i => txt("aao.focuses." + i, "Focus " + (i + 1), (c.focuses || [])[i], ""))}
+    <h4>${r.nFocus > 6 ? html`${raw(r.nFocus)} focuses` : "Six focuses"}</h4>${r.nFocus > 6 ? html`<p class="sub">Six, plus ${raw(r.nFocus - 6)} from your species, role or talents. ${pg(143)}</p>` : ""}${Array.from({length: r.nFocus}, (_, i) => txt("aao.focuses." + i, "Focus " + (i + 1), (c.focuses || [])[i], ""))}
     <h4>The other departments</h4><p class="sub">${left.length ? "Still to give: " + left.join(", ") + "." : "All given."} Each of 3, 2, 2 and 1 goes to one department.</p>
     <div class="later">${r.rest.map(k => {
       const mine = (c.later || {})[k];
