@@ -3,6 +3,9 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 Handoff: the Friday cut-off loosened (Claude Opus 5.5)
+- The owner loosened the rule that risky changes ship by Friday and nothing ships on a Sunday: work ships when it's ready and the full suite passes, ranked by importance rather than the game's date. Big changes are still named plainly.
+
 ## 2026-12-02 Accuracy check, Phase 3 area E: the Species Sourcebook (Claude Opus 5.5)
 - The owner uploaded the Species Sourcebook and chose two Sonnet checkers plus the lead's verification. 60 species, 121 talents, 181 checker rows (docs/accuracy-sourcebook-a.md and -b.md; brief docs/accuracy-sourcebook-brief.md): 165 Correct, 1 Wrong, 15 Incomplete; the lead confirmed all 16 against the book and rechecked 8 Correct rows (all right). Results: docs/accuracy-phase3.md area E.
 - Fixed, data: Liberated Borg's implants (removal optional, the list's page), Benzite's Meticulous Analysis (Reason), Efrosian, Human Augment complications, Illyrian requirement, Jem'Hadar Hatcheries (notes; "may" be Deadly), QuchHa' treatment, Nanokin, Talaxian, Terran, Vau N'Akat Heirloom, Vorta and Overseer, Xindi-Primate, two Yridian talents. Requirements and pages for the Sourcebook talents, read from the book (they were empty: the builder said "<Species> only"); the two Changeling talents exclude each other.
