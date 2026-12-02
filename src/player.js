@@ -252,11 +252,11 @@ $("#me").addEventListener("click", ev => {
 // armour plus the species ability (Core p. 292; Klingon Brak'lul p. 108)
 // a phone attack's Severity: the weapon's, plus a talent's once rolled (To Battle!)
 const pSev = a => (+a.weapon.severity || 1) + ((roll && roll.s && roll.s.tm && roll.s.tm.sev) || 0);
-const pProt = c => (c.protection || 0) + speciesProtection(speciesName(c), false) + talentProtection(c);
+const pProt = c => (c.protection || 0) + speciesProtection(speciesName(c), false) + talentProtection(c, false);
 // shown as "Protection 1, 2 against Stun" when they differ (an android's species ability)
 const pProtTxt = c => {
   const a = pProt(c),
-    s = (c.protection || 0) + speciesProtection(speciesName(c), true) + talentProtection(c);
+    s = (c.protection || 0) + speciesProtection(speciesName(c), true) + talentProtection(c, true);
   return !a && !s ? "" : !a ? "Protection " + s + " against Stun" : "Protection " + a + (s !== a ? ", " + s + " against Stun" : "");
 };
 // ---- the help shows once, with Got it; after that it folds into How this screen works

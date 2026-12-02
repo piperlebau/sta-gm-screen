@@ -706,8 +706,18 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   const sw = R.speciesWeapons({special: [{name: "Nerve Pinch"}]}, [{name: "Unarmed Strike", type: "Melee", injury: "Stun", severity: 2}], "Saurian");
   eq("a Saurian's claws make an Unarmed Strike Stun or Deadly; Nerve Pinch is a Melee Stun 3 Intense attack", [sw[0].injury, sw[1].name, sw[1].severity, sw[1].qualities, sw[1].nerve], ["Stun, Deadly", "Nerve Pinch", 3, "Intense", true]);
   eq("an android is repaired with Engineering, or either with Biosynthetic Construction", [R.healDept({}, "Android"), R.healDept({special: [{name: "Biosynthetic Construction"}]}, "Android"), R.healDept({}, "Vulcan")], ["Engineering", "Engineering or Medicine", "Medicine"]);
+  const jh = R.speciesWeapons({}, [{name: "Unarmed Strike", type: "Melee", injury: "Stun", severity: 2, qualities: ""}], "Jem'Hadar")[0],
+    rc = R.speciesWeapons({}, [{name: "Unarmed Strike", type: "Melee", injury: "Stun", severity: 2, qualities: ""}], "Rigellian Chelon")[0],
+    ca = R.speciesWeapons({}, [{name: "Unarmed Strike", type: "Melee", injury: "Stun", severity: 2, qualities: ""}], "Caitian")[0];
+  eq("Unarmed Strike: Jem'Hadar Stun or Deadly and Intense; Rigellian Chelon Severity 3, Debilitating; Caitian claws (Sourcebook pp. 28, 58, 96)", [jh.injury, jh.qualities, rc.severity, rc.qualities, ca.injury], ["Stun, Deadly", "Intense", 3, "Debilitating", "Stun, Deadly"]);
+  eq("exocomps and holograms recover with Engineering (Species Sourcebook pp. 46, 50)", [R.healDept({}, "Exocomp"), R.healDept({}, "Hologram")], ["Engineering", "Engineering"]);
   eq("Duranium Polyalloy Construction: +1 Protection", [R.talentProtection({special: [{name: "Duranium Polyalloy Construction"}]}), R.talentProtection({})], [1, 0]);
   eq("Durability: Protection 2 (Core p. 155)", R.talentProtection({special: [{name: "Durability"}]}), 2);
+  eq(
+    "Sourcebook talents: Ablative Hide and Feral Aggression +1; Regenerative Healing +1 against Stun only (pp. 25, 29, 55)",
+    [R.talentProtection({special: [{name: "Ablative Hide"}]}, false), R.talentProtection({special: [{name: "Feral Aggression"}]}, true), R.talentProtection({special: [{name: "Regenerative Healing"}]}, false), R.talentProtection({special: [{name: "Regenerative Healing"}]}, true)],
+    [1, 1, 0, 1]
+  );
   const fist = R.speciesWeapons({special: [{name: "Martial Artist"}, {name: "Mean Right Hook"}, {name: "Applied Force"}]}, [{name: "Unarmed Strike", type: "Melee", injury: "Stun", severity: 2, qualities: ""}, {name: "Phaser"}], "Human");
   eq("Martial Artist, Mean Right Hook, Applied Force: the Unarmed Strike is Stun or Deadly, Intense, Severity +1; other weapons untouched (Core pp. 161, 162)", [fist[0].injury, fist[0].qualities, fist[0].severity, fist[1].severity], ["Stun, Deadly", "Intense", 3, undefined]);
   const sp = (s, o) => R.talentRows({special: [{name: s}]}, Object.assign({crew: true, attr: "control", dept: "science", diff: 2, buy: 1}, o)).map(r => r.e.n).join();

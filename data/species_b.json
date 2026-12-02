@@ -13,11 +13,15 @@
   "talents": [
    {
     "name": "From a Place of Strength",
-    "text": "Once per scene, when you attempt a task, choose one trait currently helping you on it and raise that trait's Potency by 1 for the duration of that task."
+    "text": "Once per scene, when you attempt a task, choose one trait currently helping you on it and raise that trait's Potency by 1 for the duration of that task.",
+    "page": 69,
+    "requirement": "Ktarian, or gamemaster's permission"
    },
    {
     "name": "Relentless",
-    "text": "Whenever you gain or spend Determination, you recover 2 Stress."
+    "text": "Whenever you gain or spend Determination, you recover 2 Stress.",
+    "page": 69,
+    "requirement": "Ktarian, or gamemaster's permission"
    }
   ]
  },
@@ -35,11 +39,15 @@
   "talents": [
    {
     "name": "Bait for the Carrion Reaver",
-    "text": "Once a scene wraps up, you can take up to 3 Momentum from the group pool and remove an equal amount of Threat."
+    "text": "Once a scene wraps up, you can take up to 3 Momentum from the group pool and remove an equal amount of Threat.",
+    "page": 71,
+    "requirement": "Kwejian, or gamemaster's permission"
    },
    {
     "name": "Natural Bond",
-    "text": "Requires the Empathy talent. Make a Presence + Command task to project emotions and influence an animal's behavior; the gamemaster sets Difficulty by complexity and cooperation. Plants can be influenced similarly."
+    "text": "Requires the Empathy talent. Make a Presence + Command task to project emotions and influence an animal's behavior; the gamemaster sets Difficulty by complexity and cooperation. Plants can be influenced similarly.",
+    "page": 71,
+    "requirement": "Kwejian, or gamemaster's permission; Empathy talent"
    }
   ]
  },
@@ -57,11 +65,15 @@
   "talents": [
    {
     "name": "Kzinti Telepath",
-    "text": "Works like the Telepathy talent (core rulebook, p.156), but each mind-reading costs you 1 Stress. An enemy you read may suffer 2 Stress (NPCs spend 2 Threat) to force you out."
+    "text": "Works like the Telepathy talent (core rulebook, p.156), but each mind-reading costs you 1 Stress. An enemy you read may suffer 2 Stress (NPCs spend 2 Threat) to force you out.",
+    "page": 73,
+    "requirement": "Kzinti, or gamemaster's permission"
    },
    {
     "name": "Predatory Posture",
-    "text": "Add 2 Threat to adopt a menacing stance for a scene. Then you may reroll 1d20 on tasks to threaten, coerce or intimidate, and your Deadly Attacks add 0 Threat."
+    "text": "Add 2 Threat to adopt a menacing stance for a scene. Then you may reroll 1d20 on tasks to threaten, coerce or intimidate, and your Deadly Attacks add 0 Threat.",
+    "page": 73,
+    "requirement": "Kzinti, or gamemaster's permission"
    }
   ],
   "notes": "Rulebook advises a Session 0 discussion of Kzinti patriarchal society."
@@ -80,11 +92,15 @@
   "talents": [
    {
     "name": "Ancient Expertise",
-    "text": "Choose a department rated 4 or 5. When a task uses it and you lack an applicable focus, spend 1 Momentum to count as having one."
+    "text": "Choose a department rated 4 or 5. When a task uses it and you lack an applicable focus, spend 1 Momentum to count as having one.",
+    "page": 75,
+    "requirement": "Lanthanite, or gamemaster's permission"
    },
    {
     "name": "Esoteric Experiences",
-    "text": "When a task uses a department rated 1 or 2, add 2 Threat to use a different department and one of your foci instead, if the gamemaster accepts your explanation."
+    "text": "When a task uses a department rated 1 or 2, add 2 Threat to use a different department and one of your foci instead, if the gamemaster accepts your explanation.",
+    "page": 75,
+    "requirement": "Lanthanite, or gamemaster's permission"
    }
   ],
   "notes": "Lifepath characters always pick the Veteran option at Step Five."
@@ -98,16 +114,20 @@
   "attributes": "+1 Control, +1 Fitness, +1 Reason",
   "ability": {
    "name": "Borg Implants",
-   "text": "You are a Cyborg and may take cybernetic talents. Choose one to three Borg implants. Medicine tasks on you, and the complication range of social tasks, increase by your implant count. Remove one implant at each milestone."
+   "text": "You are a Cyborg and may take cybernetic talents. Choose one to three Borg implants (the list is on p. 77). Medicine tasks on you are harder by 1 Difficulty for each implant, and social tasks have their complication range raised by the same. When you reach a milestone, you may remove one implant on top of your other changes."
   },
   "talents": [
    {
     "name": "Collective Insights",
-    "text": "Once per session, when you attempt a task, you may suffer 1 Stress to gain one extra focus of your choice for the rest of the session. It must reflect knowledge the Borg would have assimilated."
+    "text": "Once per session, when you attempt a task, you may suffer 1 Stress to gain one extra focus of your choice for the rest of the session. It must reflect knowledge the Borg would have assimilated.",
+    "page": 77,
+    "requirement": "Borg, or gamemaster's permission"
    },
    {
     "name": "The Pursuit of Perfection",
-    "text": "Rolling for a task, you can take 1 Stress to roll again any die that would trigger a complication. You may do this on as many dice as you like."
+    "text": "Rolling for a task, you can take 1 Stress to roll again any die that would trigger a complication. You may do this on as many dice as you like.",
+    "page": 77,
+    "requirement": "Borg, or gamemaster's permission"
    }
   ],
   "notes": "Always mixed heritage: choose the species you were before assimilation."
@@ -126,11 +146,15 @@
   "talents": [
    {
     "name": "Into the Breach",
-    "text": "When you succeed at a task roll using Daring, you generate 1 bonus Momentum, which cannot be saved."
+    "text": "When you succeed at a task roll using Daring, you generate 1 bonus Momentum, which cannot be saved.",
+    "page": 79,
+    "requirement": "Lurian, or gamemaster's permission"
    },
    {
     "name": "Put Your Hearts into It",
-    "text": "When you succeed at a task where you purchased three additional dice, you score 3 bonus Momentum, which cannot be saved."
+    "text": "When you succeed at a task where you purchased three additional dice, you score 3 bonus Momentum, which cannot be saved.",
+    "page": 79,
+    "requirement": "Lurian, or gamemaster's permission"
    }
   ]
  },
@@ -148,11 +172,15 @@
   "talents": [
    {
     "name": "Containment Suit",
-    "text": "You replace your pod with a mobile suit with two arms and two legs, letting you operate technology and interact safely with others. You gain a Containment Suit trait."
+    "text": "You replace your pod with a mobile suit with two arms and two legs, letting you operate technology and interact safely with others. You gain a Containment Suit trait.",
+    "page": 81,
+    "requirement": "Medusan"
    },
    {
     "name": "Intuitive Navigator",
-    "text": "When plotting a starship course, you may reduce the task's Difficulty by 2, to a minimum of 0. If it reaches 0, you also gain 2 bonus Momentum on success, which cannot be saved."
+    "text": "When plotting a starship course, you may reduce the task's Difficulty by 2, to a minimum of 0. If it reaches 0, you also gain 2 bonus Momentum on success, which cannot be saved.",
+    "page": 81,
+    "requirement": "Medusan, or gamemaster's permission"
    }
   ],
   "notes": "Intentionally exposing your form to harm others adds 1 Threat per creature affected."
@@ -171,11 +199,15 @@
   "talents": [
    {
     "name": "Lifelike Conveyance",
-    "text": "Choose a species for your conveyance to pass as, giving that species' physical abilities. Detecting it is artificial is Difficulty 4. Its autopilot can attempt tasks of Difficulty 1 or higher but cannot buy extra d20s."
+    "text": "Choose a species for your conveyance to pass as: you have that species' physical abilities, not its mind, and acting unlike one of them draws scrutiny. Detecting that it is artificial is Difficulty 4, even with technology. Its autopilot can attempt tasks of Difficulty 1 or higher but cannot buy extra d20s.",
+    "page": 83,
+    "requirement": "Nanokin, or gamemaster's permission"
    },
    {
     "name": "Inner Workings",
-    "text": "When away from your conveyance and able to reach a device's interior, you may reroll 1d20 on any Engineering task to operate, sabotage, repair or alter it."
+    "text": "When away from your conveyance and able to reach a device's interior, you may reroll 1d20 on any Engineering task to operate, sabotage, repair or alter it.",
+    "page": 83,
+    "requirement": "Nanokin, or gamemaster's permission"
    }
   ],
   "notes": "You also have the Conveyance trait."
@@ -194,11 +226,15 @@
   "talents": [
    {
     "name": "Pack Hunter",
-    "text": "When you or an ally attacks an enemy who was already attacked this round by you or an ally, the attacker may reroll 1d20."
+    "text": "When you or an ally attacks an enemy who was already attacked this round by you or an ally, the attacker may reroll 1d20.",
+    "page": 85,
+    "requirement": "Nausicaan, or gamemaster's permission"
    },
    {
     "name": "Let No Challenge Stand",
-    "text": "Against someone who already intimidated or attacked you this scene, your first bonus die on intimidate or attack tasks is free. While such an enemy is present, add 1 Threat each turn you do not retaliate."
+    "text": "Against someone who already intimidated or attacked you this scene, your first bonus die on intimidate or attack tasks is free. While such an enemy is present, add 1 Threat each turn you do not retaliate.",
+    "page": 85,
+    "requirement": "Nausicaan, or gamemaster's permission"
    }
   ]
  },
@@ -216,11 +252,15 @@
   "talents": [
    {
     "name": "Fresh Perspective",
-    "text": "When an ally fails a task using a focus you also have, you may add 1 Threat to create a trait representing your different viewpoint."
+    "text": "When an ally fails a task using a focus you also have, you may add 1 Threat to create a trait representing your different viewpoint.",
+    "page": 87,
+    "requirement": "Ocampa, or gamemaster's permission"
    },
    {
     "name": "Quick Learner",
-    "text": "When you attempt a task you saw an ally attempt earlier this adventure, the first d20 you purchase is free."
+    "text": "When you attempt a task you saw an ally attempt earlier this adventure, the first d20 you purchase is free.",
+    "page": 87,
+    "requirement": "Ocampa, or gamemaster's permission"
    }
   ],
   "notes": "Lifespan is only about ten years; discuss character duration in Session 0."
@@ -239,11 +279,15 @@
   "talents": [
    {
     "name": "Piratical Understanding",
-    "text": "Reroll 1d20 when bypassing a lock or security measure, and spend 1 Momentum (Repeatable) to ignore complications. You also have an Orion Multikey as standard issue."
+    "text": "Reroll 1d20 when bypassing a lock or security measure, and spend 1 Momentum (Repeatable) to ignore complications. You also have an Orion Multikey as standard issue.",
+    "page": 89,
+    "requirement": "Blue Orion, or gamemaster's permission"
    },
    {
     "name": "True Blue",
-    "text": "When you notice an ally become Defeated, add 1 Momentum to the group pool."
+    "text": "When you notice an ally become Defeated, add 1 Momentum to the group pool.",
+    "page": 89,
+    "requirement": "Blue Orion, or gamemaster's permission"
    }
   ]
  },
@@ -261,11 +305,15 @@
   "talents": [
    {
     "name": "Born to a Task",
-    "text": "Choose one department. When you attempt a task using it, you may suffer 1 Stress to reroll one d20. You may change the department when you gain a milestone."
+    "text": "Choose one department. When you attempt a task using it, you may suffer 1 Stress to reroll one d20. You may change the department when you gain a milestone.",
+    "page": 91,
+    "requirement": "Osnullus, or gamemaster's permission"
    },
    {
     "name": "Push Towards a Single Goal",
-    "text": "Assisting an ally, you can take 2 Stress to make your assist die a 1 without rolling it. Each further use in a mission costs 1 more Stress."
+    "text": "Assisting an ally, you can take 2 Stress to make your assist die a 1 without rolling it. Each further use in a mission costs 1 more Stress.",
+    "page": 91,
+    "requirement": "Osnullus, or gamemaster's permission"
    }
   ]
  },
@@ -283,11 +331,15 @@
   "talents": [
    {
     "name": "Make It Go",
-    "text": "When you attempt an Engineering task, you may reduce its Difficulty by 1, 2 or 3; the task's complication range increases by the same amount."
+    "text": "When you attempt an Engineering task, you may reduce its Difficulty by 1, 2 or 3; the task's complication range increases by the same amount.",
+    "page": 93,
+    "requirement": "Pakled, or gamemaster's permission"
    },
    {
     "name": "Too Stubborn to Die",
-    "text": "When you take a Deadly Injury, roll 1d20. Rolling at or below your Fitness means the Injury is considered treated, so it will not kill you when the scene ends."
+    "text": "When you take a Deadly Injury, roll 1d20. Rolling at or below your Fitness means the Injury is considered treated, so it will not kill you when the scene ends.",
+    "page": 93,
+    "requirement": "Pakled, or gamemaster's permission"
    }
   ]
  },
@@ -305,11 +357,15 @@
   "talents": [
    {
     "name": "Familiar with Suffering",
-    "text": "Once per scene, when you suffer 1 or more Stress, reduce the Stress you suffer to 1."
+    "text": "Once per scene, when you suffer 1 or more Stress, reduce the Stress you suffer to 1.",
+    "page": 95,
+    "requirement": "Reman, or gamemaster's permission"
    },
    {
     "name": "Shock Assault",
-    "text": "When you attack an enemy who has not yet taken a turn this scene, or who is hindered by a trait that does not hinder you, reroll 1d20 and increase the attack's Severity (or Damage in space) by 1."
+    "text": "When you attack an enemy who has not yet taken a turn this scene, or who is hindered by a trait that does not hinder you, reroll 1d20 and increase the attack's Severity (or Damage in space) by 1.",
+    "page": 95,
+    "requirement": "Reman, or gamemaster's permission"
    }
   ],
   "notes": "May also buy Romulan species talents. Optional Oppressed Lifepath rules apply."
@@ -328,11 +384,15 @@
   "talents": [
    {
     "name": "Defensive Posture",
-    "text": "Your species Protection increases to 2, and one ally may shelter behind you and gain the benefit of cover."
+    "text": "Your species Protection increases to 2, and one ally may shelter behind you and gain the benefit of cover.",
+    "page": 97,
+    "requirement": "Rigellian Chelon, or gamemaster's permission"
    },
    {
     "name": "Strength in Service",
-    "text": "When you assist an ally, you both recover 1 Stress; if the task succeeds you both recover 1 more, and Momentum spent that task on recovering Stress affects both of you."
+    "text": "When you assist an ally, you both recover 1 Stress; if the task succeeds you both recover 1 more, and Momentum spent that task on recovering Stress affects both of you.",
+    "page": 97,
+    "requirement": "Rigellian Chelon, or gamemaster's permission"
    }
   ]
  },
@@ -350,11 +410,15 @@
   "talents": [
    {
     "name": "Industrious Mind",
-    "text": "When you succeed at an Engineering or Science task to fix or adapt technology and spend 2 or more Momentum on something else, you may use Create Trait for free once on that task."
+    "text": "When you succeed at an Engineering or Science task to fix or adapt technology and spend 2 or more Momentum on something else, you may use Create Trait for free once on that task.",
+    "page": 99,
+    "requirement": "Rigellian Jelna, or gamemaster's permission"
    },
    {
     "name": "Inquisitive Drive",
-    "text": "If you are the first to attempt a task in a scene, you may reroll 1d20."
+    "text": "If you are the first to attempt a task in a scene, you may reroll 1d20.",
+    "page": 99,
+    "requirement": "Rigellian Jelna, or gamemaster's permission"
    }
   ]
  },
@@ -372,11 +436,15 @@
   "talents": [
    {
     "name": "Open and Insightful",
-    "text": "When you assist using Insight or Reason, the ally you assist may reroll 1d20. If they succeed, they gain 1 bonus Momentum, which cannot be saved."
+    "text": "When you assist using Insight or Reason, the ally you assist may reroll 1d20. If they succeed, they gain 1 bonus Momentum, which cannot be saved.",
+    "page": 101,
+    "requirement": "Risian, or gamemaster's permission"
    },
    {
     "name": "Peaceful Existence",
-    "text": "When you attempt a task to dissuade an individual or group from resorting to conflict, the first d20 you purchase is free."
+    "text": "When you attempt a task to dissuade an individual or group from resorting to conflict, the first d20 you purchase is free.",
+    "page": 101,
+    "requirement": "Risian, or gamemaster's permission"
    }
   ]
  },
@@ -421,11 +489,15 @@
   "talents": [
    {
     "name": "To the Fullest",
-    "text": "When you attempt a task and purchase the maximum number of d20s, after rolling you may choose to either reroll 1d20 or recover 2 Stress."
+    "text": "When you attempt a task and purchase the maximum number of d20s, after rolling you may choose to either reroll 1d20 or recover 2 Stress.",
+    "page": 105,
+    "requirement": "Son'a, or gamemaster's permission"
    },
    {
     "name": "Particle Engineering",
-    "text": "On tasks to study or manipulate radiation or exotic particles, the first d20 you purchase is free, and you ignore the negative effects of one trait representing radiation or exotic particles."
+    "text": "On tasks to study or manipulate radiation or exotic particles, the first d20 you purchase is free, and you ignore the negative effects of one trait representing radiation or exotic particles.",
+    "page": 105,
+    "requirement": "Son'a, or gamemaster's permission"
    }
   ],
   "notes": "Ba'ku are not suitable as player characters."
@@ -444,11 +516,15 @@
   "talents": [
    {
     "name": "Being of Many Talents",
-    "text": "When you attempt a task where more than one of your focuses applies, you may reroll 1d20."
+    "text": "When you attempt a task where more than one of your focuses applies, you may reroll 1d20.",
+    "page": 107,
+    "requirement": "Talaxian, or gamemaster's permission"
    },
    {
     "name": "Infectious Nature",
-    "text": "When you succeed at a Presence task, spend 1 Momentum to create a trait for your positive attitude. When you and an ally rest together, you both recover 1 more Stress than normal."
+    "text": "When you succeed at a Presence task, spend 1 Momentum to create a trait for your positive attitude. When you and an ally both rest and spend a good part of it together (the whole Breather, half a break, or an hour of a longer rest), you both recover 1 more Stress than normal.",
+    "page": 107,
+    "requirement": "Talaxian, or gamemaster's permission"
    }
   ]
  },
@@ -466,15 +542,21 @@
   "talents": [
    {
     "name": "Because We Feel Like It",
-    "text": "Once per adventure, spend Determination without needing a value. Once per adventure, when attacked or hindered, gain 1 Determination. Neither use adds a log entry."
+    "text": "Once per adventure, spend Determination without needing a value. Once per adventure, when attacked or hindered, gain 1 Determination. Neither use adds a log entry.",
+    "page": 109,
+    "requirement": "Terran, or gamemaster's permission"
    },
    {
     "name": "Doppelganger",
-    "text": "Requires the Mirror Universe trait. You can pass as a Prime Universe counterpart; spotting you is Difficulty 5. If the counterpart is alive in your universe, add 1 Threat per scene you impersonate them."
+    "text": "Requires the Mirror Universe trait. You have a Prime Universe counterpart of some standing, made with the GM, and you look exactly like them: you can pass as them, and spotting you is Difficulty 5. If the counterpart is alive and active in your universe, add 1 Threat each scene you impersonate them.",
+    "page": 109,
+    "requirement": "Mirror Universe trait"
    },
    {
     "name": "Paranoia",
-    "text": "Your maximum Stress increases by an amount equal to your Security rating."
+    "text": "Your maximum Stress increases by an amount equal to your Security rating.",
+    "page": 109,
+    "requirement": "Terran, or gamemaster's permission"
    }
   ]
  },
@@ -492,11 +574,15 @@
   "talents": [
    {
     "name": "Heirloom",
-    "text": "You own a shape-shifting heirloom alloy item. Prepare or 1 Momentum (Immediate) changes it to a Blade, Heavy Blade (adds 1 Threat), shield, tool or restraints. Suffer 1 Stress to move it remotely, 6 to reform it."
+    "text": "You own a shape-shifting heirloom alloy item. While touching it, the Prepare minor action, or 1 Momentum (Immediate) outside your turn, makes it a Blade (Melee, Deadly 3), a Heavy Blade (Melee, Deadly 3, Intense; adds 1 Threat), a shield (counts as cover; 1 automatic success when defending in an opposed task), a simple metal tool with no moving parts or circuitry, or restraints. Out of reach in the same scene: suffer 1 Stress to affect or move it. Damaged: suffer 6 Stress to reform it (p. 111).",
+    "page": 111,
+    "requirement": "Vau N'Akat, or gamemaster's permission"
    },
    {
     "name": "Share Strength",
-    "text": "As a major action, attempt Control + Command, Difficulty 2 (1 if the target is Vau N'Akat), on an ally within Long range. On success you may suffer up to 5 Stress and the target recovers that much."
+    "text": "As a major action, attempt Control + Command, Difficulty 2 (1 if the target is Vau N'Akat), on an ally within Long range. On success you may suffer up to 5 Stress and the target recovers that much.",
+    "page": 111,
+    "requirement": "Vau N'Akat, or gamemaster's permission"
    }
   ],
   "notes": "Vau N'Akat minds are immune to telepathy."
@@ -510,16 +596,20 @@
   "attributes": "+1 Insight, +1 Presence, +1 Reason",
   "ability": {
    "name": "The Voice of the Founders",
-   "text": "When you use Direct or Assist to aid a Dominion servant, roll 2d20 for assist dice and apply both. If captured, a minor action triggers a termination implant that kills you. When you die, your next clone replaces you next mission."
+   "text": "When you use Direct or Assist to aid or command another servant of the Dominion (a Jem'Hadar, a lower-status Vorta, or someone from an allied state), roll 2d20 for the assist dice and apply both. If captured, a minor action triggers a termination implant that kills you. When you die, your next clone replaces you at the start of the next mission. Some Vorta may take the Telepathy or Psychokinesis talents (Core p. 156)."
   },
   "talents": [
    {
     "name": "Manipulative",
-    "text": "When you buy d20s on a task to deceive or intimidate, you may reroll 1d20. In social conflict using either, the Stress the target must suffer to resist is increased by 1."
+    "text": "When you buy d20s on a task to deceive or intimidate, you may reroll 1d20. In social conflict using either, the Stress the target must suffer to resist is increased by 1.",
+    "page": 113,
+    "requirement": "Vorta, or gamemaster's permission"
    },
    {
     "name": "Overseer",
-    "text": "When you take Assist or Direct in combat, you may spend Determination to apply the action's effect to two allies instead of one."
+    "text": "When you take Assist or Direct in combat, you may spend Determination (the usual requirements apply) to apply the action's effect to two allies instead of one.",
+    "page": 113,
+    "requirement": "Vorta, or gamemaster's permission"
    }
   ],
   "notes": "Some Vorta may buy Telepathy or Psychokinesis talents; special Vorta lifepath rules apply."
@@ -538,11 +628,15 @@
   "talents": [
    {
     "name": "Discerning Scientific Mind",
-    "text": "Your Impact is 1 higher on an extended task to work out what a piece of technology is for."
+    "text": "Your Impact is 1 higher on an extended task to work out what a piece of technology is for.",
+    "page": 115,
+    "requirement": "Xahean, or gamemaster's permission"
    },
    {
     "name": "Technopathy",
-    "text": "You may suffer 1 Stress to operate technology within Close range as if holding it. Someone physically holding it may cancel or override your actions, and any required actions or rolls still apply."
+    "text": "You may suffer 1 Stress to operate technology within Close range as if holding it. Someone physically holding it may cancel or override your actions, and any required actions or rolls still apply.",
+    "page": 115,
+    "requirement": "Xahean, or gamemaster's permission"
    }
   ]
  },
@@ -560,11 +654,15 @@
   "talents": [
    {
     "name": "Circumspect",
-    "text": "Outside combat, before rolling a task you may double its time. If you do, on success you may either reduce the Difficulty by 2 or gain 2 bonus Momentum, which cannot be saved."
+    "text": "Outside combat, before rolling a task you may double its time. If you do, on success you may either reduce the Difficulty by 2 or gain 2 bonus Momentum, which cannot be saved.",
+    "page": 117,
+    "requirement": "Xindi-Aquatic, or gamemaster's permission"
    },
    {
     "name": "Seek Consensus",
-    "text": "When you spend Momentum to Obtain Information about another character's goals, perspective or state of mind, creating a trait costs only 1 Momentum. The trait must relate to what you learned."
+    "text": "When you spend Momentum to Obtain Information about another character's goals, perspective or state of mind, creating a trait costs only 1 Momentum. The trait must relate to what you learned.",
+    "page": 117,
+    "requirement": "Xindi-Aquatic, or gamemaster's permission"
    }
   ],
   "notes": "Cannot survive long out of water."
@@ -583,11 +681,15 @@
   "talents": [
    {
     "name": "Patient Counsel",
-    "text": "In a social conflict, when you or an ally spends Momentum to buy d20s on a task, they may ignore the first complication rolled."
+    "text": "In a social conflict, when you or an ally spends Momentum to buy d20s on a task, they may ignore the first complication rolled.",
+    "page": 119,
+    "requirement": "Xindi-Arboreal, or gamemaster's permission"
    },
    {
     "name": "Unwavering Calm",
-    "text": "When you suffer Stress to avoid a fear or panic trait, you suffer only 1 Stress instead of 2. Your maximum Stress also increases by 2."
+    "text": "When you suffer Stress to avoid a fear or panic trait, you suffer only 1 Stress instead of 2. Your maximum Stress also increases by 2.",
+    "page": 119,
+    "requirement": "Xindi-Arboreal, or gamemaster's permission"
    }
   ]
  },
@@ -605,11 +707,15 @@
   "talents": [
    {
     "name": "Protective Instinct",
-    "text": "When you use the Guard major action to protect an ally within Reach, you recover 2 Stress and ignore the normal Difficulty increase for guarding."
+    "text": "When you use the Guard major action to protect an ally within Reach, you recover 2 Stress and ignore the normal Difficulty increase for guarding.",
+    "page": 121,
+    "requirement": "Xindi-Insectoid, or gamemaster's permission"
    },
    {
     "name": "Rapid Processing",
-    "text": "The first time each scene you Obtain Information after succeeding at a task using one of your focuses, that use is free."
+    "text": "The first time each scene you Obtain Information after succeeding at a task using one of your focuses, that use is free.",
+    "page": 121,
+    "requirement": "Xindi-Insectoid, or gamemaster's permission"
    }
   ]
  },
@@ -627,11 +733,15 @@
   "talents": [
    {
     "name": "A Mind for Design",
-    "text": "Paying 2 or more Momentum for Obtain Information with a science or technology focus gets you a hypothesis trait at no cost. On extended science or engineering tasks, spend 2 Momentum to ignore Resistance for that roll."
+    "text": "Paying 2 or more Momentum for Obtain Information with a science or technology focus gets you a hypothesis trait at no cost. When you succeed at an extended science or engineering task, you may spend 2 Momentum to ignore its Resistance for that roll.",
+    "page": 123,
+    "requirement": "Xindi-Primate, or gamemaster's permission"
    },
    {
     "name": "Voice of the Xindi",
-    "text": "When a social conflict begins, you may create a trait for your reputation for honesty. While it lasts you may reroll 1d20 on Persuasion tasks if staying honest; any deception adds 1 Threat."
+    "text": "When a social conflict begins, you may create a trait for your reputation for honesty. While it lasts you may reroll 1d20 on Persuasion tasks if staying honest; any deception adds 1 Threat.",
+    "page": 123,
+    "requirement": "Xindi-Primate, or gamemaster's permission"
    }
   ]
  },
@@ -649,11 +759,15 @@
   "talents": [
    {
     "name": "Triumph Against Any Odds",
-    "text": "On a task of Difficulty 3 or higher, you may suffer 1 Stress per d20 to reroll any number of dice, up to half the Difficulty (rounded up), without rerolling dice already rerolled."
+    "text": "On a task of Difficulty 3 or higher, you may suffer 1 Stress per d20 to reroll any number of dice, up to half the Difficulty (rounded up), without rerolling dice already rerolled.",
+    "page": 125,
+    "requirement": "Xindi-Reptilian, or gamemaster's permission"
    },
    {
     "name": "Cold-Blooded Supremacy",
-    "text": "Your maximum Stress increases by 3. When you spend Determination on a task roll, you recover Stress equal to the task's Difficulty."
+    "text": "Your maximum Stress increases by 3. When you spend Determination on a task roll, you recover Stress equal to the task's Difficulty.",
+    "page": 125,
+    "requirement": "Xindi-Reptilian, or gamemaster's permission"
    }
   ]
  },
@@ -671,11 +785,15 @@
   "talents": [
    {
     "name": "Don't Look Threatening",
-    "text": "When you are attacked, the attacker must spend 1 Threat if an ally without this talent is within Close range. You lose this benefit while carrying weapons without the Hidden X quality."
+    "text": "When you are attacked, the attacker must spend 1 Threat (on top of any for a Deadly Attack) if an ally without this talent is within Close range of you. You lose this benefit while carrying weapons without the Hidden X quality.",
+    "page": 127,
+    "requirement": "Yridian, or gamemaster's permission"
    },
    {
     "name": "See All, Admit Nothing",
-    "text": "Whenever an NPC suffers a complication, add 1 Momentum to the group pool. Once per mission, after doing so, spend 2 Momentum (Immediate) to create a truth representing an advantage from something trivial you noticed."
+    "text": "Whenever an NPC suffers a complication, you may add 1 Momentum to the group pool. Once per mission, if you have added Momentum this way earlier in the mission, spend 2 Momentum (Immediate) to create a truth: an advantage drawn from something trivial you noticed.",
+    "page": 127,
+    "requirement": "Yridian, or gamemaster's permission"
    }
   ]
  },
@@ -693,11 +811,15 @@
   "talents": [
    {
     "name": "Master Strategist",
-    "text": "The first bonus d20 on Create a Trait tasks about strategy or tactics is free. While such a trait is active, when an enemy NPC suffers a complication, a PC yet to act may take an extra minor action."
+    "text": "The first bonus d20 on Create a Trait tasks about strategy or tactics is free. While such a trait is active, when an enemy NPC suffers a complication, a PC yet to act may take an extra minor action.",
+    "page": 129,
+    "requirement": "Zakdorn, or gamemaster's permission"
    },
    {
     "name": "Tactical Voice",
-    "text": "In combat, you may use Direct without paying its normal Momentum cost. Swift Action costs you only 1 Momentum if the second action is Assist or Direct."
+    "text": "In combat, you may use Direct without paying its normal Momentum cost. Swift Action costs you only 1 Momentum if the second action is Assist or Direct.",
+    "page": 129,
+    "requirement": "Zakdorn, or gamemaster's permission"
    }
   ]
  }

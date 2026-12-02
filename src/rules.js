@@ -31,21 +31,32 @@ function speciesProtection(name, stun) {
   const p = SPECIES_PROT[String(name || "").trim()];
   return p ? (stun ? p.stun : p.all) : 0;
 }
-// Protection from talents: Durability, Protection 2 (Core p. 155); Duranium Polyalloy Construction, +1 against all attacks
-// (Species Sourcebook p. 11)
-const talentProtection = c => (hasTalent(c, "Durability") ? 2 : 0) + (hasTalent(c, "Duranium Polyalloy Construction") ? 1 : 0);
+// Protection from talents (all: against every attack; stun: more against Stun attacks only): Durability, Protection 2 (Core
+// p. 155). Species Sourcebook: Duranium Polyalloy Construction +1 (p. 11), Ablative Hide 2 to 3 (p. 25), Feral Aggression +1
+// (p. 29), Regenerative Healing +1 against Stun (p. 55), Defensive Posture 1 to 2 (p. 97). Liberated Borg implants (p. 77)
+// aren't recorded as talents: the GM sets their Protection on the card.
+const TALENT_PROT = {Durability: {all: 2}, "Duranium Polyalloy Construction": {all: 1}, "Ablative Hide": {all: 1}, "Feral Aggression": {all: 1}, "Regenerative Healing": {stun: 1}, "Defensive Posture": {all: 1}};
+const talentProtection = (c, stun) => Object.entries(TALENT_PROT).reduce((s, [n, p]) => s + (hasTalent(c, n) ? (p.all || 0) + (stun ? p.stun || 0 : 0) : 0), 0);
 // the department that treats this character's injuries: an android is repaired with Engineering, or either with
 // Biosynthetic Construction (Species Sourcebook pp. 10 and 11)
+// Exocomps and holograms recover with Engineering too (pp. 46 and 50)
 function healDept(c, sp) {
-  if (!/^android$/i.test(String(sp || "").trim())) return "Medicine";
+  const s = String(sp || "").trim();
+  if (/^(exocomp|hologram)$/i.test(s)) return "Engineering";
+  if (!/^android$/i.test(s)) return "Medicine";
   return hasTalent(c, "Biosynthetic Construction") ? "Engineering or Medicine" : "Engineering";
 }
-// a character's own weapons as their species and talents shape them: a Saurian's claws make an Unarmed Strike Stun or
-// Deadly (Species Sourcebook p. 102), as Martial Artist does (Core p. 162); Mean Right Hook gives it Intense (p. 162);
-// Applied Force adds 1 to its Severity (p. 161); Nerve Pinch is a Melee, Stun 3, Intense attack that may use Science or
-// Medicine instead of Security (Core p. 154)
+// species whose Unarmed Strike can be Deadly (Species Sourcebook): claws (Caitian p. 28, Kzinti p. 72, Saurian p. 102), the
+// Jem'Hadar's Perfect Soldier with Intense (p. 58), the Rigellian Chelon's beak and toxins, Severity 3 and Debilitating (p. 96)
+const SPECIES_UNARMED = {Saurian: {}, Caitian: {}, Kzinti: {}, "Jem'Hadar": {q: "Intense"}, "Rigellian Chelon": {sev: 3, q: "Debilitating"}};
+// a character's own weapons as their species and talents shape them: the species above make an Unarmed Strike Stun or
+// Deadly, as Martial Artist does (Core p. 162); Mean Right Hook gives it Intense (p. 162); Applied Force adds 1 to its
+// Severity (p. 161); Nerve Pinch is a Melee, Stun 3, Intense attack that may use Science or Medicine instead of Security
+// (Core p. 154)
 function speciesWeapons(c, ws, sp) {
-  const claws = /^saurian$/i.test(String(sp || "").trim()),
+  const su = SPECIES_UNARMED[Object.keys(SPECIES_UNARMED).find(k => k.toLowerCase() === String(sp || "").trim().toLowerCase())],
+    claws = !!su,
+    addQ = (x, q) => (hasQ(wQual(x), q) ? x.qualities : [x.qualities, q].filter(v => v && String(v).trim()).join(", ")),
     martial = hasTalent(c, "Martial Artist"),
     hook = hasTalent(c, "Mean Right Hook"),
     force = hasTalent(c, "Applied Force");
@@ -53,7 +64,9 @@ function speciesWeapons(c, ws, sp) {
     if (!/unarmed/i.test(w.name || "")) return w;
     const x = Object.assign({}, w);
     if ((claws || martial) && !/deadly/i.test(x.injury || "")) Object.assign(x, {injury: "Stun, Deadly"}, claws ? {claws: true} : {});
-    if (hook && !hasQ(wQual(x), "Intense")) x.qualities = [x.qualities, "Intense"].filter(q => q && String(q).trim()).join(", ");
+    if (su && su.sev) x.severity = Math.max(+x.severity || 1, su.sev);
+    if (su && su.q) x.qualities = addQ(x, su.q);
+    if (hook) x.qualities = addQ(x, "Intense");
     if (force) x.severity = (+x.severity || 1) + 1;
     return x;
   });

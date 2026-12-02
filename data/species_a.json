@@ -43,11 +43,15 @@
   "talents": [
    {
     "name": "Airborne Advantage",
-    "text": "When attacking an enemy below you, you may reroll 1d20, and you gain 1 bonus Momentum if the attack succeeds. This bonus Momentum cannot be saved."
+    "text": "When attacking an enemy below you, you may reroll 1d20, and you gain 1 bonus Momentum if the attack succeeds. This bonus Momentum cannot be saved.",
+    "page": 13,
+    "requirement": "Aurelian, or gamemaster's permission"
    },
    {
     "name": "An Eye on the Horizon",
-    "text": "Whenever you or a player character in your scene attempts a task whose complication range was increased, you may spend 1 Momentum to cancel that increase, returning the range to normal."
+    "text": "Whenever you or a player character in your scene attempts a task whose complication range was increased, you may spend 1 Momentum to cancel that increase, returning the range to normal.",
+    "page": 13,
+    "requirement": "Aurelian, or gamemaster's permission"
    }
   ],
   "notes": "Flightless Novolare subspecies use Nimble Avian instead: reduce difficult terrain cost by 1; reroll 1d20 on Sprint Fitness + Conn."
@@ -66,11 +70,15 @@
   "talents": [
    {
     "name": "Expert Quartermaster",
-    "text": "Reroll 1d20 when salvaging resources, materials or components from existing items. Once per session, when you gain equipment with an opportunity cost, reduce that cost by 1, to a minimum of 0."
+    "text": "Reroll 1d20 when salvaging resources, materials or components from existing items. Once per session, when you gain equipment with an opportunity cost, reduce that cost by 1, to a minimum of 0.",
+    "page": 15,
+    "requirement": "Barzan, or gamemaster's permission"
    },
    {
     "name": "Strive and Sacrifice",
-    "text": "Taking 1 Stress while assisting an ally lets you roll your assistance die again."
+    "text": "Taking 1 Stress while assisting an ally lets you roll your assistance die again.",
+    "page": 15,
+    "requirement": "Barzan, or gamemaster's permission"
    }
   ]
  },
@@ -88,11 +96,15 @@
   "talents": [
    {
     "name": "Meticulous Analysis",
-    "text": "After succeeding at a task to scan or study unidentified phenomena, spend 2 Momentum to make an extra Difficulty 0 task with the same department and focus. No bought dice; its successes become Momentum added to the first result."
+    "text": "After succeeding at a task to scan or study unidentified phenomena, spend 2 Momentum to make an extra Difficulty 0 task with Reason + the same department, and the same focus. No bought dice; its successes become Momentum added to the first result.",
+    "page": 17,
+    "requirement": "Benzite, or gamemaster's permission"
    },
    {
     "name": "Thorough and Methodical",
-    "text": "When you buy dice with Momentum on a Reason task, treat one die as having rolled your target number, a success. You cannot spend Momentum to reduce time, and cannot use this if you act first in a combat round."
+    "text": "When you buy dice with Momentum on a Reason task, treat one die as having rolled your target number, a success. You cannot spend Momentum to reduce time, and cannot use this if you act first in a combat round.",
+    "page": 17,
+    "requirement": "Benzite, or gamemaster's permission"
    }
   ],
   "notes": "Some Benzites need the Breathing Apparatus trait in Class-M atmospheres."
@@ -111,11 +123,15 @@
   "talents": [
    {
     "name": "Strength of the Elders",
-    "text": "You may make melee attacks with Fitness + Security instead of Daring + Security. Injuries inflicted by your melee attacks increase in Severity by 1."
+    "text": "You may make melee attacks with Fitness + Security instead of Daring + Security. Injuries inflicted by your melee attacks increase in Severity by 1.",
+    "page": 19,
+    "requirement": "Betelgeusian"
    },
    {
     "name": "Verbal Warfare",
-    "text": "When you win an opposed task during a social conflict, you generate 2 bonus Momentum. This bonus Momentum cannot be saved."
+    "text": "When you win an opposed task during a social conflict, you generate 2 bonus Momentum. This bonus Momentum cannot be saved.",
+    "page": 19,
+    "requirement": "Betelgeusian, or gamemaster's permission"
    }
   ]
  },
@@ -133,11 +149,15 @@
   "talents": [
    {
     "name": "Born Near a Warp Core",
-    "text": "When you suffer a complication from a task, roll a d20. A result at or below your Presence rating cancels the complication. You may do this once per scene."
+    "text": "When you suffer a complication from a task, roll a d20. A result at or below your Presence rating cancels the complication. You may do this once per scene.",
+    "page": 21,
+    "requirement": "Bolian, or gamemaster's permission"
    },
    {
     "name": "Warm Welcome",
-    "text": "When you assist another character on a social task, that character may use your Presence rating instead of their own. You also reduce the Threat cost of assisting on that task by 1, to a minimum of 0."
+    "text": "When you assist another character on a social task, that character may use your Presence rating instead of their own. You also reduce the Threat cost of assisting on that task by 1, to a minimum of 0.",
+    "page": 21,
+    "requirement": "Bolian, or gamemaster's permission"
    }
   ]
  },
@@ -155,11 +175,15 @@
   "talents": [
    {
     "name": "Cold Warrior",
-    "text": "When you attempt a task to hide from technological detection, you may pick one d20 and treat it as a roll of 1, because your refrigeration suit masks your signature."
+    "text": "When you attempt a task to hide from technological detection, you may pick one d20 and treat it as a roll of 1, because your refrigeration suit masks your signature.",
+    "page": 23,
+    "requirement": "Breen, or gamemaster's permission"
    },
    {
     "name": "Disregard for Hardship",
-    "text": "Using a value or Directive in a positive way restores 4 Stress to you. You can recover Stress this way even while Fatigued."
+    "text": "Using a value or Directive in a positive way restores 4 Stress to you. You can recover Stress this way even while Fatigued.",
+    "page": 23,
+    "requirement": "Breen, or gamemaster's permission"
    }
   ]
  },
@@ -177,11 +201,15 @@
   "talents": [
    {
     "name": "Ablative Hide",
-    "text": "Your Protection increases to 3, and your maximum Stress increases by 3."
+    "text": "Your Protection increases to 3, and your maximum Stress increases by 3.",
+    "page": 25,
+    "requirement": "Brikar"
    },
    {
     "name": "Massive",
-    "text": "You gain 1 automatic success on Fitness-related tasks, and the Severity of all your melee attacks increases by 1. You carry a Gravity Compensator; if lost or damaged, you struggle to move in non-Brikar gravity."
+    "text": "You gain 1 automatic success on Fitness-related tasks, and the Severity of all your melee attacks increases by 1. You carry a Gravity Compensator; if lost or damaged, you struggle to move in non-Brikar gravity.",
+    "page": 25,
+    "requirement": "Brikar"
    }
   ]
  },
@@ -199,11 +227,15 @@
   "talents": [
    {
     "name": "Entangled Consciousness",
-    "text": "Attempting a task, you can pay 1 Momentum (Immediate) to rely on one of your partner's focuses in place of one of yours. Or spend 2 Momentum (Immediate) to use one of their talents for the rest of the scene."
+    "text": "Attempting a task, you can pay 1 Momentum (Immediate) to rely on one of your partner's focuses in place of one of yours. Or spend 2 Momentum (Immediate) to use one of their talents for the rest of the scene.",
+    "page": 27,
+    "requirement": "Bynar, or gamemaster's permission"
    },
    {
     "name": "Synchronistic Operation",
-    "text": "When you and your partner work a task together, one assisting the other, each of you may reroll one d20. The assistant's successes count even if the task leader scores none."
+    "text": "When you and your partner work a task together, one assisting the other, each of you may reroll one d20. The assistant's successes count even if the task leader scores none.",
+    "page": 27,
+    "requirement": "Bynar, or gamemaster's permission"
    }
   ],
   "notes": "Partner is an uncontrolled supporting character per core rulebook rules."
@@ -222,11 +254,15 @@
   "talents": [
    {
     "name": "Disarming Nature",
-    "text": "When you attempt a task to make another creature relax or trust you, reduce the Difficulty by 1. If it is an extended task, increase your Impact by 1."
+    "text": "When you attempt a task to make another creature relax or trust you, reduce the Difficulty by 1. If it is an extended task, increase your Impact by 1.",
+    "page": 29,
+    "requirement": "Caitian, or gamemaster's permission"
    },
    {
     "name": "Feral Aggression",
-    "text": "You gain 1 Protection. If you pick up a trait for pain or fear, adding 1 Threat gets rid of it at once."
+    "text": "You gain 1 Protection. If you pick up a trait for pain or fear, adding 1 Threat gets rid of it at once.",
+    "page": 29,
+    "requirement": "Caitian, or gamemaster's permission"
    }
   ]
  },
@@ -244,11 +280,15 @@
   "talents": [
    {
     "name": "Song of the Ocean",
-    "text": "Your echolocation ignores normal distance penalties when detecting fine details, noticing movement, navigating complex paths, or communicating with echolocating aquatic creatures. You can perceive and communicate clearly up to 100 kilometers away."
+    "text": "Your echolocation ignores normal distance penalties when detecting fine details, noticing movement, navigating complex paths, or communicating with echolocating aquatic creatures. You can perceive and communicate clearly up to 100 kilometers away.",
+    "page": 31,
+    "requirement": "Cetacean, or gamemaster's permission"
    },
    {
     "name": "Three-Dimensional Thinking",
-    "text": "When you pilot or navigate a starship (normally Conn) and suffer complications, you may spend 1 Momentum (Immediate, Repeatable) to ignore a complication."
+    "text": "When you pilot or navigate a starship (normally Conn) and suffer complications, you may spend 1 Momentum (Immediate, Repeatable) to ignore a complication.",
+    "page": 31,
+    "requirement": "Cetacean, or gamemaster's permission"
    }
   ],
   "notes": "Trait can be renamed for a specific Cetacean species; roughly Human-sized species recommended."
@@ -267,11 +307,15 @@
   "talents": [
    {
     "name": "Anatomical Expertise",
-    "text": "When you create a trait representing knowledge of a particular species' anatomical or physiological weakness, either the task's Difficulty or the trait's Momentum cost is reduced by 1."
+    "text": "When you create a trait representing knowledge of a particular species' anatomical or physiological weakness, either the task's Difficulty or the trait's Momentum cost is reduced by 1.",
+    "page": 33,
+    "requirement": "Chameloid, or gamemaster's permission"
    },
    {
     "name": "Rapid Shift",
-    "text": "Changing form costs you no Stress and no minor action. You may change form at most twice per round when action order is in use."
+    "text": "Changing form costs you no Stress and no minor action. You may change form at most twice per round when action order is in use.",
+    "page": 33,
+    "requirement": "Chameloid"
    }
   ]
  },
@@ -289,11 +333,17 @@
   "talents": [
    {
     "name": "Altered Changeling",
-    "text": "You can mimic a specific individual and hold the form indefinitely; the form's trait gains +2 Potency. Changing form costs 2 Stress, and you lose vacuum immunity. Cannot be taken with Morphogenic Mastery."
+    "text": "You can mimic a specific individual and hold the form indefinitely; the form's trait gains +2 Potency. Changing form costs 2 Stress, and you lose vacuum immunity. Cannot be taken with Morphogenic Mastery.",
+    "page": 35,
+    "requirement": "Changeling; not with Morphogenic Mastery",
+    "excludes": "Morphogenic Mastery"
    },
    {
     "name": "Morphogenic Mastery",
-    "text": "You can mimic a specific individual so well that even close friends may be fooled; the form's trait gains +1 Potency. You no longer need to revert to liquid to rest. Cannot be taken with Altered Changeling."
+    "text": "You can mimic a specific individual so well that even close friends may be fooled; the form's trait gains +1 Potency. You no longer need to revert to liquid to rest. Cannot be taken with Altered Changeling.",
+    "page": 35,
+    "requirement": "Changeling; not with Altered Changeling",
+    "excludes": "Altered Changeling"
    }
   ]
  },
@@ -311,11 +361,15 @@
   "talents": [
    {
     "name": "Learn from the Past",
-    "text": "Researching or remembering historical events successfully produces 1 bonus Momentum for you. This bonus Momentum cannot be saved."
+    "text": "Researching or remembering historical events successfully produces 1 bonus Momentum for you. This bonus Momentum cannot be saved.",
+    "page": 37,
+    "requirement": "Tamarian, or gamemaster's permission"
    },
    {
     "name": "Storyteller",
-    "text": "When you take a break rest with others, roll 1d20; on a breather rest, roll 2d20. Each die rolling equal to or under your Presence adds 1 Momentum to the group pool."
+    "text": "When you take a break rest with others, roll 1d20; on a breather rest, roll 2d20. Each die rolling equal to or under your Presence adds 1 Momentum to the group pool.",
+    "page": 37,
+    "requirement": "Tamarian, or gamemaster's permission"
    }
   ]
  },
@@ -333,11 +387,15 @@
   "talents": [
    {
     "name": "Deltan Pheromones",
-    "text": "Against creatures affected by your pheromones, you gain 3 bonus Momentum on tasks to persuade them, but increase that task's complication range by 2. Bonus Momentum cannot be saved. The GM decides which species resist."
+    "text": "Against creatures affected by your pheromones, you gain 3 bonus Momentum on tasks to persuade them, but increase that task's complication range by 2. Bonus Momentum cannot be saved. The GM decides which species resist.",
+    "page": 39,
+    "requirement": "Deltan"
    },
    {
     "name": "Empathic Touch",
-    "text": "Before you roll to persuade, provoke or manipulate a living creature, 2 Stress lets you place an emotion trait on it or take one off. While touching an ally, recovering their Stress with Momentum costs 1."
+    "text": "Before you roll to persuade, provoke or manipulate a living creature, 2 Stress lets you place an emotion trait on it or take one off. While touching an ally, recovering their Stress with Momentum costs 1.",
+    "page": 39,
+    "requirement": "Deltan"
    }
   ],
   "notes": "Deltans without Deltan Pheromones are assumed to use suppressants."
@@ -356,11 +414,15 @@
   "talents": [
    {
     "name": "The Long View",
-    "text": "You gain two additional focuses."
+    "text": "You gain two additional focuses.",
+    "page": 41,
+    "requirement": "Edosian, or gamemaster's permission"
    },
    {
     "name": "Multi-Tasking",
-    "text": "You may perform one additional minor action per turn for free."
+    "text": "You may perform one additional minor action per turn for free.",
+    "page": 41,
+    "requirement": "Edosian"
    }
   ]
  },
@@ -373,16 +435,20 @@
   "attributes": "+1 Fitness, +1 Presence, +1 Reason",
   "ability": {
    "name": "Visual Spectrum",
-   "text": "You see from some infrared to ultraviolet light. Tasks where detecting those parts of the spectrum helps are reduced in Difficulty by 1. Location or situation traits such as low light do not affect your tasks."
+   "text": "You see from some infrared to ultraviolet light. Tasks where detecting those parts of the spectrum helps are reduced in Difficulty by 1. Location or situation traits such as low light don't raise the Difficulty of your tasks."
   },
   "talents": [
    {
     "name": "Geospatial Awareness",
-    "text": "When working out a course or path through unknown territory, on a planet, in an artificial environment or through space, you may always reroll 1d20 and may ignore the first complication you suffer."
+    "text": "When working out a course or path through unknown territory, on a planet, in an artificial environment or through space, you may always reroll 1d20 and may ignore the first complication you suffer.",
+    "page": 43,
+    "requirement": "Efrosian, or gamemaster's permission"
    },
    {
     "name": "Oral Scholar",
-    "text": "After a task using one of your focuses succeeds, paying 1 or more Momentum for Obtain Information gets you a bonus question at no charge."
+    "text": "After a task using one of your focuses succeeds, paying 1 or more Momentum for Obtain Information gets you a bonus question at no charge.",
+    "page": 43,
+    "requirement": "Efrosian, or gamemaster's permission"
    }
   ]
  },
@@ -400,11 +466,15 @@
   "talents": [
    {
     "name": "Listener",
-    "text": "Once per scene, after talking with someone, spend 1 Momentum (Immediate) to ask one Obtain Information question about their emotions, mental state or dilemma. Those who talk problems through with you on a breather or break recover 1 more Stress."
+    "text": "Once per scene, after talking with someone, spend 1 Momentum (Immediate) to ask one Obtain Information question about their emotions, mental state or dilemma. Those who talk problems through with you on a breather or break recover 1 more Stress.",
+    "page": 45,
+    "requirement": "El-Aurian, or gamemaster's permission"
    },
    {
     "name": "Touched the Nexus",
-    "text": "When you use Transtemporal Awareness, your first question is free, and you may buy up to two additional questions by adding Threat."
+    "text": "When you use Transtemporal Awareness, your first question is free, and you may buy up to two additional questions by adding Threat.",
+    "page": 45,
+    "requirement": "El-Aurian, or gamemaster's permission"
    }
   ]
  },
@@ -422,11 +492,15 @@
   "talents": [
    {
     "name": "Enhanced Thrusters",
-    "text": "When crossing difficult terrain or obstacles, you may reduce its Momentum cost by 1, to a minimum of 0. You may also suffer Stress instead of spending Momentum to cross it."
+    "text": "When crossing difficult terrain or obstacles, you may reduce its Momentum cost by 1, to a minimum of 0. You may also suffer Stress instead of spending Momentum to cross it.",
+    "page": 47,
+    "requirement": "Exocomp"
    },
    {
     "name": "Extra Power Supply",
-    "text": "Your Maximum Stress increases by your Engineering rating."
+    "text": "Your Maximum Stress increases by your Engineering rating.",
+    "page": 47,
+    "requirement": "Exocomp"
    }
   ]
  },
@@ -444,11 +518,15 @@
   "talents": [
    {
     "name": "Communal",
-    "text": "Whenever you assist another character, you always count as having an applicable focus. If you already have one, you may reroll your assistance die."
+    "text": "Whenever you assist another character, you always count as having an applicable focus. If you already have one, you may reroll your assistance die.",
+    "page": 49,
+    "requirement": "Grazerite, or gamemaster's permission"
    },
    {
     "name": "Horn-Sense",
-    "text": "When you attempt a task involving detecting or analyzing sound or vibrations, the first additional d20 you buy is free."
+    "text": "When you attempt a task involving detecting or analyzing sound or vibrations, the first additional d20 you buy is free.",
+    "page": 49,
+    "requirement": "Grazerite"
    }
   ]
  },
@@ -466,11 +544,15 @@
   "talents": [
    {
     "name": "Expanded Programming",
-    "text": "You may select up to two additional focuses, and you may now select a pastime."
+    "text": "You may select up to two additional focuses, and you may now select a pastime.",
+    "page": 51,
+    "requirement": "Hologram"
    },
    {
     "name": "Mobile Emitter",
-    "text": "While you carry your mobile emitter you can move freely where there are no holo-emitters. The device is vulnerable, so your Protection is reduced by 1."
+    "text": "While you carry your mobile emitter you can move freely where there are no holo-emitters. The device is vulnerable, so your Protection is reduced by 1.",
+    "page": 51,
+    "requirement": "Hologram"
    }
   ],
   "notes": "May take a second species trait for the species the hologram emulates."
@@ -489,11 +571,15 @@
   "talents": [
    {
     "name": "Old as Dirt",
-    "text": "When attempting a task with an applicable focus, you may spend Determination to auto-succeed if the task's Difficulty is lower than the department rating you would use. For example, Science 4 auto-succeeds at Difficulty 3 or less."
+    "text": "When attempting a task with an applicable focus, you may spend Determination to auto-succeed if the task's Difficulty is lower than the department rating you would use. For example, Science 4 auto-succeeds at Difficulty 3 or less.",
+    "page": 53,
+    "requirement": "Horta; Veteran at creation (taken instead of the Veteran talent), or gamemaster's permission"
    },
    {
     "name": "Tunnel-wise",
-    "text": "When you try to discern hidden or obscured details in a subterranean environment, you may reroll 1d20."
+    "text": "When you try to discern hidden or obscured details in a subterranean environment, you may reroll 1d20.",
+    "page": 53,
+    "requirement": "Horta"
    }
   ],
   "notes": "Old as Dirt needs Veteran at lifepath step five (replaces the Veteran talent) or GM permission."
@@ -512,14 +598,18 @@
   "talents": [
    {
     "name": "Heightened Senses",
-    "text": "Choose one sense. Noticing or detecting something using that sense is 2 Difficulty easier, with a floor of 0. You can also detect things with it that a normal Human could not."
+    "text": "Choose one sense. Noticing or detecting something using that sense is 2 Difficulty easier, with a floor of 0. You can also detect things with it that a normal Human could not.",
+    "page": 55,
+    "requirement": "Augment trait"
    },
    {
     "name": "Regenerative Healing",
-    "text": "You gain +1 Protection against Stun Injuries. At scene end, add Threat equal to an untreated injury's Severity to treat it. If all are treated, add Threat equal to a treated injury's Severity to heal it completely."
+    "text": "You gain +1 Protection against Stun Injuries. At scene end, add Threat equal to an untreated injury's Severity to treat it. If all are treated, add Threat equal to a treated injury's Severity to heal it completely.",
+    "page": 55,
+    "requirement": "Augment trait"
    }
   ],
-  "notes": "You also have the Human trait from the core rulebook."
+  "notes": "You also have the Human trait from the core rulebook. When a Human Augment rolls a complication, the GM may roll on the Random Augment Complications table for an erratic effect of their unstable genetics (p. 55)."
  },
  {
   "id": "illyrian",
@@ -535,11 +625,15 @@
   "talents": [
    {
     "name": "Augmented Immunity",
-    "text": "When you would be affected by toxins or diseases, you may add 1 Threat to eliminate the infectious agent and ignore the effect. You visibly glow when this happens. Requires the Augment trait."
+    "text": "When you would be affected by toxins or diseases, you may add 1 Threat to eliminate the infectious agent and ignore the effect. You visibly glow when this happens.",
+    "requirement": "Illyrian, Augment trait",
+    "page": 57
    },
    {
     "name": "Rapid Comprehension",
-    "text": "Once per scene, when you use Obtain Information or create a trait for researched information, spend 1 Momentum (Immediate) to gain an extra related focus for the rest of the scene. Requires the Augment or Cyborg trait."
+    "text": "Once per scene, when you use Obtain Information or create a trait for researched information, spend 1 Momentum (Immediate) to gain an extra related focus for the rest of the scene. Requires the Augment or Cyborg trait.",
+    "page": 57,
+    "requirement": "Augment or Cyborg trait"
    }
   ]
  },
@@ -552,19 +646,23 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Insight",
   "ability": {
    "name": "Perfect Soldier",
-   "text": "Unarmed Strike inflicts Deadly Injuries with Intense. You have 1 Protection, no Stun Injuries, and +1 Difficulty on peaceful interaction (except Dominion superiors). Daily ketracel-white: recover 4 Stress per scene, no normal rest; without it, no Stress recovery and Withdrawal Symptoms."
+   "text": "Your Unarmed Strike may inflict Deadly Injuries and has Intense. You have 1 Protection, no Stun Injuries, and +1 Difficulty on peaceful interaction (except Dominion superiors). Daily ketracel-white: recover 4 Stress per scene, no normal rest; without it, no Stress recovery and Withdrawal Symptoms."
   },
   "talents": [
    {
     "name": "The Shroud",
-    "text": "Using the Prepare minor action, you gain the Shrouded trait and are nearly invisible, raising Difficulty to detect you; you cannot be attacked unless the attacker detects you another way. Ends when you attack or Prepare again. Unusable without ketracel-white."
+    "text": "Using the Prepare minor action, you gain the Shrouded trait and are nearly invisible, raising Difficulty to detect you; you cannot be attacked unless the attacker detects you another way. Ends when you attack or Prepare again. Unusable without ketracel-white.",
+    "page": 59,
+    "requirement": "Jem'Hadar"
    },
    {
     "name": "Victory is Life!",
-    "text": "When you defeat an enemy or achieve a specific objective commanded by your superior or a mission Directive, instantly recover 3 Stress. The GM may veto trivial or exploitable objectives."
+    "text": "When you defeat an enemy or achieve a specific objective commanded by your superior or a mission Directive, instantly recover 3 Stress. The GM may veto trivial or exploitable objectives.",
+    "page": 59,
+    "requirement": "Jem'Hadar"
    }
   ],
-  "notes": "Jem'Hadar lifepath uses Gamma or Alpha Hatchery instead of Environment and Upbringing; Starfleet (Enlisted) career."
+  "notes": "Lifepath: a Hatchery replaces Environment and Upbringing, and the career is Starfleet (Enlisted) (p. 59). Gamma Hatchery: a value on Dominion tradition; +1 Control, Fitness and Reason, then +1 more to one of them; +1 Security and +1 any other department; one focus (combat or ship operations); one talent. Alpha Hatchery (bred in 2374): a value on their conditioning and superiority; +1 Daring, Presence and Insight, then +1 more to one of them; +1 Command and +1 any other department; one focus (leadership in battle); one talent. The builder doesn't offer Hatcheries: ask your GM to adjust by hand."
  },
  {
   "id": "kellerun",
@@ -580,11 +678,15 @@
   "talents": [
    {
     "name": "Out of Necessity",
-    "text": "Once per mission, when your action would cause escalation (such as lethal force), insist it is necessary and ignore the escalation if it succeeds. Reroll 1d20 on intimidation or threat tasks to make an enemy back down."
+    "text": "Once per mission, when your action would cause escalation (such as lethal force), insist it is necessary and ignore the escalation if it succeeds. Reroll 1d20 on intimidation or threat tasks to make an enemy back down.",
+    "page": 61,
+    "requirement": "Kellerun, or gamemaster's permission"
    },
    {
     "name": "Pragmatic Professional",
-    "text": "When you attempt a task with another character's assistance, or assist another's task, any character involved in that task may suffer 1 Stress to reroll 1d20."
+    "text": "When you attempt a task with another character's assistance, or assist another's task, any character involved in that task may suffer 1 Stress to reroll 1d20.",
+    "page": 61,
+    "requirement": "Kellerun, or gamemaster's permission"
    }
   ]
  },
@@ -602,11 +704,15 @@
   "talents": [
    {
     "name": "Predator's Insight",
-    "text": "Studying a person or starship successfully makes creating a trait for a weakness you spotted cost 1 less. Requires Post-Vahar'ai."
+    "text": "Studying a person or starship successfully makes creating a trait for a weakness you spotted cost 1 less. Requires Post-Vahar'ai.",
+    "page": 63,
+    "requirement": "Kelpien, Post-Vahar'ai trait"
    },
    {
     "name": "Threat Awareness",
-    "text": "At the start of each scene, if the Threat pool exceeds twice the number of players, add 1 Momentum to the group pool. Requires Pre-Vahar'ai."
+    "text": "At the start of each scene, if the Threat pool exceeds twice the number of players, add 1 Momentum to the group pool. Requires Pre-Vahar'ai.",
+    "page": 63,
+    "requirement": "Kelpien, Pre-Vahar'ai trait"
    }
   ],
   "notes": "Choose Pre-Vahar'ai or Post-Vahar'ai trait; a Pre-Vahar'ai character may undergo Vahar'ai as a character arc."
@@ -625,15 +731,18 @@
   "talents": [
    {
     "name": "Cruel",
-    "text": "When identifying an enemy's weaknesses or sensitive matters, reduce the Difficulty by 1. If the enemy has a trait reflecting that weakness, you may reroll a single d20 on your next attack or Persuasion task against them."
+    "text": "When identifying an enemy's weaknesses or sensitive matters, reduce the Difficulty by 1. If the enemy has a trait reflecting that weakness, you may reroll a single d20 on your next attack or Persuasion task against them.",
+    "page": 65,
+    "requirement": "QuchHa' or gamemaster's permission"
    },
    {
     "name": "To Battle!",
     "text": "When you buy additional dice for a melee attack using Threat, the Severity of that melee attack increases by 1. Requires Klingon.",
-    "page": 65
+    "page": 65,
+    "requirement": "Klingon, or gamemaster's permission"
    }
   ],
-  "notes": "Also has Klingon trait. Late 23rd century: may undergo treatment, swapping Superior Ambition for Brak'lul and dropping QuchHa' trait."
+  "notes": "Also has Klingon trait. Late 23rd century: may undergo treatment, swapping Superior Ambition for Brak'lul, dropping the QuchHa' trait, and swapping any QuchHa' talents for ones they now qualify for (p. 65)."
  },
  {
   "id": "klowahkan",
@@ -649,11 +758,15 @@
   "talents": [
    {
     "name": "Culinary Comforts",
-    "text": "The Ship's Cook or Ship's Chef role is yours, alongside any other roles you hold. The Stress you and your allies recover when you cook increases by 2."
+    "text": "The Ship's Cook or Ship's Chef role is yours, alongside any other roles you hold. The Stress you and your allies recover when you cook increases by 2.",
+    "page": 67,
+    "requirement": "Klowahkan, or gamemaster's permission"
    },
    {
     "name": "The Spice of Life",
-    "text": "The first use in a mission of any specific attribute and department pairing puts 1 Momentum into the group pool before your roll."
+    "text": "The first use in a mission of any specific attribute and department pairing puts 1 Momentum into the group pool before your roll.",
+    "page": 67,
+    "requirement": "Klowahkan, or gamemaster's permission"
    }
   ]
  }

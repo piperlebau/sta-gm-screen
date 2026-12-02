@@ -3,7 +3,7 @@ The talents, species, character builder and character development, read in the d
 
 Verdicts as in Phase 2: **Correct**, **Wrong** (says or does something the book doesn't), **Incomplete** (leaves out a condition or cost that changes play), **Not built** (the book's rule isn't applied; the app leaves it to the GM), **Not checked** (needs a book that wasn't uploaded).
 
-Only the Core Rulebook was uploaded for this check. The Species Sourcebook's species and talents (about 60 species, To Battle!, the android and Saurian abilities) are **Not checked**: they need that book.
+The Species Sourcebook was uploaded afterwards and checked the same day (area E): two Sonnet checkers read the 60 species and 121 talents (docs/accuracy-sourcebook-brief.md; their reports are docs/accuracy-sourcebook-a.md and -b.md), the lead verified every finding against the book and rechecked 8 Correct verdicts (all right), and checked the Sourcebook rules in the code. Rows in areas A and B marked "Not checked" were done in area E.
 
 ## A. Talents (data/talents.json; talentfx.js; rules.js speciesWeapons and talentProtection; attack.js)
 | Rule | Pages | Verdict | What the code did | What the book says | Fix |
@@ -90,6 +90,30 @@ Only the Core Rulebook was uploaded for this check. The Species Sourcebook's spe
 | Reprimands: at least one option bought; court martial 5, demotion 3, detention 2, antipathy 1 to 3, Reputation -1 (the old rating, once), shame 2 (CO), status 3, stripped of an award | 175 | Correct | | | |
 | Reputation in place of a department, with people who know you only by reputation | 169 | Not built | | | Left for the owner (the roller and the phone) |
 
+## E. Species Sourcebook (data/species_a.json, species_b.json; rules.js SPECIES_PROT, speciesWeapons, talentProtection, healDept; talentfx.js; play.js)
+| Rule | Pages | Verdict | What the code did | What the book says | Fix |
+|---|---|---|---|---|---|
+| Android to Ktarian: 30 species, 60 talents (checker A, 90 rows) | 10 to 69 | Correct, apart from the rows below | | | 84 of 90 |
+| Benzite: Meticulous Analysis | 17 | Incomplete | The extra roll's attribute left out (HANDOFF's old lead) | Reason + the same department and focus | Added |
+| Efrosian: Visual Spectrum | 42 | Incomplete | Low-light traits "don't affect your tasks" | They don't raise the Difficulty | Reworded |
+| Human Augment | 55 | Incomplete | Nothing on complications | The GM may roll on the Random Augment Complications table | In the notes |
+| Illyrian: Augmented Immunity | 57 | Incomplete | Requires the Augment trait | Illyrian and the Augment trait | Requirement fixed |
+| Jem'Hadar: Hatcheries | 59 | Incomplete | Only named | A Hatchery replaces Environment and Upbringing, with its value, attributes, departments, focus and talent | In the notes; the builder doesn't offer them (left for the owner). The ability now says the unarmed strike "may" be Deadly |
+| Klingon QuchHa': treatment | 65 | Incomplete | Left out the talent swap | QuchHa' talents are swapped for ones they now qualify for | Added |
+| Kwejian to Zakdorn: 30 species, 61 talents (checker B, 91 rows) | 70 to 129 | Correct, apart from the rows below | | | 81 of 91 |
+| Liberated Borg: Borg Implants | 76, 77 | Wrong | "Remove one implant at each milestone"; no implant list | Removing one is optional, on top of the milestone's change; Medicine Difficulty and social complication range rise by the implant count; the list is on p. 77 | Reworded, pointing to p. 77 |
+| Nanokin: Lifelike Conveyance; Talaxian: Infectious Nature; Terran: Doppelganger; Vau N'Akat: Heirloom | 83, 107, 109, 111 | Incomplete | Dropped: Difficulty 4 even with technology and scrutiny for odd behavior; what counts as resting together; the counterpart made with the GM, alive and active; touching it, off-turn Momentum, the forms' numbers | | Each completed |
+| Vorta: The Voice of the Founders; Overseer | 112, 113 | Incomplete | Who counts as a Dominion servant, and "command", left out; Telepathy and Psychokinesis not mentioned; Overseer's Determination rules | | Completed |
+| Xindi-Primate: A Mind for Design; Yridian: Don't Look Threatening, See All, Admit Nothing | 123, 127 | Incomplete | Resistance ignored on any roll; the Threat not "on top of" a Deadly Attack's; the Momentum optional, and "earlier in the mission" | Only after a success; in addition; optional and earlier | Completed |
+| Talent requirements and pages | 11 to 129 | Incomplete | Empty for most of the 121 talents: the builder said "<Species> only" and cited the entry's page; the Changeling pair didn't exclude each other | Each talent's requirement on the page after its species | Requirements and pages filled from the book (232 fields); the Changeling talents exclude each other in the builder |
+| Species Protection (15 species) | 10 to 124 | Correct | | | |
+| The roller: Synthetic Life-Form, Duranium Polyalloy Construction, Hunter's Senses, To Battle!, Patience Before Aggression, Saurian claws, android healing | 10, 11, 65, 102, 103 | Correct | | | |
+| Exocomps and holograms heal with Engineering | 46, 50 | Not built | First Aid named Medicine | Engineering | rules.js healDept; the step-by-step sheet says so |
+| Unarmed Strike: Caitian and Kzinti claws, Jem'Hadar (Intense), Rigellian Chelon (Severity 3, Debilitating) | 28, 58, 72, 96 | Not built | Only the Saurian's claws | Stun or Deadly, with the extras named | rules.js SPECIES_UNARMED |
+| Protection from talents: Ablative Hide, Feral Aggression, Regenerative Healing (Stun only), Defensive Posture | 25, 29, 55, 97 | Not built | Not applied | | rules.js talentProtection, now with a Stun-only part |
+| Liberated Borg implants' Protection (Cortical Node, Exo-Plating) | 77 | Not built | | | Left to the GM: implants aren't recorded |
+| Superior Metabolism: Stress to shrug off a toxin (HANDOFF item 8); Jem'Hadar can't take Stun Injuries; other species abilities that change rolls | 58, 102 and others | Not built (reference) | | | Left for the owner |
+
 ## Summary
 | Area | Rules checked | Correct | Wrong | Incomplete | Not built | Not checked |
 |---|---|---|---|---|---|---|
@@ -97,8 +121,9 @@ Only the Core Rulebook was uploaded for this check. The Species Sourcebook's spe
 | B. Species | 8 | 2 | 0 | 0 | 5 | 1 |
 | C. Builder | 21 | 14 | 2 | 2 | 3 | 0 |
 | D. Character development | 15 | 10 | 1 | 2 | 2 | 0 |
+| E. Species Sourcebook | 20 | 4 | 1 | 10 | 5 | 0 |
 
-Rows group many items: talents 164 of 164 present and read, 14 Core species, 6 environments, 6 upbringings, 10 careers, 20 career events, 19 roles, 11 awards.
+Rows group many items: talents 164 of 164 present and read, 14 Core species, 6 environments, 6 upbringings, 10 careers, 20 career events, 19 roles, 11 awards; in E, 60 species and 121 talents (181 checker rows: 165 Correct, 1 Wrong, 15 Incomplete, all 16 confirmed by the lead). The "Not checked" rows in A and B are covered by E.
 
 Fixed:
 - Talent text: Second Wind, Covering Advance, Bolster, Stimulant Shot, Psychokinesis; the five Esoteric talents need the GM's say.
@@ -109,4 +134,6 @@ Fixed:
 
 Left for the owner (not built; the GM does them by hand): Mental Discipline and Kolinahr's Stress to resist an emotion, and the Fatigued Potency reminder (HANDOFF item 8); the Threat and initiative talents (Constantly Watching, Gut Feeling, No Hesitation, Decisive Leadership, Quick to Action, Close-Knit Crew) and species abilities of the same kind (Paranoia and others); mixed heritage in the builder; augments, cyborgs and unusual species; Reputation in place of a department; the Expert role's extra value in Creation in Play.
 
-Not checked (needs the Species Sourcebook): about 60 species and their talents, To Battle!, and the android, Saurian and other Sourcebook abilities the roller uses.
+- Species Sourcebook: the 16 findings above fixed in the data; requirements and pages for its talents; exocomps and holograms heal with Engineering; four more species' unarmed strikes; four Protection talents.
+
+Left for the owner from E: Jem'Hadar Hatcheries in the builder; Superior Metabolism's Stress; the Jem'Hadar's immunity to Stun Injuries; Borg implants; other Sourcebook abilities that change rolls (the GM applies them).
