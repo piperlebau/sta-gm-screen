@@ -12,6 +12,8 @@ What the app does with each rule in the Star Trek Adventures 2nd edition Core Ru
 | Allies and adversaries | 345 to 370 | 20 | 4 | 2 | 75 | 0 | 1 | 0 | 102 |
 | **All** | | **435** | **85** | **83** | **447** | **37** | **20** | **50** | **1157** |
 
+**Read "Automated" with care.** 74 Automated rows have notes that limit the claim; they are marked "Automated, see notes". A sample of 20 Automated rows, each checked against the whole passage (2026-12-01): 15 fully right, 5 only partly done (opposed tasks only inside attacks; Area without Succeed at Cost; Threat for Immediate spends only on dice and initiative; NPC leftover Momentum only on attacks; Reserve Power without Reroute Power), none wrong. So roughly a fifth of "Automated" means "partly".
+
 ## Priorities (the lead's ordering)
 ### Wrong today: small fixes
 1. Denobulan Breadth of Study: two more focuses (p. 105); charcode.js checkCharacter demands exactly 6.
@@ -67,12 +69,12 @@ Short names: LP = data/lifepath.json; lifepath.js `derive` = src/lifepath.js; bu
 | Attribute suggested uses (six lists) | 88 to 89 | Reference | builder one-line descriptions (builder.js ~line 255) | Only a one-line gloss per attribute, not the "might use Control when" lists. Unsure whether guide.js repeats them; searched data/*.json, guide*.js. |
 | Fitness is not strength: strength comes from the species trait and the Difficulty | 90 | Not app material | none | Advice. |
 | Departments: six, 0 to 5, main characters at least 1 each | 90 | Automated | `derive` starts every department at 1; cap 5 | |
-| Attribute + department = target number; focus doubles successes at or below department; no focus only 1s | 90 | Automated | rules.js `scoreDie`, roller | Belongs to Chapter 7 but is the roll core. |
+| Attribute + department = target number; focus doubles successes at or below department; no focus only 1s | 90 | Automated, see notes | rules.js `scoreDie`, roller | Belongs to Chapter 7 but is the roll core. |
 | Attribute x department interaction table (36 pairings) | 91 to 92 | Missing | none | Book gives example uses for each attribute with each department. App only has the one-line gloss and GM-can-swap-pairing note (data/tasks.json line 41). Searched data, src, CHANGELOG. |
 | Stress track = Fitness, modified by species, talents, other factors | 93 | Automated | rules.js `stressMaxOf` / `stressAttr`; `derive` r.stress; roster PC form; phone | CHANGELOG F4 (2026-11-xx). Reads species ability text and talent text ("Vulcan Control", Tough etc.). |
 | Focuses: six, narrower than a department, usable on any task where logical | 93 | Tracked | LP.final.focuses 6; focus pick in roller | App does not check a focus is "narrow enough" (judgement). |
 | Sample focuses table (by department) | 94 to 95 | Reference | per-Upbringing / Career / Event focus suggestions (LP); not the full table | The full six-column list is not in the app. Minor. |
-| Talents: bonuses with requirements; species abilities and role benefits are not selectable talents | 95 | Automated | builder `talentList` / `reqCheck` (department/attribute requirements evaluated; species, traits "for the GM") | `reqCheck` greys out failing talents but does not block ticking them. |
+| Talents: bonuses with requirements; species abilities and role benefits are not selectable talents | 95 | Automated, see notes | builder `talentList` / `reqCheck` (department/attribute requirements evaluated; species, traits "for the GM") | `reqCheck` greys out failing talents but does not block ticking them. |
 
 ### Step One: Species (pp. 99 to 114)
 | Rule | Page | Status | Where in the app | Notes |
@@ -98,7 +100,7 @@ Short names: LP = data/lifepath.json; lifepath.js `derive` = src/lifepath.js; bu
 | Tellarite: Sturdy (+1 Protection vs Stun only; take 1 Stress to ignore a physical-hindrance complication) | 111 | Differs | `SPECIES_PROT` Tellarite stun 1: Protection applied | Stun-only Protection is automated; the Stress-to-ignore-complication option is not a button or reminder. |
 | Trill: Patient (bonus Momentum for each d20 bought with Momentum, not saved) | 112 | Reference | species_core text, chip | No roller automation. |
 | Vulcan: Mental Discipline (Stress max from Control; 2 Stress to avoid an emotion trait; Fatigued raises such a trait's Potency by 1; Mind Meld talent) | 113 | Differs | Stress from Control is Automated (`stressAttr`, `stressRule`); lifepath.js stx; rules.js `speciesWeapons` (Nerve Pinch) | The 2 Stress to avoid an emotion trait and the Fatigued Potency note are not implemented (HANDOFF item 8, CHANGELOG 2026-11: "left to the GM"). |
-| Species Protection, Stress maximum, weapons applied from species | 108 to 113 | Automated | Protection: `speciesProtection` (Klingon, Tellarite in Core); Stress: Vulcan; weapons: Nerve Pinch via talent | No Core species grants a weapon besides Vulcan's Nerve Pinch talent (p. 154, outside range). |
+| Species Protection, Stress maximum, weapons applied from species | 108 to 113 | Automated, see notes | Protection: `speciesProtection` (Klingon, Tellarite in Core); Stress: Vulcan; weapons: Nerve Pinch via talent | No Core species grants a weapon besides Vulcan's Nerve Pinch talent (p. 154, outside range). |
 | Species name lists, sample values per species | 100 to 113 | Missing | none | species_core has no sample values or names. Flavour; minor. |
 | Augments and cyborgs: Augment / Cyborg trait, optional Augment talents | 114 | Missing | none | No trait suggestion or Augment option in the builder; a player can still type any trait on the career step. Minor. |
 | Unusual or unique species: GM approves, three attributes +1, custom ability | 114 | Not app material | species_a/b/era cover published ones | No custom-species form (checked builder). Table judgement. |
@@ -121,8 +123,8 @@ Short names: LP = data/lifepath.json; lifepath.js `derive` = src/lifepath.js; bu
 | Choose or roll d20 (1-3 Agriculture, 4-6 Artistic, 7-9 Business, 10-12 Diplomacy, 13-15 Science, 16-18 Military, 19-20 again) | 117 | Automated | LP.upbringings `roll`; `rollFor` | |
 | Accept or rebel changes the three attribute points (1+2 split) | 117 to 119 | Automated | `derive` upbringing: `up.accept` / `up.rebel`; all six upbringings checked against the book | Values match (e.g. Agriculture 1 Control + 2 Fitness / 1 Presence + 2 Reason). |
 | +1 to one department from the Upbringing's list | 117 to 119 | Automated | `up.dept` lists match book | |
-| One focus, related to the Upbringing | 117 | Automated | `d.upb.focus` required; suggestion chips from the book's examples | "Related" is not checked. |
-| One talent, choosable now or at the end | 117 | Automated | LP notes; talent pick is in Step Seven | The builder never ties the talent to the Upbringing step: all four talents are picked together at the end (4 total). |
+| One focus, related to the Upbringing | 117 | Automated, see notes | `d.upb.focus` required; suggestion chips from the book's examples | "Related" is not checked. |
+| One talent, choosable now or at the end | 117 | Automated, see notes | LP notes; talent pick is in Step Seven | The builder never ties the talent to the Upbringing step: all four talents are picked together at the end (4 total). |
 
 ### Step Four: Career Path (pp. 120 to 126)
 | Rule | Page | Status | Where in the app | Notes |
@@ -215,7 +217,7 @@ Short names: LP = data/lifepath.json; lifepath.js `derive` = src/lifepath.js; bu
 ### Rank (p. 140)
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
-| Officer ranks Ensign to Fleet Admiral (12) and enlisted Crewman to Master Chief (9) | 140 | Automated | LP.ranks; builder `rankOpts` | Cadet is not offered. |
+| Officer ranks Ensign to Fleet Admiral (12) and enlisted Crewman to Master Chief (9) | 140 | Automated, see notes | LP.ranks; builder `rankOpts` | Cadet is not offered. |
 | Veteran minimum rank; Untapped Potential maximum rank | 140 | Automated | `rankOpts` | |
 | Civilians need no rank | 140 | Reminder | "None, or decide at the table" | |
 | Supporting characters not above lieutenant | 147 | Automated | support.js `SUP_RANKS` | |
@@ -226,7 +228,7 @@ Short names: LP = data/lifepath.json; lifepath.js `derive` = src/lifepath.js; bu
 | Step one: choose role; trait for career | 142 | Automated | builder CIP form; `cipDerive` requires role and trait | |
 | Assign attributes 10, 10, 9, 9, 8, 7 | 142 | Automated | `CIP.attrs`; `cipDerive` requires each rating placed once | |
 | Species: +1s, trait and ability | 143 | Automated | `cipDerive` with `spBonus`/`spAttrs` | |
-| Two departments: 5 and 3, or 4 and 4; other four blank; one should match division (Starfleet) | 143 | Automated | `CIP.splits`; `d1`/`d2` | "One should match the division" is not checked. |
+| Two departments: 5 and 3, or 4 and 4; other four blank; one should match division (Starfleet) | 143 | Automated, see notes | `CIP.splits`; `d1`/`d2` | "One should match the division" is not checked. |
 | One value now | 143 | Automated | `cipDerive` | |
 | Open slots: 3 values, 6 focuses (plus extras), 4 talents, four departments (3, 2, 2, 1) | 143 | Tracked | `open` object in sheet; `cipOpenText`; phone "not set yet" rows (player.js adHtml, openRow) | |
 | Define a value during a task: gain 1 Determination immediately | 143 | Automated | define / `playerDefine`: adds value, `det + 1` (cap 3), logs | |
@@ -252,10 +254,10 @@ Short names: LP = data/lifepath.json; lifepath.js `derive` = src/lifepath.js; bu
 | Step 2: attributes 10, 9, 9, 8, 8, 7 plus species | 147 | Automated | `SUP.normal.attrs`; each rating used once | |
 | Step 3: departments 4, 3, 2, 2, 1, 1; highest matches the purpose | 147 | Automated | `SUP.normal.depts`; `supStats` checks the highest | |
 | Step 4: three focuses, one for the purpose | 147 | Automated | `SUP.normal.focuses` 3 | |
-| Step 5: equipment, name, rank no higher than lieutenant | 147 | Automated | step 5 rank list (Crewman to Lieutenant) | Equipment is a text note only. |
+| Step 5: equipment, name, rank no higher than lieutenant | 147 | Automated, see notes | step 5 rank list (Crewman to Lieutenant) | Equipment is a text note only. |
 | Supervisory characters: cost 2 Crew Support | 147 | Automated | `SUP.supervisory.cost` 2 | |
 | Supervisory: attributes 10, 10, 9, 9, 8, 8; departments 4, 4, 3, 2, 2, 1; four focuses; one value; Determination 1; Stress = Fitness | 147 | Automated | `SUP.supervisory`; `det: 1`; `supStress` | |
-| Improvement when re-introduced: +1 focus (3x), value (4x), talent (4x), attribute +1 (once), department +1 (once) | 146 | Automated | `IMP`, `backDlg` / `onDlg("back")`; tracked in `improved` | One option per return; extras blocked once used up. Talent requirement not checked ("They must meet its requirement" text). |
+| Improvement when re-introduced: +1 focus (3x), value (4x), talent (4x), attribute +1 (once), department +1 (once) | 146 | Automated, see notes | `IMP`, `backDlg` / `onDlg("back")`; tracked in `improved` | One option per return; extras blocked once used up. Talent requirement not checked ("They must meet its requirement" text). |
 | Once a supporting character has a value they gain a Stress track | 146 | Differs | `supStress`: 1 value gives half of main character's Stress (rounded up); 2+ values gives full | Matches the Core Chapter 8 supporting-character Stress rule (p. 278, CHANGELOG 2026-11-16), though p. 146 only says "gain a Stress track". Not a contradiction; flagged for awareness. |
 | Supporting characters improve as part of a main character's advancement | 146 | Automated | develop.js step `support` (training a supporting character) | |
 | Main cast replacement, promotion to senior staff with a role, reassignment | 146 | Not app material | none | Table judgement; no special UI (promotion of a supporting character is not a feature). |
@@ -288,7 +290,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
 | A main character starts with four talents | 148 | Automated | src/lifepath.js (`r.talentNeed`), src/builder.js talent step | Builder asks for the number the Lifepath gives. |
-| Talent requirements (rating, species, trait, role) must be met | 148 | Automated | src/builder.js `reqCheck` | Department and attribute minimums are checked (including "A or B" and "A and B"); species talents show "Needs GM permission" unless the species matches; trait, role, focus and "not the commanding officer" requirements are left to the GM (shown, not checked). Not checked: Theory into Practice needing Testing a Theory (shown as GM judgement). |
+| Talent requirements (rating, species, trait, role) must be met | 148 | Automated, see notes | src/builder.js `reqCheck` | Department and attribute minimums are checked (including "A or B" and "A and B"); species talents show "Needs GM permission" unless the species matches; trait, role, focus and "not the commanding officer" requirements are left to the GM (shown, not checked). Not checked: Theory into Practice needing Testing a Theory (shown as GM judgement). |
 | Each talent may be taken only once unless noted | 148 | Differs | src/builder.js (one checkbox per talent name; `tch` holds one choice per talent) | The talents the book lets you take again (Bold and Cautious per department, Augmented Ability per attribute, Personal Effects) can be ticked once only in the builder. Bold with Cautious on the same department, and Joined with Former Initiate, are not blocked (only the two android constructions are, via `excludes`). The roll dialog does read several "Bold (X)" entries typed on a sheet. |
 | Talents may be renamed without changing the rules | 148 | Not app material | none | Players can type any name on a sheet; the roll dialog matches by the book name only, so a renamed talent gets no reminder. Unsure whether that matters: not searched beyond talkey in talentfx.js. |
 
@@ -304,7 +306,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Constant Presence: supporting character only; no Crew Support to bring back, +1 Determination first use | 149 | Reference | Data only | builder.js `reqCheck` rejects it for main characters. support.js never waives Crew Support for it (searched src for the name: no hit). Supporting characters' talents are free text. |
 | Constantly Watching: re-roll 1d20 to find a hidden enemy; the GM pays 2 extra Threat for an NPC to go first | 149 | Reminder | talentfx.js (re-roll only) | The extra 2 Threat for an NPC first turn is not applied or mentioned (play.js initiative has no Threat cost for it). |
 | Dauntless: 2 Stress to ignore an intimidation attempt | 149 | Reference | Data only | |
-| Extra Effort (Fitness 9+): Difficulty -1 (min 0), then Stress equal to the original Difficulty | 149 | Automated | talentfx.js (fx diff -1, floor 0, stress) | The Stress is shown after the roll, not applied to the Stress track. |
+| Extra Effort (Fitness 9+): Difficulty -1 (min 0), then Stress equal to the original Difficulty | 149 | Automated, see notes | talentfx.js (fx diff -1, floor 0, stress) | The Stress is shown after the roll, not applied to the Stress track. |
 | Indefatigable (Fitness 11+): -1 Difficulty on each retry in the same scene | 149 | Automated | talentfx.js | Tick when it is a retry. |
 | Gut Feeling (Insight 11+): the GM pays 2 more Threat for reinforcements or a Reversal | 149 | Reference | Data only | |
 | Methodical Planning (Reason 9+): assist from afar with a plan trait; no turn used in combat | 150 | Reminder | talentfx.js TALENT_OTHER role "ally", roller.js | |
@@ -317,7 +319,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Self-Reliant (Control 11+): bonus Momentum equal to Difficulty on a success with no bought dice | 150 | Automated | talentfx.js (fx bonus "diff", on by default) | |
 | Studious: one extra question when spending Momentum on Obtain Information | 150 | Reference | Data only | |
 | Technical Expertise: ship Computers or Sensors assist: re-roll a d20 | 150 | Reminder | talentfx.js (re button) | Shows only when the ship system assisting is Computers or Sensors. |
-| Tough: Stress +2 | 150 | Automated | rules.js `stressMaxOf`/`stressRule` reads the talent text; lifepath.js (builder), roster.js, support.js, sheetfrom.js; tested in tools/rules_test.js | Works at creation and for new roster characters; not re-worked when a talent is added later in play. |
+| Tough: Stress +2 | 150 | Automated, see notes | rules.js `stressMaxOf`/`stressRule` reads the talent text; lifepath.js (builder), roster.js, support.js, sheetfrom.js; tested in tools/rules_test.js | Works at creation and for new roster characters; not re-worked when a talent is added later in play. |
 | Voice of Authority (Presence 11+): when assisting with Presence, 2 Threat makes the assist die count as 1 | 150 | Automated | talentfx.js TALENT_OTHER role "assist" (fx threat 2, assistOne) | |
 | Well-Informed: 1 Threat for two Obtain Information questions at scene start | 150 | Reference | Data only | |
 
@@ -343,7 +345,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Spirit of Discovery (Human): Determination option of +3 group Momentum | 152 | Reference | Data only | The Determination spend list does not offer it (searched src for the name: none). |
 | Killer's Instinct (Klingon): Deadly attack adds no Threat; others 1 Threat to make a Deadly attack on you harder | 153 | Automated | talentfx.js (own: fx deadlyFree; target role: Difficulty +1 and Threat 1), roller.js, player.js | |
 | Warrior's Spirit (Klingon): re-roll the whole pool on a melee attack or defence when dice were bought with Threat; free mek'leth or bat'leth | 153 | Reminder | talentfx.js (re "pool" button), attack.js `defTalent` (defence button) | Weapon: Reference. |
-| Pheromones (Orion): +2 Momentum persuading males of affected species; complication range +1 for females | 153 | Automated | talentfx.js (fx bonus 2) | The female side effect is in the text only. |
+| Pheromones (Orion): +2 Momentum persuading males of affected species; complication range +1 for females | 153 | Automated, see notes | talentfx.js (fx bonus 2) | The female side effect is in the text only. |
 | That Wasn't Me (Orion): 2 Momentum or 2 Threat makes someone trust you with no roll | 153 | Reference | Data only | |
 | Guile and Cunning (Romulan): 1 Threat makes detecting you 1 harder | 153 | Automated | talentfx.js role "foe" (GM roll against the holder), roller.js | |
 | Wary (Romulan): re-roll 1d20 to detect an enemy or hazard | 154 | Reminder | talentfx.js | |
@@ -358,7 +360,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 ### Augmented, cybernetic and esoteric talents (pp. 155 to 156)
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
-| Augmented Ability: one automatic success on the chosen attribute, complication range +2 | 155 | Automated | talentfx.js (auto 1, range 2, on by default when it fits), TALENT_CHOICE attribute, rules.js | Can be taken per attribute only once in the builder (see p. 148). |
+| Augmented Ability: one automatic success on the chosen attribute, complication range +2 | 155 | Automated, see notes | talentfx.js (auto 1, range 2, on by default when it fits), TALENT_CHOICE attribute, rules.js | Can be taken per attribute only once in the builder (see p. 148). |
 | Durability: Protection 2 | 155 | Missing | rules.js `talentProtection` only knows Duranium Polyalloy Construction; roster.js `protOf` | The app computes Protection from species and that one talent; Durability adds nothing. A character who has it must be given Protection by hand. |
 | Neural Interface (Cyborg): re-roll a d20 using the linked computer; a Deadly 4 Piercing Injury if the computer is damaged | 155 | Reminder | talentfx.js | The re-roll is a reminder; the Injury is not. |
 | Sensory Replacement (Cyborg): Artificial Sense trait, re-roll 1d20 to find hidden things | 155 | Reminder | talentfx.js | Trait is not added. |
@@ -403,7 +405,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Precise Evasion: Evasive Action does not raise attack Difficulty | 158 | Automated | shipfire.js (`prec`) | |
 | Precision Maneuvering: re-roll 1d20 on careful maneuvering | 158 | Reminder | talentfx.js | |
 | Push the Limits: 1 Threat to ignore environment or engine-damage Difficulty increase | 158 | Automated | talentfx.js (diff pick, threat 1) | |
-| Spacewalk: ignore low-gravity Difficulty increase; an impossible task becomes +1 Difficulty | 159 | Automated | talentfx.js (diff pick) | The "impossible task becomes possible at +1" half is not stated. |
+| Spacewalk: ignore low-gravity Difficulty increase; an impossible task becomes +1 Difficulty | 159 | Automated, see notes | talentfx.js (diff pick) | The "impossible task becomes possible at +1" half is not stated. |
 | Starship Expert: 1 bonus Momentum for Obtain Information or a weakness trait | 159 | Reminder | talentfx.js | |
 | Strafing Run: free Keep the Initiative after Attack Pattern; next attacker re-rolls a d20 | 159 | Automated | stations.js, play.js `strafeFree`, talentfx.js role "ally" | |
 | Thread the Needle: attacks from larger ships +1 (+2 if double Scale) | 159 | Automated | shipfire.js (`tnBy`, tick-box `#fTn`) | The pilot must have used Impulse or Warp; the GM ticks that. |
@@ -416,7 +418,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | I Know My Ship: first bought d20 free when tracing a fault | 159 | Automated | talentfx.js (free 1) | |
 | I'm Giving It All She's Got!: once a scene, 2 Threat for Reserve Power | 159 | Reference | Data only | Reserve Power is tracked on ships (stations.js) with no such option. |
 | In the Nick of Time: Impact +1 on an extended task success | 159 | Reference | Data only | |
-| Jury-Rig: -2 Difficulty on repairs; lasts one scene; repeat repairs +1 | 159 | Automated | talentfx.js (diff -2); the duration is in the line | Repair expiry is not tracked. |
+| Jury-Rig: -2 Difficulty on repairs; lasts one scene; repeat repairs +1 | 159 | Automated, see notes | talentfx.js (diff -2); the duration is in the line | Repair expiry is not tracked. |
 | Maintenance Specialist: ignore the first complication on Engineering; same for equipment traits you create | 160 | Reminder | talentfx.js | Equipment-trait half is not mentioned. |
 | Meticulous (Engineering 3+, Control 10+): a die counts as 1; one more interval | 160 | Automated | talentfx.js (one 1) | |
 | Miracle Worker: Impact +1 for 1 Momentum | 160 | Reference | Data only | |
@@ -465,7 +467,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Rapid Analysis: Reduce Time costs 1 | 163 | Reference | Data only | |
 | Rapid Hypothesis: once a scene, free hypothesis trait after two questions | 163 | Reference | Data only | |
 | Student of War: assisted attack or Guard may re-roll a d20 | 163 | Reminder | talentfx.js role "assist" | |
-| Testing a Theory: first bought d20 free after a related success; re-roll with a hypothesis trait | 163 | Automated | talentfx.js | The hypothesis re-roll is text only. |
+| Testing a Theory: first bought d20 free after a related success; re-roll with a hypothesis trait | 163 | Automated, see notes | talentfx.js | The hypothesis re-roll is text only. |
 | Theory into Practice: 2 bonus Momentum | 164 | Automated | talentfx.js | |
 | Walking Encyclopedia: once a session, 2 Momentum for a temporary focus (complication range +1) | 164 | Reminder | talentfx.js | |
 
@@ -509,15 +511,15 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | A challenged value stays crossed out until rewritten; the new value relates to the old | 167 | Automated | develop.js (`rewrote`, `c.challenged`, rewrite replaces the value on the sheet) | |
 | After using a value, one adjustment: swap attribute points (7 to 11) | 167 | Automated | rules.js `devChange` "adjust" (7 to 11) | Tested in rules_test.js. |
 | Adjustment: swap department points (1 to 4) | 167 | Automated | `devChange` | |
-| Adjustment: replace a focus or a talent | 167 | Automated | `devChange` `swapItem` | The new talent's prerequisites are not checked (free text). |
+| Adjustment: replace a focus or a talent | 167 | Automated, see notes | `devChange` `swapItem` | The new talent's prerequisites are not checked (free text). |
 | Adjustment: help a supporting character (adjust attribute or department, swap focus or talent) | 167 | Automated | `devChange` "support" | |
 | An adjustment needs a value used (positively, negatively or challenged) | 167 | Differs | develop.js `devWriteLog` (`d.used = uses.length > 0`) | Using a Directive also unlocks the adjustment; the book says values. Minor. |
-| Call back once an adventure, when using a value, to an earlier log entry with the same value (or its rewrite): gain Determination, max 3; each entry once | 167 | Automated | develop.js `callBack`, rules.js `callBackable`; tests | +1 Determination; capped at 3. The GM's right to veto a weak call back and let the player try again: Not app material (the GM simply doesn't allow it; the app has no veto button). Directives cannot be called back (matches the book). |
+| Call back once an adventure, when using a value, to an earlier log entry with the same value (or its rewrite): gain Determination, max 3; each entry once | 167 | Automated, see notes | develop.js `callBack`, rules.js `callBackable`; tests | +1 Determination; capped at 3. The GM's right to veto a weak call back and let the player try again: Not app material (the GM simply doesn't allow it; the app has no veto button). Directives cannot be called back (matches the book). |
 | A milestone is earned at the adventure's end after a call back; the entry records the milestone and the entry called back to | 167 | Automated | develop.js `devWriteLog` (`ms`, `cbv`) | |
 | Milestone change: attribute +1 (max 11, each attribute once by milestone) | 167 | Automated | `devChange` "milestone" with `msUp` | |
 | Milestone change: department +1 (max 4, each once) | 167 | Automated | `devChange` | |
-| Milestone change: gain a focus or a talent | 167 | Automated | `devChange` `addItem` | Talent prerequisites not checked. |
-| Milestone change: train a supporting character (attribute or department +1, extra focus or talent; max 6 focuses, 4 talents) | 167 | Automated | `devChange` mode "train" | The book gives no maximum for attributes or departments; 12 and 5 are used (HANDOFF ruling). |
+| Milestone change: gain a focus or a talent | 167 | Automated, see notes | `devChange` `addItem` | Talent prerequisites not checked. |
+| Milestone change: train a supporting character (attribute or department +1, extra focus or talent; max 6 focuses, 4 talents) | 167 | Automated, see notes | `devChange` mode "train" | The book gives no maximum for attributes or departments; 12 and 5 are used (HANDOFF ruling). |
 | Milestone change: ship systems, swap a point (6 to 11) | 167 | Automated | `devChange` "shipsys" | Needs the crew ship in the campaign. |
 | Milestone change: ship departments, swap a point (1 to 4) | 167 | Automated | `devChange` "shipdept" | |
 | Milestone change: swap a ship talent | 167 | Automated | `devChange` "shiptal" | |
@@ -525,7 +527,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Each arc completed makes the next one one adventure longer (3, 4, 5...) | 169 | Automated | rules.js `arcNeed` (3 + arcs done) | |
 | Arc change instead of the milestone option: attribute +1 (max 12), department +1 (max 5) | 169 | Automated | `devChange` "arc" | |
 | Arc change: one additional value | 169 | Automated | `devChange` "value" | |
-| Arc change: a ship system +1 (each once) | 169 | Automated | `devChange` with `ship.arcUp` | No upper limit besides the once-each rule (the book gives none). |
+| Arc change: a ship system +1 (each once) | 169 | Automated, see notes | `devChange` with `ship.arcUp` | No upper limit besides the once-each rule (the book gives none). |
 | Arc change: a ship department +1 (max 5, each once) | 169 | Automated | `devChange` | |
 | Arc change: one additional ship talent beyond the usual maximum | 169 | Automated | `devChange` "shiptal" | |
 | Player-facing advancement | 168 | Not app material | none | Design intent. |
@@ -551,11 +553,11 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
 | Acclaim must be spent at once, as often as wanted | 172 | Automated | develop.js `devRepHtml`, `devSpend` | Leftover is lost; the screen says so. |
-| Buy an award (cost, condition) | 172 | Automated | develop.js `devSpendList`, rules.js `AWARDS` | All 11 awards present with the right costs (4, 3, 3, 3, 4, 3, 3, 2, 2, 5, 3). Only awards not held are offered, except the Medal of Honor (can be repeated). Conditions are shown, not checked. |
+| Buy an award (cost, condition) | 172 | Automated, see notes | develop.js `devSpendList`, rules.js `AWARDS` | All 11 awards present with the right costs (4, 3, 3, 3, 4, 3, 3, 2, 2, 5, 3). Only awards not held are offered, except the Medal of Honor (can be repeated). Conditions are shown, not checked. |
 | Award benefits (once per mission each) | 173 | Reference | rules.js `AWARDS`, sheetview.js (shown on the sheet) | Not tracked in play: the roll dialog does not offer them (searched talentfx.js and roller.js). |
 | Commend another main character: 1 Acclaim, commanding officer only, before they roll | 172 | Automated | develop.js (`commend`) | |
 | Elevation (3): a non-commissioned officer becomes an officer | 172 | Tracked | develop.js | Logged only; there is no rank ladder (HANDOFF). |
-| Gain Favor: 1, +1 not Starfleet, +1 commands a ship, +2 admiral or ambassador | 172 | Automated | develop.js (cost typed 1 to 5) | The player or GM works out the price; the app checks only the pool. |
+| Gain Favor: 1, +1 not Starfleet, +1 commands a ship, +2 admiral or ambassador | 172 | Automated, see notes | develop.js (cost typed 1 to 5) | The player or GM works out the price; the app checks only the pool. |
 | Increase Reputation by 1 for the new rating's cost, once per adventure | 172 | Automated | develop.js (`repUpAt`) | |
 | Promotion (3): CO may refuse; limits on commander and captain | 172 | Tracked | develop.js | Logged only. |
 | Status (3): a trait, or remove a negative one; a commanding officer may give the ship the trait | 172 | Differs | develop.js (always the character) | Known: HANDOFF "To do" item 4. |
@@ -604,7 +606,7 @@ Abbreviations: SF = src/spaceframe.js, frameShip/shipTalentReq/buildWeapon = src
 |---|---|---|---|---|
 | A ship assists a task with its own d20 against a target number of one system plus one department | 178 | Automated | Roll dialog "Ship assisting" (src/roller.js, rShip, rSys, rSDept); DS ship-assist | Ship's numbers are filled from the card. |
 | A ship always counts as having a focus (die at or under department scores 2) | 178, 182 | Automated | roller.js rAF "The assist has a focus (a ship always does)", ticked by default | |
-| Only one other character may assist beside the ship, unless the GM allows more | 178 | Automated | roller.js second assist (rAT2/rAD2) is the one character beside the ship | Fixed at one extra; a GM wanting more would have to type dice by hand. |
+| Only one other character may assist beside the ship, unless the GM allows more | 178 | Automated, see notes | roller.js second assist (rAT2/rAD2) is the one character beside the ship | Fixed at one extra; a GM wanting more would have to type dice by hand. |
 | Ship's assist die feeds complications and successes into the character's roll | 178 | Automated | roller.js (assist, assist2, rADie) | |
 | Location traits and location effects on tasks aboard | 178 | Reference | DS ship-locations | No location picker in the roll dialog; traits can be added as scene traits by hand. |
 
@@ -629,9 +631,9 @@ Abbreviations: SF = src/spaceframe.js, frameShip/shipTalentReq/buildWeapon = src
 | Shields reduced by damage, restored by crew and over time | 185 | Automated | SH/rules.js shipHit; Regenerate Shields in ST; roster.js refills shields at scene end | |
 | Reserve Power: ship starts each scene with it | 185 | Differs | Chip on ship card (SH data-c="reserve"); roster.js end-of-scene block resets shields, sysUsed, conds but not c.reserve | Book: it returns each scene. App: it stays used until someone taps the chip or does Regain Power. Searched roster.js, play.js, state.js for reserve reset; none. |
 | Reserve Power: Reroute Power makes the next assist die count as a 1; complications then count double | 185 | Missing | No Reroute Power action in ST STATION_ACTS; roller has no "rerouted" option; only DS reserve-power and terms.js explain it | Searched src for "reroute". Only text. Talents that depend on it (High-Intensity Energy Weapons) use a manual tick box (SFIRE fHiew). |
-| Regenerate Shields and Warp need Reserve Power; Reroute Power too | 185 | Automated | ST regen and warp have reserve:true, which uses up the chip (shipActRoll); a hint says "Regain Power first" | Reroute Power itself is not an action in the app. |
+| Regenerate Shields and Warp need Reserve Power; Reroute Power too | 185 | Automated, see notes | ST regen and warp have reserve:true, which uses up the chip (shipActRoll); a hint says "Regain Power first" | Reroute Power itself is not an action in the app. |
 | Reserve Power usable once per scene; Regain Power major action restores it | 185 | Automated | ST regain action (Difficulty rises per try, regainTries); shipActApply sets reserve true | |
-| Crew Support equals Scale, modified by talents | 186 | Automated | frameShip crewSupport; support.js crewSupport() pulls limit from the ship | Limit is copied only when state limit is 0; later ship changes need the field edited by hand. |
+| Crew Support equals Scale, modified by talents | 186 | Automated, see notes | frameShip crewSupport; support.js crewSupport() pulls limit from the ship | Limit is copied only when state limit is 0; later ship changes need the field edited by hand. |
 | Supporting characters brought in with Crew Support | 186 | Tracked | src/support.js (used of limit, department pools) | |
 | Small Craft Readiness = Scale minus 1 | 186 | Tracked | frameShip smallCraftReady; shown in builder preview and ship notes | CHANGELOG 2026-11-26. Value is not kept as a field on the card and active craft are not counted. |
 | Capacity of small craft differs from readiness; "as many as we need" | 186 | Not app material | | Advice. |
@@ -668,7 +670,7 @@ Abbreviations: SF = src/spaceframe.js, frameShip/shipTalentReq/buildWeapon = src
 | No department above 5; surplus goes elsewhere | 194 | Automated | frameShip clamps at 5 with a warning | |
 | Talents equal to Scale; class gives some, profile at least one; cap applies at creation only | 194 | Automated | frameShip warnings "Talents: n of Scale"; SF sfMore picks | |
 | Resistance, Shields, Crew Support, Scale, Weapons computed | 194 | Automated | frameShip | |
-| Federation ships get "U.S.S." prefix; registry NCC or NX | 194 | Automated | rules.js shipName; registry field | Other prefixes (I.K.S., I.R.W.) are typed by hand. |
+| Federation ships get "U.S.S." prefix; registry NCC or NX | 194 | Automated, see notes | rules.js shipName; registry field | Other prefixes (I.K.S., I.R.W.) are typed by hand. |
 | Bridge layout decided by the group | 194 | Not app material | | |
 
 ### Spaceframes (pp. 195 to 211)
@@ -685,15 +687,15 @@ Abbreviations: SF = src/spaceframe.js, frameShip/shipTalentReq/buildWeapon = src
 | Constitution III (2396) | 205 | Automated | DSF | Present. |
 | D7 (2257) | 206 | Automated | DSF | Present. |
 | B'rel (2280) | 207 | Automated | DSF | Present with Landing Gear. |
-| T'Liss (2260) | 208 | Automated | DSF | Present with Prototype Cloak (rule text only, p. 208). |
+| T'Liss (2260) | 208 | Automated, see notes | DSF | Present with Prototype Cloak (rule text only, p. 208). |
 | D'Deridex (2350) | 209 | Automated | DSF | Present with Abundant Personnel. |
 | Galor (2348) | 210 | Automated | DSF | Present. |
 | D'Kora (2350) | 211 | Automated | DSF | Present. |
-| Special rule: Abundant Personnel (Crew Support doubled, department pools doubled, extra improvement on introduction) | 196 | Automated | rules.js frameShip (crewSupport x2, crewFor x2) | The "one additional Crew Support for an improvement" part is text only. |
-| Special rule: Compact Vessel (Scale 2, not a small craft, no small craft) | 196 | Automated | rules.js frameShip (craft=0) | No bundled frame uses it; the rule applies if one is added. |
+| Special rule: Abundant Personnel (Crew Support doubled, department pools doubled, extra improvement on introduction) | 196 | Automated, see notes | rules.js frameShip (crewSupport x2, crewFor x2) | The "one additional Crew Support for an improvement" part is text only. |
+| Special rule: Compact Vessel (Scale 2, not a small craft, no small craft) | 196 | Automated, see notes | rules.js frameShip (craft=0) | No bundled frame uses it; the rule applies if one is added. |
 | Special rule: Grappler Cable (tractor beam, d20 over Weapons damages the cable) | 196 | Reference | DSF specialRules text; NX has a tractor weapon of Strength 2 | The d20 damage check is not rolled. |
 | Special rule: Landing Gear (Reserve Power to Structure, Control+Conn, Difficulty = Scale, assisted Structure+Conn, off -2) | 196 | Reference | DSF specialRules text on card | Not an action in ST. |
-| Special rule: Polarized Hull Plating (shields = Structure, don't block transporters) | 196 | Automated | rules.js frameShip (polar), SH editor keeps c.mods.polar | The "doesn't block transporting" part is text only. |
+| Special rule: Polarized Hull Plating (shields = Structure, don't block transporters) | 196 | Automated, see notes | rules.js frameShip (polar), SH editor keeps c.mods.polar | The "doesn't block transporting" part is text only. |
 | Special rule: Saucer Separation (halved systems, Scale -1, no warp) | 196 | Reference | DSF specialRules text on card | No separate saucer and secondary ships are created; done by hand. |
 | Special rule: Saucer Separation and Reconnect (Control+Conn Difficulty 3, assisted Structure+Engineering, reconnect no roll) | 196 | Reference | DSF specialRules text | Not an action in ST. |
 
@@ -715,7 +717,7 @@ Abbreviations: SF = src/spaceframe.js, frameShip/shipTalentReq/buildWeapon = src
 | Service record: Dependable Workhorse, Reliable (spend 1 Momentum to ignore complications on ship die) | 216 | Reference | DSF records text on card | Not in roller as a checkbox. Searched roller.js, talentfx.js. |
 | Service record: Hope Ship, Mission of Mercy (GM spends 1 Threat on first enemy attack; hope ship adds 1 Threat on its first attack) | 216 | Reference | DSF records text | Not applied in SFIRE. |
 | Service record: Legendary, Prestigious Posting (new supporting character gets an improvement) | 216 | Reference | DSF records text | |
-| Service record: Prototype, Experimental Vessel (+2 refits, assist die complication range 18 to 20) | 216 | Automated | frameShip refitsDue (+2 refits) | The wider complication range on the ship's assist die is not applied; text only. Searched roller.js for 18 to 20. |
+| Service record: Prototype, Experimental Vessel (+2 refits, assist die complication range 18 to 20) | 216 | Automated, see notes | frameShip refitsDue (+2 refits) | The wider complication range on the ship's assist die is not applied; text only. Searched roller.js for 18 to 20. |
 | Service record: Survivor of X, Ready for Battle (GM pays 1 more Threat to let enemy act first) | 216 | Reference | DSF records text; battle name saved in trait | |
 | Service record adds a trait named for the record | 216 | Automated | frameShip traits | |
 | Refits: 1 system +1 each, max twice per system, max 12 | 217 | Automated | frameShip warns on a third refit, caps at 12 | |
@@ -735,9 +737,9 @@ Each ship talent (all 53 are in DT with requirement and page). "Applied" means t
 |---|---|---|---|---|
 | Ablative Armor | 218 | Automated | rules.js shipTalentMods res +2 | |
 | Adaptable Energy Weapons | 218 | Reference | DT text; repeatable allowed in frameShip | Alternate energy type with +1 complication range is not offered in Fire dialog. |
-| Adaptive Shield Modulator | 218 | Automated | SFIRE asm: target gets +3 Resistance when modulating | Silent running part not applied. |
+| Adaptive Shield Modulator | 218 | Automated, see notes | SFIRE asm: target gets +3 Resistance when modulating | Silent running part not applied. |
 | Advanced Emergency Crew Holograms | 219 | Reference | DT text | Hologram supporting characters not created. |
-| Advanced Medical Ward or Sickbay | 219 | Automated | frameShip crewFor.medicine +1 | Trait on tasks is text only. |
+| Advanced Medical Ward or Sickbay | 219 | Automated, see notes | frameShip crewFor.medicine +1 | Trait on tasks is text only. |
 | Advanced Research Facilities | 219 | Reference | DT text | |
 | Advanced Sensor Suites | 219 | Reference | DT text | 2d20 assist not offered in roller. |
 | Advanced Shields | 219 | Automated | shipTalentMods shields +5 | |
@@ -758,12 +760,12 @@ Each ship talent (all 53 are in DT with requirement and page). "Applied" means t
 | Emergency Medical Hologram (EMH) | 222 | Reference | DT text | EMH stat block (p. 222) is not in the NPC list as a ready NPC. Unsure: searched data/npcs*.json for "Emergency Medical Hologram" in title only. |
 | Expanded Emergency Medical Facilities | 222 | Reference | DT text | |
 | Expanded Munitions | 222 | Reminder | frameShip warning "add its extra weapon in Edit" | |
-| Expansive Department | 222 | Automated | SHIP_TALENT_CHOICE choice and requirement check (a department at 5) | The complication-ignore spend is text only. |
-| Extensive Automation | 222 | Automated | frameShip halves Crew Support (round up) | Ship acting alone is not handled. |
+| Expansive Department | 222 | Automated, see notes | SHIP_TALENT_CHOICE choice and requirement check (a department at 5) | The complication-ignore spend is text only. |
+| Extensive Automation | 222 | Automated, see notes | frameShip halves Crew Support (round up) | Ship acting alone is not handled. |
 | Extensive Medical Laboratories | 222 | Reference | DT text | |
-| Extensive Shuttlebays | 223 | Automated | frameShip smallCraftReady doubles | Two Scale 2 craft capacity not tracked. |
+| Extensive Shuttlebays | 223 | Automated, see notes | frameShip smallCraftReady doubles | Two Scale 2 craft capacity not tracked. |
 | Fast Targeting Systems | 223 | Reminder | SFIRE f.fts note (Targeting Solution gives both benefits) | |
-| High-Intensity Energy Weapons | 223 | Automated | SFIRE fHiew checkbox adds +2 damage | Needs the player to tick it because Reroute Power is not tracked. |
+| High-Intensity Energy Weapons | 223 | Automated, see notes | SFIRE fHiew checkbox adds +2 damage | Needs the player to tick it because Reroute Power is not tracked. |
 | High-Power Tractor Beam | 223 | Automated | shipTalentMods tractor +2 on Strength; refitWeapon | |
 | High-Resolution Sensors | 223 | Reference | DT text | Bonus Momentum not prompted. |
 | Improved Damage Control | 223 | Reference | DT text | |
@@ -796,7 +798,7 @@ Each ship talent (all 53 are in DT with requirement and page). "Applied" means t
 | Area (1 Momentum per extra target in zone, may Succeed at Cost) | 226 | Automated | rules.js spendTotals area, SFIRE hit loop over x.area | |
 | Calibration (needs Prepare minor action first) | 226 | Reminder | terms.js QUALITY, fire dialog notes | |
 | Cumbersome (+1 Difficulty; not in a salvo) | 227 | Automated | SFIRE cumb adds 1 Difficulty; salvo blocked | |
-| Dampening (target loses Reserve Power) | 227 | Automated | SFIRE hit loop clears reserve | Only for player ships (NPC ships have none). |
+| Dampening (target loses Reserve Power) | 227 | Automated, see notes | SFIRE hit loop clears reserve | Only for player ships (NPC ships have none). |
 | Depleting (can't shake, extra damage 1 Momentum) | 227 | Automated | rules.js dmgCost; shipHit | |
 | Devastating (repairs +1 Difficulty) | 227 | Reminder | SFIRE message "repairing these breaches is +1 Difficulty" | |
 | Hidden X | 227 | Reference | terms.js QUALITY | |
@@ -888,14 +890,14 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 | Stun or Deadly choice when a weapon lists both | 241 | Automated | attack.js injuryOpts | An NPC's Deadly attack costs 1 Threat and is blocked at 0 Threat; a player's adds 1 Threat (attack.js, roller.js). |
 | Two-handed weapon used in one hand: Difficulty +1 | 241 | Missing | gear.json "weapon-stats" (details line only) | attack.js has no 1H/2H handling beyond Disarm (disarmOpts). Searched src for "2H" and "one hand": nothing else. |
 | Accurate: after the Aim minor action, re-roll up to two d20s instead of one | 241 | Reference | gear.json "weapon-stats"; terms.js (ship QUALITY only) | The roller lets the GM pick any dice to re-roll (roller.js data-r="reroll") and mentions Aim, but nothing links Accurate to a two-dice limit or checks Aim was taken. |
-| Area: on a hit, 1 Momentum per extra target in the same zone (Repeatable); may Succeed at Cost | 241 | Automated | attack.js attackBox areaBox | Offers each other fighter as a tick box, costs 1 Momentum each, and applies a hit to each (hitNext). Succeed at Cost is not offered. |
+| Area: on a hit, 1 Momentum per extra target in the same zone (Repeatable); may Succeed at Cost | 241 | Automated, see notes | attack.js attackBox areaBox | Offers each other fighter as a tick box, costs 1 Momentum each, and applies a hit to each (hitNext). Succeed at Cost is not offered. |
 | Charge: after Prepare, add Area, Intense or Piercing; Area takes 1 off severity | 241 | Automated | attack.js kCh select, pQuals, atkBase | CHANGELOG 2026-11-19. Whether the Prepare action was taken is the GM's tick. |
 | Cumbersome: cannot attack unless Prepare was taken this turn | 241 | Reference | gear.json "weapon-stats"; weapon label in the attack dialog | Qualities are printed in the weapon dropdown, but no check or reminder on the attack. Same for improvised weapons (always Cumbersome). |
 | Debilitating: treating or healing the injury is +1 Difficulty | 241 | Reference | gear.json "weapon-stats", "weapons-table" | Injuries are recorded on the character, but nothing stores the weapon that caused them, and no treatment Difficulty is shown (sheetview.js shows First Aid Difficulty 2 only for Dying). |
 | Grenade: Medium range, enough for three attacks | 241 | Reference | gear.json "weapon-stats" | No ammunition count. |
 | Hidden X: conceal with a minor action; finding it is Insight or Reason + Security at Difficulty X | 242 | Reference | gear.json "weapon-stats"; weapons table has Hidden 1 on knife and type-1 phaser | No search roll helper. |
 | Inaccurate: no benefit from Aim | 242 | Reference | gear.json "weapon-stats" | Nothing in the attack flow. |
-| Intense: extra severity costs 1 Momentum instead of 2 (Repeatable) | 242 | Automated | attack.js attackBox (cost = 1 if Intense), player.js lines 737, 825, 1178 | Capped at +2 severity per hit in the app (attack.js maxAdd = min(2, ...)): the book's text for Intense, "Repeatable", has no cap on this page. The +2 cap is the p. 290 attack rule, so it may be right: unsure, p. 290 is outside this range. |
+| Intense: extra severity costs 1 Momentum instead of 2 (Repeatable) | 242 | Automated, see notes | attack.js attackBox (cost = 1 if Intense), player.js lines 737, 825, 1178 | Capped at +2 severity per hit in the app (attack.js maxAdd = min(2, ...)): the book's text for Intense, "Repeatable", has no cap on this page. The +2 cap is the p. 290 attack rule, so it may be right: unsure, p. 290 is outside this range. |
 | Piercing: ignores the target's Protection | 242 | Automated | attack.js notes; roster.js hitDlg "Piercing: ignore Protection" box; hit carries pierce | Both the weapon quality and Charge-Piercing set it. |
 
 ### Weapons: improvised and melee (p. 242)
@@ -910,7 +912,7 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 ### Weapons table (p. 243)
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
-| All 17 weapon rows with type, injury, severity, size, qualities, cost | 243 | Automated | gear.json "weapons-table"; read by sheetfrom.js WEAPONS, attack.js and the NPC maker | All 17 rows exist and match the book (checked each row). Names are lightly reworded (e.g. "Phaser rifle (type-3)"). Cost is kept as text and only used for display in the data entry. |
+| All 17 weapon rows with type, injury, severity, size, qualities, cost | 243 | Automated, see notes | gear.json "weapons-table"; read by sheetfrom.js WEAPONS, attack.js and the NPC maker | All 17 rows exist and match the book (checked each row). Names are lightly reworded (e.g. "Phaser rifle (type-3)"). Cost is kept as text and only used for display in the data entry. |
 | Bludgeon also covers a two-handed ranged weapon used as a club | 246 | Not app material | none | Judgement. |
 | Phaser notes: type-1, type-2, type-3, pulse grenade, early and alien energy weapons (flavour) | 243-244 | Not app material | none | Setting detail. Plasma rifle note that Andorian weapons cannot stun matches the table. |
 
@@ -969,7 +971,7 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 | Buying d20s: 1st costs 1, 2nd 2, 3rd 3 Momentum (or Threat); maximum 5d20 | 255, 257, 260 | Automated | rules.js diceBuy; roller.js rBuy (max 3 bought, 5 total); BUY | Momentum is used first, then Threat (checkbox). NPCs spend Threat instead. Tested in rules_test.js. |
 | Talents that cheapen dice still count toward the three extra dice | 255 | Automated | rules.js diceBuy (free dice take the first slots); roller.js rFree | |
 | Determination: Perfect Opportunity (set a die to 1 before rolling, after buying) | 255, 262 | Automated | roller.js rPO checkbox (dice[0] = 1, takes 1 Determination); player.js rPO | |
-| Determination: Moment of Inspiration (re-roll any number after rolling) | 255, 262 | Automated | roller.js reroll; player.js "Spend Determination to re-roll some dice" (deducts it, player.js line 1158) | On the GM roller the re-roll does not take a point; the point is taken from the Values dialog (play.js val=go). |
+| Determination: Moment of Inspiration (re-roll any number after rolling) | 255, 262 | Automated, see notes | roller.js reroll; player.js "Spend Determination to re-roll some dice" (deducts it, player.js line 1158) | On the GM roller the re-roll does not take a point; the point is taken from the Values dialog (play.js val=go). |
 | NPCs buy bonus d20s with Threat; NPCs usually have no Determination | 255 | Automated | roller.js (GM side pays Threat), attack.js defender Threat | NPC dice cost Threat at the 1, 2, 3 ladder. |
 | Teamwork: one free assistant; each assistant after the first costs 1 Momentum or adds 1 Threat | 255 | Differs | roller.js (character assist and ship assist; talentfx assist talents); tasks.json "assistance" has the right text | The roller allows at most one character plus the ship, and charges nothing for either. Several character assistants and their 1 Momentum / 1 Threat cost are not possible. |
 | Assistants roll 1d20 with their own target and focus; their dice can cause complications | 255-256 | Automated | roller.js rAsst, rAT/rAD/rAF; rules.js rollTally counts assist complications | |
@@ -977,12 +979,12 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 | Assisting costs the assistant's turn in an encounter | 256 | Reference | tasks.json "assistance" details | Turn state is not marked when someone assists. |
 | Assistant may use a different attribute, department, focus | 256 | Automated | roller.js rAsA, rAsD | |
 | Equipment and technology: Difficulty assumes tools; missing tools make it harder or impossible | 256 | Reference | tasks.json, gear.json | No automatic effect. |
-| Opposed tasks: reactive rolls first and sets the Difficulty; active rolls against it | 256 | Automated | attack.js (melee and cover attacks: "Roll for the target"; Opposed box) | Only inside attacks. A general opposed task (stealth against a search) has no flow: the GM types the Difficulty into the roller by hand. |
-| Opposed: if the active character fails, the reactive character gains 1 Momentum per success short | 256 | Automated | rules.js oppGain; attack.js, player.js miss messages | Attacks only. |
+| Opposed tasks: reactive rolls first and sets the Difficulty; active rolls against it | 256 | Automated, see notes | attack.js (melee and cover attacks: "Roll for the target"; Opposed box) | Only inside attacks. A general opposed task (stealth against a search) has no flow: the GM types the Difficulty into the roller by hand. |
+| Opposed: if the active character fails, the reactive character gains 1 Momentum per success short | 256 | Automated, see notes | rules.js oppGain; attack.js, player.js miss messages | Attacks only. |
 | Opposed: external factors reduce the Difficulty the reactive character sets, or adjust the final one | 256-258 | Reference | none beyond the text; tasks.json "opposed-tasks" | The Difficulty field can be edited by hand. |
 | Opposed: either side can be assisted | 258 | Reference | tasks.json "opposed-tasks" details | The defender's roll has no assist control (attack.js). |
 | Complications: each 20 causes one; may be bought off for 2 Threat | 258 | Automated | roller.js lines ~478-483 (button "Take N Threat instead" / GM "Spend N Threat to buy off") | Count of 20s (and the range) is worked out; the GM or player taps to add or spend the Threat. |
-| Complication range 1 to 5 (20, 19-20, ... 16-20) | 258-259 | Automated | roller.js rRange (max 5); rules.js rollTally comp | Set by hand or by a talent. The cap at 5 holds on the stepper; talents add on top and are clamped at 20, not 5 (roller.js rollSetup clamp(...,1,20)). |
+| Complication range 1 to 5 (20, 19-20, ... 16-20) | 258-259 | Automated, see notes | roller.js rRange (max 5); rules.js rollTally comp | Set by hand or by a talent. The cap at 5 holds on the stepper; talents add on top and are clamped at 20, not 5 (roller.js rollSetup clamp(...,1,20)). |
 | GM justifies a range change (trait, or Threat) | 259 | Not app material | none | Judgement. |
 | Succeed at Cost: succeed with one automatic complication; no Momentum may be spent | 259 | Reminder | roller.js line ~486 (note under a failed roll) | A one-line reminder only; no button that adds the complication or blocks Momentum. Stations' Regain Power has a Succeed at Cost button (stations.js line 149). |
 | Succeed at Cost can cost more than one complication at GM's discretion | 259 | Not app material | none | Judgement. |
@@ -1004,7 +1006,7 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 | Swift Action: 2 Momentum, extra major action, its task +1 Difficulty | 260 | Reference | tasks.json "momentum-spends", conflict.json "combat-momentum" | No turn-structure support. Searched src for "swift action": only a species keyword match. |
 | Extra Minor Action: 1 Momentum, each minor action once per turn | 260 | Reference | same | |
 | Bonus Momentum: added to what can be spent, never saved | 260 | Automated | talentfx.js (bonus talents add Momentum "to spend now"), rules.js spendTotals (Versatile first, not saved) | Talent-driven bonus Momentum is handled where the talent is coded. Medals (rules.js lines 528, 533) are text. |
-| Immediate spends may be paid by adding Threat one for one | 260 | Automated | roller.js (buy dice by Momentum then Threat); play.js Keep the Initiative button "add 2 Threat" | Only dice and initiative have the Threat option built in; other Immediate spends go through the pool buttons. |
+| Immediate spends may be paid by adding Threat one for one | 260 | Automated, see notes | roller.js (buy dice by Momentum then Threat); play.js Keep the Initiative button "add 2 Threat" | Only dice and initiative have the Threat option built in; other Immediate spends go through the pool buttons. |
 | Immediate spends include Opportunity costs for items (p. 239) | 239, 260 | Reference | spend dialog "Other amount" | |
 | Other uses: invent spends with the GM | 261 | Not app material | none | Judgement. |
 | Spends usable once per task or round unless Repeatable | 261 | Reference | tasks.json "momentum-basics" | No enforcement. |
@@ -1016,10 +1018,10 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 |---|---|---|---|---|
 | Each PC starts a mission with 1 Determination, max 3, extra discarded | 261 | Automated | requests.js det: 1; play.js `Math.min(3, ...)`; roster.js end mission sets 1 each | The message tells the player when an extra point is lost. |
 | Spend only if a value or Directive fits the action | 262 | Reminder | play.js valueDlg (pick a value or Directive); player.js Use button | The player or GM picks it; the app does not judge the fit. A challenged value is greyed out. |
-| Moment of Inspiration, Perfect Opportunity, Special Technique | 262 | Automated | roller.js rPO; player.js detspend and re-roll; play.js valueDlg "Benefit" list from tasks.json | Special Technique is recorded as text (player.js line 399); no talent is granted for the scene. |
+| Moment of Inspiration, Perfect Opportunity, Special Technique | 262 | Automated, see notes | roller.js rPO; player.js detspend and re-roll; play.js valueDlg "Benefit" list from tasks.json | Special Technique is recorded as text (player.js line 399); no talent is granted for the scene. |
 | Directives: mission-wide, set by the GM; used like values | 262 | Tracked | state.directives; play.js valueDlg lists Directive: ...; GM can add per mission | |
 | Using a Directive positively, suffering a complication from it, challenging it | 262 | Tracked | play.js val=go (spend, comply, challenge) | A challenged Directive is not crossed out for good. |
-| Gain Determination: challenge a value (cross out, +1 when done, rewrite at mission end) | 263 | Automated | play.js val=go (challenged list); develop.js rewrite step; CHANGELOG 2026-12-01 | The +1 is given at once, not "once finished"; the hint says so. |
+| Gain Determination: challenge a value (cross out, +1 when done, rewrite at mission end) | 263 | Automated, see notes | play.js val=go (challenged list); develop.js rewrite step; CHANGELOG 2026-12-01 | The +1 is given at once, not "once finished"; the hint says so. |
 | Gain Determination: comply with a value, take a complication, +1 | 263 | Automated | play.js val=go (optional complication added as a scene trait) | |
 | Players can suggest their own value tests | 263 | Tracked | player.js phone value options (challenge, comply) | |
 
@@ -1030,7 +1032,7 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 | "Add X Threat" adds to the pool | 264 | Tracked | state.js Threat buttons; roller and attack add it | |
 | Players add Threat for ignored complications (2 each) | 264 | Automated | roller.js "Take N Threat instead" button | |
 | Escalation: a risky action adds 1 Threat; lethal force counts | 264 | Reminder | attack.js (Deadly adds 1 Threat when chosen); sheetdata.js and tasks.json "threat-basics" | Deadly attacks add 1 automatically. Other escalations (open large weapons) are left to the GM. |
-| Immediate Momentum spends can be paid in Threat (1 per Momentum); not other spends | 264 | Automated | roller.js, play.js initiative; tasks.json "paying-with-threat" | The restriction on non-Immediate spends is text only. |
+| Immediate Momentum spends can be paid in Threat (1 per Momentum); not other spends | 264 | Automated, see notes | roller.js, play.js initiative; tasks.json "paying-with-threat" | The restriction on non-Immediate spends is text only. |
 | Buy d20s with Threat: 1, 2, 3 | 264 | Automated | rules.js diceBuy; roller.js | |
 | Keep the Initiative for 2 Threat | 264 | Automated | play.js | |
 | Player characters usually do not spend Threat | 264 | Not app material | none | |
@@ -1070,7 +1072,7 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 | Impact = department used (or the ship's department if the ship assisted) | 271 | Tracked | tracker.js recordOn "Department rating used (or the ship's, if it assisted)" | The rating is typed in by hand; it is not taken from the roll. |
 | Resistance reduces Impact by 1 each, minimum 1 | 271 | Automated | tracker.js recordOn: `Math.max(1, rating - res)` | |
 | Additional Progress: 2 Momentum adds 1 Impact (Repeatable) | 271 | Automated | tracker.js recordOn (rMom, taken from the pool in whole boxes of 2) | |
-| A complication may reduce Impact by 1 each | 271 | Automated | tracker.js recordOn "Complications used to reduce Impact" | The result can reach 0 here, as the book does not set a floor for this case. |
+| A complication may reduce Impact by 1 each | 271 | Automated, see notes | tracker.js recordOn "Complications used to reduce Impact" | The result can reach 0 here, as the book does not set a floor for this case. |
 | Extended consequence (reverse track) | 271 | Automated | tracker.js kind "consequence"; Threat adds to Impact (up to 3) | The detail is p. 331 (outside this range). |
 | Breakthroughs: halfway (rounded up) and three-quarter (halfway of the remainder, rounded up) | 272 | Automated | tracker.js marks(); alerts on reaching a box | Placement works for any size (12: 6 and 9; 9: 5 and 7). |
 | Breakthrough effect (Difficulty +1, Resistance -1, etc.) applied to the track | 272 | Reference | tracker.js alert "Change something about the situation"; tasks.json "breakthroughs" | The app does not change Difficulty or Resistance; the GM edits the track. |
@@ -1121,7 +1123,7 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 | Other sources of Stress (heat, cold, hunger, poison, radiation and so on) at GM discretion | 277 | Reference | `stress` entry details; Stress +/- buttons on the card | GM adjusts Stress by hand. |
 | Stress track on the character, cell by cell | 277 | Tracked | roster.js card Stress row and `stress+` / `stress-`; phone card in player.js | |
 | Fatigued at maximum Stress: cannot take more Stress, +1 Difficulty on all tasks | 278 | Automated | rules.js `isFatigued`, `fatigueTask`; roller.js, player.js | Difficulty +1 added automatically on the GM roll and the phone roll (CHANGELOG F2). |
-| Fatigued: pick one attribute that is shut down; tasks using it fail automatically | 278 | Automated | `shut` field, roster.js `shutDlg`, player.js Fatigued dialog, `shutAttr` | Roll dialog says the task fails. Cleared when no longer Fatigued. |
+| Fatigued: pick one attribute that is shut down; tasks using it fail automatically | 278 | Automated, see notes | `shut` field, roster.js `shutDlg`, player.js Fatigued dialog, `shutAttr` | Roll dialog says the task fails. Cleared when no longer Fatigued. |
 | Fatigued character recovers Stress only by resting or an ally's help | 278 | Reference | `fatigue` entry details | |
 | Recover Stress with Momentum: 2 Momentum per Stress after a success, to self or ally who can hear, at most 3 per task | 278 | Reference | `recovering-stress` entry table (numbers match); "Momentum spends" opens the combat spend table | Not offered as a spend in the roll dialog, and the 3-per-task cap is not enforced. The GM or player clicks Stress minus. |
 | Rest: breather 4 Stress, break 8 Stress, sleep all Stress | 278 | Reference | `recovering-stress` entry table (4, 8, all) | Numbers match the book. Nothing applies them: no rest button, and End scene does not restore Stress. |
@@ -1203,7 +1205,7 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 |---|---|---|---|---|
 | One major action per turn; a second costs 2 Momentum with +1 Difficulty on its task; at most two per round | 289 | Reference | `major-actions` entry; sheet "Spending Momentum and Threat" | Not tracked. |
 | A second major action also comes from being the target of Direct | 289 | Reference | `major-actions` details | |
-| Assist: a character who has not acted can assist at the moment the other rolls, giving up their later turn | 289, 291 | Automated | roller.js "Who assists" (own attribute, department, focus) and assist die; `major-actions` entry | The "give up your turn" is by hand: the Ready/Acted tap. |
+| Assist: a character who has not acted can assist at the moment the other rolls, giving up their later turn | 289, 291 | Automated, see notes | roller.js "Who assists" (own attribute, department, focus) and assist die; `major-actions` entry | The "give up your turn" is by hand: the Ready/Acted tap. |
 | Attack | 289 | Automated | attack.js `attackDlg` | See "Attempting an Attack" below. |
 | Create Trait: Difficulty 2, attribute + department + focus fitting the act; create, change or remove a trait, or change its Potency | 289 | Tracked | roller.js (set Difficulty 2); scene trait box with Potency in the scene | The roller does the task. Applying the trait is by hand. No dedicated flow. |
 | Direct: one leader per side; spend 1 Momentum; an ally who can hear takes one task with no +1 Difficulty, and you assist with Control + Command | 289 | Reference | `major-actions` details | Roller can model the assist. The Momentum is spent by hand. |
@@ -1221,9 +1223,9 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 | Choosing Deadly adds 1 Threat | 290 | Automated | attack.js, `attackInput` message | Crew attackers add 1 Threat. An NPC attacker pays 1 Threat and is stopped at 0 Threat (CHANGELOG F6). Unsure whether paying rather than adding is the book's meaning for NPCs: the book text on p. 290 says add. Chapter 9 is outside this range. |
 | Melee: any target within Reach; Ranged: any target you can see | 290 | Reference | attack.js summary line ("target must be within Reach" / "must be visible") | Not enforced. |
 | Melee roll: Daring + Security, Difficulty 1; opposed by target's Daring + Security if aware and able to defend | 290 | Automated | attack.js: Difficulty 1, Opposed ticked by default for melee, "Roll for the target" with their focus and dice | |
-| Ranged roll: Control + Security, Difficulty 2; opposed by Control + Security if the target has Cover | 290 | Automated | attack.js (Difficulty 2, Opposed box) | Cover is a manual tick. |
+| Ranged roll: Control + Security, Difficulty 2; opposed by Control + Security if the target has Cover | 290 | Automated, see notes | attack.js (Difficulty 2, Opposed box) | Cover is a manual tick. |
 | Success inflicts an Injury | 290 | Automated | attack.js `attackBox`, `onDlg("r=applyhit")` opens hitDlg with severity, type and name | |
-| Opposed attack won by the target: step out of Reach (melee) or spend 2 Momentum to Counterattack | 290 | Automated | attack.js `oppWinBox`, `r=counter` | Counterattack picks weapon and Stun/Deadly (Deadly costs Threat); extra Momentum goes to the pool, or to Threat for NPCs. Stepping out of Reach is by hand. |
+| Opposed attack won by the target: step out of Reach (melee) or spend 2 Momentum to Counterattack | 290 | Automated, see notes | attack.js `oppWinBox`, `r=counter` | Counterattack picks weapon and Stun/Deadly (Deadly costs Threat); extra Momentum goes to the pool, or to Threat for NPCs. Stepping out of Reach is by hand. |
 | A target may Avoid Injury | 290 | Automated | roster.js `hitDlg` and `applyHit` | See below. |
 
 ### Injuries, Defeat, Stun and Deadly, Protection (pp. 290 to 292)
@@ -1235,9 +1237,9 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 | Suffering an Injury means Defeated: falls prone, no actions for the rest of the scene | 292 | Tracked | roster.js `c.defeated`, "Defeated" chip, roll and attack buttons off; `injuries` entry | Prone itself not applied. |
 | Stun Injuries last only while Defeated and are removed at the end of your next turn once you recover | 292 | Tracked | roster.js "revive" clears Stun Injuries | The end-of-next-turn timing is by hand. |
 | Deadly attack adds 1 Threat | 292 | Automated | attack.js | Same as the row above. |
-| Defeated with a Deadly Injury is Dying: dies at end of scene without medical attention | 292 | Automated | rules.js `isDying`; roster.js "Dying" chip; endScene logs anyone Dying | The app flags but does not kill. |
+| Defeated with a Deadly Injury is Dying: dies at end of scene without medical attention | 292 | Automated, see notes | rules.js `isDying`; roster.js "Dying" chip; endScene logs anyone Dying | The app flags but does not kill. |
 | Avoid Injury: take Stress equal to the severity, ignore the Injury, and no Defeat | 292 | Automated | roster.js `hitDlg` (Avoid button, amount shown), `applyHit` | Fatigued characters cannot avoid; the dialog says so. |
-| Protection reduces Injury severity, to a minimum of 1 | 292 | Automated | roster.js `hitSev`, `protOf` (armour value, species and talent Protection, Piercing ignores it) | Protection against Stun only is handled for species that have it. |
+| Protection reduces Injury severity, to a minimum of 1 | 292 | Automated, see notes | roster.js `hitSev`, `protOf` (armour value, species and talent Protection, Piercing ignores it) | Protection against Stun only is handled for species that have it. |
 | Injury complications (minor Injuries): do not Defeat or count towards the total; treated like severity 1; can add 1 to an existing Injury | 292 | Reference | `minor-injuries` entry | Added as a trait or complication by hand. |
 | Recovery and healing: First Aid revives or treats; treated Injury has no penalty but remains; complications can re-open it | 292 | Reference | `healing` entry | No "treated" flag. The card chip removal is the only change. |
 | Full treatment out of combat: Control + Medicine, Difficulty X and X hours (X = severity); +1 Difficulty and complication range if untreated | 292 to 293 | Reference | `healing` details | Matches the book. No time or roll helper. |
@@ -1261,7 +1263,7 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 | Keep the Initiative: 2 Momentum (Immediate) | 293 | Automated | play.js init bar | See Conflict Structure. |
 | Obtain Information: 1 Momentum, Repeatable | 293 | Reference | `momentum-spends`; talent reminders mention it (talentfx.js) | |
 | Extra Major Action: 2 Momentum, +1 Difficulty | 293 | Reference | `major-actions` entry | |
-| Disarm: target drops a weapon in Reach; 1 Momentum one-handed, 2 two-handed | 293 | Automated | attack.js `disarmOpts`, hit box "Disarm"; `dropped` chip on the card, "picked up" button | Pick-up needs a Draw Item minor action by hand. |
+| Disarm: target drops a weapon in Reach; 1 Momentum one-handed, 2 two-handed | 293 | Automated, see notes | attack.js `disarmOpts`, hit box "Disarm"; `dropped` chip on the card, "picked up" button | Pick-up needs a Draw Item minor action by hand. |
 | Buy d20s: 1, 2, 3 Momentum for the first three bonus dice; no more than 5d20 | 293 | Automated | roller.js, common.js `BUY` (0, 1, 3, 6) | |
 
 ### Starship Conflict: environment, vessels, distances (pp. 294 to 295)
@@ -1300,7 +1302,7 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 | Movement is controlled at the helm: thrusters, impulse, warp | 296 | Reference | `helm-actions` entry | |
 | Difficult terrain: Momentum to leave the zone (Immediate), otherwise cannot leave | 297 | Reference | `ship-terrain` entry | |
 | Terrain costs: 1 (planet gravity well, dust cloud, debris), 2 (stellar well, dense nebula, comet tail), 3 (singularity, strange anomaly) | 297 | Reference | `ship-terrain` table | |
-| Maneuver major action (Control + Conn, Difficulty 0) generates Momentum for terrain | 297 | Automated | stations.js "maneuver" (roll preset, assisted by Engines + Conn) | Momentum is paid by hand. |
+| Maneuver major action (Control + Conn, Difficulty 0) generates Momentum for terrain | 297 | Automated, see notes | stations.js "maneuver" (roll preset, assisted by Engines + Conn) | Momentum is paid by hand. |
 | Hazardous terrain: paying with Threat is spent at once for damage or a negative trait | 297 | Reference | `ship-terrain` details | |
 
 ### Starship actions: structure, positions, talking (pp. 298 to 299)
@@ -1346,11 +1348,11 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 |---|---|---|---|---|
 | Impulse (minor): up to 2 zones within Long range; moving 1 zone cuts terrain cost by 1 | 302 | Reference | `helm-actions` table | |
 | Thrusters (minor): fine moves in the zone; safe Contact (dock, land) | 302 | Reference | `helm-actions` table | |
-| Attack Pattern: helm may Assist each attack with Control + Conn until next turn; attacks against the ship are 1 easier | 302 | Automated | stations.js "pattern" condition; shipfire.js `pat` and `helm` assist (a second assist) | Ends when the round turns over, not at the helm's own next turn (HANDOFF ruling). Marked as an approximation, not a conflict with the book. |
+| Attack Pattern: helm may Assist each attack with Control + Conn until next turn; attacks against the ship are 1 easier | 302 | Automated, see notes | stations.js "pattern" condition; shipfire.js `pat` and `helm` assist (a second assist) | Ends when the round turns over, not at the helm's own next turn (HANDOFF ruling). Marked as an approximation, not a conflict with the book. |
 | Create Trait from helm | 302 | Reference | `helm-actions` | |
-| Evasive Action: attacks on the ship are opposed by Daring + Conn, assisted by Structure + Conn; winner may move 1 zone; own attacks +1 Difficulty; not with Defensive Fire | 302 | Automated | stations.js "evasive" condition (blocks Defensive Fire); shipfire.js opposed roll for the ship ("Roll for the target"), own attacks +1 (`fEva`) | The 1-zone move is by hand. Ends at the round turnover, not the helm's next turn (HANDOFF ruling). |
+| Evasive Action: attacks on the ship are opposed by Daring + Conn, assisted by Structure + Conn; winner may move 1 zone; own attacks +1 Difficulty; not with Defensive Fire | 302 | Automated, see notes | stations.js "evasive" condition (blocks Defensive Fire); shipfire.js opposed roll for the ship ("Roll for the target"), own attacks +1 (`fEva`) | The 1-zone move is by hand. Ends at the round turnover, not the helm's next turn (HANDOFF ruling). |
 | Maneuver: Control + Conn, Difficulty 0, assisted by Engines + Conn | 302 | Automated | stations.js | |
-| Ram: Attack, Daring + Conn, Difficulty 2, assisted by Engines + Conn; target within Close range; inflicts the ship's collision damage with Intense and suffers the target's | 302 | Automated | shipfire.js `ramWeapon`, "Ram" option in Fire, `back` damage on the rammer | Reserve Power not required (HANDOFF ruling: the book's "Requires Reserve Power" line belongs to Warp). |
+| Ram: Attack, Daring + Conn, Difficulty 2, assisted by Engines + Conn; target within Close range; inflicts the ship's collision damage with Intense and suffers the target's | 302 | Automated, see notes | shipfire.js `ramWeapon`, "Ram" option in Fire, `back` damage on the rammer | Reserve Power not required (HANDOFF ruling: the book's "Requires Reserve Power" line belongs to Warp). |
 | Warp (major): Reserve Power and a Prepare minor action; Control + Conn, Difficulty 1 | 302 | Automated | stations.js "warp" | See Going to Warp. |
 
 ### Navigator, Operations/Engineering (p. 303)
@@ -1372,7 +1374,7 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 | Launch Probe (minor): probe to a zone within Long range; counts as a small craft; destroyed by any damage | 304 | Reference | `sensor-actions` table | |
 | Sensor tasks +1 Difficulty per range category beyond Close | 304 | Reference | `sensor-actions` entry; the Sweep row says so | Not added automatically. |
 | Create Trait from sensors | 304 | Reference | `sensor-actions` table | |
-| Reveal: Reason + Science, assisted by Sensors + Science, Difficulty 3; reveals one hidden vessel in Long range; attacks against it +2 Difficulty until it moves | 304 | Automated | stations.js "reveal" (roll and assist preset) | The +2 on attacks is in the row text only. The Fire dialog has no hidden-target box. |
+| Reveal: Reason + Science, assisted by Sensors + Science, Difficulty 3; reveals one hidden vessel in Long range; attacks against it +2 Difficulty until it moves | 304 | Automated, see notes | stations.js "reveal" (roll and assist preset) | The +2 on attacks is in the row text only. The Fire dialog has no hidden-target box. |
 | Scan for Weakness: Control + Science, Difficulty 2, assisted by Sensors + Security; next attack gets +2 damage or Piercing | 304 | Automated | stations.js "scan"; marks the target `weak`; shipfire.js `weak` choice applied and cleared on the hit | |
 | Sensor Sweep: Reason + Science, assisted by Sensors + Science, Difficulty 1; GM gives basic information | 304 | Automated | stations.js "sweep" (roll preset) | |
 
@@ -1380,14 +1382,14 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
 | Second tactical seat at Security 4+ | 305 | Reference | `stations` entry | |
-| Calibrate Weapons (minor): +1 damage on the next attack | 305 | Automated | shipfire.js Fire dialog "Calibrate Weapons was used this turn: +1 damage" | Ticked by hand, not tracked as taken. |
+| Calibrate Weapons (minor): +1 damage on the next attack | 305 | Automated, see notes | shipfire.js Fire dialog "Calibrate Weapons was used this turn: +1 damage" | Ticked by hand, not tracked as taken. |
 | Prepare at tactical: raise or lower shields (lowered shields maximum 0; raised restores the previous total); arm or disarm weapons | 305 | Reference | `tactical-actions` entry and table | No shields-up state and no armed state: firing never checks. |
 | Targeting Solution (minor): lock onto an enemy in Long range; next attack re-rolls a d20 or chooses the system | 305 | Automated | shipfire.js Fire dialog "Targeting Solution" system choice and re-roll note (Fast Targeting Systems note) | |
 | Create Trait from tactical | 305 | Reference | `tactical-actions` | |
-| Defensive Fire: choose an energy weapon; attacks on the ship are opposed by Daring + Security assisted by Weapons + Security; win and spend 2 Momentum to counterattack; not with Evasive Action | 305 | Automated | stations.js "dfire" (blocks Evasive Action); shipfire.js opposed roll and "shipback" counterattack with the ship's energy weapon | Ends at the round turnover, not the officer's next turn: roster.js clears mod, pattern, evasive and dfire together (HANDOFF names only Modulate Shields and Attack Pattern; the same approximation applies). |
+| Defensive Fire: choose an energy weapon; attacks on the ship are opposed by Daring + Security assisted by Weapons + Security; win and spend 2 Momentum to counterattack; not with Evasive Action | 305 | Automated, see notes | stations.js "dfire" (blocks Evasive Action); shipfire.js opposed roll and "shipback" counterattack with the ship's energy weapon | Ends at the round turnover, not the officer's next turn: roster.js clears mod, pattern, evasive and dfire together (HANDOFF names only Modulate Shields and Attack Pattern; the same approximation applies). |
 | Fire: choose one energy weapon or one torpedo; torpedo adds 1 Threat | 305 | Automated | shipfire.js Fire dialog (Threat added; NPC pays) | |
 | Modulate Shields: not at 0 shields; +2 Resistance until next turn | 305 | Differs | stations.js "mod" condition; shipfire.js adds +2 Resistance against a modulated target | The "not at 0 shields" limit is not checked: the Mark button stays enabled at 0 shields. Round-end expiry is a HANDOFF ruling (approximation). |
-| Tractor Beam: Control + Security, assisted by Structure + Security, Difficulty 2, target in Close range; target immobilised until it breaks free at Difficulty equal to the beam strength | 305 | Automated | stations.js "tractor" (roll preset, marks `tractor`, reads Strength from the weapon) | Break-free roll is done by hand. |
+| Tractor Beam: Control + Security, assisted by Structure + Security, Difficulty 2, target in Close range; target immobilised until it breaks free at Difficulty equal to the beam strength | 305 | Automated, see notes | stations.js "tractor" (roll preset, marks `tractor`, reads Strength from the weapon) | Break-free roll is done by hand. |
 
 ### Attacks, hazards and damage (pp. 306 to 307)
 | Rule | Page | Status | Where in the app | Notes |
@@ -1423,18 +1425,18 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 | Damage = weapon rating plus modifiers; reduce by Resistance, minimum 1 | 309 | Automated | rules.js `shipHit` | Piercing ignores Resistance (weapon quality). |
 | A complication on the attack reduces damage by 1 each | 309 | Automated | shipfire.js hit box "Complications: take 1 off the damage for each" | |
 | Apply damage to shields; at 0 shields the hit is a breach instead | 309 | Automated | rules.js `shipHit` | |
-| Shields below half: shaken | 309 | Automated | rules.js `shipHit` | Triggers only on crossing the line (was at or above, now below). |
+| Shields below half: shaken | 309 | Automated, see notes | rules.js `shipHit` | Triggers only on crossing the line (was at or above, now below). |
 | Shields below a quarter: shaken again, or a breach if this hit already shook it | 309 | Automated | rules.js `shipHit` | |
 | Shields reach 0: shields down and a breach | 309 | Automated | rules.js `shipHit` | One hit can cause two breaches (a quarter-line breach and 0). |
-| Collision damage: Scale + half the zones moved first; Devastating and Piercing; the ramming ship also has Intense; each ship takes the other's collision damage | 309 | Automated | shipfire.js `ramWeapon` (floor of half the zones), `back`; `collision` entry for accidents | Rounding of half is not stated in the book: the app rounds down. Accidental collisions (docking complication) are by hand: use the Damage dialog. |
+| Collision damage: Scale + half the zones moved first; Devastating and Piercing; the ramming ship also has Intense; each ship takes the other's collision damage | 309 | Automated, see notes | shipfire.js `ramWeapon` (floor of half the zones), `back`; `collision` entry for accidents | Rounding of half is not stated in the book: the app rounds down. Accidental collisions (docking complication) are by hand: use the Damage dialog. |
 
 ### Breaches, destroyed systems, critical damage (pp. 310 to 311)
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
-| A breach is a trait tied to the system hit; it raises Difficulty of tasks or makes some impossible | 310 | Automated | rules.js `shipHit` (`breaches` by system); roller.js (breach counted as +1 Difficulty per breach on the assisting system) | The roller can be set to no effect. |
+| A breach is a trait tied to the system hit; it raises Difficulty of tasks or makes some impossible | 310 | Automated, see notes | rules.js `shipHit` (`breaches` by system); roller.js (breach counted as +1 Difficulty per breach on the assisting system) | The roller can be set to no effect. |
 | Potent traits: identical traits combine with a Potency rating | 310 | Tracked | `breaches` count per system; scene traits (Potency, see Create Trait) | |
 | Repair time is multiplied by Potency, or becomes an extended task | 310 | Reference | `repairs` entry details | |
-| A system with breaches equal to or above half the ship's Scale is destroyed; tasks it assists fail | 311 | Automated | rules.js `shipHit` (rounds half up); roller.js blocks a destroyed system | Book does not say how to round half of an odd Scale; the app rounds up. |
+| A system with breaches equal to or above half the ship's Scale is destroyed; tasks it assists fail | 311 | Automated, see notes | rules.js `shipHit` (rounds half up); roller.js blocks a destroyed system | Book does not say how to round half of an odd Scale; the app rounds up. |
 | Breaches above the ship's Scale: critical damage, no further actions; any further breach destroys the ship | 311 | Automated | rules.js `shipHit` (`defeated`, messages); shipfire.js "critical damage" warning | |
 | NPC ships at critical damage may be destroyed at GM discretion | 311 | Reminder | rules.js message "You may rule an NPC ship destroyed" | |
 | Warp core breach: critical damage plus destroyed Engines; d20 at the end of each round, above Engineering means the reactor explodes (ship destroyed, Scale + 1 Piercing damage to ships in Close range) | 311 | Reminder | rules.js `shipHit` message "roll for a reactor breach each round"; `reactor-breach` entry | The d20 is not rolled and no round-end prompt. Searched src for "reactor", "eject", "stabilize": no code. |
@@ -1553,7 +1555,7 @@ Abbreviations: gm.json = data/gm.json entry id; "Threat dialog" = spendDlg in sr
 | Complication: a player or the GM may add 2 Threat to buy it off | 325 | Automated | roller.js `data-a="comp"` (l.~628-640): players' button adds Threat; GM-side spends Threat and logs it | Also noted in sheetdata.js Momentum and Threat sheet. |
 | Altering complication range shifts the Threat trickle | 325 | Tracked | Roll dialog complication-range field (roller.js `rRange`) | |
 | Escalation: an action that risks escalation adds 1 Threat; GM should declare it first | 325 | Reference | gm.json gaining-threat; sheetdata.js Momentum and Threat sheet | No button or prompt. Threat can be added with the pool + button (state.js l.162). |
-| Adversary unspent Momentum adds 1 Threat each | 325 | Automated | attack.js l.256 "Leftover Momentum goes to Threat" (default on, NPC hits); roller.js l.488 | Only on attacks; other NPC tasks are manual. |
+| Adversary unspent Momentum adds 1 Threat each | 325 | Automated, see notes | attack.js l.256 "Leftover Momentum goes to Threat" (default on, NPC hits); roller.js l.488 | Only on attacks; other NPC tasks are manual. |
 | Dithering: warn the group, then add 2 Threat if they still stall | 325 | Reference | gm.json gaining-threat | No timer or button. |
 | Threatening circumstances: 1 or 2 Threat when a threatening scene begins | 325 | Reference | gm.json gaining-threat | Manual: no field on scene creation. |
 | Menacing NPCs add Threat when they appear | 325 | Reference | Special ability text on NPC cards (npcgen.js l.871; data/npcs*.json); gm.json gaining-threat | Not applied when the NPC is added to the roster; searched roster.js, library.js, CHANGELOG for "Menacing". |
@@ -1566,7 +1568,7 @@ Abbreviations: gm.json = data/gm.json entry id; "Threat dialog" = spendDlg in sr
 | Adversary Threat costs: NPC doing what costs a player Threat pays the same | 326 | Tracked | Weapons "costs N Threat to equip" (roster.js l.45); Threat dialog; gm.json spending-threat | Not enforced by dialogs. |
 | Buy off an NPC's complication for 2 Threat | 326 | Reference | gm.json spending-threat; Threat dialog "Other amount" | |
 | Create a complication for 2 Threat | 326 | Automated | Threat dialog row; push.js ~l.384 opens "Name the complication" and adds it as a scene trait | |
-| Reinforcements: Minor NPC 1, Notable NPC 2, starship = Scale; arrive at start of a round | 326 | Automated | Threat dialog "Reinforcement" rows open the NPC picker (push.js ~l.377); adding a ship with "Arriving during the scene" checked charges its Scale (roster.js ~l.540-551) | Not applied to NPCs added from the library without the spend. |
+| Reinforcements: Minor NPC 1, Notable NPC 2, starship = Scale; arrive at start of a round | 326 | Automated, see notes | Threat dialog "Reinforcement" rows open the NPC picker (push.js ~l.377); adding a ship with "Arriving during the scene" checked charges its Scale (roster.js ~l.540-551) | Not applied to NPCs added from the library without the spend. |
 | Other adversary spends listed (NPC acts first 1, escalation option 1, extra ship task 1) | 326 | Tracked | gm.json spending-threat rows; Threat dialog | These rows come from the app's data, partly from other pages. |
 | Incidental effects: 1 Threat per affected character (+1 complication range, Difficulty 1 task) | 326 | Tracked | Threat dialog row (spends a flat 1 per tap; use "Other amount" for more) | |
 | Change of circumstances: 2 Threat per trait changed, added or removed | 326 | Tracked | Threat dialog row; traits edited by hand | Spends a flat 2 per tap, with no link to the trait list. |
@@ -1610,7 +1612,7 @@ Abbreviations: gm.json = data/gm.json entry id; "Threat dialog" = spendDlg in sr
 | Gated challenge: tasks unlock only after specific others are done | 332 | Missing | Only "linear" or free order exists. Searched tracker.js for "gate", CHANGELOG for "gated" and "linear"; gm.json challenge-structures describes it as reference | Book allows branching prerequisites; the app cannot lock one task behind a chosen subset. |
 | Non-key tasks: prep tasks that create or remove a trait | 332 | Reference | gm.json challenge-structures; traits and rolls available | Not modelled in the challenge. |
 | Key tasks can themselves be extended tasks | 332 | Reference | gm.json challenge-structures details | Challenge tasks are simple marks; a separate extended-task track can run alongside. |
-| Timed challenge: count intervals (about 2 to 3 per key task); each attempt takes 2 intervals; Momentum reduces to 1, complications add intervals; prep also costs time | 333 | Automated | tracker.js timed clock: intervals available, unit, "Attempt (+per)" (default 2), "Save time (-1)", "Complication (+1)"; "Time is up" alert | Save-time cost is shown as 2 Momentum after a success or 2 Threat after a failure (tracker.js l.36, the latter from Core p. 271 not this range). The pools are not deducted automatically for it. Intervals default to 6 and do not auto-suggest 2 to 3 per key task. |
+| Timed challenge: count intervals (about 2 to 3 per key task); each attempt takes 2 intervals; Momentum reduces to 1, complications add intervals; prep also costs time | 333 | Automated, see notes | tracker.js timed clock: intervals available, unit, "Attempt (+per)" (default 2), "Save time (-1)", "Complication (+1)"; "Time is up" alert | Save-time cost is shown as 2 Momentum after a success or 2 Threat after a failure (tracker.js l.36, the latter from Core p. 271 not this range). The pools are not deducted automatically for it. Intervals default to 6 and do not auto-suggest 2 to 3 per key task. |
 | Always have a consequence in mind if time runs out; tell players how much time is left | 333 | Reminder | Alert "Time is up: the consequence happens." (tracker.js challengeCheck) | |
 
 ## Summary

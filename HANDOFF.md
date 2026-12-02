@@ -176,7 +176,7 @@ Features to build (none touch the table server unless noted):
 6. Optional: the Starting a mission sheet asks for the mission title (only the walk asks now).
 
 In line with the books (the owner's rule):
-7. **Modulate Shields and Attack Pattern** should end at the ship's own next turn, not when the round turns over (listed under Rulings as an approximation).
+7. **Evasive Action, Defensive Fire, Attack Pattern and Modulate Shields** should last until that character's next turn, not end when the round turns over (pp. 302 to 305; see Rulings).
 8. **Talents left to the GM, which the app could do** (checked 2026-12-01; three of the four affect the owner's players):
     - Brak'lul (Klingon, p. 108): whoever tries First Aid on them may re-roll one d20. Add it as a talent held by others in talentfx.js (role "ally", Medicine). Tiny.
     - Mental Discipline and Kolinahr (Vulcan, pp. 113 and 154): a "Resist an emotion" button on the card and the phone, taking 2 Stress (1 with Kolinahr) and logging it; the Fatigued reminder that emotional traits gain 1 Potency (not with Kolinahr). Small.
@@ -198,17 +198,17 @@ Character development is done (2026-12-02, CHANGELOG). Rank changes from Acclaim
 - Character fields: plog (log entries: id, title, text, uses, rewrote, ms = entry called back to, cbv, arc, arcDone, changes), vuses (this adventure's uses), cb (this adventure's call back), awards, reprimands, rep (missing = 3), arcs, msUp. Ships: arcUp.
 
 ### Before calling anything a conflict, a ruling or a fix (2026-12-01)
-Read the whole section, its boxes and sidebars, and the pages it points to: never a grep hit or one sentence. Three errors on 2026-12-01 came from partial reads: "the book contradicts itself" on ship damage (pp. 311 and 348 describe different events: a system destroyed, then the ship defeated); Reprimands posed as unclear (the box beside the step settles it); a gap list built from an older CHANGELOG note that later entries had closed. docs/core-coverage.md was written by checkers who read quickly: verify each Missing or Differs row this way before building it.
+Read the whole section, its boxes and sidebars, and the pages it points to: never a grep hit or one sentence. Three errors on 2026-12-01 came from partial reads: "the book contradicts itself" on ship damage (pp. 311 and 348 describe different events: a system destroyed, then the ship defeated); Reprimands posed as unclear (the box beside the step settles it); a gap list built from an older CHANGELOG note that later entries had closed. docs/core-coverage.md was written by checkers who read quickly: verify each Missing or Differs row this way before building it. Read the book in reading order: `pdftotext -raw -f N -l N book.pdf -` (PDF page = book page + 4). The `-layout` text the checkers used interleaves the two columns.
 
 ### Rulings and approximations to keep (decided in chat)
-- **Glancing Impact** (p. 158), the owner's ruling 2026-12-01: the +2 Resistance comes only after the pilot wins an opposed Evasive Action roll, and lasts until the start of the pilot's next turn. NOT BUILT YET: the app still gives it on every hit while the ship is evading (shipfire.js / rules.js).
+- **Glancing Impact** (p. 158), the owner's ruling 2026-12-01 (being put back to her: Strafing Run's "succeed at Attack Pattern" can only mean taking the action, so "succeed at Evasive Action" may mean the same): the +2 Resistance comes only after the pilot wins an opposed Evasive Action roll, and lasts until the start of the pilot's next turn. NOT BUILT YET: the app still gives it on every hit while the ship is evading (shipfire.js / rules.js).
 - **Ship damage** (pp. 311 and 348), agreed with the owner 2026-12-01: no conflict. p. 311: a system is destroyed at breaches of half the Scale or more (all ships; rules.js does this). p. 348: an NPC ship is defeated when one system goes past half (one breach after it was destroyed) or total breaches exceed the Scale. NOT BUILT YET: the app never marks an NPC ship defeated by itself.
 - **Reprimands from a failed Reputation roll** (pp. 174 and 175), agreed 2026-12-01: every die in the complication range adds one (the box beside the step: complications cause Reprimands; leftovers widen the range). The app does this already.
 - **Untapped Potential** (pp. 127 and 132), the owner's ruling 2026-12-01: only the ceiling drops (attributes 11, departments 4); several may sit at the ceiling. NOT BUILT YET: charcode.js checkCharacter and the builder still allow only one at the top.
-- **Modulate Shields and Attack Pattern** end when the round turns over, not at the ship's own next turn: an approximation.
-- **Ramming** doesn't need Reserve Power. On p. 302 that rule belongs to Warp.
-- **Strafing Run:** the free Keep the Initiative is offered only right after the helm's own Attack Pattern turn. The re-roll lasts one turn.
-- **Efficient Evasion:** "in a row" means Evasive Action in consecutive rounds.
+- **Station effects that last "until your next turn"** (Evasive Action, Defensive Fire, Attack Pattern, Modulate Shields; pp. 302 to 305, reread in full 2026-12-01) end when the round turns over in the app. That is an approximation, out of line with the book: an enemy acting early in the next round should still face them. To build (to-do item 7).
+- **Ramming** doesn't need Reserve Power. On p. 302 that rule belongs to Warp (reread in full 2026-12-01: right).
+- **Strafing Run** (p. 159): the free Keep the Initiative is offered only right after the helm's own Attack Pattern turn. The re-roll lasts one turn. Reread 2026-12-01: right. The talent says "succeed at the Attack Pattern task", but Attack Pattern has no task in 2e, so it means taking the action.
+- **Efficient Evasion** (p. 158): "in a row" means Evasive Action in consecutive rounds. Reread 2026-12-01: right. The app remembers the ship's last Evasive Action, not the pilot's: a change of pilot could count wrongly (rare).
 - **Not automated, on purpose:** Brak'lul's First Aid re-roll for the healer; the Stress costs of Mental Discipline, Kolinahr and Superior Metabolism.
 - **Character arcs:** an arc counts as soon as the chain is long enough, whatever change the player takes (p. 169, the owner's rule: in line with the books). An entry that completed an arc (arcDone) starts the next chain: the book doesn't say, so this is a ruling.
 - **Supporting characters trained by milestones:** up to 12 and 5 (the book gives no maximum).
