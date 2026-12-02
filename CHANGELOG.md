@@ -3,6 +3,15 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 Accuracy check, Phase 4: NPCs, NPC ships, the NPC rules, ship building (Claude Opus 5.5)
+- One Sonnet checker read the 27 book NPCs and 13 NPC ships (docs/accuracy-phase4-brief.md, report docs/accuracy-phase4-npcs.md): 37 Correct, 2 Incomplete, 1 Unclear in the book. The lead confirmed the findings and rechecked 6 Correct blocks (all right) and the 15 Escalation options. Results: docs/accuracy-phase4.md.
+- Fixed: The Shroud (Jem'Hadar Warrior and First, p. 361) now says when it ends and covers locating them.
+- The Galor's printed "see page 213/214" is the book's slip (the talents are on pp. 223 and 225); the ship card already shows the talent and its real page.
+- Checked by script against the NPC rules (pp. 346 to 349): the 101 homemade NPCs and the NPC maker (3,510 people across every faction, role and tier; 495 creatures): all within the arrays, counts and Personal Threat. Extra traits are within the book's own practice; the 23 NPCs of species without 2e stats carry labelled stand-in bonuses with the right totals.
+- Checked against pp. 185 to 230: the ship-building code (Resistance, Shields, Crew Support, small craft, profiles, refits, talent counts and numbers, service records, the weapon tables): all correct.
+- Left for the owner: Abundant Personnel's improvement for a new supporting character (p. 196; her Galaxy has it); the Starfleet Officer's GM note; Legendary, Hope Ship and Survivor of X in play.
+- The paused data audit (HANDOFF item 10) is closed: every data file has been checked against the books.
+
 ## 2026-12-02 Resist an emotion and Shrug off a toxin (Claude Opus 5.5)
 - HANDOFF item 8, chosen by the owner: Mental Discipline and Kolinahr (Core pp. 113 and 154) and Superior Metabolism (Species Sourcebook p. 102) as buttons on the GM card and the phone. Resist an emotion takes 2 Stress (1 with Kolinahr); Shrug off a toxin takes the Stress picked (1 for most toxins; the GM may rule more). Hidden while Fatigued, since no more Stress can be taken (p. 278); past the maximum, the track fills and the log names the complication (p. 277). The rule is in rules.js (SHRUG, shrugStress, emotionPotency); the GM side is play.js shrugApply and toxinDlg; the phone sends action "shrug" (no server change).
 - A Fatigued Vulcan's sheet, card and phone say emotional traits are +1 Potency (not with Kolinahr).

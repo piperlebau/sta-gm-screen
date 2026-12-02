@@ -1368,7 +1368,7 @@
    },
    {
     "name": "The Shroud",
-    "text": "Spend 1 Threat as a minor action to turn nearly invisible, +3 Difficulty to observe or target; lost without ketracel-white."
+    "text": "Spend 1 Threat as a minor action to turn nearly invisible: tasks to observe, locate or target them are +3 Difficulty. It ends when they make an Attack, or take a minor action to end it. Lost without ketracel-white."
    },
    {
     "name": "Immune to Fear",
@@ -1461,7 +1461,7 @@
    },
    {
     "name": "The Shroud",
-    "text": "Spend 2 Threat as a minor action to turn nearly invisible, +3 Difficulty to observe or target; lost without ketracel-white."
+    "text": "Spend 2 Threat as a minor action to turn nearly invisible: tasks to observe, locate or target them are +3 Difficulty. It ends when they make an Attack, or take a minor action to end it. Lost without ketracel-white."
    },
    {
     "name": "Victory Is Life",
