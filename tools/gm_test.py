@@ -462,7 +462,7 @@ async def features(b):
     await pg.evaluate("""() => { tracks.push({id: 'tk1', kind: 'task', name: 'Bypass the lock', size: 8, done: 0, diff: 2, res: 1, bt: true}); save(); renderTracks(); }""")
     await pg.click('#tracks .trk[data-t="tk1"] [data-term="tres"]')
     tip = await pg.inner_text('#tracks .trk[data-t="tk1"] .termTip')
-    check("tracker words explain themselves when tapped", "each success fills this many fewer boxes" in tip, tip)
+    check("tracker words explain themselves when tapped", "each successful roll fills this many fewer boxes" in tip, tip)
     await pg.click('#tracks .trk[data-t="tk1"] [data-term="breakthrough"]')
     check("including breakthroughs", "halfway and three-quarters" in await pg.inner_text('#tracks .trk[data-t="tk1"] .termTip'))
     check("no page errors (personal combat)", not errs, errs[:2])

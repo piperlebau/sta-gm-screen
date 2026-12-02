@@ -34,8 +34,8 @@ const TERMS = [
     "The reverse: a danger that fills up as things go wrong, with setbacks instead of breakthroughs. When it is full, the bad thing happens",
     "Core pp. 271 and 331"
   ],
-  ["tdiff", /(?!)/, "Difficulty", "What every roll at this job must beat. Traits in the scene can change it", "Core p. 271"],
-  ["tres", /(?!)/, "Resistance", "How stubborn the job is: each success fills this many fewer boxes, but always at least 1", "Core p. 271"],
+  ["tdiff", /(?!)/, "Difficulty", "How many successes each roll at this job needs. Traits in the scene can change it", "Core p. 271"],
+  ["tres", /(?!)/, "Resistance", "How stubborn the job is: each successful roll fills this many fewer boxes, but always at least 1", "Core p. 271"],
   [
     "impact",
     /(?!)/,
@@ -77,7 +77,7 @@ const TERMS = [
     /\bcritical damage\b/,
     "Critical damage",
     "More breaches than the ship's Scale. The ship can't act, and one more breach destroys it.",
-    "Core p. 310"
+    "Core p. 311"
   ],
   [
     "reserve",
@@ -91,14 +91,14 @@ const TERMS = [
     "shaken",
     /\bshaken\b/,
     "Shaken",
-    "Minor damage. It happens when the shields drop below half, and again below a quarter. The captain picks one result: Brace for impact, Losing power, or Casualties and minor damage.",
+    "Minor damage. It happens when the shields drop below half, and again below a quarter; if one hit does both, the second is a breach instead. The captain picks one result: Brace for impact, Losing power, or Casualties and minor damage. NPC ships always pick Brace for impact.",
     "Core pp. 308 to 309"
   ],
   [
     "shields",
     /\bshields\b/,
     "Shields",
-    "The ship's deflectors. Damage comes off them first. Below half and below a quarter the ship is shaken; at 0, every hit is a breach. A new scene starts them at maximum again.",
+    "The ship's deflectors. Damage comes off them first. Below half and below a quarter the ship is shaken (if one hit does both, the second is a breach instead); at 0, every hit is a breach. A new scene starts them at maximum again.",
     "Core pp. 306 to 309"
   ],
   [
@@ -122,26 +122,26 @@ const TERMS = [
     "A destroyed system can't help: any task it would assist fails. A destroyed ship is out of the fight.",
     "Core p. 310"
   ],
-  ["piercing", /\bpiercing\b/, "Piercing", QUALITY["Piercing"], "Core p. 226"],
-  ["persistent", /\bpersistent\b/, "Persistent", QUALITY["Persistent"], "Core p. 226"],
+  ["piercing", /\bpiercing\b/, "Piercing", QUALITY["Piercing"], "Core p. 227"],
+  ["persistent", /\bpersistent\b/, "Persistent", QUALITY["Persistent"], "Core p. 227"],
   [
     "devastating",
     /\bdevastating(?: attack)?\b/,
     "Devastating",
     "A Devastating Attack (a Momentum spend) hits a second system for half the damage. " + QUALITY["Devastating"],
-    "Core pp. 226 and 307"
+    "Core pp. 227 and 307"
   ],
-  ["highyield", /\bhigh yield\b/, "High Yield", QUALITY["High Yield"], "Core p. 226"],
-  ["depleting", /\bdepleting\b/, "Depleting", QUALITY["Depleting"], "Core p. 226"],
-  ["dampening", /\bdampening\b/, "Dampening", QUALITY["Dampening"], "Core p. 226"],
-  ["jamming", /\bjamming\b/, "Jamming", QUALITY["Jamming"], "Core p. 226"],
-  ["slowing", /\bslowing\b/, "Slowing", QUALITY["Slowing"], "Core p. 226"],
+  ["highyield", /\bhigh yield\b/, "High Yield", QUALITY["High Yield"], "Core p. 227"],
+  ["depleting", /\bdepleting\b/, "Depleting", QUALITY["Depleting"], "Core p. 227"],
+  ["dampening", /\bdampening\b/, "Dampening", QUALITY["Dampening"], "Core p. 227"],
+  ["jamming", /\bjamming\b/, "Jamming", QUALITY["Jamming"], "Core p. 227"],
+  ["slowing", /\bslowing\b/, "Slowing", QUALITY["Slowing"], "Core p. 227"],
   [
     "complication",
     /\bcomplications?\b/,
     "Complication",
     "A problem from a roll of 20 (or another number in the complication range). The GM turns it into trouble, such as a new trait.",
-    "Core p. 257"
+    "Core pp. 258 to 259"
   ],
   [
     "stress",
@@ -150,21 +150,21 @@ const TERMS = [
     "Strain your character can take. Marking Stress equal to a hit's severity lets you avoid an Injury.",
     "Core pp. 290 to 292"
   ],
-  ["injury", /\binjur(?:y|ies)\b/, "Injury", "A wound. Taking one leaves your character Defeated.", "Core pp. 290 to 291"],
-  ["defeated", /\bdefeated\b/, "Defeated", "Down and unable to act for the rest of the scene, unless someone revives you.", "Core p. 291"],
+  ["injury", /\binjur(?:y|ies)\b/, "Injury", "A wound. Taking one leaves your character Defeated.", "Core pp. 290 to 292"],
+  ["defeated", /\bdefeated\b/, "Defeated", "Down and unable to act for the rest of the scene, unless someone revives you.", "Core p. 292"],
   [
     "deadly",
     /\bdeadly\b/,
     "Deadly",
     "An attack meant to kill. Defeated with a Deadly injury, your character dies at the end of the scene unless someone treats them.",
-    "Core p. 291"
+    "Core p. 292"
   ],
   [
     "stun",
     /\bstun(?:ned)?\b/,
     "Stun",
     "An attack meant to knock out. The injury fades soon after your character is no longer Defeated.",
-    "Core p. 291"
+    "Core p. 292"
   ]
 ];
 const TERM_RE = new RegExp(TERMS.map(t => "(" + t[1].source + ")").join("|"), "gi");

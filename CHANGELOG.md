@@ -3,6 +3,14 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-01 Accuracy check, Phase 1: the rules text (Claude Opus 5.5)
+- The owner's standard: everything built for the Core rules rests on the official rules with no mistakes, own-words summaries included. Method in docs/accuracy-brief.md (the book in reading order, whole passages, whole-book search); results in docs/accuracy-phase1.md.
+- 250 items: the tasks, conflict, starship, gear and GM rules entries, the 53 starship talents, spaceframes, mission profiles, service records, the step-by-step guides and the glossary. Every finding verified against the whole book by the lead; 27 Correct verdicts rechecked, all right.
+- Fixed (text only): rounds and turns (extra minor actions); social tools (no stated risk for evidence); ship weapons (torpedo damage fixed by type); Sophisticated Astrometrics (large regions); NPC special rules (which need a chosen limit); NPC abilities ("see page X"; Lead by Example's trigger); the NX's Grappler Cable (Strength 2, build.py now shows a named tractor's Strength); the T'Liss rule renamed Prototype; glossary: Difficulty, shaken, shields, Resistance, and 14 page numbers; the android repair rule cites the Species Sourcebook p. 10.
+- Two findings rejected: the app was right about minor actions once per turn (p. 260) and a breach as +1 Difficulty (p. 320).
+- For the owner: supporting characters' Stress, p. 278 against p. 291.
+- Changed test: gm_test's tracker-words check looks for the new Resistance wording ("each successful roll").
+
 ## 2026-12-01 Core Rulebook coverage check; two fixes in the end-of-mission walk (Claude Opus 5.5)
 - docs/core-coverage.md: every rule in Core chapters 4 to 9 and 11 (1,157 rows) marked Automated (435), Tracked (85), Reminder (83), Reference (447), Missing (37), Differs (20) or Not app material (50), with where it lives in the app. Seven Sonnet checkers, one page range each, writing as they went; the lead spot-checked 20 findings against the book and the code (17 confirmed, 1 overstated, 2 settled the other way). A prioritized list on top: 8 small fixes, 10 rules often met at the table, 5 bigger pieces, 4 rulings for the owner.
 - Fixed (found by the check, in this week's code): a Directive used in the adventure no longer unlocks the adjustment; only values do (p. 167). Antipathy costs at most 3 Reprimands (p. 175); a favor still up to 5 Acclaim (p. 172).

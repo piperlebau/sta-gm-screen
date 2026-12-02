@@ -1257,7 +1257,7 @@
   "title": "Ship weapons and qualities",
   "group": "Attacks and damage",
   "page": 226,
-  "summary": "A ship weapon has a type, a range, a damage rating based on Scale, and qualities.",
+  "summary": "A ship weapon has a type, a range, a damage rating and qualities. Energy weapons take their damage from the mount and the ship's Scale; torpedoes have a fixed rating by type. Both add the bonus from the ship's Weapons rating.",
   "explain": "Energy weapon damage comes from how it is mounted, plus the bonus from the ship's Weapons rating. A weapon cannot fire beyond its listed range. Torpedoes are Difficulty 3 and add 1 Threat; their damage values are on page 229.",
   "table": {
    "columns": [

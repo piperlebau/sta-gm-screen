@@ -85,7 +85,7 @@ for t in opt("ship_talents.json"):  # Core pp. 218 to 225, own-words summaries
 _sf = opt("spaceframes.json") or {}
 _cap = lambda k: k[:1].upper() + k[1:]
 for f in _sf.get("frames") or []:
-    w = ", ".join(x.get("name") or (x["t"] + " " + x["m"] if x["kind"] == "energy" else x["t"] + " Torpedoes" if x["kind"] == "torpedo" else "Tractor Beam (Strength " + str(x["strength"]) + ")") for x in f["weapons"])
+    w = ", ".join((x["name"] + (" (Strength " + str(x["strength"]) + ")" if x.get("strength") else "") if x.get("name") else None) or (x["t"] + " " + x["m"] if x["kind"] == "energy" else x["t"] + " Torpedoes" if x["kind"] == "torpedo" else "Tractor Beam (Strength " + str(x["strength"]) + ")") for x in f["weapons"])
     data.append({"id": "sf-" + f["id"], "section": "starships", "group": "Spaceframes", "title": f["name"] + " class", "cost": "Launched " + str(f["year"]) + ", Scale " + str(f["scale"]),
                  "summary": "Systems: " + ", ".join(_cap(k) + " " + str(v) for k, v in f["systems"].items()) + ". Departments: " + ", ".join("+" + str(v) + " " + _cap(k) for k, v in f["depts"].items()) + ". Weapons: " + w + "." + (" Talents: " + ", ".join(f["talents"]) + "." if f["talents"] else "") + (" Special rules: " + ", ".join(f["special"]) + "." if f["special"] else "") + " Usual mission profiles: " + ", ".join(f["profiles"]) + ".",
                  "page": f["page"], "keywords": ["spaceframe", "starship class", "ship class", f["name"]] + f["traits"]})
@@ -95,7 +95,7 @@ for p in _sf.get("profiles") or []:
 for r in _sf.get("records") or []:
     data.append({"id": "sr-" + r["id"], "section": "starships", "group": "Service records", "title": r["name"], "cost": r["rule"], "summary": r["text"], "page": r["page"], "keywords": ["service record", "starship creation"]})
 for n, txt in (_sf.get("specialRules") or {}).items():
-    data.append({"id": "sfr-" + n.lower().replace(" ", "-"), "section": "starships", "group": "Spaceframe special rules", "title": n, "summary": txt, "page": 208 if n == "Prototype Cloak" else 196, "keywords": ["spaceframe", "special rule"]})
+    data.append({"id": "sfr-" + n.lower().replace(" ", "-"), "section": "starships", "group": "Spaceframe special rules", "title": n, "summary": txt, "page": 208 if n == "Prototype" else 196, "keywords": ["spaceframe", "special rule"]})
 for t in C24.get("shipTalents") or []:
     data.append({"id": "shiptal-c24-" + t["id"], "section": "starships", "group": "Starship talents (24th Century)", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "keywords": ["starship talent", "ship talent", "24th century"]})
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):

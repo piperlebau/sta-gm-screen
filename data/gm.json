@@ -771,12 +771,12 @@
     [
      "Leader ability",
      "Spend Threat for an effect",
-     "For example, pay 2 Threat to assist another NPC's attack."
+     "For example, after a successful attack, pay 2 Threat to assist another Klingon's next attack (Lead by Example, page 356)."
     ]
    ]
   },
   "details": [
-   "A stat block that says 'see page X' is pointing at a talent with that name.",
+   "A stat block that says 'see page X' points to the full text of a talent or a special rule on that page.",
    "'Escalation' in a stat block is different: it marks optional upgrades that cost you 1 Threat to switch on.",
    "A number after a rule's name, such as Menacing 2 or Camouflaged 1, is how strong it is."
   ],
@@ -796,7 +796,7 @@
   "group": "NPC special abilities",
   "page": 349,
   "summary": "Six flexible rules you tailor to a particular task or situation when building an NPC.",
-  "explain": "Each needs a limit that you choose, such as only for Security tasks or only when the NPC is threatened. NPCs can also take ordinary talents.",
+  "explain": "The first six each need a limit that you choose, such as only for Security tasks or only when the NPC is threatened. The last two need no limit (pages 351 and 352). NPCs can also take ordinary talents.",
   "table": {
    "columns": [
     "Rule",
