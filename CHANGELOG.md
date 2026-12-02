@@ -3,6 +3,31 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 Character development: personal logs, milestones and arcs, Reputation (Claude Opus 5.5)
+- In play: every use of a value or Directive is noted on the character as it happens (spend +, comply -, challenge !), from the GM's value dialog and from phones. Undoing a phone's challenge or comply also removes its note.
+- The call back (Core p. 167): the value dialog offers the earlier log entries where the chosen value was used (or written as a rewrite). Calling back gives +1 Determination (still up to 3), marks the entry used, and earns a milestone at the end of the adventure. Once an adventure; values only, not Directives. Phones can't call back yet: the GM does it from the value dialog.
+- End the mission has a new ticked option, "Personal logs and Reputation". It walks through each main character, the commanding officer first:
+  1. Log entry: the title, a sentence, the noted uses (changeable), and a rewrite for each challenged value (the values are copied before End the mission clears them).
+  2. Changes: an adjustment if any value was used (p. 167), plus the milestone's change. When the call back completes an arc, the arc's change is offered, or a milestone change instead (p. 169).
+  3. Reputation (p. 171): the 7 positive and 10 negative questions, the Directive ones pre-ticked from the log. Roll here or type the table's dice. Acclaim must be spent at once. Reprimands: at least one option, the rest carry over and widen the complication range. Commend and shame by association change the later characters' rolls.
+- Stop ends the walk; Escape doesn't, so it can't end by accident. Characters not reached lose this adventure's notes and call back, so nothing leaks into the next mission. Without the walk, End the mission clears them too.
+- Sheets (GM and phone): Reputation, Reprimands left over, awards with their benefits, and the personal log with milestones and arcs. The builder's printed record shows Reputation 3.
+- Fixes to the work-in-progress code from the last chat:
+  - Training a supporting character read the main change's fields instead of the supporting character's. It worked on screen only by coincidence.
+  - Spending Acclaim or Reprimands changed the sheet before checking the cost.
+  - The Reputation step's buttons and lists were escaped into text: `h += html` made a plain string (rule 7).
+  - "Commend another" filtered by name; it now uses ids.
+  - Reputation ±1 "once per adventure" was keyed by the title; it is now keyed by the walk.
+  - The supporting character's fields follow what improves.
+- Rulings (in HANDOFF.md too):
+  - An entry that completed an arc starts the next chain. Otherwise every later call back to it would complete another arc.
+  - An arc counts only when its change is taken. Choosing a milestone change instead leaves the chain open.
+  - Supporting characters trained by milestones go up to 12 (attributes) and 5 (departments); the book gives no maximum.
+  - Awards already held aren't offered again, except the Starfleet Medal of Honor (p. 174).
+  - One mark per value in the log entry: challenged over used over complied.
+- New: `dlg.onClose` (runs when the dialog really closes) and `dlg.keep` (Escape doesn't close it), in state.js. AWARDS moved to rules.js so the phone's sheet can show benefits.
+- Tests: 30 rules checks (Reputation roll, complication range, arc length, call back, every change's limits); gm_test.py part "develop"; the walk's steps in the design check at all three sizes; a builder record check. Changed test: end_scene's E6 now unticks the walk to check the path straight to Session over (the walk is ticked by default, on purpose). Not tested: the official sheet artwork has no Reputation box filled in (its position on the PDF isn't mapped).
+
 ## 2026-11-27 Nice-to-haves: pinned sheet, two more sheets, scenes prepared ahead (Claude Opus 5.5)
 - Pin a sheet beside the scene (board B of the canvas "GM screen: step-by-step cheat sheets"). In Step by step, "Pin beside the scene" puts the sheet in the Scene view in place of Rolls and notes. It keeps its own current step: earlier steps are ticked, and only the current one shows its detail. Next step moves on; tapping a step's number jumps to it; the step buttons work as on the full sheet. Unpin brings Rolls and notes back. Phones never get it.
 - New sheet "Starting a mission" (pp. 259 to 264 and 318). Steps: Threat at 2 per player character; Momentum 0; Determination 1 each; Directives; Crew Support fresh; frame the first scene; ask why each character is there. Its buttons set Momentum and Determination, open the Threat panel, go to the Directive box, and restart Crew Support.

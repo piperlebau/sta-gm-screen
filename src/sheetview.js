@@ -45,11 +45,26 @@ function sheetViewHtml(c, opt) {
   const special = L(c.special),
     atk = L(c.attacks);
   return html`<div class="sv">
-    ${showName || sub || facts.length ? html`<div class="svHead">${showName ? html`<div class="svName">${c.name}</div>` : ""}${sub ? html`<div class="svSub">${sub}</div>` : ""}${facts.length ? html`<div class="svFacts">${facts.map(f => html`<span><i>${raw(f[0])}</i> ${f[1]}</span>`)}</div>` : ""}</div>` : ""}${top ? html`<div class="svNums"><span><i>Stress</i> ${c.stress || 0} / ${c.stressMax || 0}</span>${c.kind === "pc" ? html`<span><i>Determination</i> ${c.det || 0} / 3</span>` : ""}${c.protection ? html`<span><i>Protection</i> ${c.protection}</span>` : ""}</div>${conditionHtml(c)}` : ""}
+    ${showName || sub || facts.length ? html`<div class="svHead">${showName ? html`<div class="svName">${c.name}</div>` : ""}${sub ? html`<div class="svSub">${sub}</div>` : ""}${facts.length ? html`<div class="svFacts">${facts.map(f => html`<span><i>${raw(f[0])}</i> ${f[1]}</span>`)}</div>` : ""}</div>` : ""}${top ? html`<div class="svNums"><span><i>Stress</i> ${c.stress || 0} / ${c.stressMax || 0}</span>${c.kind === "pc" ? html`<span><i>Determination</i> ${c.det || 0} / 3</span><span><i>Reputation</i> ${repOf(c)}</span>${c.reprimands ? html`<span><i>Reprimands</i> ${c.reprimands}</span>` : ""}` : ""}${c.protection ? html`<span><i>Protection</i> ${c.protection}</span>` : ""}</div>${conditionHtml(c)}` : ""}
     <h4 class="svH">Attributes</h4>${box(SV_ATTR, c.attributes)}<h4 class="svH">Departments</h4>
     ${box(SV_DEPT, c.departments)}${c.open && typeof cipOpenText === "function" && cipOpenText(c.open) ? html`<p class="svOpen"><b>Open for play</b> ${cipOpenText(c.open)}. Core p. 143.</p>` : ""}${L(c.values).length ? html`<h4 class="svH">Values</h4><ul class="svVals">${c.values.map(v => html`<li>${isChallenged(c, v) ? html`<s>${v}</s> <span class="sub">challenged: rewrite it at the end of the mission</span>` : v}</li>`)}</ul>` : ""}${L(c.focuses).length ? html`<h4 class="svH">Focuses</h4><div class="svChips">${c.focuses.map(f => html`<span>${f}</span>`)}</div>` : ""}${special.length ? html`<h4 class="svH">Talents and abilities</h4>${special.map(s => html`<details class="svTal"><summary>${s.name}</summary><p>${s.text || ""}</p></details>`)}` : ""}${
       traits.length ? html`<h4 class="svH">Traits</h4><div class="svChips">${traits.map(t => html`<span>${t}</span>`)}</div>` : ""
-    }${atk.length ? html`<h4 class="svH">Weapons</h4><ul class="svAtk">${atk.map(a => html`<li><b>${a.name}</b> ${[a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities].filter(x => x && String(x).trim()).join(", ")}</li>`)}</ul>` : ""}${c.notes ? html`<h4 class="svH">Notes</h4><p class="svNotes">${c.notes}</p>` : ""}</div>`;
+    }${atk.length ? html`<h4 class="svH">Weapons</h4><ul class="svAtk">${atk.map(a => html`<li><b>${a.name}</b> ${[a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities].filter(x => x && String(x).trim()).join(", ")}</li>`)}</ul>` : ""}${c.kind === "pc" ? devSheetHtml(c) : ""}${c.notes ? html`<h4 class="svH">Notes</h4><p class="svNotes">${c.notes}</p>` : ""}</div>`;
+}
+// awards and the personal log (Core pp. 166 to 174; develop.js writes them)
+function devSheetHtml(c) {
+  const aw = (c.awards || []).map(n => AWARDS.find(a => a.n === n) || {n, ben: ""}),
+    log = (c.plog || []).filter(Boolean),
+    title = id => (log.find(e => e.id === id) || {}).title || "an earlier adventure",
+    mark = u => u.v + " " + (u.how === "+" ? "+" : u.how === "-" ? "\u2013" : "!");
+  return html`${aw.length ? html`<h4 class="svH">Awards</h4>${aw.map(a => html`<details class="svTal"><summary>${a.n}</summary><p>${a.ben}</p></details>`)}` : ""}${
+    log.length
+      ? html`<h4 class="svH">Personal log</h4><ol class="svLog">${log.map(
+          e =>
+            html`<li><b>${e.title}</b>${e.text ? html`: ${e.text}` : ""}${(e.uses || []).length ? html` <span class="sub">${e.uses.map(mark).join("; ")}</span>` : ""}${e.ms ? html` <span class="svMs">${e.arcDone ? "Character arc" : "Milestone"}: called back to ${title(e.ms)}</span>` : ""}${e.called ? html` <span class="sub">(called back to)</span>` : ""}</li>`
+        )}</ol>`
+      : ""
+  }`;
 }
 // Fatigued, Defeated and Dying in plain words (Core pp. 278 and 292), for the sheet, the GM's card and the phone
 function conditionHtml(c) {

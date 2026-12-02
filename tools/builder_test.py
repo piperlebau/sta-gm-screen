@@ -1,5 +1,5 @@
 # Walks the Lifepath builder like a player on a phone. Run: python3 tools/builder_test.py   (must print BUILDER OK)
-import asyncio, json, base64, sys, pathlib
+import re, asyncio, json, base64, sys, pathlib
 from playwright.async_api import async_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 from testkit import check, fails, shut, fresh, Server, launch, settle
@@ -222,6 +222,7 @@ async def main():
         check("Klingon: To Battle! can be taken, from the Species Sourcebook", "To Battle!|species" in kl, kl)
         rec = await pg.evaluate("String(recordHtml(derive()))")
         check("character record holds the character, in the official sheet's order", "Lt. Maya Okonkwo" in rec and rec.index(">Fitness<") < rec.index(">Daring<") and rec.index(">Engineering<") < rec.index(">Conn<"))
+        check("character record: a new character's Reputation is 3 (Core p. 169)", re.search(r"Reputation</span>\s*<[^>]*>3<", rec) is not None, rec[rec.find("Reputation"):rec.find("Reputation") + 120])
         check("character record carries no official artwork", "<img" not in rec and "pdf" not in rec.lower())
         await pg.click('[data-go="done"]'); await pg.click('[data-act="sheet"]'); await settle(400)
         check("official sheet asks for the player's own Core Rulebook", "My rulebooks" in await pg.inner_text("#dlgBody") and "p. 371" in await pg.inner_text("#dlgBody")); await pg.click("#dlgClose")

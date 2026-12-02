@@ -124,6 +124,14 @@ async def gm(b, srv):
         await pg.evaluate("setView('scene')")
         await pg.click('[data-x="pc1"]'); await pg.wait_for_timeout(150)
         await fits(pg, surf, f"scene view, a card open {w}x{h}")
+        # the end-of-mission walk (develop.js): log, changes (an adjustment open), Reputation after a roll
+        await pg.evaluate("noteValueUse(charById('pc1'), 'Duty first', '+'); devStart({}); $('[data-dv=begin]').click()"); await pg.wait_for_timeout(150)
+        for where, js in [("personal log", "$('[data-dv=log]').click()"), ("changes", "$('#dvW-adjust').value = 'attr'; $('#dvW-adjust').dispatchEvent(new Event('input', {bubbles: true}))"),
+                          ("changes, a swap open", "$('[data-dv=noChange]').click()"), ("Reputation", "$('.dvPos').click(); $('[data-dv=roll]').click()"), ("Reputation rolled", "")]:
+            await fits(pg, surf, f"{where} {w}x{h}")
+            if (w, h) == (1280, 670): await audit(pg, surf, where, "#dlg", DLG)
+            if js: await pg.evaluate(js); await pg.wait_for_timeout(120)
+        await pg.click("#dlgCancel"); await pg.wait_for_timeout(100)
         if (w, h) != (1280, 670):
             await pg.context.close(); continue  # a second GM page would push its own copy of the state
         await audit(pg, surf, "board", "body", [1, 2])

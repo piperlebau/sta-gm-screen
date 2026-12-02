@@ -831,10 +831,27 @@ function repTally(o) {
     ok = succ >= (o.diff || 0);
   return {succ, comps, ok, target: t, range: r, acclaim: ok ? succ - (o.diff || 0) : 0, reprimands: ok ? 0 : (o.diff || 0) - succ + comps};
 }
+// Starfleet awards (pp. 173 and 174), own words: Acclaim cost, condition, benefit. On the sheets (sheetview.js) and in the
+// end-of-mission walk (develop.js).
+const AWARDS = [
+  {n: "Christopher Pike Medal of Valor", cost: 4, cond: "An officer in command who led the crew through several hard missions, in personal danger on at least two.", ben: "Once per mission, on a Direct task, their d20 counts as a 1."},
+  {n: "Cochrane Medal of Excellence", cost: 3, cond: "A major contribution to a field of science or engineering.", ben: "Pick one related focus. Once per mission, spending Determination on a task with it gives two of the benefits instead of one."},
+  {n: "Grankite Order of Tactics", cost: 3, cond: "Outstanding tactics in combat or a crisis that saved the mission, the ship or the crew.", ben: "Once per mission, a trait they create for a strategy or tactic gets +1 Potency."},
+  {n: "Karagite Order of Heroism", cost: 3, cond: "Faced extreme danger against overwhelming odds, survived, and defended a Federation world or outpost.", ben: "Once per mission: avoid an Injury for free, or, when their ship would take breaches, spend 2 Momentum and take a complication to ignore one. Only one of the two each mission."},
+  {n: "Legion of Honor", cost: 4, cond: "None.", ben: "Once per mission: 2 bonus Momentum on a successful task (not saved), or ignore one complication before its effect is announced."},
+  {n: "Palm Leaf of (X) Peace Mission", cost: 3, cond: "The mission made peace between warring sides or brought a treaty; everyone on it qualifies.", ben: "Once per mission, on a Persuade task to prevent violence: spend Momentum equal to its Difficulty to succeed."},
+  {n: "Star Cross", cost: 3, cond: "None.", ben: "Once per mission, before a task a focus applies to: dice at or under twice the department rating score 2."},
+  {n: "Starfleet Citation for Conspicuous Gallantry", cost: 2, cond: "Succeeded at a particularly heroic, risky or daring action.", ben: "Once per mission, after paying an Immediate Momentum spend with Threat: roll 1d20, and at or under Daring, 1 Threat comes off the pool."},
+  {n: "Starfleet Decoration of Gallantry", cost: 2, cond: "Faced an extremely hard or dangerous situation and triumphed.", ben: "Once per mission, halve an Injury's Severity before avoiding it."},
+  {n: "Starfleet Medal of Honor", cost: 5, cond: "None; it can be earned more than once.", ben: "Once per mission for each one held (once per task): 2 bonus Momentum on a successful task (not saved)."},
+  {n: "Starfleet Surgeons' Decoration", cost: 3, cond: "A medical officer who went above and beyond to save patients or ease a medical crisis.", ben: "Once per mission, one Medicine task is 2 easier, to a minimum of 1."}
+];
 // a character arc needs 3 adventures, and 1 more for each arc already completed (p. 169)
 const arcNeed = done => 3 + (+done || 0);
 // the chain of log entries behind a call back: the entry called back to, then the one it called back to, and so on,
-// while they share the value. Returns how many adventures the arc would hold, counting this one.
+// while they share the value. Returns how many adventures the arc would hold, counting this one. An entry that completed an
+// arc (arcDone) starts the next chain: its adventures don't count again (ruling: otherwise every later call back would
+// complete another arc).
 function arcLength(log, backId, v) {
   let n = 1,
     e = list(log).find(x => x.id === backId);
@@ -842,7 +859,7 @@ function arcLength(log, backId, v) {
   while (e && !seen.has(e.id)) {
     seen.add(e.id);
     n++;
-    if (!e.ms || e.cbv !== v) break;
+    if (e.arcDone || !e.ms || e.cbv !== v) break;
     e = list(log).find(x => x.id === e.ms);
   }
   return n;
@@ -893,24 +910,17 @@ function devChange(c, ch, mode, ship, sup) {
   const w = ch.what;
   if (w === "support") {
     if (!sup) return no("Pick the supporting character.");
-    const sub = Object.assign({}, ch.sub || {}, {what: (ch.sub || {}).what});
-    if (mode === "adjust") {
-      const r = devChange(sup, sub, "adjust");
-      return r.ok ? {ok: true, text: sup.name + ": " + r.text} : r;
-    }
-    // a milestone: +1 to an attribute or department, or one more focus (up to 6) or talent (up to 4)
-    const S = sub.what,
-      r =
-        S === "attr"
-          ? raise(sup.attributes || (sup.attributes = {}), 12, null, "attribute")
-          : S === "dept"
-            ? raise(sup.departments || (sup.departments = {}), 5, null, "department")
-            : S === "focus"
-              ? addItem(sup.focuses || (sup.focuses = []), "focus", 6)
-              : S === "talent"
-                ? addItem(sup.special || (sup.special = []), "talent", 4)
-                : no("Pick what improves.");
+    const r = devChange(sup, Object.assign({}, ch.sub, {sub: null}), mode === "adjust" ? "adjust" : "train");
     return r.ok ? {ok: true, text: sup.name + ": " + r.text} : r;
+  }
+  // a milestone trains a supporting character (p. 167): +1 attribute or department, or a focus (up to 6) or talent (up to 4).
+  // The book gives no maximum for their attributes and departments: 12 and 5 are used, the arc limits (ruling).
+  if (mode === "train") {
+    if (w === "attr") return raise(A, 12, null, "attribute");
+    if (w === "dept") return raise(D, 5, null, "department");
+    if (w === "focus") return addItem(c.focuses || (c.focuses = []), "focus", 6);
+    if (w === "talent") return addItem(c.special || (c.special = []), "talent", 4);
+    return no("Pick what improves.");
   }
   if (mode === "adjust") {
     if (w === "attr") return swap(A, 7, 11, "attributes");
@@ -3016,7 +3026,7 @@ function recordHtml(r) {
     <\/head><body><div class="wrap"><div class="top"><div><div class="sub">Star Trek Adventures 2e: character record<\/div><h1>${ch.name}<\/h1>
     <\/div><div class="sub" style="text-align:right">${[ch.pronouns, ch.species].filter(Boolean).join(", ")}<\/div><\/div>
     <div class="grid g4">${L("Rank", ch.rank)}${L("Pronouns", ch.pronouns)}${L("Role", ch.role)}${L("Assignment", "")}<\/div>
-    <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">${L("Species and traits", S.line.species)}${L("Reputation", "")}
+    <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">${L("Species and traits", S.line.species)}${L("Reputation", "3")}
     <\/div><div class="grid g2 sec"><div><h2 class="a">Attributes<\/h2><div class="grid g3">${A.map(k => stat(k, r.at[k], ""))}<\/div><\/div>
     <div><h2 class="s">Departments<\/h2><div class="grid g3">${D.map(k => stat(k, r.dp[k], ""))}<\/div><\/div><\/div><div class="grid g2 sec">
     <div class="f"><span>Stress (maximum ${raw(r.stress)})<\/span><div class="track">${raw(box(r.stress))}<\/div><\/div><div class="grid g2">

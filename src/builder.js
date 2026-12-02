@@ -1642,7 +1642,7 @@ function recordHtml(r) {
     </head><body><div class="wrap"><div class="top"><div><div class="sub">Star Trek Adventures 2e: character record</div><h1>${ch.name}</h1>
     </div><div class="sub" style="text-align:right">${[ch.pronouns, ch.species].filter(Boolean).join(", ")}</div></div>
     <div class="grid g4">${L("Rank", ch.rank)}${L("Pronouns", ch.pronouns)}${L("Role", ch.role)}${L("Assignment", "")}</div>
-    <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">${L("Species and traits", S.line.species)}${L("Reputation", "")}
+    <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">${L("Species and traits", S.line.species)}${L("Reputation", "3")}
     </div><div class="grid g2 sec"><div><h2 class="a">Attributes</h2><div class="grid g3">${A.map(k => stat(k, r.at[k], ""))}</div></div>
     <div><h2 class="s">Departments</h2><div class="grid g3">${D.map(k => stat(k, r.dp[k], ""))}</div></div></div><div class="grid g2 sec">
     <div class="f"><span>Stress (maximum ${raw(r.stress)})</span><div class="track">${raw(box(r.stress))}</div></div><div class="grid g2">

@@ -961,15 +961,19 @@ function endMissionDlg() {
       ${box("emMom", true, html`Momentum to 0 (a mission starts with none); it is ${raw(state.momentum)} now`)}
       ${chal.length ? box("emChal", true, html`Challenged values can be rewritten: ${chal.map(c => c.name).join(", ")}`) : ""}
       ${pcs.length ? box("emThr", false, html`Set Threat to ${raw(thr)} for the next mission (2 for each player character); it is ${raw(state.threat)} now`) : ""}
+      ${mains().length ? box("emDev", true, html`Personal logs and Reputation, one main character at a time`) : ""}
       ${hurt.length ? html`<p class="alert">Still injured: ${hurt.map(c => c.name).join(", ")}. Decide with the players what treatment happened between missions.</p>` : ""}
-      <div class="trkBtns"><button type="button" class="btn pri" data-endx="mission">End the mission</button></div><p class="cite">Rules: Core pp. 259 to 264.</p>`
+      <div class="trkBtns"><button type="button" class="btn pri" data-endx="mission">End the mission</button></div><p class="cite">Rules: Core pp. 166 to 175 and 259 to 264.</p>`
   );
 }
 onDlg("endx", b => {
   if (b.dataset.endx === "backup") return backupDlg();
   const pcs = state.chars.filter(c => c.kind === "pc"),
     did = [],
-    on = id => $("#" + id) && $("#" + id).checked;
+    on = id => $("#" + id) && $("#" + id).checked,
+    // the challenged values, copied before they're cleared: the personal log offers to rewrite them (develop.js)
+    chalCopy = Object.fromEntries(pcs.map(c => [c.id, list(c.challenged).slice()])),
+    dev = on("emDev");
   if (on("emDet")) {
     pcs.forEach(c => (c.det = 1));
     did.push("Determination 1 each");
@@ -988,12 +992,19 @@ onDlg("endx", b => {
     state.threat = startingThreat(pcs.length);
     did.push("Threat " + state.threat);
   }
+  // without the walk, this adventure's value notes and call back end here
+  if (!dev)
+    pcs.forEach(c => {
+      c.vuses = [];
+      c.cb = null;
+    });
   addLog("Mission ended" + (did.length ? ": " + did.join(", ") : "") + ".", cur().id);
   save();
   pools();
   renderRoster();
   renderScene();
-  endSessionDlg();
+  if (dev) devStart(chalCopy);
+  else endSessionDlg();
 });
 function endScene(newName, into) {
   const sc = cur(),

@@ -761,7 +761,8 @@ async def engine(b):
     # E6 End mission: the book's resets, each optional (Core pp. 259, 261, 263, 264)
     await pg.evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); c.det = 3; c.challenged = ['Duty first']; state.momentum = 4; state.threat = 7; save(); pools(); })()")
     await pg.click("#newScene"); await pg.click('[data-end="mission"]'); await pg.wait_for_timeout(100)
-    check("E6 End mission lists the resets with Threat off by default", await pg.is_checked("#emDet") and await pg.is_checked("#emMom") and await pg.is_checked("#emChal") and not await pg.is_checked("#emThr"))
+    check("E6 End mission lists the resets with Threat off by default", await pg.is_checked("#emDet") and await pg.is_checked("#emMom") and await pg.is_checked("#emChal") and not await pg.is_checked("#emThr") and await pg.is_checked("#emDev"))
+    await pg.uncheck("#emDev")  # personal logs and Reputation: tested in the part "develop"
     await pg.click('[data-endx="mission"]'); await pg.wait_for_timeout(100)
     got = await pg.evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); return [c.det, c.challenged.length, state.momentum, state.threat]; })()")
     check("E6 Determination 1, values freed, Momentum 0, Threat kept", got == [1, 0, 0, 7], got)
@@ -1319,11 +1320,110 @@ async def helm(b):
     check("ending the scene clears the helm and tactical actions", await pg.evaluate("!charById('aj').conds.some(k => ['evasive', 'dfire', 'pattern'].includes(k)) && charById('aj').evaLast == null"))
     check("no page errors (helm)", not errs, errs[:3])
 
+async def develop(b):
+    """Character development (Core pp. 166 to 175): value uses noted in play and undone with a spend, the call back in the
+    value dialog, and the end-of-mission walk: log entry with a rewrite, an adjustment, a milestone training a supporting
+    character, an arc, the Reputation roll with Acclaim and Reprimands, commend, Stop and Escape, and the sheet."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {"id": "co", "name": "Captain Ro", "values": ["Duty", "Curiosity"]})
+    await pg.evaluate(PC, {"id": "sci", "name": "T'Pel", "values": ["Logic"]})
+    await pg.evaluate(PC, {"id": "sup", "name": "Ensign Vale", "kind": "support"})
+    await pg.evaluate("""() => { const sh = Object.values(byId).find(e => e.ship && e.title === 'Constitution-class').ship;
+      const c = fromShip(sh, 'USS Ajax', 'crew'); c.id = 'aj'; state.chars.push(c);
+      charById('sci').plog = [{id: 'e1', title: 'First contact', uses: [{v: 'Logic', how: '+'}], rewrote: []}]; save(); renderRoster(); }""")
+    # the call back in the value dialog
+    await pg.evaluate("valueDlg(charById('sci'))")
+    check("the value dialog offers a call back to the entry that used the value", await pg.evaluate("$('#cbWhich') && $('#cbWhich').value") == "e1")
+    await pg.click('[data-dv="cb"]')
+    got = await pg.evaluate("[charById('sci').det, !!charById('sci').cb, charById('sci').plog[0].called, /Call back used/.test($('#vCb').textContent), $('#dlg').open].join()")
+    check("calling back: +1 Determination, marked used, still in the value dialog", got == "2,true,true,true,true", got)
+    await pg.click('[data-val="go"]')
+    check("spending on a value notes it as used (+)", await pg.evaluate("JSON.stringify(charById('sci').vuses.map(u => [u.v, u.how]))") == '[["Logic","+"]]')
+    # from a phone: a challenge noted, and undone with the spend
+    await pg.evaluate("playerValue({value: 'Duty', act: 'challenge'}, charById('co'))")
+    check("a phone's challenge is noted (!)", await pg.evaluate("charById('co').vuses.map(u => u.v + u.how).join()") == "Duty!")
+    await pg.evaluate("spendAct('undo')")
+    check("undoing the phone's challenge removes the note", await pg.evaluate("charById('co').vuses.length") == 0)
+    await pg.evaluate("playerValue({value: 'Duty', act: 'challenge'}, charById('co'))")
+    # End the mission with the walk ticked; the challenged value was copied before it was cleared
+    await pg.evaluate("endMissionDlg()")
+    check("End the mission offers personal logs and Reputation, ticked", await pg.evaluate("$('#emDev') && $('#emDev').checked"))
+    await pg.click('[data-endx="mission"]'); await settle(300)
+    check("the walk opens", await pg.evaluate("$('#dlgTitle').textContent") == "Personal logs and Reputation")
+    await pg.fill("#dvTitle", "The Celestial Algorithm"); await pg.select_option("#dvCo", "co"); await pg.click('[data-dv="begin"]')
+    check("the commanding officer goes first", await pg.evaluate("$('#dlgTitle').textContent") == "Captain Ro: personal log")
+    check("the challenged value is offered for a rewrite", await pg.evaluate("$('[data-from]') && $('[data-from]').dataset.from") == "Duty")
+    check("the noted use is marked in the log", await pg.evaluate("$('[data-v=\"Duty\"]').value") == "!")
+    await pg.fill('[data-from="Duty"]', "Duty, tempered by mercy"); await pg.click('[data-dv="log"]')
+    got = await pg.evaluate("[charById('co').values.join('|'), charById('co').challenged.length, charById('co').plog.length, $('#dlgTitle').textContent].join(';')")
+    check("the log entry is written and the value rewritten; an adjustment is offered", got == "Duty, tempered by mercy|Curiosity;0;1;Captain Ro: changes", got)
+    await pg.select_option("#dvW-adjust", "attr"); await pg.dispatch_event("#dvW-adjust", "input")
+    await pg.select_option("#dvadjustUp", "daring"); await pg.select_option("#dvadjustDown", "reason"); await pg.click('[data-dv="apply"]')
+    got = await pg.evaluate("[charById('co').attributes.daring, charById('co').attributes.reason, charById('co').plog[0].changes.join()].join(';')")
+    check("an adjustment swaps attribute points", got == "10;10;Daring +1, Reason -1", got)
+    check("Reputation: a challenged Directive is pre-ticked only when there was one", await pg.evaluate("document.querySelectorAll('.dvNeg:checked').length") == 0)
+    for i in range(3): await pg.check(f'.dvPos[data-i="{i}"]')
+    await pg.fill("#dvDice", "1 5 19"); await pg.click('[data-dv="typed"]')
+    got = await pg.evaluate("dlg.dev.rep.t.succ + ',' + dlg.dev.rep.pool")
+    check("typed dice: a 1 scores 2 (at or under Reputation 3), a 5 scores 1: 3 Acclaim", got == "3,3", got)
+    check("only awards the Acclaim can buy are listed", await pg.evaluate("[...$('#dvAw-award').options].every(o => +o.textContent.match(/\\((\\d)\\)/)[1] <= 3)"))
+    await pg.select_option("#dvWho", "sci"); await pg.click('[data-dv="spend"][data-what="commend"]')
+    await pg.select_option("#dvAw-award", "Starfleet Citation for Conspicuous Gallantry"); await pg.click('[data-dv="spend"][data-what="award"]')
+    got = await pg.evaluate("[dlg.dev.rep.pool, charById('co').awards.join(), dlg.dev.commend.sci].join(';')")
+    check("Acclaim: commend another (1), an award (2)", got == "0;Starfleet Citation for Conspicuous Gallantry;1", got)
+    await pg.click('[data-dv="spend"][data-what="rep"]', force=True)
+    check("Reputation +1 costs 4: not enough Acclaim, nothing changes", await pg.evaluate("repOf(charById('co'))") == 3)
+    await pg.click('[data-dv="next"]')
+    # the second character: a milestone from the call back
+    check("T'Pel's log shows the milestone", "Milestone" in await pg.inner_text("#dlgBody"))
+    await pg.click('[data-dv="log"]')
+    check("the entry records the milestone; the call back is cleared", await pg.evaluate("[charById('sci').plog[1].ms, charById('sci').cb].join()") == "e1,")
+    check("an adjustment and a milestone change are offered", await pg.evaluate("[...document.querySelectorAll('.devSec')].map(x => x.dataset.mode).join()") == "adjust,milestone")
+    await pg.select_option("#dvW-milestone", "support"); await pg.dispatch_event("#dvW-milestone", "input")
+    await pg.select_option("#dvmilestoneSW", "dept"); await pg.dispatch_event("#dvmilestoneSW", "input")
+    await pg.select_option("#dvmilestoneUp", "conn"); await pg.click('[data-dv="apply"]')
+    check("a milestone trains a supporting character", await pg.evaluate("charById('sup').departments.conn") == 3)
+    check("commended: one more die", "+1 commended" in await pg.inner_text("#dlgBody"))
+    await pg.check('.dvNeg[data-i="0"]'); await pg.check('.dvNeg[data-i="2"]')
+    await pg.fill("#dvDice", "20"); await pg.click('[data-dv="typed"]')
+    got = await pg.evaluate("[dlg.dev.rep.t.ok, dlg.dev.rep.t.reprimands, charById('sci').reprimands, $('[data-dv=\"next\"]').disabled].join()")
+    check("a fail: 2 short + 1 complication = 3 Reprimands; Next waits for one option", got == "false,3,3,true", got)
+    await pg.fill("#dvTxt-antipathy", "Dr. Vex"); await pg.click('[data-dv="spend"][data-what="antipathy"]')
+    check("one option bought: 2 Reprimands left over", await pg.evaluate("[charById('sci').reprimands, $('[data-dv=\"next\"]').disabled].join()") == "2,false")
+    await pg.click('[data-dv="next"]'); await settle(300)
+    check("the walk ends at the session dialog, which Escape closes", await pg.evaluate("[$('#dlgTitle').textContent, !!dlg.keep, !!dlg.onClose].join()") == "Session over,false,false")
+    check("the log names who was done", await pg.evaluate("state.log.some(l => /Personal logs and Reputation done for Captain Ro, T'Pel/.test(l.text))"))
+    sv = await pg.evaluate("String(sheetViewHtml(charById('sci')))")
+    check("the sheet shows Reputation, Reprimands and the personal log", all(t in sv for t in ["Reputation", "Reprimands", "Personal log", "Milestone: called back to First contact"]), sv[-400:])
+    check("the sheet shows an award's benefit", "Daring" in await pg.evaluate("String(sheetViewHtml(charById('co')))"))
+    # an arc: calling back to a milestone that called back to the first use
+    await pg.evaluate("""() => { const c = charById('co'); c.plog = [{id: 'a', title: 'A', uses: [{v: 'Curiosity', how: '+'}]}, {id: 'b', title: 'B', ms: 'a', cbv: 'Curiosity', uses: [{v: 'Curiosity', how: '+'}]}];
+      c.cb = {entry: 'b', v: 'Curiosity', title: 'B'}; c.vuses = [{id: 'u', v: 'Curiosity', how: '+'}]; closeDlg(); }""")
+    await settle(300)
+    await pg.evaluate("devStart({})"); await pg.select_option("#dvCo", "co"); await pg.click('[data-dv="begin"]')
+    check("the log says the arc is complete", "completes a character arc" in await pg.inner_text("#dlgBody"))
+    await pg.click('[data-dv="log"]')
+    await pg.select_option("#dvW-arc", "value"); await pg.dispatch_event("#dvW-arc", "input"); await pg.fill("#dvarcText", "Wonder"); await pg.click('[data-dv="apply"]')
+    got = await pg.evaluate("[charById('co').arcs, charById('co').plog[2].arcDone, charById('co').values.includes('Wonder')].join()")
+    check("an arc's change: a new value; the arc counts and its entry starts the next chain", got == "1,true,true", got)
+    # Escape doesn't end the walk; Stop does, and the characters not reached lose this adventure's notes
+    await pg.evaluate("charById('sci').vuses = [{id: 'x', v: 'Logic', how: '+'}]; charById('sci').cb = {entry: 'e1', v: 'Logic', title: 'First contact'}")
+    await pg.keyboard.press("Escape"); await pg.wait_for_timeout(100)
+    check("Escape doesn't close the walk", await pg.evaluate("$('#dlg').open && !!dlg.dev"))
+    await pg.click("#dlgCancel"); await settle(300)
+    got = await pg.evaluate("[$('#dlg').open, charById('sci').vuses.length, charById('sci').cb, state.log.some(l => /Personal logs stopped; not written for T'Pel/.test(l.text))].join()")
+    check("Stop: the walk ends and T'Pel's notes are cleared", got == "false,0,,true", got)
+    # without the walk, the mission end clears the notes
+    await pg.evaluate("charById('sci').vuses = [{id: 'y', v: 'Logic', how: '+'}]; endMissionDlg(); $('#emDev').checked = false")
+    await pg.click('[data-endx="mission"]'); await settle(300)
+    check("without the walk: straight to the session dialog, notes cleared", await pg.evaluate("[$('#dlgTitle').textContent, charById('sci').vuses.length].join()") == "Session over,0")
+    check("no page errors (develop)", not errs, errs[:3])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

@@ -122,46 +122,12 @@ The owner's table: the Enterprise-D (Galaxy class) in 2364, running "The Celesti
 | # | Task | Notes |
 |---|---|---|
 | 1 | Fix whatever the first real session turns up | Ask the owner after the session (around 2026-12-03) |
-| 2 | Character development (Core pp. 166 to 175): IN PROGRESS, see below | Personal log, milestones and arcs, Reputation with Acclaim, awards and Reprimands |
+| 2 | Character development follow-ups (optional) | Done 2026-12-02, see CHANGELOG. Left: a call back from the phone; Reputation on the official sheet artwork; the Acclaim and Reprimand options that change rank only log it (the GM edits the rank) |
 | 3 | Data audit: PAUSED by the owner on 2026-12-01 to save tokens | Checked: roll-affecting talents (Core pp. 149 to 165), the Galaxy build, the four players' species, the Quickstart NPCs. Unchecked: the other 27 book NPCs and 13 NPC ships (Core pp. 353 to 370, 233 and 234), the other 14 spaceframes, mission profiles and ship talents (pp. 180 to 231), the other ~80 species, and whether the 101 homemade NPCs follow the NPC rules. Four checker agents were started on 2026-11-27 and cut off by the weekly usage limit with no reports written. Don't restart them without asking her. One small lead from the species checker: Benzite's Meticulous Analysis summary may leave out that the extra roll uses Reason |
 
-### Character development: where it stands (2026-12-01)
-Committed but not wired in: nothing of it is in a build yet, and the full suite passes with it present.
-- **rules.js** (built, but no tests yet; add checks to rules_test.js):
-  - `repOf` (default 3) and `repRange` (the complication range from Reprimands left over: 0 gives 20 only, 5 or more gives 15 to 20).
-  - `repTally({dice, rep, left, diff})`: target 7 + Reputation; a die at or under the Reputation scores 2. A pass gives Acclaim = successes − Difficulty. A fail gives Reprimands = shortfall + complications.
-  - `arcNeed` (3 + arcs done) and `arcLength(log, backId, v)`.
-  - `callBackable(c, v)`: unused log entries with that value, or a value rewritten that adventure.
-  - `devChange(c, ch, mode, ship, sup)`, with three modes:
-    - adjust: swaps, attributes 7 to 11, departments 1 to 4.
-    - milestone: attribute up to 11 and department up to 4, each once per milestone (c.msUp); ship system and department swaps at 6 to 11 and 1 to 4.
-    - arc: attribute up to 12, department up to 5, a new value, ship system +1 once each (ship.arcUp).
-- **src/develop.js** (NOT in build.py yet; untested):
-  - The awards (11, own words), the Reputation questions (7 positive, 10 negative), and the Acclaim and Reprimand options.
-  - `noteValueUse` / `unnoteValueUse` (c.vuses, with marks + used, - complied, ! challenged).
-  - `callBackHtml` / `callBack` (c.cb, +1 Determination, once an adventure; marks the entry called).
-  - The end-of-mission walk (dlg.dev):
-    1. Intro: the adventure's title and the commanding officer, who rolls first.
-    2. Per character, log: what happened, the uses, challenged values to rewrite, milestone or arc.
-    3. Changes: an adjustment if any value was used, plus a milestone or arc change.
-    4. Reputation: the questions, roll or typed dice, then spend Acclaim at once or buy Reprimands (at least one option; the rest carry over in c.reprimands).
-    5. Commend and shame by association change the later characters' rolls.
-- **Still to do:**
-  1. Add "develop.js" to the GM list in build.py.
-  2. play.js: call `noteValueUse` in valueDlg's "val=go" (spend +, comply -, challenge !), playerValue and playerDet (when a value is named). Keep the id in state.lastSpend so spendAct's undo can remove it.
-  3. valueDlg: show `callBackHtml(c, chosen value)` and redraw it when the value changes.
-  4. roster.js end-of-mission ("endx"): take a copy of each character's challenged values before they're cleared; add a ticked option "Personal logs and Reputation (pp. 166 to 175)" that calls `devStart(copy)` instead of `endSessionDlg()`. Clear c.cb when the mission ends either way.
-  5. **Pitfall:** `dlg` is emptied on the dialog's close event, which fires after the current task. Opening the walk right after closing another dialog would lose dlg.dev. Keep the walk in its own variable, or start it after the close.
-  6. state.js `normalize()`: defaults for plog, vuses, awards, reprimands, arcs, msUp, state.coId, state.missionTitle.
-  7. sheetview.js (used on the GM screen and the phone): Reputation, Reprimands left, awards with their benefits, the personal log.
-  8. The builder's printed record shows Reputation 3.
-  9. Tests: rules_test checks, a gm_test part "develop", and the design check at 3 sizes.
-  10. A CHANGELOG entry.
-- **Review notes on develop.js:**
-  - In devApplyChanges, `sub.what` has a ternary that does nothing.
-  - devSpendList filters "others" by name: use ids.
-  - The support-character fields always show one "Goes up" list.
-  - "Once per adventure" for Reputation ±1 is keyed by the adventure's title.
+### Character development (done 2026-12-02)
+- src/develop.js: the walk lives in `dlg.dev` with `dlg.keep` (Escape ignored) and `dlg.onClose` (devStop clears the notes of characters not reached). `devRelease()` must run before opening the next dialog, or the session dialog inherits the guard.
+- Character fields: plog (log entries: id, title, text, uses, rewrote, ms = entry called back to, cbv, arc, arcDone, changes), vuses (this adventure's uses), cb (this adventure's call back), awards, reprimands, rep (missing = 3), arcs, msUp. Ships: arcUp.
 
 ### Rulings and approximations to keep (decided in chat)
 - **Glancing Impact** (p. 158): "succeed at Evasive Action" is read as "while the ship is taking Evasive Action", because in 2e Evasive Action is an opposed roll. The result: +2 Resistance on a hit. The owner was told and may rule otherwise.
@@ -170,6 +136,8 @@ Committed but not wired in: nothing of it is in a build yet, and the full suite 
 - **Strafing Run:** the free Keep the Initiative is offered only right after the helm's own Attack Pattern turn. The re-roll lasts one turn.
 - **Efficient Evasion:** "in a row" means Evasive Action in consecutive rounds.
 - **Not automated, on purpose:** Brak'lul's First Aid re-roll for the healer; the Stress costs of Mental Discipline, Kolinahr and Superior Metabolism.
+- **Character arcs:** an entry that completed an arc (arcDone) starts the next chain; an arc counts only when its change is taken.
+- **Supporting characters trained by milestones:** up to 12 and 5 (the book gives no maximum).
 - **Saurian claws:** the Species Sourcebook p. 102 confirms an unarmed strike can be Stun or Deadly.
 
 Done (see CHANGELOG): the social conflict and starship step-by-step sheets; station actions, breach patches and repairs; the five ship-combat Conn talents; other player characters' talents on the phone; department-only Crew Support; the pinned sheet (board B); the Starting a mission and Determination sheets; scenes prepared ahead.

@@ -236,6 +236,7 @@ $("#dirs").addEventListener("click", ev => {
 
 // Using a value or Directive for Determination
 function valueDlg(c) {
+  dlg.cbFor = null;
   const det = byId["determination"],
     vals = list(c.values),
     dirs = state.directives || [];
@@ -260,7 +261,7 @@ function valueDlg(c) {
       }</select></div>
       <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label>
       <input id="vComp" type="text" maxlength="80"></div>
-      <p class="hint" id="vHint"></p>
+      <p class="hint" id="vHint"></p><div id="vCb"></div>
       <p id="vMsg" class="sub" aria-live="polite">Determination now ${c.det} of 3. Nobody holds more than 3; any extra is lost.</p>
       ${any ? html`<div class="trkBtns"><button type="button" class="btn pri" data-val="go">Record it</button></div>` : ""}`,
     null,
@@ -268,6 +269,12 @@ function valueDlg(c) {
     () => {
       const act = $("#vDo").value,
         dir = $("#vWhich") && $("#vWhich").value.startsWith("Directive: ");
+      // the call back (develop.js) follows the chosen value; redrawn only when it changes, so its own choice stays
+      const which = $("#vWhich") ? $("#vWhich").value : "";
+      if (dlg.cbFor !== which) {
+        dlg.cbFor = which;
+        $("#vCb").innerHTML = callBackHtml(c, which);
+      }
       $("#vSpendWrap").hidden = act !== "spend";
       $("#vCompWrap").hidden = act !== "comply";
       $("#vHint").textContent =
@@ -321,6 +328,7 @@ onDlg("val=go", () => {
       text = c.name + " gave in to “" + which + "” and takes a complication" + (comp ? ": " + comp : "") + "." + now;
     }
   }
+  noteValueUse(c, which, act === "spend" ? "+" : act === "comply" ? "-" : "!");
   addLog(text, c.sceneId);
   notifyChar(c, text);
   save();
@@ -458,6 +466,7 @@ function spendAct(how) {
     if (c && l.det != null) c.det = l.det;
     if (c && l.unchallenge) c.challenged = list(c.challenged).filter(v => v !== l.unchallenge);
     if (l.inbox) state.inbox = (state.inbox || []).filter(x => x.id !== l.inbox);
+    if (c && l.vuse) unnoteValueUse(c, l.vuse);
     notifyChar(c, "The GM undid your spend: " + l.text);
   }
   state.lastSpend = null;
@@ -520,7 +529,8 @@ function playerValue(a, c) {
       .concat({id: inbox, charId: c.id, title: c.name + ": complies with a value", text: "\u201c" + v + "\u201d gets in their way: say how, or add it as a trait.", comps: 1})
       .slice(-8);
   }
-  state.lastSpend = {id: uid(), n: 0, who: c.name, charId: c.id, title: c.name + (a.act === "challenge" ? " challenged a value" : " complied with a value"), text, det: before, unchallenge: a.act === "challenge" && !dir ? v : "", inbox};
+  const vuse = noteValueUse(c, v, a.act === "challenge" ? "!" : "-");
+  state.lastSpend = {id: uid(), n: 0, who: c.name, charId: c.id, title: c.name + (a.act === "challenge" ? " challenged a value" : " complied with a value"), text, det: before, unchallenge: a.act === "challenge" && !dir ? v : "", inbox, vuse};
   addLog(text, c.sceneId);
   save();
   renderRoster();
@@ -531,6 +541,7 @@ function playerDet(a, c) {
   c.det -= 1;
   const v = String(a.value || "").slice(0, 160),
     how = String(a.how || "Moment of inspiration").slice(0, 60);
+  if (v) noteValueUse(c, v, "+");
   addLog(c.name + " spent Determination" + (v ? " on \u201c" + v + "\u201d" : "") + ": " + how + ". Now " + c.det + " of 3.", c.sceneId);
   save();
   renderRoster();

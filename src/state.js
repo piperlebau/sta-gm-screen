@@ -32,6 +32,8 @@ function normalize(s) {
   s.directives = Array.isArray(s.directives) ? s.directives : [];
   s.pendingHits = Array.isArray(s.pendingHits) ? s.pendingHits : [];
   s.guide = !!s.guide;
+  s.coId = typeof s.coId === "string" ? s.coId : "";
+  s.missionTitle = typeof s.missionTitle === "string" ? s.missionTitle : "";
   if (s.crewSupport && typeof s.crewSupport !== "object") s.crewSupport = null;
   if (s.pin && (typeof s.pin !== "object" || typeof s.pin.sheet !== "string")) s.pin = null; // a sheet pinned in the Scene view (sheets.js)
   s.active = Math.max(0, Math.min(s.scenes.length - 1, s.active || 0));
@@ -39,6 +41,14 @@ function normalize(s) {
   s.chars.forEach(c => {
     if (!s.scenes.some(x => x.id === c.sceneId)) c.sceneId = s.scenes[0].id;
     if (c.challenged) c.challenged = list(c.challenged).filter(v => list(c.values).includes(v));
+    // character development (develop.js): personal log, value uses this adventure, call back, awards, Reprimands left over
+    if (c.kind === "pc") {
+      ["plog", "vuses", "awards"].forEach(k => (c[k] = Array.isArray(c[k]) ? c[k] : []));
+      c.reprimands = Math.max(0, +c.reprimands || 0);
+      c.arcs = Math.max(0, +c.arcs || 0);
+      if (!c.msUp || typeof c.msUp !== "object") c.msUp = {attr: {}, dept: {}};
+      if (c.cb && typeof c.cb !== "object") c.cb = null;
+    }
     // hidden from players (roster.js hideable): only NPCs and NPC ships; a save without the flag stays visible
     c.hidden = !!c.hidden && c.kind !== "pc" && c.kind !== "support" && !(c.kind === "ship" && c.side !== "gm");
   });
@@ -162,9 +172,17 @@ let dlgDone = null;
 // applied (dlg.shot), weapons being edited, the character taking a hit, the support-character wizard, and so on.
 // Emptied when the dialog closes, so nothing carries over into the next one. Set it before openDlg when the dialog's
 // input handler needs it. ("close" fires after the current task, so an OK handler can still read it.)
+// dlg.onClose runs when the dialog really closes (not when another dialog replaces it); dlg.keep stops Escape closing it
+// (a walk through several steps, like develop.js).
 let dlg = {};
 $("#dlg").addEventListener("close", () => {
-  if (!$("#dlg").open) dlg = {};
+  if ($("#dlg").open) return;
+  const f = dlg.onClose;
+  dlg = {};
+  if (f) f();
+});
+$("#dlg").addEventListener("cancel", ev => {
+  if (dlg.keep) ev.preventDefault();
 });
 function openDlg(title, body, okLabel, onOk, onInput) {
   $("#dlgTitle").textContent = title;

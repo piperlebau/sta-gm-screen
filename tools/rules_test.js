@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -642,6 +642,55 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     rws = o => R.talentRows(an, Object.assign({crew: true, attr: "reason", dept: "science", diff: 2, buy: 0}, o));
   eq("android: an automatic success on Reason and (Duranium) Fitness tasks, ticked to start with", [R.talentMods(rws({}), {}, 2).auto, R.talentMods(rws({attr: "fitness"}), {}, 2).auto, R.talentMods(rws({attr: "daring"}), {}, 2).auto], [1, 1, 0]);
   eq("To Battle!: +1 Severity on a melee attack with dice bought by adding Threat", [R.talentMods(rws({atk: "melee", buy: 1, buyT: true}), {}, 1).sev, R.talentMods(rws({atk: "melee", buy: 1, buyM: true}), {}, 1).sev], [1, 0]);
+}
+// character development (Core pp. 166 to 175)
+{
+  eq("Reputation starts at 3 and stays 0 to 5", [R.repOf({}), R.repOf({rep: 0}), R.repOf({rep: 9}), R.repOf({rep: ""})], [3, 0, 5, 3]);
+  eq("complications: 20 only, 19-20 with 1 Reprimand left, 15-20 with 5 or more", [R.repRange(0), R.repRange(1), R.repRange(5), R.repRange(9)], [1, 2, 6, 6]);
+  const t1 = R.repTally({dice: [2, 9, 15], rep: 3, left: 0, diff: 1});
+  eq("Reputation roll: target 10, a die at or under 3 scores 2; 3 successes against 1 = 2 Acclaim", [t1.target, t1.succ, t1.ok, t1.acclaim, t1.reprimands], [10, 3, true, 2, 0]);
+  const t2 = R.repTally({dice: [12, 20], rep: 3, left: 0, diff: 2});
+  eq("a failed roll: 2 short plus 1 complication = 3 Reprimands", [t2.succ, t2.comps, t2.ok, t2.reprimands, t2.acclaim], [0, 1, false, 3, 0]);
+  const t3 = R.repTally({dice: [18, 4], rep: 3, left: 3, diff: 3});
+  eq("3 Reprimands left over: 18 is a complication (17-20); 1 success, 2 short + 1 = 3", [t3.range, t3.comps, t3.succ, t3.reprimands], [4, 1, 1, 3]);
+  eq("no positive influences and no negatives: a pass with nothing to spend", R.repTally({dice: [], rep: 3, diff: 0}).acclaim, 0);
+  eq("an arc takes 3 adventures, 1 more for each one done", [R.arcNeed(0), R.arcNeed(2)], [3, 5]);
+  const log = [
+    {id: "a", uses: [{v: "Duty", how: "+"}]},
+    {id: "b", ms: "a", cbv: "Duty", uses: [{v: "Duty", how: "+"}]},
+    {id: "c", ms: "b", cbv: "Duty", arcDone: true, uses: []},
+    {id: "d", ms: "c", cbv: "Duty", uses: []},
+    {id: "x", ms: "a", cbv: "Other", rewrote: [{from: "Old", to: "New"}], called: false}
+  ];
+  eq("arc length: back to a milestone (b) gives 3; to the first use gives 2; a different value stops the chain", [R.arcLength(log, "b", "Duty"), R.arcLength(log, "a", "Duty"), R.arcLength(log, "x", "Duty")], [3, 2, 2]);
+  eq("arc length: an entry that completed an arc starts the next chain", [R.arcLength(log, "c", "Duty"), R.arcLength(log, "d", "Duty")], [2, 3]);
+  const lc = {plog: log.map(e => Object.assign({}, e, {called: e.id === "b"}))};
+  eq("call back: entries where the value was used, or written as a rewrite, and not used up", [R.callBackable(lc, "Duty").map(e => e.id), R.callBackable(lc, "New").map(e => e.id), R.callBackable(lc, "Old").length], [["a"], ["x"], 0]);
+  const pc = () => ({attributes: {control: 11, daring: 7, fitness: 9, insight: 10, presence: 9, reason: 10}, departments: {command: 4, conn: 1, engineering: 2, security: 3, medicine: 2, science: 4}, focuses: ["Astrophysics"], special: [{name: "Bold"}], values: ["Duty"]});
+  let c = pc();
+  eq("adjust: an attribute can't go above 11 or below 7", [R.devChange(c, {what: "attr", up: "control", down: "fitness"}, "adjust").ok, R.devChange(c, {what: "attr", up: "fitness", down: "daring"}, "adjust").ok], [false, false]);
+  const r1 = R.devChange(c, {what: "attr", up: "fitness", down: "insight"}, "adjust");
+  eq("adjust: a swap moves one point", [r1.ok, c.attributes.fitness, c.attributes.insight], [true, 10, 9]);
+  eq("adjust: departments stay 1 to 4", [R.devChange(c, {what: "dept", up: "command", down: "medicine"}, "adjust").ok, R.devChange(c, {what: "dept", up: "medicine", down: "conn"}, "adjust").ok], [false, false]);
+  const r2 = R.devChange(c, {what: "focus", old: "Astrophysics", text: "Warp Theory"}, "adjust");
+  eq("adjust: replace a focus", [r2.ok, c.focuses], [true, ["Warp Theory"]]);
+  c = pc();
+  const m1 = R.devChange(c, {what: "attr", up: "insight"}, "milestone"),
+    m2 = R.devChange(c, {what: "attr", up: "insight"}, "milestone"),
+    m3 = R.devChange(c, {what: "attr", up: "control"}, "milestone");
+  eq("milestone: an attribute +1 up to 11, each once by milestones", [m1.ok, c.attributes.insight, m2.ok, m3.ok], [true, 11, false, false]);
+  eq("milestone: a department +1 up to 4", [R.devChange(c, {what: "dept", up: "science"}, "milestone").ok, R.devChange(c, {what: "dept", up: "security"}, "milestone").ok, c.departments.security], [false, true, 4]);
+  const ship = {systems: {comms: 11, computers: 10, engines: 6, sensors: 9, structure: 10, weapons: 9}, departments: {command: 4, conn: 1}, special: [{name: "Rugged Design"}]};
+  eq("milestone: ship systems swap within 6 to 11", [R.devChange(c, {what: "shipsys", up: "comms", down: "sensors"}, "milestone", ship).ok, R.devChange(c, {what: "shipsys", up: "sensors", down: "engines"}, "milestone", ship).ok, R.devChange(c, {what: "shipsys", up: "sensors", down: "computers"}, "milestone", ship).ok], [false, false, true]);
+  eq("milestone: no ship, no ship change", R.devChange(c, {what: "shipsys", up: "sensors", down: "computers"}, "milestone").ok, false);
+  const a1 = R.devChange(c, {what: "attr", up: "insight"}, "arc"),
+    a2 = R.devChange(c, {what: "attr", up: "insight"}, "arc");
+  eq("arc: an attribute +1 up to 12", [a1.ok, c.attributes.insight, a2.ok], [true, 12, false]);
+  eq("arc: a department +1 up to 5", [R.devChange(c, {what: "dept", up: "science"}, "arc").ok, c.departments.science], [true, 5]);
+  eq("arc: each ship system +1 once", [R.devChange(c, {what: "shipsys", up: "comms"}, "arc", ship).ok, R.devChange(c, {what: "shipsys", up: "comms"}, "arc", ship).ok, ship.systems.comms], [true, false, 12]);
+  eq("arc: a new value", [R.devChange(c, {what: "value", text: "Curiosity"}, "arc").ok, c.values], [true, ["Duty", "Curiosity"]]);
+  const sup = {name: "Ensign Ro", attributes: {control: 9}, departments: {conn: 2}, focuses: ["a", "b", "c", "d", "e", "f"], special: []};
+  eq("support: a milestone trains a supporting character; no more than 6 focuses", [R.devChange(c, {what: "support", sub: {what: "dept", up: "conn"}}, "milestone", null, sup).ok, sup.departments.conn, R.devChange(c, {what: "support", sub: {what: "focus", text: "g"}}, "milestone", null, sup).ok], [true, 3, false]);
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);
