@@ -103,7 +103,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 
 ## Working agreement (so the work can be reviewed later)
 - **Token efficiency (agreed 2026-12-01):**
-  - No agents unless she asks. When she does, at most 4 at once.
+  - Subagents: your judgment (the owner, 2026-12-01). See "Guidance from the owner" below.
   - One publish and one progress message per batch of work.
   - Start a fresh chat after each big piece of work, using this file.
   - Run single test parts while building, and the full suite once per batch.
@@ -113,6 +113,43 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 - After every task, add an entry to `CHANGELOG.md` (format is at the top of that file).
 - Before calling a task done: `python3 tools/run.py full --build` must print ALL OK. New rules maths goes in rules.js (or lifepath.js) with a check in rules_test.js; the screens only call it. Do not edit the tests to make them pass; if a test is wrong, say so in the changelog.
 - A reviewer will follow `REVIEW.md`.
+
+## Guidance from the owner (2026-12-01)
+Folded in from the review doc "STA 2e GM Screen: my understanding, for review". It replaces the old rule "No agents unless she asks". That rule was a mistake: a talk about saving tokens was turned into a ban. The owner's words: she doesn't know when subagents are best, so **it's your judgment**.
+
+### The spirit of the project
+- **Purpose:** help Piper run STA 2e at her table with less page-flipping. The app does the bookkeeping (Momentum, Threat, Stress, ships, turns), and players roll on their phones.
+- **The books are the authority.** Own words, page numbers, 2e only. Where the book is unclear, make a ruling, label it as a ruling, and let her decide.
+- **General, not tuned to her table:** any crew, ship, era or adventure. Her table is the test case, not the spec.
+- **Teach while playing:** step-by-step sheets, practice, plain words. She is learning to GM.
+- **She owns the decisions.** Claude is project manager, designer and developer, and brings her options with their risks and costs. Say plainly what's untested.
+- **Don't break the table.** Full tests before shipping; nothing risky right before a session. Players never see GM data.
+- **Short and clear,** in the app and in chat (ADHD-friendly).
+
+### When to use subagents (your judgment)
+Use one when it's clearly worth it:
+- **An independent check,** where you'd be marking your own work: a data audit against the books, or a rules check of a new feature before a session.
+- **A playtest:** a fresh agent plays the GM or a player through the screens (tools/playtest/README.md).
+- **A big reading job** that would flood this chat's context, such as 80 species. An agent can keep it out of the main chat, which is cheaper in the long run.
+- **Work that can run in the background** while you build something else.
+
+Skip it when:
+- the job needs this chat's context (design decisions, code conventions), because an agent starts cold and has to rebuild it;
+- the check is small (a few pages): do it yourself;
+- each finding shapes the next step.
+
+How to keep agents cheap and safe:
+- Give each a tight brief: the files, the page ranges, read-only or not, and the output file and format.
+- Have them **write findings to a file as they go**. The four checkers on 2026-11-27 were cut off by the weekly limit and lost everything.
+- Prefer one or two at a time, in batches; never more than 4.
+- For mechanical comparisons, consider a cheaper model, and spot-check what it finds. The original data was extracted by a smaller model, which is why it needs auditing.
+- **Before anything big** (several agents, or a wide audit), tell her the rough cost in plain words and ask. She is on a weekly limit, and the first session is around 2026-12-03.
+
+### Next tasks, in order
+1. Fix whatever her first session turns up. Ask her after it.
+2. Her open decisions from this doc: Q2 (the walk ticked by default, or done between sessions), Q6 (the hosted page is public), Q7 (when an arc counts), and the challenged-values fix (Q3).
+3. The data audit (paused). A good fit for agents in small batches, once she agrees to the cost.
+4. Then ask her what's next. Don't invent new features.
 
 ## Task queue, in suggested order (tidied 2026-11-26)
 Done and recorded in CHANGELOG.md, no longer listed here: the redesign and fresh layout, step-by-step sheets, the book-completeness items 1 to 4 (ship damage in rolls, small craft, ships elsewhere, talent reminders), talents with a choice and talents held by others, the melee defence, the Ship builder rules, and spaceframes, ship talents and weapon tables (the old task 12; a 2364 Galaxy build was checked against Core pp. 192 to 231).
