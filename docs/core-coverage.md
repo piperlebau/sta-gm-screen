@@ -45,9 +45,9 @@ Fixed 2026-12-01: a Directive no longer unlocks the end-of-mission adjustment (p
 
 ### Rulings for the owner
 - A ship's system: destroyed at half its Scale or more in breaches (p. 311), or more than half (p. 348)? The app follows p. 311.
-- Untapped Potential (p. 127): how many ratings may reach the lowered cap.
+- Untapped Potential (p. 127): RULED 2026-12-01: several ratings may sit at the lowered ceiling. To build.
 - Reprimands from a failed Reputation roll: every complication in the widened range, or only 20s (p. 174)? The app counts the range.
-- Glancing Impact (p. 158): already a ruling, the owner was told.
+- Glancing Impact (p. 158): RULED 2026-12-01: +2 Resistance only after the pilot wins an opposed Evasive Action roll, until their next turn. To build.
 
 ## Core Rulebook coverage: Character Creation (pp. 85 to 147)
 Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.

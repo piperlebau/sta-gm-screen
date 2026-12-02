@@ -198,7 +198,8 @@ Character development is done (2026-12-02, CHANGELOG). Rank changes from Acclaim
 - Character fields: plog (log entries: id, title, text, uses, rewrote, ms = entry called back to, cbv, arc, arcDone, changes), vuses (this adventure's uses), cb (this adventure's call back), awards, reprimands, rep (missing = 3), arcs, msUp. Ships: arcUp.
 
 ### Rulings and approximations to keep (decided in chat)
-- **Glancing Impact** (p. 158): "succeed at Evasive Action" is read as "while the ship is taking Evasive Action", because in 2e Evasive Action is an opposed roll. The result: +2 Resistance on a hit. The owner was told and may rule otherwise.
+- **Glancing Impact** (p. 158), the owner's ruling 2026-12-01: the +2 Resistance comes only after the pilot wins an opposed Evasive Action roll, and lasts until the start of the pilot's next turn. NOT BUILT YET: the app still gives it on every hit while the ship is evading (shipfire.js / rules.js).
+- **Untapped Potential** (pp. 127 and 132), the owner's ruling 2026-12-01: only the ceiling drops (attributes 11, departments 4); several may sit at the ceiling. NOT BUILT YET: charcode.js checkCharacter and the builder still allow only one at the top.
 - **Modulate Shields and Attack Pattern** end when the round turns over, not at the ship's own next turn: an approximation.
 - **Ramming** doesn't need Reserve Power. On p. 302 that rule belongs to Warp.
 - **Strafing Run:** the free Keep the Initiative is offered only right after the helm's own Attack Pattern turn. The re-roll lasts one turn.
