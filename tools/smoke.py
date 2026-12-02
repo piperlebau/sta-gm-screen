@@ -7,12 +7,14 @@ def check(name, ok, info=""):
     print(("ok   " if ok else "FAIL ") + name + (" " + str(info) if info and not ok else ""))
     if not ok: fails.append(name)
 async def main():
-    for f in ["dist/index.html", "local/public/index.html", "local/public/player.html"]:
+    for f in ["dist/index.html", "local/public/index.html", "local/public/player.html", "dist/reference.html"]:
         h = (ROOT / f).read_text(); m = re.search(r"<script>([\s\S]*)</script>", h)
         r = subprocess.run(["node", "-e", "new Function(require('fs').readFileSync(0,'utf8'))"], input=m.group(1), text=True, capture_output=True)
         check("script parses: " + f, r.returncode == 0, r.stderr[-200:])
     ph = (ROOT / "local/public/player.html").read_text()
     check("player page has no NPC or GM data", '"npc":' not in ph and '"section":"gm"' not in ph)
+    rf = (ROOT / "dist/reference.html").read_text()
+    check("player reference has no NPC or GM data, nor the Quickstart adventure", all(x not in rf for x in ['"npc":', '"section":"gm"', '"section":"npcs"', "Zara Khethex", "Celestial Algorithm", "pendingHits", "devPending"]))
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         errs = []; pg = await b.new_page(viewport={"width": 1280, "height": 670}); pg.set_default_timeout(8000)
@@ -32,6 +34,32 @@ async def main():
         await pg.click("#addScene"); check("second scene: the other one shows as a tab beside the name", await pg.locator("#sceneTabs .tab").count() == 1)
         await pg.reload(); await pg.wait_for_timeout(900); check("state survives reload", await pg.evaluate("state.chars.length === 1 && state.scenes.length === 2"))
         check("no page errors (GM)", not errs, errs[:2])
+        # the player reference: sections, a guide, a word, a character from a builder code, remembered after a reload
+        rerrs = []; rp = await b.new_page(viewport={"width": 390, "height": 844}); rp.set_default_timeout(8000)
+        rp.on("pageerror", lambda e: rerrs.append(str(e)))
+        await rp.goto("file://" + str(ROOT / "dist/reference.html")); await rp.wait_for_timeout(600)
+        for s in ["turn", "guides", "tasks", "conflict", "starships", "gear", "species", "talents", "words"]:
+            await rp.evaluate("s => { location.hash = s; }", s); await rp.wait_for_timeout(150)
+            check("reference section renders: " + s, await rp.locator("#cols [data-id]").count() >= (8 if s == "guides" else 4))
+        check("reference: 8 step-by-step guides, the GM's two left out", await rp.evaluate("DATA.filter(e => e.section === 'guides').map(e => e.id.slice(6)).join()") == "task,hit,round,pools,extended,social,det,ship")
+        check("reference: a guide's see-also names only entries on this page", await rp.evaluate("DATA.filter(e => e.section === 'guides').every(e => (e.details[0] || '').replace(/^See also: /, '').replace(/[.]$/, '').split('; ').every(t => !t || DATA.some(x => x.title === t)))"))
+        await rp.evaluate("openDetail('guide-hit')"); await rp.wait_for_timeout(100)
+        check("reference: a guide opens with its steps", "How it runs" in await rp.inner_text("#dbody") and "Written for the GM" in await rp.inner_text("#dbody"))
+        await rp.evaluate("closeDetail()")
+        await rp.fill("#q", "resistance"); await rp.wait_for_timeout(200); check("reference: search finds words too", await rp.locator('#cols .row[data-id^="word-"]').count() >= 1); await rp.fill("#q", "")
+        code = await rp.evaluate("""packCode("STA2E:", {kind: "sta2e-character", name: "T'Lera", species: "Vulcan", attributes: {control: 10, daring: 8, fitness: 9, insight: 10, presence: 8, reason: 11},
+            departments: {command: 2, conn: 2, engineering: 3, medicine: 1, science: 4, security: 2}, values: ["Logic guides my choices"], focuses: ["Astrophysics"], talents: ["Studious"], weapons: ["Phaser type-2"]})""")
+        await rp.click('[data-ptab="me"]')
+        await rp.fill("#refCode", "STA2E:nonsense"); await rp.click('[data-ref="load"]')
+        check("reference: a bad code says so", "isn't a character" in await rp.inner_text("#me"))
+        await rp.fill("#refCode", code); await rp.click('[data-ref="load"]')
+        txt = await rp.inner_text("#me")
+        check("reference: a builder code shows the sheet", all(x in txt for x in ["T'Lera", "Logic guides my choices", "Astrophysics", "Studious", "Phaser type-2"]), txt[:300])
+        await rp.reload(); await rp.wait_for_timeout(500)
+        check("reference: the character is remembered on this device", "T'Lera" in await rp.evaluate("$('#me').textContent"))
+        await rp.click('[data-ptab="me"]')
+        await rp.click('[data-ref="forget"]'); check("reference: use a different character", await rp.locator("#refCode").count() == 1)
+        check("no page errors (player reference)", not rerrs, rerrs[:2])
         await b.close()
     print("ALL OK" if not fails else "FAILED: " + ", ".join(fails)); sys.exit(1 if fails else 0)
 asyncio.run(main())

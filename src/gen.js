@@ -11,14 +11,6 @@ let sampler = null,
   }
   askSync();
 })();
-const WEAPONS = () => {
-  const e = byId["weapons-table"];
-  return e && e.table
-    ? e.table.rows
-        .filter(r => r[6] !== "Standard" || true)
-        .map(r => ({name: r[0], type: r[1], injury: r[2], severity: +r[3], size: r[4], qualities: r[5]}))
-    : [];
-};
 function genPrompt(desc, cat) {
   const sp = DATA.filter(e => e.section === "species" && e.book === "core")
     .map(e => e.title + " (" + e.cost + ")")

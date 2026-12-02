@@ -10,7 +10,7 @@ SUITES = {
     "ip": ["node", "tools/ip_test.js"],
     "smoke": ["python3", "tools/smoke.py"],
     "privacy": ["python3", "tools/privacy_test.py"],
-    "design": ["python3", "tools/design_test.py", "phone", "gm", "builder"],
+    "design": ["python3", "tools/design_test.py", "phone", "gm", "builder", "reference"],
     "builder": ["python3", "tools/builder_test.py"],
     "gm": ["python3", "tools/gm_test.py"],
     "phone": ["python3", "tools/phone_test.py"],

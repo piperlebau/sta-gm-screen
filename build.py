@@ -101,7 +101,7 @@ for t in C24.get("shipTalents") or []:
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "inplay.js", "terms.js", "talentfx.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "shipfire.js", "stations.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "guidetext.js", "guide.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "inplay.js", "terms.js", "talentfx.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "shipfire.js", "stations.js", "sheetfrom.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
 SF = opt("spaceframes.json") or {"frames": [], "profiles": [], "records": [], "specialRules": {}, "refitTable": []}
 SF["talentReq"] = {t["name"]: t.get("requirement") or "" for t in opt("ship_talents.json") or []}  # Core pp. 218 to 225
 app = "const SPACEFRAMES = " + json.dumps(SF, ensure_ascii=False).replace("</", "<\\/") + ";\n" + app
@@ -159,6 +159,29 @@ one_name_each("player page", papp)
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", papp)
 (loc / "player.html").write_text(t)
 print("local bundle:", len(pdata), "player entries;", len(t) // 1024, "KB player page")
+
+# ---- the player reference (dist/reference.html): the phone's rules, the step-by-step sheets about them, the glossary and
+# the player's own character, with no server. Published as its own artifact so players can read it away from the table.
+t = (root / "src/template.html").read_text()
+i = t.index('<!--SIDE-->'); j = t.index('<!--/SIDE-->', i) + len('<!--/SIDE-->')
+t = t[:i] + '<div id="side"><section class="panel" id="mePanel" aria-label="My character"><div id="me"></div></section></div>' + t[j:]
+i = t.index('<!--BAR-->'); j = t.index('<!--/BAR-->', i) + len('<!--/BAR-->'); t = t[:i] + t[j:]
+i = t.index('<!--SCENE-->'); j = t.index('<!--/SCENE-->', i) + len('<!--/SCENE-->'); t = t[:i] + t[j:]
+t = swap(t, '<button class="btn" id="askBtn">Ask</button>', '')
+t = swap(t, '<button class="btn" id="undoBtn" disabled title="Undo the last change (Ctrl+Z)">Undo</button>\n', '')
+t = swap(t, '<body>', '<body class="player">')
+t = swap(t, 'const SECTIONS = [["tasks","Tasks"],["conflict","Conflict"],["starships","Starships"],["gear","Gear"],["npcs","NPCs"],["species","Species"],["talents","Talents"],["gm","Gamemaster"]];', 'const SECTIONS = [["turn","On your turn"],["guides","Step by step"],["tasks","Tasks"],["conflict","Conflict"],["starships","Starships"],["gear","Gear"],["species","Species"],["talents","Talents"],["words","Words"]];')
+t = swap(t, 'let section = "tasks", tokens = [];', 'let section = "turn", tokens = [];')
+t = swap(t, 'b.textContent = "Roster, notes";', 'b.textContent = "My character";')
+t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Reference</title>')
+t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Reference</h1>')
+t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules, guides and words"')
+t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask,.pools,#rollBtn,#needBtn,.rosterBtn{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
+rapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "inplay.js", "terms.js", "sheetview.js", "charcode.js", "sheetfrom.js", "sheetdata.js", "reference.js"])
+one_name_each("player reference", rapp)
+t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", rapp)
+(root / "dist" / "reference.html").write_text(t)
+print("player reference:", len(t) // 1024, "KB")
 
 # ---- Lifepath character builder: one self-contained file (works offline, from a file or from the table server)
 def jsstr(x): return json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

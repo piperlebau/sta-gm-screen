@@ -145,6 +145,10 @@ How to keep agents cheap and safe:
 - For mechanical comparisons, consider a cheaper model, and spot-check what it finds. The original data was extracted by a smaller model, which is why it needs auditing.
 - **Before anything big** (several agents, or a wide audit), tell her the rough cost in plain words and ask. She is on a weekly limit, and the first session is around 2026-12-03.
 
+### Player reference (2026-12-01)
+- dist/reference.html, built from the template like the phone page (build.py), with src/reference.js. Published as its own artifact: slug 8a2cac54-6af2-4d68-aa89-7abd1652acc2 (private until the owner shares it). The owner shares it with players herself, and decides whether the GM page goes back to private (it holds the NPC library, including the Quickstart's).
+- Keep it free of GM data: smoke.py checks the built file for NPC and GM sections and Quickstart names.
+
 ### Next tasks, in order
 1. Fix whatever her first session turns up. Ask her after it.
 2. Her open decisions from this doc: Q2 (the walk ticked by default, or done between sessions), Q6 (the hosted page is public), Q7 (when an arc counts), and the challenged-values fix (Q3).

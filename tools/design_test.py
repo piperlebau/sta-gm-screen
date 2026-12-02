@@ -185,8 +185,26 @@ async def builder(b):
     await pg.click('[data-go="aao"]'); await pg.wait_for_timeout(300)
     await audit(pg, surf, "All at once", "body", [1, 2, 7])
 
+async def reference(b):
+    """The player reference (dist/reference.html) scrolls like the phone page, so it gets the phone's page rules (not the
+    GM frame's fit check), at all three sizes: the rules, a guide open, the character form and a loaded sheet."""
+    surf = "reference"
+    for w, h in [(390, 844), (1280, 670), (1920, 1080)]:
+        pg = await (await b.new_context(viewport={"width": w, "height": h})).new_page(); pg.set_default_timeout(8000)
+        await pg.goto("file://" + str(ROOT / "dist/reference.html")); await pg.wait_for_timeout(600)
+        await audit(pg, surf, f"rules {w}x{h}", "body", [1, 2, 7])
+        await pg.evaluate("location.hash = 'guides'"); await pg.wait_for_timeout(150); await pg.click(".row[data-id='guide-hit']"); await pg.wait_for_timeout(250)
+        await audit(pg, surf, f"a guide open {w}x{h}", "body", [1, 2, 7])
+        await pg.evaluate("closeDetail()"); await pg.click('[data-ptab="me"]'); await pg.wait_for_timeout(150)
+        await audit(pg, surf, f"my character, empty {w}x{h}", "body", [1, 2, 7])
+        code = await pg.evaluate("""packCode("STA2E:", {kind: "sta2e-character", name: "T'Lera", species: "Vulcan", attributes: {control: 10, daring: 8, fitness: 9, insight: 10, presence: 8, reason: 11},
+            departments: {command: 2, conn: 2, engineering: 3, medicine: 1, science: 4, security: 2}, values: ["Logic guides my choices"], focuses: ["Astrophysics"], talents: ["Studious"], weapons: ["Phaser type-2"]})""")
+        await pg.fill("#refCode", code); await pg.click('[data-ref="load"]'); await pg.wait_for_timeout(200)
+        await audit(pg, surf, f"my character {w}x{h}", "body", [1, 2, 7])
+        await pg.context.close()
+
 async def main():
-    strict = [a for a in sys.argv[1:] if a in ("gm", "phone", "builder")]
+    strict = [a for a in sys.argv[1:] if a in ("gm", "phone", "builder", "reference")]
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         with Server(8861 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
@@ -194,6 +212,7 @@ async def main():
             await pages[0].evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); c.values = ['Duty first']; c.departments.medicine = 0; c.open = {depts: [3], values: 1, focuses: 1, talents: 0}; save(); })()"); await pages[0].wait_for_timeout(600)
             await phone(b, srv, pages[0])
         await builder(b)
+        await reference(b)
         await b.close()
     n = sum(len(v) for v in todo.values())
     print("DESIGN TODO: " + ", ".join(f"{k} {len(v)}" for k, v in todo.items()) if n else "DESIGN OK")

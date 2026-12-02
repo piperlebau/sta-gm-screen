@@ -3,6 +3,17 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-01 The player reference: rules, guides and the character away from the table (Claude Opus 5.5)
+- New page, dist/reference.html (src/reference.js), published as its own artifact for players to read anywhere with internet: no table server, nothing from the GM.
+  - Rules: the same player entries as the phone (Core sections up to p. 314, with On your turn).
+  - Step by step: the 8 sheets about player rules (attempting a task, getting hit, a combat round, Momentum and Threat, extended tasks, social conflict, Determination and values, a starship round). Each says it's written for the GM. Starting and Ending a mission stay on the GM screen. "See also" names only entries on the page.
+  - Words: the glossary (terms.js), searchable.
+  - My character: the builder's file or code, shown with the same sheet as the phone, kept in that browser when it allows. It is the character as built: Stress, rewritten values and the personal log live on the GM's screen.
+- Moved so the page can share them (no change in behaviour): the sheets' text to src/sheetdata.js (sheets.js keeps the buttons and practice), and cleanSheet, talentSpecial and WEAPONS to src/sheetfrom.js (from requests.js and gen.js).
+- Design: the sheet's name header lost its orange left edge (DESIGN rule 1: no coloured left-edge boxes). It showed on the GM's sheet view too.
+- Tests: the smoke test loads the page (every section, a guide, search finding words, a bad code, a good code, remembered after a reload, no GM or Quickstart data in the file); the design check audits it at all three sizes. The phone's fit check doesn't apply: the page scrolls like the phone page.
+- Not tested: inside the artifact viewer on a real phone; whether that viewer lets the page remember the character (if not, the page says so and the player loads it again).
+
 ## 2026-12-01 Personal logs can be finished later; arcs count as the book says (Claude Opus 5.5)
 - Stop (or closing the dialog) no longer throws away the characters not reached. The rest of the walk waits in Incoming ("Personal logs to finish") with Continue and Drop, and picks up at the same step. Once a character's Reputation is rolled, they count as done. The walk takes each character's value notes and call back when it starts, so the next mission starts clean even if the logs are finished days later. End the mission warns while an earlier walk is still waiting: stopping a second one part-way would replace it.
 - Character arcs follow the book (p. 169): an arc counts as soon as the chain is long enough, whether the player takes the arc's change, a milestone change or none, so the next arc needs one more adventure. This replaces my earlier ruling (an arc counts only when its change is taken).
