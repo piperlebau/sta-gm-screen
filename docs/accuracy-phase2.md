@@ -61,3 +61,29 @@ Verdicts as in the brief, for code: **Correct**, **Wrong** (does something the b
 | Glancing Impact | 158 | Wrong (the owner's ruling) | +2 Resistance on every hit while evading | +2 Resistance once the pilot wins an opposed Evasive Action roll, until their next turn | Recorded when the pilot wins (shipfire.js); a re-roll that turns it into a hit takes it back (rules.js glanceOn) |
 | Shields full at a new scene; Losing Power takes Reserve Power | 308 | Correct | | | |
 | Warp core breach roll each round; Reroute Power; shield breakthrough marks | 185, 308, 311 | Not built (reminder) | Named when it applies | | Left for the owner (coverage priority 14) |
+
+## D. Spends, turns, extended tasks and challenges (play.js, push.js, tracker.js)
+| Rule | Pages | Verdict | What the code did | What the book says | Fix |
+|---|---|---|---|---|---|
+| Keep the Initiative: 2 Momentum or 2 Threat (crew), 2 Threat (NPCs); not again until the other side acts | 260, 277 | Correct | | | |
+| Combat Momentum spends: severity +1 for 2 (+2 at most), Disarm, extra major action (+1 Difficulty), extra minor action, Recover Stress (3 at most), Counterattack | 289, 292, 293 | Correct | | | |
+| Assisting in a fight takes the assistant's turn | 291 | Not built | Nothing said | p. 291 | The roll's cost line says so, and if they have already acted |
+| Extended task: Impact = department less Resistance (not below 1), +1 per 2 Momentum, -1 per complication | 271 | Correct | | | |
+| Breakthroughs at half and three-quarters, rounded up | 185, 272 | Correct | | | |
+| Extended consequence: Impact less Resistance, +1 per Threat (3 at most) | 331 | Correct | | | |
+| Timed challenge: each task 2 intervals; a complication adds 1 | 269 | Correct | | | |
+| Saving time: 2 Momentum after a success, or add 2 Threat after a failure; not below 1 interval | 269, 333 | Wrong | "Save time" took 1 off for nothing, as often as tapped | p. 269 | Two buttons, one per case, each paid and logged; stops at 1 interval for the last task |
+
+## Summary
+| Area | Rules checked | Correct | Wrong | Incomplete | Not built |
+|---|---|---|---|---|---|
+| A. Dice and tasks | 15 | 11 | 1 | 1 | 2 |
+| B. Personal conflict | 16 | 13 | 1 | 0 | 2 |
+| C. Starship combat | 16 | 10 | 3 | 0 | 3 |
+| D. Spends, turns, extended tasks | 8 | 6 | 1 | 0 | 1 |
+
+Fixed: complication range past 5; the second assistant's cost; the assistant's focus default; the Difficulty 0 note; Stun Injuries after revival; station effects until the taker's next turn; Modulate Shields at 0 shields; Reserve Power each scene; Glancing Impact after a win; NPC ships defeated (p. 348); paid Save time; the assistant's turn in a fight.
+
+Left for the owner (not built; the GM does them by hand): Stress recovery by rest (p. 278); Guard, Aim, Prone and Reach (pp. 286 to 289); the warp core breach roll, Reroute Power and shield breakthrough marks (pp. 185, 308, 311).
+
+Not checked in Phase 2 (they belong to Phase 3): talent maths (talentfx.js), species abilities, the builder, character development. Phase 4: NPC and ship data.

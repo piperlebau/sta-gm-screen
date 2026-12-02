@@ -26,14 +26,17 @@ function challengeHtml(t) {
     .join("");
   let clock = "";
   if (t.timed) {
+    // Momentum or Threat buys back time on the last task, down to 1 interval (Core p. 269); t.cut: intervals cut from it
+    const saveOk = t.used > 0 && (t.cut || 0) < t.per - 1;
     let bx = "";
     for (let i = 1; i <= t.intervals; i++) bx += html`<span class="bx${i <= t.used ? " on" : ""}"></span>`;
     for (let i = t.intervals + 1; i <= t.used; i++) bx += '<span class="bx on over"></span>';
     clock = html`<div class="boxes" role="img" aria-label="${t.used} of ${t.intervals} used">${raw(bx)}<span class="sub">
       ${t.used} of ${t.intervals} ${t.unit || "intervals"} used</span></div><div class="trkBtns">
-      <button class="btn" data-a="att">Attempt (+${t.per})</button><button class="btn" data-a="save">Save time (−1)</button>
-      <button class="btn" data-a="comp">Complication (+1)</button></div>
-      <p class="sub" style="margin:0">Save time costs 2 Momentum after a success, or 2 Threat after a failure.</p>`;
+      <button class="btn" data-a="att">Attempt (+${t.per})</button><button class="btn" data-a="comp">Complication (+1)</button>
+      <button class="btn" data-a="saveM"${saveOk && state.momentum >= 2 ? "" : " disabled"}>Save time after a success (−1, 2 Momentum)</button>
+      <button class="btn" data-a="saveT"${saveOk ? "" : " disabled"}>Save time after a failure (−1, add 2 Threat)</button></div>
+      <p class="sub" style="margin:0">Each task takes ${t.per} ${t.unit || "intervals"}; saving time can bring the last one down to 1, no lower (Core p. 269).</p>`;
   }
   return html`<div class="trk" data-t="${t.id}"><div class="trkHead"><b>${t.name}</b>
     <span class="sub">Challenge, ${raw(done)} of ${t.tasks.length} key tasks${t.linear ? ", in order" : ""}</span></div>
@@ -300,7 +303,7 @@ $("#tracks").addEventListener("click", ev => {
   const t = tracks.find(x => x.id === b.closest(".trk").dataset.t);
   if (!t) return;
   const a = b.dataset.a;
-  if (isK(t) && ["k", "att", "save", "comp", "gp", "gpclear"].includes(a)) {
+  if (isK(t) && ["k", "att", "saveM", "saveT", "comp", "gp", "gpclear"].includes(a)) {
     if (a === "gp") {
       t.acted = t.acted || {};
       t.acted[b.dataset.who] = (t.acted[b.dataset.who] || 0) + 1;
@@ -308,8 +311,19 @@ $("#tracks").addEventListener("click", ev => {
     else if (a === "k") {
       const k = t.tasks[+b.dataset.i];
       if (k) k.done = !k.done;
-    } else if (a === "att") t.used += t.per;
-    else if (a === "save") t.used = Math.max(0, t.used - 1);
+    } else if (a === "att") {
+      t.used += t.per;
+      t.cut = 0;
+    } else if (a === "saveM" || a === "saveT") {
+      // after a success, 2 Momentum; after a failure, add 2 Threat (Core p. 269)
+      if (!(t.used > 0 && (t.cut || 0) < t.per - 1) || (a === "saveM" && state.momentum < 2)) return;
+      if (a === "saveM") state.momentum -= 2;
+      else state.threat += 2;
+      t.used -= 1;
+      t.cut = (t.cut || 0) + 1;
+      addLog(t.name + ": time saved, " + (a === "saveM" ? "2 Momentum spent." : "2 Threat added."), cur().id);
+      pools();
+    }
     else if (a === "comp") t.used += 1;
     challengeCheck(t);
     saveTracks();

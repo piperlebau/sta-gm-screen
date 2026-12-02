@@ -373,6 +373,9 @@ function rollInput(ev) {
         ? "Costs " + s.cost + " Threat" + (state.threat < s.cost ? " (you only have " + state.threat + ")." : ".")
         : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".")) +
       (s.xa ? " That includes 1 for the second assistant: only the first is free (Core p. 255)." : "");
+  // in a fight, assisting takes the assistant's turn (Core p. 291)
+  const asw = $("#rAsst") && charById($("#rAsst").value);
+  if (asw && !isShip(asw)) t += " In a fight, assisting uses up " + asw.name + "'s turn this round (Core p. 291)" + (asw.acted ? "; they have already acted." : ".");
   // free dice use up the extra-dice slots, so the stepper stops where a task reaches 5d20
   const mb = diceBuy(num("rFree", 0), 0).maxBuy;
   $("#rBuy").max = String(mb);

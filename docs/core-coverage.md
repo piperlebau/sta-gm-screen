@@ -26,7 +26,7 @@ What the app does with each rule in the Star Trek Adventures 2nd edition Core Ru
 6. A timed challenge's "Save time" costs Momentum or Threat (pp. 269 and 333); tracker.js takes none.
 7. Builder: Bold, Cautious, Augmented Ability and Personal Effects can be taken more than once, and Bold/Cautious and Joined/Former Initiate exclude each other (p. 148).
 8. Second Wind's text: recover up to half the maximum (data wording).
-Fixed 2026-12-01: a Directive no longer unlocks the end-of-mission adjustment (p. 167); Antipathy costs at most 3 Reprimands (p. 175).
+Fixed 2026-12-01: a Directive no longer unlocks the end-of-mission adjustment (p. 167); Antipathy costs at most 3 Reprimands (p. 175). Fixed 2026-12-02 (Phase 2, docs/accuracy-phase2.md): 2, 3, 4 and 6; 16 (a note in the roll dialog).
 
 ### Rules met often at the table, not applied yet
 9. Stress recovery: 2 Momentum per Stress, 3 at most per task, and rest (p. 278).
