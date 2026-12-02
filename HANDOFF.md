@@ -174,7 +174,12 @@ Features to build (none touch the table server unless noted):
 
 In line with the books (the owner's rule):
 7. **Modulate Shields and Attack Pattern** should end at the ship's own next turn, not when the round turns over (listed under Rulings as an approximation).
-8. Talents the app only reminds about, which could be worked out: Ushaan and Warrior's Spirit when defending; talents that only help someone else; Hands-On Pilot's drawback for other pilots; Brak'lul's First Aid re-roll; the Stress costs of Mental Discipline, Kolinahr and Superior Metabolism.
+8. **Talents left to the GM, which the app could do** (checked 2026-12-01; three of the four affect the owner's players):
+    - Brak'lul (Klingon, p. 108): whoever tries First Aid on them may re-roll one d20. Add it as a talent held by others in talentfx.js (role "ally", Medicine). Tiny.
+    - Mental Discipline and Kolinahr (Vulcan, pp. 113 and 154): a "Resist an emotion" button on the card and the phone, taking 2 Stress (1 with Kolinahr) and logging it; the Fatigued reminder that emotional traits gain 1 Potency (not with Kolinahr). Small.
+    - Superior Metabolism (Saurian, p. 102): a "Shrug off a toxin" button, the Stress picked (1 for most, more for potent ones). Small.
+    - The Ushaan (p. 151) when defending: the app re-rolls all the dice; the book lets them pick any number. Out of line with the book.
+    - Already done 2026-11-27 (an older CHANGELOG note still lists them as missing): Warrior's Spirit and The Ushaan when defending, talents that help someone else, Hands-On Pilot's drawback for other pilots.
 
 Not decided: the owner's call (see the line under Rulings): auto-detecting talents (partly there), adventure text (own notes only), gear inventories, ship positions on a map.
 
