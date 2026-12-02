@@ -1398,21 +1398,35 @@ async def develop(b):
     check("the sheet shows an award's benefit", "Daring" in await pg.evaluate("String(sheetViewHtml(charById('co')))"))
     # an arc: calling back to a milestone that called back to the first use
     await pg.evaluate("""() => { const c = charById('co'); c.plog = [{id: 'a', title: 'A', uses: [{v: 'Curiosity', how: '+'}]}, {id: 'b', title: 'B', ms: 'a', cbv: 'Curiosity', uses: [{v: 'Curiosity', how: '+'}]}];
-      c.cb = {entry: 'b', v: 'Curiosity', title: 'B'}; c.vuses = [{id: 'u', v: 'Curiosity', how: '+'}]; closeDlg(); }""")
+      c.cb = {entry: 'b', v: 'Curiosity', title: 'B'}; c.vuses = [{id: 'u', v: 'Curiosity', how: '+'}];
+      const s = charById('sci'); s.vuses = [{id: 'x', v: 'Logic', how: '+'}]; s.cb = {entry: 'e1', v: 'Logic', title: 'First contact'}; closeDlg(); }""")
     await settle(300)
-    await pg.evaluate("devStart({})"); await pg.select_option("#dvCo", "co"); await pg.click('[data-dv="begin"]')
+    await pg.evaluate("devStart({})")
+    got = await pg.evaluate("[charById('co').vuses.length, charById('co').cb, dlg.dev.notes.sci.vuses.length].join()")
+    check("the walk takes this adventure's notes off the characters", got == "0,,1", got)
+    await pg.select_option("#dvCo", "co"); await pg.click('[data-dv="begin"]')
     check("the log says the arc is complete", "completes a character arc" in await pg.inner_text("#dlgBody"))
     await pg.click('[data-dv="log"]')
+    got = await pg.evaluate("[charById('co').arcs, charById('co').plog[2].arcDone].join()")
+    check("the arc counts once the log is written, whatever change follows (p. 169)", got == "1,true", got)
     await pg.select_option("#dvW-arc", "value"); await pg.dispatch_event("#dvW-arc", "input"); await pg.fill("#dvarcText", "Wonder"); await pg.click('[data-dv="apply"]')
-    got = await pg.evaluate("[charById('co').arcs, charById('co').plog[2].arcDone, charById('co').values.includes('Wonder')].join()")
-    check("an arc's change: a new value; the arc counts and its entry starts the next chain", got == "1,true,true", got)
-    # Escape doesn't end the walk; Stop does, and the characters not reached lose this adventure's notes
-    await pg.evaluate("charById('sci').vuses = [{id: 'x', v: 'Logic', how: '+'}]; charById('sci').cb = {entry: 'e1', v: 'Logic', title: 'First contact'}")
+    got = await pg.evaluate("[charById('co').arcs, charById('co').values.includes('Wonder')].join()")
+    check("an arc's change: a new value; the arc isn't counted twice", got == "1,true", got)
+    # Escape doesn't end the walk; Stop keeps the rest for later, in Incoming
     await pg.keyboard.press("Escape"); await pg.wait_for_timeout(100)
     check("Escape doesn't close the walk", await pg.evaluate("$('#dlg').open && !!dlg.dev"))
     await pg.click("#dlgCancel"); await settle(300)
-    got = await pg.evaluate("[$('#dlg').open, charById('sci').vuses.length, charById('sci').cb, state.log.some(l => /Personal logs stopped; not written for T'Pel/.test(l.text))].join()")
-    check("Stop: the walk ends and T'Pel's notes are cleared", got == "false,0,,true", got)
+    got = await pg.evaluate("[$('#dlg').open, state.devPending.ids.join('|'), state.devPending.step, /Personal logs to finish: Captain Ro, T'Pel/.test($('#inList').textContent)].join()")
+    check("Stop: the rest waits in Incoming, Captain Ro at his Reputation roll", got == "false,co|sci,rep,true", got)
+    # the next mission goes on meanwhile: a new call back doesn't touch the waiting notes
+    await pg.evaluate("charById('sci').cb = {entry: 'e1', v: 'Logic', title: 'Next mission'}")
+    await pg.evaluate("document.querySelector('#inList [data-dvp=\"go\"]').click()"); await settle(300)
+    check("Continue picks up at Captain Ro's Reputation", await pg.evaluate("$('#dlgTitle').textContent") == "Captain Ro: Reputation")
+    await pg.click('[data-dv="next"]')
+    check("T'Pel's waiting notes are in her log", await pg.evaluate("$('[data-v=\"Logic\"]').value") == "+" and "Milestone: they called back to “First contact”" in await pg.inner_text("#dlgBody"))
+    await pg.click('[data-dv="log"]'); await pg.click('[data-dv="noChange"]'); await pg.click('[data-dv="next"]'); await settle(300)
+    got = await pg.evaluate("[$('#dlgTitle').textContent, state.devPending, charById('sci').cb && charById('sci').cb.title, /Personal logs to finish/.test($('#inList').textContent)].join()")
+    check("finished: the waiting logs are gone, the new mission's call back kept", got == "Session over,,Next mission,false", got)
     # without the walk, the mission end clears the notes
     await pg.evaluate("charById('sci').vuses = [{id: 'y', v: 'Logic', how: '+'}]; endMissionDlg(); $('#emDev').checked = false")
     await pg.click('[data-endx="mission"]'); await settle(300)

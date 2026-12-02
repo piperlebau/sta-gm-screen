@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-01 Personal logs can be finished later; arcs count as the book says (Claude Opus 5.5)
+- Stop (or closing the dialog) no longer throws away the characters not reached. The rest of the walk waits in Incoming ("Personal logs to finish") with Continue and Drop, and picks up at the same step. Once a character's Reputation is rolled, they count as done. The walk takes each character's value notes and call back when it starts, so the next mission starts clean even if the logs are finished days later. End the mission warns while an earlier walk is still waiting: stopping a second one part-way would replace it.
+- Character arcs follow the book (p. 169): an arc counts as soon as the chain is long enough, whether the player takes the arc's change, a milestone change or none, so the next arc needs one more adventure. This replaces my earlier ruling (an arc counts only when its change is taken).
+- Kept as a ruling, since the book doesn't say: an entry that completed an arc starts the next chain.
+- The owner's choices: the walk stays ticked by default; "in line with the books" for the arc.
+- Tests: gm_test part develop now checks the notes moving into the walk, Stop to Incoming and Continue, a new mission's call back left alone, and the arc counting at the log. Changed test: the old "Stop clears the notes" check is replaced, because Stop now keeps them.
+
 ## 2026-12-01 Challenged values stay crossed out until rewritten (Claude Opus 5.5)
 - End the mission no longer un-crosses challenged values. A value stays crossed out until it is rewritten (Core p. 167): in the personal log, through Edit my character on the phone, or in the GM's edit. The tick now asks players to rewrite and tells them it stays crossed out until they do. The owner's ruling: everything in line with the books.
 - Changed test: end_scene E6 expected the value freed; it now expects it still crossed out.

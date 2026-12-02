@@ -36,6 +36,17 @@ function inAnnounce(text) {
 function incomingItems() {
   const out = [],
     ch = id => state.chars.find(x => x.id === id);
+  // personal logs stopped part-way (develop.js)
+  if (state.devPending) {
+    const p = state.devPending;
+    out.push({
+      type: "Logs",
+      need: true,
+      title: "Personal logs to finish: " + p.ids.map(id => (ch(id) || {}).name).filter(Boolean).join(", "),
+      text: "From " + (p.title || "the last adventure") + ". Their notes are kept until you finish.",
+      btns: [["Continue", "dvp", "go", "dvp", 1], ["Drop them", "dvp", "drop", "dvp"]]
+    });
+  }
   for (const h of state.pendingHits || []) {
     const T = ch(h.targetId);
     if (!T) continue;
@@ -132,6 +143,13 @@ $("#inList").addEventListener("click", ev => {
   if (d.ph) return hitAct(d.id, d.ph);
   if (d.rq) return reqAct(d.id, d.rq);
   if (d.spu) return spendAct(d.spu);
+  if (d.dvp === "go") return devResume();
+  if (d.dvp === "drop") {
+    addLog("Personal logs dropped: " + state.devPending.ids.map(id => (charById(id) || {}).name).filter(Boolean).join(", ") + ".", cur().id);
+    state.devPending = null;
+    save();
+    return renderIncoming();
+  }
   if (!d.ib) return;
   const r = inRolls.find(x => x.id === d.id);
   if (d.ib === "keep" && r) r.keep = true;

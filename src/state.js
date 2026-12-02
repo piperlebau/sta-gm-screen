@@ -34,6 +34,8 @@ function normalize(s) {
   s.guide = !!s.guide;
   s.coId = typeof s.coId === "string" ? s.coId : "";
   s.missionTitle = typeof s.missionTitle === "string" ? s.missionTitle : "";
+  // personal logs stopped part-way, waiting in Incoming (develop.js)
+  if (!s.devPending || typeof s.devPending !== "object" || !Array.isArray(s.devPending.ids) || !s.devPending.ids.length) s.devPending = null;
   if (s.crewSupport && typeof s.crewSupport !== "object") s.crewSupport = null;
   if (s.pin && (typeof s.pin !== "object" || typeof s.pin.sheet !== "string")) s.pin = null; // a sheet pinned in the Scene view (sheets.js)
   s.active = Math.max(0, Math.min(s.scenes.length - 1, s.active || 0));

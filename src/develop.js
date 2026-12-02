@@ -85,11 +85,27 @@ function callBack(c, v, entryId) {
 function devStart(chal) {
   const pcs = mains();
   if (!pcs.length) return endSessionDlg();
-  const d = {walk: uid(), step: "intro", i: 0, ids: pcs.map(c => c.id), chal: chal || {}, title: state.missionTitle || "", co: state.coId || "", commend: {}, shame: 0, done: []};
+  // this adventure's value notes and call back move into the walk, so the next mission starts clean even when the walk
+  // is finished later
+  const notes = Object.fromEntries(pcs.map(c => [c.id, {vuses: list(c.vuses), cb: c.cb || null}]));
+  pcs.forEach(c => {
+    c.vuses = [];
+    c.cb = null;
+  });
+  save();
+  devOpen({walk: uid(), step: "intro", i: 0, ids: pcs.map(c => c.id), chal: chal || {}, notes, title: state.missionTitle || "", co: state.coId || "", commend: {}, shame: 0, done: []});
+}
+function devOpen(d) {
   dlg.dev = d;
   dlg.keep = true;
   dlg.onClose = () => devStop(d);
   devDraw();
+}
+// a walk stopped earlier, continued from Incoming
+function devResume() {
+  const p = state.devPending;
+  if (!p || dlg.dev) return;
+  devOpen(Object.assign({}, p, {rep: null, finished: false}));
 }
 // the walk is over: the next dialog (the session one) closes normally
 function devRelease() {
@@ -97,20 +113,27 @@ function devRelease() {
   dlg.keep = false;
   dlg.onClose = null;
 }
-// the walk stopped part-way (Stop, or the dialog closed): the characters not yet logged lose this adventure's notes and
-// call back, so nothing carries into the next mission
+// the walk stopped part-way (Stop, or the dialog closed): the rest waits in Incoming, notes and all. The character in
+// progress picks up at the same step; once their Reputation is rolled, they count as done.
 function devStop(d) {
   if (d.finished) return;
   d.finished = true;
-  const left = d.ids.slice(d.step === "intro" ? 0 : d.step === "log" ? d.i : d.i + 1).map(charById).filter(Boolean);
-  left.forEach(c => {
-    c.vuses = [];
-    c.cb = null;
-  });
-  if (d.step !== "intro") addLog("Personal logs stopped" + (left.length ? "; not written for " + left.map(c => c.name).join(", ") : "") + ".", cur().id);
+  const c = charById(d.ids[d.i]),
+    rolled = d.step === "rep" && !!c && !!d.rep && d.rep.id === c.id,
+    ids = d.ids.slice(d.step === "intro" ? 0 : rolled ? d.i + 1 : d.i),
+    names = ids.map(charById).filter(Boolean).map(x => x.name);
+  if (!names.length) {
+    if (state.devPending && state.devPending.walk === d.walk) state.devPending = null;
+  } else {
+    state.devPending = {walk: d.walk, title: d.title, co: d.co, ids, i: 0, step: d.step === "intro" ? "intro" : rolled ? "log" : d.step, entry: d.entry || "", used: !!d.used, chal: d.chal, notes: d.notes, commend: d.commend, shame: d.shame, done: d.done};
+    addLog("Personal logs paused; still to do: " + names.join(", ") + ". Continue them from Incoming.", cur().id);
+  }
   save();
   renderRoster();
+  renderIncoming();
 }
+// the notes a character brought into this walk
+const devNotes = c => (dlg.dev && dlg.dev.notes && dlg.dev.notes[c.id]) || {vuses: [], cb: null};
 function devDraw() {
   const d = dlg.dev;
   if (!d) return;
@@ -121,7 +144,7 @@ function devDraw() {
       html`<p>Each main character in turn: a log entry for this adventure, the changes it allows, then a Reputation roll. Core pp. 166 to 175.</p>
         <label for="dvTitle">This adventure's title</label><input id="dvTitle" type="text" maxlength="80" value="${d.title}" placeholder="The Celestial Algorithm">
         <label for="dvCo">Commanding officer (rolls first)</label><select id="dvCo"><option value="">None of the main characters</option>${pcs.map(c => html`<option value="${c.id}"${c.id === d.co ? " selected" : ""}>${c.name}</option>`)}</select>
-        <p class="sub">Stop ends the walk: characters not reached yet get no log entry this adventure.</p>
+        <p class="sub">Stop keeps the rest for later: it waits in Incoming until you continue.</p>
         <div class="trkBtns"><button type="button" class="btn pri" data-dv="begin">Begin</button><button type="button" class="btn" data-dv="skip">Skip all of it</button></div>`,
       null,
       null
@@ -146,6 +169,8 @@ function devNext() {
   d.step = "log";
   if (d.i >= d.ids.length) {
     d.finished = true;
+    if (state.devPending && state.devPending.walk === d.walk) state.devPending = null;
+    renderIncoming();
     devRelease();
     addLog("Personal logs and Reputation done" + (d.done.length ? " for " + d.done.map(id => (charById(id) || {}).name).join(", ") : "") + ".", cur().id);
     save();
@@ -158,7 +183,7 @@ function devNext() {
 // and the milestone or arc a call back earned
 function devLogHtml(c) {
   const d = dlg.dev,
-    uses = list(c.vuses),
+    uses = list(devNotes(c).vuses),
     vals = list(c.values),
     dirs = state.directives || [],
     chal = list(d.chal[c.id]).filter(v => vals.includes(v)),
@@ -174,15 +199,16 @@ function devLogHtml(c) {
   return html`<label for="dvText">What happened, in a sentence or two (optional)</label><input id="dvText" type="text" maxlength="200">
     <p class="sub" style="margin:10px 0 0">Values and Directives this adventure, noted as they were used</p>${all.map(row)}
     ${chal.length ? html`<p class="sub" style="margin:10px 0 0">Challenged values: rewrite each to show how their view changed, or leave it crossed out</p>${chal.map((v, i) => html`<label for="dvRw${String(i)}">${v}</label><input id="dvRw${String(i)}" data-from="${v}" type="text" maxlength="120" placeholder="The new value">`)}` : ""}
-    ${devMilestone(c) ? html`<p class="out">Milestone: they called back to “${c.cb.title}”.${devArc(c) ? " That completes a character arc." : ""}</p>` : html`<p class="sub">No milestone this adventure: that needs a call back to an earlier log entry while using a value.</p>`}
+    ${devMilestone(c) ? html`<p class="out">Milestone: they called back to “${devNotes(c).cb.title}”.${devArc(c) ? " That completes a character arc." : ""}</p>` : html`<p class="sub">No milestone this adventure: that needs a call back to an earlier log entry while using a value.</p>`}
     <div class="trkBtns"><button type="button" class="btn pri" data-dv="log">Write the log entry</button></div>`;
 }
-const devMilestone = c => !!(c.cb && c.cb.entry);
+const devMilestone = c => !!(devNotes(c).cb && devNotes(c).cb.entry);
 // an arc: the entry called back to was a milestone itself, and the chain holds enough adventures (p. 169)
 function devArc(c) {
   if (!devMilestone(c)) return false;
-  const back = list(c.plog).find(e => e.id === c.cb.entry);
-  return !!(back && back.ms) && arcLength(c.plog, c.cb.entry, c.cb.v) >= arcNeed(c.arcs);
+  const cb = devNotes(c).cb,
+    back = list(c.plog).find(e => e.id === cb.entry);
+  return !!(back && back.ms) && arcLength(c.plog, cb.entry, cb.v) >= arcNeed(c.arcs);
 }
 onDlg("dv", b => {
   const d = dlg.dev,
@@ -198,7 +224,11 @@ onDlg("dv", b => {
   }
   if (!d) return;
   if (k === "skip") {
-    devStop(d);
+    d.finished = true;
+    if (state.devPending && state.devPending.walk === d.walk) state.devPending = null;
+    addLog("Personal logs skipped for this adventure.", cur().id);
+    save();
+    renderIncoming();
     devRelease();
     closeDlg();
     return endSessionDlg();
@@ -229,7 +259,12 @@ function devWriteLog(c) {
   const d = dlg.dev,
     uses = [...document.querySelectorAll("#dlgBody [data-v]")].filter(el => el.value).map(el => ({v: el.dataset.v, how: el.value})),
     rewrote = [...document.querySelectorAll("#dlgBody [data-from]")].filter(el => el.value.trim()).map(el => ({from: el.dataset.from, to: el.value.trim().slice(0, 120)})),
-    e = {id: uid(), title: d.title, text: $("#dvText").value.trim().slice(0, 200), uses, rewrote, ms: devMilestone(c) ? c.cb.entry : "", cbv: devMilestone(c) ? c.cb.v : "", arc: devArc(c), changes: []};
+    e = {id: uid(), title: d.title, text: $("#dvText").value.trim().slice(0, 200), uses, rewrote, ms: devMilestone(c) ? devNotes(c).cb.entry : "", cbv: devMilestone(c) ? devNotes(c).cb.v : "", arc: devArc(c), changes: []};
+  // the arc is complete once the chain is long enough, whichever change is taken (p. 169): the next one needs 1 more
+  if (e.arc) {
+    e.arcDone = true;
+    c.arcs = (c.arcs || 0) + 1;
+  }
   // a rewritten value replaces the crossed-out one on the sheet (p. 167)
   rewrote.forEach(r => {
     const i = list(c.values).indexOf(r.from);
@@ -239,8 +274,7 @@ function devWriteLog(c) {
   c.plog = list(c.plog).concat(e);
   d.entry = e.id;
   d.used = uses.length > 0;
-  c.vuses = [];
-  c.cb = null;
+  if (d.notes) delete d.notes[c.id];
   save();
   d.step = d.used || e.ms ? "change" : "rep";
   devDraw();
@@ -256,7 +290,7 @@ function devChangeHtml(c) {
   const d = dlg.dev,
     e = list(c.plog).find(x => x.id === d.entry) || {},
     modes = (d.used ? ["adjust"] : []).concat(e.ms ? [e.arc ? "arc" : "milestone"] : []);
-  const head = {adjust: "An adjustment, because they used a value (optional)", milestone: "The milestone's change", arc: "The character arc's change (instead of a milestone change)"};
+  const head = {adjust: "An adjustment, because they used a value (optional)", milestone: "The milestone's change", arc: "The character arc's change, or a milestone change instead (the arc counts either way)"};
   return html`${modes.map(
     m => html`<section class="devSec" data-mode="${m}"><h3 class="fbar f-sky">${head[m]}</h3><label for="dvW-${m}">Change</label><select id="dvW-${m}" data-dw="${m}"><option value="">None</option>${(m === "arc" ? DEV_WHAT.arc.concat(DEV_WHAT.milestone.map(x => [x[0] + "-ms", "Or a milestone change: " + x[1]])) : DEV_WHAT[m]).map(
       x => html`<option value="${x[0]}">${x[1]}</option>`
@@ -333,10 +367,6 @@ function devApplyChanges(c) {
     if (!r.ok) {
       $("#dvMsg").textContent = r.why;
       return;
-    }
-    if (m0 === "arc" && !ms) {
-      c.arcs = (c.arcs || 0) + 1;
-      if (e) e.arcDone = true;
     }
     out.push(r.text);
   }

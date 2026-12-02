@@ -962,6 +962,7 @@ function endMissionDlg() {
       ${chal.length ? box("emChal", true, html`Ask players to rewrite their challenged values: ${chal.map(c => c.name).join(", ")}. They stay crossed out until rewritten`) : ""}
       ${pcs.length ? box("emThr", false, html`Set Threat to ${raw(thr)} for the next mission (2 for each player character); it is ${raw(state.threat)} now`) : ""}
       ${mains().length ? box("emDev", true, html`Personal logs and Reputation, one main character at a time`) : ""}
+      ${state.devPending ? html`<p class="alert">Last adventure's personal logs are still waiting in Incoming. Finish them first: stopping this mission's walk part-way would replace them.</p>` : ""}
       ${hurt.length ? html`<p class="alert">Still injured: ${hurt.map(c => c.name).join(", ")}. Decide with the players what treatment happened between missions.</p>` : ""}
       <div class="trkBtns"><button type="button" class="btn pri" data-endx="mission">End the mission</button></div><p class="cite">Rules: Core pp. 166 to 175 and 259 to 264.</p>`
   );

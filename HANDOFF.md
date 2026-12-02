@@ -163,7 +163,7 @@ The owner's table: the Enterprise-D (Galaxy class) in 2364, running "The Celesti
 | 3 | Data audit: PAUSED by the owner on 2026-12-01 to save tokens | Checked: roll-affecting talents (Core pp. 149 to 165), the Galaxy build, the four players' species, the Quickstart NPCs. Unchecked: the other 27 book NPCs and 13 NPC ships (Core pp. 353 to 370, 233 and 234), the other 14 spaceframes, mission profiles and ship talents (pp. 180 to 231), the other ~80 species, and whether the 101 homemade NPCs follow the NPC rules. Four checker agents were started on 2026-11-27 and cut off by the weekly usage limit with no reports written. Don't restart them without asking her. One small lead from the species checker: Benzite's Meticulous Analysis summary may leave out that the extra roll uses Reason |
 
 ### Character development (done 2026-12-02)
-- src/develop.js: the walk lives in `dlg.dev` with `dlg.keep` (Escape ignored) and `dlg.onClose` (devStop clears the notes of characters not reached). `devRelease()` must run before opening the next dialog, or the session dialog inherits the guard.
+- src/develop.js: the walk lives in `dlg.dev` with `dlg.keep` (Escape ignored) and `dlg.onClose`. devStart moves each character's vuses and cb into the walk (`d.notes`), so the next mission starts clean. Stop or a close saves the rest in `state.devPending`, shown in Incoming (Continue or Drop); finishing or skipping clears it. One waiting walk at a time: End the mission warns while one waits. `devRelease()` must run before opening the next dialog, or the session dialog inherits the guard.
 - Character fields: plog (log entries: id, title, text, uses, rewrote, ms = entry called back to, cbv, arc, arcDone, changes), vuses (this adventure's uses), cb (this adventure's call back), awards, reprimands, rep (missing = 3), arcs, msUp. Ships: arcUp.
 
 ### Rulings and approximations to keep (decided in chat)
@@ -173,7 +173,7 @@ The owner's table: the Enterprise-D (Galaxy class) in 2364, running "The Celesti
 - **Strafing Run:** the free Keep the Initiative is offered only right after the helm's own Attack Pattern turn. The re-roll lasts one turn.
 - **Efficient Evasion:** "in a row" means Evasive Action in consecutive rounds.
 - **Not automated, on purpose:** Brak'lul's First Aid re-roll for the healer; the Stress costs of Mental Discipline, Kolinahr and Superior Metabolism.
-- **Character arcs:** an entry that completed an arc (arcDone) starts the next chain; an arc counts only when its change is taken.
+- **Character arcs:** an arc counts as soon as the chain is long enough, whatever change the player takes (p. 169, the owner's rule: in line with the books). An entry that completed an arc (arcDone) starts the next chain: the book doesn't say, so this is a ruling.
 - **Supporting characters trained by milestones:** up to 12 and 5 (the book gives no maximum).
 - **Saurian claws:** the Species Sourcebook p. 102 confirms an unarmed strike can be Stun or Deadly.
 
