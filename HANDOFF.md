@@ -202,6 +202,8 @@ Read the whole section, its boxes and sidebars, and the pages it points to: neve
 
 ### Rulings and approximations to keep (decided in chat)
 - **Glancing Impact** (p. 158), the owner's ruling 2026-12-01: the +2 Resistance comes only after the pilot wins an opposed Evasive Action roll, and lasts until the start of the pilot's next turn. NOT BUILT YET: the app still gives it on every hit while the ship is evading (shipfire.js / rules.js).
+- **Ship damage** (pp. 311 and 348), agreed with the owner 2026-12-01: no conflict. p. 311: a system is destroyed at breaches of half the Scale or more (all ships; rules.js does this). p. 348: an NPC ship is defeated when one system goes past half (one breach after it was destroyed) or total breaches exceed the Scale. NOT BUILT YET: the app never marks an NPC ship defeated by itself.
+- **Reprimands from a failed Reputation roll** (pp. 174 and 175), agreed 2026-12-01: every die in the complication range adds one (the box beside the step: complications cause Reprimands; leftovers widen the range). The app does this already.
 - **Untapped Potential** (pp. 127 and 132), the owner's ruling 2026-12-01: only the ceiling drops (attributes 11, departments 4); several may sit at the ceiling. NOT BUILT YET: charcode.js checkCharacter and the builder still allow only one at the top.
 - **Modulate Shields and Attack Pattern** end when the round turns over, not at the ship's own next turn: an approximation.
 - **Ramming** doesn't need Reserve Power. On p. 302 that rule belongs to Warp.

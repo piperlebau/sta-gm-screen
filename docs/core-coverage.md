@@ -44,9 +44,9 @@ Fixed 2026-12-01: a Directive no longer unlocks the end-of-mission adjustment (p
 23. Tables in our own words: treknobabble and medical-babble (pp. 266 and 267), the attribute and department pairs (pp. 91 and 92).
 
 ### Rulings for the owner
-- A ship's system: destroyed at half its Scale or more in breaches (p. 311), or more than half (p. 348)? The app follows p. 311.
+- Ship damage (pp. 311 and 348): SETTLED 2026-12-01, no conflict. A system is destroyed at half the Scale (p. 311, done); an NPC ship is defeated one breach later on that system, or past its Scale in total (p. 348): to build.
 - Untapped Potential (p. 127): RULED 2026-12-01: several ratings may sit at the lowered ceiling. To build.
-- Reprimands from a failed Reputation roll: every complication in the widened range, or only 20s (p. 174)? The app counts the range.
+- Reprimands (pp. 174 and 175): SETTLED 2026-12-01: every die in the complication range adds one, as the app does.
 - Glancing Impact (p. 158): RULED 2026-12-01: +2 Resistance only after the pilot wins an opposed Evasive Action roll, until their next turn. To build.
 
 ## Core Rulebook coverage: Character Creation (pp. 85 to 147)
