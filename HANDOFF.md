@@ -179,7 +179,7 @@ The owner's table: the Enterprise-D (Galaxy class) in 2364, running "The Celesti
 
 Done (see CHANGELOG): the social conflict and starship step-by-step sheets; station actions, breach patches and repairs; the five ship-combat Conn talents; other player characters' talents on the phone; department-only Crew Support; the pinned sheet (board B); the Starting a mission and Determination sheets; scenes prepared ahead.
 
-Not doing: auto-detecting talents, adventure text, gear inventories, ship positions on a map.
+Not built, and not decided: auto-detecting talents, adventure text (own notes only: no book text), gear inventories, ship positions on a map. A chat set these aside on 2026-11-26 (commit 26cbad8); the owner never decided them. Ask her before treating any as out of scope.
 
 ## Running two test suites at once
 phone_test.py, gm_test.py, builder_test.py, privacy_test.py and design_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8846, 8851, 8861). run.py runs suites one at a time because they share local/campaign.json. Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
