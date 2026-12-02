@@ -8,7 +8,7 @@ const STATION_ACTS = [
   {k: "regain", st: "Operations", n: "Regain Power", roll: ["control", "engineering"], diff: c => 1 + (c.regainTries || 0) + (list(c.conds).includes("regain") ? 1 : 0),
     s: "Reserve Power back. 1 harder for each try this scene. It may Succeed at Cost."},
   {k: "dc", st: "Operations", n: "Damage Control", s: "Patch a breach: tap the breach on the card."},
-  {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until its next turn."},
+  {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it. Not at 0 shields."},
   {k: "dfire", st: "Tactical", n: "Defensive Fire", cond: "dfire", not: "evasive",
     s: "No roll now: until its next turn, attacks on this ship are opposed by Daring + Security, assisted by Weapons + Security. Winning lets it spend 2 Momentum to hit back. Not with Evasive Action."},
   {k: "tractor", st: "Tactical", n: "Tractor Beam", roll: ["control", "security"], assist: ["structure", "security"], diff: () => 2, target: true,
@@ -40,6 +40,22 @@ const stationCrew = c => state.chars.filter(x => x.sceneId === c.sceneId && isCr
 // who took a marked action (Attack Pattern, Evasive Action, Defensive Fire), or null for an NPC ship's crew
 const condBy = (c, k) => charById((c && c.condBy && c.condBy[k]) || "") || null;
 const condWho = (c, k) => (condBy(c, k) ? " (" + condBy(c, k).name + ")" : "");
+// Modulate Shields, Defensive Fire, Attack Pattern and Evasive Action last "until your next turn" (Core pp. 302 and 305):
+// they end when the one who took them starts their next turn, so an enemy acting early in the next round still faces them.
+// condRound keeps the round each was taken in. An NPC ship's (no one named) ends at the ship's next turn; a players'
+// ship's with no one named ends when the round turns over (roster.js nextRoundGo), as before.
+const condOld = (s, k) => ((s.condRound || {})[k] || 0) < ((state.scenes.find(x => x.id === s.sceneId) || cur()).round || 1);
+function condsTurnStart(who) {
+  if (!who) return;
+  state.chars.forEach(s => {
+    if (!isShip(s) || s.sceneId !== who.sceneId) return;
+    if (isShip(who) && s !== who) return;
+    const gone = condsEnding(s, isShip(who) ? "" : who.id, (state.scenes.find(x => x.id === s.sceneId) || cur()).round || 1);
+    if (!gone.length) return;
+    s.conds = s.conds.filter(k => !gone.includes(k));
+    addLog(s.name + ": " + gone.map(k => STATION_ACTS.find(a => a.cond === k).n).join(" and ") + " ended (" + who.name + "'s next turn).", s.sceneId);
+  });
+}
 // talents that act when a helm action is taken (Core pp. 158 and 159)
 function helmTalents(c, k, by) {
   const sc = state.scenes.find(x => x.id === c.sceneId) || cur();
@@ -74,9 +90,9 @@ function stationsDlg(c) {
                   a.k === "regen" || a.k === "regain" || a.target ? html`<button type="button" class="btn" data-sta="${a.k}" data-ok="1"${need ? " disabled" : ""}>It worked</button>` : ""
                 }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
               : a.cond
-                ? html`<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${a.not && list(c.conds).includes(a.not) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) : "Mark it"}</button>`
+                ? html`<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${(a.not && list(c.conds).includes(a.not)) || (a.cond === "mod" && !c.shields && !list(c.conds).includes("mod")) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) + (condOld(c, a.cond) ? ", last round: take it again" : "") : "Mark it"}</button>`
                 : ""
-          }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
+          }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
         })}`
       )}`,
     null,
@@ -91,10 +107,14 @@ onDlg("sta", b => {
   const by = $("#stBy") ? charById($("#stBy").value) : null;
   if (by) dlg.stBy = by.id;
   if (a.cond) {
+    // taking a station action starts that character's turn: what they took last time ends now (so taking it again renews it)
+    condsTurnStart(by || (c.side === "gm" ? c : null));
     const on = !list(c.conds).includes(a.cond);
     if (on && a.not && list(c.conds).includes(a.not)) return;
+    if (on && a.cond === "mod" && !c.shields) return; // not at 0 shields (Core p. 305)
     c.conds = on ? list(c.conds).concat(a.cond) : list(c.conds).filter(k => k !== a.cond);
     c.condBy = Object.assign({}, c.condBy, {[a.cond]: on && by ? by.id : ""}); // who flew or fired it: their talents apply (Fire)
+    c.condRound = Object.assign({}, c.condRound, {[a.cond]: (state.scenes.find(x => x.id === c.sceneId) || cur()).round || 1});
     addLog(c.name + (on ? ": " + a.n + (by ? " (" + by.name + ")" : "") + "." : ": " + a.n + " ended."), c.sceneId);
     if (on) helmTalents(c, a.cond, by);
     save();

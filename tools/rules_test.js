@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -43,6 +43,11 @@ t = R.rollTally({dice: [15, 18], target: 11, dept: 2, focus: false, assist: 1, a
 eq("the assist die needs a success from the main dice", [t.lead, t.aS, t.total, t.ok], [0, 2, 0, false]);
 t = R.rollTally({dice: [19, 3], target: 11, dept: 2, focus: false, diff: 1, range: 2});
 eq("complication range 2 counts a 19", t.comps, 1);
+t = R.rollTally({dice: [15, 16, 3], target: 11, dept: 2, focus: false, diff: 1, range: 8});
+eq("the complication range stops at 5: 16 counts, nothing lower (Core p. 258)", [R.MAX_RANGE, t.comps], [5, 1]);
+eq("two characters assisting: the second costs 1 (Core p. 255)", R.extraAssists(false, 12, 11), 1);
+eq("one character assisting is free", R.extraAssists(false, 12, 0), 0);
+eq("the ship and one character: no cost (Core p. 178)", R.extraAssists(true, 12, 11), 0);
 eq("Momentum is successes over the Difficulty", R.rollTally({dice: [1, 1, 5], target: 10, dept: 2, focus: false, diff: 2}).mom, 3);
 eq("buying dice costs 1, then 2 more, then 3 more", R.BUY, [0, 1, 3, 6]);
 let lo = 20,
@@ -90,6 +95,32 @@ const rolls =
 let c = ship(),
   r = R.shipHit(c, {dmg: 6});
 eq("hit: damage less Resistance comes off the shields", [r.d, c.shields, r.shaken, r.breaches], [3, 11, 0, 0]);
+// an NPC ship is defeated past half its Scale on one system, or past its Scale in all (Core p. 348); a players' ship isn't
+c = ship({side: "gm", shields: 0, breaches: {sensors: 2}});
+R.shipHit(c, {dmg: 4, sys: "sensors"});
+eq("NPC ship: 3 breaches on one system of a Scale 4 ship defeats it", c.defeated, true);
+c = ship({side: "gm", shields: 0, breaches: {sensors: 1}});
+R.shipHit(c, {dmg: 4, sys: "sensors"});
+eq("NPC ship: 2 on one system of Scale 4 is destroyed, not yet defeated", !!c.defeated, false);
+c = ship({side: "gm", scale: 3, shields: 0, breaches: {sensors: 1, engines: 1, weapons: 1}});
+R.shipHit(c, {dmg: 4, sys: "structure"});
+eq("NPC ship: more breaches than its Scale defeats it", c.defeated, true);
+c = ship({shields: 0, breaches: {sensors: 2}});
+R.shipHit(c, {dmg: 4, sys: "sensors"});
+eq("players' ship: not marked defeated by the NPC rule", !!c.defeated, false);
+// station effects until the taker's next turn (Core pp. 302 and 305)
+c = ship({conds: ["evasive", "mod", "brace"], condBy: {evasive: "helm", mod: "tac"}, condRound: {evasive: 1, mod: 2}});
+eq("the helm's next turn (round 2) ends their Evasive Action, not the other station's", R.condsEnding(c, "helm", 2), ["evasive"]);
+eq("taken this round: it stays", R.condsEnding(c, "tac", 2), []);
+c = ship({side: "gm", conds: ["pattern"], condRound: {pattern: 1}});
+eq("an NPC ship's own effect ends at its next turn", R.condsEnding(c, "", 2), ["pattern"]);
+// Glancing Impact (Core p. 158, ruled 2026-12-01): only after the pilot wins during this Evasive Action
+c = ship({conds: ["evasive"], condRound: {evasive: 2}});
+eq("Glancing Impact: no win yet, no Resistance", R.glanceOn(c, true), false);
+c.glanceAt = 2;
+eq("Glancing Impact: after a win in this Evasive Action", [R.glanceOn(c, true), R.glanceOn(c, false)], [true, false]);
+c.condRound.evasive = 3;
+eq("Glancing Impact: Evasive Action taken again needs a new win", R.glanceOn(c, true), false);
 c = ship();
 r = R.shipHit(c, {dmg: 2});
 eq("hit: never below 1", [r.d, c.shields], [1, 13]);

@@ -368,8 +368,14 @@ function diceBuy(free, buy) {
     b = Math.max(0, Math.min(3 - f, Math.floor(+buy || 0)));
   return {free: f, buy: b, n: 2 + f + b, cost: BUY[f + b] - BUY[f], maxBuy: 3 - f};
 }
+// the complication range never goes past 5: complications on 16 to 20 (Core p. 258)
+const MAX_RANGE = 5;
+// assistants a task pays for (Core p. 255): the first is free, each after it costs 1 Momentum or 1 Threat. A ship's
+// assist is not one of them (p. 178: a ship action is helped by the ship and up to one character). at, at2: the two
+// assist target numbers (0 = none)
+const extraAssists = (ship, at, at2) => (!ship && +at > 0 && +at2 > 0 ? 1 : 0);
 function rollTally(o) {
-  const comp = v => v >= 21 - (o.range || 1),
+  const comp = v => v >= 21 - clamp(o.range || 1, 1, MAX_RANGE),
     dice = o.dice || [];
   // auto: automatic successes from talents (Augmented Ability, Procedural Compliance), scored by the leader
   const lead = dice.reduce((a, v) => a + scoreDie(v, o.target, o.dept, o.focus), 0) + (o.auto || 0),
@@ -416,6 +422,16 @@ const structBonus = v => (v >= 13 ? 4 : v >= 11 ? 3 : v >= 9 ? 2 : v >= 7 ? 1 : 
 // small craft have 0 Resistance unless a talent says otherwise (Core p. 232)
 const shipResistance = s => (isSmallCraft(s) ? 0 : Math.ceil((s.scale || 1) / 2) + structBonus((s.systems || {}).structure || 0));
 const shipShields = s => ((s.systems || {}).structure || 0) + (s.scale || 0) + ((s.departments || {}).security || 0);
+// station actions that last "until your next turn" (Core pp. 302 and 305): Modulate Shields, Attack Pattern, Evasive
+// Action, Defensive Fire. condBy names who took each ("" = the ship itself), condRound the round it was taken in.
+const TURN_CONDS = ["mod", "pattern", "evasive", "dfire"];
+// the ones on ship s that end as `by` ("" = the ship) starts a turn in round `round`: theirs, taken in an earlier round
+const condsEnding = (s, by, round) =>
+  list(s && s.conds).filter(k => TURN_CONDS.includes(k) && ((s.condBy || {})[k] || "") === (by || "") && ((s.condRound || {})[k] || 0) < round);
+// Glancing Impact (Core p. 158, the owner's ruling 2026-12-01): +2 Resistance only once the pilot has won an opposed
+// roll against an attack during this Evasive Action, until their next turn. glanceAt = the round of the Evasive Action
+// the win came in; gi = the pilot has the talent
+const glanceOn = (T, gi) => !!gi && !!T && list(T.conds).includes("evasive") && !!T.glanceAt && T.glanceAt === (T.condRound || {}).evasive;
 const totalBreaches = c => SYS.reduce((a, k) => a + ((c.breaches || {})[k] || 0), 0);
 // small craft (Core pp. 232 and 233): shuttles and runabouts carry the Small Craft trait
 const isSmallCraft = c => !!c && (c.traits || []).some(t => /^small craft$/i.test(String(t).trim()));
@@ -434,6 +450,8 @@ function sysDamage(sh, sys) {
 const breachDiff = (sh, sys) => 2 + Math.max(0, ((sh.breaches || {})[sys] || 0) - 1);
 const SYSHIT = v =>
   v === 1 ? "communications" : v === 2 ? "computers" : v <= 6 ? "engines" : v <= 9 ? "sensors" : v <= 17 ? "structure" : "weapons";
+// an NPC ship is defeated like the players': more breaches than its Scale, or more on one system than half its Scale (p. 348)
+const npcShipBeaten = c => totalBreaches(c) > (c.scale || 1) || SYS.some(k => ((c.breaches || {})[k] || 0) > (c.scale || 1) / 2);
 // one hit on a ship. o = {dmg, res (extra Resistance), pierce, sys ("" rolls it), depleting, hy: {left} for High Yield}; rnd rolls the system.
 // Changes the ship; returns what happened in words. NPC ships always brace; a players' ship waits for the captain's choice.
 function shipHit(c, o, rnd) {
@@ -498,6 +516,11 @@ function shipHit(c, o, rnd) {
           (c.side === "gm" ? " You may rule an NPC ship destroyed at this point." : "") +
           (c.breaches.engines >= Math.ceil(c.scale / 2) ? " Engines are destroyed too: roll for a reactor breach each round." : "")
       );
+    // an NPC ship is defeated by more breaches than its Scale, or more on one system than half its Scale (Core p. 348)
+    if (c.side === "gm" && !c.defeated && npcShipBeaten(c)) {
+      c.defeated = true;
+      out.push("The NPC ship is defeated (Core p. 348): it is out of the fight. Whether it is wrecked, adrift or surrenders is your call.");
+    }
   }
   if (!shaken && !breaches) out.push("No further effect.");
   return {out, d, shaken, breaches};

@@ -637,7 +637,7 @@ function setup() {
     fat: fatigueTask(c, $("#rAttr").value, 0),
     diff: tm.diff,
     base,
-    range: clamp(num("rRange", 1) + tm.range, 1, 20),
+    range: clamp(num("rRange", 1) + tm.range, 1, MAX_RANGE),
     manual: $("#rMode").value === "manual",
     po,
     one: tm.one,

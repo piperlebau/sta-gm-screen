@@ -344,6 +344,9 @@ const sideOf = c => ((isShip(c) ? c.side !== "gm" : isCrew(c)) ? "crew" : "gm");
 const takesTurns = x => !(isShip(x) && x.side !== "gm");
 const left = (sc, side) => state.chars.some(x => x.sceneId === sc.id && !x.defeated && !x.acted && takesTurns(x) && sideOf(x) === side);
 function turnDone(c) {
+  // a revived character's Stun Injury goes at the end of their next turn (Core p. 292)
+  if (!c.defeated && list(c.injuries).some(j => j.fade)) c.injuries = c.injuries.filter(j => !j.fade);
+  if (!isShip(c)) condsTurnStart(c); // station effects they took last turn end with this one (stations.js)
   const sc = state.scenes.find(x => x.id === c.sceneId) || cur(),
     side = sideOf(c),
     other = side === "crew" ? "gm" : "crew";

@@ -118,10 +118,12 @@ function fireNow() {
     tnOn = tn && $("#fTn").checked ? tn : 0;
   // this ship's own Evasive Action: +1, but not with Precise Evasion (p. 158). Its Attack Pattern: the helm assists (p. 302).
   // The target's Evasive Action with Glancing Impact (p. 158): +2 Resistance against a hit.
-  const ownEva = list(c.conds).includes("evasive"),
+  // an NPC ship's own effects from an earlier round end as this, its next turn, starts (stations.js condsTurnStart)
+  const own = k => list(c.conds).includes(k) && !(npc && !(c.condBy || {})[k] && condOld(c, k)),
+    ownEva = own("evasive"),
     prec = ownEva && hasTalent(condBy(c, "evasive"), "Precise Evasion"),
-    helm = list(c.conds).includes("pattern") ? condBy(c, "pattern") || (npc ? c : null) : null,
-    glance = !!T && list(T.conds).includes("evasive") && hasTalent(condBy(T, "evasive"), "Glancing Impact");
+    helm = own("pattern") ? condBy(c, "pattern") || (npc ? c : null) : null,
+    glance = !!T && glanceOn(T, hasTalent(condBy(T, "evasive"), "Glancing Impact"));
   const mods = (cumb ? 1 : 0) + ($("#fEva").checked && !prec ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0) + tnOn - (pat ? 1 : 0),
     base = opp ? Math.max(0, num("fOS", 1)) : torp ? 3 : 2;
   return {
@@ -283,7 +285,7 @@ function fireInput() {
       : " if it hits.") +
     (f.threat ? (f.npc ? " Costs " + f.threat + " Threat." : " Adds " + f.threat + " Threat.") : "") +
     (f.helm ? (f.helm === f.c ? " Its helm assists too (Attack Pattern): the crew's numbers." : " " + f.helm.name + " assists too from the helm (Attack Pattern): Control + Conn.") : "") +
-    (f.glance ? " " + f.T.name + "'s pilot has Glancing Impact: +2 Resistance against this hit while it takes Evasive Action." : "") +
+    (f.glance ? " " + f.T.name + "'s pilot has Glancing Impact and won an opposed roll during this Evasive Action: +2 Resistance against this hit." : "") +
     (again ? " Weapons already assisted a task this round: 1 more Threat to fire again." : "") +
     (f.fts ? " Fast Targeting Systems: with a Targeting Solution, also re-roll one d20." : "") +
     (f.rftl ? " Rapid-Fire Torpedo Launcher: +1 damage, and Tactical may re-roll one d20." : "") +
@@ -530,6 +532,7 @@ function shipRollPaid() {
 }
 function shipTurnUsed(c) {
   if (!c || !isShip(c) || c.side !== "gm") return;
+  condsTurnStart(c); // its station effects from an earlier round end as its next turn starts (stations.js)
   c.turns = Math.min(c.scale, (c.turns || 0) + 1);
   c.acted = c.turns >= c.scale;
   c.conds = list(c.conds).filter(k => k !== "brace");
@@ -565,7 +568,19 @@ function shipHitBox(ok, mom, fail, comps) {
     let t = "Miss.",
       btn = "";
     if (f.opp && fail > 0) {
-      if (f.opp === "evasive") t += " " + T.name + " won the opposed task and may move 1 zone.";
+      if (f.opp === "evasive") {
+        t += " " + T.name + " won the opposed task and may move 1 zone.";
+        // Glancing Impact (p. 158): winning gives +2 Resistance until the pilot's next turn (rules.js glanceOn)
+        if (list(T.conds).includes("evasive") && hasTalent(condBy(T, "evasive"), "Glancing Impact")) {
+          if (!f.giSet) {
+            f.giSet = 1;
+            f.giPrev = T.glanceAt || 0;
+            T.glanceAt = (T.condRound || {}).evasive || 1;
+            save();
+          }
+          t += " Glancing Impact: " + T.name + " has +2 Resistance until " + condBy(T, "evasive").name + "'s next turn.";
+        }
+      }
       else {
         const back = shipWeapons(T).find(w => /energy/i.test(wType(w)));
         t +=
@@ -576,6 +591,12 @@ function shipHitBox(ok, mom, fail, comps) {
       }
     }
     return html`<div class="atkBox"><p class="alert">${t}</p>${btn}</div>`;
+  }
+  // a re-roll turned the miss into a hit: the pilot didn't win after all
+  if (f.giSet) {
+    f.giSet = 0;
+    T.glanceAt = f.giPrev || 0;
+    save();
   }
   const v = versOf(f.qs),
     cost = dmgCost(f.qs),

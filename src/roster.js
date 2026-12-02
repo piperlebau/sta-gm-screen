@@ -104,7 +104,7 @@ function cardHtml(c) {
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
     ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
-    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}) ×</button>`)}
+    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
       // Defeated: Revive leads and the actions it can't take are gone, not greyed out (DESIGN.md rule 6)
@@ -266,8 +266,9 @@ $("#roster").addEventListener("click", ev => {
     else if (a === "pt+") c.pthreat = clamp(c.pthreat + 1, 0, c.pthreatMax);
     else if (a === "pt-") c.pthreat = clamp(c.pthreat - 1, 0, c.pthreatMax);
     else if (a === "revive") {
+      // a Stun Injury lasts while Defeated; once revived it goes at the end of their next turn (Core p. 292): turnDone
       c.defeated = false;
-      c.injuries = c.injuries.filter(j => j.type !== "Stun");
+      c.injuries = c.injuries.map(j => (j.type === "Stun" ? Object.assign({}, j, {fade: 1}) : j));
     } else if (a.startsWith("inj")) c.injuries.splice(+a.slice(3), 1);
     else if (a.startsWith("drop")) c.dropped = list(c.dropped).filter((w, i) => i !== +a.slice(4));
     save();
@@ -740,6 +741,7 @@ $("#addChar").onclick = () => {
 // a crew member's turn is done (a tap on their turn, or an attack from their phone): their ship's Brace ends with it
 function crewActed(c) {
   c.acted = true;
+  condsTurnStart(c); // station effects they took last turn end with this one (stations.js)
   state.chars.forEach(x => {
     if (isShip(x) && x.side !== "gm" && x.sceneId === c.sceneId) x.conds = list(x.conds).filter(k => k !== "brace");
   });
@@ -848,7 +850,10 @@ $("#traits").addEventListener("click", ev => {
         const was = c.turns || 0;
         c.turns = (was + 1) % (c.scale + 1);
         c.acted = c.turns >= c.scale;
-        if (c.turns > was) c.conds = list(c.conds).filter(k => k !== "brace");
+        if (c.turns > was) {
+          c.conds = list(c.conds).filter(k => k !== "brace");
+          if (c.side === "gm") condsTurnStart(c);
+        }
       } else {
         if (c.acted) c.acted = false;
         else if (isCrew(c)) crewActed(c);
@@ -883,8 +888,9 @@ function nextRoundGo() {
     if (c.sceneId === cur().id) {
       c.acted = false;
       c.turns = 0;
-      // Modulate Shields, Attack Pattern, Evasive Action and Defensive Fire last "until the next turn": cleared when the round turns over (stations.js)
-      if (isShip(c) && c.conds) c.conds = c.conds.filter(k => !["mod", "pattern", "evasive", "dfire"].includes(k));
+      // Modulate Shields, Attack Pattern, Evasive Action and Defensive Fire last until the next turn of whoever took them
+      // (stations.js condsTurnStart); on a players' ship with no one named, until the round turns over
+      if (isShip(c) && c.side !== "gm" && c.conds) c.conds = c.conds.filter(k => !TURN_CONDS.includes(k) || (c.condBy || {})[k]);
     }
   });
   cur().round++;
@@ -907,13 +913,13 @@ function endSceneDlg() {
     html`<p>When it ends:</p><ul class="endList">
       <li>${m ? html`Momentum drops by 1 (${raw(m)} to ${raw(m - 1)}).` : "Momentum is already 0, so it stays there."}</li>
       <li>Turns and rounds start again.${here.some(c => usesThreat(c)) ? " NPCs' Personal Threat refills." : ""}</li>
-      ${here.some(c => isShip(c)) ? html`<li>Ships' shields come back to full.</li>` : ""}
+      ${here.some(c => isShip(c)) ? html`<li>Ships' shields come back to full${here.some(c => isShip(c) && c.side !== "gm") ? ", and the crew's ship gets its Reserve Power back" : ""}.</li>` : ""}
       <li>Traits: you choose which to keep.</li></ul>
       ${dying.map(c => html`<p class="alert endDying"><b>${c.name} is Dying.</b> Without medical attention they die when the scene ends.
         ${" "}Treat them first, or end it anyway: their card stays marked so you can decide what happened.</p>`)}
       <p>Then where does the story go?</p><div class="endPick">
       <button type="button" class="btn" data-end="here"><b>Next scene, same place</b><span>Everyone stays. Remove the traits that no longer apply.</span></button>
-      <button type="button" class="btn" data-end="new"><b>Next scene, somewhere new</b><span>Opens a new scene and brings the crew over. This one stays as you left it.</span></button></div><p class="cite">Rules: Core pp. 261, 292, 308 and 346.</p>
+      <button type="button" class="btn" data-end="new"><b>Next scene, somewhere new</b><span>Opens a new scene and brings the crew over. This one stays as you left it.</span></button></div><p class="cite">Rules: Core pp. 185, 261, 292, 308, 319 and 346.</p>
       <div id="endNew" hidden><label for="endName">Where are we now?</label><input id="endName" type="text" maxlength="60" placeholder="Engineering, deck 12">
       <div class="trkBtns"><button type="button" class="btn pri" data-end="go">Start the new scene</button></div></div>
       <p>Or stop here:</p><div class="trkBtns"><button type="button" class="btn" data-end="session">End the session</button>
@@ -1020,6 +1026,8 @@ function endScene(newName, into) {
     c.pthreat = c.pthreatMax || 0; // p. 346
     if (isShip(c)) {
       c.shields = c.shieldsMax; // p. 308
+      if (c.side !== "gm") c.reserve = true; // a ship starts each scene with Reserve Power (pp. 185 and 319)
+      c.glanceAt = 0;
       c.persist = [];
       c.sysUsed = {};
       c.regainTries = 0; // Regain Power gets harder with each try in a scene (p. 303)
@@ -1033,7 +1041,7 @@ function endScene(newName, into) {
   sc.keptBy = null;
   state.asks = (state.asks || []).filter(x => x.kind !== "call"); // roll requests belong to the scene that ended
   const what =
-    (had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled" + (ships ? ", ship shields back to full" : "");
+    (had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled" + (ships ? ", ship shields back to full" + (here.some(c => isShip(c) && c.side !== "gm") ? ", Reserve Power back" : "") : "");
   addLog("Scene ended: " + what + ".", sc.id);
   state.guideDone = Object.assign({}, state.guideDone, {ended: true});
   if (newName || into) {

@@ -54,7 +54,7 @@ function openRoll(c) {
         others.length
           ? html`<label for="rAsst">Who assists</label><select id="rAsst"><option value="">Nobody, or type the numbers below</option>${others.map(
               x => html`<option value="${x.id}">${x.name}</option>`
-            )}</select><div class="two" id="rAsstPick" hidden><span><label for="rAsA">Their attribute</label><select id="rAsA">${opt(ATTR)}</select></span><span><label for="rAsD">Their department</label><select id="rAsD">${opt(DEPT)}</select></span></div>`
+            )}</select><div class="two" id="rAsstPick" hidden><span><label for="rAsA">Their attribute</label><select id="rAsA">${opt(ATTR)}</select></span><span><label for="rAsD">Their department</label><select id="rAsD">${opt(DEPT)}</select></span></div><p class="sub" id="rAsFoc" hidden></p>`
           : ""
       }<div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
       ${field("rAD", "Assist: its department rating", 0, 0, 5)}</span></div>
@@ -99,6 +99,11 @@ function rollFill() {
     as = null;
   }
   if ($("#rAsstPick")) $("#rAsstPick").hidden = !as;
+  if ($("#rAsFoc")) {
+    const af = as ? list(as.focuses) : [];
+    $("#rAsFoc").textContent = af.length ? as.name + "'s focuses: " + af.join(", ") + ". Tick the assist's focus below if one fits." : "";
+    $("#rAsFoc").hidden = !af.length;
+  }
   if (as) {
     if (!$("#rAsA").value) $("#rAsA").value = $("#rAttr").value || "";
     if (!$("#rAsD").value) $("#rAsD").value = $("#rDept").value || "";
@@ -110,10 +115,17 @@ function rollFill() {
     $("#rAD" + k).value = d2 ? (as.departments || {})[d2] || 0 : 0;
     if (!sh && roll.as2) $("#rAT2").value = $("#rAD2").value = 0;
     roll.as2 = !!sh;
+    // a character's focus applies only when it fits what they do (Core p. 255): unticked when they are picked, like the
+    // leader's; the GM ticks it if one of their focuses fits
+    if (roll.asId !== as.id + k) {
+      roll.asId = as.id + k;
+      $("#rAF" + k).checked = false;
+    }
   } else if (roll.as2) {
     $("#rAT2").value = $("#rAD2").value = 0;
     roll.as2 = false;
   }
+  if (!as) roll.asId = "";
   // breaches on the assisting system are traits (Core p. 310): shown like a scene trait, set to harder to start with
   const sys = sh ? $("#rSys").value : "",
     key = sh ? sh.id + ":" + sys : "";
@@ -243,7 +255,10 @@ function rollSetup() {
     rows = (who && !isShip(who) ? talentRows(who, tc) : []).concat(...talOthers(who, side).map(o => talentRows(o.c, tc, o.role))),
     tm = talentMods(rows, roll.tal, base),
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
-    cost = db.cost + tm.cost,
+    // one assistant is free; each one after it costs 1 Momentum or adds 1 Threat (Core p. 255). A ship's assist doesn't
+    // count: a ship action is helped by the ship and up to one character (p. 178)
+    xa = extraAssists(!!($("#rShip") && $("#rShip").value), num("rAT", 0), num("rAT2", 0)),
+    cost = db.cost + tm.cost + xa,
     useM = side === "crew" && $("#rUseM").checked ? Math.min(state.momentum, cost) : 0,
     dept0 = clamp(num("rDeptV", 0), 0, 5),
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : dept0, // Collaboration: the ally's department rating
@@ -252,6 +267,7 @@ function rollSetup() {
     n: Math.max(1, db.n - tm.drop),
     buy: db.buy,
     cost,
+    xa,
     side,
     useM,
     addT: (side === "crew" ? cost - useM : 0) + tm.threat, // Threat a talent adds always goes into the pool
@@ -264,7 +280,7 @@ function rollSetup() {
     base,
     tmod: traitMod(),
     fat,
-    range: clamp(num("rRange", 1) + tm.range, 1, 20),
+    range: clamp(num("rRange", 1) + tm.range, 1, MAX_RANGE),
     at: clamp(num("rAT", 0), 0, 20),
     ad,
     sad: tm.shipCrit ? ad * 2 : ad, // Hands-On Pilot: the same for the ship's die
@@ -348,12 +364,15 @@ function rollInput(ev) {
   const after = [s.tmod ? "traits" : "", s.fat.on ? "Fatigued +1" : "", s.diff !== s.base ? "talents" : ""].filter(Boolean).join(" and ");
   let t =
     (after ? "Difficulty " + s.diff + " after " + after + ". " : "") +
-    (s.fat.needPick ? c.name + " is Fatigued: choose the attribute that shuts down on their card. " : "");
+    (s.fat.needPick ? c.name + " is Fatigued: choose the attribute that shuts down on their card. " : "") +
+    // Difficulty 0 (Core p. 254): no roll is needed and no Momentum comes of it, unless the GM chooses to roll
+    (s.diff === 0 ? "Difficulty 0: it succeeds without a roll, with no Momentum. Roll only if you allow it: then every success is Momentum. " : "");
   if (s.cost)
     t +=
-      s.side === "gm"
+      (s.side === "gm"
         ? "Costs " + s.cost + " Threat" + (state.threat < s.cost ? " (you only have " + state.threat + ")." : ".")
-        : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".");
+        : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".")) +
+      (s.xa ? " That includes 1 for the second assistant: only the first is free (Core p. 255)." : "");
   // free dice use up the extra-dice slots, so the stepper stops where a task reaches 5d20
   const mb = diceBuy(num("rFree", 0), 0).maxBuy;
   $("#rBuy").max = String(mb);
