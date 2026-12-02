@@ -160,11 +160,27 @@ Done and recorded in CHANGELOG.md, no longer listed here: the redesign and fresh
 
 The owner's table: the Enterprise-D (Galaxy class) in 2364, running "The Celestial Algorithm" (Quickstart Guide). Players are a Saurian, a Klingon, a Vulcan and an android. Prep doc: "The Celestial Algorithm on the Enterprise-D: GM prep" (a Docs artifact).
 
-| # | Task | Notes |
-|---|---|---|
-| 1 | Fix whatever the first real session turns up | Ask the owner after the session (around 2026-12-03) |
-| 2 | Character development follow-ups (optional) | Done 2026-12-02, see CHANGELOG. Left: a call back from the phone; Reputation on the official sheet artwork; the Acclaim and Reprimand options that change rank only log it (the GM edits the rank) |
-| 3 | Data audit: PAUSED by the owner on 2026-12-01 to save tokens | Checked: roll-affecting talents (Core pp. 149 to 165), the Galaxy build, the four players' species, the Quickstart NPCs. Unchecked: the other 27 book NPCs and 13 NPC ships (Core pp. 353 to 370, 233 and 234), the other 14 spaceframes, mission profiles and ship talents (pp. 180 to 231), the other ~80 species, and whether the 101 homemade NPCs follow the NPC rules. Four checker agents were started on 2026-11-27 and cut off by the weekly usage limit with no reports written. Don't restart them without asking her. One small lead from the species checker: Benzite's Meticulous Analysis summary may leave out that the extra roll uses Reason |
+### To do for feature completion (one list, 2026-12-01)
+Features to build (none touch the table server unless noted):
+1. **Our ship on the player reference.** Players can look up their ship's class, but not the crew's ship as the GM screen tracks it (mission profile, talents, damage). Needs a ship code exported from the GM screen, read by the reference page like the character code. About an hour. Asked for 2026-12-01.
+2. **A call back from the phone.** The book says the player decides (p. 167); today the GM does it from the value dialog. Touches player.js.
+3. **Reputation on the official sheet artwork** (the builder). Needs the field's position on the sheet PDF; its form fields, if any, would show it.
+4. **Status from Acclaim: a commanding officer may give the ship the trait instead** (p. 173). Today it always goes to the character.
+5. **Personal log text through the veil:** an NPC name the GM types into a log entry isn't hidden from that player. Low priority.
+6. Optional: the Starting a mission sheet asks for the mission title (only the walk asks now).
+
+In line with the books (the owner's rule):
+7. **Modulate Shields and Attack Pattern** should end at the ship's own next turn, not when the round turns over (listed under Rulings as an approximation).
+8. Talents the app only reminds about, which could be worked out: Ushaan and Warrior's Spirit when defending; talents that only help someone else; Hands-On Pilot's drawback for other pilots; Brak'lul's First Aid re-roll; the Stress costs of Mental Discipline, Kolinahr and Superior Metabolism.
+
+Not decided: the owner's call (see the line under Rulings): auto-detecting talents (partly there), adventure text (own notes only), gear inventories, ship positions on a map.
+
+Not features, but needed before calling it done:
+9. **Fix whatever the first real session turns up.** Ask the owner after it (around 2026-12-03).
+10. **Data audit: PAUSED by the owner on 2026-12-01 to save tokens.** Checked: roll-affecting talents (Core pp. 149 to 165), the Galaxy build, the four players' species, the Quickstart NPCs. Unchecked: the other 27 book NPCs and 13 NPC ships (Core pp. 353 to 370, 233 and 234), the other 14 spaceframes, mission profiles and ship talents (pp. 180 to 231), the other ~80 species, and whether the 101 homemade NPCs follow the NPC rules. Four checker agents were started on 2026-11-27 and cut off by the weekly usage limit with no reports written. Don't restart them without asking her. One small lead from the species checker: Benzite's Meticulous Analysis summary may leave out that the extra roll uses Reason.
+11. **Real hardware:** never tried on real phones, on Windows, with several players at once, or with a real model call; the player reference never tried in Claude's viewer on a phone.
+
+Character development is done (2026-12-02, CHANGELOG). Rank changes from Acclaim and Reprimands only go in the log: there's no rank ladder, so rank stays free text (nothing more planned).
 
 ### Character development (done 2026-12-02)
 - src/develop.js: the walk lives in `dlg.dev` with `dlg.keep` (Escape ignored) and `dlg.onClose`. devStart moves each character's vuses and cb into the walk (`d.notes`), so the next mission starts clean. Stop or a close saves the rest in `state.devPending`, shown in Incoming (Continue or Drop); finishing or skipping clears it. One waiting walk at a time: End the mission warns while one waits. `devRelease()` must run before opening the next dialog, or the session dialog inherits the guard.
