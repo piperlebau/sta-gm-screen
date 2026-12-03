@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 Batch 1: core-coverage priorities refreshed (Claude Opus 5.5)
+- docs/core-coverage.md "Priorities": each of the 23 items says DONE (with the phase and the code) or OPEN (with its build batch). A by-batch list sits on top. Numbers kept. The counts and range tables are still as of 2026-12-01.
+- Done since the check: 1 to 6, 8, 16; parts of 11, 12 and 21; all four rulings built.
+- Open and in no batch, for the owner: 7, builder talent limits (Bold and Cautious once per department, Augmented Ability once per attribute, Personal Effects several times, Former Initiate not with Joined; pp. 148 to 155). Also Supervisor's +1 Crew Support (p. 157), the other species abilities in 12, and the five ship talents and Tactical Prepare in 14.
+- Item 7 corrected: Bold and Cautious exclude each other per department, not outright (p. 149).
+- Docs only, no code changed. The full suite ran first (ALL OK).
+
 ## 2026-12-02 The build plan (Claude Opus 5.5)
 - The owner's decisions and the batch order are in HANDOFF "Next tasks" item 3: reminders (not automation) for the Threat and initiative talents; build Abundant Personnel; build all four older features and all four groups of hand-applied rules; one batch per fresh chat.
 

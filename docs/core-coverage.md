@@ -16,42 +16,68 @@ What the app does with each rule in the Star Trek Adventures 2nd edition Core Ru
 
 **The rules entries' own text** (what the GM and players read) was not part of this check. A random sample of 15 from tasks, conflict, starships, gear and the GM chapter, each read against the whole passage (2026-12-01): all 15 right (Technobabble, traits, minor Injuries, Momentum, social conflict, ship turns, assistance, social conflict in a fight, Compact Vessel, Difficulty 0, Fatigued, Reserve Power, Prototype Cloak, rounds and turns, breakthroughs). Species and talents entries were checked separately (talents: all 163 present and matching; one wording fix, Second Wind).
 
-## Priorities (the lead's ordering)
-### Wrong today: small fixes
-1. Denobulan Breadth of Study: two more focuses (p. 105); charcode.js checkCharacter demands exactly 6.
-2. Each assistant after the first costs 1 Momentum or 1 Threat (p. 255); the roll dialog charges nothing.
-3. Modulate Shields can't be used at 0 shields (p. 305); stations.js allows it.
-4. Reserve Power comes back at the start of each scene (pp. 185 and 319); End the scene doesn't restore it.
-5. The Ushaan on defence re-rolls a chosen number of dice (p. 151); attack.js re-rolls all.
-6. A timed challenge's "Save time" costs Momentum or Threat (pp. 269 and 333); tracker.js takes none.
-7. Builder: Bold, Cautious, Augmented Ability and Personal Effects can be taken more than once, and Bold/Cautious and Joined/Former Initiate exclude each other (p. 148).
-8. Second Wind's text: recover up to half the maximum (data wording).
-Fixed 2026-12-01: a Directive no longer unlocks the end-of-mission adjustment (p. 167); Antipathy costs at most 3 Reprimands (p. 175). Fixed 2026-12-02 (Phase 2, docs/accuracy-phase2.md): 2, 3, 4 and 6; 16 (a note in the roll dialog).
+## Priorities (the lead's ordering; refreshed 2026-12-02)
+Refreshed against CHANGELOG and docs/accuracy-phase2.md to -phase4.md. Numbers kept, since HANDOFF and the phase reports cite them. Only this section was refreshed: the counts above and the range tables below are still as of 2026-12-01, so some of their Missing and Differs rows are now done.
 
-### Rules met often at the table, not applied yet
-9. Stress recovery: 2 Momentum per Stress, 3 at most per task, and rest (p. 278).
-10. Prone, and an enemy within Reach (+1 Difficulty on other tasks) (pp. 286 and 288).
-11. Talents with no effect yet: Durability (Protection 2, p. 155), Supervisor (+1 Crew Support, p. 157), Decisive Leadership and Quick to Action (free Keep the Initiative, pp. 157 and 162), Applied Force, Martial Artist, Mean Right Hook (unarmed strike, pp. 161 and 162).
-12. Species abilities beyond Protection and the Vulcan Stress maximum (pp. 100 to 113): Brak'lul, Mental Discipline and Kolinahr, Superior Metabolism (HANDOFF item 8), and Intense, Patient, Faith of the Heart and others as roll reminders.
-13. NPC special rules: Menacing and Initiative X, Massive, Immune to Pain, Resilient, Fast Recovery, Invulnerable, Extraordinary Attribute X (pp. 350 to 352 and 368); NPC values (+3 Personal Threat) and Escalation spends (pp. 346 and 347); ally NPCs (p. 347).
-14. Ships: Reroute Power (p. 185); ship talents whose roll the app already has (Improved Shield Recharge, Improved Power Systems, Improved Damage Control, Backup EPS Conduits, Improved Warp Drive, pp. 223 and 224); the warp core breach roll each round (p. 311); Tactical Prepare state (p. 305); the shield track's breakthrough marks (pp. 185 and 308).
-15. Turn economy: a second major action, an extra minor action, Direct (pp. 289 and 298).
-16. Difficulty 0: say "no roll needed, no Momentum" unless the GM chooses to roll (p. 254).
-17. Gear: personal forcefields, a two-handed weapon used one-handed, Escalation Threat for heavy weapons (pp. 239 to 245).
-18. Social tools' Stress: +1 per lie, +1 per piece of evidence (pp. 280 to 283).
+**Open now, by build batch** (HANDOFF "Next tasks" item 3):
+- Batch 2 (roller and phone): 9, 10, 15; the reminders in 11 (Decisive Leadership, Quick to Action) and 12 (Romulan Paranoia).
+- Batch 3 (ship combat): 14's warp core breach, Reroute Power and breakthrough marks.
+- Batch 4 (characters and builder): 21's mixed heritage and the Expert's value in Creation in Play.
+- Batch 6 (leftovers): 13, 17, 18.
+- **In no batch, ask the owner:** 7 (builder talent limits); 11's Supervisor; 12's other species abilities; 14's five ship talents and Tactical Prepare (would fit batch 3).
+- The owner's call, not planned: the rest of 19 to 23.
+- Also in the build plan, not from this check: Reputation in place of a department (p. 169, batch 2); Abundant Personnel's new supporting character (p. 196) and Reputation on the sheet artwork (batch 4); batch 5's player-side items.
+
+### Wrong today: small fixes
+1. DONE 2026-12-02 (Phase 3): Denobulan Breadth of Study's two extra focuses (p. 105; rules.js extraFocuses, read by the builder, Creation in Play and charcode.js).
+2. DONE 2026-12-02 (Phase 2): each assistant after the first costs 1 Momentum or 1 Threat (p. 255; rules.js extraAssists).
+3. DONE 2026-12-02 (Phase 2): no Modulate Shields at 0 shields (p. 305).
+4. DONE 2026-12-02 (Phase 2): Reserve Power comes back at each new scene (pp. 185 and 319).
+5. DONE 2026-12-02 (Phase 3): The Ushaan on defence re-rolls only the ticked dice (p. 151; attack.js).
+6. DONE 2026-12-02 (Phase 2): Save time is paid, 2 Momentum or 2 Threat (pp. 269 and 333; tracker.js).
+7. OPEN, no batch. Builder talent limits. Each talent is taken once unless its text says otherwise (p. 148). Still wrong in the builder, which takes each talent once by name:
+   - Bold and Cautious: once per department, not for a department the other covers (p. 149).
+   - Augmented Ability: once per attribute (p. 155). Personal Effects: several times, a new item each (p. 150).
+   - Former Initiate: not with Joined (p. 154). builder.js exclCheck only reads `excludes` on Sourcebook species talents.
+   (Corrected 2026-12-02: the old line said Bold and Cautious exclude each other outright; it is per department.)
+8. DONE 2026-12-02 (Phase 3): Second Wind clears up to half your maximum Stress.
+Also fixed 2026-12-01: a Directive no longer unlocks the end-of-mission adjustment (p. 167); Antipathy costs at most 3 Reprimands (p. 175).
+
+### Rules met often at the table
+9. OPEN, batch 2. Stress recovery: 2 Momentum per Stress, 3 at most per task, and rest (p. 278).
+10. OPEN, batch 2. Prone and an enemy within Reach, +1 Difficulty on other tasks (pp. 286 and 288); with Guard and Aim.
+11. Talents with no effect:
+    - DONE 2026-12-02 (Phase 3): Durability (Protection 2); Applied Force, Martial Artist, Mean Right Hook (the Unarmed Strike).
+    - OPEN, batch 2, as reminders (the owner's decision): Decisive Leadership and Quick to Action (pp. 157 and 162).
+    - OPEN, no batch: Supervisor, +1 Crew Support each, doubled with Abundant Personnel (pp. 157 and 196). support.js crewSupport takes the ship's figure only; the GM adds it by hand.
+12. Species abilities:
+    - DONE 2026-12-02: Brak'lul (a note beside Defeated and Dying), Mental Discipline and Kolinahr, Superior Metabolism (buttons on the card and the phone), Intense and Patient (roll reminders).
+    - OPEN, batch 2, as a reminder: Romulan Paranoia (p. 110).
+    - OPEN, no batch: Faith of the Heart (Human, p. 107); Healthy Suspicions, Never at Face Value, The Will of the Prophets, Great Material Continuum (pp. 102 to 110); the Sourcebook abilities that change rolls (docs/accuracy-phase3.md area E).
+13. OPEN, batch 6. NPC special rules: Menacing and Initiative X, Massive, Immune to Pain, Resilient, Fast Recovery, Invulnerable, Extraordinary Attribute X (pp. 350 to 352 and 368); NPC values (+3 Personal Threat) and Escalation spends (pp. 346 and 347); ally NPCs (p. 347).
+14. Ships:
+    - OPEN, batch 3: Reroute Power (p. 185); the warp core breach roll each round (p. 311); the shield track's breakthrough marks (pp. 185 and 308).
+    - OPEN, no batch (would fit batch 3): ship talents whose roll the app already has (Improved Shield Recharge, Improved Power Systems, Improved Damage Control, Backup EPS Conduits, Improved Warp Drive, pp. 223 and 224); Tactical's Prepare state (p. 305; only Calibration's reminder names it).
+15. OPEN, batch 2. Turn economy: a second major action, an extra minor action, Direct (pp. 289 and 298).
+16. DONE 2026-12-02 (Phase 2): Difficulty 0 says no roll is needed and no Momentum comes of it unless the GM allows a roll (p. 254).
+17. OPEN, batch 6. Gear: personal forcefields, a two-handed weapon used one-handed, Escalation Threat for heavy weapons (pp. 239 to 245).
+18. OPEN, batch 6. Social tools' Stress: +1 per lie, +1 per piece of evidence (pp. 280 to 283).
 
 ### Bigger pieces: decide before building
-19. Zones, positions and a map (pp. 284 and 295): already on the "not decided" list.
-20. GM challenges: gated challenges, breakthrough and setback effects, a hazard cost calculator, the environment's turn (pp. 327 to 333).
-21. Character creation: mixed heritage (p. 99), supporting characters nobody plays (pp. 144 and 145), role benefits wired into the dialogs (pp. 135 to 139), the Ship's Doctor and Expert extras (pp. 137 and 138).
-22. Starships: the Captain's Yacht and Attack Fighter (p. 235), saucer separation, landing gear, grappler, silent running, the number of small craft in use.
-23. Tables in our own words: treknobabble and medical-babble (pp. 266 and 267), the attribute and department pairs (pp. 91 and 92).
+19. Zones, positions and a map (pp. 284 and 295): the owner's call ("not decided" list).
+20. GM challenges: gated challenges, breakthrough and setback effects, a hazard cost calculator, the environment's turn (pp. 327 to 333): the owner's call.
+21. Character creation:
+    - OPEN, batch 4: mixed heritage (p. 99); the Expert's extra value in Creation in Play (p. 138; the Lifepath has the field since Phase 3).
+    - DONE 2026-12-02 (Phase 3): the Ship's Doctor's two focuses (p. 137).
+    - The owner's call: supporting characters nobody plays (pp. 144 and 145); role benefits wired into the dialogs (pp. 135 to 139).
+22. Starships: the Captain's Yacht and Attack Fighter (p. 235), saucer separation, landing gear, grappler, silent running, the number of small craft in use: the owner's call.
+23. Tables in our own words: treknobabble and medical-babble (pp. 266 and 267), the attribute and department pairs (pp. 91 and 92): the owner's call.
 
-### Rulings for the owner
-- Ship damage (pp. 311 and 348): SETTLED 2026-12-01, no conflict. A system is destroyed at half the Scale (p. 311, done); an NPC ship is defeated one breach later on that system, or past its Scale in total (p. 348): to build.
-- Untapped Potential (p. 127): RULED 2026-12-01: several ratings may sit at the lowered ceiling. To build.
-- Reprimands (pp. 174 and 175): SETTLED 2026-12-01: every die in the complication range adds one, as the app does.
-- Glancing Impact (p. 158): RULED 2026-12-01: +2 Resistance only after the pilot wins an opposed Evasive Action roll, until their next turn. To build. Confirmed 2026-12-02 by the whole book: neighbouring talents say "attempt" and "use" Evasive Action; "succeed" means winning, as in the Defiant example.
+### Rulings for the owner: all settled and built
+- Ship damage (pp. 311 and 348): no conflict. BUILT 2026-12-02 (rules.js npcShipBeaten).
+- Untapped Potential (p. 127): several ratings may sit at the lowered ceiling. BUILT 2026-12-02 (lifepath.js limits).
+- Reprimands (pp. 174 and 175): every die in the complication range adds one, as the app already did.
+- Glancing Impact (p. 158): +2 Resistance only after the pilot wins an opposed Evasive Action roll, until their next turn. BUILT 2026-12-02 (rules.js glanceOn).
 
 ## Core Rulebook coverage: Character Creation (pp. 85 to 147)
 Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.

@@ -162,7 +162,7 @@ How to keep agents cheap and safe:
    - Older features, all four wanted: the crew's ship on the player reference; call back from the phone (p. 167); Reputation on the official sheet artwork; NPC names hidden in players' logs (low priority).
    - Rules applied by hand today, all four groups to build: Stress recovery (p. 278) and Guard, Aim, Prone, Reach (pp. 286 to 289); a second major action, an extra minor action and Direct (pp. 289, 298); warp core breach rolls, Reroute Power, shield breakthrough marks (pp. 185, 308, 311); NPC special rules (Menacing, Resilient and others, pp. 350 to 352), gear (forcefields, heavy weapons' Escalation, pp. 239 to 245) and social-conflict Stress (pp. 280 to 283).
    The batches, in order (the "bigger pieces" in docs/core-coverage.md wait until she asks):
-   1. Refresh docs/core-coverage.md "Priorities": several items were done in Phases 2 to 4. Lead alone, small.
+   1. DONE 2026-12-02: docs/core-coverage.md "Priorities" refreshed. Each item is marked DONE or OPEN with its batch. Some open items are in no batch: ask the owner whether to add them. They are 7 (builder talent limits: Bold, Cautious, Augmented Ability, Personal Effects, Former Initiate), Supervisor's Crew Support, the other species abilities in 12, and the five ship talents and Tactical Prepare in 14 (would fit batch 3).
    2. Roller and phone: Reputation in place of a department (p. 169); Guard, Aim, Prone, Reach; Stress recovery; extra actions and Direct; the Threat and initiative talent reminders.
    3. Ship combat: warp core breach, Reroute Power, shield breakthroughs.
    4. Characters and builder: mixed heritage (p. 99); Abundant Personnel; Reputation on the sheet artwork; the Expert role's extra value in Creation in Play.
@@ -185,7 +185,7 @@ The owner's standard: everything built for the Core rules rests on the official 
 5. The owner's call, any time: the undecided features and the "bigger pieces" in docs/core-coverage.md.
 
 ### To do for feature completion (one list, 2026-12-01)
-**Start with docs/core-coverage.md** (the Core Rulebook check, 2026-12-01: 1,157 rules, each marked Automated, Tracked, Reminder, Reference, Missing or Differs). Its "Priorities" section is the to-do list for rules: wrong today (8 small fixes), rules met often at the table (10), bigger pieces to decide (5), and rulings for the owner (4). The items below are the ones that check didn't produce. Item 8 here is priority 12 there.
+**Start with docs/core-coverage.md** (the Core Rulebook check, 2026-12-01: 1,157 rules, each marked Automated, Tracked, Reminder, Reference, Missing or Differs). Its "Priorities" section is the to-do list for rules, refreshed 2026-12-02: each item says DONE or OPEN and its build batch, with a by-batch list on top. The items below are the ones that check didn't produce. Item 8 here is priority 12 there.
 
 Features to build (none touch the table server unless noted):
 1. **Our ship on the player reference.** Players can look up their ship's class, but not the crew's ship as the GM screen tracks it (mission profile, talents, damage). Needs a ship code exported from the GM screen, read by the reference page like the character code. About an hour. Asked for 2026-12-01.
