@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -789,6 +789,98 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("arc: a new value", [R.devChange(c, {what: "value", text: "Curiosity"}, "arc").ok, c.values], [true, ["Duty", "Curiosity"]]);
   const sup = {name: "Ensign Ro", attributes: {control: 9}, departments: {conn: 2}, focuses: ["a", "b", "c", "d", "e", "f"], special: []};
   eq("support: a milestone trains a supporting character; no more than 6 focuses", [R.devChange(c, {what: "support", sub: {what: "dept", up: "conn"}}, "milestone", null, sup).ok, sup.departments.conn, R.devChange(c, {what: "support", sub: {what: "focus", text: "g"}}, "milestone", null, sup).ok], [true, 3, false]);
+}
+// ---- batch 2: positions, Reputation, recovering Stress, extra actions, initiative reminders (Core pp. 169, 278, 286 to 289)
+{
+  eq("stance: cleaned, unknown keys dropped", R.cleanStance({prone: 1, reach: 0, aim: "3", guard: {round: 2, x: 1}, junk: 5}), {
+    prone: true,
+    aim: 3,
+    guard: {round: 2}
+  });
+  eq("stance: nothing set is empty", R.cleanStance(null), {});
+  eq(
+    "Reach: +1 to anything but a melee attack",
+    [R.reachDiff({stance: {reach: true}}, false), R.reachDiff({stance: {reach: true}}, true), R.reachDiff({}, false)],
+    [1, 0, 0]
+  );
+  const pr = {stance: {prone: true}},
+    gd = {stance: {guard: {round: 1}}};
+  eq("prone: ranged from Medium or further +1 Difficulty", R.attackStance(pr, {far: true}).diff, 1);
+  eq(
+    "prone: melee gives 2 bonus Momentum, no Difficulty",
+    [R.attackStance(pr, {melee: true, far: true}).mom, R.attackStance(pr, {melee: true}).diff],
+    [2, 0]
+  );
+  eq("prone: Close ranged gives 2 bonus Momentum", R.attackStance(pr, {far: false}).mom, 2);
+  eq(
+    "prone in cover: +1 Protection on a ranged attack",
+    [R.attackStance(pr, {far: true, cover: true}).prot, R.attackStance(pr, {melee: true, cover: true}).prot],
+    [1, 0]
+  );
+  eq("guarded: +1 Difficulty to any attack", [R.attackStance(gd, {melee: true}).diff, R.attackStance(gd, {far: true}).diff], [1, 1]);
+  eq("guarded and prone, far: +2", R.attackStance({stance: {prone: true, guard: {round: 1}}}, {far: true}).diff, 2);
+  eq(
+    "Aim: one d20 this round only; Accurate two; Inaccurate none",
+    [
+      R.aimReroll({stance: {aim: 2}}, 2, {}),
+      R.aimReroll({stance: {aim: 2}}, 3, {}),
+      R.aimReroll({stance: {aim: 2}}, 2, {qualities: "Accurate, Charge"}),
+      R.aimReroll({stance: {aim: 2}}, 2, {qualities: "Inaccurate"})
+    ],
+    [1, 0, 2, 0]
+  );
+  const me = {},
+    ally = {};
+  eq("Guard: Difficulty 0 for yourself, 1 for an ally", [R.guardDiff(me, me), R.guardDiff(me, ally)], [0, 1]);
+  eq(
+    "Guard: ends in a later round",
+    [R.guardEnds({stance: {guard: {round: 2}}}, 2), R.guardEnds({stance: {guard: {round: 2}}}, 3), R.guardEnds({}, 3)],
+    [false, true, false]
+  );
+  eq("Reputation in place of a department: target and focus rating", R.repTask({attributes: {presence: 10}, rep: 4}, "presence"), {
+    target: 14,
+    dept: 4
+  });
+  eq("Reputation: missing means 3", R.repTask({attributes: {presence: 9}}, "presence"), {target: 12, dept: 3});
+  const f = {kind: "pc", stress: 10, stressMax: 10, shut: "daring"},
+    a = {kind: "pc", stress: 4, stressMax: 10};
+  eq(
+    "recover: a Fatigued roller can't clear their own; an ally can",
+    [R.recoverOk(f, f), R.recoverOk(f, a), R.recoverOk(a, a), R.recoverOk(a, f)],
+    [false, true, true, true]
+  );
+  eq("recover: 2 Momentum each, 3 at most a task", R.RECOVER, {cost: 2, max: 3});
+  eq("recover: clears Stress and Fatigue", [R.recoverStress(f, 2), f.stress, f.shut], [2, 8, ""]);
+  eq("recover: never below 0", [R.recoverStress(a, 99), a.stress], [4, 0]);
+  eq("rest: breather 4, break 8, sleep all", [R.REST.breather, R.REST.break, R.REST.sleep >= 20], [4, 8, true]);
+  eq("second major action: 2 Momentum and +1 Difficulty", R.EXTRA_MAJOR, {cost: 2, diff: 1});
+  eq(
+    "Direct: 1 Momentum, none with Crisis Management",
+    [R.directCost({special: []}), R.directCost({special: [{name: "Crisis Management"}]})],
+    [1, 0]
+  );
+  eq(
+    "extra major action: once a round",
+    [R.extraMajorUsed({xMaj: 3}, 3), R.extraMajorUsed({xMaj: 2}, 3), R.extraMajorUsed({}, 3)],
+    [true, false, false]
+  );
+  const crew = [
+    {name: "Worf", special: [{name: "Constantly Watching"}, {name: "Quick to Action"}]},
+    {name: "Tomalak", species: "Romulan", special: []},
+    {name: "Picard", special: [{name: "Decisive Leadership"}]},
+    {name: "Riker", special: [{name: "Gut Feeling"}], defeated: true}
+  ];
+  const sp = c => c.species || "";
+  eq("moments: who acts first", R.momentLines(R.talentMoment(crew, "first", sp, 1)), [
+    "Constantly Watching (Worf): an NPC going first costs 2 more Threat.",
+    "Paranoia (Tomalak): an adversary going first costs 1 more Threat."
+  ]);
+  eq(
+    "moments: Quick to Action in round one only",
+    [R.talentMoment(crew, "keep", sp, 1).map(r => r.n), R.talentMoment(crew, "keep", sp, 2).map(r => r.n)],
+    [["Quick to Action", "Decisive Leadership"], ["Decisive Leadership"]]
+  );
+  eq("moments: a Defeated holder doesn't count", R.talentMoment(crew, "reinf", sp, 1), []);
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

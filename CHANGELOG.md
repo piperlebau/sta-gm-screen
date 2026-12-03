@@ -3,6 +3,20 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 Batch 2: roller and phone (Claude Opus 5.5)
+- Read in the book first (whole passages, whole-book search): Core pp. 169, 256, 277, 278, 286 to 289, 298; the talents' pages.
+- Positions (pp. 286 to 289), new src/positions.js: a Position button on each card (Drop prone or Stand up, Aim, Within Reach of an enemy, Guard) and chips that show them; tap a chip to end it. Kept as c.stance (rules.js cleanStance); a new scene clears them.
+  - Within Reach: +1 Difficulty to any task but a melee attack, in the roller and on the phone (rules.js reachDiff).
+  - Prone: a ranged attack from Medium range or further +1 Difficulty; melee or Close range gives 2 bonus Momentum on the hit, never saved; in cover +1 Protection (a tick in the hit dialog, set by the attack). Guarded: attacks +1 Difficulty. All in rules.js attackStance, used by the GM's Attack and the phone's (the server now sends a visible target's prone and guarded flags).
+  - Aim: the result says to re-roll one d20 (two with Accurate, none with Inaccurate, p. 241); on the phone it's a re-roll button like a talent's. Ends with the turn.
+  - Guard: Insight + Security, Difficulty 0, or 1 for an ally; the roll's result has a Guard button. Ruling: it ends when the guarded character starts or finishes a turn in a later round (as for the station effects); an ally who hasn't acted yet this round loses it at this round's turn.
+- Reputation in place of a department (p. 169): a tick in the roller and on the phone, main characters only. Ruling: with a focus, dice at or under the Reputation rating count twice, as the department would.
+- Recovering Stress (p. 278): after a success, the roll's Momentum buys Stress back, 2 each, 3 at most, for the roller or an ally; not a Fatigued roller's own. GM roller and phone (action "recover", applied by positions.js playerRecover). Rest on the card: a breather 4, a break 8, sleep all; the amount can be changed for poor or good conditions; one character or everyone here.
+- Extra actions (p. 289): a second major action (2 Momentum, +1 Difficulty) in the roller and on the phone (action "roll" with xmaj); Direct in the GM roller: the leader assists with Control + Command, 1 Momentum (0 with Crisis Management), no +1, and it uses the leader's turn, not the directed character's. Either once a round (c.xMaj). The extra minor action stays a 1 Momentum spend in the spend list.
+- Talent reminders (the owner's choice: reminders, not automated; talentfx.js TALENT_MOMENTS): Constantly Watching and Romulan Paranoia before the first turn of round one; No Hesitation at each round's start; Gut Feeling beside reinforcements and Reversal in the Threat spends; Close-Knit Crew in the next scene's note when the pool is short; Faith of the Heart in the value dialog (a tick adds 1 Momentum) and in the log for a value used from a phone. Quick to Action and Decisive Leadership: my call, a "Keep the initiative: free" button beside the paid ones (Decisive Leadership once a round); the GM still decides.
+- Tests: rules_test (positions, Reputation, recovery, extra actions, reminders); gm_test part fight; phone_test part fight (port 8847). No test was changed.
+- Prettier reformatted whole files on a first try and was merged back out (git merge-file): the repo keeps tables one entry per line on purpose. HANDOFF now says so.
+
 ## 2026-12-02 The project moves to GitHub (Claude Opus 5.5)
 - The owner made two private repos: `piperlebau/sta-gm-screen` (this repo, its history, and now the design folders design-batch2/ and design-sheets/) and `piperlebau/sta-books` (her Core Rulebook and Species Sourcebook PDFs). A new chat clones both instead of her uploading the handoff zip and the books. HANDOFF "Starting a new chat" rewritten.
 - The tag baseline-nov13 (4dbe699) couldn't be pushed: the session's proxy refuses tag pushes. HANDOFF says how to recreate it.

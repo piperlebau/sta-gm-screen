@@ -143,6 +143,35 @@ const TALENT_OTHER = [
   {n: "Close Protection", role: "guard", t: c => !!c.atk, w: () => "They protected the target after a successful attack, and this is the first attack on the target since, before their next turn", s: "1 Difficulty harder.", fx: {diff: 1}},
   {n: "Guile and Cunning", role: "foe", w: () => "Detecting them or uncovering their actions", s: "They may add 1 Threat: 1 Difficulty harder.", fx: {diff: 1, threat: 1}}
 ];
+// ---- talents and species abilities that bear on initiative and Threat (Core pp. 107, 110, 149, 150, 157 and 162). The
+// owner's choice (2026-12-02): reminders at the moment they apply, not automated. m is the moment: "first" (who acts first
+// in a conflict), "round" (a round begins), "keep" (keeping the initiative), "scene" (a scene begins), "reinf" (Threat
+// spent on reinforcements or a Reversal), "value" (a value used to gain or spend Determination). sp: a species ability.
+const TALENT_MOMENTS = [
+  {n: "Constantly Watching", m: "first", s: "an NPC going first costs 2 more Threat"},
+  {n: "Paranoia", sp: "Romulan", m: "first", s: "an adversary going first costs 1 more Threat"},
+  {n: "No Hesitation", m: "round", s: "they may add 1 Threat to act first this round"},
+  {n: "Quick to Action", m: "keep", first: true, s: "in round one, the crew keep the initiative at no cost"},
+  {n: "Decisive Leadership", m: "keep", s: "once each round, they or an ally keep the initiative at no cost"},
+  {n: "Close-Knit Crew", m: "scene", s: "if the pool holds fewer Momentum than the characters here with this talent, add 1"},
+  {n: "Gut Feeling", m: "reinf", s: "reinforcements or a Reversal cost 2 more Threat in total"},
+  {n: "Faith of the Heart", sp: "Human", m: "value", s: "they may also put 1 Momentum into the group pool"}
+];
+// who among chars holds a moment's talents: [{n, s, who: [names]}]. spOf(c) gives a character's species (sheetview.js).
+// round: the scene's round, for Quick to Action (round one only).
+function talentMoment(chars, m, spOf, round) {
+  return TALENT_MOMENTS.filter(e => e.m === m && !(e.first && round > 1))
+    .map(e => ({
+      n: e.n,
+      s: e.s,
+      who: list(chars)
+        .filter(c => c && !c.defeated && (hasTalent(c, e.n) || (e.sp && spOf && spOf(c) === e.sp)))
+        .map(c => c.name)
+    }))
+    .filter(e => e.who.length);
+}
+// one line per talent: "Constantly Watching (Worf): an NPC going first costs 2 more Threat."
+const momentLines = rows => rows.map(r => r.n + " (" + r.who.join(", ") + "): " + r.s + ".");
 const ROLE_WORD = {assist: "assisting", ally: "", target: "the target", guard: "", foe: ""};
 const talKey = s =>
   String(s || "")

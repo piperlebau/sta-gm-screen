@@ -786,6 +786,88 @@ const isDying = c =>
   c.kind !== "ship" &&
   !(c.kind === "support" && !c.stressMax) &&
   list(c.injuries).some(j => j.type === "Deadly");
+// ---- positions in a fight (pp. 286 to 289), kept on the character as c.stance:
+// prone (until they stand), reach (within Reach of an enemy: the GM sets it), aim (the round they took Aim, for an Attack
+// that turn), guard ({round}: attacks against them +1 Difficulty until the start of their next turn)
+function cleanStance(x) {
+  const o = x && typeof x === "object" ? x : {},
+    r = v => Math.max(0, parseInt(v, 10) || 0),
+    out = {};
+  if (o.prone) out.prone = true;
+  if (o.reach) out.reach = true;
+  if (r(o.aim)) out.aim = r(o.aim);
+  if (o.guard && typeof o.guard === "object") out.guard = {round: r(o.guard.round)};
+  return out;
+}
+const stanceOf = c => (c && c.stance && typeof c.stance === "object" ? c.stance : {});
+// Within Reach of an enemy: +1 Difficulty to any task that isn't a melee attack (p. 286)
+const reachDiff = (c, melee) => (stanceOf(c).reach && !melee ? 1 : 0);
+// what the target's position does to an attack (pp. 288 and 289). o: melee; far (a ranged attack from Medium range or
+// further); cover (a ranged attack made opposed because the target is in cover, p. 287).
+// Prone: ranged from Medium or further +1 Difficulty; melee or Close ranged 2 bonus Momentum (can't be saved); in cover
+// +1 Protection. Guarded: +1 Difficulty.
+function attackStance(T, o) {
+  const t = stanceOf(T),
+    melee = !!(o && o.melee),
+    far = !melee && !!(o && o.far),
+    out = {diff: 0, mom: 0, prot: 0, why: []};
+  if (t.guard) {
+    out.diff++;
+    out.why.push("guarded: +1 Difficulty");
+  }
+  if (t.prone) {
+    if (far) {
+      out.diff++;
+      out.why.push("prone, from Medium range or further: +1 Difficulty");
+    } else {
+      out.mom += 2;
+      out.why.push("prone, " + (melee ? "in melee" : "at Close range") + ": 2 bonus Momentum");
+    }
+    if (!melee && o && o.cover) {
+      out.prot++;
+      out.why.push("prone in cover: +1 Protection");
+    }
+  }
+  return out;
+}
+// Aim (p. 288): re-roll one d20 on an Attack this turn; Accurate makes it two, Inaccurate none (p. 241)
+function aimReroll(c, round, weapon) {
+  if (!round || stanceOf(c).aim !== round) return 0;
+  const q = wQual(weapon || {});
+  return hasQ(q, "Inaccurate") ? 0 : hasQ(q, "Accurate") ? 2 : 1;
+}
+// Guard (p. 289): Insight + Security, Difficulty 0, or 1 to protect an ally within Reach; it lasts until the start of the
+// guarded character's next turn. Ruling, as for the station effects: the app ends it when they start or finish a turn in
+// a later round.
+const guardDiff = (self, other) => (self && other && self !== other ? 1 : 0);
+const guardEnds = (c, round) => !!stanceOf(c).guard && round > stanceOf(c).guard.round;
+
+// ---- Reputation in place of a department (p. 169): with someone who knows the character only by reputation, and never
+// when disguised. Ruling: the Reputation rating then stands in for the department everywhere in the task, so with a focus,
+// dice at or under it count twice.
+const repTask = (c, attr) => ({target: (((c && c.attributes) || {})[attr] || 0) + repOf(c), dept: repOf(c)});
+
+// ---- Recovering Stress (p. 278). After a successful task, 2 Momentum per Stress, at most 3 per task, from the roller or
+// an ally who can hear; a Fatigued character can't clear their own this way (an ally can). Rest outside conflict: a
+// breather 4, a break 8, sleep all of it; the GM may give less in poor conditions, more in good ones.
+const RECOVER = {cost: 2, max: 3};
+const recoverOk = (roller, who) => !!who && (who !== roller || !isFatigued(roller));
+const REST = {breather: 4, break: 8, sleep: 99};
+function recoverStress(c, n) {
+  const was = c.stress || 0;
+  c.stress = clamp(was - Math.max(0, n || 0), 0, c.stressMax || 0);
+  if (!isFatigued(c)) c.shut = "";
+  return was - c.stress;
+}
+
+// ---- Extra actions (pp. 289 and 298): a second major action costs 2 Momentum (an NPC's, 2 Threat) and its task is +1
+// Difficulty; being Directed gives one without the +1. Nobody takes more than two major actions in a round, so either
+// can happen once a round (c.xMaj holds the round). Direct: one leader per side, 1 Momentum (none with Crisis
+// Management), and the leader assists with Control + Command. An extra minor action is 1 Momentum, Immediate (p. 288).
+const EXTRA_MAJOR = {cost: 2, diff: 1};
+const directCost = leader => (hasTalent(leader, "Crisis Management") ? 0 : 1);
+const extraMajorUsed = (c, round) => !!c && !!round && c.xMaj === round;
+
 // opposed attack lost (pp. 256 and 290): the defender gains 1 Momentum per success short, and may spend 2 to Counterattack
 const oppGain = (diff, total) => Math.max(0, (+diff || 0) - (+total || 0));
 // the GM's starting Threat for an adventure: 2 per player character present (p. 264)

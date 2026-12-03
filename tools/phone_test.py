@@ -541,11 +541,50 @@ async def talents(b):
         await ph.evaluate("document.querySelector('#dlg').close()")
         check("no page errors (phone talents)", not errs, errs[:2])
 
+async def fight(b):
+    """Batch 2 on the phone (Core pp. 169, 278, 286 to 289): positions shown, Reach and a second major action in the roller,
+    Reputation in place of a department, a prone target's Difficulty, and Stress recovered with the roll's Momentum."""
+    with Server(8847 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm = await (await b.new_context(viewport={"width": 1280, "height": 670})).new_page(); gm.set_default_timeout(8000)
+        errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
+        await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
+        if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
+        await gm.evaluate(PC, {"rep": 5, "stress": 4, "stressMax": 9, "stance": {"reach": True}})
+        await gm.evaluate(PC, {"id": "pc2", "name": "Vrex", "stress": 3})
+        await gm.evaluate(NPC, ["Klingon Warrior", "kw"])
+        await gm.evaluate("const k = charById('kw'); k.stance = {prone: true}; state.momentum = 0; state.threat = 0; save()"); await settle(600)
+        ph = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); ph.set_default_timeout(8000)
+        ph.on("pageerror", lambda e: errs.append("PL " + str(e)))
+        await ph.goto("http://" + srv.ip + ":" + srv.port + "/"); await ph.wait_for_timeout(1000); await ph.click('[data-me="pc1"]'); await settle(500)
+        check("phone: Within Reach of an enemy is shown with what it does", "Within Reach of an enemy: +1 Difficulty" in await ph.evaluate("document.body.innerText"))
+        await ph.click('#rollBtn'); await ph.click('[data-pickfor="rAttr"] [data-pk="reason"]'); await ph.click('[data-pickfor="rDept"] [data-pk="science"]')
+        check("phone: Reach adds 1 to a task", await ph.evaluate("setup().diff") == 2 and "Within Reach of an enemy: +1" in await ph.inner_text("#rCost"))
+        await ph.evaluate("$('#rRep').checked = true; rollInfo()"); await ph.click('[data-pickfor="rAttr"] [data-pk="presence"]')
+        check("phone: Reputation 5 in place of the department", await ph.evaluate("setup().target") == 13 and await ph.evaluate("setup().dept") == 5)
+        await ph.evaluate("$('#rRep').checked = false; $('#rXMaj').checked = true; rollInfo()")
+        check("phone: a second major action is +1 and 2 Momentum", await ph.evaluate("[setup().diff, setup().cost].join()") == "3,2")
+        await ph.evaluate("$('#rDiff').value = 0; rollInfo()")
+        await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", "1 1 2"); await ph.dispatch_event("#rDice", "input"); await ph.click("#rGo"); await settle(800)
+        check("phone: the GM screen records the second major action", await gm.evaluate("charById('pc1').xMaj") == 1 and await gm.evaluate("state.threat") == 2)
+        check("phone: Recover Stress offered after a success", await ph.locator("#pRecW").count() == 1)
+        await ph.select_option("#pRecW", "pc2"); await ph.click('#rResult [data-r="recover"]'); await settle(800)
+        check("phone: Vrex recovers 1 Stress on the GM screen", await gm.evaluate("charById('pc2').stress") == 2 and await gm.evaluate("state.log.some(l => /Vrex recovers 1 Stress/.test(l.text))"))
+        await ph.evaluate("document.querySelector('#dlg').close()")
+        await ph.evaluate("atkDlg()")
+        await ph.select_option("#pT", "kw")
+        w = await ph.evaluate("[...$('#pW').options].findIndex(o => /phaser/i.test(o.textContent))")
+        await ph.select_option("#pW", str(w)); await ph.dispatch_event("#pW", "input")
+        await ph.evaluate("$('#pO').checked = false; $('#dlgBody').oninput({target: $('#pO')})")
+        sm = await ph.inner_text("#pSum")
+        check("phone: a prone target from far off is Difficulty 3, and Reach is named", "Difficulty 3" in sm and "prone" in sm and "Reach" in sm, sm)
+        await ph.evaluate("document.querySelector('#dlg').close()")
+        check("no page errors (phone fight)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

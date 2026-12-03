@@ -24,6 +24,7 @@ function normalize(s) {
     x.traits = x.traits || [];
     x.tracks = x.tracks || [];
     x.notes = x.notes || "";
+    x.decisive = Math.max(0, parseInt(x.decisive, 10) || 0); // the round Decisive Leadership was used (play.js freeKeep)
   });
   s.notes = s.notes || "";
   s.log = Array.isArray(s.log) ? s.log.slice(-40) : [];
@@ -50,6 +51,11 @@ function normalize(s) {
       c.arcs = Math.max(0, +c.arcs || 0);
       if (!c.msUp || typeof c.msUp !== "object") c.msUp = {attr: {}, dept: {}};
       if (c.cb && typeof c.cb !== "object") c.cb = null;
+    }
+    // positions in a fight (rules.js cleanStance) and the round of an extra major action (rules.js extraMajorUsed)
+    if (c.kind !== "ship") {
+      c.stance = cleanStance(c.stance);
+      c.xMaj = Math.max(0, parseInt(c.xMaj, 10) || 0);
     }
     // hidden from players (roster.js hideable): only NPCs and NPC ships; a save without the flag stays visible
     c.hidden = !!c.hidden && c.kind !== "pc" && c.kind !== "support" && !(c.kind === "ship" && c.side !== "gm");

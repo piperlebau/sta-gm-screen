@@ -73,7 +73,14 @@ function applyAction(a) {
       c.det = Math.max(0, c.det - 1);
       addLog(c.name + " spent 1 Determination" + (a.poValue ? " on \u201c" + String(a.poValue).slice(0, 160) + "\u201d" : "") + ": one die is set to 1 (Perfect opportunity).", c.sceneId);
     }
-  } else if (a.t === "bank") state.momentum = Math.min(6, state.momentum + n(a.n));
+    // a second major action from the phone (Core p. 289): once a round
+    if (a.xmaj && c) {
+      c.xMaj = charRound(c);
+      addLog(c.name + " takes a second major action this turn: 2 Momentum, +1 Difficulty.", c.sceneId);
+    }
+  } else if (a.t === "recover")
+    playerRecover(a, c); // Stress recovered with a roll's Momentum (positions.js)
+  else if (a.t === "bank") state.momentum = Math.min(6, state.momentum + n(a.n));
   else if (a.t === "define") playerDefine(a, c);
   else if (a.t === "valuse") playerValue(a, c);
   else if (a.t === "comp") {

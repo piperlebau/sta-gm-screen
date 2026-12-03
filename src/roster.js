@@ -111,7 +111,7 @@ function cardHtml(c) {
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
     ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
-    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}
+    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
       // Defeated: Revive leads and the actions it can't take are gone, not greyed out (DESIGN.md rule 6)
@@ -120,7 +120,7 @@ function cardHtml(c) {
         : html`${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Ask to roll</button>` : ""}
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button>`
     }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : ""}</button>`)}
-    <button class="btn" data-c="hit">Take a hit</button>
+    <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
     ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn" data-c="open">Sheet</button>${veilBtn(c, c.hidden)}</div></div>`;
 }
@@ -258,6 +258,8 @@ $("#roster").addEventListener("click", ev => {
     if (a === "shrug-toxin") return toxinDlg(c);
     if (a === "shrug-emotion") return void shrugApply(c, "emotion");
     if (a === "roll") return openRoll(c);
+    if (a === "pos") return posDlg(c);
+    if (a === "rest") return restDlg(c);
     if (a === "move") return moveDlg(c);
     if (a === "here") {
       c.sceneId = cur().id;
@@ -280,6 +282,7 @@ $("#roster").addEventListener("click", ev => {
       c.injuries = c.injuries.map(j => (j.type === "Stun" ? Object.assign({}, j, {fade: 1}) : j));
     } else if (a.startsWith("inj")) c.injuries.splice(+a.slice(3), 1);
     else if (a.startsWith("drop")) c.dropped = list(c.dropped).filter((w, i) => i !== +a.slice(4));
+    else if (a.startsWith("st-")) stanceClear(c, a.slice(3));
     save();
     renderRoster();
     // keep the keyboard where it was: the same button on the redrawn card, else the character's name
@@ -342,7 +345,9 @@ const protWords = c => {
 };
 const protOf = (c, stun) => (c.protection || 0) + (isCrew(c) ? speciesProtection(speciesName(c), stun) + talentProtection(c, stun) : 0);
 const hitStun = () => !$("#hType") || $("#hType").value !== "Deadly";
-const hitSev = c => Math.max(1, num("hSev", 3) - (pierced() ? 0 : protOf(c, hitStun())));
+// prone in cover: +1 Protection (Core p. 288), ticked by the attack or by the GM
+const coverProt = () => ($("#hCover") && $("#hCover").checked ? 1 : 0);
+const hitSev = c => Math.max(1, num("hSev", 3) - (pierced() ? 0 : protOf(c, hitStun()) + coverProt()));
 function hitDlg(c) {
   hitReq.from = "";
   dlg.hitChar = c;
@@ -351,7 +356,7 @@ function hitDlg(c) {
     html`${field("hSev", "Severity of the attack or hazard", 3, 1, 9)}<label for="hType">Injury type</label><select id="hType">
       <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
       <input id="hName" type="text" placeholder="Disruptor burn">
-      ${protOf(c, true) || protOf(c, false) ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}
+      ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}
       <p id="hOut" class="out"></p><div id="hOpts" class="trkBtns"></div><p class="cite">Rules: Core pp. 277 and 290 to 292.</p>`,
     null,
     null,
@@ -380,7 +385,11 @@ function hitDlg(c) {
       $("#hOut").textContent =
         "Severity " +
         sev +
-        (protOf(c, hitStun()) ? (pierced() ? ", Piercing ignores Protection" : " after Protection " + protOf(c, hitStun())) : "") +
+        (protOf(c, hitStun()) + coverProt()
+          ? pierced()
+            ? ", Piercing ignores Protection"
+            : " after Protection " + (protOf(c, hitStun()) + coverProt())
+          : "") +
         "." +
         note;
       // Help adds the steps; the choices stay
@@ -1022,6 +1031,16 @@ onDlg("endx", b => {
   if (dev) devStart(chalCopy);
   else endSessionDlg();
 });
+// Close-Knit Crew (Core p. 149) as a scene begins: a reminder when the pool holds fewer Momentum than the holders present
+function closeKnit(sc) {
+  const r = talentMoment(
+    state.chars.filter(x => x.sceneId === sc.id && isCrew(x)),
+    "scene",
+    speciesName,
+    1
+  )[0];
+  return r && state.momentum < r.who.length ? " " + momentLines([r])[0] : "";
+}
 function endScene(newName, into) {
   const sc = cur(),
     had = state.momentum,
@@ -1043,6 +1062,7 @@ function endScene(newName, into) {
       c.conds = list(c.conds).filter(k => !["mod", "pattern", "weak", "tractor", "evasive", "dfire"].includes(k));
       c.evaLast = null;
     }
+    if (!isShip(c)) c.stance = {}; // positions belong to the scene: prone, Reach, Aim and Guard end with it
     if (isDying(c)) addLog(c.name + " was Dying when the scene ended (Core p. 292).", sc.id);
   }
   sc.round = 1;
@@ -1059,11 +1079,16 @@ function endScene(newName, into) {
     if (!into) state.scenes.push(ns);
     ns.prep = false;
     for (const c of here) if (isCrew(c) || (isShip(c) && c.side !== "gm")) c.sceneId = ns.id;
-    ns.note = (into ? "The prepared scene has started. " : "New scene. ") + "The crew came over from " + sceneLabel(sc, state.scenes.indexOf(sc)) + ", which stays as you left it.";
+    ns.note =
+      (into ? "The prepared scene has started. " : "New scene. ") +
+      "The crew came over from " +
+      sceneLabel(sc, state.scenes.indexOf(sc)) +
+      ", which stays as you left it." +
+      closeKnit(ns);
     pools();
     return switchScene(state.scenes.indexOf(ns));
   }
-  sc.note = "Next scene: " + what + ". Remove traits that no longer apply.";
+  sc.note = "Next scene: " + what + ". Remove traits that no longer apply." + closeKnit(sc);
   save();
   pools();
   renderRoster();

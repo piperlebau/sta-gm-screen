@@ -36,7 +36,7 @@ function openRoll(c) {
       <span>${pickGrid("rDept", DEPT, "Department")}</span></div><div class="two"><span>${field("rTarget", "Target number", 10, 1, 20)}</span>
       <span>${field("rDeptV", "Department rating", 2, 0, 5)}</span></div>
       ${chk("rFocus", "A focus applies (dice at or under the department rating count double)", false)}
-      <p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p><div class="two"><span>${numStep("rDiff", "Difficulty", 1, 0, 9)}</span>
+      <p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p><div id="rRepW" hidden>${chk("rRep", "Reputation instead of a department", false)}<p class="hint" id="rRepH"></p></div><div class="two"><span>${numStep("rDiff", "Difficulty", 1, 0, 9)}</span>
       <span>${numStep("rBuy", "Extra dice bought", 0, 0, 3)}</span></div><p class="hint" id="rGroup" hidden></p>${
         cur().traits.length
           ? html`<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number.</p>${cur().traits.map(
@@ -45,7 +45,12 @@ function openRoll(c) {
             )}</div>`
           : ""
       }<div id="rTal" hidden></div><div id="rCrewOnly">${chk("rUseM", "Pay for bought dice with Momentum first, then add Threat", true)}</div>
-      <details id="rMore"${ships.length ? " open" : ""}><summary>More options: Determination, talents, assists, complication range</summary>
+      <details id="rMore"${ships.length ? " open" : ""}><summary>More options: Determination, talents, assists, extra actions, complication range</summary>
+      <div id="rXW">${chk("rXMaj", "A second major action this turn", false)}${
+        others.length > 1
+          ? html`<label for="rDir">Directed by</label><select id="rDir"><option value="">Nobody</option>${others.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>`
+          : ""
+      }<p class="hint" id="rXH"></p></div>
       <div class="two"><span>${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>
       ${numStep("rRange", "Complication range", 1, 1, 5)}</span></div><div id="rCrewOnly2">
       ${chk("rPO", "Spend 1 Determination: one die is set to 1", false)}</div>
@@ -81,6 +86,12 @@ function openRoll(c) {
   rollFill();
   rollInput();
 }
+// Reputation in place of a department (Core p. 169), and the leader who Directs this roll (p. 289)
+const repOn = () => !!($("#rRep") && $("#rRep").checked && !$("#rRepW").hidden);
+const rollDirector = () => {
+  const d = $("#rDir") ? charById($("#rDir").value) : null;
+  return d && d !== rollWho() ? d : null;
+};
 function rollFill() {
   const c = rollWho();
   $("#rPick").hidden = !c || isShip(c);
@@ -92,6 +103,14 @@ function rollFill() {
     $("#rAD").value = sh.departments[$("#rSDept").value] || 0;
     $("#rAF").checked = true;
   }
+  // Direct (Core p. 289): the leader assists with Control + Command
+  const dir = rollDirector();
+  if (dir && $("#rAsst") && roll.dirId !== dir.id) {
+    $("#rAsst").value = dir.id;
+    $("#rAsA").value = "control";
+    $("#rAsD").value = "command";
+  } else if (!dir && roll.dirId && $("#rAsst") && $("#rAsst").value === roll.dirId) $("#rAsst").value = "";
+  roll.dirId = dir ? dir.id : "";
   // a character assisting: their own attribute and department (the leader's to start with), their own focus (Core p. 255)
   let as = $("#rAsst") ? charById($("#rAsst").value) : null;
   if (as && as === c) {
@@ -147,7 +166,17 @@ function rollFill() {
       d = $("#rDept").value;
     $("#rTarget").value = a && d ? (c.attributes[a] || 0) + (c.departments[d] || 0) : "";
     $("#rDeptV").value = d ? c.departments[d] || 0 : "";
+    // Reputation in place of the department (Core p. 169): main characters only
+    if (repOn()) {
+      const t = repTask(c, a);
+      $("#rTarget").value = a ? t.target : "";
+      $("#rDeptV").value = t.dept;
+    }
   }
+  $("#rRepW").hidden = !(c && c.kind === "pc");
+  if ($("#rRepW").hidden) $("#rRep").checked = false;
+  $("#rRepH").textContent =
+    c && c.kind === "pc" ? "Reputation " + repOf(c) + ": with someone who knows " + c.name + " only by reputation, never in disguise." : "";
   const fl = c && !isShip(c) ? list(c.focuses) : [],
     fp = roll.focusPick && fl.includes(roll.focusPick) ? roll.focusPick : "";
   $("#rFocusList").textContent = fl.length
@@ -204,7 +233,7 @@ function talCtx(side, base, buy, buyT, buyM) {
   return {
     crew: side === "crew",
     attr: $("#rAttr").value,
-    dept: $("#rDept").value,
+    dept: repOn() ? "" : $("#rDept").value,
     focus: $("#rFocus").checked,
     focusName: "", // the GM's dialog only knows a focus applies, not which (an attack's pick is a guess)
     diff: base,
@@ -240,6 +269,13 @@ function talOthers(who, side) {
     });
   return out;
 }
+// a second major action or a Direct for this roll (Core p. 289): once a round, never both
+function rollExtra(who) {
+  const used = !!who && !isShip(who) && extraMajorUsed(who, cur().round),
+    dir = used ? null : rollDirector(),
+    second = !used && !dir && !!($("#rXMaj") && $("#rXMaj").checked);
+  return {used, dir, second, cost: second ? EXTRA_MAJOR.cost : dir ? directCost(dir) : 0};
+}
 function rollSetup() {
   const who = rollWho(),
     fat = fatigueTask(who, $("#rAttr").value, 0),
@@ -247,7 +283,13 @@ function rollSetup() {
     buy0 = num("rBuy", 0),
     db0 = diceBuy(num("rFree", 0), buy0),
     useM0 = side === "crew" && $("#rUseM").checked ? Math.min(state.momentum, db0.cost) : 0,
-    base = Math.max(0, num("rDiff", 1) + traitMod()) + (fat.on ? 1 : 0); // Fatigued: +1 Difficulty (Core p. 278)
+    xm = rollExtra(who),
+    // Fatigued +1 (Core p. 278); within Reach of an enemy +1 unless it's a melee attack (p. 286); a second major action +1 (p. 289)
+    base =
+      Math.max(0, num("rDiff", 1) + traitMod()) +
+      (fat.on ? 1 : 0) +
+      reachDiff(who, !!(roll.attack && roll.attack.melee)) +
+      (xm.second ? EXTRA_MAJOR.diff : 0);
   roll.tal = roll.tal || {};
   if ($("#rTal")) talentRead(roll.tal);
   // talents can add free dice, remove one, change the Difficulty and complication range, and cost Momentum or Threat
@@ -258,7 +300,7 @@ function rollSetup() {
     // one assistant is free; each one after it costs 1 Momentum or adds 1 Threat (Core p. 255). A ship's assist doesn't
     // count: a ship action is helped by the ship and up to one character (p. 178)
     xa = extraAssists(!!($("#rShip") && $("#rShip").value), num("rAT", 0), num("rAT2", 0)),
-    cost = db.cost + tm.cost + xa,
+    cost = db.cost + tm.cost + xa + xm.cost,
     useM = side === "crew" && $("#rUseM").checked ? Math.min(state.momentum, cost) : 0,
     dept0 = clamp(num("rDeptV", 0), 0, 5),
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : dept0, // Collaboration: the ally's department rating
@@ -268,6 +310,7 @@ function rollSetup() {
     buy: db.buy,
     cost,
     xa,
+    xm,
     side,
     useM,
     addT: (side === "crew" ? cost - useM : 0) + tm.threat, // Threat a talent adds always goes into the pool
@@ -305,10 +348,10 @@ function rollInput(ev) {
     $("#rAT").value = 0;
     $("#rAD").value = 0;
   }
-  if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept", "rAsst", "rAsA", "rAsD"].includes(id)) rollFill();
+  if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept", "rAsst", "rAsA", "rAsD", "rDir", "rRep"].includes(id)) rollFill();
   const s = rollSetup(),
     c = rollWho(),
-    need = c && !isShip(c) && (!$("#rAttr").value || !$("#rDept").value),
+    need = c && !isShip(c) && (!$("#rAttr").value || (!$("#rDept").value && !repOn())),
     gn = groupNote(c);
   talentSync(need ? [] : s.rows, roll.tal);
   pickSync("rWho");
@@ -336,7 +379,7 @@ function rollInput(ev) {
     return;
   }
   // Creation in Play (Core p. 143): an open department is set the first time a task uses it, not rolled as 0
-  const dk = $("#rDept").value;
+  const dk = repOn() ? "" : $("#rDept").value;
   if (c && c.open && (c.open.depts || []).length && dk && !(c.departments || {})[dk]) {
     $("#rGo").disabled = true;
     $("#rTgt").textContent = "–";
@@ -361,7 +404,33 @@ function rollInput(ev) {
     $("#rCost").textContent = sb.text;
     return;
   }
-  const after = [s.tmod ? "traits" : "", s.fat.on ? "Fatigued +1" : "", s.diff !== s.base ? "talents" : ""].filter(Boolean).join(" and ");
+  const rch = reachDiff(c, !!(roll.attack && roll.attack.melee)),
+    after = [
+      s.tmod ? "traits" : "",
+      s.fat.on ? "Fatigued +1" : "",
+      rch ? "Reach +1" : "",
+      s.xm.second ? "second major action +1" : "",
+      s.diff !== s.base ? "talents" : ""
+    ]
+      .filter(Boolean)
+      .join(" and ");
+  // extra actions (Core p. 289): once a round; a Direct gives a major action without the +1
+  if ($("#rXMaj")) {
+    $("#rXMaj").disabled = s.xm.used || !!s.xm.dir;
+    if ($("#rXMaj").disabled) $("#rXMaj").checked = false;
+  }
+  if ($("#rDir")) $("#rDir").disabled = s.xm.used;
+  $("#rXH").textContent = s.xm.used
+    ? c.name + " has had a second major action this round: two is the most."
+    : s.xm.dir
+      ? s.xm.dir.name +
+        " Directs: " +
+        (s.xm.cost ? "1 Momentum" : "no cost (Crisis Management)") +
+        ", and assists with Control + Command. No +1 Difficulty."
+      : s.xm.second
+        ? "2 Momentum, and +1 Difficulty."
+        : "";
+  $("#rXW").hidden = !c || isShip(c);
   let t =
     (after ? "Difficulty " + s.diff + " after " + after + ". " : "") +
     (s.fat.needPick ? c.name + " is Fatigued: choose the attribute that shuts down on their card. " : "") +
@@ -372,10 +441,18 @@ function rollInput(ev) {
       (s.side === "gm"
         ? "Costs " + s.cost + " Threat" + (state.threat < s.cost ? " (you only have " + state.threat + ")." : ".")
         : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".")) +
-      (s.xa ? " That includes 1 for the second assistant: only the first is free (Core p. 255)." : "");
+      (s.xa ? " That includes 1 for the second assistant: only the first is free (Core p. 255)." : "") +
+      (s.xm.cost ? " That includes " + s.xm.cost + " for " + (s.xm.dir ? "Direct." : "the second major action.") : "");
   // in a fight, assisting takes the assistant's turn (Core p. 291)
   const asw = $("#rAsst") && charById($("#rAsst").value);
-  if (asw && !isShip(asw)) t += " In a fight, assisting uses up " + asw.name + "'s turn this round (Core p. 291)" + (asw.acted ? "; they have already acted." : ".");
+  if (asw && !isShip(asw))
+    t +=
+      s.xm.dir === asw
+        ? " Directing is " + asw.name + "'s major action this turn (Core p. 289)" + (asw.acted ? "; they have already acted." : ".")
+        : " In a fight, assisting uses up " +
+          asw.name +
+          "'s turn this round (Core p. 291)" +
+          (asw.acted ? "; they have already acted." : ".");
   // free dice use up the extra-dice slots, so the stepper stops where a task reaches 5d20
   const mb = diceBuy(num("rFree", 0), 0).maxBuy;
   $("#rBuy").max = String(mb);
@@ -403,7 +480,8 @@ function rollInput(ev) {
         cost: s.cost,
         crew: s.side === "crew",
         target: s.target,
-        tlabel: cw && !isShip(cw) && $("#rAttr").value ? cap($("#rAttr").value) + " + " + cap($("#rDept").value) : "",
+        tlabel:
+          cw && !isShip(cw) && $("#rAttr").value ? cap($("#rAttr").value) + " + " + (repOn() ? "Reputation" : cap($("#rDept").value)) : "",
         dept: s.sdept,
         focus: s.focus,
         diff: s.diff,
@@ -465,7 +543,8 @@ function rollShow() {
   {
     const who = rollWho(),
       name = who ? who.name : s.side === "gm" ? "NPC" : "Crew member",
-      aname = $("#rAttr") && !$("#rPick").hidden ? cap($("#rAttr").value) + " + " + cap($("#rDept").value) + ", " : "";
+      aname =
+        $("#rAttr") && !$("#rPick").hidden ? cap($("#rAttr").value) + " + " + (repOn() ? "Reputation" : cap($("#rDept").value)) + ", " : "";
     roll.logText =
       name +
       " rolled " +
@@ -482,7 +561,9 @@ function rollShow() {
       (ok ? "success" + (mom ? ", " + mom + " Momentum" : "") : "failure") +
       (comps ? ", " + comps + (comps === 1 ? " complication" : " complications") : "") +
       "." +
-      (s.tm && s.tm.used.length ? " Talents used: " + s.tm.used.join(", ") + "." : "");
+      (s.tm && s.tm.used.length ? " Talents used: " + s.tm.used.join(", ") + "." : "") +
+      (s.xm && s.xm.second ? " A second major action." : s.xm && s.xm.dir ? " Directed by " + s.xm.dir.name + "." : "") +
+      (repOn() ? " Reputation in place of a department." : "");
   }
   const die = (v, i, sc, isA) =>
     html`<button type="button" class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${comp(v) ? " comp" : ""}${roll.picked.includes(i) ? " pick" : ""}" data-r="pick" data-i="${i}"${isA ? " disabled" : ""} aria-label="${isA ? "Assist die " : "Die "}${raw(v)}, ${raw(sc)}${sc === 1 ? " success" : " successes"}${comp(v) ? ", complication" : ""}">
@@ -506,6 +587,8 @@ function rollShow() {
   if (!ok)
     h +=
       '<p class="sub">If failing would stall the story, you can allow success at cost: it works, with one extra complication and no Momentum.</p>';
+  // positions.js: the Guard it was for, Aim before an attack, Stress recovered with this roll's Momentum
+  h += html`${guardBox(ok)}${aimNote()}${recoverBox(ok, mom)}`;
   h += '<div class="trkBtns">';
   // an NPC's attack puts its leftover Momentum into Threat from the hit box itself (attack.js), so it can't be lost or paid twice
   if (mom && !roll.ship && !(roll.attack && s.side === "gm"))
@@ -611,7 +694,17 @@ onDlg("r", b => {
         c.det = Math.max(0, c.det - 1);
       }
       roll.applied = true;
-      const A = roll.attack && state.chars.find(x => x.id === roll.attack.attackerId);
+      if (c && !isShip(c)) {
+        stanceTurn(c, false); // a turn in a later round: their Guard has ended (positions.js)
+        if (s.xm.second || s.xm.dir) c.xMaj = cur().round;
+        // Direct is the leader's major action, so it is their turn (Core p. 289)
+        if (s.xm.dir && !s.xm.dir.acted) {
+          if (isCrew(s.xm.dir)) crewActed(s.xm.dir);
+          else s.xm.dir.acted = true;
+          turnDone(s.xm.dir);
+        }
+      }
+      const A = roll.attack && !s.xm.dir && state.chars.find(x => x.id === roll.attack.attackerId);
       if (A && !isShip(A) && !A.acted) {
         if (isCrew(A)) crewActed(A);
         else A.acted = true;

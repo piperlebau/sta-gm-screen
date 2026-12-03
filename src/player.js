@@ -202,8 +202,20 @@ function condHtml(c) {
     isFatigued(c)
       ? html`<div class="pRow"><span>${shut ? cap(shut) + " is shut down while you are Fatigued." : "Choose the attribute that shuts down while you are Fatigued."}</span><button type="button" class="btn go" data-pa="shut">${shut ? "Change" : "Choose"}</button></div>`
       : ""
-  }`;
+  }${stanceHtml(c)}`;
 }
+// positions the GM has marked (Core pp. 286 to 289), in plain words with what they do
+function stanceHtml(c) {
+  const s = stanceOf(c),
+    out = [
+      s.prone ? "Prone: ranged attacks on you from Medium range or further are +1 Difficulty; up close they gain 2 Momentum." : "",
+      s.reach ? "Within Reach of an enemy: +1 Difficulty to anything but a melee attack." : "",
+      s.aim && s.aim === pRound() ? "Aimed: re-roll one d20 on an attack this turn." : "",
+      s.guard ? "Guarded: attacks on you are +1 Difficulty until your next turn." : ""
+    ].filter(Boolean);
+  return html`${out.map(t => html`<p class="sub">${t}</p>`)}`;
+}
+const pRound = () => (pub && pub.scene && pub.scene.round) || 1;
 // attributes beside departments, like the paper sheet; a department left open shows a dash and is set in place (Core p. 143)
 function adHtml(c) {
   const od = c.open && (c.open.depts || []).length,
@@ -566,12 +578,20 @@ function openRoll(call, atk) {
   openDlg(
     atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : "Roll for " + c.name,
     html`${raw(head)}<div id="rGuide" hidden></div><div id="rForm"><div class="two pickPair"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
-      <span>${pickGrid("rDept", DEPT, "Department")}</span></div>${raw(fsel || chk("rFocus", "A focus applies", false))}<div class="two"><span>
+      <span>${pickGrid("rDept", DEPT, "Department")}</span></div>${raw(fsel || chk("rFocus", "A focus applies", false))}${
+        c.kind === "pc" && !(call && (call.opp || call.shot)) && !atk
+          ? html`${raw(chk("rRep", "Reputation " + repOf(c) + " instead of a department", false))}<p class="sub" style="margin:4px 0 0">Only with someone who knows you by reputation alone, and never in disguise.</p>`
+          : ""
+      }<div class="two"><span>
       ${numStep("rDiff", "Difficulty (ask the GM)", 1, 0, 9)}</span><span>${numStep("rBuy", "Extra dice bought", 0, 0, 3)}</span></div>
       ${chk("rUseM", "Pay with Momentum first, then add Threat", true)}<div id="rTal" hidden></div><details id="rMore">
       <summary>More options: Determination, talents, complication range</summary><div class="two"><span>
       ${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>${numStep("rRange", "Complication range", 1, 1, 5)}</span></div>
-      ${chk("rPO", "Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0))}</details>
+      ${chk("rPO", "Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0))}${
+        call && call.opp
+          ? ""
+          : chk("rXMaj", "A second major action this turn: 2 Momentum, +1 Difficulty", false, extraMajorUsed(c, pRound()))
+      }</details>
       <label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option>
       <option value="manual">I will type in what I rolled</option></select></div><div id="rResult" aria-live="polite"></div><div class="rBar"><div id="rManual" hidden>
       <label for="rDice">Dice you rolled, with spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">
@@ -607,14 +627,18 @@ function setup() {
     db0 = diceBuy(num("rFree", 0), buy0),
     useM0 = $("#rUseM").checked ? Math.min(pub.momentum, db0.cost) : 0,
     po = $("#rPO").checked && !$("#rPO").disabled,
-    base = Math.max(0, num("rDiff", 1)) + (isFatigued(c) && !(call && call.opp) ? 1 : 0); // Fatigued: +1 (Core p. 278)
+    xmaj = !!($("#rXMaj") && $("#rXMaj").checked && !$("#rXMaj").disabled),
+    melee = !!(roll.atk && /melee/i.test((roll.atk.weapon || {}).type || "")),
+    // Fatigued +1 (Core p. 278); within Reach of an enemy +1 unless it's a melee attack (p. 286); a second major action +1 (p. 289)
+    base =
+      Math.max(0, num("rDiff", 1)) + (call && call.opp ? 0 : (isFatigued(c) ? 1 : 0) + reachDiff(c, melee) + (xmaj ? EXTRA_MAJOR.diff : 0));
   roll.tal = roll.tal || {};
   if ($("#rTal")) talentRead(roll.tal);
   // the player's talents that bear on this roll (talentfx.js): ticked ones change the numbers here
   const ctx = {
       crew: true,
       attr: $("#rAttr").value,
-      dept: $("#rDept").value,
+      dept: pRepOn() ? "" : $("#rDept").value,
       focus: focusOn(),
       focusName: $("#rFocusSel") ? $("#rFocusSel").value : "",
       diff: base,
@@ -637,9 +661,13 @@ function setup() {
     ),
     tm = talentMods(rows, roll.tal, base),
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
-    cost = db.cost + tm.cost,
+    cost = db.cost + tm.cost + (xmaj ? EXTRA_MAJOR.cost : 0),
     useM = $("#rUseM").checked ? Math.min(pub.momentum, cost) : 0,
-    dept = tm.collab != null ? clamp(tm.collab, 0, 5) : (c.departments || {})[$("#rDept").value] || 0; // Collaboration: the ally's rating
+    rep = pRepOn() ? repOf(c) : null, // Reputation in place of the department (Core p. 169)
+    dept = tm.collab != null ? clamp(tm.collab, 0, 5) : rep != null ? rep : (c.departments || {})[$("#rDept").value] || 0; // Collaboration: the ally's rating
+  // Aim before this attack (p. 288): a re-roll like a talent's, one die (two with Accurate, none with Inaccurate)
+  const aim = roll.atk ? aimReroll(c, pRound(), roll.atk.weapon) : 0;
+  if (aim && !(tm.re || []).some(r => r.name === "Aim")) tm.re = (tm.re || []).concat({name: "Aim", n: aim});
   if ($("#rBuy")) {
     $("#rBuy").max = String(db.maxBuy);
     if (num("rBuy", 0) > db.maxBuy) $("#rBuy").value = String(db.maxBuy);
@@ -662,13 +690,16 @@ function setup() {
     po,
     one: tm.one,
     auto: tm.auto,
+    xmaj,
+    reach: call && call.opp ? 0 : reachDiff(c, melee),
     tm,
     rows
   };
 }
+const pRepOn = () => !!($("#rRep") && $("#rRep").checked);
 function rollInfo() {
   const s = setup(),
-    need = !$("#rAttr").value || !$("#rDept").value;
+    need = !$("#rAttr").value || (!$("#rDept").value && !pRepOn());
   talentSync(need ? [] : s.rows, roll.tal);
   $("#rChip").textContent = s.po ? "Spending 1 Determination" + (poPending ? " on \u201c" + poPending + "\u201d" : "") + ": one die is set to 1." : "";
   const me = pub.me || {};
@@ -698,7 +729,7 @@ function rollInfo() {
   }
   // Creation in Play (Core p. 143): an open department or focus is named the first time a task uses it, not rolled as 0
   const op = me.open,
-    dk = $("#rDept").value,
+    dk = pRepOn() ? "" : $("#rDept").value,
     openDept = !!(op && dk && !(me.departments || {})[dk] && (op.depts || []).length),
     openFocus = !!(
       op &&
@@ -725,6 +756,8 @@ function rollInfo() {
   }
   $("#rCost").textContent =
     (s.fat.on && !(roll.call && roll.call.opp) ? "Fatigued: Difficulty " + s.diff + " includes +1. " : "") +
+    (s.reach ? "Within Reach of an enemy: +1. " : "") +
+    (s.xmaj ? "Second major action: +1, and 2 Momentum. " : "") +
     (s.diff !== s.base ? "Difficulty " + s.diff + " after talents. " : "") +
     (s.fat.needPick ? "Choose the attribute that shuts down: tap Fatigued on your card. " : "") +
     (s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
@@ -738,7 +771,7 @@ function rollInfo() {
       cost: s.cost,
       crew: true,
       target: s.target,
-      tlabel: cap($("#rAttr").value) + " + " + cap($("#rDept").value),
+      tlabel: cap($("#rAttr").value) + " + " + (pRepOn() ? "Reputation" : cap($("#rDept").value)),
       dept: s.sdept,
       focus: s.focus,
       diff: s.diff,
@@ -844,9 +877,10 @@ function showResult() {
     else {
       const intense = /intense/i.test(a.weapon.qualities || ""),
         cost = intense ? 1 : 2,
-        maxAdd = Math.min(2, Math.floor(left / cost));
+        bonus = (a.st && a.st.mom) || 0, // a prone target hit up close: bonus Momentum for this hit only (Core p. 288)
+        maxAdd = Math.min(2, Math.floor((left + bonus) / cost));
       h += html`<div class="atkBox"><p>
-        <b>Hit.</b> ${a.weapon.name}, ${a.deadly ? "Deadly" : "Stun"} severity ${pSev(a)}.</p>${
+        <b>Hit.</b> ${a.weapon.name}, ${a.deadly ? "Deadly" : "Stun"} severity ${pSev(a)}.${bonus ? " They are prone: " + bonus + " bonus Momentum for this hit, never saved." : ""}</p>${
           maxAdd
             ? html`<label for="pAdd">Spend Momentum on extra severity (${cost} each, at most +2)</label><select id="pAdd">${raw(
                 Array.from(
@@ -858,6 +892,7 @@ function showResult() {
         }<div class="trkBtns"><button type="button" class="btn pri" data-r="hit">Send the hit to the GM</button></div></div>`;
     }
   }
+  h += pRecoverHtml(t.ok, left);
   if (left && !roll.banked && !sh && !op)
     h += html`<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label>
       <input id="rBank" type="number" inputmode="numeric" min="0" max="${left}" value="${left}">
@@ -980,6 +1015,22 @@ onDlg("r=shotsend", async b => {
     showResult();
   } else b.disabled = false;
 });
+// recovering Stress with this roll's Momentum (Core p. 278): 2 each, 3 at most for the task, for you or a crewmate who can
+// hear you; not your own while you are Fatigued. The GM's screen applies it (play.js playerRecover).
+function pRecoverHtml(ok, left) {
+  const c = pub.me,
+    done = roll.recov || 0,
+    op = roll.call && (roll.call.opp || roll.call.shot);
+  if (!ok || op || roll.banked || done >= RECOVER.max || left < RECOVER.cost) return "";
+  const who = (recoverOk(c, c) && c.stress > 0 ? [{id: c.id, name: "You"}] : []).concat(
+    ((pub.scene || {}).turns || []).filter(t => t.crew && t.id !== c.id)
+  );
+  if (!who.length) return "";
+  const most = Math.min(RECOVER.max - done, Math.floor(left / RECOVER.cost));
+  return html`<div class="atkBox"><label for="pRecW">Recover Stress: 2 Momentum each</label><select id="pRecW">${who.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>
+    <label for="pRecN">How much</label><select id="pRecN">${Array.from({length: most}, (_, i) => html`<option value="${i + 1}">${i + 1} for ${(i + 1) * RECOVER.cost} Momentum</option>`)}</select>
+    <div class="trkBtns"><button type="button" class="btn" data-r="recover">Recover Stress</button></div></div>`;
+}
 function sendResult(verb) {
   const t = tally(),
     s = roll.s,
@@ -1052,7 +1103,11 @@ onDlg("pick", pk => {
   if (!roll || !roll.rerolling) return;
   if ($("#rVal")) roll.rerollVal = $("#rVal").value;
   const i = +pk.dataset.pick;
-  roll.picked = roll.picked.includes(i) ? roll.picked.filter(x => x !== i) : roll.reTal && roll.reTal.n === 1 ? [i] : roll.picked.concat(i);
+  roll.picked = roll.picked.includes(i)
+    ? roll.picked.filter(x => x !== i)
+    : roll.reTal && typeof roll.reTal.n === "number"
+      ? roll.picked.concat(i).slice(-roll.reTal.n)
+      : roll.picked.concat(i);
   showResult();
 });
 onDlg("r", async b => {
@@ -1130,7 +1185,15 @@ onDlg("r", async b => {
     if (!roll.applied) {
       roll.applied = true;
       const dt = roll.atk && roll.atk.deadly && !(s.tm && s.tm.deadlyFree) ? 1 : 0; // Killer's Instinct: no Threat for Deadly
-      if (s.cost || s.addT || s.po || dt) await send({t: "roll", useM: s.useM, addT: s.addT + dt, po: s.po, poValue: s.po ? poPending || ($("#rVal") ? $("#rVal").value : "") : ""});
+      if (s.cost || s.addT || s.po || dt || s.xmaj)
+        await send({
+          t: "roll",
+          useM: s.useM,
+          addT: s.addT + dt,
+          po: s.po,
+          xmaj: s.xmaj,
+          poValue: s.po ? poPending || ($("#rVal") ? $("#rVal").value : "") : ""
+        });
       if (s.po) poPending = "";
     }
     roll.s = s;
@@ -1193,13 +1256,35 @@ onDlg("r", async b => {
     sendResult(tr ? "used " + tr.name + " and re-rolled to" : "re-rolled to");
     return;
   }
+  if (a === "recover") {
+    const n = clamp(+$("#pRecN").value || 1, 1, RECOVER.max - (roll.recov || 0)),
+      who = $("#pRecW").value;
+    b.disabled = true;
+    if (!(await send({t: "recover", who, n}))) {
+      b.disabled = false;
+      return;
+    }
+    roll.used += n * RECOVER.cost;
+    roll.recov = (roll.recov || 0) + n;
+    showResult();
+    return;
+  }
   if (a === "hit") {
     const w = roll.atk.weapon,
       intense = /intense/i.test(w.qualities || ""),
       add = $("#pAdd") ? +$("#pAdd").value : 0;
     b.disabled = true;
-    if (await send({t: "atkhit", targetId: roll.atk.targetId, weapon: w.name, sev: pSev(roll.atk) + add, deadly: roll.atk.deadly})) {
-      roll.used += add * (intense ? 1 : 2);
+    if (
+      await send({
+        t: "atkhit",
+        targetId: roll.atk.targetId,
+        weapon: w.name,
+        sev: pSev(roll.atk) + add,
+        deadly: roll.atk.deadly,
+        cover: !!(roll.atk.st && roll.atk.st.prot)
+      })
+    ) {
+      roll.used += Math.max(0, add * (intense ? 1 : 2) - ((roll.atk.st && roll.atk.st.mom) || 0)); // bonus Momentum is spent first
       roll.hitSent = true;
       showResult();
     } else b.disabled = false;
@@ -1229,6 +1314,12 @@ function lastAtk() {
     return {};
   }
 }
+// a target's position as the GM marked it (Core pp. 288 and 289): guarded, prone (rules.js attackStance)
+const pAtkStance = (t, m) =>
+  attackStance(
+    {stance: Object.assign({}, t.prone ? {prone: true} : {}, t.guard ? {guard: {round: 0}} : {})},
+    {melee: m, far: !!($("#pFar") && $("#pFar").checked), cover: !m && $("#pO").checked}
+  );
 function atkDlg() {
   const c = pub.me,
     own = list(c.attacks),
@@ -1242,7 +1333,8 @@ function atkDlg() {
       ${ws.map((w, i) => html`<option value="${i}">${w.name} (${[w.type, w.injury + " " + w.severity, w.qualities].filter(x => x && String(x).trim()).join(", ")})</option>`)}
       </select><label for="pT">Target</label><select id="pT">${foes.map(t => html`<option value="${t.id}">${t.name}</option>`)}</select>
       <label for="pI">Injury</label><select id="pI"></select><label class="chk">
-      <input id="pO" type="checkbox"> Opposed: the target is defending in melee or in cover</label><div id="pOpp" hidden>
+      <input id="pO" type="checkbox"> Opposed: the target is defending in melee or in cover</label>
+      <label class="chk" id="pFarW" hidden><input id="pFar" type="checkbox" checked> From Medium range or further: they are prone</label><div id="pOpp" hidden>
       ${field("pOS", "Their successes (the GM tells you)", 1, 0, 9)}</div><p class="out" id="pSum"></p><div class="trkBtns">
       <button type="button" class="btn pri" data-pa2="go">Continue to the roll</button></div>`
   );
@@ -1266,11 +1358,16 @@ function atkDlg() {
       .map(o => html`<option${o === keep ? " selected" : ""}>${raw(o)}</option>`)
       .join("");
     $("#pOpp").hidden = !$("#pO").checked;
+    const tg = foes.find(t => t.id === $("#pT").value) || {},
+      st = pAtkStance(tg, m);
+    $("#pFarW").hidden = !(tg.prone && !m);
     $("#pSum").textContent =
       (m ? "Melee: Daring + Security. The target must be within reach." : "Ranged: Control + Security. The target must be in sight.") +
       " Difficulty " +
-      ($("#pO").checked ? num("pOS", 1) : m ? 1 : 2) +
+      (($("#pO").checked ? num("pOS", 1) : m ? 1 : 2) + st.diff) +
+      (st.why.length ? " (" + tg.name + " " + st.why.join("; ") + ")" : "") +
       "." +
+      (reachDiff(c, m) ? " You are within Reach of an enemy: the roll adds 1." : "") +
       ($("#pI").value === "Deadly" ? " Choosing Deadly adds 1 Threat." : "");
   };
   $("#dlgBody").oninput = upd;
@@ -1289,19 +1386,23 @@ onDlg("pa2=go", () => {
   } catch (e) {
     /* private mode: just not remembered */
   }
-  const atk = {
-    targetId: tSel.value,
-    targetName: tSel.options[tSel.selectedIndex].text,
-    weapon: w,
-    deadly: $("#pI").value === "Deadly",
-    opposed: $("#pO").checked
-  };
+  const st = pAtkStance(((pub.scene || {}).turns || []).find(t => t.id === tSel.value) || {}, m),
+    atk = {
+      targetId: tSel.value,
+      targetName: tSel.options[tSel.selectedIndex].text,
+      weapon: w,
+      deadly: $("#pI").value === "Deadly",
+      opposed: $("#pO").checked,
+      st
+    };
   openRoll(
     {
       attr: m ? "daring" : "control",
       // Nerve Pinch may use Science or Medicine instead of Security (Core p. 154): the best of the three
-      dept: w.nerve ? ["security", "science", "medicine"].reduce((a, k) => ((c.departments || {})[k] > (c.departments || {})[a] ? k : a), "security") : "security",
-      diff: $("#pO").checked ? Math.max(0, num("pOS", 1)) : m ? 1 : 2,
+      dept: w.nerve
+        ? ["security", "science", "medicine"].reduce((a, k) => ((c.departments || {})[k] > (c.departments || {})[a] ? k : a), "security")
+        : "security",
+      diff: ($("#pO").checked ? Math.max(0, num("pOS", 1)) : m ? 1 : 2) + st.diff,
       focus: focusFor(c.focuses, {weapon: w, melee: m}), // e.g. Hand Phasers for a phaser
       what: "Attack " + atk.targetName + " with " + w.name
     },

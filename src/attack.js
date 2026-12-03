@@ -24,6 +24,8 @@ function disarmOpts(T) {
 }
 // the defender's talent for re-rolling a melee defence, if any (Core pp. 151 and 153)
 const defTalent = T => (hasTalent(T, "Warrior's Spirit") ? "Warrior's Spirit" : hasTalent(T, "The Ushaan") ? "The Ushaan" : "");
+// the target's position for this attack (rules.js attackStance): a ranged attack opposed is one into cover (p. 287)
+const atkStance = (T, m) => attackStance(T, {melee: m, far: !!($("#kFar") && $("#kFar").checked), cover: !m && $("#kO").checked});
 function attackDlg(c) {
   const f = fighters();
   if (f.length < 2) {
@@ -41,7 +43,8 @@ function attackDlg(c) {
       <option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option>
       <option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option>
       <option value="Area">Yes, Area: severity 1 less, and it can hit others nearby</option></select></div><label class="chk">
-      <input id="kO" type="checkbox"> Opposed<span class="hint">: the target is aware and defending in melee, or is in cover</span></label><div id="kOpp" hidden>
+      <input id="kO" type="checkbox"> Opposed<span class="hint">: the target is aware and defending in melee, or is in cover</span></label>
+      <label class="chk" id="kFarW" hidden><input id="kFar" type="checkbox" checked> From Medium range or further<span class="hint">: the target is prone</span></label><div id="kOpp" hidden>
       <label for="kDF">Target's focus for the defence</label><select id="kDF"></select><div class="two">
       <span>${field("kOS", "Target\'s successes (this becomes the Difficulty)", 1, 0, 9)}</span><span>${numStep("kDB", "Extra dice the target buys", 0, 0, 3)}</span></div>
       <label class="chk" id="kDMW"><input id="kDM" type="checkbox" checked> Pay with Momentum first, then add Threat</label>
@@ -126,7 +129,10 @@ function attackInput(ev) {
       " If they roll real dice, type their successes after it.";
   $("#kChW").hidden = !charge;
   if (!charge) $("#kCh").value = "";
-  const diff = $("#kO").checked ? Math.max(0, num("kOS", 1)) : m ? 1 : 2,
+  // the target's position (Core pp. 288 and 289): guarded, prone; the attacker within Reach adds 1 in the roll itself
+  $("#kFarW").hidden = !(T && stanceOf(T).prone && !m);
+  const st = atkStance(T, m),
+    diff = ($("#kO").checked ? Math.max(0, num("kOS", 1)) : m ? 1 : 2) + st.diff,
     deadly = $("#kI").value === "Deadly",
     broke = deadly && A && !isCrew(A) && state.threat < 1;
   $("#kSum").textContent =
@@ -134,7 +140,9 @@ function attackInput(ev) {
     ". Difficulty " +
     diff +
     (T ? " against " + T.name : "") +
+    (st.why.length ? " (" + T.name + " " + st.why.join("; ") + ")" : "") +
     "." +
+    (A && reachDiff(A, m) ? " " + A.name + " is within Reach of an enemy: the roll adds 1." : "") +
     (deadly ? (A && isCrew(A) ? " Choosing Deadly adds 1 Threat." : " Choosing Deadly costs 1 Threat.") : "");
   $("#kSum").className = broke ? "alert" : "out";
   if (broke) $("#kSum").textContent += " You have 0 Threat: choose Stun, or add Threat first.";
@@ -232,11 +240,12 @@ onDlg("k", b => {
     deadly: $("#kI").value === "Deadly",
     melee: m,
     opposed: $("#kO").checked,
+    st: atkStance(T, m),
     sevAdded: 0,
     warned: false
   };
   A.lastAtk = {w: String(w.name || ""), i: String($("#kI").value), t: String(T.id)}; // remembered for the next attack (saved with the character)
-  const diff = dlg.atk.opposed ? Math.max(0, num("kOS", 1)) : m ? 1 : 2;
+  const diff = (dlg.atk.opposed ? Math.max(0, num("kOS", 1)) : m ? 1 : 2) + dlg.atk.st.diff;
   closeDlg();
   openRoll(A);
   roll.attack = dlg.atk;
@@ -258,19 +267,22 @@ function attackBox(ok, mom, fail) {
   if (!ok) return a.opposed && fail > 0 ? oppWinBox(a, T, fail) : html`<p class="alert">Miss.</p>`;
   const qs = pQuals(a),
     cost = hasQ(qs, "Intense") ? 1 : 2,
-    maxAdd = Math.min(2, Math.floor(mom / cost)),
+    bonus = (a.st && a.st.mom) || 0, // a prone target hit in melee or at Close range: bonus Momentum, never saved (p. 288)
+    avail = mom + bonus,
+    maxAdd = Math.min(2, Math.floor(avail / cost)),
     others = hasQ(qs, "Area") ? fighters().filter(x => x.id !== T.id && x.id !== a.attackerId) : [],
     dis = disarmOpts(T);
   const notes = [
     hasQ(qs, "Piercing") ? "Piercing: it ignores Protection" : "",
-    a.charge === "Area" ? "1 less for the Area charge" : ""
+    a.charge === "Area" ? "1 less for the Area charge" : "",
+    bonus ? "the target is prone: " + bonus + " bonus Momentum to spend on this hit, never saved" : ""
   ].filter(Boolean);
   const areaBox = x => html`<label class="chk"><input class="kArea" type="checkbox" value="${x.id}"> ${x.name}</label>`;
   return html`<div class="atkBox kBox"><p>
     <b>Hit.</b> Severity ${atkBase(a)} (${a.deadly ? "Deadly" : "Stun"}${notes.length ? "; " + notes.join("; ") : ""}).</p>
     ${maxAdd ? html`<label for="kAdd">Spend Momentum on extra severity (${cost} each, at most +2)</label><select id="kAdd">${Array.from({length: maxAdd + 1}, (_, i) => html`<option value="${i}">+${i}${i ? " for " + i * cost + " Momentum" : ""}</option>`)}</select>` : ""}
-    ${others.length && mom ? html`<p class="sub" style="margin:8px 0 0">Area: also hit others in the same zone, 1 Momentum each (Core p. 241)</p>${others.map(areaBox)}` : ""}
-    ${dis.length && mom ? html`<label for="kDis">Disarm: they drop a weapon within Reach</label><select id="kDis"><option value="">No</option>${dis.map((d, i) => html`<option value="${i}">${d.name} for ${d.cost} Momentum</option>`)}</select>` : ""}
+    ${others.length && avail ? html`<p class="sub" style="margin:8px 0 0">Area: also hit others in the same zone, 1 Momentum each (Core p. 241)</p>${others.map(areaBox)}` : ""}
+    ${dis.length && avail ? html`<label for="kDis">Disarm: they drop a weapon within Reach</label><select id="kDis"><option value="">No</option>${dis.map((d, i) => html`<option value="${i}">${d.name} for ${d.cost} Momentum</option>`)}</select>` : ""}
     <p class="sub" id="kLeft"></p>${
       roll.setup && roll.setup.side === "gm"
         ? html`<label class="chk"><input id="kToT" type="checkbox" checked> Leftover Momentum goes to Threat<span class="hint"> when the hit is applied (an NPC can't save Momentum)</span></label>`
@@ -287,7 +299,9 @@ function attackSpend(a) {
     area = [...document.querySelectorAll(".kArea:checked")].map(el => state.chars.find(x => x.id === el.value)).filter(Boolean),
     dis = $("#kDis") && $("#kDis").value !== "" ? disarmOpts(T)[+$("#kDis").value] : null;
   const spent = add * cost + area.length + (dis ? dis.cost : 0);
-  return {T, add, area, dis, spent, left: roll.mom - spent};
+  // bonus Momentum goes first and can't be saved, so only the roll's own Momentum is ever left over
+  const bonus = (a.st && a.st.mom) || 0;
+  return {T, add, area, dis, spent, left: Math.min(roll.mom, roll.mom + bonus - spent)};
 }
 function attackCalc() {
   if (!roll || !roll.attack || !$("#kLeft")) return;
@@ -357,6 +371,7 @@ onDlg("r=applyhit", () => {
   $("#hType").value = type;
   $("#hName").value = name;
   if ($("#hPierce")) $("#hPierce").checked = pierce;
+  if ($("#hCover")) $("#hCover").checked = !!(a.st && a.st.prot); // prone in cover: +1 Protection (p. 288)
   dlg.hitNext = x.area.map(c => ({id: c.id, sev, type, name, pierce, from}));
   if ($("#dlgBody").oninput) $("#dlgBody").oninput();
 });

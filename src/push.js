@@ -316,6 +316,13 @@ const POOL = {
     tables: ["spending-threat", "narrative-threat"]
   }
 };
+// talents in this scene that change a spend's price (talentfx.js TALENT_MOMENTS): Constantly Watching and Paranoia when an
+// NPC goes first, Gut Feeling for reinforcements and a Reversal, the free Keep the Initiative talents
+function spendTalentNote(row) {
+  const crew = state.chars.filter(x => x.sceneId === cur().id && isCrew(x)),
+    m = /acts first/i.test(row) ? "first" : /reinforcement|reversal/i.test(row) ? "reinf" : /keep the initiative/i.test(row) ? "keep" : "";
+  return m ? momentLines(talentMoment(crew, m, speciesName, cur().round)).join(" ") : "";
+}
 function spendDlg(k) {
   const P = POOL[k],
     have = k === "m" ? state.momentum : state.threat;
@@ -337,7 +344,8 @@ function spendDlg(k) {
     for (const r of e.table.rows) {
       const n = /^\d+$/.test(String(r[1]).split(/\s/)[0]) && !/,|\bor\b/.test(r[1]) ? parseInt(r[1], 10) : 0,
         pick = /,|\bor\b/.test(r[1]) ? (String(r[1]).match(/\d+/g) || []).map(Number) : []; // "1 or 2" (Disarm), "1, 2, 3" (Buy d20s)
-      h += html`<div class="spRow"><div><b>${r[0]}</b> <span class="sub">${r[1]}</span><br><span class="sub">${r[2] || ""}</span></div>
+      const tn = spendTalentNote(r[0]);
+      h += html`<div class="spRow"><div><b>${r[0]}</b> <span class="sub">${r[1]}</span><br><span class="sub">${r[2] || ""}</span>${tn ? html`<br><span class="sub">${tn}</span>` : ""}</div>
         ${n ? html`${/each/i.test(r[1]) ? html`<span class="spEachW"><label class="sr" for="spE${id}${r[0].length}">How many</label><input class="spEach" id="spE${id}${r[0].length}" type="number" inputmode="numeric" min="1" max="9" value="1" aria-label="How many"> ` : html`<span>`}<button type="button" class="btn" data-sp="${n}" data-what="${r[0]}"${n > have ? " disabled" : ""}>Spend ${n}${/each/i.test(r[1]) ? " each" : ""}</button></span>` : pick.length ? html`<span><select class="spAmt" aria-label="How much">${pick.map(v => html`<option${v > have ? " disabled" : ""}>${raw(v)}</option>`)}</select> <button type="button" class="btn" data-sp="pick" data-what="${r[0]}"${pick[0] > have ? " disabled" : ""}>Spend</button></span>` : html`<span></span>`}</div>`;
     }
     h += "</div>";

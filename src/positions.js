@@ -1,0 +1,232 @@
+// ---- positions in a fight and resting (Core pp. 278 and 286 to 289). The rules are in rules.js (stanceOf, attackStance,
+// aimReroll, guardEnds, REST, recoverStress); this is the GM's side: the Position and Rest dialogs on a character's card,
+// the chips that show them, and ending Aim and Guard as turns pass. The phone shows the chips (player.js).
+const charRound = c => (state.scenes.find(x => x.id === c.sceneId) || cur()).round || 1;
+function stanceChips(c) {
+  const s = stanceOf(c);
+  return html`${s.prone ? html`<button class="chip" data-c="st-prone" aria-label="Prone. Tap when they stand up">Prone ×</button>` : ""}${
+    s.reach
+      ? html`<button class="chip" data-c="st-reach" aria-label="Within Reach of an enemy. Tap when they move away">In Reach of an enemy ×</button>`
+      : ""
+  }${s.aim && s.aim === charRound(c) ? html`<button class="chip" data-c="st-aim" aria-label="Aimed this turn. Tap to take it back">Aimed ×</button>` : ""}${
+    s.guard ? html`<button class="chip" data-c="st-guard" aria-label="Guarded until their next turn. Tap to end it">Guarded ×</button>` : ""
+  }`;
+}
+// a chip tapped: that position ends
+function stanceClear(c, k) {
+  const s = Object.assign({}, stanceOf(c));
+  if (!(k in s)) return;
+  delete s[k];
+  c.stance = s;
+  if (k === "prone") addLog(c.name + " stands up.", c.sceneId);
+  if (k === "guard") addLog(c.name + " is no longer guarded.", c.sceneId);
+}
+// a turn passing (play.js turnDone, and a roll for them in a later round): Aim is for this turn only, Guard lasts until
+// the start of their next turn (rules.js guardEnds)
+function stanceTurn(c, ended) {
+  const s = stanceOf(c),
+    r = charRound(c);
+  if (!s.aim && !s.guard) return;
+  const n = Object.assign({}, s);
+  if (ended) delete n.aim;
+  if (guardEnds(c, r)) delete n.guard;
+  c.stance = n;
+}
+function posDlg(c) {
+  const s = stanceOf(c),
+    r = charRound(c),
+    allies = state.chars.filter(x => x.sceneId === c.sceneId && x !== c && !x.defeated && !isShip(x) && isCrew(x) === isCrew(c));
+  dlg.posFor = c.id;
+  openDlg(
+    c.name + ": position",
+    html`<div class="trkBtns"><button type="button" class="btn" data-pos="prone">${s.prone ? "Stand up" : "Drop prone"}</button>${
+      s.aim === r ? "" : html`<button type="button" class="btn" data-pos="aim">Aim</button>`
+    }</div><p class="hint">Minor actions. Aim: re-roll one d20 on an Attack this turn. Prone: harder to hit from Medium range or further, easier up close.</p>
+      <label class="chk"><input id="posReach" type="checkbox"${s.reach ? " checked" : ""}> Within Reach of an enemy</label>
+      <p class="hint">+1 Difficulty to any task but a melee attack.</p><label for="posGuard">Guard: protect</label><select id="posGuard">
+      <option value="${c.id}">${c.name}</option>${allies.map(x => html`<option value="${x.id}">${x.name}, within Reach</option>`)}</select>
+      <p class="hint">A major action: Insight + Security, Difficulty 0, or 1 for an ally. Success: attacks on them +1 Difficulty until their next turn.</p>
+      <div class="trkBtns"><button type="button" class="btn pri" data-pos="guard">Roll Guard</button></div><p class="cite">Rules: Core pp. 286 to 289.</p>`,
+    null,
+    null,
+    ev => {
+      if (!ev || !ev.target || ev.target.id !== "posReach") return;
+      c.stance = Object.assign({}, stanceOf(c), {reach: ev.target.checked});
+      if (!ev.target.checked) delete c.stance.reach;
+      save();
+      renderRoster();
+    }
+  );
+  $("#dlgCancel").textContent = "Close";
+}
+onDlg("pos", el => {
+  const c = charById(dlg.posFor);
+  if (!c) return;
+  const k = el.dataset.pos,
+    s = Object.assign({}, stanceOf(c));
+  if (k === "prone") {
+    if (s.prone) delete s.prone;
+    else s.prone = true;
+    addLog(c.name + (s.prone ? " drops prone." : " stands up."), c.sceneId);
+  } else if (k === "aim") {
+    s.aim = charRound(c);
+    addLog(c.name + " takes aim.", c.sceneId);
+  } else if (k === "guard") {
+    const T = charById($("#posGuard").value) || c;
+    closeDlg();
+    openRoll(c);
+    roll.guard = {by: c.id, for: T.id};
+    $("#rAttr").value = "insight";
+    $("#rDept").value = "security";
+    $("#rDiff").value = guardDiff(c, T);
+    rollFill();
+    rollInput();
+    $("#dlgTitle").textContent = c.name + " guards " + (T === c ? "themselves" : T.name);
+    return;
+  }
+  c.stance = s;
+  save();
+  renderRoster();
+  posDlg(c);
+});
+// the Guard roll succeeded (roller.js): attacks on the protected character are +1 Difficulty until their next turn
+function guardBox(ok) {
+  const g = roll && roll.guard,
+    T = g ? charById(g.for) : null;
+  if (!T) return "";
+  if (!ok) return html`<p class="alert">The Guard failed: no protection.</p>`;
+  return g.done
+    ? html`<p class="out">${T.name} is guarded until the start of their next turn.</p>`
+    : html`<div class="trkBtns"><button type="button" class="btn pri" data-r="guard">Guard ${T.name}</button></div>`;
+}
+onDlg("r=guard", () => {
+  const g = roll && roll.guard,
+    T = g ? charById(g.for) : null;
+  if (!T || g.done) return;
+  // until the start of their next turn: this round's, for an ally who hasn't acted yet, else next round's
+  T.stance = Object.assign({}, stanceOf(T), {guard: {round: T.id === g.by || T.acted ? charRound(T) : charRound(T) - 1}});
+  g.done = true;
+  addLog(
+    T.name +
+      " is guarded" +
+      (g.by !== T.id ? " by " + (charById(g.by) || {}).name : "") +
+      ": attacks on them are +1 Difficulty until their next turn.",
+    T.sceneId
+  );
+  save();
+  renderRoster();
+  rollShow();
+});
+
+// ---- resting (p. 278): a breather 4 Stress, a break 8, sleep all of it. The GM may give less in poor conditions (half is
+// the book's example) or more in good ones, so the amount can be changed.
+function restDlg(c) {
+  const crew = state.chars.filter(x => x.sceneId === c.sceneId && usesStress(x) && x.stress > 0);
+  dlg.restFor = c.id;
+  openDlg(
+    c.name + ": rest",
+    html`<label for="restKind">Rest</label><select id="restKind"><option value="breather">A breather: a few minutes, 4 Stress</option>
+      <option value="break">A break: half an hour or more, 8 Stress</option><option value="sleep">Sleep: all of it</option></select>
+      ${field("restN", "Stress recovered", 4, 1, 99)}<p class="hint">Half in poor conditions; more with good food or friends.</p>${
+        crew.length > 1
+          ? html`<label class="chk"><input id="restAll" type="checkbox"> Everyone here who has Stress (${crew.length})</label>`
+          : ""
+      }<div class="trkBtns"><button type="button" class="btn pri" data-rest="go">Recover Stress</button></div><p class="cite">Rules: Core p. 278.</p>`,
+    null,
+    null,
+    ev => {
+      if (ev && ev.target && ev.target.id === "restKind") $("#restN").value = REST[$("#restKind").value];
+    }
+  );
+  $("#dlgCancel").textContent = "Cancel";
+}
+onDlg("rest", () => {
+  const c = charById(dlg.restFor);
+  if (!c) return;
+  const n = clamp(num("restN", 4), 1, 99),
+    kind = $("#restKind").value,
+    who = $("#restAll") && $("#restAll").checked ? state.chars.filter(x => x.sceneId === c.sceneId && usesStress(x) && x.stress > 0) : [c],
+    words = {breather: "a breather", break: "a break", sleep: "sleep"}[kind] || "rest";
+  const got = who.map(x => x.name + " " + recoverStress(x, n) + " (now " + x.stress + " of " + x.stressMax + ")");
+  addLog("Rest, " + words + ": Stress recovered: " + got.join(", ") + ".", c.sceneId);
+  save();
+  closeDlg();
+  renderRoster();
+});
+
+// Aim before this attack (p. 288): the roller's re-roll button does it; Accurate allows two dice, Inaccurate none (p. 241)
+function aimNote() {
+  const a = roll && roll.attack,
+    A = a ? charById(a.attackerId) : null;
+  if (!A || stanceOf(A).aim !== charRound(A)) return "";
+  const n = aimReroll(A, charRound(A), a.weapon);
+  return html`<p class="sub">${
+    n
+      ? A.name + " aimed: re-roll " + (n === 2 ? "up to two d20s (Accurate)" : "one d20") + ". Tap it, then Re-roll selected dice."
+      : A.name + " aimed, but an Inaccurate weapon gains nothing from it."
+  }</p>`;
+}
+// recovering Stress with this roll's Momentum (p. 278): 2 each, 3 at most for the task, for the roller or an ally who can
+// hear them; a Fatigued roller can't clear their own
+function recoverBox(ok, mom) {
+  const s = roll.setup,
+    me = rollWho(),
+    done = roll.recov || 0;
+  if (!ok || s.side !== "crew" || done >= RECOVER.max || mom < RECOVER.cost) return "";
+  const who = state.chars.filter(x => x.sceneId === cur().id && usesStress(x) && x.stress > 0 && recoverOk(me, x));
+  if (!who.length) return "";
+  const most = Math.min(RECOVER.max - done, Math.floor(mom / RECOVER.cost));
+  return html`<div class="atkBox"><label for="rRecW">Recover Stress: 2 Momentum each${done ? ", " + (RECOVER.max - done) + " more at most" : ""}</label>
+    <select id="rRecW">${who.map(x => html`<option value="${x.id}">${x.name}, Stress ${x.stress} of ${x.stressMax}</option>`)}</select>
+    <label for="rRecN">How much</label><select id="rRecN">${Array.from({length: most}, (_, i) => html`<option value="${i + 1}">${i + 1} for ${(i + 1) * RECOVER.cost} Momentum</option>`)}</select>
+    <div class="trkBtns"><button type="button" class="btn" data-r="recover">Recover Stress</button></div></div>`;
+}
+onDlg("r=recover", () => {
+  if (!roll || !roll.setup) return;
+  const x = charById($("#rRecW").value),
+    n = clamp(+$("#rRecN").value || 1, 1, RECOVER.max - (roll.recov || 0));
+  if (!x || roll.mom < n * RECOVER.cost) return;
+  roll.spentM = (roll.spentM || 0) + n * RECOVER.cost;
+  roll.recov = (roll.recov || 0) + n;
+  const got = recoverStress(x, n),
+    me = rollWho();
+  addLog(
+    (me ? me.name : "The crew") +
+      " spent " +
+      n * RECOVER.cost +
+      " Momentum: " +
+      x.name +
+      " recovers " +
+      got +
+      " Stress, now " +
+      x.stress +
+      " of " +
+      x.stressMax +
+      ".",
+    cur().id
+  );
+  save();
+  renderRoster();
+  rollShow();
+});
+// the same from a phone: the Momentum came from the player's own roll, so the pool doesn't change here
+function playerRecover(a, c) {
+  const T = charById(String(a.who || "")),
+    n = clamp(parseInt(a.n, 10) || 0, 1, RECOVER.max);
+  if (!c || !T || !isCrew(T) || T.sceneId !== c.sceneId || !usesStress(T) || !recoverOk(c, T)) return;
+  const got = recoverStress(T, n);
+  addLog(
+    c.name +
+      " spent " +
+      n * RECOVER.cost +
+      " Momentum from their roll: " +
+      (T === c ? "they recover " : T.name + " recovers ") +
+      got +
+      " Stress, now " +
+      T.stress +
+      " of " +
+      T.stressMax +
+      ".",
+    c.sceneId
+  );
+}

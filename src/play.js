@@ -261,6 +261,7 @@ function valueDlg(c) {
       }</select></div>
       <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label>
       <input id="vComp" type="text" maxlength="80"></div>
+      <label class="chk" id="vFaithW" hidden><input id="vFaith" type="checkbox"> Faith of the Heart: also put 1 Momentum into the pool</label>
       <p class="hint" id="vHint"></p><div id="vCb"></div>
       <p id="vMsg" class="sub" aria-live="polite">Determination now ${c.det} of 3. Nobody holds more than 3; any extra is lost.</p>
       ${any ? html`<div class="trkBtns"><button type="button" class="btn pri" data-val="go">Record it</button></div>` : ""}`,
@@ -276,6 +277,8 @@ function valueDlg(c) {
         $("#vCb").innerHTML = callBackHtml(c, which);
       }
       $("#vSpendWrap").hidden = act !== "spend";
+      // Faith of the Heart (Human, Core p. 107): a value, not a Directive, used to gain or spend Determination
+      $("#vFaithW").hidden = !faithOf(c) || dir || !$("#vWhich");
       $("#vCompWrap").hidden = act !== "comply";
       $("#vHint").textContent =
         act === "spend"
@@ -305,6 +308,7 @@ onDlg("val=go", () => {
     return;
   }
   let text;
+  const faith = !$("#vFaithW").hidden && $("#vFaith").checked && !dir;
   if (act === "spend") {
     c.det -= 1;
     text = c.name + " spent Determination on “" + which + "”: " + how + ". Now " + c.det + " of 3.";
@@ -329,15 +333,22 @@ onDlg("val=go", () => {
     }
   }
   noteValueUse(c, which, act === "spend" ? "+" : act === "comply" ? "-" : "!");
+  if (faith) {
+    state.momentum = Math.min(6, state.momentum + 1);
+    text += " Faith of the Heart: 1 Momentum into the pool, now " + state.momentum + ".";
+  }
   addLog(text, c.sceneId);
   notifyChar(c, text);
   save();
+  if (faith) pools();
   renderRoster();
   renderScene();
   closeDlg();
   if (act === "spend" && /inspiration/i.test(how)) pushTo(c, {kind: "reroll"});
 });
 
+// Faith of the Heart: the Human species ability (Core p. 107)
+const faithOf = c => !!c && c.kind === "pc" && talentMoment([c], "value", speciesName, 1).length > 0;
 // Keeping the initiative (Core p. 260 Momentum table: 2, Immediate; not again until an opponent has acted)
 const sideOf = c => ((isShip(c) ? c.side !== "gm" : isCrew(c)) ? "crew" : "gm");
 // who can still take a turn: players' ships don't take turns (their crew do); NPC ships take as many as their Scale (p. 297)
@@ -346,7 +357,10 @@ const left = (sc, side) => state.chars.some(x => x.sceneId === sc.id && !x.defea
 function turnDone(c) {
   // a revived character's Stun Injury goes at the end of their next turn (Core p. 292)
   if (!c.defeated && list(c.injuries).some(j => j.fade)) c.injuries = c.injuries.filter(j => !j.fade);
-  if (!isShip(c)) condsTurnStart(c); // station effects they took last turn end with this one (stations.js)
+  if (!isShip(c)) {
+    condsTurnStart(c); // station effects they took last turn end with this one (stations.js)
+    stanceTurn(c, true); // Aim ends with the turn; Guard by the start of their next one (positions.js)
+  }
   const sc = state.scenes.find(x => x.id === c.sceneId) || cur(),
     side = sideOf(c),
     other = side === "crew" ? "gm" : "crew";
@@ -357,11 +371,32 @@ function turnDone(c) {
 }
 // Strafing Run (Core p. 159): the helm flew Attack Pattern this turn, so keeping the initiative after it costs nothing
 const strafeFree = sc => !!(sc.init && sc.strafe && sc.strafe.by === sc.init.id && sc.strafe.round === sc.round);
+// talents for who goes first and for each new round (talentfx.js TALENT_MOMENTS), shown until the round's first turn
+function roundStartLines(sc) {
+  const here = state.chars.filter(x => x.sceneId === sc.id && !x.defeated),
+    crew = here.filter(isCrew),
+    foes = here.some(x => !isCrew(x) && takesTurns(x));
+  if (!foes || here.some(x => x.acted || (x.turns || 0) > 0)) return [];
+  return momentLines(
+    (sc.round <= 1 ? talentMoment(crew, "first", speciesName, sc.round) : []).concat(talentMoment(crew, "round", speciesName, sc.round))
+  );
+}
+// Keep the initiative at no cost (Core pp. 157 and 162): Quick to Action in round one, Decisive Leadership once a round
+function freeKeep(sc) {
+  const crew = state.chars.filter(x => x.sceneId === sc.id && isCrew(x)),
+    k = talentMoment(crew, "keep", speciesName, sc.round);
+  return k.find(r => r.n === "Quick to Action") || (sc.decisive !== sc.round && k.find(r => r.n === "Decisive Leadership")) || null;
+}
 function renderInit() {
   const sc = cur(),
     i = sc.init;
-  $("#initRow").hidden = !i;
-  if (!i) return;
+  if (!i) {
+    const L = roundStartLines(sc);
+    $("#initRow").hidden = !L.length;
+    if (L.length) $("#initBar").innerHTML = html`<span class="sub">${L.join(" ")}</span>`;
+    return;
+  }
+  $("#initRow").hidden = false;
   const crew = i.side === "crew",
     again = sc.keptBy === i.side;
   let h = html`<span>${i.by}'s turn is done. Next turn goes to ${crew ? "the NPCs" : "the crew"}.</span> `;
@@ -369,7 +404,11 @@ function renderInit() {
     h += html`<span class="sub">
       ${crew ? "The crew" : "The NPCs"} kept it last time, so cannot again until the other side has acted.</span>`;
   else if (crew)
-    h += html`${strafeFree(sc) ? html`<button class="btn" data-init="s">Keep the initiative: free (Strafing Run)</button>` : ""}${state.momentum >= 2 ? html`<button class="btn" data-init="m">Keep the initiative: 2 Momentum</button>` : ""}
+    h += html`${strafeFree(sc) ? html`<button class="btn" data-init="s">Keep the initiative: free (Strafing Run)</button>` : ""}${
+      freeKeep(sc)
+        ? html`<button class="btn" data-init="f">Keep the initiative: free (${freeKeep(sc).n}, ${freeKeep(sc).who.join(", ")})</button>`
+        : ""
+    }${state.momentum >= 2 ? html`<button class="btn" data-init="m">Keep the initiative: 2 Momentum</button>` : ""}
       <button class="btn" data-init="t">Keep it: add 2 Threat</button>`;
   else
     h +=
@@ -393,6 +432,11 @@ $("#initBar").addEventListener("click", ev => {
       if (!strafeFree(sc)) return;
       sc.strafe = null;
       sc.strafeRe = {round: sc.round};
+    } else if (k === "f") {
+      const fk = freeKeep(sc);
+      if (!fk) return;
+      if (fk.n === "Decisive Leadership") sc.decisive = sc.round;
+      dlg.freeKeep = fk.n;
     } else state.threat -= 2;
     sc.keptBy = i.side;
     addLog(
@@ -400,7 +444,15 @@ $("#initBar").addEventListener("click", ev => {
         " kept the initiative after " +
         i.by +
         "'s turn (" +
-        (k === "m" ? "2 Momentum" : k === "t" ? "added 2 Threat" : k === "s" ? "free, Strafing Run: the next attack may re-roll one d20" : "2 Threat") +
+        (k === "m"
+          ? "2 Momentum"
+          : k === "t"
+            ? "added 2 Threat"
+            : k === "s"
+              ? "free, Strafing Run: the next attack may re-roll one d20"
+              : k === "f"
+                ? "free, " + dlg.freeKeep
+                : "2 Threat") +
         ").",
       sc.id
     );
@@ -521,7 +573,9 @@ function playerAttackHit(a, c) {
   const w = String(a.weapon || "a weapon").slice(0, 60),
     sev = clamp(parseInt(a.sev, 10) || 1, 1, 20),
     deadly = !!a.deadly;
-  state.pendingHits = (state.pendingHits || []).concat({id: uid(), by: c.name, targetId: T.id, weapon: w, sev, deadly}).slice(-8);
+  state.pendingHits = (state.pendingHits || [])
+    .concat({id: uid(), by: c.name, targetId: T.id, weapon: w, sev, deadly, cover: !!a.cover})
+    .slice(-8);
   addLog(c.name + " hit " + T.name + " with " + w + " at severity " + sev + " (" + (deadly ? "Deadly" : "Stun") + ").", c.sceneId);
   save();
   renderHits();
@@ -542,6 +596,7 @@ function hitAct(id, how) {
   $("#hSev").value = h.sev;
   $("#hType").value = h.deadly ? "Deadly" : "Stun";
   $("#hName").value = (h.deadly ? "" : "Stunned by ") + h.weapon + (h.deadly ? " wound" : "");
+  if ($("#hCover")) $("#hCover").checked = !!h.cover; // prone in cover: +1 Protection (Core p. 288)
   if ($("#dlgBody").oninput) $("#dlgBody").oninput();
 }
 // Determination spent from a phone
@@ -569,7 +624,19 @@ function playerValue(a, c) {
       .slice(-8);
   }
   const vuse = noteValueUse(c, v, a.act === "challenge" ? "!" : "-");
-  state.lastSpend = {id: uid(), n: 0, who: c.name, charId: c.id, title: c.name + (a.act === "challenge" ? " challenged a value" : " complied with a value"), text, det: before, unchallenge: a.act === "challenge" && !dir ? v : "", inbox, vuse};
+  state.lastSpend = {
+    id: uid(),
+    n: 0,
+    who: c.name,
+    charId: c.id,
+    title: c.name + (a.act === "challenge" ? " challenged a value" : " complied with a value"),
+    text,
+    det: before,
+    unchallenge: a.act === "challenge" && !dir ? v : "",
+    inbox,
+    vuse
+  };
+  if (!dir && faithOf(c)) text += " Faith of the Heart: they may also put 1 Momentum into the pool (Core p. 107).";
   addLog(text, c.sceneId);
   save();
   renderRoster();

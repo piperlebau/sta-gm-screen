@@ -1501,11 +1501,112 @@ async def develop(b):
     await pg.click("#dlgCancel"); await settle(300)
     check("no page errors (develop)", not errs, errs[:3])
 
+async def fight(b):
+    """Batch 2 (Core pp. 169, 278, 286 to 289, and the initiative talents): positions, Guard, Reach, Reputation, recovering
+    Stress, a second major action and Direct, and the talent reminders."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate("window.STA_OPEN_ALL = true")
+    await pg.evaluate(PC, {"id": "wo", "name": "Worf", "rep": 4, "stress": 5, "stressMax": 10, "special": [{"name": "Constantly Watching", "text": "x"}, {"name": "Decisive Leadership", "text": "x"}]})
+    await pg.evaluate(PC, {"id": "pi", "name": "Picard", "species": "Human", "values": ["Duty"], "special": [{"name": "Crisis Management", "text": "x"}, {"name": "Gut Feeling", "text": "x"}]})
+    await pg.evaluate(NPC, ["Klingon Warrior", "kw"])
+    # who goes first: the reminders show before the round's first turn
+    await pg.evaluate("renderInit()")
+    t = await pg.inner_text("#initRow")
+    check("round one: Constantly Watching is named before anyone acts", not await pg.locator("#initRow").is_hidden() and "Constantly Watching (Worf)" in t, t)
+    # position: prone, aim, Reach, from the card
+    check("the card has Position", await pg.locator('#roster .card[data-id="wo"] [data-c="pos"]').count() == 1)
+    await pg.locator('#roster .card[data-id="wo"] [data-c="pos"]').click()
+    await pg.click('[data-pos="prone"]'); await pg.click('[data-pos="aim"]'); await pg.check("#posReach")
+    st = await pg.evaluate("JSON.stringify(charById('wo').stance)")
+    check("Position: prone, aimed this round, within Reach", st == '{"prone":true,"aim":1,"reach":true}', st)
+    await pg.evaluate("closeDlg()")
+    card = await pg.inner_text('#roster .card[data-id="wo"]')
+    check("the card shows Prone, In Reach and Aimed", all(w in card for w in ["Prone", "In Reach of an enemy", "Aimed"]), card[:300])
+    # Reach: +1 to a task that isn't a melee attack
+    await pg.evaluate("openRoll(charById('wo')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; $('#rDiff').value = 1; rollFill(); rollInput()")
+    check("Reach: a task is +1 Difficulty", await pg.evaluate("rollSetup().diff") == 2 and "Reach +1" in await pg.inner_text("#rCost"))
+    # Reputation in place of a department
+    await pg.evaluate("$('#rRep').checked = true; $('#rAttr').value = 'presence'; rollFill(); rollInput()")
+    check("Reputation: Presence 8 + Reputation 4", await pg.evaluate("rollSetup().target") == 12 and await pg.evaluate("rollSetup().dept") == 4)
+    await pg.evaluate("$('#rRep').checked = false; rollFill(); rollInput()")
+    # a second major action: 2 Momentum, +1 Difficulty, once a round
+    await pg.evaluate("state.momentum = 4; save(); $('#rXMaj').checked = true; rollInput()")
+    s = await pg.evaluate("JSON.stringify((({diff, cost}) => ({diff, cost}))(rollSetup()))")
+    check("second major action: +1 Difficulty and 2 Momentum", s == '{"diff":3,"cost":2}', s)
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 2"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    check("second major action: recorded for the round", await pg.evaluate("charById('wo').xMaj") == 1 and await pg.evaluate("state.momentum") == 2)
+    # recovering Stress with the roll's Momentum: 4 successes against 3 = 1 Momentum, too little; check the box needs 2
+    await pg.evaluate("closeDlg(); openRoll(charById('wo')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; $('#rDiff').value = 0; rollFill(); rollInput()")
+    check("second major action: not again this round", await pg.evaluate("$('#rXMaj').disabled") and "two is the most" in await pg.evaluate("$('#rXH').textContent"), await pg.evaluate("[$('#rXMaj').disabled, $('#rXH').textContent].join()"))
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 1 2"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    check("Recover Stress is offered after a success", await pg.locator("#rRecW").count() == 1)
+    await pg.select_option("#rRecW", "wo"); await pg.select_option("#rRecN", "2"); await pg.click('[data-r="recover"]')
+    check("Recover Stress: 2 Stress for 4 of the roll's Momentum", await pg.evaluate("charById('wo').stress") == 3 and await pg.evaluate("roll.mom") == 0 and "recovers 2 Stress" in await pg.evaluate("state.log[state.log.length - 1].text"))
+    await pg.evaluate("closeDlg()")
+    # Direct: Picard directs Worf; he assists with Control + Command; Crisis Management makes it free
+    await pg.evaluate("charById('wo').xMaj = 0; openRoll(charById('wo')); $('#rAttr').value = 'daring'; $('#rDept').value = 'security'; rollFill(); rollInput()")
+    await pg.evaluate("$('#rDir').value = 'pi'; rollInput({target: $('#rDir')})")
+    d = await pg.evaluate("[$('#rAsst').value, $('#rAsA').value, $('#rAsD').value, rollSetup().xm.cost, rollSetup().diff].join()")
+    check("Direct: the leader assists with Control + Command, free with Crisis Management, no +1", d == "pi,control,command,0,2", d)
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 2"); await pg.fill("#rADie", "5"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    check("Direct: the leader's turn is used", await pg.evaluate("charById('pi').acted") and await pg.evaluate("charById('wo').xMaj") == 1)
+    await pg.evaluate("closeDlg()")
+    # Guard an ally: Difficulty 1, then attacks on them +1
+    await pg.evaluate("charById('pi').acted = false; posDlg(charById('pi'))")
+    await pg.select_option("#posGuard", "wo"); await pg.click('[data-pos="guard"]')
+    check("Guard an ally: Insight + Security, Difficulty 1", await pg.evaluate("[$('#rAttr').value, $('#rDept').value, $('#rDiff').value].join()") == "insight,security,1")
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "3"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    await pg.click('[data-r="guard"]')
+    check("Guard: Worf is guarded", await pg.evaluate("!!charById('wo').stance.guard"))
+    await pg.evaluate("closeDlg(); attackDlg(charById('kw'))")
+    await pg.select_option("#kT", "wo"); await pg.dispatch_event("#kT", "input")
+    w = await pg.evaluate("weaponsFor(charById('kw')).findIndex(w => !/melee/i.test(w.type || ''))")
+    if w >= 0:
+        await pg.select_option("#kW", str(w)); await pg.dispatch_event("#kW", "input")
+        await pg.evaluate("$('#kO').checked = false; attackInput({target: $('#kO')})")
+        sm = await pg.inner_text("#kSum")
+        check("attack on a guarded, prone target from far off: Difficulty 2 + 2", "Difficulty 4" in sm and "guarded" in sm and "prone" in sm, sm)
+    await pg.evaluate("$('#kW').value = String(weaponsFor(charById('kw')).findIndex(w => /melee/i.test(w.type || ''))); attackInput({target: $('#kW')}); $('#kO').checked = false; attackInput({target: $('#kO')})")
+    await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 1"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    check("melee on a prone target: 2 bonus Momentum on the hit", "2 bonus Momentum" in await pg.inner_text("#rResult"))
+    await pg.evaluate("closeDlg()")
+    # Guard ends as Worf's next turn passes; Aim ends with his turn
+    await pg.evaluate("cur().round = 2; const w = charById('wo'); w.acted = true; turnDone(w); save()")
+    check("Guard and Aim end with his next turn", await pg.evaluate("JSON.stringify(charById('wo').stance)") == '{"prone":true,"reach":true}')
+    # prone in cover: +1 Protection in the hit dialog
+    await pg.evaluate("hitDlg(charById('wo')); $('#hSev').value = 4; $('#hCover').checked = true; $('#dlgBody').oninput()")
+    check("prone in cover: +1 Protection", "after Protection 1" in await pg.inner_text("#hOut"))
+    await pg.evaluate("closeDlg()")
+    # rest
+    await pg.evaluate("charById('wo').stress = 9; restDlg(charById('wo'))")
+    await pg.select_option("#restKind", "break"); await pg.dispatch_event("#restKind", "input"); await pg.click('[data-rest="go"]')
+    check("Rest, a break: 8 Stress", await pg.evaluate("charById('wo').stress") == 1)
+    # Keep the initiative free with Decisive Leadership, once a round
+    await pg.evaluate("cur().init = {side: 'crew', by: 'Worf', id: 'wo'}; cur().keptBy = ''; save(); renderInit()")
+    check("Decisive Leadership: a free Keep the initiative", await pg.locator('[data-init="f"]').count() == 1)
+    await pg.click('[data-init="f"]')
+    await pg.evaluate("cur().init = {side: 'crew', by: 'Picard', id: 'pi'}; cur().keptBy = ''; renderInit()")
+    check("Decisive Leadership: once a round", await pg.locator('[data-init="f"]').count() == 0 and "free, Decisive Leadership" in await pg.evaluate("state.log.map(l => l.text).join()"))
+    # Gut Feeling in the Threat spends; Faith of the Heart in the value dialog
+    await pg.evaluate("spendDlg('t')")
+    check("Gut Feeling: named beside reinforcements", "Gut Feeling (Picard)" in await pg.inner_text("#dlgBody"))
+    await pg.evaluate("closeDlg(); valueDlg(charById('pi'))")
+    check("Faith of the Heart: offered for a Human's value", await pg.locator("#vFaithW").is_visible())
+    m0 = await pg.evaluate("state.momentum")
+    await pg.check("#vFaith"); await pg.click('[data-val="go"]')
+    check("Faith of the Heart: 1 Momentum into the pool", await pg.evaluate("state.momentum") == min(6, m0 + 1))
+    # Close-Knit Crew as the next scene begins
+    await pg.evaluate("charById('wo').special.push({name: 'Close-Knit Crew'}); charById('pi').special.push({name: 'Close-Knit Crew'}); state.momentum = 1; save(); endScene('')")
+    check("Close-Knit Crew: named when the pool is short", "Close-Knit Crew (Worf, Picard)" in await pg.evaluate("cur().note"), await pg.evaluate("cur().note"))
+    check("a new scene clears positions", await pg.evaluate("JSON.stringify(charById('wo').stance)") == "{}")
+    check("no page errors (fight)", not errs, errs[:3])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

@@ -33,7 +33,9 @@ Each chat has its own empty workspace. Since 2026-12-02 the project lives on the
 cd /home/claude/gm-screen
 python3 build.py data        # writes dist/index.html, dist/builder.html, local/public/index.html, local/public/player.html
 node tools/rules_test.js     # the rules maths, no browser, under a second; must print RULES OK. Run it first.
-# Formatting (dev-only, nothing ships): Prettier 3 with .prettierrc.json, e.g. npx prettier@3 --write "src/*.js" tools/rules_test.js
+# Formatting (dev-only, nothing ships): Prettier 3 with .prettierrc.json, on NEW code only. The files are not Prettier-clean on purpose
+# (tables such as TALENT_FX keep one entry per line); a whole-file run rewrites hundreds of lines. If that happens, merge it back:
+# git merge-file <formatted file> <prettier(HEAD version)> <HEAD version> keeps your edits and the old layout (done 2026-12-02).
 python3 tools/html_snapshot.py /tmp/a.json  # refactoring screen code: snapshot the ship and campaign screens before and after; the files must match
 python3 tools/run.py quick --build  # after every change, about 30 s: rules, join address, smoke, privacy, design (phone, GM and builder strict)
 python3 tools/run.py full --build   # before publishing or zipping, about 4.5 min: quick, then builder, gm, phone; must print ALL OK
@@ -65,7 +67,8 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/tracker.js` | Extended task and consequence tracks |
 | `src/roller.js` | GM dice roller, scene traits in Difficulty, ship damage as traits (breaches) or a block (destroyed, critical) |
 | `src/talentfx.js` | GM and phone: talent reminders in the roll dialog (TALENT_FX, own words, checked against Core pp. 149-165) and their maths |
-| `src/attack.js` | Attack flow (uses the roller, then hitDlg) |
+| `src/attack.js` | Attack flow (uses the roller, then hitDlg); the target's position (atkStance) |
+| `src/positions.js` | GM: positions in a fight (Position dialog, chips, Guard roll, Aim note), Rest, Recover Stress after a roll (GM and from a phone: playerRecover). Rules in rules.js (stanceOf, attackStance, aimReroll, guardEnds, repTask, RECOVER, REST, EXTRA_MAJOR, directCost) |
 | `src/viewer.js` | PDF viewer (user's own file, IndexedDB), text index, book setup |
 | `src/backup.js` | Campaign export and import |
 | `src/log.js` | Roll log |
@@ -167,7 +170,7 @@ How to keep agents cheap and safe:
    - Rules applied by hand today, all four groups to build: Stress recovery (p. 278) and Guard, Aim, Prone, Reach (pp. 286 to 289); a second major action, an extra minor action and Direct (pp. 289, 298); warp core breach rolls, Reroute Power, shield breakthrough marks (pp. 185, 308, 311); NPC special rules (Menacing, Resilient and others, pp. 350 to 352), gear (forcefields, heavy weapons' Escalation, pp. 239 to 245) and social-conflict Stress (pp. 280 to 283).
    The batches, in order (the "bigger pieces" in docs/core-coverage.md wait until she asks):
    1. DONE 2026-12-02: docs/core-coverage.md "Priorities" refreshed. Each item is marked DONE or OPEN with its batch. The owner then added the open items that had no batch (2026-12-02): item 7 and Supervisor to batch 4, the ship talents and Prepare to batch 3, Faith of the Heart to batch 2. The other species abilities wait until someone plays one.
-   2. Roller and phone: Reputation in place of a department (p. 169); Guard, Aim, Prone, Reach; Stress recovery; extra actions and Direct; the Threat and initiative talent reminders; a Faith of the Heart reminder (Human, p. 107).
+   2. DONE 2026-12-02 (CHANGELOG "Batch 2"). Roller and phone: Reputation in place of a department (p. 169); Guard, Aim, Prone, Reach; Stress recovery; extra actions and Direct; the Threat and initiative talent reminders; a Faith of the Heart reminder (Human, p. 107). Untested on a real phone, like everything else.
    3. Ship combat: warp core breach, Reroute Power, shield breakthroughs; the five ship talents whose roll the app has (Improved Shield Recharge, Improved Power Systems, Improved Damage Control, Backup EPS Conduits, Improved Warp Drive, pp. 223 and 224) and Tactical's Prepare (p. 305).
    4. Characters and builder: mixed heritage (p. 99); Abundant Personnel; Reputation on the sheet artwork; the Expert role's extra value in Creation in Play; the builder's talent limits (core-coverage item 7: Bold and Cautious per department, Augmented Ability per attribute, Personal Effects several times, Former Initiate not with Joined); Supervisor's +1 Crew Support (p. 157, doubled with Abundant Personnel).
    5. Player side: call back from the phone; the crew's ship on the player reference; NPC names hidden in logs.
@@ -238,6 +241,12 @@ Read the whole section, its boxes and sidebars, and the pages it points to: neve
 - **Character arcs:** an arc counts as soon as the chain is long enough, whatever change the player takes (p. 169, the owner's rule: in line with the books). An entry that completed an arc (arcDone) starts the next chain: the book doesn't say, so this is a ruling.
 - **Supporting characters trained by milestones:** up to 12 and 5 (the book gives no maximum).
 - **Saurian claws:** the Species Sourcebook p. 102 confirms an unarmed strike can be Stun or Deadly.
+- **Reputation in place of a department** (p. 169): the book says only "to create your target number". Ruling (batch 2): Reputation stands in for the department everywhere in the task, so with a focus dice at or under it count twice. For the owner to confirm.
+- **Guard** (p. 289): lasts "until the start of your next turn". Ruling, as for the station effects: it ends when the guarded character starts (a roll for them) or finishes a turn in a later round; an ally guarded before their turn this round loses it at that turn.
+- **Prone and range** (p. 288): the app has no zones, so the Attack dialog asks "From Medium range or further" when the target is prone (ticked to start with). Prone in cover's +1 Protection applies to ranged attacks made opposed for cover.
+- **Opposed attacks and positions** (p. 256): Guard, prone and Reach change the attacker's final Difficulty on top of the defender's successes ("adjust the final Difficulty up or down as normal").
+- **Quick to Action and Decisive Leadership:** the owner chose reminders; the app shows them as a "Keep the initiative: free" button beside the paid ones (my call, batch 2). Decisive Leadership once a round (scene.decisive). Easy to turn into text only if she prefers.
+- **Direct** (p. 289; the book's sentence drops a word: "attempt a single [major action]", as p. 298 says): the GM roller only; a phone player is Directed by the GM setting up the roll. It uses the leader's turn.
 
 Done (see CHANGELOG): the social conflict and starship step-by-step sheets; station actions, breach patches and repairs; the five ship-combat Conn talents; other player characters' talents on the phone; department-only Crew Support; the pinned sheet (board B); the Starting a mission and Determination sheets; scenes prepared ahead.
 
