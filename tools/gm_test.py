@@ -1770,6 +1770,7 @@ async def leftovers(b):
     check("Escalation: 1 Threat adds the option", await pg.evaluate("[state.threat, charById('kv').esc.join()].join()") == f"{t0 - 1},Bat'leth")
     await pg.click('#roster .card[data-id="kv"] [data-c="ally"]')
     check("an ally rolls on the players' side", await pg.evaluate("charById('kv').ally && (openRoll(charById('kv')), rollSide()) === 'crew'")); await pg.click("#dlgCancel")
+    check("an ally takes its turns on the players' side", await pg.evaluate("sideOf(charById('kv'))") == "crew" and "crew" in (await pg.get_attribute('#roster .turn[data-id="kv"]', "class")).split())
     # gear: a forcefield, a two-handed weapon in one hand, Escalation as it is obtained
     await pg.evaluate(PC, {"ff": "on"})
     check("forcefield: Protection 3", "Protection 3" in await pg.inner_text('#roster .card[data-id="pc1"] .cardTop'))

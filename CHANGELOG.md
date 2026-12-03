@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-03 Allies take their turns on the players' side (Claude Opus 5.5)
+- The owner's ruling. The Core Rulebook's ally rules (p. 347) cover only Momentum and Threat, and the turn order (p. 277) says nothing about allies; Modiphius's 2e blog "Example of Play: The Jem'Hadar" counts the NPC-crewed Odyssey's turns on the Federation side, using Momentum.
+- play.js sideOf uses crewSide, so an ally's turn alternates with the NPCs like a crew member's; the turn button is coloured as crew (roster.js). Round-start talent lines and Patience Before Aggression no longer count an ally as a foe.
+- The phone: the server's turn list marks an ally NPC (ally: true), and it is no longer offered as an attack target (player.js). This closes batch 6's "allies among a phone's attack targets".
+- Tests: gm_test leftovers (an ally's turn is on the crew's side); phone_test gear6 (an ally is not an attack target). No test was changed.
+
 ## 2026-12-03 Menacing waits until the NPC is revealed (Claude Opus 5.5)
 - The owner's ruling (Core p. 352): a hidden NPC hasn't entered the scene yet, so Menacing adds its Threat when the GM reveals it in the active scene, not when it is placed. npcrules.js npcArrivals skips hidden NPCs; c.met is set on reveal, so hiding and revealing again in the same scene doesn't count twice.
 - Tests: gm_test leftovers, three checks added (hidden adds nothing, revealed adds 2, hide and reveal again adds nothing). No test was changed.

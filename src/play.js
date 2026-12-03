@@ -350,7 +350,8 @@ onDlg("val=go", () => {
 // Faith of the Heart: the Human species ability (Core p. 107)
 const faithOf = c => !!c && c.kind === "pc" && talentMoment([c], "value", speciesName, 1).length > 0;
 // Keeping the initiative (Core p. 260 Momentum table: 2, Immediate; not again until an opponent has acted)
-const sideOf = c => ((isShip(c) ? c.side !== "gm" : isCrew(c)) ? "crew" : "gm");
+// an ally NPC takes its turns on the players' side (the owner's ruling, 2026-12-03, after Modiphius's 2e "Jem'Hadar" example of play)
+const sideOf = c => ((isShip(c) ? c.side !== "gm" : crewSide(c)) ? "crew" : "gm");
 // who can still take a turn: players' ships don't take turns (their crew do); NPC ships take as many as their Scale (p. 297)
 const takesTurns = x => !(isShip(x) && x.side !== "gm");
 const left = (sc, side) => state.chars.some(x => x.sceneId === sc.id && !x.defeated && !x.acted && takesTurns(x) && sideOf(x) === side);
@@ -375,7 +376,7 @@ const strafeFree = sc => !!(sc.init && sc.strafe && sc.strafe.by === sc.init.id 
 function roundStartLines(sc) {
   const here = state.chars.filter(x => x.sceneId === sc.id && !x.defeated),
     crew = here.filter(isCrew),
-    foes = here.some(x => !isCrew(x) && takesTurns(x));
+    foes = here.some(x => !crewSide(x) && takesTurns(x));
   if (!foes || here.some(x => x.acted || (x.turns || 0) > 0)) return [];
   return momentLines(
     (sc.round <= 1 ? talentMoment(crew, "first", speciesName, sc.round) : []).concat(talentMoment(crew, "round", speciesName, sc.round))
@@ -488,7 +489,7 @@ function turnInit(c) {
 function patience(c) {
   const sc = state.scenes.find(x => x.id === c.sceneId);
   if (!sc || !isCrew(c) || !hasTalent(c, "Patience Before Aggression") || c.patRound === sc.round) return;
-  const foesActed = state.chars.some(x => x.sceneId === c.sceneId && !isCrew(x) && x.side !== "crew" && (isShip(x) ? (x.turns || 0) > 0 : x.acted));
+  const foesActed = state.chars.some(x => x.sceneId === c.sceneId && !crewSide(x) && x.side !== "crew" && (isShip(x) ? (x.turns || 0) > 0 : x.acted));
   if (!foesActed) return;
   c.patRound = sc.round;
   state.momentum = Math.min(6, state.momentum + 1);

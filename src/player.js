@@ -1341,7 +1341,7 @@ function atkDlg() {
   const c = pub.me,
     own = list(c.attacks),
     ws = speciesWeapons(c, own.length ? own : PWEAPONS(), speciesName(c)),
-    foes = ((pub.scene || {}).turns || []).filter(t => !t.crew && t.id);
+    foes = ((pub.scene || {}).turns || []).filter(t => !t.crew && !t.ally && t.id); // an ally NPC is no target (Core p. 347)
   if (!foes.length) return openDlg("Attack", "<p>There is nobody to attack in your scene right now.</p>");
   openDlg(
     "Attack",

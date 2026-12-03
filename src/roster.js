@@ -175,7 +175,7 @@ function renderRoster() {
   const rows = order.map(c => {
     const side = isShip(c) && c.side !== "gm" ? "ship" : isCrew(c) ? "crew" : "npc",
       turns = !c.defeated && !(isShip(c) && c.side !== "gm"),
-      tside = isCrew(c) || (isShip(c) && c.side !== "gm") ? "crew" : "npc",
+      tside = sideOf(c) === "crew" ? "crew" : "npc",
       word = c.acted ? "Acted" : tside === nextSide ? "Next" : "Ready",
       open = cardOpen(c),
       mates = c.kind === "minor" && c.src ? here.filter(x => x.kind === "minor" && x.src === c.src) : [c],

@@ -117,7 +117,7 @@ function publicView(charId) {
     log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id && !veilHits(m, x.text)).slice(-5).map(x => ({t: x.t, text: x.text})) : [],
     // an unnamed scene is "Scene 2" on the GM screen (sceneLabel in state.js), so the same here
     scene: sc ? {name: sc.name || "Scene " + (scenes.indexOf(sc) + 1), round: sc.round || 1, next: sc.init && sc.init.side ? (sc.init.side === "crew" ? "npc" : "crew") : "", strafe: !!(sc.strafeRe && sc.strafeRe.round === sc.round), traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
-      turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !veiled(c) && !(c.kind === "ship" && c.side !== "gm")).map(c => Object.assign({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c)}, c.stance && c.stance.prone ? {prone: true} : {}, c.stance && c.stance.guard ? {guard: true} : {}))} : null
+      turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !veiled(c) && !(c.kind === "ship" && c.side !== "gm")).map(c => Object.assign({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c)}, c.ally && !crew(c) ? {ally: true} : {}, c.stance && c.stance.prone ? {prone: true} : {}, c.stance && c.stance.guard ? {guard: true} : {}))} : null
   };
 }
 

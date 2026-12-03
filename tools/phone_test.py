@@ -650,6 +650,10 @@ async def gear6(b):
         await ph.evaluate("atkDlg()"); await ph.select_option("#pW", str(w)); await ph.dispatch_event("#pW", "input")
         check("phone: obtained already, no Escalation again", await ph.is_hidden("#pEscW"))
         await ph.evaluate("document.querySelector('#dlg').close()")
+        await gm.evaluate("charById('kw').ally = true; save()"); await settle(800)
+        await ph.evaluate("atkDlg()")
+        check("phone: an ally NPC is not an attack target", not await ph.evaluate("($('#pT') ? [...$('#pT').options] : []).some(o => o.value === 'kw')"))
+        await ph.evaluate("document.querySelector('#dlg').close()")
         check("no page errors (phone gear)", not errs, errs[:2])
 
 async def main():
