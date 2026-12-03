@@ -4,9 +4,13 @@ function rollWho() {
   const v = $("#rWho").value;
   return state.chars.find(c => c.id === v) || null;
 }
+// an NPC whose value can be used (Core p. 346): Notable or Major, with a value
+const npcValueOn = c => !!c && usesThreat(c) && usableValues(c).length > 0;
+// Extraordinary Attribute X (Core p. 350), for an NPC rolling with that attribute
+const extraOf = (c, attr) => (c && !isCrew(c) && !isShip(c) ? npcRules(c).extra[attr] || 0 : 0);
 function rollSide() {
   const c = rollWho();
-  return c ? (isCrew(c) ? "crew" : "gm") : $("#rWho").value === "other-gm" ? "gm" : "crew";
+  return c ? (crewSide(c) ? "crew" : "gm") : $("#rWho").value === "other-gm" ? "gm" : "crew";
 }
 function openRoll(c) {
   roll = {applied: false, dice: [], assist: null, picked: [], tal: {}};
@@ -53,7 +57,7 @@ function openRoll(c) {
       }<p class="hint" id="rXH"></p></div>
       <div class="two"><span>${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>
       ${numStep("rRange", "Complication range", 1, 1, 5)}</span></div><div id="rCrewOnly2">
-      ${chk("rPO", "Spend 1 Determination: one die is set to 1", false)}</div>
+      ${chk("rPO", '<span id="rPOL">Spend 1 Determination: one die is set to 1</span>', false)}</div>
       ${ships.length || away.length ? html`<label for="rShip">Ship assisting</label><select id="rShip">${raw(shipOpts(ships, away))}</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">${opt(SYS)}</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">${opt(DEPT)}</select></span></div><div id="rBreach"></div>` : ""}
       ${
         others.length
@@ -95,7 +99,9 @@ const rollDirector = () => {
 function rollFill() {
   const c = rollWho();
   $("#rPick").hidden = !c || isShip(c);
-  $("#rCrewOnly").hidden = $("#rCrewOnly2").hidden = rollSide() !== "crew";
+  $("#rCrewOnly").hidden = rollSide() !== "crew";
+  // an NPC's value (Core p. 346): 3 Threat for Determination's benefit, so a Notable or Major NPC with values sees it too
+  $("#rCrewOnly2").hidden = rollSide() !== "crew" && !npcValueOn(rollWho());
   const sh = $("#rShip") ? state.chars.find(x => x.id === $("#rShip").value) : null;
   if ($("#rShipPick")) $("#rShipPick").hidden = !sh;
   if (sh) {
@@ -185,9 +191,11 @@ function rollFill() {
   $("#rFocusList").hidden = !fl.length;
   const po = $("#rPO");
   if (po) {
-    const ok = c && c.kind === "pc" && c.det > 0;
+    const nv = npcValueOn(c),
+      ok = (c && c.kind === "pc" && c.det > 0) || (nv && npcSpend(c, NPC_VALUE, state.threat, !!c.ally).ok);
     po.disabled = !ok;
     if (!ok) po.checked = false;
+    $("#rPOL").textContent = nv ? "Use a value: " + NPC_VALUE + " Threat, one die is set to 1" : "Spend 1 Determination: one die is set to 1";
   }
 }
 // the Ship assisting list: ships here first, then ships in other scenes, each marked if it can't act
@@ -304,7 +312,9 @@ function rollSetup() {
     useM = side === "crew" && $("#rUseM").checked ? Math.min(state.momentum, cost) : 0,
     dept0 = clamp(num("rDeptV", 0), 0, 5),
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : dept0, // Collaboration: the ally's department rating
-    ad = clamp(num("rAD", 0), 0, 5);
+    ad = clamp(num("rAD", 0), 0, 5),
+    // an NPC's value: 3 Threat, Personal first (Core p. 346)
+    nvPay = $("#rPO").checked && !$("#rPO").disabled && npcValueOn(who) ? npcSpend(who, NPC_VALUE, state.threat, !!who.ally) : {personal: 0, pool: 0, add: 0};
   return {
     n: Math.max(1, db.n - tm.drop),
     buy: db.buy,
@@ -313,8 +323,9 @@ function rollSetup() {
     xm,
     side,
     useM,
-    addT: (side === "crew" ? cost - useM : 0) + tm.threat, // Threat a talent adds always goes into the pool
-    spendT: (side === "gm" ? cost : 0) + tm.spendT,
+    addT: (side === "crew" ? cost - useM : 0) + tm.threat + nvPay.add, // Threat a talent adds always goes into the pool
+    spendT: (side === "gm" ? cost : 0) + tm.spendT + nvPay.pool,
+    nvPay,
     target: clamp(num("rTarget", 10) - dept0 + dept, 1, 20),
     dept,
     sdept: tm.crit ? dept * 2 : dept, // Dedicated Focus: dice at or under twice the department count 2
@@ -337,7 +348,9 @@ function rollSetup() {
     manual: $("#rMode").value === "manual",
     po: $("#rPO").checked && !$("#rPO").disabled,
     one: tm.one,
-    auto: tm.auto,
+    // Extraordinary Attribute X (Core p. 350): X automatic successes on tasks using that attribute
+    auto: tm.auto + extraOf(who, $("#rAttr").value),
+    ex: extraOf(who, $("#rAttr").value),
     assistOne: tm.assistOne,
     tm,
     rows
@@ -435,6 +448,7 @@ function rollInput(ev) {
   $("#rXW").hidden = !c || isShip(c);
   let t =
     (after ? "Difficulty " + s.diff + " after " + after + ". " : "") +
+    (s.ex ? "Extraordinary " + cap($("#rAttr").value) + " " + s.ex + ": " + s.ex + " automatic success" + (s.ex > 1 ? "es" : "") + " (Core p. 350). " : "") +
     (s.fat.needPick ? c.name + " is Fatigued: choose the attribute that shuts down on their card. " : "") +
     // Difficulty 0 (Core p. 254): no roll is needed and no Momentum comes of it, unless the GM chooses to roll
     (s.diff === 0 ? "Difficulty 0: it succeeds without a roll, with no Momentum. Roll only if you allow it: then every success is Momentum. " : "");
@@ -693,7 +707,10 @@ onDlg("r", b => {
       // Killer's Instinct: a Deadly attack adds no Threat
       if (roll.attack && roll.attack.deadly) state.threat = s.side === "gm" ? Math.max(0, state.threat - 1) : state.threat + (s.tm && s.tm.deadlyFree ? 0 : 1);
       const c = rollWho();
-      if (s.po && c) {
+      if (s.po && c && npcValueOn(c)) {
+        c.pthreat = Math.max(0, (c.pthreat || 0) - s.nvPay.personal);
+        addLog(c.name + " uses a value: " + NPC_VALUE + " Threat (" + [s.nvPay.personal ? s.nvPay.personal + " Personal" : "", s.nvPay.pool ? s.nvPay.pool + " from the pool" : "", s.nvPay.add ? s.nvPay.add + " added to the pool" : ""].filter(Boolean).join(", ") + "), one die set to 1 (Core p. 346).", cur().id);
+      } else if (s.po && c) {
         c.det = Math.max(0, c.det - 1);
       }
       roll.applied = true;

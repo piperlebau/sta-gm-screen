@@ -466,11 +466,17 @@ $("#initBar").addEventListener("click", ev => {
 // after a tap on a turn (roster.js has just changed it): a finished turn offers the initiative; taking it back withdraws
 // the offer. An NPC ship's tick is one of its turns; ticking past its last turn resets it.
 function turnInit(c) {
-  const tookTurn = isShip(c) ? (c.turns || 0) > 0 : c.acted,
-    undone = isShip(c) ? !(c.turns || 0) : !c.acted;
+  // NPC ships and NPCs with Initiative X (Core p. 351) count their turns
+  const multi = isShip(c) || (!isCrew(c) && npcRules(c).initiative > 1),
+    tookTurn = multi ? (c.turns || 0) > 0 : c.acted,
+    undone = multi ? !(c.turns || 0) : !c.acted;
   if (tookTurn) {
     turnDone(c);
     patience(c);
+    if (c.stag) {
+      c.stag = false; // Staggered (p. 351): the turn it lost has passed
+      addLog(c.name + " is no longer Staggered.", c.sceneId);
+    }
   } else if (undone) {
     const sc = state.scenes.find(x => x.id === c.sceneId);
     if (sc && sc.init && sc.init.by === c.name) sc.init = null;

@@ -23,7 +23,7 @@ Refreshed against CHANGELOG and docs/accuracy-phase2.md to -phase4.md. Numbers k
 - Batch 2 (roller and phone): DONE 2026-12-02 (9, 10, 15, and the reminders in 11 and 12).
 - Batch 3 (ship combat): DONE 2026-12-02 (all of 14).
 - Batch 4 (characters and builder): DONE 2026-12-02 (7, 11's Supervisor, 21's mixed heritage and the Expert's value).
-- Batch 6 (leftovers): 13, 17, 18.
+- Batch 6 (leftovers): DONE 2026-12-02 (13, 17, 18).
 - Waiting until someone plays one (the owner, 2026-12-02): 12's other species abilities.
 - The owner's call, not planned: the rest of 19 to 23.
 - Also in the build plan, not from this check: Reputation in place of a department (p. 169, DONE in batch 2); Abundant Personnel's new supporting character (p. 196) and Reputation on the sheet artwork (DONE in batch 4); batch 5's player-side items.
@@ -54,14 +54,14 @@ Also fixed 2026-12-01: a Directive no longer unlocks the end-of-mission adjustme
     - DONE 2026-12-02: Brak'lul (a note beside Defeated and Dying), Mental Discipline and Kolinahr, Superior Metabolism (buttons on the card and the phone), Intense and Patient (roll reminders).
     - DONE 2026-12-02 (batch 2), as reminders: Romulan Paranoia (p. 110), Faith of the Heart (Human, p. 107).
     - Waiting until someone plays one: Healthy Suspicions, Never at Face Value, The Will of the Prophets, Great Material Continuum (pp. 102 to 110); the Sourcebook abilities that change rolls (docs/accuracy-phase3.md area E).
-13. OPEN, batch 6. NPC special rules: Menacing and Initiative X, Massive, Immune to Pain, Resilient, Fast Recovery, Invulnerable, Extraordinary Attribute X (pp. 350 to 352 and 368); NPC values (+3 Personal Threat) and Escalation spends (pp. 346 and 347); ally NPCs (p. 347).
+13. DONE 2026-12-02 (batch 6). NPC special rules: Menacing and Initiative X, Massive, Immune to Pain, Resilient, Fast Recovery, Invulnerable, Extraordinary Attribute X (pp. 350 to 352 and 368); NPC values (+3 Personal Threat) and Escalation spends (pp. 346 and 347); ally NPCs (p. 347).
 14. Ships:
     - DONE 2026-12-02 (batch 3): Reroute Power (p. 185); the warp core breach roll each round (p. 311); the shield track's breakthrough marks (pp. 185 and 308).
     - DONE 2026-12-02 (batch 3): ship talents whose roll the app already has (Improved Shield Recharge, Improved Power Systems, Improved Damage Control, Backup EPS Conduits, Improved Warp Drive, pp. 223 and 224); Tactical's Prepare state (p. 305; only Calibration's reminder names it).
 15. DONE 2026-12-02 (batch 2). Turn economy: a second major action and Direct (pp. 289 and 298); the extra minor action stays a 1 Momentum spend.
 16. DONE 2026-12-02 (Phase 2): Difficulty 0 says no roll is needed and no Momentum comes of it unless the GM allows a roll (p. 254).
-17. OPEN, batch 6. Gear: personal forcefields, a two-handed weapon used one-handed, Escalation Threat for heavy weapons (pp. 239 to 245).
-18. OPEN, batch 6. Social tools' Stress: +1 per lie, +1 per piece of evidence (pp. 280 to 283).
+17. DONE 2026-12-02 (batch 6). Gear: personal forcefields, a two-handed weapon used one-handed, Escalation Threat for heavy weapons (pp. 239 to 245).
+18. DONE 2026-12-02 (batch 6). Social tools' Stress: +1 per lie, +1 per piece of evidence (pp. 280 to 283).
 
 ### Bigger pieces: decide before building
 19. Zones, positions and a map (pp. 284 and 295): the owner's call ("not decided" list).

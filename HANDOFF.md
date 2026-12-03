@@ -69,6 +69,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/roller.js` | GM dice roller, scene traits in Difficulty, ship damage as traits (breaches) or a block (destroyed, critical) |
 | `src/talentfx.js` | GM and phone: talent reminders in the roll dialog (TALENT_FX, own words, checked against Core pp. 149-165) and their maths |
 | `src/attack.js` | Attack flow (uses the roller, then hitDlg); the target's position (atkStance) |
+| `src/npcrules.js` | GM: batch 6 NPC rules. Menacing as an NPC enters the active scene (npcArrivals, called by save(); c.met), NPC values (npcValueDlg), Fast Recovery (fastRecDlg). The rules are in rules.js (npcRules, npcSpend, fastRecover, socialSeverity, resistStress); the hit dialog's part is roster.js hitGate and applyHit; allies are roster.js crewSide (c.ally) |
 | `src/positions.js` | GM: positions in a fight (Position dialog, chips, Guard roll, Aim note), Rest, Recover Stress after a roll (GM and from a phone: playerRecover). Rules in rules.js (stanceOf, attackStance, aimReroll, guardEnds, repTask, RECOVER, REST, EXTRA_MAJOR, directCost) |
 | `src/viewer.js` | PDF viewer (user's own file, IndexedDB), text index, book setup |
 | `src/backup.js` | Campaign export and import |
@@ -175,7 +176,7 @@ How to keep agents cheap and safe:
    3. DONE 2026-12-02 (CHANGELOG "Batch 3"). Ship combat: warp core breach, Reroute Power, shield breakthroughs; the five ship talents whose roll the app has (Improved Shield Recharge, Improved Power Systems, Improved Damage Control, Backup EPS Conduits, Improved Warp Drive, pp. 223 and 224) and Tactical's Prepare (p. 305).
    4. DONE 2026-12-02 (CHANGELOG "Batch 4"). Characters and builder: mixed heritage (p. 99); Abundant Personnel; Reputation on the sheet artwork; the Expert role's extra value in Creation in Play; the builder's talent limits (core-coverage item 7: Bold and Cautious per department, Augmented Ability per attribute, Personal Effects several times, Former Initiate not with Joined); Supervisor's +1 Crew Support (p. 157, doubled with Abundant Personnel).
    5. DONE 2026-12-02 (CHANGELOG "Batch 5"). Player side: call back from the phone; the crew's ship on the player reference; NPC names hidden in logs.
-   6. Leftovers: NPC special rules, gear, social Stress.
+   6. DONE 2026-12-02 (CHANGELOG "Batch 6"). Leftovers: NPC special rules (Menacing, Initiative X, Massive, Immune to Pain, Resilient, Fast Recovery, Invulnerable, Extraordinary), NPC values, Escalation options, allies; gear (forcefield, one hand, Escalation as obtained); resisting a request with Stress. Two rulings for the owner (forcefield, Menacing while hidden) are under Rulings.
    Whatever her first session (Sunday 2026-12-06) turns up goes to the top. Jem'Hadar and Borg extras only if someone plays one. No more helper agents needed: the reading-heavy checks are done.
 4. Then ask her what's next. Don't invent new features. (The data audit is done: all four accuracy phases, 2026-12-02.)
 
@@ -251,6 +252,10 @@ Read the whole section, its boxes and sidebars, and the pages it points to: neve
 - **Shield marks** (pp. 185, 308, 309): drawn where "below half" and "below a quarter" begin, the damage rule the app has always used; for an even maximum the book's breakthrough points (rounded up) are one cell earlier. Not raised with the owner as a ruling: the damage rule is explicit.
 - **Former Initiate and Joined** (p. 154): the book says Former Initiate can't be taken with Joined; the builder also stops Joined after Former Initiate (batch 4 ruling).
 - **Mixed heritage** (p. 99): the second species is kept as `heritage` on the sheet and the GM's character; only the builder uses it for talent requirements (the GM screen's development dialog doesn't check species requirements anyway).
+- **Personal forcefield** (p. 245), batch 6 ruling, FLAGGED to the owner 2026-12-02 (no answer yet). The book ties the sacrifice to avoiding an Injury and says the Injury turns to Stun, which only matters if the Injury lands. Read as used instead of avoiding: a Deadly Injury becomes Stun (Defeated, not Dying), no Stress or Threat, and the field burns out. Offered only for Deadly hits. The other reading (sacrificed while avoiding with Stress) changes nothing the app tracks. One button in roster.js hitDlg (data-h="ff").
+- **Menacing** (p. 352): counts when the NPC is placed in the active scene, even hidden from players (batch 6 ruling, told to the owner). Each scene it enters counts again, as the book says.
+- **Allies** (p. 347): an ally changes only Momentum and Threat (the book's list); turn order stays as for any NPC (batch 6 ruling, told to the owner).
+- **Resisting a request** (pp. 280 to 282): the book's lie wording mixes Difficulty and severity; read as +1 severity, as the rules entry had it; a Notable NPC's resist shares its once-a-scene avoid (p. 278).
 - **Direct** (p. 289; the book's sentence drops a word: "attempt a single [major action]", as p. 298 says): the GM roller only; a phone player is Directed by the GM setting up the roll. It uses the leader's turn.
 
 Done (see CHANGELOG): the social conflict and starship step-by-step sheets; station actions, breach patches and repairs; the five ship-combat Conn talents; other player characters' talents on the phone; department-only Crew Support; the pinned sheet (board B); the Starting a mission and Determination sheets; scenes prepared ahead.
@@ -258,7 +263,7 @@ Done (see CHANGELOG): the social conflict and starship step-by-step sheets; stat
 Not built, and not decided: auto-detecting talents, adventure text (own notes only: no book text), gear inventories, ship positions on a map. A chat set these aside on 2026-11-26 (commit 26cbad8); the owner never decided them. Ask her before treating any as out of scope.
 
 ## Running two test suites at once
-phone_test.py, gm_test.py, builder_test.py, privacy_test.py and design_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8846, 8851, 8861). run.py runs suites one at a time because they share local/campaign.json. Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
+phone_test.py, gm_test.py, builder_test.py, privacy_test.py and design_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8849, 8851, 8861). run.py runs suites one at a time because they share local/campaign.json. Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
 
 ## How the work is organised
 Claude is project manager, designer and developer in one session, under the owner's direction. Separate agents are used only for playtest rounds (see tools/playtest/README.md) and the occasional independent check. Mockups only for big new screens or layout changes; everything else is built directly and shown as screenshots. Pending designs awaiting the owner's decisions: "GM Screen: Batch 2 designs for review" (artifact), source in design-batch2/ in this repo.

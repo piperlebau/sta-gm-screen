@@ -9,6 +9,8 @@ const KIND = {
   ship: "Starship"
 };
 const isCrew = c => c.kind === "pc" || c.kind === "support";
+// the players' side for Momentum and Threat: the crew, and an NPC the GM marks as an ally (Core p. 347)
+const crewSide = c => !!c && (isCrew(c) || !!c.ally);
 const usesStress = c => isCrew(c) && c.stressMax > 0;
 const usesThreat = c => c.kind === "notable" || c.kind === "major";
 // NPCs and NPC ships can be hidden from the players (c.hidden): new ones start hidden, older saves without the flag stay
@@ -101,6 +103,24 @@ function groupCards(arr) {
   }
   return h;
 }
+// batch 6 (Core pp. 239 to 245, 346 to 352): an NPC's side, Escalation options, Staggered, a personal forcefield
+function npcChips(c) {
+  const ex = isCrew(c) ? [] : escOpts(c);
+  return html`${c.ally ? html`<span class="chip">Ally: uses Momentum, adds Threat</span>` : ""}${c.stag ? html`<span class="chip bad">Staggered: no actions on its next turn</span>` : ""}${
+    c.ff === "on" ? html`<span class="chip">Forcefield: Protection ${String(FORCEFIELD)}</span>` : c.ff === "out" ? html`<span class="chip bad">Forcefield burnt out</span>` : ""
+  }${ex.map((n, i) =>
+    escAdded(c, n)
+      ? html`<span class="chip">${n}: added (Escalation)</span>`
+      : html`<button class="chip" data-c="esc${String(i)}" aria-label="Add ${n} for 1 Threat (Escalation, Core p. 347)">${n}: add for 1 Threat</button>`
+  )}`;
+}
+function npcBtns(c) {
+  if (isCrew(c)) return "";
+  const R = npcRules(c);
+  return html`${usesThreat(c) && list(c.values).length ? html`<button class="btn" data-c="nval">Values</button>` : ""}${
+    R.fastRecovery && list(c.injuries).some(j => j.sev) ? html`<button class="btn" data-c="fastrec">Fast Recovery</button>` : ""
+  }<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>`;
+}
 function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
   const fat = isFatigued(c),
@@ -116,7 +136,7 @@ function cardHtml(c) {
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
     ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
-    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
+    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
       // Defeated: Revive leads and the actions it can't take are gone, not greyed out (DESIGN.md rule 6)
@@ -125,7 +145,7 @@ function cardHtml(c) {
         : html`${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Ask to roll</button>` : ""}
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button>`
     }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : ""}</button>`)}
-    <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
+    <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${npcBtns(c)}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
     ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn" data-c="open">Sheet</button>${veilBtn(c, c.hidden)}</div></div>`;
 }
@@ -141,7 +161,9 @@ function whoLine(c) {
   if (usesStress(c)) return html`${raw(bar(c.stress, c.stressMax))}<span>Stress ${c.stress} of ${c.stressMax}${hid}</span>`;
   if (isShip(c))
     return html`${raw(bar(c.shields, c.shieldsMax))}<span>Shields ${c.shields} of ${c.shieldsMax}${c.side === "gm" ? ", turns " + (c.turns || 0) + " of " + c.scale : ""}${hid}</span>`;
-  return html`<span>${usesThreat(c) ? KIND[c.kind] + ", Personal Threat " + c.pthreat : c.kind === "minor" ? "Minor: any Injury defeats it" : KIND[c.kind]}${hid}</span>`;
+  const ini = npcRules(c).initiative,
+    tn = ini > 1 ? ", turns " + (c.turns || 0) + " of " + ini : "";
+  return html`<span>${usesThreat(c) ? KIND[c.kind] + ", Personal Threat " + c.pthreat : c.kind === "minor" ? "Minor: any Injury defeats it" : KIND[c.kind]}${tn}${hid}</span>`;
 }
 function renderRoster() {
   const here = state.chars.filter(c => c.sceneId === cur().id),
@@ -255,7 +277,25 @@ $("#roster").addEventListener("click", ev => {
       return;
     }
     if (a === "fat") return shutDlg(c);
-    if (a === "hit") return hitDlg(c);
+    if (a === "nval") return npcValueDlg(c);
+    if (a === "fastrec") return fastRecDlg(c);
+    if (a === "ally") {
+      c.ally = !c.ally;
+      addLog(c.name + (c.ally ? " is an ally in this scene: it uses group Momentum and adds Threat as a player would (Core p. 347)." : " is an adversary again."), c.sceneId);
+    } else if (/^esc\d+$/.test(a)) {
+      const n = escOpts(c)[+a.slice(3)];
+      if (!n || escAdded(c, n)) return;
+      // the GM spends 1 Threat; an ally's ability adds it instead (p. 347)
+      if (!c.ally && state.threat < 1) {
+        openDlg("Escalation", html`<p>Adding ${n} costs 1 Threat, and the pool is empty.</p>`, null, null, null);
+        $("#dlgCancel").textContent = "Close";
+        return;
+      }
+      state.threat = c.ally ? state.threat + 1 : state.threat - 1;
+      c.esc = list(c.esc).concat(n);
+      addLog(c.name + " gets " + n + " (Escalation, " + (c.ally ? "+1" : "1") + " Threat, Core p. 347).", c.sceneId);
+      pools();
+    } else if (a === "hit") return hitDlg(c);
     if (a === "call") return callRoll(c);
     if (a === "value") return valueDlg(c);
     if (a === "back") return backDlg(c);
@@ -279,8 +319,9 @@ $("#roster").addEventListener("click", ev => {
       if (!isFatigued(c)) c.shut = ""; // the shut-down attribute lasts only while Fatigued
     } else if (a === "det+") c.det = clamp(c.det + 1, 0, 3);
     else if (a === "det-") c.det = clamp(c.det - 1, 0, 3);
-    else if (a === "pt+") c.pthreat = clamp(c.pthreat + 1, 0, c.pthreatMax);
-    else if (a === "pt-") c.pthreat = clamp(c.pthreat - 1, 0, c.pthreatMax);
+    // a value working against an NPC can lift Personal Threat over its starting amount (p. 346): + stops at the larger
+    else if (a === "pt+") c.pthreat = Math.min(Math.max(c.pthreat, c.pthreatMax), c.pthreat + 1);
+    else if (a === "pt-") c.pthreat = Math.max(0, c.pthreat - 1);
     else if (a === "revive") {
       // a Stun Injury lasts while Defeated; once revived it goes at the end of their next turn (Core p. 292): turnDone
       c.defeated = false;
@@ -348,45 +389,88 @@ const protWords = c => {
     s = protOf(c, true);
   return a || s ? ", Protection " + a + (s !== a ? " (" + s + " against Stun)" : "") : "";
 };
-const protOf = (c, stun) => (c.protection || 0) + (isCrew(c) ? speciesProtection(speciesName(c), stun) + talentProtection(c, stun) : 0);
+const protOf = (c, stun) => (c.ff === "on" ? Math.max(c.protection || 0, FORCEFIELD) : c.protection || 0) + (isCrew(c) ? speciesProtection(speciesName(c), stun) + talentProtection(c, stun) : 0);
 const hitStun = () => !$("#hType") || $("#hType").value !== "Deadly";
 // prone in cover: +1 Protection (Core p. 288), ticked by the attack or by the GM
 const coverProt = () => ($("#hCover") && $("#hCover").checked ? 1 : 0);
 const hitSev = c => Math.max(1, num("hSev", 3) - (pierced() ? 0 : protOf(c, hitStun()) + coverProt()));
+// what stops an Injury before any choice to avoid it (Core pp. 351 and 352): Invulnerable (unless its weakness is used),
+// Immune to Pain against Stun, and Resilient's d20
+function hitGate(c, R) {
+  const f = ((c.attributes || {}).fitness || 0);
+  if (R.invulnerable && !($("#hWeak") && $("#hWeak").checked)) {
+    const v = R.invulnerable,
+      fx = [v.staggered ? "it takes no actions on its next turn (Staggered)" : "", v.wrathful ? "add 2 Threat (Wrathful)" : ""].filter(Boolean);
+    return {
+      o: html`<button type="button" class="btn pri" data-h="inv">Not Injured${fx.length ? ": " + fx.join(", ") : ""}</button>`,
+      note: " Invulnerable: it can't be Injured" + (v.weakness ? " unless the attack uses its weakness." : ".")
+    };
+  }
+  if (R.immunePain && hitStun()) return {o: '<button type="button" class="btn pri" data-h="pain">No effect</button>', note: " Immune to Pain: it ignores Stun Injuries."};
+  if (!R.resilient) return null;
+  if (!dlg.resil)
+    return {
+      o: realDice()
+        ? html`<button type="button" class="btn pri" data-h="res1">Rolled ${String(f)} or under</button><button type="button" class="btn" data-h="res0">Rolled over ${String(f)}</button>`
+        : '<button type="button" class="btn pri" data-h="resroll">Roll a d20 for Resilient</button>',
+      note: " Resilient: roll a d20 first; at or under its Fitness (" + f + "), the Injury is not inflicted."
+    };
+  if (dlg.resil.ok)
+    return {o: '<button type="button" class="btn pri" data-h="resok">No Injury</button>', note: " Resilient: " + (dlg.resil.real ? "rolled" : "rolled " + dlg.resil.v + ",") + " at or under Fitness " + f + ", so the Injury is not inflicted."};
+  return null;
+}
 function hitDlg(c) {
   hitReq.from = "";
   dlg.hitChar = c;
+  dlg.resil = null; // Resilient's d20, once rolled (p. 352)
   openDlg(
     "Hit on " + c.name,
     html`${field("hSev", "Severity of the attack or hazard", 3, 1, 9)}<label for="hType">Injury type</label><select id="hType">
       <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
       <input id="hName" type="text" placeholder="Disruptor burn">
-      ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}
-      <p id="hOut" class="out"></p><div id="hOpts" class="trkBtns"></div><p class="cite">Rules: Core pp. 277 and 290 to 292.</p>`,
+      ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
+      <p id="hOut" class="out"></p><div id="hOpts" class="trkBtns"></div><p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}.</p>`,
     null,
     null,
     () => {
-      const sev = hitSev(c);
+      const sev = hitSev(c),
+        R = npcRules(c),
+        gate = hitGate(c, R);
       let o = "",
         note = "";
-      const take = '<button type="button" class="btn" data-h="take">Take the Injury (Defeated)</button>';
-      if (c.kind === "minor" || (c.kind === "support" && !c.stressMax)) {
-        o = '<button type="button" class="btn pri" data-h="down">Defeated</button>';
+      // Massive (p. 368): Injuries count up to three before it is Defeated
+      const n = list(c.injuries).filter(j => j.sev).length + 1,
+        take = injuryDefeats(c, n)
+          ? '<button type="button" class="btn" data-h="take">Take the Injury (Defeated)</button>'
+          : html`<button type="button" class="btn" data-h="take">Take the Injury (${String(n)} of ${String(MASSIVE_INJURIES)}: Massive)</button>`,
+        // personal forcefield (p. 245), the batch 6 ruling: instead of avoiding, a Deadly Injury becomes Stun and the field burns out
+        ff = c.ff === "on" && !hitStun() ? '<button type="button" class="btn" data-h="ff">Sacrifice the forcefield: a Stun Injury instead</button>' : "";
+      if (gate) {
+        o = gate.o;
+        note = gate.note;
+      } else if ((c.kind === "minor" || (c.kind === "support" && !c.stressMax)) && injuryDefeats(c, n)) {
+        o = '<button type="button" class="btn pri" data-h="down">Defeated</button>' + ff;
+        note = " This character cannot avoid Injuries.";
+      } else if (c.kind === "minor" || (c.kind === "support" && !c.stressMax)) {
+        o = take;
         note = " This character cannot avoid Injuries.";
       } else if (isCrew(c)) {
         if (c.stress >= c.stressMax) note = " Fatigued, so the Injury cannot be avoided.";
         else if (c.stress + sev <= c.stressMax)
           o = html`<button type="button" class="btn pri" data-h="avoid">Avoid: mark ${sev} Stress</button>`;
         else o = '<button type="button" class="btn pri" data-h="avoid">Avoid: fill the Stress track and take a complication</button>';
-        o += take;
+        o += take + ff;
         if (local && c.kind === "pc") o += '<button type="button" class="btn" data-h="ask">Let the player choose</button>';
       } else if (usesThreat(c)) {
+        const pay = npcSpend(c, sev, state.threat, !!c.ally);
         if (c.kind === "notable" && c.avoided) note = " Already avoided once this scene.";
-        else if (c.pthreat + state.threat >= sev)
-          o = html`<button type="button" class="btn pri" data-h="avoid">Avoid: spend ${sev} Threat (${Math.min(c.pthreat, sev)} Personal, ${Math.max(0, sev - c.pthreat)} from the pool)</button>`;
+        else if (c.ally)
+          o = html`<button type="button" class="btn pri" data-h="avoid">Avoid: ${pay.personal ? pay.personal + " Personal Threat" + (pay.add ? ", " : "") : ""}${pay.add ? "add " + pay.add + " Threat (an ally)" : ""}</button>`;
+        else if (pay.ok)
+          o = html`<button type="button" class="btn pri" data-h="avoid">Avoid: spend ${sev} Threat (${pay.personal} Personal, ${pay.pool} from the pool)</button>`;
         else note = " Not enough Threat to avoid it.";
-        o += take;
-      } else o = take;
+        o += take + ff;
+      } else o = take + ff;
       $("#hOut").textContent =
         "Severity " +
         sev +
@@ -396,6 +480,7 @@ function hitDlg(c) {
             : " after Protection " + (protOf(c, hitStun()) + coverProt())
           : "") +
         "." +
+        (gate || !R.resilient || !dlg.resil ? "" : " Resilient: rolled " + (dlg.resil.real ? "over" : dlg.resil.v + ", over") + " Fitness " + dlg.resil.fitness + ", so the Injury lands.") +
         note;
       // Help adds the steps; the choices stay
       if (guideOn()) $("#hOut").insertAdjacentHTML("beforeend", guideHit(c));
@@ -411,6 +496,13 @@ onDlg("h", b => {
     a = b.dataset.h,
     next = list(dlg.hitNext);
   if (a === "ask") return askHit(c, {sev, type, name: $("#hName").value.trim()});
+  // Resilient (p. 352): the d20 comes before any choice to avoid
+  if (/^res/.test(a) && a !== "resok") {
+    const f = ((c.attributes || {}).fitness || 0);
+    dlg.resil = a === "resroll" ? fitnessRoll(c, d20()) : {v: a === "res1" ? f : f + 1, fitness: f, ok: a === "res1", real: true};
+    if ($("#dlgBody").oninput) $("#dlgBody").oninput();
+    return;
+  }
   applyHit(c, {sev, type, name: $("#hName").value.trim()}, a);
   if (next.length) hitNextOpen(next);
 });
@@ -437,14 +529,34 @@ function applyHit(c, h, a) {
       if (c.stress + sev > c.stressMax) cur().note = c.name + " filled the Stress track: give them a complication.";
       c.stress = clamp(c.stress + sev, 0, c.stressMax);
     } else {
-      const p = Math.min(c.pthreat, sev);
-      c.pthreat -= p;
-      state.threat = Math.max(0, state.threat - (sev - p));
+      // Personal Threat first, then the pool; an ally adds the rest to the pool instead (Core p. 347)
+      const pay = npcSpend(c, sev, state.threat, !!c.ally);
+      c.pthreat -= pay.personal;
+      state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
       c.avoided = true;
     }
-  } else if (a === "take") {
-    c.injuries.push({name: h.name || type + " injury", type, sev});
-    c.defeated = true;
+  } else if (a === "take" || a === "ff") {
+    const t = a === "ff" ? "Stun" : type;
+    if (a === "ff") {
+      c.ff = "out";
+      addLog(c.name + " sacrificed their forcefield: the Injury becomes Stun and the field burns out (Core p. 245).", c.sceneId);
+    }
+    c.injuries.push({name: h.name || t + " injury", type: t, sev});
+    // Massive (p. 368): Defeated by the third Injury
+    if (injuryDefeats(c, c.injuries.filter(j => j.sev).length)) c.defeated = true;
+    else addLog(c.name + " is Massive: Injury " + c.injuries.filter(j => j.sev).length + " of " + MASSIVE_INJURIES + ", still standing (Core p. 368).", c.sceneId);
+  } else if (a === "none" || a === "inv" || a === "pain" || a === "resok") {
+    const R = npcRules(c);
+    let why = a === "pain" ? "is Immune to Pain: the Stun Injury has no effect (Core p. 351)" : a === "resok" ? "is Resilient: rolled " + (dlg.resil ? dlg.resil.v : "") + ", at or under Fitness, so the Injury is not inflicted (Core p. 352)" : "can't be Injured (Invulnerable, Core p. 351)";
+    if (a === "inv" && R.invulnerable && R.invulnerable.staggered) {
+      c.stag = true;
+      why += "; Staggered: it takes no actions on its next turn";
+    }
+    if (a === "inv" && R.invulnerable && R.invulnerable.wrathful) {
+      state.threat += 2;
+      why += "; Wrathful: +2 Threat";
+    }
+    addLog(c.name + " " + why + ".", c.sceneId);
   } else if (a === "down") {
     c.defeated = true;
     c.injuries.push({name: type === "Deadly" ? "Killed" : "Unconscious", type, sev});
@@ -665,7 +777,7 @@ function editChar(c, kind) {
               20
             )
           : ""
-      }<p class="sub" id="eStressWhy"></p>${thr ? field("ePT", "Personal Threat", c ? c.pthreatMax : k === "major" ? 6 : 3, 0, 12) : ""}${field("eProt", "Protection", c ? c.protection : 0, 0, 5)}${txt("eTr", "Traits, separated by commas", c ? list(c.traits).join(", ") : "", "Human, Starfleet officer")}${txt("eFoc", "Focuses, separated by commas", c ? list(c.focuses).join(", ") : "", "")}${txt("eVal", "Values, separated by semicolons", c ? list(c.values).join("; ") : "", "")}
+      }<p class="sub" id="eStressWhy"></p>${thr ? field("ePT", "Personal Threat", c ? c.pthreatMax : k === "major" ? 6 : 3, 0, 12) : ""}${field("eProt", "Protection", c ? c.protection : 0, 0, 5)}<label for="eFF">Personal forcefield (Protection ${String(FORCEFIELD)}; it can be sacrificed to turn an Injury to Stun)</label><select id="eFF">${[["", "None"], ["on", "Working"], ["out", "Burnt out"]].map(([v, t]) => html`<option value="${v}"${(c ? c.ff || "" : "") === v ? " selected" : ""}>${t}</option>`)}</select>${txt("eTr", "Traits, separated by commas", c ? list(c.traits).join(", ") : "", "Human, Starfleet officer")}${txt("eFoc", "Focuses, separated by commas", c ? list(c.focuses).join(", ") : "", "")}${txt("eVal", "Values, separated by semicolons", c ? list(c.values).join("; ") : "", "")}
       <label for="eNotes">Notes (talents, gear, reminders)</label><textarea id="eNotes" rows="3">${c ? c.notes : ""}</textarea>`,
     c ? "Save" : "Add to roster",
     () => {
@@ -697,6 +809,7 @@ function editChar(c, kind) {
       t.pthreatMax = pm;
       t.pthreat = clamp(t.pthreat, 0, pm);
       t.protection = Math.max(0, num("eProt", 0));
+      t.ff = $("#eFF").value;
       const sp = (id, re) =>
         $("#" + id)
           .value.split(re)
@@ -877,6 +990,12 @@ $("#traits").addEventListener("click", ev => {
           c.conds = list(c.conds).filter(k => k !== "brace");
           if (c.side === "gm") condsTurnStart(c);
         }
+      } else if (!isCrew(c) && npcRules(c).initiative > 1) {
+        // Initiative X (Core p. 351): X turns a round, counted like an NPC ship's
+        const x = npcRules(c).initiative,
+          was = c.turns || 0;
+        c.turns = (was + 1) % (x + 1);
+        c.acted = c.turns >= x;
       } else {
         if (c.acted) c.acted = false;
         else if (isCrew(c)) crewActed(c);

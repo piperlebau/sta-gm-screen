@@ -70,16 +70,70 @@ const ACTS = {
   fire: ["Fire", "Which ship fires?", c => isShip(c) && !c.defeated, c => fireDlg(c)],
   shipdmg: ["Take damage", "Which ship is hit?", c => isShip(c), c => damageDlg(c)],
   stations: ["Stations", "Which ship?", c => isShip(c) && !c.defeated, c => stationsDlg(c)],
-  stress: [
-    "Mark Stress",
-    "Who takes the Stress?",
-    c => usesStress(c),
-    c => {
-      setView("scene");
-      showCard(c.id, true);
-    }
-  ]
+  stress: ["Resist with Stress", "Who resists?", c => !c.defeated && (usesStress(c) || usesThreat(c)), c => resistDlg(c)]
 };
+// resisting a request after losing the opposed task (Core pp. 280 to 282): the severity is the asker's successes, +1 for each
+// 2 Momentum they spend, +1 for each lie that worked and each piece of evidence accepted (rules.js socialSeverity). A
+// character marks it as Stress; a Notable or Major NPC spends that much Threat instead, a Notable once a scene (p. 278).
+function resistDlg(c) {
+  dlg.resist = c.id;
+  openDlg(
+    c.name + " resists",
+    html`<div class="two"><span>${field("rsS", "The asker's successes", 2, 0, 9)}</span><span>${field("rsM", "Momentum the asker spends on it", 0, 0, 12)}</span></div>
+      <div class="two"><span>${field("rsL", "Lies that worked", 0, 0, 9)}</span><span>${field("rsE", "Evidence they accepted", 0, 0, 9)}</span></div>
+      <p class="out" id="rsOut"></p><div class="trkBtns" id="rsBtns"></div><p class="hint">Each lie also widens the liar's complication range by 1: set it in their roll.</p><p class="cite">Rules: Core pp. 278 and 280 to 282.</p>`,
+    null,
+    null,
+    resistInput
+  );
+  $("#dlgCancel").textContent = "Close";
+  resistInput();
+}
+function resistInput() {
+  const c = charById(dlg.resist);
+  if (!c) return;
+  const sev = socialSeverity({succ: num("rsS", 0), mom: num("rsM", 0), lies: num("rsL", 0), evidence: num("rsE", 0)}),
+    give = '<button type="button" class="btn" data-rs="give">Gives in</button>';
+  let o = "",
+    why = "";
+  if (isCrew(c)) {
+    const r = resistStress(c, sev);
+    if (r.ok) o = html`<button type="button" class="btn pri" data-rs="stress">Resists: mark ${String(sev)} Stress${r.comp ? ", fill the track and take a complication" : ""}</button>`;
+    else why = " " + c.name + " can't resist with Stress: " + r.why + ".";
+  } else {
+    const pay = npcSpend(c, sev, state.threat, !!c.ally);
+    if (c.kind === "notable" && c.avoided) why = " " + c.name + " has already avoided a consequence this scene.";
+    else if (!pay.ok) why = " Not enough Threat for " + c.name + " to resist.";
+    else o = html`<button type="button" class="btn pri" data-rs="threat">Resists: ${c.ally ? "Personal Threat " + pay.personal + ", add " + pay.add + " Threat" : "spend " + sev + " Threat (" + pay.personal + " Personal, " + pay.pool + " from the pool)"}</button>`;
+  }
+  $("#rsOut").textContent = "Severity " + sev + "." + why;
+  $("#rsBtns").innerHTML = o + give;
+}
+onDlg("rs", b => {
+  const c = charById(dlg.resist);
+  if (!c) return;
+  const sev = socialSeverity({succ: num("rsS", 0), mom: num("rsM", 0), lies: num("rsL", 0), evidence: num("rsE", 0)}),
+    a = b.dataset.rs;
+  if (a === "give") addLog(c.name + " gives in to the request.", c.sceneId);
+  else if (a === "stress") {
+    const r = resistStress(c, sev);
+    if (!r.ok) return;
+    c.stress = r.stress;
+    if (r.comp) cur().note = c.name + " filled the Stress track resisting: give them a complication.";
+    addLog(c.name + " resists the request: " + sev + " Stress" + (r.comp ? ", the track is full and a complication follows" : "") + " (Core p. 280).", c.sceneId);
+  } else if (a === "threat") {
+    const pay = npcSpend(c, sev, state.threat, !!c.ally);
+    if (!pay.ok) return;
+    c.pthreat -= pay.personal;
+    state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
+    c.avoided = true;
+    addLog(c.name + " resists the request: " + sev + " Threat (Core pp. 278 and 280).", c.sceneId);
+  }
+  closeDlg();
+  save();
+  pools();
+  renderRoster();
+});
 let sheetOn = "hit",
   pracStep = {};
 const stepsBox = document.createElement("div");

@@ -4,8 +4,7 @@ const WEAPONS = () => {
   const e = byId["weapons-table"];
   return e && e.table
     ? e.table.rows
-        .filter(r => r[6] !== "Standard" || true)
-        .map(r => ({name: r[0], type: r[1], injury: r[2], severity: +r[3], size: r[4], qualities: r[5]}))
+        .map(r => ({name: r[0], type: r[1], injury: r[2], severity: +r[3], size: r[4], qualities: r[5], cost: r[6] || ""}))
     : [];
 };
 // a builder sheet, cleaned: numbers in range, weapons from the table, talents with their text

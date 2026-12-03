@@ -532,9 +532,11 @@ function shutPick() {
       : "Not sent: the GM screen isn't open.";
   };
 }
+// a weapon's Escalation cost (Core p. 239) still to pay: from the weapons table, once per kind of weapon (c.drawn)
+const pGearEsc = (c, w) => (w && !list(c && c.drawn).includes(w.name) ? gearEsc(w.cost || (PWEAPONS().find(x => x.name === w.name) || {}).cost) : 0);
 const PWEAPONS = () => {
   const e = DATA.find(x => x.id === "weapons-table");
-  return e && e.table ? e.table.rows.map(r => ({name: r[0], type: r[1], injury: r[2], severity: +r[3], size: r[4], qualities: r[5]})) : [];
+  return e && e.table ? e.table.rows.map(r => ({name: r[0], type: r[1], injury: r[2], severity: +r[3], size: r[4], qualities: r[5], cost: r[6] || ""})) : [];
 };
 let detCredit = false;
 function openRoll(call, atk) {
@@ -1197,12 +1199,14 @@ onDlg("r", async b => {
     }
     if (!roll.applied) {
       roll.applied = true;
-      const dt = roll.atk && roll.atk.deadly && !(s.tm && s.tm.deadlyFree) ? 1 : 0; // Killer's Instinct: no Threat for Deadly
-      if (s.cost || s.addT || s.po || dt || s.xmaj)
+      const dt = roll.atk && roll.atk.deadly && !(s.tm && s.tm.deadlyFree) ? 1 : 0, // Killer's Instinct: no Threat for Deadly
+        et = (roll.atk && roll.atk.esc) || 0;
+      if (s.cost || s.addT || s.po || dt || s.xmaj || et)
         await send({
           t: "roll",
           useM: s.useM,
-          addT: s.addT + dt,
+          addT: s.addT + dt + et,
+          drawn: et ? String(roll.atk.weapon.name || "") : "",
           po: s.po,
           xmaj: s.xmaj,
           poValue: s.po ? poPending || ($("#rVal") ? $("#rVal").value : "") : ""
@@ -1345,7 +1349,9 @@ function atkDlg() {
       <label for="pW">Weapon</label><select id="pW">
       ${ws.map((w, i) => html`<option value="${i}">${w.name} (${[w.type, w.injury + " " + w.severity, w.qualities].filter(x => x && String(x).trim()).join(", ")})</option>`)}
       </select><label for="pT">Target</label><select id="pT">${foes.map(t => html`<option value="${t.id}">${t.name}</option>`)}</select>
-      <label for="pI">Injury</label><select id="pI"></select><label class="chk">
+      <label for="pI">Injury</label><select id="pI"></select><label class="chk" id="pOneW" hidden>
+      <input id="pOne" type="checkbox"> Used in one hand: two-handed, so the roll adds 1</label><label class="chk" id="pEscW" hidden>
+      <input id="pEsc" type="checkbox"> <span id="pEscL"></span></label><label class="chk">
       <input id="pO" type="checkbox"> Opposed: the target is defending in melee or in cover</label>
       <label class="chk" id="pFarW" hidden><input id="pFar" type="checkbox" checked> From Medium range or further: they are prone</label><div id="pOpp" hidden>
       ${field("pOS", "Their successes (the GM tells you)", 1, 0, 9)}</div><p class="out" id="pSum"></p><div class="trkBtns">
@@ -1367,6 +1373,15 @@ function atkDlg() {
       keep = firstI || $("#pI").value;
     firstI = "";
     if (!ev || ev.target.id === "pW") $("#pO").checked = m; // melee is opposed when the target can defend (Core p. 290)
+    // a two-handed weapon in one hand, Difficulty +1 (Core p. 241); Escalation the first time this weapon is obtained (p. 239)
+    const esc = pGearEsc(c, w);
+    $("#pOneW").hidden = !/^2H$/i.test(String(w.size || "").trim());
+    if (!ev || ev.target.id === "pW") {
+      $("#pOne").checked = false;
+      $("#pEsc").checked = !!esc;
+    }
+    $("#pEscW").hidden = !esc;
+    $("#pEscL").textContent = esc ? "Just obtained: Escalation " + esc + ", adds " + esc + " Threat" : "";
     $("#pI").innerHTML = (/stun/i.test(inj) && /deadly/i.test(inj) ? ["Stun", "Deadly"] : /deadly/i.test(inj) ? ["Deadly"] : ["Stun"])
       .map(o => html`<option${o === keep ? " selected" : ""}>${raw(o)}</option>`)
       .join("");
@@ -1377,7 +1392,7 @@ function atkDlg() {
     $("#pSum").textContent =
       (m ? "Melee: Daring + Security. The target must be within reach." : "Ranged: Control + Security. The target must be in sight.") +
       " Difficulty " +
-      (($("#pO").checked ? num("pOS", 1) : m ? 1 : 2) + st.diff) +
+      (($("#pO").checked ? num("pOS", 1) : m ? 1 : 2) + st.diff + oneHandDiff(w, $("#pOne").checked)) +
       (st.why.length ? " (" + tg.name + " " + st.why.join("; ") + ")" : "") +
       "." +
       (reachDiff(c, m) ? " You are within Reach of an enemy: the roll adds 1." : "") +
@@ -1406,7 +1421,9 @@ onDlg("pa2=go", () => {
       weapon: w,
       deadly: $("#pI").value === "Deadly",
       opposed: $("#pO").checked,
-      st
+      st,
+      // Escalation paid as the weapon is obtained (Core p. 239): sent with the roll, so the GM screen adds the Threat once
+      esc: pGearEsc(c, w) && $("#pEsc").checked ? pGearEsc(c, w) : 0
     };
   openRoll(
     {
@@ -1415,7 +1432,7 @@ onDlg("pa2=go", () => {
       dept: w.nerve
         ? ["security", "science", "medicine"].reduce((a, k) => ((c.departments || {})[k] > (c.departments || {})[a] ? k : a), "security")
         : "security",
-      diff: ($("#pO").checked ? Math.max(0, num("pOS", 1)) : m ? 1 : 2) + st.diff,
+      diff: ($("#pO").checked ? Math.max(0, num("pOS", 1)) : m ? 1 : 2) + st.diff + oneHandDiff(w, $("#pOne").checked),
       focus: focusFor(c.focuses, {weapon: w, melee: m}), // e.g. Hand Phasers for a phaser
       what: "Attack " + atk.targetName + " with " + w.name
     },

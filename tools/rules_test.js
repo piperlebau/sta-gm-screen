@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, lieRange, resistStress});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -922,6 +922,35 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   const ctx = {A: ["control", "daring", "fitness", "insight", "presence", "reason"], D: ["command", "conn", "engineering", "medicine", "science", "security"], F: {attrMax: 12, deptMax: 5, untappedAttrMax: 11, untappedDeptMax: 4}, spBonus: () => ({choose: 0, from: [], fixed: []}), spAttrs: () => []};
   eq("Creation in Play: an Expert has four values left to name, others three", [R.cipDerive({role: "expert"}, ctx).open.values, R.cipDerive({role: "science-officer"}, ctx).open.values], [4, 3]);
   eq("Creation in Play: an Expert filling in now keeps four", R.cipDerive({role: "expert", fill: true, values: ["a", "b", "c", "d", "e"]}, ctx).values.length, 4);
+}
+// ---- batch 6: NPC special rules (Core pp. 346 to 352, 368), gear (pp. 239 to 245), social Stress (pp. 280 to 282)
+{
+  const dragon = {kind: "major", attributes: {fitness: 12}, special: [{name: "Massive"}, {name: "Menacing 3"}, {name: "Initiative 2"}]},
+    jh = {kind: "notable", special: [{name: "Immune to Pain", text: "See page 351."}]},
+    beast = {kind: "notable", attributes: {fitness: 9}, special: [{name: "Resilient"}, {name: "Fast Recovery"}, {name: "Extraordinary Fitness 1"}], extraordinary: {reason: 2}};
+  const r = R.npcRules(dragon);
+  eq("NPC rules: Menacing 3, Initiative 2, Massive", [r.menacing, r.initiative, r.massive, r.immunePain], [3, 2, true, false]);
+  eq("NPC rules: no special rules means one turn, nothing else", R.npcRules({}), {menacing: 0, initiative: 1, massive: false, immunePain: false, resilient: false, fastRecovery: false, invulnerable: null, extra: {}});
+  eq("NPC rules: Immune to Pain, alone or with other sources", [R.npcRules(jh).immunePain, R.npcRules({special: [{name: "Immune to Fear and Pain"}]}).immunePain, R.npcRules({special: [{name: "Immune to Cold"}]}).immunePain], [true, true, false]);
+  eq("NPC rules: Extraordinary from the name and the maker's field", R.npcRules(beast).extra, {reason: 2, fitness: 1});
+  eq("NPC rules: Invulnerable and its variations", [R.npcRules({special: [{name: "Invulnerable (Staggered)", text: ""}]}).invulnerable, R.npcRules({special: [{name: "Invulnerable", text: "Specific weakness: dilithium. Wrathful."}]}).invulnerable], [{weakness: false, staggered: true, wrathful: false}, {weakness: true, staggered: false, wrathful: true}]);
+  eq("Massive: defeated by the third Injury, others by the first", [R.injuryDefeats(dragon, 2), R.injuryDefeats(dragon, 3), R.injuryDefeats(jh, 1)], [false, true, true]);
+  eq("Resilient: a d20 at or under Fitness", [R.fitnessRoll(beast, 9).ok, R.fitnessRoll(beast, 10).ok], [true, false]);
+  const hurt = Object.assign({}, beast, {defeated: true, injuries: [{name: "a"}, {name: "b"}]});
+  eq("Fast Recovery: one Injury goes, still Defeated with one left", (({injuries, defeated}) => [injuries.length, defeated])(R.fastRecover(hurt, 3)), [1, true]);
+  eq("Fast Recovery: the last Injury goes and it is up again", R.fastRecover(Object.assign({}, hurt, {injuries: [{name: "a"}]}), 9).defeated, false);
+  eq("Fast Recovery: over Fitness, nothing changes", (({ok, injuries, defeated}) => [ok, injuries.length, defeated])(R.fastRecover(hurt, 10)), [false, 2, true]);
+  eq("NPC Threat: Personal first, then the pool", R.npcSpend({pthreat: 1}, 3, 5, false), {ok: true, personal: 1, pool: 2, add: 0});
+  eq("NPC Threat: an adversary that can't pay", R.npcSpend({pthreat: 1}, 3, 1, false).ok, false);
+  eq("NPC Threat: an ally adds the rest to the pool", R.npcSpend({pthreat: 1}, 3, 0, true), {ok: true, personal: 1, pool: 0, add: 2});
+  const kv = {attacks: [{name: "Disruptor pistol", escalation: 0}, {name: "Bat'leth", escalation: 1}], esc: []};
+  eq("Escalation options: only the marked attacks, until added", [R.escOpts(kv), R.escAdded(kv, "Bat'leth"), R.escAdded(kv, "Disruptor pistol"), R.escAdded(Object.assign({}, kv, {esc: ["Bat'leth"]}), "Bat'leth")], [["Bat'leth"], false, true, true]);
+  eq("gear Escalation from the cost column", ["Opp. 1, Esc. 2", "Opp. 1", "Standard", "Opportunity 1, Escalation 2", ""].map(R.gearEsc), [2, 0, 0, 2, 0]);
+  eq("a two-handed weapon in one hand is 1 harder", [R.oneHandDiff({size: "2H"}, true), R.oneHandDiff({size: "1H"}, true), R.oneHandDiff({size: "2H"}, false)], [1, 0, 0]);
+  eq("social Stress: successes, 2 Momentum each, lies, evidence", [R.socialSeverity({succ: 3}), R.socialSeverity({succ: 3, mom: 5, lies: 1, evidence: 2})], [3, 8]);
+  const pc = {kind: "pc", stress: 8, stressMax: 10, attributes: {fitness: 10}};
+  eq("resisting with Stress: marked, and past the maximum a complication", [R.resistStress(pc, 2), R.resistStress(pc, 3)], [{ok: true, stress: 10, comp: false}, {ok: true, stress: 10, comp: true}]);
+  eq("resisting with Stress: not while Fatigued", R.resistStress(Object.assign({}, pc, {stress: 10}), 1).ok, false);
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

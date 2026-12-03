@@ -26,6 +26,28 @@ function disarmOpts(T) {
 const defTalent = T => (hasTalent(T, "Warrior's Spirit") ? "Warrior's Spirit" : hasTalent(T, "The Ushaan") ? "The Ushaan" : "");
 // the target's position for this attack (rules.js attackStance): a ranged attack opposed is one into cover (p. 287)
 const atkStance = (T, m) => attackStance(T, {melee: m, far: !!($("#kFar") && $("#kFar").checked), cover: !m && $("#kO").checked});
+// Escalation for this weapon, if any is still to pay: gear a crew member obtains (Core p. 239: Esc. N from the weapons table,
+// once per kind), or an NPC's Escalation option (p. 347: 1 Threat, kept in c.esc)
+function atkEsc(A, w) {
+  if (!A || !w) return null;
+  if (isCrew(A)) {
+    const n = gearEsc(w.cost || (WEAPONS().find(x => x.name === w.name) || {}).cost);
+    return n && !list(A.drawn).includes(w.name) ? {gear: true, n, label: "Just obtained: Escalation " + n + ", adds " + n + " Threat"} : null;
+  }
+  return escAdded(A, w.name) ? null : {gear: false, n: 1, label: "An Escalation option: add it now for 1 Threat"};
+}
+function escPay(A, w, esc) {
+  if (esc.gear) {
+    state.threat += esc.n;
+    A.drawn = list(A.drawn).concat(w.name);
+    addLog(A.name + " obtains " + w.name + ": Escalation " + esc.n + ", +" + esc.n + " Threat (Core p. 239).", A.sceneId);
+  } else {
+    state.threat = crewSide(A) ? state.threat + 1 : Math.max(0, state.threat - 1);
+    A.esc = list(A.esc).concat(w.name);
+    addLog(A.name + " gets " + w.name + " (Escalation, " + (crewSide(A) ? "+1" : "1") + " Threat, Core p. 347).", A.sceneId);
+  }
+  pools();
+}
 function attackDlg(c) {
   const f = fighters();
   if (f.length < 2) {
@@ -42,7 +64,9 @@ function attackDlg(c) {
       </select><div id="kChW" hidden><label for="kCh">Charged: took the Prepare minor action first</label><select id="kCh">
       <option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option>
       <option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option>
-      <option value="Area">Yes, Area: severity 1 less, and it can hit others nearby</option></select></div><label class="chk">
+      <option value="Area">Yes, Area: severity 1 less, and it can hit others nearby</option></select></div><label class="chk" id="kOneW" hidden>
+      <input id="kOne" type="checkbox"> Used in one hand<span class="hint">: a two-handed weapon, Difficulty +1</span></label>
+      <label class="chk" id="kEscW" hidden><input id="kEsc" type="checkbox"> <span id="kEscL"></span></label><label class="chk">
       <input id="kO" type="checkbox"> Opposed<span class="hint">: the target is aware and defending in melee, or is in cover</span></label>
       <label class="chk" id="kFarW" hidden><input id="kFar" type="checkbox" checked> From Medium range or further<span class="hint">: the target is prone</span></label><div id="kOpp" hidden>
       <label for="kDF">Target's focus for the defence</label><select id="kDF"></select><div class="two">
@@ -51,7 +75,7 @@ function attackDlg(c) {
       <p class="hint" id="kTal" hidden></p><div class="trkBtns"><button type="button" class="btn" data-k="defroll">Roll for the target</button>
       <button type="button" class="btn" data-k="defre" id="kDefRe" hidden></button></div><div id="kDefDice"></div>
       <p class="sub" id="kOR"></p></div><p class="out" id="kSum"></p><div class="trkBtns">
-      <button type="button" class="btn pri" data-k="go">Continue to the roll</button></div><p class="cite">Rules: Core pp. 290 to 293.</p>`,
+      <button type="button" class="btn pri" data-k="go">Continue to the roll</button></div><p class="cite">Rules: Core pp. 239, 241, 290 to 293 and 347.</p>`,
     null,
     null,
     attackInput
@@ -78,7 +102,7 @@ function attackFill(lists) {
       .join("");
     const last = (A && A.lastAtk) || {},
       wi = weaponsFor(A).findIndex(w => w.name === last.w),
-      foe = A && f.find(x => isCrew(x) !== isCrew(A) && !x.defeated),
+      foe = A && f.find(x => crewSide(x) !== crewSide(A) && !x.defeated),
       tPick = keepT || (f.some(x => x.id === last.t) ? last.t : foe ? foe.id : "");
     if (wi >= 0) {
       $("#kW").value = String(wi);
@@ -117,7 +141,7 @@ function attackInput(ev) {
   $("#kOpp").hidden = !$("#kO").checked;
   // the defender's own melee talents (Core pp. 151 and 153): Warrior's Spirit and The Ushaan re-roll when they buy dice by adding Threat
   const dt = T && m ? defTalent(T) : "";
-  $("#kDMW").hidden = !T || !isCrew(T);
+  $("#kDMW").hidden = !T || !crewSide(T);
   $("#kTal").hidden = !dt;
   if (dt)
     $("#kTal").textContent =
@@ -129,12 +153,23 @@ function attackInput(ev) {
       " If they roll real dice, type their successes after it.";
   $("#kChW").hidden = !charge;
   if (!charge) $("#kCh").value = "";
+  // batch 6: a two-handed weapon in one hand (Core p. 241); Escalation, as gear (p. 239) or an NPC's option (p. 347)
+  const esc = atkEsc(A, w);
+  $("#kOneW").hidden = !/^2H$/i.test(String(w.size || "").trim());
+  if (!ev || id === "kA" || id === "kW") {
+    $("#kOne").checked = false;
+    $("#kEsc").checked = !!esc && esc.gear; // gear is paid as it is obtained: ticked the first time; an NPC's option is the GM's choice
+  }
+  $("#kEscW").hidden = !esc;
+  $("#kEscL").textContent = esc ? esc.label : "";
   // the target's position (Core pp. 288 and 289): guarded, prone; the attacker within Reach adds 1 in the roll itself
   $("#kFarW").hidden = !(T && stanceOf(T).prone && !m);
   const st = atkStance(T, m),
-    diff = ($("#kO").checked ? Math.max(0, num("kOS", 1)) : m ? 1 : 2) + st.diff,
+    one = oneHandDiff(w, $("#kOne").checked),
+    diff = ($("#kO").checked ? Math.max(0, num("kOS", 1)) : m ? 1 : 2) + st.diff + one,
     deadly = $("#kI").value === "Deadly",
-    broke = deadly && A && !isCrew(A) && state.threat < 1;
+    escT = esc && $("#kEsc").checked && !esc.gear && !crewSide(A) ? 1 : 0,
+    broke = A && !crewSide(A) && state.threat < (deadly ? 1 : 0) + escT;
   $("#kSum").textContent =
     (m ? "Melee: Daring + Security, target must be within Reach" : "Ranged: Control + Security, target must be visible") +
     ". Difficulty " +
@@ -143,9 +178,10 @@ function attackInput(ev) {
     (st.why.length ? " (" + T.name + " " + st.why.join("; ") + ")" : "") +
     "." +
     (A && reachDiff(A, m) ? " " + A.name + " is within Reach of an enemy: the roll adds 1." : "") +
-    (deadly ? (A && isCrew(A) ? " Choosing Deadly adds 1 Threat." : " Choosing Deadly costs 1 Threat.") : "");
+    (one ? " In one hand: +1." : "") +
+    (deadly ? (A && crewSide(A) ? " Choosing Deadly adds 1 Threat." : " Choosing Deadly costs 1 Threat.") : "");
   $("#kSum").className = broke ? "alert" : "out";
-  if (broke) $("#kSum").textContent += " You have 0 Threat: choose Stun, or add Threat first.";
+  if (broke) $("#kSum").textContent += " You have " + state.threat + " Threat: " + (escT ? "not enough to add " + w.name + (deadly ? " and attack Deadly" : "") + "." : "choose Stun, or add Threat first.");
   $('[data-k="go"]').disabled = !!broke;
 }
 onDlg("k", b => {
@@ -160,7 +196,7 @@ onDlg("k", b => {
       foc = $("#kDF").value,
       again = b.dataset.k === "defre" && dlg.def && dlg.def.t === T.id,
       db = diceBuy(0, num("kDB", 0)),
-      crew = isCrew(T),
+      crew = crewSide(T),
       useM = crew && $("#kDM").checked ? Math.min(state.momentum, db.cost) : 0,
       addT = crew ? db.cost - useM : 0;
     // bought dice: a player pays Momentum or adds Threat, an NPC spends Threat (Core pp. 255 and 256)
@@ -230,7 +266,9 @@ onDlg("k", b => {
     attackInput({target: $("#kOS")}); // as if the successes were typed: keeps Opposed and the defender's focus as they are
     return;
   }
-  if ($("#kI").value === "Deadly" && !isCrew(A) && state.threat < 1) return attackInput(); // an NPC's Deadly attack needs 1 Threat
+  if ($('[data-k="go"]').disabled) return attackInput(); // an NPC's Deadly attack needs 1 Threat, and an Escalation option 1 more
+  const esc = atkEsc(A, w);
+  if (esc && $("#kEsc").checked) escPay(A, w, esc);
   dlg.atk = {
     targetId: T.id,
     attackerId: A.id,
@@ -245,7 +283,7 @@ onDlg("k", b => {
     warned: false
   };
   A.lastAtk = {w: String(w.name || ""), i: String($("#kI").value), t: String(T.id)}; // remembered for the next attack (saved with the character)
-  const diff = (dlg.atk.opposed ? Math.max(0, num("kOS", 1)) : m ? 1 : 2) + dlg.atk.st.diff;
+  const diff = (dlg.atk.opposed ? Math.max(0, num("kOS", 1)) : m ? 1 : 2) + dlg.atk.st.diff + oneHandDiff(w, $("#kOne").checked);
   closeDlg();
   openRoll(A);
   roll.attack = dlg.atk;
@@ -379,7 +417,7 @@ onDlg("r=applyhit", () => {
 // Counterattack, hitting the attacker with one of their weapons; the rest is saved (crew: the Momentum pool; NPCs: Threat)
 function oppWinBox(a, T, gain) {
   const A = state.chars.find(x => x.id === a.attackerId),
-    crew = isCrew(T),
+    crew = crewSide(T),
     ws = weaponsFor(T).filter(w => !list(T.dropped).includes(w.name)),
     first = Math.max(
       0,
@@ -399,7 +437,7 @@ function oppWinBox(a, T, gain) {
 }
 function oppKeep(T, n) {
   if (n <= 0) return "";
-  if (!isCrew(T)) {
+  if (!crewSide(T)) {
     state.threat += n;
     return n + " added to Threat.";
   }
@@ -430,9 +468,9 @@ onDlg("r=counter", () => {
     deadly = type === "Deadly";
   if (!w) return;
   if (deadly && !injuryOpts(w).includes("Deadly")) return ($("#kCWarn").textContent = w.name + " can only Stun.");
-  if (deadly && !isCrew(T) && state.threat < 1)
+  if (deadly && !crewSide(T) && state.threat < 1)
     return ($("#kCWarn").textContent = "A Deadly counterattack costs 1 Threat, and you have 0.");
-  if (deadly) state.threat = isCrew(T) ? state.threat + 1 : state.threat - 1; // Deadly: crew add 1 Threat, NPCs pay 1 (Core p. 290)
+  if (deadly) state.threat = crewSide(T) ? state.threat + 1 : state.threat - 1; // Deadly: crew add 1 Threat, NPCs pay 1 (Core p. 290)
   const kept = oppKeep(T, gain - 2),
     wn = w.name.replace(/\s*\(.*\)$/, "");
   addLog(T.name + " won the opposed attack and counterattacks " + A.name + " with " + wn + (kept ? ". " + kept : "."), cur().id);

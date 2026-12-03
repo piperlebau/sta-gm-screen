@@ -73,6 +73,11 @@ function applyAction(a) {
       c.det = Math.max(0, c.det - 1);
       addLog(c.name + " spent 1 Determination" + (a.poValue ? " on \u201c" + String(a.poValue).slice(0, 160) + "\u201d" : "") + ": one die is set to 1 (Perfect opportunity).", c.sceneId);
     }
+    // a weapon obtained, its Escalation paid with this roll (Core p. 239): not again for this kind
+    if (a.drawn && c && !list(c.drawn).includes(String(a.drawn))) {
+      c.drawn = list(c.drawn).concat(String(a.drawn).slice(0, 60));
+      addLog(c.name + " obtains " + String(a.drawn).slice(0, 60) + ": Escalation, Threat added (Core p. 239).", c.sceneId);
+    }
     // a second major action from the phone (Core p. 289): once a round
     if (a.xmaj && c) {
       c.xMaj = charRound(c);

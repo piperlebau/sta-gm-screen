@@ -622,11 +622,41 @@ async def players5(b):
         await rp.reload(); await rp.wait_for_timeout(500)
         check("reference: the ship is remembered on this device", "USS Ajax" in await rp.evaluate("$('#me').textContent"))
         check("no page errors (players5)", not errs, errs[:2])
+async def gear6(b):
+    """Batch 6 on the phone (Core pp. 239 and 241): a two-handed weapon in one hand is 1 harder; a weapon with an Escalation
+    cost adds its Threat the first time it is obtained, and the GM screen remembers it."""
+    with Server(8849 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm = await (await b.new_context(viewport={"width": 1280, "height": 670})).new_page(); gm.set_default_timeout(8000)
+        errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
+        await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
+        if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
+        await gm.evaluate(PC, {})
+        await gm.evaluate(NPC, ["Klingon Warrior", "kw"])
+        await gm.evaluate("state.momentum = 0; state.threat = 0; save()"); await settle(600)
+        ph = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); ph.set_default_timeout(8000)
+        ph.on("pageerror", lambda e: errs.append("PL " + str(e)))
+        await ph.goto("http://" + srv.ip + ":" + srv.port + "/"); await ph.wait_for_timeout(1000); await ph.click('[data-me="pc1"]'); await settle(500)
+        await ph.evaluate("atkDlg()"); await ph.select_option("#pT", "kw")
+        w = await ph.evaluate("[...$('#pW').options].findIndex(o => /phaser rifle/i.test(o.textContent))")
+        await ph.select_option("#pW", str(w)); await ph.dispatch_event("#pW", "input")
+        check("phone: a rifle's Escalation 2 is ticked the first time", await ph.is_visible("#pEscW") and await ph.is_checked("#pEsc") and "Escalation 2" in await ph.inner_text("#pEscL"))
+        await ph.evaluate("$('#pO').checked = false; $('#pOne').checked = true; $('#dlgBody').oninput({target: $('#pOne')})")
+        check("phone: in one hand, Difficulty 2 + 1", "Difficulty 3" in await ph.inner_text("#pSum"), await ph.inner_text("#pSum"))
+        await ph.click('[data-pa2="go"]'); await settle(300)
+        check("phone: the roll starts at Difficulty 3", await ph.evaluate("setup().diff") == 3)
+        await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", "15 16"); await ph.dispatch_event("#rDice", "input"); await ph.click("#rGo"); await settle(800)
+        check("phone: the GM screen adds 2 Threat and remembers the rifle", await gm.evaluate("[state.threat, charById('pc1').drawn.join()].join()") == "2,Phaser rifle (type-3)")
+        await ph.evaluate("document.querySelector('#dlg').close()"); await settle(500)
+        await ph.evaluate("atkDlg()"); await ph.select_option("#pW", str(w)); await ph.dispatch_event("#pW", "input")
+        check("phone: obtained already, no Escalation again", await ph.is_hidden("#pEscW"))
+        await ph.evaluate("document.querySelector('#dlg').close()")
+        check("no page errors (phone gear)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

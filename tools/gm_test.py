@@ -1700,11 +1700,102 @@ async def crew4(b):
     got = await pg.evaluate("(() => { const c = state.chars.find(x => x.name === 'Ensign Barclay'); return [c.focuses.length, c.improved.focus, crewSupport().used].join(); })()")
     check("the improvement is added, nothing more paid", got == "4,1,2", got)
     check("no page errors (crew4)", not errs, errs[:3])
+async def leftovers(b):
+    """Batch 6 (Core pp. 239 to 245, 280 to 282, 346 to 352, 368): NPC special rules, NPC values, Escalation, allies,
+    gear (forcefield, one hand, Escalation as obtained) and resisting a request with Stress."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate("window.STA_OPEN_ALL = true; state.threat = 5; save(); pools();")
+    # Menacing: Threat as it enters the active scene
+    await pg.evaluate(NPC, ["Crystalline Entity", "ce"])
+    check("Menacing 2 adds 2 Threat as it enters", await pg.evaluate("state.threat") == 7 and "Menacing 2" in await pg.evaluate("state.log.map(x => x.text).join('|')"))
+    await pg.evaluate("save()"); check("Menacing: only once per entry", await pg.evaluate("state.threat") == 7)
+    # Massive: three Injuries
+    await pg.evaluate(NPC, ["Berengarian Dragon", "bd"])
+    for i in range(2):
+        await pg.click('#roster .card[data-id="bd"] [data-c="hit"]'); await pg.select_option("#hType", "Deadly"); await pg.dispatch_event("#hType", "input")
+        check(f"Massive: Injury {i + 1} of 3 offered", f"{i + 1} of 3" in await pg.inner_text("#hOpts")); await pg.click('[data-h="take"]')
+    check("Massive: two Injuries, still standing", await pg.evaluate("[charById('bd').injuries.length, charById('bd').defeated].join()") == "2,false")
+    await pg.click('#roster .card[data-id="bd"] [data-c="hit"]'); await pg.click('[data-h="take"]')
+    check("Massive: the third Injury defeats it", await pg.evaluate("charById('bd').defeated"))
+    # Immune to Pain
+    await pg.evaluate(NPC, ["Jem'Hadar Warrior", "jh"])
+    await pg.click('#roster .card[data-id="jh"] [data-c="hit"]')
+    check("Immune to Pain: a Stun hit has no effect", await pg.locator('[data-h="pain"]').count() == 1 and await pg.locator('[data-h="take"], [data-h="down"]').count() == 0)
+    await pg.click('[data-h="pain"]'); check("Immune to Pain: no Injury", await pg.evaluate("charById('jh').injuries.length") == 0)
+    await pg.click('#roster .card[data-id="jh"] [data-c="hit"]'); await pg.select_option("#hType", "Deadly"); await pg.dispatch_event("#hType", "input")
+    check("Immune to Pain: a Deadly hit lands as usual", await pg.locator('[data-h="pain"]').count() == 0 and await pg.locator('[data-h="down"], [data-h="take"]').count() >= 1); await pg.click("#dlgCancel")
+    # Resilient, with real dice
+    await pg.evaluate("state.guide = true; save()"); await pg.evaluate(NPC, ["Kolar Beast", "kb"])
+    f = await pg.evaluate("charById('kb').attributes.fitness")
+    await pg.click('#roster .card[data-id="kb"] [data-c="hit"]')
+    check("Resilient: the d20 comes first", await pg.locator('[data-h="res1"]').count() == 1 and await pg.locator('[data-h="take"]').count() == 0)
+    await pg.click('[data-h="res1"]'); check("Resilient: at or under Fitness, no Injury", await pg.locator('[data-h="resok"]').count() == 1)
+    await pg.click('[data-h="resok"]'); check("Resilient: nothing marked", await pg.evaluate("charById('kb').injuries.length") == 0)
+    await pg.click('#roster .card[data-id="kb"] [data-c="hit"]'); await pg.click('[data-h="res0"]')
+    check("Resilient: over Fitness, the usual choices", await pg.locator('[data-h="take"]').count() == 1 and f"over Fitness {f}" in await pg.inner_text("#hOut")); await pg.click("#dlgCancel")
+    # Invulnerable (Staggered, Wrathful); Fast Recovery; Initiative 2; Extraordinary
+    await pg.evaluate("""() => { const base = {kind: 'notable', sceneId: cur().id, stress: 0, stressMax: 0, det: 0, pthreat: 3, pthreatMax: 3, protection: 0, injuries: [], defeated: false, acted: false,
+      attributes: {control: 8, daring: 9, fitness: 9, insight: 8, presence: 7, reason: 8}, departments: {command: 1, conn: 1, engineering: 1, medicine: 0, science: 1, security: 3}, focuses: [], traits: [], attacks: []};
+      state.chars.push(Object.assign({}, base, {id: 'iv', name: 'Iron Golem', special: [{name: 'Invulnerable (Staggered, Wrathful)', text: ''}]}),
+        Object.assign({}, base, {id: 'fr', name: 'Healer Beast', defeated: true, injuries: [{name: 'Bite', type: 'Deadly', sev: 3}], special: [{name: 'Fast Recovery', text: ''}]}),
+        Object.assign({}, base, {id: 'in', name: 'Quick Beast', special: [{name: 'Initiative 2', text: ''}], extraordinary: {fitness: 2}, values: ['Protect the nest']})); save(); renderRoster(); }""")
+    t0 = await pg.evaluate("state.threat")
+    await pg.click('#roster .card[data-id="iv"] [data-c="hit"]'); await pg.click('[data-h="inv"]')
+    check("Invulnerable: no Injury, Staggered and +2 Threat", await pg.evaluate("[charById('iv').injuries.length, charById('iv').stag, state.threat].join()") == f"0,true,{t0 + 2}")
+    await pg.click('#roster .turn[data-id="iv"]'); check("Staggered ends with its next turn", not await pg.evaluate("charById('iv').stag"))
+    await pg.click('#roster .card[data-id="fr"] [data-c="fastrec"]'); await pg.click('[data-fr="1"]')
+    check("Fast Recovery: at or under Fitness, the Injury goes and it is up", await pg.evaluate("[charById('fr').injuries.length, charById('fr').defeated].join()") == "0,false")
+    await pg.click('#roster .turn[data-id="in"]'); got = await pg.evaluate("[charById('in').turns, charById('in').acted, String(whoLine(charById('in')))].join()"); check("Initiative 2: one turn of two", got.startswith("1,false") and "turns 1 of 2" in got, got)
+    await pg.click('#roster .turn[data-id="in"]'); check("Initiative 2: both turns used", await pg.evaluate("charById('in').acted"))
+    await pg.evaluate("state.guide = false; save(); openRoll(charById('in'))"); await pg.click('[data-pk="fitness"]'); await pg.click('[data-pk="security"]'); await settle(200)
+    check("Extraordinary Fitness 2: two automatic successes", await pg.evaluate("rollSetup().auto") == 2 and "Extraordinary Fitness 2" in await pg.inner_text("#rCost"))
+    check("an NPC's value in the roller: 3 Threat for a die set to 1", "Use a value" in await pg.evaluate("$('#rPOL').textContent") and not await pg.is_disabled("#rPO")); await pg.click("#dlgCancel")
+    # NPC values: against them +3 Personal Threat; for them 3 Threat, Personal first
+    await pg.click('#roster .card[data-id="in"] [data-c="nval"]'); await pg.click('[data-nv="hurt"]')
+    check("a value against an NPC: +3 Personal Threat, past its start", await pg.evaluate("charById('in').pthreat") == 6)
+    t0 = await pg.evaluate("state.threat")
+    await pg.click('#roster .card[data-id="in"] [data-c="nval"]'); await pg.click('[data-nv="help"]')
+    check("a value for an NPC: 3 Threat from Personal Threat first", await pg.evaluate("[charById('in').pthreat, state.threat].join()") == f"3,{t0}")
+    # Escalation option on the card; an ally
+    await pg.evaluate(NPC, ["Klingon Veteran", "kv"]); t0 = await pg.evaluate("state.threat")
+    await pg.click('#roster .card[data-id="kv"] [data-c="attack"]')
+    await pg.select_option("#kW", label=await pg.evaluate("[...document.querySelectorAll('#kW option')].find(o => o.text.startsWith(\"Bat'leth\")).text"))
+    check("an Escalation option not added: offered, not ticked", await pg.is_visible("#kEscW") and not await pg.is_checked("#kEsc")); await pg.click("#dlgCancel")
+    await pg.click('#roster .card[data-id="kv"] [data-c="esc0"]')
+    check("Escalation: 1 Threat adds the option", await pg.evaluate("[state.threat, charById('kv').esc.join()].join()") == f"{t0 - 1},Bat'leth")
+    await pg.click('#roster .card[data-id="kv"] [data-c="ally"]')
+    check("an ally rolls on the players' side", await pg.evaluate("charById('kv').ally && (openRoll(charById('kv')), rollSide()) === 'crew'")); await pg.click("#dlgCancel")
+    # gear: a forcefield, a two-handed weapon in one hand, Escalation as it is obtained
+    await pg.evaluate(PC, {"ff": "on"})
+    check("forcefield: Protection 3", "Protection 3" in await pg.inner_text('#roster .card[data-id="pc1"] .cardTop'))
+    await pg.click('#roster .card[data-id="pc1"] [data-c="hit"]'); await pg.fill("#hSev", "5"); await pg.select_option("#hType", "Deadly"); await pg.dispatch_event("#hType", "input")
+    await pg.click('[data-h="ff"]')
+    check("forcefield sacrificed: a Stun Injury, the field burnt out", await pg.evaluate("[charById('pc1').injuries[0].type, charById('pc1').ff].join()") == "Stun,out")
+    await pg.evaluate("charById('pc1').defeated = false; charById('pc1').injuries = []; save(); renderRoster()"); t0 = await pg.evaluate("state.threat")
+    await pg.click('#roster .card[data-id="pc1"] [data-c="attack"]')
+    await pg.select_option("#kW", label=await pg.locator("#kW option", has_text="Phaser rifle").first.inner_text()); await pg.dispatch_event("#kW", "input")
+    check("a rifle: Escalation 2 ticked the first time", await pg.is_checked("#kEsc") and "Escalation 2" in await pg.inner_text("#kEscL"))
+    check("a two-handed weapon can be used in one hand", await pg.is_visible("#kOneW"))
+    d0 = await pg.inner_text("#kSum"); await pg.check("#kOne"); await pg.dispatch_event("#kOne", "input")
+    check("in one hand: Difficulty +1", "In one hand: +1" in await pg.inner_text("#kSum") and d0 != await pg.inner_text("#kSum"))
+    await pg.click('[data-k="go"]'); await settle(200)
+    check("obtaining it adds 2 Threat, once", await pg.evaluate("[state.threat, charById('pc1').drawn.join()].join()") == f"{t0 + 2},Phaser rifle (type-3)"); await pg.click("#dlgCancel")
+    await pg.click('#roster .card[data-id="pc1"] [data-c="attack"]')
+    await pg.select_option("#kW", label=await pg.locator("#kW option", has_text="Phaser rifle").first.inner_text()); await pg.dispatch_event("#kW", "input")
+    check("already obtained: no Escalation again", await pg.is_hidden("#kEscW"), await pg.evaluate("[$('#dlgTitle').textContent, $('#kEscW') && $('#kEscW').hidden, $('#kEscL') && $('#kEscL').textContent]")); await pg.click("#dlgCancel")
+    # resisting a request with Stress (pp. 280 to 282)
+    await pg.evaluate("resistDlg(charById('pc1'))")
+    for k, v in [("rsS", "3"), ("rsM", "4"), ("rsL", "1"), ("rsE", "1")]: await pg.fill("#" + k, v)
+    await pg.dispatch_event("#rsE", "input")
+    check("resisting: severity 3 + 2 + 1 + 1", "Severity 7" in await pg.inner_text("#rsOut"))
+    await pg.click('[data-rs="stress"]'); check("resisting marks the Stress", await pg.evaluate("charById('pc1').stress") == 7)
+    check("no page errors (leftovers)", not errs, errs[:3])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

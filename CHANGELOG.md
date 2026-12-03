@@ -3,6 +3,27 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 Batch 6: leftovers, NPC rules, gear, social Stress (Claude Opus 5.5)
+- Read in the book first: Core pp. 239 to 245, 277 and 278, 280 to 283, 346 to 352, 368 (whole passages; whole-book search for Massive, forcefield and sacrifice).
+- NPC special rules (rules.js npcRules reads them from the special list's names; Invulnerable's variations from its name or text):
+  - Menacing X (p. 352): X Threat as the NPC enters the active scene, ally or adversary. save() calls npcArrivals (npcrules.js); c.met is the scene it last entered, and saves from before count as entered. Ruling: it counts when it is placed in the active scene, hidden or not.
+  - Initiative X (p. 351): X turns a round, counted like an NPC ship's (c.turns); the row says "turns 1 of 2".
+  - In the hit dialog (roster.js hitGate, applyHit): Massive needs three Injuries (p. 368; the Take button says "1 of 3"); Immune to Pain makes a Stun hit "No effect" (p. 351); Resilient's d20 comes before any choice to avoid (p. 352; real dice: two buttons); Invulnerable can't be Injured unless "uses its weakness" is ticked (Specific Weakness). Staggered marks c.stag (chip; it ends when its next turn is marked), and Wrathful adds 2 Threat.
+  - Fast Recovery (p. 350): a card button while it has Injuries; at or under Fitness, the latest Injury goes, and with none left it is no longer Defeated.
+  - Extraordinary Attribute X (p. 350): X automatic successes in the roller on that attribute (from the name or the maker's c.extraordinary).
+- NPC values (p. 346): a Values button on a Notable or Major NPC with values. "Works against them" adds 3 Personal Threat, even past its starting amount; the stepper's + stops at the larger. "Helps them" spends 3 Threat, Personal first, for one of Determination's benefits. The roller's "one die is set to 1" works for them as "Use a value: 3 Threat".
+- Escalation options (p. 347): an NPC's attacks marked Escalation show "add for 1 Threat" on the card (c.esc). The attack dialog offers an option not yet added as an unticked box, so nothing changes unless the GM ticks it.
+- Allies (p. 347): an Ally/Adversary button on NPC cards (c.ally). An ally rolls on the players' side (Momentum; Threat added rather than spent; a Deadly attack adds 1) and avoids Injury with Personal Threat, then by adding to the pool. Ruling: turn order is unchanged (the book speaks only of Momentum and Threat). roster.js crewSide replaces isCrew where the pools matter (roller.js rollSide, attack.js).
+- Gear:
+  - Personal forcefield (p. 245): "Personal forcefield" (none, working, burnt out) on the character form; while it works, Protection is at least 3. Ruling, flagged to the owner: the book ties the sacrifice to avoiding an Injury; read as used instead of avoiding, so a Deadly Injury becomes Stun (Defeated, not Dying) and the field burns out; no Stress or Threat is spent. Offered only for a Deadly hit.
+  - Two-handed weapon in one hand (p. 241): "Used in one hand", +1 Difficulty, in the GM's attack and the phone's.
+  - Escalation as gear is obtained (p. 239): the weapons table's cost column now travels with each weapon (sheetfrom.js WEAPONS, player.js PWEAPONS). A crew member's first attack with a weapon with Esc. N has "Just obtained: adds N Threat" ticked; paying records it in c.drawn (once per kind of weapon, p. 240). The phone sends it with the roll (boot.js applyAction "roll", a.drawn).
+- Social conflict (pp. 280 to 282): the sheet's Stress step is now "Resist with Stress" (sheets.js resistDlg). Severity: the asker's successes, +1 for each 2 Momentum, +1 for each lie that worked and each piece of evidence accepted (rules.js socialSeverity; the book's lie wording, which mixes Difficulty and severity, read as severity, as before). A character marks the Stress (not while Fatigued; past the maximum the track fills and a complication follows). A Notable or Major NPC spends Threat instead, a Notable once a scene (p. 278). The dialog reminds that each lie widens the liar's complication range.
+- Bug fixed: checkbox rows in dialogs ignored `hidden` (`#dlgBody .chk` set display), so "From Medium range or further", Faith of the Heart, the Fire dialog's torpedo row and the call's breach row showed when they shouldn't. Added `#dlgBody .chk[hidden]{display:none}`.
+- New file src/npcrules.js (Menacing, NPC values, Fast Recovery).
+- Tests: rules_test (batch 6 block); gm_test part leftovers; phone_test part gear6 (port 8849). No test was changed.
+- Not done: the other special rules on pp. 350 to 352 (Hyper-Agile, Incorporeal, Natural Protection, Multi-Limbed and the rest) stay as text; allies still appear among a phone's attack targets.
+
 ## 2026-12-02 Batch 5: player side (Claude Opus 5.5)
 - Read in the book first: Core p. 167 (the call back).
 - Call back from the phone (p. 167: the player decides): the value sheet on the phone offers "Call back" with the earlier adventures where that value was used (rules.js callBackable), once an adventure. The GM screen checks it (develop.js playerCallBack), gives +1 Determination and ticks the entry, and shows it in Incoming with Undo. Undo is the GM's veto: the Determination, the entry and the adventure's call back go back (play.js spendAct), so the player may try another, as the book says.

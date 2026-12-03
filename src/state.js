@@ -64,6 +64,14 @@ function normalize(s) {
     if (c.kind !== "ship") {
       c.stance = cleanStance(c.stance);
       c.xMaj = Math.max(0, parseInt(c.xMaj, 10) || 0);
+      // batch 6 (Core pp. 239 to 245, 346 to 352): the scene it last entered (Menacing; a save from before counts as
+      // entered), an ally, Escalation options added, Staggered, a personal forcefield, gear whose Escalation was paid
+      if (typeof c.met !== "string") c.met = c.sceneId;
+      c.ally = !!c.ally && !(c.kind === "pc" || c.kind === "support");
+      c.esc = list(c.esc).map(String);
+      c.stag = !!c.stag;
+      c.ff = ["on", "out"].includes(c.ff) ? c.ff : "";
+      c.drawn = list(c.drawn).map(String);
     }
     // hidden from players (roster.js hideable): only NPCs and NPC ships; a save without the flag stays visible
     c.hidden = !!c.hidden && c.kind !== "pc" && c.kind !== "support" && !(c.kind === "ship" && c.side !== "gm");
@@ -125,6 +133,7 @@ function undoUI() {
   if (b) b.disabled = !undo.stack.length;
 }
 function save(noHist) {
+  npcArrivals(); // Menacing NPCs entering the active scene add their Threat (npcrules.js)
   state.updated = Date.now();
   const now = snap();
   if (!noHist && undo.saved !== null && undo.saved !== now) {

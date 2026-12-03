@@ -985,3 +985,97 @@ function campEventStatus(camp, E, ageText) {
         why: (at < 0 ? "your character wasn't born yet" : "your character was " + at) + ", and your GM's campaign needs " + min + "."
       };
 }
+
+// ---- batch 6: NPC special rules (Core pp. 346 to 352 and 368), read from the names on an NPC's special list. A rule's
+// number is in its name ("Menacing 2", "Initiative 2", "Extraordinary Fitness 1"); Invulnerable's variations may be in its
+// name or text ("Invulnerable (Staggered)"). The maker also keeps Extraordinary as c.extraordinary ({fitness: 1}).
+function npcRules(c) {
+  const sp = list(c && c.special).map(s => ({n: String((s && s.name) || "").trim(), t: String((s && s.text) || "")})),
+    find = re => sp.find(s => re.test(s.n)),
+    numOf = re => {
+      const s = find(re);
+      return s ? Math.max(0, parseInt(s.n.match(re)[1], 10) || 0) : 0;
+    },
+    inv = find(/^invulnerable\b/i),
+    iv = inv ? inv.n + " " + inv.t : "",
+    extra = {};
+  Object.keys((c && c.extraordinary) || {}).forEach(k => {
+    const v = parseInt(c.extraordinary[k], 10) || 0;
+    if (ATTR.includes(k) && v > 0) extra[k] = Math.min(5, v);
+  });
+  sp.forEach(s => {
+    const m = s.n.match(/^extraordinary (\w+) (\d+)/i),
+      k = m ? m[1].toLowerCase() : "";
+    if (ATTR.includes(k)) extra[k] = Math.max(extra[k] || 0, Math.min(5, +m[2]));
+  });
+  return {
+    menacing: Math.min(9, numOf(/^menacing (\d+)/i)),
+    initiative: clamp(numOf(/^initiative (\d+)/i) || 1, 1, 4),
+    massive: !!find(/^massive\b/i),
+    // "Immune to Pain", or one entry naming several sources ("Immune to Fear and Pain")
+    immunePain: sp.some(s => /^immune to\b/i.test(s.n) && /\bpain\b/i.test(s.n)),
+    resilient: !!find(/^resilient\b/i),
+    fastRecovery: !!find(/^fast recovery\b/i),
+    invulnerable: inv ? {weakness: /weakness/i.test(iv), staggered: /stagger/i.test(iv), wrathful: /wrath/i.test(iv)} : null,
+    extra
+  };
+}
+// Massive (p. 368): three Injuries before it is Defeated; anyone else, the first Injury they don't avoid
+const MASSIVE_INJURIES = 3;
+const injuryDefeats = (c, count) => !npcRules(c).massive || count >= MASSIVE_INJURIES;
+// Resilient (p. 352) and Fast Recovery (p. 350): a d20 at or under the creature's Fitness
+const fitnessRoll = (c, v) => {
+  const f = ((c && c.attributes) || {}).fitness || 0;
+  return {v, fitness: f, ok: v >= 1 && v <= f};
+};
+// Fast Recovery: at or under Fitness, one Injury goes (the latest); with none left it is no longer Defeated
+function fastRecover(c, v) {
+  const r = fitnessRoll(c, v),
+    inj = list(c && c.injuries);
+  if (!inj.length) return Object.assign(r, {ok: false, injuries: inj, defeated: !!(c && c.defeated)});
+  const left = r.ok ? inj.slice(0, -1) : inj.slice();
+  return Object.assign(r, {injuries: left, defeated: !!(c && c.defeated) && left.length > 0});
+}
+// Threat an NPC spends (p. 346): its own Personal Threat first, then the GM's pool. An ally (p. 347) adds to the pool what
+// its Personal Threat doesn't cover. ok: false when an adversary can't pay.
+function npcSpend(c, cost, poolThreat, ally) {
+  const personal = Math.min(Math.max(0, (c && c.pthreat) || 0), cost),
+    rest = cost - personal;
+  return ally ? {ok: true, personal, pool: 0, add: rest} : {ok: personal + Math.max(0, poolThreat || 0) >= cost, personal, pool: rest, add: 0};
+}
+// NPC values (p. 346): working against them adds 3 to their Personal Threat (over the scene's starting amount: only a value
+// refills it mid-scene); helping them costs 3 Threat for a Determination benefit
+const NPC_VALUE = 3;
+// Escalation options (p. 347): an NPC's attacks marked Escalation, each added for 1 Threat (c.esc lists the ones added)
+const escOpts = c => list(c && c.attacks).filter(a => +a.escalation > 0).map(a => a.name);
+const escAdded = (c, name) => !escOpts(c).includes(name) || list(c && c.esc).includes(name);
+
+// ---- batch 6: gear (Core pp. 239 to 245)
+// Escalation cost of an item (p. 239), from the weapons table's cost column ("Opp. 1, Esc. 2"); 0 when it has none
+const gearEsc = cost => {
+  const m = String(cost || "").match(/esc(?:alation)?\.?\s*(\d+)/i);
+  return m ? +m[1] : 0;
+};
+// a two-handed weapon used in one hand: Difficulty +1 (p. 241)
+const oneHandDiff = (w, oneHand) => (oneHand && /^2H$/i.test(String((w && w.size) || "").trim()) ? 1 : 0);
+// personal forcefield (p. 245): Protection 3 while it works. Sacrificing it is the owner's call between two readings
+// (batch 6 ruling, flagged): instead of avoiding, the Injury becomes Stun and the field burns out
+const FORCEFIELD = 3;
+
+// ---- batch 6: resisting a request with Stress (Core pp. 280 to 282): the asker's successes, +1 for each 2 Momentum spent
+// (Repeatable), +1 for each lie that worked and each piece of evidence the target accepted. The book's "adds 1 Difficulty
+// ... to the severity" (p. 281) is read as +1 severity, as the rules entry has it.
+const socialSeverity = o => {
+  const n = k => Math.max(0, parseInt((o || {})[k], 10) || 0);
+  return n("succ") + Math.floor(n("mom") / 2) + n("lies") + n("evidence");
+};
+// a lie widens the liar's complication range by 1 (p. 281)
+const lieRange = lies => Math.max(0, parseInt(lies, 10) || 0);
+// a character resisting with Stress (pp. 277 and 278): not without a Stress track or while Fatigued; past the maximum, the
+// track fills and a complication follows
+function resistStress(c, sev) {
+  const now = (c && c.stress) || 0;
+  if (!(c && c.stressMax > 0)) return {ok: false, why: "no Stress track"};
+  if (isFatigued(c)) return {ok: false, why: "Fatigued: they can't take more Stress (Core p. 278)"};
+  return {ok: true, stress: Math.min(c.stressMax, now + sev), comp: now + sev > c.stressMax};
+}
