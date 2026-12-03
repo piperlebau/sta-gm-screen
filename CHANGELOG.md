@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 Batch 3: ship combat (Claude Opus 5.5)
+- Read in the book first: Core pp. 185, 220 to 225, 303, 305, 308, 309, 311 (whole passages, whole-book search).
+- Shield marks (pp. 185, 308, 309): the ship card's shield track has two lines where "below half" and "below a quarter" begin (rules.js shieldMarks). Book note for the owner: the breakthrough points (half and three-quarters along the track, rounded up) and the damage rule ("below half") fall one apart for an even maximum; the app keeps to the damage rule, as before.
+- Reroute Power (pp. 185 and 303): a station action at Operations. Pick a system; it uses Reserve Power. The next task that system assists, the ship's die counts as a 1 and each complication counts as two: in the GM roller, in Fire, and on a phone sent a shot (call.assist.reroute). A chip shows it; it's used up by the roll, or at the scene's end. High-Intensity Energy Weapons is ticked by itself when the power is in Weapons. Secondary Reactors (p. 225): a tick to pay 2 Momentum and keep Reserve Power, once a scene.
+- Prepare at Tactical (p. 305): Lower or Raise shields (lowered, the maximum is 0; raised, back to what was left) and Arm or Disarm weapons (Fire won't shoot disarmed weapons; Ram still works). Ruling: shields count as raised and weapons as armed until someone takes Prepare. Lowered shields stay lowered into the next scene.
+- Ship talents (pp. 220, 223, 224): Improved Shield Recharge (Engineering +1, +3 a Momentum), Improved Power Systems (Regain Power 1 easier, never below 1; a note that 1 Momentum ignores its complications), Improved Damage Control (notes on patching and repairs), Backup EPS Conduits (a d20 at or under Structure keeps Reserve Power when shaken into losing it), Improved Warp Drive (a d20 at or under Engines and warp costs no Reserve Power).
+- Warp core breach (p. 311): with critical damage and Engines destroyed, a chip on the card and a d20 at the end of each round (with real dice, the chip records the roll). Over the ship's Engineering, the reactor explodes: the ship is destroyed, and a dialog applies Scale + 1 damage, Piercing, to the ships the GM leaves ticked as within Close range. The chip's dialog starts the Stabilize extended task (Progress = Engines, Difficulty 3), rolls Eject (Daring + Engineering, Difficulty 2), or marks it stabilized or ejected; an ejected reactor is still rolled for, and its blast hits the ship that ejected it too, without destroying it.
+- New ship fields (normalize): reroute, shieldsDown, shieldsKeep, disarmed, core, secUsed.
+- Tests: rules_test (marks, Prepare, Reroute, warp core, the talents); gm_test part ships3. Not tested: Reroute Power through a phone shot (the logic only). No test was changed.
+
 ## 2026-12-02 Batch 2: roller and phone (Claude Opus 5.5)
 - Read in the book first (whole passages, whole-book search): Core pp. 169, 256, 277, 278, 286 to 289, 298; the talents' pages.
 - Positions (pp. 286 to 289), new src/positions.js: a Position button on each card (Drop prone or Stand up, Aim, Within Reach of an enemy, Guard) and chips that show them; tap a chip to end it. Kept as c.stance (rules.js cleanStance); a new scene clears them.

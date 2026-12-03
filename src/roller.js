@@ -332,6 +332,8 @@ function rollSetup() {
     ad2: clamp(num("rAD2", 0), 0, 5),
     af2: $("#rAF2").checked,
     as2: !!roll.as2, // the character assisting has the second die (Voice of Authority makes that one a 1)
+    // Reroute Power to the system the ship assists with (Core p. 185): its die counts as a 1, complications count double
+    reroute: !!($("#rShip") && rerouteOn(charById($("#rShip").value), $("#rSys").value)),
     manual: $("#rMode").value === "manual",
     po: $("#rPO").checked && !$("#rPO").disabled,
     one: tm.one,
@@ -443,6 +445,7 @@ function rollInput(ev) {
         : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".")) +
       (s.xa ? " That includes 1 for the second assistant: only the first is free (Core p. 255)." : "") +
       (s.xm.cost ? " That includes " + s.xm.cost + " for " + (s.xm.dir ? "Direct." : "the second major action.") : "");
+  if (s.reroute && !roll.applied) t += " Reserve Power is rerouted to " + cap($("#rSys").value) + ": the ship's die counts as a 1, and each complication counts as two.";
   // in a fight, assisting takes the assistant's turn (Core p. 291)
   const asw = $("#rAsst") && charById($("#rAsst").value);
   if (asw && !isShip(asw))
@@ -536,7 +539,7 @@ function rollShow() {
     lead = T.lead,
     aS = T.aS,
     total = T.total,
-    comps = T.comps,
+    comps = T.comps * (s.reroute ? 2 : 1), // Reroute Power: each complication counts as two (Core p. 185)
     ok = T.ok,
     mom = Math.max(0, T.mom - (roll.spentM || 0)); // Momentum already spent on a station action's effect
   roll.mom = mom;
@@ -588,7 +591,7 @@ function rollShow() {
     h +=
       '<p class="sub">If failing would stall the story, you can allow success at cost: it works, with one extra complication and no Momentum.</p>';
   // positions.js: the Guard it was for, Aim before an attack, Stress recovered with this roll's Momentum
-  h += html`${guardBox(ok)}${aimNote()}${recoverBox(ok, mom)}`;
+  h += html`${guardBox(ok)}${aimNote()}${recoverBox(ok, mom)}${coreBox(ok)}`;
   h += '<div class="trkBtns">';
   // an NPC's attack puts its leftover Momentum into Threat from the hit box itself (attack.js), so it can't be lost or paid twice
   if (mom && !roll.ship && !(roll.attack && s.side === "gm"))
@@ -665,7 +668,7 @@ onDlg("r", b => {
         av2 = num("rADie2", 0);
       if (s.at && av >= 1 && av <= 20) assist = av;
       if (s.at2 && av2 >= 1 && av2 <= 20) assist2 = av2;
-      if (s.at && s.assistOne && !s.as2) assist = 1;
+      if (s.at && ((s.assistOne && !s.as2) || s.reroute)) assist = 1;
       if (s.at2 && s.assistOne && s.as2) assist2 = 1;
     } else {
       const dT = roll.attack && roll.attack.deadly && s.side === "gm" ? 1 : 0; // an NPC's Deadly attack costs 1 Threat (Core p. 290)
@@ -677,7 +680,7 @@ onDlg("r", b => {
       dice = Array.from({length: s.n}, d20);
       if (s.po) dice[0] = 1;
       if (s.one) dice[s.po && dice.length > 1 ? 1 : 0] = 1; // Meticulous: one die counts as a 1
-      if (s.at) assist = s.assistOne && !s.as2 ? 1 : d20(); // Voice of Authority: the character's assist die counts as a 1
+      if (s.at) assist = (s.assistOne && !s.as2) || s.reroute ? 1 : d20(); // Voice of Authority, or Reroute Power: the die counts as a 1
       if (s.at2) assist2 = s.assistOne && s.as2 ? 1 : d20();
     }
     if (!roll.applied) {
@@ -694,6 +697,11 @@ onDlg("r", b => {
         c.det = Math.max(0, c.det - 1);
       }
       roll.applied = true;
+      if (s.reroute) {
+        const rs = charById($("#rShip").value);
+        addLog(rs.name + ": the power rerouted to " + cap(rs.reroute) + " is used on this roll: the ship's die counts as a 1, each complication as two.", cur().id);
+        rs.reroute = "";
+      }
       if (c && !isShip(c)) {
         stanceTurn(c, false); // a turn in a later round: their Guard has ended (positions.js)
         if (s.xm.second || s.xm.dir) c.xMaj = cur().round;

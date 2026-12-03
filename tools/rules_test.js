@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -881,6 +881,28 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     [["Quick to Action", "Decisive Leadership"], ["Decisive Leadership"]]
   );
   eq("moments: a Defeated holder doesn't count", R.talentMoment(crew, "reinf", sp, 1), []);
+}
+// ---- batch 3: ship combat (Core pp. 185, 220 to 225, 303, 305, 308, 309, 311)
+{
+  eq("shield marks: the lowest at half and at a quarter (17: 9 and 5; 20: 10 and 5)", [R.shieldMarks(17), R.shieldMarks(20)], [[9, 5], [10, 5]]);
+  const sh = {shields: 12, shieldsMax: 17};
+  eq("Prepare: lowering shields makes the maximum 0", [R.shieldsToggle(sh), sh.shields, R.shieldMax(sh)], [true, 0, 0]);
+  eq("Prepare: raising brings back what was left", [R.shieldsToggle(sh), sh.shields, R.shieldMax(sh)], [false, 12, 17]);
+  const full = {shields: 17, shieldsMax: 17};
+  R.shieldsToggle(full);
+  R.shieldsToggle(full);
+  eq("Prepare: undamaged shields come back to the maximum", full.shields, 17);
+  eq("Reroute Power: only the system it went to", [R.rerouteOn({reroute: "weapons"}, "weapons"), R.rerouteOn({reroute: "weapons"}, "sensors"), R.rerouteOn({}, "weapons")], [true, false, false]);
+  const gal = {kind: "ship", scale: 6, departments: {engineering: 3}, systems: {engines: 10, structure: 10}, breaches: {engines: 3, structure: 4}};
+  eq("warp core: critical damage with Engines destroyed", [R.enginesDestroyed(gal), R.coreBreach(gal)], [true, true]);
+  eq("warp core: not before critical damage", R.coreBreach(Object.assign({}, gal, {breaches: {engines: 3}})), false);
+  eq("warp core: not once stabilized; still rolled once ejected", [R.coreBreach(Object.assign({}, gal, {core: "stable"})), R.coreBreach({kind: "ship", scale: 6, core: "ejected", breaches: {}})], [false, true]);
+  eq("warp core: over Engineering 3 explodes, Scale + 1 damage", [R.coreRoll(gal, 4), R.coreRoll(gal, 3).boom], [{v: 4, eng: 3, boom: true, dmg: 7}, false]);
+  const isr = {special: [{name: "Improved Shield Recharge"}]};
+  eq("Regenerate Shields: Engineering + 2 a Momentum; Improved Shield Recharge Engineering + 1 + 3 a Momentum", [R.regenAmount({}, 3, 2), R.regenAmount(isr, 3, 2)], [7, 10]);
+  eq("Regain Power: Improved Power Systems 1 easier, never below 1", [R.regainDiff({special: [{name: "Improved Power Systems"}]}, 3), R.regainDiff({special: [{name: "Improved Power Systems"}]}, 1), R.regainDiff({}, 3)], [2, 1, 3]);
+  const eps = {special: [{name: "Backup EPS Conduits"}], systems: {structure: 10}};
+  eq("Backup EPS Conduits: at or under Structure keeps the power", [R.powerSaved(eps, "Backup EPS Conduits", "structure", 10), R.powerSaved(eps, "Backup EPS Conduits", "structure", 11), R.powerSaved({systems: {structure: 10}}, "Backup EPS Conduits", "structure", 1)], [true, false, false]);
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

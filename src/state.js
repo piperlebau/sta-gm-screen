@@ -53,6 +53,14 @@ function normalize(s) {
       if (c.cb && typeof c.cb !== "object") c.cb = null;
     }
     // positions in a fight (rules.js cleanStance) and the round of an extra major action (rules.js extraMajorUsed)
+    // a ship's Reroute Power, Prepare at Tactical, warp core and Secondary Reactors (batch 3, rules.js)
+    if (c.kind === "ship") {
+      c.reroute = SYS.includes(c.reroute) ? c.reroute : "";
+      c.shieldsDown = !!c.shieldsDown;
+      c.disarmed = !!c.disarmed;
+      c.core = ["stable", "ejected", "gone"].includes(c.core) ? c.core : "";
+      c.secUsed = !!c.secUsed;
+    }
     if (c.kind !== "ship") {
       c.stance = cleanStance(c.stance);
       c.xMaj = Math.max(0, parseInt(c.xMaj, 10) || 0);

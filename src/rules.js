@@ -163,6 +163,47 @@ function sysDamage(sh, sys) {
 const breachDiff = (sh, sys) => 2 + Math.max(0, ((sh.breaches || {})[sys] || 0) - 1);
 const SYSHIT = v =>
   v === 1 ? "communications" : v === 2 ? "computers" : v <= 6 ? "engines" : v <= 9 ? "sensors" : v <= 17 ? "structure" : "weapons";
+// ---- batch 3: ship combat (Core pp. 185, 220 to 225, 303, 305, 308, 309 and 311)
+// the shield track's two marks: the lowest shields still at half and at a quarter of the maximum. One below a mark is
+// "below half" or "below a quarter", which shakes the ship (p. 309). The track's breakthrough points (pp. 185 and 308,
+// half and three-quarters of the way along, rounded up) are the same places for an odd maximum; for an even one the
+// book's damage rule ("below half") is one further on, and that is what the app does.
+const shieldMarks = max => (max > 0 ? [Math.ceil(max / 2), Math.ceil(max / 4)] : []);
+// Prepare at Tactical (p. 305): lowered shields make the maximum 0; raised, they come back to the maximum, or to what was
+// left if the ship had taken damage (kept in shieldsKeep). Ruling: shields count as raised and weapons as armed until
+// someone takes Prepare.
+const shieldMax = c => (c && c.shieldsDown ? 0 : (c && c.shieldsMax) || 0);
+function shieldsToggle(c) {
+  if (!c.shieldsDown) {
+    c.shieldsKeep = c.shields;
+    c.shieldsDown = true;
+    c.shields = 0;
+  } else {
+    c.shieldsDown = false;
+    c.shields = clamp(c.shieldsKeep == null ? c.shieldsMax : c.shieldsKeep, 0, c.shieldsMax);
+    c.shieldsKeep = null;
+  }
+  return c.shieldsDown;
+}
+// Reroute Power (pp. 185 and 303): Reserve Power sent to one system. The next task that system assists, the ship's die
+// counts as a 1, and each complication counts as two.
+const rerouteOn = (c, sys) => !!c && !!sys && c.reroute === sys;
+// Warp core breach (p. 311): critical damage with Engines destroyed means a d20 at the end of each round; over the
+// ship's Engineering, the reactor explodes: the ship is destroyed with everyone aboard, and every other ship within
+// Close range takes Scale + 1 damage, Piercing. Stabilizing it (an extended task) ends the danger; an ejected reactor is
+// still rolled for, and when it goes it hits every ship within Close range, the one that ejected it included, but
+// doesn't destroy that ship outright. c.core: "" (breaching or not), "stable", "ejected", "gone".
+const enginesDestroyed = c => ((c && c.breaches) || {}).engines >= Math.ceil(((c && c.scale) || 1) / 2);
+const coreBreach = c =>
+  isShip(c) && !c.defeated && (c.core === "ejected" || (!c.core && totalBreaches(c) > (c.scale || 1) && enginesDestroyed(c)));
+const coreRoll = (c, v) => ({v, eng: ((c && c.departments) || {}).engineering || 0, boom: v > (((c && c.departments) || {}).engineering || 0), dmg: ((c && c.scale) || 1) + 1});
+// ship talents that change a roll the app makes (pp. 220, 223 and 224)
+const regenAmount = (c, eng, m) => (hasTalent(c, "Improved Shield Recharge") ? (eng || 0) + 1 + 3 * (m || 0) : (eng || 0) + 2 * (m || 0));
+const regainDiff = (c, base) => (hasTalent(c, "Improved Power Systems") ? Math.max(1, base - 1) : base);
+// Backup EPS Conduits: shaken into losing power, a d20 at or under Structure keeps it; Improved Warp Drive: going to warp,
+// a d20 at or under Engines costs no Reserve Power
+const powerSaved = (c, talent, sys, v) => hasTalent(c, talent) && v <= (((c && c.systems) || {})[sys] || 0);
+
 // an NPC ship is defeated like the players': more breaches than its Scale, or more on one system than half its Scale (p. 348)
 const npcShipBeaten = c => totalBreaches(c) > (c.scale || 1) || SYS.some(k => ((c.breaches || {})[k] || 0) > (c.scale || 1) / 2);
 // one hit on a ship. o = {dmg, res (extra Resistance), pierce, sys ("" rolls it), depleting, hy: {left} for High Yield}; rnd rolls the system.

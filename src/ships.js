@@ -38,7 +38,7 @@ function shipCardHtml(c) {
   return html`<div class="card k-ship${c.defeated ? " down" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}">
     <div class="cardTop"><button class="cname" data-c="open">${c.name}</button>
     <span class="sub">${c.side === "gm" ? "NPC ship" : "Player ship"}${c.registry ? ", " + c.registry : ""}, Scale ${c.scale}, Resistance ${c.resistance}</span></div>
-    ${stepper("Shields", c.shields, c.shieldsMax, "sh")}
+    ${stepper(c.shieldsDown ? "Shields lowered" : "Shields", c.shields, shieldMax(c), "sh", shieldMarks(c.shieldsMax).map(k => k - 1))}
     <div class="chips">
       ${veilChip(c.hidden)}${c.side === "gm" ? "" : html`<button class="chip${c.reserve ? "" : " bad"}" data-c="reserve" aria-pressed="${String(!!c.reserve)}">Reserve Power: ${c.reserve ? "available" : "used"}</button>`}
       ${c.defeated ? html`<span class="chip bad">Destroyed</span>` : crit ? html`<span class="chip bad">Critical damage: no actions</span>` : ""}
@@ -48,6 +48,9 @@ function shipCardHtml(c) {
       })}
       ${list(c.persist).map((p, i) => html`<button class="chip bad" data-c="pe-${i}" aria-label="Stop the Persistent damage from ${p.name}">${p.name}: ${p.dmg} a round, ${p.rounds} left ×</button>`)}
       ${c.shakenPending ? html`<button class="chip bad" data-c="shaken">Shaken: the captain picks a result</button>` : ""}
+      ${c.reroute ? html`<button class="chip" data-c="rr" aria-label="Clear the rerouted power">Reserve Power rerouted to ${cap(c.reroute)} ×</button>` : ""}
+      ${c.disarmed ? html`<span class="chip bad">Weapons not armed</span>` : ""}${c.shieldsDown ? html`<span class="chip bad">Shields lowered</span>` : ""}
+      ${coreBreach(c) || c.core === "stable" ? html`<button class="chip bad" data-c="core">${c.core === "stable" ? "Reactor stabilized" : c.core === "ejected" ? "Reactor ejected: roll each round" : "Warp core breach: roll each round"}</button>` : ""}
       ${list(c.conds).map(k => html`<button class="chip bad" data-c="cd-${k}" aria-label="Clear: ${SHIP_COND[k] || k}">${SHIP_COND[k] || k} ×</button>`)}
       ${shotChips(c)}
       ${c.side === "gm" && used.length ? html`<span class="chip">Used this round: ${used.map(cap).join(", ")}</span>` : ""}
@@ -58,8 +61,10 @@ function shipCardHtml(c) {
   </div>`;
 }
 function shipAction(c, a) {
-  if (a === "sh+") c.shields = clamp(c.shields + 1, 0, c.shieldsMax);
-  else if (a === "sh-") c.shields = clamp(c.shields - 1, 0, c.shieldsMax);
+  if (a === "sh+") c.shields = clamp(c.shields + 1, 0, shieldMax(c));
+  else if (a === "sh-") c.shields = clamp(c.shields - 1, 0, shieldMax(c));
+  else if (a === "rr") c.reroute = "";
+  else if (a === "core") return (coreDlg(c), true);
   else if (a === "reserve") c.reserve = !c.reserve;
   else if (a.startsWith("br-")) return (breachDlg(c, a.slice(3)), true);
   else if (a === "stations") return (stationsDlg(c), true);
@@ -99,11 +104,17 @@ function shakenApply(c, k) {
     return "Brace for impact: the next turn taken aboard has no major action.";
   }
   if (k === "power") {
-    const had = !!c.reserve;
-    c.reserve = false;
+    const had = !!c.reserve,
+      // Backup EPS Conduits (Core p. 220): a d20 at or under Structure and the power comes back
+      v = had && hasTalent(c, "Backup EPS Conduits") ? d20() : 0,
+      kept = v && powerSaved(c, "Backup EPS Conduits", "structure", v);
+    c.reserve = !!kept;
     c.conds = [...new Set(list(c.conds).concat("regain"))];
     return (
-      "Losing power: " + (had ? "Reserve Power is lost" : "no Reserve Power to lose") + ", and the next Regain Power task is +1 Difficulty."
+      "Losing power: " +
+      (had ? "Reserve Power is lost" : "no Reserve Power to lose") +
+      (v ? " (Backup EPS Conduits rolled " + v + " against Structure " + ((c.systems || {}).structure || 0) + (kept ? ": it comes back)" : ": no luck)") : "") +
+      ", and the next Regain Power task is +1 Difficulty."
     );
   }
   return "Casualties and minor damage: the ship takes a complication. Name it and add it as a trait.";

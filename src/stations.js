@@ -5,9 +5,13 @@
 const STATION_ACTS = [
   {k: "regen", st: "Operations", n: "Regenerate Shields", roll: ["control", "engineering"], assist: ["structure", "engineering"], reserve: true,
     diff: c => 2 + (c.shields === 0 ? 1 : 0), s: "Shields back equal to the roller's Engineering, +2 for each Momentum spent. 1 harder at 0 shields. Uses Reserve Power."},
-  {k: "regain", st: "Operations", n: "Regain Power", roll: ["control", "engineering"], diff: c => 1 + (c.regainTries || 0) + (list(c.conds).includes("regain") ? 1 : 0),
+  {k: "regain", st: "Operations", n: "Regain Power", roll: ["control", "engineering"], diff: c => regainDiff(c, 1 + (c.regainTries || 0) + (list(c.conds).includes("regain") ? 1 : 0)),
     s: "Reserve Power back. 1 harder for each try this scene. It may Succeed at Cost."},
   {k: "dc", st: "Operations", n: "Damage Control", s: "Patch a breach: tap the breach on the card."},
+  {k: "reroute", st: "Operations", n: "Reroute Power", reserve: true, sys: true,
+    s: "No roll: Reserve Power to one system. The next task it assists, the ship's die counts as a 1 and each complication counts as two. Uses Reserve Power."},
+  {k: "shields", st: "Tactical", n: "Prepare: shields", minor: true, s: "A minor action. Lowered, the maximum is 0; raised, they come back to what they were."},
+  {k: "arm", st: "Tactical", n: "Prepare: weapons", minor: true, s: "A minor action. Weapons attacks need the weapons armed, and enemies can tell."},
   {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it. Not at 0 shields."},
   {k: "dfire", st: "Tactical", n: "Defensive Fire", cond: "dfire", not: "evasive",
     s: "No roll now: until its next turn, attacks on this ship are opposed by Daring + Security, assisted by Weapons + Security. Winning lets it spend 2 Momentum to hit back. Not with Evasive Action."},
@@ -89,7 +93,13 @@ function stationsDlg(c) {
               ? html`<button type="button" class="btn" data-sta="${a.k}"${off || need ? " disabled" : ""}>Roll</button>${
                   a.k === "regen" || a.k === "regain" || a.target ? html`<button type="button" class="btn" data-sta="${a.k}" data-ok="1"${need ? " disabled" : ""}>It worked</button>` : ""
                 }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
-              : a.cond
+              : a.sys
+                ? html`<label class="sr" for="stSys">System</label><select id="stSys">${SYS.map(k => html`<option value="${k}"${k === c.reroute ? " selected" : ""}>${cap(k)}</option>`)}</select><button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${
+                    hasTalent(c, "Secondary Reactors") && !c.secUsed && state.momentum >= 2 ? html`<label class="chk"><input id="stSec" type="checkbox"> Secondary Reactors: 2 Momentum to keep Reserve Power</label>` : ""
+                  }`
+                : a.minor
+                  ? html`<button type="button" class="btn" data-sta="${a.k}">${a.k === "shields" ? (c.shieldsDown ? "Raise shields" : "Lower shields") : c.disarmed ? "Arm weapons" : "Disarm weapons"}</button>`
+                  : a.cond
                 ? html`<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${(a.not && list(c.conds).includes(a.not)) || (a.cond === "mod" && !c.shields && !list(c.conds).includes("mod")) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) + (condOld(c, a.cond) ? ", last round: take it again" : "") : "Mark it"}</button>`
                 : ""
           }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
@@ -106,6 +116,34 @@ onDlg("sta", b => {
   if (!c || !a) return;
   const by = $("#stBy") ? charById($("#stBy").value) : null;
   if (by) dlg.stBy = by.id;
+  // Reroute Power and Prepare (Core pp. 185, 303 and 305): no roll
+  if (a.sys || a.minor) {
+    condsTurnStart(by || (c.side === "gm" ? c : null));
+    const who = by ? " (" + by.name + ")" : "";
+    if (a.k === "reroute") {
+      if (c.side !== "gm" && !c.reserve) return;
+      const sys = $("#stSys").value,
+        sec = !!($("#stSec") && $("#stSec").checked && state.momentum >= 2); // Secondary Reactors, once a scene (p. 225)
+      c.reroute = sys;
+      if (c.side !== "gm") c.reserve = sec;
+      if (sec) {
+        state.momentum -= 2;
+        c.secUsed = true;
+      }
+      addLog(
+        c.name + ": Reserve Power rerouted to " + cap(sys) + who + ". The next task it assists: the ship's die counts as a 1, each complication as two." + (sec ? " Secondary Reactors: 2 Momentum, Reserve Power back." : ""),
+        c.sceneId
+      );
+    } else if (a.k === "shields") addLog(c.name + (shieldsToggle(c) ? " lowers its shields" : " raises its shields, " + c.shields + " of " + c.shieldsMax) + who + ".", c.sceneId);
+    else {
+      c.disarmed = !c.disarmed;
+      addLog(c.name + (c.disarmed ? " disarms its weapons" : " arms its weapons") + who + ".", c.sceneId);
+    }
+    save();
+    pools();
+    renderRoster();
+    return stationsDlg(c);
+  }
   if (a.cond) {
     // taking a station action starts that character's turn: what they took last time ends now (so taking it again renews it)
     condsTurnStart(by || (c.side === "gm" ? c : null));
@@ -131,7 +169,13 @@ onDlg("sta", b => {
 });
 // open the roll set up for a station action (or a repair), assisted by the ship where the action says so
 function shipActRoll(c, a, act) {
-  if (a.reserve && c.side !== "gm") c.reserve = false; // the action uses the ship's Reserve Power
+  if (a.reserve && c.side !== "gm") {
+    // the action uses the ship's Reserve Power; Improved Warp Drive (Core p. 224): going to warp, a d20 at or under
+    // Engines keeps it
+    const v = a.k === "warp" && hasTalent(c, "Improved Warp Drive") ? d20() : 0;
+    if (v) addLog(c.name + ", Improved Warp Drive: rolled " + v + " against Engines " + ((c.systems || {}).engines || 0) + (powerSaved(c, "Improved Warp Drive", "engines", v) ? ": no Reserve Power used." : ": Reserve Power used."), c.sceneId);
+    if (!v || !powerSaved(c, "Improved Warp Drive", "engines", v)) c.reserve = false;
+  }
   if (act.kind === "regain") {
     c.regainTries = (c.regainTries || 0) + 1;
     c.conds = list(c.conds).filter(k => k !== "regain");
@@ -157,8 +201,22 @@ function shipActRoll(c, a, act) {
   $("#dlgTitle").textContent = a.n + ": " + c.name;
   save();
 }
-// the result box in the roll dialog: on a success, apply what the action does
+// the result box in the roll dialog: on a success, apply what the action does; first, the ship talents that bear on it
+// (Core p. 223): Improved Power Systems on Regain Power, Improved Damage Control on patching and repairs
 function shipActBox(ok, mom) {
+  const A = roll && roll.shipAct,
+    c = A && charById(A.id),
+    tn =
+      c && A.kind === "regain" && hasTalent(c, "Improved Power Systems")
+        ? "Improved Power Systems: 1 Momentum ignores the complications on this roll."
+        : c && A.kind === "patch" && hasTalent(c, "Improved Damage Control")
+          ? "Improved Damage Control: re-roll one d20 if it helps."
+          : c && A.kind === "repair" && hasTalent(c, "Improved Damage Control")
+            ? "Improved Damage Control: in an extended repair, each person working on it gets Impact +1."
+            : "";
+  return html`${tn ? html`<p class="sub">${tn}</p>` : ""}${shipActResult(ok, mom)}`;
+}
+function shipActResult(ok, mom) {
   const A = roll && roll.shipAct,
     c = A && charById(A.id),
     a = A && (STATION_ACTS.find(x => x.k === A.kind) || REPAIR_ACTS[A.kind]);
@@ -168,12 +226,14 @@ function shipActBox(ok, mom) {
     return A.kind === "regain"
       ? html`<div class="atkBox"><p>Regain Power may Succeed at Cost: it works, with a complication.</p><button type="button" class="btn" data-sact="cost">Succeed at Cost</button></div>`
       : "";
-  const eng = A.kind === "regen" ? (c.side === "gm" ? c.crewDepartment || 2 : clamp(num("rDeptV", 0), 0, 5)) : 0;
+  const eng = A.kind === "regen" ? (c.side === "gm" ? c.crewDepartment || 2 : clamp(num("rDeptV", 0), 0, 5)) : 0,
+    isr = hasTalent(c, "Improved Shield Recharge"), // Core p. 224
+    per = isr ? 3 : 2;
   return html`<div class="atkBox"><p><b>${a.n}:</b> ${
-    A.kind === "regen" ? "shields +" + eng + ", and +2 for each Momentum spent." : a.done || ""
+    A.kind === "regen" ? "shields +" + regenAmount(c, eng, 0) + ", and +" + per + " for each Momentum spent" + (isr ? " (Improved Shield Recharge)." : ".") : a.done || ""
   }</p>${
     A.kind === "regen" && mom
-      ? html`<label for="saM">Momentum spent on more shields (+2 each)</label><select id="saM">${Array.from({length: mom + 1}, (_, i) => html`<option value="${i}">${i}</option>`)}</select>`
+      ? html`<label for="saM">Momentum spent on more shields (+${per} each)</label><select id="saM">${Array.from({length: mom + 1}, (_, i) => html`<option value="${i}">${i}</option>`)}</select>`
       : ""
   }<button type="button" class="btn pri" data-sact="apply">Apply</button></div>`;
 }
@@ -198,9 +258,9 @@ function shipActApply(A, eng, m, atCost) {
   if (!c) return;
   let msg = "";
   if (A.kind === "regen") {
-    const add = (eng || 0) + 2 * (m || 0),
+    const add = regenAmount(c, eng, m), // Improved Shield Recharge changes it (Core p. 224)
       was = c.shields;
-    c.shields = Math.min(c.shieldsMax, c.shields + add);
+    c.shields = Math.min(shieldMax(c), c.shields + add);
     msg = c.name + " regenerated shields: " + was + " to " + c.shields + ".";
   } else if (A.kind === "regain") {
     c.reserve = true;
@@ -267,4 +327,128 @@ onDlg("brd", b => {
   const pt = (c.patched || {})[sys] || 0,
     d = breachDiff(c, sys);
   shipActRoll(c, {n: REPAIR_ACTS[act.kind].n + " (" + cap(sys) + ")", roll: act.kind === "patch" ? ["presence", "engineering"] : ["control", "engineering"], diff: act.kind === "patch" ? d : Math.max(0, d + 1 - (pt ? 1 : 0))}, act);
+});
+
+// ---- warp core breach (Core p. 311; rules.js coreBreach, coreRoll). At the end of each round (shipRoundEnd) the app
+// rolls the d20, or with real dice asks for it on the chip. An explosion opens a dialog for the ships within Close range.
+let coreBooms = [];
+function coreTurn(c) {
+  const eng = ((c.departments || {}).engineering || 0),
+    what = c.core === "ejected" ? c.name + "'s ejected reactor" : c.name + "'s reactor";
+  if (realDice()) return what + ": roll a d20; over Engineering " + eng + ", it explodes. Record it on the warp core chip.";
+  return coreResult(c, d20());
+}
+// a d20 for the reactor: it holds, or it explodes (the ship destroyed unless the reactor was ejected)
+function coreResult(c, v) {
+  const r = coreRoll(c, v),
+    ej = c.core === "ejected",
+    what = ej ? c.name + "'s ejected reactor" : c.name + "'s reactor";
+  if (!r.boom) return what + " held: rolled " + v + " against Engineering " + r.eng + ".";
+  c.core = "gone";
+  if (!ej) c.defeated = true;
+  coreBooms.push({id: c.id, dmg: r.dmg, ej});
+  return what + " explodes: rolled " + v + " against Engineering " + r.eng + "." + (ej ? "" : " " + c.name + " is destroyed with everyone aboard.") + " Every ship within Close range takes " + r.dmg + " damage, Piercing.";
+}
+// after the round: the explosion's damage, to the ships the GM says are within Close range
+function coreAfterRound() {
+  const b = coreBooms.shift(),
+    c = b ? charById(b.id) : null;
+  if (!c) return;
+  const near = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && !x.defeated && (x !== c || b.ej));
+  dlg.coreBoom = b;
+  openDlg(
+    "The reactor explodes",
+    html`<p class="alert">${b.ej ? c.name + "'s ejected reactor" : c.name + "'s reactor"} explodes: ${b.dmg} damage, Piercing, to every ship within Close range.</p>${
+      near.length
+        ? html`<p class="sub">Untick the ships further away.</p>${near.map(x => html`<label class="chk"><input class="coreNear" type="checkbox" value="${x.id}" checked> ${x.name}</label>`)}
+          <div class="trkBtns"><button type="button" class="btn pri" data-core="boom">Apply the damage</button></div>`
+        : html`<p class="sub">No other ships here.</p>`
+    }<p class="cite">Rules: Core p. 311.</p>`
+  );
+  $("#dlgCancel").textContent = near.length ? "Skip" : "Close";
+}
+function coreDlg(c) {
+  dlg.coreFor = c.id;
+  const eng = (c.departments || {}).engineering || 0;
+  openDlg(
+    c.name + ": warp core",
+    c.core === "stable"
+      ? html`<p>The reactor is stabilized: no more rolls.</p><div class="trkBtns"><button type="button" class="btn" data-core="undo">It isn't</button></div><p class="cite">Rules: Core p. 311.</p>`
+      : html`<p>${c.core === "ejected" ? "The reactor was ejected. It is still rolled for: when it explodes, ships within Close range take the damage, this one included." : "Critical damage with Engines destroyed: the reactor may explode."} At the end of each round, a d20 over Engineering ${eng} sets it off.</p>
+        ${field("coreDie", "Die rolled (blank: roll for me)", "", 1, 20)}<div class="trkBtns"><button type="button" class="btn pri" data-core="roll">Count the roll</button></div>${
+          c.core === "ejected"
+            ? ""
+            : html`<p class="sub">Stop it: stabilize the reactor (an extended task, Progress ${(c.systems || {}).engines || 0}, Difficulty 3, often Daring or Control + Engineering), or eject it (Daring + Engineering, Difficulty 2), or abandon ship.</p>
+              <div class="cardBtns"><button type="button" class="btn" data-core="stab">Start Stabilize the reactor</button><button type="button" class="btn" data-core="eject">Roll Eject the reactor</button>
+              <button type="button" class="btn" data-core="stable">It's stabilized</button><button type="button" class="btn" data-core="ejected">It's ejected</button></div>`
+        }<p class="cite">Rules: Core p. 311.</p>`
+  );
+  $("#dlgCancel").textContent = "Close";
+}
+onDlg("core", b => {
+  const k = b.dataset.core;
+  if (k === "boom") {
+    const B = dlg.coreBoom,
+      src = B ? charById(B.id) : null;
+    if (!B) return;
+    [...document.querySelectorAll(".coreNear:checked")].forEach(el => {
+      const T = charById(el.value);
+      if (!T) return;
+      const r = shipHit(T, {dmg: B.dmg, pierce: true});
+      shipNotify(T, r.out);
+      addLog(T.name + ", caught in the explosion of " + (src ? src.name + "'s reactor" : "a reactor") + ": " + r.out.join(" "), T.sceneId);
+    });
+    dlg.coreBoom = null;
+    save();
+    renderRoster();
+    closeDlg();
+    return coreAfterRound();
+  }
+  const c = charById(dlg.coreFor);
+  if (!c) return;
+  if (k === "roll") {
+    const v = num("coreDie", 0) >= 1 && num("coreDie", 0) <= 20 ? num("coreDie", 0) : d20();
+    addLog(coreResult(c, v), c.sceneId);
+  } else if (k === "stab") {
+    const sc = state.scenes.find(x => x.id === c.sceneId) || cur();
+    sc.tracks.push({id: "t" + Date.now(), done: 0, alert: null, name: c.name + ": stabilize the reactor", kind: "task", size: Math.max(1, (c.systems || {}).engines || 1), diff: 3, res: 0, impact: 4, bt: false});
+    addLog(c.name + ": the crew start to stabilize the reactor (extended task, Progress " + ((c.systems || {}).engines || 1) + ", Difficulty 3).", c.sceneId);
+    if (sc === cur()) renderTracks();
+  } else if (k === "eject") {
+    closeDlg();
+    openRoll(stationCrew(c)[0]);
+    roll.core = {id: c.id};
+    $("#rAttr").value = "daring";
+    $("#rDept").value = "engineering";
+    $("#rDiff").value = 2;
+    rollFill();
+    rollInput();
+    $("#dlgTitle").textContent = "Eject the reactor: " + c.name;
+    return;
+  } else if (k === "stable" || k === "ejected" || k === "undo") {
+    c.core = k === "undo" ? "" : k;
+    addLog(c.name + (k === "stable" ? ": the reactor is stabilized." : k === "ejected" ? ": the reactor is ejected, still rolled for each round." : ": the reactor isn't stabilized after all."), c.sceneId);
+  }
+  save();
+  renderRoster();
+  closeDlg();
+  coreAfterRound();
+});
+// the Eject roll's result (roller.js): on a success, the reactor is out
+function coreBox(ok) {
+  const c = roll && roll.core ? charById(roll.core.id) : null;
+  if (!c || !ok) return "";
+  return roll.core.done
+    ? html`<p class="out">The reactor is ejected.</p>`
+    : html`<div class="trkBtns"><button type="button" class="btn pri" data-r="core">Eject the reactor</button></div>`;
+}
+onDlg("r=core", () => {
+  const c = roll && roll.core ? charById(roll.core.id) : null;
+  if (!c || roll.core.done) return;
+  c.core = "ejected";
+  roll.core.done = true;
+  addLog(c.name + ": the reactor is ejected, still rolled for each round.", c.sceneId);
+  save();
+  renderRoster();
+  rollShow();
 });

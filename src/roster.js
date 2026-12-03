@@ -47,14 +47,19 @@ function statBlockHtml(o) {
         : ""
     }${list(o.special).length ? html`<h3>Special abilities</h3><ul>${o.special.map(s => html`<li><b>${s.name}</b>: ${s.text}</li>`)}</ul>` : ""}${list(o.escalation_options).length ? html`<h3>Escalation options (1 Threat each)</h3><ul>${o.escalation_options.map(s => html`<li>${s}</li>`)}</ul>` : ""}`;
 }
-function stepper(label, val, max, key) {
-  // a track of cells under the numbers when the maximum is small enough to count at a glance
-  const n = max != null && max > 0 && max <= 24 ? max : 0;
+function stepper(label, val, max, key, marks) {
+  // a track of cells under the numbers when the maximum is small enough to count at a glance; marks: cell counts after
+  // which a line is drawn (a ship's shields at half and a quarter, rules.js shieldMarks)
+  const n = max != null && max > 0 && max <= 24 ? max : 0,
+    mk = list(marks);
   return html`<div class="stp"><span>${label} <b>${val}${max != null ? " / " + max : ""}</b></span>
     <button class="sm" data-c="${key}-" aria-label="Lower ${label}">−</button>
     <button class="sm" data-c="${key}+" aria-label="Raise ${label}">+</button></div>${
       n
-        ? html`<div class="segs s-${key}" aria-hidden="true">${Array.from({length: n}, (_, i) => html`<i${i < val ? raw(' class="on"') : ""}></i>`)}</div>`
+        ? html`<div class="segs s-${key}" aria-hidden="true">${Array.from({length: n}, (_, i) => {
+            const cls = [i < val ? "on" : "", mk.includes(i) ? "mk" : ""].join(" ").trim(); // fixed words only
+            return html`<i${cls ? raw(' class="' + cls + '"') : ""}></i>`;
+          })}</div>`
         : ""
     }`;
 }
@@ -917,6 +922,7 @@ function nextRoundGo() {
   renderRoster();
   renderScene();
   renderInit();
+  coreAfterRound(); // a reactor that exploded: the ships within Close range (stations.js)
 }
 // End scene (D6): says what happens before it happens, flags anyone Dying (it doesn't kill them), then asks where the
 // story goes: the next scene here, or a new scene with the crew brought over (this one stays as it was left)
@@ -1061,6 +1067,9 @@ function endScene(newName, into) {
       c.regainTries = 0; // Regain Power gets harder with each try in a scene (p. 303)
       c.conds = list(c.conds).filter(k => !["mod", "pattern", "weak", "tractor", "evasive", "dfire"].includes(k));
       c.evaLast = null;
+      if (c.shieldsDown) c.shields = 0; // lowered shields stay lowered: their maximum is 0 (Core p. 305)
+      c.reroute = ""; // Reserve Power is a scene's (p. 185): rerouted power not used by now is gone
+      c.secUsed = false; // Secondary Reactors, once a scene (p. 225)
     }
     if (!isShip(c)) c.stance = {}; // positions belong to the scene: prone, Reach, Aim and Guard end with it
     if (isDying(c)) addLog(c.name + " was Dying when the scene ended (Core p. 292).", sc.id);

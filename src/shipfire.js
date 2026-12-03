@@ -71,6 +71,7 @@ function fireDlg(c) {
     fireInput
   );
   $("#dlgCancel").textContent = "Cancel";
+  if (c.reroute === "weapons" && $("#fHiew")) $("#fHiew").checked = true; // the power is there (Core p. 185)
 }
 // Ram (Core pp. 302 and 309): collision damage is Scale plus half the zones moved first; Devastating and Piercing, and
 // Intense for the rammer. The target's collision damage comes back at the rammer if it hits.
@@ -299,6 +300,11 @@ function fireInput() {
   else if (f.bw.destroyed) warn.push(bs + " is destroyed: tasks it assists fail.");
   else if (f.bw.n) warn.push(bs + " has " + (f.bw.n === 1 ? "a breach" : f.bw.n + " breaches") + ": the roll counts +" + f.bw.n + " Difficulty unless you set it to no effect there.");
   if (f.T && f.w.range === "Close") warn.push("Close range only: the target must be in the same zone.");
+  // Prepare at Tactical (Core p. 305): weapons attacks need armed weapons; ramming is no weapons attack
+  if (f.c.disarmed && !f.ram) {
+    warn.push("The weapons aren't armed: take Prepare at Tactical first (Stations).");
+    document.querySelectorAll('#dlgBody [data-f="go"], #dlgBody [data-f="now"], #dlgBody [data-f="phone"]').forEach(x => (x.disabled = true));
+  }
   if (f.opp && f.T) {
     const ds = $("#fOK").value === "evasive" ? "structure" : "weapons",
       dd = sysDamage(f.T, ds);
@@ -318,6 +324,7 @@ onDlg("f", async b => {
   }
   if (!$("#fW")) return;
   const f = fireNow();
+  if (f.c.disarmed && !f.ram && ["go", "now", "phone"].includes(b.dataset.f)) return; // not armed (Core p. 305)
   if (!f.T) return;
   if (b.dataset.f === "defroll") {
     const T = f.T,
@@ -417,7 +424,9 @@ onDlg("f", async b => {
         at: ((f.c.systems || {})[sys] || 0) + ((f.c.departments || {})[sdept] || 0),
         ad: (f.c.departments || {})[sdept] || 0,
         sys,
-        sdept
+        sdept,
+        // Reroute Power to this system (Core p. 185): the ship's die counts as a 1, each complication as two
+        reroute: rerouteOn(f.c, sys)
       },
       assist2: f.helm && !f.ram && f.helm !== P && !isShip(f.helm) ? {name: f.helm.name, at: ((f.helm.attributes || {}).control || 0) + ((f.helm.departments || {}).conn || 0), ad: (f.helm.departments || {}).conn || 0, af: true} : null,
       shot: {
@@ -454,9 +463,11 @@ onDlg("f", async b => {
         f.diff +
         ", " +
         f.c.name +
-        " assisting.",
+        " assisting." +
+        (rerouteOn(f.c, sys) ? " The power rerouted to " + cap(sys) + " goes with it: the ship's die counts as a 1, each complication as two." : ""),
       f.c.sceneId
     );
+    if (rerouteOn(f.c, sys)) f.c.reroute = "";
     dlg.fire = null;
     closeDlg();
     save();
@@ -895,6 +906,8 @@ function shipRoundEnd(sid) {
       });
       c.persist = c.persist.filter(p => p.rounds > 0);
     });
+  // a warp core breach (Core p. 311): a d20 at the end of each round (stations.js coreTurn)
+  state.chars.filter(c => c.sceneId === sid && coreBreach(c)).forEach(c => out.push(coreTurn(c)));
   out.forEach(t => addLog(t, sid));
   return out.join(" ");
 }

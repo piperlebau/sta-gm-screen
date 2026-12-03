@@ -1602,11 +1602,81 @@ async def fight(b):
     check("a new scene clears positions", await pg.evaluate("JSON.stringify(charById('wo').stance)") == "{}")
     check("no page errors (fight)", not errs, errs[:3])
 
+async def ships3(b):
+    """Batch 3, ship combat (Core pp. 185, 220 to 225, 303, 305, 308, 309, 311): shield marks, Reroute Power, Prepare at
+    Tactical, the five ship talents, and the warp core breach."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate("window.STA_OPEN_ALL = true")
+    await pg.evaluate(PC, {"departments": {"command": 1, "conn": 2, "engineering": 3, "medicine": 2, "science": 4, "security": 3}})
+    await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      const add = (t, n, side, id) => { const c = fromShip(sh(t), n, side); c.id = id; state.chars.push(c); return c; };
+      add('Constitution-class', 'USS Ajax', 'crew', 'aj'); add('D7 Battlecruiser', 'IKS Gorkon', 'gm', 'd7'); add('D7 Battlecruiser', 'IKS Kang', 'gm', 'd8');
+      const a = charById('aj'); a.shieldsMax = 19; a.shields = 19; a.reserve = true;
+      a.special = (a.special || []).concat([{name: 'Improved Shield Recharge'}, {name: 'Improved Power Systems'}, {name: 'Backup EPS Conduits'}, {name: 'Improved Warp Drive'}, {name: 'High-Intensity Energy Weapons'}]);
+      save(); renderRoster(); renderScene(); }""")
+    mk = await pg.evaluate("[...document.querySelectorAll('#roster .card[data-id=\"aj\"] .segs i')].map((x, i) => x.classList.contains('mk') ? i : -1).filter(i => i >= 0).join()")
+    check("shields 19: lines where below half (9) and below a quarter (4) begin", mk == "4,9", mk)
+    # Reroute Power to Weapons, then fire: the ship's die is a 1, complications count double, the power is used up
+    await pg.evaluate("stationsDlg(charById('aj'))")
+    await pg.select_option("#stSys", "weapons"); await pg.click('[data-sta="reroute"]')
+    check("Reroute Power: weapons, Reserve Power used, chip shown", await pg.evaluate("[charById('aj').reroute, charById('aj').reserve].join()") == "weapons,false" and "rerouted to Weapons" in await pg.inner_text('#roster .card[data-id="aj"]'))
+    await pg.evaluate("closeDlg(); fireDlg(charById('aj'))")
+    check("Fire: High-Intensity Energy Weapons ticked by itself", await pg.evaluate("$('#fHiew').checked"))
+    await pg.click('[data-f="go"]'); await pg.wait_for_timeout(100)
+    check("the roller says the power is rerouted", "rerouted to Weapons" in await pg.inner_text("#rCost"))
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "20 3"); await pg.fill("#rADie", "15"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    got = await pg.evaluate("[roll.assist, charById('aj').reroute].join()")
+    check("Reroute Power: the ship's die counted as a 1, and the power is used", got == "1,", got)
+    check("Reroute Power: one 20 is two complications", "2 complications" in await pg.inner_text("#rResult"))
+    await pg.evaluate("closeDlg()")
+    # Prepare at Tactical: shields and weapons
+    await pg.evaluate("charById('aj').shields = 12; save(); stationsDlg(charById('aj'))")
+    await pg.click('[data-sta="shields"]')
+    check("Prepare: lowered shields are 0, maximum 0", await pg.evaluate("[charById('aj').shields, shieldMax(charById('aj'))].join()") == "0,0" and "Shields lowered" in await pg.inner_text('#roster .card[data-id="aj"]'))
+    await pg.click('[data-sta="shields"]')
+    check("Prepare: raised, they come back to 12", await pg.evaluate("charById('aj').shields") == 12)
+    await pg.click('[data-sta="arm"]')
+    await pg.evaluate("closeDlg(); fireDlg(charById('aj'))")
+    check("Prepare: disarmed weapons can't fire", await pg.evaluate("$('[data-f=\"go\"]').disabled") and "aren't armed" in await pg.inner_text("#fWarn"))
+    await pg.evaluate("$('#fW').value = 'ram'; fireInput({target: $('#fW')})")
+    check("Prepare: ramming still works", "aren't armed" not in await pg.inner_text("#fWarn"))
+    await pg.evaluate("closeDlg(); charById('aj').disarmed = false; save()")
+    # Improved Shield Recharge and Improved Power Systems
+    await pg.evaluate("charById('aj').shields = 2; charById('aj').reserve = true; save(); stationsDlg(charById('aj'))")
+    await pg.fill("#stEng", "3"); await pg.fill("#stM", "1"); await pg.click('[data-sta="regen"][data-ok="1"]')
+    check("Improved Shield Recharge: Engineering 3 + 1, +3 for 1 Momentum", await pg.evaluate("charById('aj').shields") == 9)
+    check("Improved Power Systems: Regain Power 1 easier, never below 1", await pg.evaluate("[STATION_ACTS.find(a => a.k === 'regain').diff(Object.assign({}, charById('aj'), {regainTries: 2})), STATION_ACTS.find(a => a.k === 'regain').diff(charById('aj'))].join()") == "2,1")
+    await pg.evaluate("closeDlg()")
+    # Backup EPS Conduits and Improved Warp Drive, with the dice fixed at 1
+    await pg.evaluate("() => { window._grv = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => { a[0] = 0; return a; }; }")
+    t = await pg.evaluate("() => { const a = charById('aj'); a.reserve = true; return shakenApply(a, 'power'); }")
+    check("Backup EPS Conduits: a low d20 keeps Reserve Power", await pg.evaluate("charById('aj').reserve") and "it comes back" in t, t)
+    await pg.evaluate("stationsDlg(charById('aj'))"); await pg.click('[data-sta="warp"]')
+    check("Improved Warp Drive: a low d20 means no Reserve Power used", await pg.evaluate("charById('aj').reserve") and await pg.evaluate("state.log.some(l => /Improved Warp Drive: rolled 1/.test(l.text))"))
+    await pg.evaluate("() => { crypto.getRandomValues = window._grv; closeDlg(); }")
+    # warp core breach: critical damage with Engines destroyed
+    await pg.evaluate("const a = charById('aj'); a.breaches = {engines: 2, structure: 1, weapons: 1}; a.scale = 3; a.departments.engineering = 2; save(); renderRoster()")
+    check("warp core: the chip shows", "Warp core breach" in await pg.inner_text('#roster .card[data-id="aj"]'))
+    await pg.evaluate("coreDlg(charById('aj'))")
+    await pg.fill("#coreDie", "2"); await pg.click('[data-core="roll"]')
+    check("warp core: 2 against Engineering 2 holds", await pg.evaluate("state.log.some(l => /reactor held: rolled 2/.test(l.text))") and not await pg.evaluate("charById('aj').defeated"))
+    await pg.evaluate("coreDlg(charById('aj'))"); await pg.click('[data-core="stab"]')
+    check("warp core: Stabilize starts an extended task", await pg.evaluate("cur().tracks.some(t => /stabilize the reactor/.test(t.name) && t.diff === 3)"))
+    await pg.evaluate("coreDlg(charById('aj'))"); await pg.fill("#coreDie", "3"); await pg.click('[data-core="roll"]')
+    check("warp core: 3 explodes, the ship is destroyed", await pg.evaluate("charById('aj').defeated") and await pg.locator(".coreNear").count() == 2)
+    s0 = await pg.evaluate("charById('d7').shields")
+    await pg.evaluate("$('.coreNear[value=\"d8\"]').checked = false"); await pg.click('[data-core="boom"]')
+    check("warp core: Scale + 1 = 4 damage, Piercing, to the ships ticked", await pg.evaluate("charById('d7').shields") == max(0, s0 - 4) and await pg.evaluate("charById('d8').shields") == await pg.evaluate("charById('d8').shieldsMax"))
+    # a new round rolls it by itself
+    await pg.evaluate("const k = charById('d8'); k.breaches = {engines: 2, structure: 3}; k.departments.engineering = 20; save(); nextRoundGo()")
+    check("warp core: the round's end rolls for it (Engineering 20 holds)", await pg.evaluate("state.log.some(l => /IKS Kang's reactor held/.test(l.text))"))
+    check("no page errors (ships3)", not errs, errs[:3])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

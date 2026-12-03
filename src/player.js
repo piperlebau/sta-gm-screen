@@ -558,7 +558,7 @@ function openRoll(call, atk) {
     html`<label class="chk"><input id="${id}" type="checkbox"${on ? " checked" : ""}${dis ? " disabled" : ""}> ${raw(label)}</label>`;
   const as = call && call.assist,
     as2 = call && call.assist2,
-    asT = (as ? " " + as.name + " assists with one die against " + as.at + "." : "") + (as2 ? " " + as2.name + " assists too, against " + as2.at + "." : "");
+    asT = (as ? " " + as.name + " assists with one die against " + as.at + "." + (as.reroute ? " Its power is rerouted: that die counts as a 1, and each complication counts as two." : "") : "") + (as2 ? " " + as2.name + " assists too, against " + as2.at + "." : "");
   const head = atk
     ? html`<p class="out">
       ${call.what}. ${cap(call.attr)} + Security, Difficulty ${call.diff}.${atk.deadly ? " Choosing Deadly adds 1 Threat." : ""}</p>`
@@ -817,6 +817,7 @@ function tally() {
     range: s.range,
     auto: s.auto || 0
   });
+  if (as && as.reroute) t.comps *= 2; // Reroute Power: each complication counts as two (Core p. 185)
   // defending in an opposed task while Fatigued: 1 less success, or none with the shut-down attribute (Core pp. 256 and 278)
   if (roll.call && roll.call.opp) t.total = defendSuccesses(t.total, pub.me, s.attr);
   return t;
@@ -1170,6 +1171,7 @@ onDlg("r", async b => {
       if (as) {
         const v = num("rADie", 0);
         if (v >= 1 && v <= 20) assist = v;
+        if (as.reroute) assist = 1; // Reroute Power (Core p. 185)
       }
       if (as2) {
         const v = num("rADie2", 0);
@@ -1179,7 +1181,7 @@ onDlg("r", async b => {
       dice = Array.from({length: s.n}, d20);
       if (s.po) dice[0] = 1;
       if (s.one) dice[s.po && dice.length > 1 ? 1 : 0] = 1; // Meticulous: one die counts as a 1
-      if (as) assist = d20();
+      if (as) assist = as.reroute ? 1 : d20(); // Reroute Power: the ship's die counts as a 1 (Core p. 185)
       if (as2) assist2 = d20();
     }
     if (!roll.applied) {
