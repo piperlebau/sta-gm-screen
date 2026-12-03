@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D2 Play mode on one screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#000;--panel:#1D2740;--band:#253150;--line:#33405E;--well:#1A2236;--deep:#0F1626;--ink:#E8ECF4;--dim:#AEB9CC;--apricot:#F2A65A;--sky:#7FC4EA;--lilac:#B9A5E8;--red:#FF8A7A;--rail:#3B3561;--head:'Antonio','Arial Narrow',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Public Sans',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+p{margin:0 0 8px}
+.sub{color:var(--dim);font-size:13.5px}
+.sr{position:absolute;left:-9999px}
+h2,h3,h4{font-family:var(--head);font-weight:600;letter-spacing:.03em;margin:0}
+.btn{min-height:44px;border:0;border-radius:22px;padding:0 18px;background:var(--line);color:var(--ink);font:600 17px var(--head);letter-spacing:.03em;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.pri{background:var(--sky);color:#000}.btn.apr{background:var(--apricot);color:#000}.btn.lil{background:var(--lilac);color:#000}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.btn.sm{min-height:44px;padding:0 14px;font-size:16px}
+.lnk{background:none;border:0;padding:0;min-height:44px;color:var(--sky);text-decoration:underline;text-underline-offset:3px;font:inherit}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.joined{display:flex;gap:4px}.joined .btn{border-radius:4px}.joined .btn:first-child{border-radius:22px 4px 4px 22px}.joined .btn:last-child{border-radius:4px 22px 22px 4px}
+.chip{display:inline-flex;align-items:center;min-height:28px;border-radius:4px;padding:2px 10px;background:var(--line);font-size:13.5px}
+.chip.bad{background:var(--apricot);color:#000;font-weight:600}.chip.red{background:var(--red);color:#000;font-weight:600}
+.pill{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:16px 0 0 16px;background:var(--sky);color:#000;font:600 15px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.pill.apr{background:var(--apricot)}.pill.lil{background:var(--lilac)}
+.segs{display:flex;gap:3px}.segs i{flex:1;height:8px;border-radius:2px;background:var(--well)}.segs i.on{background:var(--sky)}.segs.det i.on{background:var(--lilac)}.segs.pt i.on{background:var(--apricot)}
+/* laptop LCARS frame, as the app draws it */
+.app{width:1366px;height:768px;display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:16px minmax(0,1fr) 22px;padding:12px;overflow:hidden;position:relative}
+.rail{grid-row:1/4;grid-column:1;display:flex;flex-direction:column;gap:4px;min-height:0}
+.rail h1{margin:0;min-height:52px;padding:10px 12px 6px;border-radius:44px 0 0 0;background:var(--lilac);color:#000;text-align:right;font:600 19px/1.1 var(--head);letter-spacing:.06em;text-transform:uppercase}
+.clock{background:var(--apricot);color:#000;padding:5px 12px 6px;text-align:right;font-family:var(--head);text-transform:uppercase;letter-spacing:.06em;line-height:1.1}
+.clock span{display:block;font-size:13px;font-weight:600}.clock b{display:block;font-size:30px;font-weight:700}
+.nav{height:38px;flex:none;border:0;background:var(--lilac);color:#000;text-align:right;padding:0 12px;font:600 17px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.nav.on{background:var(--apricot)}.nav.c2{background:var(--sky)}
+.railfill{flex:1;background:var(--rail)}
+.util{min-height:44px;flex:none;border:0;text-align:right;padding:0 12px;color:#000;font:600 16px var(--head);letter-spacing:.06em;text-transform:uppercase;background:var(--lilac)}
+.util.apr{background:var(--apricot)}.util.end{background:var(--sky);min-height:60px;border-radius:0 0 0 44px;display:flex;align-items:flex-end;justify-content:flex-end;padding-bottom:10px}
+.ftop{grid-column:2;grid-row:1;display:flex;gap:4px;position:relative}
+.ftop i:nth-child(1){flex:3;background:var(--lilac)}.ftop i:nth-child(2){flex:0 0 120px;background:var(--apricot)}.ftop i:nth-child(3){flex:1;background:var(--lilac)}.ftop i:nth-child(4){flex:0 0 36px;background:var(--sky);border-radius:0 8px 8px 0}
+.ftop::after{content:"";position:absolute;left:0;top:100%;width:30px;height:30px;background:radial-gradient(circle at 100% 100%,transparent 29.5px,var(--lilac) 30px)}
+.fbot{grid-column:2;grid-row:3;display:flex;gap:4px;position:relative}
+.fbot::before{content:"";position:absolute;left:0;bottom:100%;width:30px;height:30px;background:radial-gradient(circle at 100% 0,transparent 29.5px,var(--sky) 30px)}
+.fbot i{flex:0 0 48px;background:var(--sky)}.fbot i:last-child{flex:1;border-radius:0 8px 8px 0}
+.fbot .status{background:var(--apricot);color:#000;padding:0 12px;font:600 14px var(--head);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap}
+.main{grid-column:2;grid-row:2;padding:10px 0 12px 26px;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{height:46px;width:400px;border-radius:23px;border:2px solid var(--sky);background:var(--panel);padding:0 20px;color:var(--dim)}
+.seg{display:flex;gap:4px}.segB{height:44px;border:0;padding:0 16px;background:var(--line);color:var(--ink);font:600 17px var(--head);letter-spacing:.04em;border-radius:4px}
+.seg .segB:first-child{border-radius:22px 4px 4px 22px}.seg .segB:last-child{border-radius:4px 22px 22px 4px}.segB[aria-pressed=true]{background:var(--lilac);color:#000}
+.pool{display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 18px;border-radius:24px;background:var(--panel)}
+.pool .plbl{background:none;border:0;padding:0;min-height:44px;font-size:15px;color:var(--ink);text-decoration:underline dotted;text-underline-offset:4px}
+.pips{display:flex;gap:4px}.pips i{width:13px;height:22px;border:2px solid var(--sky);border-radius:3px}.pips i.on{background:var(--sky)}
+.pnum{font:600 26px var(--head);color:var(--apricot);min-width:20px}
+.rnd{width:44px;height:44px;border-radius:50%;border:0;background:var(--line);font-size:20px}
+.rollbig{height:48px;padding:0 30px;font-size:21px;letter-spacing:.06em}
+.panel{background:var(--panel);border-radius:0 16px 16px 0;overflow:hidden}
+.strip{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 14px;background:var(--lilac);color:#000;font:600 19px var(--head);letter-spacing:.03em}
+.strip.apr{background:var(--apricot)}.strip.sky{background:var(--sky)}
+/* phone frames shown at real size, side by side */
+.frames{display:flex;gap:36px;padding:20px 24px 28px;align-items:flex-start}
+.frameCap{width:390px;font:600 17px var(--head);letter-spacing:.03em;color:var(--lilac);margin:0 0 8px;min-height:62px}
+.frameCap span{font:400 13.5px 'Public Sans',sans-serif;color:var(--dim);display:block;letter-spacing:0}
+.phone{width:390px;height:844px;overflow:hidden;position:relative;background:#000;box-shadow:0 0 0 1px #2a2f3d}
+.phone.long{height:auto;overflow:visible}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.main{gap:8px}
+.bar1{display:flex;gap:8px;align-items:center}
+.bar1 .grow{flex:1}
+.sbar{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:0 16px 16px 0;padding:6px 8px 6px 0;min-height:56px}
+.sbar .cap{width:18px;align-self:stretch;background:var(--apricot)}
+.sbar h2{font:600 21px var(--head);letter-spacing:.03em;white-space:nowrap}
+.sbar .rd{font:600 17px var(--head);color:var(--apricot);white-space:nowrap}
+.sbar .tr{display:flex;gap:6px;align-items:center;flex:1;min-width:0;overflow:hidden}
+.trait{display:inline-flex;align-items:center;gap:0;background:var(--line);border-radius:4px;padding:0 0 0 10px;min-height:44px;font-size:14px;white-space:nowrap}
+.trait button{width:44px;height:44px;border:0;background:none;font-size:17px}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:184px minmax(0,1fr) 288px;gap:12px}
+.col{background:var(--deep);border-radius:0 16px 16px 0;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)}
+.col h2{flex:none}
+.turns{display:flex;flex-direction:column;gap:6px;padding:10px}
+.turns h3{font:600 14px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:4px 0 0}
+.tb{min-height:44px;border-radius:22px;border:2px solid var(--sky);background:transparent;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px;font-size:14.5px;text-align:left}
+.tb.npc{border-color:var(--apricot)}
+.tb i{font-style:normal;font:600 13px var(--head);letter-spacing:.05em;text-transform:uppercase;border-radius:12px;padding:2px 8px;background:var(--well);color:var(--dim)}
+.tb.done{background:var(--well);border-color:var(--line);color:var(--dim)}.tb.done span{text-decoration:line-through}
+.tb.done i{background:none}
+.tb.next{box-shadow:0 0 0 3px #fff}
+.turns .foot{margin-top:auto}
+.roster{overflow:auto;padding:6px 10px 10px}
+.roster h3{font:600 14px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:6px 0 4px}
+.r{display:grid;grid-template-columns:168px 128px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:4px 0;border-bottom:1px solid var(--line)}
+.r .nm{display:flex;gap:3px;min-width:0}.r .nm button{flex:1;min-width:0;min-height:44px;border:0;border-radius:22px 4px 4px 22px;background:var(--lilac);color:#000;font:600 17px var(--head);text-align:left;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .nm i{font-style:normal;display:flex;align-items:center;border-radius:4px 22px 22px 4px;background:var(--lilac);color:#000;font:600 13px var(--head);padding:0 9px}
+.r.npc .nm button,.r.npc .nm i{background:var(--apricot)}.r.ship .nm button,.r.ship .nm i{background:var(--sky)}
+.r .trk{font-size:13px;color:var(--dim);display:flex;flex-direction:column;gap:3px}
+.r .trk b{color:var(--ink);font:600 16px var(--head)}
+.r .st{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+.r .acts{display:flex;gap:3px}
+.r .acts .btn{min-height:44px;min-width:44px;padding:0 11px;font-size:15.5px;border-radius:4px}
+.r .acts .btn:first-child{border-radius:22px 4px 4px 22px}.r .acts .btn:last-child{border-radius:4px 22px 22px 4px}
+.r .acts .btn[disabled]{opacity:.45;cursor:not-allowed}
+.r.down{opacity:1}.r.down .nm button{background:#8C7BB8}
+.ticks{display:flex;gap:4px}.ticks button{width:44px;height:44px;border-radius:6px;border:2px solid var(--line);background:transparent;font:600 16px var(--head)}
+.ticks button[aria-pressed=true]{background:#4A2028;border-color:#8A3A48;color:var(--dim);text-decoration:line-through}
+.inc{display:flex;flex-direction:column;gap:8px;padding:10px;overflow:auto}
+.al{display:grid;grid-template-columns:8px minmax(0,1fr);background:var(--panel);border-radius:0 12px 12px 0;overflow:hidden;flex:none}
+.al>i{background:var(--apricot)}.al.roll>i{background:var(--sky)}
+.al .b{padding:8px 10px;display:flex;flex-direction:column;gap:5px}
+.al .k{font:600 13px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--apricot)}.al.roll .k{color:var(--sky)}
+.al p{margin:0;font-size:13.5px}
+.dock{margin-top:auto;padding:8px 10px 10px;border-top:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.dock .row{gap:6px}
+.trkline{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.trkline .segs{flex:1}
+.nav{height:44px}.railScene{min-height:52px;border:0;background:var(--apricot);color:#000;text-align:right;padding:0 12px;font:600 18px/1.05 var(--head);letter-spacing:.06em;text-transform:uppercase;box-shadow:inset 6px 0 0 #fff}
+</style>
+</head>
+<body>
+<div class="app"><nav class="rail" aria-label="Sections"><h1>STA 2e GM screen</h1><div class="clock"><span>Session</span><b>1:12</b><span>2371</span></div><button class="railScene" aria-current="page">Scene board<br><span style="font-size:13px">always here</span></button><button class="nav">Rules</button><button class="nav">NPCs</button><button class="nav">Starships</button><button class="nav c2">Rulebook</button><div class="railfill" aria-hidden="true"></div><button class="util apr">Join code</button><button class="util">Campaign</button><button class="util end">Files and backup</button></nav><div class="ftop" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="main">
+<div class="bar1">
+ <div class="pool"><button class="plbl">Momentum</button><span class="pips" aria-label="2 of 6"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span><button class="rnd" aria-label="Spend 1 Momentum">−</button><button class="rnd" aria-label="Add 1 Momentum">+</button></div>
+ <div class="pool"><button class="plbl">Threat</button><b class="pnum">5</b><button class="rnd" aria-label="Spend 1 Threat">−</button><button class="rnd" aria-label="Add 1 Threat">+</button></div>
+ <button class="btn pri rollbig">Roll</button><span class="grow"></span>
+ <button class="btn">Search rules</button>
+ <div class="seg" role="group" aria-label="Mode"><button class="segB" aria-pressed="false">Learn</button><button class="segB" aria-pressed="true">Play</button><button class="segB" aria-pressed="false">Guide</button></div>
+ <button class="btn">Undo</button>
+</div>
+<div class="sbar"><span class="cap" aria-hidden="true"></span><h2>Derelict freighter Kessik, cargo bay</h2><span class="rd">Round 2</span>
+ <div class="tr" aria-label="Scene traits"><span class="trait">Darkness<button aria-label="Lower or remove Darkness">−</button></span><span class="trait">Zero gravity<button aria-label="Lower or remove Zero gravity">−</button></span><button class="btn sm ghost">Add trait</button></div>
+ <button class="btn sm">Next round</button><button class="btn sm">End scene</button></div>
+<div class="board">
+ <section class="col" aria-labelledby="tTitle"><h2 class="strip sky" id="tTitle">Turns</h2>
+  <div class="turns">
+   <h3>Crew</h3>
+   <button class="tb done" aria-pressed="true"><span>Okafor</span><i>Acted</i></button>
+   <button class="tb next" aria-pressed="false"><span>T'Lir</span><i>Next</i></button>
+   <button class="tb" aria-pressed="false"><span>Sorel</span><i>Ready</i></button>
+   <h3>NPCs</h3>
+   <button class="tb npc done" aria-pressed="true"><span>Klingon Veteran</span><i>Acted</i></button>
+   <button class="tb npc" aria-pressed="false"><span>Warriors (2)</span><i>Ready</i></button>
+   <button class="tb npc" aria-pressed="false"><span>Bird of Prey</span><i>1 of 3</i></button>
+   <p class="sub foot">Tap a name when they finish their turn.</p>
+  </div>
+ </section>
+ <section class="col" aria-labelledby="rTitle"><h2 class="strip" id="rTitle">In this scene</h2>
+  <div class="roster">
+   <h3>Crew</h3>
+   <div class="r "><div class="nm"><button>Lt. Rhea Okafor</button><i>PC</i></div><div class="trk"><span>Stress <b>4/10</b></span><span class="segs "><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="st"><span class="sub">Determination 1 of 3</span></div><div class="acts"><button class="btn pri">Roll</button><button class="btn">Attack</button><button class="btn">Hit</button></div></div><div class="r "><div class="nm"><button>T'Lir</button><i>PC</i></div><div class="trk"><span>Stress <b>11/11</b></span><span class="segs "><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div><div class="st"><span class="chip bad">Fatigued: Daring off</span></div><div class="acts"><button class="btn pri">Roll</button><button class="btn">Attack</button><button class="btn">Hit</button></div></div><div class="r down"><div class="nm"><button>Lt. Cmdr. Sorel</button><i>PC</i></div><div class="trk"><span>Stress <b>6/9</b></span><span class="segs "><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div><div class="st"><span class="chip red">Dying</span><span class="sub">Defeated: no actions</span></div><div class="acts"><button class="btn" disabled>Roll</button><button class="btn" disabled>Attack</button><button class="btn">First aid</button></div></div>
+   <h3>NPCs</h3>
+   <div class="r npc"><div class="nm"><button>Klingon Veteran</button><i>NPC</i></div><div class="trk"><span>Personal Threat <b>2/3</b></span><span class="segs pt"><i class="on"></i><i class="on"></i><i></i></span></div><div class="st"><span class="chip">Avoid used</span></div><div class="acts"><button class="btn pri">Roll</button><button class="btn">Attack</button><button class="btn">Hit</button></div></div><div class="r npc"><div class="nm"><button>Klingon Warrior &times; 3</button><i>NPC</i></div><div class="trk"><span><b>2</b> standing</span></div><div class="ticks" role="group" aria-label="Mark defeated"><button aria-pressed="true" aria-label="Warrior 1, defeated">1</button><button aria-pressed="false" aria-label="Warrior 2">2</button><button aria-pressed="false" aria-label="Warrior 3">3</button></div><div class="acts"><button class="btn pri">Roll</button><button class="btn">Attack</button><button class="btn">Hit</button></div></div>
+   <h3>Ships</h3>
+   <div class="r npc ship"><div class="nm"><button>B'rel Bird of Prey</button><i>Ship</i></div><div class="trk"><span>Shields <b>9/12</b></span><span class="segs "><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div><div class="st"><span class="chip bad">Engines breach</span></div><div class="acts"><button class="btn pri">Fire</button><button class="btn">Damage</button></div></div>
+  </div>
+ </section>
+ <section class="col" aria-labelledby="iTitle"><h2 class="strip apr" id="iTitle">Incoming</h2>
+  <div class="inc" role="log" aria-live="polite">
+   <article class="al"><i aria-hidden="true"></i><div class="b"><span class="k">Hit to resolve</span><p>Okafor hit Klingon Warrior 2: Stun, severity 3.</p><div class="row"><button class="btn apr sm">Resolve hit</button></div></div></article>
+   <article class="al roll"><i aria-hidden="true"></i><div class="b"><span class="k">Roll, 1 complication</span><p>T'Lir: success, 1 Momentum saved.</p><div class="row"><button class="btn pri sm">Add a trait</button><button class="btn sm ghost">Done</button></div></div></article>
+  </div>
+  <div class="dock">
+   <div class="trkline"><span>Seal the cargo bay</span><span class="segs "><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>4/10</b></div>
+   <div class="row"><button class="btn sm">Record progress</button><button class="lnk">All rolls</button></div>
+  </div>
+ </section>
+</div></div><div class="fbot"><i aria-hidden="true"></i><span class="status">Play mode. Rules open beside the board. Players join at 192.168.1.20:8814 (3 connected)</span><i aria-hidden="true"></i></div></div>
+</body>
+</html>

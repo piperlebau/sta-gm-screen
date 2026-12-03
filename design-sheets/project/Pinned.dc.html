@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cheat sheet pinned beside the scene</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600&amp;family=Public+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#000}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+.lab{font:600 17px/1 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.c{min-height:44px;padding:0 14px;border-radius:22px;background:#8E9AC0;color:#000;font:600 15px 'Antonio',sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.d{background:#2A3552;color:#E8ECF4}
+.nav{display:flex;align-items:center;justify-content:flex-end;min-height:44px;padding:0 10px;background:#8E9AC0;color:#000;font:600 16px 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tab{min-height:44px;padding:0 14px;border-radius:4px;background:#1D2740;color:#E8ECF4;font:600 15px 'Antonio',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.hd{display:flex;align-items:center;gap:6px;height:24px}
+.cap{width:16px;height:24px;border-radius:12px 0 0 12px}
+.who{font:600 18px/1 'Antonio',sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.row{display:grid;grid-template-columns:6px minmax(0,1fr) 72px;column-gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid #1E2638}
+.meter{margin-top:5px;font-size:12px;color:#AEB9CC}
+.sheet{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:6px 12px;border-radius:0 14px 14px 0;background:#141414;text-align:left}
+.step{display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:8px 0;border-bottom:1px solid #1E2638}
+.num{display:grid;place-items:center;width:32px;height:32px;border-radius:16px;background:#2A3552;font:600 18px 'Antonio',sans-serif}
+a{color:#7FC4EA}a:hover{color:#B8E0F5}
+</style>
+</helmet>
+<div style="width:1280px;height:670px;box-sizing:border-box;padding:6px;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:10px 52px minmax(0,1fr) 10px 20px;background:#000;color:#E8ECF4;font:400 14px/1.35 'Public Sans',sans-serif">
+<div style="grid-row:1/3;grid-column:1;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 10px 7px;border-radius:40px 0 0 0;background:#8E9AC0;color:#000" class="lab">GM screen</div>
+<div aria-hidden="true" style="grid-row:1;grid-column:2;display:flex;gap:4px"><span style="flex:6;background:#8E9AC0"></span><span style="width:80px;background:#B9A5E8"></span><span style="flex:2;background:#8E9AC0;border-radius:0 5px 5px 0"></span></div>
+<div style="grid-row:2;grid-column:2;display:flex;min-width:0">
+<div aria-hidden="true" style="width:18px;background:#8E9AC0"><div style="width:18px;height:52px;background:#000;border-radius:18px 0 0 0"></div></div>
+<div style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:6px 0 0 6px">
+<label for="q" style="position:absolute;left:-9999px">Search the rules</label>
+<input id="q" placeholder="Search the rules" style="width:220px;height:44px;box-sizing:border-box;border-radius:22px;border:2px solid #7FC4EA;background:#141C2E;padding:0 16px;font-size:15px">
+<div role="group" aria-label="Momentum" style="display:flex;align-items:center;gap:10px;padding-left:14px;background:#141414;border-radius:22px"><span style="font:600 15px 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#AEB9CC">Momentum</span><span aria-hidden="true" style="display:flex;gap:3px"><i style="width:12px;height:20px;background:#7FC4EA"></i><i style="width:12px;height:20px;background:#7FC4EA"></i><i style="width:12px;height:20px;background:#1A2236"></i><i style="width:12px;height:20px;background:#1A2236"></i><i style="width:12px;height:20px;background:#1A2236"></i><i style="width:12px;height:20px;background:#1A2236"></i></span><button class="c" aria-label="Less Momentum" style="width:44px;padding:0;font-size:20px">−</button><button class="c" aria-label="More Momentum" style="width:44px;padding:0;font-size:20px">+</button></div>
+<div role="group" aria-label="Threat" style="display:flex;align-items:center;gap:10px;padding-left:14px;background:#141414;border-radius:22px"><span style="font:600 15px 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#AEB9CC">Threat</span><b style="font:600 24px/1 'Antonio',sans-serif;color:#E58A7B">6</b><button class="c" aria-label="Less Threat" style="width:44px;padding:0;font-size:20px;background:#E58A7B">−</button><button class="c" aria-label="More Threat" style="width:44px;padding:0;font-size:20px;background:#E58A7B">+</button></div>
+<button class="c" style="min-width:100px;font-size:19px;background:#7FC4EA">Roll</button>
+<button class="c d">Undo</button>
+</div>
+</div>
+<nav aria-label="Sections" style="grid-row:3;grid-column:1;display:flex;flex-direction:column;gap:4px;padding:4px 0">
+<button style="display:flex;flex-direction:column;align-items:flex-end;padding:5px 10px;background:#5E6E99;color:#000"><span style="font:600 11px 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase">Session</span><span style="font:600 24px/1 'Antonio',sans-serif">1:05</span></button>
+<button class="nav" aria-current="page" style="background:#E8ECF4">Scene</button>
+<button class="nav">Rules</button>
+<button class="nav">NPCs</button>
+<button class="nav">Notes</button>
+<span aria-hidden="true" style="flex:1;background:#3E4C70"></span>
+<button class="nav" aria-pressed="true" style="flex-direction:column;align-items:flex-end;justify-content:center;background:#B9A5E8">Help<span style="font:500 11px 'Public Sans',sans-serif;letter-spacing:0;text-transform:none">On</span></button>
+<button class="nav" aria-pressed="false" style="flex-direction:column;align-items:flex-end;justify-content:center;background:#1D2740;color:#E8ECF4">Real dice<span style="font:500 11px 'Public Sans',sans-serif;letter-spacing:0;text-transform:none;color:#AEB9CC">Off</span></button>
+<button class="nav" style="background:#F2A65A">Join code</button>
+<button class="nav">Campaign</button>
+</nav>
+<div style="grid-row:3;grid-column:2;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:16px;padding:10px 0 0 24px">
+<main style="min-width:0;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px">
+<h1 style="margin:0;font:600 24px/1 'Antonio',sans-serif;letter-spacing:.04em;text-transform:uppercase">Derelict freighter, cargo bay</h1>
+<div style="flex:1"></div>
+<button class="c" style="background:#F2A65A">End scene</button>
+</div>
+<div style="display:flex;align-items:center;gap:8px">
+<span style="font:600 13px 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#AEB9CC;width:48px">Traits</span>
+<button class="c d" style="font:500 14px 'Public Sans',sans-serif;text-transform:none;letter-spacing:0">Darkness 1</button>
+<button class="c d" style="font:500 14px 'Public Sans',sans-serif;text-transform:none;letter-spacing:0">Coolant leak 2</button>
+<label for="tr" style="position:absolute;left:-9999px">New trait</label><input id="tr" placeholder="Add a trait" style="width:150px;height:44px;box-sizing:border-box;border-radius:22px;border:1px solid #33405E;background:#141414;padding:0 14px">
+<button class="c">Add</button>
+</div>
+<div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:4px">
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+<div class="hd"><span class="cap" aria-hidden="true" style="background:#8E9AC0"></span><h2 class="lab" style="color:#8E9AC0">Tracks</h2><span aria-hidden="true" style="flex:1;height:24px;background:#8E9AC0"></span></div>
+<div style="padding:10px 12px;background:#141414;border-radius:0 16px 16px 0">
+<div class="who" style="font-size:19px">Restore main power</div>
+<div style="color:#AEB9CC;font-size:13px;margin:3px 0 8px">Extended task, Difficulty 2, Resistance 1</div>
+<div role="img" aria-label="7 of 12 filled" style="display:flex;gap:3px"><i style="flex:1;height:16px;background:#7FC4EA"></i><i style="flex:1;height:16px;background:#7FC4EA"></i><i style="flex:1;height:16px;background:#7FC4EA"></i><i style="flex:1;height:16px;background:#7FC4EA"></i><i style="flex:1;height:16px;background:#7FC4EA"></i><i style="flex:1;height:16px;background:#7FC4EA"></i><i style="flex:1;height:16px;background:#7FC4EA"></i><i style="flex:1;height:16px;background:#1A2236"></i><i style="flex:1;height:16px;background:#1A2236"></i><i style="flex:1;height:16px;background:#1A2236"></i><i style="flex:1;height:16px;background:#1A2236"></i><i style="flex:1;height:16px;background:#1A2236"></i></div>
+<div style="color:#AEB9CC;font-size:13px;margin:6px 0 8px">7 of 12, breakthroughs at 4 and 8</div>
+<div style="display:flex;gap:4px"><button class="c" style="background:#7FC4EA">Record success</button><button class="c d" aria-label="Clear one box" style="width:44px;padding:0">−</button><button class="c d" aria-label="Fill one box" style="width:44px;padding:0">+</button></div>
+</div>
+<div class="hd" style="margin-top:6px"><span class="cap" aria-hidden="true" style="background:#B9A5E8"></span><h2 class="lab" style="color:#B9A5E8">Directives</h2><span aria-hidden="true" style="flex:1;height:24px;background:#B9A5E8"></span></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><button class="c d" style="font:500 14px 'Public Sans',sans-serif;text-transform:none;letter-spacing:0">Prime Directive</button><button class="c d" style="font:500 14px 'Public Sans',sans-serif;text-transform:none;letter-spacing:0">Recover the flight recorder</button></div>
+</div>
+<section aria-labelledby="pin" style="display:flex;flex-direction:column;gap:6px;min-width:0">
+<div class="hd"><span class="cap" aria-hidden="true" style="background:#7FC4EA"></span><h2 id="pin" class="lab" style="color:#7FC4EA">A combat round</h2><span aria-hidden="true" style="flex:1;height:24px;background:#7FC4EA"></span><a href="#" style="font-size:13px">p. 277</a></div>
+<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:13px;color:#AEB9CC">Pinned in place of Rolls and notes. Step 3 of 5.</span><button class="c d">Unpin</button></div>
+<div>
+<div class="step" style="padding:6px 0;color:#AEB9CC"><span class="num" style="background:#141414"><svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Done"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#7FC4EA" stroke-width="2"></path></svg></span><p style="margin:0">Pick who goes first, normally a player character. An ambush lets an NPC go first at no cost; otherwise that costs 1 Threat.</p><span></span></div>
+<div class="step" style="padding:6px 0;color:#AEB9CC"><span class="num" style="background:#141414"><svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Done"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#7FC4EA" stroke-width="2"></path></svg></span><p style="margin:0">The character takes their turn. Tap their turn word in In this scene when they're done.</p><span></span></div>
+<div class="step" aria-current="step" style="padding:8px 8px 8px 0;background:#1D2740;border-radius:0 14px 14px 0"><span class="num" style="background:#F2A65A;color:#000;margin-left:6px">3</span><div><p style="margin:0">The other side picks who goes next, from those who haven't acted. To keep the initiative instead: 2 Momentum (a player can add 2 Threat), or 2 Threat for NPCs.</p><p style="margin:4px 0 0;font-size:13px;color:#F2A65A">The choice is at the top of In this scene.</p></div><span></span></div>
+<div class="step" style="padding:6px 0"><span class="num">4</span><p style="margin:0">When one side has nobody left, the other side takes its remaining turns.</p><span></span></div>
+<div class="step" style="padding:6px 0;border:0"><span class="num">5</span><p style="margin:0">Everyone has acted: start the next round.</p><button class="c d">Next round</button></div>
+</div>
+</section>
+</div>
+</main>
+<aside aria-labelledby="ish" style="min-width:0;display:flex;flex-direction:column;gap:6px">
+<div class="hd"><span class="cap" aria-hidden="true" style="background:#B9A5E8"></span><h2 id="ish" class="lab" style="color:#B9A5E8">In this scene</h2><span aria-hidden="true" style="flex:1;height:24px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;background:#B9A5E8;color:#000;font:600 13px 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase">Round 2</span></div>
+<div style="display:flex;gap:6px;margin-bottom:4px"><button class="c">Next round</button><button class="c d">Add a character</button></div>
+<div style="padding:8px 10px;border-radius:0 14px 14px 0;background:#2B2216;outline:2px solid #F2A65A;outline-offset:-2px">
+<p style="margin:0 0 6px">Okafor's turn is done. Next turn goes to the NPCs.</p>
+<div style="display:flex;gap:6px"><button class="c d" style="padding:0 12px">Keep it: add 2 Threat</button><button class="c d" style="padding:0 12px">Pass the turn</button></div>
+</div>
+<div>
+<div class="row"><span aria-hidden="true" style="align-self:stretch;background:#B9A5E8;border-radius:3px"></span><div><div class="who" style="color:#B9A5E8">T'Lir</div><div class="meter">Stress 3 of 11</div></div><button class="c d" style="padding:0">Ready</button></div>
+<div class="row"><span aria-hidden="true" style="align-self:stretch;background:#B9A5E8;border-radius:3px"></span><div><div class="who" style="color:#B9A5E8">Okafor</div><div class="meter">Stress 0 of 9</div></div><button class="c" style="padding:0;background:#141414;color:#7D879C">Acted</button></div>
+<div class="row"><span aria-hidden="true" style="align-self:stretch;background:#B9A5E8;border-radius:3px"></span><div><div class="who" style="color:#B9A5E8">Sorel</div><div class="meter">Stress 6 of 10</div></div><button class="c d" style="padding:0">Ready</button></div>
+<div class="row"><span aria-hidden="true" style="align-self:stretch;background:#E58A7B;border-radius:3px"></span><div><div class="who" style="color:#E58A7B">Klingon Warrior</div><div class="meter">Minor: any Injury defeats it</div></div><button class="c" style="padding:0;background:#E8ECF4">Next</button></div>
+<div class="row"><span aria-hidden="true" style="align-self:stretch;background:#E58A7B;border-radius:3px"></span><div><div class="who" style="color:#E58A7B">Klingon Veteran</div><div class="meter">Notable, Personal Threat 3</div></div><button class="c" style="padding:0;background:#E8ECF4">Next</button></div>
+</div>
+</aside>
+</div>
+<div aria-hidden="true" style="grid-row:4/6;grid-column:1;border-radius:0 0 0 30px;background:#5E6E99"></div>
+<div aria-hidden="true" style="grid-row:4;grid-column:2;width:18px;background:#5E6E99"><div style="width:18px;height:10px;background:#000;border-radius:0 0 0 10px"></div></div>
+<div style="grid-row:5;grid-column:2;display:flex;gap:4px"><span style="display:flex;align-items:center;padding:0 10px;background:#5E6E99;color:#000;font:600 13px 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase">Saved on this computer. Players join at 192.168.1.20:8080, 3 connected</span><span aria-hidden="true" style="flex:1;background:#8E9AC0"></span><span aria-hidden="true" style="width:100px;background:#B9A5E8;border-radius:0 10px 10px 0"></span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":670}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

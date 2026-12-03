@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 The project moves to GitHub (Claude Opus 5.5)
+- The owner made two private repos: `piperlebau/sta-gm-screen` (this repo, its history, and now the design folders design-batch2/ and design-sheets/) and `piperlebau/sta-books` (her Core Rulebook and Species Sourcebook PDFs). A new chat clones both instead of her uploading the handoff zip and the books. HANDOFF "Starting a new chat" rewritten.
+- The tag baseline-nov13 (4dbe699) couldn't be pushed: the session's proxy refuses tag pushes. HANDOFF says how to recreate it.
+- The owner's wish: batches may follow each other in the same chat; a fresh chat only when this one gets long (HANDOFF working agreement).
+- tools/prepare_books.sh reads the PDFs from the uploads or /home/claude/sta-books. The quick suite printed ALL OK.
+
 ## 2026-12-02 Batch 1: core-coverage priorities refreshed (Claude Opus 5.5)
 - docs/core-coverage.md "Priorities": each of the 23 items says DONE (with the phase and the code) or OPEN (with its build batch). A by-batch list sits on top. Numbers kept. The counts and range tables are still as of 2026-12-01.
 - Done since the check: 1 to 6, 8, 16; parts of 11, 12 and 21; all four rulings built.

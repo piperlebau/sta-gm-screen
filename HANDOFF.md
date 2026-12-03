@@ -9,16 +9,20 @@ Privacy and permissions:
 - The official character sheet artwork is rendered only from the player's own PDF.
 
 ## Starting a new chat (read this first)
-Each chat has its own empty workspace, so the project moves between chats as files the owner uploads.
-1. She uploads `sta-gm-screen-handoff.zip` (this repo with its full git history, plus the design folders) and whichever book PDFs the task needs: Core Rulebook, Species Sourcebook, Quickstart Guide, 24th Century Campaign Guide, GM Guide, Sciences Division, Iconic Villains NPCs.
-2. Unzip it into `/home/claude/` so it gives `/home/claude/gm-screen`, `/home/claude/design-batch2` and `/home/claude/design-sheets`. Check `git log --oneline | head` shows the latest commit.
-3. Book text for the Phase 3 checks was made with `pdftotext -raw` per page into /tmp/sta/raw/bN.txt (Core) and /tmp/sp/raw/bN.txt (Sourcebook), plus whole-book.txt in each; both books are printed page + 4 = PDF page. Book text, only when checking rules or wording: `sh tools/prepare_books.sh` writes `/tmp/sta/core.txt` and `/tmp/sta/sp.txt` (split on form feeds; printed page N is item N+3 of the split, PDF page N+4). The Quickstart: `pdftotext -layout <its PDF> /tmp/qs/qs.txt`.
+Each chat has its own empty workspace. Since 2026-12-02 the project lives on the owner's GitHub, so she uploads nothing.
+1. Attach both private repos with add_repo (access "push"), then clone each, one at a time:
+   - `piperlebau/sta-gm-screen` to `/home/claude/gm-screen`: this repo, with the design folders `design-batch2/` and `design-sheets/`.
+   - `piperlebau/sta-books` to `/home/claude/sta-books`: her own book PDFs (Core Rulebook, Species Sourcebook).
+   - Check `git log --oneline | head` shows the latest commit. Push after every commit: `git -c push.negotiate=true push origin main`.
+   - The clone is shallow: for older history, `git fetch --depth=1000 origin main`. The tag `baseline-nov13` is commit 4dbe699 and is not on GitHub (the session's proxy refuses tag pushes): `git tag baseline-nov13 4dbe699` after a deep enough fetch.
+2. **sta-books stays private.** Never copy a book, or text from one, into this repo (rule 1). A book she uploads later (Quickstart Guide, 24th Century Campaign Guide, GM Guide, Sciences Division, Iconic Villains NPCs) goes into sta-books: one book per commit and push (a 65 MB push works; GitHub's limit is 100 MB a file).
+3. Book text for the Phase 3 checks was made with `pdftotext -raw` per page into /tmp/sta/raw/bN.txt (Core) and /tmp/sp/raw/bN.txt (Sourcebook), plus whole-book.txt in each; both books are printed page + 4 = PDF page. Book text, only when checking rules or wording: `sh tools/prepare_books.sh` (reads the PDFs from the uploads or /home/claude/sta-books) writes `/tmp/sta/core.txt` and `/tmp/sta/sp.txt` (split on form feeds; printed page N is item N+3 of the split, PDF page N+4). The Quickstart: `pdftotext -layout <its PDF> /tmp/qs/qs.txt`.
 4. Install the test tools if missing (Playwright for Python with Chromium; Node). Then `python3 tools/run.py full --build` must print ALL OK before any change.
 5. Publish the GM page to the existing artifact (slug below): get_artifact for the live version, then publish_files with `[{as: "index.html", path: "/home/claude/gm-screen/dist/index.html"}]`.
-6. Rebuild what she downloads, after each batch:
+6. Rebuild what she downloads, after each batch that changes them:
    - `sta-gm-screen-local.zip`: copy local/server.js, start.bat, README.txt, config.json and public/ into a folder named sta-gm-screen, drop any campaign.json, then zip it.
    - `sta-character-builder.html` = `dist/builder.html`.
-   - `sta-gm-screen-handoff.zip` = the repo with .git, plus the design folders.
+   - `sta-gm-screen-handoff.zip` is no longer needed (GitHub replaces it). If GitHub can't be reached, fall back to it: she uploads the zip and the PDFs, as before 2026-12-02.
 
 ## What exists
 - **Claude-hosted GM page**: artifact slug `43a6f3c8-fc86-40cb-a516-119bc50cb1e6` (files: index.html, pdf.min.js, pdf.worker.min.js; capabilities `db` owner-only + `sample`).
@@ -109,7 +113,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 - **Token efficiency (agreed 2026-12-01):**
   - Subagents: your judgment (the owner, 2026-12-01). See "Guidance from the owner" below.
   - One publish and one progress message per batch of work.
-  - Start a fresh chat after each big piece of work, using this file.
+  - Stay in one chat across batches; start a fresh one only when the chat gets long (the owner, 2026-12-02: bringing a new chat up to speed is a pain). With GitHub, a fresh chat needs no uploads.
   - Run single test parts while building, and the full suite once per batch.
   - Read only the lines you need.
 - **Careful-handoff rule:** before a chat ends, everything it learned goes here or in CHANGELOG.md. That includes rulings, approximations and work in progress. Nothing should live only in the chat.
@@ -156,7 +160,7 @@ How to keep agents cheap and safe:
 ### Next tasks, in order
 1. Fix whatever her first session turns up. Ask her after it.
 2. Her open decision: Q6 (the hosted GM page is public; it holds the NPC library). Hers to change on claude.ai; she asked (2026-12-02) not to be reminded. Settled, checked in the code 2026-12-02: Q2, the end-of-mission walk is ticked by default and a stopped walk waits in Incoming (state.devPending); Q3, challenged values stay crossed out until rewritten; Q7, an arc counts once the chain is long enough (Rulings below).
-3. The build plan, agreed with the owner 2026-12-02. One batch per fresh chat (this keeps the cost down; the handoff zip carries everything), each batch built, fully tested and published once. Her decisions:
+3. The build plan, agreed with the owner 2026-12-02. Each batch built, fully tested and published once; batches may follow each other in the same chat (the owner, 2026-12-02). Her decisions:
    - Threat and initiative talents (Gut Feeling, Constantly Watching, Quick to Action, Decisive Leadership, Close-Knit Crew, No Hesitation, Romulan Paranoia): REMINDERS shown at the right moment, not automated.
    - Abundant Personnel (p. 196; her Galaxy): BUILD, as an option in the new supporting character dialog.
    - Older features, all four wanted: the crew's ship on the player reference; call back from the phone (p. 167); Reputation on the official sheet artwork; NPC names hidden in players' logs (low priority).
@@ -243,4 +247,4 @@ Not built, and not decided: auto-detecting talents, adventure text (own notes on
 phone_test.py, gm_test.py, builder_test.py, privacy_test.py and design_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8846, 8851, 8861). run.py runs suites one at a time because they share local/campaign.json. Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.
 
 ## How the work is organised
-Claude is project manager, designer and developer in one session, under the owner's direction. Separate agents are used only for playtest rounds (see tools/playtest/README.md) and the occasional independent check. Mockups only for big new screens or layout changes; everything else is built directly and shown as screenshots. Pending designs awaiting the owner's decisions: "GM Screen: Batch 2 designs for review" (artifact), source in /home/claude/design-batch2.
+Claude is project manager, designer and developer in one session, under the owner's direction. Separate agents are used only for playtest rounds (see tools/playtest/README.md) and the occasional independent check. Mockups only for big new screens or layout changes; everything else is built directly and shown as screenshots. Pending designs awaiting the owner's decisions: "GM Screen: Batch 2 designs for review" (artifact), source in design-batch2/ in this repo.

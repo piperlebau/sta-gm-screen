@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D7 All at once (phone)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#000;--panel:#1D2740;--band:#253150;--line:#33405E;--well:#1A2236;--deep:#0F1626;--ink:#E8ECF4;--dim:#AEB9CC;--apricot:#F2A65A;--sky:#7FC4EA;--lilac:#B9A5E8;--red:#FF8A7A;--rail:#3B3561;--head:'Antonio','Arial Narrow',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Public Sans',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+p{margin:0 0 8px}
+.sub{color:var(--dim);font-size:13.5px}
+.sr{position:absolute;left:-9999px}
+h2,h3,h4{font-family:var(--head);font-weight:600;letter-spacing:.03em;margin:0}
+.btn{min-height:44px;border:0;border-radius:22px;padding:0 18px;background:var(--line);color:var(--ink);font:600 17px var(--head);letter-spacing:.03em;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.pri{background:var(--sky);color:#000}.btn.apr{background:var(--apricot);color:#000}.btn.lil{background:var(--lilac);color:#000}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.btn.sm{min-height:44px;padding:0 14px;font-size:16px}
+.lnk{background:none;border:0;padding:0;min-height:44px;color:var(--sky);text-decoration:underline;text-underline-offset:3px;font:inherit}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.joined{display:flex;gap:4px}.joined .btn{border-radius:4px}.joined .btn:first-child{border-radius:22px 4px 4px 22px}.joined .btn:last-child{border-radius:4px 22px 22px 4px}
+.chip{display:inline-flex;align-items:center;min-height:28px;border-radius:4px;padding:2px 10px;background:var(--line);font-size:13.5px}
+.chip.bad{background:var(--apricot);color:#000;font-weight:600}.chip.red{background:var(--red);color:#000;font-weight:600}
+.pill{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:16px 0 0 16px;background:var(--sky);color:#000;font:600 15px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.pill.apr{background:var(--apricot)}.pill.lil{background:var(--lilac)}
+.segs{display:flex;gap:3px}.segs i{flex:1;height:8px;border-radius:2px;background:var(--well)}.segs i.on{background:var(--sky)}.segs.det i.on{background:var(--lilac)}.segs.pt i.on{background:var(--apricot)}
+/* laptop LCARS frame, as the app draws it */
+.app{width:1366px;height:768px;display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:16px minmax(0,1fr) 22px;padding:12px;overflow:hidden;position:relative}
+.rail{grid-row:1/4;grid-column:1;display:flex;flex-direction:column;gap:4px;min-height:0}
+.rail h1{margin:0;min-height:52px;padding:10px 12px 6px;border-radius:44px 0 0 0;background:var(--lilac);color:#000;text-align:right;font:600 19px/1.1 var(--head);letter-spacing:.06em;text-transform:uppercase}
+.clock{background:var(--apricot);color:#000;padding:5px 12px 6px;text-align:right;font-family:var(--head);text-transform:uppercase;letter-spacing:.06em;line-height:1.1}
+.clock span{display:block;font-size:13px;font-weight:600}.clock b{display:block;font-size:30px;font-weight:700}
+.nav{height:38px;flex:none;border:0;background:var(--lilac);color:#000;text-align:right;padding:0 12px;font:600 17px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.nav.on{background:var(--apricot)}.nav.c2{background:var(--sky)}
+.railfill{flex:1;background:var(--rail)}
+.util{min-height:44px;flex:none;border:0;text-align:right;padding:0 12px;color:#000;font:600 16px var(--head);letter-spacing:.06em;text-transform:uppercase;background:var(--lilac)}
+.util.apr{background:var(--apricot)}.util.end{background:var(--sky);min-height:60px;border-radius:0 0 0 44px;display:flex;align-items:flex-end;justify-content:flex-end;padding-bottom:10px}
+.ftop{grid-column:2;grid-row:1;display:flex;gap:4px;position:relative}
+.ftop i:nth-child(1){flex:3;background:var(--lilac)}.ftop i:nth-child(2){flex:0 0 120px;background:var(--apricot)}.ftop i:nth-child(3){flex:1;background:var(--lilac)}.ftop i:nth-child(4){flex:0 0 36px;background:var(--sky);border-radius:0 8px 8px 0}
+.ftop::after{content:"";position:absolute;left:0;top:100%;width:30px;height:30px;background:radial-gradient(circle at 100% 100%,transparent 29.5px,var(--lilac) 30px)}
+.fbot{grid-column:2;grid-row:3;display:flex;gap:4px;position:relative}
+.fbot::before{content:"";position:absolute;left:0;bottom:100%;width:30px;height:30px;background:radial-gradient(circle at 100% 0,transparent 29.5px,var(--sky) 30px)}
+.fbot i{flex:0 0 48px;background:var(--sky)}.fbot i:last-child{flex:1;border-radius:0 8px 8px 0}
+.fbot .status{background:var(--apricot);color:#000;padding:0 12px;font:600 14px var(--head);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap}
+.main{grid-column:2;grid-row:2;padding:10px 0 12px 26px;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{height:46px;width:400px;border-radius:23px;border:2px solid var(--sky);background:var(--panel);padding:0 20px;color:var(--dim)}
+.seg{display:flex;gap:4px}.segB{height:44px;border:0;padding:0 16px;background:var(--line);color:var(--ink);font:600 17px var(--head);letter-spacing:.04em;border-radius:4px}
+.seg .segB:first-child{border-radius:22px 4px 4px 22px}.seg .segB:last-child{border-radius:4px 22px 22px 4px}.segB[aria-pressed=true]{background:var(--lilac);color:#000}
+.pool{display:flex;align-items:center;gap:10px;height:48px;padding:0 6px 0 18px;border-radius:24px;background:var(--panel)}
+.pool .plbl{background:none;border:0;padding:0;font-size:15px;color:var(--ink);text-decoration:underline dotted;text-underline-offset:4px}
+.pips{display:flex;gap:4px}.pips i{width:13px;height:22px;border:2px solid var(--sky);border-radius:3px}.pips i.on{background:var(--sky)}
+.pnum{font:600 26px var(--head);color:var(--apricot);min-width:20px}
+.rnd{width:40px;height:40px;border-radius:50%;border:0;background:var(--line);font-size:20px}
+.rollbig{height:48px;padding:0 30px;font-size:21px;letter-spacing:.06em}
+.panel{background:var(--panel);border-radius:0 16px 16px 0;overflow:hidden}
+.strip{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 14px;background:var(--lilac);color:#000;font:600 19px var(--head);letter-spacing:.03em}
+.strip.apr{background:var(--apricot)}.strip.sky{background:var(--sky)}
+/* phone frames shown at real size, side by side */
+.frames{display:flex;gap:36px;padding:20px 24px 28px;align-items:flex-start}
+.frameCap{width:390px;font:600 17px var(--head);letter-spacing:.03em;color:var(--lilac);margin:0 0 8px;min-height:62px}
+.frameCap span{font:400 13.5px 'Public Sans',sans-serif;color:var(--dim);display:block;letter-spacing:0}
+.phone{width:390px;height:844px;overflow:hidden;position:relative;background:#000;box-shadow:0 0 0 1px #2a2f3d}
+.phone.long{height:auto;overflow:visible}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.bh{display:grid;grid-template-columns:56px 1fr;grid-template-rows:16px auto auto;position:relative;padding:10px 10px 0}
+.bh .el{grid-row:1/4;background:var(--lilac);border-radius:36px 0 0 0;min-height:86px}
+.bh .tb{grid-column:2;display:flex;gap:4px}.bh .tb i{background:var(--lilac);flex:3}.bh .tb i:nth-child(2){flex:2;background:var(--apricot)}.bh .tb i:nth-child(3){flex:1;background:var(--sky);border-radius:0 8px 8px 0}
+.bh::after{content:"";position:absolute;left:66px;top:26px;width:24px;height:24px;background:radial-gradient(circle at 100% 100%,transparent 23.5px,var(--lilac) 24px)}
+.bh .ttl{grid-column:2;display:flex;align-items:center;gap:8px;padding:8px 0 8px 18px}
+.bh .ttl b{flex:1;font:600 22px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--apricot)}
+.sec{background:var(--panel);border-radius:0 16px 16px 0;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.sec h2{font:600 20px var(--head);display:flex;align-items:baseline;gap:8px}
+.sec h2 .sub{font:400 13px 'Public Sans'}
+.sec h2 .ok{margin-left:auto;font:600 14px var(--head);letter-spacing:.04em;color:#000;background:var(--lilac);border-radius:10px;padding:1px 9px}
+.sec h2 .todo{margin-left:auto;font:600 14px var(--head);letter-spacing:.04em;color:#000;background:var(--apricot);border-radius:10px;padding:1px 9px}
+.chips2{display:flex;gap:4px;flex-wrap:wrap}.chips2 button{min-height:44px;border:0;border-radius:4px;padding:0 12px;background:var(--well);font:600 16px var(--head);letter-spacing:.03em}
+.chips2 button[aria-pressed=true]{background:var(--sky);color:#000}
+.tray{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tok{width:48px;height:48px;border-radius:24px;border:2px solid var(--apricot);background:transparent;font:600 22px var(--head);color:var(--apricot)}
+.tok[aria-pressed=true]{background:var(--apricot);color:#000;box-shadow:0 0 0 3px #fff}
+.tok.used{border-style:dashed;border-color:var(--line);color:#97A2BA}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.slot{display:grid;grid-template-columns:1fr auto;align-items:center;min-height:52px;border:0;border-radius:4px;background:var(--well);padding:4px 10px;text-align:left}
+.slot span{font:500 16px var(--head);letter-spacing:.03em}.slot small{display:block;font:400 12px 'Public Sans';color:var(--dim)}
+.slot b{font:600 26px var(--head);color:var(--sky)}
+.slot.empty b{color:var(--apricot);font-size:15px;border:2px dashed var(--apricot);border-radius:6px;padding:2px 8px}
+.sel{min-height:48px;border-radius:6px;border:2px solid var(--line);background:var(--deep);display:flex;align-items:center;padding:0 12px;justify-content:space-between}
+.txt{width:100%;min-height:46px;border-radius:8px;border:2px solid var(--line);background:var(--deep);padding:0 12px;display:flex;align-items:center}
+.txt.ph{color:var(--dim)}
+.pat{display:flex;gap:4px}.pat button{flex:1;min-height:46px;border:0;background:var(--well);font:600 17px var(--head)}.pat button:first-child{border-radius:23px 4px 4px 23px}.pat button:last-child{border-radius:4px 23px 23px 4px}.pat button[aria-pressed=true]{background:var(--sky);color:#000}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.dg button{min-height:52px;border:0;border-radius:4px;background:var(--well);display:flex;justify-content:space-between;align-items:center;padding:0 10px;font:500 16px var(--head)}
+.dg button b{font:600 22px var(--head)}.dg button i{font:400 11.5px 'Public Sans';font-style:normal;color:var(--dim)}
+.dg button .tbd{color:var(--dim)}.dg button.p{background:var(--sky);color:#000}
+.dg button.l{background:var(--lilac);color:#000}
+.later{background:#191F35;border-left:4px solid var(--lilac);border-radius:0 12px 12px 0;padding:10px 12px}
+.later ul{margin:4px 0 8px;padding-left:18px}.later li{margin:3px 0;font-size:14px}
+.mode{display:flex;gap:4px}.mode button{flex:1;min-height:48px;border:0;background:var(--line);font:600 17px var(--head);letter-spacing:.03em}.mode button:first-child{border-radius:24px 4px 4px 24px}.mode button:last-child{border-radius:4px 24px 24px 4px}.mode button[aria-pressed=true]{background:var(--lilac);color:#000}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.tot div{background:var(--panel);padding:5px 10px;display:flex;flex-direction:column;min-height:52px;justify-content:center}
+.tot div:first-child{border-radius:26px 4px 4px 26px;padding-left:16px}.tot div:last-child{border-radius:4px 26px 26px 4px}
+.tot span{font:600 12px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.tot b{font:600 20px/1.1 var(--head)}.tot b.g{color:#9FE3B8}.tot b.a{color:var(--apricot)}
+
+.pg{display:flex;flex-direction:column;gap:10px;padding:10px 12px 16px}
+h1.big{font:600 34px/1.05 var(--head);color:var(--apricot);margin:6px 0 0}
+.way{display:grid;grid-template-columns:14px 1fr;background:var(--panel);border-radius:0 18px 18px 0;overflow:hidden}
+.way>i{background:var(--apricot)}.way.lp>i{background:var(--lilac)}
+.way div{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.way h2{font:600 26px var(--head)}
+.way .meta{font:600 14px var(--head);letter-spacing:.05em;text-transform:uppercase;color:var(--apricot)}.way.lp .meta{color:var(--lilac)}
+.way ul{margin:0;padding-left:18px}.way li{font-size:14px;margin:2px 0}
+.sticky{position:sticky;top:0;z-index:2;background:#000;padding:8px 12px;border-bottom:2px solid var(--line)}
+.endbar{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 12px 16px}.endbar .btn{min-height:56px;font-size:20px;border-radius:4px}.endbar .btn:first-child{border-radius:28px 4px 4px 28px}.endbar .btn:last-child{border-radius:4px 28px 28px 4px}
+</style>
+</head>
+<body>
+<div class="frames"><div><p class="frameCap">The builder's start page<span>All at once first, for new players; the Lifepath next to it</span></p><div class="phone"><div class="bh"><span class="el" aria-hidden="true"></span><span class="tb" aria-hidden="true"><i></i><i></i><i></i></span><div class="ttl"><b>Character builder</b><button class="btn sm">My rulebooks</button></div></div><div class="pg">
+<h1 class="big">Make a character</h1><p class="sub" style="margin:0">Two ways to the same finished character. Both follow the Core Rulebook, chapter 4.</p>
+<section class="way" aria-labelledby="w1"><i aria-hidden="true"></i><div><span class="meta">About 5 minutes. Good for a first session</span><h2 id="w1">All at once</h2>
+ <ul><li>Pick a role, six ratings, a species, two departments and one value, on one screen.</li><li>Leave the rest to name during play, or fill it all in now.</li></ul>
+ <p class="sub" style="margin:0">Creation in Play, Core pp. 142 and 143</p><button class="btn apr">Start all at once</button></div></section>
+<section class="way lp" aria-labelledby="w2"><i aria-hidden="true"></i><div><span class="meta">About 30 minutes. Builds a backstory</span><h2 id="w2">Lifepath</h2>
+ <ul><li>Seven steps through your character's life: species, home, upbringing, career, events.</li><li>Choose each step or roll a d20 for it.</li></ul>
+ <p class="sub" style="margin:0">Core pp. 97 to 141</p><button class="btn lil">Start the Lifepath</button></div></section>
+<button class="lnk" style="text-align:left">Your GM gave you a campaign code?</button>
+</div></div></div><div><p class="frameCap">All at once, leaving the rest for play<span>One scrolling screen; totals stay pinned at the top</span></p><div class="phone long"><div class="bh"><span class="el" aria-hidden="true"></span><span class="tb" aria-hidden="true"><i></i><i></i><i></i></span><div class="ttl"><b>Character builder</b><button class="btn sm">My rulebooks</button></div></div><div class="sticky"><div class="tot" role="status" aria-label="Totals">
+ <div><span>Attributes</span><b class="g">56 of 56 ✓</b></div><div><span>Departments</span><b>8 + 8 later</b></div><div><span>Stress</span><b>10</b></div></div></div>
+<div class="pg">
+<label class="sub" for="nm" style="margin-bottom:-6px">Name</label><div class="txt" id="nm">Lt. Rhea Okafor</div>
+<div class="mode" role="group" aria-label="How much to decide now"><button aria-pressed="true">Leave the rest for play</button><button aria-pressed="false">Fill in everything now</button></div>
+<section class="sec" aria-labelledby="s1"><h2 id="s1">Role <span class="ok">Done</span></h2>
+ <div class="chips2" role="group" aria-label="Role"><button aria-pressed="false">Commanding Officer</button><button aria-pressed="true">Chief of Security</button><button aria-pressed="false">Science Officer</button><button aria-pressed="false">Chief Medical Officer</button><button aria-pressed="false">Flight Controller</button><button aria-pressed="false">More roles (14)</button></div>
+ <label class="sub" for="tr">Career trait</label><div class="txt" id="tr">Starfleet Officer</div></section>
+<section class="sec" aria-labelledby="s2"><h2 id="s2">Attributes <span class="sub">10, 10, 9, 9, 8, 7 in any order</span><span class="ok">Done</span></h2>
+ <div class="tray" role="group" aria-label="Ratings to place"><button class="tok used" aria-label="10, placed">10</button><button class="tok used" aria-label="10, placed">10</button><button class="tok used" aria-label="9, placed">9</button><button class="tok used" aria-label="9, placed">9</button><button class="tok used" aria-label="8, placed">8</button><button class="tok used" aria-label="7, placed">7</button></div>
+ <p class="sub" style="margin:0">Tap a rating, then an attribute. Tap a placed rating to swap it.</p>
+ <div class="slots"><button class="slot"><span>Control<small>9 + 1 Human</small></span><b>10</b></button><button class="slot"><span>Daring<small>10 + 1 Human</small></span><b>11</b></button><button class="slot"><span>Fitness<small>10</small></span><b>10</b></button><button class="slot"><span>Insight<small>9 + 1 Human</small></span><b>10</b></button><button class="slot"><span>Presence<small>8</small></span><b>8</b></button><button class="slot"><span>Reason<small>7</small></span><b>7</b></button></div></section>
+<section class="sec" aria-labelledby="s3"><h2 id="s3">Species <span class="ok">Done</span></h2>
+ <div class="sel"><span>Human</span><span aria-hidden="true">▾</span></div>
+ <p class="sub" style="margin:0">+1 to any three attributes. Chosen:</p>
+ <div class="chips2" role="group" aria-label="Human bonus"><button aria-pressed="true">Control</button><button aria-pressed="true">Daring</button><button aria-pressed="false">Fitness</button><button aria-pressed="true">Insight</button><button aria-pressed="false">Presence</button><button aria-pressed="false">Reason</button></div>
+ <p class="sub" style="margin:0">Trait: Human. Ability: Faith of the Heart. Core p. 107.</p></section>
+<section class="sec" aria-labelledby="s4"><h2 id="s4">Two departments <span class="ok">Done</span></h2>
+ <div class="pat" role="group" aria-label="Ratings"><button aria-pressed="true">5 and 3</button><button aria-pressed="false">4 and 4</button></div>
+ <div class="dg"><button>Command <b>3</b></button><button aria-label="Engineering: set in play">Eng. <b class="tbd">–</b></button><button aria-label="Medicine: set in play">Medicine <b class="tbd">–</b></button><button aria-label="Conn: set in play">Conn <b class="tbd">–</b></button><button class="p">Security <b>5</b></button><button aria-label="Science: set in play">Science <b class="tbd">–</b></button></div>
+ <p class="sub" style="margin:0">Departments with a dash get 3, 2, 2 and 1, one each, the first time you roll with them.</p></section>
+<section class="sec" aria-labelledby="s5"><h2 id="s5">One value <span class="ok">Done</span></h2>
+ <label class="sr" for="v">Value</label><div class="txt" id="v">Nobody on my watch gets left behind</div><button class="lnk" style="text-align:left;min-height:44px">Show sample values</button></section>
+<section class="later" aria-labelledby="s6"><h2 id="s6" style="font:600 18px var(--head)">Decided during play</h2><ul><li>3 more values: naming one gives you 1 Determination.</li><li>6 focuses, named the first time one fits a roll.</li><li>4 talents, any time in the session.</li><li>4 departments: 3, 2, 2 and 1.</li></ul><p class="sub" style="margin:0">Your sheet shows these as open slots, so you and the GM see what's left.</p></section>
+</div>
+<div class="endbar"><button class="btn">Save file</button><button class="btn pri">Send to the table</button></div></div></div></div>
+</body>
+</html>

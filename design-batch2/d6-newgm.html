@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D6 First-time GM</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#000;--panel:#1D2740;--band:#253150;--line:#33405E;--well:#1A2236;--deep:#0F1626;--ink:#E8ECF4;--dim:#AEB9CC;--apricot:#F2A65A;--sky:#7FC4EA;--lilac:#B9A5E8;--red:#FF8A7A;--rail:#3B3561;--head:'Antonio','Arial Narrow',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Public Sans',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+p{margin:0 0 8px}
+.sub{color:var(--dim);font-size:13.5px}
+.sr{position:absolute;left:-9999px}
+h2,h3,h4{font-family:var(--head);font-weight:600;letter-spacing:.03em;margin:0}
+.btn{min-height:44px;border:0;border-radius:22px;padding:0 18px;background:var(--line);color:var(--ink);font:600 17px var(--head);letter-spacing:.03em;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.pri{background:var(--sky);color:#000}.btn.apr{background:var(--apricot);color:#000}.btn.lil{background:var(--lilac);color:#000}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.btn.sm{min-height:44px;padding:0 14px;font-size:16px}
+.lnk{background:none;border:0;padding:0;min-height:44px;color:var(--sky);text-decoration:underline;text-underline-offset:3px;font:inherit}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.joined{display:flex;gap:4px}.joined .btn{border-radius:4px}.joined .btn:first-child{border-radius:22px 4px 4px 22px}.joined .btn:last-child{border-radius:4px 22px 22px 4px}
+.chip{display:inline-flex;align-items:center;min-height:28px;border-radius:4px;padding:2px 10px;background:var(--line);font-size:13.5px}
+.chip.bad{background:var(--apricot);color:#000;font-weight:600}.chip.red{background:var(--red);color:#000;font-weight:600}
+.pill{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:16px 0 0 16px;background:var(--sky);color:#000;font:600 15px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.pill.apr{background:var(--apricot)}.pill.lil{background:var(--lilac)}
+.segs{display:flex;gap:3px}.segs i{flex:1;height:8px;border-radius:2px;background:var(--well)}.segs i.on{background:var(--sky)}.segs.det i.on{background:var(--lilac)}.segs.pt i.on{background:var(--apricot)}
+/* laptop LCARS frame, as the app draws it */
+.app{width:1366px;height:768px;display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:16px minmax(0,1fr) 22px;padding:12px;overflow:hidden;position:relative}
+.rail{grid-row:1/4;grid-column:1;display:flex;flex-direction:column;gap:4px;min-height:0}
+.rail h1{margin:0;min-height:52px;padding:10px 12px 6px;border-radius:44px 0 0 0;background:var(--lilac);color:#000;text-align:right;font:600 19px/1.1 var(--head);letter-spacing:.06em;text-transform:uppercase}
+.clock{background:var(--apricot);color:#000;padding:5px 12px 6px;text-align:right;font-family:var(--head);text-transform:uppercase;letter-spacing:.06em;line-height:1.1}
+.clock span{display:block;font-size:13px;font-weight:600}.clock b{display:block;font-size:30px;font-weight:700}
+.nav{height:38px;flex:none;border:0;background:var(--lilac);color:#000;text-align:right;padding:0 12px;font:600 17px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.nav.on{background:var(--apricot)}.nav.c2{background:var(--sky)}
+.railfill{flex:1;background:var(--rail)}
+.util{min-height:44px;flex:none;border:0;text-align:right;padding:0 12px;color:#000;font:600 16px var(--head);letter-spacing:.06em;text-transform:uppercase;background:var(--lilac)}
+.util.apr{background:var(--apricot)}.util.end{background:var(--sky);min-height:60px;border-radius:0 0 0 44px;display:flex;align-items:flex-end;justify-content:flex-end;padding-bottom:10px}
+.ftop{grid-column:2;grid-row:1;display:flex;gap:4px;position:relative}
+.ftop i:nth-child(1){flex:3;background:var(--lilac)}.ftop i:nth-child(2){flex:0 0 120px;background:var(--apricot)}.ftop i:nth-child(3){flex:1;background:var(--lilac)}.ftop i:nth-child(4){flex:0 0 36px;background:var(--sky);border-radius:0 8px 8px 0}
+.ftop::after{content:"";position:absolute;left:0;top:100%;width:30px;height:30px;background:radial-gradient(circle at 100% 100%,transparent 29.5px,var(--lilac) 30px)}
+.fbot{grid-column:2;grid-row:3;display:flex;gap:4px;position:relative}
+.fbot::before{content:"";position:absolute;left:0;bottom:100%;width:30px;height:30px;background:radial-gradient(circle at 100% 0,transparent 29.5px,var(--sky) 30px)}
+.fbot i{flex:0 0 48px;background:var(--sky)}.fbot i:last-child{flex:1;border-radius:0 8px 8px 0}
+.fbot .status{background:var(--apricot);color:#000;padding:0 12px;font:600 14px var(--head);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap}
+.main{grid-column:2;grid-row:2;padding:10px 0 12px 26px;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{height:46px;width:400px;border-radius:23px;border:2px solid var(--sky);background:var(--panel);padding:0 20px;color:var(--dim)}
+.seg{display:flex;gap:4px}.segB{height:44px;border:0;padding:0 16px;background:var(--line);color:var(--ink);font:600 17px var(--head);letter-spacing:.04em;border-radius:4px}
+.seg .segB:first-child{border-radius:22px 4px 4px 22px}.seg .segB:last-child{border-radius:4px 22px 22px 4px}.segB[aria-pressed=true]{background:var(--lilac);color:#000}
+.pool{display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 18px;border-radius:24px;background:var(--panel)}
+.pool .plbl{background:none;border:0;padding:0;min-height:44px;font-size:15px;color:var(--ink);text-decoration:underline dotted;text-underline-offset:4px}
+.pips{display:flex;gap:4px}.pips i{width:13px;height:22px;border:2px solid var(--sky);border-radius:3px}.pips i.on{background:var(--sky)}
+.pnum{font:600 26px var(--head);color:var(--apricot);min-width:20px}
+.rnd{width:44px;height:44px;border-radius:50%;border:0;background:var(--line);font-size:20px}
+.rollbig{height:48px;padding:0 30px;font-size:21px;letter-spacing:.06em}
+.panel{background:var(--panel);border-radius:0 16px 16px 0;overflow:hidden}
+.strip{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 14px;background:var(--lilac);color:#000;font:600 19px var(--head);letter-spacing:.03em}
+.strip.apr{background:var(--apricot)}.strip.sky{background:var(--sky)}
+/* phone frames shown at real size, side by side */
+.frames{display:flex;gap:36px;padding:20px 24px 28px;align-items:flex-start}
+.frameCap{width:390px;font:600 17px var(--head);letter-spacing:.03em;color:var(--lilac);margin:0 0 8px;min-height:62px}
+.frameCap span{font:400 13.5px 'Public Sans',sans-serif;color:var(--dim);display:block;letter-spacing:0}
+.phone{width:390px;height:844px;overflow:hidden;position:relative;background:#000;box-shadow:0 0 0 1px #2a2f3d}
+.phone.long{height:auto;overflow:visible}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.state{font:600 18px var(--head);color:var(--lilac);letter-spacing:.03em;padding:16px 24px 6px}.state span{display:block;font:400 13.5px 'Public Sans';color:var(--dim);letter-spacing:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;min-height:0;flex:1}
+.left{display:flex;flex-direction:column;gap:10px;min-width:0}
+.defs{display:flex;gap:10px}
+.def{flex:1;background:#191F35;border-left:4px solid var(--sky);border-radius:0 10px 10px 0;padding:6px 10px;font-size:13.5px}
+.def b{font:600 15px var(--head);letter-spacing:.03em;margin-right:4px}
+.def.t{border-left-color:var(--apricot)}.def.s{border-left-color:var(--lilac)}
+.shead{background:var(--panel);border-radius:0 16px 16px 0;display:flex;flex-direction:column;gap:6px;padding:8px 14px 10px 0}
+.shead .l1{display:flex;align-items:center;gap:8px}.shead .cap{width:18px;align-self:stretch;background:var(--apricot)}
+.shead h2{flex:1;font:600 20px var(--head)}
+.shead .hint{padding-left:26px;margin:0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{background:var(--panel);border-radius:0 12px 12px 0;padding:8px 12px 10px;display:flex;flex-direction:column;gap:4px}
+.mini .nm{display:flex;gap:4px}.mini .nm b{flex:1;background:var(--lilac);color:#000;border-radius:16px 4px 4px 16px;padding:4px 12px;font:600 17px var(--head)}
+.mini .nm i{background:var(--lilac);color:#000;border-radius:4px 16px 16px 4px;padding:4px 10px;font:600 14px var(--head);font-style:normal}
+.mini .ex{font-size:12.5px;color:var(--dim);margin:0}
+.walk{background:var(--deep);border-radius:0 16px 16px 0;box-shadow:inset 0 0 0 2px var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.walk ol{list-style:none;margin:0;padding:8px 10px;display:flex;flex-direction:column;gap:5px;overflow:auto;counter-reset:s}
+.walk li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:start;background:var(--panel);border-radius:0 10px 10px 0;padding:6px 10px 6px 0}
+.walk li::before{content:counter(s);display:flex;align-items:center;justify-content:center;height:100%;min-height:34px;background:var(--line);border-radius:0;font:600 18px var(--head)}
+.walk li.done::before{content:"✓";background:var(--lilac);color:#000}
+.walk li.now{box-shadow:inset 0 0 0 2px var(--apricot)}.walk li.now::before{background:var(--apricot);color:#000}
+.walk li b{font:600 16px var(--head);letter-spacing:.02em;display:block}
+.walk li p{margin:2px 0 4px;font-size:13px;color:var(--dim)}
+.walk li.done b{color:var(--dim)}.walk li.done p,.walk li.done .row{display:none}.walk li.done::before{min-height:30px}
+.ring{box-shadow:0 0 0 4px #000,0 0 0 7px var(--apricot)!important}
+.tip{position:absolute;left:840px;top:86px;width:486px;background:var(--apricot);color:#000;border-radius:4px 16px 16px 16px;padding:8px 12px;font-size:14px;z-index:3}
+.tip b{font:600 17px var(--head);margin-right:6px}
+.tip::before{content:"";position:absolute;left:-10px;top:14px;border:10px solid transparent;border-left:0;border-right-color:var(--apricot)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:2}
+.dlg{position:absolute;left:420px;top:120px;width:560px;background:var(--deep);border:2px solid var(--sky);border-radius:18px;z-index:3;padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.dlg h2{font:600 26px var(--head)}
+.dlg ul{margin:0;padding-left:20px}.dlg li{margin:4px 0;font-size:14.5px}
+.dlg .warn{background:#4A1E1E;border-left:5px solid var(--red);border-radius:0 8px 8px 0;padding:8px 10px;font-size:14.5px;color:#FFE4DE}
+.dlg .ch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dlg .opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:72px;border:0;border-radius:6px;background:var(--panel);padding:10px 12px;text-align:left;border-left:6px solid var(--sky)}
+.dlg .opt b{font:600 19px var(--head)}.dlg .opt span{font-size:13px;color:var(--dim)}
+.dlg .opt.b{border-left-color:var(--lilac)}
+</style>
+</head>
+<body>
+<p class="state">First session in Guide mode<span>The walkthrough points at each control in turn; plain one-line meanings sit under the jargon.</span></p><div class="app"><div class="tip" role="note"><b>Threat</b>Starts at 2 for each player character. It rises when players take risks; you spend it to make trouble.</div><nav class="rail" aria-label="Sections"><h1>STA 2e GM screen</h1><div class="clock"><span>Session</span><b>1:12</b><span>2371</span></div><button class="nav">Tasks</button><button class="nav">Conflict</button><button class="nav">Starships</button><button class="nav">Gear</button><button class="nav">NPCs</button><button class="nav">Species</button><button class="nav">Talents</button><button class="nav">Gamemaster</button><button class="nav c2">Rulebook</button><div class="railfill" aria-hidden="true"></div><button class="util apr">Join code</button><button class="util">Campaign</button><button class="util end">Files and backup</button></nav><div class="ftop" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="main"><div class="topbar"><label class="sr" for="q">Search</label><input id="q" class="search" placeholder="Search, or type a question and press Enter"><div class="seg" role="group" aria-label="Mode"><button class="segB" aria-pressed="false">Learn</button><button class="segB" aria-pressed="false">Play</button><button class="segB" aria-pressed="true">Guide</button></div><button class="btn">Undo</button><button class="btn">Ask</button></div><div class="topbar"><div class="pool"><button class="plbl">Momentum</button><span class="pips" aria-label="0 of 6"><i></i><i></i><i></i><i></i><i></i><i></i></span><button class="rnd" aria-label="Spend 1 Momentum">−</button><button class="rnd" aria-label="Add 1 Momentum">+</button></div><div class="pool ring"><button class="plbl">Threat</button><b class="pnum">0</b><button class="rnd" aria-label="Spend 1 Threat">−</button><button class="rnd" aria-label="Add 1 Threat">+</button></div><button class="btn pri rollbig">Roll</button></div><div class="cols"><div class="left">
+ <div class="defs" role="list"><div class="def" role="listitem"><b>Momentum</b>The crew's shared extra successes, up to 6. Spent to do more.</div><div class="def t" role="listitem"><b>Threat</b>Your pool for making trouble: NPC extras, complications, reinforcements.</div></div>
+ <div class="shead"><div class="l1"><span class="cap" aria-hidden="true"></span><h2>Abandoned cargo bay</h2><span class="sub">Round 1</span><button class="btn sm">Next round</button><button class="btn sm apr">End scene</button><button class="btn sm ghost">Add a scene alongside</button></div>
+  <p class="sub hint">Next round: everyone can act again. End scene: wrap this one up and start the next. Add a scene alongside: when the party splits up.</p></div>
+ <div class="cards">
+  <div class="mini"><div class="nm"><b>Lt. Rhea Okafor</b><i>PC</i></div><div class="sub">Stress 0 / 10</div><p class="ex">Stress: how much more she can take. She marks it to shrug off a hit.</p><div class="sub">Determination 1 / 3</div><p class="ex">Determination: spent when one of her values fits, for a re-roll or a sure success.</p></div>
+  <div class="mini"><div class="nm"><b>T'Lir</b><i>PC</i></div><div class="sub">Stress 0 / 11</div><p class="ex">Stress: how much more he can take. He marks it to shrug off a hit.</p><div class="sub">Determination 1 / 3</div><p class="ex">Determination: spent when one of his values fits, for a re-roll or a sure success.</p></div>
+ </div>
+</div><section class="walk" aria-labelledby="wk"><h2 class="strip apr" id="wk">First session, step by step</h2><ol>
+<li class="done"><div><b>Let the players join</b><p>Join code shows a QR code. 2 phones connected.</p></div></li>
+<li class="done"><div><b>Players make characters</b><p>Okafor and T'Lir are in. Quick character takes 5 minutes.</p></div></li>
+<li class="now" aria-current="step"><div><b>Set starting Threat</b><p>2 for each player character: 4 for this table. Core p. 264.</p><div class="row"><button class="btn apr sm">Set Threat to 4</button><button class="btn sm ghost">Show me</button></div></div></li>
+<li><div><b>Name the scene, add a trait</b><p>Where are we, and what's in the way? "Darkness" makes seeing harder.</p></div></li>
+<li><div><b>Ask for a roll</b><p>Pick a quick task on a card's Ask to roll; the phone fills itself in.</p></div></li>
+<li><div><b>Bring in trouble</b><p>Add an NPC from NPCs, then use its Attack.</p></div></li>
+<li><div><b>End the scene</b><p>Wraps it up and starts the next one.</p></div></li>
+</ol><div style="padding:6px 10px 10px"><button class="lnk">Hide the walkthrough (Guide mode keeps it)</button></div></section></div></div><div class="fbot"><i aria-hidden="true"></i><span class="status">Saved on this computer. Players join at 192.168.1.20:8814 (2 connected)</span><i aria-hidden="true"></i></div></div><p class="state">End scene, explained before it happens<span>Replaces "New scene" (which only reset turns); "Add scene" becomes "Add a scene alongside".</span></p><div class="app"><div class="scrim" aria-hidden="true"></div><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="es"><h2 id="es">End this scene</h2>
+<p style="margin:0">When it ends:</p><ul><li>Momentum drops by 1 (3 to 2).</li><li>NPCs' Personal Threat refills; turns and rounds start again.</li><li>Ships' shields come back to full.</li><li>Traits that no longer apply: you choose which to keep.</li></ul>
+<p class="warn"><b>Okafor is Dying.</b> Without medical attention she dies when the scene ends (Core p. 292). Treat her first, or end it anyway.</p>
+<p style="margin:0">Then where does the story go?</p>
+<div class="ch"><button class="opt"><b>Next scene, same place</b><span>Keep the characters here; rename the scene.</span></button><button class="opt b"><b>Next scene, somewhere new</b><span>Opens a new scene; bring characters over.</span></button></div>
+<div class="row"><button class="btn ghost">Not yet</button></div></div><nav class="rail" aria-label="Sections"><h1>STA 2e GM screen</h1><div class="clock"><span>Session</span><b>1:12</b><span>2371</span></div><button class="nav">Tasks</button><button class="nav">Conflict</button><button class="nav">Starships</button><button class="nav">Gear</button><button class="nav">NPCs</button><button class="nav">Species</button><button class="nav">Talents</button><button class="nav">Gamemaster</button><button class="nav c2">Rulebook</button><div class="railfill" aria-hidden="true"></div><button class="util apr">Join code</button><button class="util">Campaign</button><button class="util end">Files and backup</button></nav><div class="ftop" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="main"><div class="topbar"><label class="sr" for="q">Search</label><input id="q" class="search" placeholder="Search, or type a question and press Enter"><div class="seg" role="group" aria-label="Mode"><button class="segB" aria-pressed="false">Learn</button><button class="segB" aria-pressed="false">Play</button><button class="segB" aria-pressed="true">Guide</button></div><button class="btn">Undo</button><button class="btn">Ask</button></div><div class="topbar"><div class="pool"><button class="plbl">Momentum</button><span class="pips" aria-label="3 of 6"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><button class="rnd" aria-label="Spend 1 Momentum">−</button><button class="rnd" aria-label="Add 1 Momentum">+</button></div><div class="pool"><button class="plbl">Threat</button><b class="pnum">4</b><button class="rnd" aria-label="Spend 1 Threat">−</button><button class="rnd" aria-label="Add 1 Threat">+</button></div><button class="btn pri rollbig">Roll</button></div><div class="cols"><div class="left">
+ <div class="defs" role="list"><div class="def" role="listitem"><b>Momentum</b>The crew's shared extra successes, up to 6. Spent to do more.</div><div class="def t" role="listitem"><b>Threat</b>Your pool for making trouble: NPC extras, complications, reinforcements.</div></div>
+ <div class="shead"><div class="l1"><span class="cap" aria-hidden="true"></span><h2>Abandoned cargo bay</h2><span class="sub">Round 1</span><button class="btn sm">Next round</button><button class="btn sm apr">End scene</button><button class="btn sm ghost">Add a scene alongside</button></div>
+  <p class="sub hint">Next round: everyone can act again. End scene: wrap this one up and start the next. Add a scene alongside: when the party splits up.</p></div>
+ <div class="cards">
+  <div class="mini"><div class="nm"><b>Lt. Rhea Okafor</b><i>PC</i></div><div class="sub">Stress 0 / 10</div><p class="ex">Stress: how much more she can take. She marks it to shrug off a hit.</p><div class="sub">Determination 1 / 3</div><p class="ex">Determination: spent when one of her values fits, for a re-roll or a sure success.</p></div>
+  <div class="mini"><div class="nm"><b>T'Lir</b><i>PC</i></div><div class="sub">Stress 0 / 11</div><p class="ex">Stress: how much more he can take. He marks it to shrug off a hit.</p><div class="sub">Determination 1 / 3</div><p class="ex">Determination: spent when one of his values fits, for a re-roll or a sure success.</p></div>
+ </div>
+</div><section class="walk" aria-labelledby="wk"><h2 class="strip apr" id="wk">First session, step by step</h2><ol>
+<li class="done"><div><b>Let the players join</b><p>Join code shows a QR code. 2 phones connected.</p></div></li>
+<li class="done"><div><b>Players make characters</b><p>Okafor and T'Lir are in. Quick character takes 5 minutes.</p></div></li>
+<li class="done"><div><b>Set starting Threat</b><p>2 for each player character: 4 for this table. Core p. 264.</p><div class="row"><button class="btn apr sm">Set Threat to 4</button><button class="btn sm ghost">Show me</button></div></div></li>
+<li class="done"><div><b>Name the scene, add a trait</b><p>Where are we, and what's in the way? "Darkness" makes seeing harder.</p></div></li>
+<li class="done"><div><b>Ask for a roll</b><p>Pick a quick task on a card's Ask to roll; the phone fills itself in.</p></div></li>
+<li class="done"><div><b>Bring in trouble</b><p>Add an NPC from NPCs, then use its Attack.</p></div></li>
+<li class="now" aria-current="step"><div><b>End the scene</b><p>Wraps it up and starts the next one.</p></div></li>
+</ol><div style="padding:6px 10px 10px"><button class="lnk">Hide the walkthrough (Guide mode keeps it)</button></div></section></div></div><div class="fbot"><i aria-hidden="true"></i><span class="status">Saved on this computer. Players join at 192.168.1.20:8814 (2 connected)</span><i aria-hidden="true"></i></div></div>
+</body>
+</html>
