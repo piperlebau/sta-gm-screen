@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -903,6 +903,25 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("Regain Power: Improved Power Systems 1 easier, never below 1", [R.regainDiff({special: [{name: "Improved Power Systems"}]}, 3), R.regainDiff({special: [{name: "Improved Power Systems"}]}, 1), R.regainDiff({}, 3)], [2, 1, 3]);
   const eps = {special: [{name: "Backup EPS Conduits"}], systems: {structure: 10}};
   eq("Backup EPS Conduits: at or under Structure keeps the power", [R.powerSaved(eps, "Backup EPS Conduits", "structure", 10), R.powerSaved(eps, "Backup EPS Conduits", "structure", 11), R.powerSaved({systems: {structure: 10}}, "Backup EPS Conduits", "structure", 1)], [true, false, false]);
+}
+// ---- batch 4: talents taken more than once (Core pp. 148 to 155)
+{
+  eq("again: Bold, Cautious, Augmented Ability, Personal Effects only", ["Bold (X)", "Cautious (X) #2", "Augmented Ability", "Personal Effects", "Joined", "Mean Right Hook"].map(R.talAgainOk), [true, true, true, true, false, false]);
+  eq("again: a copy is Name #2, then #3", [R.talNextCopy(["Bold (X)"], "Bold (X)"), R.talNextCopy(["Bold (X)", "Bold (X) #2"], "Bold (X)")], ["Bold (X) #2", "Bold (X) #3"]);
+  eq("again: the copy keeps its own choice key", [R.talChoiceKey("Bold (X) #2"), R.talBase("Bold (X) #2")], ["bold2", "Bold (X)"]);
+  const ch = ["Bold (X)", "Bold (X) #2", "Cautious (X)", "Augmented Ability"],
+    tch = {bold: "command", bold2: "science", cautious: "security", augmentedability: "control"};
+  eq("again: Bold and Cautious share their departments", R.talChoicesTaken(ch, tch, "Bold (X) #2"), ["command", "security"]);
+  eq("again: Cautious sees both Bolds", R.talChoicesTaken(ch, tch, "Cautious (X)"), ["command", "science"]);
+  eq("again: Augmented Ability only its own copies", R.talChoicesTaken(ch.concat("Augmented Ability #2"), tch, "Augmented Ability #2"), ["control"]);
+  eq("again: the sheet names it with its choice", R.talentWithChoice(R.talBase("Bold (X) #2"), "science"), "Bold (Science)");
+  eq("Former Initiate and Joined rule each other out", [R.TAL_EXCLUDES["Former Initiate"], R.TAL_EXCLUDES.Joined], ["Joined", "Former Initiate"]);
+}
+// ---- batch 4: the Expert's extra value in Creation in Play (Core p. 138)
+{
+  const ctx = {A: ["control", "daring", "fitness", "insight", "presence", "reason"], D: ["command", "conn", "engineering", "medicine", "science", "security"], F: {attrMax: 12, deptMax: 5, untappedAttrMax: 11, untappedDeptMax: 4}, spBonus: () => ({choose: 0, from: [], fixed: []}), spAttrs: () => []};
+  eq("Creation in Play: an Expert has four values left to name, others three", [R.cipDerive({role: "expert"}, ctx).open.values, R.cipDerive({role: "science-officer"}, ctx).open.values], [4, 3]);
+  eq("Creation in Play: an Expert filling in now keeps four", R.cipDerive({role: "expert", fill: true, values: ["a", "b", "c", "d", "e"]}, ctx).values.length, 4);
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

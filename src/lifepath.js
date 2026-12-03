@@ -79,6 +79,14 @@ function makeLifepath(LP, SPECIES, TALENTS) {
         );
       r.traits.push(sp.trait || sp.name);
       if (!campSpeciesOk(camp, sp)) need("species", sp.name + " isn't in your GM's campaign. Choose another, or ask your GM.");
+      // mixed heritage (Core p. 99): the other parent's species adds its trait and counts for talent requirements; the
+      // attributes and the Species Ability are the primary species' alone
+      const sp2 = d.species.mix && d.species.mix !== sp.id ? spOf(d.species.mix) : null;
+      if (sp2) {
+        r.traits.push(sp2.trait || sp2.name);
+        r.species2 = sp2;
+        if (!campSpeciesOk(camp, sp2)) need("species", sp2.name + " isn't in your GM's campaign. Choose another, or ask your GM.");
+      }
     }
     const env = LP.environments.find(x => x.id === d.env.id);
     if (env && !campEnvOk(camp, env)) need("env", env.name + " isn't in your GM's campaign. Choose another environment, or ask your GM.");

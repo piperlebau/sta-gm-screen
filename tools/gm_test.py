@@ -1672,11 +1672,39 @@ async def ships3(b):
     check("warp core: the round's end rolls for it (Engineering 20 holds)", await pg.evaluate("state.log.some(l => /IKS Kang's reactor held/.test(l.text))"))
     check("no page errors (ships3)", not errs, errs[:3])
 
+async def crew4(b):
+    """Batch 4 (Core pp. 157 and 196): Supervisor adds Crew Support, twice with Abundant Personnel; Abundant Personnel
+    lets a new supporting character take an improvement at once for 1 more Crew Support."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {"id": "wo", "name": "Worf", "special": [{"name": "Supervisor", "text": "x"}]})
+    await pg.evaluate("""() => { state.chars.push({id: 'gx', kind: 'ship', name: 'USS Enterprise', side: 'crew', sceneId: cur().id, scale: 6, crewSupport: 6,
+      special: [{name: 'Abundant Personnel', text: 'x'}], systems: {}, departments: {}, breaches: {}, shields: 10, shieldsMax: 10, attacks: []}); save(); renderRoster(); }""")
+    check("Supervisor: +1, twice with Abundant Personnel", await pg.evaluate("[crewSupport().limit, supervisorBonus().n, csLimit()].join()") == "6,2,8")
+    await pg.click("#addChar"); await pg.select_option("#aKind", "supwiz"); await pg.click("#dlgOk"); await pg.wait_for_timeout(200)
+    check("the limit shows the Supervisor's share", "+ 2 (Supervisor: Worf)" in await pg.inner_text("#dlgBody"))
+    await pg.select_option("#swDept", "engineering"); await pg.click('[data-swt="Technician"]'); await pg.click('[data-sw="next"]')
+    await pg.select_option("#swSp", "Human")
+    for a in ["control", "reason", "insight"]: await pg.click(f'[data-swp="{a}"]')
+    for k, v in zip(["control", "fitness", "presence", "daring", "insight", "reason"], [10, 9, 8, 7, 8, 9]): await pg.select_option(f"#sw-at-{k}", str(v))
+    await pg.click('[data-sw="next"]')
+    for k, v in zip(["command", "engineering", "medicine", "conn", "security", "science"], [1, 4, 2, 2, 1, 3]): await pg.select_option(f"#sw-dp-{k}", str(v))
+    await pg.click('[data-sw="next"]')
+    for i, f in enumerate(["Warp Field Dynamics", "Power Systems", "Jefferies Tubes"]): await pg.fill(f"#swF{i}", f)
+    await settle(600); await pg.click('[data-sw="next"]')
+    await pg.fill("#swName", "Ensign Barclay"); await settle(600)
+    check("Abundant Personnel: offered on the last step", await pg.locator("#swAP").count() == 1)
+    await pg.check("#swAP"); await settle(200)
+    await pg.click('[data-sw="next"]'); await settle(200)
+    check("Abundant Personnel: 2 Crew Support used, and the improvement opens", await pg.evaluate("crewSupport().used") == 2 and "Improve Ensign Barclay" in await pg.inner_text("#dlgTitle"))
+    await pg.select_option("#bkWhat", "focus"); await pg.dispatch_event("#bkWhat", "input"); await pg.fill("#bkTxt", "Holodeck Programming"); await pg.click('[data-back="go"]')
+    got = await pg.evaluate("(() => { const c = state.chars.find(x => x.name === 'Ensign Barclay'); return [c.focuses.length, c.improved.focus, crewSupport().used].join(); })()")
+    check("the improvement is added, nothing more paid", got == "4,1,2", got)
+    check("no page errors (crew4)", not errs, errs[:3])
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

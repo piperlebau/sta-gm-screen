@@ -1267,6 +1267,28 @@ const talentChoiceOf = n => {
     v = m ? m[1].trim() : "";
   return v && v !== "X" ? v : "";
 };
+// talents taken more than once (Core pp. 148 to 150 and 155): each talent once, unless its text says otherwise. Bold and
+// Cautious once per department, never both for one department; Augmented Ability once per attribute; Personal Effects
+// once per item. In the builder a further copy is "Name #2", "Name #3"; the sheet gets the plain name with its choice.
+const TAL_AGAIN = {bold: "bc", cautious: "bc", augmentedability: "aa", personaleffects: "pe"};
+const talBase = n => String(n || "").replace(/\s*#\d+$/, "");
+const talAgainOk = n => talChoiceKey(talBase(n)) in TAL_AGAIN;
+function talNextCopy(chosen, n) {
+  let i = 2;
+  while (list(chosen).includes(n + " #" + i)) i++;
+  return n + " #" + i;
+}
+// the choices other copies in its family have taken: a Bold and a Cautious can't share a department
+function talChoicesTaken(chosen, tch, n) {
+  const fam = TAL_AGAIN[talChoiceKey(talBase(n))];
+  if (!fam || fam === "pe") return [];
+  return list(chosen)
+    .filter(x => x !== n && TAL_AGAIN[talChoiceKey(talBase(x))] === fam)
+    .map(x => (tch || {})[talChoiceKey(x)])
+    .filter(Boolean);
+}
+// talents that rule each other out (p. 154): Former Initiate can't be taken with Joined. Ruling: nor Joined after it.
+const TAL_EXCLUDES = {"Former Initiate": "Joined", Joined: "Former Initiate"};
 // "Bold (X)" + "command" gives "Bold (Command)"; "Augmented Ability" + "control" gives "Augmented Ability (Control)"
 function talentWithChoice(name, v) {
   if (!v || !TALENT_CHOICE[talChoiceKey(name)]) return name;
@@ -2113,6 +2135,8 @@ function campEventStatus(camp, E, ageText) {
 // The draft: {name, pronouns, role, trait, attr: {control: 0..5 (index into the ratings)}, spPick: [attrs], split: "53" | "44",
 //   d1, d2, value, fill: bool, values: [3], focuses: [6], talents: [4], later: {dept: 3 | 2 | 1}}
 const CIP = {page: 142, attrs: [10, 10, 9, 9, 8, 7], splits: {53: [5, 3], 44: [4, 4]}, later: [3, 2, 2, 1], values: 3, focuses: 6, talents: 4};
+// the values still to name after the first: three, four for the Expert role, whose extra value is about their work (p. 138)
+const cipValues = c => CIP.values + ((c || {}).role === "expert" ? 1 : 0);
 // six focuses, plus any the species ability, the role or a talent grants (p. 143; extraFocuses in rules.js).
 // ctx.roles and ctx.talents are the builder's lists; without them only the species ability counts
 function cipFocuses(c, ctx, talents) {
@@ -2164,7 +2188,7 @@ function cipDerive(c, ctx) {
     left = CIP.later.slice();
   // the rest: left open for play, or filled in now
   if (c.fill) {
-    more.push(...(c.values || []).map(str).filter(Boolean).slice(0, CIP.values));
+    more.push(...(c.values || []).map(str).filter(Boolean).slice(0, cipValues(c)));
     values.push(...more);
     talents.push(...(c.talents || []).map(str).filter(Boolean).slice(0, CIP.talents));
     focuses.push(...(c.focuses || []).map(str).filter(Boolean).slice(0, cipFocuses(c, ctx, talents)));
@@ -2191,7 +2215,7 @@ function cipDerive(c, ctx) {
   if (D.some(k => dp[k] > dMax) || (!up && D.filter(k => dp[k] === dMax).length > 1))
     issues.push("Departments go over the limit: " + dMax + " at most" + (up ? " with Untapped Potential" : ", and only one at " + dMax) + ".");
   const open = {
-    values: CIP.values - more.length,
+    values: cipValues(c) - more.length,
     focuses: cipFocuses(c, ctx, talents) - focuses.length,
     talents: CIP.talents - talents.length,
     depts: left
@@ -2446,7 +2470,7 @@ function sheetViewHtml(c, opt) {
     traits = L(c.traits).filter(t => t.toLowerCase() !== species.toLowerCase());
   const sub = [c.rank, c.role].filter(Boolean).join(", ");
   const facts = [
-    ["Species", species],
+    ["Species", species + (c.heritage ? ", part " + c.heritage + " (mixed heritage)" : "")],
     ["Pronouns", c.pronouns],
     ["Pastime", c.pastime]
   ].filter(f => f[1]);
@@ -2550,13 +2574,14 @@ function checkCharacter(o) {
   if (nf !== fn) bad.push(nf + " focuses, not " + fn);
   if (nt !== 4) bad.push(nt + " talents, not 4");
   const nv = (o.values || []).length + (op.values || 0),
+    vn = /^expert$/i.test(String(o.role || "").trim()) ? 5 : 4, // the Expert role's extra value (Core p. 138)
     left = typeof cipOpenText === "function" ? cipOpenText(op) : "";
   return {
     ok: !bad.length,
     text: bad.length
       ? "Rules check: " + bad.join("; ") + "."
       : "Rules check passed: totals 56 and 16, within the limits" +
-        (left ? ". Open for play: " + left : ", " + fn + " focuses, 4 talents" + (nv < 4 ? ", " + nv + " of 4 values (the rest can be decided in play)" : "")) +
+        (left ? ". Open for play: " + left : ", " + fn + " focuses, 4 talents" + (nv < vn ? ", " + nv + " of " + vn + " values (the rest can be decided in play)" : "")) +
         "."
   };
 }
@@ -2599,10 +2624,11 @@ function cleanSheet(x) {
       .map(n => wt.find(w => w.name === String(n)))
       .filter(Boolean);
   const extra = {};
-  ["pronouns", "role", "rank", "pastime"].forEach(k => {
-    if (k in x) extra[k] = str(x[k], 60);
+  // heritage: the other parent's species for a mixed-heritage character (Core p. 99)
+  ["pronouns", "role", "rank", "pastime", "heritage"].forEach(k => {
+    if (k in x && str(x[k], 60)) extra[k] = str(x[k], 60);
   });
-  if (Array.isArray(x.talents)) extra.special = talentSpecial(str(x.species, 60), x.talents, str(x.untapped, 12));
+  if (Array.isArray(x.talents)) extra.special = talentSpecial(str(x.species, 60), x.talents, str(x.untapped, 12), extra.heritage);
   // Creation in Play: what is still open, to be named during play (Core p. 143); departments only from 3, 2, 2 and 1
   if (x.open && typeof x.open === "object") {
     const pool = CIP.later.slice(),
@@ -2610,7 +2636,8 @@ function cleanSheet(x) {
         const i = pool.indexOf(n);
         return i >= 0 && pool.splice(i, 1);
       });
-    extra.open = {values: int(x.open.values, 0, 3, 0), focuses: int(x.open.focuses, 0, 12, 0), talents: int(x.open.talents, 0, 4, 0), depts};
+    // values: four open for an Expert (Core p. 138)
+    extra.open = {values: int(x.open.values, 0, 4, 0), focuses: int(x.open.focuses, 0, 12, 0), talents: int(x.open.talents, 0, 4, 0), depts};
   }
   return Object.assign(extra, {
     name: str(x.name, 60) || "Unnamed",
@@ -2631,18 +2658,19 @@ function cleanSheet(x) {
   });
 }
 // the species ability and each talent, with their text, so they show as chips on the character's card
-function talentSpecial(spName, names, untapped) {
+function talentSpecial(spName, names, untapped, sp2Name) {
   const sp = DATA.find(e => e.section === "species" && e.title === spName),
+    sp2 = sp2Name ? DATA.find(e => e.section === "species" && e.title === sp2Name) : null, // mixed heritage: its talents too
     out = [];
   if (sp && sp.ability && sp.ability.text) out.push({name: sp.ability.name || "Species ability", text: sp.ability.text});
   names.slice(0, 8).forEach(n => {
     n = String(n).slice(0, 60);
     const t = DATA.find(e => e.section === "talents" && (e.title === n || talChoiceKey(e.title) === talChoiceKey(n)));
     let text = t ? t.summary : "";
-    if (!t && sp) {
-      const l = (sp.details || []).find(s => s.startsWith("Talent, " + n + ":"));
+    [sp, sp2].forEach(s => {
+      const l = !t && !text && s ? (s.details || []).find(x => x.startsWith("Talent, " + n + ":")) : null;
       if (l) text = l.slice(("Talent, " + n + ": ").length);
-    }
+    });
     if (n === "Untapped Potential" && untapped) text = "Chosen attribute: " + cap(untapped) + ". " + text;
     out.push({name: n, text: text || "See the rulebook."});
   });

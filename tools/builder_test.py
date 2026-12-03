@@ -105,6 +105,45 @@ async def redesign(b):
     end = await pg.evaluate("(() => { const f = document.querySelector('[data-act=\"file\"]').getBoundingClientRect(), t = document.querySelector('.aTot'); return [Math.round(f.bottom), t ? Math.round(t.getBoundingClientRect().top) : 9999]; })()")
     check("at the end of the page, the take-it-to-the-table buttons sit clear of the pinned totals", end[0] <= end[1], [pos, end])
     check("no page errors (builder redesign)", not errs, errs[:2])
+async def again(b):
+    """Talents taken more than once (Core pp. 148 to 155, batch 4): Bold twice, Cautious beside it, never one department for
+    two of them; Former Initiate and Joined rule each other out."""
+    pg, errs = await fresh(b, 390, 844, "dist/builder.html")
+    await aao_fill(pg, "T'Vel"); await pg.click('[data-act="fillNow"]'); await settle(200)
+    q = 'input[data-text="aao.tq"]'
+    await pg.fill(q, "Bold"); await pg.dispatch_event(q, "input"); await settle(150)
+    await pg.locator('#aTalList [data-atal="Bold (X)"]').check(); await settle(100)
+    await pg.select_option('[data-sel="aao.tch.bold"]', "command"); await settle(100)
+    await pg.click('[data-act="talAgain"][data-n="Bold (X)"]'); await settle(150)
+    check("Bold again: a second copy with its own department", await pg.locator('[data-sel="aao.tch.bold2"]').count() == 1)
+    check("Bold again: Command is taken", await pg.evaluate("$('[data-sel=\"aao.tch.bold2\"] option[value=\"command\"]').disabled"))
+    await pg.select_option('[data-sel="aao.tch.bold2"]', "science"); await settle(100)
+    await pg.fill(q, "Cautious"); await pg.dispatch_event(q, "input"); await settle(150)
+    await pg.locator('#aTalList [data-atal="Cautious (X)"]').check(); await settle(100)
+    dis = await pg.evaluate("[...document.querySelectorAll('[data-sel=\"aao.tch.cautious\"] option:disabled')].map(o => o.value).join()")
+    check("Cautious: not a department Bold has", dis == "command,science", dis)
+    await pg.select_option('[data-sel="aao.tch.cautious"]', "security"); await settle(100)
+    tal = await pg.evaluate("aaoSheet().talents")
+    check("the sheet: Bold (Command), Bold (Science), Cautious (Security)", all(t in tal for t in ["Bold (Command)", "Bold (Science)", "Cautious (Security)"]), tal)
+    await pg.evaluate("$('#aTalList [data-atal=\"Bold (X)\"]').click()"); await settle(150)
+    check("dropping Bold drops its copy", await pg.evaluate("d.aao.talents.join()") == "Cautious (X)", await pg.evaluate("d.aao.talents.join()"))
+    # mixed heritage (Core p. 99): a Vulcan with a Trill parent gets the Trill trait and counts as Trill for talents
+    await pg.select_option('[data-sel="aao.mix"]', await pg.evaluate("SPECIES.find(s => s.name === 'Trill').id")); await settle(200)
+    sh = await pg.evaluate("aaoSheet()")
+    check("mixed heritage: Vulcan first, the Trill trait too, heritage Trill", sh["species"] == "Vulcan" and "Trill" in sh["traits"] and sh["heritage"] == "Trill", [sh["species"], sh["traits"], sh.get("heritage")])
+    check("mixed heritage: the attributes stay Vulcan's", "take after the Vulcan side" in await pg.inner_text("#main"))
+    await pg.fill(q, "Joined"); await pg.dispatch_event(q, "input"); await settle(150)
+    check("mixed heritage: Joined is open to a part-Trill without the GM", await pg.evaluate("!$('#aTalList [data-atal=\"Joined\"]').closest('.tal').classList.contains('no')"))
+    await pg.evaluate("$('#aTalList [data-atal=\"Joined\"]').click()"); await settle(150)
+    await pg.fill(q, "Former"); await pg.dispatch_event(q, "input"); await settle(150)
+    if not await pg.evaluate("!!d.aao.tAll"): await pg.click('[data-act="talAll"]'); await settle(150)
+    check("Former Initiate: not with Joined", await pg.evaluate("$('#aTalList [data-atal=\"Former Initiate\"]').disabled") and "Not with Joined" in await pg.inner_text("#aTalList"))
+    # the Lifepath: the second species from the species step
+    lp = await pg.evaluate("""() => { d.species = {id: SPECIES.find(s => s.name === 'Vulcan').id, mix: SPECIES.find(s => s.name === 'Human').id}; const r = derive();
+      return [r.species.name, r.species2 && r.species2.name, r.traits.includes('Human'), sheetOut(r).heritage].join(); }""")
+    check("Lifepath mixed heritage: Vulcan, part Human, on the sheet", lp == "Vulcan,Human,true,Human", lp)
+    check("the official sheet has a Reputation box at 3", await pg.evaluate("SHEET.line.reputation.join()") == "488,163,88")
+    check("no page errors (again)", not errs, errs[:2])
 async def main():
     async with async_playwright() as p:
         b = await launch(p)
@@ -302,6 +341,7 @@ async def main():
         check("no page errors", not errs, errs[:2])
         await all_at_once(b)
         await redesign(b)
+        await again(b)
         await b.close()
 asyncio.run(main())
 print("BUILDER OK" if not fails else "BUILDER FAILED: " + ", ".join(fails)); sys.exit(1 if fails else 0)

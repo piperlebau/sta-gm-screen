@@ -36,10 +36,11 @@ function cleanSheet(x) {
       .map(n => wt.find(w => w.name === String(n)))
       .filter(Boolean);
   const extra = {};
-  ["pronouns", "role", "rank", "pastime"].forEach(k => {
-    if (k in x) extra[k] = str(x[k], 60);
+  // heritage: the other parent's species for a mixed-heritage character (Core p. 99)
+  ["pronouns", "role", "rank", "pastime", "heritage"].forEach(k => {
+    if (k in x && str(x[k], 60)) extra[k] = str(x[k], 60);
   });
-  if (Array.isArray(x.talents)) extra.special = talentSpecial(str(x.species, 60), x.talents, str(x.untapped, 12));
+  if (Array.isArray(x.talents)) extra.special = talentSpecial(str(x.species, 60), x.talents, str(x.untapped, 12), extra.heritage);
   // Creation in Play: what is still open, to be named during play (Core p. 143); departments only from 3, 2, 2 and 1
   if (x.open && typeof x.open === "object") {
     const pool = CIP.later.slice(),
@@ -47,7 +48,8 @@ function cleanSheet(x) {
         const i = pool.indexOf(n);
         return i >= 0 && pool.splice(i, 1);
       });
-    extra.open = {values: int(x.open.values, 0, 3, 0), focuses: int(x.open.focuses, 0, 12, 0), talents: int(x.open.talents, 0, 4, 0), depts};
+    // values: four open for an Expert (Core p. 138)
+    extra.open = {values: int(x.open.values, 0, 4, 0), focuses: int(x.open.focuses, 0, 12, 0), talents: int(x.open.talents, 0, 4, 0), depts};
   }
   return Object.assign(extra, {
     name: str(x.name, 60) || "Unnamed",
@@ -68,18 +70,19 @@ function cleanSheet(x) {
   });
 }
 // the species ability and each talent, with their text, so they show as chips on the character's card
-function talentSpecial(spName, names, untapped) {
+function talentSpecial(spName, names, untapped, sp2Name) {
   const sp = DATA.find(e => e.section === "species" && e.title === spName),
+    sp2 = sp2Name ? DATA.find(e => e.section === "species" && e.title === sp2Name) : null, // mixed heritage: its talents too
     out = [];
   if (sp && sp.ability && sp.ability.text) out.push({name: sp.ability.name || "Species ability", text: sp.ability.text});
   names.slice(0, 8).forEach(n => {
     n = String(n).slice(0, 60);
     const t = DATA.find(e => e.section === "talents" && (e.title === n || talChoiceKey(e.title) === talChoiceKey(n)));
     let text = t ? t.summary : "";
-    if (!t && sp) {
-      const l = (sp.details || []).find(s => s.startsWith("Talent, " + n + ":"));
+    [sp, sp2].forEach(s => {
+      const l = !t && !text && s ? (s.details || []).find(x => x.startsWith("Talent, " + n + ":")) : null;
       if (l) text = l.slice(("Talent, " + n + ": ").length);
-    }
+    });
     if (n === "Untapped Potential" && untapped) text = "Chosen attribute: " + cap(untapped) + ". " + text;
     out.push({name: n, text: text || "See the rulebook."});
   });

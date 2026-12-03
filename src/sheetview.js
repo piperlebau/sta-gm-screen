@@ -36,7 +36,7 @@ function sheetViewHtml(c, opt) {
     traits = L(c.traits).filter(t => t.toLowerCase() !== species.toLowerCase());
   const sub = [c.rank, c.role].filter(Boolean).join(", ");
   const facts = [
-    ["Species", species],
+    ["Species", species + (c.heritage ? ", part " + c.heritage + " (mixed heritage)" : "")],
     ["Pronouns", c.pronouns],
     ["Pastime", c.pastime]
   ].filter(f => f[1]);

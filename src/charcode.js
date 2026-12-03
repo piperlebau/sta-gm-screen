@@ -55,13 +55,14 @@ function checkCharacter(o) {
   if (nf !== fn) bad.push(nf + " focuses, not " + fn);
   if (nt !== 4) bad.push(nt + " talents, not 4");
   const nv = (o.values || []).length + (op.values || 0),
+    vn = /^expert$/i.test(String(o.role || "").trim()) ? 5 : 4, // the Expert role's extra value (Core p. 138)
     left = typeof cipOpenText === "function" ? cipOpenText(op) : "";
   return {
     ok: !bad.length,
     text: bad.length
       ? "Rules check: " + bad.join("; ") + "."
       : "Rules check passed: totals 56 and 16, within the limits" +
-        (left ? ". Open for play: " + left : ", " + fn + " focuses, 4 talents" + (nv < 4 ? ", " + nv + " of 4 values (the rest can be decided in play)" : "")) +
+        (left ? ". Open for play: " + left : ", " + fn + " focuses, 4 talents" + (nv < vn ? ", " + nv + " of " + vn + " values (the rest can be decided in play)" : "")) +
         "."
   };
 }

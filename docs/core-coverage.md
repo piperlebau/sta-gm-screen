@@ -22,11 +22,11 @@ Refreshed against CHANGELOG and docs/accuracy-phase2.md to -phase4.md. Numbers k
 **Open now, by build batch** (HANDOFF "Next tasks" item 3):
 - Batch 2 (roller and phone): DONE 2026-12-02 (9, 10, 15, and the reminders in 11 and 12).
 - Batch 3 (ship combat): DONE 2026-12-02 (all of 14).
-- Batch 4 (characters and builder): 7; 11's Supervisor; 21's mixed heritage and the Expert's value in Creation in Play.
+- Batch 4 (characters and builder): DONE 2026-12-02 (7, 11's Supervisor, 21's mixed heritage and the Expert's value).
 - Batch 6 (leftovers): 13, 17, 18.
 - Waiting until someone plays one (the owner, 2026-12-02): 12's other species abilities.
 - The owner's call, not planned: the rest of 19 to 23.
-- Also in the build plan, not from this check: Reputation in place of a department (p. 169, DONE in batch 2); Abundant Personnel's new supporting character (p. 196) and Reputation on the sheet artwork (batch 4); batch 5's player-side items.
+- Also in the build plan, not from this check: Reputation in place of a department (p. 169, DONE in batch 2); Abundant Personnel's new supporting character (p. 196) and Reputation on the sheet artwork (DONE in batch 4); batch 5's player-side items.
 
 ### Wrong today: small fixes
 1. DONE 2026-12-02 (Phase 3): Denobulan Breadth of Study's two extra focuses (p. 105; rules.js extraFocuses, read by the builder, Creation in Play and charcode.js).
@@ -35,7 +35,7 @@ Refreshed against CHANGELOG and docs/accuracy-phase2.md to -phase4.md. Numbers k
 4. DONE 2026-12-02 (Phase 2): Reserve Power comes back at each new scene (pp. 185 and 319).
 5. DONE 2026-12-02 (Phase 3): The Ushaan on defence re-rolls only the ticked dice (p. 151; attack.js).
 6. DONE 2026-12-02 (Phase 2): Save time is paid, 2 Momentum or 2 Threat (pp. 269 and 333; tracker.js).
-7. OPEN, batch 4. Builder talent limits. Each talent is taken once unless its text says otherwise (p. 148). Still wrong in the builder, which takes each talent once by name:
+7. DONE 2026-12-02 (batch 4). Builder talent limits. Each talent is taken once unless its text says otherwise (p. 148). Still wrong in the builder, which takes each talent once by name:
    - Bold and Cautious: once per department, not for a department the other covers (p. 149).
    - Augmented Ability: once per attribute (p. 155). Personal Effects: several times, a new item each (p. 150).
    - Former Initiate: not with Joined (p. 154). builder.js exclCheck only reads `excludes` on Sourcebook species talents.
@@ -49,7 +49,7 @@ Also fixed 2026-12-01: a Directive no longer unlocks the end-of-mission adjustme
 11. Talents with no effect:
     - DONE 2026-12-02 (Phase 3): Durability (Protection 2); Applied Force, Martial Artist, Mean Right Hook (the Unarmed Strike).
     - DONE 2026-12-02 (batch 2), as reminders with a free Keep the initiative button: Decisive Leadership and Quick to Action (pp. 157 and 162).
-    - OPEN, batch 4: Supervisor, +1 Crew Support each, doubled with Abundant Personnel (pp. 157 and 196). support.js crewSupport takes the ship's figure only; the GM adds it by hand.
+    - DONE 2026-12-02 (batch 4): Supervisor, +1 Crew Support each, doubled with Abundant Personnel (pp. 157 and 196). support.js crewSupport takes the ship's figure only; the GM adds it by hand.
 12. Species abilities:
     - DONE 2026-12-02: Brak'lul (a note beside Defeated and Dying), Mental Discipline and Kolinahr, Superior Metabolism (buttons on the card and the phone), Intense and Patient (roll reminders).
     - DONE 2026-12-02 (batch 2), as reminders: Romulan Paranoia (p. 110), Faith of the Heart (Human, p. 107).
@@ -67,7 +67,7 @@ Also fixed 2026-12-01: a Directive no longer unlocks the end-of-mission adjustme
 19. Zones, positions and a map (pp. 284 and 295): the owner's call ("not decided" list).
 20. GM challenges: gated challenges, breakthrough and setback effects, a hazard cost calculator, the environment's turn (pp. 327 to 333): the owner's call.
 21. Character creation:
-    - OPEN, batch 4: mixed heritage (p. 99); the Expert's extra value in Creation in Play (p. 138; the Lifepath has the field since Phase 3).
+    - DONE 2026-12-02 (batch 4): mixed heritage (p. 99); the Expert's extra value in Creation in Play (p. 138; the Lifepath has the field since Phase 3).
     - DONE 2026-12-02 (Phase 3): the Ship's Doctor's two focuses (p. 137).
     - The owner's call: supporting characters nobody plays (pp. 144 and 145); role benefits wired into the dialogs (pp. 135 to 139).
 22. Starships: the Captain's Yacht and Attack Fighter (p. 235), saucer separation, landing gear, grappler, silent running, the number of small craft in use: the owner's call.

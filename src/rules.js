@@ -123,6 +123,28 @@ const talentChoiceOf = n => {
     v = m ? m[1].trim() : "";
   return v && v !== "X" ? v : "";
 };
+// talents taken more than once (Core pp. 148 to 150 and 155): each talent once, unless its text says otherwise. Bold and
+// Cautious once per department, never both for one department; Augmented Ability once per attribute; Personal Effects
+// once per item. In the builder a further copy is "Name #2", "Name #3"; the sheet gets the plain name with its choice.
+const TAL_AGAIN = {bold: "bc", cautious: "bc", augmentedability: "aa", personaleffects: "pe"};
+const talBase = n => String(n || "").replace(/\s*#\d+$/, "");
+const talAgainOk = n => talChoiceKey(talBase(n)) in TAL_AGAIN;
+function talNextCopy(chosen, n) {
+  let i = 2;
+  while (list(chosen).includes(n + " #" + i)) i++;
+  return n + " #" + i;
+}
+// the choices other copies in its family have taken: a Bold and a Cautious can't share a department
+function talChoicesTaken(chosen, tch, n) {
+  const fam = TAL_AGAIN[talChoiceKey(talBase(n))];
+  if (!fam || fam === "pe") return [];
+  return list(chosen)
+    .filter(x => x !== n && TAL_AGAIN[talChoiceKey(talBase(x))] === fam)
+    .map(x => (tch || {})[talChoiceKey(x)])
+    .filter(Boolean);
+}
+// talents that rule each other out (p. 154): Former Initiate can't be taken with Joined. Ruling: nor Joined after it.
+const TAL_EXCLUDES = {"Former Initiate": "Joined", Joined: "Former Initiate"};
 // "Bold (X)" + "command" gives "Bold (Command)"; "Augmented Ability" + "control" gives "Augmented Ability (Control)"
 function talentWithChoice(name, v) {
   if (!v || !TALENT_CHOICE[talChoiceKey(name)]) return name;

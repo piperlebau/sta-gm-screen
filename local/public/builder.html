@@ -436,6 +436,28 @@ const talentChoiceOf = n => {
     v = m ? m[1].trim() : "";
   return v && v !== "X" ? v : "";
 };
+// talents taken more than once (Core pp. 148 to 150 and 155): each talent once, unless its text says otherwise. Bold and
+// Cautious once per department, never both for one department; Augmented Ability once per attribute; Personal Effects
+// once per item. In the builder a further copy is "Name #2", "Name #3"; the sheet gets the plain name with its choice.
+const TAL_AGAIN = {bold: "bc", cautious: "bc", augmentedability: "aa", personaleffects: "pe"};
+const talBase = n => String(n || "").replace(/\s*#\d+$/, "");
+const talAgainOk = n => talChoiceKey(talBase(n)) in TAL_AGAIN;
+function talNextCopy(chosen, n) {
+  let i = 2;
+  while (list(chosen).includes(n + " #" + i)) i++;
+  return n + " #" + i;
+}
+// the choices other copies in its family have taken: a Bold and a Cautious can't share a department
+function talChoicesTaken(chosen, tch, n) {
+  const fam = TAL_AGAIN[talChoiceKey(talBase(n))];
+  if (!fam || fam === "pe") return [];
+  return list(chosen)
+    .filter(x => x !== n && TAL_AGAIN[talChoiceKey(talBase(x))] === fam)
+    .map(x => (tch || {})[talChoiceKey(x)])
+    .filter(Boolean);
+}
+// talents that rule each other out (p. 154): Former Initiate can't be taken with Joined. Ruling: nor Joined after it.
+const TAL_EXCLUDES = {"Former Initiate": "Joined", Joined: "Former Initiate"};
 // "Bold (X)" + "command" gives "Bold (Command)"; "Augmented Ability" + "control" gives "Augmented Ability (Control)"
 function talentWithChoice(name, v) {
   if (!v || !TALENT_CHOICE[talChoiceKey(name)]) return name;
@@ -1358,6 +1380,14 @@ function makeLifepath(LP, SPECIES, TALENTS) {
         );
       r.traits.push(sp.trait || sp.name);
       if (!campSpeciesOk(camp, sp)) need("species", sp.name + " isn't in your GM's campaign. Choose another, or ask your GM.");
+      // mixed heritage (Core p. 99): the other parent's species adds its trait and counts for talent requirements; the
+      // attributes and the Species Ability are the primary species' alone
+      const sp2 = d.species.mix && d.species.mix !== sp.id ? spOf(d.species.mix) : null;
+      if (sp2) {
+        r.traits.push(sp2.trait || sp2.name);
+        r.species2 = sp2;
+        if (!campSpeciesOk(camp, sp2)) need("species", sp2.name + " isn't in your GM's campaign. Choose another, or ask your GM.");
+      }
     }
     const env = LP.environments.find(x => x.id === d.env.id);
     if (env && !campEnvOk(camp, env)) need("env", env.name + " isn't in your GM's campaign. Choose another environment, or ask your GM.");
@@ -1514,6 +1544,8 @@ function makeLifepath(LP, SPECIES, TALENTS) {
 // The draft: {name, pronouns, role, trait, attr: {control: 0..5 (index into the ratings)}, spPick: [attrs], split: "53" | "44",
 //   d1, d2, value, fill: bool, values: [3], focuses: [6], talents: [4], later: {dept: 3 | 2 | 1}}
 const CIP = {page: 142, attrs: [10, 10, 9, 9, 8, 7], splits: {53: [5, 3], 44: [4, 4]}, later: [3, 2, 2, 1], values: 3, focuses: 6, talents: 4};
+// the values still to name after the first: three, four for the Expert role, whose extra value is about their work (p. 138)
+const cipValues = c => CIP.values + ((c || {}).role === "expert" ? 1 : 0);
 // six focuses, plus any the species ability, the role or a talent grants (p. 143; extraFocuses in rules.js).
 // ctx.roles and ctx.talents are the builder's lists; without them only the species ability counts
 function cipFocuses(c, ctx, talents) {
@@ -1565,7 +1597,7 @@ function cipDerive(c, ctx) {
     left = CIP.later.slice();
   // the rest: left open for play, or filled in now
   if (c.fill) {
-    more.push(...(c.values || []).map(str).filter(Boolean).slice(0, CIP.values));
+    more.push(...(c.values || []).map(str).filter(Boolean).slice(0, cipValues(c)));
     values.push(...more);
     talents.push(...(c.talents || []).map(str).filter(Boolean).slice(0, CIP.talents));
     focuses.push(...(c.focuses || []).map(str).filter(Boolean).slice(0, cipFocuses(c, ctx, talents)));
@@ -1592,7 +1624,7 @@ function cipDerive(c, ctx) {
   if (D.some(k => dp[k] > dMax) || (!up && D.filter(k => dp[k] === dMax).length > 1))
     issues.push("Departments go over the limit: " + dMax + " at most" + (up ? " with Untapped Potential" : ", and only one at " + dMax) + ".");
   const open = {
-    values: CIP.values - more.length,
+    values: cipValues(c) - more.length,
     focuses: cipFocuses(c, ctx, talents) - focuses.length,
     talents: CIP.talents - talents.length,
     depts: left
@@ -1918,7 +1950,7 @@ const VIEWS = {
     const panel = sp
       ? html`<div class="sheet" id="spPanel"><b>${sp.name}<\/b> ${pg(sp.page, spBook(sp))}
         <p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}.<\/p>
-        ${sp.ability ? html`<p><b>${sp.ability.name}:<\/b> ${sp.ability.text}<\/p>` : ""}${sp.seen && sp.seen.length ? html`<p class="sub">On screen in: ${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""} (Memory Alpha)<\/p>` : ""}${
+        ${sp.ability ? html`<p><b>${sp.ability.name}:<\/b> ${sp.ability.text}<\/p>` : ""}${mixHtml("species.mix", sp, d.species.mix)}${sp.seen && sp.seen.length ? html`<p class="sub">On screen in: ${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""} (Memory Alpha)<\/p>` : ""}${
           b.choose
             ? html`<p><b>Choose ${raw(b.choose)}:<\/b><\/p><div class="row">${b.from.map(a =>
                 pick(
@@ -2230,7 +2262,7 @@ const VIEWS = {
         ${raw(MEANINGS)}`)}
       ${sec(3, "Species", sp && picks.length >= b.choose, html`<label for="aSp">Species<\/label><select id="aSp" data-sel="aao.species"><option value="">Choose<\/option>
         ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => s.era === era && (!(camp && camp.species) || spAllowed(s) || s.id === c.species)).map(s => html`<option value="${raw(s.id)}"${s.id === c.species ? " selected" : ""}>${s.name}<\/option>`)}<\/optgroup>`)}<\/select>
-        ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}<\/p>${sp.ability ? html`<p><b>${sp.ability.name}:<\/b> ${sp.ability.text}<\/p>` : ""}${
+        ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}<\/p>${mixHtml("aao.mix", sp, d.aao.mix)}${sp.ability ? html`<p><b>${sp.ability.name}:<\/b> ${sp.ability.text}<\/p>` : ""}${
           b.choose ? html`<p><b>Choose ${raw(b.choose)}:<\/b><\/p><div class="row">${b.from.map(a => pick("aao.spPick", a, picks.includes(a), cap(a), !picks.includes(a) && picks.length >= b.choose))}<\/div>` : ""
         }` : ""}`)}
       ${sec(4, "Two departments", CIP.splits[c.split] && c.d1 && c.d2, html`<div class="row">${pick("aao.split", "53", c.split === "53", "5 and 3")}${pick("aao.split", "44", c.split === "44", "4 and 4")}<\/div>
@@ -2280,9 +2312,10 @@ function reqCheck(t, r) {
   const q = String(t.requirement || "").trim();
   if (!q) return {ok: true};
   if (/supporting character only|only available during character creation|^novice|^veteran/i.test(q)) return {ok: false, why: q};
-  const sp = r.species ? r.species.name.toLowerCase() : "";
+  const sp = r.species ? r.species.name.toLowerCase() : "",
+    sp2 = r.species2 ? r.species2.name.toLowerCase() : ""; // mixed heritage counts as both (Core p. 99)
   const sm = q.match(/^([A-Za-z' -]+?)(?: female)?, or gamemaster's permission/i);
-  if (sm) return sm[1].toLowerCase() === sp && !/female/i.test(q) ? {ok: true} : {ok: false, gm: true, why: q};
+  if (sm) return (sm[1].toLowerCase() === sp || (!!sp2 && sm[1].toLowerCase() === sp2)) && !/female/i.test(q) ? {ok: true} : {ok: false, gm: true, why: q};
   const stat = s => {
     const m = s.trim().match(/^(\w+) (\d+)(\+?)$/);
     if (!m) return null;
@@ -2309,7 +2342,9 @@ function reqCheck(t, r) {
 }
 function talentPool(r) {
   const sp = r.species,
-    own = ((sp && sp.talents) || []).map(t => ({
+    sp2 = r.species2 || null, // mixed heritage: both species' talents (Core p. 99)
+    spTal = s => ((s && s.talents) || []).map(t => Object.assign({}, t, {sp: s})),
+    own = spTal(sp).concat(spTal(sp2)).map(({sp, ...t}) => ({
       id: "sp-" + t.name,
       name: t.name,
       text: t.text,
@@ -2322,30 +2357,48 @@ function talentPool(r) {
     }));
   const auto = new Set(r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name));
   return own.concat(
-    TALENTS.filter(t => (!auto.has(t.name) && !/^Species \(/.test(t.category)) || (sp && t.category === "Species (" + sp.name + ")")).map(
+    TALENTS.filter(
+      t => (!auto.has(t.name) && !/^Species \(/.test(t.category)) || (sp && t.category === "Species (" + sp.name + ")") || (sp2 && t.category === "Species (" + sp2.name + ")")
+    ).map(
       t => Object.assign({}, t, {book: t.book || "core"})
     )
   );
 }
 // the choice a talent needs once taken (rules.js TALENT_CHOICE): a department, attribute, attack type or focus
 function talChoiceHtml(scope, n, focuses) {
-  const k = talChoiceKey(n),
-    T = TALENT_CHOICE[k];
+  const k = talChoiceKey(n), // a copy ("Bold (X) #2") keeps its own choice
+    T = TALENT_CHOICE[talChoiceKey(talBase(n))];
   if (!T) return "";
-  const v = ((d[scope] || {}).tch || {})[k] || "",
+  const tch = (d[scope] || {}).tch || {},
+    v = tch[k] || "",
     id = scope + ".tch." + k,
+    taken = talChoicesTaken((d[scope] || {}).talents, tch, n), // Bold and Cautious never share a department (Core p. 149)
     opts = T.what === "dept" ? DEPT : T.what === "attr" ? ATTR : Array.isArray(T.what) ? T.what : null;
-  return html`<div class="talCh"><label for="s-${id}">${T.label} for ${n.replace(/\s*\(X\)$/, "")}<\/label>${
+  return html`<div class="talCh"><label for="s-${id}">${T.label} for ${talBase(n).replace(/\s*\(X\)$/, "")}<\/label>${
     opts
-      ? html`<select id="s-${id}" data-sel="${id}"><option value="">Choose<\/option>${opts.map(o => html`<option value="${o}"${o === v ? " selected" : ""}>${cap(o)}<\/option>`)}<\/select>`
+      ? html`<select id="s-${id}" data-sel="${id}"><option value="">Choose<\/option>${opts.map(
+          o => html`<option value="${o}"${o === v ? " selected" : ""}${o !== v && taken.includes(o) ? " disabled" : ""}>${cap(o)}${o !== v && taken.includes(o) ? " (taken)" : ""}<\/option>`
+        )}<\/select>`
       : html`<input id="s-${id}" type="text" data-text="${id}" value="${v}" list="dl-${k}" maxlength="60" placeholder="One of your focuses"><datalist id="dl-${k}">${list(focuses).map(f => html`<option>${f}<\/option>`)}<\/datalist>`
   }<\/div>`;
 }
-const talNamed = (scope, n) => talentWithChoice(n, ((d[scope] || {}).tch || {})[talChoiceKey(n)]);
+const talNamed = (scope, n) => talentWithChoice(talBase(n), ((d[scope] || {}).tch || {})[talChoiceKey(n)]);
 const exclCheck = (t, chosen) => (t.excludes && chosen.includes(t.excludes) ? {ok: false, excl: t.excludes} : {ok: true});
+// a talent's check: a Sourcebook species talent's own exclusion, or the requirement plus Former Initiate and Joined (p. 154)
+const talCheck = (t, chosen, r) =>
+  t.mine ? exclCheck(t, chosen) : TAL_EXCLUDES[t.name] && chosen.includes(TAL_EXCLUDES[t.name]) ? {ok: false, excl: TAL_EXCLUDES[t.name]} : reqCheck(t, r);
+// a talent that may be taken again (rules.js TAL_AGAIN): its further copies, each with its own choice, and a button for one more
+function talCopies(scope, t, chosen, need, focuses) {
+  if (!chosen.includes(t.name) || !talAgainOk(t.name)) return "";
+  const copies = chosen.filter(n => n !== t.name && talBase(n) === t.name),
+    attr = scope === "fin" ? "data-tal" : "data-atal";
+  return html`${copies.map(
+    n => html`<div class="tal"><label><input type="checkbox" ${raw(attr)}="${n}" checked><span><b>${t.name}<\/b>, again<\/span><\/label>${raw(talChoiceHtml(scope, n, focuses))}<\/div>`
+  )}${chosen.length < need ? html`<p><button type="button" class="btn" data-act="talAgain" data-scope="${scope}" data-n="${t.name}">Take ${talBase(t.name).replace(/\s*\(X\)$/, "")} again<\/button><\/p>` : ""}`;
+}
 function talentList(r) {
   const chosen = d.fin.talents || [],
-    pool = talentPool(r).map(t => Object.assign(t, {chk: t.mine ? exclCheck(t, chosen) : reqCheck(t, r)}));
+    pool = talentPool(r).map(t => Object.assign(t, {chk: talCheck(t, chosen, r)}));
   pool.sort(
     (a, b) =>
       chosen.includes(b.name) - chosen.includes(a.name) ||
@@ -2360,7 +2413,7 @@ function talentList(r) {
       .slice(0, 80)
       .map(t => {
         const on = chosen.includes(t.name);
-        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= r.talentNeed || t.chk.excl) ? " disabled" : ""}><span><b>${t.name}<\/b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}<\/span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}<\/span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}<\/span>`}<\/span><\/label>${on ? raw(talChoiceHtml("fin", t.name, r.focuses)) : ""}<\/div>`;
+        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= r.talentNeed || t.chk.excl) ? " disabled" : ""}><span><b>${t.name}<\/b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}<\/span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}<\/span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}<\/span>`}<\/span><\/label>${on ? raw(talChoiceHtml("fin", t.name, r.focuses)) : ""}<\/div>${talCopies("fin", t, chosen, r.talentNeed, r.focuses)}`;
       })}<\/div>`;
 }
 function sheetOut(r) {
@@ -2386,6 +2439,7 @@ function sheetOut(r) {
     name: String(d.fin.name || "").trim(),
     pronouns: d.fin.pronouns || "",
     species: sp ? sp.name : "",
+    heritage: r.species2 ? r.species2.name : "", // mixed heritage (Core p. 99)
     attributes: r.at,
     departments: r.dp,
     stressMax: r.stress,
@@ -2414,6 +2468,19 @@ function sheetOut(r) {
 }
 // ---- All at once (Creation in Play): the rules are in inplay.js
 const aaoSp = () => spOf(d.aao.species);
+// mixed heritage (Core p. 99): the other parent's species, picked beside the primary one
+const aaoSp2 = () => (d.aao.mix && d.aao.mix !== d.aao.species ? spOf(d.aao.mix) || null : null);
+function mixHtml(path, sp, v) {
+  const id = "s-" + path.replace(".", "-"),
+    other = v && v !== sp.id ? spOf(v) : null;
+  return html`<label for="${id}">Mixed heritage: the other parent's species<\/label><select id="${id}" data-sel="${path}"><option value="">None<\/option>${SPECIES.filter(
+    s => s.id !== sp.id && (spAllowed(s) || s.id === v)
+  ).map(s => html`<option value="${s.id}"${s.id === v ? " selected" : ""}>${s.name}<\/option>`)}<\/select>${
+    other
+      ? html`<p class="sub">You take after the ${sp.name} side: its attributes and ${sp.ability ? sp.ability.name : "Species Ability"}. You get the ${other.name} trait too, and count as ${other.name} for talents. ${pg(99)}<\/p>`
+      : ""
+  }`;
+}
 // the rating waiting to be placed: the one tapped, or else the next one not yet used (so tapping attributes in order just works)
 function aaoSel() {
   const c = d.aao;
@@ -2440,7 +2507,8 @@ function aaoSheet() {
     departments: r.dp,
     focuses: r.focuses,
     values: r.values,
-    traits: [sp && (sp.trait || sp.name), String(c.trait || "").trim()].filter(Boolean),
+    traits: [sp && (sp.trait || sp.name), aaoSp2() && (aaoSp2().trait || aaoSp2().name), String(c.trait || "").trim()].filter(Boolean),
+    heritage: aaoSp2() ? aaoSp2().name : "",
     talents: r.talents.map(n => talNamed("aao", n)),
     role: role ? role.name : "",
     rank: "",
@@ -2456,7 +2524,10 @@ function aaoSheet() {
 function aaoFill(r) {
   const c = d.aao,
     left = r.open.depts;
-  return html`<h4>Three more values<\/h4><p class="sub">Your first is above. ${pg(132)}<\/p>${[0, 1, 2].map(i => txt("aao.values." + i, "Value " + (i + 2), (c.values || [])[i], ""))}
+  const nv = cipValues(c); // the Expert role has one more (Core p. 138)
+  return html`<h4>${nv === 4 ? "Four more values" : "Three more values"}<\/h4><p class="sub">Your first is above.${nv === 4 ? " As an Expert, one of them is about what your work means to you." : ""} ${pg(nv === 4 ? 138 : 132)}<\/p>${Array.from({length: nv}, (_, i) =>
+    txt("aao.values." + i, "Value " + (i + 2) + (nv === 4 && i === 3 ? ", the Expert's" : ""), (c.values || [])[i], "")
+  )}
     <h4>${r.nFocus > 6 ? html`${raw(r.nFocus)} focuses` : "Six focuses"}<\/h4>${r.nFocus > 6 ? html`<p class="sub">Six, plus ${raw(r.nFocus - 6)} from your species, role or talents. ${pg(143)}<\/p>` : ""}${Array.from({length: r.nFocus}, (_, i) => txt("aao.focuses." + i, "Focus " + (i + 1), (c.focuses || [])[i], ""))}
     <h4>The other departments<\/h4><p class="sub">${left.length ? "Still to give: " + left.join(", ") + "." : "All given."} Each of 3, 2, 2 and 1 goes to one department.<\/p>
     <div class="later">${r.rest.map(k => {
@@ -2467,9 +2538,9 @@ function aaoFill(r) {
 }
 function aaoTalents(r) {
   const chosen = d.aao.talents || [],
-    rr = {species: aaoSp(), at: r.at, dp: r.dp, talentsAuto: []},
+    rr = {species: aaoSp(), species2: aaoSp2(), at: r.at, dp: r.dp, talentsAuto: []},
     q = (d.aao.tq || "").toLowerCase(),
-    pool = talentPool(rr).map(t => Object.assign(t, {chk: t.mine ? exclCheck(t, chosen) : reqCheck(t, rr)}));
+    pool = talentPool(rr).map(t => Object.assign(t, {chk: talCheck(t, chosen, rr)}));
   pool.sort((a, b) => chosen.includes(b.name) - chosen.includes(a.name) || b.chk.ok - a.chk.ok || a.name.localeCompare(b.name));
   return html`<label for="t-aao.tq">Find a talent<\/label><input type="text" id="t-aao.tq" data-text="aao.tq" value="${d.aao.tq || ""}" placeholder="Name or department">
     ${(() => {
@@ -2481,7 +2552,7 @@ function aaoTalents(r) {
       .slice(0, 60)
       .map(t => {
         const on = chosen.includes(t.name);
-        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-atal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= CIP.talents || t.chk.excl) ? " disabled" : ""}><span><b>${t.name}<\/b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}<\/span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}<\/span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : "You don't meet this yet"}<\/span>`}<\/span><\/label>${on ? raw(talChoiceHtml("aao", t.name, r.focuses)) : ""}<\/div>`;
+        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-atal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= CIP.talents || t.chk.excl) ? " disabled" : ""}><span><b>${t.name}<\/b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}<\/span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}<\/span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : "You don't meet this yet"}<\/span>`}<\/span><\/label>${on ? raw(talChoiceHtml("aao", t.name, r.focuses)) : ""}<\/div>${talCopies("aao", t, chosen, CIP.talents, r.focuses)}`;
       })}<\/div>`;
 }
 function aaoEnd() {
@@ -2747,6 +2818,13 @@ document.addEventListener("click", ev => {
       return;
     }
     if (a === "sheet") return officialSheet();
+    // one more copy of a talent that may be taken again (Core pp. 148 to 155)
+    if (a === "talAgain") {
+      const sc = t.dataset.scope === "aao" ? d.aao : d.fin,
+        l = sc.talents || [];
+      sc.talents = l.concat(talNextCopy(l, t.dataset.n));
+      return render();
+    }
     if (a === "talAll") {
       d.aao.tAll = !d.aao.tAll;
       return render();
@@ -2915,7 +2993,7 @@ document.addEventListener("change", ev => {
   if (t.dataset.atal) {
     const l = d.aao.talents || [],
       n = t.dataset.atal;
-    d.aao.talents = t.checked ? l.concat(n).slice(0, CIP.talents) : l.filter(x => x !== n);
+    d.aao.talents = t.checked ? l.concat(n).slice(0, CIP.talents) : l.filter(x => x !== n && !(talBase(n) === n && talBase(x) === n)); // with its copies
     render();
     const b = $('[data-atal="' + CSS.escape(n) + '"]');
     if (b) b.focus();
@@ -2924,7 +3002,7 @@ document.addEventListener("change", ev => {
   if (t.dataset.tal) {
     const l = (d.fin.talents = d.fin.talents || []),
       n = t.dataset.tal;
-    d.fin.talents = t.checked ? l.concat(n) : l.filter(x => x !== n);
+    d.fin.talents = t.checked ? l.concat(n) : l.filter(x => x !== n && !(talBase(n) === n && talBase(x) === n)); // with its copies
     render();
   }
   if (t.dataset.text === "fin.age") return render();
@@ -2955,7 +3033,8 @@ if (/^https?:$/.test(location.protocol))
 // ---- print on the official sheet, drawn from the player's own Core Rulebook PDF (printed p. 371). Only box positions live here, in PDF points.
 const SHEET = {
   printed: 371,
-  line: {name: [209, 99, 268], pronouns: [488, 99, 88], rank: [209, 131, 259], role: [209, 163, 266], species: [209, 195, 367]},
+  // reputation: the box beside Character Role, under Pronouns (found from the sheet's own labels, 2026-12-02)
+  line: {name: [209, 99, 268], pronouns: [488, 99, 88], rank: [209, 131, 259], role: [209, 163, 266], reputation: [488, 163, 88], species: [209, 195, 367]},
   block: {
     env: [209, 228, 178, 3],
     upb: [398.6, 228, 178, 3],
@@ -3032,7 +3111,7 @@ function sheetLines(r) {
       .map(x => ({name: x.name + (x.id === "untapped-potential" && d.exp.untapped ? " (" + cap(d.exp.untapped) + ")" : ""), text: x.text}))
       .concat(
         (d.fin.talents || []).map(n => {
-          const x = pool.find(p => p.name === n) || {};
+          const x = pool.find(p => p.name === talBase(n)) || {};
           return {name: talNamed("fin", n), text: x.text || ""};
         })
       );
@@ -3050,6 +3129,7 @@ function sheetLines(r) {
       pronouns: ch.pronouns,
       rank: ch.rank,
       role: ch.role,
+      reputation: "3", // every new main character starts at 3 (Core p. 169)
       species: [sp && sp.name]
         .concat(ch.traits.filter(x => !sp || x !== (sp.trait || sp.name)))
         .filter(Boolean)
@@ -3256,7 +3336,7 @@ function recordHtml(r) {
     <\/head><body><div class="wrap"><div class="top"><div><div class="sub">Star Trek Adventures 2e: character record<\/div><h1>${ch.name}<\/h1>
     <\/div><div class="sub" style="text-align:right">${[ch.pronouns, ch.species].filter(Boolean).join(", ")}<\/div><\/div>
     <div class="grid g4">${L("Rank", ch.rank)}${L("Pronouns", ch.pronouns)}${L("Role", ch.role)}${L("Assignment", "")}<\/div>
-    <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">${L("Species and traits", S.line.species)}${L("Reputation", "3")}
+    <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:8px">${L("Species and traits", S.line.species)}${L("Reputation", S.line.reputation)}
     <\/div><div class="grid g2 sec"><div><h2 class="a">Attributes<\/h2><div class="grid g3">${A.map(k => stat(k, r.at[k], ""))}<\/div><\/div>
     <div><h2 class="s">Departments<\/h2><div class="grid g3">${D.map(k => stat(k, r.dp[k], ""))}<\/div><\/div><\/div><div class="grid g2 sec">
     <div class="f"><span>Stress (maximum ${raw(r.stress)})<\/span><div class="track">${raw(box(r.stress))}<\/div><\/div><div class="grid g2">

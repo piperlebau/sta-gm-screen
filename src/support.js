@@ -34,6 +34,18 @@ function crewSupport() {
   if (!state.crewSupport.limit && sh) state.crewSupport.limit = sh.crewSupport;
   return state.crewSupport;
 }
+// the crew's ship whose Crew Support counts (develop.js crewShip is the crew's ship for development)
+const csShip = () => state.chars.find(x => isShip(x) && x.side !== "gm" && x.crewSupport) || null;
+// Supervisor (Core p. 157): +1 Crew Support for each main character with it, twice that aboard a ship with Abundant
+// Personnel (p. 196). Added on top of the limit, which the GM can still change.
+function supervisorBonus() {
+  const by = state.chars.filter(x => x.kind === "pc" && hasTalent(x, "Supervisor")),
+    sh = csShip();
+  return {n: by.length * (sh && hasTalent(sh, "Abundant Personnel") ? 2 : 1), by: by.map(x => x.name)};
+}
+const csLimit = () => (crewSupport().limit ? crewSupport().limit + supervisorBonus().n : 0);
+// Abundant Personnel (p. 196): a new supporting character may take 1 more Crew Support for an improvement at once
+const abundant = () => !!csShip() && hasTalent(csShip(), "Abundant Personnel");
 // Crew Support for one department's supporting characters only: Dedicated Personnel, an Advanced Medical Ward (Core pp. 219
 // and 220; the ship's crewFor from the ship builder, rules.js). It is used before the ship's general Crew Support.
 const csDeptPools = () => (state.chars.find(x => isShip(x) && x.side !== "gm" && x.crewFor && Object.keys(x.crewFor).length) || {}).crewFor || {};
@@ -50,7 +62,7 @@ function csSpend(dept, cost) {
 }
 const csLogText = (dept, own) => {
   const cs = crewSupport();
-  return "Crew Support " + cs.used + (cs.limit ? " of " + cs.limit : "") + (own ? ", and " + own + " from the " + cap(dept) + "-only Crew Support" : "") + ".";
+  return "Crew Support " + cs.used + (cs.limit ? " of " + csLimit() : "") + (own ? ", and " + own + " from the " + cap(dept) + "-only Crew Support" : "") + ".";
 };
 function csLine(cost, dept) {
   const cs = crewSupport(),
@@ -58,9 +70,11 @@ function csLine(cost, dept) {
     own = dept ? Math.min(cost || 0, csDeptLeft(dept)) : 0,
     rest = (cost || 0) - own;
   return html`<div class="srow" style="margin:8px 0"><span class="sub">Crew Support this adventure: <b>${cs.used}</b> used of</span>
-    <input id="csLim" type="number" inputmode="numeric" min="0" max="20" value="${cs.limit}" style="width:64px" aria-label="Crew Support limit">
+    <input id="csLim" type="number" inputmode="numeric" min="0" max="20" value="${cs.limit}" style="width:64px" aria-label="Crew Support limit">${
+      cs.limit && supervisorBonus().n ? html`<span class="sub">+ ${supervisorBonus().n} (Supervisor: ${supervisorBonus().by.join(", ")})</span>` : ""
+    }
     <button type="button" class="btn" data-sw="csReset">New adventure</button>
-    ${rest && cs.limit && cs.used + rest > cs.limit ? html`<span class="alert">This would go over the limit.</span>` : ""}</div>
+    ${rest && cs.limit && cs.used + rest > csLimit() ? html`<span class="alert">This would go over the limit.</span>` : ""}</div>
     ${Object.keys(pools).map(k => html`<p class="sub">${cap(k)} supporting characters only: ${cs.deptUsed[k] || 0} used of ${pools[k]}${own && k === dept ? html`. This one uses ${own} of it.` : "."}</p>`)}
     <p class="hint">The ship's Crew Support caps how many supporting characters can be brought into one adventure (a supervisory one counts as 2). Core pp. 146 to 147.</p>`;
 }
@@ -179,7 +193,8 @@ function supDraw() {
       ${dlg.sw.sup ? html`<label for="swVal">Value (a supervisory character starts with one)</label><input id="swVal" type="text" maxlength="160" value="${dlg.sw.value}">` : html`<p class="sub">No values yet. They gain one each time you bring them back and choose a value; their first value gives them Stress.</p>`}
       <label for="swNotes">Notes</label><textarea id="swNotes" rows="2">${dlg.sw.notes}</textarea>
       <p class="sub">Standard issue equipment for their job. Attributes: ${ATTR.map(a => cap(a) + " " + S.at[a]).join(", ")}. Departments: ${DEPT.map(x => cap(x) + " " + S.dp[x]).join(", ")}.</p>
-      ${csLine(R.cost, dlg.sw.dept)}`;
+      ${abundant() ? html`<label class="chk"><input id="swAP" type="checkbox"${dlg.sw.ap ? " checked" : ""}> Abundant Personnel: 1 more Crew Support for an improvement now</label>` : ""}
+      ${csLine(R.cost + (dlg.sw.ap && abundant() ? 1 : 0), dlg.sw.dept)}`;
   const probs = (st === 1 && !dlg.sw.dept ? ["Choose a department."] : [])
     .concat(st === 2 ? S.bad.filter(x => !/department/i.test(x)).concat(dlg.sw.species ? [] : ["Choose a species."]) : [])
     .concat(st === 3 ? S.bad.filter(x => /department/i.test(x)) : [])
@@ -231,6 +246,7 @@ $("#dlgBody").addEventListener("change", ev => {
     dlg.sw.species = t.value;
     dlg.sw.pick = [];
   } else if (t.id === "swRank") dlg.sw.rank = t.value;
+  else if (t.id === "swAP") dlg.sw.ap = t.checked;
   else if (t.dataset.swa) {
     (t.dataset.swa === "at" ? dlg.sw.at : dlg.sw.dp)[t.dataset.k] = t.value ? +t.value : "";
   } else return;
@@ -299,14 +315,16 @@ onDlg(["sw", "swt", "swp"], b => {
     };
     c.stressMax = supStress(c);
     state.chars.push(c);
-    const own = csSpend(c.dept, S.R.cost);
-    addLog(c.name + " joins as a " + (dlg.sw.sup ? "supervisory " : "") + "supporting character. " + csLogText(c.dept, own), c.sceneId);
+    const ap = !!dlg.sw.ap && abundant(),
+      own = csSpend(c.dept, S.R.cost + (ap ? 1 : 0));
+    addLog(c.name + " joins as a " + (dlg.sw.sup ? "supervisory " : "") + "supporting character" + (ap ? ", with an improvement now (Abundant Personnel)" : "") + ". " + csLogText(c.dept, own), c.sceneId);
     dlg.sw = null;
     dlg.swOn = false;
     save();
     renderRoster();
     renderScene();
     closeDlg();
+    if (ap) backDlg(c, true); // the improvement, paid for already
   }
 });
 // supporting characters (Core p. 278): Stress as a main character's with two or more values (or supervisory), half with one.
@@ -329,17 +347,19 @@ const backTalents = c => {
     x => x.section === "talents" && x.group !== "Experience" && !hasTalent(c, x.title) && (!/^Species/.test(x.group) || (!!sp && String(x.cost || "").toLowerCase().startsWith(sp + ",")))
   );
 };
-function backDlg(c) {
+// ap: Abundant Personnel's improvement for a supporting character just introduced (Core p. 196), already paid for
+function backDlg(c, ap) {
   const im = (c.improved = c.improved || {}),
     n = k => im[k] || 0,
     can = k => n(k) < IMP[k];
   const done = Object.keys(IMP).every(k => !can(k));
+  dlg.bkAP = !!ap;
   openDlg(
-    "Bring back " + c.name,
-    html`<p>Each time a supporting character returns in a new adventure, pick one improvement. Core p. 146.</p>
-      ${csLine(backCost(c), supDept(c))}${backCost(c) ? "" : html`<p class="sub">Constant Presence: no Crew Support needed, and they gain 1 Determination the first time they are used this adventure (Core p. 149).</p>`}${done ? html`<p class="alert">${c.name} has every improvement already. They can still be brought back.</p>` : html`<label for="bkWhat">Improvement</label><select id="bkWhat">${can("value") ? html`<option value="value">A value (${raw(n("value"))} of 4)</option>` : ""}${can("focus") ? html`<option value="focus">A focus (${raw(n("focus"))} of 3)</option>` : ""}${can("talent") ? html`<option value="talent">A talent (${raw(n("talent"))} of 4)</option>` : ""}${can("attr") ? html`<option value="attr">+1 to an attribute (once)</option>` : ""}${can("dept") ? html`<option value="dept">+1 to a department (once)</option>` : ""}</select><div id="bkIn"></div>`}
+    ap ? "Improve " + c.name : "Bring back " + c.name,
+    html`${ap ? html`<p>Abundant Personnel: the extra Crew Support is paid. Pick one improvement. Core p. 196.</p>` : html`<p>Each time a supporting character returns in a new adventure, pick one improvement. Core p. 146.</p>`}
+      ${ap ? "" : csLine(backCost(c), supDept(c))}${ap || backCost(c) ? "" : html`<p class="sub">Constant Presence: no Crew Support needed, and they gain 1 Determination the first time they are used this adventure (Core p. 149).</p>`}${done ? html`<p class="alert">${c.name} has every improvement already. They can still be brought back.</p>` : html`<label for="bkWhat">Improvement</label><select id="bkWhat">${can("value") ? html`<option value="value">A value (${raw(n("value"))} of 4)</option>` : ""}${can("focus") ? html`<option value="focus">A focus (${raw(n("focus"))} of 3)</option>` : ""}${can("talent") ? html`<option value="talent">A talent (${raw(n("talent"))} of 4)</option>` : ""}${can("attr") ? html`<option value="attr">+1 to an attribute (once)</option>` : ""}${can("dept") ? html`<option value="dept">+1 to a department (once)</option>` : ""}</select><div id="bkIn"></div>`}
       <p id="bkMsg" class="sub" aria-live="polite"></p><div class="trkBtns">
-      <button type="button" class="btn pri" data-back="go">Bring them in</button></div>`,
+      <button type="button" class="btn pri" data-back="go">${ap ? "Improve them" : "Bring them in"}</button></div>`,
     null,
     null,
     () => {
@@ -392,6 +412,13 @@ onDlg("back", () => {
   if (w) im[w] = (im[w] || 0) + 1;
   c.stressMax = supStress(c);
   c.stress = Math.min(c.stress, c.stressMax);
+  if (dlg.bkAP) {
+    addLog(c.name + (what ? " gets a new " + what : " gets no improvement") + " (Abundant Personnel, Core p. 196).", c.sceneId);
+    dlg.bkAP = false;
+    save();
+    renderRoster();
+    return closeDlg();
+  }
   c.sceneId = cur().id;
   c.defeated = false;
   const cost = backCost(c),

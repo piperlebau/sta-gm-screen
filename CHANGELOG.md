@@ -3,6 +3,17 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 Batch 4: characters and builder (Claude Opus 5.5)
+- Read in the book first: Core pp. 99, 138, 148 to 157, 169, 196, and the sheet page (printed p. 371).
+- Builder talent limits (core-coverage item 7, pp. 148 to 155), in the Lifepath and All at once: a chosen Bold, Cautious, Augmented Ability or Personal Effects has "Take it again"; each copy ("Bold (X) #2" in the draft) picks its own department or attribute, and choices another copy in the family has (Bold and Cautious together) are disabled, marked "taken". The sheet gets "Bold (Command)", "Bold (Science)". Dropping a talent drops its copies. Former Initiate and Joined rule each other out (rules.js TAL_EXCLUDES); the book says only that Former Initiate can't follow Joined, so Joined after Former Initiate is a ruling.
+- Supervisor (p. 157): +1 Crew Support per main character with it, +2 aboard a ship with Abundant Personnel (p. 196); added on top of the limit the GM can edit, and shown beside it ("+ 2 (Supervisor: Worf)"). support.js supervisorBonus, csLimit.
+- Abundant Personnel (p. 196): the new supporting character's last step has "1 more Crew Support for an improvement now"; the improvement picker (backDlg in its Abundant Personnel mode) opens once they're added, nothing more to pay.
+- Mixed heritage (p. 99): "the other parent's species" in the Lifepath's species step and All at once. The primary species gives the attributes and the Species Ability; both traits go on the sheet, and both species' talents (Core and Sourcebook) count for requirements. The sheet carries heritage; the GM's sheet view says "Vulcan, part Human (mixed heritage)".
+- The Expert role (p. 138) in Creation in Play: four values left to name instead of three (inplay.js cipValues); the character code check counts five for an Expert.
+- Reputation on the official sheet: the box beside Character Role, found from the sheet's own labels in the Core PDF (x 488, y 163, as Pronouns above it); a new character prints 3 (p. 169). Checked by drawing the sheet from the PDF.
+- Tests: rules_test (talent copies, exclusions, the Expert); builder_test part again; gm_test part crew4. No test was changed.
+- Caught by the full suite: a comment swallowed the rest of a line in sheetfrom.js, and the GM page wouldn't load ("Unexpected end of input"). The build doesn't check syntax; `for f in src/*.js; do node --check $f; done` finds the file in a second.
+
 ## 2026-12-02 Batch 3: ship combat (Claude Opus 5.5)
 - Read in the book first: Core pp. 185, 220 to 225, 303, 305, 308, 309, 311 (whole passages, whole-book search).
 - Shield marks (pp. 185, 308, 309): the ship card's shield track has two lines where "below half" and "below a quarter" begin (rules.js shieldMarks). Book note for the owner: the breakthrough points (half and three-quarters along the track, rounded up) and the damage rule ("below half") fall one apart for an even maximum; the app keeps to the damage rule, as before.
