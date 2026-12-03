@@ -2,12 +2,13 @@
 // fastRecover); the hit dialog's part is in roster.js (hitGate, applyHit).
 
 // Menacing X (p. 352): X Threat as the NPC enters a scene, ally or adversary. save() calls this: an NPC in the active scene
-// that hasn't been counted there (c.met, the scene it last entered) has just entered. normalize() marks old saves as met.
+// that hasn't been counted there (c.met, the scene it last entered) has just entered. A hidden NPC hasn't entered yet: it
+// counts when it is revealed (the owner's ruling, 2026-12-03). normalize() marks old saves as met.
 function npcArrivals() {
   const sc = cur();
   if (!sc) return;
   state.chars.forEach(c => {
-    if (isCrew(c) || isShip(c) || c.sceneId !== sc.id || c.met === sc.id) return;
+    if (isCrew(c) || isShip(c) || c.hidden || c.sceneId !== sc.id || c.met === sc.id) return;
     c.met = sc.id;
     const m = npcRules(c).menacing;
     if (!m || c.defeated) return;

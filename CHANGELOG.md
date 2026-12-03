@@ -3,6 +3,10 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-03 Menacing waits until the NPC is revealed (Claude Opus 5.5)
+- The owner's ruling (Core p. 352): a hidden NPC hasn't entered the scene yet, so Menacing adds its Threat when the GM reveals it in the active scene, not when it is placed. npcrules.js npcArrivals skips hidden NPCs; c.met is set on reveal, so hiding and revealing again in the same scene doesn't count twice.
+- Tests: gm_test leftovers, three checks added (hidden adds nothing, revealed adds 2, hide and reveal again adds nothing). No test was changed.
+
 ## 2026-12-03 Forcefield ruling settled (Claude Opus 5.5)
 - The owner chose reading A for the personal forcefield (Core pp. 245 and 292): sacrificing it replaces avoiding, a Deadly Injury lands as Stun, no Stress or Threat is spent, and the field burns out. This is what batch 6 built; HANDOFF's Rulings now say settled. No code change.
 

@@ -1709,6 +1709,11 @@ async def leftovers(b):
     await pg.evaluate(NPC, ["Crystalline Entity", "ce"])
     check("Menacing 2 adds 2 Threat as it enters", await pg.evaluate("state.threat") == 7 and "Menacing 2" in await pg.evaluate("state.log.map(x => x.text).join('|')"))
     await pg.evaluate("save()"); check("Menacing: only once per entry", await pg.evaluate("state.threat") == 7)
+    await pg.evaluate("(() => { const e = Object.values(byId).find(x => x.npc && x.title === 'Crystalline Entity'); const c = fromNpc(e.npc, 'Crystalline Entity'); c.id = 'ce2'; c.hidden = true; state.chars.push(c); save(); renderRoster(); })()")
+    check("Menacing: a hidden NPC adds nothing yet", await pg.evaluate("state.threat") == 7)
+    await pg.evaluate("veilToggle(charById('ce2'))"); check("Menacing: revealed, it adds its Threat", await pg.evaluate("state.threat") == 9)
+    await pg.evaluate("veilToggle(charById('ce2')); veilToggle(charById('ce2'))"); check("Menacing: hidden and revealed again, not twice", await pg.evaluate("state.threat") == 9)
+    await pg.evaluate("state.threat = 7; save(); pools()")
     # Massive: three Injuries
     await pg.evaluate(NPC, ["Berengarian Dragon", "bd"])
     for i in range(2):
