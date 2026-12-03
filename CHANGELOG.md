@@ -3,6 +3,9 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 The build plan (Claude Opus 5.5)
+- The owner's decisions and the batch order are in HANDOFF "Next tasks" item 3: reminders (not automation) for the Threat and initiative talents; build Abundant Personnel; build all four older features and all four groups of hand-applied rules; one batch per fresh chat.
+
 ## 2026-12-02 Accuracy check, Phase 4: NPCs, NPC ships, the NPC rules, ship building (Claude Opus 5.5)
 - One Sonnet checker read the 27 book NPCs and 13 NPC ships (docs/accuracy-phase4-brief.md, report docs/accuracy-phase4-npcs.md): 37 Correct, 2 Incomplete, 1 Unclear in the book. The lead confirmed the findings and rechecked 6 Correct blocks (all right) and the 15 Escalation options. Results: docs/accuracy-phase4.md.
 - Fixed: The Shroud (Jem'Hadar Warrior and First, p. 361) now says when it ends and covers locating them.

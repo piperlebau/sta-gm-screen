@@ -156,7 +156,19 @@ How to keep agents cheap and safe:
 ### Next tasks, in order
 1. Fix whatever her first session turns up. Ask her after it.
 2. Her open decision: Q6 (the hosted GM page is public; it holds the NPC library). Hers to change on claude.ai; she asked (2026-12-02) not to be reminded. Settled, checked in the code 2026-12-02: Q2, the end-of-mission walk is ticked by default and a stopped walk waits in Incoming (state.devPending); Q3, challenged values stay crossed out until rewritten; Q7, an arc counts once the chain is long enough (Rulings below).
-3. Her build order (2026-12-02): Reputation in place of a department; the Threat and initiative talents (ask: automate or leave); mixed heritage; Jem'Hadar and Borg extras only if someone plays one. Waiting on her: whether to build Abundant Personnel's supporting-character improvement (p. 196).
+3. The build plan, agreed with the owner 2026-12-02. One batch per fresh chat (this keeps the cost down; the handoff zip carries everything), each batch built, fully tested and published once. Her decisions:
+   - Threat and initiative talents (Gut Feeling, Constantly Watching, Quick to Action, Decisive Leadership, Close-Knit Crew, No Hesitation, Romulan Paranoia): REMINDERS shown at the right moment, not automated.
+   - Abundant Personnel (p. 196; her Galaxy): BUILD, as an option in the new supporting character dialog.
+   - Older features, all four wanted: the crew's ship on the player reference; call back from the phone (p. 167); Reputation on the official sheet artwork; NPC names hidden in players' logs (low priority).
+   - Rules applied by hand today, all four groups to build: Stress recovery (p. 278) and Guard, Aim, Prone, Reach (pp. 286 to 289); a second major action, an extra minor action and Direct (pp. 289, 298); warp core breach rolls, Reroute Power, shield breakthrough marks (pp. 185, 308, 311); NPC special rules (Menacing, Resilient and others, pp. 350 to 352), gear (forcefields, heavy weapons' Escalation, pp. 239 to 245) and social-conflict Stress (pp. 280 to 283).
+   The batches, in order (the "bigger pieces" in docs/core-coverage.md wait until she asks):
+   1. Refresh docs/core-coverage.md "Priorities": several items were done in Phases 2 to 4. Lead alone, small.
+   2. Roller and phone: Reputation in place of a department (p. 169); Guard, Aim, Prone, Reach; Stress recovery; extra actions and Direct; the Threat and initiative talent reminders.
+   3. Ship combat: warp core breach, Reroute Power, shield breakthroughs.
+   4. Characters and builder: mixed heritage (p. 99); Abundant Personnel; Reputation on the sheet artwork; the Expert role's extra value in Creation in Play.
+   5. Player side: call back from the phone; the crew's ship on the player reference; NPC names hidden in logs.
+   6. Leftovers: NPC special rules, gear, social Stress.
+   Whatever her first session (Sunday 2026-12-06) turns up goes to the top. Jem'Hadar and Borg extras only if someone plays one. No more helper agents needed: the reading-heavy checks are done.
 4. Then ask her what's next. Don't invent new features. (The data audit is done: all four accuracy phases, 2026-12-02.)
 
 ## Task queue, in suggested order (tidied 2026-11-26)
