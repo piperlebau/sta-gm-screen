@@ -156,8 +156,8 @@ How to keep agents cheap and safe:
 ### Next tasks, in order
 1. Fix whatever her first session turns up. Ask her after it.
 2. Her open decision: Q6 (the hosted GM page is public; it holds the NPC library). Hers to change on claude.ai; she asked (2026-12-02) not to be reminded. Settled, checked in the code 2026-12-02: Q2, the end-of-mission walk is ticked by default and a stopped walk waits in Incoming (state.devPending); Q3, challenged values stay crossed out until rewritten; Q7, an arc counts once the chain is long enough (Rulings below).
-3. The data audit (paused). A good fit for agents in small batches, once she agrees to the cost.
-4. Then ask her what's next. Don't invent new features.
+3. Her build order (2026-12-02): Reputation in place of a department; the Threat and initiative talents (ask: automate or leave); mixed heritage; Jem'Hadar and Borg extras only if someone plays one. Waiting on her: whether to build Abundant Personnel's supporting-character improvement (p. 196).
+4. Then ask her what's next. Don't invent new features. (The data audit is done: all four accuracy phases, 2026-12-02.)
 
 ## Task queue, in suggested order (tidied 2026-11-26)
 Done and recorded in CHANGELOG.md, no longer listed here: the redesign and fresh layout, step-by-step sheets, the book-completeness items 1 to 4 (ship damage in rolls, small craft, ships elsewhere, talent reminders), talents with a choice and talents held by others, the melee defence, the Ship builder rules, and spaceframes, ship talents and weapon tables (the old task 12; a 2364 Galaxy build was checked against Core pp. 192 to 231).
