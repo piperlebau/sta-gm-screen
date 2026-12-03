@@ -116,7 +116,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 ## Working agreement (so the work can be reviewed later)
 - **Token efficiency (agreed 2026-12-01):**
   - Subagents: your judgment (the owner, 2026-12-01). See "Guidance from the owner" below.
-  - One publish and one progress message per batch of work.
+  - One publish per batch of work. Progress: a short update as each piece of a batch lands (the owner, 2026-12-02: she likes the insight; this replaces "one progress message per batch").
   - Stay in one chat across batches; start a fresh one only when the chat gets long (the owner, 2026-12-02: bringing a new chat up to speed is a pain). With GitHub, a fresh chat needs no uploads.
   - Run single test parts while building, and the full suite once per batch.
   - Read only the lines you need.
