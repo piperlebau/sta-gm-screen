@@ -174,7 +174,7 @@ How to keep agents cheap and safe:
    2. DONE 2026-12-02 (CHANGELOG "Batch 2"). Roller and phone: Reputation in place of a department (p. 169); Guard, Aim, Prone, Reach; Stress recovery; extra actions and Direct; the Threat and initiative talent reminders; a Faith of the Heart reminder (Human, p. 107). Untested on a real phone, like everything else.
    3. DONE 2026-12-02 (CHANGELOG "Batch 3"). Ship combat: warp core breach, Reroute Power, shield breakthroughs; the five ship talents whose roll the app has (Improved Shield Recharge, Improved Power Systems, Improved Damage Control, Backup EPS Conduits, Improved Warp Drive, pp. 223 and 224) and Tactical's Prepare (p. 305).
    4. DONE 2026-12-02 (CHANGELOG "Batch 4"). Characters and builder: mixed heritage (p. 99); Abundant Personnel; Reputation on the sheet artwork; the Expert role's extra value in Creation in Play; the builder's talent limits (core-coverage item 7: Bold and Cautious per department, Augmented Ability per attribute, Personal Effects several times, Former Initiate not with Joined); Supervisor's +1 Crew Support (p. 157, doubled with Abundant Personnel).
-   5. Player side: call back from the phone; the crew's ship on the player reference; NPC names hidden in logs.
+   5. DONE 2026-12-02 (CHANGELOG "Batch 5"). Player side: call back from the phone; the crew's ship on the player reference; NPC names hidden in logs.
    6. Leftovers: NPC special rules, gear, social Stress.
    Whatever her first session (Sunday 2026-12-06) turns up goes to the top. Jem'Hadar and Borg extras only if someone plays one. No more helper agents needed: the reading-heavy checks are done.
 4. Then ask her what's next. Don't invent new features. (The data audit is done: all four accuracy phases, 2026-12-02.)
@@ -196,11 +196,11 @@ The owner's standard: everything built for the Core rules rests on the official 
 **Start with docs/core-coverage.md** (the Core Rulebook check, 2026-12-01: 1,157 rules, each marked Automated, Tracked, Reminder, Reference, Missing or Differs). Its "Priorities" section is the to-do list for rules, refreshed 2026-12-02: each item says DONE or OPEN and its build batch, with a by-batch list on top. The items below are the ones that check didn't produce. Item 8 here is priority 12 there.
 
 Features to build (none touch the table server unless noted):
-1. **Our ship on the player reference.** Players can look up their ship's class, but not the crew's ship as the GM screen tracks it (mission profile, talents, damage). Needs a ship code exported from the GM screen, read by the reference page like the character code. About an hour. Asked for 2026-12-01.
-2. **A call back from the phone.** The book says the player decides (p. 167); today the GM does it from the value dialog. Touches player.js.
+1. DONE 2026-12-02 (batch 5): **Our ship on the player reference.** Players can look up their ship's class, but not the crew's ship as the GM screen tracks it (mission profile, talents, damage). Needs a ship code exported from the GM screen, read by the reference page like the character code. About an hour. Asked for 2026-12-01.
+2. DONE 2026-12-02 (batch 5): **A call back from the phone.** The book says the player decides (p. 167); today the GM does it from the value dialog. Touches player.js.
 3. DONE 2026-12-02 (batch 4): **Reputation on the official sheet artwork** (the builder), the box at x 488, y 163.
 4. DONE 2026-12-02 (Phase 3): Status from Acclaim or Reprimands can add a trait, remove one, or (commanding officer) go to the ship (develop.js).
-5. **Personal log text through the veil:** an NPC name the GM types into a log entry isn't hidden from that player. Low priority.
+5. DONE 2026-12-02 (batch 5): **Personal log text through the veil:** an NPC name the GM types into a log entry isn't hidden from that player. Low priority.
 6. Optional: the Starting a mission sheet asks for the mission title (only the walk asks now).
 
 In line with the books (the owner's rule):

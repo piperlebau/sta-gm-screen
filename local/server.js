@@ -105,9 +105,10 @@ function publicView(charId) {
   const act = (s.scenes || [])[s.active || 0], back = act && act.id === prac ? scenes.find(x => x.id === s.practice.back) : act && !prep.has(act.id) ? act : null;
   const sc = (me && scenes.find(x => x.id === me.sceneId)) || back || scenes[0] || null;
   return {
-    // lastAtk is the GM's remembered attack setup; its target can be a hidden character, so it stays on the GM side
+    // lastAtk is the GM's remembered attack setup; its target can be a hidden character, so it stays on the GM side.
+    // The personal log's titles and texts are written by the GM, so a hidden NPC's name in them is veiled too.
     // ask: whether a rules question can be answered at all (the phone hides Ask when it can't)
-    ask: !!(USE_CLAUDE || LLM_MODEL || API_KEY), momentum: s.momentum || 0, threat: s.threat || 0, me: me && (({lastAtk, ownerCid, ...rest}) => rest)(me), guide: !!s.guide, directives: (s.directives || []).map(String).slice(0, 8),
+    ask: !!(USE_CLAUDE || LLM_MODEL || API_KEY), momentum: s.momentum || 0, threat: s.threat || 0, me: me && (({lastAtk, ownerCid, ...rest}) => Object.assign(rest, Array.isArray(rest.plog) ? {plog: rest.plog.map(e => (e && typeof e === "object" ? Object.assign({}, e, {title: veilText(m, e.title || ""), text: veilText(m, e.text || "")}) : e))} : {}, rest.cb && typeof rest.cb === "object" ? {cb: Object.assign({}, rest.cb, {title: veilText(m, rest.cb.title || "")})} : {}))(me), guide: !!s.guide, directives: (s.directives || []).map(String).slice(0, 8),
     // the other player characters' talent names and department ratings: their talents can bear on this player's rolls
     // (Collaboration, Strafing Run; talentfx.js, TALENT_OTHER role "ally")
     pcs: chars.filter(crew).map(c => Object.assign({id: c.id, name: c.name}, c.kind === "pc" && !c.defeated ? {tal: (Array.isArray(c.special) ? c.special : []).map(x => String((x && x.name) || "")).filter(Boolean).slice(0, 40), departments: c.departments || {}} : {})),

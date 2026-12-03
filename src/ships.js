@@ -56,7 +56,7 @@ function shipCardHtml(c) {
       ${c.side === "gm" && used.length ? html`<span class="chip">Used this round: ${used.map(cap).join(", ")}</span>` : ""}
     </div>
     <div class="cardBtns"><button class="btn" data-c="fire">Fire</button><button class="btn" data-c="dmg">Take damage</button><button class="btn" data-c="stations">Stations</button>
-    ${c.side === "gm" ? html`<button class="btn" data-c="roll">Roll</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
+    ${c.side === "gm" ? html`<button class="btn" data-c="roll">Roll</button>` : html`<button class="btn" data-c="shipcode">For players</button>`}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     ${veilBtn(c, c.hidden)}</div>
   </div>`;
 }
@@ -68,6 +68,7 @@ function shipAction(c, a) {
   else if (a === "reserve") c.reserve = !c.reserve;
   else if (a.startsWith("br-")) return (breachDlg(c, a.slice(3)), true);
   else if (a === "stations") return (stationsDlg(c), true);
+  else if (a === "shipcode") return (shipCodeDlg(c), true);
   else if (a.startsWith("pe-")) c.persist = list(c.persist).filter((p, i) => i !== +a.slice(3));
   else if (a.startsWith("cd-")) c.conds = list(c.conds).filter(k => k !== a.slice(3));
   else if (a === "shaken") {
@@ -317,4 +318,47 @@ function editShip(c) {
 }
 document.addEventListener("change", ev => {
   if (ev.target.id === "shipSide" && $("#shipReinfL")) $("#shipReinfL").hidden = ev.target.value !== "gm";
+});
+
+// ---- the crew's ship for the player reference (charcode.js readShip): a code with what the card shows, never the GM's
+// notes. Only the class line is taken from them, when it reads like the ship builder's ("Galaxy class, Multirole Explorer").
+function shipCode(c) {
+  const cls = (String(c.notes || "").match(/^[^.\n]{1,60} class, [^.\n]{1,60}/) || [""])[0];
+  return packCode("STA2E-SHIP:", {
+    kind: "sta2e-ship",
+    v: 1,
+    name: c.name,
+    registry: c.registry || "",
+    cls,
+    scale: c.scale,
+    resistance: c.resistance,
+    shieldsMax: c.shieldsMax,
+    crewSupport: c.crewSupport || 0,
+    systems: c.systems || {},
+    departments: c.departments || {},
+    traits: list(c.traits),
+    special: list(c.special).map(t => ({name: t.name, text: t.text || ""})),
+    weapons: list(c.weapons).map(w => ({name: w.name, range: w.range, damage: w.damage, qualities: w.qualities})),
+    breaches: c.breaches || {},
+    at: new Date().toISOString().slice(0, 10)
+  });
+}
+function shipCodeDlg(c) {
+  openDlg(
+    c.name + " for players",
+    html`<p>Players paste this code into the player reference, under My character, to see the ship: its systems, talents, weapons and damage.</p>
+      <label for="shipCodeOut">Ship code</label><textarea id="shipCodeOut" rows="5" readonly>${shipCode(c)}</textarea>
+      <p class="sub">It's a snapshot: after a refit or a fight, copy it again.</p>
+      <div class="trkBtns"><button type="button" class="btn pri" data-scode="copy">Copy</button></div><p id="scodeMsg" class="sub" aria-live="polite"></p>`
+  );
+  $("#dlgCancel").textContent = "Close";
+}
+onDlg("scode", async () => {
+  try {
+    await navigator.clipboard.writeText($("#shipCodeOut").value);
+    $("#scodeMsg").textContent = "Copied.";
+  } catch (e) {
+    $("#shipCodeOut").select();
+    $("#scodeMsg").textContent = "Select it and copy it yourself: this browser won't let the page do it.";
+  }
 });

@@ -558,6 +558,12 @@ function spendAct(how) {
     if (c && l.unchallenge) c.challenged = list(c.challenged).filter(v => v !== l.unchallenge);
     if (l.inbox) state.inbox = (state.inbox || []).filter(x => x.id !== l.inbox);
     if (c && l.vuse) unnoteValueUse(c, l.vuse);
+    // a vetoed call back (Core p. 167): the entry and the adventure's call back are free again
+    if (c && l.callback) {
+      const e = list(c.plog).find(x => x.id === l.callback);
+      if (e) e.called = false;
+      c.cb = null;
+    }
     notifyChar(c, "The GM undid your spend: " + l.text);
   }
   state.lastSpend = null;

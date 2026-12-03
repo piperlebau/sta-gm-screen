@@ -580,11 +580,53 @@ async def fight(b):
         await ph.evaluate("document.querySelector('#dlg').close()")
         check("no page errors (phone fight)", not errs, errs[:2])
 
+async def players5(b):
+    """Batch 5 (Core p. 167): the call back from the phone, the GM's Undo as the veto; a hidden NPC's name veiled in the
+    personal log; the crew's ship as a code for the player reference."""
+    with Server(8848 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm = await (await b.new_context(viewport={"width": 1280, "height": 670})).new_page(); gm.set_default_timeout(8000)
+        errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
+        await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
+        if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
+        await gm.evaluate(PC, {"values": ["Duty before all"], "det": 1,
+            "plog": [{"id": "lg1", "title": "The Vash affair", "text": "Captain Vash lied to us.", "uses": [{"v": "Duty before all", "how": "+"}], "rewrote": []}]})
+        await gm.evaluate(NPC, ["Klingon Warrior", "va"])
+        await gm.evaluate("charById('va').name = 'Captain Vash'; charById('va').hidden = true; save()"); await settle(600)
+        ph = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); ph.set_default_timeout(8000)
+        ph.on("pageerror", lambda e: errs.append("PL " + str(e)))
+        await ph.goto("http://" + srv.ip + ":" + srv.port + "/"); await ph.wait_for_timeout(1000); await ph.click('[data-me="pc1"]'); await settle(500)
+        lg = await ph.evaluate("JSON.stringify(pub.me.plog[0])")
+        check("the personal log reaches the phone with the hidden name veiled", "Captain Vash" not in lg and "someone unseen" in lg.lower() and "The Vash affair" in lg, lg)
+        await ph.click('[data-useval="Duty before all"]'); await settle(200)
+        check("phone: Call back offered, naming the earlier adventure", await ph.locator("#vuCb option").count() == 1 and "Call back" in await ph.inner_text("#dlgBody"))
+        await ph.click('[data-vu="cb"]'); await settle(800)
+        got = await gm.evaluate("(() => { const c = charById('pc1'); return [c.det, !!c.cb, c.plog[0].called, !!(state.lastSpend && state.lastSpend.callback)].join(); })()")
+        check("GM screen: +1 Determination, the entry ticked, Undo offered", got == "2,true,true,true", got)
+        await gm.evaluate("spendAct('undo')"); await settle(600)
+        got = await gm.evaluate("(() => { const c = charById('pc1'); return [c.det, !!c.cb, !!c.plog[0].called].join(); })()")
+        check("the GM's veto: Determination back, the call back free again", got == "1,false,false", got)
+        check("phone: the call back is offered again after the veto", await ph.evaluate("!pub.me.cb && callBackable(pub.me, 'Duty before all').length === 1"))
+        # the crew's ship as a code, read by the player reference
+        code = await gm.evaluate("""(() => { const sh = Object.values(byId).find(e => e.ship && e.title === 'Constitution-class').ship; const c = fromShip(sh, 'USS Ajax', 'crew');
+          c.id = 'aj'; c.breaches = {weapons: 1}; c.notes = 'Constitution class, Multirole Explorer. Secret: the captain is a changeling.'; state.chars.push(c); save(); return shipCode(c); })()""")
+        check("the ship code carries no GM notes", "changeling" not in await gm.evaluate("JSON.stringify(unpackCode('STA2E-SHIP:', %s))" % json.dumps(code)))
+        rp = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); rp.set_default_timeout(8000)
+        rp.on("pageerror", lambda e: errs.append("REF " + str(e)))
+        await rp.goto("file://" + str(ROOT / "dist/reference.html")); await rp.wait_for_timeout(600)
+        await rp.click('[data-ptab="me"]')
+        await rp.fill("#refShipCode", "STA2E-SHIP:nonsense"); await rp.click('[data-ref="ship"]')
+        check("reference: a bad ship code says so", "isn't a ship code" in await rp.inner_text("#me"))
+        await rp.fill("#refShipCode", code); await rp.click('[data-ref="ship"]')
+        t = await rp.inner_text("#me")
+        check("reference: our ship with its class, systems, weapons and damage", all(x in t for x in ["USS Ajax", "Constitution class", "Systems", "Weapons", "Weapons breach"]), t[:400])
+        await rp.reload(); await rp.wait_for_timeout(500)
+        check("reference: the ship is remembered on this device", "USS Ajax" in await rp.evaluate("$('#me').textContent"))
+        check("no page errors (players5)", not errs, errs[:2])
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

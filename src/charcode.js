@@ -66,3 +66,31 @@ function checkCharacter(o) {
         "."
   };
 }
+
+// ---- the crew's ship as a code (STA2E-SHIP:), copied from the GM screen for the player reference (ships.js shipCode).
+// Everything is cut to size and counted again here.
+function readShip(text) {
+  const o = unpackCode("STA2E-SHIP:", String(text || "").trim());
+  if (!o || o.kind !== "sta2e-ship" || !o.name) return {error: "That isn't a ship code from the GM screen. Check you copied all of it."};
+  const s = (v, n) => String(v == null ? "" : v).slice(0, n),
+    n = (v, a, b) => clamp(parseInt(v, 10) || 0, a, b),
+    rec = (src, keys, b) => Object.fromEntries(keys.map(k => [k, n((src || {})[k], 0, b)]));
+  return {
+    ship: {
+      name: s(o.name, 60),
+      registry: s(o.registry, 20),
+      cls: s(o.cls, 130),
+      scale: n(o.scale, 1, 8),
+      resistance: n(o.resistance, 0, 20),
+      shieldsMax: n(o.shieldsMax, 0, 60),
+      crewSupport: n(o.crewSupport, 0, 30),
+      systems: rec(o.systems, SYS, 15),
+      departments: rec(o.departments, DEPT, 6),
+      traits: list(o.traits).slice(0, 8).map(t => s(t, 60)),
+      special: list(o.special).slice(0, 30).map(t => ({name: s(t && t.name, 80), text: s(t && t.text, 600)})),
+      weapons: list(o.weapons).slice(0, 10).map(w => ({name: s(w && w.name, 60), range: s(w && w.range, 20), damage: s(w && w.damage, 20), qualities: s(w && w.qualities, 120)})),
+      breaches: rec(o.breaches, SYS, 10),
+      at: s(o.at, 10)
+    }
+  };
+}

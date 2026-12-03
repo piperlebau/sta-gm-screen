@@ -80,6 +80,28 @@ function callBack(c, v, entryId) {
   renderRoster();
 }
 
+// the same from a phone (the player decides, p. 167): checked here, and the GM can undo it, which is the veto. A vetoed
+// call back leaves the adventure's call back unused, so the player may try another.
+function playerCallBack(a, c) {
+  if (!c || c.kind !== "pc" || c.cb) return;
+  const v = String(a.value || "").slice(0, 160),
+    e = list(c.values).includes(v) && !isChallenged(c, v) ? callBackable(c, v).find(x => x.id === String(a.entry || "")) : null;
+  if (!e) return;
+  const before = c.det;
+  callBack(c, v, e.id);
+  state.lastSpend = {
+    id: uid(),
+    n: 0,
+    who: c.name,
+    charId: c.id,
+    title: c.name + " called back to an earlier adventure",
+    text: c.name + " called back to \u201c" + e.title + "\u201d with \u201c" + v + "\u201d. Undo is the GM's veto.",
+    det: before,
+    callback: e.id
+  };
+  save();
+  renderSpend();
+}
 // ---- the end of a mission: for each main character, the commanding officer first (p. 171): the log entry, the changes it
 // allows, then the Reputation roll and its Acclaim or Reprimands. dlg.dev holds the walk.
 function devStart(chal) {

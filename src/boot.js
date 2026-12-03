@@ -80,6 +80,7 @@ function applyAction(a) {
     }
   } else if (a.t === "recover")
     playerRecover(a, c); // Stress recovered with a roll's Momentum (positions.js)
+  else if (a.t === "callback") playerCallBack(a, c); // the call back, from the player (develop.js)
   else if (a.t === "bank") state.momentum = Math.min(6, state.momentum + n(a.n));
   else if (a.t === "define") playerDefine(a, c);
   else if (a.t === "valuse") playerValue(a, c);

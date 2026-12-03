@@ -51,7 +51,42 @@ function refChar(text) {
   if (r.error) return r;
   return {c: Object.assign({id: "me", kind: "pc", stress: 0, det: 1, protection: 0, injuries: [], attacks: [], special: []}, cleanSheet(r.sheet))};
 }
-function renderMe(msg) {
+// ---- Our ship: the code the GM copies from the ship's card (ships.js shipCode, charcode.js readShip), kept like the character
+const REF_SHIP = "sta.reference.ship";
+let refShipText = "";
+try {
+  refShipText = localStorage.getItem(REF_SHIP) || "";
+} catch (e) {}
+function refShipKeep(t) {
+  refShipText = t;
+  try {
+    if (t) localStorage.setItem(REF_SHIP, t);
+    else localStorage.removeItem(REF_SHIP);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+// a ship talent's text: from the code, or this page's own rules (the starship talents, Core pp. 218 to 225)
+const refShipTalent = t => t.text || (DATA.find(e => e.section === "starships" && talentKey(e.title) === talentKey(t.name)) || {}).summary || "";
+function refShipHtml(msg) {
+  const s = refShipText ? (readShip(refShipText) || {}).ship : null;
+  if (!s)
+    return html`<h2 class="pName">Our ship</h2><p class="sub">Your GM can give you a code for the crew's ship: on the GM screen, the ship's card, For players.</p>
+      <label for="refShipCode">Ship code</label><textarea id="refShipCode" rows="3" placeholder="STA2E-SHIP:..."></textarea>
+      <p id="refShipMsg" class="${msg ? "alert" : "sub"}" aria-live="polite">${msg || ""}</p><div class="row"><button type="button" class="btn pri" data-ref="ship">Show our ship</button></div>`;
+  const grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`,
+    br = SYS.filter(k => s.breaches[k]);
+  return html`<h2 class="pName">${s.name}${s.registry ? html` <span class="sub">${s.registry}</span>` : ""}</h2>
+    <p class="sub">${s.cls ? s.cls + ". " : ""}Scale ${s.scale}, Resistance ${s.resistance}, Shields ${s.shieldsMax}, Crew Support ${s.crewSupport}.${s.traits.length ? " Traits: " + s.traits.join(", ") + "." : ""}</p>
+    <h3 class="rgroup" style="padding-left:0">Systems</h3>${grid(SYS, s.systems)}<h3 class="rgroup" style="padding-left:0">Departments</h3>${grid(DEPT, s.departments)}
+    ${br.length ? html`<p class="sub">Damage when the code was copied${s.at ? " (" + s.at + ")" : ""}: ${br.map(k => cap(k) + " breach" + (s.breaches[k] > 1 ? " " + s.breaches[k] : "")).join(", ")}.</p>` : ""}
+    ${s.weapons.length ? html`<h3 class="rgroup" style="padding-left:0">Weapons</h3>${s.weapons.map(w => html`<p class="sb"><b>${w.name}</b> ${[w.range, w.damage ? "damage " + w.damage : "", w.qualities].filter(Boolean).join(", ")}</p>`)}` : ""}
+    ${s.special.length ? html`<h3 class="rgroup" style="padding-left:0">Talents and special rules</h3>${s.special.map(t => html`<p class="sb"><b>${t.name}.</b> ${refShipTalent(t)}</p>`)}` : ""}
+    <p class="sub">A snapshot from your GM${s.at ? ", " + s.at : ""}. Ask for a new code after a refit.</p>${msg ? html`<p class="alert">${msg}</p>` : ""}
+    <div class="row"><button type="button" class="btn" data-ref="shipforget">Use a different ship code</button></div>`;
+}
+function renderMe(msg, shipMsg) {
   const r = refText ? refChar(refText) : null;
   $("#me").innerHTML =
     r && r.c
@@ -60,6 +95,7 @@ function renderMe(msg) {
         <label for="refFile">Character file</label><input type="file" id="refFile" accept=".json,application/json">
         <label for="refCode">Or paste a character code</label><textarea id="refCode" rows="4" placeholder="STA2E:..."></textarea>
         <p id="refMsg" class="${msg ? "alert" : "sub"}" aria-live="polite">${msg || ""}</p><div class="row"><button type="button" class="btn pri" data-ref="load">Show my character</button></div>`;
+  $("#me").insertAdjacentHTML("beforeend", String(html`<div id="refShip" style="margin-top:24px">${refShipHtml(shipMsg)}</div>`));
 }
 $("#me").addEventListener("click", async ev => {
   const b = ev.target.closest("[data-ref]");
@@ -67,6 +103,16 @@ $("#me").addEventListener("click", async ev => {
   if (b.dataset.ref === "forget") {
     refRemember("");
     return renderMe();
+  }
+  if (b.dataset.ref === "shipforget") {
+    refShipKeep("");
+    return renderMe();
+  }
+  if (b.dataset.ref === "ship") {
+    const t = $("#refShipCode").value.trim(),
+      r = readShip(t);
+    if (r.error) return renderMe("", r.error);
+    return renderMe("", refShipKeep(t) ? "" : "This browser won't keep it: paste it again next time.");
   }
   const r = await readCharacterInput($("#refFile"), $("#refCode"));
   if (r.error) return renderMe(r.error);

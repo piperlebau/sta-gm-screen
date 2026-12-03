@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-02 Batch 5: player side (Claude Opus 5.5)
+- Read in the book first: Core p. 167 (the call back).
+- Call back from the phone (p. 167: the player decides): the value sheet on the phone offers "Call back" with the earlier adventures where that value was used (rules.js callBackable), once an adventure. The GM screen checks it (develop.js playerCallBack), gives +1 Determination and ticks the entry, and shows it in Incoming with Undo. Undo is the GM's veto: the Determination, the entry and the adventure's call back go back (play.js spendAct), so the player may try another, as the book says.
+- The crew's ship on the player reference: the crew ship's card has "For players", a code (STA2E-SHIP:, ships.js shipCode) with its name, registry, class line, Scale, Resistance, Shields, Crew Support, systems, departments, traits, talents and special rules, weapons and breaches, dated. Never the GM's notes: only a class line shaped like the ship builder's ("Galaxy class, Multirole Explorer") is taken from them. The reference reads it (charcode.js readShip, cut to size) under My character, finds each talent's text in its own rules, and keeps it in the browser like the character.
+- Hidden NPC names in the personal log: the server now veils the log's titles and texts, and the call back's title, in what it sends a phone (publicView), like the scene log. The phone shows no personal log yet; the call back list uses its titles.
+- Tests: phone_test part players5 (port 8848). No test was changed.
+
 ## 2026-12-02 Batch 4: characters and builder (Claude Opus 5.5)
 - Read in the book first: Core pp. 99, 138, 148 to 157, 169, 196, and the sheet page (printed p. 371).
 - Builder talent limits (core-coverage item 7, pp. 148 to 155), in the Lifepath and All at once: a chosen Bold, Cautious, Augmented Ability or Personal Effects has "Take it again"; each copy ("Bold (X) #2" in the draft) picks its own department or attribute, and choices another copy in the family has (Bold and Cautious together) are disabled, marked "taken". The sheet gets "Bold (Command)", "Bold (Science)". Dropping a talent drops its copies. Former Initiate and Joined rule each other out (rules.js TAL_EXCLUDES); the book says only that Former Initiate can't follow Joined, so Joined after Former Initiate is a ruling.

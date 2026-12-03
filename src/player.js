@@ -393,7 +393,9 @@ function poApply() {
 function valueSheet(v) {
   const c = pub.me,
     tal = DATA.filter(e => e.section === "talents").map(e => e.title).sort(),
-    can = c.det > 0;
+    can = c.det > 0,
+    // the call back (Core p. 167): once an adventure, to an earlier log entry with this value; the player's to make
+    cbs = !v.startsWith("Directive: ") && !c.cb ? callBackable(c, v) : [];
   openDlg(
     v.startsWith("Directive: ") ? "Your Directive" : "Your value",
     html`<p class="valName">${v}</p><div class="valPick">
@@ -402,8 +404,16 @@ function valueSheet(v) {
         <div id="vuTal" hidden><label for="vuTalIn">The talent (you must meet its requirements)</label><input id="vuTalIn" list="vuTalL" maxlength="60"><datalist id="vuTalL">${tal.map(t => html`<option value="${t}">`)}</datalist>
         <div class="trkBtns"><button type="button" class="btn pri" data-vu="stgo">Spend it</button></div></div>` : ""}</div>
       <button type="button" class="valOpt challenge" data-vu="challenge"><b>Challenge it</b><span class="sub">${v.startsWith("Directive: ") ? "Knowingly go against it and accept what follows." : "Act against it. It's crossed out now, and you rewrite it at the end of the mission."} You gain 1 Determination once this is done.</span></button>
-      <button type="button" class="valOpt comply" data-vu="comply"><b>Comply with it</b><span class="sub">Let it hold you back: the GM gives you a complication, and you gain 1 Determination.</span></button></div>
-      <p class="sub">The GM sees your choice and can undo it.</p><p id="vuMsg" class="alert" hidden></p><p class="pCite">Rules: Core pp. 262 to 263.</p>`
+      <button type="button" class="valOpt comply" data-vu="comply"><b>Comply with it</b><span class="sub">Let it hold you back: the GM gives you a complication, and you gain 1 Determination.</span></button>${
+        cbs.length
+          ? html`<div class="valOpt"><b>Call back</b><p class="sub">Once an adventure, as you use this value: say how an earlier adventure with it shapes what's happening now. You gain 1 Determination, and a milestone when this adventure ends.</p>
+            <label for="vuCb">The earlier adventure</label><select id="vuCb">${cbs.map(e => html`<option value="${e.id}">${e.title}</option>`)}</select>
+            <div class="trkBtns"><button type="button" class="btn" data-vu="cb">Call back</button></div></div>`
+          : c.cb && !v.startsWith("Directive: ")
+            ? html`<p class="sub">You've called back this adventure already (${c.cb.title}).</p>`
+            : ""
+      }</div>
+      <p class="sub">The GM sees your choice and can undo it.</p><p id="vuMsg" class="alert" hidden></p><p class="pCite">Rules: Core pp. 167 and 262 to 263.</p>`
   );
   valueSheet.v = v;
 }
@@ -429,7 +439,8 @@ onDlg("vu", async b => {
     const t = $("#vuTalIn").value.trim();
     if (!t) return $("#vuTalIn").focus();
     a = {t: "detspend", value: v, how: "Special technique: " + t.slice(0, 40)};
-  } else a = {t: "valuse", act: k, value: v};
+  } else if (k === "cb") a = {t: "callback", value: v, entry: $("#vuCb").value};
+  else a = {t: "valuse", act: k, value: v};
   b.disabled = true;
   if (await send(a)) $("#dlg").close();
   else {

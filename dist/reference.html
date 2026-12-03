@@ -2586,6 +2586,34 @@ function checkCharacter(o) {
   };
 }
 
+// ---- the crew's ship as a code (STA2E-SHIP:), copied from the GM screen for the player reference (ships.js shipCode).
+// Everything is cut to size and counted again here.
+function readShip(text) {
+  const o = unpackCode("STA2E-SHIP:", String(text || "").trim());
+  if (!o || o.kind !== "sta2e-ship" || !o.name) return {error: "That isn't a ship code from the GM screen. Check you copied all of it."};
+  const s = (v, n) => String(v == null ? "" : v).slice(0, n),
+    n = (v, a, b) => clamp(parseInt(v, 10) || 0, a, b),
+    rec = (src, keys, b) => Object.fromEntries(keys.map(k => [k, n((src || {})[k], 0, b)]));
+  return {
+    ship: {
+      name: s(o.name, 60),
+      registry: s(o.registry, 20),
+      cls: s(o.cls, 130),
+      scale: n(o.scale, 1, 8),
+      resistance: n(o.resistance, 0, 20),
+      shieldsMax: n(o.shieldsMax, 0, 60),
+      crewSupport: n(o.crewSupport, 0, 30),
+      systems: rec(o.systems, SYS, 15),
+      departments: rec(o.departments, DEPT, 6),
+      traits: list(o.traits).slice(0, 8).map(t => s(t, 60)),
+      special: list(o.special).slice(0, 30).map(t => ({name: s(t && t.name, 80), text: s(t && t.text, 600)})),
+      weapons: list(o.weapons).slice(0, 10).map(w => ({name: s(w && w.name, 60), range: s(w && w.range, 20), damage: s(w && w.damage, 20), qualities: s(w && w.qualities, 120)})),
+      breaches: rec(o.breaches, SYS, 10),
+      at: s(o.at, 10)
+    }
+  };
+}
+
 // ---- a character from the Lifepath builder (file or code), made ready for the sheets: shared by the GM page
 // (requests.js, play.js) and the player reference (reference.js). WEAPONS reads the weapons table in the page's rules data.
 const WEAPONS = () => {
@@ -3024,7 +3052,42 @@ function refChar(text) {
   if (r.error) return r;
   return {c: Object.assign({id: "me", kind: "pc", stress: 0, det: 1, protection: 0, injuries: [], attacks: [], special: []}, cleanSheet(r.sheet))};
 }
-function renderMe(msg) {
+// ---- Our ship: the code the GM copies from the ship's card (ships.js shipCode, charcode.js readShip), kept like the character
+const REF_SHIP = "sta.reference.ship";
+let refShipText = "";
+try {
+  refShipText = localStorage.getItem(REF_SHIP) || "";
+} catch (e) {}
+function refShipKeep(t) {
+  refShipText = t;
+  try {
+    if (t) localStorage.setItem(REF_SHIP, t);
+    else localStorage.removeItem(REF_SHIP);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+// a ship talent's text: from the code, or this page's own rules (the starship talents, Core pp. 218 to 225)
+const refShipTalent = t => t.text || (DATA.find(e => e.section === "starships" && talentKey(e.title) === talentKey(t.name)) || {}).summary || "";
+function refShipHtml(msg) {
+  const s = refShipText ? (readShip(refShipText) || {}).ship : null;
+  if (!s)
+    return html`<h2 class="pName">Our ship</h2><p class="sub">Your GM can give you a code for the crew's ship: on the GM screen, the ship's card, For players.</p>
+      <label for="refShipCode">Ship code</label><textarea id="refShipCode" rows="3" placeholder="STA2E-SHIP:..."></textarea>
+      <p id="refShipMsg" class="${msg ? "alert" : "sub"}" aria-live="polite">${msg || ""}</p><div class="row"><button type="button" class="btn pri" data-ref="ship">Show our ship</button></div>`;
+  const grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`,
+    br = SYS.filter(k => s.breaches[k]);
+  return html`<h2 class="pName">${s.name}${s.registry ? html` <span class="sub">${s.registry}</span>` : ""}</h2>
+    <p class="sub">${s.cls ? s.cls + ". " : ""}Scale ${s.scale}, Resistance ${s.resistance}, Shields ${s.shieldsMax}, Crew Support ${s.crewSupport}.${s.traits.length ? " Traits: " + s.traits.join(", ") + "." : ""}</p>
+    <h3 class="rgroup" style="padding-left:0">Systems</h3>${grid(SYS, s.systems)}<h3 class="rgroup" style="padding-left:0">Departments</h3>${grid(DEPT, s.departments)}
+    ${br.length ? html`<p class="sub">Damage when the code was copied${s.at ? " (" + s.at + ")" : ""}: ${br.map(k => cap(k) + " breach" + (s.breaches[k] > 1 ? " " + s.breaches[k] : "")).join(", ")}.</p>` : ""}
+    ${s.weapons.length ? html`<h3 class="rgroup" style="padding-left:0">Weapons</h3>${s.weapons.map(w => html`<p class="sb"><b>${w.name}</b> ${[w.range, w.damage ? "damage " + w.damage : "", w.qualities].filter(Boolean).join(", ")}</p>`)}` : ""}
+    ${s.special.length ? html`<h3 class="rgroup" style="padding-left:0">Talents and special rules</h3>${s.special.map(t => html`<p class="sb"><b>${t.name}.</b> ${refShipTalent(t)}</p>`)}` : ""}
+    <p class="sub">A snapshot from your GM${s.at ? ", " + s.at : ""}. Ask for a new code after a refit.</p>${msg ? html`<p class="alert">${msg}</p>` : ""}
+    <div class="row"><button type="button" class="btn" data-ref="shipforget">Use a different ship code</button></div>`;
+}
+function renderMe(msg, shipMsg) {
   const r = refText ? refChar(refText) : null;
   $("#me").innerHTML =
     r && r.c
@@ -3033,6 +3096,7 @@ function renderMe(msg) {
         <label for="refFile">Character file</label><input type="file" id="refFile" accept=".json,application/json">
         <label for="refCode">Or paste a character code</label><textarea id="refCode" rows="4" placeholder="STA2E:..."></textarea>
         <p id="refMsg" class="${msg ? "alert" : "sub"}" aria-live="polite">${msg || ""}</p><div class="row"><button type="button" class="btn pri" data-ref="load">Show my character</button></div>`;
+  $("#me").insertAdjacentHTML("beforeend", String(html`<div id="refShip" style="margin-top:24px">${refShipHtml(shipMsg)}</div>`));
 }
 $("#me").addEventListener("click", async ev => {
   const b = ev.target.closest("[data-ref]");
@@ -3040,6 +3104,16 @@ $("#me").addEventListener("click", async ev => {
   if (b.dataset.ref === "forget") {
     refRemember("");
     return renderMe();
+  }
+  if (b.dataset.ref === "shipforget") {
+    refShipKeep("");
+    return renderMe();
+  }
+  if (b.dataset.ref === "ship") {
+    const t = $("#refShipCode").value.trim(),
+      r = readShip(t);
+    if (r.error) return renderMe("", r.error);
+    return renderMe("", refShipKeep(t) ? "" : "This browser won't keep it: paste it again next time.");
   }
   const r = await readCharacterInput($("#refFile"), $("#refCode"));
   if (r.error) return renderMe(r.error);
