@@ -12,7 +12,7 @@ Privacy and permissions:
 Each chat has its own empty workspace. Since 2026-12-02 the project lives on the owner's GitHub, so she uploads nothing.
 1. Attach both private repos with add_repo (access "push"), then clone each, one at a time:
    - `piperlebau/sta-gm-screen` to `/home/claude/gm-screen`: this repo, with the design folders `design-batch2/` and `design-sheets/`.
-   - `piperlebau/sta-books` to `/home/claude/sta-books`: her own book PDFs (Core Rulebook, Species Sourcebook).
+   - `piperlebau/sta-books` to `/home/claude/sta-books`: her own book PDFs (Core Rulebook, Species Sourcebook, and since 2026-12-03 the Quickstart Guide v1.1.1, whose printed page = PDF page; "The Celestial Algorithm" is pp. 29 to 39).
    - Check `git log --oneline | head` shows the latest commit. Push after every commit: `git -c push.negotiate=true push origin main`.
    - The clone is shallow: for older history, `git fetch --depth=1000 origin main`. The tag `baseline-nov13` is commit 4dbe699 and is not on GitHub (the session's proxy refuses tag pushes): `git tag baseline-nov13 4dbe699` after a deep enough fetch.
 2. **sta-books stays private.** Never copy a book, or text from one, into this repo (rule 1). A book she uploads later (Quickstart Guide, 24th Century Campaign Guide, GM Guide, Sciences Division, Iconic Villains NPCs) goes into sta-books: one book per commit and push (a 65 MB push works; GitHub's limit is 100 MB a file).
