@@ -3,6 +3,9 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-03 Forcefield ruling settled (Claude Opus 5.5)
+- The owner chose reading A for the personal forcefield (Core pp. 245 and 292): sacrificing it replaces avoiding, a Deadly Injury lands as Stun, no Stress or Threat is spent, and the field burns out. This is what batch 6 built; HANDOFF's Rulings now say settled. No code change.
+
 ## 2026-12-02 Batch 6: leftovers, NPC rules, gear, social Stress (Claude Opus 5.5)
 - Read in the book first: Core pp. 239 to 245, 277 and 278, 280 to 283, 346 to 352, 368 (whole passages; whole-book search for Massive, forcefield and sacrifice).
 - NPC special rules (rules.js npcRules reads them from the special list's names; Invulnerable's variations from its name or text):
