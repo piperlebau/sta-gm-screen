@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-03 Opposed tasks in the GM roller (Claude Opus 5.5)
+- From the review's list (HANDOFF "What's left": general opposed tasks); the owner picked it as the most useful build, 2026-12-03.
+- Read in full first: Core pp. 256 to 258 (Opposed Tasks, External Factors), then every "opposed" in the book (pp. 90, 150, 154, 280 to 282, 287, 290, 302, 305, 306, 308, 313, 342, 352) and adversary Momentum (p. 325).
+- The roller has "Someone resists: an opposed task" (src/opposed.js). Pick who resists (the other side first, or someone not in the roster), their attribute, department, focus and dice they buy, and factors against them (1 less each, not below 0) or in their favour (1 more each, the Chapel example, p. 258). Roll for them or type their successes: that sets the Difficulty, and the roller's own factors (scene traits, Fatigued, Reach, a second major action) add on top, as p. 258 says. Hidden for attacks, which have their own.
+- After the roll, a failure means the resister won, with 1 Momentum per success short (p. 256): an NPC's goes to Threat (p. 325), the players' side's to the Momentum pool (up to 6). Their complications are named for the GM to handle.
+- A Fatigued resister sets 1 less, or none with the shut-down attribute (defendSuccesses, as for attacks); Extraordinary Attribute X adds its successes. No Pain, No Gain is no longer offered on any opposed task, attacks included (p. 150; talCtx opp).
+- Approximations: a players'-side resister who buys dice pays Momentum first, then Threat (no choice, unlike the attack dialog); their complications count 20s only.
+- Not done: a roll on a player's phone. The GM can roll the resister here for the Difficulty and then Call for a roll, but the resister's Momentum is then counted by hand.
+- Rules: rules.js oppSet, checked in tools/rules_test.js. Tests: tools/gm_test.py part opposed (new). No existing test changed.
+
 ## 2026-12-03 A Prepared menu from three prepared scenes (Claude Opus 5.5)
 - Three sketches went to the owner (a drop-down, a fold-out, a scene outline); she rarely prepares scenes and chose the drop-down with a threshold. One or two prepared scenes stay tabs as before; from three (roster.js PREP_MENU), they leave the tab row for one "Prepared (N)" menu (a native select, #prepPick), and picking one opens it. With none prepared, nothing changes.
 - No existing test changed: the prepared-tab test uses one prepared scene. tools/gm_test.py part adventure checks the menu and picking from it.

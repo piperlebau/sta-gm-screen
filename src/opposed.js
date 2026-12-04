@@ -8,7 +8,7 @@ function oppHtml() {
   return html`<div id="rOppBox"><label class="chk"><input id="rOpp" type="checkbox"> Someone resists: an opposed task<span class="hint">: they roll first, and their successes set the Difficulty</span></label>
     <div id="rOppW" hidden><label for="rOW">Who resists</label><select id="rOW"></select><div class="two"><span><label for="rOA">Their attribute</label>
     <select id="rOA">${opt(ATTR)}</select></span><span><label for="rOD">Their department</label><select id="rOD">${opt(DEPT)}</select></span></div>
-    <div class="two" id="rOTW" hidden><span>${field("rOT", "Their target number", 9, 1, 20)}</span><span>${field("rODv", "Their department rating", 1, 0, 5)}</span></div>
+    <div class="two" id="rOTW"><span>${field("rOT", "Their target number", 9, 1, 20)}</span><span>${field("rODv", "Their department rating", 1, 0, 5)}</span></div>
     <label class="chk"><input id="rOF" type="checkbox"> A focus of theirs applies</label><p class="sub" id="rOFL" hidden></p>
     <div class="two"><span>${numStep("rOB", "Extra dice they buy", 0, 0, 3)}</span><span></span></div>
     <div class="two"><span>${numStep("rOM", "Things against them: each 1 less", 0, 0, 5)}</span><span>${numStep("rOP", "In their favour: each 1 more", 0, 0, 5)}</span></div>
@@ -34,11 +34,10 @@ function oppFill(whoChanged) {
   if ([...$("#rOW").options].some(o => o.value === keep) && !whoChanged) $("#rOW").value = keep;
   oppStats();
 }
-// the resister's target number and department rating, from the roster; typed in for someone not in it
+// the resister's target number and department rating: from the roster (the GM can still change them), or typed in
 function oppStats() {
   const T = oppWho(),
     fs = T ? list(T.focuses) : [];
-  $("#rOTW").hidden = !!T;
   if (T) {
     $("#rOT").value = ((T.attributes || {})[$("#rOA").value] || 0) + ((T.departments || {})[$("#rOD").value] || 0);
     $("#rODv").value = (T.departments || {})[$("#rOD").value] || 0;
@@ -139,10 +138,10 @@ function oppBox(ok, total) {
   const gain = ok ? 0 : oppGain(roll.setup.diff, total),
     comp = o.comps ? html` ${o.name} also rolled ${String(o.comps)}${o.comps === 1 ? " complication" : " complications"}: handle ${o.comps === 1 ? "it" : "them"} now (p. 256).` : "";
   roll.oppGain = gain;
-  if (ok) return html`<div class="atkBox"><p>Won the opposed task: ${o.name} set Difficulty ${String(o.set)}.${comp}</p></div>`;
-  return html`<div class="atkBox"><p><b>${o.name} won the opposed task</b> and gains ${String(gain)} Momentum, to spend now as if they had succeeded (p. 256).${comp}</p>${
+  if (ok) return html`<div class="atkBox kBox"><p>Won the opposed task: ${o.name} set Difficulty ${String(o.set)}.${comp}</p></div>`;
+  return html`<div class="atkBox kBox"><p><b>Failed.</b> ${o.name} won the opposed task and gains ${String(gain)} Momentum, to spend now as if they had succeeded (p. 256).${comp}</p>${
     gain
-      ? html`<div class="trkBtns"><button type="button" class="btn pri" data-op="win">${o.side === "gm" ? "Add " + gain + " to Threat" : "Save " + gain + " to the group pool"}</button></div>`
+      ? html`<div class="trkBtns"><button type="button" class="btn pri" data-op="win">${o.side === "gm" ? "Add " + gain + " to Threat" : "Save " + gain + " to the Momentum pool"}</button></div>`
       : ""
   }</div>`;
 }
@@ -159,7 +158,7 @@ onDlg("op=win", b => {
     b.textContent = put + " saved" + (put < gain ? ", pool is full" : "");
   }
   b.disabled = true;
-  addLog(o.name + " won the opposed task: " + gain + " Momentum" + (o.side === "gm" ? " to Threat." : " to the group pool."), cur().id);
+  addLog(o.name + " won the opposed task: " + gain + " Momentum" + (o.side === "gm" ? " to Threat." : " to the Momentum pool."), cur().id);
   save();
   pools();
 });
