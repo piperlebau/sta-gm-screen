@@ -30,9 +30,19 @@ const SUP_TRAITS = [
 function crewSupport() {
   state.crewSupport = state.crewSupport || {limit: 0, used: 0};
   state.crewSupport.deptUsed = state.crewSupport.deptUsed || {};
-  const sh = state.chars.find(x => isShip(x) && x.side !== "gm" && x.crewSupport);
-  if (!state.crewSupport.limit && sh) state.crewSupport.limit = sh.crewSupport;
-  return state.crewSupport;
+  const sh = state.chars.find(x => isShip(x) && x.side !== "gm" && x.crewSupport),
+    cs = state.crewSupport;
+  // the ship's allotment (Core p. 186), taken again when the crew's ship changes or its figure does (a refit, a new
+  // talent); a number the GM typed in stays until then. Saves from before 2026-12-03 have no "from": copied as before.
+  if (sh && (!cs.limit || (cs.from && (cs.from !== sh.id || cs.base !== sh.crewSupport)))) {
+    cs.limit = sh.crewSupport;
+    cs.from = sh.id;
+    cs.base = sh.crewSupport;
+  } else if (sh && !cs.from) {
+    cs.from = sh.id;
+    cs.base = sh.crewSupport;
+  }
+  return cs;
 }
 // the crew's ship whose Crew Support counts (develop.js crewShip is the crew's ship for development)
 const csShip = () => state.chars.find(x => isShip(x) && x.side !== "gm" && x.crewSupport) || null;

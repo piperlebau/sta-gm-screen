@@ -659,7 +659,8 @@ function rankOpts(r) {
     list.filter(
       (x, i) => (ex !== "novice" || i <= list.indexOf(R.untappedMax[kind])) && (ex !== "veteran" || i >= list.indexOf(R.veteranMin[kind]))
     );
-  return html`<optgroup label="Officers">${ok(off, "officer").map(x => html`<option${x === d.fin.rank ? " selected" : ""}>${x}</option>`)}
+  // Cadet (p. 140): a Starfleet Academy student, below Ensign; not for a Veteran, whose lowest officer rank is higher
+  return html`${ex !== "veteran" ? html`<optgroup label="Starfleet Academy"><option${d.fin.rank === "Cadet" ? " selected" : ""}>Cadet</option></optgroup>` : ""}<optgroup label="Officers">${ok(off, "officer").map(x => html`<option${x === d.fin.rank ? " selected" : ""}>${x}</option>`)}
     </optgroup><optgroup label="Enlisted">${ok(enl, "enlisted").map(x => html`<option${x === d.fin.rank ? " selected" : ""}>${x}</option>`)}
     </optgroup>`;
 }
