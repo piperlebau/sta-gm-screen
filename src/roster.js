@@ -886,12 +886,23 @@ function crewActed(c) {
 function renderTurns() {
   renderRoster();
 }
+// prepared scenes: tabs like any scene while there are one or two; from three on, one "Prepared (N)" menu instead (the
+// owner's choice, 2026-12-03), so an adventure's scenes don't fill the bar
+const PREP_MENU = 3;
 function renderTabs() {
+  const preps = state.scenes.map((x, i) => [x, i]).filter(([x, i]) => x.prep && i !== state.active),
+    menu = state.scenes.filter(x => x.prep).length >= PREP_MENU;
   $("#sceneTabs").innerHTML = html`${state.scenes.map((x, i) => {
-    if (i === state.active) return "";
+    if (i === state.active || (menu && x.prep)) return "";
     const n = state.chars.filter(c => c.sceneId === x.id).length;
     return html`<button class="tab" data-i="${i}" title="${x.prep ? "Prepared: players see nothing of it until you start it" : "Switch to this scene"}">${sceneLabel(x, i)}${x.prep ? " (prepared)" : ""} <span class="sub">${n}${n === 1 ? " character" : " characters"}${x.prep ? "" : ", round " + x.round}</span></button>`;
-  })}<button class="btn" id="addScene" title="A second scene running at the same time, such as an away team while others stay on the bridge">Add a scene alongside</button>
+  })}${
+    menu && preps.length
+      ? html`<label class="sr" for="prepPick">Prepared scenes</label><select id="prepPick" class="prepPick" title="Prepared: players see nothing of these until you start one"><option value="">Prepared (${String(preps.length)})</option>${preps.map(
+          ([x, i]) => html`<option value="${String(i)}">${sceneLabel(x, i)}</option>`
+        )}</select>`
+      : ""
+  }<button class="btn" id="addScene" title="A second scene running at the same time, such as an away team while others stay on the bridge">Add a scene alongside</button>
     <button class="btn" id="prepScene" title="Set up a later scene: its name, traits, notes and NPCs. Players see nothing of it until you start it">Prepare a scene</button>${
       ADVENTURES.length ? html`<button class="btn" id="advScenes" title="Prepared scenes from a published adventure you own: notes in our own words, its NPCs, and buttons that open your PDF at its pages">Prepare from an adventure</button>` : ""
     }
@@ -905,6 +916,9 @@ function switchScene(i) {
   renderScene();
   renderTracks();
 }
+$("#sceneTabs").addEventListener("change", ev => {
+  if (ev.target.id === "prepPick" && ev.target.value !== "") switchScene(+ev.target.value);
+});
 $("#sceneTabs").addEventListener("click", ev => {
   const t = ev.target.closest(".tab");
   if (t) return switchScene(+t.dataset.i);

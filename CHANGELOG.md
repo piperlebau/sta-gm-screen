@@ -3,8 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-03 A Prepared menu from three prepared scenes (Claude Opus 5.5)
+- Three sketches went to the owner (a drop-down, a fold-out, a scene outline); she rarely prepares scenes and chose the drop-down with a threshold. One or two prepared scenes stay tabs as before; from three (roster.js PREP_MENU), they leave the tab row for one "Prepared (N)" menu (a native select, #prepPick), and picking one opens it. With none prepared, nothing changes.
+- No existing test changed: the prepared-tab test uses one prepared scene. tools/gm_test.py part adventure checks the menu and picking from it.
+
 ## 2026-12-03 Easier scenes: notes on top, next prepared scene, a test's result as it ends (Claude Opus 5.5)
-- The owner chose these from five ideas. One-tap rolls from adventure notes: dropped (her own adventures would never have them). A "Prepared" menu in place of prepared-scene tabs: waiting until the concept is worked out with her; she agreed to update the prepared-tab test then.
+- The owner chose these from five ideas. One-tap rolls from adventure notes: dropped (her own adventures would never have them). A "Prepared" menu in place of prepared-scene tabs: worked out with her next (see the entry above).
 - Notes on top, every scene: the Scene view's notes moved from the second column to just under the traits and Adventure rows, at about four lines; "Show all" / "Show less" (roster.js noteFit, notesOpen) appears when there is more. Pinning a sheet still hides them, as before.
 - End scene: "Next scene, one you prepared" when any scene is prepared; it lists them, and the one picked starts with the crew brought over (endScene with into, as the prepared bar's own button). In a test scene from an adventure, "How did the test go?" (Passed, Failed, Decide later) sets its result as it ends.
 - tools/gm_test.py part adventure: notes order and Show all, the test's result on ending, a prepared scene started from End scene. No test was changed.
