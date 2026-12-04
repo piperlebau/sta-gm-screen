@@ -34,6 +34,8 @@ const TALENT_FX = [
   {n: "The Ushaan", re: "any", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: re-roll any number of dice."},
   {n: "Warrior's Spirit", re: "pool", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: re-roll the whole pool."},
   {n: "To Battle!", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: Severity +1.", fx: {sev: 1}, on: 1},
+  {n: "Incisive Scrutiny", t: c => c.attr === "control" || c.attr === "insight", s: "On a success: ask one question, as if you had spent Momentum on Obtain Information.", res: "ok"},
+  {n: "Mind Meld", w: () => "A mind meld (touch; an unwilling subject may oppose it)", s: "Difficulty at least 1. Success links both minds, sharing thoughts and memories; Momentum buys more. Complications can mean Stress, pain, disorientation or lasting effects."},
   // species abilities that change a roll (sp: the species, so it counts even when the sheet doesn't list the ability)
   {n: "Synthetic Life-Form", sp: "Android", t: c => c.attr === "reason", s: "A Reason task: 1 automatic success.", fx: {auto: 1}, on: 1},
   {n: "Duranium Polyalloy Construction", t: c => c.attr === "fitness", s: "A Fitness task: 1 automatic success.", fx: {auto: 1}, on: 1},
@@ -176,6 +178,7 @@ const TALENT_MOMENTS = [
   // as a scene starts (Core p. 150): shown in the new scene's note
   {n: "Quick Survey", m: "start", s: "they may ask one Obtain Information question for free now, answered only from what their own senses tell them"},
   {n: "Well-Informed", m: "start", s: "they may add 1 Threat now to ask two Obtain Information questions about the situation or place, answered from contacts and rumours"},
+  {n: "Open Book", m: "start", s: "when a character enters the scene, they may spend 1 Momentum (Immediate) to ask one question about that character's emotions or surface thoughts (not someone immune to telepathy)"},
   {n: "Studious", m: "start", s: "whenever they spend Momentum on Obtain Information, they ask one more question"},
   {n: "Gut Feeling", m: "reinf", s: "reinforcements or a Reversal cost 2 more Threat in total"},
   {n: "Faith of the Heart", sp: "Human", m: "value", s: "they may also put 1 Momentum into the group pool"}

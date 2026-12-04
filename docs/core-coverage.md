@@ -360,29 +360,29 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Acute Senses (Aenar): re-roll 1d20 to detect something hidden | 151 | Reminder | talentfx.js | |
 | Chosen Speaker (Aenar): re-roll 1d20 to talk telepathically | 151 | Reminder | talentfx.js | |
 | Strong Pagh (Bajoran): Stress equal to Difficulty to auto-succeed resisting coercion | 151 | Reminder | talentfx.js | Stress not taken for you. |
-| Orb Experience (Bajoran): one extra value, doubled benefit once a session | 151 | Reference | Data only | The extra value is not added to the sheet; doubling not tracked. |
-| Open Book (Betazoid): 1 Momentum to ask about a newcomer's emotions | 151 | Reference | Data only | |
+| Orb Experience (Bajoran): one extra value, doubled benefit once a session | 151 | Reminder | play.js: a line in the value dialog (2026-12-04) | The extra value is not added to the sheet; doubling not tracked. |
+| Open Book (Betazoid): 1 Momentum to ask about a newcomer's emotions | 151 | Reminder | talentfx.js "start" moment: in the new scene's note (2026-12-04) | |
 | Abrupt Insights (Betazoid): raise complication range 1 to 3 in social conflict for the same bonus Momentum | 152 | Automated | talentfx.js (range and bonus "pick") | |
 | Regimented Mind (Cardassian): -1 Difficulty on a later task using Obtain Information | 152 | Automated | talentfx.js | |
-| The Ends Justify the Means (Cardassian): two Determination benefits when spent for a Directive | 152 | Reference | Data only | |
+| The Ends Justify the Means (Cardassian): two Determination benefits when spent for a Directive | 152 | Tracked | play.js: a second benefit when spending for a Directive (2026-12-04) | |
 | Cultural Flexibility (Denobulan): re-roll 1d20 on an unfamiliar culture | 152 | Reminder | talentfx.js | |
 | Parent Figure (Denobulan): ignore the first complication when two or more others are involved | 152 | Reminder | talentfx.js (holder and as assistant) | |
 | Greed Is Eternal (Ferengi): 1 Threat to re-roll the pool when profiting | 152 | Reminder | talentfx.js | Pool re-roll not offered as a button, text only. |
 | Never Place Friendship Above Profit (Ferengi): 1 Threat to avoid a complication's ill effect when assisting | 152 | Reminder | talentfx.js role "assist" | |
 | Resolute (Human): Stress + Command rating | 152 | Automated | rules.js `stressRule` (reads "increases by an amount equal to your command rating") | Same path as Tough. |
-| Spirit of Discovery (Human): Determination option of +3 group Momentum | 152 | Reference | Data only | The Determination spend list does not offer it (searched src for the name: none). |
+| Spirit of Discovery (Human): Determination option of +3 group Momentum | 152 | Automated | play.js: a Determination benefit, +3 Momentum (2026-12-04) | The Determination spend list does not offer it (searched src for the name: none). |
 | Killer's Instinct (Klingon): Deadly attack adds no Threat; others 1 Threat to make a Deadly attack on you harder | 153 | Automated | talentfx.js (own: fx deadlyFree; target role: Difficulty +1 and Threat 1), roller.js, player.js | |
 | Warrior's Spirit (Klingon): re-roll the whole pool on a melee attack or defence when dice were bought with Threat; free mek'leth or bat'leth | 153 | Reminder | talentfx.js (re "pool" button), attack.js `defTalent` (defence button) | Weapon: Reference. |
 | Pheromones (Orion): +2 Momentum persuading males of affected species; complication range +1 for females | 153 | Automated, see notes | talentfx.js (fx bonus 2) | The female side effect is in the text only. |
 | That Wasn't Me (Orion): 2 Momentum or 2 Threat makes someone trust you with no roll | 153 | Reference | Data only | |
 | Guile and Cunning (Romulan): 1 Threat makes detecting you 1 harder | 153 | Automated | talentfx.js role "foe" (GM roll against the holder), roller.js | |
 | Wary (Romulan): re-roll 1d20 to detect an enemy or hazard | 154 | Reminder | talentfx.js | |
-| Incisive Scrutiny (Tellarite): free Obtain Information question after a Control or Insight success | 154 | Reference | Data only | |
+| Incisive Scrutiny (Tellarite): free Obtain Information question after a Control or Insight success | 154 | Reminder | talentfx.js (2026-12-04) | |
 | Asking the Right Questions (Tellarite): re-roll 1d20 on a task tied to answers this scene | 154 | Reminder | talentfx.js | |
 | Joined (Trill): symbiont trait, and up to twice an adventure a temporary focus | 154 | Reference | Data only | The trait and the focus are not added by the builder (searched builder.js and lifepath.js). |
 | Former Initiate (Trill): re-roll the pool after Determination sets a die to 1 (Control or Reason) | 154 | Reminder | talentfx.js (re "pool" button) | Not allowed with Joined: not enforced. |
 | Kolinahr (Vulcan): Mental Discipline costs 1 Stress, and Fatigue no longer raises emotional traits | 154 | Reference | Data only | HANDOFF item 8 confirmed: no "Resist an emotion" button, and no Fatigued note on emotional traits. Mental Discipline's own text (Stress based on Control) is automated, see Species chapter file. |
-| Mind Meld (Vulcan): Control + Science, Difficulty at least 1 | 154 | Reference | Data only | |
+| Mind Meld (Vulcan): Control + Science, Difficulty at least 1 | 154 | Reminder | talentfx.js (2026-12-04) | |
 | Nerve Pinch (Vulcan): melee Stun 3 Intense; Science or Medicine in place of Security | 154 | Automated | rules.js `speciesWeapons` (adds the attack), attack.js (starts on the best of the three), player.js | |
 
 ### Augmented, cybernetic and esoteric talents (pp. 155 to 156)

@@ -1607,6 +1607,12 @@ async def fight(b):
     m0 = await pg.evaluate("state.momentum")
     await pg.check("#vFaith"); await pg.click('[data-val="go"]')
     check("Faith of the Heart: 1 Momentum into the pool", await pg.evaluate("state.momentum") == min(6, m0 + 1))
+    # Spirit of Discovery (p. 153): a Determination benefit of its own, 3 Momentum into the pool
+    await pg.evaluate("const c = charById('pi'); c.special.push({name: 'Spirit of Discovery'}); c.det = 2; state.momentum = 1; save(); valueDlg(c)")
+    await pg.select_option("#vDo", "spend"); await pg.dispatch_event("#vDo", "input")
+    await pg.select_option("#vHow", "Spirit of Discovery"); await pg.click('[data-val="go"]')
+    check("Spirit of Discovery: 3 Momentum into the pool, 1 Determination spent", await pg.evaluate("[state.momentum, charById('pi').det].join()") == "4,1")
+    await pg.evaluate("const c = charById('pi'); c.special = c.special.filter(t => t.name !== 'Spirit of Discovery'); save()")
     # Close-Knit Crew as the next scene begins
     await pg.evaluate("charById('wo').special.push({name: 'Close-Knit Crew'}); charById('pi').special.push({name: 'Close-Knit Crew'}); state.momentum = 1; save(); endScene('')")
     check("Close-Knit Crew: named when the pool is short", "Close-Knit Crew (Worf, Picard)" in await pg.evaluate("cur().note"), await pg.evaluate("cur().note"))

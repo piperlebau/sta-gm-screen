@@ -259,7 +259,11 @@ function valueDlg(c) {
       <option value="comply">It gets in the way, and they give in to it: gain 1 Determination</option></select>
       <div id="vSpendWrap"><label for="vHow">Benefit</label><select id="vHow">${
         det && det.table ? det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`) : html`<option>Spent</option>`
-      }</select><div id="vTalW" hidden><label for="vTal">The talent, for the rest of this scene (they must meet its requirements)</label>
+      }${hasTalent(c, "Spirit of Discovery") ? html`<option value="${SPIRIT}">${SPIRIT}: add 3 Momentum to the group pool (Core p. 153)</option>` : ""}</select>${
+        hasTalent(c, "The Ends Justify the Means") && det && det.table
+          ? html`<div id="vHow2W" hidden><label for="vHow2">Second benefit (The Ends Justify the Means, a Directive: Core p. 152)</label><select id="vHow2">${det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`)}</select></div>`
+          : ""
+      }${hasTalent(c, "Orb Experience") ? html`<p class="sub">Orb Experience (Core p. 151): once a session, with the value from the vision, two benefits, or 2 Determination instead of 1.</p>` : ""}<div id="vTalW" hidden><label for="vTal">The talent, for the rest of this scene (they must meet its requirements)</label>
       <input id="vTal" list="vTalL" maxlength="60"><datalist id="vTalL">${DATA.filter(e => e.section === "talents").map(e => html`<option value="${e.title}"></option>`)}</datalist></div></div>
       <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label>
       <input id="vComp" type="text" maxlength="80"></div>
@@ -280,6 +284,7 @@ function valueDlg(c) {
       }
       $("#vSpendWrap").hidden = act !== "spend";
       $("#vTalW").hidden = !/special technique/i.test($("#vHow").value); // Special Technique: which talent (p. 262)
+      if ($("#vHow2W")) $("#vHow2W").hidden = !dir;
       // Faith of the Heart (Human, Core p. 107): a value, not a Directive, used to gain or spend Determination
       $("#vFaithW").hidden = !faithOf(c) || dir || !$("#vWhich");
       $("#vCompWrap").hidden = act !== "comply";
@@ -316,7 +321,12 @@ onDlg("val=go", () => {
     c.det -= 1;
     const st = /special technique/i.test(how) ? $("#vTal").value.trim() : "",
       got = st && stGrant(c, st, c.sceneId);
-    text = c.name + " spent Determination on “" + which + "”: " + how + (got ? ", " + st.slice(0, 60) + " for the rest of the scene" : "") + ". Now " + c.det + " of 3.";
+    const how2 = dir && $("#vHow2W") ? $("#vHow2").value : ""; // The Ends Justify the Means (p. 152)
+    text = c.name + " spent Determination on “" + which + "”: " + how + (how2 ? ", and " + how2 + " (The Ends Justify the Means)" : "") + (got ? ", " + st.slice(0, 60) + " for the rest of the scene" : "") + ". Now " + c.det + " of 3.";
+    if (how === SPIRIT) {
+      state.momentum = Math.min(6, state.momentum + 3); // Spirit of Discovery (p. 153)
+      text += " The pool is now " + state.momentum + ".";
+    }
   } else {
     const before = c.det;
     c.det = Math.min(3, c.det + 1);
@@ -345,7 +355,7 @@ onDlg("val=go", () => {
   addLog(text, c.sceneId);
   notifyChar(c, text);
   save();
-  if (faith) pools();
+  if (faith || how === SPIRIT) pools();
   renderRoster();
   renderScene();
   closeDlg();
@@ -353,6 +363,7 @@ onDlg("val=go", () => {
 });
 
 // Faith of the Heart: the Human species ability (Core p. 107)
+const SPIRIT = "Spirit of Discovery"; // a Determination benefit only its holders have (Core p. 153)
 const faithOf = c => !!c && c.kind === "pc" && talentMoment([c], "value", speciesName, 1).length > 0;
 // Keeping the initiative (Core p. 260 Momentum table: 2, Immediate; not again until an opponent has acted)
 // an ally NPC takes its turns on the players' side (the owner's ruling, 2026-12-03, after Modiphius's 2e "Jem'Hadar" example of play)

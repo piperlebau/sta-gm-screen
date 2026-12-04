@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-04 Talent coverage, group 8: species (Claude Opus 5.5)
+- The eight text-only Core species talents, each read in full (pp. 151 to 154).
+- Spirit of Discovery (Human): a Determination benefit only its holders see in the value dialog: 3 Momentum into the pool (play.js SPIRIT).
+- The Ends Justify the Means (Cardassian): spending Determination for a Directive, a second benefit to pick (logged with the first).
+- Orb Experience (Bajoran): a line in the value dialog (once a session, the vision's value gives two benefits or 2 Determination). The app can't tell which value is the vision's, so it stays a reminder.
+- Open Book (Betazoid): in the new scene's note ("start" moment) for when a character enters. Characters who arrive later in a scene aren't prompted.
+- Incisive Scrutiny (Tellarite) and Mind Meld (Vulcan): roll reminders.
+- Not built: That Wasn't Me (Orion): it triggers on someone else's trust roll; stays text. Resolute was already applied (maximum Stress, per docs/core-coverage.md); not rechecked.
+- Tests: tools/gm_test.py part fight checks Spirit of Discovery (3 Momentum, 1 Determination spent). No existing check changed.
+
 ## 2026-12-04 Talent coverage, group 7: Medicine (Claude Opus 5.5)
 - The four text-only Medicine talents, each read in full (pp. 164 and 165). All roll reminders, no maths: Don't You Die on Me! (Determination, Daring + Medicine, Difficulty 3; success: alive but Defeated for the rest of the adventure; failure: dead; time limits as the book gives them), Positive Reinforcement (once a mission, Presence + Medicine, Difficulty 3: Boosted Confidence until the mission ends, one pool re-roll; a failed re-rolled task loses the trait), Stimulant Shot (First Aid on a Defeated ally: 1 Threat, Stress back equal to Medicine; once an adventure per ally), Surgery Savant (surgery extended task: Impact +1).
 - Not checked: Bedside Manner and Triage, which HANDOFF listed as "partly" from a code search only.
