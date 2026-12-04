@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-03 Talents gained in play: requirements and Tough (Claude Opus 5.5)
+- From the review list ("Talents gained in play skip their requirements"); the owner asked for it. Read first: pp. 146 (a supporting character "gains a single talent that they meet the requirements for"), 167 (an adjustment swaps a talent "for which you meet the prerequisites") and 150 (Tough).
+- The builder's requirement check moved to rules.js talentReq (builder.js reqCheck now calls it; same results in the builder). Two additions for play: a supporting character can't take a "Main character" talent, and a creation-only talent can't be taken in play.
+- Checked, never blocked (the GM can allow it): the development walk's talent fields (milestone, adjustment, and a supporting character trained through one) show the requirement as you type; Bring back improvements marks talents they don't meet in its list. When one is taken anyway, the log says so.
+- A talent added in play gets its text from the talent list (develop.js talGained), so Tough's +2 counts; a main character's maximum Stress is worked out again if it was following the rule (a number typed by hand stays). Supporting characters' maximum Stress isn't changed this way (their rule differs: p. 147).
+- Tests: rules_test checks talentReq; gm_test.py part smalls checks the GM side and Tough. No existing test changed.
+
 ## 2026-12-03 The small rules from the review list (Claude Opus 5.5)
 - The owner asked for all the small items ("What's left" in HANDOFF). Each was read in the book first and committed on its own.
 - NPC leftover Momentum to Threat outside attacks (p. 325): already there. The roller's result offers "Add N to Threat" on any GM-side roll; p. 325 says the NPC "may" spend it, so a button is right. No change.
