@@ -424,11 +424,11 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Attack Run (Conn 4+): Attack Pattern does not lower the Difficulty of attacks against you | 158 | Automated | shipfire.js (`aRun`) | |
 | Covering Advance: 2 Momentum; attacks that skip you have Difficulty equal to your Scale | 158 | Reminder | talentfx.js | |
 | Efficient Evasion: +1 group Momentum on a second Evasive Action in a row | 158 | Automated | stations.js `helmTalents` | "In a row" read as consecutive rounds (HANDOFF ruling). |
-| Fly-By: Swift Action with a piloting task does not raise the second task's Difficulty | 158 | Reference | Data only | |
+| Fly-By: Swift Action with a piloting task does not raise the second task's Difficulty | 158 | Reminder | talentfx.js (2026-12-04) | |
 | Glancing Impact: succeeding at Evasive Action gives +2 Resistance until your next turn | 158 | Differs | shipfire.js (`glance`), HANDOFF "Rulings" | Book says succeed at the Evasive Action task, bonus lasts until the pilot's next turn. App gives +2 Resistance on a hit while the ship is under Evasive Action (owner told, may rule otherwise). |
 | Hands-On Pilot (Conn 3+, Engineering 3+): ship scores 2 up to double its department on Warp, Evasive, Attack Pattern; +1 complication when anyone else pilots | 158 | Automated | talentfx.js (own: shipCrit; ally role: range +1) | |
 | Inertia: 1 Momentum for an extra zone with Impulse | 158 | Reference | Data only | |
-| Multi-tasking: use Conn for Override at a helm or navigator station | 158 | Reference | Data only | |
+| Multi-tasking: use Conn for Override at a helm or navigator station | 158 | Reminder | talentfx.js (2026-12-04) | |
 | Pathfinder: -1 to -3 Difficulty plotting a course, +1 complication range per point | 158 | Automated | talentfx.js (diff and range "cut") | |
 | Precise Evasion: Evasive Action does not raise attack Difficulty | 158 | Automated | shipfire.js (`prec`) | |
 | Precision Maneuvering: re-roll 1d20 on careful maneuvering | 158 | Reminder | talentfx.js | |

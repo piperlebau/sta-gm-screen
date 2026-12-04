@@ -73,6 +73,8 @@ const TALENT_FX = [
   {n: "Visit Every Star", w: () => "A navigation task", s: "1 bonus Momentum on a success, to spend now.", fx: {bonus: 1}},
   {n: "Starship Expert", t: c => c.dept === "conn", w: () => "Identifying or understanding a type of starship", s: "On a success: 1 bonus Momentum for Obtain Information or a weakness trait.", res: "ok"},
   {n: "Zero-G Combat", t: c => !!c.atk, w: () => "In zero or micro gravity", s: "Use the higher of Conn or Security, and ignore gravity's Difficulty increase."},
+  {n: "Fly-By", w: () => "The second task of a Swift Action, when one of the two tasks is piloting a vessel", s: "Don't add the usual +1 Difficulty to the second task."},
+  {n: "Multi-tasking", w: () => "The Override major action at a station with the helm or navigator position", s: "Use your Conn instead of the usual department: pick Conn above."},
   // Engineering (pp. 159 to 161)
   {n: "I Know My Ship", w: () => "Tracking down a technical fault on your ship", s: "The first die you buy is free.", fx: {free: 1}},
   {n: "Jury-Rig", t: c => c.dept === "engineering", w: () => "A repair (once per device; repairing it again later is +1 Difficulty)", s: "2 Difficulty lower (not below 0). It lasts one scene, 1 Momentum for each scene more.", fx: {diff: -2, floor: 0}},

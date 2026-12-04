@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-04 Talent coverage, group 4: Conn (Claude Opus 5.5)
+- The three text-only Conn talents, each read in full (p. 158). The app has no Swift Action, Impulse or Override, so nothing to hook into beyond the roll dialog.
+- Roll dialog reminders, no maths (a wrong -1 would go unnoticed): Fly-By (the second task of a Swift Action isn't +1 Difficulty when one task is piloting), Multi-tasking (Override at a helm or navigator station: use Conn).
+- Not built: Inertia (one more zone on Impulse for 1 Momentum): the app has no zones or Impulse. Stays text.
+- Tests: none new (reminders only, the same path as the existing ones); quick suite run.
+
 ## 2026-12-04 Talent coverage, group 3: Command (Claude Opus 5.5)
 - The five text-only Command talents, each read in full (pp. 156 and 157).
 - Bolster: a roll reminder on a Command success (each 1 Momentum, one ally who can see and hear recovers 1 Stress; 1 per ally each time).
