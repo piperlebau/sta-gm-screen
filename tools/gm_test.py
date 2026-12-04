@@ -1578,6 +1578,12 @@ async def fight(b):
     await pg.evaluate("hitDlg(charById('wo')); $('#hSev').value = 4; $('#hCover').checked = true; $('#dlgBody').oninput()")
     check("prone in cover: +1 Protection", "after Protection 1" in await pg.inner_text("#hOut"))
     await pg.evaluate("closeDlg()")
+    # Precautions (p. 157): someone else prevents the Injury, once a scene
+    n0 = await pg.evaluate("charById('pi').special.push({name: 'Precautions'}); save(); hitDlg(charById('wo')); list(charById('wo').injuries).length")
+    await pg.click('[data-h="prec"]')
+    again = await pg.evaluate("hitDlg(charById('wo')); !document.querySelector('[data-h=\"prec\"]')")
+    check("Precautions: no Injury, not offered again this scene", await pg.evaluate("list(charById('wo').injuries).length") == n0 and again)
+    await pg.evaluate("closeDlg(); charById('pi').special = charById('pi').special.filter(t => t.name !== 'Precautions'); save()")
     # rest
     await pg.evaluate("charById('wo').stress = 9; restDlg(charById('wo'))")
     await pg.select_option("#restKind", "break"); await pg.dispatch_event("#restKind", "input"); await pg.click('[data-rest="go"]')
@@ -1695,6 +1701,7 @@ async def crew4(b):
     await pg.evaluate("""() => { state.chars.push({id: 'gx', kind: 'ship', name: 'USS Enterprise', side: 'crew', sceneId: cur().id, scale: 6, crewSupport: 6,
       special: [{name: 'Abundant Personnel', text: 'x'}], systems: {}, departments: {}, breaches: {}, shields: 10, shieldsMax: 10, attacks: []}); save(); renderRoster(); }""")
     check("Supervisor: +1, twice with Abundant Personnel", await pg.evaluate("[crewSupport().limit, supervisorBonus().n, csLimit()].join()") == "6,2,8")
+    await pg.evaluate("charById('wo').special.push({name: 'Advanced Team Dynamics'}); save()")
     await pg.click("#addChar"); await pg.select_option("#aKind", "supwiz"); await pg.click("#dlgOk"); await pg.wait_for_timeout(200)
     check("the limit shows the Supervisor's share", "+ 2 (Supervisor: Worf)" in await pg.inner_text("#dlgBody"))
     await pg.select_option("#swDept", "engineering"); await pg.click('[data-swt="Technician"]'); await pg.click('[data-sw="next"]')
@@ -1708,12 +1715,14 @@ async def crew4(b):
     await settle(600); await pg.click('[data-sw="next"]')
     await pg.fill("#swName", "Ensign Barclay"); await settle(600)
     check("Abundant Personnel: offered on the last step", await pg.locator("#swAP").count() == 1)
-    await pg.check("#swAP"); await settle(200)
+    await pg.check("#swAP"); await pg.check("#swATD"); await settle(200)
     await pg.click('[data-sw="next"]'); await settle(200)
     check("Abundant Personnel: 2 Crew Support used, and the improvement opens", await pg.evaluate("crewSupport().used") == 2 and "Improve Ensign Barclay" in await pg.inner_text("#dlgTitle"))
     await pg.select_option("#bkWhat", "focus"); await pg.dispatch_event("#bkWhat", "input"); await pg.fill("#bkTxt", "Holodeck Programming"); await pg.click('[data-back="go"]')
+    check("Advanced Team Dynamics (p. 156): a second free improvement opens", "Advanced Team Dynamics" in await pg.inner_text("#dlgBody"))
+    await pg.select_option("#bkWhat", "focus"); await pg.dispatch_event("#bkWhat", "input"); await pg.fill("#bkTxt", "Diagnostics"); await pg.click('[data-back="go"]')
     got = await pg.evaluate("(() => { const c = state.chars.find(x => x.name === 'Ensign Barclay'); return [c.focuses.length, c.improved.focus, crewSupport().used].join(); })()")
-    check("the improvement is added, nothing more paid", got == "4,1,2", got)
+    check("both improvements are added, nothing more paid", got == "5,2,2", got)
     check("no page errors (crew4)", not errs, errs[:3])
 async def leftovers(b):
     """Batch 6 (Core pp. 239 to 245, 280 to 282, 346 to 352, 368): NPC special rules, NPC values, Escalation, allies,

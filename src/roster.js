@@ -464,7 +464,7 @@ function hitDlg(c) {
         else if (c.stress + sev <= c.stressMax)
           o = html`<button type="button" class="btn pri" data-h="avoid">Avoid: mark ${sev} Stress</button>`;
         else o = '<button type="button" class="btn pri" data-h="avoid">Avoid: fill the Stress track and take a complication</button>';
-        o += take + ff;
+        o += take + ff + precBtn(c);
         if (local && c.kind === "pc") o += '<button type="button" class="btn" data-h="ask">Let the player choose</button>';
       } else if (usesThreat(c)) {
         const pay = npcSpend(c, sev, state.threat, !!c.ally);
@@ -526,10 +526,22 @@ function hitNextOpen(next) {
   if ($("#hPierce")) $("#hPierce").checked = !!n.pierce;
   if ($("#dlgBody").oninput) $("#dlgBody").oninput();
 }
+// Precautions (Core p. 157): once a scene, someone else in the crew prevents an ally's Injury (a ship's Breach: not built)
+const precWho = c => state.chars.filter(x => x !== c && x.sceneId === c.sceneId && isCrew(x) && !x.defeated && hasTalent(x, "Precautions") && x.precUsed !== c.sceneId);
+const precBtn = c => {
+  const x = precWho(c)[0];
+  return x ? html`<button type="button" class="btn" data-h="prec">Precautions (${x.name}): prevent this Injury</button>` : "";
+};
 function applyHit(c, h, a) {
   const {sev, type} = h;
   hitAskClear(c);
-  if (a === "avoid") {
+  if (a === "prec") {
+    const x = precWho(c)[0];
+    if (x) {
+      x.precUsed = c.sceneId;
+      addLog(x.name + "'s Precautions: " + c.name + " takes no Injury (Core p. 157).", c.sceneId);
+    }
+  } else if (a === "avoid") {
     if (isCrew(c)) {
       if (c.stress + sev > c.stressMax) cur().note = c.name + " filled the Stress track: give them a complication.";
       c.stress = clamp(c.stress + sev, 0, c.stressMax);

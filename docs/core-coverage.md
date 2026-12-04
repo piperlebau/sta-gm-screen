@@ -401,10 +401,10 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 ### Command talents (pp. 156 to 157)
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
-| Advanced Team Dynamics (Command 4+, CO or XO): extra improvement for a supporting character the first time brought in | 156 | Reference | Data only | support.js has the improvements list; the extra one is not offered. |
+| Advanced Team Dynamics (Command 4+, CO or XO): extra improvement for a supporting character the first time brought in | 156 | Tracked | support.js: a tick box when a supporting character is introduced; one free improvement (2026-12-04) | support.js has the improvements list; the extra one is not offered. |
 | Advisor: the assisted character may re-roll a d20 when you assist with Command | 156 | Reminder | talentfx.js role "assist" | |
 | Bargain: re-roll a d20 on Persuade after a Negotiation offer; Impact +1 in an extended task | 156 | Reminder | talentfx.js | Impact +1 half not mentioned. |
-| Bolster: spend Momentum so allies recover 1 Stress each | 156 | Reference | Data only | |
+| Bolster: spend Momentum so allies recover 1 Stress each | 156 | Reminder | talentfx.js, Command success (2026-12-04) | |
 | Call Out Targets (Command 3+ and Security 3+): assisted attack gets 2 bonus Momentum | 157 | Automated | talentfx.js role "assist" (bonus 2, on) | |
 | Call to Action: Prepare gives an ally a minor action | 157 | Reference | Data only | |
 | Cold Reading: 1 bonus Momentum for Obtain Information; may ignore Resistance of a social extended task | 157 | Reminder | talentfx.js (on success) | Resistance half omitted from the reminder. |
@@ -414,7 +414,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Follow My Lead: after a success, Determination lets an ally's next task count as assisted by you | 157 | Reminder | talentfx.js role "ally" | |
 | Multi-Discipline: an extra Role Benefit | 157 | Reference | Data only | |
 | Plan of Action: allies' successes with your plan trait give 2 bonus Momentum | 157 | Automated | talentfx.js role "ally" (bonus 2) | |
-| Precautions: once a scene, prevent an Injury or Breach | 157 | Reference | Data only | |
+| Precautions: once a scene, prevent an Injury or Breach | 157 | Tracked | roster.js precBtn: prevents an ally's Injury in the hit dialog, once a scene; a ship's Breach not built (2026-12-04) | |
 | Supervisor (main character): ship's Crew Support +1 each | 157 | Missing | rules.js (Crew Support = Scale, etc.); support.js `crewSupport()` takes the ship's figure | Nothing adds 1 per Supervisor (searched src for the name; only "supervisory" supporting characters). |
 | Teacher: after creating a trait for an ally, they re-roll a d20 once | 157 | Reminder | talentfx.js role "ally" | |
 

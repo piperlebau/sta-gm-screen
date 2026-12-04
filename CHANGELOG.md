@@ -3,6 +3,14 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-04 Talent coverage, group 3: Command (Claude Opus 5.5)
+- The five text-only Command talents, each read in full (pp. 156 and 157).
+- Bolster: a roll reminder on a Command success (each 1 Momentum, one ally who can see and hear recovers 1 Stress; 1 per ally each time).
+- Precautions: a button in the hit dialog for a crew character, when someone else in the scene holds it: no Injury, logged, once a scene for that holder (precUsed = the scene's id). "An ally" read as someone other than the holder. A ship's Breach is not built yet (the ship damage dialog).
+- Advanced Team Dynamics: a tick box on the supporting character's last step, beside Abundant Personnel, naming the main characters who hold it: one free improvement (support.js FREE_WHY). With both ticked, the two improvements open one after the other (backDlg now takes a list). "The first one they introduce this mission" is the people's call; the app doesn't track it.
+- Not built: Call to Action (the app has no Prepare minor action for characters to hook into) and Multi-Discipline (a second role benefit in the builder). Both stay text.
+- Tests: tools/gm_test.py part fight checks Precautions. Part crew4 now also ticks Advanced Team Dynamics, so its last check changed from one improvement (4 focuses, 1 improved) to two (5, 2), still 2 Crew Support: changed because the test does more, not to make it pass.
+
 ## 2026-12-04 Reroute Power in line with the book: several systems at once, and More Power! (Claude Opus 5.5)
 - The owner asked whether Reroute Power is in line with the book. Read every mention (pp. 160, 185, 225, 303, the ship talents, and the example on p. 313). Mostly yes: Reserve Power at the start of each scene, Reroute Power uses it with no roll, the next task that system assists gets a ship's die of 1 and double complications, Regain Power gets it back.
 - Not in line: a ship held one rerouted system (c.reroute), so a second reroute (after Regain Power or Secondary Reactors) wiped out the first. Nothing in the book cancels an earlier reroute, and p. 313 has O'Brien using More Power! to reroute to Weapons and Structure at once.

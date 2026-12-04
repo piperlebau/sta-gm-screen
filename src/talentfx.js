@@ -59,6 +59,7 @@ const TALENT_FX = [
   {n: "Neural Interface", re: 1, w: () => "Linked to the computer the task uses", s: "Re-roll one d20."},
   {n: "Sensory Replacement", re: 1, w: () => "Finding something hidden, or a detail your artificial sense picks up", s: "Re-roll one d20."},
   // Command (pp. 156 to 157)
+  {n: "Bolster", t: c => c.dept === "command" && c.crew, w: () => "An action scene", s: "On a success: each 1 Momentum spent lets one ally who can see and hear you recover 1 Stress (each ally only 1 Stress each time).", res: "ok"},
   {n: "Bargain", re: 1, w: () => "Persuading someone you made a Negotiation offer to", s: "Re-roll one d20."},
   {n: "Cold Reading", w: () => "Social conflict", s: "On a success: 1 bonus Momentum for Obtain Information about someone involved.", res: "ok"},
   {n: "Defuse the Tension", w: () => "Persuading someone not to turn to violence", s: "The first die you buy is free.", fx: {free: 1}},
