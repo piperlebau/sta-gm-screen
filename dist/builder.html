@@ -574,6 +574,12 @@ function shipHit(c, o, rnd) {
     if (c.shields === 0) breaches++;
     out.push(d + " damage" + (o.pierce ? " (Piercing)" : " after Resistance") + ": shields " + before + " to " + c.shields + ".");
   }
+  // Precautions (Core p. 157): one breach from this hit prevented (o.prevented tells the caller it was used)
+  if (o.prevent && breaches > 0) {
+    breaches--;
+    o.prevented = true;
+    out.push("Precautions: one breach prevented.");
+  }
   if (shaken && o.depleting) {
     shaken = 0;
     out.push("Depleting: not shaken.");

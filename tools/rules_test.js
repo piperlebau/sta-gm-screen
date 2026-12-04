@@ -989,6 +989,15 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     R.rerouteUse(s, "weapons");
     eq("Reroute Power: two systems at once, each used up alone", [both, s.rerouted.join("+"), R.rerouteOn(s, "structure")], ["weapons+structure", "structure", true]);
   }
+  {
+    // Precautions (Core p. 157): one breach from a hit prevented
+    const mk = () => ({kind: "ship", side: "crew", scale: 4, shields: 0, shieldsMax: 10, resistance: 1, systems: {weapons: 9, structure: 9}, departments: {}, breaches: {}});
+    const a = mk(), b = mk(), o = {dmg: 5, sys: "weapons", prevent: 1};
+    R.shipHit(a, {dmg: 5, sys: "weapons"}, () => 10);
+    R.shipHit(b, o, () => 10);
+    const n = s => Object.values(s.breaches).reduce((x, y) => x + y, 0);
+    eq("Precautions: a hit's breach prevented, and the caller told", [n(a), n(b), !!o.prevented], [1, 0, true]);
+  }
   const gal = {kind: "ship", scale: 6, departments: {engineering: 3}, systems: {engines: 10, structure: 10}, breaches: {engines: 3, structure: 4}};
   eq("warp core: critical damage with Engines destroyed", [R.enginesDestroyed(gal), R.coreBreach(gal)], [true, true]);
   eq("warp core: not before critical damage", R.coreBreach(Object.assign({}, gal, {breaches: {engines: 3}})), false);

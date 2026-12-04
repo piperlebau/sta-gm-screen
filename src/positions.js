@@ -41,7 +41,9 @@ function posDlg(c) {
     c.name + ": position",
     html`<div class="trkBtns"><button type="button" class="btn" data-pos="prone">${s.prone ? "Stand up" : "Drop prone"}</button>${
       s.aim === r ? "" : html`<button type="button" class="btn" data-pos="aim">Aim</button>`
-    }</div><p class="hint">Minor actions. Aim: re-roll one d20 on an Attack this turn. Prone: harder to hit from Medium range or further, easier up close.</p>
+    }</div><p class="hint">Minor actions. Aim: re-roll one d20 on an Attack this turn. Prone: harder to hit from Medium range or further, easier up close.</p>${
+      hasTalent(c, "Call to Action") ? html`<p class="hint">Call to Action (Core p. 157): in a conflict, their Prepare minor action can give one ally they can talk to a minor action of that ally's choice, taken at once.</p>` : ""
+    }
       <label class="chk"><input id="posReach" type="checkbox"${s.reach ? " checked" : ""}> Within Reach of an enemy</label>
       <p class="hint">+1 Difficulty to any task but a melee attack.</p><label for="posGuard">Guard: protect</label><select id="posGuard">
       <option value="${c.id}">${c.name}</option>${allies.map(x => html`<option value="${x.id}">${x.name}, within Reach</option>`)}</select>

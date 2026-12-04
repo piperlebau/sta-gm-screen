@@ -1672,6 +1672,11 @@ async def ships3(b):
     got = await pg.evaluate("[state.momentum, state.threat].join()")
     check("Piercing Salvo: 1 Momentum and 1 Threat paid as it fires", got.startswith("2,") and int(got.split(",")[1]) >= 1, got)
     await pg.evaluate("closeDlg()")
+    # Precautions (p. 157) on the crew's ship: a hit's breach prevented, once a scene
+    b0 = await pg.evaluate("(() => { const s = charById('aj'), x = stationCrew(s)[0]; x.special = (x.special || []).concat([{name: 'Precautions'}]); s.shields = 0; save(); damageDlg(s); return Object.values(s.breaches || {}).reduce((a, b) => a + b, 0); })()")
+    await pg.check("#sdPrec"); await pg.fill("#sdDmg", "5"); await pg.click('[data-d="apply"]')
+    got = await pg.evaluate("(() => { const s = charById('aj'); closeDlg(); damageDlg(s); const again = !!document.querySelector('#sdPrec'); closeDlg(); return [Object.values(s.breaches || {}).reduce((a, b) => a + b, 0), again].join(); })()")
+    check("Precautions: the ship's breach prevented, not offered again this scene", got == str(b0) + ",false", [b0, got])
     # Prepare at Tactical: shields and weapons
     await pg.evaluate("charById('aj').shields = 12; save(); stationsDlg(charById('aj'))")
     await pg.click('[data-sta="shields"]')

@@ -528,7 +528,7 @@ function hitNextOpen(next) {
   if ($("#hPierce")) $("#hPierce").checked = !!n.pierce;
   if ($("#dlgBody").oninput) $("#dlgBody").oninput();
 }
-// Precautions (Core p. 157): once a scene, someone else in the crew prevents an ally's Injury (a ship's Breach: not built)
+// Precautions (Core p. 157): once a scene, someone else in the crew prevents an ally's Injury (a ship's Breach: ships.js precShipWho)
 const precWho = c => state.chars.filter(x => x !== c && x.sceneId === c.sceneId && isCrew(x) && !x.defeated && hasTalent(x, "Precautions") && x.precUsed !== c.sceneId);
 const precBtn = c => {
   const x = precWho(c)[0];

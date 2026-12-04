@@ -129,6 +129,11 @@ async def table(b):
         check("called roll can include the ship's assist", "USS Test assists" in await pl.inner_text("#dlgBody") and await pl.locator("#rADie").count() == 1)
         await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "1 2"); await pl.fill("#rADie", "1"); await pl.click("#rGo"); await settle(300)
         check("ship's die is counted", "USS Test" in await pl.inner_text("#rResult")); await shut(pl)
+        # Reroute Power (p. 185) with a called roll: the phone is told, and the power goes with the roll
+        await gm.evaluate("charById('shx').rerouted = ['sensors']; save()")
+        await gm.locator('#roster .card[data-id="pc1"] [data-c="call"]').click(); await gm.select_option("#cShip", "shx"); await gm.select_option("#cSys", "sensors"); await gm.click('[data-call="send"]'); await settle(900)
+        check("a call with rerouted power: the phone is told, and the power is used", "power is rerouted" in await pl.inner_text("#dlgBody") and await gm.evaluate("charById('shx').rerouted.length") == 0)
+        await shut(pl)
         await gm.locator('#roster .card[data-id="shx"] [data-c="dmg"]').click(); await gm.fill("#sdDmg", "30"); await gm.click('[data-d="apply"]'); await gm.click("#dlgCancel"); await settle(900)
         check("crew are told when their ship is hit", "USS Test was hit" in await pl.inner_text("#pNoteBar"))
         await gm.evaluate("state.threat = 3; save(); pools();"); await gm.click("#tInfo"); await gm.locator('[data-sp][data-what*="einforce"]:not([disabled])').first.click(); await settle(300)

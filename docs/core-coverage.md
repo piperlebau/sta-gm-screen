@@ -374,12 +374,12 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Killer's Instinct (Klingon): Deadly attack adds no Threat; others 1 Threat to make a Deadly attack on you harder | 153 | Automated | talentfx.js (own: fx deadlyFree; target role: Difficulty +1 and Threat 1), roller.js, player.js | |
 | Warrior's Spirit (Klingon): re-roll the whole pool on a melee attack or defence when dice were bought with Threat; free mek'leth or bat'leth | 153 | Reminder | talentfx.js (re "pool" button), attack.js `defTalent` (defence button) | Weapon: Reference. |
 | Pheromones (Orion): +2 Momentum persuading males of affected species; complication range +1 for females | 153 | Automated, see notes | talentfx.js (fx bonus 2) | The female side effect is in the text only. |
-| That Wasn't Me (Orion): 2 Momentum or 2 Threat makes someone trust you with no roll | 153 | Reference | Data only | |
+| That Wasn't Me (Orion): 2 Momentum or 2 Threat makes someone trust you with no roll | 153 | Reminder | talentfx.js "start" moment (2026-12-04) | |
 | Guile and Cunning (Romulan): 1 Threat makes detecting you 1 harder | 153 | Automated | talentfx.js role "foe" (GM roll against the holder), roller.js | |
 | Wary (Romulan): re-roll 1d20 to detect an enemy or hazard | 154 | Reminder | talentfx.js | |
 | Incisive Scrutiny (Tellarite): free Obtain Information question after a Control or Insight success | 154 | Reminder | talentfx.js (2026-12-04) | |
 | Asking the Right Questions (Tellarite): re-roll 1d20 on a task tied to answers this scene | 154 | Reminder | talentfx.js | |
-| Joined (Trill): symbiont trait, and up to twice an adventure a temporary focus | 154 | Reference | Data only | The trait and the focus are not added by the builder (searched builder.js and lifepath.js). |
+| Joined (Trill): symbiont trait, and up to twice an adventure a temporary focus | 154 | Reminder | talentfx.js (the focus); rules.js TAL_EXCLUDES (2026-12-04) | The trait and the focus are not added by the builder (searched builder.js and lifepath.js). |
 | Former Initiate (Trill): re-roll the pool after Determination sets a die to 1 (Control or Reason) | 154 | Reminder | talentfx.js (re "pool" button) | Not allowed with Joined: not enforced. |
 | Kolinahr (Vulcan): Mental Discipline costs 1 Stress, and Fatigue no longer raises emotional traits | 154 | Reference | Data only | HANDOFF item 8 confirmed: no "Resist an emotion" button, and no Fatigued note on emotional traits. Mental Discipline's own text (Stress based on Control) is automated, see Species chapter file. |
 | Mind Meld (Vulcan): Control + Science, Difficulty at least 1 | 154 | Reminder | talentfx.js (2026-12-04) | |
@@ -389,7 +389,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
 | Augmented Ability: one automatic success on the chosen attribute, complication range +2 | 155 | Automated, see notes | talentfx.js (auto 1, range 2, on by default when it fits), TALENT_CHOICE attribute, rules.js | Can be taken per attribute only once in the builder (see p. 148). |
-| Durability: Protection 2 | 155 | Missing | rules.js `talentProtection` only knows Duranium Polyalloy Construction; roster.js `protOf` | The app computes Protection from species and that one talent; Durability adds nothing. A character who has it must be given Protection by hand. |
+| Durability: Protection 2 | 155 | Automated | rules.js TALENT_PROT: Protection 2 (row corrected 2026-12-04) | The app computes Protection from species and that one talent; Durability adds nothing. A character who has it must be given Protection by hand. |
 | Neural Interface (Cyborg): re-roll a d20 using the linked computer; a Deadly 4 Piercing Injury if the computer is damaged | 155 | Reminder | talentfx.js | The re-roll is a reminder; the Injury is not. |
 | Sensory Replacement (Cyborg): Artificial Sense trait, re-roll 1d20 to find hidden things | 155 | Reminder | talentfx.js | Trait is not added. |
 | Empathy (esoteric) | 155 | Reminder | talentfx.js (2026-12-04) | GM discretion. |
@@ -406,7 +406,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Bargain: re-roll a d20 on Persuade after a Negotiation offer; Impact +1 in an extended task | 156 | Reminder | talentfx.js | Impact +1 half not mentioned. |
 | Bolster: spend Momentum so allies recover 1 Stress each | 156 | Reminder | talentfx.js, Command success (2026-12-04) | |
 | Call Out Targets (Command 3+ and Security 3+): assisted attack gets 2 bonus Momentum | 157 | Automated | talentfx.js role "assist" (bonus 2, on) | |
-| Call to Action: Prepare gives an ally a minor action | 157 | Reference | Data only | |
+| Call to Action: Prepare gives an ally a minor action | 157 | Reminder | positions.js: a line in the Position dialog (2026-12-04) | |
 | Cold Reading: 1 bonus Momentum for Obtain Information; may ignore Resistance of a social extended task | 157 | Reminder | talentfx.js (on success) | Resistance half omitted from the reminder. |
 | Coordinated Efforts: assisted character's Impact +1 in an extended task | 157 | Reminder | talentfx.js role "assist" | |
 | Decisive Leadership: once a round, Keep the Initiative free | 157 | Missing | play.js `renderInit` offers 2 Momentum or 2 Threat (and a free option only for Strafing Run) | The free option would follow the Strafing Run pattern (`strafeFree`). |
@@ -414,7 +414,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Follow My Lead: after a success, Determination lets an ally's next task count as assisted by you | 157 | Reminder | talentfx.js role "ally" | |
 | Multi-Discipline: an extra Role Benefit | 157 | Reference | Data only | |
 | Plan of Action: allies' successes with your plan trait give 2 bonus Momentum | 157 | Automated | talentfx.js role "ally" (bonus 2) | |
-| Precautions: once a scene, prevent an Injury or Breach | 157 | Tracked | roster.js precBtn: prevents an ally's Injury in the hit dialog, once a scene; a ship's Breach not built (2026-12-04) | |
+| Precautions: once a scene, prevent an Injury or Breach | 157 | Tracked | roster.js precBtn (Injury) and ships.js precShipChk (a ship's breach, damage and Fire dialogs), once a scene (2026-12-04) | |
 | Supervisor (main character): ship's Crew Support +1 each | 157 | Missing | rules.js (Crew Support = Scale, etc.); support.js `crewSupport()` takes the ship's figure | Nothing adds 1 per Supervisor (searched src for the name; only "supervisory" supporting characters). |
 | Teacher: after creating a trait for an ally, they re-roll a d20 once | 157 | Reminder | talentfx.js role "ally" | |
 
@@ -502,7 +502,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 ### Medicine talents (pp. 164 to 165)
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
-| Bedside Manner: remove a negative trait after healing; extra positive influence on Reputation roll | 164 | Reference | Data only | develop.js has no extra positive influence for it. |
+| Bedside Manner: remove a negative trait after healing; extra positive influence on Reputation roll | 164 | Reminder | develop.js (Reputation influence) and talentfx.js (a trait removed after healing) (2026-12-04) | develop.js has no extra positive influence for it. |
 | Chief of Staff: every assistant on a Medicine task may re-roll their assist die | 164 | Reminder | talentfx.js role "assist" | |
 | Combat Medic: ignore one Difficulty-raising trait in combat | 164 | Reminder | talentfx.js | |
 | Cutting Edge Medicine: up to 3 Momentum for -1 Difficulty each, complication range +1 each | 164 | Automated | talentfx.js (cost pick) | |
@@ -520,7 +520,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Quick Study: ignore unfamiliarity penalties | 165 | Reminder | talentfx.js | |
 | Stimulant Shot: 1 Threat to give a revived ally Stress equal to your Medicine | 165 | Reminder | talentfx.js (2026-12-04) | |
 | Surgery Savant: Impact +1 in surgery | 165 | Reminder | talentfx.js (2026-12-04) | |
-| Triage: 1 Momentum to diagnose another patient | 165 | Reference | Data only | |
+| Triage: 1 Momentum to diagnose another patient | 165 | Reminder | talentfx.js (2026-12-04) | |
 
 ### Species abilities named in HANDOFF item 8 (outside this range, checked as asked)
 | Rule | Page | Status | Where in the app | Notes |

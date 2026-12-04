@@ -3,6 +3,17 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-04 Talent coverage, the checks and the last builds (Claude Opus 5.5)
+- Checks the owner asked for after she asked what had been guessed:
+  - Precautions' "an ally": the book writes "you or an ally" / "you and any allies" whenever it means both (5 places), so a plain "an ally" excludes the holder. As built.
+  - The talents counted as "handled elsewhere" from a name search, each opened: 13 confirmed in the code (Glancing Impact, Supervisor, Tough through its text, Nerve Pinch, Martial Artist, Mean Right Hook, Crisis Management, Constant Presence's Crew Support, Kolinahr, Attack Run, Efficient Evasion, Precise Evasion, Thread the Needle; Resolute too). Not handled: Joined's focus (only its Former Initiate rule was there) and Personal Effects (an item: nothing to apply).
+  - docs/core-coverage.md's Durability row said Missing; rules.js TALENT_PROT applies Protection 2. Corrected.
+  - Call to Action: the Position dialog (positions.js) holds characters' minor actions; there is no Prepare to hook, so a line there.
+  - A phone's ship-assisted roll: found a gap older than today. Call for a roll never sent the rerouted flag, so the phone rolled the ship's die normally and the power stayed. Now the call carries it (push.js assist.reroute) and the power goes with the roll as the call is sent, logged (the phone code already handled the flag).
+- Builds: Precautions on the crew's ship (rules.js shipHit takes prevent: 1, one breach from the hit; a tick box in the damage dialog and the Fire result box, once a scene per holder, sharing precUsed with the Injury button). Reminders: Bedside Manner's healing half (remove a negative trait), Triage (1 Momentum per extra patient), Joined (a past host's focus, twice an adventure), That Wasn't Me (scene note), Call to Action (Position dialog).
+- Still waiting: Multi-Discipline (a second role in the builder) and Inertia (needs zones).
+- Tests: rules_test checks shipHit's prevent; tools/gm_test.py part ships3 checks Precautions on the ship; tools/phone_test.py part table checks a call with rerouted power. No existing check changed.
+
 ## 2026-12-04 Talent coverage, group 9: esoteric (Claude Opus 5.5)
 - The five esoteric talents, each read in full (pp. 155 and 156).
 - Telepathic Projection and Psychokinesis become attack options, as Nerve Pinch is (rules.js speciesWeapons): Telepathic Projection is Presence + Security, Difficulty 2, Stun or Deadly, Severity 3, Piercing; Psychokinesis used violently is Control + Security, Difficulty 2, Stun or Deadly, Severity 3. A weapon can now carry its own attribute (w.attr), read by the GM's Attack dialog and the phone.

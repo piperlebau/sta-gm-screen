@@ -683,7 +683,7 @@ function shipHitBox(ok, mom, fail, comps) {
     ${avail ? spends : ""}
     ${compSel}
     <p class="sub" id="xLeft"></p>
-    <div class="trkBtns"><button type="button" class="btn pri" data-r="shiphit">Apply the hit to ${T.name}</button></div></div>`;
+    ${precShipChk(T, "fPrec")}<div class="trkBtns"><button type="button" class="btn pri" data-r="shiphit">Apply the hit to ${T.name}</button></div></div>`;
 }
 function shipBoxCalc() {
   if (!dlg.shot || !dlg.shot.f || !$("#xLeft")) return;
@@ -713,7 +713,9 @@ onDlg(["r=shiphit", "r=shipback"], b => {
   const out = [],
     hitIds = [];
   const hit = (ship, dmg, sys, qs, label, hy) => {
-    const r = shipHit(ship, {dmg, res: ship === T ? f.res : 0, pierce: hasQ(qs, "Piercing"), sys, depleting: hasQ(qs, "Depleting"), hy});
+    const o = {dmg, res: ship === T ? f.res : 0, pierce: hasQ(qs, "Piercing"), sys, depleting: hasQ(qs, "Depleting"), hy, prevent: ship === T && $("#fPrec") && $("#fPrec").checked ? 1 : 0},
+      r = shipHit(ship, o);
+    precShipDone(ship, o);
     out.push(label + r.out.join(" "));
     shipNotify(ship, r.out);
     hitIds.push(ship.id);

@@ -34,6 +34,7 @@ const TALENT_FX = [
   {n: "The Ushaan", re: "any", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: re-roll any number of dice."},
   {n: "Warrior's Spirit", re: "pool", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: re-roll the whole pool."},
   {n: "To Battle!", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: Severity +1.", fx: {sev: 1}, on: 1},
+  {n: "Joined", w: () => "A past host had expertise in this field (twice an adventure)", s: "Gain that focus for the rest of the adventure: tick Focus."},
   {n: "Incisive Scrutiny", t: c => c.attr === "control" || c.attr === "insight", s: "On a success: ask one question, as if you had spent Momentum on Obtain Information.", res: "ok"},
   {n: "Mind Meld", w: () => "A mind meld (touch; an unwilling subject may oppose it)", s: "Difficulty at least 1. Success links both minds, sharing thoughts and memories; Momentum buys more. Complications can mean Stress, pain, disorientation or lasting effects."},
   // esoteric (pp. 155 and 156)
@@ -125,6 +126,8 @@ const TALENT_FX = [
   {n: "Don't You Die on Me!", t: c => c.attr === "daring" && c.dept === "medicine", w: () => "Reviving someone who was killed: in that scene if an attack killed them, by the end of the next scene if they died untreated", s: "Spend Determination for one attempt, Difficulty 3. Success: they live, Defeated for the rest of the adventure. Failure: they die."},
   {n: "Positive Reinforcement", t: c => c.attr === "presence" && c.dept === "medicine", w: () => "Emotional or mental treatment for another character, once a mission", s: "Difficulty 3. Success: the patient gains the trait Boosted Confidence until the mission ends, and once before then may re-roll their dice pool as if spending Determination; if that task fails, the trait goes."},
   {n: "Stimulant Shot", t: c => c.dept === "medicine", w: () => "First Aid to revive a Defeated ally (each ally once an adventure)", s: "On a success, you may add 1 Threat: the ally recovers Stress equal to your Medicine.", res: "ok"},
+  {n: "Bedside Manner", t: c => c.dept === "medicine", w: () => "Healing an Injury", s: "On a success: you may also remove one negative trait from the patient, even one unrelated to the Injury.", res: "ok"},
+  {n: "Triage", t: c => c.dept === "medicine", w: () => "Identifying Injuries or illnesses, or how serious a patient's condition is", s: "Each 1 Momentum: diagnose one more patient.", res: "ok"},
   {n: "Surgery Savant", t: c => c.dept === "medicine", w: () => "An extended task relating to surgery", s: "Your Impact is 1 higher."},
   {n: "Doctor's Orders", t: c => c.dept === "command", w: () => "Coordinating others, or pressing someone to take or avoid a course of action", s: "You may use Medicine instead of Command: change the department above."},
   {n: "Combat Medic", t: c => c.dept === "medicine", w: () => "In combat", s: "Ignore one trait that makes it harder: set it to No effect above."},
@@ -185,6 +188,7 @@ const TALENT_MOMENTS = [
   {n: "Well-Informed", m: "start", s: "they may add 1 Threat now to ask two Obtain Information questions about the situation or place, answered from contacts and rumours"},
   {n: "Open Book", m: "start", s: "when a character enters the scene, they may spend 1 Momentum (Immediate) to ask one question about that character's emotions or surface thoughts (not someone immune to telepathy)"},
   {n: "Extrasensory Perception", m: "start", s: "at any time they may ask for hints about the situation, and the GM may offer some: each hint they accept adds 1 Threat"},
+  {n: "That Wasn't Me", m: "start", s: "when someone tests whether they can trust them: 2 Momentum if sincere, or 2 Threat if lying, and they are believed with no roll"},
   {n: "Studious", m: "start", s: "whenever they spend Momentum on Obtain Information, they ask one more question"},
   {n: "Gut Feeling", m: "reinf", s: "reinforcements or a Reversal cost 2 more Threat in total"},
   {n: "Faith of the Heart", sp: "Human", m: "value", s: "they may also put 1 Momentum into the group pool"}

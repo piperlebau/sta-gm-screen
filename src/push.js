@@ -209,7 +209,8 @@ onDlg("call=send", async b => {
         at: ((sh.systems || {})[sys] || 0) + ((sh.departments || {})[sdept] || 0),
         ad: (sh.departments || {})[sdept] || 0,
         sys,
-        sdept
+        sdept,
+        reroute: rerouteOn(sh, sys) // Reroute Power (Core p. 185): the phone counts the ship's die as a 1, complications double
       }
     : null;
   lastCall[c.id] = {what, attr, dept, diff: clamp(num("cDiff", 1), 0, 9), focus, ship: sh ? sh.id : "", sys, sdept};
@@ -221,6 +222,13 @@ onDlg("call=send", async b => {
     sent = await pushTo(c, callPush);
   b.disabled = false;
   if (sent) askSave(c, "call", callId, callPush);
+  if (sent && assist && assist.reroute) {
+    // the rerouted power goes with this roll (p. 185), as it does in the GM's roller and ship fire
+    rerouteUse(sh, sys);
+    addLog(sh.name + ": the power rerouted to " + cap(sys) + " goes with " + c.name + "'s roll: the ship's die counts as a 1, each complication as two.", c.sceneId);
+    save();
+    renderRoster();
+  }
   if (!sent) {
     m.textContent =
       "Nobody has " + c.name + " open on a phone right now. Ask them to pick the character on the join page, or roll for them here.";

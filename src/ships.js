@@ -143,6 +143,18 @@ onDlg("sk", b => {
   save();
   renderRoster();
 });
+// Precautions (Core p. 157): once a scene, a crew member here prevents a breach on the crew's ship (characters: roster.js precWho)
+const precShipWho = sh => (sh && sh.side !== "gm" ? state.chars.filter(x => x.sceneId === sh.sceneId && isCrew(x) && !x.defeated && hasTalent(x, "Precautions") && x.precUsed !== sh.sceneId) : []);
+function precShipChk(sh, id) {
+  const x = precShipWho(sh)[0];
+  return x ? html`<label class="chk"><input id="${id}" type="checkbox"> Precautions (${x.name}): prevent a breach from this hit</label>` : "";
+}
+function precShipDone(sh, o) {
+  const x = o.prevented && precShipWho(sh)[0];
+  if (!x) return;
+  x.precUsed = sh.sceneId;
+  addLog(x.name + "'s Precautions: a breach on " + sh.name + " is prevented (Core p. 157).", sh.sceneId);
+}
 function damageDlg(c) {
   dlg.dmgShip = c;
   openDlg(
@@ -151,7 +163,7 @@ function damageDlg(c) {
       <label class="chk"><input id="sdPierce" type="checkbox"> Piercing: ignore Resistance</label>
       <label for="sdSys">System hit</label><select id="sdSys"><option value="">Roll for it</option>
       ${SYS.map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>
-      <p id="sdPre" class="out"></p><div class="trkBtns"><button type="button" class="btn pri" data-d="apply">Apply damage</button></div>
+      <p id="sdPre" class="out"></p>${precShipChk(c, "sdPrec")}<div class="trkBtns"><button type="button" class="btn pri" data-d="apply">Apply damage</button></div>
       <div id="sdOut" aria-live="polite"></div>`,
     null,
     null,
@@ -174,7 +186,9 @@ function damageDlg(c) {
 onDlg("d", b => {
   if (!dlg.dmgShip) return;
   const c = dlg.dmgShip;
-  const r = shipHit(c, {dmg: num("sdDmg", 1), res: num("sdRes", 0), pierce: $("#sdPierce").checked, sys: $("#sdSys").value});
+  const o = {dmg: num("sdDmg", 1), res: num("sdRes", 0), pierce: $("#sdPierce").checked, sys: $("#sdSys").value, prevent: $("#sdPrec") && $("#sdPrec").checked ? 1 : 0},
+    r = shipHit(c, o);
+  precShipDone(c, o);
   $("#sdOut").innerHTML = html`<p class="alert">${r.out.join(" ")}</p>${shakenPickHtml(c)}`;
   b.disabled = true;
   shipNotify(c, r.out);
