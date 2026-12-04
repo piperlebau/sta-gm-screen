@@ -1965,6 +1965,18 @@ async def saucer(b):
     await pg.evaluate("(() => { charById('ent').breaches.structure = 1; save(); })()"); await pg.click("#dlgCancel"); await pg.evaluate("stationsDlg(charById('ent'))")
     await pg.click("details.rare summary")
     check("saucer: not with a Structure breach", await pg.is_disabled('[data-sta="sepR"]'))
+    # the rest of the Emergency manoeuvres box: ramming opens Fire set to Ram; abandoning ship (p. 311)
+    await pg.evaluate("(() => { charById('ent').breaches = {}; save(); })()"); await pg.click("#dlgCancel"); await pg.evaluate("stationsDlg(charById('ent'))")
+    check("emergency: no ram without another ship in the scene", await pg.locator('details.rare [data-sta="ram"]').count() == 0)
+    await pg.evaluate("""() => { const e = Object.values(byId).find(x => x.ship && x.title === 'D7 Battlecruiser'); const k = fromShip(e.ship, 'IKS Gorkon', 'gm'); k.id = 'd7'; k.sceneId = cur().id; k.hidden = false; state.chars.push(k); save(); renderRoster(); }""")
+    await pg.click("#dlgCancel"); await pg.evaluate("stationsDlg(charById('ent'))")
+    box = await pg.evaluate("[...document.querySelectorAll('details.rare [data-sta]')].map(b => b.dataset.sta)")
+    check("emergency: one box holds saucer separation, the ram and abandon ship", sorted(box) == ["abandon", "ram", "sepR"], box)
+    await pg.click("details.rare summary"); await pg.click('[data-sta="abandon"]')
+    ab = await pg.evaluate("[!!charById('ent').abandon, [...document.querySelectorAll('details.rare [data-sta]')].map(b => b.dataset.sta).includes('pod')]")
+    check("emergency: the abandon ship order is kept, and escape pods are offered", ab == [True, True], ab)
+    await pg.click("details.rare summary"); await pg.click('[data-sta="ram"]')
+    check("emergency: the ram opens Fire set to Ram", await pg.input_value("#fW") == "ram")
     check("no page errors (saucer)", not errs, errs[:2])
 
 async def main():

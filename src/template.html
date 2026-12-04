@@ -258,12 +258,14 @@ body:not(.player) #scene .logItem{white-space:normal;overflow:visible;padding:4p
 #rResult .alert{margin:8px 0}
 #rMore{margin:12px 0 4px;border-top:1px solid var(--line);padding-top:8px}
 /* rare, drastic station actions (saucer separation): folded away, in the warning colours (DESIGN.md rule 1) */
-.rare{margin:12px 0 4px;border:2px solid #C2603A;border-radius:8px;overflow:hidden}
-.rare summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:#4A3320;color:#FFE2C2;font-family:Antonio,sans-serif;font-size:18px;letter-spacing:.02em;list-style:none}
+/* an LCARS red alert bar: rounded at the start like the frame bars, square at the end (the owner's pick, 2026-12-03) */
+.rare{margin:16px 0 4px}
+.rare summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px 0 22px;background:#C8322A;color:#FFF4F2;font-family:Antonio,sans-serif;font-size:20px;letter-spacing:.02em;list-style:none;border-radius:22px 0 0 22px}
 .rare summary::-webkit-details-marker{display:none}
-.rare summary::after{content:"Show";font:14px "Public Sans",sans-serif;color:#FFC9A0}
+.rare summary::after{content:"Show";font:14px "Public Sans",sans-serif;color:#FFD9D4}
 .rare[open] summary::after{content:"Hide"}
-.rare[open]{background:#2B1E15}
+.rare[open] summary{border-radius:22px 0 0 0}
+.rare[open]{background:#2A1416;border-radius:0 0 0 22px;padding-bottom:2px}
 .rare>:not(summary){margin-left:12px;margin-right:12px}
 .rare .alert{margin-top:10px;margin-bottom:8px}
 .rare[open]>:last-child{margin-bottom:10px}

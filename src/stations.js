@@ -16,6 +16,13 @@ const STATION_ACTS = [
     s: "No roll. Two ships of Scale 1 less with systems halved; the saucer can't go to warp or launch small craft. They rejoin only at a drydock. Not with a Structure breach."},
   {k: "join", st: "Operations", n: "Reconnect the saucer", go: "Reconnect", show: c => !!c.sep, noStruct: true,
     s: "A major action, no roll (only at a drydock after an emergency separation). Damage either section took stays. Not with a Structure breach in either."},
+  // two more for the Emergency manoeuvres box: ramming (p. 309; Fire works it out) and abandoning ship (p. 311)
+  {k: "ram", st: "Helm", n: "Ram another ship", rare: true, go: "Set up the ram", show: c => state.chars.some(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated),
+    s: "Both ships take the other's collision damage: Scale, +1 for each zone moved first, Devastating and Piercing; the rammer's is Intense too."},
+  {k: "abandon", st: "Command", n: "Abandon ship", rare: true, go: c => (c.abandon ? "Cancel the order" : "Give the order"),
+    s: "The commanding officer's order. At least half the crew are off by the end of this round, the rest the next round."},
+  {k: "pod", st: "Anyone", n: "Launch an escape pod", rare: true, roll: ["daring", "conn"], diff: () => 0, show: c => !!c.abandon,
+    s: "A Change Position minor action, then the roll. A pod holds 4, at most 6.", done: "an escape pod gets away."},
   {k: "dc", st: "Operations", n: "Damage Control", s: "Patch a breach: tap the breach on the card."},
   {k: "reroute", st: "Operations", n: "Reroute Power", reserve: true, sys: true,
     s: "No roll: Reserve Power to one system. The next task it assists, the ship's die counts as a 1 and each complication counts as two. Uses Reserve Power."},
@@ -101,15 +108,17 @@ function stationsDlg(c) {
     html`<p class="sub">Major actions from the bridge stations that change the ship's numbers. Firing is in Fire. Core pp. 300 to 305.</p>
       ${crew.length ? html`<label for="stBy">Who takes the action</label><select id="stBy">${crew.map(x => html`<option value="${x.id}"${x === by ? " selected" : ""}>${x.name}</option>`)}</select>` : ""}
       ${foes.length ? html`<label for="stT">Target, for actions that need one</label><select id="stT">${foes.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>` : ""}
-      ${["Operations", "Tactical", "Sensors", "Helm", "Command"].map(
-        st => {
-          // one action's row; the rare ones (saucer separation) fold into an "Emergency manoeuvres" box under the rest
-          const row = a => {
+      ${(() => {
+          // one action's row; the rare, drastic ones (saucer separation, ramming, abandon ship) fold into one "Emergency
+          // manoeuvres" box under all the stations, each named with its station
+          const row = (a, rare) => {
           const off = a.reserve && c.side !== "gm" && !c.reserve,
             need = (a.target && !foes.length) || (a.noStruct && sepBlocked(c));
-          return html`<div class="stAct"><p><b>${a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}</p><div class="cardBtns">${
+          return html`<div class="stAct"><p><b>${rare ? a.st + ": " + a.n : a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}</p><div class="cardBtns">${
             a.go
-              ? html`<button type="button" class="btn" data-sta="${a.k}"${need ? " disabled" : ""}>${a.go}</button>`
+              ? html`<button type="button" class="btn" data-sta="${a.k}"${need ? " disabled" : ""}>${typeof a.go === "function" ? a.go(c) : a.go}</button>${
+                  a.k === "abandon" && c.abandon ? html`<p class="sub">Ordered in round ${String(c.abandon.round)}: half the crew off by its end, everyone by the end of round ${String(c.abandon.round + 1)}.</p>` : ""
+                }`
               : a.roll
               ? html`<button type="button" class="btn" data-sta="${a.k}"${off || need ? " disabled" : ""}>Roll</button>${
                   a.k === "regen" || a.k === "regain" || a.target ? html`<button type="button" class="btn" data-sta="${a.k}" data-ok="1"${need ? " disabled" : ""}>It worked</button>` : ""
@@ -125,13 +134,12 @@ function stationsDlg(c) {
                 : ""
           }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${a.noStruct && sepBlocked(c) ? html`<p class="hint">Not with a Structure breach.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
           };
-          const acts = STATION_ACTS.filter(a => a.st === st && (!a.held || list(c.conds).includes("tractor")) && (!a.show || a.show(c))),
+          const acts = STATION_ACTS.filter(a => (!a.held || list(c.conds).includes("tractor")) && (!a.show || a.show(c))),
             rare = acts.filter(a => a.rare);
-          return html`<h3>${st}</h3>${acts.filter(a => !a.rare).map(row)}${
-            rare.length ? html`<details class="rare"><summary>Emergency manoeuvres</summary><p class="alert">A last resort, rarely seen: think twice.</p>${rare.map(row)}</details>` : ""
+          return html`${["Operations", "Tactical", "Sensors", "Helm", "Command"].map(st => html`<h3>${st}</h3>${acts.filter(a => a.st === st && !a.rare).map(a => row(a, false))}`)}${
+            rare.length ? html`<details class="rare"><summary>Emergency manoeuvres</summary><p class="alert">A last resort, rarely seen: think twice.</p>${rare.map(a => row(a, true))}</details>` : ""
           }`;
-        }
-      )}`,
+        })()}`,
     null,
     null
   );
@@ -146,7 +154,29 @@ onDlg("sta", b => {
   // separating without a roll, or reconnecting (Core p. 196)
   if (a.go) {
     if (a.noStruct && sepBlocked(c)) return;
+    // ramming is worked out in Fire (shipfire.js), set to Ram
+    if (a.k === "ram") {
+      closeDlg();
+      fireDlg(c);
+      if (!$("#fW")) return; // no weapons yet: Fire says what to do
+      $("#fW").value = "ram";
+      $("#fW").dispatchEvent(new Event("input", {bubbles: true}));
+      return;
+    }
     condsTurnStart(by || (c.side === "gm" ? c : null));
+    if (a.k === "abandon") {
+      const sc = state.scenes.find(x => x.id === c.sceneId) || cur();
+      c.abandon = c.abandon ? null : {round: sc.round || 1};
+      addLog(
+        c.abandon
+          ? (by ? by.name : "The commanding officer") + " orders all hands to abandon " + c.name + ": at least half the crew off by the end of round " + c.abandon.round + ", everyone by the end of round " + (c.abandon.round + 1) + " (Core p. 311)."
+          : c.name + ": the order to abandon ship is cancelled.",
+        c.sceneId
+      );
+      save();
+      renderRoster();
+      return stationsDlg(c);
+    }
     const p = sepParts(c),
       after = a.k === "join" && p ? p.s : c, // the saucer's card is the whole ship again
       msg = a.k === "join" ? saucerJoin(c) : saucerSplit(c);
@@ -371,6 +401,8 @@ function shipActApply(A, eng, m, atCost) {
       str = st ? (String(st.qualities || "").match(/Strength (\d+)/) || [])[1] : "";
     T.tractorStr = parseInt(str, 10) || 0;
     msg = c.name + " holds " + T.name + " in a tractor beam" + (str ? ": breaking free is Difficulty " + str : "") + ".";
+  } else if (A.kind === "pod") {
+    msg = c.name + ": an escape pod gets away.";
   } else if (A.kind === "sepR") {
     msg = saucerSplit(c) || c.name + " can't separate now.";
   } else if (/^free[WSHO]$/.test(A.kind)) {
