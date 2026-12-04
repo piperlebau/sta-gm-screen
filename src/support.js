@@ -382,7 +382,10 @@ function backDlg(c, ap) {
           ? html`<label for="bkTxt">${w === "value" ? "The value" : "The focus"}</label><input id="bkTxt" type="text" maxlength="160">`
           : w === "talent"
             ? html`<label for="bkTal">Talent</label><select id="bkTal">
-              ${backTalents(c).map(x => html`<option>${x.title}</option>`)}
+              ${backTalents(c).map(x => {
+                const r = talReqOf(c, x.title); // pp. 146 and 149 on: they must meet it; flagged, not hidden (the GM can allow it)
+                return html`<option value="${x.title}">${x.title}${r.ok ? "" : (r.gm ? " (the GM's call: " : " (doesn't meet: ") + r.why + ")"}</option>`;
+              })}
               </select><p class="sub">They must meet its requirement.</p>`
             : html`<label for="bkKey">Which one</label><select id="bkKey">
               ${(w === "attr" ? ATTR : DEPT).map(k => html`<option value="${k}">${cap(k)} ${w === "attr" ? c.attributes[k] : c.departments[k]}</option>`)}
@@ -408,8 +411,9 @@ onDlg("back", () => {
     what = (w === "value" ? "value “" : "focus “") + v + "”";
   } else if (w === "talent") {
     const t = DATA.find(x => x.section === "talents" && x.title === $("#bkTal").value);
+    const r = talReqOf(c, t.title);
     c.special = list(c.special).concat({name: t.title, text: t.summary});
-    what = "talent " + t.title;
+    what = "talent " + t.title + (r.ok ? "" : " (requirement " + r.why + " not met: the GM allowed it)");
   } else if (w === "attr") {
     const k = $("#bkKey").value;
     c.attributes[k]++;

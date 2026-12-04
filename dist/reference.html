@@ -1574,6 +1574,47 @@ const talentKey = s =>
     .split(" ")
     .map(w => w.replace(/s$/, ""))
     .join(" ");
+// a talent's requirement against a character (Core p. 149 on): moved from the builder 2026-12-03, so talents gained in
+// play are checked too (pp. 146 and 167). who: {species, species2 (names), at, dp, support}. Gives {ok: true}, or
+// {ok: false, why, gm}: gm when it is the GM's to judge (a species "or gamemaster's permission", wording it can't read).
+// Supporting characters can't take a "Main character" talent; creation-only talents can't be taken in play (inPlay).
+function talentReq(req, who) {
+  const q = String(req || "").trim(),
+    w = who || {};
+  if (!q) return {ok: true};
+  if (/only available during character creation/i.test(q) && w.inPlay) return {ok: false, why: q};
+  if (/supporting character only|only available during character creation|^novice|^veteran/i.test(q)) return {ok: false, why: q};
+  const sp = String(w.species || "").toLowerCase(),
+    sp2 = String(w.species2 || "").toLowerCase(); // mixed heritage counts as both (Core p. 99)
+  const sm = q.match(/^([A-Za-z' -]+?)(?: female)?, or gamemaster's permission/i);
+  if (sm) return (sm[1].toLowerCase() === sp || (!!sp2 && sm[1].toLowerCase() === sp2)) && !/female/i.test(q) ? {ok: true} : {ok: false, gm: true, why: q};
+  const stat = s => {
+    const m = s.trim().match(/^(\w+) (\d+)(\+?)$/);
+    if (!m) return null;
+    const k = m[1].toLowerCase(),
+      n = +m[2],
+      v = ATTR.includes(k) ? (w.at || {})[k] : DEPT.includes(k) ? (w.dp || {})[k] : null;
+    return v == null ? null : m[3] ? v >= n : v === n;
+  };
+  let unknown = false,
+    fail = false;
+  q.split(/;|,/)
+    .map(c => c.trim())
+    .filter(Boolean)
+    .forEach(c => {
+      if (/^main character( only)?$/i.test(c)) {
+        if (w.support) fail = true;
+        return;
+      }
+      const alts = c.split(/ or /i).map(alt => alt.split(/ and /i).map(stat));
+      if (alts.some(conds => conds.includes(null))) {
+        unknown = true;
+        return;
+      }
+      if (!alts.some(conds => conds.every(Boolean))) fail = true;
+    });
+  return fail ? {ok: false, why: q} : unknown ? {ok: false, gm: true, why: q} : {ok: true};
+}
 // Special Technique (Core p. 262): a talent they don't have, for the rest of the scene. Kept in c.special marked with the
 // scene, so every talent reminder sees it; endScene takes it away. Requirements and a veto are the GM's (the book says so).
 function stGrant(c, name, sceneId) {

@@ -1932,6 +1932,12 @@ async def smalls(b):
     await pg.click("#dlgCancel")
     prot = await pg.evaluate("""(() => { const c = n => ({kind: 'creature', protection: 0, special: [{name: n, text: ''}]}); return [protOf(c('Incorporeal'), false), protOf(c('Natural Protection 2'), false)]; })()""")
     check("smalls: creature Protection counts on hits (Incorporeal 3, Natural Protection 2)", prot == [3, 2], prot)
+    # talents gained in play (pp. 146, 150 and 167): requirements flagged, Tough's +2 Stress worked out
+    tal = await pg.evaluate("""(() => { const c = charById('pc1'); c.departments.security = 1; const was = c.stressMax = stressMaxOf(c, stressTexts(c));
+      const bold = talReqOf(c, 'Bold (Security)'), self = talReqOf(c, 'Self-Reliant');
+      c.special = list(c.special).concat({name: 'Tough', text: ''}); talGained(c, 'Tough', was);
+      return [bold.ok, self.ok === (c.attributes.control >= 11), c.stressMax - was, list(c.special).find(x => x.name === 'Tough').text.length > 0]; })()""")
+    check("smalls: a talent gained in play is checked and Tough adds 2 maximum Stress", tal == [True, True, 2, True], tal)
     check("no page errors (smalls)", not errs, errs[:2])
 
 async def main():

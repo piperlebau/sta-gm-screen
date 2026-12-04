@@ -332,7 +332,8 @@ function devFields(c, mode, what) {
   if (w === "attr") return swapOrUp(ATTR, c.attributes);
   if (w === "dept") return swapOrUp(DEPT, c.departments);
   if (w === "focus") return mode === "adjust" ? html`${pick(p + "Old", "Focus to replace", list(c.focuses))}${text(p + "Text", "The new focus")}` : text(p + "Text", "The new focus");
-  if (w === "talent") return mode === "adjust" ? html`${pick(p + "Old", "Talent to replace", list(c.special).map(x => x.name))}${text(p + "Text", "The new talent")}` : text(p + "Text", "The new talent (they must qualify)");
+  if (w === "talent")
+    return html`${mode === "adjust" ? html`${pick(p + "Old", "Talent to replace", list(c.special).map(x => x.name))}${text(p + "Text", "The new talent")}` : text(p + "Text", "The new talent (they must qualify)")}<p class="hint" id="${p}TalReq" aria-live="polite"></p>`;
   if (w === "value") return text(p + "Text", "The new value");
   if (w === "support") {
     const sups = state.chars.filter(x => x.kind === "support");
@@ -346,10 +347,40 @@ function devFields(c, mode, what) {
   if (w === "shiptal") return mode === "arc" && what === w ? text(p + "Text", "The new ship talent") : html`${pick(p + "Old", "Ship talent to replace", list(sh.special).map(x => x.name))}${text(p + "Text", "The new ship talent")}`;
   return "";
 }
+// ---- talents gained in play (pp. 146 and 167): checked against the talent list's requirement (rules.js talentReq), never
+// blocked (the GM can allow it), and given the list's text, so one such as Tough changes maximum Stress (p. 150)
+const talEntry = n => (n ? DATA.find(e => e.section === "talents" && talentKey(e.title) === talentKey(n)) : null);
+function talReqOf(c, n) {
+  const e = talEntry(n);
+  if (!c || !e) return {ok: true};
+  return talentReq(e.cost, {species: speciesName(c), species2: c.heritage || "", at: c.attributes, dp: c.departments, support: c.kind === "support", inPlay: true});
+}
+function talNote(c, n) {
+  const r = talReqOf(c, n);
+  return r.ok ? "" : (r.gm ? "The GM's call: " : "Doesn't meet the requirement: ") + r.why + ". You can still allow it.";
+}
+// after a talent is added or swapped in: its text from the list, and a main character's maximum Stress worked out again
+// if it was following the rule before (a number typed by hand stays)
+function talGained(c, n, stressBefore) {
+  const e = talEntry(n),
+    s = list(c.special).find(x => x && x.name === n && !x.text);
+  if (e && s) s.text = e.summary;
+  if (c.kind !== "pc") return;
+  const after = stressMaxOf(c, stressTexts(c));
+  if (c.stressMax === stressBefore && after !== stressBefore) c.stressMax = after;
+}
 function devChangeInput(ev) {
   const t = ev && ev.target;
   if (!t || !dlg.dev) return;
   if (t.dataset.dsw) return devSupFields(t.dataset.dsw);
+  // the requirement of a talent being typed in, for the character or the supporting character it's for
+  if (/^dv\w+Text$/.test(t.id)) {
+    const p = t.id.replace(/Text$/, ""),
+      el = $("#" + p + "TalReq"),
+      sup = $("#" + p + "Sup") && $("#" + p + "SW") && $("#" + p + "SW").value === "talent" ? charById($("#" + p + "Sup").value) : null;
+    if (el) el.textContent = talNote(sup || charById(dlg.dev.ids[dlg.dev.i]), t.value.trim());
+    return;
+  }
   if (!t.dataset.dw) return;
   const c = charById(dlg.dev.ids[dlg.dev.i]);
   $("#dvF-" + t.dataset.dw).innerHTML = t.value ? devFields(c, t.dataset.dw, t.value) : "";
@@ -368,7 +399,7 @@ function devSupFields(mode) {
     ? ""
     : w === "attr" || w === "dept"
       ? html`${sel(p + "Up", "Goes up 1")}${adj ? sel(p + "Down", "Goes down 1") : ""}`
-      : html`${adj ? html`<label for="${p}Old">${w === "focus" ? "Focus" : "Talent"} to replace</label><select id="${p}Old"><option value="">Choose</option>${items.map(x => html`<option>${x}</option>`)}</select>` : ""}<label for="${p}Text">The new ${w}</label><input id="${p}Text" type="text" maxlength="80">`;
+      : html`${adj ? html`<label for="${p}Old">${w === "focus" ? "Focus" : "Talent"} to replace</label><select id="${p}Old"><option value="">Choose</option>${items.map(x => html`<option>${x}</option>`)}</select>` : ""}<label for="${p}Text">The new ${w}</label><input id="${p}Text" type="text" maxlength="80">${w === "talent" ? html`<p class="hint" id="${p}TalReq" aria-live="polite"></p>` : ""}`;
 }
 function devApplyChanges(c) {
   const d = dlg.dev,
@@ -386,12 +417,17 @@ function devApplyChanges(c) {
       p = "dv" + m0,
       sub = {what: v(p + "SW"), up: v(p + "Up"), down: v(p + "Down"), old: v(p + "Old"), text: v(p + "Text")};
     const ch = {what: w, up: v(p + "Up"), down: v(p + "Down"), old: v(p + "Old"), text: v(p + "Text"), sub},
+      tw = w === "talent" ? c : w === "support" && sub.what === "talent" ? charById(v(p + "Sup")) : null, // who gains a talent
+      tn = String(ch.text || "").trim().slice(0, 80),
+      req = tw ? talReqOf(tw, tn) : {ok: true},
+      before = tw ? stressMaxOf(tw, stressTexts(tw)) : 0,
       r = devChange(c, ch, mode, sh, charById(v(p + "Sup")));
     if (!r.ok) {
       $("#dvMsg").textContent = r.why;
       return;
     }
-    out.push(r.text);
+    if (tw) talGained(tw, tn, before);
+    out.push(r.text + (req.ok ? "" : " (requirement " + req.why + " not met: the GM allowed it)"));
   }
   if (e) e.changes = out;
   if (out.length) addLog(c.name + "'s development: " + out.join("; ") + ".", cur().id);

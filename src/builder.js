@@ -666,36 +666,7 @@ function rankOpts(r) {
 }
 // talent requirements: departments and attributes are checked; species, traits and the rest are shown for the GM to judge
 function reqCheck(t, r) {
-  const q = String(t.requirement || "").trim();
-  if (!q) return {ok: true};
-  if (/supporting character only|only available during character creation|^novice|^veteran/i.test(q)) return {ok: false, why: q};
-  const sp = r.species ? r.species.name.toLowerCase() : "",
-    sp2 = r.species2 ? r.species2.name.toLowerCase() : ""; // mixed heritage counts as both (Core p. 99)
-  const sm = q.match(/^([A-Za-z' -]+?)(?: female)?, or gamemaster's permission/i);
-  if (sm) return (sm[1].toLowerCase() === sp || (!!sp2 && sm[1].toLowerCase() === sp2)) && !/female/i.test(q) ? {ok: true} : {ok: false, gm: true, why: q};
-  const stat = s => {
-    const m = s.trim().match(/^(\w+) (\d+)(\+?)$/);
-    if (!m) return null;
-    const k = m[1].toLowerCase(),
-      n = +m[2],
-      v = A.includes(k) ? r.at[k] : D.includes(k) ? r.dp[k] : null;
-    return v == null ? null : m[3] ? v >= n : v === n;
-  };
-  let unknown = false,
-    fail = false;
-  q.split(/;|,/)
-    .map(c => c.trim())
-    .filter(Boolean)
-    .forEach(c => {
-      if (/^main character( only)?$/i.test(c)) return;
-      const alts = c.split(/ or /i).map(alt => alt.split(/ and /i).map(stat));
-      if (alts.some(conds => conds.includes(null))) {
-        unknown = true;
-        return;
-      }
-      if (!alts.some(conds => conds.every(Boolean))) fail = true;
-    });
-  return fail ? {ok: false, why: q} : unknown ? {ok: false, gm: true, why: q} : {ok: true};
+  return talentReq(t.requirement, {species: r.species && r.species.name, species2: r.species2 && r.species2.name, at: r.at, dp: r.dp});
 }
 function talentPool(r) {
   const sp = r.species,
