@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-04 Talent coverage, group 5: Security (Claude Opus 5.5)
+- The three text-only Security talents, each read in full (pp. 161 and 162), with Immediate Momentum (p. 264: Threat may pay some or all of it).
+- Fire at Will: a reminder on attacks (Swift Action for 1 Momentum if the second major action is also an Attack). The app has no Swift Action.
+- Get Down!: a tick box in the hit dialog for a crew character when anyone in the crew here holds it: +1 Protection (roster.js coverProt). The app has no zones, so "in cover, within Close range" is the GM's call.
+- Piercing Salvo: in the Fire dialog, for a torpedo fired by a crew member who holds it, a "pay with" choice (2 Momentum, 1 and 1 Threat, 2 Threat): the torpedo gains Piercing, paid and logged as it is fired, from the GM's roller or sent to a phone (shipfire.js psPay). Momentum short of the choice is paid in Threat.
+- Tests: tools/gm_test.py part fight checks Get Down!; part ships3 checks Piercing Salvo (Piercing added, 1 Momentum and 1 Threat paid). No existing check changed.
+
 ## 2026-12-04 Talent coverage, group 4: Conn (Claude Opus 5.5)
 - The three text-only Conn talents, each read in full (p. 158). The app has no Swift Action, Impulse or Override, so nothing to hook into beyond the roll dialog.
 - Roll dialog reminders, no maths (a wrong -1 would go unnoticed): Fly-By (the second task of a Swift Action isn't +1 Difficulty when one task is piloting), Multi-tasking (Override at a helm or navigator station: use Conn).

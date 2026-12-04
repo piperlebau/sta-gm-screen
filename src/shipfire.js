@@ -63,6 +63,7 @@ function fireDlg(c) {
       <label for="fSys">System hit</label><select id="fSys"><option value="">Roll for it</option>
       ${SYS.map(k => html`<option value="${k}">${cap(k)} (Targeting Solution)</option>`)}</select></details>
       <label class="chk" id="fTnW" hidden><input id="fTn" type="checkbox"> <span id="fTnL"></span></label>
+      <div id="fPSW" hidden><label for="fPS">Piercing Salvo (Core p. 162): the torpedo gains Piercing for 2, Immediate (Threat may pay, p. 264)</label><select id="fPS"><option value="">Not used</option><option value="2">2 Momentum</option><option value="1">1 Momentum and 1 Threat</option><option value="0">2 Threat</option></select></div>
       <div id="fWeakW" hidden><label for="fWeak">The target was scanned for weakness</label><select id="fWeak"><option value="dmg">+2 damage</option><option value="pierce">Piercing</option><option value="">Not on this attack</option></select></div>
       <ul class="fQ" id="fQ"></ul><p class="out" id="fSum"></p><p class="sub" id="fWarn" aria-live="polite"></p><div class="trkBtns">
       ${c.side === "gm" ? html`<button type="button" class="btn pri" data-f="now">Roll now</button><button type="button" class="btn" data-f="go">Set up the roll first</button>` : html`<button type="button" class="btn pri" data-f="go">Continue to the roll</button>`}
@@ -73,6 +74,17 @@ function fireDlg(c) {
   );
   $("#dlgCancel").textContent = "Cancel";
   if (rerouteOn(c, "weapons") && $("#fHiew")) $("#fHiew").checked = true; // the power is there (Core p. 185)
+}
+// Piercing Salvo (Core p. 162): 2, Immediate, paid as the torpedo is fired; Threat pays whatever Momentum doesn't (p. 264)
+function psPay(f) {
+  if (!f || f.psM < 0 || !f.psBy) return;
+  const m = Math.min(f.psM, state.momentum),
+    t = 2 - m;
+  state.momentum -= m;
+  state.threat += t;
+  addLog(f.psBy.name + "'s Piercing Salvo: the torpedo gains Piercing (" + [m ? m + " Momentum" : "", t ? t + " Threat" : ""].filter(Boolean).join(", ") + ").", f.c.sceneId);
+  save();
+  pools();
 }
 // Ram (Core pp. 302 and 309): collision damage is Scale plus half the zones moved first; Devastating and Piercing, and
 // Intense for the rammer. The target's collision damage comes back at the rammer if it hits.
@@ -110,7 +122,10 @@ function fireNow() {
     aRun = tPat && hasTalent(condBy(T, "pattern"), "Attack Run"),
     pat = tPat && !aRun,
     weak = !!T && list(T.conds).includes("weak") ? $("#fWeak").value : "",
-    qs = weak === "pierce" && !hasQ(qs0, "Piercing") ? qs0.concat("Piercing") : qs0;
+    psBy = torp && !npc && $("#fBy") ? charById($("#fBy").value) : null,
+    psOk = !!psBy && hasTalent(psBy, "Piercing Salvo"), // Piercing Salvo (Core p. 162), the one who fires
+    psM = psOk && $("#fPS").value !== "" ? +$("#fPS").value : -1, // Momentum paid, the rest of 2 as Threat; -1 = not used
+    qs = (weak === "pierce" || psM >= 0) && !hasQ(qs0, "Piercing") ? qs0.concat("Piercing") : qs0;
   const sc = !!T && isSmallCraft(T) && !isSmallCraft(c),
     bw = sysDamage(c, ram ? "engines" : "weapons");
   // Thread the Needle (Core p. 159): a pilot on the target ship who used Impulse or Warp makes attacks from a larger ship
@@ -136,6 +151,9 @@ function fireNow() {
     torp,
     cumb,
     salvo,
+    psOk,
+    psM,
+    psBy,
     aos,
     qs,
     opp,
@@ -211,6 +229,7 @@ function fireInput() {
   $("#fSalvoW").hidden = !f.torp;
   $("#fTnW").hidden = !f.tnBy;
   $("#fWeakW").hidden = !(f.T && list(f.T.conds).includes("weak"));
+  $("#fPSW").hidden = !f.psOk;
   // a new target: its modulated shields tick themselves (Modulate Shields, p. 305)
   if (f.T && dlg.fire.lastT !== f.T.id) {
     dlg.fire.lastT = f.T.id;
@@ -413,6 +432,7 @@ onDlg("f", async b => {
     if (f.bw.critical || f.bw.destroyed) return;
     const sid = uid(),
       sh = Object.assign(shotOf(f), {sid, charId: P.id, by: P.name});
+    psPay(f);
     b.disabled = true;
     const sys = f.ram ? "engines" : "weapons",
       sdept = f.ram ? "conn" : "security";
@@ -481,6 +501,7 @@ onDlg("f", async b => {
   // Ram needs no Reserve Power: the table row above it on Core p. 302 belongs to Warp (checked on the page, 2026-11-26)
   const by = f.npc ? f.c : charById($("#fBy") ? $("#fBy").value : "") || null,
     sh = shotOf(f);
+  psPay(f);
   dlg.fire = null;
   closeDlg();
   openRoll(by);

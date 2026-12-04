@@ -89,6 +89,7 @@ const TALENT_FX = [
   {n: "Right Tool for the Right Job", w: () => "Using an engineering tool you obtained with an Opportunity Cost", s: "Its trait is 1 Potency higher (usually Potency 2). In an extended task, whoever uses it has Impact 1 higher."},
   {n: "Repair Team Leader", t: c => c.dept === "engineering", w: c => (c.act === "patch" ? "" : "Damage Control"), s: "On a success: each 2 Momentum patches one more breach (mark it Patched on that breach).", res: "ok"},
   // Security (pp. 161 to 162)
+  {n: "Fire at Will", t: c => !!c.atk || c.shipAtk, s: "Swift Action costs 1 Momentum instead of 2, if the second major action is also an Attack."},
   {n: "Ambush Tactics", t: c => !!c.atk, w: () => "The target is unaware of you, or has a trait or complication that is a weakness", s: "On a hit: Severity +2.", fx: {sev: 2}},
   {n: "Steady Hands", t: c => c.atk === "ranged", w: () => "You took the Aim minor action before this attack", s: "Severity +1, on top of what aiming does.", fx: {sev: 1}},
   {n: "Applied Force", t: c => c.atk === "melee", s: "You may use Fitness instead of Daring: change the attribute above. (Your Unarmed Strike's Severity already includes its +1.)"},

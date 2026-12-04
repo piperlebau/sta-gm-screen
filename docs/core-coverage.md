@@ -467,14 +467,14 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Close Protection: after a hit, 1 Momentum so the next attack on an ally is harder | 161 | Reminder | talentfx.js (holder: reminder; guard role: Difficulty +1 tick) | |
 | Crisis Management: Direct costs no Momentum | 161 | Reference | Data only | |
 | Defensive Training: melee or ranged attacks against you +1 Difficulty | 161 | Automated | talentfx.js role "target" (on), TALENT_CHOICE | |
-| Fire at Will: Swift Action costs 1 Momentum, second action must be an Attack | 161 | Reference | Data only | |
-| Get Down!: +1 Protection in Cover for you and allies in Close range | 161 | Reference | Data only | |
+| Fire at Will: Swift Action costs 1 Momentum, second action must be an Attack | 161 | Reminder | talentfx.js, attacks (2026-12-04) | |
+| Get Down!: +1 Protection in Cover for you and allies in Close range | 161 | Tracked | roster.js: a tick box in the hit dialog, +1 Protection (2026-12-04) | |
 | Interrogation: one free question on a coercion success | 162 | Reference | Data only | |
 | Lead Investigator: re-roll 1d20 on evidence; one more Obtain Information question | 162 | Reminder | talentfx.js | Extra-question half omitted. |
 | Martial Artist: Unarmed Strike may be Deadly | 162 | Missing | rules.js `speciesWeapons` (only Saurian claws change the injury type) | |
 | Mean Right Hook: Unarmed Strike gains Intense | 162 | Missing | rules.js `speciesWeapons` | |
 | Pack Tactics: assisted character gains 1 bonus Momentum on success in combat | 162 | Automated | talentfx.js role "assist" (bonus 1, on) | |
-| Piercing Salvo: 2 Momentum gives a Torpedo Attack Piercing | 162 | Reference | Data only | shipfire.js has Momentum spends for torpedo hits, none for this. |
+| Piercing Salvo: 2 Momentum gives a Torpedo Attack Piercing | 162 | Automated | shipfire.js: Fire dialog, torpedoes; Momentum or Threat (2026-12-04) | shipfire.js has Momentum spends for torpedo hits, none for this. |
 | Precision Targeting: re-roll a d20 on a starship attack at a chosen system | 162 | Reminder | talentfx.js (shows when aimed) | |
 | Quick to Action: first round of combat, no cost to Keep the Initiative | 162 | Missing | play.js `renderInit` | As Decisive Leadership. |
 | Steady Hands: Aim adds +1 Severity | 162 | Reference | Data only | |

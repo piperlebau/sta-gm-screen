@@ -397,7 +397,9 @@ const protOf = (c, stun) => {
 };
 const hitStun = () => !$("#hType") || $("#hType").value !== "Deadly";
 // prone in cover: +1 Protection (Core p. 288), ticked by the attack or by the GM
-const coverProt = () => ($("#hCover") && $("#hCover").checked ? 1 : 0);
+// Get Down! (Core p. 162): the holder and allies within Close range, in cover, +1 Protection (ticked by the GM: no zones)
+const coverProt = () => ($("#hCover") && $("#hCover").checked ? 1 : 0) + ($("#hGetDown") && $("#hGetDown").checked ? 1 : 0);
+const getDownWho = c => (isCrew(c) ? state.chars.filter(x => x.sceneId === c.sceneId && isCrew(x) && hasTalent(x, "Get Down!")).map(x => x.name) : []);
 const hitSev = c => Math.max(1, num("hSev", 3) - (pierced() ? 0 : protOf(c, hitStun()) + coverProt()));
 // what stops an Injury before any choice to avoid it (Core pp. 351 and 352): Invulnerable (unless its weakness is used),
 // Immune to Pain against Stun, and Resilient's d20
@@ -433,7 +435,7 @@ function hitDlg(c) {
     html`${field("hSev", "Severity of the attack or hazard", 3, 1, 9)}<label for="hType">Injury type</label><select id="hType">
       <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
       <input id="hName" type="text" placeholder="Disruptor burn">
-      ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
+      ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${getDownWho(c).length ? html`<label class="chk"><input id="hGetDown" type="checkbox"> Get Down! (${getDownWho(c).join(", ")}): in cover, within Close range of them: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone || getDownWho(c).length ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
       <p id="hOut" class="out"></p><div id="hOpts" class="trkBtns"></div><p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}.</p>`,
     null,
     null,
