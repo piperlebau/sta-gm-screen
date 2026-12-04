@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-04 docs/core-coverage.md: stale Missing and Differs rows refreshed (Claude Opus 5.5)
+- The owner's pick, before sorting the Reference rows. The 36 Missing and 20 Differs rows dated from 2026-12-01; 32 of them had been built since. Each was traced to a CHANGELOG batch, a Phase 2 or 3 fix, or code read today, and the row now says which ("Refreshed 2026-12-04: ..."). Not re-tested against the book: the batches and phases did that when they were built.
+- Left Missing (24): the attribute x department table, Tellarite Sturdy's Stress shrug-off, species name lists, augments and cyborgs, the Ship's Doctor's and Expert's role benefits in play, pastimes, uncontrolled characters (3 rows), other mission profiles, silent running, Advanced Sensor Suites and Advanced Transporters reading Reroute Power, Captain's Yacht, Attack Fighter, identical items' Opportunity, cybernetics, the Orion multi-key, the two babble generators, variable time limits, zones (2 rows), gated challenges. Differs: none.
+- The per-range count table at the top of the file is not recounted.
+
 ## 2026-12-04 Talent coverage, the checks and the last builds (Claude Opus 5.5)
 - Checks the owner asked for after she asked what had been guessed:
   - Precautions' "an ally": the book writes "you or an ally" / "you and any allies" whenever it means both (5 places), so a plain "an ally" excludes the holder. As built.
