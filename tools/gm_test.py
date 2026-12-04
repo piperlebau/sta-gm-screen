@@ -1906,11 +1906,39 @@ async def opposed(b):
     check("opposed: unticked, a bought die adds Threat and leaves Momentum", await pg.evaluate("state.threat === 4 && state.momentum === 2"), await pg.evaluate("[state.threat, state.momentum]"))
     check("no page errors (opposed)", not errs, errs[:2])
 
+async def smalls(b):
+    """Small rules, 2026-12-03: naming the mission, Reveal's +2, Crew Support after a change of ship, Special Technique for a
+    scene, breaking free of a tractor beam, creature Protection, Multi-Limbed."""
+    pg, errs = await fresh(b)
+    await pg.evaluate(PC)
+    await pg.evaluate("ACTS.mtitle[3]()"); await pg.fill("#mtIn", "The Celestial Algorithm"); await pg.click("#dlgOk")
+    check("smalls: the mission is named from the sheet", await pg.evaluate("state.missionTitle") == "The Celestial Algorithm")
+    await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      const g = fromShip(sh('Galaxy-class'), 'USS Venture', 'crew'); g.id = 'g1'; g.crewSupport = 6; state.chars.push(g); save(); }""")
+    first = await pg.evaluate("crewSupport().limit")
+    await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      state.chars = state.chars.filter(c => c.id !== 'g1'); const k = fromShip(sh('Constitution-class'), 'USS Ajax', 'crew'); k.id = 'k1'; k.crewSupport = 4; state.chars.push(k); save(); }""")
+    second = await pg.evaluate("[crewSupport().limit, charById('k1').crewSupport]")
+    check("smalls: Crew Support follows a change of ship (p. 186)", first != second[0] and second[0] == second[1], [first, second])
+    got = await pg.evaluate("(() => { const c = charById('pc1'); playerDet({tal: 'Bold (Security)', value: ''}, Object.assign(c, {det: 2})); return [hasTalent(c, 'Bold (Security)'), c.det]; })()")
+    await pg.evaluate("endScene('')")
+    check("smalls: Special Technique from a phone gives the talent until the scene ends (p. 262)", got == [True, 1] and not await pg.evaluate("hasTalent(charById('pc1'), 'Bold (Security)')"), got)
+    await pg.evaluate("(() => { const k = charById('k1'); k.sceneId = cur().id; k.conds = ['tractor']; k.tractorStr = 3; save(); renderRoster(); })()")
+    await pg.evaluate("stationsDlg(charById('k1'))")
+    body = await pg.inner_text("#dlgBody")
+    check("smalls: a held ship is offered four ways to break free, at the beam's Strength (p. 231)", body.count("Break free") == 4 and "Difficulty 3" in body, body[:200])
+    await pg.click("#dlgCancel"); await pg.evaluate("(() => { charById('k1').conds = []; save(); })()"); await pg.evaluate("stationsDlg(charById('k1'))")
+    check("smalls: not offered when the ship isn't held", "Break free" not in await pg.inner_text("#dlgBody"))
+    await pg.click("#dlgCancel")
+    prot = await pg.evaluate("""(() => { const c = n => ({kind: 'creature', protection: 0, special: [{name: n, text: ''}]}); return [protOf(c('Incorporeal'), false), protOf(c('Natural Protection 2'), false)]; })()""")
+    check("smalls: creature Protection counts on hits (Incorporeal 3, Natural Protection 2)", prot == [3, 2], prot)
+    check("no page errors (smalls)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

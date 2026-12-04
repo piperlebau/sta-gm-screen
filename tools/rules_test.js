@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, lieRange, resistStress});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, lieRange, resistStress});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -593,6 +593,23 @@ check(
     R.stExpire(c, "s1");
     eq("Special Technique: a talent for the scene, once, gone when that scene ends (p. 262)", [a, again, has, kept, R.hasTalent(c, "Cautious (Science)"), c.special.length], [true, false, true, true, false, 1]);
   }
+  {
+    const cr = sp => ({kind: "creature", special: sp.map(n => ({name: n, text: ""}))});
+    eq(
+      "creature rules: Natural Protection X (not doubled), Incorporeal +3, Hyper-Agile on ranged only, Multi-Limbed, Intensive Training (pp. 351 and 352)",
+      [
+        R.creatureProt(cr(["Natural Protection 2"]), 0),
+        R.creatureProt(cr(["Natural Protection 2"]), 3),
+        R.creatureProt(cr(["Incorporeal"]), 0),
+        R.creatureProt(cr([]), 1),
+        R.attackStance(cr(["Hyper-Agile"]), {melee: false}).diff,
+        R.attackStance(cr(["Hyper-Agile"]), {melee: true}).diff,
+        R.npcRules(cr(["Multi-Limbed"])).multiLimbed,
+        R.intensiveDepts({command: 0, security: 3})
+      ],
+      [2, 3, 3, 1, 1, 0, true, {command: 1, security: 3}]
+    );
+  }
   eq("starting Threat is 2 per player character (p. 264)", [R.startingThreat(3), R.startingThreat(0)], [6, 0]);
   eq(
     "focus: the weapon's own focus first, then a melee one",
@@ -945,7 +962,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     beast = {kind: "notable", attributes: {fitness: 9}, special: [{name: "Resilient"}, {name: "Fast Recovery"}, {name: "Extraordinary Fitness 1"}], extraordinary: {reason: 2}};
   const r = R.npcRules(dragon);
   eq("NPC rules: Menacing 3, Initiative 2, Massive", [r.menacing, r.initiative, r.massive, r.immunePain], [3, 2, true, false]);
-  eq("NPC rules: no special rules means one turn, nothing else", R.npcRules({}), {menacing: 0, initiative: 1, massive: false, immunePain: false, resilient: false, fastRecovery: false, invulnerable: null, extra: {}});
+  eq("NPC rules: no special rules means one turn, nothing else", R.npcRules({}), {menacing: 0, initiative: 1, massive: false, immunePain: false, resilient: false, fastRecovery: false, invulnerable: null, natProt: 0, incorporeal: false, hyperAgile: false, multiLimbed: false, intensive: false, extra: {}});
   eq("NPC rules: Immune to Pain, alone or with other sources", [R.npcRules(jh).immunePain, R.npcRules({special: [{name: "Immune to Fear and Pain"}]}).immunePain, R.npcRules({special: [{name: "Immune to Cold"}]}).immunePain], [true, true, false]);
   eq("NPC rules: Extraordinary from the name and the maker's field", R.npcRules(beast).extra, {reason: 2, fitness: 1});
   eq("NPC rules: Invulnerable and its variations", [R.npcRules({special: [{name: "Invulnerable (Staggered)", text: ""}]}).invulnerable, R.npcRules({special: [{name: "Invulnerable", text: "Specific weakness: dilithium. Wrathful."}]}).invulnerable], [{weakness: false, staggered: true, wrathful: false}, {weakness: true, staggered: false, wrathful: true}]);

@@ -389,7 +389,11 @@ const protWords = c => {
     s = protOf(c, true);
   return a || s ? ", Protection " + a + (s !== a ? " (" + s + " against Stun)" : "") : "";
 };
-const protOf = (c, stun) => (c.ff === "on" ? Math.max(c.protection || 0, FORCEFIELD) : c.protection || 0) + (isCrew(c) ? speciesProtection(speciesName(c), stun) + talentProtection(c, stun) : 0);
+// a creature's own Protection rules (Natural Protection, Incorporeal) count for NPCs (rules.js creatureProt)
+const protOf = (c, stun) => {
+  const p = isCrew(c) ? c.protection || 0 : creatureProt(c, c.protection || 0);
+  return (c.ff === "on" ? Math.max(p, FORCEFIELD) : p) + (isCrew(c) ? speciesProtection(speciesName(c), stun) + talentProtection(c, stun) : 0);
+};
 const hitStun = () => !$("#hType") || $("#hType").value !== "Deadly";
 // prone in cover: +1 Protection (Core p. 288), ticked by the attack or by the GM
 const coverProt = () => ($("#hCover") && $("#hCover").checked ? 1 : 0);
@@ -605,7 +609,7 @@ function fromNpc(n, name) {
     hidden: true,
     sceneId: cur().id,
     attributes: Object.assign({}, n.attributes),
-    departments: Object.assign({}, n.departments),
+    departments: list(n.special).some(s => /^intensive training\b/i.test((s && s.name) || "")) ? intensiveDepts(n.departments) : Object.assign({}, n.departments), // p. 351
     extraordinary: n.extraordinary || null,
     focuses: list(n.focuses).slice(),
     values: list(n.values).slice(),

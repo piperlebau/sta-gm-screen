@@ -397,8 +397,12 @@ onDlg("r=applyhit", () => {
     cur().id,
     roll.logId
   );
-  if (toThreat) {
-    state.threat += toThreat;
+  // Multi-Limbed (p. 352): a successful attack adds 1 Threat
+  const A = charById(a.attackerId),
+    limbs = !!A && !isCrew(A) && npcRules(A).multiLimbed;
+  if (limbs) addLog(A.name + " is Multi-Limbed: the hit adds 1 Threat.", cur().id);
+  if (toThreat || limbs) {
+    state.threat += toThreat + (limbs ? 1 : 0);
     save();
     pools();
   }

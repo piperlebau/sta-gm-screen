@@ -2039,6 +2039,10 @@ function attackStance(T, o) {
     out.diff++;
     out.why.push("guarded: +1 Difficulty");
   }
+  if (!melee && npcRules(T).hyperAgile) {
+    out.diff++;
+    out.why.push("Hyper-Agile: +1 Difficulty for a ranged attack (p. 351)");
+  }
   if (t.prone) {
     if (far) {
       out.diff++;
@@ -2182,9 +2186,24 @@ function npcRules(c) {
     resilient: !!find(/^resilient\b/i),
     fastRecovery: !!find(/^fast recovery\b/i),
     invulnerable: inv ? {weakness: /weakness/i.test(iv), staggered: /stagger/i.test(iv), wrathful: /wrath/i.test(iv)} : null,
+    // creature rules (pp. 351 and 352)
+    natProt: Math.min(9, numOf(/^natural protection (\d+)/i)),
+    incorporeal: !!find(/^incorporeal\b/i),
+    hyperAgile: !!find(/^hyper-?agile\b/i),
+    multiLimbed: !!find(/^multi-?limbed\b/i),
+    intensive: !!find(/^intensive training\b/i),
     extra
   };
 }
+// a creature's Protection (pp. 351 and 352): Natural Protection X gives X, so a stat block that already counts it in its
+// Protection isn't doubled; Incorporeal adds 3 (a special energy attack may ignore that, the GM's call)
+function creatureProt(c, base) {
+  const r = npcRules(c),
+    p = Math.max(+base || 0, r.natProt);
+  return p + (r.incorporeal ? 3 : 0);
+}
+// Intensive Training (p. 351): every department at least 1
+const intensiveDepts = d => Object.fromEntries(Object.entries(d || {}).map(([k, v]) => [k, Math.max(1, +v || 0)]));
 // Massive (p. 368): three Injuries before it is Defeated; anyone else, the first Injury they don't avoid
 const MASSIVE_INJURIES = 3;
 const injuryDefeats = (c, count) => !npcRules(c).massive || count >= MASSIVE_INJURIES;
