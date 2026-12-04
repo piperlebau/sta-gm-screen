@@ -3,6 +3,15 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-03 Emergency manoeuvres: saucer separation folded away, the ram, abandon ship (Claude Opus 5.5)
+- The owner didn't want saucer separation to look like an everyday action (it's a rare, dramatic moment in the show). Her choices: fold it away, in a style that reads as an emergency. She picked option C of three shown (an LCARS red alert bar: rounded at the start like the frame bars). The red (#C8322A on #2A1416) is new to the palette, at her request; the .alert line inside stays the usual warning style.
+- The station dialog ends with one "Emergency manoeuvres" box (stations.js, actions marked rare), closed to start, each row named with its station. In it:
+  - Saucer separation (both kinds, see the entry below). Reconnect isn't folded: it only shows once the ship is apart.
+  - Ram another ship (p. 309): opens Fire set to Ram, which works it out as before. Only with another ship in the scene.
+  - Abandon ship (p. 311): the commanding officer's order, kept on the ship (c.abandon = {round}) and logged: half the crew off by the end of that round, everyone by the end of the next. While it stands, "Launch an escape pod" (Daring + Conn, Difficulty 0) is offered. The order can be cancelled.
+- Left where they were: ejecting the warp core (in the breach dialog, which appears exactly when it's needed). Silent running (p. 219) isn't built; it's a stealth posture, not an emergency, so it would go with the normal actions.
+- Tests: tools/gm_test.py part saucer opens the box first, since the separation buttons are now inside it (the only change to an existing check), and checks the ram and abandon ship.
+
 ## 2026-12-03 Saucer separation and reconnection (Claude Opus 5.5)
 - The owner's pick from the bigger pieces (starship extras); her Enterprise-D is a Galaxy. Read first: Core p. 196, both special rules in full.
 - Station actions at Operations (stations.js), offered only to a ship with the rule: "Saucer separation" (Saucer Separation and Reconnection: Control + Conn, Difficulty 3, assisted by Structure + Engineering), "Emergency saucer separation" (Saucer Separation: no roll stated, so none; systems halved, rounded up), and "Reconnect the saucer" (a major action, no roll; for the emergency kind, at a drydock). None with a Structure breach on the ship or either section.

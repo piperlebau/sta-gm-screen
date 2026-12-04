@@ -260,11 +260,12 @@ body:not(.player) #scene .logItem{white-space:normal;overflow:visible;padding:4p
 /* rare, drastic station actions (saucer separation): folded away, in the warning colours (DESIGN.md rule 1) */
 /* an LCARS red alert bar: rounded at the start like the frame bars, square at the end (the owner's pick, 2026-12-03) */
 .rare{margin:16px 0 4px}
-.rare summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px 0 22px;background:#C8322A;color:#FFF4F2;font-family:Antonio,sans-serif;font-size:20px;letter-spacing:.02em;list-style:none;border-radius:22px 0 0 22px}
+/* closed it stays quiet (the owner, 2026-12-03: it took too much attention): an outline in a dim red; open, the full red bar */
+.rare summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px 0 22px;background:transparent;color:#E39A92;border:1px solid #6E2A27;font-family:Antonio,sans-serif;font-size:18px;letter-spacing:.02em;list-style:none;border-radius:22px 0 0 22px}
 .rare summary::-webkit-details-marker{display:none}
-.rare summary::after{content:"Show";font:14px "Public Sans",sans-serif;color:#FFD9D4}
-.rare[open] summary::after{content:"Hide"}
-.rare[open] summary{border-radius:22px 0 0 0}
+.rare summary::after{content:"Show";font:14px "Public Sans",sans-serif;color:#B98580}
+.rare[open] summary::after{content:"Hide";color:#FFD9D4}
+.rare[open] summary{background:#C8322A;color:#FFF4F2;border-color:#C8322A;font-size:20px;border-radius:22px 0 0 0}
 .rare[open]{background:#2A1416;border-radius:0 0 0 22px;padding-bottom:2px}
 .rare>:not(summary){margin-left:12px;margin-right:12px}
 .rare .alert{margin-top:10px;margin-bottom:8px}
