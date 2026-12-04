@@ -4,7 +4,7 @@ One entry per task, newest first. Whoever does the work fills this in and commit
 
 Format:
 ## 2026-12-03 Emergency manoeuvres: saucer separation folded away, the ram, abandon ship (Claude Opus 5.5)
-- The owner didn't want saucer separation to look like an everyday action (it's a rare, dramatic moment in the show). Her choices: fold it away, in a style that reads as an emergency. She picked option C of three shown (an LCARS red alert bar: rounded at the start like the frame bars). The red (#C8322A on #2A1416) is new to the palette, at her request; the .alert line inside stays the usual warning style.
+- The owner didn't want saucer separation to look like an everyday action (it's a rare, dramatic moment in the show). Her choices: fold it away, in a style that reads as an emergency. She picked option C of three shown (an LCARS red alert bar: rounded at the start like the frame bars), then asked for it to draw less attention until opened: closed, it is a dim red outline; open, the full red bar. The red (#C8322A on #2A1416) is new to the palette, at her request; the .alert line inside stays the usual warning style.
 - The station dialog ends with one "Emergency manoeuvres" box (stations.js, actions marked rare), closed to start, each row named with its station. In it:
   - Saucer separation (both kinds, see the entry below). Reconnect isn't folded: it only shows once the ship is apart.
   - Ram another ship (p. 309): opens Fire set to Ram, which works it out as before. Only with another ship in the scene.
