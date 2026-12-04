@@ -5,7 +5,7 @@ One entry per task, newest first. Whoever does the work fills this in and commit
 Format:
 ## 2026-12-04 Tellarite Sturdy's shrug-off (Claude Opus 5.5)
 - Read in full (Core p. 111). Sturdy joins the shrug-offs (rules.js SHRUG hinder): "Ignore a physical complication (1 Stress)" on the GM card and the phone, for a Tellarite or anyone holding Sturdy; not while Fatigued or Defeated, as the others. The log reminds to remove the complication's trait.
-- Found while doing the small rules: Advanced Sensor Suites (p. 219) isn't built at all (the ship's second assist die), so it is not a small rule; asked the owner. Advanced Transporters is a reminder's worth.
+- Found while doing the small rules: Advanced Sensor Suites (p. 219) isn't built at all (the ship's second assist die), so it is not a small rule; asked the owner. Advanced Transporters (p. 219): a line in the station dialog while the ship's power is rerouted to Sensors (stations.js).
 - Tests: rules_test checks Sturdy's shrug-off. No existing check changed.
 
 ## 2026-12-04 docs/core-coverage.md: stale Missing and Differs rows refreshed (Claude Opus 5.5)

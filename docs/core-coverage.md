@@ -771,7 +771,7 @@ Each ship talent (all 53 are in DT with requirement and page). "Applied" means t
 | Advanced Research Facilities | 219 | Reference | DT text | |
 | Advanced Sensor Suites | 219 | Reference | DT text | 2d20 assist not offered in roller. |
 | Advanced Shields | 219 | Automated | shipTalentMods shields +5 | |
-| Advanced Transporters | 219 | Reference | DT text | |
+| Advanced Transporters | 219 | Reminder | DT text; stations.js: a line in the station dialog while power is rerouted to Sensors (2026-12-04) | |
 | Annular Confinement Jacketing | 219 | Reference | DT text | |
 | Automated Defenses | 219 | Reference | DT text | End-of-round free attack not prompted. |
 | Automatic Return | 219 | Reference | DT text | |
@@ -816,7 +816,7 @@ Each ship talent (all 53 are in DT with requirement and page). "Applied" means t
 | Transport Inhibitors | 225 | Reference | DT text | |
 | Variable Geometry Warp Field | 225 | Reference | DT text | |
 | Wormhole Relay System | 225 | Reference | DT text | |
-| Advanced Shields / Transporters etc. needing Reserve Power rerouted | 219 to 223 | Missing | No Reroute Power state exists, so those talents rely on manual ticks or text. Refreshed 2026-12-04: Reroute Power state now exists (c.rerouted); Advanced Sensor Suites and Advanced Transporters don't read it yet (High-Intensity Energy Weapons does) | See p. 185 row. |
+| Advanced Shields / Transporters etc. needing Reserve Power rerouted | 219 to 223 | Missing | No Reroute Power state exists, so those talents rely on manual ticks or text. Refreshed 2026-12-04: Reroute Power state now exists (c.rerouted); Advanced Sensor Suites and Advanced Transporters don't read it yet (High-Intensity Energy Weapons does) Advanced Transporters done 2026-12-04 (a reminder); Advanced Sensor Suites needs a second ship assist die (not built). | See p. 185 row. |
 
 ### Starship Weaponry (pp. 226 to 231)
 | Rule | Page | Status | Where in the app | Notes |

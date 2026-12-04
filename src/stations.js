@@ -133,7 +133,11 @@ function stationsDlg(c) {
     by = crew.find(x => x.id === dlg.stBy) || crew[0];
   openDlg(
     "Station actions: " + c.name,
-    html`<p class="sub">Major actions from the bridge stations that change the ship's numbers. Firing is in Fire. Core pp. 300 to 305.</p>
+    html`<p class="sub">Major actions from the bridge stations that change the ship's numbers. Firing is in Fire. Core pp. 300 to 305.</p>${
+      hasTalent(c, "Advanced Transporters") && rerouteOn(c, "sensors")
+        ? html`<p class="hint">Advanced Transporters (Core p. 219): with power rerouted to Sensors, a transporter task ignores one trait that makes it harder; one that makes it impossible adds 1 Difficulty instead.</p>`
+        : ""
+    }
       ${crew.length ? html`<label for="stBy">Who takes the action</label><select id="stBy">${crew.map(x => html`<option value="${x.id}"${x === by ? " selected" : ""}>${x.name}</option>`)}</select>` : ""}
       ${foes.length ? html`<label for="stT">Target, for actions that need one</label><select id="stT">${foes.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>` : ""}
       ${(() => {
