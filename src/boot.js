@@ -126,6 +126,7 @@ function applyAction(a) {
   } else if (a.t === "result") {
     const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur();
     addLog(String(a.text || ""), sc.id);
+    oppPhoneResult(c, a); // someone resisted this call: their Momentum if the roll failed (opposed.js)
     if (a.callId) askDrop("call", String(a.callId));
     incomingAddRoll(c, a);
     renderIncoming();

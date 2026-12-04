@@ -3,6 +3,9 @@
 // If the roll fails, the reactive side gains 1 Momentum per success short (oppGain). Attacks have their own opposed flow
 // (attack.js, shipfire.js), so this part hides for them. What the reactive side rolled lives in dlg.opp (rule 9).
 const oppOn = () => !!($("#rOpp") && $("#rOpp").checked && !$("#rOppBox").hidden);
+// where the part sits: the roller, or Call for a roll (push.js callRoll sets dlg.oppAt: its Difficulty field, who is asked)
+// (openDlg runs the input handler before callRoll can set it, so with no roller on screen this asks nothing of it)
+const oppAt = () => dlg.oppAt || ($("#rWho") ? {diff: "rDiff", who: rollWho(), side: rollSide(), roller: true} : {diff: "cDiff", who: null, side: "crew"});
 function oppHtml() {
   const opt = arr => html`${arr.map(x => html`<option value="${x}">${cap(x)}</option>`)}`;
   return html`<div id="rOppBox"><label class="chk"><input id="rOpp" type="checkbox"> Someone resists: an opposed task<span class="hint">: they roll first, and their successes set the Difficulty</span></label>
@@ -23,9 +26,10 @@ function oppWho() {
 }
 const oppSide = () => (oppWho() ? (crewSide(oppWho()) ? "crew" : "gm") : $("#rOW").value === "other-crew" ? "crew" : "gm");
 function oppFill(whoChanged) {
-  const c = rollWho(),
+  const at = oppAt(),
+    c = at.who,
     keep = $("#rOW").value,
-    side = rollSide(),
+    side = at.side,
     all = state.chars.filter(x => x.sceneId === cur().id && !x.defeated && !isShip(x) && x !== c),
     them = all.filter(x => (crewSide(x) ? "crew" : "gm") !== side),
     us = all.filter(x => !them.includes(x)),
@@ -51,7 +55,7 @@ function oppStats() {
 function oppInput(id) {
   const box = $("#rOppBox");
   if (!box) return;
-  box.hidden = !!(roll.attack || roll.ship);
+  box.hidden = !!(oppAt().roller && roll && (roll.attack || roll.ship));
   $("#rOppW").hidden = !oppOn();
   if (!oppOn()) return;
   // a new resister: the successes typed or rolled were someone else's
@@ -63,7 +67,7 @@ function oppInput(id) {
   if (id === "rOpp" || id === "rWho" || !$("#rOW").options.length) oppFill(id === "rWho");
   if (id === "rOpp" && !dlg.opp) $("#rOR").textContent = "Roll for them first, or type in their successes.";
   else if (["rOW", "rOA", "rOD"].includes(id)) oppStats();
-  if (["rOpp", "rOS", "rOM", "rOP", "rWho", "rOW"].includes(id)) $("#rDiff").value = oppSet(num("rOS", 0), num("rOM", 0), num("rOP", 0));
+  if (["rOpp", "rOS", "rOM", "rOP", "rWho", "rOW"].includes(id)) $("#" + oppAt().diff).value = oppSet(num("rOS", 0), num("rOM", 0), num("rOP", 0));
 }
 // what rollSetup keeps about the resister, for the result
 function oppInfo() {
@@ -131,7 +135,9 @@ onDlg("op", () => {
   );
   save();
   pools();
-  rollInput({target: $("#rOS")});
+  if (oppAt().roller) return rollInput({target: $("#rOS")});
+  oppInput("rOS");
+  callPreview();
 });
 // after the roll: a failed roll means the resister won, with 1 Momentum per success short, to spend now as if they had
 // succeeded (p. 256). An NPC's goes into Threat (adversary Momentum, p. 325); the players' side saves it to the pool.
@@ -165,3 +171,45 @@ onDlg("op=win", b => {
   save();
   pools();
 });
+// ---- a called roll on a player's phone that someone resists. callRoll sends {name, side, set} as the call's res; the
+// phone shows it and sends back ok, its total and the Difficulty. A failure waits in Incoming as the resister's Momentum
+// until the GM adds it or drops it. A later result for the same call (a re-roll) replaces it.
+function oppPhoneResult(c, a) {
+  const id = String(a.callId || "");
+  if (!id) return;
+  const ask = (state.asks || []).find(x => x.kind === "call" && x.id === id),
+    old = state.oppWins.find(x => x.callId === id),
+    res = (ask && ask.push && ask.push.res) || old;
+  if (!res) return;
+  state.oppWins = state.oppWins.filter(x => x.callId !== id);
+  const gain = a.ok ? 0 : clamp(oppGain(parseInt(a.diff, 10) || 0, parseInt(a.tot, 10) || 0), 0, 9);
+  if (gain)
+    state.oppWins = state.oppWins
+      .concat({id: uid(), callId: id, charId: c ? c.id : "", name: String(res.name), side: res.side === "crew" ? "crew" : "gm", gain})
+      .slice(-8);
+}
+function oppWinItems() {
+  return state.oppWins.map(x => {
+    const c = charById(x.charId);
+    return {
+      type: "Roll",
+      need: true,
+      title: x.name + " won the opposed task",
+      text: (c ? c.name + " failed, so " : "") + x.name + " gains " + x.gain + " Momentum, to spend now as if they had succeeded (Core p. 256).",
+      btns: [[x.side === "gm" ? "Add " + x.gain + " to Threat" : "Save " + x.gain + " to the Momentum pool", "ow", "ok", x.id, 1], ["Drop it", "ow", "no", x.id]]
+    };
+  });
+}
+function oppWinAct(id, how) {
+  const x = state.oppWins.find(y => y.id === id);
+  if (!x) return;
+  state.oppWins = state.oppWins.filter(y => y !== x);
+  if (how === "ok") {
+    if (x.side === "gm") state.threat += x.gain;
+    else state.momentum = Math.min(6, state.momentum + x.gain);
+    addLog(x.name + " won the opposed task: " + x.gain + " Momentum" + (x.side === "gm" ? " to Threat." : " to the Momentum pool."), cur().id);
+  }
+  save();
+  pools();
+  renderIncoming();
+}

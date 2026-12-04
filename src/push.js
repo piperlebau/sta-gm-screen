@@ -116,16 +116,21 @@ function callRoll(c) {
       <span><label for="cAttr">Attribute</label><select id="cAttr">${opt(ATTR, c.attributes)}</select></span><span>
       <label for="cDept">Department</label><select id="cDept">${opt(DEPT, c.departments)}</select></span></div><div class="two"><span><label for="cFocus">Focus that applies</label><select id="cFocus">
       <option value="">None, or let them decide</option>${list(c.focuses).map(f => html`<option>${f}</option>`)}</select></span></div>
+      ${oppHtml()}
       ${all.length ? html`<label for="cShip">Ship assisting</label><select id="cShip"><option value="">None</option>${ships.map(x => html`<option value="${x.id}">${x.name}</option>`)}${away.map(x => html`<option value="${x.id}">${x.name}, in ${sn(x.sceneId)}</option>`)}</select><div class="two" id="cShipPick" hidden><span><label for="cSys">Ship system</label><select id="cSys"></select></span><span><label for="cSDept">Ship department</label><select id="cSDept"></select></span></div>
         <label class="chk" id="cBr" hidden><input id="cBrOn" type="checkbox" checked> <span id="cBrL"></span></label><p class="alert" id="cShipStop" hidden></p>` : ""}
       <p id="cMsg" class="sub" aria-live="polite">They tap Roll and the result comes back to Incoming and the roll log.</p>
       <div class="trkBtns callSend"><div class="callPrev"><p class="sub">${c.name}'s phone will show:</p><p class="out" id="cPrev"></p></div><button type="button" class="btn pri" data-call="send">Send to ${c.name}</button></div>`,
     null,
     null,
-    callPreview
+    ev => {
+      oppInput(ev && ev.target ? ev.target.id : ""); // someone resists: their roll sets the Difficulty (opposed.js)
+      callPreview();
+    }
   );
   $("#dlgCancel").textContent = "Close";
   dlg.callFor = c.id;
+  dlg.oppAt = {diff: "cDiff", who: c, side: "crew"};
   if (L.attr) {
     $("#cWhat").value = L.what || "";
     $("#cAttr").value = L.attr;
@@ -210,7 +215,9 @@ onDlg("call=send", async b => {
   lastCall[c.id] = {what, attr, dept, diff: clamp(num("cDiff", 1), 0, 9), focus, ship: sh ? sh.id : "", sys, sdept};
   b.disabled = true;
   const callId = uid(),
-    callPush = {kind: "call", callId, attr, dept, diff, focus, what, assist},
+    o = oppInfo(), // someone resists: the phone names them, and its result says whether they won (opposed.js)
+    res = o ? {name: o.name, side: o.side, set: o.set} : null,
+    callPush = {kind: "call", callId, attr, dept, diff, focus, what, assist, res},
     sent = await pushTo(c, callPush);
   b.disabled = false;
   if (sent) askSave(c, "call", callId, callPush);
@@ -232,6 +239,7 @@ onDlg("call=send", async b => {
       diff +
       (focus ? ", focus " + focus : "") +
       (assist ? ", " + assist.name + " assisting with " + cap(sys) + " + " + cap(sdept) : "") +
+      (res ? ", " + res.name + " resisting" : "") +
       ".",
     c.sceneId
   );

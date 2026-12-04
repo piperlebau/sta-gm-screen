@@ -67,6 +67,7 @@ function incomingItems() {
       warn: !!(r.check && !r.check.ok),
       btns: [["Add to this scene", "rq", "ok", r.id, 1], ["Look first", "rq", "look", r.id], ["Decline", "rq", "no", r.id]]
     });
+  out.push(...oppWinItems()); // a resister who won against a phone roll (opposed.js)
   for (const x of state.inbox || [])
     out.push({
       type: "Roll",
@@ -143,6 +144,7 @@ $("#inList").addEventListener("click", ev => {
   if (d.ph) return hitAct(d.id, d.ph);
   if (d.rq) return reqAct(d.id, d.rq);
   if (d.spu) return spendAct(d.spu);
+  if (d.ow) return oppWinAct(d.id, d.ow);
   if (d.dvp === "go") return devResume();
   if (d.dvp === "drop") {
     addLog("Personal logs dropped: " + state.devPending.ids.map(id => (charById(id) || {}).name).filter(Boolean).join(", ") + ".", cur().id);

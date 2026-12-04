@@ -586,7 +586,7 @@ function openRoll(call, atk) {
         : call
           ? html`<p class="out">
             ${call.what ? html`${call.what}: ` : ""}${cap(call.attr)} + ${cap(call.dept)}, Difficulty ${call.diff}${call.focus ? html`, using your ${call.focus} focus` : ""}.${asT}
-            </p><p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>`
+            </p>${call.res ? html`<p class="sub">${call.res.name} is resisting: their roll set the Difficulty. If you fail, they gain Momentum (Core p. 256).</p>` : ""}<p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>`
           : '<p class="sub hint">Not sure which attribute and department? Ask the GM what to roll.</p>';
   openDlg(
     atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : "Roll for " + c.name,
@@ -875,6 +875,10 @@ function showResult() {
   const sh = roll.call && roll.call.shot,
     op = roll.call && roll.call.opp;
   if (!t.ok && !op) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too.</p>';
+  // someone resisted this call (the GM's Call for a roll, opposed.js): they won if it failed, 1 Momentum per success short
+  const rs = roll.call && roll.call.res;
+  if (rs && !t.ok && oppGain(s.diff, t.total))
+    h += html`<p class="alert">${rs.name} won the opposed task and gains ${oppGain(s.diff, t.total)} Momentum: ${rs.side === "gm" ? "the GM adds it to Threat" : "it goes to the Momentum pool"} (Core p. 256).</p>`;
   if (sh)
     h += !t.ok
       ? '<p class="alert">Miss.</p>'
@@ -1073,6 +1077,8 @@ function sendResult(verb) {
   send({
     t: "result",
     callId: (roll.call && roll.call.callId) || "",
+    // a resisted call: the GM works out the resister's Momentum from these (opposed.js oppPhoneResult)
+    ...(roll.call && roll.call.res ? {ok: !!t.ok, tot: t.total, diff: s.diff} : {}),
     atk: !!(roll.atk || (roll.call && roll.call.shot)),
     comps: t.comps || 0,
     text:

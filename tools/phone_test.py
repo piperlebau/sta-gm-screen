@@ -656,11 +656,52 @@ async def gear6(b):
         await ph.evaluate("document.querySelector('#dlg').close()")
         check("no page errors (phone gear)", not errs, errs[:2])
 
+async def opposed(b):
+    """Opposed tasks on a phone (Core p. 256): the GM's Call for a roll with someone resisting; the phone names them, and a
+    failure waits in Incoming as their Momentum. A hidden resister is veiled on the phone."""
+    with Server(8853 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm = await (await b.new_context(viewport={"width": 1280, "height": 670})).new_page(); gm.set_default_timeout(8000)
+        errs = []; gm.on("pageerror", lambda e: errs.append("GM " + str(e)))
+        await gm.goto("http://127.0.0.1:" + srv.port + "/"); await gm.wait_for_timeout(1500)
+        if await gm.evaluate("document.querySelector('#dlg').open"): await gm.click("#dlgCancel")
+        await gm.evaluate(PC, {})
+        await gm.evaluate(NPC, ["Klingon Warrior", "kw"])
+        await gm.evaluate("state.momentum = 0; state.threat = 0; save()"); await settle(600)
+        ph = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); ph.set_default_timeout(8000)
+        ph.on("pageerror", lambda e: errs.append("PL " + str(e)))
+        await ph.goto("http://" + srv.ip + ":" + srv.port + "/"); await ph.wait_for_timeout(1000); await ph.click('[data-me="pc1"]'); await settle(500)
+        async def call(succ):
+            await gm.locator('#roster .card[data-id="pc1"] [data-c="call"]').click()
+            await gm.select_option("#cAttr", "control"); await gm.select_option("#cDept", "security"); await gm.check("#rOpp")
+            await gm.fill("#rOS", succ); await gm.dispatch_event("#rOS", "input")
+        await call("3")
+        check("call: the resister is offered, and their successes set the Difficulty", await gm.input_value("#rOW") == "kw" and await gm.input_value("#cDiff") == "3" and "Difficulty 3" in await gm.inner_text("#cPrev"), await gm.inner_text("#cPrev"))
+        await gm.click('[data-call="send"]'); await settle(900)
+        head = await ph.inner_text("#dlgBody")
+        check("phone: the called roll names who resists", "Klingon Warrior is resisting" in head, head[:300])
+        await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", "19 19"); await ph.click("#rGo"); await settle(900)
+        out = await ph.inner_text("#rResult")
+        check("phone: a failure says the resister won, with their Momentum", "Klingon Warrior won the opposed task and gains 3 Momentum" in out, out[:300])
+        await phone_roll_done(ph)
+        check("GM: the resister's Momentum waits in Incoming", "Klingon Warrior won the opposed task" in await gm.inner_text("#inList"), await gm.inner_text("#inList"))
+        await tap_in(gm, '[data-ow="ok"]'); await settle(300)
+        check("GM: one tap adds it to Threat and clears the card", await gm.evaluate("state.threat === 3 && state.oppWins.length === 0"), await gm.evaluate("[state.threat, state.oppWins]"))
+        # a hidden resister stays hidden on the phone (rule 2)
+        await gm.evaluate("charById('kw').hidden = true; save()"); await settle(600)
+        await call("1")
+        await gm.click('[data-call="send"]'); await settle(900)
+        head = await ph.inner_text("#dlgBody")
+        check("phone: a hidden resister is veiled", "Klingon" not in head and "resisting" in head, head[:300])
+        await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", "1 2"); await ph.click("#rGo"); await settle(900)
+        await phone_roll_done(ph)
+        check("GM: a success leaves nothing waiting", await gm.evaluate("state.oppWins.length === 0"))
+        check("no page errors (opposed on a phone)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
