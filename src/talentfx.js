@@ -109,6 +109,11 @@ const TALENT_FX = [
   {n: "Theory into Practice", t: c => c.dept === "engineering" || c.dept === "science", w: () => "Using Testing a Theory's free die, or your hypothesis trait", s: "2 bonus Momentum on a success, to spend now.", fx: {bonus: 2}},
   {n: "Learn from Failure", t: c => c.dept === "science", s: "If it fails: 3 Threat, 1 less for each success rolled, creates a trait for what you learned.", res: "fail"},
   {n: "Walking Encyclopedia", s: "Once a session, 2 Momentum: a new focus for the session (its tasks are complication range +1)."},
+  {n: "Intense Scrutiny", t: c => c.attr === "reason" || c.attr === "control", w: () => "Part of an extended task", s: "On a success: ignore the extended task's Resistance.", res: "ok"},
+  {n: "Lab Rat", w: () => "An extended task, using a laboratory", s: "Your Impact is 1 higher."},
+  {n: "Mental Repository", t: c => c.crew, w: () => "Obtain Information answered from what you already know and remember", s: "Obtain Information is an Immediate spend for you, so Threat may pay for it.", res: "ok"},
+  {n: "Rapid Analysis", t: c => c.dept === "science", s: "On a success: Reduce Time costs 1 Momentum.", res: "ok"},
+  {n: "Rapid Hypothesis", t: c => c.crew, w: () => "Asking two or more Obtain Information questions (once a scene)", s: "Create a trait for your theoretical understanding of the subject.", res: "ok"},
   // Medicine (pp. 164 to 165)
   {n: "Doctor's Orders", t: c => c.dept === "command", w: () => "Coordinating others, or pressing someone to take or avoid a course of action", s: "You may use Medicine instead of Command: change the department above."},
   {n: "Combat Medic", t: c => c.dept === "medicine", w: () => "In combat", s: "Ignore one trait that makes it harder: set it to No effect above."},

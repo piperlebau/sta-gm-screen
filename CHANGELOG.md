@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-04 Talent coverage, group 6: Science (Claude Opus 5.5)
+- The five text-only Science talents, each read in full (pp. 163 and 164). All roll reminders: they hang on extended tasks, a laboratory or Momentum spends, which the roller can't detect.
+- Intense Scrutiny (Reason or Control, extended task: ignore its Resistance on a success), Lab Rat (extended task in a laboratory: Impact +1), Mental Repository (Obtain Information from memory is Immediate, so Threat may pay, p. 264), Rapid Analysis (Science success: Reduce Time costs 1), Rapid Hypothesis (once a scene, two or more Obtain Information questions: create a trait).
+- Tests: none new (reminders, the same path as the others); quick suite run. Not yet published.
+
 ## 2026-12-04 Talent coverage, group 5: Security (Claude Opus 5.5)
 - The three text-only Security talents, each read in full (pp. 161 and 162), with Immediate Momentum (p. 264: Threat may pay some or all of it).
 - Fire at Will: a reminder on attacks (Swift Action for 1 Momentum if the second major action is also an Attack). The app has no Swift Action.

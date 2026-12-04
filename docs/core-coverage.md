@@ -488,12 +488,12 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Dedicated Focus (X): dice at or under twice the department score 2 | 163 | Automated | talentfx.js (crit), TALENT_CHOICE focus, roller.js, player.js | |
 | Did the Reading: 1 Momentum to use Science with a focus | 163 | Reminder | talentfx.js | Escalating cost is in the line only. |
 | Expedition Expert: 2 Momentum prep; team re-rolls up to your Science | 163 | Reminder | talentfx.js (holder and ally role) | The team re-roll count is not tracked. |
-| Intense Scrutiny: ignore Resistance on an extended task | 163 | Reference | Data only | tracker.js has extended-task tracking (Resistance, Impact). |
-| Lab Rat: Impact +1 in a laboratory | 163 | Reference | Data only | |
+| Intense Scrutiny: ignore Resistance on an extended task | 163 | Reminder | talentfx.js (2026-12-04) | tracker.js has extended-task tracking (Resistance, Impact). |
+| Lab Rat: Impact +1 in a laboratory | 163 | Reminder | talentfx.js (2026-12-04) | |
 | Learn from Failure: 3 Threat (minus successes) to make a trait after a failed Science task | 163 | Reminder | talentfx.js | |
-| Mental Repository: Obtain Information as an Immediate spend | 163 | Reference | Data only | |
-| Rapid Analysis: Reduce Time costs 1 | 163 | Reference | Data only | |
-| Rapid Hypothesis: once a scene, free hypothesis trait after two questions | 163 | Reference | Data only | |
+| Mental Repository: Obtain Information as an Immediate spend | 163 | Reminder | talentfx.js (2026-12-04) | |
+| Rapid Analysis: Reduce Time costs 1 | 163 | Reminder | talentfx.js (2026-12-04) | |
+| Rapid Hypothesis: once a scene, free hypothesis trait after two questions | 163 | Reminder | talentfx.js (2026-12-04) | |
 | Student of War: assisted attack or Guard may re-roll a d20 | 163 | Reminder | talentfx.js role "assist" | |
 | Testing a Theory: first bought d20 free after a related success; re-roll with a hypothesis trait | 163 | Automated, see notes | talentfx.js | The hypothesis re-roll is text only. |
 | Theory into Practice: 2 bonus Momentum | 164 | Automated | talentfx.js | |
