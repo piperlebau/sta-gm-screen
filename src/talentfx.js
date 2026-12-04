@@ -81,6 +81,10 @@ const TALENT_FX = [
   {n: "Percussive Maintenance", t: c => c.dept === "engineering" && c.attr === "daring", w: () => "Control + Engineering, done with Daring instead", s: "Add 1 Threat. On a success, cut one interval without spending Momentum.", fx: {threat: 1}},
   {n: "Procedural Compliance", t: c => c.dept === "engineering", s: "Remove one d20 before rolling for 1 automatic success.", fx: {drop: 1, auto: 1}},
   {n: "Transporter Chief", w: () => "Operating, fixing or altering a transporter", s: "Add 2 Threat: 2 Difficulty lower (not below 0).", fx: {threat: 2, diff: -2, floor: 0}},
+  {n: "In the Nick of Time", t: c => c.dept === "engineering" || c.dept === "science", w: () => "Part of an extended task", s: "On a success: your Impact is 1 higher.", res: "ok"},
+  {n: "Miracle Worker", t: c => c.dept === "engineering", w: () => "Overcoming an extended task", s: "On a success: you may raise your Impact by 1 for 1 Momentum instead of 2.", res: "ok"},
+  {n: "Right Tool for the Right Job", w: () => "Using an engineering tool you obtained with an Opportunity Cost", s: "Its trait is 1 Potency higher (usually Potency 2). In an extended task, whoever uses it has Impact 1 higher."},
+  {n: "Repair Team Leader", t: c => c.dept === "engineering", w: c => (c.act === "patch" ? "" : "Damage Control"), s: "On a success: each 2 Momentum patches one more breach (mark it Patched on that breach).", res: "ok"},
   // Security (pp. 161 to 162)
   {n: "Ambush Tactics", t: c => !!c.atk, w: () => "The target is unaware of you, or has a trait or complication that is a weakness", s: "On a hit: Severity +2.", fx: {sev: 2}},
   {n: "Steady Hands", t: c => c.atk === "ranged", w: () => "You took the Aim minor action before this attack", s: "Severity +1, on top of what aiming does.", fx: {sev: 1}},

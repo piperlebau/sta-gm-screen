@@ -98,6 +98,27 @@ function helmTalents(c, k, by) {
   // Strafing Run: Keeping the Initiative right after this Attack Pattern costs nothing (play.js), and the next attacker re-rolls a d20
   if (k === "pattern" && by && hasTalent(by, "Strafing Run")) sc.strafe = {by: by.id, round: sc.round};
 }
+// I'm Giving It All She's Got! (Core p. 159): once a scene, a holder at a station with no Reserve Power left adds 2 Threat
+// to get it back. Offered on the Regain Power row; the GM or player decides when it's the start of the holder's turn.
+const allGotWho = (c, crew) => (c.side === "gm" || c.reserve ? [] : crew.filter(x => hasTalent(x, "I'm Giving It All She's Got!") && x.allGot !== c.sceneId));
+function allGotBtn(c, crew) {
+  return allGotWho(c, crew).map(
+    x => html`<div class="cardBtns"><button type="button" class="btn" data-sta="allgot" data-who="${x.id}">I'm Giving It All She's Got! (${x.name}): add 2 Threat, Reserve Power back</button></div><p class="sub">Once a scene, at the start of their turn. Core p. 159.</p>`
+  );
+}
+onDlg("sta=allgot", b => {
+  const c = charById(dlg.stShip),
+    x = c && allGotWho(c, stationCrew(c)).find(y => y.id === b.dataset.who);
+  if (!x) return;
+  c.reserve = true;
+  x.allGot = c.sceneId;
+  state.threat += 2;
+  addLog(x.name + ": I'm Giving It All She's Got! 2 Threat, " + c.name + " has Reserve Power again.", c.sceneId);
+  save();
+  pools();
+  renderRoster();
+  stationsDlg(c);
+});
 function stationsDlg(c) {
   dlg.stShip = c.id;
   const foes = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated),
@@ -132,7 +153,7 @@ function stationsDlg(c) {
                   : a.cond
                 ? html`<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${(a.not && list(c.conds).includes(a.not)) || (a.cond === "mod" && !c.shields && !list(c.conds).includes("mod")) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) + (condOld(c, a.cond) ? ", last round: take it again" : "") : "Mark it"}</button>`
                 : ""
-          }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${a.noStruct && sepBlocked(c) ? html`<p class="hint">Not with a Structure breach.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
+          }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${a.k === "regain" ? allGotBtn(c, crew) : ""}${a.noStruct && sepBlocked(c) ? html`<p class="hint">Not with a Structure breach.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
           };
           const acts = STATION_ACTS.filter(a => (!a.held || list(c.conds).includes("tractor")) && (!a.show || a.show(c))),
             rare = acts.filter(a => a.rare);

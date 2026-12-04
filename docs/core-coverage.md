@@ -444,18 +444,18 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
 | I Know My Ship: first bought d20 free when tracing a fault | 159 | Automated | talentfx.js (free 1) | |
-| I'm Giving It All She's Got!: once a scene, 2 Threat for Reserve Power | 159 | Reference | Data only | Reserve Power is tracked on ships (stations.js) with no such option. |
-| In the Nick of Time: Impact +1 on an extended task success | 159 | Reference | Data only | |
+| I'm Giving It All She's Got!: once a scene, 2 Threat for Reserve Power | 159 | Tracked | stations.js allGotBtn: a button on the Regain Power row while the ship has no Reserve Power (2026-12-04) | Reserve Power is tracked on ships (stations.js) with no such option. |
+| In the Nick of Time: Impact +1 on an extended task success | 159 | Reminder | talentfx.js, Engineering or Science roll, on a success (2026-12-04) | |
 | Jury-Rig: -2 Difficulty on repairs; lasts one scene; repeat repairs +1 | 159 | Automated, see notes | talentfx.js (diff -2); the duration is in the line | Repair expiry is not tracked. |
 | Maintenance Specialist: ignore the first complication on Engineering; same for equipment traits you create | 160 | Reminder | talentfx.js | Equipment-trait half is not mentioned. |
 | Meticulous (Engineering 3+, Control 10+): a die counts as 1; one more interval | 160 | Automated | talentfx.js (one 1) | |
-| Miracle Worker: Impact +1 for 1 Momentum | 160 | Reference | Data only | |
+| Miracle Worker: Impact +1 for 1 Momentum | 160 | Reminder | talentfx.js, Engineering roll, on a success (2026-12-04) | |
 | More Power!: 2 Momentum for Reserve Power to two systems | 160 | Reference | Data only | |
 | Past the Redline: complication range +1 to 3 for the same bonus Momentum | 160 | Automated | talentfx.js | |
 | Percussive Maintenance: 1 Threat to use Daring instead of Control, save an interval | 160 | Automated | talentfx.js (threat 1; shows when the roll uses Daring) | |
 | Procedural Compliance: drop one d20 for an automatic success | 160 | Automated | talentfx.js (drop 1, auto 1) | |
-| Repair Team Leader: 2 Momentum per extra Breach repaired on Damage Control | 161 | Reference | Data only | Damage Control exists as a station action (stations.js) without this. |
-| Right Tool for the Right Job | 161 | Reference | Data only | |
+| Repair Team Leader: 2 Momentum per extra Breach repaired on Damage Control | 161 | Reminder | talentfx.js, on a Damage Control success (the GM roller knows the roll; the phone asks); extra patches marked with Patched (2026-12-04) | Damage Control exists as a station action (stations.js) without this. |
+| Right Tool for the Right Job | 161 | Reminder | talentfx.js (2026-12-04) | |
 | Saboteur: use Engineering for personal attacks on structures | 161 | Reference | Data only | |
 | Transporter Chief: 2 Threat for -2 Difficulty on transporter tasks | 161 | Automated | talentfx.js | |
 

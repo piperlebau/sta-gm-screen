@@ -48,6 +48,7 @@ function normalize(s) {
   s.chars = s.chars || [];
   s.chars.forEach(c => {
     if (!s.scenes.some(x => x.id === c.sceneId)) c.sceneId = s.scenes[0].id;
+    if (c.allGot) c.allGot = String(c.allGot); // the scene they last used I'm Giving It All She's Got! (stations.js)
     if (c.challenged) c.challenged = list(c.challenged).filter(v => list(c.values).includes(v));
     // character development (develop.js): personal log, value uses this adventure, call back, awards, Reprimands left over
     if (c.kind === "pc") {

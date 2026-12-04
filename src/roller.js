@@ -249,6 +249,7 @@ function talCtx(side, base, buy, buyT, buyM) {
     buyT,
     buyM,
     shipSys: sh ? $("#rSys").value : "",
+    act: roll.shipAct ? roll.shipAct.kind : "", // a station or breach action (stations.js): "patch" is Damage Control
     shipAtk: !!F,
     aimed: !!(F && F.sys),
     atk: A ? (A.melee ? "melee" : "ranged") : "",

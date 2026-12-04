@@ -1623,6 +1623,12 @@ async def ships3(b):
     await pg.evaluate("stationsDlg(charById('aj'))")
     await pg.select_option("#stSys", "weapons"); await pg.click('[data-sta="reroute"]')
     check("Reroute Power: weapons, Reserve Power used, chip shown", await pg.evaluate("[charById('aj').reroute, charById('aj').reserve].join()") == "weapons,false" and "rerouted to Weapons" in await pg.inner_text('#roster .card[data-id="aj"]'))
+    # I'm Giving It All She's Got! (p. 159): with no Reserve Power, 2 Threat gets it back, once a scene
+    t0 = await pg.evaluate("const x = stationCrew(charById('aj'))[0]; x.special = (x.special || []).concat([{name: \"I'm Giving It All She's Got!\"}]); save(); stationsDlg(charById('aj')); state.threat")
+    await pg.click('[data-sta="allgot"]')
+    check("I'm Giving It All She's Got!: 2 Threat, Reserve Power back, not offered again this scene",
+          await pg.evaluate("[charById('aj').reserve, state.threat].join()") == "true," + str(t0 + 2) and await pg.evaluate("(charById('aj').reserve = false, save(), stationsDlg(charById('aj')), !document.querySelector('[data-sta=\"allgot\"]'))"))
+    await pg.evaluate(f"state.threat = {t0}; save(); stationsDlg(charById('aj'))")
     await pg.evaluate("closeDlg(); fireDlg(charById('aj'))")
     check("Fire: High-Intensity Energy Weapons ticked by itself", await pg.evaluate("$('#fHiew').checked"))
     await pg.click('[data-f="go"]'); await pg.wait_for_timeout(100)

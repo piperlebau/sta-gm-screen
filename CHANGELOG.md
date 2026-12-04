@@ -3,6 +3,14 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-04 Talent coverage, group 2: Engineering (Claude Opus 5.5)
+- The six text-only Engineering talents, each read in full (pp. 159 to 161), with Damage Control (pp. 303 and 310) for Repair Team Leader.
+- Roll dialog reminders (talentfx.js): In the Nick of Time (Engineering or Science, extended task, Impact +1), Miracle Worker (Engineering, extended task, Impact +1 for 1 Momentum instead of 2), Right Tool for the Right Job (the tool's trait +1 Potency; Impact +1 for whoever uses it in an extended task). The roller has no extended-task context, so these say when they apply, like Meticulous.
+- Repair Team Leader: a reminder on a Damage Control success: each 2 Momentum patches one more breach. The book says "repair", but Damage Control only patches (p. 303, and p. 310: breaches can't be fully repaired in combat), so it means patch. The GM roller now passes the station action to the talent rows (roller.js talCtx act); on the phone the row asks "Damage Control".
+- I'm Giving It All She's Got!: a button on the Regain Power row of the station dialog while the ship has no Reserve Power, one per holder at a station: 2 Threat, Reserve Power back, logged; once a scene (the character's allGot = the scene's id). Whether it's the start of their turn is the people's call.
+- Not built: More Power! (2 Momentum to reroute Reserve Power to two systems). A ship holds one rerouted system (c.reroute), used in about 15 places on the GM page, phone and ship code; two systems is a bigger change. Asked the owner.
+- Tests: tools/gm_test.py part ships3 checks the button (Threat, Reserve Power, not offered twice). No existing check changed.
+
 ## 2026-12-04 Talent coverage, group 1: the General talents (Claude Opus 5.5)
 - Recount (HANDOFF Next tasks item 4): of the 163 Core talents (pp. 149 to 165), 100 had an entry in talentfx.js TALENT_FX; of the other 63, about 16 are handled elsewhere (ship combat, attacks, builder, Stress), so about 47 were text only. Group 1 = the six text-only General talents, since anyone can take them. Each read in full (pp. 149 and 150).
 - Roll dialog reminders (people decide; nothing applied on its own): Dauntless (2 Stress to ignore intimidation or threats), Reassuring (with a Presence success: 1 Momentum per ally who can see and hear you, 1 Stress each, at most 3 per ally).
