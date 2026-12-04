@@ -509,17 +509,17 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Cyberneticist: first bought d20 free on cybernetics | 164 | Automated | talentfx.js | |
 | Diagnostic Expertise: a question per d20 bought with Momentum | 164 | Reminder | talentfx.js | |
 | Doctor's Orders: Medicine in place of Command to coordinate or coerce | 164 | Reference | Data only | |
-| Don't You Die on Me!: Determination to revive a dead character (Daring + Medicine, Difficulty 3) | 164 | Reference | Data only | |
+| Don't You Die on Me!: Determination to revive a dead character (Daring + Medicine, Difficulty 3) | 164 | Reminder | talentfx.js (2026-12-04) | |
 | Fellowship Specialty (X): Create Trait costs 1 | 165 | Reminder | talentfx.js, TALENT_CHOICE focus | |
 | Field Medicine: ignore penalties for missing tools | 165 | Reminder | talentfx.js | |
 | First Response: first bought d20 free in combat First Aid; may always Succeed at Cost | 165 | Automated | talentfx.js (free 1) | Succeed at Cost drawback is in the line. |
 | Insightful Guidance: assisted character gains a Psychological Profile trait | 165 | Reminder | talentfx.js role "assist" | |
-| Positive Reinforcement: once a mission, Presence + Medicine, Difficulty 3, creates Boosted Confidence | 165 | Reference | Data only | |
+| Positive Reinforcement: once a mission, Presence + Medicine, Difficulty 3, creates Boosted Confidence | 165 | Reminder | talentfx.js (2026-12-04) | |
 | Practice Makes Perfect: -1 Difficulty for the same kind of ailment | 165 | Automated | talentfx.js | |
 | Psychoanalyst: complication range +1 to 3 for a question each | 165 | Automated | talentfx.js (range pick) | |
 | Quick Study: ignore unfamiliarity penalties | 165 | Reminder | talentfx.js | |
-| Stimulant Shot: 1 Threat to give a revived ally Stress equal to your Medicine | 165 | Reference | Data only | |
-| Surgery Savant: Impact +1 in surgery | 165 | Reference | Data only | |
+| Stimulant Shot: 1 Threat to give a revived ally Stress equal to your Medicine | 165 | Reminder | talentfx.js (2026-12-04) | |
+| Surgery Savant: Impact +1 in surgery | 165 | Reminder | talentfx.js (2026-12-04) | |
 | Triage: 1 Momentum to diagnose another patient | 165 | Reference | Data only | |
 
 ### Species abilities named in HANDOFF item 8 (outside this range, checked as asked)

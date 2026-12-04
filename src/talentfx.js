@@ -115,6 +115,10 @@ const TALENT_FX = [
   {n: "Rapid Analysis", t: c => c.dept === "science", s: "On a success: Reduce Time costs 1 Momentum.", res: "ok"},
   {n: "Rapid Hypothesis", t: c => c.crew, w: () => "Asking two or more Obtain Information questions (once a scene)", s: "Create a trait for your theoretical understanding of the subject.", res: "ok"},
   // Medicine (pp. 164 to 165)
+  {n: "Don't You Die on Me!", t: c => c.attr === "daring" && c.dept === "medicine", w: () => "Reviving someone who was killed: in that scene if an attack killed them, by the end of the next scene if they died untreated", s: "Spend Determination for one attempt, Difficulty 3. Success: they live, Defeated for the rest of the adventure. Failure: they die."},
+  {n: "Positive Reinforcement", t: c => c.attr === "presence" && c.dept === "medicine", w: () => "Emotional or mental treatment for another character, once a mission", s: "Difficulty 3. Success: the patient gains the trait Boosted Confidence until the mission ends, and once before then may re-roll their dice pool as if spending Determination; if that task fails, the trait goes."},
+  {n: "Stimulant Shot", t: c => c.dept === "medicine", w: () => "First Aid to revive a Defeated ally (each ally once an adventure)", s: "On a success, you may add 1 Threat: the ally recovers Stress equal to your Medicine.", res: "ok"},
+  {n: "Surgery Savant", t: c => c.dept === "medicine", w: () => "An extended task relating to surgery", s: "Your Impact is 1 higher."},
   {n: "Doctor's Orders", t: c => c.dept === "command", w: () => "Coordinating others, or pressing someone to take or avoid a course of action", s: "You may use Medicine instead of Command: change the department above."},
   {n: "Combat Medic", t: c => c.dept === "medicine", w: () => "In combat", s: "Ignore one trait that makes it harder: set it to No effect above."},
   {n: "Cutting-Edge Medicine", t: c => c.dept === "medicine" && c.diff >= 3, s: "Up to 3 Momentum: that much Difficulty lower (not below 1); complication range up by the same.", fx: {cost: "pick", diff: "pick", range: "pick", pick: 3, floor: 1, pickLabel: "Momentum spent"}},

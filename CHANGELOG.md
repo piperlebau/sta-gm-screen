@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-04 Talent coverage, group 7: Medicine (Claude Opus 5.5)
+- The four text-only Medicine talents, each read in full (pp. 164 and 165). All roll reminders, no maths: Don't You Die on Me! (Determination, Daring + Medicine, Difficulty 3; success: alive but Defeated for the rest of the adventure; failure: dead; time limits as the book gives them), Positive Reinforcement (once a mission, Presence + Medicine, Difficulty 3: Boosted Confidence until the mission ends, one pool re-roll; a failed re-rolled task loses the trait), Stimulant Shot (First Aid on a Defeated ally: 1 Threat, Stress back equal to Medicine; once an adventure per ally), Surgery Savant (surgery extended task: Impact +1).
+- Not checked: Bedside Manner and Triage, which HANDOFF listed as "partly" from a code search only.
+- Tests: none new (reminders); quick and full suites run.
+
 ## 2026-12-04 Talent coverage, group 6: Science (Claude Opus 5.5)
 - The five text-only Science talents, each read in full (pp. 163 and 164). All roll reminders: they hang on extended tasks, a laboratory or Momentum spends, which the roller can't detect.
 - Intense Scrutiny (Reason or Control, extended task: ignore its Resistance on a success), Lab Rat (extended task in a laboratory: Impact +1), Mental Repository (Obtain Information from memory is Immediate, so Threat may pay, p. 264), Rapid Analysis (Science success: Reduce Time costs 1), Rapid Hypothesis (once a scene, two or more Obtain Information questions: create a trait).
