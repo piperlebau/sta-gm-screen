@@ -1940,11 +1940,37 @@ async def smalls(b):
     check("smalls: a talent gained in play is checked and Tough adds 2 maximum Stress", tal == [True, True, 2, True], tal)
     check("no page errors (smalls)", not errs, errs[:2])
 
+async def saucer(b):
+    """Saucer separation and reconnection (Core p. 196): a roll at Operations parts the ship into two cards of Scale 1 less;
+    reconnecting is a button; damage either section took stays; a Structure breach blocks both."""
+    pg, errs = await fresh(b)
+    await pg.evaluate(PC)
+    await pg.evaluate("""() => { const e = Object.values(byId).find(x => x.ship && x.title === 'Galaxy-class');
+      const c = fromShip(e.ship, 'USS Enterprise', 'crew'); c.id = 'ent'; c.sceneId = cur().id; state.chars.push(c); save(); renderRoster(); }""")
+    full = await pg.evaluate("(() => { const c = charById('ent'); return [c.scale, c.shieldsMax, c.resistance]; })()")
+    await pg.evaluate("stationsDlg(charById('ent'))")
+    check("saucer: offered at Operations for a ship that has it", "Saucer separation" in await pg.inner_text("#dlgBody") and "Reconnect" not in await pg.inner_text("#dlgBody"))
+    await pg.click('[data-sta="sepR"]')
+    check("saucer: Control + Conn, Difficulty 3, assisted by Structure + Engineering", await pg.input_value("#rDiff") == "3" and await pg.input_value("#rSys") == "structure" and await pg.input_value("#rSDept") == "engineering")
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 1"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo")
+    await pg.click('[data-sact="apply"]')
+    parts = await pg.evaluate("state.chars.filter(c => isShip(c)).map(c => [c.name, c.scale, c.shieldsMax])")
+    check("saucer: two cards, Scale 1 less, shields worked out again", len(parts) == 2 and all(p[1] == full[0] - 1 and p[2] == full[1] - 1 for p in parts) and "(saucer)" in parts[0][0], [full, parts])
+    d = await pg.evaluate("charById('ent').sep.other")
+    await pg.evaluate("(d) => { charById('ent').breaches = {weapons: 1}; charById(d).breaches = {engines: 1}; save(); }", d)
+    await pg.click("#dlgCancel"); await pg.evaluate("(d) => stationsDlg(charById(d))", d)
+    await pg.click('[data-sta="join"]')
+    one = await pg.evaluate("(() => { const c = charById('ent'); return [state.chars.filter(isShip).length, c.name, c.scale, c.breaches.weapons, c.breaches.engines, !!c.sep]; })()")
+    check("saucer: reconnecting makes one ship again, keeping what each section took", one == [1, "USS Enterprise", full[0], 1, 1, False], one)
+    await pg.evaluate("(() => { charById('ent').breaches.structure = 1; save(); })()"); await pg.click("#dlgCancel"); await pg.evaluate("stationsDlg(charById('ent'))")
+    check("saucer: not with a Structure breach", await pg.is_disabled('[data-sta="sepR"]'))
+    check("no page errors (saucer)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

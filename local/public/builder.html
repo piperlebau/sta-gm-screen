@@ -778,6 +778,44 @@ function talentReq(req, who) {
     });
   return fail ? {ok: false, why: q} : unknown ? {ok: false, gm: true, why: q} : {ok: true};
 }
+// ---- saucer separation (Core p. 196). "Saucer Separation and Reconnection" (the Galaxy): the sections keep the systems,
+// talents and weapons, and rejoin with a major action. "Saucer Separation" (Constitution, Excelsior and others): an
+// emergency, systems halved (round up), rejoined only in a drydock. Either way each section is a ship of Scale 1 less, with
+// what comes from Scale worked out again, and breaches from before count for both. Neither with a Structure breach.
+const sepKind = s => (hasTalent(s, "Saucer Separation and Reconnection") ? "reconnect" : hasTalent(s, "Saucer Separation") ? "emergency" : "");
+// one section's numbers: Resistance and the shields' maximum keep what talents or the GM added on top of the rule
+// (a polarized hull's shields are its Structure); energy weapons and a tractor beam's Strength follow the Scale (refitWeapon)
+function sepSection(s, half) {
+  const sc = Math.max(1, (s.scale || 1) - 1),
+    sys = Object.fromEntries(Object.entries(s.systems || {}).map(([k, v]) => [k, half ? Math.ceil((+v || 0) / 2) : +v || 0])),
+    t = {scale: sc, systems: sys, departments: s.departments, mods: s.mods},
+    pol = !!(s.mods && s.mods.polar);
+  t.resistance = Math.max(0, (s.resistance || 0) - shipResistance(s) + shipResistance(t));
+  t.shieldsMax = pol ? sys.structure || 0 : Math.max(0, (s.shieldsMax || 0) - shipShields(s) + shipShields(t));
+  t.shields = Math.min(s.shields == null ? t.shieldsMax : s.shields, t.shieldsMax);
+  t.weapons = list(s.weapons).map(w => {
+    const r = refitWeapon(w, {scale: s.scale, systems: {weapons: (s.systems || {}).weapons || 0}}, t),
+      m = !w.build && /tractor/i.test(w.name || "") && String(w.qualities || "").match(/Strength (\d+)/);
+    return m ? Object.assign({}, r, {qualities: String(w.qualities).replace(/Strength \d+/, "Strength " + Math.max(0, +m[1] - (s.scale - sc)))}) : r;
+  });
+  return t;
+}
+// rejoining: the book doesn't say what happens to damage taken while apart. Ruling (2026-12-03): what either section took
+// stays. Per system, the breaches from before plus what each section gained (or repaired) since; the shields, what the
+// ship had before less what both sections lost since they parted (snap.secShields: what each section started with).
+function sepRejoin(snap, a, b) {
+  const keys = [...new Set(Object.keys(snap.breaches || {}).concat(Object.keys(a.breaches || {}), Object.keys(b.breaches || {})))],
+    br = Object.fromEntries(
+      keys.map(k => {
+        const p = (snap.breaches || {})[k] || 0;
+        return [k, Math.max(0, ((a.breaches || {})[k] || 0) + ((b.breaches || {})[k] || 0) - p)];
+      })
+    ),
+    st = snap.secShields || 0,
+    lost = st - (a.shields || 0) + (st - (b.shields || 0)),
+    had = snap.shields == null ? snap.shieldsMax || 0 : snap.shields;
+  return {breaches: br, shields: clamp(had - lost, 0, snap.shieldsMax || 0)};
+}
 // Special Technique (Core p. 262): a talent they don't have, for the rest of the scene. Kept in c.special marked with the
 // scene, so every talent reminder sees it; endScene takes it away. Requirements and a veto are the GM's (the book says so).
 function stGrant(c, name, sceneId) {

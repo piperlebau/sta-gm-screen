@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, lieRange, resistStress});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, lieRange, resistStress});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -626,6 +626,33 @@ check(
       ],
       [false, true, true, true, true, false, false, true]
     );
+  }
+  {
+    const g = {scale: 6, systems: {communications: 9, computers: 10, engines: 10, sensors: 8, structure: 10, weapons: 10}, departments: {security: 1},
+      special: [{name: "Saucer Separation and Reconnection"}], weapons: [{name: "Phaser Arrays", type: "Energy", damage: 10}], shields: 20};
+    g.resistance = R.shipResistance(g) + 1; // a talent's +1 is kept
+    g.shieldsMax = R.shipShields(g);
+    const a = R.sepSection(g, false),
+      e = R.sepSection(Object.assign({}, g, {special: [{name: "Saucer Separation"}]}), true);
+    eq(
+      "saucer separation: Scale 1 less, the rest worked out again; the emergency kind halves systems, rounded up (p. 196)",
+      [R.sepKind(g), R.sepKind({special: [{name: "Saucer Separation"}]}), a.scale, a.systems.engines, a.resistance, a.shieldsMax, a.shields, a.weapons[0].damage, e.systems.sensors, e.systems.engines],
+      [
+        "reconnect",
+        "emergency",
+        5,
+        10,
+        R.shipResistance({scale: 5, systems: g.systems}) + 1,
+        g.shieldsMax - 1,
+        Math.min(20, g.shieldsMax - 1),
+        9,
+        4,
+        5
+      ]
+    );
+    const snap = {breaches: {engines: 1}, shields: 20, shieldsMax: 22, secShields: 20},
+      j = R.sepRejoin(snap, {breaches: {engines: 1, weapons: 1}, shields: 15}, {breaches: {engines: 2}, shields: 20});
+    eq("rejoining: damage either section took stays (ruling)", [j.breaches, j.shields], [{engines: 2, weapons: 1}, 15]);
   }
   eq("starting Threat is 2 per player character (p. 264)", [R.startingThreat(3), R.startingThreat(0)], [6, 0]);
   eq(

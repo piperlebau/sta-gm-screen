@@ -9,6 +9,13 @@ const STATION_ACTS = [
     s: "Reserve Power back. 1 harder for each try this scene. It may Succeed at Cost."},
   {k: "freeO", st: "Operations", n: "Break free: modulate the shields", held: true, roll: ["insight", "engineering"], assist: ["structure", "security"], diff: c => c.tractorStr || 2,
     s: "This ship is held by a tractor beam. Success frees it.", done: "the ship breaks free of the tractor beam."},
+  // saucer separation (Core p. 196): the Galaxy's kind is a roll, the emergency kind isn't; rejoining is a major action, no roll
+  {k: "sepR", st: "Operations", n: "Saucer separation", roll: ["control", "conn"], assist: ["structure", "engineering"], diff: () => 3, show: c => sepKind(c) === "reconnect" && !c.sep, noStruct: true,
+    s: "The ship parts into two, each Scale 1 less with the same systems, talents and weapons; the saucer can't go to warp. Not with a Structure breach.", done: "the saucer separates."},
+  {k: "sepE", st: "Operations", n: "Emergency saucer separation", go: "Separate", show: c => sepKind(c) === "emergency" && !c.sep, noStruct: true,
+    s: "No roll. Two ships of Scale 1 less with systems halved; the saucer can't go to warp or launch small craft. They rejoin only at a drydock. Not with a Structure breach."},
+  {k: "join", st: "Operations", n: "Reconnect the saucer", go: "Reconnect", show: c => !!c.sep, noStruct: true,
+    s: "A major action, no roll (only at a drydock after an emergency separation). Damage either section took stays. Not with a Structure breach in either."},
   {k: "dc", st: "Operations", n: "Damage Control", s: "Patch a breach: tap the breach on the card."},
   {k: "reroute", st: "Operations", n: "Reroute Power", reserve: true, sys: true,
     s: "No roll: Reserve Power to one system. The next task it assists, the ship's die counts as a 1 and each complication counts as two. Uses Reserve Power."},
@@ -95,11 +102,13 @@ function stationsDlg(c) {
       ${crew.length ? html`<label for="stBy">Who takes the action</label><select id="stBy">${crew.map(x => html`<option value="${x.id}"${x === by ? " selected" : ""}>${x.name}</option>`)}</select>` : ""}
       ${foes.length ? html`<label for="stT">Target, for actions that need one</label><select id="stT">${foes.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>` : ""}
       ${["Operations", "Tactical", "Sensors", "Helm", "Command"].map(
-        st => html`<h3>${st}</h3>${STATION_ACTS.filter(a => a.st === st && (!a.held || list(c.conds).includes("tractor"))).map(a => {
+        st => html`<h3>${st}</h3>${STATION_ACTS.filter(a => a.st === st && (!a.held || list(c.conds).includes("tractor")) && (!a.show || a.show(c))).map(a => {
           const off = a.reserve && c.side !== "gm" && !c.reserve,
-            need = a.target && !foes.length;
+            need = (a.target && !foes.length) || (a.noStruct && sepBlocked(c));
           return html`<div class="stAct"><p><b>${a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}</p><div class="cardBtns">${
-            a.roll
+            a.go
+              ? html`<button type="button" class="btn" data-sta="${a.k}"${need ? " disabled" : ""}>${a.go}</button>`
+              : a.roll
               ? html`<button type="button" class="btn" data-sta="${a.k}"${off || need ? " disabled" : ""}>Roll</button>${
                   a.k === "regen" || a.k === "regain" || a.target ? html`<button type="button" class="btn" data-sta="${a.k}" data-ok="1"${need ? " disabled" : ""}>It worked</button>` : ""
                 }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
@@ -112,7 +121,7 @@ function stationsDlg(c) {
                   : a.cond
                 ? html`<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${(a.not && list(c.conds).includes(a.not)) || (a.cond === "mod" && !c.shields && !list(c.conds).includes("mod")) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) + (condOld(c, a.cond) ? ", last round: take it again" : "") : "Mark it"}</button>`
                 : ""
-          }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
+          }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${a.noStruct && sepBlocked(c) ? html`<p class="hint">Not with a Structure breach.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
         })}`
       )}`,
     null,
@@ -126,6 +135,19 @@ onDlg("sta", b => {
   if (!c || !a) return;
   const by = $("#stBy") ? charById($("#stBy").value) : null;
   if (by) dlg.stBy = by.id;
+  // separating without a roll, or reconnecting (Core p. 196)
+  if (a.go) {
+    if (a.noStruct && sepBlocked(c)) return;
+    condsTurnStart(by || (c.side === "gm" ? c : null));
+    const p = sepParts(c),
+      after = a.k === "join" && p ? p.s : c, // the saucer's card is the whole ship again
+      msg = a.k === "join" ? saucerJoin(c) : saucerSplit(c);
+    if (msg) addLog(msg + (by ? " (" + by.name + ")" : ""), after.sceneId);
+    save();
+    pools();
+    renderRoster();
+    return stationsDlg(after);
+  }
   // Reroute Power and Prepare (Core pp. 185, 303 and 305): no roll
   if (a.sys || a.minor) {
     condsTurnStart(by || (c.side === "gm" ? c : null));
@@ -262,6 +284,63 @@ onDlg("sact", b => {
   rollShow();
 });
 // what each action does once it works; eng = the roller's Engineering, m = Momentum spent on more shields
+// ---- saucer separation (rules.js sepKind, sepSection, sepRejoin). The ship's own card becomes the saucer, so the crew's
+// ship, Crew Support and development still find it; the other section is a new card beside it. c.sep keeps what rejoining
+// needs: {part: "saucer", other, snap} on the saucer, {part: "drive", other} on the other section.
+function sepParts(c) {
+  if (!c || !c.sep) return null;
+  const o = charById(c.sep.other),
+    s = c.sep.part === "saucer" ? c : o,
+    d = c.sep.part === "saucer" ? o : c;
+  return s && d && s.sep && s.sep.snap ? {s, d} : null;
+}
+const structHit = c => !!c && ((c.breaches || {}).structure || 0) > 0;
+function sepBlocked(c) {
+  const p = sepParts(c);
+  return p ? structHit(p.s) || structHit(p.d) : structHit(c);
+}
+function saucerSplit(c) {
+  const kind = sepKind(c);
+  if (!kind || c.sep || structHit(c)) return "";
+  const half = kind === "emergency",
+    sec = sepSection(c, half),
+    snap = {
+      kind,
+      name: c.name,
+      scale: c.scale,
+      systems: Object.assign({}, c.systems),
+      resistance: c.resistance,
+      shieldsMax: c.shieldsMax,
+      shields: c.shields,
+      weapons: JSON.parse(JSON.stringify(list(c.weapons))),
+      breaches: Object.assign({}, c.breaches),
+      traits: list(c.traits).slice(),
+      secShields: sec.shields
+    },
+    d = JSON.parse(JSON.stringify(c));
+  Object.assign(c, sec, {name: snap.name + " (saucer)", traits: snap.traits.concat(half ? "Saucer section: no warp, no small craft launches" : "Saucer section: no warp")});
+  Object.assign(d, JSON.parse(JSON.stringify(sec)), {
+    id: uid(),
+    name: snap.name + (half ? " (secondary hull)" : " (engineering section)"),
+    crewSupport: 0, // the crew's Crew Support stays with the ship's own card
+    traits: snap.traits.concat("Commanded from main engineering")
+  });
+  c.sep = {part: "saucer", other: d.id, snap};
+  d.sep = {part: "drive", other: c.id};
+  state.chars.splice(state.chars.indexOf(c) + 1, 0, d);
+  return snap.name + " separates into " + c.name + " and " + d.name + ", each Scale " + c.scale + (half ? " with systems halved" : "") + (totalBreaches(c) ? "; breaches from before count for both" : "") + " (Core p. 196).";
+}
+function saucerJoin(c) {
+  const p = sepParts(c);
+  if (!p || sepBlocked(c)) return "";
+  const snap = p.s.sep.snap,
+    m = sepRejoin(snap, p.s, p.d);
+  Object.assign(p.s, {name: snap.name, scale: snap.scale, systems: snap.systems, resistance: snap.resistance, shieldsMax: snap.shieldsMax, shields: m.shields, weapons: snap.weapons, breaches: m.breaches, traits: snap.traits});
+  p.s.patched = Object.fromEntries(Object.entries(p.s.patched || {}).map(([k, v]) => [k, Math.min(v, m.breaches[k] || 0)]));
+  delete p.s.sep;
+  state.chars = state.chars.filter(x => x !== p.d);
+  return snap.name + " is whole again" + (snap.kind === "emergency" ? " (at a drydock)" : "") + ": shields " + m.shields + " of " + snap.shieldsMax + ", " + totalBreaches(p.s) + (totalBreaches(p.s) === 1 ? " breach" : " breaches") + " (Core p. 196).";
+}
 function shipActApply(A, eng, m, atCost) {
   const c = charById(A.id),
     T = A.target ? charById(A.target) : null;
@@ -284,6 +363,8 @@ function shipActApply(A, eng, m, atCost) {
       str = st ? (String(st.qualities || "").match(/Strength (\d+)/) || [])[1] : "";
     T.tractorStr = parseInt(str, 10) || 0;
     msg = c.name + " holds " + T.name + " in a tractor beam" + (str ? ": breaking free is Difficulty " + str : "") + ".";
+  } else if (A.kind === "sepR") {
+    msg = saucerSplit(c) || c.name + " can't separate now.";
   } else if (/^free[WSHO]$/.test(A.kind)) {
     c.conds = list(c.conds).filter(k => k !== "tractor");
     c.tractorStr = 0;
