@@ -129,6 +129,7 @@ function cardHtml(c) {
     out = [
       c.defeated ? "Defeated: no actions for the rest of the scene" : "",
       c.defeated ? brakNote(c) : "",
+      c.defeated ? windNote(c) : "",
       emotionPotency(c, speciesName(c)) ? "Mental Discipline: while Fatigued, emotional traits on them are +1 Potency (Core p. 113)" : ""
     ]
       .filter(Boolean)
@@ -1215,7 +1216,12 @@ function closeKnit(sc) {
     speciesName,
     1
   )[0];
-  return r && state.momentum < r.who.length ? " " + momentLines([r])[0] : "";
+  return (r && state.momentum < r.who.length ? " " + momentLines([r])[0] : "") + startTalents(sc);
+}
+// Quick Survey, Well-Informed and Studious (Core p. 150) as a scene begins
+function startTalents(sc) {
+  const lines = momentLines(talentMoment(state.chars.filter(x => x.sceneId === sc.id && isCrew(x)), "start", speciesName, 1));
+  return lines.length ? " " + lines.join(" ") : "";
 }
 function endScene(newName, into) {
   const sc = cur(),

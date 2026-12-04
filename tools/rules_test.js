@@ -957,6 +957,11 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     [["Quick to Action", "Decisive Leadership"], ["Decisive Leadership"]]
   );
   eq("moments: a Defeated holder doesn't count", R.talentMoment(crew, "reinf", sp, 1), []);
+  eq(
+    "moments: Quick Survey, Well-Informed and Studious as a scene starts (p. 150)",
+    R.talentMoment([{name: "Data", special: [{name: "Studious"}, {name: "Quick Survey"}]}, {name: "Troi", special: [{name: "Well-Informed"}]}], "start", sp, 1).map(r => r.n + ":" + r.who),
+    ["Quick Survey:Data", "Well-Informed:Troi", "Studious:Data"]
+  );
 }
 // ---- batch 3: ship combat (Core pp. 185, 220 to 225, 303, 305, 308, 309, 311)
 {

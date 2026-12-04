@@ -1599,6 +1599,9 @@ async def fight(b):
     # Close-Knit Crew as the next scene begins
     await pg.evaluate("charById('wo').special.push({name: 'Close-Knit Crew'}); charById('pi').special.push({name: 'Close-Knit Crew'}); state.momentum = 1; save(); endScene('')")
     check("Close-Knit Crew: named when the pool is short", "Close-Knit Crew (Worf, Picard)" in await pg.evaluate("cur().note"), await pg.evaluate("cur().note"))
+    await pg.evaluate("charById('wo').special.push({name: 'Quick Survey'}); save(); endScene('')")
+    check("Quick Survey: named as the next scene begins (p. 150)", "Quick Survey (Worf)" in await pg.evaluate("cur().note"), await pg.evaluate("cur().note"))
+    await pg.evaluate("charById('wo').special = charById('wo').special.filter(t => t.name !== 'Quick Survey' && t.name !== 'Close-Knit Crew'); charById('pi').special = charById('pi').special.filter(t => t.name !== 'Close-Knit Crew'); save()")
     check("a new scene clears positions", await pg.evaluate("JSON.stringify(charById('wo').stance)") == "{}")
     check("no page errors (fight)", not errs, errs[:3])
 

@@ -70,10 +70,16 @@ function devSheetHtml(c) {
 // Brak'lul (Core p. 108): whoever gives a Klingon First Aid may re-roll a d20. Shown with Defeated on the sheet, card and phone
 const brakNote = c =>
   hasTalent(c, "Brak'lul") || /^klingon$/i.test(String(speciesName(c) || "").trim()) ? "Brak'lul: whoever gives them First Aid may re-roll one d20 (Core p. 108)" : "";
+// Second Wind (Core p. 150): shown with Defeated, like Brak'lul
+const windNote = c =>
+  hasTalent(c, "Second Wind") ? "Second Wind: at the start of their turn they may spend 1 Determination (the usual rules for spending it apply) to end Defeated and recover up to half their maximum Stress (Core p. 150)" : "";
 function conditionHtml(c) {
   const f = fatigueTask(c, "", 0),
     shut = shutAttr(c),
-    brak = brakNote(c) ? " " + brakNote(c) + "." : "";
+    brak = [brakNote(c), windNote(c)]
+      .filter(Boolean)
+      .map(s => " " + s + ".")
+      .join("");
   return html`${f.on ? html`<p class="cond">Fatigued: every task is +1 Difficulty${shut ? html`, and ${svCap(shut)} is shut down: any task using it fails` : ", and one attribute is shut down (not chosen yet)"}. Core p. 278.${emotionPotency(c, speciesName(c)) ? " Mental Discipline: emotional traits on them are +1 Potency while Fatigued (Core p. 113)." : ""}</p>` : ""}${
     isDying(c)
       ? html`<p class="cond dying"><b>Dying.</b> Defeated with a Deadly Injury: dies at the end of the scene without medical attention (First Aid, Daring + ${healDept(c, speciesName(c))}, Difficulty 2). Core p. 292.${brak}</p>`

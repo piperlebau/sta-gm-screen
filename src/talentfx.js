@@ -23,9 +23,11 @@ const TALENT_FX = [
   {n: "Bold", re: 1, t: (c, x) => c.buyT && talIs(x, c.dept), w: (c, x) => (x && x !== "X" ? "" : "If this is your chosen department"), s: "You bought dice by adding Threat: re-roll one d20."},
   {n: "Cautious", re: 1, t: (c, x) => c.buyM && talIs(x, c.dept), w: (c, x) => (x && x !== "X" ? "" : "If this is your chosen department"), s: "You bought dice with Momentum: re-roll one d20."},
   {n: "Constantly Watching", re: 1, w: () => "Locating a hidden enemy or danger", s: "Re-roll one d20."},
+  {n: "Dauntless", w: () => "Someone is trying to intimidate or threaten you", s: "Take 2 Stress to ignore the attempt."},
   {n: "Extra Effort", s: "1 Difficulty lower (not below 0). Afterwards, take Stress equal to the original Difficulty.", fx: {diff: -1, floor: 0, stress: 1}},
   {n: "Indefatigable", w: () => "Retrying a task that failed earlier this scene", s: "1 Difficulty lower on the retry, and on each later retry.", fx: {diff: -1, floor: 0}},
   {n: "No Pain, No Gain", t: c => c.attr === "daring" && c.crew && !c.opp, s: "If it fails and isn't an opposed task, you may Succeed at Cost.", res: "fail"},
+  {n: "Reassuring", t: c => c.attr === "presence" && c.crew, s: "On a success: each 1 Momentum spent lets one ally who can see and hear you recover 1 Stress (at most 3 for each ally).", res: "ok"},
   {n: "Self-Reliant", t: c => !c.buy, s: "On a success with no bought dice: bonus Momentum equal to the Difficulty, to spend now.", fx: {bonus: "diff"}, on: 1},
   {n: "Technical Expertise", re: 1, t: c => c.shipSys === "computers" || c.shipSys === "sensors", s: "The ship's Computers or Sensors assist: re-roll one of your d20s or the ship's die."},
   // species (pp. 151 to 154) and augments (p. 155)
@@ -154,6 +156,10 @@ const TALENT_MOMENTS = [
   {n: "Quick to Action", m: "keep", first: true, s: "in round one, the crew keep the initiative at no cost"},
   {n: "Decisive Leadership", m: "keep", s: "once each round, they or an ally keep the initiative at no cost"},
   {n: "Close-Knit Crew", m: "scene", s: "if the pool holds fewer Momentum than the characters here with this talent, add 1"},
+  // as a scene starts (Core p. 150): shown in the new scene's note
+  {n: "Quick Survey", m: "start", s: "they may ask one Obtain Information question for free now, answered only from what their own senses tell them"},
+  {n: "Well-Informed", m: "start", s: "they may add 1 Threat now to ask two Obtain Information questions about the situation or place, answered from contacts and rumours"},
+  {n: "Studious", m: "start", s: "whenever they spend Momentum on Obtain Information, they ask one more question"},
   {n: "Gut Feeling", m: "reinf", s: "reinforcements or a Reversal cost 2 more Threat in total"},
   {n: "Faith of the Heart", sp: "Human", m: "value", s: "they may also put 1 Momentum into the group pool"}
 ];

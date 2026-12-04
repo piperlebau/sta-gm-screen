@@ -333,7 +333,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Collaboration (X): spend 1 Momentum so an ally uses your department rating and one focus | 149 | Automated | talentfx.js TALENT_OTHER role "ally" (fx collab, cost 1), roller.js, player.js | Also works when the holder is a different player character. |
 | Constant Presence: supporting character only; no Crew Support to bring back, +1 Determination first use | 149 | Reference | Data only | builder.js `reqCheck` rejects it for main characters. support.js never waives Crew Support for it (searched src for the name: no hit). Supporting characters' talents are free text. |
 | Constantly Watching: re-roll 1d20 to find a hidden enemy; the GM pays 2 extra Threat for an NPC to go first | 149 | Reminder | talentfx.js (re-roll only) | The extra 2 Threat for an NPC first turn is not applied or mentioned (play.js initiative has no Threat cost for it). |
-| Dauntless: 2 Stress to ignore an intimidation attempt | 149 | Reference | Data only | |
+| Dauntless: 2 Stress to ignore an intimidation attempt | 149 | Reminder | talentfx.js roll reminder (2026-12-04) | |
 | Extra Effort (Fitness 9+): Difficulty -1 (min 0), then Stress equal to the original Difficulty | 149 | Automated, see notes | talentfx.js (fx diff -1, floor 0, stress) | The Stress is shown after the roll, not applied to the Stress track. |
 | Indefatigable (Fitness 11+): -1 Difficulty on each retry in the same scene | 149 | Automated | talentfx.js | Tick when it is a retry. |
 | Gut Feeling (Insight 11+): the GM pays 2 more Threat for reinforcements or a Reversal | 149 | Reference | Data only | |
@@ -341,15 +341,15 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | No Hesitation (Daring 9+): 1 Threat to take the first turn of a round | 150 | Reference | Data only | play.js has the initiative flow but no such option. |
 | No Pain, No Gain (Daring 11+): may Succeed at Cost on a failed, unopposed Daring task | 150 | Reminder | talentfx.js | |
 | Personal Effects: an uncommon item; may be taken more than once | 150 | Reference | Data only | |
-| Quick Survey (Insight 9+): one free Obtain Information question at scene start | 150 | Reference | Data only | |
-| Reassuring (Presence 9+): spend Momentum so an ally recovers 1 Stress (max 3) | 150 | Reference | Data only | Stress is tracked; the Momentum spend is not offered. |
-| Second Wind: spend Determination at turn start to remove Defeated and recover up to half max Stress | 150 | Reference | Data only | Data text says "get back Stress until you reach half your maximum"; the book says recover up to half of maximum. The two can differ (recovering 4 of 8 versus ending at 4). Worth a wording fix. |
+| Quick Survey (Insight 9+): one free Obtain Information question at scene start | 150 | Reminder | talentfx.js TALENT_MOMENTS "start": in the new scene's note (roster.js startTalents, 2026-12-04) | |
+| Reassuring (Presence 9+): spend Momentum so an ally recovers 1 Stress (max 3) | 150 | Reminder | talentfx.js reminder with a Presence success (2026-12-04) | Stress is tracked; the Momentum spend is not offered. |
+| Second Wind: spend Determination at turn start to remove Defeated and recover up to half max Stress | 150 | Reminder | sheetview.js windNote beside Defeated: sheet, GM card, phone (2026-12-04) | Data text says "get back Stress until you reach half your maximum"; the book says recover up to half of maximum. The two can differ (recovering 4 of 8 versus ending at 4). Worth a wording fix. |
 | Self-Reliant (Control 11+): bonus Momentum equal to Difficulty on a success with no bought dice | 150 | Automated | talentfx.js (fx bonus "diff", on by default) | |
-| Studious: one extra question when spending Momentum on Obtain Information | 150 | Reference | Data only | |
+| Studious: one extra question when spending Momentum on Obtain Information | 150 | Reminder | talentfx.js TALENT_MOMENTS "start": in the new scene's note (2026-12-04) | |
 | Technical Expertise: ship Computers or Sensors assist: re-roll a d20 | 150 | Reminder | talentfx.js (re button) | Shows only when the ship system assisting is Computers or Sensors. |
 | Tough: Stress +2 | 150 | Automated, see notes | rules.js `stressMaxOf`/`stressRule` reads the talent text; lifepath.js (builder), roster.js, support.js, sheetfrom.js; tested in tools/rules_test.js | Works at creation and for new roster characters; not re-worked when a talent is added later in play. |
 | Voice of Authority (Presence 11+): when assisting with Presence, 2 Threat makes the assist die count as 1 | 150 | Automated | talentfx.js TALENT_OTHER role "assist" (fx threat 2, assistOne) | |
-| Well-Informed: 1 Threat for two Obtain Information questions at scene start | 150 | Reference | Data only | |
+| Well-Informed: 1 Threat for two Obtain Information questions at scene start | 150 | Reminder | talentfx.js TALENT_MOMENTS "start": in the new scene's note (2026-12-04) | |
 
 ### Species and culture talents (pp. 151 to 154)
 | Rule | Page | Status | Where in the app | Notes |
