@@ -1827,6 +1827,28 @@ async def adventure(b):
     await pg.click('#advRow [data-advr="fail"]'); check("a second tap clears the result", await pg.evaluate("cur().adv.r") == "")
     check("a saved adventure scene survives loading", await pg.evaluate("(() => { const s = JSON.parse(JSON.stringify(state)); normalize(s); return s.scenes.find(x => x.adv && x.adv.s === 't1').adv.r; })()") == "pass")
     await pg.evaluate("switchScene(0)"); check("an ordinary scene has no adventure row", await pg.is_hidden("#advRow"))
+    # the scene's notes near the top, about four lines until Show all
+    order = await pg.evaluate("!!($('#notesBlock').compareDocumentPosition($('#sceneGrid')) & Node.DOCUMENT_POSITION_FOLLOWING)")
+    check("the scene's notes sit above Tracks and Rolls", order)
+    check("short notes: no Show all", await pg.is_hidden("#noteMore"))
+    await pg.evaluate("switchScene(state.scenes.findIndex(x => x.adv && x.adv.s === 'nexus'))")
+    h0 = await pg.evaluate("$('#noteScene2').clientHeight")
+    check("long notes: collapsed, with Show all", await pg.is_visible("#noteMore") and h0 < 140, h0)
+    await pg.click("#noteMore"); h1 = await pg.evaluate("$('#noteScene2').clientHeight")
+    check("Show all opens them in full", h1 > h0 + 100 and await pg.inner_text("#noteMore") == "Show less", [h0, h1])
+    await pg.click("#noteMore")
+    # ending a test scene: its result, and a prepared scene to go to next
+    await pg.evaluate(PC, {})
+    await pg.evaluate("switchScene(state.scenes.findIndex(x => x.adv && x.adv.s === 't2')); startPrepared('alongside'); charById('pc1').sceneId = cur().id; save(); renderRoster(); renderScene()")
+    await pg.click("#newScene")
+    check("ending a test asks how it went", await pg.locator('input[name="endTestR"]').count() == 3)
+    await pg.check('input[name="endTestR"][value="pass"]')
+    await pg.click('[data-end="prep"]')
+    t5 = await pg.evaluate("state.scenes.find(x => x.adv && x.adv.s === 't5').id")
+    check("the prepared scenes are offered", await pg.locator(f'[data-end="p:{t5}"]').count() == 1)
+    await pg.click(f'[data-end="p:{t5}"]'); await settle(200)
+    got = await pg.evaluate("[state.scenes.find(x => x.adv && x.adv.s === 't2').adv.r, cur().adv.s, cur().prep, charById('pc1').sceneId === cur().id].join()")
+    check("the result is kept and the prepared scene starts with the crew", got == "pass,t5,false,true", got)
     check("no page errors (adventure)", not errs, errs[:3])
 
 async def main():

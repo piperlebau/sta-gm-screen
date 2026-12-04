@@ -1054,7 +1054,11 @@ function endSceneDlg() {
   const sc = cur(),
     here = state.chars.filter(c => c.sceneId === sc.id),
     m = state.momentum,
-    dying = here.filter(isDying);
+    dying = here.filter(isDying),
+    // scenes prepared ahead, to go to next; and, for an adventure's test, how it went (adventures.js)
+    preps = state.scenes.filter(x => x.prep),
+    test = (advSceneOf(sc) || {}).test ? sc.adv : null;
+  dlg.endFrom = sc.id;
   openDlg(
     "End this scene",
     html`<p>When it ends:</p><ul class="endList">
@@ -1066,7 +1070,20 @@ function endSceneDlg() {
         ${" "}Treat them first, or end it anyway: their card stays marked so you can decide what happened.</p>`)}
       <p>Then where does the story go?</p><div class="endPick">
       <button type="button" class="btn" data-end="here"><b>Next scene, same place</b><span>Everyone stays. Remove the traits that no longer apply.</span></button>
-      <button type="button" class="btn" data-end="new"><b>Next scene, somewhere new</b><span>Opens a new scene and brings the crew over. This one stays as you left it.</span></button></div><p class="cite">Rules: Core pp. 185, 261, 292, 308, 319 and 346.</p>
+      <button type="button" class="btn" data-end="new"><b>Next scene, somewhere new</b><span>Opens a new scene and brings the crew over. This one stays as you left it.</span></button>${
+        preps.length ? html`<button type="button" class="btn" data-end="prep"><b>Next scene, one you prepared</b><span>Starts it and brings the crew over. This one stays as you left it.</span></button>` : ""
+      }</div>${
+        test
+          ? html`<fieldset class="endTest"><legend>How did the test go?</legend>${[
+              ["pass", "Passed"],
+              ["fail", "Failed"],
+              ["", "Decide later"]
+            ].map(([v, t]) => html`<label class="chk"><input type="radio" name="endTestR" value="${v}"${test.r === v ? " checked" : ""}> ${t}</label>`)}</fieldset>`
+          : ""
+      }<p class="cite">Rules: Core pp. 185, 261, 292, 308, 319 and 346.</p>
+      <div id="endPrep" hidden><p>Which one?</p><div class="trkBtns">${preps.map(
+        x => html`<button type="button" class="btn" data-end="${"p:" + x.id}">${sceneLabel(x, state.scenes.indexOf(x))}</button>`
+      )}</div></div>
       <div id="endNew" hidden><label for="endName">Where are we now?</label><input id="endName" type="text" maxlength="60" placeholder="Engineering, deck 12">
       <div class="trkBtns"><button type="button" class="btn pri" data-end="go">Start the new scene</button></div></div>
       <p>Or stop here:</p><div class="trkBtns"><button type="button" class="btn" data-end="session">End the session</button>
@@ -1076,11 +1093,23 @@ function endSceneDlg() {
 }
 onDlg("end", b => {
   const k = b.dataset.end;
-  if (k === "new") {
-    $("#endNew").hidden = false;
-    return $("#endName").focus();
+  if (k === "new" || k === "prep") {
+    $("#endNew").hidden = k !== "new";
+    $("#endPrep").hidden = k !== "prep";
+    return k === "new" ? $("#endName").focus() : $("#endPrep button").focus();
   }
   if (k === "go" && !$("#endName").value.trim()) return $("#endName").focus();
+  // a test's result, chosen as it ends, goes on the scene being left (it can still be changed in the Adventure row)
+  const from = state.scenes.find(x => x.id === dlg.endFrom),
+    r = document.querySelector('input[name="endTestR"]:checked');
+  if (from && from.adv && r) from.adv.r = r.value;
+  const into = k.startsWith("p:") ? state.scenes.find(x => x.id === k.slice(2) && x.prep) : null;
+  if (k.startsWith("p:")) {
+    if (!into) return;
+    addLog("Prepared scene started: " + sceneLabel(into, state.scenes.indexOf(into)) + ".", into.id);
+    endScene("", into);
+    return closeDlg();
+  }
   endScene(k === "go" ? $("#endName").value.trim() : "");
   closeDlg();
   if (k === "session") endSessionDlg();
@@ -1278,7 +1307,25 @@ function renderNotes() {
   $("#noteSceneL2").textContent = lbl;
   for (const id of ["noteScene", "noteScene2"]) if (document.activeElement !== $("#" + id)) $("#" + id).value = cur().notes || "";
   if (document.activeElement !== $("#noteAll")) $("#noteAll").value = state.notes || "";
+  noteFit();
 }
+// the Scene view's notes, near the top: about four lines, and Show all when there is more (the toggle stays per screen)
+let notesOpen = false;
+function noteFit() {
+  const t = $("#noteScene2"),
+    b = $("#noteMore");
+  if (!t || !b) return;
+  t.style.height = "";
+  const more = t.scrollHeight > t.clientHeight + 4;
+  b.hidden = !more && !notesOpen;
+  b.textContent = notesOpen ? "Show less" : "Show all";
+  b.setAttribute("aria-expanded", String(notesOpen));
+  if (notesOpen) t.style.height = t.scrollHeight + 2 + "px";
+}
+$("#noteMore").addEventListener("click", () => {
+  notesOpen = !notesOpen;
+  noteFit();
+});
 for (const [a, b] of [
   ["noteScene", "noteScene2"],
   ["noteScene2", "noteScene"]
@@ -1287,6 +1334,7 @@ for (const [a, b] of [
     cur().notes = ev.target.value;
     $("#" + b).value = ev.target.value;
     save();
+    noteFit();
   });
 $("#noteAll").addEventListener("input", ev => {
   state.notes = ev.target.value;

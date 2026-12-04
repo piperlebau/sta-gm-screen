@@ -19,6 +19,7 @@ function setView(v) {
   for (const [k, sel] of Object.entries(VIEWS)) $(sel).hidden = k !== view;
   document.body.classList.toggle("rulesOpen", view === "rules");
   if (view === "rules") showSteps(stepsOn);
+  if (view === "scene") noteFit(); // measured only while the Scene view shows
   railMark();
 }
 function showSteps(on) {

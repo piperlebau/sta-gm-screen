@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-03 Easier scenes: notes on top, next prepared scene, a test's result as it ends (Claude Opus 5.5)
+- The owner chose these from five ideas. One-tap rolls from adventure notes: dropped (her own adventures would never have them). A "Prepared" menu in place of prepared-scene tabs: waiting until the concept is worked out with her; she agreed to update the prepared-tab test then.
+- Notes on top, every scene: the Scene view's notes moved from the second column to just under the traits and Adventure rows, at about four lines; "Show all" / "Show less" (roster.js noteFit, notesOpen) appears when there is more. Pinning a sheet still hides them, as before.
+- End scene: "Next scene, one you prepared" when any scene is prepared; it lists them, and the one picked starts with the crew brought over (endScene with into, as the prepared bar's own button). In a test scene from an adventure, "How did the test go?" (Passed, Failed, Decide later) sets its result as it ends.
+- tools/gm_test.py part adventure: notes order and Show all, the test's result on ending, a prepared scene started from End scene. No test was changed.
+
 ## 2026-12-03 Prepared scenes from The Celestial Algorithm (Claude Opus 5.5)
 - The owner's Quickstart Guide (v1.1.1) is in sta-books; its printed page = PDF page and the adventure is pp. 29 to 39. Read in full first (pp. 29 to 39), with her prep doc "The Celestial Algorithm on the Enterprise-D: GM prep".
 - "Prepare from an adventure" beside Prepare a scene (src/adventures.js, data/adventures.json): the adventure's 10 scenes (Act 1 twice, the 7 tests, Act 3) as tick boxes; Act 1 is ticked to start, since each prepared scene adds a tab. Each ticked one becomes a prepared scene with notes in our own words (tasks with Difficulty and ship assist, outcomes, Threat spends) and its NPCs, hidden (Zara Khethex and 3 Orion Free Traders on the freighter). Scenes already made can't be added twice; skipped tests can be added later, and her own scenes go between them as usual.
