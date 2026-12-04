@@ -289,7 +289,7 @@ onDlg("k", b => {
   roll.attack = dlg.atk;
   roll.focusPick = focusFor(A.focuses, {weapon: w, melee: m}); // e.g. Hand Phasers for a phaser, Hand-to-Hand for a bat'leth
   $("#rFocus").checked = !!roll.focusPick;
-  $("#rAttr").value = m ? "daring" : "control";
+  $("#rAttr").value = w.attr || (m ? "daring" : "control"); // Telepathic Projection uses Presence (rules.js speciesWeapons)
   // Nerve Pinch may use Science or Medicine instead of Security (Core p. 154): start on the best of the three
   $("#rDept").value = w.nerve ? ["security", "science", "medicine"].reduce((a, k) => ((A.departments || {})[k] > (A.departments || {})[a] ? k : a), "security") : "security";
   $("#rDiff").value = diff;

@@ -392,11 +392,11 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Durability: Protection 2 | 155 | Missing | rules.js `talentProtection` only knows Duranium Polyalloy Construction; roster.js `protOf` | The app computes Protection from species and that one talent; Durability adds nothing. A character who has it must be given Protection by hand. |
 | Neural Interface (Cyborg): re-roll a d20 using the linked computer; a Deadly 4 Piercing Injury if the computer is damaged | 155 | Reminder | talentfx.js | The re-roll is a reminder; the Injury is not. |
 | Sensory Replacement (Cyborg): Artificial Sense trait, re-roll 1d20 to find hidden things | 155 | Reminder | talentfx.js | Trait is not added. |
-| Empathy (esoteric) | 155 | Reference | Data only | GM discretion. |
-| Extrasensory Perception: hints, each adding 1 Threat | 155 | Reference | Data only | |
-| Psychokinesis: force with Momentum, or a Control + Security attack | 156 | Reference | Data only | |
-| Telepathic Projection (Telepathy): Presence + Security attack, Difficulty 2, Stun or Deadly 3 Piercing | 156 | Reference | Data only | |
-| Telepathy | 156 | Reference | Data only | |
+| Empathy (esoteric) | 155 | Reminder | talentfx.js (2026-12-04) | GM discretion. |
+| Extrasensory Perception: hints, each adding 1 Threat | 155 | Reminder | talentfx.js "start" moment: in the new scene's note (2026-12-04) | |
+| Psychokinesis: force with Momentum, or a Control + Security attack | 156 | Automated | rules.js speciesWeapons: an attack (Control + Security, Stun or Deadly 3); its 1 Threat a tick box (2026-12-04) | |
+| Telepathic Projection (Telepathy): Presence + Security attack, Difficulty 2, Stun or Deadly 3 Piercing | 156 | Automated | rules.js speciesWeapons: an attack (Presence + Security, Stun or Deadly 3, Piercing); range as a reminder (2026-12-04) | |
+| Telepathy | 156 | Reminder | talentfx.js (2026-12-04) | |
 
 ### Command talents (pp. 156 to 157)
 | Rule | Page | Status | Where in the app | Notes |

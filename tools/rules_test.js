@@ -791,6 +791,11 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
 }
 // species in play (Core p. 154; Species Sourcebook pp. 10, 11, 65, 102 and 103)
 {
+  {
+    // Telepathic Projection and Psychokinesis (Core p. 156): talent attacks, the first with Presence and Piercing
+    const tp = R.speciesWeapons({special: [{name: "Telepathic Projection"}, {name: "Psychokinesis"}]}, [], "Betazoid");
+    eq("Telepathic Projection: Presence, Stun or Deadly 3, Piercing; Psychokinesis: ranged Stun or Deadly 3", tp.map(w => [w.name, w.attr || "", w.injury, w.severity, w.qualities].join("|")), ["Telepathic Projection|presence|Stun, Deadly|3|Piercing", "Psychokinesis||Stun, Deadly|3|"]);
+  }
   const sw = R.speciesWeapons({special: [{name: "Nerve Pinch"}]}, [{name: "Unarmed Strike", type: "Melee", injury: "Stun", severity: 2}], "Saurian");
   eq("a Saurian's claws make an Unarmed Strike Stun or Deadly; Nerve Pinch is a Melee Stun 3 Intense attack", [sw[0].injury, sw[1].name, sw[1].severity, sw[1].qualities, sw[1].nerve], ["Stun, Deadly", "Nerve Pinch", 3, "Intense", true]);
   eq("an android is repaired with Engineering, or either with Biosynthetic Construction", [R.healDept({}, "Android"), R.healDept({special: [{name: "Biosynthetic Construction"}]}, "Android"), R.healDept({}, "Vulcan")], ["Engineering", "Engineering or Medicine", "Medicine"]);

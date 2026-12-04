@@ -72,6 +72,12 @@ function speciesWeapons(c, ws, sp) {
   });
   if (hasTalent(c, "Nerve Pinch") && !out.some(w => /nerve pinch/i.test(w.name || "")))
     out = out.concat({name: "Nerve Pinch", type: "Melee", injury: "Stun", severity: 3, size: "", qualities: "Intense", escalation: 0, nerve: true});
+  // Telepathic Projection (Core p. 156): Presence + Security, Difficulty 2, Stun or Deadly 3, Piercing. Psychokinesis
+  // (p. 156) used violently: Control + Security, Difficulty 2, Stun or Deadly 3; its 1 Threat is a tick box (talentfx.js)
+  if (hasTalent(c, "Telepathic Projection") && !out.some(w => /telepathic projection/i.test(w.name || "")))
+    out = out.concat({name: "Telepathic Projection", type: "Ranged", injury: "Stun, Deadly", severity: 3, size: "", qualities: "Piercing", escalation: 0, attr: "presence"});
+  if (hasTalent(c, "Psychokinesis") && !out.some(w => /psychokinesis/i.test(w.name || "")))
+    out = out.concat({name: "Psychokinesis", type: "Ranged", injury: "Stun, Deadly", severity: 3, size: "", qualities: "", escalation: 0});
   return out;
 }
 // Extra dice (Core p. 255 and p. 257): free dice from talents still count among the three extra dice a task can have,

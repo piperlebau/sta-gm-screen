@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-04 Talent coverage, group 9: esoteric (Claude Opus 5.5)
+- The five esoteric talents, each read in full (pp. 155 and 156).
+- Telepathic Projection and Psychokinesis become attack options, as Nerve Pinch is (rules.js speciesWeapons): Telepathic Projection is Presence + Security, Difficulty 2, Stun or Deadly, Severity 3, Piercing; Psychokinesis used violently is Control + Security, Difficulty 2, Stun or Deadly, Severity 3. A weapon can now carry its own attribute (w.attr), read by the GM's Attack dialog and the phone.
+- In the roll dialog: Telepathic Projection's +1 Difficulty per range band beyond Close (a reminder: the app has no ranges) and Psychokinesis's 1 Threat for violent use (a tick box that adds it). Empathy and Telepathy: reminders of what makes their tasks harder.
+- Extrasensory Perception: in the new scene's note (hints at any time, 1 Threat each accepted).
+- Tests: rules_test checks the two attacks. No existing check changed.
+
 ## 2026-12-04 Talent coverage, group 8: species (Claude Opus 5.5)
 - The eight text-only Core species talents, each read in full (pp. 151 to 154).
 - Spirit of Discovery (Human): a Determination benefit only its holders see in the value dialog: 3 Momentum into the pool (play.js SPIRIT).

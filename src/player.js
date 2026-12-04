@@ -1433,7 +1433,7 @@ onDlg("pa2=go", () => {
     };
   openRoll(
     {
-      attr: m ? "daring" : "control",
+      attr: w.attr || (m ? "daring" : "control"), // Telepathic Projection uses Presence (rules.js speciesWeapons)
       // Nerve Pinch may use Science or Medicine instead of Security (Core p. 154): the best of the three
       dept: w.nerve
         ? ["security", "science", "medicine"].reduce((a, k) => ((c.departments || {})[k] > (c.departments || {})[a] ? k : a), "security")
