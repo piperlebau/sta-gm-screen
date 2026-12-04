@@ -182,7 +182,7 @@ function whoHtml(c) {
 function pShrugHtml(c) {
   const ks = c.stressMax > 0 && !c.defeated && !isFatigued(c) ? shrugsOf(c, speciesName(c)) : [];
   return ks.length
-    ? html`<div class="pRow">${ks.map(k => html`<button type="button" class="btn" data-pa="shrug:${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : ""}</button>`)}</div>`
+    ? html`<div class="pRow">${ks.map(k => html`<button type="button" class="btn" data-pa="shrug:${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : k === "hinder" ? " (1 Stress)" : ""}</button>`)}</div>`
     : "";
 }
 function pToxin() {

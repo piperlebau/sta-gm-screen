@@ -145,7 +145,7 @@ function cardHtml(c) {
         ? html`<button class="btn pri" data-c="revive">Revive (First Aid)</button>`
         : html`${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Ask to roll</button>` : ""}
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button>`
-    }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : ""}</button>`)}
+    }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : k === "hinder" ? " (1 Stress)" : ""}</button>`)}
     <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${npcBtns(c)}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
     ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn" data-c="open">Sheet</button>${veilBtn(c, c.hidden)}</div></div>`;

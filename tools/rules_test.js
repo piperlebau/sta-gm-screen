@@ -428,6 +428,11 @@ eq(
     kol = {kind: "pc", stress: 8, stressMax: 9, special: [{name: "Kolinahr"}]},
     sau = {kind: "pc", stress: 0, stressMax: 10, special: []};
   eq("shrug-offs: a Vulcan resists emotions, a Saurian shrugs off toxins, a Human neither", [R.shrugsOf(vul, "Vulcan").join(), R.shrugsOf(sau, "Saurian").join(), R.shrugsOf(sau, "Human").join()], ["emotion", "toxin", ""]);
+  {
+    // Sturdy (Core p. 111): a Tellarite takes 1 Stress to ignore a physical complication
+    const tel = {stress: 2, stressMax: 10, special: []};
+    eq("Sturdy: a Tellarite's shrug-off, 1 Stress", [R.shrugsOf(tel, "Tellarite").join(), R.shrugStress(tel, "hinder").stress], ["hinder", 3]);
+  }
   eq("Mental Discipline costs 2 Stress, 1 with Kolinahr", [R.shrugStress(vul, "emotion").stress, R.shrugStress(kol, "emotion").stress], [5, 9]);
   const over = R.shrugStress(Object.assign({}, vul, {stress: 8}), "emotion");
   eq("past the maximum: the track fills and a complication follows (p. 277)", [over.stress, over.comp], [9, true]);

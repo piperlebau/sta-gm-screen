@@ -1196,10 +1196,12 @@ const ROLE_FOCUSES = {"Ship's Doctor": 2}; // the role benefit (p. 137), for pag
 // potent ones as the GM rules (Species Sourcebook p. 102). sp: the character's species name.
 const SHRUG = {
   emotion: {ab: "Mental Discipline", sp: "Vulcan", label: "Resist an emotion", log: "resisted an emotion (Mental Discipline)", page: "Core p. 113"},
-  toxin: {ab: "Superior Metabolism", sp: "Saurian", label: "Shrug off a toxin", log: "shrugged off a toxin (Superior Metabolism)", page: "Species Sourcebook p. 102"}
+  toxin: {ab: "Superior Metabolism", sp: "Saurian", label: "Shrug off a toxin", log: "shrugged off a toxin (Superior Metabolism)", page: "Species Sourcebook p. 102"},
+  // Sturdy (Core p. 111): a complication that is a physical hindrance, or being stunned, dazed or disoriented
+  hinder: {ab: "Sturdy", sp: "Tellarite", label: "Ignore a physical complication", log: "ignored a physical complication (Sturdy): remove its trait, if it has one", page: "Core p. 111"}
 };
 const shrugsOf = (c, sp) => Object.keys(SHRUG).filter(k => hasTalent(c, SHRUG[k].ab) || String(sp || "").trim().toLowerCase() === SHRUG[k].sp.toLowerCase());
-const shrugCost = (c, k, n) => (k === "emotion" ? (hasTalent(c, "Kolinahr") ? 1 : 2) : clamp(parseInt(n, 10) || 1, 1, 5));
+const shrugCost = (c, k, n) => (k === "emotion" ? (hasTalent(c, "Kolinahr") ? 1 : 2) : k === "hinder" ? 1 : clamp(parseInt(n, 10) || 1, 1, 5));
 // taking that Stress (pp. 277 and 278): not without a Stress track or while Fatigued; past the maximum, the track fills
 // and a complication follows
 function shrugStress(c, k, n) {
