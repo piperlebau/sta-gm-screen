@@ -1892,6 +1892,18 @@ async def opposed(b):
     await pg.click("#dlgCancel")
     await pg.click('#roster .card[data-id="pc1"] [data-c="attack"]'); await pg.click('[data-k="go"]')
     check("opposed: hidden for attacks, which have their own", not await pg.is_visible("#rOpp"))
+    await pg.click("#dlgCancel")
+    await pg.evaluate("() => { state.threat = 3; state.momentum = 2; save(); pools(); }")
+    await pg.click('#roster .card[data-id="npc1"] [data-c="roll"]'); await pg.check("#rOpp")
+    check("opposed: an NPC rolling is resisted by the players' side first", await pg.input_value("#rOW") == "pc1")
+    check("opposed: the players' side chooses how to pay for dice", await pg.is_visible("#rOUM"))
+    await pg.uncheck("#rOUM"); await pg.click('[data-nudge="1"][data-for="rOB"]'); await pg.click('[data-nudge="1"][data-for="rOC"]')
+    await pg.evaluate("() => { window._grv = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => { a[0] = 18; return a; }; }")
+    await pg.click('[data-op="roll"]')
+    await pg.evaluate("() => { crypto.getRandomValues = window._grv; }")
+    txt = await pg.inner_text("#rOR")
+    check("opposed: their complication range counts (three 19s at range 2: 3 complications)", "3 complications" in txt, txt)
+    check("opposed: unticked, a bought die adds Threat and leaves Momentum", await pg.evaluate("state.threat === 4 && state.momentum === 2"), await pg.evaluate("[state.threat, state.momentum]"))
     check("no page errors (opposed)", not errs, errs[:2])
 
 async def main():

@@ -10,7 +10,8 @@ function oppHtml() {
     <select id="rOA">${opt(ATTR)}</select></span><span><label for="rOD">Their department</label><select id="rOD">${opt(DEPT)}</select></span></div>
     <div class="two" id="rOTW"><span>${field("rOT", "Their target number", 9, 1, 20)}</span><span>${field("rODv", "Their department rating", 1, 0, 5)}</span></div>
     <label class="chk"><input id="rOF" type="checkbox"> A focus of theirs applies</label><p class="sub" id="rOFL" hidden></p>
-    <div class="two"><span>${numStep("rOB", "Extra dice they buy", 0, 0, 3)}</span><span></span></div>
+    <div class="two"><span>${numStep("rOB", "Extra dice they buy", 0, 0, 3)}</span><span>${numStep("rOC", "Their complication range", 1, 1, 5)}</span></div>
+    <label class="chk" id="rOUMW"><input id="rOUM" type="checkbox" checked> They pay with Momentum first, then add Threat</label>
     <div class="two"><span>${numStep("rOM", "Things against them: each 1 less", 0, 0, 5)}</span><span>${numStep("rOP", "In their favour: each 1 more", 0, 0, 5)}</span></div>
     <div class="trkBtns"><button type="button" class="btn" data-op="roll">Roll for them</button></div>
     ${field("rOS", "Their successes (type them in if you rolled real dice)", 0, 0, 9)}<p class="sub" id="rOR" aria-live="polite"></p>
@@ -42,6 +43,7 @@ function oppStats() {
     $("#rOT").value = ((T.attributes || {})[$("#rOA").value] || 0) + ((T.departments || {})[$("#rOD").value] || 0);
     $("#rODv").value = (T.departments || {})[$("#rOD").value] || 0;
   }
+  $("#rOUMW").hidden = oppSide() !== "crew";
   $("#rOFL").hidden = !fs.length;
   $("#rOFL").textContent = fs.length ? "Their focuses: " + fs.join(", ") : "";
 }
@@ -75,8 +77,8 @@ function oppInfo() {
     comps: r ? r.comps : 0
   };
 }
-// "Roll for them": dice bought are paid now, the way an attack's defender pays (attack.js): a player's side spends
-// Momentum first, then adds Threat; an NPC spends Threat (Core pp. 255 and 256)
+// "Roll for them": dice bought are paid now, the way an attack's defender pays (attack.js): the players' side spends
+// Momentum, then adds Threat, or only adds Threat (unticked); an NPC spends Threat (Core pp. 255 and 256)
 onDlg("op", () => {
   if (!oppOn()) return;
   const T = oppWho(),
@@ -86,7 +88,8 @@ onDlg("op", () => {
     dv = clamp(num("rODv", 0), 0, 5),
     foc = $("#rOF").checked,
     db = diceBuy(0, num("rOB", 0)),
-    useM = side === "crew" ? Math.min(state.momentum, db.cost) : 0,
+    useM = side === "crew" && $("#rOUM").checked ? Math.min(state.momentum, db.cost) : 0,
+    range = clamp(num("rOC", 1), 1, 5),
     addT = side === "crew" ? db.cost - useM : 0;
   if (side === "gm" && db.cost > state.threat) {
     $("#rOR").textContent = "Not enough Threat: " + db.cost + " for " + db.buy + (db.buy === 1 ? " die" : " dice") + ", and you have " + state.threat + ".";
@@ -97,7 +100,7 @@ onDlg("op", () => {
   const d = Array.from({length: db.n}, d20),
     rolled = d.reduce((x, v) => x + scoreDie(v, tn, dv, foc), 0) + (T ? extraOf(T, at) : 0),
     s = T ? defendSuccesses(rolled, T, at) : rolled, // Fatigued sets 1 less, or none with the shut-down attribute (pp. 256 and 278)
-    comps = d.filter(v => v >= 20).length,
+    comps = d.filter(v => v >= 21 - range).length, // their complication range, wider for each lie in a Deception (p. 281)
     name = T ? T.name : "They";
   dlg.opp = {w: $("#rOW").value, comps};
   $("#rOS").value = s;
