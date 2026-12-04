@@ -22,6 +22,23 @@ const ACTS = {
     }
   ],
   threat: ["Threat panel", "", null, () => spendDlg("t")],
+  // the mission's title, kept until the end-of-mission walk finishes (develop.js reads and clears state.missionTitle)
+  mtitle: [
+    "Name the mission",
+    "",
+    null,
+    () =>
+      openDlg(
+        "Name the mission",
+        html`<label for="mtIn">Mission title</label><input id="mtIn" type="text" maxlength="80" value="${state.missionTitle}" placeholder="The Celestial Algorithm">`,
+        "Save",
+        () => {
+          state.missionTitle = String($("#mtIn").value || "").trim().slice(0, 80);
+          if (state.missionTitle) addLog("New mission: " + state.missionTitle + ".", cur().id);
+          save();
+        }
+      )
+  ],
   mom0: [
     "Momentum to 0",
     "",

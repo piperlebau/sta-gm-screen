@@ -174,6 +174,7 @@ const SHEETS = [
     noPractice: true,
     more: ["threat-basics", "gaining-threat", "momentum-basics", "determination", "directives"],
     steps: [
+      {t: "Name the mission.", note: "The end-of-mission walk shows it, and the log records it.", act: "mtitle"},
       {
         t: "Threat starts at 2 for each player character present.",
         note: "Use more for a high-stakes adventure, less for a quiet one (pp. 264 and 325). The Threat panel sets it in one tap.",

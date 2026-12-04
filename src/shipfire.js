@@ -55,8 +55,9 @@ function fireDlg(c) {
       <div class="two"><span>${field("fOS", "Target's successes (this sets the Difficulty)", 1, 0, 12)}</span><span><label>&nbsp;</label>
       <button type="button" class="btn" data-f="defroll" id="fDefRoll" style="width:100%">Roll for the target</button></span></div>
       <p class="sub" id="fOR" aria-live="polite"></p></div>
-      <details id="fMore"><summary>Calibrate, this ship's evasive action, modulated shields, targeting</summary>
+      <details id="fMore"><summary>Calibrate, a hidden target, this ship's evasive action, modulated shields, targeting</summary>
       ${chk("fCal", "Calibrate Weapons was used this turn: +1 damage")}
+      ${chk("fHid", "The target is hidden (cloaked), found with Reveal and hasn't moved since: +2 Difficulty")}
       ${chk("fEva", "This ship is taking Evasive Action: +1 Difficulty")}
       ${chk("fMod", "The target modulated its shields: +2 Resistance")}
       <label for="fSys">System hit</label><select id="fSys"><option value="">Roll for it</option>
@@ -125,7 +126,8 @@ function fireNow() {
     prec = ownEva && hasTalent(condBy(c, "evasive"), "Precise Evasion"),
     helm = own("pattern") ? condBy(c, "pattern") || (npc ? c : null) : null,
     glance = !!T && glanceOn(T, hasTalent(condBy(T, "evasive"), "Glancing Impact"));
-  const mods = (cumb ? 1 : 0) + ($("#fEva").checked && !prec ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0) + tnOn - (pat ? 1 : 0),
+  // a hidden ship found with Reveal can be attacked, 2 harder, until it moves (Core p. 304)
+  const mods = (cumb ? 1 : 0) + ($("#fHid").checked ? 2 : 0) + ($("#fEva").checked && !prec ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0) + tnOn - (pat ? 1 : 0),
     base = opp ? Math.max(0, num("fOS", 1)) : torp ? 3 : 2;
   return {
     c,
@@ -254,6 +256,7 @@ function fireInput() {
         f.base +
         " successes" +
         (f.cumb ? ", +1 Cumbersome" : "") +
+        ($("#fHid").checked ? ", +2 hidden target" : "") +
         ($("#fEva").checked ? (f.prec ? ", no +1 for Evasive Action (Precise Evasion)" : ", +1 Evasive Action") : "") +
         (f.pds ? ", +1 Point Defense" : "") +
         (f.sc ? ", +1 small craft target" : "") +
@@ -263,6 +266,7 @@ function fireInput() {
       : " (" +
         (f.ram ? "ram 2" : f.torp ? "torpedo 3" : "energy weapon 2") +
         (f.cumb ? ", +1 Cumbersome" : "") +
+        ($("#fHid").checked ? ", +2 hidden target" : "") +
         ($("#fEva").checked ? (f.prec ? ", no +1 for Evasive Action (Precise Evasion)" : ", +1 Evasive Action") : "") +
         (f.pds ? ", +1 Point Defense" : "") +
         (f.sc ? ", +1 small craft target" : "") +
