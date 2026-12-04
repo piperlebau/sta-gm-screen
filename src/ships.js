@@ -48,7 +48,7 @@ function shipCardHtml(c) {
       })}
       ${list(c.persist).map((p, i) => html`<button class="chip bad" data-c="pe-${i}" aria-label="Stop the Persistent damage from ${p.name}">${p.name}: ${p.dmg} a round, ${p.rounds} left ×</button>`)}
       ${c.shakenPending ? html`<button class="chip bad" data-c="shaken">Shaken: the captain picks a result</button>` : ""}
-      ${c.reroute ? html`<button class="chip" data-c="rr" aria-label="Clear the rerouted power">Reserve Power rerouted to ${cap(c.reroute)} ×</button>` : ""}
+      ${list(c.rerouted).map(k => html`<button class="chip" data-c="rr-${k}" aria-label="Clear the power rerouted to ${cap(k)}">Reserve Power rerouted to ${cap(k)} ×</button>`)}
       ${c.disarmed ? html`<span class="chip bad">Weapons not armed</span>` : ""}${c.shieldsDown ? html`<span class="chip bad">Shields lowered</span>` : ""}
       ${coreBreach(c) || c.core === "stable" ? html`<button class="chip bad" data-c="core">${c.core === "stable" ? "Reactor stabilized" : c.core === "ejected" ? "Reactor ejected: roll each round" : "Warp core breach: roll each round"}</button>` : ""}
       ${list(c.conds).map(k => html`<button class="chip bad" data-c="cd-${k}" aria-label="Clear: ${SHIP_COND[k] || k}">${SHIP_COND[k] || k} ×</button>`)}
@@ -63,7 +63,7 @@ function shipCardHtml(c) {
 function shipAction(c, a) {
   if (a === "sh+") c.shields = clamp(c.shields + 1, 0, shieldMax(c));
   else if (a === "sh-") c.shields = clamp(c.shields - 1, 0, shieldMax(c));
-  else if (a === "rr") c.reroute = "";
+  else if (a.startsWith("rr-")) rerouteUse(c, a.slice(3));
   else if (a === "core") return (coreDlg(c), true);
   else if (a === "reserve") c.reserve = !c.reserve;
   else if (a.startsWith("br-")) return (breachDlg(c, a.slice(3)), true);

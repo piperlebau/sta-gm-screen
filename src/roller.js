@@ -720,9 +720,10 @@ onDlg("r", b => {
       }
       roll.applied = true;
       if (s.reroute) {
-        const rs = charById($("#rShip").value);
-        addLog(rs.name + ": the power rerouted to " + cap(rs.reroute) + " is used on this roll: the ship's die counts as a 1, each complication as two.", cur().id);
-        rs.reroute = "";
+        const rs = charById($("#rShip").value),
+          sys = $("#rSys").value;
+        addLog(rs.name + ": the power rerouted to " + cap(sys) + " is used on this roll: the ship's die counts as a 1, each complication as two.", cur().id);
+        rerouteUse(rs, sys);
       }
       if (c && !isShip(c)) {
         stanceTurn(c, false); // a turn in a later round: their Guard has ended (positions.js)

@@ -450,7 +450,7 @@ Conventions for this file. "Data" = data/talents.json (all 163 Core talents on p
 | Maintenance Specialist: ignore the first complication on Engineering; same for equipment traits you create | 160 | Reminder | talentfx.js | Equipment-trait half is not mentioned. |
 | Meticulous (Engineering 3+, Control 10+): a die counts as 1; one more interval | 160 | Automated | talentfx.js (one 1) | |
 | Miracle Worker: Impact +1 for 1 Momentum | 160 | Reminder | talentfx.js, Engineering roll, on a success (2026-12-04) | |
-| More Power!: 2 Momentum for Reserve Power to two systems | 160 | Reference | Data only | |
+| More Power!: 2 Momentum for Reserve Power to two systems | 160 | Automated | stations.js moreBtn: a tick box on Reroute Power; ships hold several rerouted systems (rules.js rerouteAdd, 2026-12-04) | |
 | Past the Redline: complication range +1 to 3 for the same bonus Momentum | 160 | Automated | talentfx.js | |
 | Percussive Maintenance: 1 Threat to use Daring instead of Control, save an interval | 160 | Automated | talentfx.js (threat 1; shows when the roll uses Daring) | |
 | Procedural Compliance: drop one d20 for an automatic success | 160 | Automated | talentfx.js (drop 1, auto 1) | |

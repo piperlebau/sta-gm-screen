@@ -1245,7 +1245,7 @@ function endScene(newName, into) {
       c.conds = list(c.conds).filter(k => !["mod", "pattern", "weak", "tractor", "evasive", "dfire"].includes(k));
       c.evaLast = null;
       if (c.shieldsDown) c.shields = 0; // lowered shields stay lowered: their maximum is 0 (Core p. 305)
-      c.reroute = ""; // Reserve Power is a scene's (p. 185): rerouted power not used by now is gone
+      c.rerouted = []; // Reserve Power is a scene's (p. 185): rerouted power not used by now is gone
       c.secUsed = false; // Secondary Reactors, once a scene (p. 225)
     }
     if (!isShip(c)) c.stance = {}; // positions belong to the scene: prone, Reach, Aim and Guard end with it

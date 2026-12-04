@@ -61,7 +61,8 @@ function normalize(s) {
     // positions in a fight (rules.js cleanStance) and the round of an extra major action (rules.js extraMajorUsed)
     // a ship's Reroute Power, Prepare at Tactical, warp core and Secondary Reactors (batch 3, rules.js)
     if (c.kind === "ship") {
-      c.reroute = SYS.includes(c.reroute) ? c.reroute : "";
+      c.rerouted = [...new Set(list(c.rerouted).concat(c.reroute ? [c.reroute] : []))].filter(k => SYS.includes(k)); // Reroute Power (rules.js); c.reroute was one system
+      delete c.reroute;
       c.shieldsDown = !!c.shieldsDown;
       c.disarmed = !!c.disarmed;
       c.core = ["stable", "ejected", "gone"].includes(c.core) ? c.core : "";

@@ -1370,9 +1370,12 @@ function shieldsToggle(c) {
   }
   return c.shieldsDown;
 }
-// Reroute Power (pp. 185 and 303): Reserve Power sent to one system. The next task that system assists, the ship's die
-// counts as a 1, and each complication counts as two.
-const rerouteOn = (c, sys) => !!c && !!sys && c.reroute === sys;
+// Reroute Power (pp. 185 and 303): Reserve Power sent to a system. The next task that system assists, the ship's die
+// counts as a 1, and each complication counts as two. A ship can hold it in several systems at once (c.rerouted): a
+// later reroute doesn't cancel an earlier one, and the book's More Power! example (p. 313) has Weapons and Structure.
+const rerouteOn = (c, sys) => !!c && !!sys && list(c.rerouted).includes(sys);
+const rerouteAdd = (c, sys) => (c.rerouted = [...new Set(list(c.rerouted).concat(sys))].filter(k => SYS.includes(k)));
+const rerouteUse = (c, sys) => (c.rerouted = list(c.rerouted).filter(k => k !== sys));
 // Warp core breach (p. 311): critical damage with Engines destroyed means a d20 at the end of each round; over the
 // ship's Engineering, the reactor explodes: the ship is destroyed with everyone aboard, and every other ship within
 // Close range takes Scale + 1 damage, Piercing. Stabilizing it (an extended task) ends the danger; an ejected reactor is

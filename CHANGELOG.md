@@ -3,12 +3,20 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-04 Reroute Power in line with the book: several systems at once, and More Power! (Claude Opus 5.5)
+- The owner asked whether Reroute Power is in line with the book. Read every mention (pp. 160, 185, 225, 303, the ship talents, and the example on p. 313). Mostly yes: Reserve Power at the start of each scene, Reroute Power uses it with no roll, the next task that system assists gets a ship's die of 1 and double complications, Regain Power gets it back.
+- Not in line: a ship held one rerouted system (c.reroute), so a second reroute (after Regain Power or Secondary Reactors) wiped out the first. Nothing in the book cancels an earlier reroute, and p. 313 has O'Brien using More Power! to reroute to Weapons and Structure at once.
+- Now a ship keeps a set (c.rerouted; rules.js rerouteOn, rerouteAdd, rerouteUse). Each system's power is used up on its own; a chip on the ship card for each, cleared one by one; all gone at the scene's end, as before. Old saves move c.reroute into the set (state.js normalize). The phone only gets a yes or no for its assisting system, so it didn't change.
+- More Power! (p. 160): a tick box on Reroute Power when someone at a station holds it, with a second system: 2 Momentum, both logged.
+- Tests changed because the field changed (not to make them pass): rules_test's Reroute Power check and two tools/gm_test.py ships3 checks read c.rerouted instead of c.reroute. New: rules_test for two systems at once; gm_test ships3 for More Power!.
+- Not checked: whether a phone's assisted roll (Call for a roll) uses up the rerouted power when its result comes back; the GM roller and ship fire do.
+
 ## 2026-12-04 Talent coverage, group 2: Engineering (Claude Opus 5.5)
 - The six text-only Engineering talents, each read in full (pp. 159 to 161), with Damage Control (pp. 303 and 310) for Repair Team Leader.
 - Roll dialog reminders (talentfx.js): In the Nick of Time (Engineering or Science, extended task, Impact +1), Miracle Worker (Engineering, extended task, Impact +1 for 1 Momentum instead of 2), Right Tool for the Right Job (the tool's trait +1 Potency; Impact +1 for whoever uses it in an extended task). The roller has no extended-task context, so these say when they apply, like Meticulous.
 - Repair Team Leader: a reminder on a Damage Control success: each 2 Momentum patches one more breach. The book says "repair", but Damage Control only patches (p. 303, and p. 310: breaches can't be fully repaired in combat), so it means patch. The GM roller now passes the station action to the talent rows (roller.js talCtx act); on the phone the row asks "Damage Control".
 - I'm Giving It All She's Got!: a button on the Regain Power row of the station dialog while the ship has no Reserve Power, one per holder at a station: 2 Threat, Reserve Power back, logged; once a scene (the character's allGot = the scene's id). Whether it's the start of their turn is the people's call.
-- Not built: More Power! (2 Momentum to reroute Reserve Power to two systems). A ship holds one rerouted system (c.reroute), used in about 15 places on the GM page, phone and ship code; two systems is a bigger change. Asked the owner.
+- More Power!: built in the next entry, with Reroute Power brought in line (the owner's call).
 - Tests: tools/gm_test.py part ships3 checks the button (Threat, Reserve Power, not offered twice). No existing check changed.
 
 ## 2026-12-04 Talent coverage, group 1: the General talents (Claude Opus 5.5)

@@ -1622,7 +1622,7 @@ async def ships3(b):
     # Reroute Power to Weapons, then fire: the ship's die is a 1, complications count double, the power is used up
     await pg.evaluate("stationsDlg(charById('aj'))")
     await pg.select_option("#stSys", "weapons"); await pg.click('[data-sta="reroute"]')
-    check("Reroute Power: weapons, Reserve Power used, chip shown", await pg.evaluate("[charById('aj').reroute, charById('aj').reserve].join()") == "weapons,false" and "rerouted to Weapons" in await pg.inner_text('#roster .card[data-id="aj"]'))
+    check("Reroute Power: weapons, Reserve Power used, chip shown", await pg.evaluate("[charById('aj').rerouted.join('+'), charById('aj').reserve].join()") == "weapons,false" and "rerouted to Weapons" in await pg.inner_text('#roster .card[data-id="aj"]'))
     # I'm Giving It All She's Got! (p. 159): with no Reserve Power, 2 Threat gets it back, once a scene
     t0 = await pg.evaluate("const x = stationCrew(charById('aj'))[0]; x.special = (x.special || []).concat([{name: \"I'm Giving It All She's Got!\"}]); save(); stationsDlg(charById('aj')); state.threat")
     await pg.click('[data-sta="allgot"]')
@@ -1634,10 +1634,16 @@ async def ships3(b):
     await pg.click('[data-f="go"]'); await pg.wait_for_timeout(100)
     check("the roller says the power is rerouted", "rerouted to Weapons" in await pg.inner_text("#rCost"))
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "20 3"); await pg.fill("#rADie", "15"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
-    got = await pg.evaluate("[roll.assist, charById('aj').reroute].join()")
+    got = await pg.evaluate("[roll.assist, charById('aj').rerouted.join('+')].join()")
     check("Reroute Power: the ship's die counted as a 1, and the power is used", got == "1,", got)
     check("Reroute Power: one 20 is two complications", "2 complications" in await pg.inner_text("#rResult"))
     await pg.evaluate("closeDlg()")
+    # More Power! (p. 160): 2 Momentum, Reserve Power to a second system too; both stay until each is used (p. 313's example)
+    await pg.evaluate("const x = stationCrew(charById('aj'))[0]; x.special = (x.special || []).concat([{name: 'More Power!'}]); charById('aj').reserve = true; state.momentum = 4; save(); stationsDlg(charById('aj'))")
+    await pg.select_option("#stSys", "weapons"); await pg.check("#stMore"); await pg.select_option("#stSys2", "structure"); await pg.click('[data-sta="reroute"]')
+    got = await pg.evaluate("[charById('aj').rerouted.join('+'), state.momentum, document.querySelectorAll('#roster .card[data-id=\"aj\"] [data-c^=\"rr-\"]').length].join()")
+    check("More Power!: Weapons and Structure, 2 Momentum, a chip for each", got == "weapons+structure,2,2", got)
+    await pg.evaluate("closeDlg(); charById('aj').rerouted = []; save(); renderRoster()")
     # Prepare at Tactical: shields and weapons
     await pg.evaluate("charById('aj').shields = 12; save(); stationsDlg(charById('aj'))")
     await pg.click('[data-sta="shields"]')

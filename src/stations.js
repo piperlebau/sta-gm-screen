@@ -119,6 +119,13 @@ onDlg("sta=allgot", b => {
   renderRoster();
   stationsDlg(c);
 });
+// More Power! (Core p. 160): with Reroute Power, 2 Momentum sends Reserve Power to a second system too
+function moreBtn(crew) {
+  const who = crew.filter(x => hasTalent(x, "More Power!"));
+  return who.length && state.momentum >= 2
+    ? html`<label class="chk"><input id="stMore" type="checkbox"> More Power! (${who.map(x => x.name).join(", ")}): 2 Momentum, and a second system</label><label class="sr" for="stSys2">Second system</label><select id="stSys2">${SYS.map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>`
+    : "";
+}
 function stationsDlg(c) {
   dlg.stShip = c.id;
   const foes = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated),
@@ -145,7 +152,7 @@ function stationsDlg(c) {
                   a.k === "regen" || a.k === "regain" || a.target ? html`<button type="button" class="btn" data-sta="${a.k}" data-ok="1"${need ? " disabled" : ""}>It worked</button>` : ""
                 }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
               : a.sys
-                ? html`<label class="sr" for="stSys">System</label><select id="stSys">${SYS.map(k => html`<option value="${k}"${k === c.reroute ? " selected" : ""}>${cap(k)}</option>`)}</select><button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${
+                ? html`<label class="sr" for="stSys">System</label><select id="stSys">${SYS.map(k => html`<option value="${k}">${cap(k)}</option>`)}</select><button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${moreBtn(crew)}${
                     hasTalent(c, "Secondary Reactors") && !c.secUsed && state.momentum >= 2 ? html`<label class="chk"><input id="stSec" type="checkbox"> Secondary Reactors: 2 Momentum to keep Reserve Power</label>` : ""
                   }`
                 : a.minor
@@ -214,15 +221,20 @@ onDlg("sta", b => {
     if (a.k === "reroute") {
       if (c.side !== "gm" && !c.reserve) return;
       const sys = $("#stSys").value,
-        sec = !!($("#stSec") && $("#stSec").checked && state.momentum >= 2); // Secondary Reactors, once a scene (p. 225)
-      c.reroute = sys;
+        more = !!($("#stMore") && $("#stMore").checked && state.momentum >= 2) && $("#stSys2").value !== sys ? $("#stSys2").value : "", // More Power! (p. 160)
+        sec = !!($("#stSec") && $("#stSec").checked && state.momentum >= 2 + (more ? 2 : 0)); // Secondary Reactors, once a scene (p. 225)
+      rerouteAdd(c, sys);
+      if (more) {
+        rerouteAdd(c, more);
+        state.momentum -= 2;
+      }
       if (c.side !== "gm") c.reserve = sec;
       if (sec) {
         state.momentum -= 2;
         c.secUsed = true;
       }
       addLog(
-        c.name + ": Reserve Power rerouted to " + cap(sys) + who + ". The next task it assists: the ship's die counts as a 1, each complication as two." + (sec ? " Secondary Reactors: 2 Momentum, Reserve Power back." : ""),
+        c.name + ": Reserve Power rerouted to " + cap(sys) + who + (more ? " and " + cap(more) + " (More Power!: 2 Momentum)" : "") + ". The next task each assists: the ship's die counts as a 1, each complication as two." + (sec ? " Secondary Reactors: 2 Momentum, Reserve Power back." : ""),
         c.sceneId
       );
     } else if (a.k === "shields") addLog(c.name + (shieldsToggle(c) ? " lowers its shields" : " raises its shields, " + c.shields + " of " + c.shieldsMax) + who + ".", c.sceneId);

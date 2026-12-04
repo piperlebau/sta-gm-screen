@@ -72,7 +72,7 @@ function fireDlg(c) {
     fireInput
   );
   $("#dlgCancel").textContent = "Cancel";
-  if (c.reroute === "weapons" && $("#fHiew")) $("#fHiew").checked = true; // the power is there (Core p. 185)
+  if (rerouteOn(c, "weapons") && $("#fHiew")) $("#fHiew").checked = true; // the power is there (Core p. 185)
 }
 // Ram (Core pp. 302 and 309): collision damage is Scale plus half the zones moved first; Devastating and Piercing, and
 // Intense for the rammer. The target's collision damage comes back at the rammer if it hits.
@@ -471,7 +471,7 @@ onDlg("f", async b => {
         (rerouteOn(f.c, sys) ? " The power rerouted to " + cap(sys) + " goes with it: the ship's die counts as a 1, each complication as two." : ""),
       f.c.sceneId
     );
-    if (rerouteOn(f.c, sys)) f.c.reroute = "";
+    if (rerouteOn(f.c, sys)) rerouteUse(f.c, sys);
     dlg.fire = null;
     closeDlg();
     save();
