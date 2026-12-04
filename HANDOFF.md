@@ -23,6 +23,7 @@ Each chat has its own empty workspace. Since 2026-12-02 the project lives on the
    - `sta-gm-screen-local.zip`: copy local/server.js, start.bat, README.txt, config.json and public/ into a folder named sta-gm-screen, drop any campaign.json, then zip it.
    - `sta-character-builder.html` = `dist/builder.html`.
    - `sta-gm-screen-handoff.zip` is no longer needed (GitHub replaces it). If GitHub can't be reached, fall back to it: she uploads the zip and the PDFs, as before 2026-12-02.
+7. **What's left to do is one list: "Next tasks, in order", item 4** (under Guidance from the owner). Read it before answering "what's next" or "what's left".
 
 ## What exists
 - **Claude-hosted GM page**: artifact slug `43a6f3c8-fc86-40cb-a516-119bc50cb1e6` (files: index.html, pdf.min.js, pdf.worker.min.js; capabilities `db` owner-only + `sample`).
@@ -180,7 +181,13 @@ How to keep agents cheap and safe:
    5. DONE 2026-12-02 (CHANGELOG "Batch 5"). Player side: call back from the phone; the crew's ship on the player reference; NPC names hidden in logs.
    6. DONE 2026-12-02 (CHANGELOG "Batch 6"). Leftovers: NPC special rules (Menacing, Initiative X, Massive, Immune to Pain, Resilient, Fast Recovery, Invulnerable, Extraordinary), NPC values, Escalation options, allies; gear (forcefield, one hand, Escalation as obtained); resisting a request with Stress. All three rulings (forcefield, Menacing while hidden, allies' turns) are settled, 2026-12-03; see Rulings.
    Whatever her first session (Sunday 2026-12-06) turns up goes to the top. Jem'Hadar and Borg extras only if someone plays one. No more helper agents needed: the reading-heavy checks are done.
-4. Then ask her what's next. Don't invent new features. (The data audit is done: all four accuracy phases, 2026-12-02.)
+4. **What's left, as of 2026-12-03** (the one list; the owner asked for it here after a new chat couldn't find it). Everything below is optional and hers to pick; ask her what's next. Don't invent features beyond this list. The build plan, batches 1 to 6, the data audit (all four accuracy phases) and the rulings are all done.
+   - **First: whatever Sunday's session (2026-12-06) turns up.** Still untested: Windows, real phones, several players at once, a real model call.
+   - **Small, under an hour each:** (a) the Starting a mission sheet asks for the mission title (Features item 6 below); (b) the creature special rules still shown only as text, Core pp. 350 to 352 (Hyper-Agile, Incorporeal, Natural Protection, Multi-Limbed and the rest), applied by the app the way batch 6 did Massive, Resilient and the others.
+   - **Bigger pieces, her call** (docs/core-coverage.md items 19 to 23): zones, positions and a map (pp. 284, 295); GM challenges, i.e. gated challenges, breakthroughs and setbacks, a hazard cost calculator, the environment's turn (pp. 327 to 333); character extras, i.e. supporting characters nobody plays (pp. 144, 145) and role benefits in the dialogs (pp. 135 to 139); starship extras, i.e. Captain's Yacht and Attack Fighter (p. 235), saucer separation, landing gear, grappler, silent running, small craft in use (the best fit for her Galaxy-class campaign); own-words tables, i.e. treknobabble and medical-babble (pp. 266, 267) and the attribute and department pairs (pp. 91, 92).
+   - **Undecided ideas:** gear inventories; more automatic talent detection.
+   - **Only if someone plays one:** the other species abilities; Jem'Hadar and Borg extras.
+   - **Dropped by her (2026-12-03):** one-tap rolls from adventure notes (her own adventures would never have them). **Done 2026-12-03:** adventure notes and page buttons (no book text: she asked for direct quotes and was told no), notes on top, starting a prepared scene from End scene, a test's result, the Prepared menu, and the three batch 6 rulings.
 
 ## Task queue, in suggested order (tidied 2026-11-26)
 Done and recorded in CHANGELOG.md, no longer listed here: the redesign and fresh layout, step-by-step sheets, the book-completeness items 1 to 4 (ship damage in rolls, small craft, ships elsewhere, talent reminders), talents with a choice and talents held by others, the melee defence, the Ship builder rules, and spaceframes, ship talents and weapon tables (the old task 12; a 2364 Galaxy build was checked against Core pp. 192 to 231).
