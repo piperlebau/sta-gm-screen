@@ -72,7 +72,7 @@ const brakNote = c =>
   hasTalent(c, "Brak'lul") || /^klingon$/i.test(String(speciesName(c) || "").trim()) ? "Brak'lul: whoever gives them First Aid may re-roll one d20 (Core p. 108)" : "";
 // Second Wind (Core p. 150): shown with Defeated, like Brak'lul
 const windNote = c =>
-  hasTalent(c, "Second Wind") ? "Second Wind: at the start of their turn they may spend 1 Determination (the usual rules for spending it apply) to end Defeated and recover up to half their maximum Stress (Core p. 150)" : "";
+  hasTalent(c, "Second Wind") ? "Second Wind: at the start of their turn they may spend 1 Determination (the usual rules for spending it apply) to end Defeated (which also ends Dying, p. 292; an Injury stays until treated) and recover up to half their maximum Stress (Core p. 150)" : "";
 function conditionHtml(c) {
   const f = fatigueTask(c, "", 0),
     shut = shutAttr(c),

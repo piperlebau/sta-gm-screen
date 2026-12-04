@@ -7,7 +7,7 @@ Format:
 - Recount (HANDOFF Next tasks item 4): of the 163 Core talents (pp. 149 to 165), 100 had an entry in talentfx.js TALENT_FX; of the other 63, about 16 are handled elsewhere (ship combat, attacks, builder, Stress), so about 47 were text only. Group 1 = the six text-only General talents, since anyone can take them. Each read in full (pp. 149 and 150).
 - Roll dialog reminders (people decide; nothing applied on its own): Dauntless (2 Stress to ignore intimidation or threats), Reassuring (with a Presence success: 1 Momentum per ally who can see and hear you, 1 Stress each, at most 3 per ally).
 - New TALENT_MOMENTS moment "start", shown in the new scene's note beside Close-Knit Crew (roster.js startTalents): Quick Survey, Well-Informed, Studious. Studious triggers on any Obtain Information spend; the app has no Obtain Information hook, so the scene note is the closest moment (my call).
-- Second Wind: a note beside Defeated, as Brak'lul's (sheetview.js windNote; sheet, GM card, phone). Shown while Dying too, like Brak'lul; the book only says it removes Defeated, so a Deadly Injury is the GM's call.
+- Second Wind: a note beside Defeated, as Brak'lul's (sheetview.js windNote; sheet, GM card, phone). Shown while Dying too: Dying is a Deadly Injury while Defeated (p. 292), so ending Defeated also ends Dying; the Injury stays until treated. (First said in chat to be unclear; a whole-book check settled it.)
 - docs/core-coverage.md: the six rows now say Reminder.
 - Tests: rules_test checks the "start" moment; tools/gm_test.py part fight checks Quick Survey in the new scene's note. No existing check changed.
 
