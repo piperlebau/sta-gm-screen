@@ -7,6 +7,8 @@ const STATION_ACTS = [
     diff: c => 2 + (c.shields === 0 ? 1 : 0), s: "Shields back equal to the roller's Engineering, +2 for each Momentum spent. 1 harder at 0 shields. Uses Reserve Power."},
   {k: "regain", st: "Operations", n: "Regain Power", roll: ["control", "engineering"], diff: c => regainDiff(c, 1 + (c.regainTries || 0) + (list(c.conds).includes("regain") ? 1 : 0)),
     s: "Reserve Power back. 1 harder for each try this scene. It may Succeed at Cost."},
+  {k: "freeO", st: "Operations", n: "Break free: modulate the shields", held: true, roll: ["insight", "engineering"], assist: ["structure", "security"], diff: c => c.tractorStr || 2,
+    s: "This ship is held by a tractor beam. Success frees it.", done: "the ship breaks free of the tractor beam."},
   {k: "dc", st: "Operations", n: "Damage Control", s: "Patch a breach: tap the breach on the card."},
   {k: "reroute", st: "Operations", n: "Reroute Power", reserve: true, sys: true,
     s: "No roll: Reserve Power to one system. The next task it assists, the ship's die counts as a 1 and each complication counts as two. Uses Reserve Power."},
@@ -17,12 +19,20 @@ const STATION_ACTS = [
     s: "No roll now: until its next turn, attacks on this ship are opposed by Daring + Security, assisted by Weapons + Security. Winning lets it spend 2 Momentum to hit back. Not with Evasive Action."},
   {k: "tractor", st: "Tactical", n: "Tractor Beam", roll: ["control", "security"], assist: ["structure", "security"], diff: () => 2, target: true,
     s: "Holds a target within Close range. Breaking free is a task at Difficulty equal to the beam's Strength."},
+  // breaking free of a tractor beam (Core p. 231): four of the book's ways, each at Difficulty equal to the beam's Strength;
+  // offered only while this ship is held (held: true)
+  {k: "freeW", st: "Tactical", n: "Break free: disable the emitter", held: true, roll: ["control", "security"], assist: ["weapons", "security"], diff: c => c.tractorStr || 2,
+    s: "This ship is held by a tractor beam. Success frees it.", done: "the ship breaks free of the tractor beam."},
   {k: "scan", st: "Sensors", n: "Scan for Weakness", roll: ["control", "science"], assist: ["sensors", "security"], diff: () => 2, target: true,
     s: "The next attack on the target gets +2 damage, or Piercing."},
   {k: "sweep", st: "Sensors", n: "Sensor Sweep", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 1,
     s: "Basic facts about one zone; Momentum buys more. 1 harder for each range band beyond Close."},
   {k: "reveal", st: "Sensors", n: "Reveal", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 3,
     s: "Finds the zone of one hidden ship within Long range; attacks on it are 2 harder."},
+  {k: "freeS", st: "Sensors", n: "Break free: disrupt the emitter", held: true, roll: ["reason", "science"], assist: ["sensors", "science"], diff: c => c.tractorStr || 2,
+    s: "This ship is held by a tractor beam. Success frees it.", done: "the ship breaks free of the tractor beam."},
+  {k: "freeH", st: "Helm", n: "Break free: raw power", held: true, roll: ["daring", "conn"], assist: ["engines", "conn"], diff: c => c.tractorStr || 2,
+    s: "This ship is held by a tractor beam. Success frees it.", done: "the ship breaks free of the tractor beam."},
   {k: "pattern", st: "Helm", n: "Attack Pattern", cond: "pattern", s: "No roll: until the helm's next turn, the helm assists this ship's attacks (Control + Conn), and attacks on this ship are 1 easier."},
   {k: "evasive", st: "Helm", n: "Evasive Action", cond: "evasive", not: "dfire",
     s: "No roll now: until the helm's next turn, attacks on this ship are opposed by Daring + Conn, assisted by Structure + Conn, and this ship's own attacks are 1 harder. Not with Defensive Fire."},
@@ -85,7 +95,7 @@ function stationsDlg(c) {
       ${crew.length ? html`<label for="stBy">Who takes the action</label><select id="stBy">${crew.map(x => html`<option value="${x.id}"${x === by ? " selected" : ""}>${x.name}</option>`)}</select>` : ""}
       ${foes.length ? html`<label for="stT">Target, for actions that need one</label><select id="stT">${foes.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>` : ""}
       ${["Operations", "Tactical", "Sensors", "Helm", "Command"].map(
-        st => html`<h3>${st}</h3>${STATION_ACTS.filter(a => a.st === st).map(a => {
+        st => html`<h3>${st}</h3>${STATION_ACTS.filter(a => a.st === st && (!a.held || list(c.conds).includes("tractor"))).map(a => {
           const off = a.reserve && c.side !== "gm" && !c.reserve,
             need = a.target && !foes.length;
           return html`<div class="stAct"><p><b>${a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}</p><div class="cardBtns">${
@@ -272,7 +282,12 @@ function shipActApply(A, eng, m, atCost) {
     T.conds = [...new Set(list(T.conds).concat("tractor"))];
     const st = list(c.weapons).find(w => /tractor/i.test(w.name || "")),
       str = st ? (String(st.qualities || "").match(/Strength (\d+)/) || [])[1] : "";
+    T.tractorStr = parseInt(str, 10) || 0;
     msg = c.name + " holds " + T.name + " in a tractor beam" + (str ? ": breaking free is Difficulty " + str : "") + ".";
+  } else if (/^free[WSHO]$/.test(A.kind)) {
+    c.conds = list(c.conds).filter(k => k !== "tractor");
+    c.tractorStr = 0;
+    msg = c.name + " broke free of the tractor beam.";
   } else if (A.kind === "patch") {
     c.patched = c.patched || {};
     c.patched[A.sys] = Math.min((c.breaches || {})[A.sys] || 0, (c.patched[A.sys] || 0) + 1);

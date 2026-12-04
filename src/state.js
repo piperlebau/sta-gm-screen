@@ -65,6 +65,7 @@ function normalize(s) {
       c.disarmed = !!c.disarmed;
       c.core = ["stable", "ejected", "gone"].includes(c.core) ? c.core : "";
       c.secUsed = !!c.secUsed;
+      c.tractorStr = Math.max(0, parseInt(c.tractorStr, 10) || 0); // the Strength of the beam holding it (stations.js)
     }
     if (c.kind !== "ship") {
       c.stance = cleanStance(c.stance);
