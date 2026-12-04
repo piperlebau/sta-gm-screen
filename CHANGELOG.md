@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-03 Saucer separation and reconnection (Claude Opus 5.5)
+- The owner's pick from the bigger pieces (starship extras); her Enterprise-D is a Galaxy. Read first: Core p. 196, both special rules in full.
+- Station actions at Operations (stations.js), offered only to a ship with the rule: "Saucer separation" (Saucer Separation and Reconnection: Control + Conn, Difficulty 3, assisted by Structure + Engineering), "Emergency saucer separation" (Saucer Separation: no roll stated, so none; systems halved, rounded up), and "Reconnect the saucer" (a major action, no roll; for the emergency kind, at a drydock). None with a Structure breach on the ship or either section.
+- Separating: the ship's own card becomes the saucer (so the crew's ship, Crew Support and development still find it) and a new card is the engineering section (or secondary hull), each at Scale 1 less with what comes from Scale worked out again (rules.js sepSection: Resistance and shields keep what talents or the GM added; energy weapons and a library tractor beam's Strength follow the Scale). Breaches from before stay on both. Traits note no warp (and no small craft launches for the emergency kind) on the saucer, and "Commanded from main engineering" on the other section. The other section has Crew Support 0, so it isn't counted twice.
+- Reconnecting, a ruling (the book doesn't say what happens to damage taken apart): what either section took stays (rules.js sepRejoin). Per system: the breaches from before, plus what each section gained or repaired since. Shields: what the ship had before, less what both sections lost since parting.
+- Tests: rules_test checks for sepKind, sepSection and sepRejoin; tools/gm_test.py part saucer (new). No existing test changed.
+
 ## 2026-12-03 Talents gained in play: requirements and Tough (Claude Opus 5.5)
 - From the review list ("Talents gained in play skip their requirements"); the owner asked for it. Read first: pp. 146 (a supporting character "gains a single talent that they meet the requirements for"), 167 (an adjustment swaps a talent "for which you meet the prerequisites") and 150 (Tough).
 - The builder's requirement check moved to rules.js talentReq (builder.js reqCheck now calls it; same results in the builder). Two additions for play: a supporting character can't take a "Main character" talent, and a creation-only talent can't be taken in play.

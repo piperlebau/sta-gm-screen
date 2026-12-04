@@ -10,9 +10,9 @@ const STATION_ACTS = [
   {k: "freeO", st: "Operations", n: "Break free: modulate the shields", held: true, roll: ["insight", "engineering"], assist: ["structure", "security"], diff: c => c.tractorStr || 2,
     s: "This ship is held by a tractor beam. Success frees it.", done: "the ship breaks free of the tractor beam."},
   // saucer separation (Core p. 196): the Galaxy's kind is a roll, the emergency kind isn't; rejoining is a major action, no roll
-  {k: "sepR", st: "Operations", n: "Saucer separation", roll: ["control", "conn"], assist: ["structure", "engineering"], diff: () => 3, show: c => sepKind(c) === "reconnect" && !c.sep, noStruct: true,
+  {k: "sepR", st: "Operations", n: "Saucer separation", rare: true, roll: ["control", "conn"], assist: ["structure", "engineering"], diff: () => 3, show: c => sepKind(c) === "reconnect" && !c.sep, noStruct: true,
     s: "The ship parts into two, each Scale 1 less with the same systems, talents and weapons; the saucer can't go to warp. Not with a Structure breach.", done: "the saucer separates."},
-  {k: "sepE", st: "Operations", n: "Emergency saucer separation", go: "Separate", show: c => sepKind(c) === "emergency" && !c.sep, noStruct: true,
+  {k: "sepE", st: "Operations", n: "Emergency saucer separation", rare: true, go: "Separate", show: c => sepKind(c) === "emergency" && !c.sep, noStruct: true,
     s: "No roll. Two ships of Scale 1 less with systems halved; the saucer can't go to warp or launch small craft. They rejoin only at a drydock. Not with a Structure breach."},
   {k: "join", st: "Operations", n: "Reconnect the saucer", go: "Reconnect", show: c => !!c.sep, noStruct: true,
     s: "A major action, no roll (only at a drydock after an emergency separation). Damage either section took stays. Not with a Structure breach in either."},
@@ -102,7 +102,9 @@ function stationsDlg(c) {
       ${crew.length ? html`<label for="stBy">Who takes the action</label><select id="stBy">${crew.map(x => html`<option value="${x.id}"${x === by ? " selected" : ""}>${x.name}</option>`)}</select>` : ""}
       ${foes.length ? html`<label for="stT">Target, for actions that need one</label><select id="stT">${foes.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>` : ""}
       ${["Operations", "Tactical", "Sensors", "Helm", "Command"].map(
-        st => html`<h3>${st}</h3>${STATION_ACTS.filter(a => a.st === st && (!a.held || list(c.conds).includes("tractor")) && (!a.show || a.show(c))).map(a => {
+        st => {
+          // one action's row; the rare ones (saucer separation) fold into an "Emergency manoeuvres" box under the rest
+          const row = a => {
           const off = a.reserve && c.side !== "gm" && !c.reserve,
             need = (a.target && !foes.length) || (a.noStruct && sepBlocked(c));
           return html`<div class="stAct"><p><b>${a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}</p><div class="cardBtns">${
@@ -122,7 +124,13 @@ function stationsDlg(c) {
                 ? html`<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${(a.not && list(c.conds).includes(a.not)) || (a.cond === "mod" && !c.shields && !list(c.conds).includes("mod")) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) + (condOld(c, a.cond) ? ", last round: take it again" : "") : "Mark it"}</button>`
                 : ""
           }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${a.noStruct && sepBlocked(c) ? html`<p class="hint">Not with a Structure breach.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
-        })}`
+          };
+          const acts = STATION_ACTS.filter(a => a.st === st && (!a.held || list(c.conds).includes("tractor")) && (!a.show || a.show(c))),
+            rare = acts.filter(a => a.rare);
+          return html`<h3>${st}</h3>${acts.filter(a => !a.rare).map(row)}${
+            rare.length ? html`<details class="rare"><summary>Emergency manoeuvres</summary><p class="alert">A last resort, rarely seen: think twice.</p>${rare.map(row)}</details>` : ""
+          }`;
+        }
       )}`,
     null,
     null

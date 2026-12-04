@@ -1949,8 +1949,8 @@ async def saucer(b):
       const c = fromShip(e.ship, 'USS Enterprise', 'crew'); c.id = 'ent'; c.sceneId = cur().id; state.chars.push(c); save(); renderRoster(); }""")
     full = await pg.evaluate("(() => { const c = charById('ent'); return [c.scale, c.shieldsMax, c.resistance]; })()")
     await pg.evaluate("stationsDlg(charById('ent'))")
-    check("saucer: offered at Operations for a ship that has it", "Saucer separation" in await pg.inner_text("#dlgBody") and "Reconnect" not in await pg.inner_text("#dlgBody"))
-    await pg.click('[data-sta="sepR"]')
+    check("saucer: offered at Operations for a ship that has it, folded under Emergency manoeuvres", await pg.locator("details.rare [data-sta='sepR']").count() == 1 and not await pg.is_visible('[data-sta="sepR"]') and "Reconnect" not in await pg.inner_text("#dlgBody"))
+    await pg.click("details.rare summary"); await pg.click('[data-sta="sepR"]')
     check("saucer: Control + Conn, Difficulty 3, assisted by Structure + Engineering", await pg.input_value("#rDiff") == "3" and await pg.input_value("#rSys") == "structure" and await pg.input_value("#rSDept") == "engineering")
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 1"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo")
     await pg.click('[data-sact="apply"]')
@@ -1963,6 +1963,7 @@ async def saucer(b):
     one = await pg.evaluate("(() => { const c = charById('ent'); return [state.chars.filter(isShip).length, c.name, c.scale, c.breaches.weapons, c.breaches.engines, !!c.sep]; })()")
     check("saucer: reconnecting makes one ship again, keeping what each section took", one == [1, "USS Enterprise", full[0], 1, 1, False], one)
     await pg.evaluate("(() => { charById('ent').breaches.structure = 1; save(); })()"); await pg.click("#dlgCancel"); await pg.evaluate("stationsDlg(charById('ent'))")
+    await pg.click("details.rare summary")
     check("saucer: not with a Structure breach", await pg.is_disabled('[data-sta="sepR"]'))
     check("no page errors (saucer)", not errs, errs[:2])
 
