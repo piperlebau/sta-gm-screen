@@ -1219,6 +1219,7 @@ function endScene(newName, into) {
     here = state.chars.filter(c => c.sceneId === sc.id),
     ships = here.some(isShip);
   state.momentum = Math.max(0, had - 1); // Core p. 261
+  state.chars.forEach(c => stExpire(c, sc.id)); // talents from Special Technique last the scene (p. 262)
   for (const c of here) {
     c.acted = false;
     c.turns = 0;

@@ -438,7 +438,7 @@ onDlg("vu", async b => {
   if (k === "stgo") {
     const t = $("#vuTalIn").value.trim();
     if (!t) return $("#vuTalIn").focus();
-    a = {t: "detspend", value: v, how: "Special technique: " + t.slice(0, 40)};
+    a = {t: "detspend", value: v, how: "Special technique: " + t.slice(0, 40), tal: t.slice(0, 60)};
   } else if (k === "cb") a = {t: "callback", value: v, entry: $("#vuCb").value};
   else a = {t: "valuse", act: k, value: v};
   b.disabled = true;

@@ -259,7 +259,8 @@ function valueDlg(c) {
       <option value="comply">It gets in the way, and they give in to it: gain 1 Determination</option></select>
       <div id="vSpendWrap"><label for="vHow">Benefit</label><select id="vHow">${
         det && det.table ? det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`) : html`<option>Spent</option>`
-      }</select></div>
+      }</select><div id="vTalW" hidden><label for="vTal">The talent, for the rest of this scene (they must meet its requirements)</label>
+      <input id="vTal" list="vTalL" maxlength="60"><datalist id="vTalL">${DATA.filter(e => e.section === "talents").map(e => html`<option value="${e.title}"></option>`)}</datalist></div></div>
       <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label>
       <input id="vComp" type="text" maxlength="80"></div>
       <label class="chk" id="vFaithW" hidden><input id="vFaith" type="checkbox"> Faith of the Heart: also put 1 Momentum into the pool</label>
@@ -278,6 +279,7 @@ function valueDlg(c) {
         $("#vCb").innerHTML = callBackHtml(c, which);
       }
       $("#vSpendWrap").hidden = act !== "spend";
+      $("#vTalW").hidden = !/special technique/i.test($("#vHow").value); // Special Technique: which talent (p. 262)
       // Faith of the Heart (Human, Core p. 107): a value, not a Directive, used to gain or spend Determination
       $("#vFaithW").hidden = !faithOf(c) || dir || !$("#vWhich");
       $("#vCompWrap").hidden = act !== "comply";
@@ -312,7 +314,9 @@ onDlg("val=go", () => {
   const faith = !$("#vFaithW").hidden && $("#vFaith").checked && !dir;
   if (act === "spend") {
     c.det -= 1;
-    text = c.name + " spent Determination on “" + which + "”: " + how + ". Now " + c.det + " of 3.";
+    const st = /special technique/i.test(how) ? $("#vTal").value.trim() : "",
+      got = st && stGrant(c, st, c.sceneId);
+    text = c.name + " spent Determination on “" + which + "”: " + how + (got ? ", " + st.slice(0, 60) + " for the rest of the scene" : "") + ". Now " + c.det + " of 3.";
   } else {
     const before = c.det;
     c.det = Math.min(3, c.det + 1);
@@ -662,6 +666,7 @@ function playerDet(a, c) {
   const v = String(a.value || "").slice(0, 160),
     how = String(a.how || "Moment of inspiration").slice(0, 60);
   if (v) noteValueUse(c, v, "+");
+  if (a.tal && stGrant(c, a.tal, c.sceneId)) addLog(c.name + " has " + String(a.tal).slice(0, 60) + " for the rest of the scene (Special Technique).", c.sceneId);
   addLog(c.name + " spent Determination" + (v ? " on \u201c" + v + "\u201d" : "") + ": " + how + ". Now " + c.det + " of 3.", c.sceneId);
   save();
   renderRoster();

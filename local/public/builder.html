@@ -737,6 +737,17 @@ const talentKey = s =>
     .split(" ")
     .map(w => w.replace(/s$/, ""))
     .join(" ");
+// Special Technique (Core p. 262): a talent they don't have, for the rest of the scene. Kept in c.special marked with the
+// scene, so every talent reminder sees it; endScene takes it away. Requirements and a veto are the GM's (the book says so).
+function stGrant(c, name, sceneId) {
+  const n = String(name || "").trim().slice(0, 60);
+  if (!c || !n || hasTalent(c, n)) return false;
+  c.special = list(c.special).concat({name: n, text: "Special Technique: for the rest of this scene (Core p. 262).", scene: String(sceneId || "")});
+  return true;
+}
+function stExpire(c, sceneId) {
+  c.special = list(c.special).filter(s => !(s && s.scene && s.scene === sceneId));
+}
 const hasTalent = (c, name) =>
   list(c && c.special).some(s => talentKey(s.name) === talentKey(name)) || new RegExp("\\b" + name + "\\b", "i").test((c && c.notes) || "");
 
