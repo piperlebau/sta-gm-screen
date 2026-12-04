@@ -185,7 +185,7 @@ How to keep agents cheap and safe:
 4. **What's left, as of 2026-12-03** (the one list; the owner asked for it here after a new chat couldn't find it). Everything below is optional and hers to pick; ask her what's next. Don't invent features beyond this list. The build plan, batches 1 to 6, the data audit (all four accuracy phases) and the rulings are all done.
    - **First: whatever Sunday's session (2026-12-13) turns up.** Still untested: Windows, real phones, several players at once, a real model call.
    - **Owner's usage (2026-12-03):** weekly limit resets Tuesday 6pm; spare usage does not carry over, so use what is left before the reset on small, committed-as-you-go work.
-   - **Small, under an hour each:** (a) the Starting a mission sheet asks for the mission title (Features item 6 below); (b) the creature special rules still shown only as text, Core pp. 350 to 352 (Hyper-Agile, Incorporeal, Natural Protection, Multi-Limbed and the rest), applied by the app the way batch 6 did Massive, Resilient and the others.
+   - **Small items: DONE 2026-12-03** (CHANGELOG "The small rules"): the mission title, the creature rules with a mechanic (the rest stay text, listed there).
    - **Bigger pieces, her call** (docs/core-coverage.md items 19 to 23): zones, positions and a map (pp. 284, 295); GM challenges, i.e. gated challenges, breakthroughs and setbacks, a hazard cost calculator, the environment's turn (pp. 327 to 333); character extras, i.e. supporting characters nobody plays (pp. 144, 145) and role benefits in the dialogs (pp. 135 to 139); starship extras, i.e. Captain's Yacht and Attack Fighter (p. 235), saucer separation, landing gear, grappler, silent running, small craft in use (the best fit for her Galaxy-class campaign); own-words tables, i.e. treknobabble and medical-babble (pp. 266, 267) and the attribute and department pairs (pp. 91, 92).
    - **Undecided ideas, her call:**
      - **Automatic talent detection** (her name for it). Today the roll dialog lists the roller's talents that match the attribute, department or focus as tick boxes, with the maths done once ticked (talentfx.js TALENT_FX; people decide, the app never applies a talent on its own). Undecided: the app working out by itself when a talent applies. A 2026-11-27 chat advised against full automation (most talents trigger on the story, and a wrong number goes unnoticed) and built the reminders instead; ask her what she wants before building. Talents that still show only as text: about 60 Core character talents and about 30 of the 53 ship talents (status Reference in docs/core-coverage.md, counts as of 2026-12-01, so recount), plus the Sourcebook ones parked until someone plays that species.
@@ -197,7 +197,7 @@ How to keep agents cheap and safe:
      - **General opposed tasks** (p. 256): DONE 2026-12-03, in the GM roller and in Call for a roll on a phone (opposed.js, CHANGELOG).
      - **Service records in play** (pp. 216 and 217, Phase 4's leftovers): the Prototype's Experimental Vessel (the ship's assist die complicates on 18 to 20), Legendary and Hope Ship; and the Starfleet Officer's GM note.
      - **Talents gained in play skip their requirements:** milestone and adjustment talents, and a returning supporting character's new talent (pp. 146 and 167); Tough's +2 Stress isn't worked out when the talent comes later (p. 150).
-     - **Smaller, by hand today:** NPC leftover Momentum to Threat outside attacks (p. 325); Special Technique doesn't grant the talent for the scene (p. 262); Reveal's +2 against a hidden ship isn't in the Fire dialog (p. 304); a tractor beam's break-free roll (p. 305); Crew Support isn't refreshed when the ship changes (p. 186); the Cadet rank (p. 140).
+     - **Smaller, by hand today: DONE 2026-12-03** (CHANGELOG "The small rules"): Special Technique, Reveal's +2, breaking free of a tractor beam, Crew Support after a change of ship, the Cadet rank; NPC leftover Momentum was already there.
    - **Dropped by her (2026-12-03):** one-tap rolls from adventure notes (her own adventures would never have them). **Done 2026-12-03:** adventure notes and page buttons (no book text: she asked for direct quotes and was told no), notes on top, starting a prepared scene from End scene, a test's result, the Prepared menu, and the three batch 6 rulings.
 
 ## Task queue, in suggested order (tidied 2026-11-26)
@@ -222,7 +222,7 @@ Features to build (none touch the table server unless noted):
 3. DONE 2026-12-02 (batch 4): **Reputation on the official sheet artwork** (the builder), the box at x 488, y 163.
 4. DONE 2026-12-02 (Phase 3): Status from Acclaim or Reprimands can add a trait, remove one, or (commanding officer) go to the ship (develop.js).
 5. DONE 2026-12-02 (batch 5): **Personal log text through the veil:** an NPC name the GM types into a log entry isn't hidden from that player. Low priority.
-6. Optional: the Starting a mission sheet asks for the mission title (only the walk asks now).
+6. DONE 2026-12-03: the Starting a mission sheet names the mission (sheets.js ACTS.mtitle).
 
 In line with the books (the owner's rule):
 7. DONE 2026-12-02: Evasive Action, Defensive Fire, Attack Pattern and Modulate Shields last until the taker's next turn (stations.js condsTurnStart).
@@ -276,6 +276,7 @@ Read the whole section, its boxes and sidebars, and the pages it points to: neve
 - **Menacing** (p. 352): SETTLED 2026-12-03 by the owner: a hidden NPC hasn't entered yet, so its Threat is added when it is revealed in the active scene (npcrules.js npcArrivals skips c.hidden). Each scene it enters counts again, as the book says; hiding and revealing it in the same scene doesn't.
 - **Allies** (p. 347): SETTLED 2026-12-03 by the owner. The book's ally rules cover only Momentum and Threat and the turn order (p. 277) is silent, but Modiphius's 2e blog "Example of Play: The Jem'Hadar" counts the NPC-crewed Odyssey's turns on the Federation side, using Momentum. So an ally takes its turns on the players' side (play.js sideOf uses crewSide) and is not among a phone's attack targets (server turns carry ally: true).
 - **Resisting a request** (pp. 280 to 282): the book's lie wording mixes Difficulty and severity; read as +1 severity, as the rules entry had it; a Notable NPC's resist shares its once-a-scene avoid (p. 278).
+- **Natural Protection X** (p. 352): Protection becomes at least X, not X more, so a stat block that already counts it isn't doubled (2026-12-03, not raised with the owner).
 - **Opposed tasks** (pp. 256 to 258): factors in the resister's favour add 1 each, read from the Chapel example (the text names only factors against them); a tie is a success for the active side (the usual task rule).
 - **Direct** (p. 289; the book's sentence drops a word: "attempt a single [major action]", as p. 298 says): the GM roller only; a phone player is Directed by the GM setting up the roll. It uses the leader's turn.
 
