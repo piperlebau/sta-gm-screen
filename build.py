@@ -101,10 +101,12 @@ for t in C24.get("shipTalents") or []:
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "inplay.js", "terms.js", "talentfx.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "npcrules.js", "shipfire.js", "stations.js", "sheetfrom.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "inplay.js", "terms.js", "talentfx.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "npcrules.js", "adventures.js", "shipfire.js", "stations.js", "sheetfrom.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
 SF = opt("spaceframes.json") or {"frames": [], "profiles": [], "records": [], "specialRules": {}, "refitTable": []}
 SF["talentReq"] = {t["name"]: t.get("requirement") or "" for t in opt("ship_talents.json") or []}  # Core pp. 218 to 225
 app = "const SPACEFRAMES = " + json.dumps(SF, ensure_ascii=False).replace("</", "<\\/") + ";\n" + app
+# published adventures: own-words scene notes and page numbers (adventures.js); the book itself stays the GM's own PDF
+app = "const ADVENTURES = " + json.dumps(opt("adventures.json"), ensure_ascii=False).replace("</", "<\\/") + ";\n" + app
 app = "const C24_HOMEWORLDS = " + json.dumps([[e["id"], e["name"]] for e in C24.get("environments") or []]) + ";\n" + app
 def one_name_each(page, code):
     # every page is one script: a second top-level "function x" silently replaces the first, so refuse to build

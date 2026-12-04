@@ -233,7 +233,7 @@ async function askRun() {
     maxPages = bookOnly ? (small ? 4 : 7) : small ? 3 : 5;
   const pages = [];
   try {
-    for (const key of Object.keys(BOOKS)) {
+    for (const key of Object.keys(BOOKS).filter(k => !BOOKS[k].adventure)) {
       let T = null;
       try {
         T =

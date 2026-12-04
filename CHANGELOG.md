@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-03 Prepared scenes from The Celestial Algorithm (Claude Opus 5.5)
+- The owner's Quickstart Guide (v1.1.1) is in sta-books; its printed page = PDF page and the adventure is pp. 29 to 39. Read in full first (pp. 29 to 39), with her prep doc "The Celestial Algorithm on the Enterprise-D: GM prep".
+- "Prepare from an adventure" beside Prepare a scene (src/adventures.js, data/adventures.json): the adventure's 10 scenes (Act 1 twice, the 7 tests, Act 3) as tick boxes; Act 1 is ticked to start, since each prepared scene adds a tab. Each ticked one becomes a prepared scene with notes in our own words (tasks with Difficulty and ship assist, outcomes, Threat spends) and its NPCs, hidden (Zara Khethex and 3 Orion Free Traders on the freighter). Scenes already made can't be added twice; skipped tests can be added later, and her own scenes go between them as usual.
+- The Scene view's Adventure row: "Read aloud, p. N" and page buttons open her own Quickstart PDF at that page (viewer.js BOOKS.qs, 48 pages, offset 0; recognised by its page count or "quickstart" in the file name; left out of rules searches in ask.js). A test scene has Passed and Failed buttons (a second tap clears) and the count, "Tests passed: N of M tried (the book asks for 4 of 7)"; Act 3 shows the count too. Running fewer tests, the bar is her call (the notes say so).
+- No book text: the owner asked for direct quotes (the read-aloud passages too) and was told no. The notes are own words, checked with tools/overlap_check.py against the whole Quickstart text at 6 words (four phrases reworded). The read-aloud boxes stay in her PDF, a tap away.
+- tools/gm_test.py part adventure. No test was changed.
+
 ## 2026-12-03 Allies take their turns on the players' side (Claude Opus 5.5)
 - The owner's ruling. The Core Rulebook's ally rules (p. 347) cover only Momentum and Threat, and the turn order (p. 277) says nothing about allies; Modiphius's 2e blog "Example of Play: The Jem'Hadar" counts the NPC-crewed Odyssey's turns on the Federation side, using Momentum.
 - play.js sideOf uses crewSide, so an ally's turn alternates with the NPCs like a crew member's; the turn button is coloured as crew (roster.js). Round-start talent lines and Patience Before Aggression no longer count an ally as a foe.

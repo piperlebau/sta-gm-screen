@@ -892,7 +892,9 @@ function renderTabs() {
     const n = state.chars.filter(c => c.sceneId === x.id).length;
     return html`<button class="tab" data-i="${i}" title="${x.prep ? "Prepared: players see nothing of it until you start it" : "Switch to this scene"}">${sceneLabel(x, i)}${x.prep ? " (prepared)" : ""} <span class="sub">${n}${n === 1 ? " character" : " characters"}${x.prep ? "" : ", round " + x.round}</span></button>`;
   })}<button class="btn" id="addScene" title="A second scene running at the same time, such as an away team while others stay on the bridge">Add a scene alongside</button>
-    <button class="btn" id="prepScene" title="Set up a later scene: its name, traits, notes and NPCs. Players see nothing of it until you start it">Prepare a scene</button>
+    <button class="btn" id="prepScene" title="Set up a later scene: its name, traits, notes and NPCs. Players see nothing of it until you start it">Prepare a scene</button>${
+      ADVENTURES.length ? html`<button class="btn" id="advScenes" title="Prepared scenes from a published adventure you own: notes in our own words, its NPCs, and buttons that open your PDF at its pages">Prepare from an adventure</button>` : ""
+    }
     ${state.scenes.length > 1 ? html`<button class="btn" id="delScene" title="Remove this scene; its characters move to the first scene">Remove scene</button>` : ""}`;
 }
 function switchScene(i) {
@@ -906,6 +908,7 @@ function switchScene(i) {
 $("#sceneTabs").addEventListener("click", ev => {
   const t = ev.target.closest(".tab");
   if (t) return switchScene(+t.dataset.i);
+  if (ev.target.closest("#advScenes")) return advDlg();
   if (ev.target.closest("#addScene") || ev.target.closest("#prepScene")) {
     state.scenes.push(Object.assign(newScene(""), ev.target.closest("#prepScene") ? {prep: true} : {}));
     switchScene(state.scenes.length - 1);
@@ -947,6 +950,7 @@ function renderScene() {
     )
     .join("");
   $("#sceneNote").textContent = cur().note || "";
+  renderAdvRow();
   renderTurns();
 }
 $("#sceneName").addEventListener("input", ev => {

@@ -25,6 +25,10 @@ function normalize(s) {
     x.tracks = x.tracks || [];
     x.notes = x.notes || "";
     x.decisive = Math.max(0, parseInt(x.decisive, 10) || 0); // the round Decisive Leadership was used (play.js freeKeep)
+    // a scene made from a published adventure (adventures.js): which one, which of its scenes, and a test's result
+    if (x.adv && typeof x.adv === "object" && typeof x.adv.a === "string" && typeof x.adv.s === "string")
+      x.adv = {a: x.adv.a, s: x.adv.s, r: x.adv.r === "pass" || x.adv.r === "fail" ? x.adv.r : ""};
+    else delete x.adv;
   });
   s.notes = s.notes || "";
   s.log = Array.isArray(s.log) ? s.log.slice(-40) : [];

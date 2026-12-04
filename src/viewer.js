@@ -2,7 +2,9 @@
 const BOOKS = {
   core: {key: "core", title: "Core Rulebook", offset: 4, pages: 384},
   species: {key: "species", title: "Species Sourcebook", offset: 4, pages: 140},
-  c24: {key: "c24", title: "24th Century Campaign Guide", offset: 4, pages: 136}
+  c24: {key: "c24", title: "24th Century Campaign Guide", offset: 4, pages: 136},
+  // an adventure book: opened from a prepared scene's page buttons (adventures.js), left out of rules searches (ask.js)
+  qs: {key: "qs", title: "Quickstart Guide", offset: 0, pages: 48, adventure: true}
 };
 let BOOK = BOOKS.core;
 const pdfDocs = {};
@@ -318,7 +320,7 @@ async function bookListHtml() {
 async function setupDlg() {
   openDlg(
     "Set up your rulebooks",
-    html`<p>Choose your rulebook PDFs once and this screen can open pages, search the text, and answer questions from them. You can pick both files in one go.</p>
+    html`<p>Choose your rulebook PDFs once and this screen can open pages, search the text, and answer questions from them. You can pick them all in one go.</p>
       <div id="bkList"></div>
       <label class="btn pri" for="bkFiles" style="display:inline-flex;align-items:center;margin-top:12px;cursor:pointer;color:var(--bg)">Choose PDF files</label>
       <input id="bkFiles" type="file" accept="application/pdf,.pdf" multiple><label class="chk">
@@ -381,6 +383,8 @@ $("#dlgBody").addEventListener("change", async ev => {
             ? "species"
             : /24th|century|campaign/i.test(f.name)
               ? "c24"
+              : /quick ?start/i.test(f.name)
+                ? "qs"
               : /core|rulebook/i.test(f.name)
                 ? "core"
                 : null);

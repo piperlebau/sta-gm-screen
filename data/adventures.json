@@ -1,0 +1,85 @@
+[
+  {
+    "id": "celestial-algorithm",
+    "title": "The Celestial Algorithm",
+    "book": "qs",
+    "pages": "29 to 39",
+    "pass": 4,
+    "tests": 7,
+    "blurb": "The Quickstart Guide's adventure: a giant alien machine pulls the ship inside and tests the crew.",
+    "scenes": [
+      {
+        "id": "act1",
+        "name": "Act 1: Inside the machine",
+        "read": [30],
+        "pages": [30, 31],
+        "text": "Before play: Threat starts at 2 per player character (the Threat button's start-of-adventure option).\nDirective: explore the alien machine and learn its purpose and origin.\n\nThe ship has been dragged inside a giant alien construct and is held there. The commanding officer's player can read the captain's log aloud.\n\nScan the chamber: Reason + Science, Difficulty 1; the ship assists with Sensors + Science. A failure succeeds at cost: for example, the tractor strained the hull, and an engineer needs Control + Engineering, Difficulty 2, to fix it.\nThe scan shows: the walls stop sensors and comms past Close range; the way in has shut; an Orion freighter sits dark nearby; an artificial high-frequency signal keeps repeating.\nObtain Information (1 Momentum a question): the freighter has 4 life signs, no life support, and radiation leaking from its engines. The signal repeats on a cycle, isn't natural, and needs the universal translator (Test 1).\n\nShooting the walls does nothing, and the machine remembers it: Test 7 becomes Difficulty 3."
+      },
+      {
+        "id": "nexus",
+        "name": "Act 1: The Sapphire Nexus",
+        "pages": [31, 32, 33],
+        "npcs": [{"id": "qs-zara-khethex", "n": 1}, {"id": "qs-orion-free-trader", "n": 3}],
+        "text": "The freighter is Zara Khethex's. She calls herself a free trader; library records list suspected theft and smuggling, but she was only ever convicted of paperwork offences.\n\nBeam over: Control + Conn, Difficulty 2. On a failure, add the complication Radiation Spike: +1 Difficulty to nearly every task aboard.\nRadiation Spike can also be bought any time for 2 Threat. It makes people aboard sick (cure: an inoculation, Reason + Medicine, Difficulty 2) and blocks transporters and comms (fix: tune the sensors to see through it, Reason + Science, Difficulty 2).\n\nAboard: dark, no main power, stale air. Khethex is in the engine room. She has taken the last radiation medicine and pulled the warp casing apart hunting for the leak.\nThe leak: Insight + Engineering, Difficulty 2, to find it, then Control + Engineering, Difficulty 3, to seal it. One character leads each task and one can assist. Success saves the ship; it still needs towing to a starbase for repairs.\nIf either task fails, the ship can't be saved: radiation floods it and it begins to come apart. Khethex begs the crew to rescue her people and the veterinary medicine in the hold (it matters in Test 4). She'll need a new ship.\n\nHer story: she stole the medicine from a Ferengi's private zoo for a pod of sick gormaganders. The machine took her ship and the whole pod. Forcing her engines against its tractor beam caused the power failure and the leak.\nHer 3 crew (Orion Free Traders) can be helpful, hostile or knocked out: your choice. If the table wants a fight, use them here or later, during the tests.\nThe NPCs here start hidden: reveal them when the crew finds them."
+      },
+      {
+        "id": "t1",
+        "test": 1,
+        "name": "Test 1: Translate the signal",
+        "read": [35],
+        "pages": [35],
+        "text": "Lead: a communications officer, or anyone strong in science or engineering. Most crews try this first.\n\nRun the signal through the universal translator: Reason + Conn, Difficulty 1; the ship assists with Communications + Science.\nPass or fail, a message comes through (both versions are on the page): the crew is being tested, they should go deeper and try more tests, and the Celestial Algorithm will be in touch. If they failed, the message says they fell short.\nEither way they should understand that they are being tested and the only way on is further in."
+      },
+      {
+        "id": "t2",
+        "test": 2,
+        "name": "Test 2: Navigate the debris",
+        "pages": [35],
+        "text": "Lead: the helm officer.\n\nSensors show the inside of the machine is bigger than its outside.\nA chamber full of asteroids, dust and wreckage: Control + Conn, Difficulty 3; the ship assists with Engines + Conn.\nSuccess: through safely. Failure: lost in the debris until a beam of light shows the way out; the test counts as failed.\n\nThreat, 2, any time the ship is moving: a spatial distortion opens, +1 Difficulty to helm tasks. If the helm fails, the ship hits it: a breach to a random system, or the thrusters fail (Difficulty 2 to repair)."
+      },
+      {
+        "id": "t3",
+        "test": 3,
+        "name": "Test 3: The growing chamber",
+        "pages": [36],
+        "text": "Lead: a science officer.\n\nA huge round chamber is expanding. The exits pull away faster than full impulse and soon drop off sensors.\nUnderstand it: Insight + Science, Difficulty 1. The builders reshape space much as a warp field does.\nCancel it with an inverse warp bubble at exactly the right distortion: Reason + Science, Difficulty 3; the ship assists with Engines + Science. Success: the chamber shrinks back and the ship can leave.\nFailure: the warp engines shut down, and repairs take several hours before another try."
+      },
+      {
+        "id": "t4",
+        "test": 4,
+        "name": "Test 4: Sick gormaganders",
+        "pages": [36],
+        "text": "Lead: the medical officer.\n\nThe gormaganders the machine swept up are sluggish and pale.\nDiagnose them: Insight + Medicine, Difficulty 1. A virus upsets how they digest the alpha particles in the solar wind they feed on; in short, a stomach bug. The cure is antivirals.\nIf the crew saved the freighter's medicine, use it. If it was lost, make more: Reason + Medicine, Difficulty 2.\nThe players choose how to deliver it (EV suits, beaming the creatures into a cargo bay, the deflector dish...): Difficulty 2 or more, using Medicine.\nSuccess: they perk up. Failure: they will need long-term care, a hook for a later mission."
+      },
+      {
+        "id": "t5",
+        "test": 5,
+        "name": "Test 5: The dwarf planet",
+        "pages": [36, 37],
+        "text": "Lead: security or tactical.\n\nThe way narrows, and a tractor beam holds a dwarf planet across it.\nBlast it: Control + Security, Difficulty 2; the ship assists with Weapons + Security. A failure, or a complication: debris hits the shields, a Structure breach.\nOr switch off the beam at its emitter, which can't be reached remotely. In an EV suit, Fitness + Engineering, Difficulty 1, to get there (a failure drifts off course: try again or get help). Then make the emitter shove the planet clear by overloading it: Control + Engineering, Difficulty 3. On a failure the planet is flung at the ship: the helm dodges with Daring + Conn, Difficulty 2, or the ship takes a Structure breach.\n\nAny damage to the ship in this test makes it a failure."
+      },
+      {
+        "id": "t6",
+        "test": 6,
+        "name": "Test 6: Indoor ion storm",
+        "pages": [37],
+        "text": "Lead: an engineer.\n\nEmitters cover the walls and pour ions onto the ship. Shooting them is useless: each one is replaced at once. A few minutes of this would knock out almost every system.\nIsolate the storm's signature: Reason + Engineering, Difficulty 1; the ship assists with Sensors + Science.\nRetune the shields to filter the ions: Control + Engineering, Difficulty 3; the ship assists with Engines + Engineering.\nIf either fails: an ion burst, an Engines breach. If both succeed, the ship passes through unharmed."
+      },
+      {
+        "id": "t7",
+        "test": 7,
+        "name": "Test 7: What is your purpose?",
+        "read": [37],
+        "pages": [37],
+        "text": "Lead: the commanding officer. Use it when you want to wrap up the exploring.\n\nThe machine sends a single question: what is their purpose?\nPlay out the answer. If it speaks of Starfleet's mission (exploring, meeting new life, seeking peace and understanding), the officer in command rolls Presence + Command, Difficulty 2. Make it Difficulty 3 if the crew acted violently or aggressively, such as shooting the walls.\nSuccess: the Algorithm is satisfied they mean well. Failure: it isn't convinced."
+      },
+      {
+        "id": "act3",
+        "name": "Act 3: The Celestial Algorithm",
+        "read": [38],
+        "pages": [38, 39],
+        "text": "The book asks for 4 passed tests out of 7, and no violence. If you ran fewer tests, set the bar yourself.\nNot enough: a tractor beam throws the ship out, with the freighter and the gormaganders, and the machine leaves through a wormhole for good.\nEnough: a wormhole opens and carries the ship to another galaxy. Scans: the star at the centre is artificial, there are no natural stars or planets anywhere, and the intelligence in the double helix built that star and runs the machines from it.\n\nIt hails them using the high-frequency code from Act 1. Its talking points are on page 38. In short: welcome, you are enlightened and we need help; organic life never arose in its reality; it is the product of eons of computation and sends machines across the multiverse to study it; it explores, as they do.\nIts problem: code it never wrote has appeared in its systems. It can't delete it, so it has locked it away. Can the crew diagnose it and remove it?\nAnalyse the code: Insight + Engineering or Science, Difficulty 3; the ship assists with Computers + Science.\nSuccess: the code is alive, a new mind grown from the Algorithm's own code, in effect its child. Told this, the Algorithm frees it, wants relations with the Federation, and may open wormholes into Federation space in future.\nFailure: it finds Starfleet interesting but not ready. Its questions stay open, and it sends the ship and the freighter home.\n\nHooks for later (page 39): a second-contact mission; a visit from the offspring, friendly or not; Khethex as a recurring character."
+      }
+    ]
+  }
+]

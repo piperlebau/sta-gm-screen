@@ -69,6 +69,7 @@ Package: copy `local/{server.js,start.bat,README.txt,config.json,public}` into `
 | `src/roller.js` | GM dice roller, scene traits in Difficulty, ship damage as traits (breaches) or a block (destroyed, critical) |
 | `src/talentfx.js` | GM and phone: talent reminders in the roll dialog (TALENT_FX, own words, checked against Core pp. 149-165) and their maths |
 | `src/attack.js` | Attack flow (uses the roller, then hitDlg); the target's position (atkStance) |
+| `src/adventures.js`, `data/adventures.json` | GM: "Prepare from an adventure" (beside Prepare a scene). Makes prepared scenes from a published adventure the owner has (so far the Quickstart's "The Celestial Algorithm"): own-words notes in sc.notes, its NPCs hidden, sc.adv = {a, s, r}. The Scene view's Adventure row opens her own PDF at the scene's pages (viewer.js BOOKS.qs, kept out of rules searches) and records a test as passed or failed, with the running count. The notes are checked with tools/overlap_check.py against the book's text (N = 6), so no book text: the read-aloud passages stay in her PDF |
 | `src/npcrules.js` | GM: batch 6 NPC rules. Menacing as an NPC enters the active scene (npcArrivals, called by save(); c.met), NPC values (npcValueDlg), Fast Recovery (fastRecDlg). The rules are in rules.js (npcRules, npcSpend, fastRecover, socialSeverity, resistStress); the hit dialog's part is roster.js hitGate and applyHit; allies are roster.js crewSide (c.ally) |
 | `src/positions.js` | GM: positions in a fight (Position dialog, chips, Guard roll, Aim note), Rest, Recover Stress after a roll (GM and from a phone: playerRecover). Rules in rules.js (stanceOf, attackStance, aimReroll, guardEnds, repTask, RECOVER, REST, EXTRA_MAJOR, directCost) |
 | `src/viewer.js` | PDF viewer (user's own file, IndexedDB), text index, book setup |
@@ -212,7 +213,7 @@ In line with the books (the owner's rule):
     - The Ushaan (p. 151) when defending: DONE 2026-12-02, only the ticked dice are re-rolled (attack.js).
     - Already done 2026-11-27 (an older CHANGELOG note still lists them as missing): Warrior's Spirit and The Ushaan when defending, talents that help someone else, Hands-On Pilot's drawback for other pilots.
 
-Not decided: the owner's call (see the line under Rulings): auto-detecting talents (partly there), adventure text (own notes only), gear inventories, ship positions on a map.
+Not decided: the owner's call (see the line under Rulings): auto-detecting talents (partly there), gear inventories, ship positions on a map. (Adventure text: BUILT 2026-12-03 as own-words notes and page buttons, adventures.js; the owner asked for direct quotes and was told no, as book text.)
 
 Not features, but needed before calling it done:
 9. **Fix whatever the first real session turns up.** Ask the owner after it (Sunday 2026-12-06, evening).
@@ -260,7 +261,7 @@ Read the whole section, its boxes and sidebars, and the pages it points to: neve
 
 Done (see CHANGELOG): the social conflict and starship step-by-step sheets; station actions, breach patches and repairs; the five ship-combat Conn talents; other player characters' talents on the phone; department-only Crew Support; the pinned sheet (board B); the Starting a mission and Determination sheets; scenes prepared ahead.
 
-Not built, and not decided: auto-detecting talents, adventure text (own notes only: no book text), gear inventories, ship positions on a map. A chat set these aside on 2026-11-26 (commit 26cbad8); the owner never decided them. Ask her before treating any as out of scope.
+Not built, and not decided: auto-detecting talents, gear inventories, ship positions on a map. A chat set these aside on 2026-11-26 (commit 26cbad8); the owner never decided them. Ask her before treating any as out of scope.
 
 ## Running two test suites at once
 phone_test.py, gm_test.py, builder_test.py, privacy_test.py and design_test.py start the table server on fixed ports (8821, 8811, 8831, 8841-8849, 8851, 8861). run.py runs suites one at a time because they share local/campaign.json. Set PORT_OFFSET (for example PORT_OFFSET=100) to move them, so two copies of the repo can be tested at the same time.

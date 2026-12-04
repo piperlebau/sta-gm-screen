@@ -1797,11 +1797,43 @@ async def leftovers(b):
     await pg.click('[data-rs="stress"]'); check("resisting marks the Stress", await pg.evaluate("charById('pc1').stress") == 7)
     check("no page errors (leftovers)", not errs, errs[:3])
 
+async def adventure(b):
+    """Prepared scenes from a published adventure (adventures.js, data/adventures.json): own-words notes, NPCs (hidden),
+    buttons for the GM's own Quickstart PDF, and a test's result with the running count."""
+    pg, errs = await fresh(b, 1280, 670)
+    check("the Quickstart is a known book (48 pages, printed page = PDF page)", await pg.evaluate("BOOKS.qs.pages === 48 && BOOKS.qs.offset === 0"))
+    n0 = await pg.evaluate("state.scenes.length")
+    await pg.click("#advScenes")
+    check("the adventure lists its 10 scenes, Act 1 ticked", await pg.locator("#advList input[data-adv]").count() == 10 and await pg.evaluate("[...document.querySelectorAll('#advList input:checked')].map(x => x.dataset.adv).join()") == "act1,nexus")
+    for sid in ("t1", "t2", "t5", "t6", "t7", "act3"): await pg.check(f'#advList input[data-adv="{sid}"]')
+    await pg.click("#dlgOk"); await settle(200)
+    got = await pg.evaluate("state.scenes.filter(x => x.adv).map(x => x.adv.s + (x.prep ? '' : '!')).join()")
+    check("8 prepared scenes, the skipped tests left out", got == "act1,nexus,t1,t2,t5,t6,t7,act3" and await pg.evaluate("state.scenes.length") == n0 + 8, got)
+    check("the first one is open, with its notes", await pg.evaluate("cur().adv.s") == "act1" and "Reason + Science, Difficulty 1" in await pg.evaluate("cur().notes"))
+    npcs = await pg.evaluate("(() => { const sc = state.scenes.find(x => x.adv && x.adv.s === 'nexus'); return state.chars.filter(c => c.sceneId === sc.id).map(c => c.name + (c.hidden ? '' : '!')).join(); })()")
+    check("the freighter scene has Khethex and 3 free traders, hidden", npcs == "Zara Khethex,Orion Free Trader 1,Orion Free Trader 2,Orion Free Trader 3", npcs)
+    check("the scene row offers the read-aloud page", await pg.is_visible("#advRow") and "Read aloud, p. 30" in await pg.inner_text("#advRow"))
+    await pg.click('#advRow [data-advp="30"].pri'); await settle(300)
+    check("its button opens the Quickstart viewer", await pg.evaluate("$('#pdfPane').classList.contains('open') && BOOK.key === 'qs'") and "Quickstart" in await pg.inner_text("#pdfTitle"))
+    await pg.evaluate("$('#pdfPane').classList.remove('open')")
+    await pg.click("#advScenes")
+    check("asking again: the prepared ones can't be added twice, the rest wait unticked", await pg.locator("#advList input[data-adv]:disabled").count() == 8 and await pg.locator("#advList input[data-adv]:not(:disabled):not(:checked)").count() == 2)
+    await pg.click("#dlgCancel")
+    await pg.evaluate("switchScene(state.scenes.findIndex(x => x.adv && x.adv.s === 't1'))")
+    await pg.click('#advRow [data-advr="pass"]')
+    check("a test marked passed counts", await pg.evaluate("cur().adv.r") == "pass" and "Tests passed: 1 of 1 tried" in await pg.inner_text("#advRow"))
+    await pg.evaluate("switchScene(state.scenes.findIndex(x => x.adv && x.adv.s === 't2'))"); await pg.click('#advRow [data-advr="fail"]')
+    check("a failed test is tried, not passed", "Tests passed: 1 of 2 tried" in await pg.inner_text("#advRow"))
+    await pg.click('#advRow [data-advr="fail"]'); check("a second tap clears the result", await pg.evaluate("cur().adv.r") == "")
+    check("a saved adventure scene survives loading", await pg.evaluate("(() => { const s = JSON.parse(JSON.stringify(state)); normalize(s); return s.scenes.find(x => x.adv && x.adv.s === 't1').adv.r; })()") == "pass")
+    await pg.evaluate("switchScene(0)"); check("an ordinary scene has no adventure row", await pg.is_hidden("#advRow"))
+    check("no page errors (adventure)", not errs, errs[:3])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
