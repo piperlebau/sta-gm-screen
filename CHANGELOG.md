@@ -3,14 +3,20 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-03 Opposed tasks: on a player's phone, the resister's dice and complication range (Claude Opus 5.5)
+- The three "not done" items from the entry below; the owner asked for all three.
+- On a phone: Call for a roll has the same "Someone resists" part as the roller (push.js callRoll sets dlg.oppAt, so opposed.js writes cDiff instead of rDiff). The call carries res {name, side, set}; the server veils a hidden resister's name like any push (rule 2, tested). The phone says who resists and, on a failure, that they gain 1 Momentum per success short. Its result sends ok, total and Difficulty; the GM side (boot.js, opposed.js oppPhoneResult) puts a failure into Incoming as "X won the opposed task" with Add to Threat (or Save to the Momentum pool) and Drop it. A later result for the same call, such as a re-roll, replaces it. New state field state.oppWins (normalize).
+- The resister's dice: the players' side can now untick "They pay with Momentum first, then add Threat", as in the attack dialog.
+- The resister's complication range: a stepper, 1 to 5 (each lie in a Deception widens it, p. 281).
+- Tests: tools/phone_test.py part opposed (new; port 8853) and more checks in gm_test.py part opposed. No existing test changed.
+
 ## 2026-12-03 Opposed tasks in the GM roller (Claude Opus 5.5)
 - From the review's list (HANDOFF "What's left": general opposed tasks); the owner picked it as the most useful build, 2026-12-03.
 - Read in full first: Core pp. 256 to 258 (Opposed Tasks, External Factors), then every "opposed" in the book (pp. 90, 150, 154, 280 to 282, 287, 290, 302, 305, 306, 308, 313, 342, 352) and adversary Momentum (p. 325).
 - The roller has "Someone resists: an opposed task" (src/opposed.js). Pick who resists (the other side first, or someone not in the roster), their attribute, department, focus and dice they buy, and factors against them (1 less each, not below 0) or in their favour (1 more each, the Chapel example, p. 258). Roll for them or type their successes: that sets the Difficulty, and the roller's own factors (scene traits, Fatigued, Reach, a second major action) add on top, as p. 258 says. Hidden for attacks, which have their own.
 - After the roll, a failure means the resister won, with 1 Momentum per success short (p. 256): an NPC's goes to Threat (p. 325), the players' side's to the Momentum pool (up to 6). Their complications are named for the GM to handle.
 - A Fatigued resister sets 1 less, or none with the shut-down attribute (defendSuccesses, as for attacks); Extraordinary Attribute X adds its successes. No Pain, No Gain is no longer offered on any opposed task, attacks included (p. 150; talCtx opp).
-- Approximations: a players'-side resister who buys dice pays Momentum first, then Threat (no choice, unlike the attack dialog); their complications count 20s only.
-- Not done: a roll on a player's phone. The GM can roll the resister here for the Difficulty and then Call for a roll, but the resister's Momentum is then counted by hand.
+- Approximations and a gap (all three closed the same day, see the entry above): a players'-side resister paid Momentum first with no choice; their complications counted 20s only; a roll on a player's phone wasn't covered.
 - Rules: rules.js oppSet, checked in tools/rules_test.js. Tests: tools/gm_test.py part opposed (new). No existing test changed.
 
 ## 2026-12-03 A Prepared menu from three prepared scenes (Claude Opus 5.5)
