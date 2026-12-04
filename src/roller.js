@@ -41,7 +41,7 @@ function openRoll(c) {
       <span>${field("rDeptV", "Department rating", 2, 0, 5)}</span></div>
       ${chk("rFocus", "A focus applies (dice at or under the department rating count double)", false)}
       <p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p><div id="rRepW" hidden>${chk("rRep", "Reputation instead of a department", false)}<p class="hint" id="rRepH"></p></div><div class="two"><span>${numStep("rDiff", "Difficulty", 1, 0, 9)}</span>
-      <span>${numStep("rBuy", "Extra dice bought", 0, 0, 3)}</span></div><p class="hint" id="rGroup" hidden></p>${
+      <span>${numStep("rBuy", "Extra dice bought", 0, 0, 3)}</span></div><p class="hint" id="rGroup" hidden></p>${oppHtml()}${
         cur().traits.length
           ? html`<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number.</p>${cur().traits.map(
               (t, i) =>
@@ -252,6 +252,7 @@ function talCtx(side, base, buy, buyT, buyM) {
     shipAtk: !!F,
     aimed: !!(F && F.sys),
     atk: A ? (A.melee ? "melee" : "ranged") : "",
+    opp: !!((A && A.opposed) || (F && F.opp) || oppOn()), // an opposed task (No Pain, No Gain doesn't work on one, p. 150)
     deadly: !!(A && A.deadly),
     po: $("#rPO").checked && !$("#rPO").disabled,
     asAttr: as ? $("#rAsA").value : "",
@@ -352,6 +353,7 @@ function rollSetup() {
     auto: tm.auto + extraOf(who, $("#rAttr").value),
     ex: extraOf(who, $("#rAttr").value),
     assistOne: tm.assistOne,
+    opp: oppInfo(), // someone resists (opposed.js)
     tm,
     rows
   };
@@ -364,6 +366,7 @@ function rollInput(ev) {
     $("#rAD").value = 0;
   }
   if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept", "rAsst", "rAsA", "rAsD", "rDir", "rRep"].includes(id)) rollFill();
+  oppInput(id); // an opposed task: the resister's successes set the Difficulty (opposed.js)
   const s = rollSetup(),
     c = rollWho(),
     need = c && !isShip(c) && (!$("#rAttr").value || (!$("#rDept").value && !repOn())),
@@ -618,6 +621,7 @@ function rollShow() {
   if (!s.manual && !(roll.ship && roll.ship.done)) h += '<button type="button" class="btn" data-r="reroll">Re-roll selected dice</button>';
   h += html`<button type="button" class="btn" data-r="spends">Momentum spends</button></div><p class="sub" id="rNote">
     ${s.manual ? "" : "Tap dice to select them for a re-roll (Determination, talents, or Aim)."}</p>`;
+  if (s.opp) h = h.replace('<div class="trkBtns">', html`${oppBox(ok, total)}<div class="trkBtns">`);
   if (roll.attack) {
     const box = attackBox(ok, mom, oppGain(s.diff, total));
     h = h.replace('<div class="trkBtns">', html`${raw(box)}<div class="trkBtns">`);

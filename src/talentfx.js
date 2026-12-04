@@ -25,7 +25,7 @@ const TALENT_FX = [
   {n: "Constantly Watching", re: 1, w: () => "Locating a hidden enemy or danger", s: "Re-roll one d20."},
   {n: "Extra Effort", s: "1 Difficulty lower (not below 0). Afterwards, take Stress equal to the original Difficulty.", fx: {diff: -1, floor: 0, stress: 1}},
   {n: "Indefatigable", w: () => "Retrying a task that failed earlier this scene", s: "1 Difficulty lower on the retry, and on each later retry.", fx: {diff: -1, floor: 0}},
-  {n: "No Pain, No Gain", t: c => c.attr === "daring" && c.crew, s: "If it fails and isn't an opposed task, you may Succeed at Cost.", res: "fail"},
+  {n: "No Pain, No Gain", t: c => c.attr === "daring" && c.crew && !c.opp, s: "If it fails and isn't an opposed task, you may Succeed at Cost.", res: "fail"},
   {n: "Self-Reliant", t: c => !c.buy, s: "On a success with no bought dice: bonus Momentum equal to the Difficulty, to spend now.", fx: {bonus: "diff"}, on: 1},
   {n: "Technical Expertise", re: 1, t: c => c.shipSys === "computers" || c.shipSys === "sensors", s: "The ship's Computers or Sensors assist: re-roll one of your d20s or the ship's die."},
   // species (pp. 151 to 154) and augments (p. 155)

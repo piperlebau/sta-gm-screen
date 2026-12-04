@@ -1855,11 +1855,50 @@ async def adventure(b):
     check("the result is kept and the prepared scene starts with the crew", got == "pass,t5,false,true", got)
     check("no page errors (adventure)", not errs, errs[:3])
 
+async def opposed(b):
+    """Opposed tasks in the GM roller (Core pp. 256 to 258): the resister rolls first, their successes set the Difficulty, a loss gives them Momentum."""
+    pg, errs = await fresh(b)
+    await pg.evaluate(PC); await pg.evaluate(NPC, ["Klingon Warrior", "npc1"])
+    await pg.evaluate("() => { state.threat = 5; state.momentum = 0; save(); pools(); }")
+    await pg.click('#roster .card[data-id="pc1"] [data-c="roll"]')
+    await pg.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pg.click('[data-pickfor="rDept"] [data-pk="security"]')
+    check("opposed: folded away until ticked", await pg.is_visible("#rOpp") and not await pg.is_visible("#rOW"))
+    await pg.check("#rOpp")
+    check("opposed: the other side is offered first", await pg.input_value("#rOW") == "npc1")
+    await pg.select_option("#rOA", "insight"); await pg.select_option("#rOD", "security")
+    tn = await pg.evaluate("(() => { const c = charById('npc1'); return c.attributes.insight + c.departments.security; })()")
+    check("opposed: their target number comes from the roster", await pg.input_value("#rOT") == str(tn), [await pg.input_value("#rOT"), tn])
+    await pg.fill("#rOS", "2"); await pg.dispatch_event("#rOS", "input")
+    check("opposed: typed successes set the Difficulty", await pg.input_value("#rDiff") == "2")
+    await pg.click('[data-nudge="1"][data-for="rOM"]')
+    check("opposed: a factor against them takes 1 off", await pg.input_value("#rDiff") == "1")
+    await pg.click('[data-nudge="1"][data-for="rOP"]')
+    check("opposed: one in their favour adds 1 back", await pg.input_value("#rDiff") == "2")
+    await pg.click('[data-nudge="-1"][data-for="rOM"]'); await pg.click('[data-nudge="-1"][data-for="rOP"]')
+    logs = await pg.evaluate("state.log.length")
+    await pg.evaluate("() => { window._grv = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => { a[0] = 0; return a; }; }")
+    await pg.click('[data-op="roll"]')
+    await pg.evaluate("() => { crypto.getRandomValues = window._grv; }")
+    check("opposed: rolling for them sets the Difficulty (two 1s, no focus: 4)", await pg.input_value("#rOS") == "4" and await pg.input_value("#rDiff") == "4", await pg.inner_text("#rOR"))
+    check("opposed: their roll is logged", await pg.evaluate("state.log.length") == logs + 1)
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "19 19"); await pg.dispatch_event("#rDice", "input")
+    await pg.click("#rGo"); await until(pg, "!!document.querySelector('[data-op=\"win\"]')")
+    box = await pg.inner_text("#rResult")
+    check("opposed: a failed roll means they won, 1 Momentum per success short", "Klingon Warrior won the opposed task" in box and "gains 4 Momentum" in box, box[:200])
+    await pg.click('[data-op="win"]')
+    check("opposed: an NPC's Momentum goes into Threat", await pg.evaluate("state.threat") == 9, await pg.evaluate("state.threat"))
+    check("opposed: No Pain, No Gain isn't offered on an opposed task (p. 150)",
+          await pg.evaluate("(() => { const e = TALENT_FX.find(x => x.n === 'No Pain, No Gain'); return e.t({attr: 'daring', crew: true}) && !e.t({attr: 'daring', crew: true, opp: true}); })()"))
+    await pg.click("#dlgCancel")
+    await pg.click('#roster .card[data-id="pc1"] [data-c="attack"]'); await pg.click('[data-k="go"]')
+    check("opposed: hidden for attacks, which have their own", not await pg.is_visible("#rOpp"))
+    check("no page errors (opposed)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
