@@ -73,7 +73,7 @@ function openRoll(c) {
       ${chk("rAF2", "The second assist has a focus", true)}</details><label for="rMode">Dice</label><select id="rMode">
       <option value="digital"${realDice() ? "" : " selected"}>Roll for me</option><option value="manual"${realDice() ? " selected" : ""}>I will type in what was rolled</option></select>
       <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
-      <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}${field("rADie2", "Second assist die, if any", 0, 0, 20)}</div>
+      <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}${field("rADie2", "Second assist die, if any", 0, 0, 20)}<div id="rSuiteW" hidden>${field("rADie3", "Ship's second die (Advanced Sensor Suites)", 0, 0, 20)}</div></div>
       </div>
       <div id="rResult" aria-live="polite"></div><div class="rBar"><div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b>
       <div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div></div><div class="trkBtns">
@@ -154,6 +154,7 @@ function rollFill() {
   // breaches on the assisting system are traits (Core p. 310): shown like a scene trait, set to harder to start with
   const sys = sh ? $("#rSys").value : "",
     key = sh ? sh.id + ":" + sys : "";
+  if ($("#rSuiteW")) $("#rSuiteW").hidden = !sensorSuites(sh, sys);
   if ($("#rBreach") && roll.brKey !== key) {
     roll.brKey = key;
     const d = sysDamage(sh, sys);
@@ -347,6 +348,8 @@ function rollSetup() {
     as2: !!roll.as2, // the character assisting has the second die (Voice of Authority makes that one a 1)
     // Reroute Power to the system the ship assists with (Core p. 185): its die counts as a 1, complications count double
     reroute: !!($("#rShip") && rerouteOn(charById($("#rShip").value), $("#rSys").value)),
+    // Advanced Sensor Suites (Core p. 219): the ship rolls a second die when its Sensors assist
+    suite: !!($("#rShip") && sensorSuites(charById($("#rShip").value), $("#rSys").value)),
     manual: $("#rMode").value === "manual",
     po: $("#rPO").checked && !$("#rPO").disabled,
     one: tm.one,
@@ -464,6 +467,7 @@ function rollInput(ev) {
       (s.xa ? " That includes 1 for the second assistant: only the first is free (Core p. 255)." : "") +
       (s.xm.cost ? " That includes " + s.xm.cost + " for " + (s.xm.dir ? "Direct." : "the second major action.") : "");
   if (s.reroute && !roll.applied) t += " Reserve Power is rerouted to " + cap($("#rSys").value) + ": the ship's die counts as a 1, and each complication counts as two.";
+  if (s.suite && s.at && !roll.applied) t += " Advanced Sensor Suites: the ship rolls two dice" + (s.reroute ? ", and only one of them counts as a 1." : ".");
   // in a fight, assisting takes the assistant's turn (Core p. 291)
   const asw = $("#rAsst") && charById($("#rAsst").value);
   if (asw && !isShip(asw))
@@ -548,7 +552,7 @@ function rollShow() {
       at: s.at,
       ad: s.sad ?? s.ad,
       af: s.af,
-      more: roll.assist2 ? [{v: roll.assist2, at: s.at2, ad: s.ad2, af: s.af2}] : [],
+      more: (roll.assist3 ? [{v: roll.assist3, at: s.at, ad: s.sad ?? s.ad, af: s.af}] : []).concat(roll.assist2 ? [{v: roll.assist2, at: s.at2, ad: s.ad2, af: s.af2}] : []),
       diff: s.diff,
       range: s.range,
       auto: s.auto || 0
@@ -570,7 +574,7 @@ function rollShow() {
       name +
       " rolled " +
       roll.dice.join(", ") +
-      (roll.assist ? " with " + ((!s.as2 && $("#rAsst") && (charById($("#rAsst").value) || {}).name) || ($("#rShip") && (charById($("#rShip").value) || {}).name) || "assist") + " " + roll.assist : "") +
+      (roll.assist ? " with " + ((!s.as2 && $("#rAsst") && (charById($("#rAsst").value) || {}).name) || ($("#rShip") && (charById($("#rShip").value) || {}).name) || "assist") + " " + roll.assist + (roll.assist3 ? " and " + roll.assist3 : "") : "") +
       (roll.assist2 ? (roll.assist ? " and " : " with ") + ((s.as2 && $("#rAsst") && (charById($("#rAsst").value) || {}).name) || "a second assist") + " " + roll.assist2 : "") +
       (s.side === "crew" ? " (" + aname + "target " + s.target + ")" : "") +
       ": " +
@@ -590,7 +594,7 @@ function rollShow() {
     html`<button type="button" class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${comp(v) ? " comp" : ""}${roll.picked.includes(i) ? " pick" : ""}" data-r="pick" data-i="${i}"${isA ? " disabled" : ""} aria-label="${isA ? "Assist die " : "Die "}${raw(v)}, ${raw(sc)}${sc === 1 ? " success" : " successes"}${comp(v) ? ", complication" : ""}">
       ${raw(v)}</button>`;
   let h = html`<div class="dice">
-    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.sdept ?? s.dept, s.focus), false))}${roll.assist ? html`<span class="sub">assist</span>${die(roll.assist, -1, scoreDie(roll.assist, s.at, s.sad ?? s.ad, s.af), true)}` : ""}${roll.assist2 ? html`<span class="sub">assist</span>${die(roll.assist2, -1, scoreDie(roll.assist2, s.at2, s.ad2, s.af2), true)}` : ""}</div>`;
+    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.sdept ?? s.dept, s.focus), false))}${roll.assist ? html`<span class="sub">assist</span>${die(roll.assist, -1, scoreDie(roll.assist, s.at, s.sad ?? s.ad, s.af), true)}${roll.assist3 ? die(roll.assist3, -1, scoreDie(roll.assist3, s.at, s.sad ?? s.ad, s.af), true) : ""}` : ""}${roll.assist2 ? html`<span class="sub">assist</span>${die(roll.assist2, -1, scoreDie(roll.assist2, s.at2, s.ad2, s.af2), true)}` : ""}</div>`;
   h += html`<p class="out">
     ${total}${total === 1 ? " success" : " successes"} against Difficulty ${s.diff}: ${ok ? raw("success" + (mom ? ", with " + mom + " Momentum to spend or save." : ", with no Momentum.")) : "failure, " + (s.diff - total) + " short."}</p>`;
   if ((roll.assist || roll.assist2) && lead === 0 && aS)
@@ -657,6 +661,7 @@ onDlg("r", b => {
       dice: [],
       assist: null,
       assist2: null,
+      assist3: null,
       as2: roll.as2,
       picked: [],
       tal: roll.tal,
@@ -673,7 +678,8 @@ onDlg("r", b => {
     const s = rollSetup();
     let dice,
       assist = null,
-      assist2 = null;
+      assist2 = null,
+      assist3 = null; // Advanced Sensor Suites: the ship's second die
     if (s.manual) {
       dice = ($("#rDice").value.match(/\d+/g) || [])
         .map(Number)
@@ -689,6 +695,8 @@ onDlg("r", b => {
       if (s.at2 && av2 >= 1 && av2 <= 20) assist2 = av2;
       if (s.at && ((s.assistOne && !s.as2) || s.reroute)) assist = 1;
       if (s.at2 && s.assistOne && s.as2) assist2 = 1;
+      const av3 = num("rADie3", 0);
+      if (s.at && s.suite && av3 >= 1 && av3 <= 20) assist3 = av3;
     } else {
       const dT = roll.attack && roll.attack.deadly && s.side === "gm" ? 1 : 0; // an NPC's Deadly attack costs 1 Threat (Core p. 290)
       if (!roll.applied && s.spendT + shipRollCost().spend + dT > state.threat) {
@@ -701,6 +709,7 @@ onDlg("r", b => {
       if (s.one) dice[s.po && dice.length > 1 ? 1 : 0] = 1; // Meticulous: one die counts as a 1
       if (s.at) assist = (s.assistOne && !s.as2) || s.reroute ? 1 : d20(); // Voice of Authority, or Reroute Power: the die counts as a 1
       if (s.at2) assist2 = s.assistOne && s.as2 ? 1 : d20();
+      if (s.at && s.suite) assist3 = d20(); // the second ship die is rolled even with rerouted power (p. 219)
     }
     if (!roll.applied) {
       const sx = shipRollCost();
@@ -750,6 +759,7 @@ onDlg("r", b => {
     roll.dice = dice;
     roll.assist = assist;
     roll.assist2 = assist2;
+    roll.assist3 = assist3;
     roll.picked = [];
     roll.logId = uid(); // before rollShow, so a ship hit's log line replaces this one instead of repeating it
     rollShow();

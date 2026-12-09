@@ -531,6 +531,11 @@ function stExpire(c, sceneId) {
 }
 const hasTalent = (c, name) =>
   list(c && c.special).some(s => talentKey(s.name) === talentKey(name)) || new RegExp("\\b" + name + "\\b", "i").test((c && c.notes) || "");
+// Advanced Sensor Suites (Core p. 219): when the ship's Sensors assist a task, the ship rolls two dice instead of one.
+// With Reserve Power rerouted to Sensors, one of the two counts as a 1 and the other is rolled. Not while Sensors has a
+// breach. Ruling (2026-12-08, raised with the owner): a patched breach doesn't stop it, since Damage Control (p. 303)
+// ends a patched breach's penalties and effects.
+const sensorSuites = (sh, sys) => !!sh && sys === "sensors" && hasTalent(sh, "Advanced Sensor Suites") && !sysDamage(sh, sys).n;
 
 // ---- ship talent requirements (Core pp. 218 to 225): a year ("2368 or later", "24th century or later", "2371 to 2380"),
 // a rating ("Medicine 3+", "Computers 10+") or "A ship department at 5". Anything else (Cloaking Device: a Klingon or

@@ -571,7 +571,7 @@ function openRoll(call, atk) {
     html`<label class="chk"><input id="${id}" type="checkbox"${on ? " checked" : ""}${dis ? " disabled" : ""}> ${raw(label)}</label>`;
   const as = call && call.assist,
     as2 = call && call.assist2,
-    asT = (as ? " " + as.name + " assists with one die against " + as.at + "." + (as.reroute ? " Its power is rerouted: that die counts as a 1, and each complication counts as two." : "") : "") + (as2 ? " " + as2.name + " assists too, against " + as2.at + "." : "");
+    asT = (as ? " " + as.name + " assists with " + (as.suite ? "two dice (Advanced Sensor Suites)" : "one die") + " against " + as.at + "." + (as.reroute ? " Its power is rerouted: " + (as.suite ? "one of them" : "that die") + " counts as a 1, and each complication counts as two." : "") : "") + (as2 ? " " + as2.name + " assists too, against " + as2.at + "." : "");
   const head = atk
     ? html`<p class="out">
       ${call.what}. ${cap(call.attr)} + Security, Difficulty ${call.diff}.${atk.deadly ? " Choosing Deadly adds 1 Threat." : ""}</p>`
@@ -609,6 +609,7 @@ function openRoll(call, atk) {
       <option value="manual">I will type in what I rolled</option></select></div><div id="rResult" aria-live="polite"></div><div class="rBar"><div id="rManual" hidden>
       <label for="rDice">Dice you rolled, with spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">
       ${as ? html`<label for="rADie">${as.name}'s assist die</label><input id="rADie" type="number" inputmode="numeric" min="1" max="20">` : ""}
+      ${as && as.suite ? html`<label for="rADie3">${as.name}'s second die</label><input id="rADie3" type="number" inputmode="numeric" min="1" max="20">` : ""}
       ${as2 ? html`<label for="rADie2">${as2.name}'s assist die</label><input id="rADie2" type="number" inputmode="numeric" min="1" max="20">` : ""}
       </div><div class="rReadBox"><p id="rChip" class="rChip"></p><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div><div class="trkBtns">
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
@@ -825,7 +826,10 @@ function tally() {
     at: as ? as.at : 0,
     ad: as ? as.ad * (s.tm && s.tm.shipCrit ? 2 : 1) : 0, // Hands-On Pilot: the ship's die scores 2 at up to double
     af: true,
-    more: roll.assist2 && roll.call && roll.call.assist2 ? [{v: roll.assist2, at: roll.call.assist2.at, ad: roll.call.assist2.ad, af: roll.call.assist2.af !== false}] : [],
+    // Advanced Sensor Suites (Core p. 219): the ship's second die scores like its first
+    more: (roll.assist3 && as ? [{v: roll.assist3, at: as.at, ad: as.ad * (s.tm && s.tm.shipCrit ? 2 : 1), af: true}] : []).concat(
+      roll.assist2 && roll.call && roll.call.assist2 ? [{v: roll.assist2, at: roll.call.assist2.at, ad: roll.call.assist2.ad, af: roll.call.assist2.af !== false}] : []
+    ),
     diff: s.diff,
     range: s.range,
     auto: s.auto || 0
@@ -864,7 +868,7 @@ function showResult() {
       : html`<span class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${t.comp(v) ? " comp" : ""}${raw(cls || "")}" style="display:inline-flex;align-items:center;justify-content:center">
         ${raw(v)}</span>`;
   let h = html`<div class="dice">
-    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.sdept ?? s.dept, s.focus)))}${roll.assist ? html` <span class="sub">${as.name}</span> ${die(roll.assist, -1, scoreDie(roll.assist, as.at, as.ad * (s.tm && s.tm.shipCrit ? 2 : 1), true))}` : ""}${roll.assist2 ? html` <span class="sub">${roll.call.assist2.name}</span> ${die(roll.assist2, -1, scoreDie(roll.assist2, roll.call.assist2.at, roll.call.assist2.ad, roll.call.assist2.af !== false))}` : ""}
+    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.sdept ?? s.dept, s.focus)))}${roll.assist ? html` <span class="sub">${as.name}</span> ${die(roll.assist, -1, scoreDie(roll.assist, as.at, as.ad * (s.tm && s.tm.shipCrit ? 2 : 1), true))}${roll.assist3 ? die(roll.assist3, -1, scoreDie(roll.assist3, as.at, as.ad * (s.tm && s.tm.shipCrit ? 2 : 1), true)) : ""}` : ""}${roll.assist2 ? html` <span class="sub">${roll.call.assist2.name}</span> ${die(roll.assist2, -1, scoreDie(roll.assist2, roll.call.assist2.at, roll.call.assist2.ad, roll.call.assist2.af !== false))}` : ""}
     </div><p class="out">${raw(lineOf(t))}</p><p id="rSent" aria-live="polite"></p>`;
   if ((roll.assist || roll.assist2) && t.lead === 0 && t.aS)
     h += '<p class="sub">The ship\'s die succeeded, but it only counts when you score at least one success yourself.</p>';
@@ -1069,7 +1073,7 @@ function sendResult(verb) {
         verb +
         " " +
         roll.dice.join(", ") +
-        (roll.assist ? " with " + roll.call.assist.name + " assisting " + roll.assist : "") +
+        (roll.assist ? " with " + roll.call.assist.name + " assisting " + roll.assist + (roll.assist3 ? " and " + roll.assist3 : "") : "") +
         (roll.assist2 ? " and " + roll.call.assist2.name + " " + roll.assist2 : "") +
         ": " +
         lineOf(t)
@@ -1088,7 +1092,7 @@ function sendResult(verb) {
       verb +
       " " +
       roll.dice.join(", ") +
-      (roll.assist ? " with " + roll.call.assist.name + " assisting " + roll.assist : "") +
+      (roll.assist ? " with " + roll.call.assist.name + " assisting " + roll.assist + (roll.assist3 ? " and " + roll.assist3 : "") : "") +
       (roll.assist2 ? " and " + roll.call.assist2.name + " " + roll.assist2 : "") +
       " (" +
       cap($("#rAttr").value) +
@@ -1165,7 +1169,7 @@ onDlg("r", async b => {
   }
   if (a === "new") return openRoll();
   if (a === "again") {
-    roll = Object.assign(roll, {applied: false, dice: [], assist: null, assist2: null, mom: 0, picked: [], repeat: a === "again"});
+    roll = Object.assign(roll, {applied: false, dice: [], assist: null, assist2: null, assist3: null, mom: 0, picked: [], repeat: a === "again"});
     $("#rResult").innerHTML = "";
     rollInfo();
     if (a === "again") $("#rGo").click();
@@ -1177,7 +1181,8 @@ onDlg("r", async b => {
       as2 = roll.call && roll.call.assist2;
     let dice,
       assist = null,
-      assist2 = null;
+      assist2 = null,
+      assist3 = null; // Advanced Sensor Suites: the ship's second die
     if (s.manual) {
       dice = ($("#rDice").value.match(/\d+/g) || [])
         .map(Number)
@@ -1191,6 +1196,8 @@ onDlg("r", async b => {
         const v = num("rADie", 0);
         if (v >= 1 && v <= 20) assist = v;
         if (as.reroute) assist = 1; // Reroute Power (Core p. 185)
+        const v3 = num("rADie3", 0);
+        if (as.suite && v3 >= 1 && v3 <= 20) assist3 = v3;
       }
       if (as2) {
         const v = num("rADie2", 0);
@@ -1201,6 +1208,7 @@ onDlg("r", async b => {
       if (s.po) dice[0] = 1;
       if (s.one) dice[s.po && dice.length > 1 ? 1 : 0] = 1; // Meticulous: one die counts as a 1
       if (as) assist = as.reroute ? 1 : d20(); // Reroute Power: the ship's die counts as a 1 (Core p. 185)
+      if (as && as.suite) assist3 = d20(); // Advanced Sensor Suites: the second ship die is rolled, rerouted power or not
       if (as2) assist2 = d20();
     }
     if (!roll.applied) {
@@ -1223,6 +1231,7 @@ onDlg("r", async b => {
     roll.dice = dice;
     roll.assist = assist;
     roll.assist2 = assist2;
+    roll.assist3 = assist3;
     showResult();
     sendResult("rolled");
     rollInfo();

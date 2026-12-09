@@ -3,6 +3,17 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-08 Advanced Sensor Suites: the ship's second die (Claude Opus 5.5)
+- The owner chose to build it (2026-12-08). Read in full (Core p. 219). When the ship's Sensors assist a task and the ship has the talent, the ship rolls two dice: GM roller (roller.js s.suite and roll.assist3; a "Ship's second die" box when typing in dice) and called rolls on a phone (push.js assist.suite; player.js rADie3 and assist3). The rule is rules.js sensorSuites. Reserve Power rerouted to Sensors sets only one of the two to a 1; complications still count double. Not while Sensors has a breach.
+- Ruling, raised with the owner 2026-12-08: a patched breach doesn't stop it (Damage Control, p. 303: a patched breach has no more penalties or effects). The other reading: any breach, patched or not, stops it; that is one change in sensorSuites (use sysDamage(...).all).
+- Ship fire is unchanged (Weapons assist it, not Sensors).
+- Tests: rules_test (2 checks), gm_test part "sensors" (6 checks), phone_test (2 checks). No existing check changed.
+- Published with Tellarite Sturdy and Advanced Transporters (2026-12-04, quick suite only until now).
+
+## 2026-12-08 The owner's decisions, in progress (Claude Opus 5.5)
+- The 194 "text by decision" rows (docs/reference-split.md) are in a Claude Sheet for her to tick: "STA reference rows: approve as text", https://claude.ai/artifact/VXwwBZPjwa6MbxhL4cHpCL (slug e7120cca-9f3b-4424-9611-567d15c6867d). Columns: tick ("Text is enough"), rule, what it means with an example (plain words, from the coverage rows and the rules; done for the Tasks, Momentum, Threat rows 50 to 63 first, the rest after she checks the style), her note, page, group, coverage line. Nothing approved yet.
+- Species name lists (Core pp. 100 to 113: each of the 14 species has a names sidebar and sample values): she asked to include them as fair use; declined as book text (rule 1). Offered: a button opening her own PDF at that page (small), or our own naming patterns, Memory Alpha names and our own sample values (medium). Waiting on her choice.
+
 ## 2026-12-04 Tellarite Sturdy's shrug-off (Claude Opus 5.5)
 - Read in full (Core p. 111). Sturdy joins the shrug-offs (rules.js SHRUG hinder): "Ignore a physical complication (1 Stress)" on the GM card and the phone, for a Tellarite or anyone holding Sturdy; not while Fatigued or Defeated, as the others. The log reminds to remove the complication's trait.
 - Found while doing the small rules: Advanced Sensor Suites (p. 219) isn't built at all (the ship's second assist die), so it is not a small rule; asked the owner. Advanced Transporters (p. 219): a line in the station dialog while the ship's power is rerouted to Sensors (stations.js).

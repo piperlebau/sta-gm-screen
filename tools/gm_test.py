@@ -2030,11 +2030,38 @@ async def saucer(b):
     check("emergency: the ram opens Fire set to Ram", await pg.input_value("#fW") == "ram")
     check("no page errors (saucer)", not errs, errs[:2])
 
+async def sensors(b):
+    """Advanced Sensor Suites (Core p. 219), 2026-12-08: a second ship die when Sensors assist; one is a 1 with rerouted
+    power; not while Sensors has a breach (a patched breach doesn't stop it: a ruling)."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC)
+    await pg.evaluate("""() => { const e = Object.values(byId).find(e => e.ship && e.title === 'Galaxy-class').ship;
+      const c = fromShip(e, 'USS Venture', 'crew'); c.id = 'gv'; c.special = list(c.special).concat({name: 'Advanced Sensor Suites', text: ''}); state.chars.push(c); save(); renderRoster(); renderScene(); }""")
+    await pg.evaluate("openRoll(charById('pc1')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); rollInput()")
+    await pg.select_option("#rShip", "gv"); await pg.select_option("#rSys", "sensors"); await pg.dispatch_event("#rSys", "input")
+    check("sensors: the second ship die's box shows with Sensors", not await pg.evaluate("$('#rSuiteW').hidden") and "two dice" in await pg.inner_text("#dlgBody"))
+    await pg.click("#rGo"); await settle(300)
+    got = await pg.evaluate("[!!roll.assist, !!roll.assist3, document.querySelectorAll('#rResult .die').length]")
+    check("sensors: the ship rolls two dice", got == [True, True, 4], got)
+    await pg.evaluate("closeDlg(); charById('gv').rerouted = ['sensors']; save(); openRoll(charById('pc1')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); rollInput()")
+    await pg.select_option("#rShip", "gv"); await pg.select_option("#rSys", "sensors"); await pg.dispatch_event("#rSys", "input")
+    await pg.click("#rGo"); await settle(300)
+    got = await pg.evaluate("[roll.assist, roll.assist3 >= 1 && roll.assist3 <= 20, charById('gv').rerouted.length]")
+    check("sensors: with rerouted power one ship die is a 1 and the other is rolled", got == [1, True, 0], got)
+    await pg.evaluate("closeDlg(); charById('gv').breaches = {sensors: 1}; save(); openRoll(charById('pc1')); rollInput()")
+    await pg.select_option("#rShip", "gv"); await pg.select_option("#rSys", "sensors"); await pg.dispatch_event("#rSys", "input")
+    check("sensors: not while Sensors has a breach", await pg.evaluate("$('#rSuiteW').hidden") and "two dice" not in await pg.inner_text("#dlgBody"))
+    await pg.evaluate("closeDlg(); charById('gv').patched = {sensors: 1}; save(); openRoll(charById('pc1')); rollInput()")
+    await pg.select_option("#rShip", "gv"); await pg.select_option("#rSys", "sensors"); await pg.dispatch_event("#rSys", "input")
+    check("sensors: a patched breach doesn't stop it (ruling)", not await pg.evaluate("$('#rSuiteW').hidden"))
+    check("no page errors (sensors)", not errs, errs[:2])
+
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
