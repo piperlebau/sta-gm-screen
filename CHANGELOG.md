@@ -17,6 +17,8 @@ Format:
   9. T'Liss stat block: keeps the Prototype rule it names (p. 216: the ship's assist die complicates on 18 to 20) AND uses the T'Liss spaceframe's cloak limits (p. 208: Difficulty 3, no warp while cloaked). Two different rules share the name Prototype.
   10. Moq'var's Personal Threat is 10: Hardy's +2 on top of the Major NPC rule (6 + 1 per value, p. 349; he has 2 values, so the printed 8 leaves Hardy out though it says "included").
   11. The Romulan Uhlan (a Minor NPC) loses its 4 Focuses: Minor NPCs never have focuses or values (p. 346); the printed list is the same as T'Mek's (a copy error).
+  12. D'Deridex at Scale 7: Disruptor Banks damage 10 and Tractor Beam Strength 6 by the formula (rules.js energy damage = Scale + mount + Weapons bonus; tractor = Scale - 1). The 2025 printing raised Scale to 7 but kept the Scale 6 values 9 and 5. Its 6 talents stay as printed.
+- The sheet now has a column G, "Fresh check (12-10)", beside her decisions (F): every FIX, BUILT and answered question from the reports, in short form, with "Owner 12-10" on her answers. Page column fixed for rows 21, 24, 27, 28. The build reads F and G together; detail is in the three reports.
 - The Quickstart v1.1.1 agrees with the 2025 Core on every Momentum spend cost and label compared (Alter Trait, Disarm, Added Severity, extra major and minor actions, Keep the Initiative, Obtain Information, bonus Stress).
 
 ## 2026-12-09 The 2025 Core printing becomes the rulebook (Claude Opus 5.5)
