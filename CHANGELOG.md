@@ -3,6 +3,14 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-10 The full book read (5 reports), and the owner's decisions on its Differs rows (Claude Opus 5.5)
+- Reports in docs/coverage/: technical-manual (266 rows), allies-and-adversaries (191), toolkit-sheets-screen (93), 23rd-century-campaign-guide (84), 24th-century-campaign-guide (78). 712 rows; 412 Missing, 12 Differs.
+- The 12 Differs:
+  - Already decided: the extra minor action and Direct/extra major action not payable with Threat (answer 2, 3); ramming rounds half the zones up (G53).
+  - Nothing to do: Defensive Fire (the sheet has the old v1.0.1 wording; the app follows Core p. 306); "Alter Trait" on Reference Sheet 9 (the sheet's naming slip).
+  - To fix (checked against the book and code by Claude): an Engines breach stops an NPC ship going to warp (Tech Manual p. 19; stations.js has no breach check); NPC maker Gorn = Daring, Fitness, Reason (A&A p. 60), Tholian = Control, Daring, Fitness (p. 92), Borg = the GM picks any three (p. 36) (npcgen.js:62, :155, :198); the c24 career events button opens p. 13, not 12 (builder.js:456, rules.js:1087 comment); sensor major actions +1 Difficulty per range band beyond Close (Core p. 304), via a Range choice in the action (stations.js sweep, reveal, scan).
+  - Owner's decision (a): alert status at the start of a starship fight (Toolkit p. 29): a start-of-fight choice of No alert (strict Core p. 305: shields down, weapons unarmed until Prepare), Yellow (shields up) or Red (shields up, weapons armed), defaulting to Red (today's behaviour). A ship that is hit goes to Red.
+
 ## 2026-12-10 The fresh check, and the owner's answers to its questions (Claude Opus 5.5)
 - Three independent checkers read every decision against the 2025 printing and the code: docs/check/fresh-check-1.md (rows 5 to 63 and the extra decisions), -2.md (rows 64 to 165), -3.md (rows 166 to 198). In all: OK 146, FIX 36 (factual corrections, to be applied to the sheet's notes), BUILT 6, 12 questions for the owner.
 - Her answers so far:
