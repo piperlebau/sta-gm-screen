@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-09 The 2025 Core printing becomes the rulebook (Claude Opus 5.5)
+- The owner's decision. The two printings were compared by computer, page by page (51 of 384 pages differ, mostly wording); every change was read. The app followed v1.0.1 in five places, all now in the build batch:
+  1. D'Deridex Warbird: Scale 7, Resistance 7, Shields 22 (stat block p. 365; spaceframe p. 209). The app has 6, 6, 21 (ships.json, spaceframes.json).
+  2. Crisis and Emergency Response mission profile (p. 213): Medicine 3, Science 2. The app has them swapped.
+  3. Attack Run (p. 158), Starship Expert and Strafing Run (p. 159) trigger when you TAKE the action, not when you succeed (talents.json, talentfx.js).
+  4. Buying an extra minor action (p. 288) is no longer an Immediate spend, so no paying with Threat (starships.json still says Immediate).
+  5. New: a ship without Extensive Shuttlebays carries only Scale 1 small craft (pp. 219 and 228).
+  Already matching: Direct costs 1 Momentum (the p. 313 example used to say 2); Added Severity at most +2 (p. 293).
+- Technical Manual and Game Toolkit, a targeted search (sentences with rule numbers only, not a full read): nothing contradicts the 2026-12-09 decisions. New material (transwarp, protostar drive, space mines, a project rule for extended tasks, Threat advice) waits for the full read.
+
 ## 2026-12-09 The 194 reference rows decided with the owner, one by one (Claude Opus 5.5)
 - Every row of the sheet "STA reference rows: approve as text" (https://claude.ai/artifact/VXwwBZPjwa6MbxhL4cHpCL) now has her decision in its note column (F): 74 stay text (ticked), 120 have something to build (unticked; many share one feature, rows 166 to 198 are one principle). The sheet is the decision list for the build. Nothing is built yet.
 - Her standards for every new feature: it works with Help and Real dice, and every phone feature also works from the GM screen for a player with no phone. Her test for a build: the app must handle any STA 2e table, not only hers.
