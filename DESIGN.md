@@ -24,6 +24,22 @@ Every screen follows these. `tools/design_test.py` checks the ones marked [check
 9. **Numbers, not adjectives.** "Momentum 3 to 2", "Stress 4 of 10". No emoji, no "Successfully".
 10. **Turns in words everywhere.** Ready, Next and Acted on the GM board; "You go next" or "Waiting" on each phone.
 
+Added 2026-12-10 with the parts kit (see "Look"). "[check to add]" marks a rule that design_test.py will check once
+step 3 puts the kit into the code.
+
+11. **Built from the kit.** Every control on every screen is a part from the parts kit. A screen that needs something
+    the kit doesn't have gets a new part in the kit first, then gets built.
+12. **No dropdown for six choices or fewer.** Use tiles (ChoiceTiles). More than six: a search field with a short list.
+    [check to add: no visible `select` with 6 or fewer options]
+13. **Only the pick is filled.** In a group of choices the selected tile is the one solid shape; the rest are outlines.
+14. **One panel at a time.** Actions open in the docked action panel over the middle of the board. Nothing stacks on
+    it, and the rail, the top row and "In this scene" stay in view. [check to add: at most one action panel open, and
+    the top row and "In this scene" visible while it is]
+15. **Part colours on the frame only.** Combat, ship, social and task colours go on a panel's rail, rules, labels and
+    title, never on body text.
+16. **Works offline.** Fonts and everything else load from the app's own files, never from the internet, so the table
+    server runs without it. [check to add: no request to another host when a page loads]
+
 ## Layout (fresh layout, approved 2026-11-26: canvas "GM screen at 1280×670: fresh layout")
 
 - One header row at 1280 px and wider: search, Momentum, Threat, Roll, Undo, and the "need you" count when something
@@ -41,8 +57,17 @@ Every screen follows these. `tools/design_test.py` checks the ones marked [check
 ## Look
 
 LCARS console, leaned into: elbow frames, colour bars and rounded end caps, Antonio for display type. On phones the
-frame stays thin so content keeps the width. Details (colours, bar sizes) are fixed by the approved mockup and then
-recorded here.
+frame stays thin so content keeps the width.
+
+The details are fixed by the parts kit, made 2026-12-10: a Design System artifact,
+https://claude.ai/artifact/EXSjhj4BrdkApWsDwo6qBD. Its source is kept in design/kit/ in this repo.
+- Tokens: colours by job and by part of the game, type, spacing, radius and sizes.
+- Antonio and Public Sans, as local files.
+- 13 parts, each with a preview and its rules.
+- `components/bundle.css` holds every part as a `k-` class.
+
+Its README says which control to use when. The older mockups (2026-11-25 spec, 2026-11-26 canvas) still set the board's
+layout above.
 
 ## Running the check
 

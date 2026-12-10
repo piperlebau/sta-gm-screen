@@ -25,6 +25,22 @@ Format:
   - Only the selected tile is filled; the others are outlines.
   - A row or link shows only when it applies: e.g. the defence focus only for an opposed attack on a target with focuses
     (Minor NPCs have none, Core p. 346).
+- Step 3, part 1 (the kit's design) is done. The parts kit is a Design System artifact,
+  https://claude.ai/artifact/EXSjhj4BrdkApWsDwo6qBD, with its source in design/kit/.
+  - Tokens: colours by job (ground, ink, frame, pick, action, number, alert) and by part of the game (combat #E5675A, ship
+    #6F86E0, social #E3C25E, task = frame).
+  - Antonio and Public Sans as local woff2 files, under the OFL, with the licences in design/kit/fonts/.
+  - 13 parts in bundle.css as k- classes: ActionPanel, StepTrail, ChoiceTiles, Stepper, Button, StatusMark, SceneRow,
+    StatBar, Dice, FrameBar, Pool, SearchField, AlertLine.
+  - Things the kit corrects compared with the step 2 mockups:
+    - Tile outlines moved from #33405E (2:1 on black) to #4E5D85 (3.2:1). #33405E stays as `hairline`, for dividers only.
+    - Status marks and step marks have square corners, since only buttons are pills (rule 2).
+    - The coloured left stripe on scene rows is gone (rule 1).
+    - Ship blue is darker than the main button's blue, and alert red is lighter than combat red.
+  - Found: the app loads its fonts from Google, so the table server falls back to system fonts without the internet.
+    The kit ships the files; step 3, part 2 makes the app use them.
+  - DESIGN.md: new rules 11 to 16 (built from the kit; no dropdown for six or fewer; only the pick is filled; one panel
+    at a time; part colours on the frame only; works offline). The "Look" section now points to the kit.
 
 ## 2026-12-10 Bug-fix batch before the owner's first session (Claude Opus 5.5)
 - Data (2025 printing and her answers): D'Deridex Scale 7, Resistance 7, Shields 22, Disruptor Banks 10, Tractor Strength 6, in
