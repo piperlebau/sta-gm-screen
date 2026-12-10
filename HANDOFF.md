@@ -284,7 +284,7 @@ Read the whole section, its boxes and sidebars, and the pages it points to: neve
 - **Rejoining after saucer separation** (p. 196, 2026-12-03, not yet raised with the owner): the book doesn't say what happens to damage taken while apart; what either section took stays (rules.js sepRejoin).
 - **Natural Protection X** (p. 352): Protection becomes at least X, not X more, so a stat block that already counts it isn't doubled (2026-12-03, not raised with the owner).
 - **Opposed tasks** (pp. 256 to 258): factors in the resister's favour add 1 each, read from the Chapel example (the text names only factors against them); a tie is a success for the active side (the usual task rule).
-- **Advanced Sensor Suites** (p. 219), 2026-12-08, raised with the owner: a patched breach to Sensors doesn't stop the second die (Damage Control, p. 303, ends a patched breach's effects). Other reading: any breach stops it (rules.js sensorSuites).
+- **Advanced Sensor Suites** (p. 219), 2026-12-08, confirmed by the owner 2026-12-09: a patched breach to Sensors doesn't stop the second die (Damage Control, p. 303, ends a patched breach's effects). Other reading: any breach stops it (rules.js sensorSuites).
 - **Direct** (p. 289; the book's sentence drops a word: "attempt a single [major action]", as p. 298 says): the GM roller only; a phone player is Directed by the GM setting up the roll. It uses the leader's turn.
 
 Done (see CHANGELOG): the social conflict and starship step-by-step sheets; station actions, breach patches and repairs; the five ship-combat Conn talents; other player characters' talents on the phone; department-only Crew Support; the pinned sheet (board B); the Starting a mission and Determination sheets; scenes prepared ahead.
