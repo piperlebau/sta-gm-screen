@@ -3,6 +3,14 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-10 The fresh check, and the owner's answers to its questions (Claude Opus 5.5)
+- Three independent checkers read every decision against the 2025 printing and the code: docs/check/fresh-check-1.md (rows 5 to 63 and the extra decisions), -2.md (rows 64 to 165), -3.md (rows 166 to 198). In all: OK 146, FIX 36 (factual corrections, to be applied to the sheet's notes), BUILT 6, 12 questions for the owner.
+- Her answers so far:
+  1. Gear inventories: BUILD a carried-gear list on each character (the builder and the Requisition dialog add to it). Ten decisions depend on it. This settles the HANDOFF "not decided" item.
+  2. The extra minor action is NOT an Immediate spend anywhere, so it can't be paid with Threat (p. 288; p. 298's "(Immediate)" is read as a leftover, since p. 298 points back to p. 288; the 2e Quickstart v1.1.1 also has no label). Fix data/conflict.json:70, data/starships.json:257 and the comment at rules.js:1045. Replaces erratum 4 of the entry below.
+  3. Direct (1 Momentum) and an extra major action (2 Momentum) can't be paid with Threat (not labelled Immediate, pp. 260, 289, 293). The GM roller and the phone allow it today (roller.js:283-289, 314-315, 329; player.js:606, 678-680): to fix.
+- The Quickstart v1.1.1 agrees with the 2025 Core on every Momentum spend cost and label compared (Alter Trait, Disarm, Added Severity, extra major and minor actions, Keep the Initiative, Obtain Information, bonus Stress).
+
 ## 2026-12-09 The 2025 Core printing becomes the rulebook (Claude Opus 5.5)
 - The owner's decision. The two printings were compared by computer, page by page (51 of 384 pages differ, mostly wording); every change was read. The app followed v1.0.1 in five places, all now in the build batch:
   1. D'Deridex Warbird: Scale 7, Resistance 7, Shields 22 (stat block p. 365; spaceframe p. 209). The app has 6, 6, 21 (ships.json, spaceframes.json).
