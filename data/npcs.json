@@ -509,7 +509,7 @@
    "Resilience",
    "Starship Tactics"
   ],
-  "personalThreat": 8,
+  "personalThreat": 10,
   "protection": 1,
   "attributes": {
    "control": 9,
@@ -568,7 +568,7 @@
   "special": [
    {
     "name": "Hardy",
-    "text": "Shrugs off wounds; Personal Threat is raised by 2 (already included)."
+    "text": "Shrugs off wounds; Personal Threat is raised by 2 (included in the 10 here; the book's printed 8 leaves it out)."
    },
    {
     "name": "Lead by Example",
@@ -592,12 +592,7 @@
    "Soldier"
   ],
   "values": [],
-  "focuses": [
-   "Astrophysics",
-   "Composure",
-   "Diplomacy",
-   "Starship Tactics"
-  ],
+  "focuses": [],
   "personalThreat": 0,
   "protection": 0,
   "attributes": {

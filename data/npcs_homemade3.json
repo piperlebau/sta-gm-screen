@@ -932,10 +932,10 @@
   "protection": 2,
   "attributes": {
    "control": 12,
-   "presence": 10,
+   "presence": 11,
    "reason": 11,
    "insight": 9,
-   "fitness": 9,
+   "fitness": 8,
    "daring": 8
   },
   "departments": {
@@ -984,7 +984,7 @@
     "text": "If her body is destroyed, she can come back in a later adventure with her memories intact."
    }
   ],
-  "notes": "Facts from Memory Alpha; stats are homemade. Borg: Cybernetic drones of the Collective, linked in one hive mind and directed by the Borg Queen. No 2e stats are published, so +1 to fitness, control, reason is our guess. Seen in The Next Generation, Voyager, First Contact (Memory Alpha).",
+  "notes": "Facts from Memory Alpha; stats are homemade. Borg: Cybernetic drones of the Collective, linked in one hive mind and directed by the Borg Queen. +1 to control, presence, reason (the book lets the GM pick any three; these suit the role), from Allies and Adversaries. Seen in The Next Generation, Voyager, First Contact (Memory Alpha).",
   "named": true,
   "tags": [
    "Borg",
@@ -1044,7 +1044,7 @@
   "special": [
    {
     "name": "Borg Implants (species)",
-    "text": "You are a Cyborg and may take cybernetic talents. Choose one to three Borg implants. Medicine tasks on you, and the complication range of social tasks, increase by your implant count. Remove one implant at each milestone."
+    "text": "You are a Cyborg and may take cybernetic talents. Choose one to three Borg implants (the list is on p. 77). Medicine tasks on you are harder by 1 Difficulty for each implant, and social tasks have their complication range raised by the same. When you reach a milestone, you may remove one implant on top of your other changes."
    },
    {
     "name": "Knows the Collective (Familiarity)",

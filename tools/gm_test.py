@@ -31,6 +31,8 @@ async def features(b):
     await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
       const add = (t, n, side, id) => { const c = fromShip(sh(t), n, side); c.id = id; state.chars.push(c); };
       add('D7 Battlecruiser', 'IKS Gorkon', 'gm', 'd7'); add('Constitution-class', 'USS Ajax', 'crew', 'aj'); add("T'Liss-class Bird of Prey", 'Talon', 'gm', 'tl'); add('Galaxy-class', 'USS Venture', 'crew', 'gx');
+      // the Ajax keeps the bare Resistance 3 these checks were written for (the book ship is 4 since 2026-12-10, answer 6)
+      state.chars.find(c => c.id === 'aj').resistance = 3;
       state.threat = 6; state.momentum = 0; save(); renderRoster(); renderScene(); }""")
     check("ships with weapons have a Fire button", await pg.locator('#roster [data-c="fire"]').count() == 4)
     async def fire(ship, weapon, target, dice, assist="1", setup=None):
@@ -2056,12 +2058,58 @@ async def sensors(b):
     check("sensors: a patched breach doesn't stop it (ruling)", not await pg.evaluate("$('#rSuiteW').hidden"))
     check("no page errors (sensors)", not errs, errs[:2])
 
+async def fixes1210(b):
+    """2026-12-10 fixes: Sensor range (Core p. 304), alert status (Game Toolkit p. 29), an Engines breach stops an NPC ship's
+    warp (Technical Manual p. 19), Direct and a second major action are Momentum only, Reversal is 2 per PC present."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC)
+    await pg.evaluate("""() => { const e = Object.values(byId).find(e => e.ship && e.title === 'Galaxy-class').ship;
+      const c = fromShip(e, 'USS Venture', 'crew'); c.id = 'gv'; state.chars.push(c);
+      const k = fromShip(Object.values(byId).find(x => x.ship && x.title === 'D7 Battlecruiser').ship, 'IKS Gorkon', 'gm'); k.id = 'd7'; k.sceneId = cur().id; k.hidden = false; state.chars.push(k);
+      save(); renderRoster(); renderScene(); }""")
+    # sensor range: +1 Difficulty for each band beyond Close
+    await pg.evaluate("stationsDlg(charById('gv'))")
+    check("range: the stations dialog has a Sensor range choice", await pg.locator("#stRange option").count() == 4)
+    await pg.select_option("#stRange", "2"); await pg.click('[data-sta="sweep"]')
+    got = [await pg.input_value("#rDiff"), await pg.inner_text("#dlgTitle")]
+    check("range: a Sensor Sweep at Long range is Difficulty 1 + 2", got[0] == "3" and "Long range" in got[1], got)
+    # alert status at the start of the fight
+    await pg.evaluate("closeDlg(); stationsDlg(charById('gv'))")
+    check("alert: offered before anyone's first turn", await pg.locator('[data-sta="alert"]').count() == 1)
+    await pg.select_option("#stAlert", "yellow"); await pg.click('[data-sta="alert"]')
+    got = await pg.evaluate("[charById('gv').alert, charById('gv').disarmed, !!charById('gv').shieldsDown]")
+    check("alert: Yellow raises shields and leaves weapons unarmed", got == ["yellow", True, False], got)
+    await pg.evaluate("closeDlg(); charById('pc1').acted = true; save(); stationsDlg(charById('gv'))")
+    check("alert: gone once someone has taken a turn", await pg.locator('[data-sta="alert"]').count() == 0)
+    # an NPC ship's warp and an Engines breach
+    await pg.evaluate("closeDlg(); stationsDlg(charById('d7'))")
+    check("warp: an NPC ship can warp without Reserve Power", not await pg.is_disabled('[data-sta="warp"]'))
+    await pg.evaluate("closeDlg(); charById('d7').breaches = {engines: 1}; save(); stationsDlg(charById('d7'))")
+    check("warp: not with an Engines breach", await pg.is_disabled('[data-sta="warp"]'))
+    await pg.evaluate("closeDlg(); charById('d7').patched = {engines: 1}; save(); stationsDlg(charById('d7'))")
+    check("warp: a patched breach doesn't stop it", not await pg.is_disabled('[data-sta="warp"]'))
+    # a second major action is paid with Momentum, never Threat
+    await pg.evaluate("closeDlg(); charById('pc1').acted = false; state.momentum = 1; save(); pools(); openRoll(charById('pc1')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); rollInput()")
+    check("extra major: can't be taken with 1 Momentum", await pg.is_disabled("#rXMaj") and "can't be paid with Threat" in await pg.inner_text("#rXH"))
+    await pg.evaluate("closeDlg(); state.momentum = 2; save(); pools(); openRoll(charById('pc1')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); rollInput()")
+    await pg.check("#rXMaj"); await pg.uncheck("#rUseM")
+    got = await pg.evaluate("(() => { const s = rollSetup(); return [s.cost, s.useM, s.addT]; })()")
+    check("extra major: its 2 come out of Momentum even with Pay with Momentum unticked", got == [2, 2, 0], got)
+    # Reversal: 2 Threat per player character present
+    await pg.evaluate("closeDlg()"); await pg.evaluate(PC, {"id": "pc2", "name": "Rhys"})
+    await pg.evaluate("state.threat = 10; save(); pools();"); await pg.click("#tInfo")
+    row = pg.locator('.spRow:has-text("Reversal")')
+    check("Reversal: the count starts at the player characters present", await row.locator(".spEach").input_value() == "2")
+    await row.locator('[data-sp]').click()
+    check("Reversal: 2 each for 2 player characters is 4 Threat", await pg.evaluate("state.threat") == 6, await pg.evaluate("state.threat"))
+    check("no page errors (fixes1210)", not errs, errs[:2])
+
 
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

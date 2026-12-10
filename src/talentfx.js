@@ -79,7 +79,7 @@ const TALENT_FX = [
   {n: "Spacewalk", w: () => "Low or zero gravity made it harder", s: "Ignore that increase.", fx: {diff: "pick", pick: 3, floor: 0, pickLabel: "increase ignored"}},
   {n: "Covering Advance", w: () => "A task to maneuver your ship", s: "On a success: 2 Momentum. The next enemy ship to attack before your next turn, if your ship is the closest to it and it targets someone else, has that attack's Difficulty equal to your ship's Scale.", res: "ok"},
   {n: "Visit Every Star", w: () => "A navigation task", s: "1 bonus Momentum on a success, to spend now.", fx: {bonus: 1}},
-  {n: "Starship Expert", t: c => c.dept === "conn", w: () => "Identifying or understanding a type of starship", s: "On a success: 1 bonus Momentum for Obtain Information or a weakness trait.", res: "ok"},
+  {n: "Starship Expert", t: c => c.dept === "conn", w: () => "Identifying or understanding a type of starship", s: "1 bonus Momentum, success or not, only for Obtain Information or a weakness trait."},
   {n: "Zero-G Combat", t: c => !!c.atk, w: () => "In zero or micro gravity", s: "Use the higher of Conn or Security, and ignore gravity's Difficulty increase."},
   {n: "Fly-By", w: () => "The second task of a Swift Action, when one of the two tasks is piloting a vessel", s: "Don't add the usual +1 Difficulty to the second task."},
   {n: "Multi-tasking", w: () => "The Override major action at a station with the helm or navigator position", s: "Use your Conn instead of the usual department: pick Conn above."},

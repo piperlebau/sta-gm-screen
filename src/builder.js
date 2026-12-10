@@ -453,7 +453,7 @@ const VIEWS = {
   ev() {
     let h = html`<h2>Step 6: Career Events</h2>
       <p>Two turning points in your career. Each gives +1 to an attribute, +1 to a department and a focus, and sometimes an optional trait. ${pg(128)}
-      </p>${camp && camp.history === false ? "" : html`<p class="sub">You can also pick a real moment in 24th-century history instead (24th Century Campaign Guide ${pg(12, "c24")}). Those are chosen, never rolled.</p>`}${
+      </p>${camp && camp.history === false ? "" : html`<p class="sub">You can also pick a real moment in 24th-century history instead (24th Century Campaign Guide ${pg(13, "c24")}). Those are chosen, never rolled.</p>`}${
         camp && camp.year && camp.history !== false
           ? txt(
               "fin.age",

@@ -745,7 +745,7 @@
   "special": [
    {
     "name": "The Voice of the Founders (species)",
-    "text": "When you use Direct or Assist to aid a Dominion servant, roll 2d20 for assist dice and apply both. If captured, a minor action triggers a termination implant that kills you. When you die, your next clone replaces you next mission."
+    "text": "When you use Direct or Assist to aid or command another servant of the Dominion (a Jem'Hadar, a lower-status Vorta, or someone from an allied state), roll 2d20 for the assist dice and apply both. If captured, a minor action triggers a termination implant that kills you. When you die, your next clone replaces you at the start of the next mission. Some Vorta may take the Telepathy or Psychokinesis talents (Core p. 156)."
    },
    {
     "name": "Negotiator (Familiarity)",
@@ -1753,8 +1753,8 @@
    "daring": 10,
    "control": 8,
    "insight": 8,
-   "presence": 8,
-   "reason": 7
+   "presence": 7,
+   "reason": 8
   },
   "departments": {
    "security": 2,
@@ -1803,7 +1803,7 @@
     "text": "When assisting another NPC in combat, re-roll the assist die."
    }
   ],
-  "notes": "Gorn: Cold-blooded reptilians, about two metres tall and far stronger than most humanoids. No 2e stats are published, so +1 to fitness, daring, presence is our guess. Seen in Lower Decks and earlier series (Memory Alpha). Made from keywords: brawler.",
+  "notes": "Gorn: Cold-blooded reptilians, about two metres tall and far stronger than most humanoids. +1 to daring, fitness, reason, from Allies and Adversaries. Seen in Lower Decks and earlier series (Memory Alpha). Made from keywords: brawler.",
   "named": false,
   "tags": [
    "Gorn",
@@ -1838,8 +1838,8 @@
    "presence": 10,
    "insight": 9,
    "control": 10,
-   "reason": 9,
-   "daring": 8,
+   "reason": 8,
+   "daring": 9,
    "fitness": 8
   },
   "departments": {
@@ -1871,7 +1871,7 @@
     "text": "When attempting social tasks to persuade or negotiate, reduce the Difficulty by 2, to a minimum of 0."
    }
   ],
-  "notes": "Tholian: Crystalline non-humanoids who prize punctuality and accuracy and fiercely guard their borders. No 2e stats are published, so +1 to control, reason, fitness is our guess. Seen in earlier series; mentioned in The Next Generation and Deep Space Nine (Memory Alpha).",
+  "notes": "Tholian: Crystalline non-humanoids who prize punctuality and accuracy and fiercely guard their borders. +1 to control, daring, fitness, from Allies and Adversaries. Seen in earlier series; mentioned in The Next Generation and Deep Space Nine (Memory Alpha).",
   "named": false,
   "tags": [
    "Tholian",

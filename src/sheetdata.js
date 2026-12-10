@@ -146,7 +146,7 @@ const SHEETS = [
       },
       {
         t: "Either side may use a social tool first. Each is an action and usually leaves a trait.",
-        note: "Deception: opposed, the liar rolls first; a fooled target gains a trait for the lie. Evidence: a trait that makes asking possible or 1 easier. Intimidation: opposed, easier from strength; it leaves a fear trait, or makes later threats harder, and breeds hostility. Negotiation: an offer trait and a complication for its cost (pp. 280 to 283).",
+        note: "Deception: opposed, the liar rolls first; the target needs more successes than the liar to see through it, and a fooled target gains a trait for the lie. Evidence: a trait that makes asking possible or 1 easier. Intimidation: opposed, easier from strength; it leaves a fear trait, or makes later threats harder, and breeds hostility. Negotiation: an offer trait and a complication for its cost (pp. 280 to 283).",
         act: "trait",
         try: "Add the trait Outnumbered to the scene: the Klingon's intimidation worked."
       },

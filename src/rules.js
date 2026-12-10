@@ -213,6 +213,19 @@ function shieldsToggle(c) {
   }
   return c.shieldsDown;
 }
+// alert status at the start of a starship fight (Game Toolkit p. 29, the owner's decision of 2026-12-10): Red raises shields
+// and arms weapons, Yellow raises shields only, "none" is strict Core p. 305 (both down until Prepare). No choice = Red, the
+// ruling above. A hit sends a ship at Yellow or no alert to Red (shipHit).
+const ALERTS = [
+  ["red", "Red: shields up, weapons armed"],
+  ["yellow", "Yellow: shields up, weapons not armed"],
+  ["none", "No alert: shields down, weapons not armed"]
+];
+function setAlert(c, lvl) {
+  c.alert = lvl;
+  if ((lvl !== "none") === !!c.shieldsDown) shieldsToggle(c); // raise them if they're down, lower them if they're up
+  c.disarmed = lvl !== "red";
+}
 // Reroute Power (pp. 185 and 303): Reserve Power sent to a system. The next task that system assists, the ship's die
 // counts as a 1, and each complication counts as two. A ship can hold it in several systems at once (c.rerouted): a
 // later reroute doesn't cancel an earlier one, and the book's More Power! example (p. 313) has Weapons and Structure.
@@ -314,6 +327,11 @@ function shipHit(c, o, rnd) {
     }
   }
   if (!shaken && !breaches) out.push("No further effect.");
+  // a ship at Yellow or no alert that is hit goes to Red at once (Game Toolkit p. 29)
+  if (c.alert && c.alert !== "red" && !c.defeated) {
+    setAlert(c, "red");
+    out.push("It goes to Red alert: shields raised (" + c.shields + " of " + c.shieldsMax + "), weapons armed.");
+  }
   return {out, d, shaken, breaches};
 }
 
@@ -1042,7 +1060,8 @@ function recoverStress(c, n) {
 // ---- Extra actions (pp. 289 and 298): a second major action costs 2 Momentum (an NPC's, 2 Threat) and its task is +1
 // Difficulty; being Directed gives one without the +1. Nobody takes more than two major actions in a round, so either
 // can happen once a round (c.xMaj holds the round). Direct: one leader per side, 1 Momentum (none with Crisis
-// Management), and the leader assists with Control + Command. An extra minor action is 1 Momentum, Immediate (p. 288).
+// Management), and the leader assists with Control + Command. An extra minor action is 1 Momentum and not Immediate (p. 288; the owner reads p. 298's "(Immediate)" as a leftover), so
+// a player can't pay it, Direct or the extra major action with Threat (pp. 260, 289, 293).
 const EXTRA_MAJOR = {cost: 2, diff: 1};
 const directCost = leader => (hasTalent(leader, "Crisis Management") ? 0 : 1);
 const extraMajorUsed = (c, round) => !!c && !!round && c.xMaj === round;
@@ -1084,7 +1103,7 @@ function campSpeciesOk(camp, s) {
 }
 const campEnvOk = (camp, e) => !camp || !e || e.book !== "c24" || list(camp.homeworlds).includes(e.id);
 const campCareerOk = (camp, c) => !camp || !c || c.book !== "c24" || camp.vigilante !== false;
-// a historical career event (24th Century Campaign Guide p. 12): on in the campaign, already happened by its year, and the character old enough.
+// a historical career event (24th Century Campaign Guide p. 13): on in the campaign, already happened by its year, and the character old enough.
 // code: "ok", "off", "future" or "young"; at: the character's age at the event (its end, or the campaign year if sooner)
 function campEventStatus(camp, E, ageText) {
   if (!E || E.start == null || !camp) return {ok: true, show: true, code: "ok"};

@@ -26,7 +26,7 @@
    "science": 3,
    "security": 3
   },
-  "resistance": 3,
+  "resistance": 4,
   "shields": 14,
   "crewQuality": "Talented",
   "crewAttribute": 10,
@@ -428,7 +428,7 @@
    "Romulan Starship",
    "Imposing"
   ],
-  "scale": 6,
+  "scale": 7,
   "systems": {
    "communications": 9,
    "computers": 10,
@@ -445,8 +445,8 @@
    "science": 3,
    "security": 4
   },
-  "resistance": 6,
-  "shields": 21,
+  "resistance": 7,
+  "shields": 22,
   "crewQuality": "Talented",
   "crewAttribute": 10,
   "crewDepartment": 3,
@@ -457,7 +457,7 @@
     "name": "Disruptor Banks",
     "type": "Energy",
     "range": "Medium",
-    "damage": 9,
+    "damage": 10,
     "qualities": "Intense"
    },
    {
@@ -471,8 +471,8 @@
     "name": "Tractor Beam",
     "type": "Tractor Beam",
     "range": "",
-    "damage": 5,
-    "qualities": "Strength 5"
+    "damage": 6,
+    "qualities": "Strength 6"
    }
   ],
   "special": [
@@ -605,7 +605,7 @@
    "security": 3
   },
   "resistance": 5,
-  "shields": 18,
+  "shields": 23,
   "crewQuality": "Proficient",
   "crewAttribute": 9,
   "crewDepartment": 2,

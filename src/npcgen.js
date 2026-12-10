@@ -1,7 +1,9 @@
 // ---- NPC maker: builds a rules-legal NPC (Core pp. 348-352) from simple choices and keywords. Pure core (genNpc) + GM dialog.
 // Species without published game stats get a homemade bonus, clearly labelled. Creature rules are paraphrased from Core pp. 350-352.
 const GEN_EXTRA_SPECIES = [
-  // canon species with no 2e stats in the owner's books: [name, our guessed +1s, description in our own words, where seen (Memory Alpha), era]
+  // canon species with no 2e stats in Core or the Species Sourcebook: [name, +1s (our guess, or "any" for any three), description in
+  // our own words, where seen (Memory Alpha), era, and the book that now prints their +1s (Allies and Adversaries: Gorn p. 60,
+  // Tholian p. 92, Borg p. 36, where the GM picks any three)]
   [
     "Acamarian",
     ["control", "daring", "presence"],
@@ -60,10 +62,11 @@ const GEN_EXTRA_SPECIES = [
   ],
   [
     "Gorn",
-    ["fitness", "daring", "presence"],
+    ["daring", "fitness", "reason"],
     "Cold-blooded reptilians, about two metres tall and far stronger than most humanoids.",
     "Lower Decks and earlier series",
-    "after"
+    "after",
+    "Allies and Adversaries"
   ],
   [
     "Hekaran",
@@ -153,10 +156,11 @@ const GEN_EXTRA_SPECIES = [
   ],
   [
     "Tholian",
-    ["control", "reason", "fitness"],
+    ["control", "daring", "fitness"],
     "Crystalline non-humanoids who prize punctuality and accuracy and fiercely guard their borders.",
     "earlier series; mentioned in The Next Generation and Deep Space Nine",
-    "tng"
+    "tng",
+    "Allies and Adversaries"
   ],
   ["Trabe", ["control", "presence", "reason"], "Former masters of the Kazon, who kept the sects fighting each other.", "Voyager", "tng"],
   [
@@ -196,10 +200,11 @@ const GEN_EXTRA_SPECIES = [
   ],
   [
     "Borg",
-    ["fitness", "control", "reason"],
+    "any",
     "Cybernetic drones of the Collective, linked in one hive mind and directed by the Borg Queen.",
     "The Next Generation, Voyager, First Contact",
-    "tng"
+    "tng",
+    "Allies and Adversaries"
   ]
 ];
 const GEN_AFF = {
@@ -1138,14 +1143,16 @@ function genPerson(o, ctx) {
     const ab = sp.ability;
     if (ab && ab.text && !/Stress|Determination/.test(ab.text)) spRule = [{name: ab.name + " (species)", text: ab.text}];
   } else if (extra) {
-    bonus = extra[1];
+    const any = extra[1] === "any";
+    bonus = any ? at.slice(0, 3) : extra[1];
     spNote =
       spName +
       ": " +
       extra[2] +
-      " No 2e stats are published, so +1 to " +
-      extra[1].join(", ") +
-      " is our guess. Seen in " +
+      (extra[5]
+        ? " +1 to " + bonus.join(", ") + (any ? " (the book lets the GM pick any three; these suit the role)" : "") + ", from " + extra[5] + "."
+        : " No 2e stats are published, so +1 to " + bonus.join(", ") + " is our guess.") +
+      " Seen in " +
       extra[3] +
       " (Memory Alpha).";
   } else {
@@ -1438,8 +1445,9 @@ function genSpeciesOptions(sel, aff, find) {
       const x = GEN_EXTRA_SPECIES.find(x => x[0] === t);
       return x ? x[4] : "tng";
     };
-  const book = bookE.map(x => x.title).sort(),
-    extra = GEN_EXTRA_SPECIES.map(x => x[0]),
+  // species whose +1s a book now prints (Allies and Adversaries) sit with the book species, not the homemade ones
+  const book = bookE.map(x => x.title).concat(GEN_EXTRA_SPECIES.filter(x => x[5]).map(x => x[0])).sort(),
+    extra = GEN_EXTRA_SPECIES.filter(x => !x[5]).map(x => x[0]),
     all = new Set(book.concat(extra));
   const common = (GEN_COMMON[aff] || []).filter(t => all.has(t) && ok(t) && eraOf(t) !== "other");
   const o = (t, hm) => html`<option value="${t}"${t === sel ? " selected" : ""}>${t}${hm ? " (homemade bonus)" : ""}</option>`;

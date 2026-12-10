@@ -280,12 +280,17 @@ function talOthers(who, side) {
     });
   return out;
 }
-// a second major action or a Direct for this roll (Core p. 289): once a round, never both
-function rollExtra(who) {
+// a second major action or a Direct for this roll (Core p. 289): once a round, never both. Neither is an Immediate spend,
+// so the players' side pays them with Momentum only, never Threat (pp. 260, 289, 293; the owner's answer 3 of 2026-12-10)
+function rollExtra(who, side) {
   const used = !!who && !isShip(who) && extraMajorUsed(who, cur().round),
-    dir = used ? null : rollDirector(),
-    second = !used && !dir && !!($("#rXMaj") && $("#rXMaj").checked);
-  return {used, dir, second, cost: second ? EXTRA_MAJOR.cost : dir ? directCost(dir) : 0};
+    pool = side === "crew" ? state.momentum : Infinity,
+    d0 = used ? null : rollDirector(),
+    dShort = !!d0 && directCost(d0) > pool,
+    dir = dShort ? null : d0,
+    sShort = !used && !dir && EXTRA_MAJOR.cost > pool,
+    second = !used && !dir && !sShort && !!($("#rXMaj") && $("#rXMaj").checked);
+  return {used, dir, second, dShort, sShort, cost: second ? EXTRA_MAJOR.cost : dir ? directCost(dir) : 0};
 }
 function rollSetup() {
   const who = rollWho(),
@@ -294,7 +299,7 @@ function rollSetup() {
     buy0 = num("rBuy", 0),
     db0 = diceBuy(num("rFree", 0), buy0),
     useM0 = side === "crew" && $("#rUseM").checked ? Math.min(state.momentum, db0.cost) : 0,
-    xm = rollExtra(who),
+    xm = rollExtra(who, side),
     // Fatigued +1 (Core p. 278); within Reach of an enemy +1 unless it's a melee attack (p. 286); a second major action +1 (p. 289)
     base =
       Math.max(0, num("rDiff", 1) + traitMod()) +
@@ -312,7 +317,9 @@ function rollSetup() {
     // count: a ship action is helped by the ship and up to one character (p. 178)
     xa = extraAssists(!!($("#rShip") && $("#rShip").value), num("rAT", 0), num("rAT2", 0)),
     cost = db.cost + tm.cost + xa + xm.cost,
-    useM = side === "crew" && $("#rUseM").checked ? Math.min(state.momentum, cost) : 0,
+    // Direct and a second major action come out of Momentum first and never become Threat (rollExtra); the rest only
+    // when "Pay with Momentum first" is ticked
+    useM = side === "crew" ? Math.min(state.momentum, xm.cost + ($("#rUseM").checked ? cost - xm.cost : 0)) : 0,
     dept0 = clamp(num("rDeptV", 0), 0, 5),
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : dept0, // Collaboration: the ally's department rating
     ad = clamp(num("rAD", 0), 0, 5),
@@ -438,7 +445,7 @@ function rollInput(ev) {
       .join(" and ");
   // extra actions (Core p. 289): once a round; a Direct gives a major action without the +1
   if ($("#rXMaj")) {
-    $("#rXMaj").disabled = s.xm.used || !!s.xm.dir;
+    $("#rXMaj").disabled = s.xm.used || !!s.xm.dir || s.xm.sShort;
     if ($("#rXMaj").disabled) $("#rXMaj").checked = false;
   }
   if ($("#rDir")) $("#rDir").disabled = s.xm.used;
@@ -449,9 +456,13 @@ function rollInput(ev) {
         " Directs: " +
         (s.xm.cost ? "1 Momentum" : "no cost (Crisis Management)") +
         ", and assists with Control + Command. No +1 Difficulty."
-      : s.xm.second
-        ? "2 Momentum, and +1 Difficulty."
-        : "";
+      : s.xm.dShort
+        ? "Direct costs " + directCost(rollDirector()) + " Momentum and the group has " + state.momentum + ". It can't be paid with Threat."
+        : s.xm.second
+          ? "2 Momentum, and +1 Difficulty."
+          : s.xm.sShort && c && !isShip(c)
+            ? "A second major action costs 2 Momentum and the group has " + state.momentum + ". It can't be paid with Threat."
+            : "";
   $("#rXW").hidden = !c || isShip(c);
   let t =
     (after ? "Difficulty " + s.diff + " after " + after + ". " : "") +

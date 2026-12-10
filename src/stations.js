@@ -2,6 +2,13 @@
 // task opens the roll dialog set up for it; on a success, its result box (shipActBox) applies the effect. Actions that are
 // no task (Modulate Shields, Attack Pattern) mark the ship. "It worked" applies an effect rolled elsewhere (a phone).
 // Own-words summaries; numbers from the book.
+// range bands for sensor actions (Core p. 304): Difficulty +1 for each band beyond Close
+const SENSOR_RANGES = ["Close", "Medium", "Long", "Extreme"];
+// the start of a fight: round 1 and nobody in the scene has taken a turn yet (for the alert status, Game Toolkit p. 29)
+const fightStart = c => {
+  const sc = state.scenes ? state.scenes.find(s => s.id === c.sceneId) : null;
+  return (!sc || (sc.round || 1) === 1) && !state.chars.some(x => x.sceneId === c.sceneId && (x.acted || x.turns));
+};
 const STATION_ACTS = [
   {k: "regen", st: "Operations", n: "Regenerate Shields", roll: ["control", "engineering"], assist: ["structure", "engineering"], reserve: true,
     diff: c => 2 + (c.shields === 0 ? 1 : 0), s: "Shields back equal to the roller's Engineering, +2 for each Momentum spent. 1 harder at 0 shields. Uses Reserve Power."},
@@ -26,6 +33,8 @@ const STATION_ACTS = [
   {k: "dc", st: "Operations", n: "Damage Control", s: "Patch a breach: tap the breach on the card."},
   {k: "reroute", st: "Operations", n: "Reroute Power", reserve: true, sys: true,
     s: "No roll: Reserve Power to one system. The next task it assists, the ship's die counts as a 1 and each complication counts as two. Uses Reserve Power."},
+  {k: "alert", st: "Tactical", n: "Alert status", alert: true, show: c => fightStart(c),
+    s: "Before anyone's first turn of a ship fight. A ship that is hit goes to Red."},
   {k: "shields", st: "Tactical", n: "Prepare: shields", minor: true, s: "A minor action. Lowered, the maximum is 0; raised, they come back to what they were."},
   {k: "arm", st: "Tactical", n: "Prepare: weapons", minor: true, s: "A minor action. Weapons attacks need the weapons armed, and enemies can tell."},
   {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it. Not at 0 shields."},
@@ -37,11 +46,11 @@ const STATION_ACTS = [
   // offered only while this ship is held (held: true)
   {k: "freeW", st: "Tactical", n: "Break free: disable the emitter", held: true, roll: ["control", "security"], assist: ["weapons", "security"], diff: c => c.tractorStr || 2,
     s: "This ship is held by a tractor beam. Success frees it.", done: "the ship breaks free of the tractor beam."},
-  {k: "scan", st: "Sensors", n: "Scan for Weakness", roll: ["control", "science"], assist: ["sensors", "security"], diff: () => 2, target: true,
+  {k: "scan", st: "Sensors", n: "Scan for Weakness", roll: ["control", "science"], assist: ["sensors", "security"], diff: () => 2, target: true, range: true,
     s: "The next attack on the target gets +2 damage, or Piercing."},
-  {k: "sweep", st: "Sensors", n: "Sensor Sweep", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 1,
-    s: "Basic facts about one zone; Momentum buys more. 1 harder for each range band beyond Close."},
-  {k: "reveal", st: "Sensors", n: "Reveal", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 3,
+  {k: "sweep", st: "Sensors", n: "Sensor Sweep", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 1, range: true,
+    s: "Basic facts about one zone; Momentum buys more."},
+  {k: "reveal", st: "Sensors", n: "Reveal", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 3, range: true,
     s: "Finds the zone of one hidden ship within Long range; attacks on it are 2 harder."},
   {k: "freeS", st: "Sensors", n: "Break free: disrupt the emitter", held: true, roll: ["reason", "science"], assist: ["sensors", "science"], diff: c => c.tractorStr || 2,
     s: "This ship is held by a tractor beam. Success frees it.", done: "the ship breaks free of the tractor beam."},
@@ -139,12 +148,15 @@ function stationsDlg(c) {
         : ""
     }
       ${crew.length ? html`<label for="stBy">Who takes the action</label><select id="stBy">${crew.map(x => html`<option value="${x.id}"${x === by ? " selected" : ""}>${x.name}</option>`)}</select>` : ""}
+      <label for="stRange">Sensor range</label><select id="stRange">${SENSOR_RANGES.map((r, i) => html`<option value="${String(i)}"${i === (dlg.stRange || 0) ? " selected" : ""}>${r}${i ? ": +" + i + " Difficulty" : ""}</option>`)}</select>
       ${foes.length ? html`<label for="stT">Target, for actions that need one</label><select id="stT">${foes.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>` : ""}
       ${(() => {
           // one action's row; the rare, drastic ones (saucer separation, ramming, abandon ship) fold into one "Emergency
           // manoeuvres" box under all the stations, each named with its station
           const row = (a, rare) => {
-          const off = a.reserve && c.side !== "gm" && !c.reserve,
+          // an NPC ship has no Reserve Power but may still Warp, unless its Engines have an unpatched breach (Technical
+          // Manual p. 19, the owner's answer 7 of 2026-12-10)
+          const off = (a.reserve && c.side !== "gm" && !c.reserve) || (a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0),
             need = (a.target && !foes.length) || (a.noStruct && sepBlocked(c));
           return html`<div class="stAct"><p><b>${rare ? a.st + ": " + a.n : a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}</p><div class="cardBtns">${
             a.go
@@ -159,6 +171,8 @@ function stationsDlg(c) {
                 ? html`<label class="sr" for="stSys">System</label><select id="stSys">${SYS.map(k => html`<option value="${k}">${cap(k)}</option>`)}</select><button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${moreBtn(crew)}${
                     hasTalent(c, "Secondary Reactors") && !c.secUsed && state.momentum >= 2 ? html`<label class="chk"><input id="stSec" type="checkbox"> Secondary Reactors: 2 Momentum to keep Reserve Power</label>` : ""
                   }`
+                : a.alert
+                  ? html`<label class="sr" for="stAlert">Alert status</label><select id="stAlert">${ALERTS.map(([k, n]) => html`<option value="${k}"${k === (c.alert || "red") ? " selected" : ""}>${n}</option>`)}</select><button type="button" class="btn" data-sta="alert">Declare</button>`
                 : a.minor
                   ? html`<button type="button" class="btn" data-sta="${a.k}">${a.k === "shields" ? (c.shieldsDown ? "Raise shields" : "Lower shields") : c.disarmed ? "Arm weapons" : "Disarm weapons"}</button>`
                   : a.cond
@@ -217,6 +231,15 @@ onDlg("sta", b => {
     pools();
     renderRoster();
     return stationsDlg(after);
+  }
+  if (a.alert) {
+    const lvl = ($("#stAlert") && $("#stAlert").value) || "red";
+    setAlert(c, lvl);
+    addLog(c.name + ": " + (ALERTS.find(x => x[0] === lvl) || ALERTS[0])[1].replace(/^(\w+)/, "$1 alert") + ".", c.sceneId);
+    save();
+    pools();
+    renderRoster();
+    return stationsDlg(c);
   }
   // Reroute Power and Prepare (Core pp. 185, 303 and 305): no roll
   if (a.sys || a.minor) {
@@ -287,7 +310,10 @@ function shipActRoll(c, a, act) {
     c.regainTries = (c.regainTries || 0) + 1;
     c.conds = list(c.conds).filter(k => k !== "regain");
   }
-  const d = typeof a.diff === "function" ? a.diff(c) : a.diff,
+  // sensor major actions are 1 harder for each range band beyond Close (Core p. 304)
+  const rb = a.range && $("#stRange") ? clamp(+$("#stRange").value || 0, 0, SENSOR_RANGES.length - 1) : 0;
+  if (a.range) dlg.stRange = rb;
+  const d = (typeof a.diff === "function" ? a.diff(c) : a.diff) + rb,
     by = c.side === "gm" ? c : charById(dlg.stBy);
   closeDlg();
   openRoll(by && by.sceneId === cur().id ? by : undefined);
@@ -305,7 +331,7 @@ function shipActRoll(c, a, act) {
   }
   rollFill();
   rollInput();
-  $("#dlgTitle").textContent = a.n + ": " + c.name;
+  $("#dlgTitle").textContent = a.n + (rb ? " (" + SENSOR_RANGES[rb] + " range)" : "") + ": " + c.name;
   save();
 }
 // the result box in the roll dialog: on a success, apply what the action does; first, the ship talents that bear on it

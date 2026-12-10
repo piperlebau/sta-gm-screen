@@ -3,6 +3,34 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-10 Bug-fix batch before the owner's first session (Claude Opus 5.5)
+- Data (2025 printing and her answers): D'Deridex Scale 7, Resistance 7, Shields 22, Disruptor Banks 10, Tractor Strength 6, in
+  ships.json and the spaceframe (the frame's Tractor Strength 6 is Claude's call by the same formula as answer 12; the 2025
+  p. 209 still prints 5); Crisis and Emergency Response Medicine 3, Science 2; Constitution Resistance 4 and D'Kora Shields 23
+  (answer 6: the only two Core NPC ships with number-changing talents; rules_test now adds shipTalentMods to the formula
+  check); Moq'var Personal Threat 10 (answer 10); Romulan Uhlan no focuses (answer 11); Extensive Shuttlebays text and the
+  Small Craft Readiness row: without it only Scale 1 craft (erratum 5).
+- Talents (erratum 3): Attack Run, Starship Expert and Strafing Run trigger on taking the action. Attack Pattern has no roll in
+  the app, so only the texts changed, and Starship Expert's roll-dialog note now shows success or not.
+- NPC maker: Gorn Daring, Fitness, Reason; Tholian Control, Daring, Fitness; Borg any three (the role's three highest), all
+  "from Allies and Adversaries" and listed with the book species. Regenerated npcs_homemade2/3.json (Gorn Mercenary, Tholian
+  Envoy, Borg Queen changed; Vorta Negotiator and Hugh also picked up the current species ability texts).
+- Momentum only: an extra minor action is not Immediate (conflict.json, starships.json, rules.js comment); Direct and a
+  second major action come out of Momentum first and can't become Threat, in the GM roller (rollExtra(who, side): dShort,
+  sShort) and on the phone (answers 2 and 3).
+- Reversal "2 per PC present" now multiplies: the count starts at the player characters in the scene (push.js).
+- Ramming rounds half the zones up (shipfire.js, G53).
+- An Engines breach (unpatched) stops an NPC ship's Warp (Technical Manual p. 19; stations.js).
+- Sensor range (Core p. 304): a "Sensor range" choice in Station actions; Scan for Weakness, Sensor Sweep and Reveal get +1
+  Difficulty per band beyond Close, and the roll's title names the range.
+- Alert status (Game Toolkit p. 29, her decision (a)): "Alert status" under Tactical in Station actions before anyone's first
+  turn: Red (default), Yellow, No alert. A hit sends a ship at Yellow or no alert to Red (rules.js setAlert, shipHit).
+- Lie (answer 4): the Deception texts say the target needs more successes than the liar. There is no Deception roll mode.
+- The c24 career events button opens p. 13.
+- Not done, waiting on the cloak feature (none in the app yet): answers 7 (NPC ships cloak without Reserve Power), 8
+  (shields down after decloaking) and 9 (T'Liss Prototype and cloak limits). Answer 5 (bridge stations) is in the big build.
+- Tests: rules_test alert checks; gm_test part "fixes1210" (13 checks); phone_test's second major action now pays Momentum.
+
 ## 2026-12-10 The full book read (5 reports), and the owner's decisions on its Differs rows (Claude Opus 5.5)
 - Reports in docs/coverage/: technical-manual (266 rows), allies-and-adversaries (191), toolkit-sheets-screen (93), 23rd-century-campaign-guide (84), 24th-century-campaign-guide (78). 712 rows; 412 Missing, 12 Differs.
 - The 12 Differs:

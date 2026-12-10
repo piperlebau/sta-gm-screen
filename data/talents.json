@@ -645,7 +645,7 @@
   "name": "Attack Run",
   "category": "Conn",
   "requirement": "Conn 4+",
-  "text": "Succeeding with the Attack Pattern major action means the usual Difficulty reduction it grants to enemy Attacks against you is withheld.",
+  "text": "Whenever you take the Attack Pattern major action, enemy Attacks against you don't get the usual Difficulty reduction from it.",
   "page": 158
  },
  {
@@ -749,7 +749,7 @@
   "name": "Starship Expert",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "When you succeed at a Conn task to identify or understand a type of starship, you gain 1 bonus Momentum, usable only for Obtain Information or toward Create Trait for a known or observed weakness of that ship.",
+  "text": "When you take a Conn task to identify or understand a type of starship, you gain 1 bonus Momentum, usable only for Obtain Information or toward Create Trait for a known or observed weakness of that ship.",
   "page": 159
  },
  {
@@ -757,7 +757,7 @@
   "name": "Strafing Run",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "After succeeding at Attack Pattern and then Keeping the Initiative, that Keep costs 0. If the next character to act makes an Attack, they may re-roll one d20.",
+  "text": "After taking Attack Pattern and then Keeping the Initiative, that Keep costs 0. If the next character to act makes an Attack, they may re-roll one d20.",
   "page": 159
  },
  {

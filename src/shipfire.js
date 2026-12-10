@@ -92,7 +92,7 @@ const ramWeapon = (c, zones) => ({
   name: "Ram",
   type: "Ram",
   range: "Close",
-  damage: (c.scale || 1) + Math.floor(zones / 2),
+  damage: (c.scale || 1) + Math.ceil(zones / 2), // half the zones moved, rounded up (Core p. 254)
   qualities: "Intense, Devastating, Piercing"
 });
 function fireNow() {
@@ -181,7 +181,7 @@ function fireNow() {
     threat: torp ? (salvo ? 3 : 1) : 0,
     ram,
     zones,
-    back: ram && T ? (T.scale || 1) + Math.floor(zones / 2) : 0
+    back: ram && T ? (T.scale || 1) + Math.ceil(zones / 2) : 0
   };
 }
 const shotOf = f => ({

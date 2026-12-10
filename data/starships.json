@@ -87,7 +87,7 @@
     ],
     [
      "Small Craft Readiness",
-     "Scale - 1 active small craft per scene"
+     "Scale - 1 active small craft per scene; Scale 1 craft only, unless Extensive Shuttlebays"
     ],
     [
      "NPC ship turns per round",
@@ -254,7 +254,7 @@
   "explain": "Starship combat uses the same rounds and alternating turns as any other conflict. On a turn, a player character works one bridge station and takes actions from that station's list plus the standard ones. A hit usually wears down shields first, so ship fights last longer than personal ones.",
   "details": [
    "A character can work only one station per turn, and cannot use a station someone else is occupying.",
-   "An extra minor action costs 1 Momentum (Immediate).",
+   "An extra minor action costs 1 Momentum (not Immediate, so not payable with Threat).",
    "A second major action comes from the Direct action or from spending 2 Momentum after a success, which adds 1 Difficulty. Nobody gets more than two major actions in a round.",
    "Talking is free, including across the ship, unless internal communications are damaged.",
    "Personal combat actions are still available, for example when repelling boarders.",

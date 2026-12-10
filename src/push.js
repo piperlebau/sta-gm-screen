@@ -361,9 +361,12 @@ function spendDlg(k) {
     for (const r of e.table.rows) {
       const n = /^\d+$/.test(String(r[1]).split(/\s/)[0]) && !/,|\bor\b/.test(r[1]) ? parseInt(r[1], 10) : 0,
         pick = /,|\bor\b/.test(r[1]) ? (String(r[1]).match(/\d+/g) || []).map(Number) : []; // "1 or 2" (Disarm), "1, 2, 3" (Buy d20s)
-      const tn = spendTalentNote(r[0]);
+      const tn = spendTalentNote(r[0]),
+        // "each" (a count the GM sets) or "per PC present" (Reversal, Core p. 264): set to the player characters in this scene
+        multi = /each|\bper\b/i.test(r[1]),
+        per = /\bper\b/i.test(r[1]) ? clamp(state.chars.filter(c => c.kind === "pc" && c.sceneId === cur().id).length, 1, 9) : 1;
       h += html`<div class="spRow"><div><b>${r[0]}</b> <span class="sub">${r[1]}</span><br><span class="sub">${r[2] || ""}</span>${tn ? html`<br><span class="sub">${tn}</span>` : ""}</div>
-        ${n ? html`${/each/i.test(r[1]) ? html`<span class="spEachW"><label class="sr" for="spE${id}${r[0].length}">How many</label><input class="spEach" id="spE${id}${r[0].length}" type="number" inputmode="numeric" min="1" max="9" value="1" aria-label="How many"> ` : html`<span>`}<button type="button" class="btn" data-sp="${n}" data-what="${r[0]}"${n > have ? " disabled" : ""}>Spend ${n}${/each/i.test(r[1]) ? " each" : ""}</button></span>` : pick.length ? html`<span><select class="spAmt" aria-label="How much">${pick.map(v => html`<option${v > have ? " disabled" : ""}>${raw(v)}</option>`)}</select> <button type="button" class="btn" data-sp="pick" data-what="${r[0]}"${pick[0] > have ? " disabled" : ""}>Spend</button></span>` : html`<span></span>`}</div>`;
+        ${n ? html`${multi ? html`<span class="spEachW"><label class="sr" for="spE${id}${r[0].length}">How many</label><input class="spEach" id="spE${id}${r[0].length}" type="number" inputmode="numeric" min="1" max="9" value="${per}" aria-label="How many"> ` : html`<span>`}<button type="button" class="btn" data-sp="${n}" data-what="${r[0]}"${n > have ? " disabled" : ""}>Spend ${n}${multi ? " each" : ""}</button></span>` : pick.length ? html`<span><select class="spAmt" aria-label="How much">${pick.map(v => html`<option${v > have ? " disabled" : ""}>${raw(v)}</option>`)}</select> <button type="button" class="btn" data-sp="pick" data-what="${r[0]}"${pick[0] > have ? " disabled" : ""}>Spend</button></span>` : html`<span></span>`}</div>`;
     }
     h += "</div>";
   }

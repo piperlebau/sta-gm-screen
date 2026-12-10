@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, lieRange, resistStress, sensorSuites});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, lieRange, resistStress, sensorSuites, setAlert, ALERTS, shipHit, shipTalentMods});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -63,8 +63,10 @@ eq("d20 rolls 1 to 20", [lo, hi], [1, 20]);
 eq("Weapons and Structure bonus table", [6, 7, 8, 9, 10, 11, 12, 13, 14].map(R.structBonus), [0, 1, 1, 2, 2, 3, 3, 4, 4]);
 const BOOK = JSON.parse(fs.readFileSync(path.join(root, "data/ships.json"), "utf8"));
 for (const s of BOOK) {
-  eq(s.name + ": shields = Structure + Scale + Security", R.shipShields(s), s.shields);
-  eq(s.name + ": Resistance = half Scale, rounded up, + Structure bonus", R.shipResistance(s), s.resistance);
+  // talents that change the numbers are added on top of the book's formula numbers (the owner's answer 6 of 2026-12-10)
+  const mods = R.shipTalentMods(n => (s.special || []).some(t => String(t.name).split(" (")[0] === n));
+  eq(s.name + ": shields = Structure + Scale + Security, + talents", R.shipShields(s) + mods.shields, s.shields);
+  eq(s.name + ": Resistance = half Scale, rounded up, + Structure bonus, + talents", R.shipResistance(s) + mods.res, s.resistance);
   for (const w of s.weapons) {
     if (/tractor/i.test(w.type)) {
       eq(s.name + " " + w.name + ": tractor Strength is Scale - 1", w.qualities, "Strength " + (s.scale - 1));
@@ -1071,6 +1073,23 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   // the second ship die scores like the first: 2 + 1 from the ship's dice, with the leader's 1 success
   const t = R.rollTally({dice: [5, 15], target: 10, dept: 2, focus: false, assist: 2, at: 10, ad: 2, af: true, more: [{v: 8, at: 10, ad: 2, af: true}], diff: 2, range: 1});
   eq("Advanced Sensor Suites: both ship dice count", [t.lead, t.aS, t.total], [1, 3, 4]);
+}
+{
+  // alert status (Game Toolkit p. 29): Red up and armed, Yellow up only, none both down; a hit sends a ship to Red
+  const mk = () => ({scale: 4, side: "gm", shields: 14, shieldsMax: 14, resistance: 3, systems: {structure: 7}, breaches: {}, patched: {}});
+  const r = mk(), y = mk(), z = mk();
+  R.setAlert(r, "red");
+  R.setAlert(y, "yellow");
+  R.setAlert(z, "none");
+  eq("Alert: Red, Yellow, none", [!!r.shieldsDown, r.disarmed, !!y.shieldsDown, y.disarmed, z.shieldsDown, z.disarmed, z.shields], [false, false, false, true, true, true, 0]);
+  R.setAlert(z, "yellow");
+  eq("Alert: none to Yellow raises the shields to full", [z.shieldsDown, z.shields, z.disarmed], [false, 14, true]);
+  const h = R.shipHit(y, {dmg: 5}, () => 10);
+  eq("Alert: a ship at Yellow that is hit goes to Red", [y.alert, y.disarmed, !!y.shieldsDown, h.out.some(s => /Red alert/.test(s))], ["red", false, false, true]);
+  const n = mk();
+  R.shipHit(n, {dmg: 5}, () => 10);
+  eq("Alert: no alert declared, a hit changes nothing", [n.alert, !!n.disarmed], [undefined, false]);
+  eq("Alert: three choices, Red first", R.ALERTS.map(x => x[0]), ["red", "yellow", "none"]);
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);
