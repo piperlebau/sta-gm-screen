@@ -3,6 +3,29 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-10 Redesign: critique, plan, and the first two decisions (Claude Opus 5.5)
+- The owner said the app "kinda looks like ai slop" and asked for a critical look at the whole project. The read-only
+  critique is in docs/design-critique.md (39 screenshots in docs/design-critique/).
+- The plan she accepted:
+  1. Rank the GM's actions.
+  2. Choose the interaction model.
+  3. Build a parts kit (Design System artifact, DESIGN.md rules, design_test enforcement).
+  4. Redesign the core loop with it.
+  5. Move everything else over, then resume features.
+  New features wait until step 4 is done, including the big build from the book read. The bug-fix batch stays.
+- Step 1 (docs/gm-actions-ranked.md): play is balanced at her table, and the app must suit any table. Rolls arrive from
+  phones, from the GM and from real dice at the same time. So there is one action flow for every kind of conflict,
+  coloured by the part of the game: red combat, blue ship, gold social.
+- Step 2: the owner chose **B, a docked action panel**, over A, a chain of pop-ups. Mockups are on the design canvas
+  https://claude.ai/artifact/ALugPeNZQHyjsAWqi94EaC; sources are in docs/mockups/step2/.
+  - The panel covers the middle of the scene view.
+  - Momentum, Threat and In this scene stay visible and react: Acting, Target, Rolling on phone, Goes down.
+  - It runs numbered steps: Choose, Roll, Result.
+  - The Roll step shows where the roll is (on a phone, here, or real dice typed in), and the GM can take it over.
+  - Only the selected tile is filled; the others are outlines.
+  - A row or link shows only when it applies: e.g. the defence focus only for an opposed attack on a target with focuses
+    (Minor NPCs have none, Core p. 346).
+
 ## 2026-12-10 Bug-fix batch before the owner's first session (Claude Opus 5.5)
 - Data (2025 printing and her answers): D'Deridex Scale 7, Resistance 7, Shields 22, Disruptor Banks 10, Tractor Strength 6, in
   ships.json and the spaceframe (the frame's Tractor Strength 6 is Claude's call by the same formula as answer 12; the 2025
