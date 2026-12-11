@@ -2111,8 +2111,8 @@ async def roll1210(b):
     """2026-12-10 roll redesign (mockups E1 to E4): dice boxes, the answer first, spends and the pool cap, succeed at a cost,
     complications one by one, picking dice to re-roll (Moment of Inspiration, Core p. 262)."""
     pg, errs = await fresh(b, 1280, 670)
-    await pg.evaluate(PC); await pg.evaluate(PC, {"id": "pc2", "name": "Okafor"})
-    await pg.evaluate("state.momentum = 5; state.threat = 3; state.guide = true; save(); pools(); openRoll(charById('pc1'))")
+    await pg.evaluate(PC, {"values": ["Duty first"]}); await pg.evaluate(PC, {"id": "pc2", "name": "Okafor"})
+    await pg.evaluate("state.directives = ['Protect the colony']; state.momentum = 5; state.threat = 3; state.guide = true; save(); pools(); openRoll(charById('pc1'))")
     await pg.click('#rPick [data-pk="reason"]'); await pg.click('#rPick [data-pk="science"]')
     await pg.select_option("#rMode", "manual"); await pg.wait_for_timeout(50)
     check("real dice: one box per die, and the button says what's missing", await pg.locator("#rBoxes input").count() == 2 and await pg.inner_text("#rGo") == "2 dice to go" and await pg.is_disabled("#rGo"))
@@ -2144,8 +2144,10 @@ async def roll1210(b):
     await pg.select_option("#rMode", "digital"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
     await pg.click("#rResult .die >> nth=0")
     check("tapping a die starts picking, with its own buttons", await pg.inner_text("#rRR") == "Re-roll 1 die" and await pg.is_visible("#rRRX") and await pg.is_hidden("#rDone"))
-    await pg.click('[data-r="rrwhy"][data-v="det"]'); await pg.click("#rRR"); await pg.wait_for_timeout(100)
-    check("Determination pays for the re-roll", await pg.evaluate("charById('pc1').det") == 0 and await pg.evaluate("state.log.some(l => /Moment of Inspiration/.test(l.text))") and await pg.is_hidden("#rRR"))
+    await pg.click('[data-r="rrwhy"][data-v="det"]')
+    check("Determination asks for the value it draws on (Core p. 262), and waits for it", await pg.locator('[data-r="rrval"]').count() == 2 and await pg.is_disabled("#rRR") and await pg.inner_text("#rRR") == "Pick what they draw on")
+    await pg.click('[data-r="rrval"][data-v="Duty first"]'); await pg.click("#rRR"); await pg.wait_for_timeout(100)
+    check("Determination pays for the re-roll, and the value's use is noted", await pg.evaluate("charById('pc1').det") == 0 and await pg.evaluate("state.log.some(l => /drawing on .Duty first.*Moment of Inspiration/.test(l.text))") and await pg.evaluate("charById('pc1').vuses.some(u => u.v === 'Duty first' && u.how === '+')") and await pg.is_hidden("#rRR"))
     check("no page errors (roll1210)", not errs, errs[:2])
     await pg.context.close()
 

@@ -472,8 +472,10 @@ function rollInput(ev) {
   if (plainR) $("#rDone").textContent = momLeft(rs.side, Math.max(0, (roll.mom || 0) - spendOf(roll.spend || {}))).done;
   $("#rAgain").classList.toggle("pri", !plainR);
   $("#rRR").hidden = $("#rRRX").hidden = !rrOn;
-  $("#rRR").textContent = "Re-roll " + (roll.picked.length || "") + (roll.picked.length === 1 ? " die" : " dice");
-  $("#rRR").disabled = !roll.picked.length;
+  // the button says what's still needed: a die, then (for Determination) the value drawn on
+  const valNeed = roll.rrWhy === "det" && !roll.rrVal;
+  $("#rRR").textContent = !roll.picked.length ? "Tap the dice to re-roll" : valNeed ? "Pick what they draw on" : "Re-roll " + roll.picked.length + (roll.picked.length === 1 ? " die" : " dice");
+  $("#rRR").disabled = !roll.picked.length || valNeed;
   if (rrOn) $("#rAgain").hidden = $("#rEdit").hidden = $("#rNewG").hidden = true;
   if (need) {
     $("#rCost").textContent = "Choose an attribute and a department for " + c.name + " to roll.";
@@ -737,10 +739,12 @@ function rollShow() {
     h += '<p class="sub">The assist die succeeded, but it does not count because the leader scored no successes.</p>';
   if (rr) {
     // picking dice to re-roll (Core p. 262 Moment of Inspiration; talents; Aim): the reason is optional, Determination is paid
+    // Determination needs a value of theirs, or a mission Directive, that fits what they're doing (Core p. 262)
     const pc = who && who.kind === "pc",
       nv = npcValueOn(who),
+      dvals = pc ? usableValues(who).concat((state.directives || []).map(d => "Directive: " + d)) : [],
       why = [
-        pc ? ["det", "Determination", who.name + " has " + (who.det || 0), !(who.det > 0)] : null,
+        pc ? ["det", "Determination", !(who.det > 0) ? who.name + " has none" : dvals.length ? who.name + " has " + who.det : "no value or Directive to draw on", !(who.det > 0) || !dvals.length] : null,
         nv ? ["value", "A value", NPC_VALUE + " Threat", !npcSpend(who, NPC_VALUE, state.threat, !!who.ally).ok] : null,
         ["talent", "A talent", "", false],
         ["aim", "Aim", "", false]
@@ -748,7 +752,13 @@ function rollShow() {
     h += html`<div class="rSec"><p class="k-group-label">Pick the dice to re-roll</p><p class="k-group-label">Re-rolled because of</p><div class="k-choice" style="--k-cols:${why.length}">${why.map(
       ([k, n, d, off]) =>
         html`<button type="button" class="k-tile" data-r="rrwhy" data-v="${k}" aria-pressed="${roll.rrWhy === k ? "true" : "false"}"${off ? " disabled" : ""}><b>${n}</b>${d ? html`<small>${d}</small>` : ""}</button>`
-    )}</div></div>`;
+    )}</div>${
+      roll.rrWhy === "det"
+        ? html`<p class="k-group-label">Drawing on</p><div class="k-choice" style="--k-cols:${Math.min(3, dvals.length)}">${dvals.map(
+            v => html`<button type="button" class="k-tile k-small" data-r="rrval" data-v="${v}" aria-pressed="${roll.rrVal === v ? "true" : "false"}"><b>${v}</b></button>`
+          )}</div>`
+        : ""
+    }</div>`;
   } else {
     if (s.tm) h += talentResult(s.tm, ok, s.diff);
     if (roll.shipAct) h += shipActBox(ok, mom);
@@ -963,13 +973,20 @@ onDlg("r", b => {
   if (a === "rrmode" || a === "rrcancel") {
     roll.rr = a === "rrmode";
     roll.picked = [];
-    roll.rrWhy = null;
+    roll.rrWhy = roll.rrVal = null;
     rollShow();
     return rollInput();
   }
   if (a === "rrwhy") {
     roll.rrWhy = roll.rrWhy === b.dataset.v ? null : b.dataset.v;
-    return rollShow();
+    roll.rrVal = null;
+    rollShow();
+    return rollInput();
+  }
+  if (a === "rrval") {
+    roll.rrVal = roll.rrVal === b.dataset.v ? null : b.dataset.v;
+    rollShow();
+    return rollInput();
   }
   if (a === "reroll") {
     if (!roll.rr) {
@@ -985,9 +1002,11 @@ onDlg("r", b => {
     const c = rollWho(),
       n = roll.picked.length,
       dn = n + (n === 1 ? " die" : " dice");
-    if (roll.rrWhy === "det" && c && c.det > 0) {
+    if (roll.rrWhy === "det") {
+      if (!(c && c.det > 0 && roll.rrVal)) return;
       c.det--;
-      addLog(c.name + " spends 1 Determination to re-roll " + dn + " (Moment of Inspiration, Core p. 262).", cur().id);
+      noteValueUse(c, roll.rrVal, "+"); // a value used: it counts at the end of the mission (develop.js)
+      addLog(c.name + " spends 1 Determination, drawing on \u201c" + roll.rrVal + "\u201d, to re-roll " + dn + " (Moment of Inspiration, Core p. 262).", cur().id);
     } else if (roll.rrWhy === "value" && c && npcValueOn(c)) {
       const pay = npcSpend(c, NPC_VALUE, state.threat, !!c.ally);
       if (!pay.ok) return;
@@ -998,7 +1017,7 @@ onDlg("r", b => {
     roll.picked.forEach(i => (roll.dice[i] = d20()));
     roll.picked = [];
     roll.rr = false;
-    roll.rrWhy = null;
+    roll.rrWhy = roll.rrVal = null;
     save();
     pools();
     renderRoster();

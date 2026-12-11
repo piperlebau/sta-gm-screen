@@ -35,6 +35,10 @@ Format:
 - Tests: phone_test part roll1210 (9 checks); design_test skips the hidden raw dice fields for tap size.
 - Fix (the owner spotted it): the phone's dice numbers sat off-centre; the phone's dice are text, not buttons, and the
   new style never centred them. Both roll tests now measure it. DESIGN.md's review gains check 9, "Up close".
+- Fix: on the GM screen, a Determination re-roll now asks which value or mission Directive the character draws on
+  (Core p. 262), as the phone already did. The button waits ("Pick what they draw on"), the log names it, and the
+  value's use is noted for the end of the mission. With no value or Directive to draw on, Determination can't be
+  picked. Also: the ring round a picked die is no longer clipped at the top.
 - Not yet: re-rolling typed real dice on the GM screen (not offered before either); restyling the phone's dialog
   frame itself (step 5).
 
