@@ -482,7 +482,7 @@ function rollInput(ev) {
   if (id === "rSpT") roll.spTrait = $("#rSpT").value;
   const miss = diceBoxes(s, c);
   $("#rGo").textContent = s.manual ? (miss.lead ? miss.lead + (miss.lead === 1 ? " die" : " dice") + " to go" : miss.as ? "Count without " + miss.as + "'s die" : "Count the dice") : "Roll";
-  $("#rModeL").textContent = s.manual ? "Let the app roll instead" : "Type real dice instead";
+  $("#rModeL").textContent = s.manual ? "Let the app roll" : "Type real dice";
   $("#rModeL").hidden = roll.applied;
   $("#rGo").hidden = roll.applied;
   $("#rForm").hidden = roll.applied;

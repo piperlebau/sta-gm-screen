@@ -193,9 +193,10 @@ How to keep agents cheap and safe:
      - Step 3 is done. The parts kit is https://claude.ai/artifact/EXSjhj4BrdkApWsDwo6qBD, with its source in design/kit/.
        It has 14 parts, among them ColumnStrip for the Rules view. build.py puts it in every page with a k- prefix. The
        typefaces are built in, and DESIGN.md rules 11 to 16 apply. design_test lists rule 12's dropdowns as KIT TO DO.
-     - Next is step 4, the core loop, built from the kit: mockup, then her OK, then build. It covers the action panel,
-       the column strip in the Rules view, tiles for the short dropdowns, and the old colours moved to the kit tokens.
-       Then step 5: move the rest over.
+     - Step 4 is under way (each piece: mockup, the designer's review, her OK, build). Done: the docked action panel,
+       tiles for short dropdowns, and the roll (mockups E1 to E4 on the canvas; CHANGELOG 2026-12-11). Next: the roll
+       result on the phone (mockup first), attack and hit in the panel, the column strip in the Rules view, the old
+       colours moved to the kit tokens, then the board. Then step 5: move the rest over.
      - After that, the big build: the book read's content, the sheet's F/G decisions, the cloak feature (answers 7 to
        9), bridge stations (answer 5), optional rules as switches, the gear list.
      - The bug-fix batch is DONE and published.

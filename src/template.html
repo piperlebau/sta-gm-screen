@@ -739,7 +739,7 @@ body:not(.player) #dlg.docked .rR{display:flex;flex-direction:column;gap:var(--k
 body:not(.player) #dlg.docked .rTgtRow{align-items:baseline;gap:6px;margin:var(--k-space-2) 0 0;flex-wrap:wrap}
 body:not(.player) #dlg.docked .rTgtL{padding:0;border-radius:0;background:none;color:var(--k-number);font:500 22px/26px var(--k-font-display);letter-spacing:0;text-transform:none}
 body:not(.player) #dlg.docked #rTgt{min-width:0;padding:0;background:none;color:var(--k-number);font:500 22px/26px var(--k-font-display)}
-body:not(.player) #dlg.docked .rReadBox{padding:0 0 0 6px;background:none}
+body:not(.player) #dlg.docked .rReadBox{flex:1 1 260px;padding:0 0 0 6px;background:none}
 body:not(.player) #dlg.docked .rRead{color:var(--k-ink-muted);font:400 15px/20px var(--k-font-body);letter-spacing:0}
 body:not(.player) #dlg.docked [hidden]{display:none!important}
 /* the roll's real dice (mockup E1): the raw fields stay for typing and tests; boxes show one per die in the foot */
@@ -750,17 +750,18 @@ body:not(.player) #dlg.docked [hidden]{display:none!important}
 #dlgBody .rBox input:focus{border:2px solid var(--k-action);outline:none}
 #dlgBody .rBox input.bad{border:2px solid var(--k-alert)}
 .rBoxSep{width:1px;align-self:stretch;background:var(--k-line)}
-#dlgBody .k-foot .rModeL{align-self:center;font-size:15px}
+#dlgBody .k-foot .rModeL{align-self:center;font-size:15px;white-space:nowrap}
+body:not(.player) #dlg.docked .rBar .k-foot{flex-wrap:nowrap}
 /* the result (mockups E2 to E4): the answer first, then the dice with what each scored */
-#rResult .rHead{display:flex;gap:var(--k-space-4);align-items:flex-start}
-#rResult .rVerdict{flex:1;min-width:0}
+#rResult .rHead{display:flex;flex-wrap:wrap;gap:var(--k-space-3) var(--k-space-4);align-items:flex-start}
+#rResult .rVerdict{flex:1 1 220px;min-width:0}
 #rResult .rWord{margin:0;font:600 40px/44px var(--k-font-display);letter-spacing:.02em}
 #rResult .rWord.ok{color:var(--k-action)}
 #rResult .rWord.bad{color:var(--k-alert)}
 #rResult .rWord.cost{color:var(--k-ink)}
 #rResult .rWhy{margin:2px 0 0;font-size:16px;color:var(--k-ink)}
 #rResult .rRRin{margin-top:var(--k-space-3)}
-#rResult .rDice{margin:0;gap:4px;justify-content:flex-end;align-items:flex-start;max-width:64%}
+#rResult .rDice{margin:0;gap:4px;flex:0 1 auto;align-items:flex-start}
 #rResult .rDie{display:flex;flex-direction:column;align-items:center;gap:6px;width:124px;text-align:center}
 #rResult .rDieWho{min-height:18px;font:500 15px/18px var(--k-font-display);letter-spacing:.04em;text-transform:uppercase;color:var(--k-part)}
 #rResult .rDie .die{width:52px;height:52px;border:0;border-radius:var(--k-radius-tile);background:var(--k-band);color:var(--k-ink);font:500 28px/1 var(--k-font-display);padding:0;opacity:1;outline:0}

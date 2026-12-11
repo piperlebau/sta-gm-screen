@@ -3,6 +3,31 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-11 Redesign step 4: the roll in the action panel (Claude Opus 5.5)
+- GM dialogs dock as the action panel beside "In this scene". Lists of six choices or fewer are tiles; on/off choices
+  are tiles that stay pressed. The roll and the attack use their own button bar as the panel's foot, with Close in it.
+- The roll's choose screen: named for who rolls ("T'Lir rolls"); focus as tiles (No focus, or one of theirs);
+  Difficulty and Buy dice beside focus and assists; a plain summary over the foot ("Reason + Science, target 15").
+  Target number and department rating are typed only for someone not in the roster. One scrolling screen, with the
+  rarer options under "Less often". The owner chose no step trail (2026-12-10).
+- Real dice (mockup E1): one box per die in the foot, assists' dice named ("Okafor's die"). A box moves on once its
+  number can't grow; Enter counts; the button says what's missing ("1 die to go"). "Type real dice" and "Let the app
+  roll" switch for one roll.
+- The result, answer first (mockups E2 to E4):
+  - "Success", "Failure" or "Success, at a cost", then each die with what it scored and why ("a 1 counts twice",
+    "18 is over 15", "every 20 is one").
+  - Momentum spends with − and +: Obtain Information, Create a trait (named, joins the scene), Something else. Done
+    saves the rest and says the pool cap ("Done: 1 to the pool, 1 lost"; Core p. 261). An NPC's rest goes to Threat.
+  - Succeed at a cost (Core p. 259) on a failed task by the players' side adds a complication, live.
+  - Each complication is its own choice: a named trait in the scene, or Threat (traded by the players' side, bought
+    off by the GM); tap again to take the Threat back.
+  - Re-roll: tap a die or "Re-roll some dice", pick the reason. Determination pays 1 (Moment of Inspiration,
+    Core p. 262); an NPC's value pays 3 Threat (p. 346). Attacks and ship fire keep their own result boxes.
+- DESIGN.md: the designer's review (eight checks), consulted before showing a mockup and before building.
+- Tests: gm_test part roll1210 (15 checks). Changed: "New roll, same setup" replaces "Roll again"; complications are
+  bought off one by one; the Guard test types both dice. Full suite: ALL OK.
+- Not yet: the phone's roll result (mockup first); re-rolling typed real dice (not offered before either).
+
 ## 2026-12-11 Redesign step 3, part 2: the parts kit in the code (Claude Opus 5.5)
 - build.py builds the kit into every page: the GM page, the phone page, the player reference and the builder.
   - The tokens become CSS custom properties with a k- prefix: --k-ground, --k-action, --k-space-2.
