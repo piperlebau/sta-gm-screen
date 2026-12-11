@@ -52,6 +52,8 @@ a fresh subagent with no build context does the review, so the work isn't gradin
 6. **The flow.** Typing and tapping order, Enter, and a disabled button that says why.
 7. **Names.** A button says exactly what happens and can't be mistaken for another action.
 8. **Phone and GM screen match.** A change to one is checked on the other.
+9. **Up close.** Crop and zoom on small parts (dice, steppers, icons, button labels): misalignment hides at full size.
+   The owner caught off-centre dice numbers on the phone that this review missed (2026-12-11).
 He reports "Must fix" and "Smaller", at most five each.
 
 ## Layout (fresh layout, approved 2026-11-26: canvas "GM screen at 1280×670: fresh layout")

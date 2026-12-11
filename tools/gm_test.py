@@ -2121,6 +2121,7 @@ async def roll1210(b):
     await pg.keyboard.type("1"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(100)
     check("Enter counts the dice; the answer comes first", await pg.inner_text("#rResult .rWord") == "Success" and "3 successes against Difficulty 1" in await pg.inner_text("#rResult"))
     check("each die says what it scored", "a 1 counts twice" in await pg.inner_text("#rResult") and "14 is at or under 15" in await pg.inner_text("#rResult"))
+    check("each die's number sits in the middle of its square", await pg.evaluate("[...document.querySelectorAll('#rResult .rDie .die')].every(d => { const r = d.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(d); const t = g.getBoundingClientRect(); return Math.abs((t.top + t.bottom) / 2 - (r.top + r.bottom) / 2) <= 1.5 && Math.abs((t.left + t.right) / 2 - (r.left + r.right) / 2) <= 1.5; })"))
     check("Done says the pool cap: 2 Momentum, 1 fits", await pg.inner_text("#rDone") == "Done: 1 to the pool, 1 lost")
     await pg.click('[data-r="sp"][data-k="info"][data-d="1"]')
     check("a spend takes Momentum before the pool", await pg.inner_text("#rDone") == "Done: 1 to the pool" and "1 spent." in await pg.inner_text("#rResult .rMomHead"))

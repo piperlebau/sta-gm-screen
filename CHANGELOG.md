@@ -33,6 +33,8 @@ Format:
   dice) are unchanged. Close stays (it warns once about unsaved Momentum). The phone's "bank" action can now carry
   what was spent (boot.js logs it).
 - Tests: phone_test part roll1210 (9 checks); design_test skips the hidden raw dice fields for tap size.
+- Fix (the owner spotted it): the phone's dice numbers sat off-centre; the phone's dice are text, not buttons, and the
+  new style never centred them. Both roll tests now measure it. DESIGN.md's review gains check 9, "Up close".
 - Not yet: re-rolling typed real dice on the GM screen (not offered before either); restyling the phone's dialog
   frame itself (step 5).
 

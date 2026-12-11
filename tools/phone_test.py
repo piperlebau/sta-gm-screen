@@ -726,6 +726,7 @@ async def roll1210(b):
         check("phone: a box moves on by itself", await pl.evaluate("document.activeElement.getAttribute('aria-label')") == "Die 2" and await pl.inner_text("#rGo") == "1 die to go")
         await pl.keyboard.type("1"); await pl.click("#rGo"); await settle(600)
         check("phone: the answer first, each die explained", await pl.inner_text("#rResult .rWord") == "Success" and "a 1 counts twice" in await pl.inner_text("#rResult"))
+        check("phone: each die's number sits in the middle of its square", await pl.evaluate("[...document.querySelectorAll('#rResult .rDie .die')].every(d => { const r = d.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(d); const t = g.getBoundingClientRect(); return Math.abs((t.top + t.bottom) / 2 - (r.top + r.bottom) / 2) <= 1.5 && Math.abs((t.left + t.right) / 2 - (r.left + r.right) / 2) <= 1.5; })"))
         check("phone: Done says the pool cap", await pl.inner_text("#rDone") == "Done: 1 to the pool, 1 lost")
         await pl.click('[data-r="sp"][data-k="info"][data-d="1"]')
         check("phone: a spend comes out before the pool", await pl.inner_text("#rDone") == "Done: 1 to the pool")
