@@ -500,12 +500,15 @@ function tileSelects(root) {
             lab.classList.add("k-cap");
             row.append(lab, col);
             col.append(s, box);
+            row.hidden = s.hidden; // a select hidden before it was wrapped hides its row (the attack's one-injury weapon)
           } else lab.classList.add("k-group-label");
         }
       }
       box.dataset.sig = sig;
       const shown = opts.filter(o => !o.disabled);
-      box.style.setProperty("--k-cols", shown.length <= 3 ? shown.length : shown.length === 4 || shown.length > 6 ? 4 : 3);
+      // pills with a number block need the room: four or more go two to a line (a long weapon name was clipped, 12-11)
+      const numd = shown.some(o => o.dataset.num != null && o.dataset.num !== "");
+      box.style.setProperty("--k-cols", shown.length <= 3 ? shown.length : numd ? 2 : shown.length === 4 || shown.length > 6 ? 4 : 3);
       box.innerHTML = shown
         .map(o => {
           // data-detail gives the tile's second line while the option's own text stays the plain name (dropdowns, tests)

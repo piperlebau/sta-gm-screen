@@ -492,7 +492,7 @@ function rollInput(ev) {
     rrOn = !!roll.rr;
   $("#rDone").hidden = !plainR || rrOn;
   // an attack that hit: applying it is the foot's main button (mockup G2)
-  $("#rApply").hidden = !roll.applied || rrOn || !$("#rResult .atkBox");
+  $("#rApply").hidden = !roll.applied || rrOn || !$("#rResult .atkHit"); // a hit only: an opposed miss has its own box
   if (plainR) $("#rDone").textContent = momLeft(rs.side, Math.max(0, (roll.mom || 0) - spendOf(roll.spend || {}))).done;
   $("#rAgain").classList.toggle("pri", !plainR);
   $("#rRR").hidden = $("#rRRX").hidden = !rrOn;

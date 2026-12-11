@@ -18,6 +18,11 @@ Format:
 - Rank helpers moved to common.js (shared with the phone); the table server sends phones the campaign year, the
   stardate and the ship's alert.
 - Tests: gm_test part frame1211 (8 checks), phone_test part frame1211 (5 checks).
+- Table run (one NPC attack, scripted): 6 GM taps per attack (open the row, Attack, Roll to hit, Roll, Apply,
+  Evade), plus 1 for Battle stations. It found three faults, fixed: an opposed miss showed "Apply the hit" and
+  applying it logged a hit (now only a real hit's box, .atkHit, shows Apply); a one-injury weapon left an empty pill
+  row on opening (a select hidden before the tiles wrapped it now hides its row); four weapon pills with number
+  blocks clipped long names (pills with numbers go two to a line from four).
 - Estimate 45 min / actual about 30 min.
 
 ## 2026-12-11 Attack and hit in the LCARS look, with Trek words (mockups J1, J2) (Claude Opus 5.5)

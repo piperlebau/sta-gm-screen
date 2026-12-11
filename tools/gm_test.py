@@ -2177,6 +2177,9 @@ async def attack1211(b):
     if wl >= 0: await pg.select_option("#kW", str(wl)); await pg.dispatch_event("#kW", "input")
     check("a Deadly-only weapon offers no stun or kill choice: a readout says it", await pg.is_hidden("#kI") and await pg.is_visible("#kIRo") and "only kills" in await pg.inner_text("#kIRoT") and "costs 1 Threat (4 left)" in await pg.inner_text("#kIRoT"))
     check("an NPC with a ranged weapon opens fire", (await pg.inner_text("#dlgTitle")).endswith("opens fire"))
+    await pg.evaluate("closeDlg(); attackDlg(charById('kw'))"); await pg.wait_for_timeout(100)
+    rows = await pg.evaluate("[...document.querySelectorAll('#dlgBody .k-row')].filter(r => r.offsetHeight).map(r => r.innerText.split('\\n')[0].toLowerCase())")
+    check("a one-injury weapon on opening: the readout row only, no empty pill row (table run 12-11)", rows.count("injury") == 1 and all(r for r in rows), rows)
     await pg.evaluate("closeDlg(); attackDlg(charById('pc1'))"); await pg.wait_for_timeout(100)
     await pg.select_option("#kW", "0"); await pg.dispatch_event("#kW", "input")
     check("a phaser has a Setting: set to stun or set to kill", await pg.evaluate("$('#kIL').textContent") == "Setting" and "Set to kill" in await pg.evaluate("[...$('#kI').options].map(o => o.text).join('|')") and await pg.evaluate("[...$('#kI').options].map(o => o.value).join('|')") == "Stun|Deadly")
@@ -2214,6 +2217,10 @@ async def frame1211(b):
       uniformColour({role: 'Commanding Officer'}, 2265), uniformColour({role: 'Chief Engineer'}, 2265), uniformColour({role: 'Commanding Officer'}, 2290),
       uniformColour({departments: {Science: 4, Medicine: 3, Command: 2}}, 0), uniformColour({departments: {Science: 3, Command: 3}}, 0)]""")
     check("uniform colours follow the era and the role", cols == ["#6F9BE0", "#E5675A", "#E3C25E", "#E3C25E", "#E5675A", "", "#6F9BE0", ""], cols)
+    # the table run found this: an opposed miss showed Apply the hit, and applying it logged a hit (fixed: .atkHit only)
+    await pg.evaluate("crypto.getRandomValues = a => { a[0] = 19; return a; }; attackDlg(charById('kw'))"); await pg.wait_for_timeout(100)
+    await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100); await pg.click('#rGo'); await pg.wait_for_timeout(200)
+    check("a miss offers no Apply", (await pg.inner_text("#rResult")).lower().startswith("miss") and await pg.is_hidden("#rApply"))
     check("no page errors (frame1211)", not errs, errs[:2])
     await pg.context.close()
 

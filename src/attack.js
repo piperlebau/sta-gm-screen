@@ -348,7 +348,7 @@ function attackBox(ok, mom, fail) {
     bonus ? "the target is prone: " + bonus + " bonus Momentum to spend on this hit, never saved" : ""
   ].filter(Boolean);
   const areaBox = x => html`<label class="chk"><input class="kArea" type="checkbox" value="${x.id}"> ${x.name}</label>`;
-  return html`<div class="atkBox kBox rSec">${notes.length ? html`<p class="sub">${notes.join("; ")}.</p>` : ""}
+  return html`<div class="atkBox atkHit kBox rSec">${notes.length ? html`<p class="sub">${notes.join("; ")}.</p>` : ""}
     ${maxAdd ? html`<label for="kAdd">Spend Momentum on extra severity (${cost} each, at most +2)</label><select id="kAdd">${Array.from({length: maxAdd + 1}, (_, i) => html`<option value="${i}">+${i}${i ? " for " + i * cost + " Momentum" : ""}</option>`)}</select>` : ""}
     ${others.length && avail ? html`<p class="sub" style="margin:8px 0 0">Area: also hit others in the same zone, 1 Momentum each (Core p. 241)</p>${others.map(areaBox)}` : ""}
     ${dis.length && avail ? html`<label for="kDis">Disarm: they drop a weapon within Reach</label><select id="kDis"><option value="">No</option>${dis.map((d, i) => html`<option value="${i}" data-name="${d.name}" data-detail="${d.cost} Momentum">${d.name} for ${d.cost} Momentum</option>`)}</select>` : ""}
