@@ -742,6 +742,9 @@ body:not(.player) #dlg.docked #rTgt{min-width:0;padding:0;background:none;color:
 body:not(.player) #dlg.docked .rReadBox{padding:0 0 0 6px;background:none}
 body:not(.player) #dlg.docked .rRead{color:var(--k-ink-muted);font:400 15px/20px var(--k-font-body);letter-spacing:0}
 body:not(.player) #dlg.docked [hidden]{display:none!important}
+/* the roll's own foot sits at the bottom of the panel even when the result is short */
+body:not(.player) #dlg.docked #dlgBody:has(> .rBar){display:flex;flex-direction:column}
+body:not(.player) #dlg.docked #dlgBody > .rBar{margin-top:auto}
 /* numbers in a panel use the kit's Stepper: round − and + either side of the number */
 body:not(.player) #dlg.docked .stepper{align-items:center;gap:var(--k-space-2)}
 body:not(.player) #dlg.docked .stepper input{flex:0 0 3ch;width:3ch;padding:0;border:0;background:none;color:var(--k-number);font:500 26px/28px var(--k-font-display);-moz-appearance:textfield}
