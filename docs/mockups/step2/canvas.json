@@ -63,14 +63,14 @@
       "y": 3524,
       "w": 1280,
       "h": 670,
-      "title": "D1 Roll: choose"
+      "title": "D1 Roll: choose (the panel scrolls; summary and Roll stay put)"
     },
     "D2-roll-more.dc.html": {
       "x": 1360,
       "y": 3524,
       "w": 1280,
       "h": 670,
-      "title": "D2 Roll: choose, More open"
+      "title": "D2 Roll: same panel, scrolled down"
     },
     "D3-roll-where.dc.html": {
       "x": 2720,
@@ -85,6 +85,62 @@
       "w": 1280,
       "h": 670,
       "title": "D4 Roll: result"
+    },
+    "E1-roll-dice.dc.html": {
+      "x": 0,
+      "y": 4794,
+      "w": 1280,
+      "h": 670,
+      "title": "E1 Real dice: a box per die in the foot"
+    },
+    "E2-roll-success.dc.html": {
+      "x": 1360,
+      "y": 4794,
+      "w": 1280,
+      "h": 670,
+      "title": "E2 Success: each die explained, spends, the pool cap"
+    },
+    "E3-roll-cost.dc.html": {
+      "x": 2720,
+      "y": 4794,
+      "w": 1280,
+      "h": 670,
+      "title": "E3 Success at a cost: complications one by one"
+    },
+    "E4-roll-reroll.dc.html": {
+      "x": 4080,
+      "y": 4794,
+      "w": 1280,
+      "h": 670,
+      "title": "E4 Picking dice to re-roll"
+    },
+    "F1-phone-choose.dc.html": {
+      "x": 0,
+      "y": 6064,
+      "w": 390,
+      "h": 844,
+      "title": "F1 Phone: choose"
+    },
+    "F2-phone-dice.dc.html": {
+      "x": 470,
+      "y": 6064,
+      "w": 390,
+      "h": 844,
+      "title": "F2 Phone: real dice"
+    },
+    "F3-phone-success.dc.html": {
+      "x": 940,
+      "y": 6064,
+      "w": 390,
+      "h": 844,
+      "title": "F3 Phone: success and spends"
+    },
+    "F4-phone-failure.dc.html": {
+      "x": 1410,
+      "y": 6064,
+      "w": 390,
+      "h": 844,
+      "title": "F4 Phone: failure"
     }
   },
   "createdOnFiles": {
@@ -133,6 +189,20 @@
       "text": "D: a task roll in the docked panel, built from the parts kit. Help off.",
       "x": 0,
       "y": 3224
+    },
+    "rowE": {
+      "kind": "title1",
+      "maxW": 5400,
+      "text": "E: the roll as built (12-11), after the designer's review: answer first, every die explained.",
+      "x": 0,
+      "y": 4494
+    },
+    "rowF": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "F: the same roll on the phone (built 12-11).",
+      "x": 0,
+      "y": 5764
     }
   },
   "order": [
@@ -147,7 +217,15 @@
     "D1-roll-choose.dc.html",
     "D2-roll-more.dc.html",
     "D3-roll-where.dc.html",
-    "D4-roll-result.dc.html"
+    "D4-roll-result.dc.html",
+    "E1-roll-dice.dc.html",
+    "E2-roll-success.dc.html",
+    "E3-roll-cost.dc.html",
+    "E4-roll-reroll.dc.html",
+    "F1-phone-choose.dc.html",
+    "F2-phone-dice.dc.html",
+    "F3-phone-success.dc.html",
+    "F4-phone-failure.dc.html"
   ],
   "pages": [],
   "title": "STA GM screen: LCARS pop-ups (option a)"
