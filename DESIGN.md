@@ -42,8 +42,8 @@ step 3 puts the kit into the code.
 
 ## Design review: three seats (owner's requests, 2026-12-10 and 12-11)
 Before showing Piper a mockup, and again before building one, review it from three seats and show her the review with it.
-The reviewer is Claude, not a separate person: say so. For a whole flow (combat, a scene, a mission) a fresh subagent
-does it only when Piper says yes to the extra usage.
+The reviewer is Claude, not a separate person: say so. A fresh subagent (no build context) reviews only at significant
+intervals (Piper, 12-11): the end of a redesign step, not each mockup; ask her before running one.
 - **The designer:** an experienced UI/UX and front-end developer, passionate about this project and about gaming.
 - **The GM at the table:** running a fight or a scene for players who are waiting. What's fastest for what happens
   most (NPCs acting, players asking), what must be in sight mid-scene, what waits on a player.
