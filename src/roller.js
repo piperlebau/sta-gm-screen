@@ -81,7 +81,7 @@ function openRoll(c) {
       <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
       <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}${field("rADie2", "Second assist die, if any", 0, 0, 20)}<div id="rSuiteW" hidden>${field("rADie3", "Ship's second die (Advanced Sensor Suites)", 0, 0, 20)}</div></div></div><div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b><span id="rRoA" class="rRoW" hidden></span><span id="rRoD" class="rRoW" hidden></span>
       <div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div></div><p id="rBoxSay" class="rBoxSay" hidden></p><div id="rBoxes" class="rBoxes" hidden></div><div class="trkBtns k-foot">
-      <button type="button" class="btn pri" data-r="done" id="rDone" hidden>Done</button><button type="button" class="btn pri" data-r="reroll" id="rRR" hidden>Re-roll</button>
+      <button type="button" class="btn pri" data-r="applyhit" id="rApply" hidden>Apply the hit</button><button type="button" class="btn pri" data-r="done" id="rDone" hidden>Done</button><button type="button" class="btn pri" data-r="reroll" id="rRR" hidden>Re-roll</button>
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="lnk rModeL" data-r="mode" id="rModeL"></button>
       <button type="button" class="btn pri" data-r="again" id="rAgain" hidden>Roll again</button>
       <button type="button" class="btn" data-r="edit" id="rEdit" hidden>Change setup</button>
@@ -481,7 +481,7 @@ function rollInput(ev) {
   $("#rRead").textContent = need
     ? ""
     : s.n + (s.n === 1 ? " die" : " dice") + ", Difficulty " + s.diff + ", complication on " + (s.range > 1 ? 21 - s.range + " to 20" : "20");
-  const again = roll.applied && !roll.ship && !s.manual && !$('#rResult [data-r="applyhit"]');
+  const again = roll.applied && !roll.ship && !s.manual && !$("#rResult .atkBox");
   $("#rAgain").hidden = !again;
   $("#rAgain").textContent = roll.attack ? "Attack again" : "New roll, same setup";
   $("#rEdit").hidden = !roll.applied || !!roll.ship;
@@ -491,6 +491,8 @@ function rollInput(ev) {
     plainR = roll.applied && !!rs && !roll.attack && !roll.ship && !rs.opp && !roll.shipAct,
     rrOn = !!roll.rr;
   $("#rDone").hidden = !plainR || rrOn;
+  // an attack that hit: applying it is the foot's main button (mockup G2)
+  $("#rApply").hidden = !roll.applied || rrOn || !$("#rResult .atkBox");
   if (plainR) $("#rDone").textContent = momLeft(rs.side, Math.max(0, (roll.mom || 0) - spendOf(roll.spend || {}))).done;
   $("#rAgain").classList.toggle("pri", !plainR);
   $("#rRR").hidden = $("#rRRX").hidden = !rrOn;
@@ -750,10 +752,11 @@ function rollShow() {
     (roll.assist ? dcol(roll.assist, -1, s.at, s.sad ?? s.ad, s.af, as1) : "") +
     (roll.assist3 ? dcol(roll.assist3, -1, s.at, s.sad ?? s.ad, s.af, as1 + ", second die") : "") +
     (roll.assist2 ? dcol(roll.assist2, -1, s.at2, s.ad2, s.af2, as2n) : "");
-  const word = ok ? "Success" : cost ? "Success, at a cost" : "Failure",
+  const pa = roll.attack && !roll.ship ? roll.attack : null,
+    word = pa ? (ok ? "Hit" : "Miss") : ok ? "Success" : cost ? "Success, at a cost" : "Failure",
     line =
       total + (total === 1 ? " success" : " successes") + " against Difficulty " + s.diff +
-      (ok ? "." : cost ? ". It works anyway: 1 more complication, no Momentum." : ": " + (s.diff - total) + " short.");
+      (ok ? (pa ? ": severity " + atkBase(pa) + ", " + (pa.deadly ? "Deadly." : "Stun.") : ".") : cost ? ". It works anyway: 1 more complication, no Momentum." : ": " + (s.diff - total) + " short.");
   let h = html`<div class="rHead"><div class="rVerdict"><p class="rWord ${ok ? "ok" : cost ? "cost" : "bad"}">${word}</p><p class="rWhy">${line}</p>${
     canRR && !rr ? raw('<button type="button" class="btn rRRin" data-r="rrmode">Re-roll some dice</button>') : ""
   }</div><div class="dice rDice">${raw(dice)}</div></div>`;
@@ -824,7 +827,7 @@ function rollShow() {
   }
   h += '<div class="trkBtns">';
   // an NPC's attack puts its leftover Momentum into Threat from the hit box itself (attack.js), so it can't be lost or paid twice
-  if (!rr && !plain && mom && !roll.ship && !(roll.attack && s.side === "gm"))
+  if (!rr && !plain && mom && !roll.ship && !roll.attack)
     h +=
       s.side === "gm"
         ? html`<button type="button" class="btn pri" data-r="bank">Add ${mom} to Threat</button>`

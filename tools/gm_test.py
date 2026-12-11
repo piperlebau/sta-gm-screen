@@ -405,9 +405,11 @@ async def features(b):
     await pg.click('[data-k="go"]')
     check("roller is set to Control + Security", await pg.input_value("#rAttr") == "control" and await pg.input_value("#rDept") == "security" and await pg.input_value("#rTarget") == "13" and await pg.input_value("#rDiff") == "2")
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 5"); await pg.click("#rGo")
-    res = await pg.inner_text("#rResult"); check("hit shows the weapon's severity", "Hit." in res and "Severity 4" in res, res)
-    await pg.click('[data-r="applyhit"]'); check("leftover Momentum warning", "left over" in await pg.inner_text("#kWarn"))
-    await pg.click('[data-r="applyhit"]'); check("hit opens on the target with severity and type filled", await pg.inner_text("#dlgTitle") == "Hit on Klingon Warrior" and await pg.input_value("#hSev") == "4" and await pg.input_value("#hType") == "Stun")
+    res = await pg.inner_text("#rResult"); check("hit shows the weapon's severity", await pg.inner_text("#rResult .rWord") == "Hit" and "severity 4" in res.lower(), res)
+    check("the leftover Momentum is said up front: it goes to the pool when the hit is applied", "when you apply the hit" in await pg.inner_text("#kLeft"))
+    pool0 = await pg.evaluate("state.momentum")
+    await pg.click('[data-r="applyhit"]'); check("applying saves the leftover to the pool", await pg.evaluate("state.momentum") == pool0 + 1)
+    check("hit opens on the target with severity and type filled", await pg.inner_text("#dlgTitle") == "Klingon Warrior is hit" and await pg.input_value("#hSev") == "4" and await pg.input_value("#hType") == "Stun")
     check("Minor NPC target can only be Defeated", await pg.locator('[data-h="down"]').count() == 1); await pg.click('[data-h="down"]')
     check("target is defeated", await pg.evaluate("state.chars.find(c => c.name === 'Klingon Warrior').defeated"))
     check("Stun attack costs no Threat", await pg.evaluate("state.threat") == 3)
@@ -452,12 +454,12 @@ async def features(b):
     await pg.locator('#roster .card:has-text("Oyelaran") [data-c="attack"]').click()
     await pg.select_option("#kW", label=await pg.locator("#kW option", has_text="Phaser type-2").first.inner_text()); await pg.select_option("#kT", label="Second Klingon"); await pg.select_option("#kI", "Stun"); await pg.select_option("#kCh", "Area")
     await pg.click('[data-k="go"]'); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 1"); await pg.click("#rGo")
-    check("Area charge: severity 1 less, others nearby can be hit", "Severity 3" in await pg.inner_text("#rResult") and await pg.locator(".kArea").count() == 1, await pg.inner_text("#rResult"))
-    await pg.check(".kArea"); check("each extra target costs 1 Momentum", "left after these" in await pg.inner_text("#kLeft"), await pg.inner_text("#kLeft"))
-    await pg.click('[data-r="applyhit"]'); await pg.click('[data-r="applyhit"]') if "left over" in await pg.inner_text("#kWarn") else None
-    check("the main target is hit first", await pg.inner_text("#dlgTitle") == "Hit on Second Klingon" and await pg.input_value("#hSev") == "3")
+    check("Area charge: severity 1 less, others nearby can be hit", "severity 3" in (await pg.inner_text("#rResult")).lower() and await pg.locator(".kArea").count() == 1, await pg.inner_text("#rResult"))
+    await pg.check(".kArea"); check("each extra target costs 1 Momentum", "1 spent" in await pg.inner_text("#kLeft"), await pg.inner_text("#kLeft"))
+    await pg.click('[data-r="applyhit"]')
+    check("the main target is hit first", await pg.inner_text("#dlgTitle") == "Second Klingon is hit" and await pg.input_value("#hSev") == "3")
     await pg.click('[data-h="down"]'); await pg.wait_for_timeout(100)
-    check("then the next Area target, with the same severity", await pg.inner_text("#dlgTitle") == "Area: hit on Third Klingon" and await pg.input_value("#hSev") == "3")
+    check("then the next Area target, with the same severity", await pg.inner_text("#dlgTitle") == "Area: Third Klingon is hit" and await pg.input_value("#hSev") == "3")
     await pg.click('[data-h="down"]'); check("both are Defeated", await pg.evaluate("['Second Klingon', 'Third Klingon'].every(n => state.chars.find(c => c.name === n).defeated)"))
     await pg.evaluate("state.momentum = 3; save(); pools();"); await pg.click("#mInfo")
     row = pg.locator('.spRow:has-text("Disarm")')
@@ -614,7 +616,8 @@ async def roll_dialog(b):
     await pg.click(card + ' [data-c="attack"]')
     wl = await pg.evaluate("[...$('#kW').options].findIndex(o => /melee/i.test(o.text))")
     await pg.select_option("#kW", str(wl)); await pg.select_option("#kT", "npc2"); await pg.dispatch_event("#kT", "input")
-    inj = await pg.evaluate("[...$('#kI').options].map(o => o.value)"); await pg.select_option("#kI", inj[-1])
+    inj = await pg.evaluate("[...$('#kI').options].map(o => o.value)")
+    if len(inj) > 1: await pg.select_option("#kI", inj[-1])  # one injury only: no choice, a readout (2026-12-11)
     await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
     last = await pg.evaluate("state.chars.find(c => c.id === 'pc1').lastAtk")
     check("the attack is remembered on the attacker", last and last["t"] == "npc2" and last["i"] == inj[-1], last)
@@ -752,7 +755,7 @@ async def engine(b):
     await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
     await pg.evaluate("(() => { window._g = crypto.getRandomValues; crypto.getRandomValues = a => a.fill(0); })()"); await pg.click("#rGo"); await pg.wait_for_timeout(150); await pg.evaluate("(() => { crypto.getRandomValues = window._g; })()")
     check("E7 attacking marks the attacker as acted", await pg.evaluate("state.chars.find(c => c.id === 'pc1').acted"))
-    pend = await pg.evaluate("!!$('#rResult [data-r=\"applyhit\"]')")
+    pend = await pg.evaluate("!$('#rApply').hidden")  # applying the hit is the foot's main button now
     check("E7 Attack again is hidden while the hit waits to be applied", pend and not await pg.is_visible("#rAgain"), pend)
     await pg.click("#dlgCancel")
     # E7 Next round asks first while someone hasn't acted (Core p. 277)
@@ -844,7 +847,7 @@ async def playtest(b):
     await pg.select_option("#kW", label=await pg.evaluate("[...document.querySelectorAll('#kW option')].find(o => o.text.startsWith(\"Bat'leth\")).text"))
     check("a melee attack starts opposed", await pg.is_checked("#kO"))
     check("the defender's matching focus is preselected", await pg.input_value("#kDF") == "Hand-to-Hand Combat")
-    await pg.select_option("#kI", "Deadly")
+    check("a bat'leth only kills: Deadly with no choice", await pg.input_value("#kI") == "Deadly" and await pg.is_visible("#kIRo"))
     check("a Deadly NPC1 attack with 0 Threat is stopped", "0 Threat" in await pg.inner_text("#kSum") and await pg.is_disabled('[data-k="go"]'))
     await pg.evaluate("state.threat = 1; save(); pools();"); await pg.dispatch_event("#kI", "input")
     check("with 1 Threat it can go ahead", not await pg.is_disabled('[data-k="go"]')); await pg.click('[data-k="defroll"]')
@@ -854,7 +857,7 @@ async def playtest(b):
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "2 4"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
     check("the Deadly attack paid its 1 Threat", await pg.evaluate("state.threat") == 0)
     check("an NPC1 hit has no separate Add to Threat button", await pg.locator('[data-r="bank"]').count() == 0)
-    lab = await pg.inner_text('[data-r="applyhit"]'); th = await pg.evaluate("state.threat"); import re; left = int((re.search(r"add (\d+) to Threat", lab) or [0, 0])[1])
+    lab = await pg.inner_text('[data-r="applyhit"]'); th = await pg.evaluate("state.threat"); import re; left = int((re.search(r"(\d+) to Threat", lab) or [0, 0])[1])
     await pg.click('[data-r="applyhit"]'); await pg.wait_for_timeout(100)
     check("applying the hit adds the leftover Momentum to Threat", left > 0 and await pg.evaluate("state.threat") == th + left, [lab, th])
     await pg.click("#dlgCancel")
@@ -994,7 +997,7 @@ async def sheets(b):
     await pg.click('#stepsView [data-act="hit"]'); await pg.wait_for_timeout(150)
     check("a step's button asks who, when more than one fits", await pg.inner_text("#dlgTitle") == "Who is hit?" and await pg.locator("#dlgBody [data-who]").count() >= 2)
     await pg.click('#dlgBody [data-who="pc1"]'); await pg.wait_for_timeout(150)
-    check("then does the step for that character", (await pg.inner_text("#dlgTitle")).startswith("Hit on"))
+    check("then does the step for that character", (await pg.inner_text("#dlgTitle")).endswith(" is hit"))
     await pg.click("#dlgCancel")
     await pg.click('#stepsView [data-more="injuries"]'); await pg.wait_for_timeout(150)
     check("More detail opens the rule entry", await pg.evaluate("document.querySelector('#detail').classList.contains('open')") and "Injur" in await pg.inner_text("#dtitle"))
@@ -2158,11 +2161,39 @@ async def roll1210(b):
     await pg.context.close()
 
 
+async def attack1211(b):
+    """2026-12-11 attack and hit in the LCARS look (mockups J1, J2): the weapon decides the injury row, Trek titles,
+    apply in the foot, the hit's choices."""
+    pg, errs = await fresh(b, 1280, 670)
+    # every weapon in the data says Stun, Deadly or both, so the injury row always resolves
+    bad = await pg.evaluate("""Object.values(byId).flatMap(e => e.npc ? list(e.npc.attacks) : []).concat(WEAPONS())
+      .filter(w => !/^(stun|deadly|stun\\/deadly|stun or deadly)$/i.test(String(w.injury || '').trim())).map(w => w.name + ': ' + w.injury)""")
+    check("every weapon in the data is Stun, Deadly or both", not bad, bad[:5])
+    await pg.evaluate(PC, {"attacks": [{"name": "Phaser Type-2", "type": "Ranged", "injury": "Stun/Deadly", "severity": 4, "qualities": "Charge"},
+                                       {"name": "Tusks", "type": "Melee", "injury": "Stun/Deadly", "severity": 3, "qualities": ""}]})
+    await pg.evaluate(NPC, ["Klingon Warrior", "kw"])
+    await pg.evaluate("state.threat = 4; save(); pools(); attackDlg(charById('kw'))"); await pg.wait_for_timeout(100)
+    wl = await pg.evaluate("[...$('#kW').options].findIndex(o => /^Disruptor/.test(o.text))")
+    if wl >= 0: await pg.select_option("#kW", str(wl)); await pg.dispatch_event("#kW", "input")
+    check("a Deadly-only weapon offers no stun or kill choice: a readout says it", await pg.is_hidden("#kI") and await pg.is_visible("#kIRo") and "only kills" in await pg.inner_text("#kIRoT") and "costs 1 Threat (4 left)" in await pg.inner_text("#kIRoT"))
+    check("an NPC with a ranged weapon opens fire", (await pg.inner_text("#dlgTitle")).endswith("opens fire"))
+    await pg.evaluate("closeDlg(); attackDlg(charById('pc1'))"); await pg.wait_for_timeout(100)
+    await pg.select_option("#kW", "0"); await pg.dispatch_event("#kW", "input")
+    check("a phaser has a Setting: set to stun or set to kill", await pg.evaluate("$('#kIL').textContent") == "Setting" and "Set to kill" in await pg.evaluate("[...$('#kI').options].map(o => o.text).join('|')") and await pg.evaluate("[...$('#kI').options].map(o => o.value).join('|')") == "Stun|Deadly")
+    check("a player character's Deadly adds 1 Threat", "adds 1 Threat" in await pg.evaluate("[...$('#kI').options].map(o => o.dataset.detail).join('|')"))
+    check("the weapon's severity is in a number block", "4" in await pg.inner_text('[data-tiles-for="kW"] .k-tile[aria-pressed="true"] .k-num'))
+    await pg.select_option("#kW", "1"); await pg.dispatch_event("#kW", "input")
+    check("melee with both: an Injury row with Stun and Deadly, and the attacker closes in", await pg.evaluate("$('#kIL').textContent") == "Injury" and await pg.evaluate("[...$('#kI').options].map(o => o.text).join('|')") == "Stun|Deadly" and (await pg.inner_text("#dlgTitle")).endswith("closes in"))
+    check("the attack's foot: Roll to hit", await pg.inner_text('[data-k="go"]') == "Roll to hit")
+    check("no page errors (attack1211)", not errs, errs[:2])
+    await pg.context.close()
+
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

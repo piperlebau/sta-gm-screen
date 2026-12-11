@@ -178,7 +178,9 @@ function applyAction(a) {
     const es = new EventSource("api/events"),
       cnt = ev => {
         try {
-          local.players = JSON.parse(ev.data).players;
+          const d = JSON.parse(ev.data);
+          local.players = d.players;
+          local.chars = Array.isArray(d.chars) ? d.chars : [];
           setSaveNote();
         } catch (e) {}
       };

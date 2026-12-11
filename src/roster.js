@@ -426,18 +426,21 @@ function hitGate(c, R) {
     return {o: '<button type="button" class="btn pri" data-h="resok">No Injury</button>', note: " Resilient: " + (dlg.resil.real ? "rolled" : "rolled " + dlg.resil.v + ",") + " at or under Fitness " + f + ", so the Injury is not inflicted."};
   return null;
 }
+// a hit's choice as an LCARS action pill: what it is, then what it does (mockups G3, G4, J2)
+const hAct = (h, name, detail, pri) =>
+  html`<button type="button" class="btn hAct${pri ? " pri" : ""}" data-h="${h}"><b>${name}</b>${detail ? html`<small>${detail}</small>` : ""}</button>`;
 function hitDlg(c) {
   panelPart("combat");
   hitReq.from = "";
   dlg.hitChar = c;
   dlg.resil = null; // Resilient's d20, once rolled (p. 352)
   openDlg(
-    "Hit on " + c.name,
-    html`${field("hSev", "Severity of the attack or hazard", 3, 1, 9)}<label for="hType">Injury type</label><select id="hType">
+    c.name + " is hit",
+    html`<div id="hHead" class="hHead"></div><p id="hOut" class="out"></p><div id="hOpts" class="hOpts"></div><p class="k-group-label hEditL">The hit</p>${field("hSev", "Severity of the attack or hazard", 3, 1, 9)}<label for="hType">Injury type</label><select id="hType">
       <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
       <input id="hName" type="text" placeholder="Disruptor burn">
       ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${getDownWho(c).length ? html`<label class="chk"><input id="hGetDown" type="checkbox"> Get Down! (${getDownWho(c).join(", ")}): in cover, within Close range of them: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone || getDownWho(c).length ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
-      <p id="hOut" class="out"></p><div id="hOpts" class="trkBtns"></div><p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}.</p>`,
+      <p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}.</p>`,
     null,
     null,
     () => {
@@ -449,15 +452,15 @@ function hitDlg(c) {
       // Massive (p. 368): Injuries count up to three before it is Defeated
       const n = list(c.injuries).filter(j => j.sev).length + 1,
         take = injuryDefeats(c, n)
-          ? '<button type="button" class="btn" data-h="take">Take the Injury (Defeated)</button>'
-          : html`<button type="button" class="btn" data-h="take">Take the Injury (${String(n)} of ${String(MASSIVE_INJURIES)}: Massive)</button>`,
+          ? hAct("take", "Take the hit", ($("#hName").value.trim() || "The Injury") + " (" + $("#hType").value + "). " + c.name + " is Defeated.")
+          : hAct("take", "Take the hit", "Injury " + n + " of " + MASSIVE_INJURIES + ": Massive, so it stays up."),
         // personal forcefield (p. 245), the batch 6 ruling: instead of avoiding, a Deadly Injury becomes Stun and the field burns out
-        ff = c.ff === "on" && !hitStun() ? '<button type="button" class="btn" data-h="ff">Sacrifice the forcefield: a Stun Injury instead</button>' : "";
+        ff = c.ff === "on" && !hitStun() ? hAct("ff", "Sacrifice the forcefield", "A Stun Injury instead; the field burns out.") : "";
       if (gate) {
         o = gate.o;
         note = gate.note;
       } else if ((c.kind === "minor" || (c.kind === "support" && !c.stressMax)) && injuryDefeats(c, n)) {
-        o = '<button type="button" class="btn pri" data-h="down">Defeated</button>' + ff;
+        o = hAct("down", hitStun() ? "Knocked out" : "Killed", c.name + " is Defeated (Core p. 291).", true) + ff;
         note = " This character cannot avoid Injuries.";
       } else if (c.kind === "minor" || (c.kind === "support" && !c.stressMax)) {
         o = take;
@@ -465,17 +468,24 @@ function hitDlg(c) {
       } else if (isCrew(c)) {
         if (c.stress >= c.stressMax) note = " Fatigued, so the Injury cannot be avoided.";
         else if (c.stress + sev <= c.stressMax)
-          o = html`<button type="button" class="btn pri" data-h="avoid">Avoid: mark ${sev} Stress</button>`;
-        else o = '<button type="button" class="btn pri" data-h="avoid">Avoid: fill the Stress track and take a complication</button>';
+          o = hAct("avoid", "Evade: take " + sev + " Stress", "Avoid Injury: Stress from " + c.stress + " to " + (c.stress + sev) + " of " + c.stressMax + ".", true);
+        else o = hAct("avoid", "Evade: fill the Stress track", "Avoid Injury, and take a complication.", true);
         o += take + ff + precBtn(c);
-        if (local && c.kind === "pc") o += '<button type="button" class="btn" data-h="ask">Let the player choose</button>';
+        // the player's call (Core p. 292): when their phone is connected, the hail comes first; when it isn't, say so
+        if (local && c.kind === "pc" && !list(local.chars).includes(c.id))
+          o = html`<p class="sub hOr">${c.name}'s phone isn't connected, so ask them out loud.</p>` + o;
+        else if (local && c.kind === "pc")
+          o =
+            hAct("ask", "Hail " + c.name, "Evading or taking the hit is the player's call (Core p. 292). Their answer lands here.", true) +
+            '<p class="k-group-label hOr">Or choose for them, if they answer out loud</p>' +
+            o.replace(' pri"', '"');
       } else if (usesThreat(c)) {
         const pay = npcSpend(c, sev, state.threat, !!c.ally);
         if (c.kind === "notable" && c.avoided) note = " Already avoided once this scene.";
         else if (c.ally)
-          o = html`<button type="button" class="btn pri" data-h="avoid">Avoid: ${pay.personal ? pay.personal + " Personal Threat" + (pay.add ? ", " : "") : ""}${pay.add ? "add " + pay.add + " Threat (an ally)" : ""}</button>`;
+          o = hAct("avoid", "Evade", (pay.personal ? pay.personal + " Personal Threat" + (pay.add ? ", " : "") : "") + (pay.add ? "add " + pay.add + " Threat (an ally)" : "") + ". No Injury.", true);
         else if (pay.ok)
-          o = html`<button type="button" class="btn pri" data-h="avoid">Avoid: spend ${sev} Threat (${pay.personal} Personal, ${pay.pool} from the pool)</button>`;
+          o = hAct("avoid", "Evade: spend " + sev + " Threat", pay.personal + " Personal, " + pay.pool + " from the pool. No Injury.", true);
         else note = " Not enough Threat to avoid it.";
         o += take + ff;
       } else o = take + ff;
@@ -490,6 +500,7 @@ function hitDlg(c) {
         "." +
         (gate || !R.resilient || !dlg.resil ? "" : " Resilient: rolled " + (dlg.resil.real ? "over" : dlg.resil.v + ", over") + " Fitness " + dlg.resil.fitness + ", so the Injury lands.") +
         note;
+      $("#hHead").innerHTML = html`<span class="hSevN">${String(sev)}<i>Sev</i></span><span class="hSevT"><b>${$("#hType").value}${$("#hName").value.trim() ? ": " + $("#hName").value.trim() : ""}</b></span>`;
       // Help adds the steps; the choices stay
       if (guideOn()) $("#hOut").insertAdjacentHTML("beforeend", guideHit(c));
       $("#hOpts").innerHTML = o;
@@ -522,7 +533,7 @@ function hitNextOpen(next) {
   hitDlg(c);
   dlg.hitNext = rest;
   hitReq.from = n.from;
-  $("#dlgTitle").textContent = "Area: hit on " + c.name;
+  $("#dlgTitle").textContent = "Area: " + c.name + " is hit";
   $("#hSev").value = n.sev;
   $("#hType").value = n.type;
   $("#hName").value = n.name;

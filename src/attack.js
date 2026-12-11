@@ -61,8 +61,8 @@ function attackDlg(c) {
     "Attack",
     html`<label for="kA">Attacker</label><select id="kA">
       ${f.map(x => html`<option value="${x.id}"${x === a0 ? " selected" : ""}>${x.name}</option>`)}</select><label for="kW">Weapon</label>
-      <select id="kW"></select><label for="kT">Target</label><select id="kT"></select><label for="kI">Injury</label><select id="kI">
-      </select><div id="kChW" hidden><label for="kCh">Charged: took the Prepare minor action first</label><select id="kCh">
+      <select id="kW"></select><label for="kT">Target</label><select id="kT"></select><label for="kI" id="kIL">Injury</label><select id="kI">
+      </select><div id="kIRo" class="k-row" hidden><span class="k-cap">Injury</span><p class="k-readout"><span class="k-ro-key" id="kIRoK"></span><span class="k-ro-txt" id="kIRoT"></span></p></div><div id="kChW" hidden><label for="kCh">Charged: took the Prepare minor action first</label><select id="kCh">
       <option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option>
       <option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option>
       <option value="Area">Yes, Area: severity 1 less, and it can hit others nearby</option></select></div><label class="chk" id="kOneW" hidden>
@@ -75,8 +75,8 @@ function attackDlg(c) {
       <label class="chk" id="kDMW"><input id="kDM" type="checkbox" checked> Pay with Momentum first, then add Threat</label>
       <p class="hint" id="kTal" hidden></p><div class="trkBtns"><button type="button" class="btn" data-k="defroll">Roll for the target</button>
       <button type="button" class="btn" data-k="defre" id="kDefRe" hidden></button></div><div id="kDefDice"></div>
-      <p class="sub" id="kOR"></p></div><p class="out" id="kSum"></p><div class="trkBtns k-foot">
-      <button type="button" class="btn pri" data-k="go">Continue to the roll</button></div><p class="cite">Rules: Core pp. 239, 241, 290 to 293 and 347.</p>`,
+      <p class="sub" id="kOR"></p></div><div class="rBar"><p class="k-readout kRo" id="kRo"></p><p class="out" id="kSum"></p><div class="trkBtns k-foot">
+      <button type="button" class="btn pri" data-k="go">Roll to hit</button></div></div><p class="cite">Rules: Core pp. 239, 241, 290 to 293 and 347.</p>`,
     null,
     null,
     attackInput
@@ -95,11 +95,13 @@ function attackFill(lists) {
     const keepT = $("#kT").value,
       f = fighters().filter(x => x !== A);
     $("#kW").innerHTML = weaponsFor(A)
-      .map(
-        (w, i) =>
-          html`<option value="${i}">
-            ${w.name} (${[w.type, (w.injury || "") + " " + (w.severity ?? ""), w.qualities].filter(x => x && String(x).trim()).join(", ")})${list(A && A.dropped).includes(w.name) ? ", dropped: pick it up first" : ""}</option>`
-      )
+      .map((w, i) => {
+        const io = injuryOpts(w),
+          inj = io.length > 1 ? "" : io[0] + " only",
+          dropped = list(A && A.dropped).includes(w.name);
+        return html`<option value="${i}" data-name="${w.name}" data-num="${w.severity ?? ""}" data-unit="Sev" data-detail="${[w.type, inj, w.qualities, dropped ? "dropped: pick it up first" : ""].filter(x => x && String(x).trim()).join(", ")}">
+            ${w.name} (${[w.type, (w.injury || "") + " " + (w.severity ?? ""), w.qualities].filter(x => x && String(x).trim()).join(", ")})${dropped ? ", dropped: pick it up first" : ""}</option>`;
+      })
       .join("");
     const last = (A && A.lastAtk) || {},
       wi = weaponsFor(A).findIndex(w => w.name === last.w),
@@ -109,12 +111,37 @@ function attackFill(lists) {
       $("#kW").value = String(wi);
       $("#kW").options[wi].textContent += ", last used";
     }
-    $("#kT").innerHTML = f.map(x => html`<option value="${x.id}"${x.id === tPick ? " selected" : ""}>${x.name}</option>`).join("");
+    $("#kT").innerHTML = f
+      .map(x => {
+        const sm = x.stressMax || 0;
+        return html`<option value="${x.id}"${x.id === tPick ? " selected" : ""} data-num="${sm ? x.stress || 0 : ""}" data-unit="Stress" data-detail="${sm ? "Out of " + sm : cap(x.kind === "pc" ? "player character" : x.kind || "")}">${x.name}</option>`;
+      })
+      .join("");
   }
   const lastI = A && A.lastAtk && weaponsFor(A)[+$("#kW").value] && weaponsFor(A)[+$("#kW").value].name === A.lastAtk.w ? A.lastAtk.i : "";
-  $("#kI").innerHTML = injuryOpts(weaponsFor(A)[+$("#kW").value])
-    .map(o => html`<option${o === lastI ? raw(" selected") : ""}>${raw(o)}</option>`)
+  const wNow = weaponsFor(A)[+$("#kW").value],
+    io = injuryOpts(wNow),
+    setting = io.length > 1 && !isMelee(wNow || {}),
+    crewA = !!(A && crewSide(A)),
+    dCost = crewA ? "adds 1 Threat" : "costs 1 Threat (" + state.threat + " left)";
+  $("#kI").innerHTML = io
+    .map(o => {
+      const word = setting ? (o === "Stun" ? "Set to stun" : "Set to kill") : o,
+        det = o === "Deadly" ? (setting ? "Deadly: " : "") + dCost : setting ? "Stun" : "";
+      return html`<option value="${o}" data-detail="${det}"${o === lastI ? raw(" selected") : ""}>${word}</option>`;
+    })
     .join("");
+  $("#kIL").textContent = setting ? "Setting" : "Injury";
+  // one injury only: no choice, a readout that says what it does and costs
+  // the row once tiles have wrapped it; the select itself before that (reset first: an earlier weapon may have hidden it)
+  $("#kI").hidden = false;
+  ($("#kI").closest(".k-row") || $("#kI")).hidden = io.length < 2;
+  $("#kIL").hidden = io.length < 2;
+  $("#kIRo").hidden = io.length > 1;
+  if (io.length < 2) {
+    $("#kIRoK").textContent = io[0];
+    $("#kIRoT").textContent = io[0] === "Deadly" ? "This weapon only kills. It " + dCost + "." : "This weapon only stuns.";
+  }
 }
 function attackInput(ev) {
   const id = ev && ev.target ? ev.target.id : "";
@@ -172,15 +199,18 @@ function attackInput(ev) {
     escT = esc && $("#kEsc").checked && !esc.gear && !crewSide(A) ? 1 : 0,
     broke = A && !crewSide(A) && state.threat < (deadly ? 1 : 0) + escT;
   $("#kSum").textContent =
-    (m ? "Melee: Daring + Security, target must be within Reach" : "Ranged: Control + Security, target must be visible") +
-    ". Difficulty " +
+    "Difficulty " +
     diff +
     (T ? " against " + T.name : "") +
+    (m ? ": the target must be within Reach" : ": the target must be in line of sight") +
     (st.why.length ? " (" + T.name + " " + st.why.join("; ") + ")" : "") +
     "." +
     (A && reachDiff(A, m) ? " " + A.name + " is within Reach of an enemy: the roll adds 1." : "") +
     (one ? " In one hand: +1." : "") +
     (deadly ? (A && crewSide(A) ? " Choosing Deadly adds 1 Threat." : " Choosing Deadly costs 1 Threat.") : "");
+  // Trek words (owner, 12-11): a ranged attacker opens fire, a melee one closes in
+  if (A) $("#dlgTitle").textContent = A.name + (m ? " closes in" : " opens fire");
+  $("#kRo").innerHTML = html`<span class="k-ro-key">${m ? "Melee" : "Ranged"}</span><span>${m ? "Daring" : "Control"}</span><span>Security</span><span class="k-ro-key">Difficulty</span><span class="k-ro-num">${String(diff)}</span>`;
   $("#kSum").className = broke ? "alert" : "out";
   if (broke) $("#kSum").textContent += " You have " + state.threat + " Threat: " + (escT ? "not enough to add " + w.name + (deadly ? " and attack Deadly" : "") + "." : "choose Stun, or add Threat first.");
   $('[data-k="go"]').disabled = !!broke;
@@ -286,6 +316,7 @@ onDlg("k", b => {
   A.lastAtk = {w: String(w.name || ""), i: String($("#kI").value), t: String(T.id)}; // remembered for the next attack (saved with the character)
   const diff = (dlg.atk.opposed ? Math.max(0, num("kOS", 1)) : m ? 1 : 2) + dlg.atk.st.diff + oneHandDiff(w, $("#kOne").checked);
   closeDlg();
+  panelPart("combat");
   openRoll(A);
   roll.attack = dlg.atk;
   roll.focusPick = focusFor(A.focuses, {weapon: w, melee: m}); // e.g. Hand Phasers for a phaser, Hand-to-Hand for a bat'leth
@@ -296,14 +327,14 @@ onDlg("k", b => {
   $("#rDiff").value = diff;
   rollFill();
   rollInput();
-  $("#dlgTitle").textContent = A.name + " attacks " + T.name + " with " + w.name;
+  $("#dlgTitle").textContent = A.name + (m ? " strikes at " : " fires on ") + T.name; // Trek words (owner, 12-11)
 });
 function attackBox(ok, mom, fail) {
   const a = roll.attack;
   if (!a) return "";
   const T = state.chars.find(x => x.id === a.targetId);
   if (!T) return "";
-  if (!ok) return a.opposed && fail > 0 ? oppWinBox(a, T, fail) : html`<p class="alert">Miss.</p>`;
+  if (!ok) return a.opposed && fail > 0 ? oppWinBox(a, T, fail) : "";
   const qs = pQuals(a),
     cost = hasQ(qs, "Intense") ? 1 : 2,
     bonus = (a.st && a.st.mom) || 0, // a prone target hit in melee or at Close range: bonus Momentum, never saved (p. 288)
@@ -317,17 +348,15 @@ function attackBox(ok, mom, fail) {
     bonus ? "the target is prone: " + bonus + " bonus Momentum to spend on this hit, never saved" : ""
   ].filter(Boolean);
   const areaBox = x => html`<label class="chk"><input class="kArea" type="checkbox" value="${x.id}"> ${x.name}</label>`;
-  return html`<div class="atkBox kBox"><p>
-    <b>Hit.</b> Severity ${atkBase(a)} (${a.deadly ? "Deadly" : "Stun"}${notes.length ? "; " + notes.join("; ") : ""}).</p>
+  return html`<div class="atkBox kBox rSec">${notes.length ? html`<p class="sub">${notes.join("; ")}.</p>` : ""}
     ${maxAdd ? html`<label for="kAdd">Spend Momentum on extra severity (${cost} each, at most +2)</label><select id="kAdd">${Array.from({length: maxAdd + 1}, (_, i) => html`<option value="${i}">+${i}${i ? " for " + i * cost + " Momentum" : ""}</option>`)}</select>` : ""}
     ${others.length && avail ? html`<p class="sub" style="margin:8px 0 0">Area: also hit others in the same zone, 1 Momentum each (Core p. 241)</p>${others.map(areaBox)}` : ""}
-    ${dis.length && avail ? html`<label for="kDis">Disarm: they drop a weapon within Reach</label><select id="kDis"><option value="">No</option>${dis.map((d, i) => html`<option value="${i}">${d.name} for ${d.cost} Momentum</option>`)}</select>` : ""}
+    ${dis.length && avail ? html`<label for="kDis">Disarm: they drop a weapon within Reach</label><select id="kDis"><option value="">No</option>${dis.map((d, i) => html`<option value="${i}" data-name="${d.name}" data-detail="${d.cost} Momentum">${d.name} for ${d.cost} Momentum</option>`)}</select>` : ""}
     <p class="sub" id="kLeft"></p>${
       roll.setup && roll.setup.side === "gm"
         ? html`<label class="chk"><input id="kToT" type="checkbox" checked> Leftover Momentum goes to Threat<span class="hint"> when the hit is applied (an NPC can't save Momentum)</span></label>`
         : ""
     }
-    <div class="trkBtns"><button type="button" class="btn pri" data-r="applyhit">Apply the hit to ${T.name}</button></div>
     <p class="sub" id="kWarn"></p></div>`;
 }
 // the Momentum this hit's choices cost, and what is left (Core pp. 241 and 293)
@@ -345,18 +374,20 @@ function attackSpend(a) {
 function attackCalc() {
   if (!roll || !roll.attack || !$("#kLeft")) return;
   const x = attackSpend(roll.attack);
+  const crew = roll.setup && roll.setup.side !== "gm",
+    put = crew ? Math.min(x.left, Math.max(0, 6 - state.momentum)) : x.left;
   $("#kLeft").textContent =
     x.left < 0
       ? "That is " + -x.left + " Momentum more than you have."
-      : x.spent || $("#kToT")
-        ? x.left + " Momentum left after these."
-        : "";
-  $('[data-r="applyhit"]').disabled = x.left < 0;
-  if ($("#kToT")) {
-    $("#kToT").closest("label").hidden = x.left <= 0;
-    $('[data-r="applyhit"]').textContent =
-      "Apply the hit to " + x.T.name + (x.left > 0 && $("#kToT").checked ? " and add " + x.left + " to Threat" : "");
-  }
+      : (x.spent ? x.spent + " spent. " : "") +
+        (x.left > 0
+          ? x.left + " left: " + (crew ? "it goes to the pool (" + state.momentum + " to " + (state.momentum + put) + " of 6" + (put < x.left ? ", " + (x.left - put) + " lost" : "") + ")" : "it can go to Threat") + " when you apply the hit."
+          : x.spent ? "None left." : "");
+  const ap = $('[data-r="applyhit"]');
+  if (!ap) return;
+  ap.disabled = x.left < 0;
+  if ($("#kToT")) $("#kToT").closest("label").hidden = x.left <= 0;
+  ap.textContent = "Apply severity " + (atkBase(roll.attack) + x.add) + " to " + x.T.name + ($("#kToT") && $("#kToT").checked && x.left > 0 ? ", " + x.left + " to Threat" : "");
 }
 $("#dlgBody").addEventListener("input", ev => {
   if (ev.target.closest(".kBox")) attackCalc();
@@ -368,12 +399,8 @@ onDlg("r=applyhit", () => {
     T = x.T;
   if (!T || x.left < 0) return;
   const toThreat = $("#kToT") && $("#kToT").checked && x.left > 0 ? x.left : 0,
-    banked = !!$("#kToT") || !$("#rBank") || ($('[data-r="bank"]') && $('[data-r="bank"]').disabled);
-  if (x.left > 0 && !banked && !a.warned) {
-    a.warned = true;
-    $("#kWarn").textContent = x.left + " Momentum would be left over. Save it or spend it first, or tap Apply again to drop it.";
-    return;
-  }
+    crewLeft = roll.setup && roll.setup.side !== "gm" && x.left > 0 ? x.left : 0,
+    toPool = Math.min(crewLeft, Math.max(0, 6 - state.momentum)); // the players' leftover is saved as the hit lands (pool of 6, Core p. 261)
   const sev = atkBase(a) + x.add,
     w = a.weapon,
     pierce = hasQ(pQuals(a), "Piercing"),
@@ -394,7 +421,8 @@ onDlg("r=applyhit", () => {
       "." +
       (x.area.length ? " Area: also hits " + x.area.map(c => c.name).join(", ") + "." : "") +
       (x.dis ? " Disarm: " + T.name + " drops " + (x.dis.named ? "their " : "") + x.dis.name + " within Reach." : "") +
-      (toThreat ? " " + toThreat + " Momentum left over added to Threat." : ""),
+      (toThreat ? " " + toThreat + " Momentum left over added to Threat." : "") +
+      (crewLeft ? " " + toPool + " Momentum saved to the pool" + (crewLeft > toPool ? "; " + (crewLeft - toPool) + " lost, the pool is full." : ".") : ""),
     cur().id,
     roll.logId
   );
@@ -402,8 +430,9 @@ onDlg("r=applyhit", () => {
   const A = charById(a.attackerId),
     limbs = !!A && !isCrew(A) && npcRules(A).multiLimbed;
   if (limbs) addLog(A.name + " is Multi-Limbed: the hit adds 1 Threat.", cur().id);
-  if (toThreat || limbs) {
+  if (toThreat || limbs || toPool) {
     state.threat += toThreat + (limbs ? 1 : 0);
+    state.momentum += toPool;
     save();
     pools();
   }

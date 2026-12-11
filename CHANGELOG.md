@@ -3,6 +3,22 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-11 Attack and hit in the LCARS look, with Trek words (mockups J1, J2) (Claude Opus 5.5)
+- An attack's title: "Klingon Warrior opens fire" (ranged) or "closes in" (melee); the roll: "T'Lir fires on …" or
+  "strikes at …"; its button: "Roll to hit". Weapons show severity in a number block, targets their Stress.
+- The weapon decides the injury row: ranged and both = "Setting" (Set to stun, Set to kill); melee and both =
+  "Injury" (Stun, Deadly); one only = no choice, a readout ("This weapon only kills. It costs 1 Threat (4 left)").
+  A test checks every weapon in the data says Stun, Deadly or both.
+- The roll after an attack: "Hit" or "Miss" with the severity; the hit's Momentum choices (extra severity, disarm,
+  Area) as pills; "Apply severity 3 to Klingon Warrior" is the foot's main button. The players' leftover Momentum is
+  saved to the pool as the hit lands (the warning step is gone); an NPC's can go to Threat, named on the button.
+- The hit: "T'Lir is hit", the severity in a block, then the choices as action pills: "Hail T'Lir" first when their
+  phone is connected (the player's call, Core p. 292), "Evade: take 4 Stress" (Avoid Injury), "Take the hit". A
+  minor NPC: "Knocked out" or "Killed" (Core p. 291). The hit's fields sit below as "The hit".
+- The table server tells the GM page which characters have a phone connected (local.chars).
+- Tests: gm_test part attack1211 (8 checks); several checks updated for the new words and flow.
+- Estimates vs actual (new log, see HANDOFF): the look 45 min est. / 16 min; attack and hit 1 to 1.5 h / 34 min.
+
 ## 2026-12-11 The LCARS look (owner's pick: mockups H4 and J1) (Claude Opus 5.5)
 - Choices are LCARS pills: the pick bright lilac, the rest the dimmer pill colour (new kit token "pill"), names in
   capitals at the bottom right, details in normal case. A number a choice carries sits in a block at its left end

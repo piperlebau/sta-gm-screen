@@ -357,6 +357,21 @@ body:not(.player) #scene .logItem{white-space:normal;overflow:visible;padding:4p
 .addRow{display:flex;gap:10px;align-items:center;margin-top:8px}.addRow input{width:72px;height:44px;border-radius:8px;border:2px solid var(--line);background:var(--panel);padding:0 10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .atkBox{background:var(--band);border-radius:10px;padding:4px 14px 10px;margin:10px 0}
+/* a hit (mockups G3, G4, J2): the severity in a block, then the choices as action pills, then the hit's fields */
+#dlgBody .hHead{display:flex;align-items:stretch;margin:var(--k-space-2) 0 0}
+#dlgBody .hHead:empty{display:none}
+#dlgBody .hSevN{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:64px;padding:4px 14px 6px;border-radius:26px 0 0 26px;background:var(--k-alert);color:var(--k-on-color);font:600 44px/1 var(--k-font-display)}
+#dlgBody .hSevN i{font:600 12px/14px var(--k-font-display);font-style:normal;letter-spacing:.08em;text-transform:uppercase}
+#dlgBody .hSevT{flex:1;display:flex;align-items:center;padding:6px 18px;border-radius:0 26px 26px 0;background:var(--k-alert-fill)}
+#dlgBody .hSevT b{font:600 22px/26px var(--k-font-display);letter-spacing:.05em;text-transform:uppercase;color:var(--k-alert)}
+#dlgBody .hOpts{display:flex;flex-direction:column;gap:8px;margin:var(--k-space-3) 0}
+#dlgBody .hOpts .hAct{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;min-height:60px;margin:0;padding:6px 26px 8px 14px;border:0;border-radius:4px 30px 30px 4px;background:var(--k-pill);color:var(--k-on-color);text-align:right}
+#dlgBody .hOpts .hAct.pri{background:var(--k-action)}
+#dlgBody .hOpts .hAct b{font:600 20px/24px var(--k-font-display);letter-spacing:.05em;text-transform:uppercase}
+#dlgBody .hOpts .hAct small{font:500 13px/16px var(--k-font-body);color:var(--k-on-color)}
+#dlgBody .hOpts .hOr{margin:6px 0 0}
+#dlgBody .hEditL{margin-top:var(--k-space-4)}
+#rResult .atkBox.rSec{background:none;border-radius:0;padding:var(--k-space-3) 0 0;margin:var(--k-space-3) 0 0}
 .atkBox select{margin-bottom:6px}
 .fQ{margin:10px 0 0;padding-left:20px;font-size:14px;color:var(--dim)}
 .fQ li{margin:2px 0}
@@ -1462,7 +1477,7 @@ function tileSelects(root) {
       }
       continue;
     }
-    const sig = opts.map(o => o.value + "|" + o.text + "|" + o.disabled + "|" + (o.dataset.num || "")).join("~") + "#" + s.disabled;
+    const sig = opts.map(o => o.value + "|" + o.text + "|" + o.disabled + "|" + (o.dataset.num || "") + "|" + (o.dataset.detail || "")).join("~") + "#" + s.disabled;
     if (!box || box.dataset.sig !== sig) {
       if (!box) {
         box = document.createElement("div");
@@ -1496,7 +1511,8 @@ function tileSelects(root) {
       box.style.setProperty("--k-cols", shown.length <= 3 ? shown.length : shown.length === 4 || shown.length > 6 ? 4 : 3);
       box.innerHTML = shown
         .map(o => {
-          const [n, d] = tileName(o.text);
+          // data-detail gives the tile's second line while the option's own text stays the plain name (dropdowns, tests)
+          const [n, d] = o.dataset.detail != null ? [(o.dataset.name || o.text).trim(), o.dataset.detail] : tileName(o.text);
           // a number the choice carries (data-num, with data-unit naming it) sits in a block at the pill's left end
           const num = o.dataset.num != null && o.dataset.num !== "" ? html`<span class="k-num">${o.dataset.num}<i>${o.dataset.unit || ""}</i></span>` : "";
           return html`<button type="button" class="k-tile${num ? " k-has-num" : ""}" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}>${raw(num)}<b>${n}</b>${d ? html`<small>${d}</small>` : ""}</button>`;
