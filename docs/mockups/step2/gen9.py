@@ -68,10 +68,14 @@ ROWS_J1 = [crew("LT. T'LIR", 0, LIL, chip("TARGET", "#FF9A8A")), crew("CMDR. OKA
 ROWS_J2 = [crew("LT. T'LIR", 0, LIL, chip("HIT", "#FF9A8A", True))] + ROWS_J1[1:3] + [("KLINGON WARRIOR", "Hostile, minor", RED, chip("ACTED", "#6B7799"))] + ROWS_J1[4:]
 
 # J1: an NPC opens fire
+# The weapon decides the injury row (data: injury and type): ranged and both = "Setting" (set to stun / kill); melee and
+# both = "Injury" (Stun / Deadly); one only = no choice, just a readout. The Klingon disruptor pistol is Deadly only.
+RDO = lambda cap, big, txt: (f'<div class="sec" style="min-height:44px"><div class="cap">{cap}</div><div class="ro" style="align-items:stretch">'
+                             f'<span class="k" style="border-radius:0;font-size:17px;padding:0 14px 9px">{big}</span><span class="txt">{txt}</span></div></div>')
 J1 = ('<div class="h4" style="display:flex;flex-direction:column;gap:8px">'
-      + sec3("Weapon", [pill4("Disruptor pistol", "Ranged", True, 3, "Sev"), pill4("D'k tahg", "Melee, Deadly only", False, 2, "Sev"), pill4("Unarmed", "Melee, Stun only", False, 1, "Sev")])
+      + sec3("Weapon", [pill4("Disruptor pistol", "Ranged, Deadly only", True, 3, "Sev"), pill4("D'k tahg", "Melee, Deadly only", False, 2, "Sev"), pill4("Unarmed", "Melee, Stun only", False, 1, "Sev")])
       + sec3("Target", [pill4("Lt. T'Lir", "Out of 9", True, 0, "Stress"), pill4("Cmdr. Okafor", "Out of 9", False, 2, "Stress"), pill4("Ens. Sorel", "Out of 9", False, 6, "Stress")])
-      + sec3("Setting", [pill4("Set to stun", "Stun"), pill4("Set to kill", "Deadly: costs 1 Threat (6 left)", True)])
+      + RDO("Injury", "Deadly", "This weapon only kills. It costs 1 Threat (6 left).")
       + sec3("Target is", [pill4("In the open", "", True), pill4("Defending or in cover", "Opposed: they roll too")]) + '</div>')
 J1SUM = (f'<div class="h4"><div class="ro"><span class="k">Target</span><span class="n">11</span><span>Daring</span><span style="background:{GOLD}">Security</span>'
          '<span class="k">Difficulty</span><span class="n">2</span><span class="txt">Ranged: Lt. T\'Lir must be in line of sight.</span></div></div>')
