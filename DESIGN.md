@@ -38,7 +38,7 @@ step 3 puts the kit into the code.
 15. **Part colours on the frame only.** Combat, ship, social and task colours go on a panel's rail, rules, labels and
     title, never on body text.
 16. **Works offline.** Fonts and everything else load from the app's own files, never from the internet, so the table
-    server runs without it. [check to add: no request to another host when a page loads]
+    server runs without it. [checked: no request to another host when each page loads, and both typefaces load]
 
 ## Layout (fresh layout, approved 2026-11-26: canvas "GM screen at 1280×670: fresh layout")
 

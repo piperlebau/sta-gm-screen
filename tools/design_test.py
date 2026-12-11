@@ -203,6 +203,21 @@ async def reference(b):
         await audit(pg, surf, f"my character {w}x{h}", "body", [1, 2, 7])
         await pg.context.close()
 
+async def offline(b):
+    """Rule 16: every page loads from its own file, with no request to another host, and both typefaces load."""
+    for surf, f in [("gm", "dist/index.html"), ("phone", "local/public/player.html"), ("builder", "dist/builder.html"), ("reference", "dist/reference.html")]:
+        ctx = await b.new_context(viewport={"width": 1280, "height": 670}); pg = await ctx.new_page()
+        out = []
+        pg.on("request", lambda r: out.append("16 loads from another host: " + r.url[:80]) if not r.url.startswith(("file:", "data:", "blob:")) else None)
+        await pg.goto("file://" + str(ROOT / f)); await pg.wait_for_timeout(800)
+        ok = await pg.evaluate("""Promise.all([document.fonts.load('500 20px Antonio'), document.fonts.load('400 15px "Public Sans"')])
+          .then(() => [document.fonts.check('500 20px Antonio'), document.fonts.check('400 15px "Public Sans"')])""")
+        if not all(ok): out.append("16 a typeface didn't load from the page itself: " + str(ok))
+        todo.setdefault(surf, []).extend("offline: rule " + x for x in out)
+        print(("ok   " if not out else "TODO ") + surf + " / offline" + ("" if not out else " (" + str(len(out)) + ")"))
+        for x in out[:6]: print("       rule " + x)
+        await ctx.close()
+
 async def main():
     strict = [a for a in sys.argv[1:] if a in ("gm", "phone", "builder", "reference")]
     async with async_playwright() as p:
@@ -213,6 +228,7 @@ async def main():
             await phone(b, srv, pages[0])
         await builder(b)
         await reference(b)
+        await offline(b)
         await b.close()
     n = sum(len(v) for v in todo.values())
     print("DESIGN TODO: " + ", ".join(f"{k} {len(v)}" for k, v in todo.items()) if n else "DESIGN OK")

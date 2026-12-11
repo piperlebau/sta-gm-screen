@@ -262,7 +262,10 @@ async def main():
         rec = await pg.evaluate("String(recordHtml(derive()))")
         check("character record holds the character, in the official sheet's order", "Lt. Maya Okonkwo" in rec and rec.index(">Fitness<") < rec.index(">Daring<") and rec.index(">Engineering<") < rec.index(">Conn<"))
         check("character record: a new character's Reputation is 3 (Core p. 169)", re.search(r"Reputation</span>\s*<[^>]*>3<", rec) is not None, rec[rec.find("Reputation"):rec.find("Reputation") + 120])
-        check("character record carries no official artwork", "<img" not in rec and "pdf" not in rec.lower())
+        # the embedded typefaces are base64 text, which can contain any letters, so look outside the style blocks
+        body = re.sub(r"<style>.*?</style>", "", rec, flags=re.S)
+        check("character record carries no official artwork", "<img" not in body and "pdf" not in body.lower())
+        check("character record carries the two typefaces itself (rule 16)", rec.count("@font-face") == 5 and "googleapis" not in rec)
         await pg.click('[data-go="done"]'); await pg.click('[data-act="sheet"]'); await settle(400)
         check("official sheet asks for the player's own Core Rulebook", "My rulebooks" in await pg.inner_text("#dlgBody") and "p. 371" in await pg.inner_text("#dlgBody")); await pg.click("#dlgClose")
         core = pathlib.Path("/mnt/user-data/uploads/771616704-STA2e-Core-Rulebook-DIGITAL-v1-0-1.pdf")

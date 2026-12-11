@@ -1,6 +1,20 @@
 import json, sys, re, pathlib
 root = pathlib.Path(__file__).parent
 out_dir = pathlib.Path(sys.argv[1])
+
+# ---- the two typefaces, built into every page so it works without the internet (DESIGN.md rule 16). Both are under the
+# SIL Open Font License 1.1: the licences are in design/kit/fonts/ and go into the table server's folder.
+import base64
+FONTS = [("Antonio", 500, "antonio-latin-500-normal.woff2"), ("Antonio", 600, "antonio-latin-600-normal.woff2"),
+         ("Public Sans", 400, "public-sans-latin-400-normal.woff2"), ("Public Sans", 500, "public-sans-latin-500-normal.woff2"),
+         ("Public Sans", 600, "public-sans-latin-600-normal.woff2")]
+FONT_CSS = ("/* Antonio: copyright 2013 The Antonio Project Authors. Public Sans: copyright 2015 The Public Sans Project Authors. "
+            "Both under the SIL Open Font License 1.1, https://openfontlicense.org */\n" +
+            "".join("@font-face{font-family:'%s';font-style:normal;font-weight:%d;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}\n"
+                    % (fam, w, base64.b64encode((root / "design/kit/fonts" / f).read_bytes()).decode()) for fam, w, f in FONTS))
+def with_fonts(page):
+    assert page.count("/*FONTS*/") == 1, "fonts placeholder"
+    return page.replace("/*FONTS*/", FONT_CSS)
 data, seen, problems = [], set(), []
 for name in ["tasks", "conflict", "starships", "gear", "gm"]:
     f = out_dir / f"{name}.json"
@@ -115,7 +129,7 @@ def one_name_each(page, code):
     dup = [n for n, k in collections.Counter(a or b for a, b in names).items() if k > 1]
     if dup: raise SystemExit(page + ": declared more than once at the top level: " + ", ".join(sorted(dup)))
 one_name_each("GM page", app)
-html = (root / "src/template.html").read_text().replace("/*DATA*/[]", blob).replace("/*APP*/", app)
+html = with_fonts((root / "src/template.html").read_text()).replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
 (root / "dist/index.html").write_text(html)
 print(len(data), "entries;", len(html) // 1024, "KB;", problems or "no problems")
@@ -137,7 +151,7 @@ for g, ids in TURN:
         c = dict(by[i]); c["id"] = "turn-" + i; c["section"] = "turn"; c["group"] = g; c["dup"] = True; turn.append(c)
 pdata = turn + pdata
 pblob = json.dumps(pdata, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-t = (root / "src/template.html").read_text()
+t = with_fonts((root / "src/template.html").read_text())
 def swap(s, a, b):
     assert s.count(a) == 1, a
     return s.replace(a, b)
@@ -164,7 +178,7 @@ print("local bundle:", len(pdata), "player entries;", len(t) // 1024, "KB player
 
 # ---- the player reference (dist/reference.html): the phone's rules, the step-by-step sheets about them, the glossary and
 # the player's own character, with no server. Published as its own artifact so players can read it away from the table.
-t = (root / "src/template.html").read_text()
+t = with_fonts((root / "src/template.html").read_text())
 i = t.index('<!--SIDE-->'); j = t.index('<!--/SIDE-->', i) + len('<!--/SIDE-->')
 t = t[:i] + '<div id="side"><section class="panel" id="mePanel" aria-label="My character"><div id="me"></div></section></div>' + t[j:]
 i = t.index('<!--BAR-->'); j = t.index('<!--/BAR-->', i) + len('<!--/BAR-->'); t = t[:i] + t[j:]
@@ -201,8 +215,8 @@ if ERA: assert not [e["name"] for e in sp if e["name"] not in ERA], [e["name"] f
 tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in C24.get("talents") or []]
 lib = (root / "dist" / "pdf.min.js").read_text() if (root / "dist" / "pdf.min.js").exists() else ""
 wrk = (root / "dist" / "pdf.worker.min.js").read_text() if (root / "dist" / "pdf.worker.min.js").exists() else ""
-b = (root / "src/builder.html").read_text()
-for k, v in [("/*LIFEPATH*/{}", jsstr(lp)), ("/*SPECIES*/[]", jsstr(sp)), ("/*TALENTS*/[]", jsstr(tal)), ('/*PDFLIB*/""', jsstr(lib)), ('/*PDFWORKER*/""', jsstr(wrk))]:
+b = with_fonts((root / "src/builder.html").read_text())
+for k, v in [("/*LIFEPATH*/{}", jsstr(lp)), ("/*SPECIES*/[]", jsstr(sp)), ("/*TALENTS*/[]", jsstr(tal)), ('/*FONTCSS*/""', jsstr(FONT_CSS)), ('/*PDFLIB*/""', jsstr(lib)), ('/*PDFWORKER*/""', jsstr(wrk))]:
     assert b.count(k) == 1, k
     b = b.replace(k, v)
 bapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "lifepath.js", "inplay.js", "builder.js"])
