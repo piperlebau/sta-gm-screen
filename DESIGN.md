@@ -40,10 +40,21 @@ step 3 puts the kit into the code.
 16. **Works offline.** Fonts and everything else load from the app's own files, never from the internet, so the table
     server runs without it. [checked: no request to another host when each page loads, and both typefaces load]
 
-## Design review: the designer's view (owner's request, 2026-12-10)
-Before showing Piper a mockup, and again before building one, review it as an experienced UI/UX and front-end developer
-who is passionate about this project and about gaming. Show her the review with the mockup. For a whole screen or flow,
-a fresh subagent with no build context does the review, so the work isn't grading itself. What he checks:
+## Design review: three seats (owner's requests, 2026-12-10 and 12-11)
+Before showing Piper a mockup, and again before building one, review it from three seats and show her the review with it.
+The reviewer is Claude, not a separate person: say so. For a whole flow (combat, a scene, a mission) a fresh subagent
+does it only when Piper says yes to the extra usage.
+- **The designer:** an experienced UI/UX and front-end developer, passionate about this project and about gaming.
+- **The GM at the table:** running a fight or a scene for players who are waiting. What's fastest for what happens
+  most (NPCs acting, players asking), what must be in sight mid-scene, what waits on a player.
+- **A player:** whose character it is. Their choices stay theirs (the GM screen sends them to the phone when it can);
+  they see what each choice costs before they pick; the phone and the GM screen say the same thing.
+Every time, also:
+- **Book check:** every rule the mockup states is looked up in the Core book (2025 printing) and its page cited.
+  Nothing is invented: no metres where the game uses range bands, no feature the app doesn't have.
+- **Table questions:** two or three quick questions to Piper about how her table plays, instead of guessing.
+- **Table run, after building:** script a real turn or round end to end, count the taps, and list where it stalls.
+What the designer checks:
 1. **Every control explains itself.** If it needs a sentence on how to tap it, the control is wrong.
 2. **The answer first.** The result or state in plain words, then the detail.
 3. **Nothing lost.** Every path the old screen had still exists (re-rolls, assists, Change setup).
@@ -54,7 +65,7 @@ a fresh subagent with no build context does the review, so the work isn't gradin
 8. **Phone and GM screen match.** A change to one is checked on the other.
 9. **Up close.** Crop and zoom on small parts (dice, steppers, icons, button labels): misalignment hides at full size.
    The owner caught off-centre dice numbers on the phone that this review missed (2026-12-11).
-He reports "Must fix" and "Smaller", at most five each.
+Each seat reports "Must fix" and "Smaller", at most five each.
 
 ## Layout (fresh layout, approved 2026-11-26: canvas "GM screen at 1280×670: fresh layout")
 
