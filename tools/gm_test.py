@@ -2148,6 +2148,12 @@ async def roll1210(b):
     check("Determination asks for the value it draws on (Core p. 262), and waits for it", await pg.locator('[data-r="rrval"]').count() == 2 and await pg.is_disabled("#rRR") and await pg.inner_text("#rRR") == "Pick what they draw on")
     await pg.click('[data-r="rrval"][data-v="Duty first"]'); await pg.click("#rRR"); await pg.wait_for_timeout(100)
     check("Determination pays for the re-roll, and the value's use is noted", await pg.evaluate("charById('pc1').det") == 0 and await pg.evaluate("state.log.some(l => /drawing on .Duty first.*Moment of Inspiration/.test(l.text))") and await pg.evaluate("charById('pc1').vuses.some(u => u.v === 'Duty first' && u.how === '+')") and await pg.is_hidden("#rRR"))
+    # Perfect Opportunity: Determination before the roll also names what they draw on (Core p. 262)
+    await pg.evaluate("closeDlg(); charById('pc1').det = 1; save(); openRoll(charById('pc1'))")
+    await pg.click('#rPick [data-pk="reason"]'); await pg.click('#rPick [data-pk="science"]'); await pg.check("#rPO")
+    check("Determination before the roll waits for what they draw on", await pg.is_disabled("#rGo") and await pg.inner_text("#rGo") == "Pick what they draw on" and await pg.locator('[data-r="poval"]').count() == 2)
+    await pg.click('[data-r="poval"][data-v="Directive: Protect the colony"]'); await pg.select_option("#rMode", "digital"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    check("…then one die is a 1, Determination is paid, and the log names the Directive", await pg.evaluate("roll.dice[0]") == 1 and await pg.evaluate("charById('pc1').det") == 0 and await pg.evaluate("state.log.some(l => /drawing on .Directive: Protect the colony.*Perfect Opportunity/.test(l.text))"))
     check("no page errors (roll1210)", not errs, errs[:2])
     await pg.context.close()
 

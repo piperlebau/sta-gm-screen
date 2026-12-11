@@ -39,6 +39,9 @@ Format:
   (Core p. 262), as the phone already did. The button waits ("Pick what they draw on"), the log names it, and the
   value's use is noted for the end of the mission. With no value or Directive to draw on, Determination can't be
   picked. Also: the ring round a picked die is no longer clipped at the top.
+- Fix: the same for Determination before the roll (Perfect Opportunity, one die set to 1): the GM screen asks what
+  the character draws on, Roll waits for it, the log names it and its use is noted. The switch is off, and says so,
+  when there's nothing to draw on.
 - Not yet: re-rolling typed real dice on the GM screen (not offered before either); restyling the phone's dialog
   frame itself (step 5).
 

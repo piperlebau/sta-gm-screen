@@ -67,7 +67,7 @@ function openRoll(c) {
       }<p class="hint" id="rXH"></p></div>
       <div class="two"><span>${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>
       ${numStep("rRange", "Complication range", 1, 1, 5)}</span></div><div id="rCrewOnly2">
-      ${chk("rPO", '<span id="rPOL">Spend 1 Determination: one die is set to 1</span>', false)}</div>
+      ${chk("rPO", '<span id="rPOL">Spend 1 Determination: one die is set to 1</span>', false)}<div id="rPOV" hidden><p class="k-group-label">Drawing on</p><div class="k-choice" id="rPOVals"></div></div></div>
       ${ships.length || away.length ? html`<label for="rShip">Ship assisting</label><select id="rShip">${raw(shipOpts(ships, away))}</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">${opt(SYS)}</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">${opt(DEPT)}</select></span></div><div id="rBreach"></div>` : ""}
       <div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
       ${field("rAD", "Assist: its department rating", 0, 0, 5)}</span></div>
@@ -95,6 +95,8 @@ function openRoll(c) {
   rollFill();
   rollInput();
 }
+// what a player character can draw on to spend Determination: their values not challenged, and the mission's Directives
+const detValues = c => usableValues(c).concat((state.directives || []).map(d => "Directive: " + d));
 // Reputation in place of a department (Core p. 169), and the leader who Directs this roll (p. 289)
 const repOn = () => !!($("#rRep") && $("#rRep").checked && !$("#rRepW").hidden);
 const rollDirector = () => {
@@ -212,11 +214,16 @@ function rollFill() {
   $("#rFocusList").hidden = !fp;
   const po = $("#rPO");
   if (po) {
+    // Determination needs a value of theirs, or a mission Directive, that fits what they're doing (Core p. 262)
     const nv = npcValueOn(c),
-      ok = (c && c.kind === "pc" && c.det > 0) || (nv && npcSpend(c, NPC_VALUE, state.threat, !!c.ally).ok);
+      pcDet = c && c.kind === "pc" && c.det > 0,
+      dv = c && c.kind === "pc" ? detValues(c) : [],
+      ok = (pcDet && dv.length > 0) || (nv && npcSpend(c, NPC_VALUE, state.threat, !!c.ally).ok);
     po.disabled = !ok;
     if (!ok) po.checked = false;
-    $("#rPOL").textContent = nv ? "Use a value: " + NPC_VALUE + " Threat, one die is set to 1" : "Spend 1 Determination: one die is set to 1";
+    $("#rPOL").textContent = nv
+      ? "Use a value: " + NPC_VALUE + " Threat, one die is set to 1"
+      : "Spend 1 Determination: one die is set to 1" + (pcDet && !dv.length ? " (no value or Directive to draw on)" : "");
   }
 }
 // the Ship assisting list: ships here first, then ships in other scenes, each marked if it can't act
@@ -435,13 +442,23 @@ function rollInput(ev) {
   $("#rGroup").hidden = !gn;
   $("#rManual").hidden = !s.manual;
   if (id === "rSpT") roll.spTrait = $("#rSpT").value;
+  // Perfect Opportunity (Core p. 262): a player character's Determination names what they draw on before the roll
+  const poPC = !!($("#rPO") && $("#rPO").checked && !$("#rPO").disabled && c && c.kind === "pc"),
+    poVals = poPC ? detValues(c) : [];
+  if (roll.poVal && !poVals.includes(roll.poVal)) roll.poVal = null;
+  $("#rPOV").hidden = !poPC;
+  $("#rPOVals").style.setProperty("--k-cols", Math.min(3, poVals.length || 1));
+  $("#rPOVals").innerHTML = poVals
+    .map(v => html`<button type="button" class="k-tile k-small" data-r="poval" data-v="${v}" aria-pressed="${roll.poVal === v ? "true" : "false"}"><b>${v}</b></button>`)
+    .join("");
+  const poNeed = poPC && !roll.poVal && !roll.applied;
   const miss = diceBoxes(s, c);
-  $("#rGo").textContent = s.manual ? (miss.lead ? miss.lead + (miss.lead === 1 ? " die" : " dice") + " to go" : miss.as ? "Count without " + miss.as + "'s die" : "Count the dice") : "Roll";
+  $("#rGo").textContent = poNeed ? "Pick what they draw on" : s.manual ? (miss.lead ? miss.lead + (miss.lead === 1 ? " die" : " dice") + " to go" : miss.as ? "Count without " + miss.as + "'s die" : "Count the dice") : "Roll";
   $("#rModeL").textContent = s.manual ? "Let the app roll" : "Type real dice";
   $("#rModeL").hidden = roll.applied;
   $("#rGo").hidden = roll.applied;
   $("#rForm").hidden = roll.applied;
-  $("#rGo").disabled = need || s.fat.fails || (s.manual && miss.lead > 0);
+  $("#rGo").disabled = need || s.fat.fails || (s.manual && miss.lead > 0) || poNeed;
   $("#rTgt").textContent = need ? "–" : s.target;
   // the summary names what is rolled: "Reason + Science, target 15"
   const sa = $("#rAttr").value,
@@ -742,7 +759,7 @@ function rollShow() {
     // Determination needs a value of theirs, or a mission Directive, that fits what they're doing (Core p. 262)
     const pc = who && who.kind === "pc",
       nv = npcValueOn(who),
-      dvals = pc ? usableValues(who).concat((state.directives || []).map(d => "Directive: " + d)) : [],
+      dvals = pc ? detValues(who) : [],
       why = [
         pc ? ["det", "Determination", !(who.det > 0) ? who.name + " has none" : dvals.length ? who.name + " has " + who.det : "no value or Directive to draw on", !(who.det > 0) || !dvals.length] : null,
         nv ? ["value", "A value", NPC_VALUE + " Threat", !npcSpend(who, NPC_VALUE, state.threat, !!who.ally).ok] : null,
@@ -860,6 +877,7 @@ onDlg("r", b => {
       tal: roll.tal,
       attack: roll.attack ? Object.assign({}, roll.attack, {sevAdded: 0, warned: false}) : undefined,
       focusPick: roll.focusPick,
+      poVal: roll.poVal,
       repeat: a === "again"
     };
     $("#rResult").innerHTML = "";
@@ -919,6 +937,8 @@ onDlg("r", b => {
         addLog(c.name + " uses a value: " + NPC_VALUE + " Threat (" + [s.nvPay.personal ? s.nvPay.personal + " Personal" : "", s.nvPay.pool ? s.nvPay.pool + " from the pool" : "", s.nvPay.add ? s.nvPay.add + " added to the pool" : ""].filter(Boolean).join(", ") + "), one die set to 1 (Core p. 346).", cur().id);
       } else if (s.po && c) {
         c.det = Math.max(0, c.det - 1);
+        if (roll.poVal) noteValueUse(c, roll.poVal, "+"); // a value used: it counts at the end of the mission (develop.js)
+        addLog(c.name + " spends 1 Determination" + (roll.poVal ? ", drawing on \u201c" + roll.poVal + "\u201d" : "") + ": one die is set to 1 (Perfect Opportunity, Core p. 262).", cur().id);
       }
       roll.applied = true;
       if (s.reroute) {
@@ -981,6 +1001,10 @@ onDlg("r", b => {
     roll.rrWhy = roll.rrWhy === b.dataset.v ? null : b.dataset.v;
     roll.rrVal = null;
     rollShow();
+    return rollInput();
+  }
+  if (a === "poval") {
+    roll.poVal = roll.poVal === b.dataset.v ? null : b.dataset.v;
     return rollInput();
   }
   if (a === "rrval") {
