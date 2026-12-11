@@ -86,7 +86,13 @@ function applyAction(a) {
   } else if (a.t === "recover")
     playerRecover(a, c); // Stress recovered with a roll's Momentum (positions.js)
   else if (a.t === "callback") playerCallBack(a, c); // the call back, from the player (develop.js)
-  else if (a.t === "bank") state.momentum = Math.min(6, state.momentum + n(a.n));
+  else if (a.t === "bank") {
+    state.momentum = Math.min(6, state.momentum + n(a.n));
+    // the phone's Done (mockup F3): what the roll's Momentum bought, and what was saved
+    const what = String(a.what || "").slice(0, 160);
+    if (c && (what || n(a.n)))
+      addLog(c.name + (what ? " spends the roll's Momentum: " + what + "." : "") + (n(a.n) ? " " + n(a.n) + " saved to the pool" + (n(a.lost) ? "; " + n(a.lost) + " lost, the pool is full." : ".") : ""), c.sceneId);
+  }
   else if (a.t === "define") playerDefine(a, c);
   else if (a.t === "valuse") playerValue(a, c);
   else if (a.t === "comp") {

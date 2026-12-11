@@ -389,8 +389,7 @@ function rollSetup() {
     rows
   };
 }
-// real dice (mockup E1): one box per die, in the foot so they never scroll away. The raw fields (#rDice, #rADie...) stay the
-// source of truth; typing in a box writes them. A box moves on once its number can't grow (3 to 9, or two digits); Enter counts.
+// real dice (mockup E1): one box per die, in the foot so they never scroll away (common.js paintDiceBoxes)
 function diceBoxes(s, c) {
   const wrap = $("#rBoxes");
   if (!wrap) return {lead: 0, as: "", names: []};
@@ -408,51 +407,7 @@ function diceBoxes(s, c) {
   if (s.at && !((s.assistOne && !s.as2) || s.reroute)) slots.push(["rADie", (!s.as2 && asC) || shC || "The assist"]);
   if (s.at && s.suite) slots.push(["rADie3", (shC || "The ship") + ", second"]);
   if (s.at2 && !(s.assistOne && s.as2)) slots.push(["rADie2", (s.as2 && asC) || "Second assist"]);
-  const sig = s.n + "|" + slots.map(x => x.join(":")).join("|");
-  const lead = ($("#rDice").value.match(/\d+/g) || []).map(Number);
-  if (wrap.dataset.sig !== sig) {
-    wrap.dataset.sig = sig;
-    const box = (k, i, label, v) =>
-      html`<label class="rBox"><input type="text" inputmode="numeric" maxlength="2" autocomplete="off" data-box="${k}" data-i="${i}" value="${v || ""}" aria-label="${label}"><span>${label}</span></label>`;
-    wrap.innerHTML =
-      Array.from({length: s.n}, (_, i) => box("lead", i, "Die " + (i + 1), lead[i])).join("") +
-      (slots.length ? '<span class="rBoxSep"></span>' : "") +
-      slots.map(([k, n]) => box(k, 0, n + "'s die", num(k, 0) || "")).join("");
-    wrap.oninput = ev => {
-      const b = ev.target;
-      if (!b.dataset.box) return;
-      b.value = b.value.replace(/\D/g, "").slice(0, 2);
-      const v = +b.value;
-      b.classList.toggle("bad", !!b.value && (v < 1 || v > 20));
-      if (b.dataset.box === "lead") $("#rDice").value = [...wrap.querySelectorAll('[data-box="lead"]')].map(x => x.value).filter(Boolean).join(" ");
-      else $("#" + b.dataset.box).value = b.value || 0;
-      roll.boxing = true;
-      $("#rDice").dispatchEvent(new Event("input", {bubbles: true}));
-      roll.boxing = false;
-      if (b.value.length === 2 || (b.value.length === 1 && v >= 3)) {
-        const all = [...wrap.querySelectorAll("input")],
-          nx = all[all.indexOf(b) + 1];
-        if (nx) nx.focus();
-      }
-    };
-    wrap.onkeydown = ev => {
-      if (ev.key === "Enter" && ev.target.dataset.box) {
-        ev.preventDefault();
-        if (!$("#rGo").disabled) $("#rGo").click();
-      }
-    };
-  } else if (!roll.boxing) {
-    // the raw field changed from outside the boxes: show it
-    wrap.querySelectorAll('[data-box="lead"]').forEach((b, i) => (b.value = lead[i] || ""));
-    slots.forEach(([k]) => {
-      const b = wrap.querySelector('[data-box="' + k + '"]');
-      if (b) b.value = num(k, 0) || "";
-    });
-  }
-  wrap.hidden = false;
-  const got = lead.filter(v => v >= 1 && v <= 20).length,
-    gap = slots.find(([k]) => !(num(k, 0) >= 1 && num(k, 0) <= 20));
-  return {lead: Math.max(0, s.n - got), as: gap ? gap[1] : "", names: slots.map(x => x[1])};
+  return paintDiceBoxes(wrap, s.n, slots);
 }
 function rollInput(ev) {
   const id = ev && ev.target ? ev.target.id : "";

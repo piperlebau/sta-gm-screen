@@ -78,6 +78,58 @@ const onDlg = (keys, fn) => onClick("dlgBody", keys, fn);
 // dialog is kept, out of sight (its value, its events and the code that reads it are unchanged), and a row of tiles sits
 // in its place: only the pick is filled. "Name (detail)" splits into the tile's name and its detail line. A disabled
 // choice isn't shown (rule 6). The tiles follow the select whenever anything in the dialog changes.
+// ---- real dice typed into boxes (roll mockups E1 and F2), on the GM page and the phone. The raw fields (#rDice for the
+// roller's dice, an input per assist die) stay the source of truth; typing in a box writes them and fires input on #rDice.
+// A box moves on once its number can't grow (3 to 9, or two digits); Enter presses #rGo. Returns what's still missing.
+let diceBoxing = false;
+function paintDiceBoxes(wrap, n, slots) {
+  const sig = n + "|" + slots.map(x => x.join(":")).join("|"),
+    lead = ($("#rDice").value.match(/\d+/g) || []).map(Number),
+    val = k => +(($("#" + k) || {}).value || 0);
+  if (wrap.dataset.sig !== sig) {
+    wrap.dataset.sig = sig;
+    const box = (k, i, label, v) =>
+      html`<label class="rBox"><input type="text" inputmode="numeric" enterkeyhint="go" maxlength="2" autocomplete="off" data-box="${k}" data-i="${i}" value="${v || ""}" aria-label="${label}"><span>${label}</span></label>`;
+    wrap.innerHTML =
+      Array.from({length: n}, (_, i) => box("lead", i, "Die " + (i + 1), lead[i])).join("") +
+      (slots.length ? '<span class="rBoxSep"></span>' : "") +
+      slots.map(([k, nm]) => box(k, 0, nm + "'s die", val(k) || "")).join("");
+    wrap.oninput = ev => {
+      const b = ev.target;
+      if (!b.dataset.box) return;
+      b.value = b.value.replace(/\D/g, "").slice(0, 2);
+      const v = +b.value;
+      b.classList.toggle("bad", !!b.value && (v < 1 || v > 20));
+      if (b.dataset.box === "lead") $("#rDice").value = [...wrap.querySelectorAll('[data-box="lead"]')].map(x => x.value).filter(Boolean).join(" ");
+      else $("#" + b.dataset.box).value = b.value || "";
+      diceBoxing = true;
+      $("#rDice").dispatchEvent(new Event("input", {bubbles: true}));
+      diceBoxing = false;
+      if (b.value.length === 2 || (b.value.length === 1 && v >= 3)) {
+        const all = [...wrap.querySelectorAll("input")],
+          nx = all[all.indexOf(b) + 1];
+        if (nx) nx.focus();
+      }
+    };
+    wrap.onkeydown = ev => {
+      if (ev.key === "Enter" && ev.target.dataset.box) {
+        ev.preventDefault();
+        if (!$("#rGo").disabled) $("#rGo").click();
+      }
+    };
+  } else if (!diceBoxing) {
+    // the raw field changed from outside the boxes: show it
+    wrap.querySelectorAll('[data-box="lead"]').forEach((b, i) => (b.value = lead[i] || ""));
+    slots.forEach(([k]) => {
+      const b = wrap.querySelector('[data-box="' + k + '"]');
+      if (b) b.value = val(k) || "";
+    });
+  }
+  wrap.hidden = false;
+  const got = lead.filter(v => v >= 1 && v <= 20).length,
+    gap = slots.find(([k]) => !(val(k) >= 1 && val(k) <= 20));
+  return {lead: Math.max(0, n - got), as: gap ? gap[1] : "", names: slots.map(x => x[1])};
+}
 const TILE_MAX = 6;
 function tileName(text) {
   const m = /^(.*\S)\s+\(([^()]*)\)$/.exec(text.trim());

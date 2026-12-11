@@ -26,7 +26,15 @@ Format:
 - DESIGN.md: the designer's review (eight checks), consulted before showing a mockup and before building.
 - Tests: gm_test part roll1210 (15 checks). Changed: "New roll, same setup" replaces "Roll again"; complications are
   bought off one by one; the Guard test types both dice. Full suite: ALL OK.
-- Not yet: the phone's roll result (mockup first); re-rolling typed real dice (not offered before either).
+- The phone's roll (mockups F1 to F4, built the same day): named for who rolls; one box per die in the foot (shared
+  with the GM page: common.js paintDiceBoxes); the answer first with each die explained; Momentum spends with − and
+  +, and Done sends what they bought to the GM's log and the rest to the pool, with the cap ("1 lost"); each
+  complication traded for Threat on its own. The phone's re-rolls (Determination with a value, talents, typed new
+  dice) are unchanged. Close stays (it warns once about unsaved Momentum). The phone's "bank" action can now carry
+  what was spent (boot.js logs it).
+- Tests: phone_test part roll1210 (9 checks); design_test skips the hidden raw dice fields for tap size.
+- Not yet: re-rolling typed real dice on the GM screen (not offered before either); restyling the phone's dialog
+  frame itself (step 5).
 
 ## 2026-12-11 Redesign step 3, part 2: the parts kit in the code (Claude Opus 5.5)
 - build.py builds the kit into every page: the GM page, the phone page, the player reference and the builder.

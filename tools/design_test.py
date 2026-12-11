@@ -28,7 +28,7 @@ AUDIT = r"""([sel, rules]) => {
     }
     if (rules.includes(4) && el.tagName === 'LABEL' && PAGE.test(el.textContent)) out.push('4 page number inside a label: ' + name(el));
     PAGE.lastIndex = 0;
-    if (rules.includes(7) && el.matches(tap) && !el.matches('.k-tiled') && (r.height < 44 || r.width < 44)) out.push('7 under 44 px (' + Math.round(r.width) + 'x' + Math.round(r.height) + '): ' + name(el));
+    if (rules.includes(7) && el.matches(tap) && !el.matches('.k-tiled, .rRaw *') && (r.height < 44 || r.width < 44)) out.push('7 under 44 px (' + Math.round(r.width) + 'x' + Math.round(r.height) + '): ' + name(el));
   }
   if (rules.includes(3)) {
     const pri = [...root.querySelectorAll('.btn.pri')].filter(vis);

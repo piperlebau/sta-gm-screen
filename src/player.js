@@ -505,12 +505,13 @@ function openDlg(title, body) {
 }
 $("#dlgForm").addEventListener("submit", ev => ev.preventDefault());
 $("#dlgCancel").onclick = () => {
-  const left = roll && roll.applied && !roll.banked && $("#rBank") ? num("rBank", 0) : 0;
+  // Momentum not yet saved: the save row (an attack), or what Done would save (a plain roll)
+  const left = roll && roll.applied && !roll.banked ? ($("#rBank") ? num("rBank", 0) : $("#rDone") && !$("#rDone").hidden ? pLeft().put : 0) : 0;
   if (left > 0 && !roll.leftWarned && $("#dlg").open && $("#rResult")) {
     roll.leftWarned = true;
     const w = document.createElement("p");
     w.className = "alert";
-    w.textContent = left + " Momentum isn't saved yet. Tap Save to pool to keep it, or Close again to let it go.";
+    w.textContent = left + " Momentum isn't saved yet. Tap " + ($("#rBank") ? "Save to pool" : "Done") + " to keep it, or Close again to let it go.";
     $("#rResult").prepend(w);
     return;
   }
@@ -591,8 +592,8 @@ function openRoll(call, atk) {
             </p>${call.res ? html`<p class="sub">${call.res.name} is resisting: their roll set the Difficulty. If you fail, they gain Momentum (Core p. 256).</p>` : ""}<p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>`
           : '<p class="sub hint">Not sure which attribute and department? Ask the GM what to roll.</p>';
   openDlg(
-    atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : "Roll for " + c.name,
-    html`${raw(head)}<div id="rGuide" hidden></div><div id="rForm"><div class="two pickPair"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
+    atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : c.name + " rolls",
+    html`<div id="rHeadW">${raw(head)}</div><div id="rGuide" hidden></div><div id="rForm"><div class="two pickPair"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
       <span>${pickGrid("rDept", DEPT, "Department")}</span></div>${raw(fsel || chk("rFocus", "A focus applies", false))}${
         c.kind === "pc" && !(call && (call.opp || call.shot)) && !atk
           ? html`${raw(chk("rRep", "Reputation " + repOf(c) + " instead of a department", false))}<p class="sub" style="margin:4px 0 0">Only with someone who knows you by reputation alone, and never in disguise.</p>`
@@ -608,15 +609,15 @@ function openRoll(call, atk) {
           : chk("rXMaj", "A second major action this turn: 2 Momentum, +1 Difficulty", false, extraMajorUsed(c, pRound()) || (pub.momentum || 0) < EXTRA_MAJOR.cost)
       }</details>
       <label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option>
-      <option value="manual">I will type in what I rolled</option></select></div><div id="rResult" aria-live="polite"></div><div class="rBar"><div id="rManual" hidden>
+      <option value="manual">I will type in what I rolled</option></select></div><div id="rResult" aria-live="polite"></div><div class="rBar"><div id="rManual" class="rRaw" hidden>
       <label for="rDice">Dice you rolled, with spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">
       ${as ? html`<label for="rADie">${as.name}'s assist die</label><input id="rADie" type="number" inputmode="numeric" min="1" max="20">` : ""}
       ${as && as.suite ? html`<label for="rADie3">${as.name}'s second die</label><input id="rADie3" type="number" inputmode="numeric" min="1" max="20">` : ""}
       ${as2 ? html`<label for="rADie2">${as2.name}'s assist die</label><input id="rADie2" type="number" inputmode="numeric" min="1" max="20">` : ""}
-      </div><div class="rReadBox"><p id="rChip" class="rChip"></p><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div><div class="trkBtns">
+      </div><div class="rReadBox"><p id="rChip" class="rChip"></p><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div><div id="rBoxes" class="rBoxes" hidden></div><div class="trkBtns">
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
       <button type="button" class="btn pri" data-r="again" id="rAgain" hidden>Roll again</button>
-      <button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button></div></div>`
+      <button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button><button type="button" class="btn pri" data-r="done" id="rDone" hidden>Done</button></div></div>`
   );
   if (call) {
     $("#rAttr").value = call.attr;
@@ -728,7 +729,26 @@ function rollInfo() {
     me.open && (me.open.depts || []).length ? Object.fromEntries(DEPT.map(k => [k, (me.departments || {})[k] || "–"])) : me.departments
   );
   $("#rManual").hidden = !s.manual;
-  $("#rGo").textContent = s.manual ? "Count my dice" : "Roll";
+  // real dice (mockup F2): a box per die in the foot; the button says how many are still to type
+  const bw = $("#rBoxes"),
+    ca = roll.call && roll.call.assist,
+    ca2 = roll.call && roll.call.assist2;
+  let miss = {lead: 0, as: ""};
+  if (s.manual && !roll.applied && !need) {
+    const slots = [];
+    if (ca && $("#rADie")) slots.push(["rADie", ca.name]);
+    if (ca && ca.suite && $("#rADie3")) slots.push(["rADie3", ca.name + ", second"]);
+    if (ca2 && $("#rADie2")) slots.push(["rADie2", ca2.name]);
+    miss = paintDiceBoxes(bw, s.n, slots);
+  } else {
+    bw.hidden = true;
+    bw.dataset.sig = "";
+    bw.innerHTML = "";
+  }
+  $("#rGo").textContent = s.manual ? (miss.lead ? miss.lead + (miss.lead === 1 ? " die" : " dice") + " to go" : miss.as ? "Count without " + miss.as + "'s die" : "Count my dice") : "Roll";
+  const plain = !roll.atk && !(roll.call && (roll.call.shot || roll.call.opp));
+  $("#rDone").hidden = !roll.applied || !plain || !!roll.rerolling;
+  if (roll.applied && plain) $("#rDone").textContent = pDoneText();
   $("#rGo").hidden = roll.applied;
   $("#rForm").hidden = roll.applied;
   $("#rNew").hidden = !roll.applied;
@@ -856,6 +876,23 @@ function lineOf(t) {
       : "failure, " + (roll.s.diff - t.total) + " short.")
   );
 }
+// Momentum spends after a task (Core p. 260), as on the GM screen (roller.js SPENDS): [key, name, cost each, what it does]
+const PSPENDS = [
+  ["info", "Obtain Information", 1, "1 each: a question for the GM"],
+  ["trait", "Create a trait", 2, "2 each: a new advantage; tell the GM"],
+  ["other", "Something else", 1, "1 each: any other spend"]
+];
+const pSpent = () => PSPENDS.reduce((a, [k, , each]) => a + ((roll.spend || {})[k] || 0) * each, 0);
+// what's left after spends goes to the group pool, which holds 6 (Core p. 261)
+function pLeft() {
+  const left = Math.max(0, (roll.mom || 0) - (roll.used || 0) - pSpent()),
+    put = Math.min(left, Math.max(0, 6 - ((pub && pub.momentum) || 0)));
+  return {left, put, lost: left - put};
+}
+function pDoneText() {
+  const m = pLeft();
+  return m.left && !roll.banked ? "Done: " + m.put + " to the pool" + (m.lost ? ", " + m.lost + " lost" : "") : "Done";
+}
 function showResult() {
   const s = roll.s,
     t = tally(),
@@ -865,21 +902,49 @@ function showResult() {
   roll.mom = t.mom;
   roll.comps = t.comps;
   const left = Math.max(0, t.mom - roll.used);
-  const die = (v, i, sc, cls) =>
-    roll.rerolling && i >= 0
-      ? html`<button type="button" class="die pick${roll.picked.includes(i) ? " on" : ""}" data-pick="${i}" aria-pressed="${String(roll.picked.includes(i))}" aria-label="Die showing ${raw(v)}. Tap to re-roll it.">
-        ${raw(v)}</button>`
-      : html`<span class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${t.comp(v) ? " comp" : ""}${raw(cls || "")}" style="display:inline-flex;align-items:center;justify-content:center">
-        ${raw(v)}</span>`;
-  let h = html`<div class="dice">
-    ${roll.dice.map((v, i) => die(v, i, scoreDie(v, s.target, s.sdept ?? s.dept, s.focus)))}${roll.assist ? html` <span class="sub">${as.name}</span> ${die(roll.assist, -1, scoreDie(roll.assist, as.at, as.ad * (s.tm && s.tm.shipCrit ? 2 : 1), true))}${roll.assist3 ? die(roll.assist3, -1, scoreDie(roll.assist3, as.at, as.ad * (s.tm && s.tm.shipCrit ? 2 : 1), true)) : ""}` : ""}${roll.assist2 ? html` <span class="sub">${roll.call.assist2.name}</span> ${die(roll.assist2, -1, scoreDie(roll.assist2, roll.call.assist2.at, roll.call.assist2.ad, roll.call.assist2.af !== false))}` : ""}
-    </div><p class="out">${raw(lineOf(t))}</p><p id="rSent" aria-live="polite"></p>`;
+  // the answer first (mockups F3 and F4): the verdict, then each die with what it scored and why
+  const capOf = (v, tg, d, f) => {
+    const sc = scoreDie(v, tg, d, f);
+    let x = sc === 2 ? "2 successes" : sc === 1 ? "1 success" : "Miss",
+      y = sc === 2 ? (v === 1 ? "a 1 counts twice" : "a focus, and " + v + " is at or under " + d) : sc === 1 ? v + " is at or under " + tg : v + " is over " + tg;
+    if (t.comp(v)) {
+      x += " and a complication";
+      y = s.range > 1 ? 21 - s.range + " to 20 are complications" : "every 20 is one";
+    }
+    return [x, y];
+  };
+  const die = (v, i, tg, d, f, who) => {
+    const sc = scoreDie(v, tg, d, f),
+      [x, y] = capOf(v, tg, d, f),
+      on = roll.picked.includes(i),
+      face =
+        roll.rerolling && i >= 0
+          ? html`<button type="button" class="die pick${on ? " on" : ""}" data-pick="${i}" aria-pressed="${String(on)}" aria-label="Die showing ${raw(v)}. Tap to re-roll it.">${raw(v)}</button>`
+          : html`<span class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${t.comp(v) ? " comp" : ""}">${raw(v)}</span>`;
+    return html`<div class="rDie"><span class="rDieWho">${who || ""}</span>${raw(face)}<span class="rCap">${roll.rerolling && on ? "Picked to re-roll" : x}<small>${y}</small></span></div>`;
+  };
+  const op0 = roll.call && roll.call.opp,
+    sd = (s.tm && s.tm.shipCrit ? 2 : 1),
+    tagged = !!(roll.assist || roll.assist2),
+    word = op0 ? t.total + (t.total === 1 ? " success" : " successes") : t.ok ? "Success" : "Failure",
+    line = op0 ? lineOf(t) : t.total + (t.total === 1 ? " success" : " successes") + " against Difficulty " + s.diff + (t.ok ? "." : ": " + (s.diff - t.total) + " short.");
+  const dice =
+    roll.dice.map((v, i) => die(v, i, s.target, s.sdept ?? s.dept, s.focus, tagged && i === 0 ? c.name : "")).join("") +
+    (roll.assist ? die(roll.assist, -1, as.at, as.ad * sd, true, as.name) : "") +
+    (roll.assist3 ? die(roll.assist3, -1, as.at, as.ad * sd, true, as.name + ", second") : "") +
+    (roll.assist2 ? die(roll.assist2, -1, roll.call.assist2.at, roll.call.assist2.ad, roll.call.assist2.af !== false, roll.call.assist2.name) : "");
+  let h = html`<div class="rHead"><div class="rVerdict"><p class="rWord ${op0 ? "cost" : t.ok ? "ok" : "bad"}">${word}</p><p class="rWhy">${line}</p><p id="rSent" aria-live="polite"></p></div><div class="dice rDice">${raw(dice)}</div></div>`;
   if ((roll.assist || roll.assist2) && t.lead === 0 && t.aS)
     h += '<p class="sub">The ship\'s die succeeded, but it only counts when you score at least one success yourself.</p>';
   if (s.tm) h += talentResult(s.tm, t.ok, s.diff);
-  if (t.comps)
-    h += html`<p class="alert">
-      ${t.comps}${t.comps === 1 ? " complication" : " complications"}. Tell the GM. <button type="button" class="lnk" data-r="comp">Trade for ${t.comps * 2} Threat</button></p>`;
+  if (t.comps) {
+    roll.ctraded = roll.ctraded || [];
+    h += html`<div class="rSec"><p class="k-group-label">${t.comps}${t.comps === 1 ? " complication: something goes wrong" : " complications: things go wrong"}</p><p class="sub">The GM names the problem, and it becomes a trait. Or trade it: the GM gains 2 Threat instead.</p>${Array.from(
+      {length: t.comps},
+      (_, i) =>
+        html`<button type="button" class="k-tile k-small" data-r="comp" data-i="${i}" aria-pressed="${roll.ctraded[i] ? "true" : "false"}"${roll.ctraded[i] ? " disabled" : ""}><b>${t.comps > 1 ? "Complication " + (i + 1) + ": " : ""}${roll.ctraded[i] ? "Traded for Threat" : "Trade it for Threat"}</b><small>${roll.ctraded[i] ? "The GM gained 2" : "The GM gains 2"}</small></button>`
+    )}</div>`;
+  }
   const sh = roll.call && roll.call.shot,
     op = roll.call && roll.call.opp;
   if (!t.ok && !op) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too.</p>';
@@ -919,7 +984,22 @@ function showResult() {
     }
   }
   h += pRecoverHtml(t.ok, left);
-  if (left && !roll.banked && !sh && !op)
+  if (left && !roll.banked && !sh && !op && !a && !roll.rerolling) {
+    const sp = (roll.spend = roll.spend || {info: 0, trait: 0, other: 0});
+    while (pSpent() > left) {
+      const k = sp.other ? "other" : sp.info ? "info" : "trait";
+      sp[k]--;
+    }
+    const spent = pSpent(),
+      m = pLeft();
+    h += html`<div class="rSec rMom"><div class="rMomHead"><span class="k-group-label">${left} Momentum</span><span class="k-pips">${raw(
+      '<span class="k-pip rSpent"></span>'.repeat(spent) + '<span class="k-pip" data-full></span>'.repeat(m.left)
+    )}</span></div><p class="sub" style="margin:0">${(spent ? spent + " spent. " : "") +
+      (m.left ? m.left + " left: the pool goes from " + (pub.momentum || 0) + " to " + ((pub.momentum || 0) + m.put) + " of 6." + (m.lost ? " " + m.lost + " lost: the pool is full." : "") : "None left to save.")}</p><div class="rSpends">${PSPENDS.map(
+      ([k, n, each, d]) =>
+        html`<div class="rSpend${sp[k] ? " on" : ""}"><span><b>${n}</b><small>${d}</small></span><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="-1" aria-label="One less ${n}"${sp[k] ? "" : " disabled"}>−</button><output aria-label="${n}">${sp[k]}</output><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="1" aria-label="One more ${n}"${m.left >= each ? "" : " disabled"}>+</button></div>`
+    )}</div></div>`;
+  } else if (left && !roll.banked && !sh && !op && a)
     h += html`<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label>
       <input id="rBank" type="number" inputmode="numeric" min="0" max="${left}" value="${left}">
       <button type="button" class="btn" data-r="bank">Save to pool</button></div>`;
@@ -957,6 +1037,11 @@ function showResult() {
   $("#rResult").innerHTML = h;
   paintSent();
   shotCalc();
+  const plain = !a && !sh && !op;
+  $("#rDone").hidden = !plain || !!roll.rerolling;
+  if (plain) $("#rDone").textContent = pDoneText();
+  // the result needs no "what to roll" hint (Close stays: it leaves without saving, as in every phone dialog)
+  $("#rHeadW").hidden = true;
 }
 // spending Momentum on a ship hit, on the phone (the GM applies it): extra damage, Devastating Attack, Persistent, Area (Core pp. 226 and 307)
 function shotSpendHtml(sh, mom) {
@@ -1337,8 +1422,35 @@ onDlg("r", async b => {
     return;
   }
   if (a === "comp") {
+    const i = +b.dataset.i || 0;
     b.disabled = true;
-    if (await send({t: "comp", n: roll.comps * 2})) b.textContent = roll.comps * 2 + " Threat added";
+    if (await send({t: "comp", n: 2})) {
+      roll.ctraded = roll.ctraded || [];
+      roll.ctraded[i] = true;
+      showResult();
+    } else b.disabled = false;
+    return;
+  }
+  if (a === "sp") {
+    const sp = (roll.spend = roll.spend || {info: 0, trait: 0, other: 0});
+    sp[b.dataset.k] = Math.max(0, (sp[b.dataset.k] || 0) + +b.dataset.d);
+    return showResult();
+  }
+  // Done: what the Momentum bought goes to the GM's log, the rest to the pool, and the roll closes
+  if (a === "done") {
+    const sp = roll.spend || {},
+      m = pLeft(),
+      what = PSPENDS.filter(([k]) => sp[k]).map(([k, n]) => n + (sp[k] > 1 ? " ×" + sp[k] : "")).join(", ");
+    if (!roll.banked && (m.put || what)) {
+      b.disabled = true;
+      if (!(await send({t: "bank", n: m.put, what, lost: m.lost}))) {
+        b.disabled = false;
+        b.textContent = "Not sent: try again";
+        return;
+      }
+      roll.banked = true;
+    }
+    return $("#dlg").close();
   }
 });
 // attacking from the phone

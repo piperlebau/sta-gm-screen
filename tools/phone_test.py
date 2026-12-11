@@ -120,7 +120,7 @@ async def table(b):
         await pl.click('#rollBtn'); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="security"]'); await pl.fill("#rDiff", "2"); await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "18 19"); await pl.click("#rGo"); await settle(300)
         check("failure on the phone mentions success at a cost", "success at a cost" in await pl.inner_text("#rResult"))
         await pl.click('[data-r="det"]'); await pl.click('[data-pick="0"]'); await pl.click('[data-pick="1"]'); await pl.fill("#rReDice", "1 3"); await pl.click('[data-r="redo"]'); await settle(900)
-        check("Determination re-roll changes the result on the phone", "success" in (await pl.inner_text("#rResult")).split("against")[1][:30])
+        check("Determination re-roll changes the result on the phone", await pl.inner_text("#rResult .rWord") == "Success")
         check("Determination is spent and logged on the GM screen", await gm.evaluate("state.chars.find(c => c.id === 'pc1').det") == 1 and await gm.evaluate("state.log.some(x => /Moment of inspiration/.test(x.text))"), [await gm.evaluate("state.chars.find(c => c.id === 'pc1').det"), (await gm.inner_text("#logRow"))[:300]])
         await shut(pl)
         await gm.locator('#roster .card[data-id="pc1"] [data-c="call"]').click(); check("call remembers the last settings", await gm.input_value("#cAttr") == "reason" and await gm.input_value("#cWhat") == "Scan for life signs"); await gm.click("#dlgCancel")
@@ -151,7 +151,7 @@ async def table(b):
         await settle(600); await pl.click('[data-pa="attack"]'); check("attack then lists only their own weapons", await pl.locator("#pW option").count() == 1); await shut(pl)
         await gm.evaluate("state.guide = true; save();"); await settle(900)
         await pl.click('#rollBtn'); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="security"]')
-        check("phones follow real dice: the steps show, the player types the dice, and the roll still sends", await pl.is_visible("#rGuide") and await pl.is_visible("#rDice") and await pl.inner_text("#rGo") == "Count my dice" and "Target number 13" in await pl.inner_text("#rGuide"))
+        check("phones follow real dice: the steps show, the player types the dice, and the roll still sends", await pl.is_visible("#rGuide") and await pl.is_visible("#rDice") and await pl.inner_text("#rGo") == "2 dice to go" and "Target number 13" in await pl.inner_text("#rGuide"))
         check("with real dice, Count my dice waits for the dice and says so", await pl.is_disabled("#rGo") and "Type the dice" in await pl.inner_text("#rCost"))
         await pl.fill("#rDice", "4 12"); await pl.dispatch_event("#rDice", "input")
         check("and is ready once they're typed", not await pl.is_disabled("#rGo")); await shut(pl)
@@ -711,11 +711,38 @@ async def opposed(b):
         check("GM: a success leaves nothing waiting", await gm.evaluate("state.oppWins.length === 0"))
         check("no page errors (opposed on a phone)", not errs, errs[:2])
 
+async def roll1210(b):
+    """2026-12-10 phone roll (mockups F1 to F4): dice boxes, the answer first, spends and Done to the GM's log and pool,
+    complications traded one at a time."""
+    with Server(8861 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate("state.momentum = 5; save(); pools()"); await settle(600)
+        await pl.click('#rollBtn')
+        check("the phone's roll is named for who rolls", await pl.inner_text("#dlgTitle") == "T'Lir rolls")
+        await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="command"]')
+        await pl.select_option("#rMode", "manual")
+        check("phone: one box per die, the button says how many to go", await pl.locator("#rBoxes input").count() == 2 and await pl.inner_text("#rGo") == "2 dice to go")
+        await pl.click("#rBoxes input >> nth=0"); await pl.keyboard.type("4")
+        check("phone: a box moves on by itself", await pl.evaluate("document.activeElement.getAttribute('aria-label')") == "Die 2" and await pl.inner_text("#rGo") == "1 die to go")
+        await pl.keyboard.type("1"); await pl.click("#rGo"); await settle(600)
+        check("phone: the answer first, each die explained", await pl.inner_text("#rResult .rWord") == "Success" and "a 1 counts twice" in await pl.inner_text("#rResult"))
+        check("phone: Done says the pool cap", await pl.inner_text("#rDone") == "Done: 1 to the pool, 1 lost")
+        await pl.click('[data-r="sp"][data-k="info"][data-d="1"]')
+        check("phone: a spend comes out before the pool", await pl.inner_text("#rDone") == "Done: 1 to the pool")
+        await pl.click("#rDone"); await settle(900)
+        check("phone: Done sends the spend to the log and the rest to the pool, and closes",
+              await gm.evaluate("state.momentum") == 6 and await gm.evaluate("state.log.some(l => /spends the roll's Momentum: Obtain Information/.test(l.text))") and not await pl.evaluate("document.querySelector('#dlg').open"))
+        await pl.click('#rollBtn'); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="command"]')
+        await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "20 20"); await pl.click("#rGo"); await settle(600)
+        t0 = await gm.evaluate("state.threat"); await pl.click('[data-r="comp"] >> nth=0'); await settle(900)
+        check("phone: each complication is traded on its own", await gm.evaluate("state.threat") == t0 + 2 and await pl.is_disabled('[data-r="comp"] >> nth=0') and not await pl.is_disabled('[data-r="comp"] >> nth=1'))
+        check("no page errors (phone roll1210)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

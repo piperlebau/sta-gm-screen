@@ -194,8 +194,8 @@ How to keep agents cheap and safe:
        It has 14 parts, among them ColumnStrip for the Rules view. build.py puts it in every page with a k- prefix. The
        typefaces are built in, and DESIGN.md rules 11 to 16 apply. design_test lists rule 12's dropdowns as KIT TO DO.
      - Step 4 is under way (each piece: mockup, the designer's review, her OK, build). Done: the docked action panel,
-       tiles for short dropdowns, and the roll (mockups E1 to E4 on the canvas; CHANGELOG 2026-12-11). Next: the roll
-       result on the phone (mockup first), attack and hit in the panel, the column strip in the Rules view, the old
+       tiles for short dropdowns, and the roll (mockups E1 to E4 on the canvas; CHANGELOG 2026-12-11). Also the phone's
+       roll (mockups F1 to F4). Next: attack and hit in the panel, the column strip in the Rules view, the old
        colours moved to the kit tokens, then the board. Then step 5: move the rest over.
      - After that, the big build: the book read's content, the sheet's F/G decisions, the cloak feature (answers 7 to
        9), bridge stations (answer 5), optional rules as switches, the gear list.
