@@ -144,7 +144,8 @@ async def features(b):
     await chip.click(); check("tapping the ability shows its text", len(await pg.inner_text("#dlgBody")) > 20); await pg.click("#dlgCancel")
     await pg.locator('#roster [data-c="roll"]').first.click(); await pg.click('[data-pickfor="rAttr"] [data-pk="daring"]'); await pg.click('[data-pickfor="rDept"] [data-pk="security"]'); await pg.click("#rGo")
     check("no free re-roll after a roll", await pg.is_hidden("#rGo") and await pg.locator('[data-r="reroll"]').count() == 1)
-    check("extra options are folded", not await pg.evaluate("document.querySelector('#rMore').open"))
+    # one scrolling panel (the owner, 2026-12-11): the rarer options sit under "Less often", not behind a fold
+    check("the rarer options are in the Less often section", await pg.evaluate("!!document.querySelector('#rMore .rLess') && !!document.querySelector('#rMore #rRange')"))
     check("no page errors (playtest fixes)", not errs, errs[:2])
     # round-table 6-12 (local, no server)
     pg, errs = await fresh(b, 1280, 670, downloads=True)
@@ -593,7 +594,7 @@ async def roll_dialog(b):
     read = await pg.inner_text("#rRead")
     check("GM readout: dice, Difficulty and complication range", "2 dice, Difficulty 1, complication on 20" == read, read)
     check("GM readout and target sit in the pinned bar with Roll", await pg.evaluate("!!$('#rTgt').closest('.rBar') && !!$('#rRead').closest('.rBar') && !!$('#rGo').closest('.rBar')"))
-    await pg.click("#rMore summary"); await pg.click('[data-nudge="1"][data-for="rDiff"]'); await pg.click('[data-nudge="1"][data-for="rRange"]'); await pg.click('[data-nudge="-1"][data-for="rBuy"]')
+    await pg.click('[data-nudge="1"][data-for="rDiff"]'); await pg.click('[data-nudge="1"][data-for="rRange"]'); await pg.click('[data-nudge="-1"][data-for="rBuy"]')
     read = await pg.inner_text("#rRead")
     check("steppers change the numbers and keep them in range", "Difficulty 2, complication on 19 to 20" in read and await pg.input_value("#rBuy") == "0", [read, await pg.input_value("#rBuy")])
     check("stepper buttons are thumb-sized", (await pg.locator('[data-nudge="1"][data-for="rDiff"]').bounding_box())["height"] >= 44)
@@ -729,7 +730,7 @@ async def engine(b):
     card = '#roster .card[data-id="pc1"]'
     # E1 dice: free dice use up the 3 extra-dice slots (Core pp. 255, 257)
     await pg.click(card + ' [data-c="roll"]'); await pg.click('[data-pickfor="rAttr"] [data-pk="reason"]'); await pg.click('[data-pickfor="rDept"] [data-pk="science"]')
-    await pg.click("#rMore summary"); await pg.fill("#rFree", "2"); await pg.dispatch_event("#rFree", "input"); await pg.fill("#rBuy", "3"); await pg.dispatch_event("#rBuy", "input")
+    await pg.fill("#rFree", "2"); await pg.dispatch_event("#rFree", "input"); await pg.fill("#rBuy", "3"); await pg.dispatch_event("#rBuy", "input")
     s = await pg.evaluate("(() => { const s = rollSetup(); return [s.n, s.buy, s.cost, $('#rBuy').value, $('#rCost').textContent]; })()")
     check("E1 two free dice leave room to buy 1: 5 dice, cost of the 3rd extra only", s[0] == 5 and s[1] == 1 and s[2] == 3 and s[3] == "1", s)
     await pg.click("#dlgCancel")

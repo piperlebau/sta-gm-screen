@@ -497,6 +497,8 @@ function openDlg(title, body) {
   $("#dlgBody").innerHTML = body;
   $("#dlgOk").hidden = true;
   $("#dlgCancel").textContent = "Close";
+  watchTiles($("#dlgBody"));
+  tileSelects($("#dlgBody"));
   if (!$("#dlg").open) $("#dlg").showModal();
   $("#dlg").scrollTop = 0;
   $("#dlgBody").scrollTop = 0;

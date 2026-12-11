@@ -264,6 +264,10 @@ function openDlg(title, body, okLabel, onOk, onInput) {
   d.dataset.part = part;
   PARTS.forEach(p => d.classList.toggle("k-part-" + p, p === part));
   $("#dlgTitle").textContent = title;
+  $("#dlgForm > .trkBtns").hidden = false;
+  // the Close button may have been lent to the last dialog's own bar: put it back before that bar goes
+  const foot = $("#dlgForm > .trkBtns");
+  if ($("#dlgCancel").parentNode !== foot) foot.prepend($("#dlgCancel"));
   $("#dlgBody").innerHTML = body;
   $("#dlgOk").textContent = okLabel;
   $("#dlgOk").hidden = !onOk;
@@ -272,6 +276,15 @@ function openDlg(title, body, okLabel, onOk, onInput) {
   dlgDone = onOk;
   $("#dlgBody").oninput = onInput || null;
   if (onInput) onInput();
+  watchTiles($("#dlgBody"));
+  tileSelects($("#dlgBody"));
+  // a dialog with its own bar of buttons (the roll, the attack) uses that bar as the panel's foot, with Cancel in it
+  // a dialog with its own bar (the roll, the attack: class k-foot) uses that bar as the panel's foot, and the Close button moves into it
+  const bar = docked() && !onOk && $("#dlgBody .trkBtns.k-foot");
+  if (bar) {
+    foot.hidden = true;
+    bar.append($("#dlgCancel"));
+  }
   if (docked()) {
     d.classList.add("docked");
     dockDlg();

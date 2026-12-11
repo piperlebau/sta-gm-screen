@@ -383,6 +383,85 @@ function onClick(boxId, keys, fn) {
 }
 const onDlg = (keys, fn) => onClick("dlgBody", keys, fn);
 // Attribute or department picked by tapping: a hidden input (#id) holds the choice; each button shows the character's rating
+// ---- Short dropdowns become tiles (DESIGN.md rule 12, parts kit ChoiceTiles). A select with six choices or fewer in a
+// dialog is kept, out of sight (its value, its events and the code that reads it are unchanged), and a row of tiles sits
+// in its place: only the pick is filled. "Name (detail)" splits into the tile's name and its detail line. A disabled
+// choice isn't shown (rule 6). The tiles follow the select whenever anything in the dialog changes.
+const TILE_MAX = 6;
+function tileName(text) {
+  const m = /^(.*\S)\s+\(([^()]*)\)$/.exec(text.trim());
+  return m ? [m[1], m[2]] : [text.trim(), ""];
+}
+function tileSelects(root) {
+  if (!root) return;
+  for (const s of root.querySelectorAll("select:not([multiple]):not([data-keep-select])")) {
+    const opts = [...s.options];
+    let box = s.nextElementSibling && s.nextElementSibling.classList.contains("k-choice") && s.nextElementSibling.dataset.tilesFor === s.id ? s.nextElementSibling : null;
+    // a list that grew past six (or is still empty) goes back to being a dropdown
+    if (opts.length > TILE_MAX || !opts.length) {
+      if (box) box.remove();
+      if (s.classList.contains("k-tiled")) {
+        s.classList.remove("k-tiled");
+        s.removeAttribute("tabindex");
+      }
+      continue;
+    }
+    const sig = opts.map(o => o.value + "|" + o.text + "|" + o.disabled).join("~") + "#" + s.disabled;
+    if (!box || box.dataset.sig !== sig) {
+      if (!box) {
+        box = document.createElement("div");
+        box.className = "k-choice";
+        box.dataset.tilesFor = s.id;
+        box.setAttribute("role", "group");
+        const lab = s.id && root.querySelector('label[for="' + s.id + '"]');
+        if (lab) {
+          if (!lab.id) lab.id = s.id + "Lbl";
+          box.setAttribute("aria-labelledby", lab.id);
+        }
+        s.after(box);
+        s.classList.add("k-tiled");
+        s.tabIndex = -1;
+      }
+      box.dataset.sig = sig;
+      const shown = opts.filter(o => !o.disabled);
+      box.style.setProperty("--k-cols", shown.length <= 3 ? shown.length : shown.length === 4 ? 4 : 3);
+      box.innerHTML = shown
+        .map(o => {
+          const [n, d] = tileName(o.text);
+          return html`<button type="button" class="k-tile" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}><b>${n}<\/b>${d ? html`<small>${d}<\/small>` : ""}<\/button>`;
+        })
+        .join("");
+    }
+    for (const b of box.querySelectorAll(".k-tile")) b.setAttribute("aria-pressed", String(b.dataset.tileVal === s.value));
+  }
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-tile-val]");
+  if (!b) return;
+  const box = b.closest("[data-tiles-for]"),
+    s = box && document.getElementById(box.dataset.tilesFor);
+  if (!s || s.disabled || s.value === b.dataset.tileVal) return;
+  s.value = b.dataset.tileVal;
+  s.dispatchEvent(new Event("input", {bubbles: true}));
+  s.dispatchEvent(new Event("change", {bubbles: true}));
+});
+// keep the tiles in step with their selects after anything changes in a dialog, from a tap, a key or the code
+function watchTiles(root) {
+  if (!root || root.dataset.tilesWatched) return;
+  root.dataset.tilesWatched = "1";
+  let queued = false;
+  const again = () => {
+    if (queued) return;
+    queued = true;
+    setTimeout(() => {
+      queued = false;
+      tileSelects(root);
+    });
+  };
+  new MutationObserver(again).observe(root, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "disabled"]});
+  for (const e of ["input", "change", "click"]) root.addEventListener(e, again);
+  again();
+}
 function pickGrid(id, keys, label) {
   return html`<div class="pickL" id="${id}L">${label}<\/div><input type="hidden" id="${id}" value="">
     <div class="pick" role="group" aria-labelledby="${id}L" data-pickfor="${id}">${keys.map(

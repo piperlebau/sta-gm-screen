@@ -45,11 +45,18 @@ function openRoll(c) {
         cur().traits.length
           ? html`<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number.</p>${cur().traits.map(
               (t, i) =>
-                html`<div class="rtRow"><label for="rt${i}">${t.name}${t.potency > 1 ? " " + t.potency : ""}</label><select id="rt${i}" data-pot="${t.potency || 1}"><option value="0">No effect</option><option value="1">Makes it harder</option><option value="-1">Makes it easier</option></select></div>`
+                html`<div class="rtRow"><label for="rt${i}">${t.name}${t.potency > 1 ? " " + t.potency : ""}</label><select id="rt${i}" data-pot="${t.potency || 1}"><option value="0">No effect</option><option value="1">+${t.potency || 1} Difficulty</option><option value="-1">−${t.potency || 1} Difficulty</option></select></div>`
             )}</div>`
           : ""
       }<div id="rTal" hidden></div><div id="rCrewOnly">${chk("rUseM", "Pay for bought dice with Momentum first, then add Threat", true)}</div>
-      <details id="rMore"${ships.length ? " open" : ""}><summary>More options: Determination, talents, assists, extra actions, complication range</summary>
+${
+        others.length
+          ? html`<label for="rAsst">Who assists</label><select id="rAsst"><option value="">Nobody, or type the numbers below</option>${others.map(
+              x => html`<option value="${x.id}">${x.name}</option>`
+            )}</select><div class="two" id="rAsstPick" hidden><span><label for="rAsA">Their attribute</label><select id="rAsA">${opt(ATTR)}</select></span><span><label for="rAsD">Their department</label><select id="rAsD">${opt(DEPT)}</select></span></div><p class="sub" id="rAsFoc" hidden></p>`
+          : ""
+      }
+      <div id="rMore"><h3 class="fbar rLess">Less often</h3>
       <div id="rXW">${chk("rXMaj", "A second major action this turn", false)}${
         others.length > 1
           ? html`<label for="rDir">Directed by</label><select id="rDir"><option value="">Nobody</option>${others.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>`
@@ -59,24 +66,18 @@ function openRoll(c) {
       ${numStep("rRange", "Complication range", 1, 1, 5)}</span></div><div id="rCrewOnly2">
       ${chk("rPO", '<span id="rPOL">Spend 1 Determination: one die is set to 1</span>', false)}</div>
       ${ships.length || away.length ? html`<label for="rShip">Ship assisting</label><select id="rShip">${raw(shipOpts(ships, away))}</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">${opt(SYS)}</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">${opt(DEPT)}</select></span></div><div id="rBreach"></div>` : ""}
-      ${
-        others.length
-          ? html`<label for="rAsst">Who assists</label><select id="rAsst"><option value="">Nobody, or type the numbers below</option>${others.map(
-              x => html`<option value="${x.id}">${x.name}</option>`
-            )}</select><div class="two" id="rAsstPick" hidden><span><label for="rAsA">Their attribute</label><select id="rAsA">${opt(ATTR)}</select></span><span><label for="rAsD">Their department</label><select id="rAsD">${opt(DEPT)}</select></span></div><p class="sub" id="rAsFoc" hidden></p>`
-          : ""
-      }<div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
+      <div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
       ${field("rAD", "Assist: its department rating", 0, 0, 5)}</span></div>
       ${chk("rAF", "The assist has a focus (a ship always does)", true)}
       <p class="sub" style="margin:10px 0 0">A second assist: a character helping alongside the ship, such as the helm after Attack Pattern</p><div class="two"><span>${field("rAT2", "Second assist: its target number (0 for none)", 0, 0, 20)}</span><span>
       ${field("rAD2", "Second assist: its department rating", 0, 0, 5)}</span></div>
-      ${chk("rAF2", "The second assist has a focus", true)}</details><label for="rMode">Dice</label><select id="rMode">
+      ${chk("rAF2", "The second assist has a focus", true)}</div><label for="rMode">Dice</label><select id="rMode">
       <option value="digital"${realDice() ? "" : " selected"}>Roll for me</option><option value="manual"${realDice() ? " selected" : ""}>I will type in what was rolled</option></select>
       <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
       <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}${field("rADie2", "Second assist die, if any", 0, 0, 20)}<div id="rSuiteW" hidden>${field("rADie3", "Ship's second die (Advanced Sensor Suites)", 0, 0, 20)}</div></div>
       </div>
       <div id="rResult" aria-live="polite"></div><div class="rBar"><div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b>
-      <div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div></div><div class="trkBtns">
+      <div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div></div><div class="trkBtns k-foot">
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
       <button type="button" class="btn pri" data-r="again" id="rAgain" hidden>Roll again</button>
       <button type="button" class="btn" data-r="edit" id="rEdit" hidden>Change setup</button>
@@ -160,7 +161,7 @@ function rollFill() {
     const d = sysDamage(sh, sys);
     $("#rBreach").innerHTML =
       d.n && !d.destroyed && !d.critical
-        ? html`<div class="rtRow"><label for="rBr">${cap(sys)} ${d.n === 1 ? "breach" : d.n + " breaches"} on ${sh.name}</label><select id="rBr" data-pot="${d.n}"><option value="1">Makes it harder</option><option value="0">No effect</option></select></div>
+        ? html`<div class="rtRow"><label for="rBr">${cap(sys)} ${d.n === 1 ? "breach" : d.n + " breaches"} on ${sh.name}</label><select id="rBr" data-pot="${d.n}"><option value="1">+${d.n} Difficulty</option><option value="0">No effect</option></select></div>
           <p class="hint">A breach is a trait. It usually makes a task that uses the system harder: 1 Difficulty for each breach.</p>`
         : "";
   }

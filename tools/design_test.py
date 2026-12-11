@@ -28,7 +28,7 @@ AUDIT = r"""([sel, rules]) => {
     }
     if (rules.includes(4) && el.tagName === 'LABEL' && PAGE.test(el.textContent)) out.push('4 page number inside a label: ' + name(el));
     PAGE.lastIndex = 0;
-    if (rules.includes(7) && el.matches(tap) && (r.height < 44 || r.width < 44)) out.push('7 under 44 px (' + Math.round(r.width) + 'x' + Math.round(r.height) + '): ' + name(el));
+    if (rules.includes(7) && el.matches(tap) && !el.matches('.k-tiled') && (r.height < 44 || r.width < 44)) out.push('7 under 44 px (' + Math.round(r.width) + 'x' + Math.round(r.height) + '): ' + name(el));
   }
   if (rules.includes(3)) {
     const pri = [...root.querySelectorAll('.btn.pri')].filter(vis);
@@ -47,7 +47,7 @@ AUDIT = r"""([sel, rules]) => {
     [...root.querySelectorAll('.btn.pri')].filter(vis).forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom > Math.min(innerHeight, dr.bottom) + 1) out.push('8 main button below the fold: ' + name(b)); });
   }
   // rule 12 (parts kit): no dropdown for six choices or fewer
-  if (rules.includes(12)) for (const el of root.querySelectorAll('select')) if (vis(el) && el.options.length <= 6) out.push('12 dropdown with ' + el.options.length + ' choices: ' + name(el));
+  if (rules.includes(12)) for (const el of root.querySelectorAll('select:not(.k-tiled)')) if (vis(el) && el.options.length <= 6) out.push('12 dropdown with ' + el.options.length + ' choices: ' + name(el));
   // rule 14 (parts kit): one action panel at a time, and "In this scene" stays in view beside it
   if (rules.includes(14)) {
     const ps = [...document.querySelectorAll('.k-panel')].filter(vis), side = document.querySelector('#side');
@@ -84,7 +84,7 @@ DLG = [1, 2, 3, 4, 8]
 todo = {}
 # Kit rules not yet met by screens built before the parts kit (DESIGN.md rules 11 to 16). Listed for steps 4 and 5 of the
 # redesign, without failing a strict run; a rule moves into todo (and fails strict runs) once its screens are rebuilt.
-KIT_LATER = {12}
+KIT_LATER = set()  # rule 12 met everywhere the test looks since 2026-12-11 (tiles for short dropdowns)
 kit_todo = {}
 
 async def audit(pg, surface, where, sel, rules):

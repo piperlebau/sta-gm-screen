@@ -75,7 +75,7 @@ function attackDlg(c) {
       <label class="chk" id="kDMW"><input id="kDM" type="checkbox" checked> Pay with Momentum first, then add Threat</label>
       <p class="hint" id="kTal" hidden></p><div class="trkBtns"><button type="button" class="btn" data-k="defroll">Roll for the target</button>
       <button type="button" class="btn" data-k="defre" id="kDefRe" hidden></button></div><div id="kDefDice"></div>
-      <p class="sub" id="kOR"></p></div><p class="out" id="kSum"></p><div class="trkBtns">
+      <p class="sub" id="kOR"></p></div><p class="out" id="kSum"></p><div class="trkBtns k-foot">
       <button type="button" class="btn pri" data-k="go">Continue to the roll</button></div><p class="cite">Rules: Core pp. 239, 241, 290 to 293 and 347.</p>`,
     null,
     null,

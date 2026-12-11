@@ -710,8 +710,28 @@ body:not(.player) #dlg.docked #dlgBody::-webkit-scrollbar-track{background:var(-
 body:not(.player) #dlg.docked #dlgBody::-webkit-scrollbar-thumb{background:var(--k-frame);border-radius:5px}
 body:not(.player) #dlg.docked .trkBtns{flex:none;margin:var(--k-space-3) 0 0;padding-top:var(--k-space-3);border-top:2px solid var(--k-part,var(--k-frame));display:flex;flex-direction:row-reverse;justify-content:space-between;gap:var(--k-space-3)}
 body:not(.player) #dlg.docked .trkBtns:not(:has(.btn:not([hidden]))){display:none}
-body:not(.player) #dlg.docked .rBar{background:var(--k-ground)}
+body:not(.player) #dlg.docked .rBar{background:var(--k-ground);border-top:2px solid var(--k-part,var(--k-frame));margin-top:var(--k-space-3);padding-top:var(--k-space-3)}
+body:not(.player) #dlg.docked .rBar .trkBtns{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:var(--k-space-3)}
+body:not(.player) #dlg.docked .rBar .trkBtns .pri{margin-left:auto}
+body:not(.player) #dlg.docked .trkBtns[hidden]{display:none!important}
 body:not(.player) #dlg.docked #dlgBody:focus{outline:none}
+
+/* A short dropdown shown as tiles (common.js tileSelects): the select stays for the code and the tests, out of sight */
+select.k-tiled{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;overflow:hidden}
+#dlgBody .k-choice{margin:0 0 var(--k-space-2)}
+#dlgBody .k-tile[disabled]{opacity:.45;cursor:default}
+/* the roll's attribute and department tiles in the kit's look: outlined, only the pick filled */
+body:not(.player) #dlg.docked .pickB{min-height:var(--k-size-tile);border:1px solid var(--k-line);background:transparent;border-radius:var(--k-radius-tile);color:var(--k-ink)}
+body:not(.player) #dlg.docked .pickB[aria-pressed=true]{background:var(--k-pick);border-color:var(--k-pick);color:var(--k-on-color)}
+body:not(.player) #dlg.docked .pick{gap:var(--k-space-2)}
+body:not(.player) #dlg.docked .rLess{margin:var(--k-space-4) 0 var(--k-space-2)}
+/* an on/off choice is a tile that stays pressed (parts kit ChoiceTiles); the box stays, so it's clear what a tap does */
+body:not(.player) #dlg.docked #dlgBody label.chk{border:1px solid var(--k-line);border-radius:var(--k-radius-tile);padding:6px var(--k-space-3);margin:var(--k-space-2) 0;min-height:var(--k-size-tile);accent-color:var(--k-on-color)}
+body:not(.player) #dlg.docked #dlgBody label.chk:has(input:checked){background:var(--k-pick);border-color:var(--k-pick);color:var(--k-on-color)}
+body:not(.player) #dlg.docked #dlgBody label.chk:has(input:checked) *{color:var(--k-on-color)}
+body:not(.player) #dlg.docked #dlgBody label.chk:has(input:disabled){opacity:.45}
+body:not(.player) #dlg.docked .rtRow{display:block}
+body:not(.player) #dlg.docked .rtRow label{margin:var(--k-space-3) 0 var(--k-space-2)}
 </style>
 </head>
 <body>
