@@ -47,7 +47,6 @@ def position(first, last, total, w):
 # ---- GM screen at 1280x670
 gm_rules = ab(162, 92, 836, 536, "display:flex;flex-direction:column;gap:10px",
               f'<div style="display:flex;flex-wrap:wrap;gap:6px">{tabs("Starships")}</div>'
-              f'<div style="display:flex;flex-wrap:wrap;gap:6px">{jump({0, 1})}</div>'
               f'<div style="flex:1;min-height:0;display:flex;gap:14px;overflow:hidden">{col(TOPICS[0], SHIP, 360)}{col(TOPICS[1], COMBAT, 360)}{col(TOPICS[2], BRIDGE, 360)}</div>'
               + position(0, 1, 11, 700))
 C1 = board([(n, s, c, w, "", None) for (n, s, c, w) in [("T'LIR", "Stress 0 of 9", LIL, "READY"), ("OKAFOR", "Stress 2 of 9", LIL, "ACTED"), ("SOREL", "Stress 6 of 9", LIL, "READY"),
@@ -60,9 +59,8 @@ def phone():
     h += ab(8, 8, 374, 14, f"background:{LIL};border-radius:7px 0 0 7px")
     h += ab(8, 30, 374, 40, "display:flex;align-items:center;justify-content:space-between", f'<span class="t" style="font-size:22px">RULES</span><span class="t" style="font-size:15px;color:{DIM}">T\'LIR</span>')
     h += ab(8, 76, 382, 44, "display:flex;gap:6px;overflow:hidden", tabs("Starships", 16))
-    h += ab(8, 126, 382, 40, "display:flex;gap:6px;overflow:hidden", jump({0}, 15))
-    h += ab(8, 176, 374, 18, "", position(0, 0, 11, 270))
-    h += ab(8, 204, 420, 540, "display:flex;gap:12px;overflow:hidden", col(TOPICS[0], SHIP, 350) + col(TOPICS[1], COMBAT, 350))
+    h += ab(8, 132, 374, 18, "", position(0, 0, 11, 270))
+    h += ab(8, 162, 420, 580, "display:flex;gap:12px;overflow:hidden", col(TOPICS[0], SHIP, 350) + col(TOPICS[1], COMBAT, 350))
     h += ab(0, 760, 390, 84, f"background:#000;border-top:2px solid {LIL};display:flex;align-items:center;gap:8px;padding:0 10px",
             f'<span class="pill" style="display:flex;align-items:center;background:#141C2E;color:{INK};font-size:15px;flex:1;justify-content:center">Momentum 2</span>'
             f'<span class="pill" style="display:flex;align-items:center;background:#141C2E;color:{INK};font-size:15px;flex:1;justify-content:center">Threat 6</span>'
