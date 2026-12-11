@@ -398,7 +398,7 @@ function tileSelects(root) {
     const opts = [...s.options];
     let box = s.nextElementSibling && s.nextElementSibling.classList.contains("k-choice") && s.nextElementSibling.dataset.tilesFor === s.id ? s.nextElementSibling : null;
     // a list that grew past six (or is still empty) goes back to being a dropdown
-    if (opts.length > TILE_MAX || !opts.length) {
+    if (opts.length > (+s.dataset.tileMax || TILE_MAX) || !opts.length) {
       if (box) box.remove();
       if (s.classList.contains("k-tiled")) {
         s.classList.remove("k-tiled");
@@ -424,7 +424,7 @@ function tileSelects(root) {
       }
       box.dataset.sig = sig;
       const shown = opts.filter(o => !o.disabled);
-      box.style.setProperty("--k-cols", shown.length <= 3 ? shown.length : shown.length === 4 ? 4 : 3);
+      box.style.setProperty("--k-cols", shown.length <= 3 ? shown.length : shown.length === 4 || shown.length > 6 ? 4 : 3);
       box.innerHTML = shown
         .map(o => {
           const [n, d] = tileName(o.text);

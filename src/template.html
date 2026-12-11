@@ -727,9 +727,26 @@ body:not(.player) #dlg.docked .pick{gap:var(--k-space-2)}
 body:not(.player) #dlg.docked .rLess{margin:var(--k-space-4) 0 var(--k-space-2)}
 /* an on/off choice is a tile that stays pressed (parts kit ChoiceTiles); the box stays, so it's clear what a tap does */
 body:not(.player) #dlg.docked #dlgBody label.chk{border:1px solid var(--k-line);border-radius:var(--k-radius-tile);padding:6px var(--k-space-3);margin:var(--k-space-2) 0;min-height:var(--k-size-tile);accent-color:var(--k-on-color)}
+body:not(.player) #dlg.docked #dlgBody label.chk{display:block;position:relative;padding:13px var(--k-space-3) 13px 48px;line-height:22px}
+body:not(.player) #dlg.docked #dlgBody label.chk>input{position:absolute;left:14px;top:13px;margin:0}
+body:not(.player) #dlg.docked #dlgBody label.chk .hint{display:inline}
 body:not(.player) #dlg.docked #dlgBody label.chk:has(input:checked){background:var(--k-pick);border-color:var(--k-pick);color:var(--k-on-color)}
 body:not(.player) #dlg.docked #dlgBody label.chk:has(input:checked) *{color:var(--k-on-color)}
 body:not(.player) #dlg.docked #dlgBody label.chk:has(input:disabled){opacity:.45}
+/* the roll (mockup D1): focus and assists on the left, Difficulty and Buy dice on the right; a plain summary over the foot */
+body:not(.player) #dlg.docked .rMain{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--k-space-4);align-items:start}
+body:not(.player) #dlg.docked .rR{display:flex;flex-direction:column;gap:var(--k-space-2)}
+body:not(.player) #dlg.docked .rTgtRow{align-items:baseline;gap:6px;margin:var(--k-space-2) 0 0;flex-wrap:wrap}
+body:not(.player) #dlg.docked .rTgtL{padding:0;border-radius:0;background:none;color:var(--k-number);font:500 22px/26px var(--k-font-display);letter-spacing:0;text-transform:none}
+body:not(.player) #dlg.docked #rTgt{min-width:0;padding:0;background:none;color:var(--k-number);font:500 22px/26px var(--k-font-display)}
+body:not(.player) #dlg.docked .rReadBox{padding:0 0 0 6px;background:none}
+body:not(.player) #dlg.docked .rRead{color:var(--k-ink-muted);font:400 15px/20px var(--k-font-body);letter-spacing:0}
+body:not(.player) #dlg.docked [hidden]{display:none!important}
+/* numbers in a panel use the kit's Stepper: round − and + either side of the number */
+body:not(.player) #dlg.docked .stepper{align-items:center;gap:var(--k-space-2)}
+body:not(.player) #dlg.docked .stepper input{flex:0 0 3ch;width:3ch;padding:0;border:0;background:none;color:var(--k-number);font:500 26px/28px var(--k-font-display);-moz-appearance:textfield}
+body:not(.player) #dlg.docked .stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+body:not(.player) #dlg.docked .stepB{width:var(--k-size-target);min-width:0;height:var(--k-size-target);border-radius:var(--k-radius-cap);border:1px solid var(--k-line);background:none;color:var(--k-ink);font:500 24px/1 var(--k-font-body)}
 body:not(.player) #dlg.docked .rtRow{display:block}
 body:not(.player) #dlg.docked .rtRow label{margin:var(--k-space-3) 0 var(--k-space-2)}
 </style>

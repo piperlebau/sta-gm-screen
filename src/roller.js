@@ -25,7 +25,7 @@ function openRoll(c) {
   const chk = (id, label, on) => html`<label class="chk"><input id="${id}" type="checkbox"${on ? " checked" : ""}> ${raw(label)}</label>`;
   openDlg(
     "Roll a task",
-    html`<div id="rGuide" hidden></div><div id="rForm">${
+    html`<div id="rForm">${
       // up to six people in the scene: tap buttons; more than that: a dropdown
       here.length <= 6
         ? html`<div class="pickL" id="rWhoL">Who is rolling</div><input type="hidden" id="rWho" value="${c && here.some(x => x.id === c.id) ? c.id : here.length ? here[0].id : "other-crew"}">
@@ -37,11 +37,20 @@ function openRoll(c) {
           <option value="other-crew">Someone on the players' side, not in the roster</option>
           <option value="other-gm">An NPC not in the roster</option></select>`
     }<div class="two pickPair" id="rPick"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
-      <span>${pickGrid("rDept", DEPT, "Department")}</span></div><div class="two"><span>${field("rTarget", "Target number", 10, 1, 20)}</span>
+      <span>${pickGrid("rDept", DEPT, "Department")}</span></div><div class="two" id="rManT"><span>${field("rTarget", "Target number", 10, 1, 20)}</span>
       <span>${field("rDeptV", "Department rating", 2, 0, 5)}</span></div>
-      ${chk("rFocus", "A focus applies (dice at or under the department rating count double)", false)}
-      <p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p><div id="rRepW" hidden>${chk("rRep", "Reputation instead of a department", false)}<p class="hint" id="rRepH"></p></div><div class="two"><span>${numStep("rDiff", "Difficulty", 1, 0, 9)}</span>
-      <span>${numStep("rBuy", "Extra dice bought", 0, 0, 3)}</span></div><p class="hint" id="rGroup" hidden></p>${oppHtml()}${
+      <div class="rMain"><div class="rL">
+<div id="rFocusW" hidden><label for="rFocusSel">Focus</label><select id="rFocusSel" data-tile-max="9"></select></div>
+      <div id="rFocusC">${chk("rFocus", "A focus applies (dice at or under the department rating count double)", false)}</div>
+      <p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p><div id="rRepW" hidden>${chk("rRep", "Reputation instead of a department", false)}<p class="hint" id="rRepH"></p></div>${
+        others.length
+          ? html`<label for="rAsst">Who assists</label><select id="rAsst"><option value="">Nobody</option>${others.map(
+              x => html`<option value="${x.id}">${x.name}</option>`
+            )}</select><div class="two" id="rAsstPick" hidden><span><label for="rAsA">Their attribute</label><select id="rAsA">${opt(ATTR)}</select></span><span><label for="rAsD">Their department</label><select id="rAsD">${opt(DEPT)}</select></span></div><p class="sub" id="rAsFoc" hidden></p>`
+          : ""
+      }</div>
+      <div class="rR"><span>${numStep("rDiff", "Difficulty", 1, 0, 9)}</span><span>${numStep("rBuy", "Buy dice", 0, 0, 3)}</span></div></div>
+      <p class="hint" id="rGroup" hidden></p>${oppHtml()}${
         cur().traits.length
           ? html`<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number.</p>${cur().traits.map(
               (t, i) =>
@@ -49,13 +58,7 @@ function openRoll(c) {
             )}</div>`
           : ""
       }<div id="rTal" hidden></div><div id="rCrewOnly">${chk("rUseM", "Pay for bought dice with Momentum first, then add Threat", true)}</div>
-${
-        others.length
-          ? html`<label for="rAsst">Who assists</label><select id="rAsst"><option value="">Nobody, or type the numbers below</option>${others.map(
-              x => html`<option value="${x.id}">${x.name}</option>`
-            )}</select><div class="two" id="rAsstPick" hidden><span><label for="rAsA">Their attribute</label><select id="rAsA">${opt(ATTR)}</select></span><span><label for="rAsD">Their department</label><select id="rAsD">${opt(DEPT)}</select></span></div><p class="sub" id="rAsFoc" hidden></p>`
-          : ""
-      }
+      <div id="rGuide" hidden></div>
       <div id="rMore"><h3 class="fbar rLess">Less often</h3>
       <div id="rXW">${chk("rXMaj", "A second major action this turn", false)}${
         others.length > 1
@@ -119,6 +122,8 @@ function rollFill() {
   } else if (!dir && roll.dirId && $("#rAsst") && $("#rAsst").value === roll.dirId) $("#rAsst").value = "";
   roll.dirId = dir ? dir.id : "";
   // a character assisting: their own attribute and department (the leader's to start with), their own focus (Core p. 255)
+  // nobody assists themselves: the roller isn't offered as an assist
+  if ($("#rAsst")) for (const o of $("#rAsst").options) o.disabled = !!o.value && !!c && o.value === c.id;
   let as = $("#rAsst") ? charById($("#rAsst").value) : null;
   if (as && as === c) {
     $("#rAsst").value = ""; // nobody assists themselves
@@ -181,16 +186,29 @@ function rollFill() {
       $("#rDeptV").value = t.dept;
     }
   }
+  // a character in the roster: the target and department come from their sheet, so the typed fields step aside
+  $("#rManT").hidden = !!c;
   $("#rRepW").hidden = !(c && c.kind === "pc");
   if ($("#rRepW").hidden) $("#rRep").checked = false;
   $("#rRepH").textContent =
     c && c.kind === "pc" ? "Reputation " + repOf(c) + ": with someone who knows " + c.name + " only by reputation, never in disguise." : "";
   const fl = c && !isShip(c) ? list(c.focuses) : [],
     fp = roll.focusPick && fl.includes(roll.focusPick) ? roll.focusPick : "";
-  $("#rFocusList").textContent = fl.length
-    ? c.name + "'s focuses: " + fl.join(", ") + (fp ? ". " + fp + " fits this attack, so it is ticked: untick it if it doesn't apply." : "")
-    : "";
-  $("#rFocusList").hidden = !fl.length;
+  // a character's focuses are tiles (No focus, or the one that fits); anyone else gets the plain switch
+  const fs = $("#rFocusSel"),
+    fsig = fl.join("|");
+  if (fs.dataset.sig !== fsig) {
+    fs.dataset.sig = fsig;
+    fs.innerHTML = html`<option value="">No focus</option>${fl.map(f => html`<option value="${f}">${f}</option>`)}`;
+    roll.focusName = fp;
+  }
+  if (fp && roll.focusName !== fp && !roll.focusSet) roll.focusName = fp;
+  fs.value = $("#rFocus").checked && fl.includes(roll.focusName) ? roll.focusName : "";
+  if (fl.length && !fs.value) $("#rFocus").checked = false;
+  $("#rFocusW").hidden = !fl.length;
+  $("#rFocusC").hidden = !!fl.length;
+  $("#rFocusList").textContent = fp ? fp + " fits this attack, so it is picked: pick No focus if it doesn't apply." : "";
+  $("#rFocusList").hidden = !fp;
   const po = $("#rPO");
   if (po) {
     const nv = npcValueOn(c),
@@ -377,6 +395,11 @@ function rollInput(ev) {
     $("#rAT").value = 0;
     $("#rAD").value = 0;
   }
+  if (id === "rFocusSel") {
+    roll.focusName = $("#rFocusSel").value;
+    roll.focusSet = true;
+    $("#rFocus").checked = !!roll.focusName;
+  }
   if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept", "rAsst", "rAsA", "rAsD", "rDir", "rRep"].includes(id)) rollFill();
   oppInput(id); // an opposed task: the resister's successes set the Difficulty (opposed.js)
   const s = rollSetup(),
@@ -395,6 +418,14 @@ function rollInput(ev) {
   $("#rForm").hidden = roll.applied;
   $("#rGo").disabled = need || s.fat.fails;
   $("#rTgt").textContent = need ? "–" : s.target;
+  // the summary names what is rolled: "Reason + Science, target 15"
+  const sa = $("#rAttr").value,
+    sd = repOn() ? "Reputation" : $("#rDept").value;
+  $(".rTgtL").textContent = c && !isShip(c) && sa && sd ? cap(sa) + " + " + cap(sd) + ", target" : "Target";
+  // the panel is named for who rolls, unless the roll was opened for something with its own title (an attack, a guard)
+  const ttl = $("#dlgTitle"),
+    want = c ? c.name + " rolls" : "Roll a task";
+  if (ttl.textContent === "Roll a task" || ttl.textContent === roll.autoTitle) ttl.textContent = roll.autoTitle = want;
   // the readout beside Roll: dice, Difficulty and complication range, kept on the result (it sits in the pinned bar)
   $("#rRead").textContent = need
     ? ""
