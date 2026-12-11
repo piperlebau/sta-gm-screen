@@ -152,10 +152,16 @@ function cardHtml(c) {
 }
 // In this scene (fresh layout): one row per character with its turn; tapping a name opens its card under it. One card is
 // open at a time (openCard); tests set window.STA_OPEN_ALL to keep every card open.
+// sensor words for who's on the other side, in the scene list (owner, 12-11)
+const sensorWord = c => (isCrew(c) ? "" : c.ally ? "Friendly" : "Hostile");
 let openCard = "";
 const cardOpen = c => !!window.STA_OPEN_ALL || openCard === c.id;
 function whoLine(c) {
-  const bar = (v, max) => html`<span class="whoBar" aria-hidden="true"><i style="width:${String(max ? Math.round((100 * v) / max) : 0)}%"></i></span>`;
+  // LCARS segments, one per point (a long track falls back to a plain bar)
+  const bar = (v, max) =>
+    max && max <= 20
+      ? html`<span class="whoSeg" aria-hidden="true">${raw(Array.from({length: max}, (_, k) => (k < v ? "<i class=on></i>" : "<i></i>")).join(""))}</span>`
+      : html`<span class="whoBar" aria-hidden="true"><i style="width:${String(max ? Math.round((100 * v) / max) : 0)}%"></i></span>`;
   if (c.defeated) return isShip(c) ? "Destroyed" : "Defeated";
   const hid = c.hidden ? ", hidden" : "";
   if (isDying(c)) return html`<span>Dying${hid}</span>`;
@@ -164,7 +170,9 @@ function whoLine(c) {
     return html`${raw(bar(c.shields, c.shieldsMax))}<span>Shields ${c.shields} of ${c.shieldsMax}${c.side === "gm" ? ", turns " + (c.turns || 0) + " of " + c.scale : ""}${hid}</span>`;
   const ini = npcRules(c).initiative,
     tn = ini > 1 ? ", turns " + (c.turns || 0) + " of " + ini : "";
-  return html`<span>${usesThreat(c) ? KIND[c.kind] + ", Personal Threat " + c.pthreat : c.kind === "minor" ? "Minor: any Injury defeats it" : KIND[c.kind]}${tn}${hid}</span>`;
+  const sw = sensorWord(c);
+  const kd = k => (sw ? (KIND[k] || "").replace(/^[A-Z][a-z]/, x => x.toLowerCase()) : KIND[k] || ""); // "Hostile, minor NPC"
+  return html`<span>${sw ? sw + ", " : ""}${usesThreat(c) ? kd(c.kind) + ", Personal Threat " + c.pthreat : c.kind === "minor" ? (sw ? "minor" : "Minor") + ": any Injury defeats it" : kd(c.kind)}${tn}${hid}</span>`;
 }
 function renderRoster() {
   const here = state.chars.filter(c => c.sceneId === cur().id),
@@ -186,7 +194,7 @@ function renderRoster() {
       shown.add(key);
       card = groupCards(mates);
     }
-    return html`<div class="who ${side}${c.defeated ? " down" : ""}${open ? " open" : ""}" data-row="${c.id}"><button class="whoName" data-x="${c.id}" aria-expanded="${String(open)}"><b>${c.name}</b><span class="whoLine">${raw(whoLine(c))}</span></button>${
+    return html`<div class="who ${side}${c.defeated ? " down" : ""}${open ? " open" : ""}" data-row="${c.id}"><button class="whoName" data-x="${c.id}" aria-expanded="${String(open)}"><b>${rankName(c)}</b><span class="whoLine">${raw(whoLine(c))}</span></button>${
       turns
         ? html`<button class="turn ${tside}${c.acted ? " done" : ""}${!c.acted && tside === nextSide ? " next" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}" aria-pressed="${String(!!c.acted)}" aria-label="${c.name}: ${word}. Tap when their turn is done.">${word}</button>`
         : ""
@@ -435,7 +443,7 @@ function hitDlg(c) {
   dlg.hitChar = c;
   dlg.resil = null; // Resilient's d20, once rolled (p. 352)
   openDlg(
-    c.name + " is hit",
+    rankName(c, true) + " is hit",
     html`<div id="hHead" class="hHead"></div><p id="hOut" class="out"></p><div id="hOpts" class="hOpts"></div><p class="k-group-label hEditL">The hit</p>${field("hSev", "Severity of the attack or hazard", 3, 1, 9)}<label for="hType">Injury type</label><select id="hType">
       <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
       <input id="hName" type="text" placeholder="Disruptor burn">
@@ -476,7 +484,7 @@ function hitDlg(c) {
           o = html`<p class="sub hOr">${c.name}'s phone isn't connected, so ask them out loud.</p>` + o;
         else if (local && c.kind === "pc")
           o =
-            hAct("ask", "Hail " + c.name, "Evading or taking the hit is the player's call (Core p. 292). Their answer lands here.", true) +
+            hAct("ask", "Hail " + rankName(c), "Evading or taking the hit is the player's call (Core p. 292). Their answer lands here.", true) +
             '<p class="k-group-label hOr">Or choose for them, if they answer out loud</p>' +
             o.replace(' pri"', '"');
       } else if (usesThreat(c)) {
@@ -978,7 +986,40 @@ $("#sceneTabs").addEventListener("click", ev => {
   });
   switchScene(0);
 });
+// the party's ship in this scene (or anywhere): its alert colours the frame, its name heads the rail (owner, 12-11)
+function frameAlert() {
+  const ships = state.chars.filter(c => isShip(c) && c.side !== "gm" && !c.defeated),
+    ship = ships.find(c => c.sceneId === cur().id) || ships[0],
+    here = ship && ship.sceneId === cur().id,
+    al = here && ship.alert && ship.alert !== "none" ? ship.alert : "";
+  document.body.dataset.alert = al;
+  const seg = $("#frameTop i:nth-child(2)");
+  if (seg) seg.textContent = al === "red" ? "RED ALERT" : al === "yellow" ? "YELLOW ALERT" : "";
+  const h = $("#rail h1");
+  if (h) h.textContent = ship ? ship.name : "STA 2e GM Screen";
+  // Battle stations (Red Alert: shields up, weapons armed; Game Toolkit p. 29) and Stand down, for the ship in this scene
+  const b = $("#alertBtn");
+  if (b) {
+    b.hidden = !here;
+    b.textContent = al === "red" ? "Stand down" : "Battle stations";
+    b.classList.toggle("go", al !== "red");
+    b.dataset.ship = here ? ship.id : "";
+  }
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("#alertBtn");
+  if (!b) return;
+  const s = charById(b.dataset.ship);
+  if (!s) return;
+  const red = s.alert === "red";
+  setAlert(s, red ? "none" : "red");
+  addLog(s.name + (red ? ": stand down. Shields down, weapons not armed." : ": Red Alert, battle stations. Shields up, weapons armed."), cur().id);
+  save();
+  renderRoster();
+  renderScene();
+});
 function renderScene() {
+  frameAlert();
   renderTabs();
   renderNotes();
   renderLog();

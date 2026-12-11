@@ -184,11 +184,15 @@ function sessionClock() {
     $("#rail h1").after(b);
     b.onclick = () =>
       openDlg(
-        "Session clock",
-        html`<p>It shows how long this session has been running. Restart it when a new session begins.</p>`,
-        "Restart the clock",
+        "Session clock and stardate",
+        html`<p>The clock shows how long this session has been running.</p>
+          <label for="sdIn">Stardate (optional)</label><input id="sdIn" maxlength="20" placeholder="For example 47634.4" value="${state.stardate || ""}">
+          <p class="sub">You set it: there's no one official way to work it out from the year. Players see it on their phones.</p>
+          <label class="chk"><input type="checkbox" id="sdRestart"> Restart the clock: a new session begins</label>`,
+        "Save",
         () => {
-          state.sessionStart = Date.now();
+          state.stardate = $("#sdIn").value.trim().slice(0, 20);
+          if ($("#sdRestart").checked) state.sessionStart = Date.now();
           save();
           sessionClock();
         }
@@ -197,8 +201,9 @@ function sessionClock() {
   const min = Math.max(0, Math.floor((Date.now() - (state.sessionStart || Date.now())) / 60000)),
     t = Math.floor(min / 60) + ":" + String(min % 60).padStart(2, "0"),
     yr = state.campaign && state.campaign.year;
-  b.innerHTML = html`<span>Session</span><b>${t}</b><span>${yr ? "Year " + yr : "No year set"}</span>`;
-  b.setAttribute("aria-label", "Session time " + t + (yr ? ", campaign year " + yr : "") + ". Tap to restart the clock.");
+  const sd = state.stardate;
+  b.innerHTML = html`<span>Session</span><b>${t}</b><span>${sd ? "Stardate " + sd : yr ? "Year " + yr : "No year set"}</span>`;
+  b.setAttribute("aria-label", "Session time " + t + (sd ? ", stardate " + sd : yr ? ", campaign year " + yr : "") + ". Tap to set the stardate or restart the clock.");
 }
 if (!state.sessionStart || Date.now() - state.sessionStart > 16 * 3600000) state.sessionStart = Date.now();
 sessionClock();

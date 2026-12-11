@@ -59,7 +59,7 @@ async def table(b):
         await shut(pl)
         st = await gm.evaluate("state.chars.find(c => c.id === 'pc1').stress")
         await gm.locator('#roster .card[data-id="pc1"] [data-c="hit"]').click(); await gm.fill("#hSev", "3"); await gm.click('[data-h="ask"]'); await settle(900)
-        check("hit choice appears on the player's phone", await pl.inner_text("#dlgTitle") == "You are hit" and await pl.locator('[data-hit="avoid"]').count() == 1)
+        check("hit choice appears on the player's phone", await pl.inner_text("#dlgTitle") == "You're hit" and await pl.locator('[data-hit="avoid"]').count() == 1)
         await pl.click('[data-hit="avoid"]'); await settle(1000)
         check("player's choice is applied on the GM screen", await gm.evaluate("state.chars.find(c => c.id === 'pc1').stress") == st + 3 and not await gm.evaluate("document.querySelector('#dlg').open"))
         check("player is told what happened", "marked Stress" in (await pl.inner_text("#pNoteBar") if await pl.locator("#pNoteBar").count() else ""))
@@ -739,11 +739,32 @@ async def roll1210(b):
         check("phone: each complication is traded on its own", await gm.evaluate("state.threat") == t0 + 2 and await pl.is_disabled('[data-r="comp"] >> nth=0') and not await pl.is_disabled('[data-r="comp"] >> nth=1'))
         check("no page errors (phone roll1210)", not errs, errs[:2])
 
+
+async def frame1211(b):
+    """2026-12-11 the phone as a PADD: rank, ship and stardate in the header, the department's uniform colour, Red Alert
+    on the frame, the hit as an incoming hail with the GM screen's words."""
+    with Server(8862 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate("""() => { const c = charById('pc1'); c.rank = 'Lieutenant'; c.role = 'Science Officer'; state.stardate = '47634.4';
+          setAlert(state.chars.find(x => x.name === 'USS Calloway'), 'red'); save(); renderRoster(); renderScene(); }""")
+        for _ in range(20):
+            await settle(300)
+            if await pl.evaluate("!!(pub.me && pub.me.rank)"): break
+        head = (await pl.inner_text(".pWho")).lower()
+        check("PADD header: rank, ship, stardate", "lt. t'lir" in head and "uss calloway" in head and "stardate 47634.4" in head, head[:120])
+        check("PADD header: the science department's blue", "#6F9BE0" in (await pl.get_attribute(".pWho", "style") or ""))
+        check("Red Alert colours the phone's frame, not its buttons", await pl.evaluate("document.body.dataset.alert") == "red"
+              and await pl.evaluate("getComputedStyle(document.querySelector('.pWho .btn')).backgroundColor") == "rgb(142, 154, 192)")
+        await gm.evaluate("hitDlg(charById('pc1'))"); await gm.wait_for_timeout(150); await gm.click('[data-h="ask"]'); await settle(900)
+        txt = (await pl.inner_text("#dlgBody")).lower()
+        check("the hit arrives as an incoming hail: Evade or Take the hit", "incoming hail" in txt and "evade: take" in txt and "take the hit" in txt, txt[:160])
+        check("no page errors (phone frame1211)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

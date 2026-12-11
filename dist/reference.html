@@ -371,6 +371,10 @@ body:not(.player) #scene .logItem{white-space:normal;overflow:visible;padding:4p
 #dlgBody .hOpts .hAct small{font:500 13px/16px var(--k-font-body);color:var(--k-on-color)}
 #dlgBody .hOpts .hOr{margin:6px 0 0}
 #dlgBody .hEditL{margin-top:var(--k-space-4)}
+/* an incoming hail on the phone (mockup J3) */
+#dlgBody .hailBar{display:flex;align-items:center;gap:8px;margin:0 0 var(--k-space-2);color:var(--k-alert);font:600 17px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase}
+#dlgBody .hailBar::before{content:"";width:12px;height:22px;border-radius:11px 0 0 11px;background:var(--k-alert)}
+#dlgBody .hailBar::after{content:"";flex:1;height:22px;background:var(--k-alert);opacity:.45}
 #rResult .atkBox.rSec{background:none;border-radius:0;padding:var(--k-space-3) 0 0;margin:var(--k-space-3) 0 0}
 .atkBox select{margin-bottom:6px}
 .fQ{margin:10px 0 0;padding-left:20px;font-size:14px;color:var(--dim)}
@@ -808,7 +812,8 @@ body:not(.player) #side #incoming{max-height:32vh;overflow-y:auto;scrollbar-colo
 body:not(.player) #roster{flex:1 1 auto;min-height:120px;overflow-y:auto;overflow-x:hidden;padding-right:2px;scrollbar-color:var(--line) transparent}
 /* an open card's row stays in sight while its card scrolls */
 #roster .who.open{position:sticky;top:0;z-index:1;background:var(--bg)}
-body:not(.player) #roundRow{display:flex;gap:6px}
+body:not(.player) #roundRow{display:flex;flex-wrap:wrap;gap:6px}
+body:not(.player) #roundRow #alertBtn{flex:1 1 100%}
 body:not(.player) #initRow:not([hidden]){display:block}
 body:not(.player) #initBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 body:not(.player) #incoming{margin:0;max-height:none}
@@ -830,6 +835,19 @@ body:not(.player) #initBar>span{flex:1 1 100%}
 .who.npc .whoName b{color:var(--coral)}.who.ship .whoName b{color:var(--sky)}
 .whoLine{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}.whoLine>span:last-child{min-width:0}
 .whoBar{flex:none;width:80px;height:6px;background:#253150;overflow:hidden}.whoBar i{display:block;height:100%;background:var(--sky)}
+#alertBtn{border:2px solid var(--k-alert);background:none;color:var(--k-alert)}
+#alertBtn.go{background:var(--k-alert);color:#000;border-color:var(--k-alert)}
+/* Stress as LCARS segments, one per point (owner, 12-11) */
+.whoSeg{flex:none;display:inline-flex;gap:2px;align-items:center}.whoSeg i{display:block;width:7px;height:8px;background:#2A3150}.whoSeg i.on{background:var(--k-frame)}
+/* Red or Yellow Alert colours the frame's bars (the party's ship in this scene, owner 12-11); the rail's head keeps its own */
+body[data-alert=red] #frameTop i:not(:nth-child(2)),body[data-alert=red] #frameBot i{background:var(--k-alert)}
+body[data-alert=red] #frameTop i:nth-child(2){background:var(--k-alert);color:#000}
+body[data-alert=red] #frameTop::after{background:radial-gradient(circle at 100% 100%,transparent 29.5px,var(--k-alert) 30px)}
+body[data-alert=red] #frameBot::before{background:radial-gradient(circle at 100% 0,transparent 29.5px,var(--k-alert) 30px)}
+body[data-alert=yellow] #frameTop i:not(:nth-child(2)),body[data-alert=yellow] #frameBot i{background:var(--k-part-social)}
+body[data-alert=yellow] #frameTop::after{background:radial-gradient(circle at 100% 100%,transparent 29.5px,var(--k-part-social) 30px)}
+body[data-alert=yellow] #frameBot::before{background:radial-gradient(circle at 100% 0,transparent 29.5px,var(--k-part-social) 30px)}
+#frameTop i:nth-child(2){display:flex;align-items:center;justify-content:center;font:600 13px/1 var(--k-font-display);letter-spacing:.1em;font-style:normal}
 .who .turn{min-width:72px;height:44px;border:0;border-radius:22px;padding:0 12px;background:#2A3552;color:var(--ink);font:600 14px var(--head);letter-spacing:.06em;text-transform:uppercase}
 .who .turn.done{background:#141414;color:#7D879C;text-decoration:none}
 .who .turn.next{background:var(--ink);color:#000}
@@ -989,7 +1007,7 @@ body:not(.player) #dlg.docked .rtRow label{margin:var(--k-space-3) 0 var(--k-spa
 #mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask,.pools,#rollBtn,#needBtn,.rosterBtn{display:none!important}
 #dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}
 /* ===== player page (redesign 2026-11): fuller LCARS frame, one column up to 600 px at every width. Rules in DESIGN.md ===== */
-body.player{--pf:#8E9AC0;--pf2:#5E6E99;--pl:max(8px,calc(50% - 292px))}
+body.player{--pf:#8E9AC0;--pb:#8E9AC0;--pf2:#5E6E99;--pl:max(8px,calc(50% - 292px))}
 html:has(body.player){scroll-padding-bottom:96px;scroll-padding-top:80px}
 body.player #app{display:block;height:auto;max-width:600px;margin:0 auto;padding:8px 8px calc(84px + env(safe-area-inset-bottom)) 42px;box-sizing:border-box}
 body.player #frameTop,body.player #frameBot,body.player #rail h1,body.player .railfill,body.player #poolMean,body.player #needBtn,body.player #mDown,body.player #mUp,body.player #tDown,body.player #tUp,body.player #pAsk[hidden]{display:none!important}
@@ -1045,10 +1063,10 @@ body.player:not(.rv) #rail .nav[data-s]:not([data-s=__book]):not([data-s=__roste
 
 /* thumb sizes (rule 7) and LCARS buttons */
 body.player .btn,body.player .sm,body.player .rnd{min-height:44px;min-width:44px}
-body.player .btn{height:auto;border:0;border-radius:22px;padding:0 18px;background:var(--pf);color:#000;font:600 18px/1.1 var(--head);letter-spacing:.03em}
+body.player .btn{height:auto;border:0;border-radius:22px;padding:0 18px;background:var(--pb);color:#000;font:600 18px/1.1 var(--head);letter-spacing:.03em}
 body.player .btn.pri{background:var(--sky)}
 body.player .btn:disabled{background:var(--band);color:var(--dim)}
-body.player .sm,body.player .rnd{border:0;border-radius:22px;background:var(--pf);color:#000;font:600 26px/1 var(--head)}
+body.player .sm,body.player .rnd{border:0;border-radius:22px;background:var(--pb);color:#000;font:600 26px/1 var(--head)}
 body.player .lnk{min-height:44px;display:inline-flex;align-items:center}
 body.player summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 body.player label.chk{min-height:44px;display:flex;align-items:center;gap:10px}
@@ -1072,6 +1090,11 @@ body.player #pNoteBar[hidden]{display:none}
 body.player #pConn{position:fixed;z-index:5;left:calc(var(--pl) + 36px);right:var(--pl);bottom:calc(72px + env(safe-area-inset-bottom));margin:0;padding:10px 12px;background:#141414;color:var(--red,#E58A7B)}
 body.player #pConn:empty{display:none}
 .pWho{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+.pWho[style]::before{content:"";flex:none;align-self:stretch;width:12px;border-radius:6px 0 0 6px;background:var(--dept)}
+.pWho .pOn{color:var(--ink);font:600 15px/1.3 var(--head);letter-spacing:.06em;text-transform:uppercase}
+/* Red and Yellow Alert colour the frame only; buttons keep their colour (coral is for call-outs, DESIGN.md rule 1) */
+body.player[data-alert=red]{--pf:var(--k-alert);--pf2:#B5524A}
+body.player[data-alert=yellow]{--pf:var(--k-part-social);--pf2:#A88E3E}
 .pWho>div{flex:1;min-width:0}
 .pWho h1{margin:0;color:var(--lilac);font:600 34px/1.05 var(--head);letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}
 .pWho p{margin:0;color:var(--dim);font-size:14px}
@@ -1597,6 +1620,43 @@ const raw = s => new SafeHtml(String(s ?? ""));
 const htmlVal = v => (v == null || v === false ? "" : v instanceof SafeHtml ? v.s : Array.isArray(v) ? v.map(htmlVal).join("") : esc(v));
 const html = (strings, ...vals) =>
   new SafeHtml(strings.reduce((out, s, i) => out + s.replace(/\n\s*/g, "") + (i < vals.length ? htmlVal(vals[i]) : ""), ""));
+
+// Ranks, from the builder (fin.rank): short in lists ("Lt. T'Lir"), in full in titles ("Lieutenant T'Lir is hit").
+// A character without one shows the plain name. Trek words (owner, 12-11).
+const RANK_SHORT = {
+  "Fleet Admiral": "Fleet Adm.", "Admiral": "Adm.", "Vice Admiral": "V. Adm.", "Rear Admiral": "R. Adm.", "Commodore": "Cmdre.",
+  "Captain": "Capt.", "Commander": "Cmdr.", "Lieutenant Commander": "Lt. Cmdr.", "Lieutenant": "Lt.", "Lieutenant Junior Grade": "Lt. jg",
+  "Ensign": "Ens.", "Cadet": "Cdt.", "Chief Petty Officer": "CPO", "Petty Officer": "PO", "Crewman": "Crew."
+};
+const rankOf = c => String((c && (c.rank || (c.fin && c.fin.rank))) || "").trim();
+const rankName = (c, full) => {
+  const r = rankOf(c);
+  return r && c && c.name ? (full ? r : RANK_SHORT[r] || r) + " " + c.name : (c && c.name) || "";
+};
+// Uniform colours by department, from the character's role (or its one top department), for the PADD header and the
+// scene list. The colours follow the era's uniforms: from the 2350s (the TNG era, and the Core book's default with no
+// campaign year) command red, operations gold, sciences blue; before 2270 (Enterprise, Discovery, the original series)
+// command gold, operations red, sciences blue. The film era's uniforms between them don't mark the department this way,
+// so those years show none. Approximate dates (owner, 12-11).
+const DEPT_COL = {command: "#E5675A", ops: "#E3C25E", sci: "#6F9BE0"};
+function uniformDept(c) {
+  const r = String((c && (c.role || (c.fin && c.fin.role))) || "").toLowerCase();
+  if (/scien|medic|doctor|counsel|nurse/.test(r)) return "sci";
+  if (/command|executive|first officer|captain|flight|helm|conn|navigat/.test(r)) return "command";
+  if (/engineer|security|tactical|operations|communications|\bops\b/.test(r)) return "ops";
+  const d = (c && c.departments) || {},
+    v = k => +(d[k] || d[k.toLowerCase()] || 0),
+    g = {command: Math.max(v("Command"), v("Conn")), ops: Math.max(v("Engineering"), v("Security")), sci: Math.max(v("Science"), v("Medicine"))},
+    top = Math.max(g.command, g.ops, g.sci);
+  const at = Object.keys(g).filter(k => g[k] === top);
+  return top > 0 && at.length === 1 ? at[0] : "";
+}
+function uniformColour(c, year) {
+  const k = uniformDept(c),
+    y = +year || 0;
+  if (!k || (y >= 2270 && y < 2350)) return "";
+  return y && y < 2270 ? {command: DEPT_COL.ops, ops: DEPT_COL.command, sci: DEPT_COL.sci}[k] : DEPT_COL[k];
+}
 
 // ---- the rules maths, with no page state and no DOM: shared by the GM screen, the player page and the builder,
 // and tested in seconds by tools/rules_test.js. Page numbers are the Core Rulebook unless said otherwise.

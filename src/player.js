@@ -144,6 +144,7 @@ function draw() {
     }`;
     return;
   }
+  document.body.dataset.alert = (pub.ship && !pub.ship.defeated && pub.ship.alert !== "none" && pub.ship.alert) || "";
   $("#rollBtn").disabled = !!c.defeated; // a Defeated character can't take actions (Core p. 292); the turn block says so
   $("#me").innerHTML = html`${turnHtml(c)}${helpOn() ? helpHtml() : ""}${whoHtml(c)}${condHtml(c)}${adHtml(c)}${valuesHtml(c)}${focusHtml(c)}${talentHtml(c)}${moreHtml(c)}${shipHtml(pub.ship)}${logHtml()}<details class="pStation">
     <summary>Bridge station: ${(STATIONS.find(s => s[0] === myStation) || STATIONS[0])[1]}</summary>
@@ -171,10 +172,13 @@ function turnHtml(c) {
 const pSeg = (n, max) => html`<span class="pSeg" aria-hidden="true">${Array.from({length: max}, (_, i) => (i < n ? raw('<i class="on"></i>') : raw("<i></i>")))}</span>`;
 function whoHtml(c) {
   const out = c.defeated ? raw(" disabled") : "",
-    sub = [speciesName(c), c.role || c.rank].filter(Boolean).join(", ") + (pProtTxt(c) ? ". " + pProtTxt(c) : ""),
+    sub = [speciesName(c), c.role].filter(Boolean).join(", ") + (pProtTxt(c) ? ". " + pProtTxt(c) : ""),
     step = (label, val, max, key) =>
       html`<div class="pStep"><span>${raw(label)} <b>${raw(val)}</b> of ${raw(max)}</span>${pSeg(val, max)}<button type="button" class="sm" data-pa="${raw(key)}-" aria-label="Less ${raw(label)}">−</button><button type="button" class="sm" data-pa="${raw(key)}+" aria-label="More ${raw(label)}">+</button></div>`;
-  return html`<div class="pWho"><div><h1>${c.name}</h1>${sub ? html`<p>${sub}</p>` : ""}</div><button type="button" class="btn" data-pa="attack"${out}>Attack</button></div>
+  // the PADD header (mockup J3): rank and name, the ship, a cap in the department's uniform colour for the era
+  const dc = uniformColour(c, pub.year),
+    on = [pub.ship && pub.ship.name, pub.stardate && "Stardate " + pub.stardate].filter(Boolean).join(". ");
+  return html`<div class="pWho"${dc ? raw(' style="--dept:' + dc + '"') : ""}><div><h1>${rankName(c)}</h1>${sub ? html`<p>${sub}</p>` : ""}${on ? html`<p class="pOn">${on}</p>` : ""}</div><button type="button" class="btn" data-pa="attack"${out}>Attack</button></div>
     ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}${pShrugHtml(c)}`;
 }
 // Mental Discipline and Superior Metabolism (rules.js SHRUG): the player takes Stress to shrug something off; the GM screen
@@ -1855,13 +1859,16 @@ function onPush(d) {
   if (d.kind === "hit") {
     if (hitShown === d.hid && $("#dlg").open) return;
     hitShown = d.hid;
+    // an incoming hail (mockup J3): the same words and pills as the GM screen
     openDlg(
-      "You are hit",
-      html`<p class="out">${d.from ? html`${d.from}. ` : ""}Severity ${d.sev} (${d.type}).</p>
-        <p class="sub">Choose how your character takes it. Avoiding uses Stress, which you recover by resting. Taking the Injury puts you out of the action.</p>
-        ${d.note ? html`<p class="alert">${d.note}</p>` : ""}<div class="trkBtns" style="flex-direction:column;align-items:stretch">
-        ${d.avoid ? html`<button type="button" class="btn pri" data-hit="avoid">${d.avoid}</button>` : ""}
-        <button type="button" class="btn" data-hit="take">${d.take}</button></div>`
+      "You're hit",
+      html`<p class="hailBar">Incoming hail from the GM</p>
+        <div class="hHead"><span class="hSevN">${String(d.sev)}<i>Sev</i></span><span class="hSevT"><b>${d.type}${d.name ? ": " + d.name : ""}</b></span></div>
+        ${d.from ? html`<p class="out">${d.from}.</p>` : ""}
+        ${d.note ? html`<p class="alert">${d.note}</p>` : ""}<div class="hOpts">
+        ${d.avoid ? html`<button type="button" class="btn hAct pri" data-hit="avoid"><b>${d.avoid}</b>${d.avoidD ? html`<small>${d.avoidD}</small>` : ""}</button>` : ""}
+        <button type="button" class="btn hAct" data-hit="take"><b>${d.take}</b>${d.takeD ? html`<small>${d.takeD}</small>` : ""}</button></div>
+        <p class="sub">Evading costs Stress equal to the severity; any Injury defeats you (Core p. 292).</p>`
     );
     $("#dlgBody").dataset.hid = d.hid;
   }

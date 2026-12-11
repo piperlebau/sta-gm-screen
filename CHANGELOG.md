@@ -3,6 +3,23 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-11 The frame extras: Red Alert, ranks, the PADD, stardate (mockups J1 to J3) (Claude Opus 5.5)
+- Red Alert: with the party ship at Red Alert the GM screen's frame bars go red with a RED ALERT segment (Yellow
+  Alert: gold). The rail's title is the party ship's name. "Battle stations" in the scene list sets Red Alert (shields
+  up, weapons armed) and logs it; "Stand down" clears it. The phone's frame follows; buttons keep their colour.
+- Ranks from the builder: "Lt. T'Lir" in the scene list, "Lieutenant T'Lir is hit" in titles. Sensor words: NPC rows
+  say "Hostile" or "Friendly". Stress and shields show as LCARS segments (tracks up to 20).
+- Stardate: the GM sets it in the session clock's dialog (tap the clock); it isn't worked out from the year, as there
+  is no one official formula. The rail and phones show it.
+- The phone as a PADD: rank and name, role, ship and stardate, with a cap in the department's uniform colour for the
+  era (from the 2350s or no year: command red, operations gold, sciences blue; before 2270: command gold, operations
+  red; the film era: none). Department from the role, else the one top department.
+- The hit on a phone is an incoming hail with the GM screen's words: "Evade: take 4 Stress", "Take the hit".
+- Rank helpers moved to common.js (shared with the phone); the table server sends phones the campaign year, the
+  stardate and the ship's alert.
+- Tests: gm_test part frame1211 (8 checks), phone_test part frame1211 (5 checks).
+- Estimate 45 min / actual about 30 min.
+
 ## 2026-12-11 Attack and hit in the LCARS look, with Trek words (mockups J1, J2) (Claude Opus 5.5)
 - An attack's title: "Klingon Warrior opens fire" (ranged) or "closes in" (melee); the roll: "T'Lir fires on …" or
   "strikes at …"; its button: "Roll to hit". Weapons show severity in a number block, targets their Stress.

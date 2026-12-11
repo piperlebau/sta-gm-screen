@@ -595,6 +595,43 @@ const htmlVal = v => (v == null || v === false ? "" : v instanceof SafeHtml ? v.
 const html = (strings, ...vals) =>
   new SafeHtml(strings.reduce((out, s, i) => out + s.replace(/\n\s*/g, "") + (i < vals.length ? htmlVal(vals[i]) : ""), ""));
 
+// Ranks, from the builder (fin.rank): short in lists ("Lt. T'Lir"), in full in titles ("Lieutenant T'Lir is hit").
+// A character without one shows the plain name. Trek words (owner, 12-11).
+const RANK_SHORT = {
+  "Fleet Admiral": "Fleet Adm.", "Admiral": "Adm.", "Vice Admiral": "V. Adm.", "Rear Admiral": "R. Adm.", "Commodore": "Cmdre.",
+  "Captain": "Capt.", "Commander": "Cmdr.", "Lieutenant Commander": "Lt. Cmdr.", "Lieutenant": "Lt.", "Lieutenant Junior Grade": "Lt. jg",
+  "Ensign": "Ens.", "Cadet": "Cdt.", "Chief Petty Officer": "CPO", "Petty Officer": "PO", "Crewman": "Crew."
+};
+const rankOf = c => String((c && (c.rank || (c.fin && c.fin.rank))) || "").trim();
+const rankName = (c, full) => {
+  const r = rankOf(c);
+  return r && c && c.name ? (full ? r : RANK_SHORT[r] || r) + " " + c.name : (c && c.name) || "";
+};
+// Uniform colours by department, from the character's role (or its one top department), for the PADD header and the
+// scene list. The colours follow the era's uniforms: from the 2350s (the TNG era, and the Core book's default with no
+// campaign year) command red, operations gold, sciences blue; before 2270 (Enterprise, Discovery, the original series)
+// command gold, operations red, sciences blue. The film era's uniforms between them don't mark the department this way,
+// so those years show none. Approximate dates (owner, 12-11).
+const DEPT_COL = {command: "#E5675A", ops: "#E3C25E", sci: "#6F9BE0"};
+function uniformDept(c) {
+  const r = String((c && (c.role || (c.fin && c.fin.role))) || "").toLowerCase();
+  if (/scien|medic|doctor|counsel|nurse/.test(r)) return "sci";
+  if (/command|executive|first officer|captain|flight|helm|conn|navigat/.test(r)) return "command";
+  if (/engineer|security|tactical|operations|communications|\bops\b/.test(r)) return "ops";
+  const d = (c && c.departments) || {},
+    v = k => +(d[k] || d[k.toLowerCase()] || 0),
+    g = {command: Math.max(v("Command"), v("Conn")), ops: Math.max(v("Engineering"), v("Security")), sci: Math.max(v("Science"), v("Medicine"))},
+    top = Math.max(g.command, g.ops, g.sci);
+  const at = Object.keys(g).filter(k => g[k] === top);
+  return top > 0 && at.length === 1 ? at[0] : "";
+}
+function uniformColour(c, year) {
+  const k = uniformDept(c),
+    y = +year || 0;
+  if (!k || (y >= 2270 && y < 2350)) return "";
+  return y && y < 2270 ? {command: DEPT_COL.ops, ops: DEPT_COL.command, sci: DEPT_COL.sci}[k] : DEPT_COL[k];
+}
+
 // ---- the rules maths, with no page state and no DOM: shared by the GM screen, the player page and the builder,
 // and tested in seconds by tools/rules_test.js. Page numbers are the Core Rulebook unless said otherwise.
 

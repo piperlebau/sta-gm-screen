@@ -2186,6 +2186,35 @@ async def attack1211(b):
     check("melee with both: an Injury row with Stun and Deadly, and the attacker closes in", await pg.evaluate("$('#kIL').textContent") == "Injury" and await pg.evaluate("[...$('#kI').options].map(o => o.text).join('|')") == "Stun|Deadly" and (await pg.inner_text("#dlgTitle")).endswith("closes in"))
     check("the attack's foot: Roll to hit", await pg.inner_text('[data-k="go"]') == "Roll to hit")
     check("no page errors (attack1211)", not errs, errs[:2])
+
+
+async def frame1211(b):
+    """2026-12-11 the frame extras: Red Alert colours the frame, the ship's name in the rail, Battle stations and Stand
+    down, ranks, sensor words, the GM's stardate, uniform colours by era."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {"rank": "Lieutenant", "role": "Science Officer"})
+    await pg.evaluate(NPC, ["Klingon Warrior", "kw"])
+    await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      const s = fromShip(sh('Constitution-class'), 'USS Ajax', 'crew'); s.id = 'aj'; s.sceneId = cur().id; state.chars.push(s); save(); renderRoster(); renderScene(); }""")
+    await pg.wait_for_timeout(150)
+    check("the party ship's name is in the rail", (await pg.inner_text("#rail h1")).strip().lower() == "uss ajax")
+    check("Battle stations shows with no alert", (await pg.inner_text("#alertBtn")).lower() == "battle stations" and not await pg.evaluate("document.body.dataset.alert"))
+    await pg.click("#alertBtn"); await pg.wait_for_timeout(150)
+    seg = await pg.evaluate("document.querySelector('#frameTop i:nth-child(2)').textContent")
+    check("Battle stations: Red Alert on the frame, shields up, logged", await pg.evaluate("document.body.dataset.alert") == "red" and seg.lower() == "red alert"
+          and await pg.evaluate("charById('aj').alert") == "red" and "battle stations" in (await pg.inner_text("#logRow")).lower(), seg)
+    await pg.click("#alertBtn"); await pg.wait_for_timeout(150)
+    check("Stand down clears the alert", not await pg.evaluate("document.body.dataset.alert") and await pg.evaluate("charById('aj').alert") == "none")
+    rows = (await pg.evaluate("[...document.querySelectorAll('#roster, #roster2')].map(e => e.innerText).join(' ')")).lower()
+    who = await pg.evaluate("String(whoLine(charById('kw')))")
+    check("ranks and sensor words in the scene list", "lt. t'lir" in rows and "Hostile, minor" in who, who)
+    await pg.click("#sessClock"); await pg.fill("#sdIn", "47634.4"); await pg.click("#dlgOk"); await pg.wait_for_timeout(100)
+    check("the GM's stardate shows in the rail", "stardate 47634.4" in (await pg.inner_text("#sessClock")).lower() and await pg.evaluate("state.stardate") == "47634.4")
+    cols = await pg.evaluate("""[uniformColour({role: 'Science Officer'}, 0), uniformColour({role: 'Commanding Officer'}, 2371), uniformColour({role: 'Chief Engineer'}, 2371),
+      uniformColour({role: 'Commanding Officer'}, 2265), uniformColour({role: 'Chief Engineer'}, 2265), uniformColour({role: 'Commanding Officer'}, 2290),
+      uniformColour({departments: {Science: 4, Medicine: 3, Command: 2}}, 0), uniformColour({departments: {Science: 3, Command: 3}}, 0)]""")
+    check("uniform colours follow the era and the role", cols == ["#6F9BE0", "#E5675A", "#E3C25E", "#E3C25E", "#E5675A", "", "#6F9BE0", ""], cols)
+    check("no page errors (frame1211)", not errs, errs[:2])
     await pg.context.close()
 
 
@@ -2193,7 +2222,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

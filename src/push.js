@@ -258,11 +258,10 @@ onDlg("call=send", async b => {
 // let the player choose how to take a hit
 function hitOptions(c, sev) {
   if (c.stress >= c.stressMax) return {avoid: "", note: "You are Fatigued, so you cannot avoid it."};
+  // the phone shows these as the same pills as the GM screen (Trek words, owner 12-11): Evade, then what it costs
   return {
-    avoid:
-      c.stress + sev <= c.stressMax
-        ? "Avoid it: mark " + sev + " Stress (you would be at " + (c.stress + sev) + " of " + c.stressMax + ")"
-        : "Avoid it: fill your Stress track and take a complication",
+    avoid: c.stress + sev <= c.stressMax ? "Evade: take " + sev + " Stress" : "Evade: fill your Stress track",
+    avoidD: c.stress + sev <= c.stressMax ? "Avoid Injury: Stress from " + c.stress + " to " + (c.stress + sev) + " of " + c.stressMax + "." : "Avoid Injury, and take a complication.",
     note: ""
   };
 }
@@ -278,8 +277,10 @@ async function askHit(c, h) {
       name: h.name,
       from,
       avoid: o.avoid,
+      avoidD: o.avoidD || "",
       note: o.note,
-      take: "Take the Injury" + (h.name ? ": " + h.name : "") + " (" + h.type + " " + h.sev + "). You are Defeated."
+      take: "Take the hit",
+      takeD: (h.name ? h.name + " (" + h.type + "). " : h.type + " Injury. ") + "You're Defeated."
     },
     sent = await pushTo(c, push);
   const out = $("#hOut");

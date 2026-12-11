@@ -236,6 +236,10 @@ body:not(.player) #scene .logItem{white-space:normal;overflow:visible;padding:4p
 #dlgBody .hOpts .hAct small{font:500 13px/16px var(--k-font-body);color:var(--k-on-color)}
 #dlgBody .hOpts .hOr{margin:6px 0 0}
 #dlgBody .hEditL{margin-top:var(--k-space-4)}
+/* an incoming hail on the phone (mockup J3) */
+#dlgBody .hailBar{display:flex;align-items:center;gap:8px;margin:0 0 var(--k-space-2);color:var(--k-alert);font:600 17px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase}
+#dlgBody .hailBar::before{content:"";width:12px;height:22px;border-radius:11px 0 0 11px;background:var(--k-alert)}
+#dlgBody .hailBar::after{content:"";flex:1;height:22px;background:var(--k-alert);opacity:.45}
 #rResult .atkBox.rSec{background:none;border-radius:0;padding:var(--k-space-3) 0 0;margin:var(--k-space-3) 0 0}
 .atkBox select{margin-bottom:6px}
 .fQ{margin:10px 0 0;padding-left:20px;font-size:14px;color:var(--dim)}
@@ -673,7 +677,8 @@ body:not(.player) #side #incoming{max-height:32vh;overflow-y:auto;scrollbar-colo
 body:not(.player) #roster{flex:1 1 auto;min-height:120px;overflow-y:auto;overflow-x:hidden;padding-right:2px;scrollbar-color:var(--line) transparent}
 /* an open card's row stays in sight while its card scrolls */
 #roster .who.open{position:sticky;top:0;z-index:1;background:var(--bg)}
-body:not(.player) #roundRow{display:flex;gap:6px}
+body:not(.player) #roundRow{display:flex;flex-wrap:wrap;gap:6px}
+body:not(.player) #roundRow #alertBtn{flex:1 1 100%}
 body:not(.player) #initRow:not([hidden]){display:block}
 body:not(.player) #initBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 body:not(.player) #incoming{margin:0;max-height:none}
@@ -695,6 +700,19 @@ body:not(.player) #initBar>span{flex:1 1 100%}
 .who.npc .whoName b{color:var(--coral)}.who.ship .whoName b{color:var(--sky)}
 .whoLine{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}.whoLine>span:last-child{min-width:0}
 .whoBar{flex:none;width:80px;height:6px;background:#253150;overflow:hidden}.whoBar i{display:block;height:100%;background:var(--sky)}
+#alertBtn{border:2px solid var(--k-alert);background:none;color:var(--k-alert)}
+#alertBtn.go{background:var(--k-alert);color:#000;border-color:var(--k-alert)}
+/* Stress as LCARS segments, one per point (owner, 12-11) */
+.whoSeg{flex:none;display:inline-flex;gap:2px;align-items:center}.whoSeg i{display:block;width:7px;height:8px;background:#2A3150}.whoSeg i.on{background:var(--k-frame)}
+/* Red or Yellow Alert colours the frame's bars (the party's ship in this scene, owner 12-11); the rail's head keeps its own */
+body[data-alert=red] #frameTop i:not(:nth-child(2)),body[data-alert=red] #frameBot i{background:var(--k-alert)}
+body[data-alert=red] #frameTop i:nth-child(2){background:var(--k-alert);color:#000}
+body[data-alert=red] #frameTop::after{background:radial-gradient(circle at 100% 100%,transparent 29.5px,var(--k-alert) 30px)}
+body[data-alert=red] #frameBot::before{background:radial-gradient(circle at 100% 0,transparent 29.5px,var(--k-alert) 30px)}
+body[data-alert=yellow] #frameTop i:not(:nth-child(2)),body[data-alert=yellow] #frameBot i{background:var(--k-part-social)}
+body[data-alert=yellow] #frameTop::after{background:radial-gradient(circle at 100% 100%,transparent 29.5px,var(--k-part-social) 30px)}
+body[data-alert=yellow] #frameBot::before{background:radial-gradient(circle at 100% 0,transparent 29.5px,var(--k-part-social) 30px)}
+#frameTop i:nth-child(2){display:flex;align-items:center;justify-content:center;font:600 13px/1 var(--k-font-display);letter-spacing:.1em;font-style:normal}
 .who .turn{min-width:72px;height:44px;border:0;border-radius:22px;padding:0 12px;background:#2A3552;color:var(--ink);font:600 14px var(--head);letter-spacing:.06em;text-transform:uppercase}
 .who .turn.done{background:#141414;color:#7D879C;text-decoration:none}
 .who .turn.next{background:var(--ink);color:#000}
@@ -879,7 +897,7 @@ body:not(.player) #dlg.docked .rtRow label{margin:var(--k-space-3) 0 var(--k-spa
 <div id="content" tabindex="-1"><div id="drawerHead" role="group" aria-label="Rules sections"></div><div id="cols"></div></div>
 <!--SIDE--><div id="side" aria-labelledby="sideHead">
 <h2 class="fbar" id="sideHead"><span>In this scene</span><span class="fbarTag" id="roundN"></span></h2>
-<div id="roundRow"><button class="btn" id="nextRound">Next round</button><button class="btn" id="addChar">Add a character</button></div>
+<div id="roundRow"><button class="btn" id="nextRound">Next round</button><button class="btn" id="addChar">Add a character</button><button class="btn alertBtn" id="alertBtn" hidden></button></div>
 <div id="initRow" hidden><div id="initBar"></div></div>
 <section class="panel" id="incoming" hidden aria-labelledby="inHead"><h2 class="strip c3" id="inHead"><span>Incoming</span><span class="inCount" id="inCount" hidden></span></h2>
 <div class="pbody" id="inList"></div><p class="sr" id="inLive" aria-live="polite"></p></section>

@@ -68,7 +68,7 @@ const crew = c => c && (c.kind === "pc" || c.kind === "support");
 function playerShip(chars, sc) {
   const mine = chars.filter(c => c && c.kind === "ship" && c.side !== "gm"), x = (sc && mine.find(c => c.sceneId === sc.id)) || mine[0];
   if (!x) return null;
-  return {name: x.name, scale: x.scale, shields: x.shields, shieldsMax: x.shieldsMax, resistance: x.resistance, reserve: !!x.reserve, defeated: !!x.defeated,
+  return {name: x.name, alert: x.alert || "", scale: x.scale, shields: x.shields, shieldsMax: x.shieldsMax, resistance: x.resistance, reserve: !!x.reserve, defeated: !!x.defeated,
     breaches: x.breaches || {}, conds: (Array.isArray(x.conds) ? x.conds : []).filter(k => k === "brace" || k === "regain"), shaken: +x.shakenPending || 0, systems: x.systems || {}, departments: x.departments || {}, weapons: (x.weapons || []).map(w => ({name: w.name, range: w.range, damage: w.damage, qualities: w.qualities}))};
 }
 // NPCs and NPC ships the GM has not revealed yet (c.hidden): phones never get them, nor their names in any text.
@@ -113,6 +113,8 @@ function publicView(charId) {
     // (Collaboration, Strafing Run; talentfx.js, TALENT_OTHER role "ally")
     pcs: chars.filter(crew).map(c => Object.assign({id: c.id, name: c.name}, c.kind === "pc" && !c.defeated ? {tal: (Array.isArray(c.special) ? c.special : []).map(x => String((x && x.name) || "")).filter(Boolean).slice(0, 40), departments: c.departments || {}} : {})),
     ship: playerShip(chars, sc),
+    // the campaign year (for uniform colours) and the stardate the GM set, if any
+    year: (s.campaign && +s.campaign.year) || 0, stardate: String(s.stardate || "").slice(0, 20),
     // a log line that names a hidden character is left out entirely
     log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id && !veilHits(m, x.text)).slice(-5).map(x => ({t: x.t, text: x.text})) : [],
     // an unnamed scene is "Scene 2" on the GM screen (sceneLabel in state.js), so the same here

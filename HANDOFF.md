@@ -154,6 +154,7 @@ each), not "developer hours". Log each job here, estimate then actual, so the nu
 | Perfect Opportunity fix | 15 min | about 30 min |
 | LCARS look in the kit and app (12-11) | 45 min | 16 min |
 | Attack and hit, LCARS and Trek words (12-11) | 1 to 1.5 h | 34 min |
+| Frame extras: Red Alert, ranks, PADD, stardate (12-11) | 45 min | about 30 min |
 
 ### The design review (2026-12-10, three seats from 12-11)
 On anything with a screen, run the review in DESIGN.md ("Design review: three seats": the designer, the GM at the
