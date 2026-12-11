@@ -72,6 +72,7 @@ never reads as a button, and `alert` is lighter than `part-combat`, so a warning
 | A rare option | Button, link |
 | A word of state on a row | StatusMark |
 | A section's name | FrameBar |
+| Many topics to look through | ColumnStrip: sideways to find, down to read |
 
 A dropdown (`select`) is not in the kit. It hides the options and takes two taps.
 
@@ -80,6 +81,7 @@ A dropdown (`select`) is not in the kit. It hides the options and takes two taps
 - The rail on the left picks the view (Scene, Rules, NPCs, Notes).
 - The top row holds search, Momentum, Threat, Roll and Undo.
 - "In this scene" is always on the right: one SceneRow per character.
+- The Rules view lays each section's topics out as a ColumnStrip.
 - An action opens the ActionPanel over the middle of the board. The rail, the top row and "In this scene" stay in view
   and react to the action (Acting, Target, Rolling on phone, Goes down). One panel at a time; nothing stacks.
 - Every roll works three ways at once: on a player's phone, rolled on the GM screen, or real dice typed in. The panel's

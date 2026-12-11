@@ -101,3 +101,14 @@ body { margin: 0; background: var(--ground); color: var(--ink); font-family: var
 
 /* Warning line: something that costs or hurts */
 .k-alert { margin: 0; padding: 6px var(--space-3); border-radius: var(--radius-tile); background: var(--alert-fill); color: var(--alert); }
+
+/* Column strip: sideways to find a topic, up and down to read it (the Rules view, on the GM page and the phone) */
+.k-strip { display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; }
+.k-strip-cols { flex: 1; min-height: 0; display: flex; gap: var(--space-4); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; }
+.k-strip-cols::-webkit-scrollbar { display: none; }
+.k-strip-col { flex: none; width: var(--col-w, 360px); display: flex; flex-direction: column; gap: 6px; min-height: 0; scroll-snap-align: start; }
+.k-strip-body { flex: 1; min-height: 0; overflow-y: auto; font-size: 14px; line-height: 19px; }
+.k-strip-where { display: flex; align-items: center; gap: var(--space-3); }
+.k-strip-track { position: relative; flex: 1; height: 8px; border-radius: var(--radius-tile); background: var(--band); }
+.k-strip-thumb { position: absolute; top: 0; bottom: 0; left: var(--at, 0%); width: var(--span, 20%); border-radius: var(--radius-tile); background: var(--frame); }
+.k-strip-count { font-size: 13px; line-height: 18px; color: var(--ink-muted); white-space: nowrap; }

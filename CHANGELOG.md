@@ -3,6 +3,19 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-11 Rules view: the column strip comes back, as a kit part (Claude Opus 5.5)
+- The owner missed the sideways scrolling in the rules: you scroll sideways to find a topic by its heading, then down
+  inside it to read.
+- It was never removed, only buried. Since the 11-26 layout, "In this scene" takes the right side, so only 2 of a
+  section's columns fit at 1280x670 (Starships has 11). Nothing shows that the rest are there, and the view opens on
+  Step by step.
+- The mockups are row C on the design canvas: C1 on the GM screen, C2 on the phone.
+  - Two signs show there's more to the side: the next column peeks in at the edge, and a position bar under the columns
+    reads "Topics 1 and 2 of 11".
+  - A row of topic buttons was tried and cut: the owner found it cluttered, and the column headings do the finding.
+- Added to the parts kit as **ColumnStrip** (k-strip classes in bundle.css), with its rules. The kit README's "Which
+  control" table and the board section point to it. It gets built in step 4.
+
 ## 2026-12-11 Typefaces built in (Claude Opus 5.5)
 - The owner asked for the typefaces in the distribution. build.py embeds Antonio (500, 600) and Public Sans (400, 500,
   600) from design/kit/fonts as @font-face data in:
