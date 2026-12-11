@@ -143,6 +143,9 @@ Folded in from the review doc "STA 2e GM Screen: my understanding, for review". 
 - **Don't break the table.** Full tests before shipping. Players never see GM data. Ship when it's ready: no deadlines around the game (the owner loosened the old Friday cut-off on 2026-12-02); just say plainly when a change is big. Rank work by importance, not by the game's date.
 - **Short and clear,** in the app and in chat (ADHD-friendly).
 
+### The designer's view (2026-12-10)
+On anything with a screen, consult the designer's review in DESIGN.md ("Design review") before showing a mockup and before building it.
+
 ### When to use subagents (your judgment)
 Use one when it's clearly worth it:
 - **An independent check,** where you'd be marking your own work: a data audit against the books, or a rules check of a new feature before a session.

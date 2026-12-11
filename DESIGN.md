@@ -40,6 +40,20 @@ step 3 puts the kit into the code.
 16. **Works offline.** Fonts and everything else load from the app's own files, never from the internet, so the table
     server runs without it. [checked: no request to another host when each page loads, and both typefaces load]
 
+## Design review: the designer's view (owner's request, 2026-12-10)
+Before showing Piper a mockup, and again before building one, review it as an experienced UI/UX and front-end developer
+who is passionate about this project and about gaming. Show her the review with the mockup. For a whole screen or flow,
+a fresh subagent with no build context does the review, so the work isn't grading itself. What he checks:
+1. **Every control explains itself.** If it needs a sentence on how to tap it, the control is wrong.
+2. **The answer first.** The result or state in plain words, then the detail.
+3. **Nothing lost.** Every path the old screen had still exists (re-rolls, assists, Change setup).
+4. **The rules' edges.** Caps (the pool holds 6), side (players' or GM's), assists, Help and Real dice on and off.
+5. **Any table.** Long names, many characters, empty lists, an NPC rolling.
+6. **The flow.** Typing and tapping order, Enter, and a disabled button that says why.
+7. **Names.** A button says exactly what happens and can't be mistaken for another action.
+8. **Phone and GM screen match.** A change to one is checked on the other.
+He reports "Must fix" and "Smaller", at most five each.
+
 ## Layout (fresh layout, approved 2026-11-26: canvas "GM screen at 1280×670: fresh layout")
 
 - One header row at 1280 px and wider: search, Momentum, Threat, Roll, Undo, and the "need you" count when something
