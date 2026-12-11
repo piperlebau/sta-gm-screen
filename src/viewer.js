@@ -108,6 +108,7 @@ async function drawPage() {
   } catch (e) {}
 }
 async function showPdf(printed, book) {
+  panelOnTop(false);
   $("#pdfPane").classList.add("open");
   if (book && BOOKS[book] && BOOKS[book] !== BOOK) {
     BOOK = BOOKS[book];

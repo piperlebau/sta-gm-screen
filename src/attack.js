@@ -49,6 +49,7 @@ function escPay(A, w, esc) {
   pools();
 }
 function attackDlg(c) {
+  panelPart("combat");
   const f = fighters();
   if (f.length < 2) {
     openDlg("Attack", "<p>Put at least two characters in this scene first: an attacker and a target.</p>", null, null, null);

@@ -10,6 +10,7 @@ const charById = id => state.chars.find(x => x.id === id);
 
 // ---- the Fire dialog: weapon, target, options, then the roller here or the shooter's phone (Core p. 306)
 function fireDlg(c) {
+  panelPart("ship");
   dlg.fire = {shipId: c.id};
   const ws = shipWeapons(c),
     targets = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated);

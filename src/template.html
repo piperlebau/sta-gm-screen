@@ -697,6 +697,21 @@ body:not(.player) #initBar>span{flex:1 1 100%}
  body:not(.player) #side,body:not(.player) #scene,body:not(.player) #content,body:not(.player) #roster,body:not(.player) #side #incoming{overflow:visible;max-height:none}
  body:not(.player) #roster .who.open{position:static}
 }
+
+/* The action panel (DESIGN.md rule 14; parts kit ActionPanel): the GM dialog docks over the main view, in the kit's frame.
+   Position and size come from dockDlg() in state.js. */
+body:not(.player) #dlg.docked{position:fixed;inset:auto;margin:0;max-width:none;max-height:none;z-index:3;background:var(--k-ground);color:var(--k-ink);border:0;border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap);padding:0 0 0 calc(var(--k-size-bar) + var(--k-space-4));box-shadow:none;overflow:hidden}
+body:not(.player) #dlg.docked::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--k-size-bar);background:var(--k-part,var(--k-frame));border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap)}
+body:not(.player) #dlg.docked #dlgForm{display:flex;flex-direction:column;height:100%;min-height:0}
+body:not(.player) #dlg.docked #dlgTitle{flex:none;margin:0 0 var(--k-space-3);padding:0 0 var(--k-space-2);border-bottom:2px solid var(--k-part,var(--k-frame));font:500 30px/34px var(--k-font-display);color:var(--k-part,var(--k-frame))}
+body:not(.player) #dlg.docked #dlgBody{flex:1;min-height:0;max-height:none;overflow-y:auto;padding-right:12px;scrollbar-width:auto;scrollbar-color:var(--k-frame) var(--k-band)}
+body:not(.player) #dlg.docked #dlgBody::-webkit-scrollbar{width:10px}
+body:not(.player) #dlg.docked #dlgBody::-webkit-scrollbar-track{background:var(--k-band);border-radius:5px}
+body:not(.player) #dlg.docked #dlgBody::-webkit-scrollbar-thumb{background:var(--k-frame);border-radius:5px}
+body:not(.player) #dlg.docked .trkBtns{flex:none;margin:var(--k-space-3) 0 0;padding-top:var(--k-space-3);border-top:2px solid var(--k-part,var(--k-frame));display:flex;flex-direction:row-reverse;justify-content:space-between;gap:var(--k-space-3)}
+body:not(.player) #dlg.docked .trkBtns:not(:has(.btn:not([hidden]))){display:none}
+body:not(.player) #dlg.docked .rBar{background:var(--k-ground)}
+body:not(.player) #dlg.docked #dlgBody:focus{outline:none}
 </style>
 </head>
 <body>

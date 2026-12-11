@@ -427,6 +427,7 @@ function hitGate(c, R) {
   return null;
 }
 function hitDlg(c) {
+  panelPart("combat");
   hitReq.from = "";
   dlg.hitChar = c;
   dlg.resil = null; // Resilient's d20, once rolled (p. 352)

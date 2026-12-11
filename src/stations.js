@@ -136,6 +136,7 @@ function moreBtn(crew) {
     : "";
 }
 function stationsDlg(c) {
+  panelPart("ship");
   dlg.stShip = c.id;
   const foes = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated),
     crew = c.side === "gm" ? [] : stationCrew(c),

@@ -220,7 +220,49 @@ $("#dlg").addEventListener("close", () => {
 $("#dlg").addEventListener("cancel", ev => {
   if (dlg.keep) ev.preventDefault();
 });
+// The action panel (DESIGN.md rules 11 and 14, the owner's choice B of 2026-12-10): on the GM page the dialog docks over
+// the main view instead of covering the whole board, so the rail, the top row (Momentum, Threat) and "In this scene" stay
+// in view. One at a time: opening another replaces it. Its frame takes the part of the game's colour: a combat dialog
+// (attack, hit) is red, a ship one (fire, stations) blue, a social one gold, everything else the frame lilac. A dialog
+// opened while another is open keeps that colour, so a chain (attack, roll, hit) reads as one flow.
+const PARTS = ["task", "combat", "ship", "social"];
+let nextPart = null;
+function panelPart(p) {
+  nextPart = p;
+  setTimeout(() => (nextPart = null)); // only for the dialog this call opens, even if it returns early
+}
+const docked = () => !document.body.classList.contains("player");
+function dockDlg() {
+  const d = $("#dlg"), top = $("#top"), side = $("#side"), main = $("#main");
+  if (!d || !top || !main) return;
+  const m = main.getBoundingClientRect(), t = top.getBoundingClientRect(),
+    s = side && side.offsetParent ? side.getBoundingClientRect() : null,
+    left = Math.max(m.left, t.left),
+    beside = s && s.left > left + 400,
+    right = beside ? s.left - 16 : Math.min(m.right, innerWidth - 12),
+    y = beside ? Math.max(s.top, t.bottom) : Math.max(t.bottom + 10, 8), // level with "In this scene", over the whole view
+    bottom = beside ? Math.min(s.bottom, innerHeight - 12) : innerHeight - 12;
+  Object.assign(d.style, {left: left + "px", top: y + "px", width: Math.max(320, right - left) + "px", height: Math.max(300, bottom - y) + "px"});
+}
+addEventListener("resize", () => {
+  if ($("#dlg") && $("#dlg").open && docked()) dockDlg();
+});
+// a docked panel isn't modal, so Esc is ours to handle (a modal dialog gets it from the browser)
+addEventListener("keydown", ev => {
+  if (ev.key !== "Escape" || !docked() || !$("#dlg").open || dlg.keep || ev.defaultPrevented) return;
+  if ($("#detail") && $("#detail").classList.contains("open")) return;
+  ev.preventDefault();
+  closeDlg();
+});
+// whichever opened last is on top: the panel over a rule drawer or the rulebook, or a rule or page opened from the panel over it
+function panelOnTop(on) {
+  if ($("#dlg")) $("#dlg").style.zIndex = on ? 8 : 3;
+}
 function openDlg(title, body, okLabel, onOk, onInput) {
+  const d = $("#dlg"), part = nextPart || (d.open && d.dataset.part) || "task";
+  nextPart = null;
+  d.dataset.part = part;
+  PARTS.forEach(p => d.classList.toggle("k-part-" + p, p === part));
   $("#dlgTitle").textContent = title;
   $("#dlgBody").innerHTML = body;
   $("#dlgOk").textContent = okLabel;
@@ -230,7 +272,12 @@ function openDlg(title, body, okLabel, onOk, onInput) {
   dlgDone = onOk;
   $("#dlgBody").oninput = onInput || null;
   if (onInput) onInput();
-  if (!$("#dlg").open) $("#dlg").showModal();
+  if (docked()) {
+    d.classList.add("docked");
+    dockDlg();
+    panelOnTop(true);
+    if (!d.open) d.show();
+  } else if (!d.open) d.showModal();
   // a dialog always opens at its top (DESIGN.md rule 8)
   $("#dlg").scrollTop = 0;
   $("#dlgBody").scrollTop = 0;
@@ -247,6 +294,7 @@ $("#dlgForm").addEventListener("submit", ev => {
 });
 $("#dlgCancel").onclick = closeDlg;
 function showDrawer(title, body, foot) {
+  panelOnTop(false);
   $("#dtitle").textContent = title;
   $("#dbody").innerHTML = body;
   const pm = /page (\d+)/.exec(foot || "");
