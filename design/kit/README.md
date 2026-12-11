@@ -48,8 +48,8 @@ never reads as a button, and `alert` is lighter than `part-combat`, so a warning
 - **Antonio** (display): titles, tile names, buttons, labels, numbers. Sentence case, except inside frame bars and rail
   blocks, where LCARS capitals belong (`frame-label`).
 - **Public Sans** (body): running text, results, detail lines.
-- Both fonts are in `fonts/` (SIL Open Font License, from Fontsource). The app should load them from its own files, not
-  from Google, so the table server works without the internet.
+- Both fonts are in `fonts/` (SIL Open Font License, from Fontsource). Since 2026-12-11 the app builds them into every
+  page, so the table server works without the internet (DESIGN.md rule 16, checked by the design test).
 
 ## Shape and space
 

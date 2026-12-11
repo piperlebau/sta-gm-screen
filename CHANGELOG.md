@@ -3,6 +3,21 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-11 Typefaces built in (Claude Opus 5.5)
+- The owner asked for the typefaces in the distribution. build.py embeds Antonio (500, 600) and Public Sans (400, 500,
+  600) from design/kit/fonts as @font-face data in:
+  - the GM page;
+  - the phone page;
+  - the player reference;
+  - the builder, and the builder's printable record (src/builder.js, FONT_CSS).
+- The Google Fonts links are gone. The OFL licence files are in local/ and in the zip.
+- Each page grows by about 90 KB.
+- The design test has a new "offline" check, so rule 16 is checked: no request to another host when a page loads, and
+  both typefaces load.
+- Builder test: the "no official artwork" check now looks outside the style blocks. The fonts' base64 text happened to
+  contain "pdf". There is also a new check that the printable record carries both typefaces.
+- Republished: the GM page, the player reference and the zip.
+
 ## 2026-12-10 Redesign: critique, plan, and the first two decisions (Claude Opus 5.5)
 - The owner said the app "kinda looks like ai slop" and asked for a critical look at the whole project. The read-only
   critique is in docs/design-critique.md (39 screenshots in docs/design-critique/).
