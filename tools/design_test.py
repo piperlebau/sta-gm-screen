@@ -1,4 +1,4 @@
-"""Design rules check (DESIGN.md rules 1-4 and 7-9) on the GM page, the phone and the builder.
+"""Design rules check (DESIGN.md rules 1-4, 7-9, 12, 14 and 16) on the GM page, the phone and the builder.
 The GM page is checked at the owner's screen: 1280x670 (a maximized browser on a 1280x800 display) and 1280x800, plus 1024x768.
 No argument: lists every violation as a to-do and exits 0. With surfaces (gm, phone, builder): strict for those, exits 1
 on any violation. Uses the table server on port 8861 + PORT_OFFSET; not at the same time as the other server tests."""
@@ -46,6 +46,14 @@ AUDIT = r"""([sel, rules]) => {
     const dr = root.getBoundingClientRect();
     [...root.querySelectorAll('.btn.pri')].filter(vis).forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom > Math.min(innerHeight, dr.bottom) + 1) out.push('8 main button below the fold: ' + name(b)); });
   }
+  // rule 12 (parts kit): no dropdown for six choices or fewer
+  if (rules.includes(12)) for (const el of root.querySelectorAll('select')) if (vis(el) && el.options.length <= 6) out.push('12 dropdown with ' + el.options.length + ' choices: ' + name(el));
+  // rule 14 (parts kit): one action panel at a time, and "In this scene" stays in view beside it
+  if (rules.includes(14)) {
+    const ps = [...document.querySelectorAll('.k-panel')].filter(vis), side = document.querySelector('#side');
+    if (ps.length > 1) out.push('14 ' + ps.length + ' action panels open');
+    if (ps.length && side && !vis(side)) out.push('14 "In this scene" hidden while the action panel is open');
+  }
   return [...new Set(out)];
 }"""
 
@@ -74,9 +82,16 @@ FIT = r"""() => {
 }"""
 DLG = [1, 2, 3, 4, 8]
 todo = {}
+# Kit rules not yet met by screens built before the parts kit (DESIGN.md rules 11 to 16). Listed for steps 4 and 5 of the
+# redesign, without failing a strict run; a rule moves into todo (and fails strict runs) once its screens are rebuilt.
+KIT_LATER = {12}
+kit_todo = {}
 
 async def audit(pg, surface, where, sel, rules):
-    v = await pg.evaluate(AUDIT, [sel, rules])
+    v = await pg.evaluate(AUDIT, [sel, rules + [12, 14]])
+    later = [x for x in v if int(x.split(" ")[0]) in KIT_LATER]
+    v = [x for x in v if x not in later]
+    kit_todo.setdefault(surface, []).extend(where + ": rule " + x for x in later)
     todo.setdefault(surface, []).extend(where + ": rule " + x for x in v)
     print(("ok   " if not v else "TODO ") + surface + " / " + where + ("" if not v else " (" + str(len(v)) + ")"))
     for x in v[:12]: print("       rule " + x)
@@ -213,6 +228,10 @@ async def offline(b):
         ok = await pg.evaluate("""Promise.all([document.fonts.load('500 20px Antonio'), document.fonts.load('400 15px "Public Sans"')])
           .then(() => [document.fonts.check('500 20px Antonio'), document.fonts.check('400 15px "Public Sans"')])""")
         if not all(ok): out.append("16 a typeface didn't load from the page itself: " + str(ok))
+        # rule 11: the parts kit is in the page, its tokens as --k- properties and its parts as k- classes
+        kit = await pg.evaluate("""[getComputedStyle(document.documentElement).getPropertyValue('--k-action').trim().toLowerCase(),
+          [...document.styleSheets].some(s => { try { return [...s.cssRules].some(r => r.selectorText === '.k-tile'); } catch (e) { return false; } })]""")
+        if kit != ["#7fc4ea", True]: out.append("11 the parts kit isn't in the page: " + str(kit))
         todo.setdefault(surf, []).extend("offline: rule " + x for x in out)
         print(("ok   " if not out else "TODO ") + surf + " / offline" + ("" if not out else " (" + str(len(out)) + ")"))
         for x in out[:6]: print("       rule " + x)
@@ -230,6 +249,11 @@ async def main():
         await reference(b)
         await offline(b)
         await b.close()
+    k = {s: sorted(set(v)) for s, v in kit_todo.items() if v}
+    if k:
+        print("KIT TO DO (steps 4 and 5, not failing): " + ", ".join(f"{s} {len(v)}" for s, v in k.items()))
+        for s, v in k.items():
+            for x in v[:40]: print("       " + s + " / " + x)
     n = sum(len(v) for v in todo.values())
     print("DESIGN TODO: " + ", ".join(f"{k} {len(v)}" for k, v in todo.items()) if n else "DESIGN OK")
     bad = [s for s in strict if todo.get(s)]

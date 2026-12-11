@@ -3,6 +3,28 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-11 Redesign step 3, part 2: the parts kit in the code (Claude Opus 5.5)
+- build.py builds the kit into every page: the GM page, the phone page, the player reference and the builder.
+  - The tokens become CSS custom properties with a k- prefix: --k-ground, --k-action, --k-space-2.
+  - design/kit/components/bundle.css goes in with its properties renamed the same way. Its preview-only body rule is
+    left out.
+  - The prefix keeps the kit apart from the older --bg, --line and --ink. Those collide in name, and --line differs in
+    value.
+  - Nothing on screen changes yet, because no screen uses a k- class. I checked that no existing class name matches a
+    kit class.
+- The design test, every run:
+  - Rule 11: the kit is in every page (--k-action and .k-tile are present).
+  - Rule 14: at most one action panel open, and "In this scene" visible beside it.
+  - Rule 12: every dropdown with six choices or fewer, as a "KIT TO DO" list that doesn't fail strict runs until its
+    screen is rebuilt (KIT_LATER in design_test.py). Today it finds 24 such dropdowns in the dialogs the test visits:
+    17 on the GM page, 7 on the phone. The worst are the attack dialog (4) and the roll dialog (5).
+- The step 4 to-do list:
+  - the action panel;
+  - the column strip in the Rules view;
+  - tiles for those 24 dropdowns;
+  - the older colours moved to the kit tokens (this also fixes the 2:1 outline contrast).
+- Full suite: ALL OK.
+
 ## 2026-12-11 Rules view: the column strip comes back, as a kit part (Claude Opus 5.5)
 - The owner missed the sideways scrolling in the rules: you scroll sideways to find a topic by its heading, then down
   inside it to read.

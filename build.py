@@ -12,9 +12,19 @@ FONT_CSS = ("/* Antonio: copyright 2013 The Antonio Project Authors. Public Sans
             "Both under the SIL Open Font License 1.1, https://openfontlicense.org */\n" +
             "".join("@font-face{font-family:'%s';font-style:normal;font-weight:%d;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}\n"
                     % (fam, w, base64.b64encode((root / "design/kit/fonts" / f).read_bytes()).decode()) for fam, w, f in FONTS))
+# ---- the parts kit (design/kit, DESIGN.md rule 11): its tokens as CSS custom properties and its parts as k- classes, in
+# every page. In the app every kit property carries a k- prefix (--k-ground, --k-line), so it can't collide with the
+# older --bg, --line and --ink until those screens move to the kit.
+KIT = json.loads((root / "design/kit/tokens.json").read_text())
+def kit_var(v): return "var(--k-" + v[1:-1] + ")" if v.startswith("{") and v.endswith("}") else v
+KIT_CSS = ":root{" + "".join("--k-%s:%s;" % (x["name"], kit_var(x["value"])) for x in KIT["color"]["tokens"])
+KIT_CSS += "".join("--k-%s:%s;" % (x["name"], x["value"]) for fam in ("spacing", "radius", "size") for x in KIT[fam]["tokens"])
+KIT_CSS += "".join("--k-font-%s:%s;" % (k, v) for k, v in KIT["type"]["families"].items()) + "}\n"
+KIT_CSS += "\n".join(l for l in (root / "design/kit/components/bundle.css").read_text().replace("--", "--k-").splitlines() if "preview only" not in l)
+assert "--k-k-" not in KIT_CSS and "</" not in KIT_CSS
 def with_fonts(page):
-    assert page.count("/*FONTS*/") == 1, "fonts placeholder"
-    return page.replace("/*FONTS*/", FONT_CSS)
+    assert page.count("/*FONTS*/") == 1 and page.count("/*KIT*/") == 1, "fonts and kit placeholders"
+    return page.replace("/*FONTS*/", FONT_CSS).replace("/*KIT*/", KIT_CSS)
 data, seen, problems = [], set(), []
 for name in ["tasks", "conflict", "starships", "gear", "gm"]:
     f = out_dir / f"{name}.json"

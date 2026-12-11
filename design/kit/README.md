@@ -94,6 +94,14 @@ A dropdown (`select`) is not in the kit. It hides the options and takes two taps
 - No emoji, no "Successfully", no exclamation marks.
 - At most one page reference in a panel, in its foot: "Rules: p. 290".
 
+## In the app
+
+`build.py` builds the kit into every page: the tokens as CSS custom properties with a `k-` prefix (`--k-ground`,
+`--k-action`, `--k-space-2`) and `components/bundle.css` with its properties renamed the same way. The prefix keeps them
+apart from the older `--bg`, `--line` and `--ink` while screens move over. A part's class names (`k-tile`, `k-panel`)
+are the same in the kit and the app. The design test checks the kit is in every page and lists every dropdown left for
+six choices or fewer.
+
 ## Not in the kit yet
 
 The rail, the phone's bottom bar and frame, the Rules view's tables, the builder's steps, and the character card. Each

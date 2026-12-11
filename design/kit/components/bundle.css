@@ -1,5 +1,5 @@
 /* STA GM Screen parts kit. Every part is a class starting k-. Colours, sizes and fonts come only from tokens.css. */
-body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 21px; }
+/* preview only: the app leaves this line out */ body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 21px; }
 .k-pad { padding: var(--space-4); }
 .k-row-of { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 .k-col-of { display: flex; flex-direction: column; gap: var(--space-4); }
