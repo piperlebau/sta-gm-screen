@@ -1,1 +1,115 @@
-{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-10T21:44:21Z"},"title":"STA GM screen: LCARS pop-ups (option a)","launch":{"view":"canvas"},"pages":[],"boards":{"Main.dc.html":{"x":0,"y":0,"w":1280,"h":670,"title":"A1 Pop-up: choose"},"A2-roll.dc.html":{"x":1360,"y":0,"w":1280,"h":670,"title":"A2 Pop-up: roll"},"A3-hit.dc.html":{"x":2720,"y":0,"w":1280,"h":670,"title":"A3 Pop-up: hit"},"B1-choose.dc.html":{"x":0,"y":1090,"w":1280,"h":670,"title":"B1 Docked panel: choose"},"B2-roll.dc.html":{"x":1360,"y":1090,"w":1280,"h":670,"title":"B2 Docked panel: roll"},"B3-result.dc.html":{"x":2720,"y":1090,"w":1280,"h":670,"title":"B3 Docked panel: result"}},"order":["Main.dc.html","A2-roll.dc.html","A3-hit.dc.html","B1-choose.dc.html","B2-roll.dc.html","B3-result.dc.html"],"notes":{"rowA":{"x":0,"y":-300,"text":"A: a chain of pop-ups. Each step covers the board.","kind":"title1","maxW":4000},"rowB":{"x":0,"y":790,"text":"B: one docked panel. Momentum, Threat and In this scene stay in view.","kind":"title1","maxW":4000}},"designSystems":[]}
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "A2-roll.dc.html": {
+      "h": 670,
+      "title": "A2 Pop-up: roll",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "A3-hit.dc.html": {
+      "h": 670,
+      "title": "A3 Pop-up: hit",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "B1-choose.dc.html": {
+      "h": 670,
+      "title": "B1 Docked panel: choose",
+      "w": 1280,
+      "x": -449,
+      "y": 1167
+    },
+    "B2-roll.dc.html": {
+      "h": 670,
+      "title": "B2 Docked panel: roll",
+      "w": 1280,
+      "x": 1360,
+      "y": 1090
+    },
+    "B3-result.dc.html": {
+      "h": 670,
+      "title": "B3 Docked panel: result",
+      "w": 1280,
+      "x": 2720,
+      "y": 1090
+    },
+    "Main.dc.html": {
+      "h": 670,
+      "title": "A1 Pop-up: choose",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "C1-rules-columns.dc.html": {
+      "x": 0,
+      "y": 2260,
+      "w": 1280,
+      "h": 670,
+      "title": "C1 Rules: sideways to find, down to read"
+    },
+    "C2-rules-phone.dc.html": {
+      "x": 1360,
+      "y": 2260,
+      "w": 390,
+      "h": 844,
+      "title": "C2 Rules on the phone: swipe one topic at a time"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-10T21:44:21Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "rowA": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "A: a chain of pop-ups. Each step covers the board.",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "rowB": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "B: one docked panel. Momentum, Threat and In this scene stay in view.",
+      "w": 240,
+      "x": 0,
+      "y": 790
+    },
+    "rowC": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "C: the Rules view's column strip, with signs that there is more to the side.",
+      "x": 0,
+      "y": 1960
+    },
+    "cueC": {
+      "x": 1830,
+      "y": 2260,
+      "w": 420,
+      "size": "m",
+      "fill": "purple",
+      "text": "Three signs there's more to the side:\n1. The row of topic names. Tap one to jump to it; the ones on screen are filled.\n2. The next column peeks in at the edge.\n3. The bar under the columns says where you are: Topics 1 and 2 of 11."
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "A2-roll.dc.html",
+    "A3-hit.dc.html",
+    "B1-choose.dc.html",
+    "B2-roll.dc.html",
+    "B3-result.dc.html",
+    "C1-rules-columns.dc.html",
+    "C2-rules-phone.dc.html"
+  ],
+  "pages": [],
+  "title": "STA GM screen: LCARS pop-ups (option a)"
+}

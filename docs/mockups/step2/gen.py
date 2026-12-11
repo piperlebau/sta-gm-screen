@@ -45,12 +45,12 @@ return {};
 def ab(x, y, w, h, style="", inner=""):
     return f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;{style}">{inner}</div>\n'
 
-def board(rows, mom=2, threat=6, center=True):
+def board(rows, mom=2, threat=6, center=True, view="SCENE"):
     """The GM board as it is today, simplified. rows: (name, sub, colour, word, extra-style, chip)"""
     h = ""
     h += ab(12, 12, 128, 112, f"background:{LIL};border-radius:40px 0 0 0;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 10px 8px",
             '<span class="t" style="color:#000;font-size:19px;text-align:right;line-height:1.1">STA 2E GM<br>SCREEN</span>')
-    for i, (n, c) in enumerate([("SCENE", INK), ("RULES", LIL), ("NPCS", LIL), ("NOTES", LIL)]):
+    for i, (n, c) in enumerate([(v, INK if v == view else LIL) for v in ("SCENE", "RULES", "NPCS", "NOTES")]):
         h += ab(12, 128 + i * 48, 128, 44, f"background:{c};display:flex;align-items:center;justify-content:flex-end;padding:0 12px", f'<span class="t" style="color:#000;font-size:18px">{n}</span>')
     h += ab(12, 322, 128, 216, "background:#3B3460")
     for i, (n, c) in enumerate([("HELP", LIL), ("JOIN CODE", APR)]):
@@ -161,6 +161,7 @@ frames = {
  "A3-hit.dc.html": ("A3 Pop-up: hit", board(roster()) + popup("Hit on Klingon Warrior", RED,
         f'<p style="margin:0;font-size:16px">T\'Lir rolled 3 successes against Difficulty 2: a hit, and 1 Momentum.</p>' + RESULT.split('</div></div>', 1)[1], btns(["Cancel"], "Apply: Klingon Warrior defeated"), 440)),
 }
-for f, (title, inner) in frames.items():
-    open(OUT + f, "w").write(HEAD.format(title=title) + inner + TAIL)
-    print(f, len(HEAD) + len(inner) + len(TAIL))
+if __name__ == "__main__":
+  for f, (title, inner) in frames.items():
+      open(OUT + f, "w").write(HEAD.format(title=title) + inner + TAIL)
+      print(f, len(HEAD) + len(inner) + len(TAIL))
