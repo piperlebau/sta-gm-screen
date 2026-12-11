@@ -861,6 +861,53 @@ body:not(.player) #dlg.docked #rTgt{min-width:0;padding:0;background:none;color:
 body:not(.player) #dlg.docked .rReadBox{padding:0 0 0 6px;background:none}
 body:not(.player) #dlg.docked .rRead{color:var(--k-ink-muted);font:400 15px/20px var(--k-font-body);letter-spacing:0}
 body:not(.player) #dlg.docked [hidden]{display:none!important}
+/* the roll's real dice (mockup E1): the raw fields stay for typing and tests; boxes show one per die in the foot */
+.rRaw{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
+.rBoxes{display:flex;align-items:flex-end;gap:var(--k-space-3);margin:var(--k-space-2) 0 0}
+#dlgBody label.rBox{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;font-size:14px;color:var(--k-ink-muted)}
+#dlgBody .rBox input{width:64px;height:52px;min-height:0;border:1px solid var(--k-line);border-radius:var(--k-radius-tile);background:none;color:var(--k-ink);font:500 30px/1 var(--k-font-display);text-align:center;padding:0}
+#dlgBody .rBox input:focus{border:2px solid var(--k-action);outline:none}
+#dlgBody .rBox input.bad{border:2px solid var(--k-alert)}
+.rBoxSep{width:1px;align-self:stretch;background:var(--k-line)}
+#dlgBody .k-foot .rModeL{align-self:center;font-size:15px}
+/* the result (mockups E2 to E4): the answer first, then the dice with what each scored */
+#rResult .rHead{display:flex;gap:var(--k-space-4);align-items:flex-start}
+#rResult .rVerdict{flex:1;min-width:0}
+#rResult .rWord{margin:0;font:600 40px/44px var(--k-font-display);letter-spacing:.02em}
+#rResult .rWord.ok{color:var(--k-action)}
+#rResult .rWord.bad{color:var(--k-alert)}
+#rResult .rWord.cost{color:var(--k-ink)}
+#rResult .rWhy{margin:2px 0 0;font-size:16px;color:var(--k-ink)}
+#rResult .rRRin{margin-top:var(--k-space-3)}
+#rResult .rDice{margin:0;gap:4px;justify-content:flex-end;align-items:flex-start;max-width:64%}
+#rResult .rDie{display:flex;flex-direction:column;align-items:center;gap:6px;width:124px;text-align:center}
+#rResult .rDieWho{min-height:18px;font:500 15px/18px var(--k-font-display);letter-spacing:.04em;text-transform:uppercase;color:var(--k-part)}
+#rResult .rDie .die{width:52px;height:52px;border:0;border-radius:var(--k-radius-tile);background:var(--k-band);color:var(--k-ink);font:500 28px/1 var(--k-font-display);padding:0;opacity:1;outline:0}
+#rResult .rDie .die.hit,#rResult .rDie .die.crit{background:var(--k-action);color:var(--k-on-color)}
+#rResult .rDie .die.comp{background:var(--k-die-complication);color:var(--k-on-color)}
+#rResult .rDie .die.pick{outline:3px solid var(--k-ink);outline-offset:3px}
+#rResult .rDie .die:not(:disabled){cursor:pointer}
+#rResult .rCap{font-size:14px;line-height:18px;color:var(--k-ink)}
+#rResult .rCap small{display:block;font-size:13px;color:var(--k-ink-muted)}
+#rResult .rSec{border-top:1px solid var(--k-hairline);padding-top:var(--k-space-3);margin-top:var(--k-space-3);display:flex;flex-direction:column;gap:var(--k-space-2)}
+#rResult .rSec .k-group-label{margin:0}
+#rResult .rComp{display:grid;grid-template-columns:140px 1fr 1fr;gap:var(--k-space-2);align-items:center}
+#rResult .rCompN{font:500 17px/20px var(--k-font-display)}
+#rResult .rCompN small{display:block;font:400 13px var(--k-font-body);color:var(--k-ink-muted)}
+#rResult .rCompT{grid-column:2/4;display:flex;gap:var(--k-space-2)}
+#rResult .rCompT input{flex:1;min-width:0}
+#rResult .rMomHead{display:flex;align-items:center;gap:var(--k-space-3);flex-wrap:wrap}
+#rResult .k-pip.rSpent{opacity:.4}
+#rResult .rSpends{display:flex;flex-direction:column;gap:var(--k-space-2)}
+#rResult .rSpend{border:1px solid var(--k-line);border-radius:var(--k-radius-tile);padding:4px 8px 4px 14px;min-height:52px;display:flex;align-items:center;gap:10px}
+#rResult .rSpend>span{flex:1;min-width:0}
+#rResult .rSpend b{font:500 20px/24px var(--k-font-display);margin-right:10px}
+#rResult .rSpend small{font-size:13px;line-height:16px}
+#rResult .rSpend.on{background:var(--k-pick);border-color:var(--k-pick);color:var(--k-on-color)}
+#rResult .rSpend .stepB{width:36px;height:36px;min-width:0;border-radius:18px;border:1px solid currentColor;background:none;color:inherit;font:500 20px/1 var(--k-font-body);padding:0}
+#rResult .rSpend .stepB:disabled{opacity:.35}
+#rResult .rSpend output{font:500 24px/1 var(--k-font-display);min-width:1ch;text-align:center}
+#rResult #rSpT{margin-top:var(--k-space-2)}
 /* the roll's own foot sits at the bottom of the panel even when the result is short */
 body:not(.player) #dlg.docked #dlgBody:has(> .rBar){display:flex;flex-direction:column}
 body:not(.player) #dlg.docked #dlgBody > .rBar{margin-top:auto}

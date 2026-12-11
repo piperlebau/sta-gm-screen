@@ -51,12 +51,12 @@ async def features(b):
     check("spend preview counts damage and leftover", "Damage 6. 1 Momentum left over will be added to Threat" in await pg.inner_text("#xLeft"), await pg.inner_text("#xLeft"))
     await pg.click('[data-r="shiphit"]'); await pg.wait_for_timeout(100)
     check("hit lands on the target after Resistance", await pg.evaluate("state.chars.find(c => c.id === 'aj').shields") == 11 and await pg.evaluate("state.threat") == 6)
-    check("re-roll is gone once the hit is applied", await pg.locator('[data-r="reroll"]').count() == 0); await pg.click("#dlgCancel")
+    check("re-roll is gone once the hit is applied", await pg.locator('[data-r="rrmode"]').count() == 0 and await pg.is_hidden("#rRR")); await pg.click("#dlgCancel")
     check("NPC ship card shows systems used this round", "Used this round: Weapons" in await pg.inner_text('#roster .card[data-id="d7"]'))
     summ, cost = await fire("d7", "Disruptor Cannons", "aj", "20 20", "")
     check("second Weapons task in a round costs 1 Threat", "1 more Threat" in summ and "already assisted a task this round" in cost and await pg.evaluate("state.threat") == 5)
     check("a miss says so", "Miss." in await pg.inner_text("#rResult"))
-    th = await pg.evaluate("state.threat"); await pg.click('[data-r="comp"][data-gm]'); await pg.wait_for_timeout(50)
+    th = await pg.evaluate("state.threat"); await pg.click('[data-r="comp"][data-gm] >> nth=0'); await pg.click('[data-r="comp"][data-gm] >> nth=1'); await pg.wait_for_timeout(50)
     check("NPC complications are bought off by spending Threat", await pg.evaluate("state.threat") == th - 4 and "Spend 4 Threat" in await pg.inner_text("#rResult") or await pg.evaluate("state.threat") == th - 4, (th, await pg.evaluate("state.threat")))
     await pg.evaluate("state.threat = 5; save(); pools();"); await pg.click("#dlgCancel")
     summ, cost = await fire("tl", "Plasma", "aj", "1 1")
@@ -143,7 +143,7 @@ async def features(b):
     check("NPC special ability shows on its card", await chip.count() == 1)
     await chip.click(); check("tapping the ability shows its text", len(await pg.inner_text("#dlgBody")) > 20); await pg.click("#dlgCancel")
     await pg.locator('#roster [data-c="roll"]').first.click(); await pg.click('[data-pickfor="rAttr"] [data-pk="daring"]'); await pg.click('[data-pickfor="rDept"] [data-pk="security"]'); await pg.click("#rGo")
-    check("no free re-roll after a roll", await pg.is_hidden("#rGo") and await pg.locator('[data-r="reroll"]').count() == 1)
+    check("no free re-roll after a roll", await pg.is_hidden("#rGo") and await pg.locator('[data-r="rrmode"]').count() == 1)
     # one scrolling panel (the owner, 2026-12-11): the rarer options sit under "Less often", not behind a fold
     check("the rarer options are in the Less often section", await pg.evaluate("!!document.querySelector('#rMore .rLess') && !!document.querySelector('#rMore #rRange')"))
     check("no page errors (playtest fixes)", not errs, errs[:2])
@@ -180,7 +180,7 @@ async def features(b):
     snap = "JSON.stringify([state.momentum, state.threat, state.log.length, state.chars.filter(c => c.id !== 'shg').map(c => [c.id, c.stress, c.det, c.defeated])])"
     before = await pg.evaluate(snap)
     await pg.locator('#roster .card[data-id="b"] [data-c="roll"]').click(); await pg.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pg.click('[data-pickfor="rDept"] [data-pk="command"]')
-    check("Real dice with Help: the steps show, the dice are typed in, and Roll stays", await pg.is_visible("#rGuide") and "Target number" in await pg.inner_text("#rGuide") and await pg.is_visible("#rGo") and await pg.input_value("#rMode") == "manual" and await pg.inner_text("#rGo") == "Count the dice"); await pg.click("#dlgCancel")
+    check("Real dice with Help: the steps show, the dice are typed in, and Roll stays", await pg.is_visible("#rGuide") and "Target number" in await pg.inner_text("#rGuide") and await pg.is_visible("#rGo") and await pg.input_value("#rMode") == "manual" and await pg.inner_text("#rGo") == "2 dice to go" and await pg.is_disabled("#rGo")); await pg.click("#dlgCancel")
     await pg.locator('#roster .card[data-id="b"] [data-c="attack"]').click(); await pg.click('[data-k="go"]')
     check("Help: the attack includes the hit steps", "If it hits" in await pg.inner_text("#rGuide")); await pg.click("#dlgCancel")
     await pg.locator('#roster .card[data-id="b"] [data-c="hit"]').click()
@@ -602,7 +602,7 @@ async def roll_dialog(b):
     logs = await pg.evaluate("state.log.length")
     await pg.click("#rGo"); await pg.wait_for_timeout(100)
     check("after the roll: the readout stays, Roll again and Change setup show, Start over hides",
-          await pg.is_visible("#rRead") and await pg.is_visible("#rAgain") and await pg.is_visible("#rEdit") and not await pg.is_visible("#rNewG") and await pg.inner_text("#rAgain") == "Roll again")
+          await pg.is_visible("#rRead") and await pg.is_visible("#rAgain") and await pg.is_visible("#rEdit") and not await pg.is_visible("#rNewG") and await pg.inner_text("#rAgain") == "New roll, same setup")
     await pg.click("#rAgain"); await pg.wait_for_timeout(100)
     check("Roll again makes a second roll with the same setup", await pg.evaluate("roll.applied") and await pg.evaluate("state.log.length") >= logs + 2 and await pg.input_value("#rDiff") == "2",
           [await pg.evaluate("state.log.length"), logs])
@@ -1559,7 +1559,7 @@ async def fight(b):
     await pg.evaluate("charById('pi').acted = false; posDlg(charById('pi'))")
     await pg.select_option("#posGuard", "wo"); await pg.click('[data-pos="guard"]')
     check("Guard an ally: Insight + Security, Difficulty 1", await pg.evaluate("[$('#rAttr').value, $('#rDept').value, $('#rDiff').value].join()") == "insight,security,1")
-    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "3"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "3 18"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
     await pg.click('[data-r="guard"]')
     check("Guard: Worf is guarded", await pg.evaluate("!!charById('wo').stance.guard"))
     await pg.evaluate("closeDlg(); attackDlg(charById('kw'))")
@@ -2107,11 +2107,53 @@ async def fixes1210(b):
     check("no page errors (fixes1210)", not errs, errs[:2])
 
 
+async def roll1210(b):
+    """2026-12-10 roll redesign (mockups E1 to E4): dice boxes, the answer first, spends and the pool cap, succeed at a cost,
+    complications one by one, picking dice to re-roll (Moment of Inspiration, Core p. 262)."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC); await pg.evaluate(PC, {"id": "pc2", "name": "Okafor"})
+    await pg.evaluate("state.momentum = 5; state.threat = 3; state.guide = true; save(); pools(); openRoll(charById('pc1'))")
+    await pg.click('#rPick [data-pk="reason"]'); await pg.click('#rPick [data-pk="science"]')
+    await pg.select_option("#rMode", "manual"); await pg.wait_for_timeout(50)
+    check("real dice: one box per die, and the button says what's missing", await pg.locator("#rBoxes input").count() == 2 and await pg.inner_text("#rGo") == "2 dice to go" and await pg.is_disabled("#rGo"))
+    await pg.click("#rBoxes input >> nth=0"); await pg.keyboard.type("14")
+    check("a box moves on once its number can't grow", await pg.evaluate("document.activeElement.getAttribute('aria-label')") == "Die 2" and await pg.inner_text("#rGo") == "1 die to go")
+    await pg.keyboard.type("1"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(100)
+    check("Enter counts the dice; the answer comes first", await pg.inner_text("#rResult .rWord") == "Success" and "3 successes against Difficulty 1" in await pg.inner_text("#rResult"))
+    check("each die says what it scored", "a 1 counts twice" in await pg.inner_text("#rResult") and "14 is at or under 15" in await pg.inner_text("#rResult"))
+    check("Done says the pool cap: 2 Momentum, 1 fits", await pg.inner_text("#rDone") == "Done: 1 to the pool, 1 lost")
+    await pg.click('[data-r="sp"][data-k="info"][data-d="1"]')
+    check("a spend takes Momentum before the pool", await pg.inner_text("#rDone") == "Done: 1 to the pool" and "1 spent." in await pg.inner_text("#rResult .rMomHead"))
+    await pg.click("#rDone")
+    check("Done saves the rest, logs the spend and closes", await pg.evaluate("state.momentum") == 6 and await pg.evaluate("state.log.some(l => /spends 1 Momentum: Obtain Information/.test(l.text))") and not await pg.evaluate("$('#dlg').open"))
+    # a failure: succeed at a cost adds a complication; each complication is its own choice
+    await pg.evaluate("openRoll(charById('pc1'))"); await pg.click('#rPick [data-pk="reason"]'); await pg.click('#rPick [data-pk="science"]')
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "18 20"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    check("a failure says so, with the 20 as a complication", await pg.inner_text("#rResult .rWord") == "Failure" and await pg.locator("#rResult .rComp").count() == 1)
+    await pg.click('[data-r="cost"][data-v="1"]')
+    check("succeed at a cost: the verdict changes and a second complication appears", await pg.inner_text("#rResult .rWord") == "Success, at a cost" and await pg.locator("#rResult .rComp").count() == 2)
+    th = await pg.evaluate("state.threat"); await pg.click('[data-r="comp"] >> nth=0')
+    check("trading a complication gives the GM 2 Threat; tapping again takes it back", await pg.evaluate("state.threat") == th + 2)
+    await pg.click('[data-r="comp"] >> nth=0'); check("…and back", await pg.evaluate("state.threat") == th)
+    await pg.click('[data-r="ctrait"] >> nth=1'); await pg.fill("#rCt1", "Coolant leak"); await pg.click('[data-r="ctadd"]')
+    check("a complication named as a trait joins the scene", await pg.evaluate("cur().traits.some(t => t.name === 'Coolant leak')"))
+    await pg.evaluate("closeDlg()")
+    # re-roll: tap a die, pick Determination, it's paid
+    await pg.evaluate("openRoll(charById('pc1'))"); await pg.click('#rPick [data-pk="reason"]'); await pg.click('#rPick [data-pk="science"]')
+    await pg.select_option("#rMode", "digital"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    await pg.click("#rResult .die >> nth=0")
+    check("tapping a die starts picking, with its own buttons", await pg.inner_text("#rRR") == "Re-roll 1 die" and await pg.is_visible("#rRRX") and await pg.is_hidden("#rDone"))
+    await pg.click('[data-r="rrwhy"][data-v="det"]'); await pg.click("#rRR"); await pg.wait_for_timeout(100)
+    check("Determination pays for the re-roll", await pg.evaluate("charById('pc1').det") == 0 and await pg.evaluate("state.log.some(l => /Moment of Inspiration/.test(l.text))") and await pg.is_hidden("#rRR"))
+    check("no page errors (roll1210)", not errs, errs[:2])
+    await pg.context.close()
+
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
