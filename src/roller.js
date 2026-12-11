@@ -28,10 +28,10 @@ function openRoll(c) {
     html`<div id="rForm">${
       // up to six people in the scene: tap buttons; more than that: a dropdown
       here.length <= 6
-        ? html`<div class="pickL" id="rWhoL">Who is rolling</div><input type="hidden" id="rWho" value="${c && here.some(x => x.id === c.id) ? c.id : here.length ? here[0].id : "other-crew"}">
+        ? html`<div class="k-row pickRow"><div class="pickL k-cap" id="rWhoL">Who rolls</div><div class="k-row-col"><input type="hidden" id="rWho" value="${c && here.some(x => x.id === c.id) ? c.id : here.length ? here[0].id : "other-crew"}">
           <div class="pick who" role="group" aria-labelledby="rWhoL" data-pickfor="rWho">${here.map(
             x => html`<button type="button" class="pickB" data-pk="${x.id}" aria-pressed="false"><span>${x.name}</span><b></b></button>`
-          )}<button type="button" class="pickB" data-pk="other-crew" aria-pressed="false" title="Someone on the players' side, not in the roster"><span>Other crew</span><b></b></button><button type="button" class="pickB" data-pk="other-gm" aria-pressed="false" title="An NPC not in the roster"><span>Other NPC</span><b></b></button></div>`
+          )}<button type="button" class="pickB" data-pk="other-crew" aria-pressed="false" title="Someone on the players' side, not in the roster"><span>Other crew</span><b></b></button><button type="button" class="pickB" data-pk="other-gm" aria-pressed="false" title="An NPC not in the roster"><span>Other NPC</span><b></b></button></div></div></div>`
         : html`<label for="rWho">Who is rolling</label><select id="rWho">
           ${here.map(x => html`<option value="${x.id}"${c && c.id === x.id ? " selected" : ""}>${x.name}</option>`)}
           <option value="other-crew">Someone on the players' side, not in the roster</option>
@@ -79,8 +79,8 @@ function openRoll(c) {
       <div id="rResult" aria-live="polite"></div><div class="rBar"><div class="rRaw"><label for="rMode">Dice</label><select id="rMode">
       <option value="digital"${realDice() ? "" : " selected"}>Roll for me</option><option value="manual"${realDice() ? " selected" : ""}>I will type in what was rolled</option></select>
       <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
-      <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}${field("rADie2", "Second assist die, if any", 0, 0, 20)}<div id="rSuiteW" hidden>${field("rADie3", "Ship's second die (Advanced Sensor Suites)", 0, 0, 20)}</div></div></div><div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b>
-      <div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div></div><div id="rBoxes" class="rBoxes" hidden></div><div class="trkBtns k-foot">
+      <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}${field("rADie2", "Second assist die, if any", 0, 0, 20)}<div id="rSuiteW" hidden>${field("rADie3", "Ship's second die (Advanced Sensor Suites)", 0, 0, 20)}</div></div></div><div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b><span id="rRoA" class="rRoW" hidden></span><span id="rRoD" class="rRoW" hidden></span>
+      <div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div></div><p id="rBoxSay" class="rBoxSay" hidden></p><div id="rBoxes" class="rBoxes" hidden></div><div class="trkBtns k-foot">
       <button type="button" class="btn pri" data-r="done" id="rDone" hidden>Done</button><button type="button" class="btn pri" data-r="reroll" id="rRR" hidden>Re-roll</button>
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="lnk rModeL" data-r="mode" id="rModeL"></button>
       <button type="button" class="btn pri" data-r="again" id="rAgain" hidden>Roll again</button>
@@ -463,11 +463,16 @@ function rollInput(ev) {
   // the summary names what is rolled: "Reason + Science, target 15"
   const sa = $("#rAttr").value,
     sd = repOn() ? "Reputation" : $("#rDept").value;
-  $(".rTgtL").textContent = c && !isShip(c) && sa && sd ? cap(sa) + " + " + cap(sd) + ", target" : "Target";
-  // real dice: the summary says exactly what to roll (mockup E1)
-  if (s.manual && !roll.applied && !need)
-    $(".rTgtL").textContent =
-      "Roll " + s.n + (s.n === 1 ? " die" : " dice") + " for " + (c ? c.name : "the roller") + miss.names.map(n => ", 1 for " + n).join("") + ", target";
+  // the summary is a console readout (mockup J1): TARGET 15, then the attribute and department
+  $(".rTgtL").textContent = "Target";
+  const roOn = !!(c && !isShip(c) && sa && sd);
+  $("#rRoA").hidden = $("#rRoD").hidden = !roOn;
+  $("#rRoA").textContent = roOn ? cap(sa) : "";
+  $("#rRoD").textContent = roOn ? cap(sd) : "";
+  // real dice: the line over the boxes says exactly what to roll (mockup E1)
+  const say = s.manual && !roll.applied && !need;
+  $("#rBoxSay").hidden = !say;
+  $("#rBoxSay").textContent = say ? "Roll " + s.n + (s.n === 1 ? " die" : " dice") + " for " + (c ? c.name : "the roller") + miss.names.map(n => ", 1 for " + n).join("") + ", then type what they show." : "";
   // the panel is named for who rolls, unless the roll was opened for something with its own title (an attack, a guard)
   const ttl = $("#dlgTitle"),
     want = c ? c.name + " rolls" : "Roll a task";

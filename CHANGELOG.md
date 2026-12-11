@@ -3,6 +3,17 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-11 The LCARS look (owner's pick: mockups H4 and J1) (Claude Opus 5.5)
+- Choices are LCARS pills: the pick bright lilac, the rest the dimmer pill colour (new kit token "pill"), names in
+  capitals at the bottom right, details in normal case. A number a choice carries sits in a block at its left end
+  (attribute and department ratings now; options can carry data-num and data-unit).
+- A group with a short label is a row with the label as its cap on the left (k-row, k-cap); a long label is a bar
+  above. On the phone the cap sits above the row, and the ratings sit small at the top left.
+- The roll's summary is a console readout: TARGET 15, then the attribute and department; on real dice a line over
+  the boxes says what to roll.
+- Task panels are LCARS pink (kit token part-task), so a cap is never mistaken for a picked choice.
+- DESIGN.md rule 13 rewritten for the pills. Tests: two checks read text case-insensitively (capitals on screen).
+
 ## 2026-12-11 Redesign step 4: the roll in the action panel (Claude Opus 5.5)
 - GM dialogs dock as the action panel beside "In this scene". Lists of six choices or fewer are tiles; on/off choices
   are tiles that stay pressed. The roll and the attack use their own button bar as the panel's foot, with Close in it.

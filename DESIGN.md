@@ -31,7 +31,9 @@ step 3 puts the kit into the code.
     the kit doesn't have gets a new part in the kit first, then gets built.
 12. **No dropdown for six choices or fewer.** Use tiles (ChoiceTiles). More than six: a search field with a short list.
     [check to add: no visible `select` with 6 or fewer options]
-13. **Only the pick is filled.** In a group of choices the selected tile is the one solid shape; the rest are outlines.
+13. **The pick is the bright pill.** Every choice is an LCARS pill (owner's pick, 2026-12-11, mockups H4 and J1): the
+    picked one is lilac, the rest the dimmer pill colour, with black text (5.1:1 or better). Names in capitals at the
+    bottom right; the detail line stays in normal case. Numbers a choice carries sit in a block at its left end.
 14. **One panel at a time.** Actions open in the docked action panel over the middle of the board. Nothing stacks on
     it, and the rail, the top row and "In this scene" stay in view. [check to add: at most one action panel open, and
     the top row and "In this scene" visible while it is]

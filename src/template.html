@@ -721,24 +721,46 @@ select.k-tiled{position:absolute!important;width:1px!important;height:1px!import
 #dlgBody .k-choice{margin:0 0 var(--k-space-2)}
 #dlgBody .k-tile[disabled]{opacity:.45;cursor:default}
 /* the roll's attribute and department tiles in the kit's look: outlined, only the pick filled */
-body:not(.player) #dlg.docked .pickB{min-height:var(--k-size-tile);border:1px solid var(--k-line);background:transparent;border-radius:var(--k-radius-tile);color:var(--k-ink)}
-body:not(.player) #dlg.docked .pickB[aria-pressed=true]{background:var(--k-pick);border-color:var(--k-pick);color:var(--k-on-color)}
+/* the attribute and department pickers as LCARS pills: the rating in a number block, the name bottom-right (rule 13) */
+#dlgBody .pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#dlgBody .pickB{position:relative;min-height:var(--k-size-tile);border:0;border-radius:4px 26px 26px 4px;background:var(--k-pill);color:var(--k-on-color);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 20px 8px 60px;font:600 18px/1 var(--k-font-display);letter-spacing:.05em;text-transform:uppercase;text-align:right}
+#dlgBody .pickB b{position:absolute;left:0;top:0;bottom:0;width:50px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;border-right:3px solid var(--k-on-color);font:600 26px/1 var(--k-font-display)}
+#dlgBody .pickB b:empty{display:none}
+#dlgBody .pickB:has(b:empty){padding-left:12px}
+#dlgBody .pickB[aria-pressed=true]{background:var(--k-pick);color:var(--k-on-color)}
+#dlgBody .pickB:hover{filter:brightness(1.12)}
+#dlgBody .pickRow{margin:0 0 6px}
+#dlgBody .k-row{margin:6px 0}
+#dlgBody .k-row > .k-cap{display:flex;align-items:flex-end;justify-content:flex-end;min-height:var(--k-size-tile);margin:0;padding:0 12px 9px;border-radius:22px 0 0 22px;background:var(--k-part,var(--k-frame));color:var(--k-on-color);font:600 15px/1.1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;text-align:right}
+#dlgBody .pickPair{display:block}
+#dlgBody label.k-group-label{color:var(--k-part,var(--k-frame));font:600 15px/1.2 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase}
+#dlgBody .k-row-col{min-width:0}
+.player #dlgBody .k-row{display:block}
+.player #dlgBody .k-row .k-cap{min-height:0;border-radius:14px 0 0 14px;padding:5px 12px;justify-content:flex-start;margin:0 0 6px;width:max-content;max-width:100%}
+/* the phone: too narrow for a number block, so the rating sits small at the top left and the name keeps the width */
+.player #dlgBody .pickB{padding:0 14px 7px 8px;font-size:14px;letter-spacing:.03em}
+.player #dlgBody .pickB:has(b:empty){padding-left:8px}
+.player #dlgBody .pickB b{bottom:auto;width:auto;padding:5px 0 0 9px;border-right:0;font-size:20px;justify-content:flex-start}
 body:not(.player) #dlg.docked .pick{gap:var(--k-space-2)}
 body:not(.player) #dlg.docked .rLess{margin:var(--k-space-4) 0 var(--k-space-2)}
 /* an on/off choice is a tile that stays pressed (parts kit ChoiceTiles); the box stays, so it's clear what a tap does */
-body:not(.player) #dlg.docked #dlgBody label.chk{border:1px solid var(--k-line);border-radius:var(--k-radius-tile);padding:6px var(--k-space-3);margin:var(--k-space-2) 0;min-height:var(--k-size-tile);accent-color:var(--k-on-color)}
+body:not(.player) #dlg.docked #dlgBody label.chk{border:0;background:var(--k-pill);color:var(--k-on-color);border-radius:4px 26px 26px 4px;padding:6px var(--k-space-3);margin:var(--k-space-2) 0;min-height:var(--k-size-tile);accent-color:var(--k-on-color)}
 body:not(.player) #dlg.docked #dlgBody label.chk{display:block;position:relative;padding:13px var(--k-space-3) 13px 48px;line-height:22px}
 body:not(.player) #dlg.docked #dlgBody label.chk>input{position:absolute;left:14px;top:13px;margin:0}
 body:not(.player) #dlg.docked #dlgBody label.chk .hint{display:inline}
 body:not(.player) #dlg.docked #dlgBody label.chk:has(input:checked){background:var(--k-pick);border-color:var(--k-pick);color:var(--k-on-color)}
 body:not(.player) #dlg.docked #dlgBody label.chk:has(input:checked) *{color:var(--k-on-color)}
+body:not(.player) #dlg.docked #dlgBody label.chk *{color:var(--k-on-color)}
 body:not(.player) #dlg.docked #dlgBody label.chk:has(input:disabled){opacity:.45}
 /* the roll (mockup D1): focus and assists on the left, Difficulty and Buy dice on the right; a plain summary over the foot */
 body:not(.player) #dlg.docked .rMain{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--k-space-4);align-items:start}
 body:not(.player) #dlg.docked .rR{display:flex;flex-direction:column;gap:var(--k-space-2)}
-body:not(.player) #dlg.docked .rTgtRow{align-items:baseline;gap:6px;margin:var(--k-space-2) 0 0;flex-wrap:wrap}
-body:not(.player) #dlg.docked .rTgtL{padding:0;border-radius:0;background:none;color:var(--k-number);font:500 22px/26px var(--k-font-display);letter-spacing:0;text-transform:none}
-body:not(.player) #dlg.docked #rTgt{min-width:0;padding:0;background:none;color:var(--k-number);font:500 22px/26px var(--k-font-display)}
+/* the roll's summary as a console readout (mockup J1): TARGET 15 REASON SCIENCE, then the plain line */
+body:not(.player) #dlg.docked .rTgtRow{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px;margin:var(--k-space-2) 0 0}
+body:not(.player) #dlg.docked .rTgtL{display:flex;align-items:flex-end;min-height:40px;padding:0 12px 7px 16px;border-radius:20px 0 0 20px;background:var(--k-number);color:var(--k-on-color);font:600 15px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase}
+body:not(.player) #dlg.docked #rTgt{display:flex;align-items:center;min-width:0;padding:0 8px;background:none;color:var(--k-number);font:600 32px/40px var(--k-font-display)}
+body:not(.player) #dlg.docked .rRoW{display:flex;align-items:flex-end;padding:0 12px 7px;background:var(--k-pill);color:var(--k-on-color);font:600 15px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase}
+body:not(.player) #dlg.docked .rBoxSay{margin:var(--k-space-2) 0 0;color:var(--k-number);font:500 18px/22px var(--k-font-display);letter-spacing:.02em}
 body:not(.player) #dlg.docked .rReadBox{flex:1 1 260px;padding:0 0 0 6px;background:none}
 body:not(.player) #dlg.docked .rRead{color:var(--k-ink-muted);font:400 15px/20px var(--k-font-body);letter-spacing:0}
 body:not(.player) #dlg.docked [hidden]{display:none!important}

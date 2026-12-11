@@ -149,7 +149,7 @@ function tileSelects(root) {
       }
       continue;
     }
-    const sig = opts.map(o => o.value + "|" + o.text + "|" + o.disabled).join("~") + "#" + s.disabled;
+    const sig = opts.map(o => o.value + "|" + o.text + "|" + o.disabled + "|" + (o.dataset.num || "")).join("~") + "#" + s.disabled;
     if (!box || box.dataset.sig !== sig) {
       if (!box) {
         box = document.createElement("div");
@@ -164,6 +164,19 @@ function tileSelects(root) {
         s.after(box);
         s.classList.add("k-tiled");
         s.tabIndex = -1;
+        // LCARS rows (DESIGN.md rule 13): a short label becomes the row's cap on the left; a long one a label bar above
+        if (lab && lab.nextElementSibling === s && !lab.closest(".k-row")) {
+          if (lab.textContent.trim().length <= 16) {
+            const row = document.createElement("div"),
+              col = document.createElement("div");
+            row.className = "k-row";
+            col.className = "k-row-col";
+            lab.before(row);
+            lab.classList.add("k-cap");
+            row.append(lab, col);
+            col.append(s, box);
+          } else lab.classList.add("k-group-label");
+        }
       }
       box.dataset.sig = sig;
       const shown = opts.filter(o => !o.disabled);
@@ -171,7 +184,9 @@ function tileSelects(root) {
       box.innerHTML = shown
         .map(o => {
           const [n, d] = tileName(o.text);
-          return html`<button type="button" class="k-tile" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}><b>${n}</b>${d ? html`<small>${d}</small>` : ""}</button>`;
+          // a number the choice carries (data-num, with data-unit naming it) sits in a block at the pill's left end
+          const num = o.dataset.num != null && o.dataset.num !== "" ? html`<span class="k-num">${o.dataset.num}<i>${o.dataset.unit || ""}</i></span>` : "";
+          return html`<button type="button" class="k-tile${num ? " k-has-num" : ""}" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}>${raw(num)}<b>${n}</b>${d ? html`<small>${d}</small>` : ""}</button>`;
         })
         .join("");
     }
@@ -206,10 +221,10 @@ function watchTiles(root) {
   again();
 }
 function pickGrid(id, keys, label) {
-  return html`<div class="pickL" id="${id}L">${label}</div><input type="hidden" id="${id}" value="">
+  return html`<div class="k-row pickRow"><div class="pickL k-cap" id="${id}L">${label}</div><div class="k-row-col"><input type="hidden" id="${id}" value="">
     <div class="pick" role="group" aria-labelledby="${id}L" data-pickfor="${id}">${keys.map(
-      k => html`<button type="button" class="pickB" data-pk="${k}" aria-pressed="false"><span>${cap(k)}</span><b></b></button>`
-    )}</div>`;
+      k => html`<button type="button" class="pickB" data-pk="${k}" aria-pressed="false"><b></b><span>${cap(k)}</span></button>`
+    )}</div></div></div>`;
 }
 function pickSync(id, ratings) {
   const v = $("#" + id) ? $("#" + id).value : "";
