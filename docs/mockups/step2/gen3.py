@@ -71,21 +71,22 @@ def stepper(name, val):
 
 ATTR = [("Control", 10), ("Daring", 9), ("Fitness", 9), ("Insight", 9), ("Presence", 8), ("Reason", 11)]
 DEPT = [("Command", 1), ("Conn", 2), ("Engineering", 2), ("Medicine", 2), ("Science", 4), ("Security", 3)]
-SUM = '<p style="margin:0"><b style="font:500 22px/26px var(--font-display);color:var(--number)">Reason + Science, target 15</b><br><span style="color:var(--ink-muted)">2 dice, Difficulty 2. A 20 is a complication.</span></p>'
+SUM = '<p style="margin:0"><b style="font:500 22px/26px var(--font-display);color:var(--number)">Reason + Science, target 15</b> <span style="color:var(--ink-muted)">&#160; 2 dice, Difficulty 2</span></p>'
 
 def compact(label, items, pick):
     return group(label, [tile(n, str(x), n == pick, "min-height:48px;padding:4px 12px") for n, x in items], 6)
 
-CHOOSE = (compact("Attribute", ATTR, "Reason") + compact("Department", DEPT, "Science")
+def sm(tiles): return [x.replace('class="k-tile"', 'class="k-tile k-small"') for x in tiles]
+CHOOSE = (compact("Attribute", ATTR, "Reason").replace('class="k-tile"', 'class="k-tile k-small"') + compact("Department", DEPT, "Science").replace('class="k-tile"', 'class="k-tile k-small"')
           + '<div style="display:flex;gap:24px;align-items:flex-end">'
-          + '<div style="flex:1">' + group("Focus", [tile("No focus", "", True), tile("Hand Phasers"), tile("Hand-to-Hand Combat")], 3) + '</div>'
-          + stepper("Difficulty", 2) + '</div>'
-          + '<div style="display:flex;align-items:center;gap:16px">' + SUM + '<button type="button" class="k-link" style="margin-left:auto">More: assists, buy dice, traits, Determination</button></div>')
+          + '<div style="flex:1">' + group("Focus", sm([tile("No focus", "", True), tile("Hand Phasers"), tile("Hand-to-Hand Combat")]), 3) + '</div>'
+          + '<div style="width:220px;display:flex;justify-content:flex-end">' + stepper("Difficulty", 2) + '</div></div>'
+          + '<div style="display:flex;gap:24px;align-items:flex-end">'
+          + '<div style="flex:1">' + group("Who assists", sm([tile("Nobody", "", True), tile("Okafor"), tile("Sorel"), tile("USS Venture", "the ship")]), 4) + '</div>'
+          + '<div style="width:220px;display:flex;justify-content:flex-end">' + stepper("Buy dice", 0) + '</div></div>'
+          + '<div style="display:flex;align-items:center;gap:16px">' + SUM + '<button type="button" class="k-btn k-btn-quiet" style="margin-left:auto">More: traits, Determination</button></div>')
 
-MORE = ('<div style="display:flex;gap:24px;align-items:flex-end">' + stepper("Dice bought", 1)
-        + '<p style="margin:0 0 10px;color:var(--ink-muted)">3 dice. The extra die costs 1 Momentum (pool 2 to 1).</p></div>'
-        + group("Who assists", [tile("Nobody"), tile("Okafor", "Fitness + Security", True), tile("Sorel"), tile("USS Venture", "the ship")], 4)
-        + group("Darkness, a scene trait", [tile("No effect", "", True), tile("Makes it harder", "+1 Difficulty"), tile("Makes it easier", "−1 Difficulty")], 3)
+MORE = (group("Darkness, a scene trait", [tile("No effect", "", True), tile("Makes it harder", "+1 Difficulty"), tile("Makes it easier", "−1 Difficulty")], 3)
         + group("Also", [tile("Spend 1 Determination", "One die counts as a 1"), tile("A second major action", "2 Momentum, +1 Difficulty")], 2))
 
 def die(n, kind=""):
@@ -103,8 +104,8 @@ RESULT = ('<div><p class="k-group-label">T\'Lir rolled</p><div class="k-dice">' 
 )
 
 D = {
- "D1-roll-choose.dc.html": ("D1 Roll: choose", panel("T'Lir rolls", 1, CHOOSE, foot(["Cancel"], "Roll"))),
- "D2-roll-more.dc.html": ("D2 Roll: choose, More open", panel("T'Lir rolls", 1, '<div style="display:flex;align-items:center;gap:16px">' + SUM.replace("2 dice", "3 dice") + '<button type="button" class="k-link" style="margin-left:auto">Fewer options</button></div>' + MORE.replace("k-tile", "k-tile k-small"), foot(["Cancel"], "Roll"), gap=10)),
+ "D1-roll-choose.dc.html": ("D1 Roll: choose", panel("T'Lir rolls", 1, CHOOSE, foot(["Cancel"], "Roll"), gap=8)),
+ "D2-roll-more.dc.html": ("D2 Roll: choose, More open", panel("T'Lir rolls", 1, '<div style="display:flex;align-items:center;gap:16px">' + SUM + '<button type="button" class="k-btn k-btn-quiet" style="margin-left:auto">Fewer options</button></div>' + MORE.replace("k-tile", "k-tile k-small"), foot(["Cancel"], "Roll"), gap=12)),
  "D3-roll-where.dc.html": ("D3 Roll: where the dice are", panel("T'Lir rolls", 2, WHERE, foot(["Back"], "Count the dice"))),
  "D4-roll-result.dc.html": ("D4 Roll: result", panel("T'Lir rolls", 3, RESULT, foot(["Roll again"], "Done: save 1 Momentum"))),
 }
