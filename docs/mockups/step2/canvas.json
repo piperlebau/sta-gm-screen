@@ -57,6 +57,34 @@
       "w": 390,
       "h": 844,
       "title": "C2 Rules on the phone: swipe one topic at a time"
+    },
+    "D1-roll-choose.dc.html": {
+      "x": 0,
+      "y": 3524,
+      "w": 1280,
+      "h": 670,
+      "title": "D1 Roll: choose"
+    },
+    "D2-roll-more.dc.html": {
+      "x": 1360,
+      "y": 3524,
+      "w": 1280,
+      "h": 670,
+      "title": "D2 Roll: choose, More open"
+    },
+    "D3-roll-where.dc.html": {
+      "x": 2720,
+      "y": 3524,
+      "w": 1280,
+      "h": 670,
+      "title": "D3 Roll: where the dice are"
+    },
+    "D4-roll-result.dc.html": {
+      "x": 4080,
+      "y": 3524,
+      "w": 1280,
+      "h": 670,
+      "title": "D4 Roll: result"
     }
   },
   "createdOnFiles": {
@@ -97,7 +125,14 @@
       "w": 420,
       "size": "m",
       "fill": "purple",
-      "text": "Three signs there's more to the side:\n1. The row of topic names. Tap one to jump to it; the ones on screen are filled.\n2. The next column peeks in at the edge.\n3. The bar under the columns says where you are: Topics 1 and 2 of 11."
+      "text": "Two signs there's more to the side:\n1. The next column peeks in at the edge.\n2. The bar under the columns says where you are: Topics 1 and 2 of 11.\nThe column headers do the finding. The row of topic buttons was cut as clutter (owner, 12-11)."
+    },
+    "rowD": {
+      "kind": "title1",
+      "maxW": 5400,
+      "text": "D: a task roll in the docked panel, built from the parts kit. Help off.",
+      "x": 0,
+      "y": 3224
     }
   },
   "order": [
@@ -108,7 +143,11 @@
     "B2-roll.dc.html",
     "B3-result.dc.html",
     "C1-rules-columns.dc.html",
-    "C2-rules-phone.dc.html"
+    "C2-rules-phone.dc.html",
+    "D1-roll-choose.dc.html",
+    "D2-roll-more.dc.html",
+    "D3-roll-where.dc.html",
+    "D4-roll-result.dc.html"
   ],
   "pages": [],
   "title": "STA GM screen: LCARS pop-ups (option a)"
