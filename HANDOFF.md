@@ -187,8 +187,12 @@ How to keep agents cheap and safe:
      See CHANGELOG "Redesign", docs/design-critique.md and docs/gm-actions-ranked.md.
      - Steps 1 and 2 are done. She chose a docked action panel; the canvas is
        https://claude.ai/artifact/ALugPeNZQHyjsAWqi94EaC.
-     - Next is step 3, the parts kit: a Design System artifact, DESIGN.md rules, and design_test enforcement. Then step 4
-       (the core loop), then step 5 (move the rest over).
+     - Step 3 is done. The parts kit is https://claude.ai/artifact/EXSjhj4BrdkApWsDwo6qBD, with its source in design/kit/.
+       It has 14 parts, among them ColumnStrip for the Rules view. build.py puts it in every page with a k- prefix. The
+       typefaces are built in, and DESIGN.md rules 11 to 16 apply. design_test lists rule 12's dropdowns as KIT TO DO.
+     - Next is step 4, the core loop, built from the kit: mockup, then her OK, then build. It covers the action panel,
+       the column strip in the Rules view, tiles for the short dropdowns, and the old colours moved to the kit tokens.
+       Then step 5: move the rest over.
      - After that, the big build: the book read's content, the sheet's F/G decisions, the cloak feature (answers 7 to
        9), bridge stations (answer 5), optional rules as switches, the gear list.
      - The bug-fix batch is DONE and published.
