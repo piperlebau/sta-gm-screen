@@ -7,7 +7,7 @@ rule, what the app does with it. Your range and output file are in your prompt.
 - **The book:** one text file per PDF page in /tmp/sta. PDF page = book page + 4, zero-padded to 3 digits: book p. 290 is
   /tmp/sta/p294.txt. The text comes from a two-column layout, so columns can interleave: read carefully.
 - **The app:** /home/claude/gm-screen. Don't build or run it, and don't use the network. Find things by searching:
-  - HANDOFF.md: the file table says what each src file does; "Rulings and approximations" lists known choices.
+  - HANDOFF.md: the file table says what each src file does; "Rulings to keep" lists known choices.
   - CHANGELOG.md: the feature history, newest first. Search for a rule's name or page. Later entries often close gaps an
     older entry listed as "Not covered", so always check the newest mention before calling something missing.
   - src/*.js: the code. src/rules.js (dice, ships, rules maths), src/talentfx.js (talents in the roll dialog),

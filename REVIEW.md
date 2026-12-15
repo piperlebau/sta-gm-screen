@@ -30,4 +30,4 @@ For every CHANGELOG entry, exercise the feature in a browser (Playwright, viewpo
 Short list: what is fine, what was fixed (with the reason), what still cannot be verified. Then rebuild, re-run the checks, republish the artifact (slug in HANDOFF.md), and re-zip the local package.
 
 ## Known open items at the baseline
-See "Verified vs not" in HANDOFF.md. Ask the owner first whether she has run it on her Z13 and what happened: that report outranks everything here.
+See "What is verified" in HANDOFF.md. Ask the owner first whether she has run it on her Z13 and what happened: that report outranks everything here.
