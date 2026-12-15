@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-14 The Gorgon's Gaze NPCs (Claude Opus 5.5)
+- Library: Typical Voiced (Minor, with Unarmed Strike, Knife and Bow) and Dr. Liu Yen-Chang (Notable, Personal
+  Threat 3), group "Gamma Scorpii V (The Gorgon's Gaze)", Core p. 339. Numbers, plus talents in own words.
+- Estimate 15 min / actual about 12 min.
+
 ## 2026-12-11 The frame extras: Red Alert, ranks, the PADD, stardate (mockups J1 to J3) (Claude Opus 5.5)
 - Red Alert: with the party ship at Red Alert the GM screen's frame bars go red with a RED ALERT segment (Yellow
   Alert: gold). The rail's title is the party ship's name. "Battle stations" in the scene list sets Red Alert (shields
