@@ -143,18 +143,8 @@ Folded in from the review doc "STA 2e GM Screen: my understanding, for review". 
 - **Don't break the table.** Full tests before shipping. Players never see GM data. Ship when it's ready: no deadlines around the game (the owner loosened the old Friday cut-off on 2026-12-02); just say plainly when a change is big. Rank work by importance, not by the game's date.
 - **Short and clear,** in the app and in chat (ADHD-friendly).
 
-### Estimates vs actual (owner, 12-11: "pretty unreliable")
-Estimate from what takes the time: full test runs (about 7 min each) and screenshot-and-fix rounds (about 3 min
-each), not "developer hours". Log each job here, estimate then actual, so the numbers calibrate.
-| Job | Estimate | Actual |
-|---|---|---|
-| Roll redesign, GM (12-10) | 3 to 4 h | about 40 min |
-| Phone roll (12-10) | 1.5 to 2 h | about 30 min |
-| Determination re-roll fix | 20 min | about 10 min |
-| Perfect Opportunity fix | 15 min | about 30 min |
-| LCARS look in the kit and app (12-11) | 45 min | 16 min |
-| Attack and hit, LCARS and Trek words (12-11) | 1 to 1.5 h | 34 min |
-| Frame extras: Red Alert, ranks, PADD, stardate (12-11) | 45 min | about 30 min, plus 20 min table run and fixes |
+### Time estimates (owner, 12-14)
+Don't give time estimates or estimate-vs-actual reports, before or after a job, and don't log them.
 
 ### The design review (2026-12-10, three seats from 12-11)
 On anything with a screen, run the review in DESIGN.md ("Design review: three seats": the designer, the GM at the
