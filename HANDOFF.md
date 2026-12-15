@@ -143,9 +143,6 @@ Folded in from the review doc "STA 2e GM Screen: my understanding, for review". 
 - **Don't break the table.** Full tests before shipping. Players never see GM data. Ship when it's ready: no deadlines around the game (the owner loosened the old Friday cut-off on 2026-12-02); just say plainly when a change is big. Rank work by importance, not by the game's date.
 - **Short and clear,** in the app and in chat (ADHD-friendly).
 
-### Time estimates (owner, 12-14)
-Don't give time estimates or estimate-vs-actual reports, before or after a job, and don't log them.
-
 ### The design review (2026-12-10, three seats from 12-11)
 On anything with a screen, run the review in DESIGN.md ("Design review: three seats": the designer, the GM at the
 table, a player; plus the book check, table questions to Piper, and a table run after building) before showing a
