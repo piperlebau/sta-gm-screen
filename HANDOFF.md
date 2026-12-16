@@ -10,7 +10,6 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
 - If context is missing, ask her. Do not guess.
 - Push back when you think she is wrong.
 - If she is short with you, keep working normally. Do not apologise too much.
-- Do not give time estimates. Do not report estimate against actual.
 - Do not repeat her email addresses. Do not help share the Claude account login.
 - Memory Alpha: she gives permission to read any page that is not an ad.
 - The official character sheet artwork comes only from the player's own PDF.
