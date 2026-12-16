@@ -149,7 +149,7 @@ Subagents (your judgment):
   hosted page.
 
 ## 9. Open work
-1. **Ask her what her first session (2026-12-13) turned up.** Fix that first.
+1. **Her first session is not played yet** (2026-12-13 was skipped). After it, ask her what it turned up. Fix that first.
 2. **The redesign** (CHANGELOG "Redesign", docs/design-critique.md, docs/gm-actions-ranked.md). New features wait
    until step 4 is done.
    - Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171. Rows G, H and J are not on it yet.
