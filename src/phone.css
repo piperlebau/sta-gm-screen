@@ -8,6 +8,14 @@ body.player #mid{display:block;height:auto!important;margin:0}
 body.player #content{overflow:visible}
 body.player #cols,body.player #cols.npcs{display:block;height:auto;overflow:visible}
 body.player #cols .panel{max-height:none;margin:0 0 12px}
+/* the column strip on the phone (mockup K2): one topic at a time, the next one peeking in; swipe between them. Its body
+   scrolls inside, as tall as the screen allows (stripFit sets --colsH); the position bar sits above it */
+body.player #content{display:flex;flex-direction:column}
+body.player #colPos{margin:0 0 6px}
+body.player #cols{order:1}
+body.player #cols:not(.list):not(.npcs){display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;height:var(--colsH,auto);scrollbar-width:none}
+body.player #cols:not(.list):not(.npcs)>.panel{flex:0 0 calc(100% - 28px);max-height:100%;display:flex;flex-direction:column;margin:0;scroll-snap-align:start}
+body.player #cols:not(.list):not(.npcs) .pbody{overflow-y:auto;overflow-x:hidden;flex:1 1 auto;min-height:0}
 body.player .pbody{overflow:visible}
 body.player #detail{inset:0;width:auto;border-radius:0;border-width:0;z-index:8}
 body.player #pdfPane{inset:0;border-radius:0;border-width:0;z-index:9}
@@ -52,6 +60,9 @@ body.player #rollBtn{padding:0 24px;border-radius:0 28px 28px 0;background:var(-
 body.player #rail{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;position:static;overflow:visible;margin:0 0 10px;padding:0;background:none}
 body.player #rail .nav{display:none}
 body.player:not(.rv) #rail .nav[data-s]:not([data-s=__book]):not([data-s=__roster]){display:flex;align-items:flex-end;justify-content:flex-end;flex:1 1 auto;height:44px;padding:0 12px 6px;border-radius:0;font-size:17px}
+/* the sections as LCARS pills, the pick in the bright lilac, as on the GM screen (mockup K2) */
+body.player:not(.rv) #rail .nav[data-s]{background:var(--k-pill);color:#000}
+body.player:not(.rv) #rail .nav[data-s][aria-current=page]{background:var(--k-pick);color:#000}
 
 /* thumb sizes (rule 7) and LCARS buttons */
 body.player .btn,body.player .sm,body.player .rnd{min-height:44px;min-width:44px}

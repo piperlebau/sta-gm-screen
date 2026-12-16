@@ -2191,6 +2191,36 @@ async def attack1211(b):
     check("no page errors (attack1211)", not errs, errs[:2])
 
 
+async def strip1215(b):
+    """2026-12-15 the Rules view's column strip (mockups K1 to K4): LCARS tabs, a peek of the next topic, the position
+    bar; press, slide and let go on a segment to jump; slide off to cancel; keyboard; the wheel over a heading."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate("setView('rules')"); await pg.click('[data-ds="starships"]'); await pg.wait_for_timeout(300)
+    n = await pg.evaluate("document.querySelectorAll('#cols > .panel').length")
+    check("a segment per topic, the words beside it", await pg.evaluate("document.querySelectorAll('#colPos [data-seg]').length") == n and not await pg.is_hidden("#colPos")
+          and (await pg.inner_text("#colPos .colPosT")).lower() == f"topics 1 and 2 of {n}", await pg.inner_text("#colPos .colPosT"))
+    peek = await pg.evaluate("(() => { const c = $('#cols').getBoundingClientRect(), p = $('#cols > .panel:nth-child(3)').getBoundingClientRect(); return c.right - p.left; })()")
+    check("the next topic peeks in at the edge", 30 < peek < 120, peek)
+    check("the section's part colour on the headings", "var(--k-part-ship)" in await pg.evaluate("$('#cols').style.getPropertyValue('--part')"))
+    seg = lambda i: pg.evaluate(f"(() => {{ const r = document.querySelectorAll('#colPos [data-seg]')[{i}].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }})()")
+    x, y = await seg(4)
+    await pg.mouse.move(x, y); await pg.wait_for_timeout(80)
+    check("pointing at a segment names its topic", "breaches and repairs" in (await pg.inner_text("#colPos .colTip")).lower() and await pg.evaluate("$('#cols').scrollLeft") == 0)
+    await pg.mouse.down(); await pg.mouse.move(x, y - 150, steps=3); await pg.mouse.up(); await pg.wait_for_timeout(700)
+    check("slide off the bar before letting go: nothing happens", await pg.evaluate("$('#cols').scrollLeft") == 0)
+    await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.up(); await pg.wait_for_timeout(900)
+    check("let go on a segment: the strip slides there", (await pg.inner_text("#colPos .colPosT")).lower().startswith("topics 5 and 6"), await pg.inner_text("#colPos .colPosT"))
+    await pg.focus("#colPos [data-seg='0']"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(900)
+    check("the keyboard: Enter on a segment jumps", await pg.evaluate("$('#cols').scrollLeft") == 0)
+    hx, hy = await pg.evaluate("(() => { const r = $('#cols > .panel > h2').getBoundingClientRect(); return [r.x + 40, r.y + 10]; })()")
+    await pg.mouse.move(hx, hy); await pg.mouse.wheel(0, 300); await pg.wait_for_timeout(400)
+    check("the mouse wheel over a heading scrolls sideways", await pg.evaluate("$('#cols').scrollLeft") > 100)
+    await pg.fill("#q", "stress"); await pg.wait_for_timeout(300)
+    check("no position bar on search results", await pg.is_hidden("#colPos"))
+    await pg.fill("#q", ""); await pg.evaluate("setView('scene')"); await pg.click('#rail .nav[data-s="npcs"]'); await pg.wait_for_timeout(300)
+    check("no position bar in the NPC library", await pg.is_hidden("#colPos"))
+    check("no page errors (strip1215)", not errs, errs[:2])
+
 async def frame1211(b):
     """2026-12-11 the frame extras: Red Alert colours the frame, the ship's name in the rail, Battle stations and Stand
     down, ranks, sensor words, the GM's stardate, uniform colours by era."""
@@ -2229,7 +2259,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

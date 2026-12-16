@@ -155,10 +155,10 @@ Subagents (your judgment):
    - Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to J).
    - Parts kit artifact: slug 6d86f9e8-7e12-43bb-bf5e-a3979d0ddb78 (its project/ is design/kit/). Send changed files,
      then design-system.json last, with lastChange updated.
-   - Step 4 done: docked panel, tiles, the roll (GM and phone), the LCARS look, attack and hit, the frame extras.
-   - Step 4 left: the ColumnStrip in the Rules view, the old colours moved to kit tokens, the board.
+   - Step 4 done: docked panel, tiles, the roll (GM and phone), the LCARS look, attack and hit, the frame extras,
+     the Rules view's column strip (K1 to K4).
+   - Step 4 left: the old colours moved to kit tokens, the board. Then ask her about the fresh-agent review.
    - Then step 5: move the rest over (including the phone's dialog frame and attack screens).
-   - Ask her before the fresh-agent review of steps 1 to 3.
 3. **After the redesign:** the book read's content, the sheet's F and G decisions, the cloak feature, bridge stations,
    optional rules as switches, the gear list. Also: "next NPC attacks", a mission report, ship status bars, re-rolling
    typed real dice on the GM screen.

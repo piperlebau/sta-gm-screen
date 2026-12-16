@@ -3,6 +3,23 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-15 The Rules view's column strip in the LCARS look (mockups K1 to K4) (Claude Opus 5.5)
+- GM screen: the section tabs are LCARS pills, the pick in the bright lilac. Topic headings are FrameBars in the
+  section's part colour (Tasks pink, Conflict red, Starships blue, the rest lilac); rows sit on the ground.
+- Columns: a whole number of them plus a peek of the next (one at under 700 px of room, two to 1219, then three).
+- The position bar under the columns: one segment per topic, the topics in view lit, "Topics 1 and 2 of 11" beside
+  it. Shown only when the topics don't all fit; not on search results, the NPC library, or the stacked narrow layout.
+- Jumping (the owner's idea, 12-15): press a segment and its topic's name shows; slide along the bar and the name
+  follows; let go on a segment and the strip slides there; slide off the bar first and nothing happens. A mouse
+  pointer shows the name too; the segments are buttons for the keyboard; the tap area is 44 px tall. A mouse wheel over
+  a heading or the bar scrolls sideways (a plain wheel couldn't before).
+- Phone and player reference: one topic at a time, the next peeking in, swiping between them; the topic's body
+  scrolls inside, as tall as the screen allows. The position bar sits above the columns, with the same press and
+  slide. The section buttons use the same pills.
+- Kept from the phone as it was, not as in mockup K2: the section buttons wrap onto two rows (all seven fit, so none
+  hide) instead of scrolling; no PADD header on the Rules tab (it would take room from the rules).
+- Tests: gm_test part strip1215 (11 checks), phone_test part strip1215 (5 checks). Not tried on a real touchscreen.
+
 ## 2026-12-14 The Gorgon's Gaze NPCs (Claude Opus 5.5)
 - Library: Typical Voiced (Minor, with Unarmed Strike, Knife and Bow) and Dr. Liu Yen-Chang (Notable, Personal
   Threat 3), group "Gamma Scorpii V (The Gorgon's Gaze)", Core p. 339. Numbers, plus talents in own words.

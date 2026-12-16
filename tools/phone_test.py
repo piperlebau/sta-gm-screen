@@ -740,6 +740,24 @@ async def roll1210(b):
         check("no page errors (phone roll1210)", not errs, errs[:2])
 
 
+async def strip1215(b):
+    """2026-12-15 the Rules view on the phone (mockup K2): one topic at a time, the position bar above it; press, slide
+    and let go to jump."""
+    with Server(8863 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await pl.click('[data-ptab="rules"]'); await settle(400)
+        await pl.click('#rail .nav[data-s="starships"]'); await settle(400)
+        check("phone: one topic at a time, the bar says which", (await pl.inner_text("#colPos .colPosT")).lower().startswith("topic 1 of")
+              and await pl.evaluate("$('#cols').getBoundingClientRect().bottom <= innerHeight"), await pl.inner_text("#colPos .colPosT"))
+        x, y = await pl.evaluate("(() => { const r = document.querySelectorAll('#colPos [data-seg]')[4].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()")
+        ev = lambda kind, yy: pl.dispatch_event('#colPos .colSeg', kind, {"pointerId": 7, "pointerType": "touch", "clientX": x, "clientY": yy, "button": 0, "isPrimary": True, "bubbles": True})
+        await ev("pointerdown", y); await pl.wait_for_timeout(60)
+        check("phone: a press shows the topic's name", "breaches and repairs" in (await pl.inner_text("#colPos .colTip")).lower())
+        await ev("pointerup", y); await pl.wait_for_timeout(900)
+        check("phone: let go and the strip slides there", (await pl.inner_text("#colPos .colPosT")).lower().startswith("topic 5 of"), await pl.inner_text("#colPos .colPosT"))
+        check("phone: the picked section is the bright pill", await pl.evaluate("getComputedStyle(document.querySelector('#rail .nav[data-s=starships]')).backgroundColor") == "rgb(185, 165, 232)")
+        check("no page errors (phone strip1215)", not errs, errs[:2])
+
 async def frame1211(b):
     """2026-12-11 the phone as a PADD: rank, ship and stardate in the header, the department's uniform colour, Red Alert
     on the frame, the hit as an incoming hail with the GM screen's words."""
@@ -764,7 +782,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

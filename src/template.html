@@ -541,9 +541,31 @@ body:not(.player) #sessClock{background:#5E6E99}
 /* Prep's rules strip shows whole panels: two or three share the width instead of a fixed 400 px that cut the last one
    mid-word (independent review) */
 body:not(.player) #cols:not(.npcs):not(.list){container-type:inline-size}
-@container (max-width:699px){body:not(.player) #cols .panel{flex-basis:100cqw}}
-@container (min-width:700px) and (max-width:1219px){body:not(.player) #cols .panel{flex-basis:calc((100cqw - 12px) / 2)}}
-@container (min-width:1220px){body:not(.player) #cols .panel{flex-basis:calc((100cqw - 24px) / 3)}}
+/* a whole number of columns plus a peek of the next one, the first sign there is more to the side (kit ColumnStrip) */
+@container (max-width:699px){body:not(.player) #cols .panel{flex-basis:calc(100cqw - 40px)}}
+@container (min-width:700px) and (max-width:1219px){body:not(.player) #cols .panel{flex-basis:calc((100cqw - 64px - 24px) / 2)}}
+@container (min-width:1220px){body:not(.player) #cols .panel{flex-basis:calc((100cqw - 64px - 36px) / 3)}}
+/* the column strip (kit ColumnStrip, mockups K1 to K4): FrameBar headings in the section's part colour, rows on the
+   ground, and the position bar, one segment per topic: press, slide and let go to jump; the name shows while pressed */
+#cols{position:relative}
+#cols:not(.list):not(.npcs)>.panel{background:none;border-radius:0}
+#cols:not(.list):not(.npcs)>.panel>h2.strip{background:none;color:var(--part,var(--k-frame));padding:0;gap:6px;min-height:26px;margin:0 0 6px;font:600 18px/26px var(--k-font-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+#cols:not(.list):not(.npcs)>.panel>h2.strip::before{content:"";flex:none;width:16px;height:26px;border-radius:13px 0 0 13px;background:var(--part,var(--k-frame))}
+#cols:not(.list):not(.npcs)>.panel>h2.strip::after{content:"";flex:1 1 0;min-width:12px;height:26px;background:var(--part,var(--k-frame))}
+.colPos{display:flex;align-items:center;gap:12px;flex:none;position:relative}
+.colPos[hidden]{display:none}
+.colSeg{display:flex;gap:3px;flex:1;min-width:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.colSeg button{flex:1 1 0;min-width:0;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;cursor:pointer}
+.colSeg i{display:block;width:100%;height:12px;background:var(--k-band)}
+.colSeg button:first-child i{border-radius:6px 0 0 6px}.colSeg button:last-child i{border-radius:0 6px 6px 0}
+.colSeg button.on i{background:var(--k-pick)}
+.colSeg button.hov i{background:var(--k-action)}
+.colSeg button:focus-visible{outline:2px solid var(--k-action);outline-offset:-8px}
+.colPosT{font:600 14px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--k-ink-muted);white-space:nowrap}
+.colTip{position:absolute;bottom:calc(100% - 6px);display:flex;gap:3px;white-space:nowrap;pointer-events:none;z-index:6}
+.colTip[hidden]{display:none}
+.colTip span{background:var(--k-action);color:#000;font:600 15px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:flex-end;padding:0 12px 6px;min-height:30px}
+.colTip span:first-child{border-radius:15px 0 0 15px;padding-left:14px}.colTip span:last-child{border-radius:0 15px 15px 0;padding-right:16px}
 /* Incoming: the kind is a word above the title, not a coloured block down the side */
 body:not(.player) .inItem{display:block;border-radius:0 16px 16px 0;background:#141414}
 body:not(.player) .inType{display:block;padding:8px 12px 0;background:none!important;color:var(--sky);text-align:left;font:600 13px/1.2 var(--head);letter-spacing:.08em}
@@ -623,9 +645,10 @@ body:not(.player) #pinBlock[hidden],body:not(.player) #rollsBlock[hidden],body:n
 .sheetMore{margin:0;font-size:13px;color:var(--dim)}.sheetMore button{background:none;border:0;padding:0;color:var(--sky);text-decoration:underline;font:inherit;cursor:pointer}
 body:not(.player) #drawerHead{display:flex;flex-wrap:wrap;gap:4px;flex:none}
 body:not(.player) #drawerHead:empty{display:none}
-body:not(.player) #drawerHead .btn{border-radius:4px;background:#1D2740;color:var(--ink);text-transform:uppercase;letter-spacing:.05em;font-size:15px}
-body:not(.player) #drawerHead .btn:first-child{border-radius:22px 4px 4px 22px}body:not(.player) #drawerHead .btn:last-child{border-radius:4px 22px 22px 4px}
-body:not(.player) #drawerHead .btn[aria-pressed=true]{background:var(--apricot);color:#000}
+/* the Rules view's section tabs: LCARS pills, the pick in the bright lilac (mockup K1, 12-15) */
+body:not(.player) #drawerHead .btn{min-height:40px;border:0;border-radius:0 20px 20px 0;background:var(--k-pill);color:#000;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 16px 6px 12px;font:600 16px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase}
+body:not(.player) #drawerHead .btn:first-child{border-radius:20px}
+body:not(.player) #drawerHead .btn[aria-pressed=true]{background:var(--k-pick);color:#000}
 /* frame bars: a cap, the name, the bar; colour by role */
 .fbar{display:flex;align-items:center;gap:6px;margin:0;min-height:24px;font:600 16px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;color:#8E9AC0}
 .fbar::before{content:"";flex:none;width:16px;height:24px;border-radius:12px 0 0 12px;background:currentColor}
@@ -894,7 +917,7 @@ body:not(.player) #dlg.docked .rtRow label{margin:var(--k-space-3) 0 var(--k-spa
 </div>
 </div>
 <div id="mid">
-<div id="content" tabindex="-1"><div id="drawerHead" role="group" aria-label="Rules sections"></div><div id="cols"></div></div>
+<div id="content" tabindex="-1"><div id="drawerHead" role="group" aria-label="Rules sections"></div><div id="cols"></div><div id="colPos" class="colPos" hidden><div class="colSeg" role="group" aria-label="Jump to a topic"></div><span class="colPosT"></span><div class="colTip" hidden></div></div></div>
 <!--SIDE--><div id="side" aria-labelledby="sideHead">
 <h2 class="fbar" id="sideHead"><span>In this scene</span><span class="fbarTag" id="roundN"></span></h2>
 <div id="roundRow"><button class="btn" id="nextRound">Next round</button><button class="btn" id="addChar">Add a character</button><button class="btn alertBtn" id="alertBtn" hidden></button></div>
@@ -1035,6 +1058,98 @@ function render(){
   document.querySelectorAll(".nav").forEach(b => b.setAttribute("aria-current", !tokens.length && b.dataset.s === section ? "page" : "false"));
   tokens.length ? renderSearch() : renderSection();
   $("#cols").scrollLeft = 0;
+  stripRender();
+}
+// ---- The column strip's position bar (kit ColumnStrip, mockups K1 to K4, the owner's OK 12-15). One segment per
+// topic; the topics in view are lit, with the words beside it. Press a segment and its topic's name shows (a mouse
+// pointer shows it too); slide along the bar and the name follows; let go on a segment and the strip slides there;
+// slide off the bar first and nothing happens. Keyboard: the segments are buttons. A mouse wheel over the headings or
+// the bar scrolls sideways. Shown only when the topics don't all fit side by side.
+const STRIP_PART = {tasks: "var(--k-part-task)", conflict: "var(--k-part-combat)", starships: "var(--k-part-ship)"};
+const stripPanels = () => [...$("#cols").querySelectorAll(":scope > .panel")];
+const stripOn = () => { const c = $("#cols"); return !c.classList.contains("list") && !c.classList.contains("npcs") && getComputedStyle(c).display === "flex" && stripPanels().length > 1; };
+let stripDrag = null;
+function stripRender(){
+  const c = $("#cols");
+  c.style.setProperty("--part", STRIP_PART[section] || "var(--k-frame)");
+  $("#colPos .colSeg").innerHTML = stripPanels().map((p, i) => html`<button type="button" data-seg="${String(i)}" aria-label="${"Topic " + (i + 1) + ": " + p.querySelector("h2").textContent}"><i></i></button>`).join("");
+  stripFit(); stripMark();
+}
+// the phone shows one topic at a time, as tall as the screen allows; its body scrolls inside
+function stripFit(){
+  const c = $("#cols");
+  if(!document.body.classList.contains("player")) return;
+  if(!stripOn() || !c.offsetParent){ c.style.removeProperty("--colsH"); return; }
+  const foot = $("#top") ? $("#top").getBoundingClientRect().height : 0;
+  c.style.setProperty("--colsH", Math.max(260, innerHeight - (c.getBoundingClientRect().top + scrollY) - foot - 18) + "px");
+}
+function stripMark(){
+  const bar = $("#colPos"), c = $("#cols"), ps = stripPanels();
+  if(!stripOn() || !c.offsetParent || c.scrollWidth <= c.clientWidth + 2){ bar.hidden = true; return; }
+  bar.hidden = false;
+  const cr = c.getBoundingClientRect(), seen = [];
+  ps.forEach((p, i) => { const r = p.getBoundingClientRect(), o = Math.min(r.right, cr.right) - Math.max(r.left, cr.left); if(o >= r.width * 0.6) seen.push(i); });
+  if(!seen.length) seen.push(0);
+  bar.querySelectorAll("[data-seg]").forEach((b, i) => b.classList.toggle("on", seen.includes(i)));
+  const a = seen[0] + 1, z = seen[seen.length - 1] + 1;
+  bar.querySelector(".colPosT").textContent = (a === z ? "Topic " + a : z === a + 1 ? "Topics " + a + " and " + z : "Topics " + a + " to " + z) + " of " + ps.length;
+}
+function stripTip(i){
+  const bar = $("#colPos"), tip = bar.querySelector(".colTip"), segs = [...bar.querySelectorAll("[data-seg]")];
+  segs.forEach((b, k) => b.classList.toggle("hov", k === i));
+  if(i == null || i < 0 || !segs[i]){ tip.hidden = true; return; }
+  const p = stripPanels()[i];
+  tip.innerHTML = html`<span>${String(i + 1)}</span><span>${p.querySelector("h2").textContent}</span>`;
+  tip.hidden = false;
+  const br = bar.getBoundingClientRect(), sr = segs[i].getBoundingClientRect(), w = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(br.width - w, sr.left + sr.width / 2 - br.left - w / 2)) + "px";
+}
+function stripJump(i){
+  const p = stripPanels()[i]; if(!p) return;
+  const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("#cols").scrollTo({left: p.offsetLeft - stripPanels()[0].offsetLeft, behavior: smooth ? "smooth" : "auto"});
+}
+function stripAt(x){
+  const s = $("#colPos .colSeg"), r = s.getBoundingClientRect(), n = s.children.length;
+  return Math.max(0, Math.min(n - 1, Math.floor((x - r.left) / r.width * n)));
+}
+{
+  const s = $("#colPos .colSeg"), c = $("#cols");
+  const off = e => { const r = s.getBoundingClientRect(); return Math.abs(e.clientY - (r.top + r.height / 2)) > 60; };
+  s.addEventListener("pointerdown", e => {
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    try { s.setPointerCapture(e.pointerId); } catch(err) {}
+    stripDrag = {id: e.pointerId, i: stripAt(e.clientX)};
+    stripTip(stripDrag.i);
+  });
+  s.addEventListener("pointermove", e => {
+    if(stripDrag && e.pointerId === stripDrag.id){ stripDrag.i = off(e) ? -1 : stripAt(e.clientX); stripTip(stripDrag.i); }
+    else if(!stripDrag && e.pointerType === "mouse") stripTip(stripAt(e.clientX));
+  });
+  s.addEventListener("pointerup", e => {
+    if(!stripDrag || e.pointerId !== stripDrag.id) return;
+    const i = stripDrag.i; stripDrag = null;
+    if(i >= 0) stripJump(i);
+    stripTip(e.pointerType === "mouse" && i >= 0 ? i : null);
+  });
+  s.addEventListener("pointercancel", () => { stripDrag = null; stripTip(null); });
+  s.addEventListener("pointerleave", () => { if(!stripDrag) stripTip(null); });
+  s.addEventListener("contextmenu", e => e.preventDefault());
+  // the keyboard: Enter or Space on a segment (a pointer's click is handled above)
+  s.addEventListener("click", e => { const b = e.target.closest("[data-seg]"); if(b && e.detail === 0) stripJump(+b.dataset.seg); });
+  s.addEventListener("focusin", e => { const b = e.target.closest("[data-seg]"); if(b && b.matches(":focus-visible")) stripTip(+b.dataset.seg); });
+  s.addEventListener("focusout", () => { if(!stripDrag) stripTip(null); });
+  let raf = 0;
+  c.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(stripMark); }, {passive: true});
+  // a mouse wheel over a heading or the bar scrolls sideways
+  $("#content").addEventListener("wheel", e => {
+    if(!stripOn() || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || !e.target.closest("#cols > .panel > h2, #colPos")) return;
+    e.preventDefault(); c.scrollLeft += e.deltaY;
+  }, {passive: false});
+  // shown, hidden or resized (the Rules view opening, the window changing): measure again
+  if(typeof ResizeObserver === "function") new ResizeObserver(() => { stripFit(); stripMark(); }).observe(c);
+  addEventListener("resize", () => { stripFit(); stripMark(); });
 }
 function openDetail(id){
   const e = byId[id]; if(!e) return;
