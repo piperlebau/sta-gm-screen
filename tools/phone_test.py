@@ -802,6 +802,8 @@ async def turns1216(b):
         await gm.evaluate("focusOn('kh')"); await settle(500)
         check("phone: a hidden NPC acting is not named", "lurking" not in (await pl.content()).lower() and (await word()).lower() == "waiting")
         await gm.click('#roster .turn[data-id="kw"]'); await settle(500)
+        fam = await pl.evaluate("[getComputedStyle(document.querySelector('.pStep .sm')).fontFamily, getComputedStyle(document.body).getPropertyValue('--k-font-body')]")
+        check("phone: the steppers' − and + are in the body font, as on the GM screen (they sat 2 to 4 px low, 12-16)", fam[0].split(",")[0].strip() == fam[1].split(",")[0].strip(), fam)
         check("phone: the crew's turn, decide together who goes", (await word()).lower() == "crew's turn" and "decide together" in (await line()).lower(), await line())
         check("no page errors (phone turns1216)", not errs, errs[:2])
 

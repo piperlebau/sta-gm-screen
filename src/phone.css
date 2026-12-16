@@ -105,6 +105,8 @@ body.player[data-alert=yellow]{--pf:var(--k-part-social);--pf2:#A88E3E}
 .pWho h1{margin:0;color:var(--lilac);font:600 34px/1.05 var(--head);letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}
 .pWho p{margin:0;color:var(--dim);font-size:14px}
 .pStep{display:flex;align-items:center;gap:8px;min-height:46px}
+/* − and + in the body font, as on the GM screen: the display font set them 2 to 4 px low (fresh review, 12-16) */
+body.player .pStep .sm{font:600 26px/1 var(--k-font-body);padding:2px 0 0;display:inline-flex;align-items:center;justify-content:center}
 .pStep>span:first-child{width:150px;flex:none}
 .pSeg{flex:1;display:flex;gap:3px;min-width:0}
 .pSeg i{flex:1;height:14px;background:var(--band)}

@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 The phone's steppers centred (Claude Opus 5.5)
+- Fresh review, Player Must fix 3: the phone's Stress and Determination − and + sat 4.5 and 2.5 px below the centre of
+  their circles (the display font's glyphs). They now use the body font, as the GM screen does: within 0.25 px,
+  measured on a 2x screenshot.
+- Test: phone_test turns1216 checks the font.
+
 ## 2026-12-16 Design-rule fixes from the fresh review (Claude Opus 5.5)
 - Designer Must fix 3: the scene list's rows had a 6 px coloured stripe on the left (drawn by ::before, so the rule 1
   check missed it). Gone; the name's colour says the side, as the kit's SceneRow says. design_test now also catches a
