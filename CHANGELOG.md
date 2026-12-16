@@ -3,6 +3,18 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 Step 5, part 2: frame bars, the drawer, the kit's board parts (Claude Opus 5.5)
+- D: the rule search's results, the NPC list and Start here have FrameBar headings, like the Rules strip (they were
+  orange boxes).
+- The rule drawer has the LCARS frame (a lilac rail, the title over a rule) and, when there's room, opens beside In this
+  scene instead of over it (review, Designer Smaller 5). With the book's page open too, or under 1100 px, it keeps its
+  place on the right.
+- G: a row waiting on a player's phone (a roll asked for, a hit sent, or a defence sent from the attack panel) says On
+  phone. "Goes down" is not done: the hit panel says it already.
+- F: the parts kit has the board's parts: BoardFocus, TurnChooser (with PickPills) and PopCard, each with its rules and
+  a preview; SceneRow's README lists the marks; the kit README's tables point to them.
+- Full suite: ALL OK.
+
 ## 2026-12-16 Step 5, part 1: the phone's panels and attack; two GM dialogs (Claude Opus 5.5)
 - Step 5 (move everything else over) started. The order is in HANDOFF section 9.
 - Phone attack: the defender's successes started at 1, so a skipped defence counted as one success (the same bug as

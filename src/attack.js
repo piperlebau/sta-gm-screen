@@ -556,4 +556,5 @@ async function defCall(A, T, w, b) {
     ? "Sent to " + T.name + "'s phone. Their successes fill in here when they roll."
     : "Nobody has " + T.name + " open on a phone. Roll for them, or ask them to roll and type their successes.";
   if (sent) addLog("Asked " + T.name + "'s phone to roll their defence against " + A.name + ".", cur().id);
+  rowMarks();
 }

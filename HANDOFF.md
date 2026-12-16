@@ -163,8 +163,9 @@ Subagents (your judgment):
      design-rule breaks (list stripe, dropdowns, keyboard focus) (DONE 12-16), 5 the phone steppers (DONE 12-16). Then the smaller findings (DONE 12-16, see the review's Status).
      The kit's missing step-4 parts go with step 5.
    - Step 5 (started 12-16), in this order: B phone attack (DONE), A phone panel frame (DONE), C phone edit fields
-     (DONE), E GM End scene and Add to roster tiles (DONE), D GM rule search, NPC list and Start here to frame bars,
-     F the kit's board parts, G the Rolling on phone and Goes down marks, the rule drawer over In this scene.
+     (DONE), E GM End scene and Add to roster tiles (DONE), D GM rule search, NPC list and Start here to frame bars
+     (DONE), F the kit's board parts (DONE), G the On phone mark and the rule drawer beside In this scene (DONE).
+     Step 5 is done 12-16; features can resume (the list below).
 3. **After the redesign:** the book read's content, the sheet's F and G decisions, the cloak feature, bridge stations,
    optional rules as switches, the gear list. Also: "next NPC attacks", a mission report, ship status bars, re-rolling
    typed real dice on the GM screen.

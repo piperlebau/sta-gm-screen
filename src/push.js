@@ -9,11 +9,13 @@ function askSave(c, kind, id, push, extra) {
     .concat(Object.assign({id, charId: c.id, kind, push}, extra || {}))
     .slice(-20);
   save();
+  if (typeof rowMarks === "function") rowMarks();
 }
 function askDrop(kind, id, charId) {
   const before = (state.asks || []).length;
   state.asks = (state.asks || []).filter(x => !(x.kind === kind && (id ? x.id === id : x.charId === charId)));
   if (state.asks.length !== before) save();
+  if (typeof rowMarks === "function") rowMarks();
 }
 async function pushTo(c, data) {
   if (!local || !c) return 0;

@@ -618,6 +618,12 @@ body:not(.player) #top .grow{order:5}body:not(.player) #needBtn{order:6}
 body:not(.player) #poolMean{display:none!important}
 /* the rule and sheet drawers open below the header row */
 @media (min-width:761px){body:not(.player) #detail,body:not(.player) #pdfPane{top:92px}}
+/* the rule drawer in the LCARS frame, like the action panel (step 5, 12-16): a lilac rail down the left, the title in
+   lilac over a rule; square on the right */
+body:not(.player) #detail{border:0;border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap);background:var(--k-ground);padding-left:var(--k-size-bar);box-shadow:0 0 0 1px var(--k-rule-quiet)}
+body:not(.player) #detail::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--k-size-bar);background:var(--k-frame);border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap)}
+body:not(.player) #dhead{margin:0 0 0 4px;border-bottom:2px solid var(--k-frame)}
+body:not(.player) #dhead h2{color:var(--k-frame);font-family:var(--k-font-display)}
 /* touch: the In this scene card's buttons and steppers are 44 px (the owner's screen is a touch screen) */
 #side .cardBtns .btn{height:44px}#roster .stp .sm{min-width:44px;height:44px}.stp b{white-space:nowrap}
 /* views share the left column; one shows at a time */
@@ -740,6 +746,7 @@ body:not(.player) #initBar>span{flex:1 1 100%}
 #roster .who[data-mark=acting] .whoName b::after{content:"Acting";color:var(--k-frame)}
 #roster .who[data-mark=target] .whoName b::after{content:"Target";color:var(--k-part-combat)}
 #roster .who[data-mark=rolling] .whoName b::after{content:"Rolling";color:var(--sky)}
+#roster .who[data-mark=phone] .whoName b::after{margin-left:8px;padding:1px 6px;border:1px solid currentColor;border-radius:4px;font:600 12px/1.2 var(--k-font-display);letter-spacing:.06em;vertical-align:2px;content:"On phone";color:var(--sky)}
 .whoSeg{flex:none;display:inline-flex;gap:2px;align-items:center}.whoSeg+span{white-space:nowrap}
 /* a narrow list (1024 px): smaller cells, so "Stress 0 of 9" stays on one line (review 12-16) */
 @media (max-width:1100px){.whoSeg i{width:4px}}.whoSeg i{display:block;width:7px;height:8px;background:#2A3150}.whoSeg i.on{background:var(--k-frame)}

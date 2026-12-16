@@ -150,6 +150,20 @@
 .k-strip-seg button.hov i { background: var(--k-action); }
 /* the words, for screen readers only */
 .k-strip-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* the board's focus: who is acting, with their card and Turn done (BoardFocus, step 5). The rail joins the heading's cap. */
+.k-focus { position: relative; padding: 0 0 var(--k-space-3) 30px; --k-part: var(--k-frame); }
+.k-focus::after { content: ""; position: absolute; left: 0; top: 11px; bottom: 0; width: 14px; background: var(--k-part); border-radius: 0 0 0 14px; }
+.k-focus > .k-framebar { margin-left: -30px; --k-bar: var(--k-part); }
+.k-focus-body { display: flex; flex-direction: column; gap: var(--k-space-2); padding-top: var(--k-space-2); }
+.k-focus-btns { display: flex; flex-wrap: wrap; gap: 4px; }
+.k-focus-btns .k-btn-main:last-child { margin-left: auto; }
+/* who acts next: one pill per character who hasn't acted (TurnChooser) */
+.k-pickrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.k-pickpill { min-height: var(--k-size-target); padding: 0 18px; border: 0; border-radius: var(--k-radius-cap); background: var(--k-pill); color: var(--k-on-color); font: 600 17px/1 var(--k-font-display); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }
+.k-pickpill[data-side="gm"] { background: var(--k-side-gm); }
+/* a character's card beside another view: framed, its buttons in one row (PopCard) */
+.k-popcard { border: 2px solid var(--k-frame); border-radius: 14px; background: var(--k-dialog); padding: 10px 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.k-popcard-btns { display: flex; flex-wrap: nowrap; gap: 4px; }
 /* the old names; every value now comes from the parts kit (design/kit/tokens.json, 12-15) */
 :root{--bg:var(--k-surface);--panel:var(--k-raised);--band:var(--k-band);--line:var(--k-hairline);--ink:var(--k-ink);--dim:var(--k-ink-muted);--apricot:var(--k-number);--sky:var(--k-action);--lilac:var(--k-frame);--head:var(--k-font-display)}
 *{box-sizing:border-box}

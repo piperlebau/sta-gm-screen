@@ -305,11 +305,31 @@ onDlg("nt", () => {
 // says Acting and the target's says Target; while a roll is set up, the roller's says Rolling (review 12-16)
 function rowMarks() {
   const m = {};
-  if ($("#dlg").open && $("#kA") && $("#kT")) (m[$("#kA").value] = "acting"), (m[$("#kT").value] = "target");
+  if ($("#dlg").open && $("#kA") && $("#kT")) (m[$("#kA").value] = "acting"), (m[$("#kT").value] = dlg.atkOid ? "phone" : "target");
   else if ($("#dlg").open && $("#rWho") && $("#rForm")) m[$("#rWho").value] = "rolling";
+  // a roll or a hit waiting on a player's phone (push.js askSave): the row says On phone (step 5, 12-16)
+  for (const a of state.asks || []) if (!m[a.charId] && (a.kind === "call" || a.kind === "hit")) m[a.charId] = "phone";
   document.querySelectorAll("#roster .who").forEach(r => {
     const k = m[r.dataset.row] || "";
     if ((r.dataset.mark || "") !== k) r.dataset.mark = k;
   });
 }
 $("#dlg").addEventListener("close", rowMarks);
+// the rule drawer opens beside In this scene, not over it, when there's room (review 12-16, step 5). With the book's
+// page open beside it, or on a narrow screen, it keeps its old place on the right.
+function placeDetail() {
+  const d = $("#detail"),
+    s = $("#side"),
+    pdf = $("#pdfPane");
+  if (!d) return;
+  d.style.right = d.style.width = "";
+  if (!d.classList.contains("open") || !s || !s.offsetParent || innerWidth <= 1100 || (pdf && getComputedStyle(pdf).display !== "none")) return;
+  const r = s.getBoundingClientRect(),
+    room = r.left - 12 - 180;
+  if (room < 420) return;
+  d.style.right = innerWidth - r.left + 12 + "px";
+  d.style.width = Math.min(560, room) + "px";
+}
+if ($("#detail")) new MutationObserver(placeDetail).observe($("#detail"), {attributes: true, attributeFilter: ["class"]});
+if ($("#pdfPane")) new MutationObserver(placeDetail).observe($("#pdfPane"), {attributes: true, attributeFilter: ["class", "style", "hidden"]});
+addEventListener("resize", placeDetail);
