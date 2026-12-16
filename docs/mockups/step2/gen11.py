@@ -56,7 +56,8 @@ def bottom(notes, rolls, dirs, y=430, track=True):
              + f'<p class="small" style="margin-top:8px"><b style="color:{LIL};font:600 13px var(--font-display);letter-spacing:.06em">DIRECTIVES</b> {dirs}</p>')
     tr = (fhead("Tracks", "#8E9AC0") + f'<p style="margin:6px 0 4px;font-size:14px">Seal the bulkheads <span style="color:var(--ink-muted)">extended task</span></p>'
           + f'<p style="margin:0;font-size:14px">{segs(3, 8, w=14)} <b>3 of 8</b> <span style="color:var(--ink-muted)">Difficulty 2</span></p>') if track else ""
-    return ab(162, y, 836, 628 - y, "display:flex;gap:16px", f'<div style="flex:1.3;min-width:0">{left}</div>' + (f'<div style="flex:1;min-width:0">{tr}</div>' if track else "") + f'<div style="flex:1;min-width:0">{right}</div>')
+    # Rolls keep one width; with no track running, Notes takes the track's room (the owner, 12-15)
+    return ab(162, y, 836, 628 - y, "display:flex;gap:16px", f'<div style="flex:1 1 0;min-width:0">{left}</div>' + (f'<div style="flex:0 0 242px;min-width:0">{tr}</div>' if track else "") + f'<div style="flex:0 0 242px;min-width:0">{right}</div>')
 
 NOTES = "The Klingons beam aboard deck 7. They want the prototype in engineering. If the crew seals the bulkheads, the boarders split up and head for the Jefferies tubes…"
 ROLLS = ["<b>Cmdr. Okafor</b>: Security task, success, 1 Momentum", "<b>Klingon Warrior</b> fired on Lt. T'Lir: hit, Deadly 4"]
