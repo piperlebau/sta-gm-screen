@@ -764,6 +764,22 @@ async def strip1215(b):
         check("phone: reopening Rules slides the row back to the picked section", abs(await pl.evaluate("$('#rail').scrollLeft") - r[1]) <= 1)
         check("no page errors (phone strip1215)", not errs, errs[:2])
 
+async def defence1216(b):
+    """2026-12-16 fresh review, Player Must fix 1: an opposed attack on a player character can ask their phone for the
+    defence; its successes fill in the GM's attack."""
+    with Server(8865 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate(NPC, ["Klingon Warrior", "kw"]); await settle(300)
+        await gm.evaluate("attackDlg(charById('kw'))"); await gm.wait_for_timeout(100)
+        await gm.evaluate("$('#kW').value = String(weaponsFor(charById('kw')).findIndex(w => isMelee(w))); attackInput({target: $('#kW')}); $('#kT').value = 'pc1'; attackInput({target: $('#kT')})")
+        check("the GM can ask the defender's phone", await gm.is_visible("#kDefCall") and "t'lir's phone" in (await gm.inner_text("#kDefCall")).lower())
+        await gm.click("#kDefCall"); await settle(1200)
+        check("the phone gets the defence roll", "defend against klingon warrior" in (await pl.inner_text("#dlgBody")).lower())
+        await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "20 20"); await pl.click("#rGo"); await settle(1200)
+        check("its successes fill in the GM's attack, and Roll to hit goes", await gm.input_value("#kOS") == "0" and "on their phone" in await gm.inner_text("#kOR")
+              and not await gm.is_disabled('[data-k="go"]'), (await gm.input_value("#kOS"), await gm.inner_text("#kOR")))
+        check("no page errors (phone defence1216)", not errs, errs[:2])
+
 async def turns1216(b):
     """2026-12-16 fresh review: Your turn only on the phone of the character the GM picked; the crew's side decides who
     goes; a hidden NPC acting is not named (DESIGN rule 10, Core p. 277)."""
@@ -813,7 +829,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

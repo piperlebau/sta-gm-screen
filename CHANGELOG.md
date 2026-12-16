@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 The opposed defence is rolled, never assumed (Claude Opus 5.5)
+- Fresh review, GM Must fix 4 and Player Must fix 1. An opposed attack (melee on an aware target, ranged on one in
+  cover) started with "Target's successes" at 1 and Roll to hit live, so a skipped defence counted as one success.
+  Now the box starts empty and Roll to hit waits: the readout shows Difficulty "?" and the line says the target defends
+  first (Core p. 290). Roll for them, type their successes (real dice), or untick Opposed.
+- A new attacker, weapon or target clears the defence: it belongs to that target and that weapon's attribute.
+- On the table server, a player character's defence can go to their phone ("Ask T'Lir's phone"): Daring or Control +
+  Security with the focus picked here. Their successes fill in the attack (as Evasive Action does for ships).
+- Tests: gm_test defence1216, phone_test defence1216. Older attack tests type 1 success for the defence (testkit atk_go).
+
 ## 2026-12-16 The pop-out card fits its buttons (Claude Opus 5.5)
 - Fresh review, Designer Must fix 1. The card was capped at 640 px, so a Vulcan's "Resist an emotion" or a Notable NPC's
   Adversary pushed the buttons off the card, under a sideways scrollbar. It now takes the width its buttons need in one

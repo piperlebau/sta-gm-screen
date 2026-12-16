@@ -115,3 +115,9 @@ async def gm_and_player(b, srv):
     pl.on("pageerror", lambda e: errs.append("PL " + str(e)))
     await pl.goto("http://" + srv.ip + ":" + srv.port + "/"); await pl.wait_for_timeout(1000); await pl.click("[data-me]"); await settle(400)
     return gm, pl, errs
+
+
+async def atk_go(pg):
+    """Roll to hit. An opposed attack waits for the defence (12-16); tests about something else type 1 success for it."""
+    await pg.evaluate("() => { if ($('#kO').checked && !$('#kOS').value.trim()) $('#kOS').value = '1'; attackInput({target: $('#kOS')}); }")
+    await pg.click('[data-k="go"]')

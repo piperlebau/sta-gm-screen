@@ -902,6 +902,14 @@ function playerShotSpend(a, c) {
 }
 function playerOpp(a, c) {
   const n = clamp(parseInt(a.total, 10) || 0, 0, 20);
+  // a personal attack's defence, rolled on the defender's phone (attack.js defCall)
+  if (dlg.atkOid && dlg.atkOid === a.oid && $("#kOS")) {
+    $("#kOS").value = Math.min(9, n);
+    $("#kOR").textContent = (c ? c.name : "They") + " rolled " + n + (n === 1 ? " success" : " successes") + " on their phone: that is the Difficulty now.";
+    dlg.atkOid = "";
+    attackInput({target: $("#kOS")});
+    return;
+  }
   if (dlg.fire && dlg.fire.oid && dlg.fire.oid === a.oid && $("#fOS")) {
     $("#fOS").value = n;
     $("#fOR").dataset.done = "1";

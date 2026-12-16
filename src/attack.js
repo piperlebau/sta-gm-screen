@@ -71,9 +71,9 @@ function attackDlg(c) {
       <input id="kO" type="checkbox"> Opposed<span class="hint">: the target is aware and defending in melee, or is in cover</span></label>
       <label class="chk" id="kFarW" hidden><input id="kFar" type="checkbox" checked> From Medium range or further<span class="hint">: the target is prone</span></label><div id="kOpp" hidden>
       <label for="kDF">Target's focus for the defence</label><select id="kDF"></select><div class="two">
-      <span>${field("kOS", "Target\'s successes (this becomes the Difficulty)", 1, 0, 9)}</span><span>${numStep("kDB", "Extra dice the target buys", 0, 0, 3)}</span></div>
+      <span>${field("kOS", "Target\'s successes (this becomes the Difficulty)", "", 0, 9)}</span><span>${numStep("kDB", "Extra dice the target buys", 0, 0, 3)}</span></div>
       <label class="chk" id="kDMW"><input id="kDM" type="checkbox" checked> Pay with Momentum first, then add Threat</label>
-      <p class="hint" id="kTal" hidden></p><div class="trkBtns"><button type="button" class="btn" data-k="defroll">Roll for the target</button>
+      <p class="hint" id="kTal" hidden></p><div class="trkBtns"><button type="button" class="btn" data-k="defroll">Roll for the target</button><button type="button" class="btn" data-k="defcall" id="kDefCall" hidden></button>
       <button type="button" class="btn" data-k="defre" id="kDefRe" hidden></button></div><div id="kDefDice"></div>
       <p class="sub" id="kOR"></p></div><div class="rBar"><p class="k-readout kRo" id="kRo"></p><p class="out" id="kSum"></p><div class="trkBtns k-foot">
       <button type="button" class="btn pri" data-k="go">Roll to hit</button></div></div><p class="cite">Rules: Core pp. 239, 241, 290 to 293 and 347.</p>`,
@@ -147,10 +147,13 @@ function attackInput(ev) {
   const id = ev && ev.target ? ev.target.id : "";
   if (id === "kA") attackFill(true);
   else if (id === "kW") attackFill(false);
-  if (id === "kA" || id === "kT") {
-    // a defence re-roll belongs to the target that rolled it
+  if (id === "kA" || id === "kT" || id === "kW") {
+    // the defence belongs to the target that rolled it, with that weapon's attribute: a new one is rolled
     $("#kDefDice").innerHTML = "";
     $("#kDefRe").hidden = true;
+    $("#kOS").value = "";
+    $("#kOR").textContent = "";
+    dlg.atkOid = "";
   }
   const A = state.chars.find(x => x.id === $("#kA").value),
     w = weaponsFor(A)[+$("#kW").value] || {},
@@ -167,6 +170,10 @@ function attackInput(ev) {
     $("#kDF").disabled = !fs.length;
   }
   $("#kOpp").hidden = !$("#kO").checked;
+  // a player character on the players' side rolls their own defence on their phone, when one is connected (DESIGN, the
+  // player's seat); the result fills in the successes (shipfire.js playerOpp)
+  $("#kDefCall").hidden = !(local && T && crewSide(T) && isCrew(T));
+  if (T) $("#kDefCall").textContent = "Ask " + T.name + "'s phone";
   // the defender's own melee talents (Core pp. 151 and 153): Warrior's Spirit and The Ushaan re-roll when they buy dice by adding Threat
   const dt = T && m ? defTalent(T) : "";
   $("#kDMW").hidden = !T || !crewSide(T);
@@ -192,9 +199,11 @@ function attackInput(ev) {
   $("#kEscL").textContent = esc ? esc.label : "";
   // the target's position (Core pp. 288 and 289): guarded, prone; the attacker within Reach adds 1 in the roll itself
   $("#kFarW").hidden = !(T && stanceOf(T).prone && !m);
-  const st = atkStance(T, m),
+  // opposed: the defender rolls first and their successes are the Difficulty (Core p. 290); nothing is assumed
+  const wait = $("#kO").checked && $("#kOS").value.trim() === "",
+    st = atkStance(T, m),
     one = oneHandDiff(w, $("#kOne").checked),
-    diff = ($("#kO").checked ? Math.max(0, num("kOS", 1)) : m ? 1 : 2) + st.diff + one,
+    diff = ($("#kO").checked ? Math.max(0, num("kOS", 0)) : m ? 1 : 2) + st.diff + one,
     deadly = $("#kI").value === "Deadly",
     escT = esc && $("#kEsc").checked && !esc.gear && !crewSide(A) ? 1 : 0,
     broke = A && !crewSide(A) && state.threat < (deadly ? 1 : 0) + escT;
@@ -210,10 +219,13 @@ function attackInput(ev) {
     (deadly ? (A && crewSide(A) ? " Choosing Deadly adds 1 Threat." : " Choosing Deadly costs 1 Threat.") : "");
   // Trek words (owner, 12-11): a ranged attacker opens fire, a melee one closes in
   if (A) $("#dlgTitle").textContent = A.name + (m ? " closes in" : " opens fire");
-  $("#kRo").innerHTML = html`<span class="k-ro-key">${m ? "Melee" : "Ranged"}</span><span>${m ? "Daring" : "Control"}</span><span>Security</span><span class="k-ro-key">Difficulty</span><span class="k-ro-num">${String(diff)}</span>`;
+  $("#kRo").innerHTML = html`<span class="k-ro-key">${m ? "Melee" : "Ranged"}</span><span>${m ? "Daring" : "Control"}</span><span>Security</span><span class="k-ro-key">Difficulty</span><span class="k-ro-num">${wait ? "?" : String(diff)}</span>`;
+  if (wait)
+    $("#kSum").textContent =
+      "Opposed: " + (T ? T.name : "the target") + " defends first. Roll for them" + ($("#kDefCall").hidden ? "" : ", ask their phone") + ", or type their successes (real dice). Their successes are the Difficulty.";
   $("#kSum").className = broke ? "alert" : "out";
   if (broke) $("#kSum").textContent += " You have " + state.threat + " Threat: " + (escT ? "not enough to add " + w.name + (deadly ? " and attack Deadly" : "") + "." : "choose Stun, or add Threat first.");
-  $('[data-k="go"]').disabled = !!broke;
+  $('[data-k="go"]').disabled = !!broke || wait;
 }
 onDlg("k", b => {
   const A = state.chars.find(x => x.id === $("#kA").value),
@@ -221,6 +233,7 @@ onDlg("k", b => {
     w = weaponsFor(A)[+$("#kW").value];
   if (!A || !T || !w) return;
   const m = isMelee(w);
+  if (b.dataset.k === "defcall") return defCall(A, T, w, b);
   if (b.dataset.k === "defroll" || b.dataset.k === "defre") {
     const at = m ? "daring" : "control",
       tn = (T.attributes[at] || 0) + (T.departments.security || 0),
@@ -297,7 +310,8 @@ onDlg("k", b => {
     attackInput({target: $("#kOS")}); // as if the successes were typed: keeps Opposed and the defender's focus as they are
     return;
   }
-  if ($('[data-k="go"]').disabled) return attackInput(); // an NPC's Deadly attack needs 1 Threat, and an Escalation option 1 more
+  // an NPC's Deadly attack needs 1 Threat, and an Escalation option 1 more; an opposed attack waits for the defence
+  if ($('[data-k="go"]').disabled) return attackInput();
   const esc = atkEsc(A, w);
   if (esc && $("#kEsc").checked) escPay(A, w, esc);
   dlg.atk = {
@@ -314,7 +328,7 @@ onDlg("k", b => {
     warned: false
   };
   A.lastAtk = {w: String(w.name || ""), i: String($("#kI").value), t: String(T.id)}; // remembered for the next attack (saved with the character)
-  const diff = (dlg.atk.opposed ? Math.max(0, num("kOS", 1)) : m ? 1 : 2) + dlg.atk.st.diff + oneHandDiff(w, $("#kOne").checked);
+  const diff = (dlg.atk.opposed ? Math.max(0, num("kOS", 0)) : m ? 1 : 2) + dlg.atk.st.diff + oneHandDiff(w, $("#kOne").checked);
   closeDlg();
   panelPart("combat");
   openRoll(A);
@@ -519,3 +533,26 @@ onDlg("r=counter", () => {
   $("#hName").value = (deadly ? "" : "Stunned by ") + wn + (deadly ? " wound" : "");
   if ($("#dlgBody").oninput) $("#dlgBody").oninput();
 });
+
+// the defence on the defender's phone: Daring (melee) or Control (ranged) + Security, with the focus picked here; the phone
+// rolls it like a called roll and sends back its successes (Core p. 290)
+async function defCall(A, T, w, b) {
+  const m = isMelee(w),
+    oid = uid();
+  dlg.atkOid = oid;
+  b.disabled = true;
+  const sent = await pushTo(T, {
+    kind: "call",
+    attr: m ? "daring" : "control",
+    dept: "security",
+    diff: 0,
+    focus: $("#kDF").value,
+    what: "Defend against " + A.name + "'s " + (w.name || "attack"),
+    opp: {oid}
+  });
+  b.disabled = false;
+  $("#kOR").textContent = sent
+    ? "Sent to " + T.name + "'s phone. Their successes fill in here when they roll."
+    : "Nobody has " + T.name + " open on a phone. Roll for them, or ask them to roll and type their successes.";
+  if (sent) addLog("Asked " + T.name + "'s phone to roll their defence against " + A.name + ".", cur().id);
+}

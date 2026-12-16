@@ -2,7 +2,7 @@
 Run one part: python3 tools/gm_test.py board. Regrouped 2026-11-25 from the feature, batch2, playtest and engine suites."""
 import asyncio, base64, json, json as _json, os, pathlib, subprocess, sys, time
 from playwright.async_api import async_playwright
-from testkit import ROOT, until, check, fails, finish, shut, fresh, add_pc, gm_and_player, Server, PC, NPC, launch, settle, close_all
+from testkit import atk_go, ROOT, until, check, fails, finish, shut, fresh, add_pc, gm_and_player, Server, PC, NPC, launch, settle, close_all
 SETUP = """() => {
   const pc = {id: 'pc1', name: "T'Lir", kind: 'pc', sceneId: cur().id, stress: 3, stressMax: 9, det: 1, injuries: [], defeated: false, acted: false, protection: 0,
     attributes: {control: 9, daring: 9, fitness: 9, insight: 10, presence: 8, reason: 11}, departments: {command: 2, conn: 2, engineering: 3, medicine: 1, science: 4, security: 2},
@@ -181,7 +181,7 @@ async def features(b):
     before = await pg.evaluate(snap)
     await pg.locator('#roster .card[data-id="b"] [data-c="roll"]').click(); await pg.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pg.click('[data-pickfor="rDept"] [data-pk="command"]')
     check("Real dice with Help: the steps show, the dice are typed in, and Roll stays", await pg.is_visible("#rGuide") and "Target number" in await pg.inner_text("#rGuide") and await pg.is_visible("#rGo") and await pg.input_value("#rMode") == "manual" and await pg.inner_text("#rGo") == "2 dice to go" and await pg.is_disabled("#rGo")); await pg.click("#dlgCancel")
-    await pg.locator('#roster .card[data-id="b"] [data-c="attack"]').click(); await pg.click('[data-k="go"]')
+    await pg.locator('#roster .card[data-id="b"] [data-c="attack"]').click(); await atk_go(pg)
     check("Help: the attack includes the hit steps", "If it hits" in await pg.inner_text("#rGuide")); await pg.click("#dlgCancel")
     await pg.locator('#roster .card[data-id="b"] [data-c="hit"]').click()
     check("Help: the hit explains avoiding, and the choices stay", "avoid it by marking Stress" in await pg.inner_text("#hOut") and await pg.locator("#hOpts [data-h]").count() > 0); await pg.click("#dlgCancel")
@@ -404,7 +404,7 @@ async def features(b):
     await pg.locator('#roster .card:has-text("Oyelaran") [data-c="attack"]').click()
     await pg.select_option("#kW", label=await pg.locator("#kW option", has_text="Phaser type-2").first.inner_text()); await pg.select_option("#kI", "Stun")
     check("ranged attack uses Difficulty 2", "Difficulty 2" in await pg.inner_text("#kSum"))
-    await pg.click('[data-k="go"]')
+    await atk_go(pg)
     check("roller is set to Control + Security", await pg.input_value("#rAttr") == "control" and await pg.input_value("#rDept") == "security" and await pg.input_value("#rTarget") == "13" and await pg.input_value("#rDiff") == "2")
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 5"); await pg.click("#rGo")
     res = await pg.inner_text("#rResult"); check("hit shows the weapon's severity", await pg.inner_text("#rResult .rWord") == "Hit" and "severity 4" in res.lower(), res)
@@ -420,7 +420,7 @@ async def features(b):
     await pg.locator('#roster .card:has-text("Klingon Two") [data-c="attack"]').click()
     await pg.select_option("#kW", label=await pg.locator("#kW option", has_text="Disruptor").first.inner_text())
     check("NPC attacks come from its stat block", await pg.locator("#kW option").count() < 5 and await pg.input_value("#kI") == "Deadly")
-    await pg.click('[data-k="go"]'); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 1"); await pg.click("#rGo")
+    await atk_go(pg); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 1"); await pg.click("#rGo")
     check("Deadly attack by an NPC spends 1 Threat", await pg.evaluate("state.threat") == 2)
     check("Intense weapon allows +2 severity for 2 Momentum", "+2 for 2 Momentum" in await pg.inner_text("#rResult"))
     await pg.select_option("#kAdd", "2"); await pg.click('[data-r="applyhit"]'); await pg.click('[data-r="applyhit"]') if await pg.locator('[data-r="applyhit"]').count() else None
@@ -430,7 +430,7 @@ async def features(b):
     await pg.locator('#roster .card:has-text("Oyelaran") [data-c="attack"]').click(); await pg.check("#kO"); await pg.click('[data-k="defroll"]')
     check("roll for the target fills its successes", "rolled" in await pg.inner_text("#kOR"))
     await pg.fill("#kOS", "3"); await pg.dispatch_event("#kOS", "input"); check("opposed sets Difficulty from the defender", "Difficulty 3" in await pg.inner_text("#kSum"))
-    await pg.click('[data-k="go"]'); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "15 16"); await pg.click("#rGo")
+    await atk_go(pg); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "15 16"); await pg.click("#rGo")
     check("opposed miss tells you the defender's Momentum", "gains 3 Momentum" in await pg.inner_text("#rResult"), await pg.inner_text("#rResult"))
     check("no page errors (attack)", not errs, errs[:2])
     # personal combat: Charge, Piercing, Area, Disarm (Core pp. 241 to 242, 292 to 293), range spends, group challenge (p. 268)
@@ -441,7 +441,7 @@ async def features(b):
     await pg.locator('#roster .card:has-text("Oyelaran") [data-c="attack"]').click()
     await pg.select_option("#kW", label=await pg.locator("#kW option", has_text="Phaser type-2").first.inner_text()); await pg.select_option("#kT", label="Armoured Klingon"); await pg.select_option("#kI", "Stun")
     check("a Charge weapon offers the Prepare choices", await pg.is_visible("#kChW"))
-    await pg.select_option("#kCh", "Piercing"); await pg.click('[data-k="go"]'); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 5"); await pg.click("#rGo")
+    await pg.select_option("#kCh", "Piercing"); await atk_go(pg); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 5"); await pg.click("#rGo")
     res = await pg.inner_text("#rResult")
     check("the hit says it is Piercing, and offers Disarm", "Piercing" in res and await pg.locator("#kDis option").count() >= 2, res)
     dropped = (await pg.locator("#kDis option").nth(1).inner_text()).split(" for ")[0]
@@ -455,7 +455,7 @@ async def features(b):
     await pg.evaluate("""() => { ['Second Klingon', 'Third Klingon'].forEach(n => state.chars.push(fromNpc(byId['npc-klingon-warrior'].npc, n))); save(); renderRoster(); }""")
     await pg.locator('#roster .card:has-text("Oyelaran") [data-c="attack"]').click()
     await pg.select_option("#kW", label=await pg.locator("#kW option", has_text="Phaser type-2").first.inner_text()); await pg.select_option("#kT", label="Second Klingon"); await pg.select_option("#kI", "Stun"); await pg.select_option("#kCh", "Area")
-    await pg.click('[data-k="go"]'); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 1"); await pg.click("#rGo")
+    await atk_go(pg); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 1"); await pg.click("#rGo")
     check("Area charge: severity 1 less, others nearby can be hit", "severity 3" in (await pg.inner_text("#rResult")).lower() and await pg.locator(".kArea").count() == 1, await pg.inner_text("#rResult"))
     await pg.check(".kArea"); check("each extra target costs 1 Momentum", "1 spent" in await pg.inner_text("#kLeft"), await pg.inner_text("#kLeft"))
     await pg.click('[data-r="applyhit"]')
@@ -620,7 +620,7 @@ async def roll_dialog(b):
     await pg.select_option("#kW", str(wl)); await pg.select_option("#kT", "npc2"); await pg.dispatch_event("#kT", "input")
     inj = await pg.evaluate("[...$('#kI').options].map(o => o.value)")
     if len(inj) > 1: await pg.select_option("#kI", inj[-1])  # one injury only: no choice, a readout (2026-12-11)
-    await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    await atk_go(pg); await pg.wait_for_timeout(100)
     last = await pg.evaluate("state.chars.find(c => c.id === 'pc1').lastAtk")
     check("the attack is remembered on the attacker", last and last["t"] == "npc2" and last["i"] == inj[-1], last)
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "15 16"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
@@ -761,7 +761,7 @@ async def engine(b):
     # E7 the attacker is marked as acted; Attack again hides while the hit is still to apply
     await pg.evaluate("state.chars.forEach(c => c.acted = false); save(); renderRoster();")
     await pg.click(card + ' [data-c="attack"]'); await pg.select_option("#kT", "npc1"); await pg.dispatch_event("#kT", "input")
-    await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    await atk_go(pg); await pg.wait_for_timeout(100)
     await pg.evaluate("(() => { window._g = crypto.getRandomValues; crypto.getRandomValues = a => a.fill(0); })()"); await pg.click("#rGo"); await pg.wait_for_timeout(150); await pg.evaluate("(() => { crypto.getRandomValues = window._g; })()")
     check("E7 attacking marks the attacker as acted", await pg.evaluate("state.chars.find(c => c.id === 'pc1').acted"))
     pend = await pg.evaluate("!$('#rApply').hidden")  # applying the hit is the foot's main button now
@@ -859,9 +859,10 @@ async def playtest(b):
     check("a bat'leth only kills: Deadly with no choice", await pg.input_value("#kI") == "Deadly" and await pg.is_visible("#kIRo"))
     check("a Deadly NPC1 attack with 0 Threat is stopped", "0 Threat" in await pg.inner_text("#kSum") and await pg.is_disabled('[data-k="go"]'))
     await pg.evaluate("state.threat = 1; save(); pools();"); await pg.dispatch_event("#kI", "input")
-    check("with 1 Threat it can go ahead", not await pg.is_disabled('[data-k="go"]')); await pg.click('[data-k="defroll"]')
+    check("with 1 Threat only the defence is still to come", "defends first" in await pg.inner_text("#kSum") and "0 Threat" not in await pg.inner_text("#kSum")); await pg.click('[data-k="defroll"]')
+    check("with the defence rolled it can go ahead", not await pg.is_disabled('[data-k="go"]'))
     check("the GM's defence roll uses the focus", "focus Hand-to-Hand Combat" in await pg.inner_text("#kOR"), await pg.inner_text("#kOR"))
-    await pg.fill("#kOS", "1"); await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    await pg.fill("#kOS", "1"); await atk_go(pg); await pg.wait_for_timeout(100)
     check("the attacker's matching focus is ticked", await pg.is_checked("#rFocus") and "fits this attack" in await pg.inner_text("#rFocusList"))
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "2 4"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
     check("the Deadly attack paid its 1 Threat", await pg.evaluate("state.threat") == 0)
@@ -874,14 +875,14 @@ async def playtest(b):
     await pg.evaluate("state.momentum = 0; save(); pools();")
     await pg.click('#roster .card[data-id="pc1"] [data-c="attack"]'); await pg.select_option("#kT", "npc1")
     await pg.select_option("#kW", label=await pg.evaluate("[...document.querySelectorAll('#kW option')].find(o => /melee/i.test(o.text)).text"))
-    await pg.fill("#kOS", "3"); await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    await pg.fill("#kOS", "3"); await atk_go(pg); await pg.wait_for_timeout(100)
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "15 18"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
     check("a lost opposed attack offers the defender's Momentum and a Counterattack", "gains 3 Momentum" in await pg.inner_text("#rResult") and await pg.locator('[data-r="counter"]').count() == 1)
     th = await pg.evaluate("state.threat"); await pg.click('[data-r="oppbank"]'); await pg.wait_for_timeout(100)
     check("an NPC1 defender's Momentum goes to Threat", await pg.evaluate("state.threat") == th + 3 and "added to Threat" in await pg.inner_text("#rResult"))
     await pg.click("#dlgCancel")
     await pg.click('#roster .card[data-id="npc1"] [data-c="attack"]'); await pg.select_option("#kT", "pc1")
-    await pg.fill("#kOS", "4"); await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    await pg.fill("#kOS", "4"); await atk_go(pg); await pg.wait_for_timeout(100)
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "15 18"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
     await pg.click('[data-r="counter"]'); await pg.wait_for_timeout(100)
     check("Counterattack: the PC hits back, the rest saved as Momentum", "Counterattack" in await pg.inner_text("#dlgTitle") and await pg.evaluate("state.momentum") == 2, [await pg.inner_text("#dlgTitle"), await pg.evaluate("state.momentum")])
@@ -1163,7 +1164,7 @@ async def ships_talents(b):
     await pg.select_option("#kT", "pc1"); await pg.dispatch_event("#kT", "input")
     rng = await pg.evaluate("[...$('#kW').options].findIndex(o => !/melee/i.test(o.text) && /disruptor|ranged/i.test(o.text))")
     if rng >= 0: await pg.select_option("#kW", str(rng)); await pg.dispatch_event("#kW", "input")
-    await pg.evaluate("$('#kO').checked = false"); await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    await pg.evaluate("$('#kO').checked = false"); await atk_go(pg); await pg.wait_for_timeout(100)
     tal = await pg.inner_text("#rTal")
     check("an attack on T'Lir: Defensive Training ticked, Close Protection offered", "Defensive Training (Ranged) (T'Lir, the target)" in tal and "Close Protection (Kirk)" in tal, tal)
     check("Defensive Training makes the ranged attack 1 harder", "Difficulty 3" in await pg.inner_text("#rRead"), await pg.inner_text("#rRead"))
@@ -1228,12 +1229,12 @@ async def species(b):
     await pg.evaluate("closeDlg(); attackDlg(charById('vul'))")
     np = await pg.evaluate("weaponsFor(charById('vul')).findIndex(w => w.name === 'Nerve Pinch')")
     await pg.select_option("#kT", "kw"); await pg.select_option("#kW", str(np)); await pg.dispatch_event("#kW", "input")
-    await pg.evaluate("$('#kO').checked = false"); await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    await pg.evaluate("$('#kO').checked = false"); await atk_go(pg); await pg.wait_for_timeout(100)
     check("Vulcan: Nerve Pinch is an attack, rolled with their best of Security, Science or Medicine", np >= 0 and await pg.evaluate("$('#rDept').value") == "medicine")
     await pg.evaluate("closeDlg()")
     # Klingon: To Battle!
     await pg.evaluate("state.momentum = 0; save(); attackDlg(charById('kli'))")
-    await pg.select_option("#kT", "kw"); await pg.dispatch_event("#kT", "input"); await pg.evaluate("$('#kO').checked = false"); await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    await pg.select_option("#kT", "kw"); await pg.dispatch_event("#kT", "input"); await pg.evaluate("$('#kO').checked = false"); await atk_go(pg); await pg.wait_for_timeout(100)
     await pg.evaluate("$('#rBuy').value = 1; rollInput({target: $('#rBuy')})")
     check("Klingon: To Battle! shows on a melee attack with a die bought by adding Threat", "To Battle!" in await pg.inner_text("#rTal"))
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 2 3"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
@@ -1583,7 +1584,7 @@ async def fight(b):
         sm = await pg.inner_text("#kSum")
         check("attack on a guarded, prone target from far off: Difficulty 2 + 2", "Difficulty 4" in sm and "guarded" in sm and "prone" in sm, sm)
     await pg.evaluate("$('#kW').value = String(weaponsFor(charById('kw')).findIndex(w => /melee/i.test(w.type || ''))); attackInput({target: $('#kW')}); $('#kO').checked = false; attackInput({target: $('#kO')})")
-    await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100)
+    await atk_go(pg); await pg.wait_for_timeout(100)
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 1"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
     check("melee on a prone target: 2 bonus Momentum on the hit", "2 bonus Momentum" in await pg.inner_text("#rResult"))
     await pg.evaluate("closeDlg()")
@@ -1851,7 +1852,7 @@ async def leftovers(b):
     check("a two-handed weapon can be used in one hand", await pg.is_visible("#kOneW"))
     d0 = await pg.inner_text("#kSum"); await pg.check("#kOne"); await pg.dispatch_event("#kOne", "input")
     check("in one hand: Difficulty +1", "In one hand: +1" in await pg.inner_text("#kSum") and d0 != await pg.inner_text("#kSum"))
-    await pg.click('[data-k="go"]'); await settle(200)
+    await atk_go(pg); await settle(200)
     check("obtaining it adds 2 Threat, once", await pg.evaluate("[state.threat, charById('pc1').drawn.join()].join()") == f"{t0 + 2},Phaser rifle (type-3)"); await pg.click("#dlgCancel")
     await pg.click('#roster .card[data-id="pc1"] [data-c="attack"]')
     await pg.select_option("#kW", label=await pg.locator("#kW option", has_text="Phaser rifle").first.inner_text()); await pg.dispatch_event("#kW", "input")
@@ -1959,7 +1960,7 @@ async def opposed(b):
     check("opposed: No Pain, No Gain isn't offered on an opposed task (p. 150)",
           await pg.evaluate("(() => { const e = TALENT_FX.find(x => x.n === 'No Pain, No Gain'); return e.t({attr: 'daring', crew: true}) && !e.t({attr: 'daring', crew: true, opp: true}); })()"))
     await pg.click("#dlgCancel")
-    await pg.click('#roster .card[data-id="pc1"] [data-c="attack"]'); await pg.click('[data-k="go"]')
+    await pg.click('#roster .card[data-id="pc1"] [data-c="attack"]'); await atk_go(pg)
     check("opposed: hidden for attacks, which have their own", not await pg.is_visible("#rOpp"))
     await pg.click("#dlgCancel")
     await pg.evaluate("() => { state.threat = 3; state.momentum = 2; save(); pools(); }")
@@ -2318,11 +2319,32 @@ async def frame1211(b):
     check("uniform colours follow the era and the role", cols == ["#6F9BE0", "#E5675A", "#E3C25E", "#E3C25E", "#E5675A", "", "#6F9BE0", ""], cols)
     # the table run found this: an opposed miss showed Apply the hit, and applying it logged a hit (fixed: .atkHit only)
     await pg.evaluate("crypto.getRandomValues = a => { a[0] = 19; return a; }; attackDlg(charById('kw'))"); await pg.wait_for_timeout(100)
-    await pg.click('[data-k="go"]'); await pg.wait_for_timeout(100); await pg.click('#rGo'); await pg.wait_for_timeout(200)
+    await atk_go(pg); await pg.wait_for_timeout(100); await pg.click('#rGo'); await pg.wait_for_timeout(200)
     check("a miss offers no Apply", (await pg.inner_text("#rResult")).lower().startswith("miss") and await pg.is_hidden("#rApply"))
     check("no page errors (frame1211)", not errs, errs[:2])
     await pg.context.close()
 
+
+async def defence1216(b):
+    """2026-12-16 fresh review, GM Must fix 4: an opposed attack waits for the defender's roll (Core p. 290); nothing is
+    assumed. A new target, weapon or attacker clears it. Unticking Opposed goes back to the plain Difficulty."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {}); await pg.evaluate(NPC, ["Klingon Warrior", "kw"]); await pg.evaluate(NPC, ["Klingon Warrior", "kw2"])
+    await pg.evaluate("attackDlg(charById('kw'))"); await pg.wait_for_timeout(100)
+    await pg.evaluate("$('#kW').value = String(weaponsFor(charById('kw')).findIndex(w => isMelee(w))); attackInput({target: $('#kW')}); $('#kT').value = 'pc1'; attackInput({target: $('#kT')})")
+    ro = await pg.inner_text("#kRo")
+    check("melee on an aware target: opposed, and Roll to hit waits for the defence", await pg.is_checked("#kO") and await pg.is_disabled('[data-k="go"]')
+          and "?" in ro and "defends first" in await pg.inner_text("#kSum") and await pg.input_value("#kOS") == "", (ro, await pg.inner_text("#kSum")))
+    check("not on the table server: no phone to ask", await pg.is_hidden("#kDefCall"))
+    await pg.fill("#kOS", "2"); await pg.dispatch_event("#kOS", "input")
+    check("typed successes: the Difficulty, and Roll to hit goes", not await pg.is_disabled('[data-k="go"]') and "Difficulty 2" in await pg.inner_text("#kSum"))
+    await pg.evaluate("$('#kA').value = 'kw2'; attackInput({target: $('#kA')}); $('#kT').value = 'pc1'; attackInput({target: $('#kT')})")
+    check("another attacker or target: the defence is rolled again", await pg.input_value("#kOS") == "" and await pg.is_disabled('[data-k="go"]'))
+    await pg.click('[data-k="defroll"]'); await pg.wait_for_timeout(100)
+    check("Roll for the target fills it in", await pg.input_value("#kOS") != "" and not await pg.is_disabled('[data-k="go"]'))
+    await pg.evaluate("$('#kOS').value = ''; attackInput({target: $('#kOS')}); $('#kO').checked = false; attackInput({target: $('#kO')})")
+    check("Opposed unticked: melee Difficulty 1, no wait", not await pg.is_disabled('[data-k="go"]') and "Difficulty 1" in await pg.inner_text("#kSum"))
+    check("no page errors (defence1216)", not errs, errs[:2])
 
 async def popcard1216(b):
     """2026-12-16 fresh review, Designer Must fix 1: the pop-out card fits its buttons in one row for a Vulcan (Resist an
@@ -2397,7 +2419,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
