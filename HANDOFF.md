@@ -162,7 +162,9 @@ Subagents (your judgment):
      order (DONE 12-16), 2 the pop-out card's buttons (DONE 12-16), 3 the opposed melee defence (and to the phone) (DONE 12-16), 4 the
      design-rule breaks (list stripe, dropdowns, keyboard focus) (DONE 12-16), 5 the phone steppers (DONE 12-16). Then the smaller findings (DONE 12-16, see the review's Status).
      The kit's missing step-4 parts go with step 5.
-   - Then step 5: move the rest over (including the phone's dialog frame and attack screens).
+   - Step 5 (started 12-16), in this order: B phone attack (DONE), A phone panel frame (DONE), C phone edit fields
+     (DONE), E GM End scene and Add to roster tiles (DONE), D GM rule search, NPC list and Start here to frame bars,
+     F the kit's board parts, G the Rolling on phone and Goes down marks, the rule drawer over In this scene.
 3. **After the redesign:** the book read's content, the sheet's F and G decisions, the cloak feature, bridge stations,
    optional rules as switches, the gear list. Also: "next NPC attacks", a mission report, ship status bars, re-rolling
    typed real dice on the GM screen.

@@ -508,7 +508,11 @@ onDlg("defgo", async b => {
   if (await send({t: "define", what, text, dept: k && k.dataset.dk, n: n && +n.dataset.dn})) $("#dlg").close();
   else b.disabled = false;
 });
-function openDlg(title, body) {
+// the panel's frame takes the part of the game's colour, as on the GM screen: combat red for an attack or a hit, the frame
+// lilac for everything else (step 5, 12-16)
+function openDlg(title, body, part) {
+  const d = $("#dlg");
+  ["task", "combat", "ship", "social"].forEach(p => d.classList.toggle("k-part-" + p, p === (part || "task")));
   $("#dlgBody").oninput = null;
   $("#dlgTitle").textContent = title;
   $("#dlgBody").innerHTML = body;
@@ -634,7 +638,7 @@ function openRoll(call, atk) {
       </div><div class="rReadBox"><p id="rChip" class="rChip"></p><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div><div id="rBoxes" class="rBoxes" hidden></div><div class="trkBtns">
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
       <button type="button" class="btn pri" data-r="again" id="rAgain" hidden>Roll again</button>
-      <button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button><button type="button" class="btn pri" data-r="done" id="rDone" hidden>Done</button></div></div>`
+      <button type="button" class="btn" data-r="new" id="rNew" hidden>New roll</button><button type="button" class="btn pri" data-r="done" id="rDone" hidden>Done</button></div></div>`, atk || (call && call.opp) ? "combat" : "task"
   );
   if (call) {
     $("#rAttr").value = call.attr;
@@ -1495,7 +1499,7 @@ function atkDlg() {
     own = list(c.attacks),
     ws = speciesWeapons(c, own.length ? own : PWEAPONS(), speciesName(c)),
     foes = ((pub.scene || {}).turns || []).filter(t => !t.crew && !t.ally && t.id); // an ally NPC is no target (Core p. 347)
-  if (!foes.length) return openDlg("Attack", "<p>There is nobody to attack in your scene right now.</p>");
+  if (!foes.length) return openDlg("Attack", "<p>There is nobody to attack in your scene right now.</p>", "combat");
   openDlg(
     "Attack",
     html`${own.length ? "" : html`<p class="sub">Your sheet has no weapons yet, so this lists every weapon. Add yours with Edit my character.</p>`}
@@ -1507,8 +1511,8 @@ function atkDlg() {
       <input id="pEsc" type="checkbox"> <span id="pEscL"></span></label><label class="chk">
       <input id="pO" type="checkbox"> Opposed: the target is defending in melee or in cover</label>
       <label class="chk" id="pFarW" hidden><input id="pFar" type="checkbox" checked> From Medium range or further: they are prone</label><div id="pOpp" hidden>
-      ${field("pOS", "Their successes (the GM tells you)", 1, 0, 9)}</div><p class="out" id="pSum"></p><div class="trkBtns">
-      <button type="button" class="btn pri" data-pa2="go">Continue to the roll</button></div>`
+      ${field("pOS", "Their successes (the GM tells you)", "", 0, 9)}</div><p class="out" id="pSum"></p><div class="trkBtns">
+      <button type="button" class="btn pri" data-pa2="go">Continue to the roll</button></div>`, "combat"
   );
   // start on the last weapon, injury and target this character used (kept on this phone)
   const last = lastAtk(),
@@ -1542,10 +1546,14 @@ function atkDlg() {
     const tg = foes.find(t => t.id === $("#pT").value) || {},
       st = pAtkStance(tg, m);
     $("#pFarW").hidden = !(tg.prone && !m);
+    // opposed: the target defends first and their successes are the Difficulty (Core p. 290); nothing is assumed (12-16)
+    const wait = $("#pO").checked && $("#pOS").value.trim() === "";
+    $('[data-pa2="go"]').disabled = wait;
     $("#pSum").textContent =
       (m ? "Melee: Daring + Security. The target must be within reach." : "Ranged: Control + Security. The target must be in sight.") +
-      " Difficulty " +
-      (($("#pO").checked ? num("pOS", 1) : m ? 1 : 2) + st.diff + oneHandDiff(w, $("#pOne").checked)) +
+      (wait
+        ? " " + (tg.name || "The target") + " defends first: the GM rolls for them and tells you their successes. Type them in."
+        : " Difficulty " + (($("#pO").checked ? num("pOS", 0) : m ? 1 : 2) + st.diff + oneHandDiff(w, $("#pOne").checked))) +
       (st.why.length ? " (" + tg.name + " " + st.why.join("; ") + ")" : "") +
       "." +
       (reachDiff(c, m) ? " You are within Reach of an enemy: the roll adds 1." : "") +
@@ -1562,6 +1570,7 @@ onDlg("pa2=go", () => {
     w = ws[+$("#pW").value],
     tSel = $("#pT"),
     m = /melee/i.test(w.type || "");
+  if ($('[data-pa2="go"]').disabled) return; // an opposed attack waits for the defence
   try {
     localStorage.setItem(lastAtkKey(), JSON.stringify({w: w.name, i: $("#pI").value, t: tSel.value}));
   } catch (e) {
@@ -1585,7 +1594,7 @@ onDlg("pa2=go", () => {
       dept: w.nerve
         ? ["security", "science", "medicine"].reduce((a, k) => ((c.departments || {})[k] > (c.departments || {})[a] ? k : a), "security")
         : "security",
-      diff: ($("#pO").checked ? Math.max(0, num("pOS", 1)) : m ? 1 : 2) + st.diff + oneHandDiff(w, $("#pOne").checked),
+      diff: ($("#pO").checked ? Math.max(0, num("pOS", 0)) : m ? 1 : 2) + st.diff + oneHandDiff(w, $("#pOne").checked),
       focus: focusFor(c.focuses, {weapon: w, melee: m}), // e.g. Hand Phasers for a phaser
       what: "Attack " + atk.targetName + " with " + w.name
     },
@@ -1676,7 +1685,7 @@ $("#rollBtn").onclick = () => {
   if (pub && pub.me && pub.me.defeated) {
     openDlg(
       "You are Defeated",
-      "<p>A Defeated character can't take actions for the rest of the scene (Core p. 292). An ally can try First Aid to get you back up.</p>"
+      "<p>A Defeated character can't take actions for the rest of the scene (Core p. 292). An ally can try First Aid to get you back up.</p>", "combat"
     );
     return;
   }
@@ -1886,7 +1895,7 @@ function onPush(d) {
         ${d.note ? html`<p class="alert">${d.note}</p>` : ""}<div class="hOpts">
         ${d.avoid ? html`<button type="button" class="btn hAct pri" data-hit="avoid"><b>${d.avoid}</b>${d.avoidD ? html`<small>${d.avoidD}</small>` : ""}</button>` : ""}
         <button type="button" class="btn hAct" data-hit="take"><b>${d.take}</b>${d.takeD ? html`<small>${d.takeD}</small>` : ""}</button></div>
-        <p class="sub">Evading costs Stress equal to the severity; any Injury defeats you (Core p. 292).</p>`
+        <p class="sub">Evading costs Stress equal to the severity; any Injury defeats you (Core p. 292).</p>`, "combat"
     );
     $("#dlgBody").dataset.hid = d.hid;
   }

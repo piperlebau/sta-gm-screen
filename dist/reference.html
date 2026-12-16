@@ -274,7 +274,8 @@ dialog{background:var(--k-dialog);color:var(--ink);border:2px solid var(--sky);b
 dialog::backdrop{background:rgba(8,12,22,.7)}
 dialog h2{font:500 26px var(--head);letter-spacing:.02em;margin:0 0 10px}
 #dlgBody label{display:block;margin:10px 0 4px;color:var(--dim)}
-#dlgBody input[type=number],#dlgBody input[type=text],#dlgBody select{width:100%;height:44px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;font:inherit}
+/* a text box with no type (the phone's Edit my character) was left white (step 5, 12-16) */
+#dlgBody input[type=number],#dlgBody input[type=text],#dlgBody input:not([type]),#dlgBody select{width:100%;height:44px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;font:inherit}
 #dlgBody .chk{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:44px}
 #dlgBody .chk[hidden]{display:none}
 #dlgBody .endTest{border:0;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:0 18px}#dlgBody .endTest legend{padding:0;margin-bottom:2px;color:var(--ink)}
@@ -1310,6 +1311,14 @@ body.player .valOpt.challenge,body.player .valOpt.comply{border:0}
 body.player .rBar #rManual label{margin-top:0}
 .rChip:empty{display:none}
 .pCite{margin:12px 0 0;color:var(--dim);font-size:14px}
+/* step 5 (12-16): the phone's panel has the GM panel's LCARS frame. A rail down the left in the part of the game's colour
+   (combat red for an attack or a hit, the frame lilac otherwise), the title in that colour over a rule, the buttons over
+   another; square on the right, rounded where the rail starts and ends */
+body.player #dlg{border:0;border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap);background:var(--k-ground);padding:14px 12px 12px calc(16px + 12px);position:relative;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+body.player #dlg::backdrop{background:rgba(0,0,0,.6)}
+body.player #dlg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:var(--k-part,var(--k-frame));border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap)}
+body.player #dlgTitle{margin:0 0 10px;padding:0 0 8px;border-bottom:2px solid var(--k-part,var(--k-frame));font:500 28px/32px var(--k-font-display);color:var(--k-part,var(--k-frame))}
+body.player #dlgForm>.trkBtns{border-top:2px solid var(--k-part,var(--k-frame));padding-top:10px}
 </style>
 </head>
 <body class="player">

@@ -153,3 +153,11 @@ body.player .valOpt.challenge,body.player .valOpt.comply{border:0}
 body.player .rBar #rManual label{margin-top:0}
 .rChip:empty{display:none}
 .pCite{margin:12px 0 0;color:var(--dim);font-size:14px}
+/* step 5 (12-16): the phone's panel has the GM panel's LCARS frame. A rail down the left in the part of the game's colour
+   (combat red for an attack or a hit, the frame lilac otherwise), the title in that colour over a rule, the buttons over
+   another; square on the right, rounded where the rail starts and ends */
+body.player #dlg{border:0;border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap);background:var(--k-ground);padding:14px 12px 12px calc(16px + 12px);position:relative;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+body.player #dlg::backdrop{background:rgba(0,0,0,.6)}
+body.player #dlg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:var(--k-part,var(--k-frame));border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap)}
+body.player #dlgTitle{margin:0 0 10px;padding:0 0 8px;border-bottom:2px solid var(--k-part,var(--k-frame));font:500 28px/32px var(--k-font-display);color:var(--k-part,var(--k-frame))}
+body.player #dlgForm>.trkBtns{border-top:2px solid var(--k-part,var(--k-frame));padding-top:10px}

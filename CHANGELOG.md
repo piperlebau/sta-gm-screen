@@ -3,6 +3,20 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 Step 5, part 1: the phone's panels and attack; two GM dialogs (Claude Opus 5.5)
+- Step 5 (move everything else over) started. The order is in HANDOFF section 9.
+- Phone attack: the defender's successes started at 1, so a skipped defence counted as one success (the same bug as
+  the GM's, fixed this morning). Now the box starts empty and Continue to the roll waits: the line says the target
+  defends first and the GM tells you their successes (Core p. 290). testkit patk_go types 1 for older tests.
+- Phone panels have the GM panel's LCARS frame: a rail down the left in the part of the game's colour (combat red for an
+  attack, a hit, Defeated or a defence roll; the task colour otherwise), the title in that colour over a rule, and a
+  rule over the buttons. The old rounded blue box is gone.
+- Phone Edit my character: the text boxes with no type (name, species, focuses, traits) were white; they are the dark
+  fields now, on every dialog.
+- GM End this scene: the three ways on are kit tiles ("Same place", "Somewhere new", "One you prepared", each with its
+  line under it).
+- GM Add to roster: the ten kinds are tiles with a short name and a line under it, not a dropdown.
+
 ## 2026-12-16 Piper's picks on the review's "maybe intended" items (Claude Opus 5.5)
 - 1: a picked tile (and a picked pick button) has a dark ring inside it as well as the lilac fill, so it shows by shape
   too; the fills are only 1.89:1 apart. Kit bundle.css and the ChoiceTiles README; DESIGN rule 13.

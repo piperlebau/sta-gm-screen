@@ -121,3 +121,10 @@ async def atk_go(pg):
     """Roll to hit. An opposed attack waits for the defence (12-16); tests about something else type 1 success for it."""
     await pg.evaluate("() => { if ($('#kO').checked && !$('#kOS').value.trim()) $('#kOS').value = '1'; attackInput({target: $('#kOS')}); }")
     await pg.click('[data-k="go"]')
+
+
+async def patk_go(ph):
+    """The phone's Continue to the roll. An opposed attack waits for the defender's successes (12-16); tests about
+    something else type 1 for them."""
+    await ph.evaluate("() => { if ($('#pO').checked && !$('#pOS').value.trim()) { $('#pOS').value = '1'; $('#dlgBody').oninput({target: $('#pOS')}); } }")
+    await ph.click('[data-pa2="go"]')

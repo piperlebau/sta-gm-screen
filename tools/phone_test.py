@@ -3,7 +3,7 @@ must print PHONE OK. Run one part: python3 tools/phone_test.py incoming. Regroup
 playtest and engine suites. Uses the server ports of the suites it came from (8821, 8831, 8841-8846, 8851)."""
 import asyncio, base64, json, json as _json, os, pathlib, subprocess, sys, time
 from playwright.async_api import async_playwright
-from testkit import ROOT, until, check, fails, finish, shut, fresh, add_pc, gm_and_player, Server, PC, NPC, launch, settle, close_all
+from testkit import patk_go, ROOT, until, check, fails, finish, shut, fresh, add_pc, gm_and_player, Server, PC, NPC, launch, settle, close_all
 NPC1 = """(n) => { const e = Object.values(byId).find(x => x.npc && x.title === n); const c = fromNpc(e.npc, n); c.id = 'npc1'; state.chars.push(c); save(); renderRoster(); renderScene(); }"""
 
 async def tap_in(gm, sel):
@@ -109,7 +109,7 @@ async def table(b):
         if await pl.evaluate("document.querySelector('#dlg').open"): await shut(pl)
         await pl.click('[data-pa="attack"]'); await pl.select_option("#pT", "spx")
         idx = await pl.evaluate("[...document.querySelectorAll('#pW option')].findIndex(o => /phaser type-2/i.test(o.textContent))"); await pl.select_option("#pW", index=max(idx, 0))
-        await pl.click('[data-pa2="go"]'); check("phone attack opens a filled-in roll", await pl.input_value("#rAttr") == "control" and await pl.input_value("#rDept") == "security" and await pl.input_value("#rDiff") == "2")
+        await patk_go(pl); check("phone attack opens a filled-in roll", await pl.input_value("#rAttr") == "control" and await pl.input_value("#rDept") == "security" and await pl.input_value("#rDiff") == "2")
         await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "1 2"); await pl.click("#rGo"); await settle(300)
         check("a hit on the phone offers to send it", await pl.locator('[data-r="hit"]').count() == 1)
         await pl.click('[data-r="hit"]'); await settle(900)
@@ -293,7 +293,7 @@ async def roll(b):
         await ph.click('#me [data-pa="attack"]')
         wl = await ph.evaluate("[...$('#pW').options].findIndex(o => /melee/i.test(o.text))")
         await ph.select_option("#pW", str(wl)); await ph.select_option("#pT", "npc2")
-        await ph.click('[data-pa2="go"]'); await ph.wait_for_timeout(200); await shut(ph); await ph.wait_for_timeout(200)
+        await patk_go(ph); await ph.wait_for_timeout(200); await shut(ph); await ph.wait_for_timeout(200)
         await ph.click('#me [data-pa="attack"]')
         check("phone: the next attack starts on the last weapon and target",
               await ph.input_value("#pW") == str(wl) and "last used" in await ph.evaluate("$('#pW').selectedOptions[0].text") and await ph.input_value("#pT") == "npc2")
@@ -421,7 +421,7 @@ async def engine(b):
         # E8 Perfect Opportunity chosen from a value carries into the next roll, an attack here, and is logged
         await ph.evaluate("document.querySelector('[data-useval=\"Duty first\"]').click()"); await ph.click('[data-vu="po"]'); await ph.wait_for_timeout(200)
         check("E8 Set a die to 1 opens a roll with it ticked", await ph.is_checked("#rPO") and await ph.evaluate("poPending") == "Duty first")
-        await shut(ph); await ph.click('#me [data-pa="attack"]'); await ph.select_option("#pT", "npc1"); await ph.click('[data-pa2="go"]'); await ph.wait_for_timeout(200)
+        await shut(ph); await ph.click('#me [data-pa="attack"]'); await ph.select_option("#pT", "npc1"); await patk_go(ph); await ph.wait_for_timeout(200)
         chip = await ph.inner_text("#rChip")
         check("E8 it carries into the attack roll, shown as a line on the roll", await ph.is_checked("#rPO") and "Duty first" in chip and "set to 1" in chip, chip)
         await ph.click("#rGo"); await settle(900)
@@ -485,8 +485,11 @@ async def playtest(b):
         check("phone: a ranged attack isn't opposed by default", not await ph.is_checked("#pO"))
         await ph.select_option("#pW", label=await ph.evaluate("[...document.querySelectorAll('#pW option')].find(o => /melee/i.test(o.text)).text"))
         check("phone: a melee attack is opposed by default", await ph.is_checked("#pO"))
+        check("phone: opposed waits for the defender's successes, nothing assumed", await ph.input_value("#pOS") == "" and await ph.is_disabled('[data-pa2="go"]') and "defends first" in await ph.inner_text("#pSum"))
+        await ph.fill("#pOS", "2"); await ph.dispatch_event("#pOS", "input")
+        check("phone: typed successes are the Difficulty", not await ph.is_disabled('[data-pa2="go"]') and "Difficulty 2" in await ph.inner_text("#pSum"))
         await ph.select_option("#pW", label=await ph.evaluate("[...document.querySelectorAll('#pW option')].find(o => /^Phaser type-2/i.test(o.text)).text"))
-        await ph.click('[data-pa2="go"]'); await ph.wait_for_timeout(200)
+        await patk_go(ph); await ph.wait_for_timeout(200)
         check("phone: Hand Phasers is preselected for a phaser attack", await ph.input_value("#rFocusSel") == "Hand Phasers"); await shut(ph)
         await gm.evaluate("(() => { const c = state.chars.find(c => c.id === 'pc1'); c.defeated = true; c.injuries.push({name: 'Burn', type: 'Deadly', sev: 3}); save(); renderRoster(); })()"); await settle(700)
         me = await ph.inner_text("#me")
@@ -656,7 +659,7 @@ async def gear6(b):
         check("phone: a rifle's Escalation 2 is ticked the first time", await ph.is_visible("#pEscW") and await ph.is_checked("#pEsc") and "Escalation 2" in await ph.inner_text("#pEscL"))
         await ph.evaluate("$('#pO').checked = false; $('#pOne').checked = true; $('#dlgBody').oninput({target: $('#pOne')})")
         check("phone: in one hand, Difficulty 2 + 1", "Difficulty 3" in await ph.inner_text("#pSum"), await ph.inner_text("#pSum"))
-        await ph.click('[data-pa2="go"]'); await settle(300)
+        await patk_go(ph); await settle(300)
         check("phone: the roll starts at Difficulty 3", await ph.evaluate("setup().diff") == 3)
         await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", "15 16"); await ph.dispatch_event("#rDice", "input"); await ph.click("#rGo"); await settle(800)
         check("phone: the GM screen adds 2 Threat and remembers the rifle", await gm.evaluate("[state.threat, charById('pc1').drawn.join()].join()") == "2,Phaser rifle (type-3)")

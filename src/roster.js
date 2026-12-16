@@ -924,7 +924,7 @@ function formStress(c, ev) {
 $("#addChar").onclick = () => {
   openDlg(
     "Add to roster",
-    '<label for="aKind">What are you adding?</label><select id="aKind"><option value="pc">Player character</option><option value="supwiz">Supporting character, step by step</option><option value="support">Supporting character, quick form</option><option value="file">Player character from a builder file or code</option><option value="book">NPC or starship from the rulebook</option><option value="ship">Custom starship</option><option value="gen">Generate an NPC from a description</option><option value="minor">Custom Minor NPC</option><option value="notable">Custom Notable NPC</option><option value="major">Custom Major NPC</option></select><p class="sub">Rulebook NPCs open the NPC list. Pick one and choose Add to roster.</p>',
+    '<label for="aKind">What are you adding?</label><select id="aKind" data-tile-max="12"><option value="pc" data-name="Player character" data-detail="Made here">Player character</option><option value="supwiz" data-name="Supporting" data-detail="Step by step">Supporting character, step by step</option><option value="support" data-name="Supporting" data-detail="Quick form">Supporting character, quick form</option><option value="file" data-name="Player character" data-detail="From a builder file or code">Player character from a builder file or code</option><option value="book" data-name="From the book" data-detail="An NPC or starship">NPC or starship from the rulebook</option><option value="ship" data-name="Starship" data-detail="Your own">Custom starship</option><option value="gen" data-name="Generate an NPC" data-detail="From a description">Generate an NPC from a description</option><option value="minor" data-name="Minor NPC" data-detail="Your own">Custom Minor NPC</option><option value="notable" data-name="Notable NPC" data-detail="Your own">Custom Notable NPC</option><option value="major" data-name="Major NPC" data-detail="Your own">Custom Major NPC</option></select><p class="sub">Rulebook NPCs open the NPC list. Pick one and choose Add to roster.</p>',
     "Continue",
     () => {
       const k = $("#aKind").value;
@@ -1174,10 +1174,10 @@ function endSceneDlg() {
       <li>Traits: you choose which to keep.</li></ul>
       ${dying.map(c => html`<p class="alert endDying"><b>${c.name} is Dying.</b> Without medical attention they die when the scene ends.
         ${" "}Treat them first, or end it anyway: their card stays marked so you can decide what happened.</p>`)}
-      <p>Then where does the story go?</p><div class="endPick">
-      <button type="button" class="btn" data-end="here"><b>Next scene, same place</b><span>Everyone stays. Remove the traits that no longer apply.</span></button>
-      <button type="button" class="btn" data-end="new"><b>Next scene, somewhere new</b><span>Opens a new scene and brings the crew over. This one stays as you left it.</span></button>${
-        preps.length ? html`<button type="button" class="btn" data-end="prep"><b>Next scene, one you prepared</b><span>Starts it and brings the crew over. This one stays as you left it.</span></button>` : ""
+      <p>Then where does the story go?</p><div class="endPick k-choice" style="--k-cols:${preps.length ? 3 : 2}">
+      <button type="button" class="k-tile" data-end="here"><b>Same place</b><small>Everyone stays. Remove the traits that no longer apply.</small></button>
+      <button type="button" class="k-tile" data-end="new"><b>Somewhere new</b><small>Opens a new scene and brings the crew over. This one stays as you left it.</small></button>${
+        preps.length ? html`<button type="button" class="k-tile" data-end="prep"><b>One you prepared</b><small>Starts it and brings the crew over. This one stays as you left it.</small></button>` : ""
       }</div>${
         test
           ? html`<fieldset class="endTest"><legend>How did the test go?</legend>${[
