@@ -987,6 +987,10 @@ body:not(.player) #sceneLow #noteScene2:focus{outline:2px solid var(--k-line);ou
 #popCard .cardBtns .btn{min-height:44px;font-size:16px;padding:0 14px 7px 10px;border-radius:0 22px 22px 0}
 #roster .popSpace{flex:none}
 #dlg.k-part-notes{--k-part:var(--k-frame-quiet)}
+/* notes are monospaced, every character the same width, so ASCII tables line up; long lines scroll sideways instead of
+   wrapping (the owner, 12-15). The board's box, the full-notes panel and the Notes view */
+body:not(.player) :is(#noteScene2,#noteScene,#noteAll,#noteBig){font-family:var(--k-font-mono);font-size:14px;line-height:19px;white-space:pre;overflow-wrap:normal;tab-size:4}
+body:not(.player) #sceneLow #noteScene2{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
 #dlgBody .noteBig{width:100%;min-height:330px;resize:vertical;border:2px solid var(--k-line);border-radius:0 16px 16px 0;background:none;color:var(--k-ink);padding:10px 16px;font:16px/23px var(--k-font-body)}
 </style>
 </head>

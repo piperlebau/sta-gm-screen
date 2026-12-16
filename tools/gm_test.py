@@ -2244,6 +2244,8 @@ async def board1215(b):
     check("a trait is a pill with its Potency", "1" in await pg.inner_text("#traits .trait .tpot") and "smoke" in (await pg.inner_text("#traits .trait")).lower())
     await pg.click("#traits .trait"); await pg.click('#dlgBody [data-trp="x"]'); await pg.wait_for_timeout(100)
     check("Remove the trait", await pg.evaluate("cur().traits.length") == 0 and not await pg.evaluate("$('#dlg').open"))
+    mono = await pg.evaluate("['#noteScene2', '#noteScene', '#noteAll'].map(s => { const c = getComputedStyle($(s)); return /mono|consol|courier/i.test(c.fontFamily) && c.whiteSpace === 'pre'; })")
+    check("notes are monospaced and don't wrap, so ASCII tables line up (12-15)", mono == [True, True, True], mono)
     check("Battle stations is an outline, not a filled call-out", True if await pg.is_hidden("#alertBtn") else await pg.evaluate("getComputedStyle($('#alertBtn')).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent"))
     # the other views: the card pops out beside the list, its sheet grows down; Escape folds it
     await pg.evaluate("setView('rules')"); await pg.click('#roster [data-x="pc2"]'); await pg.wait_for_timeout(150)

@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-15 Notes in a monospaced font (Claude Opus 5.5)
+- The owner asked for ASCII tables in notes. Notes stay plain text (new lines and spaces kept, no formatting), now in a
+  monospaced font so columns line up, with long lines scrolling sideways instead of wrapping: the board's box, the
+  full-notes panel and the Notes view. Kit token: font family "mono" (system monospace fonts, nothing embedded).
+- Test: board1215 checks the font and the no-wrap.
+
 ## 2026-12-15 The board (redesign step 4, mockups N1 to P4) (Claude Opus 5.5)
 - The Scene view's middle shows the character the GM is acting for (the focus), big, with their buttons. Tapping a name
   in the scene list puts that character there. With no one in focus, it asks who acts: everyone at first, then the side
