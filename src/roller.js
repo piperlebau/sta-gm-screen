@@ -51,12 +51,7 @@ function openRoll(c) {
       }</div>
       <div class="rR"><span>${numStep("rDiff", "Difficulty", 1, 0, 9)}</span><span>${numStep("rBuy", "Buy dice", 0, 0, 3)}</span></div></div>
       <p class="hint" id="rGroup" hidden></p>${oppHtml()}${
-        cur().traits.length
-          ? html`<div id="rTraits"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number.</p>${cur().traits.map(
-              (t, i) =>
-                html`<div class="rtRow"><label for="rt${i}">${t.name}${t.potency > 1 ? " " + t.potency : ""}</label><select id="rt${i}" data-pot="${t.potency || 1}"><option value="0">No effect</option><option value="1">+${t.potency || 1} Difficulty</option><option value="-1">−${t.potency || 1} Difficulty</option></select></div>`
-            )}</div>`
-          : ""
+        sceneTraitsHtml("rTraits", "rt")
       }<div id="rTal" hidden></div><div id="rCrewOnly">${chk("rUseM", "Pay for bought dice with Momentum first, then add Threat", true)}</div>
       <div id="rGuide" hidden></div>
       <div id="rMore"><h3 class="fbar rLess">Less often</h3>
@@ -255,10 +250,27 @@ function shipBlock() {
   return null;
 }
 function traitMod() {
-  return [...document.querySelectorAll("#rTraits select, #rBreach select")].reduce(
-    (a, el) => a + (parseInt(el.value, 10) || 0) * (parseInt(el.dataset.pot, 10) || 1),
-    0
-  );
+  return sceneTraitMod("#rTraits select, #rBreach select");
+}
+// the scene's traits, each easier, harder or no effect on this task: one block for the GM's roll and for a roll asked of a
+// phone, so a roll comes out the same with or without a phone (council review M4, 12-16)
+function sceneTraitsHtml(boxId, pre) {
+  return cur().traits.length
+    ? html`<div id="${boxId}"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number.</p>${cur().traits.map(
+        (t, i) =>
+          html`<div class="rtRow"><label for="${pre}${i}">${t.name}${t.potency > 1 ? " " + t.potency : ""}</label><select id="${pre}${i}" data-pot="${t.potency || 1}" data-trait="${t.name}"><option value="0">No effect</option><option value="1">+${t.potency || 1} Difficulty</option><option value="-1">−${t.potency || 1} Difficulty</option></select></div>`
+      )}</div>`
+    : "";
+}
+function sceneTraitMod(sel) {
+  return [...document.querySelectorAll(sel)].reduce((a, el) => a + (parseInt(el.value, 10) || 0) * (parseInt(el.dataset.pot, 10) || 1), 0);
+}
+// the traits that changed it, for the log and the phone: "Darkness +1, Good light −1"
+function sceneTraitWhy(sel) {
+  return [...document.querySelectorAll(sel)]
+    .filter(el => +el.value)
+    .map(el => el.dataset.trait + " " + (+el.value > 0 ? "+" : "−") + (parseInt(el.dataset.pot, 10) || 1))
+    .join(", ");
 }
 // what the roller's talents need to know about this roll (talentfx.js)
 function talCtx(side, base, buy, buyT, buyM) {
@@ -501,8 +513,18 @@ function rollInput(ev) {
   $("#rRR").hidden = $("#rRRX").hidden = !rrOn;
   // the button says what's still needed: a die, then (for Determination) the value drawn on
   const valNeed = roll.rrWhy === "det" && !roll.rrVal;
-  $("#rRR").textContent = !roll.picked.length ? "Tap the dice to re-roll" : valNeed ? "Pick what they draw on" : "Re-roll " + roll.picked.length + (roll.picked.length === 1 ? " die" : " dice");
-  $("#rRR").disabled = !roll.picked.length || valNeed;
+  // real dice: each re-rolled die needs its new value, 1 to 20
+  roll.rrTyped = roll.rrTyped || {};
+  document.querySelectorAll("#dlgBody [data-rrv]").forEach(x => (roll.rrTyped[x.dataset.rrv] = x.value));
+  const typedNeed = !!(rs && rs.manual) && roll.picked.some(i => !(+roll.rrTyped[i] >= 1 && +roll.rrTyped[i] <= 20));
+  $("#rRR").textContent = !roll.picked.length
+    ? "Tap the dice to re-roll"
+    : valNeed
+      ? "Pick what they draw on"
+      : typedNeed
+        ? "Type the new values"
+        : "Re-roll " + roll.picked.length + (roll.picked.length === 1 ? " die" : " dice");
+  $("#rRR").disabled = !roll.picked.length || valNeed || typedNeed;
   if (rrOn) $("#rAgain").hidden = $("#rEdit").hidden = $("#rNewG").hidden = true;
   if (need) {
     $("#rCost").textContent = "Choose an attribute and a department for " + c.name + " to roll.";
@@ -727,7 +749,8 @@ function rollShow() {
     plain = !roll.attack && !roll.ship && !s.opp && !roll.shipAct,
     cost = !ok && plain && s.side === "crew" && !!roll.cost, // succeed at a cost (Core p. 259): it works, with 1 more complication
     nComp = comps + (cost ? 1 : 0),
-    canRR = !s.manual && !(roll.ship && roll.ship.done),
+    // typed real dice can be re-rolled too: the new values are typed in (12-16, council review M2)
+    canRR = !(roll.ship && roll.ship.done),
     rr = !!roll.rr && canRR;
   if (cost) roll.logText += " It succeeds at a cost: 1 more complication, no Momentum.";
   const capOf = (v, t, d, f, isComp) => {
@@ -784,6 +807,14 @@ function rollShow() {
       roll.rrWhy === "det"
         ? html`<p class="k-group-label">Drawing on</p><div class="k-choice" style="--k-cols:${Math.min(3, dvals.length)}">${dvals.map(
             v => html`<button type="button" class="k-tile k-small" data-r="rrval" data-v="${v}" aria-pressed="${roll.rrVal === v ? "true" : "false"}"><b>${v}</b></button>`
+          )}</div>`
+        : ""
+    }${
+      // real dice: the re-rolled dice are rolled at the table, and their new values typed here
+      s.manual && roll.picked.length
+        ? html`<p class="k-group-label">Real dice: the new values</p><div class="rRRTyped">${roll.picked.map(
+            (i, k) =>
+              html`<label>Die ${String(k + 1)} (was ${String(roll.dice[i])})<input type="number" inputmode="numeric" min="1" max="20" data-rrv="${String(i)}" value="${(roll.rrTyped || {})[i] || ""}"></label>`
           )}</div>`
         : ""
     }</div>`;
@@ -1004,6 +1035,7 @@ onDlg("r", b => {
   if (a === "rrmode" || a === "rrcancel") {
     roll.rr = a === "rrmode";
     roll.picked = [];
+    roll.rrTyped = {};
     roll.rrWhy = roll.rrVal = null;
     rollShow();
     return rollInput();
@@ -1033,6 +1065,12 @@ onDlg("r", b => {
       $("#rNote").textContent = "Tap one or more dice first.";
       return;
     }
+    // real dice: nothing is paid until every re-rolled die has its new value
+    const typed = roll.setup && roll.setup.manual;
+    if (typed && roll.picked.some(i => !(+(roll.rrTyped || {})[i] >= 1 && +(roll.rrTyped || {})[i] <= 20))) {
+      $("#rNote").textContent = "Type each re-rolled die's new value, 1 to 20.";
+      return;
+    }
     // Moment of Inspiration (Core p. 262): 1 Determination re-rolls any number of your dice; an NPC's value costs 3 Threat (p. 346)
     const c = rollWho(),
       n = roll.picked.length,
@@ -1049,7 +1087,8 @@ onDlg("r", b => {
       state.threat = Math.max(0, state.threat - pay.pool + pay.add);
       addLog(c.name + " uses a value (" + NPC_VALUE + " Threat) to re-roll " + dn + " (Core p. 346).", cur().id);
     } else if (roll.rrWhy === "talent" || roll.rrWhy === "aim") addLog((c ? c.name : "The roller") + " re-rolls " + dn + (roll.rrWhy === "aim" ? " (Aim)." : " (a talent)."), cur().id);
-    roll.picked.forEach(i => (roll.dice[i] = d20()));
+    roll.picked.forEach(i => (roll.dice[i] = typed ? +roll.rrTyped[i] : d20()));
+    roll.rrTyped = {};
     roll.picked = [];
     roll.rr = false;
     roll.rrWhy = roll.rrVal = null;

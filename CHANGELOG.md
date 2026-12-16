@@ -3,6 +3,21 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 Three of the council's shared pieces (Claude Opus 5.5)
+- Re-roll typed real dice on the GM screen (council M2): the dice of a typed roll can be picked to re-roll. The picked
+  dice are rolled at the table and their new values typed in boxes under them; the button waits ("Type the new
+  values"), and nothing is paid (Determination, a value's Threat) until every value is in. The phone already did this.
+  Test: gm_test typedrr1216.
+- GM-only log lines (council M3): addLog(text, scene, id, {gm: true}) marks a line GM only. The table server never sends
+  it to a phone; the GM's log shows "GM only" on it. In All rolls, with rolls shown to players, each line has "Hide from
+  players" / "Show to players". For the secret rows still to build (a hidden weapon, a lie, a held action, a cloak).
+  Test: phone_test gmlog1216.
+- Ask to roll has the scene's traits (council M4, first part): the same block as the GM's roll (roller.js
+  sceneTraitsHtml), so the phone's Difficulty includes them, and the phone sees which traits changed it ("Darkness +2").
+  NPC talents that change a player's roll (Guile and Cunning, The Shroud) are not in it yet. Test: phone_test
+  calltraits1216.
+- Full suite: ALL OK.
+
 ## 2026-12-16 Row 129: Reversal, Divide the group, trait count (Claude Opus 5.5)
 - Row 129 unticked in the Sheet (council M5): it had build work in it.
 - Reversal (Core p. 328): once per adventure. After it is spent, End this scene opens at once (the scene ends

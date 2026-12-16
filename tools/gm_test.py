@@ -2342,6 +2342,23 @@ async def frame1211(b):
     await pg.context.close()
 
 
+async def typedrr1216(b):
+    """2026-12-16 council review M2: typed real dice can be re-rolled on the GM screen. The re-rolled dice are rolled at the
+    table and their new values typed; nothing is paid until every new value is in."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {})
+    await pg.evaluate("openRoll(charById('pc1')); $('#rAttr').value = 'control'; $('#rDept').value = 'command'; rollFill(); rollInput()")
+    await pg.fill("#rDiff", "1"); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "19 20"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    check("typed dice: a failure, and the dice can be picked to re-roll", "Failure" in await pg.inner_text("#rResult") and not await pg.is_disabled('#rResult [data-r="pick"][data-i="0"]'))
+    await pg.click('#rResult [data-r="pick"][data-i="0"]'); await pg.wait_for_timeout(80)
+    check("picked: a box for its new value, and the button waits for it", await pg.locator('[data-rrv="0"]').count() == 1 and await pg.is_disabled("#rRR") and "type the new values" in (await pg.inner_text("#rRR")).lower())
+    await pg.click('[data-r="rrwhy"][data-v="talent"]'); await pg.fill('[data-rrv="0"]', "2"); await pg.dispatch_event('[data-rrv="0"]', "input")
+    check("typed: the button re-rolls", not await pg.is_disabled("#rRR") and "re-roll 1 die" in (await pg.inner_text("#rRR")).lower())
+    await pg.click("#rRR"); await pg.wait_for_timeout(100)
+    check("the typed value replaces the die, and the result is worked out again", await pg.evaluate("roll.dice[0]") == 2 and "Success" in await pg.inner_text("#rResult"))
+    check("the re-roll is logged", await pg.evaluate("state.log.some(l => / re-rolled to /.test(l.text))"))
+    check("no page errors (typedrr1216)", not errs, errs[:2])
+
 async def owner1216(b):
     """2026-12-16 Piper's picks on the review's "maybe intended" items: a picked tile has a ring too; the Rules strip shows
     only the position bar (no browser scrollbar); the card that pops out stops above the frame's bottom bar."""
@@ -2514,7 +2531,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

@@ -767,6 +767,35 @@ async def strip1215(b):
         check("phone: reopening Rules slides the row back to the picked section", abs(await pl.evaluate("$('#rail').scrollLeft") - r[1]) <= 1)
         check("no page errors (phone strip1215)", not errs, errs[:2])
 
+async def calltraits1216(b):
+    """2026-12-16 council review M4: Ask to roll has the scene's traits, as the GM's own roll does, so a roll comes out the
+    same with or without a phone. The phone gets the Difficulty with the traits in it, and which traits."""
+    with Server(8867 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate("cur().traits.push({id: 't1', name: 'Darkness', potency: 2}); save(); renderScene()")
+        await gm.evaluate("callRoll(charById('pc1'))"); await gm.wait_for_timeout(200)
+        check("Ask to roll lists the scene's traits", await gm.locator("#cTraits select").count() == 1)
+        await gm.select_option("#cAttr", "insight"); await gm.select_option("#cDept", "science"); await gm.fill("#cDiff", "1")
+        await gm.select_option("#ct0", "1"); await gm.dispatch_event("#ct0", "input")
+        check("the trait counts: Difficulty 1 + 2, and the preview says why", "Difficulty 3 (Darkness +2)" in await gm.inner_text("#cPrev"), await gm.inner_text("#cPrev"))
+        await gm.click('[data-call="send"]'); await settle(900)
+        body = await pl.inner_text("#dlgBody")
+        check("the phone's roll is Difficulty 3 and names the trait", "Difficulty 3" in body and "Darkness +2" in body, body[:200])
+        check("no page errors (phone calltraits1216)", not errs, errs[:2])
+
+async def gmlog1216(b):
+    """2026-12-16 council review: a log line marked GM only never reaches the phones; the GM can hide any line, and show
+    it again."""
+    with Server(8866 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate("state.shareLog = true; addLog('Open line for the table.'); addLog('Secret: the Klingon hides a dagger.', null, null, {gm: true}); save()"); await settle(1200)
+        txt = await pl.content()
+        check("phone: the open line shows, the GM-only line doesn't", "Open line for the table." in txt and "hides a dagger" not in txt)
+        check("GM: the line is marked GM only", "gm only" in (await gm.inner_text("#logRow")).lower())
+        await gm.click("#logAll"); await gm.click('[data-lgm]:near(:text("Open line for the table."))'); await settle(1200)
+        check("GM: Hide from players keeps an open line off the phones too", "Open line for the table." not in await pl.content())
+        check("no page errors (phone gmlog1216)", not errs, errs[:2])
+
 async def defence1216(b):
     """2026-12-16 fresh review, Player Must fix 1: an opposed attack on a player character can ask their phone for the
     defence; its successes fill in the GM's attack."""
@@ -834,7 +863,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

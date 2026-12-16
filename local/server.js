@@ -115,8 +115,8 @@ function publicView(charId) {
     ship: playerShip(chars, sc),
     // the campaign year (for uniform colours) and the stardate the GM set, if any
     year: (s.campaign && +s.campaign.year) || 0, stardate: String(s.stardate || "").slice(0, 20),
-    // a log line that names a hidden character is left out entirely
-    log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id && !veilHits(m, x.text)).slice(-5).map(x => ({t: x.t, text: x.text})) : [],
+    // a log line that names a hidden character, or one marked GM only (log.js addLog), is left out entirely
+    log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id && !x.gm && !veilHits(m, x.text)).slice(-5).map(x => ({t: x.t, text: x.text})) : [],
     // an unnamed scene is "Scene 2" on the GM screen (sceneLabel in state.js), so the same here
     scene: sc ? {name: sc.name || "Scene " + (scenes.indexOf(sc) + 1), round: sc.round || 1, next: (t => (t === "crew" ? "crew" : t === "gm" ? "npc" : ""))(sc.turn != null ? sc.turn : sc.init && sc.init.side ? (sc.init.side === "crew" ? "gm" : "crew") : ""),
       // who the GM has picked to act (board.js focusOn); a hidden NPC is left out, so the phone says the NPCs go next

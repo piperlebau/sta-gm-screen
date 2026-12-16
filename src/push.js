@@ -51,7 +51,8 @@ function callShipDmg() {
 }
 const callDiff = () => {
   const d = callShipDmg();
-  return clamp(num("cDiff", 1), 0, 9) + (d && $("#cBrOn") && $("#cBrOn").checked && !d.destroyed && !d.critical ? d.n : 0);
+  // the scene's traits count here as on the GM's roll (roller.js sceneTraitsHtml)
+  return Math.max(0, clamp(num("cDiff", 1), 0, 9) + sceneTraitMod("#cTraits select")) + (d && $("#cBrOn") && $("#cBrOn").checked && !d.destroyed && !d.critical ? d.n : 0);
 };
 // common starting points for a task (the GM can change either half); our own shortlist, not a book table
 const QUICK_ROLLS = [
@@ -82,7 +83,15 @@ function callPreview() {
     f = $("#cFocus").value;
   $("#cPrev").textContent =
     a && d
-      ? (w ? w + ": " : "") + cap(a) + " + " + cap(d) + ", Difficulty " + callDiff() + (f ? ", using your " + f + " focus" : "") + "."
+      ? (w ? w + ": " : "") +
+        cap(a) +
+        " + " +
+        cap(d) +
+        ", Difficulty " +
+        callDiff() +
+        (sceneTraitWhy("#cTraits select") ? " (" + sceneTraitWhy("#cTraits select") + ")" : "") +
+        (f ? ", using your " + f + " focus" : "") +
+        "."
       : "Choose an attribute and a department.";
   const dm = callShipDmg(),
     br = $("#cBr");
@@ -118,7 +127,7 @@ function callRoll(c) {
       <span><label for="cAttr">Attribute</label><select id="cAttr">${opt(ATTR, c.attributes)}</select></span><span>
       <label for="cDept">Department</label><select id="cDept">${opt(DEPT, c.departments)}</select></span></div><div class="two"><span><label for="cFocus">Focus that applies</label><select id="cFocus">
       <option value="">None, or let them decide</option>${list(c.focuses).map(f => html`<option>${f}</option>`)}</select></span></div>
-      ${oppHtml()}
+      ${oppHtml()}${sceneTraitsHtml("cTraits", "ct")}
       ${all.length ? html`<label for="cShip">Ship assisting</label><select id="cShip"><option value="">None</option>${ships.map(x => html`<option value="${x.id}">${x.name}</option>`)}${away.map(x => html`<option value="${x.id}">${x.name}, in ${sn(x.sceneId)}</option>`)}</select><div class="two" id="cShipPick" hidden><span><label for="cSys">Ship system</label><select id="cSys"></select></span><span><label for="cSDept">Ship department</label><select id="cSDept"></select></span></div>
         <label class="chk" id="cBr" hidden><input id="cBrOn" type="checkbox" checked> <span id="cBrL"></span></label><p class="alert" id="cShipStop" hidden></p>` : ""}
       <p id="cMsg" class="sub" aria-live="polite">They tap Roll and the result comes back to Incoming and the roll log.</p>
@@ -221,7 +230,8 @@ onDlg("call=send", async b => {
   const callId = uid(),
     o = oppInfo(), // someone resists: the phone names them, and its result says whether they won (opposed.js)
     res = o ? {name: o.name, side: o.side, set: o.set} : null,
-    callPush = {kind: "call", callId, attr, dept, diff, focus, what, assist, res},
+    tw = sceneTraitWhy("#cTraits select"), // the phone sees which traits changed the Difficulty (they're on its screen anyway)
+    callPush = {kind: "call", callId, attr, dept, diff, focus, what: (what + (tw ? (what ? " " : "") + "(" + tw + ")" : "")).slice(0, 160), assist, res},
     sent = await pushTo(c, callPush);
   b.disabled = false;
   if (sent) askSave(c, "call", callId, callPush);

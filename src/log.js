@@ -1,11 +1,15 @@
 // ---- roll log: recent rolls per scene, optionally shared with players by the table server
-function addLog(text, sceneId, id) {
-  const e = state.log.find(x => id && x.id === id);
+// opts.gm: a GM-only line, never sent to the phones (server.js): a secret the players mustn't see in the shared log, like a
+// hidden weapon, a lie, a held action or a cloaked ship (council review 12-16). The GM can also hide any line in All rolls.
+function addLog(text, sceneId, id, opts) {
+  const e = state.log.find(x => id && x.id === id),
+    gm = !!(opts && opts.gm);
   if (e) {
     e.text = text;
     e.t = Date.now();
+    if (gm) e.gm = true;
   } else {
-    state.log.push({id: id || uid(), t: Date.now(), sceneId: sceneId || cur().id, text: String(text).slice(0, 300)});
+    state.log.push(Object.assign({id: id || uid(), t: Date.now(), sceneId: sceneId || cur().id, text: String(text).slice(0, 300)}, gm ? {gm: true} : {}));
     if (state.log.length > 40) state.log.splice(0, state.log.length - 40);
   }
   save();
@@ -25,7 +29,7 @@ function renderLog() {
     .filter(x => x.sceneId === cur().id)
     .slice(-4)
     .reverse();
-  el.innerHTML = html`${mine.length ? mine.map(x => html`<span class="logItem">${x.text}</span>`) : html`<span class="sub">No rolls yet in this scene.</span>`}${state.log.length ? html`<button class="lnk" id="logAll">All rolls</button>` : ""}`;
+  el.innerHTML = html`${mine.length ? mine.map(x => html`<span class="logItem">${x.gm ? html`<i class="logGm">GM only</i> ` : ""}${x.text}</span>`) : html`<span class="sub">No rolls yet in this scene.</span>`}${state.log.length ? html`<button class="lnk" id="logAll">All rolls</button>` : ""}`;
 }
 function logDrawer() {
   const rows = state.log
@@ -33,7 +37,9 @@ function logDrawer() {
     .reverse()
     .map(x => {
       const i = state.scenes.findIndex(s => s.id === x.sceneId);
-      return html`<li><span class="sub">${logTime(x.t)}${i >= 0 ? html`, ${sceneLabel(state.scenes[i], i)}` : ""}</span><br>${x.text}</li>`;
+      return html`<li><span class="sub">${logTime(x.t)}${i >= 0 ? html`, ${sceneLabel(state.scenes[i], i)}` : ""}</span>${x.gm ? html` <i class="logGm">GM only</i>` : ""}<br>${x.text}${
+        state.shareLog ? html` <button type="button" class="lnk" data-lgm="${x.id}">${x.gm ? "Show to players" : "Hide from players"}</button>` : ""
+      }</li>`;
     })
     .join("");
   showDrawer(
@@ -53,6 +59,18 @@ $("#dbody").addEventListener("change", ev => {
     state.shareLog = ev.target.checked;
     save();
   }
+});
+// one line kept from the players, or shown to them again
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-lgm]");
+  if (!b) return;
+  const e = state.log.find(x => x.id === b.dataset.lgm);
+  if (!e) return;
+  if (e.gm) delete e.gm;
+  else e.gm = true;
+  save();
+  renderLog();
+  logDrawer();
 });
 onDrawer("lg=clear", b => {
   if (!b.dataset.sure) {
