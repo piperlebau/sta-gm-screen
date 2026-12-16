@@ -62,11 +62,11 @@ const SHEETS = [
         t: "You pick who goes first: normally a player character.",
         note: "The one the story points to, or the highest Daring if unclear. If the NPCs clearly have the jump, as in an ambush, an NPC can go first; if it's unclear, 1 Threat lets one."
       },
-      {t: "That character takes one major action and any minor actions.", note: "Tap their turn word in In this scene when they're done.", try: "Tap Ready on the test character's row."},
+      {t: "That character takes one major action and any minor actions.", note: "Press Turn done on the board when they're done, or tap their turn word in In this scene.", try: "Tap Ready on the test character's row."},
       {
         t: "The other side picks who goes next, from those who haven't acted.",
         note: "To keep the initiative instead: 2 Momentum (a player can add 2 Threat instead; NPCs pay 2 Threat). Whoever gets the turn then hands the next one to the other side.",
-        try: "The choice is at the top of In this scene: keep it, or pass the turn."
+        try: "After Turn done, the board offers it: keep it, or pick someone from the other side."
       },
       {t: "Nobody acts twice in a round.", note: "When one side has nobody left, the other side finishes its turns.", try: "Tap Ready on the Klingon Warrior's row."},
       {t: "When everyone has acted, start the next round.", act: "next", try: "Start the next round: every row goes back to Ready."}

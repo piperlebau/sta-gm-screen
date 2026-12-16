@@ -89,6 +89,7 @@ body.player #pNoteBar[hidden]{display:none}
 .pTurn small{font-size:13px;line-height:1.3}
 .pTurn b{font:600 28px/1 var(--head);letter-spacing:.04em;text-transform:uppercase}
 .pTurn.wait{background:var(--band);color:var(--ink)}
+.pTurn.side{background:var(--k-well);color:var(--apricot);box-shadow:inset 0 0 0 3px var(--apricot)}
 .pTurn.done,.pTurn.out{background:var(--k-well);color:var(--dim)}
 .pTurn.out b{color:var(--red,var(--k-side-gm))}
 .pSceneT{margin:6px 0 0;color:var(--dim);font-size:14px}

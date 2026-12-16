@@ -3,6 +3,23 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 Turn order fixes, from the fresh review (Claude Opus 5.5)
+- The fresh review of steps 1 to 4 is in docs/review/step4-fresh-review.md. This entry fixes its turn-order findings
+  (GM Must fix 1 to 3, Player Must fix 2, GM Smaller 5).
+- Whose turn it is is now kept apart from the offer to keep the initiative (scene field "turn"). Keep the initiative
+  keeps the same side's turn; Pass the turn gives it to the other side; before, both wiped it and the board fell back
+  to "Who acts?". A campaign saved before this reads its turn from the old offer.
+- When one side has no one left, the other side carries on, and the board says so. When everyone has acted, the board
+  shows "Round N is over" with Next round (it never showed in a real round before).
+- The offer (Keep the initiative, Pass the turn) is one element: on the board under the "who acts" line in the Scene
+  view, and back under Next round in In this scene in the other views. Picking someone from the other side passes.
+- The phones: "Your turn" only on the phone of the character the GM picked (the board's focus, scene field "acting");
+  "Waiting" with who is acting on the others; "Crew's turn: decide together who goes next" on the players' side;
+  "Ready" when no one is picked. A hidden NPC acting is not named.
+- "Who acts?" now says how the first turn is picked, including 1 Threat to let an NPC go first when in doubt
+  (Core p. 277). The "A combat round" steps point at the board's Turn done.
+- Tests: gm_test turns1216 (14 checks), phone_test turns1216 (7 checks).
+
 ## 2026-12-15 Notes in a monospaced font (Claude Opus 5.5)
 - The owner asked for ASCII tables in notes. Notes stay plain text (new lines and spaces kept, no formatting), now in a
   monospaced font so columns line up, with long lines scrolling sideways instead of wrapping: the board's box, the

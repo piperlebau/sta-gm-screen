@@ -381,6 +381,8 @@ const faithOf = c => !!c && c.kind === "pc" && talentMoment([c], "value", specie
 // Keeping the initiative (Core p. 260 Momentum table: 2, Immediate; not again until an opponent has acted)
 // an ally NPC takes its turns on the players' side (the owner's ruling, 2026-12-03, after Modiphius's 2e "Jem'Hadar" example of play)
 const sideOf = c => ((isShip(c) ? c.side !== "gm" : crewSide(c)) ? "crew" : "gm");
+// whose turn it is: "crew", "gm" or "" (anyone). A campaign saved before 12-16 has only the offer: the other side's.
+const turnOf = sc => (sc.turn != null ? sc.turn : sc.init && sc.init.side ? (sc.init.side === "crew" ? "gm" : "crew") : "");
 // who can still take a turn: players' ships don't take turns (their crew do); NPC ships take as many as their Scale (p. 297)
 const takesTurns = x => !(isShip(x) && x.side !== "gm");
 const left = (sc, side) => state.chars.some(x => x.sceneId === sc.id && !x.defeated && !x.acted && takesTurns(x) && sideOf(x) === side);
@@ -397,7 +399,11 @@ function turnDone(c) {
   if (sc.keptBy && sc.keptBy !== side) sc.keptBy = "";
   // Strafing Run's re-roll lasts for the one turn after the free Keep the Initiative (talentfx.js)
   sc.strafeRe = null;
+  // init: the offer to keep the initiative, while both sides still have someone to act. turn: whose turn it is now, the
+  // other side's, or this side's again when the other side has no one left; "" when the round is over (Core p. 277)
   sc.init = left(sc, other) && left(sc, side) ? {side, by: c.name, id: c.id} : null;
+  sc.turn = left(sc, other) ? other : left(sc, side) ? side : "";
+  sc.acting = "";
 }
 // Strafing Run (Core p. 159): the helm flew Attack Pattern this turn, so keeping the initiative after it costs nothing
 const strafeFree = sc => !!(sc.init && sc.strafe && sc.strafe.by === sc.init.id && sc.strafe.round === sc.round);
@@ -486,6 +492,7 @@ $("#initBar").addEventListener("click", ev => {
         ").",
       sc.id
     );
+    sc.turn = i.side; // kept: the same side acts again
   }
   sc.init = null;
   save();
@@ -509,7 +516,8 @@ function turnInit(c) {
     }
   } else if (undone) {
     const sc = state.scenes.find(x => x.id === c.sceneId);
-    if (sc && sc.init && sc.init.by === c.name) sc.init = null;
+    // their turn is taken back: it is their side's turn again
+    if (sc && sc.init && sc.init.by === c.name) (sc.init = null), (sc.turn = sideOf(c));
   }
 }
 

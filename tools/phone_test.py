@@ -764,6 +764,31 @@ async def strip1215(b):
         check("phone: reopening Rules slides the row back to the picked section", abs(await pl.evaluate("$('#rail').scrollLeft") - r[1]) <= 1)
         check("no page errors (phone strip1215)", not errs, errs[:2])
 
+async def turns1216(b):
+    """2026-12-16 fresh review: Your turn only on the phone of the character the GM picked; the crew's side decides who
+    goes; a hidden NPC acting is not named (DESIGN rule 10, Core p. 277)."""
+    with Server(8864 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate("""() => { const t = charById('pc1'), o = Object.assign(JSON.parse(JSON.stringify(t)), {id: 'pc2', name: 'Okafor'});
+          state.chars.push(o); setView('scene'); save(); renderRoster(); renderScene(); }""")
+        await gm.evaluate(NPC, ["Klingon Warrior", "kw"])
+        await gm.evaluate(NPC, ["Klingon Warrior", "kh"])
+        await gm.evaluate("() => { const h = charById('kh'); h.name = 'Lurking Klingon'; h.hidden = true; h.src = 'other'; save(); renderRoster(); }"); await settle(500)
+        word = lambda: pl.inner_text(".pTurn b")
+        line = lambda: pl.inner_text(".pTurn small")
+        check("phone: no one picked yet, Ready (not Your turn)", (await word()).lower() == "ready", await word())
+        await gm.evaluate("focusOn('pc1')"); await settle(500)
+        check("phone: the GM picks this character, Your turn", (await word()).lower() == "your turn", await word())
+        await gm.evaluate("focusOn('pc2')"); await settle(500)
+        check("phone: someone else picked, Waiting, and who is acting", (await word()).lower() == "waiting" and "okafor is acting" in (await line()).lower(), await line())
+        await gm.click('#roster .turn[data-id="pc2"]'); await settle(500)
+        check("phone: after a player's turn, the NPCs go next", (await word()).lower() == "waiting" and "npcs go next" in (await line()).lower(), await line())
+        await gm.evaluate("focusOn('kh')"); await settle(500)
+        check("phone: a hidden NPC acting is not named", "lurking" not in (await pl.content()).lower() and (await word()).lower() == "waiting")
+        await gm.click('#roster .turn[data-id="kw"]'); await settle(500)
+        check("phone: the crew's turn, decide together who goes", (await word()).lower() == "crew's turn" and "decide together" in (await line()).lower(), await line())
+        check("no page errors (phone turns1216)", not errs, errs[:2])
+
 async def frame1211(b):
     """2026-12-11 the phone as a PADD: rank, ship and stardate in the header, the department's uniform colour, Red Alert
     on the frame, the hit as an incoming hail with the GM screen's words."""
@@ -788,7 +813,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

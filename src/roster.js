@@ -184,8 +184,8 @@ function renderRoster() {
   const here = state.chars.filter(c => c.sceneId === cur().id),
     away = state.chars.filter(c => c.sceneId !== cur().id),
     order = [...here.filter(isCrew), ...here.filter(c => !isCrew(c) && !isShip(c)), ...here.filter(isShip)],
-    i = cur().init,
-    nextSide = i ? (i.side === "crew" ? "npc" : "crew") : "", // after a turn, the other side goes next (Core p. 260)
+    t = turnOf(cur()),
+    nextSide = t ? (t === "crew" ? "crew" : "npc") : "", // whose turn it is now (play.js turnDone; Core p. 277)
     shown = new Set();
   let popCard = "";
   const rows = order.map(c => {
@@ -1128,6 +1128,7 @@ onDlg("nr", () => {
 function nextRoundGo() {
   cur().init = null;
   cur().keptBy = "";
+  cur().turn = cur().acting = "";
   const pn = shipRoundEnd(cur().id);
   state.chars.forEach(c => {
     if (c.sceneId === cur().id) {
@@ -1334,6 +1335,7 @@ function endScene(newName, into) {
   sc.round = 1;
   sc.init = null;
   sc.keptBy = null;
+  sc.turn = sc.acting = "";
   state.asks = (state.asks || []).filter(x => x.kind !== "call"); // roll requests belong to the scene that ended
   const what =
     (had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled" + (ships ? ", ship shields back to full" + (here.some(c => isShip(c) && c.side !== "gm") ? ", Reserve Power back" : "") : "");

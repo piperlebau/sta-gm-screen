@@ -2324,11 +2324,56 @@ async def frame1211(b):
     await pg.context.close()
 
 
+async def turns1216(b):
+    """2026-12-16 fresh review, turn order (Core p. 277): Keep the initiative and Pass the turn keep whose turn it is; one
+    side carries on when the other has no one left; the round's end shows; the offer is one element, on the board in the
+    Scene view and in In this scene elsewhere; picking from the other side passes."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate("() => { window.STA_OPEN_ALL = false; }")
+    await pg.evaluate(PC, {}); await pg.evaluate(PC, {"id": "pc2", "name": "Okafor"})
+    await pg.evaluate(NPC, ["Klingon Warrior", "kw"]); await pg.evaluate(NPC, ["Klingon Warrior", "kw2"])
+    await pg.evaluate("state.momentum = 2; state.threat = 4; setView('scene'); pools(); renderRoster(); renderScene(); renderInit()"); await pg.wait_for_timeout(150)
+    head = lambda: pg.inner_text("#focus .fHead")
+    await pg.click('#focus [data-fx="pc1"]'); await pg.wait_for_timeout(80)
+    check("a pick is the one acting, for the phones", await pg.evaluate("cur().acting") == "pc1")
+    await pg.click("#focus .fDone"); await pg.wait_for_timeout(100)
+    check("Turn done: the GM's turn, the keep offer on the board", "gm's turn" in (await head()).lower() and await pg.evaluate("!!$('#focus #initRow') && !$('#initRow').hidden")
+          and await pg.locator('#focus [data-init="m"]').count() == 1 and await pg.evaluate("cur().acting") == "")
+    await pg.click('#focus [data-init="m"]'); await pg.wait_for_timeout(100)
+    check("Keep the initiative: still the players' turn, 2 Momentum paid", "players' turn" in (await head()).lower() and await pg.evaluate("[cur().turn, state.momentum]") == ["crew", 0]
+          and await pg.is_hidden("#initRow"))
+    check("the list marks the players Next", await pg.locator('#roster .turn.next[data-id="pc2"]').count() == 1 and await pg.locator('#roster .turn.next[data-id="kw"]').count() == 0)
+    await pg.click('#focus [data-fx="pc2"]'); await pg.click("#focus .fDone"); await pg.wait_for_timeout(100)
+    check("the players have all acted: the NPCs carry on, no offer", "gm's turn" in (await head()).lower() and "carry on" in (await pg.inner_text("#focus .sub")).lower()
+          and await pg.evaluate("cur().init") is None)
+    await pg.click('#focus [data-fx="kw"]'); await pg.click("#focus .fDone"); await pg.wait_for_timeout(100)
+    await pg.click('#focus [data-fx="kw"]'); await pg.wait_for_timeout(80)
+    await pg.click("#focus .fDone"); await pg.wait_for_timeout(100)
+    check("everyone has acted: Round 1 is over, with Next round", "round 1 is over" in (await head()).lower() and await pg.locator('#focus [data-fx="__round"]').count() == 1)
+    await pg.click('#focus [data-fx="__round"]'); await pg.wait_for_timeout(100)
+    check("Next round: round 2, who acts?", (await head()).lower().startswith("who acts") and await pg.evaluate("[cur().round, cur().turn]") == [2, ""])
+    await pg.click('#focus [data-fx="pc1"]'); await pg.click("#focus .fDone"); await pg.wait_for_timeout(100)
+    await pg.click('#focus [data-init="pass"]'); await pg.wait_for_timeout(100)
+    check("Pass the turn: the GM's turn stays", "gm's turn" in (await head()).lower() and await pg.evaluate("cur().turn") == "gm" and await pg.locator('#roster .turn.next[data-id="kw"]').count() == 1)
+    await pg.click('#focus [data-fx="kw"]'); await pg.click("#focus .fDone"); await pg.wait_for_timeout(100)
+    check("after an NPC's turn the GM can keep it for 2 Threat", await pg.locator('#focus [data-init="g"]').count() == 1)
+    await pg.click('#focus [data-init="g"]'); await pg.wait_for_timeout(100)
+    check("the NPCs kept it: still the GM's turn, 2 Threat spent", "gm's turn" in (await head()).lower() and await pg.evaluate("[cur().turn, state.threat]") == ["gm", 2])
+    await pg.evaluate("nextRoundGo()"); await pg.wait_for_timeout(80)
+    await pg.click('#focus [data-fx="pc1"]'); await pg.click("#focus .fDone"); await pg.wait_for_timeout(100)
+    await pg.click('#focus [data-fx="kw"]'); await pg.wait_for_timeout(100)
+    check("picking someone from the other side passes: the offer goes", await pg.is_hidden("#initRow") and await pg.evaluate("[cur().init, cur().acting]") == [None, "kw"])
+    await pg.evaluate("setView('rules')"); await pg.wait_for_timeout(80)
+    check("in the other views the offer is back in In this scene", await pg.evaluate("$('#side').contains($('#initRow')) && !$('#focus').contains($('#initRow'))"))
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "sheetdata.js"), encoding="utf-8").read()
+    check("the combat round steps name the board's Turn done", "Press Turn done on the board" in t and "top of In this scene" not in t)
+    check("no page errors (turns1216)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

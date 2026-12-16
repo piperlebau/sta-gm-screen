@@ -10,12 +10,23 @@ const focusColour = c => (isShip(c) ? "var(--k-action)" : isCrew(c) ? "var(--k-f
 const canAct = c => !c.defeated && takesTurns(c);
 const turnSide = c => (sideOf(c) === "crew" ? "crew" : "npc");
 function nextTurnSide() {
-  const i = cur().init;
-  return i ? (i.side === "crew" ? "npc" : "crew") : "";
+  const t = turnOf(cur());
+  return t ? (t === "crew" ? "crew" : "npc") : "";
 }
+// picking who acts: the phones show who it is (server.js). Picking someone from the other side while the offer to keep
+// the initiative is open passes the turn.
 function focusOn(id) {
   focusId = id;
+  const sc = cur(),
+    c = state.chars.find(x => x.id === id && x.sceneId === sc.id),
+    acts = !!c && canAct(c) && !c.acted;
+  if (acts && sc.init && sideOf(c) !== sc.init.side) sc.init = null;
+  if ((sc.acting || "") !== (acts ? id : "")) {
+    sc.acting = acts ? id : "";
+    save();
+  }
   renderRoster();
+  renderInit();
   const f = $("#focus");
   if (f) f.scrollIntoView({block: "nearest"});
 }
@@ -66,21 +77,31 @@ function chooserHtml(here) {
   }
   const pill = p =>
     html`<button type="button" class="btn fPick ${p.side}${p.turns && !p.ready ? " done" : ""}" data-fx="${p.c.id}"><b>${p.name}</b><small>${p.turns && !p.ready ? "Acted this round" : p.line}</small></button>`;
-  const anyReady = picks.some(p => p.turns && p.ready);
+  const anyReady = picks.some(p => p.turns && p.ready),
+    acted = picks.some(p => p.turns && !p.ready);
+  // everyone who takes turns has acted: the round is over (Core p. 277)
+  if (acted && !anyReady)
+    return html`<div class="fFrame" style="--c:var(--k-frame)"><h2 class="fHead"><i class="fCap"></i><b>Round ${String(cur().round)} is over</b><i class="fBar"></i></h2><p class="sub">Everyone has acted. Start the next round, or tap any name in the list to act for them.</p><div class="fPicks"><button type="button" class="btn fPick go" data-fx="__round">Next round</button></div></div>`;
   if (ns && anyReady) {
     const mine = picks.filter(p => p.side === ns),
-      ready = mine.filter(p => p.ready);
+      ready = mine.filter(p => p.ready),
+      others = picks.some(p => p.turns && p.ready && p.side !== ns);
     // the side whose turn it is has no one left: the other side carries on until everyone has acted (Core p. 277)
     const list1 = ready.length ? mine : picks.filter(p => p.turns && p.ready);
     const title = !ready.length ? "Who acts next?" : ns === "crew" ? "Players' turn: who acts?" : "GM's turn: which NPC acts?";
+    const sub = !ready.length
+      ? "That side has no one left to act this round, so the others carry on."
+      : !others
+        ? (ns === "crew" ? "The NPCs have all acted, so the players carry on" : "The players have all acted, so the NPCs carry on") + " until everyone has had a turn (Core p. 277)."
+        : ns === "crew"
+          ? "The players choose one of their characters who hasn't acted (Core p. 277)."
+          : "You choose one NPC who hasn't acted (Core p. 277).";
     return html`<div class="fFrame" style="--c:${ns === "crew" ? "var(--k-frame)" : "var(--k-side-gm)"}"><h2 class="fHead"><i class="fCap"></i><b>${title}</b><i class="fBar"></i><b class="fState">Round ${String(cur().round)}</b><i class="fEnd"></i></h2>
-      <p class="sub">${!ready.length ? "That side has no one left to act this round, so the others carry on." : ns === "crew" ? "The players choose one of their characters who hasn't acted (Core p. 277)." : "You choose one NPC who hasn't acted (Core p. 277)."} Or tap any name in the list.</p>
+      <p class="sub">${sub} Or tap any name in the list.</p>
       <div class="fPicks">${list1.map(pill)}</div></div>`;
   }
-  if (ns && !anyReady)
-    return html`<div class="fFrame" style="--c:var(--k-frame)"><h2 class="fHead"><i class="fCap"></i><b>Round ${String(cur().round)} is over</b><i class="fBar"></i></h2><p class="sub">Everyone has acted. Start the next round, or tap any name in the list to act for them.</p><div class="fPicks"><button type="button" class="btn fPick go" data-fx="__round">Next round</button></div></div>`;
   return html`<div class="fFrame" style="--c:var(--k-frame)"><h2 class="fHead"><i class="fCap"></i><b>Who acts?</b><i class="fBar"></i></h2>
-    <p class="sub">Tap a character to act for them. In a fight, you choose who takes the first turn (Core p. 277).</p><div class="fPicks">${picks.map(pill)}</div></div>`;
+    <p class="sub">Tap a character to act for them. In a fight, you pick who goes first: a player character, the highest Daring if unclear; an NPC if they clearly have the jump; or spend 1 Threat to let an NPC go first when it's in doubt (Core p. 277).</p><div class="fPicks">${picks.map(pill)}</div></div>`;
 }
 function renderFocus() {
   const f = $("#focus");
@@ -88,9 +109,18 @@ function renderFocus() {
   const here = state.chars.filter(c => c.sceneId === cur().id),
     c = here.find(x => x.id === focusId);
   if (!c) focusId = "";
+  // the turn offer (Keep the initiative, Pass the turn) is one element: on the board in the Scene view, otherwise back
+  // under Next round in In this scene. It leaves the focus before the focus is redrawn.
+  const ir = $("#initRow");
+  if (ir && f.contains(ir)) $("#roundRow").after(ir);
   f.classList.toggle("sheet", !!c && sheetOpen.has(c.id));
   f.innerHTML = c ? focusHtml(c, here) : chooserHtml(here);
   compactCard(f);
+  if (ir && boardView() === "scene") {
+    const fr = f.querySelector(".fFrame"),
+      at = fr && (fr.querySelector(".fPicks") || fr.querySelector(".fBody"));
+    if (at) at.before(ir);
+  }
   const d = f.querySelector(".fDone"),
     row = f.querySelector(".fBody > .card > .cardBtns");
   if (d && row) row.append(d);

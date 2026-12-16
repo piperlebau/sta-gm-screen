@@ -156,12 +156,17 @@ function draw() {
 function turnHtml(c) {
   const sc = pub.scene;
   if (!sc) return html`<div class="pTurn wait" role="status"><small id="pScene">No scene yet.</small><b>Waiting</b></div>`;
-  const where = sc.name + ". Round " + sc.round + ".";
-  let k = "",
-    word = "Your turn",
-    sub = where + (sc.next === "crew" ? " The crew goes next." : "");
+  const where = sc.name + ". Round " + sc.round + ".",
+    act = sc.acting;
+  // Your turn only on the phone of the character the GM picked; the crew's side decides together who goes (Core p. 277)
+  let k = "wait",
+    word = "Ready",
+    sub = where;
   if (c.defeated) [k, word, sub] = ["out", "Defeated", where];
   else if (c.acted) [k, word, sub] = ["done", "Acted", where + " Wait for the next round."];
+  else if (act && act.id === c.id) [k, word, sub] = ["", "Your turn", where];
+  else if (act) [k, word, sub] = ["wait", "Waiting", where + " " + act.name + " is acting."];
+  else if (sc.next === "crew") [k, word, sub] = ["side", "Crew's turn", where + " Decide together who goes next."];
   else if (sc.next === "npc") [k, word, sub] = ["wait", "Waiting", where + " The NPCs go next."];
   const tr = sc.traits.map(t => t.name + (t.potency > 1 ? " " + t.potency : "")),
     tu = sc.turns.map(t => t.name + (t.id === c.id ? " (you)" : "") + " " + (t.acted ? "acted" : "ready"));
