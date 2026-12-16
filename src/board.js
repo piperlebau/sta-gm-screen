@@ -204,8 +204,12 @@ function popFit() {
   p.style.maxHeight = "none";
   // under its name; where there's more room above the name, above it instead (its name stays in sight, to fold it again),
   // scrolling inside if it's taller than the room
+  // it stops above the frame's bottom bar (the save note shows there), as Piper chose 12-16
+  const fb = $("#frameBot"),
+    fbr = fb && fb.getBoundingClientRect(),
+    floor = fbr && fbr.height ? Math.min(innerHeight - 14, fbr.top - 6) : innerHeight - 14;
   const h = p.offsetHeight,
-    below = innerHeight - 14 - (r.bottom + 4),
+    below = floor - (r.bottom + 4),
     above = r.top - 4 - side.top,
     under = h <= below || below >= above;
   const top = under ? r.bottom + 4 : Math.max(side.top, r.top - 4 - h);

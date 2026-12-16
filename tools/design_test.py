@@ -67,22 +67,24 @@ AUDIT = r"""([sel, rules]) => {
 
 # rule 9 (fresh layout, 2026-11-26): nothing on the board is cut off. Content may sit in a part that scrolls; it may not be
 # clipped by a box that doesn't scroll, cut inside its own box, or pushed off the screen. A scroller with its scrollbar
-# hidden counts as clipping (the old scene bar cut names that way).
+# hidden counts as clipping (the old scene bar cut names that way), unless it names another visible sign that it scrolls
+# (data-scroll-sign: the Rules strip's position bar, Piper's pick 12-16).
 FIT = r"""() => {
   const out = [], root = document.querySelector('#app');
   const vis = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !el.closest('[hidden]'); };
   const name = el => (el.id ? '#' + el.id : el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : '')) + ' "' + (el.textContent || el.value || el.placeholder || '').trim().replace(/\s+/g, ' ').slice(0, 28) + '"';
-  const scrolls = s => /auto|scroll/.test(s.overflowX + s.overflowY) && s.scrollbarWidth !== 'none';
-  const clips = s => /hidden|clip/.test(s.overflowX + s.overflowY) || (/auto|scroll/.test(s.overflowX + s.overflowY) && s.scrollbarWidth === 'none');
+  const sign = el => !!(el && el.dataset && el.dataset.scrollSign && document.querySelector(el.dataset.scrollSign) && vis(document.querySelector(el.dataset.scrollSign)));
+  const scrolls = (s, el) => /auto|scroll/.test(s.overflowX + s.overflowY) && (s.scrollbarWidth !== 'none' || sign(el));
+  const clips = (s, el) => /hidden|clip/.test(s.overflowX + s.overflowY) || (/auto|scroll/.test(s.overflowX + s.overflowY) && s.scrollbarWidth === 'none' && !sign(el));
   for (const el of root.querySelectorAll('button, input, textarea, select, a, h1, h2, h3, p, label, td, th, b, .sub')) {
     if (!vis(el) || el.closest('.sr')) continue;
     const r = el.getBoundingClientRect(), s = getComputedStyle(el);
-    if (clips(s) && !scrolls(s) && s.textOverflow !== 'ellipsis' && !/INPUT|TEXTAREA|SELECT/.test(el.tagName) && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) out.push('9 cut inside its own box: ' + name(el));
+    if (clips(s, el) && !scrolls(s, el) && s.textOverflow !== 'ellipsis' && !/INPUT|TEXTAREA|SELECT/.test(el.tagName) && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) out.push('9 cut inside its own box: ' + name(el));
     let reach = false;
     for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
       const as = getComputedStyle(a);
-      if (scrolls(as)) { reach = true; break; }
-      if (clips(as)) { const ar = a.getBoundingClientRect(); if (r.bottom > ar.bottom + 1 || r.right > ar.right + 1 || r.top < ar.top - 1 || r.left < ar.left - 1) { out.push('9 cut off by ' + name(a) + ': ' + name(el)); break; } }
+      if (scrolls(as, a)) { reach = true; break; }
+      if (clips(as, a)) { const ar = a.getBoundingClientRect(); if (r.bottom > ar.bottom + 1 || r.right > ar.right + 1 || r.top < ar.top - 1 || r.left < ar.left - 1) { out.push('9 cut off by ' + name(a) + ': ' + name(el)); break; } }
     }
     if (!reach && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1)) out.push('9 off the screen: ' + name(el));
   }

@@ -53,7 +53,8 @@
 .k-tile small { font-size: 13px; line-height: 16px; color: var(--k-on-color); }
 .k-tile:hover { filter: brightness(1.12); }
 .k-tile:disabled { opacity: .4; cursor: default; filter: none; }
-.k-tile[aria-pressed="true"], .k-tile[aria-checked="true"] { background: var(--k-pick); color: var(--k-on-color); }
+/* picked: the light fill and a dark ring inside it, so it shows by shape too, not only by a fill 1.89:1 from the pill (WCAG asks 3:1; Piper 12-16) */
+.k-tile[aria-pressed="true"], .k-tile[aria-checked="true"] { background: var(--k-pick); color: var(--k-on-color); box-shadow: inset 0 0 0 3px var(--k-on-color), 0 0 0 2px var(--k-pick); }
 /* a number the choice carries (a weapon's severity, a target's Stress, an attribute's rating), with what it is under it */
 .k-tile.k-has-num { padding-left: 64px; }
 .k-num { position: absolute; left: 0; top: 0; bottom: 0; width: 54px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 6px; border-right: 3px solid var(--k-on-color); font: 600 28px/1 var(--k-font-display); }
@@ -684,6 +685,10 @@ body:not(.player) #sessClock{background:var(--k-frame-quiet-deep)}
 /* Prep's rules strip shows whole panels: two or three share the width instead of a fixed 400 px that cut the last one
    mid-word (independent review) */
 body:not(.player) #cols:not(.npcs):not(.list){container-type:inline-size}
+/* one "more to the side" sign: the position bar (#colPos); the browser's own scrollbar is hidden. The wheel, trackpad,
+   keyboard and the bar still scroll it (Piper, 12-16) */
+body:not(.player) #cols:not(.npcs):not(.list){scrollbar-width:none}
+body:not(.player) #cols:not(.npcs):not(.list)::-webkit-scrollbar{display:none}
 /* a whole number of columns plus a peek of the next one, the first sign there is more to the side (kit ColumnStrip) */
 @container (max-width:699px){body:not(.player) #cols .panel{flex-basis:calc(100cqw - 40px)}}
 @container (min-width:700px) and (max-width:1219px){body:not(.player) #cols .panel{flex-basis:calc((100cqw - 64px - 24px) / 2)}}
@@ -935,7 +940,7 @@ select.k-tiled{position:absolute!important;width:1px!important;height:1px!import
 #dlgBody .pickB b{position:absolute;left:0;top:0;bottom:0;width:50px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;border-right:3px solid var(--k-on-color);font:600 26px/1 var(--k-font-display)}
 #dlgBody .pickB b:empty{display:none}
 #dlgBody .pickB:has(b:empty){padding-left:12px}
-#dlgBody .pickB[aria-pressed=true]{background:var(--k-pick);color:var(--k-on-color)}
+#dlgBody .pickB[aria-pressed=true]{background:var(--k-pick);color:var(--k-on-color);box-shadow:inset 0 0 0 3px var(--k-on-color),0 0 0 2px var(--k-pick)}
 #dlgBody .pickB:hover{filter:brightness(1.12)}
 #dlgBody .pickRow{margin:0 0 6px}
 #dlgBody .k-row{margin:6px 0}
@@ -1329,7 +1334,7 @@ body.player .rBar #rManual label{margin-top:0}
 </div>
 </div>
 <div id="mid">
-<div id="content" tabindex="-1"><div id="drawerHead" role="tablist" aria-label="Rules sections"></div><div id="cols"></div><div id="colPos" class="colPos" hidden><div class="colSeg" role="group" aria-label="Jump to a topic"></div><span class="colPosT"></span><div class="colTip" hidden></div></div></div>
+<div id="content" tabindex="-1"><div id="drawerHead" role="tablist" aria-label="Rules sections"></div><div data-scroll-sign="#colPos" id="cols"></div><div id="colPos" class="colPos" hidden><div class="colSeg" role="group" aria-label="Jump to a topic"></div><span class="colPosT"></span><div class="colTip" hidden></div></div></div>
 <div id="side"><section class="panel" id="mePanel" aria-label="My character"><div id="me"></div></section></div>
 </div>
 

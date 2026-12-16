@@ -4,7 +4,7 @@ Pick one (or several) from six options or fewer: a weapon, a target, the stun or
 This replaces the dropdown for every short list. LCARS pills (the owner's pick, 12-11: mockups H4 and J1).
 
 - Every option is a pill (`k-tile`) with its name in capitals at the bottom right. The pick is the bright lilac
-  (`aria-pressed="true"`); the rest are the dimmer pill colour.
+  (`aria-pressed="true"`) with a dark ring inside it, so it shows by shape too; the rest are the dimmer pill colour.
 - An optional detail line in small under the name ("Ranged, Deadly only", "Out of 12").
 - A number the choice carries (a weapon's severity, a target's Stress) sits in a block on the left: `k-has-num` on the
   tile, `<span class="k-num">4<i>Sev</i></span>` inside it.

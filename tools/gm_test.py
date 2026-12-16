@@ -2325,6 +2325,20 @@ async def frame1211(b):
     await pg.context.close()
 
 
+async def owner1216(b):
+    """2026-12-16 Piper's picks on the review's "maybe intended" items: a picked tile has a ring too; the Rules strip shows
+    only the position bar (no browser scrollbar); the card that pops out stops above the frame's bottom bar."""
+    pg, errs = await fresh(b, 1024, 768)
+    await pg.evaluate("() => { window.STA_OPEN_ALL = false; }")
+    await pg.evaluate(PC, {"species": "Vulcan"}); await pg.evaluate(PC, {"id": "pc2", "name": "Okafor"}); await pg.evaluate(NPC, ["Klingon Warrior", "kw"])
+    await pg.evaluate("setView('scene'); renderRoster(); renderScene(); attackDlg(charById('kw'))"); await pg.wait_for_timeout(250)
+    check("a picked tile has a ring as well as the light fill", await pg.evaluate("getComputedStyle(document.querySelector('.k-tile[aria-pressed=true]')).boxShadow") != "none")
+    await pg.evaluate("closeDlg(); setView('rules')"); await pg.wait_for_timeout(250)
+    check("the Rules strip: the position bar, no browser scrollbar", await pg.is_visible("#colPos") and await pg.evaluate("$('#cols').offsetHeight - $('#cols').clientHeight") == 0)
+    await pg.click('#roster [data-x="pc1"]'); await pg.wait_for_timeout(200); await pg.click('#popCard .cardBtns [data-c="open"]'); await pg.wait_for_timeout(250)
+    check("the card with its sheet stops above the frame's bottom bar", await pg.evaluate("$('#popCard').getBoundingClientRect().bottom <= $('#frameBot').getBoundingClientRect().top"))
+    check("no page errors (owner1216)", not errs, errs[:2])
+
 async def smalls1216(b):
     """2026-12-16 fresh review, the smaller findings: Potency stops at 1 (removing is its own button); clearing a search
     goes back to the board; steppers say "of"; the Rules sections are a tablist; the notes sit in a well; the list's rows
@@ -2483,7 +2497,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

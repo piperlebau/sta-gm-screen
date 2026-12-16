@@ -3,6 +3,17 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 Piper's picks on the review's "maybe intended" items (Claude Opus 5.5)
+- 1: a picked tile (and a picked pick button) has a dark ring inside it as well as the lilac fill, so it shows by shape
+  too; the fills are only 1.89:1 apart. Kit bundle.css and the ChoiceTiles README; DESIGN rule 13.
+- 2: the phone's department cap stays (approved with mockup J3).
+- 3: the Attack button stays filled combat red: written into DESIGN rule 15 as its one exception.
+- 4: the card that pops out stops above the frame's bottom bar (the save note stays in sight) and scrolls inside.
+- 5: the Rules strip shows one "more to the side" sign, the position bar: the browser's scrollbar is hidden. The wheel,
+  trackpad, keyboard and the bar still scroll it. design_test lets a scroller with a hidden scrollbar name its visible
+  sign (data-scroll-sign), so it isn't counted as clipping.
+- Test: gm_test owner1216.
+
 ## 2026-12-16 The fresh review's smaller findings (Claude Opus 5.5)
 - Designer Smaller 1: a hidden NPC's dashed outline has room inside it on the board and the card that pops out.
 - Designer Smaller 2 (part): while an attack is set up, the list's rows say Acting and Target; while a roll is set up,
