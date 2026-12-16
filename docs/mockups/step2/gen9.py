@@ -28,13 +28,13 @@ XCSS = """<style>
 def segs(n, of, new=0, col=LIL, w=9):
     return "".join(f'<i style="display:inline-block;width:{w}px;height:9px;margin-right:2px;background:{col if k < n else ("#FF9A8A" if k < n + new else "#2A3150")}"></i>' for k in range(of))
 
-def trekboard(rows, mom=2, threat=6, alert=True):
+def trekboard(rows, mom=2, threat=6, alert=True, view="SCENE"):
     """The GM board with the extras: the ship's name, a stardate, Red Alert in the frame, Stress bars, sensor words."""
     bar = RED if alert else LIL
     h = ""
     h += ab(12, 12, 128, 112, f"background:{LIL};border-radius:40px 0 0 0;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;padding:0 10px 8px",
             '<span class="t" style="color:#000;font-size:24px;line-height:1">USS AJAX</span><span class="t" style="color:#000;font-size:13px;letter-spacing:.06em">STARDATE 47634.4</span>')
-    for i, (n, c) in enumerate([(v, INK if v == "SCENE" else LIL) for v in ("SCENE", "RULES", "NPCS", "NOTES")]):
+    for i, (n, c) in enumerate([(v, INK if v == view else LIL) for v in ("SCENE", "RULES", "NPCS", "NOTES")]):
         h += ab(12, 128 + i * 48, 128, 44, f"background:{c};display:flex;align-items:center;justify-content:flex-end;padding:0 12px", f'<span class="t" style="color:#000;font-size:18px">{n}</span>')
     h += ab(12, 322, 128, 216, "background:#3B3460")
     for i, (n, c) in enumerate([("HELP", LIL), ("JOIN CODE", APR)]):
@@ -117,6 +117,7 @@ F = {
  "J2-trek-hit.dc.html": ("J2 Trek: Lieutenant T'Lir is hit", trekboard(ROWS_J2) + panel("Lieutenant T'Lir is hit", J2, quiet("Cancel"), J2SUM), HEAD, TAIL),
  "J3-trek-padd-hail.dc.html": ("J3 Trek: the hail on T'Lir's PADD", J3, PH, PT),
 }
-for f, (title, inner, hd, tl) in F.items():
+if __name__ == "__main__":
+  for f, (title, inner, hd, tl) in F.items():
     open(OUT + f, "w").write(hd.format(title=title).replace("</head>", LCSS + XCSS + "</head>") + inner + tl)
     print(f)
