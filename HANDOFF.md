@@ -113,6 +113,10 @@ Subagents (your judgment):
 - Run one or two at a time, never more than four.
 - Ask her before anything big (several agents or a wide audit).
 - A fresh-agent design review runs only at the end of a redesign step, and only after you ask her.
+- Name a row of a Sheet by its row number on the sheet, never by its place in a list you read. When you save rows to
+  a file, key them by row number. (12-16: a list index read as a row number made a correct finding look wrong.)
+- Before you overrule a finding, read its source (the cited page, the row, the earlier check). A mismatch can be your
+  own error.
 
 ## 7. Where things are
 | Path | Purpose |
