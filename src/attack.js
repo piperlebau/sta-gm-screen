@@ -183,7 +183,7 @@ function attackInput(ev) {
       T.name +
       " has " +
       dt +
-      ": when they buy dice by adding Threat to defend, they may re-roll " +
+      (crewSide(T) ? ": when they buy dice by adding Threat to defend, they may re-roll " : ": when they buy dice by spending Threat to defend, they may re-roll ") +
       (dt === "The Ushaan" ? "any of their dice." : "the whole pool.") +
       " If they roll real dice, type their successes after it.";
   $("#kChW").hidden = !charge;
@@ -259,7 +259,8 @@ onDlg("k", b => {
     if (!again) {
       state.momentum -= useM;
       state.threat = Math.max(0, state.threat + addT - (crew ? 0 : db.cost));
-      dlg.def = {t: T.id, n: db.n, threat: addT > 0, used: false};
+      // an NPC spends Threat where a player character would add it (Core p. 347), so its bought dice count too (p. 153)
+      dlg.def = {t: T.id, n: db.n, threat: addT > 0 || (!crew && db.cost > 0), used: false};
     } else dlg.def.used = true;
     const d = ush ? dlg.def.d.map((v, i) => (pick.includes(i) ? d20() : v)) : Array.from({length: again ? dlg.def.n : db.n}, d20),
       rolled = d.reduce((x, v) => x + scoreDie(v, tn, T.departments.security || 0, !!foc), 0),

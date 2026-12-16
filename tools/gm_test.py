@@ -1181,6 +1181,13 @@ async def ships_talents(b):
     await pg.click("#kDefRe"); await pg.wait_for_timeout(80)
     check("the re-roll is logged, costs nothing more, and is used up", await pg.evaluate("state.log.some(l => /re-rolled their defence with Warrior's Spirit/.test(l.text))") and await pg.evaluate("state.threat") == t0 + 1 and not await pg.is_visible("#kDefRe"))
     await pg.evaluate("closeDlg()")
+    # council review 12-16: an enemy Klingon defending spends Threat for its dice (Core p. 347), so Warrior's Spirit works too
+    await pg.evaluate("charById('kw').special = (charById('kw').special || []).concat({name: \"Warrior's Spirit\", text: 'x'}); state.threat = 3; save(); attackDlg(charById('pc1'))")
+    await pg.evaluate("$('#kT').value = 'kw'; attackInput({target: $('#kT')}); $('#kW').value = String([...$('#kW').options].findIndex(o => /melee/i.test(o.text))); attackInput({target: $('#kW')})")
+    check("an NPC's Warrior's Spirit says it spends Threat", await pg.is_visible("#kTal") and "spending Threat" in await pg.inner_text("#kTal"), await pg.inner_text("#kTal"))
+    await pg.click('[data-nudge="1"][data-for="kDB"]'); await pg.click('[data-k="defroll"]'); await pg.wait_for_timeout(80)
+    check("an NPC that spent Threat on its defence gets the Warrior's Spirit re-roll", await pg.evaluate("state.threat") == 2 and await pg.is_visible("#kDefRe"))
+    await pg.evaluate("closeDlg()")
     # The Ushaan (Core p. 151) re-rolls any number of the defence dice: only the ones the player ticks
     await pg.evaluate("const k = charById('pc1'); k.special = k.special.filter(s => s.name !== \"Warrior's Spirit\"); k.special.push({name: 'The Ushaan', text: 'x'}); state.momentum = 0; save(); attackDlg(charById('kw'))")
     await pg.select_option("#kT", "pc1"); await pg.dispatch_event("#kT", "input")

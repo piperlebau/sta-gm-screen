@@ -3,6 +3,15 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 Council review of the 194 decisions; Warrior's Spirit for NPCs (Claude Opus 5.5)
+- A fresh agent checked the 194 reference-row decisions from the designer, GM and player seats, with the book and the
+  code: docs/review/decisions-council-review.md (119 fine, 75 with a concern; 13 to look at, 22 smaller).
+- The Sheet: rows 192 (Moopsy, story only), 195 (Sehlat, no rule) and 198 (Tribble, an ordinary roll) ticked; row 196
+  (Hook Spider's Web) waits for the zone tracker. 77 of 194 ticked.
+- Fix (row 169): an enemy Klingon defending in melee never got Warrior's Spirit, because the re-roll needed Threat
+  added, and an NPC spends Threat instead (Core p. 347 mirrors it; p. 153). Now an NPC's Threat-bought defence dice
+  count; the hint says "spending Threat" for an NPC. Test in gm_test ships_talents.
+
 ## 2026-12-16 Step 5, part 2: frame bars, the drawer, the kit's board parts (Claude Opus 5.5)
 - D: the rule search's results, the NPC list and Start here have FrameBar headings, like the Rules strip (they were
   orange boxes).
