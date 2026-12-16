@@ -152,8 +152,9 @@ Subagents (your judgment):
 1. **Her first session is not played yet** (2026-12-13 was skipped). After it, ask her what it turned up. Fix that first.
 2. **The redesign** (CHANGELOG "Redesign", docs/design-critique.md, docs/gm-actions-ranked.md). New features wait
    until step 4 is done.
-   - Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171. Rows G, H and J are not on it yet.
-   - Parts kit artifact: slug 6d86f9e8-7e12-43bb-bf5e-a3979d0ddb78. Republish it with the LCARS look.
+   - Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to J).
+   - Parts kit artifact: slug 6d86f9e8-7e12-43bb-bf5e-a3979d0ddb78 (its project/ is design/kit/). Send changed files,
+     then design-system.json last, with lastChange updated.
    - Step 4 done: docked panel, tiles, the roll (GM and phone), the LCARS look, attack and hit, the frame extras.
    - Step 4 left: the ColumnStrip in the Rules view, the old colours moved to kit tokens, the board.
    - Then step 5: move the rest over (including the phone's dialog frame and attack screens).
