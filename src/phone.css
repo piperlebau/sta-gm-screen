@@ -1,5 +1,5 @@
 /* ===== player page (redesign 2026-11): fuller LCARS frame, one column up to 600 px at every width. Rules in DESIGN.md ===== */
-body.player{--pf:#8E9AC0;--pb:#8E9AC0;--pf2:#5E6E99;--pl:max(8px,calc(50% - 292px))}
+body.player{--pf:var(--k-frame-quiet);--pb:var(--k-frame-quiet);--pf2:var(--k-frame-quiet-deep);--pl:max(8px,calc(50% - 292px))}
 html:has(body.player){scroll-padding-bottom:96px;scroll-padding-top:80px}
 body.player #app{display:block;height:auto;max-width:600px;margin:0 auto;padding:8px 8px calc(84px + env(safe-area-inset-bottom)) 42px;box-sizing:border-box}
 body.player #frameTop,body.player #frameBot,body.player #rail h1,body.player .railfill,body.player #poolMean,body.player #needBtn,body.player #mDown,body.player #mUp,body.player #tDown,body.player #tUp,body.player #pAsk[hidden]{display:none!important}
@@ -27,12 +27,12 @@ body.player #qWrap{margin:0 0 10px}body.player #qWrap #q{width:100%;min-height:4
 
 /* the frame: top elbow with the tabs (stays at the top), a thin rail down the left, bottom elbow with the pools and Roll */
 #pTop{display:none}
-body.player #pTop{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:48px 14px;margin:-8px 0 6px -34px;padding-top:8px;background:#000}
+body.player #pTop{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:48px 14px;margin:-8px 0 6px -34px;padding-top:8px;background:var(--k-ground)}
 #pTop .pElb{grid-row:1/3;grid-column:1;background:var(--pf);border-radius:22px 0 0 0}
 #pTop .pIn{grid-row:2;grid-column:2;width:14px;background:radial-gradient(circle at 100% 100%,#000 13.5px,var(--pf) 14px)}
 #pTabs{grid-row:1;grid-column:2;display:flex;gap:4px;min-width:0}
 #pTabs .pExt{flex:none;width:30px;background:var(--pf)}
-.ptab,#pHelp{display:flex;align-items:flex-end;justify-content:flex-end;min-width:0;padding:0 10px 6px;border:0;border-radius:0;background:var(--pf);color:#000;font:600 20px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.ptab,#pHelp{display:flex;align-items:flex-end;justify-content:flex-end;min-width:0;padding:0 10px 6px;border:0;border-radius:0;background:var(--pf);color:var(--k-on-color);font:600 20px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .ptab{flex:1}
 .ptab[aria-selected=true]{background:var(--ink)}
 #pHelp{flex:none;width:72px;justify-content:center;border-radius:0 24px 24px 0;background:var(--pf2)}
@@ -43,7 +43,7 @@ body.player #pStrip{position:fixed;z-index:3;left:var(--pl);top:0;bottom:calc(10
 #pStrip i:nth-child(1){height:190px}
 #pStrip i:nth-child(2){height:70px;background:var(--lilac)}
 #pStrip i:nth-child(3){flex:1;background:var(--pf2);border-radius:0 0 0 22px}
-body.player #top{position:fixed;z-index:5;left:calc(var(--pl) + 22px);right:var(--pl);bottom:0;top:auto;display:flex;flex-wrap:nowrap;gap:4px;align-items:stretch;margin:0;padding:0 0 calc(10px + env(safe-area-inset-bottom));background:#000;border:0}
+body.player #top{position:fixed;z-index:5;left:calc(var(--pl) + 22px);right:var(--pl);bottom:0;top:auto;display:flex;flex-wrap:nowrap;gap:4px;align-items:stretch;margin:0;padding:0 0 calc(10px + env(safe-area-inset-bottom));background:var(--k-ground);border:0}
 body.player #top::before{content:"";flex:none;width:14px;height:56px;background:var(--pf2)}
 body.player #top::after{content:"";position:absolute;left:0;top:-14px;width:14px;height:14px;background:radial-gradient(circle at 100% 0,#000 13.5px,var(--pf2) 14px)}
 body.player #top .grow{display:none}
@@ -53,7 +53,7 @@ body.player .pool{position:relative;flex:1 1 0;min-width:0;height:56px;margin:0;
 body.player .pool .plbl{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-end;padding:6px 10px 0;color:var(--dim);font-size:12px;font-weight:500;line-height:1.2;text-decoration:none}
 body.player #pips .pip{display:none}
 body.player #pips .pnum,body.player #threatN{display:block;margin:0;min-width:0;font:600 26px/1 var(--head);color:var(--ink);text-align:right}
-body.player #pAsk,body.player #rollBtn{flex:none;height:56px;min-height:56px;margin:0;padding:0 16px;border:0;border-radius:0;background:var(--pf);color:#000;font:600 20px/1 var(--head);letter-spacing:.06em;text-transform:uppercase}
+body.player #pAsk,body.player #rollBtn{flex:none;height:56px;min-height:56px;margin:0;padding:0 16px;border:0;border-radius:0;background:var(--pf);color:var(--k-on-color);font:600 20px/1 var(--head);letter-spacing:.06em;text-transform:uppercase}
 body.player #rollBtn{padding:0 24px;border-radius:0 28px 28px 0;background:var(--sky);font-size:24px}
 
 /* Rules view: section buttons as frame blocks */
@@ -63,15 +63,15 @@ body.player #rail::-webkit-scrollbar{display:none}
 body.player #rail .nav{display:none}
 body.player:not(.rv) #rail .nav[data-s]:not([data-s=__book]):not([data-s=__roster]){display:flex;align-items:flex-end;justify-content:flex-end;flex:1 1 auto;height:44px;padding:0 12px 6px;border-radius:0;font-size:17px}
 /* the sections as LCARS pills, the pick in the bright lilac, as on the GM screen (mockup K2) */
-body.player:not(.rv) #rail .nav[data-s]:not([data-s=__book]):not([data-s=__roster]){background:var(--k-pill);color:#000;flex:none;white-space:nowrap;border-radius:0 22px 22px 0}
-body.player:not(.rv) #rail .nav[data-s][aria-current=page]:not([data-s=__book]){background:var(--k-pick);color:#000}
+body.player:not(.rv) #rail .nav[data-s]:not([data-s=__book]):not([data-s=__roster]){background:var(--k-pill);color:var(--k-on-color);flex:none;white-space:nowrap;border-radius:0 22px 22px 0}
+body.player:not(.rv) #rail .nav[data-s][aria-current=page]:not([data-s=__book]){background:var(--k-pick);color:var(--k-on-color)}
 
 /* thumb sizes (rule 7) and LCARS buttons */
 body.player .btn,body.player .sm,body.player .rnd{min-height:44px;min-width:44px}
-body.player .btn{height:auto;border:0;border-radius:22px;padding:0 18px;background:var(--pb);color:#000;font:600 18px/1.1 var(--head);letter-spacing:.03em}
+body.player .btn{height:auto;border:0;border-radius:22px;padding:0 18px;background:var(--pb);color:var(--k-on-color);font:600 18px/1.1 var(--head);letter-spacing:.03em}
 body.player .btn.pri{background:var(--sky)}
 body.player .btn:disabled{background:var(--band);color:var(--dim)}
-body.player .sm,body.player .rnd{border:0;border-radius:22px;background:var(--pb);color:#000;font:600 26px/1 var(--head)}
+body.player .sm,body.player .rnd{border:0;border-radius:22px;background:var(--pb);color:var(--k-on-color);font:600 26px/1 var(--head)}
 body.player .lnk{min-height:44px;display:inline-flex;align-items:center}
 body.player summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 body.player label.chk{min-height:44px;display:flex;align-items:center;gap:10px}
@@ -79,20 +79,20 @@ body.player select,body.player input:not([type=checkbox]):not([type=radio]):not(
 body.player .pickB{min-height:44px}
 body.player #dlg .trkBtns{flex-wrap:wrap}
 /* the main button stays in sight in long dialogs (Edit my character) */
-body.player #dlgBody .trkBtns:has(> .btn.pri){position:sticky;bottom:0;z-index:2;margin-top:10px;padding:8px 0 4px;background:#0F1626;box-shadow:0 -10px 12px -6px #0F1626}
+body.player #dlgBody .trkBtns:has(> .btn.pri){position:sticky;bottom:0;z-index:2;margin-top:10px;padding:8px 0 4px;background:var(--k-dialog);box-shadow:0 -10px 12px -6px var(--k-dialog)}
 body.player #dlg .btn{white-space:normal;padding-top:6px;padding-bottom:6px}
 body.player #pNoteBar[hidden]{display:none}
 
 /* My turn */
 .pEmpty{margin:14px 0}
-.pTurn{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-height:58px;padding:6px 14px;border-radius:29px 0 0 29px;background:var(--apricot);color:#000;text-align:right}
+.pTurn{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-height:58px;padding:6px 14px;border-radius:29px 0 0 29px;background:var(--apricot);color:var(--k-on-color);text-align:right}
 .pTurn small{font-size:13px;line-height:1.3}
 .pTurn b{font:600 28px/1 var(--head);letter-spacing:.04em;text-transform:uppercase}
 .pTurn.wait{background:var(--band);color:var(--ink)}
-.pTurn.done,.pTurn.out{background:#141414;color:var(--dim)}
-.pTurn.out b{color:var(--red,#E58A7B)}
+.pTurn.done,.pTurn.out{background:var(--k-well);color:var(--dim)}
+.pTurn.out b{color:var(--red,var(--k-side-gm))}
 .pSceneT{margin:6px 0 0;color:var(--dim);font-size:14px}
-body.player #pConn{position:fixed;z-index:5;left:calc(var(--pl) + 36px);right:var(--pl);bottom:calc(72px + env(safe-area-inset-bottom));margin:0;padding:10px 12px;background:#141414;color:var(--red,#E58A7B)}
+body.player #pConn{position:fixed;z-index:5;left:calc(var(--pl) + 36px);right:var(--pl);bottom:calc(72px + env(safe-area-inset-bottom));margin:0;padding:10px 12px;background:var(--k-well);color:var(--red,var(--k-side-gm))}
 body.player #pConn:empty{display:none}
 .pWho{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
 .pWho[style]::before{content:"";flex:none;align-self:stretch;width:12px;border-radius:6px 0 0 6px;background:var(--dept)}
@@ -108,8 +108,8 @@ body.player[data-alert=yellow]{--pf:var(--k-part-social);--pf2:#A88E3E}
 .pSeg{flex:1;display:flex;gap:3px;min-width:0}
 .pSeg i{flex:1;height:14px;background:var(--band)}
 .pSeg i.on{background:var(--lilac)}
-.pBad{margin:6px 0;color:var(--red,#E58A7B)}
-body.player .cond{margin:6px 0;padding:0;border:0;background:none;color:var(--red,#E58A7B);border-radius:0}
+.pBad{margin:6px 0;color:var(--red,var(--k-side-gm))}
+body.player .cond{margin:6px 0;padding:0;border:0;background:none;color:var(--red,var(--k-side-gm));border-radius:0}
 .pHd{display:flex;align-items:center;gap:6px;height:26px;margin:18px 0 6px;color:var(--pf)}
 .pHd::before{content:"";flex:none;width:18px;height:26px;border-radius:13px 0 0 13px;background:currentColor}
 .pHd::after{content:"";flex:1;height:26px;background:currentColor}

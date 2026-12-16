@@ -157,7 +157,7 @@ Subagents (your judgment):
      then design-system.json last, with lastChange updated.
    - Step 4 done: docked panel, tiles, the roll (GM and phone), the LCARS look, attack and hit, the frame extras,
      the Rules view's column strip (K1 to K4).
-   - Step 4 left: the old colours moved to kit tokens, the board. Then ask her about the fresh-agent review.
+   - Step 4 left: the board. Then ask her about the fresh-agent review. (The colours moved to kit tokens 12-15.)
    - Then step 5: move the rest over (including the phone's dialog frame and attack screens).
 3. **After the redesign:** the book read's content, the sheet's F and G decisions, the cloak feature, bridge stations,
    optional rules as switches, the gear list. Also: "next NPC attacks", a mission report, ship status bars, re-rolling

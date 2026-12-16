@@ -3,6 +3,19 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-15 The old colours moved to the parts kit (redesign step 4) (Claude Opus 5.5)
+- Every colour the pages used by name now comes from design/kit/tokens.json. The old names (--bg, --panel, --band,
+  --line, --ink, --dim, --apricot, --sky, --lilac, --head) stay, so the CSS reads the same, but each points at a kit
+  token. The builder's own set does too.
+- The colours written as raw values two or more times got kit names, with what each is for: dialog, well, cell,
+  control, rule-quiet, note-fill, note-ink, frame-quiet, frame-quiet-deep, focus. Raw values equal to an existing token
+  now use it (117 replacements in the GM page, phone and builder styles).
+- Checked: 13 screens (GM board, Rules, attack, roll result, hit, Red Alert, Notes, Start here; phone main, Rules and
+  roll; builder; player reference) are pixel-identical before and after.
+- Left raw on purpose: about 35 colours used once each (the dying and rare-action reds, hover and "needs you" shades,
+  the phone's alert frame shades), white for the PDF page and the QR code, the printed sheet's ink in builder.js, and
+  the era uniform colours in common.js (data, not theme).
+
 ## 2026-12-15 The Rules view's column strip in the LCARS look (mockups K1 to K4) (Claude Opus 5.5)
 - GM screen: the section tabs are LCARS pills, the pick in the bright lilac. Topic headings are FrameBars in the
   section's part colour (Tasks pink, Conflict red, Starships blue, the rest lilac); rows sit on the ground.
