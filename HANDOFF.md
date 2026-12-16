@@ -187,6 +187,12 @@ Subagents (your judgment):
 
 ## 10. Rulings to keep
 Each line: the rule, the page, the ruling. "Hers" means she decided it.
+- **Cloaked shields** (p. 220, hers 12-16): shields are down while cloaked (they don't work) and come back as they were
+  at decloak; the number is not set to 0.
+- **Small craft power** (p. 185, hers 12-16, replaces the 12-09 reading): no Reroute Power bonus on Warp or Regenerate
+  Shields, and a shuttlepod can't go to warp.
+- **Warrior's Spirit for NPCs** (pp. 153 and 347, 12-16): an NPC's defence dice bought by spending Threat count as
+  "adding Threat".
 - **Glancing Impact** (p. 158, hers): +2 Resistance only after the pilot wins an opposed Evasive Action roll, until the
   start of the pilot's next turn (rules.js glanceOn).
 - **Ship damage** (pp. 311, 348, agreed): a system is destroyed at breaches of half the Scale or more. An NPC ship is
