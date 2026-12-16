@@ -756,6 +756,12 @@ async def strip1215(b):
         await ev("pointerup", y); await pl.wait_for_timeout(900)
         check("phone: let go and the strip slides there", (await pl.inner_text("#colPos .colPosT")).lower().startswith("topic 5 of"), await pl.inner_text("#colPos .colPosT"))
         check("phone: the picked section is the bright pill", await pl.evaluate("getComputedStyle(document.querySelector('#rail .nav[data-s=starships]')).backgroundColor") == "rgb(185, 165, 232)")
+        check("phone: the strip doesn't snap", await pl.evaluate("getComputedStyle($('#cols')).scrollSnapType") in ("none", ""))
+        await pl.evaluate("$('#rail').scrollLeft = 0"); await pl.click('#rail .nav[data-s="talents"]'); await settle(300)
+        r = await pl.evaluate("[$('#rail').scrollLeft, $('#rail').scrollWidth - $('#rail').clientWidth, (() => { const b = $('#rail .nav[data-s=talents]').getBoundingClientRect(), r = $('#rail').getBoundingClientRect(); return b.right <= r.right + 1 && b.left >= r.left; })()]")
+        check("phone: the section row slides to Talents and stops at its end", r[2] and r[1] > 0 and abs(r[0] - r[1]) <= 1, r)
+        await pl.click('[data-ptab="me"]'); await settle(150); await pl.evaluate("$('#rail').scrollLeft = 0"); await pl.click('[data-ptab="rules"]'); await settle(300)
+        check("phone: reopening Rules slides the row back to the picked section", abs(await pl.evaluate("$('#rail').scrollLeft") - r[1]) <= 1)
         check("no page errors (phone strip1215)", not errs, errs[:2])
 
 async def frame1211(b):

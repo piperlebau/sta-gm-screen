@@ -134,14 +134,21 @@
 
 /* Column strip: sideways to find a topic, up and down to read it (the Rules view, on the GM page and the phone) */
 .k-strip { display: flex; flex-direction: column; gap: var(--k-space-2); min-height: 0; }
-.k-strip-cols { flex: 1; min-height: 0; display: flex; gap: var(--k-space-4); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; }
+.k-strip-cols { flex: 1; min-height: 0; display: flex; gap: var(--k-space-4); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .k-strip-cols::-webkit-scrollbar { display: none; }
-.k-strip-col { flex: none; width: var(--k-col-w, 360px); display: flex; flex-direction: column; gap: 6px; min-height: 0; scroll-snap-align: start; }
+.k-strip-col { flex: none; width: var(--k-col-w, 360px); display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .k-strip-body { flex: 1; min-height: 0; overflow-y: auto; font-size: 14px; line-height: 19px; }
 .k-strip-where { display: flex; align-items: center; gap: var(--k-space-3); }
-.k-strip-track { position: relative; flex: 1; height: 8px; border-radius: var(--k-radius-tile); background: var(--k-band); }
-.k-strip-thumb { position: absolute; top: 0; bottom: 0; left: var(--k-at, 0%); width: var(--k-span, 20%); border-radius: var(--k-radius-tile); background: var(--k-frame); }
-.k-strip-count { font-size: 13px; line-height: 18px; color: var(--k-ink-muted); white-space: nowrap; }
+/* the position bar: one segment per topic, the ones in view lit; press, slide and let go to jump (the owner, 12-15) */
+.k-strip-seg { display: flex; gap: 3px; flex: 1; min-width: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.k-strip-seg button { flex: 1 1 0; min-width: 0; height: var(--k-size-target); padding: 0; border: 0; background: none; display: flex; align-items: center; cursor: pointer; }
+.k-strip-seg i { display: block; width: 100%; height: 12px; background: var(--k-band); }
+.k-strip-seg button:first-child i { border-radius: 6px 0 0 6px; }
+.k-strip-seg button:last-child i { border-radius: 0 6px 6px 0; }
+.k-strip-seg button.on i { background: var(--k-pick); }
+.k-strip-seg button.hov i { background: var(--k-action); }
+/* the words, for screen readers only */
+.k-strip-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :root{--bg:#000;--panel:#1D2740;--band:#253150;--line:#33405E;--ink:#E8ECF4;--dim:#AEB9CC;--apricot:#F2A65A;--sky:#7FC4EA;--lilac:#B9A5E8;--head:'Antonio','Arial Narrow',sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -178,8 +185,8 @@ button{cursor:pointer}
 #mid.sideShut .sideFold{height:100%;writing-mode:vertical-rl;padding:12px 0!important;justify-content:flex-start;border-radius:0 16px 16px 0!important}
 #mid.sideShut .sideFold::before{transform:rotate(-90deg)}
 #content{overflow:hidden;min-height:0}
-#cols{display:flex;gap:12px;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-color:var(--line) transparent}
-#cols .panel{flex:0 0 min(400px,100%);margin:0;display:flex;flex-direction:column;max-height:100%;scroll-snap-align:start}
+#cols{display:flex;gap:12px;height:100%;overflow-x:auto;overflow-y:hidden;scrollbar-color:var(--line) transparent}
+#cols .panel{flex:0 0 min(400px,100%);margin:0;display:flex;flex-direction:column;max-height:100%}
 #cols .panel.wide{flex-basis:min(560px,100%)}
 #cols .panel.xwide{flex-basis:min(860px,100%)}
 #cols.list .panel{flex-basis:min(760px,100%)}
@@ -696,7 +703,8 @@ body:not(.player) #cols:not(.npcs):not(.list){container-type:inline-size}
 .colSeg button.on i{background:var(--k-pick)}
 .colSeg button.hov i{background:var(--k-action)}
 .colSeg button:focus-visible{outline:2px solid var(--k-action);outline-offset:-8px}
-.colPosT{font:600 14px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--k-ink-muted);white-space:nowrap}
+/* "Topics 1 and 2 of 11" for screen readers only (the owner: no words on screen, 12-15) */
+.colPosT{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .colTip{position:absolute;bottom:calc(100% - 6px);display:flex;gap:3px;white-space:nowrap;pointer-events:none;z-index:6}
 .colTip[hidden]{display:none}
 .colTip span{background:var(--k-action);color:#000;font:600 15px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:flex-end;padding:0 12px 6px;min-height:30px}
@@ -1044,8 +1052,8 @@ body.player #cols .panel{max-height:none;margin:0 0 12px}
 body.player #content{display:flex;flex-direction:column}
 body.player #colPos{margin:0 0 6px}
 body.player #cols{order:1}
-body.player #cols:not(.list):not(.npcs){display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;height:var(--colsH,auto);scrollbar-width:none}
-body.player #cols:not(.list):not(.npcs)>.panel{flex:0 0 calc(100% - 28px);max-height:100%;display:flex;flex-direction:column;margin:0;scroll-snap-align:start}
+body.player #cols:not(.list):not(.npcs){display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;height:var(--colsH,auto);scrollbar-width:none}
+body.player #cols:not(.list):not(.npcs)>.panel{flex:0 0 calc(100% - 28px);max-height:100%;display:flex;flex-direction:column;margin:0}
 body.player #cols:not(.list):not(.npcs) .pbody{overflow-y:auto;overflow-x:hidden;flex:1 1 auto;min-height:0}
 body.player .pbody{overflow:visible}
 body.player #detail{inset:0;width:auto;border-radius:0;border-width:0;z-index:8}
@@ -1088,12 +1096,14 @@ body.player #pAsk,body.player #rollBtn{flex:none;height:56px;min-height:56px;mar
 body.player #rollBtn{padding:0 24px;border-radius:0 28px 28px 0;background:var(--sky);font-size:24px}
 
 /* Rules view: section buttons as frame blocks */
-body.player #rail{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;position:static;overflow:visible;margin:0 0 10px;padding:0;background:none}
+/* one row that scrolls sideways (the owner, 12-15); the pick slides into view (railShow) */
+body.player #rail{display:flex;flex-direction:row;flex-wrap:nowrap;gap:4px;position:static;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 0 10px;padding:0;background:none}
+body.player #rail::-webkit-scrollbar{display:none}
 body.player #rail .nav{display:none}
 body.player:not(.rv) #rail .nav[data-s]:not([data-s=__book]):not([data-s=__roster]){display:flex;align-items:flex-end;justify-content:flex-end;flex:1 1 auto;height:44px;padding:0 12px 6px;border-radius:0;font-size:17px}
 /* the sections as LCARS pills, the pick in the bright lilac, as on the GM screen (mockup K2) */
-body.player:not(.rv) #rail .nav[data-s]{background:var(--k-pill);color:#000}
-body.player:not(.rv) #rail .nav[data-s][aria-current=page]{background:var(--k-pick);color:#000}
+body.player:not(.rv) #rail .nav[data-s]:not([data-s=__book]):not([data-s=__roster]){background:var(--k-pill);color:#000;flex:none;white-space:nowrap;border-radius:0 22px 22px 0}
+body.player:not(.rv) #rail .nav[data-s][aria-current=page]:not([data-s=__book]){background:var(--k-pick);color:#000}
 
 /* thumb sizes (rule 7) and LCARS buttons */
 body.player .btn,body.player .sm,body.player .rnd{min-height:44px;min-width:44px}
@@ -1316,7 +1326,8 @@ function render(){
   $("#cols").scrollLeft = 0;
   stripRender();
 }
-// ---- The column strip's position bar (kit ColumnStrip, mockups K1 to K4, the owner's OK 12-15). One segment per
+// ---- The column strip's position bar (kit ColumnStrip, mockups K1 to K4, the owner's OK 12-15). The strip scrolls
+// freely, with no snapping (the owner, 12-15). One segment per
 // topic; the topics in view are lit, with the words beside it. Press a segment and its topic's name shows (a mouse
 // pointer shows it too); slide along the bar and the name follows; let go on a segment and the strip slides there;
 // slide off the bar first and nothing happens. Keyboard: the segments are buttons. A mouse wheel over the headings or
@@ -1325,7 +1336,20 @@ const STRIP_PART = {tasks: "var(--k-part-task)", conflict: "var(--k-part-combat)
 const stripPanels = () => [...$("#cols").querySelectorAll(":scope > .panel")];
 const stripOn = () => { const c = $("#cols"); return !c.classList.contains("list") && !c.classList.contains("npcs") && getComputedStyle(c).display === "flex" && stripPanels().length > 1; };
 let stripDrag = null;
+// the phone's section buttons sit in one row that scrolls sideways (the owner, 12-15). When the Rules tab opens or the
+// section changes, the row slides just far enough to show the picked one, with a cut-off neighbour where there is one;
+// it never slides past either end. Otherwise it stays where it was scrolled.
+let railSec = null;
+function railShow(force){
+  const r = $("#rail"), b = r && r.querySelector('.nav[aria-current="page"]');
+  if(!document.body.classList.contains("player") || !b || !b.offsetParent || (!force && railSec === section)) return;
+  railSec = section;
+  const peek = 28, left = b.offsetLeft - r.offsetLeft, right = left + b.offsetWidth;
+  if(left < r.scrollLeft + peek) r.scrollLeft = left - peek;
+  else if(right > r.scrollLeft + r.clientWidth - peek) r.scrollLeft = right - r.clientWidth + peek;
+}
 function stripRender(){
+  railShow(false);
   const c = $("#cols");
   c.style.setProperty("--part", STRIP_PART[section] || "var(--k-frame)");
   $("#colPos .colSeg").innerHTML = stripPanels().map((p, i) => html`<button type="button" data-seg="${String(i)}" aria-label="${"Topic " + (i + 1) + ": " + p.querySelector("h2").textContent}"><i></i></button>`).join("");

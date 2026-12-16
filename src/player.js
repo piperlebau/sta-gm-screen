@@ -1996,7 +1996,7 @@ $("#tInfo").onclick = () => poolInfo("t");
     const b = ev.target.closest("[data-ptab]");
     if (!b) return;
     document.body.classList.toggle("rv", b.dataset.ptab === "me");
-    if (b.dataset.ptab === "rules") render();
+    if (b.dataset.ptab === "rules") render(), railShow(true);
     scrollTo(0, 0);
   });
   const sync = () =>

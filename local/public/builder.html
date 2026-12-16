@@ -134,14 +134,21 @@
 
 /* Column strip: sideways to find a topic, up and down to read it (the Rules view, on the GM page and the phone) */
 .k-strip { display: flex; flex-direction: column; gap: var(--k-space-2); min-height: 0; }
-.k-strip-cols { flex: 1; min-height: 0; display: flex; gap: var(--k-space-4); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; }
+.k-strip-cols { flex: 1; min-height: 0; display: flex; gap: var(--k-space-4); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .k-strip-cols::-webkit-scrollbar { display: none; }
-.k-strip-col { flex: none; width: var(--k-col-w, 360px); display: flex; flex-direction: column; gap: 6px; min-height: 0; scroll-snap-align: start; }
+.k-strip-col { flex: none; width: var(--k-col-w, 360px); display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .k-strip-body { flex: 1; min-height: 0; overflow-y: auto; font-size: 14px; line-height: 19px; }
 .k-strip-where { display: flex; align-items: center; gap: var(--k-space-3); }
-.k-strip-track { position: relative; flex: 1; height: 8px; border-radius: var(--k-radius-tile); background: var(--k-band); }
-.k-strip-thumb { position: absolute; top: 0; bottom: 0; left: var(--k-at, 0%); width: var(--k-span, 20%); border-radius: var(--k-radius-tile); background: var(--k-frame); }
-.k-strip-count { font-size: 13px; line-height: 18px; color: var(--k-ink-muted); white-space: nowrap; }
+/* the position bar: one segment per topic, the ones in view lit; press, slide and let go to jump (the owner, 12-15) */
+.k-strip-seg { display: flex; gap: 3px; flex: 1; min-width: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.k-strip-seg button { flex: 1 1 0; min-width: 0; height: var(--k-size-target); padding: 0; border: 0; background: none; display: flex; align-items: center; cursor: pointer; }
+.k-strip-seg i { display: block; width: 100%; height: 12px; background: var(--k-band); }
+.k-strip-seg button:first-child i { border-radius: 6px 0 0 6px; }
+.k-strip-seg button:last-child i { border-radius: 0 6px 6px 0; }
+.k-strip-seg button.on i { background: var(--k-pick); }
+.k-strip-seg button.hov i { background: var(--k-action); }
+/* the words, for screen readers only */
+.k-strip-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :root{--bg:#141C2E;--panel:#1D2740;--band:#253150;--line:#33405E;--ink:#E8ECF4;--dim:#AEB9CC;--apricot:#F2A65A;--sky:#7FC4EA;--lilac:#B9A5E8;--head:'Antonio','Arial Narrow',sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0}

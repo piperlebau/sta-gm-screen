@@ -43,8 +43,8 @@ button{cursor:pointer}
 #mid.sideShut .sideFold{height:100%;writing-mode:vertical-rl;padding:12px 0!important;justify-content:flex-start;border-radius:0 16px 16px 0!important}
 #mid.sideShut .sideFold::before{transform:rotate(-90deg)}
 #content{overflow:hidden;min-height:0}
-#cols{display:flex;gap:12px;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-color:var(--line) transparent}
-#cols .panel{flex:0 0 min(400px,100%);margin:0;display:flex;flex-direction:column;max-height:100%;scroll-snap-align:start}
+#cols{display:flex;gap:12px;height:100%;overflow-x:auto;overflow-y:hidden;scrollbar-color:var(--line) transparent}
+#cols .panel{flex:0 0 min(400px,100%);margin:0;display:flex;flex-direction:column;max-height:100%}
 #cols .panel.wide{flex-basis:min(560px,100%)}
 #cols .panel.xwide{flex-basis:min(860px,100%)}
 #cols.list .panel{flex-basis:min(760px,100%)}
@@ -561,7 +561,8 @@ body:not(.player) #cols:not(.npcs):not(.list){container-type:inline-size}
 .colSeg button.on i{background:var(--k-pick)}
 .colSeg button.hov i{background:var(--k-action)}
 .colSeg button:focus-visible{outline:2px solid var(--k-action);outline-offset:-8px}
-.colPosT{font:600 14px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--k-ink-muted);white-space:nowrap}
+/* "Topics 1 and 2 of 11" for screen readers only (the owner: no words on screen, 12-15) */
+.colPosT{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .colTip{position:absolute;bottom:calc(100% - 6px);display:flex;gap:3px;white-space:nowrap;pointer-events:none;z-index:6}
 .colTip[hidden]{display:none}
 .colTip span{background:var(--k-action);color:#000;font:600 15px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:flex-end;padding:0 12px 6px;min-height:30px}
@@ -1060,7 +1061,8 @@ function render(){
   $("#cols").scrollLeft = 0;
   stripRender();
 }
-// ---- The column strip's position bar (kit ColumnStrip, mockups K1 to K4, the owner's OK 12-15). One segment per
+// ---- The column strip's position bar (kit ColumnStrip, mockups K1 to K4, the owner's OK 12-15). The strip scrolls
+// freely, with no snapping (the owner, 12-15). One segment per
 // topic; the topics in view are lit, with the words beside it. Press a segment and its topic's name shows (a mouse
 // pointer shows it too); slide along the bar and the name follows; let go on a segment and the strip slides there;
 // slide off the bar first and nothing happens. Keyboard: the segments are buttons. A mouse wheel over the headings or
@@ -1069,7 +1071,20 @@ const STRIP_PART = {tasks: "var(--k-part-task)", conflict: "var(--k-part-combat)
 const stripPanels = () => [...$("#cols").querySelectorAll(":scope > .panel")];
 const stripOn = () => { const c = $("#cols"); return !c.classList.contains("list") && !c.classList.contains("npcs") && getComputedStyle(c).display === "flex" && stripPanels().length > 1; };
 let stripDrag = null;
+// the phone's section buttons sit in one row that scrolls sideways (the owner, 12-15). When the Rules tab opens or the
+// section changes, the row slides just far enough to show the picked one, with a cut-off neighbour where there is one;
+// it never slides past either end. Otherwise it stays where it was scrolled.
+let railSec = null;
+function railShow(force){
+  const r = $("#rail"), b = r && r.querySelector('.nav[aria-current="page"]');
+  if(!document.body.classList.contains("player") || !b || !b.offsetParent || (!force && railSec === section)) return;
+  railSec = section;
+  const peek = 28, left = b.offsetLeft - r.offsetLeft, right = left + b.offsetWidth;
+  if(left < r.scrollLeft + peek) r.scrollLeft = left - peek;
+  else if(right > r.scrollLeft + r.clientWidth - peek) r.scrollLeft = right - r.clientWidth + peek;
+}
 function stripRender(){
+  railShow(false);
   const c = $("#cols");
   c.style.setProperty("--part", STRIP_PART[section] || "var(--k-frame)");
   $("#colPos .colSeg").innerHTML = stripPanels().map((p, i) => html`<button type="button" data-seg="${String(i)}" aria-label="${"Topic " + (i + 1) + ": " + p.querySelector("h2").textContent}"><i></i></button>`).join("");

@@ -16,9 +16,11 @@ Format:
 - Phone and player reference: one topic at a time, the next peeking in, swiping between them; the topic's body
   scrolls inside, as tall as the screen allows. The position bar sits above the columns, with the same press and
   slide. The section buttons use the same pills.
-- Kept from the phone as it was, not as in mockup K2: the section buttons wrap onto two rows (all seven fit, so none
-  hide) instead of scrolling; no PADD header on the Rules tab (it would take room from the rules).
-- Tests: gm_test part strip1215 (11 checks), phone_test part strip1215 (5 checks). Not tried on a real touchscreen.
+- Then, the owner (12-15): no "Topics 1 and 2 of 11" on screen (kept for screen readers only); no snapping, the strip
+  scrolls freely (a jump still glides the topic to the left edge); the phone's section buttons sit in one row that
+  scrolls sideways, and slide just far enough to show the picked one when the Rules tab opens or the section changes,
+  never past either end. No PADD header on the phone's Rules tab (her OK). Kit ColumnStrip notes, preview and CSS match.
+- Tests: gm_test part strip1215 (12 checks), phone_test part strip1215 (8 checks). Not tried on a real touchscreen.
 
 ## 2026-12-14 The Gorgon's Gaze NPCs (Claude Opus 5.5)
 - Library: Typical Voiced (Minor, with Unarmed Strike, Knife and Bow) and Dr. Liu Yen-Chang (Notable, Personal

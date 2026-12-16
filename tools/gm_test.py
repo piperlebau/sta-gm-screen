@@ -2202,6 +2202,8 @@ async def strip1215(b):
     peek = await pg.evaluate("(() => { const c = $('#cols').getBoundingClientRect(), p = $('#cols > .panel:nth-child(3)').getBoundingClientRect(); return c.right - p.left; })()")
     check("the next topic peeks in at the edge", 30 < peek < 120, peek)
     check("the section's part colour on the headings", "var(--k-part-ship)" in await pg.evaluate("$('#cols').style.getPropertyValue('--part')"))
+    check("no snapping, and no topic words on screen (the owner, 12-15)", await pg.evaluate("getComputedStyle($('#cols')).scrollSnapType") in ("none", "")
+          and await pg.evaluate("$('#colPos .colPosT').getBoundingClientRect().width") <= 1)
     seg = lambda i: pg.evaluate(f"(() => {{ const r = document.querySelectorAll('#colPos [data-seg]')[{i}].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }})()")
     x, y = await seg(4)
     await pg.mouse.move(x, y); await pg.wait_for_timeout(80)
