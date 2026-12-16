@@ -79,3 +79,59 @@ CSS = LCSS + XCSS + KCSS
 open(OUT + "K1-rules-lcars.dc.html", "w").write(HEAD.format(title="K1 Rules in the LCARS look").replace("</head>", CSS + "</head>") + K1 + TAIL)
 open(OUT + "K2-rules-phone-lcars.dc.html", "w").write(PH.format(title="K2 Rules on the phone, LCARS").replace("</head>", CSS + "</head>") + phone() + PT)
 print("K1 K2")
+
+# ---- K3 and K4: the segment bar as a way to jump (GM page only; the owner asked to see it, 12-15)
+# K3: the pointer rests on segment 5: its topic's name shows above it. The tap area is 44px tall; the bar looks 12px.
+# K4: after the click the strip has slid: topics 5 and 6 in view, 7 peeking, segments 5 and 6 lit.
+KCSS2 = """<style>
+.kpos .seg i.hov{background:var(--action)}
+.ktip{position:absolute;display:flex;align-items:stretch;gap:3px;white-space:nowrap}
+.ktip span{background:var(--action);color:#000;font:600 15px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:flex-end;padding:0 12px 6px;min-height:30px}
+.ktip span:first-child{border-radius:15px 0 0 15px;padding-left:14px}
+.ktip span:last-child{border-radius:0 15px 15px 0;padding-right:16px}
+.kpt td{padding:6px 10px;vertical-align:top}
+</style>"""
+
+def position_hover(first, last, total, hov):
+    return ('<div class="kpos"><div class="seg">' + "".join(f'<i class="{"on" if first <= k <= last else ""}{" hov" if k == hov else ""}"></i>' for k in range(total))
+            + f'</div><span>Topics {first + 1} and {last + 1} of {total}</span></div>')
+
+POINTER = ('<svg width="22" height="30" viewBox="0 0 22 30" style="position:absolute"><path d="M2 2 L2 24 L8 18 L12 28 L16 26 L12 16 L20 16 Z" fill="#fff" stroke="#000" stroke-width="1.6"/></svg>')
+
+# the segment bar spans x 162 to about 866 (11 segments, 3px gaps): segment 5 (index 4) is about 162 + 4 * 64 = 418 to 479
+seg_x = lambda k: 162 + round(k * (704 + 3) / 11)
+K3 = (trekboard(ROWS, alert=False, view="RULES").replace("STAND DOWN", "BATTLE STATIONS")
+      + ab(162, 92, 836, 536, "display:flex;flex-direction:column;gap:12px",
+           tabs("Starships") + f'<div style="flex:1;min-height:0;display:flex;gap:14px;overflow:hidden">{col(TOPICS[0], SHIP, 360)}{col(TOPICS[1], COMBAT, 360)}{col(TOPICS[2], BRIDGE, 360)}</div>'
+           + position_hover(0, 1, 11, 4))
+      + ab(seg_x(4) - 40, 578, 300, 32, "", '<div class="ktip"><span>5</span><span>Breaches and repairs</span></div>')
+      + ab(seg_x(4) + 26, 618, 22, 30, "", POINTER))
+
+def trow(a, b, shade):
+    return f'<div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:6px 12px;{"background:#1A2236" if shade else ""}"><span>{a}</span><span style="color:{DIM}">{b}</span></div>'
+def head(t, page):
+    return f'<p style="margin:4px 12px 6px;display:flex;justify-content:space-between"><b>{t}</b><span style="color:{SKY}">{page}</span></p>'
+BREACH = (head("Breaches and critical damage", "p. 310")
+          + "".join(trow(a, b, i % 2) for i, (a, b) in enumerate([
+              ("Half the Scale on one system", "That system is destroyed. Tasks it would assist fail."),
+              ("Total over the Scale", "Critical damage. The ship can take no further actions."),
+              ("Any breach after that", "The ship is destroyed.")]))
+          + head("Reactor breach", "p. 311")
+          + "".join(trow(a, b, i % 2) for i, (a, b) in enumerate([
+              ("Stabilise the reactor", "Extended task: track equal to Engines, Difficulty 3"),
+              ("Eject the reactor", "Daring + Engineering, Difficulty 2")])))
+def talent(n, era, txt, shade):
+    return (f'<div style="padding:6px 12px;{"background:#1A2236" if shade else ""}"><div style="display:flex;justify-content:space-between"><b>{n}</b>'
+            f'<span style="color:{DIM};font-size:13px">{era}</span></div><div style="color:{DIM}">{txt}</div></div>')
+TALENTS = "".join(talent(n, e, x, i % 2) for i, (n, e, x) in enumerate([
+    ("Ablative Armor", "2368 or later", "An extra hull layer that burns away slowly under heavy fire: +2 Resistance."),
+    ("Adaptable Energy Weapons", "24th century or later", "One energy weapon gains a second energy type; attacks with it have complication range +1."),
+    ("Adaptive Shield Modulator", "24th century or later", "Modulate Shields gives 1 more Resistance (3 in all); shields can stay up while running silent.")]))
+SPACEFRAMES = head("Spaceframes", "") + f'<p style="margin:0 12px;color:{DIM}">The ship\'s class</p>'
+K4 = (trekboard(ROWS, alert=False, view="RULES").replace("STAND DOWN", "BATTLE STATIONS")
+      + ab(162, 92, 836, 536, "display:flex;flex-direction:column;gap:12px",
+           tabs("Starships") + f'<div style="flex:1;min-height:0;display:flex;gap:14px;overflow:hidden">{col(TOPICS[4], BREACH, 360)}{col(TOPICS[5], TALENTS, 360)}{col(TOPICS[6], SPACEFRAMES, 360)}</div>'
+           + position(4, 5, 11)))
+open(OUT + "K3-rules-segment-hover.dc.html", "w").write(HEAD.format(title="K3 Point at a segment: its topic shows").replace("</head>", CSS + KCSS2 + "</head>") + K3 + TAIL)
+open(OUT + "K4-rules-segment-jump.dc.html", "w").write(HEAD.format(title="K4 Click: the strip slides to topic 5").replace("</head>", CSS + KCSS2 + "</head>") + K4 + TAIL)
+print("K3 K4")
