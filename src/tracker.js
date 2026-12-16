@@ -121,6 +121,7 @@ function renderTracks() {
           <button class="btn" data-a="remove">Remove</button></div></div>`;
       })
       .join("") || '<div class="sub hint" style="padding:4px 0">No extended tasks running.</div>';
+  if ($("#tracksBlock")) $("#tracksBlock").hidden = !tracks.length; // on the board only while a track runs
 }
 function advance(t, n) {
   const before = t.done;

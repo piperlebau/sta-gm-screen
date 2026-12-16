@@ -138,7 +138,13 @@ async def gm(b, srv):
         await pg.evaluate("state.pin = null; renderScene()")
         await pg.evaluate("setView('scene')")
         await pg.click('[data-x="pc1"]'); await pg.wait_for_timeout(150)
-        await fits(pg, surf, f"scene view, a card open {w}x{h}")
+        await fits(pg, surf, f"scene view, a character in focus {w}x{h}")
+        await pg.click('#focus .cardBtns [data-c="open"]'); await pg.wait_for_timeout(120)
+        await fits(pg, surf, f"scene view, the sheet open in focus {w}x{h}")
+        await pg.click('#focus .cardBtns [data-c="open"]')
+        await pg.evaluate("setView('rules')"); await pg.click('[data-x="pc1"]'); await pg.wait_for_timeout(150)
+        await fits(pg, surf, f"rules view, a card popped out {w}x{h}")
+        await pg.evaluate("setView('scene')")
         # the end-of-mission walk (develop.js): log, changes (an adjustment open), Reputation after a roll
         await pg.evaluate("noteValueUse(charById('pc1'), 'Duty first', '+'); devStart({}); $('[data-dv=begin]').click()"); await pg.wait_for_timeout(150)
         for where, js in [("personal log", "$('[data-dv=log]').click()"), ("changes", "$('#dvW-adjust').value = 'attr'; $('#dvW-adjust').dispatchEvent(new Event('input', {bubbles: true}))"),
@@ -150,7 +156,7 @@ async def gm(b, srv):
         if (w, h) != (1280, 670):
             await pg.context.close(); continue  # a second GM page would push its own copy of the state
         await audit(pg, surf, "board", "body", [1, 2])
-        card = '#roster .card[data-id="pc1"]'
+        card = '#focus .card[data-id="pc1"]'  # in the Scene view a tapped name is in focus (the board, 12-15)
         async def roll():
             await pg.click(card + ' [data-c="roll"]'); await pg.click('[data-pickfor="rAttr"] [data-pk="reason"]'); await pg.click('[data-pickfor="rDept"] [data-pk="science"]')
         async def end_mission():

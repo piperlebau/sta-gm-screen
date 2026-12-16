@@ -67,7 +67,7 @@ async def table(b):
         check("tap a pool to spend, logged", await gm.evaluate("state.momentum") == 1 and "Spent 2 Momentum" in await gm.inner_text("#logRow")); await gm.click("#dlgCancel")
         await pl.click("#tInfo"); check("players can read what a pool means", "GM's pool" in await pl.inner_text("#dlgBody")); await shut(pl)
         check("no page errors (calls and hits)", not errs, errs[:2])
-        await gm.fill("#dirIn", "Protect the colonists"); await gm.press("#dirIn", "Enter"); await settle(900)
+        await gm.evaluate("sceneMenu(true)"); await gm.fill("#dirIn", "Protect the colonists"); await gm.press("#dirIn", "Enter"); await settle(900)
         check("players see the Directives", "Protect the colonists" in await pl.inner_text("#me"))
         await gm.evaluate("state.momentum = 0; save(); pools();"); await settle(800)
         await pl.click("#mInfo"); check("phone Momentum dialog at 0 has nothing to spend", await pl.locator("[data-psp]").count() > 0 and await pl.locator("[data-psp]:not([disabled])").count() == 0)

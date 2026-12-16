@@ -225,7 +225,7 @@ $("#dlg").addEventListener("cancel", ev => {
 // in view. One at a time: opening another replaces it. Its frame takes the part of the game's colour: a combat dialog
 // (attack, hit) is red, a ship one (fire, stations) blue, a social one gold, everything else the frame lilac. A dialog
 // opened while another is open keeps that colour, so a chain (attack, roll, hit) reads as one flow.
-const PARTS = ["task", "combat", "ship", "social"];
+const PARTS = ["task", "combat", "ship", "social", "notes"];
 let nextPart = null;
 function panelPart(p) {
   nextPart = p;

@@ -1,0 +1,232 @@
+// ---- The board (redesign step 4, mockups N1 to P4, the owner's OK 12-15)
+// The Scene view's middle shows the character the GM is acting for, big, with their buttons (the focus). Tapping a name
+// in the scene list puts that character there; after a turn is marked done the focus asks which of the other side's
+// characters acts next (Core p. 277). In the other views a tapped name's card pops out beside the list, wide enough for
+// its buttons in one row, over the edge of the rules (popPlace). Sheet opens the character's numbers under the buttons.
+// Scene admin sits behind the Scene button; notes fill their room and open in full in the action panel.
+
+// the colour of a character's side, as in the scene list: crew lilac, NPCs coral, ships blue
+const focusColour = c => (isShip(c) ? "var(--k-action)" : isCrew(c) ? "var(--k-frame)" : "var(--k-side-gm)");
+const canAct = c => !c.defeated && takesTurns(c);
+const turnSide = c => (sideOf(c) === "crew" ? "crew" : "npc");
+function nextTurnSide() {
+  const i = cur().init;
+  return i ? (i.side === "crew" ? "npc" : "crew") : "";
+}
+function focusOn(id) {
+  focusId = id;
+  renderRoster();
+  const f = $("#focus");
+  if (f) f.scrollIntoView({block: "nearest"});
+}
+// a minor NPC's group shows as one character (Klingon Warrior × 2), as in the list
+function focusMates(c, here) {
+  return c.kind === "minor" && c.src ? here.filter(x => x.kind === "minor" && x.src === c.src) : [c];
+}
+function focusHtml(c, here) {
+  const mates = focusMates(c, here),
+    grp = mates.length > 1,
+    ns = nextTurnSide(),
+    tside = turnSide(c),
+    alive = mates.filter(x => !x.defeated),
+    acted = grp ? alive.length && alive.every(x => x.acted) : c.acted,
+    state1 = c.defeated && !alive.length ? (isShip(c) ? "Destroyed" : "Defeated") : acted ? "Acted this round" : ns && tside === ns ? (tside === "crew" ? "Players' turn" : "GM's turn") : "",
+    name = grp ? c.name.replace(/\s+\d+$/, "") + " × " + mates.length : rankName(c, true),
+    body = grp ? groupCards(mates) : isShip(c) ? shipCardHtml(c) : cardHtml(c),
+    // Turn done marks the one in focus (the first of a group who hasn't acted) and hands the choice to the other side
+    who = grp ? alive.find(x => !x.acted) : c,
+    done = who && canAct(who) && !who.acted;
+  return html`<div class="fFrame" style="--c:${focusColour(c)}"><h2 class="fHead"><i class="fCap"></i><b>${name}</b><i class="fBar"></i>${state1 ? html`<b class="fState">${state1}</b><i class="fEnd"></i>` : ""}</h2>
+    <div class="fBody">${raw(body)}</div>${
+      done
+        ? html`<button type="button" class="btn turn fDone" data-id="${who.id}">Turn done</button>${gmHelp ? html`<p class="sub fHint">${tside === "crew" ? "Then the GM's turn, or another player keeps the initiative for 2 Momentum (Core p. 277)." : "Then the players' turn: they choose who acts (Core p. 277)."}</p>` : ""}`
+        : // already acted (a roll or an attack marks the turn): on to whoever is next
+          acted
+          ? html`<button type="button" class="btn fDone" data-fx="__next">${ns === "crew" ? "Next: the players' turn" : ns ? "Next: the GM's turn" : "Who's next?"}</button>`
+          : ""
+    }</div>`;
+}
+// no one in focus: who acts? The side whose turn it is (Core p. 277), or everyone at the start
+function chooserHtml(here) {
+  if (!here.length)
+    return html`<div class="fFrame" style="--c:var(--k-frame)"><h2 class="fHead"><i class="fCap"></i><b>No one here yet</b><i class="fBar"></i></h2><p class="sub">Add your crew, then the NPCs for this scene.</p><div class="fPicks"><button type="button" class="btn fPick" data-fx="__add">Add a character</button></div></div>`;
+  const ns = nextTurnSide(),
+    seen = new Set(),
+    picks = [];
+  for (const c of [...here.filter(isCrew), ...here.filter(x => !isCrew(x) && !isShip(x)), ...here.filter(isShip)]) {
+    if (seen.has(c.id)) continue;
+    const mates = focusMates(c, here);
+    mates.forEach(x => seen.add(x.id));
+    const alive = mates.filter(x => !x.defeated);
+    if (!alive.length) continue;
+    const grp = mates.length > 1,
+      ready = alive.filter(x => canAct(x) && !x.acted).length,
+      line = grp ? alive.length + " standing, " + (ready ? ready + " ready" : "all acted") : usesStress(c) ? "Stress " + c.stress + " of " + c.stressMax : isShip(c) ? "Shields " + c.shields + " of " + c.shieldsMax : KIND[c.kind] || "";
+    picks.push({c, side: isShip(c) && c.side !== "gm" ? "ship" : turnSide(c), ready: !!ready, turns: alive.some(canAct), name: grp ? c.name.replace(/\s+\d+$/, "") + " × " + mates.length : rankName(c), line});
+  }
+  const pill = p =>
+    html`<button type="button" class="btn fPick ${p.side}${p.turns && !p.ready ? " done" : ""}" data-fx="${p.c.id}"><b>${p.name}</b><small>${p.turns && !p.ready ? "Acted this round" : p.line}</small></button>`;
+  const anyReady = picks.some(p => p.turns && p.ready);
+  if (ns && anyReady) {
+    const mine = picks.filter(p => p.side === ns),
+      ready = mine.filter(p => p.ready);
+    // the side whose turn it is has no one left: the other side carries on until everyone has acted (Core p. 277)
+    const list1 = ready.length ? mine : picks.filter(p => p.turns && p.ready);
+    const title = !ready.length ? "Who acts next?" : ns === "crew" ? "Players' turn: who acts?" : "GM's turn: which NPC acts?";
+    return html`<div class="fFrame" style="--c:${ns === "crew" ? "var(--k-frame)" : "var(--k-side-gm)"}"><h2 class="fHead"><i class="fCap"></i><b>${title}</b><i class="fBar"></i><b class="fState">Round ${String(cur().round)}</b><i class="fEnd"></i></h2>
+      <p class="sub">${!ready.length ? "That side has no one left to act this round, so the others carry on." : ns === "crew" ? "The players choose one of their characters who hasn't acted (Core p. 277)." : "You choose one NPC who hasn't acted (Core p. 277)."} Or tap any name in the list.</p>
+      <div class="fPicks">${list1.map(pill)}</div></div>`;
+  }
+  if (ns && !anyReady)
+    return html`<div class="fFrame" style="--c:var(--k-frame)"><h2 class="fHead"><i class="fCap"></i><b>Round ${String(cur().round)} is over</b><i class="fBar"></i></h2><p class="sub">Everyone has acted. Start the next round, or tap any name in the list to act for them.</p><div class="fPicks"><button type="button" class="btn fPick go" data-fx="__round">Next round</button></div></div>`;
+  return html`<div class="fFrame" style="--c:var(--k-frame)"><h2 class="fHead"><i class="fCap"></i><b>Who acts?</b><i class="fBar"></i></h2>
+    <p class="sub">Tap a character to act for them. In a fight, you choose who takes the first turn (Core p. 277).</p><div class="fPicks">${picks.map(pill)}</div></div>`;
+}
+function renderFocus() {
+  const f = $("#focus");
+  if (!f) return;
+  const here = state.chars.filter(c => c.sceneId === cur().id),
+    c = here.find(x => x.id === focusId);
+  if (!c) focusId = "";
+  f.classList.toggle("sheet", !!c && sheetOpen.has(c.id));
+  f.innerHTML = c ? focusHtml(c, here) : chooserHtml(here);
+  compactCard(f);
+  const d = f.querySelector(".fDone"),
+    row = f.querySelector(".fBody > .card > .cardBtns");
+  if (d && row) row.append(d);
+  $("#sceneLow").hidden = !!c && sheetOpen.has(c.id); // the sheet takes the notes' room until Hide sheet
+  if (!$("#sceneLow").hidden) noteFit();
+}
+$("#focus").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-fx]");
+  if (!b) return;
+  if (b.dataset.fx === "__add") return $("#addChar").click();
+  if (b.dataset.fx === "__round") return $("#nextRound").click();
+  if (b.dataset.fx === "__next") return focusOn("");
+  focusOn(b.dataset.fx);
+});
+// the sheet under a character's buttons: read-only; Full sheet is the drawer with Edit, Duplicate and Remove
+function inlineSheet(c) {
+  return html`<div class="iSheet">${isCrew(c) ? raw(sheetViewHtml(c, {top: false})) : raw(statBlockHtml(c))}<div class="iFoot"><button type="button" class="btn" data-c="full">Full sheet</button></div></div>`;
+}
+// the card that pops out beside the scene list in the other views: under its name, wide enough for its buttons in one
+// row, sticking out over the rules; a spacer in the list keeps the rows below it clear
+// Stress, Determination and Personal Threat on one line each, with their cells, side by side (the card in the list keeps
+// its own layout)
+function compactCard(root) {
+  root.querySelectorAll(".card").forEach(card => {
+    const steps = [...card.children].filter(x => x.classList.contains("stp"));
+    if (!steps.length) return;
+    const line = document.createElement("div");
+    line.className = "stpLine";
+    steps[0].before(line);
+    for (const s of steps) {
+      const segs = s.nextElementSibling && s.nextElementSibling.classList.contains("segs") ? s.nextElementSibling : null;
+      if (segs) s.querySelector("span").after(segs);
+      line.append(s);
+    }
+  });
+}
+function popPlace(card) {
+  const p = $("#popCard");
+  if (!p) return;
+  p.hidden = !card;
+  p.innerHTML = card || "";
+  compactCard(p);
+  if (card) requestAnimationFrame(popFit); // again once the fonts have laid it out
+  if (card) popFit();
+}
+function popFit() {
+  const p = $("#popCard"),
+    row = $("#roster .who.open"),
+    sp = $("#roster .popSpace");
+  if (!p || p.hidden || !row) return;
+  const side = $("#side").getBoundingClientRect(),
+    r = row.getBoundingClientRect();
+  p.style.right = Math.max(8, innerWidth - side.right) + "px";
+  p.style.width = Math.min(640, side.right - 170) + "px";
+  p.style.maxHeight = "none";
+  // under its name; where there's more room above the name, above it instead (its name stays in sight, to fold it again),
+  // scrolling inside if it's taller than the room
+  const h = p.offsetHeight,
+    below = innerHeight - 14 - (r.bottom + 4),
+    above = r.top - 4 - side.top,
+    under = h <= below || below >= above;
+  const top = under ? r.bottom + 4 : Math.max(side.top, r.top - 4 - h);
+  p.style.top = top + "px";
+  p.style.maxHeight = (under ? below : r.top - 4 - top) + "px";
+  if (sp) sp.style.height = under ? p.offsetHeight + 8 + "px" : "0px";
+}
+$("#roster").addEventListener("scroll", () => requestAnimationFrame(popFit), {passive: true});
+addEventListener("resize", () => requestAnimationFrame(popFit));
+// the Scene button: other scenes, prepared scenes, tracks and the Directives
+function sceneMenu(open) {
+  const m = $("#sceneMenu"),
+    on = open === undefined ? m.hidden : open;
+  m.hidden = !on;
+  $("#sceneMenuBtn").setAttribute("aria-expanded", String(on));
+}
+$("#sceneMenuBtn").addEventListener("click", () => sceneMenu());
+$("#sceneMenu").addEventListener("click", ev => {
+  if (ev.target.closest("#sceneActs .btn:not(#delScene), #addTrack")) sceneMenu(false); // Remove scene asks for a second tap
+});
+document.addEventListener("keydown", ev => {
+  if (ev.key !== "Escape" || $("#dlg").open) return;
+  if (!$("#sceneMenu").hidden) sceneMenu(false);
+  else if (!$("#popCard").hidden) (openCard = ""), renderRoster(); // Escape folds the popped-out card
+});
+// a trait: its Potency, or remove it
+function traitDlg(id) {
+  const t = cur().traits.find(x => x.id === id);
+  if (!t) return;
+  dlg.trait = id;
+  openDlg(
+    "Trait: " + t.name,
+    html`<div class="trkBtns traitPot"><button type="button" class="btn" data-trp="-" aria-label="Lower the Potency">−</button><b class="tpotN" aria-live="polite">Potency ${String(t.potency)}</b><button type="button" class="btn" data-trp="+" aria-label="Raise the Potency">+</button></div>
+      <div class="trkBtns"><button type="button" class="btn" data-trp="x">Remove the trait</button></div>`
+  );
+  $("#dlgCancel").textContent = "Done";
+}
+onDlg("trp", el => {
+  const t = cur().traits.find(x => x.id === dlg.trait);
+  if (!t) return closeDlg();
+  const a = el.dataset.trp;
+  if (a === "x" || (a === "-" && t.potency <= 1)) {
+    cur().traits = cur().traits.filter(x => x !== t);
+    save();
+    renderScene();
+    return closeDlg();
+  }
+  t.potency += a === "+" ? 1 : -1;
+  save();
+  renderScene();
+  $("#dlgBody .tpotN").textContent = "Potency " + t.potency;
+});
+// the scene's notes in full, in the action panel; the board's box and the Notes view stay in step
+function notesDlg() {
+  panelPart("notes");
+  openDlg(
+    "Notes: " + sceneLabel(cur(), state.active),
+    html`<label class="sr" for="noteBig">Notes for this scene</label><textarea id="noteBig" class="noteBig" placeholder="Clues, names, what happened here">${cur().notes || ""}</textarea>
+      <p class="sub">Saved as you type. <button type="button" class="lnk" data-nt="all">All notes</button>: every scene and the whole campaign.</p>`,
+    "",
+    null,
+    () => {
+      const v = $("#noteBig").value;
+      if (v === (cur().notes || "")) return;
+      cur().notes = v;
+      $("#noteScene").value = v;
+      $("#noteScene2").value = v;
+      save();
+      noteFit();
+    }
+  );
+  $("#dlgCancel").textContent = "Close";
+  $("#noteBig").focus();
+}
+$("#notesOpen").addEventListener("click", () => notesDlg());
+onDlg("nt", () => {
+  closeDlg();
+  setView("notes");
+  renderNotes();
+});

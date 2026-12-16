@@ -15,7 +15,10 @@ $("#main").appendChild($("#side"));
 let view = "scene",
   stepsOn = false; // the Rules view's first tab, Step by step (sheets.js), in place of a rules section
 function setView(v) {
+  const was = view;
   view = VIEWS[v] ? v : "scene";
+  document.body.dataset.view = view;
+  if (was !== view && typeof renderRoster === "function") (openCard = ""), renderRoster(); // a card pops out only beside other views
   for (const [k, sel] of Object.entries(VIEWS)) $(sel).hidden = k !== view;
   document.body.classList.toggle("rulesOpen", view === "rules");
   if (view === "rules") showSteps(stepsOn);
@@ -222,6 +225,11 @@ function renderDirs() {
         .join(" ")
     : '<span class="sub">None set</span>';
   $("#dirHint").hidden = d.length > 0;
+  // on the board, one line under the rolls (the list and the form are in the Scene menu)
+  if ($("#dirLine")) {
+    $("#dirLine").hidden = !d.length;
+    $("#dirLine").innerHTML = html`<b>Directives</b> ${d.join(". ")}`;
+  }
 }
 $("#dirForm").addEventListener("submit", ev => {
   ev.preventDefault();

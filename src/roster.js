@@ -117,7 +117,7 @@ function npcChips(c) {
 function npcBtns(c) {
   if (isCrew(c)) return "";
   const R = npcRules(c);
-  return html`${usesThreat(c) && list(c.values).length ? html`<button class="btn" data-c="nval">Values</button>` : ""}${
+  return html`${usesThreat(c) && list(c.values).length ? html`<button class="btn" data-c="nval">Use a value</button>` : ""}${
     R.fastRecovery && list(c.injuries).some(j => j.sev) ? html`<button class="btn" data-c="fastrec">Fast Recovery</button>` : ""
   }<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>`;
 }
@@ -147,14 +147,20 @@ function cardHtml(c) {
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button>`
     }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : k === "hinder" ? " (1 Stress)" : ""}</button>`)}
     <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${npcBtns(c)}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
-    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Values</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
-    <button class="btn" data-c="open">Sheet</button>${veilBtn(c, c.hidden)}</div></div>`;
+    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
+    <button class="btn${sheetOpen.has(c.id) ? " on" : ""}" data-c="open" aria-expanded="${String(sheetOpen.has(c.id))}">${sheetOpen.has(c.id) ? "Hide sheet" : "Sheet"}</button>${veilBtn(c, c.hidden)}</div>${sheetOpen.has(c.id) ? raw(inlineSheet(c)) : ""}</div>`;
 }
 // In this scene (fresh layout): one row per character with its turn; tapping a name opens its card under it. One card is
 // open at a time (openCard); tests set window.STA_OPEN_ALL to keep every card open.
 // sensor words for who's on the other side, in the scene list (owner, 12-11)
 const sensorWord = c => (isCrew(c) ? "" : c.ally ? "Friendly" : "Hostile");
 let openCard = "";
+// the board (mockups N1 to P4, the owner 12-15): the character the GM is acting for, in the middle of the Scene view; and
+// the characters whose sheet is open under their buttons
+let focusId = "",
+  sheetOpen = new Set();
+// the main view (play.js setView keeps it on the body), read here so nothing depends on the order the scripts load in
+const boardView = () => document.body.dataset.view || "scene";
 const cardOpen = c => !!window.STA_OPEN_ALL || openCard === c.id;
 function whoLine(c) {
   // LCARS segments, one per point (a long track falls back to a plain bar)
@@ -181,20 +187,24 @@ function renderRoster() {
     i = cur().init,
     nextSide = i ? (i.side === "crew" ? "npc" : "crew") : "", // after a turn, the other side goes next (Core p. 260)
     shown = new Set();
+  let popCard = "";
   const rows = order.map(c => {
     const side = isShip(c) && c.side !== "gm" ? "ship" : isCrew(c) ? "crew" : "npc",
       turns = !c.defeated && !(isShip(c) && c.side !== "gm"),
       tside = sideOf(c) === "crew" ? "crew" : "npc",
       word = c.acted ? "Acted" : tside === nextSide ? "Next" : "Ready",
       open = cardOpen(c),
+      focus = boardView() === "scene" && !window.STA_OPEN_ALL && (focusId === c.id || (c.kind === "minor" && c.src && here.some(x => x.id === focusId && x.src === c.src))),
       mates = c.kind === "minor" && c.src ? here.filter(x => x.kind === "minor" && x.src === c.src) : [c],
       key = mates.length > 1 ? "g:" + c.src : c.id;
     let card = "";
     if (open && !shown.has(key)) {
       shown.add(key);
-      card = groupCards(mates);
+      // the tests open every card in the list; otherwise an open card pops out beside the list (popPlace, board.js)
+      if (window.STA_OPEN_ALL) card = groupCards(mates);
+      else if (boardView() !== "scene") (popCard = groupCards(mates)), (card = '<div class="popSpace"></div>');
     }
-    return html`<div class="who ${side}${c.defeated ? " down" : ""}${open ? " open" : ""}" data-row="${c.id}"><button class="whoName" data-x="${c.id}" aria-expanded="${String(open)}"><b>${rankName(c)}</b><span class="whoLine">${raw(whoLine(c))}</span></button>${
+    return html`<div class="who ${side}${c.defeated ? " down" : ""}${open && boardView() !== "scene" ? " open" : ""}${focus ? " focus" : ""}" data-row="${c.id}"><button class="whoName" data-x="${c.id}" aria-expanded="${String(open && (boardView() !== "scene" || !!window.STA_OPEN_ALL))}"><b>${rankName(c)}</b><span class="whoLine">${raw(whoLine(c))}</span></button>${
       turns
         ? html`<button class="turn ${tside}${c.acted ? " done" : ""}${!c.acted && tside === nextSide ? " next" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}" aria-pressed="${String(!!c.acted)}" aria-label="${c.name}: ${word}. Tap when their turn is done.">${word}</button>`
         : ""
@@ -214,6 +224,8 @@ function renderRoster() {
   }`;
   $("#roundN").textContent = (state.practice && state.practice.sceneId === cur().id ? "Practice, round " : "Round ") + cur().round;
   renderTabs();
+  popPlace(popCard);
+  renderFocus();
 }
 // open a character's card and bring its row to the top of the roster (the row stays there while the card scrolls)
 function showCard(id, open) {
@@ -227,9 +239,11 @@ function showCard(id, open) {
 }
 $("#roster").addEventListener("click", ev => {
   const x = ev.target.closest("[data-x]");
-  if (x) showCard(x.dataset.x, openCard !== x.dataset.x);
+  if (!x) return;
+  if (boardView() === "scene" && !window.STA_OPEN_ALL) return focusOn(x.dataset.x);
+  showCard(x.dataset.x, openCard !== x.dataset.x);
 });
-["#roster"].forEach(sel =>
+["#roster", "#focus", "#popCard"].forEach(sel =>
   $(sel).addEventListener("click", ev => {
     const b = ev.target.closest("[data-c]");
     if (!b) return;
@@ -252,7 +266,12 @@ $("#roster").addEventListener("click", ev => {
       shipAction(c, a);
       return;
     }
-    if (a === "open") return openSheet(c);
+    // Sheet opens the character's numbers under their buttons (read-only); Full sheet is the drawer, with Edit
+    if (a === "full" || (a === "open" && (isShip(c) || b.closest(".away")))) return openSheet(c);
+    if (a === "open") {
+      sheetOpen.has(c.id) ? sheetOpen.delete(c.id) : sheetOpen.add(c.id);
+      return renderRoster();
+    }
     if (/^ab\d+$/.test(a)) {
       const x = list(c.special)[+a.slice(2)];
       if (!x) return;
@@ -941,7 +960,8 @@ function renderTabs() {
           ([x, i]) => html`<option value="${String(i)}">${sceneLabel(x, i)}</option>`
         )}</select>`
       : ""
-  }<button class="btn" id="addScene" title="A second scene running at the same time, such as an away team while others stay on the bridge">Add a scene alongside</button>
+  }`;
+  $("#sceneActs").innerHTML = html`<button class="btn" id="addScene" title="A second scene running at the same time, such as an away team while others stay on the bridge">Add a scene alongside</button>
     <button class="btn" id="prepScene" title="Set up a later scene: its name, traits, notes and NPCs. Players see nothing of it until you start it">Prepare a scene</button>${
       ADVENTURES.length ? html`<button class="btn" id="advScenes" title="Prepared scenes from a published adventure you own: notes in our own words, its NPCs, and buttons that open your PDF at its pages">Prepare from an adventure</button>` : ""
     }
@@ -958,7 +978,8 @@ function switchScene(i) {
 $("#sceneTabs").addEventListener("change", ev => {
   if (ev.target.id === "prepPick" && ev.target.value !== "") switchScene(+ev.target.value);
 });
-$("#sceneTabs").addEventListener("click", ev => {
+// the scene tabs, and the scene buttons now in the Scene menu (#sceneActs)
+["#sceneTabs", "#sceneActs"].forEach(sel => $(sel).addEventListener("click", ev => {
   const t = ev.target.closest(".tab");
   if (t) return switchScene(+t.dataset.i);
   if (ev.target.closest("#advScenes")) return advDlg();
@@ -985,7 +1006,7 @@ $("#sceneTabs").addEventListener("click", ev => {
     }
   });
   switchScene(0);
-});
+}));
 // the party's ship in this scene (or anywhere): its alert colours the frame, its name heads the rail (owner, 12-11)
 function frameAlert() {
   const ships = state.chars.filter(c => isShip(c) && c.side !== "gm" && !c.defeated),
@@ -1030,9 +1051,7 @@ function renderScene() {
   $("#traits").innerHTML = cur()
     .traits.map(
       t =>
-        html`<span class="trait" data-id="${t.id}"><button data-tr="-" aria-label="Lower or remove ${t.name}">−</button><span>
-          ${t.name}${t.potency > 1 ? " " + t.potency : ""}</span><button data-tr="+" aria-label="Raise potency of ${t.name}">+</button>
-          </span>`
+        html`<button type="button" class="trait" data-trait="${t.id}" aria-label="${t.name}, Potency ${String(t.potency)}. Tap to change it."><span class="tpot">${String(t.potency)}<i>Pot</i></span><span class="tname">${t.name}</span></button>`
     )
     .join("");
   $("#sceneNote").textContent = cur().note || "";
@@ -1056,17 +1075,10 @@ $("#traitForm").addEventListener("submit", ev => {
   renderScene();
 });
 $("#traits").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-tr]");
-  if (!b) return;
-  const t = cur().traits.find(x => x.id === b.parentElement.dataset.id);
-  if (!t) return;
-  if (b.dataset.tr === "+") t.potency++;
-  else if (t.potency > 1) t.potency--;
-  else cur().traits = cur().traits.filter(x => x !== t);
-  save();
-  renderScene();
+  const b = ev.target.closest("[data-trait]");
+  if (b) traitDlg(b.dataset.trait);
 });
-["#roster"].forEach(sel =>
+["#roster", "#focus"].forEach(sel =>
   $(sel).addEventListener("click", ev => {
     const b = ev.target.closest(".turn");
     if (!b) return;
@@ -1092,6 +1104,7 @@ $("#traits").addEventListener("click", ev => {
         else c.acted = true;
       }
       turnInit(c);
+      if (b.closest("#focus") && (c.acted || isShip(c) || c.turns)) focusId = "";
       save();
       renderRoster();
       renderInit();
@@ -1401,23 +1414,15 @@ function renderNotes() {
   if (document.activeElement !== $("#noteAll")) $("#noteAll").value = state.notes || "";
   noteFit();
 }
-// the Scene view's notes, near the top: about four lines, and Show all when there is more (the toggle stays per screen)
-let notesOpen = false;
+// the Scene view's notes fill the room they have; Show all, only when the text runs past it, opens them in full in the
+// action panel (notesDlg, board.js), as does the Notes heading (the owner, 12-15)
 function noteFit() {
   const t = $("#noteScene2"),
     b = $("#noteMore");
   if (!t || !b) return;
-  t.style.height = "";
-  const more = t.scrollHeight > t.clientHeight + 4;
-  b.hidden = !more && !notesOpen;
-  b.textContent = notesOpen ? "Show less" : "Show all";
-  b.setAttribute("aria-expanded", String(notesOpen));
-  if (notesOpen) t.style.height = t.scrollHeight + 2 + "px";
+  b.hidden = !(t.scrollHeight > t.clientHeight + 4);
 }
-$("#noteMore").addEventListener("click", () => {
-  notesOpen = !notesOpen;
-  noteFit();
-});
+$("#noteMore").addEventListener("click", () => notesDlg());
 for (const [a, b] of [
   ["noteScene", "noteScene2"],
   ["noteScene2", "noteScene"]

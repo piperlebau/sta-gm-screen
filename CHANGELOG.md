@@ -3,6 +3,35 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-15 The board (redesign step 4, mockups N1 to P4) (Claude Opus 5.5)
+- The Scene view's middle shows the character the GM is acting for (the focus), big, with their buttons. Tapping a name
+  in the scene list puts that character there. With no one in focus, it asks who acts: everyone at first, then the side
+  whose turn it is, from those who haven't acted (Core p. 277), or "Round N is over" with Next round.
+- Turn done (in the buttons row) marks the turn and hands the choice to the other side. When a roll or an attack has
+  already marked the turn, the button reads "Next: the players' turn" / "Next: the GM's turn" / "Who's next?".
+- A minor NPC group is one character in focus (Klingon Warrior × 2); Turn done marks the first one who hasn't acted.
+- Sheet opens the character's numbers under their buttons, read-only (attributes and departments as number blocks,
+  focuses, values, talents, weapons); in the Scene view it takes the notes' room until Hide sheet. Full sheet opens the
+  drawer, with Edit, Duplicate and Remove. Values reads "Use a value".
+- In the other views (Rules, Notes, Start here) a tapped name's card pops out beside the list, wide enough for its
+  buttons in one row, over the edge of the rules; under its name, or above it when there's more room there; its Sheet
+  grows down to the bottom of the screen. Tapping the name again or Escape folds it.
+- The scene buttons (Add a scene alongside, Prepare a scene, Prepare from an adventure, Remove scene, Add a track or
+  challenge) and the Directives' list and form are behind the Scene button. End scene stays in sight.
+- Traits are pills with their Potency in a number block; tap one to change its Potency or remove it.
+- Notes fill their room beside the rolls and stay editable there; Show all (only when the text runs past) and the Notes
+  heading open them in full in the action panel. Tracks show only while one runs. The Directives show on one line
+  under the rolls. Rolls keep one width; on narrow screens the lower row wraps.
+- Battle stations is an outline button, like Stand down (coral fill is for call-outs, DESIGN.md rule 1). The focus's
+  rail is an element joined to its heading, not a left border (rule 1).
+- The tests open every card in the list (STA_OPEN_ALL), so the old in-list card stays for them; the real page uses the
+  focus and the pop-out card.
+- Table run (one NPC attack, then a player's turn): 7 taps for the NPC (pick, Attack, Roll to hit, Roll, Apply, Evade,
+  Who's next?), 2 to start the player's (pick, Roll). Found and fixed on the way: the attack marks the turn itself, so
+  the focus needed a way on (the Next button); the pop-out card covered its own name.
+- Tests: gm_test part board1215 (20 checks); the board, notes, trait, sheet and scene-button tests updated; smoke and the
+  design check follow the new board.
+
 ## 2026-12-15 The old colours moved to the parts kit (redesign step 4) (Claude Opus 5.5)
 - Every colour the pages used by name now comes from design/kit/tokens.json. The old names (--bg, --panel, --band,
   --line, --ink, --dim, --apricot, --sky, --lilac, --head) stay, so the CSS reads the same, but each points at a kit

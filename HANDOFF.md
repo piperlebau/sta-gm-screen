@@ -128,6 +128,7 @@ Subagents (your judgment):
 | `src/tracker.js` | Extended tasks, consequence tracks, group challenges. |
 | `src/talentfx.js`, `src/npcrules.js` | Talent reminders and maths; NPC special rules. |
 | `src/play.js` | Learn and Play mode, the board, Directives, values, the session clock and stardate. |
+| `src/board.js` | The board: the character in focus, who acts next, Sheet under the buttons, the pop-out card in other views, the Scene menu, traits, the notes panel. |
 | `src/push.js`, `src/incoming.js`, `src/requests.js` | GM to phone (rolls, hits, notices); the Incoming tray; player-made characters. |
 | `src/player.js`, `src/phone.css` | The phone page. |
 | `src/reference.js` | The player reference page. |
@@ -157,7 +158,8 @@ Subagents (your judgment):
      then design-system.json last, with lastChange updated.
    - Step 4 done: docked panel, tiles, the roll (GM and phone), the LCARS look, attack and hit, the frame extras,
      the Rules view's column strip (K1 to K4).
-   - Step 4 left: the board. Then ask her about the fresh-agent review. (The colours moved to kit tokens 12-15.)
+   - Step 4 is DONE (12-15): the colours in the kit, the board (focus, pop-out card, Sheet, Scene menu).
+   - Next: ask her about the fresh-agent review of steps 1 to 4. Then step 5.
    - Then step 5: move the rest over (including the phone's dialog frame and attack screens).
 3. **After the redesign:** the book read's content, the sheet's F and G decisions, the cloak feature, bridge stations,
    optional rules as switches, the gear list. Also: "next NPC attacks", a mission report, ship status bars, re-rolling
