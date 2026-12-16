@@ -9,6 +9,10 @@ def doc(title, group, height, body):
 def tile(name, detail="", on=False):
     return f'<button type="button" class="k-tile" aria-pressed="{"true" if on else "false"}"><b>{name}</b>{f"<small>{detail}</small>" if detail else ""}</button>'
 
+def numtile(name, detail, n, unit, on=False):
+    return (f'<button type="button" class="k-tile k-has-num" aria-pressed="{"true" if on else "false"}"><span class="k-num">{n}<i>{unit}</i></span>'
+            f'<b>{name}</b>{f"<small>{detail}</small>" if detail else ""}</button>')
+
 C = {}
 
 C["ActionPanel"] = ("Panels", 420, """# ActionPanel
@@ -51,20 +55,28 @@ never as decoration or for a single step.
 <div class="k-part-ship"><ol class="k-steps"><li class="k-step"><span class="k-step-n">1</span>Choose</li><li class="k-step" aria-current="step"><span class="k-step-n">2</span>Roll</li><li class="k-step"><span class="k-step-n">3</span>Result</li></ol></div>
 </div>""")
 
-C["ChoiceTiles"] = ("Choices", 300, """# ChoiceTiles
+C["ChoiceTiles"] = ("Choices", 420, """# ChoiceTiles
 
-Pick one (or several) from six options or fewer: a weapon, a target, Stun or Deadly, where a roll happens. This replaces
-the dropdown for every short list.
+Pick one (or several) from six options or fewer: a weapon, a target, the stun or kill setting, where a roll happens.
+This replaces the dropdown for every short list. LCARS pills (the owner's pick, 12-11: mockups H4 and J1).
 
-- Only the pick is filled (`aria-pressed="true"`, pick colour, on-color text). The others are outlines.
-- Name on the first line in tile-name; an optional detail line in small ("Ranged, Severity 3", "+1 Threat").
-- An on/off option is a tile too ("Opposed"): pressed means on.
-- More than six options: use a SearchField with a short list under it, not more tiles.
-- An option that can't apply right now isn't shown (rule 6). A Minor NPC target has no defence focus row at all.
-- The group label sits above, in the part's colour, sentence case.
+- Every option is a pill (`k-tile`) with its name in capitals at the bottom right. The pick is the bright lilac
+  (`aria-pressed="true"`); the rest are the dimmer pill colour.
+- An optional detail line in small under the name ("Ranged, Deadly only", "Out of 12").
+- A number the choice carries (a weapon's severity, a target's Stress) sits in a block on the left: `k-has-num` on the
+  tile, `<span class="k-num">4<i>Sev</i></span>` inside it.
+- The group's label is a cap on the left of its row: `k-row` holding `k-cap` and `k-row-col`. A long label, or a
+  narrow panel, uses a label bar above instead (`k-group-label`).
+- One option only: no choice. Show it as a readout (`k-readout`: the value in `k-ro-key`, then a short `k-ro-txt`), as
+  a Deadly-only weapon does.
+- An on/off option is a pill too ("Opposed"): pressed means on.
+- More than six options: use a SearchField with a short list under it, not more pills.
+- Four or more pills with number blocks go two to a line, so long names fit.
+- An option that can't apply right now isn't shown (rule 6).
 """, """<div class="k-pad k-col-of k-part-combat">
-<div><p class="k-group-label">Injury</p><div class="k-choice" style="--cols:3">""" + tile("Stun", "", True) + tile("Deadly", "+1 Threat") + tile("Opposed", "Aware, in melee or in cover", True) + """</div></div>
-<div class="k-part-ship"><p class="k-group-label">Where T'Lir rolls</p><div class="k-choice" style="--cols:3">""" + tile("On T'Lir's phone", "Sent. Waiting for the player", True) + tile("Roll here") + tile("Type real dice") + """</div></div>
+<div class="k-row"><p class="k-cap">Weapon</p><div class="k-row-col"><div class="k-choice" style="--cols:2">""" + numtile("Phaser type-2", "Ranged, stun or kill", "4", "Sev", True) + numtile("Disruptor pistol", "Ranged, Deadly only", "4", "Sev") + """</div></div></div>
+<div class="k-row"><p class="k-cap">Setting</p><div class="k-row-col"><div class="k-choice" style="--cols:2">""" + tile("Set to stun", "Defeated, not hurt", True) + tile("Set to kill", "+1 Threat") + """</div></div></div>
+<div class="k-row"><p class="k-cap">Injury</p><div class="k-row-col"><p class="k-readout"><span class="k-ro-key">Deadly</span><span class="k-ro-txt">In place of Setting when the disruptor is picked: it only kills.</span></p></div></div>
 </div>""")
 
 C["Stepper"] = ("Choices", 120, """# Stepper
