@@ -11,7 +11,7 @@ def wide_card(w):
     return (f'<div style="width:{w}px;background:#0F1626;border:2px solid #B9A5E8;border-radius:0 18px 18px 0;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:14px;box-shadow:0 6px 18px #000">'
             f'<div style="display:flex;justify-content:space-between;align-items:center"><span class="t" style="font-size:20px;color:#B9A5E8">LT. T\'LIR</span>'
             f'<span style="color:{DIM};font-size:13px">Player character, on her phone</span></div>'
-            f'<div style="display:flex;gap:18px">Stress {segs(4, 9, w=11)} <b>4 of 9</b><span>Determination {segs(1, 3, w=16)} <b>1 of 3</b></span></div>'
+            f'<div style="display:flex;gap:18px"><span>Stress <span>{segs(4, 9, w=11)}</span> <b>4 of 9</b></span><span>Determination <span>{segs(1, 3, w=16)}</span> <b>1 of 3</b></span></div>'
             '<div style="display:flex;gap:4px;flex-wrap:nowrap">' + BTN("Roll", c="background:var(--action)") + BTN("Attack", c="background:var(--part-combat)") + BTN("Take a hit") + BTN("Position")
             + BTN("Rest", True) + BTN("Use a value", True) + BTN("Sheet", True) + '</div></div>')
 OTHERS = [("CMDR. OKAFOR", "Stress 2 of 9", LIL), ("ENS. SOREL", "Stress 6 of 9", LIL), ("KLINGON WARRIOR × 2", "Hostile, minor", RED)]
