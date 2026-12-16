@@ -111,3 +111,25 @@ for f, title, inner in [("N1-board-npc-turn.dc.html", "N1 Board: an NPC's turn i
                         ("N3-board-pc-focus.dc.html", "N3 Board: a player character in focus", N3)]:
     open(OUT + f, "w").write(HEAD.format(title=title).replace("</head>", CSS + "</head>") + inner.replace("STAND DOWN", "STAND DOWN") + TAIL)
 print("N1 N2 N3")
+
+# ---- N4: no track running: the notes take its room (the owner, 12-15)
+N4 = trekboard(rowsN1(), mom=3, threat=7, alert=True) + header("Boarders on deck 7") + traits(TRAITS) + N1F + bottom(NOTES, ROLLS, DIRS, 430, track=False)
+
+# ---- N5: the notes in full, in the docked panel (where every action opens): the scene list, Momentum and Threat stay
+# in view; the text is editable; Close goes back to the board. All scenes and the campaign notes: the Notes view.
+from gen4 import panel as dock
+LONG = ("<p>The Klingons beam aboard deck 7. They want the prototype in engineering.</p>"
+        "<p>If the crew seals the bulkheads, the boarders split up and head for the Jefferies tubes. Their leader, Kord, "
+        "stays with the transporter enhancer: take it and the rest are stranded.</p>"
+        "<p>Kord will talk if he's outnumbered. He doesn't want his crew killed for a house that disowned him.</p>"
+        "<p>Reinforcements: two more warriors in round 3 if the shields are still down.</p>")
+N5BODY = (f'<div style="border:2px solid #4E5D85;border-radius:0 16px 16px 0;padding:10px 16px;font-size:16px;line-height:23px;min-height:330px">{LONG}</div>')
+N5FOOT = ('<button type="button" class="k-btn k-btn-quiet">All notes</button>'
+          '<button type="button" class="k-btn k-btn-main" style="margin-left:auto">Close</button>')
+N5 = (trekboard(rowsN1(), mom=3, threat=7, alert=True)
+      + dock("Notes: Boarders on deck 7", N5BODY, N5FOOT, '<p style="margin:0;color:var(--ink-muted);font-size:14px">Saved as you type. All notes: every scene and the whole campaign, in the Notes view.</p>')
+        .replace('<section class="k-panel k-part-task" style="height:536px">', '<section class="k-panel" style="--part:#8E9AC0;height:536px">'))
+for f, title, inner in [("N4-board-no-track.dc.html", "N4 No track running: the notes take its room", N4),
+                        ("N5-board-notes-open.dc.html", "N5 The notes in full, in the docked panel", N5)]:
+    open(OUT + f, "w").write(HEAD.format(title=title).replace("</head>", CSS + "</head>") + inner + TAIL)
+print("N4 N5")
