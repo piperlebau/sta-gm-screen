@@ -59,9 +59,9 @@ function attackDlg(c) {
   const a0 = c && f.includes(c) ? c : f[0];
   openDlg(
     "Attack",
-    html`<label for="kA">Attacker</label><select id="kA">
+    html`<label for="kA">Attacker</label><select id="kA" data-tile-max="12">
       ${f.map(x => html`<option value="${x.id}"${x === a0 ? " selected" : ""}>${x.name}</option>`)}</select><label for="kW">Weapon</label>
-      <select id="kW"></select><label for="kT">Target</label><select id="kT"></select><label for="kI" id="kIL">Injury</label><select id="kI">
+      <select id="kW"></select><label for="kT">Target</label><select id="kT" data-tile-max="12"></select><label for="kI" id="kIL">Injury</label><select id="kI">
       </select><div id="kIRo" class="k-row" hidden><span class="k-cap">Injury</span><p class="k-readout"><span class="k-ro-key" id="kIRoK"></span><span class="k-ro-txt" id="kIRoT"></span></p></div><div id="kChW" hidden><label for="kCh">Charged: took the Prepare minor action first</label><select id="kCh">
       <option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option>
       <option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option>

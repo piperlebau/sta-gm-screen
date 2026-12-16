@@ -2325,6 +2325,38 @@ async def frame1211(b):
     await pg.context.close()
 
 
+async def a11y1216(b):
+    """2026-12-16 fresh review, Designer Must fix 2 and 5: the keyboard stays on the board (a pick, Turn done, a stepper);
+    the board is named by its heading; the pop-out card is a named group the keyboard goes into and Escape leaves; the
+    attack and roll panels show tiles for a fight of nine (Gorgon's Gaze), not dropdowns."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate("() => { window.STA_OPEN_ALL = false; }")
+    for i, n in enumerate(["T'Lir", "Kurak", "Sezrak", "Juno"]): await pg.evaluate(PC, {"id": f"pc{i+1}", "name": n})
+    for i in range(5): await pg.evaluate(NPC, ["Klingon Warrior", f"k{i}"])
+    await pg.evaluate("() => { state.chars.filter(c => /^k/.test(c.id)).forEach((c, i) => { c.src = 'x' + i; c.name = 'Klingon ' + (i + 1); }); setView('scene'); renderRoster(); renderScene(); }"); await pg.wait_for_timeout(150)
+    act = lambda: pg.evaluate("(() => { const a = document.activeElement; return [a.id || a.className, !!a.closest('#focus'), !!a.closest('#popCard')]; })()")
+    check("the board is named by its heading", (await pg.get_attribute("#focus", "aria-label")).lower().startswith("who acts"))
+    await pg.focus('#focus [data-fx="pc1"]'); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(100)
+    a = await act(); check("a pick by keyboard: the keyboard stays on the board", a[1], a)
+    await pg.focus('#focus [data-c="stress+"]'); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(100)
+    check("a stepper keeps the keyboard on itself", await pg.evaluate("document.activeElement.dataset.c") == "stress+")
+    await pg.focus("#focus .fDone"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(100)
+    a = await act(); check("Turn done by keyboard: still on the board, now the GM's turn", a[1] and "gm's turn" in (await pg.get_attribute("#focus", "aria-label")).lower(), a)
+    # the pop-out card
+    await pg.evaluate("setView('rules')"); await pg.wait_for_timeout(100)
+    await pg.focus('#roster [data-x="pc2"]'); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(200)
+    a = await act()
+    check("the card that pops out takes the keyboard, and says whose it is", a[2] and (await pg.get_attribute("#popCard", "role")) == "group" and "kurak" in (await pg.get_attribute("#popCard", "aria-label")).lower()
+          and await pg.get_attribute('#roster [data-x="pc2"]', "aria-controls") == "popCard", a)
+    await pg.keyboard.press("Escape"); await pg.wait_for_timeout(100)
+    check("Escape folds it and goes back to the name", await pg.is_hidden("#popCard") and await pg.evaluate("document.activeElement.dataset.x") == "pc2")
+    # tiles for nine
+    await pg.evaluate("setView('scene'); attackDlg(charById('pc2'))"); await pg.wait_for_timeout(250)
+    check("a fight of nine: Attacker and Target are tiles", await pg.evaluate("['kA', 'kT'].every(id => !!document.querySelector('[data-tiles-for=' + id + ']'))"))
+    await pg.evaluate("closeDlg(); openRoll(charById('pc1'))"); await pg.wait_for_timeout(250)
+    check("a fight of nine: Who rolls and Who assists are buttons", await pg.evaluate("!!document.querySelector('[data-pickfor=rWho]') && !!document.querySelector('[data-tiles-for=rAsst]')"))
+    check("no page errors (a11y1216)", not errs, errs[:2])
+
 async def defence1216(b):
     """2026-12-16 fresh review, GM Must fix 4: an opposed attack waits for the defender's roll (Core p. 290); nothing is
     assumed. A new target, weapon or attacker clears it. Unticking Opposed goes back to the plain Difficulty."""
@@ -2419,7 +2451,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

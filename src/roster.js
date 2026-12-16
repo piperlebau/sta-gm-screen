@@ -204,7 +204,7 @@ function renderRoster() {
       if (window.STA_OPEN_ALL) card = groupCards(mates);
       else if (boardView() !== "scene") (popCard = groupCards(mates)), (card = '<div class="popSpace"></div>');
     }
-    return html`<div class="who ${side}${c.defeated ? " down" : ""}${open && boardView() !== "scene" ? " open" : ""}${focus ? " focus" : ""}" data-row="${c.id}"><button class="whoName" data-x="${c.id}" aria-expanded="${String(open && (boardView() !== "scene" || !!window.STA_OPEN_ALL))}"><b>${rankName(c)}</b><span class="whoLine">${raw(whoLine(c))}</span></button>${
+    return html`<div class="who ${side}${c.defeated ? " down" : ""}${open && boardView() !== "scene" ? " open" : ""}${focus ? " focus" : ""}" data-row="${c.id}"><button class="whoName" data-x="${c.id}" aria-expanded="${String(open && (boardView() !== "scene" || !!window.STA_OPEN_ALL))}"${open && boardView() !== "scene" && !window.STA_OPEN_ALL ? raw(' aria-controls="popCard"') : ""}><b>${rankName(c)}</b><span class="whoLine">${raw(whoLine(c))}</span></button>${
       turns
         ? html`<button class="turn ${tside}${c.acted ? " done" : ""}${!c.acted && tside === nextSide ? " next" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}" aria-pressed="${String(!!c.acted)}" aria-label="${c.name}: ${word}. Tap when their turn is done.">${word}</button>`
         : ""
@@ -235,7 +235,9 @@ function showCard(id, open) {
     box = $("#roster");
   if (!r) return;
   if (openCard === id) box.scrollTop += r.closest(".who").getBoundingClientRect().top - box.getBoundingClientRect().top;
-  r.focus({preventScroll: true});
+  // a card that popped out comes after the whole list in the page: the keyboard goes into it (Escape comes back here)
+  const into = openCard === id && !$("#popCard").hidden && $("#popCard .cardBtns .btn");
+  (into || r).focus({preventScroll: true});
 }
 $("#roster").addEventListener("click", ev => {
   const x = ev.target.closest("[data-x]");
@@ -357,10 +359,13 @@ $("#roster").addEventListener("click", ev => {
     } else if (a.startsWith("inj")) c.injuries.splice(+a.slice(3), 1);
     else if (a.startsWith("drop")) c.dropped = list(c.dropped).filter((w, i) => i !== +a.slice(4));
     else if (a.startsWith("st-")) stanceClear(c, a.slice(3));
+    const where = "#" + ((b.closest("#focus, #popCard, #roster") || {}).id || "roster");
     save();
     renderRoster();
-    // keep the keyboard where it was: the same button on the redrawn card, else the character's name
-    const again = document.querySelector('#roster .card[data-id="' + CSS.escape(c.id) + '"] [data-c="' + CSS.escape(a) + '"]') || document.querySelector('#roster [data-x="' + CSS.escape(c.id) + '"]');
+    // keep the keyboard where it was: the same button on the redrawn card (in the list, the board or the card that popped
+    // out), else the character's name
+    const again =
+      document.querySelector(where + ' .card[data-id="' + CSS.escape(c.id) + '"] [data-c="' + CSS.escape(a) + '"]') || document.querySelector('#roster [data-x="' + CSS.escape(c.id) + '"]');
     if (again) again.focus({preventScroll: true});
   })
 );

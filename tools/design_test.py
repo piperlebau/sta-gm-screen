@@ -21,6 +21,14 @@ AUDIT = r"""([sel, rules]) => {
     if (rules.includes(1)) {
       const bl = parseFloat(s.borderLeftWidth) || 0, br = parseFloat(s.borderRightWidth) || 0;
       if (s.borderLeftStyle !== 'none' && bl >= 3 && bl > br + 1) out.push('1 left-edge box: ' + name(el));
+      // the same stripe drawn by a pseudo-element (the review, 12-16: the scene list's rows had one). The LCARS frame's
+      // rail (.fFrame) is the frame itself, not a box; the phone's department cap was approved with mockup J3.
+      if (!el.closest('.fFrame, .pWho'))
+        for (const ps of ['::before', '::after']) {
+          const p = getComputedStyle(el, ps), pw = parseFloat(p.width) || 0, ph = parseFloat(p.height) || 0;
+          if (p.content !== 'none' && p.content !== 'normal' && p.display !== 'none' && filled(p) && pw >= 3 && pw <= 12 && ph >= 16 && ph > pw * 2)
+            out.push('1 left-edge stripe (' + ps + '): ' + name(el));
+        }
     }
     if (rules.includes(2) && own(el) && filled(s) && r.height <= 60 && !el.closest('button, a, input, select, summary, label, [role=tab]')) {
       const h = r.height / 2 - 1, rad = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'].map(k => parseFloat(s[k]) || 0);

@@ -3,6 +3,20 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 Design-rule fixes from the fresh review (Claude Opus 5.5)
+- Designer Must fix 3: the scene list's rows had a 6 px coloured stripe on the left (drawn by ::before, so the rule 1
+  check missed it). Gone; the name's colour says the side, as the kit's SceneRow says. design_test now also catches a
+  stripe drawn by a pseudo-element (the LCARS frame's rail and the phone's approved department cap are allowed).
+- Designer Must fix 5: in a fight of up to twelve (Gorgon's Gaze has nine), Attacker, Target, Who rolls and Who assists
+  are tiles, not dropdowns. Past twelve they are still dropdowns (a search with tiles is for step 5).
+- Designer Must fix 2, the keyboard: after a pick, Turn done or Next, the keyboard stays on the board (the same button
+  if it is still there, else the board's heading); before, it fell to the top of the page. A stepper keeps the
+  keyboard on itself in the board and the card that popped out too. The board is named by its heading ("GM's turn:
+  which NPC acts?"), not always "Acting". The card that pops out is a group named after its character; the name in
+  the list says it controls it; opening it takes the keyboard into it, and Escape folds it and goes back to the name
+  (Escape no longer leaves the Rules view while a card is out).
+- Test: gm_test a11y1216.
+
 ## 2026-12-16 The opposed defence is rolled, never assumed (Claude Opus 5.5)
 - Fresh review, GM Must fix 4 and Player Must fix 1. An opposed attack (melee on an aware target, ranged on one in
   cover) started with "Target's successes" at 1 and Roll to hit live, so a skipped defence counted as one success.

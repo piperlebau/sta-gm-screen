@@ -8,6 +8,8 @@ in the code only. Widths are CSS px.
 - 12-16 fixed: GM Must fix 1, 2 and 3; Player Must fix 2; GM Smaller 5 (CHANGELOG 2026-12-16, turn order).
 - 12-16 fixed: Designer Must fix 1 (CHANGELOG 2026-12-16, the pop-out card).
 - 12-16 fixed: GM Must fix 4, Player Must fix 1 (CHANGELOG 2026-12-16, the opposed defence).
+- 12-16 fixed: Designer Must fix 2, 3 and 5 (CHANGELOG 2026-12-16, design-rule fixes). Must fix 4 (the kit) goes with
+  step 5.
 
 ## Test result
 `python3 build.py data` then `python3 tools/run.py full`: **ALL OK** (rules 381 checks, ip, smoke, privacy, design,

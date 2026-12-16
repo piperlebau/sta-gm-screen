@@ -26,8 +26,8 @@ function openRoll(c) {
   openDlg(
     "Roll a task",
     html`<div id="rForm">${
-      // up to six people in the scene: tap buttons; more than that: a dropdown
-      here.length <= 6
+      // up to twelve people in the scene: tap buttons (a Gorgon's Gaze fight has nine); more than that: a dropdown
+      here.length <= 12
         ? html`<div class="k-row pickRow"><div class="pickL k-cap" id="rWhoL">Who rolls</div><div class="k-row-col"><input type="hidden" id="rWho" value="${c && here.some(x => x.id === c.id) ? c.id : here.length ? here[0].id : "other-crew"}">
           <div class="pick who" role="group" aria-labelledby="rWhoL" data-pickfor="rWho">${here.map(
             x => html`<button type="button" class="pickB" data-pk="${x.id}" aria-pressed="false"><span>${x.name}</span><b></b></button>`
@@ -44,7 +44,7 @@ function openRoll(c) {
       <div id="rFocusC">${chk("rFocus", "A focus applies (dice at or under the department rating count double)", false)}</div>
       <p id="rFocusList" class="sub" style="margin:0 0 6px 34px"></p><div id="rRepW" hidden>${chk("rRep", "Reputation instead of a department", false)}<p class="hint" id="rRepH"></p></div>${
         others.length
-          ? html`<label for="rAsst">Who assists</label><select id="rAsst"><option value="">Nobody</option>${others.map(
+          ? html`<label for="rAsst">Who assists</label><select id="rAsst" data-tile-max="12"><option value="">Nobody</option>${others.map(
               x => html`<option value="${x.id}">${x.name}</option>`
             )}</select><div class="two" id="rAsstPick" hidden><span><label for="rAsA">Their attribute</label><select id="rAsA">${opt(ATTR)}</select></span><span><label for="rAsD">Their department</label><select id="rAsD">${opt(DEPT)}</select></span></div><p class="sub" id="rAsFoc" hidden></p>`
           : ""

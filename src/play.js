@@ -168,7 +168,8 @@ $("#drawerHead").addEventListener("click", ev => {
     ev => {
       if (ev.key !== "Escape" || $("#dlg").open) return;
       if ($("#detail").classList.contains("open") || $("#pdfPane").classList.contains("open") || $("#q").value) return;
-      if (openCard && document.activeElement && document.activeElement.closest("#roster")) {
+      // an open card folds first: from its name in the list, from inside the card that popped out, or while it is out
+      if (openCard && ((document.activeElement && document.activeElement.closest("#roster, #popCard")) || !$("#popCard").hidden)) {
         const id = openCard;
         return showCard(id, false);
       }

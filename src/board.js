@@ -111,6 +111,12 @@ function renderFocus() {
   if (!c) focusId = "";
   // the turn offer (Keep the initiative, Pass the turn) is one element: on the board in the Scene view, otherwise back
   // under Next round in In this scene. It leaves the focus before the focus is redrawn.
+  // the keyboard stays where it was: on the same button if it is still there, else on the panel's heading (a pick, Turn
+  // done, Next); before, it fell to the top of the page every turn (fresh review, 12-16)
+  const ae = document.activeElement,
+    had = f.contains(ae),
+    key = had && ["data-c", "data-fx", "data-init", "data-trp"].find(a => ae.hasAttribute(a)),
+    sel = key ? "[" + key + '="' + CSS.escape(ae.getAttribute(key)) + '"]' : "";
   const ir = $("#initRow");
   if (ir && f.contains(ir)) $("#roundRow").after(ir);
   f.classList.toggle("sheet", !!c && sheetOpen.has(c.id));
@@ -120,6 +126,14 @@ function renderFocus() {
     const fr = f.querySelector(".fFrame"),
       at = fr && (fr.querySelector(".fPicks") || fr.querySelector(".fBody"));
     if (at) at.before(ir);
+  }
+  // the panel is named by its heading: "Players' turn: who acts?", "Round 2 is over", the character's name
+  const hd = f.querySelector(".fHead");
+  if (hd) hd.tabIndex = -1;
+  f.setAttribute("aria-label", hd ? hd.textContent.replace(/\s+/g, " ").trim() : "Acting");
+  if (had && !f.contains(document.activeElement)) {
+    const t = (sel && f.querySelector(sel)) || hd;
+    if (t) t.focus({preventScroll: true});
   }
   const d = f.querySelector(".fDone"),
     row = f.querySelector(".fBody > .card > .cardBtns");
@@ -163,6 +177,9 @@ function popPlace(card) {
   p.hidden = !card;
   p.innerHTML = card || "";
   compactCard(p);
+  // for screen readers: a group named after its character (the name in the list says it controls #popCard)
+  p.setAttribute("role", "group");
+  p.setAttribute("aria-label", card ? ((p.querySelector(".cardTop .cname") || {}).textContent || "").trim() || "Character" : "Character");
   if (card) requestAnimationFrame(popFit); // again once the fonts have laid it out
   if (card) popFit();
 }
@@ -212,7 +229,14 @@ $("#sceneMenu").addEventListener("click", ev => {
 document.addEventListener("keydown", ev => {
   if (ev.key !== "Escape" || $("#dlg").open) return;
   if (!$("#sceneMenu").hidden) sceneMenu(false);
-  else if (!$("#popCard").hidden) (openCard = ""), renderRoster(); // Escape folds the popped-out card
+  else if (!$("#popCard").hidden) {
+    // Escape folds the popped-out card, and the keyboard goes back to its name in the list
+    const id = openCard;
+    openCard = "";
+    renderRoster();
+    const r = id && document.querySelector('#roster [data-x="' + CSS.escape(id) + '"]');
+    if (r) r.focus({preventScroll: true});
+  }
 });
 // a trait: its Potency, or remove it
 function traitDlg(id) {

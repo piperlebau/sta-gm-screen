@@ -716,9 +716,8 @@ body:not(.player) #side .inItem.need{background:#2B2216}
 body:not(.player) #side .btn{font-size:15px;padding:0 12px}
 body:not(.player) #initBar>span{flex:1 1 100%}
 
-#roster .who{display:grid;grid-template-columns:6px minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--k-rule-quiet)}
-#roster .who::before{content:"";align-self:stretch;border-radius:3px;background:var(--lilac)}
-#roster .who.npc::before{background:var(--coral)}#roster .who.ship::before{background:var(--sky)}
+/* no coloured stripe on the left (rule 1, kit SceneRow): the name's colour says the side */
+#roster .who{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--k-rule-quiet)}
 #roster .who.down{opacity:.6}
 .whoName{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:44px;justify-content:center;border:0;background:none;padding:2px 0;text-align:left;min-width:0}
 .whoName b{font:600 18px/1.05 var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--lilac);overflow-wrap:anywhere}
