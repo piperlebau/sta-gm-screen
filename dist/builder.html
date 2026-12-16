@@ -53,7 +53,8 @@
 .k-tile small { font-size: 13px; line-height: 16px; color: var(--k-on-color); }
 .k-tile:hover { filter: brightness(1.12); }
 .k-tile:disabled { opacity: .4; cursor: default; filter: none; }
-.k-tile[aria-pressed="true"], .k-tile[aria-checked="true"] { background: var(--k-pick); color: var(--k-on-color); }
+/* picked: the light fill and a dark ring inside it, so it shows by shape too, not only by a fill 1.89:1 from the pill (WCAG asks 3:1; Piper 12-16) */
+.k-tile[aria-pressed="true"], .k-tile[aria-checked="true"] { background: var(--k-pick); color: var(--k-on-color); box-shadow: inset 0 0 0 3px var(--k-on-color), 0 0 0 2px var(--k-pick); }
 /* a number the choice carries (a weapon's severity, a target's Stress, an attribute's rating), with what it is under it */
 .k-tile.k-has-num { padding-left: 64px; }
 .k-num { position: absolute; left: 0; top: 0; bottom: 0; width: 54px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 6px; border-right: 3px solid var(--k-on-color); font: 600 28px/1 var(--k-font-display); }
@@ -523,7 +524,9 @@ function tileSelects(root) {
           const [n, d] = o.dataset.detail != null ? [(o.dataset.name || o.text).trim(), o.dataset.detail] : tileName(o.text);
           // a number the choice carries (data-num, with data-unit naming it) sits in a block at the pill's left end
           const num = o.dataset.num != null && o.dataset.num !== "" ? html`<span class="k-num">${o.dataset.num}<i>${o.dataset.unit || ""}<\/i><\/span>` : "";
-          return html`<button type="button" class="k-tile${num ? " k-has-num" : ""}" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}>${raw(num)}<b>${n}<\/b>${d ? html`<small>${d}<\/small>` : ""}<\/button>`;
+          // a hyphenated word stays whole ("Phaser type-2" broke before the 2 at 1024 px, review 12-16)
+          const nm = n.split(/(\s+)/).map(w => (/\S-\S/.test(w) ? html`<span class="nw">${w}<\/span>` : w));
+          return html`<button type="button" class="k-tile${num ? " k-has-num" : ""}" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}>${raw(num)}<b>${nm}<\/b>${d ? html`<small>${d}<\/small>` : ""}<\/button>`;
         })
         .join("");
     }
