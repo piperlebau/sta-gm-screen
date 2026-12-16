@@ -554,10 +554,11 @@ body:not(.player) #cols:not(.npcs):not(.list)::-webkit-scrollbar{display:none}
 /* the column strip (kit ColumnStrip, mockups K1 to K4): FrameBar headings in the section's part colour, rows on the
    ground, and the position bar, one segment per topic: press, slide and let go to jump; the name shows while pressed */
 #cols{position:relative}
-#cols:not(.list):not(.npcs)>.panel{background:none;border-radius:0}
-#cols:not(.list):not(.npcs)>.panel>h2.strip{background:none;color:var(--part,var(--k-frame));padding:0;gap:6px;min-height:26px;margin:0 0 6px;font:600 18px/26px var(--k-font-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
-#cols:not(.list):not(.npcs)>.panel>h2.strip::before{content:"";flex:none;width:16px;height:26px;border-radius:13px 0 0 13px;background:var(--part,var(--k-frame))}
-#cols:not(.list):not(.npcs)>.panel>h2.strip::after{content:"";flex:1 1 0;min-width:12px;height:26px;background:var(--part,var(--k-frame))}
+/* step 5 (12-16): the search's results, the NPC list and Start here get the same FrameBar headings (were orange boxes) */
+#cols>.panel,body:not(.player) #startView>.panel{background:none;border-radius:0}
+:is(#cols>.panel,body:not(.player) #startView>.panel)>h2.strip{background:none;color:var(--part,var(--k-frame));padding:0;gap:6px;min-height:26px;margin:0 0 6px;font:600 18px/26px var(--k-font-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+:is(#cols>.panel,body:not(.player) #startView>.panel)>h2.strip::before{content:"";flex:none;width:16px;height:26px;border-radius:13px 0 0 13px;background:var(--part,var(--k-frame))}
+:is(#cols>.panel,body:not(.player) #startView>.panel)>h2.strip::after{content:"";flex:1 1 0;min-width:12px;height:26px;background:var(--part,var(--k-frame))}
 .colPos{display:flex;align-items:center;gap:12px;flex:none;position:relative}
 .colPos[hidden]{display:none}
 .colSeg{display:flex;gap:3px;flex:1;min-width:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
