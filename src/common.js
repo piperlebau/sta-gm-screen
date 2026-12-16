@@ -190,7 +190,9 @@ function tileSelects(root) {
           const [n, d] = o.dataset.detail != null ? [(o.dataset.name || o.text).trim(), o.dataset.detail] : tileName(o.text);
           // a number the choice carries (data-num, with data-unit naming it) sits in a block at the pill's left end
           const num = o.dataset.num != null && o.dataset.num !== "" ? html`<span class="k-num">${o.dataset.num}<i>${o.dataset.unit || ""}</i></span>` : "";
-          return html`<button type="button" class="k-tile${num ? " k-has-num" : ""}" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}>${raw(num)}<b>${n}</b>${d ? html`<small>${d}</small>` : ""}</button>`;
+          // a hyphenated word stays whole ("Phaser type-2" broke before the 2 at 1024 px, review 12-16)
+          const nm = n.split(/(\s+)/).map(w => (/\S-\S/.test(w) ? html`<span class="nw">${w}</span>` : w));
+          return html`<button type="button" class="k-tile${num ? " k-has-num" : ""}" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}>${raw(num)}<b>${nm}</b>${d ? html`<small>${d}</small>` : ""}</button>`;
         })
         .join("");
     }

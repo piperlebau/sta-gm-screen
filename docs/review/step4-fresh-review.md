@@ -11,6 +11,9 @@ in the code only. Widths are CSS px.
 - 12-16 fixed: Designer Must fix 2, 3 and 5 (CHANGELOG 2026-12-16, design-rule fixes). Must fix 4 (the kit) goes with
   step 5.
 - 12-16 fixed: Player Must fix 3 (CHANGELOG 2026-12-16, the phone's steppers).
+- 12-16 fixed: the smaller findings (CHANGELOG 2026-12-16), except: Designer Smaller 2's "Rolling on phone" and "Goes
+  down" marks; Designer Smaller 5's old rule-search panels (step 5) and the rule drawer over In this scene. "Maybe
+  intended" items are left for Piper.
 
 ## Test result
 `python3 build.py data` then `python3 tools/run.py full`: **ALL OK** (rules 381 checks, ip, smoke, privacy, design,

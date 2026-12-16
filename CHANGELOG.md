@@ -3,6 +3,27 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 The fresh review's smaller findings (Claude Opus 5.5)
+- Designer Smaller 1: a hidden NPC's dashed outline has room inside it on the board and the card that pops out.
+- Designer Smaller 2 (part): while an attack is set up, the list's rows say Acting and Target; while a roll is set up,
+  Rolling. "Rolling on phone" and "Goes down" are not done yet.
+- Designer Smaller 3: the Rules sections are a tablist of tabs with aria-selected (no aria-pressed). The rail's Help and
+  Real dice keep aria-pressed: they are switches.
+- Designer Smaller 4: the notes sit in a well, so on a big screen you see their room; a hyphenated word on a tile stays
+  whole ("Phaser type-2"); at 1024 px the list's Stress cells are smaller, so "Stress 0 of 9" stays on one line.
+- Designer Smaller 5 (part): steppers say "0 of 11", as the list does; "All notes has every scene" (no stray colon).
+  The rule search's old header panels go with step 5.
+- GM Smaller 1: after an attack, Attack again is no longer the main button, and says (on hover) that a second attack is
+  a second major action (2 Momentum, Difficulty +1, Core p. 289).
+- GM Smaller 2: a trait's Potency stops at 1; removing it is only its own button.
+- GM Smaller 3: clearing a rule search (or Escape in it) goes back to the view it came from.
+- GM Smaller 4: the sheet in focus takes the traits' row too while open (274 px at 1280x670, was 160).
+- Player Smaller 1: the phone's re-roll button is off until a die is picked, and says how many, as on the GM screen.
+- Player Smaller 2: the phone hides Roll until a character is picked.
+- Player Smaller 3: the phone's turn line lists the crew; the NPCs have their own line, numbered ones grouped
+  ("Typical Voiced × 4, 2 ready").
+- Test: gm_test smalls1216.
+
 ## 2026-12-16 The phone's steppers centred (Claude Opus 5.5)
 - Fresh review, Player Must fix 3: the phone's Stress and Determination − and + sat 4.5 and 2.5 px below the centre of
   their circles (the display font's glyphs). They now use the body font, as the GM screen does: within 0.25 px,

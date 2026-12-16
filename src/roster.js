@@ -54,7 +54,7 @@ function stepper(label, val, max, key, marks) {
   // which a line is drawn (a ship's shields at half and a quarter, rules.js shieldMarks)
   const n = max != null && max > 0 && max <= 24 ? max : 0,
     mk = list(marks);
-  return html`<div class="stp"><span>${label} <b>${val}${max != null ? " / " + max : ""}</b></span>
+  return html`<div class="stp"><span>${label} <b>${val}${max != null ? " of " + max : ""}</b></span>
     <button class="sm" data-c="${key}-" aria-label="Lower ${label}">−</button>
     <button class="sm" data-c="${key}+" aria-label="Raise ${label}">+</button></div>${
       n
@@ -226,6 +226,7 @@ function renderRoster() {
   renderTabs();
   popPlace(popCard);
   renderFocus();
+  rowMarks();
 }
 // open a character's card and bring its row to the top of the roster (the row stays there while the card scrolls)
 function showCard(id, open) {

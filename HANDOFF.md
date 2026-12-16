@@ -160,7 +160,7 @@ Subagents (your judgment):
    - Step 4 is DONE (12-15): the colours in the kit, the board (focus, pop-out card, Sheet, Scene menu).
    - Fresh review of steps 1 to 4: docs/review/step4-fresh-review.md (12-16). Fix order agreed with her: 1 turn
      order (DONE 12-16), 2 the pop-out card's buttons (DONE 12-16), 3 the opposed melee defence (and to the phone) (DONE 12-16), 4 the
-     design-rule breaks (list stripe, dropdowns, keyboard focus) (DONE 12-16), 5 the phone steppers (DONE 12-16). Then the smaller findings.
+     design-rule breaks (list stripe, dropdowns, keyboard focus) (DONE 12-16), 5 the phone steppers (DONE 12-16). Then the smaller findings (DONE 12-16, see the review's Status).
      The kit's missing step-4 parts go with step 5.
    - Then step 5: move the rest over (including the phone's dialog frame and attack screens).
 3. **After the redesign:** the book read's content, the sheet's F and G decisions, the cloak feature, bridge stations,

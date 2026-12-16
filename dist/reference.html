@@ -792,7 +792,7 @@ body:not(.player) #drawerHead:empty{display:none}
 /* the Rules view's section tabs: LCARS pills, the pick in the bright lilac (mockup K1, 12-15) */
 body:not(.player) #drawerHead .btn{min-height:40px;border:0;border-radius:0 20px 20px 0;background:var(--k-pill);color:var(--k-on-color);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 16px 6px 12px;font:600 16px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase}
 body:not(.player) #drawerHead .btn:first-child{border-radius:20px}
-body:not(.player) #drawerHead .btn[aria-pressed=true]{background:var(--k-pick);color:var(--k-on-color)}
+body:not(.player) #drawerHead .btn[aria-selected=true]{background:var(--k-pick);color:var(--k-on-color)}
 /* frame bars: a cap, the name, the bar; colour by role */
 .fbar{display:flex;align-items:center;gap:6px;margin:0;min-height:24px;font:600 16px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--k-frame-quiet)}
 .fbar::before{content:"";flex:none;width:16px;height:24px;border-radius:12px 0 0 12px;background:currentColor}
@@ -858,9 +858,8 @@ body:not(.player) #side .inItem.need{background:#2B2216}
 body:not(.player) #side .btn{font-size:15px;padding:0 12px}
 body:not(.player) #initBar>span{flex:1 1 100%}
 
-#roster .who{display:grid;grid-template-columns:6px minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--k-rule-quiet)}
-#roster .who::before{content:"";align-self:stretch;border-radius:3px;background:var(--lilac)}
-#roster .who.npc::before{background:var(--coral)}#roster .who.ship::before{background:var(--sky)}
+/* no coloured stripe on the left (rule 1, kit SceneRow): the name's colour says the side */
+#roster .who{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--k-rule-quiet)}
 #roster .who.down{opacity:.6}
 .whoName{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:44px;justify-content:center;border:0;background:none;padding:2px 0;text-align:left;min-width:0}
 .whoName b{font:600 18px/1.05 var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--lilac);overflow-wrap:anywhere}
@@ -871,7 +870,15 @@ body:not(.player) #initBar>span{flex:1 1 100%}
 /* Battle stations is an action, not a call-out: an outline like Stand down (the board review, 12-15) */
 #alertBtn.go{background:none;color:var(--k-alert);border-color:var(--k-alert)}
 /* Stress as LCARS segments, one per point (owner, 12-11) */
-.whoSeg{flex:none;display:inline-flex;gap:2px;align-items:center}.whoSeg i{display:block;width:7px;height:8px;background:#2A3150}.whoSeg i.on{background:var(--k-frame)}
+.nw{white-space:nowrap}
+/* the row marks while a panel is open (board.js rowMarks) */
+#roster .who[data-mark=acting] .whoName b::after,#roster .who[data-mark=target] .whoName b::after,#roster .who[data-mark=rolling] .whoName b::after{margin-left:8px;padding:1px 6px;border:1px solid currentColor;border-radius:4px;font:600 12px/1.2 var(--k-font-display);letter-spacing:.06em;vertical-align:2px}
+#roster .who[data-mark=acting] .whoName b::after{content:"Acting";color:var(--k-frame)}
+#roster .who[data-mark=target] .whoName b::after{content:"Target";color:var(--k-part-combat)}
+#roster .who[data-mark=rolling] .whoName b::after{content:"Rolling";color:var(--sky)}
+.whoSeg{flex:none;display:inline-flex;gap:2px;align-items:center}.whoSeg+span{white-space:nowrap}
+/* a narrow list (1024 px): smaller cells, so "Stress 0 of 9" stays on one line (review 12-16) */
+@media (max-width:1100px){.whoSeg i{width:4px}}.whoSeg i{display:block;width:7px;height:8px;background:#2A3150}.whoSeg i.on{background:var(--k-frame)}
 /* Red or Yellow Alert colours the frame's bars (the party's ship in this scene, owner 12-11); the rail's head keeps its own */
 body[data-alert=red] #frameTop i:not(:nth-child(2)),body[data-alert=red] #frameBot i{background:var(--k-alert)}
 body[data-alert=red] #frameTop i:nth-child(2){background:var(--k-alert);color:var(--k-on-color)}
@@ -1065,6 +1072,8 @@ body:not(.player) .trait .tname{display:flex;align-items:flex-end;padding:0 18px
 #focus .fHead b{font:600 22px/30px var(--k-font-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #focus .fHead .fState{font-size:16px;flex:none}
 #focus .fBody .card{border:0;background:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+/* a hidden NPC's dashed outline: room inside it, so it doesn't run through the buttons and the help line (review 12-16) */
+#focus .fBody .card.hid,#popCard .card.hid{padding:10px;outline-offset:0}
 #focus .fBody .cardTop .cname{display:none}
 #focus .fBody .cmean{display:none}
 #focus .cardBtns{display:flex;flex-wrap:wrap;gap:6px}
@@ -1098,11 +1107,14 @@ body:not(.player) .trait .tname{display:flex;align-items:flex-end;padding:0 18px
 /* the lower row: notes take the room; tracks (while one runs), a pinned sheet and the rolls keep one width */
 #sceneLow{flex:1 1 auto;min-height:150px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:stretch}
 #sceneLow[hidden]{display:none}
+/* the sheet in focus takes the traits' row too (back with Hide sheet): at 1280x670 it had 160 px (review 12-16) */
+#scene:has(#focus.sheet) #traitRow{display:none}
 #sceneLow>.sblock{min-height:0;overflow:hidden}
 #sceneLow #notesBlock{flex:1 1 260px;min-width:260px}
 #sceneLow #tracksBlock,#sceneLow #pinBlock,#sceneLow #rollsBlock{flex:0 1 242px;min-width:200px;overflow-y:auto}
 #sceneLow #tracksBlock[hidden]{display:none}
-body:not(.player) #sceneLow #noteScene2{flex:1 1 auto;height:auto;min-height:60px;resize:none;border:0;background:none;padding:2px 0;line-height:19px;font-size:14px;overflow:hidden}
+/* the notes fill their room in a well, so on a big screen its edge shows where they can go (review 12-16) */
+body:not(.player) #sceneLow #noteScene2{flex:1 1 auto;height:auto;min-height:60px;resize:none;border:0;border-radius:0 14px 14px 0;background:var(--k-well);padding:6px 10px;line-height:19px;font-size:14px;overflow:hidden}
 body:not(.player) #sceneLow #noteScene2:focus{outline:2px solid var(--k-line);outline-offset:2px;overflow:auto}
 .fbarBtn{border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 #dirLine{margin:6px 0 0;font-size:14px;color:var(--k-ink-muted)}#dirLine b{font:600 13px var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--k-frame);margin-right:4px}
@@ -1245,6 +1257,8 @@ body.player[data-alert=yellow]{--pf:var(--k-part-social);--pf2:#A88E3E}
 .pWho h1{margin:0;color:var(--lilac);font:600 34px/1.05 var(--head);letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}
 .pWho p{margin:0;color:var(--dim);font-size:14px}
 .pStep{display:flex;align-items:center;gap:8px;min-height:46px}
+/* − and + in the body font, as on the GM screen: the display font set them 2 to 4 px low (fresh review, 12-16) */
+body.player .pStep .sm{font:600 26px/1 var(--k-font-body);padding:2px 0 0;display:inline-flex;align-items:center;justify-content:center}
 .pStep>span:first-child{width:150px;flex:none}
 .pSeg{flex:1;display:flex;gap:3px;min-width:0}
 .pSeg i{flex:1;height:14px;background:var(--band)}
@@ -1315,7 +1329,7 @@ body.player .rBar #rManual label{margin-top:0}
 </div>
 </div>
 <div id="mid">
-<div id="content" tabindex="-1"><div id="drawerHead" role="group" aria-label="Rules sections"></div><div id="cols"></div><div id="colPos" class="colPos" hidden><div class="colSeg" role="group" aria-label="Jump to a topic"></div><span class="colPosT"></span><div class="colTip" hidden></div></div></div>
+<div id="content" tabindex="-1"><div id="drawerHead" role="tablist" aria-label="Rules sections"></div><div id="cols"></div><div id="colPos" class="colPos" hidden><div class="colSeg" role="group" aria-label="Jump to a topic"></div><span class="colPosT"></span><div class="colTip" hidden></div></div></div>
 <div id="side"><section class="panel" id="mePanel" aria-label="My character"><div id="me"></div></section></div>
 </div>
 
@@ -1591,7 +1605,7 @@ document.addEventListener("keydown", ev => {
   else if(ev.key === "Escape" && !$("#dlg").open){
     if($("#pdfPane").classList.contains("open")){ $("#pdfPane").classList.remove("open"); return; }
     if($("#detail").classList.contains("open")) closeDetail();
-    else if($("#q").value){ $("#q").value = ""; tokens = []; render(); }
+    else if($("#q").value){ $("#q").value = ""; tokens = []; render(); $("#q").dispatchEvent(new Event("input")); }
   }
   else if(ev.key === "Enter" && document.activeElement === $("#q")){ ev.preventDefault(); if(/\?\s*$/.test($("#q").value)){ askDlg($("#q").value.trim()); return; } const first = $("#content .row[data-id], #content .row[data-char]"); if(first) first.click(); }
   else if(ev.key === "ArrowDown" && document.activeElement === $("#q")){ const first = $("#content .row"); if(first){ ev.preventDefault(); first.focus(); } }
@@ -1793,7 +1807,9 @@ function tileSelects(root) {
           const [n, d] = o.dataset.detail != null ? [(o.dataset.name || o.text).trim(), o.dataset.detail] : tileName(o.text);
           // a number the choice carries (data-num, with data-unit naming it) sits in a block at the pill's left end
           const num = o.dataset.num != null && o.dataset.num !== "" ? html`<span class="k-num">${o.dataset.num}<i>${o.dataset.unit || ""}</i></span>` : "";
-          return html`<button type="button" class="k-tile${num ? " k-has-num" : ""}" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}>${raw(num)}<b>${n}</b>${d ? html`<small>${d}</small>` : ""}</button>`;
+          // a hyphenated word stays whole ("Phaser type-2" broke before the 2 at 1024 px, review 12-16)
+          const nm = n.split(/(\s+)/).map(w => (/\S-\S/.test(w) ? html`<span class="nw">${w}</span>` : w));
+          return html`<button type="button" class="k-tile${num ? " k-has-num" : ""}" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}>${raw(num)}<b>${nm}</b>${d ? html`<small>${d}</small>` : ""}</button>`;
         })
         .join("");
     }

@@ -418,6 +418,7 @@ function diceBoxes(s, c) {
 }
 function rollInput(ev) {
   const id = ev && ev.target ? ev.target.id : "";
+  rowMarks(); // the roller's row says Rolling (board.js)
   // a ship and a character can both assist: the character's die is then the second (rollFill)
   if ((id === "rAsst" || id === "rShip") && !($("#rShip") && $("#rShip").value) && !($("#rAsst") && $("#rAsst").value)) {
     $("#rAT").value = 0;
@@ -494,7 +495,9 @@ function rollInput(ev) {
   // an attack that hit: applying it is the foot's main button (mockup G2)
   $("#rApply").hidden = !roll.applied || rrOn || !$("#rResult .atkHit"); // a hit only: an opposed miss has its own box
   if (plainR) $("#rDone").textContent = momLeft(rs.side, Math.max(0, (roll.mom || 0) - spendOf(roll.spend || {}))).done;
-  $("#rAgain").classList.toggle("pri", !plainR);
+  // a second attack this turn is a second major action (Core p. 289): Attack again is there, but not the main button
+  $("#rAgain").classList.toggle("pri", !plainR && !roll.attack);
+  $("#rAgain").title = roll.attack ? "A second attack this turn is a second major action: 2 Momentum, Difficulty +1 (Core p. 289)" : "";
   $("#rRR").hidden = $("#rRRX").hidden = !rrOn;
   // the button says what's still needed: a die, then (for Determination) the value drawn on
   const valNeed = roll.rrWhy === "det" && !roll.rrVal;

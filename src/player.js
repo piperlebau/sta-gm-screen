@@ -131,7 +131,7 @@ function draw() {
   helpSync();
   const c = pub.me;
   if (!c) {
-    $("#rollBtn").disabled = false;
+    $("#rollBtn").hidden = true; // nothing to roll for until a character is picked (rule 6; review 12-16)
     $("#me").innerHTML = html`<div class="pHd"><h2>Your character</h2></div>${
       pub.pcs.length
         ? html`<p>Which character is yours?</p><div class="pEnd">${pub.pcs.map(p => html`<button type="button" class="btn" data-me="${p.id}">${p.name}</button>`)}</div>`
@@ -145,6 +145,7 @@ function draw() {
     return;
   }
   document.body.dataset.alert = (pub.ship && !pub.ship.defeated && pub.ship.alert !== "none" && pub.ship.alert) || "";
+  $("#rollBtn").hidden = false;
   $("#rollBtn").disabled = !!c.defeated; // a Defeated character can't take actions (Core p. 292); the turn block says so
   $("#me").innerHTML = html`${turnHtml(c)}${helpOn() ? helpHtml() : ""}${whoHtml(c)}${condHtml(c)}${adHtml(c)}${valuesHtml(c)}${focusHtml(c)}${talentHtml(c)}${moreHtml(c)}${shipHtml(pub.ship)}${logHtml()}<details class="pStation">
     <summary>Bridge station: ${(STATIONS.find(s => s[0] === myStation) || STATIONS[0])[1]}</summary>
@@ -169,9 +170,16 @@ function turnHtml(c) {
   else if (sc.next === "crew") [k, word, sub] = ["side", "Crew's turn", where + " Decide together who goes next."];
   else if (sc.next === "npc") [k, word, sub] = ["wait", "Waiting", where + " The NPCs go next."];
   const tr = sc.traits.map(t => t.name + (t.potency > 1 ? " " + t.potency : "")),
-    tu = sc.turns.map(t => t.name + (t.id === c.id ? " (you)" : "") + " " + (t.acted ? "acted" : "ready"));
+    tu = sc.turns.filter(t => t.crew).map(t => t.name + (t.id === c.id ? " (you)" : "") + " " + (t.acted ? "acted" : "ready")),
+    // the NPCs on their own line, numbered ones grouped (Typical Voiced × 4, 2 ready), so it stays short (review 12-16)
+    grp = {};
+  for (const t of sc.turns.filter(t => !t.crew)) (grp[t.name.replace(/\s+\d+$/, "")] = grp[t.name.replace(/\s+\d+$/, "")] || []).push(t);
+  const nu = Object.entries(grp).map(([n, g]) => {
+    const r = g.filter(t => !t.acted).length;
+    return (g.length > 1 ? n + " × " + g.length : g[0].name) + " " + (!r ? "acted" : g.length > 1 && r < g.length ? r + " ready" : "ready");
+  });
   return html`<div class="pTurn ${raw(k)}" role="status"><small id="pScene">${sub}</small><b>${word}</b></div>${
-    tu.length ? html`<p class="pSceneT" id="pTurns">Turns: ${tu.join(", ")}.</p>` : ""
+    tu.length || nu.length ? html`<p class="pSceneT" id="pTurns">${tu.length ? "Turns: " + tu.join(", ") + "." : ""}${nu.length ? html`${tu.length ? raw("<br>") : ""}NPCs: ${nu.join(", ")}.` : ""}</p>` : ""
   }${tr.length ? html`<p class="pSceneT">Scene traits: ${tr.join(", ")}.</p>` : ""}`;
 }
 const pSeg = (n, max) => html`<span class="pSeg" aria-hidden="true">${Array.from({length: max}, (_, i) => (i < n ? raw('<i class="on"></i>') : raw("<i></i>")))}</span>`;
@@ -1015,7 +1023,7 @@ function showResult() {
   if (roll.rerolling && roll.reTal)
     h += html`<div class="atkBox"><p><b>${roll.reTal.name}.</b> ${roll.reTal.n === 1 ? "Tap the die you want to re-roll." : "Tap the dice you want to re-roll."}</p>${
       s.manual ? html`<label for="rReDice">New numbers for those dice</label><input id="rReDice" type="text" inputmode="numeric" placeholder="7 12">` : ""
-    }<div class="trkBtns"><button type="button" class="btn pri" data-r="redo">Re-roll the chosen dice</button></div></div>`;
+    }<div class="trkBtns">${pRedoBtn()}</div></div>`;
   else if (roll.rerolling)
     h += html`<div class="atkBox"><p><b>Moment of inspiration.</b> Tap the dice you want to re-roll.</p>${
       roll.detPaid
@@ -1024,7 +1032,7 @@ function showResult() {
             .concat((pub.directives || []).map(d => "Directive: " + d))
             .map(v => html`<option${v === roll.rerollVal ? " selected" : ""}>${v}</option>`)}</select>`
     }${s.manual ? html`<label for="rReDice">New numbers for those dice</label><input id="rReDice" type="text" inputmode="numeric" placeholder="7 12">` : ""}
-      <div class="trkBtns"><button type="button" class="btn pri" data-r="redo">Re-roll the chosen dice</button></div></div>`;
+      <div class="trkBtns">${pRedoBtn()}</div></div>`;
   else if (
     !roll.rerolled &&
     !roll.banked &&
@@ -1221,6 +1229,11 @@ function paintSent() {
           : "";
   el.className = roll.sent === "fail" ? "alert" : "sub sentOk";
 }
+// the re-roll button says what's still needed, as on the GM screen: off until a die is picked (review 12-16)
+const pRedoBtn = () =>
+  roll.picked.length
+    ? html`<button type="button" class="btn pri" data-r="redo">Re-roll ${String(roll.picked.length)} ${roll.picked.length === 1 ? "die" : "dice"}</button>`
+    : html`<button type="button" class="btn pri" data-r="redo" disabled>Tap the dice to re-roll</button>`;
 onDlg("pick", pk => {
   if (!roll || !roll.rerolling) return;
   if ($("#rVal")) roll.rerollVal = $("#rVal").value;

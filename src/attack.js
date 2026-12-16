@@ -226,6 +226,7 @@ function attackInput(ev) {
   $("#kSum").className = broke ? "alert" : "out";
   if (broke) $("#kSum").textContent += " You have " + state.threat + " Threat: " + (escT ? "not enough to add " + w.name + (deadly ? " and attack Deadly" : "") + "." : "choose Stun, or add Threat first.");
   $('[data-k="go"]').disabled = !!broke || wait;
+  rowMarks();
 }
 onDlg("k", b => {
   const A = state.chars.find(x => x.id === $("#kA").value),

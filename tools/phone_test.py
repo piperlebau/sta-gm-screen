@@ -100,7 +100,7 @@ async def table(b):
         await gm.evaluate("state.chars = state.chars.filter(c => !['amb', 'clk'].includes(c.id)); save(); renderRoster(); renderScene();")
         await gm.evaluate("() => { const sc = state.chars.find(c => c.id === 'pc1').sceneId; [1, 2].forEach(i => { const k = fromNpc(byId['npc-klingon-warrior'].npc, 'Pack Warrior ' + i); k.id = 'pk' + i; k.sceneId = sc; state.chars.push(k); }); save(); renderRoster(); }")
         await gm.click('#roster .card.grp:has-text("Pack Warrior") [data-c="veil"]'); await settle(900)
-        check("one Reveal on a Minor NPC group reveals every member", await gm.evaluate("state.chars.filter(c => /^pk/.test(c.id)).every(c => !c.hidden)") and "Pack Warrior 2" in await pl.inner_text("#pTurns"))
+        check("one Reveal on a Minor NPC group reveals every member", await gm.evaluate("state.chars.filter(c => /^pk/.test(c.id)).every(c => !c.hidden)") and "Pack Warrior × 2" in await pl.inner_text("#pTurns"))
         await gm.evaluate("state.chars = state.chars.filter(c => !['pk1', 'pk2'].includes(c.id)); save(); renderRoster(); renderScene();")
         check("no page errors (hidden NPCs)", not errs, errs[:2])
         # phone attacks, Determination re-rolls, remembered calls, ship assist, ship notices, reinforcements, weapons on sheets

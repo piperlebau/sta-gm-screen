@@ -46,8 +46,8 @@ function rulesTabs() {
   $("#drawerHead").innerHTML =
     !tokens.length && section === "npcs"
       ? ""
-      : html`<button type="button" class="btn" role="tab" data-ds="__steps" aria-selected="${String(stepsOn)}" aria-pressed="${String(stepsOn)}">Step by step</button>${SECTIONS.filter(([s]) => s !== "npcs").map(
-          ([s, label]) => html`<button type="button" class="btn" role="tab" data-ds="${s}" aria-selected="${String(!stepsOn && !tokens.length && s === section)}" aria-pressed="${String(!stepsOn && !tokens.length && s === section)}">${label}</button>`
+      : html`<button type="button" class="btn" role="tab" data-ds="__steps" aria-selected="${String(stepsOn)}">Step by step</button>${SECTIONS.filter(([s]) => s !== "npcs").map(
+          ([s, label]) => html`<button type="button" class="btn" role="tab" data-ds="${s}" aria-selected="${String(!stepsOn && !tokens.length && s === section)}">${label}</button>`
         )}`;
 }
 // older callers open and close the "drawer": that is now the Rules view
@@ -155,13 +155,21 @@ $("#drawerHead").addEventListener("click", ev => {
     },
     true
   );
-  // a search opens the Rules view with the results; Escape goes back to the scene
+  // a search opens the Rules view with the results; clearing it (or Escape) goes back to the view it came from
+  let searchFrom = "";
   $("#q").addEventListener("input", () => {
     if (tokens.length) {
       stepsOn = false;
+      if (view !== "rules") searchFrom = view;
       setView("rules");
+    } else if (searchFrom) {
+      const v = searchFrom;
+      searchFrom = "";
+      setView(v);
     }
   });
+  // a section picked while the search's results show: that is where the GM goes now, not back
+  $("#drawerHead").addEventListener("click", () => (searchFrom = ""), true);
   // capture phase, before the page's own Escape (which closes a drawer or clears the search), so one Escape does one thing
   document.addEventListener(
     "keydown",

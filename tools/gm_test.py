@@ -2325,6 +2325,38 @@ async def frame1211(b):
     await pg.context.close()
 
 
+async def smalls1216(b):
+    """2026-12-16 fresh review, the smaller findings: Potency stops at 1 (removing is its own button); clearing a search
+    goes back to the board; steppers say "of"; the Rules sections are a tablist; the notes sit in a well; the list's rows
+    say Acting, Target and Rolling while a panel is open."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate("() => { window.STA_OPEN_ALL = false; }")
+    await pg.evaluate(PC, {}); await pg.evaluate(PC, {"id": "pc2", "name": "Okafor"}); await pg.evaluate(NPC, ["Klingon Warrior", "kw"])
+    await pg.evaluate("setView('scene'); renderRoster(); renderScene()"); await pg.wait_for_timeout(150)
+    await pg.fill("#traitIn", "Smoke"); await pg.press("#traitIn", "Enter"); await pg.click("#traits .trait"); await pg.wait_for_timeout(100)
+    check("Potency 1: − is off, the trait stays", await pg.is_disabled('#dlgBody [data-trp="-"]'))
+    await pg.click('#dlgBody [data-trp="+"]'); await pg.click('#dlgBody [data-trp="-"]'); await pg.wait_for_timeout(80)
+    check("+ then −: back to 1, still there", await pg.evaluate("cur().traits.map(t => t.potency)") == [1] and await pg.is_disabled('#dlgBody [data-trp="-"]'))
+    await pg.click("#dlgCancel")
+    await pg.fill("#q", "stress"); await pg.wait_for_timeout(150)
+    v1 = await pg.evaluate("document.body.dataset.view"); await pg.fill("#q", ""); await pg.wait_for_timeout(150)
+    check("a search opens Rules; clearing it goes back to the board", v1 == "rules" and await pg.evaluate("document.body.dataset.view") == "scene")
+    await pg.fill("#q", "stress"); await pg.wait_for_timeout(100); await pg.press("#q", "Escape"); await pg.wait_for_timeout(150)
+    check("Escape in the search goes back too", await pg.evaluate("document.body.dataset.view") == "scene")
+    await pg.click('#focus [data-fx="pc1"]'); await pg.wait_for_timeout(80)
+    check("steppers say 'of', as the list does (rule 9)", "0 of 9" in await pg.inner_text("#focus .stpLine"))
+    check("the notes sit in a well you can see", await pg.evaluate("getComputedStyle($('#noteScene2')).backgroundColor") not in ("rgba(0, 0, 0, 0)", "transparent"))
+    await pg.evaluate("setView('rules')"); await pg.wait_for_timeout(100)
+    tabs = await pg.evaluate("[$('#drawerHead').getAttribute('role'), [...document.querySelectorAll('#drawerHead [role=tab]')].some(t => t.hasAttribute('aria-pressed')), document.querySelectorAll('#drawerHead [aria-selected=true]').length]")
+    check("the Rules sections are a tablist of tabs, one selected", tabs == ["tablist", False, 1], tabs)
+    await pg.evaluate("setView('scene'); attackDlg(charById('kw'))"); await pg.wait_for_timeout(150)
+    await pg.evaluate("$('#kT').value = 'pc2'; attackInput({target: $('#kT')})")
+    m = await pg.evaluate("Object.fromEntries([...document.querySelectorAll('#roster .who')].map(r => [r.dataset.row, r.dataset.mark || '']))")
+    check("an attack being set up: Acting and Target in the list", m == {"pc1": "", "pc2": "target", "kw": "acting"}, m)
+    await pg.evaluate("closeDlg()"); await pg.wait_for_timeout(80)
+    check("closed: the marks go", await pg.evaluate("[...document.querySelectorAll('#roster .who')].every(r => !r.dataset.mark)"))
+    check("no page errors (smalls1216)", not errs, errs[:2])
+
 async def a11y1216(b):
     """2026-12-16 fresh review, Designer Must fix 2 and 5: the keyboard stays on the board (a pick, Turn done, a stepper);
     the board is named by its heading; the pop-out card is a named group the keyboard goes into and Escape leaves; the
@@ -2451,7 +2483,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

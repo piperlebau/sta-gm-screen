@@ -245,7 +245,7 @@ function traitDlg(id) {
   dlg.trait = id;
   openDlg(
     "Trait: " + t.name,
-    html`<div class="trkBtns traitPot"><button type="button" class="btn" data-trp="-" aria-label="Lower the Potency">−</button><b class="tpotN" aria-live="polite">Potency ${String(t.potency)}</b><button type="button" class="btn" data-trp="+" aria-label="Raise the Potency">+</button></div>
+    html`<div class="trkBtns traitPot"><button type="button" class="btn" data-trp="-" aria-label="Lower the Potency"${t.potency <= 1 ? raw(" disabled") : ""}>−</button><b class="tpotN" aria-live="polite">Potency ${String(t.potency)}</b><button type="button" class="btn" data-trp="+" aria-label="Raise the Potency">+</button></div>
       <div class="trkBtns"><button type="button" class="btn" data-trp="x">Remove the trait</button></div>`
   );
   $("#dlgCancel").textContent = "Done";
@@ -254,7 +254,9 @@ onDlg("trp", el => {
   const t = cur().traits.find(x => x.id === dlg.trait);
   if (!t) return closeDlg();
   const a = el.dataset.trp;
-  if (a === "x" || (a === "-" && t.potency <= 1)) {
+  // Potency stops at 1: removing the trait is its own button (− at 1 removed it without asking, review 12-16)
+  if (a === "-" && t.potency <= 1) return;
+  if (a === "x") {
     cur().traits = cur().traits.filter(x => x !== t);
     save();
     renderScene();
@@ -264,6 +266,7 @@ onDlg("trp", el => {
   save();
   renderScene();
   $("#dlgBody .tpotN").textContent = "Potency " + t.potency;
+  $('#dlgBody [data-trp="-"]').disabled = t.potency <= 1;
 });
 // the scene's notes in full, in the action panel; the board's box and the Notes view stay in step
 function notesDlg() {
@@ -271,7 +274,7 @@ function notesDlg() {
   openDlg(
     "Notes: " + sceneLabel(cur(), state.active),
     html`<label class="sr" for="noteBig">Notes for this scene</label><textarea id="noteBig" class="noteBig" placeholder="Clues, names, what happened here">${cur().notes || ""}</textarea>
-      <p class="sub">Saved as you type. <button type="button" class="lnk" data-nt="all">All notes</button>: every scene and the whole campaign.</p>`,
+      <p class="sub">Saved as you type. <button type="button" class="lnk" data-nt="all">All notes</button> has every scene and the whole campaign.</p>`,
     "",
     null,
     () => {
@@ -293,3 +296,16 @@ onDlg("nt", () => {
   setView("notes");
   renderNotes();
 });
+
+// In this scene answers the panel (kit README, "The board and the panel"): while an attack is set up, the attacker's row
+// says Acting and the target's says Target; while a roll is set up, the roller's says Rolling (review 12-16)
+function rowMarks() {
+  const m = {};
+  if ($("#dlg").open && $("#kA") && $("#kT")) (m[$("#kA").value] = "acting"), (m[$("#kT").value] = "target");
+  else if ($("#dlg").open && $("#rWho") && $("#rForm")) m[$("#rWho").value] = "rolling";
+  document.querySelectorAll("#roster .who").forEach(r => {
+    const k = m[r.dataset.row] || "";
+    if ((r.dataset.mark || "") !== k) r.dataset.mark = k;
+  });
+}
+$("#dlg").addEventListener("close", rowMarks);
