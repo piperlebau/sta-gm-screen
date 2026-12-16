@@ -174,7 +174,16 @@ function popFit() {
   const side = $("#side").getBoundingClientRect(),
     r = row.getBoundingClientRect();
   p.style.right = Math.max(8, innerWidth - side.right) + "px";
-  p.style.width = Math.min(640, side.right - 170) + "px";
+  // wide enough for its buttons in one row (a Vulcan's Resist an emotion, a Notable NPC's Adversary), up to the edge of
+  // the rail; when even that is too narrow, the buttons wrap onto a second row rather than run off the card
+  const maxW = side.right - 170;
+  p.classList.remove("wrapBtns");
+  p.style.width = maxW + "px";
+  // the buttons' own width in one row: first button's left edge to the last one's right edge
+  const rowW = b => (b.children.length ? b.lastElementChild.getBoundingClientRect().right - b.firstElementChild.getBoundingClientRect().left : 0),
+    need = Math.ceil(Math.max(0, ...[...p.querySelectorAll(".cardBtns")].map(rowW))) + (p.offsetWidth - p.clientWidth) + 24;
+  p.style.width = Math.min(maxW, Math.max(640, need)) + "px";
+  p.classList.toggle("wrapBtns", need > maxW);
   p.style.maxHeight = "none";
   // under its name; where there's more room above the name, above it instead (its name stays in sight, to fold it again),
   // scrolling inside if it's taller than the room

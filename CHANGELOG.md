@@ -3,6 +3,14 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 The pop-out card fits its buttons (Claude Opus 5.5)
+- Fresh review, Designer Must fix 1. The card was capped at 640 px, so a Vulcan's "Resist an emotion" or a Notable NPC's
+  Adversary pushed the buttons off the card, under a sideways scrollbar. It now takes the width its buttons need in one
+  row (at least 640), up to the edge of the rail; only when even that is too narrow do the buttons wrap to a second row.
+- The labels sat on the bottom edge of the card's buttons and were cut off: In this scene's button style (padding 0)
+  won over the card's. The card's own style now applies.
+- Test: gm_test popcard1216 (a Vulcan and Dr. Liu, at 1024 and 1280, with Sheet open too).
+
 ## 2026-12-16 Turn order fixes, from the fresh review (Claude Opus 5.5)
 - The fresh review of steps 1 to 4 is in docs/review/step4-fresh-review.md. This entry fixes its turn-order findings
   (GM Must fix 1 to 3, Player Must fix 2, GM Smaller 5).

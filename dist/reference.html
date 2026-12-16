@@ -1120,13 +1120,15 @@ body:not(.player) #sceneLow #noteScene2:focus{outline:2px solid var(--k-line);ou
 .iFoot{display:flex;justify-content:flex-end;padding-top:6px}
 /* the pop-out card beside the list in the other views (mockup P2): over the rules' edge, as tall as it needs, to the
    bottom of the screen at most (popFit sets where) */
-#popCard{position:fixed;z-index:8;overflow-y:auto;background:var(--k-dialog);border:2px solid var(--k-frame);border-radius:0 18px 18px 0;padding:10px 12px;box-shadow:0 6px 18px #000}
+#popCard{position:fixed;z-index:8;overflow-y:auto;scrollbar-gutter:stable;background:var(--k-dialog);border:2px solid var(--k-frame);border-radius:0 18px 18px 0;padding:10px 12px;box-shadow:0 6px 18px #000}
 #popCard[hidden]{display:none}
 #popCard .card{border:0;background:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 #popCard .cardTop .cname{font:600 20px var(--k-font-display);letter-spacing:.05em;text-transform:uppercase;color:var(--k-frame);background:none;border:0;padding:0}
 #popCard .cmean{display:none}
 #popCard .cardBtns{display:flex;flex-wrap:nowrap;gap:4px}
-#popCard .cardBtns .btn{min-height:44px;font-size:16px;padding:0 14px 7px 10px;border-radius:0 22px 22px 0}
+#popCard.wrapBtns .cardBtns{flex-wrap:wrap}
+/* #popCard sits inside #side, whose .btn rule would otherwise win (padding 0: the labels ran off the bottom) */
+#side #popCard .cardBtns .btn{flex:none;white-space:nowrap;min-height:44px;font-size:16px;padding:0 14px 7px 10px;border-radius:0 22px 22px 0}
 #roster .popSpace{flex:none}
 #dlg.k-part-notes{--k-part:var(--k-frame-quiet)}
 /* notes are monospaced, every character the same width, so ASCII tables line up; long lines scroll sideways instead of

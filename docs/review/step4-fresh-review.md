@@ -5,7 +5,8 @@ Screenshots are in /tmp/review-shots/ (not in the repo). "seen" = seen on screen
 in the code only. Widths are CSS px.
 
 ## Status (kept by the main session)
-- 12-16 fixed: GM Must fix 1, 2 and 3; Player Must fix 2; GM Smaller 5 (CHANGELOG 2026-12-16).
+- 12-16 fixed: GM Must fix 1, 2 and 3; Player Must fix 2; GM Smaller 5 (CHANGELOG 2026-12-16, turn order).
+- 12-16 fixed: Designer Must fix 1 (CHANGELOG 2026-12-16, the pop-out card).
 
 ## Test result
 `python3 build.py data` then `python3 tools/run.py full`: **ALL OK** (rules 381 checks, ip, smoke, privacy, design,

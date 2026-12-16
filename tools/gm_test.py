@@ -2324,6 +2324,30 @@ async def frame1211(b):
     await pg.context.close()
 
 
+async def popcard1216(b):
+    """2026-12-16 fresh review, Designer Must fix 1: the pop-out card fits its buttons in one row for a Vulcan (Resist an
+    emotion) and a Notable NPC (Adversary), with Sheet open too; nothing runs off the card; the labels sit inside."""
+    M = """(() => { const p = $('#popCard'), r = p.getBoundingClientRect(), bs = [...p.querySelectorAll('.cardBtns .btn')];
+      const rs = bs.map(b => b.getBoundingClientRect());
+      return {rows: new Set(rs.map(x => Math.round(x.top))).size, out: rs.filter(x => x.right > r.right || x.left < r.left).length,
+        over: p.scrollWidth - p.clientWidth, low: bs.filter(b => b.scrollHeight > b.clientHeight + 1).length, left: r.left,
+        rail: $('#rail').getBoundingClientRect().right}; })()"""
+    for w, h in [(1024, 768), (1280, 670)]:
+        pg, errs = await fresh(b, w, h)
+        await pg.evaluate("() => { window.STA_OPEN_ALL = false; }")
+        await pg.evaluate(PC, {"species": "Vulcan"})
+        await pg.evaluate("() => { const e = Object.values(byId).find(x => x.npc && /Liu Yen-Chang/.test(x.title)); const c = fromNpc(e.npc, e.title); c.id = 'liu'; c.hidden = false; state.chars.push(c); save(); renderRoster(); }")
+        for who in ["pc1", "liu"]:
+            await pg.evaluate("setView('rules')"); await pg.wait_for_timeout(100)
+            await pg.click(f'#roster [data-x="{who}"]'); await pg.wait_for_timeout(200)
+            m = await pg.evaluate(M)
+            check(f"{w}: {who}'s card has its buttons in one row, inside the card, labels inside", m["rows"] == 1 and m["out"] == 0 and m["over"] <= 0 and m["low"] == 0 and m["left"] >= m["rail"], m)
+            await pg.click('#popCard .cardBtns [data-c="open"]'); await pg.wait_for_timeout(200)
+            m = await pg.evaluate(M)
+            check(f"{w}: with Sheet open, nothing scrolls sideways or is cut off", m["rows"] == 1 and m["out"] == 0 and m["over"] <= 0 and m["left"] >= m["rail"], m)
+            await pg.press("body", "Escape"); await pg.wait_for_timeout(100)
+        check(f"no page errors (popcard1216 {w})", not errs, errs[:2])
+
 async def turns1216(b):
     """2026-12-16 fresh review, turn order (Core p. 277): Keep the initiative and Pass the turn keep whose turn it is; one
     side carries on when the other has no one left; the round's end shows; the offer is one element, on the board in the
@@ -2373,7 +2397,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
