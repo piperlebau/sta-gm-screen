@@ -1271,6 +1271,7 @@ onDlg("endx", b => {
     state.momentum = 0;
     did.push("Momentum 0");
   }
+  state.reversalUsed = false; // a new adventure may have its own Reversal (Core p. 328)
   // a challenged value stays crossed out until it is rewritten (Core p. 167): the personal log, Edit my character or the
   // GM's edit clears it, by changing the value
   if (on("emChal")) {

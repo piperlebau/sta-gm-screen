@@ -3,6 +3,15 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 Row 129: Reversal, Divide the group, trait count (Claude Opus 5.5)
+- Row 129 unticked in the Sheet (council M5): it had build work in it.
+- Reversal (Core p. 328): once per adventure. After it is spent, End this scene opens at once (the scene ends
+  unresolved), and its button reads "Used this adventure" until End the mission.
+- Divide the group (p. 328): it had no button ("Number of PCs in the larger part"). Now "1 per PC in the larger part",
+  with a count that starts at the larger half of the player characters in the scene.
+- Change of circumstances ("2 per trait", p. 326): the count started at the number of player characters; it starts at 1.
+- Test: gm_test fixes1210 (5 more checks). Full suite: ALL OK.
+
 ## 2026-12-16 Council review of the 194 decisions; Warrior's Spirit for NPCs (Claude Opus 5.5)
 - A fresh agent checked the 194 reference-row decisions from the designer, GM and player seats, with the book and the
   code: docs/review/decisions-council-review.md (119 fine, 75 with a concern; 13 to look at, 22 smaller).

@@ -2126,6 +2126,16 @@ async def fixes1210(b):
     check("Reversal: the count starts at the player characters present", await row.locator(".spEach").input_value() == "2")
     await row.locator('[data-sp]').click()
     check("Reversal: 2 each for 2 player characters is 4 Threat", await pg.evaluate("state.threat") == 6, await pg.evaluate("state.threat"))
+    # 12-16 (council M5, Core p. 328): a Reversal ends the scene at once and is once per adventure
+    check("Reversal: End this scene opens straight away", await pg.evaluate("$('#dlgTitle').textContent") == "End this scene")
+    await pg.evaluate("closeDlg()"); await pg.click("#tInfo")
+    check("Reversal: used, its button is off for the rest of the adventure", await pg.locator('.spRow:has-text("Reversal") [data-sp]').is_disabled()
+          and "used this adventure" in (await pg.locator('.spRow:has-text("Reversal") [data-sp]').inner_text()).lower())
+    check("Divide the group: a count, starting at the larger half of the player characters", await pg.locator('.spRow:has-text("Divide the group") .spEach').input_value() == "1"
+          and await pg.locator('.spRow:has-text("Divide the group") [data-sp]').count() == 1)
+    check("Change of circumstances: the trait count starts at 1, not the player characters", await pg.locator('.spRow:has-text("Change of circumstances") .spEach').input_value() == "1")
+    await pg.evaluate("closeDlg(); endMissionDlg()"); await pg.click('[data-endx="mission"]'); await pg.wait_for_timeout(100)
+    check("a new mission: the Reversal is back", await pg.evaluate("!state.reversalUsed"))
     check("no page errors (fixes1210)", not errs, errs[:2])
 
 

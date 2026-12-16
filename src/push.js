@@ -365,11 +365,15 @@ function spendDlg(k) {
       const n = /^\d+$/.test(String(r[1]).split(/\s/)[0]) && !/,|\bor\b/.test(r[1]) ? parseInt(r[1], 10) : 0,
         pick = /,|\bor\b/.test(r[1]) ? (String(r[1]).match(/\d+/g) || []).map(Number) : []; // "1 or 2" (Disarm), "1, 2, 3" (Buy d20s)
       const tn = spendTalentNote(r[0]),
-        // "each" (a count the GM sets) or "per PC present" (Reversal, Core p. 264): set to the player characters in this scene
+        // "each" or "per" (a count the GM sets): "per PC present" (Reversal, p. 328) starts at the player characters in this
+        // scene, "per PC in the larger part" (Divide the group) at the larger half of them, anything else ("per trait") at 1
         multi = /each|\bper\b/i.test(r[1]),
-        per = /\bper\b/i.test(r[1]) ? clamp(state.chars.filter(c => c.kind === "pc" && c.sceneId === cur().id).length, 1, 9) : 1;
+        pcsHere = state.chars.filter(c => c.kind === "pc" && c.sceneId === cur().id).length,
+        per = /per PC present/i.test(r[1]) ? clamp(pcsHere, 1, 9) : /larger part/i.test(r[1]) ? clamp(Math.ceil(pcsHere / 2), 1, 9) : 1,
+        // a Reversal is once per adventure (Core p. 328): used, its button is off until the mission ends
+        usedRev = /^reversal$/i.test(r[0]) && !!state.reversalUsed;
       h += html`<div class="spRow"><div><b>${r[0]}</b> <span class="sub">${r[1]}</span><br><span class="sub">${r[2] || ""}</span>${tn ? html`<br><span class="sub">${tn}</span>` : ""}</div>
-        ${n ? html`${multi ? html`<span class="spEachW"><label class="sr" for="spE${id}${r[0].length}">How many</label><input class="spEach" id="spE${id}${r[0].length}" type="number" inputmode="numeric" min="1" max="9" value="${per}" aria-label="How many"> ` : html`<span>`}<button type="button" class="btn" data-sp="${n}" data-what="${r[0]}"${n > have ? " disabled" : ""}>Spend ${n}${multi ? " each" : ""}</button></span>` : pick.length ? html`<span><select class="spAmt" aria-label="How much">${pick.map(v => html`<option${v > have ? " disabled" : ""}>${raw(v)}</option>`)}</select> <button type="button" class="btn" data-sp="pick" data-what="${r[0]}"${pick[0] > have ? " disabled" : ""}>Spend</button></span>` : html`<span></span>`}</div>`;
+        ${n ? html`${multi ? html`<span class="spEachW"><label class="sr" for="spE${id}${r[0].length}">How many</label><input class="spEach" id="spE${id}${r[0].length}" type="number" inputmode="numeric" min="1" max="9" value="${per}" aria-label="How many"> ` : html`<span>`}<button type="button" class="btn" data-sp="${n}" data-what="${r[0]}"${n > have || usedRev ? " disabled" : ""}>${usedRev ? "Used this adventure" : html`Spend ${n}${multi ? " each" : ""}`}</button></span>` : pick.length ? html`<span><select class="spAmt" aria-label="How much">${pick.map(v => html`<option${v > have ? " disabled" : ""}>${raw(v)}</option>`)}</select> <button type="button" class="btn" data-sp="pick" data-what="${r[0]}"${pick[0] > have ? " disabled" : ""}>Spend</button></span>` : html`<span></span>`}</div>`;
     }
     h += "</div>";
   }
@@ -410,6 +414,13 @@ onDlg("sp", b => {
     npcPickCount = times;
     openNpcPicker();
     return;
+  }
+  // a Reversal ends the scene at once, unresolved, and only once per adventure (Core p. 328): End this scene opens next
+  if (k === "t" && /^reversal$/i.test(b.dataset.what || "")) {
+    state.reversalUsed = true;
+    save();
+    closeDlg();
+    return endSceneDlg();
   }
   // a complication bought with Threat (Core p. 326) is a trait: name it now, so the Threat and the trait aren't two jobs
   if (k === "t" && /^create a complication$/i.test(b.dataset.what || "")) {
