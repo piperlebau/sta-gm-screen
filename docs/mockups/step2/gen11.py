@@ -50,8 +50,10 @@ def traits(ts):
               + '<button class="np q" style="min-height:40px">+ Trait</button>')
 
 def bottom(notes, rolls, dirs, y=430, track=True):
-    left = (fhead("Notes", "#8E9AC0") + f'<p style="margin:6px 0 0;font-size:14px;line-height:19px">{notes}</p>'
-            + f'<p style="margin:4px 0 0"><a style="color:var(--action);font-size:14px">Show all</a></p>')
+    # the preview fills the room it has, as many lines as fit; "Show all" only when the text runs past (the owner, 12-15)
+    lines = max(2, (628 - y - 30 - 6 - 26) // 19)
+    left = (fhead("Notes", "#8E9AC0") + f'<p style="margin:6px 0 0;font-size:14px;line-height:19px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:{lines};overflow:hidden">{notes}</p>'
+            + (f'<p style="margin:4px 0 0"><a style="color:var(--action);font-size:14px">Show all</a></p>' if track else ""))  # all of it fits with no track
     right = (fhead("Rolls", SKY) + "".join(f'<p style="margin:6px 0 0;font-size:14px;line-height:18px">{r}</p>' for r in rolls)
              + f'<p class="small" style="margin-top:8px"><b style="color:{LIL};font:600 13px var(--font-display);letter-spacing:.06em">DIRECTIVES</b> {dirs}</p>')
     tr = (fhead("Tracks", "#8E9AC0") + f'<p style="margin:6px 0 4px;font-size:14px">Seal the bulkheads <span style="color:var(--ink-muted)">extended task</span></p>'
@@ -59,7 +61,9 @@ def bottom(notes, rolls, dirs, y=430, track=True):
     # Rolls keep one width; with no track running, Notes takes the track's room (the owner, 12-15)
     return ab(162, y, 836, 628 - y, "display:flex;gap:16px", f'<div style="flex:1 1 0;min-width:0">{left}</div>' + (f'<div style="flex:0 0 242px;min-width:0">{tr}</div>' if track else "") + f'<div style="flex:0 0 242px;min-width:0">{right}</div>')
 
-NOTES = "The Klingons beam aboard deck 7. They want the prototype in engineering. If the crew seals the bulkheads, the boarders split up and head for the Jefferies tubes…"
+NOTES = ("The Klingons beam aboard deck 7. They want the prototype in engineering. If the crew seals the bulkheads, the boarders split up and head for the Jefferies tubes. "
+         "Their leader, Kord, stays with the transporter enhancer: take it and the rest are stranded. Kord will talk if he's outnumbered. He doesn't want his crew killed for a house that disowned him. "
+         "Reinforcements: two more warriors in round 3 if the shields are still down. If the crew captures Kord, the Klingon ship hails the Ajax and offers a trade.")
 ROLLS = ["<b>Cmdr. Okafor</b>: Security task, success, 1 Momentum", "<b>Klingon Warrior</b> fired on Lt. T'Lir: hit, Deadly 4"]
 DIRS = "Protect the prototype. The Prime Directive."
 TRAITS = [("Dark corridors", 1), ("Klingon boarding party", 2)]
