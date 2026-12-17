@@ -966,7 +966,7 @@ function newWeaponNow() {
 const weaponLine = w => [w.type, w.range, w.damage ? "damage " + w.damage : "", w.qualities].filter(x => x && String(x).trim()).join(", ");
 function weaponFormHtml() {
   // in LCARS rows, as the rest of Edit ship (common.js eRow; 12-16)
-  return html`<div class="eRows">${eRow("Weapons", html`<div id="sWList" style="flex:1;min-width:0"></div>`)}
+  return html`<div class="eRows">${eRow("Weapons", html`<div id="sWList" style="flex:1;min-width:0;align-self:center"></div>`)}
     ${eRow(
       "Add a weapon",
       html`<select id="sWT" class="eText" style="flex:1"><optgroup label="Energy weapons">

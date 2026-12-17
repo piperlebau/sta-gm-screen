@@ -269,11 +269,14 @@ function editShip(c) {
       ${eRow("Whose ship", html`<select id="sSide" aria-label="Whose ship"><option value="crew"${npc ? "" : " selected"}>The players' ship</option><option value="gm"${npc ? " selected" : ""}>An NPC ship</option></select>`)}
       ${eRow("Scale", eNum("sScale", "Scale", c ? c.scale : 4, 1, 12, true))}
       ${eRow("Systems", g(SYS, S, "sS_", 15))}${eRow("Departments", g(DEPT, Dp, "sD_", 5))}
-      ${eRow("Limits", [eNum("sRes", "Resistance", c ? c.resistance : 3, 0, 15, true), eNum("sSh", "Max shields", c ? c.shieldsMax : 14, 0, 60, true)])}
-      <p class="eWhy"><label class="chk" style="margin:0"><input id="sAuto" type="checkbox"${c ? "" : " checked"}> Work out Resistance and shields from the numbers above</label></p>
+      ${eRow("Limits", [
+        eNum("sRes", "Resistance", c ? c.resistance : 3, 0, 15, true),
+        eNum("sSh", "Max shields", c ? c.shieldsMax : 14, 0, 60, true),
+        html`<label class="chk eAuto"><input id="sAuto" type="checkbox"${c ? "" : " checked"}> Worked out from the numbers above</label>`
+      ])}
       ${eRow(
         "Crew",
-        html`<select id="sCrew" aria-label="Crew quality (NPC ships)">${["", "Basic", "Proficient", "Talented", "Exceptional"].map(q => html`<option value="${q}"${c && c.crewQuality === q ? " selected" : ""}>${q || "None"}</option>`)}</select>`
+        html`<select id="sCrew" data-tile-cols="5" aria-label="Crew quality (NPC ships)">${["", "Basic", "Proficient", "Talented", "Exceptional"].map(q => html`<option value="${q}"${c && c.crewQuality === q ? " selected" : ""}>${q || "None"}</option>`)}</select>`
       )}<p class="eWhy">Crew quality is for NPC ships.</p></div>
       ${weaponFormHtml()}
       <div class="eRows">${eArea("sNotes", "Notes", c ? c.notes : "", "Talents, reminders")}</div>`,
