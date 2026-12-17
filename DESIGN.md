@@ -108,6 +108,10 @@ rules example, mockups, tests) uses their name, "they" or the role ("the officer
 named character from the books or the shows keeps the pronouns the source gives them. Book titles stay as printed ("I'm
 Giving It All She's Got!").
 
+Names can be long ("Lt. Cmdr. Saavik-Thelin of Vulcan"). Buttons, field labels and other fixed-width spots never carry a
+name: they use the role ("the asker", "Roll to resist", "Apply: refuses, 5 Threat"). Names go in panel titles and
+sentences, which wrap. Choice tiles that are names may break onto two lines. Tests try a long name on every new panel.
+
 ## Running the check
 
 `python3 tools/design_test.py` lists every violation as a to-do and exits 0. `python3 tools/design_test.py phone`

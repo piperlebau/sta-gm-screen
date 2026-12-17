@@ -25,6 +25,12 @@ Reviewed by fresh designer, GM and player seats on the first pass (Q1 to Q7). Th
 - For the build: a longer list will still scroll. The panel keeps its visible LCARS scrollbar, and adds a "More below"
   fade cue whenever the body overflows, since phones and Macs hide scrollbars until you scroll.
 
+## Long names (she asked, 12-17)
+- With "Lt. Cmdr. Saavik-Thelin of Vulcan" the mockup broke: names in the trait buttons, the field label and the main
+  button wrapped and pushed rows off screen. Fixed: no names in buttons or labels ("Helps the asker +1", "The request",
+  "They resist: the asker rolls", "Roll to resist"); names stay in titles and sentences. DESIGN.md rule; the build's
+  tests use a long name.
+
 ## Her decision
 - Secret lies: the phone always offers "Is someone lying?" in a social scene; no card ever carries a lie. When the GM
   has turned on +1 Threat per check (p. 282), the button says so before the tap.
