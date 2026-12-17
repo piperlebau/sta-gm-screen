@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 Edit in LCARS rows (Claude Opus 5.5)
+- Piper: the edit screens were dull and off-theme. Edit (roster.js editChar) now uses the attack panel's LCARS rows: a
+  label cap on the left (Name, Attributes, Departments, Limits, Forcefield, Traits, Focuses, Values, Notes), then the
+  numbers as joined lilac blocks with a big numeral and the name in small capitals (the block being typed in lights up
+  in the picked colour with a ring; no number arrows), the forcefield as tiles, and the words in long wells rounded on
+  the right. Max Stress, Personal Threat and Protection are blocks the same size as the others, on one row; the long
+  Stress note is a line under it, with the live "worked out" text. Under 1100 px the caps and names shrink to fit.
+- The setup "Rules" row from mockup Q1 comes with the first rule that needs it (a hidden weapon, night vision...).
+- Full suite: ALL OK.
+
 ## 2026-12-16 Three of the council's shared pieces (Claude Opus 5.5)
 - Re-roll typed real dice on the GM screen (council M2): the dice of a typed roll can be picked to re-roll. The picked
   dice are rolled at the table and their new values typed in boxes under them; the button waits ("Type the new

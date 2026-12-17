@@ -819,30 +819,40 @@ function editChar(c, kind) {
     d = DEF[k] || DEF.minor;
   const A = c ? c.attributes : Object.fromEntries(ATTR.map((a, i) => [a, d[0][i]])),
     Dp = c ? c.departments : Object.fromEntries(DEPT.map((a, i) => [a, d[1][i]]));
-  const g = (keys, src, pre, max) =>
-    html`<div class="grid6 form">
-      ${keys.map(x => html`<span><label for="${raw(pre)}${raw(x)}">${cap(x)}</label><input id="${raw(pre)}${raw(x)}" type="number" inputmode="numeric" min="0" max="${max}" value="${src[x] ?? 0}"></span>`)}</div>`;
-  const txt = (id, label, val, ph) =>
-    html`<label for="${id}">${raw(label)}</label><input id="${id}" type="text" value="${val || ""}" placeholder="${raw(ph || "")}">`;
+  // Edit in LCARS rows, like the attack panel (Piper, 12-16): a label cap on the left, then the numbers as joined blocks
+  // with a big numeral, the choices as tiles and the words in long wells. The ids stay as they were.
+  const row = (capT, body, forId) =>
+    html`<div class="eRow">${forId ? html`<label class="eCap" for="${forId}">${capT}</label>` : html`<span class="eCap" aria-hidden="true">${capT}</span>`}<div class="eBody"${forId ? "" : raw(' role="group" aria-label="' + capT + '"')}>${body}</div></div>`;
+  const cell = (id, name, val, min, max, few) =>
+    html`<label class="eNum${few ? " few" : ""}" for="${id}"><input id="${id}" type="number" inputmode="numeric" min="${String(min)}" max="${String(max)}" value="${String(val ?? 0)}"><span>${name}</span></label>`;
+  const g = (keys, src, pre, max) => keys.map(x => cell(pre + x, cap(x), src[x] ?? 0, 0, max));
+  const txt = (id, capT, val, ph, hint) =>
+    row(capT, html`<input class="eText" id="${id}" type="text" value="${val || ""}" placeholder="${raw(ph || "")}"${hint ? raw(' aria-describedby="' + id + 'H"') : ""}>`, id);
   const crew = k === "pc" || k === "support",
     thr = k === "notable" || k === "major";
+  const lim = [
+    crew ? cell("eStress", "Max Stress", c ? c.stressMax : k === "pc" ? stressMaxOf({attributes: A, departments: Dp}, stressTexts(c)) : 0, 0, 20, true) : "",
+    thr ? cell("ePT", "Personal Threat", c ? c.pthreatMax : k === "major" ? 6 : 3, 0, 12, true) : "",
+    cell("eProt", "Protection", c ? c.protection : 0, 0, 5, true)
+  ];
   openDlg(
     c ? "Edit " + c.name : "Add " + KIND[k].toLowerCase(),
-    html`${txt("eName", "Name", c ? c.name : "", "")}<h3>Attributes</h3>${g(ATTR, A, "eA_", 15)}<h3>Departments</h3>
-      ${g(DEPT, Dp, "eD_", 5)}${
+    html`<div class="eRows">${txt("eName", "Name", c ? c.name : "", "")}${row("Attributes", g(ATTR, A, "eA_", 15))}${row("Departments", g(DEPT, Dp, "eD_", 5))}${row("Limits", lim)}
+      <p class="eWhy">${
         crew
-          ? field(
-              "eStress",
-              k === "pc"
-                ? "Maximum Stress (follows Fitness, or Control for Vulcans, until you type your own)"
-                : "Maximum Stress (0 with no values, half Fitness with one, Fitness with two or more)",
-              c ? c.stressMax : k === "pc" ? stressMaxOf({attributes: A, departments: Dp}, stressTexts(c)) : 0,
-              0,
-              20
-            )
+          ? k === "pc"
+            ? "Max Stress follows Fitness (Control for Vulcans) until you type your own. "
+            : "Max Stress: 0 with no values, half Fitness with one, Fitness with two or more. "
           : ""
-      }<p class="sub" id="eStressWhy"></p>${thr ? field("ePT", "Personal Threat", c ? c.pthreatMax : k === "major" ? 6 : 3, 0, 12) : ""}${field("eProt", "Protection", c ? c.protection : 0, 0, 5)}<label for="eFF">Personal forcefield (Protection ${String(FORCEFIELD)}; it can be sacrificed to turn an Injury to Stun)</label><select id="eFF">${[["", "None"], ["on", "Working"], ["out", "Burnt out"]].map(([v, t]) => html`<option value="${v}"${(c ? c.ff || "" : "") === v ? " selected" : ""}>${t}</option>`)}</select>${txt("eTr", "Traits, separated by commas", c ? list(c.traits).join(", ") : "", "Human, Starfleet officer")}${txt("eFoc", "Focuses, separated by commas", c ? list(c.focuses).join(", ") : "", "")}${txt("eVal", "Values, separated by semicolons", c ? list(c.values).join("; ") : "", "")}
-      <label for="eNotes">Notes (talents, gear, reminders)</label><textarea id="eNotes" rows="3">${c ? c.notes : ""}</textarea>`,
+      }<span id="eStressWhy"></span></p>${row(
+        "Forcefield",
+        html`<select id="eFF" aria-label="Personal forcefield">${[["", "None"], ["on", "Working"], ["out", "Burnt out"]].map(([v, t]) => html`<option value="${v}"${(c ? c.ff || "" : "") === v ? " selected" : ""}>${t}</option>`)}</select>`
+      )}<p class="eWhy">Personal forcefield: Protection ${String(FORCEFIELD)}; it can be sacrificed to turn an Injury to Stun.</p>${txt("eTr", "Traits", c ? list(c.traits).join(", ") : "", "Human, Starfleet officer, separated by commas")}${txt(
+        "eFoc",
+        "Focuses",
+        c ? list(c.focuses).join(", ") : "",
+        "Separated by commas"
+      )}${txt("eVal", "Values", c ? list(c.values).join("; ") : "", "Separated by semicolons")}${row("Notes", html`<textarea class="eText" id="eNotes" rows="3" placeholder="Talents, gear, reminders">${c ? c.notes : ""}</textarea>`, "eNotes")}</div>`,
     c ? "Save" : "Add to roster",
     () => {
       const t = c || {
