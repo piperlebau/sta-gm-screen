@@ -259,27 +259,24 @@ function editShip(c) {
   dlg.editWFrom = c ? {scale: c.scale, systems: {weapons: (c.systems || {}).weapons || 0}} : null;
   const S = c ? c.systems : Object.fromEntries(SYS.map(k => [k, 8])),
     Dp = c ? c.departments : Object.fromEntries(DEPT.map(k => [k, 2]));
-  const g = (keys, src, pre, max) =>
-    html`<div class="grid6 form">
-      ${keys.map(x => html`<span><label for="${pre}${x}">${cap(x)}</label><input id="${pre}${x}" type="number" inputmode="numeric" min="0" max="${max}" value="${src[x] ?? 0}"></span>`)}</div>`;
+  // Edit ship in LCARS rows, as Edit is (common.js eRow; Piper 12-16)
+  const g = (keys, src, pre, max) => keys.map(x => eNum(pre + x, cap(x), src[x] ?? 0, 0, max));
   const npc = c && c.side === "gm";
   openDlg(
     c ? "Edit " + c.name : "Add a starship",
     html`${c ? "" : html`<p class="sub">Or <button type="button" class="lnk" data-sfopen="1">build it from a spaceframe</button>, step by step as in the book.</p>`}
-      <div class="two"><span><label for="sName">Name</label><input id="sName" type="text" value="${c ? c.name : ""}" placeholder="U.S.S. Calloway"></span>
-      <span><label for="sReg">Registry</label><input id="sReg" type="text" maxlength="20" value="${c ? c.registry || "" : ""}" placeholder="NCC-71834"></span></div>
-      <label for="sSide">Whose ship</label><select id="sSide"><option value="crew"${npc ? "" : " selected"}>The players' ship</option>
-      <option value="gm"${npc ? " selected" : ""}>An NPC ship</option></select>
-      ${field("sScale", "Scale", c ? c.scale : 4, 1, 12)}
-      <h3>Systems</h3>${g(SYS, S, "sS_", 15)}
-      <h3>Departments</h3>${g(DEPT, Dp, "sD_", 5)}
-      <label class="chk"><input id="sAuto" type="checkbox"${c ? "" : " checked"}> Work out Resistance and shields from the numbers above</label>
-      <div class="two"><span>${field("sRes", "Resistance", c ? c.resistance : 3, 0, 15)}</span><span>
-      ${field("sSh", "Maximum shields", c ? c.shieldsMax : 14, 0, 60)}</span></div>
-      <label for="sCrew">Crew quality (NPC ships)</label><select id="sCrew">
-      ${["", "Basic", "Proficient", "Talented", "Exceptional"].map(q => html`<option${c && c.crewQuality === q ? " selected" : ""}>${q}</option>`)}</select>
+      <div class="eRows">${eText("sName", "Name", c ? c.name : "", "U.S.S. Calloway")}${eText("sReg", "Registry", c ? c.registry || "" : "", "NCC-71834", ' maxlength="20"')}
+      ${eRow("Whose ship", html`<select id="sSide" aria-label="Whose ship"><option value="crew"${npc ? "" : " selected"}>The players' ship</option><option value="gm"${npc ? " selected" : ""}>An NPC ship</option></select>`)}
+      ${eRow("Scale", eNum("sScale", "Scale", c ? c.scale : 4, 1, 12, true))}
+      ${eRow("Systems", g(SYS, S, "sS_", 15))}${eRow("Departments", g(DEPT, Dp, "sD_", 5))}
+      ${eRow("Limits", [eNum("sRes", "Resistance", c ? c.resistance : 3, 0, 15, true), eNum("sSh", "Max shields", c ? c.shieldsMax : 14, 0, 60, true)])}
+      <p class="eWhy"><label class="chk" style="margin:0"><input id="sAuto" type="checkbox"${c ? "" : " checked"}> Work out Resistance and shields from the numbers above</label></p>
+      ${eRow(
+        "Crew",
+        html`<select id="sCrew" aria-label="Crew quality (NPC ships)">${["", "Basic", "Proficient", "Talented", "Exceptional"].map(q => html`<option value="${q}"${c && c.crewQuality === q ? " selected" : ""}>${q || "None"}</option>`)}</select>`
+      )}<p class="eWhy">Crew quality is for NPC ships.</p></div>
       ${weaponFormHtml()}
-      <label for="sNotes">Notes (talents, reminders)</label><textarea id="sNotes" rows="3">${c ? c.notes : ""}</textarea>`,
+      <div class="eRows">${eArea("sNotes", "Notes", c ? c.notes : "", "Talents, reminders")}</div>`,
     c ? "Save" : "Add to roster",
     () => {
       const t = c || {

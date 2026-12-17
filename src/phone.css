@@ -161,3 +161,13 @@ body.player #dlg::backdrop{background:rgba(0,0,0,.6)}
 body.player #dlg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:var(--k-part,var(--k-frame));border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap)}
 body.player #dlgTitle{margin:0 0 10px;padding:0 0 8px;border-bottom:2px solid var(--k-part,var(--k-frame));font:500 28px/32px var(--k-font-display);color:var(--k-part,var(--k-frame))}
 body.player #dlgForm>.trkBtns{border-top:2px solid var(--k-part,var(--k-frame));padding-top:10px}
+/* Edit my character in LCARS rows (common.js eRow): on a phone the cap sits over its row, and the numbers go three to a
+   line, each line's ends rounded like the tiles */
+body.player .eRow{flex-direction:column;gap:3px;margin:0 0 8px}
+body.player #dlgBody .eCap{flex:none;min-height:30px;border-radius:15px 0 0 0;padding:0 12px 5px;font-size:13px}
+body.player .eBody{flex-wrap:wrap}
+body.player #dlgBody .eNum{flex:0 0 calc((100% - 6px) / 3);border-radius:0}
+body.player #dlgBody .eNum.few{flex:0 0 calc((100% - 6px) / 3)}
+body.player #dlgBody .eNum:nth-child(3n),body.player #dlgBody .eNum:last-child{border-radius:0 26px 26px 0}
+body.player #dlgBody input.eText,body.player #dlgBody textarea.eText{border-radius:0 0 26px 0}
+body.player #dlgBody .eWhy{margin:-4px 0 10px 2px}

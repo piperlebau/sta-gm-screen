@@ -821,13 +821,10 @@ function editChar(c, kind) {
     Dp = c ? c.departments : Object.fromEntries(DEPT.map((a, i) => [a, d[1][i]]));
   // Edit in LCARS rows, like the attack panel (Piper, 12-16): a label cap on the left, then the numbers as joined blocks
   // with a big numeral, the choices as tiles and the words in long wells. The ids stay as they were.
-  const row = (capT, body, forId) =>
-    html`<div class="eRow">${forId ? html`<label class="eCap" for="${forId}">${capT}</label>` : html`<span class="eCap" aria-hidden="true">${capT}</span>`}<div class="eBody"${forId ? "" : raw(' role="group" aria-label="' + capT + '"')}>${body}</div></div>`;
-  const cell = (id, name, val, min, max, few) =>
-    html`<label class="eNum${few ? " few" : ""}" for="${id}"><input id="${id}" type="number" inputmode="numeric" min="${String(min)}" max="${String(max)}" value="${String(val ?? 0)}"><span>${name}</span></label>`;
+  const row = eRow,
+    cell = eNum;
   const g = (keys, src, pre, max) => keys.map(x => cell(pre + x, cap(x), src[x] ?? 0, 0, max));
-  const txt = (id, capT, val, ph, hint) =>
-    row(capT, html`<input class="eText" id="${id}" type="text" value="${val || ""}" placeholder="${raw(ph || "")}"${hint ? raw(' aria-describedby="' + id + 'H"') : ""}>`, id);
+  const txt = (id, capT, val, ph) => eText(id, capT, val, ph);
   const crew = k === "pc" || k === "support",
     thr = k === "notable" || k === "major";
   const lim = [
@@ -852,7 +849,7 @@ function editChar(c, kind) {
         "Focuses",
         c ? list(c.focuses).join(", ") : "",
         "Separated by commas"
-      )}${txt("eVal", "Values", c ? list(c.values).join("; ") : "", "Separated by semicolons")}${row("Notes", html`<textarea class="eText" id="eNotes" rows="3" placeholder="Talents, gear, reminders">${c ? c.notes : ""}</textarea>`, "eNotes")}</div>`,
+      )}${txt("eVal", "Values", c ? list(c.values).join("; ") : "", "Separated by semicolons")}${eArea("eNotes", "Notes", c ? c.notes : "", "Talents, gear, reminders")}</div>`,
     c ? "Save" : "Add to roster",
     () => {
       const t = c || {

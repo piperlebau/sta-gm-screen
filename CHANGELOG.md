@@ -3,6 +3,17 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 Edit ship and the phone's Edit my character in LCARS rows (Claude Opus 5.5)
+- The rows are one kit now (common.js eRow, eNum, eText, eArea), used by Edit, Edit ship and the phone's Edit my
+  character.
+- Edit ship: Name, Registry, Whose ship (tiles), Scale, Systems and Departments (number blocks), Limits (Resistance and
+  Max shields), Crew (tiles, "None" for a players' ship), the weapons (the list, Add a weapon, Mounted as tiles) and
+  Notes, all in rows.
+- Phone, Edit my character: the same rows, with each cap over its row and the numbers three to a line (a phone has no
+  room for a cap beside six blocks). Max Stress empty says "Auto".
+- The number boxes are 44 px tall (DESIGN rule 7, tap size): the whole block is the tap target.
+- Full suite: ALL OK (design re-run after the tap-size fix).
+
 ## 2026-12-16 Edit in LCARS rows (Claude Opus 5.5)
 - Piper: the edit screens were dull and off-theme. Edit (roster.js editChar) now uses the attack panel's LCARS rows: a
   label cap on the left (Name, Attributes, Departments, Limits, Forcefield, Traits, Focuses, Values, Notes), then the

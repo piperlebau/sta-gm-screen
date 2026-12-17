@@ -965,14 +965,17 @@ function newWeaponNow() {
 }
 const weaponLine = w => [w.type, w.range, w.damage ? "damage " + w.damage : "", w.qualities].filter(x => x && String(x).trim()).join(", ");
 function weaponFormHtml() {
-  return html`<h3>Weapons</h3><div id="sWList"></div>
-    <div class="two"><span><label for="sWT">Add a weapon</label><select id="sWT"><optgroup label="Energy weapons">
+  // in LCARS rows, as the rest of Edit ship (common.js eRow; 12-16)
+  return html`<div class="eRows">${eRow("Weapons", html`<div id="sWList" style="flex:1;min-width:0"></div>`)}
+    ${eRow(
+      "Add a weapon",
+      html`<select id="sWT" class="eText" style="flex:1"><optgroup label="Energy weapons">
     ${ENERGY_T.map(e => html`<option value="e:${e[0]}"${e[0] === "Phaser" ? " selected" : ""}>${e[0]}</option>`)}</optgroup>
     <optgroup label="Torpedoes">${TORP_T.map(t => html`<option value="t:${t[0]}">${t[0]} torpedoes</option>`)}</optgroup>
-    <option value="tractor">Tractor beam</option></select></span>
-    <span id="sWMs"><label for="sWM">Mounted as</label><select id="sWM">
-    ${MOUNT_T.map(m => html`<option${m[0] === "Arrays" ? " selected" : ""}>${m[0]}</option>`)}</select></span></div>
-    <p class="sub" id="sWPrev"></p><div class="trkBtns"><button type="button" class="btn" data-w="add">Add this weapon</button></div>`;
+    <option value="tractor">Tractor beam</option></select>`,
+      "sWT"
+    )}<div id="sWMs">${eRow("Mounted as", html`<select id="sWM" aria-label="Mounted as">${MOUNT_T.map(m => html`<option${m[0] === "Arrays" ? " selected" : ""}>${m[0]}</option>`)}</select>`)}</div>
+    <p class="eWhy" id="sWPrev"></p><p class="eWhy"><button type="button" class="btn" data-w="add">Add this weapon</button></p></div>`;
 }
 function weaponFormInput() {
   if (!dlg.editW || !$("#sWList")) return;

@@ -394,6 +394,15 @@ const num = (id, d) => {
   const v = el ? parseInt(el.value, 10) : NaN;
   return isNaN(v) ? d : v;
 };
+// ---- edit forms in LCARS rows (Piper, 12-16): a label cap, then joined number blocks, tiles or long wells. One kit for
+// the GM's Edit, Edit ship and the phone's Edit my character (template.html .eRow, phone.css on the phone).
+const eRow = (capT, body, forId) =>
+  html`<div class="eRow">${forId ? html`<label class="eCap" for="${forId}">${capT}<\/label>` : html`<span class="eCap" aria-hidden="true">${capT}<\/span>`}<div class="eBody"${forId ? "" : raw(' role="group" aria-label="' + capT + '"')}>${body}<\/div><\/div>`;
+const eNum = (id, name, val, min, max, few, ph) =>
+  html`<label class="eNum${few ? " few" : ""}" for="${id}"><input id="${id}" type="number" inputmode="numeric" min="${String(min)}" max="${String(max)}" value="${val == null ? "" : String(val)}"${ph ? raw(' placeholder="' + ph + '"') : ""}><span>${name}<\/span><\/label>`;
+const eText = (id, capT, val, ph, extra) =>
+  eRow(capT, html`<input class="eText" id="${id}" type="text" value="${val || ""}" placeholder="${raw(ph || "")}"${raw(extra || "")}>`, id);
+const eArea = (id, capT, val, ph, rows) => eRow(capT, html`<textarea class="eText" id="${id}" rows="${String(rows || 3)}" placeholder="${raw(ph || "")}">${val || ""}<\/textarea>`, id);
 const field = (id, label, val, min, max, step) =>
   html`<label for="${id}">${label}<\/label><input id="${id}" type="number" inputmode="numeric" value="${val}" min="${min}" max="${max}" step="${step || 1}">`;
 // ---- clicks in the dialog (#dlgBody) and the side drawer (#dbody): one listener each, set up on first use.

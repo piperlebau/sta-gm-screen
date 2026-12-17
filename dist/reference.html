@@ -381,10 +381,10 @@ body:not(.player) #scene .logItem{white-space:normal;overflow:visible;padding:4p
 .eRow{display:flex;gap:3px;margin:0 0 5px;align-items:stretch}
 #dlgBody .eCap{flex:0 0 132px;margin:0!important;background:var(--k-part,var(--k-frame));color:var(--k-on-color);border-radius:26px 0 0 26px;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 12px 7px;font:600 14px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;min-height:54px}
 .eBody{flex:1;display:flex;gap:3px;min-width:0}
-#dlgBody .eNum{flex:1;min-width:0;margin:0!important;background:var(--k-pill);display:flex;flex-direction:column;justify-content:space-between;padding:4px 10px 6px;min-height:54px;cursor:text}
+#dlgBody .eNum{flex:1;min-width:0;margin:0!important;background:var(--k-pill);display:flex;flex-direction:column;justify-content:space-between;padding:0 10px 6px;min-height:54px;cursor:text}
 #dlgBody .eNum:last-child{border-radius:0 26px 26px 0;padding-right:16px}
 #dlgBody .eNum.few{flex:0 0 calc((100% - 15px) / 6)}
-#dlgBody .eNum input{background:transparent;border:0;padding:0;height:auto;min-height:0;font:500 28px/1 var(--k-font-display);color:var(--k-on-color);width:100%;box-shadow:none;-moz-appearance:textfield;appearance:textfield}
+#dlgBody .eNum input{background:transparent;border:0;padding:0;height:44px;min-height:44px;font:500 28px/1 var(--k-font-display);color:var(--k-on-color);width:100%;box-shadow:none;-moz-appearance:textfield;appearance:textfield}
 #dlgBody .eNum input::-webkit-inner-spin-button,#dlgBody .eNum input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #dlgBody .eNum input:focus,#dlgBody .eNum input:focus-visible{outline:0}
 #dlgBody .eNum>span{align-self:flex-end;font:600 12px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--k-on-color)}
@@ -1363,6 +1363,16 @@ body.player #dlg::backdrop{background:rgba(0,0,0,.6)}
 body.player #dlg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:var(--k-part,var(--k-frame));border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap)}
 body.player #dlgTitle{margin:0 0 10px;padding:0 0 8px;border-bottom:2px solid var(--k-part,var(--k-frame));font:500 28px/32px var(--k-font-display);color:var(--k-part,var(--k-frame))}
 body.player #dlgForm>.trkBtns{border-top:2px solid var(--k-part,var(--k-frame));padding-top:10px}
+/* Edit my character in LCARS rows (common.js eRow): on a phone the cap sits over its row, and the numbers go three to a
+   line, each line's ends rounded like the tiles */
+body.player .eRow{flex-direction:column;gap:3px;margin:0 0 8px}
+body.player #dlgBody .eCap{flex:none;min-height:30px;border-radius:15px 0 0 0;padding:0 12px 5px;font-size:13px}
+body.player .eBody{flex-wrap:wrap}
+body.player #dlgBody .eNum{flex:0 0 calc((100% - 6px) / 3);border-radius:0}
+body.player #dlgBody .eNum.few{flex:0 0 calc((100% - 6px) / 3)}
+body.player #dlgBody .eNum:nth-child(3n),body.player #dlgBody .eNum:last-child{border-radius:0 26px 26px 0}
+body.player #dlgBody input.eText,body.player #dlgBody textarea.eText{border-radius:0 0 26px 0}
+body.player #dlgBody .eWhy{margin:-4px 0 10px 2px}
 </style>
 </head>
 <body class="player">
@@ -1721,6 +1731,15 @@ const num = (id, d) => {
   const v = el ? parseInt(el.value, 10) : NaN;
   return isNaN(v) ? d : v;
 };
+// ---- edit forms in LCARS rows (Piper, 12-16): a label cap, then joined number blocks, tiles or long wells. One kit for
+// the GM's Edit, Edit ship and the phone's Edit my character (template.html .eRow, phone.css on the phone).
+const eRow = (capT, body, forId) =>
+  html`<div class="eRow">${forId ? html`<label class="eCap" for="${forId}">${capT}</label>` : html`<span class="eCap" aria-hidden="true">${capT}</span>`}<div class="eBody"${forId ? "" : raw(' role="group" aria-label="' + capT + '"')}>${body}</div></div>`;
+const eNum = (id, name, val, min, max, few, ph) =>
+  html`<label class="eNum${few ? " few" : ""}" for="${id}"><input id="${id}" type="number" inputmode="numeric" min="${String(min)}" max="${String(max)}" value="${val == null ? "" : String(val)}"${ph ? raw(' placeholder="' + ph + '"') : ""}><span>${name}</span></label>`;
+const eText = (id, capT, val, ph, extra) =>
+  eRow(capT, html`<input class="eText" id="${id}" type="text" value="${val || ""}" placeholder="${raw(ph || "")}"${raw(extra || "")}>`, id);
+const eArea = (id, capT, val, ph, rows) => eRow(capT, html`<textarea class="eText" id="${id}" rows="${String(rows || 3)}" placeholder="${raw(ph || "")}">${val || ""}</textarea>`, id);
 const field = (id, label, val, min, max, step) =>
   html`<label for="${id}">${label}</label><input id="${id}" type="number" inputmode="numeric" value="${val}" min="${min}" max="${max}" step="${step || 1}">`;
 // ---- clicks in the dialog (#dlgBody) and the side drawer (#dbody): one listener each, set up on first use.

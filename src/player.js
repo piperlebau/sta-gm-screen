@@ -1746,23 +1746,19 @@ function sheetForm(c) {
     at = v.attributes || {},
     dp = v.departments || {},
     joinL = (x, j) => esc(list(x).join(j));
-  const nums = (keys, src, pre, d, lo, hi) =>
-    html`<div class="grid6">
-      ${keys.map(k => html`<span><label for="${raw(pre)}${k}">${cap(k)}</label><input id="${raw(pre)}${k}" type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${src[k] ?? d}"></span>`)}</div>`;
+  // Edit my character in LCARS rows, as the GM's Edit is (common.js eRow; phone.css stacks the cap over the row)
+  const nums = (keys, src, pre, d, lo, hi) => keys.map(k => eNum(pre + k, cap(k), src[k] ?? d, lo, hi));
   openDlg(
     c ? "Edit my character" : "Make a new character",
-    html`<label for="sName">Name</label><input id="sName" maxlength="60" value="${v.name || ""}"><label for="sSpecies">Species</label>
-      <input id="sSpecies" list="sSpList" maxlength="60" value="${v.species || ""}"><datalist id="sSpList">
-      ${sp.map(x => html`<option value="${x}">`)}</datalist><h3 class="rgroup" style="padding-left:0">Attributes, 7 to 12</h3>
-      ${nums(ATTR, at, "sa-", 8, 6, 13)}<h3 class="rgroup" style="padding-left:0">Departments, 0 to 5</h3>${nums(DEPT, dp, "sd-", 1, 0, 5)}
-      <label for="sStress">Stress maximum (leave it empty: Fitness, or Control for a Vulcan)</label>
-      <input id="sStress" type="number" inputmode="numeric" min="0" max="20" value="${v.stressMax ?? ""}" placeholder="Worked out for you">
-      <label for="sFoc">Focuses, separated by commas</label><input id="sFoc" value="${raw(joinL(v.focuses, ", "))}">
-      <label for="sVal">Values, one per line</label><textarea id="sVal" rows="3">${raw(joinL(v.values, "\n"))}</textarea>
-      <label for="sTr">Traits, separated by commas</label><input id="sTr" value="${raw(joinL(v.traits, ", "))}"><details id="sWeap">
+    html`<div class="eRows">${eText("sName", "Name", v.name || "", "", ' maxlength="60"')}${eText("sSpecies", "Species", v.species || "", "", ' list="sSpList" maxlength="60"')}<datalist id="sSpList">
+      ${sp.map(x => html`<option value="${x}">`)}</datalist>${eRow("Attributes", nums(ATTR, at, "sa-", 8, 6, 13))}<p class="eWhy">Attributes go from 7 to 12.</p>
+      ${eRow("Departments", nums(DEPT, dp, "sd-", 1, 0, 5))}<p class="eWhy">Departments go from 0 to 5.</p>
+      ${eRow("Stress", eNum("sStress", "Maximum", v.stressMax ?? null, 0, 20, true, "Auto"))}<p class="eWhy">Leave it empty: Fitness, or Control for a Vulcan.</p>
+      ${eText("sFoc", "Focuses", raw(joinL(v.focuses, ", ")), "Separated by commas")}${eArea("sVal", "Values", raw(joinL(v.values, "\n")), "One per line")}
+      ${eText("sTr", "Traits", raw(joinL(v.traits, ", ")), "Separated by commas")}</div><details id="sWeap">
       <summary>Weapons (${list(v.attacks).length} chosen)</summary>
       ${PWEAPONS().map((w, i) => html`<label class="chk"><input type="checkbox" data-wpn="${w.name}"${list(v.attacks).some(a => a.name === w.name) ? " checked" : ""}> ${w.name} <span class="sub">${w.type}, ${w.injury} ${w.severity}</span></label>`)}
-      </details><label for="sNotes">Notes</label><textarea id="sNotes" rows="3">${v.notes || ""}</textarea><p class="sub">
+      </details><div class="eRows">${eArea("sNotes", "Notes", v.notes || "", "")}</div><p class="sub">
       ${c ? html`Changes show on the GM's screen straight away.` : "The GM approves new characters before they join the game."}</p>
       <p id="sMsg" class="alert" hidden></p><div class="trkBtns"><button type="button" class="btn pri" data-sheet="${c ? "edit" : "new"}">
       ${c ? "Save changes" : "Send to the GM"}</button></div>`
