@@ -93,3 +93,126 @@ onDlg("fr", b => {
   renderRoster();
   renderScene();
 });
+
+// ---- Threat Gesture (Core p. 352; council M6): once per encounter, the creature makes one opposed task of Presence +
+// Command or Security against everyone it threatens. Each character who ties or fails is knocked prone, so a tie goes to
+// the creature (opposed.js "a tie goes to them"). The creature rolls first; each target then rolls here, on their phone,
+// or types their successes (Real dice). What the targets roll the book doesn't say: the GM picks, Presence + Command by
+// default (a ruling, 12-17). Kept in dlg.tg: {id, dept, succ, done: {charId: "prone" | "firm" | "asked"}}.
+const tgTargets = c => state.chars.filter(x => x.sceneId === c.sceneId && isCrew(x) && !isShip(x) && !x.defeated);
+function gestureDlg(c) {
+  dlg.tg = {id: c.id, dept: "command", succ: null, done: {}};
+  openDlg(c.name + ": Threat Gesture", "", null, null, null);
+  $("#dlgCancel").textContent = "Close";
+  gestureDraw();
+}
+function gestureDraw() {
+  const g = dlg.tg,
+    c = g && charById(g.id);
+  if (!c) return;
+  const pr = (c.attributes || {}).presence || 0,
+    tn = pr + ((c.departments || {})[g.dept] || 0),
+    ta = $("#tgTA") ? $("#tgTA").value : "presence",
+    td = $("#tgTD") ? $("#tgTD").value : "command",
+    rows = tgTargets(c);
+  $("#dlgBody").innerHTML = html`<p>It rears up, roars or flares its spines: one roll against everyone it threatens. Each character who ties or fails is knocked prone.</p>
+    <div class="eRows">${eRow(
+      "It rolls",
+      html`<select id="tgDept" aria-label="Its department">${["command", "security"].map(d => html`<option value="${d}"${g.dept === d ? " selected" : ""}>Presence + ${cap(d)}</option>`)}</select>`
+    )}${eRow(
+      "Its successes",
+      g.succ == null
+        ? html`${realDice() ? "" : html`<button type="button" class="btn pri" data-tg="roll">Roll 2d20, target ${String(tn)}</button>`}${eNum("tgS", "Typed successes", 0, 0, 9)}<button type="button" class="btn" data-tg="set">Use these</button>`
+        : html`<span class="tgSucc">${String(g.succ)}</span><span class="hint">A target needs ${String(g.succ + 1)} or more to stand firm.</span>`
+    )}</div>
+    ${
+      g.succ == null
+        ? ""
+        : html`<div class="eRows">${eRow(
+            "Their attribute",
+            html`<select id="tgTA" aria-label="Their attribute">${ATTR.map(a => html`<option value="${a}"${a === ta ? " selected" : ""}>${cap(a)}</option>`)}</select>`
+          )}${eRow(
+            "Their department",
+            html`<select id="tgTD" aria-label="Their department">${DEPT.map(d => html`<option value="${d}"${d === td ? " selected" : ""}>${cap(d)}</option>`)}</select>`
+          )}</div><p class="eWhy">The book doesn't say what the targets roll; pick what fits the scene.</p>
+          ${
+            rows.length
+              ? rows.map(x => {
+                  const st = g.done[x.id];
+                  return html`<div class="tgRow"><b>${x.name}</b> ${
+                    st === "prone"
+                      ? html`<span class="chip bad">Knocked prone</span>`
+                      : st === "firm"
+                        ? html`<span class="chip">Stands firm</span>`
+                        : st === "asked"
+                          ? html`<span class="chip">Rolling on their phone</span>`
+                          : html`<span class="tgBtns">${realDice() ? "" : html`<button type="button" class="btn" data-tg="here" data-tgc="${x.id}">Roll here</button>`}${
+                              local ? html`<button type="button" class="btn" data-tg="ask" data-tgc="${x.id}">Ask their phone</button>` : ""
+                            }<span class="tgTyped"><label for="tgN_${x.id}">Successes</label><input id="tgN_${x.id}" class="eText" type="number" min="0" max="9" value="0"><button type="button" class="btn" data-tg="typed" data-tgc="${x.id}">Use</button></span></span>`
+                  }</div>`;
+                })
+              : html`<p class="sub">No player characters in this scene.</p>`
+          }`
+    }<p class="cite">Rules: Core pp. 256 and 352.</p>`;
+  if (typeof tileSelects === "function") tileSelects($("#dlgBody"));
+}
+// a target's result: successes at or under the creature's = knocked prone (p. 352)
+function gestureLand(x, n, how) {
+  const g = dlg.tg,
+    c = g && charById(g.id);
+  if (!c || !x || g.succ == null) return;
+  const prone = n <= g.succ;
+  g.done[x.id] = prone ? "prone" : "firm";
+  if (prone) x.stance = Object.assign({}, stanceOf(x), {prone: true});
+  addLog(x.name + " " + how + " " + n + (n === 1 ? " success" : " successes") + " against " + c.name + "'s Threat Gesture: " + (prone ? "knocked prone." : "stands firm."), x.sceneId);
+  save();
+  renderRoster();
+  gestureDraw();
+}
+onDlg("tg", async b => {
+  const g = dlg.tg,
+    c = g && charById(g.id);
+  if (!c) return;
+  const k = b.dataset.tg,
+    x = b.dataset.tgc ? charById(b.dataset.tgc) : null;
+  if ($("#tgDept")) g.dept = $("#tgDept").value;
+  if (k === "roll" || k === "set") {
+    const tn = ((c.attributes || {}).presence || 0) + ((c.departments || {})[g.dept] || 0),
+      d = k === "roll" ? [d20(), d20()] : [];
+    g.succ = k === "roll" ? d.reduce((a, v) => a + scoreDie(v, tn, (c.departments || {})[g.dept] || 0, false), 0) : clamp(num("tgS", 0), 0, 9);
+    c.gestured = c.sceneId; // once per encounter
+    addLog(c.name + " makes a Threat Gesture (Presence + " + cap(g.dept) + "): " + (d.length ? "rolled " + d.join(", ") + ", " : "") + g.succ + (g.succ === 1 ? " success" : " successes") + ". Anyone who ties or fails is knocked prone.", c.sceneId);
+    save();
+    renderRoster();
+    return gestureDraw();
+  }
+  if (!x || g.succ == null) return;
+  const ta = $("#tgTA").value,
+    td = $("#tgTD").value;
+  if (k === "typed") return gestureLand(x, clamp(+$("#tgN_" + x.id).value || 0, 0, 9), "scored");
+  if (k === "here") {
+    const tn = ((x.attributes || {})[ta] || 0) + ((x.departments || {})[td] || 0),
+      d = [d20(), d20()],
+      n = d.reduce((a, v) => a + scoreDie(v, tn, (x.departments || {})[td] || 0, false), 0);
+    return gestureLand(x, n, "rolled " + d.join(", ") + ",");
+  }
+  if (k === "ask") {
+    // their phone rolls against the creature's successes; a tie goes to the creature, and the result comes back through
+    // oppPhoneResult (opposed.js), which knocks them prone on a failure
+    const callId = uid(),
+      res = {name: c.name, side: "gm", set: g.succ + 1, tie: true, gesture: true},
+      push = {kind: "call", callId, attr: ta, dept: td, diff: g.succ + 1, focus: "", what: "Stand firm against " + c.name + "'s Threat Gesture", assist: null, res};
+    b.disabled = true;
+    const sent = await pushTo(x, push);
+    if (!sent) {
+      b.disabled = false;
+      b.textContent = "Not open on a phone";
+      return;
+    }
+    askSave(x, "call", callId, push);
+    g.done[x.id] = "asked";
+    addLog("Called for a roll from " + x.name + ": stand firm against " + c.name + "'s Threat Gesture, " + cap(ta) + " + " + cap(td) + ", Difficulty " + (g.succ + 1) + ".", x.sceneId);
+    save();
+    gestureDraw();
+  }
+});

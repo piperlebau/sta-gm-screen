@@ -421,10 +421,11 @@ function roundStartLines(sc) {
   const here = state.chars.filter(x => x.sceneId === sc.id && !x.defeated),
     crew = here.filter(isCrew),
     foes = here.some(x => !crewSide(x) && takesTurns(x));
-  if (!foes || here.some(x => x.acted || (x.turns || 0) > 0)) return [];
-  return momentLines(
+  const env = +sc.envT ? ["The environment's turn: +" + sc.envT + " Threat came in with this round (p. 328). Spend it to make things worse."] : [];
+  if (!foes || here.some(x => x.acted || (x.turns || 0) > 0)) return here.some(x => x.acted || (x.turns || 0) > 0) ? [] : env;
+  return env.concat(momentLines(
     (sc.round <= 1 ? talentMoment(crew, "first", speciesName, sc.round) : []).concat(talentMoment(crew, "round", speciesName, sc.round))
-  );
+  ));
 }
 // Keep the initiative at no cost (Core pp. 157 and 162): Quick to Action in round one, Decisive Leadership once a round
 function freeKeep(sc) {

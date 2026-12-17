@@ -1121,11 +1121,14 @@ const directCost = leader => (hasTalent(leader, "Crisis Management") ? 0 : 1);
 const extraMajorUsed = (c, round) => !!c && !!round && c.xMaj === round;
 
 // opposed attack lost (pp. 256 and 290): the defender gains 1 Momentum per success short, and may spend 2 to Counterattack
-const oppGain = (diff, total) => Math.max(0, (+diff || 0) - (+total || 0));
+// tie: the tie goes to the first roller (seeing through a lie, p. 280; a chase, p. 295; Threat Gesture, p. 352), so the
+// Difficulty is 1 more, and that point is no success short
+const oppGain = (diff, total, tie) => Math.max(0, (+diff || 0) - (+total || 0) - (tie ? 1 : 0));
 // any opposed task (p. 256): the reactive side's successes set the Difficulty. Each factor against them takes 1 off, not
 // below 0; each in their favour adds 1, like an extra success (the Chapel example, p. 258). The active side's own factors
-// change the final Difficulty as usual (scene traits and the rest, in the roller). A tie is a success for the active side.
-const oppSet = (succ, against, favour) => Math.max(0, (+succ || 0) + (+favour || 0) - (+against || 0));
+// change the final Difficulty as usual (scene traits and the rest, in the roller). A tie is a success for the active side,
+// unless the tie goes to the first roller (tie: council M6): then the roller needs 1 more than they scored.
+const oppSet = (succ, against, favour, tie) => Math.max(0, (+succ || 0) + (+favour || 0) - (+against || 0)) + (tie ? 1 : 0);
 // the GM's starting Threat for an adventure: 2 per player character present (p. 264)
 const startingThreat = pcs => 2 * Math.max(0, pcs || 0);
 

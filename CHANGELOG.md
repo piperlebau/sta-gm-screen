@@ -3,6 +3,18 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-17 Council items M6, M8, M10 (Claude Opus 5.5)
+- Opposed rolls (M6): "A tie goes to them" in the opposed part (seeing through a lie, p. 280; a chase, p. 295): the
+  roller needs 1 more than the resister scored; the tie point is no success short (rules.js oppSet, oppGain). Phone
+  calls carry it (res.tie).
+- Threat Gesture (M6, Core p. 352): a creature card button, once per encounter. One roll, Presence + Command or
+  Security (or typed); each player character here then rolls here, on their phone, or types successes. A tie or less
+  knocks them prone (also when the phone's result comes back, opposed.js oppPhoneResult). What the targets roll isn't in
+  the book: the GM picks, Presence + Command by default (a ruling, not yet raised).
+- The environment's turn (M8, p. 328): the Threat dialog sets this scene's +0 to +3 Threat a round; Next round adds
+  it, with a line at the round's start and in the log.
+- Communicator lost / No translator (M10, p. 247): the scene trait box suggests both for each crew member here.
+- Tests: gm_test gesture1217, env1217; phone_test gesture1217.
 ## 2026-12-17 Experimental Vessel and Tachyon Detection Field (Claude Opus 5.5)
 - Experimental Vessel (the Prototype service record, Core p. 216; the T'Liss stat block points there, p. 365, her answer
   9): when the ship assists, its die is a complication 2 wider (18 to 20 on a normal roll). GM roller (its own range for

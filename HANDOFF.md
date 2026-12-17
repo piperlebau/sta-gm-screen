@@ -214,6 +214,8 @@ Each line: the rule, the page, the ruling. "Hers" means she decided it.
     Disruptor Banks 10 and Tractor 6 (answer 12).
   - Alert status at the start of a ship fight (Toolkit p. 29): Red by default, Yellow or No alert; a hit sends it to Red
     (decision a).
+- **Threat Gesture** (p. 352): a tie or less knocks a target prone. What the targets roll isn't in the book: the GM
+  picks, Presence + Command by default (ruling, not yet raised with her).
 - **Experimental Vessel** (p. 216; her answer 9 for the T'Liss, whose stat block points there, p. 365): the ship's
   assist die is a complication at 18 to 20 (2 wider than the roll's range) until Edit ship's "Problems worked out (a
   milestone refit)". The T'Liss frame's own "Prototype" rule is the p. 208 cloak limits, not this.

@@ -254,7 +254,7 @@ onDlg("call=send", async b => {
   b.disabled = true;
   const callId = uid(),
     o = oppInfo(), // someone resists: the phone names them, and its result says whether they won (opposed.js)
-    res = o ? {name: o.name, side: o.side, set: o.set} : null,
+    res = o ? {name: o.name, side: o.side, set: o.set, tie: !!o.tie} : null,
     tw = sceneTraitWhy("#cTraits select"), // the phone sees which traits changed the Difficulty (they're on its screen anyway)
     callPush = {kind: "call", callId, attr, dept, diff, focus, what: (what + (tw ? (what ? " " : "") + "(" + tw + ")" : "")).slice(0, 160), assist, res},
     sent = await pushTo(c, callPush);
@@ -397,6 +397,12 @@ function spendDlg(k) {
     h += html`<div class="spRow"><div><b>Starting Threat</b> <span class="sub">2 per player character</span><br><span class="sub">
       For the start of an adventure. ${pcs ? html`${pcs} player ${pcs === 1 ? "character" : "characters"}: ${n} Threat. ` : "Add the player characters first. "}Use more for high stakes, less for a quiet story.</span></div>
       <button type="button" class="btn" data-tstart="${n}"${pcs ? "" : raw(" disabled")}>Set Threat to ${n}</button></div>`;
+    // the environment's turn (Core p. 328; council M8): a scene that worsens by itself, like a burning building, adds
+    // Threat every round. Set per scene; Next round adds it (roster.js nextRoundGo)
+    const ev = +cur().envT || 0;
+    h += html`<div class="spRow"><div><b>The environment's turn</b> <span class="sub">this scene, each round</span><br><span class="sub">
+      For a scene that worsens by itself, like a burning building: it adds Threat at the start of every round (p. 328).</span></div>
+      <span><label class="sr" for="envT">Threat each round</label><select id="envT">${[0, 1, 2, 3].map(v => html`<option value="${v}"${v === ev ? " selected" : ""}>${v ? "+" + v + " a round" : "None"}</option>`)}</select></span></div>`;
   }
   for (const id of P.tables) {
     const e = byId[id];
@@ -489,6 +495,17 @@ onDlg("tc", () => {
   save();
   closeDlg();
   renderScene();
+});
+// the environment's Threat each round for this scene
+document.addEventListener("change", e => {
+  if (!e.target || e.target.id !== "envT") return;
+  const sc = cur(),
+    v = clamp(+e.target.value || 0, 0, 3);
+  if ((+sc.envT || 0) === v) return;
+  sc.envT = v;
+  addLog(v ? "The environment takes a turn each round in this scene: +" + v + " Threat a round (Core p. 328)." : "The environment no longer adds Threat each round.", sc.id, "", {gm: true});
+  save();
+  renderInit();
 });
 onDlg("tstart", b => {
   const n = +b.dataset.tstart || 0;

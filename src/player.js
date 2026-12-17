@@ -973,8 +973,8 @@ function showResult() {
   if (!t.ok && !op) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too.</p>';
   // someone resisted this call (the GM's Call for a roll, opposed.js): they won if it failed, 1 Momentum per success short
   const rs = roll.call && roll.call.res;
-  if (rs && !t.ok && oppGain(s.diff, t.total))
-    h += html`<p class="alert">${rs.name} won the opposed task and gains ${oppGain(s.diff, t.total)} Momentum: ${rs.side === "gm" ? "the GM adds it to Threat" : "it goes to the Momentum pool"} (Core p. 256).</p>`;
+  if (rs && !t.ok && oppGain(s.diff, t.total, rs.tie))
+    h += html`<p class="alert">${rs.name} won the opposed task and gains ${oppGain(s.diff, t.total, rs.tie)} Momentum: ${rs.side === "gm" ? "the GM adds it to Threat" : "it goes to the Momentum pool"} (Core p. 256).</p>`;
   if (sh)
     h += !t.ok
       ? '<p class="alert">Miss.</p>'

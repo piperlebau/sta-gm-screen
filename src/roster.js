@@ -119,7 +119,7 @@ function npcBtns(c) {
   const R = npcRules(c);
   return html`${usesThreat(c) && list(c.values).length ? html`<button class="btn" data-c="nval">Use a value</button>` : ""}${
     R.fastRecovery && list(c.injuries).some(j => j.sev) ? html`<button class="btn" data-c="fastrec">Fast Recovery</button>` : ""
-  }<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>`;
+  }${hasTalent(c, "Threat Gesture") && !c.defeated && c.gestured !== c.sceneId ? html`<button class="btn" data-c="gesture">Threat Gesture</button>` : ""}<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>`;
 }
 function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
@@ -310,6 +310,7 @@ $("#roster").addEventListener("click", ev => {
     if (a === "fat") return shutDlg(c);
     if (a === "nval") return npcValueDlg(c);
     if (a === "fastrec") return fastRecDlg(c);
+    if (a === "gesture") return gestureDlg(c);
     if (a === "ally") {
       c.ally = !c.ally;
       addLog(c.name + (c.ally ? " is an ally in this scene: it uses group Momentum and adds Threat as a player would (Core p. 347)." : " is an adversary again."), c.sceneId);
@@ -1052,7 +1053,16 @@ document.addEventListener("click", ev => {
   renderRoster();
   renderScene();
 });
+// quick picks for the trait box (council M10): story traits on one character, such as a lost communicator (Core p. 247:
+// without it they can't call the ship, and since the late 23rd century it is also their universal translator)
+function traitSuggest() {
+  const dl = $("#traitSug");
+  if (!dl) return;
+  const crew = state.chars.filter(c => c.sceneId === cur().id && isCrew(c) && !isShip(c));
+  dl.innerHTML = html`${crew.map(c => html`<option value="${c.name}: communicator lost"></option><option value="${c.name}: no translator"></option>`)}`;
+}
 function renderScene() {
+  traitSuggest();
   frameAlert();
   renderTabs();
   renderNotes();
@@ -1154,6 +1164,13 @@ function nextRoundGo() {
   });
   cur().round++;
   cur().note = pn;
+  // the environment's turn (Core p. 328): its Threat for the new round
+  const ev = clamp(+cur().envT || 0, 0, 3);
+  if (ev) {
+    state.threat += ev;
+    addLog("Round " + cur().round + ": the environment adds " + ev + " Threat (Core p. 328).", cur().id);
+    pools();
+  }
   save();
   renderRoster();
   renderScene();

@@ -2,6 +2,7 @@
 // past. The reactive side rolls first and its successes set the Difficulty (rules.js oppSet); then the roller rolls as usual.
 // If the roll fails, the reactive side gains 1 Momentum per success short (oppGain). Attacks have their own opposed flow
 // (attack.js, shipfire.js), so this part hides for them. What the reactive side rolled lives in dlg.opp (rule 9).
+const oppTie = () => !!($("#rOTie") && $("#rOTie").checked);
 const oppOn = () => !!($("#rOpp") && $("#rOpp").checked && !$("#rOppBox").hidden);
 // where the part sits: the roller, or Call for a roll (push.js callRoll sets dlg.oppAt: its Difficulty field, who is asked)
 // (openDlg runs the input handler before callRoll can set it, so with no roller on screen this asks nothing of it)
@@ -16,6 +17,7 @@ function oppHtml() {
     <div class="two"><span>${numStep("rOB", "Extra dice they buy", 0, 0, 3)}</span><span>${numStep("rOC", "Their complication range", 1, 1, 5)}</span></div>
     <label class="chk" id="rOUMW"><input id="rOUM" type="checkbox" checked> They pay with Momentum first, then add Threat</label>
     <div class="two"><span>${numStep("rOM", "Things against them: each 1 less", 0, 0, 5)}</span><span>${numStep("rOP", "In their favour: each 1 more (a lie that worked, evidence accepted)", 0, 0, 5)}</span></div>
+    <label class="chk"><input id="rOTie" type="checkbox"> A tie goes to them<span class="hint">: seeing through their lie (p. 280), a chase (p. 295). The roller needs more successes than they scored.</span></label>
     <div class="trkBtns"><button type="button" class="btn" data-op="roll">Roll for them</button></div>
     ${field("rOS", "Their successes (type them in if you rolled real dice)", 0, 0, 9)}<p class="sub" id="rOR" aria-live="polite"></p>
     <p class="cite">Rules: Core pp. 256 to 258.</p></div></div>`;
@@ -67,7 +69,7 @@ function oppInput(id) {
   if (id === "rOpp" || id === "rWho" || !$("#rOW").options.length) oppFill(id === "rWho");
   if (id === "rOpp" && !dlg.opp) $("#rOR").textContent = "Roll for them first, or type in their successes.";
   else if (["rOW", "rOA", "rOD"].includes(id)) oppStats();
-  if (["rOpp", "rOS", "rOM", "rOP", "rWho", "rOW"].includes(id)) $("#" + oppAt().diff).value = oppSet(num("rOS", 0), num("rOM", 0), num("rOP", 0));
+  if (["rOpp", "rOS", "rOM", "rOP", "rOTie", "rWho", "rOW"].includes(id)) $("#" + oppAt().diff).value = oppSet(num("rOS", 0), num("rOM", 0), num("rOP", 0), oppTie());
 }
 // what rollSetup keeps about the resister, for the result
 function oppInfo() {
@@ -77,7 +79,8 @@ function oppInfo() {
   return {
     name: T ? T.name : $("#rOW").value === "other-crew" ? "The other side" : "The opposition",
     side: oppSide(),
-    set: oppSet(num("rOS", 0), num("rOM", 0), num("rOP", 0)),
+    set: oppSet(num("rOS", 0), num("rOM", 0), num("rOP", 0), oppTie()),
+    tie: oppTie(),
     comps: r ? r.comps : 0
   };
 }
@@ -121,7 +124,7 @@ onDlg("op", () => {
     (s !== rolled ? (shutAttr(T) === at ? " (none: " + cap(at) + " is shut down while Fatigued)" : " (1 less for Fatigued)") : "") +
     (comps ? ", " + comps + (comps === 1 ? " complication" : " complications") + " for the GM to handle after the task" : "") +
     ". Difficulty " +
-    oppSet(s, num("rOM", 0), num("rOP", 0)) +
+    oppSet(s, num("rOM", 0), num("rOP", 0), oppTie()) +
     ".";
   addLog(
     (T ? T.name : "Someone") +
@@ -144,7 +147,7 @@ onDlg("op", () => {
 function oppBox(ok, total) {
   const o = roll.setup && roll.setup.opp;
   if (!o) return "";
-  const gain = ok ? 0 : oppGain(roll.setup.diff, total),
+  const gain = ok ? 0 : oppGain(roll.setup.diff, total, o.tie),
     comp = o.comps ? html` ${o.name} also rolled ${String(o.comps)}${o.comps === 1 ? " complication" : " complications"}: handle ${o.comps === 1 ? "it" : "them"} now (p. 256).` : "";
   roll.oppGain = gain;
   if (ok) return html`<div class="atkBox kBox"><p>Won the opposed task: ${o.name} set Difficulty ${String(o.set)}.${comp}</p></div>`;
@@ -182,7 +185,12 @@ function oppPhoneResult(c, a) {
     res = (ask && ask.push && ask.push.res) || old;
   if (!res) return;
   state.oppWins = state.oppWins.filter(x => x.callId !== id);
-  const gain = a.ok ? 0 : clamp(oppGain(parseInt(a.diff, 10) || 0, parseInt(a.tot, 10) || 0), 0, 9);
+  // a Threat Gesture (p. 352): a failure (a tie included) knocks them prone
+  if (res.gesture && c && !a.ok && !stanceOf(c).prone) {
+    c.stance = Object.assign({}, stanceOf(c), {prone: true});
+    addLog(c.name + " is knocked prone by " + res.name + "'s Threat Gesture.", c.sceneId);
+  }
+  const gain = a.ok ? 0 : clamp(oppGain(parseInt(a.diff, 10) || 0, parseInt(a.tot, 10) || 0, res.tie), 0, 9);
   if (gain)
     state.oppWins = state.oppWins
       .concat({id: uid(), callId: id, charId: c ? c.id : "", name: String(res.name), side: res.side === "crew" ? "crew" : "gm", gain})

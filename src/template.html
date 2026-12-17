@@ -279,6 +279,13 @@ body:not(.player) #dlgBody .grid6.form{grid-template-columns:repeat(6,minmax(0,1
 .stAct{border-top:1px solid var(--line);padding:6px 0}
 .stAct p{margin:4px 0}
 .stAct .cardBtns{margin:4px 0}
+/* Threat Gesture: one line per target, their name then their result or the ways to roll */
+.tgRow{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:8px 14px;padding:10px 0;border-top:1px solid var(--line,#334)}
+.tgBtns,.tgTyped{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tgTyped label{margin:0}
+#dlgBody .tgTyped input.eText{width:64px;height:44px}
+#dlgBody .tgSucc{font-size:30px;line-height:1;font-weight:600;margin-right:12px;color:var(--ink,#fff)}
+.tgRow>.chip{justify-self:start}
 /* a choice turned into tiles takes the whole line, its button under it (the tiles were squeezed to slivers beside it) */
 .stAct .cardBtns>.k-row,.stAct .cardBtns>.k-choice{flex:1 1 100%;min-width:0}
 /* talent reminders in the roll dialog (talentfx.js) */
@@ -1087,7 +1094,7 @@ body:not(.player) #sceneLow #noteScene2{overflow-x:auto;overflow-y:hidden;scroll
 <div id="sceneHead"><label class="sr" for="sceneName">Scene name</label><input id="sceneName" type="text" placeholder="Where are we?"><div id="sceneTabs" role="group" aria-label="Other scenes"></div><span class="grow"></span><button class="btn" id="sceneMenuBtn" aria-expanded="false" aria-controls="sceneMenu">Scene</button><button class="btn" id="newScene">End scene</button><span class="sub" id="sceneNote" aria-live="polite"></span>
 <div id="sceneMenu" hidden><div id="sceneActs" role="group" aria-label="Scenes"></div><button class="btn" id="addTrack">Add a track or challenge</button>
 <section class="sblock" aria-labelledby="dirsHead"><h3 class="fbar f-lilac" id="dirsHead">Directives</h3><div id="dirs"></div><form id="dirForm"><label class="sr" for="dirIn">New Directive</label><input id="dirIn" type="text" maxlength="120" placeholder="Add a Directive"><button class="btn">Add</button></form><p class="hint" id="dirHint">Directives are the mission's standing orders, like the Prime Directive. Players can use them like their own values to spend Determination. Players see them on their phones. Core p. 262.</p></section></div></div>
-<div class="srow" id="traitRow"><span class="rl">Traits</span><div id="traits"></div><form id="traitForm"><label class="sr" for="traitIn">New trait</label><input id="traitIn" type="text" placeholder="Add a trait"><button class="btn">Add</button></form></div>
+<div class="srow" id="traitRow"><span class="rl">Traits</span><div id="traits"></div><form id="traitForm"><label class="sr" for="traitIn">New trait</label><input id="traitIn" type="text" placeholder="Add a trait" list="traitSug"><datalist id="traitSug"></datalist><button class="btn">Add</button></form></div>
 <div class="srow" id="advRow" hidden></div>
 <section class="sblock" id="focus" aria-label="Acting"></section>
 <div id="sceneLow">

@@ -838,6 +838,22 @@ async def cloak1217(b):
         check("decloaked: seen, but what it did while cloaked and unfound stays hidden", "Korvat opens fire" in txt and "Korvat moves to flank" not in txt)
         check("no page errors (phone cloak1217)", not errs, errs[:2])
 
+async def gesture1217(b):
+    """2026-12-17 council M6: Threat Gesture (p. 352) asks a target's phone to roll against the creature's successes; a
+    tie or less knocks them prone when the result comes back."""
+    with Server(8870 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate(NPC, ["Romulan Uhlan", "cr"]); await gm.evaluate("charById('cr').special.push({name: 'Threat Gesture', text: ''}); charById('cr').hidden = false; save(); renderRoster()")
+        await gm.evaluate("gestureDlg(charById('cr'))"); await gm.wait_for_timeout(150)
+        await gm.fill("#tgS", "1"); await gm.click('[data-tg="set"]'); await gm.wait_for_timeout(100)
+        await gm.click('[data-tg="ask"][data-tgc="pc1"]'); await settle(1200)
+        check("the GM sees it's rolling on their phone", "Rolling on their phone" in await gm.inner_text("#dlgBody"))
+        body = await pl.inner_text("#dlgBody")
+        check("the phone's roll: Difficulty 2, against the creature", "Difficulty 2" in body and "Threat Gesture" in body, body[:200])
+        await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "20 20"); await pl.click("#rGo"); await settle(1500)
+        check("failed: knocked prone on the GM screen", await gm.evaluate("!!stanceOf(charById('pc1')).prone"))
+        check("no page errors (phone gesture1217)", not errs, errs[:2])
+
 async def gmlog1216(b):
     """2026-12-16 council review: a log line marked GM only never reaches the phones; the GM can hide any line, and show
     it again."""
@@ -918,7 +934,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217), ("cloak1217", cloak1217)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217), ("cloak1217", cloak1217), ("gesture1217", gesture1217)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

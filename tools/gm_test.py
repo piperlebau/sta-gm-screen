@@ -2447,6 +2447,43 @@ async def proto1217(b):
     check("Tachyon Detection Field: Reveal finds them all", await pg.evaluate("['b1', 'b2'].filter(id => charById(id).foundBy.includes('aj')).length") == 2)
     check("no page errors (proto1217)", not errs, errs[:2])
 
+async def gesture1217(b):
+    """2026-12-17 council M6: Threat Gesture (Core p. 352): one creature roll against every player character here; a tie
+    or less knocks them prone; once per encounter. And the opposed part's "a tie goes to them" (pp. 280, 295)."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC); await pg.evaluate(PC, {"id": "pc2", "name": "Rhys"}); await pg.evaluate(NPC, ["Romulan Uhlan", "cr"])
+    await pg.evaluate("charById('cr').special.push({name: 'Threat Gesture', text: ''}); save(); renderRoster()")
+    check("the creature's card offers Threat Gesture", await pg.locator('#roster .card[data-id="cr"] [data-c="gesture"]').count() == 1)
+    await pg.click('#roster .card[data-id="cr"] [data-c="gesture"]'); await pg.wait_for_timeout(150)
+    await pg.fill("#tgS", "1"); await pg.click('[data-tg="set"]'); await pg.wait_for_timeout(100)
+    check("its successes set the bar: 2 or more to stand firm", "needs 2 or more" in await pg.inner_text("#dlgBody"))
+    await pg.fill("#tgN_pc1", "1"); await pg.click('[data-tg="typed"][data-tgc="pc1"]'); await pg.wait_for_timeout(80)
+    await pg.fill("#tgN_pc2", "2"); await pg.click('[data-tg="typed"][data-tgc="pc2"]'); await pg.wait_for_timeout(80)
+    check("a tie knocks them prone; more stands firm", await pg.evaluate("[!!stanceOf(charById('pc1')).prone, !!stanceOf(charById('pc2')).prone]") == [True, False])
+    await pg.evaluate("closeDlg(); renderRoster()")
+    check("once per encounter: the button is gone", await pg.locator('#roster .card[data-id="cr"] [data-c="gesture"]').count() == 0)
+    # the opposed part: a tie goes to them adds 1 to the Difficulty, and the tie point is no success short
+    await pg.evaluate("openRoll(charById('pc2')); $('#rOpp').checked = true; $('#rOpp').dispatchEvent(new Event('input', {bubbles: true}))"); await pg.wait_for_timeout(100)
+    await pg.fill("#rOS", "2"); await pg.dispatch_event("#rOS", "input")
+    d0 = await pg.input_value("#rDiff")
+    await pg.check("#rOTie"); await pg.wait_for_timeout(80)
+    check("a tie goes to them: Difficulty 1 more", int(await pg.input_value("#rDiff")) == int(d0) + 1, [d0, await pg.input_value("#rDiff")])
+    check("and a tie gives them no Momentum", await pg.evaluate("[oppGain(3, 2, true), oppGain(3, 1, true), oppGain(3, 2)]") == [0, 1, 1])
+    check("no page errors (gesture1217)", not errs, errs[:2])
+
+async def env1217(b):
+    """2026-12-17 council M8: the environment's turn (Core p. 328): a scene that adds Threat every round."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC); await pg.evaluate("state.threat = 0; save(); pools()")
+    await pg.click("#tInfo"); await pg.wait_for_timeout(150)
+    await pg.select_option("#envT", "2"); await pg.wait_for_timeout(100)
+    check("set: this scene adds 2 a round", await pg.evaluate("cur().envT") == 2)
+    await pg.evaluate("closeDlg(); nextRoundGo()"); await pg.wait_for_timeout(100)
+    check("Next round adds it", await pg.evaluate("state.threat") == 2)
+    check("and says so at the round's start", "environment's turn" in await pg.inner_text("#initRow"))
+    check("the trait box suggests a lost communicator for each crew member here (p. 247)", "communicator lost" in await pg.evaluate("$('#traitSug').innerHTML"))
+    check("no page errors (env1217)", not errs, errs[:2])
+
 async def smallcraft1216(b):
     """2026-12-16 the owner's ruling on small craft power (Core pp. 185, 232, 233): Warp needs power rerouted to Engines,
     Regenerate Shields to Structure; the roll uses that up and the ship's die is rolled as usual; a Sublight craft
@@ -2657,7 +2694,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
