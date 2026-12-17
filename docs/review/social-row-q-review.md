@@ -18,6 +18,13 @@ Reviewed by fresh designer, GM and player seats on the first pass (Q1 to Q7). Th
 - One "Rules: Core pp." line per screen; finished steps fold to one line; matching Stress on both screens.
 - New screens: Q8 asking from the phone with typed real dice, Q9 waiting for the asker's phone with Take over.
 
+## Scrolling (she spotted it, 12-17)
+- Q1 hid two of the four tools below the fold with no sign that the list scrolled (the designer seat flagged it too;
+  my second pass missed it). Fixed in the mockup: tool rows are one line each, and agree/resist moved to the footer
+  buttons, so all four fit at 1280x670.
+- For the build: a longer list will still scroll. The panel keeps its visible LCARS scrollbar, and adds a "More below"
+  fade cue whenever the body overflows, since phones and Macs hide scrollbars until you scroll.
+
 ## Her decision
 - Secret lies: the phone always offers "Is someone lying?" in a social scene; no card ever carries a lie. When the GM
   has turned on +1 Threat per check (p. 282), the button says so before the tap.
