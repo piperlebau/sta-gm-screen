@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-17 Threat Gesture rechecked against the book (Claude Opus 5.5)
+- The owner asked whether the book really has no ruling. No rule for Threat Gesture itself (only p. 352, in every book),
+  but the general rules settle it: the reactive side rolls whatever attribute + department fits, the GM's call (pp. 89,
+  256, 280). The Presence + Command default is gone: the GM picks, and Roll here / Ask their phone wait for the pick.
+- Fixed: by p. 256 the creature is the active side, so a target who beats it wins Momentum, 1 per success the creature
+  fell short. It was missing (here, typed and on the phone).
 ## 2026-12-17 Council items M6, M8, M10 (Claude Opus 5.5)
 - Opposed rolls (M6): "A tie goes to them" in the opposed part (seeing through a lie, p. 280; a chase, p. 295): the
   roller needs 1 more than the resister scored; the tie point is no success short (rules.js oppSet, oppGain). Phone

@@ -846,6 +846,7 @@ async def gesture1217(b):
         await gm.evaluate(NPC, ["Romulan Uhlan", "cr"]); await gm.evaluate("charById('cr').special.push({name: 'Threat Gesture', text: ''}); charById('cr').hidden = false; save(); renderRoster()")
         await gm.evaluate("gestureDlg(charById('cr'))"); await gm.wait_for_timeout(150)
         await gm.fill("#tgS", "1"); await gm.click('[data-tg="set"]'); await gm.wait_for_timeout(100)
+        await gm.evaluate("$('#tgTA').value = 'control'; $('#tgTD').value = 'command'")
         await gm.click('[data-tg="ask"][data-tgc="pc1"]'); await settle(1200)
         check("the GM sees it's rolling on their phone", "Rolling on their phone" in await gm.inner_text("#dlgBody"))
         body = await pl.inner_text("#dlgBody")

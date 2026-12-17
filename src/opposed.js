@@ -185,10 +185,15 @@ function oppPhoneResult(c, a) {
     res = (ask && ask.push && ask.push.res) || old;
   if (!res) return;
   state.oppWins = state.oppWins.filter(x => x.callId !== id);
-  // a Threat Gesture (p. 352): a failure (a tie included) knocks them prone
+  // a Threat Gesture (p. 352): a failure (a tie included) knocks them prone; beating it is the reactive side winning, 1
+  // Momentum per success the creature fell short (p. 256). set is the creature's successes + 1
   if (res.gesture && c && !a.ok && !stanceOf(c).prone) {
     c.stance = Object.assign({}, stanceOf(c), {prone: true});
     addLog(c.name + " is knocked prone by " + res.name + "'s Threat Gesture.", c.sceneId);
+  }
+  if (res.gesture && c && a.ok) {
+    const put = gestureGain((parseInt(a.tot, 10) || 0) - ((+res.set || 1) - 1));
+    addLog(c.name + " stands firm against " + res.name + "'s Threat Gesture" + (put ? ": +" + put + " Momentum (p. 256)." : "."), c.sceneId);
   }
   const gain = a.ok ? 0 : clamp(oppGain(parseInt(a.diff, 10) || 0, parseInt(a.tot, 10) || 0, res.tie), 0, 9);
   if (gain)

@@ -95,13 +95,15 @@ onDlg("fr", b => {
 });
 
 // ---- Threat Gesture (Core p. 352; council M6): once per encounter, the creature makes one opposed task of Presence +
-// Command or Security against everyone it threatens. Each character who ties or fails is knocked prone, so a tie goes to
-// the creature (opposed.js "a tie goes to them"). The creature rolls first; each target then rolls here, on their phone,
-// or types their successes (Real dice). What the targets roll the book doesn't say: the GM picks, Presence + Command by
-// default (a ruling, 12-17). Kept in dlg.tg: {id, dept, succ, done: {charId: "prone" | "firm" | "asked"}}.
+// Command or Security against everyone it threatens. The creature is the active side (p. 256), so a tie is its success:
+// each character who ties or fails is knocked prone. A character who beats it is the reactive side winning: their side
+// gains 1 Momentum per success the creature fell short (p. 256). One creature roll serves every target (the order of the
+// rolls doesn't change the result). What the targets roll: whatever attribute + department fits, the GM's call (pp. 89,
+// 256, 280); no pair is preset. Each rolls here, on their phone, or types their successes (Real dice).
+// Kept in dlg.tg: {id, dept, succ, ta, td, done: {charId: "prone" | "firm" | "asked"}}.
 const tgTargets = c => state.chars.filter(x => x.sceneId === c.sceneId && isCrew(x) && !isShip(x) && !x.defeated);
 function gestureDlg(c) {
-  dlg.tg = {id: c.id, dept: "command", succ: null, done: {}};
+  dlg.tg = {id: c.id, dept: "command", succ: null, ta: "", td: "", done: {}};
   openDlg(c.name + ": Threat Gesture", "", null, null, null);
   $("#dlgCancel").textContent = "Close";
   gestureDraw();
@@ -112,8 +114,8 @@ function gestureDraw() {
   if (!c) return;
   const pr = (c.attributes || {}).presence || 0,
     tn = pr + ((c.departments || {})[g.dept] || 0),
-    ta = $("#tgTA") ? $("#tgTA").value : "presence",
-    td = $("#tgTD") ? $("#tgTD").value : "command",
+    ta = g.ta,
+    td = g.td,
     rows = tgTargets(c);
   $("#dlgBody").innerHTML = html`<p>It rears up, roars or flares its spines: one roll against everyone it threatens. Each character who ties or fails is knocked prone.</p>
     <div class="eRows">${eRow(
@@ -130,11 +132,11 @@ function gestureDraw() {
         ? ""
         : html`<div class="eRows">${eRow(
             "Their attribute",
-            html`<select id="tgTA" aria-label="Their attribute">${ATTR.map(a => html`<option value="${a}"${a === ta ? " selected" : ""}>${cap(a)}</option>`)}</select>`
+            html`<select id="tgTA" aria-label="Their attribute"><option value="" disabled${ta ? "" : " selected"} hidden>Pick one</option>${ATTR.map(a => html`<option value="${a}"${a === ta ? " selected" : ""}>${cap(a)}</option>`)}</select>`
           )}${eRow(
             "Their department",
-            html`<select id="tgTD" aria-label="Their department">${DEPT.map(d => html`<option value="${d}"${d === td ? " selected" : ""}>${cap(d)}</option>`)}</select>`
-          )}</div><p class="eWhy">The book doesn't say what the targets roll; pick what fits the scene.</p>
+            html`<select id="tgTD" aria-label="Their department"><option value="" disabled${td ? "" : " selected"} hidden>Pick one</option>${DEPT.map(d => html`<option value="${d}"${d === td ? " selected" : ""}>${cap(d)}</option>`)}</select>`
+          )}</div><p class="eWhy">Whatever fits how they face it, your call (pp. 89, 256): steady nerves, a soldier's training, knowing the animal. Typed successes don't need it.</p><p class="sub" id="tgMsg" aria-live="polite"></p>
           ${
             rows.length
               ? rows.map(x => {
@@ -156,18 +158,30 @@ function gestureDraw() {
     }<p class="cite">Rules: Core pp. 256 and 352.</p>`;
   if (typeof tileSelects === "function") tileSelects($("#dlgBody"));
 }
-// a target's result: successes at or under the creature's = knocked prone (p. 352)
+// a target's result: successes at or under the creature's = knocked prone (p. 352); more = they stand firm, and their side
+// gains 1 Momentum per success the creature fell short (p. 256)
 function gestureLand(x, n, how) {
   const g = dlg.tg,
     c = g && charById(g.id);
   if (!c || !x || g.succ == null) return;
-  const prone = n <= g.succ;
+  const prone = n <= g.succ,
+    gain = prone ? 0 : gestureGain(n - g.succ);
   g.done[x.id] = prone ? "prone" : "firm";
   if (prone) x.stance = Object.assign({}, stanceOf(x), {prone: true});
-  addLog(x.name + " " + how + " " + n + (n === 1 ? " success" : " successes") + " against " + c.name + "'s Threat Gesture: " + (prone ? "knocked prone." : "stands firm."), x.sceneId);
+  addLog(
+    x.name + " " + how + " " + n + (n === 1 ? " success" : " successes") + " against " + c.name + "'s Threat Gesture: " + (prone ? "knocked prone." : "stands firm" + (gain ? ", +" + gain + " Momentum (p. 256)." : ".")),
+    x.sceneId
+  );
   save();
+  pools();
   renderRoster();
   gestureDraw();
+}
+// the players' side's Momentum for beating the creature, up to a full pool (6)
+function gestureGain(n) {
+  const put = clamp(n, 0, 6 - state.momentum);
+  state.momentum += put;
+  return put;
 }
 onDlg("tg", async b => {
   const g = dlg.tg,
@@ -176,6 +190,8 @@ onDlg("tg", async b => {
   const k = b.dataset.tg,
     x = b.dataset.tgc ? charById(b.dataset.tgc) : null;
   if ($("#tgDept")) g.dept = $("#tgDept").value;
+  if ($("#tgTA")) g.ta = $("#tgTA").value || "";
+  if ($("#tgTD")) g.td = $("#tgTD").value || "";
   if (k === "roll" || k === "set") {
     const tn = ((c.attributes || {}).presence || 0) + ((c.departments || {})[g.dept] || 0),
       d = k === "roll" ? [d20(), d20()] : [];
@@ -187,9 +203,14 @@ onDlg("tg", async b => {
     return gestureDraw();
   }
   if (!x || g.succ == null) return;
-  const ta = $("#tgTA").value,
-    td = $("#tgTD").value;
+  const ta = g.ta,
+    td = g.td;
   if (k === "typed") return gestureLand(x, clamp(+$("#tgN_" + x.id).value || 0, 0, 9), "scored");
+  if (!ta || !td) {
+    $("#tgMsg").textContent = "Pick their attribute and department first: whatever fits how they face it.";
+    $("#tgMsg").className = "alert";
+    return;
+  }
   if (k === "here") {
     const tn = ((x.attributes || {})[ta] || 0) + ((x.departments || {})[td] || 0),
       d = [d20(), d20()],
