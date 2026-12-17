@@ -377,6 +377,8 @@ body:not(.player) #scene .logItem{white-space:normal;overflow:visible;padding:4p
 .srow:has(#tracks) .rl{padding-top:12px}
 .grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 14px;margin:0 0 10px}
 .grid6.form label{margin:6px 0 2px!important;font-size:13px}
+/* the GM screen has room for all six on one line (Piper, 12-16); the phone keeps three */
+body:not(.player) #dlgBody .grid6.form{grid-template-columns:repeat(6,minmax(0,1fr))}
 .sb{font-size:15px!important;margin:0 0 6px!important}
 .addRow{display:flex;gap:10px;align-items:center;margin-top:8px}.addRow input{width:72px;height:44px;border-radius:8px;border:2px solid var(--line);background:var(--panel);padding:0 10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
