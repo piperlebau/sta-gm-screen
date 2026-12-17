@@ -329,7 +329,7 @@ function rollExtra(who, side) {
     d0 = used ? null : rollDirector(),
     dShort = !!d0 && directCost(d0) > pool,
     dir = dShort ? null : d0,
-    sShort = !used && !dir && EXTRA_MAJOR.cost > pool,
+    sShort = false, // an extra major action may add Threat when Momentum runs short (p. 288; the owner, 12-17)
     second = !used && !dir && !sShort && !!($("#rXMaj") && $("#rXMaj").checked);
   return {used, dir, second, dShort, sShort, cost: second ? EXTRA_MAJOR.cost : dir ? directCost(dir) : 0};
 }
@@ -358,9 +358,10 @@ function rollSetup() {
     // count: a ship action is helped by the ship and up to one character (p. 178)
     xa = extraAssists(!!($("#rShip") && $("#rShip").value), num("rAT", 0), num("rAT2", 0)),
     cost = db.cost + tm.cost + xa + xm.cost,
-    // Direct and a second major action come out of Momentum first and never become Threat (rollExtra); the rest only
-    // when "Pay with Momentum first" is ticked
-    useM = side === "crew" ? Math.min(state.momentum, xm.cost + ($("#rUseM").checked ? cost - xm.cost : 0)) : 0,
+    // Direct comes out of Momentum and never becomes Threat (p. 289); the rest, a second major action included (p. 288),
+    // from Momentum first only when "Pay with Momentum first" is ticked
+    dirC = xm.dir ? xm.cost : 0,
+    useM = side === "crew" ? Math.min(state.momentum, dirC + ($("#rUseM").checked ? cost - dirC : 0)) : 0,
     dept0 = clamp(num("rDeptV", 0), 0, 5),
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : dept0, // Collaboration: the ally's department rating
     ad = clamp(num("rAD", 0), 0, 5),
@@ -584,7 +585,7 @@ function rollInput(ev) {
       : s.xm.dShort
         ? "Direct costs " + directCost(rollDirector()) + " Momentum and the group has " + state.momentum + ". It can't be paid with Threat."
         : s.xm.second
-          ? "2 Momentum, and +1 Difficulty."
+          ? "2 Momentum (or Threat), and +1 Difficulty."
           : s.xm.sShort && c && !isShip(c)
             ? "A second major action costs 2 Momentum and the group has " + state.momentum + ". It can't be paid with Threat."
             : "";

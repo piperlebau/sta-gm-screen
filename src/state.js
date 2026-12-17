@@ -69,6 +69,7 @@ function normalize(s) {
       c.cloaked = !!c.cloaked; // Cloaking Device (Core p. 220)
       c.foundBy = list(c.foundBy);
       c.cloakSeen = !!c.cloakSeen;
+      c.foundAnyD = clamp(+c.foundAnyD || 0, 0, 2);
       c.cloakT = +c.cloakT || 0;
       c.cloakGaps = list(c.cloakGaps).filter(g => Array.isArray(g) && g.length === 2); // the ships whose Reveal found it (p. 304); "*" when the GM says anyone has found a way
       c.core = ["stable", "ejected", "gone"].includes(c.core) ? c.core : "";

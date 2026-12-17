@@ -849,7 +849,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     {id: "x", ms: "a", cbv: "Other", rewrote: [{from: "Old", to: "New"}], called: false}
   ];
   eq("arc length: back to a milestone (b) gives 3; to the first use gives 2; a different value stops the chain", [R.arcLength(log, "b", "Duty"), R.arcLength(log, "a", "Duty"), R.arcLength(log, "x", "Duty")], [3, 2, 2]);
-  eq("arc length: an entry that completed an arc starts the next chain", [R.arcLength(log, "c", "Duty"), R.arcLength(log, "d", "Duty")], [2, 3]);
+  eq("arc length: a finished arc's adventures don't count again, the completing one included", [R.arcLength(log, "c", "Duty"), R.arcLength(log, "d", "Duty")], [1, 2]);
   const lc = {plog: log.map(e => Object.assign({}, e, {called: e.id === "b"}))};
   eq("call back: entries where the value was used, or written as a rewrite, and not used up", [R.callBackable(lc, "Duty").map(e => e.id), R.callBackable(lc, "New").map(e => e.id), R.callBackable(lc, "Old").length], [["a"], ["x"], 0]);
   const pc = () => ({attributes: {control: 11, daring: 7, fitness: 9, insight: 10, presence: 9, reason: 10}, departments: {command: 4, conn: 1, engineering: 2, security: 3, medicine: 2, science: 4}, focuses: ["Astrophysics"], special: [{name: "Bold"}], values: ["Duty"]});
@@ -1027,7 +1027,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("again: Cautious sees both Bolds", R.talChoicesTaken(ch, tch, "Cautious (X)"), ["command", "science"]);
   eq("again: Augmented Ability only its own copies", R.talChoicesTaken(ch.concat("Augmented Ability #2"), tch, "Augmented Ability #2"), ["control"]);
   eq("again: the sheet names it with its choice", R.talentWithChoice(R.talBase("Bold (X) #2"), "science"), "Bold (Science)");
-  eq("Former Initiate and Joined rule each other out", [R.TAL_EXCLUDES["Former Initiate"], R.TAL_EXCLUDES.Joined], ["Joined", "Former Initiate"]);
+  eq("Former Initiate can't be taken with Joined; Joined can be taken after Former Initiate (p. 154)", [R.TAL_EXCLUDES["Former Initiate"], R.TAL_EXCLUDES.Joined], ["Joined", undefined]);
 }
 // ---- batch 4: the Expert's extra value in Creation in Play (Core p. 138)
 {
@@ -1107,7 +1107,10 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   check("found by Reveal: that ship can, at +2; another can't", R.canTarget(ent, bop) && R.cloakMod(ent, bop) === 2 && !R.canTarget({id: "x", special: []}, bop));
   check("Reveal and Anti-Cloak Sensors: +1, never both", R.cloakMod(Object.assign({}, jem, {id: "e"}), bop) === 1);
   bop.foundBy = ["*"];
-  check("the GM's other way: anyone can target it, with no number the book doesn't give", R.canTarget({id: "x", special: []}, bop) && R.cloakMod({id: "x", special: []}, bop) === 0);
+  check("the GM's other way: anyone can target it, at what the GM picked", R.canTarget({id: "x", special: []}, bop) && R.cloakMod({id: "x", special: []}, bop) === 0);
+  bop.foundAnyD = 2; bop.foundBy = ["*", "e"];
+  check("the GM's +2 and Anti-Cloak Sensors: the best way, +1", R.cloakMod(Object.assign({}, jem, {id: "e"}), bop) === 1 && R.cloakMod({id: "x", special: []}, bop) === 2);
+  bop.foundAnyD = 0; bop.foundBy = ["*"];
   R.cloakOff(bop);
   check("decloaked: shields still down until Prepare (answer 8)", !bop.cloaked && bop.shieldsDown && bop.shields === 0 && !bop.foundBy.length && R.cloakMod(ent, bop) === 0);
   R.shieldsToggle(bop);

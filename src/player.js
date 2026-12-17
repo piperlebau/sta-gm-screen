@@ -627,7 +627,7 @@ function openRoll(call, atk) {
       ${chk("rPO", "Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0))}${
         call && call.opp
           ? ""
-          : chk("rXMaj", "A second major action this turn: 2 Momentum, +1 Difficulty", false, extraMajorUsed(c, pRound()) || (pub.momentum || 0) < EXTRA_MAJOR.cost)
+          : chk("rXMaj", "A second major action this turn: 2 Momentum (or Threat), +1 Difficulty", false, extraMajorUsed(c, pRound()))
       }</details>
       <label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option>
       <option value="manual">I will type in what I rolled</option></select></div><div id="rResult" aria-live="polite"></div><div class="rBar"><div id="rManual" class="rRaw" hidden>
@@ -666,7 +666,7 @@ function setup() {
     useM0 = $("#rUseM").checked ? Math.min(pub.momentum, db0.cost) : 0,
     po = $("#rPO").checked && !$("#rPO").disabled,
     // a second major action is paid with Momentum only, never Threat (Core p. 289; the owner's answer 3 of 2026-12-10)
-    xmaj = !!($("#rXMaj") && $("#rXMaj").checked && !$("#rXMaj").disabled) && (pub.momentum || 0) >= EXTRA_MAJOR.cost,
+    xmaj = !!($("#rXMaj") && $("#rXMaj").checked && !$("#rXMaj").disabled), // Threat may pay for it (p. 288; the owner, 12-17)
     melee = !!(roll.atk && /melee/i.test((roll.atk.weapon || {}).type || "")),
     // Fatigued +1 (Core p. 278); within Reach of an enemy +1 unless it's a melee attack (p. 286); a second major action +1 (p. 289)
     base =
@@ -701,8 +701,7 @@ function setup() {
     tm = talentMods(rows, roll.tal, base),
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
     cost = db.cost + tm.cost + (xmaj ? EXTRA_MAJOR.cost : 0),
-    xmc = xmaj ? EXTRA_MAJOR.cost : 0,
-    useM = Math.min(pub.momentum, xmc + ($("#rUseM").checked ? cost - xmc : 0)),
+    useM = Math.min(pub.momentum, $("#rUseM").checked ? cost : 0),
     rep = pRepOn() ? repOf(c) : null, // Reputation in place of the department (Core p. 169)
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : rep != null ? rep : (c.departments || {})[$("#rDept").value] || 0; // Collaboration: the ally's rating
   // Aim before this attack (p. 288): a re-roll like a talent's, one die (two with Accurate, none with Inaccurate)

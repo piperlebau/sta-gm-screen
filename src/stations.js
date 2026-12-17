@@ -53,9 +53,9 @@ const STATION_ACTS = [
   {k: "cloak", st: "Tactical", n: "Cloak", roll: ["control", "engineering"], assist: ["engines", "security"], diff: c => cloakDiff(c), reserve: true, show: c => hasCloak(c) && !c.cloaked, done: "the ship cloaks.",
     s: "A major action. Cloaked, it can't attack and can't be attacked unless found; its shields are down. Uses Reserve Power (an NPC ship needs none)."},
   {k: "decloak", st: "Tactical", n: "Decloak", minor: true, show: c => !!c.cloaked,
-    s: "A minor action. The shields stay down until someone takes Prepare to raise them; a second minor action this turn costs 1 Momentum (Threat for the GM)."},
+    s: "A minor action. The shields stay down until someone takes Prepare to raise them; a second minor action this turn costs 1 Momentum or adds 1 Threat (an NPC spends Threat)."},
   {k: "found", st: "Tactical", n: "Found some other way", go: c => (list(c.foundBy).includes("*") ? "Hidden again" : "They can target it"), show: c => !!c.cloaked,
-    s: "The GM's call (p. 220 allows any way of detecting it): every ship may target it. The book gives no Difficulty for this; add any yourself."},
+    s: "The GM's call (p. 220 allows any way of detecting it): every ship may target it. The book gives no Difficulty for this, so pick one: +2 like Reveal, +1 like Anti-Cloak Sensors, or none."},
   {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it. Not at 0 shields."},
   {k: "dfire", st: "Tactical", n: "Defensive Fire", cond: "dfire", not: "evasive",
     s: "No roll now: until its next turn, attacks on this ship are opposed by Daring + Security, assisted by Weapons + Security. Winning lets it spend 2 Momentum to hit back. Not with Evasive Action."},
@@ -187,7 +187,11 @@ function stationsDlg(c) {
             need = (a.target && !foes.length) || (a.noStruct && sepBlocked(c));
           return html`<div class="stAct"><p><b>${rare ? a.st + ": " + a.n : a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}${scPowerNote(c, a)}</p><div class="cardBtns">${
             a.go
-              ? html`<button type="button" class="btn" data-sta="${a.k}"${need ? " disabled" : ""}>${typeof a.go === "function" ? a.go(c) : a.go}</button>${
+              ? html`${
+                  a.k === "found" && !list(c.foundBy).includes("*")
+                    ? html`<label class="sr" for="stFoundD">Difficulty added</label><select id="stFoundD"><option value="2">+2, like Reveal</option><option value="1">+1, like Anti-Cloak Sensors</option><option value="0">No change</option></select>`
+                    : ""
+                }<button type="button" class="btn" data-sta="${a.k}"${need ? " disabled" : ""}>${typeof a.go === "function" ? a.go(c) : a.go}</button>${
                   a.k === "abandon" && c.abandon ? html`<p class="sub">Ordered in round ${String(c.abandon.round)}: half the crew off by its end, everyone by the end of round ${String(c.abandon.round + 1)}.</p>` : ""
                 }`
               : a.roll
@@ -257,9 +261,13 @@ onDlg("sta", b => {
     if (a.k === "found" || a.k === "moved") {
       // the GM's "they found some other way" (p. 220), or the ship moved and the ships that revealed it lose it (p. 304)
       if (a.k === "moved") c.foundBy = list(c.foundBy).filter(x => x === "*");
-      else c.foundBy = list(c.foundBy).includes("*") ? list(c.foundBy).filter(x => x !== "*") : list(c.foundBy).concat("*");
+      else {
+        const on = !list(c.foundBy).includes("*");
+        c.foundBy = on ? list(c.foundBy).concat("*") : list(c.foundBy).filter(x => x !== "*");
+        c.foundAnyD = on ? clamp(+(($("#stFoundD") || {}).value || 0), 0, 2) : 0; // the GM's pick (the owner, 12-17)
+      }
       addLog(
-        a.k === "moved" ? c.name + " moved: the ships that found it lose it." : list(c.foundBy).includes("*") ? c.name + " is cloaked, but it has been found: any ship may target it." : c.name + " is hidden again.",
+        a.k === "moved" ? c.name + " moved: the ships that found it lose it." : list(c.foundBy).includes("*") ? c.name + " is cloaked, but it has been found: any ship may target it" + (c.foundAnyD ? ", +" + c.foundAnyD + " Difficulty." : ".") : c.name + " is hidden again.",
         c.sceneId,
         "",
         {gm: true} // the GM's bookkeeping: who has found a cloaked ship isn't the players' to see

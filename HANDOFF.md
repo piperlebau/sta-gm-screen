@@ -200,10 +200,11 @@ Each line: the rule, the page, the ruling. "Hers" means she decided it.
 - **Cloak, the rest** (pp. 208, 220, 304, 367; her answers 7 and 9 of 12-10): NPC ships cloak without Reserve Power; the
   T'Liss's early cloak is Difficulty 3 and can't go to warp. A cloaked ship can't attack (ram included). Only a ship that
   found it with Reveal (+2, until it moves) or has Anti-Cloak Sensors (+1, never both) may target it. The GM's "They can
-  target it" covers the book's other ways, with no Difficulty added, since the book gives none (ruling, not raised).
+  target it" covers the book's other ways; the book gives no number, so the GM picks +2, +1 or none when pressing it
+  (hers 12-17). The lowest that applies counts, never added together. Players' phones: see CHANGELOG 12-17.
 - **Her 12-10 answers** (CHANGELOG 2026-12-10, "fresh check"; all built unless said):
-  - Extra minor action (p. 288) and Direct or an extra major action (pp. 260, 289, 293): not Immediate, so never paid with
-    Threat by players (answers 2, 3).
+  - Extra minor and extra major actions: REPLACED 12-17 (hers): players may add Threat for them, as p. 288 opens with
+    extra actions coming from Momentum or Threat. Direct (p. 289) is no extra action: still Momentum only (answer 3).
   - A lie (p. 280): the target needs more successes than the liar to see through it (answer 4).
   - Bridge stations (p. 194): 7 positions, merged per ship; a merged station keeps a second seat if any part qualifies;
     Override a taken station at +1 (p. 300) (answer 5). Not built yet (the big build).
@@ -224,15 +225,18 @@ Each line: the rule, the page, the ruling. "Hers" means she decided it.
 - **Reprimands** (pp. 174 and 175, agreed): each die in the complication range adds one.
 - **Untapped Potential** (pp. 127, 132, hers): only the ceiling drops (attributes 11, departments 4).
 - **"Until your next turn" station effects** (pp. 302 to 305): they end when the taker's next turn starts or, if they
-  take no station action, ends. With no taker named on a players' ship, they end at the round's end.
+  take no station action, ends. With no taker named on a players' ship, they end at the round's end. An NPC ship's
+  effect lasts until its first turn of the next round, since each of its turns is a different crew member's (p. 296;
+  hers 12-17).
 - **Ramming** (p. 302): it does not need Reserve Power.
 - **Strafing Run** (p. 159): the free Keep the Initiative comes only right after the helm's own Attack Pattern turn.
-- **Efficient Evasion** (p. 158): "in a row" means consecutive rounds. The app counts the ship, not the pilot.
+- **Efficient Evasion** (p. 158): "in a row" means consecutive rounds, the pilot's own (fixed 12-17; it counted the ship).
 - **Brak'lul**: a note beside Defeated and Dying, not a roller row.
 - **Focuses at creation** (pp. 132, 143): six, plus any that a species ability, talent or role grants.
-- **Supporting characters**: the species ability is not one of the four talents; milestones train up to 12 and 5.
-- **Character arcs** (p. 169, hers): an arc counts when the chain is long enough. The entry that completes an arc
-  starts the next chain (ruling).
+- **Supporting characters**: the species ability is not one of the four talents; milestones train up to 11 and 4, a
+  main character's milestone limits (p. 167; hers 12-17, replacing 12 and 5).
+- **Character arcs** (p. 169, hers): an arc counts when the chain is long enough. None of a finished arc's adventures
+  count again: the next arc starts fresh (hers 12-17, replacing "the completing entry starts the next chain").
 - **Saurian claws** (Species Sourcebook p. 102): an unarmed strike can be Stun or Deadly.
 - **Reputation for a department** (p. 169, hers): it replaces the department for the whole task.
 - **Guard** (p. 289): it ends when the guarded character starts or finishes a turn in a later round.
@@ -242,15 +246,19 @@ Each line: the rule, the page, the ruling. "Hers" means she decided it.
 - **Prepare at Tactical** (p. 305): settled by her alert decision (a) (Game Toolkit p. 29): Red alert by default, so
   shields raised and weapons armed until someone takes Prepare.
 - **Shield marks** (pp. 185, 308, 309): drawn at "below half" and "below a quarter".
-- **Former Initiate and Joined** (p. 154): the builder blocks either after the other.
+- **Former Initiate and Joined** (p. 154, hers 12-17): only as the book says: no Former Initiate with Joined; a former
+  Initiate may later be Joined.
 - **Mixed heritage** (p. 99): the second species is kept as `heritage`. Only the builder uses it.
 - **Personal forcefield** (p. 245, hers): used instead of avoiding, a Deadly Injury becomes Stun and the field burns
   out. Deadly hits only.
 - **Menacing** (p. 352, hers): a hidden NPC adds its Threat when it is revealed in the active scene.
 - **Allies** (p. 347, hers): allies take their turns on the players' side.
-- **Resisting a request** (pp. 280 to 282): the lie is +1 severity. A Notable NPC's resist uses its one avoid a scene.
-- **Saucer rejoin** (p. 196, not raised with her): damage that either section took stays.
-- **Natural Protection X** (p. 352, not raised with her): Protection becomes at least X.
+- **Resisting a request** (pp. 279 to 282, hers 12-17): a lie that worked or evidence accepted counts as an extra success
+  for the asker: +1 to the Difficulty to resist (p. 279, the p. 282 example) and +1 Stress if they resist after losing.
+  A Notable NPC's resist uses its one avoid a scene.
+- **Saucer rejoin** (p. 196, hers 12-17): the breaches and lost shields of both sections add up.
+- **Natural Protection X** (p. 352): the book settles it: the creature has X Protection, a value, not a bonus. With armour
+  too, the higher counts.
 - **Opposed tasks** (pp. 256 to 258): factors for the resister add 1 each. A tie is a success for the active side.
 - **Advanced Sensor Suites** (p. 219, hers): a patched Sensors breach does not stop the second die.
 - **Direct** (p. 289): GM roller only. It uses the leader's turn.

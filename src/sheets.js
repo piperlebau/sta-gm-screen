@@ -98,7 +98,7 @@ function resistDlg(c) {
     c.name + " resists",
     html`<div class="two"><span>${field("rsS", "The asker's successes", 2, 0, 9)}</span><span>${field("rsM", "Momentum the asker spends on it", 0, 0, 12)}</span></div>
       <div class="two"><span>${field("rsL", "Lies that worked", 0, 0, 9)}</span><span>${field("rsE", "Evidence they accepted", 0, 0, 9)}</span></div>
-      <p class="out" id="rsOut"></p><div class="trkBtns" id="rsBtns"></div><p class="hint">Each lie also widens the liar's complication range by 1: set it in their roll.</p><p class="cite">Rules: Core pp. 278 and 280 to 282.</p>`,
+      <p class="out" id="rsOut"></p><div class="trkBtns" id="rsBtns"></div><p class="hint">Each lie and each piece of evidence also made the roll 1 harder to resist (set it under "In their favour" in the opposed roll). Each lie widens the liar's complication range by 1: set it in their roll.</p><p class="cite">Rules: Core pp. 278 and 280 to 282.</p>`,
     null,
     null,
     resistInput

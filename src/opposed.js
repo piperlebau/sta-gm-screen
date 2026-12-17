@@ -15,7 +15,7 @@ function oppHtml() {
     <label class="chk"><input id="rOF" type="checkbox"> A focus of theirs applies</label><p class="sub" id="rOFL" hidden></p>
     <div class="two"><span>${numStep("rOB", "Extra dice they buy", 0, 0, 3)}</span><span>${numStep("rOC", "Their complication range", 1, 1, 5)}</span></div>
     <label class="chk" id="rOUMW"><input id="rOUM" type="checkbox" checked> They pay with Momentum first, then add Threat</label>
-    <div class="two"><span>${numStep("rOM", "Things against them: each 1 less", 0, 0, 5)}</span><span>${numStep("rOP", "In their favour: each 1 more", 0, 0, 5)}</span></div>
+    <div class="two"><span>${numStep("rOM", "Things against them: each 1 less", 0, 0, 5)}</span><span>${numStep("rOP", "In their favour: each 1 more (a lie that worked, evidence accepted)", 0, 0, 5)}</span></div>
     <div class="trkBtns"><button type="button" class="btn" data-op="roll">Roll for them</button></div>
     ${field("rOS", "Their successes (type them in if you rolled real dice)", 0, 0, 9)}<p class="sub" id="rOR" aria-live="polite"></p>
     <p class="cite">Rules: Core pp. 256 to 258.</p></div></div>`;

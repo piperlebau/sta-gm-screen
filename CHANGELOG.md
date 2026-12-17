@@ -3,6 +3,21 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-17 Her answers to the rulings audit (Claude Opus 5.5)
+- Extra minor and extra major actions: players may add Threat for them (p. 288 opens with extra actions coming from
+  Momentum or Threat), replacing her answers 2 and 3 of 12-10. Direct stays Momentum only (p. 289). Roller, phone,
+  rules text (conflict.json, starships.json).
+- Cloak found "some other way": the GM picks +2, +1 or no change when pressing "They can target it"; the lowest way
+  that applies counts (rules.js cloakMod).
+- Supporting characters trained by milestones: up to 11 and 4 (p. 167), was 12 and 5.
+- Character arcs: none of a finished arc's adventures count again; the next arc starts fresh (rules.js arcLength).
+- Former Initiate and Joined: only as p. 154 says (Joined may be taken after Former Initiate).
+- Lies and evidence (pp. 279 to 282): each counts as an extra success for the asker, +1 Difficulty to resist (the
+  opposed part's "In their favour") and +1 Stress if they resist after losing. Help text and the rules entry say so.
+- Kept as they were, now hers: NPC ship "until your next turn" effects (next round), saucer rejoin (add both).
+  Natural Protection X: rechecked, the book settles it (p. 352: "has X"), the app matches.
+- HANDOFF section 10 and docs/review/rulings-audit.md (Status) updated. Tests: rules_test (cloak, arcs, Former
+  Initiate), gm_test fixes1210 (extra major with Threat).
 ## 2026-12-17 Cloaked ships the players had already seen (Claude Opus 5.5)
 - The owner: a ship the players had seen before it cloaked keeps what they saw (earlier log lines and the cloak's own
   line); anything logged after it cloaked doesn't reach the phones. A ship they never saw (veiled, or in a scene

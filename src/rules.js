@@ -149,8 +149,9 @@ function talChoicesTaken(chosen, tch, n) {
     .map(x => (tch || {})[talChoiceKey(x)])
     .filter(Boolean);
 }
-// talents that rule each other out (p. 154): Former Initiate can't be taken with Joined. Ruling: nor Joined after it.
-const TAL_EXCLUDES = {"Former Initiate": "Joined", Joined: "Former Initiate"};
+// talents a character can't take while they have another (p. 154): Former Initiate not with Joined. Only that way: a
+// former Initiate may later be Joined (as the book says; the owner, 12-17, replacing the both-ways ruling)
+const TAL_EXCLUDES = {"Former Initiate": "Joined"};
 // "Bold (X)" + "command" gives "Bold (Command)"; "Augmented Ability" + "control" gives "Augmented Ability (Control)"
 function talentWithChoice(name, v) {
   if (!v || !TALENT_CHOICE[talChoiceKey(name)]) return name;
@@ -225,9 +226,17 @@ const cloakDiff = c => (cloakProto(c) ? 3 : 2);
 // can attacker A target T? Anti-Cloak Sensors (p. 367) always can; Reveal (p. 304) lets the ship that found it, until it
 // moves; "*" is the GM's "they found some other way" (the book allows any way, p. 220)
 const canTarget = (A, T) => !T || !T.cloaked || hasTalent(A, "Anti-Cloak Sensors") || list(T.foundBy).includes(A && A.id) || list(T.foundBy).includes("*");
-// what attacking a cloaked ship adds: +1 with Anti-Cloak Sensors, +2 after a Reveal, never both. Some other way: the
-// book gives no number, so none (the GM adds any)
-const cloakMod = (A, T) => (!T || !T.cloaked ? 0 : hasTalent(A, "Anti-Cloak Sensors") ? 1 : list(T.foundBy).includes(A && A.id) ? 2 : 0);
+// what attacking a cloaked ship adds: +1 with Anti-Cloak Sensors, +2 after a Reveal, and for the GM's "some other way"
+// (the book gives no number) what the GM picked, 0 to 2 (the owner, 12-17). Never added together: the attacker uses the
+// best way it has, so the lowest applies
+function cloakMod(A, T) {
+  if (!T || !T.cloaked) return 0;
+  const ways = [];
+  if (hasTalent(A, "Anti-Cloak Sensors")) ways.push(1);
+  if (list(T.foundBy).includes(A && A.id)) ways.push(2);
+  if (list(T.foundBy).includes("*")) ways.push(clamp(+T.foundAnyD || 0, 0, 2));
+  return ways.length ? Math.min(...ways) : 0;
+}
 function cloakOn(c) {
   c.cloaked = true;
   c.foundBy = [];
@@ -240,6 +249,7 @@ function cloakOn(c) {
   if (!c.shieldsDown) shieldsToggle(c); // down, keeping what they were for when they're raised again
 }
 function cloakOff(c) {
+  c.foundAnyD = 0;
   // the time it spent cloaked and unfound by the players' ships stays hidden from their phones after it decloaks (server.js)
   const crewFound = list(c.foundBy).some(id => id === "*" || (typeof state !== "undefined" && state.chars.some(x => x.id === id && isShip(x) && x.side !== "gm")));
   if (c.cloaked && c.side === "gm" && !crewFound && c.cloakT) c.cloakGaps = list(c.cloakGaps).concat([[c.cloakT, Date.now()]]).slice(-10);
@@ -809,17 +819,17 @@ const AWARDS = [
 // a character arc needs 3 adventures, and 1 more for each arc already completed (p. 169)
 const arcNeed = done => 3 + (+done || 0);
 // the chain of log entries behind a call back: the entry called back to, then the one it called back to, and so on,
-// while they share the value. Returns how many adventures the arc would hold, counting this one. An entry that completed an
-// arc (arcDone) starts the next chain: its adventures don't count again (ruling: otherwise every later call back would
-// complete another arc).
+// while they share the value. Returns how many adventures the arc would hold, counting this one. None of a finished arc's
+// adventures count again, the one that completed it (arcDone) included: the next arc starts fresh (the book doesn't say;
+// the owner, 12-17, replacing "the completing entry starts the next chain"; arcs should be rare, p. 168).
 function arcLength(log, backId, v) {
   let n = 1,
     e = list(log).find(x => x.id === backId);
   const seen = new Set();
-  while (e && !seen.has(e.id)) {
+  while (e && !seen.has(e.id) && !e.arcDone) {
     seen.add(e.id);
     n++;
-    if (e.arcDone || !e.ms || e.cbv !== v) break;
+    if (!e.ms || e.cbv !== v) break;
     e = list(log).find(x => x.id === e.ms);
   }
   return n;
@@ -880,10 +890,11 @@ function devChange(c, ch, mode, ship, sup) {
     return r.ok ? {ok: true, text: sup.name + ": " + r.text} : r;
   }
   // a milestone trains a supporting character (p. 167): +1 attribute or department, or a focus (up to 6) or talent (up to 4).
-  // The book gives no maximum for their attributes and departments: 12 and 5 are used, the arc limits (ruling).
+  // The book gives no maximum for their attributes and departments: 11 and 4, a main character's milestone limits (p. 167;
+  // the owner, 12-17, replacing the arc limits 12 and 5)
   if (mode === "train") {
-    if (w === "attr") return raise(A, 12, null, "attribute");
-    if (w === "dept") return raise(D, 5, null, "department");
+    if (w === "attr") return raise(A, 11, null, "attribute");
+    if (w === "dept") return raise(D, 4, null, "department");
     if (w === "focus") return addItem(c.focuses || (c.focuses = []), "focus", 6);
     if (w === "talent") return supTalents(c).length >= 4 ? no("No more than 4 talents.") : addItem(c.special || (c.special = []), "talent");
     return no("Pick what improves.");
@@ -1093,8 +1104,9 @@ function recoverStress(c, n) {
 // ---- Extra actions (pp. 289 and 298): a second major action costs 2 Momentum (an NPC's, 2 Threat) and its task is +1
 // Difficulty; being Directed gives one without the +1. Nobody takes more than two major actions in a round, so either
 // can happen once a round (c.xMaj holds the round). Direct: one leader per side, 1 Momentum (none with Crisis
-// Management), and the leader assists with Control + Command. An extra minor action is 1 Momentum and not Immediate (p. 288; the owner reads p. 298's "(Immediate)" as a leftover), so
-// a player can't pay it, Direct or the extra major action with Threat (pp. 260, 289, 293).
+// Management), and the leader assists with Control + Command. An extra minor action (1 Momentum) and an extra major action
+// (2) may add Threat instead: p. 288 opens with extra actions coming from Momentum or Threat (the owner, 12-17, replacing
+// her answers 2 and 3 of 12-10). Direct is no extra action: Momentum only (p. 289).
 const EXTRA_MAJOR = {cost: 2, diff: 1};
 const directCost = leader => (hasTalent(leader, "Crisis Management") ? 0 : 1);
 const extraMajorUsed = (c, round) => !!c && !!round && c.xMaj === round;
@@ -1249,10 +1261,11 @@ const oneHandDiff = (w, oneHand) => (oneHand && /^2H$/i.test(String((w && w.size
 // (batch 6 ruling, flagged): instead of avoiding, the Injury becomes Stun and the field burns out
 const FORCEFIELD = 3;
 
-// ---- batch 6: resisting a request with Stress (Core pp. 280 to 282): the asker's successes, +1 for each 2 Momentum spent
-// (Repeatable), +1 for each lie that worked and each piece of evidence the target accepted. The book's "adds 1 Difficulty
-// ... to the severity" (p. 281) is taken as +1 severity. A ruling, not the book's settled reading: data/conflict.json's
-// entry says the book is unclear, and the p. 282 example uses "severity" for the Difficulty instead (rulings audit 12-17).
+// ---- batch 6: resisting a request with Stress (Core pp. 279 to 282): the asker's successes, +1 for each 2 Momentum spent
+// (Repeatable), +1 for each lie that worked and each piece of evidence the target accepted. A lie or evidence counts as an
+// extra success for the asker: +1 to the Difficulty the resister must beat (p. 279; the p. 282 example; in the roller, the
+// opposed part's "In their favour") and +1 to the Stress cost if the asker wins (here). The book is unclear on the second
+// half; the owner chose both, 12-17.
 const socialSeverity = o => {
   const n = k => Math.max(0, parseInt((o || {})[k], 10) || 0);
   return n("succ") + Math.floor(n("mom") / 2) + n("lies") + n("evidence");

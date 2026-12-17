@@ -45,6 +45,16 @@ Book text is described in my own words.
 - HANDOFF "Warrior's Spirit for NPCs" mentions only defence dice; p. 347 covers attack dice too, and the app already
   does both (roller.js:353). Say "an NPC's dice bought with Threat, attacking or defending".
 
+## Status (12-17)
+- Fixed: Efficient Evasion per pilot. Wording: the lie comment, HANDOFF Prepare and Warrior's Spirit.
+- Her answers: Threat for extra minor and major actions (p. 288, replacing answers 2 and 3; Direct stays Momentum only);
+  cloak other way, the GM picks +2, +1 or none; NPC ship turns, next round (as now); supporting characters 11 and 4;
+  arcs start fresh; Former Initiate one way only; lies and evidence +1 Difficulty and +1 Stress; saucer rejoin, add
+  both (as now).
+- Natural Protection: rechecked; not a gap. p. 352 sets a value ("has X"), and the app matches.
+- Not done yet: the T'Liss / Prototype service record's assist complication range (p. 216); Tachyon Detection Field
+  (Game Toolkit p. 29).
+
 ## Entries
 
 ### 1. Cloak: a cloaked ship can't attack, ramming included
