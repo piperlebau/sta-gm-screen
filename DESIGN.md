@@ -101,6 +101,13 @@ https://claude.ai/artifact/EXSjhj4BrdkApWsDwo6qBD. Its source is kept in design/
 Its README says which control to use when. The older mockups (2026-11-25 spec, 2026-11-26 canvas) still set the board's
 layout above.
 
+## Words about characters (the owner, 2026-12-17)
+
+Characters and NPCs can be any gender. Text about a character the app doesn't know (anything built from a name, every
+rules example, mockups, tests) uses their name, "they" or the role ("the officer", "the target"), never he or she. A
+named character from the books or the shows keeps the pronouns the source gives them. Book titles stay as printed ("I'm
+Giving It All She's Got!").
+
 ## Running the check
 
 `python3 tools/design_test.py` lists every violation as a to-do and exits 0. `python3 tools/design_test.py phone`

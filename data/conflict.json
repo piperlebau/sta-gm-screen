@@ -10,7 +10,7 @@
 "summary":"A player character can soak a harmful result by marking Stress equal to its severity, up to a limit equal to their Fitness.",
 "explain":"Stress is how main characters shrug off harm. Whenever a character faces a negative consequence, most often an Injury, the player may choose to mark Stress instead. The amount is the severity of the consequence, usually 1 to 5. Species, talents, and other factors can change the maximum.",
 "details":["If the Stress will not all fit, the character fills the track and also takes a complication.","You can inflict Stress directly for harsh conditions: extreme heat or cold, thin air, exhaustion, hunger, poison, radiation, disease, and the like.","Supporting characters and NPCs do not use Stress the same way. See 'NPCs, supporting characters, and harm'."],
-"example":"Lt. Oyelaran (Fitness 11, 8 Stress marked) is hit by a severity 4 attack. Only 3 Stress fits, so he fills the track, takes a complication, and is now Fatigued.",
+"example":"Lt. Oyelaran (Fitness 11, 8 Stress marked) is hit by a severity 4 attack. Only 3 Stress fits, so Oyelaran fills the track, takes a complication, and is now Fatigued.",
 "keywords":["stress track","soak","severity","fitness","negative consequence"]},
 
 {"id":"fatigue","title":"Fatigued","group":"Stress","page":278,
@@ -82,7 +82,7 @@
 "summary":"Melee is Daring + Security at Difficulty 1 and ranged is Control + Security at Difficulty 2; a hit causes an Injury.",
 "explain":"There is no damage roll. A successful attack inflicts one Injury with a severity set by the weapon, and the target then decides whether to absorb it. The attacker must say before rolling whether the attack is meant to stun or to kill.",
 "steps":["Attacker names the weapon, the target, and Stun or Deadly. Choosing Deadly adds 1 Threat.","Melee: target must be within Reach. Daring + Security, Difficulty 1. If the target knows it is coming and can defend, it is an opposed task against their Daring + Security.","Ranged: target must be visible. Control + Security, Difficulty 2. If the target has cover, it is an opposed task against their Control + Security.","On a success, the target suffers an Injury. The attacker may spend 2 Momentum per +1 severity, up to +2.","If the task was opposed and the defender won, the defender may step out of Reach (melee only) or spend 2 Momentum to inflict an Injury on the attacker.","The injured character may avoid the Injury with Stress (or Threat, for NPCs who are allowed to)."],
-"example":"A security officer fires a phaser on stun at a Klingon in the open: Control + Security, Difficulty 2. Two successes hit. The Klingon is a Minor NPC, so he is knocked out with no chance to avoid it.",
+"example":"A security officer fires a phaser on stun at a Klingon in the open: Control + Security, Difficulty 2. Two successes hit. The Klingon is a Minor NPC, so they are knocked out with no chance to avoid it.",
 "keywords":["melee","ranged","shoot","hit","counterattack","phaser","to hit","attack roll"]},
 
 {"id":"injuries","title":"Injuries, Defeat, Stun, and Deadly","group":"Attacks and injuries","page":290,
@@ -90,7 +90,7 @@
 "explain":"When an attack or hazard gets through, the character gains a trait describing the wound, named after what caused it. Every Injury has a severity, normally 1 to 5, which sets how much Stress it costs to avoid and how hard it is to treat. A character who takes an Injury is Defeated: they fall prone and can take no actions for the rest of the scene unless someone revives them.",
 "table":{"columns":["Type","Effect"],"rows":[["Stun","Lasts only while the character is Defeated. Once revived, the Injury is gone at the end of their next turn."],["Deadly","Costs the attacker 1 Threat to choose. A Defeated character with a Deadly Injury is Dying and will die at the end of the scene without medical help."]]},
 "details":["Avoid Injury: mark Stress equal to the severity. The Injury is ignored and the character is not Defeated.","Protection, from armour or similar, lowers the severity of an incoming Injury by its rating, to a minimum of 1.","Weapons that can do either, such as phasers, require the choice when the target is named, or when Momentum is spent on a counterattack."],
-"example":"A disruptor (Deadly, severity 4) hits an officer wearing Protection 1 armour. Severity drops to 3. She marks 3 Stress and stays in the fight.",
+"example":"A disruptor (Deadly, severity 4) hits an officer wearing Protection 1 armour. Severity drops to 3. The officer marks 3 Stress and stays in the fight.",
 "keywords":["injury","defeated","dying","stun","deadly","severity","protection","armor","avoid injury","damage"]},
 
 {"id":"healing","title":"First aid and healing","group":"Attacks and injuries","page":292,
@@ -116,7 +116,7 @@
 "explain":"Every social conflict comes down to a request. If the other party has no reason to refuse and it costs them nothing unreasonable, they simply yield, with no roll. If they resist, run an opposed task. Choose attributes and departments to fit how the scene was played; the book sets none on purpose.",
 "steps":["The asker rolls a fitting attribute + department. Their successes set the Difficulty. Traits from deception, evidence, intimidation, or negotiation can shift it.","The resister rolls a fitting attribute + department against that Difficulty.","If the resister succeeds, the request is refused and nothing more happens.","If the resister fails, they must either give in or hold out by taking Stress equal to the asker's successes. The asker may spend 2 Momentum per +1 to that amount (Repeatable)."],
 "details":["A refused request cannot be made again unless it is changed or the situation changes. Social tools exist to create that change.","Break a large demand into smaller requests settled one at a time.","Both sides can have goals and can act on each other in turn.","Long negotiations, trials, and crises can be built as challenges or extended tasks."],
-"example":"A captain asks a freighter master to hand over a passenger. The captain rolls 3 successes. The master rolls only 1, so he must either comply or take 3 Stress to keep refusing. For an NPC, that means spending 3 Threat if he is Notable or Major.",
+"example":"A captain asks a freighter master to hand over a passenger. The captain rolls 3 successes. The master rolls only 1, so they must either comply or take 3 Stress to keep refusing. For an NPC, that means spending 3 Threat if they are Notable or Major.",
 "keywords":["persuade","persuasion","request","yield","resist","diplomacy","convince","social"]},
 
 {"id":"social-tools","title":"Social tools: deception, evidence, intimidation, negotiation","group":"Social conflict","page":280,

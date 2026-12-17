@@ -1126,5 +1126,25 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   const t = R.rollTally({dice: [5, 6], target: 10, dept: 1, assist: 18, at: 10, ad: 1, diff: 1, range: 1, arange: 3});
   check("the ship's die at 18 is a complication (18 to 20), the character's range is unchanged", t.comps === 1 && t.compA(18) && !t.comp(18));
 }
+// words about characters (DESIGN.md, the owner 12-17): no he or she in the app's own text or our rules examples; book
+// titles and named characters from the sources keep theirs
+{
+  const fs = require("fs"),
+    G = /\b(he|she|his|her|him|himself|herself)\b/i,
+    keep = /I'm Giving It All She's Got|Sokath, His Eyes Uncovered/;
+  const bad = [];
+  fs.readdirSync("src").filter(f => f.endsWith(".js")).forEach(f =>
+    fs.readFileSync("src/" + f, "utf8").split("\n").forEach((l, i) => {
+      const code = l.replace(/\/\/.*$/, "").replace(/\/\*.*?\*\//g, "");
+      if (/^\s*(\*|\/\/)/.test(l) || f === "ask.js") return; // comments; ask.js holds a search stop-word list
+      if (G.test(code.replace(keep, ""))) bad.push(f + ":" + (i + 1));
+    })
+  );
+  ["data/conflict.json", "data/tasks.json"].forEach(f => {
+    const j = JSON.stringify(JSON.parse(fs.readFileSync(f, "utf8"))).replace(keep, "");
+    if (G.test(j)) bad.push(f);
+  });
+  check("no he or she in the app's own text or rules examples", !bad.length, bad.slice(0, 5));
+}
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

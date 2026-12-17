@@ -103,6 +103,7 @@ Rulings and checks:
 - Before asking her a rules question or writing a ruling here, search CHANGELOG ("answer", "her", "owner"), this
   section and the Sheet's F and G columns for an earlier answer. On 12-16 her answer 8 (12-10) was missed, asked again
   and recorded the other way round.
+- No he or she for characters the app doesn't know: their name, "they" or the role (DESIGN.md, "Words about characters").
 - Don't call your own choice "the plain reading". If the book doesn't say, say so, and label the choice a ruling.
 - Before you call something a conflict, a ruling or a fix, read the whole section, its boxes and the pages it points
   to. Search the whole book for every mention. Partial reads caused three errors on 2026-12-01.

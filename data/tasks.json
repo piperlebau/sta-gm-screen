@@ -17,7 +17,7 @@
    "Successes equal to or above the Difficulty means the task succeeds. Every success beyond the Difficulty becomes 1 Momentum.",
    "Describe the outcome, let the player spend Momentum, then apply complications."
   ],
-  "example": "Ensign T'Lir realigns a sensor array: Reason 10 + Science 4 = target 14, with a Sensors focus, Difficulty 2. She rolls 3 and 16. The 3 is at or under her Science of 4, so it counts double. Two successes: she succeeds with no Momentum left over.",
+  "example": "Ensign T'Lir realigns a sensor array: Reason 10 + Science 4 = target 14, with a Sensors focus, Difficulty 2. T'Lir rolls 3 and 16. The 3 is at or under T'Lir's Science of 4, so it counts double. Two successes: a success with no Momentum left over.",
   "keywords": [
    "target number",
    "dice pool",

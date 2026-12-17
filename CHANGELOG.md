@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-17 Words about characters (Claude Opus 5.5)
+- The owner: characters and NPCs can be any gender, so no he or she for characters the app doesn't know. DESIGN.md
+  "Words about characters"; a HANDOFF working rule; rules_test checks the app's text and our rules examples.
+- Reworded four rules examples (conflict.json) and one task example (tasks.json). The app's own text had none. Named
+  characters from the books and shows keep their pronouns; book titles stay as printed.
+- Mockup row Q (social request) reworded the same way.
 ## 2026-12-17 Threat Gesture rechecked against the book (Claude Opus 5.5)
 - The owner asked whether the book really has no ruling. No rule for Threat Gesture itself (only p. 352, in every book),
   but the general rules settle it: the reactive side rolls whatever attribute + department fits, the GM's call (pp. 89,
