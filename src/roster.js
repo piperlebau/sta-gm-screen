@@ -144,7 +144,7 @@ function cardHtml(c) {
       c.defeated
         ? html`<button class="btn pri" data-c="revive">Revive (First Aid)</button>`
         : html`${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Ask to roll</button>` : ""}
-    <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button>`
+    <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="request">Request</button>`
     }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : k === "hinder" ? " (1 Stress)" : ""}</button>`)}
     <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${npcBtns(c)}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
     ${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
@@ -332,6 +332,7 @@ $("#roster").addEventListener("click", ev => {
     if (a === "value") return valueDlg(c);
     if (a === "back") return backDlg(c);
     if (a === "attack") return attackDlg(c);
+    if (a === "request") return socialDlg(c);
     if (a === "shrug-toxin") return toxinDlg(c);
     if (a === "shrug-emotion") return void shrugApply(c, "emotion");
     if (a === "roll") return openRoll(c);

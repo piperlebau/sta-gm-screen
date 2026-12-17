@@ -183,7 +183,7 @@ function oppPhoneResult(c, a) {
   const ask = (state.asks || []).find(x => x.kind === "call" && x.id === id),
     old = state.oppWins.find(x => x.callId === id),
     res = (ask && ask.push && ask.push.res) || old;
-  if (!res) return;
+  if (!res || res.soc) return; // a request's resist roll: the social panel settles the Momentum (social.js)
   state.oppWins = state.oppWins.filter(x => x.callId !== id);
   // a Threat Gesture (p. 352): a failure (a tie included) knocks them prone; beating it is the reactive side winning, 1
   // Momentum per success the creature fell short (p. 256). set is the creature's successes + 1

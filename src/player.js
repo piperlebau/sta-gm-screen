@@ -1194,7 +1194,7 @@ function sendResult(verb) {
     t: "result",
     callId: (roll.call && roll.call.callId) || "",
     // a resisted call: the GM works out the resister's Momentum from these (opposed.js oppPhoneResult)
-    ...(roll.call && roll.call.res ? {ok: !!t.ok, tot: t.total, diff: s.diff} : {}),
+    ...(roll.call && (roll.call.res || roll.call.soc) ? {ok: !!t.ok, tot: t.total, diff: s.diff} : {}),
     atk: !!(roll.atk || (roll.call && roll.call.shot)),
     comps: t.comps || 0,
     text:

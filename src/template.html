@@ -286,6 +286,43 @@ body:not(.player) #dlgBody .grid6.form{grid-template-columns:repeat(6,minmax(0,1
 #dlgBody .tgTyped input.eText{width:64px;height:44px}
 #dlgBody .tgSucc{font-size:30px;line-height:1;font-weight:600;margin-right:12px;color:var(--ink,#fff)}
 .tgRow>.chip{justify-self:start}
+/* Social request panel (social.js; mockup row Q). Tool rows: one line each, the kind in the part colour */
+.soAdd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px}
+.soAdd .soAddCap{font:500 16px/20px var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--k-part-social);margin-right:6px}
+#dlgBody .soAddBtn{border:2px solid var(--lilac);background:transparent;color:var(--lilac);border-radius:22px}
+.soTools{display:flex;flex-direction:column;gap:6px}
+.soTool{display:flex;align-items:center;gap:10px;min-height:44px;border-radius:0 22px 22px 0;padding:0 4px 0 14px;background:var(--band)}
+.soKind{min-width:96px;font:500 15px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--k-part-social)}
+.soName{font:500 18px/21px var(--head);letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}
+.soNote{flex:1;min-width:0;font-size:13px;color:var(--dim)}
+.soPlus{font:500 20px/1 var(--head);color:var(--apricot);min-width:40px;text-align:right}
+.soEff{display:flex;gap:4px;flex-wrap:wrap}
+#dlgBody .soEff .btn{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--dim);background:transparent;font-size:15px}
+#dlgBody .soEff .btn.on{background:var(--k-pick);border-color:var(--k-pick);color:var(--k-on-color)}
+#dlgBody .soX{min-width:44px;min-height:44px;padding:0;background:transparent;color:var(--dim);font-size:20px}
+.soGo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.soTyped{display:flex;gap:8px;align-items:center}
+#dlgBody .soTyped input.eText{width:72px;height:44px}
+.soFold{display:grid;grid-template-columns:132px auto 1fr;align-items:center;gap:12px;min-height:44px;margin-bottom:8px}
+.soFoldCap{font:500 15px/18px var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--k-on-color);background:var(--k-part-social);align-self:stretch;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 10px 6px;border-radius:22px 0 0 22px}
+.soFoldWhere{font:500 17px/20px var(--head);background:var(--apricot);color:var(--k-on-color);align-self:stretch;display:flex;align-items:flex-end;padding:0 12px 6px}
+.soFoldTxt{font-size:14px}
+.soBig{display:flex;align-items:center;gap:14px;border-radius:0 30px 30px 0;background:var(--k-alert-fill,#3a1a1a);margin-bottom:10px}
+.soBig.ok{background:var(--band)}
+.soBig .n{font:500 40px/1 var(--head);background:var(--k-alert,#f88);color:var(--k-on-color);padding:8px 14px;border-radius:30px 0 0 30px;display:flex;flex-direction:column;align-items:center}
+.soBig.ok .n{background:var(--k-pick)}
+.soBig .n small{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.soBig .t{display:flex;flex-direction:column;gap:2px}.soBig .t b{font:500 22px/26px var(--head);text-transform:uppercase}
+.soPick{display:flex;flex-wrap:wrap;gap:8px}
+#dlgBody .soOpt{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-height:56px;min-width:200px;flex:1;border-radius:0 28px 28px 0;background:var(--band);text-align:right;padding:4px 18px}
+#dlgBody .soOpt b{font:500 20px/24px var(--head);text-transform:uppercase}#dlgBody .soOpt small{font-size:13px}
+#dlgBody .soOpt.on{background:var(--k-pick);color:var(--k-on-color)}
+#dlgBody .soOpt:disabled{opacity:.7}
+/* more below: phones and Macs hide scrollbars (DESIGN.md rule 9) */
+#dlgBody.soMore .rBar{box-shadow:0 -28px 24px -6px var(--k-ground)}
+#dlgBody.soMore .rBar::before{content:"More below: scroll";position:absolute;top:-26px;right:0;font-size:13px;color:var(--dim)}
+.soRo{margin:0 0 6px;font-size:14px}.soRo .k{font:500 16px/20px var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--k-part-social);margin-right:10px}
+.soRo .n{font:500 26px/1 var(--head);color:var(--apricot);margin-right:10px}
 /* a choice turned into tiles takes the whole line, its button under it (the tiles were squeezed to slivers beside it) */
 .stAct .cardBtns>.k-row,.stAct .cardBtns>.k-choice{flex:1 1 100%;min-width:0}
 /* talent reminders in the roll dialog (talentfx.js) */
