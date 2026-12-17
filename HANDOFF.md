@@ -187,8 +187,11 @@ Subagents (your judgment):
 
 ## 10. Rulings to keep
 Each line: the rule, the page, the ruling. "Hers" means she decided it.
-- **Cloaked shields** (p. 220, hers 12-16): shields are down while cloaked (they don't work) and come back as they were
-  at decloak; the number is not set to 0.
+- **Cloaked shields** (pp. 220 and 305, hers 12-16: "go by the book", replaces her earlier "number not set to 0"): while
+  cloaked, shields are down, which is the lowered state of Prepare (p. 305): the maximum is 0, so the track shows 0 and a
+  hit on a revealed cloaked ship goes straight to breaches. At decloak they come back by p. 305's raise rule: to the
+  maximum, or to what was left if the ship took damage this scene (the app's existing shieldsToggle). The book doesn't
+  say a Prepare is needed after decloaking; "while cloaked" ends with the cloak, so none is.
 - **Small craft power** (p. 185, hers 12-16, replaces the 12-09 reading): no Reroute Power bonus on Warp or Regenerate
   Shields, and a shuttlepod can't go to warp.
 - **Warrior's Spirit for NPCs** (pp. 153 and 347, 12-16): an NPC's defence dice bought by spending Threat count as
