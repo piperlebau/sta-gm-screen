@@ -529,7 +529,8 @@ function tileSelects(root) {
         s.classList.add("k-tiled");
         s.tabIndex = -1;
         // LCARS rows (DESIGN.md rule 13): a short label becomes the row's cap on the left; a long one a label bar above
-        if (lab && lab.nextElementSibling === s && !lab.closest(".k-row")) {
+        // (not a label kept for screen readers only: out of the flow, it left the tiles in the cap's narrow column)
+        if (lab && lab.nextElementSibling === s && !lab.closest(".k-row") && !lab.classList.contains("sr")) {
           if (lab.textContent.trim().length <= 16) {
             const row = document.createElement("div"),
               col = document.createElement("div");
@@ -893,6 +894,30 @@ function shieldsToggle(c) {
     c.shieldsKeep = null;
   }
   return c.shieldsDown;
+}
+// ---- Cloaking Device (Core p. 220). Cloaking: a major action at Tactical, Control + Engineering, Difficulty 2, assisted
+// by Engines + Security, using Reserve Power (an NPC ship needs none: the owner's answer 7 of 2026-12-10). Cloaked: the
+// ship can't attack, and can't be attacked unless the attacker has found a way to detect it; its shields are down (the
+// lowered state of Prepare, p. 305). Decloaking is a minor action; the shields stay down until a Prepare raises them (the
+// owner's answer 8 of 2026-12-10, confirmed 12-16: the book gives no other way to raise them). The T'Liss's early cloak
+// (p. 208, answer 9): Difficulty 3, and no warp while cloaked.
+const hasCloak = c => hasTalent(c, "Cloaking Device");
+const cloakProto = c => hasTalent(c, "Prototype") && (/t-?liss/i.test((c && c.src) || "") || list(c && c.traits).some(t => /t'?liss/i.test(t)));
+const cloakDiff = c => (cloakProto(c) ? 3 : 2);
+// can attacker A target T? Anti-Cloak Sensors (p. 367) always can; Reveal (p. 304) lets the ship that found it, until it
+// moves; "*" is the GM's "they found some other way" (the book allows any way, p. 220)
+const canTarget = (A, T) => !T || !T.cloaked || hasTalent(A, "Anti-Cloak Sensors") || list(T.foundBy).includes(A && A.id) || list(T.foundBy).includes("*");
+// what attacking a cloaked ship adds: +1 with Anti-Cloak Sensors, +2 after a Reveal, never both. Some other way: the
+// book gives no number, so none (the GM adds any)
+const cloakMod = (A, T) => (!T || !T.cloaked ? 0 : hasTalent(A, "Anti-Cloak Sensors") ? 1 : list(T.foundBy).includes(A && A.id) ? 2 : 0);
+function cloakOn(c) {
+  c.cloaked = true;
+  c.foundBy = [];
+  if (!c.shieldsDown) shieldsToggle(c); // down, keeping what they were for when they're raised again
+}
+function cloakOff(c) {
+  c.cloaked = false;
+  c.foundBy = [];
 }
 // alert status at the start of a starship fight (Game Toolkit p. 29, the owner's decision of 2026-12-10): Red raises shields
 // and arms weapons, Yellow raises shields only, "none" is strict Core p. 305 (both down until Prepare). No choice = Red, the

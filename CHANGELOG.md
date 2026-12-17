@@ -3,6 +3,21 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-16 The Cloaking Device (Claude Opus 5.5)
+- Stations, Tactical: Cloak (Control + Engineering, Difficulty 2, assisted by Engines + Security; Reserve Power, none for
+  an NPC ship), Decloak (a minor action), and "They can target it" (the GM's call for the book's other ways). Helm: "It
+  moved". Core pp. 220, 304, 305, 367; her answers 7 to 9 of 12-10.
+- Cloaked: shields down (maximum 0, what they were kept), no raising them, no firing or ramming. After decloaking the
+  shields stay down until Prepare raises them (answer 8, confirmed 12-16); the log says so.
+- Targets: a cloaked ship is listed in Fire only for a ship that found it with Reveal (+2, until it moves or warps) or
+  has Anti-Cloak Sensors (+1, never both). Area extra targets too. The old manual "+2 hidden target" tick is gone.
+- Reveal marks one hidden ship (at random if several) for the ship that rolled it; a GM-only log line when that ship is
+  veiled from the players. A hint when a hidden ship has Reduced Sensor Silhouette.
+- The T'Liss's early cloak: Difficulty 3, no warp while cloaked (p. 208).
+- Card chips: Cloaked, Found by, Shields down.
+- Fixed: tiles in Stations (Reroute Power's system, Alert status) were squeezed to slivers beside their button. A label
+  kept for screen readers no longer becomes a row cap.
+- Tests: rules_test cloak checks (9); gm_test cloak1216.
 ## 2026-12-17 Small craft power, NPC talents on Ask to roll, two tidies (Claude Opus 5.5)
 - Small craft (the owner's ruling, Core pp. 185, 232, 233): Warp needs power rerouted to Engines, Regenerate Shields to
   Structure. The roll uses that power up and the ship's die is rolled as usual (no reroute bonus). Reserve Power isn't

@@ -66,6 +66,8 @@ function normalize(s) {
       delete c.reroute;
       c.shieldsDown = !!c.shieldsDown;
       c.disarmed = !!c.disarmed;
+      c.cloaked = !!c.cloaked; // Cloaking Device (Core p. 220)
+      c.foundBy = list(c.foundBy); // the ships whose Reveal found it (p. 304); "*" when the GM says anyone has found a way
       c.core = ["stable", "ejected", "gone"].includes(c.core) ? c.core : "";
       c.secUsed = !!c.secUsed;
       c.tractorStr = Math.max(0, parseInt(c.tractorStr, 10) || 0); // the Strength of the beam holding it (stations.js)

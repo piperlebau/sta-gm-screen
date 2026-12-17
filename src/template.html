@@ -279,6 +279,8 @@ body:not(.player) #dlgBody .grid6.form{grid-template-columns:repeat(6,minmax(0,1
 .stAct{border-top:1px solid var(--line);padding:6px 0}
 .stAct p{margin:4px 0}
 .stAct .cardBtns{margin:4px 0}
+/* a choice turned into tiles takes the whole line, its button under it (the tiles were squeezed to slivers beside it) */
+.stAct .cardBtns>.k-row,.stAct .cardBtns>.k-choice{flex:1 1 100%;min-width:0}
 /* talent reminders in the roll dialog (talentfx.js) */
 .talBox{margin:10px 0 4px;padding:6px 10px 8px;border:1px solid var(--line);border-radius:8px}
 .talBox>.sub{margin:0 0 2px}

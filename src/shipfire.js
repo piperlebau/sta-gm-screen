@@ -13,7 +13,15 @@ function fireDlg(c) {
   panelPart("ship");
   dlg.fire = {shipId: c.id};
   const ws = shipWeapons(c),
-    targets = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated);
+    here = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated),
+    // a cloaked ship is a target only for a ship that has found it, or has Anti-Cloak Sensors (Core pp. 220, 304, 367)
+    targets = here.filter(x => canTarget(c, x));
+  // cloaked, a ship can't attack at all, ramming included (p. 220; a ram is an attack, p. 302)
+  if (c.cloaked) {
+    openDlg("Fire: " + c.name, html`<p>${c.name} is cloaked, so it can't attack (Core p. 220). Decloak first: a minor action at Tactical, in Stations. Its shields stay down until a Prepare raises them.</p>`, null, null, null);
+    $("#dlgCancel").textContent = "Close";
+    return;
+  }
   if (!ws.length) {
     openDlg(
       "Fire: " + c.name,
@@ -27,7 +35,15 @@ function fireDlg(c) {
     return;
   }
   if (!targets.length) {
-    openDlg("Fire: " + c.name, "<p>Put a target ship in this scene first.</p>", null, null, null);
+    openDlg(
+      "Fire: " + c.name,
+      here.length
+        ? html`<p>The ships here are cloaked and ${c.name} hasn't found them. Reveal (Sensors, in Stations) finds one; then it may attack it, 2 harder.</p>`
+        : "<p>Put a target ship in this scene first.</p>",
+      null,
+      null,
+      null
+    );
     $("#dlgCancel").textContent = "Close";
     return;
   }
@@ -42,7 +58,7 @@ function fireDlg(c) {
       <div id="fRamW" hidden>${field("fZones", "Zones it moved this turn before the collision", 0, 0, 9)}</div>
       <div id="fHiewW" hidden>${chk("fHiew", "Reserve Power is rerouted to Weapons: +2 damage (High-Intensity Energy Weapons)")}</div>
       <label for="fT">Target</label><select id="fT">
-      ${targets.map(x => html`<option value="${x.id}">${x.name}${x.side === c.side ? " (same side)" : ""}</option>`)}</select>
+      ${targets.map(x => html`<option value="${x.id}">${x.name}${x.side === c.side ? " (same side)" : ""}${x.cloaked ? ", cloaked" + (cloakMod(c, x) ? ": +" + cloakMod(c, x) + " Difficulty" : "") : ""}</option>`)}</select>
       ${c.side === "gm" ? "" : html`<label for="fBy">Who fires, at tactical</label><select id="fBy">${crewOf(c).map(x => html`<option value="${x.id}">${x.name}</option>`)}<option value="">Someone not in the roster</option></select>`}
       <div id="fAoS"><label for="fAoSel">Area or Spread, chosen before rolling</label><select id="fAoSel"><option>Area</option>
       <option>Spread</option></select></div>
@@ -56,9 +72,8 @@ function fireDlg(c) {
       <div class="two"><span>${field("fOS", "Target's successes (this sets the Difficulty)", 1, 0, 12)}</span><span><label>&nbsp;</label>
       <button type="button" class="btn" data-f="defroll" id="fDefRoll" style="width:100%">Roll for the target</button></span></div>
       <p class="sub" id="fOR" aria-live="polite"></p></div>
-      <details id="fMore"><summary>Calibrate, a hidden target, this ship's evasive action, modulated shields, targeting</summary>
+      <details id="fMore"><summary>Calibrate, this ship's evasive action, modulated shields, targeting</summary>
       ${chk("fCal", "Calibrate Weapons was used this turn: +1 damage")}
-      ${chk("fHid", "The target is hidden (cloaked), found with Reveal and hasn't moved since: +2 Difficulty")}
       ${chk("fEva", "This ship is taking Evasive Action: +1 Difficulty")}
       ${chk("fMod", "The target modulated its shields: +2 Resistance")}
       <label for="fSys">System hit</label><select id="fSys"><option value="">Roll for it</option>
@@ -142,8 +157,9 @@ function fireNow() {
     prec = ownEva && hasTalent(condBy(c, "evasive"), "Precise Evasion"),
     helm = own("pattern") ? condBy(c, "pattern") || (npc ? c : null) : null,
     glance = !!T && glanceOn(T, hasTalent(condBy(T, "evasive"), "Glancing Impact"));
-  // a hidden ship found with Reveal can be attacked, 2 harder, until it moves (Core p. 304)
-  const mods = (cumb ? 1 : 0) + ($("#fHid").checked ? 2 : 0) + ($("#fEva").checked && !prec ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0) + tnOn - (pat ? 1 : 0),
+  // a cloaked target: +2 for the ship that found it with Reveal, until it moves (Core p. 304); +1 with Anti-Cloak Sensors
+  // (p. 367), never both (rules.js cloakMod)
+  const mods = (cumb ? 1 : 0) + cloakMod(c, T) + ($("#fEva").checked && !prec ? 1 : 0) + (pds ? 1 : 0) + (sc ? 1 : 0) + tnOn - (pat ? 1 : 0),
     base = opp ? Math.max(0, num("fOS", 1)) : torp ? 3 : 2;
   return {
     c,
@@ -276,7 +292,7 @@ function fireInput() {
         f.base +
         " successes" +
         (f.cumb ? ", +1 Cumbersome" : "") +
-        ($("#fHid").checked ? ", +2 hidden target" : "") +
+        (cloakMod(f.c, f.T) ? ", +" + cloakMod(f.c, f.T) + " cloaked target" : "") +
         ($("#fEva").checked ? (f.prec ? ", no +1 for Evasive Action (Precise Evasion)" : ", +1 Evasive Action") : "") +
         (f.pds ? ", +1 Point Defense" : "") +
         (f.sc ? ", +1 small craft target" : "") +
@@ -286,7 +302,7 @@ function fireInput() {
       : " (" +
         (f.ram ? "ram 2" : f.torp ? "torpedo 3" : "energy weapon 2") +
         (f.cumb ? ", +1 Cumbersome" : "") +
-        ($("#fHid").checked ? ", +2 hidden target" : "") +
+        (cloakMod(f.c, f.T) ? ", +" + cloakMod(f.c, f.T) + " cloaked target" : "") +
         ($("#fEva").checked ? (f.prec ? ", no +1 for Evasive Action (Precise Evasion)" : ", +1 Evasive Action") : "") +
         (f.pds ? ", +1 Point Defense" : "") +
         (f.sc ? ", +1 small craft target" : "") +
@@ -640,7 +656,7 @@ function shipHitBox(ok, mom, fail, comps) {
     devCost = hasQ(f.qs, "Spread") ? 1 : 2,
     avail = mom + v;
   const others = hasQ(f.qs, "Area")
-    ? state.chars.filter(x => x.sceneId === T.sceneId && isShip(x) && x !== T && x !== A && !x.defeated)
+    ? state.chars.filter(x => x.sceneId === T.sceneId && isShip(x) && x !== T && x !== A && !x.defeated && canTarget(A, x))
     : [];
   const sel = (id, label, n, opt) =>
     n < 1

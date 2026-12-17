@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, lieRange, resistStress, sensorSuites, setAlert, ALERTS, shipHit, shipTalentMods});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, lieRange, resistStress, sensorSuites, setAlert, ALERTS, shipHit, shipTalentMods, hasCloak, cloakProto, cloakDiff, canTarget, cloakMod, cloakOn, cloakOff});";
 vm.runInContext(
   ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
   ctx
@@ -1090,6 +1090,28 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   R.shipHit(n, {dmg: 5}, () => 10);
   eq("Alert: no alert declared, a hit changes nothing", [n.alert, !!n.disarmed], [undefined, false]);
   eq("Alert: three choices, Red first", R.ALERTS.map(x => x[0]), ["red", "yellow", "none"]);
+}
+// Cloaking Device (Core pp. 220, 304, 305, 367; the owner's answers 7 to 9 of 2026-12-10)
+{
+  const sp = n => ({name: n, text: ""}),
+    bop = {id: "b", kind: "ship", src: "brel", special: [sp("Cloaking Device")], traits: [], shields: 9, shieldsMax: 12, shieldsDown: false},
+    tl = {id: "t", kind: "ship", src: "tliss-class-bird-of-prey", special: [sp("Cloaking Device"), sp("Prototype")], traits: []},
+    ent = {id: "e", kind: "ship", special: [], traits: []},
+    jem = {id: "j", kind: "ship", special: [sp("Anti-Cloak Sensors")], traits: []};
+  check("cloak: Difficulty 2, the T'Liss's early cloak 3", R.cloakDiff(bop) === 2 && R.cloakDiff(tl) === 3 && R.hasCloak(bop) && !R.hasCloak(ent));
+  check("cloak: a Prototype service record without the T'Liss isn't the early cloak", !R.cloakProto({special: [sp("Prototype"), sp("Cloaking Device")], traits: ["Defiant class"]}));
+  R.cloakOn(bop);
+  check("cloaked: shields down (maximum 0), what they were is kept", bop.cloaked && bop.shieldsDown && bop.shields === 0 && R.shieldMax(bop) === 0 && bop.shieldsKeep === 9);
+  check("cloaked: nobody can target it, except Anti-Cloak Sensors at +1", !R.canTarget(ent, bop) && R.canTarget(jem, bop) && R.cloakMod(jem, bop) === 1);
+  bop.foundBy = ["e"];
+  check("found by Reveal: that ship can, at +2; another can't", R.canTarget(ent, bop) && R.cloakMod(ent, bop) === 2 && !R.canTarget({id: "x", special: []}, bop));
+  check("Reveal and Anti-Cloak Sensors: +1, never both", R.cloakMod(Object.assign({}, jem, {id: "e"}), bop) === 1);
+  bop.foundBy = ["*"];
+  check("the GM's other way: anyone can target it, with no number the book doesn't give", R.canTarget({id: "x", special: []}, bop) && R.cloakMod({id: "x", special: []}, bop) === 0);
+  R.cloakOff(bop);
+  check("decloaked: shields still down until Prepare (answer 8)", !bop.cloaked && bop.shieldsDown && bop.shields === 0 && !bop.foundBy.length && R.cloakMod(ent, bop) === 0);
+  R.shieldsToggle(bop);
+  check("Prepare raises them to what they were", !bop.shieldsDown && bop.shields === 9);
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

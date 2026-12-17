@@ -190,8 +190,13 @@ Each line: the rule, the page, the ruling. "Hers" means she decided it.
 - **Cloaked shields** (pp. 220 and 305, hers 12-16: "go by the book", replaces her earlier "number not set to 0"): while
   cloaked, shields are down, which is the lowered state of Prepare (p. 305): the maximum is 0, so the track shows 0 and a
   hit on a revealed cloaked ship goes straight to breaches. At decloak they come back by p. 305's raise rule: to the
-  maximum, or to what was left if the ship took damage this scene (the app's existing shieldsToggle). The book doesn't
-  say a Prepare is needed after decloaking; "while cloaked" ends with the cloak, so none is.
+  maximum, or to what was left if the ship took damage this scene (the app's existing shieldsToggle). After decloaking
+  they stay down until someone takes Prepare to raise them (her answer 8 of 12-10, confirmed 12-16: p. 305 is the
+  book's only way to raise lowered shields, and the setting's ships are exposed as they decloak). Built 12-16.
+- **Cloak, the rest** (pp. 208, 220, 304, 367; her answers 7 and 9 of 12-10): NPC ships cloak without Reserve Power; the
+  T'Liss's early cloak is Difficulty 3 and can't go to warp. A cloaked ship can't attack (ram included). Only a ship that
+  found it with Reveal (+2, until it moves) or has Anti-Cloak Sensors (+1, never both) may target it. The GM's "They can
+  target it" covers the book's other ways, with no Difficulty added, since the book gives none (ruling, not raised).
 - **Small craft power** (p. 185, hers 12-16, replaces the 12-09 reading): no Reroute Power bonus on Warp or Regenerate
   Shields, and a shuttlepod can't go to warp.
 - **Warrior's Spirit for NPCs** (pp. 153 and 347, 12-16): an NPC's defence dice bought by spending Threat count as

@@ -2358,6 +2358,60 @@ async def hidetal1217(b):
     check("an NPC's own roll doesn't list them", "Guile and Cunning" not in await pg.inner_text("#dlgBody"))
     check("no page errors (hidetal1217)", not errs, errs[:2])
 
+async def cloak1216(b):
+    """2026-12-16 the Cloaking Device (Core pp. 220, 304, 305, 367; the owner's answers 7 to 9 of 2026-12-10, answer 8
+    confirmed 12-16): cloak, no attacks, targets only once found, +2 after Reveal or +1 with Anti-Cloak Sensors, It moved,
+    decloak with the shields still down until Prepare, and the T'Liss's early cloak."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      const add = (t, n, side, id) => { const c = fromShip(sh(t), n, side); c.id = id; c.hidden = false; state.chars.push(c); };
+      add("B'rel-class Bird of Prey", 'Korvat', 'gm', 'bp'); add('Constitution-class', 'USS Ajax', 'crew', 'aj');
+      add("T'Liss-class Bird of Prey", 'Talon', 'gm', 'tl'); add("Jem'Hadar Attack Ship", 'Jem Ship', 'crew', 'jh');
+      save(); renderRoster(); setView('scene'); }""")
+    sh0 = await pg.evaluate("charById('bp').shields")
+    await pg.evaluate("stationsDlg(charById('bp'))")
+    body = await pg.inner_text("#dlgBody")
+    check("Stations: Cloak, Control + Engineering, Difficulty 2, assisted by Engines + Security", "Cloak Control + Engineering, Difficulty 2, assisted by Engines + Security" in body, body[body.find("Cloak"):][:90])
+    check("an NPC ship may cloak without Reserve Power (answer 7)", not await pg.is_disabled('[data-sta="cloak"]'))
+    check("the station tiles take a whole line (they were squeezed to slivers)", await pg.evaluate("Math.min(...[...document.querySelectorAll('#dlgBody .stAct .k-tile')].filter(t => t.offsetParent).map(t => t.getBoundingClientRect().width))") > 80)
+    await pg.click('[data-sta="cloak"]'); await pg.wait_for_timeout(150)
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 2"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
+    await pg.click('[data-sact="apply"]'); await pg.wait_for_timeout(100)
+    check("cloaked: the shields are down at 0, what they were is kept", await pg.evaluate("(() => { const c = charById('bp'); return [c.cloaked, c.shieldsDown, c.shields, c.shieldsKeep] })()") == [True, True, 0, sh0])
+    await pg.evaluate("closeDlg(); renderRoster()")
+    check("the card says Cloaked", "Cloaked" in await pg.inner_text('#roster .card[data-id="bp"]'))
+    await pg.evaluate("fireDlg(charById('bp'))")
+    check("a cloaked ship can't fire", "is cloaked, so it can't attack" in await pg.inner_text("#dlgBody"))
+    await pg.evaluate("closeDlg(); fireDlg(charById('aj'))")
+    opts = await pg.evaluate("[...$('#fT').options].map(o => o.value)")
+    check("unfound, it isn't a target", "bp" not in opts and "tl" in opts, opts)
+    await pg.evaluate("closeDlg(); fireDlg(charById('jh'))")
+    check("Anti-Cloak Sensors may target it, +1", "Korvat, cloaked: +1 Difficulty" in await pg.inner_text("#fT"))
+    await pg.evaluate("closeDlg(); shipActApply({kind: 'reveal', id: 'aj'}, 0, 0)")
+    check("Reveal finds it, for the Ajax only", await pg.evaluate("charById('bp').foundBy") == ["aj"])
+    await pg.evaluate("fireDlg(charById('aj')); $('#fT').value = 'bp'; $('#fT').dispatchEvent(new Event('input', {bubbles: true}))")
+    d1 = await pg.evaluate("fireNow().diff")
+    await pg.evaluate("$('#fT').value = 'tl'; $('#fT').dispatchEvent(new Event('input', {bubbles: true}))")
+    d2 = await pg.evaluate("fireNow().diff")
+    check("found by Reveal: attacks on it are 2 harder", d1 == d2 + 2, [d1, d2])
+    await pg.evaluate("closeDlg(); stationsDlg(charById('bp'))")
+    check("raising the shields is off while cloaked", await pg.is_disabled('[data-sta="shields"]'))
+    await pg.click('[data-sta="moved"]')
+    check("It moved: the Ajax loses it", await pg.evaluate("charById('bp').foundBy") == [])
+    await pg.click('[data-sta="found"]')
+    check("the GM's other way: anyone may target it", await pg.evaluate("canTarget(charById('aj'), charById('bp'))"))
+    await pg.click('[data-sta="found"]')
+    await pg.click('[data-sta="decloak"]')
+    check("decloaked: shields still down until Prepare (answer 8)", await pg.evaluate("(() => { const c = charById('bp'); return [c.cloaked, c.shieldsDown, c.shields] })()") == [False, True, 0])
+    check("the log says so", "shields are still down" in await pg.evaluate("state.log.map(x => x.text).join(' ')"))
+    await pg.click('[data-sta="shields"]')
+    check("Prepare raises them to what they were", await pg.evaluate("charById('bp').shields") == sh0)
+    await pg.evaluate("closeDlg(); stationsDlg(charById('tl'))")
+    check("the T'Liss's early cloak is Difficulty 3 (p. 208)", "Cloak Control + Engineering, Difficulty 3" in await pg.inner_text("#dlgBody"))
+    await pg.evaluate("closeDlg(); cloakOn(charById('tl')); stationsDlg(charById('tl'))")
+    check("and it can't warp while cloaked", await pg.is_disabled('[data-sta="warp"]:not([data-ok])') and "can't be used at warp" in await pg.inner_text("#dlgBody"))
+    check("no page errors (cloak1216)", not errs, errs[:2])
+
 async def smallcraft1216(b):
     """2026-12-16 the owner's ruling on small craft power (Core pp. 185, 232, 233): Warp needs power rerouted to Engines,
     Regenerate Shields to Structure; the roll uses that up and the ship's die is rolled as usual; a Sublight craft
@@ -2568,7 +2622,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

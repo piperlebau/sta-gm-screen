@@ -49,6 +49,13 @@ const STATION_ACTS = [
     s: "Before anyone's first turn of a ship fight. A ship that is hit goes to Red."},
   {k: "shields", st: "Tactical", n: "Prepare: shields", minor: true, s: "A minor action. Lowered, the maximum is 0; raised, they come back to what they were."},
   {k: "arm", st: "Tactical", n: "Prepare: weapons", minor: true, s: "A minor action. Weapons attacks need the weapons armed, and enemies can tell."},
+  // Cloaking Device (Core p. 220; rules.js cloakOn): only for a ship that has one
+  {k: "cloak", st: "Tactical", n: "Cloak", roll: ["control", "engineering"], assist: ["engines", "security"], diff: c => cloakDiff(c), reserve: true, show: c => hasCloak(c) && !c.cloaked, done: "the ship cloaks.",
+    s: "A major action. Cloaked, it can't attack and can't be attacked unless found; its shields are down. Uses Reserve Power (an NPC ship needs none)."},
+  {k: "decloak", st: "Tactical", n: "Decloak", minor: true, show: c => !!c.cloaked,
+    s: "A minor action. The shields stay down until someone takes Prepare to raise them; a second minor action this turn costs 1 Momentum (Threat for the GM)."},
+  {k: "found", st: "Tactical", n: "Found some other way", go: c => (list(c.foundBy).includes("*") ? "Hidden again" : "They can target it"), show: c => !!c.cloaked,
+    s: "The GM's call (p. 220 allows any way of detecting it): every ship may target it. The book gives no Difficulty for this; add any yourself."},
   {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it. Not at 0 shields."},
   {k: "dfire", st: "Tactical", n: "Defensive Fire", cond: "dfire", not: "evasive",
     s: "No roll now: until its next turn, attacks on this ship are opposed by Daring + Security, assisted by Weapons + Security. Winning lets it spend 2 Momentum to hit back. Not with Evasive Action."},
@@ -62,8 +69,8 @@ const STATION_ACTS = [
     s: "The next attack on the target gets +2 damage, or Piercing."},
   {k: "sweep", st: "Sensors", n: "Sensor Sweep", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 1, range: true,
     s: "Basic facts about one zone; Momentum buys more."},
-  {k: "reveal", st: "Sensors", n: "Reveal", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 3, range: true,
-    s: "Finds the zone of one hidden ship within Long range; attacks on it are 2 harder."},
+  {k: "reveal", st: "Sensors", n: "Reveal", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 3, range: true, done: "find one hidden ship within Long range.",
+    s: "Finds the zone of one hidden ship within Long range (one at random if there are more). Until it moves, this ship may attack it, 2 harder."},
   {k: "freeS", st: "Sensors", n: "Break free: disrupt the emitter", held: true, roll: ["reason", "science"], assist: ["sensors", "science"], diff: c => c.tractorStr || 2,
     s: "This ship is held by a tractor beam. Success frees it.", done: "the ship breaks free of the tractor beam."},
   {k: "freeH", st: "Helm", n: "Break free: raw power", held: true, roll: ["daring", "conn"], assist: ["engines", "conn"], diff: c => c.tractorStr || 2,
@@ -72,6 +79,8 @@ const STATION_ACTS = [
   {k: "evasive", st: "Helm", n: "Evasive Action", cond: "evasive", not: "dfire",
     s: "No roll now: until the helm's next turn, attacks on this ship are opposed by Daring + Conn, assisted by Structure + Conn, and this ship's own attacks are 1 harder. Not with Defensive Fire."},
   {k: "maneuver", st: "Helm", n: "Maneuver", roll: ["control", "conn"], assist: ["engines", "conn"], diff: () => 0, s: "Generates Momentum, usually to cross difficult terrain."},
+  {k: "moved", st: "Helm", n: "It moved", go: "It moved", show: c => !!c.cloaked && list(c.foundBy).some(x => x !== "*"),
+    s: "This cloaked ship has moved: the ships that found it with Reveal lose it (p. 304)."},
   {k: "warp", st: "Helm", n: "Warp", roll: ["control", "conn"], assist: ["engines", "conn"], diff: () => 1, reserve: true,
     s: "Moves as many zones as Engines, or leaves the battle. Needs Reserve Power and a Prepare minor action first."},
   {k: "rally", st: "Command", n: "Rally", roll: ["presence", "command"], diff: () => 0, s: "Generates Momentum to use now or save for the group."}
@@ -169,7 +178,9 @@ function stationsDlg(c) {
           const row = (a, rare) => {
           // an NPC ship has no Reserve Power but may still Warp, unless its Engines have an unpatched breach (Technical
           // Manual p. 19, the owner's answer 7 of 2026-12-10)
-          const off = isSmallCraft(c) && SC_POWER[a.k] ? scPowerOff(c, a) : (a.reserve && c.side !== "gm" && !c.reserve) || (a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0),
+          const protoWarp = a.k === "warp" && c.cloaked && cloakProto(c), // the T'Liss's early cloak (p. 208)
+            off = protoWarp || (isSmallCraft(c) && SC_POWER[a.k] ? scPowerOff(c, a) : (a.reserve && c.side !== "gm" && !c.reserve) || (a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0)),
+            upOff = a.k === "shields" && c.cloaked && c.shieldsDown, // down while cloaked (p. 220)
             need = (a.target && !foes.length) || (a.noStruct && sepBlocked(c));
           return html`<div class="stAct"><p><b>${rare ? a.st + ": " + a.n : a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}${scPowerNote(c, a)}</p><div class="cardBtns">${
             a.go
@@ -187,11 +198,15 @@ function stationsDlg(c) {
                 : a.alert
                   ? html`<label class="sr" for="stAlert">Alert status</label><select id="stAlert">${ALERTS.map(([k, n]) => html`<option value="${k}"${k === (c.alert || "red") ? " selected" : ""}>${n}</option>`)}</select><button type="button" class="btn" data-sta="alert">Declare</button>`
                 : a.minor
-                  ? html`<button type="button" class="btn" data-sta="${a.k}">${a.k === "shields" ? (c.shieldsDown ? "Raise shields" : "Lower shields") : c.disarmed ? "Arm weapons" : "Disarm weapons"}</button>`
+                  ? html`<button type="button" class="btn" data-sta="${a.k}"${upOff ? " disabled" : ""}>${a.k === "decloak" ? "Decloak" : a.k === "shields" ? (c.shieldsDown ? "Raise shields" : "Lower shields") : c.disarmed ? "Arm weapons" : "Disarm weapons"}</button>${upOff ? html`<p class="hint">Not while cloaked: the shields are down.</p>` : ""}`
                   : a.cond
                 ? html`<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${(a.not && list(c.conds).includes(a.not)) || (a.cond === "mod" && !c.shields && !list(c.conds).includes("mod")) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) + (condOld(c, a.cond) ? ", last round: take it again" : "") : "Mark it"}</button>`
                 : ""
-          }</div>${off ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${a.k === "regain" ? allGotBtn(c, crew) : ""}${a.noStruct && sepBlocked(c) ? html`<p class="hint">Not with a Structure breach.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
+          }</div>${protoWarp ? html`<p class="hint">Its early cloak can't be used at warp (p. 208): decloak first.</p>` : off && !(isSmallCraft(c) && SC_POWER[a.k]) ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${
+            a.k === "reveal" && state.chars.some(x => x.sceneId === c.sceneId && x.cloaked && x !== c && hasTalent(x, "Reduced Sensor Silhouette"))
+              ? html`<p class="hint">A hidden ship here has Reduced Sensor Silhouette: detecting it is 1 harder (p. 225).</p>`
+              : ""
+          }${a.k === "regain" ? allGotBtn(c, crew) : ""}${a.noStruct && sepBlocked(c) ? html`<p class="hint">Not with a Structure breach.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
           };
           const acts = STATION_ACTS.filter(a => (!a.held || list(c.conds).includes("tractor")) && (!a.show || a.show(c))),
             rare = acts.filter(a => a.rare);
@@ -231,6 +246,20 @@ onDlg("sta", b => {
           ? (by ? by.name : "The commanding officer") + " orders all hands to abandon " + c.name + ": at least half the crew off by the end of round " + c.abandon.round + ", everyone by the end of round " + (c.abandon.round + 1) + " (Core p. 311)."
           : c.name + ": the order to abandon ship is cancelled.",
         c.sceneId
+      );
+      save();
+      renderRoster();
+      return stationsDlg(c);
+    }
+    if (a.k === "found" || a.k === "moved") {
+      // the GM's "they found some other way" (p. 220), or the ship moved and the ships that revealed it lose it (p. 304)
+      if (a.k === "moved") c.foundBy = list(c.foundBy).filter(x => x === "*");
+      else c.foundBy = list(c.foundBy).includes("*") ? list(c.foundBy).filter(x => x !== "*") : list(c.foundBy).concat("*");
+      addLog(
+        a.k === "moved" ? c.name + " moved: the ships that found it lose it." : list(c.foundBy).includes("*") ? c.name + " is cloaked, but it has been found: any ship may target it." : c.name + " is hidden again.",
+        c.sceneId,
+        "",
+        {gm: !!c.hidden}
       );
       save();
       renderRoster();
@@ -277,8 +306,13 @@ onDlg("sta", b => {
         c.name + ": Reserve Power rerouted to " + cap(sys) + who + (more ? " and " + cap(more) + " (More Power!: 2 Momentum)" : "") + ". The next task each assists: the ship's die counts as a 1, each complication as two." + (sec ? " Secondary Reactors: 2 Momentum, Reserve Power back." : ""),
         c.sceneId
       );
-    } else if (a.k === "shields") addLog(c.name + (shieldsToggle(c) ? " lowers its shields" : " raises its shields, " + c.shields + " of " + c.shieldsMax) + who + ".", c.sceneId);
-    else {
+    } else if (a.k === "decloak") {
+      cloakOff(c);
+      addLog(c.name + " decloaks" + who + ". Its shields are still down: Prepare at Tactical raises them.", c.sceneId);
+    } else if (a.k === "shields") {
+      if (c.cloaked && c.shieldsDown) return; // down while cloaked (p. 220)
+      addLog(c.name + (shieldsToggle(c) ? " lowers its shields" : " raises its shields, " + c.shields + " of " + c.shieldsMax) + who + ".", c.sceneId);
+    } else {
       c.disarmed = !c.disarmed;
       addLog(c.name + (c.disarmed ? " disarms its weapons" : " arms its weapons") + who + ".", c.sceneId);
     }
@@ -481,6 +515,28 @@ function shipActApply(A, eng, m, atCost) {
       str = st ? (String(st.qualities || "").match(/Strength (\d+)/) || [])[1] : "";
     T.tractorStr = parseInt(str, 10) || 0;
     msg = c.name + " holds " + T.name + " in a tractor beam" + (str ? ": breaking free is Difficulty " + str : "") + ".";
+  } else if (A.kind === "cloak") {
+    cloakOn(c);
+    msg = c.name + " cloaks: the Cloaked trait. It can't attack, nor be attacked unless found, and its shields are down.";
+  } else if (A.kind === "reveal") {
+    // one hidden ship within Long range, at random if there are several (p. 304); the GM confirms the range
+    const hid = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && x.cloaked && !x.defeated),
+      F = hid.length ? hid[Math.floor(Math.random() * hid.length)] : null;
+    if (F) F.foundBy = [...new Set(list(F.foundBy).concat(c.id))];
+    msg = F
+      ? c.name + " found " + F.name + "'s zone: until it moves, " + c.name + " may attack it, 2 harder. (Only if it's within Long range.)"
+      : c.name + " finds no hidden ship.";
+    if (F && F.hidden) {
+      // a ship veiled from the players: the line is the GM's, and the players hear what the GM tells them
+      A.done = msg + " It's still hidden from the players' screens: show it on its card if they should see it.";
+      addLog(msg, c.sceneId, "", {gm: true});
+      save();
+      renderRoster();
+      return;
+    }
+  } else if (A.kind === "warp" && c.cloaked) {
+    c.foundBy = list(c.foundBy).filter(x => x === "*"); // it moved: the ships that found it lose it (p. 304)
+    msg = c.name + " goes to warp: the ships that found it lose it.";
   } else if (A.kind === "pod") {
     msg = c.name + ": an escape pod gets away.";
   } else if (A.kind === "sepR") {

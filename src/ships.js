@@ -38,7 +38,7 @@ function shipCardHtml(c) {
   return html`<div class="card k-ship${c.defeated ? " down" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}">
     <div class="cardTop"><button class="cname" data-c="open">${c.name}</button>
     <span class="sub">${c.side === "gm" ? "NPC ship" : "Player ship"}${c.registry ? ", " + c.registry : ""}, Scale ${c.scale}, Resistance ${c.resistance}</span></div>
-    ${stepper(c.shieldsDown ? "Shields lowered" : "Shields", c.shields, shieldMax(c), "sh", shieldMarks(c.shieldsMax).map(k => k - 1))}
+    ${stepper(c.shieldsDown ? (c.cloaked ? "Shields down" : "Shields lowered") : "Shields", c.shields, shieldMax(c), "sh", shieldMarks(c.shieldsMax).map(k => k - 1))}
     <div class="chips">
       ${veilChip(c.hidden)}${c.side === "gm" ? "" : html`<button class="chip${c.reserve ? "" : " bad"}" data-c="reserve" aria-pressed="${String(!!c.reserve)}">Reserve Power: ${c.reserve ? "available" : "used"}</button>`}
       ${c.defeated ? html`<span class="chip bad">Destroyed</span>` : crit ? html`<span class="chip bad">Critical damage: no actions</span>` : ""}
@@ -49,7 +49,13 @@ function shipCardHtml(c) {
       ${list(c.persist).map((p, i) => html`<button class="chip bad" data-c="pe-${i}" aria-label="Stop the Persistent damage from ${p.name}">${p.name}: ${p.dmg} a round, ${p.rounds} left ×</button>`)}
       ${c.shakenPending ? html`<button class="chip bad" data-c="shaken">Shaken: the captain picks a result</button>` : ""}
       ${list(c.rerouted).map(k => html`<button class="chip" data-c="rr-${k}" aria-label="Clear the power rerouted to ${cap(k)}">Reserve Power rerouted to ${cap(k)} ×</button>`)}
-      ${c.disarmed ? html`<span class="chip bad">Weapons not armed</span>` : ""}${c.shieldsDown ? html`<span class="chip bad">Shields lowered</span>` : ""}
+      ${c.disarmed ? html`<span class="chip bad">Weapons not armed</span>` : ""}${c.shieldsDown ? html`<span class="chip bad">${c.cloaked ? "Shields down" : "Shields lowered"}</span>` : ""}${
+        c.cloaked
+          ? html`<span class="chip" title="Core p. 220: it can't attack, nor be attacked unless found">Cloaked</span>${list(c.foundBy).map(id =>
+              id === "*" ? html`<span class="chip">Found: anyone may target it</span>` : charById(id) ? html`<span class="chip">Found by ${charById(id).name}</span>` : ""
+            )}`
+          : ""
+      }
       ${coreBreach(c) || c.core === "stable" ? html`<button class="chip bad" data-c="core">${c.core === "stable" ? "Reactor stabilized" : c.core === "ejected" ? "Reactor ejected: roll each round" : "Warp core breach: roll each round"}</button>` : ""}
       ${list(c.conds).map(k => html`<button class="chip bad" data-c="cd-${k}" aria-label="Clear: ${SHIP_COND[k] || k}">${SHIP_COND[k] || k} ×</button>`)}
       ${shotChips(c)}

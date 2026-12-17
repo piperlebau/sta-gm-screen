@@ -181,7 +181,8 @@ function tileSelects(root) {
         s.classList.add("k-tiled");
         s.tabIndex = -1;
         // LCARS rows (DESIGN.md rule 13): a short label becomes the row's cap on the left; a long one a label bar above
-        if (lab && lab.nextElementSibling === s && !lab.closest(".k-row")) {
+        // (not a label kept for screen readers only: out of the flow, it left the tiles in the cap's narrow column)
+        if (lab && lab.nextElementSibling === s && !lab.closest(".k-row") && !lab.classList.contains("sr")) {
           if (lab.textContent.trim().length <= 16) {
             const row = document.createElement("div"),
               col = document.createElement("div");
