@@ -1393,6 +1393,11 @@ async def helm(b):
     await pg.evaluate("closeDlg(); nextRoundGo()"); await pg.wait_for_timeout(100)
     await pg.evaluate("stationsDlg(charById('aj'))"); await pg.select_option("#stBy", "hlm"); await pg.click('[data-sta="evasive"]')
     check("Efficient Evasion: a second Evasive Action in a row adds 1 Momentum", await pg.evaluate("state.momentum") == min(6, m1 + 1))
+    # counted per pilot (p. 158, rulings audit 12-17): someone else flew it last round, so no streak
+    m2 = await pg.evaluate("state.momentum")
+    await pg.evaluate("closeDlg(); charById('aj').evaBy = 'someone else'; nextRoundGo()"); await pg.wait_for_timeout(100)
+    await pg.evaluate("stationsDlg(charById('aj'))"); await pg.select_option("#stBy", "hlm"); await pg.click('[data-sta="evasive"]')
+    check("Efficient Evasion counts the pilot's own streak, not the ship's", await pg.evaluate("state.momentum") == m2)
     # Crew Support for one department only (Dedicated Personnel, Core p. 220): used first for that department
     await pg.evaluate("const a = charById('aj'); a.crewSupport = 4; a.crewFor = {engineering: 2}; state.crewSupport = null; save()")
     got = await pg.evaluate("[csSpend('engineering', 1), csSpend('engineering', 2), csSpend('science', 1), crewSupport().used, crewSupport().deptUsed.engineering, crewSupport().limit].join()")

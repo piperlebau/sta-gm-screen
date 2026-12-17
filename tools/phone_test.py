@@ -807,6 +807,28 @@ async def hidetal1217(b):
         check("no Threat: it won't send, and says why", "Not enough Threat" in await gm.inner_text("#cMsg"))
         check("no page errors (phone hidetal1217)", not errs, errs[:2])
 
+async def cloak1217(b):
+    """2026-12-17 the owner: players can't see a cloaked enemy ship (Core p. 220) unless one of their ships found it
+    (Reveal, p. 304, or the GM's "They can target it") or has Anti-Cloak Sensors (p. 367)."""
+    with Server(8869 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+          const add = (t, n, side, id) => { const c = fromShip(sh(t), n, side); c.id = id; c.hidden = false; state.chars.push(c); };
+          add("B'rel-class Bird of Prey", 'Korvat', 'gm', 'bp'); add('Constitution-class', 'USS Ajax', 'crew', 'aj');
+          state.shareLog = true; addLog('Korvat hails the Ajax.'); save(); }""")
+        await settle(1200)
+        check("seen: the phone has its name", "Korvat" in await pl.content())
+        await gm.evaluate("cloakOn(charById('bp')); cur().acting = 'bp'; save()"); await settle(1200)
+        txt = await pl.content(); i = txt.find("Korvat")
+        check("cloaked: no line naming it, and it isn't shown acting", i < 0, txt[max(0, i - 300):i + 100])
+        await gm.evaluate("shipActApply({kind: 'reveal', id: 'aj'}, 0, 0)"); await settle(1200)
+        check("found by the players' ship with Reveal: seen again", "Korvat" in await pl.content())
+        await gm.evaluate("charById('bp').foundBy = []; charById('aj').special.push({name: 'Anti-Cloak Sensors', text: ''}); save()"); await settle(1200)
+        check("a players' ship here with Anti-Cloak Sensors sees it", "Korvat" in await pl.content())
+        await gm.evaluate("charById('aj').special.pop(); cloakOff(charById('bp')); save()"); await settle(1200)
+        check("decloaked: seen", "Korvat" in await pl.content())
+        check("no page errors (phone cloak1217)", not errs, errs[:2])
+
 async def gmlog1216(b):
     """2026-12-16 council review: a log line marked GM only never reaches the phones; the GM can hide any line, and show
     it again."""
@@ -887,7 +909,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217), ("cloak1217", cloak1217)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

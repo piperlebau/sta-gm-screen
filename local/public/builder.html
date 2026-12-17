@@ -1924,7 +1924,8 @@ const FORCEFIELD = 3;
 
 // ---- batch 6: resisting a request with Stress (Core pp. 280 to 282): the asker's successes, +1 for each 2 Momentum spent
 // (Repeatable), +1 for each lie that worked and each piece of evidence the target accepted. The book's "adds 1 Difficulty
-// ... to the severity" (p. 281) is read as +1 severity, as the rules entry has it.
+// ... to the severity" (p. 281) is taken as +1 severity. A ruling, not the book's settled reading: data/conflict.json's
+// entry says the book is unclear, and the p. 282 example uses "severity" for the Difficulty instead (rulings audit 12-17).
 const socialSeverity = o => {
   const n = k => Math.max(0, parseInt((o || {})[k], 10) || 0);
   return n("succ") + Math.floor(n("mom") / 2) + n("lies") + n("evidence");

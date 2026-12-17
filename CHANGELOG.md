@@ -3,6 +3,18 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-17 Cloaked ships unseen by the players; the rulings audit (Claude Opus 5.5)
+- Phones (server.js cloakHid): a cloaked NPC ship is veiled like a hidden one (no log line naming it, not in the turn list,
+  never shown acting) until a players' ship finds it with Reveal, the GM says "They can target it", or a players' ship in
+  its scene has Anti-Cloak Sensors (Core pp. 220, 304, 367). The owner's request.
+- "It moved" and "They can target it" log lines are GM only.
+- Rulings audit (docs/review/rulings-audit.md, a fresh agent; 23 of my rulings against the books): 13 match, 1 differs,
+  8 real gaps, 1 choice written as a reading.
+  - Fixed: Efficient Evasion counts the pilot's own streak, not the ship's (p. 158).
+  - Wording: the lie severity comment (rules.js) now says it's a ruling; HANDOFF's Prepare and Warrior's Spirit lines.
+- HANDOFF: her 12-10 answers 2 to 12 and the alert decision listed in section 10; two working rules (search for her
+  earlier answers before asking; never call a choice "the plain reading").
+- Tests: phone_test cloak1217; gm_test helm (Efficient Evasion per pilot).
 ## 2026-12-16 The Cloaking Device (Claude Opus 5.5)
 - Stations, Tactical: Cloak (Control + Engineering, Difficulty 2, assisted by Engines + Security; Reserve Power, none for
   an NPC ship), Decloak (a minor action), and "They can target it" (the GM's call for the book's other ways). Helm: "It

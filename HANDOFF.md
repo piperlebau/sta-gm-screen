@@ -100,6 +100,10 @@ Publish and deliver after each batch:
 Rulings and checks:
 - The books are the authority. Where a book is unclear, make a ruling, label it, and let her decide.
 - An own-words summary must be as accurate as the rule. Do not drop a condition, a number or an exception.
+- Before asking her a rules question or writing a ruling here, search CHANGELOG ("answer", "her", "owner"), this
+  section and the Sheet's F and G columns for an earlier answer. On 12-16 her answer 8 (12-10) was missed, asked again
+  and recorded the other way round.
+- Don't call your own choice "the plain reading". If the book doesn't say, say so, and label the choice a ruling.
 - Before you call something a conflict, a ruling or a fix, read the whole section, its boxes and the pages it points
   to. Search the whole book for every mention. Partial reads caused three errors on 2026-12-01.
 - docs/core-coverage.md was written by fast checkers. Check each Missing or Differs row in the book before you build.
@@ -197,10 +201,22 @@ Each line: the rule, the page, the ruling. "Hers" means she decided it.
   T'Liss's early cloak is Difficulty 3 and can't go to warp. A cloaked ship can't attack (ram included). Only a ship that
   found it with Reveal (+2, until it moves) or has Anti-Cloak Sensors (+1, never both) may target it. The GM's "They can
   target it" covers the book's other ways, with no Difficulty added, since the book gives none (ruling, not raised).
+- **Her 12-10 answers** (CHANGELOG 2026-12-10, "fresh check"; all built unless said):
+  - Extra minor action (p. 288) and Direct or an extra major action (pp. 260, 289, 293): not Immediate, so never paid with
+    Threat by players (answers 2, 3).
+  - A lie (p. 280): the target needs more successes than the liar to see through it (answer 4).
+  - Bridge stations (p. 194): 7 positions, merged per ship; a merged station keeps a second seat if any part qualifies;
+    Override a taken station at +1 (p. 300) (answer 5). Not built yet (the big build).
+  - Ship talents that change printed numbers are added on top for the book's NPC ships too (answer 6).
+  - Cloak: answers 7 to 9 (see Cloak above).
+  - Moq'var's Personal Threat 10 (answer 10); the Romulan Uhlan has no focuses (answer 11); D'Deridex at Scale 7 with
+    Disruptor Banks 10 and Tractor 6 (answer 12).
+  - Alert status at the start of a ship fight (Toolkit p. 29): Red by default, Yellow or No alert; a hit sends it to Red
+    (decision a).
 - **Small craft power** (p. 185, hers 12-16, replaces the 12-09 reading): no Reroute Power bonus on Warp or Regenerate
   Shields, and a shuttlepod can't go to warp.
-- **Warrior's Spirit for NPCs** (pp. 153 and 347, 12-16): an NPC's defence dice bought by spending Threat count as
-  "adding Threat".
+- **Warrior's Spirit for NPCs** (pp. 153 and 347, 12-16): an NPC's dice bought by spending Threat, on attack or
+  defence, count as "adding Threat" (roller.js and attack.js both do this).
 - **Glancing Impact** (p. 158, hers): +2 Resistance only after the pilot wins an opposed Evasive Action roll, until the
   start of the pilot's next turn (rules.js glanceOn).
 - **Ship damage** (pp. 311, 348, agreed): a system is destroyed at breaches of half the Scale or more. An NPC ship is
@@ -223,7 +239,8 @@ Each line: the rule, the page, the ruling. "Hers" means she decided it.
 - **Prone and range** (p. 288): no zones, so the Attack dialog asks "From Medium range or further".
 - **Opposed attacks** (p. 256): Guard, prone and Reach change the final Difficulty after the defender's successes.
 - **Quick to Action, Decisive Leadership** (hers): reminders, shown as a free Keep the initiative button.
-- **Prepare at Tactical** (p. 305): shields count as raised and weapons as armed until someone takes Prepare.
+- **Prepare at Tactical** (p. 305): settled by her alert decision (a) (Game Toolkit p. 29): Red alert by default, so
+  shields raised and weapons armed until someone takes Prepare.
 - **Shield marks** (pp. 185, 308, 309): drawn at "below half" and "below a quarter".
 - **Former Initiate and Joined** (p. 154): the builder blocks either after the other.
 - **Mixed heritage** (p. 99): the second species is kept as `heritage`. Only the builder uses it.

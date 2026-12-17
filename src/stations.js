@@ -118,12 +118,15 @@ function condsTurnStart(who) {
 function helmTalents(c, k, by) {
   const sc = state.scenes.find(x => x.id === c.sceneId) || cur();
   if (k === "evasive") {
-    // Efficient Evasion: the second Evasive Action in a row in a scene (the round before too) adds 1 Momentum
-    if (by && hasTalent(by, "Efficient Evasion") && c.evaLast === sc.round - 1 && c.side !== "gm") {
+    // Efficient Evasion (p. 158): the pilot's own second Evasive Action in a row in a scene (the round before too) adds 1
+    // Momentum. Counted per pilot (rulings audit 12-17): a pilot who takes over the helm starts a new streak
+    const pid = by ? by.id : "";
+    if (by && hasTalent(by, "Efficient Evasion") && c.evaLast === sc.round - 1 && c.evaBy === pid && c.side !== "gm") {
       state.momentum = Math.min(6, state.momentum + 1);
       addLog(by.name + " kept up the evasive flying (Efficient Evasion): +1 Momentum.", c.sceneId);
     }
     c.evaLast = sc.round;
+    c.evaBy = pid;
   }
   // Strafing Run: Keeping the Initiative right after this Attack Pattern costs nothing (play.js), and the next attacker re-rolls a d20
   if (k === "pattern" && by && hasTalent(by, "Strafing Run")) sc.strafe = {by: by.id, round: sc.round};
@@ -259,7 +262,7 @@ onDlg("sta", b => {
         a.k === "moved" ? c.name + " moved: the ships that found it lose it." : list(c.foundBy).includes("*") ? c.name + " is cloaked, but it has been found: any ship may target it." : c.name + " is hidden again.",
         c.sceneId,
         "",
-        {gm: !!c.hidden}
+        {gm: true} // the GM's bookkeeping: who has found a cloaked ship isn't the players' to see
       );
       save();
       renderRoster();

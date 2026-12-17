@@ -1339,6 +1339,7 @@ function endScene(newName, into) {
       c.regainTries = 0; // Regain Power gets harder with each try in a scene (p. 303)
       c.conds = list(c.conds).filter(k => !["mod", "pattern", "weak", "tractor", "evasive", "dfire"].includes(k));
       c.evaLast = null;
+      c.evaBy = "";
       if (c.shieldsDown) c.shields = 0; // lowered shields stay lowered: their maximum is 0 (Core p. 305)
       c.rerouted = []; // Reserve Power is a scene's (p. 185): rerouted power not used by now is gone
       c.secUsed = false; // Secondary Reactors, once a scene (p. 225)

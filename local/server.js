@@ -73,6 +73,13 @@ function playerShip(chars, sc) {
 }
 // NPCs and NPC ships the GM has not revealed yet (c.hidden): phones never get them, nor their names in any text.
 const veiled = c => !!(c && c.hidden && !crew(c) && !(c.kind === "ship" && c.side !== "gm"));
+// A cloaked NPC ship (Core p. 220) is unseen by the players until one of their ships finds it (Reveal, p. 304, or the GM's
+// "They can target it") or a players' ship in its scene has Anti-Cloak Sensors (p. 367). Until then it's veiled like a
+// hidden one: no name in any text, never the one acting.
+const antiCloak = x => (Array.isArray(x.special) ? x.special : []).some(t => /^anti-?cloak sensors$/i.test(String((t && t.name) || "").trim()));
+const cloakHid = (c, chars) => !!(c && c.kind === "ship" && c.side === "gm" && c.cloaked) &&
+  !(Array.isArray(c.foundBy) && c.foundBy.some(id => id === "*" || (chars || []).some(x => x && x.id === id && x.kind === "ship" && x.side !== "gm"))) &&
+  !(chars || []).some(x => x && x.kind === "ship" && x.side !== "gm" && x.sceneId === c.sceneId && !x.defeated && antiCloak(x));
 // Finds hidden characters' names in text, whole words only. Visible names are in the pattern too, longest first, so
 // "Klingon Warrior 2" (visible) is not mistaken for a hidden "Klingon Warrior".
 function veilMatcher(chars) {
@@ -86,7 +93,7 @@ function veilMatcher(chars) {
 // the matcher for a whole state: NPCs in a scene prepared ahead count as hidden (publicView)
 function veilState(st) {
   const s = st || {}, prep = new Set((s.scenes || []).filter(x => x && x.prep).map(x => x.id));
-  return veilMatcher((s.chars || []).map(c => (c && prep.has(c.sceneId) && !crew(c) ? Object.assign({}, c, {hidden: true}) : c)));
+  return veilMatcher((s.chars || []).map(c => (c && ((prep.has(c.sceneId) && !crew(c)) || cloakHid(c, s.chars)) ? Object.assign({}, c, {hidden: true}) : c)));
 }
 const veilHits = (m, s) => !!m && [...String(s).matchAll(m.re)].some(x => m.hid.has(x[0].toLowerCase()));
 function veilText(m, s) {
@@ -120,8 +127,8 @@ function publicView(charId) {
     // an unnamed scene is "Scene 2" on the GM screen (sceneLabel in state.js), so the same here
     scene: sc ? {name: sc.name || "Scene " + (scenes.indexOf(sc) + 1), round: sc.round || 1, next: (t => (t === "crew" ? "crew" : t === "gm" ? "npc" : ""))(sc.turn != null ? sc.turn : sc.init && sc.init.side ? (sc.init.side === "crew" ? "gm" : "crew") : ""),
       // who the GM has picked to act (board.js focusOn); a hidden NPC is left out, so the phone says the NPCs go next
-      acting: (a => (a && !a.defeated && !a.acted && !veiled(a) ? {id: a.id, name: a.name, crew: crew(a)} : null))(chars.find(c => c.id === sc.acting && c.sceneId === sc.id)), strafe: !!(sc.strafeRe && sc.strafeRe.round === sc.round), traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
-      turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !veiled(c) && !(c.kind === "ship" && c.side !== "gm")).map(c => Object.assign({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c)}, c.ally && !crew(c) ? {ally: true} : {}, c.stance && c.stance.prone ? {prone: true} : {}, c.stance && c.stance.guard ? {guard: true} : {}))} : null
+      acting: (a => (a && !a.defeated && !a.acted && !veiled(a) && !cloakHid(a, all) ? {id: a.id, name: a.name, crew: crew(a)} : null))(chars.find(c => c.id === sc.acting && c.sceneId === sc.id)), strafe: !!(sc.strafeRe && sc.strafeRe.round === sc.round), traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
+      turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !veiled(c) && !cloakHid(c, all) && !(c.kind === "ship" && c.side !== "gm")).map(c => Object.assign({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c)}, c.ally && !crew(c) ? {ally: true} : {}, c.stance && c.stance.prone ? {prone: true} : {}, c.stance && c.stance.guard ? {guard: true} : {}))} : null
   };
 }
 
