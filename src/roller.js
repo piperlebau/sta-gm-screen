@@ -311,6 +311,8 @@ function talOthers(who, side) {
     pcs = state.chars.filter(x => x.kind === "pc" && !x.defeated && x !== who && (!x.practice || x.sceneId === cur().id)),
     out = as ? [{c: as, role: "assist"}] : [];
   if (side === "crew") pcs.forEach(c => out.push({c, role: "ally"}));
+  // a non-player character here who is hard to find (Guile and Cunning, The Shroud): GM-only, like this roller
+  if (side === "crew") hiders(cur().id, who).forEach(c => out.push({c, role: "hider"}));
   if (T && !isShip(T)) out.push({c: T, role: "target"});
   if (side === "gm")
     near.forEach(c => {

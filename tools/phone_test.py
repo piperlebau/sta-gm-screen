@@ -783,6 +783,30 @@ async def calltraits1216(b):
         check("the phone's roll is Difficulty 3 and names the trait", "Difficulty 3" in body and "Darkness +2" in body, body[:200])
         check("no page errors (phone calltraits1216)", not errs, errs[:2])
 
+async def hidetal1217(b):
+    """2026-12-17 council review M4: Ask to roll offers the GM the talents of NPCs here that make them hard to find
+    (Guile and Cunning, The Shroud), as the roller does. The phone gets only the Difficulty, never the NPC's name;
+    Guile and Cunning's 1 Threat leaves the pool (an NPC spends where a player adds, p. 347)."""
+    with Server(8868 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate(NPC, ["Romulan Uhlan", "rom"]); await gm.evaluate(NPC, ["Jem'Hadar Warrior", "jh"])
+        await gm.evaluate("state.threat = 4; save(); pools(); callRoll(charById('pc1'))"); await gm.wait_for_timeout(200)
+        tal = await gm.inner_text("#cTal")
+        check("Ask to roll lists both NPC talents", "Guile and Cunning" in tal and "The Shroud" in tal, tal[:200])
+        await gm.select_option("#cAttr", "insight"); await gm.select_option("#cDept", "science"); await gm.fill("#cDiff", "1")
+        await gm.check('#cTal [data-ctk^="hider-rom-"]'); await gm.check('#cTal [data-ctk^="hider-jh-"]')
+        check("ticked: Difficulty 1 + 1 + 3", "Difficulty 5" in await gm.inner_text("#cPrev"), await gm.inner_text("#cPrev"))
+        await gm.click('[data-call="send"]'); await settle(900)
+        body = await pl.inner_text("#dlgBody")
+        check("the phone's roll is Difficulty 5, with no NPC or talent named", "Difficulty 5" in body and not any(w in body for w in ["Romulan", "Jem'Hadar", "Guile", "Shroud"]), body[:200])
+        check("Guile and Cunning's Threat left the pool", await gm.evaluate("state.threat") == 3)
+        check("the log line is GM only", await gm.evaluate("state.log.some(x => x.gm && /Guile and Cunning/.test(x.text))") and "(Romulan Uhlan)" not in await pl.content())
+        await gm.evaluate("closeDlg(); state.threat = 0; save(); callRoll(charById('pc1'))"); await gm.wait_for_timeout(200)
+        await gm.select_option("#cAttr", "insight"); await gm.select_option("#cDept", "science")
+        await gm.check('#cTal [data-ctk^="hider-rom-"]'); await gm.click('[data-call="send"]'); await gm.wait_for_timeout(200)
+        check("no Threat: it won't send, and says why", "Not enough Threat" in await gm.inner_text("#cMsg"))
+        check("no page errors (phone hidetal1217)", not errs, errs[:2])
+
 async def gmlog1216(b):
     """2026-12-16 council review: a log line marked GM only never reaches the phones; the GM can hide any line, and show
     it again."""
@@ -863,7 +887,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

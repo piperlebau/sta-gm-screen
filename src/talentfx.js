@@ -143,7 +143,8 @@ const TALENT_FX = [
 ];
 // talents held by someone else that bear on this roll. role: "assist" (the holder is the assistant), "ally" (another player
 // character, here or not: Collaboration and Methodical Planning need no presence), "target" (the holder is the target of this
-// attack), "guard" (the holder is on the target's side), "foe" (the holder is on the other side of a GM roll). Same fields
+// attack), "guard" (the holder is on the target's side), "foe" (the holder is on the other side of a GM roll), "hider" (a
+// non-player character in the scene, on a player's roll: shown to the GM only, in the roller and in Ask to roll). Same fields
 // as above. Checked against the book on 2026-11-26 by an independent agent.
 const TALENT_OTHER = [
   // the assistant (Core pp. 150 to 164)
@@ -170,7 +171,12 @@ const TALENT_OTHER = [
   {n: "Defensive Training", role: "target", t: (c, x) => !!c.atk && talIs(x, c.atk), w: (c, x) => (x && x !== "X" ? "" : "If they trained against this kind of attack"), s: "1 Difficulty harder.", fx: {diff: 1}, on: 1},
   {n: "Killer's Instinct", role: "target", t: c => !!c.atk && c.deadly, s: "They may add 1 Threat to make this Deadly attack 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
   {n: "Close Protection", role: "guard", t: c => !!c.atk, w: () => "They protected the target after a successful attack, and this is the first attack on the target since, before their next turn", s: "1 Difficulty harder.", fx: {diff: 1}},
-  {n: "Guile and Cunning", role: "foe", w: () => "Detecting them or uncovering their actions", s: "They may add 1 Threat: 1 Difficulty harder.", fx: {diff: 1, threat: 1}}
+  {n: "Guile and Cunning", role: "foe", w: () => "Detecting them or uncovering their actions", s: "They may add 1 Threat: 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
+  // The Shroud (Jem'Hadar, p. 153): 1 Threat as a minor action turns it on; it ends when they attack or choose to
+  {n: "The Shroud", role: "foe", w: () => "Observing, locating or targeting them while they're shrouded", s: "3 Difficulty harder.", fx: {diff: 3}},
+  // the same two held by a non-player character, on a player character's roll (council M4, 2026-12-17)
+  {n: "Guile and Cunning", role: "hider", w: () => "Detecting them or uncovering their actions", s: "Spend 1 Threat: 1 Difficulty harder (an NPC spends where a player would add, p. 347).", fx: {diff: 1, threat: 1}},
+  {n: "The Shroud", role: "hider", w: () => "Observing, locating or targeting them while they're shrouded", s: "3 Difficulty harder.", fx: {diff: 3}}
 ];
 // ---- talents and species abilities that bear on initiative and Threat (Core pp. 107, 110, 149, 150, 157 and 162). The
 // owner's choice (2026-12-02): reminders at the moment they apply, not automated. m is the moment: "first" (who acts first
@@ -208,7 +214,10 @@ function talentMoment(chars, m, spOf, round) {
 }
 // one line per talent: "Constantly Watching (Worf): an NPC going first costs 2 more Threat."
 const momentLines = rows => rows.map(r => r.n + " (" + r.who.join(", ") + "): " + r.s + ".");
-const ROLE_WORD = {assist: "assisting", ally: "", target: "the target", guard: "", foe: ""};
+// the non-player characters in a scene whose talents make them hard to find (TALENT_OTHER role "hider")
+const hiders = (sceneId, who) =>
+  state.chars.filter(x => x.sceneId === sceneId && x !== who && !isShip(x) && !isCrew(x) && !x.defeated && (hasTalent(x, "Guile and Cunning") || hasTalent(x, "The Shroud")));
+const ROLE_WORD = {assist: "assisting", ally: "", target: "the target", guard: "", foe: "", hider: ""};
 const talKey = s =>
   String(s || "")
     .toLowerCase()

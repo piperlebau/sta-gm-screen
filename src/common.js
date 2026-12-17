@@ -144,6 +144,13 @@ function tileName(text) {
   const m = /^(.*\S)\s+\(([^()]*)\)$/.exec(text.trim());
   return m ? [m[1], m[2]] : [text.trim(), ""];
 }
+function tileFit(box) {
+  for (const w of box.querySelectorAll(".nw")) {
+    const t = w.closest(".k-tile"),
+      cs = t && getComputedStyle(t);
+    if (t && t.clientWidth && w.getBoundingClientRect().width > t.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) w.classList.remove("nw");
+  }
+}
 function tileSelects(root) {
   if (!root) return;
   for (const s of root.querySelectorAll("select:not([multiple]):not([data-keep-select])")) {
@@ -204,6 +211,9 @@ function tileSelects(root) {
           return html`<button type="button" class="k-tile${num ? " k-has-num" : ""}" data-tile-val="${o.value}" aria-pressed="false"${s.disabled ? " disabled" : ""}>${raw(num)}<b>${nm}</b>${d ? html`<small>${d}</small>` : ""}</button>`;
         })
         .join("");
+      // ...unless it is wider than its tile ("Hand-to-Hand Combat" in a third of a dialog): then it may break at a hyphen.
+      // Measured once laid out (the dialog may still be opening)
+      requestAnimationFrame(() => tileFit(box));
     }
     for (const b of box.querySelectorAll(".k-tile")) b.setAttribute("aria-pressed", String(b.dataset.tileVal === s.value));
   }

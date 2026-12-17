@@ -49,10 +49,28 @@ function callShipDmg() {
   const sh = $("#cShip") ? state.chars.find(x => x.id === $("#cShip").value) : null;
   return sh ? Object.assign(sysDamage(sh, $("#cSys").value), {sh, sys: $("#cSys").value}) : null;
 }
+// Ask to roll: talents of non-player characters in the scene (Guile and Cunning, The Shroud), the same rows the roller
+// shows (talentfx.js role "hider"). GM-only: the phone gets the Difficulty, never the names (council M4)
+const callTalRows = c => hiders(c.sceneId, c).flatMap(h => talentRows(h, {crew: true}, "hider"));
+function callTalHtml(c) {
+  const rows = callTalRows(c);
+  return rows.length
+    ? html`<div class="talBox" id="cTal"><p class="sub">Their talents that may apply (only you see these). Tick one to use it.</p>${rows.map(
+        r => html`<div class="talRow"><label class="chk"><input type="checkbox" data-ctk="${r.key}"> <span><b>${r.label}</b> <span class="talW">${r.w}:</span> ${r.e.s}</span></label></div>`
+      )}</div>`
+    : "";
+}
+// the ticked rows: {diff, spend, names}
+function callTal() {
+  const c = charById(dlg.callFor),
+    on = new Set([...document.querySelectorAll("#cTal [data-ctk]:checked")].map(x => x.dataset.ctk)),
+    rows = c ? callTalRows(c).filter(r => on.has(r.key)) : [];
+  return {diff: rows.reduce((n, r) => n + (r.e.fx.diff || 0), 0), spend: rows.reduce((n, r) => n + (r.e.fx.threat || 0), 0), names: rows.map(r => r.label)};
+}
 const callDiff = () => {
   const d = callShipDmg();
   // the scene's traits count here as on the GM's roll (roller.js sceneTraitsHtml)
-  return Math.max(0, clamp(num("cDiff", 1), 0, 9) + sceneTraitMod("#cTraits select")) + (d && $("#cBrOn") && $("#cBrOn").checked && !d.destroyed && !d.critical ? d.n : 0);
+  return Math.max(0, clamp(num("cDiff", 1), 0, 9) + sceneTraitMod("#cTraits select")) + (d && $("#cBrOn") && $("#cBrOn").checked && !d.destroyed && !d.critical ? d.n : 0) + callTal().diff;
 };
 // common starting points for a task (the GM can change either half); our own shortlist, not a book table
 const QUICK_ROLLS = [
@@ -127,7 +145,7 @@ function callRoll(c) {
       <span><label for="cAttr">Attribute</label><select id="cAttr">${opt(ATTR, c.attributes)}</select></span><span>
       <label for="cDept">Department</label><select id="cDept">${opt(DEPT, c.departments)}</select></span></div><div class="two"><span><label for="cFocus">Focus that applies</label><select id="cFocus">
       <option value="">None, or let them decide</option>${list(c.focuses).map(f => html`<option>${f}</option>`)}</select></span></div>
-      ${oppHtml()}${sceneTraitsHtml("cTraits", "ct")}
+      ${oppHtml()}${sceneTraitsHtml("cTraits", "ct")}${callTalHtml(c)}
       ${all.length ? html`<label for="cShip">Ship assisting</label><select id="cShip"><option value="">None</option>${ships.map(x => html`<option value="${x.id}">${x.name}</option>`)}${away.map(x => html`<option value="${x.id}">${x.name}, in ${sn(x.sceneId)}</option>`)}</select><div class="two" id="cShipPick" hidden><span><label for="cSys">Ship system</label><select id="cSys"></select></span><span><label for="cSDept">Ship department</label><select id="cSDept"></select></span></div>
         <label class="chk" id="cBr" hidden><input id="cBrOn" type="checkbox" checked> <span id="cBrL"></span></label><p class="alert" id="cShipStop" hidden></p>` : ""}
       <p id="cMsg" class="sub" aria-live="polite">They tap Roll and the result comes back to Incoming and the roll log.</p>
@@ -208,6 +226,12 @@ onDlg("call=send", async b => {
     m.className = "alert";
     return;
   }
+  const ct = callTal();
+  if (ct.spend > state.threat) {
+    m.textContent = "Not enough Threat for " + ct.names.join(" and ") + ": it costs " + ct.spend + ", the pool has " + state.threat + ".";
+    m.className = "alert";
+    return;
+  }
   const what = $("#cWhat").value.trim().slice(0, 120),
     diff = Math.min(9, callDiff()),
     focus = $("#cFocus").value;
@@ -235,6 +259,13 @@ onDlg("call=send", async b => {
     sent = await pushTo(c, callPush);
   b.disabled = false;
   if (sent) askSave(c, "call", callId, callPush);
+  if (sent && ct.names.length) {
+    // the talents' cost leaves the pool now; the line is the GM's only (it names the NPC)
+    state.threat = Math.max(0, state.threat - ct.spend);
+    addLog(c.name + "'s roll: " + ct.names.join(", ") + " (+" + ct.diff + " Difficulty" + (ct.spend ? ", " + ct.spend + " Threat spent" : "") + ").", c.sceneId, "", {gm: true});
+    save();
+    pools();
+  }
   if (sent && assist && assist.reroute) {
     // the rerouted power goes with this roll (p. 185), as it does in the GM's roller and ship fire
     rerouteUse(sh, sys);

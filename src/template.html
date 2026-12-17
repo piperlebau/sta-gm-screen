@@ -848,6 +848,9 @@ body:not(.player) #dlg.docked #dlgBody label.chk{border:0;background:var(--k-pil
 body:not(.player) #dlg.docked #dlgBody label.chk{display:block;position:relative;padding:13px var(--k-space-3) 13px 48px;line-height:22px}
 body:not(.player) #dlg.docked #dlgBody label.chk>input{position:absolute;left:14px;top:13px;margin:0}
 body:not(.player) #dlg.docked #dlgBody label.chk .hint{display:inline}
+/* the auto toggle fills a taller edit row (Edit ship Limits): centre its words and box in it */
+body:not(.player) #dlg.docked #dlgBody label.chk.eAuto{display:flex;align-items:center;padding-top:0;padding-bottom:0}
+body:not(.player) #dlg.docked #dlgBody label.chk.eAuto>input{top:50%;transform:translateY(-50%)}
 body:not(.player) #dlg.docked #dlgBody label.chk:has(input:checked){background:var(--k-pick);border-color:var(--k-pick);color:var(--k-on-color)}
 body:not(.player) #dlg.docked #dlgBody label.chk:has(input:checked) *{color:var(--k-on-color)}
 body:not(.player) #dlg.docked #dlgBody label.chk *{color:var(--k-on-color)}

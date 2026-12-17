@@ -9,6 +9,18 @@ const fightStart = c => {
   const sc = state.scenes ? state.scenes.find(s => s.id === c.sceneId) : null;
   return (!sc || (sc.round || 1) === 1) && !state.chars.some(x => x.sceneId === c.sceneId && (x.acted || x.turns));
 };
+// small craft (Core p. 232): only Reroute Power enables what needs power. Warp needs power rerouted to Engines,
+// Regenerate Shields to Structure; the roll uses it up, and the ship's die is rolled as usual (p. 185; the owner's
+// ruling of 2026-12-16). A Sublight craft (the Shuttlepod, p. 233) has no warp at all.
+const SC_POWER = {warp: "engines", regen: "structure"};
+const isSublight = c => list(c && c.traits).some(t => /^sublight$/i.test(String(t).trim()));
+const scPowerOff = (c, a) => isSmallCraft(c) && c.side !== "gm" && SC_POWER[a.k] && ((a.k === "warp" && isSublight(c)) || !rerouteOn(c, SC_POWER[a.k]));
+const scPowerNote = (c, a) =>
+  isSmallCraft(c) && c.side !== "gm" && SC_POWER[a.k]
+    ? a.k === "warp" && isSublight(c)
+      ? " A sublight craft can't go to warp (p. 233)."
+      : " A small craft needs power rerouted to " + cap(SC_POWER[a.k]) + " first (p. 232)" + (rerouteOn(c, SC_POWER[a.k]) ? ": it is." : ".")
+    : "";
 const STATION_ACTS = [
   {k: "regen", st: "Operations", n: "Regenerate Shields", roll: ["control", "engineering"], assist: ["structure", "engineering"], reserve: true,
     diff: c => 2 + (c.shields === 0 ? 1 : 0), s: "Shields back equal to the roller's Engineering, +2 for each Momentum spent. 1 harder at 0 shields. Uses Reserve Power."},
@@ -157,9 +169,9 @@ function stationsDlg(c) {
           const row = (a, rare) => {
           // an NPC ship has no Reserve Power but may still Warp, unless its Engines have an unpatched breach (Technical
           // Manual p. 19, the owner's answer 7 of 2026-12-10)
-          const off = (a.reserve && c.side !== "gm" && !c.reserve) || (a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0),
+          const off = isSmallCraft(c) && SC_POWER[a.k] ? scPowerOff(c, a) : (a.reserve && c.side !== "gm" && !c.reserve) || (a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0),
             need = (a.target && !foes.length) || (a.noStruct && sepBlocked(c));
-          return html`<div class="stAct"><p><b>${rare ? a.st + ": " + a.n : a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}</p><div class="cardBtns">${
+          return html`<div class="stAct"><p><b>${rare ? a.st + ": " + a.n : a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}${scPowerNote(c, a)}</p><div class="cardBtns">${
             a.go
               ? html`<button type="button" class="btn" data-sta="${a.k}"${need ? " disabled" : ""}>${typeof a.go === "function" ? a.go(c) : a.go}</button>${
                   a.k === "abandon" && c.abandon ? html`<p class="sub">Ordered in round ${String(c.abandon.round)}: half the crew off by its end, everyone by the end of round ${String(c.abandon.round + 1)}.</p>` : ""
@@ -300,7 +312,11 @@ onDlg("sta", b => {
 });
 // open the roll set up for a station action (or a repair), assisted by the ship where the action says so
 function shipActRoll(c, a, act) {
-  if (a.reserve && c.side !== "gm") {
+  if (a.reserve && c.side !== "gm" && isSmallCraft(c) && SC_POWER[a.k]) {
+    // a small craft uses the power rerouted for it (p. 232); used up first, so the ship's die is rolled as usual
+    rerouteUse(c, SC_POWER[a.k]);
+    addLog(c.name + ": the power rerouted to " + cap(SC_POWER[a.k]) + " goes to " + a.n + " (a small craft); the ship's die is rolled as usual.", c.sceneId);
+  } else if (a.reserve && c.side !== "gm") {
     // the action uses the ship's Reserve Power; Improved Warp Drive (Core p. 224): going to warp, a d20 at or under
     // Engines keeps it
     const v = a.k === "warp" && hasTalent(c, "Improved Warp Drive") ? d20() : 0;

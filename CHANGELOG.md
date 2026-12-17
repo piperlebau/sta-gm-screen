@@ -3,6 +3,18 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-17 Small craft power, NPC talents on Ask to roll, two tidies (Claude Opus 5.5)
+- Small craft (the owner's ruling, Core pp. 185, 232, 233): Warp needs power rerouted to Engines, Regenerate Shields to
+  Structure. The roll uses that power up and the ship's die is rolled as usual (no reroute bonus). Reserve Power isn't
+  touched. A Sublight craft (the Shuttlepod) can't warp at all. The Stations dialog says why a button is off.
+- Ask to roll (council M4): NPCs here with Guile and Cunning or The Shroud are listed for the GM to tick, as in the
+  roller. The phone gets only the Difficulty. Guile and Cunning spends 1 Threat from the pool (p. 347); the log line is
+  GM only. It won't send without the Threat.
+- The GM roller lists the same two NPC talents on a player character's roll; The Shroud on a player character (a
+  Jem'Hadar) on a GM roll.
+- Edit ship: "Worked out from the numbers above" sits centred in its bar.
+- Tiles: a hyphenated word wider than its tile may break at a hyphen again ("Hand-to-Hand" overflowed its tile).
+- Tests: gm_test smallcraft1216, hidetal1217; phone_test hidetal1217.
 ## 2026-12-16 Edit ship and the phone's Edit my character in LCARS rows (Claude Opus 5.5)
 - The rows are one kit now (common.js eRow, eNum, eText, eArea), used by Edit, Edit ship and the phone's Edit my
   character.

@@ -2342,6 +2342,43 @@ async def frame1211(b):
     await pg.context.close()
 
 
+async def hidetal1217(b):
+    """2026-12-17 council review M4: a player character's roll in the GM roller lists NPC Guile and Cunning and The
+    Shroud; ticked, they raise the Difficulty, and Guile and Cunning spends 1 Threat."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC); await pg.evaluate(NPC, ["Romulan Uhlan", "rom"]); await pg.evaluate(NPC, ["Jem'Hadar Warrior", "jh"])
+    await pg.evaluate("state.threat = 4; save(); pools(); openRoll(charById('pc1'))"); await pg.wait_for_timeout(200)
+    await pg.evaluate("$('#rAttr').value = 'insight'; $('#rDept').value = 'science'; $('#rDiff').value = 1; rollFill(); rollInput()"); await pg.wait_for_timeout(100)
+    tal = await pg.inner_text("#rTal")
+    check("the roller lists both NPC talents on a player's roll", "Guile and Cunning" in tal and "The Shroud" in tal, tal[:200])
+    await pg.check('#rTal [data-tk^="hider-rom-"]'); await pg.check('#rTal [data-tk^="hider-jh-"]'); await pg.wait_for_timeout(100)
+    sm = await pg.inner_text("#dlgBody")
+    check("ticked: Difficulty 1 + 1 + 3, and 1 Threat", "Difficulty 5" in sm and "Threat" in sm, sm[-400:])
+    await pg.evaluate("closeDlg(); openRoll(charById('rom'))"); await pg.wait_for_timeout(200)
+    check("an NPC's own roll doesn't list them", "Guile and Cunning" not in await pg.inner_text("#dlgBody"))
+    check("no page errors (hidetal1217)", not errs, errs[:2])
+
+async def smallcraft1216(b):
+    """2026-12-16 the owner's ruling on small craft power (Core pp. 185, 232, 233): Warp needs power rerouted to Engines,
+    Regenerate Shields to Structure; the roll uses that up and the ship's die is rolled as usual; a Sublight craft
+    (the Shuttlepod) can't warp at all."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      const add = (t, n, id) => { const c = fromShip(sh(t), n, 'crew'); c.id = id; c.reserve = true; state.chars.push(c); };
+      add('Shuttlecraft', 'Galileo', 'sc'); add('Shuttlepod', 'Shuttlepod One', 'sp'); save(); renderRoster(); }""")
+    await pg.evaluate("stationsDlg(charById('sc'))")
+    check("a shuttlecraft can't warp until power is rerouted to Engines, and says so", await pg.is_disabled('[data-sta="warp"]:not([data-ok])') and "rerouted to Engines first" in await pg.inner_text("#dlgBody"))
+    check("nor Regenerate Shields until it's rerouted to Structure", await pg.is_disabled('[data-sta="regen"]:not([data-ok])'))
+    await pg.evaluate("closeDlg(); rerouteAdd(charById('sc'), 'engines'); save(); stationsDlg(charById('sc'))")
+    check("power rerouted to Engines: Warp is open", not await pg.is_disabled('[data-sta="warp"]:not([data-ok])'))
+    await pg.click('[data-sta="warp"]:not([data-ok])'); await pg.wait_for_timeout(100)
+    check("the roll uses the rerouted power up, keeps Reserve Power, and the ship's die is rolled as usual",
+          await pg.evaluate("[rerouteOn(charById('sc'), 'engines'), charById('sc').reserve, $('#rSys').value]") == [False, True, "engines"]
+          and await pg.evaluate("rollSetup().reroute") is False)
+    await pg.evaluate("closeDlg(); rerouteAdd(charById('sp'), 'engines'); save(); stationsDlg(charById('sp'))")
+    check("a Shuttlepod is sublight: no warp, even with power rerouted", await pg.is_disabled('[data-sta="warp"]:not([data-ok])') and "can't go to warp" in await pg.inner_text("#dlgBody"))
+    check("no page errors (smallcraft1216)", not errs, errs[:2])
+
 async def typedrr1216(b):
     """2026-12-16 council review M2: typed real dice can be re-rolled on the GM screen. The re-rolled dice are rolled at the
     table and their new values typed; nothing is paid until every new value is in."""
@@ -2531,7 +2568,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
