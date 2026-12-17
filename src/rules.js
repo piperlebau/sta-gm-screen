@@ -231,9 +231,18 @@ const cloakMod = (A, T) => (!T || !T.cloaked ? 0 : hasTalent(A, "Anti-Cloak Sens
 function cloakOn(c) {
   c.cloaked = true;
   c.foundBy = [];
+  // the players had seen it before it cloaked (not veiled, not in a scene prepared ahead): what they saw stays on their
+  // phones; anything logged after it cloaked doesn't (server.js; the owner, 12-17). cloakT is set once the cloak's own
+  // log line is in (stations.js), so that line stays too
+  const sc = typeof state !== "undefined" && state.scenes ? state.scenes.find(x => x.id === c.sceneId) : null;
+  c.cloakSeen = !c.hidden && !(sc && sc.prep);
+  c.cloakT = Date.now();
   if (!c.shieldsDown) shieldsToggle(c); // down, keeping what they were for when they're raised again
 }
 function cloakOff(c) {
+  // the time it spent cloaked and unfound by the players' ships stays hidden from their phones after it decloaks (server.js)
+  const crewFound = list(c.foundBy).some(id => id === "*" || (typeof state !== "undefined" && state.chars.some(x => x.id === id && isShip(x) && x.side !== "gm")));
+  if (c.cloaked && c.side === "gm" && !crewFound && c.cloakT) c.cloakGaps = list(c.cloakGaps).concat([[c.cloakT, Date.now()]]).slice(-10);
   c.cloaked = false;
   c.foundBy = [];
 }

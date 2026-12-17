@@ -560,6 +560,7 @@ function shipActApply(A, eng, m, atCost) {
   }
   A.done = msg || "Done.";
   if (msg) addLog(msg, c.sceneId);
+  if (A.kind === "cloak") c.cloakT = Date.now(); // the cloak's own line is before this: players who saw the ship keep it
   save();
   renderRoster();
 }

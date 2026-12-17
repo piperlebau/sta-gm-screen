@@ -80,6 +80,12 @@ const antiCloak = x => (Array.isArray(x.special) ? x.special : []).some(t => /^a
 const cloakHid = (c, chars) => !!(c && c.kind === "ship" && c.side === "gm" && c.cloaked) &&
   !(Array.isArray(c.foundBy) && c.foundBy.some(id => id === "*" || (chars || []).some(x => x && x.id === id && x.kind === "ship" && x.side !== "gm"))) &&
   !(chars || []).some(x => x && x.kind === "ship" && x.side !== "gm" && x.sceneId === c.sceneId && !x.defeated && antiCloak(x));
+// A cloaked ship the players had seen before it cloaked (c.cloakSeen): lines logged up to its cloaking stay; later ones
+// naming it don't (the owner, 12-17)
+const nameRe = n => new RegExp("(?<![\\p{L}\\p{N}_])" + String(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}_])", "iu");
+const cloakLater = (x, ships) => ships.some(c => x.t > (c.cloakT || 0) && nameRe(c.name).test(String(x.text)));
+// lines from a time a ship was cloaked and unfound stay hidden after it decloaks (c.cloakGaps, rules.js cloakOff)
+const inCloakGap = (x, chars) => chars.some(c => c && Array.isArray(c.cloakGaps) && c.cloakGaps.some(g => Array.isArray(g) && x.t > g[0] && x.t < g[1]) && c.name && nameRe(c.name).test(String(x.text)));
 // Finds hidden characters' names in text, whole words only. Visible names are in the pattern too, longest first, so
 // "Klingon Warrior 2" (visible) is not mistaken for a hidden "Klingon Warrior".
 function veilMatcher(chars) {
@@ -93,7 +99,8 @@ function veilMatcher(chars) {
 // the matcher for a whole state: NPCs in a scene prepared ahead count as hidden (publicView)
 function veilState(st) {
   const s = st || {}, prep = new Set((s.scenes || []).filter(x => x && x.prep).map(x => x.id));
-  return veilMatcher((s.chars || []).map(c => (c && ((prep.has(c.sceneId) && !crew(c)) || cloakHid(c, s.chars)) ? Object.assign({}, c, {hidden: true}) : c)));
+  // a cloaked ship nobody has found is hidden; one they saw before it cloaked only from later lines (cloakLater)
+  return veilMatcher((s.chars || []).map(c => (c && ((prep.has(c.sceneId) && !crew(c)) || (cloakHid(c, s.chars) && !c.cloakSeen)) ? Object.assign({}, c, {hidden: true}) : c)));
 }
 const veilHits = (m, s) => !!m && [...String(s).matchAll(m.re)].some(x => m.hid.has(x[0].toLowerCase()));
 function veilText(m, s) {
@@ -109,6 +116,7 @@ function publicView(charId) {
   const all = (s.chars || []).filter(c => !c.practice && c.sceneId !== prac), chars = all.filter(c => !prep.has(c.sceneId) || crew(c)), scenes = (s.scenes || []).filter(x => x.id !== prac && !prep.has(x.id));
   const m = veilState({scenes: s.scenes, chars: all});
   const me = chars.find(c => c.id === charId && crew(c)) || null;
+  const seenCloaked = all.filter(c => c && c.name && c.cloakSeen && cloakHid(c, all));
   const act = (s.scenes || [])[s.active || 0], back = act && act.id === prac ? scenes.find(x => x.id === s.practice.back) : act && !prep.has(act.id) ? act : null;
   const sc = (me && scenes.find(x => x.id === me.sceneId)) || back || scenes[0] || null;
   return {
@@ -123,7 +131,7 @@ function publicView(charId) {
     // the campaign year (for uniform colours) and the stardate the GM set, if any
     year: (s.campaign && +s.campaign.year) || 0, stardate: String(s.stardate || "").slice(0, 20),
     // a log line that names a hidden character, or one marked GM only (log.js addLog), is left out entirely
-    log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id && !x.gm && !veilHits(m, x.text)).slice(-5).map(x => ({t: x.t, text: x.text})) : [],
+    log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id && !x.gm && !veilHits(m, x.text) && !cloakLater(x, seenCloaked) && !inCloakGap(x, all)).slice(-5).map(x => ({t: x.t, text: x.text})) : [],
     // an unnamed scene is "Scene 2" on the GM screen (sceneLabel in state.js), so the same here
     scene: sc ? {name: sc.name || "Scene " + (scenes.indexOf(sc) + 1), round: sc.round || 1, next: (t => (t === "crew" ? "crew" : t === "gm" ? "npc" : ""))(sc.turn != null ? sc.turn : sc.init && sc.init.side ? (sc.init.side === "crew" ? "gm" : "crew") : ""),
       // who the GM has picked to act (board.js focusOn); a hidden NPC is left out, so the phone says the NPCs go next

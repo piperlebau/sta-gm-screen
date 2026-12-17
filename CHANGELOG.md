@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-17 Cloaked ships the players had already seen (Claude Opus 5.5)
+- The owner: a ship the players had seen before it cloaked keeps what they saw (earlier log lines and the cloak's own
+  line); anything logged after it cloaked doesn't reach the phones. A ship they never saw (veiled, or in a scene
+  prepared ahead, when it cloaked) stays fully hidden. Either way it's out of the turn list while cloaked and unfound.
+- After it decloaks, lines from the time it was cloaked and unfound by the players' ships stay hidden (c.cloakGaps).
+- rules.js cloakOn sets c.cloakSeen and c.cloakT; cloakOff records the gap; server.js cloakLater and inCloakGap.
+- Tests: phone_test cloak1217 rewritten (10 checks).
 ## 2026-12-17 Cloaked ships unseen by the players; the rulings audit (Claude Opus 5.5)
 - Phones (server.js cloakHid): a cloaked NPC ship is veiled like a hidden one (no log line naming it, not in the turn list,
   never shown acting) until a players' ship finds it with Reveal, the GM says "They can target it", or a players' ship in

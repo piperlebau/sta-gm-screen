@@ -809,24 +809,33 @@ async def hidetal1217(b):
 
 async def cloak1217(b):
     """2026-12-17 the owner: players can't see a cloaked enemy ship (Core p. 220) unless one of their ships found it
-    (Reveal, p. 304, or the GM's "They can target it") or has Anti-Cloak Sensors (p. 367)."""
+    (Reveal, p. 304, or the GM's "They can target it") or has Anti-Cloak Sensors (p. 367). If they had seen it before it
+    cloaked, what they saw stays (the cloak's own line too); later lines and the turn list don't show it."""
     with Server(8869 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
         gm, pl, errs = await gm_and_player(b, srv)
         await gm.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
-          const add = (t, n, side, id) => { const c = fromShip(sh(t), n, side); c.id = id; c.hidden = false; state.chars.push(c); };
-          add("B'rel-class Bird of Prey", 'Korvat', 'gm', 'bp'); add('Constitution-class', 'USS Ajax', 'crew', 'aj');
+          const add = (t, n, side, id, hid) => { const c = fromShip(sh(t), n, side); c.id = id; c.hidden = hid; state.chars.push(c); };
+          add("B'rel-class Bird of Prey", 'Korvat', 'gm', 'bp', false); add('Constitution-class', 'USS Ajax', 'crew', 'aj', false);
+          add("B'rel-class Bird of Prey", 'Vorn', 'gm', 'vn', true);
           state.shareLog = true; addLog('Korvat hails the Ajax.'); save(); }""")
         await settle(1200)
-        check("seen: the phone has its name", "Korvat" in await pl.content())
-        await gm.evaluate("cloakOn(charById('bp')); cur().acting = 'bp'; save()"); await settle(1200)
-        txt = await pl.content(); i = txt.find("Korvat")
-        check("cloaked: no line naming it, and it isn't shown acting", i < 0, txt[max(0, i - 300):i + 100])
+        check("seen: the phone has its name", "Korvat hails" in await pl.content())
+        await gm.evaluate("shipActApply({kind: 'cloak', id: 'bp'}, 0, 0); cur().acting = 'bp'; save()"); await settle(300)
+        await gm.evaluate("addLog('Korvat moves to flank the Ajax.'); save()"); await settle(1200)
+        txt = await pl.content()
+        check("seen before it cloaked: the old line and the cloak line stay", "Korvat hails" in txt and "Korvat cloaks" in txt)
+        check("but nothing after it cloaked", "Korvat moves to flank" not in txt)
+        check("and it's not in the turn list or shown acting", "Korvat" not in await pl.inner_text("#pTurns"))
+        await gm.evaluate("cloakOn(charById('vn')); charById('vn').hidden = false; addLog('Vorn closes in.'); save()"); await settle(1200)
+        check("never seen (it arrived cloaked): nothing naming it", "Vorn" not in await pl.content())
         await gm.evaluate("shipActApply({kind: 'reveal', id: 'aj'}, 0, 0)"); await settle(1200)
-        check("found by the players' ship with Reveal: seen again", "Korvat" in await pl.content())
-        await gm.evaluate("charById('bp').foundBy = []; charById('aj').special.push({name: 'Anti-Cloak Sensors', text: ''}); save()"); await settle(1200)
-        check("a players' ship here with Anti-Cloak Sensors sees it", "Korvat" in await pl.content())
-        await gm.evaluate("charById('aj').special.pop(); cloakOff(charById('bp')); save()"); await settle(1200)
-        check("decloaked: seen", "Korvat" in await pl.content())
+        found = await gm.evaluate("['bp', 'vn'].find(id => charById(id).foundBy.includes('aj'))")
+        check("found by the players' ship with Reveal: seen again", ("Korvat moves to flank" if found == "bp" else "Vorn closes in") in await pl.content(), found)
+        await gm.evaluate("charById('bp').foundBy = []; charById('vn').foundBy = []; charById('aj').special.push({name: 'Anti-Cloak Sensors', text: ''}); save()"); await settle(1200)
+        check("a players' ship here with Anti-Cloak Sensors sees them", "Vorn closes in" in await pl.content() and "Korvat moves" in await pl.content())
+        await gm.evaluate("charById('aj').special.pop(); cloakOff(charById('bp')); addLog('Korvat opens fire.'); save()"); await settle(1200)
+        txt = await pl.content()
+        check("decloaked: seen, but what it did while cloaked and unfound stays hidden", "Korvat opens fire" in txt and "Korvat moves to flank" not in txt)
         check("no page errors (phone cloak1217)", not errs, errs[:2])
 
 async def gmlog1216(b):
