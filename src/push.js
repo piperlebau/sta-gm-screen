@@ -246,7 +246,8 @@ onDlg("call=send", async b => {
         sys,
         sdept,
         reroute: rerouteOn(sh, sys), // Reroute Power (Core p. 185): the phone counts the ship's die as a 1, complications double
-        suite: sensorSuites(sh, sys) // Advanced Sensor Suites (Core p. 219): the phone rolls a second ship die
+        suite: sensorSuites(sh, sys), // Advanced Sensor Suites (Core p. 219): the phone rolls a second ship die
+        proto: protoAssist(sh) // Experimental Vessel (p. 216): the ship's die has complication range +2
       }
     : null;
   lastCall[c.id] = {what, attr, dept, diff: clamp(num("cDiff", 1), 0, 9), focus, ship: sh ? sh.id : "", sys, sdept};

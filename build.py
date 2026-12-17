@@ -103,8 +103,9 @@ for e in data:
 C24 = json.loads((out_dir / "c24.json").read_text()) if (out_dir / "c24.json").exists() else {}
 for t in C24.get("talents") or []:
     data.append({"id": "tal-c24-" + t["id"], "section": "talents", "group": "24th Century Campaign Guide", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "keywords": ["talent", "24th century", (t.get("category") or "").lower()]})
-for t in opt("ship_talents.json"):  # Core pp. 218 to 225, own-words summaries
-    data.append({"id": "shiptal-" + t["id"], "section": "starships", "group": "Starship talents", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["starship talent", "ship talent"]})
+for t in opt("ship_talents.json"):  # Core pp. 218 to 225, own-words summaries; a few from other books carry "book"
+    other = t.get("book")  # not a book the rulebook viewer opens: the page goes in the text, with no page button
+    data.append({"id": "shiptal-" + t["id"], "section": "starships", "group": "Starship talents", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"] + (" (" + other + " p. " + str(t["page"]) + ")" if other else ""), "page": 0 if other else t["page"], "keywords": ["starship talent", "ship talent"]})
 # spaceframes, mission profiles, service records and their special rules (Core pp. 192 to 217) as library entries
 _sf = opt("spaceframes.json") or {}
 _cap = lambda k: k[:1].upper() + k[1:]

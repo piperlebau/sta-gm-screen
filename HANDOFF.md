@@ -214,6 +214,11 @@ Each line: the rule, the page, the ruling. "Hers" means she decided it.
     Disruptor Banks 10 and Tractor 6 (answer 12).
   - Alert status at the start of a ship fight (Toolkit p. 29): Red by default, Yellow or No alert; a hit sends it to Red
     (decision a).
+- **Experimental Vessel** (p. 216; her answer 9 for the T'Liss, whose stat block points there, p. 365): the ship's
+  assist die is a complication at 18 to 20 (2 wider than the roll's range) until Edit ship's "Problems worked out (a
+  milestone refit)". The T'Liss frame's own "Prototype" rule is the p. 208 cloak limits, not this.
+- **Tachyon Detection Field** (Game Toolkit p. 29): Reveal finds every hidden ship within Long range. The first ship
+  talent from outside the Core: ship_talents.json "book", page in the text, no page button.
 - **Small craft power** (p. 185, hers 12-16, replaces the 12-09 reading): no Reroute Power bonus on Warp or Regenerate
   Shields, and a shuttlepod can't go to warp.
 - **Warrior's Spirit for NPCs** (pp. 153 and 347, 12-16): an NPC's dice bought by spending Threat, on attack or

@@ -70,7 +70,7 @@ const STATION_ACTS = [
   {k: "sweep", st: "Sensors", n: "Sensor Sweep", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 1, range: true,
     s: "Basic facts about one zone; Momentum buys more."},
   {k: "reveal", st: "Sensors", n: "Reveal", roll: ["reason", "science"], assist: ["sensors", "science"], diff: () => 3, range: true, done: "find one hidden ship within Long range.",
-    s: "Finds the zone of one hidden ship within Long range (one at random if there are more). Until it moves, this ship may attack it, 2 harder."},
+    s: "Finds the zone of one hidden ship within Long range (one at random if there are more; all of them with Tachyon Detection Field). Until it moves, this ship may attack it, 2 harder."},
   {k: "freeS", st: "Sensors", n: "Break free: disrupt the emitter", held: true, roll: ["reason", "science"], assist: ["sensors", "science"], diff: c => c.tractorStr || 2,
     s: "This ship is held by a tractor beam. Success frees it.", done: "the ship breaks free of the tractor beam."},
   {k: "freeH", st: "Helm", n: "Break free: raw power", held: true, roll: ["daring", "conn"], assist: ["engines", "conn"], diff: c => c.tractorStr || 2,
@@ -531,13 +531,17 @@ function shipActApply(A, eng, m, atCost) {
     msg = c.name + " cloaks: the Cloaked trait. It can't attack, nor be attacked unless found, and its shields are down.";
   } else if (A.kind === "reveal") {
     // one hidden ship within Long range, at random if there are several (p. 304); the GM confirms the range
+    // Tachyon Detection Field (Game Toolkit p. 29): every one of them, not just one
     const hid = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && x.cloaked && !x.defeated),
-      F = hid.length ? hid[Math.floor(Math.random() * hid.length)] : null;
-    if (F) F.foundBy = [...new Set(list(F.foundBy).concat(c.id))];
-    msg = F
-      ? c.name + " found " + F.name + "'s zone: until it moves, " + c.name + " may attack it, 2 harder. (Only if it's within Long range.)"
+      all = hasTalent(c, "Tachyon Detection Field"),
+      got = all ? hid : hid.length ? [hid[Math.floor(Math.random() * hid.length)]] : [],
+      F = got[0] || null;
+    got.forEach(x => (x.foundBy = [...new Set(list(x.foundBy).concat(c.id))]));
+    const names = got.map(x => x.name).join(" and ");
+    msg = got.length
+      ? c.name + " found " + names + (got.length > 1 ? "' zones (Tachyon Detection Field)" : "'s zone") + ": until " + (got.length > 1 ? "they move" : "it moves") + ", " + c.name + " may attack " + (got.length > 1 ? "them" : "it") + ", 2 harder. (Only if within Long range.)"
       : c.name + " finds no hidden ship.";
-    if (F && F.hidden) {
+    if (got.some(x => x.hidden)) {
       // a ship veiled from the players: the line is the GM's, and the players hear what the GM tells them
       A.done = msg + " It's still hidden from the players' screens: show it on its card if they should see it.";
       addLog(msg, c.sceneId, "", {gm: true});

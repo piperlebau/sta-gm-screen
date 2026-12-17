@@ -52,8 +52,8 @@ Book text is described in my own words.
   arcs start fresh; Former Initiate one way only; lies and evidence +1 Difficulty and +1 Stress; saucer rejoin, add
   both (as now).
 - Natural Protection: rechecked; not a gap. p. 352 sets a value ("has X"), and the app matches.
-- Not done yet: the T'Liss / Prototype service record's assist complication range (p. 216); Tachyon Detection Field
-  (Game Toolkit p. 29).
+- Built 12-17: Experimental Vessel, the Prototype record's assist range 18 to 20 (p. 216; the T'Liss stat block too,
+  answer 9), with a milestone-refit switch in Edit ship; Tachyon Detection Field (Game Toolkit p. 29).
 
 ## Entries
 

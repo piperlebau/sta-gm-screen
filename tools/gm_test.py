@@ -2420,6 +2420,33 @@ async def cloak1216(b):
     check("and it can't warp while cloaked", await pg.is_disabled('[data-sta="warp"]:not([data-ok])') and "can't be used at warp" in await pg.inner_text("#dlgBody"))
     check("no page errors (cloak1216)", not errs, errs[:2])
 
+async def proto1217(b):
+    """2026-12-17 Experimental Vessel (Core p. 216; her answer 9 for the T'Liss): a prototype ship's assist die is a
+    complication at 18 to 20 until a milestone refit; and Tachyon Detection Field (Game Toolkit p. 29): Reveal finds every
+    hidden ship."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC)
+    await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      const add = (t, n, side, id) => { const c = fromShip(sh(t), n, side); c.id = id; c.hidden = false; state.chars.push(c); return c; };
+      add('Constitution-class', 'USS Ajax', 'crew', 'aj').special.push({name: 'Experimental Vessel (Prototype)', text: ''});
+      add("B'rel-class Bird of Prey", 'Korvat', 'gm', 'b1'); add("B'rel-class Bird of Prey", 'Vorn', 'gm', 'b2');
+      save(); renderRoster(); setView('scene'); }""")
+    await pg.evaluate("openRoll(charById('pc1')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); $('#rShip').value = 'aj'; $('#rShip').dispatchEvent(new Event('change', {bubbles: true})); rollInput()")
+    await pg.wait_for_timeout(100)
+    got = await pg.evaluate("(() => { const s = rollSetup(); return [s.range, s.arange]; })()")
+    check("a prototype ship assisting: its die's range is 2 wider", got[1] == got[0] + 2, got)
+    check("and the roller says so", "complication at 18 to 20" in await pg.inner_text("#dlgBody"))
+    await pg.evaluate("closeDlg(); editShip(charById('aj'))"); await pg.wait_for_timeout(150)
+    check("Edit ship offers the milestone refit", await pg.locator("#sProtoFix").count() == 1)
+    await pg.check("#sProtoFix"); await pg.click("#dlgOk"); await pg.wait_for_timeout(100)
+    await pg.evaluate("openRoll(charById('pc1')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); $('#rShip').value = 'aj'; $('#rShip').dispatchEvent(new Event('change', {bubbles: true})); rollInput()")
+    check("worked out: the usual range", await pg.evaluate("charById('aj').protoFixed && !rollSetup().arange"))
+    await pg.evaluate("closeDlg(); cloakOn(charById('b1')); cloakOn(charById('b2')); shipActApply({kind: 'reveal', id: 'aj'}, 0, 0)")
+    check("without the field, Reveal finds one", await pg.evaluate("['b1', 'b2'].filter(id => charById(id).foundBy.includes('aj')).length") == 1)
+    await pg.evaluate("charById('b1').foundBy = []; charById('b2').foundBy = []; charById('aj').special.push({name: 'Tachyon Detection Field', text: ''}); shipActApply({kind: 'reveal', id: 'aj'}, 0, 0)")
+    check("Tachyon Detection Field: Reveal finds them all", await pg.evaluate("['b1', 'b2'].filter(id => charById(id).foundBy.includes('aj')).length") == 2)
+    check("no page errors (proto1217)", not errs, errs[:2])
+
 async def smallcraft1216(b):
     """2026-12-16 the owner's ruling on small craft power (Core pp. 185, 232, 233): Warp needs power rerouted to Engines,
     Regenerate Shields to Structure; the roll uses that up and the ship's die is rolled as usual; a Sublight craft
@@ -2630,7 +2657,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

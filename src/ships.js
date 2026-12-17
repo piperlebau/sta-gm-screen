@@ -283,7 +283,14 @@ function editShip(c) {
       ${eRow(
         "Crew",
         html`<select id="sCrew" data-tile-cols="5" aria-label="Crew quality (NPC ships)">${["", "Basic", "Proficient", "Talented", "Exceptional"].map(q => html`<option value="${q}"${c && c.crewQuality === q ? " selected" : ""}>${q || "None"}</option>`)}</select>`
-      )}<p class="eWhy">Crew quality is for NPC ships.</p></div>
+      )}<p class="eWhy">Crew quality is for NPC ships.</p>${
+        c && protoAssist(Object.assign({}, c, {protoFixed: false}))
+          ? html`${eRow(
+              "Prototype",
+              html`<label class="chk eAuto"><input id="sProtoFix" type="checkbox"${c.protoFixed ? " checked" : ""}> Problems worked out (a milestone refit)</label>`
+            )}<p class="eWhy">Until then, the ship's assist die is a complication at 18 to 20 (p. 216).</p>`
+          : ""
+      }</div>
       ${weaponFormHtml()}
       <div class="eRows">${eArea("sNotes", "Notes", c ? c.notes : "", "Talents, reminders")}</div>`,
     c ? "Save" : "Add to roster",
@@ -307,6 +314,7 @@ function editShip(c) {
       t.registry = $("#sReg").value.trim().slice(0, 20);
       t.side = $("#sSide").value;
       t.scale = clamp(num("sScale", 4), 1, 12);
+      if ($("#sProtoFix")) t.protoFixed = $("#sProtoFix").checked; // Experimental Vessel worked out (p. 216)
       t.systems = Object.fromEntries(SYS.map(k => [k, num("sS_" + k, 8)]));
       t.departments = Object.fromEntries(DEPT.map(k => [k, num("sD_" + k, 0)]));
       if ($("#sAuto").checked) {

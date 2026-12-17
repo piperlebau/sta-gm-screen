@@ -3,6 +3,15 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-17 Experimental Vessel and Tachyon Detection Field (Claude Opus 5.5)
+- Experimental Vessel (the Prototype service record, Core p. 216; the T'Liss stat block points there, p. 365, her answer
+  9): when the ship assists, its die is a complication 2 wider (18 to 20 on a normal roll). GM roller (its own range for
+  the ship's dice, a line saying so), Ask to roll (call.assist.proto) and the phone's dice. Edit ship: "Problems worked
+  out (a milestone refit)" turns it off (c.protoFixed).
+- rollTally: arange (the first assist die's own range) and a more die's range; returns compA.
+- Tachyon Detection Field (Game Toolkit p. 29): Reveal finds every hidden ship, not one at random. Added to
+  ship_talents.json with "book"; its library entry gives the page in the text (the viewer can't open that book).
+- Tests: rules_test (3), gm_test proto1217.
 ## 2026-12-17 Her answers to the rulings audit (Claude Opus 5.5)
 - Extra minor and extra major actions: players may add Threat for them (p. 288 opens with extra actions coming from
   Momentum or Threat), replacing her answers 2 and 3 of 12-10. Direct stays Momentum only (p. 289). Roller, phone,

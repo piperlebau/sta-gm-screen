@@ -92,9 +92,18 @@ const MAX_RANGE = 5;
 // assistants a task pays for (Core p. 255): the first is free, each after it costs 1 Momentum or 1 Threat. A ship's
 // assist is not one of them (p. 178: a ship action is helped by the ship and up to one character). at, at2: the two
 // assist target numbers (0 = none)
+// Experimental Vessel (the Prototype service record, p. 216; the T'Liss stat block points there, p. 365, her answer 9):
+// when the ship assists, its die's complication range is 2 more (18 to 20), until a milestone refit works out the
+// problems (c.protoFixed, set in Edit ship)
+const protoAssist = c =>
+  !!c && !c.protoFixed && (hasTalent(c, "Experimental Vessel") || list(c.special).some(s => talentKey(s.name) === talentKey("Prototype") && /\b216\b/.test(s.text || "")));
 const extraAssists = (ship, at, at2) => (!ship && +at > 0 && +at2 > 0 ? 1 : 0);
+// arange: the first assist die's own complication range when it differs (Experimental Vessel, p. 216); a more die's range
+// likewise (m.range)
 function rollTally(o) {
   const comp = v => v >= 21 - clamp(o.range || 1, 1, MAX_RANGE),
+    compR = r => v => v >= 21 - clamp(r || o.range || 1, 1, MAX_RANGE),
+    compA = compR(o.arange),
     dice = o.dice || [];
   // auto: automatic successes from talents (Augmented Ability, Procedural Compliance), scored by the leader
   const lead = dice.reduce((a, v) => a + scoreDie(v, o.target, o.dept, o.focus), 0) + (o.auto || 0),
@@ -102,9 +111,9 @@ function rollTally(o) {
     more = list(o.more).filter(m => m && m.v),
     aS = (o.assist ? scoreDie(o.assist, o.at, o.ad, o.af !== false) : 0) + more.reduce((a, m) => a + scoreDie(m.v, m.at, m.ad, m.af !== false), 0),
     total = lead + (lead > 0 ? aS : 0);
-  const comps = dice.filter(comp).length + (o.assist && comp(o.assist) ? 1 : 0) + more.filter(m => comp(m.v)).length,
+  const comps = dice.filter(comp).length + (o.assist && compA(o.assist) ? 1 : 0) + more.filter(m => compR(m.range)(m.v)).length,
     ok = total >= o.diff;
-  return {lead, aS, total, comps, ok, mom: ok ? total - o.diff : 0, comp};
+  return {lead, aS, total, comps, ok, mom: ok ? total - o.diff : 0, comp, compA};
 }
 
 // ---- talents with a choice made when taken (Core pp. 149, 155, 161, 163 and 165): what is chosen. "Bold (X)" becomes

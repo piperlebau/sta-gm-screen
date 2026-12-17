@@ -51,5 +51,6 @@
   {"id": "sophisticated-astrometrics", "name": "Sophisticated Astrometrics Facilities", "requirement": "", "page": 225, "text": "Plotting a course or mapping a large region of space from stellar cartography or navigation may re-roll a d20, and a trait it creates for the course or region starts a Potency step higher."},
   {"id": "transport-inhibitors", "name": "Transport Inhibitors", "requirement": "", "page": 225, "text": "While on, nothing beams on or off the ship, the ship's own transporters included: such tasks simply fail."},
   {"id": "variable-geometry-warp-field", "name": "Variable Geometry Warp Field", "requirement": "", "page": 225, "text": "When going to warp, ignore one trait in play that makes it harder."},
-  {"id": "wormhole-relay-system", "name": "Wormhole Relay System", "requirement": "2371 or later", "page": 225, "text": "Science tasks that pass data through a wormhole, either way, are 2 Difficulty easier (minimum 0)."}
+  {"id": "wormhole-relay-system", "name": "Wormhole Relay System", "requirement": "2371 or later", "page": 225, "text": "Science tasks that pass data through a wormhole, either way, are 2 Difficulty easier (minimum 0)."},
+  {"id": "tachyon-detection-field", "name": "Tachyon Detection Field", "requirement": "25th century or later, Science 3+", "page": 29, "book": "Game Toolkit", "text": "A tachyon cloud projected around the ship: a successful Reveal finds every cloaked or hidden ship within Long range, not just one."}
 ]

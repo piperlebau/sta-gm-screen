@@ -871,11 +871,12 @@ function tally() {
     ad: as ? as.ad * (s.tm && s.tm.shipCrit ? 2 : 1) : 0, // Hands-On Pilot: the ship's die scores 2 at up to double
     af: true,
     // Advanced Sensor Suites (Core p. 219): the ship's second die scores like its first
-    more: (roll.assist3 && as ? [{v: roll.assist3, at: as.at, ad: as.ad * (s.tm && s.tm.shipCrit ? 2 : 1), af: true}] : []).concat(
+    more: (roll.assist3 && as ? [{v: roll.assist3, at: as.at, ad: as.ad * (s.tm && s.tm.shipCrit ? 2 : 1), af: true, range: as.proto ? s.range + 2 : 0}] : []).concat(
       roll.assist2 && roll.call && roll.call.assist2 ? [{v: roll.assist2, at: roll.call.assist2.at, ad: roll.call.assist2.ad, af: roll.call.assist2.af !== false}] : []
     ),
     diff: s.diff,
     range: s.range,
+    arange: as && as.proto ? s.range + 2 : 0, // Experimental Vessel (p. 216): the ship's die 2 wider
     auto: s.auto || 0
   });
   if (as && as.reroute) t.comps *= 2; // Reroute Power: each complication counts as two (Core p. 185)
@@ -923,24 +924,26 @@ function showResult() {
   roll.comps = t.comps;
   const left = Math.max(0, t.mom - roll.used);
   // the answer first (mockups F3 and F4): the verdict, then each die with what it scored and why
-  const capOf = (v, tg, d, f) => {
-    const sc = scoreDie(v, tg, d, f);
+  // ship: the ship's die, whose range is 2 wider on a prototype (Experimental Vessel, p. 216)
+  const capOf = (v, tg, d, f, ship) => {
+    const sc = scoreDie(v, tg, d, f),
+      r = ship && as && as.proto ? s.range + 2 : s.range;
     let x = sc === 2 ? "2 successes" : sc === 1 ? "1 success" : "Miss",
       y = sc === 2 ? (v === 1 ? "a 1 counts twice" : "a focus, and " + v + " is at or under " + d) : sc === 1 ? v + " is at or under " + tg : v + " is over " + tg;
-    if (t.comp(v)) {
+    if ((ship ? t.compA : t.comp)(v)) {
       x += " and a complication";
-      y = s.range > 1 ? 21 - s.range + " to 20 are complications" : "every 20 is one";
+      y = r > 1 ? 21 - r + " to 20 are complications" + (r !== s.range ? " (a prototype ship)" : "") : "every 20 is one";
     }
     return [x, y];
   };
-  const die = (v, i, tg, d, f, who) => {
+  const die = (v, i, tg, d, f, who, ship) => {
     const sc = scoreDie(v, tg, d, f),
-      [x, y] = capOf(v, tg, d, f),
+      [x, y] = capOf(v, tg, d, f, ship),
       on = roll.picked.includes(i),
       face =
         roll.rerolling && i >= 0
           ? html`<button type="button" class="die pick${on ? " on" : ""}" data-pick="${i}" aria-pressed="${String(on)}" aria-label="Die showing ${raw(v)}. Tap to re-roll it.">${raw(v)}</button>`
-          : html`<span class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${t.comp(v) ? " comp" : ""}">${raw(v)}</span>`;
+          : html`<span class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${(ship ? t.compA : t.comp)(v) ? " comp" : ""}">${raw(v)}</span>`;
     return html`<div class="rDie"><span class="rDieWho">${who || ""}</span>${raw(face)}<span class="rCap">${roll.rerolling && on ? "Picked to re-roll" : x}<small>${y}</small></span></div>`;
   };
   const op0 = roll.call && roll.call.opp,
@@ -950,8 +953,8 @@ function showResult() {
     line = op0 ? lineOf(t) : t.total + (t.total === 1 ? " success" : " successes") + " against Difficulty " + s.diff + (t.ok ? "." : ": " + (s.diff - t.total) + " short.");
   const dice =
     roll.dice.map((v, i) => die(v, i, s.target, s.sdept ?? s.dept, s.focus, tagged && i === 0 ? c.name : "")).join("") +
-    (roll.assist ? die(roll.assist, -1, as.at, as.ad * sd, true, as.name) : "") +
-    (roll.assist3 ? die(roll.assist3, -1, as.at, as.ad * sd, true, as.name + ", second") : "") +
+    (roll.assist ? die(roll.assist, -1, as.at, as.ad * sd, true, as.name, true) : "") +
+    (roll.assist3 ? die(roll.assist3, -1, as.at, as.ad * sd, true, as.name + ", second", true) : "") +
     (roll.assist2 ? die(roll.assist2, -1, roll.call.assist2.at, roll.call.assist2.ad, roll.call.assist2.af !== false, roll.call.assist2.name) : "");
   let h = html`<div class="rHead"><div class="rVerdict"><p class="rWord ${op0 ? "cost" : t.ok ? "ok" : "bad"}">${word}</p><p class="rWhy">${line}</p><p id="rSent" aria-live="polite"></p></div><div class="dice rDice">${raw(dice)}</div></div>`;
   if ((roll.assist || roll.assist2) && t.lead === 0 && t.aS)

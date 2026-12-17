@@ -387,6 +387,11 @@ function rollSetup() {
     tmod: traitMod(),
     fat,
     range: clamp(num("rRange", 1) + tm.range, 1, MAX_RANGE),
+    // Experimental Vessel (p. 216): the assisting ship's die has complication range +2; it is the first assist die when a
+    // ship is picked (with a character too, the character's is the second)
+    arange: (sh => (sh && protoAssist(sh) && (roll.as2 || !($("#rAsst") && $("#rAsst").value)) ? clamp(num("rRange", 1) + tm.range + 2, 1, MAX_RANGE) : 0))(
+      $("#rShip") && charById($("#rShip").value)
+    ),
     at: clamp(num("rAT", 0), 0, 20),
     ad,
     sad: tm.shipCrit ? ad * 2 : ad, // Hands-On Pilot: the same for the ship's die
@@ -603,6 +608,7 @@ function rollInput(ev) {
         : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".")) +
       (s.xa ? " That includes 1 for the second assistant: only the first is free (Core p. 255)." : "") +
       (s.xm.cost ? " That includes " + s.xm.cost + " for " + (s.xm.dir ? "Direct." : "the second major action.") : "");
+  if (s.arange && !roll.applied) t += " The ship is a prototype (p. 216): its die is a complication at " + (21 - s.arange) + " to 20.";
   if (s.reroute && !roll.applied) t += " Reserve Power is rerouted to " + cap($("#rSys").value) + ": the ship's die counts as a 1, and each complication counts as two.";
   if (s.suite && s.at && !roll.applied) t += " Advanced Sensor Suites: the ship rolls two dice" + (s.reroute ? ", and only one of them counts as a 1." : ".");
   // in a fight, assisting takes the assistant's turn (Core p. 291)
@@ -708,12 +714,14 @@ function rollShow() {
       at: s.at,
       ad: s.sad ?? s.ad,
       af: s.af,
-      more: (roll.assist3 ? [{v: roll.assist3, at: s.at, ad: s.sad ?? s.ad, af: s.af}] : []).concat(roll.assist2 ? [{v: roll.assist2, at: s.at2, ad: s.ad2, af: s.af2}] : []),
+      more: (roll.assist3 ? [{v: roll.assist3, at: s.at, ad: s.sad ?? s.ad, af: s.af, range: s.arange || 0}] : []).concat(roll.assist2 ? [{v: roll.assist2, at: s.at2, ad: s.ad2, af: s.af2}] : []),
       diff: s.diff,
       range: s.range,
+      arange: s.arange || 0,
       auto: s.auto || 0
     });
   const comp = T.comp,
+    compA = T.compA || comp,
     lead = T.lead,
     aS = T.aS,
     total = T.total,
@@ -770,16 +778,17 @@ function rollShow() {
   const as1 = (!s.as2 && $("#rAsst") && asName($("#rAsst").value)) || ($("#rShip") && asName($("#rShip").value)) || "Assist",
     as2n = (s.as2 && $("#rAsst") && asName($("#rAsst").value)) || "Second assist",
     tagged = !!(roll.assist || roll.assist2);
-  const dcol = (v, i, t, d, f, label) => {
-    const sc = scoreDie(v, t, d, f),
-      [a, b] = capOf(v, t, d, f, comp(v)),
+  const dcol = (v, i, t, d, f, label, cf) => {
+    const isC = (cf || comp)(v),
+      sc = scoreDie(v, t, d, f),
+      [a, b] = capOf(v, t, d, f, isC),
       isA = i < 0;
-    return html`<div class="rDie${rr && !isA ? " rrOn" : ""}"><span class="rDieWho">${label || ""}</span><button type="button" class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${comp(v) ? " comp" : ""}${roll.picked.includes(i) ? " pick" : ""}" data-r="pick" data-i="${i}"${isA || !canRR ? " disabled" : ""} aria-pressed="${roll.picked.includes(i) ? "true" : "false"}" aria-label="${isA ? label + "'s die " : "Die "}${raw(v)}: ${a}">${raw(v)}</button><span class="rCap">${rr && roll.picked.includes(i) ? "Picked to re-roll" : a}<small>${b}</small></span></div>`;
+    return html`<div class="rDie${rr && !isA ? " rrOn" : ""}"><span class="rDieWho">${label || ""}</span><button type="button" class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${isC ? " comp" : ""}${roll.picked.includes(i) ? " pick" : ""}" data-r="pick" data-i="${i}"${isA || !canRR ? " disabled" : ""} aria-pressed="${roll.picked.includes(i) ? "true" : "false"}" aria-label="${isA ? label + "'s die " : "Die "}${raw(v)}: ${a}">${raw(v)}</button><span class="rCap">${rr && roll.picked.includes(i) ? "Picked to re-roll" : a}<small>${b}</small></span></div>`;
   };
   const dice =
     roll.dice.map((v, i) => dcol(v, i, s.target, s.sdept ?? s.dept, s.focus, tagged && i === 0 ? pname : "")).join("") +
-    (roll.assist ? dcol(roll.assist, -1, s.at, s.sad ?? s.ad, s.af, as1) : "") +
-    (roll.assist3 ? dcol(roll.assist3, -1, s.at, s.sad ?? s.ad, s.af, as1 + ", second die") : "") +
+    (roll.assist ? dcol(roll.assist, -1, s.at, s.sad ?? s.ad, s.af, as1, compA) : "") +
+    (roll.assist3 ? dcol(roll.assist3, -1, s.at, s.sad ?? s.ad, s.af, as1 + ", second die", compA) : "") +
     (roll.assist2 ? dcol(roll.assist2, -1, s.at2, s.ad2, s.af2, as2n) : "");
   const pa = roll.attack && !roll.ship ? roll.attack : null,
     word = pa ? (ok ? "Hit" : "Miss") : ok ? "Success" : cost ? "Success, at a cost" : "Failure",
