@@ -9,6 +9,8 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
 - Say what you checked and what you guessed. Say what is not tested.
 - If context is missing, ask her. Do not guess.
 - Push back when you think she is wrong.
+- When she asks "are you sure?" or "what's wrong with it?", check before you answer. On 12-17 those questions found
+  real errors four times (the cloak ruling, Threat Gesture, the phone Momentum bug, gaps in this file).
 - No time estimates, unless she asks for an ETA.
 - Don't pause between tasks unless you need her input. Keep her updated as work lands.
 - She likes a mockup before a build. "The council" means the three fresh-agent seats (designer, GM, player).
