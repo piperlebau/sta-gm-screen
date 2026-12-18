@@ -227,6 +227,8 @@ Each line: the rule, the page, the ruling. "Hers" means she decided it.
   to the cost, a Major as often as Threat allows, a Minor can't. A refused request is remembered: asking the same
   again, with nothing new, warns (p. 279). Secret lies (p. 282, her pick): the phone always offers "Is someone
   lying?" while someone not of the crew is in the scene; the GM can make each check cost 1 Threat for the scene.
+  No "social scene" setting (her 12-17 answer): a switch would hint that a lie is coming. Revisit only if the button
+  clutters the phone in play (then move it lower during combat rounds, no setting).
 - **Experimental Vessel** (p. 216; her answer 9 for the T'Liss, whose stat block points there, p. 365): the ship's
   assist die is a complication at 18 to 20 (2 wider than the roll's range) until Edit ship's "Problems worked out (a
   milestone refit)". The T'Liss frame's own "Prototype" rule is the p. 208 cloak limits, not this.
