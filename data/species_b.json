@@ -8,7 +8,7 @@
   "attributes": "+1 Control, +1 Reason, and either +1 Presence or +1 Fitness",
   "ability": {
    "name": "Deep Determination",
-   "text": "Once per mission, when you succeed at a task where you could have spent Determination but did not, you may spend 3 Momentum to gain 1 Determination."
+   "text": "Once per mission, after a successful task on which you could have spent Determination but chose not to, you may pay 3 Momentum for 1 Determination."
   },
   "talents": [
    {
@@ -34,7 +34,7 @@
   "attributes": "+1 Daring, +1 Insight, +1 Presence",
   "ability": {
    "name": "Natural Balance",
-   "text": "You may take the Empathy talent (core rulebook, p.155). Also, when you attempt a task to understand the nature or behavior of an alien life-form, you may reroll 1d20."
+   "text": "You may take the Empathy talent (Core p. 155). You may also reroll 1d20 on a task to understand an alien life-form's nature or behavior."
   },
   "talents": [
    {
@@ -119,13 +119,13 @@
   "talents": [
    {
     "name": "Collective Insights",
-    "text": "Once per session, when you attempt a task, you may suffer 1 Stress to gain one extra focus of your choice for the rest of the session. It must reflect knowledge the Borg would have assimilated.",
+    "text": "Once per session, as you attempt a task, you may take 1 Stress to gain a focus of your choice until the session ends. The focus must be knowledge the Borg would have assimilated.",
     "page": 77,
     "requirement": "Borg, or gamemaster's permission"
    },
    {
     "name": "The Pursuit of Perfection",
-    "text": "Rolling for a task, you can take 1 Stress to roll again any die that would trigger a complication. You may do this on as many dice as you like.",
+    "text": "When you roll for a task, any die that would cause a complication can be rerolled for 1 Stress. You can do so for any number of dice in each roll.",
     "page": 77,
     "requirement": "Borg, or gamemaster's permission"
    }
@@ -146,13 +146,13 @@
   "talents": [
    {
     "name": "Into the Breach",
-    "text": "When you succeed at a task roll using Daring, you generate 1 bonus Momentum, which cannot be saved.",
+    "text": "Succeed at a task roll that uses Daring and you get 1 bonus Momentum. It can't be saved.",
     "page": 79,
     "requirement": "Lurian, or gamemaster's permission"
    },
    {
     "name": "Put Your Hearts into It",
-    "text": "When you succeed at a task where you purchased three additional dice, you score 3 bonus Momentum, which cannot be saved.",
+    "text": "If you bought three extra dice for a task and it succeeds, you get 3 bonus Momentum. It can't be saved.",
     "page": 79,
     "requirement": "Lurian, or gamemaster's permission"
    }
@@ -205,7 +205,7 @@
    },
    {
     "name": "Inner Workings",
-    "text": "When away from your conveyance and able to reach a device's interior, you may reroll 1d20 on any Engineering task to operate, sabotage, repair or alter it.",
+    "text": "Away from your conveyance, if you can reach inside a device, an Engineering task to run, sabotage, fix or modify it lets you reroll 1d20.",
     "page": 83,
     "requirement": "Nanokin, or gamemaster's permission"
    }
@@ -357,7 +357,7 @@
   "talents": [
    {
     "name": "Familiar with Suffering",
-    "text": "Once per scene, when you suffer 1 or more Stress, reduce the Stress you suffer to 1.",
+    "text": "Once per scene, Stress you suffer is cut to 1, however much it was.",
     "page": 95,
     "requirement": "Reman, or gamemaster's permission"
    },
@@ -442,7 +442,7 @@
    },
    {
     "name": "Peaceful Existence",
-    "text": "When you attempt a task to dissuade an individual or group from resorting to conflict, the first d20 you purchase is free.",
+    "text": "On a task to talk a person or group out of turning to conflict, your first bought d20 costs nothing.",
     "page": 101,
     "requirement": "Risian, or gamemaster's permission"
    }
@@ -484,7 +484,7 @@
   "attributes": "+1 Control, +1 Daring, +1 Insight",
   "ability": {
    "name": "At All Costs",
-   "text": "When you succeed at a Deadly Attack, you score 1 bonus Momentum, which cannot be saved."
+   "text": "A successful Deadly Attack gives you 1 bonus Momentum. It can't be saved."
   },
   "talents": [
    {
@@ -495,7 +495,7 @@
    },
    {
     "name": "Particle Engineering",
-    "text": "On tasks to study or manipulate radiation or exotic particles, the first d20 you purchase is free, and you ignore the negative effects of one trait representing radiation or exotic particles.",
+    "text": "On a task to study or manipulate radiation or exotic particles, your first bought d20 costs nothing. You also ignore the harmful effects of one trait that stands for radiation or exotic particles.",
     "page": 105,
     "requirement": "Son'a, or gamemaster's permission"
    }
@@ -522,7 +522,7 @@
    },
    {
     "name": "Infectious Nature",
-    "text": "When you succeed at a Presence task, spend 1 Momentum to create a trait for your positive attitude. When you and an ally both rest and spend a good part of it together (the whole Breather, half a break, or an hour of a longer rest), you both recover 1 more Stress than normal.",
+    "text": "After a Presence task succeeds, 1 Momentum buys a trait for your upbeat attitude. If you and an ally rest and spend a good share of that rest together (the whole Breather, half a break, or an hour of a longer rest), each of you recovers 1 extra Stress.",
     "page": 107,
     "requirement": "Talaxian, or gamemaster's permission"
    }
@@ -554,7 +554,7 @@
    },
    {
     "name": "Paranoia",
-    "text": "Your maximum Stress increases by an amount equal to your Security rating.",
+    "text": "Add your Security rating to your maximum Stress.",
     "page": 109,
     "requirement": "Terran, or gamemaster's permission"
    }
@@ -596,7 +596,7 @@
   "attributes": "+1 Insight, +1 Presence, +1 Reason",
   "ability": {
    "name": "The Voice of the Founders",
-   "text": "When you use Direct or Assist to aid or command another servant of the Dominion (a Jem'Hadar, a lower-status Vorta, or someone from an allied state), roll 2d20 for the assist dice and apply both. If captured, a minor action triggers a termination implant that kills you. When you die, your next clone replaces you at the start of the next mission. Some Vorta may take the Telepathy or Psychokinesis talents (Core p. 156)."
+   "text": "When you use Direct or Assist to help or command a fellow Dominion servant (a Jem'Hadar, a lower-status Vorta, or someone from an allied state), roll 2d20 for the assist and use both dice. If you are captured, a minor action sets off a termination implant that kills you. When you die, your next clone takes your place as the next mission begins. Some Vorta may take the Telepathy or Psychokinesis talents (Core p. 156)."
   },
   "talents": [
    {
@@ -634,7 +634,7 @@
    },
    {
     "name": "Technopathy",
-    "text": "You may suffer 1 Stress to operate technology within Close range as if holding it. Someone physically holding it may cancel or override your actions, and any required actions or rolls still apply.",
+    "text": "For 1 Stress, you may work technology within Close range as though you held it. Anyone physically holding it may cancel or override what you do, and every action or roll it needs still applies.",
     "page": 115,
     "requirement": "Xahean, or gamemaster's permission"
    }
@@ -676,7 +676,7 @@
   "attributes": "+1 Control, +1 Insight, +1 Reason",
   "ability": {
    "name": "Calm Under Pressure",
-   "text": "Your maximum Stress equals your Control instead of Fitness. When affected by a trait or effect representing fear or panic, you may suffer 2 Stress to avoid it."
+   "text": "Your maximum Stress uses Control in place of Fitness. If a trait or effect that stands for fear or panic would affect you, you may take 2 Stress to avoid it."
   },
   "talents": [
    {
@@ -765,7 +765,7 @@
    },
    {
     "name": "Cold-Blooded Supremacy",
-    "text": "Your maximum Stress increases by 3. When you spend Determination on a task roll, you recover Stress equal to the task's Difficulty.",
+    "text": "Your maximum Stress goes up by 3. Spend Determination on a task roll and you recover as much Stress as its Difficulty.",
     "page": 125,
     "requirement": "Xindi-Reptilian, or gamemaster's permission"
    }
@@ -791,7 +791,7 @@
    },
    {
     "name": "See All, Admit Nothing",
-    "text": "Whenever an NPC suffers a complication, you may add 1 Momentum to the group pool. Once per mission, if you have added Momentum this way earlier in the mission, spend 2 Momentum (Immediate) to create a truth: an advantage drawn from something trivial you noticed.",
+    "text": "Each NPC complication lets you put 1 Momentum in the group pool. Once in a mission, if this has already given you Momentum earlier in the mission, you may pay 2 Momentum (Immediate) to create a truth: an advantage drawn from a trivial detail you noticed.",
     "page": 127,
     "requirement": "Yridian, or gamemaster's permission"
    }

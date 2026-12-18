@@ -3,6 +3,23 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-18 Rule 1 clean-up: copied rule sentences reworded (Claude Opus 5.5)
+- HANDOFF item 5. 43 rule texts in species_a.json, species_b.json and talents.json shared 12 to 22 words with the
+  books. All 43 are reworded and now share no run of 7 words. Same meaning; 3 small fixes from reading the book:
+  Disarming Nature (Caitian, Species Sourcebook p. 28) lowers the Difficulty only if you choose ("may"); Visual Spectrum (Efrosian, p. 42):
+  place and situation traits have no effect on the Difficulty (we said "don't raise"); Joined (p. 154): a past host
+  had "experience or expertise" (we had expertise only).
+- Copies of the old text: the Vorta Negotiator and the three Son'a NPCs (npcs_homemade2/3.json) now carry the new
+  species text. The Science Officer role benefit (lifepath.json, 14 shared words) is reworded too.
+- Why the 12-04 scan said 34: tools/prepare_books.sh made only `-layout` text, which mixes the two columns and hides
+  most copies. New tools/copy_scan.py reads reading-order text (prepare_books.sh now also writes /tmp/sta/raw/: both
+  Core printings, the Species Sourcebook, the Quickstart) and checks every string field. It found 43, including one
+  (Xindi-Arboreal) made of two book passages.
+- Code: extraFocuses (rules.js) skipped a time-limited focus only on "for the rest of"; it now also skips "until the
+  adventure/session/scene/mission ends". rules_test caught it (Joined counted as a creation focus).
+- Left: 181 fields in the three files still share 7 to 11 words (46 at 7, 55 at 8, 44 at 9, 14 at 10, 22 at 11).
+  Many are stock game phrases. npcs.json has 5 NPC values at 12+: stat-block names, kept as data.
+- Tests: full suite ALL OK.
 ## 2026-12-18 Social request mode, mockup row Q (Claude Opus 5.5)
 - GM (Q1 to Q3, Q5, Q6, Q9): a Request button on every character card, and on the social conflict steps. One panel:
   who's asked and what for, the social tools, the asker's roll, the resist roll, the outcome picked then applied. Each

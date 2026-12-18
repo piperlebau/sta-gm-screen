@@ -129,7 +129,7 @@
    },
    {
     "name": "Verbal Warfare",
-    "text": "When you win an opposed task during a social conflict, you generate 2 bonus Momentum. This bonus Momentum cannot be saved.",
+    "text": "If you win an opposed task in a social conflict, you get 2 bonus Momentum. It can't be saved.",
     "page": 19,
     "requirement": "Betelgeusian, or gamemaster's permission"
    }
@@ -170,7 +170,7 @@
   "attributes": "+1 Control, +1 Fitness, +1 Insight",
   "ability": {
    "name": "Gelatinous Form",
-   "text": "In your natural gelatinous state you may reroll 1d20 on any Control task. You can harden into a solid state by suffering 2 Stress, gaining 1 Protection but losing that reroll. In a refrigeration suit you gain 1 Protection free and stay gelatinous."
+   "text": "While gelatinous (your natural state), any Control task lets you reroll 1d20. For 2 Stress you can harden into a solid form: you gain 1 Protection and lose the reroll. A refrigeration suit gives 1 Protection at no cost, and you stay gelatinous."
   },
   "talents": [
    {
@@ -196,7 +196,7 @@
   "attributes": "+1 Fitness, +1 Insight, +1 Presence",
   "ability": {
    "name": "Rock Hard",
-   "text": "You have 2 Protection against all attacks. However, you add 1 Threat whenever you take an action in which your size and mass could pose a risk."
+   "text": "You have 2 Protection against every attack. But each time you act in a way your size and mass could make risky, add 1 Threat."
   },
   "talents": [
    {
@@ -254,7 +254,7 @@
   "talents": [
    {
     "name": "Disarming Nature",
-    "text": "When you attempt a task to make another creature relax or trust you, reduce the Difficulty by 1. If it is an extended task, increase your Impact by 1.",
+    "text": "On a task to put another creature at ease or win its trust, you may lower the Difficulty by 1. If it's within an extended task, your Impact rises by 1.",
     "page": 29,
     "requirement": "Caitian, or gamemaster's permission"
    },
@@ -286,7 +286,7 @@
    },
    {
     "name": "Three-Dimensional Thinking",
-    "text": "When you pilot or navigate a starship (normally Conn) and suffer complications, you may spend 1 Momentum (Immediate, Repeatable) to ignore a complication.",
+    "text": "When piloting or navigating a starship (usually at Conn), you may ignore each complication for 1 Momentum (Immediate, Repeatable).",
     "page": 31,
     "requirement": "Cetacean, or gamemaster's permission"
    }
@@ -435,7 +435,7 @@
   "attributes": "+1 Fitness, +1 Presence, +1 Reason",
   "ability": {
    "name": "Visual Spectrum",
-   "text": "You see from some infrared to ultraviolet light. Tasks where detecting those parts of the spectrum helps are reduced in Difficulty by 1. Location or situation traits such as low light don't raise the Difficulty of your tasks."
+   "text": "Your sight reaches into parts of the infrared and ultraviolet. A task where seeing those wavelengths helps is 1 Difficulty lower. Traits of a place or situation, such as dim light, have no effect on the Difficulty of your tasks."
   },
   "talents": [
    {
@@ -518,7 +518,7 @@
   "talents": [
    {
     "name": "Communal",
-    "text": "Whenever you assist another character, you always count as having an applicable focus. If you already have one, you may reroll your assistance die.",
+    "text": "When you assist someone, you always count as having a focus that applies. If you have one anyway, you may reroll your assist die.",
     "page": 49,
     "requirement": "Grazerite, or gamemaster's permission"
    },
@@ -625,7 +625,7 @@
   "talents": [
    {
     "name": "Augmented Immunity",
-    "text": "When you would be affected by toxins or diseases, you may add 1 Threat to eliminate the infectious agent and ignore the effect. You visibly glow when this happens.",
+    "text": "If a toxin or disease would affect you, adding 1 Threat lets you destroy its agent and ignore what it does. You glow visibly as this happens.",
     "requirement": "Illyrian, Augment trait",
     "page": 57
    },
@@ -657,7 +657,7 @@
    },
    {
     "name": "Victory is Life!",
-    "text": "When you defeat an enemy or achieve a specific objective commanded by your superior or a mission Directive, instantly recover 3 Stress. The GM may veto trivial or exploitable objectives.",
+    "text": "Defeat an enemy, or complete a specific objective that your superior ordered or a mission Directive sets, and you recover 3 Stress at once. The GM may refuse trivial or exploitable objectives.",
     "page": 59,
     "requirement": "Jem'Hadar"
    }
@@ -673,7 +673,7 @@
   "attributes": "+1 Daring, +1 Control, +1 Presence",
   "ability": {
    "name": "Intense Defiance",
-   "text": "When you suffer Stress, you may add 1 Threat to reduce the Stress by 1. Once per mission, when you become Fatigued, you may immediately add 2 Threat to recover 1 Stress."
+   "text": "Each time you suffer Stress, you may cut it by 1 by adding 1 Threat. Once per mission, on becoming Fatigued, you may add 2 Threat right away to recover 1 Stress."
   },
   "talents": [
    {
@@ -710,7 +710,7 @@
    },
    {
     "name": "Threat Awareness",
-    "text": "At the start of each scene, if the Threat pool exceeds twice the number of players, add 1 Momentum to the group pool. Requires Pre-Vahar'ai.",
+    "text": "When each scene starts, if Threat is more than double the player count, the group pool gains 1 Momentum. Requires Pre-Vahar'ai.",
     "page": 63,
     "requirement": "Kelpien, Pre-Vahar'ai trait"
    }

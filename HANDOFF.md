@@ -45,6 +45,7 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
 - To get the text: `sh tools/prepare_books.sh`. It writes `/tmp/sta/core.txt` and `/tmp/sta/sp.txt`.
   Printed page N is item N + 3 of the text split on form feeds.
 - To read in reading order: `pdftotext -raw -f N -l N book.pdf -`. The `-layout` text mixes the two columns.
+- To find copied text, use `tools/copy_scan.py` (reading-order text). The `-layout` text hides most copies.
 
 ## 4. Build, test, publish
 ```
@@ -188,15 +189,15 @@ Subagents (your judgment):
 2b. **Social request mode is DONE (12-18)**, mockup row Q, src/social.js (CHANGELOG). Later, not built: a group
    answering with one leader roll plus assists (p. 255); NPC asking NPC; whether supporting characters refuse with
    Stress like player characters (check the book first). No "social scene" setting (her answer, section 10).
-   Suggested next (12-18): item 5, the 34 sentences.
 3. **After the redesign:** the book read's content, the sheet's F and G decisions, the cloak feature, bridge stations,
    optional rules as switches, the gear list. Also: "next NPC attacks", a mission report, ship status bars, re-rolling
    typed real dice on the GM screen.
 4. **The 194 "text by decision" rows** (CHANGELOG 2026-12-09): decided with her. Next: an independent check of each
    decision against the book and the code, then the build. The checker brief, the book-read brief and the rows are
    in docs/check/ (brief-decisions-check.md, brief-book-read.md, decision-rows.json).
-5. **Rule 1 clean-up:** 34 rule sentences in data/species_a.json, species_b.json and talents.json match the books for
-   12 to 22 words. Reword them.
+5. **Rule 1 clean-up:** the 12+ word copies are DONE (12-18, 43 texts, CHANGELOG). Left: 181 fields in species_a.json,
+   species_b.json and talents.json share 7 to 11 words (`python3 tools/copy_scan.py 7 <file>`). Ask her if she wants
+   these done.
 6. **Waiting for her decision:** species name lists (a page button or our own version); automatic talent detection;
    gear inventories; zones and a map; GM challenges (pp. 327 to 333); the small gaps in docs/core-coverage.md (Augment
    and Cyborg traits, cybernetics, identical items, the Orion multi-key, variable time limits, pastimes, other mission

@@ -1080,7 +1080,7 @@
    "name": "Science Officer",
    "group": "Service",
    "page": 137,
-   "benefit": "When you succeed at a task assisted by the ship's Sensors or Computers, or using a tricorder or other sensing device, ask one extra question as if you'd spent Momentum to Obtain Information."
+   "benefit": "After a success on a task that the ship's Sensors or Computers assisted, or that used a tricorder or other sensing device, ask one extra question, as though you had spent Momentum on Obtain Information."
   },
   {
    "id": "chief-medical-officer",

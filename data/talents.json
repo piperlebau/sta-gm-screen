@@ -204,7 +204,7 @@
   "name": "Proud and Honorable",
   "category": "Species (Andorian)",
   "requirement": "Andorian, or gamemaster's permission",
-  "text": "When you attempt a task to resist being coerced into breaking a promise, betraying allies or otherwise acting dishonorably, you may add Threat equal to the task's Difficulty to succeed automatically.",
+  "text": "On a task to resist pressure to break a promise, betray allies or act dishonorably in some other way, you may succeed automatically by adding Threat equal to its Difficulty.",
   "page": 151
  },
  {
@@ -228,7 +228,7 @@
   "name": "Chosen Speaker",
   "category": "Species (Aenar)",
   "requirement": "Aenar, or gamemaster's permission",
-  "text": "When attempting a task to communicate telepathically with a willing being, you may re-roll 1d20.",
+  "text": "You may reroll 1d20 on a task to speak telepathically with a willing being.",
   "page": 151
  },
  {
@@ -260,7 +260,7 @@
   "name": "Abrupt Insights",
   "category": "Species (Betazoid)",
   "requirement": "Betazoid, or gamemaster's permission",
-  "text": "In a social conflict task, you may raise the complication range by 1, 2 or 3. If you succeed, you gain bonus Momentum equal to the increase. It cannot be saved.",
+  "text": "On a social conflict task, you may raise your complication range by 1 to 3. When the task succeeds, you get that many bonus Momentum. It can't be saved.",
   "page": 152
  },
  {
@@ -316,7 +316,7 @@
   "name": "Resolute",
   "category": "Species (Human)",
   "requirement": "Human, or gamemaster's permission",
-  "text": "Your maximum Stress increases by an amount equal to your Command rating.",
+  "text": "Add your Command rating to your maximum Stress.",
   "page": 152
  },
  {
@@ -405,7 +405,7 @@
   "name": "Joined",
   "category": "Species (Trill)",
   "requirement": "Trill, or gamemaster's permission",
-  "text": "You gain an extra character trait naming your symbiont. Up to twice per adventure, you may declare that a past host had expertise in a field, gaining an additional focus for the rest of the adventure.",
+  "text": "You gain an extra character trait that names your symbiont. Up to twice in an adventure, you may say one of your past hosts had experience or expertise in a field, and gain an extra focus for it until the adventure ends.",
   "page": 154
  },
  {
@@ -437,7 +437,7 @@
   "name": "Nerve Pinch",
   "category": "Species (Vulcan)",
   "requirement": "Vulcan, or gamemaster's permission",
-  "text": "The nerve pinch is a Melee Attack inflicting Stun Injuries with Severity 3 and the Intense quality. You may use Science or Medicine instead of Security for it.",
+  "text": "The nerve pinch is a Melee Attack that deals Stun Injuries at Severity 3 with the Intense quality. You may roll it with Science or Medicine in place of Security.",
   "page": 154
  },
  {
@@ -645,7 +645,7 @@
   "name": "Attack Run",
   "category": "Conn",
   "requirement": "Conn 4+",
-  "text": "Whenever you take the Attack Pattern major action, enemy Attacks against you don't get the usual Difficulty reduction from it.",
+  "text": "Taking the Attack Pattern major action gives enemy Attacks against you no Difficulty reduction.",
   "page": 158
  },
  {
@@ -653,7 +653,7 @@
   "name": "Covering Advance",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "After succeeding at a task to maneuver your ship, you may spend 2 Momentum to cover allied ships. The next enemy ship to attack before your next turn, if your ship is the closest one to it and it targets someone else, has an Attack Difficulty equal to your ship's Scale.",
+  "text": "After a successful task maneuvering your ship, 2 Momentum lets you shield allied ships. Before your next turn, the next enemy ship to attack, if yours is the ship closest to it and it targets another, has an Attack Difficulty equal to your ship's Scale.",
   "page": 158
  },
  {
@@ -805,7 +805,7 @@
   "name": "In the Nick of Time",
   "category": "Engineering",
   "requirement": "Engineering 3+ or Science 3+",
-  "text": "When you succeed at an Engineering or Science task as part of an extended task, your Impact increases by 1.",
+  "text": "If an Engineering or Science task you make in an extended task succeeds, your Impact goes up by 1.",
   "page": 159
  },
  {
@@ -837,7 +837,7 @@
   "name": "Miracle Worker",
   "category": "Engineering",
   "requirement": "Engineering 5",
-  "text": "When you succeed at an Engineering task to overcome an extended task, you may raise your Impact by 1 for 1 Momentum instead of 2.",
+  "text": "When an Engineering task you make in an extended task succeeds, raising your Impact by 1 costs 1 Momentum instead of 2.",
   "page": 160
  },
  {
@@ -853,7 +853,7 @@
   "name": "Past the Redline",
   "category": "Engineering",
   "requirement": "Engineering 4+ and Daring 9+",
-  "text": "When using advanced technology, including a task assisted by the ship, you may raise the complication range by 1, 2 or 3. If you succeed, you gain bonus Momentum equal to the increase. It cannot be saved.",
+  "text": "When you use advanced technology (a task the ship assists counts), you may raise your complication range by 1 to 3. When the task succeeds, you get that many bonus Momentum. It can't be saved.",
   "page": 160
  },
  {
@@ -973,7 +973,7 @@
   "name": "Lead Investigator",
   "category": "Security",
   "requirement": "Security 3+ or Conn 3+",
-  "text": "When attempting a task to find or analyze evidence of a crime, you may re-roll 1d20. When you spend Momentum to Obtain Information about a crime scene or evidence, you may ask one extra question.",
+  "text": "You may reroll 1d20 on a task to find or analyze evidence of a crime. When you spend Momentum on Obtain Information, you get one extra question if it's about a crime scene or evidence.",
   "page": 162
  },
  {
@@ -1045,7 +1045,7 @@
   "name": "Baffling Briefing",
   "category": "Science",
   "requirement": "Science 3+ and Presence 9+",
-  "text": "In a social conflict using deception, you may use Science in place of Command, provided technical knowledge is used to mislead the opponent.",
+  "text": "In a social conflict where you deceive, you may use Science instead of Command, as long as you mislead the opponent with technical knowledge.",
   "page": 162
  },
  {
@@ -1125,7 +1125,7 @@
   "name": "Rapid Hypothesis",
   "category": "Science",
   "requirement": "Science 5",
-  "text": "Once per scene, when you ask two or more Obtain Information questions, you may immediately create a trait representing your theoretical understanding of the subject.",
+  "text": "Once per scene, after asking two or more Obtain Information questions, you may at once create a trait for your theoretical grasp of the subject.",
   "page": 163
  },
  {

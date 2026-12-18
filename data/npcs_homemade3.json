@@ -3193,7 +3193,7 @@
   "special": [
    {
     "name": "At All Costs (species)",
-    "text": "When you succeed at a Deadly Attack, you score 1 bonus Momentum, which cannot be saved."
+    "text": "A successful Deadly Attack gives you 1 bonus Momentum. It can't be saved."
    },
    {
     "name": "Son'a Commander (Proficiency)",
@@ -3282,7 +3282,7 @@
   "special": [
    {
     "name": "At All Costs (species)",
-    "text": "When you succeed at a Deadly Attack, you score 1 bonus Momentum, which cannot be saved."
+    "text": "A successful Deadly Attack gives you 1 bonus Momentum. It can't be saved."
    },
    {
     "name": "Exile's Ruthlessness (Threatening)",
@@ -3357,7 +3357,7 @@
   "special": [
    {
     "name": "At All Costs (species)",
-    "text": "When you succeed at a Deadly Attack, you score 1 bonus Momentum, which cannot be saved."
+    "text": "A successful Deadly Attack gives you 1 bonus Momentum. It can't be saved."
    },
    {
     "name": "Desperate Trooper (Threatening)",

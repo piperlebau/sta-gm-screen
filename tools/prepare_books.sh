@@ -7,6 +7,11 @@ CORE=$(book 771616704-STA2e-Core-Rulebook-DIGITAL-v1-0-1.pdf); SP=$(book 9901431
 mkdir -p /tmp/sta && cd /tmp/sta
 pdftotext -layout "$CORE" core.txt
 pdftotext -layout "$SP" sp.txt
+# Reading-order text for tools/copy_scan.py: both Core printings, the Species Sourcebook and the Quickstart.
+mkdir -p raw
+pdftotext -raw "$CORE" raw/core.txt
+pdftotext -raw "$SP" raw/sp.txt
+for f in STA2e-Core-Rulebook-Updated-2025-03.pdf STA-2e-Quickstart-Guide-v1-1-1.pdf; do pdftotext -raw "$(book $f)" "raw/$f.txt"; done
 python3 -I -c "
 for src, pre in (('core.txt','p'),('sp.txt','sp')):
     for i, t in enumerate(open(src).read().split('\f'), 1): open(f'{pre}{i:03d}.txt','w').write(t)"

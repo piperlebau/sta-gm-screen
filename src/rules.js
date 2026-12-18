@@ -941,12 +941,12 @@ function devChange(c, ch, mode, ship, sup) {
 
 // ---- focuses at creation (Core p. 132): six, plus any a species ability, talent or role grants, such as Breadth of Study
 // (+2, p. 105), Visit Every Star (+1, p. 159) or the Ship's Doctor role (+2, p. 137). A focus gained only for the rest of an
-// adventure or session (Joined, Walking Encyclopedia) doesn't count.
+// adventure or session (Joined, Walking Encyclopedia) doesn't count: the text says "for the rest of" or "until the ... ends".
 const FOCUS_N = {a: 1, an: 1, one: 1, 1: 1, two: 2, 2: 2};
 function extraFocuses(texts) {
   return list(texts).reduce((s, t) => {
     t = String(t || "");
-    if (/for the rest of/i.test(t)) return s;
+    if (/for the rest of|until the (?:adventure|session|scene|mission) ends/i.test(t)) return s;
     const m = /\b(?:gain|choose|select|take)s?\s+(?:up to\s+)?(an?|one|two|1|2)\s+(?:additional|extra)\s+focus/i.exec(t) || /^\s*(two|2|an?)\s+extra\s+focuses\b/i.exec(t);
     return s + (m ? FOCUS_N[m[1].toLowerCase()] || 0 : 0);
   }, 0);
