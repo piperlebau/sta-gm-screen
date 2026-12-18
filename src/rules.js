@@ -379,8 +379,9 @@ function shipHit(c, o, rnd) {
     }
   }
   if (!shaken && !breaches) out.push("No further effect.");
-  // a ship at Yellow or no alert that is hit goes to Red at once (Game Toolkit p. 29)
-  if (c.alert && c.alert !== "red" && !c.defeated) {
+  // a ship at Yellow or no alert that is hit by an attack goes to Red at once (Game Toolkit p. 29); persistent damage and
+  // a nearby reactor blast aren't attacks (o.notAttack)
+  if (c.alert && c.alert !== "red" && !c.defeated && !o.notAttack) {
     setAlert(c, "red");
     out.push("It goes to Red alert: shields raised (" + c.shields + " of " + c.shieldsMax + "), weapons armed.");
   }

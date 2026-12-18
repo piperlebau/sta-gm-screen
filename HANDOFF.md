@@ -201,7 +201,9 @@ Subagents (your judgment):
    (docs/check/fresh-check-1 to -3.md, results in the Sheet's column G) and the 12-16 council
    (docs/review/decisions-council-review.md; M1 to M11 done, M12 and M13 open). Next: list the build rows not yet
    built, grouped into features, and let her pick: docs/check/build-list-1218.md (12-18). Item 1 (gear) is DONE (12-18, both
-   parts, CHANGELOG). Next: let her pick the next item from that list. Gear inventories: BUILD
+   parts, CHANGELOG). Item 13's Stress to the group is DONE. Small items left: 9, 11, 13 (the starship
+   reinforcement button), 14, 15. Open: her six calls in docs/check/drift-report-1218.md; the coverage shortlist
+   docs/coverage/missing-shortlist-1218.md. Gear inventories: BUILD
    (her answer 1, 12-10). The rows are in docs/check/decision-rows.json.
 5. **Rule 1 clean-up is DONE (12-18, 43 texts, CHANGELOG).** Her standard (12-18): the copy check fails at 24
    shared words (`python3 tools/copy_scan.py 24 <file>`). Rule 1 is unchanged: write rule text in your own words.

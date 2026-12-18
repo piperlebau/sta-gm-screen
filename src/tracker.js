@@ -298,6 +298,7 @@ function trackPay(t) {
   return {mom, thr, short: mom > state.momentum || thr > state.threat};
 }
 $("#addTrack").onclick = () => editTrack(null);
+$("#groupStress").onclick = () => groupStressDlg(); // positions.js (Core p. 277); board.js closes the menu
 $("#tracks").addEventListener("click", ev => {
   const b = ev.target.closest("[data-a]");
   if (!b) return;

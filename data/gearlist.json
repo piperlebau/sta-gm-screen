@@ -1,6 +1,6 @@
 {
  "_about": "Gear a character can carry, wear or call on (her answer 1 of 2026-12-10; mockup row R). Own-words notes. Costs: opp = Opportunity, esc = Escalation (Core pp. 238, 239). std: who has it as standard issue (then it costs nothing and isn't carried). kind: item (carried), worn (one at a time), team (a scene trait). book: core = Core Rulebook, tm = Technical Manual (printed pages; PDF page = printed + 4). era: only where the book gives one.",
- "standard": {"page": 141, "all": ["Uniform", "Communicator", "Tricorder"]},
+ "standard": {"page": 141, "all": ["Uniform", "Communicator", "Tricorder"], "civilian": ["Communicator", "Tricorder"], "note": "Uniforms for Starfleet and military characters. Medical staff may carry a medical tricorder. A character whose species, a trait or a disability makes ordinary conditions hard also gets what they need to manage."},
  "items": [
   {"id": "toolkit", "name": "Engineering toolkit", "kind": "item", "opp": 1, "esc": 0, "std": "engineering", "book": "core", "page": 246},
   {"id": "medkit", "name": "Medkit", "kind": "item", "opp": 1, "esc": 0, "std": "medical", "medical": true, "book": "core", "page": 246, "note": "Holds a dermal regenerator, a laser scalpel and a hypospray."},
@@ -12,9 +12,9 @@
   {"id": "beacon", "name": "Beacon", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 246},
   {"id": "audio", "name": "Audio receiver", "kind": "item", "opp": 1, "esc": 0, "std": "comms", "book": "core", "page": 247, "note": "Complication range 1 lower on communications, ship operations and sensor tasks."},
   {"id": "imager", "name": "Holographic imager", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247},
-  {"id": "multikey", "name": "Orion multi-key", "kind": "item", "gm": true, "book": "core", "page": 247, "note": "Hard to come by: the GM's call."},
+  {"id": "multikey", "name": "Orion multi-key", "kind": "item", "gm": true, "book": "core", "page": 247, "note": "Hard to come by: the GM's call. Counts as a bludgeon in combat."},
   {"id": "enhancers", "name": "Pattern enhancers", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247, "note": "A set of three."},
-  {"id": "translator", "name": "Universal translator", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247, "note": "A separate unit; communicators have one built in."},
+  {"id": "translator", "name": "Universal translator", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247, "note": "A separate unit; Starfleet communicators have one built in from the late 23rd century on."},
   {"id": "vest", "name": "Armoured vest", "kind": "worn", "prot": 1, "opp": 0, "esc": 0, "book": "core", "page": 244, "note": "Standard issue."},
   {"id": "armour", "name": "Body armour", "kind": "worn", "prot": 2, "opp": 1, "esc": 1, "book": "core", "page": 244},
   {"id": "evsuit", "name": "Environment suit", "kind": "worn", "prot": 1, "opp": 2, "esc": 0, "book": "core", "page": 245, "note": "Free for a mission in a deadly environment."},
@@ -28,7 +28,7 @@
   {"id": "chronometer", "name": "Chronometer", "kind": "item", "opp": 0, "esc": 0, "book": "tm", "page": 56},
   {"id": "transponder", "name": "Emergency transponder", "kind": "item", "opp": 1, "esc": 0, "book": "tm", "page": 56},
   {"id": "exocomp", "name": "Exocomp", "kind": "item", "opp": 2, "esc": 0, "book": "tm", "page": 56},
-  {"id": "isolinear", "name": "Isolinear storage", "kind": "item", "opp": 0, "esc": 0, "book": "tm", "page": 57},
+  {"id": "isolinear", "name": "Isolinear storage", "kind": "item", "opp": 0, "esc": 0, "from": 2329, "book": "tm", "page": 57, "note": "Standard from about 2329."},
   {"id": "lsbelt", "name": "Life support belt", "kind": "worn", "prot": 3, "opp": 1, "esc": 2, "era": "23rd", "book": "tm", "page": 57, "note": "Its power is 8 Stress; environmental damage wears it down, and at 0 it stops protecting."},
   {"id": "telefocals", "name": "Telefocals", "kind": "item", "opp": 1, "esc": 0, "book": "tm", "page": 57, "note": "The user gains the trait Focused In."}
  ]

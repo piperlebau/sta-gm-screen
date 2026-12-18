@@ -1190,6 +1190,12 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   check("obtain: weapons not available, or unarmed, aren't offered", JSON.stringify(R.obtainableWeapons(wt).map(w => w.name)) === '["Phaser rifle (type-3)","Phaser type-1"]');
   check("obtain: a standard weapon is free", gc([{k: "w", name: "Phaser type-1"}]).opp === 0);
   check("obtain: an unknown pick is ignored", gc([{k: "g", id: "nope"}]).lines.length === 0);
+  // role benefits (Core pp. 136 to 138), each to 0 at least
+  check("obtain: Chief Engineer: engineering teams 1 less", gc([{k: "g", id: "team-engineering"}], {role: "Chief Engineer"}).opp === 0 && gc([{k: "g", id: "team-science"}], {role: "Chief Engineer"}).opp === 1);
+  check("obtain: Chief of Security: weapons and security teams 1 less, Escalation unchanged", (x => x.opp === 0 && x.esc === 3)(gc([{k: "w", name: "Phaser rifle (type-3)"}, {k: "g", id: "team-security"}], {role: "Chief of Security"})));
+  check("obtain: Chief Medical Officer: medical equipment and teams 1 less", gc([{k: "g", id: "medkit"}, {k: "g", id: "team-medical"}, {k: "g", id: "torch"}], {role: "Chief Medical Officer"}).opp === 1);
+  check("obtain: Merchant: no Opportunity on up to three items", gc([{k: "g", id: "sled"}, {k: "g", id: "torch"}, {k: "g", id: "beacon"}, {k: "g", id: "imager"}], {merchant: true}).opp === 1);
+  check("gear: civilians get no uniform (p. 141)", !R.gearStdNames(R.startingGear({starfleet: false}).gear).includes("Uniform") && R.gearStdNames(R.startingGear({starfleet: true}).gear).includes("Uniform"));
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

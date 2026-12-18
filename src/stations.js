@@ -682,7 +682,7 @@ onDlg("core", b => {
     [...document.querySelectorAll(".coreNear:checked")].forEach(el => {
       const T = charById(el.value);
       if (!T) return;
-      const r = shipHit(T, {dmg: B.dmg, pierce: true});
+      const r = shipHit(T, {dmg: B.dmg, pierce: true, notAttack: true});
       shipNotify(T, r.out);
       addLog(T.name + ", caught in the explosion of " + (src ? src.name + "'s reactor" : "a reactor") + ": " + r.out.join(" "), T.sceneId);
     });

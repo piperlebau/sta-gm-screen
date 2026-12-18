@@ -40,7 +40,7 @@ const TALENT_FX = [
   // esoteric (pp. 155 and 156)
   {n: "Empathy", w: () => "Picking out one person's emotions in a crowd, or blocking out those nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy."},
   {n: "Telepathy", w: () => "Picking out one mind in a crowd, searching a mind for thoughts or memories, or blocking out minds nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy."},
-  {n: "Telepathic Projection", t: c => c.atk === "ranged", w: () => "Attacking with Telepathic Projection", s: "1 Difficulty higher for each range band beyond Close."},
+  {n: "Telepathic Projection", t: c => c.atk === "ranged", w: () => "Attacking with Telepathic Projection", s: "Presence + Security, Difficulty 2, 1 higher for each range band beyond Close; a Stun or Deadly Injury, Severity 3, Piercing (p. 156)."},
   {n: "Psychokinesis", t: c => c.atk === "ranged", w: () => "Striking with psychokinesis", s: "Using it violently adds 1 Threat.", fx: {threat: 1}},
   // species abilities that change a roll (sp: the species, so it counts even when the sheet doesn't list the ability)
   {n: "Synthetic Life-Form", sp: "Android", t: c => c.attr === "reason", s: "A Reason task: 1 automatic success.", fx: {auto: 1}, on: 1},
@@ -79,7 +79,7 @@ const TALENT_FX = [
   {n: "Spacewalk", w: () => "Low or zero gravity made it harder", s: "Ignore that increase.", fx: {diff: "pick", pick: 3, floor: 0, pickLabel: "increase ignored"}},
   {n: "Covering Advance", w: () => "A task to maneuver your ship", s: "On a success: 2 Momentum. The next enemy ship to attack before your next turn, if your ship is the closest to it and it targets someone else, has that attack's Difficulty equal to your ship's Scale.", res: "ok"},
   {n: "Visit Every Star", w: () => "A navigation task", s: "1 bonus Momentum on a success, to spend now.", fx: {bonus: 1}},
-  {n: "Starship Expert", t: c => c.dept === "conn", w: () => "Identifying or understanding a type of starship", s: "1 bonus Momentum, success or not, only for Obtain Information or a weakness trait."},
+  {n: "Starship Expert", t: c => c.dept === "conn", w: () => "Identifying a type of starship, or understanding an unknown one", s: "On a success: 1 bonus Momentum, only for Obtain Information or a weakness trait (an unknown kind of ship, or identifying one)."},
   {n: "Zero-G Combat", t: c => !!c.atk, w: () => "In zero or micro gravity", s: "Use the higher of Conn or Security, and ignore gravity's Difficulty increase."},
   {n: "Fly-By", w: () => "The second task of a Swift Action, when one of the two tasks is piloting a vessel", s: "Don't add the usual +1 Difficulty to the second task."},
   {n: "Multi-tasking", w: () => "The Override major action at a station with the helm or navigator position", s: "Use your Conn instead of the usual department: pick Conn above."},
@@ -119,7 +119,7 @@ const TALENT_FX = [
   {n: "Walking Encyclopedia", s: "Once a session, 2 Momentum: a new focus for the session (its tasks are complication range +1)."},
   {n: "Intense Scrutiny", t: c => c.attr === "reason" || c.attr === "control", w: () => "Part of an extended task", s: "On a success: ignore the extended task's Resistance.", res: "ok"},
   {n: "Lab Rat", w: () => "An extended task, using a laboratory", s: "Your Impact is 1 higher."},
-  {n: "Mental Repository", t: c => c.crew, w: () => "Obtain Information answered from what you already know and remember", s: "Obtain Information is an Immediate spend for you, so Threat may pay for it.", res: "ok"},
+  {n: "Mental Repository", t: c => c.crew, w: () => "Obtain Information answered from what you already know and remember", s: "Obtain Information is an Immediate spend for you: any time, success or not, and Threat may pay for it."},
   {n: "Rapid Analysis", t: c => c.dept === "science", s: "On a success: Reduce Time costs 1 Momentum.", res: "ok"},
   {n: "Rapid Hypothesis", t: c => c.crew, w: () => "Asking two or more Obtain Information questions (once a scene)", s: "Create a trait for your theoretical understanding of the subject.", res: "ok"},
   // Medicine (pp. 164 to 165)
@@ -172,7 +172,7 @@ const TALENT_OTHER = [
   {n: "Killer's Instinct", role: "target", t: c => !!c.atk && c.deadly, s: "They may add 1 Threat to make this Deadly attack 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
   {n: "Close Protection", role: "guard", t: c => !!c.atk, w: () => "They protected the target after a successful attack, and this is the first attack on the target since, before their next turn", s: "1 Difficulty harder.", fx: {diff: 1}},
   {n: "Guile and Cunning", role: "foe", w: () => "Detecting them or uncovering their actions", s: "They may add 1 Threat: 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
-  // The Shroud (Jem'Hadar, p. 153): 1 Threat as a minor action turns it on; it ends when they attack or choose to
+  // The Shroud (Jem'Hadar, p. 361; the Jem'Hadar First pays 2): 1 Threat as a minor action turns it on; it ends when they attack or choose to
   {n: "The Shroud", role: "foe", w: () => "Observing, locating or targeting them while they're shrouded", s: "3 Difficulty harder.", fx: {diff: 3}},
   // the same two held by a non-player character, on a player character's roll (council M4, 2026-12-17)
   {n: "Guile and Cunning", role: "hider", w: () => "Detecting them or uncovering their actions", s: "Spend 1 Threat: 1 Difficulty harder (an NPC spends where a player would add, p. 347).", fx: {diff: 1, threat: 1}},
@@ -189,7 +189,7 @@ const TALENT_MOMENTS = [
   {n: "Quick to Action", m: "keep", first: true, s: "in round one, the crew keep the initiative at no cost"},
   {n: "Decisive Leadership", m: "keep", s: "once each round, they or an ally keep the initiative at no cost"},
   {n: "Close-Knit Crew", m: "scene", s: "if the pool holds fewer Momentum than the characters here with this talent, add 1"},
-  // as a scene starts (Core p. 150): shown in the new scene's note
+  // as a scene starts (Core pp. 150, 151, 153, 155): shown in the new scene's note
   {n: "Quick Survey", m: "start", s: "they may ask one Obtain Information question for free now, answered only from what their own senses tell them"},
   {n: "Well-Informed", m: "start", s: "they may add 1 Threat now to ask two Obtain Information questions about the situation or place, answered from contacts and rumours"},
   {n: "Open Book", m: "start", s: "when a character enters the scene, they may spend 1 Momentum (Immediate) to ask one question about that character's emotions or surface thoughts (not someone immune to telepathy)"},

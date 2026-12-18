@@ -996,7 +996,7 @@ body:not(.player) #sceneMenuBtn[aria-expanded=true]{background:var(--k-pick);bor
 #sceneMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:7;width:min(520px,100%);display:flex;flex-direction:column;gap:10px;padding:12px 14px;background:var(--k-dialog);border:2px solid var(--k-frame);border-radius:0 18px 18px 0;box-shadow:0 8px 22px #000}
 #sceneMenu[hidden]{display:none}
 #sceneActs{display:flex;flex-wrap:wrap;gap:6px}
-#sceneMenu #addTrack{align-self:flex-start}
+#sceneMenu #addTrack,#sceneMenu #groupStress{align-self:flex-start}
 /* traits: a pill with its Potency in a number block, like the choice pills */
 body:not(.player) #traits{display:flex;flex-wrap:wrap;gap:6px}
 body:not(.player) .trait{display:flex;align-items:stretch;min-height:44px;height:auto;border:0;padding:0;border-radius:0 22px 22px 0;background:var(--k-pill);color:var(--k-on-color);overflow:hidden;cursor:pointer}
@@ -1133,7 +1133,7 @@ body:not(.player) #sceneLow #noteScene2{overflow-x:auto;overflow-y:hidden;scroll
 <!--BAR--><!--/BAR-->
 <!--SCENE--><section id="scene" class="view" aria-label="Scene">
 <div id="sceneHead"><label class="sr" for="sceneName">Scene name</label><input id="sceneName" type="text" placeholder="Where are we?"><div id="sceneTabs" role="group" aria-label="Other scenes"></div><span class="grow"></span><button class="btn" id="sceneMenuBtn" aria-expanded="false" aria-controls="sceneMenu">Scene</button><button class="btn" id="newScene">End scene</button><span class="sub" id="sceneNote" aria-live="polite"></span>
-<div id="sceneMenu" hidden><div id="sceneActs" role="group" aria-label="Scenes"></div><button class="btn" id="addTrack">Add a track or challenge</button>
+<div id="sceneMenu" hidden><div id="sceneActs" role="group" aria-label="Scenes"></div><button class="btn" id="addTrack">Add a track or challenge</button><button class="btn" id="groupStress">Stress to the group</button>
 <section class="sblock" aria-labelledby="dirsHead"><h3 class="fbar f-lilac" id="dirsHead">Directives</h3><div id="dirs"></div><form id="dirForm"><label class="sr" for="dirIn">New Directive</label><input id="dirIn" type="text" maxlength="120" placeholder="Add a Directive"><button class="btn">Add</button></form><p class="hint" id="dirHint">Directives are the mission's standing orders, like the Prime Directive. Players can use them like their own values to spend Determination. Players see them on their phones. Core p. 262.</p></section></div></div>
 <div class="srow" id="traitRow"><span class="rl">Traits</span><div id="traits"></div><form id="traitForm"><label class="sr" for="traitIn">New trait</label><input id="traitIn" type="text" placeholder="Add a trait" list="traitSug"><datalist id="traitSug"></datalist><button class="btn">Add</button></form></div>
 <div class="srow" id="advRow" hidden></div>

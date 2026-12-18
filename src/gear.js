@@ -33,7 +33,7 @@ function startingGear(o) {
   if (o.starfleet) weapons.push(duty === "security" || seniorRank(o.rank) ? "Phaser type-2" : "Phaser type-1");
   // a medkit holds a hypospray (Core p. 246), which is also a weapon (Sheet row 39)
   if (std.includes("medkit")) weapons.push("Anesthetic hypospray");
-  return {gear: {std, carried: [], worn: ""}, weapons, duty};
+  return {gear: Object.assign({std, carried: [], worn: ""}, o.starfleet ? {} : {civ: true}), weapons, duty};
 }
 
 // carrying (Core p. 240): two items, or one large item or two-handed weapon. Each item past that: Overburdened.
@@ -43,7 +43,8 @@ const gearWorn = g => gearItem(g && g.worn);
 const hasMedkit = g => !!g && (list(g.std).includes("medkit") || list(g.carried).some(e => e.id === "medkit"));
 
 // what everyone has plus their standard issue, as one line
-const gearStdNames = g => ((typeof GEARLIST === "object" && GEARLIST.standard && GEARLIST.standard.all) || []).concat(list(g && g.std).map(id => gearName({id})).filter(Boolean));
+// civilians get no uniform (Core p. 141: uniforms are for Starfleet and military characters)
+const gearStdNames = g => ((typeof GEARLIST === "object" && GEARLIST.standard && (g && g.civ ? GEARLIST.standard.civilian : GEARLIST.standard.all)) || []).concat(list(g && g.std).map(id => gearName({id})).filter(Boolean));
 
 // a sheet's gear, cleaned (cleanSheet and the GM's panel): known ids only, names 60 characters, at most 8 carried
 function gearClean(x) {
@@ -55,7 +56,8 @@ function gearClean(x) {
       .map(e => (e && e.id && gearItem(e.id) ? {id: String(e.id)} : e && s(e.name) ? Object.assign({name: s(e.name), pe: !!e.pe, large: !!e.large}, e.wpn ? {wpn: true} : {}) : null))
       .filter(Boolean)
       .slice(0, 8),
-    worn: x.worn && (gearItem(x.worn) || {}).kind === "worn" ? String(x.worn) : ""
+    worn: x.worn && (gearItem(x.worn) || {}).kind === "worn" ? String(x.worn) : "",
+    ...(x.civ ? {civ: true} : {})
   };
 }
 
@@ -91,8 +93,20 @@ function gearPickInfo(p, wt) {
   const g = gearItem(p.id);
   return g ? Object.assign({}, g, {opp: g.opp || 0, esc: g.esc || 0}) : null;
 }
+// role benefits that lower Opportunity by 1, to 0 at least (Core pp. 136, 137): the Chief Engineer's engineering teams; the
+// Chief of Security's weapons and security teams; the Chief Medical Officer's medical equipment and medical teams. The
+// Merchant's (p. 138), once an adventure, takes the Opportunity off up to three items for other player characters (o.merchant).
+function roleCut(role, p, i) {
+  const id = p.id || "";
+  return (
+    (role === "Chief Engineer" && id === "team-engineering") ||
+    (role === "Chief of Security" && (i.kind === "weapon" || id === "team-security")) ||
+    (role === "Chief Medical Officer" && (!!i.medical || id === "team-medical"))
+  );
+}
 function gearCost(picks, o) {
   o = o || {};
+  let merch = 0;
   const seen = new Set(),
     lines = list(picks).map(p => {
       const i = gearPickInfo(p, o.wt);
@@ -100,6 +114,8 @@ function gearCost(picks, o) {
       let opp = i.opp,
         esc = i.esc;
       if (i.medical && o.sickbay) opp = Math.max(0, opp - 1);
+      if (roleCut(o.role, p, i)) opp = Math.max(0, opp - 1);
+      if (o.merchant && merch < 3 && opp) (opp = 0), merch++;
       if (i.id === "evsuit" && o.deadly) opp = 0;
       const key = p.k + ":" + (p.id || p.name);
       if (seen.has(key) || (i.kind === "weapon" && list(o.drawn).includes(i.name))) esc = 0;

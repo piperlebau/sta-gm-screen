@@ -228,7 +228,7 @@ function sceneMenu(open) {
 }
 $("#sceneMenuBtn").addEventListener("click", () => sceneMenu());
 $("#sceneMenu").addEventListener("click", ev => {
-  if (ev.target.closest("#sceneActs .btn:not(#delScene), #addTrack")) sceneMenu(false); // Remove scene asks for a second tap
+  if (ev.target.closest("#sceneActs .btn:not(#delScene), #addTrack, #groupStress")) sceneMenu(false); // Remove scene asks for a second tap
 });
 document.addEventListener("keydown", ev => {
   if (ev.key !== "Escape" || $("#dlg").open) return;

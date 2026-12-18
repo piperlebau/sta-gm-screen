@@ -227,7 +227,7 @@ for f, book in [("species_core.json", "core"), ("species_a.json", "species"), ("
         sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents")} | {"book": book, "era": er.get("era") or "tng", "seen": seen_names(er.get("seen")), "eraNote": er.get("note") or ""})
 sp.sort(key=lambda e: e["name"])
 if ERA: assert not [e["name"] for e in sp if e["name"] not in ERA], [e["name"] for e in sp if e["name"] not in ERA]
-tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in C24.get("talents") or []]
+tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "requirement", "text", "page", "book")} | {"category": "24th Century, any character"} for e in C24.get("talents") or []]  # no department in the book (c24 p. 22)
 lib = (root / "dist" / "pdf.min.js").read_text() if (root / "dist" / "pdf.min.js").exists() else ""
 wrk = (root / "dist" / "pdf.worker.min.js").read_text() if (root / "dist" / "pdf.worker.min.js").exists() else ""
 b = with_fonts((root / "src/builder.html").read_text())

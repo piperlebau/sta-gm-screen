@@ -1,4 +1,6 @@
 # 23rd Century Campaign Guide coverage (2026-12-10)
+Refreshed 2026-12-18: 0 of 50 Missing/Differs rows now built. Nothing from this book has been added since 12-10 (no `c23` book key, data or viewer entry); the counts below are unchanged.
+
 What the app does with each rule, option and piece of game content in the Star Trek Adventures 2nd edition **23rd Century Campaign Guide** (Modiphius, 2025). Read in full by one checker (Claude Opus 5.5, a helper agent), 2026-12-10: every page, PDF pages 1 to 136, with `pdftotext -raw` page by page. **Page numbers are printed pages: PDF page = printed page + 4** (PDF 5 is printed page 1). Each "Where in the app" was checked in the code and data (file and line, or the data id), not by keyword alone. Also read: HANDOFF.md, the top CHANGELOG entries (2026-12-09), and the decision sheet's column F (rows 5 to 198, read with the Docs tool; the read worked). Brief: /home/claude/check/BRIEF-READ.md. Columns and statuses as docs/core-coverage.md: Automated = the app works it out; Tracked = it records the state; Reminder = it points it out when it applies; Reference = only a rules entry or guide; Missing = not in the app at all; Differs = done, but not as the book says; Not app material = setting, fiction or advice.
 
 Ground rules for this book:

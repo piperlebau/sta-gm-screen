@@ -32,7 +32,7 @@ function npcValueDlg(c) {
       }</select><div class="trkBtns"><button type="button" class="btn pri" data-nv="help"${pay.ok ? "" : " disabled"}>It helps: ${
         c.ally ? (pay.personal ? pay.personal + " Personal Threat" + (pay.add ? ", add " + pay.add + " Threat" : "") : "add " + NPC_VALUE + " Threat") : "spend " + NPC_VALUE + " Threat"
       }</button><button type="button" class="btn" data-nv="hurt">It works against them: +${String(NPC_VALUE)} Personal Threat</button></div>
-      <p class="hint">NPCs have no Determination. Spending: Personal Threat first (${String(c.pthreat || 0)} now), then the pool${pay.ok ? "" : html`: not enough Threat`}. Against them, the 3 go on their Personal Threat, even past its starting amount.</p><p class="cite">Rules: Core pp. 261 and 346${c.ally ? ", 347" : ""}.</p>`,
+      <p class="hint">NPCs have no Determination. Spending: Personal Threat first (${String(c.pthreat || 0)} now), then the pool${pay.ok ? "" : html`: not enough Threat`}. Against them, the 3 go on their Personal Threat, even past its starting amount.</p><p class="cite">Rules: Core pp. 262 and 346${c.ally ? ", 347" : ""}.</p>`,
     null,
     null,
     null

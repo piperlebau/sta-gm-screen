@@ -232,3 +232,48 @@ function playerRecover(a, c) {
     c.sceneId
   );
 }
+
+// ---- Stress to the group (Sheet row 64; Core p. 277): heat, cold, thin air, fatigue, hunger, thirst, no sleep, poison,
+// radiation, disease or withdrawal can inflict Stress, at the GM's call. Pick who, how much and why; each marks it, and
+// anyone it would push past their maximum fills the track and suffers a complication.
+const STRESS_WHY = ["Extreme heat", "Extreme cold", "Thin atmosphere", "Exhaustion", "Hunger", "Thirst", "No sleep", "Poison", "Radiation", "Disease", "Withdrawal", "Something else"];
+function groupStressDlg() {
+  const sc = cur(),
+    who = state.chars.filter(x => x.sceneId === sc.id && usesStress(x) && !x.defeated);
+  if (!who.length) return openDlg("Stress to the group", html`<p>Nobody here has a Stress track.</p>`, null, null);
+  openDlg(
+    "Stress to the group",
+    html`<label for="gsWhy">Why</label><select id="gsWhy">${STRESS_WHY.map(w => html`<option>${w}</option>`)}</select>
+      ${field("gsN", "Stress each", 1, 1, 10)}<p class="lbl">Who</p>${who.map(
+        c => html`<label class="chk"><input type="checkbox" data-gsw="${c.id}" checked> ${rankName(c)} <span class="sub">Stress ${String(c.stress || 0)} of ${String(c.stressMax || 0)}</span></label>`
+      )}<p class="gearOver" id="gsOver" hidden></p><p class="cite">Rules: Core p. 277.</p>`,
+    "Mark the Stress",
+    groupStressApply,
+    groupStressPreview
+  );
+}
+const gsPicked = () => [...document.querySelectorAll("#dlgBody [data-gsw]:checked")].map(x => charById(x.dataset.gsw)).filter(Boolean);
+function groupStressPreview() {
+  const n = clamp(num("gsN", 1), 1, 10),
+    full = gsPicked().filter(c => (c.stress || 0) + n > (c.stressMax || 0));
+  $("#gsOver").hidden = !full.length;
+  $("#gsOver").textContent = full.length ? "Past their maximum: " + full.map(c => c.name).join(", ") + ". The track fills and each suffers a complication." : "";
+  $("#dlgOk").disabled = !gsPicked().length;
+}
+function groupStressApply() {
+  const n = clamp(num("gsN", 1), 1, 10),
+    why = $("#gsWhy").value,
+    sc = cur(),
+    got = gsPicked().map(c => {
+      const room = Math.max(0, (c.stressMax || 0) - (c.stress || 0)),
+        over = n > room;
+      c.stress = (c.stress || 0) + Math.min(n, room);
+      notifyChar(c, why + ": you suffer " + n + " Stress" + (over ? "; your track is full: a complication." : ", now " + c.stress + " of " + c.stressMax + "."));
+      return c.name + " " + (over ? "full (" + c.stress + " of " + c.stressMax + "), a complication" : c.stress + " of " + c.stressMax);
+    });
+  if (!got.length) return;
+  addLog("Stress to the group (" + why.toLowerCase() + ", " + n + " each): " + got.join("; ") + " (Core p. 277).", sc.id);
+  save();
+  renderRoster();
+  renderScene();
+}

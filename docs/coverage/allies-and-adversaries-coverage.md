@@ -1,4 +1,6 @@
 # Allies and Adversaries coverage (2026-12-10)
+Refreshed 2026-12-18: 4 of 141 Missing/Differs rows now built (the NPC maker's Borg, Gorn and Tholian numbers, and The Shroud on rolls). None of the 79 stat blocks is in the data yet. Each changed row's note starts **Refreshed 12-18**.
+
 What the app does with each rule, option and stat block in the Star Trek Adventures 2e **Allies and Adversaries Sourcebook** (STA2e-Allies-and-Adversaries.pdf, 136 PDF pages; **printed page = PDF page - 4**; all pages below are printed pages). Read in full, cover to index (printed pp. 1 to 129; PDF 1 to 3 and 134 to 136 are art), by one checker (Claude Opus 5.5) with `pdftotext -raw` page by page. Each "Where in the app" was checked in the code or data named (file and line), not by keyword alone. Same columns and statuses as docs/core-coverage.md: Automated = the app works it out; Tracked = it records the state; Reminder = it points it out; Reference = only a rules entry or guide; Missing; Differs = done, but not as the book says; Not app material.
 
 Today's build decisions were read from the sheet (columns F and G, rows 5 to 198, read-only) and the CHANGELOG entries of 2026-12-09 and 2026-12-10. Nothing in the repo was changed except this file.
@@ -7,13 +9,13 @@ Today's build decisions were read from the sheet (columns F and G, rows 5 to 198
 |---|---|---|---|---|---|---|---|---|---|
 | Front matter | 1 to 6 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Ch. 1 Supplemental game mechanics | 7 to 33 | 7 | 3 | 0 | 4 | 28 | 0 | 7 | 49 |
-| Ch. 2 species and common faction rules | 36 to 93 | 14 | 0 | 0 | 0 | 28 | 3 | 3 | 48 |
+| Ch. 2 species and common faction rules | 36 to 93 | 18 | 0 | 0 | 0 | 27 | 0 | 3 | 48 |
 | Ch. 2 stat blocks (67 NPCs, 3 sidebars) | 38 to 105 | 0 | 0 | 0 | 0 | 67 | 0 | 3 | 70 |
 | Ch. 3 Creatures (11 creatures) | 107 to 117 | 0 | 0 | 0 | 0 | 13 | 0 | 1 | 14 |
 | Ch. 4 Creating creatures (1 example) | 119 to 129 | 4 | 0 | 0 | 0 | 2 | 0 | 3 | 9 |
-| **All** | | **25** | **3** | **0** | **4** | **138** | **3** | **18** | **191** |
+| **All** | | **29** | **3** | **0** | **4** | **137** | **0** | **18** | **191** |
 
-"Automated" includes 7 rows marked "Automated, see notes" (partly done, or done another way). The 79 stat blocks are all Missing: none of this book's NPCs or creatures is in data/. Inside their Notes, 227 rule mentions are tagged [M] (has a mechanic) and 19 [S] (story only); 58 mentions name a rule the app already applies by name ("app hook").
+"Automated" includes 9 rows marked "Automated, see notes" (partly done, or done another way). The 79 stat blocks are all Missing: none of this book's NPCs or creatures is in data/. Inside their Notes, 227 rule mentions are tagged [M] (has a mechanic) and 19 [S] (story only); 58 mentions name a rule the app already applies by name ("app hook").
 ## Introduction and front matter (pp. 1 to 6)
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
@@ -103,19 +105,19 @@ Notes key: **[M]** the rule has a mechanic (the owner's principle, sheet row 166
 ### Faction species abilities (one row per species block)
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
-| Borg: any three attributes +1; Borg trait; always mixed with their former species | 36 | Differs | npcgen.js:198 homemade Borg (+1 Fitness, Control, Reason) | The maker's guess predates the book: the book lets the GM pick any three. |
+| Borg: any three attributes +1; Borg trait; always mixed with their former species | 36 | Automated, see notes | npcgen.js:198 homemade Borg (+1 Fitness, Control, Reason) | The maker's guess predates the book: the book lets the GM pick any three. **Refreshed 12-18:** Fixed 12-10: the maker's Borg takes "any" (src/npcgen.js:201 to 207) and gives the role's three highest attributes, saying the GM may pick any three (src/npcgen.js:1146 to 1153). |
 | Breen: +1 Control, Fitness, Insight; trait | 41 | Automated | species_a.json Breen (p. 22 of the Species Sourcebook), same numbers | |
 | Cardassian: +1 Control, Presence, Reason; trait | 46 | Automated | species_core.json | Same as Core. |
 | Changeling, Vorta, Jem'Hadar: attributes and traits | 51 to 52 | Automated | species_a.json (Changeling, Jem'Hadar), species_b.json (Vorta), same numbers | |
 | Ferengi: +1 Control, Insight, Presence; trait | 56 | Automated | species_core.json | Same as Core. |
-| Gorn: +1 Daring, Fitness, Reason; trait | 60 | Differs | npcgen.js:62 homemade Gorn: +1 Fitness, Daring, **Presence** | The book now gives Gorn numbers; the maker's homemade guess has Presence where the book has Reason. |
+| Gorn: +1 Daring, Fitness, Reason; trait | 60 | Automated | npcgen.js:62 homemade Gorn: +1 Fitness, Daring, **Presence** | The book now gives Gorn numbers; the maker's homemade guess has Presence where the book has Reason. **Refreshed 12-18:** Fixed 12-10: src/npcgen.js:63 to 69 now gives Daring, Fitness, Reason (from Allies and Adversaries). |
 | Independents: Minor and Notable NPCs shown as Human with no species bonus; add Human's or another species' | 65 | Not app material | none | A note on how to read those stat blocks. |
 | Klingon: +1 Daring, Fitness, Presence; trait | 76 | Automated | species_core.json | Same as Core. |
 | Orion: +1 Daring, Fitness, Presence; trait | 80 | Automated | species_core.json | Same as Core. |
 | Blue Orion (House Azure): +1 Control, Fitness, Presence; Blue Orion trait as well as Orion; to convert: Daring -1, Control +1 | 81 | Missing | no Blue Orion in species data or the maker | New species variant. |
 | Romulan: +1 Control, Fitness, Reason; trait | 87 | Automated | species_core.json | Same as Core. |
 | Reman: +1 Daring, Fitness, Insight; trait | 87 | Automated | species_b.json Reman, same numbers | |
-| Tholian: +1 Control, Daring, Fitness; trait | 92 | Differs | npcgen.js:155 homemade Tholian: +1 Control, **Reason**, Fitness | Maker guess differs from the book. |
+| Tholian: +1 Control, Daring, Fitness; trait | 92 | Automated | npcgen.js:155 homemade Tholian: +1 Control, **Reason**, Fitness | Maker guess differs from the book. **Refreshed 12-18:** Fixed 12-10: src/npcgen.js:157 to 163 now gives Control, Daring, Fitness. |
 | Federation: Minor and Notable NPCs shown as Human with no species bonus | 96 | Not app material | none | As Independents. |
 
 ### Common faction special rules (defined once, used by the stat blocks below)
@@ -132,7 +134,7 @@ Notes key: **[M]** the rule has a mechanic (the owner's principle, sheet row 166
 | Loyal (Cardassian): re-roll the assist die when helping a superior | 46 | Missing | none | [M]. |
 | Morphogenic Matrix (Founder): 1 Threat minor action once a turn for a Potency 2 form trait; finding a hidden Changeling is Difficulty 5; Protection 2; can't be read by telepaths | 52 | Missing | none | [M]. |
 | Brute Force (Dominion): unarmed strike gains Intense and may be Deadly | 52 | Missing | Core Jem'Hadar data already print it in the attack (sheet G180) | [M], works as data. |
-| The Shroud (Jem'Hadar): 1 Threat minor action, +3 Difficulty to observe or target it, ends on attacking; lost without ketracel-white | 52 | Missing | none | [M]. Same as Core's Jem'Hadar rule (sheet row 180 says automate). |
+| The Shroud (Jem'Hadar): 1 Threat minor action, +3 Difficulty to observe or target it, ends on attacking; lost without ketracel-white | 52 | Automated, see notes | none | [M]. Same as Core's Jem'Hadar rule (sheet row 180 says automate). **Refreshed 12-18:** Built 12-17: with a shrouded NPC in the scene, the GM roller and Ask to roll offer The Shroud as a tick, +3 Difficulty (src/talentfx.js:175 to 179, :218 hiders; src/roller.js:314; src/push.js:52 to 55). The 1 Threat to raise it, its end on attacking, and ketracel-white are by hand. |
 | Victory Is Life (Jem'Hadar First and subordinates): +1 Threat on inflicting an Injury or reaching an objective | 52 | Missing | none | [M]. Same as Core. |
 | In the Name of the Founders (Founder or Vorta): roll 2d20 on Direct or Assist to Dominion servants | 52 | Missing | none | [M]. Same as Core. |
 | Greed Is Eternal (Ferengi): 1 Threat re-rolls the pool in a profitable negotiation | 57 | Automated | talentfx.js:57 | App hook. |

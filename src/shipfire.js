@@ -944,7 +944,7 @@ function shipRoundEnd(sid) {
       c.sysUsed = {};
       if (c.defeated || !list(c.persist).length) return;
       c.persist.forEach(p => {
-        const r = shipHit(c, {dmg: p.dmg, pierce: p.pierce});
+        const r = shipHit(c, {dmg: p.dmg, pierce: p.pierce, notAttack: true});
         p.rounds--;
         shipNotify(c, r.out);
         out.push(

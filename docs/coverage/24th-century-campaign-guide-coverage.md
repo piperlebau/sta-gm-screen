@@ -1,4 +1,6 @@
 # 24th Century Campaign Guide coverage (2026-12-10)
+Refreshed 2026-12-18: 1 of 9 Missing/Differs rows now built (the career events page link). The row's note starts **Refreshed 12-18**.
+
 What the app does with each rule and piece of game content in the Star Trek Adventures 2e 24th Century Campaign Guide (v1.0.1, 136 PDF pages). Read in full, cover to cover, by Claude Opus 5.5 on 2026-12-10, against the code and data (read, not keyword-searched, for every Automated or Missing claim), following /home/claude/check/BRIEF-READ.md. Same columns and statuses as docs/core-coverage.md: Automated = the app works it out; Tracked = it records the state; Reminder = it points it out when it applies; Reference = only a rules entry, builder text or guide; Missing; Differs = done, but not as the book says; Not app material.
 
 **Pages are PRINTED pages. PDF page = printed page + 4** (checked on PDF 6 = p. 2, PDF 20 = p. 16, PDF 50 = p. 46, PDF 100 = p. 96). The book's last printed page is 132.
@@ -10,7 +12,7 @@ Today's build decisions were read from the sheet "STA reference rows: approve as
 | Section | Pages | Automated | Tracked | Reminder | Reference | Missing | Differs | Not app material | Rows |
 |---|---|---|---|---|---|---|---|---|---|
 | Introduction | 2 to 6 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Ch. 1 Supplemental game mechanics | 7 to 24 | 28 | 0 | 0 | 13 | 3 | 1 | 2 | 47 |
+| Ch. 1 Supplemental game mechanics | 7 to 24 | 28 | 0 | 0 | 14 | 3 | 0 | 2 | 47 |
 | Ch. 2 Early 24th century | 25 to 38 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
 | Ch. 3 Exploration | 39 to 56 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 4 |
 | Ch. 4 Rising tensions, Dominion War | 57 to 72 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
@@ -18,7 +20,7 @@ Today's build decisions were read from the sheet "STA reference rows: approve as
 | Ch. 6 Playing the 24th century | 89 to 110 | 0 | 0 | 0 | 0 | 5 | 0 | 5 | 10 |
 | Ch. 7 Gamemastering the 24th century | 111 to 127 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 4 |
 | Front and back matter | covers, 128 to 131 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| **All** | | **28** | **0** | **0** | **13** | **8** | **1** | **28** | **78** |
+| **All** | | **28** | **0** | **0** | **14** | **8** | **0** | **28** | **78** |
 
 ## Introduction (pp. 2 to 6)
 
@@ -55,7 +57,7 @@ Short names: LP = data/lifepath.json plus the c24 entries build.py adds; derive 
 |---|---|---|---|---|
 | Historical career events: chosen, not rolled; each has a date; the character must be old enough to have taken part (Nog example) | 13 | Automated, see notes | builder.js lines 100 to 105 and 456 (own group, "chosen, never rolled"); rules.js campEventStatus (lines 1089 to 1107): hidden if after the campaign year, flagged if the character was under the campaign's minimum age (default 18) | The book gives no age: "old enough" read as the GM's minimum age (app ruling). With no campaign year set, nothing is checked. |
 | Each event: +1 to one of two attributes, +1 to one of two departments, a focus (three suggestions) | 13 | Automated | lifepath.js lines 154 to 170 (choiceOf on E.attr and E.dept; a focus required) | |
-| Page link for the career events section | 13 | Differs | builder.js line 456 `pg(12, "c24")`; rules.js line 1087 comment says p. 12 | The section (and the "old enough" rule) starts on p. 13; p. 12 is the Vigilante career. One-number fix. |
+| Page link for the career events section | 13 | Reference | builder.js line 456 `pg(12, "c24")`; rules.js line 1087 comment says p. 12 | The section (and the "old enough" rule) starts on p. 13; p. 12 is the Vigilante career. One-number fix. **Refreshed 12-18:** Fixed 12-10: src/builder.js:456 now opens p. 13; the comment at src/rules.js:1164 says p. 13. |
 | Three questions to ask about the event | 13 | Not app material | none | Roleplay prompts. |
 | GM-made events (sidebar): +1 attribute, +1 department, one focus | 13 | Missing | none | No "your own event" option in the builder. |
 | The Tomed Incident (2311) | 13 | Automated | c24 careerEvents `tomed-incident` | Daring or Reason; Command or Engineering; focuses match. |

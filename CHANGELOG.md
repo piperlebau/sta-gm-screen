@@ -3,6 +3,19 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-18 Drift and never-read check, coverage refresh; Stress to the group (Claude Opus 5.5)
+- Her request: check whether summaries drifted from the books, read every book the app uses, and refresh coverage. Five
+  fresh checkers, 213 items (texts changed since the 12-02 check; the 24th Century guide, Technical Manual, Quickstart,
+  Toolkit and Allies and Adversaries content; rule text in code since 12-02). Two agents refreshed the coverage reports.
+  Every finding verified in the book by the lead. Results and her open calls: docs/check/drift-report-1218.md.
+- Fixed: Starship Expert (data and reminder), Radiation Spike, Hugh's page, Moq'var's Hardy note, gear role benefits
+  (Core pp. 136 to 138: Chief Engineer, Chief of Security, Chief Medical Officer; the Merchant as a tick), civilians'
+  standard issue, the multi-key, the translator, isolinear storage, Red alert only on attacks (Toolkit p. 29),
+  Telepathic Projection and Mental Repository reminders, three page citations, the builder's 24th Century talent label.
+- Coverage: Core 21 Missing; other books 404 Missing in 36 features (docs/coverage/missing-shortlist-1218.md).
+- New (build list item 13, Sheet row 64): Stress to the group, in the Scene menu (Core p. 277): why, how much, who; past
+  the maximum the track fills with a complication; phones told.
+- Tests: rules (gear role benefits, civilians), GM (Stress to the group). Full suite ALL OK.
 ## 2026-12-18 Gear, part 2: Obtain gear, and Ask for gear on the phone (Claude Opus 5.5)
 - Build list item 1 done (Sheet rows 37, 40, 44, 46, 59; mockups R2 to R4; her answers of 12-18).
 - GM: the Gear panel's main button, Obtain gear (gearpanel.js). Time: No hurry (free) or Time matters; Time matters

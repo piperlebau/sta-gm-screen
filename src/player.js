@@ -2175,7 +2175,7 @@ const gearAskPicks = () =>
 function gearAskCount() {
   const c = pub.me,
     picks = gearAskPicks(),
-    cost = gearCost(picks, {wt: PWEAPONS(), now: true, drawn: c.drawn}),
+    cost = gearCost(picks, {wt: PWEAPONS(), now: true, drawn: c.drawn, role: c.role}),
     add = picks.map(p => gearPickInfo(p, PWEAPONS())).filter(i => i && (i.kind === "item" || i.kind === "weapon")),
     over = Math.max(0, gearLoad({carried: list(c.gear && c.gear.carried).concat(add.map(i => ({large: !!i.large})))}) - 2),
     b = $('#dlgBody [data-pgear="send"]');

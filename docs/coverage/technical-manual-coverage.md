@@ -1,4 +1,6 @@
 # Technical Manual coverage (2026-12-10)
+Refreshed 2026-12-18: 7 of 178 Missing/Differs rows now built (the NPC warp rule, and six chapter 4 items now in data/gearlist.json with `book: "tm"`, so the first ground rule below no longer holds). Each changed row's note starts **Refreshed 12-18**. The counts table also now counts chapter 7's third Not app material row (39 rows, not 38).
+
 What the app does with each rule, option and item in the Star Trek Adventures 2nd edition **Technical Manual** (Modiphius, 2025). Read in full by one checker (Claude Opus 5.5, a helper agent), 2026-12-10: every page, PDF pages 1 to 136, with `pdftotext -raw` page by page. **Page numbers are printed pages: PDF page = printed page + 4** (PDF 5 is printed page 1; the text ends at printed p. 129, then schematic art and the back cover). Each "Where in the app" was checked in the code and data (file and line, or the data id), not by keyword alone. Also read: HANDOFF.md, the CHANGELOG entries of 2026-12-09 and 2026-12-10, and the decision sheet's columns F and G (rows 5 to 198, read with the Docs tool; the read worked). Brief: /home/claude/check/BRIEF-READ.md. Columns and statuses as docs/core-coverage.md: Automated = the app works it out; Tracked = it records the state; Reminder = it points it out when it applies; Reference = only a rules entry or guide; Missing = not in the app at all; Differs = done, but not as the book says; Not app material = setting, fiction or advice.
 
 Ground rules for this book:
@@ -12,16 +14,16 @@ Ground rules for this book:
 |---|---|---|---|---|---|---|---|---|---|
 | Introduction | 1 to 6 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | 1.1 Character options | 8 to 13 | 0 | 0 | 0 | 0 | 28 | 0 | 2 | 30 |
-| 1.2 Starship options | 14 to 22 | 0 | 0 | 0 | 0 | 44 | 1 | 1 | 46 |
+| 1.2 Starship options | 14 to 22 | 1 | 0 | 0 | 0 | 44 | 0 | 1 | 46 |
 | 1.3 Advanced technology | 23 to 27 | 0 | 0 | 0 | 1 | 7 | 0 | 2 | 10 |
 | 2 Standard equipment | 29 to 43 | 0 | 0 | 0 | 0 | 10 | 0 | 7 | 17 |
 | 3 Diplomatic assets | 45 to 53 | 0 | 0 | 0 | 0 | 5 | 0 | 6 | 11 |
-| 4 Scientific equipment | 55 to 67 | 0 | 0 | 0 | 3 | 12 | 0 | 7 | 22 |
+| 4 Scientific equipment | 55 to 67 | 4 | 2 | 0 | 3 | 6 | 0 | 7 | 22 |
 | 5 Medical technology | 69 to 79 | 0 | 0 | 0 | 0 | 27 | 0 | 8 | 35 |
 | 6 Engineering technology | 81 to 91 | 0 | 0 | 0 | 1 | 21 | 0 | 6 | 28 |
-| 7 Weapons and tactical gear | 93 to 105 | 24 | 0 | 0 | 1 | 11 | 0 | 2 | 38 |
+| 7 Weapons and tactical gear | 93 to 105 | 24 | 0 | 0 | 1 | 11 | 0 | 3 | 39 |
 | 8 Starship technologies | 107 to 129 | 0 | 0 | 0 | 0 | 12 | 0 | 16 | 28 |
-| **All** | | **24** | **0** | **0** | **6** | **177** | **1** | **58** | **266** |
+| **All** | | **29** | **2** | **0** | **6** | **171** | **0** | **59** | **267** |
 
 Not checked: the Game Toolkit and the other new books; whether the builder's c24 code path would take this book's career events without code changes (builder.js filters on `book === "c24"`, builder.js:101 to 105); any behaviour in a browser (no tests run, per the brief).
 
@@ -132,7 +134,7 @@ The app's Warp is one Helm action (stations.js:54: Control + Conn, Difficulty 1,
 | Transwarp history and limits | 19 | Not app material | none | Setting. |
 | Spore drive (Displacement-Activated Spore Hub Drive) | 19 | Missing | none | Replaces Warp's effect; Reserve Power and Prepare; navigator rolls Control + Science, ship Engines + Science, Difficulty by distance; failure means no jump; every jump is a Stun Injury, severity 2, on the navigator (avoidable). |
 | Spore drive distance and Difficulty table | 20 | Missing | none | Difficulty 0 to 6 by distance band. |
-| NPC starships and Warp (sidebar) | 19 | Differs | stations.js:147 (Reserve Power only checked for the players' ship) | **CHANGES CORE:** Core p. 296 says NPC ships have no Reserve Power; this book says treat them as having it whenever they Warp (or use these drives), but one or more Engines breaches stop them going to warp. The app lets NPC ships Warp (as the book says) but doesn't stop it for an Engines breach. |
+| NPC starships and Warp (sidebar) | 19 | Automated | stations.js:147 (Reserve Power only checked for the players' ship) | **CHANGES CORE:** Core p. 296 says NPC ships have no Reserve Power; this book says treat them as having it whenever they Warp (or use these drives), but one or more Engines breaches stop them going to warp. The app lets NPC ships Warp (as the book says) but doesn't stop it for an Engines breach. **Refreshed 12-18:** Built 12-10: an NPC ship may Warp with no Reserve Power, but not with an unpatched Engines breach (src/stations.js:182 to 185; rules.js:194 sysDamage). Unpatched is the owner's answer 7. |
 | Protostar drive | 20 | Missing | none | Replaces Warp's effect; Reserve Power (Improved Warp Drive can't save it) and Prepare; Control + Engineering, Difficulty 2, ship Engines + Engineering; proto-warp from the end of the round. Also: Engines breaches +1 potency; Regain Power +1 Difficulty; talents that buy Reserve Power cost 1 more (stations.js:8 Regain Power, :103 I'm Giving It All She's Got). |
 | Quantum slipstream drive: opening the threshold | 21 | Missing | none | Reserve Power and Prepare; Control + Science, Difficulty 1, ship Engines + Science; ships within Close range may follow. |
 | Quantum slipstream travel (extended task) | 21 | Missing | none | Track of 1 per 50 light-years, Difficulty 2, Resistance 1; Control + Engineering or Reason + Science, ship Sensors + Science. 1st failure +1 Difficulty; 2nd a damage-6 hit to a random system ignoring Resistance and +1 Difficulty; 3rd the slipstream collapses: three damage-10 hits (High Yield, Piercing). tracker.js has Difficulty and Resistance but no escalating failures. |
@@ -165,7 +167,7 @@ The app has no random tables the GM rolls on (searched src and data; the technob
 | PADDs: Starfleet, Cardassian, Ferengi, Klingon, Romulan; "Can a PADD be hacked?" (sidebar) | 34 to 35 | Not app material | none | The PADD's rule (standard issue) is Core's: data/gear.json `notable-gear`. |
 | PADD complications table (d20) | 35 | Missing | none | |
 | Personal communicators by era; "Can you hear me now?" (sidebar) | 36 to 37 | Not app material | none | The communicator's rule is Core's (gear.json `notable-gear`). |
-| Communicator complications table (d20) | 37 | Missing | none | Its first result (lost) is the planned "Communicator lost" switch (sheet row 47). |
+| Communicator complications table (d20) | 37 | Missing | none | Its first result (lost) is the planned "Communicator lost" switch (sheet row 47). **Refreshed 12-18:** The table is still missing; its first result now has a quick pick: the trait box suggests "communicator lost" for each crew member (src/roster.js:1058 to 1064; 12-17). |
 | Replicators: Starfleet by era, Cardassian, Ferengi, Klingon, Romulan; "Replicators do have limits" (sidebar) | 38 to 40 | Not app material | none | Setting. |
 | Replicator complications table (d20) | 40 | Missing | none | |
 | Uniforms: Starfleet, Klingon, Romulan | 41 | Not app material | none | |
@@ -184,7 +186,7 @@ The app has no random tables the GM rolls on (searched src and data; the technob
 | Diplomats and Starfleet's Diplomatic Corps | 46 | Not app material | none | Setting. |
 | Diplomatic complications table (d20) | 47 | Missing | none | |
 | Universal translators: how they work, Linguacode, how they learn | 48 | Not app material | none | The translator's rule is Core's (gear.json `notable-gear`). |
-| Alien language encounters table (d20: Difficulty 1 to 5, or impossible) | 49 | Missing | none | The one table here that sets a number. Fits the planned "No translator" trait and translator flags (sheet row 49). |
+| Alien language encounters table (d20: Difficulty 1 to 5, or impossible) | 49 | Missing | none | The one table here that sets a number. Fits the planned "No translator" trait and translator flags (sheet row 49). **Refreshed 12-18:** The table is still missing; the trait box now suggests "no translator" per crew member (src/roster.js:1058 to 1064). |
 | Translators by century; non-humanoid languages (roll on the table above); other species' translators (sidebar) | 49 | Not app material | none | |
 | Manual translation as a linear challenge: samples (Control + Science, Difficulty 0, or from the table), patterns (Insight + Science, Difficulty 2), translation matrix (Reason + Science, Difficulty 2, creates a trait) | 50 | Missing | none | A ready-made three-step challenge. The app's challenge tracks (tracker.js) can hold it by hand; the planned gated key tasks (sheet row 147) would fit it exactly. |
 | Translation complications and non-verbal languages (sidebar) | 50 to 51 | Not app material | none | Advice. |
@@ -198,13 +200,13 @@ Items here are equipment traits (Core p. 238). The app has no gear list on chara
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
 | Most scientific gear is an equipment trait named after the item | 56 | Reference | data/gear.json `obtaining-gear` (explain) | Same as Core p. 238 / 250. |
-| Chronometer | 56 | Missing | none | No cost; plain trait. |
-| Emergency transponder | 56 | Missing | none | Opportunity 1; plain trait. |
-| Exocomp | 56 | Missing | none | Opportunity 2; plain trait. |
-| Isolinear optical storage | 57 | Missing | none | No cost; plain trait. |
-| Life support belt | 57 | Missing | none | Protection 3, Opportunity 1, Escalation 2 (23rd century). Its field has 8 Stress that environmental damage wears down; at 0 the protection ends. Not in the armour table (gear.json `armour`); would join the planned Armour picker (sheet row 40). |
+| Chronometer | 56 | Tracked | none | No cost; plain trait. **Refreshed 12-18:** In the gear list (data/gearlist.json:28, book tm); Obtain gear adds it to a character's carried gear (src/gearpanel.js, src/gear.js). No cost, as the book. |
+| Emergency transponder | 56 | Automated | none | Opportunity 1; plain trait. **Refreshed 12-18:** In the gear list (data/gearlist.json:29): Obtain gear charges its Opportunity 1 when time matters (src/gear.js:107 gearCost) and carries it. |
+| Exocomp | 56 | Automated | none | Opportunity 2; plain trait. **Refreshed 12-18:** In the gear list (data/gearlist.json:30): Opportunity 2 charged by Obtain gear (src/gear.js:107 gearCost). |
+| Isolinear optical storage | 57 | Tracked | none | No cost; plain trait. **Refreshed 12-18:** In the gear list as Isolinear storage (data/gearlist.json:31); carried on the sheet, no cost. |
+| Life support belt | 57 | Automated, see notes | none | Protection 3, Opportunity 1, Escalation 2 (23rd century). Its field has 8 Stress that environmental damage wears down; at 0 the protection ends. Not in the armour table (gear.json `armour`); would join the planned Armour picker (sheet row 40). **Refreshed 12-18:** In the gear list as worn gear (data/gearlist.json:32): Protection 3 is added when worn (src/gearpanel.js:236), Opportunity 1 and Escalation 2 charged (src/gear.js:107 gearCost); offered only in a campaign year before 2300 (src/gearpanel.js:103). The field's 8 Stress is a note only, not tracked. |
 | Pattern enhancers (with GM note and "in play" sidebar) | 57 | Reference | data/gear.json `notable-gear` (Opportunity 1, three needed) | Same cost as Core p. 247. Adds: the GM may rule transport impossible without them. |
-| Telefocals | 57 | Missing | none | Opportunity 1; the user gains a Focused In trait on what they watch (and is easier to ambush). |
+| Telefocals | 57 | Automated, see notes | none | Opportunity 1; the user gains a Focused In trait on what they watch (and is easier to ambush). **Refreshed 12-18:** In the gear list (data/gearlist.json:33): Opportunity 1 charged (src/gear.js:107 gearCost). The Focused In trait is a note; the GM adds it by hand. |
 | The 24th-century tricorder: parts and power | 58 | Not app material | none | The tricorder's rule is Core's (standard issue, gear.json `notable-gear`). |
 | Other scanners as equipment traits (enable a task or -1 Difficulty) | 59 | Reference | data/gear.json `obtaining-gear` | Restates Core p. 238. |
 | Tricorder complications table (d20) | 59 | Missing | none | |
@@ -234,7 +236,7 @@ No item in this chapter has an Opportunity cost of its own; Core's costs apply (
 | Dermal stimulator | 72 | Missing | none | Plain item. |
 | Detronal scanner | 72 | Missing | none | Plain item. |
 | Medical tricorder | 72 | Missing | none | Plain item. The medkit (Core) is in gear.json `notable-gear`; the medical tricorder isn't named in the app. |
-| Medical shotgun | 73 | Missing | none | Ranged, 2H, Cumbersome, severity 3; the injury type follows the cartridge. **CHANGES CORE (adds an injury type):** "Harmless" delivers the drug with no Injury; Core has only Stun and Deadly. The weapons table (gear.json `weapons-table`) and attack code know only those two. |
+| Medical shotgun | 73 | Missing | none | Ranged, 2H, Cumbersome, severity 3; the injury type follows the cartridge. **CHANGES CORE (adds an injury type):** "Harmless" delivers the drug with no Injury; Core has only Stun and Deadly. The weapons table (gear.json `weapons-table`) and attack code know only those two. **Refreshed 12-18:** Left out on purpose: her answer of 12-18 skips it (it needs new attack rules). |
 | Neural calipers | 73 | Missing | none | Plain item. |
 | Neural stimulator | 73 | Missing | none | Plain item. |
 | Neural transducer | 73 | Missing | none | Plain item. |
@@ -269,7 +271,7 @@ The engineering toolkit (Core p. 246) is in data/gear.json `notable-gear` (stand
 | Transporters: cargo and personnel, emergency pads, the five steps (sidebar) | 85 | Not app material | none | Core's transporter rules (pp. 190 to 191) are in the app's reference entries. |
 | Portable pattern buffer | 86 | Missing | none | Plain item. |
 | Transport inhibitors (devices) | 86 | Missing | none | Plain item. The ship talent of the same name is Core (sheet row 29). |
-| Transport inhibitor rifle | 86 | Missing | none | Ranged, 2H, Accurate, Opportunity 1. An Injury from it is replaced by a Transport Inhibited trait until a major action removes the dart. Book gap: no Injury type or severity is given, so avoiding it with Stress can't be costed. |
+| Transport inhibitor rifle | 86 | Missing | none | Ranged, 2H, Accurate, Opportunity 1. An Injury from it is replaced by a Transport Inhibited trait until a major action removes the dart. Book gap: no Injury type or severity is given, so avoiding it with Stress can't be costed. **Refreshed 12-18:** Left out on purpose: her answer of 12-18 skips it. |
 | Transporter lock (32nd century) | 86 | Missing | none | Plain item. |
 | Transporter complications table (d20) | 86 | Missing | none | |
 | Turbolifts | 87 | Not app material | none | |

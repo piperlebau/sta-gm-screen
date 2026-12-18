@@ -1,16 +1,17 @@
 # Core Rulebook coverage (2026-12-01)
+Refreshed 2026-12-18: 2 of 23 Missing/Differs rows now built.
 What the app does with each rule in the Star Trek Adventures 2nd edition Core Rulebook, chapters 4 to 9 and 11 (chapters 1 to 3 are setting and hold no rules; chapter 10 is the sample adventure). Seven checkers (Sonnet) each read one page range against the code, CHANGELOG and data, and wrote one row per rule. The lead (Opus 5.5) spot-checked 20 findings against the book and the code: 17 confirmed, 1 overstated (Difficulty 0), 2 settled the other way (NPC Deadly Threat, Reputation 3); the notes are at the end of each range. The brief: audit/BRIEF.md in the chat that ran it, summarised here: Automated = the app works it out; Tracked = it records the state; Reminder = it points it out when it applies; Reference = only a rules entry or guide; Missing; Differs = done, but not as the book says.
 
 | Range | Pages | Automated | Tracked | Reminder | Reference | Missing | Differs | Not app material | Rows |
 |---|---|---|---|---|---|---|---|---|---|
-| Character creation | 85 to 147 | 78 | 15 | 6 | 31 | 11 | 6 | 12 | 159 |
-| Talents and development | 148 to 175 | 91 | 4 | 49 | 65 | 8 | 7 | 3 | 227 |
-| Starships | 177 to 236 | 96 | 8 | 7 | 68 | 6 | 2 | 4 | 191 |
-| Technology and operations | 237 to 274 | 49 | 21 | 5 | 54 | 8 | 3 | 15 | 155 |
-| Conflict | 275 to 314 | 90 | 14 | 11 | 116 | 2 | 1 | 8 | 242 |
-| Gamemastering | 315 to 334 | 11 | 19 | 3 | 38 | 2 | 0 | 8 | 81 |
-| Allies and adversaries | 345 to 370 | 20 | 4 | 2 | 75 | 0 | 1 | 0 | 102 |
-| **All** | | **435** | **85** | **83** | **447** | **37** | **20** | **50** | **1157** |
+| Character creation | 85 to 147 | 83 | 17 | 7 | 31 | 9 | 0 | 12 | 159 |
+| Talents and development | 148 to 175 | 104 | 15 | 85 | 20 | 0 | 0 | 3 | 227 |
+| Starships | 177 to 236 | 100 | 8 | 8 | 67 | 4 | 0 | 4 | 191 |
+| Technology and operations | 237 to 274 | 52 | 23 | 6 | 54 | 5 | 0 | 15 | 155 |
+| Conflict | 275 to 314 | 91 | 14 | 11 | 116 | 2 | 0 | 8 | 242 |
+| Gamemastering | 315 to 334 | 12 | 19 | 3 | 38 | 1 | 0 | 8 | 81 |
+| Allies and adversaries | 345 to 370 | 21 | 4 | 2 | 75 | 0 | 0 | 0 | 102 |
+| **All** | | **463** | **100** | **122** | **401** | **21** | **0** | **50** | **1157** |
 
 **Read "Automated" with care.** 74 Automated rows have notes that limit the claim; they are marked "Automated, see notes". A sample of 20 Automated rows, each checked against the whole passage (2026-12-01): 15 fully right, 5 only partly done (opposed tasks only inside attacks; Area without Succeed at Cost; Threat for Immediate spends only on dice and initiative; NPC leftover Momentum only on attacks; Reserve Power without Reroute Power), none wrong. So roughly a fifth of "Automated" means "partly".
 
@@ -98,7 +99,7 @@ Short names: LP = data/lifepath.json; lifepath.js `derive` = src/lifepath.js; bu
 | Fitness is not strength: strength comes from the species trait and the Difficulty | 90 | Not app material | none | Advice. |
 | Departments: six, 0 to 5, main characters at least 1 each | 90 | Automated | `derive` starts every department at 1; cap 5 | |
 | Attribute + department = target number; focus doubles successes at or below department; no focus only 1s | 90 | Automated, see notes | rules.js `scoreDie`, roller | Belongs to Chapter 7 but is the roll core. |
-| Attribute x department interaction table (36 pairings) | 91 to 92 | Missing | none | Book gives example uses for each attribute with each department. App only has the one-line gloss and GM-can-swap-pairing note (data/tasks.json line 41). Searched data, src, CHANGELOG. |
+| Attribute x department interaction table (36 pairings) | 91 to 92 | Missing | none. Refreshed 2026-12-18: still missing (no table or book-page button for pp. 91 and 92 in src or data). | Book gives example uses for each attribute with each department. App only has the one-line gloss and GM-can-swap-pairing note (data/tasks.json line 41). Searched data, src, CHANGELOG. |
 | Stress track = Fitness, modified by species, talents, other factors | 93 | Automated | rules.js `stressMaxOf` / `stressAttr`; `derive` r.stress; roster PC form; phone | CHANGELOG F4 (2026-11-xx). Reads species ability text and talent text ("Vulcan Control", Tough etc.). |
 | Focuses: six, narrower than a department, usable on any task where logical | 93 | Tracked | LP.final.focuses 6; focus pick in roller | App does not check a focus is "narrow enough" (judgement). |
 | Sample focuses table (by department) | 94 to 95 | Reference | per-Upbringing / Career / Event focus suggestions (LP); not the full table | The full six-column list is not in the app. Minor. |
@@ -129,8 +130,8 @@ Short names: LP = data/lifepath.json; lifepath.js `derive` = src/lifepath.js; bu
 | Trill: Patient (bonus Momentum for each d20 bought with Momentum, not saved) | 112 | Reference | species_core text, chip | No roller automation. |
 | Vulcan: Mental Discipline (Stress max from Control; 2 Stress to avoid an emotion trait; Fatigued raises such a trait's Potency by 1; Mind Meld talent) | 113 | Tracked | Stress from Control is Automated (`stressAttr`, `stressRule`); lifepath.js stx; rules.js `speciesWeapons` (Nerve Pinch). Refreshed 2026-12-04: 2026-12-02: "Resist an emotion" on the card and phone (rules.js SHRUG); Fatigued Potency note | The 2 Stress to avoid an emotion trait and the Fatigued Potency note are not implemented (HANDOFF item 8, CHANGELOG 2026-11: "left to the GM"). |
 | Species Protection, Stress maximum, weapons applied from species | 108 to 113 | Automated, see notes | Protection: `speciesProtection` (Klingon, Tellarite in Core); Stress: Vulcan; weapons: Nerve Pinch via talent | No Core species grants a weapon besides Vulcan's Nerve Pinch talent (p. 154, outside range). |
-| Species name lists, sample values per species | 100 to 113 | Missing | none | species_core has no sample values or names. Flavour; minor. |
-| Augments and cyborgs: Augment / Cyborg trait, optional Augment talents | 114 | Missing | none | No trait suggestion or Augment option in the builder; a player can still type any trait on the career step. Minor. |
+| Species name lists, sample values per species | 100 to 113 | Missing | none. Refreshed 2026-12-18: still missing. | species_core has no sample values or names. Flavour; minor. |
+| Augments and cyborgs: Augment / Cyborg trait, optional Augment talents | 114 | Missing | none. Refreshed 2026-12-18: still missing (no Augment or Cyborg trait in the builder's trait suggestions, builder.js:614). | No trait suggestion or Augment option in the builder; a player can still type any trait on the career step. Minor. |
 | Unusual or unique species: GM approves, three attributes +1, custom ability | 114 | Not app material | species_a/b/era cover published ones | No custom-species form (checked builder). Table judgement. |
 
 ### Step Two: Environment (pp. 115 to 116)
@@ -235,11 +236,11 @@ Short names: LP = data/lifepath.json; lifepath.js `derive` = src/lifepath.js; bu
 | Navigator: Conn for astrophysics / navigation; 1 Momentum ignores a complication | 137 | Reference | LP.roles | |
 | Science Officer: extra Obtain Information question on sensor/tricorder success | 137 | Reference | LP.roles | |
 | Chief Medical Officer: medical teams cost 1 less; assisted Medicine task gives bonus Momentum | 137 | Reference | LP.roles | |
-| Ship's Doctor: two additional medical focuses; no medical supporting characters through Crew Support | 137 | Missing | LP.roles text only. Refreshed 2026-12-04: the two focuses are Automated (charcode.js ROLE_FOCUSES); the rest of the role benefit is in the owner's "role benefits in the dialogs" (Priorities 21) | Extra two focuses are not asked in the builder (fixed 6); Crew Support dialog does not block medical supporting characters. Searched support.js, builder.js. |
+| Ship's Doctor: two additional medical focuses; no medical supporting characters through Crew Support | 137 | Missing | LP.roles text only. Refreshed 2026-12-04: the two focuses are Automated (charcode.js ROLE_FOCUSES); the rest of the role benefit is in the owner's "role benefits in the dialogs" (Priorities 21). Refreshed 2026-12-18: still missing: the Crew Support limit (support.js has no role check). | Extra two focuses are not asked in the builder (fixed 6); Crew Support dialog does not block medical supporting characters. Searched support.js, builder.js. |
 | Ship's Counselor: re-roll assist die on emotional trait; counselling scene lets a value be rewritten + 1 Determination | 138 | Reference | LP.roles | |
 | Communications Officer: ship's die counts as 1 for Computers/Communications assist | 138 | Reference | LP.roles | |
 | Bodyguard, Merchant, Intelligence Agent, Political Liaison, Translator benefits | 138 to 139 | Reference | LP.roles | The Political Liaison's extra Directive and the Merchant's three-item Opportunity Cost waiver have no UI. |
-| Expert: one additional value; chosen focus gives 1 bonus Momentum on success | 138 | Missing | LP.roles text only. Refreshed 2026-12-04: the extra value is built (batch 4, Creation in Play); the focus's bonus Momentum is in "role benefits in the dialogs" (Priorities 21) | No extra value slot in the builder (values total fixed at 4). |
+| Expert: one additional value; chosen focus gives 1 bonus Momentum on success | 138 | Missing | LP.roles text only. Refreshed 2026-12-04: the extra value is built (batch 4, Creation in Play); the focus's bonus Momentum is in "role benefits in the dialogs" (Priorities 21). Refreshed 2026-12-18: still missing: the focus's bonus Momentum (no role benefit in roller.js or talentfx.js). | No extra value slot in the builder (values total fixed at 4). |
 | One role per ship rules (one CMO or doctor, one second-in-command) | 135 to 137 | Not app material | none | |
 
 ### Rank (p. 140)
@@ -263,7 +264,7 @@ Short names: LP = data/lifepath.json; lifepath.js `derive` = src/lifepath.js; bu
 | Define a focus for a task | 143 | Automated | define; phone roll dialog "A new focus" and `setfocus` | |
 | Define a department when called on, use one of 3, 2, 2, 1 once each | 143 | Automated | `playerDefine` dept; `setdept` in roll dialog; used ratings are removed | |
 | Define a talent during play, requirements met, no retroactive benefit | 143 | Reminder | `playerDefine` talent; dialog text says "you must meet its requirements" | The requirement is not checked (free text). The new talent appears as a chip but is not wired into talentfx unless the name matches. |
-| Pastime defined whenever | 143 | Missing | none in the CIP path | Searched builder aao form and player.js. Minor. |
+| Pastime defined whenever | 143 | Missing | none in the CIP path. Refreshed 2026-12-18: still missing (the Creation in Play draft sets pastime "", builder.js:852; no Edit field). | Searched builder aao form and player.js. Minor. |
 | Final check still applies, open slots counted | 143 | Automated | `checkCharacter` (op.depts etc.) | |
 | Starting mission guidance; fully developed after first adventure | 143 | Not app material | none | |
 | Keep "Untapped Potential" in CIP limits | n/a | Automated | `cipDerive` talents-based limit | Same strictness question as above. |
@@ -273,9 +274,9 @@ Short names: LP = data/lifepath.json; lifepath.js `derive` = src/lifepath.js; bu
 |---|---|---|---|---|
 | Supporting characters created on demand, owned by the group; a player chooses one at scene start | 144 | Tracked | support.js, roster cards with `sceneId` | Scene membership is tracked per card. |
 | Player controls only one character per scene; others "uncontrolled" | 144 | Not app material | none | Table procedure. |
-| Uncontrolled characters: minor actions only; no major action with Difficulty above 0 unless Directed; may Assist once per round; no turn in combat | 144 to 145 | Missing | none | Searched src, data, CHANGELOG for "uncontrolled" (only a species_a note mentions it). |
-| An uncontrolled character may take an Injury instead of a PC; a PC who is Injured can take over one | 145 | Missing | none | Hit dialog has "Take the Injury (Defeated)" for the target only. |
-| Uncontrolled characters as a trait to enable or ease a task | 145 | Missing | none | |
+| Uncontrolled characters: minor actions only; no major action with Difficulty above 0 unless Directed; may Assist once per round; no turn in combat | 144 to 145 | Missing | none. Refreshed 2026-12-18: still missing. | Searched src, data, CHANGELOG for "uncontrolled" (only a species_a note mentions it). |
+| An uncontrolled character may take an Injury instead of a PC; a PC who is Injured can take over one | 145 | Missing | none. Refreshed 2026-12-18: still missing. | Hit dialog has "Take the Injury (Defeated)" for the target only. |
+| Uncontrolled characters as a trait to enable or ease a task | 145 | Missing | none. Refreshed 2026-12-18: still missing. | |
 | Crew Support caps the supporting characters introduced per adventure | 146 | Tracked | support.js `crewSupport`, `csLine`; limit from the ship; "New adventure" resets | Warns when over the limit; does not block. Dedicated-department pools (pp. 219 to 220) also tracked. |
 | Previously created supporting characters count only when introduced | 146 | Tracked | `csSpend` on bring-back | |
 | Creation Step 1: purpose, department, trait | 147 | Automated | supDlg step 1 | |
@@ -740,7 +741,7 @@ Abbreviations: SF = src/spaceframe.js, frameShip/shipTalentReq/buildWeapon = src
 | Scientific and Survey Operations | 215 | Automated | DSF profiles | Present. |
 | Strategic and Diplomatic Operations | 215 | Automated | DSF profiles | Present. |
 | Tactical Operations | 215 | Automated | DSF profiles | Present. |
-| Other profiles named as suggestions on spaceframes (Technical Testbed, Reserve Fleet, Colony Support, Logistical) | 197 to 211 | Missing | DSF lists them under each frame's "profiles" but there is no definition in DSF profiles | The Core text does not define them either (they are suggestions only); the app's profile menu offers only the ten. |
+| Other profiles named as suggestions on spaceframes (Technical Testbed, Reserve Fleet, Colony Support, Logistical) | 197 to 211 | Missing | DSF lists them under each frame's "profiles" but there is no definition in DSF profiles. Refreshed 2026-12-18: still missing (spaceframes.json profiles: the ten only). | The Core text does not define them either (they are suggestions only); the app's profile menu offers only the ten. |
 | Service record: Aging Relic, Larger Crew +1 Crew Support | 216 | Automated | frameShip (crewSupport +1) | |
 | Service record: Dependable Workhorse, Reliable (spend 1 Momentum to ignore complications on ship die) | 216 | Reference | DSF records text on card | Not in roller as a checkbox. Searched roller.js, talentfx.js. |
 | Service record: Hope Ship, Mission of Mercy (GM spends 1 Threat on first enemy attack; hope ship adds 1 Threat on its first attack) | 216 | Reference | DSF records text | Not applied in SFIRE. |
@@ -758,7 +759,7 @@ General rules first.
 | Talents separate from spaceframe special rules | 218 | Automated | frameShip keeps talents and F.special separate | |
 | Talents can't be taken twice unless stated; benefits of different talents stack | 218 | Automated | frameShip warns "can only be taken once"; repeatable list (Adaptable Energy Weapons, Expanded Munitions) | |
 | Year requirement / rating requirement | 218 | Automated | rules.js shipTalentReq; SF greys out talents | CHANGELOG 2026-11-26. |
-| Silent running (sidebar: no shields or weapons, +1 Difficulty to Sensors-assisted tasks, undetectable beyond Close) | 218 | Missing | Searched src, DS, CHANGELOG for "silent" | Only referenced in Adaptive Shield Modulator text. |
+| Silent running (sidebar: no shields or weapons, +1 Difficulty to Sensors-assisted tasks, undetectable beyond Close) | 218 | Missing | Searched src, DS, CHANGELOG for "silent". Refreshed 2026-12-18: still missing (CHANGELOG 2026-12-03: not built). | Only referenced in Adaptive Shield Modulator text. |
 
 Each ship talent (all 53 are in DT with requirement and page). "Applied" means the app does the maths when you build the ship or fire; "Reminded" means a prompt in the Fire dialog; "Text only" means only DT text on the ship card and in the reference.
 | Talent | Page | Status | Where in the app | Notes |
@@ -816,7 +817,7 @@ Each ship talent (all 53 are in DT with requirement and page). "Applied" means t
 | Transport Inhibitors | 225 | Reference | DT text | |
 | Variable Geometry Warp Field | 225 | Reference | DT text | |
 | Wormhole Relay System | 225 | Reference | DT text | |
-| Advanced Shields / Transporters etc. needing Reserve Power rerouted | 219 to 223 | Missing | No Reroute Power state exists, so those talents rely on manual ticks or text. Refreshed 2026-12-04: Reroute Power state now exists (c.rerouted); Advanced Sensor Suites and Advanced Transporters don't read it yet (High-Intensity Energy Weapons does) Advanced Transporters done 2026-12-04 (a reminder); Advanced Sensor Suites needs a second ship assist die (not built). | See p. 185 row. |
+| Advanced Shields / Transporters etc. needing Reserve Power rerouted | 219 to 223 | Automated, see notes | No Reroute Power state exists, so those talents rely on manual ticks or text. Refreshed 2026-12-04: Reroute Power state now exists (c.rerouted); Advanced Sensor Suites and Advanced Transporters don't read it yet (High-Intensity Energy Weapons does) Advanced Transporters done 2026-12-04 (a reminder); Advanced Sensor Suites needs a second ship assist die (not built). Refreshed 2026-12-18: Advanced Sensor Suites reads it: rules.js:608 sensorSuites, roller.js:977, player.js:1383 (one die counts as a 1, the other rolled); Advanced Transporters a reminder, stations.js:171; High-Intensity Energy Weapons, shipfire.js:130; the Cloaking Device's Reserve Power (CHANGELOG 2026-12-16). | See p. 185 row. |
 
 ### Starship Weaponry (pp. 226 to 231)
 | Rule | Page | Status | Where in the app | Notes |
@@ -861,8 +862,8 @@ Each ship talent (all 53 are in DT with requirement and page). "Applied" means t
 | Shuttlepod | 233 | Automated | data/ships.json | Present. |
 | Shuttlecraft (optional phaser bank, transporter escape option) | 233 | Reference | data/ships.json | Optional weapon and transporter noted as text. |
 | Runabout and its five modules | 234 | Reference | data/ships.json | Modules are text. |
-| Captain's Yacht | 235 | Missing | Searched data/*.json and src for "yacht": only the talent entry in DT | Book gives a full stat block (Scale 2, Shields 9). |
-| Attack Fighter | 235 | Missing | Searched data/*.json and src for "attack fighter": none | Book describes a Scale 1 craft with its own stat block. |
+| Captain's Yacht | 235 | Missing | Searched data/*.json and src for "yacht": only the talent entry in DT. Refreshed 2026-12-18: still missing (only the talent, ship_talents.json:15; build list item 6). | Book gives a full stat block (Scale 2, Shields 9). |
+| Attack Fighter | 235 | Missing | Searched data/*.json and src for "attack fighter": none. Refreshed 2026-12-18: still missing. | Book describes a Scale 1 craft with its own stat block. |
 | Small craft limited to Small Craft Readiness active per scene | 186, 189 | Tracked | Readiness value shown in builder only | No count of active craft. |
 
 ## Summary
@@ -907,7 +908,7 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 | Escalation cost: pay Threat when taking an aggressive item (0 sidearm or knife, 1 large melee or heavy armour, 2 rifles, heavy weapons, explosives, forcefields) | 239 | Reference | gear.json "obtaining-gear" table, "weapons-table" (Esc. column), "armour" | NPC attack lists show "(costs N Threat to equip)" (roster.js ~line 45), and NPC escalation options are listed. For player characters nothing adds the Threat when a weapon is drawn. Lethal force adds 1 Threat on a Deadly attack (roller.js ~line 584), which is the p. 264 rule, not this one. |
 | An item can have both Opportunity and Escalation costs | 239 | Reference | gear.json | As above. |
 | Carrying capacity: two items or one large one, plus one suit; each extra item gives Overburdened | 240 | Reference | gear.json "carrying-and-teams" | No inventory or carry count; Overburdened is a hand-typed trait. |
-| Multiple identical items: Opportunity paid per item; Escalation once per kind | 240 | Missing | none | No entry says this. Searched gear.json, CHANGELOG, src for "identical"/"multiple items": nothing. |
+| Multiple identical items: Opportunity paid per item; Escalation once per kind | 240 | Automated | none. Refreshed 2026-12-18: gear.js:94 gearCost: Opportunity on each pick, Escalation once per kind (line 105); Obtain gear, gearpanel.js:120. | No entry says this. Searched gear.json, CHANGELOG, src for "identical"/"multiple items": nothing. |
 | Personnel teams: about six from one department, work as a trait, Opportunity 1; security teams add Escalation 1 | 240 | Reference | gear.json "carrying-and-teams" | Text only; no team trait is created. |
 | Teams differ from supporting characters | 240 | Reference | gear.json "carrying-and-teams"; supporting characters have their own flow in support.js | Fine. |
 
@@ -957,7 +958,7 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
 | Tricorders are standard issue and free | 245 | Reference | gear.json "notable-gear" | Text only. |
-| Cybernetics (artificial organs, prosthesis, sensory organs): no cost; tied to a trait for a disability | 245 | Missing | none | Searched gear.json, tasks.json, data for "prosthe", "cybernet", "artificial": nothing. A character trait can be typed by hand. |
+| Cybernetics (artificial organs, prosthesis, sensory organs): no cost; tied to a trait for a disability | 245 | Missing | none. Refreshed 2026-12-18: still missing (not in data/gearlist.json). | Searched gear.json, tasks.json, data for "prosthe", "cybernet", "artificial": nothing. A character trait can be typed by hand. |
 | Engineering multi-tool/toolkit: standard for engineers, Opportunity 1 otherwise | 246 | Reference | gear.json "notable-gear" | Text only. |
 | Mass spectrometer, plasma torch, beacons, monitoring device, holographic imager, pattern enhancer: Opportunity 1 | 246-247 | Reference | gear.json "notable-gear" (grouped row) | Monitoring device (Opp. 1) is not named in the app; the others are. |
 | Medical devices: in sickbay, reduce Opportunity by 1 (minimum 0) | 246 | Reference | gear.json "notable-gear" row | Nothing checks whether a character is in sickbay. |
@@ -966,7 +967,7 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 | Anti-grav sled: Opportunity 2 | 246 | Reference | gear.json "notable-gear" | Text only. |
 | Communicator is standard issue | 246 | Reference | gear.json "notable-gear" | Text only. |
 | Audio receiver: standard for comms officers, Opportunity 1 otherwise; complication range of communications, starship operations or sensor tasks is reduced by 1 | 247 | Reference | gear.json "notable-gear" | The roller has a complication range field (roller.js rRange) but the receiver does not set it. |
-| Orion multi-key counts as a bludgeon | 247 | Missing | none | No entry or weapon row. Searched data for "multi-key": nothing. |
+| Orion multi-key counts as a bludgeon | 247 | Missing | none. Refreshed 2026-12-18: still missing (data/gearlist.json:15 has the multi-key as an item, not as a bludgeon). | No entry or weapon row. Searched data for "multi-key": nothing. |
 | PADD: no cost; data access | 247 | Reference | gear.json "notable-gear" | Text only. |
 | Universal translator: in communicators; separate unit Opportunity 1; without one, no common language | 247 | Reference | gear.json "notable-gear" | Text only. |
 | Device disadvantages the player and GM can agree on (charging, headaches, loss) | 246 | Not app material | none | Judgement. |
@@ -1073,8 +1074,8 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 ### Treknobabble and medical-babble (pp. 266 to 267)
 | Rule | Page | Status | Where in the app | Notes |
 |---|---|---|---|---|
-| Treknobabble generator: d20 per column (action, descriptor, source, effect, device) | 266 | Missing | tasks.json "technobabble" (a pointer to the book only) | The 20-row table is not in the app and there is no roll button. Searched src and data for "dynoscanner", "tetryon" (only ship torpedoes), "babble" in src: nothing. |
-| Medical-babble generator: d20 per column (illness, cause, primary and secondary treatment) | 267 | Missing | tasks.json "technobabble" | Same. |
+| Treknobabble generator: d20 per column (action, descriptor, source, effect, device) | 266 | Missing | tasks.json "technobabble" (a pointer to the book only). Refreshed 2026-12-18: still missing (the roll button is build list item 11). | The 20-row table is not in the app and there is no roll button. Searched src and data for "dynoscanner", "tetryon" (only ship torpedoes), "babble" in src: nothing. |
+| Medical-babble generator: d20 per column (illness, cause, primary and secondary treatment) | 267 | Missing | tasks.json "technobabble". Refreshed 2026-12-18: still missing. | Same. |
 
 ### Challenges (pp. 268 to 270)
 | Rule | Page | Status | Where in the app | Notes |
@@ -1088,7 +1089,7 @@ Book pp. 237, 249 are chapter openers; p. 248 and p. 274 hold no rules text in t
 | Each complication adds one interval | 269 | Tracked | tracker.js "Complication (+1)" | |
 | Parallel tasks and who is busy | 269 | Not app material | none | |
 | Varied intervals: a task can take more than two; each 2 Momentum or 2 Threat removes one, minimum 1 | 269 | Tracked | tracker.js per field is per challenge, not per task | "Save time" has no minimum of 1 for the attempt. |
-| Variable time limit: a stalling task adds 1 interval, plus 1 per 2 Momentum; complications take away 1; failure with a complication may cut time | 270 | Missing | none | No "add time" button (intervals can be edited by hand). Searched tracker.js and CHANGELOG for "stall", "delay": nothing. |
+| Variable time limit: a stalling task adds 1 interval, plus 1 per 2 Momentum; complications take away 1; failure with a complication may cut time | 270 | Missing | none. Refreshed 2026-12-18: still missing (tracker.js has Save time and Complication +1, no added interval). | No "add time" button (intervals can be edited by hand). Searched tracker.js and CHANGELOG for "stall", "delay": nothing. |
 | Key task failure: try again, or Succeed at Cost with a trait that complicates later tasks (warp core example) | 269 | Reference | gm.json (timed challenges text), tasks.json "challenges" | Per-task failure effects are not stored. |
 | Challenge complete when all key tasks done; time up triggers the consequence | 268, 270 | Automated | tracker.js challengeCheck alerts | |
 
@@ -1194,7 +1195,7 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 |---|---|---|---|---|
 | Battle objectives, time pressure, combat often ends by retreat | 284 | Not app material | none | Advice. |
 | Battlefield divided into zones by terrain (3 to 5 for a simple fight, more for complex); zones have no fixed size | 284 | Reference | `zones-and-range` entry | |
-| Track each character's zone, in words or on a map or miniatures | 284 | Missing | Searched HANDOFF "Not built", CHANGELOG ("zone", "map"), src/roster.js, state.js | No zone field on characters or a battle map. HANDOFF lists ship positions on a map as not built and undecided. The scene's trait box and notes can hold it by hand. |
+| Track each character's zone, in words or on a map or miniatures | 284 | Missing | Searched HANDOFF "Not built", CHANGELOG ("zone", "map"), src/roster.js, state.js. Refreshed 2026-12-18: still missing (no zone on a character; the zone tracker is a later project). | No zone field on characters or a battle map. HANDOFF lists ship positions on a map as not built and undecided. The scene's trait box and notes can hold it by hand. |
 | Zones can carry terrain effects (cover, difficult terrain, hazards, interactive objects) | 285 | Reference | `zones-and-range`, `cover-prone` entries; scene traits | Scene traits apply to rolls (roller.js `traitMod`). |
 | Four ranges and Reach: Close (0 zones), Medium (1), Long (2), Extreme (3+) | 286 | Reference | `zones-and-range` entry; ranges also shown in the weapons table | |
 | Reach: being within Reach of an enemy makes any task that is not a melee attack +1 Difficulty | 286 | Reference | `zones-and-range` details | The roll dialog does not add it. The GM sets the Difficulty or adds a scene trait. |
@@ -1300,7 +1301,7 @@ Checked by Claude Sonnet 5.5, 2026-12-02. Status counts at the end.
 | Starship combat uses the same action order; each character (not ship) has a turn operating the ship | 294 | Tracked | play.js turn board; ship card; `ship-combat-basics` entry; sheet "Starship combat: a round" | |
 | Environment divided into zones by objects and phenomena; 3 to 5 zones simple; may be three-dimensional; zone size and shape vary | 294 | Reference | `ship-range` entry | |
 | Zones can carry terrain effects (concealment, interference, hindering movement, hazards) | 295 | Reference | `ship-terrain`, `ship-cover` entries; scene traits | |
-| Track which zone each vessel is in (words, map, tokens) | 295 | Missing | Searched HANDOFF "Not built", CHANGELOG ("ship positions", "zones"), src/ships.js, roster.js | No zone or position on a ship card and no map. Listed in HANDOFF as not built and not decided. |
+| Track which zone each vessel is in (words, map, tokens) | 295 | Missing | Searched HANDOFF "Not built", CHANGELOG ("ship positions", "zones"), src/ships.js, roster.js. Refreshed 2026-12-18: still missing. | No zone or position on a ship card and no map. Listed in HANDOFF as not built and not decided. |
 | Distances: Contact, Close (0), Medium (1), Long (2), Extreme (3+) | 295 | Reference | `ship-range` entry and table | Weapon range is read in the Fire dialog (a Close-range weapon warns). |
 | Contact: entering a zone or leaving contact; moving into Contact too fast can cause damage | 295 | Reference | `ship-range` details; Thrusters in `helm-actions` | |
 | Communication in a starship fight is instant unless interference | 295 | Reference | `ship-range` details | |
@@ -1637,7 +1638,7 @@ Abbreviations: gm.json = data/gm.json entry id; "Threat dialog" = spendDlg in sr
 |---|---|---|---|---|
 | Challenge = series of key tasks, each completable independently by default | 332 | Tracked | tracker.js kind "challenge": key tasks with Difficulty, Mark done, "x of y done" | |
 | Linear challenge: tasks in order | 332 | Automated | `t.linear` locks later tasks until the earlier one is done (tracker.js challengeHtml) | |
-| Gated challenge: tasks unlock only after specific others are done | 332 | Missing | Only "linear" or free order exists. Searched tracker.js for "gate", CHANGELOG for "gated" and "linear"; gm.json challenge-structures describes it as reference | Book allows branching prerequisites; the app cannot lock one task behind a chosen subset. |
+| Gated challenge: tasks unlock only after specific others are done | 332 | Missing | Only "linear" or free order exists. Searched tracker.js for "gate", CHANGELOG for "gated" and "linear"; gm.json challenge-structures describes it as reference. Refreshed 2026-12-18: still missing (tracker.js:20: in order or free order only). | Book allows branching prerequisites; the app cannot lock one task behind a chosen subset. |
 | Non-key tasks: prep tasks that create or remove a trait | 332 | Reference | gm.json challenge-structures; traits and rolls available | Not modelled in the challenge. |
 | Key tasks can themselves be extended tasks | 332 | Reference | gm.json challenge-structures details | Challenge tasks are simple marks; a separate extended-task track can run alongside. |
 | Timed challenge: count intervals (about 2 to 3 per key task); each attempt takes 2 intervals; Momentum reduces to 1, complications add intervals; prep also costs time | 333 | Automated, see notes | tracker.js timed clock: intervals available, unit, "Attempt (+per)" (default 2), "Save time (-1)", "Complication (+1)"; "Time is up" alert | Save-time cost is shown as 2 Momentum after a success or 2 Threat after a failure (tracker.js l.36, the latter from Core p. 271 not this range). The pools are not deducted automatically for it. Intervals default to 6 and do not auto-suggest 2 to 3 per key task. |

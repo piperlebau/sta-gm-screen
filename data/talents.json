@@ -749,7 +749,7 @@
   "name": "Starship Expert",
   "category": "Conn",
   "requirement": "Conn 3+",
-  "text": "When you take a Conn task to identify or understand a type of starship, you gain 1 bonus Momentum, usable only for Obtain Information or toward Create Trait for a known or observed weakness of that ship.",
+  "text": "When you take a Conn task to identify a type of starship, or to understand an unknown kind of starship, you gain 1 bonus Momentum, usable only for Obtain Information or toward Create Trait for a known or observed weakness of that ship.",
   "page": 159
  },
  {
