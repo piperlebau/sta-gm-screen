@@ -147,7 +147,7 @@ function draw() {
   document.body.dataset.alert = (pub.ship && !pub.ship.defeated && pub.ship.alert !== "none" && pub.ship.alert) || "";
   $("#rollBtn").hidden = false;
   $("#rollBtn").disabled = !!c.defeated; // a Defeated character can't take actions (Core p. 292); the turn block says so
-  $("#me").innerHTML = html`${turnHtml(c)}${helpOn() ? helpHtml() : ""}${whoHtml(c)}${condHtml(c)}${adHtml(c)}${valuesHtml(c)}${focusHtml(c)}${talentHtml(c)}${moreHtml(c)}${shipHtml(pub.ship)}${logHtml()}<details class="pStation">
+  $("#me").innerHTML = html`${turnHtml(c)}${helpOn() ? helpHtml() : ""}${whoHtml(c)}${condHtml(c)}${adHtml(c)}${valuesHtml(c)}${focusHtml(c)}${talentHtml(c)}${moreHtml(c)}${gearPHtml(c)}${shipHtml(pub.ship)}${logHtml()}<details class="pStation">
     <summary>Bridge station: ${(STATIONS.find(s => s[0] === myStation) || STATIONS[0])[1]}</summary>
     <label for="pStation" class="sub">Which station you sit at, for the On your turn list in Rules</label><select id="pStation" class="pSel">
     ${STATIONS.map(s => html`<option value="${raw(s[0])}"${s[0] === myStation ? " selected" : ""}>${raw(s[1])}</option>`)}</select>
@@ -313,6 +313,7 @@ $("#me").addEventListener("click", ev => {
   if (!b || !pub || !pub.me) return;
   const a = b.dataset.pa;
   if (a === "edit") return sheetForm(pub.me);
+  if (a === "gear") return gearAskDlg();
   if (a === "attack") return atkDlg();
   if (a === "shut") return shutPick();
   if (a === "shrug:toxin") return pToxin();
@@ -2131,3 +2132,65 @@ document.body.classList.add("rv");
 connect();
 onDlg("pk", pickTap);
 onDlg("nudge", nudgeTap);
+
+// ---- My gear and Ask for gear (mockup R3; gear.js). The costs are the group's Momentum and the GM's Threat, so the GM
+// decides in Incoming whether time matters; the phone shows what it would cost if it does.
+function gearPHtml(c) {
+  const g = c.gear,
+    w = g && gearWorn(g);
+  return html`<div class="pHd"><h2>My gear</h2></div>${
+    g
+      ? html`<p><b>Standard:</b> ${gearStdNames(g).join(", ")}.</p><p><b>Carried ${String(gearLoad(g))} of 2:</b> ${list(g.carried).length ? g.carried.map(e => gearName(e)).join(", ") : "nothing"}. <b>Worn:</b> ${w ? w.name + ", Protection " + w.prot : "nothing"}.</p>${
+          gearOver(g) ? html`<p class="pBad">Overburdened: ${String(gearOver(g))} more than you can carry.</p>` : ""
+        }`
+      : html`<p class="dim">No gear list yet: your GM can fill in your standard issue.</p>`
+  }<div class="pEnd"><button type="button" class="btn" data-pa="gear">Ask for gear</button></div>`;
+}
+function gearAskDlg() {
+  const c = pub.me,
+    std = list(c.gear && c.gear.std),
+    it = GEARLIST.items.filter(x => !std.includes(x.id) && !x.gm),
+    grp = (label, rows) =>
+      html`<details class="pGear"><summary>${label}</summary>${rows.map(
+        ([k, v, name, note]) => html`<label class="chk"><input type="checkbox" data-gk="${k + ":" + v}"> ${name}${note ? html` <span class="sub">${note}</span>` : ""}</label>`
+      )}</details>`;
+  openDlg(
+    "Ask for gear",
+    html`<p class="sub">Your GM decides whether time matters. If it does, each item costs Momentum or Threat.</p>
+      ${grp("Items", it.filter(x => x.kind === "item").map(x => ["g", x.id, x.name, x.era === "23rd" ? "23rd century" : ""]))}
+      ${grp("Armour and suits", it.filter(x => x.kind === "worn").map(x => ["g", x.id, x.name, "Protection " + x.prot + (x.era === "23rd" ? ", 23rd century" : "")]))}
+      ${grp("Teams", it.filter(x => x.kind === "team").map(x => ["g", x.id, x.name, ""]))}
+      ${grp("Weapons", obtainableWeapons(PWEAPONS()).map(w => ["w", w.name, w.name, /^2H$/i.test(String(w.size || "").trim()) ? "two-handed" : ""]))}
+      <p id="pGearCost" class="sub" aria-live="polite"></p><p id="pGearOver" class="pBad" hidden></p>
+      <div class="pRow"><button type="button" class="btn pri" data-pgear="send" disabled>Ask for gear</button></div><p class="sub" id="pGearMsg" aria-live="polite"></p><p class="cite">Rules: Core pp. 238, 240.</p>`
+  );
+  $("#dlgBody").oninput = gearAskCount;
+  gearAskCount();
+}
+const gearAskPicks = () =>
+  [...document.querySelectorAll("#dlgBody [data-gk]:checked")].map(x => {
+    const [k, ...r] = x.dataset.gk.split(":");
+    return k === "w" ? {k, name: r.join(":")} : {k, id: r.join(":")};
+  });
+function gearAskCount() {
+  const c = pub.me,
+    picks = gearAskPicks(),
+    cost = gearCost(picks, {wt: PWEAPONS(), now: true, drawn: c.drawn}),
+    add = picks.map(p => gearPickInfo(p, PWEAPONS())).filter(i => i && (i.kind === "item" || i.kind === "weapon")),
+    over = Math.max(0, gearLoad({carried: list(c.gear && c.gear.carried).concat(add.map(i => ({large: !!i.large})))}) - 2),
+    b = $('#dlgBody [data-pgear="send"]');
+  $("#pGearCost").textContent = picks.length
+    ? "If time matters: Opportunity " + cost.opp + ", from Momentum or Threat" + (cost.esc ? "; Escalation " + cost.esc + ", adds Threat" : "") + ". With no hurry, it's free."
+    : "Tick what you want.";
+  $("#pGearOver").hidden = !over;
+  $("#pGearOver").textContent = over ? "Too much to carry: " + over + " over. You'd be Overburdened unless you put something down." : "";
+  b.disabled = !picks.length;
+  b.textContent = picks.length ? "Ask for " + picks.length + (picks.length === 1 ? " thing" : " things") : "Ask for gear";
+}
+onDlg("pgear", async () => {
+  const picks = gearAskPicks();
+  if (!picks.length) return;
+  const ok = await send({t: "gearask", picks});
+  $("#pGearMsg").textContent = ok ? "Sent. Your GM will decide." : "Not sent: the GM screen isn't open.";
+  if (ok) $('#dlgBody [data-pgear="send"]').disabled = true;
+});

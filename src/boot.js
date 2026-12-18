@@ -102,6 +102,9 @@ function applyAction(a) {
   else if (a.t === "ask") {
     playerAsk(a);
     return;
+  } else if (a.t === "gearask") {
+    gearAskFromPhone(c, a);
+    return;
   } else if (a.t === "newpc") {
     playerNewPc(a);
     return;

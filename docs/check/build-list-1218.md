@@ -13,7 +13,7 @@ Check each feature in the code before building it.
 ## Not built (no CHANGELOG entry, no code found)
 | # | Feature | Rows | Size |
 |---|---|---|---|
-| 1 | Gear list and Requisition dialog (her answer 1, 12-10: BUILD) | 10, 12, 37, 39 to 46, 59 | large |
+| 1 | DONE 12-18: Gear list and Requisition dialog (her answer 1, 12-10: BUILD) | 10, 12, 37, 39 to 46, 59 | large |
 | 2 | Bridge stations: 7 positions, merging, seats, Override at +1 | 106, 107, 112, 119, 121 | large |
 | 3 | Create Trait at every station | 113, 115 to 118, 120, 122 (23 and 27 need it) | medium |
 | 4 | Ship talents: cargo bay, simulation text, Legendary, firing at warp, Command Ship, Galley, Diplomatic Suites, EW, IRCS, Transport Inhibitors | 16, 17, 19, 20, 23 to 25, 27 to 29 | medium (many small) |

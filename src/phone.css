@@ -171,3 +171,5 @@ body.player #dlgBody .eNum.few{flex:0 0 calc((100% - 6px) / 3)}
 body.player #dlgBody .eNum:nth-child(3n),body.player #dlgBody .eNum:last-child{border-radius:0 26px 26px 0}
 body.player #dlgBody input.eText,body.player #dlgBody textarea.eText{border-radius:0 0 26px 0}
 body.player #dlgBody .eWhy{margin:-4px 0 10px 2px}
+/* gear (gear.js, player.js gearAskDlg): groups to open, one tick per thing */
+body.player .pGear{margin:6px 0;border-bottom:1px solid var(--line)}body.player .pGear summary{cursor:pointer;font-weight:600;padding:10px 0}body.player .pGear .chk{display:flex;gap:8px;align-items:center;padding:8px 0}

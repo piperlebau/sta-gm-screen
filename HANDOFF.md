@@ -200,8 +200,8 @@ Subagents (your judgment):
 4. **The 194 "text by decision" rows** (CHANGELOG 2026-12-09): decided with her. Checked twice: the 12-10 fresh checks
    (docs/check/fresh-check-1 to -3.md, results in the Sheet's column G) and the 12-16 council
    (docs/review/decisions-council-review.md; M1 to M11 done, M12 and M13 open). Next: list the build rows not yet
-   built, grouped into features, and let her pick: docs/check/build-list-1218.md (12-18). Item 1 (gear) part 1 is DONE (12-18):
-   next is part 2, the Obtain gear panel and the phone's ask (mockups R2 to R4, CHANGELOG). Gear inventories: BUILD
+   built, grouped into features, and let her pick: docs/check/build-list-1218.md (12-18). Item 1 (gear) is DONE (12-18, both
+   parts, CHANGELOG). Next: let her pick the next item from that list. Gear inventories: BUILD
    (her answer 1, 12-10). The rows are in docs/check/decision-rows.json.
 5. **Rule 1 clean-up is DONE (12-18, 43 texts, CHANGELOG).** Her standard (12-18): the copy check fails at 24
    shared words (`python3 tools/copy_scan.py 24 <file>`). Rule 1 is unchanged: write rule text in your own words.

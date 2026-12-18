@@ -19,7 +19,7 @@ vm.runInContext(
   "const GEARLIST = " + fs.readFileSync(path.join(root, "data", "gearlist.json"), "utf8") + ";\n" +
     ["common.js", "rules.js", "gear.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") +
     expose +
-    "\n;Object.assign(this, {startingGear, gearDuty, gearLoad, gearOver, gearClean, hasMedkit, gearStdNames, gearSheetHtml, seniorRank});",
+    "\n;Object.assign(this, {startingGear, gearDuty, gearLoad, gearOver, gearClean, hasMedkit, gearStdNames, gearSheetHtml, seniorRank, gearCost, gearOpp, obtainableWeapons, gearPickInfo});",
   ctx
 );
 const R = ctx;
@@ -1175,6 +1175,21 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   const shh = String(R.gearSheetHtml({gear: {std: ["toolkit"], carried: [{id: "torch"}, {id: "beacon"}, {id: "sled"}], worn: "armour"}}).s);
   check("gear: the sheet lists standard, carried and worn", /Uniform, Communicator, Tricorder, Engineering toolkit/.test(shh) && /Carried 3 of 2/.test(shh) && /Overburdened: 1/.test(shh) && /Body armour, Protection 2/.test(shh), shh);
   check("gear: every item has a book page and a known kind", GEARLIST_OK());
+  // obtaining (Core pp. 238 to 240, 245, 246)
+  const wt = [{name: "Phaser rifle (type-3)", size: "2H", cost: "Opp. 1, Esc. 2"}, {name: "Phaser type-1", size: "1H", cost: "Standard"}, {name: "Disruptor pistol", size: "1H", cost: "Not available"}, {name: "Unarmed strike", size: "1H", cost: ""}];
+  const gc = (picks, o) => R.gearCost(picks, Object.assign({wt, now: true}, o));
+  check("obtain: no hurry is free", gc([{k: "g", id: "armour"}, {k: "w", name: "Phaser rifle (type-3)"}], {now: false}).opp === 0 && gc([{k: "g", id: "armour"}], {now: false}).esc === 0);
+  const m = gc([{k: "g", id: "armour"}, {k: "w", name: "Phaser rifle (type-3)"}, {k: "g", id: "team-science"}]);
+  check("obtain: the mockup's example: Opportunity 3, Escalation 3", m.opp === 3 && m.esc === 3, m);
+  check("obtain: a security team costs Escalation 1", gc([{k: "g", id: "team-security"}]).esc === 1);
+  check("obtain: two of the same: Opportunity each, Escalation once (p. 240)", (x => x.opp === 2 && x.esc === 1)(gc([{k: "g", id: "armour"}, {k: "g", id: "armour"}])));
+  check("obtain: a weapon already drawn pays no Escalation again", gc([{k: "w", name: "Phaser rifle (type-3)"}], {drawn: ["Phaser rifle (type-3)"]}).esc === 0);
+  check("obtain: medical devices 1 less in sickbay (p. 246)", gc([{k: "g", id: "medkit"}], {sickbay: true}).opp === 0 && gc([{k: "g", id: "torch"}], {sickbay: true}).opp === 1);
+  check("obtain: the environment suit is free in a deadly environment (p. 245)", gc([{k: "g", id: "evsuit"}], {deadly: true}).opp === 0 && gc([{k: "g", id: "evsuit"}]).opp === 2);
+  check("obtain: a two-handed weapon is large", R.gearPickInfo({k: "w", name: "Phaser rifle (type-3)"}, wt).large === true);
+  check("obtain: weapons not available, or unarmed, aren't offered", JSON.stringify(R.obtainableWeapons(wt).map(w => w.name)) === '["Phaser rifle (type-3)","Phaser type-1"]');
+  check("obtain: a standard weapon is free", gc([{k: "w", name: "Phaser type-1"}]).opp === 0);
+  check("obtain: an unknown pick is ignored", gc([{k: "g", id: "nope"}]).lines.length === 0);
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

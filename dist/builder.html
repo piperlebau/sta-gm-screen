@@ -2030,7 +2030,7 @@ function gearClean(x) {
   return {
     std: (Array.isArray(x.std) ? x.std : []).map(String).filter(id => gearItem(id)).slice(0, 6),
     carried: (Array.isArray(x.carried) ? x.carried : [])
-      .map(e => (e && e.id && gearItem(e.id) ? {id: String(e.id)} : e && s(e.name) ? {name: s(e.name), pe: !!e.pe, large: !!e.large} : null))
+      .map(e => (e && e.id && gearItem(e.id) ? {id: String(e.id)} : e && s(e.name) ? Object.assign({name: s(e.name), pe: !!e.pe, large: !!e.large}, e.wpn ? {wpn: true} : {}) : null))
       .filter(Boolean)
       .slice(0, 8),
     worn: x.worn && (gearItem(x.worn) || {}).kind === "worn" ? String(x.worn) : ""
@@ -2047,6 +2047,44 @@ function gearSheetHtml(c) {
   return html`<h4 class="svH">Gear<\/h4><p class="svGear"><b>Standard<\/b> ${gearStdNames(g).join(", ")}.<\/p><p class="svGear"><b>Carried ${String(n)} of 2<\/b> ${
     list(g.carried).length ? list(g.carried).map(e => gearName(e) + (e.pe ? " (Personal Effects)" : "")).join(", ") : "nothing"
   }.${over ? html` <span class="gearOver">Overburdened: ${String(over)} too many.<\/span>` : ""}<\/p><p class="svGear"><b>Worn<\/b> ${w ? w.name + ", Protection " + w.prot : "nothing"}.<\/p>`;
+}
+
+// ---- obtaining gear (Core pp. 238 to 240; mockups R2 to R4). A pick: {k: "g", id} from the gear list, or {k: "w", name}
+// from the weapons table (wt: its rows, with cost and size). No hurry: everything is free (p. 238). Time matters: each
+// pick's Opportunity (Momentum or Threat), and its Escalation (always Threat) once per kind (p. 240); a weapon already
+// drawn (c.drawn) pays no Escalation again. Medical devices cost 1 less in sickbay (p. 246); an environment suit is free
+// for a mission in a deadly environment (p. 245).
+const gearOpp = cost => {
+  const m = String(cost || "").match(/opp(?:ortunity)?\.?\s*(\d+)/i);
+  return m ? +m[1] : 0;
+};
+// weapons that can be obtained: those with a cost, and standard ones (free); none marked not available
+const obtainableWeapons = wt => list(wt).filter(w => w.name !== "Unarmed strike" && w.cost && !/not available/i.test(w.cost));
+function gearPickInfo(p, wt) {
+  if (p.k === "w") {
+    const w = list(wt).find(x => x.name === p.name);
+    return w ? {name: w.name, kind: "weapon", opp: gearOpp(w.cost), esc: gearEsc(w.cost), large: /^2H$/i.test(String(w.size || "").trim()), w} : null;
+  }
+  const g = gearItem(p.id);
+  return g ? Object.assign({}, g, {opp: g.opp || 0, esc: g.esc || 0}) : null;
+}
+function gearCost(picks, o) {
+  o = o || {};
+  const seen = new Set(),
+    lines = list(picks).map(p => {
+      const i = gearPickInfo(p, o.wt);
+      if (!i) return null;
+      let opp = i.opp,
+        esc = i.esc;
+      if (i.medical && o.sickbay) opp = Math.max(0, opp - 1);
+      if (i.id === "evsuit" && o.deadly) opp = 0;
+      const key = p.k + ":" + (p.id || p.name);
+      if (seen.has(key) || (i.kind === "weapon" && list(o.drawn).includes(i.name))) esc = 0;
+      seen.add(key);
+      if (!o.now) opp = esc = 0;
+      return {name: i.name, kind: i.kind, opp, esc};
+    }).filter(Boolean);
+  return {lines, opp: lines.reduce((n, l) => n + l.opp, 0), esc: lines.reduce((n, l) => n + l.esc, 0)};
 }
 
 // ---- the Lifepath rules (Core pp. 97 to 141), with no page state: everything worked out from a draft d.

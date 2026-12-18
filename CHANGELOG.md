@@ -3,6 +3,24 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-18 Gear, part 2: Obtain gear, and Ask for gear on the phone (Claude Opus 5.5)
+- Build list item 1 done (Sheet rows 37, 40, 44, 46, 59; mockups R2 to R4; her answers of 12-18).
+- GM: the Gear panel's main button, Obtain gear (gearpanel.js). Time: No hurry (free) or Time matters; Time matters
+  is the default with a hostile NPC in the scene or a challenge under way. One list: items, armour and suits, teams,
+  weapons (from the weapons table: those with a cost, and standard ones; not "Not available"). Costs (gear.js gearCost,
+  Core pp. 238 to 240): Opportunity per pick from Momentum (a box) or Threat; Escalation in Threat, once per kind;
+  medical devices 1 less in sickbay (p. 246), the environment suit free in a deadly environment (p. 245), both as
+  ticks that show only when they apply. Its own standard issue isn't offered; a 23rd-century item only in a campaign
+  year before 2300.
+- Obtained: items carried, armour worn (one at a time; Protection changes by the difference), weapons carried and
+  added to their weapons, teams as scene traits, a medkit's hypospray. Overburdened (p. 240) is a scene trait per
+  character, its Potency the number over, kept in step when items are added or put down.
+- Ruling (12-18, hers to change): No hurry is free, Escalation included (p. 238 comes before both costs). A weapon
+  obtained either way counts as drawn (c.drawn), so its first attack doesn't charge Escalation again.
+- Phone: My gear (standard, carried, worn), and Ask for gear: ticks in four groups, what it would cost if time
+  matters, a carrying warning. It waits in the GM's Incoming (Open it, Decline); the GM's panel opens with the picks
+  filled in, and the phone is told what it got, or that the GM said no.
+- Tests: rules (11 cost checks), GM (the obtain and ask flows), phone (gear1218). Full suite ALL OK.
 ## 2026-12-18 Gear, part 1: the gear list, starting gear, the Gear panel (Claude Opus 5.5)
 - Build list item 1, part 1 of 2 (Sheet rows 10, 12, 39, 43, 45; mockup R1; her answers of 12-18).
 - data/gearlist.json: 29 entries with costs, book and page, own words. Core pp. 240, 244 to 247; Technical Manual

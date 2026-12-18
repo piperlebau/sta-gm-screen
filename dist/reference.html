@@ -580,7 +580,7 @@ ol.guide li{margin:0 0 6px}
 .svVals{margin:0;padding-left:18px}.svVals li{margin:3px 0;font-style:italic}.svChips{display:flex;flex-wrap:wrap;gap:6px}.svChips span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
 .svLog{margin:0;padding-left:20px}.svLog li{margin:4px 0}.svMs{display:block;font-size:14px;color:var(--apricot)}
 #dlgBody .addRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#dlgBody .addRow select,#dlgBody .addRow input[type=text]{flex:1 1 10em;min-width:0;max-width:100%}#dlgBody .rtRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,13em);gap:8px;align-items:center;margin:4px 0}#dlgBody .devOpt{border-bottom:1px solid var(--line);padding:6px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}#dlgBody .devOpt>span{flex:1 1 16em}#dlgBody .devSec{margin:10px 0}#dlgBody .devSpend select{max-width:100%}
-.svTal{border-bottom:1px solid var(--line);padding:4px 0}.svTal summary{cursor:pointer;font-weight:600}.svTal p{margin:4px 0 6px;color:var(--dim)}.svAtk{margin:0;padding-left:18px}.svAtk li{margin:3px 0}.svNotes{white-space:pre-wrap;margin:0}.svGear{margin:3px 0}.gearList{list-style:none;margin:4px 0;padding:0}.gearList li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}p.gearOver{color:var(--k-alert)}.svGear .gearOver{color:var(--k-alert)}
+.svTal{border-bottom:1px solid var(--line);padding:4px 0}.svTal summary{cursor:pointer;font-weight:600}.svTal p{margin:4px 0 6px;color:var(--dim)}.svAtk{margin:0;padding-left:18px}.svAtk li{margin:3px 0}.svNotes{white-space:pre-wrap;margin:0}.svGear{margin:3px 0}.gearList{list-style:none;margin:4px 0;padding:0}.gearList li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}p.gearOver{color:var(--k-alert)}.gearList .obCost{color:var(--k-number);white-space:nowrap;margin-left:auto}.svGear .gearOver{color:var(--k-alert)}
 .pStation{margin-top:12px}.pStation summary{cursor:pointer;color:var(--sky);padding:6px 0}
 @media (max-width:420px){.svGrid{gap:4px}.svCell{padding:5px 7px}.svCell b{font-size:19px}}
 /* LCARS frame: the rail's colour blocks join bars along the top and bottom of the screen with swept elbows */
@@ -1427,6 +1427,8 @@ body.player #dlgBody .eNum.few{flex:0 0 calc((100% - 6px) / 3)}
 body.player #dlgBody .eNum:nth-child(3n),body.player #dlgBody .eNum:last-child{border-radius:0 26px 26px 0}
 body.player #dlgBody input.eText,body.player #dlgBody textarea.eText{border-radius:0 0 26px 0}
 body.player #dlgBody .eWhy{margin:-4px 0 10px 2px}
+/* gear (gear.js, player.js gearAskDlg): groups to open, one tick per thing */
+body.player .pGear{margin:6px 0;border-bottom:1px solid var(--line)}body.player .pGear summary{cursor:pointer;font-weight:600;padding:10px 0}body.player .pGear .chk{display:flex;gap:8px;align-items:center;padding:8px 0}
 </style>
 </head>
 <body class="player">
@@ -3421,7 +3423,7 @@ function gearClean(x) {
   return {
     std: (Array.isArray(x.std) ? x.std : []).map(String).filter(id => gearItem(id)).slice(0, 6),
     carried: (Array.isArray(x.carried) ? x.carried : [])
-      .map(e => (e && e.id && gearItem(e.id) ? {id: String(e.id)} : e && s(e.name) ? {name: s(e.name), pe: !!e.pe, large: !!e.large} : null))
+      .map(e => (e && e.id && gearItem(e.id) ? {id: String(e.id)} : e && s(e.name) ? Object.assign({name: s(e.name), pe: !!e.pe, large: !!e.large}, e.wpn ? {wpn: true} : {}) : null))
       .filter(Boolean)
       .slice(0, 8),
     worn: x.worn && (gearItem(x.worn) || {}).kind === "worn" ? String(x.worn) : ""
@@ -3438,6 +3440,44 @@ function gearSheetHtml(c) {
   return html`<h4 class="svH">Gear</h4><p class="svGear"><b>Standard</b> ${gearStdNames(g).join(", ")}.</p><p class="svGear"><b>Carried ${String(n)} of 2</b> ${
     list(g.carried).length ? list(g.carried).map(e => gearName(e) + (e.pe ? " (Personal Effects)" : "")).join(", ") : "nothing"
   }.${over ? html` <span class="gearOver">Overburdened: ${String(over)} too many.</span>` : ""}</p><p class="svGear"><b>Worn</b> ${w ? w.name + ", Protection " + w.prot : "nothing"}.</p>`;
+}
+
+// ---- obtaining gear (Core pp. 238 to 240; mockups R2 to R4). A pick: {k: "g", id} from the gear list, or {k: "w", name}
+// from the weapons table (wt: its rows, with cost and size). No hurry: everything is free (p. 238). Time matters: each
+// pick's Opportunity (Momentum or Threat), and its Escalation (always Threat) once per kind (p. 240); a weapon already
+// drawn (c.drawn) pays no Escalation again. Medical devices cost 1 less in sickbay (p. 246); an environment suit is free
+// for a mission in a deadly environment (p. 245).
+const gearOpp = cost => {
+  const m = String(cost || "").match(/opp(?:ortunity)?\.?\s*(\d+)/i);
+  return m ? +m[1] : 0;
+};
+// weapons that can be obtained: those with a cost, and standard ones (free); none marked not available
+const obtainableWeapons = wt => list(wt).filter(w => w.name !== "Unarmed strike" && w.cost && !/not available/i.test(w.cost));
+function gearPickInfo(p, wt) {
+  if (p.k === "w") {
+    const w = list(wt).find(x => x.name === p.name);
+    return w ? {name: w.name, kind: "weapon", opp: gearOpp(w.cost), esc: gearEsc(w.cost), large: /^2H$/i.test(String(w.size || "").trim()), w} : null;
+  }
+  const g = gearItem(p.id);
+  return g ? Object.assign({}, g, {opp: g.opp || 0, esc: g.esc || 0}) : null;
+}
+function gearCost(picks, o) {
+  o = o || {};
+  const seen = new Set(),
+    lines = list(picks).map(p => {
+      const i = gearPickInfo(p, o.wt);
+      if (!i) return null;
+      let opp = i.opp,
+        esc = i.esc;
+      if (i.medical && o.sickbay) opp = Math.max(0, opp - 1);
+      if (i.id === "evsuit" && o.deadly) opp = 0;
+      const key = p.k + ":" + (p.id || p.name);
+      if (seen.has(key) || (i.kind === "weapon" && list(o.drawn).includes(i.name))) esc = 0;
+      seen.add(key);
+      if (!o.now) opp = esc = 0;
+      return {name: i.name, kind: i.kind, opp, esc};
+    }).filter(Boolean);
+  return {lines, opp: lines.reduce((n, l) => n + l.opp, 0), esc: lines.reduce((n, l) => n + l.esc, 0)};
 }
 
 // ---- Creation in Play (Core pp. 142 and 143): a character ready in a few minutes, the rest decided during play.

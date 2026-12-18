@@ -916,6 +916,28 @@ async def social1217(b):
         check("Q8: Vrel failed to resist", "failed to resist" in (await gm.inner_text("#dlgTitle")).lower())
         check("no page errors (phone social1217)", not errs, errs[:2])
 
+async def gear1218(b):
+    """2026-12-18 gear (mockup R3): My gear on the phone, Ask for gear with its costs, the ask reaching the GM's Incoming,
+    and the GM's answer coming back."""
+    with Server(8872 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate("charById('pc1').gear = {std: [], carried: [{id: 'torch'}], worn: ''}; save()"); await settle(1200)
+        me = (await pl.inner_text("#me")).lower()
+        check("R3: My gear: standard, carried 1 of 2, worn", "my gear" in me and "carried 1 of 2" in me and "plasma torch" in me and "communicator" in me, me[-400:])
+        await pl.click('[data-pa="gear"]'); await pl.wait_for_timeout(150)
+        await pl.evaluate("document.querySelectorAll('#dlgBody details.pGear').forEach(d => d.open = true)")
+        await pl.check('[data-gk="g:medkit"]'); await pl.check('[data-gk="g:evsuit"]'); await pl.wait_for_timeout(80)
+        cost = await pl.inner_text("#pGearCost")
+        check("R3: the costs if time matters: Opportunity 3, and free with no hurry", "Opportunity 3" in cost and "free" in cost.lower(), cost)
+        check("R3: the button counts what's asked for", (await pl.inner_text('[data-pgear="send"]')).lower() == "ask for 2 things")
+        await pl.click('[data-pgear="send"]'); await settle(1500)
+        check("R4: the GM sees the ask in Incoming", "asks for gear" in (await gm.inner_text("#inList")).lower() and await gm.evaluate("state.gearAsks[0].picks.length") == 2)
+        await gm.click('[data-gq="go"]'); await gm.wait_for_timeout(200)
+        await gm.select_option("#obTime", "calm"); await gm.wait_for_timeout(120); await gm.click("#dlgOk"); await settle(1500)
+        me = (await pl.inner_text("#me")).lower()
+        check("given: the phone's gear shows the medkit and the suit", "medkit" in me and "environment suit, protection 1" in me, me[-400:])
+        check("no page errors (phone gear1218)", not errs, errs[:2])
+
 async def gmlog1216(b):
     """2026-12-16 council review: a log line marked GM only never reaches the phones; the GM can hide any line, and show
     it again."""
@@ -996,7 +1018,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217), ("cloak1217", cloak1217), ("gesture1217", gesture1217), ("social1217", social1217)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217), ("cloak1217", cloak1217), ("gesture1217", gesture1217), ("social1217", social1217), ("gear1218", gear1218)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

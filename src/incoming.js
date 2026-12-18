@@ -70,6 +70,7 @@ function incomingItems() {
   out.push(...oppWinItems()); // a resister who won against a phone roll (opposed.js)
   out.push(...lieCheckItems()); // "Is someone lying?" from a phone (social.js)
   out.push(...socReqItems()); // a request made from a phone (social.js)
+  out.push(...gearAskItems()); // gear asked for on a phone (gearpanel.js)
   for (const x of state.inbox || [])
     out.push({
       type: "Roll",
@@ -149,6 +150,7 @@ $("#inList").addEventListener("click", ev => {
   if (d.ow) return oppWinAct(d.id, d.ow);
   if (d.lc) return lieCheckAct(d.id, d.lc);
   if (d.srq) return socReqAct(d.id, d.srq);
+  if (d.gq) return gearAskAct(d.id, d.gq);
   if (d.dvp === "go") return devResume();
   if (d.dvp === "drop") {
     addLog("Personal logs dropped: " + state.devPending.ids.map(id => (charById(id) || {}).name).filter(Boolean).join(", ") + ".", cur().id);
