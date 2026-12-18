@@ -66,6 +66,9 @@ python3 tools/gm_test.py <part>      # one part (also phone_test.py, builder_tes
 - Refactoring screen code: do `python3 tools/html_snapshot.py /tmp/a.json` before and after. The files must match.
 - Screenshots: Playwright with /usr/bin/google-chrome.
 
+dist/index.html isn't in git, so git status never shows a GM page change: any change to src/ or data/ means the GM
+page changed. To check the live page, rebuild a commit and compare its sha256 with list_files.
+
 Publish and deliver after each batch:
 1. GM page: artifact slug `43a6f3c8-fc86-40cb-a516-119bc50cb1e6`. Do get_artifact for the live version. Then do
    publish_files with `[{as: "index.html", path: "/home/claude/gm-screen/dist/index.html"}]`, shared_live "public"
