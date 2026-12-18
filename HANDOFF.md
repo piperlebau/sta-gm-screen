@@ -196,12 +196,13 @@ Subagents (your judgment):
 4. **The 194 "text by decision" rows** (CHANGELOG 2026-12-09): decided with her. Checked twice: the 12-10 fresh checks
    (docs/check/fresh-check-1 to -3.md, results in the Sheet's column G) and the 12-16 council
    (docs/review/decisions-council-review.md; M1 to M11 done, M12 and M13 open). Next: list the build rows not yet
-   built, grouped into features, and let her pick. The rows are in docs/check/decision-rows.json.
+   built, grouped into features, and let her pick: docs/check/build-list-1218.md (12-18). Gear inventories: BUILD
+   (her answer 1, 12-10). The rows are in docs/check/decision-rows.json.
 5. **Rule 1 clean-up is DONE (12-18, 43 texts, CHANGELOG).** Her standard (12-18): the copy check fails at 24
    shared words (`python3 tools/copy_scan.py 24 <file>`). Rule 1 is unchanged: write rule text in your own words.
    Do not reword the 181 fields that share 7 to 11 words (her call).
 6. **Waiting for her decision:** species name lists (a page button or our own version); automatic talent detection;
-   gear inventories; zones and a map; GM challenges (pp. 327 to 333); the small gaps in docs/core-coverage.md (Augment
+   zones and a map; GM challenges (pp. 327 to 333); the small gaps in docs/core-coverage.md (Augment
    and Cyborg traits, cybernetics, identical items, the Orion multi-key, variable time limits, pastimes, other mission
    profiles). Do not build these without asking.
 7. **Only when someone plays one:** other species abilities, Jem'Hadar and Borg extras, Sourcebook species talents,
