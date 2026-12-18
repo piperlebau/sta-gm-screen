@@ -175,6 +175,10 @@ Subagents (your judgment):
      (DONE), E GM End scene and Add to roster tiles (DONE), D GM rule search, NPC list and Start here to frame bars
      (DONE), F the kit's board parts (DONE), G the On phone mark and the rule drawer beside In this scene (DONE).
      Step 5 is done 12-16; features can resume (the list below).
+2b. **Social request mode is DONE (12-18)**, mockup row Q, src/social.js (CHANGELOG). Later, not built: a group
+   answering with one leader roll plus assists (p. 255); NPC asking NPC; whether supporting characters refuse with
+   Stress like player characters (check the book first). No "social scene" setting (her answer, section 10).
+   Suggested next (12-18): item 5, the 34 sentences.
 3. **After the redesign:** the book read's content, the sheet's F and G decisions, the cloak feature, bridge stations,
    optional rules as switches, the gear list. Also: "next NPC attacks", a mission report, ship status bars, re-rolling
    typed real dice on the GM screen.
