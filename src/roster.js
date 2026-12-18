@@ -270,6 +270,7 @@ $("#roster").addEventListener("click", ev => {
       return;
     }
     // Sheet opens the character's numbers under their buttons (read-only); Full sheet is the drawer, with Edit
+    if (a === "gear") return gearDlg(c); // gearpanel.js (mockup R1)
     if (a === "full" || (a === "open" && (isShip(c) || b.closest(".away")))) return openSheet(c);
     if (a === "open") {
       sheetOpen.has(c.id) ? sheetOpen.delete(c.id) : sheetOpen.add(c.id);

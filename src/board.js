@@ -151,7 +151,7 @@ $("#focus").addEventListener("click", ev => {
 });
 // the sheet under a character's buttons: read-only; Full sheet is the drawer with Edit, Duplicate and Remove
 function inlineSheet(c) {
-  return html`<div class="iSheet">${isCrew(c) ? raw(sheetViewHtml(c, {top: false})) : raw(statBlockHtml(c))}<div class="iFoot"><button type="button" class="btn" data-c="full">Full sheet</button></div></div>`;
+  return html`<div class="iSheet">${isCrew(c) ? raw(sheetViewHtml(c, {top: false})) : raw(statBlockHtml(c))}<div class="iFoot">${isCrew(c) && !isShip(c) ? html`<button type="button" class="btn" data-c="gear">Gear</button>` : ""}<button type="button" class="btn" data-c="full">Full sheet</button></div></div>`;
 }
 // the card that pops out beside the scene list in the other views: under its name, wide enough for its buttons in one
 // row, sticking out over the rules; a spacer in the list keeps the rows below it clear

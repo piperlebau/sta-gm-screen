@@ -3,6 +3,27 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-18 Gear, part 1: the gear list, starting gear, the Gear panel (Claude Opus 5.5)
+- Build list item 1, part 1 of 2 (Sheet rows 10, 12, 39, 43, 45; mockup R1; her answers of 12-18).
+- data/gearlist.json: 29 entries with costs, book and page, own words. Core pp. 240, 244 to 247; Technical Manual
+  pp. 56, 57 (chronometer, emergency transponder, exocomp, isolinear storage, life support belt (23rd century),
+  telefocals). Not added: the Technical Manual's medical shotgun (p. 73, no cost printed) and transport inhibitor rifle
+  (p. 86), and 32nd-century programmable phasers and uniforms (p. 43): weapons and eras for a later decision. Allies and
+  Adversaries has weapons only in NPC stat blocks (already in the NPC data). The campaign guides have no gear costs.
+- src/gear.js (GM page, phone, reference, builder): c.gear = {std, carried, worn}. Starting gear (Core p. 141): Starfleet
+  sidearm phaser type-1; type-2 for security staff and lieutenant commander and up (row 10's check note); civilians
+  none; engineers a toolkit, medical staff a medkit and its hypospray (rows 39, 43, 45), comms officers an audio receiver,
+  all as standard issue (free, not carried). Carrying (p. 240): 2 items, a large one counts 2; more is Overburdened.
+  Ruling (12-18): "security staff" means a security role (Chief of Security, Chief Tactical Officer, Bodyguard) or a
+  career whose major department is Security. The book's military careers aren't in the builder.
+- Builder: the exported character carries gear and weapons; the done page and the printed record list them. The old
+  sidearm line and its unreachable branch (row 10's check note) are gone. All-at-once characters have no career or
+  rank, so the GM fills their gear.
+- GM: Gear under the Sheet opens the Gear panel (R1): standard, carried 2 of 2 with Put down, worn with Take off
+  (Protection drops by its amount), Personal Effects "which item?" (row 12). No list yet: Fill standard gear, from rank
+  and role (a rank means Starfleet). Putting the medkit down takes the hypospray from the weapons.
+- Every sheet (GM, phone, reference) shows a Gear part. Tests: rules (20 gear checks), builder, GM. Full suite ALL OK.
+- Part 2 next: the Obtain gear panel (R2), the phone's Ask for gear (R3, R4), teams, the Overburdened trait.
 ## 2026-12-18 Mockup row R: gear (Claude Opus 5.5)
 - Build list item 1 (docs/check/build-list-1218.md): Sheet rows 10, 12, 37, 39 to 46, 59; her answer 1 of 12-10.
   R1 a character's gear (standard on one line, carried 2 of 2, worn); R2 Obtain gear (no hurry is free; when time

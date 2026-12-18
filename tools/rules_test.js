@@ -16,10 +16,14 @@ vm.createContext(ctx);
 const expose =
   "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, lieRange, resistStress, sensorSuites, setAlert, ALERTS, shipHit, shipTalentMods, hasCloak, protoAssist, cloakProto, cloakDiff, canTarget, cloakMod, cloakOn, cloakOff});";
 vm.runInContext(
-  ["common.js", "rules.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + expose,
+  "const GEARLIST = " + fs.readFileSync(path.join(root, "data", "gearlist.json"), "utf8") + ";\n" +
+    ["common.js", "rules.js", "gear.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") +
+    expose +
+    "\n;Object.assign(this, {startingGear, gearDuty, gearLoad, gearOver, gearClean, hasMedkit, gearStdNames, gearSheetHtml, seniorRank});",
   ctx
 );
 const R = ctx;
+const GEARLIST_OK = () => R.GEARLIST === undefined ? JSON.parse(fs.readFileSync(path.join(root, "data", "gearlist.json"), "utf8")).items.every(x => x.page > 0 && ["core", "tm"].includes(x.book) && ["item", "worn", "team"].includes(x.kind) && (x.kind !== "worn" || x.prot > 0)) : false;
 let fails = 0,
   n = 0;
 const check = (name, ok, info) => {
@@ -1145,6 +1149,32 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     if (G.test(j)) bad.push(f);
   });
   check("no he or she in the app's own text or rules examples", !bad.length, bad.slice(0, 5));
+}
+// ---- gear (gear.js; Core pp. 141, 240, 246; Sheet rows 10, 39, 43, 45)
+{
+  const sg = o => R.startingGear(Object.assign({role: "", rank: "", major: "", starfleet: true}, o));
+  check("gear: an ensign gets a phaser type-1", JSON.stringify(sg({rank: "Ensign"}).weapons) === '["Phaser type-1"]');
+  check("gear: a lieutenant commander gets a type-2", sg({rank: "Lieutenant Commander"}).weapons[0] === "Phaser type-2");
+  check("gear: an admiral gets a type-2", sg({rank: "Admiral"}).weapons[0] === "Phaser type-2");
+  check("gear: a chief petty officer (enlisted) gets a type-1", sg({rank: "Chief Petty Officer"}).weapons[0] === "Phaser type-1");
+  check("gear: all security staff get a type-2 (by department)", sg({rank: "Ensign", major: "security"}).weapons[0] === "Phaser type-2");
+  check("gear: security by role", sg({rank: "Ensign", role: "Chief of Security"}).weapons[0] === "Phaser type-2");
+  check("gear: civilians carry no sidearm", !sg({starfleet: false}).weapons.length);
+  check("gear: engineers get a toolkit as standard", JSON.stringify(sg({major: "engineering"}).gear.std) === '["toolkit"]');
+  check("gear: medical staff get a medkit and its hypospray", sg({major: "medicine"}).gear.std[0] === "medkit" && sg({major: "medicine"}).weapons.includes("Anesthetic hypospray"));
+  check("gear: the role wins over the department", sg({role: "Chief Engineer", major: "security"}).duty === "engineering");
+  check("gear: comms officers get an audio receiver", sg({role: "Communications Officer"}).gear.std[0] === "audio");
+  check("gear: standard issue is carried by nobody", !sg({major: "medicine"}).gear.carried.length);
+  check("gear: two items fit", R.gearOver({carried: [{id: "torch"}, {id: "beacon"}]}) === 0);
+  check("gear: a third is one too many", R.gearOver({carried: [{id: "torch"}, {id: "beacon"}, {id: "imager"}]}) === 1);
+  check("gear: a large item counts as two", R.gearLoad({carried: [{name: "Phaser rifle", large: true}]}) === 2);
+  const cl = R.gearClean({std: ["medkit", "nope"], carried: [{id: "torch"}, {id: "bogus"}, {name: "Heirloom bat'leth", pe: true}], worn: "torch"});
+  check("gear: cleaning keeps known ids and named items", JSON.stringify(cl) === JSON.stringify({std: ["medkit"], carried: [{id: "torch"}, {name: "Heirloom bat'leth", pe: true, large: false}], worn: ""}), cl);
+  check("gear: worn must be wearable", R.gearClean({worn: "armour"}).worn === "armour");
+  check("gear: a medkit carried counts", R.hasMedkit({std: [], carried: [{id: "medkit"}]}) && !R.hasMedkit({std: [], carried: []}));
+  const shh = String(R.gearSheetHtml({gear: {std: ["toolkit"], carried: [{id: "torch"}, {id: "beacon"}, {id: "sled"}], worn: "armour"}}).s);
+  check("gear: the sheet lists standard, carried and worn", /Uniform, Communicator, Tricorder, Engineering toolkit/.test(shh) && /Carried 3 of 2/.test(shh) && /Overburdened: 1/.test(shh) && /Body armour, Protection 2/.test(shh), shh);
+  check("gear: every item has a book page and a known kind", GEARLIST_OK());
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

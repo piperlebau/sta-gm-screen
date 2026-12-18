@@ -126,7 +126,7 @@ for t in C24.get("shipTalents") or []:
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "inplay.js", "terms.js", "talentfx.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "sheetfrom.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "talentfx.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "sheetfrom.js", "gearpanel.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
 SF = opt("spaceframes.json") or {"frames": [], "profiles": [], "records": [], "specialRules": {}, "refitTable": []}
 SF["talentReq"] = {t["name"]: t.get("requirement") or "" for t in opt("ship_talents.json") or []}  # Core pp. 218 to 225
 app = "const SPACEFRAMES = " + json.dumps(SF, ensure_ascii=False).replace("</", "<\\/") + ";\n" + app
@@ -139,6 +139,8 @@ def one_name_each(page, code):
     names = re.findall(r"^(?:async )?function\s+([A-Za-z0-9_$]+)|^(?:const|let|class)\s+([A-Za-z0-9_$]+)", code, re.M)
     dup = [n for n, k in collections.Counter(a or b for a, b in names).items() if k > 1]
     if dup: raise SystemExit(page + ": declared more than once at the top level: " + ", ".join(sorted(dup)))
+GEAR_JS = "const GEARLIST = " + json.dumps(opt("gearlist.json") or {"standard": {}, "items": []}, ensure_ascii=False).replace("</", "<\\/") + ";\n"  # data/gearlist.json (gear.js)
+app = GEAR_JS + app
 one_name_each("GM page", app)
 html = with_fonts((root / "src/template.html").read_text()).replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
@@ -181,7 +183,8 @@ t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</tit
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
 t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
-papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "inplay.js", "guidetext.js", "terms.js", "talentfx.js", "sheetview.js", "charcode.js", "player.js"])
+papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "guidetext.js", "terms.js", "talentfx.js", "sheetview.js", "charcode.js", "player.js"])
+papp = GEAR_JS + papp
 one_name_each("player page", papp)
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", papp)
 (loc / "player.html").write_text(t)
@@ -204,7 +207,8 @@ t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Reference</
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Reference</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules, guides and words"')
 t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask,.pools,#rollBtn,#needBtn,.rosterBtn{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
-rapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "inplay.js", "terms.js", "sheetview.js", "charcode.js", "sheetfrom.js", "sheetdata.js", "reference.js"])
+rapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "sheetview.js", "charcode.js", "sheetfrom.js", "sheetdata.js", "reference.js"])
+rapp = GEAR_JS + rapp
 one_name_each("player reference", rapp)
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", rapp)
 (root / "dist" / "reference.html").write_text(t)
@@ -230,7 +234,8 @@ b = with_fonts((root / "src/builder.html").read_text())
 for k, v in [("/*LIFEPATH*/{}", jsstr(lp)), ("/*SPECIES*/[]", jsstr(sp)), ("/*TALENTS*/[]", jsstr(tal)), ('/*FONTCSS*/""', jsstr(FONT_CSS)), ('/*PDFLIB*/""', jsstr(lib)), ('/*PDFWORKER*/""', jsstr(wrk))]:
     assert b.count(k) == 1, k
     b = b.replace(k, v)
-bapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "lifepath.js", "inplay.js", "builder.js"])
+bapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "lifepath.js", "inplay.js", "builder.js"])
+bapp = GEAR_JS + bapp
 one_name_each("builder", bapp)
 b = b.replace("/*APP*/", bapp.replace("</", "<\\/"))
 (root / "dist" / "builder.html").write_text(b); (loc / "builder.html").write_text(b)

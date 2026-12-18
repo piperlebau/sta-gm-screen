@@ -643,7 +643,7 @@ const VIEWS = {
       <p class="ok">Done. Attributes total ${raw(r.totA)}, departments ${raw(r.totD)}, all within the limits.</p>${sheetBox(r)}
       <p>Talents: ${ch.talents.join(", ")}.</p>
       ${ch.role ? html`<p>Role: ${ch.role}.</p>` : ""}${ch.rank ? html`<p>Rank: ${ch.rank}.</p>` : ""}
-      <p class="sub">Equipment: ${LP.equipment.all.join("; ")}. ${LP.equipment.sidearm} ${pg(LP.equipment.page)}</p><h3>Character sheet</h3>
+      <p class="sub">Equipment: ${gearLine(lpGear())} ${pg(LP.equipment.page)}</p><h3>Character sheet</h3>
       <p class="sub">Print a one-page character record, or fill the official sheet from your own Core Rulebook (p. 371).</p>
       <div class="row"><button class="btn" data-act="record">Print character record</button>
       <button class="btn" data-act="sheet">Show on the official sheet</button></div>${atTable ? "" : tableBlock(ch)}<div class="row"><button class="btn" data-act="reset">Start a new character</button>
@@ -744,6 +744,13 @@ function talentList(r) {
         return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= r.talentNeed || t.chk.excl) ? " disabled" : ""}><span><b>${t.name}</b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}</span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}</span>`}</span></label>${on ? raw(talChoiceHtml("fin", t.name, r.focuses)) : ""}</div>${talCopies("fin", t, chosen, r.talentNeed, r.focuses)}`;
       })}</div>`;
 }
+// starting gear (Core p. 141; gear.js): from the role, rank, career and its major department
+function lpGear() {
+  const role = LP.roles.find(x => x.id === d.fin.role);
+  return startingGear({role: role ? role.name : "", rank: d.fin.rank || "", major: d.car.major || "", starfleet: /^sf-/.test(d.car.id || "")});
+}
+const gearLine = sg =>
+  gearStdNames(sg.gear).join(", ") + (sg.weapons.length ? ". Weapons: " + sg.weapons.join(", ") : ". No sidearm (civilian)") + ".";
 function sheetOut(r) {
   const role = LP.roles.find(x => x.id === d.fin.role),
     sp = r.species;
@@ -764,6 +771,8 @@ function sheetOut(r) {
     kind: "sta2e-character",
     v: 1,
     method: "lifepath",
+    weapons: lpGear().weapons,
+    gear: lpGear().gear,
     name: String(d.fin.name || "").trim(),
     pronouns: d.fin.pronouns || "",
     species: sp ? sp.name : "",
@@ -1443,12 +1452,6 @@ function sheetLines(r) {
           return {name: talNamed("fin", n), text: x.text || ""};
         })
       );
-  const side =
-    c && /^sf-/.test(c.id)
-      ? "Phaser type-1 (type-2 for security, or lieutenant commander and up)"
-      : c && c.id === "sf-intelligence"
-        ? "Phaser type-1"
-        : "";
   return {
     ch,
     tal,
@@ -1502,7 +1505,7 @@ function sheetLines(r) {
       pastimes: ch.pastime,
       ability: sp && sp.ability ? sp.ability.name + ": " + sp.ability.text : "",
       special: role ? "Role benefit (" + role.name + "): " + role.benefit : "",
-      equip: LP.equipment.all.slice(0, 3).join(", ") + (side ? ". Sidearm: " + side : "") + "."
+      equip: gearLine(lpGear())
     }
   };
 }

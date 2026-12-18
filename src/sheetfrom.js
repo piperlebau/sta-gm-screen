@@ -39,6 +39,8 @@ function cleanSheet(x) {
   ["pronouns", "role", "rank", "pastime", "heritage"].forEach(k => {
     if (k in x && str(x[k], 60)) extra[k] = str(x[k], 60);
   });
+  const gear = gearClean(x.gear); // gear.js: standard issue, carried and worn (mockup row R)
+  if (gear) extra.gear = gear;
   if (Array.isArray(x.talents)) extra.special = talentSpecial(str(x.species, 60), x.talents, str(x.untapped, 12), extra.heritage);
   // Creation in Play: what is still open, to be named during play (Core p. 143); departments only from 3, 2, 2 and 1
   if (x.open && typeof x.open === "object") {

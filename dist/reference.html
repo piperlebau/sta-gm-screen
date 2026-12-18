@@ -580,7 +580,7 @@ ol.guide li{margin:0 0 6px}
 .svVals{margin:0;padding-left:18px}.svVals li{margin:3px 0;font-style:italic}.svChips{display:flex;flex-wrap:wrap;gap:6px}.svChips span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
 .svLog{margin:0;padding-left:20px}.svLog li{margin:4px 0}.svMs{display:block;font-size:14px;color:var(--apricot)}
 #dlgBody .addRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#dlgBody .addRow select,#dlgBody .addRow input[type=text]{flex:1 1 10em;min-width:0;max-width:100%}#dlgBody .rtRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,13em);gap:8px;align-items:center;margin:4px 0}#dlgBody .devOpt{border-bottom:1px solid var(--line);padding:6px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}#dlgBody .devOpt>span{flex:1 1 16em}#dlgBody .devSec{margin:10px 0}#dlgBody .devSpend select{max-width:100%}
-.svTal{border-bottom:1px solid var(--line);padding:4px 0}.svTal summary{cursor:pointer;font-weight:600}.svTal p{margin:4px 0 6px;color:var(--dim)}.svAtk{margin:0;padding-left:18px}.svAtk li{margin:3px 0}.svNotes{white-space:pre-wrap;margin:0}
+.svTal{border-bottom:1px solid var(--line);padding:4px 0}.svTal summary{cursor:pointer;font-weight:600}.svTal p{margin:4px 0 6px;color:var(--dim)}.svAtk{margin:0;padding-left:18px}.svAtk li{margin:3px 0}.svNotes{white-space:pre-wrap;margin:0}.svGear{margin:3px 0}.gearList{list-style:none;margin:4px 0;padding:0}.gearList li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}p.gearOver{color:var(--k-alert)}.svGear .gearOver{color:var(--k-alert)}
 .pStation{margin-top:12px}.pStation summary{cursor:pointer;color:var(--sky);padding:6px 0}
 @media (max-width:420px){.svGrid{gap:4px}.svCell{padding:5px 7px}.svCell b{font-size:19px}}
 /* LCARS frame: the rail's colour blocks join bars along the top and bottom of the screen with swept elbows */
@@ -1737,6 +1737,7 @@ document.addEventListener("keydown", ev => {
     const n = rows[i + (ev.key === "ArrowDown" ? 1 : -1)]; if(n) n.focus(); else if(ev.key === "ArrowUp") $("#q").focus();
   }
 });
+const GEARLIST = {"_about": "Gear a character can carry, wear or call on (her answer 1 of 2026-12-10; mockup row R). Own-words notes. Costs: opp = Opportunity, esc = Escalation (Core pp. 238, 239). std: who has it as standard issue (then it costs nothing and isn't carried). kind: item (carried), worn (one at a time), team (a scene trait). book: core = Core Rulebook, tm = Technical Manual (printed pages; PDF page = printed + 4). era: only where the book gives one.", "standard": {"page": 141, "all": ["Uniform", "Communicator", "Tricorder"]}, "items": [{"id": "toolkit", "name": "Engineering toolkit", "kind": "item", "opp": 1, "esc": 0, "std": "engineering", "book": "core", "page": 246}, {"id": "medkit", "name": "Medkit", "kind": "item", "opp": 1, "esc": 0, "std": "medical", "medical": true, "book": "core", "page": 246, "note": "Holds a dermal regenerator, a laser scalpel and a hypospray."}, {"id": "monitor", "name": "Monitoring device", "kind": "item", "opp": 1, "esc": 0, "medical": true, "book": "core", "page": 246}, {"id": "surgkit", "name": "Emergency surgical kit", "kind": "item", "opp": 1, "esc": 0, "medical": true, "book": "core", "page": 246}, {"id": "spectrometer", "name": "Mass spectrometer", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 246}, {"id": "torch", "name": "Plasma torch", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 246}, {"id": "sled", "name": "Anti-grav sled", "kind": "item", "opp": 2, "esc": 0, "book": "core", "page": 246, "note": "Carries heavy loads."}, {"id": "beacon", "name": "Beacon", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 246}, {"id": "audio", "name": "Audio receiver", "kind": "item", "opp": 1, "esc": 0, "std": "comms", "book": "core", "page": 247, "note": "Complication range 1 lower on communications, ship operations and sensor tasks."}, {"id": "imager", "name": "Holographic imager", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247}, {"id": "multikey", "name": "Orion multi-key", "kind": "item", "gm": true, "book": "core", "page": 247, "note": "Hard to come by: the GM's call."}, {"id": "enhancers", "name": "Pattern enhancers", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247, "note": "A set of three."}, {"id": "translator", "name": "Universal translator", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247, "note": "A separate unit; communicators have one built in."}, {"id": "vest", "name": "Armoured vest", "kind": "worn", "prot": 1, "opp": 0, "esc": 0, "book": "core", "page": 244, "note": "Standard issue."}, {"id": "armour", "name": "Body armour", "kind": "worn", "prot": 2, "opp": 1, "esc": 1, "book": "core", "page": 244}, {"id": "evsuit", "name": "Environment suit", "kind": "worn", "prot": 1, "opp": 2, "esc": 0, "book": "core", "page": 245, "note": "Free for a mission in a deadly environment."}, {"id": "forcefield", "name": "Personal forcefield", "kind": "worn", "prot": 3, "opp": 1, "esc": 2, "book": "core", "page": 245, "note": "When avoiding an Injury, it can burn out to make the Injury a stun Injury."}, {"id": "team-command", "name": "Command team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-conn", "name": "Conn team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-engineering", "name": "Engineering team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-security", "name": "Security team", "kind": "team", "opp": 1, "esc": 1, "book": "core", "page": 240, "note": "Armed, so Escalation 1 too."}, {"id": "team-science", "name": "Science team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-medical", "name": "Medical team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "chronometer", "name": "Chronometer", "kind": "item", "opp": 0, "esc": 0, "book": "tm", "page": 56}, {"id": "transponder", "name": "Emergency transponder", "kind": "item", "opp": 1, "esc": 0, "book": "tm", "page": 56}, {"id": "exocomp", "name": "Exocomp", "kind": "item", "opp": 2, "esc": 0, "book": "tm", "page": 56}, {"id": "isolinear", "name": "Isolinear storage", "kind": "item", "opp": 0, "esc": 0, "book": "tm", "page": 57}, {"id": "lsbelt", "name": "Life support belt", "kind": "worn", "prot": 3, "opp": 1, "esc": 2, "era": "23rd", "book": "tm", "page": 57, "note": "Its power is 8 Stress; environmental damage wears it down, and at 0 it stops protecting."}, {"id": "telefocals", "name": "Telefocals", "kind": "item", "opp": 1, "esc": 0, "book": "tm", "page": 57, "note": "The user gains the trait Focused In."}]};
 // ---- small helpers shared by the GM screen, the player page and the builder. Each page brings its own $ and esc.
 const ATTR = ["control", "fitness", "presence", "daring", "insight", "reason"],
   DEPT = ["command", "engineering", "medicine", "conn", "security", "science"]; // the official sheet's order, read row by row
@@ -3366,6 +3367,79 @@ function resistStress(c, sev) {
   return {ok: true, stress: Math.min(c.stressMax, now + sev), comp: now + sev > c.stressMax};
 }
 
+// Gear (her answer 1 of 2026-12-10; mockup row R; build list item 1). Shared by the GM page, the phone and the builder.
+// GEARLIST comes from data/gearlist.json (build.py). A character's gear: c.gear = {std: [ids], carried: [entries],
+// worn: id}. std: standard issue for their duty (a toolkit, a medkit), on top of what everyone has (Core p. 141); it costs
+// nothing and isn't carried. carried: {id} from the list, or {name, pe: true} for a Personal Effects item (Core p. 150).
+// worn: one suit or armour at a time (Core p. 240).
+const gearItem = id => (typeof GEARLIST === "object" && GEARLIST.items ? GEARLIST.items.find(x => x.id === id) : null);
+const gearName = e => (e && e.name) || ((e && gearItem(e.id)) || {}).name || "";
+
+// what someone does aboard, for standard issue (Core p. 141): the role says it if it can; else the career's major department.
+// Ruling (12-18): "security staff" are those whose role is security, or whose career's major department is Security.
+const DUTY_ROLE = {
+  "Chief of Security": "security",
+  "Chief Tactical Officer": "security",
+  Bodyguard: "security",
+  "Chief Engineer": "engineering",
+  "Chief Medical Officer": "medical",
+  "Ship's Doctor": "medical",
+  "Communications Officer": "comms"
+};
+const DUTY_DEPT = {security: "security", engineering: "engineering", medicine: "medical"};
+const gearDuty = (role, major) => DUTY_ROLE[role] || DUTY_DEPT[major] || "";
+
+// rank at least lieutenant commander (Core p. 141: type-2 from lieutenant commander up); enlisted ranks never are
+const RANK_LCDR = ["Lieutenant Commander", "Commander", "Captain", "Fleet Captain", "Commodore", "Rear Admiral", "Vice-Admiral", "Admiral", "Fleet Admiral"];
+const seniorRank = rank => RANK_LCDR.includes(String(rank || "").trim());
+
+// starting gear (Core p. 141). starfleet: a Starfleet career (civilians carry no sidearm). The book's military careers (type-2
+// or a disruptor) aren't in the builder, so they don't come up. Returns standard-issue ids and the weapons it gives.
+function startingGear(o) {
+  const duty = gearDuty(o.role, o.major),
+    std = (GEARLIST.items || []).filter(x => x.std && x.std === duty).map(x => x.id),
+    weapons = [];
+  if (o.starfleet) weapons.push(duty === "security" || seniorRank(o.rank) ? "Phaser type-2" : "Phaser type-1");
+  // a medkit holds a hypospray (Core p. 246), which is also a weapon (Sheet row 39)
+  if (std.includes("medkit")) weapons.push("Anesthetic hypospray");
+  return {gear: {std, carried: [], worn: ""}, weapons, duty};
+}
+
+// carrying (Core p. 240): two items, or one large item or two-handed weapon. Each item past that: Overburdened.
+const gearLoad = g => list(g && g.carried).reduce((n, e) => n + (e.large ? 2 : 1), 0);
+const gearOver = g => Math.max(0, gearLoad(g) - 2);
+const gearWorn = g => gearItem(g && g.worn);
+const hasMedkit = g => !!g && (list(g.std).includes("medkit") || list(g.carried).some(e => e.id === "medkit"));
+
+// what everyone has plus their standard issue, as one line
+const gearStdNames = g => ((typeof GEARLIST === "object" && GEARLIST.standard && GEARLIST.standard.all) || []).concat(list(g && g.std).map(id => gearName({id})).filter(Boolean));
+
+// a sheet's gear, cleaned (cleanSheet and the GM's panel): known ids only, names 60 characters, at most 8 carried
+function gearClean(x) {
+  if (!x || typeof x !== "object") return null;
+  const s = v => String(v == null ? "" : v).trim().slice(0, 60);
+  return {
+    std: (Array.isArray(x.std) ? x.std : []).map(String).filter(id => gearItem(id)).slice(0, 6),
+    carried: (Array.isArray(x.carried) ? x.carried : [])
+      .map(e => (e && e.id && gearItem(e.id) ? {id: String(e.id)} : e && s(e.name) ? {name: s(e.name), pe: !!e.pe, large: !!e.large} : null))
+      .filter(Boolean)
+      .slice(0, 8),
+    worn: x.worn && (gearItem(x.worn) || {}).kind === "worn" ? String(x.worn) : ""
+  };
+}
+
+// the Gear part of a character sheet (GM and phone alike)
+function gearSheetHtml(c) {
+  const g = c && c.gear;
+  if (!g) return "";
+  const w = gearWorn(g),
+    n = gearLoad(g),
+    over = gearOver(g);
+  return html`<h4 class="svH">Gear</h4><p class="svGear"><b>Standard</b> ${gearStdNames(g).join(", ")}.</p><p class="svGear"><b>Carried ${String(n)} of 2</b> ${
+    list(g.carried).length ? list(g.carried).map(e => gearName(e) + (e.pe ? " (Personal Effects)" : "")).join(", ") : "nothing"
+  }.${over ? html` <span class="gearOver">Overburdened: ${String(over)} too many.</span>` : ""}</p><p class="svGear"><b>Worn</b> ${w ? w.name + ", Protection " + w.prot : "nothing"}.</p>`;
+}
+
 // ---- Creation in Play (Core pp. 142 and 143): a character ready in a few minutes, the rest decided during play.
 // Pure, no page state: cipDerive works everything out from a draft c; tools/rules_test.js tests it.
 // The draft: {name, pronouns, role, trait, attr: {control: 0..5 (index into the ratings)}, spPick: [attrs], split: "53" | "44",
@@ -3719,7 +3793,7 @@ function sheetViewHtml(c, opt) {
     <h4 class="svH">Attributes</h4>${box(SV_ATTR, c.attributes)}<h4 class="svH">Departments</h4>
     ${box(SV_DEPT, c.departments)}${c.open && typeof cipOpenText === "function" && cipOpenText(c.open) ? html`<p class="svOpen"><b>Open for play</b> ${cipOpenText(c.open)}. Core p. 143.</p>` : ""}${L(c.values).length ? html`<h4 class="svH">Values</h4><ul class="svVals">${c.values.map(v => html`<li>${isChallenged(c, v) ? html`<s>${v}</s> <span class="sub">challenged: rewrite it at the end of the mission</span>` : v}</li>`)}</ul>` : ""}${L(c.focuses).length ? html`<h4 class="svH">Focuses</h4><div class="svChips">${c.focuses.map(f => html`<span>${f}</span>`)}</div>` : ""}${special.length ? html`<h4 class="svH">Talents and abilities</h4>${special.map(s => html`<details class="svTal"><summary>${s.name}</summary><p>${s.text || ""}</p></details>`)}` : ""}${
       traits.length ? html`<h4 class="svH">Traits</h4><div class="svChips">${traits.map(t => html`<span>${t}</span>`)}</div>` : ""
-    }${atk.length ? html`<h4 class="svH">Weapons</h4><ul class="svAtk">${atk.map(a => html`<li><b>${a.name}</b> ${[a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities].filter(x => x && String(x).trim()).join(", ")}</li>`)}</ul>` : ""}${c.kind === "pc" ? devSheetHtml(c) : ""}${c.notes ? html`<h4 class="svH">Notes</h4><p class="svNotes">${c.notes}</p>` : ""}</div>`;
+    }${atk.length ? html`<h4 class="svH">Weapons</h4><ul class="svAtk">${atk.map(a => html`<li><b>${a.name}</b> ${[a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities].filter(x => x && String(x).trim()).join(", ")}</li>`)}</ul>` : ""}${typeof gearSheetHtml === "function" ? gearSheetHtml(c) : ""}${c.kind === "pc" ? devSheetHtml(c) : ""}${c.notes ? html`<h4 class="svH">Notes</h4><p class="svNotes">${c.notes}</p>` : ""}</div>`;
 }
 // awards and the personal log (Core pp. 166 to 174; develop.js writes them)
 function devSheetHtml(c) {
@@ -3897,6 +3971,8 @@ function cleanSheet(x) {
   ["pronouns", "role", "rank", "pastime", "heritage"].forEach(k => {
     if (k in x && str(x[k], 60)) extra[k] = str(x[k], 60);
   });
+  const gear = gearClean(x.gear); // gear.js: standard issue, carried and worn (mockup row R)
+  if (gear) extra.gear = gear;
   if (Array.isArray(x.talents)) extra.special = talentSpecial(str(x.species, 60), x.talents, str(x.untapped, 12), extra.heritage);
   // Creation in Play: what is still open, to be named during play (Core p. 143); departments only from 3, 2, 2 and 1
   if (x.open && typeof x.open === "object") {
