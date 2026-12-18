@@ -33,7 +33,7 @@ R1SUM = ('<div class="h4"><div class="ro"><span class="k">Protection</span><span
 # R2: the Requisition: time first (free or paid), the items and a team, then who pays the Opportunity. Escalation is
 # always Threat. The carrying limit warns in red, since it hurts.
 R2 = ('<div class="h4" style="display:flex;flex-direction:column;gap:8px">'
-      + sec3("Time", [pill4("No hurry", "Free"), pill4("Time matters", "Pay the costs", True)])
+      + sec3("Time", [pill4("No hurry", "No Opportunity"), pill4("Time matters", "Pay the costs", True)])
       + f'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="lbl" style="margin-right:6px">Obtain</span>{addb("Item")}{addb("Armour")}{addb("Bring a team")}</div>'
       + tool("WORN", "Body armour", "Protection 2", cost("Opp. 1 · Esc. 1"))
       + tool("ITEM", "Phaser rifle", "Two-handed: fills both hands", cost("Opp. 1 · Esc. 2"))
@@ -60,7 +60,7 @@ R3 = (phone_head("SOREL", "ENSIGN", "SCIENCE", "MY GEAR")
 # R4: the GM sees the ask in Incoming and confirms in the same Requisition panel, with what the phone picked filled in.
 R4 = ('<div class="h4" style="display:flex;flex-direction:column;gap:8px">'
       + RDO("Asked for", "On their phone", "Ens. Sorel asks for a medkit and an environment suit.")
-      + sec3("Time", [pill4("No hurry", "Free"), pill4("Time matters", "Pay the costs", True)])
+      + sec3("Time", [pill4("No hurry", "No Opportunity"), pill4("Time matters", "Pay the costs", True)])
       + tool("ITEM", "Medkit", "Not medical staff", cost("Opp. 1"))
       + tool("WORN", "Environment suit", "Protection 1", cost("Opp. 2"))
       + sec3("Where", [pill4("In sickbay", "Medical devices 1 less"), pill4("Elsewhere", "", True)])

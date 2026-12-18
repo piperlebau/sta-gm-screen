@@ -144,10 +144,10 @@ function obDraw() {
     const tag = {item: "Item", worn: "Worn", team: "Team", weapon: "Weapon"}[l.kind] || "Item",
       inf = infos[i] || {},
       what = [inf.kind === "worn" ? "Protection " + inf.prot : "", inf.large ? "Two-handed: fills both hands" : "", inf.kind === "team" ? "A scene trait" : ""].filter(Boolean).join(", "),
-      price = o.now ? [l.opp ? "Opp. " + l.opp : "", l.esc ? "Esc. " + l.esc : ""].filter(Boolean).join(" · ") || "Free" : "Free";
+      price = [l.opp ? "Opp. " + l.opp : "", l.esc ? "Esc. " + l.esc : ""].filter(Boolean).join(" · ") || "Free";
     return html`<li><span><i class="sub">${tag}</i> <b>${l.name}</b>${what ? html` <span class="sub">${what}</span>` : ""}</span><span class="obCost">${price}</span><button type="button" class="btn" data-ob="${"rm" + i}" aria-label="${"Remove " + l.name}">Remove</button></li>`;
   });
-  const body = html`${o.ask ? html`<div class="row"><p class="svGear"><b>Asked for</b> on their phone.</p><button type="button" class="btn" data-ob="decline">Decline</button></div>` : ""}<label for="obTime">Time</label><select id="obTime"><option value="calm"${o.now ? "" : " selected"}>No hurry (Free)</option><option value="now"${o.now ? " selected" : ""}>Time matters (Pay the costs)</option></select>
+  const body = html`${o.ask ? html`<div class="row"><p class="svGear"><b>Asked for</b> on their phone.</p><button type="button" class="btn" data-ob="decline">Decline</button></div>` : ""}<label for="obTime">Time</label><select id="obTime"><option value="calm"${o.now ? "" : " selected"}>No hurry (No Opportunity cost)</option><option value="now"${o.now ? " selected" : ""}>Time matters (Pay the costs)</option></select>
     <label for="obAdd">Obtain</label><div class="row"><select id="obAdd"><option value="">Choose an item, armour, a team or a weapon</option>
       <optgroup label="Items">${off.item.map(x => opt("g", x))}</optgroup><optgroup label="Armour and suits">${off.worn.map(x => opt("g", x))}</optgroup>
       <optgroup label="Teams">${off.team.map(x => opt("g", x))}</optgroup><optgroup label="Weapons">${off.weapon.map(x => opt("w", x))}</optgroup></select><button type="button" class="btn" data-ob="add">Add</button></div>
@@ -156,12 +156,12 @@ function obDraw() {
     }${o.now && suit ? html`<label class="chk"><input type="checkbox" id="obDeadly"${o.deadly ? " checked" : ""}> A mission in a deadly environment: the suit is free</label>` : ""}${
       o.now && cost.opp ? field("obMom", "Opportunity " + cost.opp + ": from Momentum, the rest adds Threat", mom, 0, maxM) : ""
     }
-    <p class="svGear"><b>${o.now ? (cost.opp + cost.esc ? "Costs" : "Free") : "Free"}</b> ${
-      o.now && cost.opp + cost.esc
-        ? "Momentum " + state.momentum + " to " + (state.momentum - mom) + ". Threat " + state.threat + " to " + (state.threat + threat) + (cost.esc ? " (Escalation " + cost.esc + ")" : "") + "."
-        : "No hurry: nothing to pay."
+    <p class="svGear"><b>${cost.opp + cost.esc ? "Costs" : "Free"}</b> ${
+      cost.opp + cost.esc
+        ? (mom ? "Momentum " + state.momentum + " to " + (state.momentum - mom) + ". " : "") + "Threat " + state.threat + " to " + (state.threat + threat) + (cost.esc ? " (Escalation " + cost.esc + ", paid with or without a hurry)" : "") + "."
+        : o.now ? "Nothing to pay." : "No hurry, and nothing with an Escalation cost: nothing to pay."
     }</p><p class="cite">Rules: Core pp. 238 to 240.</p>`;
-  const label = !o.picks.length ? "Obtain" : o.now && mom + threat ? "Obtain: " + [mom ? mom + " Momentum" : "", threat ? threat + " Threat" : ""].filter(Boolean).join(", ") : "Obtain: free";
+  const label = !o.picks.length ? "Obtain" : mom + threat ? "Obtain: " + [mom ? mom + " Momentum" : "", threat ? threat + " Threat" : ""].filter(Boolean).join(", ") : "Obtain: free";
   openDlg(o.ask ? rankName(c) + " asks for gear" : rankName(c) + " obtains gear", body, label, obApply, ev => {
     const t = ev && ev.target;
     if (!t) return;
@@ -177,7 +177,7 @@ function obDraw() {
 function obLabel() {
   const s = obState();
   if (!s) return;
-  $("#dlgOk").textContent = s.o.now && s.mom + s.threat ? "Obtain: " + [s.mom ? s.mom + " Momentum" : "", s.threat ? s.threat + " Threat" : ""].filter(Boolean).join(", ") : "Obtain: free";
+  $("#dlgOk").textContent = s.mom + s.threat ? "Obtain: " + [s.mom ? s.mom + " Momentum" : "", s.threat ? s.threat + " Threat" : ""].filter(Boolean).join(", ") : "Obtain: free";
 }
 onDlg("ob", b => {
   const o = dlg.ob,
@@ -244,13 +244,13 @@ function obApply() {
     const h = WEAPONS().find(w => w.name === "Anesthetic hypospray");
     if (h) c.attacks = list(c.attacks).concat(h);
   }
-  const paid = o.now && mom + threat;
+  const paid = mom + threat > 0;
   if (paid) {
     state.momentum = Math.max(0, (state.momentum || 0) - mom);
     state.threat = (state.threat || 0) + threat;
   }
   gearOverTrait(c);
-  const words = got.join(", ") + (paid ? ": " + [mom ? mom + " Momentum" : "", threat ? "+" + threat + " Threat" : ""].filter(Boolean).join(", ") + (cost.esc ? " (Escalation " + cost.esc + ")" : "") : o.now ? ": free" : ": no hurry, free") + " (Core p. 239).";
+  const words = got.join(", ") + (paid ? ": " + [mom ? mom + " Momentum" : "", threat ? "+" + threat + " Threat" : ""].filter(Boolean).join(", ") + (cost.esc ? " (Escalation " + cost.esc + ")" : "") : o.now ? ": free" : ": no hurry, free") + " (Core pp. 238, 239).";
   addLog(rankName(c) + " obtains " + words, c.sceneId);
   if (o.ask) {
     state.gearAsks = list(state.gearAsks).filter(x => x.id !== o.ask);

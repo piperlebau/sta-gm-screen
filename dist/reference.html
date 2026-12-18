@@ -3443,8 +3443,9 @@ function gearSheetHtml(c) {
 }
 
 // ---- obtaining gear (Core pp. 238 to 240; mockups R2 to R4). A pick: {k: "g", id} from the gear list, or {k: "w", name}
-// from the weapons table (wt: its rows, with cost and size). No hurry: everything is free (p. 238). Time matters: each
-// pick's Opportunity (Momentum or Threat), and its Escalation (always Threat) once per kind (p. 240); a weapon already
+// from the weapons table (wt: its rows, with cost and size). No hurry: no Opportunity (p. 238). Escalation is paid either way:
+// it's charged when the item is obtained, for what it signals, not for the time (p. 239; her ruling, 12-18, from a close
+// reading). Time matters: each pick's Opportunity (Momentum or Threat). Escalation (always Threat) once per kind (p. 240); a weapon already
 // drawn (c.drawn) pays no Escalation again. Medical devices cost 1 less in sickbay (p. 246); an environment suit is free
 // for a mission in a deadly environment (p. 245).
 const gearOpp = cost => {
@@ -3474,7 +3475,7 @@ function gearCost(picks, o) {
       const key = p.k + ":" + (p.id || p.name);
       if (seen.has(key) || (i.kind === "weapon" && list(o.drawn).includes(i.name))) esc = 0;
       seen.add(key);
-      if (!o.now) opp = esc = 0;
+      if (!o.now) opp = 0;
       return {name: i.name, kind: i.kind, opp, esc};
     }).filter(Boolean);
   return {lines, opp: lines.reduce((n, l) => n + l.opp, 0), esc: lines.reduce((n, l) => n + l.esc, 0)};

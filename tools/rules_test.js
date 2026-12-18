@@ -1178,7 +1178,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   // obtaining (Core pp. 238 to 240, 245, 246)
   const wt = [{name: "Phaser rifle (type-3)", size: "2H", cost: "Opp. 1, Esc. 2"}, {name: "Phaser type-1", size: "1H", cost: "Standard"}, {name: "Disruptor pistol", size: "1H", cost: "Not available"}, {name: "Unarmed strike", size: "1H", cost: ""}];
   const gc = (picks, o) => R.gearCost(picks, Object.assign({wt, now: true}, o));
-  check("obtain: no hurry is free", gc([{k: "g", id: "armour"}, {k: "w", name: "Phaser rifle (type-3)"}], {now: false}).opp === 0 && gc([{k: "g", id: "armour"}], {now: false}).esc === 0);
+  check("obtain: no hurry: no Opportunity, but Escalation is still paid (pp. 238, 239)", (x => x.opp === 0 && x.esc === 3)(gc([{k: "g", id: "armour"}, {k: "w", name: "Phaser rifle (type-3)"}], {now: false})));
   const m = gc([{k: "g", id: "armour"}, {k: "w", name: "Phaser rifle (type-3)"}, {k: "g", id: "team-science"}]);
   check("obtain: the mockup's example: Opportunity 3, Escalation 3", m.opp === 3 && m.esc === 3, m);
   check("obtain: a security team costs Escalation 1", gc([{k: "g", id: "team-security"}]).esc === 1);

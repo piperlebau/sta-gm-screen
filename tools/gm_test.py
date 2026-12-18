@@ -2292,6 +2292,9 @@ async def board1215(b):
     await pg.click("#dlgOk"); await pg.wait_for_timeout(150)
     r = await pg.evaluate("(c => JSON.stringify([state.momentum, state.threat, list(state.gearAsks).length, list(c.gear.carried).some(e => e.id === 'medkit'), list(c.attacks).some(a => a.name === 'Anesthetic hypospray')]))(charById('pc1'))")
     check("given free: pools unchanged, the ask gone, medkit carried with its hypospray", r == "[0,10,0,true,true]", r)
+    await pg.evaluate("obtainDlg(charById('pc1')); dlg.ob.now = false; dlg.ob.picks = [{k: 'w', name: 'Pulse grenade'}]; obDraw()"); await pg.wait_for_timeout(100)
+    check("no hurry still pays Escalation: a pulse grenade is 2 Threat (pp. 238, 239)", await pg.inner_text("#dlgOk") == "Obtain: 2 Threat", await pg.inner_text("#dlgOk"))
+    await pg.click("#dlgCancel"); await pg.wait_for_timeout(80)
     check("a third item carried: Overburdened 1 again", await pg.evaluate("cur().traits.some(t => /Overburdened/.test(t.name) && t.potency === 1)"))
     await pg.evaluate("cur().traits = cur().traits.filter(t => !/Science team|Overburdened/.test(t.name)); save(); renderScene()")  # leave the scene as the later checks expect
     await pg.click('#focus .cardBtns [data-c="open"]'); await pg.wait_for_timeout(100)

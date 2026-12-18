@@ -2156,7 +2156,7 @@ function gearAskDlg() {
       )}</details>`;
   openDlg(
     "Ask for gear",
-    html`<p class="sub">Your GM decides whether time matters. If it does, each item costs Momentum or Threat.</p>
+    html`<p class="sub">Your GM decides whether time matters. If it does, items cost Momentum or Threat. Weapons and armour that raise the stakes add Threat either way.</p>
       ${grp("Items", it.filter(x => x.kind === "item").map(x => ["g", x.id, x.name, x.era === "23rd" ? "23rd century" : ""]))}
       ${grp("Armour and suits", it.filter(x => x.kind === "worn").map(x => ["g", x.id, x.name, "Protection " + x.prot + (x.era === "23rd" ? ", 23rd century" : "")]))}
       ${grp("Teams", it.filter(x => x.kind === "team").map(x => ["g", x.id, x.name, ""]))}
@@ -2180,7 +2180,7 @@ function gearAskCount() {
     over = Math.max(0, gearLoad({carried: list(c.gear && c.gear.carried).concat(add.map(i => ({large: !!i.large})))}) - 2),
     b = $('#dlgBody [data-pgear="send"]');
   $("#pGearCost").textContent = picks.length
-    ? "If time matters: Opportunity " + cost.opp + ", from Momentum or Threat" + (cost.esc ? "; Escalation " + cost.esc + ", adds Threat" : "") + ". With no hurry, it's free."
+    ? (cost.opp ? "If time matters: Opportunity " + cost.opp + ", from Momentum or Threat. " : "") + (cost.esc ? "Escalation " + cost.esc + ": adds Threat, hurry or not." : cost.opp ? "With no hurry, it's free." : "Free.")
     : "Tick what you want.";
   $("#pGearOver").hidden = !over;
   $("#pGearOver").textContent = over ? "Too much to carry: " + over + " over. You'd be Overburdened unless you put something down." : "";

@@ -15,8 +15,10 @@ Format:
 - Obtained: items carried, armour worn (one at a time; Protection changes by the difference), weapons carried and
   added to their weapons, teams as scene traits, a medkit's hypospray. Overburdened (p. 240) is a scene trait per
   character, its Potency the number over, kept in step when items are added or put down.
-- Ruling (12-18, hers to change): No hurry is free, Escalation included (p. 238 comes before both costs). A weapon
-  obtained either way counts as drawn (c.drawn), so its first attack doesn't charge Escalation again.
+- Her ruling (12-18, from a close reading of pp. 238 and 239): No hurry waives Opportunity only. Escalation is still
+  paid in Threat: the book charges it when the item is obtained, for what it signals, not for the time; and if planning
+  ahead waived it, arming up before a mission would always be free. A weapon obtained either way counts as drawn
+  (c.drawn), so its first attack doesn't charge Escalation again. (First built as fully free; changed the same day.)
 - Phone: My gear (standard, carried, worn), and Ask for gear: ticks in four groups, what it would cost if time
   matters, a carrying warning. It waits in the GM's Incoming (Open it, Decline); the GM's panel opens with the picks
   filled in, and the phone is told what it got, or that the GM said no.
