@@ -193,9 +193,10 @@ Subagents (your judgment):
 3. **After the redesign:** the book read's content, the sheet's F and G decisions, the cloak feature, bridge stations,
    optional rules as switches, the gear list. Also: "next NPC attacks", a mission report, ship status bars, re-rolling
    typed real dice on the GM screen.
-4. **The 194 "text by decision" rows** (CHANGELOG 2026-12-09): decided with her. Next: an independent check of each
-   decision against the book and the code, then the build. The checker brief, the book-read brief and the rows are
-   in docs/check/ (brief-decisions-check.md, brief-book-read.md, decision-rows.json).
+4. **The 194 "text by decision" rows** (CHANGELOG 2026-12-09): decided with her. Checked twice: the 12-10 fresh checks
+   (docs/check/fresh-check-1 to -3.md, results in the Sheet's column G) and the 12-16 council
+   (docs/review/decisions-council-review.md; M1 to M11 done, M12 and M13 open). Next: list the build rows not yet
+   built, grouped into features, and let her pick. The rows are in docs/check/decision-rows.json.
 5. **Rule 1 clean-up is DONE (12-18, 43 texts, CHANGELOG).** Her standard (12-18): the copy check fails at 24
    shared words (`python3 tools/copy_scan.py 24 <file>`). Rule 1 is unchanged: write rule text in your own words.
    Do not reword the 181 fields that share 7 to 11 words (her call).
