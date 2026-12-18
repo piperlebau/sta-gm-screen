@@ -9,6 +9,10 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
 - Say what you checked and what you guessed. Say what is not tested.
 - If context is missing, ask her. Do not guess.
 - Push back when you think she is wrong.
+- No time estimates, unless she asks for an ETA.
+- Don't pause between tasks unless you need her input. Keep her updated as work lands.
+- She likes a mockup before a build. "The council" means the three fresh-agent seats (designer, GM, player).
+- Say "updated" about an artifact, not "published": she reads "published" as shared.
 - If she is short with you, keep working normally. Do not apologise too much.
 - Do not repeat her email addresses. Do not help share the Claude account login.
 - Memory Alpha: she gives permission to read any page that is not an ad.
@@ -52,6 +56,7 @@ python3 tools/gm_test.py <part>      # one part (also phone_test.py, builder_tes
 - Must-pass design list: the quick run checks design strictly for the phone, GM and builder surfaces.
 - Test logs go to /tmp/sta-tests/. Shared test helpers are in tools/testkit.py.
 - In tests, wait with settle() or until(page, js). Use a fixed pause only right after a page load.
+- Tests that use the real page (not the open-all test layout) set `window.STA_OPEN_ALL = false` first.
 - Tests use fixed ports. To run two copies at once, set PORT_OFFSET (for example 100).
 - Prettier 3 (.prettierrc.json) is for new code only. Do not run it on whole files.
 - Refactoring screen code: do `python3 tools/html_snapshot.py /tmp/a.json` before and after. The files must match.
@@ -88,7 +93,7 @@ Publish and deliver after each batch:
     DESIGN.md (the designer, the GM, a player).
 
 ## 6. How to work
-- Commit after each task. Write a plain message. Add an entry to CHANGELOG.md. Do not rewrite history.
+- Commit after each task. Write a plain message. End it with the attribution lines your session gives you. Add an entry to CHANGELOG.md. Do not rewrite history.
 - Put new rules maths in rules.js (or lifepath.js), with a check in rules_test.js. The screens only call it.
 - Do not change a test only to make it pass. If a test is wrong, say so in CHANGELOG.
 - Before you call a task done, run the full suite.
@@ -103,6 +108,8 @@ Rulings and checks:
 - Before asking her a rules question or writing a ruling here, search CHANGELOG ("answer", "her", "owner"), this
   section and the Sheet's F and G columns for an earlier answer. On 12-16 her answer 8 (12-10) was missed, asked again
   and recorded the other way round.
+- No names in buttons or labels: use the role. Names go in titles and sentences. Test each new panel with a long
+  name (DESIGN.md, "Words about characters").
 - No he or she for characters the app doesn't know: their name, "they" or the role (DESIGN.md, "Words about characters").
 - Don't call your own choice "the plain reading". If the book doesn't say, say so, and label the choice a ruling.
 - Before you call something a conflict, a ruling or a fix, read the whole section, its boxes and the pages it points
@@ -161,7 +168,8 @@ Subagents (your judgment):
 1. **Her first session is not played yet** (2026-12-13 was skipped). After it, ask her what it turned up. Fix that first.
 2. **The redesign** (CHANGELOG "Redesign", docs/design-critique.md, docs/gm-actions-ranked.md). New features wait
    until step 4 is done.
-   - Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to J).
+   - Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to Q). Its pages and generators are in
+     design/canvas-a/ (README there). Publish changed pages with mode "patch".
    - Parts kit artifact: slug 6d86f9e8-7e12-43bb-bf5e-a3979d0ddb78 (its project/ is design/kit/). Send changed files,
      then design-system.json last, with lastChange updated.
    - Step 4 done: docked panel, tiles, the roll (GM and phone), the LCARS look, attack and hit, the frame extras,
@@ -183,7 +191,8 @@ Subagents (your judgment):
    optional rules as switches, the gear list. Also: "next NPC attacks", a mission report, ship status bars, re-rolling
    typed real dice on the GM screen.
 4. **The 194 "text by decision" rows** (CHANGELOG 2026-12-09): decided with her. Next: an independent check of each
-   decision against the book and the code, then the build.
+   decision against the book and the code, then the build. The checker brief, the book-read brief and the rows are
+   in docs/check/ (brief-decisions-check.md, brief-book-read.md, decision-rows.json).
 5. **Rule 1 clean-up:** 34 rule sentences in data/species_a.json, species_b.json and talents.json match the books for
    12 to 22 words. Reword them.
 6. **Waiting for her decision:** species name lists (a page button or our own version); automatic talent detection;

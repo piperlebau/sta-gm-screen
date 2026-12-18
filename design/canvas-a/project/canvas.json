@@ -1,0 +1,632 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "A2-roll.dc.html": {
+   "h": 670,
+   "title": "A2 Pop-up: roll",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "A3-hit.dc.html": {
+   "h": 670,
+   "title": "A3 Pop-up: hit",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "B1-choose.dc.html": {
+   "h": 670,
+   "title": "B1 Docked panel: choose",
+   "w": 1280,
+   "x": -449,
+   "y": 1167
+  },
+  "B2-roll.dc.html": {
+   "h": 670,
+   "title": "B2 Docked panel: roll",
+   "w": 1280,
+   "x": 1360,
+   "y": 1090
+  },
+  "B3-result.dc.html": {
+   "h": 670,
+   "title": "B3 Docked panel: result",
+   "w": 1280,
+   "x": 2720,
+   "y": 1090
+  },
+  "Main.dc.html": {
+   "h": 670,
+   "title": "A1 Pop-up: choose",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "C1-rules-columns.dc.html": {
+   "x": 0,
+   "y": 2260,
+   "w": 1280,
+   "h": 670,
+   "title": "C1 Rules: sideways to find, down to read"
+  },
+  "C2-rules-phone.dc.html": {
+   "x": 1360,
+   "y": 2260,
+   "w": 390,
+   "h": 844,
+   "title": "C2 Rules on the phone: swipe one topic at a time"
+  },
+  "D1-roll-choose.dc.html": {
+   "x": 0,
+   "y": 3524,
+   "w": 1280,
+   "h": 670,
+   "title": "D1 Roll: choose (the panel scrolls; summary and Roll stay put)"
+  },
+  "D2-roll-more.dc.html": {
+   "x": 1360,
+   "y": 3524,
+   "w": 1280,
+   "h": 670,
+   "title": "D2 Roll: same panel, scrolled down"
+  },
+  "D3-roll-where.dc.html": {
+   "x": 2720,
+   "y": 3524,
+   "w": 1280,
+   "h": 670,
+   "title": "D3 Roll: where the dice are"
+  },
+  "D4-roll-result.dc.html": {
+   "x": 4080,
+   "y": 3524,
+   "w": 1280,
+   "h": 670,
+   "title": "D4 Roll: result"
+  },
+  "E1-roll-dice.dc.html": {
+   "x": 0,
+   "y": 4794,
+   "w": 1280,
+   "h": 670,
+   "title": "E1 Real dice: a box per die in the foot"
+  },
+  "E2-roll-success.dc.html": {
+   "x": 1360,
+   "y": 4794,
+   "w": 1280,
+   "h": 670,
+   "title": "E2 Success: each die explained, spends, the pool cap"
+  },
+  "E3-roll-cost.dc.html": {
+   "x": 2720,
+   "y": 4794,
+   "w": 1280,
+   "h": 670,
+   "title": "E3 Success at a cost: complications one by one"
+  },
+  "E4-roll-reroll.dc.html": {
+   "x": 4080,
+   "y": 4794,
+   "w": 1280,
+   "h": 670,
+   "title": "E4 Picking dice to re-roll"
+  },
+  "F1-phone-choose.dc.html": {
+   "x": 0,
+   "y": 6064,
+   "w": 390,
+   "h": 844,
+   "title": "F1 Phone: choose"
+  },
+  "F2-phone-dice.dc.html": {
+   "x": 470,
+   "y": 6064,
+   "w": 390,
+   "h": 844,
+   "title": "F2 Phone: real dice"
+  },
+  "F3-phone-success.dc.html": {
+   "x": 940,
+   "y": 6064,
+   "w": 390,
+   "h": 844,
+   "title": "F3 Phone: success and spends"
+  },
+  "F4-phone-failure.dc.html": {
+   "x": 1410,
+   "y": 6064,
+   "w": 390,
+   "h": 844,
+   "title": "F4 Phone: failure"
+  },
+  "G1-attack-npc.dc.html": {
+   "x": 0,
+   "y": 7508,
+   "w": 1280,
+   "h": 670,
+   "title": "G1 An NPC attacks (the GM's most common)"
+  },
+  "G1b-attack-pc.dc.html": {
+   "x": 1360,
+   "y": 7508,
+   "w": 1280,
+   "h": 670,
+   "title": "G1b A player character attacks"
+  },
+  "G2-attack-hit.dc.html": {
+   "x": 2720,
+   "y": 7508,
+   "w": 1280,
+   "h": 670,
+   "title": "G2 Attack: the hit"
+  },
+  "G3-hit-pc.dc.html": {
+   "x": 4080,
+   "y": 7508,
+   "w": 1280,
+   "h": 670,
+   "title": "G3 Hit on a player character (phone connected)"
+  },
+  "G3b-hit-waiting.dc.html": {
+   "x": 5440,
+   "y": 7508,
+   "w": 1280,
+   "h": 670,
+   "title": "G3b Waiting for the player"
+  },
+  "G4-hit-minor.dc.html": {
+   "x": 6800,
+   "y": 7508,
+   "w": 1280,
+   "h": 670,
+   "title": "G4 Hit on a minor NPC"
+  },
+  "H0-theme-now.dc.html": {
+   "x": 0,
+   "y": 8778,
+   "w": 1280,
+   "h": 670,
+   "title": "H0 As now"
+  },
+  "H1-theme-accents.dc.html": {
+   "x": 1360,
+   "y": 8778,
+   "w": 1280,
+   "h": 670,
+   "title": "H1 LCARS accents (same words)"
+  },
+  "H2-theme-strong.dc.html": {
+   "x": 2720,
+   "y": 8778,
+   "w": 1280,
+   "h": 670,
+   "title": "H2 Strong LCARS, Trek words"
+  },
+  "H3-theme-middle.dc.html": {
+   "x": 4080,
+   "y": 8778,
+   "w": 1280,
+   "h": 670,
+   "title": "H3 Middle: LCARS rows, readable text, Trek words where clear"
+  },
+  "H4-theme-more.dc.html": {
+   "x": 5440,
+   "y": 8778,
+   "w": 1280,
+   "h": 670,
+   "title": "H4 Further toward LCARS"
+  },
+  "J1-trek-npc-fires.dc.html": {
+   "x": 0,
+   "y": 10048,
+   "w": 1280,
+   "h": 670,
+   "title": "J1 Trek: an NPC opens fire"
+  },
+  "J2-trek-hit.dc.html": {
+   "x": 1360,
+   "y": 10048,
+   "w": 1280,
+   "h": 670,
+   "title": "J2 Trek: Lieutenant T'Lir is hit"
+  },
+  "J3-trek-padd-hail.dc.html": {
+   "x": 2720,
+   "y": 10048,
+   "w": 390,
+   "h": 844,
+   "title": "J3 Trek: the hail on T'Lir's PADD"
+  },
+  "K1-rules-lcars.dc.html": {
+   "x": 0,
+   "y": 11492,
+   "w": 1280,
+   "h": 670,
+   "title": "K1 Rules in the LCARS look"
+  },
+  "K2-rules-phone-lcars.dc.html": {
+   "x": 1360,
+   "y": 11492,
+   "w": 390,
+   "h": 844,
+   "title": "K2 Rules on the phone, LCARS"
+  },
+  "K3-rules-segment-hover.dc.html": {
+   "x": 2330,
+   "y": 11492,
+   "w": 1280,
+   "h": 670,
+   "title": "K3 Point at a segment: its topic shows"
+  },
+  "K4-rules-segment-jump.dc.html": {
+   "x": 3690,
+   "y": 11492,
+   "w": 1280,
+   "h": 670,
+   "title": "K4 Click: the strip slides to topic 5"
+  },
+  "N1-board-npc-turn.dc.html": {
+   "x": 0,
+   "y": 12936,
+   "w": 1280,
+   "h": 670,
+   "title": "N1 An NPC's turn in focus"
+  },
+  "N2-board-players-choose.dc.html": {
+   "x": 1360,
+   "y": 12936,
+   "w": 1280,
+   "h": 670,
+   "title": "N2 The players' turn: who acts?"
+  },
+  "N3-board-pc-focus.dc.html": {
+   "x": 2720,
+   "y": 12936,
+   "w": 1280,
+   "h": 670,
+   "title": "N3 A player character in focus"
+  },
+  "N4-board-no-track.dc.html": {
+   "x": 4080,
+   "y": 12936,
+   "w": 1280,
+   "h": 670,
+   "title": "N4 No track running: the notes take its room"
+  },
+  "N5-board-notes-open.dc.html": {
+   "x": 5440,
+   "y": 12936,
+   "w": 1280,
+   "h": 670,
+   "title": "N5 The notes in full, in the docked panel"
+  },
+  "O1-name-switch-scene.dc.html": {
+   "x": 0,
+   "y": 14206,
+   "w": 1280,
+   "h": 670,
+   "title": "O1 Switch to the Scene view, T'Lir in focus"
+  },
+  "O2-name-panel-over-rules.dc.html": {
+   "x": 1360,
+   "y": 14206,
+   "w": 1280,
+   "h": 670,
+   "title": "O2 The action panel over the rules"
+  },
+  "O3-name-card-in-column.dc.html": {
+   "x": 2720,
+   "y": 14206,
+   "w": 1280,
+   "h": 670,
+   "title": "O3 The small card in the column, rules in sight"
+  },
+  "P1-card-column-widens.dc.html": {
+   "x": 0,
+   "y": 15476,
+   "w": 1280,
+   "h": 670,
+   "title": "P1 The column widens; the rules squeeze"
+  },
+  "P2-card-over-rules.dc.html": {
+   "x": 1360,
+   "y": 15476,
+   "w": 1280,
+   "h": 670,
+   "title": "P2 The card sticks out over the rules"
+  },
+  "P3-card-sheet-open.dc.html": {
+   "x": 2720,
+   "y": 15476,
+   "w": 1280,
+   "h": 670,
+   "title": "P3 Sheet: the card grows down, over the list"
+  },
+  "P4-focus-sheet-open.dc.html": {
+   "x": 4080,
+   "y": 15476,
+   "w": 1280,
+   "h": 670,
+   "title": "P4 Sheet in the Scene view, under the character in focus"
+  },
+  "Q1-social-request.dc.html": {
+   "x": 0,
+   "y": 16746,
+   "w": 1280,
+   "h": 670,
+   "title": "Q1 A request: who's asked, what for, the tools"
+  },
+  "Q2-social-rolls.dc.html": {
+   "x": 1360,
+   "y": 16746,
+   "w": 1280,
+   "h": 670,
+   "title": "Q2 The one asked resists: pick, then roll"
+  },
+  "Q3-social-outcome.dc.html": {
+   "x": 2720,
+   "y": 16746,
+   "w": 1280,
+   "h": 670,
+   "title": "Q3 The outcome: picked, then applied"
+  },
+  "Q4-social-phone.dc.html": {
+   "x": 4080,
+   "y": 16746,
+   "w": 390,
+   "h": 844,
+   "title": "Q4 A player asked: comply or refuse, on the phone"
+  },
+  "Q5-social-lie.dc.html": {
+   "x": 0,
+   "y": 17916,
+   "w": 1280,
+   "h": 670,
+   "title": "Q5 Tell a lie: straight or secret"
+  },
+  "Q6-social-intimidate.dc.html": {
+   "x": 1360,
+   "y": 17916,
+   "w": 1280,
+   "h": 670,
+   "title": "Q6 Intimidate: both rolls, a trait either way"
+  },
+  "Q7-social-secret-phone.dc.html": {
+   "x": 2720,
+   "y": 17916,
+   "w": 390,
+   "h": 844,
+   "title": "Q7 The phone in a social scene: Is someone lying?"
+  },
+  "Q8-social-asker-phone.dc.html": {
+   "x": 3200,
+   "y": 17916,
+   "w": 390,
+   "h": 844,
+   "title": "Q8 Asking from the phone, with real dice"
+  },
+  "Q9-social-waiting.dc.html": {
+   "x": 3680,
+   "y": 17916,
+   "w": 1280,
+   "h": 670,
+   "title": "Q9 Waiting for the asker's phone"
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-10T21:44:21Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "notes": {
+  "rowA": {
+   "kind": "title1",
+   "maxW": 4000,
+   "text": "A: a chain of pop-ups. Each step covers the board.",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "rowB": {
+   "kind": "title1",
+   "maxW": 4000,
+   "text": "B: one docked panel. Momentum, Threat and In this scene stay in view.",
+   "w": 240,
+   "x": 0,
+   "y": 790
+  },
+  "rowC": {
+   "kind": "title1",
+   "maxW": 4000,
+   "text": "C: the Rules view's column strip, with signs that there is more to the side.",
+   "x": 0,
+   "y": 1960
+  },
+  "cueC": {
+   "x": 1830,
+   "y": 2260,
+   "w": 420,
+   "size": "m",
+   "fill": "purple",
+   "text": "Two signs there's more to the side:\n1. The next column peeks in at the edge.\n2. The bar under the columns says where you are: Topics 1 and 2 of 11.\nThe column headers do the finding. The row of topic buttons was cut as clutter (owner, 12-11)."
+  },
+  "rowD": {
+   "kind": "title1",
+   "maxW": 5400,
+   "text": "D: a task roll in the docked panel, built from the parts kit. Help off.",
+   "x": 0,
+   "y": 3224
+  },
+  "rowE": {
+   "kind": "title1",
+   "maxW": 5400,
+   "text": "E: the roll as built (12-11), after the designer's review: answer first, every die explained.",
+   "x": 0,
+   "y": 4494
+  },
+  "rowF": {
+   "kind": "title1",
+   "maxW": 4000,
+   "text": "F: the same roll on the phone (built 12-11).",
+   "x": 0,
+   "y": 5764
+  },
+  "rowG": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "G: attack and hit in the docked panel, before the theme work.",
+   "x": 0,
+   "y": 7208
+  },
+  "rowH": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "H: how far toward LCARS. Chosen: between H2 and H3, then a little further toward LCARS (H4).",
+   "x": 0,
+   "y": 8478
+  },
+  "rowJ": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "J: Trek words, the hit and the phone's PADD. Built 12-11 (J1 fixed: a Deadly-only weapon shows no stun setting).",
+   "x": 0,
+   "y": 9748
+  },
+  "rowK": {
+   "kind": "title1",
+   "maxW": 4000,
+   "text": "K: the Rules view's column strip in the LCARS look (redo of C1 and C2, 12-15).",
+   "x": 0,
+   "y": 11192
+  },
+  "cueK": {
+   "x": 1830,
+   "y": 11492,
+   "w": 420,
+   "size": "m",
+   "fill": "purple",
+   "text": "What changed from C1 and C2:\n1. Section tabs are LCARS pills; the pick is the bright lilac.\n2. Column headings wear the section's part colour (Starships = the ship blue, as in the ship's action panel).\n3. The position bar is a segment bar, one segment per topic, with the words beside it.\n4. Phone: the tabs scroll, with a cut tab at each edge; the PADD header on top."
+  },
+  "cueK3": {
+   "x": 2330,
+   "y": 12230,
+   "w": 600,
+   "size": "m",
+   "fill": "purple",
+   "text": "GM page only. The bar looks 12px tall but its tap area is 44px. A mouse pointer on a segment shows its topic's name (K3); a click or tap slides the strip there (K4). On the phone the segments are about 22px wide, too small to tap, so there it only shows where you are."
+  },
+  "rowN": {
+   "kind": "title1",
+   "maxW": 4200,
+   "text": "N: the board. The character you're acting for, in focus; your turn order or a tap on any name puts them there.",
+   "x": 0,
+   "y": 12636
+  },
+  "rowO": {
+   "kind": "title1",
+   "maxW": 4200,
+   "text": "O: tapping a name while reading the rules, three ways (12-15).",
+   "x": 0,
+   "y": 13906
+  },
+  "rowP": {
+   "kind": "title1",
+   "maxW": 4200,
+   "text": "P: O3's card wide enough for every button in one row, two ways (12-15).",
+   "x": 0,
+   "y": 15176
+  },
+  "rowQ": {
+   "kind": "title1",
+   "maxW": 5400,
+   "text": "Q: a social request (council M7, Core pp. 279 to 282). One panel in the social colour; it replaces the Resist dialog.",
+   "x": 0,
+   "y": 16446
+  },
+  "cueQ": {
+   "x": 4560,
+   "y": 16746,
+   "w": 420,
+   "size": "m",
+   "fill": "purple",
+   "text": "How it runs (second pass, after the designer, GM and player review):\n1. The asker rolls first. A lie believed and evidence accepted add 1 each to the Difficulty and to the cost of refusing. Intimidation and offers are traits: you set harder, easier or none; they add nothing to the cost.\n2. The one asked rolls second, whatever fits; a tie resists.\n3. Lost: comply, or refuse: a player character takes the Stress (overflowing: full track, a complication, Fatigued; Fatigued can only comply). NPCs have no Stress: a Notable spends that much Threat once a scene, a Major as often as Threat allows, a Minor can't refuse."
+  },
+  "cueQ2": {
+   "x": 5060,
+   "y": 17916,
+   "w": 460,
+   "size": "m",
+   "fill": "purple",
+   "text": "The tools:\nLie: its own roll; the target needs more successes to see through it. Believed: a trait; the liar's complication range +1. Found out: the trait goes, the liar takes a complication. Against a player: straight, or secret. Secret lies: the phone always offers 'Is someone lying?' (your pick); no card ever carries a lie.\nEvidence: +1 per piece accepted.\nIntimidate: both roll; success puts a fear trait on the target; failure makes later threats harder that scene; either way a hostility trait.\nOffer: no roll; a trait and a complication (its cost); a change, so a refused request can be asked again."
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "A2-roll.dc.html",
+  "A3-hit.dc.html",
+  "B1-choose.dc.html",
+  "B2-roll.dc.html",
+  "B3-result.dc.html",
+  "C1-rules-columns.dc.html",
+  "C2-rules-phone.dc.html",
+  "D1-roll-choose.dc.html",
+  "D2-roll-more.dc.html",
+  "D3-roll-where.dc.html",
+  "D4-roll-result.dc.html",
+  "E1-roll-dice.dc.html",
+  "E2-roll-success.dc.html",
+  "E3-roll-cost.dc.html",
+  "E4-roll-reroll.dc.html",
+  "F1-phone-choose.dc.html",
+  "F2-phone-dice.dc.html",
+  "F3-phone-success.dc.html",
+  "F4-phone-failure.dc.html",
+  "G1-attack-npc.dc.html",
+  "G1b-attack-pc.dc.html",
+  "G2-attack-hit.dc.html",
+  "G3-hit-pc.dc.html",
+  "G3b-hit-waiting.dc.html",
+  "G4-hit-minor.dc.html",
+  "H0-theme-now.dc.html",
+  "H1-theme-accents.dc.html",
+  "H2-theme-strong.dc.html",
+  "H3-theme-middle.dc.html",
+  "H4-theme-more.dc.html",
+  "J1-trek-npc-fires.dc.html",
+  "J2-trek-hit.dc.html",
+  "J3-trek-padd-hail.dc.html",
+  "K1-rules-lcars.dc.html",
+  "K2-rules-phone-lcars.dc.html",
+  "K3-rules-segment-hover.dc.html",
+  "K4-rules-segment-jump.dc.html",
+  "N1-board-npc-turn.dc.html",
+  "N2-board-players-choose.dc.html",
+  "N3-board-pc-focus.dc.html",
+  "N4-board-no-track.dc.html",
+  "N5-board-notes-open.dc.html",
+  "O1-name-switch-scene.dc.html",
+  "O2-name-panel-over-rules.dc.html",
+  "O3-name-card-in-column.dc.html",
+  "P1-card-column-widens.dc.html",
+  "P2-card-over-rules.dc.html",
+  "P3-card-sheet-open.dc.html",
+  "P4-focus-sheet-open.dc.html",
+  "Q1-social-request.dc.html",
+  "Q2-social-rolls.dc.html",
+  "Q3-social-outcome.dc.html",
+  "Q4-social-phone.dc.html",
+  "Q5-social-lie.dc.html",
+  "Q6-social-intimidate.dc.html",
+  "Q7-social-secret-phone.dc.html",
+  "Q8-social-asker-phone.dc.html",
+  "Q9-social-waiting.dc.html"
+ ],
+ "pages": [],
+ "title": "STA GM screen: LCARS pop-ups (option a)"
+}

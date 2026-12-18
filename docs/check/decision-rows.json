@@ -1,0 +1,1166 @@
+{
+"5": {
+"rule": "Values sample list",
+"page": "96",
+"group": "Characters",
+"coverage_line": 94
+},
+"6": {
+"rule": "Attribute suggested uses",
+"page": "88-89",
+"group": "Characters",
+"coverage_line": 97
+},
+"7": {
+"rule": "Sample focuses table",
+"page": "94-95",
+"group": "Characters",
+"coverage_line": 104
+},
+"8": {
+"rule": "Aenar Telepathic",
+"page": "101",
+"group": "Characters",
+"coverage_line": 118
+},
+"9": {
+"rule": "Betazoid Telepathic",
+"page": "103",
+"group": "Characters",
+"coverage_line": 120
+},
+"10": {
+"rule": "Starting equipment",
+"page": "141",
+"group": "Characters",
+"coverage_line": 216
+},
+"11": {
+"rule": "20 roles list",
+"page": "135-139",
+"group": "Characters",
+"coverage_line": 227
+},
+"12": {
+"rule": "Personal Effects: uncommon item",
+"page": "150",
+"group": "Characters",
+"coverage_line": 343
+},
+"13": {
+"rule": "Reputation table meaning",
+"page": "170",
+"group": "Characters",
+"coverage_line": 569
+},
+"14": {
+"rule": "System uses matrix",
+"page": "180-181",
+"group": "Starships",
+"coverage_line": 646
+},
+"15": {
+"rule": "System/department interaction matrices",
+"page": "183-184",
+"group": "Starships",
+"coverage_line": 648
+},
+"16": {
+"rule": "Cargo bay conversion",
+"page": "188",
+"group": "Starships",
+"coverage_line": 678
+},
+"17": {
+"rule": "Programming a simulation",
+"page": "189",
+"group": "Starships",
+"coverage_line": 680
+},
+"18": {
+"rule": "Transporter failures story driven",
+"page": "191",
+"group": "Starships",
+"coverage_line": 686
+},
+"19": {
+"rule": "Legendary: Prestigious Posting",
+"page": "216",
+"group": "Starships",
+"coverage_line": 747
+},
+"20": {
+"rule": "Annular Confinement Jacketing",
+"page": "219",
+"group": "Starships",
+"coverage_line": 775
+},
+"21": {
+"rule": "Automatic Return",
+"page": "219",
+"group": "Starships",
+"coverage_line": 777
+},
+"22": {
+"rule": "Captain's Yacht",
+"page": "220",
+"group": "Starships",
+"coverage_line": 779
+},
+"23": {
+"rule": "Command Ship",
+"page": "220",
+"group": "Starships",
+"coverage_line": 781
+},
+"24": {
+"rule": "Deluxe Galley",
+"page": "220",
+"group": "Starships",
+"coverage_line": 784
+},
+"25": {
+"rule": "Diplomatic Suites",
+"page": "221",
+"group": "Starships",
+"coverage_line": 785
+},
+"26": {
+"rule": "Dual Environment",
+"page": "221",
+"group": "Starships",
+"coverage_line": 786
+},
+"27": {
+"rule": "Electronic Warfare Systems",
+"page": "221",
+"group": "Starships",
+"coverage_line": 787
+},
+"28": {
+"rule": "Improved Reaction Control System",
+"page": "223",
+"group": "Starships",
+"coverage_line": 804
+},
+"29": {
+"rule": "Transport Inhibitors",
+"page": "225",
+"group": "Starships",
+"coverage_line": 816
+},
+"30": {
+"rule": "Hidden X quality",
+"page": "227",
+"group": "Starships",
+"coverage_line": 832
+},
+"31": {
+"rule": "Power only via Reroute Power",
+"page": "232",
+"group": "Starships",
+"coverage_line": 857
+},
+"32": {
+"rule": "Pilot and Operations positions",
+"page": "232",
+"group": "Starships",
+"coverage_line": 858
+},
+"33": {
+"rule": "Small craft landing without gear",
+"page": "233",
+"group": "Starships",
+"coverage_line": 860
+},
+"34": {
+"rule": "Shuttlecraft options",
+"page": "233",
+"group": "Starships",
+"coverage_line": 862
+},
+"35": {
+"rule": "Runabout modules",
+"page": "234",
+"group": "Starships",
+"coverage_line": 863
+},
+"36": {
+"rule": "Standard issue gear always carried",
+"page": "238",
+"group": "Gear",
+"coverage_line": 902
+},
+"37": {
+"rule": "Teams differ from supporting characters",
+"page": "240",
+"group": "Gear",
+"coverage_line": 912
+},
+"38": {
+"rule": "Hidden X concealment and search",
+"page": "242",
+"group": "Gear",
+"coverage_line": 926
+},
+"39": {
+"rule": "Anesthetic hypospray with medkit",
+"page": "242",
+"group": "Gear",
+"coverage_line": 937
+},
+"40": {
+"rule": "Armour table",
+"page": "244",
+"group": "Gear",
+"coverage_line": 951
+},
+"41": {
+"rule": "Armour standard for Klingons/Cardassians",
+"page": "239",
+"group": "Gear",
+"coverage_line": 954
+},
+"42": {
+"rule": "Tricorders standard issue",
+"page": "245",
+"group": "Gear",
+"coverage_line": 959
+},
+"43": {
+"rule": "Multi-tool/toolkit standard for engineers",
+"page": "246",
+"group": "Gear",
+"coverage_line": 961
+},
+"44": {
+"rule": "Opportunity 1 devices",
+"page": "246-247",
+"group": "Gear",
+"coverage_line": 962
+},
+"45": {
+"rule": "Medkit contents",
+"page": "246",
+"group": "Gear",
+"coverage_line": 964
+},
+"46": {
+"rule": "Anti-grav sled",
+"page": "246",
+"group": "Gear",
+"coverage_line": 966
+},
+"47": {
+"rule": "Communicator standard issue",
+"page": "246",
+"group": "Gear",
+"coverage_line": 967
+},
+"48": {
+"rule": "PADD",
+"page": "247",
+"group": "Gear",
+"coverage_line": 970
+},
+"49": {
+"rule": "Universal translator",
+"page": "247",
+"group": "Gear",
+"coverage_line": 971
+},
+"50": {
+"rule": "Treknobabble as traits",
+"page": "252",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 982
+},
+"51": {
+"rule": "Only roll when in doubt",
+"page": "253",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 989
+},
+"52": {
+"rule": "Example Difficulties",
+"page": "254",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 994
+},
+"53": {
+"rule": "Round up",
+"page": "254",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 996
+},
+"54": {
+"rule": "Observation tasks",
+"page": "255",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 998
+},
+"55": {
+"rule": "Missing tools harder",
+"page": "256",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 1009
+},
+"56": {
+"rule": "Opposed: external factors on Difficulty",
+"page": "256-258",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 1012
+},
+"57": {
+"rule": "7-step task procedure",
+"page": "257",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 1019
+},
+"58": {
+"rule": "Spend Momentum one at a time",
+"page": "259",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 1025
+},
+"59": {
+"rule": "Immediate spends include item costs",
+"page": "239, 260",
+"group": "Gear",
+"coverage_line": 1038
+},
+"60": {
+"rule": "Threatening circumstances add Threat",
+"page": "265",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 1068
+},
+"61": {
+"rule": "Threat spends table",
+"page": "265",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 1069
+},
+"62": {
+"rule": "Key task failure effects",
+"page": "269",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 1092
+},
+"63": {
+"rule": "Long-term project tracks",
+"page": "273",
+"group": "Tasks, Momentum, Threat",
+"coverage_line": 1107
+},
+"64": {
+"rule": "Other Stress sources",
+"page": "277",
+"group": "Stress, social conflict",
+"coverage_line": 1151
+},
+"65": {
+"rule": "Social conflict is a request",
+"page": "279",
+"group": "Stress, social conflict",
+"coverage_line": 1166
+},
+"66": {
+"rule": "Resisted request not repeated",
+"page": "279",
+"group": "Stress, social conflict",
+"coverage_line": 1167
+},
+"67": {
+"rule": "Break goals into small requests",
+"page": "279",
+"group": "Stress, social conflict",
+"coverage_line": 1168
+},
+"68": {
+"rule": "Resisting is an opposed task",
+"page": "280",
+"group": "Stress, social conflict",
+"coverage_line": 1169
+},
+"69": {
+"rule": "Scale negotiation with challenges",
+"page": "280",
+"group": "Stress, social conflict",
+"coverage_line": 1173
+},
+"70": {
+"rule": "Deception opposed task",
+"page": "280",
+"group": "Stress, social conflict",
+"coverage_line": 1178
+},
+"71": {
+"rule": "Complications while lying expose flaws",
+"page": "281",
+"group": "Stress, social conflict",
+"coverage_line": 1181
+},
+"72": {
+"rule": "Evidence traits ease Persuasion",
+"page": "281",
+"group": "Stress, social conflict",
+"coverage_line": 1182
+},
+"73": {
+"rule": "Deceiving player characters",
+"page": "282",
+"group": "Stress, social conflict",
+"coverage_line": 1184
+},
+"74": {
+"rule": "Intimidation",
+"page": "282",
+"group": "Stress, social conflict",
+"coverage_line": 1186
+},
+"75": {
+"rule": "Negotiation offer trait",
+"page": "283",
+"group": "Stress, social conflict",
+"coverage_line": 1188
+},
+"76": {
+"rule": "Negotiation drawbacks",
+"page": "283",
+"group": "Stress, social conflict",
+"coverage_line": 1189
+},
+"77": {
+"rule": "Social conflict in combat",
+"page": "283",
+"group": "Stress, social conflict",
+"coverage_line": 1190
+},
+"78": {
+"rule": "Battlefield zones",
+"page": "284",
+"group": "Personal combat",
+"coverage_line": 1196
+},
+"79": {
+"rule": "Zones carry terrain effects",
+"page": "285",
+"group": "Personal combat",
+"coverage_line": 1198
+},
+"80": {
+"rule": "Difficult terrain",
+"page": "286",
+"group": "Personal combat",
+"coverage_line": 1202
+},
+"81": {
+"rule": "Communication by distance",
+"page": "286",
+"group": "Personal combat",
+"coverage_line": 1203
+},
+"82": {
+"rule": "Other senses by distance",
+"page": "286",
+"group": "Personal combat",
+"coverage_line": 1205
+},
+"83": {
+"rule": "Sprint task generates Momentum",
+"page": "287, 289",
+"group": "Personal combat",
+"coverage_line": 1213
+},
+"84": {
+"rule": "Traits reduce terrain cost",
+"page": "287",
+"group": "Personal combat",
+"coverage_line": 1214
+},
+"85": {
+"rule": "Falling",
+"page": "287",
+"group": "Personal combat",
+"coverage_line": 1215
+},
+"86": {
+"rule": "Interactive objects",
+"page": "288",
+"group": "Personal combat",
+"coverage_line": 1217
+},
+"87": {
+"rule": "Draw Item",
+"page": "288",
+"group": "Personal combat",
+"coverage_line": 1225
+},
+"88": {
+"rule": "Interact",
+"page": "288",
+"group": "Personal combat",
+"coverage_line": 1226
+},
+"89": {
+"rule": "Stand / Drop Prone",
+"page": "288",
+"group": "Personal combat",
+"coverage_line": 1229
+},
+"90": {
+"rule": "Ready",
+"page": "289",
+"group": "Personal combat",
+"coverage_line": 1244
+},
+"91": {
+"rule": "Injury complications",
+"page": "292",
+"group": "Personal combat",
+"coverage_line": 1271
+},
+"92": {
+"rule": "Several Injuries: extended task track",
+"page": "293",
+"group": "Personal combat",
+"coverage_line": 1274
+},
+"93": {
+"rule": "Immediate spends payable with Threat",
+"page": "293",
+"group": "Personal combat",
+"coverage_line": 1287
+},
+"94": {
+"rule": "Alter Trait: 2 Momentum",
+"page": "293",
+"group": "Personal combat",
+"coverage_line": 1289
+},
+"95": {
+"rule": "Obtain Information: 1 Momentum",
+"page": "293",
+"group": "Personal combat",
+"coverage_line": 1292
+},
+"96": {
+"rule": "Starship zones",
+"page": "294",
+"group": "Ship combat",
+"coverage_line": 1301
+},
+"97": {
+"rule": "Starship zone terrain effects",
+"page": "295",
+"group": "Ship combat",
+"coverage_line": 1302
+},
+"98": {
+"rule": "Starship distances",
+"page": "295",
+"group": "Ship combat",
+"coverage_line": 1304
+},
+"99": {
+"rule": "Starship communication instant",
+"page": "295",
+"group": "Ship combat",
+"coverage_line": 1306
+},
+"100": {
+"rule": "Pursuit",
+"page": "295",
+"group": "Ship combat",
+"coverage_line": 1314
+},
+"101": {
+"rule": "Warp task may Succeed at Cost",
+"page": "296",
+"group": "Ship combat",
+"coverage_line": 1315
+},
+"102": {
+"rule": "Helm controls movement",
+"page": "296",
+"group": "Ship combat",
+"coverage_line": 1330
+},
+"103": {
+"rule": "Talking is free",
+"page": "298",
+"group": "Ship combat",
+"coverage_line": 1341
+},
+"104": {
+"rule": "Scale 7+ adversaries take turns",
+"page": "298",
+"group": "Ship combat",
+"coverage_line": 1342
+},
+"105": {
+"rule": "Bridge positions",
+"page": "299",
+"group": "Ship combat",
+"coverage_line": 1343
+},
+"106": {
+"rule": "Merged stations, second seat",
+"page": "299-305",
+"group": "Ship combat",
+"coverage_line": 1344
+},
+"107": {
+"rule": "Change Position",
+"page": "300",
+"group": "Ship combat",
+"coverage_line": 1350
+},
+"108": {
+"rule": "Interact",
+"page": "300",
+"group": "Ship combat",
+"coverage_line": 1351
+},
+"109": {
+"rule": "Prepare",
+"page": "300",
+"group": "Ship combat",
+"coverage_line": 1352
+},
+"110": {
+"rule": "Restore",
+"page": "300",
+"group": "Ship combat",
+"coverage_line": 1353
+},
+"111": {
+"rule": "Ready",
+"page": "300",
+"group": "Ship combat",
+"coverage_line": 1359
+},
+"112": {
+"rule": "Second command seat",
+"page": "301",
+"group": "Ship combat",
+"coverage_line": 1364
+},
+"113": {
+"rule": "Create Trait from command",
+"page": "301",
+"group": "Ship combat",
+"coverage_line": 1366
+},
+"114": {
+"rule": "Free comms actions",
+"page": "301",
+"group": "Ship combat",
+"coverage_line": 1369
+},
+"115": {
+"rule": "Interference and jamming traits",
+"page": "301",
+"group": "Ship combat",
+"coverage_line": 1370
+},
+"116": {
+"rule": "Create Trait from helm",
+"page": "302",
+"group": "Ship combat",
+"coverage_line": 1380
+},
+"117": {
+"rule": "Navigator assists helm",
+"page": "303",
+"group": "Ship combat",
+"coverage_line": 1389
+},
+"118": {
+"rule": "Operations Create Trait",
+"page": "303",
+"group": "Ship combat",
+"coverage_line": 1390
+},
+"119": {
+"rule": "Second sensor seat",
+"page": "304",
+"group": "Ship combat",
+"coverage_line": 1400
+},
+"120": {
+"rule": "Create Trait from sensors",
+"page": "304",
+"group": "Ship combat",
+"coverage_line": 1404
+},
+"121": {
+"rule": "Second tactical seat",
+"page": "305",
+"group": "Ship combat",
+"coverage_line": 1412
+},
+"122": {
+"rule": "Create Trait from tactical",
+"page": "305",
+"group": "Ship combat",
+"coverage_line": 1416
+},
+"123": {
+"rule": "Other Momentum uses available",
+"page": "307",
+"group": "Ship combat",
+"coverage_line": 1436
+},
+"124": {
+"rule": "Cover and concealment in space",
+"page": "308",
+"group": "Ship combat",
+"coverage_line": 1441
+},
+"125": {
+"rule": "Scene flow",
+"page": "316",
+"group": "GM: scenes, challenges",
+"coverage_line": 1516
+},
+"126": {
+"rule": "Five scene questions",
+"page": "317",
+"group": "GM: scenes, challenges",
+"coverage_line": 1517
+},
+"127": {
+"rule": "Threat not paid for scene setup",
+"page": "317",
+"group": "GM: scenes, challenges",
+"coverage_line": 1519
+},
+"128": {
+"rule": "Scene framing",
+"page": "318",
+"group": "GM: scenes, challenges",
+"coverage_line": 1525
+},
+"129": {
+"rule": "Reversal can end a scene",
+"page": "318",
+"group": "GM: scenes, challenges",
+"coverage_line": 1527
+},
+"130": {
+"rule": "Basic tasks Difficulty 1 or 2",
+"page": "319",
+"group": "GM: scenes, challenges",
+"coverage_line": 1543
+},
+"131": {
+"rule": "Avoid Difficulty 4-5 opening scene",
+"page": "320",
+"group": "GM: scenes, challenges",
+"coverage_line": 1545
+},
+"132": {
+"rule": "Environmental traits help and hinder",
+"page": "320",
+"group": "GM: scenes, challenges",
+"coverage_line": 1546
+},
+"133": {
+"rule": "Risks, costs, consequences",
+"page": "320",
+"group": "GM: scenes, challenges",
+"coverage_line": 1548
+},
+"134": {
+"rule": "Trait effects easier/harder/impossible",
+"page": "321",
+"group": "GM: scenes, challenges",
+"coverage_line": 1555
+},
+"135": {
+"rule": "Other trait effects",
+"page": "321",
+"group": "GM: scenes, challenges",
+"coverage_line": 1556
+},
+"136": {
+"rule": "Adjudicate with \"Because of X...\" sentence",
+"page": "321",
+"group": "GM: scenes, challenges",
+"coverage_line": 1557
+},
+"137": {
+"rule": "GM reviews PC values before adventure",
+"page": "322",
+"group": "GM: scenes, challenges",
+"coverage_line": 1566
+},
+"138": {
+"rule": "Threat is how GM influences scenes",
+"page": "324",
+"group": "GM: scenes, challenges",
+"coverage_line": 1575
+},
+"139": {
+"rule": "Foreshadow Threat uses",
+"page": "324",
+"group": "GM: scenes, challenges",
+"coverage_line": 1576
+},
+"140": {
+"rule": "Dithering adds 2 Threat",
+"page": "325",
+"group": "GM: scenes, challenges",
+"coverage_line": 1587
+},
+"141": {
+"rule": "Environmental actions add Threat",
+"page": "325",
+"group": "GM: scenes, challenges",
+"coverage_line": 1590
+},
+"142": {
+"rule": "Buy off NPC complication for 2 Threat",
+"page": "326",
+"group": "GM: scenes, challenges",
+"coverage_line": 1597
+},
+"143": {
+"rule": "When to use extended task",
+"page": "329",
+"group": "GM: scenes, challenges",
+"coverage_line": 1619
+},
+"144": {
+"rule": "Failed social task blocks retry",
+"page": "330",
+"group": "GM: scenes, challenges",
+"coverage_line": 1622
+},
+"145": {
+"rule": "Worsening conditions for consequence",
+"page": "331",
+"group": "GM: scenes, challenges",
+"coverage_line": 1629
+},
+"146": {
+"rule": "Use consequences sparingly",
+"page": "331-332",
+"group": "GM: scenes, challenges",
+"coverage_line": 1632
+},
+"147": {
+"rule": "Non-key challenge tasks",
+"page": "332",
+"group": "GM: scenes, challenges",
+"coverage_line": 1641
+},
+"148": {
+"rule": "Key tasks can be extended",
+"page": "332",
+"group": "GM: scenes, challenges",
+"coverage_line": 1642
+},
+"149": {
+"rule": "NPCs have no Determination",
+"page": "346",
+"group": "NPC and creature rules",
+"coverage_line": 1687
+},
+"150": {
+"rule": "Changing allegiance",
+"page": "347",
+"group": "NPC and creature rules",
+"coverage_line": 1702
+},
+"151": {
+"rule": "Amphibious",
+"page": "350",
+"group": "NPC and creature rules",
+"coverage_line": 1735
+},
+"152": {
+"rule": "Aquatic / Liquid Environment",
+"page": "350",
+"group": "NPC and creature rules",
+"coverage_line": 1736
+},
+"153": {
+"rule": "Coordination",
+"page": "350",
+"group": "NPC and creature rules",
+"coverage_line": 1738
+},
+"154": {
+"rule": "Flight",
+"page": "351",
+"group": "NPC and creature rules",
+"coverage_line": 1742
+},
+"155": {
+"rule": "Formless",
+"page": "351",
+"group": "NPC and creature rules",
+"coverage_line": 1743
+},
+"156": {
+"rule": "Machine",
+"page": "352",
+"group": "NPC and creature rules",
+"coverage_line": 1750
+},
+"157": {
+"rule": "Mimicry",
+"page": "352",
+"group": "NPC and creature rules",
+"coverage_line": 1752
+},
+"158": {
+"rule": "Multidimensional",
+"page": "352",
+"group": "NPC and creature rules",
+"coverage_line": 1754
+},
+"159": {
+"rule": "Night Vision",
+"page": "352",
+"group": "NPC and creature rules",
+"coverage_line": 1756
+},
+"160": {
+"rule": "Sense Spectrum",
+"page": "352",
+"group": "NPC and creature rules",
+"coverage_line": 1759
+},
+"161": {
+"rule": "Sturdy",
+"page": "352",
+"group": "NPC and creature rules",
+"coverage_line": 1760
+},
+"162": {
+"rule": "Threat Gesture",
+"page": "352",
+"group": "NPC and creature rules",
+"coverage_line": 1761
+},
+"163": {
+"rule": "Tool User",
+"page": "352",
+"group": "NPC and creature rules",
+"coverage_line": 1762
+},
+"164": {
+"rule": "Toxic, Poisonous, Venomous",
+"page": "352",
+"group": "NPC and creature rules",
+"coverage_line": 1763
+},
+"165": {
+"rule": "Creature qualities use p. 241 list",
+"page": "352",
+"group": "NPC and creature rules",
+"coverage_line": 1764
+},
+"166": {
+"rule": "Starfleet Officer stat block",
+"page": "353",
+"group": "Stat blocks",
+"coverage_line": 1770
+},
+"167": {
+"rule": "Section 31 Operative stat block",
+"page": "353",
+"group": "Stat blocks",
+"coverage_line": 1771
+},
+"168": {
+"rule": "Captain T'Mek stat block",
+"page": "354",
+"group": "Stat blocks",
+"coverage_line": 1772
+},
+"169": {
+"rule": "Klingon Warrior stat block",
+"page": "355",
+"group": "Stat blocks",
+"coverage_line": 1774
+},
+"170": {
+"rule": "Klingon Veteran stat block",
+"page": "355",
+"group": "Stat blocks",
+"coverage_line": 1775
+},
+"171": {
+"rule": "Moq'var stat block",
+"page": "356",
+"group": "Stat blocks",
+"coverage_line": 1776
+},
+"172": {
+"rule": "Romulan Uhlan stat block",
+"page": "356",
+"group": "Stat blocks",
+"coverage_line": 1777
+},
+"173": {
+"rule": "Romulan Centurion stat block",
+"page": "357",
+"group": "Stat blocks",
+"coverage_line": 1778
+},
+"174": {
+"rule": "Major Verohk stat block",
+"page": "357",
+"group": "Stat blocks",
+"coverage_line": 1779
+},
+"175": {
+"rule": "Cardassian Soldier stat block",
+"page": "358",
+"group": "Stat blocks",
+"coverage_line": 1780
+},
+"176": {
+"rule": "Cardassian Glinn stat block",
+"page": "358",
+"group": "Stat blocks",
+"coverage_line": 1781
+},
+"177": {
+"rule": "Gul Tremak stat block",
+"page": "359",
+"group": "Stat blocks",
+"coverage_line": 1782
+},
+"178": {
+"rule": "Ferengi Menial stat block",
+"page": "359",
+"group": "Stat blocks",
+"coverage_line": 1783
+},
+"179": {
+"rule": "Ferengi Salesman stat block",
+"page": "360",
+"group": "Stat blocks",
+"coverage_line": 1784
+},
+"180": {
+"rule": "Jem'Hadar Warrior stat block",
+"page": "361",
+"group": "Stat blocks",
+"coverage_line": 1786
+},
+"181": {
+"rule": "Taris, Vorta Overseer stat block",
+"page": "362",
+"group": "Stat blocks",
+"coverage_line": 1788
+},
+"182": {
+"rule": "Constitution-class",
+"page": "363",
+"group": "Stat blocks",
+"coverage_line": 1794
+},
+"183": {
+"rule": "Galaxy-class",
+"page": "363",
+"group": "Stat blocks",
+"coverage_line": 1795
+},
+"184": {
+"rule": "D7 Battlecruiser",
+"page": "364",
+"group": "Stat blocks",
+"coverage_line": 1796
+},
+"185": {
+"rule": "B'rel-class Bird of Prey",
+"page": "364",
+"group": "Stat blocks",
+"coverage_line": 1797
+},
+"186": {
+"rule": "T'Liss-class Bird of Prey",
+"page": "365",
+"group": "Stat blocks",
+"coverage_line": 1798
+},
+"187": {
+"rule": "D'Deridex-class Warbird",
+"page": "365",
+"group": "Stat blocks",
+"coverage_line": 1799
+},
+"188": {
+"rule": "Galor-class Cruiser",
+"page": "366",
+"group": "Stat blocks",
+"coverage_line": 1800
+},
+"189": {
+"rule": "D'Kora-class Marauder",
+"page": "366",
+"group": "Stat blocks",
+"coverage_line": 1801
+},
+"190": {
+"rule": "Jem'Hadar Attack Ship",
+"page": "367",
+"group": "Stat blocks",
+"coverage_line": 1802
+},
+"191": {
+"rule": "Jem'Hadar Battlecruiser",
+"page": "367",
+"group": "Stat blocks",
+"coverage_line": 1803
+},
+"192": {
+"rule": "Moopsy",
+"page": "368",
+"group": "Stat blocks",
+"coverage_line": 1810
+},
+"193": {
+"rule": "Mugato: Venomous",
+"page": "369",
+"group": "Stat blocks",
+"coverage_line": 1811
+},
+"194": {
+"rule": "Neural Parasite",
+"page": "369",
+"group": "Stat blocks",
+"coverage_line": 1812
+},
+"195": {
+"rule": "Sehlat",
+"page": "369",
+"group": "Stat blocks",
+"coverage_line": 1813
+},
+"196": {
+"rule": "Talarian Hook Spider",
+"page": "370",
+"group": "Stat blocks",
+"coverage_line": 1814
+},
+"197": {
+"rule": "Targ",
+"page": "370",
+"group": "Stat blocks",
+"coverage_line": 1815
+},
+"198": {
+"rule": "Tribble",
+"page": "370",
+"group": "Stat blocks",
+"coverage_line": 1816
+}
+}
