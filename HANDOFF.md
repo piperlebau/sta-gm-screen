@@ -45,7 +45,8 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
 - To get the text: `sh tools/prepare_books.sh`. It writes `/tmp/sta/core.txt` and `/tmp/sta/sp.txt`.
   Printed page N is item N + 3 of the text split on form feeds.
 - To read in reading order: `pdftotext -raw -f N -l N book.pdf -`. The `-layout` text mixes the two columns.
-- To find copied text, use `tools/copy_scan.py` (reading-order text). The `-layout` text hides most copies.
+- To find copied text, use `tools/copy_scan.py 24 <file>` (reading-order text; 24 words is her bar). The `-layout`
+  text hides most copies.
 
 ## 4. Build, test, publish
 ```
@@ -195,9 +196,9 @@ Subagents (your judgment):
 4. **The 194 "text by decision" rows** (CHANGELOG 2026-12-09): decided with her. Next: an independent check of each
    decision against the book and the code, then the build. The checker brief, the book-read brief and the rows are
    in docs/check/ (brief-decisions-check.md, brief-book-read.md, decision-rows.json).
-5. **Rule 1 clean-up:** the 12+ word copies are DONE (12-18, 43 texts, CHANGELOG). Left: 181 fields in species_a.json,
-   species_b.json and talents.json share 7 to 11 words (`python3 tools/copy_scan.py 7 <file>`). Ask her if she wants
-   these done.
+5. **Rule 1 clean-up is DONE (12-18, 43 texts, CHANGELOG).** Her standard (12-18): the copy check fails at 24
+   shared words (`python3 tools/copy_scan.py 24 <file>`). Rule 1 is unchanged: write rule text in your own words.
+   Do not reword the 181 fields that share 7 to 11 words (her call).
 6. **Waiting for her decision:** species name lists (a page button or our own version); automatic talent detection;
    gear inventories; zones and a map; GM challenges (pp. 327 to 333); the small gaps in docs/core-coverage.md (Augment
    and Cyborg traits, cybernetics, identical items, the Orion multi-key, variable time limits, pastimes, other mission
