@@ -2276,7 +2276,7 @@ async def board1215(b):
     # the other views: the card pops out beside the list, its sheet grows down; Escape folds it
     await pg.evaluate("setView('rules')"); await pg.click('#roster [data-x="pc2"]'); await pg.wait_for_timeout(150)
     w = await pg.evaluate("$('#popCard').getBoundingClientRect().width")
-    one = await pg.evaluate("(() => { const bs = [...document.querySelectorAll('#popCard .cardBtns .btn')]; return bs.length > 4 && new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size === 1; })()")
+    one = await pg.evaluate("(() => { const bs = [...document.querySelectorAll('#popCard .cardBtns .btn')].filter(b => b.offsetParent); return bs.length > 4 && new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size === 1; })()")
     check("the pop-out card is wide enough for its buttons in one row", w >= 560 and one, w)
     await pg.click('#popCard .cardBtns [data-c="open"]'); await pg.wait_for_timeout(150)
     check("its Sheet grows down, and the card stays on the screen", await pg.is_visible("#popCard .iSheet") and await pg.evaluate("$('#popCard').getBoundingClientRect().bottom <= innerHeight"))
@@ -2446,6 +2446,49 @@ async def proto1217(b):
     await pg.evaluate("charById('b1').foundBy = []; charById('b2').foundBy = []; charById('aj').special.push({name: 'Tachyon Detection Field', text: ''}); shipActApply({kind: 'reveal', id: 'aj'}, 0, 0)")
     check("Tachyon Detection Field: Reveal finds them all", await pg.evaluate("['b1', 'b2'].filter(id => charById(id).foundBy.includes('aj')).length") == 2)
     check("no page errors (proto1217)", not errs, errs[:2])
+
+async def social1217(b):
+    """2026-12-17 row Q: the request panel. A long-named asker (no names in buttons or labels, nothing wider than the
+    panel); evidence and a lie add +1 each to the Difficulty and the cost, an offer's trait is the GM's +1/-1/0; a tie
+    resists; a Minor can't refuse; a Notable refuses once a scene with Threat; a refused request is remembered (pp. 278 to 283)."""
+    pg, errs = await fresh(b, 1280, 670)
+    LONG = "Lt. Cmdr. Saavik-Thelin of Vulcan"
+    await pg.evaluate(PC, {"id": "pc1", "name": LONG}); await pg.evaluate(NPC, ["Romulan Uhlan", "vr"]); await pg.evaluate(NPC, ["Romulan Uhlan", "mn"])
+    await pg.evaluate("() => { charById('vr').kind = 'notable'; charById('vr').name = 'Commander Vrel'; charById('mn').kind = 'minor'; charById('mn').name = 'Guard'; state.threat = 6; save(); renderRoster(); }")
+    check("the card offers Request", await pg.locator('#roster .card[data-id="pc1"] [data-c="request"]').count() == 1)
+    await pg.click('#roster .card[data-id="pc1"] [data-c="request"]'); await pg.wait_for_timeout(150)
+    await pg.evaluate("$('#soT').value = 'vr'; $('#soT').dispatchEvent(new Event('input', {bubbles: true}))"); await pg.wait_for_timeout(100)
+    await pg.fill("#soQ", "Lower your shields"); await pg.dispatch_event("#soQ", "input")
+    for k, name in [("evidence", "Sensor logs"), ("offer", "Safe passage")]:
+        await pg.click(f'[data-so="add"][data-sok="{k}"]'); await pg.wait_for_timeout(80)
+        await pg.fill("#soTN", name); await pg.dispatch_event("#soTN", "input"); await pg.click('[data-sot="save"]'); await pg.wait_for_timeout(80)
+    await pg.click('[data-so="eff"][data-sov="1"]'); await pg.wait_for_timeout(80)
+    btns = await pg.evaluate("[...document.querySelectorAll('#dlg [data-so], #dlg [data-sot], #dlg .eCap')].map(b => b.textContent).join(' | ')")
+    check("no names in the panel's buttons or labels (the tiles to pick from are names)", "Saavik" not in btns and "Vrel" not in btns, btns[:300])
+    check("nothing wider than the panel with a long name", await pg.evaluate("$('#dlgBody').scrollWidth <= $('#dlgBody').clientWidth + 1"))
+    check("evidence +1 and the offer's +1: Difficulty +2, cost +1", "+2" in await pg.inner_text(".soRo") and "successes + 1" in await pg.inner_text(".soRo"), await pg.inner_text(".soRo"))
+    await pg.click('[data-so="resist"]'); await pg.wait_for_timeout(80)
+    await pg.fill("#aN", "1"); await pg.click('[data-so="typed"][data-sop="a"]'); await pg.wait_for_timeout(80)
+    await pg.fill("#rN", "3"); await pg.click('[data-so="typed"][data-sop="r"]'); await pg.wait_for_timeout(80)
+    check("a tie resists", "resisted" in (await pg.inner_text("#dlgTitle")).lower(), await pg.inner_text("#dlgTitle"))
+    await pg.click('[data-so="apply"]'); await pg.wait_for_timeout(100)
+    await pg.click('#roster .card[data-id="pc1"] [data-c="request"]'); await pg.wait_for_timeout(150)
+    await pg.evaluate("$('#soT').value = 'vr'; $('#soT').dispatchEvent(new Event('input', {bubbles: true}))"); await pg.wait_for_timeout(100)
+    await pg.fill("#soQ", "Lower your shields"); await pg.dispatch_event("#soQ", "input"); await pg.evaluate("soDraw()")
+    check("asking the same again warns (p. 279)", "asked already and refused" in (await pg.inner_text("#dlgBody")).lower())
+    await pg.locator('[data-so="rm"]').last.click(); await pg.wait_for_timeout(80)
+    await pg.click('[data-so="resist"]'); await pg.wait_for_timeout(80)
+    await pg.fill("#aN", "3"); await pg.click('[data-so="typed"][data-sop="a"]'); await pg.wait_for_timeout(80)
+    await pg.fill("#rN", "1"); await pg.click('[data-so="typed"][data-sop="r"]'); await pg.wait_for_timeout(80)
+    await pg.click('[data-so="pick"][data-sov="refuse"]'); await pg.wait_for_timeout(80)
+    check("the Notable refuses with Threat: the cost is 3 + 1 for the evidence", "4 threat" in (await pg.inner_text('[data-so="apply"]')).lower(), await pg.inner_text('[data-so="apply"]'))
+    await pg.click('[data-so="apply"]'); await pg.wait_for_timeout(100)
+    check("4 Threat spent, the asker's side gains 3 Momentum for 3 short", await pg.evaluate("state.threat") == 2 and await pg.evaluate("state.momentum") == 3, (await pg.evaluate("state.threat"), await pg.evaluate("state.momentum")))
+    await pg.evaluate("socialDlg(charById('pc1'), 'vr'); dlg.so.text = 'Surrender'; dlg.so.aSucc = 2; dlg.so.rSucc = 0; dlg.so.step = 'out'; soDraw()"); await pg.wait_for_timeout(100)
+    check("a Notable refuses once a scene", await pg.is_disabled('[data-so="pick"][data-sov="refuse"]'))
+    await pg.evaluate("socialDlg(charById('pc1'), 'mn'); dlg.so.aSucc = 2; dlg.so.rSucc = 0; dlg.so.step = 'out'; soDraw()"); await pg.wait_for_timeout(100)
+    check("a Minor NPC can't refuse after losing", await pg.is_disabled('[data-so="pick"][data-sov="refuse"]') and "minor" in (await pg.inner_text("#dlgBody")).lower())
+    check("no page errors (social1217)", not errs, errs[:2])
 
 async def gesture1217(b):
     """2026-12-17 council M6: Threat Gesture (Core p. 352): one creature roll against every player character here; a tie
@@ -2628,7 +2671,7 @@ async def defence1216(b):
 async def popcard1216(b):
     """2026-12-16 fresh review, Designer Must fix 1: the pop-out card fits its buttons in one row for a Vulcan (Resist an
     emotion) and a Notable NPC (Adversary), with Sheet open too; nothing runs off the card; the labels sit inside."""
-    M = """(() => { const p = $('#popCard'), r = p.getBoundingClientRect(), bs = [...p.querySelectorAll('.cardBtns .btn')];
+    M = """(() => { const p = $('#popCard'), r = p.getBoundingClientRect(), bs = [...p.querySelectorAll('.cardBtns .btn')].filter(b => b.offsetParent);
       const rs = bs.map(b => b.getBoundingClientRect());
       return {rows: new Set(rs.map(x => Math.round(x.top))).size, out: rs.filter(x => x.right > r.right || x.left < r.left).length,
         over: p.scrollWidth - p.clientWidth, low: bs.filter(b => b.scrollHeight > b.clientHeight + 1).length, left: r.left,
@@ -2698,7 +2741,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

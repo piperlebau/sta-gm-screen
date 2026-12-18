@@ -135,7 +135,10 @@ function publicView(charId) {
     // an unnamed scene is "Scene 2" on the GM screen (sceneLabel in state.js), so the same here
     scene: sc ? {name: sc.name || "Scene " + (scenes.indexOf(sc) + 1), round: sc.round || 1, next: (t => (t === "crew" ? "crew" : t === "gm" ? "npc" : ""))(sc.turn != null ? sc.turn : sc.init && sc.init.side ? (sc.init.side === "crew" ? "gm" : "crew") : ""),
       // who the GM has picked to act (board.js focusOn); a hidden NPC is left out, so the phone says the NPCs go next
-      acting: (a => (a && !a.defeated && !a.acted && !veiled(a) && !cloakHid(a, all) ? {id: a.id, name: a.name, crew: crew(a)} : null))(chars.find(c => c.id === sc.acting && c.sceneId === sc.id)), strafe: !!(sc.strafeRe && sc.strafeRe.round === sc.round), traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
+      acting: (a => (a && !a.defeated && !a.acted && !veiled(a) && !cloakHid(a, all) ? {id: a.id, name: a.name, crew: crew(a)} : null))(chars.find(c => c.id === sc.acting && c.sceneId === sc.id)), strafe: !!(sc.strafeRe && sc.strafeRe.round === sc.round),
+      // someone not of the crew is here to talk with: the phone offers "Is someone lying?" (Core p. 282), and says when
+      // the GM made each check cost 1 Threat
+      talk: chars.some(c => c.sceneId === sc.id && !c.defeated && !crew(c) && c.kind !== "ship" && !veiled(c) && !cloakHid(c, all)), lieCost: !!sc.lieCost, traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
       turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !veiled(c) && !cloakHid(c, all) && !(c.kind === "ship" && c.side !== "gm")).map(c => Object.assign({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c)}, c.ally && !crew(c) ? {ally: true} : {}, c.stance && c.stance.prone ? {prone: true} : {}, c.stance && c.stance.guard ? {guard: true} : {}))} : null
   };
 }

@@ -855,6 +855,65 @@ async def gesture1217(b):
         check("failed: knocked prone on the GM screen", await gm.evaluate("!!stanceOf(charById('pc1')).prone"))
         check("no page errors (phone gesture1217)", not errs, errs[:2])
 
+async def social1217(b):
+    """2026-12-17 row Q: a request on a player's phone. Asked by a Notable NPC, the player resists on their phone, loses,
+    and picks comply or refuse there (Q4); "Is someone lying?" in a scene with an NPC (Q7), with the GM's 1 Threat a
+    check; a secret lie is never shown on the phone."""
+    with Server(8871 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate(NPC, ["Romulan Uhlan", "vr"])
+        await gm.evaluate("() => { const v = charById('vr'); v.kind = 'notable'; v.hidden = false; v.name = 'Commander Vrel'; charById('pc1').stress = 6; state.threat = 5; save(); renderRoster(); }"); await settle(800)
+        check("Q7: the phone offers Is someone lying? with an NPC in the scene", await pl.is_visible('[data-pa="lie"]'))
+        # a secret lie first: nothing about it reaches the phone
+        await gm.evaluate("socialDlg(charById('vr'), 'pc1')"); await gm.wait_for_timeout(150)
+        await gm.click('[data-so="add"][data-sok="lie"]'); await gm.fill("#soTN", "The Ajax already surrendered"); await gm.dispatch_event("#soTN", "input")
+        await gm.evaluate("$('#soTP').value = 'secret'; $('#soTP').dispatchEvent(new Event('input', {bubbles: true}))"); await gm.wait_for_timeout(100)
+        await gm.check("#soLC"); await gm.wait_for_timeout(50)
+        await gm.fill("#lN", "2"); await gm.click('[data-so="typed"][data-sop="l"]'); await gm.wait_for_timeout(100)
+        await gm.click('[data-sot="save"]'); await settle(1000)
+        check("the secret lie stays off the phone", "already surrendered" not in await pl.content())
+        check("Q7: the phone says a check costs 1 Threat", "adds 1 Threat" in await pl.inner_text("#me"))
+        await pl.click('[data-pa="lie"]'); await settle(1000)
+        inc = await gm.inner_text("#inList")
+        check("the GM sees the check, the lie and the number to beat; 1 Threat", "is someone lying" in inc.lower() and "needs 3" in inc and await gm.evaluate("state.threat") == 6, inc[:300])
+        await gm.click('[data-lc="seen"]'); await settle(300)
+        check("seen through: the lie goes, the liar takes a complication", await gm.evaluate("!list(cur().social).some(t => t.k === 'lie')") and "takes a complication" in await gm.evaluate("state.log.map(x => x.text).join(' ')"))
+        # the request: Vrel asks; T'Lir resists on the phone and loses
+        await gm.fill("#soQ", "Hand over the access codes"); await gm.dispatch_event("#soQ", "input")
+        await gm.click('[data-so="resist"]'); await gm.wait_for_timeout(100)
+        await gm.fill("#aN", "3"); await gm.click('[data-so="typed"][data-sop="a"]'); await gm.wait_for_timeout(100)
+        await gm.click('[data-so="phone"][data-sop="r"]'); await settle(1200)
+        body = await pl.inner_text("#dlgBody")
+        check("the phone's resist roll says the Difficulty and that a tie goes to them", "Difficulty: 3" in body and "tie goes to you" in body, body[:300] + " GM: " + (await gm.inner_text("#dlgBody"))[:400])
+        await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="command"]')
+        await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "20 20"); await pl.click("#rGo"); await settle(1500)
+        check("the GM panel moves on to the outcome", "failed to resist" in (await gm.inner_text("#dlgTitle")).lower(), await gm.inner_text("#dlgTitle"))
+        await gm.click('[data-so="askpick"]'); await settle(1200)
+        body = await pl.inner_text("#dlgBody")
+        check("Q4: the phone shows comply and refuse with the Stress it costs", "comply" in body.lower() and "refuse" in body.lower() and "Stress 6 to 8" in body and "Fatigued" in body, body[:400])
+        await pl.click('[data-socp="refuse"]'); await pl.wait_for_timeout(100)
+        check("Q4: the main button names the cost", "refuse: 3 stress" in (await pl.inner_text('[data-socgo]')).lower(), await pl.inner_text('[data-socgo]'))
+        await pl.click('[data-socgo]'); await settle(1500)
+        check("the GM applies it: Stress full, a complication note", await gm.evaluate("charById('pc1').stress") == 8 and not await gm.evaluate("$('#dlg').open"))
+        check("the ask is gone", await gm.evaluate("!(state.asks || []).some(x => x.kind === 'socpick')"))
+        # Q8: T'Lir asks Vrel from the phone, with real dice
+        await pl.click('[data-pa="req"]'); await pl.wait_for_timeout(150)
+        await pl.evaluate("$('#pQT').value = 'vr'"); await pl.fill("#pQ", "Let us through to engineering")
+        await pl.click('[data-preq="roll"]'); await pl.wait_for_timeout(200)
+        body = await pl.inner_text("#dlgBody")
+        check("Q8: the phone's roll says they roll first, no Difficulty 0", "roll first" in body and "Difficulty 0" not in body, body[:300])
+        await pl.click('[data-pickfor="rAttr"] [data-pk="presence"]'); await pl.click('[data-pickfor="rDept"] [data-pk="command"]')
+        await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "1 1"); await pl.click("#rGo"); await settle(1500)
+        inc = await gm.inner_text("#inList")
+        check("Q8: the GM sees the request in Incoming", "makes a request of commander vrel" in inc.lower() and await gm.evaluate("state.socReqs[0].succ") == 4, await gm.evaluate("JSON.stringify(state.socReqs) + state.log.slice(-2).map(x => x.text).join(' | ')"))
+        await gm.click('[data-srq="go"]'); await gm.wait_for_timeout(200)
+        body = await gm.inner_text("#dlgBody")
+        check("Q8: it opens at the first step with the roll folded in", "on their phone" in body.lower() and await gm.input_value("#soQ") == "Let us through to engineering", body[:300])
+        await gm.click('[data-so="resist"]'); await gm.wait_for_timeout(100)
+        await gm.fill("#rN", "1"); await gm.click('[data-so="typed"][data-sop="r"]'); await gm.wait_for_timeout(100)
+        check("Q8: Vrel failed to resist", "failed to resist" in (await gm.inner_text("#dlgTitle")).lower())
+        check("no page errors (phone social1217)", not errs, errs[:2])
+
 async def gmlog1216(b):
     """2026-12-16 council review: a log line marked GM only never reaches the phones; the GM can hide any line, and show
     it again."""
@@ -935,7 +994,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217), ("cloak1217", cloak1217), ("gesture1217", gesture1217)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217), ("cloak1217", cloak1217), ("gesture1217", gesture1217), ("social1217", social1217)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

@@ -218,6 +218,15 @@ Each line: the rule, the page, the ruling. "Hers" means she decided it.
 - **Threat Gesture** (p. 352): the creature is the active side (p. 256): a tie or less knocks a target prone; a target
   who beats it gains 1 Momentum per success it fell short. The targets roll whatever fits, the GM's pick, none preset
   (pp. 89, 256, 280; checked 12-17 when she asked).
+- **Social requests** (pp. 251, 256, 277 to 283; her 12-17 answers; built 12-18, social.js): the asker rolls first,
+  no pair preset; each lie believed or piece of evidence accepted is +1 to the Difficulty and +1 to the cost;
+  intimidation and offer traits are the GM's +1/-1/0 and add nothing to the cost. The resister rolls second; a tie
+  resists. The side that falls short gives the other 1 Momentum per success (an NPC side's goes to Threat). A player
+  character may refuse after losing by taking Stress equal to the cost; overflow fills the track, a complication, and
+  Fatigued; a Fatigued character can only comply. NPCs have no Stress: a Notable refuses once a scene for Threat equal
+  to the cost, a Major as often as Threat allows, a Minor can't. A refused request is remembered: asking the same
+  again, with nothing new, warns (p. 279). Secret lies (p. 282, her pick): the phone always offers "Is someone
+  lying?" while someone not of the crew is in the scene; the GM can make each check cost 1 Threat for the scene.
 - **Experimental Vessel** (p. 216; her answer 9 for the T'Liss, whose stat block points there, p. 365): the ship's
   assist die is a complication at 18 to 20 (2 wider than the roll's range) until Edit ship's "Problems worked out (a
   milestone refit)". The T'Liss frame's own "Prototype" rule is the p. 208 cloak limits, not this.

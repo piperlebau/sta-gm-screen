@@ -136,7 +136,8 @@ const SHEETS = [
     steps: [
       {
         t: "Say what one side asks of the other: one request.",
-        note: "Split a big goal into smaller requests. There are no set attribute and department pairs: pick what fits what is being said (p. 280).",
+        note: "Split a big goal into smaller requests. There are no set attribute and department pairs: pick what fits what is being said (p. 280). The request panel carries it through every step below.",
+        act: "request",
         try: "The Klingon Warrior demands the test character's phaser."
       },
       {

@@ -59,7 +59,7 @@ function soKindWord(x) {
 function soToolRow(t) {
   const fixed = t.k === "lie" || t.k === "evidence";
   return html`<div class="soTool"><span class="soKind">${SO_KIND[t.k]}</span><b class="soName">${t.name}</b><small class="soNote">${
-    t.k === "lie" ? "Believed. +1 to refuse too" : t.k === "evidence" ? "Accepted. +1 to refuse too" : t.k === "offer" && t.cost ? "Costs: " + t.cost : ""
+    t.k === "lie" ? (t.secret ? "Secret: believed until they ask. +1 to refuse too" : "Believed. +1 to refuse too") : t.k === "evidence" ? "Accepted. +1 to refuse too" : t.k === "offer" && t.cost ? "Costs: " + t.cost : ""
   }</small>${
     fixed
       ? html`<span class="soPlus">+1</span>`
@@ -108,7 +108,7 @@ function soDraw() {
   if (g.step === "set") {
     const who = soWho(c),
       warn = g.tgt !== "" && g.text && soRefusedBefore(sc, g.tgt, g.text);
-    body = html`<div class="eRows">${eRow(
+    body = html`${g.pre ? soFoldHtml("The asker rolled", "On their phone", g.aSucc + (g.aSucc === 1 ? " success." : " successes.")) : ""}<div class="eRows">${eRow(
       "Asked",
       html`<select id="soT" aria-label="Who is asked" data-tile-max="12">${who.map(
         x => html`<option value="${x.id}"${g.tgt === x.id ? " selected" : ""} data-detail="${soKindWord(x)}">${x.name}</option>`
@@ -119,13 +119,15 @@ function soDraw() {
         k => html`<button type="button" class="btn soAddBtn" data-so="add" data-sok="${k}">+ ${k === "lie" ? "Tell a lie" : k === "evidence" ? "Show evidence" : k === "intim" ? "Intimidate" : "Make an offer"}</button>`
       )}</div>
       <div class="soTools">${soTools(sc, g.tgt).map(soToolRow)}</div>`;
-    ro = html`<span class="k">Difficulty to resist</span><span class="n">${add.diff >= 0 ? "+" + add.diff : String(add.diff)}</span><span class="txt">The asker's successes ${
-      add.diff >= 0 ? "+ " + add.diff : "− " + -add.diff
-    }. Refusing would cost successes + ${String(add.fixed)}.</span>`;
-    foot = html`<button type="button" class="btn pri" data-so="resist">They resist: the asker rolls</button><button type="button" class="btn" data-so="agree">They agree: no roll</button>`;
+    ro = g.pre
+      ? html`<span class="k">Difficulty to resist</span><span class="n">${String(diff)}</span><span class="txt">${String(g.aSucc)} rolled ${add.diff >= 0 ? "+ " + add.diff : "− " + -add.diff}. Refusing would cost ${String(costBase)}.</span>`
+      : html`<span class="k">Difficulty to resist</span><span class="n">${add.diff >= 0 ? "+" + add.diff : String(add.diff)}</span><span class="txt">The asker's successes ${
+          add.diff >= 0 ? "+ " + add.diff : "− " + -add.diff
+        }. Refusing would cost successes + ${String(add.fixed)}.</span>`;
+    foot = html`<button type="button" class="btn pri" data-so="resist">${g.pre ? "They resist" : "They resist: the asker rolls"}</button><button type="button" class="btn" data-so="agree">They agree: no roll</button>`;
   } else if (g.step === "ask") {
     if (g.aHow === "phone") {
-      body = soFoldHtml("The asker rolls", "On their phone", "Waiting for the roll: " + cap(g.aA) + " + " + cap(g.aD) + ".") +
+      body = soFoldHtml("The asker rolls", "On their phone", "Waiting for the roll" + (g.aA && g.aD ? ": " + cap(g.aA) + " + " + cap(g.aD) + " suggested." : "; they pick what fits there.")) +
         html`<div class="trkBtns"><button type="button" class="btn" data-so="takeover" data-sop="a">Take over</button><span class="sub">Roll or type it here instead; the phone is told.</span></div>`;
     } else body = html`<p class="sub">The asker rolls first: pick what fits the approach.</p><div class="eRows">${soRollHtml(c, "a", local && isCrew(c) && c.kind === "pc")}</div>`;
     ro = html`<span class="k">Difficulty to resist</span><span class="n">?</span><span class="txt">The asker's successes ${add.diff >= 0 ? "+ " + add.diff : "− " + -add.diff}.</span>`;
@@ -136,7 +138,7 @@ function soDraw() {
       soFoldHtml("The asker rolled", g.aHow, g.aSucc + (g.aSucc === 1 ? " success" : " successes") + ": Difficulty " + diff + " to resist. Refusing would cost " + costBase + ".") +
       (T
         ? g.rHow === "phone"
-          ? soFoldHtml("They resist", "On their phone", "Waiting for the roll: " + cap(g.rA) + " + " + cap(g.rD) + ", Difficulty " + diff + ".") +
+          ? soFoldHtml("They resist", "On their phone", "Waiting for the roll against Difficulty " + diff + (g.rA && g.rD ? ": " + cap(g.rA) + " + " + cap(g.rD) + " suggested." : "; they pick what fits there.")) +
             html`<div class="trkBtns"><button type="button" class="btn" data-so="takeover" data-sop="r">Take over</button><span class="sub">Roll or type it here instead; the phone is told.</span></div>`
           : html`<p class="sub">They resist: pick what fits the refusal.</p><div class="eRows">${soRollHtml(T, "r", phone)}</div>`
         : html`<p class="sub">Someone not listed resists: type their successes.</p><div class="eRows"><div class="trkBtns soGo"><span class="soTyped"><label for="rN">Successes</label><input id="rN" class="eText" type="number" min="0" max="12" value="0"><button type="button" class="btn" data-so="typed" data-sop="r">Use typed</button></span></div></div>`);
@@ -161,7 +163,16 @@ function soDraw() {
         html`<div class="soPick" role="radiogroup" aria-label="What they do">${opts.map(
           o => html`<button type="button" role="radio" class="btn soOpt${g.pick === o.k ? " on" : ""}" aria-checked="${String(g.pick === o.k)}" data-so="pick" data-sov="${o.k}"${o.why ? " disabled" : ""}><b>${o.label}</b><small>${o.why || o.detail}</small></button>`
         )}</div>`
-      )}</div>`;
+      )}${
+        T && T.kind === "pc" && local
+          ? eRow(
+              "Their phone",
+              html`<button type="button" class="btn" data-so="askpick">${g.askSent ? "Send again" : "Ask their phone"}</button><span class="sub">${
+                g.askSent ? "Sent: they choose on their phone. You can still pick here." : "They choose comply or refuse there; it applies here."
+              }</span>`
+            )
+          : ""
+      }</div>`;
       foot = html`<button type="button" class="btn pri" data-so="apply"${g.pick ? "" : " disabled"}>${
         g.pick === "refuse" ? "Apply: refuses, " + opts.find(o => o.k === "refuse").short : g.pick === "comply" ? "Apply: complies" : "Pick what they do"
       }</button><button type="button" class="btn" data-so="back">Back</button>`;
@@ -219,6 +230,7 @@ function soInput(e) {
   });
   if ($("#soM") && e && e.target && e.target.id === "soM") {
     g.mom = clamp(num("soM", 0), 0, 12);
+    if (g.askSent) return soAskPick();
     return soDraw();
   }
 }
@@ -280,12 +292,17 @@ onDlg("so", async b => {
     return closeDlg();
   }
   if (k === "resist") {
-    g.step = "ask";
+    g.step = g.pre ? "resist" : "ask";
     return soDraw();
   }
   if (k === "back") {
-    g.step = g.step === "out" ? "resist" : g.step === "resist" ? "ask" : "set";
-    if (g.step === "resist") g.rSucc = null;
+    g.step = g.step === "out" ? "resist" : g.step === "resist" && !g.pre ? "ask" : "set";
+    if (g.step === "resist") {
+      g.rSucc = null;
+      soPickDone(g);
+      g.sid = "";
+      g.askSent = false;
+    }
     if (g.step === "ask") g.aSucc = null;
     return soDraw();
   }
@@ -311,7 +328,8 @@ onDlg("so", async b => {
   }
   if (k === "typed") return soLand(p, clamp(num(p + "N", 0), 0, 12), "Typed", "typed " + num(p + "N", 0) + " successes.");
   const who = p === "a" || p === "l" ? c : T;
-  if ((k === "roll" || k === "phone") && (!g[p + "A"] || !g[p + "D"])) return soMsg("Pick the attribute and department first: whatever fits.");
+  // the phone's player picks what fits there (whatever the GM picked here is only a suggestion)
+  if (k === "roll" && (!g[p + "A"] || !g[p + "D"])) return soMsg("Pick the attribute and department first: whatever fits.");
   if (k === "roll") {
     const r = soDice(who, g[p + "A"], g[p + "D"], g[p + "Focus"], g[p + "Buy"]);
     if (g[p + "Buy"]) soPayDice(who, g[p + "Buy"]);
@@ -350,6 +368,7 @@ onDlg("so", async b => {
     return soDraw();
   }
   if (k === "apply") return soApply();
+  if (k === "askpick") return soAskPick();
 });
 // bought dice: an NPC's cost 1 Threat each; the crew's come from Momentum, then Threat (p. 288)
 function soPayDice(who, n) {
@@ -405,6 +424,7 @@ function soApply() {
     } else return;
   }
   addLog(line, sc.id);
+  soPickDone(g);
   dlg.so = null;
   closeDlg();
   save();
@@ -467,11 +487,19 @@ function soToolDraw() {
     title = lie ? c.name + " tells a lie" : c.name + " intimidates " + tn;
     body = html`<div class="eRows">${eText("soTN", lie ? "The lie" : "The threat", t.name, lie ? "What they claim" : "What they threaten")}${
       lie
-        ? eRow(
+        ? raw(
+            String(eRow(
             "Play it",
             html`<select id="soTP" aria-label="How to play it"><option value="straight"${t.play !== "secret" ? " selected" : ""} data-detail="The target rolls now">Straight</option><option value="secret"${
               t.play === "secret" ? " selected" : ""
             } data-detail="No roll unless they ask if someone is lying">Secret</option></select>`
+          )) +
+          (t.play === "secret"
+            ? eRow(
+                "Asking costs",
+                html`<label class="chk"><input id="soLC" type="checkbox"${cur().lieCost ? " checked" : ""}> Each "Is someone lying?" adds 1 Threat this scene</label><span class="sub">For players who ask about everything (p. 282). Their phones say so before they tap.</span>`
+              )
+            : "")
           )
         : eRow("Stronger position", html`${eNum("soTX", "+ the threat's side, − theirs", t.pos || 0, -2, 2)}`)
     }</div>${raw(soToolRolls(t, c, T))}${
@@ -507,6 +535,10 @@ function soToolInput(e) {
   soInput(e);
   if ($("#soTN")) t.name = $("#soTN").value;
   if ($("#soTC")) t.cost = $("#soTC").value;
+  if ($("#soLC") && e && e.target && e.target.id === "soLC") {
+    cur().lieCost = $("#soLC").checked;
+    save();
+  }
   if ($("#soTX") && e && e.target && e.target.id === "soTX") {
     t.pos = clamp(num("soTX", 0), -2, 2);
     return soDraw();
@@ -566,3 +598,168 @@ onDlg("sot", b => {
   renderScene();
   soDraw();
 });
+
+// ---- the one asked is a player character: they choose comply or refuse on their phone (mockup Q4). The GM can still
+// pick here; whichever comes first applies.
+function soPickPush(g) {
+  const c = charById(g.id),
+    T = charById(g.tgt),
+    sc = cur(),
+    add = soAdds(sc, g.tgt),
+    diff = Math.max(0, g.aSucc + add.diff),
+    cost = g.aSucc + add.fixed + Math.floor((g.mom || 0) / 2);
+  return {
+    kind: "socpick",
+    sid: g.sid,
+    asker: c.name,
+    text: g.text || "",
+    succ: g.rSucc,
+    diff,
+    stress: T.stress || 0,
+    max: T.stressMax,
+    opts: soOutcomes(T, cost).map(o => ({k: o.k, label: o.label, detail: o.k === "comply" ? "Grant the request" : o.detail || "", why: o.why || "", short: o.short || ""}))
+  };
+}
+async function soAskPick() {
+  const g = dlg.so,
+    T = g && charById(g.tgt);
+  if (!T) return;
+  g.sid = g.sid || uid();
+  const push = soPickPush(g);
+  if (!(await pushTo(T, push))) return soDraw(), soMsg("Nobody has " + T.name + " open on a phone. Pick here instead.");
+  askSave(T, "socpick", g.sid, push);
+  g.askSent = true;
+  soDraw();
+}
+// the panel is done (applied or closed): the phone's question goes away
+function soPickDone(g) {
+  if (!g || !g.sid) return;
+  const T = charById(g.tgt);
+  if (T) pushTo(T, {kind: "socdone", sid: g.sid});
+  askDrop("socpick", g.sid);
+}
+function playerSocAnswer(a, c) {
+  const g = dlg.so,
+    kept = (state.asks || []).find(x => x.kind === "socpick" && x.id === a.sid);
+  if (!g || g.sid !== a.sid || g.step !== "out" || !c || c.id !== g.tgt || !$("#dlg").open) {
+    // the panel was closed: say what they chose, so the GM can apply it by hand
+    if (kept && c) {
+      askDrop("socpick", a.sid);
+      addLog(c.name + " chose to " + (a.choice === "refuse" ? "refuse" : "comply") + " on their phone, after the request panel was closed. Apply it by hand.", cur().id);
+      save();
+    }
+    return;
+  }
+  const o = soPickPush(g).opts.find(x => x.k === a.choice);
+  if (!o || o.why) return;
+  g.pick = a.choice;
+  soApply();
+}
+// closing the panel without applying: the phone's question goes away too
+$("#dlg").addEventListener("close", () => {
+  if (!dlg.so || !dlg.so.sid || $("#dlg").open) return;
+  soPickDone(dlg.so);
+  dlg.so.sid = "";
+  dlg.so.askSent = false;
+});
+
+// ---- "Is someone lying?" from a phone (mockup Q7; Core p. 282). The GM sees any secret lies told to them, calls for a
+// roll, then marks it seen through or still believed. The phone is never told whether anyone lied.
+function playerLieCheck(c) {
+  if (!c) return;
+  const sc = state.scenes.find(s => s.id === c.sceneId) || cur();
+  if (sc.lieCost) {
+    state.threat += 1;
+    pools();
+  }
+  state.lieChecks = list(state.lieChecks)
+    .filter(x => x.charId !== c.id)
+    .concat({id: uid(), charId: c.id, sceneId: sc.id})
+    .slice(-8);
+  addLog(c.name + " asks: is someone lying?" + (sc.lieCost ? " 1 Threat (p. 282)." : ""), sc.id);
+  save();
+  renderIncoming();
+  inAnnounce(c.name + " asks: is someone lying?");
+}
+function lieCheckItems() {
+  const out = [];
+  for (const x of list(state.lieChecks)) {
+    const c = charById(x.charId),
+      sc = state.scenes.find(s => s.id === x.sceneId);
+    if (!c || !sc) continue;
+    const lies = list(sc.social).filter(t => t.k === "lie" && t.secret && t.tgt === c.id);
+    out.push({
+      type: "Lie check",
+      need: true,
+      id: x.id,
+      title: c.name + " asks: is someone lying?",
+      text: lies.length
+        ? lies.map(t => (charById(t.by) || {}).name + " lied: " + t.name + ". To see through it, " + c.name + " needs " + ((t.ls || 0) + 1) + " or more successes.").join(" ") + " Call for a roll; whatever fits how they look."
+        : "No secret lie was told to them. Call for a roll anyway, so the table can't tell.",
+      btns: lies.length ? [["Seen through", "lc", "seen", x.id, 1], ["Still believed", "lc", "done", x.id]] : [["Done", "lc", "done", x.id, 1]]
+    });
+  }
+  return out;
+}
+function lieCheckAct(id, v) {
+  const x = list(state.lieChecks).find(y => y.id === id);
+  if (!x) return;
+  state.lieChecks = state.lieChecks.filter(y => y !== x);
+  const c = charById(x.charId),
+    sc = state.scenes.find(s => s.id === x.sceneId);
+  if (v === "seen" && c && sc) {
+    // found out (p. 281): the lie's trait goes, and the liar takes a complication
+    for (const t of list(sc.social).filter(t => t.k === "lie" && t.secret && t.tgt === c.id)) {
+      const by = charById(t.by);
+      addLog(c.name + " sees through " + (by ? by.name : "a") + "'s lie: " + t.name + ". " + (by ? by.name : "The liar") + " takes a complication (p. 281).", sc.id);
+    }
+    sc.social = list(sc.social).filter(t => !(t.k === "lie" && t.secret && t.tgt === c.id));
+    renderScene();
+  }
+  save();
+  renderIncoming();
+}
+
+// ---- a request made from a phone (mockup Q8): it waits in Incoming; Open it carries on at the resist step
+function socialFromPhone(c, a) {
+  if (!c || typeof a.tot !== "number") return;
+  const r = a.socReq || {},
+    T = r.tgt ? charById(String(r.tgt)) : null;
+  state.socReqs = list(state.socReqs)
+    .concat({id: uid(), charId: c.id, tgt: T ? T.id : "", text: String(r.text || "").slice(0, 120), succ: clamp(a.tot, 0, 30)})
+    .slice(-6);
+  save();
+}
+function socReqItems() {
+  return list(state.socReqs)
+    .map(x => {
+      const c = charById(x.charId),
+        T = x.tgt ? charById(x.tgt) : null;
+      return c
+        ? {
+            type: "Request",
+            need: true,
+            id: x.id,
+            title: c.name + " makes a request" + (T ? " of " + T.name : ""),
+            text: (x.text ? "\u201c" + x.text + "\u201d " : "") + x.succ + (x.succ === 1 ? " success" : " successes") + " on their phone. Open it to add what they believe or accept, then the resist roll.",
+            btns: [["Open it", "srq", "go", x.id, 1], ["Drop it", "srq", "no", x.id]]
+          }
+        : null;
+    })
+    .filter(Boolean);
+}
+function socReqAct(id, v) {
+  const x = list(state.socReqs).find(y => y.id === id);
+  if (!x) return;
+  state.socReqs = state.socReqs.filter(y => y !== x);
+  save();
+  renderIncoming();
+  const c = charById(x.charId);
+  if (v !== "go" || !c) return;
+  socialDlg(c, x.tgt);
+  const g = dlg.so,
+    T = x.tgt ? charById(x.tgt) : null;
+  Object.assign(g, {text: x.text, aSucc: x.succ, aHow: "On their phone", pre: true});
+  addLog(c.name + " makes a request" + (T ? " of " + T.name : "") + (x.text ? ': "' + x.text + '"' : "") + ". Rolled on their phone: " + x.succ + (x.succ === 1 ? " success." : " successes."), cur().id);
+  soDraw();
+}

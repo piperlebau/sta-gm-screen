@@ -87,6 +87,7 @@ const ACTS = {
   fire: ["Fire", "Which ship fires?", c => isShip(c) && !c.defeated, c => fireDlg(c)],
   shipdmg: ["Take damage", "Which ship is hit?", c => isShip(c), c => damageDlg(c)],
   stations: ["Stations", "Which ship?", c => isShip(c) && !c.defeated, c => stationsDlg(c)],
+  request: ["Make a request", "Who asks?", c => !c.defeated && !isShip(c), c => socialDlg(c)],
   stress: ["Resist with Stress", "Who resists?", c => !c.defeated && (usesStress(c) || usesThreat(c)), c => resistDlg(c)]
 };
 // resisting a request after losing the opposed task (Core pp. 280 to 282): the severity is the asker's successes, +1 for each

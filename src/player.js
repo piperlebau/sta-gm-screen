@@ -192,8 +192,36 @@ function whoHtml(c) {
   const dc = uniformColour(c, pub.year),
     on = [pub.ship && pub.ship.name, pub.stardate && "Stardate " + pub.stardate].filter(Boolean).join(". ");
   return html`<div class="pWho"${dc ? raw(' style="--dept:' + dc + '"') : ""}><div><h1>${rankName(c)}</h1>${sub ? html`<p>${sub}</p>` : ""}${on ? html`<p class="pOn">${on}</p>` : ""}</div><button type="button" class="btn" data-pa="attack"${out}>Attack</button></div>
-    ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}${pShrugHtml(c)}`;
+    ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}${pShrugHtml(c)}${pLieHtml(c)}`;
 }
+// always there while someone not of the crew is in the scene (mockup Q7; Core p. 282): it never says whether anyone lied
+function pLieHtml(c) {
+  const sc = pub.scene;
+  if (!sc || !sc.talk || c.defeated) return "";
+  return html`<div class="pRow"><span>Doubt what you hear? Your GM calls for a roll; it never says whether anyone lied.${sc.lieCost ? " Each check adds 1 Threat (Core p. 282)." : ""}</span><button type="button" class="btn go" data-pa="lie">Is someone lying?</button></div><p class="sub" id="pLieMsg" hidden></p>
+    <div class="pRow"><span>Ask someone here for something: you roll first, then they resist.</span><button type="button" class="btn go" data-pa="req">Make a request</button></div>`;
+}
+// asking from the phone (mockup Q8; Core p. 280): who, what for, then the usual roll (real dice too). The GM screen
+// carries it on: the one asked resists there or on their phone.
+function pReqDlg() {
+  const sc = pub.scene,
+    who = ((sc && sc.turns) || []).filter(t => t.id !== pub.me.id);
+  openDlg(
+    "Make a request",
+    html`<label for="pQT">Who you ask</label><select id="pQT" class="pSel" data-tile-max="8">${who.map(t => html`<option value="${t.id}">${t.name}</option>`)}<option value="">Someone not listed</option></select>
+      <label for="pQ">What you ask for</label><input id="pQ" type="text" maxlength="120" placeholder="Let us through to engineering">
+      <p class="sub">Lies they believe and evidence they accept make it harder to refuse; your GM tracks those, and may add a trait.</p>
+      <div class="trkBtns"><button type="button" class="btn pri" data-preq="roll">Roll for it</button></div><p class="cite">Rules: Core p. 280.</p>`,
+    "social"
+  );
+}
+onDlg("preq", () => {
+  const tgt = $("#pQT").value,
+    text = $("#pQ").value.trim().slice(0, 120),
+    t = ((pub.scene && pub.scene.turns) || []).find(x => x.id === tgt);
+  if (!text) return $("#pQ").focus();
+  openRoll({callId: "", attr: "", dept: "", diff: 0, focus: "", assist: null, what: "Your request" + (t ? " of " + t.name : "") + ": \u201c" + text + "\u201d", soc: {role: "a", req: {tgt, text}}});
+});
 // Mental Discipline and Superior Metabolism (rules.js SHRUG): the player takes Stress to shrug something off; the GM screen
 // applies it. Not while Fatigued or Defeated (Core p. 278)
 function pShrugHtml(c) {
@@ -288,6 +316,15 @@ $("#me").addEventListener("click", ev => {
   if (a === "attack") return atkDlg();
   if (a === "shut") return shutPick();
   if (a === "shrug:toxin") return pToxin();
+  if (a === "req") return pReqDlg();
+  if (a === "lie") {
+    b.disabled = true;
+    return send({t: "liecheck"}).then(ok => {
+      b.disabled = false;
+      $("#pLieMsg").hidden = false;
+      $("#pLieMsg").textContent = ok ? "Sent. Your GM will call for a roll." : "Not sent: the GM screen isn't open.";
+    });
+  }
   if (a === "shrug:emotion") return send({t: "shrug", what: "emotion"});
   if (a === "switch") {
     myId = "";
@@ -603,6 +640,11 @@ function openRoll(call, atk) {
       ? html`<p class="out">
         ${call.what}: ${cap(call.attr)} + ${cap(call.dept)}.${asT}</p>
         <p class="sub">Count your successes: they become the attacker's Difficulty. Tap Roll.</p>`
+      : call && call.soc
+        ? html`<p class="out">${call.what || "A request"}${/[.\u201d]$/.test(call.what || "") ? "" : "."}${call.attr ? html` Suggested: ${cap(call.attr)}${call.dept ? html` + ${cap(call.dept)}` : ""}.` : ""}</p>
+          <p class="sub">${call.soc.role === "a" || call.soc.role === "l"
+            ? "You roll first. Pick the attribute and department that fit how you go about it. Your successes set what the other side must match."
+            : html`Their roll set the Difficulty: ${String(call.diff)}. Pick what fits how you hold out. Matching it is enough: a tie goes to you (Core p. 256).`}</p>`
       : call && call.shot
         ? html`<p class="out">
           ${call.what}: ${cap(call.attr)} + ${cap(call.dept)}, Difficulty ${call.diff}.${asT}
@@ -613,7 +655,7 @@ function openRoll(call, atk) {
             </p>${call.res ? html`<p class="sub">${call.res.name} is resisting: their roll set the Difficulty. If you fail, they gain Momentum (Core p. 256).</p>` : ""}<p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>`
           : '<p class="sub hint">Not sure which attribute and department? Ask the GM what to roll.</p>';
   openDlg(
-    atk ? "Attack " + atk.targetName : call ? "The GM asks for a roll" : c.name + " rolls",
+    atk ? "Attack " + atk.targetName : call && call.soc && call.soc.req ? "Make a request" : call ? "The GM asks for a roll" : c.name + " rolls",
     html`<div id="rHeadW">${raw(head)}</div><div id="rGuide" hidden></div><div id="rForm"><div class="two pickPair"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
       <span>${pickGrid("rDept", DEPT, "Department")}</span></div>${raw(fsel || chk("rFocus", "A focus applies", false))}${
         c.kind === "pc" && !(call && (call.opp || call.shot)) && !atk
@@ -1195,6 +1237,8 @@ function sendResult(verb) {
     callId: (roll.call && roll.call.callId) || "",
     // a resisted call: the GM works out the resister's Momentum from these (opposed.js oppPhoneResult)
     ...(roll.call && (roll.call.res || roll.call.soc) ? {ok: !!t.ok, tot: t.total, diff: s.diff} : {}),
+    // a request made from the phone: the GM screen opens it at the resist step (social.js socialFromPhone)
+    ...(roll.call && roll.call.soc && roll.call.soc.req ? {socReq: roll.call.soc.req} : {}),
     atk: !!(roll.atk || (roll.call && roll.call.shot)),
     comps: t.comps || 0,
     text:
@@ -1876,6 +1920,12 @@ function onPush(d) {
     }
     return;
   }
+  if (d.kind === "socpick") return socPickShow(d);
+  if (d.kind === "socdone") {
+    if (socShown === d.sid && $("#dlg").open) $("#dlg").close();
+    socShown = "";
+    return;
+  }
   if (d.kind === "hitdone") {
     if (hitShown === d.hid && $("#dlg").open) $("#dlg").close();
     hitShown = "";
@@ -1898,6 +1948,43 @@ function onPush(d) {
     $("#dlgBody").dataset.hid = d.hid;
   }
 }
+// a request went against them: comply, or refuse at a cost (mockup Q4; Core pp. 277, 280). Picked, then sent.
+let socShown = "",
+  socAsk = null;
+function socPickShow(d) {
+  socShown = d.sid;
+  socAsk = d;
+  socPickDraw("");
+}
+function socPickDraw(pick) {
+  const d = socAsk,
+    o = d.opts.find(x => x.k === pick);
+  openDlg(
+    "A request",
+    html`<p class="out">${d.asker} asks${d.text ? html`: “${d.text}”` : "."}</p>
+      <div class="soBig"><span class="n">${String(d.succ)}<small>of ${String(d.diff)}</small></span><span class="t"><b>The request stands</b><span>You rolled ${String(d.succ)} against Difficulty ${String(d.diff)}.</span></span></div>
+      <p class="sub">Stress ${String(d.stress)} of ${String(d.max)}.</p>
+      <div class="soPick" role="radiogroup" aria-label="What you do">${d.opts.map(
+        x => html`<button type="button" role="radio" class="btn soOpt${pick === x.k ? " on" : ""}" aria-checked="${String(pick === x.k)}" data-socp="${x.k}"${x.why ? " disabled" : ""}><b>${x.label}</b><small>${x.why || x.detail}</small></button>`
+      )}</div>
+      <div class="trkBtns"><button type="button" class="btn pri" data-socgo="${pick}"${o ? "" : " disabled"}>${
+        !o ? "Pick what you do" : o.k === "refuse" ? "Refuse: " + o.short : "Comply"
+      }</button></div><p class="sub" id="socMsg" hidden></p><p class="cite">Rules: Core pp. 277, 280.</p>`,
+    "social"
+  );
+}
+onDlg("socp", b => socPickDraw(b.dataset.socp));
+onDlg("socgo", async b => {
+  b.disabled = true;
+  if (await send({t: "socans", sid: socShown, choice: b.dataset.socgo})) {
+    socShown = "";
+    $("#dlg").close();
+  } else {
+    b.disabled = false;
+    $("#socMsg").hidden = false;
+    $("#socMsg").textContent = "Not sent: the GM screen isn't open.";
+  }
+});
 onDlg("hit", async b => {
   b.disabled = true;
   const ok = await send({t: "hitans", hid: $("#dlgBody").dataset.hid, choice: b.dataset.hit});

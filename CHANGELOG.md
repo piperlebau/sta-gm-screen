@@ -3,6 +3,23 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-18 Social request mode, mockup row Q (Claude Opus 5.5)
+- GM (Q1 to Q3, Q5, Q6, Q9): a Request button on every character card, and on the social conflict steps. One panel:
+  who's asked and what for, the social tools, the asker's roll, the resist roll, the outcome picked then applied. Each
+  roll: here, typed (real dice), or the player's phone, with Take over. Book rules as in HANDOFF section 10.
+- Tools: evidence and offers need no roll. A lie: straight (the target rolls now; more successes sees through it) or
+  secret (no roll; GM-only log). Intimidation: both roll, the stronger position moves the bar; a fear trait, and
+  either way a "Bad blood" scene trait (p. 282).
+- Phones: Q4 comply or refuse after losing, with the Stress it costs (the GM can still pick); Q7 "Is someone lying?"
+  while an NPC is in the scene, never saying whether anyone lied, with the GM's optional 1 Threat a check; the GM's
+  Incoming shows any secret lie and the number to beat, then Seen through (the lie goes, the liar takes a complication)
+  or Still believed. Q8 Make a request from the phone, real dice too: it waits in the GM's Incoming, then opens the
+  panel with the roll folded in.
+- No names in buttons or labels; tested with a 33-character name. Request is on the board's card, not the narrow
+  pop-out (it would push a Notable's nine buttons to two rows at 1024); the social conflict steps have it too. The old "Resist with Stress" step stays: it's for any
+  consequence, not only requests.
+- Tests: gm_test social1217; phone_test social1217.
+- Known nit: the log line for an asker's roll on a phone still says "against Difficulty 0" (or 1 when Fatigued).
 ## 2026-12-17 Words about characters (Claude Opus 5.5)
 - The owner: characters and NPCs can be any gender, so no he or she for characters the app doesn't know. DESIGN.md
   "Words about characters"; a HANDOFF working rule; rules_test checks the app's text and our rules examples.

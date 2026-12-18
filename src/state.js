@@ -37,6 +37,8 @@ function normalize(s) {
   s.directives = Array.isArray(s.directives) ? s.directives : [];
   s.pendingHits = Array.isArray(s.pendingHits) ? s.pendingHits : [];
   s.oppWins = Array.isArray(s.oppWins) ? s.oppWins.filter(x => x && typeof x === "object") : []; // opposed.js
+  s.socReqs = Array.isArray(s.socReqs) ? s.socReqs.filter(x => x && typeof x === "object") : []; // social.js
+  s.lieChecks = Array.isArray(s.lieChecks) ? s.lieChecks.filter(x => x && typeof x === "object") : []; // social.js
   s.guide = !!s.guide;
   s.coId = typeof s.coId === "string" ? s.coId : "";
   s.missionTitle = typeof s.missionTitle === "string" ? s.missionTitle : "";

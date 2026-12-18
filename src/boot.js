@@ -108,6 +108,12 @@ function applyAction(a) {
   } else if (a.t === "editpc") {
     playerEditPc(a, c);
     return;
+  } else if (a.t === "liecheck") {
+    playerLieCheck(c);
+    return;
+  } else if (a.t === "socans") {
+    playerSocAnswer(a, c);
+    return;
   } else if (a.t === "hitans") {
     playerHitAnswer(a, c);
     return;
@@ -135,6 +141,7 @@ function applyAction(a) {
     const ask0 = (state.asks || []).find(x => x.kind === "call" && x.id === String(a.callId || ""));
     oppPhoneResult(c, a); // someone resisted this call: their Momentum if the roll failed (opposed.js)
     socialPhoneResult(c, a, ask0); // a request's roll: the social panel carries on (social.js)
+    if (a.socReq && !a.callId) socialFromPhone(c, a); // a request made from the phone (social.js)
     if (a.callId) askDrop("call", String(a.callId));
     incomingAddRoll(c, a);
     renderIncoming();

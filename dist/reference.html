@@ -1238,6 +1238,10 @@ body:not(.player) #sceneLow #noteScene2:focus{outline:2px solid var(--k-line);ou
 #popCard .cardTop .cname{font:600 20px var(--k-font-display);letter-spacing:.05em;text-transform:uppercase;color:var(--k-frame);background:none;border:0;padding:0}
 #popCard .cmean{display:none}
 #popCard .cardBtns{display:flex;flex-wrap:nowrap;gap:4px}
+/* Request (12-18): on the board's card and the social steps; the narrow pop-out keeps its one row of nine at 1024 */
+#popCard .cardBtns .btn[data-c=request]{display:none}
+
+#focus .cardBtns .btn[data-c=request],#popCard .cardBtns .btn[data-c=request]{background:var(--k-part-social)}
 #popCard.wrapBtns .cardBtns{flex-wrap:wrap}
 /* #popCard sits inside #side, whose .btn rule would otherwise win (padding 0: the labels ran off the bottom) */
 #side #popCard .cardBtns .btn{flex:none;white-space:nowrap;min-height:44px;font-size:16px;padding:0 14px 7px 10px;border-radius:0 22px 22px 0}
@@ -4080,7 +4084,8 @@ const SHEETS = [
     steps: [
       {
         t: "Say what one side asks of the other: one request.",
-        note: "Split a big goal into smaller requests. There are no set attribute and department pairs: pick what fits what is being said (p. 280).",
+        note: "Split a big goal into smaller requests. There are no set attribute and department pairs: pick what fits what is being said (p. 280). The request panel carries it through every step below.",
+        act: "request",
         try: "The Klingon Warrior demands the test character's phaser."
       },
       {
