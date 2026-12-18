@@ -2488,6 +2488,17 @@ async def social1217(b):
     check("a Notable refuses once a scene", await pg.is_disabled('[data-so="pick"][data-sov="refuse"]'))
     await pg.evaluate("socialDlg(charById('pc1'), 'mn'); dlg.so.aSucc = 2; dlg.so.rSucc = 0; dlg.so.step = 'out'; soDraw()"); await pg.wait_for_timeout(100)
     check("a Minor NPC can't refuse after losing", await pg.is_disabled('[data-so="pick"][data-sov="refuse"]') and "minor" in (await pg.inner_text("#dlgBody")).lower())
+    # a straight lie, typed: believed; the liar's side gains 1 Momentum per success the target was short (p. 256)
+    await pg.evaluate("state.momentum = 0; closeDlg(); socialDlg(charById('pc1'), 'mn')"); await pg.wait_for_timeout(100)
+    await pg.click('[data-so="add"][data-sok="lie"]'); await pg.fill("#soTN", "We're expected"); await pg.dispatch_event("#soTN", "input")
+    await pg.fill("#lN", "3"); await pg.click('[data-so="typed"][data-sop="l"]'); await pg.wait_for_timeout(80)
+    await pg.fill("#tN", "1"); await pg.click('[data-so="typed"][data-sop="t"]'); await pg.wait_for_timeout(80)
+    await pg.click('[data-sot="save"]'); await pg.wait_for_timeout(100)
+    check("a believed lie: the liar's side gains 3 Momentum (needed 4, scored 1)", await pg.evaluate("state.momentum") == 3, await pg.evaluate("state.momentum"))
+    # a Fatigued one asked: +1 to what they need
+    await pg.evaluate("charById('mn').kind = 'notable'; closeDlg(); const v = charById('vr'); v.stress = 0; socialDlg(charById('pc1'), 'vr'); dlg.so.aSucc = 2; dlg.so.step = 'resist'; soDraw()"); await pg.wait_for_timeout(80)
+    await pg.evaluate("closeDlg(); const p = charById('pc1'); p.stress = p.stressMax; save(); socialDlg(charById('mn'), 'pc1'); dlg.so.aSucc = 2; dlg.so.step = 'resist'; soDraw()"); await pg.wait_for_timeout(80)
+    check("a Fatigued resister needs 1 more (p. 256): 2 successes, Difficulty 3", "Difficulty 3 to resist" in await pg.inner_text("#dlgBody"), (await pg.inner_text("#dlgBody"))[:200])
     check("no page errors (social1217)", not errs, errs[:2])
 
 async def gesture1217(b):

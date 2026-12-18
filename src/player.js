@@ -712,7 +712,7 @@ function setup() {
     melee = !!(roll.atk && /melee/i.test((roll.atk.weapon || {}).type || "")),
     // Fatigued +1 (Core p. 278); within Reach of an enemy +1 unless it's a melee attack (p. 286); a second major action +1 (p. 289)
     base =
-      Math.max(0, num("rDiff", 1)) + (call && call.opp ? 0 : (isFatigued(c) ? 1 : 0) + reachDiff(c, melee) + (xmaj ? EXTRA_MAJOR.diff : 0));
+      Math.max(0, num("rDiff", 1)) + (call && (call.opp || call.soc) ? 0 : (isFatigued(c) ? 1 : 0) + reachDiff(c, melee) + (xmaj ? EXTRA_MAJOR.diff : 0));
   roll.tal = roll.tal || {};
   if ($("#rTal")) talentRead(roll.tal);
   // the player's talents that bear on this roll (talentfx.js): ticked ones change the numbers here
@@ -822,7 +822,7 @@ function rollInfo() {
   $("#rMode").hidden = g;
   $('label[for="rMode"]').hidden = g;
   $("#rRead").textContent =
-    need || s.fat.fails ? "" : s.n + (s.n === 1 ? " die" : " dice") + " against " + s.target + ", Difficulty " + s.diff + ", complication on " + (s.range > 1 ? 21 - s.range + " to 20" : "20");
+    need || s.fat.fails ? "" : s.n + (s.n === 1 ? " die" : " dice") + " against " + s.target + (socFirst() ? ", counting successes" : ", Difficulty " + s.diff) + ", complication on " + (s.range > 1 ? 21 - s.range + " to 20" : "20");
   if (need) {
     $("#rCost").textContent = "Choose an attribute and a department" + (g ? " to see the steps." : " to roll.");
     return;
@@ -855,7 +855,8 @@ function rollInfo() {
     return;
   }
   $("#rCost").textContent =
-    (s.fat.on && !(roll.call && roll.call.opp) ? "Fatigued: Difficulty " + s.diff + " includes +1. " : "") +
+    (s.fat.on && socFirst() ? "Fatigued: 1 success less (Core p. 256). " : "") +
+    (s.fat.on && !(roll.call && (roll.call.opp || roll.call.soc)) ? "Fatigued: Difficulty " + s.diff + " includes +1. " : "") +
     (s.reach ? "Within Reach of an enemy: +1. " : "") +
     (s.xmaj ? "Second major action: +1, and 2 Momentum. " : "") +
     (s.diff !== s.base ? "Difficulty " + s.diff + " after talents. " : "") +
@@ -924,9 +925,17 @@ function tally() {
   if (as && as.reroute) t.comps *= 2; // Reroute Power: each complication counts as two (Core p. 185)
   // defending in an opposed task while Fatigued: 1 less success, or none with the shut-down attribute (Core pp. 256 and 278)
   if (roll.call && roll.call.opp) t.total = defendSuccesses(t.total, pub.me, s.attr);
+  if (socFirst()) t.total = defendSuccesses(t.total, pub.me, s.attr);
+  if (socRole()) t.mom = 0;
   return t;
 }
+// a request's rolls (social.js): the asker's or liar's roll sets the bar like the defence in an opposed task (no Difficulty,
+// Fatigued takes a success off, p. 256); the one resisting rolls against the GM's number, which already counts their
+// Fatigue. Momentum from either is worked out and added on the GM screen when the GM applies it, so the phone banks none.
+const socRole = () => (roll && roll.call && roll.call.soc ? roll.call.soc.role : "");
+const socFirst = () => socRole() === "a" || socRole() === "l";
 function lineOf(t) {
+  if (socFirst()) return t.total + (t.total === 1 ? " success" : " successes") + ": that's what they must match.";
   if (roll.call && roll.call.opp) return t.total + (t.total === 1 ? " success" : " successes") + ": that is the attacker's Difficulty.";
   return (
     t.total +
@@ -988,7 +997,7 @@ function showResult() {
           : html`<span class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${(ship ? t.compA : t.comp)(v) ? " comp" : ""}">${raw(v)}</span>`;
     return html`<div class="rDie"><span class="rDieWho">${who || ""}</span>${raw(face)}<span class="rCap">${roll.rerolling && on ? "Picked to re-roll" : x}<small>${y}</small></span></div>`;
   };
-  const op0 = roll.call && roll.call.opp,
+  const op0 = roll.call && (roll.call.opp || socFirst()),
     sd = (s.tm && s.tm.shipCrit ? 2 : 1),
     tagged = !!(roll.assist || roll.assist2),
     word = op0 ? t.total + (t.total === 1 ? " success" : " successes") : t.ok ? "Success" : "Failure",
@@ -1012,10 +1021,11 @@ function showResult() {
   }
   const sh = roll.call && roll.call.shot,
     op = roll.call && roll.call.opp;
-  if (!t.ok && !op) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too.</p>';
+  if (!t.ok && !op && !socRole()) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too.</p>';
+  if (socRole()) h += html`<p class="sub">${socFirst() ? "The other side rolls next." : t.ok ? "You hold out." : "You fall short: comply, or refuse at a cost."} The GM screen works out any Momentum.</p>`;
   // someone resisted this call (the GM's Call for a roll, opposed.js): they won if it failed, 1 Momentum per success short
   const rs = roll.call && roll.call.res;
-  if (rs && !t.ok && oppGain(s.diff, t.total, rs.tie))
+  if (rs && !rs.soc && !t.ok && oppGain(s.diff, t.total, rs.tie))
     h += html`<p class="alert">${rs.name} won the opposed task and gains ${oppGain(s.diff, t.total, rs.tie)} Momentum: ${rs.side === "gm" ? "the GM adds it to Threat" : "it goes to the Momentum pool"} (Core p. 256).</p>`;
   if (sh)
     h += !t.ok
@@ -1196,7 +1206,7 @@ onDlg("r=shotsend", async b => {
 function pRecoverHtml(ok, left) {
   const c = pub.me,
     done = roll.recov || 0,
-    op = roll.call && (roll.call.opp || roll.call.shot);
+    op = roll.call && (roll.call.opp || roll.call.shot || roll.call.soc);
   if (!ok || op || roll.banked || done >= RECOVER.max || left < RECOVER.cost) return "";
   const who = (recoverOk(c, c) && c.stress > 0 ? [{id: c.id, name: "You"}] : []).concat(
     ((pub.scene || {}).turns || []).filter(t => t.crew && t.id !== c.id)

@@ -19,7 +19,12 @@ Format:
   pop-out (it would push a Notable's nine buttons to two rows at 1024); the social conflict steps have it too. The old "Resist with Stress" step stays: it's for any
   consequence, not only requests.
 - Tests: gm_test social1217; phone_test social1217.
-- Known nit: the log line for an asker's roll on a phone still says "against Difficulty 0" (or 1 when Fatigued).
+- Fixed the same day: social rolls on a phone went through the plain task screen, so an asker's roll counted as a
+  success against Difficulty 0 and banked Momentum, and a resister's spare Momentum could be banked on the phone and
+  again on Apply. Now the asker's and liar's rolls just count successes ("that's what they must match"), no phone
+  banks Momentum from a request, and the GM screen adds it once. Lie and threat rolls now give the winner their
+  Momentum too (p. 256). Fatigued (p. 256 external factors, p. 277): the one setting the bar scores 1 success less
+  (none with the shut-down attribute); the one resisting needs 1 more.
 ## 2026-12-17 Words about characters (Claude Opus 5.5)
 - The owner: characters and NPCs can be any gender, so no he or she for characters the app doesn't know. DESIGN.md
   "Words about characters"; a HANDOFF working rule; rules_test checks the app's text and our rules examples.

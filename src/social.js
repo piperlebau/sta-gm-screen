@@ -31,6 +31,9 @@ function soDice(c, a, d, focus, n) {
     dice = Array.from({length: 2 + clamp(n || 0, 0, 3)}, d20);
   return {dice, succ: dice.reduce((s, v) => s + scoreDie(v, t + dv, dv, !!focus), 0), comps: dice.filter(v => v === 20).length, target: t + dv};
 }
+// the number the one asked must reach: the asker's successes and the tools, +1 if they are Fatigued (Core pp. 256, 277)
+const soFat = c => (c && isFatigued(c) ? 1 : 0);
+const soDiff = (g, sc) => Math.max(0, g.aSucc + soAdds(sc, g.tgt).diff) + soFat(g.tgt ? charById(g.tgt) : null);
 const soSide = c => (c && isCrew(c) ? "crew" : "gm");
 // the Momentum a side gains: the crew's pool (up to 6), or Threat for an NPC side (p. 325)
 function soGain(side, n) {
@@ -98,7 +101,7 @@ function soDraw() {
   if (!c) return;
   const T = g.tgt ? charById(g.tgt) : null,
     add = soAdds(sc, g.tgt),
-    diff = g.aSucc == null ? null : Math.max(0, g.aSucc + add.diff),
+    diff = g.aSucc == null ? null : soDiff(g, sc),
     costBase = g.aSucc == null ? null : g.aSucc + add.fixed;
   let title = c.name + " makes a request",
     body = "",
@@ -250,6 +253,14 @@ function soMsg(t) {
 }
 // a roll landed: the asker's or the resister's successes
 function soLand(p, succ, how, line) {
+  // the asker's or liar's roll sets the bar; Fatigued takes a success off, or all with the shut-down attribute (p. 256).
+  // A phone has already done this.
+  if ((p === "a" || p === "l") && how !== "On their phone") {
+    const who = charById(dlg.so.id),
+      d = defendSuccesses(succ, who, dlg.so[p + "A"]);
+    if (d !== succ) line += " Fatigued: " + d + (d === 1 ? " success counts." : " successes count.");
+    succ = d;
+  }
   if (p === "l" || p === "t") {
     const t = dlg.so.tool;
     t[p + "S"] = succ;
@@ -266,7 +277,7 @@ function soLand(p, succ, how, line) {
     g.aHow = how;
     g.step = "resist";
     const add = soAdds(sc, g.tgt);
-    addLog(c.name + " makes a request" + (T ? " of " + T.name : "") + (g.text ? ': "' + g.text + '"' : "") + ". " + line + " Difficulty " + Math.max(0, succ + add.diff) + " to resist.", sc.id);
+    addLog(c.name + " makes a request" + (T ? " of " + T.name : "") + (g.text ? ': "' + g.text + '"' : "") + ". " + line + " Difficulty " + soDiff(g, sc) + " to resist.", sc.id);
   } else {
     g.rSucc = succ;
     g.rHow = how;
@@ -340,7 +351,7 @@ onDlg("so", async b => {
     const add = soAdds(sc, g.tgt),
       callId = uid(),
       tl = g.tool,
-      diff = p === "a" ? 0 : p === "t" ? soToolNeed(tl) : Math.max(0, g.aSucc + add.diff),
+      diff = p === "a" ? 0 : p === "t" ? soToolNeed(tl) : soDiff(g, sc),
       what =
         p === "a"
           ? "Your request" + (T ? " of " + T.name : "") + ": your successes set the Difficulty to resist"
@@ -386,7 +397,7 @@ function soApply() {
     T = g.tgt ? charById(g.tgt) : null,
     sc = cur(),
     add = soAdds(sc, g.tgt),
-    diff = Math.max(0, g.aSucc + add.diff),
+    diff = soDiff(g, sc),
     won = g.rSucc >= diff,
     name = T ? T.name : "They";
   let line = "";
@@ -447,7 +458,14 @@ function socialPhoneResult(c, a, ask) {
 // position moves the bar (p. 282); success leaves a fear trait; either way a hostility trait. g.tool: {k, name, cost, ...}
 // what the target needs: more than the liar (p. 280); for a threat, the intimidator's successes moved by who holds the
 // stronger position (p. 282)
-const soToolNeed = t => (t.k === "lie" ? (t.lS || 0) + 1 : Math.max(0, (t.lS || 0) + (t.pos || 0)));
+// an opposed roll's Momentum (Core p. 256): the winner of a lie or threat roll gains 1 per success the other side was
+// short or over, to the crew's pool or, for an NPC side, Threat. Returns the log words.
+function soToolGain(who, n) {
+  if (!who || n <= 0) return "";
+  const g = soGain(soSide(who), n);
+  return g ? " " + who.name + "'s side: " + g + "." : "";
+}
+const soToolNeed = t => (t.k === "lie" ? (t.lS || 0) + 1 : Math.max(0, (t.lS || 0) + (t.pos || 0))) + soFat(dlg.so && dlg.so.tgt ? charById(dlg.so.tgt) : null);
 function soToolRolls(t, c, T) {
   const phoneT = T && local && isCrew(T) && T.kind === "pc",
     side = (p, who, cap_, can) =>
@@ -483,7 +501,7 @@ function soToolDraw() {
   } else {
     const lie = t.k === "lie",
       done = t.lS != null && (lie && t.play === "secret" ? true : t.tS != null),
-      wins = done && !(lie && t.play === "secret") && (lie ? t.tS > t.lS : t.tS >= soToolNeed(t));
+      wins = done && !(lie && t.play === "secret") && t.tS >= soToolNeed(t);
     title = lie ? c.name + " tells a lie" : c.name + " intimidates " + tn;
     body = html`<div class="eRows">${eText("soTN", lie ? "The lie" : "The threat", t.name, lie ? "What they claim" : "What they threaten")}${
       lie
@@ -564,6 +582,7 @@ onDlg("sot", b => {
   }
   t.name = (($("#soTN") && $("#soTN").value) || t.name || "").trim();
   if (!t.name) return $("#soTN") && $("#soTN").focus();
+  let gainNote = "";
   const mk = (kind, name, eff, extra) => {
     sc.social = list(sc.social).concat(Object.assign({id: uid(), tgt: g.tgt, k: kind, name, eff, by: c.id}, extra || {}));
   };
@@ -576,18 +595,20 @@ onDlg("sot", b => {
     addLog(c.name + " makes an offer: " + t.name + (cost ? ". Its cost: " + cost : "") + ".", sc.id);
   } else if (t.k === "lie") {
     const secret = t.play === "secret";
-    if (!secret && t.tS > t.lS) addLog(tn + " sees through " + c.name + "'s lie: " + t.name + ".", sc.id);
+    const need = soToolNeed(t);
+    if (!secret && t.tS >= need) addLog(tn + " sees through " + c.name + "'s lie: " + t.name + "." + soToolGain(T, t.tS - need), sc.id);
     else {
+      if (!secret) gainNote = soToolGain(c, need - t.tS);
       mk("lie", t.name, 1, {secret, ls: t.lS});
       // a secret lie stays off the phones (p. 282): the GM's log only
-      addLog(c.name + " tells a lie" + (T ? " to " + T.name : "") + ": " + t.name + (secret ? ". Kept secret." : ". Believed."), sc.id, "", {gm: secret});
+      addLog(c.name + " tells a lie" + (T ? " to " + T.name : "") + ": " + t.name + (secret ? ". Kept secret." : ". Believed." + gainNote), sc.id, "", {gm: secret});
     }
   } else if (t.k === "intim") {
     const need = soToolNeed(t);
-    if (t.tS >= need) addLog(tn + " shrugs off " + c.name + "'s threat (" + t.tS + " against " + need + "). Later threats this scene are harder.", sc.id);
+    if (t.tS >= need) addLog(tn + " shrugs off " + c.name + "'s threat (" + t.tS + " against " + need + "). Later threats this scene are harder." + soToolGain(T, t.tS - need), sc.id);
     else {
       mk("intim", "Fears: " + t.name, 1);
-      addLog(c.name + " intimidates " + tn + ": " + t.name + ".", sc.id);
+      addLog(c.name + " intimidates " + tn + ": " + t.name + "." + soToolGain(c, need - t.tS), sc.id);
     }
     // either way, it's hostile (p. 282): a scene trait of bad blood
     const bad = "Bad blood: " + c.name + (T ? " and " + T.name : "");
@@ -606,7 +627,7 @@ function soPickPush(g) {
     T = charById(g.tgt),
     sc = cur(),
     add = soAdds(sc, g.tgt),
-    diff = Math.max(0, g.aSucc + add.diff),
+    diff = soDiff(g, sc),
     cost = g.aSucc + add.fixed + Math.floor((g.mom || 0) / 2);
   return {
     kind: "socpick",
@@ -694,7 +715,7 @@ function lieCheckItems() {
       id: x.id,
       title: c.name + " asks: is someone lying?",
       text: lies.length
-        ? lies.map(t => (charById(t.by) || {}).name + " lied: " + t.name + ". To see through it, " + c.name + " needs " + ((t.ls || 0) + 1) + " or more successes.").join(" ") + " Call for a roll; whatever fits how they look."
+        ? lies.map(t => (charById(t.by) || {}).name + " lied: " + t.name + ". To see through it, " + c.name + " needs " + ((t.ls || 0) + 1 + soFat(c)) + " or more successes.").join(" ") + " Call for a roll; whatever fits how they look."
         : "No secret lie was told to them. Call for a roll anyway, so the table can't tell.",
       btns: lies.length ? [["Seen through", "lc", "seen", x.id, 1], ["Still believed", "lc", "done", x.id]] : [["Done", "lc", "done", x.id, 1]]
     });
