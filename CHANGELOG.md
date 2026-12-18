@@ -24,6 +24,7 @@ Format:
   and role (a rank means Starfleet). Putting the medkit down takes the hypospray from the weapons.
 - Every sheet (GM, phone, reference) shows a Gear part. Tests: rules (20 gear checks), builder, GM. Full suite ALL OK.
 - Part 2 next: the Obtain gear panel (R2), the phone's Ask for gear (R3, R4), teams, the Overburdened trait.
+- Her answer (12-18): skip the medical shotgun and the transport inhibitor rifle (both need new attack rules).
 ## 2026-12-18 Mockup row R: gear (Claude Opus 5.5)
 - Build list item 1 (docs/check/build-list-1218.md): Sheet rows 10, 12, 37, 39 to 46, 59; her answer 1 of 12-10.
   R1 a character's gear (standard on one line, carried 2 of 2, worn); R2 Obtain gear (no hurry is free; when time
