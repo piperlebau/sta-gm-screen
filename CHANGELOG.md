@@ -3,6 +3,15 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-18 Mockup row R: gear (Claude Opus 5.5)
+- Build list item 1 (docs/check/build-list-1218.md): Sheet rows 10, 12, 37, 39 to 46, 59; her answer 1 of 12-10.
+  R1 a character's gear (standard on one line, carried 2 of 2, worn); R2 Obtain gear (no hurry is free; when time
+  matters, Opportunity from Momentum or Threat, Escalation always Threat; carrying limit in red); R3 the phone's My
+  gear and Ask for; R4 the GM confirms a phone's ask in the same panel. Book: Core pp. 238 to 240, 244, 246.
+- Builder starting gear has no mockup: it is the existing equipment line on the last step, filled from rank and division.
+- The canvas's 52 older pages carried an older copy of the parts kit (from a path outside the repo). The generators now
+  read design/kit; all pages regenerated. Only the embedded kit lines changed (checked by diff).
+- Not built yet: waiting for her review of row R.
 ## 2026-12-18 Rule 1 clean-up: copied rule sentences reworded (Claude Opus 5.5)
 - HANDOFF item 5. 43 rule texts in species_a.json, species_b.json and talents.json shared 12 to 22 words with the
   books. All 43 are reworded and now share no run of 7 words. Same meaning; 3 small fixes from reading the book:

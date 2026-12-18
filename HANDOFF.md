@@ -172,7 +172,7 @@ Subagents (your judgment):
 1. **Her first session is not played yet** (2026-12-13 was skipped). After it, ask her what it turned up. Fix that first.
 2. **The redesign** (CHANGELOG "Redesign", docs/design-critique.md, docs/gm-actions-ranked.md). New features wait
    until step 4 is done.
-   - Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to Q). Its pages and generators are in
+   - Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to R). Its pages and generators are in
      design/canvas-a/ (README there). Publish changed pages with mode "patch".
    - Parts kit artifact: slug 6d86f9e8-7e12-43bb-bf5e-a3979d0ddb78 (its project/ is design/kit/). Send changed files,
      then design-system.json last, with lastChange updated.

@@ -414,6 +414,34 @@
    "w": 1280,
    "h": 670,
    "title": "Q9 Waiting for the asker's phone"
+  },
+  "R1-gear-card.dc.html": {
+   "h": 670,
+   "title": "R1 A character's gear: standard, carried, worn",
+   "w": 1280,
+   "x": 0,
+   "y": 19060
+  },
+  "R2-gear-requisition.dc.html": {
+   "h": 670,
+   "title": "R2 Obtain gear: time, items, armour, a team, who pays",
+   "w": 1280,
+   "x": 1360,
+   "y": 19060
+  },
+  "R3-gear-phone.dc.html": {
+   "h": 844,
+   "title": "R3 The phone: my gear, ask for more",
+   "w": 390,
+   "x": 2720,
+   "y": 19060
+  },
+  "R4-gear-incoming.dc.html": {
+   "h": 670,
+   "title": "R4 The GM confirms a phone's ask",
+   "w": 1280,
+   "x": 3190,
+   "y": 19060
   }
  },
  "createdOnFiles": {
@@ -564,6 +592,21 @@
    "size": "m",
    "fill": "purple",
    "text": "The tools:\nLie: its own roll; the target needs more successes to see through it. Believed: a trait; the liar's complication range +1. Found out: the trait goes, the liar takes a complication. Against a player: straight, or secret. Secret lies: the phone always offers 'Is someone lying?' (your pick); no card ever carries a lie.\nEvidence: +1 per piece accepted.\nIntimidate: both roll; success puts a fear trait on the target; failure makes later threats harder that scene; either way a hostility trait.\nOffer: no roll; a trait and a complication (its cost); a change, so a refused request can be asked again."
+  },
+  "cueR": {
+   "fill": "purple",
+   "size": "m",
+   "text": "How it runs:\n1. Standard issue is always on hand and never listed as carried.\n2. Carried: two items, or one large or two-handed one. More: the Overburdened trait.\n3. Worn: one suit or armour.\n4. Obtain gear: no hurry is free. When time matters, Opportunity is paid from Momentum or by adding Threat; Escalation always adds Threat, once per kind of item.\n5. A phone asks; the GM confirms in the same panel.\n6. The builder fills starting gear (sidearm by rank and division, toolkit, medkit).",
+   "w": 460,
+   "x": 4550,
+   "y": 19060
+  },
+  "rowR": {
+   "kind": "title1",
+   "maxW": 4500,
+   "text": "R: gear (Sheet rows 10, 12, 37, 39 to 46, 59; Core pp. 238 to 246). A carried-gear list on each character, and one Obtain gear panel.",
+   "x": 0,
+   "y": 18760
   }
  },
  "order": [
@@ -625,7 +668,11 @@
   "Q6-social-intimidate.dc.html",
   "Q7-social-secret-phone.dc.html",
   "Q8-social-asker-phone.dc.html",
-  "Q9-social-waiting.dc.html"
+  "Q9-social-waiting.dc.html",
+  "R1-gear-card.dc.html",
+  "R2-gear-requisition.dc.html",
+  "R3-gear-phone.dc.html",
+  "R4-gear-incoming.dc.html"
  ],
  "pages": [],
  "title": "STA GM screen: LCARS pop-ups (option a)"

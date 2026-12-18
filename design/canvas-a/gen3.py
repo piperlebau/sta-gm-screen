@@ -1,8 +1,9 @@
+import os
 # Step 4 mockups: the task roll in the docked action panel, built from the parts kit's own classes and tokens.
 import json, re
 from gen import board, roster, ab, OUT, LIL, RED, INK, DIM
 
-K = "/home/claude/kit/project/"
+K = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kit") + "/"  # the parts kit in this repo (design/kit), never a copy
 tk = json.load(open(K + "tokens.json"))
 v = lambda x: "var(--" + x[1:-1] + ")" if x.startswith("{") else x
 ROOT = ":root{" + "".join(f"--{t['name']}:{v(t['value'])};" for t in tk["color"]["tokens"])
