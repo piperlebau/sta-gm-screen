@@ -11,7 +11,10 @@ Format:
 - Builder starting gear has no mockup: it is the existing equipment line on the last step, filled from rank and division.
 - The canvas's 52 older pages carried an older copy of the parts kit (from a path outside the repo). The generators now
   read design/kit; all pages regenerated. Only the embedded kit lines changed (checked by diff).
-- Not built yet: waiting for her review of row R.
+- Her answers (12-18): 1) a full carried-gear list on each character (the builder fills it at the start); 2) Obtain
+  gear starts on No hurry, but on Time matters during combat or a challenge; 3) Ask for gear on the phone stays, kept
+  small (the GM screen does everything without it).
+- Not built yet.
 ## 2026-12-18 Rule 1 clean-up: copied rule sentences reworded (Claude Opus 5.5)
 - HANDOFF item 5. 43 rule texts in species_a.json, species_b.json and talents.json shared 12 to 22 words with the
   books. All 43 are reworded and now share no run of 7 words. Same meaning; 3 small fixes from reading the book:
