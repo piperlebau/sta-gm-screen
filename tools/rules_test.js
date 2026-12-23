@@ -19,7 +19,7 @@ vm.runInContext(
   "const GEARLIST = " + fs.readFileSync(path.join(root, "data", "gearlist.json"), "utf8") + ";\n" +
     ["common.js", "rules.js", "gear.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") +
     expose +
-    "\n;Object.assign(this, {startingGear, gearDuty, gearLoad, gearOver, gearClean, hasMedkit, gearStdNames, gearSheetHtml, seniorRank, gearCost, gearOpp, obtainableWeapons, gearPickInfo});",
+    "\n;Object.assign(this, {startingGear, gearDuty, gearGuessMajor, gearLoad, gearOver, gearClean, hasMedkit, gearStdNames, gearSheetHtml, seniorRank, gearCost, gearOpp, obtainableWeapons, gearPickInfo});",
   ctx
 );
 const R = ctx;
@@ -1167,6 +1167,9 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   check("gear: standard issue is carried by nobody", !sg({major: "medicine"}).gear.carried.length);
   check("gear: two items fit", R.gearOver({carried: [{id: "torch"}, {id: "beacon"}]}) === 0);
   check("gear: a third is one too many", R.gearOver({carried: [{id: "torch"}, {id: "beacon"}, {id: "imager"}]}) === 1);
+  check("gear: the major department guess: the highest department if it's Security, Engineering or Medicine", R.gearGuessMajor({departments: {command: 2, security: 4, engineering: 3}}) === "security" && R.gearGuessMajor({departments: {science: 5, medicine: 4}}) === "" && R.gearGuessMajor({}) === "");
+  check("gear: pattern enhancers cost 3 as a set of three (Opportunity 1 each, pp. 240, 247)", R.gearCost([{k: "g", id: "enhancers"}], {now: true}).opp === 3);
+  check("gear: counted in items: two large items are 1 over, a large one and a small one 1 over, a large one and two small 2 (p. 240)", [[{large: true}, {large: true}], [{large: true}, {id: "torch"}], [{large: true}, {id: "torch"}, {id: "beacon"}]].map(x => R.gearOver({carried: x})).join() === "1,1,2");
   check("gear: a large item counts as two", R.gearLoad({carried: [{name: "Phaser rifle", large: true}]}) === 2);
   const cl = R.gearClean({std: ["medkit", "nope"], carried: [{id: "torch"}, {id: "bogus"}, {name: "Heirloom bat'leth", pe: true}], worn: "torch"});
   check("gear: cleaning keeps known ids and named items", JSON.stringify(cl) === JSON.stringify({std: ["medkit"], carried: [{id: "torch"}, {name: "Heirloom bat'leth", pe: true, large: false}], worn: ""}), cl);
@@ -1178,7 +1181,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   // obtaining (Core pp. 238 to 240, 245, 246)
   const wt = [{name: "Phaser rifle (type-3)", size: "2H", cost: "Opp. 1, Esc. 2"}, {name: "Phaser type-1", size: "1H", cost: "Standard"}, {name: "Disruptor pistol", size: "1H", cost: "Not available"}, {name: "Unarmed strike", size: "1H", cost: ""}];
   const gc = (picks, o) => R.gearCost(picks, Object.assign({wt, now: true}, o));
-  check("obtain: no hurry: no Opportunity, but Escalation is still paid (pp. 238, 239)", (x => x.opp === 0 && x.esc === 3)(gc([{k: "g", id: "armour"}, {k: "w", name: "Phaser rifle (type-3)"}], {now: false})));
+  check("obtain: no hurry is free", gc([{k: "g", id: "armour"}, {k: "w", name: "Phaser rifle (type-3)"}], {now: false}).opp === 0 && gc([{k: "g", id: "armour"}], {now: false}).esc === 0);
   const m = gc([{k: "g", id: "armour"}, {k: "w", name: "Phaser rifle (type-3)"}, {k: "g", id: "team-science"}]);
   check("obtain: the mockup's example: Opportunity 3, Escalation 3", m.opp === 3 && m.esc === 3, m);
   check("obtain: a security team costs Escalation 1", gc([{k: "g", id: "team-security"}]).esc === 1);

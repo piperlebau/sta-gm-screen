@@ -453,10 +453,11 @@ function socialPhoneResult(c, a, ask) {
 }
 
 // ---- the social tools (pp. 280 to 283; mockup Q5, Q6). Evidence and offers need no roll. A lie: the liar rolls, the
-// target needs MORE successes to see through it (p. 280); straight (the target rolls now) or secret (no roll unless the
+// target needs as many successes as the liar to see through it (the owner's ruling of 2026-12-23: the opposed-task rule,
+// p. 256, and the example on p. 281, over p. 280's "more successes"); straight (the target rolls now) or secret (no roll unless the
 // target suspects; p. 282). Intimidation: the intimidator rolls, the target resists (whatever fits), the stronger
 // position moves the bar (p. 282); success leaves a fear trait; either way a hostility trait. g.tool: {k, name, cost, ...}
-// what the target needs: more than the liar (p. 280); for a threat, the intimidator's successes moved by who holds the
+// what the target needs: the liar's successes (p. 256); for a threat, the intimidator's successes moved by who holds the
 // stronger position (p. 282)
 // an opposed roll's Momentum (Core p. 256): the winner of a lie or threat roll gains 1 per success the other side was
 // short or over, to the crew's pool or, for an NPC side, Threat. Returns the log words.
@@ -465,7 +466,7 @@ function soToolGain(who, n) {
   const g = soGain(soSide(who), n);
   return g ? " " + who.name + "'s side: " + g + "." : "";
 }
-const soToolNeed = t => (t.k === "lie" ? (t.lS || 0) + 1 : Math.max(0, (t.lS || 0) + (t.pos || 0))) + soFat(dlg.so && dlg.so.tgt ? charById(dlg.so.tgt) : null);
+const soToolNeed = t => (t.k === "lie" ? t.lS || 0 : Math.max(0, (t.lS || 0) + (t.pos || 0))) + soFat(dlg.so && dlg.so.tgt ? charById(dlg.so.tgt) : null);
 function soToolRolls(t, c, T) {
   const phoneT = T && local && isCrew(T) && T.kind === "pc",
     side = (p, who, cap_, can) =>
@@ -715,7 +716,7 @@ function lieCheckItems() {
       id: x.id,
       title: c.name + " asks: is someone lying?",
       text: lies.length
-        ? lies.map(t => (charById(t.by) || {}).name + " lied: " + t.name + ". To see through it, " + c.name + " needs " + ((t.ls || 0) + 1 + soFat(c)) + " or more successes.").join(" ") + " Call for a roll; whatever fits how they look."
+        ? lies.map(t => (charById(t.by) || {}).name + " lied: " + t.name + ". To see through it, " + c.name + " needs " + ((t.ls || 0) + soFat(c)) + " or more successes.").join(" ") + " Call for a roll; whatever fits how they look."
         : "No secret lie was told to them. Call for a roll anyway, so the table can't tell.",
       btns: lies.length ? [["Seen through", "lc", "seen", x.id, 1], ["Still believed", "lc", "done", x.id]] : [["Done", "lc", "done", x.id, 1]]
     });

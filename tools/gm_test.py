@@ -2292,9 +2292,6 @@ async def board1215(b):
     await pg.click("#dlgOk"); await pg.wait_for_timeout(150)
     r = await pg.evaluate("(c => JSON.stringify([state.momentum, state.threat, list(state.gearAsks).length, list(c.gear.carried).some(e => e.id === 'medkit'), list(c.attacks).some(a => a.name === 'Anesthetic hypospray')]))(charById('pc1'))")
     check("given free: pools unchanged, the ask gone, medkit carried with its hypospray", r == "[0,10,0,true,true]", r)
-    await pg.evaluate("obtainDlg(charById('pc1')); dlg.ob.now = false; dlg.ob.picks = [{k: 'w', name: 'Pulse grenade'}]; obDraw()"); await pg.wait_for_timeout(100)
-    check("no hurry still pays Escalation: a pulse grenade is 2 Threat (pp. 238, 239)", await pg.inner_text("#dlgOk") == "Obtain: 2 Threat", await pg.inner_text("#dlgOk"))
-    await pg.click("#dlgCancel"); await pg.wait_for_timeout(80)
     check("a third item carried: Overburdened 1 again", await pg.evaluate("cur().traits.some(t => /Overburdened/.test(t.name) && t.potency === 1)"))
     await pg.evaluate("cur().traits = cur().traits.filter(t => !/Science team|Overburdened/.test(t.name)); save(); renderScene()")  # leave the scene as the later checks expect
     await pg.click('#focus .cardBtns [data-c="open"]'); await pg.wait_for_timeout(100)
@@ -2546,7 +2543,7 @@ async def social1217(b):
     await pg.fill("#lN", "3"); await pg.click('[data-so="typed"][data-sop="l"]'); await pg.wait_for_timeout(80)
     await pg.fill("#tN", "1"); await pg.click('[data-so="typed"][data-sop="t"]'); await pg.wait_for_timeout(80)
     await pg.click('[data-sot="save"]'); await pg.wait_for_timeout(100)
-    check("a believed lie: the liar's side gains 3 Momentum (needed 4, scored 1)", await pg.evaluate("state.momentum") == 3, await pg.evaluate("state.momentum"))
+    check("a believed lie: the liar's side gains 2 Momentum (needed 3, a tie seeing through it; scored 1)", await pg.evaluate("state.momentum") == 2, await pg.evaluate("state.momentum"))
     # a Fatigued one asked: +1 to what they need
     await pg.evaluate("charById('mn').kind = 'notable'; closeDlg(); const v = charById('vr'); v.stress = 0; socialDlg(charById('pc1'), 'vr'); dlg.so.aSucc = 2; dlg.so.step = 'resist'; soDraw()"); await pg.wait_for_timeout(80)
     await pg.evaluate("closeDlg(); const p = charById('pc1'); p.stress = p.stressMax; save(); socialDlg(charById('mn'), 'pc1'); dlg.so.aSucc = 2; dlg.so.step = 'resist'; soDraw()"); await pg.wait_for_timeout(80)
@@ -2800,11 +2797,45 @@ async def turns1216(b):
     check("the combat round steps name the board's Turn done", "Press Turn done on the board" in t and "top of In this scene" not in t)
     check("no page errors (turns1216)", not errs, errs[:2])
 
+async def recheck1223(b):
+    """2026-12-23, the proof recheck and her calls: Battle stations only before anyone acts (Game Toolkit p. 29); Fill
+    standard gear guesses the major department and lets the GM change it (p. 141); the 24th Century ship talents in the
+    spaceframe builder (c24 p. 23); an allied NPC adds a talent's Threat like a player (p. 347)."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {"rank": "Lieutenant", "role": ""})
+    await pg.evaluate("""() => { const c = charById('pc1'); c.departments = {command: 2, conn: 1, security: 4, engineering: 3, science: 2, medicine: 1}; delete c.gear;
+      const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      const s = fromShip(sh('Constitution-class'), 'USS Ajax', 'crew'); s.id = 'aj'; s.sceneId = cur().id; state.chars.push(s); save(); renderRoster(); renderScene(); }""")
+    await pg.wait_for_timeout(150)
+    await pg.evaluate("cur().round = 2; save()")
+    await pg.click("#alertBtn"); await pg.wait_for_timeout(150)
+    body = await pg.inner_text("#dlgBody")
+    check("mid-fight, Battle stations explains Prepare instead of raising the alert", "Prepare" in body and "p. 29" in body, body[:200])
+    before = await pg.evaluate("charById('aj').alert || ''")
+    await pg.click("#dlgCancel"); await pg.wait_for_timeout(80)
+    check("mid-fight: the alert didn't change", await pg.evaluate("charById('aj').alert || ''") == before)
+    await pg.evaluate("cur().round = 1; save()")
+    await pg.evaluate("gearDlg(charById('pc1'))"); await pg.wait_for_timeout(120)
+    check("Fill standard gear: guesses Security from the highest department, so a type-2", await pg.input_value("#gearMajor") == "security" and "type-2" in await pg.inner_text("#dlgBody"))
+    await pg.select_option("#gearMajor", "engineering"); await pg.wait_for_timeout(120)
+    t = await pg.inner_text("#dlgBody")
+    check("changing it to Engineering: a toolkit and a type-1", "Engineering toolkit" in t and "type-1" in t, t[:300])
+    await pg.click('[data-gear="fill"]'); await pg.wait_for_timeout(120)
+    check("filled with the GM's choice", await pg.evaluate("charById('pc1').gear.std.includes('toolkit') && charById('pc1').attacks.some(a => a.name === 'Phaser type-1')"))
+    await pg.evaluate("closeDlg(); spaceframeDlg()"); await pg.wait_for_timeout(200)
+    opts = await pg.evaluate("[...document.querySelectorAll('.sfMoreT option')].map(o => o.textContent).join('|')")
+    check("the spaceframe builder offers the 24th Century ship talents", "Astrometrics Lab" in opts and "24th Century guide" in opts, opts[:200])
+    r = await pg.evaluate("""() => { const ally = {id: 'al', name: 'Ally', kind: 'npc', side: 'gm', ally: true, special: [{name: 'Guile and Cunning'}]};
+      const foe = Object.assign({}, ally, {ally: false});
+      return [talentRows(ally, {crew: true}, 'hider')[0].npc, talentRows(foe, {crew: true}, 'hider')[0].npc]; }""")
+    check("Guile and Cunning: an ally adds the Threat, an adversary spends it (p. 347)", r == [False, True], r)
+    check("no page errors (recheck1223)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

@@ -128,7 +128,7 @@ for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTal
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "talentfx.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "sheetfrom.js", "gearpanel.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
 SF = opt("spaceframes.json") or {"frames": [], "profiles": [], "records": [], "specialRules": {}, "refitTable": []}
-SF["talentReq"] = {t["name"]: t.get("requirement") or "" for t in opt("ship_talents.json") or []}  # Core pp. 218 to 225
+SF["talentReq"] = {t["name"]: t.get("requirement") or "" for t in (opt("ship_talents.json") or []) + (C24.get("shipTalents") or [])}  # Core pp. 218 to 225; c24 p. 23
 app = "const SPACEFRAMES = " + json.dumps(SF, ensure_ascii=False).replace("</", "<\\/") + ";\n" + app
 # published adventures: own-words scene notes and page numbers (adventures.js); the book itself stays the GM's own PDF
 app = "const ADVENTURES = " + json.dumps(opt("adventures.json"), ensure_ascii=False).replace("</", "<\\/") + ";\n" + app

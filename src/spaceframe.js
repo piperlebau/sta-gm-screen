@@ -4,7 +4,7 @@
 const sfOpt = (v, label, on, off) => html`<option value="${v}"${on ? " selected" : ""}${off ? " disabled" : ""}>${label}</option>`;
 const sfTalents = () =>
   Object.values(byId)
-    .filter(e => e && e.group === "Starship talents")
+    .filter(e => e && /^Starship talents/.test(e.group || "")) // the Core's and the 24th Century guide's (c24 p. 23: usable at creation)
     .sort((a, b) => a.title.localeCompare(b.title));
 function spaceframeDlg() {
   const year = (state.campaign && +state.campaign.year) || 2371;
@@ -104,7 +104,7 @@ function sfInput() {
   $("#sfMore").innerHTML =
     html`${Array.from({length: need}, (_, i) => html`<label for="sfMore${i}">Talent ${fixed + i + 1}</label><select id="sfMore${i}" class="sfMoreT"><option value="">Pick</option>${all.map(e => {
       const q = why(e.title);
-      return sfOpt(e.title, e.title + (e.cost ? " (" + e.cost + ")" : "") + (q.ok ? "" : ": needs " + q.why), s.more[i] === e.title, !q.ok);
+      return sfOpt(e.title, e.title + (e.cost ? " (" + e.cost + (e.book === "c24" ? "; 24th Century guide" : "") + ")" : e.book === "c24" ? " (24th Century guide)" : "") + (q.ok ? "" : ": needs " + q.why), s.more[i] === e.title, !q.ok);
     })}</select>`)}`;
   // talents with a choice: which system or department (Redundant Systems, Dedicated Personnel, Expansive Department)
   const withChoice = F.talents

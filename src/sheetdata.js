@@ -62,7 +62,7 @@ const SHEETS = [
         t: "You pick who goes first: normally a player character.",
         note: "The one the story points to, or the highest Daring if unclear. If the NPCs clearly have the jump, as in an ambush, an NPC can go first; if it's unclear, 1 Threat lets one."
       },
-      {t: "That character takes one major action and any minor actions.", note: "Press Turn done on the board when they're done, or tap their turn word in In this scene.", try: "Tap Ready on the test character's row."},
+      {t: "That character takes one major action and one minor action (a second minor action costs 1 Momentum, p. 288).", note: "Press Turn done on the board when they're done, or tap their turn word in In this scene.", try: "Tap Ready on the test character's row."},
       {
         t: "The other side picks who goes next, from those who haven't acted.",
         note: "To keep the initiative instead: 2 Momentum (a player can add 2 Threat instead; NPCs pay 2 Threat). Whoever gets the turn then hands the next one to the other side.",
@@ -147,7 +147,7 @@ const SHEETS = [
       },
       {
         t: "Either side may use a social tool first. Each is an action and usually leaves a trait.",
-        note: "Deception: opposed, the liar rolls first; the target needs more successes than the liar to see through it, and a fooled target gains a trait for the lie. Evidence: a trait that makes asking possible or 1 easier. Intimidation: opposed, easier from strength; it leaves a fear trait, or makes later threats harder, and breeds hostility. Negotiation: an offer trait and a complication for its cost (pp. 280 to 283).",
+        note: "Deception: opposed, the liar rolls first; the target needs as many successes as the liar to see through it (pp. 256, 281), and a fooled target gains a trait for the lie. Evidence: a trait that makes asking possible or 1 easier. Intimidation: opposed, easier from strength; it leaves a fear trait, or makes later threats harder, and breeds hostility. Negotiation: an offer trait and a complication for its cost (pp. 280 to 283).",
         act: "trait",
         try: "Add the trait Outnumbered to the scene: the Klingon's intimidation worked."
       },

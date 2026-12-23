@@ -3,6 +3,19 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-23 Recheck with proof, her calls on the book check (Claude Opus 5.5)
+- Her concern: other unread claims like the pattern enhancer one. The 193 items the 12-18 checkers marked Correct were
+  rechecked blind, each statement backed by exact book words that a script confirmed on the page
+  (tools/recheck/). 181 held, none Wrong. Report: docs/check/recheck-1223.md.
+- Fixed: Vorta "may" roll 2d20; Technopathy "holding and operating"; Telefocals' trait and downside; Psychokinesis
+  numbers; an allied NPC adds talent Threat (talentfx.js npc flag, p. 347); the Quickstart machine's comms; the round
+  steps' minor action (p. 288).
+- Her calls: a tie sees through a lie (social.js, opposed.js, conflict.json; pp. 256, 281 over p. 280's "more"); no
+  hurry is fully free, Escalation included (p. 238; replaces the 12-18 ruling below, reverted from a8cd524);
+  Overburdened counts items (gearOverList); pattern enhancers 3 for a set; See All, Admit Nothing counts any Momentum;
+  Battle stations explains Prepare once anyone has acted (roster.js); the 24th Century ship talents in the spaceframe
+  builder; Fill standard gear guesses the major department (gearGuessMajor) and the GM can change it.
+- Tests: rules (434), GM (recheck1223; the lie tie), phone (lie check number). Full suite ALL OK.
 ## 2026-12-18 Drift and never-read check, coverage refresh; Stress to the group (Claude Opus 5.5)
 - Her request: check whether summaries drifted from the books, read every book the app uses, and refresh coverage. Five
   fresh checkers, 213 items (texts changed since the 12-02 check; the 24th Century guide, Technical Manual, Quickstart,

@@ -596,7 +596,7 @@
   "attributes": "+1 Insight, +1 Presence, +1 Reason",
   "ability": {
    "name": "The Voice of the Founders",
-   "text": "When you use Direct or Assist to help or command a fellow Dominion servant (a Jem'Hadar, a lower-status Vorta, or someone from an allied state), roll 2d20 for the assist and use both dice. If you are captured, a minor action sets off a termination implant that kills you. When you die, your next clone takes your place as the next mission begins. Some Vorta may take the Telepathy or Psychokinesis talents (Core p. 156)."
+   "text": "When you use Direct or Assist to help or command a fellow Dominion servant (a Jem'Hadar, a lower-status Vorta, or someone from an allied state), you may roll 2d20 for the assist and use both dice. If you are captured, a minor action sets off a termination implant that kills you. When you die, your next clone takes your place as the next mission begins. Some Vorta may take the Telepathy or Psychokinesis talents (Core p. 156)."
   },
   "talents": [
    {
@@ -634,7 +634,7 @@
    },
    {
     "name": "Technopathy",
-    "text": "For 1 Stress, you may work technology within Close range as though you held it. Anyone physically holding it may cancel or override what you do, and every action or roll it needs still applies.",
+    "text": "For 1 Stress, you may work technology within Close range as though you held it. Anyone holding and operating it may cancel or override what you do, and every action or roll it needs still applies.",
     "page": 115,
     "requirement": "Xahean, or gamemaster's permission"
    }
@@ -791,7 +791,7 @@
    },
    {
     "name": "See All, Admit Nothing",
-    "text": "Each NPC complication lets you put 1 Momentum in the group pool. Once in a mission, if this has already given you Momentum earlier in the mission, you may pay 2 Momentum (Immediate) to create a truth: an advantage drawn from a trivial detail you noticed.",
+    "text": "Each NPC complication lets you put 1 Momentum in the group pool. Once in a mission, if you have put any Momentum in the group pool earlier in the mission, you may pay 2 Momentum (Immediate) to create a truth: an advantage drawn from a trivial detail you noticed.",
     "page": 127,
     "requirement": "Yridian, or gamemaster's permission"
    }

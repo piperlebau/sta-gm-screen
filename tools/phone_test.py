@@ -875,7 +875,7 @@ async def social1217(b):
         check("Q7: the phone says a check costs 1 Threat", "adds 1 Threat" in await pl.inner_text("#me"))
         await pl.click('[data-pa="lie"]'); await settle(1000)
         inc = await gm.inner_text("#inList")
-        check("the GM sees the check, the lie and the number to beat; 1 Threat", "is someone lying" in inc.lower() and "needs 3" in inc and await gm.evaluate("state.threat") == 6, inc[:300])
+        check("the GM sees the check, the lie and the number to beat; 1 Threat", "is someone lying" in inc.lower() and "needs 2" in inc and await gm.evaluate("state.threat") == 6, inc[:300])
         await gm.click('[data-lc="seen"]'); await settle(300)
         check("seen through: the lie goes, the liar takes a complication", await gm.evaluate("!list(cur().social).some(t => t.k === 'lie')") and "takes a complication" in await gm.evaluate("state.log.map(x => x.text).join(' ')"))
         # the request: Vrel asks; T'Lir resists on the phone and loses

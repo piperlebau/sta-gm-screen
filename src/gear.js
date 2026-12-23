@@ -19,6 +19,13 @@ const DUTY_ROLE = {
 };
 const DUTY_DEPT = {security: "security", engineering: "engineering", medicine: "medical"};
 const gearDuty = (role, major) => DUTY_ROLE[role] || DUTY_DEPT[major] || "";
+// a guess at the career's major department, for a sheet that doesn't record it: their highest department, if that is
+// Security, Engineering or Medicine (the GM confirms it before filling; the owner's call of 2026-12-23)
+const gearGuessMajor = c => {
+  const d = (c && c.departments) || {},
+    top = Math.max(0, ...Object.values(d).map(Number).filter(n => !isNaN(n)));
+  return (top > 0 && ["security", "engineering", "medicine"].find(k => +d[k] === top)) || "";
+};
 
 // rank at least lieutenant commander (Core p. 141: type-2 from lieutenant commander up); enlisted ranks never are
 const RANK_LCDR = ["Lieutenant Commander", "Commander", "Captain", "Fleet Captain", "Commodore", "Rear Admiral", "Vice-Admiral", "Admiral", "Fleet Admiral"];
@@ -36,9 +43,12 @@ function startingGear(o) {
   return {gear: Object.assign({std, carried: [], worn: ""}, o.starfleet ? {} : {civ: true}), weapons, duty};
 }
 
-// carrying (Core p. 240): two items, or one large item or two-handed weapon. Each item past that: Overburdened.
+// carrying (Core p. 240): two items, or one large item or two-handed weapon. Each item past that: Overburdened, counted
+// in items, so two large items are 1 over (the owner's ruling of 2026-12-23, the literal reading). gearLoad is the space
+// used, for "Carried N of 2" (a large item fills both).
 const gearLoad = g => list(g && g.carried).reduce((n, e) => n + (e.large ? 2 : 1), 0);
-const gearOver = g => Math.max(0, gearLoad(g) - 2);
+const gearOverList = items => (n => Math.max(0, n - (items.some(e => e && e.large) ? 1 : 2)))(items.length);
+const gearOver = g => gearOverList(list(g && g.carried));
 const gearWorn = g => gearItem(g && g.worn);
 const hasMedkit = g => !!g && (list(g.std).includes("medkit") || list(g.carried).some(e => e.id === "medkit"));
 
@@ -74,9 +84,8 @@ function gearSheetHtml(c) {
 }
 
 // ---- obtaining gear (Core pp. 238 to 240; mockups R2 to R4). A pick: {k: "g", id} from the gear list, or {k: "w", name}
-// from the weapons table (wt: its rows, with cost and size). No hurry: no Opportunity (p. 238). Escalation is paid either way:
-// it's charged when the item is obtained, for what it signals, not for the time (p. 239; her ruling, 12-18, from a close
-// reading). Time matters: each pick's Opportunity (Momentum or Threat). Escalation (always Threat) once per kind (p. 240); a weapon already
+// from the weapons table (wt: its rows, with cost and size). No hurry: everything is free (p. 238). Time matters: each
+// pick's Opportunity (Momentum or Threat), and its Escalation (always Threat) once per kind (p. 240); a weapon already
 // drawn (c.drawn) pays no Escalation again. Medical devices cost 1 less in sickbay (p. 246); an environment suit is free
 // for a mission in a deadly environment (p. 245).
 const gearOpp = cost => {
@@ -120,7 +129,7 @@ function gearCost(picks, o) {
       const key = p.k + ":" + (p.id || p.name);
       if (seen.has(key) || (i.kind === "weapon" && list(o.drawn).includes(i.name))) esc = 0;
       seen.add(key);
-      if (!o.now) opp = 0;
+      if (!o.now) opp = esc = 0;
       return {name: i.name, kind: i.kind, opp, esc};
     }).filter(Boolean);
   return {lines, opp: lines.reduce((n, l) => n + l.opp, 0), esc: lines.reduce((n, l) => n + l.esc, 0)};

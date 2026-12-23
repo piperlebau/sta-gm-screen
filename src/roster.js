@@ -1049,6 +1049,19 @@ document.addEventListener("click", ev => {
   const s = charById(b.dataset.ship);
   if (!s) return;
   const red = s.alert === "red";
+  // the alert is declared at the start of a fight, before anyone acts (Game Toolkit p. 29); once a turn has been taken,
+  // shields and weapons each need Prepare at Tactical (Core p. 305). The owner's ruling of 2026-12-23: the literal reading.
+  const sc = cur();
+  if (sc.round > 1 || state.chars.some(c => c.sceneId === sc.id && (c.acted || c.turns))) {
+    openDlg(
+      red ? "Stand down" : "Battle stations",
+      html`<p>The alert is set at the start of a fight, before anyone acts (Game Toolkit p. 29). Now that turns have been taken, raising or lowering the shields and arming the weapons each take a Prepare minor action at Tactical (Core p. 305).</p><p class="sub">Open ${s.name}'s stations to take it.</p>`,
+      "",
+      null
+    );
+    $("#dlgCancel").textContent = "Close";
+    return;
+  }
   setAlert(s, red ? "none" : "red");
   addLog(s.name + (red ? ": stand down. Shields down, weapons not armed." : ": Red Alert, battle stations. Shields up, weapons armed."), cur().id);
   save();

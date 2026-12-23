@@ -45,6 +45,8 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
 - To get the text: `sh tools/prepare_books.sh`. It writes `/tmp/sta/core.txt` and `/tmp/sta/sp.txt`.
   Printed page N is item N + 3 of the text split on form feeds.
 - To read in reading order: `pdftotext -raw -f N -l N book.pdf -`. The `-layout` text mixes the two columns.
+- Never pass on a checker's claim about a rule without reading the page yourself. For an accuracy check, require exact
+  book words per statement and run tools/recheck/quote_check.py (12-23).
 - To find copied text, use `tools/copy_scan.py 24 <file>` (reading-order text; 24 words is her bar). The `-layout`
   text hides most copies.
 
@@ -202,7 +204,7 @@ Subagents (your judgment):
    (docs/review/decisions-council-review.md; M1 to M11 done, M12 and M13 open). Next: list the build rows not yet
    built, grouped into features, and let her pick: docs/check/build-list-1218.md (12-18). Item 1 (gear) is DONE (12-18, both
    parts, CHANGELOG). Item 13's Stress to the group is DONE. Small items left: 9, 11, 13 (the starship
-   reinforcement button), 14, 15. Open: her six calls in docs/check/drift-report-1218.md; the coverage shortlist
+   reinforcement button), 14, 15. Her six calls are DONE (12-23, docs/check/recheck-1223.md, which also has the proof recheck). Open: the coverage shortlist
    docs/coverage/missing-shortlist-1218.md. Gear inventories: BUILD
    (her answer 1, 12-10). The rows are in docs/check/decision-rows.json.
 5. **Rule 1 clean-up is DONE (12-18, 43 texts, CHANGELOG).** Her standard (12-18): the copy check fails at 24

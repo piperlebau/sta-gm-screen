@@ -41,7 +41,7 @@ const TALENT_FX = [
   {n: "Empathy", w: () => "Picking out one person's emotions in a crowd, or blocking out those nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy."},
   {n: "Telepathy", w: () => "Picking out one mind in a crowd, searching a mind for thoughts or memories, or blocking out minds nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy."},
   {n: "Telepathic Projection", t: c => c.atk === "ranged", w: () => "Attacking with Telepathic Projection", s: "Presence + Security, Difficulty 2, 1 higher for each range band beyond Close; a Stun or Deadly Injury, Severity 3, Piercing (p. 156)."},
-  {n: "Psychokinesis", t: c => c.atk === "ranged", w: () => "Striking with psychokinesis", s: "Using it violently adds 1 Threat.", fx: {threat: 1}},
+  {n: "Psychokinesis", t: c => c.atk === "ranged", w: () => "Striking with psychokinesis", s: "Using it violently adds 1 Threat: Control + Security, Difficulty 2, a Stun or Deadly Injury, Severity 3 (p. 156).", fx: {threat: 1}},
   // species abilities that change a roll (sp: the species, so it counts even when the sheet doesn't list the ability)
   {n: "Synthetic Life-Form", sp: "Android", t: c => c.attr === "reason", s: "A Reason task: 1 automatic success.", fx: {auto: 1}, on: 1},
   {n: "Duranium Polyalloy Construction", t: c => c.attr === "fitness", s: "A Fitness task: 1 automatic success.", fx: {auto: 1}, on: 1},
@@ -175,7 +175,7 @@ const TALENT_OTHER = [
   // The Shroud (Jem'Hadar, p. 361; the Jem'Hadar First pays 2): 1 Threat as a minor action turns it on; it ends when they attack or choose to
   {n: "The Shroud", role: "foe", w: () => "Observing, locating or targeting them while they're shrouded", s: "3 Difficulty harder.", fx: {diff: 3}},
   // the same two held by a non-player character, on a player character's roll (council M4, 2026-12-17)
-  {n: "Guile and Cunning", role: "hider", w: () => "Detecting them or uncovering their actions", s: "Spend 1 Threat: 1 Difficulty harder (an NPC spends where a player would add, p. 347).", fx: {diff: 1, threat: 1}},
+  {n: "Guile and Cunning", role: "hider", w: () => "Detecting them or uncovering their actions", s: "1 Threat, spent by an adversary or added by an ally (p. 347): 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
   {n: "The Shroud", role: "hider", w: () => "Observing, locating or targeting them while they're shrouded", s: "3 Difficulty harder.", fx: {diff: 3}}
 ];
 // ---- talents and species abilities that bear on initiative and Threat (Core pp. 107, 110, 149, 150, 157 and 162). The
@@ -259,7 +259,7 @@ function talRow(c, ctx, role, e, name, x) {
     e,
     w: e.w ? e.w(ctx, x) : "",
     collab: e.fx && e.fx.collab ? (c.departments || {})[ctx.dept] || 0 : 0,
-    npc: !!c && (c.kind === "npc" || c.side === "gm") // an NPC pays Threat from the pool where a player adds it (Core p. 347)
+    npc: !!c && (c.kind === "npc" || c.side === "gm") && !c.ally // an adversary NPC pays Threat from the pool where a player adds it; an ally adds it like a player (Core p. 347)
   };
 }
 // what the ticked rows change. st = {key: {on, pick}}; base = the Difficulty before talents (traits and Fatigued included)
