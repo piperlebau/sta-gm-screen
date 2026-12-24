@@ -265,9 +265,10 @@ function cloakOff(c) {
   c.cloaked = false;
   c.foundBy = [];
 }
-// alert status at the start of a starship fight (Game Toolkit p. 29, the owner's decision of 2026-12-10): Red raises shields
-// and arms weapons, Yellow raises shields only, "none" is strict Core p. 305 (both down until Prepare). No choice = Red, the
-// ruling above. A hit sends a ship at Yellow or no alert to Red (shipHit).
+// alert status at the start of a starship fight (Game Toolkit p. 29): Red raises shields and arms weapons, Yellow raises
+// shields only, "none" is Core p. 305 (both down until Prepare). A ship has no alert until one is declared: new ships and
+// every scene's end set "none" (ruling R97, the literal reading, replacing R30's Red default). A hit sends a ship at
+// Yellow or no alert to Red (shipHit).
 const ALERTS = [
   ["red", "Red: shields up, weapons armed"],
   ["yellow", "Yellow: shields up, weapons not armed"],
@@ -282,6 +283,9 @@ function setAlert(c, lvl) {
 // counts as a 1, and each complication counts as two. A ship can hold it in several systems at once (c.rerouted): a
 // later reroute doesn't cancel an earlier one, and the book's More Power! example (p. 313) has Weapons and Structure.
 const rerouteOn = (c, sys) => !!c && !!sys && list(c.rerouted).includes(sys);
+// the Reroute Power benefit (the ship's die counts as a 1, each complication as two, p. 185) never applies to a small craft:
+// it can only reroute power to enable an action that needs power (p. 232; ruling R96, the literal reading)
+const rerouteBonus = (c, sys) => rerouteOn(c, sys) && !isSmallCraft(c);
 const rerouteAdd = (c, sys) => (c.rerouted = [...new Set(list(c.rerouted).concat(sys))].filter(k => SYS.includes(k)));
 const rerouteUse = (c, sys) => (c.rerouted = list(c.rerouted).filter(k => k !== sys));
 // Warp core breach (p. 311): critical damage with Engines destroyed means a d20 at the end of each round; over the
@@ -1122,7 +1126,7 @@ const directCost = leader => (hasTalent(leader, "Crisis Management") ? 0 : 1);
 const extraMajorUsed = (c, round) => !!c && !!round && c.xMaj === round;
 
 // opposed attack lost (pp. 256 and 290): the defender gains 1 Momentum per success short, and may spend 2 to Counterattack
-// tie: the tie goes to the first roller (a chase, p. 295, ruling R06; Threat Gesture, p. 352), so the
+// tie: the tie goes to the first roller (Threat Gesture, p. 352; a chase no longer, ruling R95), so the
 // Difficulty is 1 more, and that point is no success short
 const oppGain = (diff, total, tie) => Math.max(0, (+diff || 0) - (+total || 0) - (tie ? 1 : 0));
 // any opposed task (p. 256): the reactive side's successes set the Difficulty. Each factor against them takes 1 off, not

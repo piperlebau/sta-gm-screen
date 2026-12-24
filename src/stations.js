@@ -9,9 +9,9 @@ const fightStart = c => {
   const sc = state.scenes ? state.scenes.find(s => s.id === c.sceneId) : null;
   return (!sc || (sc.round || 1) === 1) && !state.chars.some(x => x.sceneId === c.sceneId && (x.acted || x.turns));
 };
-// small craft (Core p. 232): only Reroute Power enables what needs power. Warp needs power rerouted to Engines,
-// Regenerate Shields to Structure; the roll uses it up, and the ship's die is rolled as usual (p. 185; the owner's
-// ruling of 2026-12-16). A Sublight craft (the Shuttlepod, p. 233) has no warp at all.
+// small craft (Core p. 232): Reroute Power only enables what needs power, and gives no other benefit (ruling R96, the
+// literal reading, replacing R47). Warp needs power rerouted to Engines, Regenerate Shields to Structure; the roll uses
+// it up, and the ship's die is rolled as usual. A Sublight craft (the Shuttlepod, p. 233) has no warp at all.
 const SC_POWER = {warp: "engines", regen: "structure"};
 const isSublight = c => list(c && c.traits).some(t => /^sublight$/i.test(String(t).trim()));
 const scPowerOff = (c, a) => isSmallCraft(c) && c.side !== "gm" && SC_POWER[a.k] && ((a.k === "warp" && isSublight(c)) || !rerouteOn(c, SC_POWER[a.k]));
@@ -199,11 +199,11 @@ function stationsDlg(c) {
                   a.k === "regen" || a.k === "regain" || a.target ? html`<button type="button" class="btn" data-sta="${a.k}" data-ok="1"${need ? " disabled" : ""}>It worked</button>` : ""
                 }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
               : a.sys
-                ? html`<label class="sr" for="stSys">System</label><select id="stSys">${SYS.map(k => html`<option value="${k}">${cap(k)}</option>`)}</select><button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${moreBtn(crew)}${
+                ? html`<label class="sr" for="stSys">System</label><select id="stSys">${(isSmallCraft(c) ? Object.values(SC_POWER) : SYS).map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>${isSmallCraft(c) ? html`<p class="hint">A small craft reroutes power only to enable Warp (Engines) or Regenerate Shields (Structure), with no other benefit (p. 232).</p>` : ""}<button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${moreBtn(crew)}${
                     hasTalent(c, "Secondary Reactors") && !c.secUsed && state.momentum >= 2 ? html`<label class="chk"><input id="stSec" type="checkbox"> Secondary Reactors: 2 Momentum to keep Reserve Power</label>` : ""
                   }`
                 : a.alert
-                  ? html`<label class="sr" for="stAlert">Alert status</label><select id="stAlert">${ALERTS.map(([k, n]) => html`<option value="${k}"${k === (c.alert || "red") ? " selected" : ""}>${n}</option>`)}</select><button type="button" class="btn" data-sta="alert">Declare</button>`
+                  ? html`<label class="sr" for="stAlert">Alert status</label><select id="stAlert">${ALERTS.map(([k, n]) => html`<option value="${k}"${k === (c.alert || "none") ? " selected" : ""}>${n}</option>`)}</select><button type="button" class="btn" data-sta="alert">Declare</button>`
                 : a.minor
                   ? html`<button type="button" class="btn" data-sta="${a.k}"${upOff ? " disabled" : ""}>${a.k === "decloak" ? "Decloak" : a.k === "shields" ? (c.shieldsDown ? "Raise shields" : "Lower shields") : c.disarmed ? "Arm weapons" : "Disarm weapons"}</button>${upOff ? html`<p class="hint">Not while cloaked: the shields are down.</p>` : ""}`
                   : a.cond
@@ -286,7 +286,7 @@ onDlg("sta", b => {
     return stationsDlg(after);
   }
   if (a.alert) {
-    const lvl = ($("#stAlert") && $("#stAlert").value) || "red";
+    const lvl = ($("#stAlert") && $("#stAlert").value) || "none";
     setAlert(c, lvl);
     addLog(c.name + ": " + (ALERTS.find(x => x[0] === lvl) || ALERTS[0])[1].replace(/^(\w+)/, "$1 alert") + ".", c.sceneId);
     save();
@@ -314,7 +314,7 @@ onDlg("sta", b => {
         c.secUsed = true;
       }
       addLog(
-        c.name + ": Reserve Power rerouted to " + cap(sys) + who + (more ? " and " + cap(more) + " (More Power!: 2 Momentum)" : "") + ". The next task each assists: the ship's die counts as a 1, each complication as two." + (sec ? " Secondary Reactors: 2 Momentum, Reserve Power back." : ""),
+        c.name + ": Reserve Power rerouted to " + cap(sys) + who + (more ? " and " + cap(more) + " (More Power!: 2 Momentum)" : "") + (isSmallCraft(c) ? ", to enable " + (sys === "engines" ? "Warp" : "Regenerate Shields") + " (a small craft, p. 232)." : ". The next task each assists: the ship's die counts as a 1, each complication as two.") + (sec ? " Secondary Reactors: 2 Momentum, Reserve Power back." : ""),
         c.sceneId
       );
     } else if (a.k === "decloak") {

@@ -2363,6 +2363,7 @@ async def frame1211(b):
     await pg.evaluate(PC, {"rank": "Lieutenant", "role": "Science Officer"})
     await pg.evaluate(NPC, ["Klingon Warrior", "kw"])
     await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      delete window.STA_SHIP_ALERT; // this part checks the real default: no alert (R97)
       const s = fromShip(sh('Constitution-class'), 'USS Ajax', 'crew'); s.id = 'aj'; s.sceneId = cur().id; state.chars.push(s); save(); renderRoster(); renderScene(); }""")
     await pg.wait_for_timeout(150)
     check("the party ship's name is in the rail", (await pg.inner_text("#rail h1")).strip().lower() == "uss ajax")
@@ -2798,7 +2799,12 @@ async def recheck1223(b):
       const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
       const s = fromShip(sh('Constitution-class'), 'USS Ajax', 'crew'); s.id = 'aj'; s.sceneId = cur().id; state.chars.push(s); save(); renderRoster(); renderScene(); }""")
     await pg.wait_for_timeout(150)
-    await pg.evaluate("cur().round = 2; save()")
+    d = await pg.evaluate("""() => { delete window.STA_SHIP_ALERT; const sh = Object.values(byId).find(e => e.ship && e.title === 'Constitution-class').ship;
+      const s = fromShip(sh, 'USS Default', 'crew'); window.STA_SHIP_ALERT = 'red'; return [s.alert, s.shieldsDown, s.disarmed, s.resistance]; }""")
+    check("a new ship has no alert: shields down, weapons not armed (R97); the Constitution as printed, Resistance 3 (R94)", d == ["none", True, True, 3], d)
+    await pg.evaluate("charById('aj').alert = 'red'; delete window.STA_SHIP_ALERT; endScene(); window.STA_SHIP_ALERT = 'red'"); await pg.wait_for_timeout(150)
+    check("a scene's end sets No alert for the next fight (R97)", await pg.evaluate("[charById('aj').alert, charById('aj').shieldsDown].join()") == "none,true")
+    await pg.evaluate("setAlert(charById('aj'), 'red'); cur().round = 2; save()")
     await pg.click("#alertBtn"); await pg.wait_for_timeout(150)
     body = await pg.inner_text("#dlgBody")
     check("mid-fight, Battle stations explains Prepare instead of raising the alert", "Prepare" in body and "p. 29" in body, body[:200])

@@ -3,6 +3,18 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-24 Her revisits of four old rulings, by the literal standard (Claude Opus 5.5)
+- R94 (replaces R32, R37, R70, R71): the book's stat blocks as printed. Constitution Resistance 3, D'Kora Shields 18 (no
+  talents on top), D'Deridex Disruptor Banks 9 and Tractor 5 (and its spaceframe's tractor 5), Moq'var Personal
+  Threat 8, the Romulan Uhlan's four focuses. Each card's line says where the book disagrees with itself.
+- R95 (replaces R06): a pursuit tie goes to the pursuer, as the lie tie (R05). starships.json, opposed.js.
+- R96 (replaces R47): a small craft reroutes power only to enable Warp or Regenerate Shields, with no other benefit
+  (rules.js rerouteBonus; the Reroute action offers only Engines and Structure on a small craft).
+- R97 (replaces R30): no alert until the captain declares one. New ships and each scene's end set No alert (shields
+  down, weapons not armed). The suites start ships at Red (window.STA_SHIP_ALERT, set by testkit); recheck1223 and
+  frame1211 check the real default.
+- Tests: rules (stat blocks as printed, rerouteBonus), gm (default alert, scene end). Full suite ALL OK.
+
 ## 2026-12-24 Full check, rule registers, test-runner housekeeping (Claude Opus 5.5)
 - Full check: every rule text (935 data entries) and page citation in code (839 lines) against every page the lookup
   table lists for it, with exact-quote proof checked by script: 1540 of 1774 Correct. Findings in

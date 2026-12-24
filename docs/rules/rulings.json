@@ -143,10 +143,13 @@
     ]
    ],
    "basis": "split",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R95",
    "where": "opposed.js rOTie",
-   "source": "CHANGELOG 12-09"
+   "source": "CHANGELOG 12-09",
+   "stale_markers": [
+    "score more successes than the fleeing ship"
+   ]
   },
   {
    "id": "R07",
@@ -595,10 +598,13 @@
     ]
    ],
    "basis": "over-text",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R97",
    "where": "rules.js:268, roster.js",
-   "source": "CHANGELOG 12-10 decision a (Toolkit makes the alert optional)"
+   "source": "CHANGELOG 12-10 decision a (Toolkit makes the alert optional)",
+   "stale_markers": [
+    "No choice = Red"
+   ]
   },
   {
    "id": "R31",
@@ -643,10 +649,13 @@
     ]
    ],
    "basis": "split",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R94",
    "where": "rules.js:580, ships.json",
-   "source": "CHANGELOG 12-10 answer 6 (not for A&A stat blocks, which already include them)"
+   "source": "CHANGELOG 12-10 answer 6 (not for A&A stat blocks, which already include them)",
+   "stale_markers": [
+    "added on top for the book's NPC ships"
+   ]
   },
   {
    "id": "R33",
@@ -769,10 +778,13 @@
     ]
    ],
    "basis": "split",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R94",
    "where": "ships.json, spaceframes.json",
-   "source": "CHANGELOG 12-10 answer 12"
+   "source": "CHANGELOG 12-10 answer 12",
+   "stale_markers": [
+    "Disruptor Banks 10 and Tractor 6"
+   ]
   },
   {
    "id": "R38",
@@ -1005,10 +1017,11 @@
     ]
    ],
    "basis": "split",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R96",
    "where": "stations.js:13",
-   "source": "HANDOFF 10 (replaces the 12-09 strict reading)"
+   "source": "HANDOFF 10 (replaces the 12-09 strict reading)",
+   "stale_markers": []
   },
   {
    "id": "R48",
@@ -1359,10 +1372,13 @@
     ]
    ],
    "basis": "split",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R94",
    "where": "npcs.json",
-   "source": "CHANGELOG 12-10 answer 10"
+   "source": "CHANGELOG 12-10 answer 10",
+   "stale_markers": [
+    "included in the 10"
+   ]
   },
   {
    "id": "R71",
@@ -1389,8 +1405,8 @@
     ]
    ],
    "basis": "split",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R94",
    "where": "npcs.json",
    "source": "CHANGELOG 12-10 answer 11"
   },
@@ -1649,6 +1665,118 @@
    "replaced_by": "",
    "where": "",
    "source": "her question 12-23 'why shouldn't we follow the literal cases'"
+  },
+  {
+   "id": "R94",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Printed stat blocks",
+   "ruling": "The book's NPC and ship stat blocks are used as printed: talents aren't added on top (Constitution Resistance 3, D'Kora Shields 18), the D'Deridex keeps Disruptor Banks 9 and Tractor 5, Moq'var has Personal Threat 8, the Romulan Uhlan has its printed focuses. Each card notes where the book disagrees with itself.",
+   "pages": [
+    [
+     "core",
+     349
+    ],
+    [
+     "core",
+     356
+    ],
+    [
+     "core",
+     363
+    ],
+    [
+     "core",
+     365
+    ],
+    [
+     "core",
+     366
+    ],
+    [
+     "core",
+     209
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "ships.json, npcs.json, spaceframes.json",
+   "source": "her 12-24 revisit (literal standard R93)",
+   "stale_markers": []
+  },
+  {
+   "id": "R95",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Pursuit tie",
+   "ruling": "A tie goes to the pursuer: it needs at least as many successes as the fleeing ship (the p. 295 example and the opposed-task rule, as for the lie, R05).",
+   "pages": [
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     295
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "starships.json, opposed.js",
+   "source": "her 12-24 revisit",
+   "stale_markers": []
+  },
+  {
+   "id": "R96",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Small craft power",
+   "ruling": "A small craft reroutes power only to enable an action that needs it (Warp: Engines; Regenerate Shields: Structure), with no other benefit: the ship's die never counts as a 1 for it.",
+   "pages": [
+    [
+     "core",
+     185
+    ],
+    [
+     "core",
+     232
+    ],
+    [
+     "core",
+     233
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js rerouteBonus, stations.js SC_POWER",
+   "source": "her 12-24 revisit",
+   "stale_markers": []
+  },
+  {
+   "id": "R97",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Alert status at the start of a ship fight",
+   "ruling": "No alert until the captain declares one: new ships and every scene's end set No alert (shields down, weapons not armed); Red, Yellow or No alert is chosen at the start of a fight; a hit sends a ship to Red.",
+   "pages": [
+    [
+     "toolkit",
+     29
+    ],
+    [
+     "core",
+     305
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js setAlert, ships.js fromShip, roster.js endScene, stations.js",
+   "source": "her 12-24 revisit",
+   "stale_markers": []
   }
  ]
 }

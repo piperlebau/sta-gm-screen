@@ -202,7 +202,7 @@ onDlg("d", b => {
   renderRoster();
 });
 function fromShip(n, name, side) {
-  return {
+  const c = {
     id: uid(),
     name,
     kind: "ship",
@@ -231,6 +231,8 @@ function fromShip(n, name, side) {
     notes: "",
     page: n.page || 0
   };
+  setAlert(c, window.STA_SHIP_ALERT || "none"); // no alert until the captain declares one at the start of a fight (Game Toolkit p. 29; ruling R97; tests may start at Red)
+  return c;
 }
 function openShipEntry(e) {
   const midScene = cur().round > 1 || state.chars.some(c => c.sceneId === cur().id && (c.acted || c.turns));

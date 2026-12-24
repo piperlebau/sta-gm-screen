@@ -15,6 +15,7 @@ def finish(label):
 # ---- settle: every page records its last activity (DOM change, server event, request); settle() returns once all
 # pages have been quiet for QUIET ms with no request in flight and no GM save waiting to go out, or after cap ms.
 ACT_JS = r"""(() => {
+  window.STA_SHIP_ALERT = "red"; // ships start at Red alert in the suites, written for a fight under way (the default is No alert, R97; checked in recheck1223)
   window.STA_OPEN_ALL = true; // every In this scene card open, so the suites reach card buttons directly (the fit check and smoke test do not set it)
   window.__act = Date.now(); window.__inflight = 0;
   const bump = () => { window.__act = Date.now(); };

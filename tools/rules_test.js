@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, resistStress, sensorSuites, setAlert, ALERTS, shipTalentMods, hasCloak, protoAssist, cloakProto, cloakDiff, canTarget, cloakMod, cloakOn, cloakOff});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteBonus, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, resistStress, sensorSuites, setAlert, ALERTS, shipTalentMods, hasCloak, protoAssist, cloakProto, cloakDiff, canTarget, cloakMod, cloakOn, cloakOff});";
 vm.runInContext(
   "const GEARLIST = " + fs.readFileSync(path.join(root, "data", "gearlist.json"), "utf8") + ";\n" +
     ["common.js", "rules.js", "gear.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") +
@@ -67,11 +67,16 @@ eq("d20 rolls 1 to 20", [lo, hi], [1, 20]);
 eq("Weapons and Structure bonus table", [6, 7, 8, 9, 10, 11, 12, 13, 14].map(R.structBonus), [0, 1, 1, 2, 2, 3, 3, 4, 4]);
 const BOOK = JSON.parse(fs.readFileSync(path.join(root, "data/ships.json"), "utf8"));
 for (const s of BOOK) {
-  // talents that change the numbers are added on top of the book's formula numbers (the owner's answer 6 of 2026-12-10)
-  const mods = R.shipTalentMods(n => (s.special || []).some(t => String(t.name).split(" (")[0] === n));
-  eq(s.name + ": shields = Structure + Scale + Security, + talents", R.shipShields(s) + mods.shields, s.shields);
-  eq(s.name + ": Resistance = half Scale, rounded up, + Structure bonus, + talents", R.shipResistance(s) + mods.res, s.resistance);
+  // the book's stat blocks are used as printed (ruling R94): the printed numbers are the bare formulas, talents not added
+  eq(s.name + ": shields = Structure + Scale + Security, as printed", R.shipShields(s), s.shields);
+  eq(s.name + ": Resistance = half Scale, rounded up, + Structure bonus, as printed", R.shipResistance(s), s.resistance);
   for (const w of s.weapons) {
+    // printed figures that differ from the formula (book-issues B08: the D'Deridex keeps its Scale 6 weapons at Scale 7)
+    const PRINTED = {"D'Deridex-class Warbird Disruptor Banks": 9, "D'Deridex-class Warbird Tractor Beam": "Strength 5"};
+    if (PRINTED[s.name + " " + w.name] != null) {
+      eq(s.name + " " + w.name + ": as printed (p. 365)", /tractor/i.test(w.type) ? w.qualities : w.damage, PRINTED[s.name + " " + w.name]);
+      continue;
+    }
     if (/tractor/i.test(w.type)) {
       eq(s.name + " " + w.name + ": tractor Strength is Scale - 1", w.qualities, "Strength " + (s.scale - 1));
       continue;
@@ -92,6 +97,7 @@ for (const s of BOOK) {
       eq(s.name + " " + w.name + ": damage = Scale + mount + Weapons bonus", w.damage, s.scale + mt[2] + R.structBonus(s.systems.weapons));
   }
 }
+check("Reroute Power: no benefit for a small craft, only enabling (p. 232; ruling R96)", R.rerouteBonus({rerouted: ["weapons"], traits: []}, "weapons") && !R.rerouteBonus({rerouted: ["weapons"], traits: ["Small Craft"]}, "weapons"));
 const ship = o =>
   Object.assign({kind: "ship", side: "crew", scale: 4, resistance: 3, shields: 14, shieldsMax: 14, breaches: {}, reserve: true}, o);
 const rolls =

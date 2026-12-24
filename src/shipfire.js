@@ -89,7 +89,7 @@ function fireDlg(c) {
     fireInput
   );
   $("#dlgCancel").textContent = "Cancel";
-  if (rerouteOn(c, "weapons") && $("#fHiew")) $("#fHiew").checked = true; // the power is there (Core p. 185)
+  if (rerouteBonus(c, "weapons") && $("#fHiew")) $("#fHiew").checked = true; // the power is there (Core p. 185)
 }
 // Piercing Salvo (Core p. 162): 2, Immediate, paid as the torpedo is fired; Threat pays whatever Momentum doesn't (p. 264)
 function psPay(f) {
@@ -467,7 +467,7 @@ onDlg("f", async b => {
         sys,
         sdept,
         // Reroute Power to this system (Core p. 185): the ship's die counts as a 1, each complication as two
-        reroute: rerouteOn(f.c, sys)
+        reroute: rerouteBonus(f.c, sys)
       },
       assist2: f.helm && !f.ram && f.helm !== P && !isShip(f.helm) ? {name: f.helm.name, at: ((f.helm.attributes || {}).control || 0) + ((f.helm.departments || {}).conn || 0), ad: (f.helm.departments || {}).conn || 0, af: true} : null,
       shot: {
@@ -505,10 +505,10 @@ onDlg("f", async b => {
         ", " +
         f.c.name +
         " assisting." +
-        (rerouteOn(f.c, sys) ? " The power rerouted to " + cap(sys) + " goes with it: the ship's die counts as a 1, each complication as two." : ""),
+        (rerouteBonus(f.c, sys) ? " The power rerouted to " + cap(sys) + " goes with it: the ship's die counts as a 1, each complication as two." : ""),
       f.c.sceneId
     );
-    if (rerouteOn(f.c, sys)) rerouteUse(f.c, sys);
+    if (rerouteBonus(f.c, sys)) rerouteUse(f.c, sys);
     dlg.fire = null;
     closeDlg();
     save();

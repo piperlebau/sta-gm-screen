@@ -401,7 +401,7 @@ function rollSetup() {
     af2: $("#rAF2").checked,
     as2: !!roll.as2, // the character assisting has the second die (Voice of Authority makes that one a 1)
     // Reroute Power to the system the ship assists with (Core p. 185): its die counts as a 1, complications count double
-    reroute: !!($("#rShip") && rerouteOn(charById($("#rShip").value), $("#rSys").value)),
+    reroute: !!($("#rShip") && rerouteBonus(charById($("#rShip").value), $("#rSys").value)),
     // Advanced Sensor Suites (Core p. 219): the ship rolls a second die when its Sensors assist
     suite: !!($("#rShip") && sensorSuites(charById($("#rShip").value), $("#rSys").value)),
     manual: $("#rMode").value === "manual",

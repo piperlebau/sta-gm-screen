@@ -509,7 +509,7 @@
    "Resilience",
    "Starship Tactics"
   ],
-  "personalThreat": 10,
+  "personalThreat": 8,
   "protection": 1,
   "attributes": {
    "control": 9,
@@ -568,7 +568,7 @@
   "special": [
    {
     "name": "Hardy",
-    "text": "Shrugs off wounds; Personal Threat is raised by 2 (included in the 10 here). The book prints 8 and says the +2 is in it, but its own rule for a Major NPC already gives 8 without Hardy (pp. 349, 356)."
+    "text": "Shrugs off wounds; Personal Threat is raised by 2, which the book says is included in its printed 8 (p. 356). Its Major NPC rule would give 8 without Hardy (p. 349); the printed 8 is used (ruling R94)."
    },
    {
     "name": "Lead by Example",
@@ -586,13 +586,13 @@
   "category": "minor",
   "group": "Romulan Star Empire",
   "page": 356,
-  "blurb": "Rank-and-file Romulan soldier.",
+  "blurb": "Rank-and-file Romulan soldier. Focuses as printed (p. 356), though they match T'Mek's list word for word and Minor NPCs are usually made without focuses (p. 348).",
   "traits": [
    "Romulan",
    "Soldier"
   ],
   "values": [],
-  "focuses": [],
+  "focuses": ["Astrophysics", "Composure", "Diplomacy", "Starship Tactics"],
   "personalThreat": 0,
   "protection": 0,
   "attributes": {

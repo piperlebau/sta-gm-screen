@@ -172,6 +172,7 @@ function sfAdd() {
     crewAttribute: r.ship.side === "gm" && CREWQ[s.crew] ? CREWQ[s.crew][0] : 0,
     crewDepartment: r.ship.side === "gm" && CREWQ[s.crew] ? CREWQ[s.crew][1] : 0
   });
+  setAlert(t, window.STA_SHIP_ALERT || "none"); // no alert until declared at the start of a fight (Game Toolkit p. 29; ruling R97)
   if (r.warn.length) t.notes += " Still to settle: " + r.warn.join(" ");
   state.chars.push(t);
   addLog(t.name + " (" + r.frame.name + " class, " + r.profile.name + ") joins the roster.", cur().id);

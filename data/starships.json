@@ -375,7 +375,7 @@
    "On a success, either move up to as many zones as the ship's Engines score, or leave the battlefield."
   ],
   "details": [
-   "Pursuit: each chasing ship must also go to warp and score more successes than the fleeing ship did. If it does, it catches up and the fleeing crew must decide what to do next.",
+   "Pursuit: each chasing ship must also go to warp and score at least as many successes as the fleeing ship did (the book's example on p. 295; its rule text says more, ruling R95). If it does, it catches up and the fleeing crew must decide what to do next.",
    "Leaving normally ends the scene."
   ],
   "keywords": [

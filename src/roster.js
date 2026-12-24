@@ -1373,6 +1373,8 @@ function endScene(newName, into) {
       c.evaLast = null;
       c.evaBy = "";
       if (c.shieldsDown) c.shields = 0; // lowered shields stay lowered: their maximum is 0 (Core p. 305)
+      const al = window.STA_SHIP_ALERT || "none"; // the next fight starts with no alert until one is declared (ruling R97; tests may start at Red)
+      if (c.alert !== al) setAlert(c, al);
       c.rerouted = []; // Reserve Power is a scene's (p. 185): rerouted power not used by now is gone
       c.secUsed = false; // Secondary Reactors, once a scene (p. 225)
     }

@@ -4,7 +4,7 @@
   "name": "Constitution-class",
   "group": "Federation (Starfleet)",
   "page": 363,
-  "blurb": "Classic 23rd-century Starfleet multirole exploration cruiser",
+  "blurb": "Classic 23rd-century Starfleet multirole exploration cruiser. Numbers as printed (p. 363); the book doesn't say whether Improved Hull Integrity (+1 Resistance) is already in its 3.",
   "traits": [
    "Federation Starship",
    "Constitution class"
@@ -26,7 +26,7 @@
    "science": 3,
    "security": 3
   },
-  "resistance": 4,
+  "resistance": 3,
   "shields": 14,
   "crewQuality": "Talented",
   "crewAttribute": 10,
@@ -423,7 +423,7 @@
   "name": "D'Deridex-class Warbird",
   "group": "Romulan Star Empire",
   "page": 365,
-  "blurb": "Mainstay 24th-century Romulan warship, strong against Federation and Klingon ships",
+  "blurb": "Mainstay 24th-century Romulan warship, strong against Federation and Klingon ships. Weapons as printed (p. 365): Disruptor Banks 9 and Tractor 5, the Scale 6 figures; the formula at Scale 7 gives 10 and 6.",
   "traits": [
    "Romulan Starship",
    "Imposing"
@@ -457,7 +457,7 @@
     "name": "Disruptor Banks",
     "type": "Energy",
     "range": "Medium",
-    "damage": 10,
+    "damage": 9,
     "qualities": "Intense"
    },
    {
@@ -471,8 +471,8 @@
     "name": "Tractor Beam",
     "type": "Tractor Beam",
     "range": "",
-    "damage": 6,
-    "qualities": "Strength 6"
+    "damage": 5,
+    "qualities": "Strength 5"
    }
   ],
   "special": [
@@ -581,7 +581,7 @@
   "name": "D'Kora-class Marauder",
   "group": "Ferengi Alliance",
   "page": 366,
-  "blurb": "Largest Ferengi navy ship, also sold to merchants",
+  "blurb": "Largest Ferengi navy ship, also sold to merchants. Numbers as printed (p. 366); the book doesn't say whether Advanced Shields (+5) is already in its 18.",
   "traits": [
    "Ferengi Marauder",
    "D'Kora class",
@@ -605,7 +605,7 @@
    "security": 3
   },
   "resistance": 5,
-  "shields": 23,
+  "shields": 18,
   "crewQuality": "Proficient",
   "crewAttribute": 9,
   "crewDepartment": 2,
