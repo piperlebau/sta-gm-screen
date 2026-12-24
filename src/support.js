@@ -340,13 +340,14 @@ onDlg(["sw", "swt", "swp"], b => {
     if (ap || atd) backDlg(c, [ap ? "ap" : "", atd ? "atd" : ""].filter(Boolean)); // the improvements, paid for or free
   }
 });
-// supporting characters (Core p. 278): Stress as a main character's with two or more values (or supervisory), half with one.
-// "A main character's" is Fitness, or Control for a Vulcan (stressMaxOf, rules.js)
+// supporting characters (Core p. 278): Stress as a main character's with two or more values (or supervisory); with one,
+// half their Fitness (rounded up), then what talents add to maximum Stress in full (ruling R103). "A main character's" is
+// Fitness, or Control for a Vulcan (stressMaxOf, rules.js)
 const supStress = c =>
   c.supervisory || list(c.values).length >= 2
     ? stressMaxOf(c, stressTexts(c))
     : list(c.values).length === 1
-      ? Math.ceil(stressMaxOf(c, stressTexts(c)) / 2)
+      ? (t => Math.ceil((((c && c.attributes) || {})[stressAttr(t)] || 0) / 2) + stressMaxOf(c, t) - ((((c && c.attributes) || {})[stressAttr(t)]) || 0))(stressTexts(c))
       : 0;
 
 // bringing one back in a later adventure: one improvement each time

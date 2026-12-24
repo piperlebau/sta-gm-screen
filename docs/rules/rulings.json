@@ -1590,10 +1590,10 @@
   },
   {
    "id": "R87",
-   "date": "",
+   "date": "2026-12-24",
    "by": "owner",
    "topic": "Pattern enhancers",
-   "ruling": "Pending: 3 for a set (Core) or 1 (TM wording); carried or a trait (TM p. 57).",
+   "ruling": "3 for a set of three (Core pp. 240, 247); placed, they make a scene trait rather than a carried item (TM p. 57).",
    "pages": [
     [
      "core",
@@ -1609,10 +1609,10 @@
     ]
    ],
    "basis": "split",
-   "status": "pending",
+   "status": "active",
    "replaced_by": "",
-   "where": "gearlist.json",
-   "source": "fullcheck-1224 call 1"
+   "where": "gearlist.json, gearpanel.js",
+   "source": "her 12-24 call"
   },
   {
    "id": "R90",
@@ -1776,6 +1776,462 @@
    "replaced_by": "",
    "where": "rules.js setAlert, ships.js fromShip, roster.js endScene, stations.js",
    "source": "her 12-24 revisit",
+   "stale_markers": []
+  },
+  {
+   "id": "R98",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Second major action",
+   "ruling": "Ship combat: 2 Momentum after a successful task (p. 298). Character combat: no success needed (p. 289).",
+   "pages": [
+    [
+     "core",
+     289
+    ],
+    [
+     "core",
+     298
+    ],
+    [
+     "sheets",
+     17
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "starships.json",
+   "source": "her 12-24 book-issue calls (B04)",
+   "stale_markers": []
+  },
+  {
+   "id": "R99",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Ramming damage",
+   "ruling": "Each ship's own movement adds to the damage it takes and deals; the rammer's distance counts for the rammer.",
+   "pages": [
+    [
+     "core",
+     302
+    ],
+    [
+     "core",
+     309
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "shipfire.js",
+   "source": "her 12-24 book-issue calls (B16)",
+   "stale_markers": []
+  },
+  {
+   "id": "R100",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Ram attack pair",
+   "ruling": "Ramming uses Daring + Conn (p. 302); other ship attacks use Control + Security.",
+   "pages": [
+    [
+     "core",
+     302
+    ],
+    [
+     "core",
+     307
+    ],
+    [
+     "sheets",
+     17
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "shipfire.js",
+   "source": "her 12-24 book-issue calls (B18)",
+   "stale_markers": []
+  },
+  {
+   "id": "R101",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Full repair of breaches",
+   "ruling": "Show both: days or more, usually between adventures (p. 312), with the sidebar's guide of about 6 hours per breach.",
+   "pages": [
+    [
+     "core",
+     312
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "starships.json",
+   "source": "her 12-24 book-issue calls (B15)",
+   "stale_markers": []
+  },
+  {
+   "id": "R102",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Breaches after emergency separation",
+   "ruling": "Earlier breaches count for both sections only for normal Saucer Separation and Reconnection; after an emergency split they stay on the saucer's card for the GM to move.",
+   "pages": [
+    [
+     "core",
+     196
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "stations.js saucerSplit",
+   "source": "her 12-24 book-issue calls (B30)",
+   "stale_markers": []
+  },
+  {
+   "id": "R103",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Stress for a one-value supporting character",
+   "ruling": "Halve Fitness (rounded up), then add talent bonuses to maximum Stress in full.",
+   "pages": [
+    [
+     "core",
+     278
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "support.js supStress",
+   "source": "her 12-24 book-issue calls (B29)",
+   "stale_markers": []
+  },
+  {
+   "id": "R104",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Favour cost",
+   "ruling": "1, +1 if not Starfleet, and +1 for a ship command or +2 for an admiral or similar, not both: at most 4.",
+   "pages": [
+    [
+     "core",
+     172
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "develop.js",
+   "source": "her 12-24 book-issue calls (B33)",
+   "stale_markers": []
+  },
+  {
+   "id": "R105",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Escalation for an ally NPC",
+   "ruling": "The GM spends 1 Threat from the pool, as for any NPC.",
+   "pages": [
+    [
+     "core",
+     347
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "roster.js",
+   "source": "her 12-24 book-issue calls (B35)",
+   "stale_markers": []
+  },
+  {
+   "id": "R106",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Combining Protection",
+   "ruling": "\"+N Protection\" adds. \"Protection N\" or \"you have N Protection\" is a rating: the highest rating counts, unless the text says it stacks.",
+   "pages": [
+    [
+     "species",
+     34
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js crewProtection",
+   "source": "her 12-24 book-issue calls (B37)",
+   "stale_markers": []
+  },
+  {
+   "id": "R107",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "T'Liss Disruptor Banks range",
+   "ruling": "Close, as the stat block prints it, with a note that the weapon table makes banks Medium.",
+   "pages": [
+    [
+     "core",
+     228
+    ],
+    [
+     "core",
+     365
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "ships.json",
+   "source": "her 12-24 book-issue calls (B09)",
+   "stale_markers": []
+  },
+  {
+   "id": "R108",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Jem'Hadar plasma rifle",
+   "ruling": "Deadly 4 in the NPC stat blocks as printed; 5 as gear (p. 243).",
+   "pages": [
+    [
+     "core",
+     243
+    ],
+    [
+     "core",
+     361
+    ],
+    [
+     "aa",
+     57
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "npcs.json, gear.json",
+   "source": "her 12-24 book-issue calls (B13)",
+   "stale_markers": []
+  },
+  {
+   "id": "R109",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Eidetic Memory",
+   "ruling": "The task is rolled, as the ability says, an exception to Difficulty 0 tasks not being rolled.",
+   "pages": [
+    [
+     "core",
+     254
+    ],
+    [
+     "species",
+     126
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "species_b.json",
+   "source": "her 12-24 book-issue calls (B20)",
+   "stale_markers": []
+  },
+  {
+   "id": "R110",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Ocampa Esoteric Talents",
+   "ruling": "The species ability opens the list; the GM must still approve each talent (p. 155).",
+   "pages": [
+    [
+     "core",
+     155
+    ],
+    [
+     "species",
+     92
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "species_b.json",
+   "source": "her 12-24 book-issue calls (B34)",
+   "stale_markers": []
+  },
+  {
+   "id": "R111",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Tomed Incident",
+   "ruling": "Give the official story (a Romulan attack, p. 27), then this guide's secret (staged by Starfleet Intelligence, p. 13).",
+   "pages": [
+    [
+     "c24",
+     13
+    ],
+    [
+     "c24",
+     27
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "c24.json",
+   "source": "her 12-24 book-issue calls (B27)",
+   "stale_markers": []
+  },
+  {
+   "id": "R112",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Occupation of Bajor start",
+   "ruling": "2319 (pp. 14, 28; A&A p. 50; Core p. 25), with a note that the p. 130 timeline says 2328.",
+   "pages": [
+    [
+     "c24",
+     8
+    ],
+    [
+     "c24",
+     14
+    ],
+    [
+     "c24",
+     130
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "c24.json",
+   "source": "her 12-24 book-issue calls (B28)",
+   "stale_markers": []
+  },
+  {
+   "id": "R113",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Rerouted power",
+   "ruling": "Rerouted power lasts until the end of the scene.",
+   "pages": [
+    [
+     "core",
+     185
+    ],
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     303
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "roster.js",
+   "source": "her 12-24 book-issue calls (B36)",
+   "stale_markers": []
+  },
+  {
+   "id": "R114",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Resister who beats the bar",
+   "ruling": "Both apply: the attempt has no further effect (p. 280) and the winner keeps Momentum (p. 256).",
+   "pages": [
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     280
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "opposed.js",
+   "source": "her 12-24 book-issue calls (B17)",
+   "stale_markers": []
+  },
+  {
+   "id": "R115",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Re-rolling a die twice",
+   "ruling": "The limit is the Xindi talent's own; the Core sets no general limit.",
+   "pages": [
+    [
+     "core",
+     253
+    ],
+    [
+     "species",
+     125
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js",
+   "source": "her 12-24 book-issue calls (B19)",
+   "stale_markers": []
+  },
+  {
+   "id": "R116",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Machine creature rule",
+   "ruling": "Read as heat and cold, with a note on the misprint.",
+   "pages": [
+    [
+     "core",
+     350
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gm.json",
+   "source": "her 12-24 book-issue calls (B12)",
+   "stale_markers": []
+  },
+  {
+   "id": "R117",
+   "date": "2026-12-24",
+   "by": "owner",
+   "topic": "Galor talent pages",
+   "ruling": "Pages 223 and 225, with a note that the stat block's 213 and 214 are misprints.",
+   "pages": [
+    [
+     "core",
+     223
+    ],
+    [
+     "core",
+     225
+    ],
+    [
+     "core",
+     366
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "ships.json",
+   "source": "her 12-24 book-issue calls (B10)",
    "stale_markers": []
   }
  ]

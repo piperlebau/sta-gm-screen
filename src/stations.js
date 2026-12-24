@@ -488,10 +488,13 @@ function saucerSplit(c) {
     crewSupport: 0, // the crew's Crew Support stays with the ship's own card
     traits: snap.traits.concat("Commanded from main engineering")
   });
+  // earlier breaches count for both sections only for Saucer Separation and Reconnect (p. 196); the emergency kind says
+  // nothing, so they stay on the saucer's card (the original) for the GM to move (ruling R102)
+  if (half) d.breaches = {};
   c.sep = {part: "saucer", other: d.id, snap};
   d.sep = {part: "drive", other: c.id};
   state.chars.splice(state.chars.indexOf(c) + 1, 0, d);
-  return snap.name + " separates into " + c.name + " and " + d.name + ", each Scale " + c.scale + (half ? " with systems halved" : "") + (totalBreaches(c) ? "; breaches from before count for both" : "") + " (Core p. 196).";
+  return snap.name + " separates into " + c.name + " and " + d.name + ", each Scale " + c.scale + (half ? " with systems halved" : "") + (totalBreaches(c) ? (half ? "; breaches from before stay on the saucer's card (the book doesn't say where they go)" : "; breaches from before count for both") : "") + " (Core p. 196).";
 }
 function saucerJoin(c) {
   const p = sepParts(c);

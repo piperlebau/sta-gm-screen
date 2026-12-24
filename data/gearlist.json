@@ -13,7 +13,7 @@
   {"id": "audio", "name": "Audio receiver", "kind": "item", "opp": 1, "esc": 0, "std": "comms", "book": "core", "page": 247, "note": "Complication range 1 lower on communications, ship operations and sensor tasks."},
   {"id": "imager", "name": "Holographic imager", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247},
   {"id": "multikey", "name": "Orion multi-key", "kind": "item", "gm": true, "book": "core", "page": 247, "note": "Hard to come by: the GM's call. Counts as a bludgeon in combat."},
-  {"id": "enhancers", "name": "Pattern enhancers (set of three)", "kind": "item", "opp": 3, "esc": 0, "book": "core", "page": 247, "note": "Opportunity 1 each, and a transport needs at least three around the target (pp. 240, 247), so the set is 3. Each one's power cell lasts two transports."},
+  {"id": "enhancers", "name": "Pattern enhancers (set of three)", "kind": "trait", "opp": 3, "esc": 0, "book": "core", "page": 247, "note": "Opportunity 1 each, and a transport needs at least three around the target (pp. 240, 247), so the set is 3. Placed, they make a scene trait (TM p. 57; ruling R87). Each one's power cell lasts two transports."},
   {"id": "translator", "name": "Universal translator", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247, "note": "A separate unit; Starfleet communicators have one built in from the late 23rd century on."},
   {"id": "vest", "name": "Armoured vest", "kind": "worn", "prot": 1, "opp": 0, "esc": 0, "book": "core", "page": 244, "note": "Standard issue."},
   {"id": "armour", "name": "Body armour", "kind": "worn", "prot": 2, "opp": 1, "esc": 1, "book": "core", "page": 244},

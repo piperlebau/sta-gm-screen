@@ -339,11 +339,11 @@ $("#me").addEventListener("click", ev => {
 // armour plus the species ability (Core p. 292; Klingon Brak'lul p. 108)
 // a phone attack's Severity: the weapon's, plus a talent's once rolled (To Battle!)
 const pSev = a => (+a.weapon.severity || 1) + ((roll && roll.s && roll.s.tm && roll.s.tm.sev) || 0);
-const pProt = c => (c.protection || 0) + speciesProtection(speciesName(c), false) + talentProtection(c, false);
+const pProt = c => crewProtection(c, c.protection || 0, speciesName(c), false);
 // shown as "Protection 1, 2 against Stun" when they differ (an android's species ability)
 const pProtTxt = c => {
   const a = pProt(c),
-    s = (c.protection || 0) + speciesProtection(speciesName(c), true) + talentProtection(c, true);
+    s = crewProtection(c, c.protection || 0, speciesName(c), true);
   return !a && !s ? "" : !a ? "Protection " + s + " against Stun" : "Protection " + a + (s !== a ? ", " + s + " against Stun" : "");
 };
 // ---- the help shows once, with Got it; after that it folds into How this screen works
@@ -2156,7 +2156,7 @@ function gearAskDlg() {
   openDlg(
     "Ask for gear",
     html`<p class="sub">Your GM decides whether time matters. If it does, each item costs Momentum or Threat.</p>
-      ${grp("Items", it.filter(x => x.kind === "item").map(x => ["g", x.id, x.name, x.era === "23rd" ? "23rd century" : ""]))}
+      ${grp("Items", it.filter(x => x.kind === "item" || x.kind === "trait").map(x => ["g", x.id, x.name, x.era === "23rd" ? "23rd century" : ""]))}
       ${grp("Armour and suits", it.filter(x => x.kind === "worn").map(x => ["g", x.id, x.name, "Protection " + x.prot + (x.era === "23rd" ? ", 23rd century" : "")]))}
       ${grp("Teams", it.filter(x => x.kind === "team").map(x => ["g", x.id, x.name, ""]))}
       ${grp("Weapons", obtainableWeapons(PWEAPONS()).map(w => ["w", w.name, w.name, /^2H$/i.test(String(w.size || "").trim()) ? "two-handed" : ""]))}

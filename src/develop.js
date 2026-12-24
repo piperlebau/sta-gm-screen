@@ -29,7 +29,7 @@ const ACCLAIM = [
   {k: "award", n: "An award", cost: "its cost"},
   {k: "commend", n: "Commend another main character (commanding officer only)", cost: 1, co: true, s: "One more positive influence on their roll; before they roll."},
   {k: "elevate", n: "Elevation: a non-commissioned officer becomes an officer", cost: 3, s: "The commanding officer may refuse; the GM picks the rank."},
-  {k: "favor", n: "A favor from an NPC met this adventure (not an enemy)", cost: "1 to 5", s: "1, +1 if not Starfleet, +1 if they command a ship, +2 for an admiral, ambassador or the like."},
+  {k: "favor", n: "A favor from an NPC met this adventure (not an enemy)", cost: "1 to 4", s: "1, +1 if not Starfleet, and +1 if they command a ship or +2 for an admiral, ambassador or the like (one or the other, ruling R104)."},
   {k: "rep", n: "Reputation +1 (once per adventure)", cost: "the new rating"},
   {k: "promote", n: "Promotion", cost: 3, s: "The commanding officer may refuse. A commander can't promote anyone to commander or above, a captain to captain or above."},
   {k: "status", n: "Status: a trait for an achievement, or remove a negative one", cost: 3, s: "A commanding officer may give the ship the trait instead."}
@@ -481,7 +481,7 @@ function devSpendList(c, opts, pool, kind) {
       return html`<div class="devOpt"><label for="dvAw-${o.k}">${o.n}</label><div class="addRow"><select id="dvAw-${o.k}">${list2.map(a => html`<option value="${a.n}">${a.n} (${String(a.cost)}): ${o.k === "award" ? a.cond : a.ben}</option>`)}</select><button type="button" class="btn" data-dv="spend" data-what="${o.k}">${o.k === "award" ? "Award it" : "Strip it"}</button></div></div>`;
     }
     if (o.k === "favor" || o.k === "antipathy")
-      return html`<div class="devOpt"><label for="dvCost-${o.k}">${o.n}. ${o.s}</label><div class="addRow"><input id="dvCost-${o.k}" type="number" min="1" max="${o.k === "antipathy" ? "3" : "5"}" value="1" style="width:70px" aria-label="Cost"><input id="dvTxt-${o.k}" type="text" maxlength="60" placeholder="Who"><button type="button" class="btn" data-dv="spend" data-what="${o.k}">Take it</button></div></div>`;
+      return html`<div class="devOpt"><label for="dvCost-${o.k}">${o.n}. ${o.s}</label><div class="addRow"><input id="dvCost-${o.k}" type="number" min="1" max="${o.k === "antipathy" ? "3" : "4"}" value="1" style="width:70px" aria-label="Cost"><input id="dvTxt-${o.k}" type="text" maxlength="60" placeholder="Who"><button type="button" class="btn" data-dv="spend" data-what="${o.k}">Take it</button></div></div>`;
     if (o.k === "commend" || o.k === "shame") {
       if (o.k === "commend" && !others.length) return "";
       return html`<div class="devOpt"><span>${o.n} (${String(cost)}). ${o.s}</span>${
@@ -536,8 +536,8 @@ function devSpend(c, what, costAttr) {
     if (!award) return;
     cost = award.cost;
   } else if (what === "favor" || what === "antipathy") {
-    // a favor costs up to 5 Acclaim (p. 172), an antipathy up to 3 Reprimands (p. 175)
-    cost = clamp(num("dvCost-" + what, 1), 1, what === "antipathy" ? 3 : 5);
+    // a favor costs up to 4 Acclaim (p. 172: a ship command or high rank, not both; ruling R104), an antipathy up to 3 Reprimands (p. 175)
+    cost = clamp(num("dvCost-" + what, 1), 1, what === "antipathy" ? 3 : 4);
     if (!who) return msg("Say who.");
   } else if (what === "rep") cost = acc ? rep + 1 : rep;
   else if (what === "status" && !trait) return msg("Write the trait.");

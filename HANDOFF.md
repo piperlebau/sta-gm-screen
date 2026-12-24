@@ -221,6 +221,9 @@ Subagents (your judgment):
 7. **Only when someone plays one:** other species abilities, Jem'Hadar and Borg extras, Sourcebook species talents,
    Multi-Discipline (a second role), service records (her Enterprise-D has none yet).
 8. **Leftovers:** Inertia needs zones. Check Bedside Manner and Triage in the code.
+9. **Full check findings (docs/check/fullcheck-1224-ledger.md):** her calls on all 20 open book issues are DONE
+   (12-24, R98 to R117, R87). Next: the ~120 clear fixes in the ledger in one pass (ask her first), then the 242
+   missing modifiers (docs/rules/modifiers.json) for her to prioritise.
 
 - **Test suite follow-ups (audit 12-24):** the suites open every card in the roster (`STA_OPEN_ALL`, a layout users
   never see since the 12-15 board); move tests to a helper that focuses the character first. gm `features` forces the

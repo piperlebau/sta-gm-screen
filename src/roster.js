@@ -318,15 +318,15 @@ $("#roster").addEventListener("click", ev => {
     } else if (/^esc\d+$/.test(a)) {
       const n = escOpts(c)[+a.slice(3)];
       if (!n || escAdded(c, n)) return;
-      // the GM spends 1 Threat; an ally's ability adds it instead (p. 347)
-      if (!c.ally && state.threat < 1) {
+      // the GM spends 1 Threat, for an ally too: Escalation is the GM's spend, not the NPC's own ability (p. 347; ruling R105)
+      if (state.threat < 1) {
         openDlg("Escalation", html`<p>Adding ${n} costs 1 Threat, and the pool is empty.</p>`, null, null, null);
         $("#dlgCancel").textContent = "Close";
         return;
       }
-      state.threat = c.ally ? state.threat + 1 : state.threat - 1;
+      state.threat -= 1;
       c.esc = list(c.esc).concat(n);
-      addLog(c.name + " gets " + n + " (Escalation, " + (c.ally ? "+1" : "1") + " Threat, Core p. 347).", c.sceneId);
+      addLog(c.name + " gets " + n + " (Escalation, 1 Threat, Core p. 347).", c.sceneId);
       pools();
     } else if (a === "hit") return hitDlg(c);
     if (a === "call") return callRoll(c);
@@ -429,7 +429,8 @@ const protWords = c => {
 // a creature's own Protection rules (Natural Protection, Incorporeal) count for NPCs (rules.js creatureProt)
 const protOf = (c, stun) => {
   const p = isCrew(c) ? c.protection || 0 : creatureProt(c, c.protection || 0);
-  return (c.ff === "on" ? Math.max(p, FORCEFIELD) : p) + (isCrew(c) ? speciesProtection(speciesName(c), stun) + talentProtection(c, stun) : 0);
+  const armour = c.ff === "on" ? Math.max(p, FORCEFIELD) : p;
+  return isCrew(c) ? crewProtection(c, armour, speciesName(c), stun) : armour;
 };
 const hitStun = () => !$("#hType") || $("#hType").value !== "Deadly";
 // prone in cover: +1 Protection (Core p. 288), ticked by the attack or by the GM

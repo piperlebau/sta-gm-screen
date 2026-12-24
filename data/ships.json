@@ -342,7 +342,7 @@
   "name": "T'Liss-class Bird of Prey",
   "group": "Romulan Star Empire",
   "page": 365,
-  "blurb": "23rd-century Romulan experimental scout and reconnaissance vessel",
+  "blurb": "23rd-century Romulan experimental scout and reconnaissance vessel. Disruptor Banks at Close range as printed (p. 365); the weapon table makes banks Medium (ruling R107).",
   "traits": [
    "Romulan Bird of Prey",
    "Experimental"
@@ -567,11 +567,11 @@
   "special": [
    {
     "name": "High-Resolution Sensors",
-    "text": "See page 213."
+    "text": "See page 223 (the stat block's p. 213 is a misprint)."
    },
    {
     "name": "Rugged Design",
-    "text": "See page 214."
+    "text": "See page 225 (the stat block's p. 214 is a misprint)."
    }
   ],
   "missionProfile": "Patrol"

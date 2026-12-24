@@ -119,7 +119,7 @@ function gearOffer(c) {
     std = list(c.gear && c.gear.std),
     it = GEARLIST.items.filter(x => !std.includes(x.id) && !x.gm && era(x));
   return {
-    item: it.filter(x => x.kind === "item"),
+    item: it.filter(x => x.kind === "item" || x.kind === "trait"), // a trait kind (pattern enhancers, R87) is listed with items
     worn: it.filter(x => x.kind === "worn"),
     team: it.filter(x => x.kind === "team"),
     weapon: obtainableWeapons(WEAPONS())
@@ -158,9 +158,9 @@ function obDraw() {
     over = obOver(c, o.picks),
     opt = (k, x) => html`<option value="${k + ":" + (x.id || x.name)}">${x.name}${k === "w" ? "" : ""}</option>`;
   const lines = cost.lines.map((l, i) => {
-    const tag = {item: "Item", worn: "Worn", team: "Team", weapon: "Weapon"}[l.kind] || "Item",
+    const tag = {item: "Item", worn: "Worn", team: "Team", trait: "Scene trait", weapon: "Weapon"}[l.kind] || "Item",
       inf = infos[i] || {},
-      what = [inf.kind === "worn" ? "Protection " + inf.prot : "", inf.large ? "Two-handed: fills both hands" : "", inf.kind === "team" ? "A scene trait" : ""].filter(Boolean).join(", "),
+      what = [inf.kind === "worn" ? "Protection " + inf.prot : "", inf.large ? "Two-handed: fills both hands" : "", inf.kind === "team" || inf.kind === "trait" ? "A scene trait" : ""].filter(Boolean).join(", "),
       price = o.now ? [l.opp ? "Opp. " + l.opp : "", l.esc ? "Esc. " + l.esc : ""].filter(Boolean).join(" · ") || "Free" : "Free";
     return html`<li><span><i class="sub">${tag}</i> <b>${l.name}</b>${what ? html` <span class="sub">${what}</span>` : ""}</span><span class="obCost">${price}</span><button type="button" class="btn" data-ob="${"rm" + i}" aria-label="${"Remove " + l.name}">Remove</button></li>`;
   });
@@ -249,7 +249,7 @@ function obApply() {
       const was = gearWorn(c.gear);
       c.gear.worn = i.id;
       c.protection = Math.max(0, (+c.protection || 0) - ((was && was.prot) || 0) + (i.prot || 0));
-    } else if (i.kind === "team") {
+    } else if (i.kind === "team" || i.kind === "trait") {
       sc.traits = list(sc.traits).concat({id: uid(), name: i.name, potency: 1});
     } else if (i.kind === "weapon") {
       c.gear.carried = list(c.gear.carried).concat({name: i.name, large: i.large, wpn: true});

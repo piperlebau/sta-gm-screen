@@ -274,7 +274,7 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Extraordinary Mind",
-   "text": "The first time each scene you Obtain Information after succeeding at a task using one of your focuses, that use is free. You may also buy talents from the core rulebook's Esoteric Talents list (p.155)."
+   "text": "The first time each scene you Obtain Information after succeeding at a task using one of your focuses, that use is free. You may also buy talents from the core rulebook's Esoteric Talents list (p.155); the GM must still approve each one (p. 155; ruling R110)."
   },
   "talents": [
    {
@@ -868,7 +868,7 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Eidetic Memory",
-   "text": "Spend 1 Momentum (and a major action in combat) to attempt an Insight + Science task, Difficulty 0, to recall an event you witnessed. Momentum spent may be used to Obtain Information about that memory."
+   "text": "Spend 1 Momentum (and a major action in combat) to attempt an Insight + Science task, Difficulty 0, to recall an event you witnessed. Momentum spent may be used to Obtain Information about that memory. This task is rolled, as the ability says, though Difficulty 0 tasks usually aren't (ruling R109)."
   },
   "talents": [
    {

@@ -8,7 +8,9 @@ function scoreDie(v, target, dept, focus) {
 }
 // a whole roll: the assist die only counts when the main dice score at least one success
 // Protection a species ability gives (Core p. 108 Brak'lul; other books' species as our data summarises them).
-// all: against every attack; stun: the total against Stun attacks. It stacks with armour (Core p. 292).
+// all: against every attack; stun: the total against Stun attacks. rate: worded as a rating ("you have 2 Protection",
+// "gives you Protection 1"), which doesn't add to armour: the higher counts. Without rate it's a bonus ("+1 Protection",
+// or one the text says stacks, as Brak'lul) and adds (ruling R106; the Core gives no general rule for combining).
 // Conditional ones (Breen hardening, Betelgeusian against energy weapons) are left to the GM.
 const SPECIES_PROT = {
   Klingon: {all: 1, stun: 1},
@@ -17,26 +19,39 @@ const SPECIES_PROT = {
   Exocomp: {all: 0, stun: 1},
   Nausicaan: {all: 0, stun: 1},
   Pakled: {all: 0, stun: 1},
-  Brikar: {all: 2, stun: 2},
-  Changeling: {all: 2, stun: 2},
-  Hologram: {all: 2, stun: 2},
-  Horta: {all: 3, stun: 3},
-  "Jem'Hadar": {all: 1, stun: 1},
-  Lurian: {all: 1, stun: 2},
-  "Rigellian Chelon": {all: 1, stun: 1},
-  "Xindi-Insectoid": {all: 1, stun: 1},
-  "Xindi-Reptilian": {all: 1, stun: 3}
+  Brikar: {all: 2, stun: 2, rate: true},
+  Changeling: {all: 2, stun: 2, rate: true},
+  Hologram: {all: 2, stun: 2, rate: true},
+  Horta: {all: 3, stun: 3, rate: true},
+  "Jem'Hadar": {all: 1, stun: 1, rate: true},
+  Lurian: {all: 1, stun: 2, rate: true},
+  "Rigellian Chelon": {all: 1, stun: 1, rate: true},
+  "Xindi-Insectoid": {all: 1, stun: 1, rate: true},
+  "Xindi-Reptilian": {all: 1, stun: 3, rate: true}
 };
 function speciesProtection(name, stun) {
   const p = SPECIES_PROT[String(name || "").trim()];
   return p ? (stun ? p.stun : p.all) : 0;
 }
+const speciesProtRated = name => !!(SPECIES_PROT[String(name || "").trim()] || {}).rate;
 // Protection from talents (all: against every attack; stun: more against Stun attacks only): Durability, Protection 2 (Core
 // p. 155). Species Sourcebook: Duranium Polyalloy Construction +1 (p. 11), Ablative Hide 2 to 3 (p. 25), Feral Aggression +1
 // (p. 29), Regenerative Healing +1 against Stun (p. 55), Defensive Posture 1 to 2 (p. 97). Liberated Borg implants (p. 77)
 // aren't recorded as talents: the GM sets their Protection on the card.
-const TALENT_PROT = {Durability: {all: 2}, "Duranium Polyalloy Construction": {all: 1}, "Ablative Hide": {all: 1}, "Feral Aggression": {all: 1}, "Regenerative Healing": {stun: 1}, "Defensive Posture": {all: 1}};
+// rate: a rating ("You gain Protection 2", "Your Protection is increased to 3"), compared with the others, not added
+const TALENT_PROT = {Durability: {rate: 2}, "Duranium Polyalloy Construction": {all: 1}, "Ablative Hide": {rate: 3}, "Feral Aggression": {rate: 1}, "Regenerative Healing": {stun: 1}, "Defensive Posture": {rate: 2}};
 const talentProtection = (c, stun) => Object.entries(TALENT_PROT).reduce((s, [n, p]) => s + (hasTalent(c, n) ? (p.all || 0) + (stun ? p.stun || 0 : 0) : 0), 0);
+// a crew character's Protection: the highest rating (armour or a forcefield, a rated species ability, a rated talent) plus
+// every bonus (ruling R106)
+function crewProtection(c, armour, sp, stun) {
+  const rates = [+armour || 0],
+    s = speciesProtection(sp, stun);
+  let bonus = talentProtection(c, stun);
+  if (speciesProtRated(sp)) rates.push(s);
+  else bonus += s;
+  Object.entries(TALENT_PROT).forEach(([n, p]) => p.rate && hasTalent(c, n) && rates.push(p.rate));
+  return Math.max(...rates) + bonus;
+}
 // the department that treats this character's injuries: an android is repaired with Engineering, or either with
 // Biosynthetic Construction (Species Sourcebook pp. 10 and 11)
 // Exocomps and holograms recover with Engineering too (pp. 46 and 50)
@@ -558,7 +573,8 @@ function talentReq(req, who) {
 // ---- saucer separation (Core p. 196). "Saucer Separation and Reconnection" (the Galaxy): the sections keep the systems,
 // talents and weapons, and rejoin with a major action. "Saucer Separation" (Constitution, Excelsior and others): an
 // emergency, systems halved (round up), rejoined only in a drydock. Either way each section is a ship of Scale 1 less, with
-// what comes from Scale worked out again, and breaches from before count for both. Neither with a Structure breach.
+// what comes from Scale worked out again. Breaches from before count for both only for the Reconnect kind (p. 196; the
+// emergency kind stays on the saucer's card, ruling R102). Neither with a Structure breach.
 const sepKind = s => (hasTalent(s, "Saucer Separation and Reconnection") ? "reconnect" : hasTalent(s, "Saucer Separation") ? "emergency" : "");
 // one section's numbers: Resistance and the shields' maximum keep what talents or the GM added on top of the rule
 // (a polarized hull's shields are its Structure); energy weapons and a tractor beam's Strength follow the Scale (refitWeapon)

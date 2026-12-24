@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-24 Her calls on 20 open book issues, and pattern enhancers (Claude Opus 5.5)
+- Rulings R98 to R117 (book-issues B04, B09, B10, B12, B13, B15 to B20, B27 to B30, B33 to B37) and R87 made active.
+- Code: emergency saucer separation leaves earlier breaches on the saucer (R102, stations.js); one-value supporting
+  Stress is half Fitness then talent bonuses (R103, support.js); favours cost at most 4 (R104, develop.js); Escalation
+  for an ally costs the GM 1 Threat (R105, roster.js); Protection ratings take the highest, "+N" bonuses add (R106,
+  rules.js crewProtection); pattern enhancers cost 3 and make a scene trait (R87, gear kind "trait").
+- Data notes: T'Liss Close banks, Jem'Hadar rifle 4 in NPC blocks, Eidetic Memory is rolled, Ocampa talents need GM
+  approval, Galor talent pages 223 and 225, Tomed official story then the secret, Bajor's p. 130 date, full repair text.
+- Tests: rules (Protection ratings, enhancer trait), gm (ally Escalation, supporting Stress).
+
 ## 2026-12-24 Her revisits of four old rulings, by the literal standard (Claude Opus 5.5)
 - R94 (replaces R32, R37, R70, R71): the book's stat blocks as printed. Constitution Resistance 3, D'Kora Shields 18 (no
   talents on top), D'Deridex Disruptor Banks 9 and Tractor 5 (and its spaceframe's tractor 5), Moq'var Personal

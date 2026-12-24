@@ -1849,6 +1849,10 @@ async def leftovers(b):
     await pg.click('#roster .card[data-id="kv"] [data-c="ally"]')
     check("an ally rolls on the players' side", await pg.evaluate("charById('kv').ally && (openRoll(charById('kv')), rollSide()) === 'crew'")); await pg.click("#dlgCancel")
     check("an ally takes its turns on the players' side", await pg.evaluate("sideOf(charById('kv'))") == "crew" and "crew" in (await pg.get_attribute('#roster .turn[data-id="kv"]', "class")).split())
+    await pg.evaluate("charById('kv').esc = []; save(); renderRoster()"); t0 = await pg.evaluate("state.threat")
+    await pg.click('#roster .card[data-id="kv"] [data-c="esc0"]')
+    check("Escalation for an ally: the GM still spends 1 Threat (R105)", await pg.evaluate("[state.threat, charById('kv').esc.join()].join()") == f"{t0 - 1},Bat'leth")
+    check("one-value supporting Stress: half Fitness rounded up, then talent bonuses (R103)", await pg.evaluate("[supStress({kind: 'support', values: ['v'], attributes: {fitness: 9}, special: [{name: 'Tough', text: 'Your maximum Stress increases by 2.'}], species: 'Human'}), supStress({kind: 'support', values: ['v', 'w'], attributes: {fitness: 9}, special: [{name: 'Tough', text: 'Your maximum Stress increases by 2.'}], species: 'Human'})].join()") == "7,11")
     # gear: a forcefield, a two-handed weapon in one hand, Escalation as it is obtained
     await pg.evaluate(PC, {"ff": "on"})
     check("forcefield: Protection 3", "Protection 3" in await pg.inner_text('#roster .card[data-id="pc1"] .cardTop'))
