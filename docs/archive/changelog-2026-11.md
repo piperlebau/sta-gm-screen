@@ -1,0 +1,673 @@
+# Changelog, November 2026 (moved from CHANGELOG.md on 2026-12-24)
+
+## 2026-11-27 Nice-to-haves: pinned sheet, two more sheets, scenes prepared ahead (Claude Opus 5.5)
+- Pin a sheet beside the scene (board B of the canvas "GM screen: step-by-step cheat sheets"). In Step by step, "Pin beside the scene" puts the sheet in the Scene view in place of Rolls and notes. It keeps its own current step: earlier steps are ticked, and only the current one shows its detail. Next step moves on; tapping a step's number jumps to it; the step buttons work as on the full sheet. Unpin brings Rolls and notes back. Phones never get it.
+- New sheet "Starting a mission" (pp. 259 to 264 and 318). Steps: Threat at 2 per player character; Momentum 0; Determination 1 each; Directives; Crew Support fresh; frame the first scene; ask why each character is there. Its buttons set Momentum and Determination, open the Threat panel, go to the Directive box, and restart Crew Support.
+- New sheet "Determination and values" (pp. 261 to 263): spending needs a fitting value or Directive; the three spends; challenge or comply; Directives work the same way. Its Values button opens a character's values dialog. It can be practised.
+- Prepare a scene: a scene set up ahead (name, traits, notes, NPCs) that players see nothing of. That covers the scene, its traits and the NPCs in it, whose names are veiled and whose log lines are left out. This holds even while the GM has it open. Its tab says "(prepared)". To start it: either end the crew's scene (the usual end-of-scene steps) and bring the crew and their ship over, or start it alongside.
+- Tests: gm_test.py parts sheets (10 sheets, the pinned sheet) and end_scene (a prepared scene); privacy_test.py (a prepared scene never reaches a phone); the layout check covers a pinned sheet at all three sizes.
+
+## 2026-11-27 Small gaps: helm actions, Conn talents, second assist, phones, Crew Support (Claude Opus 5.5)
+- Stations asks who takes the action on a players' ship, and remembers who flew or fired a marked action. It also has Evasive Action (Helm) and Defensive Fire (Tactical) as marks, which can't be on together (Core pp. 302 and 305). Both clear when the round turns over and when the scene ends.
+- Fire reads the marks: an attack on a ship taking Evasive Action or Defensive Fire starts as opposed that way, rolled by whoever took it; a ship's own Evasive Action ticks its +1.
+- Attack Pattern: the helm's Control + Conn now assists the ship's attacks beside the ship's own die (p. 302), on this screen and on the shooter's phone. An NPC ship's helm uses its crew's numbers.
+- A second assist die: a ship and a character can now both assist a roll; the character's die is the second. It can also be typed under More options.
+- Conn talents (pp. 158 and 159), held by whoever took the action:
+  - Precise Evasion: no +1 to the ship's own attacks.
+  - Attack Run: attacks on the ship get no -1 from its Attack Pattern.
+  - Glancing Impact: +2 Resistance against a hit while the ship takes Evasive Action. In 2e Evasive Action is an opposed roll, so "succeed" is read as taking it.
+  - Efficient Evasion: a second Evasive Action in a row (consecutive rounds) adds 1 Momentum.
+  - Strafing Run: Keeping the Initiative right after that Attack Pattern is free, and the next attack may re-roll one d20.
+- Phones: the other player characters' talents that bear on a roll (Collaboration, Strafing Run and the rest of the "ally" list) now show on the phone, as on this screen. The phone gets their talent names and department ratings only.
+- Crew Support for one department (Dedicated Personnel +2, an Advanced Medical Ward +1 for Medicine) is its own pool, used before the ship's general Crew Support, and shown in the supporting-character steps.
+- Fix: the ram summary in Fire still said it needed Reserve Power.
+- Tests: gm_test.py part helm; phone_test.py part talents (Collaboration from another player).
+
+## 2026-11-27 Starship extras: stations, breaches, repairs (Claude Opus 5.5)
+- Stations: a "Stations" button on each ship's card lists the actions that change the ship's numbers (Core pp. 300 to 305), each with a Roll button set up with the right attribute, department, Difficulty and assisting system. Reserve Power is used where the action needs it.
+  - Regenerate Shields: adds the Engineering rating, +1 per Momentum spent, up to the maximum. Regain Power: Difficulty rises with each try this scene; Succeed at Cost is offered.
+  - Modulate Shields (+2 Resistance) and Attack Pattern (the helm can assist the ship's attacks; attacks on the ship are 1 easier) last until the next round.
+  - Scan for Weakness: the next attack on that target gets +2 damage or Piercing, chosen in Fire, then it's used up. Tractor beam, sensor sweep, reveal, maneuvers, warp and rally are listed with their numbers.
+- Breaches: tapping a breach on the card opens patch and repair. A patch (Damage Control, p. 303) stops the Difficulty increase until a new breach on that system; a repair (p. 312) removes the breach. The chip shows how many are patched.
+- Fix: ramming no longer needs Reserve Power. On p. 302 that rule belongs to Warp.
+- New sheet "Starship combat: a round" (pp. 294 to 312), with Fire, Take damage, Stations and Next round buttons.
+- Tests: gm_test.py part stations, sheets (8 sheets), rules_test.js.
+
+## 2026-11-26 Step by step: social conflict (Claude Opus 5.5)
+- New sheet "Social conflict: making a request" (Core pp. 278 to 283), in 7 steps: the request, yield or resist, social tools (deception, evidence, intimidation, negotiation), the asker's roll setting the Difficulty, the resister's roll, and the outcomes. A won request costs the resister Stress (+1 per 2 Momentum, per lie that worked, and per piece of evidence accepted), or Threat for a Notable or Major NPC. It can be practised with the test character and the Klingon Warrior.
+- New do-it buttons: "Add a trait" goes to the scene's trait box; "Mark Stress" opens the chosen character's card.
+- Tests: gm_test.py part sheets (7 sheets; the social sheet's steps and buttons).
+
+## 2026-11-26 The players' species: Saurian, Klingon, Vulcan, android (Claude Opus 5.5)
+An independent check of the four species against the Core Rulebook and the Species Sourcebook found 92 of 94 items correct. These are the fixes, plus the abilities that change numbers now wired into play.
+- Data:
+  - "To Battle!" (Species SB p. 65) is now offered to Klingons: +1 Severity on a melee attack whose dice were bought by adding Threat.
+  - The android's resistances and weaknesses are now recorded, and its summary is corrected (not every android is Soong-type; the A500 synths weren't sapient).
+  - The two android construction talents exclude each other in the builder, and their page is 11.
+  - The Saurian has notes, and its talents' page is 103.
+  - Mind Meld's summary now says the link goes both ways and is draining and risky.
+  - Talents from other books keep their book (a "book" field in talents.json).
+- In play:
+  - An android gets 1 automatic success on Reason tasks (Synthetic Life-Form), and on Fitness tasks with Duranium Polyalloy Construction, which also gives +1 Protection. These are ticked automatically, and count even when the sheet doesn't list the ability.
+  - An android is repaired with Engineering: the Dying note and the First Aid step say so, or "Engineering or Medicine" with Biosynthetic Construction.
+  - The phone shows Protection against Stun, e.g. "Protection 1 against Stun".
+  - A Saurian's Unarmed Strike can be Stun or Deadly (claws, Species SB p. 102). Hunter's Senses offers a die that counts as a 1. Patience Before Aggression adds 1 Momentum, once a round, when the Saurian's turn starts after an enemy has acted.
+  - A Vulcan with Nerve Pinch gets it as an attack (Melee, Stun 3, Intense), rolled with the best of Security, Science or Medicine (Core p. 154), on the GM screen and the phone.
+  - To Battle!'s +1 Severity applies on both screens.
+- Not automated: Brak'lul's First Aid re-roll for the healer; Mental Discipline, Kolinahr and Superior Metabolism's Stress costs (left to the GM).
+- Tests: gm_test.py part species, plus rules_test.js, builder_test.py and phone_test.py checks. Full tier passes.
+
+## 2026-11-26 Ship builder: the book's rules for any ship (Claude Opus 5.5)
+Fixes for the gaps the Galaxy-class check found. They're general, so every class, profile and year benefits; the owner asked for exactly that.
+- **Talent requirements (Core p. 218):** a talent's year ("2368 or later", "24th century or later", "2371 to 2380") and rating ("Security 3+", "Computers 10+", "a department at 5") are checked against the ship as built. Talents that don't qualify are greyed out in the lists with the reason, and a pick that stops qualifying (for example, after the year changes) is cleared. frameShip leaves such a talent out and warns. Cloaking Device's "or the GM agrees" is allowed, with a reminder. A profile talent the class already has is marked, and isn't picked to start with.
+- **Talent choices:** Redundant Systems (a system), Dedicated Personnel and Expansive Department (a department; Expansive needs one at 5) ask for the choice, and the name records it, e.g. "Redundant Systems (Engines)" (pp. 220, 222 and 225).
+- **Editing keeps talent bonuses:** a built ship stores what its talents add (c.mods: Ablative Armor, Improved Hull Integrity, Advanced Shields, High-Power Tractor Beam, Polarized Hull Plating). Edit's "work out Resistance and shields" and the weapon rebuild keep those bonuses, and keep custom weapon names.
+- **Name and registry:** a registry field, in the builder and in Edit, shown on the card. A Federation ship gets "U.S.S." unless another prefix is typed (p. 194). A blank name becomes "Unnamed Galaxy-class ship", not the class's first ship.
+- **Department-only Crew Support:** Dedicated Personnel (+2) and an Advanced Medical Ward (+1 Medicine) are shown and noted, doubled by Abundant Personnel. They aren't yet separate pools in the Crew Support counter.
+- **Small Craft Readiness:** Scale - 1 (p. 186), +Scale - 1 with Extensive Shuttlebays (p. 223), 0 for a Compact Vessel. Shown in the preview and the notes.
+- **Service records:** Aging Relic on a class under 20 years old, and Prototype on a class that isn't brand new, are questioned (p. 216).
+- **NPC ships** built from a spaceframe ask for crew quality, which sets the crew's numbers (p. 296).
+- Saucer Separation and Reconnection notes that the secondary hull is commanded from main engineering (p. 196).
+- Tests: rules_test.js (9 new spaceframe checks, with requirements loaded as build.py does) and gm_test.py features (builder and Edit). Full tier passes.
+
+## 2026-11-26 Quickstart NPCs; Galaxy-class build checked (Claude Opus 5.5)
+The owner is running "The Celestial Algorithm" (Quickstart Guide) on the Enterprise-D in 2364.
+- The NPC list has a new group, Quickstart: The Celestial Algorithm, with Zara Khethex (Major NPC) and Orion Free Trader (Minor NPC). It holds numbers and own-words talents only, and each entry cites "Quickstart Guide, page 33" (data/npcs_quickstart.json, build.py, roster.js). The NPCs stay off the player page (privacy test).
+- An independent agent checked the Galaxy spaceframe build for 2364 against Core pp. 192 to 231. All the numbers match. It found missing checks, which are not fixed yet:
+  - talent year and rating requirements aren't enforced (for example, Ablative Armor needs 2368 or later);
+  - Redundant Systems and similar talents have no system choice;
+  - service records aren't limited by the ship's age;
+  - there is no registry field or U.S.S. prefix;
+  - department-only Crew Support from talents isn't counted;
+  - Small Craft Readiness isn't worked out;
+  - saving in Edit drops talent bonuses (for example, High-Power Tractor Beam's Strength 7);
+  - Saucer Separation's text is missing a line.
+- The owner's prep doc for the adventure is a Docs artifact: "The Celestial Algorithm on the Enterprise-D: GM prep".
+
+## 2026-11-26 Defending in melee: bought dice, Warrior's Spirit (Claude Opus 5.5)
+One player will play a Klingon.
+- In the attack dialog's opposed defence, the target can buy up to 3 extra dice (Core pp. 255 and 256). A player character pays with Momentum first, then adds Threat (or just adds Threat); an NPC spends Threat. The log records the cost.
+- A target with Warrior's Spirit (p. 153) or The Ushaan (p. 151) is pointed out on a melee attack. Once its bought dice are paid by adding Threat, one button re-rolls the defence. Warrior's Spirit re-rolls the whole pool. The Ushaan may re-roll any of its dice, and the button re-rolls all of them. With real dice, type the successes in instead.
+- Test: gm_test.py part ships_talents. Full tier passes.
+
+## 2026-11-26 Talent choices, talents held by others (Claude Opus 5.5)
+Follow-up to the talent reminders: the owner asked for the "not covered" items 1, 2 and 4.
+- Talent choices (rules.js TALENT_CHOICE): Bold, Cautious, Collaboration (department), Augmented Ability (attribute), Defensive Training (melee or ranged), Dedicated Focus and Fellowship Specialty (focus). Ticking one in the builder asks for the choice, and the sheet then names it, e.g. "Bold (Science)". For characters already in play, tap the talent on the character card to set it. The roll dialog then shows the talent only when it applies.
+- Who assists: the roll dialog's extra options can name the assistant. Their attribute and department start as the leader's, and their numbers fill in. A ship or a character assists, never both (the app has one assist die). The log names the assistant.
+- Talents held by someone else now show in the roll dialog, with the holder's name:
+  - the assistant's: Advisor, Call Out Targets, Pack Tactics, Student of War, Voice of Authority (the die is a 1 and 2 Threat are added), Chief of Staff, Parent Figure and more;
+  - other player characters', present or not: Collaboration (1 Momentum, their rating and a focus), Plan of Action, Teacher, Methodical Planning, Expedition Expert, Follow My Lead, and Hands-On Pilot's drawback for anyone else flying;
+  - the target's and its side's: Defensive Training (ticked when the choice matches), Killer's Instinct's defence, Close Protection;
+  - Guile and Cunning on a GM roll.
+- An NPC pays Threat from the pool where a player adds it (Core p. 347).
+- Fire dialog: Thread the Needle, +1 (or +2 against a ship of double Scale or more) when an enemy ship attacks a smaller player ship whose pilot has it.
+- Reminders added to the roller's own list: Close Protection and Covering Advance after a success, and Fellowship Specialty.
+- An independent agent checked all 30 new entries against the book. It found 8 problems, all fixed: Chief of Staff is the assistant's, not an ally's; Collaboration, Methodical Planning and Hands-On Pilot need no presence; NPCs spend Threat; Covering Advance's effect; Close Protection covers one attack; Thread the Needle only against enemies. It also found Fellowship Specialty, which is now added.
+- Still not covered: the other ship-combat talents (Precise Evasion, Attack Run, Glancing Impact, Strafing Run, Efficient Evasion); assist talents on the phone (the phone has no assist picker and doesn't receive other characters' talents).
+- Tests: gm_test.py part ships_talents extended; builder_test.py checks a talent choice. Full tier passes.
+
+## 2026-11-26 Ship damage in rolls, small craft, ships elsewhere, talent reminders (Claude Opus 5.5)
+Items 1 to 4 of the book-completeness list in HANDOFF.md. The owner said yes to all four.
+- Ship damage counts (Core pp. 310 and 311). In the roll dialog, a breach on the assisting system shows as a trait, set to harder (+1 Difficulty for each breach); the GM can set it to No effect. If that system is destroyed, the task can't be rolled, and the dialog says why. A ship with critical damage can't assist. Ask to roll does the same: a breach counts unless unticked, and a destroyed system stops the call. The Fire dialog warns, and a shot sent to a phone carries the breaches. A defender whose defending system is destroyed gets a warning.
+- Small craft (pp. 232 to 234): the shuttlepod, shuttlecraft and runabout are in the ship library under Small craft. They have 0 Resistance and no Crew Support. Their own-words notes cover crew, power, landing, the armed and transporter options and runabout modules. A full-size ship attacking one is +1 Difficulty. The book gives an armed shuttlecraft no Weapons rating, so that note says to set one.
+- A ship in another scene can assist, such as a ship in orbit helping with sensors. It is listed after this scene's ships, with its scene's name, in the roll dialog and in Ask to roll.
+- Talent reminders (src/talentfx.js, on the GM page and the phone). The roll dialog lists the roller's talents that can bear on this roll. That means the department, attribute, attack or ship that matches, or dice bought by adding Threat or spending Momentum. Talents that change numbers get a checkbox, and the dialog does the maths: Difficulty, free first die, removed die, automatic successes, complication range, Momentum or Threat costs, bonus Momentum, and a doubled critical range. A Deadly attack with Killer's Instinct adds no Threat. Re-rolls and situational rules are reminders, and they come back with the result. On the phone, each re-roll talent gets its own button. It spends no Determination, and the GM's log names the talent. Rolls log the talents used. The app never ticks a talent unless it can tell the talent fits. 68 talents are covered.
+- An independent agent checked every talent against the book. It found 13 problems, all fixed: Indefatigable is a flat -1; Pathfinder raises the range only by what it took off; several first-die-free talents together still free one die; Jury-Rig is Engineering only; there were missing drawbacks and clauses (Pheromones, Testing a Theory, First Response, Regimented Mind); the focus check was wrong; and the page ranges in the comments were wrong. It also suggested three missing talents, which are now added: Lead Investigator, Calm and Logical and Expedition Expert.
+- Not covered: Ushaan and Warrior's Spirit when you are the one being attacked (the defender's roll doesn't use the roll dialog); talents that only help someone else; Hands-On Pilot's drawback for other pilots.
+- Tests: gm_test.py part ships_talents, phone_test.py part talents (port 8846), and new rules_test.js checks. Full tier passes.
+
+## 2026-11-26 Step by step: cheat sheets and practice (Claude Opus 5.5)
+Built boards A and C of the canvas "GM screen: step-by-step cheat sheets" (src/sheets.js).
+- Rules view: a first tab, Step by step, with three sheets: Attempting a task (p. 257), Someone gets hit (pp. 290 to 292) and A combat round (p. 277). Each step is a lead line to act on, with the detail and exceptions under it in smaller type. Every step was checked against the Core Rulebook pages named.
+- A step's button does that step (Ask to roll, Roll, Attack, Take a hit, Revive, Next round). When more than one character in the scene fits, it asks who first.
+- Each sheet links its rule entries ("More detail") and opens the rulebook at its page. A search lists matching sheets above the rule results.
+- Practise with a test character: a practice scene with a test character and a Klingon Warrior. The sheet tracks the current step, with a "Try it" line, and brings it into view. Finish practice (on the sheet and in the Scene view) removes the scene, its characters and log lines, and puts Momentum and Threat back. Phones never see the practice scene or its characters (server.js publicView), and the walkthrough doesn't count the test character.
+- The sheets correct one thing I'd told the owner in chat: a player character without enough room left to avoid an Injury can still avoid it by filling the Stress track and taking a complication (Core p. 277); only at full Stress (Fatigued) is there no avoiding it. The app already worked this way.
+- Three more sheets the same day, each step checked against the book: Spending Momentum and Threat (pp. 259 to 265), Extended tasks (pp. 271 to 272), and Ending a scene or a mission (pp. 259 to 264, with pp. 292, 308 and 346 for the scene end). Their buttons: Add a track, Show the tracks, End scene, End mission. The ending sheet has no Practise, since ending the practice scene would leave a real one behind.
+- Not built yet: board B (a sheet pinned beside the scene).
+- Tests: gm_test.py part "sheets", phone_test.py part "practice" (port 8845), and the design check covers Step by step and practice at all three sizes. Full tier passes.
+
+## 2026-11-26 Fresh layout at the owner's screen size (Claude Opus 5.5)
+The owner's screen is 1280x800 (2560x1600 at 200%), about 1280x670 in a maximized browser. The board had been designed and tested mostly at 1504x1003, so at the real size it was crammed and cut things off (the walkthrough card, a folded Roster's empty block, turn chips running off the scene bar). Rebuilt to the approved canvas "GM screen at 1280×670: fresh layout", with the owner's three choices:
+- One header row: search, Momentum, Threat, Roll, Undo, needs-you count. The pool explanations no longer take a row (the pool names still open them).
+- The rail: Scene, Rules, NPCs, Notes; Start here while the walkthrough has steps left; Help and Real dice as switches; Join code; Campaign, with the campaign file inside it. The rules sections are tabs at the top of the Rules view.
+- One main view at a time. The Prep/Play switch is gone, and so are the scene bar and the stacked side panels.
+- "In this scene" on the right in every view: round and Next round, Keep the initiative, Incoming, then one row per character with Stress (or what applies) and its turn word; Turns merged into it. Tapping a name opens that character's card, one at a time. The card gained a Sheet button.
+- Scene view: name, other scenes and Add a scene alongside, End scene; traits; Tracks and Directives beside Rolls and this scene's notes. Notes view: this scene's and the whole campaign's notes.
+- The NPC list starts with every NPC (Book only off); it was on in Prep.
+- design_test.py checks the GM page at 1280x670, 1280x800 and 1024x768, in every view, and a new cut-off rule: nothing clipped by a box that doesn't scroll, cut inside its own box, or pushed off the screen. It finds 33 such problems in the old build's Prep view at 1280x670 and none in the new layout.
+- The test suites run at 1280x670. They set window.STA_OPEN_ALL so every card stays open; the fit check and smoke test don't.
+- An independent check at 1280x670, 1280x800 and 1024x768 found 1 blocker, 8 should-fix and 12 nits. Fixed:
+  - Blocker: with two requests and the Keep the initiative prompt, no character rows were in sight. Requests now keep at most a third of the column and scroll inside it; the roster scrolls on its own below; from two requests each card folds to its title and main button; Add a character sits beside Next round.
+  - Turns: Next shows on the other side's rows as soon as a turn is done (it waited for another redraw), and clears when the prompt is answered. One tap on a turn is one undo step (it was two).
+  - The prompt stays in sight at the top of the column; its Help line is gone (Help adds no rows on the board). The Directives explanation shows only while none are set.
+  - An opened card brings its row to the top of the roster, and the row stays there while the card scrolls, so its name is always in sight. A character added with Add a character or accepted from a join request opens the same way (NPCs added from the list don't).
+  - Escape does one thing at a time: a drawer, then a search, then an open card, then back to the Scene view.
+  - The walkthrough's Go to the scene switches to the Scene view.
+  - The Scene view shows the last 4 rolls whole, wrapping (2 were cut short with an ellipsis).
+  - The column comes after the views in the page: at 760 px and narrower the views come first, and Tab reaches the scene before the column.
+  - Smaller: status lines stay one line (hidden NPCs, NPC ships); NPC ships are coral like other NPCs; Start here looks selected when it is; the rule and sheet drawers open below the header; the In this scene card's buttons and steppers are 44 px; "1 / 3" doesn't break; a Rules tab shows two panels side by side from 700 px.
+  - Not changed: the header wraps to two rows below 1100 px (recorded in DESIGN.md); chips and some dialog buttons are still under 44 px; Move with exactly two scenes still moves at once, as before.
+- Tested: full tier passes.
+
+## 2026-11-26 Last items from the skeptics' verdict (Claude Opus 5.5)
+- Attack labels say what the box does; the reason shows only with Help: "Opposed" (was a full sentence), "Leftover Momentum goes to Threat".
+- Builder: no middle-dot meta strings ("Attributes, Core"; "she/her, Vulcan").
+
+## 2026-11-26 GM board: frame bars and 1024 wide (Claude Opus 5.5)
+- Play board: every section name (Turns, Next turn, Rolls, Tracks, Directives) sits in a full-width frame bar above its content, as in the approved mockup. The Rolls section no longer wraps into two columns.
+- 1024 to 1100 px wide: the roster takes the wide column with Turns and Incoming stacked beside it, so character cards are in sight without scrolling (they started at y=1040 before); the top bar stays on one row.
+- Prep's rules strip shows whole panels: three, two or one share its width (a container query), instead of fixed 400 px panels that cut the last one mid-word.
+- Tested: full tier passes; screenshots at 1366x768, 1280x720, 1024x768.
+
+## 2026-11-25 Fixes from the independent review (Claude Opus 5.5)
+An independent reviewer checked the phone, GM screen and builder against the spec and found 15 confirmed gaps; the design check had missed most of them. Fixed:
+- GM dialogs are wider (760 px) and taller, and the main button is pinned at the bottom of the scrolling body (it started 40 to 300 px below the fold at 1366x768). Ask to roll's phone preview rides in the pinned row; Difficulty sits at the top beside the quick picks. Phone dialogs pin their main button the same way (Edit my character).
+- Incoming folds from three cards; when crowded, Just in collapses to "Show N" under To handle. Only To handle cards fold, and a card's only action stays in sight.
+- Prep's side column: panels take their natural height and the column scrolls (Incoming was clipped to 125 px with its buttons outside).
+- Phone New roll starts a blank roll (it was a two-tap re-roll, used to fish).
+- The GM's Ask shows only when something can answer; search then offers "Ask this as a question", otherwise its placeholder says Search the rules. The no-model message points to Campaign file, not "Rulebook files".
+- A Defeated card leads with Revive (First Aid); Ask to roll, Roll and Attack are gone rather than greyed out.
+- Phone real dice: the dice field sits in the pinned bar, and Count my dice waits for the dice and says so. After a result, the setup summary steps aside.
+- Citations: End scene, Next round, the Threat spend list and the value sheet's note use one line at the foot; inline ones in labels and results are gone.
+- Colours by meaning: the GM's labels are the neutral frame colour (they cycled sky, lilac, apricot by position), Threat's number is coral, the session timer is neutral; the phone's Help tab, "How this screen works" and Focuses lost apricot and sky.
+- Help off hides the empty-state explanations (Incoming, extended tasks).
+- Builder: used-up department ratings aren't shown at all (they were disabled); the rating buttons are 56 px wide; talents the character can't take yet fold behind Show all; the start page badges are plain text; the stray bar between Back and Next is gone.
+- Phone open departments show "not set yet" in words, not only to screen readers.
+- design_test.py: a dialog's main button must be in sight when it opens (rule 8); this found the phone's Edit my character.
+- Tests changed to match: Defeated card, New roll, Dying warning wording, builder ratings shown/not shown, Just in folding; new checks for hidden Ask, colours, typed dice.
+- Left as judgment calls: the board at 1024x768 still puts the roster below Turns and Incoming (the top bar is now one row); Prep's horizontal rules strip can cut a panel at the right edge; End scene's "Next scene:" note stays (it reports what changed).
+- Tested: full tier passes.
+
+## 2026-11-25 Builder redesign (Claude Opus 5.5)
+- All at once: tapping the rating shown as next picks it (it used to toggle it off, so the first tap seemed to do nothing); "Next to place: 10" says which rating goes next.
+- Fill in everything now: a department rating already given out isn't offered to another department (it used to be offered and then flagged).
+- The start page says Lifepath takes about 20 minutes and is best before the session.
+- The end of the page scrolls clear of the pinned totals and the bottom bar, so Save, Copy and Send aren't half hidden.
+- Design rules: 44 px targets (steps, suggestions, picks, page links), no coloured left edge on sections, the section number and totals badge are frame caps, not pills. design_test.py builder is strict and in the quick tier.
+- Tests: new builder_test part "redesign"; the fill-now check now asserts the second 3 is not offered (it used to click it and read the warning).
+- Tested: full tier passes.
+
+## 2026-11-25 GM step 8: Help no longer squeezes the side column (Claude Opus 5.5)
+- With Help on in Prep, the First session walkthrough takes at most 40% of the side column, each side panel keeps room for its header (the roster's Add was getting clipped), and the column scrolls if it must.
+- The phone suite's GM page runs with Help on again (the workaround from step 1 is gone).
+
+## 2026-11-25 GM step 7: LCARS details on the board (Claude Opus 5.5)
+- template.html, a GM-only block at the end of the first stylesheet: turns are rows with a coloured cap (lilac crew, coral NPCs) and the state in words; Next is a light row; Incoming shows the kind as a word above the title instead of a coloured block down the side; roster names are display type coloured by side (NPCs coral), with kind and Protection under them, instead of name and PC/NPC pills.
+- Test: the import check compares names without case (CSS capitals show in innerText).
+- Screenshots at 1366x768, 1280x720, 1024x768: the board fits each without page scroll.
+- Not done from the mockup yet: the column headings as frame bars, the top bar's pool blocks, the elbow at the bottom left. The side squeeze with Help on in Prep is still open.
+
+## 2026-11-25 GM step 6: Incoming split and folding (Claude Opus 5.5)
+- Incoming groups its cards under To handle (needs the GM) and Just in (routine rolls); the "needs you" tag on each card is gone (the heading says it).
+- With more than three cards, each folds to its title and main button; More opens one card whole (fixes cards squeezed to about 40 px with their buttons hidden).
+- Tests: gm_test "redesign" covers the groups, folding and More.
+
+## 2026-11-25 GM step 5: Ask to roll (Claude Opus 5.5)
+- The dialog is titled Ask to roll, like its button; Difficulty (a stepper) sits beside the quick picks; a live preview shows the phone's own wording before sending.
+- Every GM dialog opens scrolled to the top (state.js openDlg), which the simulated game's GM tripped on.
+- Tests: gm_test "redesign" covers the title, layout, preview and scroll position.
+
+## 2026-11-25 GM step 4: Join and Threat complications (Claude Opus 5.5)
+- Join is the address and QR code, with one line for players without a character; the builder file path and Campaign settings left it (settings stay on the rail).
+- Spending 2 Threat on Create a complication asks for its name and adds it as a scene trait (Skip leaves it unnamed), so the Threat and the trait aren't two jobs.
+- Tests: gm_test "redesign" covers both.
+
+## 2026-11-25 GM step 3: rail and card names (Claude Opus 5.5)
+- The rail's Rulebook button is gone (page links open the PDF); Files and backup is Campaign file and opens the backup dialog, which links to the rulebook PDF setup.
+- A Defeated character's card says Revive (First Aid), not Back up (the simulated game's GM read it as backing up the file).
+- Tests: new gm_test part "redesign"; backup checks click Campaign file directly.
+
+## 2026-11-25 GM step 2: GM dialogs follow the design rules (Claude Opus 5.5)
+- One citation per dialog, at its foot (`.cite`): attack setup (pp. 290 to 293), hit (pp. 277, 290 to 292), End mission (pp. 259 to 264); none left inside a label (Charged, Opposed, Disarm, Piercing, Momentum to Threat, the End mission boxes).
+- No coloured left edges: End scene's two choices and the pool meanings are plain blocks.
+- Help steps no longer say "Nothing is recorded in Guide mode" (no longer true); the hit steps end with "choose below how it is taken".
+- design_test.py gm is now strict and in the quick tier.
+- Tested: full tier passes.
+
+## 2026-11-25 GM step 1: Prep, Play, Help and Real dice (Claude Opus 5.5)
+- play.js: Learn, Play and Guide became Prep and Play (per device) plus two switches: Help (per device, on for a first visit) and Real dice (shared with phones; stored in state.guide so saved campaigns carry over; logged when switched).
+- Help shows the hints, the First session walkthrough, the plain meanings and the step-by-step instructions beside the normal controls. Guide used to replace the controls: no Roll button, no hit choices, no Apply damage, no Fill boxes. Now they always stay (DESIGN.md rules 6 and decision 3).
+- Real dice: the GM roller opens on typed dice; the button reads Count the dice (was Interpret). Phones already did this.
+- Tests: the Guide checks are now Help and Real dice checks (the old ones asserted the missing buttons); the phone suite's GM page runs with Help off.
+- Known, for the GM board work: with Help on in Prep, the walkthrough squeezes the side column at 1504x1003 and the roster's Add can end up covered.
+- Tested: full tier passes.
+
+## 2026-11-25 Tests regrouped by screen, two tiers, no fixed pauses (Claude Opus 5.5)
+- tools/run.py: `quick` (rules, join address, smoke, privacy, design phone strict; about 30 s) after every change, `full` (plus builder, gm, phone; about 4.5 min, was about 6.3) before publishing. Logs in /tmp/sta-tests/.
+- feature_test, batch2_test, playtest_test and engine_test are gone; their 632 checks moved unchanged into gm_test.py (GM screen) and phone_test.py (phone over the table server), and the batch 2 All at once / Lifepath checks into builder_test.py. Each suite runs a named part on its own (`python3 tools/phone_test.py incoming`).
+- tools/testkit.py: one set of helpers. settle() waits until every page is quiet (no DOM change, server event, request, IndexedDB transaction or short timer for 150 ms) instead of fixed pauses; until(page, js) waits for a condition (used after reloads); the server start waits for its port, not a second. Fixed pauses stay only right after page loads.
+- App: the 6 s fades (Incoming routine rolls, phone notes) read window.STA_FADE_MS when a test sets it; the automatic rulebook offer is skipped under test automation (navigator.webdriver), where it used to land on top of other steps.
+- Test fixes found on the way: my engine check for "Attack again is hidden" overrode Math.random, but dice come from crypto.getRandomValues, so it passed only when the random roll hit; it now forces the dice. A storage write at page start made reload checks lose localStorage; removed.
+- No obsolete checks removed this time: the phone checks were already rewritten with the phone, and the GM board checks wait for the GM rebuild.
+- Tested: full tier three times (GM suite three more on its own), all pass.
+
+## 2026-11-25 Redesign step 2: the phone (Claude Opus 5.5)
+- New src/phone.css (build.py adds it to the player page; the phone rules left the template): fuller LCARS frame at every width, one column up to 600 px. Top elbow with My turn, Rules and Help (stays at the top), a thin rail, bottom bar with Momentum, Threat, Ask and Roll. Buttons 44 px and up.
+- My turn (player.js draw): turn block (Your turn, Waiting, Acted or Defeated, with scene, round, turn order and scene traits), name with Attack, Stress and Determination, attributes beside departments, Values and Directives with Use, Focuses, Talents and abilities, Traits and weapons, recent rolls when shared. Open slots sit where they belong: an unset department shows a dash and Set; unnamed values, focuses and talents get a row with Name it or Take it. "Open for play" box and "Still to name" are gone.
+- server.js: the player view says whether Ask can be answered (`ask`) and which side goes next (`scene.next`). Ask is hidden without a rules model.
+- Roll: real dice (the GM's Guide switch for now) keeps a "Count my dice" button and sends the roll; no Roll again on the phone; Change setup is New roll; a Determination spend shows as a line on the roll. The value sheet has one citation at its foot. Help: on for a first visit, then a toggle; dialogs open at the top.
+- Fixed on the way: a dismissed hit note left a blank band (hidden didn't hide it); tapping the first word in a note closed the note; the rules drawer opened under the frame; a Defeated character's Roll now turns off.
+- Tests: design_test phone is strict and passes (12 screens and dialogs). Changed for the new phone: Roll is #rollBtn; turn order #pTurns; scene line #pScene ("Scene 1."); recent rolls #pLog; sheet grid .pAD; help is a toggle; no phone Roll again; Ask hidden without a model; real dice shows Count my dice; the Determination line is #rChip.
+- Tested: rules, ip, smoke, privacy, builder, playtest, batch2, feature, engine and design (phone strict) all pass; screenshots at 390x844 and 360x740.
+- Not tested: real phones; the GM still calls the real-dice switch Guide until the GM board is rebuilt.
+
+## 2026-11-25 Redesign step 1: design rules and their check (Claude Opus 5.5)
+- New DESIGN.md: the ten approved design rules and the fuller-LCARS direction. New tools/design_test.py checks rules 1-4, 7 and 8 on the GM page, the phone and the builder (port 8861); no argument lists to-dos, a surface name makes it strict. New tools/testkit.py holds the shared browser-test helpers (engine_test now imports it; batch2 keeps its own copy).
+- Baseline to-do count: GM 8, phone 27, builder 48 (left-edge boxes, page numbers in labels, under-44 px targets, a result dialog opening scrolled down).
+- Not tested: the check itself against a design that passes; that comes with the rebuilt phone.
+
+## 2026-11-25 Engine batch: rules and data-loss fixes from the playtest and simulated game (Claude Opus 5.5, project manager and developer)
+- E1 Dice (rules.js `diceBuy`, roller.js, player.js): free dice from talents fill the 3 extra-dice slots (Core p. 255), so a task never rolls more than 5d20 (p. 257); buying costs only the slots bought. Was: free dice were added on top and charged at the wrong step.
+- E2 Protection (rules.js `SPECIES_PROT`/`speciesProtection`, roster.js `protOf`, guide.js): player characters get their species' Protection (Klingon Brak'lul p. 108, and the others with one); cards say "Protection 1 (2 against Stun)" where it differs; the hit dialog takes it off, Piercing ignores it (p. 292).
+- E3 Asks kept on the server (push.js `askSave`/`askDrop`, server.js, boot.js): a hit or a roll request sent to a phone is kept in `state.asks` and sent again when that phone reconnects; answering or clearing drops it. Was lost on any reload.
+- E4 Ownership (requests.js, server.js, player.js): approving a character stores the requesting phone (`ownerCid`, never sent to players); a phone still waiting for approval (`wait=1`) is told its character when it reconnects. Only while waiting, so Switch character still works.
+- E5 Open slots (roller.js, player.js, requests.js): an open department blocks the roll and offers the ratings left, chosen in place (GM or phone, via `define`); the phone can name an open focus from the focus list. Was: rolled as 0.
+- E6 End session / End mission (roster.js): from End scene. Session: phones told, logged, backup offered. Mission: a ticked list (Determination 1 p. 261, Momentum 0 p. 259, challenged values freed p. 263, Threat to 2 per PC p. 264 unticked), injured characters listed. Shields cite fixed to p. 308.
+- E7 Turns (roller.js, roster.js, attack.js, play.js): an attack marks the attacker as acted; Next round asks while someone hasn't acted (p. 277); an NPC's first attack targets the crew; Attack again hides while a hit waits to be applied (it used to discard it).
+- E8 Small fixes (player.js, boot.js, builder.js, charcode.js): the chosen re-roll value survives picking dice; Set a die to 1 from a value carries into the next roll, attack included, and the GM's log names the value; Close warns once when Momentum isn't saved; "Rolled again, same setup" in both logs; plainer All at once notes and "Open for play" in codes.
+- Tests: new tools/engine_test.py (29 checks, GM page plus table server on 8851); rules_test 209. Changed: batch2, feature and playtest tests close phone dialogs with `shut()`, because Close now warns once about unsaved Momentum (new behaviour, not a test bug).
+- Tested: rules, ip, smoke, privacy, builder, playtest, batch2, feature and engine, all pass.
+- Not tested: real phones; species Protection values for species other than Klingon were read from the book but only Klingon is checked in the UI.
+- Open for the owner: End mission ticks the Determination reset by default and leaves Threat unticked; say if you'd rather either be the other way.
+
+## 2026-11-20 Batch 2: the design review built (Claude Opus 5.5, project manager, designer and developer)
+- D4 Roll dialog (roller.js, attack.js, player.js, common.js): target, dice, Difficulty and complication range pinned beside Roll and kept on the result; Roll again / Attack again repeats the setup, Change setup reopens it; attacks start on the attacker's last weapon, injury and target (GM: `c.lastAtk`, kept off the player feed by server.js; phone: localStorage); −/+ steppers (`numStep`, `nudgeTap`) for Difficulty, extra dice, free dice and complication range. Fixed on the way: rolling for the defender unticked Opposed on a ranged attack.
+- D1 Incoming (new incoming.js): hits, new crew, Momentum spends and value choices, and phone rolls in one tray, with a "need you" counter beside Roll that jumps to the first item. Routine phone rolls leave after 6 s (Keep holds one); a complication stays (`state.inbox`) until it becomes a trait or is marked done, and settles itself if the player trades it for Threat. Replaces the scene strip's hit and spend rows and the new-characters button.
+- D2 Play board (play.js, template.html): Play fits one screen at 1366x768 and 1280x720: pools and Roll, the scene bar with traits, then Turns | In this scene | Incoming. The scene's own elements move into the board columns while Play is on and back after (`boardLayout`), so handlers are untouched. Rules fold into one rail block and open in a drawer over the board (section tabs, Back to the board, Escape); search and NPCs open there too; Scene board tops the rail. Turn chips say Acted, Next or Ready. Two columns on tablets, one on phones.
+- D6 (roster.js, guide.js): End scene (was New scene) lists Momentum −1 (p. 261), Personal Threat refills (p. 346), shields back (p. 309) before anything happens, flags anyone Dying (p. 292, flag only), then next scene here or somewhere new with the crew brought over. "Add a scene alongside". Guide: a First session walkthrough that ticks itself off, with Show me; one-line meanings for Momentum, Threat, Stress and Determination.
+- D5 Lifepath (builder.js): the pick opens in place with its follow-ups, the rest fold away; step tabs count what's left; Next on an unfinished step warns with Show me and Next anyway; Send <name> to the table (newpc) when opened from the table server, then Player page; blocked copying shows the code selected with Save file.
+- D7 All at once (new inplay.js, pure; builder.js; requests.js, charcode.js, sheetview.js, player.js, boot.js): Creation in Play (pp. 142-143) on one screen, first on the builder's start page; totals pinned; Leave the rest for play, or Fill in everything now against the final limits. Characters join with `open` slots: the rules check counts them, sheets show them, and the phone names them in play with a new `define` action (a value gives 1 Determination at once; a department takes a rating from 3, 2, 2, 1). The phone's Quick character is now Make a character (the builder).
+- D3 Phone (player.js, build.py, template.html): two tabs, My turn and Rules (search plus every section; the old My turn list is On your turn); pools, Ask and Roll in a bottom bar; help shown once then folded; values and Directives tappable: spend 1 Determination (die set to 1, re-roll, borrow a talent: p. 262), challenge or comply (p. 263) via a new `valuse` action, shown in Incoming with Undo.
+- Tests: new tools/batch2_test.py (117 checks, one table-server port per test, 8841-8844); rules_test 204 (Creation in Play). Changed: feature_test (Change setup, Incoming tray, End scene dialog, Make a character), builder_test (folded options, start page), playtest_test (Rules tab before search).
+- Tested: rules, smoke, privacy, builder, ip, playtest, batch2 and the full feature suite, all pass; screenshots at 1366x768, 1280x720, 1024x768 and 390x844.
+- Not tested: real phones and a real table. Found while testing: an EventSource reconnects to a new server on the same port and the old page pushes its own state (why batch2 uses one port per test; in real use it's the GM's tab that should win, so no change).
+- Open for the owner: the "Next anyway" choice and the 6 s routine-roll timer are defaults you approved; both are one-line changes.
+
+## 2026-11-20 Batch 1 merged: server and screen fixes together (Claude Opus 5.5, project manager)
+- Merged the back-end and front-end branches. Conflicts in player.js (kept the phone's rule-drawer book names and the removed Campaign button, plus the new askDlg(q)) and roster.js (the card keeps Dying, Fatigued and Defeated from the front-end and the hidden class and chip from the back-end).
+- Test changed: playtest_test.py reveals its NPC before the phone attacks it, because new NPCs now start hidden.
+- Fixed: on a laptop in Learn mode the Scene section's header peeked out under the scene bar. The reference columns were sized for padding the frame no longer has, and the sticky scene bar left a gap below it.
+- Tested on the merged code: rules (191), smoke, privacy, builder, ip, playtest (59) and the full feature suite; screenshot of the NPC library at 1366x768.
+
+## <date> <task name> (<model that did it>)
+- Changed: files and what, in one or two lines
+- Tested: exactly what was run and observed
+- Not tested: what was not, and why
+- Open questions for the owner or reviewer
+
+## 2026-11-20 Playtest batch 1, server and phone sync (Claude Opus 5.5)
+- B1 (blocker) Hidden NPCs and ships: NPCs (minor, notable, major, creatures) and NPC ships have a "hidden from players" state (`c.hidden`). New ones start hidden (library, NPC maker, Describe an NPC, custom NPCs, custom and spaceframe NPC ships); characters in older saves have no flag and stay visible. The GM card shows "Hidden from players", a dashed outline and a "Reveal to players" button (then "Hide from players"); a Minor NPC group card reveals or hides all its members; GM turn chips say ", hidden". The server leaves hidden characters out of the phones' turns (and so their attack targets), drops shared-log lines that name them, and replaces their names in pushes (hit dialogs, notices, called rolls) with "someone unseen". A hidden ship being shaken no longer notifies the crew. Files: local/server.js, roster.js, ships.js, spaceframe.js, state.js (normalize), push.js, template.html (marker styles).
+- B2: an attack rolled on a phone (personal, or a ship shot sent to the phone) marks that player's turn done, with the same Brace clearing and keep-the-initiative prompt as tapping the turn. New `crewActed()` in roster.js is shared by both.
+- B3: an unnamed scene reaches phones as "Scene 1" (as the GM screen labels it), not "Unnamed scene".
+- B4: the phone's Momentum dialog follows the pool while open: the total and which Spend buttons are enabled update on every change, including right after the player's own spend.
+- B5: the phone's Campaign button is gone. It had no handler on phones (campaign settings are the GM's, and the builder at the table already reads them from /api/campaign). The "BOOKS is not defined" error was a different bug: every rule entry tapped on a phone failed to open since the third rulebook was added, because the shared drawer names the book and the player page had no BOOKS. player.js now has the book titles.
+- Tests added: privacy_test (hidden NPC and ship names absent from the phone stream, visible NPC and log lines present, hidden log line dropped, push loses the hidden name, Reveal brings name and log line back, "Scene 1", whole-name matching that spares "Klingon Warrior 2" and crew). feature_test (new NPCs and ships start hidden, GM markers and Reveal/Hide, older save stays visible, nothing on the phone page or attack list, hit dialog and notice say "Someone unseen", Reveal and Hide again reach phones, group Reveal; phone attack marks the turn done; Momentum dialog live at 0, 3 and after a spend; phone rule entry opens with its page; no Campaign button; Scene 1 on both).
+- Tests changed: feature_test now reveals Spider X with the card's Reveal button before the phone attacks it, and marks the Galor cruiser Trager as revealed (`hidden = false`) before firing at it from the phone, since new NPCs and NPC ships now start hidden. The Momentum spend check starts the dialog at 0 to test the live update.
+- Tested: rules 171, smoke, privacy, builder, ip and the full feature suite (PORT_OFFSET=100), all pass.
+- Not tested: real phones. Not done: hidden NPCs still count for the GM's own keep-the-initiative prompt (GM-only, no leak). Text the GM types (a called roll's description, directives, traits) is scrubbed in pushes only, not in directives or traits.
+## 2026-11-20 Playtest fixes, batch 1: screens and rules (Claude Opus 5.5)
+- F1 NPC library: at laptop sizes the groups were columns off to the right of the "Find or make NPCs" bar, so 1366x768 showed "Showing 37 of 138" over an empty panel. The NPC section is now a grid that scrolls down (`#cols.npcs`), bar on top. In the NPC drawer, How many and Add to roster come first, above the stat block.
+- F2 Fatigued (Core p. 278): +1 Difficulty on the GM's roll and the phone's roll; the player (phone) or the GM (card) picks the attribute that shuts down, saved as `shut` on the character and cleared when Stress drops below the maximum. A task with that attribute can't be rolled: the Roll button says why. A Fatigued defender in an opposed attack sets 1 less (none with the shut-down attribute, p. 256). Card, sheet and phone say it in words.
+- F3 Defeated and Dying (p. 292): Defeated with a Deadly Injury shows Dying on the card (not dimmed), the sheet and the phone. A Defeated character's Roll, Attack and Ask to roll are off on the GM card and the phone, with the reason.
+- F4 Stress maximum: Fitness, or what the species ability says (Vulcan Mental Discipline: Control, p. 113; other species' "+2", "+Security" and so on are read the same way, as are talents such as Tough in the builder). Lifepath builder, phone Quick character (empty box = worked out), supporting characters, sheets arriving without a maximum, and the GM's PC form, which follows Fitness/Control as you type until you type your own number.
+- F5 Attacks: the attacker's matching focus is ticked (Hand Phasers for a phaser, Hand-to-Hand for a bat'leth; GM and phone); the GM's "Roll for the target" uses the target's focus, shown in a dropdown. Melee attacks start opposed (p. 290), on the GM screen and the phone. A defender who wins gets the Momentum (p. 256): Save to the pool (crew) or Add to Threat (NPC), or Counterattack for 2, which opens the hit on the attacker with the defender's weapon.
+- F6 Threat: an NPC's Deadly attack with 0 Threat is stopped with a message (dialog and roller). An NPC's leftover Momentum after a hit goes to Threat from inside the hit box (ticked by default, named on the Apply button); the separate Add to Threat button is gone for NPC attacks, so it can't be lost or paid twice. The Threat dialog has "Set Threat to N" (2 per player character, p. 264).
+- F7 Extended tasks: Momentum spent on extra progress comes out of the pool, as does Threat spent to worsen a consequence; more than the pool holds can't be recorded.
+- F8 Phone notices fade after 6 seconds on screen (counting only while visible and untouched); the "Determination already paid" one stays until closed.
+- F9 Sheets show the species from the species field, or from a trait that names a species; "Bold: Security" stays a trait.
+- F10 Search drops small words (how, do, I) and matches whole words, ranks entries with every word in the title first and rules above talents, species and NPCs. On a phone (or a narrow GM window) typing shows the results at once. Also fixed: on the player page opening any rules entry threw "BOOKS is not defined", so results could not be opened; a search ending in "?" and Enter now opens Ask with the question.
+- Code: new rules maths in rules.js (stressRule, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, startingThreat, focusFor); speciesEntry, speciesName, stressTexts, conditionHtml in sheetview.js. openDlg re-enables OK. Also fixed: attackInput was writing two accidental globals (m, T).
+- Tested: new tools/playtest_test.py (PLAYTEST OK, 59 checks at 1366x768, 1280x720 and 390x844, GM page, phone page and through the table server); rules (191), smoke, privacy, builder, ip and the full feature suite, all with PORT_OFFSET=200. Screenshots read at 1366x768 and 390x844.
+- Not tested: real phones; the builder's summary line "Stress N (from Control)" was checked by the rules test only, not by eye.
+- Open questions: on the phone, an opposed attack the player loses says the GM gets the Momentum, but the GM still applies it by hand (the phone attack flow is the back-end batch). Extended-task Momentum is taken from the pool: if a GM spends a roll's Momentum without saving it first, they add it to the pool before recording.
+
+## 2026-11-19 Phone top bar rebuilt (Claude Opus 5.5)
+- Owner: "the top bar is just kinda a mess on mobile."
+- Changed on phones (760 px and narrower), GM and player pages: Momentum and Threat sit side by side as two halves of one readout, each a small label over a big number (Momentum shows its number instead of six pips), with − and + beside it on the GM screen. Below: the search box with Ask and Roll on the same row. The GM's Learn/Play/Guide switch and Undo get the last row. Wider screens are unchanged.
+- Tested: smoke, privacy, full feature suite; screenshots of both pages at 390 px.
+
+## 2026-11-19 Phone fixes after the LCARS pass (Claude Opus 5.5)
+- Fixed: hidden checkboxes showed up as empty boxes (the new checkbox style overrode the hidden attribute), for example under the focus list in a player's roll.
+- Fixed: "Build with the Lifepath" on a player's phone was dark blue text on navy.
+- Fixed: the Tracks row squeezed "No extended tasks running" into a sliver on narrow screens.
+- Changed on phones: attribute and department pickers stack, three buttons to a row, so names like Engineering fit; the player's roll keeps Roll in view at the bottom like the GM's; Roll sits beside Threat instead of on a row of its own; scene labels are narrower.
+- Tested: smoke, privacy and the full feature suite; screenshots of the GM screen and the player page at 390 px.
+
+## 2026-11-19 Character builder: LCARS look, summary beside the steps (Claude Opus 5.5)
+- Changed: the builder matches the GM screen: black ground, an elbow and bar framing the header, steps as colour blocks (lit for the current step, lilac once passed), Back and Next as the end caps of one bar, option cards and pickers as flat blocks, checkboxes in the screen's colours.
+- On wide screens (1100px and up) "Your character so far" sits beside the step and stays in view instead of under it.
+- The three finishing screens are now numbered 7a Limits, 7b Talents, 7c Personal (they were all "7").
+- Kept as dropdowns on purpose: career events (34), roles (19), ranks and another species' homeworld are long lists, where a dropdown is the better choice.
+- Code: builder.js builds its markup with html`` like the other pages (64 expressions, same script and checks as before: the old code was instrumented and run through the builder test first, no value that would print differently). recordHtml() returns html`` now, so the builder test reads it with String().
+- Tested: builder, rules, smoke, ip; screenshots on a laptop and a 390 phone.
+
+## 2026-11-19 Roll dialogs: tap to choose instead of dropdowns (Claude Opus 5.5)
+- Changed: attribute and department are tap buttons showing the character's ratings (Reason 11, Science 4), on the GM's roll dialog and on players' phones. Who is rolling is tap buttons too when six or fewer people are in the scene (plus Other crew and Other NPC); more than that keeps the dropdown. Each picker writes into a hidden input with the old id (rAttr, rDept, rWho), so the code that fills them in (attacks, ship fire, a GM's called roll) works unchanged. Shared helpers pickGrid, pickSync and pickTap are in common.js.
+- Tests changed: the 18 places that chose an attribute or department from a dropdown now tap the button.
+- Tested: rules, smoke, privacy, builder and the full feature suite.
+
+## 2026-11-19 LCARS frame and a readable Play mode (Claude Opus 5.5)
+- Owner reviewed a mockup (canvas "GM Screen: calmer Play mode") and asked for it to be built.
+- Frame: true black ground; the rail is a column of colour blocks joined by swept elbows to a bar along the top and a status bar along the bottom ("Saved on this computer. Players join at …"). Join code, Campaign and Files and backup are rail blocks instead of small links. On phones the frame bars are hidden.
+- Session clock at the top of the rail: time since the session started (restarts by itself after 16 hours, or tap it to restart), with the campaign year under it. Saved as state.sessionStart.
+- Top bar: Learn, Play and Guide are three buttons (the current one lit) instead of one button that cycled; Momentum, Threat and Roll sit together; buttons use the narrow LCARS font.
+- Roster cards: a coloured name bar (crew lilac, NPCs apricot, ships sky) with a PC, SUP, NPC or SHIP block; Stress, Determination, Personal Threat and Shields show a row of cells under the numbers; the first button is the lit one; "Call for a roll" is now "Ask to roll". In Play mode the roster spreads across the full width as a grid instead of a narrow column. Scene row labels are LCARS tabs. Checkboxes use the screen's colours.
+- Roll dialog: the target number is a large readout, and the Roll and Start over buttons stay in view at the bottom while the options scroll.
+- Fixed: in Play mode the scene section could be squeezed to the window height, cutting off the roster.
+- Tests changed: the three mode checks click Learn, Play or Guide and read aria-pressed, since the cycling button is gone.
+- Tested: rules, smoke, privacy, builder, ip and the full feature suite; screenshots at 1440, 1280 and a 390 phone.
+- Not done from the mockup: attribute and department as tap buttons in the roll dialog (still dropdowns), a separate "Turns this round" panel (the Turns row does that job), a "More" menu on cards (all buttons stay visible), and "On phone" tags on cards.
+
+## 2026-11-19 Older screens build their markup with html`` (Claude Opus 5.5)
+- Changed: roster, roller, tracker, push list, support wizard, requests, ask, log, tags, join, terms, viewer, backup, play, attack, NPC generator, the player's phone page and the readable sheet (22 files) now build screen markup with html`` instead of "<b>" + esc(x) + "</b>" joins. 153 string-building expressions converted by a script that keeps the output the same: text that was escaped is escaped by html``; values that were inserted as is are wrapped in raw(...) (132 left, each one a spot to review), except numbers, ids and plain words. 19 spots that only ever hold plain text (stat lines, "Protection 2", "failure, 2 short.") are now escaped too. Renamed two locals that hid html and raw (player.js openDlg's parameter, a tags.js variable).
+- Fixed while checking: the script would have broken the support character's "Which one" picker (lost parentheses in (w === "attr" ? ATTR : DEPT).map); caught before it shipped.
+- Tested: before converting, the old code was instrumented at every converted spot (612) and run through the feature, smoke and privacy suites: 429 spots were reached, with no value that would print differently (no arrays, booleans or objects where text was escaped, no null where markup was inserted). After converting: rules 171, smoke, privacy, builder, ip, and the full feature suite pass; the starship snapshot is unchanged except the spaceframe link added earlier today.
+- Test changed: feature_test's "the sheet shows it crossed out" now wraps sheetViewHtml(...) in String(), because the function returns html`` now (an object), not a string.
+- Not done: builder.js (116 joins; standalone page with its own test). Long template lines remain where conditions nest; the wrapper only breaks top-level templates, since breaking nested ones made Prettier produce worse layouts.
+
+## 2026-11-19 Data audit against the books (Claude Opus 5.5)
+- Checked every stat, bonus and page reference we carry against the book text: Core NPCs (27), Core ships (10), talents (163), Core species (14), species sourcebook (60), lifepath (environments, upbringings, careers, experience, 20 career events, 19 roles, finishing limits), 24th Century Campaign Guide (environments, Vigilante, 14 career events, 7 talents, 6 starship talents), starship talents, spaceframes, profiles, service records, and the rules library's 101 page references plus the weapons table.
+- Fixed two page numbers: Starship or Starbase environment is Core p. 116 (was 117); Vigilante career is 24th Century p. 11 (was 10).
+- Everything else matched. Two things that look wrong but are the book's: Core NPC ship stat blocks print Resistance without talent bonuses (Constitution 3 despite Improved Hull Integrity), and we show them as printed; the D'Kora's High-Resolution Sensors line says "See page 213", which is a misprint for the talent's real page.
+- Tested: builder, rules and smoke suites after the fix. The audit scripts are throwaway (they read the books, which stay out of the repo).
+
+## 2026-11-19 Tracker words explain themselves (Claude Opus 5.5)
+- The playtest's "tracker jargon hints": on extended task and consequence cards, Extended task, Consequence, Difficulty, Resistance, Impact, breakthroughs and setbacks are underlined and show a plain explanation when tapped (Core pp. 271, 272, 331), in Learn and Play mode alike. The words are in terms.js but never match free text, so phone notes are unchanged.
+- The other half, trait hints in the roller, was already there ("Scene traits that affect this task", with the question to ask).
+- Tested: 2 feature checks.
+
+## 2026-11-19 Starships finished: initiative, Roll now, Ram, talents, spaceframes (Claude Opus 5.5)
+- Keep the Initiative after an NPC ship's turn, whether ticked on the turn bar or used by a roll (Core pp. 260, 297). Players' ships no longer count as someone who can still act (their crew do).
+- NPC ships' Fire dialog has "Roll now": weapon and target, one tap, and the roll is done.
+- Ram (pp. 302, 309) is a choice in the Fire dialog: Daring + Conn with Engines + Conn, Difficulty 2, damage Scale + half the zones moved, Intense, Devastating, Piercing; the target's collision damage comes back on a hit; players' ships need Reserve Power, here or on a phone.
+- Fixed: after a ship hit, the log kept the roll line and added a second line repeating it.
+- 53 core starship talents (pp. 218 to 225) in our own words (data/ship_talents.json; overlap check clean). Stat blocks show them instead of "See page 223". The Fire dialog applies Fast Targeting Systems, High-Intensity Energy Weapons (a box appears), Rapid-Fire Torpedo Launcher, Point Defense System, Adaptive Shield Modulator, and notes Siphoning Shields after a hit.
+- Build from a spaceframe (pp. 192 to 217): from Add a starship. Year of play (classes not yet built are greyed out), 15 spaceframes, 10 mission profiles, 6 service records, refits (counted from the year, rolled or picked; none twice, none past 12), talents up to Scale, with a live preview and warnings for anything unsettled. Spaceframes, mission profiles, service records and spaceframe special rules are also library entries (data/spaceframes.json).
+- Tested: rules 171 checks (10 spaceframe, 2 talent); feature suite with 18 new starship checks; smoke, privacy, ip, builder pass.
+- Not done: supplements' spaceframes and mission profiles (only Core's), and talents' requirements aren't enforced (they are shown next to each talent).
+
+## 2026-11-19 Values challenged, personal combat gaps, phones tied to their character (Claude Opus 5.5)
+- Owner asked for everything in the queue that doesn't need a test game. This entry covers three items.
+- Values (Core pp. 261 to 263): the crew card's "Use a value" is now "Values". Besides spending, it records a challenge (they act against the value: it is crossed out until rewritten at the end of the mission, +1 Determination) or giving in (a complication, optionally added to the scene as a trait, +1 Determination). A Directive can be challenged or given in to, but is never crossed out. At 3 Determination the extra point is lost, as the rule says (it used to refuse). Crossed-out values show struck through on the GM's and the player's sheets, can't be picked to spend on the GM screen or on the phone, and come back when the value is edited.
+- Personal combat (Core pp. 241 to 242, 268, 292 to 293): weapons with Charge offer the Prepare choices (Piercing, Intense, or Area with 1 less severity). Piercing carries into the hit dialog, which now has a Piercing box that ignores Protection. Area lets the attacker pay 1 Momentum per extra target in the scene, and each one gets its own hit dialog in turn. Disarm (1 Momentum one-handed, 2 two-handed) can be paid from the hit; the dropped weapon shows on the target's card and in its attack list until tapped away. The Momentum list lets "1 or 2" and "1, 2, 3" spends pick their amount. Challenges can be group challenges: tap who took part, the card shows each person's next-task penalty, and the roller reminds the GM.
+- Table server: a phone can only send actions for the character it is connected as. Others get 403 and the phone says it wasn't sent.
+- Tested: rules 159 checks; feature suite with 5 value checks and 17 personal-combat checks; privacy suite with 4 new checks for the phone binding; smoke, ip, builder, snapshots unchanged.
+- Not tested: real phones on a real network (the binding uses the phone's existing device id, so nothing changes for players).
+
+## 2026-11-19 Describe an NPC is back (Claude Opus 5.5)
+- Owner asked for the AI NPC generator back. "Describe an NPC" sits next to "Make an NPC" in the NPC list, and each dialog links to the other.
+- Describe the NPC, pick a category or let Claude choose; Claude (or the table server's model) writes it from the Core NPC recipe and it opens for review. New: "Save to My NPCs" beside "Add to roster"; "Try again" now reopens this dialog with the description kept (it used to open the NPC maker).
+- Without a model it says what it needs: Claude while signed in, or for the table server, README.txt's setup. Either way it points to the NPC maker, which needs no model.
+- The dialog and result use html`` (rule 7).
+- Tested: 10 new feature checks with a stand-in model (review first, name kept as text, the request carries the description and the recipe, save, try again, add with attacks and notes, the links both ways, the no-model message); all suites pass. Not tested: a real model call, here or on the table server.
+
+## 2026-11-19 Refactor step 4: simpler wiring (Claude Opus 5.5)
+- One click handler each for the dialog and the drawer (common.js `onDlg` / `onDrawer`), replacing 30 listeners on the GM page, 8 on the phone page, the NPC maker's dialog onclick and a page-wide shaken-pick listener. A button key can be registered once; HANDOFF rule 8.
+- Fixed: after bringing a supporting character back (Crew Support), the backup buttons ran the bring-back again: Crew Support was spent twice, "is back" was logged twice, and the backup dialog closed as it opened. Both features used data-bk; the bring-back button is now data-back.
+- What the open dialog is working on is one object, `dlg`, emptied when the dialog closes (HANDOFF rule 9). It replaces nine loose variables and five values that were kept on the dialog element and outlived their dialog.
+- Loose variables grouped into named objects: `sync` (saving outside the browser), `undo`, `pdf` (viewer), `hitReq`, `playerQs`. Renames done with a scope-aware script.
+- build.py refuses a top-level name declared twice on a page (HANDOFF rule 10). It found one: gen.js and npcgen.js both declared genDlg, so the "ask Claude to write an NPC" dialog has been unreachable since the NPC maker arrived on 2026-11-16. Its declaration is renamed aiGenDlg; nothing else changed.
+- Tested: screen snapshots identical; rules RULES OK; smoke, privacy, ip, builder pass; feature suite passes with 4 new checks (duplicate keys throw, the backup link after a bring-back, dialog state empty after Escape, no page errors). Manual script: undo, saving to the artifact's storage, the PDF viewer and resize work after the renames.
+- Open question for the owner: bring back the AI NPC generator, or delete it? Answered: bring it back (next entry up).
+
+## 2026-11-19 Refactor step 3b: safe screen markup (Claude Opus 5.5)
+- New `html``...``` helper in common.js escapes every value by default; `raw()` marks trusted markup. HANDOFF rule 7 has the rules.
+- Converted the starship screens (ships.js, shipfire.js), the campaign settings dialog (campaign.js), and the shared `field` and `stepper`. Those three files no longer call `esc()` at all; the one `raw()` is a hit report the screen built itself.
+- .prettierrc.json: embeddedLanguageFormatting off, because Prettier would otherwise reflow html`` templates and could drop spaces.
+- New tools/html_snapshot.py renders 64 ship and campaign screens (fixtures with <, &, quotes in names) for before/after comparison.
+- One visible difference: a stepper with a missing number now shows nothing instead of the word "undefined".
+- Tested: snapshots before and after are identical; rules RULES OK (6 new html checks); smoke, privacy, ip, builder and feature suites pass.
+- Not converted yet: the older screens (roster, roller, library, player phone and others). They still escape correctly by hand.
+
+## 2026-11-19 Refactor step 3a: source formatted (Claude Opus 5.5)
+- Ran Prettier 3 (a developer-only tool; settings in .prettierrc.json: 140 columns, double quotes, no trailing commas) over src/*.js and tools/rules_test.js. No code changes: about 4,000 dense lines became 13,400; lines over 300 characters went from 161 to 15, and those are long text strings (AI prompts, help sentences) the formatter leaves whole.
+- The shipped pages grow a little (GM page 977 KB, was 936).
+- Tested: rules RULES OK; smoke, privacy, ip, builder and feature suites all pass unchanged.
+
+## 2026-11-19 Refactor step 5: dead code removed; handoff updated (Claude Opus 5.5)
+- Deleted src/template_built.html (an unused copy of the template from the baseline) and two unused functions: renderSearchTail (template.html) and genPick (npcgen.js). A scan of every top-level function and constant across src found no others.
+- HANDOFF: the new shared files (common.js, rules.js, lifepath.js, terms.js) in the layout table; rules_test.js first in the test list; new rules maths belongs in rules.js with a check.
+- Tested: rules RULES OK; smoke, privacy, ip, builder and feature suites all pass.
+
+## 2026-11-19 Refactor step 2: one copy of shared codes and wording (Claude Opus 5.5)
+- One encoder and decoder for share codes (common.js packCode, unpackCode): the builder's character code, the GM's campaign code, the builder's campaign reader and the GM and phone character readers all use it.
+- One glossary (terms.js, now on the GM page too): QUALITY holds one wording per weapon quality, used by the GM's ship sheets and Fire dialog and by the phone's tap-to-explain words. Small wording changes where the two copies differed (for example Piercing now reads "The weapon ignores the target's Resistance." on both).
+- rules_test.js: 151 checks, adding share-code round trips (accents, pasted line breaks, wrong prefix, garbage) and the glossary (every weapon quality in the tables and book ships has an explanation; tap-to-explain keys unique; termify marks first uses and escapes text).
+- Tested: rules RULES OK; smoke, privacy, ip, builder and feature suites all pass unchanged.
+
+## 2026-11-19 Refactor step 1: rules maths in shared modules, with fast tests (Claude Opus 5.5)
+- Owner asked for the refactor plan: step 1 is a safety net. No behaviour change.
+- New src/common.js (helpers shared by all three pages: ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, num, field), src/rules.js (dice scoring and rollTally, ship damage shipHit with an injectable die, weapon tables and buildWeapon/refitWeapon, quality helpers, spendTotals, campaign checks) and src/lifepath.js (makeLifepath(LP, SPECIES): the builder's derive, limits, species bonuses). None of them touch the page.
+- Removed the copies: roster.js, state.js, roller.js, ships.js, shipfire.js, campaign.js, player.js and builder.js now use the shared code. The GM roller and the phone both score rolls with rollTally; the GM hit box and the phone's spend box both use spendTotals; the GM's arrival check and the builder both use campEventStatus. The builder's d20 now uses the same crypto source as the other pages.
+- build.py puts common.js and rules.js first on every page, and lifepath.js on the builder.
+- New tools/rules_test.js: 144 checks in about 0.05 seconds, no browser. Covers dice, every book ship's shields, Resistance and weapon damage against the formulas (all 10 ships, all weapons), shields and breaches, High Yield, Depleting, Piercing, critical damage, weapon building and refits, spends, campaign rules, and a whole Lifepath character from the data the builder ships.
+- Tested: node tools/rules_test.js RULES OK; smoke ALL OK; privacy PRIVACY OK; ip IP OK; builder BUILDER OK; feature FEATURES OK (283 checks, unchanged).
+
+## 2026-11-19 Phones choose ship-hit Momentum; tap-to-explain words (Claude Opus 5.5)
+- Owner: "knock those out" (the two items left from the starship playtest).
+- The phone chooses the Momentum spends for a ship hit (player.js shotSpendHtml): extra damage, Devastating Attack (repeatable at 1 with Spread), Persistent rounds, and Area targets (names of ships in the same zone, sent with the call; players already see NPC names in the turn order). A preview shows the damage and what goes to the pool; "Send the hit to the GM" sends {t: "shotspend"}. The GM's card chip reads "choosing spends", then "apply"; the hit box opens filled in with the player's choice ("T'Lir chose: +1 damage") and the GM taps Apply (they can still change it, or take damage off for complications). When applied, the phone is told ("The GM applied your hit", push kind "shotdone") and stops offering spends. Spends arriving after the GM applied are ignored; ship ids are checked.
+- Tap-to-explain (new src/terms.js, player page): words in the phone's notes (Shaken, Piercing, breach, shields, Reserve Power, Brace for impact, Persistent, complication, Stress, Deadly and so on, 25 terms) are tappable; the first use of each word in a note is underlined, and tapping shows a one-line explanation with the page underneath (tap again to hide). The "Our ship" tags do the same, and now include "Shaken: the captain is choosing a result" and the kept results (Braced, Next Regain Power +1 Difficulty), which the server's player view now carries (conds, shaken).
+- Wording is ours: overlap_check.py passes on the explanations (one shared 7-word run, "full at the start of each scene", was reworded).
+- Tested: python3 build.py data; feature_test.py FEATURES OK with 14 new or changed checks on the live server (spend box offered, chip while choosing, preview, sent summary, chip ready, hit box prefilled, applied with the player's Momentum, phone told; tappable words, explanation with page, swap, hide, ship tags including the pending choice); smoke, privacy, ip and builder suites pass. Screenshots of the phone spend box and an explained note checked at 390 px.
+- Test edits: the old "phone leaves the Momentum to the GM" and "hit waits on the card" checks now follow the new flow.
+
+## 2026-11-19 Starship playtest fixes: captain's choice, turns, complications, phones at the helm and tactical (Claude Opus 5.5)
+- From the three-viewpoint starship playtest; owner said do items 1 to 7.
+- Fixed (roller.js): an NPC's complications are bought off by spending 2 Threat each (Core p. 326); the button used to add Threat. Players still add Threat.
+- Shaken (ships.js): a players' ship no longer rolls and applies a result by itself. The card shows "Shaken: the captain picks a result"; the captain picks Brace for impact, Losing power or Casualties, or rolls (Core pp. 308 to 309). The choice is logged and sent to the crew's phones. Brace for impact and "Next Regain Power +1 Difficulty" stay on the card as tags until cleared; a crew member's turn uses up the players' brace. NPC ships brace automatically, shown the same way, and their next counted turn uses it up; Fire warns while a ship is braced.
+- Turns: every roll by an NPC ship counts one of its turns (shown as "This counts as its turn 2 of 4"), and warns when all are used.
+- Fire on every ship. With no fireable weapons it says so (and that weapons in notes don't count) and offers Add weapons, which opens the weapon builder. Weapons saved without a type get one from the name (torpedo, tractor, else energy).
+- Adding a book ship: optional name; an NPC ship arriving mid-scene can spend Threat equal to its Scale (reinforcements, Core pp. 265 and 326; ticked once the scene's fighting has started; refused if Threat is short).
+- Complications on an attack can take 1 damage off each (Core p. 309): a select in the hit box, counted in the preview.
+- Phones (shipfire.js, player.js, boot.js): the Fire dialog can send a players' shot to the tactical officer's phone. The phone rolls Control + Security with the ship assisting, shows the hit and asks the player to tell the GM how to spend the Momentum (no Save to pool there). The GM's ship card shows "Waiting for T'Lir to fire", then "T'Lir hit Trager: apply", which opens the same hit box (spends, complications, leftover saved to the pool; a torpedo's Threat is added when the result arrives). For an opposed attack on the players' ship, "Who rolls for the target" sends Evasive Action (Daring + Conn, ship Structure + Conn) or Defensive Fire to that phone; the phone counts successes only, and they fill in the Difficulty in the open Fire dialog. Opposed is no longer folded away.
+- Tested: python3 build.py data; feature_test.py with 25 new checks (NPC turn counted, complications bought off with Threat, the captain's choice and its tags, NPC brace and its turn, Fire with no weapons and Add weapons, weapons without a type, naming and reinforcement Threat including too little, complication damage cut, and on the live server: the shot sent to the phone, the phone's hit text with no Save, the pending chip, the GM applying the phone hit with the player's Momentum, opposed roll sent to the phone, successes only, and the Difficulty filled in). smoke, privacy, ip and builder suites. One test expectation was mine and wrong (3 Momentum less 2 spent leaves 1, not 2); fixed in the test.
+- Not done: tap-to-explain words in the phone's hit notes (item 8); the phone can't choose the Momentum spends itself (the GM applies them with the player).
+
+## 2026-11-19 Quick fixes: hosted downloads, Angosian Veteran's weapons, NPC notes in the roster (Claude Opus 5.5)
+- Hosted downloads (src/backup.js): saving the campaign file and the NPC library now goes through saveFile(). On claude.ai it uses the artifact viewer's downloads capability (declared on the artifact; the viewer asks the GM to confirm each save; declined or unavailable saves say so and Copy still works). Outside the viewer (table server or the file opened directly) it is a plain download, so a page opened as a file now offers Download too.
+- Test changed, on purpose: "hosted export offers copy, not download" assumed the file page stood in for the hosted page. It now checks that a file page offers both, and two new checks simulate the viewer: without the capability, copy only; with it, both files are saved through the viewer.
+- The Angosian Veteran has a knife and a particle rifle (tools/make_tng_npcs.js, data regenerated; no other NPC changed).
+- NPCs added to the roster keep their notes (roster.js fromNpc), so homemade NPCs show "Facts from Memory Alpha; stats are homemade." on their roster sheet.
+- Tested: python3 build.py data; smoke.py ALL OK; privacy_test.py PRIVACY OK; ip_test.js IP OK; builder_test.py BUILDER OK; feature_test.py FEATURES OK (new: hosted saves with and without the capability, veteran's attacks, notes in the roster).
+
+## 2026-11-19 Campaign settings for the Lifepath builder (Claude Opus 5.5)
+- New src/campaign.js and a "Campaign settings" link in the rail (also in the join dialog). The GM sets the campaign year, the youngest age for a career event (default 18), which species players can choose (any, TNG era, or TNG era and just after, then fine-tuned one by one), and which 24th Century Campaign Guide options are open (each homeworld, Vigilante, historical career events). Saved in state.campaign and logged.
+- Players get the settings three ways: the builder served by the table server reads GET /api/campaign (public, only those fields); a campaign code (STA2E-CAMPAIGN:...) pasted on the builder's first page; or a builder link ending #campaign=<code>. Table settings follow the GM (cleared there, cleared in the builder); a pasted code can be removed by the player.
+- Builder: species, homeworlds and careers outside the campaign are hidden (a choice made earlier stays visible and is flagged as an issue); historical events after the campaign year are hidden; with the character's age (asked on the Events step when there is a campaign year, and on Personal details) each event shows how old the character was, and too-young events are disabled and flagged. The guide gives no age, so the GM's minimum is used: age at the event's end (or the campaign year, if sooner) must reach it.
+- The character file now carries age, campaign year and its historical events (name and years); the notes line adds "Age N in YEAR". When a character arrives (player request or import), the GM sees a campaign check after the rules check: species not on the list, events not yet happened, or too young.
+- Tested: python3 build.py data; smoke.py ALL OK; privacy_test.py PRIVACY OK; ip_test.js IP OK; builder_test.py BUILDER OK with 13 new campaign checks (bad code refused, summary, species filter, homeworld filter, career flagged, future events hidden and flagged, age 20 flags Wolf 359 at 17, disabled too-young options, age 30 shows 27, file fields, remove, #campaign= link); feature_test.py FEATURES OK with 7 new checks (dialog saves year, scope, tweaks and options; code matches; log; /api/campaign gives only the settings to a player; the builder at the table uses them; the GM's campaign check on an arriving character; clearing reaches the builder). Phone screenshots of the dialog and the Events step checked.
+- Not done: limits on core environments, upbringings or talents (only the guide's options and species are limited); the player page's own quick sheet form is not limited.
+
+## 2026-11-19 Starship combat: Fire, Momentum spends, weapon qualities, NPC system limit, weapon builder (Claude Opus 5.5)
+- New src/shipfire.js. Ship cards get Fire: pick a weapon and a target ship, then the roller opens set up for the attack (Core p. 306): NPC ships roll their crew quality with the ship's Weapons + Security assisting; player ships roll the chosen crew member's Control + Security with the same assist. Difficulty 2 energy, 3 torpedo, +1 Cumbersome, +1 if the firing ship is taking Evasive Action; opposed attacks (Evasive Action or Defensive Fire) use the target's successes, and an NPC target can roll from the dialog.
+- Costs on the roll: torpedoes add 1 Threat (a salvo 3, +1 damage, Area or Spread); NPC ships spend it instead. An NPC ship using the same system twice in a round spends 1 Threat (p. 297), tracked per round and shown on its card; Next round clears it. This also applies to ordinary rolls where an NPC ship assists itself.
+- After a hit: extra damage (2 Momentum a point, 1 with Intense or Depleting), Devastating Attack (2, or 1 and repeatable with Spread), Area extra targets (1 each), Persistent rounds (1 each), Versatile bonus Momentum (not saved). Apply resolves every hit with the shared damage logic, now one function (shipHit) used by Take damage too: Piercing, High Yield (one extra breach per attack), Depleting (no shaken), Dampening (Reserve Power lost), Jamming and Slowing notes. Leftover Momentum goes to Threat (NPC) or the pool (crew).
+- Persistent damage lands at Next round with a scene note and log line; a chip on the card shows rounds left and can cancel it. A new scene restores ship shields (p. 307) and clears Persistent and system use. Defensive Fire winners get a Fire back button.
+- Edit ship has a weapon builder (pp. 226 to 229): energy type + mount, torpedo type, or tractor beam; damage follows Scale and the Weapons bonus and updates when they change. Book weapons shift with a refit. Ship sheets have "What these qualities do", short summaries in our own words.
+- Tested: python3 build.py data; smoke.py ALL OK; privacy_test.py PRIVACY OK; ip_test.js IP OK; builder_test.py BUILDER OK; feature_test.py FEATURES OK with 23 new starship checks (manual dice: torpedo Threat, crew and assist numbers, spend preview, damage after Resistance, second Weapons task cost, Cumbersome, Persistent over a round, Spread, Area, opposed Difficulty, fire back, builder damage at Weapons 9 and 11, book refit, Guide mode spends nothing, new scene shields). Quality text passes overlap_check.py (no 7-word runs shared with the Core text). Phone layout checked by screenshot at 390 px.
+- Not done: Ram attacks, ship talents that change attacks (Fast Targeting Systems and so on), tracking Evasive Action or modulated shields between turns (they are checkboxes on each attack), and Keep the Initiative for ships.
+- Rules reading to confirm: Spread's "Repeatable" is read as letting Devastating Attack be bought more than once at 1 Momentum each; High Yield is applied once per attack; the opposed Difficulty is the target's successes plus the attacker's own modifiers (p. 256).
+
+## 2026-11-19 24th Century Campaign Guide: builder options, talents, third rulebook (Claude Opus 5.5)
+- Owner uploaded the 24th Century Campaign Guide (136 pages, printed page + 4 = PDF page) and asked to add its builder options and talents. The guide has no NPC stat blocks (that is Allies and Adversaries).
+- data/c24.json, in our own words with game numbers and page references only: 4 environments (Bajor p. 8, Cardassia Prime p. 9, Ferenginar and Freecloud p. 10), the Vigilante career path (p. 10), 14 historical career events (pp. 13 to 19, each with years, a choice of two attributes, a choice of two departments, and focus ideas), 7 talents (p. 22) and 6 starship talents (p. 23). The book prints identical bonuses for the Attack on Mars and the Romulan Supernova; kept as printed, with a note.
+- tools/overlap_check.py flags any run of 7+ words shared with a book's text; c24.json passes (the 6-word matches left are names and game terms).
+- Builder: the guide's homeworlds and Vigilante appear under "From the 24th Century Campaign Guide (choose instead of rolling)" and are never rolled; Vigilante uses the existing career rules (Daring required, +2 Security or Conn, optional point move). Career events are grouped: Core (roll or choose), 24th-century history 2311 to 2379, and after the TNG era 2384 to 2387 (ask your GM). Historical events show their years and a reminder that the character must be old enough to have been there; the attribute and department are a choice of two. The guide's talents join the talent list with their own page links. "My rulebooks" takes the guide as a third PDF.
+- GM screen: the guide is a known rulebook (recognised by its 136 pages or its file name); its 7 talents are in Talents ("24th Century Campaign Guide") and its 6 starship talents in Starships ("Starship talents (24th Century)"), each opening the right page. The drawer footer and Ask now name any book, not just the first two.
+- Tested: builder (homeworlds offered and never rolled, Bajor's choices, guide page links, career rolls still work, Vigilante rules, event groups 20/11/3, Wolf 359 choices and old-enough note, chosen bonuses counted, after-TNG note, talents listed); GM (talent footer opens page 22, 6 starship talents, book known); by hand, the real PDF loads as "24th Century Campaign Guide" and the link opens page 22. All suites pass.
+
+## 2026-11-18 46 TNG NPCs from Memory Alpha: 29 named characters, 17 generic, 20 species (Claude Opus 5.5)
+- Owner asked for more NPCs of notable TNG species drawn from Memory Alpha, generic and named, about 20 species.
+- Read with the built-in browser: species pages (Satarran, Lysian, Children of Tama, Zakdorn, Ktarian, Benzite, El-Aurian, Gatherers, Talarian Republic and the earlier ones) and 29 character pages (role, rank, affiliation, key facts). Everything written in our own words; every NPC notes "Facts from Memory Alpha; stats are homemade."
+- tools/make_tng_npcs.js builds data/npcs_homemade3.json with the NPC maker plus hand-made attribute order, values, focuses, special rules (Core rule types, or labelled homemade) and weapons, then checks the Core recipe for every NPC.
+- Named (29): Tomalak, Sela, Duras, Lursa, B'Etor, Gul Madred, Gul Macet, DaiMon Bok, the Borg Queen, Hugh, Lore, Tolian Soran, Guinan, Lwaxana Troi, Tam Elbrun, Captain Dathon, Sirna Kolrami, Etana Jol, Mordock, Captain Endar, Sovereign Marouk, Yuta, Brull, Roga Danar, Prime Minister Nayrok, Mirasta Yale, Minister Krola, Ru'afo, and the Satarran posing as "Commander MacDuff". Ten are Major.
+- Generic (17): Romulan subcommander, Ferengi marauder crew (homemade energy whip), Betazoid attaché, Tamarian crew member, Zakdorn analyst, Ktarian agent, Benzite ensign, Talarian militia warrior, Sheliak director and envoy, Gatherer raider, Angosian veteran, Malcorian security officer, Son'a officer and soldier, Lysian soldier and Central Command officer.
+- NPC maker: new homemade species Satarran, Lysian and Borg (drones now use Borg rather than Liberated Borg); hand-made characters can set attribute order, values, focuses, rules, weapons and traits.
+- NPC list: a "Who" filter row (Named character / Generic); named NPCs are labelled "named character".
+- Fixed: the NPC drawer never showed an NPC's notes, which hid homemade-species notes and keyword notes; it does now.
+- Tested: 101 homemade NPCs, Who filter finds the 29 named, Gul Madred's sheet shows his rule and the Memory Alpha credit, new maker species present. All suites pass.
+
+## 2026-11-18 TNG-era species filter; the 28 homemade species checked against Memory Alpha (Claude Opus 5.5)
+- Owner asked for items 9 (TNG era only) and 2 of the Memory Alpha list, read through the built-in browser (memory-alpha.fandom.com allowed in its settings).
+- data/species_era.json: for each of the 74 book species, the series and films it is seen or mentioned in, read from Memory Alpha's own API (tools/ma_species_era.js) and hand-checked. tng = The Next Generation, Deep Space Nine, Voyager or the four TNG films (45 species); after = Lower Decks or Prodigy, 2380-2385 (13); other (16). Hand corrections, noted in the file: Saurian's Deep Space Nine citation is only Saurian brandy; the Kzinti's First Contact and Voyager citations are background notes; QuchHa' appear in Deep Space Nine only as history; Horta and Deltan appear only on screens; Liberated Borg includes TNG's Hugh. build.py stops if a book species has no entry.
+- The Species Sourcebook (p. 4) allows any species in any era if the group agrees, so this is a guide, not a lock.
+- Builder: species are grouped (TNG era, just after it, other eras). Other eras are hidden unless "Show species from other eras" is ticked, the player searches, or it is already chosen; each is labelled with where it is seen. The chosen species shows where it is on screen. The "species that raised you" list is grouped the same way.
+- NPC maker: the species list is grouped the same way; the usual species for a group leave out other eras (QuchHa' removed from the Klingon list).
+- GM screen: each species entry ends with where it is seen (Memory Alpha).
+- The 28 homemade species, checked page by page: descriptions rewritten in our own words from Memory Alpha facts, with where each is seen. Bonuses changed for Acamarian, Angosian (peaceful intellectuals; their super-soldiers are a keyword job), Antedian (Memory Alpha's spelling, was Antedean), Dosi, Karemma, Lissepian and Mintakan. Gorn are filed under Lower Decks: Deep Space Nine only mentions Kirk's old fight. The maker-built NPCs were regenerated.
+- Tested: builder era headings, hidden other eras, labelled "just after" species, search across eras, Show all on and off, every species has an era; maker groups and Gorn's group; GM entry line checked by hand. All suites pass.
+
+## 2026-11-16 Readable character sheets, NPC maker flavour, phone layout, Book only (Claude Opus 5.5)
+- Owner chose items 1 to 4 of the queue (TNG era only).
+- Readable sheet (src/sheetview.js, shared by both pages): our own layout, not the official sheet. Rank and role, species, pronouns, pastime; Stress, Determination, Protection; attributes and departments as tiles in the official order; values; focuses; talents and abilities that unfold to their text; traits; weapons; notes. Used for crew on the GM screen and for "My character" on the phone. NPCs keep the stat block.
+- Phone: the bridge station picker is folded under "Bridge station: …" at the end; the sheet sits right under the character's buttons.
+- NPC maker: every group has its own values and named special rules in our own words, built on the Core rule types (for example Klingon "Blood Fury (Threatening)", Cardassian "Interrogation Methods (Familiarity)", Borg "Adaptive Shielding (homemade)"). Keyword rules get names too ("Marksman (Proficiency)"). Default names read "Klingon Lieutenant (Security)". Values can be set by hand in the script (the Vidiian now values survival over "do no harm"). The 34 maker-built NPCs were regenerated.
+- NPC list: "Book only (and My NPCs)" hides homemade NPCs; on by default in Learn mode until you change the filters.
+- Tested: crew sheet on the GM screen (12 tiles, rank and role, value, talent, weapon), phone sheet, station picker folded, every group has flavour, Klingon major gets Klingon values and rules, Book only default and toggle. All suites pass.
+
+## 2026-11-16 Playtest fixes: sent tick, quick picks, species search (Claude Opus 5.5)
+- From the three-viewpoint review of everything so far. Owner chose items 1, 2 and 4.
+- Phone: after any roll that goes to the GM, the result shows "✓ Sent to the GM." (or "Sending…", or a plain warning if the GM screen can't be reached).
+- Call for a roll: 12 quick picks (Repair or modify: Control + Engineering, Scan or analyse: Reason + Science, and so on) fill both dropdowns; either half can still be changed. Our own shortlist of common choices, not a book table.
+- NPC maker: species list starts with the ones usual for the chosen group, and a "Type to find a species" box narrows the list and picks the first match.
+- Fixed: hint text on a selected chip was unreadable.
+- Tested: quick pick fills both halves, phone confirms sending, usual species first, typing "gor" picks Gorn. All suites pass.
+
+## 2026-11-16 NPC maker: keyword autocomplete and recognised-word ticks (Claude Opus 5.5)
+- Owner asked for a sign when a keyword isn't recognised, ideally text turning green as they type, or autocomplete. Colouring words inside a text box needs a layered copy that misbehaves on phones, so we did autocomplete plus ticks.
+- While typing, matching keywords appear as tappable suggestions under the box (prefix matches first); tapping one completes the word and keeps typing focus. Each entered word shows as a green ✓ chip when understood, or a dashed "not recognised" chip (text, not just colour). "Keywords it knows" lists every word for browsing. A test checks every offered word is actually understood.
+
+## 2026-11-16 NPC tags and filters, NPC maker, 34 more homemade NPCs (Claude Opus 5.5)
+- Owner asked for tags and filters, more NPCs, NPCs made from simple categories and keywords (rank, species), and whether canon species and animals can be listed.
+- Tags and filters (src/tags.js): a "Find or make NPCs" bar at the top of the NPC list. Automatic tags: type (Minor, Notable, Major, Creature, Starship), source (Book, Homemade, My NPCs), group (similar names merged), species, job. "Your tags" on any NPC's sheet: stored on this device; library NPCs keep them in the export file, which also carries the device's tag list. Within a row any chip matches; across rows all must match. Tags also work in search. The filter is remembered.
+- NPC maker (src/npcgen.js): Person (type, group, job, rank, species, keywords, name) or Creature (type, kind, size, keywords). Follows Core pp. 348-350 for people and the creature rules on pp. 350-352 (in our own words). Keywords map to focuses, special rules, weapons and traits (sniper, hacker, telepath, veteran, smuggler, venomous, camouflaged, horns and so on). Senior ranks push Command up. Species bonuses come from the owner's books; 28 canon TNG-era species with no 2e stats (Gorn, Tholian, Hirogen, Kazon, Vidiian and others) get our own guessed bonus, shown as "homemade guess". Roll again, add several to the roster, or Save to My NPCs. GM page only.
+- 34 more homemade NPCs (tools/make_more_npcs.js, built with the maker and checked against the recipe): 24 people across Klingon, Romulan, Cardassian, Ferengi, Dominion, Bajor, Starfleet, Maquis, Orion, Breen, Kazon, Hirogen, Vidiian, Gorn, Tholian and Lissepian groups; 10 canon animals with homemade stats (Cardassian vole, Regulan bloodworm, le-matya, Ceti eel, kolar beast, wompat, Tarkalean hawk, Andorian ice-bore, Denebian slime devil, Crystalline Entity). 55 homemade in all.
+- Memory Alpha: its pages refuse our fetcher, so species names come from our knowledge, checked against search snippets. If the owner saves the list pages and uploads them, we can read the full lists.
+- Tested: feature_test now runs every group, job, type, species kind and creature combination through the recipe check, plus filters (Creature, Book + Creature = 8), your tags (save, filter, search), the maker preview with keywords, a homemade species label, saving to My NPCs, adding three, and the creature maker. All suites pass.
+
+## 2026-11-16 Homemade TNG NPCs and My NPCs library (Claude Opus 5.5)
+- Owner asked for an NPC library and more NPCs; no further 2e NPC books are available yet, so we made generic TNG-era NPCs ourselves (no named canon characters). tools/make_homemade_npcs.py builds data/npcs_homemade.json from the Core NPC recipe (pp. 348 to 350) and asserts it for every NPC: Minor 9,9,8,8,7,7 and 2,2,1,1,0,0; Notable 10,9,9,8,8,7, 3,2,2,1,1,0, one value, 2-3 focuses, Personal Threat 3; Major 59 attributes (cap 12), 16 departments (cap 5), 2-4 values, four talents or rules, Personal Threat 6 plus values. Species bonuses from the species data; species abilities about Stress or Determination left out (p. 348); weapons from the Core table; special rules use the book's types (Familiarity, Proficiency, Guidance, Substitution) or our own wording. 21 NPCs: Starfleet and Federation (security officer, field medic, engineer, colonist, chief of security, diplomat, rogue admiral), Maquis raider and cell leader, Orion Syndicate enforcer and boss, Bajoran resistance veteran, Obsidian Order agent, Breen soldier, Pakled crewman, Nausicaan mercenary, freighter captain, Yridian information broker, Romulan warbird commander, Borg drone, rogue hologram. Shown in the NPC list labelled "homemade", with a footer saying they are not from a book.
+- My NPCs library (src/library.js): "Save to My NPCs" on any NPC's sheet (same name updates it); stored in this browser for every campaign; shown first in the NPC list and added to the roster like book NPCs; Remove from My NPCs; export, copy and import (merging by name) in the backup dialog. GM page only.
+- Fixed: the drawer footer was a link even with no page to open; now plain text unless there is a page.
+- Tested: feature_test checks 21 homemade NPCs and their label, save to library, My NPCs first, survives reload, remove, export then import, bad file explained, adding a library NPC brings its special rules. builder_test's page-link check now accepts the page opening when a PDF was added earlier in the run. All suites pass.
+
+## 2026-11-16 Supporting characters, step by step (Claude Opus 5.5)
+- Owner asked for a secondary-character tool on the GM screen, since players make them as a group. New src/support.js, from Core pp. 144 to 147 (rules in our own words):
+  - Add to roster has "Supporting character, step by step" (the old form stays as "quick form"). Five steps: purpose (department, role trait with suggestions, optional supervisory), species and attributes (10, 9, 9, 8, 8, 7, or 10, 10, 9, 9, 8, 8 supervisory, placed with pickers plus species bonuses including choices), departments (4, 3, 2, 2, 1, 1, or 4, 4, 3, 2, 2, 1; highest must match the purpose), focuses (3, or 4), finishing (name, rank no higher than lieutenant, a value for supervisory, notes). Supporting characters start with no values and no Stress; supervisory ones get one value, 1 Determination and Stress equal to Fitness.
+  - "Bring back" on supporting character cards: one improvement per return (value up to 4, focus up to 3, talent up to 4, +1 attribute once, +1 department once); Stress follows values (half Fitness rounded up with one, Fitness with two or more); options already used up are hidden.
+  - Crew Support counter (state.crewSupport): set the limit (defaults to a crew ship's Crew Support if known), each new or returning character spends 1 (2 supervisory), warns when over, "New adventure" resets.
+- Fixed on the way: a helper name clashed with play.js and stopped the page loading; renamed.
+- Tested: feature_test walks the whole tool (species picks, rating placement, highest-department rule, rank limit, no values/Stress, Crew Support), two Bring backs (value gives Stress 5 from Fitness 9; one-time options disappear), supervisory text, New adventure. All suites pass.
+
+## 2026-11-16 Official sheet order; printable character record (Claude Opus 5.5)
+- Changed: ATTR and DEPT (roster.js, player.js) and the builder's lifepath.json now follow the official sheet, read row by row: Control, Fitness, Presence / Daring, Insight, Reason and Command, Engineering, Medicine / Conn, Security, Science. Every grid, picker and dropdown follows. Data is keyed by name, so saved campaigns are unaffected.
+- Added: builder "Print character record", an original one-page letter sheet in this app's own design (navy on white, apricot/sky/lilac section strips, Antonio headings). It has the same information as the official sheet: rank, pronouns, role, species and traits, attributes, departments, a Stress track sized to the character, Determination, values, focuses, species ability, role benefit, talents with text, the Lifepath summary, equipment, and blank attacks, assignment, reputation and resistance boxes. It uses no official artwork, layout or logos. It opens in a new window and prints (or saves as PDF from the print dialog). The official-sheet dialog offers it when no rulebook is on the device.
+- Tested: rendered to PDF, one page, checked by eye. builder_test checks the record's contents, order and absence of artwork; feature_test checks the GM order. All suites pass.
+
+## 2026-11-16 Builder: fill the official character sheet (Claude Opus 5.5)
+- Owner asked to render characters on the official sheet. The sheet is Modiphius artwork, so nothing of it is stored or shipped: the builder finds the sheet page in the player's own Core Rulebook PDF (printed p. 371, PDF page 375; falls back to searching the last pages for its labels), draws it on the device, and writes the character into the boxes. Only box positions (PDF points, measured from the page) live in builder.js. The page itself grants photocopying for personal use.
+- Filled: name, pronouns, rank, role, species and traits, Environment, Upbringing, Career Path, Experience and both Career Events (choice plus bonuses), attributes, departments, Stress (unused track boxes struck through), values, focuses, pastime, species ability, talents with their text, role benefit under Special Rules, starting equipment and sidearm. Left blank for the table: assignment, reputation, Determination, resistance, attacks. Save as image or Print.
+- Tested: builder_test checks the "add your Core Rulebook" message and, when the PDF is present, that the sheet is drawn from it. Rendered with the real book and checked by eye; two boxes (species ability, special rules) were tightened to stop overlap.
+- Not tested: phones (the 68 MB PDF may be slow or too large for some), printing on paper.
+
+## 2026-11-16 Builder fixes from the three playtests (Claude Opus 5.5)
+- Changed (builder.js): Step 7 split into Limits (final value, points over the limits, +1s), Talents and focuses, and Personal details. Picking a species shows its choices right under it and scrolls there. "What the attributes and departments mean" (our own one-liners) on the Species and Career steps; "major department" explained. Clearer wording for points that came off. Talent requirements: every clause is checked; anything that can't be checked (traits, roles, female, and so on) now shows "Needs GM permission" instead of passing; "main character" counts as met.
+- Changed (charcode.js, requests.js): checkCharacter() applies the Core p. 132 final check (totals 56 and 16, caps including Untapped Potential, one at the cap, 6 focuses, 4 talents; blank values noted, not failed). Shown on the GM approval card (tick or warning) and logged when the GM imports a file.
+- Tested: builder_test adds checks for the inline species panel, meanings, each Step 7 screen, and trait-gated talents marked for the GM; feature_test adds the approval warning, a legal character passing, and the import log. All suites pass.
+- Test edits: builder_test follows the new screens and wording.
+
+## 2026-11-16 Lifepath character builder (Claude Opus 5.5)
+- Owner asked for a player character-creation wizard; scope narrowed to the Lifepath (Core pp. 97-141), Core and Species Sourcebook species, usable at home without the GM's computer, with players' own PDFs for page links.
+- Data: new data/lifepath.json (environments, upbringings with accept/rebel, careers and tracks, experience and its two talents, 20 career events, roles, ranks, equipment, final limits). Numbers as printed; descriptions and example values in our own words. Checked independently page by page against the book (about 400 facts, no wrong numbers); its small gaps were fixed (Ambassador trait option, Stress note, science officer wording, martial art note, compensating equipment).
+- Builder: src/builder.html + src/builder.js build to dist/builder.html and local/public/builder.html (one 1.5 MB file with pdf.js embedded, works offline). Seven steps plus start and review; every bonus applied automatically; d20 rolls where the book has tables (re-rolls 19-20, Starfleet track roll); Career rules (3 attribute points as 1/1/1 or 2/1, required attributes, major +2 and two minors, cap of 4 for Starfleet/Intelligence/Diplomatic, the civilian point move); Finishing Touches works out points over the limits (and the one-at-the-cap rule, Untapped Potential caps) and asks where they go; talents filtered by department and attribute requirements, species talents only for that species, others marked for the GM; ranks limited by Novice/Veteran; draft saved on the device; My rulebooks stores the player's own PDFs in the browser and page links open them. Output: a .sta.json file, a STA2E: code, or Share.
+- Table: player join page gets Load my character (file, code, or the character just built on that phone), Build with the Lifepath, and Quick character (the old form). New src/charcode.js reads files and codes on both pages. cleanSheet keeps pronouns, role, rank, pastime and turns talents plus the species ability into card chips (Untapped Potential notes its attribute); a player's later edits keep whatever they don't send. GM Add to roster has "Player character from a builder file or code". Experience talents added to the talent list. Join dialog mentions the builder.
+- Found and fixed while testing: leaving a text box redrew the page, so the next box a player tapped lost what they typed; picking +1s cleared points already moved. Typing now only refreshes the checks and summary.
+- Tested: new tools/builder_test.py (full phone walk-through; totals 56 and 16; limits; six focuses, four values, four talents; file and code match; draft survives reload; Novice caps and rank limit; rulebook picker). Feature tests: join link, server serves the builder, bad code explained, approval card, talents/role/rank/Untapped kept, arrives on the phone, edits keep talents, GM import. All suites pass.
+- Not tested: real phones, opening real PDFs on a phone, iPhone file downloads, GitHub Pages hosting (not set up yet).
+
+## 2026-11-16 Guide mode (Claude Opus 5.5)
+- Owner asked for a mode that explains how to handle each check and leaves the math to the table. Answers: everything becomes instructions; nothing is recorded; phones follow the GM.
+- Changed: the mode button cycles Learn, Play, Guide (Guide uses Learn's layout). Guide is shared through `state.guide` (publicView adds `guide`). New src/guidetext.js (shared by both pages) and src/guide.js. In Guide: the GM and phone rollers show numbered steps with this roll's numbers (dice, target, focus, complication range, assist, Difficulty and traits, Momentum, success at a cost, and for attacks the severity and Deadly cost) at the top of the dialog, with no Roll button; the hit dialog explains Protection and how this character can avoid an Injury, with no apply buttons; ship damage explains Resistance, shields thresholds, Shaken and breach tables with no Apply; Record success on a track explains Impact. Nothing changes state by itself.
+- Tested: all suites pass. New checks: mode cycles to Guide and back; roll, attack, hit, ship damage and track show steps and no action buttons; state is unchanged after all of them; a phone follows Guide.
+- Test edits: none to existing checks.
+- Not tested: real devices.
+
+## 2026-11-16 Session findings 1-4: phone attacks, Determination re-rolls, fewer GM taps, crew notices (Claude Opus 5.5)
+- Changed: player.js roller rebuilt (tally/showResult/sendResult). (1) "Attack" on the player card: weapon (own weapons, else the rulebook table), target (opponents in their scene; publicView turns now carry ids), Stun or Deadly, opposed; roll is pre-filled (Daring or Control + Security, Difficulty 1 or 2); Deadly adds 1 Threat with the roll; a hit offers extra severity for Momentum and "Send the hit to the GM", which lands in a new "Hits to resolve" scene row (Resolve opens the hit dialog filled in, Ignore drops it). Player sheet form has a Weapons list; cleanSheet maps names to the rulebook weapons table (unknown names dropped; a player edit replaces the weapon list). (2) After a roll, "Spend Determination to re-roll some dice": pick a value or Directive, tap dice, re-roll; sends `detspend` (logged, Determination -1). GM "Use a value" with Moment of inspiration opens the same picker on the phone, already paid. (3) Call for a roll remembers the last settings per character and can add a crew ship's assist (system + department; the phone rolls the ship's die, which only counts if the player scores a success). Spend rows priced "each" ask how many and charge the total; reinforcement spends open the NPC list with the count filled in. (4) Crew in a scene are told when their ship takes damage; failed rolls on the phone mention success at a cost (Core p. 259).
+- Fixed on the way: the new Determination action first reused the name "det", which the phone's Determination -/+ buttons already use, so it only subtracted 1 without logging. Renamed to `detspend`.
+- Tested: all suites pass. New live-server checks: phone attack pre-fill, hit sent and resolved, success-at-cost line, Determination re-roll changes the result and is logged, call memory, ship assist in a call and its die, ship damage notice, reinforcement spend opens the NPC list, weapons on sheets and own-weapons-only attack list. Re-ran both scripted sessions: session 1 GM taps 50 to 35 (players now do their own attack and re-roll); 3 reinforcements now cost 3 Threat (was 1).
+- Test edits: none to existing checks.
+- Not tested: real devices.
+
+## 2026-11-15 Simulated sessions: scene rename bug (Claude Opus 5.5)
+- Found in a scripted session (GM screen and two phones on the local server): typing a scene name and then tapping another scene tab did nothing, because the rename re-rendered the tabs mid-tap. Fixed in roster.js: renaming updates the tab label in place on every keystroke.
+- Tested: new regression check in feature_test.py; all suites pass. Session scripts are in /tmp/sim (not kept in the repo).
+
+## 2026-11-15 Round-table 6-12 (Claude Opus 5.5)
+- Changed: new src/play.js. (6) Learn/Play button in the top bar, saved per device: Play puts the scene first, drops the right column, shrinks the rule columns and hides every `.hint`. (7) "Use a value" on PC cards: pick a value or Directive, spend (with the three Determination benefits from the data) or gain 1 Determination, logged and sent to the player; Directives row in the scene (state.directives), shown on players' phones (publicView adds `directives`). The data does not state how values earn Determination in 2e, so the dialog points to Core pp. 261-262 instead of automating it. (8) Players tap Momentum on their phone and spend from the table; the GM screen shows a "Player spend" row with Undo (player is told). (9) Marking a turn done offers "Keep the initiative" for 2 Momentum (or add 2 Threat) for the crew, 2 Threat for NPCs, blocked after a keep until the other side acts; only offered when both sides have someone left; cleared by Next round. (10) Player card: "Switch character" moved to a link at the bottom, plus a line on what players can change. (11) One-line hints with page numbers in the tracker dialog (boxes, Difficulty, Resistance, breakthroughs), roller traits, Directives. (12) Two or more Minor NPCs from the same rulebook entry share one card: tap numbered ticks to mark defeated, ability chips, Roll/Attack/Hit one act on the first one standing.
+- Tested: all suites pass. New feature checks for groups and ticks, initiative keep and the repeat block, Directives local and on the phone, value spend, Learn/Play and its memory, player spend and GM undo.
+- Test edits: none to existing checks.
+- Not tested: real devices; 1280px wide screens wrap the top bar onto two lines (as before).
+
+## 2026-11-15 Round-table tier 1: call for a roll, player hit choice, notices, spends (Claude Opus 5.5)
+- Changed: server.js new GM-only POST /api/push (sends a "push" event to phones showing that character). New src/push.js: "Call for a roll" on PC cards (local server only): attribute, department, Difficulty, focus, what they are doing; opens pre-filled on the player's phone and is logged. Hit dialog for PCs gets "Let the player choose": the phone shows avoid-with-Stress or take-the-Injury; the answer is applied on the GM screen (the GM can still choose; the phone dialog closes if so). After any hit on a crew member, their phone shows a notice (who hit them, Stress now, or the Injury). Momentum and Threat labels are buttons: GM gets the spend tables with Spend buttons (subtract and log) plus any amount; players get what the pool means and the spend list. roster.js: hit logic moved into applyHit(); attack.js passes the attacker name. Rollers (GM and player): setup folds away after rolling so the result is on top; GM roller lists the character's focuses; player roller has a focus picker and an "ask the GM what to roll" hint.
+- Tested: smoke, privacy (new: players get 403 on /api/push), features (new, on the live server: call arrives filled in, result first, result in GM log, hit choice appears and is applied, notice shown, pool spend logged, player pool info), ip_test. Screenshots of call dialog, phone roll, hit choice, notice, spend list.
+- Test edits: the trait test now uses Start over before changing traits, because the form folds away after a roll.
+- Not tested: real phones; two phones on the same character (both get the call; the first hit answer wins).
+
+## 2026-11-15 Playtest fixes 1-5 (Claude Opus 5.5)
+- Changed: roller.js and player.js rollers: attribute and department start on "Choose" and Roll stays disabled until both are picked (ships and off-roster rollers unaffected); "Roll again (no new cost)" removed (GM keeps Re-roll selected dice and Start over; player gets New roll); Determination, free talent dice, assists, ship assist and complication range folded under "More options" (opens by itself when a ship is in the scene). roster.js: scene tab counts refresh on every roster render (was stale after adding from the NPC list); NPC special abilities show as chips on roster cards, tap for the text.
+- Tested: smoke, privacy, features, ip_test all pass. New checks: roll blocked until chosen (GM and player), no free re-roll, options folded, ability chip and text, tab count. Screenshot of the roller at 1504x1003: fits without scrolling.
+- Test edits: rolls in smoke and feature tests now pick an attribute and department first, because the roller requires it.
+- Next from the playtest (not done): Threat spend list, "Value challenged" button, Directives box, tracker jargon hints, trait hints in the roller.
+
+## 2026-11-15 Task 1 and owner requests: join address, scene layout, player characters (Claude Opus 5.5)
+- Changed: local/server.js ranks join addresses (Wi-Fi/LAN first; drops loopback, link-local and virtual adapters such as WSL, Hyper-V, VirtualBox, VPNs; prefers the default-route address and any address a player actually reached; `joinAddress` in config.json overrides). Join dialog shows one address, others behind "Other addresses". GM layout: page scrolls; scene is a full section below the tables (collapsible), with its own collapsible Roster and Notes; right column keeps Roster and Notes and folds to a slim strip; a slim sticky scene bar (collapsible, "Go to scene") replaces the ribbon and hides while the scene section is on screen; phone header no longer sticky. Players: "Make a new character" (GM approves via a top-bar button: add, add and open sheet, or decline) and "Edit my character" (all sheet fields, applied straight away, logged). New src/requests.js; player id now kept per device.
+- Tested: smoke, privacy (now with a seeded pending request), features (new: create, clamp, approve, arrive on device, edit reaches GM, decline and retry), new tools/ip_test.js with a fake Windows adapter list. Screenshots at 1504x1003 and 390x844.
+- Test edits: smoke and feature locators now target `#roster2 .card`, because every card renders in both rosters; the checks themselves are unchanged.
+- Not tested: real Windows networking, real phones, QR scan on a phone camera.
+- Open: undo after accepting a request restores the request too (accepting again would add a duplicate).
+
+## 2026-11-13 Task 9: challenge tracker (Claude Opus 5.5)
+- Changed: src/tracker.js. New track kind "challenge" in the same Add dialog (button renamed "Add a track or challenge"): key tasks typed one per line with a Difficulty after a bar, optional "in order" (later tasks locked until the previous one is done), optional time pressure with intervals available, a name for the interval, and intervals per attempt (default 2). Card buttons: Mark done per task, Attempt (+2), Save time (−1, with the Momentum or Threat cost shown), Complication (+1). Alerts for completion and for running out of time; editing keeps task progress by name. Rules from Core pp. 268-269 and 332.
+- Tested: feature_test.py: field switching, task list and Difficulty shown, locking, clock arithmetic (attempt, complication, save time), time-up alert, edit keeps progress and clears the alert, completion, undo, reload. Visual check by screenshot.
+- Not covered: group challenge rule (each further task by the same character +1 Difficulty), non-key preparation tasks, pushing a deadline back. The GM can handle these with Edit and the scene traits.
+
+## 2026-11-13 Task 8: attack flow (Claude Opus 5.5)
+- Changed: new src/attack.js; Attack button on every character card. Dialog: attacker, weapon (the attacker's own attacks, or the full weapons table for characters with none), target, Stun or Deadly (limited by the weapon), and an optional opposed task with "Roll for the target" (Daring or Control + Security, two dice, no focus assumed). It then opens the normal roller set to Daring + Security, Difficulty 1 (melee) or Control + Security, Difficulty 2 (ranged), or the defender's successes. On a hit it offers extra severity (2 Momentum each, 1 if Intense, at most +2), warns once about leftover Momentum, logs the attack, and opens the existing "Take a hit" dialog on the target with severity, type and name filled in. Deadly adds 1 Threat for the crew, costs 1 Threat for NPCs. roller.js: hooks for the attack box and the Deadly cost.
+- Tested: feature_test.py: PC ranged Stun attack on a Minor NPC (Difficulty 2, target 13, severity 4, NPC defeated, no Threat change, logged); NPC Deadly Intense attack on a PC (Threat 3 to 2, +2 severity for 2 Momentum, severity 6, avoided with 6 Stress, undo reverses it); opposed attack with a defender roll and a miss that reports the defender's Momentum.
+- Not tested: real play.
+- Not covered: ship-to-ship attacks (use the existing Take damage button on ship cards), Piercing personal weapons ignoring Protection, the defender's counterattack (apply it as a separate attack), Disarm and other combat spends.
+
+## 2026-11-13 Task 10: scene traits in the roller (Claude Opus 5.5)
+- Changed: src/roller.js. When the scene has traits, the GM roller lists them, each set to No effect, Makes it harder, or Makes it easier. Each counts its potency (Smoke 2 harder = +2). The final Difficulty is shown in the cost line, never goes below 0, and is used for the result and the log.
+- Tested: feature_test.py: two traits listed; Smoke 2 harder plus Good light easier on base 1 gives Difficulty 2; the roll result uses it; all easier gives 0, not negative.
+- Not tested: the player roller does not have this yet (players see traits but still type the Difficulty the GM gives them).
+
+## 2026-11-13 Task 7: roll log (Claude Opus 5.5)
+- Changed: new src/log.js. state.log (last 40 entries, per scene) and state.shareLog (default off), with defaults in normalize(). GM roller logs each roll and updates the same entry on a re-roll; player roll results now go to the log instead of the scene note. Scene strip has a "Rolls" row (last two in this scene) and "All rolls" opens the full list with a share switch and a clear button. server.js publicView sends the last five entries of the player's scene only when sharing is on. NPC roll text never includes the target number.
+- Tested: feature_test.py: GM roll and player roll both appear on the GM screen; not shared by default; after switching sharing on, the player sees the entry. privacy_test.py extended: a seeded log entry is not sent while sharing is off.
+- Not tested: real phones.
+
+## 2026-11-13 Tasks 5 and 6: player station picker, player ship view (Claude Opus 5.5)
+- Committed together because both change the player page.
+- Changed: template.html renderSection skips entries with `hide`. player.js: "Bridge station" select on the player's card (remembered per device) hides the other stations' tables in My turn; everyone's actions and starship Momentum spends always stay. server.js: new playerShip() adds the players' ship (side not "gm", preferring the player's scene) to publicView with name, scale, shields, Resistance, Reserve Power, breaches, systems, departments, weapon names and damage; never NPC ships or ship notes. player.js shows it read-only under the character.
+- Tested: feature_test.py with the real server, a GM browser and a phone-sized player browser: default shows all stations; Helm hides Command and Tactical but keeps shared tables; choice survives reload; player sees the ship; GM damage (12 vs Resistance 4) updates the player's shields 16 to 8 live. privacy_test.py extended (tests strengthened, not weakened): player gets the players' ship but no NPC ship systems, weapons, or notes.
+- Not tested: real phones.
+- Notes: players cannot change ship values; the GM still applies damage and toggles Reserve Power. The player roller does not yet offer a ship assist die.
+
+## 2026-11-13 Task 4: QR join code (Claude Opus 5.5)
+- Changed: vendor/qrcode.js (qrcode-generator 1.4.4, MIT, unmodified; inlined by build.py, no network requests). New src/join.js: "Show join code" link in the rail, visible only when the table server answers; dialog with a QR code and the address in large type for each network address.
+- Tested: feature_test.py: link hidden on the hosted page and shown in local mode; the QR is screenshotted and decoded with OpenCV and reads back the exact address.
+- Not tested: scanning with a real phone camera.
+
+## 2026-11-13 Tasks 2 and 3: campaign export and import, undo (Claude Opus 5.5)
+- Committed together because both change save() and the boot sequence.
+- Changed: new src/backup.js (export to file in local mode, copy to clipboard on the hosted page, import from file or paste with a confirm step). Undo in src/state.js: last 20 states; typing in one box merges into one step, every other action is its own step; Undo button in the top bar and Ctrl+Z (ignored while typing or in a dialog). boot.js: adopt() split into redraw() and adopt(), which resets history on load. Rail link renamed "Rulebook files and backup". Undo button removed from the player page by build.py.
+- Tested: tools/feature_test.py (new): undo steps, Ctrl+Z, typing merge, persistence after reload, bad import rejected, import by paste and by file, undo reverses an import, hosted page offers copy only, local mode downloads a file. Smoke and privacy tests pass.
+- Not tested: clipboard copy on the hosted page (sandbox may refuse; falls back to selecting the text); download on Windows Edge/Chrome.
+- Notes: undo history is in memory only and is cleared on reload. Player actions in local mode are undoable from the GM screen like any other change.
+
+## 2026-11-13 Baseline (Claude Fable 5.2)
+- State of the project as described in HANDOFF.md. Tag: baseline-nov13.

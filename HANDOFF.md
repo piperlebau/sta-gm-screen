@@ -167,11 +167,14 @@ Subagents (your judgment):
 | `design/kit/` | The parts kit: tokens.json and components. build.py embeds it with a k- prefix. |
 | `data/*.json` | Rules entries, NPCs (npcs.json and npcs_homemade*.json), ships, species, talents, gear. |
 | `local/server.js` | Table server: state, SSE, actions, model proxy. The GM is the loopback address. |
-| `docs/` | Coverage checks, accuracy phases, design critique, mockups. |
+| `docs/rules/` | The rule registers: rulings.json, book-issues.json, modifiers.json (what changes each mechanic, and whether the app handles it), verified.json (stamps), page-exceptions.json. Checked by `python3 tools/run.py books`. |
+| `docs/lookup/` | The lookup table: every term to every page in all ten books, headings and boxes, the app map (pages only). `python3 -I tools/lookup/lookup.py <term> --heads`. |
+| `tools/setup.sh`, `tools/lookup/`, `tools/recheck/` | Session setup; the lookup table and page check; the full-check brief, verifier, modifier brief and stamps. |
+| `docs/` | Coverage, design critique, mockups, checks (docs/check). Superseded reports: docs/archive (with an index). |
 
 ## 8. What is verified
 - Verified in a sandbox browser: all feature logic, GM and phone sync through the real server, the PDF viewer.
-- Data checked against the books in four accuracy phases (docs/accuracy-phase1.md to -phase4.md).
+- Data checked against the books in four accuracy phases (docs/archive/accuracy-phase1.md to -phase4.md; superseded by the 12-24 full check).
 - **Not verified:** Windows, real phones, more than one player at one time, a real model call, account saving on the
   hosted page.
 
@@ -201,7 +204,7 @@ Subagents (your judgment):
    optional rules as switches, the gear list. Also: "next NPC attacks", a mission report, ship status bars, re-rolling
    typed real dice on the GM screen.
 4. **The 194 "text by decision" rows** (CHANGELOG 2026-12-09): decided with her. Checked twice: the 12-10 fresh checks
-   (docs/check/fresh-check-1 to -3.md, results in the Sheet's column G) and the 12-16 council
+   (docs/archive/check/fresh-check-1 to -3.md, results in the Sheet's column G) and the 12-16 council
    (docs/review/decisions-council-review.md; M1 to M11 done, M12 and M13 open). Next: list the build rows not yet
    built, grouped into features, and let her pick: docs/check/build-list-1218.md (12-18). Item 1 (gear) is DONE (12-18, both
    parts, CHANGELOG). Item 13's Stress to the group is DONE. Small items left: 9, 11, 13 (the starship
