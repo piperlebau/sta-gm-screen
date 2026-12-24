@@ -32,7 +32,7 @@ function npcValueDlg(c) {
       }</select><div class="trkBtns"><button type="button" class="btn pri" data-nv="help"${pay.ok ? "" : " disabled"}>It helps: ${
         c.ally ? (pay.personal ? pay.personal + " Personal Threat" + (pay.add ? ", add " + pay.add + " Threat" : "") : "add " + NPC_VALUE + " Threat") : "spend " + NPC_VALUE + " Threat"
       }</button><button type="button" class="btn" data-nv="hurt">It works against them: +${String(NPC_VALUE)} Personal Threat</button></div>
-      <p class="hint">NPCs have no Determination. Spending: Personal Threat first (${String(c.pthreat || 0)} now), then the pool${pay.ok ? "" : html`: not enough Threat`}. Against them, the 3 go on their Personal Threat, even past its starting amount.</p><p class="cite">Rules: Core pp. 262 and 346${c.ally ? ", 347" : ""}.</p>`,
+      <p class="hint">NPCs have no Determination. Spending: ${c.poolFirst ? "the pool first, then Personal Threat" : "Personal Threat first, then the pool"} (${String(c.pthreat || 0)} Personal Threat now; switch on the card)${pay.ok ? "" : html`: not enough Threat`}. Against them, the 3 go on their Personal Threat, even past its starting amount.</p><p class="cite">Rules: Core pp. 262 and 346${c.ally ? ", 347" : ""}.</p>`,
     null,
     null,
     null
@@ -165,11 +165,14 @@ function gestureLand(x, n, how) {
     c = g && charById(g.id);
   if (!c || !x || g.succ == null) return;
   const prone = n <= g.succ,
-    gain = prone ? 0 : gestureGain(n - g.succ);
+    gain = prone ? 0 : gestureGain(n - g.succ),
+    // the creature won: its successes over the target's are Momentum, which an NPC banks as Threat (pp. 256 and 325)
+    bank = prone ? g.succ - n : 0;
+  if (bank) state.threat += bank;
   g.done[x.id] = prone ? "prone" : "firm";
   if (prone) x.stance = Object.assign({}, stanceOf(x), {prone: true});
   addLog(
-    x.name + " " + how + " " + n + (n === 1 ? " success" : " successes") + " against " + c.name + "'s Threat Gesture: " + (prone ? "knocked prone." : "stands firm" + (gain ? ", +" + gain + " Momentum (p. 256)." : ".")),
+    x.name + " " + how + " " + n + (n === 1 ? " success" : " successes") + " against " + c.name + "'s Threat Gesture: " + (prone ? "knocked prone" + (bank ? "; " + c.name + " banks " + bank + " Threat (p. 256)." : ".") : "stands firm" + (gain ? ", +" + gain + " Momentum (p. 256)." : ".")),
     x.sceneId
   );
   save();

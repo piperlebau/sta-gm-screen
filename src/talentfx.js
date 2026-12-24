@@ -30,7 +30,7 @@ const TALENT_FX = [
   {n: "Reassuring", t: c => c.attr === "presence" && c.crew, s: "On a success: each 1 Momentum spent lets one ally who can see and hear you recover 1 Stress (at most 3 for each ally).", res: "ok"},
   {n: "Self-Reliant", t: c => !c.buy, s: "On a success with no bought dice: bonus Momentum equal to the Difficulty, to spend now.", fx: {bonus: "diff"}, on: 1},
   {n: "Technical Expertise", re: 1, t: c => c.shipSys === "computers" || c.shipSys === "sensors", s: "The ship's Computers or Sensors assist: re-roll one of your d20s or the ship's die."},
-  // species (pp. 151 to 154) and augments (p. 155)
+  // species (Core pp. 151 to 154; To Battle! is Species p. 65) and augments (p. 155)
   {n: "The Ushaan", re: "any", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: re-roll any number of dice."},
   {n: "Warrior's Spirit", re: "pool", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: re-roll the whole pool."},
   {n: "To Battle!", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: Severity +1.", fx: {sev: 1}, on: 1},
@@ -147,7 +147,7 @@ const TALENT_FX = [
 // non-player character in the scene, on a player's roll: shown to the GM only, in the roller and in Ask to roll). Same fields
 // as above. Checked against the book on 2026-11-26 by an independent agent.
 const TALENT_OTHER = [
-  // the assistant (Core pp. 150 to 164)
+  // the assistant (Core pp. 150 to 165)
   {n: "Advisor", role: "assist", re: 1, t: c => c.asDept === "command", s: "They assist with Command: you may re-roll one d20."},
   {n: "Call Out Targets", role: "assist", t: c => !!c.atk || c.shipAtk, s: "They assist your attack: 2 bonus Momentum if it succeeds, to spend now.", fx: {bonus: 2}, on: 1},
   {n: "Pack Tactics", role: "assist", w: c => (c.atk ? "" : "In combat"), s: "1 bonus Momentum on a success, to spend now.", fx: {bonus: 1}, on: 1},

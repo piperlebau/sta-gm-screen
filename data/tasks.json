@@ -224,6 +224,9 @@
   "keywords": [
    "reroll",
    "roll again"
+  ],
+  "details": [
+   "Re-rolling a die that was already re-rolled: the Core is silent; the Xindi talent on Species p. 125 forbids it for itself (ruling R115)."
   ]
  },
  {
@@ -592,7 +595,7 @@
     [
      "Reinforcements: Minor NPC",
      "1 each",
-     "Must have a logical reason to arrive mid-scene."
+     "Must have a logical reason to arrive mid-scene. In a conflict, they arrive at the start of a round and can act in it (p. 326)."
     ],
     [
      "Reinforcements: Notable NPC",
@@ -732,7 +735,7 @@
   "details": [
    "After a success, 2 Momentum cuts the time by one interval.",
    "After a failure, the player may add 2 Threat to cut one interval, representing giving up early.",
-   "Each complication adds one interval. Tasks under a clock often succeed at cost: they work but run long.",
+   "The GM may add one interval per complication. Tasks under a clock often succeed at cost: they work but run long.",
    "You may set a task at more than two intervals. Each 2 Momentum or 2 Threat still removes one, and a task never takes less than one.",
    "If the deadline can be pushed back, such as a patrol that can be delayed, a successful stalling task adds one interval, plus one more per 2 Momentum. Each complication takes one away.",
    "When tasks can run in parallel, use intervals to track who is busy."

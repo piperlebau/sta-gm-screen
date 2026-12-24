@@ -51,7 +51,7 @@ function sheetViewHtml(c, opt) {
       traits.length ? html`<h4 class="svH">Traits</h4><div class="svChips">${traits.map(t => html`<span>${t}</span>`)}</div>` : ""
     }${atk.length ? html`<h4 class="svH">Weapons</h4><ul class="svAtk">${atk.map(a => html`<li><b>${a.name}</b> ${[a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities].filter(x => x && String(x).trim()).join(", ")}</li>`)}</ul>` : ""}${typeof gearSheetHtml === "function" ? gearSheetHtml(c) : ""}${c.kind === "pc" ? devSheetHtml(c) : ""}${c.notes ? html`<h4 class="svH">Notes</h4><p class="svNotes">${c.notes}</p>` : ""}</div>`;
 }
-// awards and the personal log (Core pp. 166 to 174; develop.js writes them)
+// awards and the personal log (Core pp. 166 to 175; develop.js writes them)
 function devSheetHtml(c) {
   const aw = (c.awards || []).map(n => AWARDS.find(a => a.n === n) || {n, ben: ""}),
     log = (c.plog || []).filter(Boolean),

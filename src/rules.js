@@ -87,7 +87,8 @@ function speciesWeapons(c, ws, sp) {
   });
   if (hasTalent(c, "Nerve Pinch") && !out.some(w => /nerve pinch/i.test(w.name || "")))
     out = out.concat({name: "Nerve Pinch", type: "Melee", injury: "Stun", severity: 3, size: "", qualities: "Intense", escalation: 0, nerve: true});
-  // Telepathic Projection (Core p. 156): Presence + Security, Difficulty 2, Stun or Deadly 3, Piercing. Psychokinesis
+  // Telepathic Projection (Core p. 156): Presence + Security, Difficulty 2 (+1 per range band past Close, shown by
+  // talentfx.js), Stun or Deadly 3, Piercing; no effect on minds immune to telepathy (A&A p. 20 Mind-Shielded). Psychokinesis
   // (p. 156) used violently: Control + Security, Difficulty 2, Stun or Deadly 3; its 1 Threat is a tick box (talentfx.js)
   if (hasTalent(c, "Telepathic Projection") && !out.some(w => /telepathic projection/i.test(w.name || "")))
     out = out.concat({name: "Telepathic Projection", type: "Ranged", injury: "Stun, Deadly", severity: 3, size: "", qualities: "Piercing", escalation: 0, attr: "presence"});
@@ -831,7 +832,7 @@ function repTally(o) {
     ok = succ >= (o.diff || 0);
   return {succ, comps, ok, target: t, range: r, acclaim: ok ? succ - (o.diff || 0) : 0, reprimands: ok ? 0 : (o.diff || 0) - succ + comps};
 }
-// Starfleet awards (pp. 173 and 174), own words: Acclaim cost, condition, benefit. On the sheets (sheetview.js) and in the
+// Starfleet awards (pp. 173 to 175), own words: Acclaim cost, condition, benefit. On the sheets (sheetview.js) and in the
 // end-of-mission walk (develop.js).
 const AWARDS = [
   {n: "Christopher Pike Medal of Valor", cost: 4, cond: "An officer in command who led the crew through several hard missions, in personal danger on at least two.", ben: "Once per mission, on a Direct task, their d20 counts as a 1."},
@@ -1005,15 +1006,18 @@ const usableValues = c => list(c && c.values).filter(v => !isChallenged(c, v));
 
 // ---- maximum Stress (p. 277): Fitness, unless a species ability or talent says otherwise. Vulcans use Control (Mental
 // Discipline, p. 113); others add a number or a department. rule() reads what one ability's text does to it.
-const STRESS_ATTR = new RegExp("maximum stress (?:is based on|equals) (?:your )?(" + ATTR.join("|") + ")", "i"),
-  STRESS_DEPT = new RegExp("maximum stress (?:also )?increases by (?:an amount equal to )?your (" + DEPT.join("|") + ") rating", "i");
+// the phrasings in our data: "is based on Control", "equals your Fitness +3", "uses Control in place of Fitness" (Calm
+// Under Pressure); "increases by your Engineering rating", "Add your Command rating to your maximum Stress" (Resolute,
+// Paranoia); "increases by 2", "goes up by 3" (Cold-Blooded Supremacy), "Maximum Stress +2"
+const STRESS_ATTR = new RegExp("maximum stress (?:is based on|equals|uses) (?:your )?(" + ATTR.join("|") + ")", "i"),
+  STRESS_DEPT = new RegExp("(?:maximum stress (?:also )?increases by (?:an amount equal to )?your (" + DEPT.join("|") + ") rating|add your (" + DEPT.join("|") + ") rating to your maximum stress)", "i");
 function stressRule(text) {
   const t = String(text || "");
   if (!/maximum stress/i.test(t)) return null;
   const a = STRESS_ATTR.exec(t),
     d = STRESS_DEPT.exec(t),
-    p = /maximum stress (?:also )?increases by (\d+)|maximum stress equals your \w+ ?\+ ?(\d+)|maximum stress \+(\d+)/i.exec(t);
-  return {attr: a ? a[1].toLowerCase() : "", plus: p ? +(p[1] || p[2] || p[3]) : 0, dept: d ? d[1].toLowerCase() : ""};
+    p = /maximum stress (?:also )?(?:increases|goes up) by (\d+)|maximum stress equals your \w+ ?\+ ?(\d+)|maximum stress \+(\d+)/i.exec(t);
+  return {attr: a ? a[1].toLowerCase() : "", plus: p ? +(p[1] || p[2] || p[3]) : 0, dept: d ? (d[1] || d[2]).toLowerCase() : ""};
 }
 // the attribute maximum Stress is based on, given the texts of the species ability and talents
 const stressAttr = texts =>
@@ -1101,7 +1105,7 @@ function attackStance(T, o) {
   }
   return out;
 }
-// Aim (p. 288): re-roll one d20 on an Attack this turn; Accurate makes it two, Inaccurate none (p. 241)
+// Aim (p. 288): re-roll one d20 on an Attack this turn; Accurate makes it two (p. 241), Inaccurate none (p. 242)
 function aimReroll(c, round, weapon) {
   if (!round || stanceOf(c).aim !== round) return 0;
   const q = wQual(weapon || {});
@@ -1153,7 +1157,7 @@ const oppSet = (succ, against, favour, tie) => Math.max(0, (+succ || 0) + (+favo
 // the GM's starting Threat for an adventure: 2 per player character present (p. 264)
 const startingThreat = pcs => 2 * Math.max(0, pcs || 0);
 
-// ---- which focus fits an attack or a defence (the GM can always change it; a focus applies when it fits, p. 254)
+// ---- which focus fits an attack or a defence (the GM can always change it; a focus applies when it fits, pp. 93 and 257)
 const FOCUS_MELEE =
     /hand[- ]to[- ]hand|unarmed|melee|martial|mok.?bara|brawl|boxing|wrestl|close[- ](?:combat|quarters)|ground combat|knife|blade|sword|bat.?leth|mek.?leth|tal.?shaya|suus mahna|anbo|lirpa|fenc/i,
   FOCUS_RANGED = /phaser|disruptor|marksman|small arms|ranged|firearm|energy weapon|rifle|pistol|sharpshoot|sniper|ground combat/i;
@@ -1270,15 +1274,27 @@ function fastRecover(c, v) {
 }
 // Threat an NPC spends (p. 346): its own Personal Threat first, then the GM's pool. An ally (p. 347) adds to the pool what
 // its Personal Threat doesn't cover. ok: false when an adversary can't pay.
+// p. 346: an NPC pays from the pool, its Personal Threat, or both in any combination. Personal Threat first by default;
+// c.poolFirst (the card's "Pool first" switch) saves Personal Threat for later. Personal Threat only pays for that NPC's
+// own options and abilities, which is all this is used for.
 function npcSpend(c, cost, poolThreat, ally) {
-  const personal = Math.min(Math.max(0, (c && c.pthreat) || 0), cost),
+  const pt = Math.max(0, (c && c.pthreat) || 0),
+    pool = Math.max(0, poolThreat || 0);
+  if (c && c.poolFirst) {
+    if (ally) return {ok: true, personal: 0, pool: 0, add: cost};
+    const fromPool = Math.min(pool, cost),
+      personal = Math.min(pt, cost - fromPool);
+    return {ok: fromPool + personal >= cost, personal, pool: fromPool, add: 0};
+  }
+  const personal = Math.min(pt, cost),
     rest = cost - personal;
-  return ally ? {ok: true, personal, pool: 0, add: rest} : {ok: personal + Math.max(0, poolThreat || 0) >= cost, personal, pool: rest, add: 0};
+  return ally ? {ok: true, personal, pool: 0, add: rest} : {ok: personal + pool >= cost, personal, pool: rest, add: 0};
 }
 // NPC values (p. 346): working against them adds 3 to their Personal Threat (over the scene's starting amount: only a value
 // refills it mid-scene); helping them costs 3 Threat for a Determination benefit
 const NPC_VALUE = 3;
-// Escalation options (p. 347): an NPC's attacks marked Escalation, each added for 1 Threat (c.esc lists the ones added)
+// Escalation options (p. 347): an NPC's attacks marked Escalation, each added for 1 Threat when the NPC is brought into
+// the scene, to one NPC of that type (c.esc lists the ones added). The chip stays offered after that: the GM's call
 const escOpts = c => list(c && c.attacks).filter(a => +a.escalation > 0).map(a => a.name);
 const escAdded = (c, name) => !escOpts(c).includes(name) || list(c && c.esc).includes(name);
 

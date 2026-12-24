@@ -8,7 +8,7 @@ function qualityNotes(qs) {
 const shipWeapons = c => list(c && c.weapons).filter(w => /energy|torpedo/i.test(wType(w)));
 const charById = id => state.chars.find(x => x.id === id);
 
-// ---- the Fire dialog: weapon, target, options, then the roller here or the shooter's phone (Core p. 306)
+// ---- the Fire dialog: weapon, target, options, then the roller here or the shooter's phone (Core pp. 306 and 307)
 function fireDlg(c) {
   panelPart("ship");
   dlg.fire = {shipId: c.id};
@@ -552,7 +552,7 @@ onDlg("f", async b => {
   if (b.dataset.f === "now") $("#rGo").click();
 });
 
-// ---- costs the roller adds: torpedoes (p. 228), an NPC ship using one system twice in a round (p. 297); each NPC ship roll is one of its turns
+// ---- costs the roller adds: torpedoes (p. 229), an NPC ship using one system twice in a round (p. 296); each NPC ship roll is one of its turns
 function npcSysUse() {
   const c = rollWho(),
     sh = $("#rShip") ? charById($("#rShip").value) : null,
@@ -593,7 +593,7 @@ function shipTurnUsed(c) {
   renderInit();
 }
 
-// ---- after the roll: Momentum spends and the hit (Core pp. 226, 228, 307 and 309). dlg.shot is the hit being worked on, from this screen's roller or a player's phone.
+// ---- after the roll: Momentum spends and the hit (Core pp. 226 to 228, 307 and 309). dlg.shot is the hit being worked on, from this screen's roller or a player's phone.
 function shipSpendCalc() {
   const f = dlg.shot.f,
     mom = dlg.shot.mom || 0,
@@ -935,7 +935,7 @@ function playerOpp(a, c) {
   }
 }
 
-// ---- end of a round: Persistent damage lands; NPC ships may use each system again (Core pp. 226 and 297)
+// ---- end of a round: Persistent damage lands; NPC ships may use each system again (Core pp. 227 and 296)
 function shipRoundEnd(sid) {
   const out = [];
   state.chars

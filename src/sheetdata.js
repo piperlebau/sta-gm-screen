@@ -161,7 +161,7 @@ const SHEETS = [
       {t: "Resister wins: the request is refused, and nothing else happens.", note: "", try: "If the test character won, the phaser stays put."},
       {
         t: "Asker wins: the resister gives in, or keeps refusing by taking Stress.",
-        note: "Stress equal to the asker's successes, +1 for each 2 Momentum the asker spends, +1 for each lie that worked and each piece of evidence accepted. NPCs have no Stress: a Notable or Major NPC may spend Threat instead to avoid a consequence (pp. 278 and 280).",
+        note: "Stress equal to the asker's successes, +1 for each 2 Momentum the asker spends, +1 for each lie that worked and each piece of evidence accepted. NPCs have no Stress: a Notable NPC may spend Threat instead to avoid a consequence once a scene, a Major NPC as often as it has Threat (pp. 278 and 280).",
         act: "stress",
         try: "If the Klingon won, mark the test character's Stress, or hand over the phaser."
       }
@@ -211,7 +211,7 @@ const SHEETS = [
       {t: "Each player character starts the mission with 1 Determination, up to 3.", note: "Anything over 3 is lost at once (p. 261)."},
       {
         t: "To spend 1, one of their values or a mission Directive has to fit what they're doing.",
-        note: "A challenged value can't be used until it's rewritten at the end of the mission (p. 262).",
+        note: "A challenged value is crossed out and can't be used until it's rewritten; they may rewrite it at the end of the mission (pp. 263 and 166).",
         act: "values",
         try: "Open the test character's values and spend Determination with Here to learn."
       },
@@ -224,7 +224,7 @@ const SHEETS = [
       {t: "When a value would make things harder, you can offer 1 Determination: they challenge it or comply with it.", note: "A player can suggest it too (p. 263)."},
       {
         t: "Challenge: they go against the value and cross it out. Once the task is done, they gain 1 Determination.",
-        note: "At the end of the mission they rewrite the value to show how they've changed (pp. 263 and 166).",
+        note: "At the end of the mission they rewrite the value to show how they've changed (pp. 263 and 166). Once a mission, a Ship's Counselor's counselling scene lets them rewrite it straight after, with 1 more Determination (p. 138).",
         act: "values"
       },
       {t: "Comply: they give in to the value and take a complication. Then they gain 1 Determination.", note: "The complication may make what they're trying harder, or rule it out (p. 263).", act: "values"},

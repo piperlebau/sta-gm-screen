@@ -6,6 +6,13 @@ const NF_DIMS = [
   ["who", "Who"],
   ["source", "Source"],
   ["group", "Group"],
+  ["quadrant", "Quadrant"],
+  ["era", "Era"],
+  ["book", "Book"],
+  ["weapons", "Weapons"],
+  ["values", "Values"],
+  ["ability", "Abilities"],
+  ["scale", "Ship size"],
   ["species", "Species"],
   ["role", "Job"],
   ["tag", "Your tags"]
@@ -89,6 +96,67 @@ const NF_GROUP = {
   "Borg Collective": "The Borg Collective",
   Civilian: "Civilians"
 };
+// the quadrant an NPC comes from (her ask, 12-24): by its group, else its species. Facts from Memory Alpha, only where
+// they are clear; a species not listed gets no quadrant chip (Earth's sector sits on the Alpha and Beta line: Alpha here)
+const NF_QUAD_GROUP = {
+  Starfleet: "Alpha", "Federation (Starfleet)": "Alpha", "Cardassian Union": "Alpha", "Ferengi Alliance": "Alpha", Bajor: "Alpha",
+  "The Maquis": "Alpha", "Klingon Empire": "Beta", "Romulan Star Empire": "Beta", Dominion: "Gamma", "The Borg Collective": "Delta"
+};
+const NF_QUAD_SPECIES = {
+  Alpha: ["Human", "Vulcan", "Andorian", "Aenar", "Tellarite", "Betazoid", "Bajoran", "Cardassian", "Ferengi", "Trill", "Benzite", "Bolian", "Breen", "Denobulan", "Risian", "Tholian", "Human Augment"],
+  Beta: ["Klingon", "Klingon QuchHa'", "Romulan", "Reman"],
+  Gamma: ["Changeling", "Jem'Hadar", "Vorta", "Dosi", "Karemma", "Skrreea", "Wadi", "Paradan"],
+  Delta: ["Ocampa", "Talaxian", "Liberated Borg", "Borg", "Kazon", "Hirogen", "Krenim", "Malon", "Trabe", "Vidiian"]
+};
+// the era an NPC or ship belongs to (her ask, 12-24). Only ones clearly tied to an era get one; the rest are timeless and
+// show under every era (her call). The NPC maker's NPCs are TNG era. Book ships: by their class's service era
+const NF_ERAS = ["22nd century", "23rd century", "24th century", "25th century", "32nd century"];
+const NF_ERA_CODE = {ENT: "22nd century", TOS: "23rd century", TNG: "24th century", PIC: "25th century", DIS32: "32nd century"};
+const NF_SHIP_ERA = {
+  "ship-constitution-class": ["23rd century"],
+  "ship-d7-battlecruiser": ["23rd century"],
+  "ship-tliss-class-bird-of-prey": ["23rd century"],
+  "ship-brel-class-bird-of-prey": ["23rd century", "24th century"],
+  "ship-galaxy-class": ["24th century"],
+  "ship-dderidex-class-warbird": ["24th century"],
+  "ship-galor-class-cruiser": ["24th century"],
+  "ship-dkora-class-marauder": ["24th century"],
+  "ship-jemhadar-attack-ship": ["24th century"],
+  "ship-jemhadar-battlecruiser": ["24th century"],
+  "ship-runabout": ["24th century"]
+};
+const nfEraOf = (e, n, grp) =>
+  e.ship ? NF_SHIP_ERA[e.id] || [] : n.era ? [NF_ERA_CODE[String(n.era).toUpperCase()]].filter(Boolean) : grp === "Dominion" ? ["24th century"] : [];
+// more filters (her ask, 12-24): the book, what it fights with, whether it has values (social scenes), notable
+// abilities, and a ship's size
+const nfBookOf = (e, n) => (e.lib ? [] : [n.book === "qs" || e.source ? "Quickstart Guide" : "Core Rulebook"]);
+function nfWeaponsOf(n) {
+  const a = list(n.attacks);
+  if (!a.length) return [];
+  const ranged = a.some(w => /ranged/i.test(w.type || "")),
+    out = [ranged ? "Ranged" : "Melee only"];
+  if (a.some(w => /deadly/i.test(w.injury || ""))) out.push("Can deal Deadly");
+  return out;
+}
+const NF_ABILITIES = [
+  ["Telepathy or empathy", /telepath|empath|mind.?meld/i],
+  ["Cloaking", /cloak/i],
+  ["Shapeshifting", /shape.?shift|morphogenic|changeling/i],
+  ["Stealth", /stealth|camoufl|hidden \d|ambush/i],
+  ["Tough or armoured", /natural protection|armou?r|durab|resilient|sturdy|massive/i],
+  ["Regenerates", /regenerat|fast recovery/i],
+  ["Venom or toxin", /venom|toxi|poison/i]
+];
+const nfAbilitiesOf = n => {
+  const t = list(n.special)
+    .map(s => (s.name || s) + " " + (s.text || ""))
+    .concat(list(n.attacks).map(a => a.name + " " + (a.qualities || "")))
+    .join(" ");
+  return NF_ABILITIES.filter(([, re]) => re.test(t)).map(([l]) => l);
+};
+const nfScaleOf = sc => (!sc ? [] : sc <= 3 ? ["Small (Scale 1 to 3)"] : sc <= 5 ? ["Medium (Scale 4 and 5)"] : ["Large (Scale 6 and up)"]);
+const nfQuadOf = (group, species) =>
+  NF_QUAD_GROUP[group] || (Object.entries(NF_QUAD_SPECIES).find(([, l]) => species.some(s => l.includes(s))) || [""])[0];
 function userTagsOf(e) {
   return e.lib ? list(e.npc.tags) : list(tagLoad()[e.id]);
 }
@@ -97,16 +165,24 @@ function npcTags(e) {
     sp = speciesNames(),
     text = [e.title, list(n.traits).join(" "), e.summary, e.group].join(" ");
   if (e.ship)
-    return {type: ["Starship"], who: [], source: [e.lib ? "My NPCs" : "Book"], group: [e.group], species: [], role: [], tag: userTagsOf(e)};
+    return {type: ["Starship"], who: [], source: [e.lib ? "My NPCs" : "Book"], group: [e.group], quadrant: [nfQuadOf((e.ship || {}).group, [])].filter(Boolean), era: nfEraOf(e, n, ""), book: nfBookOf(e, e.ship), weapons: [], values: [], ability: nfAbilitiesOf(e.ship), scale: nfScaleOf(e.ship.scale), species: [], role: [], tag: userTagsOf(e)};
   const isCreature = n.creature || n.category === "creature" || e.group === "Creatures";
   const species = list(n.traits)
     .map(t => sp.get(String(t).toLowerCase()))
     .filter(Boolean);
+  const grp = (g => NF_GROUP[g] || g)(e.lib ? (n.group && n.group !== "My NPCs" ? n.group : "Ungrouped") : e.group);
   return {
     who: isCreature ? [] : [n.named ? "Named character" : "Generic"],
     type: [isCreature ? "Creature" : {minor: "Minor", notable: "Notable", major: "Major"}[n.category] || "Other"],
-    source: [e.lib ? "My NPCs" : e.homemade ? "Homemade" : "Book"],
-    group: [(g => NF_GROUP[g] || g)(e.lib ? (n.group && n.group !== "My NPCs" ? n.group : "Ungrouped") : e.group)],
+    source: [e.lib ? "My NPCs" : "Book"],
+    group: [grp],
+    quadrant: isCreature ? [] : [nfQuadOf(grp, species)].filter(Boolean),
+    era: nfEraOf(e, n, grp),
+    book: nfBookOf(e, n),
+    weapons: nfWeaponsOf(n),
+    values: isCreature ? [] : [list(n.values).length ? "Has values" : "No values"],
+    ability: nfAbilitiesOf(n),
+    scale: [],
     species: isCreature ? [] : [...new Set(species)].slice(0, 1),
     role: isCreature ? [] : NF_ROLES.filter(r => r[1].test(text)).map(r => r[0]),
     tag: userTagsOf(e)
@@ -114,8 +190,10 @@ function npcTags(e) {
 }
 function npcPass(e) {
   const t = npcTags(e);
-  if (npcF.bookOnly && t.source[0] === "Homemade") return false;
-  return NF_DIMS.every(([k]) => !list(npcF[k]).length || npcF[k].some(v => t[k].includes(v)));
+  // Book only: just the books' NPCs, hiding your saved and generated ones (My NPCs); the homemade list went 12-24
+  if (npcF.bookOnly && t.source[0] !== "Book") return false;
+  // a timeless NPC (no era) shows under every era
+  return NF_DIMS.every(([k]) => !list(npcF[k]).length || (k === "era" && !t.era.length) || npcF[k].some(v => t[k].includes(v)));
 }
 function npcApplyTags() {
   const ut = tagLoad();
@@ -125,7 +203,8 @@ function npcApplyTags() {
     e.keywords = e._kw.concat(e.lib ? list(e.npc.tags) : list(ut[e.id]));
   });
 }
-const NF_TYPES = ["Minor", "Notable", "Major", "Creature", "Starship", "Other"];
+const NF_TYPES = ["Minor", "Notable", "Major", "Creature", "Starship", "Other"],
+  NF_QUADS = ["Alpha", "Beta", "Gamma", "Delta"];
 function npcBarHtml() {
   const all = DATA.filter(e => e.section === "npcs" && !e.hide),
     seen = {};
@@ -133,7 +212,9 @@ function npcBarHtml() {
   all.forEach(e => {
     const t = npcTags(e);
     NF_DIMS.forEach(([k]) => t[k].forEach(v => seen[k].set(v, (seen[k].get(v) || 0) + 1)));
+    if (!t.era.length) NF_ERAS.forEach(v => seen.era.set(v, (seen.era.get(v) || 0) + 1)); // timeless: counted in every era
   });
+  NF_ERAS.forEach(v => seen.era.has(v) || seen.era.set(v, 0));
   const shown = all.filter(npcPass).length,
     chips = NF_DIMS.reduce((s, [k]) => s + list(npcF[k]).length, 0),
     on = chips + (npcF.bookOnly ? 1 : 0);
@@ -141,7 +222,7 @@ function npcBarHtml() {
     .map(
       ([k, label]) =>
         html`<div class="frow"><span class="flab">${raw(label)}</span>${[...seen[k].keys()]
-          .sort((a, b) => (k === "type" ? NF_TYPES.indexOf(a) - NF_TYPES.indexOf(b) : a.localeCompare(b)))
+          .sort((a, b) => (k === "type" ? NF_TYPES.indexOf(a) - NF_TYPES.indexOf(b) : k === "quadrant" ? NF_QUADS.indexOf(a) - NF_QUADS.indexOf(b) : k === "era" ? NF_ERAS.indexOf(a) - NF_ERAS.indexOf(b) : k === "scale" ? a.localeCompare(b) * -1 : a.localeCompare(b)))
           .map(v => {
             const p = list(npcF[k]).includes(v);
             return html`<button class="chip${p ? " on" : ""}" aria-pressed="${raw(p)}" data-nf="${k}" data-v="${v}">${v} <span class="sub">${raw(seen[k].get(v))}</span></button>`;
@@ -150,7 +231,7 @@ function npcBarHtml() {
     .join("");
   return html`<section class="panel xwide npcBar"><h2 class="strip c2">Find or make NPCs</h2><div class="pbody"><div class="cardBtns">
     <button class="btn pri" data-gen="1">Make an NPC</button><button class="btn" data-gen="ai">Describe an NPC</button>
-    <button class="chip${npcF.bookOnly ? " on" : ""}" aria-pressed="${String(!!npcF.bookOnly)}" data-nfbook="1" title="Hide homemade NPCs. Your own saved NPCs still show.">Book only <span class="sub">(and My NPCs)</span>
+    <button class="chip${npcF.bookOnly ? " on" : ""}" aria-pressed="${String(!!npcF.bookOnly)}" data-nfbook="1" title="Show only NPCs from the books. Hides your saved and generated NPCs (My NPCs).">Book only
     </button><span class="sub" aria-live="polite">Showing ${raw(shown)} of ${all.length}</span>
     ${on ? html`<button class="lnk" data-nfclear="1">Clear filters</button>` : ""}</div><details${chips ? " open" : ""}>
     <summary>Filters${chips ? raw(" (" + chips + " on)") : ""}</summary>

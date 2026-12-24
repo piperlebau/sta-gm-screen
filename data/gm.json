@@ -546,7 +546,7 @@
    ]
   },
   "details": [
-   "Timed challenges: allow about 2 to 3 intervals per key task. Each attempt takes 2 intervals; Momentum shortens it and complications lengthen it. Preparation takes time too.",
+   "Timed challenges: allow about 2 to 3 intervals per key task. Each attempt takes 2 intervals; 2 Momentum on a success, or 2 Threat added on a failure, cuts one (p. 269), and the GM may add one per complication. Preparation takes time too.",
    "Key tasks can themselves be extended tasks."
   ],
   "keywords": [
@@ -599,7 +599,8 @@
   },
   "details": [
    "NPCs have no Stress and no Determination.",
-   "When an NPC's value works against them, add 3 to their Personal Threat. When it helps, they may spend 3 Threat for a Determination effect."
+   "When an NPC's value works against them, add 3 to their Personal Threat. When it helps, they may spend 3 Threat for a Determination effect.",
+   "Notable and Major NPCs may also spend Threat to avoid a consequence, as with an Injury; a Notable NPC once a scene for both together (p. 278)."
   ],
   "keywords": [
    "minor npc",

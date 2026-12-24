@@ -3,6 +3,26 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-24 Full-check fixes; homemade NPCs removed; new NPC filters (Claude Opus 5.5)
+- Her calls: the 101 ready-made homemade NPCs (data/npcs_homemade*.json) and their build scripts are gone. The NPC
+  maker stays. Book only now hides My NPCs (saved or generated). New NPC filters: Quadrant (by group, else species,
+  where Memory Alpha is clear), Era (timeless NPCs show in every era, her call), Book, Weapons, Values, Abilities,
+  Ship size.
+- Wrong (22, all fixed): stressRule reads Resolute, Paranoia, Calm Under Pressure, Cold-Blooded Supremacy; social
+  bought dice cost 1, 3, 6 and an ally is on the crew's side; NPCs may spend the pool first (card switch, p. 346);
+  Patience Before Aggression pays as the turn begins; Sense Spectrum and Coordination as the book says; Cardassian NPCs
+  use the NPC Healthy Suspicions; Dominion War, extra minor action, Direct, No Hesitation, Born Near a Warp Core,
+  Circumspect, Morphogenic Matrix, Cardassian notes; the environment turn's timing is stated.
+- Pages (33, all fixed): code citations and the Galor talent pages.
+- Incomplete and unclear (clear ones fixed): move out of Reach after winning a melee defence; Prone in full; Create a
+  Trait once per task; small craft reroute on the phone path; Killer's Instinct on counterattacks and NPC rolls; Gut
+  Feeling on ship reinforcements; Manipulative +1 to refuse; Secondary Reactors payable with Threat; a creature's
+  Threat Gesture win banks Threat; a separately obtained hypospray stays; Devastating repair note; data wording for
+  timed challenges, NPC consequences, Skel, Counter-Ploy, reinforcement timing, time pressure, ship stations, comms,
+  ram and warp, NPC ship Reserve Power for Warp (TM p. 19), cargo transporters, Toolkit alert, mines, gear, multi-key,
+  32nd-century suits, Listener, Exocomp, Amiable, Romulan, Jury-Rig, Expedition Expert, Chief of Staff, glossary.
+- Left for her as features: see HANDOFF section 9 item 9.
+
 ## 2026-12-24 Her calls on 20 open book issues, and pattern enhancers (Claude Opus 5.5)
 - Rulings R98 to R117 (book-issues B04, B09, B10, B12, B13, B15 to B20, B27 to B30, B33 to B37) and R87 made active.
 - Code: emergency saucer separation leaves earlier breaches on the saucer (R102, stations.js); one-value supporting

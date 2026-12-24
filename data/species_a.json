@@ -159,12 +159,12 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Amiable",
-   "text": "When you succeed at a Presence-based task, the Momentum cost to remove an ally's Stress is only 1. When you and an ally rest together for a meaningful part of the rest, you each recover 1 additional Stress."
+   "text": "When you succeed at a Presence-based task, the Momentum cost to remove an ally's Stress is only 1. When you and an ally rest together for a meaningful part of the rest (all of a breather, half a break, or an hour of a longer rest), you each recover 1 additional Stress."
   },
   "talents": [
    {
     "name": "Born Near a Warp Core",
-    "text": "When you suffer a complication from a task, roll a d20. A result at or below your Presence rating cancels the complication. You may do this once per scene.",
+    "text": "When you suffer a complication from a task, roll a d20. A result at or below your Presence rating cancels the complication. You can ignore one complication per scene this way.",
     "page": 21,
     "requirement": "Bolian, or gamemaster's permission",
     "book": "species"
@@ -364,7 +364,7 @@
   "attributes": "+1 Control, +1 Fitness, +1 Presence",
   "ability": {
    "name": "Morphogenic Matrix",
-   "text": "Once per turn, suffer 1 Stress as a minor action to take another form with a trait. No specific individuals. Liquefy for hours after 16 solid. Detecting you in disguise is Difficulty 5. Protection 2; immune to telepathy, heat, cold, vacuum."
+   "text": "Once per turn, suffer 1 Stress as a minor action to take another form with a trait. No specific individuals. Liquefy for hours after 16 solid. Detecting you in disguise is Difficulty 5. Protection 2; telepaths and empaths can't detect your thoughts or emotions; immune to heat, cold, vacuum."
   },
   "talents": [
    {
@@ -517,7 +517,7 @@
   "talents": [
    {
     "name": "Listener",
-    "text": "Once per scene, after talking with someone, spend 1 Momentum (Immediate) to ask one Obtain Information question about their emotions, mental state or dilemma. Those who talk problems through with you on a breather or break recover 1 more Stress.",
+    "text": "Once per scene, after observing or talking with someone, spend 1 Momentum (Immediate) to ask one Obtain Information question about their emotions, mental state or dilemma. Those who talk problems through with you on a breather or break recover 1 more Stress.",
     "page": 45,
     "requirement": "El-Aurian, or gamemaster's permission",
     "book": "species"
@@ -541,7 +541,7 @@
   "attributes": "+1 Control, +1 Daring, +1 Reason",
   "ability": {
    "name": "Technological Life",
-   "text": "You have +1 Protection against Stun attacks and recover from injuries with Engineering, not Medicine. Your micro-replicator makes small one-handed tools and items with opportunity cost 1, for 1 Stress each. You cannot use tools made for other creatures."
+   "text": "You have +1 Protection against Stun attacks and recover from injuries with Engineering, not Medicine. Your micro-replicator makes small one-handed tools and items for your own use, with opportunity cost 1, for 1 Stress each. You cannot use tools made for other creatures."
   },
   "talents": [
    {

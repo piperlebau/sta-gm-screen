@@ -553,6 +553,9 @@ check(
     12
   );
   eq("stress: text about something else is ignored", R.stressRule("Recover 2 Stress when you rest."), null);
+  eq("stress: Resolute, Paranoia, Calm Under Pressure, Cold-Blooded Supremacy (full check 12-24)",
+    [R.stressRule("Add your Command rating to your maximum Stress."), R.stressRule("Add your Security rating to your maximum Stress."), R.stressRule("Your maximum Stress uses Control in place of Fitness."), R.stressRule("Your maximum Stress goes up by 3.")].map(r => [r.attr, r.plus, r.dept].join("/")),
+    ["/0/command", "/0/security", "control/0/", "/3/"]);
   const tir = {kind: "pc", stress: 9, stressMax: 9, shut: "daring"};
   check(
     "fatigued at maximum Stress, not below",

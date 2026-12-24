@@ -19,22 +19,25 @@ const soTools = (sc, tgt) => list(sc.social).filter(t => t.tgt === tgt);
 function soAdds(sc, tgt) {
   const ts = soTools(sc, tgt),
     fixed = ts.filter(t => t.k === "lie" || t.k === "evidence").length,
-    traits = ts.filter(t => t.k === "intim" || t.k === "offer").reduce((n, t) => n + (+t.eff || 0), 0);
-  return {fixed, traits, diff: fixed + traits, lies: ts.filter(t => t.k === "lie").length, ev: ts.filter(t => t.k === "evidence").length};
+    traits = ts.filter(t => t.k === "intim" || t.k === "offer").reduce((n, t) => n + (+t.eff || 0), 0),
+    // Manipulative (Species p. 113): deception or intimidation by its holder adds 1 to the cost of refusing (not the Difficulty)
+    manip = ts.some(t => (t.k === "lie" || t.k === "intim") && hasTalent(charById(t.by), "Manipulative")) ? 1 : 0;
+  return {fixed: fixed + manip, manip, traits, diff: fixed + traits, lies: ts.filter(t => t.k === "lie").length, ev: ts.filter(t => t.k === "evidence").length};
 }
 const soSig = (sc, tgt) => soTools(sc, tgt).map(t => t.id + ":" + (t.eff || 0)).sort().join(",");
 const soRefusedBefore = (sc, tgt, text) => list(sc.refused).some(r => r.tgt === tgt && r.text === String(text).trim().toLowerCase() && r.sig === soSig(sc, tgt));
-// a quick roll: dice against attribute + department, a focus doubling 1 to the department (p. 256)
+// a quick roll: dice against attribute + department, a focus doubling 1 to the department (p. 257)
 function soDice(c, a, d, focus, n) {
   const t = ((c && c.attributes) || {})[a] || 0,
     dv = ((c && c.departments) || {})[d] || 0,
     dice = Array.from({length: 2 + clamp(n || 0, 0, 3)}, d20);
   return {dice, succ: dice.reduce((s, v) => s + scoreDie(v, t + dv, dv, !!focus), 0), comps: dice.filter(v => v === 20).length, target: t + dv};
 }
-// the number the one asked must reach: the asker's successes and the tools, +1 if they are Fatigued (Core pp. 256, 277)
+// the number the one asked must reach: the asker's successes and the tools, +1 if they are Fatigued (Core pp. 256, 258, 278)
 const soFat = c => (c && isFatigued(c) ? 1 : 0);
 const soDiff = (g, sc) => Math.max(0, g.aSucc + soAdds(sc, g.tgt).diff) + soFat(g.tgt ? charById(g.tgt) : null);
-const soSide = c => (c && isCrew(c) ? "crew" : "gm");
+// an allied NPC is on the crew's side: group Momentum, and it adds Threat as a player would (p. 347)
+const soSide = c => (crewSide(c) ? "crew" : "gm");
 // the Momentum a side gains: the crew's pool (up to 6), or Threat for an NPC side (p. 325)
 function soGain(side, n) {
   if (n <= 0) return "";
@@ -85,7 +88,7 @@ function soRollHtml(who, p, canPhone) {
   )}${eRow("Focus", html`<label class="chk eAuto"><input id="${p}F" type="checkbox"${g[p + "Focus"] ? " checked" : ""}> A focus fits: a 1 up to the department counts double</label>`)}${eRow(
     "Bought dice",
     eNum(p + "B", "Bought dice", g[p + "Buy"] || 0, 0, 3)
-  )}<p class="eWhy">${isCrew(who) ? "Each from Momentum, or adds Threat (p. 288)." : "Each costs 1 Threat."}</p>
+  )}<p class="eWhy">${soSide(who) === "crew" ? "1, then 2, then 3 more: from Momentum, or each point adds Threat (pp. 255, 264)." : "1, then 2, then 3 more Threat (p. 255)."}</p>
     <div class="trkBtns soGo">${realDice() ? "" : html`<button type="button" class="btn" data-so="roll" data-sop="${p}">Roll here</button>`}${
       canPhone ? html`<button type="button" class="btn" data-so="phone" data-sop="${p}">Ask their phone</button>` : ""
     }<span class="soTyped"><label for="${p}N">Successes</label><input id="${p}N" class="eText" type="number" min="0" max="12" value="0"><button type="button" class="btn" data-so="typed" data-sop="${p}">Use typed</button></span></div>
@@ -126,7 +129,7 @@ function soDraw() {
       ? html`<span class="k">Difficulty to resist</span><span class="n">${String(diff)}</span><span class="txt">${String(g.aSucc)} rolled ${add.diff >= 0 ? "+ " + add.diff : "− " + -add.diff}. Refusing would cost ${String(costBase)}.</span>`
       : html`<span class="k">Difficulty to resist</span><span class="n">${add.diff >= 0 ? "+" + add.diff : String(add.diff)}</span><span class="txt">The asker's successes ${
           add.diff >= 0 ? "+ " + add.diff : "− " + -add.diff
-        }. Refusing would cost successes + ${String(add.fixed)}.</span>`;
+        }. Refusing would cost successes + ${String(add.fixed)}${add.manip ? " (1 of it for Manipulative, Species p. 113)" : ""}.</span>`;
     foot = html`<button type="button" class="btn pri" data-so="resist">${g.pre ? "They resist" : "They resist: the asker rolls"}</button><button type="button" class="btn" data-so="agree">They agree: no roll</button>`;
   } else if (g.step === "ask") {
     if (g.aHow === "phone") {
@@ -381,15 +384,17 @@ onDlg("so", async b => {
   if (k === "apply") return soApply();
   if (k === "askpick") return soAskPick();
 });
-// bought dice: an NPC's cost 1 Threat each; the crew's come from Momentum, then Threat (p. 288)
+// bought dice cost 1, then 2, then 3 more (BUY: 1, 3 or 6 in all; p. 255). An adversary NPC pays Threat (p. 255); the crew,
+// and an allied NPC (p. 347), pay from Momentum and add Threat for the rest (p. 264)
 function soPayDice(who, n) {
-  if (!isCrew(who)) {
-    state.threat = Math.max(0, state.threat - n);
+  const cost = BUY[n] || 0;
+  if (soSide(who) !== "crew") {
+    state.threat = Math.max(0, state.threat - cost);
     return;
   }
-  const m = Math.min(state.momentum, n);
+  const m = Math.min(state.momentum, cost);
   state.momentum -= m;
-  state.threat += n - m;
+  state.threat += cost - m;
 }
 function soApply() {
   const g = dlg.so,

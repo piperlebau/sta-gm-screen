@@ -108,7 +108,7 @@
   "name": "No Hesitation",
   "category": "General",
   "requirement": "Daring 9+",
-  "text": "Whenever an action scene round begins, paying 1 Threat lets you act first, overriding whoever was due to go.",
+  "text": "Whenever an action scene round begins, adding 1 Threat lets you act first, overriding whoever was due to go.",
   "page": 150
  },
  {
@@ -813,7 +813,7 @@
   "name": "Jury-Rig",
   "category": "Engineering",
   "requirement": "Engineering 4+",
-  "text": "Repair attempts become 2 Difficulty easier, though never below 0. The repair lasts one scene; spend 1 Momentum (Repeatable) for one more scene. It can be applied once, and later repairs of that device are 1 Difficulty higher.",
+  "text": "On an Engineering repair task you may cut the Difficulty by 2, never below 0. If you do, the repair is temporary: it lasts one scene; spend 1 Momentum (Repeatable) for one more scene. It can be applied once, and later repairs of that device are 1 Difficulty higher.",
   "page": 159
  },
  {
@@ -1077,7 +1077,7 @@
   "name": "Expedition Expert",
   "category": "Science",
   "requirement": "Science 3+ and Fitness 9+",
-  "text": "Before an away mission, you may spend 2 Momentum (Immediate) to prepare. During it, team members may re-roll a d20 on tasks to navigate terrain or avoid hazards, up to your Science rating in total re-rolls.",
+  "text": "Before an away mission, you may spend 2 Momentum (Immediate) to prepare. During it, team members may re-roll a d20 on tasks to navigate terrain or get past a hazard or obstacle, up to your Science rating in total re-rolls.",
   "page": 163
  },
  {
@@ -1173,7 +1173,7 @@
   "name": "Chief of Staff",
   "category": "Medicine",
   "requirement": "Medicine 3+ and Command 3+",
-  "text": "On someone else's Medicine task, every character assisting can roll their assistance die again.",
+  "text": "When you Assist another character's Medicine task, every character assisting can roll their assistance die again.",
   "page": 164
  },
  {

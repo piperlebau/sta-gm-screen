@@ -54,9 +54,10 @@ function gearDlg(c) {
 }
 function gearChanged(c, words) {
   if (words) addLog(words, c.sceneId);
-  // a medkit holds the hypospray (Core p. 246; Sheet row 39): with no medkit left, the hypospray goes from their weapons
+  // a medkit holds the hypospray (Core p. 246; Sheet row 39): with no medkit left, the hypospray goes from their weapons,
+  // unless they obtained one on its own (p. 243: Opportunity 1)
   gearOverTrait(c);
-  if (!hasMedkit(c.gear)) c.attacks = list(c.attacks).filter(a => a.name !== "Anesthetic hypospray");
+  if (!hasMedkit(c.gear) && !list(c.gear.carried).some(g => g && g.name === "Anesthetic hypospray")) c.attacks = list(c.attacks).filter(a => a.name !== "Anesthetic hypospray");
   save();
   renderRoster();
   gearDlg(c);

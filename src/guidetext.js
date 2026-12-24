@@ -65,6 +65,6 @@ function guideRollSteps(g) {
           "."
         : ""
     ],
-    a ? "Core pp. 254 to 256 and 290." : g.ship ? "Core pp. 254 to 256, 226 to 229 and 306 to 307." : "Core pp. 254 to 256."
+    a ? "Core pp. 254 to 259, 242, 290 and 293." : g.ship ? "Core pp. 254 to 259, 226 to 229 and 306 to 307." : "Core pp. 254 to 259."
   );
 }

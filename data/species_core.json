@@ -67,7 +67,7 @@
    "text": "When dealing with an NPC, you may add 1 Threat to ask whether that NPC is lying about something. The gamemaster must answer Yes or No truthfully, without saying what the lie is."
   },
   "talents": [],
-  "notes": "Reptilian; prefers warm humid conditions and dislikes bright light."
+  "notes": "Pseudo-reptilian; prefers warm humid conditions and dislikes bright light."
  },
  {
   "id": "denobulan",
@@ -151,7 +151,7 @@
    "text": "When an action scene starts and the gamemaster wants an adversary to act first, that costs them 1 more Threat than usual."
   },
   "talents": [],
-  "notes": "Medicine for Vulcans works poorly on them; sensors can distinguish Vulcan from Romulan."
+  "notes": "Medicine for Vulcans works poorly on them; sensors can tell Vulcan from Romulan only with difficulty."
  },
  {
   "id": "tellarite",

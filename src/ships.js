@@ -244,7 +244,7 @@ function openShipEntry(e) {
       <option value="crew">Player ship</option></select><button class="btn pri" data-s="addship" data-ship="${e.id}">Add to roster</button>
       </div>
       <label class="chk" id="shipReinfL">
-      <input id="shipReinf" type="checkbox"${midScene ? " checked" : ""}> Arriving during the scene: spend ${e.ship.scale || 1} Threat (reinforcements, Core p. 326)</label>
+      <input id="shipReinf" type="checkbox"${midScene ? " checked" : ""}> Arriving during the scene: spend ${(e.ship.scale || 1) + (state.chars.some(x => x.sceneId === cur().id && isCrew(x) && hasTalent(x, "Gut Feeling")) ? 2 : 0)} Threat (reinforcements, Core p. 326; Gut Feeling adds 2, p. 149)</label>
       <p class="sub" id="addMsg" aria-live="polite"></p>`,
     "Core Rulebook, page " + e.page
   );

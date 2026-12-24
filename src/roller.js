@@ -355,7 +355,7 @@ function rollSetup() {
     tm = talentMods(rows, roll.tal, base),
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
     // one assistant is free; each one after it costs 1 Momentum or adds 1 Threat (Core p. 255). A ship's assist doesn't
-    // count: a ship action is helped by the ship and up to one character (p. 178)
+    // count: a ship action is helped by the ship and up to one character, unless the GM allows more (p. 178)
     xa = extraAssists(!!($("#rShip") && $("#rShip").value), num("rAT", 0), num("rAT2", 0)),
     cost = db.cost + tm.cost + xa + xm.cost,
     // Direct comes out of Momentum and never becomes Threat (p. 289); the rest, a second major action included (p. 288),
@@ -687,7 +687,7 @@ function rollInput(ev) {
 // Momentum spends offered after a task (Core p. 260): [key, name, cost each, what it does]
 const SPENDS = [
   ["info", "Obtain Information", 1, "1 each: a question for the GM"],
-  ["trait", "Create a trait", 2, "2 each: a new advantage in the scene"],
+  ["trait", "Create a trait", 2, "2: a new advantage in the scene; once per task, not Repeatable (p. 261)", 1],
   ["other", "Something else", 1, "1 each: any other spend"]
 ];
 const spendOf = sp => SPENDS.reduce((a, [k, , each]) => a + (sp[k] || 0) * each, 0);
@@ -866,8 +866,8 @@ function rollShow() {
       h += html`<div class="rSec rMom"><div class="rMomHead"><span class="k-group-label">${mom} Momentum from this roll</span><span class="k-pips">${raw(
         '<span class="k-pip rSpent"></span>'.repeat(spent) + '<span class="k-pip" data-full></span>'.repeat(left)
       )}</span><span class="sub">${(spent ? spent + " spent. " : "") + m.text}</span><button type="button" class="lnk" data-r="spends">What can it buy?</button></div><div class="rSpends">${SPENDS.map(
-        ([k, n, each, d]) =>
-          html`<div class="rSpend${sp[k] ? " on" : ""}"><span><b>${n}</b><small>${d}</small></span><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="-1" aria-label="One less ${n}"${sp[k] ? "" : " disabled"}>−</button><output aria-label="${n}">${sp[k]}</output><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="1" aria-label="One more ${n}"${left >= each ? "" : " disabled"}>+</button></div>`
+        ([k, n, each, d, mx]) =>
+          html`<div class="rSpend${sp[k] ? " on" : ""}"><span><b>${n}</b><small>${d}</small></span><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="-1" aria-label="One less ${n}"${sp[k] ? "" : " disabled"}>−</button><output aria-label="${n}">${sp[k]}</output><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="1" aria-label="One more ${n}"${left >= each && !(mx && sp[k] >= mx) ? "" : " disabled"}>+</button></div>`
       )}</div>${sp.trait ? html`<input id="rSpT" type="text" maxlength="60" placeholder="The new trait, such as Sensor lock" aria-label="The trait Momentum creates" value="${roll.spTrait || ""}">` : ""}</div>`;
     }
   }
@@ -984,7 +984,7 @@ onDlg("r", b => {
       state.threat = Math.max(0, state.threat + s.addT - s.spendT + sx.add - sx.spend);
       if (roll.attack) roll.attack.talSev = (s.tm && s.tm.sev) || 0; // To Battle!
       // Killer's Instinct: a Deadly attack adds no Threat
-      if (roll.attack && roll.attack.deadly) state.threat = s.side === "gm" ? Math.max(0, state.threat - 1) : state.threat + (s.tm && s.tm.deadlyFree ? 0 : 1);
+      if (roll.attack && roll.attack.deadly && !(s.tm && s.tm.deadlyFree)) state.threat = s.side === "gm" ? Math.max(0, state.threat - 1) : state.threat + 1;
       const c = rollWho();
       if (s.po && c && npcValueOn(c)) {
         c.pthreat = Math.max(0, (c.pthreat || 0) - s.nvPay.personal);

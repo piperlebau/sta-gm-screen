@@ -289,7 +289,7 @@ const VIEWS = {
     return html`<h2>Make a character</h2><div class="ways">
       <button type="button" class="opt way" data-go="aao"><b>All at once</b><span class="tag">Good for a first session</span>
       <span class="sub">About five minutes on one screen: role, attributes, species, two departments and a value. The rest gets decided as you play. Core p. 142.</span></button>
-      <button type="button" class="opt way" data-go="species"><b>Lifepath</b><span class="tag">About 20 minutes: best before the session</span><span class="sub">Seven steps that tell your backstory: species, where you grew up, career and the events that shaped you. You pick or roll a d20 for each. Core p. 97.</span></button></div>
+      <button type="button" class="opt way" data-go="species"><b>Lifepath</b><span class="tag">About 20 minutes: best before the session</span><span class="sub">Seven steps that tell your backstory: species, where you grew up, career and the events that shaped you. Pick or roll a d20 for most; Experience (Veteran if random) and Finishing Touches are chosen. Core p. 97.</span></button></div>
       <p class="sub">Everything here follows the Core Rulebook, chapter 4. Descriptions are summaries; add your PDF under <b>My rulebooks</b> to open the real pages. Your progress is saved on this device as you go.
       </p>${has ? html`<div class="ok">You have a Lifepath character in progress. Tap Lifepath to carry on, or start again.</div><div class="row"><button class="btn" data-act="reset">Start a new character</button></div>` : ""}
       <h3>Your GM's campaign</h3>

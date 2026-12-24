@@ -111,7 +111,7 @@ function npcChips(c) {
   }${ex.map((n, i) =>
     escAdded(c, n)
       ? html`<span class="chip">${n}: added (Escalation)</span>`
-      : html`<button class="chip" data-c="esc${String(i)}" aria-label="Add ${n} for 1 Threat (Escalation, Core p. 347)">${n}: add for 1 Threat</button>`
+      : html`<button class="chip" data-c="esc${String(i)}" aria-label="Add ${n} for 1 Threat as it enters the scene (Escalation, Core p. 347)" title="The book adds it when the NPC is brought into the scene">${n}: add for 1 Threat</button>`
   )}`;
 }
 function npcBtns(c) {
@@ -136,7 +136,7 @@ function cardHtml(c) {
       .join(". ");
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
-    ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt") : ""}
+    ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>` : ""}
     <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
@@ -312,7 +312,11 @@ $("#roster").addEventListener("click", ev => {
     if (a === "nval") return npcValueDlg(c);
     if (a === "fastrec") return fastRecDlg(c);
     if (a === "gesture") return gestureDlg(c);
-    if (a === "ally") {
+    if (a === "poolfirst") {
+      // p. 346: pool, Personal Threat or both in any combination; this keeps Personal Threat for later (Avoid Injury, say)
+      c.poolFirst = !c.poolFirst;
+      addLog(c.name + " now spends " + (c.poolFirst ? "the pool first, keeping Personal Threat." : "Personal Threat first.") + " (Core p. 346)", c.sceneId);
+    } else if (a === "ally") {
       c.ally = !c.ally;
       addLog(c.name + (c.ally ? " is an ally in this scene: it uses group Momentum and adds Threat as a player would (Core p. 347)." : " is an adversary again."), c.sceneId);
     } else if (/^esc\d+$/.test(a)) {
@@ -434,7 +438,7 @@ const protOf = (c, stun) => {
 };
 const hitStun = () => !$("#hType") || $("#hType").value !== "Deadly";
 // prone in cover: +1 Protection (Core p. 288), ticked by the attack or by the GM
-// Get Down! (Core p. 162): the holder and allies within Close range, in cover, +1 Protection (ticked by the GM: no zones)
+// Get Down! (Core p. 161): the holder and allies within Close range, in cover, +1 Protection (ticked by the GM: no zones)
 const coverProt = () => ($("#hCover") && $("#hCover").checked ? 1 : 0) + ($("#hGetDown") && $("#hGetDown").checked ? 1 : 0);
 const getDownWho = c => (isCrew(c) ? state.chars.filter(x => x.sceneId === c.sceneId && isCrew(x) && hasTalent(x, "Get Down!")).map(x => x.name) : []);
 const hitSev = c => Math.max(1, num("hSev", 3) - (pierced() ? 0 : protOf(c, hitStun()) + coverProt()));
@@ -742,7 +746,9 @@ onDrawer("s", b => {
     const have = state.chars.filter(c => c.src === e.ship.id).length,
       side = $("#shipSide").value,
       nm = ($("#shipName").value || "").trim().slice(0, 60),
-      sc = e.ship.scale || 1;
+      // reinforcements cost the Scale (p. 326), 2 more with a Gut Feeling holder in the scene (p. 149)
+      gut = state.chars.some(x => x.sceneId === cur().id && isCrew(x) && hasTalent(x, "Gut Feeling")),
+      sc = (e.ship.scale || 1) + (gut ? 2 : 0);
     const reinf = side === "gm" && $("#shipReinf") && $("#shipReinf").checked;
     if (reinf && state.threat < sc) {
       $("#addMsg").textContent = "Not enough Threat: bringing in " + e.title + " costs " + sc + ", and you have " + state.threat + ".";
@@ -752,7 +758,7 @@ onDrawer("s", b => {
     state.chars.push(ship);
     if (reinf) {
       state.threat -= sc;
-      addLog(ship.name + " arrives as reinforcements: " + sc + " Threat spent.", cur().id);
+      addLog(ship.name + " arrives as reinforcements: " + sc + " Threat spent" + (gut ? " (2 more for Gut Feeling)" : "") + ".", cur().id);
     }
     save();
     pools();

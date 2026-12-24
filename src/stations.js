@@ -200,7 +200,7 @@ function stationsDlg(c) {
                 }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
               : a.sys
                 ? html`<label class="sr" for="stSys">System</label><select id="stSys">${(isSmallCraft(c) ? Object.values(SC_POWER) : SYS).map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>${isSmallCraft(c) ? html`<p class="hint">A small craft reroutes power only to enable Warp (Engines) or Regenerate Shields (Structure), with no other benefit (p. 232).</p>` : ""}<button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${moreBtn(crew)}${
-                    hasTalent(c, "Secondary Reactors") && !c.secUsed && state.momentum >= 2 ? html`<label class="chk"><input id="stSec" type="checkbox"> Secondary Reactors: 2 Momentum to keep Reserve Power</label>` : ""
+                    hasTalent(c, "Secondary Reactors") && !c.secUsed ? html`<label class="chk"><input id="stSec" type="checkbox"> Secondary Reactors: 2 Momentum to keep Reserve Power (Immediate: Threat for what the pool lacks)</label>` : ""
                   }`
                 : a.alert
                   ? html`<label class="sr" for="stAlert">Alert status</label><select id="stAlert">${ALERTS.map(([k, n]) => html`<option value="${k}"${k === (c.alert || "none") ? " selected" : ""}>${n}</option>`)}</select><button type="button" class="btn" data-sta="alert">Declare</button>`
@@ -302,7 +302,7 @@ onDlg("sta", b => {
       if (c.side !== "gm" && !c.reserve) return;
       const sys = $("#stSys").value,
         more = !!($("#stMore") && $("#stMore").checked && state.momentum >= 2) && $("#stSys2").value !== sys ? $("#stSys2").value : "", // More Power! (p. 160)
-        sec = !!($("#stSec") && $("#stSec").checked && state.momentum >= 2 + (more ? 2 : 0)); // Secondary Reactors, once a scene (p. 225)
+        sec = !!($("#stSec") && $("#stSec").checked); // Secondary Reactors, once a scene (p. 225): Immediate, so Threat can pay (pp. 264, 325)
       rerouteAdd(c, sys);
       if (more) {
         rerouteAdd(c, more);
@@ -310,7 +310,9 @@ onDlg("sta", b => {
       }
       if (c.side !== "gm") c.reserve = sec;
       if (sec) {
-        state.momentum -= 2;
+        const m = Math.min(2, state.momentum);
+        state.momentum -= m;
+        state.threat += 2 - m;
         c.secUsed = true;
       }
       addLog(
@@ -592,7 +594,7 @@ function breachDlg(c, sys) {
     d = breachDiff(c, sys);
   openDlg(
     cap(sys) + " breach: " + c.name,
-    html`<p>${cap(sys)}: ${n} ${n === 1 ? "breach" : "breaches"}${pt ? ", " + pt + " patched" : ""}. Repairs are Difficulty ${d}: 2, +1 for each other breach on this system. Core pp. 303 and 312.</p>
+    html`<p>${cap(sys)}: ${n} ${n === 1 ? "breach" : "breaches"}${pt ? ", " + pt + " patched" : ""}. Repairs are Difficulty ${d}: 2, +1 for each other breach on this system, and +1 more if a breach here came from a Devastating attack (including a ram or collision; add it in the roller). Core pp. 227, 303 and 312.</p>
       <h3>In battle: Damage Control</h3>
       <p class="sub">Presence + Engineering from operations or engineering, or Daring + Engineering at the damage after a Change Position minor action. A patch stops the penalties, but the breach stays until proper repairs, and a new breach here brings the patches back.</p>
       <div class="cardBtns"><button type="button" class="btn" data-brd="patch-roll"${pt >= n ? " disabled" : ""}>Roll Damage Control</button><button type="button" class="btn" data-brd="patch"${pt >= n ? " disabled" : ""}>Patched</button></div>

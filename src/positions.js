@@ -156,7 +156,7 @@ onDlg("rest", () => {
   renderRoster();
 });
 
-// Aim before this attack (p. 288): the roller's re-roll button does it; Accurate allows two dice, Inaccurate none (p. 241)
+// Aim before this attack (p. 288): the roller's re-roll button does it; Accurate allows two dice, Inaccurate none (pp. 241 and 242)
 function aimNote() {
   const a = roll && roll.attack,
     A = a ? charById(a.attackerId) : null;

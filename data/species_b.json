@@ -727,7 +727,7 @@
   "talents": [
    {
     "name": "Circumspect",
-    "text": "Outside combat, before rolling a task you may double its time. If you do, on success you may either reduce the Difficulty by 2 or gain 2 bonus Momentum, which cannot be saved.",
+    "text": "Outside combat, before rolling a task you may double its time to either reduce its Difficulty by 2, or gain 2 bonus Momentum if it succeeds, which cannot be saved.",
     "page": 117,
     "requirement": "Xindi-Aquatic, or gamemaster's permission",
     "book": "species"

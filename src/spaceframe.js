@@ -76,7 +76,7 @@ function sfInput() {
     return sfOpt(t, t + (q.ok ? (taken(t) ? " (the class has it already)" : "") : ": needs " + q.why), t === s.ptalent, !q.ok);
   })}`;
   $("#sfXW").hidden = s.record !== "survivor";
-  // one refit per full 10 years since launch, two more for a Prototype (p. 217)
+  // one refit per full 10 years since launch, two more for a Prototype (p. 216)
   const due = refitsDue(F, s.year, R);
   $("#sfRefN").textContent = due
     ? due +

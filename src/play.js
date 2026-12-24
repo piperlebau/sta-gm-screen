@@ -280,7 +280,7 @@ function valueDlg(c) {
       <option value="comply">It gets in the way, and they give in to it: gain 1 Determination</option></select>
       <div id="vSpendWrap"><label for="vHow">Benefit</label><select id="vHow">${
         det && det.table ? det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`) : html`<option>Spent</option>`
-      }${hasTalent(c, "Spirit of Discovery") ? html`<option value="${SPIRIT}">${SPIRIT}: add 3 Momentum to the group pool (Core p. 153)</option>` : ""}</select>${
+      }${hasTalent(c, "Spirit of Discovery") ? html`<option value="${SPIRIT}">${SPIRIT}: add 3 Momentum to the group pool (Core p. 152)</option>` : ""}</select>${
         hasTalent(c, "The Ends Justify the Means") && det && det.table
           ? html`<div id="vHow2W" hidden><label for="vHow2">Second benefit (The Ends Justify the Means, a Directive: Core p. 152)</label><select id="vHow2">${det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`)}</select></div>`
           : ""
@@ -345,7 +345,7 @@ onDlg("val=go", () => {
     const how2 = dir && $("#vHow2W") ? $("#vHow2").value : ""; // The Ends Justify the Means (p. 152)
     text = c.name + " spent Determination on “" + which + "”: " + how + (how2 ? ", and " + how2 + " (The Ends Justify the Means)" : "") + (got ? ", " + st.slice(0, 60) + " for the rest of the scene" : "") + ". Now " + c.det + " of 3.";
     if (how === SPIRIT) {
-      state.momentum = Math.min(6, state.momentum + 3); // Spirit of Discovery (p. 153)
+      state.momentum = Math.min(6, state.momentum + 3); // Spirit of Discovery (p. 152)
       text += " The pool is now " + state.momentum + ".";
     }
   } else {
@@ -384,14 +384,14 @@ onDlg("val=go", () => {
 });
 
 // Faith of the Heart: the Human species ability (Core p. 107)
-const SPIRIT = "Spirit of Discovery"; // a Determination benefit only its holders have (Core p. 153)
+const SPIRIT = "Spirit of Discovery"; // a Determination benefit only its holders have (Core p. 152)
 const faithOf = c => !!c && c.kind === "pc" && talentMoment([c], "value", speciesName, 1).length > 0;
 // Keeping the initiative (Core p. 260 Momentum table: 2, Immediate; not again until an opponent has acted)
 // an ally NPC takes its turns on the players' side (the owner's ruling, 2026-12-03, after Modiphius's 2e "Jem'Hadar" example of play)
 const sideOf = c => ((isShip(c) ? c.side !== "gm" : crewSide(c)) ? "crew" : "gm");
 // whose turn it is: "crew", "gm" or "" (anyone). A campaign saved before 12-16 has only the offer: the other side's.
 const turnOf = sc => (sc.turn != null ? sc.turn : sc.init && sc.init.side ? (sc.init.side === "crew" ? "gm" : "crew") : "");
-// who can still take a turn: players' ships don't take turns (their crew do); NPC ships take as many as their Scale (p. 297)
+// who can still take a turn: players' ships don't take turns (their crew do); NPC ships take as many as their Scale (pp. 296 and 348; p. 298 lets the GM take fewer for very large ships)
 const takesTurns = x => !(isShip(x) && x.side !== "gm");
 const left = (sc, side) => state.chars.some(x => x.sceneId === sc.id && !x.defeated && !x.acted && takesTurns(x) && sideOf(x) === side);
 function turnDone(c) {
@@ -531,7 +531,8 @@ function turnInit(c) {
 }
 
 // Patience Before Aggression (Species Sourcebook p. 103): in combat, a character who let at least one enemy act first adds
-// 1 Momentum to the group pool as their turn begins; once a round
+// 1 Momentum to the group pool as their turn begins (board.js focusOn, when the GM picks them to act); once a round. If the
+// GM ticks the turn done without picking them first, it comes then (turnInit)
 function patience(c) {
   const sc = state.scenes.find(x => x.id === c.sceneId);
   if (!sc || !isCrew(c) || !hasTalent(c, "Patience Before Aggression") || c.patRound === sc.round) return;

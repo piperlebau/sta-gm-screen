@@ -1,7 +1,7 @@
 [
 {"id":"rounds-and-turns","title":"Rounds, turns, and who goes first","group":"Action scenes","page":277,
 "summary":"Each round every character gets one turn, and the turn passes back and forth between the two sides.",
-"explain":"A conflict is played in rounds. On a turn a character takes one major action and one minor action, and may buy more minor actions for 1 Momentum each (no minor action twice in a turn), then the other side picks who goes next. Sides alternate until everyone who can act has acted, and then a new round starts. Nobody takes more than one turn in a round.",
+"explain":"A conflict is played in rounds. On a turn a character takes one major action and one minor action, and may buy one extra minor action for 1 Momentum (pp. 288, 293; no minor action twice in a turn), then the other side picks who goes next. Sides alternate until everyone who can act has acted, and then a new round starts. Nobody takes more than one turn in a round.",
 "steps":["You pick who acts first. Normally that is a player character: whoever the story points to, or the one with the highest Daring if it is unclear.","If the NPCs clearly have the jump, such as an ambush, an NPC goes first at no cost.","If it is unclear and you want an NPC first, spend 1 Threat.","After each turn, the opposing side chooses one of its characters who has not yet acted.","When one side has nobody left to act, the other side finishes its remaining turns."],
 "details":["Keep the initiative: at the end of a turn, 2 Momentum (or 2 Threat) hands the next turn to an ally. After that ally acts, the turn must go to the opposition."],
 "keywords":["initiative","turn order","first turn","round","who goes first","keep the initiative"]},

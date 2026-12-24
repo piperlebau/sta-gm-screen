@@ -197,9 +197,9 @@ function attackInput(ev) {
   }
   $("#kEscW").hidden = !esc;
   $("#kEscL").textContent = esc ? esc.label : "";
-  // the target's position (Core pp. 288 and 289): guarded, prone; the attacker within Reach adds 1 in the roll itself
+  // the target's position (Core pp. 288 and 289): guarded, prone; the attacker within Reach adds 1 in the roll itself (p. 286)
   $("#kFarW").hidden = !(T && stanceOf(T).prone && !m);
-  // opposed: the defender rolls first and their successes are the Difficulty (Core p. 290); nothing is assumed
+  // opposed: the defender rolls first and their successes are the Difficulty (Core pp. 256 and 290); nothing is assumed
   const wait = $("#kO").checked && $("#kOS").value.trim() === "",
     st = atkStance(T, m),
     one = oneHandDiff(w, $("#kOne").checked),
@@ -483,7 +483,7 @@ function oppWinBox(a, T, gain) {
         <span><label for="kCI">Injury</label><select id="kCI"><option>Stun</option><option>Deadly</option></select></span></div>
         <div class="trkBtns"><button type="button" class="btn pri" data-r="counter">Counterattack ${A.name}</button>`
       : html`<div class="trkBtns">`
-  }<button type="button" class="btn${gain >= 2 && A && ws.length ? "" : " pri"}" data-r="oppbank">${save}</button></div><p class="sub" id="kCWarn"></p></div>`;
+  }<button type="button" class="btn${gain >= 2 && A && ws.length ? "" : " pri"}" data-r="oppbank">${save}</button></div><p class="sub">In melee, ${T.name} may instead move out of Reach (Core p. 290).</p><p class="sub" id="kCWarn"></p></div>`;
 }
 function oppKeep(T, n) {
   if (n <= 0) return "";
@@ -518,9 +518,11 @@ onDlg("r=counter", () => {
     deadly = type === "Deadly";
   if (!w) return;
   if (deadly && !injuryOpts(w).includes("Deadly")) return ($("#kCWarn").textContent = w.name + " can only Stun.");
-  if (deadly && !crewSide(T) && state.threat < 1)
+  // Deadly: crew add 1 Threat, NPCs pay 1 (Core p. 290); Killer's Instinct makes it free (p. 153), for NPCs too (p. 349)
+  const dCost = deadly && !hasTalent(T, "Killer's Instinct") ? 1 : 0;
+  if (dCost && !crewSide(T) && state.threat < 1)
     return ($("#kCWarn").textContent = "A Deadly counterattack costs 1 Threat, and you have 0.");
-  if (deadly) state.threat = crewSide(T) ? state.threat + 1 : state.threat - 1; // Deadly: crew add 1 Threat, NPCs pay 1 (Core p. 290)
+  if (dCost) state.threat = crewSide(T) ? state.threat + 1 : state.threat - 1;
   const kept = oppKeep(T, gain - 2),
     wn = w.name.replace(/\s*\(.*\)$/, "");
   addLog(T.name + " won the opposed attack and counterattacks " + A.name + " with " + wn + (kept ? ". " + kept : "."), cur().id);

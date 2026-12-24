@@ -257,7 +257,7 @@ function recordOn(t) {
       <p class="sub">Impact = rating, less Resistance ${t.res} (never below 1)${isC(t) ? ", plus Threat." : ", plus 1 per 2 Momentum, less 1 per complication."}</p>`,
     "Fill boxes",
     () => {
-      // the Momentum or Threat spent comes out of its pool (Core p. 271): 2 Momentum a box, or 1 to 3 Threat
+      // the Momentum or Threat spent comes out of its pool (Core pp. 271 and 331): 2 Momentum a box, or 1 to 3 Threat
       const p = trackPay(t);
       if (p.short) return;
       if (p.mom) state.momentum -= p.mom;

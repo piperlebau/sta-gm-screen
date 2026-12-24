@@ -40,7 +40,7 @@ const TERMS = [
     "impact",
     /(?!)/,
     "Impact",
-    "How many boxes a success fills: the department rating used (or the ship's, if it assisted), less Resistance, plus 1 for every 2 Momentum, less 1 per complication. On a consequence, the boxes each trigger fills",
+    "How many boxes a success fills: the department rating used (or the ship's, if it assisted), less Resistance, plus 1 for every 2 Momentum; each complication may take 1 away. On a consequence, the boxes each trigger fills",
     "Core p. 271"
   ],
   [
@@ -76,7 +76,7 @@ const TERMS = [
     "critical",
     /\bcritical damage\b/,
     "Critical damage",
-    "More breaches than the ship's Scale. The ship can't act, and one more breach destroys it.",
+    "More breaches than the ship's Scale. The ship can't act, and one more breach destroys it. The GM may rule an NPC vessel destroyed at once.",
     "Core p. 311"
   ],
   [
@@ -84,7 +84,7 @@ const TERMS = [
     /\breserve power\b/,
     "Reserve Power",
     "Spare power the ship starts each scene with. Reroute Power, Regenerate Shields and Warp use it up; the Regain Power action gets it back.",
-    "Core pp. 184 to 185"
+    "Core p. 185"
   ],
   ["regain", /\bregain power\b/, "Regain Power", "A major action that gets the ship's Reserve Power back.", "Core p. 303"],
   [
@@ -112,15 +112,15 @@ const TERMS = [
     "breach",
     /\bbreach(?:es)?\b/,
     "Breach",
-    "Serious damage to one system. It makes tasks with that system harder, or impossible. A system with breaches equal to half the ship's Scale is destroyed.",
-    "Core pp. 309 to 310"
+    "Serious damage to one system. It makes tasks with that system harder, or impossible. A system with breaches equal to or more than half the ship's Scale is destroyed.",
+    "Core pp. 309 to 311"
   ],
   [
     "destroyed",
     /\bdestroyed\b/,
     "Destroyed",
     "A destroyed system can't help: any task it would assist fails. A destroyed ship is out of the fight.",
-    "Core p. 310"
+    "Core p. 311"
   ],
   ["piercing", /\bpiercing\b/, "Piercing", QUALITY["Piercing"], "Core p. 227"],
   ["persistent", /\bpersistent\b/, "Persistent", QUALITY["Persistent"], "Core p. 227"],
@@ -140,7 +140,7 @@ const TERMS = [
     "complication",
     /\bcomplications?\b/,
     "Complication",
-    "A problem from a roll of 20 (or another number in the complication range). The GM turns it into trouble, such as a new trait.",
+    "A problem from a roll of 20 (or another number in the complication range). The GM turns it into trouble, such as a new trait, unless it is bought off by adding 2 Threat (p. 258).",
     "Core pp. 258 to 259"
   ],
   [

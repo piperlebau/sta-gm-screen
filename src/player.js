@@ -253,7 +253,7 @@ function condHtml(c) {
 function stanceHtml(c) {
   const s = stanceOf(c),
     out = [
-      s.prone ? "Prone: ranged attacks on you from Medium range or further are +1 Difficulty; up close they gain 2 Momentum." : "",
+      s.prone ? "Prone: ranged attacks on you from Medium range or further are +1 Difficulty, and in cover you have +1 Protection; melee and Close attacks gain 2 Momentum. No movement major actions." : "",
       s.reach ? "Within Reach of an enemy: +1 Difficulty to anything but a melee attack." : "",
       s.aim && s.aim === pRound() ? "Aimed: re-roll one d20 on an attack this turn." : "",
       s.guard ? "Guarded: attacks on you are +1 Difficulty until your next turn." : ""
@@ -951,7 +951,7 @@ function lineOf(t) {
 // Momentum spends after a task (Core p. 260), as on the GM screen (roller.js SPENDS): [key, name, cost each, what it does]
 const PSPENDS = [
   ["info", "Obtain Information", 1, "1 each: a question for the GM"],
-  ["trait", "Create a trait", 2, "2 each: a new advantage; tell the GM"],
+  ["trait", "Create a trait", 2, "2: a new advantage; tell the GM. Once per task (p. 261)", 1],
   ["other", "Something else", 1, "1 each: any other spend"]
 ];
 const pSpent = () => PSPENDS.reduce((a, [k, , each]) => a + ((roll.spend || {})[k] || 0) * each, 0);
@@ -1037,7 +1037,7 @@ function showResult() {
     if (!t.ok)
       h +=
         a.opposed && oppGain(s.diff, t.total)
-          ? html`<p class="alert">Miss. ${a.targetName} won the opposed roll and gains ${oppGain(s.diff, t.total)} Momentum: the GM adds it to Threat${oppGain(s.diff, t.total) >= 2 ? ", or spends 2 to hit you back" : ""} (Core p. 290).</p>`
+          ? html`<p class="alert">Miss. ${a.targetName} won the opposed roll and gains ${oppGain(s.diff, t.total)} Momentum: the GM adds it to Threat${oppGain(s.diff, t.total) >= 2 ? ", or spends 2 to hit you back" : ""}. In melee, they may instead move out of Reach (Core p. 290).</p>`
           : '<p class="alert">Miss.</p>';
     else if (roll.hitSent) h += '<p class="out">Hit sent to the GM.</p>';
     else {
@@ -1071,8 +1071,8 @@ function showResult() {
       '<span class="k-pip rSpent"></span>'.repeat(spent) + '<span class="k-pip" data-full></span>'.repeat(m.left)
     )}</span></div><p class="sub" style="margin:0">${(spent ? spent + " spent. " : "") +
       (m.left ? m.left + " left: the pool goes from " + (pub.momentum || 0) + " to " + ((pub.momentum || 0) + m.put) + " of 6." + (m.lost ? " " + m.lost + " lost: the pool is full." : "") : "None left to save.")}</p><div class="rSpends">${PSPENDS.map(
-      ([k, n, each, d]) =>
-        html`<div class="rSpend${sp[k] ? " on" : ""}"><span><b>${n}</b><small>${d}</small></span><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="-1" aria-label="One less ${n}"${sp[k] ? "" : " disabled"}>−</button><output aria-label="${n}">${sp[k]}</output><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="1" aria-label="One more ${n}"${m.left >= each ? "" : " disabled"}>+</button></div>`
+      ([k, n, each, d, mx]) =>
+        html`<div class="rSpend${sp[k] ? " on" : ""}"><span><b>${n}</b><small>${d}</small></span><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="-1" aria-label="One less ${n}"${sp[k] ? "" : " disabled"}>−</button><output aria-label="${n}">${sp[k]}</output><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="1" aria-label="One more ${n}"${m.left >= each && !(mx && sp[k] >= mx) ? "" : " disabled"}>+</button></div>`
     )}</div></div>`;
   } else if (left && !roll.banked && !sh && !op && a)
     h += html`<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label>
@@ -1118,7 +1118,7 @@ function showResult() {
   // the result needs no "what to roll" hint (Close stays: it leaves without saving, as in every phone dialog)
   $("#rHeadW").hidden = true;
 }
-// spending Momentum on a ship hit, on the phone (the GM applies it): extra damage, Devastating Attack, Persistent, Area (Core pp. 226 and 307)
+// spending Momentum on a ship hit, on the phone (the GM applies it): extra damage, Devastating Attack, Persistent, Area (Core pp. 226, 227 and 307)
 function shotSpendHtml(sh, mom) {
   const avail = mom + (sh.vers || 0),
     sel = (id, label, n, opt) =>
@@ -2161,7 +2161,7 @@ function gearAskDlg() {
       ${grp("Teams", it.filter(x => x.kind === "team").map(x => ["g", x.id, x.name, ""]))}
       ${grp("Weapons", obtainableWeapons(PWEAPONS()).map(w => ["w", w.name, w.name, /^2H$/i.test(String(w.size || "").trim()) ? "two-handed" : ""]))}
       <p id="pGearCost" class="sub" aria-live="polite"></p><p id="pGearOver" class="pBad" hidden></p>
-      <div class="pRow"><button type="button" class="btn pri" data-pgear="send" disabled>Ask for gear</button></div><p class="sub" id="pGearMsg" aria-live="polite"></p><p class="cite">Rules: Core pp. 238, 240.</p>`
+      <div class="pRow"><button type="button" class="btn pri" data-pgear="send" disabled>Ask for gear</button></div><p class="sub" id="pGearMsg" aria-live="polite"></p><p class="cite">Rules: Core pp. 238 to 240.</p>`
   );
   $("#dlgBody").oninput = gearAskCount;
   gearAskCount();

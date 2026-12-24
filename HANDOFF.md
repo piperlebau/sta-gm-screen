@@ -165,7 +165,7 @@ Subagents (your judgment):
 | `src/gen.js`, `src/ask.js`, `src/npcgen.js`, `src/library.js`, `src/tags.js` | AI NPCs and rules questions, the NPC maker, the NPC library. |
 | `src/terms.js`, `src/sheetdata.js`, `src/sheetfrom.js`, `src/sheetview.js`, `src/guide*.js`, `src/inplay.js` | Glossary, step-by-step sheets, crew sheets, Guide mode, Creation in Play. |
 | `design/kit/` | The parts kit: tokens.json and components. build.py embeds it with a k- prefix. |
-| `data/*.json` | Rules entries, NPCs (npcs.json and npcs_homemade*.json), ships, species, talents, gear. |
+| `data/*.json` | Rules entries, NPCs (npcs.json, npcs_quickstart.json; the homemade lists were removed 12-24), ships, species, talents, gear. |
 | `local/server.js` | Table server: state, SSE, actions, model proxy. The GM is the loopback address. |
 | `docs/rules/` | The rule registers: rulings.json, book-issues.json, modifiers.json (what changes each mechanic, and whether the app handles it), verified.json (stamps), page-exceptions.json. Checked by `python3 tools/run.py books`. |
 | `docs/lookup/` | The lookup table: every term to every page in all ten books, headings and boxes, the app map (pages only). `python3 -I tools/lookup/lookup.py <term> --heads`. |
@@ -222,8 +222,14 @@ Subagents (your judgment):
    Multi-Discipline (a second role), service records (her Enterprise-D has none yet).
 8. **Leftovers:** Inertia needs zones. Check Bedside Manner and Triage in the code.
 9. **Full check findings (docs/check/fullcheck-1224-ledger.md):** her calls on all 20 open book issues are DONE
-   (12-24, R98 to R117, R87). Next: the ~120 clear fixes in the ledger in one pass (ask her first), then the 242
-   missing modifiers (docs/rules/modifiers.json) for her to prioritise.
+   (12-24, R98 to R117, R87). The clear fixes are DONE (12-24, CHANGELOG). Feature-sized findings left for her to
+   pick: Orb Experience's extra value slot; Cortical Node (two attributes shut); QuchHa' Superior Ambition; No Time
+   to Rest (Toolkit p. 38); Durable minors (A&A p. 20); standard-issue gear from talents (Warrior's Spirit, Ushaan-tor,
+   Terran dagger, multi-key); Merchant, Great Material Continuum and Expert Quartermaster cost cuts; Multi-Discipline
+   and Adaptable Energy Weapons choices; the GM's year exception for ship talents; the environment's own turn; Slowing
+   blocking Keep the Initiative; Ship's Doctor's Crew Support limit; Blue Orion taking Orion talents; the Constitution's
+   Member World trait; milestone extras (Liberated Borg, Osnullus); extra Reputation questions; Ready for Battle; A&A
+   NPC keep-initiative talents; TM mines. Then the 242 missing modifiers (docs/rules/modifiers.json).
 
 - **Test suite follow-ups (audit 12-24):** the suites open every card in the roster (`STA_OPEN_ALL`, a layout users
   never see since the 12-15 board); move tests to a helper that focuses the character first. gm `features` forces the

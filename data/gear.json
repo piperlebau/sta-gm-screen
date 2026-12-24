@@ -156,7 +156,7 @@
   "group": "Weapons and armour",
   "page": 243,
   "summary": "Statistics for common melee and ranged weapons.",
-  "explain": "Costs apply to player characters fetching the weapon under time pressure. 'Not available' weapons are not Starfleet issue.",
+  "explain": "Costs apply to player characters fetching the weapon under time pressure. 'Not available' weapons are not Starfleet issue: a character gets one only at the GM's discretion, usually through a task (p. 239).",
   "table": {
    "columns": [
     "Weapon",
@@ -378,7 +378,8 @@
    ]
   },
   "details": [
-   "Personal forcefield: when avoiding an Injury, the wearer may sacrifice the field. The Injury becomes a Stun Injury and the field burns out."
+   "Personal forcefield: when avoiding an Injury, the wearer may sacrifice the field. The Injury becomes a Stun Injury and the field burns out.",
+   "Armour that is part of a standard uniform (Klingons, Cardassians) has Escalation 0 (p. 239)."
   ],
   "keywords": [
    "armor",
@@ -423,7 +424,7 @@
     [
      "Pattern enhancers",
      "Opportunity 1",
-     "Three needed. Allow a transporter lock through interference. Two transports per power cell."
+     "Three needed, so a set costs 3 (ruling R87); placed, they make a scene trait. Allow a transporter lock through interference. Two transports per power cell."
     ],
     [
      "Anti-grav sled",

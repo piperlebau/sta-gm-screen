@@ -85,7 +85,7 @@ function guideTrack(t) {
           "Add 1 for each 2 Momentum spent on extra progress. Take away 1 for each complication used against it.",
           "Fill that many boxes with +." + (t.bt ? " Reaching a marked box is a breakthrough: decide what changes." : "")
         ],
-    "Core pp. 271 to 272."
+    isC(t) ? "Core pp. 271 to 272 and 331." : "Core pp. 271 to 272."
   );
 }
 

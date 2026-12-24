@@ -2,8 +2,8 @@
 // Species without published game stats get a homemade bonus, clearly labelled. Creature rules are paraphrased from Core pp. 350-352.
 const GEN_EXTRA_SPECIES = [
   // canon species with no 2e stats in Core or the Species Sourcebook: [name, +1s (our guess, or "any" for any three), description in
-  // our own words, where seen (Memory Alpha), era, and the book that now prints their +1s (Allies and Adversaries: Gorn p. 60,
-  // Tholian p. 92, Borg p. 36, where the GM picks any three)]
+  // our own words, where seen (Memory Alpha), era, and the book that now prints their +1s (Allies and Adversaries: Gorn p. 64,
+  // Tholian p. 96, Borg p. 40, where the GM picks any three)]
   [
     "Acamarian",
     ["control", "daring", "presence"],
@@ -853,7 +853,7 @@ const GEN_CRULE = {
   ],
   aquatic: ["Aquatic", "In liquid it moves up to two zones with a minor action and cannot drown; out of liquid it may."],
   camouflage: ["Camouflaged 2", "Tasks to find it are 2 Difficulty harder."],
-  coordination: ["Coordination", "A group of them works together; they can spend Threat to create advantages or complications as a group."],
+  coordination: ["Coordination", "A group of them works together (sound, sight, scent), so they can create advantages for themselves, or complications for the crew, that stand for tactics and problem-solving."],
   energy: ["Energy Based", "+2 Protection against energy like its own; anyone touching it takes a Deadly Injury, Severity 1."],
   extraordinary: ["Extraordinary Fitness 1", "Gains 1 automatic success on tasks using Fitness."],
   fastRecovery: [
@@ -879,7 +879,7 @@ const GEN_CRULE = {
   resilient: ["Resilient", "When it would suffer an Injury, roll a d20: at or under its Fitness, the Injury is ignored."],
   sense: [
     "Sense Spectrum",
-    "Perceives the world in a way humanoids cannot (heat, sound, subspace or similar), so darkness and simple disguises don't hide you from it."
+    "Perceives the world in a way humanoids cannot, such as X-rays, very high sounds or subspace particles. The book sets no game effect: the GM decides what it reveals."
   ],
   sturdy: ["Sturdy", "Cannot be knocked prone."],
   threatGesture: [

@@ -1704,7 +1704,7 @@
 "effect": "Breen switch pistol to rifle as a Prepare for 1 Threat, replacing Escalation.",
 "handled": "missing",
 "where": "src/attack.js:atkEsc",
-"note": "A&A NPC not in the library (homemade Breen Soldier lacks it)."
+"note": "A&A NPC not in the library."
 },
 {
 "mechanic": "obtain-cost",
@@ -2848,7 +2848,7 @@
 "effect": "1 Threat per scene before drones act hostile; waived once a drone is attacked.",
 "handled": "missing",
 "where": "src/push.js:spendDlg",
-"note": "Homemade Borg Drone (data/npcs_homemade.json) lacks the rule."
+"note": "A&A NPC not in the library."
 },
 {
 "mechanic": "threat-spends",

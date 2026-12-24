@@ -310,7 +310,7 @@
    },
    {
     "name": "Counter-Ploy",
-    "text": "Spend 1 Threat to raise an enemy strategy-trait task Difficulty by 1; if it fails, spend 1 more to create his own trait."
+    "text": "Spend 1 Threat to raise an enemy strategy-trait task Difficulty by 1, before the player buys any d20s (p. 320); if it fails, spend 1 more to create his own trait."
    },
    {
     "name": "Intensive Training",
@@ -1279,7 +1279,7 @@
    },
    {
     "name": "You Can't Make a Deal If You're Dead",
-    "text": "Never makes Deadly attacks; gets a free bonus d20 when dealing with enemies he downed or who outmatch him."
+    "text": "Never makes Deadly attacks; gets a free bonus d20 on a task to make a deal with, or persuade, an enemy he downed or who outmatches him."
    },
    {
     "name": "Greed Is Eternal",
@@ -1456,7 +1456,7 @@
    },
    {
     "name": "The Shroud",
-    "text": "Spend 2 Threat as a minor action to turn nearly invisible: tasks to observe, locate or target them are +3 Difficulty. It ends when they make an Attack, or take a minor action to end it. Lost without ketracel-white."
+    "text": "Spend 2 Threat as a minor action to turn nearly invisible: tasks to observe, locate or target them are +3 Difficulty. It ends when they make an Attack, or take a minor action to end it. Lost without ketracel-white. 2 as this block prints it; the Warrior's block and A&A p. 56 say 1 (ruling R94)."
    },
    {
     "name": "Victory Is Life",
