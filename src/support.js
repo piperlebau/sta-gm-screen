@@ -84,7 +84,12 @@ function csLine(cost, dept) {
       cs.limit && supervisorBonus().n ? html`<span class="sub">+ ${supervisorBonus().n} (Supervisor: ${supervisorBonus().by.join(", ")})</span>` : ""
     }
     <button type="button" class="btn" data-sw="csReset">New adventure</button>
-    ${rest && cs.limit && cs.used + rest > csLimit() ? html`<span class="alert">This would go over the limit.</span>` : ""}</div>
+    ${rest && cs.limit && cs.used + rest > csLimit() ? html`<span class="alert">This would go over the limit.</span>` : ""}</div>${
+      // Ship's Doctor (Core p. 137): the ship can't use Crew Support to bring in medical supporting characters
+      dept === "medicine" && state.chars.some(x => x.kind === "pc" && /ship'?s doctor|station'?s doctor/i.test(String(x.role || "")))
+        ? html`<p class="alert">The crew has a Ship's Doctor: Crew Support can't bring in a medical supporting character (Core p. 137).</p>`
+        : ""
+    }
     ${Object.keys(pools).map(k => html`<p class="sub">${cap(k)} supporting characters only: ${cs.deptUsed[k] || 0} used of ${pools[k]}${own && k === dept ? html`. This one uses ${own} of it.` : "."}</p>`)}
     <p class="hint">The ship's Crew Support caps how many supporting characters can be brought into one adventure (a supervisory one counts as 2). Core pp. 146 to 147.</p>`;
 }

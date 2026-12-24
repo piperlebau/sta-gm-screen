@@ -55,7 +55,8 @@ function checkCharacter(o) {
   if (nf !== fn) bad.push(nf + " focuses, not " + fn);
   if (nt !== 4) bad.push(nt + " talents, not 4");
   const nv = (o.values || []).length + (op.values || 0),
-    vn = /^expert$/i.test(String(o.role || "").trim()) ? 5 : 4, // the Expert role's extra value (Core p. 138)
+    // the Expert role's extra value (Core p. 138); Orb Experience's (p. 151)
+    vn = 4 + (/^expert$/i.test(String(o.role || "").trim()) ? 1 : 0) + ((o.talents || []).some(t => /^orb experience$/i.test(String(t).trim())) ? 1 : 0),
     left = typeof cipOpenText === "function" ? cipOpenText(op) : "";
   return {
     ok: !bad.length,

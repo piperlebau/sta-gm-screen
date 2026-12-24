@@ -481,7 +481,8 @@ function hitDlg(c) {
       <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
       <input id="hName" type="text" placeholder="Disruptor burn">
       ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${getDownWho(c).length ? html`<label class="chk"><input id="hGetDown" type="checkbox"> Get Down! (${getDownWho(c).join(", ")}): in cover, within Close range of them: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone || getDownWho(c).length ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
-      <p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}.</p>`,
+      <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>
+      <p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}; Chilling: Allies and Adversaries.</p>`,
     null,
     null,
     () => {
@@ -500,6 +501,11 @@ function hitDlg(c) {
       if (gate) {
         o = gate.o;
         note = gate.note;
+      } else if (c.kind === "minor" && hasTalent(c, "Durable")) {
+        // Durable (A&A p. 20): this Minor NPC may spend Threat to Avoid Injury after all
+        const pay = npcSpend(c, sev, state.threat, !!c.ally);
+        o = (c.ally || pay.ok ? hAct("avoid", "Evade: spend " + sev + " Threat (Durable)", "Durable lets this Minor NPC avoid it. No Injury.", true) : "") + (injuryDefeats(c, n) ? hAct("down", hitStun() ? "Knocked out" : "Killed", c.name + " is Defeated (Core p. 291).", !(c.ally || pay.ok)) : take) + ff;
+        if (!c.ally && !pay.ok) note = " Not enough Threat to avoid it.";
       } else if ((c.kind === "minor" || (c.kind === "support" && !c.stressMax)) && injuryDefeats(c, n)) {
         o = hAct("down", hitStun() ? "Knocked out" : "Killed", c.name + " is Defeated (Core p. 291).", true) + ff;
         note = " This character cannot avoid Injuries.";
@@ -590,6 +596,7 @@ const precBtn = c => {
 function applyHit(c, h, a) {
   const {sev, type} = h;
   hitAskClear(c);
+  if ($("#hChill") && $("#hChill").checked) c.chilled = cur().round; // Chilling (A&A p. 46): play.js turnDone
   if (a === "prec") {
     const x = precWho(c)[0];
     if (x) {
@@ -1186,13 +1193,9 @@ function nextRoundGo() {
   });
   cur().round++;
   cur().note = pn;
-  // the environment's turn (Core p. 328): its Threat for the new round
-  const ev = clamp(+cur().envT || 0, 0, 3);
-  if (ev) {
-    state.threat += ev;
-    addLog("Round " + cur().round + ": the environment adds " + ev + " Threat (Core p. 328).", cur().id);
-    pools();
-  }
+  // the environment's turn (Core p. 328): a turn of its own within the round's order, so its Threat waits for the GM's
+  // button on the initiative bar (play.js envTurnBtn)
+  if (clamp(+cur().envT || 0, 0, 3)) cur().envDue = cur().round;
   save();
   renderRoster();
   renderScene();
@@ -1218,6 +1221,7 @@ function endSceneDlg() {
       <li>Turns and rounds start again.${here.some(c => usesThreat(c)) ? " NPCs' Personal Threat refills." : ""}</li>
       ${here.some(c => isShip(c)) ? html`<li>Ships' shields come back to full${here.some(c => isShip(c) && c.side !== "gm") ? ", and the crew's ship gets its Reserve Power back" : ""}.</li>` : ""}
       <li>Traits: you choose which to keep.</li></ul>
+      <label class="chk"><input type="checkbox" id="endNoRest"${state.threat >= 2 ? "" : " disabled"}> No Time to Rest: spend 2 Threat. The next scene follows at once: no Momentum lost, shields and Reserve Power stay as they are, and lingering effects go on.</label>
       ${dying.map(c => html`<p class="alert endDying"><b>${c.name} is Dying.</b> Without medical attention they die when the scene ends.
         ${" "}Treat them first, or end it anyway: their card stays marked so you can decide what happened.</p>`)}
       <p>Then where does the story go?</p><div class="endPick k-choice" style="--k-cols:${preps.length ? 3 : 2}">
@@ -1232,7 +1236,7 @@ function endSceneDlg() {
               ["", "Decide later"]
             ].map(([v, t]) => html`<label class="chk"><input type="radio" name="endTestR" value="${v}"${test.r === v ? " checked" : ""}> ${t}</label>`)}</fieldset>`
           : ""
-      }<p class="cite">Rules: Core pp. 185, 261, 292, 308, 319 and 346.</p>
+      }<p class="cite">Rules: Core pp. 185, 261, 292, 308, 319 and 346 No Time to Rest: the Game Toolkit.</p>
       <div id="endPrep" hidden><p>Which one?</p><div class="trkBtns">${preps.map(
         x => html`<button type="button" class="btn" data-end="${"p:" + x.id}">${sceneLabel(x, state.scenes.indexOf(x))}</button>`
       )}</div></div>
@@ -1259,9 +1263,11 @@ onDlg("end", b => {
   if (k.startsWith("p:")) {
     if (!into) return;
     addLog("Prepared scene started: " + sceneLabel(into, state.scenes.indexOf(into)) + ".", into.id);
+    dlg.noRest = !!($("#endNoRest") && $("#endNoRest").checked && state.threat >= 2);
     endScene("", into);
     return closeDlg();
   }
+  dlg.noRest = !!($("#endNoRest") && $("#endNoRest").checked && state.threat >= 2);
   endScene(k === "go" ? $("#endName").value.trim() : "");
   closeDlg();
   if (k === "session") endSessionDlg();
@@ -1359,17 +1365,22 @@ function startTalents(sc) {
 }
 function endScene(newName, into) {
   const sc = cur(),
+    // No Time to Rest (Game Toolkit p. 38): 2 Threat, and the scenes run together: no Momentum lost, no shield or Reserve
+    // Power reset, lingering effects (ship conditions, Persistent damage) go on. Turns, rounds and Personal Threat reset.
+    noRest = !!(typeof dlg === "object" && dlg.noRest && state.threat >= 2),
     had = state.momentum,
     here = state.chars.filter(c => c.sceneId === sc.id),
-    ships = here.some(isShip);
-  state.momentum = Math.max(0, had - 1); // Core p. 261
+    ships = here.some(isShip) && !noRest;
+  if (typeof dlg === "object") dlg.noRest = false;
+  if (noRest) state.threat -= 2;
+  else state.momentum = Math.max(0, had - 1); // Core p. 261
   state.chars.forEach(c => stExpire(c, sc.id)); // talents from Special Technique last the scene (p. 262)
   for (const c of here) {
     c.acted = false;
     c.turns = 0;
     c.avoided = false;
     c.pthreat = c.pthreatMax || 0; // p. 346
-    if (isShip(c)) {
+    if (isShip(c) && !noRest) {
       c.shields = c.shieldsMax; // p. 308
       if (c.side !== "gm") c.reserve = true; // a ship starts each scene with Reserve Power (pp. 185 and 319)
       c.glanceAt = 0;
@@ -1394,7 +1405,7 @@ function endScene(newName, into) {
   sc.turn = sc.acting = "";
   state.asks = (state.asks || []).filter(x => x.kind !== "call"); // roll requests belong to the scene that ended
   const what =
-    (had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled" + (ships ? ", ship shields back to full" + (here.some(c => isShip(c) && c.side !== "gm") ? ", Reserve Power back" : "") : "");
+    (noRest ? "No Time to Rest (2 Threat, Game Toolkit p. 38): Momentum, shields and Reserve Power kept, " : had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled" + (ships ? ", ship shields back to full" + (here.some(c => isShip(c) && c.side !== "gm") ? ", Reserve Power back" : "") : "");
   addLog("Scene ended: " + what + ".", sc.id);
   state.guideDone = Object.assign({}, state.guideDone, {ended: true});
   if (newName || into) {

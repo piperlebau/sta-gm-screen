@@ -141,7 +141,12 @@ const TALENT_CHOICE = {
   augmentedability: {what: "attr", label: "Attribute"},
   defensivetraining: {what: ["Melee", "Ranged"], label: "Attacks against you"},
   dedicatedfocus: {what: "focus", label: "Focus"},
-  fellowshipspecialty: {what: "focus", label: "Focus"}
+  fellowshipspecialty: {what: "focus", label: "Focus"},
+  // Multi-Discipline (p. 157): one more role benefit, not Commanding Officer
+  multidiscipline: {
+    what: ["Executive Officer", "Operations Manager", "Chief Engineer", "Chief of Security", "Chief Tactical Officer", "Flight Controller", "Navigator", "Science Officer", "Chief Medical Officer", "Ship's Doctor", "Ship's Counselor", "Communications Officer", "Bodyguard", "Expert", "Intelligence Agent", "Merchant", "Political Liaison", "Translator"],
+    label: "Extra role benefit"
+  }
 };
 const talChoiceKey = n =>
   String(n || "")
@@ -543,7 +548,9 @@ function talentReq(req, who) {
   const sp = String(w.species || "").toLowerCase(),
     sp2 = String(w.species2 || "").toLowerCase(); // mixed heritage counts as both (Core p. 99)
   const sm = q.match(/^([A-Za-z' -]+?)(?: female)?, or gamemaster's permission/i);
-  if (sm) return (sm[1].toLowerCase() === sp || (!!sp2 && sm[1].toLowerCase() === sp2)) && !/female/i.test(q) ? {ok: true} : {ok: false, gm: true, why: q};
+  // also: the original species of a variant (Blue Orion counts as Orion, Species p. 8)
+  const isSp = n => n === sp || (!!sp2 && n === sp2) || list(w.also).some(a => String(a).toLowerCase() === n);
+  if (sm) return isSp(sm[1].toLowerCase()) && !/female/i.test(q) ? {ok: true} : {ok: false, gm: true, why: q};
   const stat = s => {
     const m = s.trim().match(/^(\w+) (\d+)(\+?)$/);
     if (!m) return null;
@@ -632,7 +639,8 @@ const sensorSuites = (sh, sys) => !!sh && sys === "sensors" && hasTalent(sh, "Ad
 // ---- ship talent requirements (Core pp. 218 to 225): a year ("2368 or later", "24th century or later", "2371 to 2380"),
 // a rating ("Medicine 3+", "Computers 10+") or "A ship department at 5". Anything else (Cloaking Device: a Klingon or
 // Romulan ship, or the GM agrees) is the GM's call: allowed, with a reminder. ship = the built ship's numbers.
-function shipTalentReq(req, ship, year) {
+// gmYear: the GM allows a talent before its year (p. 218: "the gamemaster may make exceptions")
+function shipTalentReq(req, ship, year, gmYear) {
   const r = String(req || "").trim(),
     out = {ok: true, why: "", gm: ""};
   if (!r) return out;
@@ -641,9 +649,10 @@ function shipTalentReq(req, ship, year) {
     y = +year || 0;
   r.split(/\s*,\s*/).forEach(part => {
     let m;
-    if ((m = part.match(/^(\d{4}) or later$/i))) y < +m[1] && bad.push("not before " + m[1]);
-    else if ((m = part.match(/^(\d{4}) to (\d{4})$/i))) (y < +m[1] || y > +m[2]) && bad.push("only from " + m[1] + " to " + m[2]);
-    else if ((m = part.match(/^(\d+)(?:st|nd|rd|th) century or later$/i))) y < (+m[1] - 1) * 100 + 1 && bad.push("the " + part.toLowerCase());
+    const yr = why => (gmYear ? (out.gm = "the GM allowed it before " + part.toLowerCase().replace(/ or later$/, "")) : bad.push(why));
+    if ((m = part.match(/^(\d{4}) or later$/i))) y < +m[1] && yr("not before " + m[1]);
+    else if ((m = part.match(/^(\d{4}) to (\d{4})$/i))) (y < +m[1] || y > +m[2]) && yr("only from " + m[1] + " to " + m[2]);
+    else if ((m = part.match(/^(\d+)(?:st|nd|rd|th) century or later$/i))) y < (+m[1] - 1) * 100 + 1 && yr("the " + part.toLowerCase());
     else if ((m = part.match(/^([a-z]+) (\d+)\+$/i))) {
       const k = m[1].toLowerCase(),
         v = DEPT.includes(k) ? (ship.departments || {})[k] : SYS.includes(k) ? (ship.systems || {})[k] : null;
@@ -659,7 +668,9 @@ function shipTalentReq(req, ship, year) {
 const SHIP_TALENT_CHOICE = {
   "redundant system": {id: "redundantsystems", what: "system"},
   "dedicated personnel": {id: "dedicatedpersonnel", what: "department"},
-  "expansive department": {id: "expansivedepartment", what: "department"}
+  "expansive department": {id: "expansivedepartment", what: "department"},
+  // Adaptable Energy Weapons (p. 218): the second energy type the chosen weapon may fire as (complication range +1)
+  "adaptable energy weapon": {id: "adaptableenergyweapons", what: "energy type"}
 };
 // "Redundant Systems" or "Redundant Systems (system)" + engines gives "Redundant Systems (Engines)"
 function shipTalentNamed(n, tch) {
@@ -717,7 +728,7 @@ function frameShip(SF, ch) {
   // talents whose year or rating the ship doesn't meet aren't taken (Core p. 218); the class's own always are
   const req = n => (SF.talentReq || {})[Object.keys(SF.talentReq || {}).find(k => talentKey(k) === talentKey(n))] || "",
     chosen = (ch.ptalent ? [ch.ptalent] : []).concat(list(ch.more)).filter(n => {
-      const q = shipTalentReq(req(n), {systems, departments}, ch.year);
+      const q = shipTalentReq(req(n), {systems, departments}, ch.year, ch.gmYear);
       if (!q.ok) warn.push(n + " needs " + q.why + ", so it isn't counted.");
       else if (q.gm) warn.push(n + ": " + q.gm + ".");
       return q.ok;
@@ -771,7 +782,9 @@ function frameShip(SF, ch) {
     if (b.name) w.name = b.name;
     return w;
   });
-  const traits = F.traits.concat(R ? [R.id === "survivor" ? "Survivor of " + (String(ch.x || "").trim() || "X") : R.name] : []);
+  // the Constitution's third trait (Core p. 198): a member world's starship, when mostly crewed by one species
+  const mw = F.optTrait && String(ch.mw || "").trim() ? [String(ch.mw).trim().slice(0, 40)] : [];
+  const traits = F.traits.concat(mw, R ? [R.id === "survivor" ? "Survivor of " + (String(ch.x || "").trim() || "X") : R.name] : []);
   const special = talents
     .map(n => ({name: n, text: ""}))
     .concat(F.special.map(n => ({name: n, text: SF.specialRules[n] || ""})))

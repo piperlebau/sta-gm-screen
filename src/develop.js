@@ -12,6 +12,10 @@ const REP_POS = [
   "Directly helped save innocent lives or fellow crew",
   "Did all they reasonably could to help people in urgent need"
 ];
+// the 23rd Century Campaign Guide adds one (p. 18), shown when the campaign year is before 2300. The GM, or a published
+// mission, may add more of their own (Core p. 170): the extra boxes below the lists
+const REP_POS_23 = "Wrote to the next of kin of crew who died (from the 23rd Century Campaign Guide)";
+const repPos = () => (+((state.campaign || {}).year || 0) && +(state.campaign || {}).year < 2300 ? REP_POS.concat(REP_POS_23) : REP_POS);
 const REP_NEG = [
   "The mission failed",
   "Challenged a mission Directive",
@@ -316,7 +320,13 @@ function devChangeHtml(c) {
   return html`${modes.map(
     m => html`<section class="devSec" data-mode="${m}"><h3 class="fbar f-sky">${head[m]}</h3><label for="dvW-${m}">Change</label><select id="dvW-${m}" data-dw="${m}"><option value="">None</option>${(m === "arc" ? DEV_WHAT.arc.concat(DEV_WHAT.milestone.map(x => [x[0] + "-ms", "Or a milestone change: " + x[1]])) : DEV_WHAT[m]).map(
       x => html`<option value="${x[0]}">${x[1]}</option>`
-    )}</select><div id="dvF-${m}"></div></section>`
+    )}</select><div id="dvF-${m}"></div>${
+      // milestone extras from the Species Sourcebook, on top of the change above: a Liberated Borg may remove an implant
+      // (p. 76); Born to a Task may move to another department (p. 91). Make them in Edit
+      m !== "adjust" && (/liberated borg/i.test(speciesName(c)) || hasTalent(c, "Born to a Task"))
+        ? html`<p class="sub">As well: ${/liberated borg/i.test(speciesName(c)) ? "they may remove one Borg implant (Species p. 76). " : ""}${hasTalent(c, "Born to a Task") ? "Born to a Task may switch to another department (Species p. 91). " : ""}Make these in Edit.</p>`
+        : ""
+    }</section>`
   )}<p id="dvMsg" class="alert" aria-live="polite"></p><div class="trkBtns"><button type="button" class="btn pri" data-dv="apply">Apply</button><button type="button" class="btn" data-dv="noChange">No changes</button></div>`;
 }
 // the fields a chosen change needs: what goes up and down, the old item and the new text, the supporting character
@@ -450,8 +460,11 @@ function devRepHtml(c) {
     pre = {dvPos: dirUse("+") ? [1] : [], dvNeg: dirUse("!") ? [1] : []},
     q = (arr, cls) => arr.map((t, i) => html`<label class="chk"><input type="checkbox" class="${cls}" data-i="${String(i)}"${r ? " disabled" : ""}${(r || pre)[cls].includes(i) ? " checked" : ""}> ${t}</label>`);
   const h = [html`<p>Reputation ${String(rep)}: target ${String(7 + rep)}; dice at or under ${String(rep)} score 2. ${left ? html`${String(left)} Reprimands left over: complications on ${String(21 - repRange(left))} to 20.` : "Complications on 20."}</p>
-    <p class="sub" style="margin:8px 0 0">Positive influences: one d20 each${extraP ? html` (+${String(extraP)} commended)` : ""}${devBedside(c) ? " (+1 Bedside Manner, p. 164)" : ""}</p>${q(REP_POS, "dvPos")}
-    <p class="sub" style="margin:8px 0 0">Negative influences: each adds 1 Difficulty${extraN ? html` (+${String(extraN)} shame by association)` : ""}</p>${q(REP_NEG, "dvNeg")}`];
+    <p class="sub" style="margin:8px 0 0">Positive influences: one d20 each${extraP ? html` (+${String(extraP)} commended)` : ""}${devBedside(c) ? " (+1 Bedside Manner, p. 164)" : ""}</p>${q(repPos(), "dvPos")}
+    <p class="sub" style="margin:8px 0 0">Negative influences: each adds 1 Difficulty${extraN ? html` (+${String(extraN)} shame by association)` : ""}</p>${q(REP_NEG, "dvNeg")}
+    <div class="two"><span><label for="dvXP">Your own questions answered yes: positive</label><input id="dvXP" type="number" min="0" max="5" value="${String((r && r.xp) || 0)}"${r ? " disabled" : ""}></span>
+    <span><label for="dvXN">negative</label><input id="dvXN" type="number" min="0" max="5" value="${String((r && r.xn) || 0)}"${r ? " disabled" : ""}></span></div>
+    <p class="sub">The GM, or a published mission, may add questions of their own.</p>`];
   if (!r)
     return html`${h}<label for="dvDice">Dice, if rolled at the table (leave empty to roll here)</label><input id="dvDice" type="text" inputmode="numeric" placeholder="4 12 19">
       <div class="trkBtns"><button type="button" class="btn pri" data-dv="roll">Roll</button><button type="button" class="btn" data-dv="typed">Count the typed dice</button><button type="button" class="btn" data-dv="next">Skip the roll</button></div><p id="dvMsg" class="alert" aria-live="polite"></p>`;
@@ -502,8 +515,10 @@ function devRepRoll(c, typed) {
   const d = dlg.dev,
     pos = [...document.querySelectorAll("#dlgBody .dvPos:checked")].map(el => +el.dataset.i),
     neg = [...document.querySelectorAll("#dlgBody .dvNeg:checked")].map(el => +el.dataset.i),
-    n = pos.length + (d.commend[c.id] || 0) + devBedside(c),
-    diff = neg.length + (c.id !== d.co ? d.shame : 0);
+    xp = clamp(num("dvXP", 0), 0, 5),
+    xn = clamp(num("dvXN", 0), 0, 5),
+    n = pos.length + xp + (d.commend[c.id] || 0) + devBedside(c),
+    diff = neg.length + xn + (c.id !== d.co ? d.shame : 0);
   let dice;
   if (typed) {
     dice = ($("#dvDice").value.match(/\d+/g) || []).map(Number).filter(v => v >= 1 && v <= 20);
@@ -513,7 +528,7 @@ function devRepRoll(c, typed) {
     }
   } else dice = Array.from({length: n}, d20);
   const t = repTally({dice, rep: repOf(c), left: c.reprimands || 0, diff});
-  d.rep = {id: c.id, dvPos: pos, dvNeg: neg, dice, diff, t, pool: t.ok ? t.acclaim : (c.reprimands || 0) + t.reprimands, bought: false};
+  d.rep = {id: c.id, dvPos: pos, dvNeg: neg, xp, xn, dice, diff, t, pool: t.ok ? t.acclaim : (c.reprimands || 0) + t.reprimands, bought: false};
   if (!t.ok) c.reprimands = (c.reprimands || 0) + t.reprimands;
   addLog(c.name + "'s Reputation roll: " + (dice.join(", ") || "no dice") + ", " + t.succ + " against Difficulty " + diff + ": " + (t.ok ? t.acclaim + " Acclaim." : t.reprimands + " Reprimands."), cur().id);
   if (!d.done.includes(c.id)) d.done.push(c.id);

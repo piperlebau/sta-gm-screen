@@ -1367,5 +1367,104 @@
    "ship weapon qualities",
    "disruptor"
   ]
+ },
+ {
+  "id": "mines",
+  "title": "Mines (Technical Manual)",
+  "group": "Attacks and damage",
+  "page": 17,
+  "book": "tm",
+  "summary": "A third kind of ship weapon: mines left in a zone that go off when a ship comes within Close range.",
+  "explain": "Laying a minefield takes a Control + Conn task at Difficulty 0, assisted by Computers + Security, and not during combat. It makes no Momentum: its successes become the Difficulty for any ship that enters. Setting mines adds 2 Threat. A ship within Close range of the zone rolls Control + Conn, assisted by Sensors + Security, at the end of each round. On a failure a mine goes off: its damage, +1 for every 2 successes short. Each mine that goes off lowers the Difficulty by 1; at 0 the field is gone. Routine scans usually show a minefield.",
+  "table": {
+   "columns": [
+    "Mine",
+    "Damage",
+    "Qualities"
+   ],
+   "rows": [
+    [
+     "Blackout",
+     "2",
+     "Jamming"
+    ],
+    [
+     "Blade",
+     "3",
+     "Piercing"
+    ],
+    [
+     "Chroniton",
+     "4",
+     "Slowing"
+    ],
+    [
+     "Gravimetric",
+     "6",
+     "Cumbersome, High Yield, Piercing"
+    ],
+    [
+     "Neutronic",
+     "5",
+     "Dampening"
+    ],
+    [
+     "Nuclear",
+     "4",
+     "Intense"
+    ],
+    [
+     "Photon",
+     "4",
+     "High Yield"
+    ],
+    [
+     "Photonic",
+     "3",
+     "High Yield"
+    ],
+    [
+     "Plasma",
+     "6",
+     "Cumbersome, Persistent"
+    ],
+    [
+     "Polaron",
+     "4",
+     "Piercing"
+    ],
+    [
+     "Positron",
+     "6",
+     "Cumbersome, Dampening"
+    ],
+    [
+     "Quantum",
+     "5",
+     "High Yield, Intense"
+    ],
+    [
+     "Tetryonic",
+     "3",
+     "Depleting, High Yield"
+    ],
+    [
+     "Transphasic",
+     "5",
+     "Devastating, Piercing"
+    ]
+   ]
+  },
+  "details": [
+   "Mines deal only their listed damage: no ship or station bonus.",
+   "Cumbersome mine: one mine, 1 less to avoid, and the field is gone once it goes off. Depleting or Intense mine: +1 damage for each success short, and Depleting stops the target being Shaken. Hidden X: only an active scan finds the field, and avoiding it is X harder.",
+   "The Minelayer refit adds one mine type; Expanded Munitions adds more (TM p. 16)."
+  ],
+  "keywords": [
+   "mine",
+   "minefield",
+   "mines",
+   "technical manual"
+  ]
  }
 ]

@@ -1,0 +1,967 @@
+{
+ "Andorian": {
+  "homeworld": "Andoria",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": true,
+  "looks": "Blue-skinned, with white or gray hair, slender builds, and two movable antennae on their heads.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Andorian"
+ },
+ "Bajoran": {
+  "homeworld": "Bajor",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Human-like, with four to seven horizontal nose creases and skin tones ranging light to dark.",
+  "contact": 2369,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Bajoran"
+ },
+ "Cardassian": {
+  "homeworld": "Cardassia Prime",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Light-gray skin, vertical neck ridges, tear-shaped forehead ridge, straight dark hair, and sleek humanoid build.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Cardassian"
+ },
+ "Denobulan": {
+  "homeworld": "Denobula",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Humanoid with forehead-to-cheek ridges, enlarged brow, ridged chin, spine ridges, long tongue, dark striped toenails.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Denobulan"
+ },
+ "Ferengi": {
+  "homeworld": "Ferenginar",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Shorter than humans, with orange-brown skin, large outer ears, blue nails, wrinkled noses, sharp teeth, and no hair.",
+  "contact": 2364,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Ferengi"
+ },
+ "Tellarite": {
+  "homeworld": "Tellar Prime",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": true,
+  "looks": "Stout, pig-snouted humanoids with beards, small tusks, hoof-like hands; usually shorter than Humans, sometimes taller.",
+  "contact": 2152,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Tellarite"
+ },
+ "Trill": {
+  "homeworld": "Trill",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": true,
+  "looks": "Humanoid with unique dark spots in two rows, forehead down neck and body to toes.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Trill"
+ },
+ "Vulcan": {
+  "homeworld": "Vulcan",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": true,
+  "looks": "Human-like, with pale bronze or greenish skin, pointed ears, upswept eyebrows, and straight black hair.",
+  "contact": 2063,
+  "src": "MA 40 Eridani A: \"this Beta Quadrant star\"",
+  "ma": "https://memory-alpha.fandom.com/wiki/Vulcan"
+ },
+ "Human": {
+  "homeworld": "Earth",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": true,
+  "looks": "Bipedal primates with two hands and feet, five digits each, opposable thumbs.",
+  "contact": 2063,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Human"
+ },
+ "Klingon": {
+  "homeworld": "Qo'noS",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Humanoid warriors with forehead ridges, varied skin tones, sharp teeth, hair from thick to none.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Klingon"
+ },
+ "Romulan": {
+  "homeworld": "Romulus",
+  "quadrant": [
+   "Alpha",
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Pointed ears, arched upswept brows, varied skin tones, some with V-shaped forehead ridges, greenish blood.",
+  "contact": 2266,
+  "src": "MA Romulan Star Empire: Alpha in dialogue, Beta in reference works",
+  "ma": "https://memory-alpha.fandom.com/wiki/Romulan"
+ },
+ "Aenar": {
+  "homeworld": "Andoria",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Andorian-like, with pale ice-blue skin, two antennae with small tip indentations, usually blind.",
+  "contact": null,
+  "src": "MA Andorian: Andoria, Alpha Quadrant",
+  "ma": "https://memory-alpha.fandom.com/wiki/Aenar"
+ },
+ "Benzite": {
+  "homeworld": "Benzar",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": true,
+  "looks": "Smooth blue or green skin, prominent brow, facial tendrils, two thumbs per hand, breathing apparatus.",
+  "contact": 2360,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Benzite"
+ },
+ "Bolian": {
+  "homeworld": "Bolarus IX",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Blue-skinned, mostly bald, with a vertical ridge down the head, face and chest.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Bolian"
+ },
+ "Breen": {
+  "homeworld": "Breen",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Always hidden in refrigeration suits and masked helmets; their true appearance is unknown.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Breen"
+ },
+ "Orion": {
+  "homeworld": "Orion",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Usually green-skinned with green or black hair.",
+  "contact": "2130s",
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Orion"
+ },
+ "Aurelian": {
+  "homeworld": "Aurelia",
+  "quadrant": [],
+  "fed": true,
+  "looks": "Tall bird-like humanoids with wings, covered in yellow, orange, brown, gray or white feathers.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Aurelian"
+ },
+ "Barzan": {
+  "homeworld": "Barzan II",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Humanoid with paired brow ridges, black blood, and eyes that change color away from home.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Barzan"
+ },
+ "Betelgeusian": {
+  "homeworld": "Betelgeuse IV",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Tall, upright, bird-like humanoids with eagle and condor traits.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Betelgeusian"
+ },
+ "Bynar": {
+  "homeworld": "Bynaus",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Short, genderless humanoids with lilac skin, enlarged skulls and asymmetrical ears.",
+  "contact": 2153,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Bynar"
+ },
+ "Caitian": {
+  "homeworld": "Cait",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Feline humanoids with fur, triangular ears, slit pupils, whiskers, fangs and tails.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Caitian"
+ },
+ "Chameloid": {
+  "homeworld": "Arc",
+  "quadrant": [],
+  "fed": null,
+  "looks": "A shapeless mass in their natural state; they mimic humanoid and other forms, clothing included.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Chameloid"
+ },
+ "Changeling": {
+  "homeworld": "a rogue planet in the Omarion Nebula",
+  "quadrant": [
+   "Gamma"
+  ],
+  "fed": null,
+  "looks": "A viscous orange liquid in their natural form; most take a humanoid shape.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Changeling"
+ },
+ "Deltan": {
+  "homeworld": "Delta IV",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": true,
+  "looks": "Human-like build with hairless scalps, often in headdresses.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Deltan"
+ },
+ "Edosian": {
+  "homeworld": "Edos",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Slender, with three arms, three legs and three-fingered hands.",
+  "contact": "before 2161",
+  "src": "Memory Beta (licensed)",
+  "ma": "https://memory-alpha.fandom.com/wiki/Edosian"
+ },
+ "El-Aurian": {
+  "homeworld": "the El-Aurian system",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Physically just like Humans, with very long lifespans.",
+  "contact": 1893,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/El-Aurian"
+ },
+ "Efrosian": {
+  "homeworld": "Efros Delta",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Cranial ridges, blue eyes and white hair; men often have long hair and mustaches.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Efrosian"
+ },
+ "Grazerite": {
+  "homeworld": "Grazer",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": true,
+  "looks": "Humanoid with a furrowed brow, bovine snout, downy fur and curved horns.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Grazerite"
+ },
+ "Horta": {
+  "homeworld": "Janus VI",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": true,
+  "looks": "A flattened, rock-like silicon creature with a raised centre and a fringe; it eats through rock.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Horta"
+ },
+ "Illyrian": {
+  "homeworld": "the Vaultera Nebula (original settlement)",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Widely varied: some look Human, others have cranial ridges, webbed hands, pointed ears or unusual eyes.",
+  "contact": 2154,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Illyrian"
+ },
+ "Jem'Hadar": {
+  "homeworld": null,
+  "quadrant": [
+   "Gamma"
+  ],
+  "fed": null,
+  "looks": "Reptilian-looking, with thick folded hide, horns on the face and head, and scaly bluish-white skin.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Jem'Hadar"
+ },
+ "Kellerun": {
+  "homeworld": "Kellerun",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Humanoid with enlarged, pointed ears, often worn with a topknot.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Kellerun"
+ },
+ "Kelpien": {
+  "homeworld": "Kaminar",
+  "quadrant": [
+   "Alpha",
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Tall, lanky, hairless, orange-skinned, with threat ganglia that splay out at danger.",
+  "contact": null,
+  "src": "Memory Beta (licensed)",
+  "ma": "https://memory-alpha.fandom.com/wiki/Kelpien"
+ },
+ "Kzinti": {
+  "homeworld": "Kzin",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Cat-like bipeds with orange fur, yellow eyes, fangs, bat-like ears and long tails.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Kzinti"
+ },
+ "Lurian": {
+  "homeworld": "Luria",
+  "quadrant": [],
+  "fed": null,
+  "looks": "About two metres tall and heavily built, with tan or grey skin and a long, narrow head.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Lurian"
+ },
+ "Medusan": {
+  "homeworld": "Medusa (Xi Hydrae IV)",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Formless energy beings; seeing one unprotected drives others mad, so they travel in containers.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Medusan"
+ },
+ "Nausicaan": {
+  "homeworld": "Nausicaa",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Tall, muscular and ashen-faced, with bony faces, tusks and sometimes horns.",
+  "contact": 2151,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Nausicaan"
+ },
+ "Pakled": {
+  "homeworld": "Pakled Planet",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Heavy-set, bald and pale grey, with heavy brows and downturned eyes.",
+  "contact": null,
+  "src": "DITL",
+  "ma": "https://memory-alpha.fandom.com/wiki/Pakled"
+ },
+ "Reman": {
+  "homeworld": "Remus",
+  "quadrant": [
+   "Alpha",
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Pale, with pointed ears, large light-sensitive eyes and gaunt, bat-like faces.",
+  "contact": null,
+  "src": "Memory Beta Remus (licensed)",
+  "ma": "https://memory-alpha.fandom.com/wiki/Reman"
+ },
+ "Rigellian Chelon": {
+  "homeworld": "Rigel III",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Tall, upright, turtle-like humanoids with shell plating.",
+  "contact": null,
+  "src": "Memory Beta (licensed)",
+  "ma": "https://memory-alpha.fandom.com/wiki/Rigellian"
+ },
+ "Risian": {
+  "homeworld": "Risa",
+  "quadrant": [],
+  "fed": true,
+  "looks": "Human-looking, with a small decoration in the middle of the forehead.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Risian"
+ },
+ "Saurian": {
+  "homeworld": null,
+  "quadrant": [],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Saurian"
+ },
+ "Talaxian": {
+  "homeworld": "Talax",
+  "quadrant": [
+   "Delta"
+  ],
+  "fed": null,
+  "looks": "Stocky, pale and spotted, with a ridge down the chest and a ginger plume of hair.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Talaxian"
+ },
+ "Xahean": {
+  "homeworld": "Xahea",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Mostly humanoid, with sharp teeth, dark clawed hands, lines on the face and orange blood.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Xahean"
+ },
+ "Xindi": {
+  "homeworld": "Xindus",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Five very different species (Primate, Arboreal, Insectoid, Reptilian, Aquatic) sharing cheek and forehead ridges.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Xindi"
+ },
+ "Zakdorn": {
+  "homeworld": "Zakdorn",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Humanoid with folds of fibrous cheek pouches.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Zakdorn"
+ },
+ "Lanthanite": {
+  "homeworld": null,
+  "quadrant": [],
+  "fed": null,
+  "looks": "Almost indistinguishable from Humans, with very long lifespans.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Lanthanite"
+ },
+ "Hirogen": {
+  "homeworld": "none (nomadic)",
+  "quadrant": [
+   "Delta"
+  ],
+  "fed": null,
+  "looks": "Large, strong hunters with keen senses and mottled skin, usually in armour.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Hirogen"
+ },
+ "Kazon": {
+  "homeworld": null,
+  "quadrant": [
+   "Delta"
+  ],
+  "fed": null,
+  "looks": "Copper-skinned, with forehead ridges and thick, clumped hair.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Kazon"
+ },
+ "Krenim": {
+  "homeworld": "Krenna",
+  "quadrant": [
+   "Delta"
+  ],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Krenim"
+ },
+ "Malon": {
+  "homeworld": "Malon Prime",
+  "quadrant": [
+   "Delta"
+  ],
+  "fed": null,
+  "looks": "Broad noses, yellowish-brown skin, a forehead ridge and thick wavy hair.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Malon"
+ },
+ "Trabe": {
+  "homeworld": null,
+  "quadrant": [
+   "Delta"
+  ],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Trabe"
+ },
+ "Vidiian": {
+  "homeworld": "Vidiia Prime",
+  "quadrant": [
+   "Delta"
+  ],
+  "fed": null,
+  "looks": "Ravaged by the Phage, they wear patchworks of harvested organs and skin; healthy ones look near-human.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Vidiian"
+ },
+ "Dosi": {
+  "homeworld": "Dosi",
+  "quadrant": [
+   "Gamma"
+  ],
+  "fed": null,
+  "looks": "Humanoid, with bright red face paint and elaborate headdresses.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Dosi"
+ },
+ "Karemma": {
+  "homeworld": "Karemma",
+  "quadrant": [
+   "Gamma"
+  ],
+  "fed": null,
+  "looks": "Tall and slender, with combed-back dark hair, a smooth head ridge and a large nose.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Karemma"
+ },
+ "Skrreea": {
+  "homeworld": "Skrree",
+  "quadrant": [
+   "Gamma"
+  ],
+  "fed": null,
+  "looks": "Human-like, with rough, flaky dark skin; women are usually larger than men.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Skrreea"
+ },
+ "Wadi": {
+  "homeworld": "Tomorela IV",
+  "quadrant": [
+   "Gamma"
+  ],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Wadi"
+ },
+ "Paradan": {
+  "homeworld": "Parada IV",
+  "quadrant": [
+   "Gamma"
+  ],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Paradan"
+ },
+ "Tholian": {
+  "homeworld": "Tholia",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Crystalline, non-humanoid, with six thin legs, two arms and faceted, jewel-like bodies.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Tholian"
+ },
+ "Gorn": {
+  "homeworld": "Gornar",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Green, scaly, cold-blooded reptiles about two metres tall, with teeth, claws and great strength.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Gorn"
+ },
+ "Talarian": {
+  "homeworld": null,
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "A hairless bony ridge on the crown, split into two lobes; often full beards.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Talarian"
+ },
+ "Borg": {
+  "homeworld": null,
+  "quadrant": [
+   "Delta"
+  ],
+  "fed": null,
+  "looks": "Pale, hairless drones with cybernetic implants, an eyepiece, a prosthetic arm and tubes.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Borg"
+ },
+ "Acamarian": {
+  "homeworld": "Acamar III",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Humanoid with a forehead indentation; most wear traditional facial tattoos.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Acamarian"
+ },
+ "Angosian": {
+  "homeworld": "Angosia III",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Physically identical to Humans.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Angosian"
+ },
+ "Antican": {
+  "homeworld": "Antica",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Large and furry, with dog-like faces, leathery skin and enlarged rear skulls.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Antican"
+ },
+ "Ba'ku": {
+  "homeworld": "Ba'ku",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Human-looking, in plain natural-fibre clothing.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Ba'ku"
+ },
+ "Bandi": {
+  "homeworld": "Deneb IV",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Humanoid; women wear veils over most of the face.",
+  "contact": null,
+  "src": "Wikipedia List of Star Trek aliens",
+  "ma": "https://memory-alpha.fandom.com/wiki/Bandi"
+ },
+ "Dopterian": {
+  "homeworld": "Dopteria",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": "Small and weaselly, with a Ferengi-like nose.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Dopterian"
+ },
+ "Hekaran": {
+  "homeworld": "Hekaras II",
+  "quadrant": [],
+  "fed": true,
+  "looks": "Much like Humans, but with cranial ridges.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Hekaran"
+ },
+ "Mintakan": {
+  "homeworld": "Mintaka III",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Look like Vulcans: pointed ears and arched eyebrows.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Mintakan"
+ },
+ "Selay": {
+  "homeworld": "Selay",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Tall, scaly, snake-like humanoids with lipless mouths and cobra-like hoods.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Selay"
+ },
+ "Sheliak": {
+  "homeworld": "the Shelia system",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Non-humanoid: a black, slick body of folds.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Sheliak"
+ },
+ "Ullian": {
+  "homeworld": null,
+  "quadrant": [],
+  "fed": null,
+  "looks": "Human-like, with a hairless bulge along each side of the skull.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Ullian"
+ },
+ "Satarran": {
+  "homeworld": "Sothis III",
+  "quadrant": [],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Satarran"
+ },
+ "Lysian": {
+  "homeworld": "Lysia",
+  "quadrant": [],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Lysian"
+ },
+ "Lissepian": {
+  "homeworld": "Lissepia",
+  "quadrant": [
+   "Alpha",
+   "Beta"
+  ],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Lissepian"
+ },
+ "Malcorian": {
+  "homeworld": "Malcor III",
+  "quadrant": [
+   "Alpha",
+   "Beta"
+  ],
+  "fed": null,
+  "looks": "Humanoid, with webbed, mitten-like hands and large foreheads.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Malcorian"
+ },
+ "Kwejian": {
+  "homeworld": "Kwejian",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Human-looking; empaths' foreheads glow with patterns when they use their gift.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Kwejian"
+ },
+ "Betazoid": {
+  "homeworld": "Betazed",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": true,
+  "fedNote": "Memory Alpha conflicts: admitted 2273 per Star Charts, never confirmed on screen",
+  "looks": null,
+  "contact": null,
+  "src": "MA Betazed",
+  "ma": "https://memory-alpha.fandom.com/wiki/Betazoid"
+ },
+ "Vorta": {
+  "homeworld": null,
+  "quadrant": [
+   "Gamma"
+  ],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Beta (licensed); MA Dominion",
+  "ma": "https://memory-alpha.fandom.com/wiki/Vorta"
+ },
+ "Ocampa": {
+  "homeworld": "Ocampa",
+  "quadrant": [
+   "Delta"
+  ],
+  "fed": null,
+  "looks": "Near-human, with folds of skin around the ears.",
+  "contact": null,
+  "src": "Memory Beta (licensed)",
+  "ma": "https://memory-alpha.fandom.com/wiki/Ocampa"
+ },
+ "Child of Tama": {
+  "homeworld": "Sigma Tama IV (Memory Beta)",
+  "quadrant": [
+   "Alpha"
+  ],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "DITL species list",
+  "ma": "https://memory-alpha.fandom.com/wiki/Tamarian"
+ },
+ "Antedean": {
+  "homeworld": "Antede III",
+  "quadrant": [],
+  "fed": null,
+  "looks": "Fish-like humanoids.",
+  "contact": null,
+  "src": "Memory Beta (licensed)",
+  "ma": "https://memory-alpha.fandom.com/wiki/Antedean"
+ },
+ "Vau N'Akat": {
+  "homeworld": "Solum",
+  "quadrant": [
+   "Delta"
+  ],
+  "fed": null,
+  "looks": "Grey skin, tendrils for hair, furrowed faces and reddish nose markings.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Vau_N'Akat"
+ },
+ "Osnullus": {
+  "homeworld": null,
+  "quadrant": [],
+  "fed": null,
+  "looks": "Humanoid bodies with large mouthless heads, six eyes and pink to purple skin.",
+  "contact": null,
+  "src": "Memory Alpha",
+  "ma": "https://memory-alpha.fandom.com/wiki/Osnullus"
+ },
+ "Exocomp": {
+  "homeworld": null,
+  "quadrant": [],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Beta",
+  "ma": "https://memory-alpha.fandom.com/wiki/Exocomp"
+ },
+ "Son'a": {
+  "homeworld": "Son'a Prime (Memory Beta)",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Beta (licensed)",
+  "ma": "https://memory-alpha.fandom.com/wiki/Son'a"
+ },
+ "Yridian": {
+  "homeworld": "Yridia (Memory Beta)",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Beta (licensed)",
+  "ma": "https://memory-alpha.fandom.com/wiki/Yridian"
+ },
+ "Rigellian Jelna": {
+  "homeworld": "Rigel III",
+  "quadrant": [
+   "Beta"
+  ],
+  "fed": null,
+  "looks": null,
+  "contact": null,
+  "src": "Memory Beta (licensed)",
+  "ma": "https://memory-alpha.fandom.com/wiki/Rigellian"
+ },
+ "Human Augment": {
+  "same": "Human"
+ },
+ "Terran": {
+  "same": "Human"
+ },
+ "Klingon QuchHa'": {
+  "same": "Klingon"
+ },
+ "Blue Orion": {
+  "same": "Orion"
+ },
+ "Liberated Borg": {
+  "same": "Borg"
+ },
+ "Xindi-Aquatic": {
+  "same": "Xindi"
+ },
+ "Xindi-Arboreal": {
+  "same": "Xindi"
+ },
+ "Xindi-Insectoid": {
+  "same": "Xindi"
+ },
+ "Xindi-Primate": {
+  "same": "Xindi"
+ },
+ "Xindi-Reptilian": {
+  "same": "Xindi"
+ }
+}

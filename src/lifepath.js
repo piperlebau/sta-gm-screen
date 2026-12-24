@@ -213,6 +213,7 @@ function makeLifepath(LP, SPECIES, TALENTS) {
       need("fin", "Departments: no more than " + dMax + (untapped ? "" : ", and only one at " + dMax) + ".");
     r.values.push(d.fin.value || "");
     if (d.fin.role === "expert") r.values.push(d.fin.roleValue || ""); // the Expert role's extra value (p. 138)
+    if ((d.fin.talents || []).includes("Orb Experience")) r.values.push(d.fin.orbValue || ""); // Orb Experience's (p. 151)
     r.focuses.push(...(d.fin.focuses || []));
     // six focuses, plus any the species ability, a chosen talent or the role grants (p. 132)
     const tTexts = (d.fin.talents || []).map(n => (list(TALENTS).concat(list(sp && sp.talents)).find(t => t && t.name === n) || {}).text),

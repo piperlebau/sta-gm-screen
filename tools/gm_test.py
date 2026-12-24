@@ -2589,8 +2589,10 @@ async def env1217(b):
     await pg.select_option("#envT", "2"); await pg.wait_for_timeout(100)
     check("set: this scene adds 2 a round", await pg.evaluate("cur().envT") == 2)
     await pg.evaluate("closeDlg(); nextRoundGo()"); await pg.wait_for_timeout(100)
-    check("Next round adds it", await pg.evaluate("state.threat") == 2)
-    check("and says so at the round's start", "environment's turn" in await pg.inner_text("#initRow"))
+    check("Next round offers the environment's turn on the turn bar, no Threat yet (its own turn, p. 328)", await pg.evaluate("state.threat") == 0 and "environment's turn" in await pg.inner_text("#initRow"))
+    await pg.click('#initBar [data-init="env"]'); await pg.wait_for_timeout(100)
+    got = await pg.evaluate("[state.threat, document.querySelectorAll('#initBar [data-init=env]').length]")
+    check("taking the environment's turn adds its 2 Threat, once this round", got == [2, 0], got)
     check("the trait box suggests a lost communicator for each crew member here (p. 247)", "communicator lost" in await pg.evaluate("$('#traitSug').innerHTML"))
     check("no page errors (env1217)", not errs, errs[:2])
 

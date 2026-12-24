@@ -22,11 +22,12 @@ function spaceframeDlg() {
       <label for="sfProf">Mission profile</label><select id="sfProf">${SPACEFRAMES.profiles.map(p => sfOpt(p.id, p.name + " (p. " + p.page + ")"))}</select>
       <div id="sfAnyW"><label for="sfAny">The mission profile adds 1 to</label><select id="sfAny">${SYS.map(k => sfOpt(k, cap(k)))}</select></div>
       <label for="sfPT">Talent from the mission profile</label><select id="sfPT"></select>
+      <div id="sfMwW" hidden><label for="sfMw">Member world trait (optional)</label><input id="sfMw" type="text" maxlength="40" placeholder="Vulcan Starship"><p class="sub">When the ship is mostly crewed by one member species.</p></div>
       <label for="sfRec">Service record (optional, p. 216)</label><select id="sfRec"><option value="">None</option>${SPACEFRAMES.records.map(r => sfOpt(r.id, r.name))}</select>
       <div id="sfXW"><label for="sfX">Survivor of which battle or war</label><input id="sfX" type="text" maxlength="40" placeholder="Wolf 359"></div>
       <h3>Refits</h3><p class="sub" id="sfRefN"></p><div id="sfRefits" class="grid6 form"></div>
       <div class="trkBtns"><button type="button" class="btn" data-sf="roll">Roll the refits</button></div>
-      <h3>More talents</h3><p class="sub" id="sfMoreN"></p><div id="sfMore"></div><div id="sfTch"></div>
+      <h3>More talents</h3><label class="chk"><input id="sfGmYear" type="checkbox"> The GM allows talents before their year</label><p class="sub" id="sfMoreN"></p><div id="sfMore"></div><div id="sfTch"></div>
       <h3>The ship</h3><div id="sfPrev" class="ex"></div><p class="alert" id="sfWarn"></p>`,
     "Add to roster",
     sfAdd,
@@ -46,6 +47,8 @@ function sfRead() {
   s.anySys = $("#sfAny").value;
   s.ptalent = $("#sfPT").value || s.ptalent;
   s.record = $("#sfRec").value;
+  s.mw = ($("#sfMw") || {}).value || "";
+  s.gmYear = !!($("#sfGmYear") && $("#sfGmYear").checked);
   s.x = $("#sfX").value;
   s.refits = [...document.querySelectorAll(".sfRef")].map(el => el.value);
   s.more = [...document.querySelectorAll(".sfMoreT")].map(el => el.value);
@@ -64,11 +67,12 @@ function sfInput() {
     P = SPACEFRAMES.profiles.find(p => p.id === s.profile),
     R = SPACEFRAMES.records.find(r => r.id === s.record);
   $("#sfAnyW").hidden = P.system !== "any";
+  $("#sfMwW").hidden = !F.optTrait;
   $("#sfCrewW").hidden = s.side !== "gm";
   // a talent's year and rating requirements (Core p. 218), checked against the ship before any extra talents
   const base = frameShip(SPACEFRAMES, Object.assign({}, s, {ptalent: "", more: []})),
     reqOf = n => (SPACEFRAMES.talentReq || {})[Object.keys(SPACEFRAMES.talentReq || {}).find(k => talentKey(k) === talentKey(n))] || "",
-    why = n => (base ? shipTalentReq(reqOf(n), base.ship, s.year) : {ok: true}),
+    why = n => (base ? shipTalentReq(reqOf(n), base.ship, s.year, s.gmYear) : {ok: true}),
     taken = n => F.talents.some(t => talentKey(t) === talentKey(n));
   if (!P.talents.includes(s.ptalent) || !why(s.ptalent).ok) s.ptalent = P.talents.find(t => why(t).ok && !taken(t)) || P.talents[0];
   $("#sfPT").innerHTML = html`${P.talents.map(t => {
@@ -114,7 +118,8 @@ function sfInput() {
     .filter(x => x[1]);
   $("#sfTch").innerHTML = withChoice.length
     ? html`<h3>Talent choices</h3>${withChoice.map(([n, c]) => {
-        const opts = c.what === "system" ? SYS : c.id === "expansivedepartment" && base ? DEPT.filter(k => base.ship.departments[k] >= 5) : DEPT;
+        const opts =
+          c.what === "system" ? SYS : c.what === "energy type" ? ENERGY_T.map(e => e[0]) : c.id === "expansivedepartment" && base ? DEPT.filter(k => base.ship.departments[k] >= 5) : DEPT;
         return html`<label for="sfTch-${c.id}">${n.replace(/\s*\([^)]*\)$/, "")}: which ${c.what}</label><select id="sfTch-${c.id}" data-tch="${c.id}"><option value="">Choose</option>${opts.map(k => sfOpt(k, cap(k), s.tch[c.id] === k))}</select>`;
       })}`
     : "";

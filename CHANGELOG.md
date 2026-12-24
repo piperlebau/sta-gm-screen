@@ -3,6 +3,23 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-24 Feature-sized findings built (Claude Opus 5.5)
+- Builder: Orb Experience's extra value (charcode, inplay, lifepath, builder); variants take their original species'
+  talents (Blue Orion as Orion, Species p. 8; talentReq also); standard issue from Warrior's Spirit (mek'leth or
+  bat'leth), The Ushaan, Terran, Piratical Understanding (gear.js startingGear); Multi-Discipline records its role.
+- Spaceframes: the GM may allow a talent before its year (p. 218); the Constitution's Member World trait (p. 198);
+  Adaptable Energy Weapons records its energy type.
+- Play: Slowing (p. 227) and Chilling (A&A p. 46) block Keep the Initiative; NPCs' free keeps (Quick to Action,
+  Decisive Leadership, A&A); Ready for Battle shown in round one (p. 216); Durable minor NPCs avoid with Threat (A&A
+  p. 20); the environment's turn is a button on the turn bar (p. 328); No Time to Rest at a scene's end (Toolkit
+  p. 38); Superior Ambition (Species p. 64).
+- Gear: The Great Material Continuum and Expert Quartermaster cut 1 Opportunity once a session; the Merchant's
+  benefit offers weapons not normally available for 1 Threat each (p. 138).
+- Development: the 23rd Century Guide's Reputation question; the GM's own questions; milestone extras noted for a
+  Liberated Borg and Born to a Task. Crew Support warns when a Ship's Doctor bars medical supporting characters.
+- Reference: Mines (Technical Manual pp. 16 to 18).
+- Not built: Cortical Node's second shut-down attribute (Borg implants aren't recorded yet).
+
 ## 2026-12-24 Full-check fixes; homemade NPCs removed; new NPC filters (Claude Opus 5.5)
 - Her calls: the 101 ready-made homemade NPCs (data/npcs_homemade*.json) and their build scripts are gone. The NPC
   maker stays. Book only now hides My NPCs (saved or generated). New NPC filters: Quadrant (by group, else species,

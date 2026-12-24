@@ -4,7 +4,9 @@
 //   d1, d2, value, fill: bool, values: [3], focuses: [6], talents: [4], later: {dept: 3 | 2 | 1}}
 const CIP = {page: 142, attrs: [10, 10, 9, 9, 8, 7], splits: {53: [5, 3], 44: [4, 4]}, later: [3, 2, 2, 1], values: 3, focuses: 6, talents: 4};
 // the values still to name after the first: three, four for the Expert role, whose extra value is about their work (p. 138)
-const cipValues = c => CIP.values + ((c || {}).role === "expert" ? 1 : 0);
+// Orb Experience (Core p. 151) also gives one more value, about the vision's prophecy
+const hasOrb = talents => list(talents).some(t => /^orb experience$/i.test(String(t).trim()));
+const cipValues = c => CIP.values + ((c || {}).role === "expert" ? 1 : 0) + (hasOrb((c || {}).talents) ? 1 : 0);
 // six focuses, plus any the species ability, the role or a talent grants (p. 143; extraFocuses in rules.js).
 // ctx.roles and ctx.talents are the builder's lists; without them only the species ability counts
 function cipFocuses(c, ctx, talents) {

@@ -774,7 +774,11 @@ onDlg(["r=shiphit", "r=shipback"], b => {
       out.push("Siphoning Shields: adding 2 Threat restores " + ((T.departments || {}).security || 0) + " of " + T.name + "'s shields.");
     if (hasQ(f.qs, "Jamming"))
       out.push("Jamming: until the round ends, " + T.name + "'s tasks assisted by Comms or Sensors are +1 Difficulty.");
-    if (hasQ(f.qs, "Slowing")) out.push("Slowing: until the round ends, " + T.name + "'s crew cannot Keep the Initiative.");
+    if (hasQ(f.qs, "Slowing")) {
+      // Slowing (Core p. 227): the target's crew can't Keep the Initiative this round (play.js turnDone)
+      T.slowed = cur().round;
+      out.push("Slowing: until the round ends, " + T.name + "'s crew cannot Keep the Initiative.");
+    }
     if (hasQ(f.qs, "Devastating") && out.some(t => /breach/.test(t))) out.push("Devastating: repairing these breaches is +1 Difficulty.");
     if (x.keep) {
       if (f.side === "gm") {

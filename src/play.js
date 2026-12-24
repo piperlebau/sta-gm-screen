@@ -284,7 +284,7 @@ function valueDlg(c) {
         hasTalent(c, "The Ends Justify the Means") && det && det.table
           ? html`<div id="vHow2W" hidden><label for="vHow2">Second benefit (The Ends Justify the Means, a Directive: Core p. 152)</label><select id="vHow2">${det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`)}</select></div>`
           : ""
-      }${hasTalent(c, "Orb Experience") ? html`<p class="sub">Orb Experience (Core p. 151): once a session, with the value from the vision, two benefits, or 2 Determination instead of 1.</p>` : ""}<div id="vTalW" hidden><label for="vTal">The talent, for the rest of this scene (they must meet its requirements)</label>
+      }${/quchha/i.test(speciesName(c)) && det && det.table ? html`<label class="chk"><input type="checkbox" id="vAmb"> Superior Ambition: add 3 Threat for a second benefit</label><div id="vAmbW"><label for="vAmb2">Second benefit</label><select id="vAmb2">${det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`)}</select></div>` : ""}${hasTalent(c, "Orb Experience") ? html`<p class="sub">Orb Experience (Core p. 151): once a session, with the value from the vision, two benefits, or 2 Determination instead of 1.</p>` : ""}<div id="vTalW" hidden><label for="vTal">The talent, for the rest of this scene (they must meet its requirements)</label>
       <input id="vTal" list="vTalL" maxlength="60"><datalist id="vTalL">${DATA.filter(e => e.section === "talents").map(e => html`<option value="${e.title}"></option>`)}</datalist></div></div>
       <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label>
       <input id="vComp" type="text" maxlength="80"></div>
@@ -343,7 +343,10 @@ onDlg("val=go", () => {
     const st = /special technique/i.test(how) ? $("#vTal").value.trim() : "",
       got = st && stGrant(c, st, c.sceneId);
     const how2 = dir && $("#vHow2W") ? $("#vHow2").value : ""; // The Ends Justify the Means (p. 152)
-    text = c.name + " spent Determination on “" + which + "”: " + how + (how2 ? ", and " + how2 + " (The Ends Justify the Means)" : "") + (got ? ", " + st.slice(0, 60) + " for the rest of the scene" : "") + ". Now " + c.det + " of 3.";
+    // Superior Ambition (Klingon QuchHa', Species p. 64): add 3 Threat for two benefits
+    const amb = $("#vAmb") && $("#vAmb").checked ? $("#vAmb2").value : "";
+    if (amb) state.threat += 3;
+    text = c.name + " spent Determination on “" + which + "”: " + how + (how2 ? ", and " + how2 + " (The Ends Justify the Means)" : "") + (amb ? ", and " + amb + " (Superior Ambition: +3 Threat)" : "") + (got ? ", " + st.slice(0, 60) + " for the rest of the scene" : "") + ". Now " + c.det + " of 3.";
     if (how === SPIRIT) {
       state.momentum = Math.min(6, state.momentum + 3); // Spirit of Discovery (p. 152)
       text += " The pool is now " + state.momentum + ".";
@@ -376,7 +379,7 @@ onDlg("val=go", () => {
   addLog(text, c.sceneId);
   notifyChar(c, text);
   save();
-  if (faith || how === SPIRIT) pools();
+  pools(); // Faith of the Heart, Spirit of Discovery and Superior Ambition change the pools
   renderRoster();
   renderScene();
   closeDlg();
@@ -409,7 +412,9 @@ function turnDone(c) {
   sc.strafeRe = null;
   // init: the offer to keep the initiative, while both sides still have someone to act. turn: whose turn it is now, the
   // other side's, or this side's again when the other side has no one left; "" when the round is over (Core p. 277)
-  sc.init = left(sc, other) && left(sc, side) ? {side, by: c.name, id: c.id} : null;
+  // Slowing (Core p. 227): a ship of this side hit by it this round, so no one aboard can keep the initiative
+  const slowed = state.chars.some(x => x.sceneId === sc.id && isShip(x) && sideOf(x) === side && x.slowed === sc.round) || c.chilled === sc.round; // and Chilling (A&A p. 46)
+  sc.init = !slowed && left(sc, other) && left(sc, side) ? {side, by: c.name, id: c.id} : null;
   sc.turn = left(sc, other) ? other : left(sc, side) ? side : "";
   sc.acting = "";
 }
@@ -420,7 +425,10 @@ function roundStartLines(sc) {
   const here = state.chars.filter(x => x.sceneId === sc.id && !x.defeated),
     crew = here.filter(isCrew),
     foes = here.some(x => !crewSide(x) && takesTurns(x));
-  const env = +sc.envT ? ["The environment's turn: +" + sc.envT + " Threat came in with this round (p. 328). Spend it to make things worse."] : [];
+  const env = [];
+  // Survivor of X (Core p. 216): Ready for Battle, so an enemy ship going first in the first round costs 1 more Threat
+  const rfb = sc.round <= 1 && here.find(x => isShip(x) && sideOf(x) === "crew" && list(x.traits).concat(list(x.special).map(t => t.name)).some(t => /^survivor of\b|^ready for battle$/i.test(String(t))));
+  if (rfb) env.push("Ready for Battle (" + rfb.name + ", Core p. 216): for an enemy ship to take the first turn this round, spend 1 more Threat.");
   if (!foes || here.some(x => x.acted || (x.turns || 0) > 0)) return here.some(x => x.acted || (x.turns || 0) > 0) ? [] : env;
   return env.concat(momentLines(
     (sc.round <= 1 ? talentMoment(crew, "first", speciesName, sc.round) : []).concat(talentMoment(crew, "round", speciesName, sc.round))
@@ -432,19 +440,32 @@ function freeKeep(sc) {
     k = talentMoment(crew, "keep", speciesName, sc.round);
   return k.find(r => r.n === "Quick to Action") || (sc.decisive !== sc.round && k.find(r => r.n === "Decisive Leadership")) || null;
 }
+// the environment's turn (Core p. 328): once a round, at the point in the order the GM chooses, it adds its Threat
+const envTurnBtn = sc =>
+  +sc.envT && sc.envDue === sc.round ? html`<button class="btn" data-init="env">The environment's turn: +${String(sc.envT)} Threat (p. 328)</button> ` : "";
+// the NPCs' own free keeps (A&A pp. 68, 83 and 89): Quick to Action in a combat's first round, Decisive Leadership once a
+// round, for that NPC or its allies
+function npcFreeKeep(sc) {
+  const foes = state.chars.filter(x => x.sceneId === sc.id && !crewSide(x) && !x.defeated && !isShip(x));
+  const q = sc.round <= 1 && foes.find(x => hasTalent(x, "Quick to Action"));
+  if (q) return {n: "Quick to Action", by: q.name};
+  const d = sc.npcDecisive !== sc.round && foes.find(x => hasTalent(x, "Decisive Leadership"));
+  return d ? {n: "Decisive Leadership", by: d.name} : null;
+}
 function renderInit() {
   const sc = cur(),
     i = sc.init;
   if (!i) {
-    const L = roundStartLines(sc);
-    $("#initRow").hidden = !L.length;
-    if (L.length) $("#initBar").innerHTML = html`<span class="sub">${L.join(" ")}</span>`;
+    const L = roundStartLines(sc),
+      eb = envTurnBtn(sc);
+    $("#initRow").hidden = !L.length && !eb;
+    $("#initBar").innerHTML = L.length || eb ? html`${eb}<span class="sub">${L.join(" ")}</span>` : "";
     return;
   }
   $("#initRow").hidden = false;
   const crew = i.side === "crew",
     again = sc.keptBy === i.side;
-  let h = html`<span>${i.by}'s turn is done. Next turn goes to ${crew ? "the NPCs" : "the crew"}.</span> `;
+  let h = html`${envTurnBtn(sc)}<span>${i.by}'s turn is done. Next turn goes to ${crew ? "the NPCs" : "the crew"}.</span> `;
   if (again)
     h += html`<span class="sub">
       ${crew ? "The crew" : "The NPCs"} kept it last time, so cannot again until the other side has acted.</span>`;
@@ -457,9 +478,10 @@ function renderInit() {
       <button class="btn" data-init="t">Keep it: add 2 Threat</button>`;
   else
     h +=
-      state.threat >= 2
+      (npcFreeKeep(sc) ? html`<button class="btn" data-init="gf">Keep the initiative: free (${npcFreeKeep(sc).n}, ${npcFreeKeep(sc).by})</button>` : "") +
+      (state.threat >= 2
         ? '<button class="btn" data-init="g">Keep the initiative: 2 Threat</button>'
-        : '<span class="sub">Keeping it needs 2 Threat.</span>';
+        : '<span class="sub">Keeping it needs 2 Threat.</span>');
   h += html`<button class="btn" data-init="pass">${again ? "OK" : "Pass the turn"}</button>`;
   $("#initBar").innerHTML = h;
 }
@@ -468,6 +490,16 @@ $("#initBar").addEventListener("click", ev => {
   if (!b) return;
   const sc = cur(),
     i = sc.init;
+  if (b.dataset.init === "env") {
+    if (sc.envDue !== sc.round) return;
+    const n = clamp(+sc.envT || 0, 0, 3);
+    sc.envDue = 0;
+    state.threat += n;
+    addLog("Round " + sc.round + ": the environment's turn adds " + n + " Threat (Core p. 328). Spend it to make things worse.", sc.id);
+    save();
+    pools();
+    return renderInit();
+  }
   if (!i) return;
   const k = b.dataset.init;
   if (k !== "pass") {
@@ -482,6 +514,11 @@ $("#initBar").addEventListener("click", ev => {
       if (!fk) return;
       if (fk.n === "Decisive Leadership") sc.decisive = sc.round;
       dlg.freeKeep = fk.n;
+    } else if (k === "gf") {
+      const nk = npcFreeKeep(sc);
+      if (!nk) return;
+      if (nk.n === "Decisive Leadership") sc.npcDecisive = sc.round;
+      dlg.freeKeep = nk.n;
     } else state.threat -= 2;
     sc.keptBy = i.side;
     addLog(
@@ -495,7 +532,7 @@ $("#initBar").addEventListener("click", ev => {
             ? "added 2 Threat"
             : k === "s"
               ? "free, Strafing Run: the next attack may re-roll one d20"
-              : k === "f"
+              : k === "f" || k === "gf"
                 ? "free, " + dlg.freeKeep
                 : "2 Threat") +
         ").",

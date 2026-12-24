@@ -40,6 +40,14 @@ function startingGear(o) {
   if (o.starfleet) weapons.push(duty === "security" || seniorRank(o.rank) ? "Phaser type-2" : "Phaser type-1");
   // a medkit holds a hypospray (Core p. 246), which is also a weapon (Sheet row 39)
   if (std.includes("medkit")) weapons.push("Anesthetic hypospray");
+  // talents and species that make an item standard issue: Warrior's Spirit's mek'leth (a blade) or bat'leth (Core p. 153),
+  // The Ushaan's Ushaan-tor (a blade, p. 151), a Terran's dagger (Species p. 108), Piratical Understanding's multi-key
+  // (Species p. 89)
+  const tal = n => list(o.talents).some(t => String(t).trim().toLowerCase() === n.toLowerCase());
+  if (tal("Warrior's Spirit")) weapons.push(o.batleth ? "Heavy blade (bat'leth)" : "Blade");
+  if (tal("The Ushaan") && !weapons.includes("Blade")) weapons.push("Blade");
+  if (/^terran$/i.test(String(o.species || "").trim())) weapons.push("Knife or dagger");
+  if (tal("Piratical Understanding") && !std.includes("multikey")) std.push("multikey");
   return {gear: Object.assign({std, carried: [], worn: ""}, o.starfleet ? {} : {civ: true}), weapons, duty};
 }
 
@@ -130,7 +138,13 @@ function gearCost(picks, o) {
       if (seen.has(key) || (i.kind === "weapon" && list(o.drawn).includes(i.name))) esc = 0;
       seen.add(key);
       if (!o.now) opp = esc = 0;
-      return {name: i.name, kind: i.kind, opp, esc};
+      // an item not normally available, through the Merchant's benefit: 1 Threat each (Core p. 138)
+      const rare = i.kind === "weapon" && /not available/i.test(String((i.w || {}).cost || "")) ? 1 : 0;
+      return {name: i.name, kind: i.kind, opp, esc, rare: o.now ? rare : 0};
     }).filter(Boolean);
-  return {lines, opp: lines.reduce((n, l) => n + l.opp, 0), esc: lines.reduce((n, l) => n + l.esc, 0)};
+  // cutOne: The Great Material Continuum (Core p. 106) or Expert Quartermaster (Species p. 15), once a session: 1 less
+  // Opportunity on one item (the first that costs any)
+  const cut = o.cutOne ? lines.find(l => l.opp > 0) : null;
+  if (cut) (cut.opp -= 1), (cut.cut = true);
+  return {lines, opp: lines.reduce((n, l) => n + l.opp, 0), esc: lines.reduce((n, l) => n + l.esc, 0), rare: lines.reduce((n, l) => n + l.rare, 0), cut: !!cut};
 }

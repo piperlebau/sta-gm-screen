@@ -222,14 +222,9 @@ Subagents (your judgment):
    Multi-Discipline (a second role), service records (her Enterprise-D has none yet).
 8. **Leftovers:** Inertia needs zones. Check Bedside Manner and Triage in the code.
 9. **Full check findings (docs/check/fullcheck-1224-ledger.md):** her calls on all 20 open book issues are DONE
-   (12-24, R98 to R117, R87). The clear fixes are DONE (12-24, CHANGELOG). Feature-sized findings left for her to
-   pick: Orb Experience's extra value slot; Cortical Node (two attributes shut); QuchHa' Superior Ambition; No Time
-   to Rest (Toolkit p. 38); Durable minors (A&A p. 20); standard-issue gear from talents (Warrior's Spirit, Ushaan-tor,
-   Terran dagger, multi-key); Merchant, Great Material Continuum and Expert Quartermaster cost cuts; Multi-Discipline
-   and Adaptable Energy Weapons choices; the GM's year exception for ship talents; the environment's own turn; Slowing
-   blocking Keep the Initiative; Ship's Doctor's Crew Support limit; Blue Orion taking Orion talents; the Constitution's
-   Member World trait; milestone extras (Liberated Borg, Osnullus); extra Reputation questions; Ready for Battle; A&A
-   NPC keep-initiative talents; TM mines. Then the 242 missing modifiers (docs/rules/modifiers.json).
+   (12-24, R98 to R117, R87). The clear fixes and the feature-sized findings are DONE (12-24, CHANGELOG), except Cortical Node (needs Borg implants
+   recorded). Species research for the NPC filters waits on her review: Sheet "Species research for the NPC filters"
+   (claude.ai artifact BZQsGYt7XDeA476YtusAjV), working copy docs/research/species-1224.json (lookup notes beside it). Then the 242 missing modifiers (docs/rules/modifiers.json).
 
 - **Test suite follow-ups (audit 12-24):** the suites open every card in the roster (`STA_OPEN_ALL`, a layout users
   never see since the 12-15 board); move tests to a helper that focuses the character first. gm `features` forces the

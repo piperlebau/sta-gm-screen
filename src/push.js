@@ -398,11 +398,10 @@ function spendDlg(k) {
       For the start of an adventure. ${pcs ? html`${pcs} player ${pcs === 1 ? "character" : "characters"}: ${n} Threat. ` : "Add the player characters first. "}Use more for high stakes, less for a quiet story.</span></div>
       <button type="button" class="btn" data-tstart="${n}"${pcs ? "" : raw(" disabled")}>Set Threat to ${n}</button></div>`;
     // the environment's turn (Core p. 328; council M8): a scene that worsens by itself, like a burning building, adds
-    // Threat every round. The book gives it a turn within the normal order; the app adds it when Next round starts
-    // (roster.js nextRoundGo): a simplification, flagged in the full check 12-24 as a later feature
+    // Threat every round, on a turn of its own within the normal order: the turn bar's button (play.js envTurnBtn)
     const ev = +cur().envT || 0;
     h += html`<div class="spRow"><div><b>The environment's turn</b> <span class="sub">this scene, each round</span><br><span class="sub">
-      For a scene that worsens by itself, like a burning building. The book gives it a turn within the round's order (p. 328); the app adds the Threat when Next round starts.</span></div>
+      For a scene that worsens by itself, like a burning building. It takes a turn of its own each round (p. 328): a button on the turn bar adds its Threat when you choose.</span></div>
       <span><label class="sr" for="envT">Threat each round</label><select id="envT">${[0, 1, 2, 3].map(v => html`<option value="${v}"${v === ev ? " selected" : ""}>${v ? "+" + v + " a round" : "None"}</option>`)}</select></span></div>`;
   }
   for (const id of P.tables) {

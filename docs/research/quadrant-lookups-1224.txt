@@ -1,0 +1,29 @@
+# quadrant lookups 12-24 (species: quadrant | source | phrase)
+Orion: Alpha | MA Orion | "a warp-capable humanoid species from the Alpha Quadrant"
+Deltan: Alpha | MA Deltan | Delta IV "located in the Alpha Quadrant"
+Caitian: Alpha | MA Cait | "Cait was a star system in the Alpha Quadrant"
+Kellerun: Alpha | MA Kellerun | "native to the Alpha Quadrant" (citing StarTrek.com)
+Horta: Alpha | MA Janus VI | "located in the Alpha Quadrant"
+Grazerite: Alpha | MA Grazer | "an Alpha Quadrant quaternary system"
+Kzinti: Alpha | MA Kzin | "inhabited planet in the Alpha Quadrant"
+Barzan: Alpha | MA Unnamed Alpha and Beta Quadrant star systems | Barzan system, Alpha Quadrant
+Ba'ku: Alpha | MA Unnamed Alpha and Beta Quadrant star systems | Ba'ku system in the Briar Patch, Alpha Quadrant
+Bandi: Alpha | Wikipedia List of Star Trek aliens | "native to the planet Deneb IV in the Alpha Quadrant"
+Pakled: Alpha | DITL species list | "Alpha quadrant species"
+Child of Tama: Alpha | DITL species list | "Alpha Quadrant species"
+Betelgeusian: Beta | MA Betelgeuse | "in the Beta Quadrant"
+Illyrian: Beta | MA Illyrian + Delphic Expanse | native to the former Delphic Expanse, "Beta Quadrant"
+Xindi: Beta | MA Delphic Expanse | Expanse "Beta Quadrant"
+Nausicaan: Beta | MA Nausicaan | homeworld Nausicaa in the Beta Quadrant
+Gorn: Beta | MA Gorn | "from the Beta Quadrant"
+Talarian: Alpha | MA Talarian | "native to the Alpha Quadrant"
+Dopterian: Alpha | MA Dopterian | "found throughout the Alpha Quadrant"
+Vau N'Akat: Delta | MA Vau N'Akat | "native to the planet Solum in the Delta Quadrant"
+Edosian: Alpha | Memory Beta Edosian | "native to planet Edos in the Alpha Quadrant" (licensed)
+Son'a: Beta | Memory Beta Son'a | Son'a Prime "in the Beta Quadrant" (licensed)
+Yridian: Beta | Memory Beta Yridian | "native to the planet Yridia, in the galaxy's Beta Quadrant" (licensed)
+Rigellian Chelon, Rigellian Jelna: Beta | Memory Beta Rigel | "located in Federation space in the Beta Quadrant" (Decipher RPG, licensed)
+Zakdorn: Beta? | MA Zakdorn | "might possibly be ... in the Beta Quadrant" (tentative; Memory Beta silent)
+Alpha or Beta (not one): Lissepian (MA, MB), Malcorian (MA), Kelpien (MB)
+Not stated (MA and MB): Aurelian, Bynar, Chameloid, Efrosian, El-Aurian, Ktarian, Lurian, Medusan, Saurian, Xahean, Sheliak, Antican, Acamarian, Angosian, Hekaran, Mintakan, Selay, Ullian, Satarran, Lysian, Kwejian, Lanthanite
+Fetch failed: Brikar, Antedean, Exocomp (MA)

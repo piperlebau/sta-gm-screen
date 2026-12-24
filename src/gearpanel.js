@@ -11,7 +11,7 @@ function gearDlg(c) {
     // the role decides the duty when it can; otherwise the career's major department, guessed and shown to confirm
     const byRole = !!DUTY_ROLE[c.role];
     if (dlg.gearMajorFor !== c.id) (dlg.gearMajorFor = c.id), (dlg.gearMajor = gearGuessMajor(c));
-    const sg = startingGear({role: c.role || "", rank: c.rank || "", major: byRole ? "" : dlg.gearMajor, starfleet: !!rankOf(c)});
+    const sg = startingGear({role: c.role || "", rank: c.rank || "", major: byRole ? "" : dlg.gearMajor, starfleet: !!rankOf(c), talents: list(c.special).map(x => x.name), species: speciesName(c)});
     body = html`${
       byRole
         ? ""
@@ -67,7 +67,7 @@ onDlg("gear", b => {
     v = b.dataset.gear;
   if (!c) return;
   if (v === "fill") {
-    const sg = startingGear({role: c.role || "", rank: c.rank || "", major: DUTY_ROLE[c.role] || dlg.gearMajorFor !== c.id ? "" : dlg.gearMajor, starfleet: !!rankOf(c)});
+    const sg = startingGear({role: c.role || "", rank: c.rank || "", major: DUTY_ROLE[c.role] || dlg.gearMajorFor !== c.id ? "" : dlg.gearMajor, starfleet: !!rankOf(c), talents: list(c.special).map(x => x.name), species: speciesName(c)});
     c.gear = sg.gear;
     const wt = typeof WEAPONS === "function" ? WEAPONS() : [];
     sg.weapons.forEach(n => {
@@ -106,6 +106,10 @@ onDlg("gear", b => {
 const gearScene = c => state.scenes.find(s => s.id === c.sceneId) || cur();
 // another player character with the Merchant role (Core p. 138): their benefit can pay for this character's gear
 const merchantFor = c => state.chars.find(x => x !== c && x.kind === "pc" && x.role === "Merchant" && !x.defeated);
+// once a session, 1 less Opportunity on one item: The Great Material Continuum (Ferengi, Core p. 106), Expert Quartermaster
+// (Barzan, Species p. 15). The session is the session clock's (play.js state.sessionStart)
+const cutOneBy = c =>
+  c.cutUsed === state.sessionStart ? "" : /^ferengi$/i.test(speciesName(c)) || hasTalent(c, "The Great Material Continuum") ? "The Great Material Continuum" : hasTalent(c, "Expert Quartermaster") ? "Expert Quartermaster" : "";
 const gearHurry = c => {
   const sc = gearScene(c);
   return (
@@ -123,11 +127,12 @@ function gearOffer(c) {
     item: it.filter(x => x.kind === "item" || x.kind === "trait"), // a trait kind (pattern enhancers, R87) is listed with items
     worn: it.filter(x => x.kind === "worn"),
     team: it.filter(x => x.kind === "team"),
-    weapon: obtainableWeapons(WEAPONS())
+    // with a Merchant's benefit, weapons not normally available too (Core p. 138: 1 Threat each)
+    weapon: obtainableWeapons(WEAPONS()).concat(dlg.ob && dlg.ob.merchant ? list(WEAPONS()).filter(w => /not available/i.test(String(w.cost || ""))) : [])
   };
 }
 function obtainDlg(c, ask) {
-  dlg.ob = {charId: c.id, now: gearHurry(c), picks: [], sickbay: false, deadly: false, merchant: false, mom: null, ask: ask ? ask.id : ""};
+  dlg.ob = {charId: c.id, now: gearHurry(c), picks: [], sickbay: false, deadly: false, merchant: false, cut: false, mom: null, ask: ask ? ask.id : ""};
   if (ask) dlg.ob.picks = list(ask.picks).slice(0, 8);
   obDraw();
 }
@@ -135,10 +140,10 @@ function obState() {
   const o = dlg.ob,
     c = o && charById(o.charId);
   if (!c) return null;
-  const cost = gearCost(o.picks, {wt: WEAPONS(), now: o.now, sickbay: o.sickbay, deadly: o.deadly, drawn: c.drawn, role: c.role, merchant: o.merchant}),
+  const cost = gearCost(o.picks, {wt: WEAPONS(), now: o.now, sickbay: o.sickbay, deadly: o.deadly, drawn: c.drawn, role: c.role, merchant: o.merchant, cutOne: o.cut && !!cutOneBy(c)}),
     maxM = Math.min(cost.opp, state.momentum || 0),
     mom = o.mom == null ? maxM : clamp(o.mom, 0, maxM);
-  return {o, c, cost, maxM, mom, threat: cost.opp - mom + cost.esc};
+  return {o, c, cost, maxM, mom, threat: cost.opp - mom + cost.esc + cost.rare};
 }
 // the load after obtaining: worn armour and teams aren't carried; a weapon or a large item counts as it is
 function obOver(c, picks) {
@@ -171,7 +176,9 @@ function obDraw() {
       <optgroup label="Teams">${off.team.map(x => opt("g", x))}</optgroup><optgroup label="Weapons">${off.weapon.map(x => opt("w", x))}</optgroup></select><button type="button" class="btn" data-ob="add">Add</button></div>
     ${lines.length ? html`<ul class="gearList">${lines}</ul>` : html`<p class="sub">Nothing chosen yet.</p>`}${over ? html`<p class="gearOver">Too much to carry: ${String(over)} over. Overburdened unless something is put down.</p>` : ""}${
       o.now && med ? html`<label class="chk"><input type="checkbox" id="obSick"${o.sickbay ? " checked" : ""}> In sickbay: medical devices cost 1 less</label>` : ""
-    }${o.now && merchantFor(c) ? html`<label class="chk"><input type="checkbox" id="obMerch"${o.merchant ? " checked" : ""}> ${merchantFor(c).name}'s Merchant benefit (once an adventure): no Opportunity on up to three items</label>` : ""}${o.now && suit ? html`<label class="chk"><input type="checkbox" id="obDeadly"${o.deadly ? " checked" : ""}> A mission in a deadly environment: the suit is free</label>` : ""}${
+    }${o.now && merchantFor(c) ? html`<label class="chk"><input type="checkbox" id="obMerch"${o.merchant ? " checked" : ""}> ${merchantFor(c).name}'s Merchant benefit (once an adventure): no Opportunity on up to three items, and items not normally available for 1 Threat each</label>` : ""}${
+      o.now && cutOneBy(c) ? html`<label class="chk"><input type="checkbox" id="obCut"${o.cut ? " checked" : ""}> ${cutOneBy(c)} (once a session): 1 less Opportunity on one item</label>` : ""
+    }${o.now && suit ? html`<label class="chk"><input type="checkbox" id="obDeadly"${o.deadly ? " checked" : ""}> A mission in a deadly environment: the suit is free</label>` : ""}${
       o.now && cost.opp ? field("obMom", "Opportunity " + cost.opp + ": from Momentum, the rest adds Threat", mom, 0, maxM) : ""
     }
     <p class="svGear"><b>${o.now ? (cost.opp + cost.esc ? "Costs" : "Free") : "Free"}</b> ${
@@ -187,6 +194,7 @@ function obDraw() {
     else if (t.id === "obSick") (o.sickbay = t.checked), (o.mom = null), obDraw();
     else if (t.id === "obDeadly") (o.deadly = t.checked), (o.mom = null), obDraw();
     else if (t.id === "obMerch") (o.merchant = t.checked), (o.mom = null), obDraw();
+    else if (t.id === "obCut") (o.cut = t.checked), (o.mom = null), obDraw();
     else if (t.id === "obMom") o.mom = clamp(num("obMom", mom), 0, maxM), obLabel();
   });
   $("#dlgOk").disabled = !o.picks.length;
@@ -263,6 +271,8 @@ function obApply() {
     const h = WEAPONS().find(w => w.name === "Anesthetic hypospray");
     if (h) c.attacks = list(c.attacks).concat(h);
   }
+  const cutBy = cost.cut ? cutOneBy(c) : "";
+  if (cutBy) c.cutUsed = state.sessionStart;
   const paid = o.now && mom + threat;
   if (paid) {
     state.momentum = Math.max(0, (state.momentum || 0) - mom);
@@ -270,7 +280,7 @@ function obApply() {
   }
   gearOverTrait(c);
   const words = got.join(", ") + (paid ? ": " + [mom ? mom + " Momentum" : "", threat ? "+" + threat + " Threat" : ""].filter(Boolean).join(", ") + (cost.esc ? " (Escalation " + cost.esc + ")" : "") : o.now ? ": free" : ": no hurry, free") + " (Core pp. 238, 239).";
-  addLog(rankName(c) + " obtains " + words + (o.now && o.merchant && merchantFor(c) ? " " + merchantFor(c).name + "'s Merchant benefit used for this adventure (Core p. 138)." : ""), c.sceneId);
+  addLog(rankName(c) + " obtains " + words + (o.now && o.merchant && merchantFor(c) ? " " + merchantFor(c).name + "'s Merchant benefit used for this adventure (Core p. 138)." : "") + (cutBy ? " " + cutBy + " used for this session." : ""), c.sceneId);
   if (o.ask) {
     state.gearAsks = list(state.gearAsks).filter(x => x.id !== o.ask);
     notifyChar(c, "Your GM gave you: " + got.join(", ") + ".");

@@ -586,7 +586,7 @@ const VIEWS = {
             .map(x => html`<option value="${x.id}"${x.id === d.fin.role ? " selected" : ""}>${x.name}</option>`)}</optgroup>`
       )}</select>${d.fin.role ? raw((x => html`<p class="sub">${x.benefit} ${pg(x.page)}</p>`)(LP.roles.find(x => x.id === d.fin.role))) : ""}${
         d.fin.role === "expert" ? txt("fin.roleValue", "The Expert's extra value", d.fin.roleValue, "", "What your work means to you. You can leave it to decide in play.") : ""
-      }
+      }${(d.fin.talents || []).includes("Warrior's Spirit") ? html`<label for="wsBlade">Warrior's Spirit: your standard-issue blade</label><select id="wsBlade" data-sel="fin.batleth"><option value=""${d.fin.batleth ? "" : " selected"}>Mek'leth (a blade)</option><option value="1"${d.fin.batleth ? " selected" : ""}>Bat'leth (a heavy blade)</option></select><p class="sub">${pg(153)}</p>` : ""}${(d.fin.talents || []).includes("Orb Experience") ? txt("fin.orbValue", "Orb Experience's extra value", d.fin.orbValue, "", "A prophecy or insight from your vision (Core p. 151). You can leave it to decide in play.") : ""}
       <label for="rank">Rank (Starfleet and military)</label><select id="rank" data-sel="fin.rank">
       <option value="">None, or decide at the table</option>${rankOpts(r)}</select><p class="sub">${pg(LP.ranks.page)}</p>
       <label for="t-notes">Notes (optional)</label><textarea id="t-notes" data-text="fin.notes">${d.fin.notes || ""}</textarea>`;
@@ -665,14 +665,19 @@ function rankOpts(r) {
     </optgroup>`;
 }
 // talent requirements: departments and attributes are checked; species, traits and the rest are shown for the GM to judge
+// a variant (Blue Orion, Human Augment, Klingon QuchHa') may also take its original species' talents (Species p. 8)
+const spVariantOf = s =>
+  s ? list(SPECIES).filter(o => o !== s && o.name !== s.name && new RegExp("(^|[\\s-])" + o.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[\\s-])").test(s.name)) : [];
 function reqCheck(t, r) {
-  return talentReq(t.requirement, {species: r.species && r.species.name, species2: r.species2 && r.species2.name, at: r.at, dp: r.dp});
+  const also = spVariantOf(r.species).concat(spVariantOf(r.species2)).map(s => s.name);
+  return talentReq(t.requirement, {species: r.species && r.species.name, species2: r.species2 && r.species2.name, also, at: r.at, dp: r.dp});
 }
 function talentPool(r) {
   const sp = r.species,
     sp2 = r.species2 || null, // mixed heritage: both species' talents (Core p. 99)
+    bases = spVariantOf(sp).concat(spVariantOf(sp2)), // variants take their original species' talents too (Species p. 8)
     spTal = s => ((s && s.talents) || []).map(t => Object.assign({}, t, {sp: s})),
-    own = spTal(sp).concat(spTal(sp2)).map(({sp, ...t}) => ({
+    own = [sp, sp2].concat(bases).reduce((a, s) => a.concat(spTal(s)), []).filter((t, i, a) => a.findIndex(x => x.name === t.name) === i).map(({sp, ...t}) => ({
       id: "sp-" + t.name,
       name: t.name,
       text: t.text,
@@ -686,7 +691,7 @@ function talentPool(r) {
   const auto = new Set(r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name));
   return own.concat(
     TALENTS.filter(
-      t => (!auto.has(t.name) && !/^Species \(/.test(t.category)) || (sp && t.category === "Species (" + sp.name + ")") || (sp2 && t.category === "Species (" + sp2.name + ")")
+      t => (!auto.has(t.name) && !/^Species \(/.test(t.category)) || [sp, sp2].concat(bases).some(s => s && t.category === "Species (" + s.name + ")")
     ).map(
       t => Object.assign({}, t, {book: t.book || "core"})
     )
@@ -747,7 +752,8 @@ function talentList(r) {
 // starting gear (Core p. 141; gear.js): from the role, rank, career and its major department
 function lpGear() {
   const role = LP.roles.find(x => x.id === d.fin.role);
-  return startingGear({role: role ? role.name : "", rank: d.fin.rank || "", major: d.car.major || "", starfleet: /^sf-/.test(d.car.id || "")});
+  const sp = list(SPECIES).find(s => s.id === d.species.id);
+  return startingGear({role: role ? role.name : "", rank: d.fin.rank || "", major: d.car.major || "", starfleet: /^sf-/.test(d.car.id || ""), talents: d.fin.talents || [], species: sp ? sp.name : "", batleth: !!d.fin.batleth});
 }
 const gearLine = sg =>
   gearStdNames(sg.gear).join(", ") + (sg.weapons.length ? ". Weapons: " + sg.weapons.join(", ") : ". No sidearm (civilian)") + ".";
@@ -861,9 +867,11 @@ function aaoSheet() {
 function aaoFill(r) {
   const c = d.aao,
     left = r.open.depts;
-  const nv = cipValues(c); // the Expert role has one more (Core p. 138)
-  return html`<h4>${nv === 4 ? "Four more values" : "Three more values"}</h4><p class="sub">Your first is above.${nv === 4 ? " As an Expert, one of them is about what your work means to you." : ""} ${pg(nv === 4 ? 138 : 132)}</p>${Array.from({length: nv}, (_, i) =>
-    txt("aao.values." + i, "Value " + (i + 2) + (nv === 4 && i === 3 ? ", the Expert's" : ""), (c.values || [])[i], "")
+  const nv = cipValues(c), // the Expert role has one more (Core p. 138), and Orb Experience (p. 151)
+    ex = c.role === "expert",
+    orb = hasOrb(c.talents);
+  return html`<h4>${["Three", "Four", "Five"][nv - 3] || String(nv)} more values</h4><p class="sub">Your first is above.${ex ? " As an Expert, one of them is about what your work means to you." : ""}${orb ? " With Orb Experience, one is a prophecy or insight from your vision." : ""} ${pg(ex ? 138 : orb ? 151 : 132)}</p>${Array.from({length: nv}, (_, i) =>
+    txt("aao.values." + i, "Value " + (i + 2) + (ex && i === 3 ? ", the Expert's" : orb && i === nv - 1 ? ", the vision's" : ""), (c.values || [])[i], "")
   )}
     <h4>${r.nFocus > 6 ? html`${raw(r.nFocus)} focuses` : "Six focuses"}</h4>${r.nFocus > 6 ? html`<p class="sub">Six, plus ${raw(r.nFocus - 6)} from your species, role or talents. ${pg(143)}</p>` : ""}${Array.from({length: r.nFocus}, (_, i) => txt("aao.focuses." + i, "Focus " + (i + 1), (c.focuses || [])[i], ""))}
     <h4>The other departments</h4><p class="sub">${left.length ? "Still to give: " + left.join(", ") + "." : "All given."} Each of 3, 2, 2 and 1 goes to one department.</p>

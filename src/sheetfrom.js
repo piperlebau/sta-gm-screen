@@ -49,8 +49,8 @@ function cleanSheet(x) {
         const i = pool.indexOf(n);
         return i >= 0 && pool.splice(i, 1);
       });
-    // values: four open for an Expert (Core p. 138)
-    extra.open = {values: int(x.open.values, 0, 4, 0), focuses: int(x.open.focuses, 0, 12, 0), talents: int(x.open.talents, 0, 4, 0), depts};
+    // values: four open for an Expert (Core p. 138), five with Orb Experience too (p. 151)
+    extra.open = {values: int(x.open.values, 0, 5, 0), focuses: int(x.open.focuses, 0, 12, 0), talents: int(x.open.talents, 0, 4, 0), depts};
   }
   return Object.assign(extra, {
     name: str(x.name, 60) || "Unnamed",
