@@ -13,7 +13,8 @@ hits = []
 if os.path.isdir("/tmp/chk"):
     for b in BOOKS:
         for f in glob.glob(f"/tmp/chk/{b}/b*.txt"):
-            if q in norm(open(f, errors="ignore").read()): hits.append((b, int(re.search(r"b(\d+)", f).group(1))))
+            t = norm(open(f, errors="ignore").read())
+            if q in t or (" " in q.strip() and q.replace(" ", "") in t.replace(" ", "")): hits.append((b, int(re.search(r"b(\d+)", f).group(1))))
 else:
     t = json.load(open(os.path.join(ROOT, "docs/lookup/terms.json")))
     hits = [tuple(h) for k, v in t.items() if norm(k) == q for h in v]

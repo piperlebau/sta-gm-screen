@@ -12,7 +12,8 @@ PAGES = {}
 for b in BOOKS:
     for f in glob.glob(f"/tmp/chk/{b}/b*.txt"): PAGES[(b, int(re.search(r"b(\d+)", f).group(1)))] = lnorm(open(f, errors="ignore").read())
 def hits(term):
-    q = lnorm(term); return {k for k, t in PAGES.items() if len(q.strip()) >= 3 and q in t}
+    q = lnorm(term); z = q.replace(" ", "")
+    return {k for k, t in PAGES.items() if len(q.strip()) >= 3 and (q in t or (" " in q.strip() and z in t.replace(" ", "")))}
 items = {x["rid"]: x for x in json.load(open("/tmp/fc/items.json"))}
 SEC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "lookup", "sections.json")))
 seen, bad = {}, []

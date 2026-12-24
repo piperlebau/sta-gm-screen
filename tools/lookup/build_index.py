@@ -90,7 +90,8 @@ def walk2(x, path):
         nm = x.get("name") or x.get("title")
         if isinstance(nm, str) and any(k in x for k in ("text", "summary", "explain", "note", "blurb", "special", "ability")):
             key = norm(clean(nm))
-            app[path] = {"name": nm, "cites": [x.get("book") or "", x.get("page") or 0],
+            fb = {"species_a": "species", "species_b": "species", "c24": "c24", "npcs_quickstart": "qs"}.get(path.split(".json")[0], "")
+            app[path] = {"name": nm, "cites": [x.get("book") or fb, x.get("page") or 0],
                          "mentions": sorted(([b, n] for (b, n), t in NP.items() if len(key.strip()) >= 3 and key in t), key=lambda z: (BOOKS.index(z[0]), z[1])),
                          "related": related(x, key)}
         for k, v in x.items(): walk2(v, f"{path}.{k}")
