@@ -219,6 +219,12 @@ Subagents (your judgment):
    Multi-Discipline (a second role), service records (her Enterprise-D has none yet).
 8. **Leftovers:** Inertia needs zones. Check Bedside Manner and Triage in the code.
 
+- **Test suite follow-ups (audit 12-24):** the suites open every card in the roster (`STA_OPEN_ALL`, a layout users
+  never see since the 12-15 board); move tests to a helper that focuses the character first. gm `features` forces the
+  Ajax to Resistance 3; move it to the book's 4 (R32). Not yet checked: an extra minor action paid with Threat (R03),
+  Direct refusing Threat, and phone_test's privacy checks (lastAtk, ownerCid, practice scene) in the quick tier. About
+  100 s of fixed pauses could become settle()/until() waits.
+
 ## 10. Rulings to keep
 The rulings live in **docs/rules/rulings.json** (one source; read it before judging any rule). Each has the question,
 the ruling, the pages, the date, who made it, and its basis: the book says so, is silent, contradicts itself, or her

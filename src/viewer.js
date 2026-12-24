@@ -424,7 +424,6 @@ $("#dlgBody").addEventListener("change", async ev => {
   ev.target.value = "";
 });
 // Campaign file (in the Campaign dialog): back up, move or import; the rulebook PDFs are set up from there or from any page link
-$("#bookSetup").onclick = () => backupDlg();
 setTimeout(async () => {
   try {
     let asked = false;

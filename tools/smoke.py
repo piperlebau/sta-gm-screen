@@ -7,7 +7,8 @@ def check(name, ok, info=""):
     print(("ok   " if ok else "FAIL ") + name + (" " + str(info) if info and not ok else ""))
     if not ok: fails.append(name)
 async def main():
-    for f in ["dist/index.html", "local/public/index.html", "local/public/player.html", "dist/reference.html"]:
+    check("the table server's GM page is the published one", (ROOT / "dist/index.html").read_bytes() == (ROOT / "local/public/index.html").read_bytes())
+    for f in ["dist/index.html", "local/public/player.html", "dist/reference.html"]:
         h = (ROOT / f).read_text(); m = re.search(r"<script>([\s\S]*)</script>", h)
         r = subprocess.run(["node", "-e", "new Function(require('fs').readFileSync(0,'utf8'))"], input=m.group(1), text=True, capture_output=True)
         check("script parses: " + f, r.returncode == 0, r.stderr[-200:])

@@ -193,7 +193,7 @@ t = swap(t, 'b.textContent = "Roster, notes";', 'b.textContent = "My character";
 t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</title>')
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
-t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
+t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#saveNote,.row.ask{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
 papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "guidetext.js", "terms.js", "talentfx.js", "sheetview.js", "charcode.js", "player.js"])
 papp = GEAR_JS + papp
 one_name_each("player page", papp)
@@ -217,7 +217,7 @@ t = swap(t, 'b.textContent = "Roster, notes";', 'b.textContent = "My character";
 t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Reference</title>')
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Reference</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules, guides and words"')
-t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask,.pools,#rollBtn,#needBtn,.rosterBtn{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
+t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#saveNote,.row.ask,.pools,#rollBtn,#needBtn,.rosterBtn{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
 rapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "sheetview.js", "charcode.js", "sheetfrom.js", "sheetdata.js", "reference.js"])
 rapp = GEAR_JS + rapp
 one_name_each("player reference", rapp)

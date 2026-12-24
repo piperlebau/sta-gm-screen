@@ -1284,7 +1284,6 @@ const socialSeverity = o => {
   return n("succ") + Math.floor(n("mom") / 2) + n("lies") + n("evidence");
 };
 // a lie widens the liar's complication range by 1 (p. 281)
-const lieRange = lies => Math.max(0, parseInt(lies, 10) || 0);
 // a character resisting with Stress (pp. 277 and 278): not without a Stress track or while Fatigued; past the maximum, the
 // track fills and a complication follows
 function resistStress(c, sev) {

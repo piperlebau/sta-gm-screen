@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="sta-build" content="src-ec5443883095">
+<meta name="sta-build" content="src-6a546fd874b4">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STA 2e Player Reference</title>
@@ -593,7 +593,7 @@ ol.guide li{margin:0 0 6px}
 .nav{border-radius:0;height:44px;padding:0 12px;font:600 18px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--k-on-color)}
 .railfill{background:#3B3561;opacity:1;border-radius:0}
 .util{border:0;min-height:44px;padding:0 12px;text-align:right;color:var(--k-on-color);font:600 16px var(--head);letter-spacing:.06em;text-transform:uppercase}
-#joinBtn{background:var(--apricot)}#campBtn{background:var(--lilac)}#bookSetup{background:var(--sky);min-height:64px;border-radius:0 0 0 44px;display:flex;align-items:flex-end;justify-content:flex-end;padding-bottom:10px}
+#joinBtn{background:var(--apricot)}#campBtn{background:var(--lilac)}
 .lbar{display:flex;gap:4px;position:relative;grid-column:2}
 .lbar i{display:block}
 #frameTop{grid-row:1;height:16px}
@@ -823,7 +823,7 @@ body:not(.player) #app{grid-template-columns:128px minmax(0,1fr)}
 body:not(.player) #rail h1{min-height:52px;font-size:17px;padding:8px 10px 6px}
 body:not(.player) #sessClock{padding:4px 10px 5px}body:not(.player) #sessClock b{font-size:26px}body:not(.player) #sessClock span{font-size:11px}
 body:not(.player) .nav,body:not(.player) .util{height:auto;min-height:44px;padding:4px 10px;font-size:16px;display:flex;align-items:center;justify-content:flex-end;text-align:right;line-height:1.05}
-body:not(.player) .nav[data-s]:not([data-s=npcs]):not([data-s=__board]):not([data-s=__rules]):not([data-s=__notes]):not([data-s=__start]),body:not(.player) .rosterBtn,body:not(.player) #bookSetup{display:none}
+body:not(.player) .nav[data-s]:not([data-s=npcs]):not([data-s=__board]):not([data-s=__rules]):not([data-s=__notes]):not([data-s=__start]),body:not(.player) .rosterBtn{display:none}
 body:not(.player) .nav[aria-current=page]{background:var(--ink)}
 body:not(.player) .nav.startNav{background:var(--apricot)}body:not(.player) .nav.startNav[aria-current=page]{background:var(--ink)}body:not(.player) .nav.startNav[hidden]{display:none}
 body:not(.player) .railTog{flex-direction:column;align-items:flex-end;justify-content:center;background:var(--k-raised);color:var(--ink)}
@@ -1253,7 +1253,7 @@ body:not(.player) #sceneLow #noteScene2:focus{outline:2px solid var(--k-line);ou
 body:not(.player) :is(#noteScene2,#noteScene,#noteAll,#noteBig){font-family:var(--k-font-mono);font-size:14px;line-height:19px;white-space:pre;overflow-wrap:normal;tab-size:4}
 body:not(.player) #sceneLow #noteScene2{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
 #dlgBody .noteBig{width:100%;min-height:330px;resize:vertical;border:2px solid var(--k-line);border-radius:0 16px 16px 0;background:none;color:var(--k-ink);padding:10px 16px;font:16px/23px var(--k-font-body)}
-#mUp,#mDown,#tUp,#tDown,.nav.book,#bookSetup,#saveNote,.row.ask,.pools,#rollBtn,#needBtn,.rosterBtn{display:none!important}
+#mUp,#mDown,#tUp,#tDown,.nav.book,#saveNote,.row.ask,.pools,#rollBtn,#needBtn,.rosterBtn{display:none!important}
 #dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}
 /* ===== player page (redesign 2026-11): fuller LCARS frame, one column up to 600 px at every width. Rules in DESIGN.md ===== */
 body.player{--pf:var(--k-frame-quiet);--pb:var(--k-frame-quiet);--pf2:var(--k-frame-quiet-deep);--pl:max(8px,calc(50% - 292px))}
@@ -1708,10 +1708,8 @@ const fill = document.createElement("div"); fill.className = "railfill"; fill.se
 { const n = document.createElement("span"); n.id = "saveNote"; $("#frameBot i").after(n); }
 { const b = document.createElement("button"); b.id = "joinBtn"; b.className = "util"; b.textContent = "Join code"; b.hidden = true; rail.appendChild(b); }
 { const b = document.createElement("button"); b.id = "campBtn"; b.className = "util"; b.textContent = "Campaign"; rail.appendChild(b); }
-{ const b = document.createElement("button"); b.id = "bookSetup"; b.className = "util"; b.textContent = "Campaign file"; rail.appendChild(b); }
 rail.addEventListener("click", ev => { const b = ev.target.closest(".nav"); if(!b) return;
   if(b.dataset.s === "__roster"){ const sr = document.getElementById("sRosterPanel"); if(sr){ sr.scrollIntoView({block: "start"}); return; } document.body.classList.toggle("rv"); return; }
-  if(b.dataset.s === "__book"){ showPdf(null); return; }
   document.body.classList.remove("rv"); $("#q").value = ""; tokens = []; location.hash = b.dataset.s; section = b.dataset.s; render(); });
 function fromHash(){ const h = location.hash.slice(1); if(secName[h]){ section = h; if(!tokens.length) render(); } }
 addEventListener("hashchange", fromHash);
@@ -3361,7 +3359,6 @@ const socialSeverity = o => {
   return n("succ") + Math.floor(n("mom") / 2) + n("lies") + n("evidence");
 };
 // a lie widens the liar's complication range by 1 (p. 281)
-const lieRange = lies => Math.max(0, parseInt(lies, 10) || 0);
 // a character resisting with Stress (pp. 277 and 278): not without a Stress track or while Fatigued; past the maximum, the
 // track fills and a complication follows
 function resistStress(c, sev) {

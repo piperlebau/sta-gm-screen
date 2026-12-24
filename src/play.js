@@ -51,7 +51,6 @@ function rulesTabs() {
         )}`;
 }
 // older callers open and close the "drawer": that is now the Rules view
-const rulesDrawer = open => setView(open ? "rules" : "scene");
 {
   const r = render;
   render = function () {

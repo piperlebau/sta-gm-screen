@@ -92,9 +92,6 @@ function incomingItems() {
     });
   return out;
 }
-function incomingNeeds() {
-  return incomingItems().filter(x => x.need).length;
-}
 function renderIncoming() {
   const box = $("#inList");
   if (!box) return;

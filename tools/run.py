@@ -26,6 +26,11 @@ if "--build" in sys.argv:
     r = subprocess.run(["python3", "build.py", "data"], cwd=ROOT, capture_output=True, text=True)
     if r.returncode: sys.exit("build failed:\n" + r.stdout[-2000:] + r.stderr[-2000:])
 out = pathlib.Path("/tmp/sta-tests"); out.mkdir(exist_ok=True)
+# one run at a time: the server suites share ports and local/campaign.json, so two runs at once corrupt each other
+import fcntl
+_lock = open(out / ".lock", "w")
+try: fcntl.flock(_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except OSError: sys.exit("another test run is going (tools/run.py holds /tmp/sta-tests/.lock); wait for it to finish")
 failed, t_all = [], time.monotonic()
 for n in names:
     t0 = time.monotonic()

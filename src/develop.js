@@ -56,7 +56,6 @@ function noteValueUse(c, v, how) {
   return id;
 }
 const unnoteValueUse = (c, id) => c && id && (c.vuses = list(c.vuses).filter(u => u.id !== id));
-const useMark = how => (how === "+" ? "used it" : how === "-" ? "complied" : "challenged it");
 // the call back (p. 167): once an adventure, using a value, the player recalls an earlier log entry with it: +1 Determination
 function callBackHtml(c, v) {
   if (!c || c.kind !== "pc" || !v || v.startsWith("Directive: ")) return "";

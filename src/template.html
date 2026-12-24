@@ -435,7 +435,7 @@ ol.guide li{margin:0 0 6px}
 .nav{border-radius:0;height:44px;padding:0 12px;font:600 18px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--k-on-color)}
 .railfill{background:#3B3561;opacity:1;border-radius:0}
 .util{border:0;min-height:44px;padding:0 12px;text-align:right;color:var(--k-on-color);font:600 16px var(--head);letter-spacing:.06em;text-transform:uppercase}
-#joinBtn{background:var(--apricot)}#campBtn{background:var(--lilac)}#bookSetup{background:var(--sky);min-height:64px;border-radius:0 0 0 44px;display:flex;align-items:flex-end;justify-content:flex-end;padding-bottom:10px}
+#joinBtn{background:var(--apricot)}#campBtn{background:var(--lilac)}
 .lbar{display:flex;gap:4px;position:relative;grid-column:2}
 .lbar i{display:block}
 #frameTop{grid-row:1;height:16px}
@@ -665,7 +665,7 @@ body:not(.player) #app{grid-template-columns:128px minmax(0,1fr)}
 body:not(.player) #rail h1{min-height:52px;font-size:17px;padding:8px 10px 6px}
 body:not(.player) #sessClock{padding:4px 10px 5px}body:not(.player) #sessClock b{font-size:26px}body:not(.player) #sessClock span{font-size:11px}
 body:not(.player) .nav,body:not(.player) .util{height:auto;min-height:44px;padding:4px 10px;font-size:16px;display:flex;align-items:center;justify-content:flex-end;text-align:right;line-height:1.05}
-body:not(.player) .nav[data-s]:not([data-s=npcs]):not([data-s=__board]):not([data-s=__rules]):not([data-s=__notes]):not([data-s=__start]),body:not(.player) .rosterBtn,body:not(.player) #bookSetup{display:none}
+body:not(.player) .nav[data-s]:not([data-s=npcs]):not([data-s=__board]):not([data-s=__rules]):not([data-s=__notes]):not([data-s=__start]),body:not(.player) .rosterBtn{display:none}
 body:not(.player) .nav[aria-current=page]{background:var(--ink)}
 body:not(.player) .nav.startNav{background:var(--apricot)}body:not(.player) .nav.startNav[aria-current=page]{background:var(--ink)}body:not(.player) .nav.startNav[hidden]{display:none}
 body:not(.player) .railTog{flex-direction:column;align-items:flex-end;justify-content:center;background:var(--k-raised);color:var(--ink)}
@@ -1402,10 +1402,8 @@ const fill = document.createElement("div"); fill.className = "railfill"; fill.se
 { const n = document.createElement("span"); n.id = "saveNote"; $("#frameBot i").after(n); }
 { const b = document.createElement("button"); b.id = "joinBtn"; b.className = "util"; b.textContent = "Join code"; b.hidden = true; rail.appendChild(b); }
 { const b = document.createElement("button"); b.id = "campBtn"; b.className = "util"; b.textContent = "Campaign"; rail.appendChild(b); }
-{ const b = document.createElement("button"); b.id = "bookSetup"; b.className = "util"; b.textContent = "Campaign file"; rail.appendChild(b); }
 rail.addEventListener("click", ev => { const b = ev.target.closest(".nav"); if(!b) return;
   if(b.dataset.s === "__roster"){ const sr = document.getElementById("sRosterPanel"); if(sr){ sr.scrollIntoView({block: "start"}); return; } document.body.classList.toggle("rv"); return; }
-  if(b.dataset.s === "__book"){ showPdf(null); return; }
   document.body.classList.remove("rv"); $("#q").value = ""; tokens = []; location.hash = b.dataset.s; section = b.dataset.s; render(); });
 function fromHash(){ const h = location.hash.slice(1); if(secName[h]){ section = h; if(!tokens.length) render(); } }
 addEventListener("hashchange", fromHash);

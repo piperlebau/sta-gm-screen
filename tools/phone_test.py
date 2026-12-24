@@ -316,7 +316,7 @@ async def incoming(b):
         async def phone_roll(dice):
             await ph.click('#rollBtn'); await ph.click('[data-pickfor="rAttr"] [data-pk="control"]'); await ph.click('[data-pickfor="rDept"] [data-pk="security"]')
             await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", dice); await ph.click("#rGo"); await settle(900)
-        await gm.evaluate("window.STA_FADE_MS = 1500")  # a short fade instead of 6 s
+        await gm.evaluate("window.STA_FADE_MS = 1500")  # a short fade instead of 6 s (the roll itself settles for 0.9 s)
         await phone_roll("3 5")
         check("a routine phone roll shows in the tray", await gm.is_visible("#incoming") and "T'Lir: a roll" in await gm.inner_text("#inList") and not await gm.is_visible("#needBtn"))
         await gm.wait_for_timeout(2200)
@@ -453,11 +453,11 @@ async def playtest(b):
     await pl.fill("#sSpecies", "Human"); check("phone Quick character: a Human's is Fitness", await pl.evaluate("readSheet().stressMax") == 9)
     await shut(pl)
     # F8: routine notices fade once they have been on screen a few seconds; one the player must act on stays
-    await pl.evaluate("window.STA_FADE_MS = 1200; noteBar('The GM recorded a Value challenge.')"); await pl.wait_for_timeout(2500)
+    await pl.evaluate("window.STA_FADE_MS = 300; noteBar('The GM recorded a Value challenge.')"); await pl.wait_for_timeout(900)
     check("a notice doesn't fade while the rules cover it", not await pl.evaluate("document.querySelector('#pNoteBar').hidden"))
-    await pl.evaluate("closeDetail(); document.body.classList.add('rv')"); await pl.wait_for_timeout(2500)
+    await pl.evaluate("closeDetail(); document.body.classList.add('rv')"); await pl.wait_for_timeout(900)
     check("a routine notice fades by itself", await pl.evaluate("document.querySelector('#pNoteBar').hidden"))
-    await pl.evaluate("noteBar('Determination already paid: tap re-roll after your next roll.', true)"); await pl.wait_for_timeout(2500)
+    await pl.evaluate("noteBar('Determination already paid: tap re-roll after your next roll.', true)"); await pl.wait_for_timeout(900)
     await pl.evaluate("delete window.STA_FADE_MS")
     check("a notice to act on stays", await pl.is_visible("#pNoteBar"))
     # phone: Fatigued picker, Defeated, attack focus and opposed default (through the table server)

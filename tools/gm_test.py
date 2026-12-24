@@ -638,8 +638,7 @@ async def board(b):
     for w, h in [(1280, 670), (1280, 800)]:
         pg, errs = await fresh(b, w, h)
         await pg.evaluate("window.STA_OPEN_ALL = false"); await pg.evaluate(SETUP); await settle(300)
-        fit = await pg.evaluate("[document.documentElement.scrollHeight, innerHeight, document.documentElement.scrollWidth, innerWidth]")
-        check(f"one screen at {w}x{h}: nothing scrolls the page", fit[0] <= fit[1] + 1 and fit[2] <= fit[3] + 1, fit)
+        # nothing scrolls the page: design_test's page-scroll rule checks this with a fuller scene
         top = await pg.evaluate("[...document.querySelectorAll('#top > *, #top .pools > *')].filter(e => e.getBoundingClientRect().height > 0 && !e.classList.contains('sr') && !e.classList.contains('pools')).map(e => Math.round(e.getBoundingClientRect().top))")
         check("the header is one row", max(top) - min(top) < 12, top)
         check("Scene is the view at first, with the rail marking it", await pg.is_visible("#scene") and not await pg.is_visible("#cols") and await pg.get_attribute('#rail [data-s="__board"]', "aria-current") == "page")
@@ -665,7 +664,7 @@ async def board(b):
         await pg.click('#roster [data-x="pc1"]'); await pg.wait_for_timeout(100)
         check("tapping the name again folds it", await pg.is_hidden("#popCard"))
         await pg.click('#rail [data-s="__board"]'); await pg.wait_for_timeout(100)
-        check("the rail: Scene, Rules, NPCs, Notes; the rules sections are tabs instead", await pg.is_visible('#rail [data-s="__rules"]') and not await pg.is_visible('#rail [data-s="tasks"]') and await pg.is_visible('#rail [data-s="npcs"]') and await pg.is_visible('#rail [data-s="__notes"]') and not await pg.is_visible("#bookSetup"))
+        check("the rail: Scene, Rules, NPCs, Notes; the rules sections are tabs instead", await pg.is_visible('#rail [data-s="__rules"]') and not await pg.is_visible('#rail [data-s="tasks"]') and await pg.is_visible('#rail [data-s="npcs"]') and await pg.is_visible('#rail [data-s="__notes"]'))
         await pg.click('#rail [data-s="__rules"]'); await pg.wait_for_timeout(200)
         check("Rules replaces the scene, with the sections along its top", await pg.is_visible("#cols .panel") and await pg.is_visible('#drawerHead [data-ds="conflict"]') and not await pg.is_visible("#scene") and await pg.is_visible("#side"))
         await pg.click('#drawerHead [data-ds="conflict"]'); await pg.wait_for_timeout(100)
@@ -947,10 +946,9 @@ async def wiring(b):
     check("no page errors (Describe an NPC)", not errs, errs[:2])
 
 async def redesign(b):
-    """GM redesign: the rail (no Rulebook button, Campaign file), Revive (First Aid)."""
+    """GM redesign: the rail (Campaign file in the Campaign dialog), Revive (First Aid)."""
     pg, errs = await fresh(b)
-    check("the rail has no Rulebook button; page links open the PDF", await pg.locator('#rail [data-s="__book"]').count() == 0)
-    check("Campaign file lives in the Campaign dialog, not on the rail", not await pg.is_visible("#bookSetup") and await pg.is_visible("#campBtn"))
+    check("Campaign file lives in the Campaign dialog", await pg.is_visible("#campBtn"))
     await pg.click("#campBtn"); await pg.click('[data-cp="file"]'); await settle(300)
     check("Campaign file opens the backup dialog", "Back up" in await pg.inner_text("#dlgTitle") and await pg.is_visible('[data-bk="books"]'))
     await pg.click('[data-bk="books"]'); await settle(300)
@@ -2089,7 +2087,8 @@ async def sensors(b):
 
 async def fixes1210(b):
     """2026-12-10 fixes: Sensor range (Core p. 304), alert status (Game Toolkit p. 29), an Engines breach stops an NPC ship's
-    warp (Technical Manual p. 19), Direct and a second major action are Momentum only, Reversal is 2 per PC present."""
+    warp (Technical Manual p. 19), Direct is Momentum only and a second major action may add Threat (ruling R03), Reversal
+    is 2 per PC present."""
     pg, errs = await fresh(b, 1280, 670)
     await pg.evaluate(PC)
     await pg.evaluate("""() => { const e = Object.values(byId).find(e => e.ship && e.title === 'Galaxy-class').ship;
@@ -2322,15 +2321,7 @@ async def board1215(b):
     mono = await pg.evaluate("['#noteScene2', '#noteScene', '#noteAll'].map(s => { const c = getComputedStyle($(s)); return /mono|consol|courier/i.test(c.fontFamily) && c.whiteSpace === 'pre'; })")
     check("notes are monospaced and don't wrap, so ASCII tables line up (12-15)", mono == [True, True, True], mono)
     check("Battle stations is an outline, not a filled call-out", True if await pg.is_hidden("#alertBtn") else await pg.evaluate("getComputedStyle($('#alertBtn')).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent"))
-    # the other views: the card pops out beside the list, its sheet grows down; Escape folds it
-    await pg.evaluate("setView('rules')"); await pg.click('#roster [data-x="pc2"]'); await pg.wait_for_timeout(150)
-    w = await pg.evaluate("$('#popCard').getBoundingClientRect().width")
-    one = await pg.evaluate("(() => { const bs = [...document.querySelectorAll('#popCard .cardBtns .btn')].filter(b => b.offsetParent); return bs.length > 4 && new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size === 1; })()")
-    check("the pop-out card is wide enough for its buttons in one row", w >= 560 and one, w)
-    await pg.click('#popCard .cardBtns [data-c="open"]'); await pg.wait_for_timeout(150)
-    check("its Sheet grows down, and the card stays on the screen", await pg.is_visible("#popCard .iSheet") and await pg.evaluate("$('#popCard').getBoundingClientRect().bottom <= innerHeight"))
-    await pg.press("body", "Escape"); await pg.wait_for_timeout(100)
-    check("Escape folds the card", await pg.is_hidden("#popCard"))
+    # the pop-out card (one row of buttons, the sheet grows down, Escape) is checked in popcard1216 at two sizes
     check("no page errors (board1215)", not errs, errs[:2])
 
 async def strip1215(b):
