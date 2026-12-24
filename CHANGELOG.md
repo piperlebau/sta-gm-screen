@@ -3,6 +3,22 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-24 Full check, rule registers, test-runner housekeeping (Claude Opus 5.5)
+- Full check: every rule text (935 data entries) and page citation in code (839 lines) against every page the lookup
+  table lists for it, with exact-quote proof checked by script: 1540 of 1774 Correct. Findings in
+  docs/check/fullcheck-1224.md, the lead's book-verified ledger in fullcheck-1224-ledger.md. Not yet applied: waiting on
+  her calls (docs/rules/book-issues.json, open ones).
+- Lookup table (docs/lookup), all ten books: every term to every page, headings and sidebar boxes. tools/setup.sh
+  rebuilds it with the book and page text.
+- Rule registers (docs/rules): rulings.json (76; HANDOFF section 10 now points here), book-issues.json (37, 20 open),
+  modifiers.json (523 rules that change 20 mechanics; 242 not handled yet), verified.json (stamps: the next check covers
+  only what changed, tools/recheck/stamps.py).
+- Test runner: a books suite in quick and full (register references, replaced-ruling wording, page citations, book
+  labels, the 24-word copy check on all data, changes since the last book check); one run at a time (a lock); the test
+  audit's stale and duplicate checks removed, with the unreachable Campaign file rail button and four unused functions.
+- Built pages carry a source fingerprint (meta sta-build) to match a published page to the repo.
+- Docs: superseded reports to docs/archive with an index; November's changelog moved there.
+
 ## 2026-12-23 Recheck with proof, her calls on the book check (Claude Opus 5.5)
 - Her concern: other unread claims like the pattern enhancer one. The 193 items the 12-18 checkers marked Correct were
   rechecked blind, each statement backed by exact book words that a script confirmed on the page
