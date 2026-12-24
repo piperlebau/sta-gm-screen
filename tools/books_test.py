@@ -1,0 +1,81 @@
+"""The books suite (2026-12-24): keeps the rule registers honest. Fails on a broken register; warns on work to do.
+- docs/rules/rulings.json: ids unique; every replaced ruling names one that exists; every code or data file named in
+  "where" exists, and a name given after it (e.g. "rules.js cloakMod") is in that file.
+- docs/rules/book-issues.json: every ruling it links to exists. Open issues are listed (calls for the owner).
+- docs/rules/modifiers.json: every entry has a status; "code" and "shown" entries point at a file and name that exist.
+  Missing ones are listed, not failed (they are the backlog); an entry with no status fails.
+- Book labels: entries from the Species Sourcebook, Quickstart and 24th Century guide say their book (no label = Core).
+- Copy check: no data field shares a run of 24 words with the books (tools/copy_scan.py; skipped with a warning when
+  the books aren't prepared in /tmp/sta/raw).
+- Page citations: every data entry's cited page has its name on it (tools/lookup/page_check.py; accepted cases in
+  docs/rules/page-exceptions.json).
+- Verified stamps (tools/recheck/stamps.py): rule text changed since its last book check is listed as a warning.
+"""
+import json, os, re, subprocess, sys
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+fails, warns = [], []
+J = lambda p: json.load(open(os.path.join(ROOT, p)))
+def check_where(tag, where):
+    for m in re.finditer(r"([\w-]+\.(?:json|js))(?::\d+)?(?:[: ]([A-Za-z_][\w]*))?", where or ""):
+        f, name = m.group(1), m.group(2)
+        p = os.path.join(ROOT, "src" if f.endswith(".js") else "data", f)
+        if not os.path.exists(p): fails.append(f"{tag}: {f} doesn't exist"); continue
+        if name and name not in ("and", "or", "the", "too", "comments", "fn") and not re.search(r"\b" + re.escape(name) + r"\b", open(p).read()):
+            fails.append(f"{tag}: '{name}' not found in {f}")
+R = J("docs/rules/rulings.json")["rulings"]; ids = [r["id"] for r in R]
+if len(ids) != len(set(ids)): fails.append("rulings: duplicate ids")
+for r in R:
+    if r["status"] not in ("active", "replaced", "pending"): fails.append(f"{r['id']}: bad status")
+    if r["status"] == "replaced" and r["replaced_by"] not in ids: fails.append(f"{r['id']}: replaced_by {r['replaced_by']} missing")
+    if r["status"] == "active": check_where(r["id"], r["where"])
+# comments, text and tests still citing a replaced ruling (its stale_markers), unless the line says it was replaced
+import glob as _g
+for r in R:
+    for mk in r.get("stale_markers", []):
+        for f in _g.glob(os.path.join(ROOT, "src", "*.js")) + _g.glob(os.path.join(ROOT, "data", "*.json")) + _g.glob(os.path.join(ROOT, "tools", "*_test.*")):
+            for n, l in enumerate(open(f, errors="ignore"), 1):
+                if mk.lower() in l.lower() and not re.search(r"replac", l, re.I):
+                    fails.append(f"{os.path.relpath(f, ROOT)}:{n} cites replaced ruling {r['id']} ('{mk}')")
+I = J("docs/rules/book-issues.json")["issues"]
+for i in I:
+    if i["ruling"] != "open" and i["ruling"] not in ids: fails.append(f"{i['id']}: links to missing ruling {i['ruling']}")
+open_issues = [i["id"] for i in I if i["ruling"] == "open"]
+if open_issues: warns.append(f"{len(open_issues)} open book issues (calls for the owner): " + ", ".join(open_issues))
+pend = [r["id"] for r in R if r["status"] == "pending"]
+if pend: warns.append("pending rulings: " + ", ".join(pend))
+mp = os.path.join(ROOT, "docs/rules/modifiers.json")
+if os.path.exists(mp):
+    M = json.load(open(mp))["modifiers"]; miss = 0
+    for k, e in enumerate(M):
+        tag = f"modifier {e.get('mechanic')}/{e.get('name')}"
+        h = e.get("handled")
+        if h not in ("code", "shown", "missing", "n/a", "gm"): fails.append(f"{tag}: no status"); continue
+        if h in ("code", "shown"): check_where(tag, e.get("where"))
+        if h == "missing": miss += 1
+    if miss: warns.append(f"{miss} modifiers not handled yet (docs/rules/modifiers.json, handled: missing)")
+# book labels: an entry with no "book" is read as the Core everywhere, so entries from other books must say theirs
+for f, b in (("species_a", "species"), ("species_b", "species"), ("npcs_quickstart", "qs"), ("c24", "c24")):
+    def walk(x, path):
+        if isinstance(x, dict):
+            if isinstance(x.get("page"), int) and x["page"] > 0 and x.get("book") not in (b,):
+                fails.append(f"{path}: page {x['page']} without book \"{b}\"")
+            for k, v in x.items(): walk(v, f"{path}.{k}")
+        elif isinstance(x, list):
+            for i, v in enumerate(x): walk(v, f"{path}[{i}]")
+    walk(J(f"data/{f}.json"), f + ".json")
+if os.path.isdir("/tmp/sta/raw"):
+    import glob
+    r = subprocess.run(["python3", "-I", "tools/copy_scan.py", "24"] + sorted(glob.glob(os.path.join(ROOT, "data", "*.json"))), cwd=ROOT, capture_output=True, text=True)
+    if r.returncode: fails.append("copy check: " + r.stdout.strip()[-400:])
+else: warns.append("copy check skipped: books not prepared (sh tools/setup.sh)")
+if os.path.isdir("/tmp/chk/core"):
+    r = subprocess.run(["python3", "-I", "tools/lookup/page_check.py"], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode: fails.append("page citations: " + r.stdout.strip()[-600:])
+else: warns.append("page check skipped: page files not prepared (sh tools/setup.sh)")
+r = subprocess.run(["python3", "-I", "tools/recheck/stamps.py", "changed"], cwd=ROOT, capture_output=True, text=True)
+for l in r.stdout.splitlines():
+    if "changed since" in l and not re.search(r"\b0 changed since", l): warns.append("since the last book check: " + l.strip())
+for w in warns: print("  warn:", w)
+for f in fails: print("  FAIL:", f)
+print(f"BOOKS {'OK' if not fails else 'FAILED'}: {len(R)} rulings, {len(I)} book issues, {len(fails)} failures, {len(warns)} warnings")
+sys.exit(1 if fails else 0)

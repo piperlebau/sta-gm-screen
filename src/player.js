@@ -708,8 +708,7 @@ function setup() {
     db0 = diceBuy(num("rFree", 0), buy0),
     useM0 = $("#rUseM").checked ? Math.min(pub.momentum, db0.cost) : 0,
     po = $("#rPO").checked && !$("#rPO").disabled,
-    // a second major action is paid with Momentum only, never Threat (Core p. 289; the owner's answer 3 of 2026-12-10)
-    xmaj = !!($("#rXMaj") && $("#rXMaj").checked && !$("#rXMaj").disabled), // Threat may pay for it (p. 288; the owner, 12-17)
+    xmaj = !!($("#rXMaj") && $("#rXMaj").checked && !$("#rXMaj").disabled), // Threat may pay for it (p. 288; ruling R03)
     melee = !!(roll.atk && /melee/i.test((roll.atk.weapon || {}).type || "")),
     // Fatigued +1 (Core p. 278); within Reach of an enemy +1 unless it's a melee attack (p. 286); a second major action +1 (p. 289)
     base =

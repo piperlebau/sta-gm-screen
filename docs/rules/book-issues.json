@@ -1,0 +1,641 @@
+{
+ "note": "Where the books contradict themselves, misprint, or leave a gap. Each links to a ruling in rulings.json, or is open (a call for the owner).",
+ "issues": [
+  {
+   "id": "B01",
+   "kind": "contradiction",
+   "summary": "Lie tie: p. 280 says the target needs more successes; the opposed-task rule and the p. 281 example say matching is enough.",
+   "pages": [
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     280
+    ],
+    [
+     "core",
+     281
+    ]
+   ],
+   "ruling": "R05"
+  },
+  {
+   "id": "B02",
+   "kind": "contradiction",
+   "summary": "Pursuit tie: p. 295's rule says more successes; its example says at least as many.",
+   "pages": [
+    [
+     "core",
+     295
+    ]
+   ],
+   "ruling": "R06"
+  },
+  {
+   "id": "B03",
+   "kind": "contradiction",
+   "summary": "Extra actions and Threat: p. 288 allows Momentum or Threat; pp. 260, 264, 293 limit Threat to Immediate spends, and only p. 298 marks the extra minor action Immediate.",
+   "pages": [
+    [
+     "core",
+     260
+    ],
+    [
+     "core",
+     264
+    ],
+    [
+     "core",
+     288
+    ],
+    [
+     "core",
+     293
+    ],
+    [
+     "core",
+     298
+    ]
+   ],
+   "ruling": "R03"
+  },
+  {
+   "id": "B04",
+   "kind": "contradiction",
+   "summary": "Second major action in ship combat: p. 298 and the Reference Sheets say 2 Momentum after a successful task; p. 289 sets no such condition.",
+   "pages": [
+    [
+     "core",
+     289
+    ],
+    [
+     "core",
+     298
+    ],
+    [
+     "sheets",
+     17
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B05",
+   "kind": "contradiction",
+   "summary": "Sprint: Fitness + Security on p. 287, Fitness + Conn on p. 289.",
+   "pages": [
+    [
+     "core",
+     287
+    ],
+    [
+     "core",
+     289
+    ]
+   ],
+   "ruling": "R10"
+  },
+  {
+   "id": "B06",
+   "kind": "contradiction",
+   "summary": "Moq'var: printed Personal Threat 8 says Hardy is included, but the Major NPC rule already gives 8 for his two values.",
+   "pages": [
+    [
+     "core",
+     349
+    ],
+    [
+     "core",
+     356
+    ]
+   ],
+   "ruling": "R70"
+  },
+  {
+   "id": "B07",
+   "kind": "misprint",
+   "summary": "Romulan Uhlan's printed focuses are word for word T'Mek's; Minor NPCs get none.",
+   "pages": [
+    [
+     "core",
+     346
+    ],
+    [
+     "core",
+     348
+    ],
+    [
+     "core",
+     354
+    ],
+    [
+     "core",
+     356
+    ]
+   ],
+   "ruling": "R71"
+  },
+  {
+   "id": "B08",
+   "kind": "misprint",
+   "summary": "D'Deridex at Scale 7 keeps the Scale 6 values: Disruptor Banks 9, Tractor 5.",
+   "pages": [
+    [
+     "core",
+     209
+    ],
+    [
+     "core",
+     226
+    ],
+    [
+     "core",
+     228
+    ],
+    [
+     "core",
+     231
+    ],
+    [
+     "core",
+     365
+    ]
+   ],
+   "ruling": "R37"
+  },
+  {
+   "id": "B09",
+   "kind": "misprint",
+   "summary": "T'Liss stat block gives Disruptor Banks Close range; the weapon table makes all banks Medium.",
+   "pages": [
+    [
+     "core",
+     228
+    ],
+    [
+     "core",
+     365
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B10",
+   "kind": "misprint",
+   "summary": "Galor stat block points High-Resolution Sensors and Rugged Design to pp. 213 and 214; they are on pp. 223 and 225.",
+   "pages": [
+    [
+     "core",
+     223
+    ],
+    [
+     "core",
+     225
+    ],
+    [
+     "core",
+     366
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B11",
+   "kind": "misprint",
+   "summary": "T'Liss stat block's 'Prototype: see page 216' points at the service record, not the frame's cloak rule on p. 208.",
+   "pages": [
+    [
+     "core",
+     208
+    ],
+    [
+     "core",
+     216
+    ],
+    [
+     "core",
+     365
+    ]
+   ],
+   "ruling": "R36"
+  },
+  {
+   "id": "B12",
+   "kind": "misprint",
+   "summary": "Machine creature rule says 'heat and cost', almost certainly 'heat and cold'.",
+   "pages": [
+    [
+     "core",
+     350
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B13",
+   "kind": "contradiction",
+   "summary": "Jem'Hadar plasma rifle: Deadly 5 in the weapons table, 4 in the Jem'Hadar stat blocks.",
+   "pages": [
+    [
+     "core",
+     243
+    ],
+    [
+     "core",
+     361
+    ],
+    [
+     "aa",
+     57
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B14",
+   "kind": "contradiction",
+   "summary": "Personal forcefield: Core ties the sacrifice to avoiding and turns the Injury to Stun; A&A (Xirel) makes it a free avoid.",
+   "pages": [
+    [
+     "core",
+     245
+    ],
+    [
+     "aa",
+     79
+    ]
+   ],
+   "ruling": "R16"
+  },
+  {
+   "id": "B15",
+   "kind": "contradiction",
+   "summary": "Breach repair: p. 312's text says not during an adventure (days or more); its sidebar says about 6 hours per breach.",
+   "pages": [
+    [
+     "core",
+     312
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B16",
+   "kind": "ambiguous",
+   "summary": "Ramming: whose movement adds damage; the example adds distance for the rammer without describing the target moving.",
+   "pages": [
+    [
+     "core",
+     302
+    ],
+    [
+     "core",
+     309
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B17",
+   "kind": "ambiguous",
+   "summary": "A resister who beats the bar: p. 280 'no further effect'; p. 256 lets the winner keep Momentum.",
+   "pages": [
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     280
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B18",
+   "kind": "contradiction",
+   "summary": "Ram attack pair: p. 302 Daring + Conn; p. 307 and the Reference Sheets say all ship attacks use Control + Security.",
+   "pages": [
+    [
+     "core",
+     302
+    ],
+    [
+     "core",
+     307
+    ],
+    [
+     "sheets",
+     17
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B19",
+   "kind": "gap",
+   "summary": "Re-rolling a die twice: the Core is silent; Species p. 125 says it's not allowed 'as normal'.",
+   "pages": [
+    [
+     "core",
+     253
+    ],
+    [
+     "species",
+     125
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B20",
+   "kind": "gap",
+   "summary": "Eidetic Memory is a Difficulty 0 task that spends Momentum, but Difficulty 0 tasks aren't rolled unless the GM allows.",
+   "pages": [
+    [
+     "core",
+     254
+    ],
+    [
+     "species",
+     126
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B21",
+   "kind": "ambiguous",
+   "summary": "Untapped Potential: 'instead' on p. 132 can mean one or several ratings at the lowered ceiling.",
+   "pages": [
+    [
+     "core",
+     127
+    ],
+    [
+     "core",
+     132
+    ]
+   ],
+   "ruling": "R60"
+  },
+  {
+   "id": "B22",
+   "kind": "gap",
+   "summary": "Patched breaches: whether one still counts toward a destroyed system or critical damage.",
+   "pages": [
+    [
+     "core",
+     303
+    ],
+    [
+     "core",
+     311
+    ],
+    [
+     "core",
+     312
+    ]
+   ],
+   "ruling": "R41"
+  },
+  {
+   "id": "B23",
+   "kind": "contradiction",
+   "summary": "Ship damage thresholds: p. 311 (player ships) and p. 348 (NPC ships) word the one-system limit differently.",
+   "pages": [
+    [
+     "core",
+     311
+    ],
+    [
+     "core",
+     348
+    ]
+   ],
+   "ruling": "R43"
+  },
+  {
+   "id": "B24",
+   "kind": "contradiction",
+   "summary": "Alert: the Toolkit makes declaring an alert optional; Core p. 313's example raises shields and arms weapons before any turn.",
+   "pages": [
+    [
+     "core",
+     305
+    ],
+    [
+     "core",
+     313
+    ],
+    [
+     "toolkit",
+     29
+    ]
+   ],
+   "ruling": "R30"
+  },
+  {
+   "id": "B25",
+   "kind": "gap",
+   "summary": "Cloak found 'some other way': no Difficulty given.",
+   "pages": [
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     304
+    ]
+   ],
+   "ruling": "R35"
+  },
+  {
+   "id": "B26",
+   "kind": "gap",
+   "summary": "After decloaking, nothing says shields stay down until Prepare.",
+   "pages": [
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     305
+    ]
+   ],
+   "ruling": "R34"
+  },
+  {
+   "id": "B27",
+   "kind": "contradiction",
+   "summary": "c24 Tomed Incident: p. 13 a staged false flag with few deaths; p. 27 a real Romulan attack that killed over 4,000.",
+   "pages": [
+    [
+     "c24",
+     13
+    ],
+    [
+     "c24",
+     27
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B28",
+   "kind": "contradiction",
+   "summary": "c24 Occupation of Bajor: 2319 on p. 14 and p. 8; 2328 on the p. 130 timeline.",
+   "pages": [
+    [
+     "c24",
+     8
+    ],
+    [
+     "c24",
+     14
+    ],
+    [
+     "c24",
+     130
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B29",
+   "kind": "gap",
+   "summary": "Supporting character with one value: half Fitness, but nothing says whether talent bonuses are added before or after halving.",
+   "pages": [
+    [
+     "core",
+     278
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B30",
+   "kind": "gap",
+   "summary": "Emergency saucer separation: p. 196 says earlier breaches count for both only for normal separation.",
+   "pages": [
+    [
+     "core",
+     196
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B31",
+   "kind": "ambiguous",
+   "summary": "Pattern enhancers: Core prices one device (Opportunity 1, three needed); the TM heading is plural and its box turns the set into one trait.",
+   "pages": [
+    [
+     "core",
+     240
+    ],
+    [
+     "core",
+     247
+    ],
+    [
+     "tm",
+     57
+    ]
+   ],
+   "ruling": "R87"
+  },
+  {
+   "id": "B32",
+   "kind": "gap",
+   "summary": "Glancing Impact triggers on 'succeeding' at Evasive Action, which has no roll of its own.",
+   "pages": [
+    [
+     "core",
+     158
+    ],
+    [
+     "core",
+     302
+    ]
+   ],
+   "ruling": "R42"
+  },
+  {
+   "id": "B33",
+   "kind": "ambiguous",
+   "summary": "Favour cost: '+1 if commands a starship, or 2 if an admiral' can be read as alternatives (max 4) or stacking (max 5).",
+   "pages": [
+    [
+     "core",
+     172
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B34",
+   "kind": "gap",
+   "summary": "Ocampa telepathic talents: Esoteric Talents need GM approval (p. 155); the species ability doesn't say whether it waives that.",
+   "pages": [
+    [
+     "core",
+     155
+    ],
+    [
+     "species",
+     92
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B35",
+   "kind": "ambiguous",
+   "summary": "Ally NPC Escalation: the ally rule covers an NPC's own abilities, not a GM spend like Escalation.",
+   "pages": [
+    [
+     "core",
+     347
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B36",
+   "kind": "gap",
+   "summary": "Shields after decloak and reserve power after a scene: the book gives no end point for rerouted power.",
+   "pages": [
+    [
+     "core",
+     185
+    ],
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     303
+    ]
+   ],
+   "ruling": "open"
+  },
+  {
+   "id": "B37",
+   "kind": "ambiguous",
+   "summary": "'Protection 2' on species abilities (Changeling, Hologram, Horta) could be a set rating or a bonus.",
+   "pages": [
+    [
+     "species",
+     34
+    ]
+   ],
+   "ruling": "open"
+  }
+ ]
+}

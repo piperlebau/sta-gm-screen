@@ -11,7 +11,10 @@ pdftotext -layout "$SP" sp.txt
 mkdir -p raw
 pdftotext -raw "$CORE" raw/core.txt
 pdftotext -raw "$SP" raw/sp.txt
-for f in STA2e-Core-Rulebook-Updated-2025-03.pdf STA-2e-Quickstart-Guide-v1-1-1.pdf; do pdftotext -raw "$(book $f)" "raw/$f.txt"; done
+# and every other book, so the copy check covers all of them (2026-12-24: it used to skip the newer books)
+for f in STA2e-Core-Rulebook-Updated-2025-03.pdf STA-2e-Quickstart-Guide-v1-1-1.pdf STA2e-23rd-Century-Campaign-Guide.pdf \
+  STA2e-24th-Century-Campaign-Guide-v1-0-1.pdf STA2e-Allies-and-Adversaries.pdf STA2e-Game-Toolkit-Updated.pdf \
+  STA2e-Technical-Manual.pdf STA2e-Game-Screen.pdf STA2e-Reference-Sheets.pdf; do pdftotext -raw "$(book $f)" "raw/$f.txt"; done
 python3 -I -c "
 for src, pre in (('core.txt','p'),('sp.txt','sp')):
     for i, t in enumerate(open(src).read().split('\f'), 1): open(f'{pre}{i:03d}.txt','w').write(t)"

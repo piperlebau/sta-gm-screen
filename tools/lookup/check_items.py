@@ -36,6 +36,10 @@ for f in sorted(glob.glob(os.path.join(ROOT, "src", "*.js"))):
     for i, l in enumerate(lines, 1):
         if re.search(r"\bpp?\. \d", l):
             items.append({"rid": "", "kind": "code", "where": f"src/{os.path.basename(f)}:{i}", "line": l.strip()[:300]})
+import sys
+if "--only" in sys.argv:  # keep just the entries a stamps.py run listed as changed or never verified
+    only = set(json.load(open(sys.argv[sys.argv.index("--only") + 1])))
+    items = [x for x in items if x["where"] in only]
 for i, x in enumerate(items): x["rid"] = ("D" if x["kind"] == "data" else "C") + str(i)
 os.makedirs("/tmp/fc", exist_ok=True)
 json.dump(items, open("/tmp/fc/items.json", "w"), ensure_ascii=False, indent=0)

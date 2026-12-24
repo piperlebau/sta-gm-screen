@@ -581,7 +581,7 @@ async def fight(b):
         check("phone: a second major action is +1 and 2 Momentum", await ph.evaluate("[setup().diff, setup().cost].join()") == "3,2")
         await ph.evaluate("$('#rDiff').value = 0; rollInfo()")
         await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", "1 1 2"); await ph.dispatch_event("#rDice", "input"); await ph.click("#rGo"); await settle(800)
-        # paid with Momentum, never Threat (Core p. 289; the owner's answer 3 of 2026-12-10)
+        # paid with Momentum while there is enough; Threat only when it runs short (p. 288; ruling R03)
         check("phone: the GM screen records the second major action, paid with Momentum", await gm.evaluate("charById('pc1').xMaj") == 1 and await gm.evaluate("state.threat") == 0, await gm.evaluate("[state.momentum, state.threat]"))
         check("phone: Recover Stress offered after a success", await ph.locator("#pRecW").count() == 1)
         await ph.select_option("#pRecW", "pc2"); await ph.click('#rResult [data-r="recover"]'); await settle(800)

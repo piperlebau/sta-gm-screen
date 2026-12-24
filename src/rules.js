@@ -1122,7 +1122,7 @@ const directCost = leader => (hasTalent(leader, "Crisis Management") ? 0 : 1);
 const extraMajorUsed = (c, round) => !!c && !!round && c.xMaj === round;
 
 // opposed attack lost (pp. 256 and 290): the defender gains 1 Momentum per success short, and may spend 2 to Counterattack
-// tie: the tie goes to the first roller (seeing through a lie, p. 280; a chase, p. 295; Threat Gesture, p. 352), so the
+// tie: the tie goes to the first roller (a chase, p. 295, ruling R06; Threat Gesture, p. 352), so the
 // Difficulty is 1 more, and that point is no success short
 const oppGain = (diff, total, tie) => Math.max(0, (+diff || 0) - (+total || 0) - (tie ? 1 : 0));
 // any opposed task (p. 256): the reactive side's successes set the Difficulty. Each factor against them takes 1 off, not

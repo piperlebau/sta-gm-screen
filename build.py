@@ -22,6 +22,17 @@ KIT_CSS += "".join("--k-%s:%s;" % (x["name"], x["value"]) for fam in ("spacing",
 KIT_CSS += "".join("--k-font-%s:%s;" % (k, v) for k, v in KIT["type"]["families"].items()) + "}\n"
 KIT_CSS += "\n".join(l for l in (root / "design/kit/components/bundle.css").read_text().replace("--", "--k-").splitlines() if "preview only" not in l)
 assert "--k-k-" not in KIT_CSS and "</" not in KIT_CSS
+# version stamp (2026-12-24): a fingerprint of the sources each page was built from (src/, data/, build.py), so a
+# published page can be matched to the repo: rebuild and compare. A content fingerprint, not a commit or a date, so the
+# tracked built pages don't change on every build. <meta name="sta-build" content="src-<12 hex>"> in the head.
+import hashlib as _hl
+def _src_fingerprint():
+    h = _hl.sha1()
+    for f in sorted(list((root / "src").rglob("*")) + list((root / "data").rglob("*.json")) + [root / "build.py"]):
+        if f.is_file(): h.update(str(f.relative_to(root)).encode()); h.update(f.read_bytes())
+    return "src-" + h.hexdigest()[:12]
+BUILD_ID = _src_fingerprint()
+def stamp(page): return page.replace("<head>", '<head>\n<meta name="sta-build" content="' + BUILD_ID + '">', 1)
 def with_fonts(page):
     assert page.count("/*FONTS*/") == 1 and page.count("/*KIT*/") == 1, "fonts and kit placeholders"
     return page.replace("/*FONTS*/", FONT_CSS).replace("/*KIT*/", KIT_CSS)
@@ -144,13 +155,13 @@ app = GEAR_JS + app
 one_name_each("GM page", app)
 html = with_fonts((root / "src/template.html").read_text()).replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
-(root / "dist/index.html").write_text(html)
+(root / "dist/index.html").write_text(stamp(html))
 print(len(data), "entries;", len(html) // 1024, "KB;", problems or "no problems")
 
 # ---- local table server bundle: GM page plus a player page with no GM-only data
 import shutil
 loc = root / "local" / "public"; loc.mkdir(parents=True, exist_ok=True)
-(loc / "index.html").write_text(html)
+(loc / "index.html").write_text(stamp(html))
 for f in ["pdf.min.js", "pdf.worker.min.js"]:
     if (root / "dist" / f).exists(): shutil.copy(root / "dist" / f, loc / f)
 PSEC = ["tasks", "conflict", "starships", "gear", "species", "talents"]
@@ -187,7 +198,7 @@ papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js
 papp = GEAR_JS + papp
 one_name_each("player page", papp)
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", papp)
-(loc / "player.html").write_text(t)
+(loc / "player.html").write_text(stamp(t))
 print("local bundle:", len(pdata), "player entries;", len(t) // 1024, "KB player page")
 
 # ---- the player reference (dist/reference.html): the phone's rules, the step-by-step sheets about them, the glossary and
@@ -211,7 +222,7 @@ rapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js
 rapp = GEAR_JS + rapp
 one_name_each("player reference", rapp)
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", rapp)
-(root / "dist" / "reference.html").write_text(t)
+(root / "dist" / "reference.html").write_text(stamp(t))
 print("player reference:", len(t) // 1024, "KB")
 
 # ---- Lifepath character builder: one self-contained file (works offline, from a file or from the table server)
@@ -238,5 +249,5 @@ bapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js
 bapp = GEAR_JS + bapp
 one_name_each("builder", bapp)
 b = b.replace("/*APP*/", bapp.replace("</", "<\\/"))
-(root / "dist" / "builder.html").write_text(b); (loc / "builder.html").write_text(b)
+(root / "dist" / "builder.html").write_text(stamp(b)); (loc / "builder.html").write_text(stamp(b))
 print("builder:", len(sp), "species,", len(tal), "talents;", len(b) // 1024, "KB")

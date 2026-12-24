@@ -1,0 +1,1654 @@
+{
+ "note": "Every ruling on how to read the books. Read before judging any rule: a flag that matches an active ruling is not a finding. by: owner (hers), agreed (she accepted the reading), lead (Claude, not yet put to her). basis: text, silent, split (the book disagrees with itself), over-text (differs from the literal text by her choice). stale_markers: phrases of a replaced ruling; the books suite fails if code or data still uses one (unless the line says it was replaced).",
+ "rulings": [
+  {
+   "id": "R01",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "Extra minor action paid with Threat",
+   "ruling": "Not allowed: the extra minor action isn't an Immediate spend.",
+   "pages": [
+    [
+     "core",
+     288
+    ],
+    [
+     "core",
+     298
+    ]
+   ],
+   "basis": "split",
+   "status": "replaced",
+   "replaced_by": "R03",
+   "where": "roller.js, player.js",
+   "source": "CHANGELOG 12-10 answer 2",
+   "stale_markers": [
+    "answer 2 of 2026-12-10",
+    "answer 2 of 12-10"
+   ]
+  },
+  {
+   "id": "R02",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "Direct and extra major action paid with Threat",
+   "ruling": "Neither may be paid with Threat.",
+   "pages": [
+    [
+     "core",
+     260
+    ],
+    [
+     "core",
+     289
+    ],
+    [
+     "core",
+     293
+    ]
+   ],
+   "basis": "split",
+   "status": "replaced",
+   "replaced_by": "R03",
+   "where": "roller.js, player.js",
+   "source": "CHANGELOG 12-10 answer 3",
+   "stale_markers": [
+    "answer 3 of 2026-12-10"
+   ]
+  },
+  {
+   "id": "R03",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "Extra actions paid with Threat",
+   "ruling": "Players may add Threat for an extra minor or major action (p. 288 opens with Momentum or Threat). Direct stays Momentum only.",
+   "pages": [
+    [
+     "core",
+     288
+    ],
+    [
+     "core",
+     289
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js EXTRA_MAJOR, roller.js sShort, player.js xmaj",
+   "source": "CHANGELOG 12-17 answers"
+  },
+  {
+   "id": "R04",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "Lie tie",
+   "ruling": "The target needs more successes than the liar (p. 280).",
+   "pages": [
+    [
+     "core",
+     280
+    ],
+    [
+     "core",
+     281
+    ]
+   ],
+   "basis": "split",
+   "status": "replaced",
+   "replaced_by": "R05",
+   "where": "social.js",
+   "source": "CHANGELOG 12-10 answer 4",
+   "stale_markers": [
+    "more successes than the liar",
+    "seeing through a lie, p. 280"
+   ]
+  },
+  {
+   "id": "R05",
+   "date": "2026-12-23",
+   "by": "owner",
+   "topic": "Lie tie",
+   "ruling": "A tie sees through the lie: the target needs as many successes as the liar (opposed-task rule p. 256, example p. 281, over p. 280's 'more').",
+   "pages": [
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     280
+    ],
+    [
+     "core",
+     281
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "social.js soToolNeed, opposed.js, conflict.json, sheetdata.js",
+   "source": "recheck-1223 call A2"
+  },
+  {
+   "id": "R06",
+   "date": "2026-12-09",
+   "by": "owner",
+   "topic": "Pursuit tie",
+   "ruling": "A pursuer needs more successes than the fleeing ship (p. 295 rule text; its example says 'at least').",
+   "pages": [
+    [
+     "core",
+     295
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "opposed.js rOTie",
+   "source": "CHANGELOG 12-09"
+  },
+  {
+   "id": "R07",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "Lies and evidence in a request",
+   "ruling": "Each lie believed or piece of evidence accepted counts as an extra success for the asker: +1 Difficulty to resist and +1 Stress if they resist after losing (severity is both).",
+   "pages": [
+    [
+     "core",
+     279
+    ],
+    [
+     "core",
+     280
+    ],
+    [
+     "core",
+     281
+    ],
+    [
+     "core",
+     282
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "social.js, conflict.json",
+   "source": "CHANGELOG 12-17; confirmed literal 12-23"
+  },
+  {
+   "id": "R08",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "Social requests",
+   "ruling": "Asker rolls first, resister second; a tie resists. The side that falls short gives 1 Momentum per success to the other (an NPC side's to Threat). Intimidation and offer traits are the GM's +1/-1/0 and add nothing to the cost.",
+   "pages": [
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     277
+    ],
+    [
+     "core",
+     279
+    ],
+    [
+     "core",
+     280
+    ],
+    [
+     "core",
+     281
+    ],
+    [
+     "core",
+     282
+    ],
+    [
+     "core",
+     283
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "social.js",
+   "source": "HANDOFF 10 Social requests"
+  },
+  {
+   "id": "R09",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "Secret lies",
+   "ruling": "The phone always offers 'Is someone lying?' while someone not of the crew is in the scene; the GM can make each check cost 1 Threat for the scene. No social-scene setting.",
+   "pages": [
+    [
+     "core",
+     282
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "player.js, social.js",
+   "source": "HANDOFF 10 Social requests"
+  },
+  {
+   "id": "R10",
+   "date": "2026-12-09",
+   "by": "owner",
+   "topic": "Sprint pairs",
+   "ruling": "Sprint offers both pairs (Fitness + Security, p. 287; Fitness + Conn, p. 289); the player picks.",
+   "pages": [
+    [
+     "core",
+     287
+    ],
+    [
+     "core",
+     289
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "CHANGELOG 12-09"
+  },
+  {
+   "id": "R11",
+   "date": "2026-12-09",
+   "by": "owner",
+   "topic": "Intimidation strength",
+   "ruling": "Counts as opposed-roll factors, 1 each.",
+   "pages": [
+    [
+     "core",
+     256
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "social.js",
+   "source": "CHANGELOG 12-09"
+  },
+  {
+   "id": "R12",
+   "date": "2026-12-17",
+   "by": "agreed",
+   "topic": "Opposed tasks",
+   "ruling": "Factors for the resister add 1 each; a tie is a success for the active side. Guard, prone and Reach change the final Difficulty after the defender's successes.",
+   "pages": [
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     257
+    ],
+    [
+     "core",
+     258
+    ],
+    [
+     "core",
+     288
+    ],
+    [
+     "core",
+     289
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js, opposed.js",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R13",
+   "date": "2026-12-17",
+   "by": "agreed",
+   "topic": "Threat Gesture",
+   "ruling": "The creature is the active side: a tie or less knocks a target prone; a target who beats it gains 1 Momentum per success it fell short; targets roll whatever fits, GM's pick.",
+   "pages": [
+    [
+     "core",
+     89
+    ],
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     280
+    ],
+    [
+     "core",
+     352
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "npcrules.js, opposed.js",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R14",
+   "date": "2026-12-03",
+   "by": "owner",
+   "topic": "Allies' turns",
+   "ruling": "Allied NPCs take their turns on the players' side.",
+   "pages": [
+    [
+     "core",
+     347
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "play.js",
+   "source": "play.js:391"
+  },
+  {
+   "id": "R15",
+   "date": "2026-12-03",
+   "by": "owner",
+   "topic": "Menacing when hidden",
+   "ruling": "A hidden NPC's Menacing adds its Threat when it is revealed in the active scene.",
+   "pages": [
+    [
+     "core",
+     352
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "npcrules.js",
+   "source": "npcrules.js:6"
+  },
+  {
+   "id": "R16",
+   "date": "2026-12-09",
+   "by": "owner",
+   "topic": "Personal forcefield",
+   "ruling": "Used instead of avoiding: a Deadly Injury becomes Stun and the field burns out. Deadly hits only.",
+   "pages": [
+    [
+     "core",
+     245
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js:1273, roster.js",
+   "source": "HANDOFF 10 (A&A p. 79 reads it as a free avoid)"
+  },
+  {
+   "id": "R17",
+   "date": "",
+   "by": "agreed",
+   "topic": "Guard ends",
+   "ruling": "Guard ends when the guarded character starts or finishes a turn in a later round.",
+   "pages": [
+    [
+     "core",
+     289
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R18",
+   "date": "",
+   "by": "agreed",
+   "topic": "Prone and range",
+   "ruling": "No zones in the app, so the Attack dialog asks 'From Medium range or further'.",
+   "pages": [
+    [
+     "core",
+     288
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "attack.js",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R19",
+   "date": "",
+   "by": "agreed",
+   "topic": "Reputation for a department",
+   "ruling": "When used, the Reputation rating replaces the department for the whole task.",
+   "pages": [
+    [
+     "core",
+     169
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js",
+   "source": "HANDOFF 10 (hers)"
+  },
+  {
+   "id": "R20",
+   "date": "",
+   "by": "owner",
+   "topic": "Quick to Action, Decisive Leadership",
+   "ruling": "Shown as reminders with a free Keep the Initiative button.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "talentfx.js",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R21",
+   "date": "2026-12-16",
+   "by": "agreed",
+   "topic": "Warrior's Spirit for NPCs",
+   "ruling": "An NPC's dice bought by spending Threat, attacking or defending, count as 'adding Threat'.",
+   "pages": [
+    [
+     "core",
+     153
+    ],
+    [
+     "core",
+     347
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "roller.js, attack.js",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R22",
+   "date": "",
+   "by": "agreed",
+   "topic": "Brak'lul",
+   "ruling": "A note beside Defeated and Dying, not a roller row.",
+   "pages": [
+    [
+     "core",
+     108
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R23",
+   "date": "",
+   "by": "agreed",
+   "topic": "Saurian claws",
+   "ruling": "An unarmed strike can be Stun or Deadly.",
+   "pages": [
+    [
+     "species",
+     102
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R24",
+   "date": "2026-12-11",
+   "by": "lead",
+   "topic": "Weapon injury setting",
+   "ruling": "A ranged weapon with both shows 'Setting'; a melee weapon with both shows 'Injury'; one type shows a readout.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "attack.js",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R25",
+   "date": "",
+   "by": "agreed",
+   "topic": "Direct",
+   "ruling": "GM roller only; it uses the leader's turn.",
+   "pages": [
+    [
+     "core",
+     289
+    ]
+   ],
+   "basis": "silent",
+   "where": "roller.js rollDirector",
+   "source": "HANDOFF 10",
+   "status": "active",
+   "replaced_by": ""
+  },
+  {
+   "id": "R26",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "Refusing a request",
+   "ruling": "A player character may refuse after losing by taking Stress equal to the cost (overflow fills the track, a complication, Fatigued; a Fatigued character can only comply). NPCs: a Notable refuses once a scene for Threat equal to the cost, a Major as often as Threat allows, a Minor can't. Asking the same again with nothing new warns.",
+   "pages": [
+    [
+     "core",
+     278
+    ],
+    [
+     "core",
+     279
+    ],
+    [
+     "core",
+     280
+    ]
+   ],
+   "basis": "text",
+   "where": "social.js",
+   "source": "HANDOFF 10 Social requests",
+   "status": "active",
+   "replaced_by": ""
+  },
+  {
+   "id": "R30",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "Alert status at the start of a ship fight",
+   "ruling": "Red by default, Yellow or No alert; a hit sends a ship to Red. Shields and weapons count as raised and armed until someone takes Prepare.",
+   "pages": [
+    [
+     "toolkit",
+     29
+    ],
+    [
+     "core",
+     305
+    ]
+   ],
+   "basis": "over-text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js:268, roster.js",
+   "source": "CHANGELOG 12-10 decision a (Toolkit makes the alert optional)"
+  },
+  {
+   "id": "R31",
+   "date": "2026-12-23",
+   "by": "owner",
+   "topic": "Battle stations mid-fight",
+   "ruling": "The alert is declared at the start of a fight; once anyone has acted, the button explains Prepare instead.",
+   "pages": [
+    [
+     "toolkit",
+     29
+    ],
+    [
+     "core",
+     305
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "roster.js:1053",
+   "source": "recheck-1223 call 4"
+  },
+  {
+   "id": "R32",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "Ship talents on printed NPC ships",
+   "ruling": "Talents that change numbers are added on top of the book's NPC stat blocks too (D'Kora Shields 23, Constitution Resistance 4).",
+   "pages": [
+    [
+     "core",
+     194
+    ],
+    [
+     "core",
+     198
+    ],
+    [
+     "core",
+     363
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js:580, ships.json",
+   "source": "CHANGELOG 12-10 answer 6 (not for A&A stat blocks, which already include them)"
+  },
+  {
+   "id": "R33",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "NPC ships cloak",
+   "ruling": "NPC ships cloak without Reserve Power.",
+   "pages": [
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     296
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js:227",
+   "source": "CHANGELOG 12-10 answer 7"
+  },
+  {
+   "id": "R34",
+   "date": "2026-12-16",
+   "by": "owner",
+   "topic": "Cloaked shields",
+   "ruling": "While cloaked, shields are down (maximum 0); after decloaking they stay down until Prepare raises them.",
+   "pages": [
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     305
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js, shipfire.js",
+   "source": "HANDOFF 10 (answer 8, 12-10; 'go by the book' 12-16)"
+  },
+  {
+   "id": "R35",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "Cloak found another way",
+   "ruling": "The GM picks +2, +1 or none; the lowest way that applies counts, never added.",
+   "pages": [
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     304
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js cloakMod, stations.js",
+   "source": "CHANGELOG 12-17"
+  },
+  {
+   "id": "R36",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "T'Liss",
+   "ruling": "Keeps its Prototype rule (p. 216, assist die complicates 18 to 20) and the frame's cloak limits (p. 208).",
+   "pages": [
+    [
+     "core",
+     208
+    ],
+    [
+     "core",
+     216
+    ],
+    [
+     "core",
+     365
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js:95, cloakProto",
+   "source": "CHANGELOG 12-10 answer 9"
+  },
+  {
+   "id": "R37",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "D'Deridex at Scale 7",
+   "ruling": "Disruptor Banks 10 and Tractor 6 by the formula (the 2025 printing kept the Scale 6 values 9 and 5).",
+   "pages": [
+    [
+     "core",
+     209
+    ],
+    [
+     "core",
+     226
+    ],
+    [
+     "core",
+     228
+    ],
+    [
+     "core",
+     231
+    ],
+    [
+     "core",
+     365
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "ships.json, spaceframes.json",
+   "source": "CHANGELOG 12-10 answer 12"
+  },
+  {
+   "id": "R38",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "NPC ship 'until your next turn'",
+   "ruling": "Lasts until the ship's first turn of the next round.",
+   "pages": [
+    [
+     "core",
+     296
+    ],
+    [
+     "core",
+     302
+    ],
+    [
+     "core",
+     303
+    ],
+    [
+     "core",
+     304
+    ],
+    [
+     "core",
+     305
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "stations.js",
+   "source": "CHANGELOG 12-17"
+  },
+  {
+   "id": "R39",
+   "date": "",
+   "by": "agreed",
+   "topic": "Station effects 'until your next turn'",
+   "ruling": "End when the taker's next turn starts (or ends, if they take no station action); with no taker on a players' ship, at the round's end.",
+   "pages": [
+    [
+     "core",
+     302
+    ],
+    [
+     "core",
+     303
+    ],
+    [
+     "core",
+     304
+    ],
+    [
+     "core",
+     305
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "stations.js",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R40",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "Saucer rejoin",
+   "ruling": "The breaches and lost shields of both sections add up.",
+   "pages": [
+    [
+     "core",
+     196
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js:576",
+   "source": "CHANGELOG 12-17"
+  },
+  {
+   "id": "R41",
+   "date": "2026-12-09",
+   "by": "owner",
+   "topic": "Advanced Sensor Suites and a patched breach",
+   "ruling": "A patched Sensors breach does not stop the second die.",
+   "pages": [
+    [
+     "core",
+     219
+    ],
+    [
+     "core",
+     303
+    ],
+    [
+     "core",
+     312
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js sensorSuites",
+   "source": "CHANGELOG 12-09"
+  },
+  {
+   "id": "R42",
+   "date": "2026-12-01",
+   "by": "owner",
+   "topic": "Glancing Impact",
+   "ruling": "+2 Resistance only after the pilot wins an opposed Evasive Action roll, until the start of the pilot's next turn.",
+   "pages": [
+    [
+     "core",
+     158
+    ],
+    [
+     "core",
+     302
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js glanceOn",
+   "source": "rules.js:182"
+  },
+  {
+   "id": "R43",
+   "date": "",
+   "by": "agreed",
+   "topic": "Ship damage",
+   "ruling": "A system is destroyed at breaches of half the Scale or more; an NPC ship is defeated when one system goes past half, or total breaches exceed the Scale.",
+   "pages": [
+    [
+     "core",
+     311
+    ],
+    [
+     "core",
+     348
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js npcShipBeaten",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R44",
+   "date": "",
+   "by": "agreed",
+   "topic": "Ramming",
+   "ruling": "Does not need Reserve Power; damage rounds half the zones up.",
+   "pages": [
+    [
+     "core",
+     254
+    ],
+    [
+     "core",
+     302
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "stations.js",
+   "source": "HANDOFF 10; CHANGELOG 12-09"
+  },
+  {
+   "id": "R45",
+   "date": "",
+   "by": "agreed",
+   "topic": "Strafing Run",
+   "ruling": "The free Keep the Initiative comes only right after the helm's own Attack Pattern turn.",
+   "pages": [
+    [
+     "core",
+     159
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R46",
+   "date": "2026-12-17",
+   "by": "agreed",
+   "topic": "Efficient Evasion",
+   "ruling": "'In a row' means consecutive rounds, counted per pilot.",
+   "pages": [
+    [
+     "core",
+     158
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "stations.js:122",
+   "source": "rulings audit 12-17"
+  },
+  {
+   "id": "R47",
+   "date": "2026-12-16",
+   "by": "owner",
+   "topic": "Small craft power",
+   "ruling": "No Reroute Power bonus on Warp or Regenerate Shields; a shuttlepod can't go to warp.",
+   "pages": [
+    [
+     "core",
+     185
+    ],
+    [
+     "core",
+     232
+    ],
+    [
+     "core",
+     233
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "stations.js:13",
+   "source": "HANDOFF 10 (replaces the 12-09 strict reading)"
+  },
+  {
+   "id": "R48",
+   "date": "2026-12-09",
+   "by": "owner",
+   "topic": "Armed shuttlecraft",
+   "ruling": "Weapons 5 (the book gives none).",
+   "pages": [
+    [
+     "core",
+     233
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "CHANGELOG 12-09"
+  },
+  {
+   "id": "R49",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "Bridge stations",
+   "ruling": "A new ship starts with all 7 positions; crews can merge them; a merged station keeps a second seat if any part qualifies (ship rating 4+); a taken station can be used by Override at +1.",
+   "pages": [
+    [
+     "core",
+     194
+    ],
+    [
+     "core",
+     300
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "not built",
+   "source": "CHANGELOG 12-10 answer 5"
+  },
+  {
+   "id": "R50",
+   "date": "",
+   "by": "lead",
+   "topic": "Shield marks",
+   "ruling": "Drawn at below half and below a quarter.",
+   "pages": [
+    [
+     "core",
+     185
+    ],
+    [
+     "core",
+     308
+    ],
+    [
+     "core",
+     309
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R51",
+   "date": "2026-12-23",
+   "by": "owner",
+   "topic": "24th Century ship talents",
+   "ruling": "Offered in the spaceframe builder (usable at creation).",
+   "pages": [
+    [
+     "c24",
+     23
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "spaceframe.js",
+   "source": "recheck-1223"
+  },
+  {
+   "id": "R52",
+   "date": "2026-12-17",
+   "by": "agreed",
+   "topic": "Tachyon Detection Field",
+   "ruling": "Reveal finds every hidden ship within Long range.",
+   "pages": [
+    [
+     "toolkit",
+     29
+    ]
+   ],
+   "basis": "text",
+   "where": "stations.js",
+   "source": "HANDOFF 10",
+   "status": "active",
+   "replaced_by": ""
+  },
+  {
+   "id": "R53",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "Experimental Vessel",
+   "ruling": "The ship's assist die complicates at 18 to 20 until Edit ship's 'Problems worked out (a milestone refit)'.",
+   "pages": [
+    [
+     "core",
+     216
+    ],
+    [
+     "core",
+     365
+    ]
+   ],
+   "basis": "text",
+   "where": "rules.js",
+   "source": "HANDOFF 10 (answer 9)",
+   "status": "active",
+   "replaced_by": ""
+  },
+  {
+   "id": "R54",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "Targeting a cloaked ship",
+   "ruling": "A cloaked ship can't attack (ram included). Only a ship that found it with Reveal (+2, until it moves) or has Anti-Cloak Sensors (+1, never both) may target it; the GM's 'They can target it' covers other ways (R35).",
+   "pages": [
+    [
+     "core",
+     208
+    ],
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     304
+    ],
+    [
+     "core",
+     367
+    ]
+   ],
+   "basis": "text",
+   "where": "rules.js cloakMod",
+   "source": "HANDOFF 10 Cloak",
+   "status": "active",
+   "replaced_by": ""
+  },
+  {
+   "id": "R60",
+   "date": "",
+   "by": "owner",
+   "topic": "Untapped Potential",
+   "ruling": "Only the ceiling drops (attributes 11, departments 4); several may sit at it.",
+   "pages": [
+    [
+     "core",
+     127
+    ],
+    [
+     "core",
+     132
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "charcode.js:44, inplay.js, lifepath.js",
+   "source": "HANDOFF 10 (Kemal, Quickstart p. 46, has two at 4)"
+  },
+  {
+   "id": "R61",
+   "date": "",
+   "by": "agreed",
+   "topic": "Focuses at creation",
+   "ruling": "Six, plus any a species ability, talent or role grants.",
+   "pages": [
+    [
+     "core",
+     132
+    ],
+    [
+     "core",
+     143
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R62",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "Supporting characters trained by milestones",
+   "ruling": "Up to 11 and 4, a main character's milestone limits; the species ability isn't one of the four talents.",
+   "pages": [
+    [
+     "core",
+     167
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js:904",
+   "source": "CHANGELOG 12-17 (replaces 12 and 5)"
+  },
+  {
+   "id": "R63",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "Character arcs",
+   "ruling": "An arc counts when the chain is long enough; none of a finished arc's adventures count again.",
+   "pages": [
+    [
+     "core",
+     168
+    ],
+    [
+     "core",
+     169
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js arcLength",
+   "source": "CHANGELOG 12-17"
+  },
+  {
+   "id": "R64",
+   "date": "2026-12-17",
+   "by": "owner",
+   "topic": "Former Initiate and Joined",
+   "ruling": "Only as p. 154 says: no Former Initiate after Joined; a former Initiate may later be Joined.",
+   "pages": [
+    [
+     "core",
+     154
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js:162",
+   "source": "CHANGELOG 12-17"
+  },
+  {
+   "id": "R65",
+   "date": "",
+   "by": "agreed",
+   "topic": "Mixed heritage",
+   "ruling": "The second species is kept as 'heritage'; only the builder uses it.",
+   "pages": [
+    [
+     "core",
+     99
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R66",
+   "date": "2026-12-09",
+   "by": "owner",
+   "topic": "Betazoid Telepathy or Empathy",
+   "ruling": "Picked free in the species step.",
+   "pages": [
+    [
+     "core",
+     103
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "builder.js",
+   "source": "CHANGELOG 12-09"
+  },
+  {
+   "id": "R67",
+   "date": "",
+   "by": "agreed",
+   "topic": "Reprimands",
+   "ruling": "Each die in the complication range adds one.",
+   "pages": [
+    [
+     "core",
+     174
+    ],
+    [
+     "core",
+     175
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R68",
+   "date": "2026-12-23",
+   "by": "owner",
+   "topic": "See All, Admit Nothing",
+   "ruling": "Counts any Momentum the character has put in the group pool earlier in the mission.",
+   "pages": [
+    [
+     "species",
+     127
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "species_b.json",
+   "source": "recheck-1223"
+  },
+  {
+   "id": "R70",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "Moq'var's Personal Threat",
+   "ruling": "10: Hardy's +2 on top of the Major NPC rule (6 + 1 per value); the printed 8 leaves it out though it says included.",
+   "pages": [
+    [
+     "core",
+     349
+    ],
+    [
+     "core",
+     356
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "npcs.json",
+   "source": "CHANGELOG 12-10 answer 10"
+  },
+  {
+   "id": "R71",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "Romulan Uhlan focuses",
+   "ruling": "None: Minor NPCs have no focuses, and the printed list copies T'Mek's.",
+   "pages": [
+    [
+     "core",
+     346
+    ],
+    [
+     "core",
+     348
+    ],
+    [
+     "core",
+     354
+    ],
+    [
+     "core",
+     356
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "npcs.json",
+   "source": "CHANGELOG 12-10 answer 11"
+  },
+  {
+   "id": "R72",
+   "date": "2026-12-17",
+   "by": "agreed",
+   "topic": "Natural Protection X",
+   "ruling": "The creature has X Protection, a value, not a bonus; with armour, the higher counts.",
+   "pages": [
+    [
+     "core",
+     352
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "rulings audit 12-17"
+  },
+  {
+   "id": "R73",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "A&A stat blocks",
+   "ruling": "Their printed Personal Threat already includes Tough, Extremely Tough, Deadly, Threatening and Born to the Darkness: talents are not added on top.",
+   "pages": [
+    [
+     "aa",
+     20
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "CHANGELOG 12-10"
+  },
+  {
+   "id": "R80",
+   "date": "2026-12-10",
+   "by": "owner",
+   "topic": "Gear inventories",
+   "ruling": "Build a carried-gear list on each character.",
+   "pages": [
+    [
+     "core",
+     238
+    ],
+    [
+     "core",
+     240
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gear.js, gearpanel.js",
+   "source": "CHANGELOG 12-10 answer 1"
+  },
+  {
+   "id": "R81",
+   "date": "2026-12-18",
+   "by": "owner",
+   "topic": "Security staff for gear",
+   "ruling": "Those whose role is security (Chief of Security, Chief Tactical Officer, Bodyguard) or whose career's major department is Security; Chief Engineer engineering; CMO and Ship's Doctor medical; Communications Officer comms.",
+   "pages": [
+    [
+     "core",
+     141
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gear.js DUTY_ROLE",
+   "source": "gear.js:10"
+  },
+  {
+   "id": "R82",
+   "date": "2026-12-18",
+   "by": "owner",
+   "topic": "No hurry costs",
+   "ruling": "With no time pressure, Opportunity is waived but Escalation is still paid.",
+   "pages": [
+    [
+     "core",
+     238
+    ],
+    [
+     "core",
+     239
+    ]
+   ],
+   "basis": "over-text",
+   "status": "replaced",
+   "replaced_by": "R83",
+   "where": "gear.js gearCost",
+   "source": "CHANGELOG 12-18",
+   "stale_markers": [
+    "Escalation still paid",
+    "Escalation is still paid"
+   ]
+  },
+  {
+   "id": "R83",
+   "date": "2026-12-23",
+   "by": "owner",
+   "topic": "No hurry costs",
+   "ruling": "With no time pressure, obtaining gear is free, Escalation included (p. 238).",
+   "pages": [
+    [
+     "core",
+     238
+    ],
+    [
+     "core",
+     239
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gear.js gearCost",
+   "source": "recheck-1223 call B1"
+  },
+  {
+   "id": "R84",
+   "date": "2026-12-23",
+   "by": "owner",
+   "topic": "Overburdened",
+   "ruling": "Counted in items: two large items are 1 over.",
+   "pages": [
+    [
+     "core",
+     240
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gear.js gearOverList",
+   "source": "recheck-1223 call C1"
+  },
+  {
+   "id": "R85",
+   "date": "2026-12-23",
+   "by": "owner",
+   "topic": "Escalation for identical items",
+   "ruling": "Paid once per character, however many.",
+   "pages": [
+    [
+     "core",
+     240
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gear.js gearCost",
+   "source": "recheck-1223"
+  },
+  {
+   "id": "R86",
+   "date": "2026-12-23",
+   "by": "owner",
+   "topic": "Fill standard gear",
+   "ruling": "Guess the career's major department from the highest rating; the GM confirms or changes it.",
+   "pages": [
+    [
+     "core",
+     141
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gear.js gearGuessMajor, gearpanel.js",
+   "source": "recheck-1223"
+  },
+  {
+   "id": "R87",
+   "date": "",
+   "by": "owner",
+   "topic": "Pattern enhancers",
+   "ruling": "Pending: 3 for a set (Core) or 1 (TM wording); carried or a trait (TM p. 57).",
+   "pages": [
+    [
+     "core",
+     240
+    ],
+    [
+     "core",
+     247
+    ],
+    [
+     "tm",
+     57
+    ]
+   ],
+   "basis": "split",
+   "status": "pending",
+   "replaced_by": "",
+   "where": "gearlist.json",
+   "source": "fullcheck-1224 call 1"
+  },
+  {
+   "id": "R90",
+   "date": "2026-12-11",
+   "by": "lead",
+   "topic": "Uniform colours",
+   "ruling": "From 2350 or no year: command red, operations gold, sciences blue; before 2270: command gold, operations red, sciences blue; between: none.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R91",
+   "date": "2026-12-11",
+   "by": "lead",
+   "topic": "Stardate",
+   "ruling": "The GM types it; the app does not calculate it.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "HANDOFF 10"
+  },
+  {
+   "id": "R92",
+   "date": "2026-12-09",
+   "by": "owner",
+   "topic": "Standards for features",
+   "ruling": "Works with Help and Real dice; every phone feature also works from the GM screen; must handle any STA 2e table.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "CHANGELOG 12-09"
+  },
+  {
+   "id": "R93",
+   "date": "2026-12-23",
+   "by": "owner",
+   "topic": "Reading the books",
+   "ruling": "Follow the literal text; where it's ambiguous or contradicts itself, ask, and record the answer here.",
+   "pages": [],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "her question 12-23 'why shouldn't we follow the literal cases'"
+  }
+ ]
+}

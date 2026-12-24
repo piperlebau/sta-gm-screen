@@ -321,8 +321,8 @@ function talOthers(who, side) {
     });
   return out;
 }
-// a second major action or a Direct for this roll (Core p. 289): once a round, never both. Neither is an Immediate spend,
-// so the players' side pays them with Momentum only, never Threat (pp. 260, 289, 293; the owner's answer 3 of 2026-12-10)
+// a second major action or a Direct for this roll (Core p. 289): once a round, never both. Direct is paid with Momentum
+// only; a second major action may add Threat when Momentum runs short (p. 288; ruling R03 in docs/rules/rulings.json)
 function rollExtra(who, side) {
   const used = !!who && !isShip(who) && extraMajorUsed(who, cur().round),
     pool = side === "crew" ? state.momentum : Infinity,

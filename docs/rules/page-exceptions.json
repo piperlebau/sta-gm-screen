@@ -1,0 +1,29 @@
+{
+ "note": "Page citations checked by hand and accepted though the name isn't printed on the page (tools/lookup/page_check.py).",
+ "exceptions": [
+  {
+   "where": "conflict.json[12]",
+   "why": "Topic title; the book's heading on p. 290 is 'Attempting an attack'."
+  },
+  {
+   "where": "gearlist.json.items[19]",
+   "why": "p. 240's Personnel Support box covers teams; p. 246 lists the engineering team among items. Both are right."
+  },
+  {
+   "where": "gm.json[3]",
+   "why": "Topic title; p. 321 is the GM chapter's Traits section."
+  },
+  {
+   "where": "lifepath.json.roles[11]",
+   "why": "The book's heading is 'Ship's (or Station's) Counselor', so the plain name isn't printed on p. 138."
+  },
+  {
+   "where": "starships.json[10]",
+   "why": "p. 299 covers using bridge stations in combat; p. 194 is the ship-creation side. Both are right."
+  },
+  {
+   "where": "tasks.json[9]",
+   "why": "Topic title; p. 254's heading is 'Task Difficulty'."
+  }
+ ]
+}
