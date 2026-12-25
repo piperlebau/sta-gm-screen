@@ -43,7 +43,10 @@ function startingGear(o) {
   // talents and species that make an item standard issue: Warrior's Spirit's mek'leth (a blade) or bat'leth (Core p. 153),
   // The Ushaan's Ushaan-tor (a blade, p. 151), a Terran's dagger (Species p. 108), Piratical Understanding's multi-key
   // (Species p. 89)
-  const tal = n => list(o.talents).some(t => String(t).trim().toLowerCase() === n.toLowerCase());
+  const tal = n => list(o.talents).concat(list(o.implants)).some(t => String(t).trim().toLowerCase() === n.toLowerCase());
+  // a Borg cybernetic arm works as a toolkit or a medkit (Species p. 77)
+  if (tal("Cybernetic Arm (Engineering)") && !std.includes("toolkit")) std.push("toolkit");
+  if (tal("Cybernetic Arm (Medical)") && !std.includes("medkit")) std.push("medkit"), weapons.includes("Anesthetic hypospray") || weapons.push("Anesthetic hypospray");
   if (tal("Warrior's Spirit")) weapons.push(o.batleth ? "Heavy blade (bat'leth)" : "Blade");
   if (tal("The Ushaan") && !weapons.includes("Blade")) weapons.push("Blade");
   if (/^terran$/i.test(String(o.species || "").trim())) weapons.push("Knife or dagger");

@@ -142,6 +142,10 @@ async def again(b):
     lp = await pg.evaluate("""() => { d.species = {id: SPECIES.find(s => s.name === 'Vulcan').id, mix: SPECIES.find(s => s.name === 'Human').id}; const r = derive();
       return [r.species.name, r.species2 && r.species2.name, r.traits.includes('Human'), sheetOut(r).heritage].join(); }""")
     check("Lifepath mixed heritage: Vulcan, part Human, on the sheet", lp == "Vulcan,Human,true,Human", lp)
+    # Borg implants (Species p. 77): picked with the species, one to three, on the sheet; Cardiopulmonary Reinforcement adds 2 Stress
+    bi = await pg.evaluate("""() => { d.species = {id: SPECIES.find(s => s.name === 'Liberated Borg').id, mix: SPECIES.find(s => s.name === 'Human').id, implants: ['Cortical Node', 'Cardiopulmonary Reinforcement']}; const r = derive(), o = sheetOut(r);
+      return [o.implants.join('|'), r.stress - r.at.fitness, SPECIES.find(s => s.name === 'Liberated Borg').implants.length]; }""")
+    check("Borg implants go on the sheet, and Cardiopulmonary Reinforcement adds 2 Stress", bi == ["Cortical Node|Cardiopulmonary Reinforcement", 2, 11], bi)
     check("the official sheet has a Reputation box at 3", await pg.evaluate("SHEET.line.reputation.join()") == "488,163,88")
     check("no page errors (again)", not errs, errs[:2])
 async def main():

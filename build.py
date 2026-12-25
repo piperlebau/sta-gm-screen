@@ -95,7 +95,7 @@ def species_entry(s, group, book):
     if er: d.append(ERA_WORD[er["era"]] + ". On screen in: " + ", ".join(seen_names(er.get("seen"))) + "." + (" " + er["note"] if er.get("note") else "") + " (Memory Alpha)")
     return {"id": "sp-" + book + "-" + s["id"], "section": "species", "group": group, "title": s["name"], "cost": s.get("attributes") or "", "summary": s.get("summary") or "", "explain": s.get("summary") or "", "details": d,
             "page": s.get("page") or 0, "book": book, "keywords": ["species", s.get("trait") or ""] + [t["name"] for t in s.get("talents") or []] + (["tng era"] if er.get("era") == "tng" else []), "ability": ab or None,
-            "era": er.get("era") or ""}
+            "era": er.get("era") or "", "implants": s.get("implants") or None}
 for s in opt("species_core.json"): data.append(species_entry(s, "Core Rulebook", "core"))
 sb = opt("species_a.json") + opt("species_b.json")
 for i in range(0, len(sb), 12):
@@ -231,7 +231,7 @@ sp = []
 for f, book in [("species_core.json", "core"), ("species_a.json", "species"), ("species_b.json", "species")]:
     for e in opt(f):
         er = ERA.get(e["name"]) or {}
-        sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents")} | {"book": book, "era": er.get("era") or "tng", "seen": seen_names(er.get("seen")), "eraNote": er.get("note") or ""})
+        sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents", "implants")} | {"book": book, "era": er.get("era") or "tng", "seen": seen_names(er.get("seen")), "eraNote": er.get("note") or ""})
 sp.sort(key=lambda e: e["name"])
 if ERA: assert not [e["name"] for e in sp if e["name"] not in ERA], [e["name"] for e in sp if e["name"] not in ERA]
 tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "requirement", "text", "page", "book")} | {"category": "24th Century, any character"} for e in C24.get("talents") or []]  # no department in the book (c24 p. 22)

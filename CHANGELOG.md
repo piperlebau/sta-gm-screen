@@ -3,6 +3,15 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-24 Borg implants (Claude Opus 5.5)
+- The eleven implants (Species p. 77) in data, own words. The builder offers one to three with a Liberated Borg
+  (both routes); the sheet carries them, and they become specials marked implant on the card, with the Borg Implants
+  ability naming the cost (Medicine +N Difficulty, social complication range +N).
+- Rules: Exo-Plating +1 Protection, Cortical Node +1 against Stun; Assimilation Tubules as a weapon; Cardiopulmonary
+  Reinforcement +2 Stress (also in the builder); the cybernetic arms give a toolkit or a medkit; Cortical Node shuts
+  two attributes when Fatigued (c.shut2: GM dialog, phone, sheets, roller, defences).
+- Tests: rules (shutAttrs, implant protection), builder (implants on the sheet, Stress), gm borg1224.
+
 ## 2026-12-24 Feature-sized findings built (Claude Opus 5.5)
 - Builder: Orb Experience's extra value (charcode, inplay, lifepath, builder); variants take their original species'
   talents (Blue Orion as Orion, Species p. 8; talentReq also); standard issue from Warrior's Spirit (mek'leth or

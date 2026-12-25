@@ -306,7 +306,7 @@ const VIEWS = {
     const panel = sp
       ? html`<div class="sheet" id="spPanel"><b>${sp.name}</b> ${pg(sp.page, spBook(sp))}
         <p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}.</p>
-        ${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${mixHtml("species.mix", sp, d.species.mix)}${sp.seen && sp.seen.length ? html`<p class="sub">On screen in: ${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""} (Memory Alpha)</p>` : ""}${
+        ${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${implantsHtml("species", sp)}${mixHtml("species.mix", sp, d.species.mix)}${sp.seen && sp.seen.length ? html`<p class="sub">On screen in: ${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""} (Memory Alpha)</p>` : ""}${
           b.choose
             ? html`<p><b>Choose ${raw(b.choose)}:</b></p><div class="row">${b.from.map(a =>
                 pick(
@@ -618,7 +618,7 @@ const VIEWS = {
         ${raw(MEANINGS)}`)}
       ${sec(3, "Species", sp && picks.length >= b.choose, html`<label for="aSp">Species</label><select id="aSp" data-sel="aao.species"><option value="">Choose</option>
         ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => s.era === era && (!(camp && camp.species) || spAllowed(s) || s.id === c.species)).map(s => html`<option value="${raw(s.id)}"${s.id === c.species ? " selected" : ""}>${s.name}</option>`)}</optgroup>`)}</select>
-        ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}</p>${mixHtml("aao.mix", sp, d.aao.mix)}${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${
+        ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}</p>${implantsHtml("aao", sp)}${mixHtml("aao.mix", sp, d.aao.mix)}${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${
           b.choose ? html`<p><b>Choose ${raw(b.choose)}:</b></p><div class="row">${b.from.map(a => pick("aao.spPick", a, picks.includes(a), cap(a), !picks.includes(a) && picks.length >= b.choose))}</div>` : ""
         }` : ""}`)}
       ${sec(4, "Two departments", CIP.splits[c.split] && c.d1 && c.d2, html`<div class="row">${pick("aao.split", "53", c.split === "53", "5 and 3")}${pick("aao.split", "44", c.split === "44", "4 and 4")}</div>
@@ -753,7 +753,7 @@ function talentList(r) {
 function lpGear() {
   const role = LP.roles.find(x => x.id === d.fin.role);
   const sp = list(SPECIES).find(s => s.id === d.species.id);
-  return startingGear({role: role ? role.name : "", rank: d.fin.rank || "", major: d.car.major || "", starfleet: /^sf-/.test(d.car.id || ""), talents: d.fin.talents || [], species: sp ? sp.name : "", batleth: !!d.fin.batleth});
+  return startingGear({role: role ? role.name : "", rank: d.fin.rank || "", major: d.car.major || "", starfleet: /^sf-/.test(d.car.id || ""), talents: d.fin.talents || [], implants: list(d.species.implants), species: sp ? sp.name : "", batleth: !!d.fin.batleth});
 }
 const gearLine = sg =>
   gearStdNames(sg.gear).join(", ") + (sg.weapons.length ? ". Weapons: " + sg.weapons.join(", ") : ". No sidearm (civilian)") + ".";
@@ -783,6 +783,7 @@ function sheetOut(r) {
     pronouns: d.fin.pronouns || "",
     species: sp ? sp.name : "",
     heritage: r.species2 ? r.species2.name : "", // mixed heritage (Core p. 99)
+    implants: sp && list(sp.implants).length ? list(d.species.implants) : [], // Borg implants (Species p. 77)
     attributes: r.at,
     departments: r.dp,
     stressMax: r.stress,
@@ -813,6 +814,15 @@ function sheetOut(r) {
 const aaoSp = () => spOf(d.aao.species);
 // mixed heritage (Core p. 99): the other parent's species, picked beside the primary one
 const aaoSp2 = () => (d.aao.mix && d.aao.mix !== d.aao.species ? spOf(d.aao.mix) || null : null);
+// Borg implants (Liberated Borg, Species pp. 76 and 77): one to three, picked with the species
+function implantsHtml(scope, sp) {
+  if (!sp || !list(sp.implants).length) return "";
+  const o = scope === "aao" ? d.aao : d.species,
+    got = list(o.implants);
+  return html`<fieldset class="implants"><legend>Borg implants: choose one to three (${String(got.length)} chosen)</legend>${sp.implants.map(
+    i => html`<label class="chk"><input type="checkbox" data-imp="${scope + "|" + i.name}"${got.includes(i.name) ? " checked" : ""}${!got.includes(i.name) && got.length >= 3 ? " disabled" : ""}> <b>${i.name}</b>: ${i.text}</label>`
+  )}<p class="sub">Each makes Medicine tasks on you 1 harder, and widens your social complication range by 1. ${pg(77, "species")}</p></fieldset>`;
+}
 function mixHtml(path, sp, v) {
   const id = "s-" + path.replace(".", "-"),
     other = v && v !== sp.id ? spOf(v) : null;
@@ -852,6 +862,7 @@ function aaoSheet() {
     values: r.values,
     traits: [sp && (sp.trait || sp.name), aaoSp2() && (aaoSp2().trait || aaoSp2().name), String(c.trait || "").trim()].filter(Boolean),
     heritage: aaoSp2() ? aaoSp2().name : "",
+    implants: sp && list(sp.implants).length ? list(c.implants) : [], // Borg implants (Species p. 77)
     talents: r.talents.map(n => talNamed("aao", n)),
     role: role ? role.name : "",
     rank: "",
@@ -1329,6 +1340,17 @@ document.addEventListener("change", ev => {
       d.ev[i] = {id: t.value};
     }
     render();
+  }
+  if (t.dataset.imp) {
+    // Borg implants (Species p. 76): one to three, on d.species or d.aao
+    const [scope, n] = t.dataset.imp.split("|"),
+      o = scope === "aao" ? d.aao : d.species,
+      l = list(o.implants);
+    o.implants = t.checked ? l.concat(n).slice(0, 3) : l.filter(x => x !== n);
+    render();
+    const b = $('[data-imp="' + CSS.escape(t.dataset.imp) + '"]');
+    if (b) b.focus();
+    return;
   }
   if (t.dataset.spall) {
     d.species.all = t.checked;

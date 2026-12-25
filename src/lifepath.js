@@ -228,7 +228,9 @@ function makeLifepath(LP, SPECIES, TALENTS) {
     r.totA = A.reduce((s, a) => s + at[a], 0);
     r.totD = D.reduce((s, x) => s + dp[x], 0);
     // maximum Stress: Fitness, or what the species ability and the chosen talents say (Vulcans: Control, p. 113)
-    const stx = [sp && sp.ability && sp.ability.text].concat(tTexts);
+    // and Borg implants (Cardiopulmonary Reinforcement, Species p. 77)
+    const imp = list(sp && sp.implants).filter(i => list(d.species.implants).includes(i.name)).map(i => i.text),
+      stx = [sp && sp.ability && sp.ability.text].concat(tTexts, imp);
     r.stress = stressMaxOf({attributes: at, departments: dp}, stx);
     r.stressFrom = stressAttr(stx);
     r.species = sp;

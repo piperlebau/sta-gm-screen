@@ -121,7 +121,7 @@ onDlg("op", () => {
     ": " +
     s +
     (s === 1 ? " success" : " successes") +
-    (s !== rolled ? (shutAttr(T) === at ? " (none: " + cap(at) + " is shut down while Fatigued)" : " (1 less for Fatigued)") : "") +
+    (s !== rolled ? (shutAttrs(T).includes(at) ? " (none: " + cap(at) + " is shut down while Fatigued)" : " (1 less for Fatigued)") : "") +
     (comps ? ", " + comps + (comps === 1 ? " complication" : " complications") + " for the GM to handle after the task" : "") +
     ". Difficulty " +
     oppSet(s, num("rOM", 0), num("rOP", 0), oppTie()) +

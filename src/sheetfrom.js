@@ -42,6 +42,22 @@ function cleanSheet(x) {
   const gear = gearClean(x.gear); // gear.js: standard issue, carried and worn (mockup row R)
   if (gear) extra.gear = gear;
   if (Array.isArray(x.talents)) extra.special = talentSpecial(str(x.species, 60), x.talents, str(x.untapped, 12), extra.heritage);
+  // Borg implants (Species p. 77): each a special marked implant, with its text from the species
+  if (Array.isArray(x.implants) && x.implants.length) {
+    const sp = DATA.find(e => e.section === "species" && e.title === str(x.species, 60)),
+      known = list(sp && sp.implants);
+    extra.special = list(extra.special).concat(
+      x.implants
+        .slice(0, 3)
+        .map(n => known.find(i => i.name === str(n, 60)))
+        .filter(Boolean)
+        .map(i => ({name: i.name, text: i.text, implant: true}))
+    );
+    // the species ability says what the implants cost (Species p. 76)
+    const n = implantsOf(extra).length,
+      ab = extra.special.find(s => s.name === "Borg Implants");
+    if (ab && n) ab.text = "Implants: " + implantsOf(extra).join(", ") + ". Medicine tasks on you +" + n + " Difficulty; your social tasks' complication range +" + n + ". " + ab.text;
+  }
   // Creation in Play: what is still open, to be named during play (Core p. 143); departments only from 3, 2, 2 and 1
   if (x.open && typeof x.open === "object") {
     const pool = CIP.later.slice(),

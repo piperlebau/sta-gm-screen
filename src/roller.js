@@ -457,7 +457,7 @@ function rollInput(ev) {
     gn = groupNote(c);
   talentSync(need ? [] : s.rows, roll.tal);
   pickSync("rWho");
-  pickSync("rAttr", c && c.attributes && Object.assign({}, c.attributes, shutAttr(c) ? {[shutAttr(c)]: "off"} : {}));
+  pickSync("rAttr", c && c.attributes && Object.assign({}, c.attributes, Object.fromEntries(shutAttrs(c).map(a => [a, "off"]))));
   pickSync("rDept", c && c.departments);
   $("#rGroup").textContent = gn;
   $("#rGroup").hidden = !gn;

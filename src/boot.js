@@ -63,7 +63,10 @@ function applyAction(a) {
   if (a.t === "stress" && c) {
     c.stress = clamp(c.stress + (a.d > 0 ? 1 : -1), 0, c.stressMax);
     if (!isFatigued(c)) c.shut = ""; // the shut-down attribute lasts only while Fatigued (Core p. 278)
-  } else if (a.t === "shut" && c && isFatigued(c) && ATTR.includes(a.attr)) c.shut = a.attr;
+  } else if (a.t === "shut" && c && isFatigued(c) && ATTR.includes(a.attr)) {
+    c.shut = a.attr;
+    c.shut2 = shutCount(c) > 1 && ATTR.includes(a.attr2) && a.attr2 !== a.attr ? a.attr2 : ""; // Cortical Node (Species p. 77)
+  }
   else if (a.t === "det" && c) c.det = clamp(c.det + (a.d > 0 ? 1 : -1), 0, 3);
   else if (a.t === "shrug" && c) shrugApply(c, String(a.what || ""), a.n, true); // Mental Discipline, Superior Metabolism (play.js)
   else if (a.t === "roll") {

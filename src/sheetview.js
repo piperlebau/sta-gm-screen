@@ -75,12 +75,12 @@ const windNote = c =>
   hasTalent(c, "Second Wind") ? "Second Wind: at the start of their turn they may spend 1 Determination (the usual rules for spending it apply) to end Defeated (which also ends Dying, p. 292; an Injury stays until treated) and recover up to half their maximum Stress (Core p. 150)" : "";
 function conditionHtml(c) {
   const f = fatigueTask(c, "", 0),
-    shut = shutAttr(c),
+    shut = shutNames(c),
     brak = [brakNote(c), windNote(c)]
       .filter(Boolean)
       .map(s => " " + s + ".")
       .join("");
-  return html`${f.on ? html`<p class="cond">Fatigued: every task is +1 Difficulty${shut ? html`, and ${svCap(shut)} is shut down: any task using it fails` : ", and one attribute is shut down (not chosen yet)"}. Core p. 278.${emotionPotency(c, speciesName(c)) ? " Mental Discipline: emotional traits on them are +1 Potency while Fatigued (Core p. 113)." : ""}</p>` : ""}${
+  return html`${f.on ? html`<p class="cond">Fatigued: every task is +1 Difficulty${shut ? html`, and ${shut} ${shutAttrs(c).length > 1 ? "are" : "is"} shut down: any task using ${shutAttrs(c).length > 1 ? "them" : "it"} fails` : shutCount(c) > 1 ? ", and two attributes are shut down (Cortical Node; not chosen yet)" : ", and one attribute is shut down (not chosen yet)"}. Core p. 278.${emotionPotency(c, speciesName(c)) ? " Mental Discipline: emotional traits on them are +1 Potency while Fatigued (Core p. 113)." : ""}</p>` : ""}${
     isDying(c)
       ? html`<p class="cond dying"><b>Dying.</b> Defeated with a Deadly Injury: dies at the end of the scene without medical attention (First Aid, Daring + ${healDept(c, speciesName(c))}, Difficulty 2). Core p. 292.${brak}</p>`
       : c.defeated

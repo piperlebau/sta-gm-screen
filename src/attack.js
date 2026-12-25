@@ -265,7 +265,7 @@ onDlg("k", b => {
     const d = ush ? dlg.def.d.map((v, i) => (pick.includes(i) ? d20() : v)) : Array.from({length: again ? dlg.def.n : db.n}, d20),
       rolled = d.reduce((x, v) => x + scoreDie(v, tn, T.departments.security || 0, !!foc), 0),
       s = defendSuccesses(rolled, T, at), // Fatigued sets 1 less, or none with the shut-down attribute (Core pp. 256 and 278)
-      fat = s !== rolled ? (shutAttr(T) === at ? ", none: " + cap(at) + " is shut down while Fatigued" : ", 1 less for Fatigued") : "";
+      fat = s !== rolled ? (shutAttrs(T).includes(at) ? ", none: " + cap(at) + " is shut down while Fatigued" : ", 1 less for Fatigued") : "";
     $("#kOS").value = s;
     $("#kOR").textContent =
       T.name +

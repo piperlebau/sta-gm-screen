@@ -124,7 +124,7 @@ function npcBtns(c) {
 function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
   const fat = isFatigued(c),
-    shut = shutAttr(c),
+    shut = shutNames(c),
     sh = usesStress(c) && !c.defeated && !fat ? shrugsOf(c, speciesName(c)) : [],
     out = [
       c.defeated ? "Defeated: no actions for the rest of the scene" : "",
@@ -137,7 +137,7 @@ function cardHtml(c) {
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
     ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>` : ""}
-    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? cap(shut) + " is shut down. Tap to change it." : "Tap to choose the attribute that shuts down."}">Fatigued: +1 Difficulty, ${shut ? cap(shut) + " shut down" : "choose an attribute to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
+    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? shut + " shut down. Tap to change." : "Tap to choose what shuts down."}">Fatigued: +1 Difficulty, ${shut ? shut + " shut down" : "choose " + (shutCount(c) > 1 ? "two attributes" : "an attribute") + " to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
       // Defeated: Revive leads and the actions it can't take are gone, not greyed out (DESIGN.md rule 6)
@@ -380,23 +380,33 @@ $("#roster").addEventListener("click", ev => {
 // Fatigued (Core p. 278): the player picks the attribute that is shut down while Fatigued
 function shutDlg(c) {
   dlg.shutChar = c;
+  // Cortical Node (a Borg implant, Species p. 77): two attributes, not one
+  const two = shutCount(c) > 1,
+    ratings = Object.fromEntries(ATTR.map(k => [k, (c.attributes || {})[k] ?? 0]));
   openDlg(
     c.name + " is Fatigued",
-    html`<p>At maximum Stress: every task is +1 Difficulty. The player picks one attribute; any task using it fails until ${c.name} recovers Stress. Core p. 278.</p>
-      ${pickGrid("shutA", ATTR, "Shut down")}`,
+    html`<p>At maximum Stress: every task is +1 Difficulty. The player picks ${two ? "two attributes (Cortical Node)" : "one attribute"}; any task using ${two ? "them" : "it"} fails until ${c.name} recovers Stress. Core p. 278.</p>
+      ${pickGrid("shutA", ATTR, "Shut down")}${two ? pickGrid("shutB", ATTR, "And") : ""}`,
     null,
     null,
     () => {
-      if ($("#shutA").value && dlg.shutChar) {
-        dlg.shutChar.shut = $("#shutA").value;
+      const a = $("#shutA").value,
+        b = two ? $("#shutB").value : "";
+      if (a && dlg.shutChar && (!two || (b && b !== a))) {
+        dlg.shutChar.shut = a;
+        dlg.shutChar.shut2 = b;
         save();
         renderRoster();
         closeDlg();
       }
     }
   );
-  $("#shutA").value = shutAttr(c);
-  pickSync("shutA", Object.fromEntries(ATTR.map(k => [k, (c.attributes || {})[k] ?? 0])));
+  $("#shutA").value = c.shut || "";
+  pickSync("shutA", ratings);
+  if (two) {
+    $("#shutB").value = c.shut2 || "";
+    pickSync("shutB", ratings);
+  }
   $("#dlgCancel").textContent = "Close";
 }
 function moveDlg(c) {

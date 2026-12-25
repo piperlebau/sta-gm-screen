@@ -242,10 +242,10 @@ onDlg("pshrug", async el => {
 });
 // Defeated, Dying, Fatigued and injuries: red text, the one kind of call-out (DESIGN.md rule 1)
 function condHtml(c) {
-  const shut = shutAttr(c);
+  const shut = shutNames(c);
   return html`${conditionHtml(c)}${list(c.injuries).map(j => html`<p class="pBad">Injury: ${j.name} (${j.type} ${j.sev}).</p>`)}${
     isFatigued(c)
-      ? html`<div class="pRow"><span>${shut ? cap(shut) + " is shut down while you are Fatigued." : "Choose the attribute that shuts down while you are Fatigued."}</span><button type="button" class="btn go" data-pa="shut">${shut ? "Change" : "Choose"}</button></div>`
+      ? html`<div class="pRow"><span>${shut ? shut + (shutAttrs(c).length > 1 ? " are" : " is") + " shut down while you are Fatigued." : shutCount(c) > 1 ? "Choose the two attributes that shut down while you are Fatigued (Cortical Node)." : "Choose the attribute that shuts down while you are Fatigued."}</span><button type="button" class="btn go" data-pa="shut">${shut ? "Change" : "Choose"}</button></div>`
       : ""
   }${stanceHtml(c)}`;
 }
@@ -264,13 +264,13 @@ const pRound = () => (pub && pub.scene && pub.scene.round) || 1;
 // attributes beside departments, like the paper sheet; a department left open shows a dash and is set in place (Core p. 143)
 function adHtml(c) {
   const od = c.open && (c.open.depts || []).length,
-    shut = shutAttr(c),
+    shut = shutAttrs(c),
     A = c.attributes || {},
     D = c.departments || {};
   return html`<div class="pHd"><h2>Attributes and departments</h2></div><div class="pAD">${ATTR.map((a, i) => {
     const d = DEPT[i],
       open = od && !D[d];
-    return html`<div><span>${cap(a)}${a === shut ? ", shut down" : ""}</span><b>${A[a] ?? 0}</b></div>${
+    return html`<div><span>${cap(a)}${shut.includes(a) ? ", shut down" : ""}</span><b>${A[a] ?? 0}</b></div>${
       open
         ? html`<div class="open"><span>${cap(d)}<small class="notSet">not set yet</small></span><b aria-hidden="true">–</b><button type="button" class="btn go" data-def="dept" data-pre="${d}">Set</button></div>`
         : html`<div><span>${cap(d)}</span><b>${D[d] ?? 0}</b></div>`
@@ -582,15 +582,20 @@ function shutPick() {
   openDlg(
     "You are Fatigued",
     html`<p>Your Stress track is full. Every task is +1 Difficulty, and you pick one attribute: any task using it fails until you recover Stress. Core p. 278.</p>
-      ${pickGrid("pShut", ATTR, "Shut down")}<p class="sub" id="pShutMsg" aria-live="polite"></p>`
+      ${pickGrid("pShut", ATTR, "Shut down")}${shutCount(c) > 1 ? pickGrid("pShut2", ATTR, "And (Cortical Node)") : ""}<p class="sub" id="pShutMsg" aria-live="polite"></p>`
   );
-  $("#pShut").value = shutAttr(c);
+  const two = shutCount(c) > 1;
+  $("#pShut").value = c.shut || "";
   pickSync("pShut", c.attributes);
+  if (two) ($("#pShut2").value = c.shut2 || ""), pickSync("pShut2", c.attributes);
   $("#dlgBody").oninput = async () => {
-    const v = $("#pShut").value;
+    const v = $("#pShut").value,
+      v2 = two ? $("#pShut2").value : "";
     pickSync("pShut", c.attributes);
-    $("#pShutMsg").textContent = (await send({t: "shut", attr: v}))
-      ? cap(v) + " is shut down. The GM sees it."
+    if (two) pickSync("pShut2", c.attributes);
+    if (two && (!v || !v2 || v === v2)) return ($("#pShutMsg").textContent = "Pick two different attributes.");
+    $("#pShutMsg").textContent = (await send({t: "shut", attr: v, attr2: v2}))
+      ? cap(v) + (v2 ? " and " + cap(v2) + " are" : " is") + " shut down. The GM sees it."
       : "Not sent: the GM screen isn't open.";
   };
 }
@@ -784,7 +789,7 @@ function rollInfo() {
   talentSync(need ? [] : s.rows, roll.tal);
   $("#rChip").textContent = s.po ? "Spending 1 Determination" + (poPending ? " on \u201c" + poPending + "\u201d" : "") + ": one die is set to 1." : "";
   const me = pub.me || {};
-  pickSync("rAttr", me.attributes && Object.assign({}, me.attributes, shutAttr(me) ? {[shutAttr(me)]: "off"} : {}));
+  pickSync("rAttr", me.attributes && Object.assign({}, me.attributes, Object.fromEntries(shutAttrs(me).map(a => [a, "off"]))));
   // a department left open shows a dash, never 0 (Core p. 143)
   pickSync(
     "rDept",

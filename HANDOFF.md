@@ -222,8 +222,8 @@ Subagents (your judgment):
    Multi-Discipline (a second role), service records (her Enterprise-D has none yet).
 8. **Leftovers:** Inertia needs zones. Check Bedside Manner and Triage in the code.
 9. **Full check findings (docs/check/fullcheck-1224-ledger.md):** her calls on all 20 open book issues are DONE
-   (12-24, R98 to R117, R87). The clear fixes and the feature-sized findings are DONE (12-24, CHANGELOG), except Cortical Node (needs Borg implants
-   recorded). Species research for the NPC filters waits on her review: Sheet "Species research for the NPC filters"
+   (12-24, R98 to R117, R87). The clear fixes and the feature-sized findings are DONE (12-24, CHANGELOG), Cortical Node too
+   (Borg implants, 12-24). Species research for the NPC filters waits on her review: Sheet "Species research for the NPC filters"
    (claude.ai artifact BZQsGYt7XDeA476YtusAjV), working copy docs/research/species-1224.json (lookup notes beside it). Then the 242 missing modifiers (docs/rules/modifiers.json).
 
 - **Test suite follow-ups (audit 12-24):** the suites open every card in the roster (`STA_OPEN_ALL`, a layout users

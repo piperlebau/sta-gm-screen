@@ -39,7 +39,8 @@ const speciesProtRated = name => !!(SPECIES_PROT[String(name || "").trim()] || {
 // (p. 29), Regenerative Healing +1 against Stun (p. 55), Defensive Posture 1 to 2 (p. 97). Liberated Borg implants (p. 77)
 // aren't recorded as talents: the GM sets their Protection on the card.
 // rate: a rating ("You gain Protection 2", "Your Protection is increased to 3"), compared with the others, not added
-const TALENT_PROT = {Durability: {rate: 2}, "Duranium Polyalloy Construction": {all: 1}, "Ablative Hide": {rate: 3}, "Feral Aggression": {rate: 1}, "Regenerative Healing": {stun: 1}, "Defensive Posture": {rate: 2}};
+// Borg implants (Species p. 77) count here too: Exo-Plating +1, Cortical Node +1 against Stun
+const TALENT_PROT = {"Exo-Plating": {all: 1}, "Cortical Node": {stun: 1}, Durability: {rate: 2}, "Duranium Polyalloy Construction": {all: 1}, "Ablative Hide": {rate: 3}, "Feral Aggression": {rate: 1}, "Regenerative Healing": {stun: 1}, "Defensive Posture": {rate: 2}};
 const talentProtection = (c, stun) => Object.entries(TALENT_PROT).reduce((s, [n, p]) => s + (hasTalent(c, n) ? (p.all || 0) + (stun ? p.stun || 0 : 0) : 0), 0);
 // a crew character's Protection: the highest rating (armour or a forcefield, a rated species ability, a rated talent) plus
 // every bonus (ruling R106)
@@ -90,6 +91,9 @@ function speciesWeapons(c, ws, sp) {
   // Telepathic Projection (Core p. 156): Presence + Security, Difficulty 2 (+1 per range band past Close, shown by
   // talentfx.js), Stun or Deadly 3, Piercing; no effect on minds immune to telepathy (A&A p. 20 Mind-Shielded). Psychokinesis
   // (p. 156) used violently: Control + Security, Difficulty 2, Stun or Deadly 3; its 1 Threat is a tick box (talentfx.js)
+  // Assimilation Tubules (a Borg implant, Species p. 77)
+  if (hasTalent(c, "Assimilation Tubules") && !out.some(w => /assimilation tubules/i.test(w.name || "")))
+    out = out.concat({name: "Assimilation Tubules", type: "Melee", injury: "Deadly", severity: 3, size: "1H", qualities: "Debilitating, Intense", escalation: 0});
   if (hasTalent(c, "Telepathic Projection") && !out.some(w => /telepathic projection/i.test(w.name || "")))
     out = out.concat({name: "Telepathic Projection", type: "Ranged", injury: "Stun, Deadly", severity: 3, size: "", qualities: "Piercing", escalation: 0, attr: "presence"});
   if (hasTalent(c, "Psychokinesis") && !out.some(w => /psychokinesis/i.test(w.name || "")))
@@ -1052,10 +1056,19 @@ const crewKind = c => !!c && (c.kind === "pc" || c.kind === "support");
 // Fatigued: at maximum Stress. Every task is +1 Difficulty, and one attribute the player picks is shut down: any task using it fails
 const isFatigued = c => crewKind(c) && c.stressMax > 0 && c.stress >= c.stressMax;
 const shutAttr = c => (isFatigued(c) && ATTR.includes(c.shut) ? c.shut : "");
+// Cortical Node (a Borg implant, Species p. 77): two attributes shut down when Fatigued, not one (c.shut2)
+const shutCount = c => (hasTalent(c, "Cortical Node") ? 2 : 1);
+const shutAttrs = c =>
+  isFatigued(c) ? [c.shut, shutCount(c) > 1 ? c.shut2 : ""].filter((a, i, l) => ATTR.includes(a) && l.indexOf(a) === i) : [];
+const shutNames = c => shutAttrs(c).map(cap).join(" and ");
 function fatigueTask(c, attr, diff) {
   const on = isFatigued(c);
-  return {on, diff: Math.max(0, +diff || 0) + (on ? 1 : 0), fails: on && !!attr && shutAttr(c) === attr, needPick: on && !shutAttr(c)};
+  return {on, diff: Math.max(0, +diff || 0) + (on ? 1 : 0), fails: on && !!attr && shutAttrs(c).includes(attr), needPick: on && shutAttrs(c).length < shutCount(c)};
 }
+// Borg implants (Species p. 76): each makes Medicine tasks on the character 1 harder and widens the complication range of
+// their social tasks by 1. Implants are specials marked implant (sheetfrom.js), or named as one
+const BORG_IMPLANTS = ["Adaptive Shielding", "Assimilation Tubules", "Biosynthetic Gland", "Cardiopulmonary Reinforcement", "Cortical Node", "Cranial Transceiver", "Cybernetic Arm (Engineering)", "Cybernetic Arm (Medical)", "Exo-Plating", "Interlink Node", "Ocular Processor"];
+const implantsOf = c => list(c && c.special).filter(s => s.implant || BORG_IMPLANTS.some(n => talentKey(n) === talentKey(s.name) && /\(/.test(n) === /\(/.test(s.name))).map(s => s.name);
 // the reactive side of an opposed task sets the Difficulty with its successes; each hindrance takes 1 off (p. 256)
 function defendSuccesses(succ, c, attr) {
   const f = fatigueTask(c, attr, 0);
@@ -1144,7 +1157,7 @@ const REST = {breather: 4, break: 8, sleep: 99};
 function recoverStress(c, n) {
   const was = c.stress || 0;
   c.stress = clamp(was - Math.max(0, n || 0), 0, c.stressMax || 0);
-  if (!isFatigued(c)) c.shut = "";
+  if (!isFatigued(c)) c.shut = c.shut2 = "";
   return was - c.stress;
 }
 

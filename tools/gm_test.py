@@ -1785,6 +1785,21 @@ KB = {"name": "Test Beast", "category": "notable", "creature": True, "group": "C
       "attributes": {"control": 6, "fitness": 12, "presence": 9, "daring": 11, "insight": 5, "reason": 3}, "departments": {"command": 2, "engineering": 0, "medicine": 0, "conn": 0, "security": 3, "science": 0},
       "attacks": [{"name": "Claws", "type": "Melee", "injury": "Deadly", "severity": 4, "size": "1H", "qualities": "Intense", "escalation": 0}], "special": [{"name": "Resilient", "text": "When it would suffer an Injury, roll a d20: at or under its Fitness, the Injury is ignored."}]}
 FIXNPC = """(a) => { const c = fromNpc(a[0], a[0].name); c.id = a[1]; c.hidden = !!a[2]; state.chars.push(c); save(); renderRoster(); renderScene(); }"""
+async def borg1224(b):
+    """2026-12-24 Borg implants (Species pp. 76 and 77): a sheet's implants become specials; Cortical Node shuts two attributes."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate("""() => { const x = cleanSheet({kind: 'sta2e-character', v: 1, name: 'Seven', species: 'Liberated Borg', heritage: 'Human', attributes: {control: 10, daring: 9, fitness: 10, insight: 8, presence: 8, reason: 11}, departments: {command: 1, conn: 2, engineering: 3, security: 2, medicine: 3, science: 5}, stressMax: 10, talents: [], implants: ['Cortical Node', 'Exo-Plating']});
+      const c = Object.assign({id: 'b7', kind: 'pc', sceneId: cur().id, stress: 10, det: 1, protection: 0, injuries: [], attacks: [], acted: false}, x); state.chars.push(c); save(); renderRoster(); }""")
+    sp = await pg.evaluate("charById('b7').special.map(s => s.name + (s.implant ? '*' : '')).join('|')")
+    check("a sheet's implants become specials, marked as implants", "Cortical Node*" in sp and "Exo-Plating*" in sp, sp)
+    check("the Borg Implants ability names the cost: Medicine +2 Difficulty", "+2 Difficulty" in await pg.evaluate("charById('b7').special.find(s => s.name === 'Borg Implants').text"))
+    await pg.click('#roster .card[data-id="b7"] [data-c="fat"]'); await pg.wait_for_timeout(150)
+    check("Cortical Node: the Fatigued dialog asks for two attributes", await pg.locator('[data-pickfor="shutB"]').count() == 1)
+    await pg.click('[data-pickfor="shutA"] [data-pk="daring"]'); await pg.click('[data-pickfor="shutB"] [data-pk="reason"]'); await pg.wait_for_timeout(150)
+    check("both are shut down, and a Reason task fails", await pg.evaluate("[shutAttrs(charById('b7')).join(), fatigueTask(charById('b7'), 'reason', 1).fails].join()") == "daring,reason,true")
+    check("no page errors (borg1224)", not errs, errs[:2])
+
+
 async def leftovers(b):
     """Batch 6 (Core pp. 239 to 245, 280 to 282, 346 to 352, 368): NPC special rules, NPC values, Escalation, allies,
     gear (forcefield, one hand, Escalation as obtained) and resisting a request with Stress."""
@@ -2845,7 +2860,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

@@ -145,7 +145,75 @@
    }
   ],
   "notes": "Always mixed heritage: choose the species you were before assimilation.",
-  "book": "species"
+  "book": "species",
+  "implants": [
+   {
+    "name": "Adaptive Shielding",
+    "text": "When an energy weapon hits you, before you decide whether to Avoid Injury, roll a d20: at or under your Fitness, the attack is negated.",
+    "page": 77,
+    "book": "species"
+   },
+   {
+    "name": "Assimilation Tubules",
+    "text": "A weapon in your arm: Melee, one-handed, Deadly, Severity 3, Debilitating and Intense. Those it defeats may be assimilated. With an Interlink Node it also connects you to computers, like Neural Interface (Core p. 155).",
+    "page": 77,
+    "book": "species"
+   },
+   {
+    "name": "Biosynthetic Gland",
+    "text": "On a task to resist or shake off a disease or toxin, you may take Stress equal to its Difficulty to succeed outright.",
+    "page": 77,
+    "book": "species"
+   },
+   {
+    "name": "Cardiopulmonary Reinforcement",
+    "text": "Your maximum Stress increases by 2. On a Fitness task of endurance or stamina, you may reroll one d20.",
+    "page": 77,
+    "book": "species"
+   },
+   {
+    "name": "Cortical Node",
+    "text": "You may take 2 Stress to avoid a trait that stands for an emotion, and you have +1 Protection against Stun attacks. When Fatigued, two attributes shut down, not one.",
+    "page": 77,
+    "book": "species"
+   },
+   {
+    "name": "Cranial Transceiver",
+    "text": "A communicator you work by thought, always with you and impossible to take away. With an Ocular Processor you can see the subspace signals it picks up.",
+    "page": 77,
+    "book": "species"
+   },
+   {
+    "name": "Cybernetic Arm (Engineering)",
+    "text": "Your arm works as an engineer's toolkit.",
+    "page": 77,
+    "book": "species"
+   },
+   {
+    "name": "Cybernetic Arm (Medical)",
+    "text": "Your arm works as a medkit.",
+    "page": 77,
+    "book": "species"
+   },
+   {
+    "name": "Exo-Plating",
+    "text": "+1 Protection, and hard vacuum and extreme pressure do you no harm.",
+    "page": 77,
+    "book": "species"
+   },
+   {
+    "name": "Interlink Node",
+    "text": "With Borg in the scene, you may add 1 Threat to ask one Obtain Information question, from what you pick up of their communications.",
+    "page": 77,
+    "book": "species"
+   },
+   {
+    "name": "Ocular Processor",
+    "text": "You have the trait Multi-Spectral Vision: you see across a wide spectrum and can scan your surroundings much as a tricorder does.",
+    "page": 77,
+    "book": "species"
+   }
+  ]
  },
  {
   "id": "lurian",
