@@ -2329,6 +2329,94 @@
    "where": "src/talentfx.js",
    "source": "her 12-25 answers after a recheck of the books and a web search",
    "stale_markers": []
+  },
+  {
+   "id": "R122",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Out of Necessity",
+   "ruling": "It waives the Threat of an action that escalates: lethal force always, and actions the rules or GM call escalation (lying under a reputation trait, breaking a disguise, switching a phaser to rifle mode). Not an item's Obtain Escalation cost, which has no success to meet the talent's condition.",
+   "pages": [
+    [
+     "species",
+     61
+    ],
+    [
+     "core",
+     264
+    ],
+    [
+     "core",
+     239
+    ],
+    [
+     "tm",
+     43
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/talentfx.js",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R123",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Interlink Node",
+   "ruling": "A Borg drone's Threat comes from its own Personal Threat, then the Adjunct Drone's, then the pool.",
+   "pages": [
+    [
+     "aa",
+     43
+    ]
+   ],
+   "basis": "silent",
+   "status": "pending",
+   "replaced_by": "",
+   "where": "",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R124",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Nalok's refund",
+   "ruling": "On a spend of 3 or more, the app rolls d20 against his Control (Real dice: it asks); the 1 Threat goes back to his Personal Threat if any of the spend came from it, otherwise to the pool.",
+   "pages": [
+    [
+     "aa",
+     63
+    ]
+   ],
+   "basis": "silent",
+   "status": "pending",
+   "replaced_by": "",
+   "where": "",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R125",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Trauma",
+   "ruling": "Build the whole optional Trauma subsystem behind a campaign switch, off by default.",
+   "pages": [
+    [
+     "c23",
+     21
+    ]
+   ],
+   "basis": "text",
+   "status": "pending",
+   "replaced_by": "",
+   "where": "",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
   }
  ]
 }
