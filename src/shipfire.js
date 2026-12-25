@@ -142,8 +142,15 @@ function fireNow() {
     psOk = !!psBy && hasTalent(psBy, "Piercing Salvo"), // Piercing Salvo (Core p. 162), the one who fires
     psM = psOk && $("#fPS").value !== "" ? +$("#fPS").value : -1, // Momentum paid, the rest of 2 as Threat; -1 = not used
     qs = (weak === "pierce" || psM >= 0) && !hasQ(qs0, "Piercing") ? qs0.concat("Piercing") : qs0;
+  // who fires, at tactical: a Chief Tactical Officer pays 1 a point of extra damage (Core p. 137); Calibrated Munitions
+  // (TM p. 12) and Measured Strike (c24 p. 22) are theirs
+  const firer = !npc && $("#fBy") ? charById($("#fBy").value) : null,
+    cto = !!firer && !ram && roleIs(firer, "Chief Tactical Officer"),
+    munitions = !!firer && !ram && hasTalent(firer, "Calibrated Munitions"),
+    // Independent Weapon Power (TM p. 15): an energy weapon ignores one breach on Weapons when it fires
+    iwp = !ram && !torp && /energy/i.test(wType(w)) && hasTalent(c, "Independent Weapon Power");
   const sc = !!T && isSmallCraft(T) && !isSmallCraft(c),
-    bw = sysDamage(c, ram ? "engines" : "weapons");
+    bw = sysDamage(c, ram ? "engines" : "weapons", iwp ? 1 : 0);
   // Thread the Needle (Core p. 159): a pilot on the target ship who used Impulse or Warp makes attacks from a larger ship
   // 1 harder, 2 if the attacker's Scale is double or more
   const tnBy = T && T.side !== "gm" && c.side === "gm" && (c.scale || 1) > (T.scale || 1) ? state.chars.find(x => x.sceneId === T.sceneId && isCrew(x) && !isShip(x) && hasTalent(x, "Thread the Needle")) : null,
@@ -189,7 +196,11 @@ function fireNow() {
     tnBy,
     tn,
     tnOn,
-    dmg: (+w.damage || 0) + (salvo ? 1 : 0) + (!ram && $("#fCal").checked ? 1 : 0) + (rftl ? 1 : 0) + (hiew && $("#fHiew").checked ? 2 : 0) + (weak === "dmg" ? 2 : 0),
+    dmg: (+w.damage || 0) + (salvo ? 1 : 0) + (ram ? 0 : calibrateDmg($("#fCal").checked, munitions, wq)) + (rftl ? 1 : 0) + (hiew && $("#fHiew").checked ? 2 : 0) + (weak === "dmg" ? 2 : 0),
+    firer,
+    cto,
+    munitions,
+    iwp,
     fts,
     hiew,
     rftl,
@@ -207,6 +218,9 @@ const shotOf = f => ({
   weapon: f.w,
   side: f.c.side,
   qs: f.qs,
+  firer: f.firer ? f.firer.id : "",
+  cto: f.cto,
+  iwp: f.iwp,
   salvo: f.salvo,
   dmg: f.dmg,
   weak: f.weak,
@@ -331,7 +345,13 @@ function fireInput() {
     (f.fts ? " Fast Targeting Systems: with a Targeting Solution, also re-roll one d20." : "") +
     (f.rftl ? " Rapid-Fire Torpedo Launcher: +1 damage, and Tactical may re-roll one d20." : "") +
     (f.pds ? " " + f.T.name + "'s Point Defense System gives it Cover against torpedoes." : "") +
-    (f.asm && $("#fMod").checked ? " " + f.T.name + "'s Adaptive Shield Modulator makes it +3 Resistance." : "");
+    (f.asm && $("#fMod").checked ? " " + f.T.name + "'s Adaptive Shield Modulator makes it +3 Resistance." : "") +
+    (f.cto ? " " + f.firer.name + " is the Chief Tactical Officer: extra damage costs 1 Momentum a point." : "") +
+    (f.munitions && hasQ(wQual(f.w), "Calibration") ? " Calibrated Munitions: +1 damage with a Calibration weapon." : "") +
+    (f.iwp && (f.c.breaches || {}).weapons ? " Independent Weapon Power: one Weapons breach is ignored for this shot." : "");
+  // Calibrated Munitions (TM p. 12): Calibrate Weapons gives +2 to the one who holds it
+  const calL = $("#fCal").closest("label");
+  if (calL) calL.lastChild.textContent = " Calibrate Weapons was used this turn: +" + (f.munitions ? "2 damage (Calibrated Munitions)" : "1 damage");
   const warn = [],
     bs = f.ram ? "Engines" : "Weapons";
   if (f.npc && list(f.c.conds).includes("brace")) warn.push("Braced: its next turn has no major action, so it can't fire on that turn.");
@@ -475,7 +495,7 @@ onDlg("f", async b => {
         weapon: f.w.name,
         dmg: f.dmg,
         target: f.T.name,
-        cost: dmgCost(f.qs),
+        cost: dmgCost(f.qs, f.cto),
         vers: versOf(f.qs),
         dev: hasQ(f.qs, "Spread") ? 1 : 2,
         devMax: hasQ(f.qs, "Spread") ? 5 : 1,
@@ -598,18 +618,24 @@ function shipSpendCalc() {
   const f = dlg.shot.f,
     mom = dlg.shot.mom || 0,
     v = versOf(f.qs),
-    cost = dmgCost(f.qs),
+    cost = dmgCost(f.qs, f.cto),
     devCost = devCostOf(f.qs);
   const add = $("#xAdd") ? +$("#xAdd").value : 0,
     dev = $("#xDev") ? +$("#xDev").value : 0,
     per = $("#xPer") ? +$("#xPer").value : 0,
     cut = $("#xComp") ? +$("#xComp").value : 0;
-  const area = [...document.querySelectorAll(".xArea:checked")].map(el => charById(el.value)).filter(Boolean);
+  const area = [...document.querySelectorAll(".xArea:checked")].map(el => charById(el.value)).filter(Boolean),
+    meas = !!$("#xMeas") && $("#xMeas").checked; // Measured Strike (c24 p. 22): 2 less damage for a complication
   return Object.assign(
-    {mom, v, cost, devCost, add, dev, per, cut, area},
-    spendTotals({dmg: f.dmg, mom, vers: v, cost, devCost, add, dev, per, cut, area: area.length})
+    {mom, v, cost, devCost, add, dev, per, cut, area, meas},
+    spendTotals({dmg: f.dmg, mom, vers: v, cost, devCost, add, dev, per, cut: cut + (meas ? 2 : 0), area: area.length})
   );
 }
+// Measured Strike (c24 p. 22): the one who fired holds it, and aimed at one system (Targeting Solution)
+const measuredBy = f => {
+  const x = f && f.firer && f.sys ? charById(f.firer) : null;
+  return x && hasTalent(x, "Measured Strike") ? x : null;
+};
 function shipHitBox(ok, mom, fail, comps) {
   const f = dlg.shot && dlg.shot.f;
   if (!f) return "";
@@ -652,7 +678,7 @@ function shipHitBox(ok, mom, fail, comps) {
     save();
   }
   const v = versOf(f.qs),
-    cost = dmgCost(f.qs),
+    cost = dmgCost(f.qs, f.cto),
     devCost = hasQ(f.qs, "Spread") ? 1 : 2,
     avail = mom + v;
   const others = hasQ(f.qs, "Area")
@@ -699,6 +725,7 @@ function shipHitBox(ok, mom, fail, comps) {
     <p><b>Hit.</b> Damage ${f.dmg} before Momentum. ${f.side === "gm" ? "The attacker has " : "You have "}${mom} Momentum${v ? " and " + v + " bonus from Versatile, which cannot be saved" : ""}.</p>
     ${avail ? spends : ""}
     ${compSel}
+    ${measuredBy(f) ? html`<label class="chk"><input id="xMeas" type="checkbox"> Measured Strike: 2 less damage, and a complication on its ${cap(f.sys)}</label>` : ""}
     <p class="sub" id="xLeft"></p>
     ${precShipChk(T, "fPrec")}<div class="trkBtns"><button type="button" class="btn pri" data-r="shiphit">Apply the hit to ${T.name}</button></div></div>`;
 }
@@ -730,7 +757,7 @@ onDlg(["r=shiphit", "r=shipback"], b => {
   const out = [],
     hitIds = [];
   const hit = (ship, dmg, sys, qs, label, hy) => {
-    const o = {dmg, res: ship === T ? f.res : 0, pierce: hasQ(qs, "Piercing"), sys, depleting: hasQ(qs, "Depleting"), hy, prevent: ship === T && $("#fPrec") && $("#fPrec").checked ? 1 : 0},
+    const o = {dmg, res: ship === T ? f.res : 0, pierce: hasQ(qs, "Piercing"), sys, depleting: hasQ(qs, "Depleting"), hy, prevent: ship === T && $("#fPrec") && $("#fPrec").checked && precShipWho(T).length ? 1 : 0, karagite: ship === T && karaShipOn("fPrec") && karaShipWho(T).length > 0},
       r = shipHit(ship, o);
     precShipDone(ship, o);
     out.push(label + r.out.join(" "));
@@ -750,6 +777,7 @@ onDlg(["r=shiphit", "r=shipback"], b => {
       hy = {left: hasQ(f.qs, "High Yield")};
     hit(T, total, f.sys, f.qs, T.name + ": ", hy);
     if (f.weak) T.conds = list(T.conds).filter(k => k !== "weak"); // the weakness found by a scan is used up
+    if (x.meas && measuredBy(f)) out.push("Measured Strike (" + measuredBy(f).name + "): 2 less damage, and " + T.name + " takes a complication to do with its " + cap(f.sys) + ".");
     for (let i = 0; i < x.dev; i++)
       hit(T, Math.ceil(total / 2), "", f.qs, "Devastating Attack (" + Math.ceil(total / 2) + " damage): ", hy);
     x.area.forEach(s => hit(s, total, "", f.qs, s.name + " (Area): ", hy));

@@ -358,7 +358,8 @@ function attackBox(ok, mom, fail) {
     avail = mom + bonus,
     maxAdd = Math.min(2, Math.floor(avail / cost)),
     others = hasQ(qs, "Area") ? fighters().filter(x => x.id !== T.id && x.id !== a.attackerId) : [],
-    dis = disarmOpts(T);
+    dis = disarmOpts(T),
+    ms = measuredOn(a);
   const notes = [
     hasQ(qs, "Piercing") ? "Piercing: it ignores Protection" : "",
     a.charge === "Area" ? "1 less for the Area charge" : "",
@@ -369,6 +370,7 @@ function attackBox(ok, mom, fail) {
     ${maxAdd ? html`<label for="kAdd">Spend Momentum on extra severity (${cost} each, at most +2)</label><select id="kAdd">${Array.from({length: maxAdd + 1}, (_, i) => html`<option value="${i}">+${i}${i ? " for " + i * cost + " Momentum" : ""}</option>`)}</select>` : ""}
     ${others.length && avail ? html`<p class="sub" style="margin:8px 0 0">Area: also hit others in the same zone, 1 Momentum each (Core p. 241)</p>${others.map(areaBox)}` : ""}
     ${dis.length && avail ? html`<label for="kDis">Disarm: they drop a weapon within Reach</label><select id="kDis"><option value="">No</option>${dis.map((d, i) => html`<option value="${i}" data-name="${d.name}" data-detail="${d.cost} Momentum">${d.name} for ${d.cost} Momentum</option>`)}</select>` : ""}
+    ${ms ? html`<label class="chk"><input id="kMeas" type="checkbox"> Measured Strike: 2 less Severity, and a complication on the target</label>` : ""}
     <p class="sub" id="kLeft"></p>${
       roll.setup && roll.setup.side === "gm"
         ? html`<label class="chk"><input id="kToT" type="checkbox" checked> Leftover Momentum goes to Threat<span class="hint"> when the hit is applied (an NPC can't save Momentum)</span></label>`
@@ -383,11 +385,18 @@ function attackSpend(a) {
     add = $("#kAdd") ? +$("#kAdd").value : 0,
     area = [...document.querySelectorAll(".kArea:checked")].map(el => state.chars.find(x => x.id === el.value)).filter(Boolean),
     dis = $("#kDis") && $("#kDis").value !== "" ? disarmOpts(T)[+$("#kDis").value] : null;
-  const spent = add * cost + area.length + (dis ? dis.cost : 0);
+  const spent = add * cost + area.length + (dis ? dis.cost : 0),
+    meas = !!$("#kMeas") && $("#kMeas").checked && !!measuredOn(a);
   // bonus Momentum goes first and can't be saved, so only the roll's own Momentum is ever left over
   const bonus = (a.st && a.st.mom) || 0;
-  return {T, add, area, dis, spent, left: Math.min(roll.mom, roll.mom + bonus - spent)};
+  return {T, add, area, dis, meas, spent, left: Math.min(roll.mom, roll.mom + bonus - spent)};
 }
+// Measured Strike (c24 p. 22): the attacker aimed this turn before attacking; the Severity drops by 2 for a complication
+function measuredOn(a) {
+  const A = a && charById(a.attackerId);
+  return !!A && hasTalent(A, "Measured Strike") && !!stanceOf(A).aim && stanceOf(A).aim === charRound(A);
+}
+const measSev = (base, x) => Math.max(1, base + x.add - (x.meas ? 2 : 0));
 function attackCalc() {
   if (!roll || !roll.attack || !$("#kLeft")) return;
   const x = attackSpend(roll.attack);
@@ -404,7 +413,7 @@ function attackCalc() {
   if (!ap) return;
   ap.disabled = x.left < 0;
   if ($("#kToT")) $("#kToT").closest("label").hidden = x.left <= 0;
-  ap.textContent = "Apply severity " + (atkBase(roll.attack) + x.add) + " to " + x.T.name + ($("#kToT") && $("#kToT").checked && x.left > 0 ? ", " + x.left + " to Threat" : "");
+  ap.textContent = "Apply severity " + measSev(atkBase(roll.attack), x) + " to " + x.T.name + ($("#kToT") && $("#kToT").checked && x.left > 0 ? ", " + x.left + " to Threat" : "");
 }
 $("#dlgBody").addEventListener("input", ev => {
   if (ev.target.closest(".kBox")) attackCalc();
@@ -418,7 +427,7 @@ onDlg("r=applyhit", () => {
   const toThreat = $("#kToT") && $("#kToT").checked && x.left > 0 ? x.left : 0,
     crewLeft = roll.setup && roll.setup.side !== "gm" && x.left > 0 ? x.left : 0,
     toPool = Math.min(crewLeft, Math.max(0, 6 - state.momentum)); // the players' leftover is saved as the hit lands (pool of 6, Core p. 261)
-  const sev = atkBase(a) + x.add,
+  const sev = measSev(atkBase(a), x),
     w = a.weapon,
     pierce = hasQ(pQuals(a), "Piercing"),
     wn = w.name.replace(/\s*\(.*\)$/, ""),
@@ -438,6 +447,7 @@ onDlg("r=applyhit", () => {
       "." +
       (x.area.length ? " Area: also hits " + x.area.map(c => c.name).join(", ") + "." : "") +
       (x.dis ? " Disarm: " + T.name + " drops " + (x.dis.named ? "their " : "") + x.dis.name + " within Reach." : "") +
+      (x.meas ? " Measured Strike: 2 less Severity, and " + T.name + " takes a complication." : "") +
       (toThreat ? " " + toThreat + " Momentum left over added to Threat." : "") +
       (crewLeft ? " " + toPool + " Momentum saved to the pool" + (crewLeft > toPool ? "; " + (crewLeft - toPool) + " lost, the pool is full." : ".") : ""),
     cur().id,

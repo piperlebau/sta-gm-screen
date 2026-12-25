@@ -147,7 +147,9 @@ function cardHtml(c) {
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="request">Request</button>`
     }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : k === "hinder" ? " (1 Stress)" : ""}</button>`)}
     <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${npcBtns(c)}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
-    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
+    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button><button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${
+      defyRecoverOk(c, speciesName(c), hitMission()) && !c.defeated ? html`<button class="btn" data-c="defy">Intense Defiance: recover 1 Stress</button>` : ""
+    }${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn${sheetOpen.has(c.id) ? " on" : ""}" data-c="open" aria-expanded="${String(sheetOpen.has(c.id))}">${sheetOpen.has(c.id) ? "Hide sheet" : "Sheet"}</button>${veilBtn(c, c.hidden)}</div>${sheetOpen.has(c.id) ? raw(inlineSheet(c)) : ""}</div>`;
 }
 // In this scene (fresh layout): one row per character with its turn; tapping a name opens its card under it. One card is
@@ -332,6 +334,20 @@ $("#roster").addEventListener("click", ev => {
       c.esc = list(c.esc).concat(n);
       addLog(c.name + " gets " + n + " (Escalation, 1 Threat, Core p. 347).", c.sceneId);
       pools();
+    } else if (a === "unctl") {
+      // a supporting character no player is playing this scene (Core pp. 144 and 145): no Avoid Injury, and a player
+      // character's Injury can be passed to them
+      c.unctl = !c.unctl;
+      addLog(c.name + (c.unctl ? " is uncontrolled: they follow orders, can't avoid Injuries, and may take a player character's Injury (Core p. 145)." : " is played by a player this scene."), c.sceneId);
+    } else if (a === "defy") {
+      // Intense Defiance (Kellerun, Species p. 60): once a mission, on becoming Fatigued, add 2 Threat to recover 1 Stress
+      if (!defyRecoverOk(c, speciesName(c), hitMission())) return;
+      c.stress = Math.max(0, c.stress - 1);
+      if (!isFatigued(c)) c.shut = "";
+      c.defyM = hitMission();
+      state.threat += 2;
+      addLog(c.name + "'s Intense Defiance: 2 Threat added, 1 Stress recovered, once this mission (Species p. 60).", c.sceneId);
+      pools();
     } else if (a === "hit") return hitDlg(c);
     if (a === "call") return callRoll(c);
     if (a === "value") return valueDlg(c);
@@ -465,18 +481,29 @@ function hitGate(c, R) {
     };
   }
   if (R.immunePain && hitStun()) return {o: '<button type="button" class="btn pri" data-h="pain">No effect</button>', note: " Immune to Pain: it ignores Stun Injuries."};
-  if (!R.resilient) return null;
+  // Perfect Soldier (Species p. 58): a Jem'Hadar character can't suffer Stun Injuries
+  if (isCrew(c) && stunImmune(speciesName(c)) && hitStun()) return {o: '<button type="button" class="btn pri" data-h="jh">No effect</button>', note: " Perfect Soldier: a Jem'Hadar can't suffer Stun Injuries."};
+  // Adaptive Shielding (a Borg implant, Species p. 77): hit by an energy weapon, a d20 at or under Fitness negates the attack,
+  // rolled before choosing to avoid; the same d20 as Resilient
+  const what = adaptOn(c) ? "Adaptive Shielding" : "Resilient";
+  if (!R.resilient && !adaptOn(c)) return null;
   if (!dlg.resil)
     return {
       o: realDice()
         ? html`<button type="button" class="btn pri" data-h="res1">Rolled ${String(f)} or under</button><button type="button" class="btn" data-h="res0">Rolled over ${String(f)}</button>`
-        : '<button type="button" class="btn pri" data-h="resroll">Roll a d20 for Resilient</button>',
-      note: " Resilient: roll a d20 first; at or under its Fitness (" + f + "), the Injury is not inflicted."
+        : html`<button type="button" class="btn pri" data-h="resroll">Roll a d20 for ${what}</button>`,
+      note: " " + what + ": roll a d20 first; at or under " + (isCrew(c) ? "their" : "its") + " Fitness (" + f + "), " + (what === "Resilient" ? "the Injury is not inflicted." : "the attack is negated.")
     };
   if (dlg.resil.ok)
-    return {o: '<button type="button" class="btn pri" data-h="resok">No Injury</button>', note: " Resilient: " + (dlg.resil.real ? "rolled" : "rolled " + dlg.resil.v + ",") + " at or under Fitness " + f + ", so the Injury is not inflicted."};
+    return {o: '<button type="button" class="btn pri" data-h="resok">No Injury</button>', note: " " + what + ": " + (dlg.resil.real ? "rolled" : "rolled " + dlg.resil.v + ",") + " at or under Fitness " + f + ", so " + (what === "Resilient" ? "the Injury is not inflicted." : "the attack is negated.")};
   return null;
 }
+const adaptOn = c => isCrew(c) && hasTalent(c, "Adaptive Shielding") && !!$("#hEnergy") && $("#hEnergy").checked;
+const hitMission = () => state.missionNo || 1;
+// an uncontrolled supporting character in the scene may take a player character's Injury instead (Core p. 145)
+const passWho = c => (c.kind === "pc" ? state.chars.filter(x => x.sceneId === c.sceneId && uncontrolled(x) && !x.defeated) : []);
+// Evade with Stress: Familiar with Suffering and Intense Defiance change how much (rules.js stressTaken)
+const stressOpts = (c, sev, defy) => stressTaken(c, sev, {sceneId: c.sceneId, species: speciesName(c), defy});
 // a hit's choice as an LCARS action pill: what it is, then what it does (mockups G3, G4, J2)
 const hAct = (h, name, detail, pri) =>
   html`<button type="button" class="btn hAct${pri ? " pri" : ""}" data-h="${h}"><b>${name}</b>${detail ? html`<small>${detail}</small>` : ""}</button>`;
@@ -491,8 +518,9 @@ function hitDlg(c) {
       <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
       <input id="hName" type="text" placeholder="Disruptor burn">
       ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${getDownWho(c).length ? html`<label class="chk"><input id="hGetDown" type="checkbox"> Get Down! (${getDownWho(c).join(", ")}): in cover, within Close range of them: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone || getDownWho(c).length ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
+      ${isCrew(c) && hasTalent(c, "Adaptive Shielding") ? html`<label class="chk"><input id="hEnergy" type="checkbox"> An energy weapon: roll for Adaptive Shielding first</label>` : ""}${c.kind === "minor" && !hasTalent(c, "Durable") ? html`<label class="chk"><input id="hTough" type="checkbox"> Tougher than they look: a trait lets this Minor NPC avoid it</label>` : ""}
       <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>
-      <p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}; Chilling: Allies and Adversaries.</p>`,
+      <p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}${passWho(c).length || uncontrolled(c) ? ", 145" : ""}${karagiteOk(c, hitMission()) ? ", 173" : ""}; Chilling${c.kind === "minor" ? ", Tougher than they Look" : ""}${npcRules(c).pff ? ", Personal Force Field" : ""}: Allies and Adversaries${isCrew(c) && (stunImmune(speciesName(c)) || defiant(speciesName(c)) || hasTalent(c, "Adaptive Shielding") || hasTalent(c, "Familiar with Suffering")) ? "; Species Sourcebook" : ""}.</p>`,
     null,
     null,
     () => {
@@ -511,23 +539,35 @@ function hitDlg(c) {
       if (gate) {
         o = gate.o;
         note = gate.note;
-      } else if (c.kind === "minor" && hasTalent(c, "Durable")) {
-        // Durable (A&A p. 20): this Minor NPC may spend Threat to Avoid Injury after all
-        const pay = npcSpend(c, sev, state.threat, !!c.ally);
-        o = (c.ally || pay.ok ? hAct("avoid", "Evade: spend " + sev + " Threat (Durable)", "Durable lets this Minor NPC avoid it. No Injury.", true) : "") + (injuryDefeats(c, n) ? hAct("down", hitStun() ? "Knocked out" : "Killed", c.name + " is Defeated (Core p. 291).", !(c.ally || pay.ok)) : take) + ff;
+      } else if (c.kind === "minor" && (hasTalent(c, "Durable") || ($("#hTough") && $("#hTough").checked))) {
+        // Durable (A&A p. 20), or a trait that makes it tougher than it looks (A&A p. 26): this Minor NPC may spend Threat
+        // to Avoid Injury after all
+        const why = hasTalent(c, "Durable") ? "Durable" : "Tougher than they look",
+          pay = npcSpend(c, sev, state.threat, !!c.ally);
+        o = (c.ally || pay.ok ? hAct("avoid", "Evade: spend " + sev + " Threat (" + why + ")", why + ": this Minor NPC may avoid it. No Injury.", true) : "") + (injuryDefeats(c, n) ? hAct("down", hitStun() ? "Knocked out" : "Killed", c.name + " is Defeated (Core p. 291).", !(c.ally || pay.ok)) : take) + ff;
         if (!c.ally && !pay.ok) note = " Not enough Threat to avoid it.";
       } else if ((c.kind === "minor" || (c.kind === "support" && !c.stressMax)) && injuryDefeats(c, n)) {
         o = hAct("down", hitStun() ? "Knocked out" : "Killed", c.name + " is Defeated (Core p. 291).", true) + ff;
         note = " This character cannot avoid Injuries.";
-      } else if (c.kind === "minor" || (c.kind === "support" && !c.stressMax)) {
-        o = take;
-        note = " This character cannot avoid Injuries.";
+      } else if (c.kind === "minor" || (c.kind === "support" && (!c.stressMax || uncontrolled(c)))) {
+        o = take + ff;
+        // an uncontrolled supporting character may not choose to avoid (Core p. 145)
+        note = uncontrolled(c) ? " Uncontrolled: no player is playing them this scene, so they cannot avoid Injuries." : " This character cannot avoid Injuries.";
       } else if (isCrew(c)) {
-        if (c.stress >= c.stressMax) note = " Fatigued, so the Injury cannot be avoided.";
-        else if (c.stress + sev <= c.stressMax)
-          o = hAct("avoid", "Evade: take " + sev + " Stress", "Avoid Injury: Stress from " + c.stress + " to " + (c.stress + sev) + " of " + c.stressMax + ".", true);
-        else o = hAct("avoid", "Evade: fill the Stress track", "Avoid Injury, and take a complication.", true);
-        o += take + ff + precBtn(c);
+        const st = stressOpts(c, sev, false),
+          dy = st.canDefy ? stressOpts(c, sev, true) : null,
+          evade = (h, x, pri) =>
+            c.stress + x.n <= c.stressMax
+              ? hAct(h, "Evade: take " + x.n + " Stress" + (x.defy ? ", add 1 Threat" : ""), (x.defy ? "Intense Defiance. " : "") + "Avoid Injury: Stress from " + c.stress + " to " + (c.stress + x.n) + " of " + c.stressMax + ".", pri)
+              : hAct(h, "Evade: fill the Stress track" + (x.defy ? ", add 1 Threat" : ""), (x.defy ? "Intense Defiance. " : "") + "Avoid Injury, and take a complication.", pri),
+          // the Karagite Order of Heroism (Core p. 173): once a mission, avoid for free (no Stress, so Fatigued too)
+          kara = karagiteOk(c, hitMission()) ? hAct("kara", "Evade for free", "Karagite Order of Heroism, once a mission. No Stress.", c.stress >= c.stressMax) : "";
+        if (c.stress >= c.stressMax) note = " Fatigued, so the Injury cannot be avoided" + (kara ? " with Stress." : ".");
+        else {
+          o = evade("avoid", st, true) + (dy ? evade("defy", dy, false) : "");
+          if (st.fws) note = " Familiar with Suffering: the first Stress they suffer this scene is 1.";
+        }
+        o += kara + take + ff + precBtn(c) + passWho(c).map(x => hAct("pass-" + x.id, "Pass the Injury", x.name + ", uncontrolled, takes it and is Defeated."));
         // the player's call (Core p. 292): when their phone is connected, the hail comes first; when it isn't, say so
         if (local && c.kind === "pc" && !list(local.chars).includes(c.id))
           o = html`<p class="sub hOr">${c.name}'s phone isn't connected, so ask them out loud.</p>` + o;
@@ -537,14 +577,16 @@ function hitDlg(c) {
             '<p class="k-group-label hOr">Or choose for them, if they answer out loud</p>' +
             o.replace(' pri"', '"');
       } else if (usesThreat(c)) {
-        const pay = npcSpend(c, sev, state.threat, !!c.ally);
+        const pay = npcSpend(c, sev, state.threat, !!c.ally),
+          // Xirel's Personal Force Field (A&A p. 79): avoid at no Threat by burning the field out
+          pff = R.pff && !c.pffOut && !(c.kind === "notable" && c.avoided) ? hAct("pff", "Evade: burn out the force field", "No Threat. Its Protection from the field is gone.", !(c.ally || pay.ok)) : "";
         if (c.kind === "notable" && c.avoided) note = " Already avoided once this scene.";
         else if (c.ally)
           o = hAct("avoid", "Evade", (pay.personal ? pay.personal + " Personal Threat" + (pay.add ? ", " : "") : "") + (pay.add ? "add " + pay.add + " Threat (an ally)" : "") + ". No Injury.", true);
         else if (pay.ok)
           o = hAct("avoid", "Evade: spend " + sev + " Threat", pay.personal + " Personal, " + pay.pool + " from the pool. No Injury.", true);
-        else note = " Not enough Threat to avoid it.";
-        o += take + ff;
+        else note = pff ? " Not enough Threat: only the force field can stop it." : " Not enough Threat to avoid it.";
+        o += pff + take + ff;
       } else o = take + ff;
       $("#hOut").textContent =
         "Severity " +
@@ -555,7 +597,7 @@ function hitDlg(c) {
             : " after Protection " + (protOf(c, hitStun()) + coverProt())
           : "") +
         "." +
-        (gate || !R.resilient || !dlg.resil ? "" : " Resilient: rolled " + (dlg.resil.real ? "over" : dlg.resil.v + ", over") + " Fitness " + dlg.resil.fitness + ", so the Injury lands.") +
+        (gate || !(R.resilient || adaptOn(c)) || !dlg.resil ? "" : " " + (adaptOn(c) ? "Adaptive Shielding" : "Resilient") + ": rolled " + (dlg.resil.real ? "over" : dlg.resil.v + ", over") + " Fitness " + dlg.resil.fitness + ", so the " + (adaptOn(c) ? "attack goes through." : "Injury lands.")) +
         note;
       $("#hHead").innerHTML = html`<span class="hSevN">${String(sev)}<i>Sev</i></span><span class="hSevT"><b>${$("#hType").value}${$("#hName").value.trim() ? ": " + $("#hName").value.trim() : ""}</b></span>`;
       // Help adds the steps; the choices stay
@@ -613,10 +655,20 @@ function applyHit(c, h, a) {
       x.precUsed = c.sceneId;
       addLog(x.name + "'s Precautions: " + c.name + " takes no Injury (Core p. 157).", c.sceneId);
     }
-  } else if (a === "avoid") {
+  } else if (a === "avoid" || a === "defy") {
     if (isCrew(c)) {
-      if (c.stress + sev > c.stressMax) cur().note = c.name + " filled the Stress track: give them a complication.";
-      c.stress = clamp(c.stress + sev, 0, c.stressMax);
+      // Familiar with Suffering cuts the Stress to 1 once a scene; Intense Defiance takes 1 off for 1 Threat (rules.js)
+      const st = stressOpts(c, sev, a === "defy");
+      if (c.stress + st.n > c.stressMax) cur().note = c.name + " filled the Stress track: give them a complication.";
+      c.stress = clamp(c.stress + st.n, 0, c.stressMax);
+      if (st.fws) {
+        c.fws = c.sceneId;
+        addLog(c.name + "'s Familiar with Suffering: the Stress is 1 (Species p. 95).", c.sceneId);
+      }
+      if (st.defy) {
+        state.threat += st.threat;
+        addLog(c.name + "'s Intense Defiance: 1 less Stress, 1 Threat added (Species p. 60).", c.sceneId);
+      }
     } else {
       // Personal Threat first, then the pool; an ally adds the rest to the pool instead (Core p. 347)
       const pay = npcSpend(c, sev, state.threat, !!c.ally);
@@ -634,9 +686,35 @@ function applyHit(c, h, a) {
     // Massive (p. 368): Defeated by the third Injury
     if (injuryDefeats(c, c.injuries.filter(j => j.sev).length)) c.defeated = true;
     else addLog(c.name + " is Massive: Injury " + c.injuries.filter(j => j.sev).length + " of " + MASSIVE_INJURIES + ", still standing (Core p. 368).", c.sceneId);
-  } else if (a === "none" || a === "inv" || a === "pain" || a === "resok") {
+  } else if (a === "kara") {
+    // the Karagite Order of Heroism (Core p. 173): once a mission, and then not for a breach too
+    c.karagite = hitMission();
+    addLog(c.name + " avoids the Injury for free: the Karagite Order of Heroism, once this mission (Core p. 173).", c.sceneId);
+  } else if (a === "pff") {
+    // Xirel's Personal Force Field (A&A p. 79): an Avoid that costs no Threat; the field burns out and its Protection goes
+    c.pffOut = true;
+    c.protection = 0;
+    c.avoided = true;
+    addLog(c.name + " avoids the Injury by burning out the Personal Force Field: no Threat, and no more Protection from it (A&A p. 79).", c.sceneId);
+  } else if (/^pass-/.test(a)) {
+    // an uncontrolled supporting character takes a player character's Injury and is Defeated at once (Core p. 145)
+    const x = passWho(c).find(y => y.id === a.slice(5));
+    if (!x) return;
+    x.injuries.push({name: h.name || type + " injury", type, sev});
+    x.defeated = true;
+    addLog(c.name + "'s Injury goes to " + x.name + ", an uncontrolled supporting character, who is Defeated" + (type === "Deadly" ? " and needs medical attention or dies" : "") + " (Core p. 145).", c.sceneId);
+  } else if (a === "none" || a === "inv" || a === "pain" || a === "resok" || a === "jh") {
     const R = npcRules(c);
-    let why = a === "pain" ? "is Immune to Pain: the Stun Injury has no effect (Core p. 351)" : a === "resok" ? "is Resilient: rolled " + (dlg.resil ? dlg.resil.v : "") + ", at or under Fitness, so the Injury is not inflicted (Core p. 352)" : "can't be Injured (Invulnerable, Core p. 351)";
+    let why =
+      a === "pain"
+        ? "is Immune to Pain: the Stun Injury has no effect (Core p. 351)"
+        : a === "jh"
+          ? "is a Jem'Hadar: Perfect Soldier means no Stun Injuries (Species p. 58)"
+          : a === "resok" && adaptOn(c)
+            ? "has Adaptive Shielding: rolled " + (dlg.resil ? dlg.resil.v : "") + ", at or under Fitness, so the energy weapon's attack is negated (Species p. 77)"
+            : a === "resok"
+              ? "is Resilient: rolled " + (dlg.resil ? dlg.resil.v : "") + ", at or under Fitness, so the Injury is not inflicted (Core p. 352)"
+              : "can't be Injured (Invulnerable, Core p. 351)";
     if (a === "inv" && R.invulnerable && R.invulnerable.staggered) {
       c.stag = true;
       why += "; Staggered: it takes no actions on its next turn";
@@ -650,7 +728,7 @@ function applyHit(c, h, a) {
     c.defeated = true;
     c.injuries.push({name: type === "Deadly" ? "Killed" : "Unconscious", type, sev});
   } else return;
-  if (isCrew(c)) notifyHit(c, h, a);
+  if (isCrew(c)) notifyHit(c, h, /^(avoid|defy|take|ff)$/.test(a) ? a.replace("defy", "avoid") : "safe");
   if (dlg.hitChar === c) {
     dlg.hitChar = null;
     closeDlg();
@@ -1334,6 +1412,7 @@ onDlg("endx", b => {
     did.push("Momentum 0");
   }
   state.reversalUsed = false; // a new adventure may have its own Reversal (Core p. 328)
+  state.missionNo = (state.missionNo || 1) + 1; // once-a-mission benefits (Intense Defiance, the Karagite Order) come back
   // a challenged value stays crossed out until it is rewritten (Core p. 167): the personal log, Edit my character or the
   // GM's edit clears it, by changing the value
   if (on("emChal")) {

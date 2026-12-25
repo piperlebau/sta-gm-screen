@@ -42,6 +42,8 @@ function normalize(s) {
   s.guide = !!s.guide;
   s.coId = typeof s.coId === "string" ? s.coId : "";
   s.missionTitle = typeof s.missionTitle === "string" ? s.missionTitle : "";
+  // which mission this is, counted up by End the mission (roster.js): once-a-mission uses compare with it
+  s.missionNo = Math.max(1, parseInt(s.missionNo, 10) || 1);
   // personal logs stopped part-way, waiting in Incoming (develop.js)
   if (!s.devPending || typeof s.devPending !== "object" || !Array.isArray(s.devPending.ids) || !s.devPending.ids.length) s.devPending = null;
   if (s.crewSupport && typeof s.crewSupport !== "object") s.crewSupport = null;
@@ -92,6 +94,18 @@ function normalize(s) {
       c.stag = !!c.stag;
       c.ff = ["on", "out"].includes(c.ff) ? c.ff : "";
       c.drawn = list(c.drawn).map(String);
+      // avoiding Injury (rules.js): the scene Familiar with Suffering was used, the mission of Intense Defiance's recovery and
+      // of the Karagite Order of Heroism, an uncontrolled supporting character (Core p. 145) and whose Bynar partner they
+      // are (support.js), a Personal Force Field that burnt out (A&A p. 79)
+      c.fws = typeof c.fws === "string" ? c.fws : "";
+      c.defyM = Math.max(0, parseInt(c.defyM, 10) || 0);
+      c.karagite = Math.max(0, parseInt(c.karagite, 10) || 0);
+      c.unctl = !!c.unctl && c.kind === "support";
+      c.partnerOf = c.kind === "support" && typeof c.partnerOf === "string" ? c.partnerOf : "";
+      c.pffOut = !!c.pffOut;
+      // the ship's EMH and its crew holograms (support.js, Core pp. 219 and 222): no Crew Support, no improvements
+      c.emh = !!c.emh && c.kind === "support";
+      c.aech = !!c.aech && c.kind === "support";
     }
     // hidden from players (roster.js hideable): only NPCs and NPC ships; a save without the flag stays visible
     c.hidden = !!c.hidden && c.kind !== "pc" && c.kind !== "support" && !(c.kind === "ship" && c.side !== "gm");

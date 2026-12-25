@@ -204,7 +204,7 @@ function soOutcomes(T, cost) {
     const r = resistStress(T, cost);
     out.push(
       r.ok
-        ? {k: "refuse", label: "Refuse", detail: "Stress " + (T.stress || 0) + " to " + r.stress + " of " + T.stressMax + (r.comp ? ": only " + (T.stressMax - (T.stress || 0)) + " fits, a complication, and Fatigued" : ""), short: cost + " Stress"}
+        ? {k: "refuse", label: "Refuse", detail: "Stress " + (T.stress || 0) + " to " + r.stress + " of " + T.stressMax + (r.comp ? ": only " + (T.stressMax - (T.stress || 0)) + " fits, a complication, and Fatigued" : "") + (r.fws ? " (Familiar with Suffering)" : ""), short: r.n + " Stress"}
         : {k: "refuse", label: "Refuse", why: "Can't: " + r.why}
     );
   } else if (!usesThreat(T)) out.push({k: "refuse", label: "Refuse", why: "A Minor NPC can't refuse after losing (p. 278)"});
@@ -426,8 +426,9 @@ function soApply() {
         const r = resistStress(T, cost);
         if (!r.ok) return;
         T.stress = r.stress;
+        if (r.fws) T.fws = T.sceneId; // Familiar with Suffering, used for this scene (rules.js stressTaken)
         if (r.comp) sc.note = T.name + " filled the Stress track refusing: give them a complication. They're Fatigued.";
-        line = T.name + " refuses anyway: " + cost + " Stress" + (r.comp ? ", the track is full, a complication, and Fatigued" : "") + (gain ? "; the asker's side " + gain : "") + " (Core pp. 277, 280).";
+        line = T.name + " refuses anyway: " + r.n + " Stress" + (r.fws ? " (Familiar with Suffering)" : "") + (r.comp ? ", the track is full, a complication, and Fatigued" : "") + (gain ? "; the asker's side " + gain : "") + " (Core pp. 277, 280).";
       } else if (T) {
         const pay = npcSpend(T, cost, state.threat, !!T.ally);
         if (!pay.ok) return;
