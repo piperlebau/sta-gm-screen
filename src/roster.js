@@ -1607,7 +1607,8 @@ function startTalents(sc) {
 function endScene(newName, into) {
   const sc = cur(),
     // No Time to Rest (Game Toolkit p. 38): 2 Threat, and the scenes run together: no Momentum lost, no shield or Reserve
-    // Power reset, lingering effects (ship conditions, Persistent damage) go on. Turns, rounds and Personal Threat reset.
+    // Power reset, lingering effects (ship conditions, Persistent damage, positions, Special Technique) go on. Turns, rounds
+    // and Personal Threat reset.
     noRest = !!(typeof dlg === "object" && dlg.noRest && state.threat >= 2),
     had = state.momentum,
     here = state.chars.filter(c => c.sceneId === sc.id),
@@ -1615,7 +1616,9 @@ function endScene(newName, into) {
   if (typeof dlg === "object") dlg.noRest = false;
   if (noRest) state.threat -= 2;
   else state.momentum = Math.max(0, had - 1); // Core p. 261
-  state.chars.forEach(c => stExpire(c, sc.id)); // talents from Special Technique last the scene (p. 262)
+  // talents from Special Technique last the scene (p. 262); with No Time to Rest they're lingering effects and go on
+  // (Game Toolkit p. 38; ruling R147), like positions below
+  if (!noRest) state.chars.forEach(c => stExpire(c, sc.id));
   for (const c of here) {
     c.acted = false;
     c.turns = 0;
@@ -1637,7 +1640,7 @@ function endScene(newName, into) {
       c.rerouted = []; // Reserve Power is a scene's (p. 185): rerouted power not used by now is gone
       c.secUsed = false; // Secondary Reactors, once a scene (p. 225)
     }
-    if (!isShip(c)) c.stance = {}; // positions belong to the scene: prone, Reach, Aim and Guard end with it
+    if (!isShip(c) && !noRest) c.stance = {}; // positions belong to the scene: prone, Reach, Aim and Guard end with it
     if (isDying(c)) addLog(c.name + " was Dying when the scene ended (Core p. 292).", sc.id);
   }
   sc.round = 1;
@@ -1646,7 +1649,7 @@ function endScene(newName, into) {
   sc.turn = sc.acting = "";
   state.asks = (state.asks || []).filter(x => x.kind !== "call"); // roll requests belong to the scene that ended
   const what =
-    (noRest ? "No Time to Rest (2 Threat, Game Toolkit p. 38): Momentum, shields and Reserve Power kept, " : had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled" + (ships ? ", ship shields back to full" + (here.some(c => isShip(c) && c.side !== "gm") ? ", Reserve Power back" : "") : "");
+    (noRest ? "No Time to Rest (2 Threat, Game Toolkit p. 38): Momentum, shields, Reserve Power, positions and Special Technique talents kept, " : had ? "Momentum reduced by 1, " : "") + "turns reset, Personal Threat refilled" + (ships ? ", ship shields back to full" + (here.some(c => isShip(c) && c.side !== "gm") ? ", Reserve Power back" : "") : "");
   addLog("Scene ended: " + what + ".", sc.id);
   state.guideDone = Object.assign({}, state.guideDone, {ended: true});
   if (newName || into) {
@@ -1654,7 +1657,12 @@ function endScene(newName, into) {
     const ns = into || newScene(newName.slice(0, 60));
     if (!into) state.scenes.push(ns);
     ns.prep = false;
-    for (const c of here) if (isCrew(c) || (isShip(c) && c.side !== "gm")) c.sceneId = ns.id;
+    for (const c of here)
+      if (isCrew(c) || (isShip(c) && c.side !== "gm")) {
+        c.sceneId = ns.id;
+        // a Special Technique talent kept by No Time to Rest now lasts until this new scene ends
+        if (noRest) c.special = list(c.special).map(s => (s && s.scene === sc.id ? Object.assign({}, s, {scene: ns.id}) : s));
+      }
     ns.note =
       (into ? "The prepared scene has started. " : "New scene. ") +
       "The crew came over from " +

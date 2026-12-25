@@ -597,17 +597,33 @@ function breachDlg(c, sys) {
     d = breachDiff(c, sys);
   openDlg(
     cap(sys) + " breach: " + c.name,
-    html`<p>${cap(sys)}: ${n} ${n === 1 ? "breach" : "breaches"}${pt ? ", " + pt + " patched" : ""}. Repairs are Difficulty ${d}: 2, +1 for each other breach on this system, and +1 more if a breach here came from a Devastating attack (including a ram or collision; add it in the roller). Core pp. 227, 303 and 312.</p>
+    html`<p>${cap(sys)}: ${n} ${n === 1 ? "breach" : "breaches"}${pt ? ", " + pt + " patched" : ""}. Damage Control is Difficulty ${d}: 2, +1 for each degree of Potency past the first if the breaches here are combined into one Potent breach, and +1 more if a breach here came from a Devastating attack (including a ram or collision; add it in the roller). Core pp. 227, 301, 310 and 312.</p>${
+      n >= 2
+        ? html`<label for="brPot">Combined into one Potent breach (the GM's choice)</label><select id="brPot"><option value="0">No: separate breaches</option>${Array.from({length: n - 1}, (_, i) => i + 2).map(p => html`<option value="${String(p)}"${breachPot(c, sys) === p ? " selected" : ""}>Yes, Potency ${String(p)}</option>`)}</select>`
+        : ""
+    }
       <h3>In battle: Damage Control</h3>
       <p class="sub">Presence + Engineering from operations or engineering, or Daring + Engineering at the damage after a Change Position minor action. A patch stops the penalties, but the breach stays until proper repairs, and a new breach here brings the patches back.</p>
       <div class="cardBtns"><button type="button" class="btn" data-brd="patch-roll"${pt >= n ? " disabled" : ""}>Roll Damage Control</button><button type="button" class="btn" data-brd="patch"${pt >= n ? " disabled" : ""}>Patched</button></div>
       <h3>Proper repairs, out of battle</h3>
-      <p class="sub">About 6 hours a breach. Undisturbed, no roll is needed. Under pressure: Control + Engineering, Difficulty ${Math.max(0, d + 1 - (pt ? 1 : 0))}${pt ? " (patched)" : ""}. Docked at a starbase: 2 easier, in half the time. The crew can work on as many breaches at once as the ship's Engineering.</p>
+      <p class="sub">About 6 hours a breach${breachPot(c, sys) ? ", times its Potency" : ""}. Undisturbed, no roll is needed. Under pressure: Control + Engineering, Difficulty ${pt ? "2 (patched)" : "3"}. Docked at a starbase: 2 easier, in half the time. The crew can work on as many breaches at once as the ship's Engineering.</p>
       <div class="cardBtns"><button type="button" class="btn" data-brd="repair-roll">Roll a repair</button><button type="button" class="btn pri" data-brd="repair">Repaired</button></div>`,
     null,
     null
   );
   $("#dlgCancel").textContent = "Close";
+  // the GM combines this system's breaches into one Potent breach, or not (p. 310; ruling R146)
+  const ps = $("#brPot");
+  if (ps)
+    ps.onchange = () => {
+      const x = charById(c.id);
+      if (!x) return;
+      x.bpot = Object.assign({}, x.bpot, {[sys]: +ps.value || 0});
+      addLog(x.name + ": " + cap(sys) + " breaches " + (+ps.value ? "combined into one Potent breach, Potency " + ps.value : "kept separate") + ".", x.sceneId);
+      save();
+      renderRoster();
+      breachDlg(x, sys);
+    };
 }
 onDlg("brd", b => {
   const c = charById(dlg.brShip),
@@ -622,7 +638,8 @@ onDlg("brd", b => {
   }
   const pt = (c.patched || {})[sys] || 0,
     d = breachDiff(c, sys);
-  shipActRoll(c, {n: REPAIR_ACTS[act.kind].n + " (" + cap(sys) + ")", roll: act.kind === "patch" ? ["presence", "engineering"] : ["control", "engineering"], diff: act.kind === "patch" ? d : Math.max(0, d + 1 - (pt ? 1 : 0))}, act);
+  // long-term repairs (p. 312): Difficulty 3, 2 if patched; a Potent breach takes longer, not harder (p. 310)
+  shipActRoll(c, {n: REPAIR_ACTS[act.kind].n + " (" + cap(sys) + ")", roll: act.kind === "patch" ? ["presence", "engineering"] : ["control", "engineering"], diff: act.kind === "patch" ? d : pt ? 2 : 3}, act);
 });
 
 // ---- warp core breach (Core p. 311; rules.js coreBreach, coreRoll). At the end of each round (shipRoundEnd) the app

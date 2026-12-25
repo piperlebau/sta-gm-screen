@@ -2789,6 +2789,79 @@
    "where": "src/play.js:detOfferAct",
    "source": "her 12-25 answer",
    "stale_markers": []
+  },
+  {
+   "date": "2026-12-25",
+   "by": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "source": "her 12-25 answer (recheck-1225)",
+   "stale_markers": [],
+   "id": "R145",
+   "topic": "See All, Admit Nothing and bought-off complications",
+   "ruling": "A complication the GM buys off with Threat isn't suffered, so it doesn't trigger the talent.",
+   "pages": [
+    [
+     "species",
+     127
+    ],
+    [
+     "core",
+     258
+    ]
+   ],
+   "basis": "silent",
+   "where": "src/roller.js:seeAllBox"
+  },
+  {
+   "date": "2026-12-25",
+   "by": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "source": "her 12-25 answer (recheck-1225)",
+   "stale_markers": [],
+   "id": "R146",
+   "topic": "Damage Control and breaches on one system",
+   "ruling": "Breaches are Potent only when the GM combines them; separate breaches on one system are each Difficulty 2 for Damage Control. A Potent breach adds 1 per degree past the first, and takes Potency times as long to repair properly (not harder).",
+   "pages": [
+    [
+     "core",
+     301
+    ],
+    [
+     "core",
+     310
+    ],
+    [
+     "core",
+     312
+    ]
+   ],
+   "basis": "text",
+   "where": "src/rules.js:breachDiff"
+  },
+  {
+   "date": "2026-12-25",
+   "by": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "source": "her 12-25 answer (recheck-1225)",
+   "stale_markers": [],
+   "id": "R147",
+   "topic": "No Time to Rest and lingering effects",
+   "ruling": "Positions (prone, Reach, Aim, Guard) and Special Technique talents are lingering effects: with No Time to Rest they carry into the next scene and end when that scene ends.",
+   "pages": [
+    [
+     "toolkit",
+     38
+    ],
+    [
+     "core",
+     262
+    ]
+   ],
+   "basis": "text",
+   "where": "src/roster.js:endScene"
   }
  ]
 }

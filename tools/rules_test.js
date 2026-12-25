@@ -826,7 +826,10 @@ eq("sysDamage: Scale 4, 1 breach, 2 destroyed, 5 in all critical; Scale 1 small 
   [{n: 1, all: 1, destroyed: false, critical: false}, true, true, true]);
 eq("a patched breach stops counting for penalties and destruction, but still counts for critical damage and repairs (pp. 303, 312)",
   [R.sysDamage({scale: 4, breaches: {weapons: 2}, patched: {weapons: 1}}, "weapons"), R.breachDiff({breaches: {weapons: 2}}, "weapons"), R.sysDamage({scale: 2, breaches: {weapons: 2, engines: 1}, patched: {weapons: 2}}, "engines").critical],
-  [{n: 1, all: 2, destroyed: false, critical: false}, 3, true]);
+  [{n: 1, all: 2, destroyed: false, critical: false}, 2, true]);
+eq("Damage Control: separate breaches stay Difficulty 2; a Potent breach adds 1 per degree past the first, never more than the breaches there (pp. 301, 310; R146)",
+  [R.breachDiff({breaches: {weapons: 3}, bpot: {weapons: 3}}, "weapons"), R.breachDiff({breaches: {weapons: 2}, bpot: {weapons: 3}}, "weapons"), R.breachDiff({breaches: {weapons: 1}, bpot: {weapons: 2}}, "weapons")],
+  [4, 3, 2]);
 eq("small craft have 0 Resistance (p. 232)", [R.shipResistance({scale: 2, systems: {structure: 7}, traits: ["Light Starship", "Small Craft"]}), R.shipResistance({scale: 2, systems: {structure: 7}})], [0, 2]);
 eq("automatic successes count for the leader, so the assist die counts too", R.rollTally({dice: [19], target: 11, dept: 2, assist: 3, at: 12, ad: 2, diff: 2, auto: 1}).total, 2);
 // talents (talentfx.js): which show, and what ticking them does

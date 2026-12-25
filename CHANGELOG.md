@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Her calls R145 to R147
+
+- Breaches (R146): Damage Control was +1 for every other breach on the system. Now separate breaches are Difficulty 2; the breach dialog has "Combined into one Potent breach" (the GM's choice, Core p. 310), +1 per degree past the first (p. 301). Long-term repairs are Difficulty 3, 2 if patched (p. 312); a Potent breach takes longer instead.
+- No Time to Rest (R147): positions (prone, Reach, Aim, Guard) and Special Technique talents carry into the next scene (Game Toolkit p. 38).
+- See All, Admit Nothing (R145): a bought-off complication doesn't trigger it, as before.
+- Two older GM tests expected the old breach Difficulty (3 for a second breach); updated to R146.
+
 ## 2026-12-25 Recheck of new text: 12 fixes
 
 - Checked 291 items against the books with exact quotes (docs/check/recheck-1225.md): 276 Correct. A random sample of 60 earlier Correct items held (59, the other a page range).

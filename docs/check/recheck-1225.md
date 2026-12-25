@@ -30,7 +30,8 @@ The lead read the page for every finding. Five code items left some pages unacco
   spending 2 Threat (Core p. 326).
 - Personal forcefield text now matches ruling R16; Captain's Yacht cites Core p. 220; torpedo range pp. 226 to 230.
 
-## Open: her calls
-- See All, Admit Nothing (Species p. 127): does a complication the GM buys off with Threat count as "suffered"?
-- Damage Control (Core pp. 301, 310): does each other breach on the same system count as a degree of Potency?
-- No Time to Rest (Game Toolkit p. 38): do Special Technique talents and positions carry into the next scene?
+## Her calls (12-25)
+- R145: a complication the GM buys off isn't suffered, so See All, Admit Nothing doesn't trigger (as the app did).
+- R146: breaches are Potent only when the GM combines them (the breach dialog's new choice); separate breaches are
+  Damage Control Difficulty 2. Long-term repairs: Difficulty 3, 2 if patched; Potency multiplies the time.
+- R147: No Time to Rest keeps positions and Special Technique talents into the next scene.

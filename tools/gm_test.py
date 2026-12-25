@@ -1278,9 +1278,10 @@ async def stations(b):
     check("a breach chip opens patch and repair choices, not an instant removal", await chip.count() == 1)
     await chip.click()
     body = await pg.inner_text("#dlgBody")
-    check("the breach dialog: Difficulty 3 for the second breach, Damage Control and proper repairs", "Repairs are Difficulty 3" in body and "Damage Control" in body and "6 hours" in body, body[:200])
+    # R146 (12-25): separate breaches stay Difficulty 2; only breaches the GM combines are Potent (Core pp. 301, 310)
+    check("the breach dialog: two separate breaches are Difficulty 2, Damage Control and proper repairs", "Damage Control is Difficulty 2" in body and "6 hours" in body, body[:200])
     await pg.click('[data-brd="patch-roll"]')
-    check("Damage Control rolls Presence + Engineering at the breach's Difficulty", await pg.evaluate("[$('#rAttr').value, $('#rDept').value, $('#rDiff').value].join()") == "presence,engineering,3")
+    check("Damage Control rolls Presence + Engineering at the breach's Difficulty", await pg.evaluate("[$('#rAttr').value, $('#rDept').value, $('#rDiff').value].join()") == "presence,engineering,2")
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 2"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
     await pg.click('[data-sact="apply"]')
     check("a success patches one breach: it stops counting for penalties", await pg.evaluate("[charById('aj').patched.weapons, sysDamage(charById('aj'), 'weapons').n].join()") == "1,1")
@@ -3406,6 +3407,29 @@ async def guidehit1225(b):
     t = await pg.inner_text("#hOut")
     check("hit Guide: a Massive NPC is Defeated only by the third Injury", "Massive: Defeated only by the third Injury" in t and "Injury 1" in t, t)
     check("no page errors (guidehit1225)", not errs, errs[:2])
+
+
+async def calls1225(b):
+    """2026-12-25, her three calls: breaches are Potent only when the GM combines them (R146, Core pp. 301, 310); No Time
+    to Rest keeps positions and Special Technique talents (R147, Game Toolkit p. 38)."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate("""() => { const sh = Object.values(byId).find(e => e.ship && e.title === 'Constitution-class').ship;
+      const c = fromShip(sh, 'USS Ajax', 'crew'); c.id = 'aj'; c.breaches = {engines: 2}; state.chars.push(c); save(); renderRoster(); breachDlg(c, 'engines'); }""")
+    t = await pg.inner_text("#dlgBody")
+    check("two separate breaches: Damage Control Difficulty 2, a Combined choice offered", "Damage Control is Difficulty 2" in t and await pg.locator("#brPot").count() == 1, t[:200])
+    await pg.select_option("#brPot", "2"); await pg.wait_for_timeout(150)
+    t = await pg.inner_text("#dlgBody")
+    check("combined into Potency 2: Difficulty 3, saved on the ship", "Damage Control is Difficulty 3" in t and await pg.evaluate("charById('aj').bpot.engines") == 2, t[:200])
+    await pg.evaluate("closeDlg()")
+    await pg.evaluate(PC, {})
+    await pg.evaluate("""() => { const c = state.chars.find(x => x.kind === 'pc'); c.stance = {prone: true}; c.special = list(c.special).concat([{name: 'Quick to Action', text: 'x', scene: cur().id}]);
+      state.threat = 3; dlg.noRest = true; endScene('Corridor'); }""")
+    r = await pg.evaluate("(c => [!!c.stance.prone, list(c.special).some(s => s.name === 'Quick to Action' && s.scene === c.sceneId), state.threat])(state.chars.find(x => x.kind === 'pc'))")
+    check("No Time to Rest: prone and the Special Technique talent carry into the next scene; 2 Threat spent", r == [True, True, 1], r)
+    await pg.evaluate("endScene()")
+    r = await pg.evaluate("(c => [!!(c.stance || {}).prone, list(c.special).some(s => s.name === 'Quick to Action')])(state.chars.find(x => x.kind === 'pc'))")
+    check("an ordinary scene end then clears them", r == [False, False], r)
+    check("no page errors (calls1225)", not errs, errs[:2])
 
 
 async def main():

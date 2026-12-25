@@ -269,8 +269,13 @@ function sysDamage(sh, sys, ignore) {
     n = Math.max(0, all - ((sh && sys && (sh.patched || {})[sys]) || 0) - Math.max(0, +ignore || 0));
   return {n, all, destroyed: n > 0 && n >= Math.ceil(sc / 2), critical: !!sh && totalBreaches(sh) > sc};
 }
-// a breach's repair Difficulty (p. 312): 2, +1 for each other breach to the same system
-const breachDiff = (sh, sys) => 2 + Math.max(0, ((sh.breaches || {})[sys] || 0) - 1);
+// a breach's Damage Control Difficulty (p. 301): 2, +1 per degree of Potency past the first. Breaches are combined into a
+// Potent trait only when the GM chooses to (p. 310; ruling R146): sh.bpot[sys] is that Potency, at most the breaches there
+const breachPot = (sh, sys) => {
+  const p = Math.min(+((sh.bpot || {})[sys]) || 0, (sh.breaches || {})[sys] || 0);
+  return p >= 2 ? p : 0;
+};
+const breachDiff = (sh, sys) => 2 + Math.max(0, breachPot(sh, sys) - 1);
 const SYSHIT = v =>
   v === 1 ? "communications" : v === 2 ? "computers" : v <= 6 ? "engines" : v <= 9 ? "sensors" : v <= 17 ? "structure" : "weapons";
 // ---- batch 3: ship combat (Core pp. 185, 220 to 225, 303, 305, 308, 309 and 311)
