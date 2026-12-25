@@ -263,6 +263,7 @@ onDlg("call=send", async b => {
   if (sent && ct.names.length) {
     // the talents' cost leaves the pool now; the line is the GM's only (it names the NPC)
     state.threat = Math.max(0, state.threat - ct.spend);
+    threatSpent(ct.spend); // The Will of the Prophets (play.js)
     addLog(c.name + "'s roll: " + ct.names.join(", ") + " (+" + ct.diff + " Difficulty" + (ct.spend ? ", " + ct.spend + " Threat spent" : "") + ").", c.sceneId, "", {gm: true});
     save();
     pools();
@@ -450,7 +451,10 @@ onDlg("sp", b => {
     return;
   }
   if (k === "m") state.momentum -= n;
-  else state.threat -= n;
+  else {
+    state.threat -= n;
+    threatSpent(n); // The Will of the Prophets (play.js)
+  }
   addLog(
     "Spent " + n + " " + P.name + (b.dataset.what ? ": " + b.dataset.what + (times > 1 ? " \u00d7 " + times : "") : "") + ".",
     cur().id

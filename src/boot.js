@@ -72,9 +72,12 @@ function applyAction(a) {
   else if (a.t === "roll") {
     state.momentum = Math.max(0, state.momentum - n(a.useM));
     state.threat += n(a.addT);
-    if (a.po && c) {
-      c.det = Math.max(0, c.det - 1);
-      addLog(c.name + " spent 1 Determination" + (a.poValue ? " on \u201c" + String(a.poValue).slice(0, 160) + "\u201d" : "") + ": one die is set to 1 (Perfect opportunity).", c.sceneId);
+    if (a.po && c && c.det > 0) {
+      c.det -= 1;
+      // spent on a task roll: the phone sends its Difficulty (Cold-Blooded Supremacy); what follows (play.js detChanged)
+      const r = detChanged(c, -1, a.diff != null ? {task: {diff: clamp(+a.diff || 0, 0, 9)}} : {});
+      addLog(c.name + " spent 1 Determination" + (a.poValue ? " on \u201c" + String(a.poValue).slice(0, 160) + "\u201d" : "") + ": one die is set to 1 (Perfect opportunity)." + r.text, c.sceneId);
+      renderIncoming();
     }
     // a weapon obtained, its Escalation paid with this roll (Core p. 239): not again for this kind
     if (a.drawn && c && !list(c.drawn).includes(String(a.drawn))) {
@@ -140,6 +143,12 @@ function applyAction(a) {
     return;
   } else if (a.t === "detspend") {
     playerDet(a, c);
+    return;
+  } else if (a.t === "detgive") {
+    playerDetGive(a, c); // the Commanding Officer's gift from a phone (play.js)
+    return;
+  } else if (a.t === "detroll") {
+    playerDetRoll(a, c); // Unyielding Resolve, Deep Determination after a phone roll (play.js)
     return;
   } else if (a.t === "result") {
     const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur();

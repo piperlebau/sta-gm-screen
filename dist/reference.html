@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="sta-build" content="src-012721d1f3b7">
+<meta name="sta-build" content="src-72f99ba96b65">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STA 2e Player Reference</title>
@@ -3237,6 +3237,105 @@ function recoverStress(c, n) {
   if (!isFatigued(c)) c.shut = c.shut2 = "";
   return was - c.stress;
 }
+
+// ---- Determination gained or spent (Core p. 262), and the roles, talents and species abilities that act on it. One
+// place for the GM screen and for the phone's actions (the GM page applies those); the phone reads the same tests.
+// A player character holds at most 3; any more is lost.
+const DET_MAX = 3;
+// roles (Core pp. 135 to 138), from c.role or Multi-Discipline's extra role benefit (p. 157). The commanding officer is
+// also whoever the GM named at the last mission's end (state.coId, develop.js), passed as co.
+const ROLE_RE = {co: /^commanding officer$/, xo: /^executive officer$/, counselor: /^((ship|station)'?s )?counsel+or$/};
+const roleWord = s =>
+  String(s || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\s+/g, " ")
+    .replace(/^ship's \(or station's\) /, "ship's ");
+function hasRole(c, k, co) {
+  if (!c || !(c.kind === "pc" || c.kind === "support") || !ROLE_RE[k]) return false;
+  if (k === "co" && co && c.id === co) return true;
+  return ROLE_RE[k].test(roleWord(c.role)) || list(c.special).some(s => (m => !!m && ROLE_RE[k].test(roleWord(m[1])))(String((s && s.name) || "").match(/^multi-?discipline\s*\((.*)\)\s*$/i)));
+}
+// a talent read from the sheet's specials only, never the notes: "Veteran" is also a lifepath step, "Commodore" a rank,
+// and notes often say "a veteran of the war"
+const hasSpecial = (c, name) => list(c && c.special).some(s => talentKey(s && s.name) === talentKey(name));
+// a species ability: on the sheet, or the species itself (an imported sheet may not list the ability)
+const speciesHas = (c, sp, ability) =>
+  hasSpecial(c, ability) || (typeof speciesName === "function" && String(speciesName(c) || "").trim().toLowerCase() === sp.toLowerCase());
+// once a mission or adventure (the app ends both together: End the mission): c.detUsed = {key: true}
+const detUsed = (c, k) => !!(c && c.detUsed && c.detUsed[k]);
+const detUse = (c, k) => c && (c.detUsed = Object.assign({}, c.detUsed, {[k]: true}));
+// change c's Determination by n (+ gained, - spent), kept to 0 to 3: {was, now, lost}
+function detAdd(c, n) {
+  const was = +c.det || 0,
+    want = was + n;
+  c.det = clamp(want, 0, DET_MAX);
+  return {was, now: c.det, lost: Math.max(0, want - DET_MAX)};
+}
+// what follows when c gains (n > 0) or spends (n < 0) Determination. Stress recovered is applied here; choices are
+// returned as offers. o: {crew: every crew member (the XO and Risians are looked for there), task: {diff} when it was
+// spent on a task roll, co: state.coId}. Returns {lines (for the log), offers: [{k: "vet" | "xo", charId, byId}],
+// stress: {id: Stress before}, so an Undo can put it back}.
+//   Relentless (Ktarian talent, Species p. 69): gaining or spending recovers 2 Stress.
+//   Cold-Blooded Supremacy (Xindi-Reptilian, Species p. 125): spent on a task roll, recover Stress equal to its Difficulty.
+//   Clarity in Peace (Risian, Species p. 100): an ally spends it with the Risian in the scene: both recover 2 Stress.
+//   Veteran (Core p. 128): spending it, roll a d20; at or under Control, it comes straight back (veteranRegains).
+//   Executive Officer (Core p. 136): an ally in communication spends it: the XO may pay 3 Momentum (Immediate) to give it back.
+function detAfter(c, n, o) {
+  o = o || {};
+  const out = {lines: [], offers: [], stress: {}};
+  if (!c || !n) return out;
+  const rec = (x, k, why) => {
+    const was = x.stress || 0,
+      got = recoverStress(x, k);
+    if (!got) return;
+    if (!(x.id in out.stress)) out.stress[x.id] = was;
+    out.lines.push(x.name + " recovers " + got + " Stress (" + why + ").");
+  };
+  if (hasSpecial(c, "Relentless")) rec(c, 2, "Relentless, Species p. 69");
+  if (n > 0) return out;
+  if (o.task && hasSpecial(c, "Cold-Blooded Supremacy")) rec(c, +o.task.diff || 0, "Cold-Blooded Supremacy, Species p. 125");
+  const crew = list(o.crew).filter(x => x && x !== c && !x.defeated && (x.kind === "pc" || x.kind === "support"));
+  crew
+    .filter(x => x.sceneId === c.sceneId && speciesHas(x, "Risian", "Clarity in Peace"))
+    .forEach(r => {
+      rec(c, 2, "Clarity in Peace: " + r.name + " is here, Species p. 100");
+      rec(r, 2, "Clarity in Peace, Species p. 100");
+    });
+  if (hasSpecial(c, "Veteran")) out.offers.push({k: "vet", charId: c.id});
+  crew.filter(x => hasRole(x, "xo", o.co)).forEach(x => out.offers.push({k: "xo", charId: c.id, byId: x.id}));
+  return out;
+}
+// Veteran (Core p. 128): the d20 at or under Control gives the point back
+const veteranRegains = (c, die) => die >= 1 && die <= (((c && c.attributes) || {}).control || 0);
+// the Executive Officer's spend (Core p. 136): 3 Momentum, Immediate, so Threat may pay for it one for one (p. 260)
+const XO_COST = 3;
+// The Will of the Prophets (Bajoran, Core p. 102): once an adventure, when the GM pays 3 Threat or more in one go, each
+// Bajoran player character gains 1. n = the Threat spent (the pool and an NPC's Personal Threat). Returns who gains.
+const prophetsDue = (chars, n) =>
+  n >= 3 ? list(chars).filter(c => c && c.kind === "pc" && !c.defeated && !detUsed(c, "prophets") && speciesHas(c, "Bajoran", "The Will of the Prophets")) : [];
+// More Latinum Than You Can Imagine (A&A p. 79, Xirel): in a social conflict, a Bargain over valuables: a value costs 1
+// Threat, not 3. bargain: the GM ticked that such a Bargain is on the table.
+const npcValueCost = (c, bargain) => (bargain && hasSpecial(c, "More Latinum Than You Can Imagine") ? 1 : NPC_VALUE);
+// after a task roll. r = {spent: Determination was spent on it, ok, canSpend: they could have (a point and a value or
+// Directive), dept: the department's key, mom}. Returns what the roll result offers or changes:
+//   unyielding: Barzan, spent on it and it still failed: the point comes back (Species p. 14)
+//   deep: Ktarian, succeeded without spending when they could have, once a mission: 3 Momentum for 1 (Species p. 68)
+//   double: Wrote the Book, spent on a successful Engineering task: its Momentum doubles (Technical Manual p. 11)
+function detRoll(c, r) {
+  r = r || {};
+  const pc = !!c && c.kind === "pc";
+  return {
+    unyielding: pc && !!r.spent && !r.ok && speciesHas(c, "Barzan", "Unyielding Resolve"),
+    deep: pc && !!r.ok && !r.spent && !!r.canSpend && (c.det || 0) < DET_MAX && !detUsed(c, "deep") && speciesHas(c, "Ktarian", "Deep Determination"),
+    double: pc && !!r.spent && !!r.ok && r.dept === "engineering" && hasSpecial(c, "Wrote the Book")
+  };
+}
+const DEEP_COST = 3;
+// Old as Dirt (Horta talent, Species p. 53): with a focus that applies and a Difficulty lower than the department used,
+// spending Determination succeeds without rolling
+const oldAsDirt = (c, focus, diff, deptRating) => !!c && c.kind === "pc" && hasSpecial(c, "Old as Dirt") && !!focus && (+diff || 0) < (+deptRating || 0) && (c.det || 0) > 0;
 
 // ---- Extra actions (pp. 289 and 298): a second major action costs 2 Momentum (an NPC's, 2 Threat) and its task is +1
 // Difficulty; being Directed gives one without the +1. Nobody takes more than two major actions in a round, so either

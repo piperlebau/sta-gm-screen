@@ -192,7 +192,9 @@ function whoHtml(c) {
   const dc = uniformColour(c, pub.year),
     on = [pub.ship && pub.ship.name, pub.stardate && "Stardate " + pub.stardate].filter(Boolean).join(". ");
   return html`<div class="pWho"${dc ? raw(' style="--dept:' + dc + '"') : ""}><div><h1>${rankName(c)}</h1>${sub ? html`<p>${sub}</p>` : ""}${on ? html`<p class="pOn">${on}</p>` : ""}</div><button type="button" class="btn" data-pa="attack"${out}>Attack</button></div>
-    ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}${pShrugHtml(c)}${pLieHtml(c)}`;
+    ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}${
+      c.kind === "pc" && c.det > 0 && hasRole(c, "co") && pCoTargets().length ? html`<p><button type="button" class="lnk" data-pa="give"${out}>Give 1 Determination (Commanding Officer)</button></p>` : ""
+    }${pShrugHtml(c)}${pLieHtml(c)}`;
 }
 // always there while someone not of the crew is in the scene (mockup Q7; Core p. 282): it never says whether anyone lied
 function pLieHtml(c) {
@@ -318,6 +320,7 @@ $("#me").addEventListener("click", ev => {
   if (a === "shut") return shutPick();
   if (a === "shrug:toxin") return pToxin();
   if (a === "req") return pReqDlg();
+  if (a === "give") return pGiveDlg();
   if (a === "lie") {
     b.disabled = true;
     return send({t: "liecheck"}).then(ok => {
@@ -335,6 +338,23 @@ $("#me").addEventListener("click", ev => {
     connect();
   } else if (a === "roll") openRoll();
   else send({t: a.slice(0, -1), d: a.endsWith("+") ? 1 : -1});
+});
+// the Commanding Officer's gift (Core p. 135): 1 Determination to another player character, no value needed
+const pCoTargets = () => list(pub && pub.pcs).filter(x => x.id !== pub.me.id && x.tal); // tal: a player character not Defeated
+function pGiveDlg() {
+  openDlg(
+    "Give 1 Determination",
+    html`<p class="sub">Commanding Officer: spend 1 of yours so someone you can communicate with gains 1. It needn't come from a value. You have ${raw(pub.me.det)}.</p>
+      <label for="pGiveTo">Who</label><select id="pGiveTo">${pCoTargets().map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>
+      <div class="trkBtns"><button type="button" class="btn pri" data-give="go">Give it</button></div><p id="pGiveMsg" class="alert" hidden></p><p class="pCite">Rules: Core p. 135.</p>`
+  );
+}
+onDlg("give", async b => {
+  b.disabled = true;
+  if (await send({t: "detgive", to: $("#pGiveTo").value})) return $("#dlg").close();
+  $("#pGiveMsg").textContent = "The GM screen is not open, so it wasn't sent.";
+  $("#pGiveMsg").hidden = false;
+  b.disabled = false;
 });
 // armour plus the species ability (Core p. 292; Klingon Brak'lul p. 108)
 // a phone attack's Severity: the weapon's, plus a talent's once rolled (To Battle!)
@@ -931,6 +951,8 @@ function tally() {
   // defending in an opposed task while Fatigued: 1 less success, or none with the shut-down attribute (Core pp. 256 and 278)
   if (roll.call && roll.call.opp) t.total = defendSuccesses(t.total, pub.me, s.attr);
   if (socFirst()) t.total = defendSuccesses(t.total, pub.me, s.attr);
+  // Wrote the Book (Technical Manual p. 11): Determination spent on a successful Engineering task doubles its Momentum
+  if (detRoll(pub.me, {spent: !!roll.detSpent, ok: t.ok, dept: pDeptKey()}).double) t.mom *= 2;
   if (socRole()) t.mom = 0;
   return t;
 }
@@ -1063,7 +1085,7 @@ function showResult() {
         }<div class="trkBtns"><button type="button" class="btn pri" data-r="hit">Send the hit to the GM</button></div></div>`;
     }
   }
-  h += pRecoverHtml(t.ok, left);
+  h += pRecoverHtml(t.ok, left) + pDetHtml(t);
   if (left && !roll.banked && !sh && !op && !a && !roll.rerolling) {
     const sp = (roll.spend = roll.spend || {info: 0, trait: 0, other: 0});
     while (pSpent() > left) {
@@ -1122,6 +1144,21 @@ function showResult() {
   if (plain) $("#rDone").textContent = pDoneText();
   // the result needs no "what to roll" hint (Close stays: it leaves without saving, as in every phone dialog)
   $("#rHeadW").hidden = true;
+}
+const pDeptKey = () => ($("#rDept") && !pRepOn() ? $("#rDept").value : "");
+// after the roll (rules.js detRoll): Wrote the Book's doubled Momentum, Unyielding Resolve, Deep Determination
+function pDetHtml(t) {
+  const c = pub.me,
+    dr = detRoll(c, {spent: !!roll.detSpent, ok: t.ok, canSpend: c.det > 0 && (usableValues(c).length || (pub.directives || []).length) > 0, dept: pDeptKey()});
+  return html`${dr.double ? html`<p class="sub">Wrote the Book: you spent Determination on this Engineering task and it succeeded, so its Momentum is doubled (Technical Manual p. 11).</p>` : ""}${
+    dr.unyielding && !roll.uyDone && !roll.rerolling
+      ? html`<p class="sub">Unyielding Resolve: you spent Determination and the task still failed. Once you won't re-roll, you regain the point (Species p. 14).</p><div class="cardBtns"><button type="button" class="btn" data-r="uy">Regain the point</button></div>`
+      : ""
+  }${
+    dr.deep && !roll.deepDone && (pub.momentum || 0) >= DEEP_COST
+      ? html`<p class="sub">Deep Determination: you could have spent Determination here and didn't. Once a mission, ${DEEP_COST} Momentum from the pool buys 1 (Species p. 68).</p><div class="cardBtns"><button type="button" class="btn" data-r="deep">${DEEP_COST} Momentum for 1 Determination</button></div>`
+      : ""
+  }`;
 }
 // spending Momentum on a ship hit, on the phone (the GM applies it): extra damage, Devastating Attack, Persistent, Area (Core pp. 226, 227 and 307)
 function shotSpendHtml(sh, mom) {
@@ -1345,7 +1382,7 @@ onDlg("r", async b => {
   }
   if (a === "new") return openRoll();
   if (a === "again") {
-    roll = Object.assign(roll, {applied: false, dice: [], assist: null, assist2: null, assist3: null, mom: 0, picked: [], repeat: a === "again"});
+    roll = Object.assign(roll, {applied: false, dice: [], assist: null, assist2: null, assist3: null, mom: 0, picked: [], repeat: a === "again", detSpent: false, uyDone: false, deepDone: false});
     $("#rResult").innerHTML = "";
     rollInfo();
     if (a === "again") $("#rGo").click();
@@ -1398,10 +1435,12 @@ onDlg("r", async b => {
           addT: s.addT + dt + et,
           drawn: et ? String(roll.atk.weapon.name || "") : "",
           po: s.po,
+          diff: s.diff, // Cold-Blooded Supremacy reads the Difficulty of a task Determination is spent on
           xmaj: s.xmaj,
           poValue: s.po ? poPending || ($("#rVal") ? $("#rVal").value : "") : ""
         });
       if (s.po) poPending = "";
+      if (s.po) roll.detSpent = true; // rules.js detRoll: Wrote the Book, Unyielding Resolve
     }
     roll.s = s;
     roll.dice = dice;
@@ -1412,6 +1451,15 @@ onDlg("r", async b => {
     sendResult("rolled");
     rollInfo();
     return;
+  }
+  if (a === "uy" || a === "deep") {
+    b.disabled = true;
+    if (!(await send({t: "detroll", k: a === "uy" ? "unyielding" : "deep"}))) {
+      b.disabled = false;
+      return;
+    }
+    roll[a === "uy" ? "uyDone" : "deepDone"] = true;
+    return showResult();
   }
   if (a === "det") {
     roll.rerolling = true;
@@ -1446,12 +1494,15 @@ onDlg("r", async b => {
     const tr = roll.reTal;
     if (!tr && !roll.detPaid) {
       b.disabled = true;
-      if (!(await send({t: "detspend", value: $("#rVal") ? $("#rVal").value : "", how: "Moment of inspiration"}))) {
+      if (!(await send({t: "detspend", value: $("#rVal") ? $("#rVal").value : "", how: "Moment of inspiration", diff: roll.s.diff}))) {
         b.disabled = false;
         return;
       }
     }
-    if (!tr) detCredit = false;
+    if (!tr) {
+      detCredit = false;
+      roll.detSpent = true;
+    }
     roll.picked.forEach((i, k) => {
       roll.dice[i] = fresh[k];
     });

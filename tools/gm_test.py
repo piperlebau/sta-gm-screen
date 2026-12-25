@@ -2856,11 +2856,81 @@ async def recheck1223(b):
     check("Guile and Cunning: an ally adds the Threat, an adversary spends it (p. 347)", r == [False, True], r)
     check("no page errors (recheck1223)", not errs, errs[:2])
 
+async def det1225(b):
+    """2026-12-25, rules that act when Determination is gained or spent (rules.js detAfter; play.js detChanged): the
+    Commanding Officer's gift (Core p. 135), Relentless (Species p. 69), the Executive Officer (p. 136), Veteran with real
+    dice (p. 128), the Will of the Prophets (p. 102), Commodore (A&A p. 103), Clarity in Peace (Species p. 100),
+    Unyielding Resolve (Species p. 14), Old as Dirt (Species p. 53), Wrote the Book (Technical Manual p. 11)."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {"id": "co", "name": "Captain Long-Named Commanding Officer", "role": "Commanding Officer", "det": 2, "values": ["Duty first"]})
+    await pg.evaluate(PC, {"id": "kt", "name": "Kiran", "special": [{"name": "Relentless"}], "det": 1, "stress": 4})
+    await pg.evaluate(PC, {"id": "xo", "name": "Riva", "role": "Executive Officer", "det": 1})
+    await pg.evaluate("state.momentum = 0; state.threat = 2; save(); pools(); valueDlg(charById('co'))"); await pg.wait_for_timeout(120)
+    await pg.select_option("#vDo", "give"); await pg.dispatch_event("#vDo", "input")
+    check("the CO's gift hides the value and asks who gets it", await pg.is_hidden("#vWhich") and await pg.is_visible("#vGive"))
+    await pg.select_option("#vGive", "kt"); await pg.click('[data-val="go"]'); await pg.wait_for_timeout(120)
+    d = await pg.evaluate("[charById('co').det, charById('kt').det, charById('kt').stress, state.detOffers.map(x => x.k + ':' + x.byId).join()]")
+    check("Commanding Officer: 1 spent, 1 given; Relentless recovers 2 Stress on the gain; the XO is offered", d == [1, 2, 2, "xo:xo"], d)
+    t = await pg.inner_text("#inList")
+    check("Incoming shows the Executive Officer's choice, with Threat while the pool is short", "Executive Officer" in t and "Add 3 Threat" in t, t[:300])
+    await pg.click('#inList [data-dof="t"]'); await pg.wait_for_timeout(120)
+    d = await pg.evaluate("[charById('co').det, state.threat, state.detOffers.length]")
+    check("XO: 3 Threat added (Immediate), and the CO regains the point", d == [2, 5, 0], d)
+    # Veteran with real dice: Incoming asks for the d20
+    await pg.evaluate("""() => { state.guide = true; const v = charById('xo'); v.special = [{name: 'Veteran'}]; v.role = ''; v.values = ['Hold the line']; save(); valueDlg(v); }"""); await pg.wait_for_timeout(120)
+    await pg.select_option("#vDo", "spend"); await pg.click('[data-val="go"]'); await pg.wait_for_timeout(120)
+    check("Veteran with real dice: spent, and Incoming asks for the d20", await pg.evaluate("[charById('xo').det, state.detOffers.map(x => x.k).join()]") == [0, "vet"])
+    await pg.click('#inList [data-dof="yes"]'); await pg.wait_for_timeout(120)
+    check("Veteran: at or under Control, the point comes back", await pg.evaluate("[charById('xo').det, state.detOffers.length]") == [1, 0])
+    await pg.evaluate("state.guide = false; save()")
+    # The Will of the Prophets and Commodore
+    await pg.evaluate(PC, {"id": "bj", "name": "Nerys", "species": "Bajoran", "det": 1})
+    await pg.evaluate("""() => { const n = {id: 'cm', name: 'Pardo', kind: 'notable', sceneId: cur().id, stress: 0, stressMax: 0, pthreat: 3, pthreatMax: 3, injuries: [], attributes: {control: 10}, departments: {}, values: [], traits: [], attacks: [], special: [{name: 'Commodore'}]};
+      state.chars.push(n); save(); renderRoster(); renderScene(); }"""); await pg.wait_for_timeout(120)
+    await pg.evaluate("commodoreDlg(charById('cm'))"); await pg.wait_for_timeout(100)
+    await pg.select_option("#cmdWho", "bj"); await pg.click('[data-cmd="go"]'); await pg.wait_for_timeout(120)
+    d = await pg.evaluate("[charById('cm').pthreat, charById('bj').det, !!charById('bj').detUsed.prophets, commodoreOk(charById('cm'))]")
+    check("Commodore: 3 Personal Threat, the PC gains 1; 3 Threat at once also gives the Bajoran 1 (once an adventure)", d == [0, 3, True, False], d)
+    await pg.evaluate("charById('bj').det = 1; threatSpent(4)")
+    check("The Will of the Prophets: not twice in an adventure", await pg.evaluate("charById('bj').det") == 1)
+    # Clarity in Peace, and Unyielding Resolve in the roller
+    await pg.evaluate(PC, {"id": "bz", "name": "Nhan", "species": "Barzan", "det": 2, "values": ["Duty first"], "stress": 5})
+    await pg.evaluate(PC, {"id": "rs", "name": "Joval", "species": "Risian", "det": 0, "stress": 3})
+    await pg.evaluate("openRoll(charById('bz'))"); await pg.click('#rPick [data-pk="reason"]'); await pg.click('#rPick [data-pk="science"]')
+    await pg.fill("#rDiff", "5"); await pg.dispatch_event("#rDiff", "input"); await pg.check("#rPO"); await pg.click('[data-r="poval"][data-v="Duty first"]')
+    await pg.select_option("#rMode", "digital"); await pg.click("#rGo"); await pg.wait_for_timeout(150)
+    d = await pg.evaluate("[charById('bz').det, charById('bz').stress, charById('rs').stress]")
+    check("Clarity in Peace: the Risian is here, so both recover 2 Stress", d == [1, 3, 1], d)
+    check("Unyielding Resolve: the task failed, so the point can come back", await pg.is_visible('[data-r="detx"][data-v="uy"]'))
+    await pg.click('[data-r="detx"][data-v="uy"]'); await pg.wait_for_timeout(120)
+    check("…and it does, once", await pg.evaluate("charById('bz').det") == 2 and await pg.locator('[data-r="detx"][data-v="uy"]').count() == 0)
+    await pg.evaluate("closeDlg()")
+    # Old as Dirt: a focus, Difficulty under the department: success without a roll; Wrote the Book doubles Momentum
+    await pg.evaluate(PC, {"id": "ho", "name": "Horta", "special": [{"name": "Old as Dirt"}], "det": 1, "values": ["Protect the young"], "focuses": ["Geology"]})
+    await pg.evaluate("openRoll(charById('ho'))"); await pg.click('#rPick [data-pk="reason"]'); await pg.click('#rPick [data-pk="science"]')
+    await pg.select_option("#rFocusSel", "Geology"); await pg.dispatch_event("#rFocusSel", "input"); await pg.fill("#rDiff", "2"); await pg.dispatch_event("#rDiff", "input"); await pg.wait_for_timeout(80)
+    check("Old as Dirt is offered with a focus and Difficulty 2 under Science 4", await pg.is_visible("#rOldW"))
+    await pg.check("#rOld"); await pg.dispatch_event("#rOld", "input"); await pg.click('[data-r="poval"][data-v="Protect the young"]'); await pg.click("#rGo"); await pg.wait_for_timeout(150)
+    d = await pg.evaluate("[charById('ho').det, roll.dice.length, roll.mom, $('#rResult .rWord').textContent]")
+    check("Old as Dirt: Determination spent, no dice, a success with no Momentum", d == [0, 0, 0, "Success"], d)
+    await pg.evaluate("closeDlg()")
+    m = await pg.evaluate("""() => { const c = charById('ho'); c.special = [{name: 'Wrote the Book'}]; c.det = 1; save(); openRoll(c); $('#rAttr').value = 'reason'; $('#rDept').value = 'engineering'; rollFill(); rollInput();
+      roll.setup = rollSetup(); roll.setup.diff = 1; roll.dice = [1, 1]; roll.picked = []; roll.applied = true; roll.detSpent = true; rollShow(); return roll.mom; }""")
+    check("Wrote the Book: Determination spent on a successful Engineering task doubles the Momentum (4 successes, Difficulty 1: 6)", m == 6, m)
+    # from a phone (boot.js applyAction): the CO's gift, and a die set to 1 with Cold-Blooded Supremacy (the Difficulty sent)
+    await pg.evaluate("closeDlg()")
+    await pg.evaluate(PC, {"id": "xr", "name": "Xindi", "special": [{"name": "Cold-Blooded Supremacy"}], "det": 1, "stress": 6})
+    d = await pg.evaluate("""() => { charById('co').det = 2; charById('kt').det = 0; applyAction({t: 'detgive', charId: 'co', to: 'kt'});
+      applyAction({t: 'roll', charId: 'xr', po: true, diff: 3, useM: 0, addT: 0});
+      return [charById('co').det, charById('kt').det, charById('xr').det, charById('xr').stress]; }""")
+    check("from a phone: the CO's gift; Cold-Blooded Supremacy recovers 3 (the Difficulty), and the Risian here 2 more", d == [1, 1, 0, 1], d)
+    check("no page errors (det1225)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("det1225", det1225)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

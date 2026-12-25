@@ -6,6 +6,8 @@ function rollWho() {
 }
 // an NPC whose value can be used (Core p. 346): Notable or Major, with a value
 const npcValueOn = c => !!c && usesThreat(c) && usableValues(c).length > 0;
+// an NPC value's cost: 3 Threat, or 1 in a Bargain over valuables with More Latinum Than You Can Imagine (rules.js)
+const nvCost = c => npcValueCost(c, !!($("#rLat") && $("#rLat").checked && !$("#rLatW").hidden));
 // Extraordinary Attribute X (Core p. 350), for an NPC rolling with that attribute
 const extraOf = (c, attr) => (c && !isCrew(c) && !isShip(c) ? npcRules(c).extra[attr] || 0 : 0);
 function rollSide() {
@@ -62,7 +64,7 @@ function openRoll(c) {
       }<p class="hint" id="rXH"></p></div>
       <div class="two"><span>${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>
       ${numStep("rRange", "Complication range", 1, 1, 5)}</span></div><div id="rCrewOnly2">
-      ${chk("rPO", '<span id="rPOL">Spend 1 Determination: one die is set to 1</span>', false)}<div id="rPOV" hidden><p class="k-group-label">Drawing on</p><div class="k-choice" id="rPOVals"></div></div></div>
+      ${chk("rPO", '<span id="rPOL">Spend 1 Determination: one die is set to 1</span>', false)}<div id="rOldW" hidden>${chk("rOld", "Old as Dirt: spend 1 Determination to succeed without rolling (a focus applies, Difficulty under the department; Species p. 53)", false)}</div><div id="rLatW" hidden>${chk("rLat", "More Latinum Than You Can Imagine: a Bargain over valuable items in a social conflict, so a value costs 1 Threat (A&amp;A p. 79)", false)}</div><div id="rPOV" hidden><p class="k-group-label">Drawing on</p><div class="k-choice" id="rPOVals"></div></div></div>
       ${ships.length || away.length ? html`<label for="rShip">Ship assisting</label><select id="rShip">${raw(shipOpts(ships, away))}</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">${opt(SYS)}</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">${opt(DEPT)}</select></span></div><div id="rBreach"></div>` : ""}
       <div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
       ${field("rAD", "Assist: its department rating", 0, 0, 5)}</span></div>
@@ -207,19 +209,41 @@ function rollFill() {
   $("#rFocusC").hidden = !!fl.length;
   $("#rFocusList").textContent = fp ? fp + " fits this attack, so it is picked: pick No focus if it doesn't apply." : "";
   $("#rFocusList").hidden = !fp;
+  // More Latinum Than You Can Imagine (A&A p. 79): the NPC's Bargain tick
+  if ($("#rLatW")) {
+    $("#rLatW").hidden = !(npcValueOn(c) && hasSpecial(c, "More Latinum Than You Can Imagine"));
+    if ($("#rLatW").hidden) $("#rLat").checked = false;
+  }
   const po = $("#rPO");
   if (po) {
     // Determination needs a value of theirs, or a mission Directive, that fits what they're doing (Core p. 262)
     const nv = npcValueOn(c),
       pcDet = c && c.kind === "pc" && c.det > 0,
       dv = c && c.kind === "pc" ? detValues(c) : [],
-      ok = (pcDet && dv.length > 0) || (nv && npcSpend(c, NPC_VALUE, state.threat, !!c.ally).ok);
+      ok = (pcDet && dv.length > 0) || (nv && npcSpend(c, nvCost(c), state.threat, !!c.ally).ok);
     po.disabled = !ok;
     if (!ok) po.checked = false;
     $("#rPOL").textContent = nv
-      ? "Use a value: " + NPC_VALUE + " Threat, one die is set to 1"
+      ? "Use a value: " + nvCost(c) + " Threat, one die is set to 1"
       : "Spend 1 Determination: one die is set to 1" + (pcDet && !dv.length ? " (no value or Directive to draw on)" : "");
   }
+}
+// the Cochrane Medal of Excellence (Core p. 173): once a mission, Determination spent on a task with the medal's focus
+// gives two benefits. The roller offers the second as a re-roll after Perfect Opportunity, when a focus is ticked (the GM
+// confirms it is the medal's).
+const cochReroll = (c, s) => !!c && c.kind === "pc" && !!roll.poPaid && !!(s && s.focus) && list(c.awards).includes("Cochrane Medal of Excellence") && !detUsed(c, "cochrane");
+// Old as Dirt (Horta, Species p. 53): offered when a focus applies and the Difficulty is under the department, with a
+// value or Directive to draw on; it and Perfect Opportunity are two ways to spend the same point, so one at a time
+function oldAsDirtSync(id) {
+  const w = $("#rOldW");
+  if (!w) return;
+  if (id === "rOld" && $("#rOld").checked) $("#rPO").checked = false;
+  if (id === "rPO" && $("#rPO").checked) $("#rOld").checked = false;
+  const c = rollWho(),
+    s0 = c && c.kind === "pc" && !roll.applied && hasSpecial(c, "Old as Dirt") ? rollSetup() : null,
+    ok = !!s0 && oldAsDirt(c, s0.focus, s0.diff, s0.dept) && detValues(c).length > 0;
+  w.hidden = !ok;
+  if (!ok) $("#rOld").checked = false;
 }
 // the Ship assisting list: ships here first, then ships in other scenes, each marked if it can't act
 function shipOpts(here, away) {
@@ -366,9 +390,13 @@ function rollSetup() {
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : dept0, // Collaboration: the ally's department rating
     ad = clamp(num("rAD", 0), 0, 5),
     // an NPC's value: 3 Threat, Personal first (Core p. 346)
-    nvPay = $("#rPO").checked && !$("#rPO").disabled && npcValueOn(who) ? npcSpend(who, NPC_VALUE, state.threat, !!who.ally) : {personal: 0, pool: 0, add: 0};
+    nvPay = $("#rPO").checked && !$("#rPO").disabled && npcValueOn(who) ? npcSpend(who, nvCost(who), state.threat, !!who.ally) : {personal: 0, pool: 0, add: 0},
+    // Old as Dirt (Species p. 53): Determination for a success with no dice
+    old = !!($("#rOld") && $("#rOld").checked && !$("#rOldW").hidden && !$("#rPO").checked);
   return {
-    n: Math.max(1, db.n - tm.drop),
+    n: old ? 0 : Math.max(1, db.n - tm.drop),
+    old,
+    deptKey: repOn() ? "" : $("#rDept").value,
     buy: db.buy,
     cost,
     xa,
@@ -408,7 +436,7 @@ function rollSetup() {
     po: $("#rPO").checked && !$("#rPO").disabled,
     one: tm.one,
     // Extraordinary Attribute X (Core p. 350): X automatic successes on tasks using that attribute
-    auto: tm.auto + extraOf(who, $("#rAttr").value),
+    auto: old ? tm.diff : tm.auto + extraOf(who, $("#rAttr").value),
     ex: extraOf(who, $("#rAttr").value),
     assistOne: tm.assistOne,
     opp: oppInfo(), // someone resists (opposed.js)
@@ -449,8 +477,9 @@ function rollInput(ev) {
     roll.focusSet = true;
     $("#rFocus").checked = !!roll.focusName;
   }
-  if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept", "rAsst", "rAsA", "rAsD", "rDir", "rRep"].includes(id)) rollFill();
+  if (["rWho", "rAttr", "rDept", "rShip", "rSys", "rSDept", "rAsst", "rAsA", "rAsD", "rDir", "rRep", "rLat"].includes(id)) rollFill();
   oppInput(id); // an opposed task: the resister's successes set the Difficulty (opposed.js)
+  oldAsDirtSync(id);
   const s = rollSetup(),
     c = rollWho(),
     need = c && !isShip(c) && (!$("#rAttr").value || (!$("#rDept").value && !repOn())),
@@ -464,7 +493,7 @@ function rollInput(ev) {
   $("#rManual").hidden = !s.manual;
   if (id === "rSpT") roll.spTrait = $("#rSpT").value;
   // Perfect Opportunity (Core p. 262): a player character's Determination names what they draw on before the roll
-  const poPC = !!($("#rPO") && $("#rPO").checked && !$("#rPO").disabled && c && c.kind === "pc"),
+  const poPC = !!((($("#rPO") && $("#rPO").checked && !$("#rPO").disabled) || s.old) && c && c.kind === "pc"),
     poVals = poPC ? detValues(c) : [];
   if (roll.poVal && !poVals.includes(roll.poVal)) roll.poVal = null;
   $("#rPOV").hidden = !poPC;
@@ -727,7 +756,10 @@ function rollShow() {
     total = T.total,
     comps = T.comps * (s.reroute ? 2 : 1), // Reroute Power: each complication counts as two (Core p. 185)
     ok = T.ok,
-    mom = Math.max(0, T.mom - (roll.spentM || 0)); // Momentum already spent on a station action's effect
+    // Determination and the rules that read it after the roll (rules.js detRoll): Wrote the Book doubles the Momentum
+    rw = rollWho(),
+    dr = (roll.dr = detRoll(rw, {spent: !!roll.detSpent, ok, canSpend: !!rw && rw.det > 0 && detValues(rw).length > 0, dept: s.deptKey})),
+    mom = Math.max(0, T.mom * (dr.double ? 2 : 1) - (roll.spentM || 0)); // Momentum already spent on a station action's effect
   roll.mom = mom;
   {
     const who = rollWho(),
@@ -808,7 +840,8 @@ function rollShow() {
       dvals = pc ? detValues(who) : [],
       why = [
         pc ? ["det", "Determination", !(who.det > 0) ? who.name + " has none" : dvals.length ? who.name + " has " + who.det : "no value or Directive to draw on", !(who.det > 0) || !dvals.length] : null,
-        nv ? ["value", "A value", NPC_VALUE + " Threat", !npcSpend(who, NPC_VALUE, state.threat, !!who.ally).ok] : null,
+        nv ? ["value", "A value", nvCost(who) + " Threat", !npcSpend(who, nvCost(who), state.threat, !!who.ally).ok] : null,
+        cochReroll(who, s) ? ["coch", "Cochrane Medal", "Second benefit, once a mission", false] : null,
         ["talent", "A talent", "", false],
         ["aim", "Aim", "", false]
       ].filter(Boolean);
@@ -851,7 +884,7 @@ function rollShow() {
       })}</div>`;
     }
     // positions.js: the Guard it was for, Aim before an attack, Stress recovered with this roll's Momentum
-    h += html`${guardBox(ok)}${aimNote()}${recoverBox(ok, mom)}${coreBox(ok)}`;
+    h += html`${guardBox(ok)}${aimNote()}${recoverBox(ok, mom)}${coreBox(ok)}${detBox(dr, mom)}`;
     // a plain task's Momentum: spends with − and +, the rest to the pool (or Threat), all shown before Done (mockup E2)
     if (plain && mom) {
       const sp = (roll.spend = roll.spend || {info: 0, trait: 0, other: 0});
@@ -895,6 +928,21 @@ function rollShow() {
   $("#rResult").innerHTML = h;
   if (roll.attack) attackCalc();
   if (roll.ship) shipBoxCalc();
+}
+// after the roll: Wrote the Book's doubled Momentum, Unyielding Resolve's point back, Deep Determination's purchase
+function detBox(dr, mom) {
+  const c = rollWho(),
+    left = mom - spendOf(roll.spend || {});
+  if (!c || !(dr.double || dr.unyielding || dr.deep)) return "";
+  return html`<div class="rSec">${dr.double ? html`<p class="sub">Wrote the Book: Determination was spent on this Engineering task and it succeeded, so its Momentum is doubled (Technical Manual p. 11).</p>` : ""}${
+    dr.unyielding && !roll.uyDone
+      ? html`<p class="sub">Unyielding Resolve: Determination was spent on this task and it failed. Once nothing more will change the result, ${c.name} regains the point (Species p. 14).</p><div class="cardBtns"><button type="button" class="btn" data-r="detx" data-v="uy">Regain the point</button></div>`
+      : ""
+  }${
+    dr.deep && (left >= DEEP_COST || state.momentum >= DEEP_COST)
+      ? html`<p class="sub">Deep Determination: ${c.name} could have spent Determination here and didn't. Once a mission, ${DEEP_COST} Momentum buys 1 (Species p. 68).</p><div class="cardBtns"><button type="button" class="btn" data-r="detx" data-v="deep">${DEEP_COST} Momentum${left >= DEEP_COST ? " from this roll" : " from the pool"} for 1 Determination</button></div>`
+      : ""
+  }</div>`;
 }
 // complication i as Threat (dir 1) or taken back (dir -1)
 function compThreat(i, dir) {
@@ -945,7 +993,8 @@ onDlg("r", b => {
       assist = null,
       assist2 = null,
       assist3 = null; // Advanced Sensor Suites: the ship's second die
-    if (s.manual) {
+    if (s.old) dice = []; // Old as Dirt: no dice, the success is automatic (rollSetup's auto)
+    else if (s.manual) {
       dice = ($("#rDice").value.match(/\d+/g) || [])
         .map(Number)
         .filter(v => v >= 1 && v <= 20)
@@ -988,12 +1037,23 @@ onDlg("r", b => {
       const c = rollWho();
       if (s.po && c && npcValueOn(c)) {
         c.pthreat = Math.max(0, (c.pthreat || 0) - s.nvPay.personal);
-        addLog(c.name + " uses a value: " + NPC_VALUE + " Threat (" + [s.nvPay.personal ? s.nvPay.personal + " Personal" : "", s.nvPay.pool ? s.nvPay.pool + " from the pool" : "", s.nvPay.add ? s.nvPay.add + " added to the pool" : ""].filter(Boolean).join(", ") + "), one die set to 1 (Core p. 346).", cur().id);
-      } else if (s.po && c) {
-        c.det = Math.max(0, c.det - 1);
+        addLog(c.name + " uses a value: " + nvCost(c) + " Threat (" + [s.nvPay.personal ? s.nvPay.personal + " Personal" : "", s.nvPay.pool ? s.nvPay.pool + " from the pool" : "", s.nvPay.add ? s.nvPay.add + " added to the pool" : ""].filter(Boolean).join(", ") + "), one die set to 1 (Core p. 346).", cur().id);
+      } else if ((s.po || s.old) && c && c.det > 0) {
+        c.det -= 1;
+        roll.detSpent = true; // Unyielding Resolve, Wrote the Book, Deep Determination read it (rules.js detRoll)
+        roll.poPaid = !!s.po; // the Cochrane Medal's second benefit can be a re-roll
         if (roll.poVal) noteValueUse(c, roll.poVal, "+"); // a value used: it counts at the end of the mission (develop.js)
-        addLog(c.name + " spends 1 Determination" + (roll.poVal ? ", drawing on \u201c" + roll.poVal + "\u201d" : "") + ": one die is set to 1 (Perfect Opportunity, Core p. 262).", cur().id);
+        addLog(
+          c.name +
+            " spends 1 Determination" +
+            (roll.poVal ? ", drawing on \u201c" + roll.poVal + "\u201d" : "") +
+            (s.old ? ": the task succeeds without a roll (Old as Dirt, Species p. 53)." : ": one die is set to 1 (Perfect Opportunity, Core p. 262).") +
+            detChanged(c, -1, {task: {diff: s.diff}}).text,
+          cur().id
+        );
       }
+      // The Will of the Prophets (play.js): the Threat the GM paid in one go for this roll
+      if (s.side === "gm") threatSpent(s.spendT + sx.spend + (roll.attack && roll.attack.deadly && !(s.tm && s.tm.deadlyFree) ? 1 : 0) + ((s.po && c && npcValueOn(c) && s.nvPay.personal) || 0));
       roll.applied = true;
       if (s.reroute) {
         const rs = charById($("#rShip").value),
@@ -1090,14 +1150,22 @@ onDlg("r", b => {
     if (roll.rrWhy === "det") {
       if (!(c && c.det > 0 && roll.rrVal)) return;
       c.det--;
+      roll.detSpent = true;
       noteValueUse(c, roll.rrVal, "+"); // a value used: it counts at the end of the mission (develop.js)
-      addLog(c.name + " spends 1 Determination, drawing on \u201c" + roll.rrVal + "\u201d, to re-roll " + dn + " (Moment of Inspiration, Core p. 262).", cur().id);
+      addLog(c.name + " spends 1 Determination, drawing on \u201c" + roll.rrVal + "\u201d, to re-roll " + dn + " (Moment of Inspiration, Core p. 262)." + detChanged(c, -1, {task: {diff: roll.setup.diff}}).text, cur().id);
+    } else if (roll.rrWhy === "coch") {
+      // the Cochrane Medal (Core p. 173): the one point spent on Perfect Opportunity also buys this re-roll
+      if (!cochReroll(c, roll.setup)) return;
+      detUse(c, "cochrane");
+      addLog(c.name + " re-rolls " + dn + ": the Cochrane Medal of Excellence's second benefit for the Determination already spent (once a mission, Core p. 173).", cur().id);
     } else if (roll.rrWhy === "value" && c && npcValueOn(c)) {
-      const pay = npcSpend(c, NPC_VALUE, state.threat, !!c.ally);
+      const cost = nvCost(c),
+        pay = npcSpend(c, cost, state.threat, !!c.ally);
       if (!pay.ok) return;
       c.pthreat = Math.max(0, (c.pthreat || 0) - pay.personal);
       state.threat = Math.max(0, state.threat - pay.pool + pay.add);
-      addLog(c.name + " uses a value (" + NPC_VALUE + " Threat) to re-roll " + dn + " (Core p. 346).", cur().id);
+      addLog(c.name + " uses a value (" + cost + " Threat) to re-roll " + dn + (cost < NPC_VALUE ? " (More Latinum Than You Can Imagine, A&A p. 79)." : " (Core p. 346)."), cur().id);
+      threatSpent(pay.personal + pay.pool); // The Will of the Prophets (play.js)
     } else if (roll.rrWhy === "talent" || roll.rrWhy === "aim") addLog((c ? c.name : "The roller") + " re-rolls " + dn + (roll.rrWhy === "aim" ? " (Aim)." : " (a talent)."), cur().id);
     roll.picked.forEach(i => (roll.dice[i] = typed ? +roll.rrTyped[i] : d20()));
     roll.rrTyped = {};
@@ -1150,6 +1218,26 @@ onDlg("r", b => {
     return rollShow();
   }
   // a Momentum spend: − and + (mockup E2)
+  if (a === "detx") {
+    const c = rollWho(),
+      dr = roll.dr || {};
+    if (!c) return;
+    if (b.dataset.v === "uy" && dr.unyielding && !roll.uyDone) {
+      roll.uyDone = true;
+      detGain(c, "Unyielding Resolve: the task failed, Species p. 14");
+    } else if (b.dataset.v === "deep" && dr.deep) {
+      if ((roll.mom || 0) - spendOf(roll.spend || {}) >= DEEP_COST) roll.spentM = (roll.spentM || 0) + DEEP_COST;
+      else if (state.momentum >= DEEP_COST) state.momentum -= DEEP_COST;
+      else return;
+      detUse(c, "deep");
+      detGain(c, "Deep Determination: " + DEEP_COST + " Momentum, once a mission, Species p. 68");
+    } else return;
+    save();
+    pools();
+    renderRoster();
+    rollShow();
+    return rollInput();
+  }
   if (a === "sp") {
     const sp = (roll.spend = roll.spend || {info: 0, trait: 0, other: 0}),
       k = b.dataset.k;

@@ -261,7 +261,10 @@ function recordOn(t) {
       const p = trackPay(t);
       if (p.short) return;
       if (p.mom) state.momentum -= p.mom;
-      if (p.thr) state.threat -= p.thr;
+      if (p.thr) {
+        state.threat -= p.thr;
+        threatSpent(p.thr); // The Will of the Prophets (play.js)
+      }
       if (p.mom || p.thr) {
         addLog(t.name + ": spent " + (p.mom ? p.mom + " Momentum on extra progress." : p.thr + " Threat to worsen it."), cur().id);
         save();

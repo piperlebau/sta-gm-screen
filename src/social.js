@@ -389,6 +389,7 @@ onDlg("so", async b => {
 function soPayDice(who, n) {
   const cost = BUY[n] || 0;
   if (soSide(who) !== "crew") {
+    threatSpent(Math.min(state.threat, cost)); // The Will of the Prophets (play.js)
     state.threat = Math.max(0, state.threat - cost);
     return;
   }
@@ -418,7 +419,10 @@ function soApply() {
     // the Momentum the asker's side spent on the cost
     if (mom) {
       if (soSide(c) === "crew") state.momentum = Math.max(0, state.momentum - mom);
-      else state.threat = Math.max(0, state.threat - mom);
+      else {
+        threatSpent(Math.min(state.threat, mom));
+        state.threat = Math.max(0, state.threat - mom);
+      }
     }
     if (g.pick === "comply") line = name + " gives in to " + c.name + "'s request" + (gain ? "; " + gain : "") + ".";
     else if (g.pick === "refuse") {
@@ -434,6 +438,7 @@ function soApply() {
         T.pthreat = (T.pthreat || 0) - pay.personal;
         state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
         T.avoided = true;
+        threatSpent(pay.personal + pay.pool);
         line = T.name + " refuses anyway: " + cost + " Threat" + (gain ? "; the asker's side " + gain : "") + " (Core pp. 278, 280).";
       } else line = "They refuse anyway, at a cost of " + cost + (gain ? "; the asker's side " + gain : "") + ".";
       sc.refused = list(sc.refused).concat({tgt: g.tgt, text: String(g.text).trim().toLowerCase(), sig: soSig(sc, g.tgt)});
