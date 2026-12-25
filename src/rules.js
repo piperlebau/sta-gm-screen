@@ -600,7 +600,8 @@ const talentKey = s =>
     .trim()
     .split(" ")
     .map(w => w.replace(/s$/, ""))
-    .join(" ");
+    .join(" ")
+    .replace(/^advanced medical ward or sickbay$/, "advanced medical ward sickbay"); // the app's old name (before 12-25), still in saved ships
 // a talent's requirement against a character (Core p. 149 on): moved from the builder 2026-12-03, so talents gained in
 // play are checked too (pp. 146 and 167). who: {species, species2 (names), at, dp, support}. Gives {ok: true}, or
 // {ok: false, why, gm}: gm when it is the GM's to judge (a species "or gamemaster's permission", wording it can't read).
@@ -844,7 +845,7 @@ function frameShip(SF, ch) {
     dp = talents.find(t => key(t) === "dedicated personnel"),
     dpv = dp && (ch.tch || {}).dedicatedpersonnel;
   if (dpv) crewFor[dpv] = (crewFor[dpv] || 0) + 2;
-  if (has("Advanced Medical Ward or Sickbay")) crewFor.medicine = (crewFor.medicine || 0) + 1;
+  if (has("Advanced Medical Ward / Sickbay")) crewFor.medicine = (crewFor.medicine || 0) + 1;
   if (F.special.includes("Abundant Personnel")) {
     crewSupport *= 2;
     Object.keys(crewFor).forEach(k => (crewFor[k] *= 2)); // anything that adds Crew Support adds twice as much (p. 196)

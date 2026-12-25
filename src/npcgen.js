@@ -170,139 +170,9 @@ const GF = (name, type, t, extra) => [
     homemade: t
   }[type]
 ];
-const GEN_FLAV = {
-  Starfleet: {
-    values: ["Explore first, shoot last", "Every crewmate matters", "Duty before comfort", "Regulations exist for a reason"],
-    rules: [
-      GF("Starfleet Training", "Familiarity", "following a standard Starfleet procedure"),
-      GF("Away Team Drills", "Guidance", "on an away mission"),
-      GF("Steady Under Fire", "Proficiency", "acting while under fire")
-    ]
-  },
-  "Klingon Defense Force": {
-    values: ["Glory is earned in battle", "A warrior keeps their word", "Never show weakness", "My House's honour is my own"],
-    rules: [
-      GF("Blood Fury", "Threatening", "making a melee attack"),
-      GF("Battle Cry", "Additional Threat Spent", "making an attack", "make the target's next task 1 Difficulty harder"),
-      GF("Hunter's Instinct", "Proficiency", "tracking or ambushing a foe")
-    ]
-  },
-  "Romulan Star Empire": {
-    values: ["The Empire endures", "Never reveal your full hand", "Patience wins wars", "Watch your allies closest"],
-    rules: [
-      GF("Hidden Purpose", "Familiarity", "concealing their true intentions"),
-      GF("Ambush Doctrine", "Proficiency", "attacking from concealment"),
-      GF("Suspicious Mind", "Guidance", "to spot a lie or a trap")
-    ]
-  },
-  "Tal Shiar": {
-    values: ["Loyalty is proven, never assumed", "Every secret is a weapon", "Fear is a tool"],
-    rules: [
-      GF("Interrogator", "Familiarity", "extracting information from a captive"),
-      GF("Cover Identity", "Substitution", "persuading someone while in disguise", "Control + Security"),
-      GF(
-        "Informants Everywhere",
-        "Additional Threat Spent",
-        "they meet someone new",
-        "reveal they already know one secret about that person"
-      )
-    ]
-  },
-  "Cardassian Union": {
-    values: ["The State is the family", "Order above all", "Every failure has a culprit", "Duty is remembered"],
-    rules: [
-      GF("Cardassian Discipline", "Guidance", "under a superior's orders"),
-      GF("Interrogation Methods", "Familiarity", "questioning a prisoner"),
-      GF("Thorough Records", "Proficiency", "searching or recalling official records")
-    ]
-  },
-  "Obsidian Order": {
-    values: ["Everyone is watched", "The Order decides what is true", "Patience reveals all"],
-    rules: [
-      GF("Surveillance", "Familiarity", "following or watching someone unseen"),
-      GF("Cover Identity", "Substitution", "lying about who they are", "Control + Security"),
-      GF("Pressure Points", "Threatening", "intimidating or interrogating someone")
-    ]
-  },
-  "Ferengi Alliance": {
-    values: ["Profit is its own reward", "Never pay full price", "A contract is a contract", "Family is good for business"],
-    rules: [
-      GF("Haggler", "Familiarity", "negotiating a price"),
-      GF("Ears for Opportunity", "Proficiency", "listening in or noticing a valuable detail"),
-      GF("Everyone Has a Price", "Additional Threat Spent", "offering a bribe", "have the target look the other way for the scene")
-    ]
-  },
-  Dominion: {
-    values: ["The Founders are gods", "Obedience is strength", "Fear nothing, question nothing"],
-    rules: [
-      GF("Born for War", "Proficiency", "making an attack"),
-      GF("Unit Discipline", "Guidance", "in combat"),
-      ["Immune to Fear", "Cannot be intimidated or frightened into retreating."]
-    ]
-  },
-  "Bajoran Militia": {
-    values: ["Bajor first", "The Prophets walk with us", "Never again occupied", "We protect our own"],
-    rules: [
-      GF("Resistance Tactics", "Proficiency", "setting or springing an ambush"),
-      GF("Faith Under Fire", "Guidance", "while protecting other Bajorans"),
-      GF("Knows Every Tunnel", "Familiarity", "moving through Bajoran ground or stations")
-    ]
-  },
-  Maquis: {
-    values: ["Our homes are worth any risk", "The Federation forgot us", "Every cell protects the others", "Cardassians can't be trusted"],
-    rules: [
-      GF("Hit and Run", "Proficiency", "attacking and then withdrawing"),
-      GF("Improvised Gear", "Familiarity", "jury-rigging stolen or salvaged equipment"),
-      GF("Cell Loyalty", "Guidance", "alongside their own cell")
-    ]
-  },
-  "Breen Confederacy": {
-    values: ["Silence is strength", "The Confederacy keeps what it takes", "Never show your face"],
-    rules: [
-      GF("Cold Calculation", "Familiarity", "planning an attack or a defence"),
-      GF("Strike from Nowhere", "Proficiency", "attacking a target that hasn't seen them"),
-      GF("Unreadable", "Substitution", "resisting attempts to read or persuade them", "Control + Security")
-    ]
-  },
-  "Orion Syndicate": {
-    values: ["Debts are always paid", "Family first, business always", "Anyone can be bought"],
-    rules: [
-      GF("Blackmail", "Familiarity", "pressuring someone with a secret"),
-      GF("Syndicate Muscle", "Guidance", "in a fight or a shakedown"),
-      GF("Fixer", "Additional Threat Spent", "they need something illegal", "produce it from a contact")
-    ]
-  },
-  "Mercenaries and pirates": {
-    values: ["Money talks", "Live to get paid", "Nothing is free"],
-    rules: [
-      GF("Dirty Fighting", "Threatening", "fighting up close"),
-      GF("Paid Backup", "Guidance", "in combat"),
-      GF("Scavenged Gear", "Familiarity", "repairing or modifying stolen technology")
-    ]
-  },
-  "Borg Collective": {
-    values: ["Resistance is futile", "Perfection through assimilation"],
-    rules: [
-      GF("Collective Mind", "Guidance", "of the Collective"),
-      [
-        "Adaptive Shielding (homemade)",
-        "After it is hit by an energy weapon, further hits this scene from the same kind of weapon have their severity reduced by 2."
-      ],
-      [
-        "Assimilate (homemade)",
-        "A successful melee hit may inject nanoprobes instead of injuring: the target gains a Poisoned-style Injury that only medical treatment removes."
-      ]
-    ]
-  },
-  Civilian: {
-    values: ["Leave us in peace", "Neighbours look after neighbours", "We were here first", "Trade keeps us alive"],
-    rules: [
-      GF("Local Knowledge", "Familiarity", "finding their way or finding someone locally"),
-      GF("Community Ties", "Guidance", "helping their own people")
-    ]
-  }
-};
-// role: attribute priority, department priority, focuses, the task its rules apply to, trait, values
+// faction special rules and values (GEN_FLAV) were removed at the owner's request (12-25): their names, tasks and values
+// were invented. The GM writes an NPC's values (Core p. 349); its special rules come from its job and keywords below.
+// role: attribute priority, department priority, focuses, the task its rules apply to, trait
 const GEN_ROLE = {
   command: {
     label: "Commander",
@@ -310,8 +180,7 @@ const GEN_ROLE = {
     dp: ["command", "security", "conn", "science", "engineering", "medicine"],
     fo: ["Leadership", "Tactics", "Composure", "Negotiation", "Starship Tactics", "Rhetoric"],
     task: "Command tasks to direct others",
-    trait: "Leader",
-    values: ["My crew comes home, whatever it costs me", "A plan is only as good as its backup"]
+    trait: "Leader"
   },
   security: {
     label: "Security",
@@ -319,8 +188,7 @@ const GEN_ROLE = {
     dp: ["security", "conn", "command", "engineering", "science", "medicine"],
     fo: ["Hand Phasers", "Hand-to-Hand Combat", "Small Unit Tactics", "Security Systems", "Interrogation", "Survival"],
     task: "Security tasks in combat",
-    trait: "Security Officer",
-    values: ["Nobody gets past me", "Threats are dealt with, not discussed"]
+    trait: "Security Officer"
   },
   soldier: {
     label: "Soldier",
@@ -328,8 +196,7 @@ const GEN_ROLE = {
     dp: ["security", "command", "conn", "engineering", "medicine", "science"],
     fo: ["Small Unit Tactics", "Hand-to-Hand Combat", "Marksmanship", "Survival", "Demolitions", "Intimidation"],
     task: "attacks during a firefight",
-    trait: "Soldier",
-    values: ["Hold the line", "Orders are orders"]
+    trait: "Soldier"
   },
   engineer: {
     label: "Engineer",
@@ -337,8 +204,7 @@ const GEN_ROLE = {
     dp: ["engineering", "science", "conn", "security", "command", "medicine"],
     fo: ["Warp Field Mechanics", "Jury-Rigging", "Power Systems", "Transporters", "Computers", "Structural Engineering"],
     task: "Engineering tasks to repair or modify technology",
-    trait: "Engineer",
-    values: ["Anything can be fixed with enough time", "Never trust a system you haven't tested"]
+    trait: "Engineer"
   },
   medic: {
     label: "Medic",
@@ -346,8 +212,7 @@ const GEN_ROLE = {
     dp: ["medicine", "science", "command", "security", "engineering", "conn"],
     fo: ["Emergency Medicine", "Triage", "Xenobiology", "Surgery", "Pharmacology", "Psychology"],
     task: "Medicine tasks to treat the injured",
-    trait: "Doctor",
-    values: ["First, do no harm", "Every patient gets my best"]
+    trait: "Doctor"
   },
   science: {
     label: "Scientist",
@@ -355,8 +220,7 @@ const GEN_ROLE = {
     dp: ["science", "engineering", "medicine", "command", "conn", "security"],
     fo: ["Astrophysics", "Xenobiology", "Sensor Analysis", "Archaeology", "Temporal Mechanics", "Chemistry"],
     task: "Science tasks to analyse the unknown",
-    trait: "Scientist",
-    values: ["The data will tell us what is true", "Curiosity is worth the risk"]
+    trait: "Scientist"
   },
   pilot: {
     label: "Pilot",
@@ -364,8 +228,7 @@ const GEN_ROLE = {
     dp: ["conn", "engineering", "security", "command", "science", "medicine"],
     fo: ["Helm Operations", "Evasive Maneuvers", "Astronavigation", "Shuttlecraft", "Small Craft", "Starship Recognition"],
     task: "Conn tasks at the helm of a ship",
-    trait: "Pilot",
-    values: ["There's always a way through", "The ship is part of me"]
+    trait: "Pilot"
   },
   diplomat: {
     label: "Diplomat",
@@ -373,8 +236,7 @@ const GEN_ROLE = {
     dp: ["command", "science", "medicine", "security", "conn", "engineering"],
     fo: ["Diplomacy", "Negotiation", "Cultural Studies", "Linguistics", "Etiquette", "Persuasion"],
     task: "social tasks to persuade or negotiate",
-    trait: "Diplomat",
-    values: ["Words before weapons", "Every side has its reasons"]
+    trait: "Diplomat"
   },
   spy: {
     label: "Spy",
@@ -382,8 +244,7 @@ const GEN_ROLE = {
     dp: ["security", "command", "science", "engineering", "conn", "medicine"],
     fo: ["Infiltration", "Deception", "Espionage", "Disguise", "Interrogation", "Computers"],
     task: "tasks to deceive or stay hidden",
-    trait: "Intelligence Operative",
-    values: ["The mission is all that matters", "Nobody is who they say they are"]
+    trait: "Intelligence Operative"
   },
   criminal: {
     label: "Rogue",
@@ -391,8 +252,7 @@ const GEN_ROLE = {
     dp: ["security", "conn", "command", "engineering", "science", "medicine"],
     fo: ["Smuggling", "Streetwise", "Intimidation", "Lockpicking", "Gambling", "Hand Phasers"],
     task: "tasks to break the law and get away with it",
-    trait: "Criminal",
-    values: ["Never get caught", "A debt always gets paid"]
+    trait: "Criminal"
   },
   trader: {
     label: "Trader",
@@ -400,8 +260,7 @@ const GEN_ROLE = {
     dp: ["command", "engineering", "science", "conn", "security", "medicine"],
     fo: ["Negotiation", "Appraisal", "Bribery", "Trade Law", "Haggling", "Streetwise"],
     task: "tasks to strike a bargain",
-    trait: "Merchant",
-    values: ["Profit is its own reward", "Never pay full price"]
+    trait: "Merchant"
   },
   civilian: {
     label: "Civilian",
@@ -409,8 +268,7 @@ const GEN_ROLE = {
     dp: ["engineering", "medicine", "science", "command", "conn", "security"],
     fo: ["Farming", "Local Knowledge", "First Aid", "Repairs", "Animal Handling", "Gossip"],
     task: "tasks drawing on local knowledge",
-    trait: "Civilian",
-    values: ["Leave us in peace", "Neighbours look after neighbours"]
+    trait: "Civilian"
   },
   spiritual: {
     label: "Spiritual leader",
@@ -418,8 +276,7 @@ const GEN_ROLE = {
     dp: ["command", "medicine", "science", "security", "conn", "engineering"],
     fo: ["Theology", "Counselling", "History", "Rhetoric", "Meditation", "Prophecy"],
     task: "tasks to inspire or comfort others",
-    trait: "Spiritual Leader",
-    values: ["Faith endures", "Every soul can be guided home"]
+    trait: "Spiritual Leader"
   }
 };
 // keyword -> effects. at/dp move to the front of the order; fo adds a focus; rule adds a special rule; wp adds a weapon; tr adds a trait; pr adds Protection
@@ -431,7 +288,7 @@ const GEN_KEYS = [
       dp: "security",
       fo: "Marksmanship",
       wp: "rifle",
-      rule: ["Marksman (Proficiency)", "When making a ranged attack from cover or at long range, the first bonus d20 is free."]
+      rule: ["Proficiency", "When making a ranged attack from cover or at long range, the first bonus d20 is free."]
     }
   ],
   [
@@ -440,7 +297,7 @@ const GEN_KEYS = [
       at: "fitness",
       dp: "security",
       fo: "Hand-to-Hand Combat",
-      rule: ["Brawler (Threatening)", "When making a melee attack and buying extra d20s with Threat, re-roll one d20."]
+      rule: ["Threatening", "When making a melee attack and buying extra d20s with Threat, re-roll one d20."]
     }
   ],
   [/blade|sword|knife|bat'?leth/, {at: "daring", dp: "security", fo: "Bladed Weapons", wp: "Blade"}],
@@ -450,7 +307,7 @@ const GEN_KEYS = [
       at: "reason",
       dp: "engineering",
       fo: "Computers",
-      rule: ["Hacker (Familiarity)", "When breaking into or controlling computer systems, reduce the Difficulty by 2, to a minimum of 0."]
+      rule: ["Familiarity", "When breaking into or controlling computer systems, reduce the Difficulty by 2, to a minimum of 0."]
     }
   ],
   [
@@ -459,10 +316,7 @@ const GEN_KEYS = [
       at: "insight",
       fo: "Telepathy",
       tr: "Telepathic",
-      rule: [
-        "Telepathy (homemade)",
-        "Can sense surface emotions of anyone within Close range; reading thoughts takes an Insight + Science task the target may oppose."
-      ]
+      rule: ["Telepathy", "You sense surface thoughts and emotions of most nearby living beings and talk telepathically with empaths, telepaths and those you know extremely well. You cannot switch this off except against resistant beings. Singling out minds or searching memories needs a task, harder in difficult conditions. (Core p. 156)"]
     }
   ],
   [
@@ -471,7 +325,7 @@ const GEN_KEYS = [
       at: "control",
       dp: "conn",
       fo: "Evasive Maneuvers",
-      rule: ["Ace Pilot (Proficiency)", "When piloting a small craft or ship through danger, the first bonus d20 is free."]
+      rule: ["Proficiency", "When piloting a small craft or ship through danger, the first bonus d20 is free."]
     }
   ],
   [/medic|doctor|heal|nurse/, {at: "insight", dp: "medicine", fo: "Emergency Medicine", wp: "Anesthetic hypospray"}],
@@ -483,7 +337,7 @@ const GEN_KEYS = [
       at: "presence",
       dp: "command",
       fo: "Negotiation",
-      rule: ["Negotiator (Familiarity)", "When negotiating a deal or treaty, reduce the Difficulty by 2, to a minimum of 0."]
+      rule: ["Familiarity", "When negotiating a deal or treaty, reduce the Difficulty by 2, to a minimum of 0."]
     }
   ],
   [
@@ -492,7 +346,7 @@ const GEN_KEYS = [
       at: "control",
       dp: "security",
       fo: "Stealth",
-      rule: ["Shadow (Substitution)", "When hiding or moving unseen, may use Control + Security in place of the usual task."]
+      rule: ["Substitution", "When hiding or moving unseen, may use Control + Security in place of the usual task."]
     }
   ],
   [
@@ -501,7 +355,7 @@ const GEN_KEYS = [
       at: "presence",
       dp: "command",
       fo: "Deception",
-      rule: ["Smooth Liar (Familiarity)", "When lying convincingly, reduce the Difficulty by 2, to a minimum of 0."]
+      rule: ["Familiarity", "When lying convincingly, reduce the Difficulty by 2, to a minimum of 0."]
     }
   ],
   [
@@ -510,7 +364,7 @@ const GEN_KEYS = [
       at: "presence",
       dp: "command",
       fo: "Leadership",
-      rule: ["Natural Leader (Guidance)", "When assisting another NPC with orders or a plan, re-roll the assist die."]
+      rule: ["Guidance", "When assisting another NPC with orders or a plan, re-roll the assist die."]
     }
   ],
   [
@@ -518,11 +372,7 @@ const GEN_KEYS = [
     {
       at: "reason",
       dp: "command",
-      fo: "Tactics",
-      rule: [
-        "Tactician (Additional Threat Spent)",
-        "When performing a Command task to direct an attack, may spend 1 Threat to give an ally a free bonus d20."
-      ]
+      fo: "Tactics"
     }
   ],
   [
@@ -530,7 +380,7 @@ const GEN_KEYS = [
     {
       fo: "Survival",
       tr: "Veteran",
-      rule: ["Veteran's Eye (Guidance)", "When helping another NPC in a dangerous situation, re-roll the assist die."]
+      rule: ["Guidance", "When helping another NPC in a dangerous situation, re-roll the assist die."]
     }
   ],
   [/rookie|green|cadet|young/, {tr: "Inexperienced"}],
@@ -539,7 +389,7 @@ const GEN_KEYS = [
     /fanatic|zealot|devout|loyal/,
     {
       tr: "Fanatical",
-      rule: ["True Believer (Threatening)", "When acting for their cause and buying extra d20s with Threat, re-roll one d20."]
+      rule: ["Threatening", "When acting for their cause and buying extra d20s with Threat, re-roll one d20."]
     }
   ],
   [/smuggl/, {at: "daring", dp: "conn", fo: "Smuggling"}],
@@ -547,7 +397,7 @@ const GEN_KEYS = [
   [/thief|pickpocket|burglar/, {at: "control", dp: "security", fo: "Lockpicking"}],
   [
     /bodyguard|guard|protect/,
-    {at: "fitness", dp: "security", fo: "Bodyguarding", rule: ["Bodyguard (Guidance)", "When protecting a charge, re-roll the assist die."]}
+    {at: "fitness", dp: "security", fo: "Bodyguarding", rule: ["Guidance", "When protecting a charge, re-roll the assist die."]}
   ],
   [
     /hunt|track/,
@@ -555,7 +405,7 @@ const GEN_KEYS = [
       at: "insight",
       dp: "security",
       fo: "Tracking",
-      rule: ["Tracker (Proficiency)", "When tracking or ambushing prey, the first bonus d20 is free."]
+      rule: ["Proficiency", "When tracking or ambushing prey, the first bonus d20 is free."]
     }
   ],
   [/armou?r|armored|heavy/, {pr: 1}],
@@ -578,88 +428,77 @@ const GEN_CTYPE = {
       ["Bite", 1, "Piercing"]
     ],
     rules: ["threatGesture", "sense"],
-    trait: "Predator",
-    values: ["Hunts what runs", "Defends its kill"]
+    trait: "Predator"
   },
   pack: {
     label: "Pack hunter",
     at: [8, 9, 6, 9, 6, 3],
     atk: [["Bite", 0, "Piercing"]],
     rules: ["coordination", "sense"],
-    trait: "Pack Hunter",
-    values: ["Never hunts alone", "Follows the alpha"]
+    trait: "Pack Hunter"
   },
   grazer: {
     label: "Grazer or beast of burden",
     at: [5, 11, 6, 6, 6, 2],
     atk: [["Trample", 1, "Area"]],
     rules: ["sturdy", "threatGesture"],
-    trait: "Herd Animal",
-    values: ["Stampedes when frightened", "Stays with the herd"]
+    trait: "Herd Animal"
   },
   swarm: {
     label: "Swarm",
     at: [8, 5, 4, 8, 4, 1],
     atk: [["Swarming bites", -1, "Area"]],
     rules: ["incorporeal", "coordination"],
-    trait: "Swarm",
-    values: ["Consumes everything", "Drawn to warmth"]
+    trait: "Swarm"
   },
   venomous: {
     label: "Venomous",
     at: [9, 6, 5, 8, 4, 2],
     atk: [["Venomous bite", 0, "Piercing"]],
     rules: ["venom", "camouflage"],
-    trait: "Venomous",
-    values: ["Strikes from hiding", "Avoids anything larger"]
+    trait: "Venomous"
   },
   flyer: {
     label: "Flyer",
     at: [10, 7, 6, 9, 5, 3],
     atk: [["Talons", 0, "Intense"]],
     rules: ["flight", "hyperAgile"],
-    trait: "Flying",
-    values: ["Dives on the unwary", "Guards its nest"]
+    trait: "Flying"
   },
   aquatic: {
     label: "Aquatic",
     at: [8, 9, 6, 8, 5, 3],
     atk: [["Bite", 1, "Piercing"]],
     rules: ["aquatic", "camouflage"],
-    trait: "Aquatic",
-    values: ["Waits beneath the surface", "Hunts by vibration"]
+    trait: "Aquatic"
   },
   burrower: {
     label: "Burrower",
     at: [6, 10, 4, 7, 5, 2],
     atk: [["Mandibles", 0, "Piercing"]],
     rules: ["sense", "sturdy"],
-    trait: "Burrowing",
-    values: ["Erupts from below", "Shuns the light"]
+    trait: "Burrowing"
   },
   parasite: {
     label: "Parasite",
     at: [9, 4, 3, 6, 4, 4],
     atk: [["Latch on", -1, ""]],
-    rules: ["attach", "camouflage"],
-    trait: "Parasite",
-    values: ["Seeks a host", "Hides inside its prey"]
+    rules: ["camouflage"],
+    trait: "Parasite"
   },
   energy: {
     label: "Energy being",
     at: [8, 6, 9, 7, 7, 6],
     atk: [["Energy discharge", 0, "Area"]],
     rules: ["energy", "incorporeal"],
-    trait: "Energy Being",
-    values: ["Feeds on power sources", "Curious about the corporeal"]
+    trait: "Energy Being"
   },
   pet: {
     label: "Domestic animal or pet",
     at: [6, 6, 9, 6, 8, 4],
     atk: [["Scratch or nip", -1, ""]],
     rules: ["sense", "toolUser"],
-    trait: "Domesticated",
-    values: ["Loyal to its keeper", "Easily startled"]
+    trait: "Domesticated"
   }
 };
 const GEN_SIZE = {
@@ -711,15 +550,8 @@ const GEN_CRULE = {
     "Once per encounter, an opposed Presence + Command or Security task; anyone who ties or fails is knocked prone."
   ],
   toolUser: ["Tool User", "Not self-aware, but can learn to use simple tools and devices."],
-  venom: [
-    "Venomous (homemade)",
-    "After a successful bite, may spend 1 Threat to give the target a Poisoned Injury; they stay Defeated until treated with an antidote."
-  ],
-  attach: [
-    "Attach (homemade)",
-    "Instead of injuring, a hit means it attaches to the victim; each later turn it may attempt to take control or feed, opposed by Control + Fitness."
-  ],
-  massive: ["Massive (homemade)", "Must suffer three Injuries before it is Defeated."]
+  venom: ["Venomous", "Delivers toxins with its attacks: an attack by it can carry a venom trait, and the GM decides what it does (Core p. 352)."],
+  massive: ["Massive", "Must suffer three Injuries before it is Defeated (Core p. 368)."]
 };
 const GEN_CKEYS = [
   [/venom|poison|sting/, "venom"],
@@ -743,7 +575,6 @@ const GEN_CKEYS = [
   [/pack|herd|hive/, "coordination"],
   [/sense|smell|echo|infra/, "sense"],
   [/energy|plasma|electric/, "energy"],
-  [/parasit|host/, "attach"],
   [/strong|mighty/, "extraordinary"]
 ];
 
@@ -877,8 +708,6 @@ const GEN_WORDS = {
     "energy",
     "electric",
     "plasma",
-    "parasite",
-    "host",
     "strong",
     "mighty",
     "horns",
@@ -1011,13 +840,8 @@ function genPerson(o, ctx) {
   }
   if (o.focuses && tier !== "minor") focuses = o.focuses.slice(0, tier === "notable" ? 3 : 6);
   // values
-  const fl = GEN_FLAV[o.aff] || GEN_FLAV.Civilian,
-    nv = tier === "notable" ? 1 : tier === "major" ? 2 + (rnd() < 0.5 ? 1 : 0) : 0;
-  const fv = fl.values.slice().sort(() => rnd() - 0.5),
-    rv = role.values.slice().sort(() => rnd() - 0.5);
-  const values = o.values
-    ? o.values.slice(0, tier === "notable" ? 1 : tier === "major" ? 4 : 0)
-    : (nv === 1 ? [rnd() < 0.7 ? fv[0] : rv[0]] : fv.slice(0, nv - 1).concat(rv[0])).slice(0, nv);
+  // only what the GM typed: the maker writes no values of its own (the owner, 12-25; Core p. 349: the GM creates them)
+  const values = o.values ? o.values.slice(0, tier === "notable" ? 1 : tier === "major" ? 4 : 0) : [];
   // special rules
   const nr =
     tier === "minor" ? (hits.some(h => h.rule) ? 2 : 1) : tier === "notable" ? 2 + (hits.filter(h => h.rule).length > 1 ? 1 : 0) : 4;
@@ -1025,20 +849,16 @@ function genPerson(o, ctx) {
     ["Familiarity", "When attempting " + role.task + ", reduce the Difficulty by 2, to a minimum of 0."],
     ["Proficiency", "When attempting " + role.task + ", the first bonus d20 is free."],
     ["Guidance", "When assisting another NPC with " + role.task + ", re-roll the assist die."],
-    ["Threatening", "When attempting " + role.task + " and buying extra d20s with Threat, re-roll one d20."],
-    ["Additional Threat Spent", "When attempting " + role.task + ", may spend 1 Threat to add 1 Momentum to the result if successful."]
+    ["Threatening", "When attempting " + role.task + " and buying extra d20s with Threat, re-roll one d20."]
   ];
   const rules = [];
   const add = r => {
     if (rules.length < nr && !rules.some(x => x.name === r[0] && x.text === r[1])) rules.push({name: r[0], text: r[1]});
   };
-  const fr = fl.rules.slice().sort(() => rnd() - 0.5);
   hits.forEach(h => {
     if (h.rule) add(h.rule);
   });
-  fr.slice(0, tier === "major" ? 2 : 1).forEach(add);
   add(roleRules[Math.floor(rnd() * 2)]);
-  fr.forEach(add);
   roleRules.forEach(add);
   if (o.special) rules.splice(0, rules.length, ...o.special.map(r => (Array.isArray(r) ? {name: r[0], text: r[1]} : r)));
   // weapons and protection
@@ -1181,7 +1001,7 @@ function genCreature(o, ctx) {
       escalation: 0
     });
   const protection = Math.min(4, (sz.pr || 0) + (/armou?r|shell|scale|plate|hide/.test(kw) ? 1 : 0));
-  const values = tier === "minor" ? [] : t.values.slice(0, tier === "notable" ? 1 : 2);
+  const values = tier === "minor" || !o.values ? [] : o.values.slice(0, tier === "notable" ? 1 : 2); // the GM writes values; the maker invents none (12-25)
   const name = (o.name || "").trim() || sz.label + " " + t.label.toLowerCase();
   const traits = [
     name.replace(/^(Tiny|Small|Medium|Large|Huge) /, "").replace(/^./, c => c.toUpperCase()),

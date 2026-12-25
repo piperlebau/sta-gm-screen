@@ -756,8 +756,9 @@ check("talents: found in special rules or notes", R.hasTalent({special: [{name: 
   check("spaceframe: U.S.S. added, registry kept, Redundant Systems names its system", e1.ship.name === "U.S.S. Enterprise" && e1.ship.registry === "NCC-1701-D" && e1.ship.special.some(x => x.name === "Redundant Systems (Warp core)"), e1.ship.special.map(x => x.name));
   check("spaceframe: an unchosen Redundant Systems is flagged", ent({tch: {}}).warn.some(w => /Redundant Systems: pick its system/.test(w)));
   check("spaceframe: Small Craft Readiness is Scale - 1, doubled by Extensive Shuttlebays", ent({}).ship.smallCraftReady === 5 && ent({more: ["Extensive Shuttlebays"]}).ship.smallCraftReady === 10);
-  const e2 = ent({more: ["Dedicated Personnel (department)", "Advanced Medical Ward or Sickbay"], tch: {redundantsystems: "engines", dedicatedpersonnel: "science"}});
+  const e2 = ent({more: ["Dedicated Personnel (department)", "Advanced Medical Ward / Sickbay"], tch: {redundantsystems: "engines", dedicatedpersonnel: "science"}});
   check("spaceframe: department-only Crew Support, doubled by Abundant Personnel", e2.ship.crewSupport === 12 && e2.ship.crewFor.science === 4 && e2.ship.crewFor.medicine === 2 && /\+4 for Science supporting characters only/.test(e2.ship.notes), [e2.ship.crewFor, e2.warn]);
+  check("ship talent: a saved ship with the old name 'Advanced Medical Ward or Sickbay' still counts", R.talentKey("Advanced Medical Ward or Sickbay") === R.talentKey("Advanced Medical Ward / Sickbay"));
   check("spaceframe: Aging Relic on a 5-year-old class is questioned", ent({record: "aging-relic"}).warn.some(w => /decades/.test(w)));
   check("spaceframe: a blank name stays a placeholder, not the class's first ship", ent({name: ""}).ship.name === "Unnamed Galaxy-class ship");
   // Technical Manual records and talents (TM pp. 14 to 16)
@@ -1363,7 +1364,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   check("gear: worn must be wearable", R.gearClean({worn: "armour"}).worn === "armour");
   check("gear: a medkit carried counts", R.hasMedkit({std: [], carried: [{id: "medkit"}]}) && !R.hasMedkit({std: [], carried: []}));
   const shh = String(R.gearSheetHtml({gear: {std: ["toolkit"], carried: [{id: "torch"}, {id: "beacon"}, {id: "sled"}], worn: "armour"}}).s);
-  check("gear: the sheet lists standard, carried and worn", /Uniform, Communicator, Tricorder, Engineering toolkit/.test(shh) && /Carried 3 of 2/.test(shh) && /Overburdened: 1/.test(shh) && /Body armour, Protection 2/.test(shh), shh);
+  check("gear: the sheet lists standard, carried and worn", /Uniform, Communicator, Tricorder, Engineering toolkit/.test(shh) && /Carried 3 of 2/.test(shh) && /Overburdened: 1/.test(shh) && /Body Armor, Protection 2/.test(shh), shh);
   check("gear: every item has a book page and a known kind", GEARLIST_OK());
   // obtaining (Core pp. 238 to 240, 245, 246)
   const wt = [{name: "Phaser rifle (type-3)", size: "2H", cost: "Opp. 1, Esc. 2"}, {name: "Phaser type-1", size: "1H", cost: "Standard"}, {name: "Disruptor pistol", size: "1H", cost: "Not available"}, {name: "Unarmed strike", size: "1H", cost: ""}];

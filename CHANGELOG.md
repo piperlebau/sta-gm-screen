@@ -3,6 +3,14 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 NPC maker: no invented rules or values; book names for three items
+
+- NPC maker: removed every invented part (owner's call, 12-25).
+  - Faction special rules and faction values are gone (GEN_FLAV), as are the job and creature values. The GM writes values (Core p. 349); a typed value still goes in.
+  - Keyword rules now use Core's template names ("Proficiency", "Familiarity"…) instead of invented names. Telepathy uses the Esoteric talent's text (Core p. 156); Venomous uses Core p. 352; Massive cites Core p. 368.
+  - Dropped: the invented "Additional Threat Spent: +1 Momentum" job rule, the Tactician rule, the homemade Telepathy and Attach rules, and the "host" and "parasite" keywords that only gave Attach.
+- Renamed to the books' exact names: Advanced Medical Ward / Sickbay (ship talent; saved ships with the old name still match), Armored Vest, Body Armor.
+
 ## 2026-12-25 NPC maker: species with invented bonuses removed (her call)
 - The NPC maker had 31 species beyond Core and the Species Sourcebook, added by an earlier session on 11-16 for the
   maker. 28 had attribute bonuses we invented (no book prints them): Acamarian, Angosian, Antedean, Antican, Ba'ku,
