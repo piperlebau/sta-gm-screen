@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="sta-build" content="src-012721d1f3b7">
+<meta name="sta-build" content="src-04de55eccc8e">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STA 2e Player Reference</title>
@@ -3392,6 +3392,55 @@ function npcSpend(c, cost, poolThreat, ally) {
   const personal = Math.min(pt, cost),
     rest = cost - personal;
   return ally ? {ok: true, personal, pool: 0, add: rest} : {ok: personal + pool >= cost, personal, pool: rest, add: 0};
+}
+// The Threat side of a cost for character c (p. 347): an adversary spends it from the pool, an ally or a player character
+// adds it to the pool. An NPC holding Personal Threat (pt) pays from that as npcSpend does (p. 346: "whenever that NPC
+// spends one or more Threat"; p. 347: an allied Notable or Major NPC may spend Personal Threat instead of adding). crew:
+// c is on the players' side.
+function threatPay(c, cost, pool, crew, pt) {
+  if (!(cost > 0)) return {ok: true, personal: 0, pool: 0, add: 0};
+  if (pt) return npcSpend(c, cost, pool, crew);
+  return crew ? {ok: true, personal: 0, pool: 0, add: cost} : {ok: Math.max(0, pool || 0) >= cost, personal: 0, pool: cost, add: 0};
+}
+// Personal Threat an NPC's special rules add (Allies and Adversaries): Tough +2, even for a Minor NPC (p. 20); Born to the
+// Darkness +1, or +2 for a Major NPC (p. 91); the itronok's Threatening +3 (p. 113; Core's Threatening rule type is a re-roll,
+// so only one whose text speaks of Personal Threat counts). A printed stat block already includes them (ruling R73), so this
+// is for an NPC the GM builds or changes (p. 20). [{name, n, page}]
+function npcRuleThreat(c) {
+  if (!c || c.kind === "pc" || c.kind === "support") return [];
+  const sp = list(c.special),
+    notes = String(c.notes || ""),
+    named = re => sp.some(s => re.test(String((s && s.name) || ""))) || re.test(notes),
+    out = [];
+  if (named(/\btough\b/i) && !named(/\bextremely tough\b/i)) out.push({name: "Tough", n: 2, page: 20});
+  if (named(/\bborn to the darkness\b/i)) out.push({name: "Born to the Darkness", n: c.kind === "major" ? 2 : 1, page: 91});
+  if (sp.some(s => /^threatening\b/i.test(String((s && s.name) || "")) && /personal threat/i.test(String((s && s.text) || ""))) || /\bthreatening\b[^.]*\bpersonal threat\b/i.test(notes))
+    out.push({name: "Threatening", n: 3, page: 113});
+  return out;
+}
+// Deadly attacks that cost no Threat (Core p. 290 sets the cost). auto: a rule that always applies (Killer's Instinct, Core
+// p. 153; an NPC's Choose to Live, A&A p. 95; Controlled Force while the pool holds more Threat than there are player
+// characters, Continuing Mission 2024 p. 22). maybe: rules that apply only in a situation the GM confirms in the roller
+// (Predatory Posture after the stance, Species p. 73; No Idle Threat the round after a failed intimidation, A&A p. 71;
+// Accustomed to Violence with Determination spent, Species p. 108). pool and pcs: the Threat pool and the number of player
+// characters (pcs 0 when unknown).
+function deadlyFreeBy(c, pool, pcs) {
+  if (!c) return {auto: "", maybe: []};
+  const npc = c.kind !== "pc" && c.kind !== "support",
+    sp = typeof speciesName === "function" ? String(speciesName(c) || "") : "",
+    auto = hasTalent(c, "Killer's Instinct")
+      ? "Killer's Instinct"
+      : npc && list(c.special).some(s => talentKey(s && s.name) === talentKey("Choose to Live"))
+        ? "Choose to Live"
+        : hasTalent(c, "Controlled Force") && pcs > 0 && pool > pcs
+          ? "Controlled Force"
+          : "";
+  const maybe = [
+    hasTalent(c, "Predatory Posture") ? "Predatory Posture" : "",
+    npc && list(c.special).some(s => talentKey(s && s.name) === talentKey("No Idle Threat")) ? "No Idle Threat" : "",
+    hasTalent(c, "Accustomed to Violence") || /^terran$/i.test(sp) ? "Accustomed to Violence" : ""
+  ].filter(Boolean);
+  return {auto, maybe};
 }
 // NPC values (p. 346): working against them adds 3 to their Personal Threat (over the scene's starting amount: only a value
 // refills it mid-scene); helping them costs 3 Threat for a Determination benefit

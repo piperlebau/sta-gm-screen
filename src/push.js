@@ -60,12 +60,28 @@ function callTalHtml(c) {
       )}</div>`
     : "";
 }
-// the ticked rows: {diff, spend, names}
+// the ticked rows: {diff, spend, names, pays}. Each NPC pays its own row's Threat: Personal Threat first when it holds some,
+// then the pool; an ally adds it instead (Core pp. 346 and 347). spend: what leaves the pool, add: what goes into it.
 function callTal() {
   const c = charById(dlg.callFor),
     on = new Set([...document.querySelectorAll("#cTal [data-ctk]:checked")].map(x => x.dataset.ctk)),
-    rows = c ? callTalRows(c).filter(r => on.has(r.key)) : [];
-  return {diff: rows.reduce((n, r) => n + (r.e.fx.diff || 0), 0), spend: rows.reduce((n, r) => n + (r.e.fx.threat || 0), 0), names: rows.map(r => r.label)};
+    rows = c ? callTalRows(c).filter(r => on.has(r.key)) : [],
+    pays = [];
+  let pool = state.threat;
+  hiders(c ? c.sceneId : "", c).forEach(h => {
+    const n = rows.filter(r => r.key.startsWith("hider-" + h.id + "-")).reduce((t, r) => t + (r.e.fx.threat || 0), 0);
+    if (!n) return;
+    const pay = threatPay(h, n, pool, !!h.ally, ptPays(h));
+    pool -= pay.pool;
+    pays.push({h, pay});
+  });
+  return {
+    diff: rows.reduce((n, r) => n + (r.e.fx.diff || 0), 0),
+    spend: pays.reduce((n, p) => n + p.pay.pool, 0),
+    ok: pays.every(p => p.pay.ok),
+    pays,
+    names: rows.map(r => r.label)
+  };
 }
 const callDiff = () => {
   const d = callShipDmg();
@@ -227,7 +243,7 @@ onDlg("call=send", async b => {
     return;
   }
   const ct = callTal();
-  if (ct.spend > state.threat) {
+  if (!ct.ok || ct.spend > state.threat) {
     m.textContent = "Not enough Threat for " + ct.names.join(" and ") + ": it costs " + ct.spend + ", the pool has " + state.threat + ".";
     m.className = "alert";
     return;
@@ -261,9 +277,10 @@ onDlg("call=send", async b => {
   b.disabled = false;
   if (sent) askSave(c, "call", callId, callPush);
   if (sent && ct.names.length) {
-    // the talents' cost leaves the pool now; the line is the GM's only (it names the NPC)
-    state.threat = Math.max(0, state.threat - ct.spend);
-    addLog(c.name + "'s roll: " + ct.names.join(", ") + " (+" + ct.diff + " Difficulty" + (ct.spend ? ", " + ct.spend + " Threat spent" : "") + ").", c.sceneId, "", {gm: true});
+    // the talents' cost is paid now; the line is the GM's only (it names the NPC)
+    ct.pays.forEach(p => payThreat(p.h, p.pay.personal + p.pay.pool + p.pay.add, !!p.h.ally));
+    const paid = ct.pays.map(p => p.h.name + ": " + payWords(p.pay)).join("; ");
+    addLog(c.name + "'s roll: " + ct.names.join(", ") + " (+" + ct.diff + " Difficulty" + (paid ? "; Threat " + paid : "") + ").", c.sceneId, "", {gm: true});
     save();
     pools();
   }

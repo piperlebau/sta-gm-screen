@@ -87,7 +87,7 @@ function askState() {
         ")." +
         (usesStress(c) ? " Stress " + c.stress + " of " + c.stressMax + "." : "") +
         (c.kind === "pc" ? " Determination " + c.det + "." : "") +
-        (usesThreat(c)
+        (holdsPT(c)
           ? " Personal Threat " +
             c.pthreat +
             " of " +

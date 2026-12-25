@@ -12,7 +12,7 @@
 //   cost: Momentum (paid like bought dice),
 //   threat: Threat added, bonus: bonus Momentum on a success ("diff" = the Difficulty), crit: dice at or under twice the
 //   department score 2, shipCrit: the same for the ship's die, one: one die is set to 1 before rolling, deadlyFree: a Deadly
-//   attack adds no Threat, stress: Stress taken afterwards equal to the original Difficulty. on: ticked to start with (for
+//   attack adds no Threat, atkThreat: Threat the attacker pays (a target's row), stress: Stress taken afterwards equal to the original Difficulty. on: ticked to start with (for
 //   talents that always apply when they fit). res: a reminder shown with the result only on a success ("ok") or a failure.
 //   re: a re-roll the talent allows (1 die, "any" number, or the whole "pool"): the phone offers it as a button after rolling.
 const DEPT_RE = x => new RegExp("^" + x + "$", "i");
@@ -57,6 +57,18 @@ const TALENT_FX = [
   {n: "Parent Figure", w: () => "Two or more other characters are involved", s: "Ignore the first complication on the task."},
   {n: "Greed Is Eternal", w: () => "You stand to gain personally from a negotiation", s: "Add 1 Threat to re-roll the whole pool."},
   {n: "Killer's Instinct", t: c => !!c.atk && c.deadly, s: "Your Deadly attack adds no Threat.", fx: {deadlyFree: 1}, on: 1},
+  // Deadly attacks without the Threat (Core p. 290 sets the cost; rules.js deadlyFreeBy names them for the attack dialog).
+  // A talent may have two rows, told apart by t: only one fits a given roll.
+  {n: "Accustomed to Violence", sp: "Terran", t: c => !!c.atk && c.deadly && c.po, s: "Determination spent on a Deadly attack (Species p. 108): it adds no Threat.", fx: {deadlyFree: 1}, on: 1},
+  {n: "Predatory Posture", t: c => !!c.atk && c.deadly, w: () => "You took the predatory stance this scene, adding 2 Threat", s: "Your Deadly attacks add no Threat for the rest of the scene (Species p. 73).", fx: {deadlyFree: 1}},
+  {n: "Predatory Posture", re: 1, t: c => !c.atk, w: () => "Threatening, coercing or intimidating someone, after taking the predatory stance this scene (2 Threat)", s: "Re-roll one d20 (Species p. 73)."},
+  {n: "Out of Necessity", t: c => !!c.atk && c.deadly, w: () => "Once a mission: you insist that lethal force is necessary", s: "If the attack succeeds, its Deadly Threat doesn't count: take it back off the pool (Species p. 61).", res: "ok"},
+  {n: "Out of Necessity", re: 1, t: c => !c.atk, w: () => "Using intimidation or threats to make an enemy back down from a fight", s: "Re-roll one d20 (Species p. 61)."},
+  {n: "Controlled Force", t: c => !!c.atk && c.deadly && !(c.pcs > 0 && !(c.pool > c.pcs)), w: c => (c.pcs > 0 ? "" : "The Threat pool holds more Threat than there are player characters"), s: "With more Threat in the pool than there are player characters, your Deadly attack adds none (Continuing Mission 2024 p. 22).", fx: {deadlyFree: 1}, on: 1},
+  // NPC special rules from Allies and Adversaries (keyed on the NPC's special rules list, so a same-named value doesn't count)
+  {n: "Choose to Live", t: c => !!c.atk && c.deadly, s: "Their Deadly attacks cost no Threat (A&A p. 95).", fx: {deadlyFree: 1}, on: 1},
+  {n: "No Idle Threat", t: c => !!c.atk && c.deadly, w: () => "Last round, their intimidation with bought dice failed", s: "Their Deadly attacks cost no Threat this round (A&A p. 71).", fx: {deadlyFree: 1}},
+  {n: "No Idle Threat", t: c => !c.atk && !c.crew && c.buy > 0, w: () => "Intimidating or coercing someone with a threat of violence", s: "If it fails, the Threat spent on bought dice comes back to the pool, and their Deadly attacks cost no Threat next round (A&A p. 71).", res: "fail"},
   {n: "Deltan Pheromones", w: () => "Persuading a creature your pheromones affect (the GM decides which species resist)", s: "3 bonus Momentum on a success, to spend now; complication range +2.", fx: {bonus: 3, range: 2}},
   {n: "Pheromones", w: () => "Persuading or commanding males of a species your pheromones affect", s: "2 bonus Momentum on a success, to spend now. (With females of those species, complication range +1 instead.)", fx: {bonus: 2}},
   {n: "Wary", re: 1, w: () => "Watching for an enemy or hazard", s: "Re-roll one d20."},
@@ -172,6 +184,11 @@ const TALENT_OTHER = [
   // the target of the attack, and the target's side
   {n: "Defensive Training", role: "target", t: (c, x) => !!c.atk && talIs(x, c.atk), w: (c, x) => (x && x !== "X" ? "" : "If they trained against this kind of attack"), s: "1 Difficulty harder.", fx: {diff: 1}, on: 1},
   {n: "Killer's Instinct", role: "target", t: c => !!c.atk && c.deadly, s: "They may add 1 Threat to make this Deadly attack 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
+  {n: "Accustomed to Violence", role: "target", sp: "Terran", t: c => !!c.atk && c.deadly, s: "They may add 1 Threat to make this Deadly attack 1 Difficulty harder (Species p. 108).", fx: {diff: 1, threat: 1}},
+  {n: "Choose to Live", role: "target", t: c => !!c.atk && c.deadly, s: "They may spend 1 Threat to make this Deadly attack 1 Difficulty harder (A&A p. 95).", fx: {diff: 1, threat: 1}},
+  // Yridian talent (Species p. 127): the attacker pays 1 Threat more. Only for an attacker on the GM's side: what a player
+  // character attacking a holder pays is a question for the owner
+  {n: "Don't Look Threatening", role: "target", t: c => !!c.atk && !c.crew, w: () => "Another ally of theirs without this talent is within Close range, and any weapon they carry has Hidden", s: "The attacker must spend 1 Threat to attack them, on top of any Deadly cost.", fx: {atkThreat: 1}},
   {n: "Close Protection", role: "guard", t: c => !!c.atk, w: () => "They protected the target after a successful attack, and this is the first attack on the target since, before their next turn", s: "1 Difficulty harder.", fx: {diff: 1}},
   {n: "Guile and Cunning", role: "foe", w: () => "Detecting them or uncovering their actions", s: "They may add 1 Threat: 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
   // The Shroud (Jem'Hadar, p. 361; the Jem'Hadar First pays 2): 1 Threat as a minor action turns it on; it ends when they attack or choose to
@@ -225,29 +242,37 @@ const talKey = s =>
     .toLowerCase()
     .replace(/\(.*?\)/g, "")
     .replace(/[^a-z0-9]/g, "");
-const TALENT_BY = Object.fromEntries(TALENT_FX.map(e => [talKey(e.n), e]));
+// each name maps to its rows: a talent may have two, told apart by t (Predatory Posture: a Deadly attack, or intimidation)
+const TALENT_BY = {};
+TALENT_FX.forEach(e => (TALENT_BY[talKey(e.n)] = TALENT_BY[talKey(e.n)] || []).push(e));
 const TALENT_OTHER_BY = {};
-TALENT_OTHER.forEach(e => ((TALENT_OTHER_BY[e.role] = TALENT_OTHER_BY[e.role] || {})[talKey(e.n)] = e));
+TALENT_OTHER.forEach(e => {
+  const by = (TALENT_OTHER_BY[e.role] = TALENT_OTHER_BY[e.role] || {});
+  (by[talKey(e.n)] = by[talKey(e.n)] || []).push(e);
+});
 // the talents of c that bear on a roll with context ctx: [{key, name, label, x, e, w}]. role: "" for the roller, or the
 // holder's part (TALENT_OTHER). ctx = {crew, attr, dept, focus, focusName, diff, buy, buyT, buyM, shipSys, shipAtk, aimed,
 // atk ("melee" | "ranged" | ""), deadly, po, asAttr, asDept (the assistant's)}
 function talentRows(c, ctx, role) {
   const seen = new Set(),
     by = role ? TALENT_OTHER_BY[role] || {} : TALENT_BY,
-    sp = !role && typeof speciesName === "function" ? String(speciesName(c) || "").trim() : "";
+    sp = typeof speciesName === "function" ? String(speciesName(c) || "").trim() : "";
   return list(c && c.special)
     .map(it => {
       const name = String(it.name || ""),
-        e = by[talKey(name)],
         m = name.match(/\(([^)]*)\)/),
-        x = m ? m[1].trim() : "";
-      if (!e || seen.has(e.n) || (e.notText && e.notText.test(it.text || "")) || (e.t && !e.t(ctx, x))) return null; // notText: a same-named talent from another book (Edosian Multi-Tasking)
+        x = m ? m[1].trim() : "",
+        // notText: a same-named talent from another book (Edosian Multi-Tasking)
+        e = list(by[talKey(name)]).find(e => !seen.has(e.n) && !(e.notText && e.notText.test(it.text || "")) && (!e.t || e.t(ctx, x)));
+      if (!e) return null;
       seen.add(e.n);
       return talRow(c, ctx, role, e, name, x);
     })
     .concat(
       // a species ability the sheet doesn't list still counts (an android imported from a PDF, say)
-      TALENT_FX.filter(e => sp && e.sp && e.sp.toLowerCase() === sp.toLowerCase() && !seen.has(e.n) && (!e.t || e.t(ctx, ""))).map(e => talRow(c, ctx, role, e, e.n, ""))
+      (role ? TALENT_OTHER.filter(e => e.role === role) : TALENT_FX)
+        .filter(e => sp && e.sp && e.sp.toLowerCase() === sp.toLowerCase() && !seen.has(e.n) && (!e.t || e.t(ctx, "")) && seen.add(e.n))
+        .map(e => talRow(c, ctx, role, e, e.n, ""))
     )
     .filter(Boolean);
 }
@@ -261,12 +286,14 @@ function talRow(c, ctx, role, e, name, x) {
     e,
     w: e.w ? e.w(ctx, x) : "",
     collab: e.fx && e.fx.collab ? (c.departments || {})[ctx.dept] || 0 : 0,
-    npc: !!c && (c.kind === "npc" || c.side === "gm") && !c.ally // an adversary NPC pays Threat from the pool where a player adds it; an ally adds it like a player (Core p. 347)
+    own: !role, // the roller's own talent: an NPC roller may pay its Threat from Personal Threat (roller.js rollSetup)
+    // an adversary NPC (or GM ship) pays Threat from the pool where a player adds it; an ally adds it like a player (Core p. 347)
+    npc: !!c && !c.ally && (c.side === "gm" || (!isShip(c) && c.kind !== "pc" && c.kind !== "support"))
   };
 }
 // what the ticked rows change. st = {key: {on, pick}}; base = the Difficulty before talents (traits and Fatigued included)
 function talentMods(rows, st, base) {
-  const m = {free: 0, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, assistOne: false, collab: null, spendT: 0, sev: 0, bonus: 0, stress: 0, diff: base, used: [], after: [], re: []};
+  const m = {free: 0, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, assistOne: false, collab: null, spendT: 0, ownT: 0, atkT: 0, sev: 0, bonus: 0, stress: 0, diff: base, used: [], after: [], re: []};
   // increases first, so a floor applies to the final Difficulty
   const up = r => (r.e.fx && r.e.fx.diff > 0 ? 1 : 0);
   rows.slice().sort((a, b) => up(b) - up(a)).forEach(r => {
@@ -289,6 +316,8 @@ function talentMods(rows, st, base) {
     m.cost += v("cost");
     if (r.npc) m.spendT += v("threat");
     else m.threat += v("threat");
+    if (r.own) m.ownT += v("threat");
+    m.atkT += v("atkThreat"); // Don't Look Threatening: the attacker pays (Species p. 127)
     m.sev += v("sev"); // To Battle!: the melee attack's Severity
     m.crit = m.crit || !!f.crit;
     m.shipCrit = m.shipCrit || !!f.shipCrit;

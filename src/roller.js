@@ -298,7 +298,10 @@ function talCtx(side, base, buy, buyT, buyM) {
     po: $("#rPO").checked && !$("#rPO").disabled,
     asAttr: as ? $("#rAsA").value : "",
     asDept: as ? $("#rAsD").value : "",
-    strafe: side === "crew" && !!(cur().strafeRe && cur().strafeRe.round === cur().round) // Strafing Run (play.js)
+    strafe: side === "crew" && !!(cur().strafeRe && cur().strafeRe.round === cur().round), // Strafing Run (play.js)
+    // Controlled Force (Continuing Mission 2024 p. 22): the pool before this roll, and the number of player characters
+    pool: state.threat,
+    pcs: state.chars.filter(x => x.kind === "pc" && !x.practice).length
   };
 }
 // talents held by others in the scene that bear on this roll: the assistant, allies, the attack's target, and for a GM
@@ -366,7 +369,15 @@ function rollSetup() {
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : dept0, // Collaboration: the ally's department rating
     ad = clamp(num("rAD", 0), 0, 5),
     // an NPC's value: 3 Threat, Personal first (Core p. 346)
-    nvPay = $("#rPO").checked && !$("#rPO").disabled && npcValueOn(who) ? npcSpend(who, NPC_VALUE, state.threat, !!who.ally) : {personal: 0, pool: 0, add: 0};
+    nvPay = $("#rPO").checked && !$("#rPO").disabled && npcValueOn(who) ? npcSpend(who, NPC_VALUE, state.threat, !!who.ally) : {personal: 0, pool: 0, add: 0},
+    // a Deadly attack: 1 Threat, spent by an adversary or added by the crew or an ally (Core p. 290), unless a talent waives it
+    dT = roll.attack && roll.attack.deadly && !tm.deadlyFree ? 1 : 0,
+    // the roller's own Threat: bought dice and the like, its own talents' Threat, the Deadly cost and what a target's talent
+    // makes the attacker pay (Don't Look Threatening). An NPC with Personal Threat may pay it from there (Core pp. 346 and
+    // 347); everyone else spends it from the pool (an adversary) or adds it (the crew, an ally)
+    pt = ptPays(who),
+    own = (side === "gm" ? cost : cost - useM) + tm.ownT + dT + tm.atkT,
+    pay = threatPay(pt ? Object.assign({}, who, {pthreat: Math.max(0, (who.pthreat || 0) - nvPay.personal)}) : who, own, state.threat - nvPay.pool, side === "crew", pt);
   return {
     n: Math.max(1, db.n - tm.drop),
     buy: db.buy,
@@ -375,9 +386,12 @@ function rollSetup() {
     xm,
     side,
     useM,
-    addT: (side === "crew" ? cost - useM : 0) + tm.threat + nvPay.add, // Threat a talent adds always goes into the pool
-    spendT: (side === "gm" ? cost : 0) + tm.spendT + nvPay.pool,
+    // Threat other people's talents add always goes into the pool (a target's Killer's Instinct, say)
+    addT: (side === "crew" ? tm.threat - tm.ownT : tm.threat) + nvPay.add + pay.add,
+    spendT: (side === "gm" ? tm.spendT - tm.ownT : tm.spendT) + nvPay.pool + pay.pool,
     nvPay,
+    pay,
+    dT,
     target: clamp(num("rTarget", 10) - dept0 + dept, 1, 20),
     dept,
     sdept: tm.crit ? dept * 2 : dept, // Dedicated Focus: dice at or under twice the department count 2
@@ -604,10 +618,23 @@ function rollInput(ev) {
   if (s.cost)
     t +=
       (s.side === "gm"
-        ? "Costs " + s.cost + " Threat" + (state.threat < s.cost ? " (you only have " + state.threat + ")." : ".")
+        ? "Costs " + s.cost + " Threat" + (state.threat < s.spendT ? " (you only have " + state.threat + ")." : ".")
         : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".")) +
       (s.xa ? " That includes 1 for the second assistant: only the first is free (Core p. 255)." : "") +
       (s.xm.cost ? " That includes " + s.xm.cost + " for " + (s.xm.dir ? "Direct." : "the second major action.") : "");
+  // Personal Threat pays first (Core pp. 346 and 347; the card's switch turns that round)
+  if (s.pay.personal && c)
+    t +=
+      " " +
+      c.name +
+      " pays " +
+      s.pay.personal +
+      " of this roll's Threat" +
+      (s.dT ? ", the Deadly attack's 1 counted," : "") +
+      " from Personal Threat" +
+      (s.pay.pool ? ", " + s.pay.pool + " from the pool" : "") +
+      (s.pay.add ? ", and adds " + s.pay.add + " to the pool" : "") +
+      ".";
   if (s.arange && !roll.applied) t += " The ship is a prototype (p. 216): its die is a complication at " + (21 - s.arange) + " to 20.";
   if (s.reroute && !roll.applied) t += " Reserve Power is rerouted to " + cap($("#rSys").value) + ": the ship's die counts as a 1, and each complication counts as two.";
   if (s.suite && s.at && !roll.applied) t += " Advanced Sensor Suites: the ship rolls two dice" + (s.reroute ? ", and only one of them counts as a 1." : ".");
@@ -963,10 +990,11 @@ onDlg("r", b => {
       const av3 = num("rADie3", 0);
       if (s.at && s.suite && av3 >= 1 && av3 <= 20) assist3 = av3;
     } else {
-      const dT = roll.attack && roll.attack.deadly && s.side === "gm" && !(s.tm && s.tm.deadlyFree) ? 1 : 0; // an NPC's Deadly attack costs 1 Threat (Core p. 290)
-      if (!roll.applied && s.spendT + shipRollCost().spend + dT > state.threat) {
+      // an NPC's Deadly attack costs 1 Threat (Core p. 290): in s.spendT, unless its Personal Threat pays it (rollSetup)
+      const need = s.spendT + shipRollCost().spend;
+      if (!roll.applied && need > state.threat) {
         $("#rResult").innerHTML =
-          html`<p class="alert">Not enough Threat for this roll: it needs ${s.spendT + shipRollCost().spend + dT}${dT ? ", including 1 for the Deadly attack" : ""}, and you have ${state.threat}.</p>`;
+          html`<p class="alert">Not enough Threat for this roll: it needs ${need} from the pool${s.dT && s.side === "gm" ? ", including 1 for the Deadly attack" : ""}${s.pay.personal ? " after " + s.pay.personal + " Personal Threat" : ""}, and you have ${state.threat}.</p>`;
         return;
       }
       dice = Array.from({length: s.n}, d20);
@@ -983,9 +1011,12 @@ onDlg("r", b => {
       state.momentum -= s.useM;
       state.threat = Math.max(0, state.threat + s.addT - s.spendT + sx.add - sx.spend);
       if (roll.attack) roll.attack.talSev = (s.tm && s.tm.sev) || 0; // To Battle!
-      // Killer's Instinct: a Deadly attack adds no Threat
-      if (roll.attack && roll.attack.deadly && !(s.tm && s.tm.deadlyFree)) state.threat = s.side === "gm" ? Math.max(0, state.threat - 1) : state.threat + 1;
+      // the Deadly cost is in s.addT or s.spendT (Killer's Instinct and the like waive it: rollSetup)
       const c = rollWho();
+      if (c && s.pay.personal) {
+        c.pthreat = Math.max(0, (c.pthreat || 0) - s.pay.personal);
+        addLog(c.name + " pays " + s.pay.personal + " of the roll's Threat from Personal Threat (Core p. " + (s.side === "crew" ? "347" : "346") + ").", cur().id);
+      }
       if (s.po && c && npcValueOn(c)) {
         c.pthreat = Math.max(0, (c.pthreat || 0) - s.nvPay.personal);
         addLog(c.name + " uses a value: " + NPC_VALUE + " Threat (" + [s.nvPay.personal ? s.nvPay.personal + " Personal" : "", s.nvPay.pool ? s.nvPay.pool + " from the pool" : "", s.nvPay.add ? s.nvPay.add + " added to the pool" : ""].filter(Boolean).join(", ") + "), one die set to 1 (Core p. 346).", cur().id);
