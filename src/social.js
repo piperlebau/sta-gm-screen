@@ -436,11 +436,9 @@ function soApply() {
       } else if (T) {
         const pay = npcSpend(T, cost, state.threat, !!T.ally);
         if (!pay.ok) return;
-        T.pthreat = (T.pthreat || 0) - pay.personal;
-        state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
+        const pn = npcPay(T, pay); // Interlink Node, Nalok's rule, The Will of the Prophets (roster.js)
         T.avoided = true;
-        threatSpent(pay.personal + pay.pool);
-        line = T.name + " refuses anyway: " + cost + " Threat" + (gain ? "; the asker's side " + gain : "") + " (Core pp. 278, 280).";
+        line = T.name + " refuses anyway: " + cost + " Threat" + (gain ? "; the asker's side " + gain : "") + " (Core pp. 278, 280)." + pn;
       } else line = "They refuse anyway, at a cost of " + cost + (gain ? "; the asker's side " + gain : "") + ".";
       sc.refused = list(sc.refused).concat({tgt: g.tgt, text: String(g.text).trim().toLowerCase(), sig: soSig(sc, g.tgt)});
     } else return;

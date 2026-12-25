@@ -12,7 +12,9 @@ const campDefault = () => ({
   species: {scope: "all", plus: [], minus: []},
   homeworlds: C24_HOMEWORLDS.map(h => h[0]),
   vigilante: true,
-  history: true
+  history: true,
+  // optional rules for play, each off by default (the owner's decision, 2026-12-10): Trauma and scars (rules.js, play.js)
+  trauma: false
 });
 function campSpecies() {
   const seen = new Set();
@@ -42,7 +44,8 @@ function campSummary(c) {
     ]
       .filter(Boolean)
       .join(", ") +
-    "."
+    "." +
+    (c.trauma ? " Optional rule: Trauma and scars." : "")
   );
 }
 function campaignDlg() {
@@ -70,6 +73,9 @@ function campaignDlg() {
       ${C24_HOMEWORLDS.map(([id, name]) => chk("cpHw-" + id, name + " as a homeworld", list(c.homeworlds).includes(id)))}
       ${chk("cpVig", "Vigilante career path", c.vigilante)}
       ${chk("cpHist", "Historical career events: only ones that have happened by the campaign year, and only if the character was old enough", c.history)}
+      <h3>Optional rules in play</h3>
+      ${chk("cpTrauma", "Trauma and scars (23rd Century Campaign Guide)", c.trauma)}
+      <p class="hint">Trauma: values rewritten after a breaking point, each 2 less maximum Stress. Scars: lasting traits that can give Determination.</p>
       <label for="cpCode">Campaign code for players</label><textarea id="cpCode" readonly rows="3"></textarea>
       <div class="trkBtns"><button type="button" class="btn" data-cp="copy">Copy code</button>
       ${state.campaign ? html`<button type="button" class="btn" data-cp="clear">Clear settings</button>` : ""}</div>
@@ -77,6 +83,7 @@ function campaignDlg() {
     "Save",
     () => {
       state.campaign = campRead();
+      campRulesChanged();
       save();
       addLog("Campaign settings saved. " + campSummary(state.campaign), cur().id);
     },
@@ -101,7 +108,8 @@ function campRead() {
     species: {scope, plus, minus},
     homeworlds: C24_HOMEWORLDS.map(h => h[0]).filter(id => $("#cpHw-" + id).checked),
     vigilante: $("#cpVig").checked,
-    history: $("#cpHist").checked
+    history: $("#cpHist").checked,
+    trauma: !!($("#cpTrauma") && $("#cpTrauma").checked)
   };
 }
 function campInput(ev) {
@@ -128,11 +136,17 @@ onDlg("cp", b => {
   }
   if (b.dataset.cp === "clear") {
     state.campaign = null;
+    campRulesChanged();
     save();
     closeDlg();
     addLog("Campaign settings cleared: players can pick anything in the builder.", cur().id);
   }
 });
+// an optional rule switched on or off: Trauma's maximum Stress comes off or goes back (rules.js traumaSync)
+function campRulesChanged() {
+  state.chars.filter(c => c.kind === "pc").forEach(c => traumaSync(c, traumaOn()));
+  renderRoster();
+}
 // checked when a player's character arrives (Core p. 132 checks are in charcode.js; these are the GM's own limits)
 function campCheck(s) {
   const c = state.campaign;

@@ -262,11 +262,12 @@ function valueDlg(c) {
   const det = byId["determination"],
     vals = list(c.values),
     dirs = state.directives || [];
-  const any = usableValues(c).length || dirs.length;
+  const any = usableValues(c).length || dirs.length,
+    tOn = traumaOn(); // Trauma, an optional rule (23rd Century Campaign Guide p. 21)
   const opt = v =>
     isChallenged(c, v)
-      ? html`<option disabled>${v} (challenged: rewrite it at the end of the mission)</option>`
-      : html`<option>${v}</option>`;
+      ? html`<option disabled>${v} (${tOn && isTrauma(c, v) ? "Trauma, challenged: back when the mission ends" : "challenged: rewrite it at the end of the mission"})</option>`
+      : html`<option value="${v}">${v}${tOn && isTrauma(c, v) ? " (" + traumaTag(c, v, true) + ")" : ""}</option>`;
   // Determination without a value: the Commanding Officer's gift (Core p. 135), Because We Feel Like It (Species p. 109),
   // and a counselling scene with the Ship's Counselor (Core p. 138)
   const others = state.chars.filter(x => x !== c && x.kind === "pc" && !x.defeated),
@@ -318,7 +319,7 @@ function valueDlg(c) {
       }<div id="vTalW" hidden><label for="vTal">The talent, for the rest of this scene (they must meet its requirements)</label>
       <input id="vTal" list="vTalL" maxlength="60"><datalist id="vTalL">${DATA.filter(e => e.section === "talents").map(e => html`<option value="${e.title}"></option>`)}</datalist></div></div>
       <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label>
-      <input id="vComp" type="text" maxlength="80"></div>
+      <input id="vComp" type="text" maxlength="80">${tOn ? html`<div id="vTPotW" hidden>${field("vTPot", "Potency added to its trait: 1 more Stress back each", 0, 0, 3)}</div>` : ""}</div>
       <label class="chk" id="vFaithW" hidden><input id="vFaith" type="checkbox"> Faith of the Heart: also put 1 Momentum into the pool</label>
       <label class="chk" id="vSokW" hidden><input id="vSok" type="checkbox"> ${SOKATH}: they refer back to an earlier use of this value, so 1 Momentum into the pool</label>
       <p class="hint" id="vHint"></p><div id="vCb"></div>
@@ -348,7 +349,25 @@ function valueDlg(c) {
       $("#vFaithW").hidden = !faithOf(c) || dir || !$("#vWhich") || free;
       $("#vSokW").hidden = !valueTal(c, SOKATH) || dir || !$("#vWhich") || free;
       $("#vCompWrap").hidden = act !== "comply";
-      $("#vHint").textContent = free
+      const tr = tOn && !dir && !free && isTrauma(c, which),
+        ts = tr ? traumaSpend(c, which) : null;
+      if ($("#vTPotW")) $("#vTPotW").hidden = !(tr && act === "comply");
+      // a Trauma's choices say what it does instead (the tiles redraw from the options)
+      if (tOn)
+        for (const o of $("#vDo").options) {
+          if (!o.dataset.plain) o.dataset.plain = o.textContent;
+          const t = {spend: "It helps: spend 1 Determination and suffer " + traumaCost(c, which) + " Stress", challenge: "It gets in the way, and they push past it: Stress fills, no Determination", comply: "It gets in the way, and they give in to it: 2 Stress back, gain 1 Determination"}[o.value];
+          o.textContent = tr && t ? t : o.dataset.plain;
+        }
+      $("#vHint").textContent = tr
+        ? {
+            spend: ts.ok
+              ? "A Trauma: they suffer " + ts.cost + " Stress to spend it, 1 more each time this adventure. When a Trauma and an ordinary value both fit, they must use the Trauma."
+              : ts.why,
+            challenge: "They push past the Trauma: it is crossed out until the mission ends, not rewritten. Once the task is resolved, their Stress fills to the maximum and they are Fatigued (Incoming asks). The book gives no Determination for this.",
+            comply: "They give in: a complication, then " + TRAUMA_COMPLY + " Stress back (1 more for each potency added to its trait) and 1 Determination."
+          }[act] + " 23rd Century Campaign Guide p. 21."
+        : free
         ? {
             give: "The Commanding Officer spends 1 so someone they can communicate with gains 1. It needn't come from a value. Core p. 135.",
             bwspend: "Once an adventure, spend 1 with no value that fits. Nothing goes in the personal log. Species p. 109.",
@@ -363,6 +382,7 @@ function valueDlg(c) {
                 : "They act against the value: it is crossed out and can't be used until they rewrite it at the end of the mission.") +
               " They gain the point once the task is done. Core p. 263."
             : "They follow the value or Directive and take a complication: the GM says how it gets in the way, or stops them. Core p. 263.";
+      if (!tr && tOn && act === "challenge" && !dir && !free && traumaRisk(c)) $("#vHint").textContent += " They are Fatigued or Injured, so the value becomes a Trauma at the end of the session.";
     }
   );
   $("#dlgCancel").textContent = "Close";
@@ -385,7 +405,14 @@ onDlg("val=go", () => {
   if (free) return valFree(c, act, how);
   let text;
   const faith = !$("#vFaithW").hidden && $("#vFaith").checked && !dir,
-    sok = !$("#vSokW").hidden && $("#vSok").checked && !dir;
+    sok = !$("#vSokW").hidden && $("#vSok").checked && !dir,
+    tr = traumaOn() && !dir && isTrauma(c, which); // a Trauma (23rd Century Campaign Guide p. 21)
+  if (tr && act === "spend" && !traumaSpend(c, which).ok) {
+    m.textContent = traumaSpend(c, which).why;
+    m.className = "alert";
+    return;
+  }
+  if (tr && act !== "spend") return valTrauma(c, which, act, faith);
   if (act === "spend") {
     c.det -= 1;
     const st = /special technique/i.test(how) ? $("#vTal").value.trim() : "",
@@ -402,9 +429,10 @@ onDlg("val=go", () => {
       state.momentum = Math.min(6, state.momentum + 3); // Spirit of Discovery (p. 152)
       text += " The pool is now " + state.momentum + ".";
     }
-    text += detChanged(c, -1).text;
+    text += traumaPaid(c, which) + detChanged(c, -1).text;
   } else {
-    const g = detAdd(c, 1);
+    const risk = act === "challenge" && !dir && traumaOn() && traumaRisk(c), // before the point changes anything
+      g = detAdd(c, 1);
     const now = " Determination now " + c.det + " of 3" + (g.lost ? ": they already had 3, so the extra point is lost." : "." + detChanged(c, 1).text);
     if (act === "challenge") {
       if (!dir) c.challenged = [...new Set(list(c.challenged).concat(which))];
@@ -414,7 +442,8 @@ onDlg("val=go", () => {
         which +
         "”" +
         (dir ? ", knowingly going against it." : ": it is crossed out until they rewrite it at the end of the mission.") +
-        now;
+        now +
+        (risk ? traumaDue(c, which) : "");
     } else {
       const comp = $("#vComp").value.trim().slice(0, 80),
         sc = state.scenes.find(x => x.id === c.sceneId) || cur();
@@ -494,6 +523,204 @@ function valFree(c, act, how) {
   valDone(c, text);
   if (/inspiration/i.test(how) && act === "bwspend") pushTo(c, {kind: "reroll"});
 }
+
+// ---- Trauma and scars (23rd Century Campaign Guide pp. 20 and 21): an optional rule, switched on in Campaign settings
+// (ruling R125). The maths is in rules.js (traumaSpend, traumaComply, traumaSync, scarDetOk).
+// Determination drawn from a Trauma: they suffer the Stress and the use is counted. Callers check traumaSpend first.
+// Returns a sentence with a leading space, or "".
+function traumaPaid(c, v) {
+  if (!traumaOn() || !isTrauma(c, v)) return "";
+  const r = traumaSpend(c, v);
+  if (!r.ok) return " " + r.why;
+  c.stress = r.stress;
+  if (r.fws) c.fws = c.sceneId; // Familiar with Suffering, used for this scene
+  c.tuse = Object.assign({}, c.tuse, {[v]: (parseInt((c.tuse || {})[v], 10) || 0) + 1});
+  const sc = state.scenes.find(x => x.id === c.sceneId) || cur();
+  if (r.comp) sc.note = c.name + " filled the Stress track drawing on a Trauma: give them a complication.";
+  return (
+    " The Trauma costs " + r.cost + " Stress" + (r.fws ? " (Familiar with Suffering)" : "") + ": now " + c.stress + " of " + c.stressMax +
+    (isFatigued(c) ? ", Fatigued" : "") + (r.comp ? ", the track is full and a complication follows" : "") +
+    ". Next time this adventure, " + traumaCost(c, v) + " (23rd Century Campaign Guide p. 21)."
+  );
+}
+// a value challenged while Fatigued or Injured: it is rewritten as a Trauma when the session ends (End the session asks)
+function traumaDue(c, v) {
+  c.tdue = [...new Set(list(c.tdue).concat(v))];
+  return " They were Fatigued or Injured, so \u201c" + v + "\u201d becomes a Trauma at the end of the session (23rd Century Campaign Guide p. 21).";
+}
+// a Trauma challenged or complied with, from the GM's value dialog (o.comp, o.extra: the complication and its added
+// potency) or a phone (o.phone: the complication waits in Incoming). Returns the lastSpend fields for a phone's Undo.
+function traumaAct(c, v, act, o) {
+  o = o || {};
+  const before = {det: c.det, stress: {[c.id]: c.stress}};
+  let text, offer, inbox;
+  if (act === "challenge") {
+    c.tcross = [...new Set(list(c.tcross).concat(v))];
+    offer = uid();
+    state.detOffers = list(state.detOffers)
+      .concat({id: offer, k: "tchal", charId: c.id, v})
+      .slice(-8);
+    text = c.name + " challenges the Trauma \u201c" + v + "\u201d: crossed out until the mission ends. Once the task is resolved, their Stress fills to the maximum and they are Fatigued (Incoming asks; 23rd Century Campaign Guide p. 21).";
+  } else {
+    const extra = o.phone ? 0 : clamp(parseInt(o.extra, 10) || 0, 0, 3),
+      comp = String(o.comp || "").trim().slice(0, 80),
+      sc = state.scenes.find(x => x.id === c.sceneId) || cur();
+    if (comp) sc.traits.push({id: uid(), name: comp, potency: 1 + extra});
+    const back = recoverStress(c, traumaComply(comp ? extra : 0)),
+      g = detAdd(c, 1),
+      r = g.lost ? {text: "", stress: {}} : detChanged(c, 1);
+    Object.assign(before.stress, Object.fromEntries(Object.entries(r.stress || {}).filter(([id]) => id !== c.id)));
+    if (o.phone) {
+      inbox = uid();
+      state.inbox = (state.inbox || [])
+        .concat({id: inbox, charId: c.id, title: c.name + ": complies with a Trauma", text: "\u201c" + v + "\u201d gets in their way: say how, or add it as a trait. Each potency added to the trait gives 1 more Stress back.", comps: 1, trauma: true})
+        .slice(-8);
+    }
+    text =
+      c.name + " gives in to the Trauma \u201c" + v + "\u201d and takes a complication" + (comp ? ": " + comp + (extra ? ", Potency " + (1 + extra) : "") : "") +
+      ". " + back + " Stress back, now " + c.stress + " of " + c.stressMax + ". Determination " + c.det + " of 3" +
+      (g.lost ? ": they already had 3, so the extra point is lost." : "." + r.text) + " (23rd Century Campaign Guide p. 21)";
+  }
+  const vuse = noteValueUse(c, v, act === "comply" ? "-" : "!"); // a Trauma counts as a value for advancement (p. 21)
+  return {text, offer, inbox, vuse, before};
+}
+function valTrauma(c, v, act, faith) {
+  const r = traumaAct(c, v, act, {comp: $("#vComp").value, extra: $("#vTPot") ? $("#vTPot").value : 0});
+  let text = r.text;
+  // Faith of the Heart (Core p. 107): a value used to gain Determination; challenging a Trauma gains none
+  if (faith && act === "comply") {
+    state.momentum = Math.min(6, state.momentum + 1);
+    text += " Faith of the Heart: 1 Momentum into the pool, now " + state.momentum + ".";
+  }
+  valDone(c, text);
+}
+// the GM's Trauma and scars dialog, from a player character's card while the switch is on
+function traumaDlg(c) {
+  dlg.trFor = c.id;
+  const ts = traumasOf(c),
+    plain = list(c.values).filter(v => !isTrauma(c, v)),
+    due = list(c.tdue).filter(v => plain.includes(v)),
+    pick = due.concat(plain.filter(v => !due.includes(v))),
+    scars = scarsOf(c),
+    kinds = id => html`<label for="${id}">Kind of scar</label><select id="${id}">${SCAR_KINDS.map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>`,
+    sess = state.sessionNo || 1;
+  openDlg(
+    c.name + ": Trauma and scars",
+    html`<p>${ts.length ? html`Maximum Stress ${String(c.stressMax)}: ${String(c.tsm || 0)} less for ${ts.length === 1 ? "one Trauma" : ts.length + " Traumas"}.` : "No Traumas yet."}</p>
+      ${ts.length ? html`<ul class="endList">${ts.map(v => html`<li>\u201c${v}\u201d${isChallenged(c, v) ? html`: challenged, crossed out until the mission ends` : html`: drawing on it costs ${String(traumaCost(c, v))} Stress next`}</li>`)}</ul>` : ""}
+      ${traumaRetire(c) ? html`<p class="alert">Every value is now a Trauma: the character should retire (discharged, early retirement, gone AWOL).</p>` : ""}
+      ${
+        pick.length
+          ? html`<h3>Mark a value as Trauma</h3>${due.length ? html`<p class="sub">Challenged while Fatigued or Injured: ${due.map(v => "\u201c" + v + "\u201d").join(", ")}.</p>` : ""}
+          <label for="trOld">The value</label><select id="trOld">${pick.map(v => html`<option value="${v}">${v}</option>`)}</select>
+          <label for="trNew">Rewritten to show the trauma</label><input id="trNew" type="text" maxlength="120" value="${pick[0]}">
+          <div class="trkBtns"><button type="button" class="btn pri" data-tr="mark">Mark as Trauma</button></div>
+          <p class="hint">At the end of a session: after challenging a value while Fatigued or Injured, losing someone a value is about, or being betrayed by (or bringing disaster on) an institution a value believes in. A player may also start with one.</p>`
+          : ""
+      }
+      ${
+        ts.length
+          ? html`<h3>Overcome a Trauma</h3><p class="sub">A character arc that called back to it, challenging it each time: it becomes an ordinary value, and they gain a scar.</p>
+          <label for="trArc">The Trauma</label><select id="trArc">${ts.map(v => html`<option value="${v}">${v}</option>`)}</select>
+          <label for="trArcNew">The ordinary value</label><input id="trArcNew" type="text" maxlength="120">
+          <label for="trArcScar">The scar it leaves</label><input id="trArcScar" type="text" maxlength="60">${kinds("trArcKind")}
+          <div class="trkBtns"><button type="button" class="btn" data-tr="arc">Replace it and add the scar</button></div>`
+          : ""
+      }
+      <h3>Scars</h3>${
+        scars.length
+          ? html`<ul class="endList">${scars.map((x, i) => html`<li>${x.name} (${x.kind}) <button type="button" class="btn" data-tr="unscar" data-i="${String(i)}" aria-label="Remove the scar ${x.name}">Remove</button></li>`)}</ul>
+          ${scarDetOk(c, sess) ? html`<div class="trkBtns"><button type="button" class="btn" data-tr="scardet">A scar made a task harder: gain 1 Determination</button></div>` : html`<p class="sub">A scar has given Determination this session.</p>`}`
+          : html`<p class="sub">None.</p>`
+      }
+      <label for="trScar">A new scar (a lasting trait)</label><input id="trScar" type="text" maxlength="60">${kinds("trScarKind")}
+      <div class="trkBtns"><button type="button" class="btn" data-tr="scar">Add the scar</button></div>
+      <p class="hint">Scars come from overcoming a Trauma, a complication as an Injury is removed, Reprimands spent on status (always reputational), or anything harrowing the GM chooses. The first time in a session one makes a task harder or impossible, 1 Determination.</p>
+      <p id="trMsg" class="sub" aria-live="polite"></p><p class="cite">Rules: 23rd Century Campaign Guide pp. 20 and 21.</p>`,
+    null,
+    null,
+    () => {
+      // picking another value starts its rewrite from its words
+      if ($("#trOld") && $("#trOld").value !== dlg.trLast) $("#trNew").value = dlg.trLast = $("#trOld").value;
+    }
+  );
+  dlg.trLast = $("#trOld") ? $("#trOld").value : "";
+  $("#dlgCancel").textContent = "Close";
+}
+// a scar is one of the character's traits, marked in c.scars
+function scarAdd(c, name, kind) {
+  const n = String(name || "").trim().slice(0, 60);
+  if (!n) return false;
+  if (!list(c.traits).includes(n)) c.traits = list(c.traits).concat(n);
+  c.scars = scarsOf(c)
+    .filter(x => x.name !== n)
+    .concat({name: n, kind: SCAR_KINDS.includes(kind) ? kind : "physical"});
+  return true;
+}
+onDlg("tr", b => {
+  const c = charById(dlg.trFor),
+    a = b.dataset.tr,
+    m = $("#trMsg"),
+    say = t => {
+      m.textContent = t;
+      m.className = "alert";
+    };
+  if (!c) return;
+  let text = "";
+  if (a === "mark") {
+    const from = $("#trOld").value,
+      to = $("#trNew").value.trim().slice(0, 120) || from,
+      i = list(c.values).indexOf(from);
+    if (i < 0) return;
+    if (to !== from && list(c.values).includes(to)) return say("They already have that value.");
+    c.values[i] = to;
+    c.challenged = list(c.challenged).filter(v => v !== from); // rewritten, so no longer crossed out
+    c.tdue = list(c.tdue).filter(v => v !== from);
+    c.trauma = [...new Set(list(c.trauma).concat(to))];
+    traumaSync(c, true);
+    text = c.name + (to === from ? ": \u201c" + to + "\u201d" : " rewrites \u201c" + from + "\u201d as \u201c" + to + "\u201d") + " and marks it as Trauma: maximum Stress " + c.stressMax + " (23rd Century Campaign Guide p. 21)." + (traumaRetire(c) ? " Every value is now a Trauma: the character should retire." : "");
+  } else if (a === "arc") {
+    const from = $("#trArc").value,
+      to = $("#trArcNew").value.trim().slice(0, 120),
+      scar = $("#trArcScar").value.trim(),
+      i = list(c.values).indexOf(from);
+    if (!to) return say("Write the ordinary value first.");
+    if (!scar) return say("Name the scar it leaves.");
+    if (i < 0) return;
+    c.values[i] = to;
+    c.trauma = list(c.trauma).filter(v => v !== from);
+    c.tcross = list(c.tcross).filter(v => v !== from);
+    traumaSync(c, true);
+    scarAdd(c, scar, $("#trArcKind").value);
+    text = c.name + " overcomes the Trauma \u201c" + from + "\u201d: it becomes \u201c" + to + "\u201d, and leaves the scar " + scar.slice(0, 60) + ". Maximum Stress " + c.stressMax + " (23rd Century Campaign Guide pp. 20 and 21).";
+  } else if (a === "scar") {
+    const n = $("#trScar").value.trim();
+    if (!scarAdd(c, n, $("#trScarKind").value)) return say("Name the scar first.");
+    text = c.name + " gains a scar: " + n.slice(0, 60) + " (" + $("#trScarKind").value + ", a lasting trait; 23rd Century Campaign Guide p. 20).";
+  } else if (a === "unscar") {
+    const x = scarsOf(c)[+b.dataset.i];
+    if (!x) return;
+    c.scars = scarsOf(c).filter(y => y !== x);
+    c.traits = list(c.traits).filter(t => t !== x.name);
+    text = c.name + "'s scar " + x.name + " is removed.";
+  } else if (a === "scardet") {
+    if (!scarDetOk(c, state.sessionNo || 1)) return;
+    c.scarSess = state.sessionNo || 1;
+    text = detGain(c, "a scar made a task harder, the first time this session, 23rd Century Campaign Guide p. 20");
+    save();
+    pools();
+    renderRoster();
+    return traumaDlg(c);
+  }
+  if (text) {
+    addLog(text, c.sceneId);
+    notifyChar(c, text);
+  }
+  save();
+  renderRoster();
+  renderScene();
+  traumaDlg(c);
+});
 
 // Faith of the Heart: the Human species ability (Core p. 107)
 const SPIRIT = "Spirit of Discovery"; // a Determination benefit only its holders have (Core p. 152)
@@ -764,6 +991,10 @@ function spendAct(how) {
     if (c && l.det != null) c.det = l.det;
     Object.entries(l.stress || {}).forEach(([id, v]) => (x => x && (x.stress = v))(charById(id)));
     if (c && l.unchallenge) c.challenged = list(c.challenged).filter(v => v !== l.unchallenge);
+    // a Trauma challenged or complied with from a phone, or a value that was to become one (play.js traumaAct)
+    if (c && l.untcross) c.tcross = list(c.tcross).filter(v => v !== l.untcross);
+    if (c && l.untdue) c.tdue = list(c.tdue).filter(v => v !== l.untdue);
+    if (l.offer) state.detOffers = list(state.detOffers).filter(x => x.id !== l.offer);
     if (l.inbox) state.inbox = (state.inbox || []).filter(x => x.id !== l.inbox);
     if (c && l.vuse) unnoteValueUse(c, l.vuse);
     // a vetoed call back (Core p. 167): the entry and the adventure's call back are free again
@@ -823,14 +1054,37 @@ function playerValue(a, c) {
     dir = v.startsWith("Directive: "),
     ok = dir ? (state.directives || []).includes(v.slice(11)) : list(c.values).includes(v) && !isChallenged(c, v);
   if (!ok || !["challenge", "comply"].includes(a.act)) return;
-  const before = c.det,
+  // a Trauma (23rd Century Campaign Guide p. 21): its own challenge and comply
+  if (!dir && traumaOn() && isTrauma(c, v)) {
+    const r = traumaAct(c, v, a.act, {phone: true});
+    state.lastSpend = {
+      id: uid(),
+      n: 0,
+      who: c.name,
+      charId: c.id,
+      title: c.name + (a.act === "challenge" ? " challenged a Trauma" : " complied with a Trauma"),
+      text: r.text,
+      det: r.before.det,
+      untcross: a.act === "challenge" ? v : "",
+      offer: r.offer,
+      inbox: r.inbox,
+      vuse: r.vuse,
+      stress: r.before.stress
+    };
+    addLog(r.text, c.sceneId);
+    save();
+    renderRoster();
+    return renderSpend();
+  }
+  const risk = a.act === "challenge" && !dir && traumaOn() && traumaRisk(c), // before the point changes anything
+    before = c.det,
     g = detAdd(c, 1),
     r = g.lost ? {text: "", stress: {}} : detChanged(c, 1);
   const now = " Determination " + c.det + " of 3" + (g.lost ? ": they already had 3, so the extra point is lost." : "." + r.text);
   let text, inbox;
   if (a.act === "challenge") {
     if (!dir) c.challenged = [...new Set(list(c.challenged).concat(v))];
-    text = c.name + " challenged \u201c" + v + "\u201d" + (dir ? ", knowingly going against it." : ": crossed out until they rewrite it at the end of the mission.") + now;
+    text = c.name + " challenged \u201c" + v + "\u201d" + (dir ? ", knowingly going against it." : ": crossed out until they rewrite it at the end of the mission.") + now + (risk ? traumaDue(c, v) : "");
   } else {
     inbox = uid();
     text = c.name + " complies with \u201c" + v + "\u201d and takes a complication." + now;
@@ -848,6 +1102,7 @@ function playerValue(a, c) {
     text,
     det: before,
     unchallenge: a.act === "challenge" && !dir ? v : "",
+    untdue: risk ? v : "",
     inbox,
     vuse,
     stress: r.stress // Relentless: the Stress it recovered comes back with an Undo
@@ -861,14 +1116,18 @@ function playerValue(a, c) {
 }
 function playerDet(a, c) {
   if (!c || c.kind !== "pc" || c.det < 1) return;
-  c.det -= 1;
   const v = String(a.value || "").slice(0, 160),
+    ts = traumaOn() && isTrauma(c, v) ? traumaSpend(c, v) : null;
+  // a Trauma they can't pay the Stress for (the phone doesn't offer it; this is for a stale screen)
+  if (ts && !ts.ok) return addLog(c.name + " can't draw on the Trauma \u201c" + v + "\u201d: " + ts.why, c.sceneId);
+  c.det -= 1;
+  const tp = traumaPaid(c, v),
     how = String(a.how || "Moment of inspiration").slice(0, 60),
     // a re-roll is spent on a task roll: the phone sends its Difficulty (Cold-Blooded Supremacy)
     r = detChanged(c, -1, a.diff != null ? {task: {diff: clamp(+a.diff || 0, 0, 9)}} : {});
   if (v) noteValueUse(c, v, "+");
   if (a.tal && stGrant(c, a.tal, c.sceneId)) addLog(c.name + " has " + String(a.tal).slice(0, 60) + " for the rest of the scene (Special Technique).", c.sceneId);
-  addLog(c.name + " spent Determination" + (v ? " on \u201c" + v + "\u201d" : "") + ": " + how + ". Now " + c.det + " of 3." + r.text, c.sceneId);
+  addLog(c.name + " spent Determination" + (v ? " on \u201c" + v + "\u201d" : "") + ": " + how + ". Now " + c.det + " of 3." + tp + r.text, c.sceneId);
   save();
   pools();
   renderRoster();
@@ -943,6 +1202,24 @@ function detOfferItems() {
       const c = charById(x.charId),
         by = x.byId ? charById(x.byId) : null;
       if (!c || (x.k === "xo" && !by)) return null;
+      // a Trauma challenged (traumaAct): once the task is resolved, Stress to the maximum and Fatigued
+      if (x.k === "tchal")
+        return {
+          type: "Trauma",
+          need: true,
+          title: c.name + " challenged a Trauma",
+          text: "\u201c" + (x.v || "") + "\u201d is crossed out. Once the task or situation is resolved, their Stress fills to the maximum (" + c.stressMax + ") and they are Fatigued (23rd Century Campaign Guide p. 21).",
+          btns: [["Resolved: fill Stress", "dof", "yes", x.id, 1]]
+        };
+      // Nalok's rule with real dice (roster.js nalokCheck; A&A p. 63, R124)
+      if (x.k === "nalok")
+        return {
+          type: "Threat",
+          need: true,
+          title: "Never Spend More: " + c.name + " rolls a d20",
+          text: "They spent " + (x.n || 3) + " Threat at once. At or under their Control of " + ((c.attributes || {}).control || 0) + ", 1 Threat comes back to " + (x.pt ? "their Personal Threat" : "the pool") + " (A&A p. 63).",
+          btns: [["At or under", "dof", "yes", x.id, 1], ["Over", "dof", "no", x.id]]
+        };
       if (x.k === "vet")
         return {
           type: "Determination",
@@ -968,7 +1245,15 @@ function detOfferAct(id, how) {
   state.detOffers = state.detOffers.filter(y => y !== x);
   const c = charById(x.charId),
     by = x.byId ? charById(x.byId) : null;
-  if (c && x.k === "vet" && how !== "no") {
+  if (c && x.k === "tchal") {
+    c.stress = c.stressMax || 0;
+    const text = c.name + " has resolved the challenge to their Trauma: Stress " + c.stress + " of " + c.stressMax + ", Fatigued (23rd Century Campaign Guide p. 21). Choose what shuts down.";
+    addLog(text, c.sceneId);
+    notifyChar(c, text);
+  } else if (c && x.k === "nalok") {
+    const ctl = (c.attributes || {}).control || 0;
+    addLog(c.name + ": " + nalokApply(c, {v: 0, control: ctl, ok: how === "yes", to: x.pt ? "personal" : "pool"}), c.sceneId);
+  } else if (c && x.k === "vet" && how !== "no") {
     const text = c.name + ": Veteran, the d20 is at or under Control, so they regain the point." + detGainText(c);
     addLog(text, c.sceneId);
     notifyChar(c, text);

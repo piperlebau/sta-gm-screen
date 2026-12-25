@@ -43,11 +43,9 @@ onDlg("cmd", () => {
   if (!commodoreOk(c) || !t) return;
   const pay = npcSpend(c, COMMODORE_COST, state.threat, !!c.ally);
   if (!pay.ok) return;
-  c.pthreat = (c.pthreat || 0) - pay.personal;
-  state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
+  const pn = npcPay(c, pay); // Interlink Node, Nalok's rule, The Will of the Prophets (roster.js)
   detUse(c, "commodore");
-  addLog(c.name + " uses Commodore: " + COMMODORE_COST + " Threat (A&A p. 103).", c.sceneId);
-  threatSpent(pay.personal + pay.pool); // The Will of the Prophets (play.js)
+  addLog(c.name + " uses Commodore: " + COMMODORE_COST + " Threat (A&A p. 103)." + pn, c.sceneId);
   detGain(t, "from " + c.name + ", Commodore");
   closeDlg();
   save();
@@ -91,11 +89,9 @@ onDlg("nv", b => {
     const cost = npcValueCost(c, b.dataset.nv === "bargain"),
       pay = npcSpend(c, cost, state.threat, !!c.ally);
     if (!pay.ok) return;
-    c.pthreat -= pay.personal;
-    state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
-    const how = [pay.personal ? pay.personal + " Personal" : "", pay.pool ? pay.pool + " from the pool" : "", pay.add ? pay.add + " added to the pool" : ""].filter(Boolean).join(", ");
-    addLog(c.name + " uses the value “" + v + "”: " + $("#nvHow").value + " (" + cost + " Threat: " + how + (cost < NPC_VALUE ? ", More Latinum Than You Can Imagine, A&A p. 79" : ", Core p. 346") + ").", c.sceneId);
-    threatSpent(pay.personal + pay.pool); // The Will of the Prophets (play.js)
+    const how = payWords(pay),
+      pn = npcPay(c, pay); // Interlink Node, Nalok's rule, The Will of the Prophets (roster.js)
+    addLog(c.name + " uses the value “" + v + "”: " + $("#nvHow").value + " (" + cost + " Threat: " + how + (cost < NPC_VALUE ? ", More Latinum Than You Can Imagine, A&A p. 79" : ", Core p. 346") + ")." + pn, c.sceneId);
   }
   closeDlg();
   save();

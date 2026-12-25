@@ -93,7 +93,10 @@ function openRoll(c) {
   rollInput();
 }
 // what a player character can draw on to spend Determination: their values not challenged, and the mission's Directives
-const detValues = c => usableValues(c).concat((state.directives || []).map(d => "Directive: " + d));
+// a Trauma they can't pay the Stress for right now is left out (rules.js detUsable; 23rd Century Campaign Guide p. 21)
+const detValues = c => detUsable(c, traumaOn()).concat((state.directives || []).map(d => "Directive: " + d));
+// a value tile's detail: what drawing on a Trauma costs
+const detTag = (c, v) => (t => (t ? html`<small>${t}</small>` : ""))(traumaTag(c, v, traumaOn()));
 // Reputation in place of a department (Core p. 169), and the leader who Directs this roll (p. 289)
 const repOn = () => !!($("#rRep") && $("#rRep").checked && !$("#rRepW").hidden);
 const rollDirector = () => {
@@ -413,7 +416,7 @@ function rollSetup() {
     // 347); everyone else spends it from the pool (an adversary) or adds it (the crew, an ally)
     pt = ptPays(who),
     own = (side === "gm" ? cost : cost - useM) + tm.ownT + dT + tm.atkT,
-    pay = threatPay(pt ? Object.assign({}, who, {pthreat: Math.max(0, (who.pthreat || 0) - nvPay.personal)}) : who, own, state.threat - nvPay.pool, side === "crew", pt),
+    pay = threatPay(pt ? Object.assign({}, who, {pthreat: Math.max(0, (who.pthreat || 0) - nvPay.personal), linkSpent: nvPay.link || 0}) : who, own, state.threat - nvPay.pool, side === "crew", pt),
     // Old as Dirt (Species p. 53): Determination for a success with no dice
     old = !!($("#rOld") && $("#rOld").checked && !$("#rOldW").hidden && !$("#rPO").checked);
   return {
@@ -535,7 +538,7 @@ function rollInput(ev) {
   $("#rPOV").hidden = !poPC;
   $("#rPOVals").style.setProperty("--k-cols", Math.min(3, poVals.length || 1));
   $("#rPOVals").innerHTML = poVals
-    .map(v => html`<button type="button" class="k-tile k-small" data-r="poval" data-v="${v}" aria-pressed="${roll.poVal === v ? "true" : "false"}"><b>${v}</b></button>`)
+    .map(v => html`<button type="button" class="k-tile k-small" data-r="poval" data-v="${v}" aria-pressed="${roll.poVal === v ? "true" : "false"}"><b>${v}</b>${detTag(c, v)}</button>`)
     .join("");
   const poNeed = poPC && !roll.poVal && !roll.applied;
   const miss = diceBoxes(s, c);
@@ -900,7 +903,7 @@ function rollShow() {
     )}</div>${
       roll.rrWhy === "det"
         ? html`<p class="k-group-label">Drawing on</p><div class="k-choice" style="--k-cols:${Math.min(3, dvals.length)}">${dvals.map(
-            v => html`<button type="button" class="k-tile k-small" data-r="rrval" data-v="${v}" aria-pressed="${roll.rrVal === v ? "true" : "false"}"><b>${v}</b></button>`
+            v => html`<button type="button" class="k-tile k-small" data-r="rrval" data-v="${v}" aria-pressed="${roll.rrVal === v ? "true" : "false"}"><b>${v}</b>${detTag(who, v)}</button>`
           )}</div>`
         : ""
     }${
@@ -1116,9 +1119,12 @@ onDlg("r", b => {
         c.pthreat = Math.max(0, (c.pthreat || 0) - s.pay.personal);
         addLog(c.name + " pays " + s.pay.personal + " of the roll's Threat from Personal Threat (Core p. " + (s.side === "crew" ? "347" : "346") + ").", cur().id);
       }
+      // the Adjunct Drone's share (Interlink Node); Nalok's rule looks at the roll's whole spend, below
+      const lk = c && !isCrew(c) ? npcPaid(c, s.pay, {nalok: false}) : "";
+      if (lk) addLog(c.name + "'s roll:" + lk, cur().id);
       if (s.po && c && npcValueOn(c)) {
         c.pthreat = Math.max(0, (c.pthreat || 0) - s.nvPay.personal);
-        addLog(c.name + " uses a value: " + nvCost(c) + " Threat (" + [s.nvPay.personal ? s.nvPay.personal + " Personal" : "", s.nvPay.pool ? s.nvPay.pool + " from the pool" : "", s.nvPay.add ? s.nvPay.add + " added to the pool" : ""].filter(Boolean).join(", ") + "), one die set to 1 (Core p. 346).", cur().id);
+        addLog(c.name + " uses a value: " + nvCost(c) + " Threat (" + payWords(s.nvPay) + "), one die set to 1 (Core p. 346)." + npcPaid(c, s.nvPay, {nalok: false}), cur().id);
       } else if ((s.po || s.old) && c && c.det > 0) {
         c.det -= 1;
         roll.detSpent = true; // Unyielding Resolve, Wrote the Book, Deep Determination read it (rules.js detRoll)
@@ -1129,13 +1135,20 @@ onDlg("r", b => {
             " spends 1 Determination" +
             (roll.poVal ? ", drawing on \u201c" + roll.poVal + "\u201d" : "") +
             (s.old ? ": the task succeeds without a roll (Old as Dirt, Species p. 53)." : ": one die is set to 1 (Perfect Opportunity, Core p. 262).") +
+            (roll.poVal ? traumaPaid(c, roll.poVal) : "") + // a Trauma's Stress (play.js)
             detChanged(c, -1, {task: {diff: s.diff}}).text,
           cur().id
         );
       }
       // The Will of the Prophets (play.js): the Threat the GM paid in one go for this roll
       // (the Deadly 1 is in spendT or pay.personal now; Personal Threat counts as Threat the GM spent)
-      if (s.side === "gm") threatSpent(s.spendT + sx.spend + ((s.pay && s.pay.personal) || 0) + ((s.po && c && npcValueOn(c) && s.nvPay.personal) || 0));
+      const spentAll = s.spendT + sx.spend + ((s.pay && s.pay.personal + (s.pay.link || 0)) || 0) + ((s.po && c && npcValueOn(c) && s.nvPay.personal + (s.nvPay.link || 0)) || 0);
+      if (s.side === "gm") threatSpent(spentAll);
+      // Nalok's rule (A&A p. 63, R124): the roll's Threat spent at once; back to Personal Threat if any of it came from there
+      if (s.side === "gm" && c && !isCrew(c)) {
+        const nk = nalokCheck(c, spentAll, ((s.pay && s.pay.personal) || 0) + ((s.po && npcValueOn(c) && s.nvPay.personal) || 0));
+        if (nk) addLog(c.name + ":" + nk, cur().id);
+      }
       roll.applied = true;
       if (s.reroute) {
         const rs = charById($("#rShip").value),
@@ -1234,7 +1247,7 @@ onDlg("r", b => {
       c.det--;
       roll.detSpent = true;
       noteValueUse(c, roll.rrVal, "+"); // a value used: it counts at the end of the mission (develop.js)
-      addLog(c.name + " spends 1 Determination, drawing on \u201c" + roll.rrVal + "\u201d, to re-roll " + dn + " (Moment of Inspiration, Core p. 262)." + detChanged(c, -1, {task: {diff: roll.setup.diff}}).text, cur().id);
+      addLog(c.name + " spends 1 Determination, drawing on \u201c" + roll.rrVal + "\u201d, to re-roll " + dn + " (Moment of Inspiration, Core p. 262)." + traumaPaid(c, roll.rrVal) + detChanged(c, -1, {task: {diff: roll.setup.diff}}).text, cur().id);
     } else if (roll.rrWhy === "coch") {
       // the Cochrane Medal (Core p. 173): the one point spent on Perfect Opportunity also buys this re-roll
       if (!cochReroll(c, roll.setup)) return;
@@ -1244,10 +1257,8 @@ onDlg("r", b => {
       const cost = nvCost(c),
         pay = npcSpend(c, cost, state.threat, !!c.ally);
       if (!pay.ok) return;
-      c.pthreat = Math.max(0, (c.pthreat || 0) - pay.personal);
-      state.threat = Math.max(0, state.threat - pay.pool + pay.add);
-      addLog(c.name + " uses a value (" + cost + " Threat) to re-roll " + dn + (cost < NPC_VALUE ? " (More Latinum Than You Can Imagine, A&A p. 79)." : " (Core p. 346)."), cur().id);
-      threatSpent(pay.personal + pay.pool); // The Will of the Prophets (play.js)
+      const pn = npcPay(c, pay); // Interlink Node, Nalok's rule, The Will of the Prophets (roster.js)
+      addLog(c.name + " uses a value (" + cost + " Threat) to re-roll " + dn + (cost < NPC_VALUE ? " (More Latinum Than You Can Imagine, A&A p. 79)." : " (Core p. 346).") + pn, cur().id);
     } else if (roll.rrWhy === "talent" || roll.rrWhy === "aim") addLog((c ? c.name : "The roller") + " re-rolls " + dn + (roll.rrWhy === "aim" ? " (Aim)." : " (a talent)."), cur().id);
     roll.picked.forEach(i => (roll.dice[i] = typed ? +roll.rrTyped[i] : d20()));
     roll.rrTyped = {};

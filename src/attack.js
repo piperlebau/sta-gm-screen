@@ -288,8 +288,8 @@ onDlg("k", b => {
     }
     if (!again) {
       state.momentum -= useM;
-      if (tPay.personal) T.pthreat = Math.max(0, (T.pthreat || 0) - tPay.personal);
-      state.threat = Math.max(0, state.threat + tPay.add - tPay.pool);
+      const pn = npcPay(T, tPay, {prophets: false}); // Interlink Node, Nalok's rule (roster.js)
+      if (pn) addLog(T.name + " buys defence dice:" + pn, cur().id);
       // an NPC spends Threat where a player character would add it (Core p. 347), so its bought dice count too (p. 153)
       dlg.def = {t: T.id, n: db.n, threat: addT > 0 || (!crew && db.cost > 0), used: false};
     } else dlg.def.used = true;
@@ -564,10 +564,10 @@ onDlg("r=counter", () => {
   const dCost = deadly && !deadlyWords(T).free ? 1 : 0,
     dPay = threatPay(T, dCost, state.threat, crewSide(T), ptPays(T));
   if (!dPay.ok) return ($("#kCWarn").textContent = "A Deadly counterattack costs 1 Threat, and you have 0.");
-  if (dCost) payThreat(T, dCost, crewSide(T));
+  const dNote = dCost ? payThreat(T, dCost, crewSide(T)).note || "" : "";
   const kept = oppKeep(T, gain - 2),
     wn = w.name.replace(/\s*\(.*\)$/, "");
-  addLog(T.name + " won the opposed attack and counterattacks " + A.name + " with " + wn + (dCost ? " (Deadly: " + payWords(dPay) + ")" : "") + (kept ? ". " + kept : "."), cur().id);
+  addLog(T.name + " won the opposed attack and counterattacks " + A.name + " with " + wn + (dCost ? " (Deadly: " + payWords(dPay) + ")" : "") + (kept ? ". " + kept : ".") + dNote, cur().id);
   save();
   pools();
   roll = null;

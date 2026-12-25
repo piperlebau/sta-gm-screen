@@ -28,10 +28,19 @@ function playerNewPc(a) {
 }
 function playerEditPc(a, c) {
   if (!c) return;
-  const s = cleanSheet(a.sheet);
+  const s = cleanSheet(a.sheet),
+    oldVals = list(c.values);
   delete s.open; // what is still open is kept here, and changes only through playerDefine
   Object.assign(c, s);
   c.stress = Math.min(c.stress, c.stressMax || c.stress);
+  // Trauma (play.js): the phone sends the base maximum Stress; a reworded Trauma keeps its mark (rules.js keepMarks)
+  if (c.kind === "pc") {
+    if (s.stressMax != null) c.tsm = 0;
+    c.trauma = keepMarks(oldVals, c.values, c.trauma);
+    c.tcross = keepMarks(oldVals, c.values, c.tcross).filter(v => c.trauma.includes(v));
+    c.scars = list(c.scars).filter(x => list(c.traits).includes(x.name));
+    traumaSync(c, traumaOn());
+  }
   addLog(c.name + " updated their character sheet.", c.sceneId);
   save();
   renderRoster();

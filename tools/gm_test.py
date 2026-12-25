@@ -3242,11 +3242,121 @@ async def tele1225(b):
     check("Threat Awareness: shown as a scene starts with Threat over twice the players", "Threat Awareness (Nog)" in r[1] and "Threat Awareness" not in r[3], r)
     check("no page errors (tele1225)", not errs, errs[:2])
 
+
+async def threat1225(b):
+    """2026-12-25, rulings R123 and R124 (A&A pp. 43 and 63): a Borg drone pays its Threat from its own Personal Threat,
+    then the Adjunct Drone's (Interlink Node), then the pool; Nalok's spend of 3 or more rolls a d20 for 1 Threat back
+    (with Real dice, Incoming asks)."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {})
+    await pg.evaluate("""() => { const n = (o) => Object.assign({sceneId: cur().id, stress: 0, det: 0, protection: 0, injuries: [], defeated: false, acted: false, hidden: false,
+        attributes: {control: 11, daring: 9, fitness: 10, insight: 6, presence: 6, reason: 12}, departments: {command: 3, conn: 1, engineering: 2, medicine: 0, science: 2, security: 1},
+        focuses: [], values: [], traits: [], attacks: [{name: 'Unarmed Strike', type: 'Melee', injury: 'Stun', severity: 2, size: '1H', qualities: ''}], special: []}, o);
+      state.chars.push(n({id: 'adj', name: 'Adjunct of Unimatrix Zero One', kind: 'notable', traits: ['Borg', 'Vulcan', 'Adjunct Drone'], pthreat: 3, pthreatMax: 3, special: [{name: 'Interlink Node', text: 'Its Personal Threat pays for any Borg drone here.'}]}));
+      state.chars.push(n({id: 'dr', name: 'Tactical Drone', kind: 'minor', traits: ['Borg'], pthreat: 0, pthreatMax: 0}));
+      state.chars.push(n({id: 'hu', name: 'Hugh', kind: 'minor', traits: ['Liberated Borg'], pthreat: 0, pthreatMax: 0}));
+      state.threat = 0; save(); renderRoster(); renderScene(); }""")
+    r = await pg.evaluate("[ptPays(charById('dr')), ptPays(charById('hu')), ptPays(charById('pc1'))]")
+    check("Interlink Node: a Borg drone with an Adjunct here pays through it; a Liberated Borg doesn't count", r == [True, False, False], r)
+    await pg.evaluate("openRoll(charById('dr'))"); await pg.click('#rPick [data-pk="daring"]'); await pg.click('#rPick [data-pk="security"]')
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rBuy", "2"); await pg.dispatch_event("#rBuy", "input"); await pg.wait_for_timeout(80)
+    await pg.fill("#rDice", "1 2 3 4"); await pg.click("#rGo"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[state.threat, charById('adj').pthreat, state.log.some(x => /Interlink Node/.test(x.text))]")
+    check("Interlink Node: the drone's 2 bought dice (3 Threat) come from the Adjunct's Personal Threat, with an empty pool", r == [0, 0, True], r)
+    await pg.evaluate("closeDlg(); roll = null")
+    r = await pg.evaluate("(() => { state.threat = 1; charById('adj').pthreat = 1; const p = payThreat(charById('dr'), 3, false); return [p.ok, charById('adj').pthreat, state.threat]; })()")
+    check("Interlink Node: Adjunct's 1 left, then the pool; 3 is more than both", r == [False, 1, 1], r)
+    r = await pg.evaluate("(() => { const p = payThreat(charById('dr'), 2, false); return [p.ok, p.link, p.pool, charById('adj').pthreat, state.threat, payWords(p)]; })()")
+    check("Interlink Node: then 1 from the Adjunct and 1 from the pool", r == [True, 1, 1, 0, 0, "1 by Interlink Node, 1 from the pool"], r)
+    # Nalok: 3 Threat at once; Real dice on, so Incoming asks for the d20
+    await pg.evaluate("""() => { state.chars.push({id: 'nal', name: 'Nalok, Ferengi Arms Merchant', kind: 'major', sceneId: cur().id, stress: 0, det: 0, protection: 0, injuries: [], defeated: false, acted: false, hidden: false,
+        attributes: {control: 9, daring: 9, fitness: 7, insight: 12, presence: 11, reason: 11}, departments: {command: 4, conn: 2, engineering: 3, medicine: 1, science: 3, security: 3}, focuses: [], values: ['34th Rule: War is good for business'], traits: ['Ferengi'], attacks: [],
+        special: [{name: 'Never Spend More for an Acquisition Than You Have To', text: 'A big spend may come back.'}], pthreat: 8, pthreatMax: 8});
+      state.guide = true; save(); renderRoster(); renderScene(); }""")
+    r = await pg.evaluate("(() => { const n = charById('nal'), p = npcSpend(n, 3, state.threat, false); const t = npcPay(n, p); return [n.pthreat, state.detOffers.filter(x => x.k === 'nalok').length, /Incoming/.test(t)]; })()")
+    check("Nalok: 3 from Personal Threat with Real dice: the d20 waits in Incoming", r == [5, 1, True], r)
+    await pg.evaluate("renderIncoming()")
+    t = await pg.inner_text("#inList")
+    check("Nalok: the Incoming card names the roll and where the Threat goes", "Never Spend More" in t and "Personal Threat" in t, t[:300])
+    await pg.click('#inList [data-dof="yes"]'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[charById('nal').pthreat, state.threat, state.detOffers.length]")
+    check("Nalok: at or under Control, 1 back to his Personal Threat", r == [6, 0, 0], r)
+    r = await pg.evaluate("(() => { const n = charById('nal'); state.guide = false; state.threat = 5; n.pthreat = 0; const p = npcSpend(n, 2, state.threat, false); npcPay(n, p); const q = npcSpend(n, 3, state.threat, false); const t = npcPay(n, q); return [state.detOffers.length, /Never Spend More/.test(t), state.threat === 0 || state.threat === 1, n.pthreat]; })()")
+    check("Nalok: 2 doesn't roll; 3 from the pool rolls here and any Threat back goes to the pool", r == [0, True, True, 0], r)
+    check("no page errors (threat1225)", not errs, errs[:2])
+
+
+async def trauma1225(b):
+    """2026-12-25, ruling R125: Trauma and scars, an optional rule (23rd Century Campaign Guide pp. 20 and 21), off by
+    default and switched on in Campaign settings: a value marked as Trauma, 2 less maximum Stress, Determination drawn
+    from it for rising Stress, its challenge (Stress to the maximum once resolved) and comply (2 Stress back, potency),
+    a value challenged while Fatigued, scars and their Determination, and the mission's end."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {"name": "Lt. Cmdr. Saavik-Thelin of Vulcan", "values": ["Never leave anyone behind", "Logic first"], "traits": ["Vulcan"]})
+    await pg.evaluate("focusOn('pc1')")
+    check("off by default: no Trauma button on the card", await pg.evaluate("!traumaOn() && !String(cardHtml(charById('pc1'))).includes('data-c=\"trauma\"')"))
+    await pg.evaluate("campaignDlg()"); await pg.wait_for_timeout(100)
+    check("Campaign settings: the switch starts off", not await pg.is_checked("#cpTrauma"))
+    await pg.check("#cpTrauma"); await pg.click("#dlgOk"); await pg.wait_for_timeout(150)
+    check("switched on: the card has Trauma and scars", await pg.evaluate("traumaOn() && String(cardHtml(charById('pc1'))).includes('data-c=\"trauma\"')"))
+    await pg.evaluate("traumaDlg(charById('pc1'))"); await pg.wait_for_timeout(100)
+    await pg.fill("#trNew", "Never again will I leave anyone behind"); await pg.click('[data-tr="mark"]'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("(() => { const c = charById('pc1'); return [c.values[0], isTrauma(c, c.values[0]), c.stressMax, c.tsm]; })()")
+    check("marked as Trauma, rewritten: maximum Stress 9 to 7", r == ["Never again will I leave anyone behind", True, 7, 2], r)
+    await pg.evaluate("closeDlg(); editChar(charById('pc1'))"); await pg.wait_for_timeout(100)
+    check("the edit dialog shows the base maximum and what Trauma takes off", await pg.input_value("#eStress") == "9" and "Trauma takes 2 off" in await pg.inner_text("#eStressWhy"))
+    await pg.click("#dlgOk"); await pg.wait_for_timeout(100)
+    check("saving the edit keeps 7", await pg.evaluate("[charById('pc1').stressMax, charById('pc1').tsm]") == [7, 2])
+    T = "Never again will I leave anyone behind"
+    async def use(act, **kw):
+        await pg.evaluate("valueDlg(charById('pc1'))"); await pg.wait_for_timeout(80)
+        await pg.select_option("#vWhich", T); await pg.select_option("#vDo", act); await pg.dispatch_event("#vDo", "input")
+        for k, v in kw.items(): await pg.fill("#" + k, str(v))
+        await pg.click('[data-val="go"]'); await pg.wait_for_timeout(100)
+    await pg.evaluate("valueDlg(charById('pc1'))"); await pg.wait_for_timeout(80)
+    check("the value dialog says what the Trauma costs", "Trauma: 1 Stress" in await pg.evaluate("$('#vWhich').innerHTML"))
+    await pg.evaluate("closeDlg()")
+    await use("spend")
+    r = await pg.evaluate("[charById('pc1').det, charById('pc1').stress, charById('pc1').tuse['" + T + "']]")
+    check("Determination from the Trauma: 1 Stress", r == [0, 1, 1], r)
+    await pg.evaluate("charById('pc1').det = 1; save()")
+    await use("spend")
+    check("the second time this adventure: 2 Stress", await pg.evaluate("charById('pc1').stress") == 3)
+    await pg.evaluate("charById('pc1').det = 1; charById('pc1').stress = 4; save()")
+    await use("comply", vComp="Freezes at the airlock", vTPot=1)
+    r = await pg.evaluate("[charById('pc1').stress, charById('pc1').det, cur().traits.some(t => t.name === 'Freezes at the airlock' && t.potency === 2)]")
+    check("comply with the Trauma: a Potency 2 complication, 3 Stress back, 1 Determination", r == [1, 2, True], r)
+    await use("challenge")
+    r = await pg.evaluate("[isChallenged(charById('pc1'), '" + T + "'), charById('pc1').det, state.detOffers.filter(x => x.k === 'tchal').length]")
+    check("challenge the Trauma: crossed out, no Determination, Incoming waits for the task", r == [True, 2, 1], r)
+    await pg.evaluate("renderIncoming()"); await pg.click('#inList [data-dof="yes"]'); await pg.wait_for_timeout(100)
+    check("resolved: Stress to the maximum, Fatigued", await pg.evaluate("[charById('pc1').stress, isFatigued(charById('pc1'))]") == [7, True])
+    check("Fatigued: the Trauma can't pay for Determination (and it's crossed out)", await pg.evaluate("detValues(charById('pc1'))") == ["Logic first"])
+    await pg.evaluate("valueDlg(charById('pc1'))"); await pg.select_option("#vWhich", "Logic first"); await pg.select_option("#vDo", "challenge"); await pg.dispatch_event("#vDo", "input")
+    check("challenging an ordinary value while Fatigued: the hint says it becomes a Trauma", "becomes a Trauma at the end of the session" in await pg.inner_text("#vHint"))
+    await pg.click('[data-val="go"]'); await pg.wait_for_timeout(100)
+    check("…and it waits for the session's end", await pg.evaluate("charById('pc1').tdue") == ["Logic first"])
+    await pg.evaluate("endSessionDlg()"); await pg.wait_for_timeout(100)
+    check("End the session asks for the rewrite", await pg.locator('[data-endx="trauma"]').count() == 1 and "rewrite it as a Trauma" in await pg.inner_text("#dlgBody"))
+    await pg.click('[data-endx="trauma"]'); await pg.wait_for_timeout(100)
+    await pg.fill("#trScar", "Burn scars on both hands"); await pg.click('[data-tr="scar"]'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[charById('pc1').traits.includes('Burn scars on both hands'), scarsOf(charById('pc1')).length]")
+    check("a scar is added as a trait", r == [True, 1], r)
+    await pg.click('[data-tr="scardet"]'); await pg.wait_for_timeout(100)
+    check("a scar made a task harder: 1 Determination, then not again this session", await pg.evaluate("charById('pc1').det") == 3 and await pg.locator('[data-tr="scardet"]').count() == 0)
+    check("the dialog fits: nothing wider than the panel with a long name", await pg.evaluate("document.querySelector('#dlgBody').scrollWidth <= document.querySelector('#dlgBody').clientWidth + 1"))
+    await pg.evaluate("closeDlg(); endMissionDlg()"); await pg.wait_for_timeout(100); await pg.click('[data-endx="mission"]'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[charById('pc1').tcross.length, Object.keys(charById('pc1').tuse).length, isTrauma(charById('pc1'), '" + T + "')]")
+    check("the mission's end restores the challenged Trauma and resets its cost", r == [0, 0, True], r)
+    await pg.evaluate("closeDlg(); campaignDlg()"); await pg.wait_for_timeout(100); await pg.uncheck("#cpTrauma"); await pg.click("#dlgOk"); await pg.wait_for_timeout(100)
+    check("switched off: the maximum Stress comes back", await pg.evaluate("[charById('pc1').stressMax, charById('pc1').tsm]") == [9, 0])
+    check("no page errors (trauma1225)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225), ("ptspend1225", ptspend1225), ("mods1225", mods1225), ("det1225", det1225), ("tele1225", tele1225), ("gear1225", gear1225)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225), ("ptspend1225", ptspend1225), ("mods1225", mods1225), ("det1225", det1225), ("tele1225", tele1225), ("gear1225", gear1225), ("threat1225", threat1225), ("trauma1225", trauma1225)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

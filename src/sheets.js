@@ -122,7 +122,7 @@ function resistInput() {
     const pay = npcSpend(c, sev, state.threat, !!c.ally);
     if (c.kind === "notable" && c.avoided) why = " " + c.name + " has already avoided a consequence this scene.";
     else if (!pay.ok) why = " Not enough Threat for " + c.name + " to resist.";
-    else o = html`<button type="button" class="btn pri" data-rs="threat">Resists: ${c.ally ? "Personal Threat " + pay.personal + ", add " + pay.add + " Threat" : "spend " + sev + " Threat (" + pay.personal + " Personal, " + pay.pool + " from the pool)"}</button>`;
+    else o = html`<button type="button" class="btn pri" data-rs="threat">Resists: ${c.ally ? "Personal Threat " + pay.personal + ", add " + pay.add + " Threat" : "spend " + sev + " Threat (" + payWords(pay) + ")"}</button>`;
   }
   $("#rsOut").textContent = "Severity " + sev + "." + why;
   $("#rsBtns").innerHTML = o + give;
@@ -143,11 +143,9 @@ onDlg("rs", b => {
   } else if (a === "threat") {
     const pay = npcSpend(c, sev, state.threat, !!c.ally);
     if (!pay.ok) return;
-    c.pthreat -= pay.personal;
-    state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
+    const pn = npcPay(c, pay); // Interlink Node, Nalok's rule, The Will of the Prophets (roster.js)
     c.avoided = true;
-    threatSpent(pay.personal + pay.pool); // The Will of the Prophets (play.js)
-    addLog(c.name + " resists the request: " + sev + " Threat (Core pp. 278 and 280).", c.sceneId);
+    addLog(c.name + " resists the request: " + sev + " Threat (Core pp. 278 and 280)." + pn, c.sceneId);
   }
   closeDlg();
   save();

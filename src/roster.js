@@ -16,20 +16,64 @@ const usesThreat = c => c.kind === "notable" || c.kind === "major";
 // holds Personal Threat (Core p. 346): Notable and Major NPCs, and a Minor NPC or creature a special rule gives some (Tough,
 // A&A p. 20; rules.js npcRuleThreat). Only Notable and Major NPCs use it to Avoid Injury (usesThreat)
 const holdsPT = c => !!c && (usesThreat(c) || (!isCrew(c) && !isShip(c) && (c.pthreatMax || 0) > 0));
-const ptPays = c => !!c && !isShip(c) && !isCrew(c) && holdsPT(c);
+// a Borg drone with an Adjunct Drone in the scene pays through Interlink Node too (rules.js linkOf; ruling R123)
+const ptPays = c => !!c && !isShip(c) && !isCrew(c) && (holdsPT(c) || !!linkOf(c, state.chars));
 // c pays n Threat now (Core pp. 346 and 347; rules.js threatPay): Personal Threat first for an NPC that holds it, then the
-// pool for an adversary, or added to the pool for the crew and allies. Applied only when ok. Returns the split.
+// pool for an adversary, or added to the pool for the crew and allies. Applied only when ok. Returns the split, with
+// note: what Interlink Node and Nalok's rule did (npcPaid), for the caller's log line.
 function payThreat(c, n, crew) {
   const pay = threatPay(c, n, state.threat, crew, ptPays(c));
   if (pay.ok) {
     if (pay.personal) c.pthreat = Math.max(0, (c.pthreat || 0) - pay.personal);
     state.threat = Math.max(0, state.threat - pay.pool + pay.add);
+    pay.note = npcPaid(c, pay);
   }
   return pay;
 }
+// an NPC's split (rules.js npcSpend) applied: its Personal Threat, the pool, what an ally adds, then npcPaid. o.prophets
+// false: not counted for The Will of the Prophets (play.js threatSpent). Returns npcPaid's sentence.
+function npcPay(c, pay, o) {
+  if (!c || !pay || !pay.ok) return "";
+  if (pay.personal) c.pthreat = Math.max(0, (c.pthreat || 0) - pay.personal);
+  state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
+  const t = npcPaid(c, pay, o);
+  if (!o || o.prophets !== false) threatSpent(paySpent(pay));
+  return t;
+}
+// after an NPC's split is applied: the Adjunct Drone's share (Interlink Node, A&A p. 43, R123), then Nalok's refund (A&A
+// p. 63, R124) unless o.nalok is false (the roller checks a roll's whole spend once). A sentence with a leading space, or "".
+function npcPaid(c, pay, o) {
+  let t = "";
+  const a = pay && pay.link > 0 ? charById(pay.linkId) : null;
+  if (a) {
+    a.pthreat = Math.max(0, (a.pthreat || 0) - pay.link);
+    t += " " + pay.link + " of it from " + a.name + "'s Personal Threat (Interlink Node, A&A p. 43).";
+  }
+  if (!o || o.nalok !== false) t += nalokCheck(c, paySpent(pay), (pay && pay.personal) || 0);
+  return t;
+}
+// Nalok's rule (R124): n Threat spent at once, personal of it his own. The app rolls the d20; with real dice, Incoming asks.
+function nalokCheck(c, n, personal) {
+  if (!nalokDue(c, n)) return "";
+  if (realDice()) {
+    state.detOffers = list(state.detOffers)
+      .concat({id: uid(), k: "nalok", charId: c.id, pt: personal > 0, n})
+      .slice(-8);
+    return " " + c.name + " spent " + n + " at once: roll a d20 for Never Spend More (Incoming, A&A p. 63).";
+  }
+  return " " + nalokApply(c, nalokRoll(c, d20(), personal));
+}
+// the d20's result: 1 Threat back where it came from. Returns the sentence.
+function nalokApply(c, r) {
+  const head = "Never Spend More (A&A p. 63): " + (r.v ? r.v + (r.ok ? " is at or under" : " is over") : r.ok ? "at or under" : "over") + " Control " + r.control;
+  if (!r.ok) return head + ", so nothing comes back.";
+  if (r.to === "personal") c.pthreat = (c.pthreat || 0) + 1;
+  else state.threat += 1;
+  return head + ", so 1 Threat comes back to " + (r.to === "personal" ? c.name + "'s Personal Threat (" + c.pthreat + ")." : "the pool (" + state.threat + ").");
+}
 // the split in words: "1 Personal Threat, 1 from the pool"
 const payWords = pay =>
-  [pay.personal ? pay.personal + " Personal Threat" : "", pay.pool ? pay.pool + " from the pool" : "", pay.add ? pay.add + " added to the pool" : ""].filter(Boolean).join(", ");
+  [pay.personal ? pay.personal + " Personal Threat" : "", pay.link ? pay.link + " by Interlink Node" : "", pay.pool ? pay.pool + " from the pool" : "", pay.add ? pay.add + " added to the pool" : ""].filter(Boolean).join(", ");
 // NPCs and NPC ships can be hidden from the players (c.hidden): new ones start hidden, older saves without the flag stay
 // visible. The table server leaves hidden ones out of everything it sends to phones (local/server.js, veiled).
 const hideable = c => !isCrew(c) && !(isShip(c) && c.side !== "gm");
@@ -166,7 +210,7 @@ function cardHtml(c) {
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="request">Request</button>`
     }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : k === "hinder" ? " (1 Stress)" : ""}</button>`)}
     <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${npcBtns(c)}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
-    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button><button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${
+    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>${traumaOn() ? html`<button class="btn" data-c="trauma">Trauma and scars</button>` : ""}` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button><button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${
       defyRecoverOk(c, speciesName(c), hitMission()) && !c.defeated ? html`<button class="btn" data-c="defy">Intense Defiance: recover 1 Stress</button>` : ""
     }${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn${sheetOpen.has(c.id) ? " on" : ""}" data-c="open" aria-expanded="${String(sheetOpen.has(c.id))}">${sheetOpen.has(c.id) ? "Hide sheet" : "Sheet"}</button>${veilBtn(c, c.hidden)}</div>${sheetOpen.has(c.id) ? raw(inlineSheet(c)) : ""}</div>`;
@@ -371,6 +415,7 @@ $("#roster").addEventListener("click", ev => {
     } else if (a === "hit") return hitDlg(c);
     if (a === "call") return callRoll(c);
     if (a === "value") return valueDlg(c);
+    if (a === "trauma") return traumaDlg(c); // play.js; an optional rule (23rd Century Campaign Guide pp. 20 and 21)
     if (a === "back") return backDlg(c);
     if (a === "attack") return attackDlg(c);
     if (a === "request") return socialDlg(c);
@@ -616,9 +661,9 @@ function hitDlg(c) {
           pff = R.pff && !c.pffOut && !(c.kind === "notable" && c.avoided) ? hAct("pff", "Evade: burn out the force field", "No Threat. Its Protection from the field is gone.", !(c.ally || pay.ok)) : "";
         if (c.kind === "notable" && c.avoided) note = " Already avoided once this scene.";
         else if (c.ally)
-          o = hAct("avoid", "Evade", (pay.personal ? pay.personal + " Personal Threat" + (pay.add ? ", " : "") : "") + (pay.add ? "add " + pay.add + " Threat (an ally)" : "") + ". No Injury.", true);
+          o = hAct("avoid", "Evade", (pay.personal ? pay.personal + " Personal Threat" + (pay.link ? ", " + pay.link + " by Interlink Node" : "") + (pay.add ? ", " : "") : "") + (pay.add ? "add " + pay.add + " Threat (an ally)" : "") + ". No Injury.", true);
         else if (pay.ok)
-          o = hAct("avoid", "Evade: spend " + sev + " Threat", pay.personal + " Personal, " + pay.pool + " from the pool. No Injury.", true);
+          o = hAct("avoid", "Evade: spend " + sev + " Threat", pay.personal + " Personal, " + (pay.link ? pay.link + " by Interlink Node, " : "") + pay.pool + " from the pool. No Injury.", true);
         else note = pff ? " Not enough Threat: only the force field can stop it." : " Not enough Threat to avoid it.";
         o += pff + take + ff;
       } else o = take + ff;
@@ -723,11 +768,10 @@ function applyHit(c, h, a) {
       }
     } else {
       // Personal Threat first, then the pool; an ally adds the rest to the pool instead (Core p. 347)
-      const pay = npcSpend(c, sev, state.threat, !!c.ally);
-      c.pthreat -= pay.personal;
-      state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
+      const pay = npcSpend(c, sev, state.threat, !!c.ally),
+        pn = npcPay(c, pay); // Interlink Node, Nalok's rule; The Will of the Prophets (play.js)
       c.avoided = true;
-      threatSpent(pay.personal + pay.pool); // The Will of the Prophets (play.js)
+      if (pn) addLog(c.name + " avoids the Injury:" + pn, c.sceneId);
     }
   } else if (a === "take" || a === "ff") {
     const t = a === "ff" ? "Stun" : type;
@@ -986,7 +1030,8 @@ function editChar(c, kind) {
   const txt = (id, capT, val, ph) => eText(id, capT, val, ph);
   const crew = k === "pc" || k === "support";
   const lim = [
-    crew ? cell("eStress", "Max Stress", c ? c.stressMax : k === "pc" ? stressMaxOf({attributes: A, departments: Dp}, stressTexts(c)) : 0, 0, 20, true) : "",
+    // the base maximum: what Trauma takes off is added back here (c.tsm; rules.js traumaSync)
+    crew ? cell("eStress", "Max Stress", c ? c.stressMax + (c.tsm || 0) : k === "pc" ? stressMaxOf({attributes: A, departments: Dp}, stressTexts(c)) : 0, 0, 20, true) : "",
     // every NPC: a Minor NPC or creature has none unless a special rule gives some (Tough, A&A p. 20)
     !crew ? cell("ePT", "Personal Threat", c ? c.pthreatMax || 0 : ptBase(k), 0, 12, true) : "",
     cell("eProt", "Protection", c ? c.protection : 0, 0, 5, true)
@@ -1032,6 +1077,7 @@ function editChar(c, kind) {
       t.attributes = Object.fromEntries(ATTR.map(x => [x, num("eA_" + x, 8)]));
       t.departments = Object.fromEntries(DEPT.map(x => [x, num("eD_" + x, 0)]));
       t.stressMax = crew ? Math.max(0, num("eStress", 0)) : 0;
+      t.tsm = 0; // the box holds the base maximum; traumaSync below takes the Traumas off again
       t.stress = clamp(t.stress, 0, t.stressMax);
       if (!isFatigued(t)) t.shut = "";
       const pm = !crew ? Math.max(0, num("ePT", 0)) : 0;
@@ -1047,8 +1093,14 @@ function editChar(c, kind) {
           .filter(Boolean);
       t.traits = sp("eTr", /,/);
       t.focuses = sp("eFoc", /,/);
+      const oldVals = list(t.values);
       t.values = sp("eVal", /;/);
       t.challenged = list(t.challenged).filter(v => t.values.includes(v)); // a rewritten value is no longer crossed out
+      // a Trauma reworded is still a Trauma (rules.js keepMarks), and its maximum Stress follows (traumaSync)
+      t.trauma = keepMarks(oldVals, t.values, t.trauma);
+      t.tcross = keepMarks(oldVals, t.values, t.tcross).filter(v => t.trauma.includes(v));
+      traumaSync(t, traumaOn());
+      if (t.scars) t.scars = list(t.scars).filter(x => t.traits.includes(x.name)); // a scar is one of the traits (play.js)
       t.notes = $("#eNotes").value.trim();
       if (!c) {
         state.chars.push(t);
@@ -1096,7 +1148,7 @@ function formStress(c, ev) {
   const tx = stressTexts(who),
     want = stressMaxOf(who, tx),
     from = stressAttr(tx);
-  if (!ev) el.dataset.auto = !c || c.stressMax === want ? "1" : "";
+  if (!ev) el.dataset.auto = !c || c.stressMax + (c.tsm || 0) === want ? "1" : "";
   else if (ev.target === el) el.dataset.auto = el.value === "" || +el.value === want ? "1" : "";
   if (el.dataset.auto) el.value = want;
   $("#eStressWhy").textContent = el.dataset.auto
@@ -1106,6 +1158,9 @@ function formStress(c, ev) {
       (speciesName(who) ? " (" + speciesName(who) + ")" : "") +
       "."
     : "Typed by hand. The rule gives " + want + " (" + cap(from) + "); clear the box to follow it again.";
+  // Trauma (23rd Century Campaign Guide p. 21): 2 less for each, taken off what is saved here
+  const tl = c && traumaOn() ? traumaStress(c, true) : 0;
+  if (tl) $("#eStressWhy").textContent += " Trauma takes " + tl + " off: " + Math.max(0, +el.value - tl) + " in play.";
 }
 $("#addChar").onclick = () => {
   openDlg(
@@ -1440,12 +1495,17 @@ function endSessionDlg() {
   const pcs = state.chars.filter(c => c.kind === "pc");
   pcs.forEach(c => notifyChar(c, "The session is over. Your character stays in the GM's campaign for next time."));
   addLog("Session ended.", cur().id);
+  state.sessionNo = (state.sessionNo || 1) + 1; // a scar's Determination is once a session (play.js traumaDlg)
+  // values challenged while Fatigued or Injured are rewritten as Trauma now (23rd Century Campaign Guide p. 21)
+  const due = traumaOn() ? pcs.filter(c => list(c.tdue).some(v => list(c.values).includes(v) && !isTrauma(c, v))) : [];
   save();
   openDlg(
     "Session over",
     html`<ul class="endList"><li>Each player's phone has been told; their characters stay in this campaign.</li>
       <li>The campaign is saved ${local ? "on the table server and on this device" : "on this device"}. A backup file keeps it safe if this browser's data is cleared.</li>
-      <li>Momentum, Threat, Determination and injuries stay as they are until the mission ends.</li></ul>
+      <li>Momentum, Threat, Determination and injuries stay as they are until the mission ends.</li>${due.map(
+        c => html`<li>${c.name} challenged ${list(c.tdue).map(v => "\u201c" + v + "\u201d").join(", ")} while Fatigued or Injured: rewrite it as a Trauma now. <button type="button" class="btn" data-endx="trauma" data-id="${c.id}">Rewrite as Trauma</button></li>`
+      )}</ul>
       <div class="trkBtns"><button type="button" class="btn pri" data-endx="backup">Back up the campaign</button></div>`
   );
 }
@@ -1471,6 +1531,7 @@ function endMissionDlg() {
 }
 onDlg("endx", b => {
   if (b.dataset.endx === "backup") return backupDlg();
+  if (b.dataset.endx === "trauma") return charById(b.dataset.id) && traumaDlg(charById(b.dataset.id)); // play.js
   const pcs = state.chars.filter(c => c.kind === "pc"),
     did = [],
     on = id => $("#" + id) && $("#" + id).checked,
@@ -1488,6 +1549,12 @@ onDlg("endx", b => {
   state.reversalUsed = false; // a new adventure may have its own Reversal (Core p. 328)
   state.missionNo = (state.missionNo || 1) + 1; // once-a-mission benefits (Intense Defiance, the Karagite Order) come back
   state.chars.forEach(c => (c.detUsed = {})); // once-a-mission and once-an-adventure Determination rules (rules.js detUsed)
+  // a challenged Trauma comes back, as it was; its rising Stress cost starts again (23rd Century Campaign Guide p. 21)
+  if (pcs.some(c => list(c.tcross).length)) did.push("challenged Traumas restored");
+  pcs.forEach(c => {
+    c.tcross = [];
+    c.tuse = {};
+  });
   state.detOffers = [];
   // a challenged value stays crossed out until it is rewritten (Core p. 167): the personal log, Edit my character or the
   // GM's edit clears it, by changing the value

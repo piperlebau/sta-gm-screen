@@ -46,10 +46,10 @@ function normalize(s) {
   s.missionTitle = typeof s.missionTitle === "string" ? s.missionTitle : "";
   // which mission this is, counted up by End the mission (roster.js): once-a-mission uses compare with it
   s.missionNo = Math.max(1, parseInt(s.missionNo, 10) || 1);
-
-
   // science labs set up this mission (gearpanel.js labOk, Core p. 189): cleared when the mission ends
   s.labs = Array.isArray(s.labs) ? s.labs.filter(x => x && typeof x === "object").map(x => ({sceneId: String(x.sceneId || ""), name: String(x.name || "").slice(0, 40)})) : [];
+  // which session this is, counted up by End the session (roster.js): a scar's Determination is once a session (rules.js)
+  s.sessionNo = Math.max(1, parseInt(s.sessionNo, 10) || 1);
   // personal logs stopped part-way, waiting in Incoming (develop.js)
   if (!s.devPending || typeof s.devPending !== "object" || !Array.isArray(s.devPending.ids) || !s.devPending.ids.length) s.devPending = null;
   if (s.crewSupport && typeof s.crewSupport !== "object") s.crewSupport = null;
@@ -70,6 +70,17 @@ function normalize(s) {
       c.arcs = Math.max(0, +c.arcs || 0);
       if (!c.msUp || typeof c.msUp !== "object") c.msUp = {attr: {}, dept: {}};
       if (c.cb && typeof c.cb !== "object") c.cb = null;
+      // Trauma and scars, an optional rule (rules.js traumaSync; 23rd Century Campaign Guide pp. 20 and 21)
+      c.trauma = list(c.trauma).map(String).filter(v => list(c.values).includes(v));
+      c.tcross = list(c.tcross).map(String).filter(v => c.trauma.includes(v));
+      c.tdue = list(c.tdue).map(String).filter(v => list(c.values).includes(v) && !c.trauma.includes(v));
+      c.tuse = c.tuse && typeof c.tuse === "object" && !Array.isArray(c.tuse) ? Object.fromEntries(Object.entries(c.tuse).filter(([k, n]) => c.trauma.includes(k) && +n > 0).map(([k, n]) => [k, Math.min(20, parseInt(n, 10) || 0)])) : {};
+      c.tsm = Math.max(0, parseInt(c.tsm, 10) || 0);
+      c.scars = list(c.scars)
+        .filter(x => x && typeof x === "object" && typeof x.name === "string" && list(c.traits).includes(x.name))
+        .map(x => ({name: x.name.slice(0, 60), kind: SCAR_KINDS.includes(x.kind) ? x.kind : "physical"}));
+      c.scarSess = Math.max(0, parseInt(c.scarSess, 10) || 0);
+      traumaSync(c, !!(s.campaign && s.campaign.trauma));
     }
     // once-a-mission and once-an-adventure Determination rules (rules.js detUsed): cleared when the mission ends
     c.detUsed = c.detUsed && typeof c.detUsed === "object" && !Array.isArray(c.detUsed) ? c.detUsed : {};

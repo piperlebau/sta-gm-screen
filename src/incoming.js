@@ -177,7 +177,9 @@ function compTraitDlg(x) {
   openDlg(
     "Add the complication as a trait",
     html`<p class="sub">${x.text}</p><label for="ctName">The problem, as a trait in ${sceneLabel(sc, state.scenes.indexOf(sc))}</label>
-      <input id="ctName" type="text" maxlength="60" placeholder="Jammed tricorder"><div class="trkBtns"><button type="button" class="btn pri" data-ct="add">Add trait</button></div>`
+      <input id="ctName" type="text" maxlength="60" placeholder="Jammed tricorder">${
+        x.trauma ? field("ctPot", "Potency added to it: 1 more Stress back each", 0, 0, 3) : ""
+      }<div class="trkBtns"><button type="button" class="btn pri" data-ct="add">Add trait</button></div>`
   );
   $("#dlgBody").dataset.ct = x.id;
   setTimeout(() => $("#ctName").focus(), 0);
@@ -188,9 +190,13 @@ onDlg("ct", () => {
   if (!v || !x) return $("#ctName").focus();
   const c = state.chars.find(y => y.id === x.charId),
     sc = (c && state.scenes.find(s => s.id === c.sceneId)) || cur();
-  sc.traits.push({id: uid(), name: v.slice(0, 60), potency: 1});
+  // complying with a Trauma (23rd Century Campaign Guide p. 21): each potency added gives 1 more Stress back
+  const pot = x.trauma && $("#ctPot") ? clamp(num("ctPot", 0), 0, 3) : 0,
+    back = pot && c ? recoverStress(c, pot) : 0;
+  sc.traits.push({id: uid(), name: v.slice(0, 60), potency: 1 + pot});
   state.inbox = state.inbox.filter(y => y !== x);
-  addLog("Complication for " + (c ? c.name : "a player") + ": " + v.slice(0, 60) + " (trait).", sc.id);
+  addLog("Complication for " + (c ? c.name : "a player") + ": " + v.slice(0, 60) + " (trait" + (pot ? ", Potency " + (1 + pot) + "; " + back + " more Stress back, now " + c.stress + " of " + c.stressMax : "") + ").", sc.id);
+  if (back) renderRoster();
   save();
   closeDlg();
   renderScene();

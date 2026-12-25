@@ -3,6 +3,36 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Group F: Interlink Node, Nalok's refund, Trauma and scars (rulings R123 to R125, Claude Opus 5.5)
+- R123 Interlink Node (A&A p. 43): a Borg drone NPC's Threat comes from its own Personal Threat, then the Adjunct
+  Drone's (another NPC in the scene, same side, standing, with the Interlink Node special rule; the one with the most),
+  then the pool (rules.js npcSpend, linkOf). A drone: a Borg trait, or Borg in its name or species; never the crew, and an
+  implant of that name doesn't count. With "Pool first": the pool, its own, then the Adjunct's. A Minor drone with no
+  Personal Threat pays through it too (roster.js ptPays).
+- R124 Nalok (A&A p. 63): a spend of 3 or more at once rolls a d20 against Control; at or under, 1 Threat back to his
+  Personal Threat if any of the spend came from it, else to the pool. Real dice: an Incoming card asks (roster.js
+  nalokCheck, play.js detOfferAct). In the roller the roll's whole Threat counts as one spend.
+- Every place an NPC's Threat split is applied now goes through roster.js npcPay / npcPaid (attack, hit, Commodore, NPC
+  values, social, sheets, roller, phone calls), so both rules work everywhere. Will of the Prophets counts the Adjunct's share.
+- R125 Trauma and scars (23rd Century Campaign Guide pp. 20 and 21), an optional rule: a switch in Campaign settings
+  ("Optional rules in play"), off by default. With it on:
+  - a player character's card has Trauma and scars: mark a value as Trauma (rewritten), overcome one with an arc (it
+    becomes an ordinary value and leaves a scar), add or remove scars, and a scar's once-a-session Determination;
+  - each Trauma takes 2 off maximum Stress (c.tsm keeps how much, so the edit dialog and a phone's edit show the base);
+  - Determination drawn from a Trauma costs 1 Stress, +1 each use this adventure; not while Fatigued (Core p. 278); in the
+    value dialog, the roller (Perfect Opportunity, re-roll) and from a phone;
+  - challenge: crossed out until the mission ends; once the task is resolved an Incoming card fills Stress (Fatigued).
+    Comply: a complication, 2 Stress back, 1 more per potency added to its trait, then 1 Determination;
+  - a value challenged while Fatigued or Injured is listed at End the session to rewrite as Trauma; End the mission
+    restores challenged Traumas and resets their cost; every value a Trauma shows the retirement warning;
+  - Reprimands spent on status give a reputational scar; the phone shows Traumas, their cost and scars, and its value
+    sheet has the Trauma's challenge and comply.
+- Choices made where the book is silent, for her to confirm: challenging a Trauma gives no Determination (the Trauma
+  text names none, unlike comply); comply's 2 Stress comes back even while Fatigued (the Trauma rule over p. 278's
+  limit on recovering); Familiar with Suffering cuts a Trauma's Stress to 1 like any Stress suffered.
+- Tests: rules_test (Interlink, Nalok, Trauma, scars; the "no special rules" npcRules check gains interlink and nalok
+  false, as the object grew), gm_test threat1225 and trauma1225, phone_test trauma1225 (port 8873).
+
 ## 2026-12-25 Her rulings R118 to R121, and the merge of groups A, B, C1 and D
 - R118 Tactical Countermeasures: Modulate Shields gives the officer's Security instead of +2 (rules.js modShieldRes; the
   Fire and Damage dialogs use it; Adaptive Shield Modulator still adds 1).
