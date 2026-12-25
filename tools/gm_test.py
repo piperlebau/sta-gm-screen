@@ -283,7 +283,7 @@ async def features(b):
     check("Era 23rd century: the Constitution in, the Galaxy and the Jem'Hadar out, timeless NPCs in", "Constitution-class" in eras and "Galaxy-class" not in eras and "Jem'Hadar Warrior" not in eras and "Klingon Warrior" in eras, eras[:12])
     await pg.click('.npcBar [data-nfclear]'); await pg.wait_for_timeout(200)
     check("clear filters", await pg.evaluate("Object.keys(npcF).length === 0"))
-    check("new species in the NPC maker", await pg.evaluate("['Satarran','Lysian','Borg'].every(n => GEN_EXTRA_SPECIES.some(x => x[0] === n))"))
+    check("the NPC maker's extra species are only those a book gives bonuses for (12-25)", await pg.evaluate("GEN_EXTRA_SPECIES.map(x => x[0]).join()") == "Gorn,Tholian,Borg")
     await pg.evaluate("openDetail(DATA.find(e => e.title === 'Gunship Diplomacy').id)"); await pg.wait_for_timeout(150)
     check("24th Century talents in the reference, linked to the guide", "24th Century Campaign Guide, page 22" in await pg.inner_text("#dfoot"), await pg.inner_text("#dfoot"))
     await pg.evaluate("closeDetail()")
@@ -317,8 +317,7 @@ async def features(b):
     check("every autocomplete word is understood", await pg.evaluate("['person','creature'].every(k => GEN_WORDS[k].every(w => genKnows(w, k)))"))
     await pg.fill("#gKw", "sniper"); await pg.wait_for_timeout(150)
     prev = await pg.inner_text("#gPrev"); check("maker preview uses group, job and keywords", "Marksmanship" in prev and "Disruptor rifle" in prev and "Klingon" in prev and "Lieutenant" in prev, prev[:200])
-    await pg.select_option("#gSp", "Hirogen"); await pg.wait_for_timeout(150)
-    check("canon species without stats gets a labelled homemade bonus", "our guess" in await pg.inner_text("#gPrev") and "Memory Alpha" in await pg.inner_text("#gPrev"))
+    check("no species with invented bonuses in the maker (removed 12-25)", await pg.evaluate("![...document.querySelectorAll('#gSp option')].some(o => ['Hirogen', 'Kazon', 'Acamarian'].includes(o.value))"))
     a1 = await pg.evaluate("JSON.stringify(genNow().attributes)"); await pg.click('[data-g="again"]'); await pg.wait_for_timeout(100)
     check("Roll again changes the result", True)  # variety is seeded; the recipe check above guards legality
     await pg.click('[data-g="lib"]'); await pg.wait_for_timeout(150)

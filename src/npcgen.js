@@ -1,65 +1,9 @@
 // ---- NPC maker: builds a rules-legal NPC (Core pp. 348-352) from simple choices and keywords. Pure core (genNpc) + GM dialog.
-// Species without published game stats get a homemade bonus, clearly labelled. Creature rules are paraphrased from Core pp. 350-352.
+// Species come from Core, the Species Sourcebook and, for Gorn, Tholian and Borg, Allies and Adversaries. Creature rules are paraphrased from Core pp. 350-352.
 const GEN_EXTRA_SPECIES = [
-  // canon species with no 2e stats in Core or the Species Sourcebook: [name, +1s (our guess, or "any" for any three), description in
-  // our own words, where seen (Memory Alpha), era, and the book that now prints their +1s (Allies and Adversaries: Gorn p. 64,
-  // Tholian p. 96, Borg p. 40, where the GM picks any three)]
-  [
-    "Acamarian",
-    ["control", "daring", "presence"],
-    "Clan-based people of Acamar III; feuds between clans can run for generations.",
-    "The Next Generation, Lower Decks",
-    "tng"
-  ],
-  [
-    "Angosian",
-    ["reason", "insight", "control"],
-    'Peaceful, intellectual people of Angosia III. Their Tarsian War veterans were altered into super-soldiers: add keywords like "veteran" and "stealth" for one.',
-    "The Next Generation",
-    "tng"
-  ],
-  [
-    "Antedian",
-    ["control", "daring", "fitness"],
-    "Fish-like people from Antede III who fall into a trance to endure space travel.",
-    "The Next Generation, Lower Decks",
-    "tng"
-  ],
-  [
-    "Antican",
-    ["daring", "fitness", "insight"],
-    "Large, furry carnivores from Antica, bitter enemies of the Selay.",
-    "The Next Generation, Deep Space Nine",
-    "tng"
-  ],
-  [
-    "Ba'ku",
-    ["control", "insight", "presence"],
-    "Ageless pacifist farmers who shun advanced technology; their planet's rings keep them young.",
-    "Insurrection",
-    "tng"
-  ],
-  [
-    "Bandi",
-    ["presence", "insight", "control"],
-    "Deneb IV builders who secretly used a captured space creature to make Farpoint Station.",
-    "The Next Generation",
-    "tng"
-  ],
-  [
-    "Dopterian",
-    ["control", "insight", "presence"],
-    "Unscrupulous cousins of the Ferengi; like them, they can't be read by telepaths.",
-    "The Next Generation, Deep Space Nine",
-    "tng"
-  ],
-  [
-    "Dosi",
-    ["presence", "daring", "insight"],
-    "Gamma Quadrant traders who negotiate so aggressively that deals can turn deadly.",
-    "Deep Space Nine",
-    "tng"
-  ],
+  // species outside Core and the Species Sourcebook whose +1s a book prints: [name, +1s ("any": the GM picks any three),
+  // description in our own words, where seen (Memory Alpha), era, the book (Allies and Adversaries: Gorn p. 64, Tholian p. 96,
+  // Borg p. 40)]. The 25 species with invented +1s were removed at the owner's request (12-25).
   [
     "Gorn",
     ["daring", "fitness", "reason"],
@@ -68,92 +12,7 @@ const GEN_EXTRA_SPECIES = [
     "after",
     "Allies and Adversaries"
   ],
-  [
-    "Hekaran",
-    ["reason", "insight", "control"],
-    "Scientists of Hekaras II, a Federation world, who proved that warp travel was damaging their region of space.",
-    "The Next Generation",
-    "tng"
-  ],
-  [
-    "Hirogen",
-    ["daring", "fitness", "insight"],
-    "Huge Delta Quadrant hunters with sharp senses; their whole culture centres on the hunt.",
-    "Voyager",
-    "tng"
-  ],
-  [
-    "Karemma",
-    ["insight", "presence", "reason"],
-    "Gamma Quadrant traders, an economic power within the Dominion.",
-    "Deep Space Nine, Lower Decks",
-    "tng"
-  ],
-  [
-    "Kazon",
-    ["daring", "fitness", "presence"],
-    "Delta Quadrant warriors split into rival sects; young males must prove themselves to earn a name.",
-    "Voyager",
-    "tng"
-  ],
-  ["Krenim", ["reason", "control", "insight"], "A Delta Quadrant empire with advanced temporal science.", "Voyager", "tng"],
-  [
-    "Lissepian",
-    ["presence", "insight", "control"],
-    "Traders known for always paying their bills, often go-betweens for the Cardassians.",
-    "Deep Space Nine",
-    "tng"
-  ],
-  [
-    "Malcorian",
-    ["insight", "reason", "control"],
-    "A people on the edge of warp flight; many believe their world is the centre of the universe.",
-    "The Next Generation",
-    "tng"
-  ],
-  [
-    "Malon",
-    ["daring", "fitness", "reason"],
-    "Delta Quadrant industrialists whose freighters dump toxic waste in other people's space.",
-    "Voyager",
-    "tng"
-  ],
-  [
-    "Mintakan",
-    ["reason", "insight", "control"],
-    "Bronze Age proto-Vulcans of Mintaka III; rational and peaceful.",
-    "The Next Generation",
-    "tng"
-  ],
-  [
-    "Paradan",
-    ["reason", "control", "insight"],
-    "Gamma Quadrant makers of perfect replicants; their scent changes with their mood.",
-    "Deep Space Nine, Voyager",
-    "tng"
-  ],
-  [
-    "Selay",
-    ["fitness", "daring", "control"],
-    "Cobra-like reptilian carnivores, long-time enemies of the Anticans.",
-    "The Next Generation",
-    "tng"
-  ],
-  [
-    "Sheliak",
-    ["control", "reason", "presence"],
-    "Non-humanoid beings who deal with other species only through exact treaty terms.",
-    "The Next Generation",
-    "tng"
-  ],
-  ["Skrreea", ["fitness", "insight", "presence"], "Matriarchal farmers from the Gamma Quadrant.", "Deep Space Nine", "tng"],
-  [
-    "Talarian",
-    ["daring", "fitness", "presence"],
-    "A rigidly patriarchal warrior culture with strict traditions; they wear gloves to touch aliens.",
-    "The Next Generation, Deep Space Nine",
-    "tng"
-  ],
+
   [
     "Tholian",
     ["control", "daring", "fitness"],
@@ -162,42 +21,7 @@ const GEN_EXTRA_SPECIES = [
     "tng",
     "Allies and Adversaries"
   ],
-  ["Trabe", ["control", "presence", "reason"], "Former masters of the Kazon, who kept the sects fighting each other.", "Voyager", "tng"],
-  [
-    "Ullian",
-    ["insight", "presence", "reason"],
-    "Gentle telepathic historians who can recover lost memories.",
-    "The Next Generation",
-    "tng"
-  ],
-  [
-    "Vidiian",
-    ["control", "insight", "reason"],
-    "Ravaged by the Phage for two thousand years, they harvest organs from other species to survive.",
-    "Voyager",
-    "tng"
-  ],
-  [
-    "Wadi",
-    ["daring", "insight", "presence"],
-    "Gamma Quadrant visitors obsessed with games of chance.",
-    "Deep Space Nine, Lower Decks",
-    "tng"
-  ],
-  [
-    "Satarran",
-    ["fitness", "control", "insight"],
-    "Very strong, tough people of Sothis III, at war with the Lysians; they once wiped a starship crew's memories to make it fight for them.",
-    "The Next Generation",
-    "tng"
-  ],
-  [
-    "Lysian",
-    ["control", "daring", "reason"],
-    "People of the Lysian Alliance, in a decades-long war with the Satarrans; their weapons are about a century behind the Federation's.",
-    "The Next Generation",
-    "tng"
-  ],
+
   [
     "Borg",
     "any",
@@ -1151,9 +975,8 @@ function genPerson(o, ctx) {
       spName +
       ": " +
       extra[2] +
-      (extra[5]
-        ? " +1 to " + bonus.join(", ") + (any ? " (the book lets the GM pick any three; these suit the role)" : "") + ", from " + extra[5] + "."
-        : " No 2e stats are published, so +1 to " + bonus.join(", ") + " is our guess.") +
+      // every extra species has its +1s from a book: invented ones were removed (the owner, 12-25)
+      (" +1 to " + bonus.join(", ") + (any ? " (the book lets the GM pick any three; these suit the role)" : "") + ", from " + extra[5] + ".") +
       " Seen in " +
       extra[3] +
       " (Memory Alpha).";
@@ -1425,13 +1248,13 @@ const GEN_COMMON = {
   "Tal Shiar": ["Romulan"],
   "Cardassian Union": ["Cardassian"],
   "Obsidian Order": ["Cardassian"],
-  "Ferengi Alliance": ["Ferengi", "Dopterian"],
-  Dominion: ["Jem'Hadar", "Vorta", "Changeling", "Karemma"],
+  "Ferengi Alliance": ["Ferengi"],
+  Dominion: ["Jem'Hadar", "Vorta", "Changeling"],
   "Bajoran Militia": ["Bajoran"],
   Maquis: ["Human", "Bajoran", "Vulcan", "Betazoid", "Trill"],
   "Breen Confederacy": ["Breen"],
   "Orion Syndicate": ["Orion", "Nausicaan", "Human", "Yridian", "Lurian"],
-  "Mercenaries and pirates": ["Nausicaan", "Orion", "Gorn", "Kazon", "Lissepian", "Pakled", "Talarian"],
+  "Mercenaries and pirates": ["Nausicaan", "Orion", "Gorn", "Pakled"],
   "Borg Collective": ["Borg", "Liberated Borg"],
   Civilian: ["Human", "Bajoran", "Bolian", "Ferengi", "Talaxian", "Risian", "Zakdorn", "El-Aurian"]
 };

@@ -3,6 +3,15 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 NPC maker: species with invented bonuses removed (her call)
+- The NPC maker had 31 species beyond Core and the Species Sourcebook, added by an earlier session on 11-16 for the
+  maker. 28 had attribute bonuses we invented (no book prints them): Acamarian, Angosian, Antedean, Antican, Ba'ku,
+  Bandi, Dopterian, Dosi, Hekaran, Hirogen, Karemma, Kazon, Krenim, Lissepian, Malcorian, Malon, Mintakan, Paradan,
+  Satarran, Selay, Sheliak, Skrreea, Talarian, Trabe, Ullian, Vidiian, Wadi, Lysian. All removed, from the group lists
+  too, and from data/species_lore.json (their research stays in the Sheet). Gorn, Tholian and Borg stay: Allies and
+  Adversaries prints their bonuses. The book's Talarian Hook Spider creature is unchanged.
+- Tests changed to match: the maker offers no invented-bonus species; its extra list is exactly Gorn, Tholian, Borg.
+
 ## 2026-12-25 Her calls on the builders' readings R135 to R143
 - Accepted as built (now by "agreed"): R135 Relentless, R136 The Will of the Prophets, R137 Unyielding Resolve as a
   button, R139 Executive Officer (the GM confirms), R140 Long-Term Mission (take 1 off before halving or doubling),
