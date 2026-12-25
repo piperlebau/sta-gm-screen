@@ -208,6 +208,8 @@ Subagents (your judgment):
 ## 8. What is verified
 - Verified in a sandbox browser: all feature logic, GM and phone sync through the real server, the PDF viewer.
 - Data checked against the books in four accuracy phases (docs/archive/accuracy-phase1.md to -phase4.md; superseded by the 12-24 full check).
+- 12-24 full check of all rule text; 12-25 recheck of text added since (docs/check/recheck-1225.md, stamps in
+  docs/rules/verified.json). `python3 -I tools/recheck/stamps.py changed` lists what is unchecked now.
 - **Not verified:** Windows, real phones, more than one player at one time, a real model call, account saving on the
   hosted page.
 
