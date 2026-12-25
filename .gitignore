@@ -4,3 +4,6 @@ local/public/player.html
 local/campaign.json*
 __pycache__/
 shot.py
+dist/builder.html
+dist/reference.html
+local/public/builder.html

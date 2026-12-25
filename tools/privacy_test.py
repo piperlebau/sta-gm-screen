@@ -1,7 +1,8 @@
 """Checks rule 2: a player connection never receives GM-only data. Starts the real server with a seeded campaign."""
 import json, os, pathlib, subprocess, sys, time, urllib.request, socket
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "local"
-save = ROOT / "campaign.json"; had = save.read_text() if save.exists() else None
+pathlib.Path("/tmp/sta-tests").mkdir(exist_ok=True)
+save = pathlib.Path("/tmp/sta-tests/campaign-privacy.json"); had = None  # its own file (STA_SAVE): a real campaign.json is never touched
 state = {"v": 1, "updated": 1, "momentum": 2, "threat": 3, "notes": "SECRET-CAMPAIGN-NOTE", "log": [{"id": "l1", "t": 1, "sceneId": "s1", "text": "SECRET-LOG-ENTRY"}], "shareLog": False, "active": 0, "requests": [{"id": "rq1", "cid": "zz", "sheet": {"name": "SECRET-PENDING-PC"}, "at": 1}],
   "scenes": [{"id": "s1", "name": "Bridge", "round": 1, "traits": [{"id": "t", "name": "Red alert", "potency": 1}], "tracks": [{"id": "k", "name": "SECRET-TRACK"}], "notes": "SECRET-SCENE-NOTE", "note": ""}],
   "chars": [{"id": "pc1", "sceneId": "s1", "name": "Mine", "kind": "pc", "stress": 1, "stressMax": 9, "det": 1, "injuries": [], "attributes": {}, "departments": {}, "notes": "my own note"},
@@ -11,7 +12,7 @@ state = {"v": 1, "updated": 1, "momentum": 2, "threat": 3, "notes": "SECRET-CAMP
             {"id": "n1", "sceneId": "s1", "name": "Villain", "kind": "major", "pthreat": 6, "pthreatMax": 6, "injuries": [], "attributes": {"daring": 99}, "departments": {}, "special": [{"name": "SECRET-ABILITY", "text": "x"}], "notes": "SECRET-NPC"}]}
 save.write_text(json.dumps(state))
 ip = subprocess.run("hostname -I", shell=True, capture_output=True, text=True).stdout.split()[0]
-port = str(8811 + int(os.environ.get("PORT_OFFSET", "0"))); srv = subprocess.Popen(["node", str(ROOT / "server.js")], env=dict(os.environ, PORT=port), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+port = str(8811 + int(os.environ.get("PORT_OFFSET", "0"))); srv = subprocess.Popen(["node", str(ROOT / "server.js")], env=dict(os.environ, PORT=port, STA_SAVE=str(save)), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 fails = []
 def check(name, ok):
     print(("ok   " if ok else "FAIL ") + name)

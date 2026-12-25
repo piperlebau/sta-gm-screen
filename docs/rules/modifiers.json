@@ -1064,9 +1064,10 @@
 "book": "tm",
 "page": 12,
 "effect": "Field trait gives allies +1 vs one energy weapon type.",
-"handled": "code",
-"where": "src/rules.js:modShieldRes; src/shipfire.js",
-"note": "Ruling R118: Security replaces the +2."
+"handled": "missing",
+"where": "",
+"note": "The personal-combat part (a field trait: +1 Protection against one energy weapon type) is not built; R118 covers only Modulate Shields.",
+"checked": "2026-12-25 same name as a built rule, but this part is not built"
 },
 {
 "mechanic": "protection",
@@ -1097,9 +1098,9 @@
 "book": "c24",
 "page": 22,
 "effect": "With a position trait, +1 Protection option.",
-"handled": "code",
+"handled": "shown",
 "where": "src/talentfx.js; src/shipfire.js",
-"note": "Ruling R119: once per trait; +1 Protection/Resistance is a reminder."
+"note": "Ruling R119. The +1 Severity and +1 damage are ticks (roller, Fire dialog); +1 Protection or Resistance is the reminder beside them."
 },
 {
 "mechanic": "protection",
@@ -1143,7 +1144,8 @@
 "effect": "Once a scene, an Injury's severity becomes 1.",
 "handled": "missing",
 "where": "src/roster.js:hitSev",
-"note": "A&A NPC, not in data."
+"note": "A&A NPC, not in data.",
+"checked": "2026-12-25 same name as a built rule, but this part is not built"
 },
 {
 "mechanic": "standard-issue",
@@ -2351,9 +2353,9 @@
 "book": "species",
 "page": 113,
 "effect": "Determination makes an Assist or Direct cover two allies.",
-"handled": "missing",
-"where": "src/roller.js:rollExtra",
-"note": "Also the NPC Vorta Overseer, aa p. 58 (3 Threat), not in the library."
+"handled": "shown",
+"where": "src/play.js:valueDlg (OVERSEER)",
+"note": "Same talent as the entry below (Species p. 113): A benefit in the value dialog (a value is needed, as the talent says); the second ally's assist or Direct is the GM's to apply."
 },
 {
 "mechanic": "extra-actions",
@@ -2727,7 +2729,8 @@
 "effect": "NPC may spend 1 Threat to act first any round.",
 "handled": "missing",
 "where": "src/play.js:roundStartLines",
-"note": "Round-start reminders read crew only."
+"note": "Round-start reminders read crew only.",
+"checked": "2026-12-25 same name as a built rule, but this part is not built"
 },
 {
 "mechanic": "initiative",
@@ -4276,9 +4279,9 @@
 "book": "c24",
 "page": 22,
 "effect": "With a position trait: +1 damage or +1 Resistance.",
-"handled": "code",
+"handled": "shown",
 "where": "src/talentfx.js; src/shipfire.js",
-"note": "Ruling R119: once per trait; +1 Protection/Resistance is a reminder."
+"note": "Ruling R119. The +1 Severity and +1 damage are ticks (roller, Fire dialog); +1 Protection or Resistance is the reminder beside them."
 },
 {
 "mechanic": "ship-numbers",

@@ -56,7 +56,7 @@ function fireDlg(c) {
     "Fire: " + c.name,
     html`<label for="fW">Weapon</label><select id="fW">${ws.map(wOpt)}<option value="ram">Ram: collision damage (Core p. 302)</option></select>
       <div id="fRamW" hidden>${field("fZones", "Zones it moved this turn before the collision", 0, 0, 9)}</div>
-      <div id="fTManW" hidden>${chk("fTMan", "Tactical Maneuvers: use this positioning trait's benefit, +1 damage (once per trait)")}</div>
+      <div id="fTManW" hidden>${chk("fTMan", "Tactical Maneuvers: use this positioning trait's benefit, +1 damage (or skip this and take +1 Resistance while the trait stands; once per trait)")}</div>
       <div id="fHiewW" hidden>${chk("fHiew", "Reserve Power is rerouted to Weapons: +2 damage (High-Intensity Energy Weapons)")}</div>
       <label for="fT">Target</label><select id="fT">
       ${targets.map(x => html`<option value="${x.id}">${x.name}${x.side === c.side ? " (same side)" : ""}${x.cloaked ? ", cloaked" + (cloakMod(c, x) ? ": +" + cloakMod(c, x) + " Difficulty" : "") : ""}</option>`)}</select>

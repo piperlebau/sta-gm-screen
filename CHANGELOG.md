@@ -3,6 +3,22 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Tidying for faster, safer work (her eight picks)
+- Merges: gm_test.py and phone_test.py find their test parts themselves (any top-level `async def name(b):`), and
+  rules_test.js exposes every top-level name of its sources, so neither has a hand-kept list. The other books' talent
+  rows moved to src/talentfx_more.js (same order, spliced into TALENT_FX). Change notes go in changes/ and
+  tools/changelog.py joins them into this file.
+- Built pages: dist/builder.html, dist/reference.html and local/public/builder.html are no longer in git.
+- build.py checks every page's script parses (node --check) and stops if not.
+- tools/evidence.py: every book mention of a rule in full, the rulings, book issues, the modifier register, the
+  CHANGELOG and the code, for checking a question before it goes to her. Its first run found a mistake: the register had
+  Tactical Countermeasures' personal-combat part marked built (it isn't); fixed, with Tactical Maneuvers marked shown.
+- Books suite: warns when a modifier marked missing is named in the code (found one: Overseer, listed twice; fixed), and
+  fails on a book name that isn't one of the official ones (or "Continuing Mission").
+- Tests: the builder, GM and phone suites run side by side (full tier about 9 minutes to 6); each table server has its own
+  campaign file (STA_SAVE in local/server.js), so tests never touch a real local/campaign.json.
+- Helper briefs saved as templates: docs/helpers/.
+
 ## 2026-12-25 Species facts from Memory Alpha (her approval of the Sheet)
 - data/species_lore.json (106 species: the app's 74 and the NPC maker's extras): homeworld, quadrants (inferred ones say
   why), the Federation line, looks in our own words, first contact, the Memory Alpha link; Memory Beta (licensed works)

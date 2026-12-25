@@ -89,11 +89,13 @@ PC = """(o) => { const c = Object.assign({id: 'pc1', name: "T'Lir", kind: 'pc', 
   focuses: ['Hand Phasers', 'Hand-to-Hand Combat'], values: [], traits: [], attacks: [], special: []}, o || {}); state.chars.push(c); save(); renderRoster(); renderScene(); return c.id; }"""
 NPC = """(a) => { const e = Object.values(byId).find(x => x.npc && x.title === a[0]); const c = fromNpc(e.npc, a[0]); c.id = a[1]; c.hidden = false; state.chars.push(c); save(); renderRoster(); renderScene(); }"""
 class Server:
-    """Runs the real table server on a spare port with an empty campaign, restoring any existing campaign.json afterwards."""
-    def __init__(self, port): self.port = str(port); self.save = ROOT / "local/campaign.json"
+    """Runs the real table server on a spare port with an empty campaign of its own (STA_SAVE, a file per port in
+    /tmp/sta-tests), so suites can run side by side and a real local/campaign.json is never touched (12-25)."""
+    def __init__(self, port):
+        self.port = str(port); d = pathlib.Path("/tmp/sta-tests"); d.mkdir(exist_ok=True); self.save = d / ("campaign-" + self.port + ".json")
     def __enter__(self):
-        self.had = self.save.read_text() if self.save.exists() else None; self.save.unlink(missing_ok=True)
-        self.p = subprocess.Popen(["node", str(ROOT / "local/server.js")], env=dict(os.environ, PORT=self.port), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.had = None; self.save.unlink(missing_ok=True); pathlib.Path(str(self.save) + ".tmp").unlink(missing_ok=True)
+        self.p = subprocess.Popen(["node", str(ROOT / "local/server.js")], env=dict(os.environ, PORT=self.port, STA_SAVE=str(self.save)), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.ip = subprocess.run("hostname -I", shell=True, capture_output=True, text=True).stdout.split()[0]
         import socket
         for _ in range(50):  # until the server answers, instead of a fixed second

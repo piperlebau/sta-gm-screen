@@ -2,7 +2,7 @@
 // The computer running this is the GM. Every other device on the network gets the player view.
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os");
 const PORT = parseInt(process.env.PORT || "8080", 10);
-const PUB = path.join(__dirname, "public"), SAVE = path.join(__dirname, "campaign.json");
+const PUB = path.join(__dirname, "public"), SAVE = process.env.STA_SAVE || path.join(__dirname, "campaign.json"); // STA_SAVE: the tests' own file
 let cfg = {}; try { cfg = JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8")); } catch (e) { cfg = {}; }
 const API_KEY = process.env.ANTHROPIC_API_KEY || cfg.anthropicApiKey || "", MODEL = process.env.CLAUDE_MODEL || cfg.claudeModel || "claude-sonnet-5-5";
 // A model running on this computer (Ollama, LM Studio, llama.cpp). Used in preference to the API key when set.

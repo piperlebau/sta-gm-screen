@@ -69,6 +69,11 @@ python3 tools/gm_test.py <part>      # one part (also phone_test.py, builder_tes
 - Refactoring screen code: do `python3 tools/html_snapshot.py /tmp/a.json` before and after. The files must match.
 - Screenshots: Playwright with /usr/bin/google-chrome.
 
+Built pages aren't in git (dist/*.html and local/public/*.html, since 12-25: they conflicted in every merge); build.py
+makes them and refuses to finish if a page's script doesn't parse. The browser suites (builder, gm, phone) run side by
+side in the full tier (about 6 minutes), each with its own ports and campaign file (testkit Server, STA_SAVE): tests
+never touch a real local/campaign.json. `run.py full --serial` runs them in turn.
+
 dist/index.html isn't in git, so git status never shows a GM page change: any change to src/ or data/ means the GM
 page changed. To check the live page, rebuild a commit and compare its sha256 with list_files.
 
@@ -103,7 +108,15 @@ Publish and deliver after each batch:
     DESIGN.md (the designer, the GM, a player).
 
 ## 6. How to work
-- Commit after each task. Write a plain message. End it with the attribution lines your session gives you. Add an entry to CHANGELOG.md. Do not rewrite history.
+- Commit after each task. Write a plain message. End it with the attribution lines your session gives you. Add a change
+  note as its own file, changes/<date>-<topic>.md, starting "## <date> <title>" (not an edit to the top of CHANGELOG.md);
+  `python3 tools/changelog.py` joins the notes into CHANGELOG.md before each published batch. Do not rewrite history.
+- Before any rules question to her: `python3 -I tools/evidence.py "<rule>"` (every book mention in full, the rulings,
+  the registers, the code), then a web search. Her standard (12-25): questions arrive already checked. Put the evidence
+  in the question, with a recommendation.
+- Book names: only the official ones (tools/books_test.py BOOK_NAMES); the books suite fails on anything else.
+- Test parts: any top-level `async def name(b):` in gm_test.py or phone_test.py runs (no list to edit); rules_test.js
+  exposes every top-level name of the sources it loads. Helper briefs to reuse: docs/helpers/.
 - Put new rules maths in rules.js (or lifepath.js), with a check in rules_test.js. The screens only call it.
 - Do not change a test only to make it pass. If a test is wrong, say so in CHANGELOG.
 - Before you call a task done, run the full suite.

@@ -134,13 +134,23 @@ for t in C24.get("shipTalents") or []:
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "talentfx.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "sheetfrom.js", "gearpanel.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "sheetfrom.js", "gearpanel.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
 SF = opt("spaceframes.json") or {"frames": [], "profiles": [], "records": [], "specialRules": {}, "refitTable": []}
 SF["talentReq"] = {t["name"]: t.get("requirement") or "" for t in (opt("ship_talents.json") or []) + (C24.get("shipTalents") or [])}  # Core pp. 218 to 225; c24 p. 23
 app = "const SPACEFRAMES = " + json.dumps(SF, ensure_ascii=False).replace("</", "<\\/") + ";\n" + app
 # published adventures: own-words scene notes and page numbers (adventures.js); the book itself stays the GM's own PDF
 app = "const ADVENTURES = " + json.dumps(opt("adventures.json"), ensure_ascii=False).replace("</", "<\\/") + ";\n" + app
 app = "const C24_HOMEWORLDS = " + json.dumps([[e["id"], e["name"]] for e in C24.get("environments") or []]) + ";\n" + app
+def parses(page, html_text):
+    # every page is one script: check it parses before it ships (a lost brace stopped the GM page on 12-25)
+    import subprocess, tempfile, shutil as _sh
+    if not _sh.which("node"): return
+    scripts = re.findall(r"<script>(.*?)</script>", html_text, re.S)
+    if not scripts: return
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+        f.write(max(scripts, key=len)); fn = f.name
+    r = subprocess.run(["node", "--check", fn], capture_output=True, text=True)
+    if r.returncode: raise SystemExit(page + ": the script doesn't parse:\n" + "\n".join(r.stderr.splitlines()[:6]))
 def one_name_each(page, code):
     # every page is one script: a second top-level "function x" silently replaces the first, so refuse to build
     import collections
@@ -154,7 +164,7 @@ app = GEAR_JS + app
 one_name_each("GM page", app)
 html = with_fonts((root / "src/template.html").read_text()).replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
-(root / "dist/index.html").write_text(stamp(html))
+parses("GM page", html); (root / "dist/index.html").write_text(stamp(html))
 print(len(data), "entries;", len(html) // 1024, "KB;", problems or "no problems")
 
 # ---- local table server bundle: GM page plus a player page with no GM-only data
@@ -193,11 +203,11 @@ t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</tit
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
 t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#saveNote,.row.ask{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
-papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "guidetext.js", "terms.js", "talentfx.js", "sheetview.js", "charcode.js", "player.js"])
+papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "guidetext.js", "terms.js", "talentfx_more.js", "talentfx.js", "sheetview.js", "charcode.js", "player.js"])
 papp = GEAR_JS + papp
 one_name_each("player page", papp)
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", papp)
-(loc / "player.html").write_text(stamp(t))
+parses("player page", t); (loc / "player.html").write_text(stamp(t))
 print("local bundle:", len(pdata), "player entries;", len(t) // 1024, "KB player page")
 
 # ---- the player reference (dist/reference.html): the phone's rules, the step-by-step sheets about them, the glossary and
@@ -221,7 +231,7 @@ rapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js
 rapp = GEAR_JS + rapp
 one_name_each("player reference", rapp)
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", rapp)
-(root / "dist" / "reference.html").write_text(stamp(t))
+parses("player reference", t); (root / "dist" / "reference.html").write_text(stamp(t))
 print("player reference:", len(t) // 1024, "KB")
 
 # ---- Lifepath character builder: one self-contained file (works offline, from a file or from the table server)
@@ -248,5 +258,5 @@ bapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js
 bapp = GEAR_JS + bapp
 one_name_each("builder", bapp)
 b = b.replace("/*APP*/", bapp.replace("</", "<\\/"))
-(root / "dist" / "builder.html").write_text(stamp(b)); (loc / "builder.html").write_text(stamp(b))
+parses("builder", b); (root / "dist" / "builder.html").write_text(stamp(b)); (loc / "builder.html").write_text(stamp(b))
 print("builder:", len(sp), "species,", len(tal), "talents;", len(b) // 1024, "KB")

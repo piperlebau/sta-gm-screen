@@ -11,7 +11,7 @@
   docs/rules/page-exceptions.json).
 - Verified stamps (tools/recheck/stamps.py): rule text changed since its last book check is listed as a warning.
 """
-import json, os, re, subprocess, sys
+import glob, json, os, re, subprocess, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 fails, warns = [], []
 J = lambda p: json.load(open(os.path.join(ROOT, p)))
@@ -53,6 +53,27 @@ if os.path.exists(mp):
         if h in ("code", "shown"): check_where(tag, e.get("where"))
         if h == "missing": miss += 1
     if miss: warns.append(f"{miss} modifiers not handled yet (docs/rules/modifiers.json, handled: missing)")
+    # stale "missing": the code already names the rule (a talent row, or a hasTalent/hasSpecial check), so check it and
+    # update the register (12-25: 26 entries marked missing were built)
+    code = "".join(open(f, errors="ignore").read() for f in glob.glob(os.path.join(ROOT, "src", "*.js")))
+    named = set(re.findall(r'\bn: "([^"]+)"', code)) | set(re.findall(r'(?:hasTalent|hasSpecial)\([^,]+, "([^"]+)"\)', code))
+    key = lambda x: re.sub(r"[^a-z0-9]", "", re.sub(r"\(.*?\)", "", x.lower()))
+    named = {key(x) for x in named}
+    stale = [e["name"] for e in M if e.get("handled") == "missing" and not e.get("checked") and key(e.get("name", "")) in named]
+    if stale: warns.append(f"{len(stale)} modifiers marked missing that the code names (check, then update the register): " + "; ".join(stale[:12]))
+# book names (12-25: "Continuing Mission 2024" crept in for the 24th Century Campaign Guide): any "... Campaign Guide",
+# "... Sourcebook", "... Rulebook", "... Toolkit" or "... Manual" in src/ and data/ must be one of these, and a few wrong
+# names are refused outright
+BOOK_NAMES = {"Core Rulebook", "Species Sourcebook", "Quickstart Guide", "23rd Century Campaign Guide", "24th Century Campaign Guide",
+              "Allies and Adversaries", "Game Toolkit", "Technical Manual", "Throw Out the Manual"}
+WRONG = re.compile(r"Continuing Mission|Allies (?:&|and) Adversaries Sourcebook|24th Century Crew Guide", re.I)
+for f in sorted(glob.glob(os.path.join(ROOT, "src", "*.js")) + glob.glob(os.path.join(ROOT, "data", "*.json"))):
+    for n, l in enumerate(open(f, errors="ignore"), 1):
+        if WRONG.search(l): fails.append(f"{os.path.relpath(f, ROOT)}:{n}: wrong book name: {WRONG.search(l).group(0)}")
+        for m in re.finditer(r"\b((?:\d+(?:st|nd|rd|th) Century |Species |Core |Game |Technical |Quickstart )?(?:Campaign Guide|Sourcebook|Rulebook|Toolkit|Manual))\b", l):
+            nm = m.group(1)
+            if nm in ("Campaign Guide", "Sourcebook", "Rulebook", "Toolkit", "Manual"): continue  # a bare word, not a title
+            if nm not in BOOK_NAMES: fails.append(f"{os.path.relpath(f, ROOT)}:{n}: unknown book name: {nm}")
 # book labels: an entry with no "book" is read as the Core everywhere, so entries from other books must say theirs
 for f, b in (("species_a", "species"), ("species_b", "species"), ("npcs_quickstart", "qs"), ("c24", "c24")):
     def walk(x, path):

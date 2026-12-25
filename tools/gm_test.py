@@ -1,3 +1,4 @@
+import re
 """GM screen checks (the page file; a few use a table server). Run after build.py; must print GM OK.
 Run one part: python3 tools/gm_test.py board. Regrouped 2026-11-25 from the feature, batch2, playtest and engine suites."""
 import asyncio, base64, json, json as _json, os, pathlib, subprocess, sys, time
@@ -3378,11 +3379,18 @@ async def trauma1225(b):
     check("switched off: challenging it works as in the Core, 1 Determination and no Stress", r == [2, 0, 0], r)
     check("no page errors (trauma1225)", not errs, errs[:2])
 
+# every test part is a top-level "async def name(b):", run in the order written (no hand-kept list: it conflicted in
+# every merge, 12-25). Run one: python3 tools/gm_test.py name
+def parts():
+    import inspect
+    src = open(__file__).read()
+    return [(n, globals()[n]) for n in re.findall(r"^async def ([A-Za-z0-9_]+)\(b\):", src, re.M)]
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225), ("ptspend1225", ptspend1225), ("mods1225", mods1225), ("det1225", det1225), ("tele1225", tele1225), ("gear1225", gear1225), ("threat1225", threat1225), ("trauma1225", trauma1225), ("lore1225", lore1225)]:
+        for name, fn in parts():
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

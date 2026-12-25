@@ -1,3 +1,4 @@
+import re
 """Phone checks: the player page with a GM page over the table server (some from the page file). Run after build.py;
 must print PHONE OK. Run one part: python3 tools/phone_test.py incoming. Regrouped 2026-11-25 from the feature, batch2,
 playtest and engine suites. Uses the server ports of the suites it came from (8821, 8831, 8841-8846, 8851)."""
@@ -1047,11 +1048,18 @@ async def trauma1225(b):
         check("Undo puts the challenge back", c == [False, False], c)
         check("no page errors (phone trauma1225)", not errs, errs[:2])
 
+# every test part is a top-level "async def name(b):", run in the order written (no hand-kept list: it conflicted in
+# every merge, 12-25). Run one: python3 tools/phone_test.py name
+def parts():
+    import inspect
+    src = open(__file__).read()
+    return [(n, globals()[n]) for n in re.findall(r"^async def ([A-Za-z0-9_]+)\(b\):", src, re.M)]
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217), ("cloak1217", cloak1217), ("gesture1217", gesture1217), ("social1217", social1217), ("gear1218", gear1218), ("trauma1225", trauma1225)]:
+        for name, fn in parts():
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
