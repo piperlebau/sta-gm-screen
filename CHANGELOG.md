@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Fixes from the rule-modifier recheck
+- An NPC with Killer's Instinct can attack Deadly at 0 Threat (roller check and attack dialog now match the free cost).
+- Warrior's Spirit's standard-issue blade or bat'leth no longer charges Escalation the first time it is used.
+- Edosian Multi-Tasking no longer shows the Core Override talent; Deltan Empath shows the Empathy reminder; Deltan Pheromones gives 3 bonus Momentum and +2 complication range.
+- docs/rules/modifiers.json rechecked against the code: 31 entries now handled, 11 n/a, 9 partly done (noted); 200 still missing.
+- Species research: fuller descriptions, Federation join lines, inferred quadrants (docs/research/species-1224.json).
+
 ## 2026-12-24 Borg implants (Claude Opus 5.5)
 - The eleven implants (Species p. 77) in data, own words. The builder offers one to three with a Liberated Borg
   (both routes); the sheet carries them, and they become specials marked implant on the card, with the Borg Implants

@@ -1,967 +1,1065 @@
 {
- "Andorian": {
-  "homeworld": "Andoria",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": true,
-  "looks": "Blue-skinned, with white or gray hair, slender builds, and two movable antennae on their heads.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Andorian"
- },
- "Bajoran": {
-  "homeworld": "Bajor",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Human-like, with four to seven horizontal nose creases and skin tones ranging light to dark.",
-  "contact": 2369,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Bajoran"
- },
- "Cardassian": {
-  "homeworld": "Cardassia Prime",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Light-gray skin, vertical neck ridges, tear-shaped forehead ridge, straight dark hair, and sleek humanoid build.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Cardassian"
- },
- "Denobulan": {
-  "homeworld": "Denobula",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Humanoid with forehead-to-cheek ridges, enlarged brow, ridged chin, spine ridges, long tongue, dark striped toenails.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Denobulan"
- },
- "Ferengi": {
-  "homeworld": "Ferenginar",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Shorter than humans, with orange-brown skin, large outer ears, blue nails, wrinkled noses, sharp teeth, and no hair.",
-  "contact": 2364,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Ferengi"
- },
- "Tellarite": {
-  "homeworld": "Tellar Prime",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": true,
-  "looks": "Stout, pig-snouted humanoids with beards, small tusks, hoof-like hands; usually shorter than Humans, sometimes taller.",
-  "contact": 2152,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Tellarite"
- },
- "Trill": {
-  "homeworld": "Trill",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": true,
-  "looks": "Humanoid with unique dark spots in two rows, forehead down neck and body to toes.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Trill"
- },
- "Vulcan": {
-  "homeworld": "Vulcan",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": true,
-  "looks": "Human-like, with pale bronze or greenish skin, pointed ears, upswept eyebrows, and straight black hair.",
-  "contact": 2063,
-  "src": "MA 40 Eridani A: \"this Beta Quadrant star\"",
-  "ma": "https://memory-alpha.fandom.com/wiki/Vulcan"
- },
- "Human": {
-  "homeworld": "Earth",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": true,
-  "looks": "Bipedal primates with two hands and feet, five digits each, opposable thumbs.",
-  "contact": 2063,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Human"
- },
- "Klingon": {
-  "homeworld": "Qo'noS",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Humanoid warriors with forehead ridges, varied skin tones, sharp teeth, hair from thick to none.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Klingon"
- },
- "Romulan": {
-  "homeworld": "Romulus",
-  "quadrant": [
-   "Alpha",
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Pointed ears, arched upswept brows, varied skin tones, some with V-shaped forehead ridges, greenish blood.",
-  "contact": 2266,
-  "src": "MA Romulan Star Empire: Alpha in dialogue, Beta in reference works",
-  "ma": "https://memory-alpha.fandom.com/wiki/Romulan"
- },
- "Aenar": {
-  "homeworld": "Andoria",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Andorian-like, with pale ice-blue skin, two antennae with small tip indentations, usually blind.",
-  "contact": null,
-  "src": "MA Andorian: Andoria, Alpha Quadrant",
-  "ma": "https://memory-alpha.fandom.com/wiki/Aenar"
- },
- "Benzite": {
-  "homeworld": "Benzar",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": true,
-  "looks": "Smooth blue or green skin, prominent brow, facial tendrils, two thumbs per hand, breathing apparatus.",
-  "contact": 2360,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Benzite"
- },
- "Bolian": {
-  "homeworld": "Bolarus IX",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Blue-skinned, mostly bald, with a vertical ridge down the head, face and chest.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Bolian"
- },
- "Breen": {
-  "homeworld": "Breen",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Always hidden in refrigeration suits and masked helmets; their true appearance is unknown.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Breen"
- },
- "Orion": {
-  "homeworld": "Orion",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Usually green-skinned with green or black hair.",
-  "contact": "2130s",
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Orion"
- },
- "Aurelian": {
-  "homeworld": "Aurelia",
-  "quadrant": [],
-  "fed": true,
-  "looks": "Tall bird-like humanoids with wings, covered in yellow, orange, brown, gray or white feathers.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Aurelian"
- },
- "Barzan": {
-  "homeworld": "Barzan II",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Humanoid with paired brow ridges, black blood, and eyes that change color away from home.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Barzan"
- },
- "Betelgeusian": {
-  "homeworld": "Betelgeuse IV",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Tall, upright, bird-like humanoids with eagle and condor traits.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Betelgeusian"
- },
- "Bynar": {
-  "homeworld": "Bynaus",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Short, genderless humanoids with lilac skin, enlarged skulls and asymmetrical ears.",
-  "contact": 2153,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Bynar"
- },
- "Caitian": {
-  "homeworld": "Cait",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Feline humanoids with fur, triangular ears, slit pupils, whiskers, fangs and tails.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Caitian"
- },
- "Chameloid": {
-  "homeworld": "Arc",
-  "quadrant": [],
-  "fed": null,
-  "looks": "A shapeless mass in their natural state; they mimic humanoid and other forms, clothing included.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Chameloid"
- },
- "Changeling": {
-  "homeworld": "a rogue planet in the Omarion Nebula",
-  "quadrant": [
-   "Gamma"
-  ],
-  "fed": null,
-  "looks": "A viscous orange liquid in their natural form; most take a humanoid shape.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Changeling"
- },
- "Deltan": {
-  "homeworld": "Delta IV",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": true,
-  "looks": "Human-like build with hairless scalps, often in headdresses.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Deltan"
- },
- "Edosian": {
-  "homeworld": "Edos",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Slender, with three arms, three legs and three-fingered hands.",
-  "contact": "before 2161",
-  "src": "Memory Beta (licensed)",
-  "ma": "https://memory-alpha.fandom.com/wiki/Edosian"
- },
- "El-Aurian": {
-  "homeworld": "the El-Aurian system",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Physically just like Humans, with very long lifespans.",
-  "contact": 1893,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/El-Aurian"
- },
- "Efrosian": {
-  "homeworld": "Efros Delta",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Cranial ridges, blue eyes and white hair; men often have long hair and mustaches.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Efrosian"
- },
- "Grazerite": {
-  "homeworld": "Grazer",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": true,
-  "looks": "Humanoid with a furrowed brow, bovine snout, downy fur and curved horns.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Grazerite"
- },
- "Horta": {
-  "homeworld": "Janus VI",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": true,
-  "looks": "A flattened, rock-like silicon creature with a raised centre and a fringe; it eats through rock.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Horta"
- },
- "Illyrian": {
-  "homeworld": "the Vaultera Nebula (original settlement)",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Widely varied: some look Human, others have cranial ridges, webbed hands, pointed ears or unusual eyes.",
-  "contact": 2154,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Illyrian"
- },
- "Jem'Hadar": {
-  "homeworld": null,
-  "quadrant": [
-   "Gamma"
-  ],
-  "fed": null,
-  "looks": "Reptilian-looking, with thick folded hide, horns on the face and head, and scaly bluish-white skin.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Jem'Hadar"
- },
- "Kellerun": {
-  "homeworld": "Kellerun",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Humanoid with enlarged, pointed ears, often worn with a topknot.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Kellerun"
- },
- "Kelpien": {
-  "homeworld": "Kaminar",
-  "quadrant": [
-   "Alpha",
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Tall, lanky, hairless, orange-skinned, with threat ganglia that splay out at danger.",
-  "contact": null,
-  "src": "Memory Beta (licensed)",
-  "ma": "https://memory-alpha.fandom.com/wiki/Kelpien"
- },
- "Kzinti": {
-  "homeworld": "Kzin",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Cat-like bipeds with orange fur, yellow eyes, fangs, bat-like ears and long tails.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Kzinti"
- },
- "Lurian": {
-  "homeworld": "Luria",
-  "quadrant": [],
-  "fed": null,
-  "looks": "About two metres tall and heavily built, with tan or grey skin and a long, narrow head.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Lurian"
- },
- "Medusan": {
-  "homeworld": "Medusa (Xi Hydrae IV)",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Formless energy beings; seeing one unprotected drives others mad, so they travel in containers.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Medusan"
- },
- "Nausicaan": {
-  "homeworld": "Nausicaa",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Tall, muscular and ashen-faced, with bony faces, tusks and sometimes horns.",
-  "contact": 2151,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Nausicaan"
- },
- "Pakled": {
-  "homeworld": "Pakled Planet",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Heavy-set, bald and pale grey, with heavy brows and downturned eyes.",
-  "contact": null,
-  "src": "DITL",
-  "ma": "https://memory-alpha.fandom.com/wiki/Pakled"
- },
- "Reman": {
-  "homeworld": "Remus",
-  "quadrant": [
-   "Alpha",
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Pale, with pointed ears, large light-sensitive eyes and gaunt, bat-like faces.",
-  "contact": null,
-  "src": "Memory Beta Remus (licensed)",
-  "ma": "https://memory-alpha.fandom.com/wiki/Reman"
- },
- "Rigellian Chelon": {
-  "homeworld": "Rigel III",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Tall, upright, turtle-like humanoids with shell plating.",
-  "contact": null,
-  "src": "Memory Beta (licensed)",
-  "ma": "https://memory-alpha.fandom.com/wiki/Rigellian"
- },
- "Risian": {
-  "homeworld": "Risa",
-  "quadrant": [],
-  "fed": true,
-  "looks": "Human-looking, with a small decoration in the middle of the forehead.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Risian"
- },
- "Saurian": {
-  "homeworld": null,
-  "quadrant": [],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Saurian"
- },
- "Talaxian": {
-  "homeworld": "Talax",
-  "quadrant": [
-   "Delta"
-  ],
-  "fed": null,
-  "looks": "Stocky, pale and spotted, with a ridge down the chest and a ginger plume of hair.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Talaxian"
- },
- "Xahean": {
-  "homeworld": "Xahea",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Mostly humanoid, with sharp teeth, dark clawed hands, lines on the face and orange blood.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Xahean"
- },
- "Xindi": {
-  "homeworld": "Xindus",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Five very different species (Primate, Arboreal, Insectoid, Reptilian, Aquatic) sharing cheek and forehead ridges.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Xindi"
- },
- "Zakdorn": {
-  "homeworld": "Zakdorn",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Humanoid with folds of fibrous cheek pouches.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Zakdorn"
- },
- "Lanthanite": {
-  "homeworld": null,
-  "quadrant": [],
-  "fed": null,
-  "looks": "Almost indistinguishable from Humans, with very long lifespans.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Lanthanite"
- },
- "Hirogen": {
-  "homeworld": "none (nomadic)",
-  "quadrant": [
-   "Delta"
-  ],
-  "fed": null,
-  "looks": "Large, strong hunters with keen senses and mottled skin, usually in armour.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Hirogen"
- },
- "Kazon": {
-  "homeworld": null,
-  "quadrant": [
-   "Delta"
-  ],
-  "fed": null,
-  "looks": "Copper-skinned, with forehead ridges and thick, clumped hair.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Kazon"
- },
- "Krenim": {
-  "homeworld": "Krenna",
-  "quadrant": [
-   "Delta"
-  ],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Krenim"
- },
- "Malon": {
-  "homeworld": "Malon Prime",
-  "quadrant": [
-   "Delta"
-  ],
-  "fed": null,
-  "looks": "Broad noses, yellowish-brown skin, a forehead ridge and thick wavy hair.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Malon"
- },
- "Trabe": {
-  "homeworld": null,
-  "quadrant": [
-   "Delta"
-  ],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Trabe"
- },
- "Vidiian": {
-  "homeworld": "Vidiia Prime",
-  "quadrant": [
-   "Delta"
-  ],
-  "fed": null,
-  "looks": "Ravaged by the Phage, they wear patchworks of harvested organs and skin; healthy ones look near-human.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Vidiian"
- },
- "Dosi": {
-  "homeworld": "Dosi",
-  "quadrant": [
-   "Gamma"
-  ],
-  "fed": null,
-  "looks": "Humanoid, with bright red face paint and elaborate headdresses.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Dosi"
- },
- "Karemma": {
-  "homeworld": "Karemma",
-  "quadrant": [
-   "Gamma"
-  ],
-  "fed": null,
-  "looks": "Tall and slender, with combed-back dark hair, a smooth head ridge and a large nose.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Karemma"
- },
- "Skrreea": {
-  "homeworld": "Skrree",
-  "quadrant": [
-   "Gamma"
-  ],
-  "fed": null,
-  "looks": "Human-like, with rough, flaky dark skin; women are usually larger than men.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Skrreea"
- },
- "Wadi": {
-  "homeworld": "Tomorela IV",
-  "quadrant": [
-   "Gamma"
-  ],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Wadi"
- },
- "Paradan": {
-  "homeworld": "Parada IV",
-  "quadrant": [
-   "Gamma"
-  ],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Paradan"
- },
- "Tholian": {
-  "homeworld": "Tholia",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Crystalline, non-humanoid, with six thin legs, two arms and faceted, jewel-like bodies.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Tholian"
- },
- "Gorn": {
-  "homeworld": "Gornar",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Green, scaly, cold-blooded reptiles about two metres tall, with teeth, claws and great strength.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Gorn"
- },
- "Talarian": {
-  "homeworld": null,
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "A hairless bony ridge on the crown, split into two lobes; often full beards.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Talarian"
- },
- "Borg": {
-  "homeworld": null,
-  "quadrant": [
-   "Delta"
-  ],
-  "fed": null,
-  "looks": "Pale, hairless drones with cybernetic implants, an eyepiece, a prosthetic arm and tubes.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Borg"
- },
- "Acamarian": {
-  "homeworld": "Acamar III",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Humanoid with a forehead indentation; most wear traditional facial tattoos.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Acamarian"
- },
- "Angosian": {
-  "homeworld": "Angosia III",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Physically identical to Humans.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Angosian"
- },
- "Antican": {
-  "homeworld": "Antica",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Large and furry, with dog-like faces, leathery skin and enlarged rear skulls.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Antican"
- },
- "Ba'ku": {
-  "homeworld": "Ba'ku",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Human-looking, in plain natural-fibre clothing.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Ba'ku"
- },
- "Bandi": {
-  "homeworld": "Deneb IV",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Humanoid; women wear veils over most of the face.",
-  "contact": null,
-  "src": "Wikipedia List of Star Trek aliens",
-  "ma": "https://memory-alpha.fandom.com/wiki/Bandi"
- },
- "Dopterian": {
-  "homeworld": "Dopteria",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": "Small and weaselly, with a Ferengi-like nose.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Dopterian"
- },
- "Hekaran": {
-  "homeworld": "Hekaras II",
-  "quadrant": [],
-  "fed": true,
-  "looks": "Much like Humans, but with cranial ridges.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Hekaran"
- },
- "Mintakan": {
-  "homeworld": "Mintaka III",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Look like Vulcans: pointed ears and arched eyebrows.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Mintakan"
- },
- "Selay": {
-  "homeworld": "Selay",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Tall, scaly, snake-like humanoids with lipless mouths and cobra-like hoods.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Selay"
- },
- "Sheliak": {
-  "homeworld": "the Shelia system",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Non-humanoid: a black, slick body of folds.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Sheliak"
- },
- "Ullian": {
-  "homeworld": null,
-  "quadrant": [],
-  "fed": null,
-  "looks": "Human-like, with a hairless bulge along each side of the skull.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Ullian"
- },
- "Satarran": {
-  "homeworld": "Sothis III",
-  "quadrant": [],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Satarran"
- },
- "Lysian": {
-  "homeworld": "Lysia",
-  "quadrant": [],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Lysian"
- },
- "Lissepian": {
-  "homeworld": "Lissepia",
-  "quadrant": [
-   "Alpha",
-   "Beta"
-  ],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Lissepian"
- },
- "Malcorian": {
-  "homeworld": "Malcor III",
-  "quadrant": [
-   "Alpha",
-   "Beta"
-  ],
-  "fed": null,
-  "looks": "Humanoid, with webbed, mitten-like hands and large foreheads.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Malcorian"
- },
- "Kwejian": {
-  "homeworld": "Kwejian",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Human-looking; empaths' foreheads glow with patterns when they use their gift.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Kwejian"
- },
- "Betazoid": {
-  "homeworld": "Betazed",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": true,
-  "fedNote": "Memory Alpha conflicts: admitted 2273 per Star Charts, never confirmed on screen",
-  "looks": null,
-  "contact": null,
-  "src": "MA Betazed",
-  "ma": "https://memory-alpha.fandom.com/wiki/Betazoid"
- },
- "Vorta": {
-  "homeworld": null,
-  "quadrant": [
-   "Gamma"
-  ],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Beta (licensed); MA Dominion",
-  "ma": "https://memory-alpha.fandom.com/wiki/Vorta"
- },
- "Ocampa": {
-  "homeworld": "Ocampa",
-  "quadrant": [
-   "Delta"
-  ],
-  "fed": null,
-  "looks": "Near-human, with folds of skin around the ears.",
-  "contact": null,
-  "src": "Memory Beta (licensed)",
-  "ma": "https://memory-alpha.fandom.com/wiki/Ocampa"
- },
- "Child of Tama": {
-  "homeworld": "Sigma Tama IV (Memory Beta)",
-  "quadrant": [
-   "Alpha"
-  ],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "DITL species list",
-  "ma": "https://memory-alpha.fandom.com/wiki/Tamarian"
- },
- "Antedean": {
-  "homeworld": "Antede III",
-  "quadrant": [],
-  "fed": null,
-  "looks": "Fish-like humanoids.",
-  "contact": null,
-  "src": "Memory Beta (licensed)",
-  "ma": "https://memory-alpha.fandom.com/wiki/Antedean"
- },
- "Vau N'Akat": {
-  "homeworld": "Solum",
-  "quadrant": [
-   "Delta"
-  ],
-  "fed": null,
-  "looks": "Grey skin, tendrils for hair, furrowed faces and reddish nose markings.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Vau_N'Akat"
- },
- "Osnullus": {
-  "homeworld": null,
-  "quadrant": [],
-  "fed": null,
-  "looks": "Humanoid bodies with large mouthless heads, six eyes and pink to purple skin.",
-  "contact": null,
-  "src": "Memory Alpha",
-  "ma": "https://memory-alpha.fandom.com/wiki/Osnullus"
- },
- "Exocomp": {
-  "homeworld": null,
-  "quadrant": [],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Beta",
-  "ma": "https://memory-alpha.fandom.com/wiki/Exocomp"
- },
- "Son'a": {
-  "homeworld": "Son'a Prime (Memory Beta)",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Beta (licensed)",
-  "ma": "https://memory-alpha.fandom.com/wiki/Son'a"
- },
- "Yridian": {
-  "homeworld": "Yridia (Memory Beta)",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Beta (licensed)",
-  "ma": "https://memory-alpha.fandom.com/wiki/Yridian"
- },
- "Rigellian Jelna": {
-  "homeworld": "Rigel III",
-  "quadrant": [
-   "Beta"
-  ],
-  "fed": null,
-  "looks": null,
-  "contact": null,
-  "src": "Memory Beta (licensed)",
-  "ma": "https://memory-alpha.fandom.com/wiki/Rigellian"
- },
- "Human Augment": {
-  "same": "Human"
- },
- "Terran": {
-  "same": "Human"
- },
- "Klingon QuchHa'": {
-  "same": "Klingon"
- },
- "Blue Orion": {
-  "same": "Orion"
- },
- "Liberated Borg": {
-  "same": "Borg"
- },
- "Xindi-Aquatic": {
-  "same": "Xindi"
- },
- "Xindi-Arboreal": {
-  "same": "Xindi"
- },
- "Xindi-Insectoid": {
-  "same": "Xindi"
- },
- "Xindi-Primate": {
-  "same": "Xindi"
- },
- "Xindi-Reptilian": {
-  "same": "Xindi"
- }
+ "note": "Species research for the app (Memory Alpha first, Memory Beta marked licensed). Descriptions and Federation lines are in our own words. Quadrants marked 'inferred' follow the owner's rule of 2026-12-24: only where the evidence places the species in or next to Federation space. Waiting for the owner's review before it goes into the app.",
+ "species": [
+  {
+   "species": "Acamarian",
+   "quadrant": "Not stated",
+   "federation": "Not stated",
+   "homeworld": "Acamar III",
+   "looks": "Humanoids recognised by a shaped indentation set into the forehead. Most also wear traditional tattoos on the face. Their blood uses hemoglobin built on both iron and copper, unusual among species in their part of the galaxy.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Acamarian",
+   "notes": null
+  },
+  {
+   "species": "Aenar",
+   "quadrant": "Alpha",
+   "federation": "Likely (Andoria is a founding member); not stated",
+   "homeworld": "Andoria",
+   "looks": "A pale offshoot of the Andorians, with the same two antennae (each with a small dent in its funnel-shaped tip). Their skin and hair lack pigment, so they look icy blue-white, almost albino. Most or all Aenar are blind.",
+   "source": "MA Andorian: Andoria, Alpha Quadrant",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Aenar",
+   "notes": null
+  },
+  {
+   "species": "Andorian",
+   "quadrant": "Alpha",
+   "federation": "Yes: founding member, 2161",
+   "homeworld": "Andoria",
+   "looks": "Slim, fairly tall humanoids with blue skin and white or gray hair. Two antennae rise from the head and move independently. Some have fleshy ridges over the eyes instead of eyebrows. Women tend to be paler. Men's outfits are often belted; women may wear painted sleeves and stone ornaments in their hair.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Andorian",
+   "notes": null
+  },
+  {
+   "species": "Angosian",
+   "quadrant": "Alpha, Beta (inferred: applied to join the Federation)",
+   "federation": "Applied 2366 (on hold)",
+   "homeworld": "Angosia III",
+   "looks": "Look exactly like Humans from the outside. Angosian soldiers who went through the government's super-soldier program show no physical marks of it, but were mentally and chemically altered to react with instant, extreme violence whenever they sense danger; the change cannot be undone. Those seen in office and in the military were all men.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Angosian",
+   "notes": null
+  },
+  {
+   "species": "Antedean",
+   "quadrant": "Alpha, Beta (inferred: applied to join the Federation)",
+   "federation": "Offered membership 2365; member by the 32nd century",
+   "homeworld": "Antede III",
+   "looks": "Fish-like bipeds about the size of most humanoids. Their bodies are covered in scales that may be purple, blue or yellow, the head carries fins whose shape varies, and some have a pair of prominent barbels hanging from the chin. They find space travel so traumatic that they enter a self-induced catatonic trance for voyages, then eat huge amounts on arrival.",
+   "source": "Memory Beta (licensed)",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Antedean",
+   "notes": null
+  },
+  {
+   "species": "Antican",
+   "quadrant": "Alpha, Beta (inferred: applied to join the Federation)",
+   "federation": "Applied 2364",
+   "homeworld": "Antica",
+   "looks": "Large, furry humanoids with a distinctly canine, dog-like look, and the instincts of hunters. Rather than eat prepared food they kill their meals, using small hand weapons that project a short energy blade.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Antican",
+   "notes": null
+  },
+  {
+   "species": "Aurelian",
+   "quadrant": "Alpha, Beta (inferred: serves in Starfleet)",
+   "federation": "Associated since the 23rd century; membership not stated",
+   "homeworld": "Aurelia",
+   "looks": "Taller than most Humans, with six limbs: two arms, two legs and a pair of wings they can fly with. Feathers cover the body in yellow, orange, brown, gray or white. Most have bright blue eyes with no visible whites. They usually wear no clothes.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Aurelian",
+   "notes": null
+  },
+  {
+   "species": "Ba'ku",
+   "quadrant": "Alpha",
+   "federation": "Not stated",
+   "homeworld": "Ba'ku",
+   "looks": "Look entirely Human, in an ordinary range of builds and colouring. Metaphasic radiation from their world's rings slows their ageing, so people centuries old look youthful or middle-aged and healthy. They choose simple, low-technology lives in natural-fibre clothes. The Son'a are their exiled offshoot, who left to escape their elders' way of life.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Ba'ku",
+   "notes": null
+  },
+  {
+   "species": "Bajoran",
+   "quadrant": "Alpha",
+   "federation": "Applied 2369; accepted 2373 but withdrew. Member by 3191",
+   "homeworld": "Bajor",
+   "looks": "Look much like Humans, with skin from light to dark. The giveaway is a row of four to seven horizontal creases across the bridge of the nose; the number varies from person to person. Many wear a ceremonial earring on the right ear.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Bajoran",
+   "notes": "First contact: 2369"
+  },
+  {
+   "species": "Bandi",
+   "quadrant": "Alpha",
+   "federation": "Admitted after 2364 (licensed source, no year)",
+   "homeworld": "Deneb IV",
+   "looks": "Humanoid natives of Deneb IV. Bandi women go veiled, with cloth covering most of the face.",
+   "source": "Wikipedia List of Star Trek aliens",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Bandi",
+   "notes": null
+  },
+  {
+   "species": "Barzan",
+   "quadrant": "Alpha",
+   "federation": "Yes: joined in the 25th century",
+   "homeworld": "Barzan II",
+   "looks": "Human-like, with paired, subtle ridges along the eyebrows and forehead. Their blood is black. Off their homeworld they wear a breathing device that supplies the gases they need, and their eye colour shifts when they're outside their native air.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Barzan",
+   "notes": null
+  },
+  {
+   "species": "Benzite",
+   "quadrant": "Alpha",
+   "federation": "Yes: member by 2378",
+   "homeworld": "Benzar",
+   "looks": "Smooth, hairless blue or green skin. A thick bony ridge hangs over the face, forming a heavy brow and nose. Two drooping tendrils hang above the upper lip, and each hand has two opposable thumbs. Most need a breathing device, since they can't breathe normal air. Benzites from the same geostructure look almost identical.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Benzite",
+   "notes": "First contact: 2360"
+  },
+  {
+   "species": "Betazoid",
+   "quadrant": "Alpha",
+   "federation": "Yes: joined 2273 (reference book); member by the 23rd century",
+   "homeworld": "Betazed",
+   "looks": "Outwardly almost identical to Humans except for the eyes, whose irises are completely black (by the 32nd century most have brown irises). Half-Betazoids usually keep the black eyes; those with less Betazoid ancestry generally have Human eye colours. They are telepathic and carry pregnancies for ten months.",
+   "source": "MA Betazed",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Betazoid",
+   "notes": "Memory Alpha conflicts: admitted 2273 per Star Charts, never confirmed on screen"
+  },
+  {
+   "species": "Betelgeusian",
+   "quadrant": "Beta",
+   "federation": "Yes: member by 2378 (associated by the 2270s)",
+   "homeworld": "Betelgeuse IV",
+   "looks": "Tall bird-like people, often over 2 m, descended from giant cat-like birds. Humanoid in build, but they walk like cats and have condor-like skeletons and claws.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Betelgeusian",
+   "notes": null
+  },
+  {
+   "species": "Blue Orion",
+   "quadrant": "(as Orion)",
+   "federation": "No (non-aligned)",
+   "homeworld": null,
+   "looks": "Orions whose skin leans to the blue end of the usual Orion green, which can carry yellowish or bluish undertones. Hair is usually green or black, sometimes red, brown or white, and some men are bald. Their blood runs dark green and their hearts have six valves. Some women give off potent pheromones from the underarms.",
+   "source": null,
+   "memory_alpha": null,
+   "notes": "Uses Orion's entry"
+  },
+  {
+   "species": "Bolian",
+   "quadrant": "Alpha",
+   "federation": "Not stated",
+   "homeworld": "Bolarus IX",
+   "looks": "About Human height, with blue skin from pale green-blue to vivid blue, sometimes with darker bands on the scalp. A ridge of cartilage splits down the middle of the head and face and partway down the chest. Most men and women are bald; a few have hair or wear toupees.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Bolian",
+   "notes": null
+  },
+  {
+   "species": "Borg",
+   "quadrant": "Delta",
+   "federation": "Provisional, 2401 (the new Queen's collective only)",
+   "homeworld": null,
+   "looks": "Pale, grey-white cyborgs: after assimilation skin loses its natural colour and body hair stops growing. Most drones are humanoid but keep the build of the species they came from. One eye is usually replaced by a vision-enhancing eyepiece and one arm by a prosthetic tool or, for tactical drones, a weapon. A hand hides twin assimilation tubules. Implants often irritate the surrounding skin.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Borg",
+   "notes": null
+  },
+  {
+   "species": "Breen",
+   "quadrant": "Alpha",
+   "federation": "No",
+   "homeworld": "Breen",
+   "looks": "Never seen outside their refrigeration suits, which cover them completely; no outsider is known to have seen beneath. The helmet has a beak-like snout. They come across as tall and tough, in heavy armour and clumsy boots. Reportedly their bodies have no blood or other circulating fluid.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Breen",
+   "notes": null
+  },
+  {
+   "species": "Bynar",
+   "quadrant": "Alpha, Beta (inferred: Starfleet hires them; Starbase 74 work)",
+   "federation": "Not stated",
+   "homeworld": "Bynaus",
+   "looks": "Shorter than most humanoids, with lilac skin, enlarged skulls and no visible sex. Dark purple hair grows down both sides of the neck, and the ears are lopsided. They live in mirrored pairs with matching clothes. Each wears a small blinking device on the side of the head and a data buffer at the waist.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Bynar",
+   "notes": "First contact: 2153"
+  },
+  {
+   "species": "Caitian",
+   "quadrant": "Alpha",
+   "federation": "Yes: member by 2286",
+   "homeworld": "Cait",
+   "looks": "Cat-like humanoids with short faces, pointed triangular ears and wide eyes with upright slit pupils. Fur is orange, brown, gray or black, solid or patterned. They have fangs, whiskers and a tail, and four or five fingers per hand. Many have soft, purring voices.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Caitian",
+   "notes": null
+  },
+  {
+   "species": "Cardassian",
+   "quadrant": "Alpha",
+   "federation": "No",
+   "homeworld": "Cardassia Prime",
+   "looks": "Gray-skinned humanoids with straight black or dark brown hair that whitens with age, usually slicked back on men. Paired ridges run down each side of the neck, and a spoon-shaped ridge sits in the middle of the forehead. Heavy brow ridges make the eyes look deep-set. Women often show blue coloring on the forehead and neck ridges.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Cardassian",
+   "notes": null
+  },
+  {
+   "species": "Chameloid",
+   "quadrant": "Not stated",
+   "federation": "Not stated",
+   "homeworld": "Arc",
+   "looks": "Shapeshifters whose natural form is a shapeless cluster of tubes. They can take almost any humanoid or non-humanoid shape at will, clothing included, from a child to a huge hairy alien.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Chameloid",
+   "notes": null
+  },
+  {
+   "species": "Changeling",
+   "quadrant": "Gamma",
+   "federation": "No (Dominion)",
+   "homeworld": "a rogue planet in the Omarion Nebula",
+   "looks": "In their true state Changelings are a thick, orange, jelly-like liquid that can flow, pool and reshape into nearly any solid object, creature or person, even fire or a cloud. Most imitate humanoids perfectly; Odo never managed it, and his smooth, simplified face was later copied by other Founders. Young ones must revert to liquid every 16 to 18 hours or their form begins to flake apart.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Changeling",
+   "notes": null
+  },
+  {
+   "species": "Child of Tama",
+   "quadrant": "Alpha",
+   "federation": "In Starfleet by 2381; membership not stated",
+   "homeworld": "Sigma Tama IV (Memory Beta)",
+   "looks": "Hairless humanoids with light brown skin marked by darker red patches, densest on the head, where white blood shows through small arteries. Long slit nostrils; no outer ears, just small holes set high on the skull. A big ridge runs from nose to back of head, with smaller bony ridges or skin flaps at the sides. Thumbs are long with sucker-like tips. Both sexes share these traits.",
+   "source": "DITL species list",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Tamarian",
+   "notes": null
+  },
+  {
+   "species": "Deltan",
+   "quadrant": "Alpha",
+   "federation": "Yes: joined 2223 (reference book); member by the 2270s on screen",
+   "homeworld": "Delta IV",
+   "looks": "Look fully Human apart from their completely bald heads; both men and women are hairless on the scalp. Often wear ornate head dresses or headgear. Strikingly attractive to most other species, they give off a strong sexual pull that can distract crewmates, so Deltans in Starfleet take an oath of celibacy. Their touch can also ease pain, though it does not heal wounds.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Deltan",
+   "notes": null
+  },
+  {
+   "species": "Denobulan",
+   "quadrant": "Beta",
+   "federation": "Not stated",
+   "homeworld": "Denobula",
+   "looks": "Human-like skin, with ridges running from the forehead down to the cheeks, a heavy brow under a high, receding hairline, a crease up the middle of the forehead and a ridged chin. More ridges run along the spine. Toenails are dark brown with yellow stripes. Adult men have a line of chest hair up to the neck.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Denobulan",
+   "notes": null
+  },
+  {
+   "species": "Dopterian",
+   "quadrant": "Alpha",
+   "federation": "Not stated",
+   "homeworld": "Dopteria",
+   "looks": "Small humanoids who are distant cousins of the Ferengi and look it, with a Ferengi-style nose and features. Like Ferengi, their minds cannot be read by telepaths such as Betazoids. Often found as petty thieves and shady traders around the Alpha Quadrant.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Dopterian",
+   "notes": null
+  },
+  {
+   "species": "Dosi",
+   "quadrant": "Gamma",
+   "federation": "Not stated",
+   "homeworld": "Dosi",
+   "looks": "Human-like in height but stockier and more muscular. Underneath they have white skin and head hair, though most shave their heads and paint their bodies, so neither shows. Faces are usually painted red, crossed with white lines and dotted with blue; more white lines mean more wealth and power. Body designs vary, such as red stripes with black dots.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Dosi",
+   "notes": "Looks from Memory Beta (licensed)"
+  },
+  {
+   "species": "Edosian",
+   "quadrant": "Alpha",
+   "federation": "Not stated (likely; served in Starfleet)",
+   "homeworld": "Edos",
+   "looks": "Slender but surprisingly powerful beings built on a three-way plan: three arms and three legs spaced around the body. Each hand ends in just three digits, sometimes called hand-toes. Despite the light frame, one blow can split a desk, and an angry Edosian lets out a deep, rasping roar. Some smoke, and a few go about wearing respirators.",
+   "source": "Memory Beta (licensed)",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Edosian",
+   "notes": "First contact: before 2161"
+  },
+  {
+   "species": "Efrosian",
+   "quadrant": "Alpha, Beta (inferred: Federation member)",
+   "federation": "Yes: member by the late 23rd century",
+   "homeworld": "Efros Delta",
+   "looks": "Humanoids with pronounced cranial ridges running over the skull and brow, vivid blue eyes and white hair. Men usually let that white hair grow long and wear long, flowing mustaches.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Efrosian",
+   "notes": null
+  },
+  {
+   "species": "El-Aurian",
+   "quadrant": "Not stated",
+   "federation": "Not stated",
+   "homeworld": "the El-Aurian system",
+   "looks": "Outwardly indistinguishable from Humans, showing the same spread of builds, skin tones and features, so nothing marks them at a glance. Their difference is time: they can live many centuries, stay healthy at around seven hundred, and reportedly age only when they choose. They mature at a normal humanoid pace. Many favour distinctive clothing; Guinan is known for elaborate, oversized hats.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/El-Aurian",
+   "notes": "First contact: 1893"
+  },
+  {
+   "species": "Exocomp",
+   "quadrant": "Alpha, Beta (inferred: made in the Federation)",
+   "federation": "Recognised as sentient by 2380",
+   "homeworld": null,
+   "looks": "Small, limbless utility robots that float on built-in antigravity. They have no face or hands; a prominent nozzle at the front does the work, and an inner micro-replicator makes whatever tool a job needs. Inside sit a boridium power converter and an axionic chip network that grows new pathways as they learn. Instructions can be keyed in through a command pad.",
+   "source": "Memory Beta",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Exocomp",
+   "notes": null
+  },
+  {
+   "species": "Ferengi",
+   "quadrant": "Alpha",
+   "federation": "Applied 2381; ally, not a member by 2384",
+   "homeworld": "Ferenginar",
+   "looks": "Shorter than Humans, with orange-brown skin, an enlarged ridged skull, a wrinkled nose and sharp teeth. Their huge ears (lobes) are bigger on men than women. Mostly hairless, though elders may grow ear hair. Blue fingernails and long blue toenails. Men often wear a cloth headdress.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Ferengi",
+   "notes": "First contact: 2364"
+  },
+  {
+   "species": "Gorn",
+   "quadrant": "Beta",
+   "federation": "No",
+   "homeworld": "Gornar",
+   "looks": "Hulking cold-blooded reptiles about 2 m tall, with green, rubbery skin and red blood. Many times stronger than most humanoids and extremely tough. Ears are bare holes on the sides of the skull; mouths full of sharp teeth; hands and feet end in vicious claws. Some have silvery, faceted insect-like eyes, others normal pupils. Females have breasts. Hatchlings are white, four-legged and tailed, greening as they grow.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Gorn",
+   "notes": null
+  },
+  {
+   "species": "Grazerite",
+   "quadrant": "Alpha",
+   "federation": "Yes: member by the late 24th century",
+   "homeworld": "Grazer",
+   "looks": "Sturdy humanoids with a bovine look: a broad, cow-like snout and a heavy, deeply creased brow. Their thick hide is covered in short, soft down. Two gently curved horns, up to about 10 cm long, rise from the top of the skull; in the early 2370s it was fashionable to hide them under a snug cloth cowl. They need very little sleep.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Grazerite",
+   "notes": null
+  },
+  {
+   "species": "Hekaran",
+   "quadrant": "Alpha, Beta (inferred: Federation member)",
+   "federation": "Yes (no year)",
+   "homeworld": "Hekaras II",
+   "looks": "Close to Human in overall look, set apart mainly by ridges across the cranium. Otherwise their height, build and colouring fall within the normal Human range.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Hekaran",
+   "notes": null
+  },
+  {
+   "species": "Hirogen",
+   "quadrant": "Delta",
+   "federation": "No",
+   "homeworld": "none (nomadic)",
+   "looks": "Huge hunters: adult males stand taller than most humanoids, with heavy muscle and mottled, reptile-like skin. Strong, keen-sensed and very hard to sedate; they can briefly survive Y-class environments. On the hunt they wear bulky armor with built-in life support and a breathing mask covering mouth and nose, and paint their faces and helmets before a hunt and after a kill. Females are rarely seen.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Hirogen",
+   "notes": null
+  },
+  {
+   "species": "Horta",
+   "quadrant": "Alpha",
+   "federation": "Yes: member by 2380 (novel)",
+   "homeworld": "Janus VI",
+   "looks": "A non-humanoid, silicon-based burrower with a low, mound-like mineral body whose tissue resembles fibrous asbestos. It moves through solid rock by secreting a fierce acid, leaving perfectly round tunnels behind, and is hard to pick up on tricorders. Its hide shrugs off a light phaser. It tolerates oxygen for long spells. Eggs are round silicon spheres, guarded by a single mother.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Horta",
+   "notes": null
+  },
+  {
+   "species": "Human",
+   "quadrant": "Alpha",
+   "federation": "Yes: founding member, 2161",
+   "homeworld": "Earth",
+   "looks": "Bipedal primates with two hands and two feet, five digits on each, and opposable thumbs. Skin, hair, eye colour, height and build vary widely. Physically average: not as strong as Klingons or Vulcans.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Human",
+   "notes": "First contact: 2063"
+  },
+  {
+   "species": "Human Augment",
+   "quadrant": "(as Human)",
+   "federation": "No: augments are barred from Starfleet",
+   "homeworld": null,
+   "looks": "Look like ordinary Humans, with nothing visible to give them away, but are built far beyond the norm: roughly five times a normal Human's strength and toughness, very agile, sharper senses, a heart twice as strong and lungs half again as efficient. Disease-resistant, long-lived and intelligent, they shrug off several phaser stuns. Expect arrogance and ambition.",
+   "source": null,
+   "memory_alpha": null,
+   "notes": "Uses Human's entry"
+  },
+  {
+   "species": "Illyrian",
+   "quadrant": "Beta",
+   "federation": "No (barred by the ban on genetic engineering)",
+   "homeworld": "the Vaultera Nebula (original settlement)",
+   "looks": "No single look: Illyrians reshape their own bodies through genetic engineering to suit each new world, so individuals vary enormously. Some have cranial ridges, bumpy foreheads, spiky brows, pointed ears or unusually structured eyes; others have webbed hands and feet. Some pass as entirely Human. Engineered traits can include greater strength and an immune system that destroys infections directly.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Illyrian",
+   "notes": "First contact: 2154"
+  },
+  {
+   "species": "Jem'Hadar",
+   "quadrant": "Gamma",
+   "federation": "No (Dominion)",
+   "homeworld": null,
+   "looks": "Genetically engineered soldiers, all male, far stronger and tougher than Humans. Adults have pale, bluish-white, scaly reptilian hide with heavy folds down the neck, a broad rhino-like nose, a bony plated crown and a ring of small horns framing the face. Infants look almost human and reach adulthood within days. They wear stiff-collared armored uniforms with a tube feeding them ketracel-white.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Jem'Hadar",
+   "notes": null
+  },
+  {
+   "species": "Karemma",
+   "quadrant": "Gamma",
+   "federation": "No (Dominion)",
+   "homeworld": "Karemma",
+   "looks": "Tall, slender humanoids with dark hair combed straight back from the brow. A prominent smooth ridge runs up the middle of the forehead, and thin folds of skin wrap around the eyes, the nose and the mouth, giving the face a creased, layered look. They are the Dominion's merchants and traders.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Karemma",
+   "notes": null
+  },
+  {
+   "species": "Kazon",
+   "quadrant": "Delta",
+   "federation": "No",
+   "homeworld": null,
+   "looks": "Rugged humanoids with heavy ridges across the forehead and thick, matted black or brown hair that grows in clumps rather than single strands. Most have copper-toned skin; a minority are darker brown. They cannot safely look at a Medusan without a special filtered visor.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Kazon",
+   "notes": null
+  },
+  {
+   "species": "Kellerun",
+   "quadrant": "Alpha",
+   "federation": "Not stated",
+   "homeworld": "Kellerun",
+   "looks": "Humanoids whose most obvious feature is a pair of large, sharply pointed ears, close to but not quite the same as those of their old enemies the T'Lani. Both sexes are seen. In the 24th century they commonly wore their hair pulled up into a topknot bun.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Kellerun",
+   "notes": null
+  },
+  {
+   "species": "Kelpien",
+   "quadrant": "Alpha and Beta",
+   "federation": "Yes: member by the 31st century",
+   "homeworld": "Kaminar",
+   "looks": "Tall, lanky and hairless, with brownish-orange skin, smoother in females. Large eyes see into the ultraviolet and pick up body heat. Tendril-like threat ganglia fan out from the back of the head when danger is near. After the Vahar'ai the ganglia drop off and keratin quills grow in their place, able to extend and fire spines. Elderly males may grow facial hair; pregnant females show red forehead spots.",
+   "source": "Memory Beta (licensed)",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Kelpien",
+   "notes": null
+  },
+  {
+   "species": "Klingon",
+   "quadrant": "Beta",
+   "federation": "No (allies)",
+   "homeworld": "Qo'noS",
+   "looks": "A heavy ridge runs over the forehead and skull, sometimes swept into a long crest. Skin ranges from olive and brown to purple, blue or a metallic sheen. Hair is usually long and wavy; many men are bearded, some bald. Women have ridges across the chest and shoulders. Some have sharp, talon-like nails.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Klingon",
+   "notes": null
+  },
+  {
+   "species": "Klingon QuchHa'",
+   "quadrant": "(as Klingon)",
+   "federation": "No (allies)",
+   "homeworld": null,
+   "looks": "Klingons whose ancestors caught the 22nd-century augment virus: they lack the forehead ridges and look much more Human, and the smooth brow is passed to their children. Otherwise they share Klingon build and dress. The virus also caused subtle neural and personality changes. A cure apparently appeared by the late 23rd century, after which ridged Klingons were the norm again.",
+   "source": null,
+   "memory_alpha": null,
+   "notes": "Uses Klingon's entry"
+  },
+  {
+   "species": "Krenim",
+   "quadrant": "Delta",
+   "federation": "No",
+   "homeworld": "Krenna",
+   "looks": "Human-sized and humanoid, with both men and women seen. Their most distinctive feature is a set of bony lumps at the temples, each ringed by a web-like pattern on the skin. Otherwise they look much like Humans. In the restored timeline their officers were courteous, but in other timelines they fought ruthlessly with time-altering weapons ships.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Krenim",
+   "notes": "Looks from Memory Beta (licensed)"
+  },
+  {
+   "species": "Kwejian",
+   "quadrant": "Not stated",
+   "federation": "No (pre-warp)",
+   "homeworld": "Kwejian",
+   "looks": "Look essentially Human, with one heart and adrenaline that acts much as in Humans. Rare empaths are born among them; when one chants to call on the gift, or feels strong emotion, a glowing pattern lights up across the forehead. Otherwise nothing sets a Kwejian apart from a Human crowd.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Kwejian",
+   "notes": null
+  },
+  {
+   "species": "Kzinti",
+   "quadrant": "Alpha",
+   "federation": "Not stated",
+   "homeworld": "Kzin",
+   "looks": "Big, cat-like predators walking upright on digitigrade legs. Males top two metres, with broad, hunched shoulders over a narrow waist and fairly slim limbs. Orange fur covers the body; the face has yellow eyes, prominent fangs and large ears shaped like bat wings. Each hand has four fingers, and a long tail trails behind. Inside, braced ribs and several hearts. They breathe Earth-like air.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Kzinti",
+   "notes": null
+  },
+  {
+   "species": "Lanthanite",
+   "quadrant": "Not stated",
+   "federation": "Not stated",
+   "homeworld": null,
+   "looks": "Outwardly identical to Humans, so a Lanthanite can live unnoticed among them for centuries; a distinctive accent is the only giveaway. They are almost ageless, living many thousands of years.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Lanthanite",
+   "notes": null
+  },
+  {
+   "species": "Liberated Borg",
+   "quadrant": "(as Borg)",
+   "federation": "Depends on the person's original species",
+   "homeworld": null,
+   "looks": "Former drones cut off from the Collective and rebuilding their individuality. Most still carry leftover implants that could not be safely removed, plus scars where others were cut out. Skin may keep the pallid Borg tone and lost hair may not return. Their original species shows through: many look Human, others not. Some still have ocular implants or metal plating on the face.",
+   "source": null,
+   "memory_alpha": null,
+   "notes": "Uses Borg's entry; Looks from Memory Beta (licensed)"
+  },
+  {
+   "species": "Lissepian",
+   "quadrant": "Alpha and Beta",
+   "federation": "Not stated",
+   "homeworld": "Lissepia",
+   "looks": "Hairless humanoids with a large, high skull and distinctive lumpy growths along the lower face that look like a beard. Both men and women are seen. Known as traders and skilled artisans.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Lissepian",
+   "notes": "Looks from Memory Beta (licensed)"
+  },
+  {
+   "species": "Lurian",
+   "quadrant": "Alpha, Beta (inferred: serves in Starfleet)",
+   "federation": "In Starfleet by 2384; membership not stated",
+   "homeworld": "Luria",
+   "looks": "Big, heavy humanoids around two meters tall and far broader than a Human. Skin is gray or tan; the long, narrow head is usually bald, with small deep-set eyes, a snub puggish nose and a wide mouth. Inside they have several hearts, at least four lungs and two stomachs, which makes them unusually hard to injure or poison.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Lurian",
+   "notes": null
+  },
+  {
+   "species": "Lysian",
+   "quadrant": "Not stated",
+   "federation": "Not stated",
+   "homeworld": "Lysia",
+   "looks": "Not described on Memory Alpha or Memory Beta",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Lysian",
+   "notes": null
+  },
+  {
+   "species": "Malcorian",
+   "quadrant": "Alpha and Beta",
+   "federation": "No (pre-warp contact)",
+   "homeworld": "Malcor III",
+   "looks": "Human-like, with an enlarged forehead split into raised cranial lobes. Hands have no separate fingers; the digits are joined into a mitten-like shape. Inside, the heart sits low in the chest and the gut high, with uneven ribs (16 on one side, 15 on the other), and the pulse is taken at the wrist. Some men grow facial hair, and some wear glasses.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Malcorian",
+   "notes": null
+  },
+  {
+   "species": "Malon",
+   "quadrant": "Delta",
+   "federation": "No",
+   "homeworld": "Malon Prime",
+   "looks": "Humanoids with yellowish-brown skin, a broad nose with distinctively shaped nostrils and a slight ridge across the forehead. Hair is brown, thick and wavy in youth and grows from mid-scalp behind the ridge; older Malon recede or go bald. Crews of waste-export freighters are often covered in sores and scarring from exposure to theta radiation.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Malon",
+   "notes": null
+  },
+  {
+   "species": "Medusan",
+   "quadrant": "Alpha, Beta (inferred: serve as navigators on Starfleet ships; Federation ambassador)",
+   "federation": "Not stated; had a Federation ambassador",
+   "homeworld": "Medusa (Xi Hydrae IV)",
+   "looks": "Formless, non-corporeal energy beings with no physical body, living together as genderless hive minds. Their true appearance is so hideous that seeing one drives corporeal viewers mad and can kill through organ failure; even a reflection can cause catatonia and memory loss. Vulcans can look only through a specially filtered visor. When dealing with other species, Medusans travel inside an opaque carrier pod or a containment suit.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Medusan",
+   "notes": null
+  },
+  {
+   "species": "Mintakan",
+   "quadrant": "Alpha, Beta (inferred: Federation scientists observe them)",
+   "federation": "No (pre-warp)",
+   "homeworld": "Mintaka III",
+   "looks": "Bronze Age humanoids who look strikingly like Vulcans, with pointed ears and upswept, arched eyebrows. They are thought to be an early offshoot of Vulcan stock. Unlike Vulcans, they show emotion openly and lack stoic reserve.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Mintakan",
+   "notes": null
+  },
+  {
+   "species": "Nausicaan",
+   "quadrant": "Beta",
+   "federation": "Not stated",
+   "homeworld": "Nausicaa",
+   "looks": "Hulking, heavily muscled humanoids, often over two metres tall and very strong. Bony, ash-grey faces with heavy ridges; some carry a line of four small horns down the forehead, and 22nd-century ones show yellowish-pink skin with extra brow spikes. Sharp tusks jut from both corners of the mouth. Some have black eyes with yellow irises that glow red in anger. Often armed with knives, swords or disruptors.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Nausicaan",
+   "notes": "First contact: 2151"
+  },
+  {
+   "species": "Ocampa",
+   "quadrant": "Delta",
+   "federation": "No formal relations (licensed source)",
+   "homeworld": "Ocampa",
+   "looks": "Human-looking people distinguished by folds of skin curling around the ears; babies are born without them and the folds develop with age. Their lives are fleeting, with a natural span of only about nine years, so they mature fast and age visibly within a few short years.",
+   "source": "Memory Beta (licensed)",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Ocampa",
+   "notes": null
+  },
+  {
+   "species": "Orion",
+   "quadrant": "Alpha",
+   "federation": "No (non-aligned)",
+   "homeworld": "Orion",
+   "looks": "Humanoids with green skin, sometimes with a yellowish or bluish undertone. Hair is usually green or black, though red, brown and white also occur; some men are bald. Men are often tall and heavily muscled.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Orion",
+   "notes": "First contact: 2130s"
+  },
+  {
+   "species": "Osnullus",
+   "quadrant": "Alpha, Beta (inferred: serves in Starfleet)",
+   "federation": "In Starfleet since the 2250s; membership not stated",
+   "homeworld": null,
+   "looks": "Humanoid bodies topped by a large, decidedly non-humanoid head with no mouth at all and six eyes: two big ones and four smaller. Skin colour varies between individuals, including shades of pink and purple.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Osnullus",
+   "notes": null
+  },
+  {
+   "species": "Pakled",
+   "quadrant": "Alpha",
+   "federation": "Not stated",
+   "homeworld": "Pakled Planet",
+   "looks": "Heavy, round-bodied humanoids whose bulk is mostly muscle. The head is round and largely hairless, with a heavy brow jutting over a sloping forehead and downward-slanting eyes that give a sleepy look. Skin is a pale greyish white. They shrug off pain and injuries that would kill others. Rank shows in headgear: the bigger the helmet, the more important the wearer.",
+   "source": "DITL",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Pakled",
+   "notes": null
+  },
+  {
+   "species": "Paradan",
+   "quadrant": "Gamma",
+   "federation": "Not stated",
+   "homeworld": "Parada IV",
+   "looks": "Humanoid, and broadly Human in shape. Their most notable trait is not seen but smelled: their skin gives off an odour that strengthens or fades with mood, and it is strongest when they are upset, which makes them hard to hide feelings around. They are also masters at building replicants, near-perfect living copies of other people.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Paradan",
+   "notes": null
+  },
+  {
+   "species": "Reman",
+   "quadrant": "Alpha and Beta",
+   "federation": "Not stated",
+   "homeworld": "Remus",
+   "looks": "Pale-skinned humanoids with pointed ears and distinctive facial features, adapted to the endless night side of their tidally locked world. Their large eyes see well in dim light but are painfully sensitive to bright light, so they keep to shadow and underground spaces. Physically very strong, agile and tireless, they are also telepathic, and their blood is dark purple.",
+   "source": "Memory Beta Remus (licensed)",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Reman",
+   "notes": null
+  },
+  {
+   "species": "Rigellian Chelon",
+   "quadrant": "Beta",
+   "federation": "Joined 2164 (novel) or 2275 (RPG); not on screen",
+   "homeworld": "Rigel III",
+   "looks": "Big, upright reptiles descended from saber-toothed turtles, standing roughly 1.75 to 2 m tall. Their protective shells make them hardy but not agile, and their fangs give a strong bite. Under stress or in combat their skin secretes a deadly contact poison, which can be passed on with a claw strike. They have a single sex and lay eggs. Strong swimmers who prefer warm, humid swamps.",
+   "source": "Memory Beta (licensed)",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Rigellian",
+   "notes": null
+  },
+  {
+   "species": "Rigellian Jelna",
+   "quadrant": "Beta",
+   "federation": "Yes (licensed source, no year); Rigel admitted 2164 per a novel",
+   "homeworld": "Rigel III",
+   "looks": "Humanoids of Rigel with four visibly distinct sexes, two male and two female. The more numerous, tougher exosexes are sallow-skinned with eyes of various colours; the gentler endosexes have silvery skin and red eyes. Faces carry colourful patterns and tattoos, hair is threaded with beads, and ornate beaded necklaces are common wear.",
+   "source": "Memory Beta (licensed)",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Rigellian",
+   "notes": null
+  },
+  {
+   "species": "Risian",
+   "quadrant": "Alpha, Beta (inferred: Federation member)",
+   "federation": "Yes (no year)",
+   "homeworld": "Risa",
+   "looks": "Indistinguishable from Humans at a glance, apart from a small, button-like ornament set in the middle of the forehead. Beneath the skin they are built differently, enough that a Risian clinic could struggle to treat a Human patient. Their warm, resort homeworld shapes the relaxed, pleasure-focused image most visitors have of them.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Risian",
+   "notes": null
+  },
+  {
+   "species": "Romulan",
+   "quadrant": "Alpha and Beta",
+   "federation": "No",
+   "homeworld": "Romulus",
+   "looks": "Look like Vulcans, with pointed ears, upswept eyebrows and varied skin tones. Many have a pair of brow ridges forming a V on the forehead; others have none and pass for Vulcans. Their copper-based blood shows green in the arteries and rust-coloured in the veins.",
+   "source": "MA Romulan Star Empire: Alpha in dialogue, Beta in reference works",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Romulan",
+   "notes": "First contact: 2266"
+  },
+  {
+   "species": "Satarran",
+   "quadrant": "Not stated",
+   "federation": "Not stated",
+   "homeworld": "Sothis III",
+   "looks": "Humanoid in shape but far tougher than they look: stronger than Klingons, and able to take a Type 2 phaser hit with little effect, so two simultaneous shots are needed to drop one. They can wear a convincing Human disguise; a phaser blast partly stripping it reveals their real, quite different face beneath.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Satarran",
+   "notes": null
+  },
+  {
+   "species": "Saurian",
+   "quadrant": "Alpha, Beta (inferred: serves in Starfleet)",
+   "federation": "In Starfleet since the 2250s; membership not stated",
+   "homeworld": null,
+   "looks": "Lizard-like humanoids with scaly skin in pink or grey tones. Large eyes, black or yellow, have both vertical and horizontal lids and see an unusually wide spectrum. They have six nasal passages, and each individual's dorsal ridge is as unique as a fingerprint. Once a year they shed their skin. They reproduce asexually, lay eggs in clutches, and speak in clicks and pops.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Saurian",
+   "notes": null
+  },
+  {
+   "species": "Selay",
+   "quadrant": "Alpha, Beta (inferred: applied to join the Federation)",
+   "federation": "Applied 2364",
+   "homeworld": "Selay",
+   "looks": "Tall, broad-shouldered reptilian humanoids with sleek scales in shades such as green or pink. Cobra-like markings cover the head, and folds of skin flare around the neck like a cobra's hood. Small eyes and a lipless mouth give them a menacing look. They have a keen sense of smell and are offended by the odor of their Antican rivals.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Selay",
+   "notes": null
+  },
+  {
+   "species": "Sheliak",
+   "quadrant": "Alpha, Beta (inferred: share a border with the Federation (Treaty of Armens))",
+   "federation": "No (Treaty of Armens)",
+   "homeworld": "the Shelia system",
+   "looks": "Non-humanoid R-3 class beings with nothing in common with humanoid shape. Seen only on viewscreens as a dark mass of folds, slick with mucus, with something like a head. They keep their surroundings at their own body temperature.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Sheliak",
+   "notes": null
+  },
+  {
+   "species": "Skrreea",
+   "quadrant": "Gamma",
+   "federation": "No (settled on Draylon II)",
+   "homeworld": "Skrree",
+   "looks": "Look much like Humans except for their rough, uneven skin, which constantly sheds flakes; outsiders who don't know this often think them dirty. Women are usually taller and heavier than men, fitting their matriarchal, farming society. Typically seen in worn, ragged clothing as refugees.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Skrreea",
+   "notes": null
+  },
+  {
+   "species": "Son'a",
+   "quadrant": "Beta",
+   "federation": "Not stated",
+   "homeworld": "Son'a Prime (Memory Beta)",
+   "looks": "Humanoids descended from Ba'ku exiles, now desperately fighting age and disease. Their faces and bodies are held taut by repeated skin-stretching surgery and toxin purges, and some wear scarves to hide the surgical seams. Their uniforms are textured synthetic jumpsuits with vests, knee-high boots, gloves and metal cinches, the number over each shoulder marking rank.",
+   "source": "Memory Beta (licensed)",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Son'a",
+   "notes": null
+  },
+  {
+   "species": "Talarian",
+   "quadrant": "Alpha",
+   "federation": "No",
+   "homeworld": null,
+   "looks": "Humanoids whose hairless skulls swell at the crown into two lobes sweeping back over the head. Males of every age wear a short, thin braid growing from between those lobes, and grown men often have full beards. They bleed red. Talarians wear gloves when they must touch aliens, and their uniforms differ for youths, officers and senior officers.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Talarian",
+   "notes": null
+  },
+  {
+   "species": "Talaxian",
+   "quadrant": "Delta",
+   "federation": "Not stated",
+   "homeworld": "Talax",
+   "looks": "Stocky, densely muscled humanoids. Pale skin carries large yellow-to-reddish-brown spots across the head, arms and body, and a ginger plume of hair tops the head; males also grow ginger side-whiskers from puberty. A raised Y-shaped bony ridge crosses the upper chest. Feet are spotted with long toes, the little toe as big as the innermost one. They have two spines and red blood.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Talaxian",
+   "notes": null
+  },
+  {
+   "species": "Tellarite",
+   "quadrant": "Alpha",
+   "federation": "Yes: founding member, 2161",
+   "homeworld": "Tellar Prime",
+   "looks": "Stout and usually shorter than Humans, with pig-like snouts, often bearded, and most with small lower tusks. Their hands can look hoof-like, and some have only three fingers.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Tellarite",
+   "notes": "First contact: 2152"
+  },
+  {
+   "species": "Terran",
+   "quadrant": "(as Human)",
+   "federation": "No (mirror universe)",
+   "homeworld": null,
+   "looks": "Mirror-universe Humans, physically almost identical to their prime-universe counterparts. The one known biological difference is that their eyes are more sensitive to bright light, so Terran starships and habitats are kept noticeably darker than Federation ones.",
+   "source": null,
+   "memory_alpha": null,
+   "notes": "Uses Human's entry"
+  },
+  {
+   "species": "Tholian",
+   "quadrant": "Alpha",
+   "federation": "No",
+   "homeworld": "Tholia",
+   "looks": "Non-humanoid crystalline beings roughly as tall as a Human, with a hard, faceted mineral carapace, mostly in shades of red. The torso stands on six thin jointed legs spaced around its base, and two arms end in many-fingered hands. They need intense heat, around 480 K; cooler air cracks the shell and real cold freezes and shatters them. Each has both male and female organs.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Tholian",
+   "notes": null
+  },
+  {
+   "species": "Trabe",
+   "quadrant": "Delta",
+   "federation": "No",
+   "homeworld": null,
+   "looks": "Mammalian humanoids from the Delta Quadrant planet Trabus, broadly Human-like in form, with both men and women. Neither MA nor MB gives any more detail of their features or dress.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Trabe",
+   "notes": null
+  },
+  {
+   "species": "Trill",
+   "quadrant": "Alpha",
+   "federation": "Yes: joined 2285 (reference books, not on screen)",
+   "homeworld": "Trill",
+   "looks": "Look Human apart from two rows of dark spots running from the forehead down each side of the body to the feet. Every pattern is unique, like a fingerprint, and skin tone varies. A few Trill have facial ridges instead of spots. Their hands are noticeably cold to the touch.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Trill",
+   "notes": null
+  },
+  {
+   "species": "Ullian",
+   "quadrant": "Not stated",
+   "federation": "Not stated",
+   "homeworld": null,
+   "looks": "Human-looking telepaths whose skulls bulge outward at the sides of the head in smooth, hairless swellings, giving the head a wide, rounded look above the ears.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Ullian",
+   "notes": null
+  },
+  {
+   "species": "Vau N'Akat",
+   "quadrant": "Delta",
+   "federation": "No",
+   "homeworld": "Solum",
+   "looks": "Gray-skinned humanoids with tendrils in place of hair, long furrows running down the face, and reddish markings over the nose. When they control technology with their minds, their pupils and the patterns across skin and tendrils glow white. They can build suits filled with bioserum that preserve and boost the wearer's vitality.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Vau_N'Akat",
+   "notes": null
+  },
+  {
+   "species": "Vidiian",
+   "quadrant": "Delta",
+   "federation": "No",
+   "homeworld": "Vidiia Prime",
+   "looks": "A healthy Vidiian looks broadly Human: two eyes, nose and mouth, no eyebrows, a high swept-back hairline over a slightly enlarged forehead, and a faint ridge running down to the nose. The Phage devours skin and organs, so most survivors are a mottled patchwork of grafted alien skin and transplanted parts, giving a ravaged look. They carry a combined weapon, scanner and surgical tool.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Vidiian",
+   "notes": null
+  },
+  {
+   "species": "Vorta",
+   "quadrant": "Gamma",
+   "federation": "No (Dominion)",
+   "homeworld": null,
+   "looks": "Pale-skinned humanoids with violet eyes and long ears that run up and fuse into the side of the head. Engineered by the Founders, they have sharp hearing but poor eyesight, very limited taste, and immunity to most poisons. Both males and females exist. Dead Vorta are replaced by clones that keep their memories, and each carries a termination implant for use if captured.",
+   "source": "Memory Beta (licensed); MA Dominion",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Vorta",
+   "notes": null
+  },
+  {
+   "species": "Vulcan",
+   "quadrant": "Beta",
+   "federation": "Yes: founding member, 2161",
+   "homeworld": "Vulcan",
+   "looks": "Human-like, set apart by pointed ears and upswept eyebrows. Skin is usually pale with a bronze or greenish cast, sometimes brown. Hair is mostly straight, glossy and black. Men average about 2 m and 70 kg, women about 1.7 m and 50 kg. Their copper-based blood is green.",
+   "source": "MA 40 Eridani A: \"this Beta Quadrant star\"",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Vulcan",
+   "notes": "First contact: 2063"
+  },
+  {
+   "species": "Wadi",
+   "quadrant": "Gamma",
+   "federation": "No",
+   "homeworld": "Tomorela IV",
+   "looks": "Near-Human in size and weight, with skin ranging from pale to dark brown and hair from blond to black. Their most striking feature is decoration: clan marks and other symbols painted in purple ink across the forehead and elsewhere on the body.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Wadi",
+   "notes": "Looks from Memory Beta (licensed)"
+  },
+  {
+   "species": "Xahean",
+   "quadrant": "Not stated",
+   "federation": "Not stated",
+   "homeworld": "Xahea",
+   "looks": "Mostly humanoid, with sharp teeth and dark hands ending in claw-tipped fingers; the claws are larger in females than males. Faces bear line-like patterns, blue or dark and sometimes slightly raised. They have extra inner eyelids at the sides of each eye, visible only when blinking. They can raise spines along the back, turn almost invisible, and influence machines at a distance. Their blood is orange.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Xahean",
+   "notes": null
+  },
+  {
+   "species": "Xindi",
+   "quadrant": "Beta",
+   "federation": "In Starfleet by 2382; membership not stated",
+   "homeworld": "Xindus",
+   "looks": "Not one look but six related species from Xindus, all marked by ridges across the cheekbones and forehead: Human-like Primates; Arboreals with grey, blond or red fur, long sharp nails and a ridge from nose to crown; scaly Reptilians; insect-like, genderless Insectoids; water-dwelling Aquatics; and the lost Avians. Despite their very different bodies, over 99.5% of their key DNA matches.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Xindi",
+   "notes": null
+  },
+  {
+   "species": "Xindi-Aquatic",
+   "quadrant": "(as Xindi)",
+   "federation": "In Starfleet by 2382 (Xindi); membership not stated",
+   "homeworld": null,
+   "looks": "Non-humanoid water dwellers that live and travel entirely underwater. Greenish skin is blotched with olive; slit-pupilled eyes see well beneath the surface. Forelimbs have three webbed, short-clawed fingers, the hind limbs are fins, and a tail steers. Females are larger with rougher skin and more humanoid faces; males are slimmer, smoother and round-faced. They share the Xindi cheekbone fold.",
+   "source": null,
+   "memory_alpha": null,
+   "notes": "Uses Xindi's entry"
+  },
+  {
+   "species": "Xindi-Arboreal",
+   "quadrant": "(as Xindi)",
+   "federation": "Member by 2311 (reference book); in Starfleet by 2382",
+   "homeworld": null,
+   "looks": "Hair-covered Xindi, at least on the head and hands, with gray, blond or red hair. Dark eyes and a ridge running from the nose over the top of the head; large, almost horse-like teeth; long, sharp, sloth-like nails. Skin ranges from light beige to darker brown. Calm, seemingly lethargic, and wary of deep water. Councilors wore long gold coats trimmed with white fur.",
+   "source": null,
+   "memory_alpha": null,
+   "notes": "Uses Xindi's entry"
+  },
+  {
+   "species": "Xindi-Insectoid",
+   "quadrant": "(as Xindi)",
+   "federation": "Allied by 3190; membership not stated",
+   "homeworld": null,
+   "looks": "Insect-like Xindi bearing the cheek ridges common to all Xindi; by the 32nd century some look more humanoid while keeping clear insect traits. Genderless and short-lived (about twelve years), they lay large egg clusters kept in shipboard hatcheries. They speak in rapid clicks. Envoys wear long robes; soldiers wear black body armour and carry rifles.",
+   "source": null,
+   "memory_alpha": null,
+   "notes": "Uses Xindi's entry"
+  },
+  {
+   "species": "Xindi-Primate",
+   "quadrant": "(as Xindi)",
+   "federation": "In Starfleet by 2382; membership not stated",
+   "homeworld": null,
+   "looks": "Ape-like humanoids and the Xindi who look most like typical humanoids. Skin tone varies as widely as among Humans, and most have ten fingers. Like all Xindi they have distinctive ridges along the cheekbones. Foreheads are large and high, and they have no eyebrows. Other Xindi regard them as fair and trustworthy; they rank among the most intellectual Xindi.",
+   "source": null,
+   "memory_alpha": null,
+   "notes": "Uses Xindi's entry"
+  },
+  {
+   "species": "Xindi-Reptilian",
+   "quadrant": "(as Xindi)",
+   "federation": "In Starfleet by 2382 (Xindi); membership not stated",
+   "homeworld": null,
+   "looks": "Aggressive reptilian humanoids, stronger and hardier than Humans. Their faces are deeply wrinkled and ridged under yellow-to-brown scales, with several spikes jutting from the head, a small tusk at each side of the mouth and yellow eyes with vertical slit pupils. Like all Xindi they have a dimpled, bumpy cheekbone. Cold-blooded, they need heated chambers aboard ship.",
+   "source": null,
+   "memory_alpha": null,
+   "notes": "Uses Xindi's entry"
+  },
+  {
+   "species": "Yridian",
+   "quadrant": "Beta",
+   "federation": "No",
+   "homeworld": "Yridia (Memory Beta)",
+   "looks": "Short, wrinkled humanoids, usually bald, though some have curly black or brown hair. Large, pointed, rodent-like ears contrast with small eyes and a small nose. A sunken ridge runs over the whole head and down the nose. Most have no thumbs, just four fingers on each hand. Often seen as information dealers and smugglers.",
+   "source": "Memory Beta (licensed)",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Yridian",
+   "notes": null
+  },
+  {
+   "species": "Zakdorn",
+   "quadrant": "Beta",
+   "federation": "Yes (no year)",
+   "homeworld": "Zakdorn",
+   "looks": "Standard humanoid frame: two arms, two legs, two eyes, a nose and a mouth, so the body itself is unremarkable. The face is what sets them apart: each cheek carries three thick pouches of tough, fibrous tissue, giving a lumpy, jowly look. Expect an air of smug self-assurance to match their long reputation as the galaxy's finest strategic minds.",
+   "source": "Memory Alpha",
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Zakdorn",
+   "notes": null
+  },
+  {
+   "species": "Brikar",
+   "quadrant": "Not stated",
+   "federation": "Not stated",
+   "homeworld": null,
+   "looks": "Very large, massively strong humanoids with hard, rock-like skin that shrugs off blades and falling boulders. They speak in deep growls. Brikar handle cold badly and need EV suits in space. Both males and females are seen.",
+   "source": null,
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Brikar",
+   "notes": "Looks from Memory Beta (licensed)"
+  },
+  {
+   "species": "Ktarian",
+   "quadrant": "Alpha, Beta (inferred: Federation member)",
+   "federation": "Member by the 2370s (licensed source)",
+   "homeworld": null,
+   "looks": "Humanoids with a bold, domed brow: two large bony hemispheres split by ridges that run down to the top of the nose. Eyes have horizontal, goat-like pupils, with irises in shades such as yellow. Females have protective scales on the breasts, since infants grow teeth within weeks. Ktarian-Human hybrids lack both features, showing instead a row of small horns down the forehead.",
+   "source": null,
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Ktarian",
+   "notes": "Looks from Memory Beta (licensed)"
+  },
+  {
+   "species": "Klowahkan",
+   "quadrant": "Alpha, Beta (inferred: serves in Starfleet)",
+   "federation": "In Starfleet in the 2380s; membership not stated",
+   "homeworld": null,
+   "looks": "Bird-like humanoids of average height, covered in feathers in mixed colours including green, white, black, red, yellow and blue. Under threat they can fluff out their down to look bigger, though doing so is considered embarrassing. Some feed by regurgitation. Expect constant food metaphors: their whole culture revolves around cuisine, and food critics rank as nobility.",
+   "source": null,
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Klowahkan",
+   "notes": null
+  },
+  {
+   "species": "Nanokin",
+   "quadrant": "Not stated",
+   "federation": "Not stated",
+   "homeworld": null,
+   "looks": "Tiny non-humanoids with oversized heads and several tentacles. Too small to deal with humanoids directly, they pilot a lifelike humanoid machine suit called a conveyance. They lay egg sacs and breed in vast numbers, and their unstable emotions make them prone to sudden mood swings and erratic behaviour.",
+   "source": null,
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Nanokin",
+   "notes": null
+  },
+  {
+   "species": "Android",
+   "quadrant": "Alpha, Beta (inferred: Soong-types were made in the Federation)",
+   "federation": "n/a",
+   "homeworld": null,
+   "looks": "Soong-type androids are built to look Human, the early models in Noonien Soong's image but with pale gold-tinted skin and yellow eyes; later bodies (such as Juliana Tainer's) can pass as fully Human. Far stronger and tougher than organic beings, with a dense frame that cannot float. Limbs and even the head can be detached and still work; inside are a positronic brain, power cell and servo-fluid systems.",
+   "source": null,
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Android",
+   "notes": null
+  },
+  {
+   "species": "Hologram",
+   "quadrant": "Alpha, Beta (inferred: made in the Federation)",
+   "federation": "n/a",
+   "homeworld": null,
+   "looks": "Sentient holograms are three-dimensional projections of photons held in shape by force fields, solid to the touch and fully lifelike. Their look comes from a template of physical settings and can be changed at will. Most can only exist where holoemitters are installed, such as holodecks and sickbays; the Doctor's 29th-century mobile emitter lets him go anywhere.",
+   "source": null,
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Hologram",
+   "notes": null
+  },
+  {
+   "species": "Cetacean",
+   "quadrant": "Alpha, Beta (inferred: from Earth)",
+   "federation": "Not stated",
+   "homeworld": null,
+   "looks": "Not humanoid: sentient ocean mammals of Earth and other water worlds, such as bottlenose dolphins, beluga whales and humpback whales. Sleek, streamlined bodies with flippers and tail flukes, smooth skin and a blowhole for breathing air. Size runs from a few metres for dolphins and belugas to over fifteen for humpbacks. Aboard starships they work from water-filled Cetacean Ops.",
+   "source": null,
+   "memory_alpha": "https://memory-alpha.fandom.com/wiki/Cetacean",
+   "notes": null
+  }
+ ]
 }

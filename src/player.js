@@ -600,7 +600,7 @@ function shutPick() {
   };
 }
 // a weapon's Escalation cost (Core p. 239) still to pay: from the weapons table, once per kind of weapon (c.drawn)
-const pGearEsc = (c, w) => (w && !list(c && c.drawn).includes(w.name) ? gearEsc(w.cost || (PWEAPONS().find(x => x.name === w.name) || {}).cost) : 0);
+const pGearEsc = (c, w) => (w && !list(c && c.drawn).includes(w.name) && !stdIssueWpn(c, w) ? gearEsc(w.cost || (PWEAPONS().find(x => x.name === w.name) || {}).cost) : 0);
 const PWEAPONS = () => {
   const e = DATA.find(x => x.id === "weapons-table");
   return e && e.table ? e.table.rows.map(r => ({name: r[0], type: r[1], injury: r[2], severity: +r[3], size: r[4], qualities: r[5], cost: r[6] || ""})) : [];

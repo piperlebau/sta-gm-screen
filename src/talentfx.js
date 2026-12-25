@@ -39,6 +39,7 @@ const TALENT_FX = [
   {n: "Mind Meld", w: () => "A mind meld (touch; an unwilling subject may oppose it)", s: "Difficulty at least 1. Success links both minds, sharing thoughts and memories; Momentum buys more. Complications can mean Stress, pain, disorientation or lasting effects."},
   // esoteric (pp. 155 and 156)
   {n: "Empathy", w: () => "Picking out one person's emotions in a crowd, or blocking out those nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy."},
+  {n: "Empath", w: () => "Picking out one person's emotions in a crowd, or blocking out those nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy."}, // the Deltan ability grants Empathy (Species p. 39)
   {n: "Telepathy", w: () => "Picking out one mind in a crowd, searching a mind for thoughts or memories, or blocking out minds nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy."},
   {n: "Telepathic Projection", t: c => c.atk === "ranged", w: () => "Attacking with Telepathic Projection", s: "Presence + Security, Difficulty 2, 1 higher for each range band beyond Close; a Stun or Deadly Injury, Severity 3, Piercing (p. 156)."},
   {n: "Psychokinesis", t: c => c.atk === "ranged", w: () => "Striking with psychokinesis", s: "Using it violently adds 1 Threat: Control + Security, Difficulty 2, a Stun or Deadly Injury, Severity 3 (p. 156).", fx: {threat: 1}},
@@ -56,6 +57,7 @@ const TALENT_FX = [
   {n: "Parent Figure", w: () => "Two or more other characters are involved", s: "Ignore the first complication on the task."},
   {n: "Greed Is Eternal", w: () => "You stand to gain personally from a negotiation", s: "Add 1 Threat to re-roll the whole pool."},
   {n: "Killer's Instinct", t: c => !!c.atk && c.deadly, s: "Your Deadly attack adds no Threat.", fx: {deadlyFree: 1}, on: 1},
+  {n: "Deltan Pheromones", w: () => "Persuading a creature your pheromones affect (the GM decides which species resist)", s: "3 bonus Momentum on a success, to spend now; complication range +2.", fx: {bonus: 3, range: 2}},
   {n: "Pheromones", w: () => "Persuading or commanding males of a species your pheromones affect", s: "2 bonus Momentum on a success, to spend now. (With females of those species, complication range +1 instead.)", fx: {bonus: 2}},
   {n: "Wary", re: 1, w: () => "Watching for an enemy or hazard", s: "Re-roll one d20."},
   {n: "Asking the Right Questions", re: 1, w: () => "A task tied to Obtain Information answers from this scene", s: "Re-roll one d20."},
@@ -82,7 +84,7 @@ const TALENT_FX = [
   {n: "Starship Expert", t: c => c.dept === "conn", w: () => "Identifying a type of starship, or understanding an unknown one", s: "On a success: 1 bonus Momentum, only for Obtain Information or a weakness trait (an unknown kind of ship, or identifying one)."},
   {n: "Zero-G Combat", t: c => !!c.atk, w: () => "In zero or micro gravity", s: "Use the higher of Conn or Security, and ignore gravity's Difficulty increase."},
   {n: "Fly-By", w: () => "The second task of a Swift Action, when one of the two tasks is piloting a vessel", s: "Don't add the usual +1 Difficulty to the second task."},
-  {n: "Multi-tasking", w: () => "The Override major action at a station with the helm or navigator position", s: "Use your Conn instead of the usual department: pick Conn above."},
+  {n: "Multi-tasking", notText: /additional minor action/i, w: () => "The Override major action at a station with the helm or navigator position", s: "Use your Conn instead of the usual department: pick Conn above."},
   // Engineering (pp. 159 to 161)
   {n: "I Know My Ship", w: () => "Tracking down a technical fault on your ship", s: "The first die you buy is free.", fx: {free: 1}},
   {n: "Jury-Rig", t: c => c.dept === "engineering", w: () => "A repair (once per device; repairing it again later is +1 Difficulty)", s: "2 Difficulty lower (not below 0). It lasts one scene, 1 Momentum for each scene more.", fx: {diff: -2, floor: 0}},
@@ -239,7 +241,7 @@ function talentRows(c, ctx, role) {
         e = by[talKey(name)],
         m = name.match(/\(([^)]*)\)/),
         x = m ? m[1].trim() : "";
-      if (!e || seen.has(e.n) || (e.t && !e.t(ctx, x))) return null;
+      if (!e || seen.has(e.n) || (e.notText && e.notText.test(it.text || "")) || (e.t && !e.t(ctx, x))) return null; // notText: a same-named talent from another book (Edosian Multi-Tasking)
       seen.add(e.n);
       return talRow(c, ctx, role, e, name, x);
     })

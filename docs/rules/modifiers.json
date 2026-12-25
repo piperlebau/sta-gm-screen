@@ -52,9 +52,9 @@
 "book": "aa",
 "page": 80,
 "effect": "Klingon NPCs' Deadly attacks cost no Threat.",
-"handled": "missing",
-"where": "src/roller.js:onDlg(\"r\")",
-"note": "Bug: an NPC with a special rule named Killer's Instinct gets the talentfx row (deadlyFree, ticked) but the GM side ignores deadlyFree and still takes 1 Threat (dT check and apply). A&A NPCs aren't in data."
+"handled": "code",
+"where": "src/roller.js; src/attack.js:attackInput; src/talentfx.js",
+"note": "Bug: an NPC with a special rule named Killer's Instinct gets the talentfx row (deadlyFree, ticked) but the GM side ignores deadlyFree and still takes 1 Threat (dT check and apply). A&A NPCs aren't in data. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "deadly-cost",
@@ -162,9 +162,9 @@
 "book": "core",
 "page": 152,
 "effect": "Adds Command to maximum Stress.",
-"handled": "missing",
+"handled": "code",
 "where": "src/rules.js:stressRule",
-"note": "Bug: data text 'Add your Command rating to your maximum Stress.' doesn't match STRESS_DEPT; stressMaxOf adds 0 (checked in node). rules_test.js only tests book wording."
+"note": "Bug: data text 'Add your Command rating to your maximum Stress.' doesn't match STRESS_DEPT; stressMaxOf adds 0 (checked in node). rules_test.js only tests book wording. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "max-stress",
@@ -173,9 +173,9 @@
 "book": "species",
 "page": 109,
 "effect": "Adds Security to maximum Stress.",
-"handled": "missing",
+"handled": "code",
 "where": "src/rules.js:stressRule",
-"note": "Bug: data text 'Add your Security rating to your maximum Stress.' isn't matched; adds 0."
+"note": "Bug: data text 'Add your Security rating to your maximum Stress.' isn't matched; adds 0. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "max-stress",
@@ -184,9 +184,9 @@
 "book": "species",
 "page": 118,
 "effect": "Maximum Stress uses Control.",
-"handled": "missing",
-"where": "src/rules.js:stressAttr",
-"note": "Bug: data text 'uses Control in place of Fitness' isn't matched; stays Fitness."
+"handled": "code",
+"where": "src/rules.js:stressRule",
+"note": "Bug: data text 'uses Control in place of Fitness' isn't matched; stays Fitness. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "max-stress",
@@ -206,9 +206,9 @@
 "book": "species",
 "page": 125,
 "effect": "+3 maximum Stress.",
-"handled": "missing",
+"handled": "code",
 "where": "src/rules.js:stressRule",
-"note": "Bug: data text 'goes up by 3' isn't matched; adds 0."
+"note": "Bug: data text 'goes up by 3' isn't matched; adds 0. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "max-stress",
@@ -272,9 +272,9 @@
 "book": "species",
 "page": 77,
 "effect": "+2 maximum Stress.",
-"handled": "missing",
-"where": "src/rules.js:stressMaxOf",
-"note": "Liberated Borg implants aren't modelled; GM can only type Max Stress by hand."
+"handled": "code",
+"where": "src/lifepath.js:derive; src/rules.js:stressRule",
+"note": "Liberated Borg implants aren't modelled; GM can only type Max Stress by hand. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "max-stress",
@@ -448,9 +448,9 @@
 "book": "aa",
 "page": 20,
 "effect": "Minor NPC with Durable may avoid by spending Threat.",
-"handled": "missing",
+"handled": "code",
 "where": "src/roster.js:hitDlg",
-"note": "Minor NPCs always 'cannot avoid'; npcRules has no Durable flag."
+"note": "Minor NPCs always 'cannot avoid'; npcRules has no Durable flag. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "avoid-injury",
@@ -461,7 +461,7 @@
 "effect": "GM may let tough Minor NPCs avoid.",
 "handled": "missing",
 "where": "src/roster.js:hitDlg",
-"note": ""
+"note": "Partly done: Only Minor NPCs with Durable can evade with Threat."
 },
 {
 "mechanic": "avoid-injury",
@@ -591,9 +591,9 @@
 "book": "species",
 "page": 77,
 "effect": "Two attributes shut down when Fatigued.",
-"handled": "missing",
-"where": "src/rules.js:shutAttr",
-"note": "c.shut holds one attribute."
+"handled": "code",
+"where": "src/rules.js:shutAttrs",
+"note": "c.shut holds one attribute. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "fatigued",
@@ -954,9 +954,9 @@
 "book": "species",
 "page": 77,
 "effect": "+1 Protection (Exo-Plating); +1 vs Stun (Cortical Node).",
-"handled": "missing",
-"where": "src/roster.js:protOf",
-"note": "Implants not modelled; rules.js comment says GM sets Protection on the card."
+"handled": "code",
+"where": "src/rules.js:crewProtection",
+"note": "Implants not modelled; rules.js comment says GM sets Protection on the card. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "protection",
@@ -1328,9 +1328,9 @@
 "book": "core",
 "page": 151,
 "effect": "The Ushaan-tor (a blade) is standard issue for this character.",
-"handled": "missing",
-"where": "src/gear.js:startingGear, src/gearpanel.js:obState (gearCost)",
-"note": "Talent text only (data/talents.json). Fill standard gear omits it; obtaining a Blade when time matters charges Opportunity 1. Also qs p. 42 (Xanthus)."
+"handled": "code",
+"where": "src/gear.js:startingGear",
+"note": "Talent text only (data/talents.json). Fill standard gear omits it; obtaining a Blade when time matters charges Opportunity 1. Also qs p. 42 (Xanthus). Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "standard-issue",
@@ -1339,9 +1339,9 @@
 "book": "core",
 "page": 153,
 "effect": "A mek'leth or bat'leth is standard issue for this character.",
-"handled": "missing",
-"where": "src/gear.js:startingGear, src/gear.js:gearCost, src/attack.js:atkEsc",
-"note": "Talent text only. Fill standard gear omits it; obtaining the Heavy blade charges Opp. 1, Esc. 1, and the Attack dialog asks Escalation 1 for an undrawn bat'leth."
+"handled": "code",
+"where": "src/rules.js:stdIssueWpn; src/attack.js:atkEsc; src/player.js:pGearEsc; src/gear.js:startingGear",
+"note": "Talent text only. Fill standard gear omits it; obtaining the Heavy blade charges Opp. 1, Esc. 1, and the Attack dialog asks Escalation 1 for an undrawn bat'leth. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "standard-issue",
@@ -1350,9 +1350,9 @@
 "book": "species",
 "page": 89,
 "effect": "An Orion multi-key is standard issue for this character.",
-"handled": "missing",
-"where": "src/gear.js:startingGear, src/gearpanel.js:gearOffer",
-"note": "Text only (data/species_b.json). The multi-key is gm-only in data/gearlist.json, so it can't even be obtained in the panel."
+"handled": "code",
+"where": "src/gear.js:startingGear",
+"note": "Text only (data/species_b.json). The multi-key is gm-only in data/gearlist.json, so it can't even be obtained in the panel. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "standard-issue",
@@ -1361,9 +1361,9 @@
 "book": "species",
 "page": 108,
 "effect": "A dagger is standard issue for Terrans.",
-"handled": "missing",
+"handled": "code",
 "where": "src/gear.js:startingGear",
-"note": "Text only (data/species_b.json); Fill standard gear omits it, and obtaining a Knife or dagger charges Opp. 1."
+"note": "Text only (data/species_b.json); Fill standard gear omits it, and obtaining a Knife or dagger charges Opp. 1. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "standard-issue",
@@ -1383,9 +1383,9 @@
 "book": "species",
 "page": 77,
 "effect": "A built-in communicator that can't be removed.",
-"handled": "missing",
+"handled": "code",
 "where": "src/gear.js:gearStdNames",
-"note": "Liberated Borg implants aren't in the app's data."
+"note": "Liberated Borg implants aren't in the app's data. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "standard-issue",
@@ -1394,9 +1394,9 @@
 "book": "species",
 "page": 77,
 "effect": "The arm works as an engineer's toolkit or a medkit.",
-"handled": "missing",
-"where": "src/gear.js:hasMedkit, src/gear.js:startingGear",
-"note": "Borg implants not in data; hasMedkit (hypospray, sickbay) can't see it."
+"handled": "code",
+"where": "src/gear.js:startingGear; src/gear.js:hasMedkit",
+"note": "Borg implants not in data; hasMedkit (hypospray, sickbay) can't see it. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "standard-issue",
@@ -1572,7 +1572,7 @@
 "effect": "The Merchant can supply unavailable or illegal items for +1 Threat each.",
 "handled": "missing",
 "where": "src/gearpanel.js:gearOffer, src/gear.js:obtainableWeapons",
-"note": "'Not available' weapons (disruptors) and gm items never appear in the Obtain list, Merchant or not."
+"note": "Partly done: Weapons marked not available are offered for 1 Threat each; GM-only gear-list items are not."
 },
 {
 "mechanic": "obtain-cost",
@@ -1581,9 +1581,9 @@
 "book": "core",
 "page": 106,
 "effect": "Once a session, one item's Opportunity is 1 lower, minimum 0.",
-"handled": "missing",
-"where": "src/gear.js:gearCost, src/gearpanel.js:obDraw",
-"note": "Species text only; no tick in the Obtain panel."
+"handled": "code",
+"where": "src/gearpanel.js:cutOneBy; src/gear.js:gearCost",
+"note": "Species text only; no tick in the Obtain panel. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "obtain-cost",
@@ -1592,9 +1592,9 @@
 "book": "species",
 "page": 15,
 "effect": "Once a session, one item's Opportunity is 1 lower, minimum 0.",
-"handled": "missing",
-"where": "src/gear.js:gearCost",
-"note": "Text only (data/species_a.json)."
+"handled": "code",
+"where": "src/gearpanel.js:cutOneBy; src/gear.js:gearCost",
+"note": "Text only (data/species_a.json). Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "obtain-cost",
@@ -1636,9 +1636,9 @@
 "book": "core",
 "page": 224,
 "effect": "First lab costs Opportunity 0, the second 1.",
-"handled": "missing",
+"handled": "n/a",
 "where": "src/gearpanel.js:gearOffer",
-"note": "No labs to obtain. Also on the U.S.S. Challenger, qs p. 40."
+"note": "No labs to obtain. Also on the U.S.S. Challenger, qs p. 40. Not modelled in the app (rechecked 2026-12-25)."
 },
 {
 "mechanic": "obtain-cost",
@@ -1704,7 +1704,7 @@
 "effect": "Breen switch pistol to rifle as a Prepare for 1 Threat, replacing Escalation.",
 "handled": "missing",
 "where": "src/attack.js:atkEsc",
-"note": "A&A NPC not in the library."
+"note": "Partly done: The general NPC Escalation option charges the same 1 Threat; the Prepare timing isn't modelled."
 },
 {
 "mechanic": "obtain-cost",
@@ -1724,9 +1724,9 @@
 "book": "tm",
 "page": 16,
 "effect": "Crew may replicate large objects, structures and vehicles for Opportunity 3.",
-"handled": "missing",
+"handled": "n/a",
 "where": "src/gearpanel.js:gearOffer",
-"note": "Technical Manual talent not in the app."
+"note": "Technical Manual talent not in the app. Not modelled in the app (rechecked 2026-12-25)."
 },
 {
 "mechanic": "obtain-cost",
@@ -2109,9 +2109,9 @@
 "book": "aa",
 "page": 15,
 "effect": "A squad may buy only one extra die; its assist dice don't count.",
-"handled": "missing",
+"handled": "n/a",
 "where": "src/rules.js:diceBuy",
-"note": "Optional rule; no squad model."
+"note": "Optional rule; no squad model. Not modelled in the app (rechecked 2026-12-25)."
 },
 {
 "mechanic": "bought-dice",
@@ -2318,9 +2318,9 @@
 "book": "species",
 "page": 41,
 "effect": "One extra minor action each turn at no cost.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "Bug: the name matches the Core Multi-tasking row (talentfx.js:85, Override with Conn), so an Edosian with this talent is shown the wrong rule."
+"handled": "code",
+"where": "src/talentfx.js:talentRows",
+"note": "Bug: the name matches the Core Multi-tasking row (talentfx.js:85, Override with Conn), so an Edosian with this talent is shown the wrong rule. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "extra-actions",
@@ -2417,9 +2417,9 @@
 "book": "core",
 "page": 151,
 "effect": "One more value, from the character's vision.",
-"handled": "missing",
-"where": "src/lifepath.js:215, src/charcode.js:58, src/inplay.js:cipValues",
-"note": "Builder and rules check count 4 (5 only for Expert); no slot for the vision value. play.js:288 shows only the talent's Determination benefit."
+"handled": "code",
+"where": "src/inplay.js:cipValues; src/builder.js",
+"note": "Builder and rules check count 4 (5 only for Expert); no slot for the vision value. play.js:288 shows only the talent's Determination benefit. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "values-count",
@@ -2637,9 +2637,9 @@
 "book": "aa",
 "page": 46,
 "effect": "Breen weapon: targets hit can't Keep the Initiative this round.",
-"handled": "missing",
-"where": "src/play.js:renderInit",
-"note": "Quality not in terms.js or any weapon list."
+"handled": "code",
+"where": "src/roster.js:hitDlg; src/play.js:turnDone",
+"note": "Quality not in terms.js or any weapon list. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "initiative",
@@ -2648,9 +2648,9 @@
 "book": "core",
 "page": 216,
 "effect": "Round one of ship combat: enemy ship going first costs 1 more Threat.",
-"handled": "missing",
-"where": "src/play.js:roundStartLines, src/push.js:spendTalentNote",
-"note": "Text sits on the ship's special list (rules.js:frameShip, data/spaceframes.json) but the first-turn reminders read only crew talents."
+"handled": "shown",
+"where": "src/play.js:roundStartLines",
+"note": "Text sits on the ship's special list (rules.js:frameShip, data/spaceframes.json) but the first-turn reminders read only crew talents. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "initiative",
@@ -2661,7 +2661,7 @@
 "effect": "A trait or complication can bar a side from keeping.",
 "handled": "missing",
 "where": "src/play.js:renderInit",
-"note": "GM can only decline by tapping Pass; no block or reminder."
+"note": "Partly done: Slowing and Chilling block the keep; other detrimental traits have no toggle."
 },
 {
 "mechanic": "initiative",
@@ -2694,7 +2694,7 @@
 "effect": "Scale 7+ NPC ships may cap turns or trade surplus turns for dice.",
 "handled": "missing",
 "where": "src/roster.js (turn tick)",
-"note": "Optional; the GM can simply stop ticking turns, but the trade-for-dice option isn't offered."
+"note": "Partly done: The GM can tick fewer turns; no cap or trade-for-dice option."
 },
 {
 "mechanic": "initiative",
@@ -2703,9 +2703,9 @@
 "book": "aa",
 "page": 89,
 "effect": "NPC side free keep once a round.",
-"handled": "missing",
-"where": "src/play.js:renderInit",
-"note": "freeKeep reads crew only; the GM side always pays 2 Threat."
+"handled": "code",
+"where": "src/play.js:npcFreeKeep",
+"note": "freeKeep reads crew only; the GM side always pays 2 Threat. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "initiative",
@@ -2714,9 +2714,9 @@
 "book": "aa",
 "page": 68,
 "effect": "NPC side free keep once a round.",
-"handled": "missing",
-"where": "src/play.js:renderInit",
-"note": "As above."
+"handled": "code",
+"where": "src/play.js:npcFreeKeep",
+"note": "As above. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "initiative",
@@ -2736,9 +2736,9 @@
 "book": "aa",
 "page": 83,
 "effect": "Round one: NPC side keeps for free.",
-"handled": "missing",
-"where": "src/play.js:renderInit",
-"note": "GM side has no free-keep button."
+"handled": "code",
+"where": "src/play.js:npcFreeKeep",
+"note": "GM side has no free-keep button. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "threat-spends",
@@ -2857,9 +2857,9 @@
 "book": "aa",
 "page": 44,
 "effect": "Queen present: drones act hostile without the 1 Threat.",
-"handled": "missing",
+"handled": "n/a",
 "where": "src/push.js:spendDlg",
-"note": ""
+"note": "Not modelled in the app (rechecked 2026-12-25)."
 },
 {
 "mechanic": "threat-spends",
@@ -2868,9 +2868,9 @@
 "book": "aa",
 "page": 15,
 "effect": "Optional squads: 1 Threat to redirect an attack onto the squad.",
-"handled": "missing",
+"handled": "n/a",
 "where": "src/push.js:spendDlg",
-"note": "Optional rule; no squad model."
+"note": "Optional rule; no squad model. Not modelled in the app (rechecked 2026-12-25)."
 },
 {
 "mechanic": "threat-spends",
@@ -2879,9 +2879,9 @@
 "book": "toolkit",
 "page": 38,
 "effect": "2 Threat: next scene follows at once; no rest, shields, Reserve Power; no Momentum loss.",
-"handled": "missing",
-"where": "src/roster.js:endScene, src/push.js:spendDlg",
-"note": "endScene always drops 1 Momentum and restores shields/Reserve Power."
+"handled": "code",
+"where": "src/roster.js:endScene",
+"note": "endScene always drops 1 Momentum and restores shields/Reserve Power. Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "threat-spends",
@@ -2914,7 +2914,7 @@
 "effect": "Any Threat an NPC spends may come from its Personal Threat.",
 "handled": "missing",
 "where": "src/roller.js onDlg() roll handler (s.spendT, Deadly dT), src/play.js:renderInit (data-init g), src/attack.js (defence dice)",
-"note": "Bought d20s, the Deadly 1 Threat and Keep the Initiative take only state.threat; Personal Threat can't pay them."
+"note": "Partly done: Values, Avoid Injury and social costs use Personal Threat; bought dice, Deadly, Keep the Initiative and defence dice don't."
 },
 {
 "mechanic": "npc-threat",
@@ -3495,9 +3495,9 @@
 "book": "toolkit",
 "page": 38,
 "effect": "GM's 2 Threat spend denies rest between scenes.",
-"handled": "missing",
-"where": "src/positions.js:restDlg, src/roster.js:endScene",
-"note": ""
+"handled": "code",
+"where": "src/roster.js:endScene",
+"note": "Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "momentum-gain",
@@ -3616,9 +3616,9 @@
 "book": "tm",
 "page": 15,
 "effect": "Chosen system's assisted successes: +1 bonus Momentum.",
-"handled": "missing",
+"handled": "n/a",
 "where": "src/roller.js (ship assist)",
-"note": ""
+"note": "Not modelled in the app (rechecked 2026-12-25)."
 },
 {
 "mechanic": "momentum-gain",
@@ -4045,9 +4045,9 @@
 "book": "core",
 "page": 137,
 "effect": "No Crew Support for medical supporting characters.",
-"handled": "missing",
-"where": "src/support.js:csSpend",
-"note": "no role check when spending Crew Support"
+"handled": "shown",
+"where": "src/support.js",
+"note": "no role check when spending Crew Support Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "ship-numbers",
@@ -4309,9 +4309,9 @@
 "book": "toolkit",
 "page": 29,
 "effect": "Deployed armor: +5 shields, +3 Resistance.",
-"handled": "missing",
+"handled": "n/a",
 "where": "src/rules.js:shipTalentMods",
-"note": "Game Toolkit talent"
+"note": "Game Toolkit talent Not modelled in the app (rechecked 2026-12-25)."
 },
 {
 "mechanic": "ship-numbers",
@@ -4606,9 +4606,9 @@
 "book": "tm",
 "page": 15,
 "effect": "No reroute to Weapons.",
-"handled": "missing",
+"handled": "n/a",
 "where": "src/stations.js reroute",
-"note": "Technical Manual talent"
+"note": "Technical Manual talent Not modelled in the app (rechecked 2026-12-25)."
 },
 {
 "mechanic": "reserve-power",
@@ -4628,9 +4628,9 @@
 "book": "tm",
 "page": 19,
 "effect": "Exotic drives use Reserve Power.",
-"handled": "missing",
+"handled": "n/a",
 "where": "src/stations.js",
-"note": "Technical Manual propulsion not in app"
+"note": "Technical Manual propulsion not in app Not modelled in the app (rechecked 2026-12-25)."
 },
 {
 "mechanic": "reserve-power",
@@ -4650,9 +4650,9 @@
 "book": "toolkit",
 "page": 38,
 "effect": "GM spends 2 Threat: no Reserve Power back between scenes.",
-"handled": "missing",
-"where": "src/roster.js:scene end",
-"note": "scene end always restores"
+"handled": "code",
+"where": "src/roster.js:endScene",
+"note": "scene end always restores Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "complication-range",
@@ -4839,7 +4839,7 @@
 "effect": "Alternate weapon type: range +1.",
 "handled": "missing",
 "where": "src/shipfire.js:fireNow",
-"note": "no alternate-type option or range change"
+"note": "Partly done: The chosen energy type is recorded; firing has no alternate type or +1 range."
 },
 {
 "mechanic": "complication-range",
@@ -4903,9 +4903,9 @@
 "book": "species",
 "page": 39,
 "effect": "3 bonus Momentum, range +2.",
-"handled": "missing",
+"handled": "code",
 "where": "src/talentfx.js",
-"note": ""
+"note": "Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "complication-range",
@@ -4916,7 +4916,7 @@
 "effect": "Social range + implants count.",
 "handled": "missing",
 "where": "src/talentfx.js",
-"note": "rules.js uses implants only for Protection"
+"note": "Partly done: The ability text shows the +N; the roller doesn't apply it."
 },
 {
 "mechanic": "complication-range",
@@ -5103,7 +5103,7 @@
 "effect": "Betazoids have Telepathy or Empathy.",
 "handled": "missing",
 "where": "src/talentfx.js:talentRows",
-"note": "same as Aenar"
+"note": "Partly done: Telepathy and Empathy rows exist; the Betazoid 'Telepathic' ability isn't mapped to them."
 },
 {
 "mechanic": "telepathy",
@@ -5156,9 +5156,9 @@
 "book": "species",
 "page": 38,
 "effect": "Deltans have Empathy.",
-"handled": "missing",
-"where": "src/talentfx.js:talentRows",
-"note": "ability named 'Empath' doesn't match the Empathy row"
+"handled": "shown",
+"where": "src/talentfx.js",
+"note": "ability named 'Empath' doesn't match the Empathy row Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "telepathy",
@@ -5233,9 +5233,9 @@
 "book": "species",
 "page": 131,
 "effect": "Synthetic species resist telepathy.",
-"handled": "missing",
+"handled": "n/a",
 "where": "src/talentfx.js",
-"note": ""
+"note": "Not modelled in the app (rechecked 2026-12-25)."
 },
 {
 "mechanic": "telepathy",
@@ -5244,9 +5244,9 @@
 "book": "species",
 "page": 132,
 "effect": "Custom species gets a psychic talent.",
-"handled": "missing",
+"handled": "n/a",
 "where": "src/builder.js",
-"note": "no custom species builder"
+"note": "no custom species builder Not modelled in the app (rechecked 2026-12-25)."
 },
 {
 "mechanic": "telepathy",
@@ -5596,9 +5596,9 @@
 "book": "species",
 "page": 64,
 "effect": "3 Threat: two benefits.",
-"handled": "missing",
-"where": "src/play.js:valueDlg",
-"note": ""
+"handled": "code",
+"where": "src/play.js",
+"note": "Done 2026-12-25 (rechecked)."
 },
 {
 "mechanic": "determination",

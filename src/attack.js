@@ -32,7 +32,7 @@ function atkEsc(A, w) {
   if (!A || !w) return null;
   if (isCrew(A)) {
     const n = gearEsc(w.cost || (WEAPONS().find(x => x.name === w.name) || {}).cost);
-    return n && !list(A.drawn).includes(w.name) ? {gear: true, n, label: "Just obtained: Escalation " + n + ", adds " + n + " Threat"} : null;
+    return n && !list(A.drawn).includes(w.name) && !stdIssueWpn(A, w) ? {gear: true, n, label: "Just obtained: Escalation " + n + ", adds " + n + " Threat"} : null;
   }
   return escAdded(A, w.name) ? null : {gear: false, n: 1, label: "An Escalation option: add it now for 1 Threat"};
 }
@@ -123,7 +123,7 @@ function attackFill(lists) {
     io = injuryOpts(wNow),
     setting = io.length > 1 && !isMelee(wNow || {}),
     crewA = !!(A && crewSide(A)),
-    dCost = crewA ? "adds 1 Threat" : "costs 1 Threat (" + state.threat + " left)";
+    dCost = A && hasTalent(A, "Killer's Instinct") ? "costs no Threat (Killer's Instinct)" : crewA ? "adds 1 Threat" : "costs 1 Threat (" + state.threat + " left)";
   $("#kI").innerHTML = io
     .map(o => {
       const word = setting ? (o === "Stun" ? "Set to stun" : "Set to kill") : o,
@@ -206,7 +206,8 @@ function attackInput(ev) {
     diff = ($("#kO").checked ? Math.max(0, num("kOS", 0)) : m ? 1 : 2) + st.diff + one,
     deadly = $("#kI").value === "Deadly",
     escT = esc && $("#kEsc").checked && !esc.gear && !crewSide(A) ? 1 : 0,
-    broke = A && !crewSide(A) && state.threat < (deadly ? 1 : 0) + escT;
+    dFree = !!(A && hasTalent(A, "Killer's Instinct")),
+    broke = A && !crewSide(A) && state.threat < (deadly && !dFree ? 1 : 0) + escT;
   $("#kSum").textContent =
     "Difficulty " +
     diff +
@@ -216,7 +217,7 @@ function attackInput(ev) {
     "." +
     (A && reachDiff(A, m) ? " " + A.name + " is within Reach of an enemy: the roll adds 1." : "") +
     (one ? " In one hand: +1." : "") +
-    (deadly ? (A && crewSide(A) ? " Choosing Deadly adds 1 Threat." : " Choosing Deadly costs 1 Threat.") : "");
+    (deadly ? (dFree ? " Deadly costs no Threat (Killer's Instinct)." : A && crewSide(A) ? " Choosing Deadly adds 1 Threat." : " Choosing Deadly costs 1 Threat.") : "");
   // Trek words (owner, 12-11): a ranged attacker opens fire, a melee one closes in
   if (A) $("#dlgTitle").textContent = A.name + (m ? " closes in" : " opens fire");
   $("#kRo").innerHTML = html`<span class="k-ro-key">${m ? "Melee" : "Ranged"}</span><span>${m ? "Daring" : "Control"}</span><span>Security</span><span class="k-ro-key">Difficulty</span><span class="k-ro-num">${wait ? "?" : String(diff)}</span>`;

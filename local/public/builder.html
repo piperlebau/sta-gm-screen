@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="sta-build" content="src-670184fe76de">
+<meta name="sta-build" content="src-012721d1f3b7">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STA 2e Character Builder</title>
@@ -1316,6 +1316,8 @@ function stGrant(c, name, sceneId) {
 function stExpire(c, sceneId) {
   c.special = list(c.special).filter(s => !(s && s.scene && s.scene === sceneId));
 }
+// standard issue from a talent costs no Escalation: Warrior's Spirit's blade or bat'leth (Core p. 153)
+const stdIssueWpn = (c, w) => !!w && hasTalent(c, "Warrior's Spirit") && /^(Blade|Heavy blade \(bat'leth\))$/.test(w.name || "");
 const hasTalent = (c, name) =>
   list(c && c.special).some(s => talentKey(s.name) === talentKey(name)) || new RegExp("\\b" + name + "\\b", "i").test((c && c.notes) || "");
 // Advanced Sensor Suites (Core p. 219): when the ship's Sensors assist a task, the ship rolls two dice instead of one.

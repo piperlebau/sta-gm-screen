@@ -963,7 +963,7 @@ onDlg("r", b => {
       const av3 = num("rADie3", 0);
       if (s.at && s.suite && av3 >= 1 && av3 <= 20) assist3 = av3;
     } else {
-      const dT = roll.attack && roll.attack.deadly && s.side === "gm" ? 1 : 0; // an NPC's Deadly attack costs 1 Threat (Core p. 290)
+      const dT = roll.attack && roll.attack.deadly && s.side === "gm" && !(s.tm && s.tm.deadlyFree) ? 1 : 0; // an NPC's Deadly attack costs 1 Threat (Core p. 290)
       if (!roll.applied && s.spendT + shipRollCost().spend + dT > state.threat) {
         $("#rResult").innerHTML =
           html`<p class="alert">Not enough Threat for this roll: it needs ${s.spendT + shipRollCost().spend + dT}${dT ? ", including 1 for the Deadly attack" : ""}, and you have ${state.threat}.</p>`;
