@@ -1506,6 +1506,9 @@ onDlg("endx", b => {
       c.cb = null;
     });
   state.chars.forEach(c => c.pairs && (c.pairs = [])); // The Spice of Life counts each attribute + department afresh each mission (Species p. 67)
+
+
+  if (!dev) state.labs = []; // science labs count per mission (Core p. 189)
   addLog("Mission ended" + (did.length ? ": " + did.join(", ") : "") + ".", cur().id);
   save();
   pools();

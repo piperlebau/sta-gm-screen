@@ -30,6 +30,7 @@
   {"id": "exocomp", "name": "Exocomp", "kind": "item", "opp": 2, "esc": 0, "book": "tm", "page": 56},
   {"id": "isolinear", "name": "Isolinear storage", "kind": "item", "opp": 0, "esc": 0, "from": 2329, "book": "tm", "page": 57, "note": "Standard from about 2329."},
   {"id": "lsbelt", "name": "Life support belt", "kind": "worn", "prot": 3, "opp": 1, "esc": 2, "era": "23rd", "book": "tm", "page": 57, "note": "Its power is 8 Stress; environmental damage wears it down, and at 0 it stops protecting."},
+  {"id": "lab", "name": "Science lab", "kind": "trait", "opp": 2, "esc": 0, "potency": 2, "book": "core", "page": 189, "note": "A lab for one field, named as a trait (a genetics lab, say), Potency 2. One a scene; a mission's labs at most the ship's Science. Modular Laboratories: the first costs nothing and the second 1 (p. 224)."},
   {"id": "telefocals", "name": "Telefocals", "kind": "item", "opp": 1, "esc": 0, "book": "tm", "page": 57, "note": "The user gains the trait Focused In on what they can see through it, but is less aware of what's around them."}
  ]
 }

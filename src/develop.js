@@ -119,6 +119,7 @@ function devStart(chal) {
     c.vuses = [];
     c.cb = null;
   });
+  state.labs = []; // science labs count per mission (Core p. 189)
   save();
   devOpen({walk: uid(), step: "intro", i: 0, ids: pcs.map(c => c.id), chal: chal || {}, notes, title: state.missionTitle || "", co: state.coId || "", commend: {}, shame: 0, done: []});
 }

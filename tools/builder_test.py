@@ -258,7 +258,7 @@ async def main():
         async with pg.expect_download() as dl: await pg.click('[data-act="file"]')
         f = await (await dl.value).path(); ch = json.loads(open(f).read())
         check("file holds a finished character", ch["kind"] == "sta2e-character" and ch["name"] == "Lt. Maya Okonkwo" and len(ch["talents"]) == 4 and ch["role"] == "Science Officer" and sum(ch["attributes"].values()) == 56)
-        check("the file carries starting gear: standard issue, nothing carried, and the weapons it gives (Core p. 141)", sorted(ch.get("gear", {})) == ["carried", "std", "worn"]
+        check("the file carries starting gear: standard issue, nothing carried, and the weapons it gives (Core p. 141)", {"carried", "std", "worn"} <= set(ch.get("gear", {})) <= {"carried", "std", "worn", "duty", "stdx", "civ"}
               and ch["gear"]["carried"] == [] and isinstance(ch.get("weapons"), list), [ch.get("gear"), ch.get("weapons")])
         check("the done page lists that gear", "Equipment: Uniform, Communicator, Tricorder" in t, t[:200])
         code = await pg.evaluate("toCode(sheetOut(derive()))")

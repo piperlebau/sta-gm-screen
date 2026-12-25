@@ -2857,6 +2857,90 @@ async def recheck1223(b):
     check("Guile and Cunning: an ally adds the Threat, an adversary spends it (p. 347)", r == [False, True], r)
     check("no page errors (recheck1223)", not errs, errs[:2])
 
+async def gear1225(b):
+    """2026-12-25, obtain costs and standard issue (build E): Fill standard gear for another military (type-2 or disruptor),
+    a trait's or talent's standard items (Core p. 141; Species p. 16; TM p. 11); Edit standard issue (p. 239: armour worn
+    as standard, a standard weapon without Escalation); in Obtain gear, an item needed for the task ahead free (p. 238),
+    the Illicit Goods seller's 2 Threat (A&A p. 87), a science lab (p. 189) with Modular Laboratories (p. 224), the
+    Merchant's not-normally-available gear-list items (p. 138), the 32nd-century uniform's suit (TM p. 43), and armour that
+    is part of a culture's uniform (p. 239)."""
+    pg, errs = await fresh(b, 1280, 670)
+    audit = __import__("re").search(r'AUDIT = r"""(.*?)"""', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "design_test.py"), encoding="utf-8").read(), __import__("re").S).group(1)
+    async def design(where):
+        v = await pg.evaluate(audit, ["#dlg", [1, 2, 3, 4, 8, 12]])
+        check("design rules hold: " + where, not v, v[:4])
+    await pg.evaluate(PC, {"rank": "Ensign", "role": "", "species": "Benzite", "traits": ["Benzite", "Breathing Apparatus"], "special": [{"name": "Custom Tools", "text": "x"}]})
+    await pg.evaluate("delete charById('pc1').gear; gearDlg(charById('pc1'))"); await pg.wait_for_timeout(120)
+    check("Fill: a ranked character is taken for Starfleet", await pg.input_value("#gearCareer") == "starfleet")
+    await pg.select_option("#gearCareer", "military"); await pg.wait_for_timeout(120)
+    await pg.select_option("#gearArm", "Disruptor pistol"); await pg.wait_for_timeout(120)
+    t = await pg.inner_text("#dlgBody")
+    check("another military: their pick of sidearm, a uniform, the trait's and talent's standard items", "Disruptor pistol" in t and "Uniform" in t and "Breathing apparatus" in t and "Custom Tools" in t, t[:400])
+    await design("Fill standard gear, another military")
+    await pg.click('[data-gear="fill"]'); await pg.wait_for_timeout(120)
+    r = await pg.evaluate("(c => [c.gear.stdx, !!c.gear.civ, list(c.attacks).map(a => a.name)])(charById('pc1'))")
+    check("filled: named standard items, not a civilian, the disruptor in their weapons", r[0] == ["Custom Tools", "Breathing apparatus"] and r[1] is False and "Disruptor pistol" in r[2], r)
+    await pg.click('[data-gear="edit"]'); await pg.wait_for_timeout(120)
+    await pg.select_option("#gearStdG", "armour"); await pg.click('[data-gear="gadd"]'); await pg.wait_for_timeout(120)
+    await pg.fill("#gearStdX", "Heirloom"); await pg.click('[data-gear="xadd"]'); await pg.wait_for_timeout(120)
+    await pg.select_option("#gearStdW", "Phaser rifle (type-3)"); await pg.click('[data-gear="wadd"]'); await pg.wait_for_timeout(120)
+    await design("Edit standard issue")
+    r = await pg.evaluate("(c => [c.gear.std.includes('armour'), c.gear.stdx.includes('Heirloom'), c.gear.stdw, atkEsc(c, c.attacks.find(a => a.name === 'Phaser rifle (type-3)'))])(charById('pc1'))")
+    check("Edit standard issue: armour standard, a named item, a standard rifle with no Escalation to draw", r == [True, True, ["Phaser rifle (type-3)"], None], r)
+    await pg.click('[data-gear="done"]'); await pg.wait_for_timeout(120)
+    await pg.click('[data-gear="wear:armour"]'); await pg.wait_for_timeout(120)
+    check("standard armour is put on free: worn, Protection 2", await pg.evaluate("[charById('pc1').gear.worn, charById('pc1').protection].join()") == "armour,2")
+    # obtaining, with a smuggler in the scene (time matters: a hostile NPC)
+    await pg.evaluate("""() => { state.chars.push({id: 'sm', name: 'Orion Smuggler', kind: 'notable', side: 'gm', sceneId: cur().id, attributes: {control: 9, daring: 9, fitness: 8, insight: 9, presence: 11, reason: 8},
+      departments: {command: 3, conn: 2, engineering: 2, security: 1, medicine: 0, science: 1}, focuses: [], special: [{name: 'Illicit Goods'}], attacks: [], injuries: []});
+      state.momentum = 0; state.threat = 5; save(); pools(); renderRoster(); renderScene(); obtainDlg(charById('pc1')); }""")
+    await pg.wait_for_timeout(150)
+    check("armour already standard isn't offered", await pg.evaluate("![...$('#obAdd').options].some(o => o.value === 'g:armour')"))
+    for v in ["g:forcefield", "g:torch"]:
+        await pg.select_option("#obAdd", v); await pg.click('#dlgBody [data-ob="add"]'); await pg.wait_for_timeout(80)
+    await pg.click('#dlgBody [data-ob="need1"]'); await pg.wait_for_timeout(100)
+    check("the torch is needed for the task ahead: free", "Free: needed" in await pg.inner_text("#dlgBody") and await pg.inner_text("#dlgOk") == "Obtain: 3 Threat", await pg.inner_text("#dlgOk"))
+    await pg.check("#obIll"); await pg.wait_for_timeout(100)
+    check("bought from the smuggler: 2 Threat more", await pg.inner_text("#dlgOk") == "Obtain: 5 Threat", await pg.inner_text("#dlgOk"))
+    await design("Obtain gear, needed and a seller")
+    await pg.click("#dlgOk"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[state.threat, state.log.some(l => /Needed for the task ahead, so free: Plasma torch/.test(l.text) && /Illicit Goods/.test(l.text))]")
+    check("obtained: Threat 5 to 10, the log says what was free and why the 2", r == [10, True], r)
+    # a science lab, with Modular Laboratories on the crew's ship (Science 1)
+    await pg.evaluate("""() => { state.chars = state.chars.filter(c => c.id !== 'sm'); state.chars.push({id: 'shp', name: 'USS Ajax', kind: 'ship', side: 'crew', sceneId: cur().id, departments: {science: 1}, systems: {}, special: [{name: 'Modular Laboratories'}], breaches: {}});
+      save(); renderRoster(); renderScene(); obtainDlg(charById('pc1')); }""")
+    await pg.wait_for_timeout(150)
+    await pg.select_option("#obTime", "now"); await pg.wait_for_timeout(100)
+    await pg.select_option("#obAdd", "g:lab"); await pg.click('#dlgBody [data-ob="add"]'); await pg.wait_for_timeout(100)
+    await pg.fill("#obLab", "Genetics Lab")
+    check("a lab: named, its count shown, the first free with Modular Laboratories", "of 1" in await pg.inner_text("#dlgBody") and await pg.inner_text("#dlgOk") == "Obtain: free", await pg.inner_text("#dlgOk"))
+    await design("Obtain gear, a science lab")
+    await pg.click("#dlgOk"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[cur().traits.some(t => t.name === 'Genetics Lab' && t.potency === 2), state.labs.length]")
+    check("the lab is a Potency 2 scene trait, counted for the mission", r == [True, 1], r)
+    await pg.evaluate("obtainDlg(charById('pc1'))"); await pg.wait_for_timeout(120)
+    check("one a scene, and the ship's Science reached: no lab offered", await pg.evaluate("![...$('#obAdd').options].some(o => o.value === 'g:lab')"))
+    # the Merchant's items not normally available; the 32nd-century suit; armour of a culture's uniform
+    await pg.evaluate(PC, {"id": "pc2", "name": "Quark", "role": "Merchant", "rank": ""})
+    await pg.evaluate(PC, {"id": "pc3", "name": "Worf", "rank": "Lieutenant", "species": "Klingon"})
+    await pg.evaluate("state.campaign = Object.assign(state.campaign || {}, {year: 3190}); charById('pc3').gear = {std: [], carried: [], worn: ''}; state.chars.push({id: 'kx', name: 'Raider', kind: 'minor', side: 'gm', sceneId: cur().id, attributes: {}, departments: {}, focuses: [], special: [], attacks: [], injuries: []}); save(); obtainDlg(charById('pc3'))")
+    await pg.wait_for_timeout(150)
+    check("without the Merchant ticked, no multi-key", await pg.evaluate("![...$('#obAdd').options].some(o => o.value === 'g:multikey')"))
+    await pg.check("#obMerch"); await pg.wait_for_timeout(100)
+    await pg.select_option("#obAdd", "g:multikey"); await pg.click('#dlgBody [data-ob="add"]'); await pg.wait_for_timeout(100)
+    check("with the Merchant: the multi-key for 1 Threat", "1 Threat" in await pg.inner_text("#dlgBody .gearList") and await pg.inner_text("#dlgOk") == "Obtain: 1 Threat", await pg.inner_text("#dlgOk"))
+    await pg.uncheck("#obMerch"); await pg.wait_for_timeout(100)
+    check("unticking the Merchant takes it off the list", await pg.evaluate("dlg.ob.picks.length") == 0)
+    for v in ["g:evsuit", "g:armour"]:
+        await pg.select_option("#obAdd", v); await pg.click('#dlgBody [data-ob="add"]'); await pg.wait_for_timeout(80)
+    check("32nd century: the uniform's suit is ticked, so the suit is free; the armour costs Opportunity 1 and Escalation 1", await pg.is_checked("#obSuit32") and await pg.inner_text("#dlgOk") == "Obtain: 2 Threat", await pg.inner_text("#dlgOk"))
+    await pg.check("#obUArm"); await pg.wait_for_timeout(100)
+    check("armour that is part of their culture's uniform: no Escalation", await pg.inner_text("#dlgOk") == "Obtain: 1 Threat", await pg.inner_text("#dlgOk"))
+    await design("Obtain gear, the uniform ticks")
+    await pg.evaluate("closeDlg(); dlg.gearEdit = ''; gearDlg(charById('pc3'))"); await pg.wait_for_timeout(120)
+    check("the Gear panel says a 32nd-century uniform deploys a suit", "deploys an environment suit" in await pg.inner_text("#dlgBody"))
+    check("no page errors (gear1225)", not errs, errs[:2])
+
 async def bought1225(b):
     """2026-12-25, the bought-dice group: NPC special rules and Sourcebook talents that free the first bought die show in
     the roller (Core pp. 349, 358, 360); Colony X gives X free dice (A&A p. 116); No Idle Threat gives back the Threat for
@@ -3162,7 +3246,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225), ("ptspend1225", ptspend1225), ("mods1225", mods1225), ("det1225", det1225), ("tele1225", tele1225)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225), ("ptspend1225", ptspend1225), ("mods1225", mods1225), ("det1225", det1225), ("tele1225", tele1225), ("gear1225", gear1225)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

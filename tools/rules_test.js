@@ -1385,6 +1385,23 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   check("obtain: Chief Medical Officer: medical equipment and teams 1 less", gc([{k: "g", id: "medkit"}, {k: "g", id: "team-medical"}, {k: "g", id: "torch"}], {role: "Chief Medical Officer"}).opp === 1);
   check("obtain: Merchant: no Opportunity on up to three items", gc([{k: "g", id: "sled"}, {k: "g", id: "torch"}, {k: "g", id: "beacon"}, {k: "g", id: "imager"}], {merchant: true}).opp === 1);
   check("gear: civilians get no uniform (p. 141)", !R.gearStdNames(R.startingGear({starfleet: false}).gear).includes("Uniform") && R.gearStdNames(R.startingGear({starfleet: true}).gear).includes("Uniform"));
+  // standard issue and obtain costs, build E (Core pp. 138, 141, 189, 224, 238, 239; Species pp. 14, 16, 111; TM pp. 11, 43)
+  {
+    const mil = R.startingGear({military: true, sidearm: "Disruptor pistol", rank: "Ensign"});
+    check("gear: a military (non-Starfleet) character gets a uniform and their pick of type-2 or disruptor (p. 141)", mil.weapons[0] === "Disruptor pistol" && !mil.gear.civ && R.gearStdNames(mil.gear).includes("Uniform") && R.startingGear({military: true}).weapons[0] === "Phaser type-2");
+    check("gear: medical staff may use a medical tricorder (p. 141); others the tricorder", R.gearStdNames(sg({major: "medicine"}).gear).includes("Tricorder (or a medical tricorder)") && R.gearStdNames(sg({major: "engineering"}).gear).includes("Tricorder") && !R.gearStdNames(R.startingGear({talents: ["Cybernetic Arm (Medical)"]}).gear).includes("Tricorder (or a medical tricorder)"));
+    eq("gear: Custom Tools, Heirloom (and its blade form), Barzan breather implants, the Breathing Apparatus trait are standard issue", [R.startingGear({talents: ["Custom Tools"]}).gear.stdx, R.startingGear({talents: ["Heirloom"]}).gear.stdx, R.startingGear({talents: ["Heirloom"]}).weapons, R.startingGear({species: "Barzan"}).gear.stdx, R.startingGear({species: "Benzite", traits: ["Benzite", "Breathing Apparatus"]}).gear.stdx, R.startingGear({species: "Benzite"}).gear.stdx], [["Custom Tools"], ["Heirloom"], ["Blade"], ["Breather implants"], ["Breathing apparatus"], undefined]);
+    check("gear: named standard items show on the standard line", R.gearStdNames({std: ["toolkit"], stdx: ["Custom Tools"]}).slice(-2).join() === "Engineering toolkit,Custom Tools");
+    const cx = R.gearClean({std: ["armour"], stdx: ["Heirloom", "Heirloom", ""], stdw: ["Disruptor pistol"], duty: "medical", carried: [], worn: "armour"});
+    check("gear: cleaning keeps standard armour, named standard items, standard weapons and the duty", JSON.stringify(cx) === JSON.stringify({std: ["armour"], carried: [], worn: "armour", duty: "medical", stdx: ["Heirloom"], stdw: ["Disruptor pistol"]}), cx);
+    check("gear: a weapon the GM made standard costs no Escalation (p. 239)", R.stdIssueWpn({gear: {stdw: ["Phaser rifle (type-3)"]}}, {name: "Phaser rifle (type-3)"}) && !R.stdIssueWpn({gear: {}}, {name: "Phaser rifle (type-3)"}));
+    check("obtain: an item needed for the task ahead is free, Opportunity and Escalation (p. 238)", (x => x.opp === 0 && x.esc === 0 && x.lines[0].need)(gc([{k: "g", id: "armour", need: true}])) && gc([{k: "g", id: "armour"}, {k: "g", id: "torch", need: true}]).opp === 1);
+    check("obtain: armour that is part of their culture's uniform has no Escalation (p. 239)", (x => x.esc === 0 && x.opp === 1)(gc([{k: "g", id: "armour"}], {uniformArmour: true})) && gc([{k: "g", id: "forcefield"}], {uniformArmour: true}).esc === 2);
+    check("obtain: a 32nd-century uniform makes the environment suit free (TM p. 43)", gc([{k: "g", id: "evsuit"}], {suit32: true}).opp === 0);
+    check("obtain: through a Merchant, a gear-list item the GM must allow adds 1 Threat (p. 138)", gc([{k: "g", id: "multikey"}], {merchant: true}).rare === 1 && gc([{k: "g", id: "torch"}], {merchant: true}).rare === 0);
+    check("obtain: a science lab is Opportunity 2, a Potency 2 trait (p. 189)", gc([{k: "g", id: "lab"}]).opp === 2 && R.gearPickInfo({k: "g", id: "lab"}, []).potency === 2 && R.gearPickInfo({k: "g", id: "lab"}, []).kind === "trait");
+    check("obtain: Modular Laboratories: the first lab costs 0, the second 1, then 2 (p. 224)", [0, 1, 2].map(n => gc([{k: "g", id: "lab"}], {modular: true, labs: n}).opp).join() === "0,1,2");
+  }
 }
 // ---- rule modifiers, group D: ship numbers and avoiding Injury
 {

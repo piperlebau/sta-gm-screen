@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="sta-build" content="src-3c820578c73c">
+<meta name="sta-build" content="src-b822a54d9302">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STA 2e Player Reference</title>
@@ -582,6 +582,7 @@ ol.guide li{margin:0 0 6px}
 .svLog{margin:0;padding-left:20px}.svLog li{margin:4px 0}.svMs{display:block;font-size:14px;color:var(--apricot)}
 #dlgBody .addRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#dlgBody .addRow select,#dlgBody .addRow input[type=text]{flex:1 1 10em;min-width:0;max-width:100%}#dlgBody .rtRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,13em);gap:8px;align-items:center;margin:4px 0}#dlgBody .devOpt{border-bottom:1px solid var(--line);padding:6px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}#dlgBody .devOpt>span{flex:1 1 16em}#dlgBody .devSec{margin:10px 0}#dlgBody .devSpend select{max-width:100%}
 .svTal{border-bottom:1px solid var(--line);padding:4px 0}.svTal summary{cursor:pointer;font-weight:600}.svTal p{margin:4px 0 6px;color:var(--dim)}.svAtk{margin:0;padding-left:18px}.svAtk li{margin:3px 0}.svNotes{white-space:pre-wrap;margin:0}.svGear{margin:3px 0}.gearList{list-style:none;margin:4px 0;padding:0}.gearList li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}p.gearOver{color:var(--k-alert)}.gearList .obCost{color:var(--k-number);white-space:nowrap;margin-left:auto}.svGear .gearOver{color:var(--k-alert)}
+#dlgBody .gearList .btn[aria-pressed=true]{background:var(--k-pick);color:var(--k-on-color);box-shadow:inset 0 0 0 3px var(--k-on-color)}
 .pStation{margin-top:12px}.pStation summary{cursor:pointer;color:var(--sky);padding:6px 0}
 @media (max-width:420px){.svGrid{gap:4px}.svCell{padding:5px 7px}.svCell b{font-size:19px}}
 /* LCARS frame: the rail's colour blocks join bars along the top and bottom of the screen with swept elbows */
@@ -1738,7 +1739,7 @@ document.addEventListener("keydown", ev => {
     const n = rows[i + (ev.key === "ArrowDown" ? 1 : -1)]; if(n) n.focus(); else if(ev.key === "ArrowUp") $("#q").focus();
   }
 });
-const GEARLIST = {"_about": "Gear a character can carry, wear or call on (her answer 1 of 2026-12-10; mockup row R). Own-words notes. Costs: opp = Opportunity, esc = Escalation (Core pp. 238, 239). std: who has it as standard issue (then it costs nothing and isn't carried). kind: item (carried), worn (one at a time), team (a scene trait). book: core = Core Rulebook, tm = Technical Manual (printed pages; PDF page = printed + 4). era: only where the book gives one.", "standard": {"page": 141, "all": ["Uniform", "Communicator", "Tricorder"], "civilian": ["Communicator", "Tricorder"], "note": "Uniforms for Starfleet and military characters. Medical staff may carry a medical tricorder. A character whose species, a trait or a disability makes ordinary conditions hard also gets what they need to manage."}, "items": [{"id": "toolkit", "name": "Engineering toolkit", "kind": "item", "opp": 1, "esc": 0, "std": "engineering", "book": "core", "page": 246}, {"id": "medkit", "name": "Medkit", "kind": "item", "opp": 1, "esc": 0, "std": "medical", "medical": true, "book": "core", "page": 246, "note": "Holds a dermal regenerator, a laser scalpel and a hypospray."}, {"id": "monitor", "name": "Monitoring device", "kind": "item", "opp": 1, "esc": 0, "medical": true, "book": "core", "page": 246}, {"id": "surgkit", "name": "Emergency surgical kit", "kind": "item", "opp": 1, "esc": 0, "medical": true, "book": "core", "page": 246}, {"id": "spectrometer", "name": "Mass spectrometer", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 246}, {"id": "torch", "name": "Plasma torch", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 246}, {"id": "sled", "name": "Anti-grav sled", "kind": "item", "opp": 2, "esc": 0, "book": "core", "page": 246, "note": "Carries heavy loads."}, {"id": "beacon", "name": "Beacon", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 246}, {"id": "audio", "name": "Audio receiver", "kind": "item", "opp": 1, "esc": 0, "std": "comms", "book": "core", "page": 247, "note": "Complication range 1 lower on communications, ship operations and sensor tasks."}, {"id": "imager", "name": "Holographic imager", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247}, {"id": "multikey", "name": "Orion multi-key", "kind": "item", "gm": true, "book": "core", "page": 247, "note": "Hard to come by: the GM's call. Counts as a bludgeon in combat. Standard issue for a character with Piratical Understanding (Species p. 89)."}, {"id": "enhancers", "name": "Pattern enhancers (set of three)", "kind": "trait", "opp": 3, "esc": 0, "book": "core", "page": 247, "note": "Opportunity 1 each, and a transport needs at least three around the target (pp. 240, 247), so the set is 3. Placed, they make a scene trait (TM p. 57; ruling R87). Each one's power cell lasts two transports."}, {"id": "translator", "name": "Universal translator", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247, "note": "A separate unit; Starfleet communicators have one built in from the late 23rd century on."}, {"id": "vest", "name": "Armoured vest", "kind": "worn", "prot": 1, "opp": 0, "esc": 0, "book": "core", "page": 244, "note": "Standard issue."}, {"id": "armour", "name": "Body armour", "kind": "worn", "prot": 2, "opp": 1, "esc": 1, "book": "core", "page": 244}, {"id": "evsuit", "name": "Environment suit", "kind": "worn", "prot": 1, "opp": 2, "esc": 0, "book": "core", "page": 245, "note": "Free for a mission in a deadly environment. In the 32nd century a Starfleet uniform counts as one (TM p. 43)."}, {"id": "forcefield", "name": "Personal forcefield", "kind": "worn", "prot": 3, "opp": 1, "esc": 2, "book": "core", "page": 245, "note": "When avoiding an Injury, it can burn out to make the Injury a stun Injury."}, {"id": "team-command", "name": "Command team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-conn", "name": "Conn team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-engineering", "name": "Engineering team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-security", "name": "Security team", "kind": "team", "opp": 1, "esc": 1, "book": "core", "page": 240, "note": "Armed, so Escalation 1 too."}, {"id": "team-science", "name": "Science team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-medical", "name": "Medical team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "chronometer", "name": "Chronometer", "kind": "item", "opp": 0, "esc": 0, "book": "tm", "page": 56}, {"id": "transponder", "name": "Emergency transponder", "kind": "item", "opp": 1, "esc": 0, "book": "tm", "page": 56}, {"id": "exocomp", "name": "Exocomp", "kind": "item", "opp": 2, "esc": 0, "book": "tm", "page": 56}, {"id": "isolinear", "name": "Isolinear storage", "kind": "item", "opp": 0, "esc": 0, "from": 2329, "book": "tm", "page": 57, "note": "Standard from about 2329."}, {"id": "lsbelt", "name": "Life support belt", "kind": "worn", "prot": 3, "opp": 1, "esc": 2, "era": "23rd", "book": "tm", "page": 57, "note": "Its power is 8 Stress; environmental damage wears it down, and at 0 it stops protecting."}, {"id": "telefocals", "name": "Telefocals", "kind": "item", "opp": 1, "esc": 0, "book": "tm", "page": 57, "note": "The user gains the trait Focused In on what they can see through it, but is less aware of what's around them."}]};
+const GEARLIST = {"_about": "Gear a character can carry, wear or call on (her answer 1 of 2026-12-10; mockup row R). Own-words notes. Costs: opp = Opportunity, esc = Escalation (Core pp. 238, 239). std: who has it as standard issue (then it costs nothing and isn't carried). kind: item (carried), worn (one at a time), team (a scene trait). book: core = Core Rulebook, tm = Technical Manual (printed pages; PDF page = printed + 4). era: only where the book gives one.", "standard": {"page": 141, "all": ["Uniform", "Communicator", "Tricorder"], "civilian": ["Communicator", "Tricorder"], "note": "Uniforms for Starfleet and military characters. Medical staff may carry a medical tricorder. A character whose species, a trait or a disability makes ordinary conditions hard also gets what they need to manage."}, "items": [{"id": "toolkit", "name": "Engineering toolkit", "kind": "item", "opp": 1, "esc": 0, "std": "engineering", "book": "core", "page": 246}, {"id": "medkit", "name": "Medkit", "kind": "item", "opp": 1, "esc": 0, "std": "medical", "medical": true, "book": "core", "page": 246, "note": "Holds a dermal regenerator, a laser scalpel and a hypospray."}, {"id": "monitor", "name": "Monitoring device", "kind": "item", "opp": 1, "esc": 0, "medical": true, "book": "core", "page": 246}, {"id": "surgkit", "name": "Emergency surgical kit", "kind": "item", "opp": 1, "esc": 0, "medical": true, "book": "core", "page": 246}, {"id": "spectrometer", "name": "Mass spectrometer", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 246}, {"id": "torch", "name": "Plasma torch", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 246}, {"id": "sled", "name": "Anti-grav sled", "kind": "item", "opp": 2, "esc": 0, "book": "core", "page": 246, "note": "Carries heavy loads."}, {"id": "beacon", "name": "Beacon", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 246}, {"id": "audio", "name": "Audio receiver", "kind": "item", "opp": 1, "esc": 0, "std": "comms", "book": "core", "page": 247, "note": "Complication range 1 lower on communications, ship operations and sensor tasks."}, {"id": "imager", "name": "Holographic imager", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247}, {"id": "multikey", "name": "Orion multi-key", "kind": "item", "gm": true, "book": "core", "page": 247, "note": "Hard to come by: the GM's call. Counts as a bludgeon in combat. Standard issue for a character with Piratical Understanding (Species p. 89)."}, {"id": "enhancers", "name": "Pattern enhancers (set of three)", "kind": "trait", "opp": 3, "esc": 0, "book": "core", "page": 247, "note": "Opportunity 1 each, and a transport needs at least three around the target (pp. 240, 247), so the set is 3. Placed, they make a scene trait (TM p. 57; ruling R87). Each one's power cell lasts two transports."}, {"id": "translator", "name": "Universal translator", "kind": "item", "opp": 1, "esc": 0, "book": "core", "page": 247, "note": "A separate unit; Starfleet communicators have one built in from the late 23rd century on."}, {"id": "vest", "name": "Armoured vest", "kind": "worn", "prot": 1, "opp": 0, "esc": 0, "book": "core", "page": 244, "note": "Standard issue."}, {"id": "armour", "name": "Body armour", "kind": "worn", "prot": 2, "opp": 1, "esc": 1, "book": "core", "page": 244}, {"id": "evsuit", "name": "Environment suit", "kind": "worn", "prot": 1, "opp": 2, "esc": 0, "book": "core", "page": 245, "note": "Free for a mission in a deadly environment. In the 32nd century a Starfleet uniform counts as one (TM p. 43)."}, {"id": "forcefield", "name": "Personal forcefield", "kind": "worn", "prot": 3, "opp": 1, "esc": 2, "book": "core", "page": 245, "note": "When avoiding an Injury, it can burn out to make the Injury a stun Injury."}, {"id": "team-command", "name": "Command team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-conn", "name": "Conn team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-engineering", "name": "Engineering team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-security", "name": "Security team", "kind": "team", "opp": 1, "esc": 1, "book": "core", "page": 240, "note": "Armed, so Escalation 1 too."}, {"id": "team-science", "name": "Science team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "team-medical", "name": "Medical team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240}, {"id": "chronometer", "name": "Chronometer", "kind": "item", "opp": 0, "esc": 0, "book": "tm", "page": 56}, {"id": "transponder", "name": "Emergency transponder", "kind": "item", "opp": 1, "esc": 0, "book": "tm", "page": 56}, {"id": "exocomp", "name": "Exocomp", "kind": "item", "opp": 2, "esc": 0, "book": "tm", "page": 56}, {"id": "isolinear", "name": "Isolinear storage", "kind": "item", "opp": 0, "esc": 0, "from": 2329, "book": "tm", "page": 57, "note": "Standard from about 2329."}, {"id": "lsbelt", "name": "Life support belt", "kind": "worn", "prot": 3, "opp": 1, "esc": 2, "era": "23rd", "book": "tm", "page": 57, "note": "Its power is 8 Stress; environmental damage wears it down, and at 0 it stops protecting."}, {"id": "lab", "name": "Science lab", "kind": "trait", "opp": 2, "esc": 0, "potency": 2, "book": "core", "page": 189, "note": "A lab for one field, named as a trait (a genetics lab, say), Potency 2. One a scene; a mission's labs at most the ship's Science. Modular Laboratories: the first costs nothing and the second 1 (p. 224)."}, {"id": "telefocals", "name": "Telefocals", "kind": "item", "opp": 1, "esc": 0, "book": "tm", "page": 57, "note": "The user gains the trait Focused In on what they can see through it, but is less aware of what's around them."}]};
 // ---- small helpers shared by the GM screen, the player page and the builder. Each page brings its own $ and esc.
 const ATTR = ["control", "fitness", "presence", "daring", "insight", "reason"],
   DEPT = ["command", "engineering", "medicine", "conn", "security", "science"]; // the official sheet's order, read row by row
@@ -2769,8 +2770,10 @@ function stGrant(c, name, sceneId) {
 function stExpire(c, sceneId) {
   c.special = list(c.special).filter(s => !(s && s.scene && s.scene === sceneId));
 }
-// standard issue from a talent costs no Escalation: Warrior's Spirit's blade or bat'leth (Core p. 153)
-const stdIssueWpn = (c, w) => !!w && hasTalent(c, "Warrior's Spirit") && /^(Blade|Heavy blade \(bat'leth\))$/.test(w.name || "");
+// standard issue costs no Escalation: Warrior's Spirit's blade or bat'leth (Core p. 153), or a weapon the GM made standard
+// issue for the character's culture (p. 239; gear.stdw, the Gear panel's Edit standard issue)
+const stdIssueWpn = (c, w) =>
+  !!w && ((hasTalent(c, "Warrior's Spirit") && /^(Blade|Heavy blade \(bat'leth\))$/.test(w.name || "")) || list(c && c.gear && c.gear.stdw).includes(w.name));
 const hasTalent = (c, name) =>
   list(c && c.special).some(s => talentKey(s.name) === talentKey(name)) || new RegExp("\\b" + name + "\\b", "i").test((c && c.notes) || "");
 // Advanced Sensor Suites (Core p. 219): when the ship's Sensors assist a task, the ship rolls two dice instead of one.
@@ -3719,13 +3722,24 @@ const gearGuessMajor = c => {
 const RANK_LCDR = ["Lieutenant Commander", "Commander", "Captain", "Fleet Captain", "Commodore", "Rear Admiral", "Vice-Admiral", "Admiral", "Fleet Admiral"];
 const seniorRank = rank => RANK_LCDR.includes(String(rank || "").trim());
 
-// starting gear (Core p. 141). starfleet: a Starfleet career (civilians carry no sidearm). The book's military careers (type-2
-// or a disruptor) aren't in the builder, so they don't come up. Returns standard-issue ids and the weapons it gives.
+// starting gear (Core p. 141). starfleet: a Starfleet career; military: another service's military career (a uniform, and a
+// phaser type-2 or a disruptor pistol: o.sidearm, the GM's pick); neither is a civilian (no sidearm, no uniform). The
+// builder has no military careers, so only the GM's Fill offers it. traits: the character's traits, for equipment a trait
+// needs. Returns standard-issue ids and the weapons it gives.
+const MIL_SIDEARMS = ["Phaser type-2", "Disruptor pistol"];
+// equipment a species or a trait needs to get by, made standard issue (Core p. 141): Barzan breather implants (Species
+// p. 14); the Breathing Apparatus trait, which some Benzites take (Species p. 16). Others are the GM's to add.
+const NEED_STD = [
+  {name: "Breather implants", species: /^barzan$/i},
+  {name: "Breathing apparatus", trait: /^breathing apparatus$/i}
+];
 function startingGear(o) {
   const duty = gearDuty(o.role, o.major),
     std = (GEARLIST.items || []).filter(x => x.std && x.std === duty).map(x => x.id),
+    stdx = [],
     weapons = [];
   if (o.starfleet) weapons.push(duty === "security" || seniorRank(o.rank) ? "Phaser type-2" : "Phaser type-1");
+  else if (o.military) weapons.push(MIL_SIDEARMS.includes(o.sidearm) ? o.sidearm : MIL_SIDEARMS[0]);
   // a medkit holds a hypospray (Core p. 246), which is also a weapon (Sheet row 39)
   if (std.includes("medkit")) weapons.push("Anesthetic hypospray");
   // talents and species that make an item standard issue: Warrior's Spirit's mek'leth (a blade) or bat'leth (Core p. 153),
@@ -3739,7 +3753,17 @@ function startingGear(o) {
   if (tal("The Ushaan") && !weapons.includes("Blade")) weapons.push("Blade");
   if (/^terran$/i.test(String(o.species || "").trim())) weapons.push("Knife or dagger");
   if (tal("Piratical Understanding") && !std.includes("multikey")) std.push("multikey");
-  return {gear: Object.assign({std, carried: [], worn: ""}, o.starfleet ? {} : {civ: true}), weapons, duty};
+  // Custom Tools (Technical Manual p. 11): its equipment trait is standard issue, on top of any toolkit
+  if (tal("Custom Tools")) stdx.push("Custom Tools");
+  // Heirloom (Vau N'Akat, Species p. 111): the heirloom is standard issue; one of its forms is a Blade
+  if (tal("Heirloom")) {
+    stdx.push("Heirloom");
+    if (!weapons.includes("Blade")) weapons.push("Blade");
+  }
+  NEED_STD.forEach(n => {
+    if ((n.species && n.species.test(String(o.species || "").trim())) || (n.trait && list(o.traits).some(t => n.trait.test(String(t).trim())))) stdx.push(n.name);
+  });
+  return {gear: Object.assign({std, carried: [], worn: "", duty}, stdx.length ? {stdx} : {}, o.starfleet || o.military ? {} : {civ: true}), weapons, duty};
 }
 
 // carrying (Core p. 240): two items, or one large item or two-handed weapon. Each item past that: Overburdened, counted
@@ -3752,20 +3776,34 @@ const gearWorn = g => gearItem(g && g.worn);
 const hasMedkit = g => !!g && (list(g.std).includes("medkit") || list(g.carried).some(e => e.id === "medkit"));
 
 // what everyone has plus their standard issue, as one line
-// civilians get no uniform (Core p. 141: uniforms are for Starfleet and military characters)
-const gearStdNames = g => ((typeof GEARLIST === "object" && GEARLIST.standard && (g && g.civ ? GEARLIST.standard.civilian : GEARLIST.standard.all)) || []).concat(list(g && g.std).map(id => gearName({id})).filter(Boolean));
+// civilians get no uniform (Core p. 141: uniforms are for Starfleet and military characters). Medical staff may use a
+// medical tricorder (p. 141): duty "medical", or for gear filled before the duty was kept, a medkit as standard. stdx:
+// standard items named rather than on the gear list (a talent's, a species need, the GM's).
+const gearMedical = g => !!g && (typeof g.duty === "string" ? g.duty === "medical" : list(g.std).includes("medkit"));
+const gearStdNames = g =>
+  ((typeof GEARLIST === "object" && GEARLIST.standard && (g && g.civ ? GEARLIST.standard.civilian : GEARLIST.standard.all)) || [])
+    .map(n => (n === "Tricorder" && gearMedical(g) ? "Tricorder (or a medical tricorder)" : n))
+    .concat(list(g && g.std).map(id => gearName({id})).filter(Boolean), list(g && g.stdx).map(String));
 
-// a sheet's gear, cleaned (cleanSheet and the GM's panel): known ids only, names 60 characters, at most 8 carried
+// a sheet's gear, cleaned (cleanSheet and the GM's panel): known ids only, names 60 characters, at most 8 carried. stdx:
+// named standard items; stdw: weapons the GM made standard issue (no Escalation, rules.js stdIssueWpn); duty: what standard
+// issue was filled for (gearDuty)
 function gearClean(x) {
   if (!x || typeof x !== "object") return null;
-  const s = v => String(v == null ? "" : v).trim().slice(0, 60);
+  const s = v => String(v == null ? "" : v).trim().slice(0, 60),
+    names = (a, n) => [...new Set((Array.isArray(a) ? a : []).map(s).filter(Boolean))].slice(0, n),
+    stdx = names(x.stdx, 6),
+    stdw = names(x.stdw, 6);
   return {
-    std: (Array.isArray(x.std) ? x.std : []).map(String).filter(id => gearItem(id)).slice(0, 6),
+    std: (Array.isArray(x.std) ? x.std : []).map(String).filter(id => gearItem(id)).slice(0, 12),
     carried: (Array.isArray(x.carried) ? x.carried : [])
       .map(e => (e && e.id && gearItem(e.id) ? {id: String(e.id)} : e && s(e.name) ? Object.assign({name: s(e.name), pe: !!e.pe, large: !!e.large}, e.wpn ? {wpn: true} : {}) : null))
       .filter(Boolean)
       .slice(0, 8),
     worn: x.worn && (gearItem(x.worn) || {}).kind === "worn" ? String(x.worn) : "",
+    ...(typeof x.duty === "string" ? {duty: ["security", "engineering", "medical", "comms"].includes(x.duty) ? x.duty : ""} : {}),
+    ...(stdx.length ? {stdx} : {}),
+    ...(stdw.length ? {stdw} : {}),
     ...(x.civ ? {civ: true} : {})
   };
 }
@@ -3812,26 +3850,39 @@ function roleCut(role, p, i) {
     (role === "Chief Medical Officer" && (!!i.medical || id === "team-medical"))
   );
 }
+// more options (o): uniformArmour, body armour that is part of their culture's standard uniform, such as Klingons' and
+// Cardassians' (Core p. 239): Escalation 0, the GM's tick; suit32, a 32nd-century uniform that deploys an environment
+// suit (Technical Manual p. 43): the suit is free. A pick with need: true is needed for the task ahead, which the GM grants
+// free (p. 238): no Opportunity or Escalation ("free", as for no hurry: R83). A gear-list item the GM must allow (gm) is not
+// normally available: through the Merchant, 1 Threat (p. 138). A science lab (p. 189): labs, the number set up this mission
+// before it; with Modular Laboratories (p. 224, o.modular) the first costs 0 and the second 1.
 function gearCost(picks, o) {
   o = o || {};
-  let merch = 0;
+  let merch = 0,
+    labs = +o.labs || 0;
   const seen = new Set(),
     lines = list(picks).map(p => {
       const i = gearPickInfo(p, o.wt);
       if (!i) return null;
       let opp = i.opp,
         esc = i.esc;
+      if (i.id === "lab") {
+        if (o.modular && labs < 2) opp = Math.min(opp, labs);
+        labs++;
+      }
       if (i.medical && o.sickbay) opp = Math.max(0, opp - 1);
       if (roleCut(o.role, p, i)) opp = Math.max(0, opp - 1);
+      if (p.need) opp = esc = 0;
       if (o.merchant && merch < 3 && opp) (opp = 0), merch++;
-      if (i.id === "evsuit" && o.deadly) opp = 0;
+      if (i.id === "evsuit" && (o.deadly || o.suit32)) opp = 0;
+      if (i.id === "armour" && o.uniformArmour) esc = 0;
       const key = p.k + ":" + (p.id || p.name);
       if (seen.has(key) || (i.kind === "weapon" && list(o.drawn).includes(i.name))) esc = 0;
       seen.add(key);
       if (!o.now) opp = esc = 0;
       // an item not normally available, through the Merchant's benefit: 1 Threat each (Core p. 138)
-      const rare = i.kind === "weapon" && /not available/i.test(String((i.w || {}).cost || "")) ? 1 : 0;
-      return {name: i.name, kind: i.kind, opp, esc, rare: o.now ? rare : 0};
+      const rare = (i.kind === "weapon" && /not available/i.test(String((i.w || {}).cost || ""))) || (i.kind !== "weapon" && i.gm) ? 1 : 0;
+      return {name: i.name, kind: i.kind, opp, esc, rare: o.now ? rare : 0, need: !!p.need};
     }).filter(Boolean);
   // cutOne: The Great Material Continuum (Core p. 106) or Expert Quartermaster (Species p. 15), once a session: 1 less
   // Opportunity on one item (the first that costs any)
