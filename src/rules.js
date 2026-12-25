@@ -216,10 +216,11 @@ const isSmallCraft = c => !!c && (c.traits || []).some(t => /^small craft$/i.tes
 // more breaches than the Scale is critical damage, and the ship can take no actions at all
 // Damage Control patches a breach (Core pp. 303 and 312): it stops imposing penalties or effects but is still there, so
 // a patched breach doesn't count here, but does count toward critical damage and for repairs
-function sysDamage(sh, sys) {
+// ignore: breaches that don't count this time (Independent Weapon Power, TM p. 15: one on Weapons when an energy weapon fires)
+function sysDamage(sh, sys, ignore) {
   const sc = (sh && sh.scale) || 1,
     all = (sh && sys && (sh.breaches || {})[sys]) || 0,
-    n = Math.max(0, all - ((sh && sys && (sh.patched || {})[sys]) || 0));
+    n = Math.max(0, all - ((sh && sys && (sh.patched || {})[sys]) || 0) - Math.max(0, +ignore || 0));
   return {n, all, destroyed: n > 0 && n >= Math.ceil(sc / 2), critical: !!sh && totalBreaches(sh) > sc};
 }
 // a breach's repair Difficulty (p. 312): 2, +1 for each other breach to the same system
@@ -361,6 +362,12 @@ function shipHit(c, o, rnd) {
     o.prevented = true;
     out.push("Precautions: one breach prevented.");
   }
+  // the Karagite Order of Heroism (Core p. 173): a holder pays 2 Momentum and takes a complication to ignore one breach
+  if (o.karagite && breaches > 0) {
+    breaches--;
+    o.karagited = true;
+    out.push("Karagite Order of Heroism: one breach ignored.");
+  }
   if (shaken && o.depleting) {
     shaken = 0;
     out.push("Depleting: not shaken.");
@@ -491,6 +498,7 @@ function refitWeapon(w, o, n) {
       r = buildWeapon(b, n);
     if (b.name) r.name = b.name;
     if (b.kind === "tractor" && n.mods && n.mods.tractor) r.qualities = "Strength " + (b.strength + n.mods.tractor);
+    if (b.kind === "energy" && n.mods && n.mods.energy) r.damage += n.mods.energy;
     return r;
   }
   if (!o) return w;
@@ -518,7 +526,15 @@ function fireQuals(w, salvo, aos) {
   if (choice) qs.push(aos === "Spread" ? "Spread" : "Area");
   return [...new Set(qs)];
 }
-const dmgCost = qs => (hasQ(qs, "Intense") || hasQ(qs, "Depleting") ? 1 : 2); // Momentum per extra point of damage
+// Momentum per extra point of damage: 1 with Intense or Depleting, or when a Chief Tactical Officer fires the ship's weapons
+// (role benefit, Core p. 137: cto); otherwise 2
+const dmgCost = (qs, cto) => (cto || hasQ(qs, "Intense") || hasQ(qs, "Depleting") ? 1 : 2);
+// a character's role, compared by its words: "Chief Tactical Officer" and the builder's id "chief-tactical-officer" match
+const roleKey = r => String(r || "").toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-+|-+$/g, "");
+const roleIs = (c, name) => !!roleKey(name) && roleKey((c && (c.role || (c.fin && c.fin.role))) || "") === roleKey(name);
+// Calibrate Weapons (Core p. 305): +1 damage on the next attack. Calibrated Munitions (Technical Manual p. 12), held by the one
+// firing: +2 instead, and any weapon with the Calibration quality they fire gets +1
+const calibrateDmg = (cal, munitions, qs) => (cal ? (munitions ? 2 : 1) : 0) + (munitions && hasQ(list(qs), "Calibration") ? 1 : 0);
 const devCostOf = qs => (hasQ(qs, "Spread") ? 1 : 2); // Momentum per Devastating Attack
 // spending a hit's Momentum: bonus Momentum (Versatile) goes first and can't be saved; damage is never below 1
 function spendTotals(o) {
@@ -685,10 +701,14 @@ function shipTalentNamed(n, tch) {
   return v ? String(n).replace(/\s*\([^)]*\)\s*$/, "") + " (" + cap(v) + ")" : n;
 }
 // what a ship's talents add on top of the formulas, kept on a built ship (c.mods) so editing it later keeps them
+// Independent Weapon Power (Technical Manual p. 15): energy weapons +1 damage. Industrial Replicators (TM p. 16): small craft
+// +2, added after Extensive Shuttlebays
 const shipTalentMods = has => ({
   res: (has("Ablative Armor") ? 2 : 0) + (has("Improved Hull Integrity") ? 1 : 0),
   shields: has("Advanced Shields") ? 5 : 0,
-  tractor: has("High-Power Tractor Beam") ? 2 : 0
+  tractor: has("High-Power Tractor Beam") ? 2 : 0,
+  energy: has("Independent Weapon Power") ? 1 : 0,
+  craft: has("Industrial Replicators") ? 2 : 0
 });
 
 // ---- a ship built from a spaceframe (Core pp. 192 to 217). SF is data/spaceframes.json; ch holds the choices:
@@ -718,9 +738,13 @@ function frameShip(SF, ch) {
       .slice(0, due)
       .filter(k => SYS.includes(k)),
     times = {};
+  // Major Refit (Technical Manual p. 15): one chosen system may be refit three times
+  const mr = !!R && R.id === "major-refit",
+    refitMax = k => (mr && ch.mrSys === k ? 3 : 2);
+  if (mr && !SYS.includes(ch.mrSys)) warn.push("Major Refit: pick the system that may be refit three times.");
   picked.forEach(k => {
     times[k] = (times[k] || 0) + 1;
-    if (times[k] > 2) warn.push("Refits: no system can be refit more than twice (" + cap(k) + ").");
+    if (times[k] > refitMax(k)) warn.push("Refits: no system can be refit more than " + (refitMax(k) === 3 ? "three times" : "twice") + " (" + cap(k) + ").");
     else bump(k, "Refit");
   });
   if (picked.length < due) warn.push("Refits: " + (due - picked.length) + " still to pick.");
@@ -733,13 +757,15 @@ function frameShip(SF, ch) {
   });
   // talents whose year or rating the ship doesn't meet aren't taken (Core p. 218); the class's own always are
   const req = n => (SF.talentReq || {})[Object.keys(SF.talentReq || {}).find(k => talentKey(k) === talentKey(n))] || "",
-    chosen = (ch.ptalent ? [ch.ptalent] : []).concat(list(ch.more)).filter(n => {
+    // Major Refit (TM p. 15): one of the spaceframe's talents may be swapped for another when the ship is made
+    swap = mr && ch.mrFrom && ch.mrTo && F.talents.includes(ch.mrFrom) ? ch.mrFrom : "",
+    chosen = (swap ? [ch.mrTo] : []).concat(ch.ptalent ? [ch.ptalent] : [], list(ch.more)).filter(n => {
       const q = shipTalentReq(req(n), {systems, departments}, ch.year, ch.gmYear);
       if (!q.ok) warn.push(n + " needs " + q.why + ", so it isn't counted.");
       else if (q.gm) warn.push(n + ": " + q.gm + ".");
       return q.ok;
     }),
-    talents = F.talents.concat(chosen).map(n => shipTalentNamed(n, ch.tch)),
+    talents = F.talents.filter(t => t !== swap).concat(chosen).map(n => shipTalentNamed(n, ch.tch)),
     key = n => talentKey(n),
     has = n => talents.some(t => key(t) === key(n)),
     repeatable = ["Adaptable Energy Weapons", "Expanded Munitions"].map(key);
@@ -761,7 +787,9 @@ function frameShip(SF, ch) {
   const polar = F.special.includes("Polarized Hull Plating"),
     resistance = Math.ceil(F.scale / 2) + structBonus(systems.structure) + mods.res,
     shieldsMax = polar ? systems.structure : systems.structure + F.scale + departments.security + mods.shields;
-  let crewSupport = F.scale + (R && R.id === "aging-relic" ? 1 : 0);
+  // service records: Aging Relic +1 (p. 216); Long-Term Mission -1 (Technical Manual p. 14)
+  const ltm = !!R && R.id === "long-term-mission";
+  let crewSupport = Math.max(0, F.scale + (R && R.id === "aging-relic" ? 1 : 0) - (ltm ? 1 : 0));
   if (has("Extensive Automation")) crewSupport = Math.ceil(crewSupport / 2);
   // Crew Support for one department only: Dedicated Personnel +2, an Advanced Medical Ward +1 for Medicine (pp. 219 and 220)
   const crewFor = {},
@@ -773,9 +801,10 @@ function frameShip(SF, ch) {
     crewSupport *= 2;
     Object.keys(crewFor).forEach(k => (crewFor[k] *= 2)); // anything that adds Crew Support adds twice as much (p. 196)
   }
-  // Small Craft Readiness (p. 186): Scale - 1, up by Scale - 1 more with Extensive Shuttlebays (p. 223); none for a
-  // Compact Vessel, which launches no small craft (p. 196)
-  const craft = F.special.includes("Compact Vessel") ? 0 : Math.max(0, F.scale - 1) * (has("Extensive Shuttlebays") ? 2 : 1);
+  // Small Craft Readiness (p. 186): Scale - 1, up by Scale - 1 more with Extensive Shuttlebays (p. 223), then +2 with
+  // Industrial Replicators (TM p. 16) and -1 for a Long-Term Mission (TM p. 14); none for a Compact Vessel, which launches
+  // no small craft (p. 196)
+  const craft = F.special.includes("Compact Vessel") ? 0 : Math.max(0, Math.max(0, F.scale - 1) * (has("Extensive Shuttlebays") ? 2 : 1) + mods.craft - (ltm ? 1 : 0));
   // service records that don't fit the ship's age (p. 216): decades of service, or brand new and first of the class
   const age = (+ch.year || F.year) - F.year;
   if (R && R.id === "aging-relic" && age < 20) warn.push("Aging Relic means decades of service; the " + F.name + " class is " + age + " years old in " + ch.year + ".");
@@ -785,6 +814,7 @@ function frameShip(SF, ch) {
   const weapons = F.weapons.map(b => {
     const w = buildWeapon(b, ship);
     if (b.kind === "tractor") w.qualities = "Strength " + (b.strength + mods.tractor);
+    if (b.kind === "energy") w.damage += mods.energy;
     if (b.name) w.name = b.name;
     return w;
   });
@@ -794,7 +824,7 @@ function frameShip(SF, ch) {
   const special = talents
     .map(n => ({name: n, text: ""}))
     .concat(F.special.map(n => ({name: n, text: SF.specialRules[n] || ""})))
-    .concat(R ? [{name: R.rule + " (" + R.name + ")", text: R.text + " (p. " + R.page + ")"}] : []);
+    .concat(R ? [{name: R.rule + " (" + R.name + ")", text: R.text + " (" + (R.book ? R.book + " " : "") + "p. " + R.page + ")"}] : []);
   return {
     due,
     warn,
@@ -1014,7 +1044,8 @@ function shrugStress(c, k, n) {
   if (!SHRUG[k]) return {ok: false, why: "Not an ability the app knows."};
   if (!(c && c.stressMax > 0)) return {ok: false, why: "They have no Stress track."};
   if (isFatigued(c)) return {ok: false, why: "They're Fatigued, so they can't take more Stress (Core p. 278)."};
-  return {ok: true, cost, stress: Math.min(c.stressMax, now + cost), comp: now + cost > c.stressMax};
+  const st = stressTaken(c, cost, {sceneId: c.sceneId}); // Familiar with Suffering: 1, once a scene
+  return {ok: true, cost: st.n, fws: st.fws, stress: Math.min(c.stressMax, now + st.n), comp: now + st.n > c.stressMax};
 }
 // Mental Discipline's drawback while Fatigued
 const emotionPotency = (c, sp) => isFatigued(c) && shrugsOf(c, sp).includes("emotion") && !hasTalent(c, "Kolinahr");
@@ -1272,6 +1303,9 @@ function npcRules(c) {
     hyperAgile: !!find(/^hyper-?agile\b/i),
     multiLimbed: !!find(/^multi-?limbed\b/i),
     intensive: !!find(/^intensive training\b/i),
+    // Xirel's Personal Force Field (A&A p. 79): an NPC rule, not the Core forcefield gear (c.ff): avoiding an Injury may burn
+    // the field out instead of costing Threat
+    pff: !!find(/^personal force ?field\b/i),
     extra
   };
 }
@@ -1403,5 +1437,31 @@ function resistStress(c, sev) {
   const now = (c && c.stress) || 0;
   if (!(c && c.stressMax > 0)) return {ok: false, why: "no Stress track"};
   if (isFatigued(c)) return {ok: false, why: "Fatigued: they can't take more Stress (Core p. 278)"};
-  return {ok: true, stress: Math.min(c.stressMax, now + sev), comp: now + sev > c.stressMax};
+  const st = stressTaken(c, sev, {sceneId: c.sceneId}); // Familiar with Suffering: 1, once a scene
+  return {ok: true, n: st.n, fws: st.fws, stress: Math.min(c.stressMax, now + st.n), comp: now + st.n > c.stressMax};
 }
+
+// ---- avoiding Injury and suffering Stress: talents, abilities and awards that change them
+// Stress a crew member suffers (o: {sceneId, species, defy}). Familiar with Suffering (a Reman talent, Species p. 95): once a
+// scene, the Stress suffered is cut to 1 (it has no "may", so it is used the first time they suffer Stress in a scene; c.fws
+// keeps that scene). Intense Defiance (the Kellerun ability, Species p. 60): the player may add 1 Threat to take 1 less.
+function stressTaken(c, n, o) {
+  o = o || {};
+  const fws = n >= 1 && hasTalent(c, "Familiar with Suffering") && c.fws !== o.sceneId,
+    m = fws ? 1 : n,
+    canDefy = m >= 1 && defiant(o.species),
+    defy = canDefy && !!o.defy;
+  return {n: defy ? m - 1 : m, fws, canDefy, defy, threat: defy ? 1 : 0};
+}
+const defiant = species => /^kellerun$/i.test(String(species || "").trim());
+// Intense Defiance's second part: once per mission, on becoming Fatigued, add 2 Threat to recover 1 Stress (c.defyM keeps
+// the mission it was used in)
+const defyRecoverOk = (c, species, mission) => defiant(species) && isFatigued(c) && c.defyM !== mission;
+// Perfect Soldier (the Jem'Hadar ability, Species p. 58): no Stun Injuries
+const stunImmune = species => /^jem.?hadar$/i.test(String(species || "").trim());
+// the Karagite Order of Heroism (Core p. 173): once per mission, avoid an Injury for free, or ignore one breach on the
+// character's ship for 2 Momentum (Immediate) and a complication; only one of the two in a mission (c.karagite keeps it)
+const KARAGITE = "Karagite Order of Heroism";
+const karagiteOk = (c, mission) => list(c && c.awards).includes(KARAGITE) && c.karagite !== mission;
+// an uncontrolled supporting character (Core p. 145) can't avoid Injuries; a player character's Injury may be passed to one
+const uncontrolled = c => !!c && c.kind === "support" && !!c.unctl;

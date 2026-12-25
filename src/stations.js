@@ -153,12 +153,14 @@ onDlg("sta=allgot", b => {
   stationsDlg(c);
 });
 // More Power! (Core p. 160): with Reroute Power, 2 Momentum sends Reserve Power to a second system too
-function moreBtn(crew) {
+function moreBtn(crew, c) {
   const who = crew.filter(x => hasTalent(x, "More Power!"));
   return who.length && state.momentum >= 2
-    ? html`<label class="chk"><input id="stMore" type="checkbox"> More Power! (${who.map(x => x.name).join(", ")}): 2 Momentum, and a second system</label><label class="sr" for="stSys2">Second system</label><select id="stSys2">${SYS.map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>`
+    ? html`<label class="chk"><input id="stMore" type="checkbox"> More Power! (${who.map(x => x.name).join(", ")}): 2 Momentum, and a second system</label><label class="sr" for="stSys2">Second system</label><select id="stSys2">${rerouteSys(c).map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>`
     : "";
 }
+// the systems Reserve Power can go to: a small craft's two (p. 232); never Weapons with Independent Weapon Power (TM p. 15)
+const rerouteSys = c => (isSmallCraft(c) ? Object.values(SC_POWER) : SYS).filter(k => !(k === "weapons" && hasTalent(c, "Independent Weapon Power")));
 function stationsDlg(c) {
   panelPart("ship");
   dlg.stShip = c.id;
@@ -199,7 +201,7 @@ function stationsDlg(c) {
                   a.k === "regen" || a.k === "regain" || a.target ? html`<button type="button" class="btn" data-sta="${a.k}" data-ok="1"${need ? " disabled" : ""}>It worked</button>` : ""
                 }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
               : a.sys
-                ? html`<label class="sr" for="stSys">System</label><select id="stSys">${(isSmallCraft(c) ? Object.values(SC_POWER) : SYS).map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>${isSmallCraft(c) ? html`<p class="hint">A small craft reroutes power only to enable Warp (Engines) or Regenerate Shields (Structure), with no other benefit (p. 232).</p>` : ""}<button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${moreBtn(crew)}${
+                ? html`<label class="sr" for="stSys">System</label><select id="stSys">${rerouteSys(c).map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>${isSmallCraft(c) ? html`<p class="hint">A small craft reroutes power only to enable Warp (Engines) or Regenerate Shields (Structure), with no other benefit (p. 232).</p>` : ""}<button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${moreBtn(crew, c)}${
                     hasTalent(c, "Secondary Reactors") && !c.secUsed ? html`<label class="chk"><input id="stSec" type="checkbox"> Secondary Reactors: 2 Momentum to keep Reserve Power (Immediate: Threat for what the pool lacks)</label>` : ""
                   }`
                 : a.alert
@@ -300,6 +302,7 @@ onDlg("sta", b => {
     const who = by ? " (" + by.name + ")" : "";
     if (a.k === "reroute") {
       if (c.side !== "gm" && !c.reserve) return;
+      if (!rerouteSys(c).includes($("#stSys").value)) return;
       const sys = $("#stSys").value,
         more = !!($("#stMore") && $("#stMore").checked && state.momentum >= 2) && $("#stSys2").value !== sys ? $("#stSys2").value : "", // More Power! (p. 160)
         sec = !!($("#stSec") && $("#stSec").checked); // Secondary Reactors, once a scene (p. 225): Immediate, so Threat can pay (pp. 264, 325)

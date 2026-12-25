@@ -426,9 +426,9 @@
 "book": "core",
 "page": 145,
 "effect": "Uncontrolled supporting characters can't avoid; players may pass Injuries to them.",
-"handled": "missing",
-"where": "src/roster.js:hitDlg",
-"note": "Supporting characters with Stress always get Evade."
+"handled": "code",
+"where": "src/roster.js:hitDlg; src/roster.js:applyHit; src/rules.js:uncontrolled; src/push.js:hitOptions",
+"note": "Supporting character card: 'Played' / 'Uncontrolled' switch (c.unctl). Uncontrolled: no Evade. A player character's hit offers 'Pass the Injury' to each uncontrolled supporting character in the scene, who is Defeated."
 },
 {
 "mechanic": "avoid-injury",
@@ -437,9 +437,9 @@
 "book": "core",
 "page": 173,
 "effect": "Once per mission, avoid an Injury at no cost.",
-"handled": "missing",
-"where": "src/roster.js:hitDlg",
-"note": "Award benefit text is only on the sheet (src/sheetview.js, rules.js:AWARDS); no free-avoid choice in the hit dialog."
+"handled": "code",
+"where": "src/rules.js:karagiteOk; src/roster.js:hitDlg; src/roster.js:applyHit; src/ships.js:precShipChk; src/ships.js:precShipDone; src/rules.js:shipHit",
+"note": "Hit dialog: 'Evade for free' once a mission (also when Fatigued). Ship hits: a tick to ignore one breach for 2 Momentum (Threat pays the rest) and a complication. One use a mission for both (c.karagite, state.missionNo counted by End the mission)."
 },
 {
 "mechanic": "avoid-injury",
@@ -459,9 +459,9 @@
 "book": "aa",
 "page": 26,
 "effect": "GM may let tough Minor NPCs avoid.",
-"handled": "missing",
+"handled": "code",
 "where": "src/roster.js:hitDlg",
-"note": "Partly done: Only Minor NPCs with Durable can evade with Threat."
+"note": "A Minor NPC without Durable gets a tick 'Tougher than they look'; ticked, it may Evade for Threat equal to Severity, as Durable does."
 },
 {
 "mechanic": "avoid-injury",
@@ -481,9 +481,9 @@
 "book": "aa",
 "page": 79,
 "effect": "Avoid Injury for free by burning out the field.",
-"handled": "missing",
-"where": "src/roster.js:hitDlg",
-"note": "The app's forcefield choice turns the Injury to Stun instead of avoiding it. A&A NPC, not in data."
+"handled": "code",
+"where": "src/rules.js:npcRules; src/roster.js:hitDlg; src/roster.js:applyHit",
+"note": "An NPC with the special rule 'Personal Force Field' (not the Core forcefield gear, c.ff) may Evade at no Threat: the field burns out (c.pffOut) and its Protection goes to 0. Counts as its avoid for the scene."
 },
 {
 "mechanic": "avoid-injury",
@@ -492,9 +492,9 @@
 "book": "species",
 "page": 95,
 "effect": "Once a scene, any Stress taken (so the Avoid cost) becomes 1.",
-"handled": "missing",
-"where": "src/roster.js:hitDlg",
-"note": ""
+"handled": "code",
+"where": "src/rules.js:stressTaken; src/rules.js:resistStress; src/rules.js:shrugStress; src/roster.js:applyHit; src/push.js:hitOptions",
+"note": "Read literally (no 'may'): the first Stress the app records in a scene is cut to 1: Evade, resisting a request, shrug-offs (c.fws). Stress typed on the stepper isn't counted."
 },
 {
 "mechanic": "avoid-injury",
@@ -503,9 +503,9 @@
 "book": "species",
 "page": 60,
 "effect": "Add 1 Threat to take 1 less Stress, e.g. avoiding.",
-"handled": "missing",
-"where": "src/roster.js:hitDlg",
-"note": ""
+"handled": "code",
+"where": "src/rules.js:stressTaken; src/roster.js:hitDlg; src/roster.js:applyHit; src/rules.js:defyRecoverOk; src/roster.js:cardHtml",
+"note": "Hit dialog: a second Evade for a Kellerun, 1 less Stress for 1 Threat. Once a mission while Fatigued, the card offers 2 Threat to recover 1 Stress (c.defyM, state.missionNo). Other Stress (requests, shrugs) doesn't offer the Threat choice yet."
 },
 {
 "mechanic": "avoid-injury",
@@ -514,9 +514,9 @@
 "book": "species",
 "page": 77,
 "effect": "Energy hit negated on d20 at or under Fitness.",
-"handled": "missing",
-"where": "src/roster.js:hitGate",
-"note": "hitGate only checks NPC rules; Borg implants not modelled."
+"handled": "code",
+"where": "src/roster.js:hitGate; src/roster.js:adaptOn; src/roster.js:applyHit",
+"note": "A crew member with the implant gets an 'An energy weapon' tick; ticked, the d20 against Fitness (Resilient's buttons, Real dice too) comes before the Evade choice."
 },
 {
 "mechanic": "avoid-injury",
@@ -525,9 +525,9 @@
 "book": "species",
 "page": 58,
 "effect": "Jem'Hadar characters are immune to Stun Injuries.",
-"handled": "missing",
-"where": "src/roster.js:hitGate",
-"note": "Protection 1 is applied; Stun immunity is not."
+"handled": "code",
+"where": "src/rules.js:stunImmune; src/roster.js:hitGate",
+"note": "A crew member of species Jem'Hadar: a Stun hit has no effect. NPCs keep their printed rules (Immune to Pain)."
 },
 {
 "mechanic": "fatigued",
@@ -4056,9 +4056,9 @@
 "book": "core",
 "page": 222,
 "effect": "Free EMH supporting character.",
-"handled": "missing",
-"where": "src/support.js:csSpend",
-"note": "every new supporting character spends Crew Support"
+"handled": "code",
+"where": "src/support.js:emhShip; src/support.js:emhChar; src/support.js:backCost",
+"note": "New supporting character: 'Bring in the ship's EMH' when the crew's ship has the talent and no EMH exists: the p. 222 profile, Mark II to IV by the campaign year, no Crew Support, no improvements when brought back."
 },
 {
 "mechanic": "ship-numbers",
@@ -4067,9 +4067,9 @@
 "book": "core",
 "page": 219,
 "effect": "Hologram supporting characters cost no Crew Support.",
-"handled": "missing",
-"where": "src/support.js:csSpend",
-"note": ""
+"handled": "code",
+"where": "src/support.js:holoShip; src/support.js:holoCap; src/support.js:backCost",
+"note": "New supporting character: 'A crew hologram' while fewer than half the ship's Computers (rounded up) exist: species Hologram, no Crew Support, no improvements when brought back. Switching them on or off (a minor action) and shared advances are in the line under the tick."
 },
 {
 "mechanic": "ship-numbers",
@@ -4078,9 +4078,9 @@
 "book": "species",
 "page": 26,
 "effect": "Bynar partner costs no Crew Support.",
-"handled": "missing",
-"where": "src/support.js:csSpend",
-"note": "only in species data text"
+"handled": "code",
+"where": "src/support.js:bynarFor; src/support.js:backCost",
+"note": "New supporting character: 'A Bynar partner' when a Bynar player character has none: species Bynar, one value asked for, no Crew Support now or when brought back, uncontrolled (c.partnerOf, c.unctl)."
 },
 {
 "mechanic": "ship-numbers",
@@ -4089,9 +4089,9 @@
 "book": "tm",
 "page": 14,
 "effect": "Service record: -1 Crew Support, -1 small craft capacity.",
-"handled": "missing",
-"where": "src/rules.js:frameShip",
-"note": "Technical Manual records not offered by the builder"
+"handled": "code",
+"where": "src/rules.js:frameShip; src/support.js:ltmShip; data/spaceframes.json",
+"note": "Service record in the spaceframe builder: Crew Support and small craft 1 lower; a new supporting character may add 1 to one department (support.js step 3). The small craft's +1 system is in the record's text (shown)."
 },
 {
 "mechanic": "ship-numbers",
@@ -4144,9 +4144,9 @@
 "book": "tm",
 "page": 16,
 "effect": "+2 small craft capacity.",
-"handled": "missing",
-"where": "src/rules.js:frameShip",
-"note": "Technical Manual talents not in the app"
+"handled": "code",
+"where": "src/rules.js:shipTalentMods; src/rules.js:frameShip; data/ship_talents.json",
+"note": "+2 small craft after Extensive Shuttlebays (spaceframe builder). The trait and the large replication (opportunity cost 3) are in the talent's text."
 },
 {
 "mechanic": "ship-numbers",
@@ -4188,9 +4188,9 @@
 "book": "tm",
 "page": 15,
 "effect": "One system may take three refits.",
-"handled": "missing",
-"where": "src/rules.js:frameShip (times > 2 warning)",
-"note": "Technical Manual record"
+"handled": "code",
+"where": "src/rules.js:frameShip; src/spaceframe.js:sfInput",
+"note": "Spaceframe builder: with the record, the chosen system may take three refits (rolled refits too), and one of the class's talents may be swapped for another (its requirement checked)."
 },
 {
 "mechanic": "ship-numbers",
@@ -4232,9 +4232,9 @@
 "book": "core",
 "page": 137,
 "effect": "Extra ship damage costs 1 Momentum each.",
-"handled": "missing",
-"where": "src/rules.js:dmgCost; src/shipfire.js spend dialog",
-"note": "dmgCost only checks Intense/Depleting"
+"handled": "code",
+"where": "src/rules.js:dmgCost; src/rules.js:roleIs; src/shipfire.js:fireNow; src/shipfire.js:shotOf",
+"note": "The one firing at tactical (the Fire dialog's 'Who fires') with the role pays 1 a point; the phone's spend gets the same cost."
 },
 {
 "mechanic": "ship-numbers",
@@ -4243,9 +4243,9 @@
 "book": "tm",
 "page": 15,
 "effect": "Energy weapons +1 damage, no reroute to Weapons.",
-"handled": "missing",
-"where": "src/rules.js:buildWeapon",
-"note": "Technical Manual talent"
+"handled": "code",
+"where": "src/rules.js:shipTalentMods; src/rules.js:refitWeapon; src/shipfire.js:fireNow; src/stations.js:rerouteSys; src/roller.js:shotIgnore; data/ship_talents.json",
+"note": "Energy weapons +1 (built ships, c.mods.energy); firing one ignores one Weapons breach (Fire dialog, phone and the GM roller); Weapons is not offered for Reserve Power."
 },
 {
 "mechanic": "ship-numbers",
@@ -4254,9 +4254,9 @@
 "book": "tm",
 "page": 12,
 "effect": "Calibrate Weapons +2; Calibration weapons +1.",
-"handled": "missing",
-"where": "src/shipfire.js:fireNow (fCal)",
-"note": "Technical Manual talent"
+"handled": "code",
+"where": "src/rules.js:calibrateDmg; src/shipfire.js:fireNow",
+"note": "The one firing holds it: Calibrate Weapons +2, and +1 with a Calibration weapon."
 },
 {
 "mechanic": "ship-numbers",
@@ -4287,9 +4287,9 @@
 "book": "c24",
 "page": 22,
 "effect": "Targeted system: -2 damage for a complication.",
-"handled": "missing",
-"where": "src/shipfire.js:fireNow",
-"note": "c24 talent in data only"
+"handled": "code",
+"where": "src/attack.js:measuredOn; src/attack.js:measSev; src/shipfire.js:measuredBy; src/shipfire.js:shipSpendCalc",
+"note": "A holder who aimed this turn gets 'Measured Strike: 2 less Severity' on the hit; a holder firing at a chosen system (Targeting Solution) gets '2 less damage'. The complication goes in the log for the GM to name."
 },
 {
 "mechanic": "ship-numbers",

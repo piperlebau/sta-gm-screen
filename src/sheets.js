@@ -116,7 +116,7 @@ function resistInput() {
     why = "";
   if (isCrew(c)) {
     const r = resistStress(c, sev);
-    if (r.ok) o = html`<button type="button" class="btn pri" data-rs="stress">Resists: mark ${String(sev)} Stress${r.comp ? ", fill the track and take a complication" : ""}</button>`;
+    if (r.ok) o = html`<button type="button" class="btn pri" data-rs="stress">Resists: mark ${String(r.n)} Stress${r.comp ? ", fill the track and take a complication" : ""}</button>`;
     else why = " " + c.name + " can't resist with Stress: " + r.why + ".";
   } else {
     const pay = npcSpend(c, sev, state.threat, !!c.ally);
@@ -137,8 +137,9 @@ onDlg("rs", b => {
     const r = resistStress(c, sev);
     if (!r.ok) return;
     c.stress = r.stress;
+    if (r.fws) c.fws = c.sceneId; // Familiar with Suffering, used for this scene (rules.js stressTaken)
     if (r.comp) cur().note = c.name + " filled the Stress track resisting: give them a complication.";
-    addLog(c.name + " resists the request: " + sev + " Stress" + (r.comp ? ", the track is full and a complication follows" : "") + " (Core p. 280).", c.sceneId);
+    addLog(c.name + " resists the request: " + r.n + " Stress" + (r.fws ? " (Familiar with Suffering)" : "") + (r.comp ? ", the track is full and a complication follows" : "") + " (Core p. 280).", c.sceneId);
   } else if (a === "threat") {
     const pay = npcSpend(c, sev, state.threat, !!c.ally);
     if (!pay.ok) return;

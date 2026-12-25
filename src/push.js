@@ -318,11 +318,15 @@ onDlg("call=send", async b => {
 
 // let the player choose how to take a hit
 function hitOptions(c, sev) {
+  if (uncontrolled(c)) return {avoid: "", note: "Nobody is playing you this scene, so you cannot avoid it."}; // Core p. 145
   if (c.stress >= c.stressMax) return {avoid: "", note: "You are Fatigued, so you cannot avoid it."};
+  // Familiar with Suffering (Species p. 95) cuts the Stress to 1 once a scene (rules.js stressTaken); Intense Defiance's
+  // Threat choice is on the GM screen
+  const n = stressTaken(c, sev, {sceneId: c.sceneId, species: speciesName(c)}).n;
   // the phone shows these as the same pills as the GM screen (Trek words, owner 12-11): Evade, then what it costs
   return {
-    avoid: c.stress + sev <= c.stressMax ? "Evade: take " + sev + " Stress" : "Evade: fill your Stress track",
-    avoidD: c.stress + sev <= c.stressMax ? "Avoid Injury: Stress from " + c.stress + " to " + (c.stress + sev) + " of " + c.stressMax + "." : "Avoid Injury, and take a complication.",
+    avoid: c.stress + n <= c.stressMax ? "Evade: take " + n + " Stress" : "Evade: fill your Stress track",
+    avoidD: c.stress + n <= c.stressMax ? "Avoid Injury: Stress from " + c.stress + " to " + (c.stress + n) + " of " + c.stressMax + "." : "Avoid Injury, and take a complication.",
     note: ""
   };
 }
@@ -377,7 +381,9 @@ function notifyHit(c, h, a) {
     who +
       (a === "avoid"
         ? "Severity " + h.sev + ": you marked Stress and are at " + c.stress + " of " + c.stressMax + "."
-        : "You took " + (h.name || h.type + " injury") + " (" + h.type + " " + h.sev + ") and are Defeated.")
+        : a === "safe"
+          ? "Severity " + h.sev + ": it didn't Injure you."
+          : "You took " + (h.name || h.type + " injury") + " (" + h.type + " " + h.sev + ") and are Defeated.")
   );
 }
 

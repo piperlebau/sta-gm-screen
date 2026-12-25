@@ -125,7 +125,8 @@ for p in _sf.get("profiles") or []:
     data.append({"id": "mp-" + p["id"], "section": "starships", "group": "Mission profiles", "title": p["name"], "cost": "+1 " + ("to any one system" if p["system"] == "any" else _cap(p["system"])),
                  "summary": "Departments: " + ", ".join(_cap(k) + " " + str(v) for k, v in p["depts"].items()) + ". Pick one talent: " + ", ".join(p["talents"]) + ".", "page": p["page"], "keywords": ["mission profile", "starship creation"]})
 for r in _sf.get("records") or []:
-    data.append({"id": "sr-" + r["id"], "section": "starships", "group": "Service records", "title": r["name"], "cost": r["rule"], "summary": r["text"], "page": r["page"], "keywords": ["service record", "starship creation"]})
+    other = r.get("book")  # a Technical Manual record: the page goes in the text, with no page button (as for ship talents)
+    data.append({"id": "sr-" + r["id"], "section": "starships", "group": "Service records", "title": r["name"], "cost": r["rule"], "summary": r["text"] + (" (" + other + " p. " + str(r["page"]) + ")" if other else ""), "page": 0 if other else r["page"], "keywords": ["service record", "starship creation"]})
 for n, txt in (_sf.get("specialRules") or {}).items():
     data.append({"id": "sfr-" + n.lower().replace(" ", "-"), "section": "starships", "group": "Spaceframe special rules", "title": n, "summary": txt, "page": 208 if n == "Prototype" else 196, "keywords": ["spaceframe", "special rule"]})
 for t in C24.get("shipTalents") or []:

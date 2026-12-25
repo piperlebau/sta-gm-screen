@@ -49,6 +49,29 @@ Format:
   Threat first, since that now pays the Deadly 1. New: rules (threatPay, npcRuleThreat, deadlyFreeBy, the rows), gm
   ptspend1225. Skipped (owner questions): Interlink Node, Nalok's refund.
 
+## 2026-12-25 Rule modifiers: ship numbers and avoiding Injury (Claude Opus 5.5)
+- Hit dialog: Intense Defiance (Kellerun: a second Evade, 1 less Stress for 1 Threat; once a mission while Fatigued,
+  2 Threat to recover 1 Stress on the card); Familiar with Suffering (the first Stress the app records in a scene is 1:
+  Evade, resisting a request, shrug-offs; read literally, no "may"); Perfect Soldier (a Jem'Hadar character takes no
+  Stun Injuries); Adaptive Shielding (an energy weapon tick, then the d20 against Fitness); Tougher than they Look (a
+  tick lets a Minor NPC Evade for Threat); the Karagite Order of Heroism (Evade for free once a mission, or ignore one
+  ship breach for 2 Momentum and a complication; one use a mission, state.missionNo counted by End the mission);
+  Xirel's Personal Force Field (Evade at no Threat, the field burns out, Protection 0).
+- Uncontrolled supporting characters (Core p. 145): a Played/Uncontrolled switch on the card; uncontrolled ones can't
+  Evade, and a player character's hit offers to pass the Injury to them.
+- Ships: the Chief Tactical Officer pays 1 Momentum a point of extra damage; Calibrated Munitions (+2 Calibrate, +1
+  Calibration weapons); Measured Strike (2 less Severity after aiming, or 2 less damage at a chosen system, for a
+  complication); Independent Weapon Power and Industrial Replicators (TM, in data/ship_talents.json): energy weapons +1,
+  one Weapons breach ignored when firing one, no Reserve Power to Weapons; small craft +2. Long-Term Mission and Major
+  Refit service records (TM pp. 14 and 15) in the spaceframe builder.
+- Supporting characters with no Crew Support: the ship's EMH (Core p. 222, Mark by campaign year), a Bynar partner
+  (Species p. 26, one value, uncontrolled), Advanced Emergency Crew Holograms (up to half the ship's Computers); the EMH
+  and holograms don't improve when brought back. Long-Term Mission: +1 to one department for a new one.
+- Also: a ship hit's Devastating second hit no longer uses Precautions twice; the phone's hit notice no longer says
+  "Defeated" when the hit was stopped (Precautions, Resilient and the new ones).
+- Not built, questions for the owner: Tactical Maneuvers (c24 p. 22), Tactical Countermeasures (TM p. 12).
+- Tests: rules (19 checks), gm mods1225. docs/rules/modifiers.json: 18 entries now code.
+
 ## 2026-12-25 Fixes from the rule-modifier recheck
 - An NPC with Killer's Instinct can attack Deadly at 0 Threat (roller check and attack dialog now match the free cost).
 - Warrior's Spirit's standard-issue blade or bat'leth no longer charges Escalation the first time it is used.

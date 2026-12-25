@@ -151,11 +151,29 @@ onDlg("sk", b => {
 });
 // Precautions (Core p. 157): once a scene, a crew member here prevents a breach on the crew's ship (characters: roster.js precWho)
 const precShipWho = sh => (sh && sh.side !== "gm" ? state.chars.filter(x => x.sceneId === sh.sceneId && isCrew(x) && !x.defeated && hasTalent(x, "Precautions") && x.precUsed !== sh.sceneId) : []);
+// the Karagite Order of Heroism (Core p. 173): once a mission, a holder aboard the crew's ship ignores one breach for 2
+// Momentum (Immediate: Threat pays what the pool lacks, p. 264) and a complication; not in a mission they avoided an Injury with it
+const karaShipWho = sh => (sh && sh.side !== "gm" ? state.chars.filter(x => x.sceneId === sh.sceneId && x.kind === "pc" && !x.defeated && karagiteOk(x, state.missionNo || 1)) : []);
 function precShipChk(sh, id) {
-  const x = precShipWho(sh)[0];
-  return x ? html`<label class="chk"><input id="${id}" type="checkbox"> Precautions (${x.name}): prevent a breach from this hit</label>` : "";
+  const x = precShipWho(sh)[0],
+    k = karaShipWho(sh)[0];
+  return html`${x ? html`<label class="chk"><input id="${id}" type="checkbox"> Precautions (${x.name}): prevent a breach from this hit</label>` : ""}${
+    k ? html`<label class="chk"><input id="${id}K" type="checkbox"> Karagite Order of Heroism (${k.name}): 2 Momentum and a complication to ignore a breach</label>` : ""
+  }`;
 }
+const karaShipOn = id => !!$("#" + id + "K") && $("#" + id + "K").checked;
 function precShipDone(sh, o) {
+  const k = o.karagited && karaShipWho(sh)[0];
+  if (k) {
+    const m = Math.min(2, state.momentum),
+      t = 2 - m;
+    state.momentum -= m;
+    state.threat += t;
+    k.karagite = state.missionNo || 1;
+    cur().note = k.name + " used the Karagite Order of Heroism: give them a complication.";
+    addLog(k.name + "'s Karagite Order of Heroism: a breach on " + sh.name + " is ignored for " + [m ? m + " Momentum" : "", t ? t + " Threat" : ""].filter(Boolean).join(" and ") + ", and a complication; used for this mission (Core p. 173).", sh.sceneId);
+    pools();
+  }
   const x = o.prevented && precShipWho(sh)[0];
   if (!x) return;
   x.precUsed = sh.sceneId;
@@ -192,7 +210,7 @@ function damageDlg(c) {
 onDlg("d", b => {
   if (!dlg.dmgShip) return;
   const c = dlg.dmgShip;
-  const o = {dmg: num("sdDmg", 1), res: num("sdRes", 0), pierce: $("#sdPierce").checked, sys: $("#sdSys").value, prevent: $("#sdPrec") && $("#sdPrec").checked ? 1 : 0},
+  const o = {dmg: num("sdDmg", 1), res: num("sdRes", 0), pierce: $("#sdPierce").checked, sys: $("#sdSys").value, prevent: $("#sdPrec") && $("#sdPrec").checked ? 1 : 0, karagite: karaShipOn("sdPrec")},
     r = shipHit(c, o);
   precShipDone(c, o);
   $("#sdOut").innerHTML = html`<p class="alert">${r.out.join(" ")}</p>${shakenPickHtml(c)}`;

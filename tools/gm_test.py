@@ -2940,11 +2940,111 @@ async def ptspend1225(b):
     check("its card shows the Personal Threat stepper", await pg.evaluate("String(cardHtml(state.chars.find(x => x.name === 'Tough Brute'))).includes('Personal Threat')"))
     check("no page errors (ptspend1225)", not errs, errs[:2])
 
+
+async def mods1225(b):
+    """2026-12-25 rule modifiers, group D: avoiding Injury (Intense Defiance, Familiar with Suffering, Perfect Soldier,
+    Adaptive Shielding, Tougher than they Look, uncontrolled characters, the Karagite Order, Xirel's force field) and ship
+    numbers (Chief Tactical Officer, Calibrated Munitions, Independent Weapon Power, the EMH, a Bynar partner)."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate("window.STA_OPEN_ALL = true; state.threat = 4; save(); pools();")
+    hit = lambda cid: pg.click(f'#roster .card[data-id="{cid}"] [data-c="hit"]')
+    # Intense Defiance (Species p. 60): 1 Threat for 1 less Stress
+    await pg.evaluate(PC, {"id": "kel", "name": "Rayner", "species": "Kellerun", "stress": 2, "stressMax": 10})
+    await hit("kel"); await pg.wait_for_timeout(80)
+    check("Kellerun: a second Evade, 1 less Stress for 1 Threat", await pg.locator('[data-h="defy"]').count() == 1 and "add 1 threat" in (await pg.inner_text('[data-h="defy"]')).lower())
+    await pg.click('[data-h="defy"]'); await pg.wait_for_timeout(80)
+    check("Intense Defiance: Stress 2 + 3 - 1, Threat 4 to 5", await pg.evaluate("[charById('kel').stress, state.threat].join()") == "4,5")
+    await pg.evaluate("charById('kel').stress = 10; save(); renderRoster()")
+    check("Fatigued: Intense Defiance's recovery is offered once a mission", await pg.locator('#roster .card[data-id="kel"] [data-c="defy"]').count() == 1)
+    await pg.click('#roster .card[data-id="kel"] [data-c="defy"]'); await pg.wait_for_timeout(80)
+    check("recovery: 1 Stress back, 2 Threat, and not again this mission", await pg.evaluate("[charById('kel').stress, state.threat].join()") == "9,7" and await pg.evaluate("charById('kel').stress = 10; renderRoster(); document.querySelectorAll('#roster .card[data-id=\"kel\"] [data-c=\"defy\"]').length") == 0)
+    # Familiar with Suffering (Species p. 95): the first Stress in a scene is 1
+    await pg.evaluate(PC, {"id": "rem", "name": "Vkruk", "species": "Reman", "stressMax": 12, "special": [{"name": "Familiar with Suffering", "text": ""}]})
+    await hit("rem"); await pg.fill("#hSev", "4"); await pg.dispatch_event("#hSev", "input")
+    check("Familiar with Suffering: Evade for 1 Stress", "take 1 stress" in (await pg.inner_text("#hOpts")).lower())
+    await pg.click('[data-h="avoid"]'); await hit("rem"); await pg.fill("#hSev", "4"); await pg.dispatch_event("#hSev", "input")
+    check("then the full Severity for the rest of the scene", await pg.evaluate("charById('rem').stress") == 1 and "take 4 stress" in (await pg.inner_text("#hOpts")).lower()); await pg.click("#dlgCancel")
+    # Perfect Soldier (Species p. 58)
+    await pg.evaluate(PC, {"id": "jhp", "name": "Omet'iklan", "species": "Jem'Hadar"})
+    await hit("jhp")
+    check("Jem'Hadar: a Stun hit has no effect", await pg.locator('[data-h="jh"]').count() == 1 and await pg.locator('[data-h="avoid"]').count() == 0)
+    await pg.select_option("#hType", "Deadly"); await pg.dispatch_event("#hType", "input")
+    check("a Deadly hit lands as usual", await pg.locator('[data-h="jh"]').count() == 0 and await pg.locator('[data-h="avoid"]').count() == 1); await pg.click("#dlgCancel")
+    # Adaptive Shielding (Species p. 77), with real dice
+    await pg.evaluate("state.guide = true; save()")
+    await pg.evaluate(PC, {"id": "brg", "name": "Seven", "special": [{"name": "Adaptive Shielding", "text": "", "implant": True}]})
+    await hit("brg")
+    check("Adaptive Shielding: no roll until the hit is from an energy weapon", await pg.locator('[data-h="res1"]').count() == 0)
+    await pg.check("#hEnergy"); await pg.dispatch_event("#hEnergy", "input")
+    check("an energy weapon: the d20 comes first", await pg.locator('[data-h="res1"]').count() == 1 and await pg.locator('[data-h="avoid"]').count() == 0)
+    await pg.click('[data-h="res1"]'); await pg.click('[data-h="resok"]')
+    check("at or under Fitness: negated, no Stress, no Injury", await pg.evaluate("[charById('brg').stress, charById('brg').injuries.length].join()") == "0,0" and "Adaptive Shielding" in await pg.evaluate("state.log.map(x => x.text).join('|')"))
+    await pg.evaluate("state.guide = false; save()")
+    # Tougher than they Look (A&A p. 26)
+    await pg.evaluate("""() => { state.chars.push({id: 'mn', name: 'Guard', kind: 'minor', sceneId: cur().id, stress: 0, stressMax: 0, det: 0, pthreat: 0, pthreatMax: 0, protection: 0, injuries: [], defeated: false, acted: false,
+      attributes: {control: 8, daring: 8, fitness: 9, insight: 7, presence: 7, reason: 7}, departments: {command: 0, conn: 0, engineering: 0, medicine: 0, science: 0, security: 2}, focuses: [], traits: [], attacks: [], special: []}); save(); renderRoster(); }""")
+    await hit("mn")
+    check("a Minor NPC can't avoid", await pg.locator('[data-h="avoid"]').count() == 0)
+    await pg.check("#hTough"); await pg.dispatch_event("#hTough", "input")
+    check("Tougher than they look: Evade for Threat", await pg.locator('[data-h="avoid"]').count() == 1 and "threat" in (await pg.inner_text('[data-h="avoid"]')).lower()); await pg.click("#dlgCancel")
+    # uncontrolled supporting characters (Core p. 145)
+    await pg.evaluate(PC, {"id": "sp1", "name": "Ensign Lt. Cmdr. Saavik-Thelin of Vulcan", "kind": "support", "stressMax": 5, "values": ["a", "b"]})
+    await pg.click('#roster .card[data-id="sp1"] [data-c="unctl"]'); await pg.wait_for_timeout(60)
+    await hit("sp1")
+    check("uncontrolled: no Evade", await pg.locator('[data-h="avoid"]').count() == 0 and "Uncontrolled" in await pg.inner_text("#hOut")); await pg.click("#dlgCancel")
+    await pg.evaluate(PC, {"id": "pcx", "name": "Riker"})
+    await hit("pcx")
+    check("a player character may pass the Injury to them", await pg.locator('[data-h="pass-sp1"]').count() == 1)
+    await pg.click('[data-h="pass-sp1"]'); await pg.wait_for_timeout(80)
+    check("passed: they're Defeated, the player character isn't hurt", await pg.evaluate("[charById('sp1').defeated, charById('pcx').injuries.length, charById('pcx').stress].join()") == "true,0,0")
+    # the Karagite Order of Heroism (Core p. 173)
+    await pg.evaluate(PC, {"id": "kar", "name": "Hero", "awards": ["Karagite Order of Heroism"], "stress": 9})
+    await hit("kar")
+    check("Karagite: avoid for free, even when Fatigued", await pg.locator('[data-h="kara"]').count() == 1)
+    await pg.click('[data-h="kara"]'); await pg.wait_for_timeout(80)
+    check("no Stress, no Injury, used for the mission", await pg.evaluate("[charById('kar').stress, charById('kar').injuries.length, charById('kar').karagite === state.missionNo].join()") == "9,0,true")
+    await hit("kar"); check("not twice in a mission", await pg.locator('[data-h="kara"]').count() == 0); await pg.click("#dlgCancel")
+    # Xirel's Personal Force Field (A&A p. 79)
+    await pg.evaluate("""() => { state.chars.push({id: 'xi', name: 'Vanna Xirel', kind: 'major', sceneId: cur().id, stress: 0, stressMax: 0, det: 0, pthreat: 0, pthreatMax: 10, protection: 3, injuries: [], defeated: false, acted: false,
+      attributes: {control: 9, daring: 10, fitness: 8, insight: 7, presence: 10, reason: 11}, departments: {command: 5, conn: 2, engineering: 2, medicine: 1, science: 3, security: 3}, focuses: [], traits: [], attacks: [], values: [], special: [{name: 'Personal Force Field', text: ''}]}); state.threat = 0; save(); renderRoster(); pools(); }""")
+    await hit("xi")
+    check("Personal Force Field: Evade by burning it out, with no Threat", await pg.locator('[data-h="pff"]').count() == 1)
+    await pg.click('[data-h="pff"]'); await pg.wait_for_timeout(80)
+    check("the field is gone: Protection 0, no Injury, no Threat", await pg.evaluate("[charById('xi').protection, charById('xi').pffOut, charById('xi').injuries.length, state.threat].join()") == "0,true,0,0")
+    # supporting characters with no Crew Support: the EMH (Core p. 222), a Bynar partner (Species p. 26)
+    await pg.evaluate("""() => { const sh = Object.values(byId).find(e => e.ship && e.title === 'Constitution-class').ship;
+      const s = fromShip(sh, 'USS Ajax', 'crew'); s.id = 'aj'; s.sceneId = cur().id; s.crewSupport = 4; s.special = list(s.special).concat({name: 'Emergency Medical Hologram', text: ''}, {name: 'Independent Weapon Power', text: ''}); state.chars.push(s);
+      state.campaign = Object.assign({}, state.campaign || {}, {year: 2377}); save(); renderRoster(); }""")
+    await pg.evaluate(PC, {"id": "byn", "name": "One-Zero", "species": "Bynar", "values": ["Two minds"]})
+    await pg.evaluate("supDlg()"); await pg.wait_for_timeout(100)
+    check("the EMH and a Bynar partner are offered", await pg.locator('[data-sw="emh"]').count() == 1 and await pg.locator("#swBynar").count() == 1)
+    used = await pg.evaluate("crewSupport().used")
+    await pg.click('[data-sw="emh"]'); await pg.wait_for_timeout(100)
+    e = await pg.evaluate("(() => { const c = state.chars.find(x => x.emh); return c ? [c.name, c.attributes.presence, c.departments.medicine, crewSupport().used].join() : ''; })()")
+    check("the EMH Mark III in 2377: Presence 8, Medicine 5, no Crew Support", e == "Emergency Medical Hologram Mark III,8,5," + str(used), e)
+    await pg.evaluate("supDlg()"); await pg.wait_for_timeout(100)
+    check("only one EMH", await pg.locator('[data-sw="emh"]').count() == 0)
+    await pg.check("#swBynar"); await pg.dispatch_event("#swBynar", "change"); await pg.wait_for_timeout(100)
+    check("a Bynar partner costs no Crew Support", "No Crew Support: Bynar Pair" in await pg.inner_text("#dlgBody") and await pg.evaluate("dlg.sw.species") == "Bynar"); await pg.click("#dlgCancel")
+    # Independent Weapon Power (TM p. 15): no Reserve Power to Weapons
+    await pg.evaluate("stationsDlg(charById('aj'))"); await pg.wait_for_timeout(120)
+    opts = await pg.evaluate("[...document.querySelectorAll('#stSys option')].map(o => o.value).join()")
+    check("Independent Weapon Power: Weapons isn't offered for Reserve Power", opts and "weapons" not in opts and "engines" in opts, opts); await pg.evaluate("closeDlg()")
+    # Chief Tactical Officer (Core p. 137) and Calibrated Munitions (TM p. 12)
+    await pg.evaluate("""() => { const sh = Object.values(byId).find(e => e.ship && e.title === 'Constitution-class').ship;
+      const t = fromShip(sh, 'Raider', 'gm'); t.id = 'rd'; t.sceneId = cur().id; t.hidden = false; state.chars.push(t);
+      const c = charById('pcx'); c.role = 'Chief Tactical Officer'; c.special = [{name: 'Calibrated Munitions', text: ''}]; charById('aj').disarmed = false; save(); renderRoster(); fireDlg(charById('aj')); }""")
+    await pg.wait_for_timeout(120)
+    await pg.select_option("#fBy", "pcx"); await pg.dispatch_event("#fBy", "input")
+    f = await pg.evaluate("(() => { const a = fireNow(); $('#fCal').checked = true; const b = fireNow(); return [a.cto, dmgCost(a.qs, a.cto), b.dmg - a.dmg]; })()")
+    check("fired by the Chief Tactical Officer: extra damage 1 a point; Calibrate +2 with Calibrated Munitions", f == [True, 1, 2], f)
+    check("no page errors (mods1225)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225), ("ptspend1225", ptspend1225)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225), ("ptspend1225", ptspend1225), ("mods1225", mods1225)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

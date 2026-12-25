@@ -93,6 +93,53 @@ function csLine(cost, dept) {
     ${Object.keys(pools).map(k => html`<p class="sub">${cap(k)} supporting characters only: ${cs.deptUsed[k] || 0} used of ${pools[k]}${own && k === dept ? html`. This one uses ${own} of it.` : "."}</p>`)}
     <p class="hint">The ship's Crew Support caps how many supporting characters can be brought into one adventure (a supervisory one counts as 2). Core pp. 146 to 147.</p>`;
 }
+// supporting characters that need no Crew Support (Core pp. 219 and 222; Species p. 26): a Bynar character's partner, the
+// ship's Emergency Medical Hologram, and its Advanced Emergency Crew Holograms
+const bynarFor = () => state.chars.find(x => x.kind === "pc" && /^bynar$/i.test(speciesName(x)) && !state.chars.some(y => y.partnerOf === x.id)) || null;
+const emhShip = () => (csShip() && hasTalent(csShip(), "Emergency Medical Hologram") && !state.chars.some(x => x.emh) ? csShip() : null);
+// Advanced Emergency Crew Holograms: half the ship's Computers, rounded up
+const holoCap = sh => Math.ceil((((sh && sh.systems) || {}).computers || 0) / 2);
+const holoShip = () => (csShip() && hasTalent(csShip(), "Advanced Emergency Crew Holograms") && state.chars.filter(x => x.aech).length < holoCap(csShip()) ? csShip() : null);
+// Long-Term Mission (Technical Manual p. 14): a new supporting character may add 1 to one department
+const ltmShip = () => !!csShip() && list(csShip().traits).includes("Long-Term Mission");
+const supFree = () => (dlg.sw && dlg.sw.bynar ? "Bynar Pair" : dlg.sw && dlg.sw.aech ? "Advanced Emergency Crew Holograms" : "");
+// the EMH (Core p. 222): its Mark by the campaign year (Mark II 2374, III 2377, IV 2380), the changes adding up
+function emhChar(year) {
+  const y = +year || 2371,
+    mk = y >= 2380 ? 4 : y >= 2377 ? 3 : y >= 2374 ? 2 : 1,
+    tal = n => {
+      const t = DATA.find(x => x.section === "talents" && x.title === n);
+      return {name: n, text: t ? t.summary : ""};
+    };
+  return {
+    id: uid(),
+    kind: "support",
+    name: "Emergency Medical Hologram" + (mk > 1 ? " Mark " + ["", "I", "II", "III", "IV"][mk] : ""),
+    sceneId: cur().id,
+    attributes: {control: 10, daring: 9, fitness: 8, insight: 8, presence: 7 + (mk >= 2 ? 1 : 0), reason: 10},
+    departments: {command: 1, conn: 2, engineering: 2, security: 1, medicine: 4 + (mk >= 3 ? 1 : 0), science: 4},
+    focuses: ["Emergency Medicine", "Infectious Diseases", "Surgery", "Xenobiology"],
+    values: [],
+    traits: ["Hologram", "Emergency Medical Hologram"],
+    species: "",
+    rank: "",
+    dept: "medicine",
+    supervisory: false,
+    improved: {},
+    stress: 0,
+    stressMax: 0,
+    det: 0,
+    protection: 0,
+    injuries: [],
+    defeated: false,
+    acted: false,
+    attacks: [],
+    special: [tal("First Response"), tal("Triage")].concat(mk >= 4 ? [tal("Technical Expertise")] : []),
+    notes: "The ship's EMH: no Crew Support, and it does not improve when brought in. It can only go where the ship has holo-emitters.",
+    emh: true,
+    page: 222
+  };
+}
 function spInfo(title) {
   const e = DATA.find(x => x.section === "species" && x.title === title);
   if (!e) return null;
@@ -141,6 +188,7 @@ function supStats() {
   if (!same(at, ATTR, R.attrs)) bad.push("Use each attribute rating once: " + R.attrs.join(", ") + ".");
   if (!same(dp, DEPT, R.depts)) bad.push("Use each department rating once: " + R.depts.join(", ") + ".");
   else if (dlg.sw.dept && dp[dlg.sw.dept] < Math.max(...R.depts)) bad.push(cap(dlg.sw.dept) + " should be the highest department.");
+  if (DEPT.includes(dlg.sw.ltm) && ltmShip()) dp[dlg.sw.ltm] += 1; // Long-Term Mission (TM p. 14), after the ratings are placed
   if (sp) {
     sp.b.fixed.concat(dlg.sw.pick.slice(0, sp.b.choose)).forEach(a => (at[a] += 1));
     if (dlg.sw.pick.length < sp.b.choose) bad.push("Choose " + (sp.b.choose - dlg.sw.pick.length) + " more species attribute(s).");
@@ -171,14 +219,19 @@ function supDraw() {
           .sort((a, b) => b - a)
           .map(v => html`<option${+o[k] === v ? " selected" : ""}>${raw(v)}</option>`)}</select></span>`
     )}</div>`;
+  const by = bynarFor(),
+    holo = holoShip();
   if (st === 1)
-    h += html`<p>What does this person do aboard? Pick their department and a short trait for their job.</p><label class="chk">
+    h += html`${emhShip() ? html`<div class="trkBtns"><button type="button" class="btn" data-sw="emh">Bring in the ship's EMH</button></div><p class="sub">The Emergency Medical Hologram costs no Crew Support. Its numbers are the book's, for the campaign year.</p>` : ""}${
+      by ? html`<label class="chk"><input type="checkbox" id="swBynar"${dlg.sw.bynar ? " checked" : ""}> A Bynar partner: no Crew Support</label><p class="sub">${by.name}'s partner since childhood: a Bynar with one value that is one of ${by.name}'s or refers to it. They always come along, uncontrolled.</p>` : ""
+    }${holo || dlg.sw.aech ? html`<label class="chk"><input type="checkbox" id="swAech"${dlg.sw.aech ? " checked" : ""}> A crew hologram: no Crew Support</label><p class="sub">Advanced Emergency Crew Holograms: ${state.chars.filter(x => x.aech).length} of ${holoCap(csShip())} made. Species trait Hologram; switched on or off as a minor action; they stay aboard and don't improve when brought in.</p>` : ""}
+      <p>What does this person do aboard? Pick their department and a short trait for their job.</p><label class="chk">
       <input type="checkbox" id="swSup"${dlg.sw.sup ? " checked" : ""}> Supervisory (a senior officer: better ratings, four focuses, one value, Stress, costs 2 Crew Support)</label>
       <label for="swDept">Department</label><select id="swDept"><option value="">Choose</option>
       ${DEPT.map(x => html`<option value="${raw(x)}"${dlg.sw.dept === x ? " selected" : ""}>${cap(x)}</option>`)}</select>
       <label for="swTrait">Trait for their role</label>
       <input id="swTrait" type="text" maxlength="60" value="${dlg.sw.trait}" placeholder="Starfleet Enlisted Crew"><div class="cardBtns">
-      ${SUP_TRAITS.map(t => html`<button type="button" class="chip" data-swt="${t}">${t}</button>`)}</div>${csLine(R.cost, dlg.sw.dept)}`;
+      ${SUP_TRAITS.map(t => html`<button type="button" class="chip" data-swt="${t}">${t}</button>`)}</div>${supFree() ? html`<p class="sub">No Crew Support: ${supFree()}.</p>` : csLine(R.cost, dlg.sw.dept)}`;
   if (st === 2) {
     const sp = S.sp;
     h += html`<label for="swSp">Species</label><select id="swSp"><option value="">Choose</option>${DATA.filter(x => x.section === "species")
@@ -192,7 +245,11 @@ function supDraw() {
   }
   if (st === 3)
     h += html`<p>Department ratings: ${R.depts.join(", ")}, in any order. The highest goes in ${dlg.sw.dept ? cap(dlg.sw.dept) : "their department"}.</p>
-      ${assign(DEPT, dlg.sw.dp, R.depts, "dp")}`;
+      ${assign(DEPT, dlg.sw.dp, R.depts, "dp")}${
+        ltmShip()
+          ? html`<label for="swLtm">Long-Term Mission: +1 to one department</label><select id="swLtm"><option value="">None</option>${DEPT.map(x => html`<option value="${x}"${dlg.sw.ltm === x ? " selected" : ""}>${cap(x)}</option>`)}</select>`
+          : ""
+      }`;
   if (st === 4)
     h += html`<p>Choose ${R.focuses} focuses. At least one should fit their job.</p>${raw(
       Array.from(
@@ -205,17 +262,18 @@ function supDraw() {
     h += html`<label for="swName">Name</label><input id="swName" type="text" maxlength="60" value="${dlg.sw.name}">
       <label for="swRank">Rank (no higher than lieutenant)</label><select id="swRank"><option value="">None or civilian</option>
       ${SUP_RANKS.map(r => html`<option${r === dlg.sw.rank ? " selected" : ""}>${raw(r)}</option>`)}</select>
-      ${dlg.sw.sup ? html`<label for="swVal">Value (a supervisory character starts with one)</label><input id="swVal" type="text" maxlength="160" value="${dlg.sw.value}">` : html`<p class="sub">No values yet. They gain one each time you bring them back and choose a value; their first value gives them Stress.</p>`}
+      ${dlg.sw.sup || dlg.sw.bynar ? html`<label for="swVal">${dlg.sw.bynar ? "Value (the same as one of their partner's, or referring to it)" : "Value (a supervisory character starts with one)"}</label><input id="swVal" type="text" maxlength="160" value="${dlg.sw.value}">${dlg.sw.bynar && by ? html`<p class="sub">${by.name}'s values: ${list(by.values).join("; ") || "none yet"}.</p>` : ""}` : html`<p class="sub">No values yet. They gain one each time you bring them back and choose a value; their first value gives them Stress.</p>`}
       <label for="swNotes">Notes</label><textarea id="swNotes" rows="2">${dlg.sw.notes}</textarea>
       <p class="sub">Standard issue equipment for their job. Attributes: ${ATTR.map(a => cap(a) + " " + S.at[a]).join(", ")}. Departments: ${DEPT.map(x => cap(x) + " " + S.dp[x]).join(", ")}.</p>
-      ${abundant() ? html`<label class="chk"><input id="swAP" type="checkbox"${dlg.sw.ap ? " checked" : ""}> Abundant Personnel: 1 more Crew Support for an improvement now</label>` : ""}
+      ${abundant() && !supFree() ? html`<label class="chk"><input id="swAP" type="checkbox"${dlg.sw.ap ? " checked" : ""}> Abundant Personnel: 1 more Crew Support for an improvement now</label>` : ""}
       ${atdWho().length ? html`<label class="chk"><input id="swATD" type="checkbox"${dlg.sw.atd ? " checked" : ""}> Advanced Team Dynamics (${atdWho().join(", ")}): the first supporting character they introduce this mission takes one more improvement, free</label>` : ""}
-      ${csLine(R.cost + (dlg.sw.ap && abundant() ? 1 : 0), dlg.sw.dept)}`;
+      ${supFree() ? html`<p class="sub">No Crew Support: ${supFree()}.</p>` : csLine(R.cost + (dlg.sw.ap && abundant() ? 1 : 0), dlg.sw.dept)}`;
   const probs = (st === 1 && !dlg.sw.dept ? ["Choose a department."] : [])
     .concat(st === 2 ? S.bad.filter(x => !/department/i.test(x)).concat(dlg.sw.species ? [] : ["Choose a species."]) : [])
     .concat(st === 3 ? S.bad.filter(x => /department/i.test(x)) : [])
     .concat(st === 4 && dlg.sw.focuses.slice(0, R.focuses).filter(x => x.trim()).length < R.focuses ? ["Fill in every focus."] : [])
-    .concat(st === 5 && !dlg.sw.name.trim() ? ["Give them a name."] : []);
+    .concat(st === 5 && !dlg.sw.name.trim() ? ["Give them a name."] : [])
+    .concat(st === 5 && dlg.sw.bynar && !dlg.sw.value.trim() ? ["Write their value."] : []);
   h += html`${probs.length ? html`<p class="alert">${probs.join(" ")}</p>` : ""}<div class="trkBtns">
     ${st > 1 ? html`<button type="button" class="btn" data-sw="back">Back</button>` : ""}
     <button type="button" class="btn pri" data-sw="next"${probs.length ? " disabled" : ""}>${st === 5 ? "Add to this scene" : "Next"}
@@ -263,6 +321,16 @@ $("#dlgBody").addEventListener("change", ev => {
     dlg.sw.pick = [];
   } else if (t.id === "swRank") dlg.sw.rank = t.value;
   else if (t.id === "swAP") dlg.sw.ap = t.checked;
+  else if (t.id === "swLtm") dlg.sw.ltm = t.value;
+  else if (t.id === "swBynar" || t.id === "swAech") {
+    // the partner is a Bynar (Species p. 26); a crew hologram has the species trait Hologram (Core p. 219)
+    dlg.sw[t.id === "swBynar" ? "bynar" : "aech"] = t.checked;
+    if (t.checked) dlg.sw[t.id === "swBynar" ? "aech" : "bynar"] = false;
+    if (t.checked) {
+      dlg.sw.species = t.id === "swBynar" ? "Bynar" : "Hologram";
+      dlg.sw.pick = [];
+    }
+  }
   else if (t.id === "swATD") dlg.sw.atd = t.checked;
   else if (t.dataset.swa) {
     (t.dataset.swa === "at" ? dlg.sw.at : dlg.sw.dp)[t.dataset.k] = t.value ? +t.value : "";
@@ -297,6 +365,20 @@ onDlg(["sw", "swt", "swp"], b => {
     dlg.sw.step--;
     return supDraw();
   }
+  if (a === "emh") {
+    // the Emergency Medical Hologram (Core p. 222): one more supporting character, no Crew Support
+    if (!emhShip()) return;
+    const c = emhChar(state.campaign && state.campaign.year);
+    state.chars.push(c);
+    addLog(c.name + " is activated: the ship's EMH, no Crew Support (Core p. 222).", c.sceneId);
+    dlg.sw = null;
+    dlg.swOn = false;
+    save();
+    renderRoster();
+    renderScene();
+    closeDlg();
+    return;
+  }
   if (a === "next" && dlg.sw.step < 5) {
     dlg.sw.step++;
     return supDraw();
@@ -312,7 +394,7 @@ onDlg(["sw", "swt", "swp"], b => {
       attributes: S.at,
       departments: S.dp,
       focuses: dlg.sw.focuses.slice(0, S.R.focuses).map(x => x.trim()),
-      values: dlg.sw.sup && dlg.sw.value.trim() ? [dlg.sw.value.trim()] : [],
+      values: (dlg.sw.sup || dlg.sw.bynar) && dlg.sw.value.trim() ? [dlg.sw.value.trim()] : [],
       traits: [sp ? sp.trait : "", dlg.sw.trait.trim()].filter(Boolean),
       species: dlg.sw.species,
       rank: dlg.sw.rank,
@@ -330,12 +412,23 @@ onDlg(["sw", "swt", "swp"], b => {
       notes: dlg.sw.notes.trim(),
       page: 0
     };
+    // a Bynar partner (Species p. 26) always comes along, uncontrolled; a crew hologram (Core p. 219) is the ship's
+    const by = dlg.sw.bynar ? bynarFor() : null,
+      free = by ? "Bynar Pair" : dlg.sw.aech && holoShip() ? "Advanced Emergency Crew Holograms" : "";
+    if (by) {
+      c.partnerOf = by.id;
+      c.unctl = true;
+    }
+    if (free === "Advanced Emergency Crew Holograms") {
+      c.aech = true;
+      if (!c.traits.includes("Hologram")) c.traits.push("Hologram");
+    }
     c.stressMax = supStress(c);
     state.chars.push(c);
-    const ap = !!dlg.sw.ap && abundant(),
+    const ap = !free && !!dlg.sw.ap && abundant(),
       atd = !!dlg.sw.atd && atdWho().length > 0,
-      own = csSpend(c.dept, S.R.cost + (ap ? 1 : 0));
-    addLog(c.name + " joins as a " + (dlg.sw.sup ? "supervisory " : "") + "supporting character" + (ap ? ", with an improvement now (Abundant Personnel)" : "") + ". " + csLogText(c.dept, own), c.sceneId);
+      own = free ? 0 : csSpend(c.dept, S.R.cost + (ap ? 1 : 0));
+    addLog(c.name + " joins as a " + (dlg.sw.sup ? "supervisory " : "") + "supporting character" + (ap ? ", with an improvement now (Abundant Personnel)" : "") + ". " + (free ? "No Crew Support (" + free + (by ? ", " + by.name + "'s partner, uncontrolled" : "") + ")." : csLogText(c.dept, own)), c.sceneId);
     dlg.sw = null;
     dlg.swOn = false;
     save();
@@ -358,7 +451,10 @@ const supStress = c =>
 // bringing one back in a later adventure: one improvement each time
 const IMP = {value: 4, attr: 1, dept: 1, focus: 3, talent: 4};
 // Constant Presence (Core p. 149): bringing them back no longer costs Crew Support
-const backCost = c => (hasTalent(c, "Constant Presence") ? 0 : c.supervisory ? 2 : 1);
+// a Bynar partner (Species p. 26), the EMH (Core p. 222) and a crew hologram (p. 219) need none either
+const backCost = c => (hasTalent(c, "Constant Presence") || c.partnerOf || c.emh || c.aech ? 0 : c.supervisory ? 2 : 1);
+// the EMH and crew holograms don't improve when they are brought in (Core pp. 219 and 222)
+const noImprove = c => !!(c.emh || c.aech);
 // talents they could take when brought back: a different one each time (p. 146); their own species' talents too
 const backTalents = c => {
   const sp = String(speciesName(c) || "").trim().toLowerCase();
@@ -380,12 +476,12 @@ function backDlg(c, ap) {
   const im = (c.improved = c.improved || {}),
     n = k => im[k] || 0,
     can = k => n(k) < IMP[k];
-  const done = Object.keys(IMP).every(k => !can(k));
+  const done = noImprove(c) || Object.keys(IMP).every(k => !can(k));
   dlg.bkFree = fr;
   openDlg(
     ap ? "Improve " + c.name : "Bring back " + c.name,
     html`${ap ? html`<p>${FREE_WHY[fr[0]]}</p>` : html`<p>Each time a supporting character returns in a new adventure, pick one improvement. Core p. 146.</p>`}
-      ${ap ? "" : csLine(backCost(c), supDept(c))}${ap || backCost(c) ? "" : html`<p class="sub">Constant Presence: no Crew Support needed, and they gain 1 Determination the first time they are used this adventure (Core p. 149).</p>`}${done ? html`<p class="alert">${c.name} has every improvement already. They can still be brought back.</p>` : html`<label for="bkWhat">Improvement</label><select id="bkWhat">${can("value") ? html`<option value="value">A value (${raw(n("value"))} of 4)</option>` : ""}${can("focus") ? html`<option value="focus">A focus (${raw(n("focus"))} of 3)</option>` : ""}${can("talent") ? html`<option value="talent">A talent (${raw(n("talent"))} of 4)</option>` : ""}${can("attr") ? html`<option value="attr">+1 to an attribute (once)</option>` : ""}${can("dept") ? html`<option value="dept">+1 to a department (once)</option>` : ""}</select><div id="bkIn"></div>`}
+      ${ap || !backCost(c) ? "" : csLine(backCost(c), supDept(c))}${ap || backCost(c) ? "" : c.partnerOf || c.emh || c.aech ? html`<p class="sub">No Crew Support needed.</p>` : html`<p class="sub">Constant Presence: no Crew Support needed, and they gain 1 Determination the first time they are used this adventure (Core p. 149).</p>`}${done ? html`<p class="alert">${noImprove(c) ? c.name + " doesn't improve when brought in." : c.name + " has every improvement already."} They can still be brought back.</p>` : html`<label for="bkWhat">Improvement</label><select id="bkWhat">${can("value") ? html`<option value="value">A value (${raw(n("value"))} of 4)</option>` : ""}${can("focus") ? html`<option value="focus">A focus (${raw(n("focus"))} of 3)</option>` : ""}${can("talent") ? html`<option value="talent">A talent (${raw(n("talent"))} of 4)</option>` : ""}${can("attr") ? html`<option value="attr">+1 to an attribute (once)</option>` : ""}${can("dept") ? html`<option value="dept">+1 to a department (once)</option>` : ""}</select><div id="bkIn"></div>`}
       <p id="bkMsg" class="sub" aria-live="polite"></p><div class="trkBtns">
       <button type="button" class="btn pri" data-back="go">${ap ? "Improve them" : "Bring them in"}</button></div>`,
     null,
@@ -456,7 +552,7 @@ onDlg("back", () => {
   c.defeated = false;
   const cost = backCost(c),
     own = cost ? csSpend(supDept(c), cost) : 0;
-  addLog(c.name + " is back" + (what ? ", with a new " + what : "") + ". " + (cost ? csLogText(supDept(c), own) : "Constant Presence: no Crew Support, and 1 Determination the first time they are used this adventure."), c.sceneId);
+  addLog(c.name + " is back" + (what ? ", with a new " + what : "") + ". " + (cost ? csLogText(supDept(c), own) : c.partnerOf || c.emh || c.aech ? "No Crew Support." : "Constant Presence: no Crew Support, and 1 Determination the first time they are used this adventure."), c.sceneId);
   save();
   renderRoster();
   renderScene();

@@ -161,7 +161,7 @@ function rollFill() {
   if ($("#rSuiteW")) $("#rSuiteW").hidden = !sensorSuites(sh, sys);
   if ($("#rBreach") && roll.brKey !== key) {
     roll.brKey = key;
-    const d = sysDamage(sh, sys);
+    const d = sysDamage(sh, sys, shotIgnore(sh, sys));
     $("#rBreach").innerHTML =
       d.n && !d.destroyed && !d.critical
         ? html`<div class="rtRow"><label for="rBr">${cap(sys)} ${d.n === 1 ? "breach" : d.n + " breaches"} on ${sh.name}</label><select id="rBr" data-pot="${d.n}"><option value="1">+${d.n} Difficulty</option><option value="0">No effect</option></select></div>
@@ -234,12 +234,14 @@ function shipOpts(here, away) {
       : here.map(o).join(""))
   );
 }
+// Independent Weapon Power (TM p. 15): the energy weapon being fired ignores one breach on its ship's Weapons
+const shotIgnore = (sh, sys) => (roll && roll.ship && roll.ship.iwp && sh && roll.ship.shipId === sh.id && sys === "weapons" ? 1 : 0);
 // a ship that can't help: critical damage, or the chosen system destroyed (Core p. 311). The task can't be rolled.
 function shipBlock() {
   const sh = $("#rShip") ? charById($("#rShip").value) : null,
     sys = sh ? $("#rSys").value : "";
   if (!sh) return null;
-  const d = sysDamage(sh, sys);
+  const d = sysDamage(sh, sys, shotIgnore(sh, sys));
   if (d.critical)
     return {btn: sh.name + " can't act", text: sh.name + " has critical damage and can take no actions (Core p. 311). Choose None, or another ship."};
   if (d.destroyed)

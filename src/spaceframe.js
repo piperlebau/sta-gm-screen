@@ -8,7 +8,7 @@ const sfTalents = () =>
     .sort((a, b) => a.title.localeCompare(b.title));
 function spaceframeDlg() {
   const year = (state.campaign && +state.campaign.year) || 2371;
-  dlg.sf = {frame: "", profile: "", anySys: "", ptalent: "", more: [], record: "", x: "", year, refits: [], name: "", registry: "", side: "crew", tch: {}, crew: ""};
+  dlg.sf = {frame: "", profile: "", anySys: "", ptalent: "", more: [], record: "", x: "", year, refits: [], name: "", registry: "", side: "crew", tch: {}, crew: "", mrSys: "", mrFrom: "", mrTo: ""};
   openDlg(
     "Build from a spaceframe",
     html`<p class="sub">Pick a class and how it is fitted out; the numbers follow the book's starship creation steps (Core pp. 192 to 217).</p>
@@ -23,8 +23,10 @@ function spaceframeDlg() {
       <div id="sfAnyW"><label for="sfAny">The mission profile adds 1 to</label><select id="sfAny">${SYS.map(k => sfOpt(k, cap(k)))}</select></div>
       <label for="sfPT">Talent from the mission profile</label><select id="sfPT"></select>
       <div id="sfMwW" hidden><label for="sfMw">Member world trait (optional)</label><input id="sfMw" type="text" maxlength="40" placeholder="Vulcan Starship"><p class="sub">When the ship is mostly crewed by one member species.</p></div>
-      <label for="sfRec">Service record (optional, p. 216)</label><select id="sfRec"><option value="">None</option>${SPACEFRAMES.records.map(r => sfOpt(r.id, r.name))}</select>
+      <label for="sfRec">Service record (optional, p. 216)</label><select id="sfRec"><option value="">None</option>${SPACEFRAMES.records.map(r => sfOpt(r.id, r.name + (r.book ? " (" + r.book + ")" : "")))}</select>
       <div id="sfXW"><label for="sfX">Survivor of which battle or war</label><input id="sfX" type="text" maxlength="40" placeholder="Wolf 359"></div>
+      <div id="sfMrW"><label for="sfMrSys">Major Refit: the system that may take three refits</label><select id="sfMrSys"><option value="">Choose</option>${SYS.map(k => sfOpt(k, cap(k)))}</select>
+      <label for="sfMrFrom">Major Refit: swap one of the class's talents</label><select id="sfMrFrom"></select><div id="sfMrToW"><label for="sfMrTo">Major Refit: the talent it gets instead</label><select id="sfMrTo"></select></div></div>
       <h3>Refits</h3><p class="sub" id="sfRefN"></p><div id="sfRefits" class="grid6 form"></div>
       <div class="trkBtns"><button type="button" class="btn" data-sf="roll">Roll the refits</button></div>
       <h3>More talents</h3><label class="chk"><input id="sfGmYear" type="checkbox"> The GM allows talents before their year</label><p class="sub" id="sfMoreN"></p><div id="sfMore"></div><div id="sfTch"></div>
@@ -50,6 +52,9 @@ function sfRead() {
   s.mw = ($("#sfMw") || {}).value || "";
   s.gmYear = !!($("#sfGmYear") && $("#sfGmYear").checked);
   s.x = $("#sfX").value;
+  s.mrSys = $("#sfMrSys").value;
+  s.mrFrom = $("#sfMrFrom").value || "";
+  s.mrTo = $("#sfMrTo").value || "";
   s.refits = [...document.querySelectorAll(".sfRef")].map(el => el.value);
   s.more = [...document.querySelectorAll(".sfMoreT")].map(el => el.value);
   document.querySelectorAll("[data-tch]").forEach(el => (s.tch[el.dataset.tch] = el.value));
@@ -80,6 +85,17 @@ function sfInput() {
     return sfOpt(t, t + (q.ok ? (taken(t) ? " (the class has it already)" : "") : ": needs " + q.why), t === s.ptalent, !q.ok);
   })}`;
   $("#sfXW").hidden = s.record !== "survivor";
+  // Major Refit (Technical Manual p. 15): one system up to three refits, and one of the class's talents swapped
+  $("#sfMrW").hidden = s.record !== "major-refit";
+  if (!F.talents.includes(s.mrFrom)) s.mrFrom = "";
+  $("#sfMrFrom").innerHTML = html`<option value="">Keep the class's talents</option>${F.talents.map(t => sfOpt(t, t, t === s.mrFrom))}`;
+  $("#sfMrToW").hidden = !s.mrFrom;
+  $("#sfMrTo").innerHTML = html`<option value="">Pick</option>${sfTalents()
+    .filter(e => !taken(e.title))
+    .map(e => {
+      const q = why(e.title);
+      return sfOpt(e.title, e.title + (q.ok ? "" : ": needs " + q.why), s.mrTo === e.title, !q.ok);
+    })}`;
   // one refit per full 10 years since launch, two more for a Prototype (p. 216)
   const due = refitsDue(F, s.year, R);
   $("#sfRefN").textContent = due
@@ -88,7 +104,7 @@ function sfInput() {
       "one for every full 10 years since " +
       F.year +
       (R && R.refits ? ", and 2 for being a Prototype" : "") +
-      ". Each adds 1 to a system; none more than twice, none above 12."
+      ". Each adds 1 to a system; none more than twice" + (R && R.id === "major-refit" ? " (three times for the Major Refit's system)" : "") + ", none above 12."
     : "None: the " + F.name + " class entered service less than 10 years before " + s.year + ".";
   $("#sfRefits").innerHTML =
     html`${Array.from({length: due}, (_, i) => html`<span><label for="sfRef${i}">Refit ${i + 1}</label><select id="sfRef${i}" class="sfRef"><option value="">Pick</option>${SYS.map(k => sfOpt(k, cap(k), s.refits[i] === k))}</select></span>`)}`;
@@ -146,7 +162,7 @@ onDlg("sf=roll", () => {
     for (let n = 0; n < 50; n++) {
       const v = d20(),
         row = SPACEFRAMES.refitTable.find(r => v <= r[0]);
-      if (row && (times[row[1]] || 0) < 2) {
+      if (row && (times[row[1]] || 0) < (s.record === "major-refit" && s.mrSys === row[1] ? 3 : 2)) {
         times[row[1]] = (times[row[1]] || 0) + 1;
         return row[1];
       }

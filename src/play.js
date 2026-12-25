@@ -591,8 +591,9 @@ function shrugApply(c, k, n, fromPhone) {
     return r.why;
   }
   c.stress = r.stress;
+  if (r.fws) c.fws = c.sceneId; // Familiar with Suffering, used for this scene (rules.js stressTaken)
   const text =
-    c.name + " " + SHRUG[k].log + ": " + r.cost + " Stress" + (r.comp ? ", more than the track holds: it fills, and they take a complication" : "") + ". Stress " + c.stress + " of " + c.stressMax + (isFatigued(c) ? ": Fatigued." : ".");
+    c.name + " " + SHRUG[k].log + ": " + r.cost + " Stress" + (r.fws ? " (Familiar with Suffering)" : "") + (r.comp ? ", more than the track holds: it fills, and they take a complication" : "") + ". Stress " + c.stress + " of " + c.stressMax + (isFatigued(c) ? ": Fatigued." : ".");
   addLog(text, c.sceneId);
   save();
   renderRoster();
