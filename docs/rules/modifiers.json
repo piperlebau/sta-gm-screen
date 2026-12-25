@@ -3594,9 +3594,9 @@
 "book": "core",
 "page": 137,
 "effect": "Assisted Medicine task: +1 bonus Momentum.",
-"handled": "missing",
-"where": "src/talentfx.js, src/roller.js",
-"note": "Role read only for gear costs (gear.js)."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (job Chief Medical Officer), src/talentfx.js:talentRows, src/roller.js:talCtx (assisted), src/player.js:setup",
+"note": "Tick box, on to start with, when the holder's role is Chief Medical Officer, the task uses Medicine and someone (or the ship) assists. Built 2026-12-25."
 },
 {
 "mechanic": "momentum-gain",
@@ -3605,9 +3605,9 @@
 "book": "core",
 "page": 223,
 "effect": "Out of combat, Sensors-assisted successes: +1 bonus Momentum.",
-"handled": "missing",
-"where": "src/roller.js (ship assist)",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_OTHER (role ship), src/roller.js:talOthers, src/push.js, src/player.js:setup",
+"note": "Tick box when the assisting ship's Sensors assist; it asks whether the ship is in combat (the app doesn't know), so it starts unticked. The phone gets it with the GM's call. Built 2026-12-25."
 },
 {
 "mechanic": "momentum-gain",
@@ -3638,9 +3638,9 @@
 "book": "species",
 "page": 63,
 "effect": "Scene start: +1 Momentum when Threat exceeds twice the players.",
-"handled": "missing",
-"where": "src/roster.js:closeKnit / TALENT_MOMENTS 'scene'",
-"note": ""
+"handled": "shown",
+"where": "src/talentfx.js:TALENT_MOMENTS (when), src/roster.js:closeKnit",
+"note": "Reminder in the new scene's note when the Threat pool holds more than twice the player characters (the app counts players as the campaign's player characters); the pool isn't changed, as with Close-Knit Crew. Built 2026-12-25."
 },
 {
 "mechanic": "momentum-gain",
@@ -3649,9 +3649,9 @@
 "book": "c24",
 "page": 22,
 "effect": "Scene start: d20 at or under Threat gives 2 Momentum.",
-"handled": "missing",
-"where": "src/roster.js:closeKnit / TALENT_MOMENTS 'scene'",
-"note": ""
+"handled": "shown",
+"where": "src/talentfx.js:TALENT_MOMENTS ('start'), src/roster.js:startTalents",
+"note": "Reminder in the new scene's note to roll the d20 against the Threat pool; the GM adds the 2 Momentum. Built 2026-12-25."
 },
 {
 "mechanic": "momentum-gain",
@@ -3660,9 +3660,9 @@
 "book": "species",
 "page": 36,
 "effect": "Referencing a past value use adds 1 Momentum.",
-"handled": "missing",
-"where": "src/play.js (value dialog)",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_MOMENTS ('value', sp Child of Tama), src/play.js:valueDlg (vSok)",
+"note": "A tick box in the values dialog for a Tamarian, like Faith of the Heart: 1 Momentum into the pool when they refer back to an earlier use of the value. Built 2026-12-25."
 },
 {
 "mechanic": "momentum-gain",
@@ -3693,9 +3693,9 @@
 "book": "species",
 "page": 67,
 "effect": "New attribute+department pair each mission: +1 Momentum before the roll.",
-"handled": "missing",
-"where": "src/roller.js",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx gain), src/roller.js:rollGain, src/player.js:pPair, src/boot.js:applyAction, src/roster.js",
+"note": "The holder's pairs used this mission are kept on the character (c.pairs, cleared as the mission ends); a new pair is a tick box, on to start with, that puts 1 Momentum in the pool as the dice are rolled (GM roller and phone). Built 2026-12-25."
 },
 {
 "mechanic": "momentum-gain",
@@ -3704,9 +3704,9 @@
 "book": "species",
 "page": 101,
 "effect": "Assisting with Insight or Reason: re-roll and +1 bonus Momentum.",
-"handled": "missing",
-"where": "src/talentfx.js TALENT_OTHER (assist)",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_OTHER (assist), src/talentfx.js:talentMods (re)",
+"note": "Tick box, on to start with, when the assistant uses Insight or Reason: 1 bonus Momentum on a success, and the re-roll is offered. Built 2026-12-25."
 },
 {
 "mechanic": "momentum-gain",
@@ -3715,9 +3715,9 @@
 "book": "species",
 "page": 127,
 "effect": "NPC complication adds 1 Momentum.",
-"handled": "missing",
-"where": "src/roller.js:compThreat",
-"note": ""
+"handled": "code",
+"where": "src/roller.js:seeAllBox, src/roller.js:onDlg(\"r=seeall\")",
+"note": "On a GM roll for an NPC with complications, a button adds 1 Momentum for each complication not bought off with Threat, once for the roll. Only the roller's complications (not defence rolls or ship fire). The 2-Momentum truth is the GM's call. Built 2026-12-25."
 },
 {
 "mechanic": "momentum-gain",
@@ -3726,9 +3726,9 @@
 "book": "aa",
 "page": 101,
 "effect": "NPC engineer assisting Engineering: +1 bonus Momentum.",
-"handled": "missing",
-"where": "src/talentfx.js TALENT_OTHER (assist)",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_OTHER (assist, holder npc), src/roller.js:talOthers",
+"note": "Tick box on the roll; ticked to start with only when both the task and the assist use Engineering. The extended-task Impact +1 is in its text (leave it unticked there). Built 2026-12-25."
 },
 {
 "mechanic": "momentum-gain",
@@ -5046,9 +5046,9 @@
 "book": "core",
 "page": 156,
 "effect": "Projection/attack can't reach immune minds.",
-"handled": "missing",
-"where": "src/rules.js:speciesWeapons; src/attack.js",
-"note": "attack offered against any target; immunity never checked"
+"handled": "shown",
+"where": "src/rules.js:telepathyMind, src/attack.js:attackInput",
+"note": "The attack dialog warns: no effect on a mind immune to telepathy (alert), the GM's call on one that can't be read, harder on one that resists. The phone's attack dialog has no NPC species, so the warning is on the GM screen. Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5090,9 +5090,9 @@
 "book": "core",
 "page": 101,
 "effect": "Aenar have Telepathy.",
-"handled": "missing",
-"where": "src/talentfx.js:talentRows",
-"note": "rows key on talent names; ability 'Telepathic' gets no Telepathy reminder"
+"handled": "shown",
+"where": "src/talentfx.js:TALENT_FX (Telepathic, sp Aenar), src/talentfx.js:teleOf",
+"note": "Works as the Telepathy row; shows for an Aenar even when the sheet doesn't list the ability. Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5101,9 +5101,9 @@
 "book": "core",
 "page": 103,
 "effect": "Betazoids have Telepathy or Empathy.",
-"handled": "missing",
-"where": "src/talentfx.js:talentRows",
-"note": "Partly done: Telepathy and Empathy rows exist; the Betazoid 'Telepathic' ability isn't mapped to them."
+"handled": "shown",
+"where": "src/talentfx.js:teleOf, src/talentfx.js:TALENT_FX (Telepathic, sp Betazoid), src/rules.js:abilityTalents, src/builder.js:grantsHtml, src/lifepath.js:makeLifepath, src/inplay.js:cipDerive, src/charcode.js:checkCharacter",
+"note": "The builder asks for Telepathy or Empathy in the species step (ruling R66) and puts it on the sheet free (data/species_core.json ability.grants); the roller shows that talent's line, or a Betazoid line asking which when the sheet lists neither. Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5112,9 +5112,9 @@
 "book": "core",
 "page": 106,
 "effect": "Ferengi immune to telepathy.",
-"handled": "missing",
-"where": "src/talentfx.js",
-"note": "only in data/species_core.json notes"
+"handled": "shown",
+"where": "src/rules.js:telepathyMind (MIND_SPECIES), src/talentfx.js:mindsMore, src/attack.js:attackInput",
+"note": "Telepathy, Empathy and similar lines in the GM roller name a Ferengi here as unreadable (the book names telepaths only); the Projection attack notes the GM's call. The phone has no NPC species, so only the GM roller names them. Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5123,9 +5123,9 @@
 "book": "species",
 "page": 10,
 "effect": "Androids resist telepathy.",
-"handled": "missing",
-"where": "src/talentfx.js",
-"note": "species notes only"
+"handled": "shown",
+"where": "src/rules.js:telepathyMind (MIND_SPECIES Android), src/talentfx.js:mindsMore",
+"note": "Androids here are named on the telepathy lines as resisting telepathy (harder; the GM sets how much). Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5134,9 +5134,9 @@
 "book": "species",
 "page": 22,
 "effect": "Breen immune to telepathy/empathy.",
-"handled": "missing",
-"where": "src/talentfx.js",
-"note": "species summary only"
+"handled": "shown",
+"where": "src/rules.js:telepathyMind (MIND_SPECIES), src/talentfx.js:mindsMore, src/attack.js:attackInput",
+"note": "Named on the telepathy lines as unreadable; the Projection attack notes the GM's call (owner question). Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5145,9 +5145,9 @@
 "book": "species",
 "page": 34,
 "effect": "Changelings immune.",
-"handled": "missing",
-"where": "src/talentfx.js",
-"note": "species ability text only"
+"handled": "shown",
+"where": "src/rules.js:telepathyMind (MIND_SPECIES), src/talentfx.js:mindsMore, src/attack.js:attackInput",
+"note": "Telepathy and Empathy lines name a Changeling here as unreadable; a Telepathic Projection attack on one says the book doesn't settle it (owner question). Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5167,9 +5167,9 @@
 "book": "species",
 "page": 71,
 "effect": "Empathy influences animals.",
-"handled": "missing",
-"where": "src/talentfx.js",
-"note": ""
+"handled": "shown",
+"where": "src/talentfx.js:TALENT_FX (Natural Bond)",
+"note": "Reminder on Presence + Command rolls. Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5178,9 +5178,9 @@
 "book": "species",
 "page": 73,
 "effect": "Reading a mind costs 1 Stress.",
-"handled": "missing",
-"where": "src/talentfx.js",
-"note": ""
+"handled": "shown",
+"where": "src/talentfx.js:TALENT_FX (Kzinti Telepath)",
+"note": "Reminder like Telepathy with the 1 Stress and the 2 Stress or 2 Threat to force them out (the GM applies them). Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5189,9 +5189,9 @@
 "book": "species",
 "page": 80,
 "effect": "Medusans have Telepathy and Projection.",
-"handled": "missing",
-"where": "src/rules.js:speciesWeapons",
-"note": "no Projection attack or reminder from the ability"
+"handled": "code",
+"where": "src/rules.js:speciesWeapons, src/talentfx.js:TALENT_FX (Telepathy and Telepathic Projection, sp Medusan), src/builder.js:grantsHtml",
+"note": "A Medusan gets the Projection weapon and both rows whether or not the sheet lists them; the builder puts both talents on the sheet free (data/species_b.json ability.grants). The gaze is #472. Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5200,9 +5200,9 @@
 "book": "species",
 "page": 81,
 "effect": "Telepaths take Severity 3 from the gaze.",
-"handled": "missing",
-"where": "src/attack.js",
-"note": ""
+"handled": "shown",
+"where": "src/roster.js:medusaBtn, src/rules.js:medusanGaze",
+"note": "With a Medusan in the scene, the hit dialog has a button that fills in Deadly 5 Piercing (Severity 3 for a Betazoid or Aenar), Debilitating in the injury's name; the visor and the Threat for showing it on purpose are in its text. Which other species count as telepathic is an owner question. Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5222,9 +5222,9 @@
 "book": "species",
 "page": 110,
 "effect": "Vau N'Akat immune.",
-"handled": "missing",
-"where": "src/talentfx.js",
-"note": "species summary only"
+"handled": "shown",
+"where": "src/rules.js:telepathyMind (MIND_SPECIES), src/talentfx.js:mindsMore, src/attack.js:attackInput",
+"note": "Immune: named on the telepathy lines; Projection has no effect. Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5255,9 +5255,9 @@
 "book": "aa",
 "page": 20,
 "effect": "NPC immune to Telepathy, Empathy, Projection.",
-"handled": "missing",
-"where": "src/npcgen.js; src/talentfx.js",
-"note": "A&A rule not in app"
+"handled": "shown",
+"where": "src/rules.js:telepathyMind (MIND_RULES), src/talentfx.js:mindsMore, src/attack.js:attackInput",
+"note": "Named on the telepathy lines; Telepathic Projection against it says no effect, as an alert (not blocked). Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5266,9 +5266,9 @@
 "book": "aa",
 "page": 65,
 "effect": "Gorn immune to telepathy.",
-"handled": "missing",
-"where": "src/npcgen.js",
-"note": "Gorn generator has no immunity rule"
+"handled": "shown",
+"where": "src/npcgen.js:genNpc, src/rules.js:telepathyMind (MIND_RULES)",
+"note": "The NPC maker gives Gorn NPCs Genetic Chameleon (species); the rule, on any NPC, reads as immune to telepathy. Built 2026-12-25."
 },
 {
 "mechanic": "telepathy",
@@ -5277,9 +5277,9 @@
 "book": "aa",
 "page": 56,
 "effect": "Founder NPCs immune.",
-"handled": "missing",
-"where": "src/npcgen.js",
-"note": ""
+"handled": "shown",
+"where": "src/rules.js:telepathyMind (MIND_SPECIES Changeling), src/talentfx.js:mindsMore",
+"note": "Founder NPCs carry the Changeling species, so they're named as unreadable. Built 2026-12-25."
 },
 {
 "mechanic": "determination",

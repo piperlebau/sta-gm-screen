@@ -253,7 +253,14 @@
   "attributes": "+1 Reason, +1 Insight, +1 Presence",
   "ability": {
    "name": "Sublime Mind, Hideous Form",
-   "text": "You have no body but have the Telepathy and Telepathic Projection talents. Corporeal beings who see you suffer a Deadly 5 Injury (Debilitating, Piercing) unless visored; Severity 3 for telepaths. You travel in a carried containment pod."
+   "text": "You have no body but have the Telepathy and Telepathic Projection talents. Corporeal beings who see you suffer a Deadly 5 Injury (Debilitating, Piercing) unless visored; Severity 3 for telepaths. You travel in a carried containment pod.",
+   "grants": {
+    "pick": 2,
+    "from": [
+     "Telepathy",
+     "Telepathic Projection"
+    ]
+   }
   },
   "talents": [
    {

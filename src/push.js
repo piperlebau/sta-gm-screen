@@ -263,7 +263,8 @@ onDlg("call=send", async b => {
         sdept,
         reroute: rerouteBonus(sh, sys), // Reroute Power (Core p. 185): the phone counts the ship's die as a 1, complications double; not for small craft (p. 232, R96)
         suite: sensorSuites(sh, sys), // Advanced Sensor Suites (Core p. 219): the phone rolls a second ship die
-        proto: protoAssist(sh) // Experimental Vessel (p. 216): the ship's die has complication range +2
+        proto: protoAssist(sh), // Experimental Vessel (p. 216): the ship's die has complication range +2
+        hires: hasTalent(sh, "High-Resolution Sensors") // Core p. 223: the phone offers its bonus Momentum (talentfx.js)
       }
     : null;
   lastCall[c.id] = {what, attr, dept, diff: clamp(num("cDiff", 1), 0, 9), focus, ship: sh ? sh.id : "", sys, sdept};

@@ -72,6 +72,15 @@ function applyAction(a) {
   else if (a.t === "roll") {
     state.momentum = Math.max(0, state.momentum - n(a.useM));
     state.threat += n(a.addT);
+    // The Spice of Life (Species p. 67): the pair counts as used this mission; ticked, 1 Momentum before the dice
+    const pr = String(a.pair || "");
+    if (c && /^[a-z]+\+[a-z]+$/.test(pr) && hasTalent(c, "The Spice of Life") && !list(c.pairs).includes(pr)) {
+      c.pairs = list(c.pairs).concat(pr);
+      if (n(a.gain)) {
+        state.momentum = Math.min(6, state.momentum + 1);
+        addLog(c.name + ": The Spice of Life, 1 Momentum into the pool before rolling (now " + state.momentum + ").", c.sceneId);
+      }
+    }
     if (a.po && c && c.det > 0) {
       c.det -= 1;
       // spent on a task roll: the phone sends its Difficulty (Cold-Blooded Supremacy); what follows (play.js detChanged)

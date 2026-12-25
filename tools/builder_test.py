@@ -170,6 +170,12 @@ async def main():
         await pg.uncheck('[data-spall]'); await pg.wait_for_timeout(150)
         check("Show all can be turned off again", await pg.is_hidden(f'#spList [data-val="{ids["Kelpien"]}"]'))
         check("every species has an era", await pg.evaluate("SPECIES.every(s => ['tng','after','other'].includes(s.era))"))
+        # a Betazoid picks Telepathy or Empathy, free, in the species step (Core p. 103, ruling R66)
+        await pg.fill("#t-spq", "betazoid"); await pg.click('#spList [data-val="betazoid"]'); await pg.wait_for_timeout(100)
+        check("a Betazoid is offered Telepathy or Empathy, and must pick", await pg.locator('[data-set="species.tele"]').count() == 2 and "This step is complete" not in await pg.inner_text("#main"))
+        await pg.click('[data-set="species.tele"][data-val="Empathy"]'); await pg.wait_for_timeout(100)
+        check("picked: the species step is complete", "This step is complete" in await pg.inner_text("#main"))
+        await pg.fill("#t-spq", ""); await settle(300)
         # 1 species: Human picks three attributes
         await pg.fill("#t-spq", "human"); await pg.click('#spList [data-val="human"]')
         check("species choices appear right under the species", await pg.evaluate("document.querySelector('#spList [data-val=\"human\"]').nextElementSibling.id") == "spPanel")

@@ -31,12 +31,17 @@ function cipDerive(c, ctx) {
   if (!c.role) issues.push("Choose a role.");
   if (!str(c.trait)) issues.push("Give a trait for the career, such as Starfleet Officer.");
   if (!placed) issues.push("Place every attribute rating: " + (6 - new Set(used).size) + " left.");
-  let spAt = [];
+  let spAt = [],
+    spTalents = [];
   if (!sp) issues.push("Choose a species.");
   else {
     const b = ctx.spBonus(sp),
       picks = (c.spPick || []).filter(a => b.from.includes(a)).slice(0, b.choose);
     if (picks.length < b.choose) issues.push("Choose " + (b.choose - picks.length) + " more attribute" + (b.choose - picks.length > 1 ? "s" : "") + " for your species.");
+    // talents the species ability grants, free (rules.js abilityTalents): a Betazoid picks Telepathy or Empathy (R66)
+    const ag = abilityTalents(sp, c.tele);
+    spTalents = ag.got;
+    if (ag.left) issues.push("Choose " + ag.from.join(" or ") + ": your species ability gives you one.");
     spAt = ctx.spAttrs(sp, picks);
     if (placed) spAt.forEach(a => (at[a] += 1));
   }
@@ -90,7 +95,7 @@ function cipDerive(c, ctx) {
     talents: CIP.talents - talents.length,
     depts: left
   };
-  return {at, dp, values, focuses, talents, open, rest, spAt, placed, issues, ready: !issues.length, nFocus: cipFocuses(c, ctx, talents)};
+  return {at, dp, values, focuses, talents, spTalents, open, rest, spAt, placed, issues, ready: !issues.length, nFocus: cipFocuses(c, ctx, talents)};
 }
 // what is left to decide in play, in words
 function cipOpenText(o) {

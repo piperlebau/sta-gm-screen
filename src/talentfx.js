@@ -18,13 +18,24 @@
 //   refund: an NPC gets back the Threat spent on bought dice if the task fails (a button with the result), colony: that
 //   many free dice (Colony X), freeAssist: the second assistant costs nothing.
 // More entry fields: holder "npc" (never for a player character), text (the sheet's text must match: a same-named rule
-// from another book), xOf(holder) (the bracketed choice read from the character when the sheet's name has none).
+// from another book), xOf(holder) (the bracketed choice read from the character when the sheet's name has none), job (a
+// role's benefit: the holder's role, not a talent), more(ctx, holder) (text added to s), fx.gain (Momentum into the group pool
+// before the dice: the roller adds it).
 // NPC_TYPE_FX: special rules matched by their kind rather than their name ("Marksman (Proficiency)", "Colony 3").
 const DEPT_RE = x => new RegExp("^" + x + "$", "i");
 const talIs = (x, v) => !x || x === "X" || DEPT_RE(x).test(v); // the bracketed choice is unknown, or matches
 const isPC = h => !!h && (h.kind === "pc" || h.kind === "support");
 // Divergent Physiology (Species p. 98): the attributes each choice covers; unknown covers all four
 const DIVERGENT = x => (/^endosex$/i.test(x) ? ["insight", "reason"] : /^exosex$/i.test(x) ? ["daring", "fitness"] : ["insight", "reason", "daring", "fitness"]);
+// Telepathy (Core p. 156), shared by the rows that work as it
+const TELE_W = "Picking out one mind in a crowd, searching a mind for thoughts or memories, or blocking out minds nearby",
+  TELE_S = "Harder if the situation is stressful, many beings are present, or the target resists telepathy.";
+// the Telepathic ability's holder: "listed" (Telepathy or Empathy is on the sheet), "pick" (a Betazoid, who has one of the
+// two), or "Telepathy" (an Aenar, or anyone else)
+const teleOf = h =>
+  ["Telepathy", "Empathy", "Empath"].some(n => hasTalent(h, n)) ? "listed" : /^betazoid$/i.test(typeof speciesName === "function" ? String(speciesName(h) || "").trim() : "") ? "pick" : "Telepathy";
+// the minds here that telepathy can't reach (ctx.minds: [{name, m}], rules.js telepathyMind), for the telepathy rows
+const mindsMore = c => (c && list(c.minds).length ? " Here: " + mindsLine(c.minds) + "." : "");
 const TALENT_FX = [
   // general (pp. 149 to 150)
   {n: "Back-Up Plans", s: "If the task fails, add 1 Momentum to the group pool (an ally failing while you are here counts too).", t: c => c.crew, res: "fail"},
@@ -48,10 +59,20 @@ const TALENT_FX = [
   {n: "Incisive Scrutiny", t: c => c.attr === "control" || c.attr === "insight", s: "On a success: ask one question, as if you had spent Momentum on Obtain Information.", res: "ok"},
   {n: "Mind Meld", w: () => "A mind meld (touch; an unwilling subject may oppose it)", s: "Difficulty at least 1. Success links both minds, sharing thoughts and memories; Momentum buys more. Complications can mean Stress, pain, disorientation or lasting effects."},
   // esoteric (pp. 155 and 156)
-  {n: "Empathy", w: () => "Picking out one person's emotions in a crowd, or blocking out those nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy."},
-  {n: "Empath", w: () => "Picking out one person's emotions in a crowd, or blocking out those nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy."}, // the Deltan ability grants Empathy (Species p. 39)
-  {n: "Telepathy", w: () => "Picking out one mind in a crowd, searching a mind for thoughts or memories, or blocking out minds nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy."},
-  {n: "Telepathic Projection", t: c => c.atk === "ranged", w: () => "Attacking with Telepathic Projection", s: "Presence + Security, Difficulty 2, 1 higher for each range band beyond Close; a Stun or Deadly Injury, Severity 3, Piercing (p. 156)."},
+  // more(ctx): added to s, here the minds in the scene that telepathy can't reach (ctx.minds, rules.js telepathyMind)
+  {n: "Empathy", w: () => "Picking out one person's emotions in a crowd, or blocking out those nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy.", more: c => mindsMore(c)},
+  {n: "Empath", w: () => "Picking out one person's emotions in a crowd, or blocking out those nearby", s: "Harder if the situation is stressful, many beings are present, or the target resists telepathy.", more: c => mindsMore(c)}, // the Deltan ability grants Empathy (Species p. 39)
+  // a Medusan has Telepathy and Telepathic Projection from its species ability, listed or not (Species p. 80)
+  {n: "Telepathy", sp: "Medusan", w: () => TELE_W, s: TELE_S, more: c => mindsMore(c)},
+  // the Telepathic species ability (Core pp. 101, 103): an Aenar's works as Telepathy; each Betazoid has Telepathy or
+  // Empathy, so when the sheet lists either, that talent's own line shows instead (x: what xOf read from the holder)
+  {n: "Telepathic", sp: "Aenar", xOf: h => teleOf(h), t: (c, x) => x === "Telepathy", w: () => TELE_W, s: "Your species ability works as the Telepathy talent (Core pp. 101, 156). " + TELE_S, more: c => mindsMore(c)},
+  {n: "Telepathic", sp: "Betazoid", xOf: h => teleOf(h), t: (c, x) => x === "pick", w: () => "Picking out one mind (Telepathy) or one person's emotions (Empathy) in a crowd, blocking out those nearby, or with Telepathy searching a mind for thoughts or memories", s: "Each Betazoid has Telepathy or Empathy (Core p. 103): add the one this character has to the sheet. " + TELE_S, more: c => mindsMore(c)},
+  // Species p. 73: as Telepathy, with a cost
+  {n: "Kzinti Telepath", w: () => TELE_W, s: "Works as Telepathy (Core p. 156), but each attempt to read a creature's thoughts costs you 1 Stress. An enemy whose mind you try to read may take 2 Stress (an NPC spends 2 Threat) to force you out. " + TELE_S, more: c => mindsMore(c)},
+  // Species p. 71: needs Empathy
+  {n: "Natural Bond", t: c => c.attr === "presence" && c.dept === "command", w: () => "Influencing an animal by projecting emotions into it, or stirring a plant's behaviour or responses", s: "The GM sets the Difficulty by how complex the influence is and how cooperative the creature is."},
+  {n: "Telepathic Projection", sp: "Medusan", t: c => c.atk === "ranged", w: () => "Attacking with Telepathic Projection", s: "Presence + Security, Difficulty 2, 1 higher for each range band beyond Close; a Stun or Deadly Injury, Severity 3, Piercing (p. 156). It can't reach a mind immune to telepathy."},
   {n: "Psychokinesis", t: c => c.atk === "ranged", w: () => "Striking with psychokinesis", s: "Using it violently adds 1 Threat: Control + Security, Difficulty 2, a Stun or Deadly Injury, Severity 3 (p. 156).", fx: {threat: 1}},
   // species abilities that change a roll (sp: the species, so it counts even when the sheet doesn't list the ability)
   {n: "Synthetic Life-Form", sp: "Android", t: c => c.attr === "reason", s: "A Reason task: 1 automatic success.", fx: {auto: 1}, on: 1},
@@ -89,6 +110,11 @@ const TALENT_FX = [
   {n: "Calm and Logical", w: () => "A mood or emotional trait would affect the task", s: "Take 1 Stress to ignore that trait for this task: set it to No effect above."},
   {n: "Neural Interface", re: 1, w: () => "Linked to the computer the task uses", s: "Re-roll one d20."},
   {n: "Sensory Replacement", re: 1, w: () => "Finding something hidden, or a detail your artificial sense picks up", s: "Re-roll one d20."},
+  // Klowahkan talent (Species p. 67): ctx.newPair, the first time this mission the holder rolls this attribute + department
+  // (c.pairs, cleared as the mission ends); ticked, the roll adds 1 Momentum to the pool before the dice
+  {n: "The Spice of Life", t: c => c.crew && !!c.dept && !!c.newPair, s: "The first time this mission you use this attribute + department: 1 Momentum into the group pool before you roll.", fx: {gain: 1}, on: 1},
+  // a role's benefit (job: the holder's role, Core p. 137): a Medicine task with assistance
+  {n: "Chief Medical Officer", job: "Chief Medical Officer", t: c => c.dept === "medicine" && !!c.assisted, s: "Role benefit: a Medicine task with assistance gains 1 bonus Momentum on a success (it can't be saved).", fx: {bonus: 1}, on: 1},
   // the first bought die free: Species Sourcebook abilities and talents, other books' talents, and non-player characters'
   // special rules (read against each page on 2026-12-25)
   {n: "Feline Form", sp: "Caitian", w: () => "Keeping your balance, or climbing", s: "The first die you buy is free.", fx: {free: 1}}, // Species p. 28
@@ -214,6 +240,12 @@ const TALENT_OTHER = [
   {n: "Insightful Guidance", role: "assist", w: () => "Social conflict, drawing on psychology or emotions", s: "You also gain a Psychological Profile trait."},
   {n: "Never Place Friendship Above Profit", role: "assist", s: "If complications come up, they may add 1 Threat to avoid any ill effects to themselves."},
   {n: "Chief of Staff", role: "assist", t: c => c.dept === "medicine", s: "On a Medicine task they assist, every assistant may re-roll their assist die."},
+  // Species p. 101 (Risian): ticked, the re-roll is offered too
+  {n: "Open and Insightful", role: "assist", re: 1, t: c => c.asAttr === "insight" || c.asAttr === "reason", s: "They assist with Insight or Reason: you may re-roll one d20, and 1 bonus Momentum on a success (it can't be saved).", fx: {bonus: 1}, on: 1},
+  // the Starfleet Engineer's rule (A&A p. 101): ticked to start with only when both the task and the assist use Engineering
+  {n: "Technical Teamwork", role: "assist", holder: "npc", t: c => c.dept === "engineering" || c.asDept === "engineering", w: c => (c.dept === "engineering" && c.asDept === "engineering" ? "" : "If this counts as assisting on an Engineering task"), s: "They assist with Engineering: 1 bonus Momentum on a success (on an Engineering extended task, Impact +1 instead: leave this unticked).", fx: {bonus: 1}, on: 1},
+  // the ship that assists (Core p. 223)
+  {n: "High-Resolution Sensors", role: "ship", t: c => c.shipSys === "sensors", w: () => "The ship isn't in combat", s: "Its Sensors assist: 1 bonus Momentum on a success (it can't be saved).", fx: {bonus: 1}},
   // another player character (pp. 149 to 165)
   {n: "Collaboration", role: "ally", t: (c, x) => talIs(x, c.dept), w: (c, x) => (x && x !== "X" ? "" : "If this is their chosen department"), s: "They spend 1 Momentum: you use their department rating and one of their focuses.", fx: {cost: 1, collab: 1}},
   {n: "Teacher", role: "ally", re: 1, w: () => "A trait they made for their advice helps this task", s: "Re-roll one d20 (once for that trait)."},
@@ -251,7 +283,10 @@ const TALENT_MOMENTS = [
   {n: "No Hesitation", m: "round", s: "they may add 1 Threat to act first this round"},
   {n: "Quick to Action", m: "keep", first: true, s: "in round one, the crew keep the initiative at no cost"},
   {n: "Decisive Leadership", m: "keep", s: "once each round, they or an ally keep the initiative at no cost"},
-  {n: "Close-Knit Crew", m: "scene", s: "if the pool holds fewer Momentum than the characters here with this talent, add 1"},
+  // when(o, who): shown only then; o = {momentum, threat, players} as the scene begins (roster.js closeKnit)
+  {n: "Close-Knit Crew", m: "scene", when: (o, who) => o.momentum < who.length, s: "if the pool holds fewer Momentum than the characters here with this talent, add 1"},
+  // Kelpien talent (Species p. 63); players: the player characters in the campaign
+  {n: "Threat Awareness", m: "scene", when: o => o.threat > 2 * o.players, s: "the Threat pool holds more than twice the number of players: add 1 Momentum to the group pool"},
   // as a scene starts (Core pp. 150, 151, 153, 155): shown in the new scene's note
   {n: "Quick Survey", m: "start", s: "they may ask one Obtain Information question for free now, answered only from what their own senses tell them"},
   {n: "Well-Informed", m: "start", s: "they may add 1 Threat now to ask two Obtain Information questions about the situation or place, answered from contacts and rumours"},
@@ -259,28 +294,32 @@ const TALENT_MOMENTS = [
   {n: "Extrasensory Perception", m: "start", s: "at any time they may ask for hints about the situation, and the GM may offer some: each hint they accept adds 1 Threat"},
   {n: "That Wasn't Me", m: "start", s: "when someone tests whether they can trust them: 2 Momentum if sincere, or 2 Threat if lying, and they are believed with no roll"},
   {n: "Studious", m: "start", s: "whenever they spend Momentum on Obtain Information, they ask one more question"},
+  // 24th Century Crew p. 22
+  {n: "Emergency Response", m: "start", s: "roll 1d20 now: at or under the Threat in the GM's pool, add 2 Momentum to the group pool"},
   {n: "Gut Feeling", m: "reinf", s: "reinforcements or a Reversal cost 2 more Threat in total"},
-  {n: "Faith of the Heart", sp: "Human", m: "value", s: "they may also put 1 Momentum into the group pool"}
+  {n: "Faith of the Heart", sp: "Human", m: "value", s: "they may also put 1 Momentum into the group pool"},
+  // the Tamarian ability (Species p. 36; the species is Child of Tama in the data)
+  {n: "Sokath, His Eyes Uncovered", sp: "Child of Tama", m: "value", s: "when they refer back to an earlier use of one of their values, they may also put 1 Momentum into the group pool"}
 ];
 // who among chars holds a moment's talents: [{n, s, who: [names]}]. spOf(c) gives a character's species (sheetview.js).
-// round: the scene's round, for Quick to Action (round one only).
-function talentMoment(chars, m, spOf, round) {
+// round: the scene's round, for Quick to Action (round one only). o: the pools as the scene begins, for the rows with a
+// when (left out: those rows show whenever someone holds them)
+function talentMoment(chars, m, spOf, round, o) {
   return TALENT_MOMENTS.filter(e => e.m === m && !(e.first && round > 1))
-    .map(e => ({
-      n: e.n,
-      s: e.s,
-      who: list(chars)
+    .map(e => {
+      const who = list(chars)
         .filter(c => c && !c.defeated && (hasTalent(c, e.n) || (e.sp && spOf && spOf(c) === e.sp)))
-        .map(c => c.name)
-    }))
-    .filter(e => e.who.length);
+        .map(c => c.name);
+      return who.length && !(o && e.when && !e.when(o, who)) ? {n: e.n, s: e.s, who} : null;
+    })
+    .filter(Boolean);
 }
 // one line per talent: "Constantly Watching (Worf): an NPC going first costs 2 more Threat."
 const momentLines = rows => rows.map(r => r.n + " (" + r.who.join(", ") + "): " + r.s + ".");
 // the non-player characters in a scene whose talents make them hard to find (TALENT_OTHER role "hider")
 const hiders = (sceneId, who) =>
   state.chars.filter(x => x.sceneId === sceneId && x !== who && !isShip(x) && !isCrew(x) && !x.defeated && (hasTalent(x, "Guile and Cunning") || hasTalent(x, "The Shroud")));
-const ROLE_WORD = {assist: "assisting", ally: "", target: "the target", guard: "", foe: "", hider: ""};
+const ROLE_WORD = {assist: "assisting", ship: "assisting", ally: "", target: "the target", guard: "", foe: "", hider: ""};
 const talKey = s =>
   String(s || "")
     .toLowerCase()
@@ -349,7 +388,9 @@ function talentRows(c, ctx, role) {
       // a species ability the sheet doesn't list still counts (an android imported from a PDF, say)
       (role ? TALENT_OTHER.filter(e => e.role === role) : TALENT_FX)
         .filter(e => sp && e.sp && e.sp.toLowerCase() === sp.toLowerCase() && !listed.has(e.n) && !seen.has(e.n) && (!e.t || e.t(ctx, e.xOf ? e.xOf(c) : "")) && seen.add(e.n))
-        .map(e => talRow(c, ctx, role, e, e.n, e.xOf ? e.xOf(c) : ""))
+        .map(e => talRow(c, ctx, role, e, e.n, e.xOf ? e.xOf(c) : "")),
+      // a role's benefit (job): the holder's role, not a talent on the sheet
+      TALENT_FX.filter(e => !role && e.job && c && String(c.role || "").trim().toLowerCase() === e.job.toLowerCase() && (!e.t || e.t(ctx, ""))).map(e => talRow(c, ctx, role, e, e.n, ""))
     )
     .filter(Boolean);
 }
@@ -362,6 +403,7 @@ function talRow(c, ctx, role, e, name, x) {
     x,
     e,
     w: e.w ? e.w(ctx, x, c) : "",
+    s: e.s + (e.more ? e.more(ctx, c) : ""), // what it does, with more(ctx) added (the minds here telepathy can't reach)
     collab: e.fx && e.fx.collab ? (c.departments || {})[ctx.dept] || 0 : 0,
     own: !role, // the roller's own talent: an NPC roller may pay its Threat from Personal Threat (roller.js rollSetup)
     // an adversary NPC (or GM ship) pays Threat from the pool where a player adds it; an ally adds it like a player (Core p. 347)
@@ -370,13 +412,13 @@ function talRow(c, ctx, role, e, name, x) {
 }
 // what the ticked rows change. st = {key: {on, pick}}; base = the Difficulty before talents (traits and Fatigued included)
 function talentMods(rows, st, base) {
-  const m = {free: 0, colony: 0, freeAssist: false, refund: false, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, assistOne: false, collab: null, spendT: 0, ownT: 0, atkT: 0, sev: 0, bonus: 0, stress: 0, diff: base, used: [], after: [], re: []};
+  const m = {gain: 0, free: 0, colony: 0, freeAssist: false, refund: false, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, assistOne: false, collab: null, spendT: 0, ownT: 0, atkT: 0, sev: 0, bonus: 0, stress: 0, diff: base, used: [], after: [], re: []};
   // increases first, so a floor applies to the final Difficulty
   const up = r => (r.e.fx && r.e.fx.diff > 0 ? 1 : 0);
   rows.slice().sort((a, b) => up(b) - up(a)).forEach(r => {
     const f = r.e.fx;
     if (!f) {
-      m.after.push({on: r.e.res || "", text: r.label + ": " + (r.w ? r.w + ". " : "") + r.e.s});
+      m.after.push({on: r.e.res || "", text: r.label + ": " + (r.w ? r.w + ". " : "") + (r.s || r.e.s)});
       if (r.e.re) m.re.push({name: r.label, n: r.e.re});
       return;
     }
@@ -386,6 +428,8 @@ function talentMods(rows, st, base) {
     const p = clamp(+o.pick || 1, 1, f.pick || 1),
       v = k => (f[k] === "pick" ? p : f[k] || 0);
     m.used.push(r.label);
+    if (r.e.re) m.re.push({name: r.label, n: r.e.re}); // a re-roll that comes with the numbers (Open and Insightful)
+    m.gain += v("gain"); // Momentum into the pool before the dice (The Spice of Life)
     m.free = Math.min(1, m.free + v("free")); // every such talent frees the same first bought die
     m.colony = Math.max(m.colony, v("colony")); // Colony X: X more free dice (A&A p. 116)
     m.freeAssist = m.freeAssist || !!f.freeAssist; // Project Manager: the extra assistant costs nothing
@@ -427,7 +471,7 @@ function talentPanel(rows, st) {
   return html`<div class="talBox"><p class="sub">Talents that may apply. Tick one to use it: the numbers update.</p>${rows.map(r => {
     const f = r.e.fx,
       o = st[r.key] || {},
-      lead = html`<b>${r.name}</b>${r.who ? html` <span class="talW">(${r.who})</span>` : ""} ${r.w ? html`<span class="talW">${r.w}:</span> ` : ""}${r.e.s}`;
+      lead = html`<b>${r.name}</b>${r.who ? html` <span class="talW">(${r.who})</span>` : ""} ${r.w ? html`<span class="talW">${r.w}:</span> ` : ""}${r.s || r.e.s}`;
     if (!f) return html`<p class="talR">${lead}</p>`;
     const on = o.on ?? (!!r.e.on && !r.w),
       pk = f.pick
@@ -447,7 +491,7 @@ function talentRead(st) {
 function talentSync(rows, st) {
   const box = $("#rTal");
   if (!box) return;
-  const sig = rows.map(r => r.key + ":" + r.w).join("|");
+  const sig = rows.map(r => r.key + ":" + r.w + ":" + (r.s || "")).join("|");
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
   box.innerHTML = talentPanel(rows, st);

@@ -724,6 +724,8 @@ function openRoll(call, atk) {
   poApply();
   rollInfo();
 }
+// this roll's attribute + department, as The Spice of Life counts them ("" with Reputation in place of a department)
+const pPair = () => ($("#rAttr") && $("#rDept") && !pRepOn() ? $("#rAttr").value + "+" + $("#rDept").value : "");
 const focusOn = () => ($("#rFocusSel") ? !!$("#rFocusSel").value : $("#rFocus").checked);
 function setup() {
   const c = pub.me,
@@ -757,13 +759,17 @@ function setup() {
       atk: roll.atk ? (/melee/i.test((roll.atk.weapon || {}).type || "") ? "melee" : "ranged") : "",
       deadly: !!(roll.atk && roll.atk.deadly),
       po,
-      strafe: !!(pub.scene && pub.scene.strafe)
+      strafe: !!(pub.scene && pub.scene.strafe),
+      assisted: !!as, // the ship assists (the Chief Medical Officer's benefit, Core p. 137)
+      newPair: !!pPair() && !list(c.pairs).includes(pPair()) // The Spice of Life (Species p. 67)
     },
     // the player's own talents, then the other player characters' that bear on this roll (pub.pcs: talent names only)
     rows = talentRows(c, ctx).concat(
       ...list(pub.pcs)
         .filter(x => x.id !== c.id && Array.isArray(x.tal) && x.tal.length)
-        .map(x => talentRows({id: x.id, name: x.name, kind: "pc", special: x.tal.map(n => ({name: n})), departments: x.departments || {}}, ctx, "ally"))
+        .map(x => talentRows({id: x.id, name: x.name, kind: "pc", special: x.tal.map(n => ({name: n})), departments: x.departments || {}}, ctx, "ally")),
+      // the assisting ship's High-Resolution Sensors (Core p. 223), sent with the GM's call (push.js)
+      as && as.hires ? talentRows({id: "ship", name: as.name || "The ship", kind: "ship", special: [{name: "High-Resolution Sensors"}]}, ctx, "ship") : []
     ),
     tm = talentMods(rows, roll.tal, base),
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
@@ -783,6 +789,8 @@ function setup() {
     cost,
     useM,
     addT: cost - useM + tm.threat,
+    gain: tm.gain, // The Spice of Life: 1 Momentum into the pool before the dice (the GM screen adds it, boot.js)
+    pair: hasTalent(c, "The Spice of Life") ? pPair() : "",
     target: ((c.attributes || {})[$("#rAttr").value] || 0) + dept,
     dept,
     sdept: tm.crit ? dept * 2 : dept, // Dedicated Focus: dice at or under twice the department count 2
@@ -1428,9 +1436,11 @@ onDlg("r", async b => {
       roll.applied = true;
       const dt = roll.atk && roll.atk.deadly && !(s.tm && s.tm.deadlyFree) ? 1 : 0, // Killer's Instinct: no Threat for Deadly
         et = (roll.atk && roll.atk.esc) || 0;
-      if (s.cost || s.addT || s.po || dt || s.xmaj || et)
+      if (s.cost || s.addT || s.po || dt || s.xmaj || et || s.gain || s.pair)
         await send({
           t: "roll",
+          gain: s.gain || 0,
+          pair: s.pair || "",
           useM: s.useM,
           addT: s.addT + dt + et,
           drawn: et ? String(roll.atk.weapon.name || "") : "",

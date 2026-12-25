@@ -65,7 +65,7 @@ function makeLifepath(LP, SPECIES, TALENTS) {
       o[k] += n;
       (src[key][k] = src[key][k] || []).push((n > 0 ? "+" : "") + n + " " + why);
     };
-    const r = {values: [], focuses: [], traits: [], talentsAuto: [], issues: {}, at, dp, src};
+    const r = {values: [], focuses: [], traits: [], talentsAuto: [], spTalents: [], issues: {}, at, dp, src};
     const need = (st, msg) => (r.issues[st] = r.issues[st] || []).push(msg);
     const sp = spOf(d.species.id);
     if (!sp) need("species", "Choose a species.");
@@ -78,6 +78,10 @@ function makeLifepath(LP, SPECIES, TALENTS) {
           "Choose " + (b.choose - (d.species.pick || []).length) + " more attribute" + (b.choose > 1 ? "s" : "") + " for your species."
         );
       r.traits.push(sp.trait || sp.name);
+      // talents the species ability grants, free (rules.js abilityTalents): a Betazoid picks Telepathy or Empathy (R66)
+      const ag = abilityTalents(sp, d.species.tele);
+      r.spTalents = ag.got;
+      if (ag.left) need("species", "Choose " + ag.from.join(" or ") + ": your species ability gives you one.");
       if (!campSpeciesOk(camp, sp)) need("species", sp.name + " isn't in your GM's campaign. Choose another, or ask your GM.");
       // mixed heritage (Core p. 99): the other parent's species adds its trait and counts for talent requirements; the
       // attributes and the Species Ability are the primary species' alone

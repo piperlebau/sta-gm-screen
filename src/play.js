@@ -320,6 +320,7 @@ function valueDlg(c) {
       <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label>
       <input id="vComp" type="text" maxlength="80"></div>
       <label class="chk" id="vFaithW" hidden><input id="vFaith" type="checkbox"> Faith of the Heart: also put 1 Momentum into the pool</label>
+      <label class="chk" id="vSokW" hidden><input id="vSok" type="checkbox"> ${SOKATH}: they refer back to an earlier use of this value, so 1 Momentum into the pool</label>
       <p class="hint" id="vHint"></p><div id="vCb"></div>
       <p id="vMsg" class="sub" aria-live="polite">Determination now ${c.det} of 3. Nobody holds more than 3; any extra is lost.</p>
       ${any || extra ? html`<div class="trkBtns"><button type="button" class="btn pri" data-val="go">Record it</button></div>` : ""}`,
@@ -345,6 +346,7 @@ function valueDlg(c) {
       if ($("#vHow2W")) $("#vHow2W").hidden = !dir;
       // Faith of the Heart (Human, Core p. 107): a value, not a Directive, used to gain or spend Determination
       $("#vFaithW").hidden = !faithOf(c) || dir || !$("#vWhich") || free;
+      $("#vSokW").hidden = !valueTal(c, SOKATH) || dir || !$("#vWhich") || free;
       $("#vCompWrap").hidden = act !== "comply";
       $("#vHint").textContent = free
         ? {
@@ -382,7 +384,8 @@ onDlg("val=go", () => {
   }
   if (free) return valFree(c, act, how);
   let text;
-  const faith = !$("#vFaithW").hidden && $("#vFaith").checked && !dir;
+  const faith = !$("#vFaithW").hidden && $("#vFaith").checked && !dir,
+    sok = !$("#vSokW").hidden && $("#vSok").checked && !dir;
   if (act === "spend") {
     c.det -= 1;
     const st = /special technique/i.test(how) ? $("#vTal").value.trim() : "",
@@ -423,6 +426,10 @@ onDlg("val=go", () => {
   if (faith) {
     state.momentum = Math.min(6, state.momentum + 1);
     text += " Faith of the Heart: 1 Momentum into the pool, now " + state.momentum + ".";
+  }
+  if (sok) {
+    state.momentum = Math.min(6, state.momentum + 1);
+    text += " " + SOKATH + ": they refer back to an earlier use, 1 Momentum into the pool, now " + state.momentum + ".";
   }
   valDone(c, text);
   if (act === "spend" && /inspiration/i.test(how)) pushTo(c, {kind: "reroll"});
@@ -492,7 +499,11 @@ function valFree(c, act, how) {
 const SPIRIT = "Spirit of Discovery"; // a Determination benefit only its holders have (Core p. 152)
 const OVERSEER = "Overseer"; // the Vorta talent's benefit (Species p. 113): normal requirements apply, so a value is needed
 const COCHRANE = "Cochrane Medal of Excellence"; // rules.js AWARDS
-const faithOf = c => !!c && c.kind === "pc" && talentMoment([c], "value", speciesName, 1).length > 0;
+// the "value" moment's talents (talentfx.js TALENT_MOMENTS): Faith of the Heart, and the Tamarian Sokath, His Eyes Uncovered
+// (Species p. 36: referring back to an earlier use of one of their values adds 1 Momentum)
+const valueTal = (c, n) => !!c && c.kind === "pc" && talentMoment([c], "value", speciesName, 1).some(r => r.n === n);
+const faithOf = c => valueTal(c, "Faith of the Heart");
+const SOKATH = "Sokath, His Eyes Uncovered";
 // Keeping the initiative (Core p. 260 Momentum table: 2, Immediate; not again until an opponent has acted)
 // an ally NPC takes its turns on the players' side (the owner's ruling, 2026-12-03, after Modiphius's 2e "Jem'Hadar" example of play)
 const sideOf = c => ((isShip(c) ? c.side !== "gm" : crewSide(c)) ? "crew" : "gm");
@@ -842,6 +853,7 @@ function playerValue(a, c) {
     stress: r.stress // Relentless: the Stress it recovered comes back with an Undo
   };
   if (!dir && faithOf(c)) text += " Faith of the Heart: they may also put 1 Momentum into the pool (Core p. 107).";
+  if (!dir && valueTal(c, SOKATH)) text += " " + SOKATH + ": if they refer back to an earlier use of this value, 1 Momentum into the pool (Species p. 36).";
   addLog(text, c.sceneId);
   save();
   renderRoster();
