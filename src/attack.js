@@ -34,7 +34,8 @@ function atkEsc(A, w) {
     const n = gearEsc(w.cost || (WEAPONS().find(x => x.name === w.name) || {}).cost);
     return n && !list(A.drawn).includes(w.name) && !stdIssueWpn(A, w) ? {gear: true, n, label: "Just obtained: Escalation " + n + ", adds " + n + " Threat"} : null;
   }
-  return escAdded(A, w.name) ? null : {gear: false, n: 1, label: "An Escalation option: add it now for 1 Threat"};
+  const k = escCost(A, w.name);
+  return escAdded(A, w.name) ? null : {gear: false, n: k, label: "An Escalation option: add it now for " + k + " Threat"};
 }
 function escPay(A, w, esc) {
   if (esc.gear) {
@@ -42,9 +43,9 @@ function escPay(A, w, esc) {
     A.drawn = list(A.drawn).concat(w.name);
     addLog(A.name + " obtains " + w.name + ": Escalation " + esc.n + ", +" + esc.n + " Threat (Core p. 239).", A.sceneId);
   } else {
-    state.threat = crewSide(A) ? state.threat + 1 : Math.max(0, state.threat - 1);
+    state.threat = crewSide(A) ? state.threat + esc.n : Math.max(0, state.threat - esc.n);
     A.esc = list(A.esc).concat(w.name);
-    addLog(A.name + " gets " + w.name + " (Escalation, " + (crewSide(A) ? "+1" : "1") + " Threat, Core p. 347).", A.sceneId);
+    addLog(A.name + " gets " + w.name + " (Escalation, " + (crewSide(A) ? "+" : "") + esc.n + " Threat, Core p. 347).", A.sceneId);
   }
   pools();
 }
@@ -222,7 +223,7 @@ function attackInput(ev) {
     one = oneHandDiff(w, $("#kOne").checked),
     diff = ($("#kO").checked ? Math.max(0, num("kOS", 0)) : m ? 1 : 2) + st.diff + one,
     deadly = $("#kI").value === "Deadly",
-    escT = esc && $("#kEsc").checked && !esc.gear && !crewSide(A) ? 1 : 0,
+    escT = esc && $("#kEsc").checked && !esc.gear && !crewSide(A) ? esc.n : 0,
     dw = deadlyWords(A),
     // an adversary needs the Threat: Personal Threat pays the Deadly 1 first (Core p. 346); the Escalation option is the pool's
     // (ruling R105). A rule that may make it free is the roller's to tick, so it doesn't block here.

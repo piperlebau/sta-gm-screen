@@ -2417,6 +2417,164 @@
    "where": "src/play.js:traumaDlg; src/rules.js:traumaSpend; src/campaign.js:campaignDlg; src/player.js:valueSheet",
    "source": "her 12-25 answers after a recheck of the books and a web search",
    "stale_markers": []
+  },
+  {
+   "id": "R126",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Telepathic Projection against unreadable minds",
+   "ruling": "Against Ferengi, Breen and Changelings (unreadable, not called immune) whether the attack works is the GM's call; the app warns. Immune minds (Gorn, Vau N'Akat, Mind-Shielded) always block it.",
+   "pages": [
+    [
+     "core",
+     156
+    ],
+    [
+     "core",
+     106
+    ],
+    [
+     "species",
+     22
+    ],
+    [
+     "species",
+     34
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/rules.js:telepathyMind",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R127",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Medusan gaze and telepathic species",
+   "ruling": "Severity 3 for Betazoids, Aenar, Vulcans and Deltans: the species the books call telepathic.",
+   "pages": [
+    [
+     "species",
+     81
+    ],
+    [
+     "core",
+     101
+    ],
+    [
+     "core",
+     103
+    ],
+    [
+     "core",
+     113
+    ],
+    [
+     "species",
+     38
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/rules.js:medusanGaze",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R128",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Numbered Escalation options",
+   "ruling": "An NPC Escalation option marked with a number costs that many Threat (Xirel's Escalation 2 pistol: 2); unmarked ones cost 1.",
+   "pages": [
+    [
+     "aa",
+     79
+    ],
+    [
+     "core",
+     347
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/rules.js:escCost",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R129",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "32nd-century rifle mode",
+   "ruling": "Every switch to rifle mode adds 2 Threat (an adversary spends 2); no Opportunity.",
+   "pages": [
+    [
+     "tm",
+     43
+    ],
+    [
+     "core",
+     264
+    ]
+   ],
+   "basis": "text",
+   "status": "pending",
+   "replaced_by": "",
+   "where": "",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R130",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Exocomp micro-replicator",
+   "ruling": "A small tool or one-handed item with Opportunity 1 can be paid for with 1 Stress instead of the Opportunity.",
+   "pages": [
+    [
+     "species",
+     46
+    ]
+   ],
+   "basis": "silent",
+   "status": "pending",
+   "replaced_by": "",
+   "where": "",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R131",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Technical Teamwork",
+   "ruling": "Applies when the assisted task uses Engineering, whatever department the engineer assists with.",
+   "pages": [
+    [
+     "aa",
+     101
+    ],
+    [
+     "core",
+     255
+    ],
+    [
+     "core",
+     156
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/talentfx.js",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
   }
  ]
 }

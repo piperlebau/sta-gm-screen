@@ -172,7 +172,7 @@ function npcChips(c) {
   }${ex.map((n, i) =>
     escAdded(c, n)
       ? html`<span class="chip">${n}: added (Escalation)</span>`
-      : html`<button class="chip" data-c="esc${String(i)}" aria-label="Add ${n} for 1 Threat as it enters the scene (Escalation, Core p. 347)" title="The book adds it when the NPC is brought into the scene">${n}: add for 1 Threat</button>`
+      : html`<button class="chip" data-c="esc${String(i)}" aria-label="Add ${n} for ${String(escCost(c, n))} Threat as it enters the scene (Escalation, Core p. 347)" title="The book adds it when the NPC is brought into the scene">${n}: add for ${String(escCost(c, n))} Threat</button>`
   )}`;
 }
 function npcBtns(c) {
@@ -389,14 +389,15 @@ $("#roster").addEventListener("click", ev => {
       const n = escOpts(c)[+a.slice(3)];
       if (!n || escAdded(c, n)) return;
       // the GM spends 1 Threat, for an ally too: Escalation is the GM's spend, not the NPC's own ability (p. 347; ruling R105)
-      if (state.threat < 1) {
-        openDlg("Escalation", html`<p>Adding ${n} costs 1 Threat, and the pool is empty.</p>`, null, null, null);
+      const k = escCost(c, n);
+      if (state.threat < k) {
+        openDlg("Escalation", html`<p>Adding ${n} costs ${String(k)} Threat, and the pool holds ${String(state.threat)}.</p>`, null, null, null);
         $("#dlgCancel").textContent = "Close";
         return;
       }
-      state.threat -= 1;
+      state.threat -= k;
       c.esc = list(c.esc).concat(n);
-      addLog(c.name + " gets " + n + " (Escalation, 1 Threat, Core p. 347).", c.sceneId);
+      addLog(c.name + " gets " + n + " (Escalation, " + k + " Threat, Core p. 347).", c.sceneId);
       pools();
     } else if (a === "unctl") {
       // a supporting character no player is playing this scene (Core pp. 144 and 145): no Avoid Injury, and a player

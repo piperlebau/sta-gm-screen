@@ -243,7 +243,8 @@ const TALENT_OTHER = [
   // Species p. 101 (Risian): ticked, the re-roll is offered too
   {n: "Open and Insightful", role: "assist", re: 1, t: c => c.asAttr === "insight" || c.asAttr === "reason", s: "They assist with Insight or Reason: you may re-roll one d20, and 1 bonus Momentum on a success (it can't be saved).", fx: {bonus: 1}, on: 1},
   // the Starfleet Engineer's rule (A&A p. 101): ticked to start with only when both the task and the assist use Engineering
-  {n: "Technical Teamwork", role: "assist", holder: "npc", t: c => c.dept === "engineering" || c.asDept === "engineering", w: c => (c.dept === "engineering" && c.asDept === "engineering" ? "" : "If this counts as assisting on an Engineering task"), s: "They assist with Engineering: 1 bonus Momentum on a success (on an Engineering extended task, Impact +1 instead: leave this unticked).", fx: {bonus: 1}, on: 1},
+  // the task's department, however the engineer assists (ruling R131)
+  {n: "Technical Teamwork", role: "assist", holder: "npc", t: c => c.dept === "engineering", s: "They assist on an Engineering task: 1 bonus Momentum on a success (on an Engineering extended task, Impact +1 instead: leave this unticked).", fx: {bonus: 1}, on: 1},
   // the ship that assists (Core p. 223)
   {n: "High-Resolution Sensors", role: "ship", t: c => c.shipSys === "sensors", w: () => "The ship isn't in combat", s: "Its Sensors assist: 1 bonus Momentum on a success (it can't be saved).", fx: {bonus: 1}},
   // another player character (pp. 149 to 165)

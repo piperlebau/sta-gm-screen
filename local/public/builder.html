@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="sta-build" content="src-07df0682768c">
+<meta name="sta-build" content="src-efeaed2de5d5">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STA 2e Character Builder</title>
@@ -813,7 +813,7 @@ const mindsLine = ms => ms.map(x => x.name + " (" + x.m.why + ", " + x.m.p + ")"
 // Sublime Mind, Hideous Form (Medusan, Species pp. 80, 81): a corporeal being who sees a Medusan's form without a protective
 // visor suffers a Deadly 5 Injury, Debilitating and Piercing; telepathic species count its Severity as 3. The species the
 // Core calls telepathic by their ability (Betazoid p. 103, Aenar p. 101); the GM judges any other
-const TELEPATHIC_SPECIES = ["Betazoid", "Aenar"];
+const TELEPATHIC_SPECIES = ["Betazoid", "Aenar", "Vulcan", "Deltan"]; // the species the books call telepathic (ruling R127)
 const medusanGaze = sp => ({sev: TELEPATHIC_SPECIES.some(n => n.toLowerCase() === String(sp || "").trim().toLowerCase()) ? 3 : 5, type: "Deadly", pierce: true});
 // talents a species ability grants (ability.grants = {pick, from}): each Betazoid has Telepathy or Empathy, picked free in the
 // species step (Core p. 103, ruling R66); a Medusan has Telepathy and Telepathic Projection (Species p. 80). chosen: the pick
@@ -2330,6 +2330,9 @@ const NPC_VALUE = 3;
 // Escalation options (p. 347): an NPC's attacks marked Escalation, each added for 1 Threat when the NPC is brought into
 // the scene, to one NPC of that type (c.esc lists the ones added). The chip stays offered after that: the GM's call
 const escOpts = c => list(c && c.attacks).filter(a => +a.escalation > 0).map(a => a.name);
+// the Threat an Escalation option costs: 1 (Core p. 347), or the number it's marked with ("Escalation 2", Xirel's pistol,
+// A&A p. 79; ruling R128)
+const escCost = (c, name) => Math.max(1, +(list(c && c.attacks).find(a => a.name === name) || {}).escalation || 1);
 const escAdded = (c, name) => !escOpts(c).includes(name) || list(c && c.esc).includes(name);
 
 // ---- batch 6: gear (Core pp. 239 to 245)

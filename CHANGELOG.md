@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Her rulings R126 to R131; groups C2, E and F merged
+- R126 Telepathic Projection vs unreadable minds: the GM's call (as built). R127 Medusan gaze: Severity 3 for Vulcans and
+  Deltans too (TELEPATHIC_SPECIES). R128 numbered Escalation options cost their number (rules.js escCost; roster chips,
+  the attack dialog). R131 Technical Teamwork: the task's department (test changed to match the ruling).
+- R129 (rifle mode, every switch +2) and R130 (Exocomp: 1 Stress pays Opportunity 1) are recorded, not built yet.
+- Merge fix: detBox in roller.js lost its closing brace in the C2 merge (the GM page didn't parse); found by smoke.
+
 ## 2026-12-25 Group F: Interlink Node, Nalok's refund, Trauma and scars (rulings R123 to R125, Claude Opus 5.5)
 - R123 Interlink Node (A&A p. 43): a Borg drone NPC's Threat comes from its own Personal Threat, then the Adjunct
   Drone's (another NPC in the scene, same side, standing, with the Interlink Node special rule; the one with the most),

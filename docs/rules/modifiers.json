@@ -890,7 +890,7 @@
 "effect": "+1 vs Stun.",
 "handled": "code",
 "where": "src/rules.js:SPECIES_PROT",
-"note": ""
+"note": "Ruling R130 (to build): 1 Stress pays the Opportunity 1."
 },
 {
 "mechanic": "protection",
@@ -1605,7 +1605,7 @@
 "effect": "Can make small tools and one-handed items: Opportunity 1 and 1 Stress each.",
 "handled": "missing",
 "where": "src/gearpanel.js:obtainDlg",
-"note": "Text only; the Stress cost isn't offered when an Exocomp obtains gear."
+"note": "Ruling R130 (to build): 1 Stress pays the Opportunity 1."
 },
 {
 "mechanic": "obtain-cost",
@@ -1691,9 +1691,9 @@
 "book": "aa",
 "page": 79,
 "effect": "A numbered Escalation option, apparently costing 2.",
-"handled": "missing",
-"where": "src/rules.js:escOpts, src/roster.js (esc), src/attack.js:atkEsc",
-"note": "The app always charges 1 Threat whatever the number; A&A doesn't define the 2 (book question). NPC not in the library."
+"handled": "code",
+"where": "src/rules.js:escCost; src/attack.js:atkEsc",
+"note": "Ruling R128: the number is the Threat."
 },
 {
 "mechanic": "obtain-cost",
@@ -1737,7 +1737,7 @@
 "effect": "Switching a programmable phaser to rifle is Escalation 2, no Opportunity.",
 "handled": "missing",
 "where": "src/attack.js:atkEsc",
-"note": "No 32nd-century gear."
+"note": "Ruling R129 (to build): every switch +2."
 },
 {
 "mechanic": "obtain-cost",
@@ -3728,7 +3728,7 @@
 "effect": "NPC engineer assisting Engineering: +1 bonus Momentum.",
 "handled": "code",
 "where": "src/talentfx.js:TALENT_OTHER (assist, holder npc), src/roller.js:talOthers",
-"note": "Tick box on the roll; ticked to start with only when both the task and the assist use Engineering. The extended-task Impact +1 is in its text (leave it unticked there). Built 2026-12-25."
+"note": "Ruling R131: the task uses Engineering."
 },
 {
 "mechanic": "momentum-gain",
