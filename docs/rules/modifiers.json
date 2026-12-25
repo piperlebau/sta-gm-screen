@@ -316,9 +316,9 @@
 "book": "c23",
 "page": 21,
 "effect": "-2 maximum Stress per Trauma.",
-"handled": "missing",
-"where": "src/rules.js:stressMaxOf",
-"note": "Trauma rules not modelled."
+"handled": "code",
+"where": "src/rules.js:traumaSync; src/play.js:traumaDlg",
+"note": "Optional rule (campaign switch, R125). 2 less per Trauma, kept in c.tsm so the edit dialog shows the base maximum."
 },
 {
 "mechanic": "avoid-injury",
@@ -635,9 +635,9 @@
 "book": "c23",
 "page": 21,
 "effect": "Challenging a Trauma fills Stress and Fatigues.",
-"handled": "missing",
-"where": "src/rules.js:isFatigued",
-"note": "Trauma rules not modelled."
+"handled": "code",
+"where": "src/play.js:traumaAct; src/play.js:detOfferAct",
+"note": "Optional rule (R125). Crossed out until the mission ends; Incoming fills Stress and Fatigues once the task is resolved. The book gives no Determination for this challenge."
 },
 {
 "mechanic": "fatigued",
@@ -3110,9 +3110,9 @@
 "book": "aa",
 "page": 43,
 "effect": "Adjunct Drone's Personal Threat pays for any drone.",
-"handled": "missing",
-"where": "src/rules.js:npcSpend",
-"note": "npcSpend only ever draws on the acting NPC's own pool. Skipped 12-25: question for the owner (order of drawing, which NPCs count as Borg drones)."
+"handled": "code",
+"where": "src/rules.js:npcSpend; src/rules.js:linkOf; src/roster.js:npcPaid",
+"note": "Ruling R123: own Personal Threat, then the Adjunct's, then the pool. A drone: Borg trait, name or species; NPC rules only, not the implant."
 },
 {
 "mechanic": "npc-threat",
@@ -3121,9 +3121,9 @@
 "book": "aa",
 "page": 63,
 "effect": "Big spends may refund 1 Threat to his Personal Threat.",
-"handled": "missing",
-"where": "src/rules.js:npcSpend",
-"note": "Skipped 12-25: question for the owner (a spend mixing Personal Threat and the pool; the app rolls or reminds)."
+"handled": "code",
+"where": "src/rules.js:nalokRoll; src/roster.js:nalokCheck",
+"note": "Ruling R124: the app rolls (Real dice: Incoming asks); back to Personal Threat if any of the spend came from it."
 },
 {
 "mechanic": "stress-recovery",
@@ -3462,9 +3462,9 @@
 "book": "c23",
 "page": 21,
 "effect": "Complying with a Trauma recovers 2 Stress (+1 per potency).",
-"handled": "missing",
-"where": "src/play.js (values)",
-"note": "Trauma not modelled outside lifepath data."
+"handled": "code",
+"where": "src/play.js:traumaAct; src/incoming.js:compTraitDlg",
+"note": "Optional rule (R125). Potency added to the complication's trait: 1 more each (GM dialog, or Incoming for a phone)."
 },
 {
 "mechanic": "stress-recovery",
@@ -5695,9 +5695,9 @@
 "book": "c23",
 "page": 20,
 "effect": "Scar hindering a task: +1.",
-"handled": "missing",
-"where": "src/play.js",
-"note": "c23 not in app"
+"handled": "shown",
+"where": "src/play.js:traumaDlg",
+"note": "Optional rule (R125). Scars are traits (c.scars); a button gives the once-a-session Determination."
 },
 {
 "mechanic": "determination",
@@ -5706,9 +5706,9 @@
 "book": "c23",
 "page": 21,
 "effect": "Spending via Trauma costs rising Stress.",
-"handled": "missing",
-"where": "src/play.js",
-"note": "c23 not in app"
+"handled": "code",
+"where": "src/play.js:traumaPaid; src/rules.js:traumaSpend",
+"note": "Optional rule (R125). 1 Stress, +1 each use this adventure; not while Fatigued."
 },
 {
 "mechanic": "determination",

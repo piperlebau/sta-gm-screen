@@ -130,6 +130,8 @@ function publicView(charId) {
     ship: playerShip(chars, sc),
     // the campaign year (for uniform colours) and the stardate the GM set, if any
     year: (s.campaign && +s.campaign.year) || 0, stardate: String(s.stardate || "").slice(0, 20),
+    // the optional Trauma and scars rule (23rd Century Campaign Guide pp. 20 and 21): the phone shows a Trauma's cost
+    trauma: !!(s.campaign && s.campaign.trauma),
     // a log line that names a hidden character, or one marked GM only (log.js addLog), is left out entirely
     log: s.shareLog && sc ? (s.log || []).filter(x => x.sceneId === sc.id && !x.gm && !veilHits(m, x.text) && !cloakLater(x, seenCloaked) && !inCloakGap(x, all)).slice(-5).map(x => ({t: x.t, text: x.text})) : [],
     // an unnamed scene is "Scene 2" on the GM screen (sceneLabel in state.js), so the same here

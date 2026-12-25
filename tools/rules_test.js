@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, crewProtection, shipTalentReq, shutAttrs, shutCount, implantsOf, stdIssueWpn, modShieldRes, isFatigued, fatigueTask, shipTalentNamed, talentWithChoice, speciesProtRated, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteBonus, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, threatPay, npcRuleThreat, deadlyFreeBy, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, resistStress, sensorSuites, setAlert, ALERTS, shipTalentMods, hasCloak, protoAssist, cloakProto, cloakDiff, canTarget, cloakMod, cloakOn, cloakOff, roleIs, calibrateDmg, stressTaken, defiant, defyRecoverOk, stunImmune, karagiteOk, uncontrolled, KARAGITE, DET_MAX, hasRole, hasSpecial, speciesHas, detUsed, detUse, detAdd, detAfter, veteranRegains, XO_COST, prophetsDue, npcValueCost, detRoll, DEEP_COST, oldAsDirt});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, crewProtection, shipTalentReq, shutAttrs, shutCount, implantsOf, stdIssueWpn, modShieldRes, isFatigued, fatigueTask, shipTalentNamed, talentWithChoice, speciesProtRated, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteBonus, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, threatPay, npcRuleThreat, deadlyFreeBy, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, resistStress, sensorSuites, setAlert, ALERTS, shipTalentMods, hasCloak, protoAssist, cloakProto, cloakDiff, canTarget, cloakMod, cloakOn, cloakOff, roleIs, calibrateDmg, stressTaken, defiant, defyRecoverOk, stunImmune, karagiteOk, uncontrolled, KARAGITE, DET_MAX, hasRole, hasSpecial, speciesHas, detUsed, detUse, detAdd, detAfter, veteranRegains, XO_COST, prophetsDue, npcValueCost, detRoll, DEEP_COST, oldAsDirt, isBorgDrone, linkOf, paySpent, NALOK_MIN, nalokDue, nalokRoll, TRAUMA_STRESS, TRAUMA_COMPLY, SCAR_KINDS, traumaOn, isTrauma, traumasOf, traumaStress, traumaSync, traumaCost, traumaSpend, detUsable, traumaTag, traumaComply, traumaRisk, traumaRetire, keepMarks, scarsOf, scarDetOk});";
 vm.runInContext(
   "const GEARLIST = " + fs.readFileSync(path.join(root, "data", "gearlist.json"), "utf8") + ";\n" +
     ["common.js", "rules.js", "gear.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") +
@@ -1131,7 +1131,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     beast = {kind: "notable", attributes: {fitness: 9}, special: [{name: "Resilient"}, {name: "Fast Recovery"}, {name: "Extraordinary Fitness 1"}], extraordinary: {reason: 2}};
   const r = R.npcRules(dragon);
   eq("NPC rules: Menacing 3, Initiative 2, Massive", [r.menacing, r.initiative, r.massive, r.immunePain], [3, 2, true, false]);
-  eq("NPC rules: no special rules means one turn, nothing else", R.npcRules({}), {menacing: 0, initiative: 1, massive: false, immunePain: false, resilient: false, fastRecovery: false, invulnerable: null, natProt: 0, incorporeal: false, hyperAgile: false, multiLimbed: false, intensive: false, pff: false, extra: {}});
+  eq("NPC rules: no special rules means one turn, nothing else", R.npcRules({}), {menacing: 0, initiative: 1, massive: false, immunePain: false, resilient: false, fastRecovery: false, invulnerable: null, natProt: 0, incorporeal: false, hyperAgile: false, multiLimbed: false, intensive: false, pff: false, interlink: false, nalok: false, extra: {}});
   eq("NPC rules: Immune to Pain, alone or with other sources", [R.npcRules(jh).immunePain, R.npcRules({special: [{name: "Immune to Fear and Pain"}]}).immunePain, R.npcRules({special: [{name: "Immune to Cold"}]}).immunePain], [true, true, false]);
   eq("NPC rules: Extraordinary from the name and the maker's field", R.npcRules(beast).extra, {reason: 2, fitness: 1});
   eq("NPC rules: Invulnerable and its variations", [R.npcRules({special: [{name: "Invulnerable (Staggered)", text: ""}]}).invulnerable, R.npcRules({special: [{name: "Invulnerable", text: "Specific weakness: dilithium. Wrathful."}]}).invulnerable], [{weakness: false, staggered: true, wrathful: false}, {weakness: true, staggered: false, wrathful: true}]);
@@ -1393,6 +1393,63 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("Modulate Shields: 2; Tactical Countermeasures uses Security instead; Adaptive Shield Modulator a further 1", [R.modShieldRes({}, null), R.modShieldRes({}, off), R.modShieldRes(ship, off), R.modShieldRes(ship, null)], [2, 4, 5, 3]);
   const yr = {id: "y", name: "Y", kind: "notable", special: [{name: "Don't Look Threatening"}]};
   eq("Don't Look Threatening: shown to a player attacker too", R.talentRows(yr, {crew: true, atk: "ranged"}, "target").map(r => r.e.n), ["Don't Look Threatening"]);
+}
+// rulings R123 (Interlink Node) and R124 (Nalok's refund), A&A pp. 43 and 63
+{
+  const adj = {id: "adj", name: "Adjunct", kind: "notable", sceneId: "s1", traits: ["Borg", "Vulcan", "Adjunct Drone"], pthreat: 3, special: [{name: "Interlink Node", text: ""}]},
+    dr = {id: "dr", name: "Tactical Drone 1", kind: "minor", sceneId: "s1", traits: ["Borg"], pthreat: 0},
+    med = {id: "md", name: "Drone", kind: "notable", sceneId: "s1", species: "Borg", pthreat: 1},
+    other = {id: "o", name: "Klingon", kind: "minor", sceneId: "s1", traits: ["Klingon"], pthreat: 0},
+    away = {id: "dw", name: "Borg Drone", kind: "minor", sceneId: "s2", pthreat: 0},
+    lib = {id: "lb", name: "Hugh", kind: "pc", sceneId: "s1", traits: ["Borg"], special: [{name: "Interlink Node", implant: true}]},
+    impl = {id: "ni", name: "Liberated", kind: "notable", sceneId: "s1", traits: ["Borg"], pthreat: 5, special: [{name: "Interlink Node", implant: true}]};
+  R.state = {chars: [adj, dr, med, other, away, lib, impl]};
+  eq("Interlink Node: a Borg drone is told by a Borg trait, its name or species; never the crew", [dr, med, other, away, lib].map(R.isBorgDrone), [true, true, false, true, false]);
+  eq("Interlink Node: the Adjunct in the same scene, not another scene, not itself, not an implant", [(R.linkOf(dr, R.state.chars) || {}).id, R.linkOf(away, R.state.chars), R.linkOf(adj, R.state.chars), R.linkOf(other, R.state.chars)], ["adj", null, null, null]);
+  eq("Interlink Node: own Personal Threat, then the Adjunct's, then the pool", R.npcSpend(med, 5, 4, false), {ok: true, personal: 1, pool: 1, add: 0, link: 3, linkId: "adj"});
+  eq("Interlink Node: a Minor drone pays from the Adjunct, and can afford what the pool alone can't", [R.npcSpend(dr, 2, 0, false), R.threatPay(dr, 4, 0, false, true).ok], [{ok: true, personal: 0, pool: 0, add: 0, link: 2, linkId: "adj"}, false]);
+  eq("Interlink Node: pool first keeps both Personal Threats for last", R.npcSpend(Object.assign({}, med, {poolFirst: true}), 3, 2, false), {ok: true, personal: 1, pool: 2, add: 0});
+  eq("Interlink Node: Threat already set aside in the same roll", R.npcSpend(Object.assign({}, dr, {linkSpent: 2}), 2, 5, false), {ok: true, personal: 0, pool: 1, add: 0, link: 1, linkId: "adj"});
+  eq("Interlink Node: a defeated Adjunct, or one on the other side, doesn't pay", [R.linkOf(dr, [Object.assign({}, adj, {defeated: true})]), R.linkOf(dr, [Object.assign({}, adj, {ally: true})])], [null, null]);
+  eq("Interlink Node: the Threat a split spends", R.paySpent({personal: 1, link: 2, pool: 1, add: 4}), 4);
+  delete R.state;
+  eq("Interlink Node: no state, no change (the phone and the builder)", R.npcSpend(dr, 1, 1, false), {ok: true, personal: 0, pool: 1, add: 0});
+  const nal = {id: "n", kind: "major", attributes: {control: 9}, special: [{name: "Never Spend More for an Acquisition Than You Have To"}]};
+  eq("Nalok: 3 or more at once, only with the rule, never for the crew", [R.nalokDue(nal, 3), R.nalokDue(nal, 2), R.nalokDue({kind: "major", special: []}, 5), R.nalokDue(Object.assign({}, nal, {kind: "pc"}), 5)], [true, false, false, false]);
+  eq("Nalok: at or under Control comes back, to Personal Threat if any came from it", [R.nalokRoll(nal, 9, 1), R.nalokRoll(nal, 10, 1).ok, R.nalokRoll(nal, 1, 0).to], [{v: 9, control: 9, ok: true, to: "personal"}, false, "pool"]);
+}
+// ruling R125: Trauma and scars, an optional rule (23rd Century Campaign Guide pp. 20 and 21)
+{
+  const t = () => ({id: "t", kind: "pc", sceneId: "s", stress: 6, stressMax: 8, det: 1, values: ["Never again", "Duty first", "Trust the crew"], trauma: ["Never again", "Gone"], tuse: {}, special: []});
+  eq("Trauma: the switch is off without campaign settings", [R.traumaOn(), (R.state = {campaign: {trauma: true}}, R.traumaOn())], [false, true]);
+  delete R.state;
+  const a = t();
+  eq("Trauma: only a value still on the sheet, only a player character", [R.isTrauma(a, "Never again"), R.isTrauma(a, "Gone"), R.isTrauma(Object.assign(t(), {kind: "support"}), "Never again"), R.traumasOf(a)], [true, false, false, ["Never again"]]);
+  R.traumaSync(a, true);
+  eq("Trauma: 2 less maximum Stress each; Stress over it comes down", [a.stressMax, a.tsm, a.stress], [6, 2, 6]);
+  a.trauma.push("Duty first");
+  R.traumaSync(a, true);
+  eq("Trauma: a second one takes 2 more off", [a.stressMax, a.tsm, a.stress], [4, 4, 4]);
+  R.traumaSync(a, false);
+  eq("Trauma: switched off, the maximum comes back", [a.stressMax, a.tsm], [8, 0]);
+  const low = Object.assign(t(), {stressMax: 3, trauma: ["Never again", "Duty first"]});
+  R.traumaSync(low, true);
+  R.traumaSync(Object.assign(low, {trauma: ["Never again"]}), true);
+  eq("Trauma: never below 0, and the base is kept", [low.stressMax, low.tsm], [1, 2]);
+  const b = t();
+  eq("Trauma for Determination: 1 Stress, then 1 more each use this adventure", [R.traumaCost(b, "Never again"), R.traumaCost(Object.assign(t(), {tuse: {"Never again": 2}}), "Never again")], [1, 3]);
+  eq("Trauma for Determination: the Stress taken", R.traumaSpend(b, "Never again"), {ok: true, trauma: true, want: 1, cost: 1, fws: false, stress: 7, comp: false});
+  eq("Trauma for Determination: past the maximum the track fills and a complication follows", (({stress, comp}) => [stress, comp])(R.traumaSpend(Object.assign(t(), {stress: 7, tuse: {"Never again": 1}}), "Never again")), [8, true]);
+  eq("Trauma for Determination: not while Fatigued, not crossed out; an ordinary value costs nothing", [R.traumaSpend(Object.assign(t(), {stress: 8}), "Never again").ok, R.traumaSpend(Object.assign(t(), {tcross: ["Never again"]}), "Never again").ok, R.traumaSpend(b, "Duty first")], [false, false, {ok: true, trauma: false}]);
+  eq("Trauma for Determination: Familiar with Suffering cuts it to 1", R.traumaSpend(Object.assign(t(), {special: [{name: "Familiar with Suffering"}], tuse: {"Never again": 3}}), "Never again").cost, 1);
+  eq("Trauma: what they can draw on, with the switch on and off", [R.detUsable(Object.assign(t(), {stress: 8}), true), R.detUsable(Object.assign(t(), {stress: 8}), false).length, R.traumaTag(b, "Never again", true), R.traumaTag(b, "Never again", false)], [["Duty first", "Trust the crew"], 3, "Trauma: 1 Stress", ""]);
+  eq("Trauma: a challenged one is crossed out", [R.isChallenged(Object.assign(t(), {tcross: ["Never again"]}), "Never again"), R.usableValues(Object.assign(t(), {tcross: ["Never again"]})).length], [true, 2]);
+  eq("Trauma: complying gives 2 Stress back, 1 more per potency added", [R.traumaComply(0), R.traumaComply(2)], [2, 4]);
+  eq("Trauma: challenging while Fatigued or Injured makes one", [R.traumaRisk(t()), R.traumaRisk(Object.assign(t(), {stress: 8})), R.traumaRisk(Object.assign(t(), {injuries: [{name: "Cut", sev: 2}]})), R.traumaRisk(Object.assign(t(), {kind: "support", stress: 8}))], [false, true, true, false]);
+  eq("Trauma: every value one, and the character retires", [R.traumaRetire(t()), R.traumaRetire(Object.assign(t(), {values: ["Never again"]}))], [false, true]);
+  eq("Trauma: a reworded value keeps its mark, by text or by place", [R.keepMarks(["a", "b"], ["b", "a"], ["a"]), R.keepMarks(["a", "b"], ["a", "c"], ["b"]), R.keepMarks(["a", "b"], ["c"], ["b"])], [["a"], ["c"], []]);
+  const sc = Object.assign(t(), {traits: ["Human", "Lost arm"], scars: [{name: "Lost arm", kind: "physical"}, {name: "Gone", kind: "emotional"}], scarSess: 2});
+  eq("Scars: only those still among the traits; Determination once a session", [R.scarsOf(sc).map(x => x.name), R.scarDetOk(sc, 2), R.scarDetOk(sc, 3), R.scarDetOk(t(), 3)], [["Lost arm"], false, true, false]);
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

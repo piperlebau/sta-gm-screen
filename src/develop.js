@@ -378,7 +378,12 @@ function talGained(c, n, stressBefore) {
   if (e && s) s.text = e.summary;
   if (c.kind !== "pc") return;
   const after = stressMaxOf(c, stressTexts(c));
-  if (c.stressMax === stressBefore && after !== stressBefore) c.stressMax = after;
+  // the base maximum is c.stressMax + c.tsm (what Trauma takes off; rules.js traumaSync)
+  if (c.stressMax + (c.tsm || 0) === stressBefore && after !== stressBefore) {
+    c.stressMax = after;
+    c.tsm = 0;
+    traumaSync(c, traumaOn());
+  }
 }
 function devChangeInput(ev) {
   const t = ev && ev.target;
@@ -588,7 +593,12 @@ function devSpend(c, what, costAttr) {
       text = "a new trait for " + ship.name + ": " + trait;
     } else if (stWhere === "off") {
       c.traits = list(c.traits).filter(t => t !== trait);
+      if (c.scars) c.scars = list(c.scars).filter(x => x.name !== trait); // Acclaim can remove a reputational scar (p. 20)
       text = "trait removed: " + trait;
+    } else if (!acc && traumaOn()) {
+      // with the optional scars rule, a status bought with Reprimands is a reputational scar (23rd Century Campaign Guide p. 20)
+      scarAdd(c, trait, "reputational");
+      text = "a reputational scar: " + trait;
     } else {
       c.traits = list(c.traits).concat(trait);
       text = "a new trait: " + trait;

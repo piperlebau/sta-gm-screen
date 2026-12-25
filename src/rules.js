@@ -1056,8 +1056,64 @@ function shrugStress(c, k, n) {
 const emotionPotency = (c, sp) => isFatigued(c) && shrugsOf(c, sp).includes("emotion") && !hasTalent(c, "Kolinahr");
 
 // ---- values: a challenged value is crossed out and can't be used until it is rewritten at the end of the mission (Core p. 263)
-const isChallenged = (c, v) => list(c && c.challenged).includes(v);
+// a Trauma that was challenged is crossed out too, until the mission ends (c.tcross; 23rd Century Campaign Guide p. 21)
+const isChallenged = (c, v) => list(c && c.challenged).includes(v) || list(c && c.tcross).includes(v);
 const usableValues = c => list(c && c.values).filter(v => !isChallenged(c, v));
+
+// ---- Trauma and scars (23rd Century Campaign Guide pp. 20 and 21): an optional rule, a campaign switch that is off by
+// default (state.campaign.trauma; ruling R125). A player character's Trauma is one of their values, marked (c.trauma).
+// c.tcross: Traumas challenged this mission (crossed out, back when it ends, not rewritten); c.tuse: {value: times used
+// for Determination this adventure}; c.tsm: the maximum Stress the Traumas have taken off c.stressMax (traumaSync);
+// c.tdue: values challenged while Fatigued or Injured, to rewrite as Trauma when the session ends; c.scars: [{name, kind}],
+// each also one of c.traits; c.scarSess: the session (state.sessionNo) a scar last gave Determination.
+const TRAUMA_STRESS = 2,
+  TRAUMA_COMPLY = 2,
+  SCAR_KINDS = ["physical", "emotional", "reputational"];
+const traumaOn = () => typeof state !== "undefined" && !!(state && state.campaign && state.campaign.trauma);
+const isTrauma = (c, v) => !!c && c.kind === "pc" && list(c.trauma).includes(v) && list(c.values).includes(v);
+const traumasOf = c => (c && c.kind === "pc" ? list(c.values).filter(v => list(c.trauma).includes(v)) : []);
+// each Trauma takes 2 off maximum Stress (p. 21), while the switch is on
+const traumaStress = (c, on) => (on ? TRAUMA_STRESS * traumasOf(c).length : 0);
+// keep c.stressMax and c.tsm in step with the Traumas: the base maximum is c.stressMax + c.tsm
+function traumaSync(c, on) {
+  if (!c || c.kind !== "pc") return;
+  const base = Math.max(0, (+c.stressMax || 0) + Math.max(0, +c.tsm || 0));
+  c.stressMax = Math.max(0, base - traumaStress(c, on));
+  c.tsm = base - c.stressMax;
+  c.stress = clamp(+c.stress || 0, 0, c.stressMax);
+}
+// Determination drawn from a Trauma: suffer 1 Stress, +1 for each earlier use of it this adventure. A Fatigued character
+// can't suffer Stress (Core p. 278), so can't do it; past the maximum the track fills and a complication follows (p. 277).
+// Familiar with Suffering cuts it to 1 once a scene, as for any Stress suffered (stressTaken).
+const traumaCost = (c, v) => 1 + Math.max(0, parseInt(((c && c.tuse) || {})[v], 10) || 0);
+function traumaSpend(c, v) {
+  const want = traumaCost(c, v),
+    now = (c && c.stress) || 0;
+  if (!isTrauma(c, v)) return {ok: true, trauma: false};
+  if (isChallenged(c, v)) return {ok: false, trauma: true, why: "It is crossed out until the mission ends."};
+  if (isFatigued(c)) return {ok: false, trauma: true, cost: want, why: "Fatigued: they can't suffer the Stress a Trauma costs (Core p. 278)."};
+  const st = stressTaken(c, want, {sceneId: c.sceneId});
+  return {ok: true, trauma: true, want, cost: st.n, fws: st.fws, stress: Math.min(c.stressMax || 0, now + st.n), comp: now + st.n > (c.stressMax || 0)};
+}
+// what they can draw on for Determination: their values not crossed out, less any Trauma they can't pay for now
+const detUsable = (c, on) => usableValues(c).filter(v => !on || !isTrauma(c, v) || traumaSpend(c, v).ok);
+// a short note for a value's tile or option: "Trauma: 2 Stress"
+const traumaTag = (c, v, on) => (on && isTrauma(c, v) ? "Trauma: " + traumaCost(c, v) + " Stress" : "");
+// comply with a Trauma: a complication, 2 Stress back and 1 more for each potency added to the complication's trait
+const traumaComply = extra => TRAUMA_COMPLY + clamp(parseInt(extra, 10) || 0, 0, 5);
+// challenging a value while Fatigued or Injured makes it a Trauma at the end of the session (p. 21)
+const traumaRisk = c => !!c && c.kind === "pc" && (isFatigued(c) || list(c.injuries).some(j => j && j.sev));
+// every value a Trauma: the character retires (p. 21)
+const traumaRetire = c => list(c && c.values).length > 0 && traumasOf(c).length === list(c.values).length;
+// a value list rewritten (the edit dialog, a phone): keep each mark on its value, by text, or by place when one changed
+function keepMarks(oldVals, newVals, marks) {
+  const o = list(oldVals),
+    n = list(newVals);
+  return [...new Set(list(marks).map(m => (n.includes(m) ? m : o.length === n.length && o.indexOf(m) >= 0 ? n[o.indexOf(m)] : "")).filter(Boolean))];
+}
+// a scar: the first time in a session one of them makes a task harder or impossible, 1 Determination (p. 20)
+const scarsOf = c => list(c && c.scars).filter(x => x && list(c.traits).includes(x.name));
+const scarDetOk = (c, sess) => scarsOf(c).length > 0 && (c.scarSess || 0) !== sess;
 
 // ---- maximum Stress (p. 277): Fitness, unless a species ability or talent says otherwise. Vulcans use Control (Mental
 // Discipline, p. 113); others add a number or a department. rule() reads what one ability's text does to it.
@@ -1410,6 +1466,9 @@ function npcRules(c) {
     // Xirel's Personal Force Field (A&A p. 79): an NPC rule, not the Core forcefield gear (c.ff): avoiding an Injury may burn
     // the field out instead of costing Threat
     pff: !!find(/^personal force ?field\b/i),
+    // Borg Adjunct Drone (A&A p. 43) and Nalok (A&A p. 63): rules.js npcSpend, nalokDue
+    interlink: list(c && c.special).some(x => x && !x.implant && /^interlink node\b/i.test(String(x.name || "").trim())),
+    nalok: !!find(/^never spend more\b/i),
     extra
   };
 }
@@ -1443,18 +1502,51 @@ function fastRecover(c, v) {
 // p. 346: an NPC pays from the pool, its Personal Threat, or both in any combination. Personal Threat first by default;
 // c.poolFirst (the card's "Pool first" switch) saves Personal Threat for later. Personal Threat only pays for that NPC's
 // own options and abilities, which is all this is used for.
+// Interlink Node (A&A p. 43; ruling R123): a Borg drone NPC's Threat comes from its own Personal Threat, then an Adjunct
+// Drone's (an NPC in the scene with that special rule), then the pool. The split then has link (that many from the Adjunct)
+// and linkId. With the card's "Pool first" switch: the pool, its own, then the Adjunct's (an ally still adds it all). Only
+// when state is there (the GM page). c.linkSpent: the Adjunct's Threat already set aside in the same roll (roller.js).
 function npcSpend(c, cost, poolThreat, ally) {
   const pt = Math.max(0, (c && c.pthreat) || 0),
-    pool = Math.max(0, poolThreat || 0);
+    pool = Math.max(0, poolThreat || 0),
+    adj = linkOf(c, typeof state !== "undefined" && state ? state.chars : []),
+    lk = adj ? Math.max(0, (adj.pthreat || 0) - ((c && c.linkSpent) || 0)) : 0,
+    withLink = (r, n) => (n > 0 ? Object.assign(r, {link: n, linkId: adj.id}) : r);
   if (c && c.poolFirst) {
     if (ally) return {ok: true, personal: 0, pool: 0, add: cost};
     const fromPool = Math.min(pool, cost),
-      personal = Math.min(pt, cost - fromPool);
-    return {ok: fromPool + personal >= cost, personal, pool: fromPool, add: 0};
+      personal = Math.min(pt, cost - fromPool),
+      link = Math.min(lk, cost - fromPool - personal);
+    return withLink({ok: fromPool + personal + link >= cost, personal, pool: fromPool, add: 0}, link);
   }
   const personal = Math.min(pt, cost),
-    rest = cost - personal;
-  return ally ? {ok: true, personal, pool: 0, add: rest} : {ok: personal + pool >= cost, personal, pool: rest, add: 0};
+    link = Math.min(lk, cost - personal),
+    rest = cost - personal - link;
+  return withLink(ally ? {ok: true, personal, pool: 0, add: rest} : {ok: personal + link + pool >= cost, personal, pool: rest, add: 0}, link);
+}
+// a Borg drone NPC (R123): a Borg trait, or Borg in its name or species. Never the crew (a Liberated Borg's implant of the
+// same name, Species p. 77, is a different thing)
+const isBorgDrone = c =>
+  !!c && !crewKind(c) && !isShip(c) && (list(c.traits).some(t => /^borg\b/i.test(String(t).trim())) || /\bborg\b/i.test(String(c.name || "")) || /\bborg\b/i.test(String(c.species || "")));
+// the Adjunct Drone whose Personal Threat a drone may spend: another NPC in the same scene on the same side, standing, with
+// the Interlink Node special rule and some Personal Threat left; the one with the most
+function linkOf(c, chars) {
+  if (!isBorgDrone(c)) return null;
+  return (
+    list(chars)
+      .filter(a => a && a !== c && a.id !== c.id && !crewKind(a) && !isShip(a) && a.sceneId === c.sceneId && !a.defeated && !!a.ally === !!c.ally && npcRules(a).interlink && (a.pthreat || 0) > 0)
+      .sort((x, y) => (y.pthreat || 0) - (x.pthreat || 0))[0] || null
+  );
+}
+// the Threat a split spends (Personal, the Adjunct's and the pool's; what an ally adds isn't spent)
+const paySpent = p => (p ? (p.personal || 0) + (p.link || 0) + (p.pool || 0) : 0);
+// Nalok's "Never Spend More for an Acquisition Than You Have To" (A&A p. 63; ruling R124): a spend of 3 or more at once rolls
+// a d20; at or under Control, 1 Threat comes back: to Personal Threat if any of the spend came from it, else to the pool
+const NALOK_MIN = 3;
+const nalokDue = (c, n) => !!c && !crewKind(c) && !isShip(c) && npcRules(c).nalok && n >= NALOK_MIN;
+function nalokRoll(c, v, personal) {
+  const ctl = ((c && c.attributes) || {}).control || 0;
+  return {v, control: ctl, ok: v >= 1 && v <= ctl, to: personal > 0 ? "personal" : "pool"};
 }
 // The Threat side of a cost for character c (p. 347): an adversary spends it from the pool, an ally or a player character
 // adds it to the pool. An NPC holding Personal Threat (pt) pays from that as npcSpend does (p. 346: "whenever that NPC

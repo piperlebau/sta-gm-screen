@@ -75,8 +75,10 @@ function applyAction(a) {
     if (a.po && c && c.det > 0) {
       c.det -= 1;
       // spent on a task roll: the phone sends its Difficulty (Cold-Blooded Supremacy); what follows (play.js detChanged)
-      const r = detChanged(c, -1, a.diff != null ? {task: {diff: clamp(+a.diff || 0, 0, 9)}} : {});
-      addLog(c.name + " spent 1 Determination" + (a.poValue ? " on \u201c" + String(a.poValue).slice(0, 160) + "\u201d" : "") + ": one die is set to 1 (Perfect opportunity)." + r.text, c.sceneId);
+      const pv = String(a.poValue || "").slice(0, 160),
+        tp = traumaPaid(c, pv), // a Trauma's Stress (play.js; the phone offers only one they can pay for)
+        r = detChanged(c, -1, a.diff != null ? {task: {diff: clamp(+a.diff || 0, 0, 9)}} : {});
+      addLog(c.name + " spent 1 Determination" + (pv ? " on \u201c" + pv + "\u201d" : "") + ": one die is set to 1 (Perfect opportunity)." + tp + r.text, c.sceneId);
       renderIncoming();
     }
     // a weapon obtained, its Escalation paid with this roll (Core p. 239): not again for this kind

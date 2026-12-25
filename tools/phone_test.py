@@ -1014,11 +1014,44 @@ async def frame1211(b):
         check("the hit arrives as an incoming hail: Evade or Take the hit", "incoming hail" in txt and "evade: take" in txt and "take the hit" in txt, txt[:160])
         check("no page errors (phone frame1211)", not errs, errs[:2])
 
+async def trauma1225(b):
+    """2026-12-25, ruling R125: Trauma on the phone (23rd Century Campaign Guide p. 21), with the switch on: a Trauma shows
+    its Stress cost; complying gives 2 Stress back and 1 Determination, and its complication's potency gives more; a
+    Fatigued player can't draw on it; Undo puts a challenge back."""
+    with Server(8873 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, ph, errs = await gm_and_player(b, srv)
+        await gm.evaluate("""() => { state.campaign = Object.assign(campDefault(), {trauma: true}); const c = charById('pc1');
+          c.values = ['Never again', 'Logic first']; c.trauma = ['Never again']; c.stress = 3; c.det = 1; c.traits = ['Human', 'Lost hand']; c.scars = [{name: 'Lost hand', kind: 'physical'}];
+          traumaSync(c, true); save(); renderRoster(); }""")
+        await settle(900)
+        me = await ph.inner_text("#me")
+        check("phone: the Trauma shows its cost, the scar is marked", "Trauma: 1 Stress" in me and "Lost hand (scar)" in me, me[:400])
+        await ph.click('[data-useval="Never again"]'); await ph.wait_for_timeout(150)
+        t = await ph.inner_text("#dlgBody")
+        check("phone: the Trauma's sheet says what spending costs and what comply does", "costs you 1 Stress" in t and "recover 2 Stress" in t, t[:300])
+        await ph.click('[data-vu="comply"]'); await settle(900)
+        c = await gm.evaluate("[charById('pc1').stress, charById('pc1').det, state.inbox.some(x => x.trauma)]")
+        check("comply from the phone: 2 Stress back, 1 Determination, the complication waits", c == [1, 2, True], c)
+        await gm.evaluate("compTraitDlg(state.inbox.find(x => x.trauma))"); await gm.wait_for_timeout(100)
+        await gm.fill("#ctName", "Shaking hands"); await gm.fill("#ctPot", "1"); await gm.click('[data-ct="add"]'); await gm.wait_for_timeout(100)
+        check("its trait with 1 potency added: 1 more Stress back", await gm.evaluate("[charById('pc1').stress, cur().traits.find(t => t.name === 'Shaking hands').potency]") == [0, 2])
+        await gm.evaluate("charById('pc1').stress = charById('pc1').stressMax; save(); renderRoster()"); await settle(900)
+        await ph.click('[data-useval="Never again"]'); await ph.wait_for_timeout(150)
+        check("phone: Fatigued, the Trauma can't pay for Determination", "can't suffer the Stress" in await ph.inner_text("#dlgBody") and await ph.locator('[data-vu="po"]').count() == 0)
+        await ph.click('[data-vu="challenge"]'); await settle(900)
+        c = await gm.evaluate("[isChallenged(charById('pc1'), 'Never again'), charById('pc1').det, state.detOffers.some(x => x.k === 'tchal')]")
+        check("challenge from the phone: crossed out, no Determination, Incoming waits", c == [True, 2, True], c)
+        if await gm.locator('#inList [data-inopen="__justin"]').count(): await gm.click('#inList [data-inopen="__justin"]')  # the Just in group folds behind the To handle card
+        await tap_in(gm, '[data-spu="undo"]'); await settle(600)
+        c = await gm.evaluate("[isChallenged(charById('pc1'), 'Never again'), state.detOffers.some(x => x.k === 'tchal')]")
+        check("Undo puts the challenge back", c == [False, False], c)
+        check("no page errors (phone trauma1225)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217), ("cloak1217", cloak1217), ("gesture1217", gesture1217), ("social1217", social1217), ("gear1218", gear1218)]:
+        for name, fn in [("table", table), ("roll", roll), ("incoming", incoming), ("phone", phone), ("engine", engine), ("playtest", playtest), ("practice", practice), ("talents", talents), ("fight", fight), ("players5", players5), ("gear6", gear6), ("opposed", opposed), ("roll1210", roll1210), ("frame1211", frame1211), ("strip1215", strip1215), ("turns1216", turns1216), ("defence1216", defence1216), ("gmlog1216", gmlog1216), ("calltraits1216", calltraits1216), ("hidetal1217", hidetal1217), ("cloak1217", cloak1217), ("gesture1217", gesture1217), ("social1217", social1217), ("gear1218", gear1218), ("trauma1225", trauma1225)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

@@ -406,10 +406,12 @@ function valuesHtml(c) {
     dr = (pub.directives || []).map(d => "Directive: " + d),
     ov = (c.open && c.open.values) || 0;
   if (!vs.length && !dr.length && !ov) return "";
+  // Trauma, when the GM uses that optional rule (23rd Century Campaign Guide p. 21): marked, with what drawing on it costs
+  const tOn = !!pub.trauma;
   return html`<div class="pHd lil"><h2>Values and Directives</h2></div>${vs.map(v =>
     isChallenged(c, v)
-      ? html`<div class="pRow"><span class="dim"><s>${v}</s>, challenged: rewrite it when the mission ends</span></div>`
-      : html`<div class="pRow"><i>${v}</i><button type="button" class="btn use" data-useval="${v}">Use</button></div>`
+      ? html`<div class="pRow"><span class="dim"><s>${v}</s>, ${tOn && isTrauma(c, v) ? "a Trauma, challenged: it comes back when the mission ends" : "challenged: rewrite it when the mission ends"}</span></div>`
+      : html`<div class="pRow"><span><i>${v}</i>${tOn && isTrauma(c, v) ? html` <span class="dim">${traumaTag(c, v, true)}</span>` : ""}</span><button type="button" class="btn use" data-useval="${v}">Use</button></div>`
   )}${openRow(ov, "A value you haven't named yet", " values you haven't named yet", "value", "Name it", "Name one")}${dr.map(
     v => html`<div class="pRow"><span>${v}</span><button type="button" class="btn use" data-useval="${v}">Use</button></div>`
   )}`;
@@ -448,7 +450,7 @@ function moreHtml(c) {
     tr = list(c.traits).filter(t => t.toLowerCase() !== sp),
     atk = list(c.attacks);
   if (!tr.length && !atk.length && !c.notes) return "";
-  return html`<div class="pHd"><h2>Traits and weapons</h2></div>${tr.length ? html`<p>Traits: ${tr.join(", ")}.</p>` : ""}${atk.map(
+  return html`<div class="pHd"><h2>Traits and weapons</h2></div>${tr.length ? html`<p>Traits: ${tr.map(t => (scarsOf(c).some(x => x.name === t) ? t + " (scar)" : t)).join(", ")}.</p>` : ""}${atk.map(
     a => html`<p><b>${a.name}</b>: ${[a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities].filter(x => x && String(x).trim()).join(", ")}.</p>`
   )}${c.notes ? html`<p class="svNotes">${c.notes}</p>` : ""}`;
 }
@@ -468,18 +470,28 @@ function poApply() {
 function valueSheet(v) {
   const c = pub.me,
     tal = DATA.filter(e => e.section === "talents").map(e => e.title).sort(),
-    can = c.det > 0,
+    tr = !!pub.trauma && isTrauma(c, v), // a Trauma (23rd Century Campaign Guide p. 21)
+    ts = tr ? traumaSpend(c, v) : {ok: true},
+    can = c.det > 0 && ts.ok,
     // the call back (Core p. 167): once an adventure, to an earlier log entry with this value; the player's to make
     cbs = !v.startsWith("Directive: ") && !c.cb ? callBackable(c, v) : [];
   openDlg(
-    v.startsWith("Directive: ") ? "Your Directive" : "Your value",
+    v.startsWith("Directive: ") ? "Your Directive" : tr ? "Your Trauma" : "Your value",
     html`<p class="valName">${v}</p><div class="valPick">
-      <div class="valOpt spend"><b>Spend 1 Determination</b><p class="sub">${can ? html`It helps right now. You have ${raw(c.det)}.` : "You have no Determination to spend."}</p>
+      <div class="valOpt spend"><b>Spend 1 Determination</b><p class="sub">${
+        !ts.ok ? ts.why : can ? html`It helps right now. You have ${raw(c.det)}.${tr ? html` It costs you ${raw(ts.cost)} Stress, and 1 more each time this adventure. If one of your ordinary values fits too, you must use this Trauma.` : ""}` : "You have no Determination to spend."
+      }</p>
         ${can ? html`<div class="cardBtns"><button type="button" class="btn" data-vu="po">Set a die to 1 on my next roll</button><button type="button" class="btn" data-vu="mi">Re-roll after I roll</button><button type="button" class="btn" data-vu="st">Borrow a talent for this scene</button></div>
         <div id="vuTal" hidden><label for="vuTalIn">The talent (you must meet its requirements)</label><input id="vuTalIn" list="vuTalL" maxlength="60"><datalist id="vuTalL">${tal.map(t => html`<option value="${t}">`)}</datalist>
         <div class="trkBtns"><button type="button" class="btn pri" data-vu="stgo">Spend it</button></div></div>` : ""}</div>
-      <button type="button" class="valOpt challenge" data-vu="challenge"><b>Challenge it</b><span class="sub">${v.startsWith("Directive: ") ? "Knowingly go against it and accept what follows." : "Act against it. It's crossed out now, and you rewrite it at the end of the mission."} You gain 1 Determination once this is done.</span></button>
-      <button type="button" class="valOpt comply" data-vu="comply"><b>Comply with it</b><span class="sub">Let it hold you back: the GM gives you a complication, and you gain 1 Determination.</span></button>${
+      <button type="button" class="valOpt challenge" data-vu="challenge"><b>Challenge it</b><span class="sub">${
+        tr
+          ? "Push past it. It's crossed out until the mission ends. Once this is resolved, your Stress fills up and you're Fatigued. No Determination for it."
+          : html`${v.startsWith("Directive: ") ? "Knowingly go against it and accept what follows." : "Act against it. It's crossed out now, and you rewrite it at the end of the mission."} You gain 1 Determination once this is done.`
+      }</span></button>
+      <button type="button" class="valOpt comply" data-vu="comply"><b>Comply with it</b><span class="sub">${
+        tr ? "Give in to it: the GM gives you a complication. You recover 2 Stress, and gain 1 Determination." : "Let it hold you back: the GM gives you a complication, and you gain 1 Determination."
+      }</span></button>${
         cbs.length
           ? html`<div class="valOpt"><b>Call back</b><p class="sub">Once an adventure, as you use this value: say how an earlier adventure with it shapes what's happening now. You gain 1 Determination, and a milestone when this adventure ends.</p>
             <label for="vuCb">The earlier adventure</label><select id="vuCb">${cbs.map(e => html`<option value="${e.id}">${e.title}</option>`)}</select>
@@ -488,7 +500,7 @@ function valueSheet(v) {
             ? html`<p class="sub">You've called back this adventure already (${c.cb.title}).</p>`
             : ""
       }</div>
-      <p class="sub">The GM sees your choice and can undo it.</p><p id="vuMsg" class="alert" hidden></p><p class="pCite">Rules: Core pp. 167 and 262 to 263.</p>`
+      <p class="sub">The GM sees your choice and can undo it.</p><p id="vuMsg" class="alert" hidden></p><p class="pCite">Rules: ${tr ? "23rd Century Campaign Guide p. 21" : "Core pp. 167 and 262 to 263"}.</p>`
   );
   valueSheet.v = v;
 }
@@ -1113,9 +1125,9 @@ function showResult() {
     h += html`<div class="atkBox"><p><b>Moment of inspiration.</b> Tap the dice you want to re-roll.</p>${
       roll.detPaid
         ? ""
-        : html`<label for="rVal">Value or Directive you are drawing on</label><select id="rVal">${usableValues(c)
+        : html`<label for="rVal">Value or Directive you are drawing on</label><select id="rVal">${detUsable(c, !!pub.trauma)
             .concat((pub.directives || []).map(d => "Directive: " + d))
-            .map(v => html`<option${v === roll.rerollVal ? " selected" : ""}>${v}</option>`)}</select>`
+            .map(v => html`<option value="${v}"${v === roll.rerollVal ? " selected" : ""}>${v}${traumaTag(c, v, !!pub.trauma) ? " (" + traumaTag(c, v, true) + ")" : ""}</option>`)}</select>`
     }${s.manual ? html`<label for="rReDice">New numbers for those dice</label><input id="rReDice" type="text" inputmode="numeric" placeholder="7 12">` : ""}
       <div class="trkBtns">${pRedoBtn()}</div></div>`;
   else if (
@@ -1124,7 +1136,7 @@ function showResult() {
     !roll.hitSent &&
     c.kind === "pc" &&
     (c.det > 0 || detCredit) &&
-    (usableValues(c).length || (pub.directives || []).length || detCredit)
+    (detUsable(c, !!pub.trauma).length || (pub.directives || []).length || detCredit)
   )
     h += html`<p><button type="button" class="lnk" data-r="det">Spend Determination to re-roll some dice${detCredit ? " (already paid)" : ""}
       </button></p>`;
@@ -1149,7 +1161,7 @@ const pDeptKey = () => ($("#rDept") && !pRepOn() ? $("#rDept").value : "");
 // after the roll (rules.js detRoll): Wrote the Book's doubled Momentum, Unyielding Resolve, Deep Determination
 function pDetHtml(t) {
   const c = pub.me,
-    dr = detRoll(c, {spent: !!roll.detSpent, ok: t.ok, canSpend: c.det > 0 && (usableValues(c).length || (pub.directives || []).length) > 0, dept: pDeptKey()});
+    dr = detRoll(c, {spent: !!roll.detSpent, ok: t.ok, canSpend: c.det > 0 && (detUsable(c, !!pub.trauma).length || (pub.directives || []).length) > 0, dept: pDeptKey()});
   return html`${dr.double ? html`<p class="sub">Wrote the Book: you spent Determination on this Engineering task and it succeeded, so its Momentum is doubled (Technical Manual p. 11).</p>` : ""}${
     dr.unyielding && !roll.uyDone && !roll.rerolling
       ? html`<p class="sub">Unyielding Resolve: you spent Determination and the task still failed. Once you won't re-roll, you regain the point (Species p. 14).</p><div class="cardBtns"><button type="button" class="btn" data-r="uy">Regain the point</button></div>`
@@ -1865,7 +1877,7 @@ function sheetForm(c) {
     html`<div class="eRows">${eText("sName", "Name", v.name || "", "", ' maxlength="60"')}${eText("sSpecies", "Species", v.species || "", "", ' list="sSpList" maxlength="60"')}<datalist id="sSpList">
       ${sp.map(x => html`<option value="${x}">`)}</datalist>${eRow("Attributes", nums(ATTR, at, "sa-", 8, 6, 13))}<p class="eWhy">Attributes go from 7 to 12.</p>
       ${eRow("Departments", nums(DEPT, dp, "sd-", 1, 0, 5))}<p class="eWhy">Departments go from 0 to 5.</p>
-      ${eRow("Stress", eNum("sStress", "Maximum", v.stressMax ?? null, 0, 20, true, "Auto"))}<p class="eWhy">Leave it empty: Fitness, or Control for a Vulcan.</p>
+      ${eRow("Stress", eNum("sStress", "Maximum", v.stressMax != null ? v.stressMax + (v.tsm || 0) : null, 0, 20, true, "Auto"))}<p class="eWhy">Leave it empty: Fitness, or Control for a Vulcan.${v.tsm ? html` Your Traumas take ${raw(v.tsm)} off it in play.` : ""}</p>
       ${eText("sFoc", "Focuses", raw(joinL(v.focuses, ", ")), "Separated by commas")}${eArea("sVal", "Values", raw(joinL(v.values, "\n")), "One per line")}
       ${eText("sTr", "Traits", raw(joinL(v.traits, ", ")), "Separated by commas")}</div><details id="sWeap">
       <summary>Weapons (${list(v.attacks).length} chosen)</summary>
