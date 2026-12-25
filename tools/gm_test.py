@@ -3388,6 +3388,26 @@ def parts():
     src = open(__file__).read()
     return [(n, globals()[n]) for n in re.findall(r"^async def ([A-Za-z0-9_]+)\(b\):", src, re.M)]
 
+async def guidehit1225(b):
+    """2026-12-25, the hit Guide (Help on) says what the hit dialog does: the Pool first order, an ally adding Threat,
+    Massive's three Injuries and cover Protection."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate("""() => { gmHelp = true; const k = fromNpc(byId['npc-klingon-warrior'].npc, 'Guide Klingon'); k.id = 'gk'; k.kind = 'major'; k.pthreat = 2; state.chars.push(k); save(); renderRoster(); }""")
+    await pg.evaluate("hitDlg(charById('gk'))"); await pg.wait_for_timeout(150)
+    t = await pg.inner_text("#hOut")
+    check("hit Guide: Personal Threat first by default, with the pages", "from Personal Threat (2) first, then the pool" in t, t)
+    await pg.evaluate("closeDlg && closeDlg(); charById('gk').poolFirst = true; hitDlg(charById('gk'))"); await pg.wait_for_timeout(150)
+    t = await pg.inner_text("#hOut")
+    check("hit Guide: Pool first switch changes the order it states", "from the pool first, then Personal Threat (2)" in t, t)
+    await pg.evaluate("closeDlg && closeDlg(); Object.assign(charById('gk'), {poolFirst: false, ally: true}); hitDlg(charById('gk'))"); await pg.wait_for_timeout(150)
+    t = await pg.inner_text("#hOut")
+    check("hit Guide: an ally adds Threat instead (p. 347)", "adding Threat equal to the severity, as an ally" in t, t)
+    await pg.evaluate("closeDlg && closeDlg(); Object.assign(charById('gk'), {ally: false, special: list(charById('gk').special).concat([{name: 'Massive', text: 'x'}])}); hitDlg(charById('gk'))"); await pg.wait_for_timeout(150)
+    t = await pg.inner_text("#hOut")
+    check("hit Guide: a Massive NPC is Defeated only by the third Injury", "Massive: Defeated only by the third Injury" in t and "Injury 1" in t, t)
+    check("no page errors (guidehit1225)", not errs, errs[:2])
+
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:

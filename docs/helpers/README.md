@@ -9,6 +9,10 @@ paths, and give each helper its own list file and output file.
 - `triage-brief.md`: read-only recheck of docs/rules/modifiers.json against the code (status, how often it comes up,
   effort, where to build it).
 - `species-research-brief.md`: research from Memory Alpha (and Memory Beta, labelled licensed) in own words.
+  Link to pictures; never copy them.
+- Accuracy checks against the books: `tools/recheck/full_brief.md` (method and output), `full_verify.py` (checks
+  every quote is on its page and every page is accounted for), `stamps.py` (what changed since the last check). The
+  12-25 run added a short addendum per run (rulings first, the literal text, quotes only in /tmp).
 
 Lessons from those runs:
 - Helpers must read the book page first and skip anything unclear as a question for the owner, never decide it.
@@ -16,3 +20,6 @@ Lessons from those runs:
 - Check their claims: one helper's book name ("Continuing Mission 2024") was wrong and was copied into the code.
 - Merge conflicts came from shared lists; those lists are now automatic (tests find their parts, rules_test exposes
   every top-level name, change notes go in changes/), so parallel branches should conflict far less.
+- Never pass on a helper's claim about a rule without its quote and page. Run the verifier, then read the page
+  yourself for every finding and every failed quote.
+- When reporting to the owner: the quote (short, exact, with page), then the reading, labelled. No generic "you".

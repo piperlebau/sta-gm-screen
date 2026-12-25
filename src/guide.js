@@ -3,39 +3,40 @@
 const guideOn = () => gmHelp;
 function guideHit(c) {
   const sevIn = num("hSev", 3),
-    p = pierced() ? 0 : protOf(c, hitStun());
+    p = pierced() ? 0 : protOf(c, hitStun()) + coverProt(),
+    from = c.poolFirst ? "from the pool first, then Personal Threat (" + (c.pthreat || 0) + ")" : "from Personal Threat (" + (c.pthreat || 0) + ") first, then the pool",
+    // p. 346: the pool, Personal Threat or both in any mix; the card's Pool first switch sets the order. An ally adds it (p. 347)
+    pay = c.ally ? "adding Threat equal to the severity, as an ally" : "spending Threat equal to the severity, " + from;
   const who =
     c.kind === "minor" || (c.kind === "support" && !c.stressMax)
-      ? c.name + " cannot avoid Injuries: any hit that lands Defeats them."
-      : isCrew(c)
-        ? c.name +
-          " can avoid it by marking Stress equal to the severity (Stress now " +
-          c.stress +
-          " of " +
-          c.stressMax +
-          "). If that would go past " +
-          c.stressMax +
-          ", fill the track and take a complication instead. With the track already full, they cannot avoid it."
-        : c.kind === "notable"
+      ? c.name + " cannot avoid Injuries."
+      : uncontrolled(c)
+        ? c.name + " is uncontrolled (no player is playing them this scene), so they cannot avoid Injuries."
+        : isCrew(c)
           ? c.name +
-            " can avoid it once per scene by spending Threat equal to the severity, from Personal Threat (" +
-            (c.pthreat || 0) +
-            ") first, then the pool." +
-            (c.avoided ? " They have already avoided one this scene." : "")
-          : usesThreat(c)
-            ? c.name +
-              " can avoid it by spending Threat equal to the severity, from Personal Threat (" +
-              (c.pthreat || 0) +
-              ") first, then the pool."
-            : c.name + " takes the Injury.";
+            " can avoid it by marking Stress equal to the severity (Stress now " +
+            c.stress +
+            " of " +
+            c.stressMax +
+            "). If that would go past " +
+            c.stressMax +
+            ", fill the track and take a complication instead. With the track already full, they cannot avoid it."
+          : c.kind === "notable"
+            ? c.name + " can avoid it once per scene by " + pay + "." + (c.avoided ? " They have already avoided one this scene." : "")
+            : usesThreat(c)
+              ? c.name + " can avoid it by " + pay + "."
+              : c.name + " takes the Injury.";
+  const n = list(c.injuries).filter(j => j.sev).length + 1;
   return guideList(
     [
-      "Severity: " + sevIn + (p ? ", less Protection " + p + " (never below 1)." : "."),
+      "Severity: " + sevIn + (p ? ", less Protection " + p + " (never below 1)." : pierced() ? " (Piercing: Protection does not count)." : "."),
       who,
-      "If it is not avoided, the " + $("#hType").value + " Injury lands and " + c.name + " is Defeated.",
+      injuryDefeats(c, n)
+        ? "If it is not avoided, the " + $("#hType").value + " Injury lands and " + c.name + " is Defeated."
+        : "If it is not avoided, the Injury lands. " + c.name + " is Massive: Defeated only by the third Injury. This would be Injury " + n + ".",
       "Then choose below how it is taken; the card updates itself."
     ],
-    ""
+    "" // the dialog has its own page reference (DESIGN.md rule 4): Core pp. 277, 292, 346, 347, 145 and 368
   );
 }
 function guideShip(c) {

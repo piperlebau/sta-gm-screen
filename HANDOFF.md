@@ -9,23 +9,35 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
 - Say what you checked and what you guessed. Say what is not tested.
 - If context is missing, ask her. Do not guess.
 - Push back when you think she is wrong.
+- Don't state a fact about the app or the books from memory. Check the code or the page first. (12-25: a reply said
+  Gorn, Tholian and Borg had homemade bonuses; Allies and Adversaries prints them.)
+- Rules evidence in a reply or question: quote the key words exactly (short, in quotation marks, with book and page).
+  Then give your reading, labelled as yours. Always give the page: her page button opens her own PDF.
+- In questions, name the person or thing. Do not use a generic "you" (she read "what species did you invent?" as about
+  her).
+- When she says "I don't understand" or "elaborate", explain the term plainly, with an example.
+- When she answers "double check" or "what does the internet say?", do exactly that before you ask again.
 - When she asks "are you sure?" or "what's wrong with it?", check before you answer. On 12-17 those questions found
   real errors four times (the cloak ruling, Threat Gesture, the phone Momentum bug, gaps in this file).
-- No time estimates, unless she asks for an ETA.
-- Don't pause between tasks unless you need her input. Keep her updated as work lands.
+- No time estimates, unless she asks for an ETA. If you give one, count the work first (12-25: an estimate of 1 to 2
+  hours was for about 600 items).
+- Work mode (12-25): finish the work in progress, report briefly, then wait. Ask before anything big.
 - She likes a mockup before a build. "The council" means the three fresh-agent seats (designer, GM, player).
 - Say "updated" about an artifact, not "published": she reads "published" as shared.
 - If she is short with you, keep working normally. Do not apologise too much.
 - Do not repeat her email addresses. Do not help share the Claude account login.
 - Memory Alpha: she gives permission to read any page that is not an ad.
 - The official character sheet artwork comes only from the player's own PDF.
-- Do not remind her that the GM page is public.
+- Do not remind her that the GM page is public, except when it bears on a decision (12-25: putting book text in it).
+- No invented content in the app (12-24 and 12-25: homemade NPCs, 28 invented species, the NPC maker's invented rules
+  and values were removed). Book content, her own content, or nothing. Ask her if something has no source.
+- Memory Alpha pictures: link to the page only. Do not copy pictures.
 - Her table: the Enterprise-D (Galaxy class) in 2364. Players: a Saurian, a Klingon, a Vulcan and an android.
 - Her game runs on Sunday evenings. Her weekly usage limit resets on Tuesday at 6 pm.
 
 ## 2. Start a new chat
 1. Attach the two private repos with add_repo (access "push"). Clone them one at a time:
-   - `piperlebau/sta-gm-screen` to `/home/claude/gm-screen` (this repo).
+   - `piperlebau/sta-gm-screen` to `/home/claude/sta-gm-screen` (this repo; `/home/claude/gm-screen` is a link to it).
    - `piperlebau/sta-books` to `/home/claude/sta-books` (her book PDFs).
 2. Do `git log --oneline | head` to see the latest commit.
 3. Install Playwright for Python (Chromium) and Node if they are missing.
@@ -43,9 +55,10 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
   needs.
 - Put a new book in sta-books: one book for each commit and push.
 - Core and Species Sourcebook: PDF page = printed page + 4. Quickstart: PDF page = printed page.
-- To get the text: `sh tools/prepare_books.sh`. It writes `/tmp/sta/core.txt` and `/tmp/sta/sp.txt`.
-  Printed page N is item N + 3 of the text split on form feeds.
-- To read in reading order: `pdftotext -raw -f N -l N book.pdf -`. The `-layout` text mixes the two columns.
+- Book text: `sh tools/setup.sh` writes printed page N of each book to `/tmp/chk/<book>/bN.txt`, in reading order.
+  Books: core, species, qs, c23, c24, aa, toolkit, tm, screen, sheets. The `-layout` text mixes the two columns.
+- `python3 -I tools/evidence.py "<rule>"`: every mention of a rule in every book, with the lines around it, plus the
+  rulings, registers and code. `python3 -I tools/lookup/lookup.py <term> --heads`: every page a term is on.
 - Never pass on a checker's claim about a rule without reading the page yourself. For an accuracy check, require exact
   book words per statement and run tools/recheck/quote_check.py (12-23).
 - To find copied text, use `tools/copy_scan.py 24 <file>` (reading-order text; 24 words is her bar). The `-layout`
@@ -53,7 +66,7 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
 
 ## 4. Build, test, publish
 ```
-cd /home/claude/gm-screen
+cd /home/claude/sta-gm-screen
 python3 build.py data             # dist/index.html, dist/builder.html, dist/reference.html, local/public/*.html
 node tools/rules_test.js          # rules maths, no browser; must print RULES OK
 python3 tools/run.py quick --build   # after every change: rules, join address, smoke, privacy, design
@@ -79,13 +92,20 @@ page changed. To check the live page, rebuild a commit and compare its sha256 wi
 
 Publish and deliver after each batch:
 1. GM page: artifact slug `43a6f3c8-fc86-40cb-a516-119bc50cb1e6`. Do get_artifact for the live version. Then do
-   publish_files with `[{as: "index.html", path: "/home/claude/gm-screen/dist/index.html"}]`, shared_live "public"
+   publish_files with `[{as: "index.html", path: "/home/claude/sta-gm-screen/dist/index.html"}]`, shared_live "public"
    and artifact_title "STA 2e GM Screen".
-2. Local server zip `sta-gm-screen-local.zip`: copy local/server.js, start.bat, README.txt, config.json, OFL-*.txt and
-   public/ into a folder `sta-gm-screen`. Remove every campaign.json. Zip the folder. Send it.
+2. Local server zip `sta-gm-screen-local.zip`: `cd local && zip -qr /home/claude/out/sta-gm-screen-local.zip server.js
+   start.bat README.txt config.json OFL-*.txt public -x "public/campaign.json"`. Send it.
 3. Character builder: `dist/builder.html`, delivered as `sta-character-builder.html`.
 4. Player reference: artifact slug `8a2cac54-6af2-4d68-aa89-7abd1652acc2`. She shares it herself.
    It must hold no GM data (smoke.py checks).
+
+Other artifacts:
+- Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to R). Its pages and generators are in
+  design/canvas-a/ (README there). Publish changed pages with mode "patch".
+- Parts kit: slug 6d86f9e8-7e12-43bb-bf5e-a3979d0ddb78 (its project/ is design/kit/). Send changed files, then
+  design-system.json last, with lastChange updated.
+- Species research Sheet (approved 12-25, built as data/species_lore.json): slug 5581e546-c39b-48a0-8fc6-47c1a5706814.
 
 ## 5. Rules you must not break
 1. **No book text in shipped files.** Write data in your own words, with page numbers. The user loads her PDFs in her
@@ -192,65 +212,31 @@ Subagents (your judgment):
   hosted page.
 
 ## 9. Open work
-1. **Her first session is not played yet** (2026-12-13 was skipped). After it, ask her what it turned up. Fix that first.
-2. **The redesign** (CHANGELOG "Redesign", docs/design-critique.md, docs/gm-actions-ranked.md). New features wait
-   until step 4 is done.
-   - Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to R). Its pages and generators are in
-     design/canvas-a/ (README there). Publish changed pages with mode "patch".
-   - Parts kit artifact: slug 6d86f9e8-7e12-43bb-bf5e-a3979d0ddb78 (its project/ is design/kit/). Send changed files,
-     then design-system.json last, with lastChange updated.
-   - Step 4 done: docked panel, tiles, the roll (GM and phone), the LCARS look, attack and hit, the frame extras,
-     the Rules view's column strip (K1 to K4).
-   - Step 4 is DONE (12-15): the colours in the kit, the board (focus, pop-out card, Sheet, Scene menu).
-   - Fresh review of steps 1 to 4: docs/review/step4-fresh-review.md (12-16). Fix order agreed with her: 1 turn
-     order (DONE 12-16), 2 the pop-out card's buttons (DONE 12-16), 3 the opposed melee defence (and to the phone) (DONE 12-16), 4 the
-     design-rule breaks (list stripe, dropdowns, keyboard focus) (DONE 12-16), 5 the phone steppers (DONE 12-16). Then the smaller findings (DONE 12-16, see the review's Status).
-     The kit's missing step-4 parts go with step 5.
-   - Step 5 (started 12-16), in this order: B phone attack (DONE), A phone panel frame (DONE), C phone edit fields
-     (DONE), E GM End scene and Add to roster tiles (DONE), D GM rule search, NPC list and Start here to frame bars
-     (DONE), F the kit's board parts (DONE), G the On phone mark and the rule drawer beside In this scene (DONE).
-     Step 5 is done 12-16; features can resume (the list below).
-2b. **Social request mode is DONE (12-18)**, mockup row Q, src/social.js (CHANGELOG). Later, not built: a group
-   answering with one leader roll plus assists (p. 255); NPC asking NPC; whether supporting characters refuse with
-   Stress like player characters (check the book first). No "social scene" setting (her answer, section 10).
-3. **After the redesign:** the book read's content, the sheet's F and G decisions, the cloak feature, bridge stations,
-   optional rules as switches, the gear list. Also: "next NPC attacks", a mission report, ship status bars, re-rolling
-   typed real dice on the GM screen.
-4. **The 194 "text by decision" rows** (CHANGELOG 2026-12-09): decided with her. Checked twice: the 12-10 fresh checks
-   (docs/archive/check/fresh-check-1 to -3.md, results in the Sheet's column G) and the 12-16 council
-   (docs/review/decisions-council-review.md; M1 to M11 done, M12 and M13 open). Next: list the build rows not yet
-   built, grouped into features, and let her pick: docs/check/build-list-1218.md (12-18). Item 1 (gear) is DONE (12-18, both
-   parts, CHANGELOG). Item 13's Stress to the group is DONE. Small items left: 9, 11, 13 (the starship
-   reinforcement button), 14, 15. Her six calls are DONE (12-23, docs/check/recheck-1223.md, which also has the proof recheck). Open: the coverage shortlist
-   docs/coverage/missing-shortlist-1218.md. Gear inventories: BUILD
-   (her answer 1, 12-10). The rows are in docs/check/decision-rows.json.
-5. **Rule 1 clean-up is DONE (12-18, 43 texts, CHANGELOG).** Her standard (12-18): the copy check fails at 24
-   shared words (`python3 tools/copy_scan.py 24 <file>`). Rule 1 is unchanged: write rule text in your own words.
-   Do not reword the 181 fields that share 7 to 11 words (her call).
-6. **Waiting for her decision:** species name lists (a page button or our own version); automatic talent detection;
-   zones and a map; GM challenges (pp. 327 to 333); the small gaps in docs/core-coverage.md (Augment
-   and Cyborg traits, cybernetics, identical items, the Orion multi-key, variable time limits, pastimes, other mission
-   profiles). Do not build these without asking.
+History is in CHANGELOG.md. This list holds only what is open.
+1. **Her first session is not played yet.** After it, ask her what it turned up. Fix that first.
+2. **Waiting for her decision (do not build without asking):** species name lists (a page button or our own
+   version); automatic talent detection; zones and a map; GM challenges (pp. 327 to 333); the small gaps in
+   docs/core-coverage.md (Augment and Cyborg traits, cybernetics, identical items, the Orion multi-key, variable time
+   limits, pastimes, other mission profiles).
+3. **She wants these; ask before you start each:** Casualties, Fatigue and Values optional rules (each with its own
+   switch, like Trauma, R125); R129 (rifle mode, every switch +2) and R130 (Exocomp: 1 Stress pays Opportunity 1), both
+   pending in rulings.json; NPC Squads (big: mockup first); ship class service years (needs research).
+4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
+5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
+   15. The coverage shortlist: docs/coverage/missing-shortlist-1218.md.
+6. **Social mode, not built:** a group answering with one leader roll plus assists (p. 255); NPC asking NPC; whether
+   supporting characters refuse with Stress (check the book first).
 7. **Only when someone plays one:** other species abilities, Jem'Hadar and Borg extras, Sourcebook species talents,
-   Multi-Discipline (a second role), service records (her Enterprise-D has none yet).
+   Multi-Discipline (a second role), service records.
 8. **Leftovers:** Inertia needs zones. Check Bedside Manner and Triage in the code.
-9. **Full check findings (docs/check/fullcheck-1224-ledger.md):** her calls on all 20 open book issues are DONE
-   (12-24, R98 to R117, R87). The clear fixes and the feature-sized findings are DONE (12-24, CHANGELOG), Cortical Node too
-   (Borg implants, 12-24). Species research for the NPC filters waits on her review: Sheet "Species research for the NPC filters"
-   (claude.ai artifact BZQsGYt7XDeA476YtusAjV), working copy docs/research/species-1224.json (lookup notes beside it).
-   Updated 12-25 (fuller descriptions, Federation join lines, quadrants inferred only where evidence supports, her rule).
-   APPROVED and built 12-25: data/species_lore.json (CHANGELOG). Ship class service years are not researched yet.
-10. **Rule modifiers (docs/rules/modifiers.json), 12-25:** the eight groups she picked are built and merged (CHANGELOG
-   2026-12-25 entries A, B, C1, C2, D, E, F). 75 entries still missing, mostly rare (play 1); triage notes per entry in
-   the builders' outputs (summarised in the registry's notes). To build next, with her rulings already made: R129 (rifle
-   mode, every switch +2) and R130 (Exocomp: 1 Stress pays Opportunity 1). Her calls on the builders' readings R135 to R143
-   are DONE (12-25: all accepted except Clarity in Peace, now asked each time, R144). Her answers tonight: R118 to R134.
-
-- **Test suite follow-ups (audit 12-24):** the suites open every card in the roster (`STA_OPEN_ALL`, a layout users
-  never see since the 12-15 board); move tests to a helper that focuses the character first. gm `features` forces the
-  Ajax to Resistance 3; move it to the book's 4 (R32). Not yet checked: an extra minor action paid with Threat (R03),
-  Direct refusing Threat, and phone_test's privacy checks (lastAtk, ownerCid, practice scene) in the quick tier. About
-  100 s of fixed pauses could become settle()/until() waits.
+9. **Test suite follow-ups (audit 12-24):** move tests off the open-all layout (`STA_OPEN_ALL`) to a helper that
+   focuses the character first. gm `features` forces the Ajax to Resistance 3; move it to the book's 4 (R32). Not yet
+   tested: an extra minor action paid with Threat (R03), Direct refusing Threat, and phone_test's privacy checks in the
+   quick tier. About 100 s of fixed pauses could become settle()/until() waits.
+10. **Rule 1 standing calls:** the copy check fails at 24 shared words. Do not reword the 181 fields that share 7 to 11
+   words (her call, 12-18).
+11. **Not checked against the books yet:** the ~370 code comments citing pages added since the 12-24 full check
+   (she chose on-screen text first, 12-25). List them with the 12-25 recheck's method (docs/check/).
 
 ## 10. Rulings to keep
 The rulings live in **docs/rules/rulings.json** (one source; read it before judging any rule). Each has the question,
