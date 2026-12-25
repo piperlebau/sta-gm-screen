@@ -226,6 +226,7 @@ Subagents (your judgment):
    (Borg implants, 12-24). Species research for the NPC filters waits on her review: Sheet "Species research for the NPC filters"
    (claude.ai artifact BZQsGYt7XDeA476YtusAjV), working copy docs/research/species-1224.json (lookup notes beside it).
    Updated 12-25 (fuller descriptions, Federation join lines, quadrants inferred only where evidence supports, her rule).
+   APPROVED and built 12-25: data/species_lore.json (CHANGELOG). Ship class service years are not researched yet.
 10. **Rule modifiers (docs/rules/modifiers.json), 12-25:** the eight groups she picked are built and merged (CHANGELOG
    2026-12-25 entries A, B, C1, C2, D, E, F). 75 entries still missing, mostly rare (play 1); triage notes per entry in
    the builders' outputs (summarised in the registry's notes). To build next, with her rulings already made: R129 (rifle

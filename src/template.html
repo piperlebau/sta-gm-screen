@@ -1378,7 +1378,8 @@ function openDetail(id){
     ((e.steps||[]).length ? '<h3>How it runs</h3><ol>'+e.steps.map(d => '<li>'+hl(d)+'</li>').join("")+'</ol>' : '') +
     tableHtml(e.table) +
     ((e.details||[]).length ? (e.explain ? '<h3>Also</h3>' : '') + '<ul>'+e.details.map(d => '<li>'+hl(d)+'</li>').join("")+'</ul>' : '') +
-    (e.example ? '<div class="ex"><h3>Example</h3><p>'+hl(e.example)+'</p></div>' : '');
+    (e.example ? '<div class="ex"><h3>Example</h3><p>'+hl(e.example)+'</p></div>' : '') +
+    (e.section === "species" && typeof loreHtml === "function" ? String(loreHtml(e.title)) : ""); // Memory Alpha facts (common.js)
   // the player page has no PDF viewer (BOOKS lives in viewer.js), so it names the book without one
   const bk = typeof BOOKS !== "undefined" ? BOOKS[e.book || "core"] || BOOKS.core : {title: e.book === "species" ? "Species Sourcebook" : e.book === "c24" ? "24th Century Campaign Guide" : "Core Rulebook"};
   $("#dfoot").textContent = "Open " + bk.title + ", page " + e.page; $("#dfoot").dataset.book = e.book || "core";

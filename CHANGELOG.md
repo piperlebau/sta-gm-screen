@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Species facts from Memory Alpha (her approval of the Sheet)
+- data/species_lore.json (106 species: the app's 74 and the NPC maker's extras): homeworld, quadrants (inferred ones say
+  why), the Federation line, looks in our own words, first contact, the Memory Alpha link; Memory Beta (licensed works)
+  marked where it filled a gap. Built into every page as SPECIES_LORE (common.js loreOf, loreHtml).
+- Species cards in the Rules view get an "In Star Trek" section with a "Pictures on Memory Alpha" link (new tab, no
+  referrer); NPC cards get their species' looks and the link (roster.js npcLore).
+- NPC filters: the quadrant comes from the facts (a species can be in two), replacing the hand list; a new Federation
+  filter (Member, Not a member, Other ties; Starfleet's people are members). Test: gm lore1225.
+- Not done: ship class service years (not researched).
+
 ## 2026-12-25 Her rulings R126 to R131; groups C2, E and F merged
 - R126 Telepathic Projection vs unreadable minds: the GM's call (as built). R127 Medusan gaze: Severity 3 for Vulcans and
   Deltans too (TELEPATHIC_SPECIES). R128 numbered Escalation options cost their number (rules.js escCost; roster chips,

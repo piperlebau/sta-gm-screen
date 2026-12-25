@@ -331,3 +331,24 @@ function uniformColour(c, year) {
   if (!k || (y >= 2270 && y < 2350)) return "";
   return y && y < 2270 ? {command: DEPT_COL.ops, ops: DEPT_COL.command, sci: DEPT_COL.sci}[k] : DEPT_COL[k];
 }
+
+// ---- species facts (data/species_lore.json, the owner's approval 12-25): Memory Alpha first, Memory Beta (licensed works)
+// marked; descriptions in our own words. q: quadrants, qi: why they are inferred, as: another species' quadrant
+const loreOf = name => (typeof SPECIES_LORE !== "undefined" && SPECIES_LORE.species && SPECIES_LORE.species[String(name || "").trim()]) || null;
+const loreQuads = name => list((loreOf(name) || {}).q);
+// the Federation line read as a filter value: a member, not a member, or ties of another kind (applied, allied, in Starfleet)
+const loreFed = name => {
+  const f = (loreOf(name) || {}).fed || "";
+  return /^yes/i.test(f) ? "Member" : /^no\b/i.test(f) ? "Not a member" : f && !/^n\/a/i.test(f) ? "Other ties" : "";
+};
+const loreQuadText = l => (list(l.q).length ? list(l.q).join(" and ") + (l.q.length > 1 ? " Quadrants" : " Quadrant") + (l.qi ? " (inferred: " + l.qi + ")" : "") : "");
+// short: one line for an NPC's card; otherwise a section for the species card
+function loreHtml(name, short) {
+  const l = loreOf(name);
+  if (!l) return "";
+  const link = l.ma ? html` <a href="${l.ma}" target="_blank" rel="noopener noreferrer">Pictures on Memory Alpha</a>` : "",
+    from = "Described in our own words from Memory Alpha" + (l.mb ? " and Memory Beta (licensed works)" : "") + ".";
+  if (short) return l.looks ? html`<p class="sub"><b>${name}:</b> ${l.looks}${link}</p>` : "";
+  const facts = [l.home ? "Homeworld: " + l.home : "", loreQuadText(l), l.fed ? "Federation: " + l.fed : "", l.contact ? "First contact: " + l.contact : ""].filter(Boolean);
+  return html`<h3>In Star Trek</h3>${facts.length ? html`<p class="sub">${facts.join(". ")}.</p>` : ""}${l.looks ? html`<p>${l.looks}</p>` : ""}<p class="sub">${from}${link}</p>`;
+}

@@ -7,6 +7,7 @@ const NF_DIMS = [
   ["source", "Source"],
   ["group", "Group"],
   ["quadrant", "Quadrant"],
+  ["fed", "Federation"],
   ["era", "Era"],
   ["book", "Book"],
   ["weapons", "Weapons"],
@@ -96,17 +97,11 @@ const NF_GROUP = {
   "Borg Collective": "The Borg Collective",
   Civilian: "Civilians"
 };
-// the quadrant an NPC comes from (her ask, 12-24): by its group, else its species. Facts from Memory Alpha, only where
-// they are clear; a species not listed gets no quadrant chip (Earth's sector sits on the Alpha and Beta line: Alpha here)
+// the quadrant an NPC comes from (her ask, 12-24): by its group, else its species' Memory Alpha facts (data/species_lore.json,
+// approved 12-25; a species with none gets no quadrant chip). Earth's sector sits on the Alpha and Beta line
 const NF_QUAD_GROUP = {
-  Starfleet: "Alpha", "Federation (Starfleet)": "Alpha", "Cardassian Union": "Alpha", "Ferengi Alliance": "Alpha", Bajor: "Alpha",
-  "The Maquis": "Alpha", "Klingon Empire": "Beta", "Romulan Star Empire": "Beta", Dominion: "Gamma", "The Borg Collective": "Delta"
-};
-const NF_QUAD_SPECIES = {
-  Alpha: ["Human", "Vulcan", "Andorian", "Aenar", "Tellarite", "Betazoid", "Bajoran", "Cardassian", "Ferengi", "Trill", "Benzite", "Bolian", "Breen", "Denobulan", "Risian", "Tholian", "Human Augment"],
-  Beta: ["Klingon", "Klingon QuchHa'", "Romulan", "Reman"],
-  Gamma: ["Changeling", "Jem'Hadar", "Vorta", "Dosi", "Karemma", "Skrreea", "Wadi", "Paradan"],
-  Delta: ["Ocampa", "Talaxian", "Liberated Borg", "Borg", "Kazon", "Hirogen", "Krenim", "Malon", "Trabe", "Vidiian"]
+  Starfleet: ["Alpha", "Beta"], "Federation (Starfleet)": ["Alpha", "Beta"], "Cardassian Union": ["Alpha"], "Ferengi Alliance": ["Alpha"], Bajor: ["Alpha"],
+  "The Maquis": ["Alpha"], "Klingon Empire": ["Beta"], "Romulan Star Empire": ["Beta"], Dominion: ["Gamma"], "The Borg Collective": ["Delta"]
 };
 // the era an NPC or ship belongs to (her ask, 12-24). Only ones clearly tied to an era get one; the rest are timeless and
 // show under every era (her call). The NPC maker's NPCs are TNG era. Book ships: by their class's service era
@@ -155,8 +150,9 @@ const nfAbilitiesOf = n => {
   return NF_ABILITIES.filter(([, re]) => re.test(t)).map(([l]) => l);
 };
 const nfScaleOf = sc => (!sc ? [] : sc <= 3 ? ["Small (Scale 1 to 3)"] : sc <= 5 ? ["Medium (Scale 4 and 5)"] : ["Large (Scale 6 and up)"]);
-const nfQuadOf = (group, species) =>
-  NF_QUAD_GROUP[group] || (Object.entries(NF_QUAD_SPECIES).find(([, l]) => species.some(s => l.includes(s))) || [""])[0];
+const nfQuadOf = (group, species) => NF_QUAD_GROUP[group] || [...new Set(species.reduce((a, s) => a.concat(loreQuads(s)), []))];
+// Federation membership (her ask, 12-24): Starfleet's people are; otherwise the species' Memory Alpha line (common.js loreFed)
+const nfFedOf = (group, species) => (/^(Starfleet|Federation)/.test(group || "") ? ["Member"] : [...new Set(species.map(loreFed).filter(Boolean))].slice(0, 1));
 function userTagsOf(e) {
   return e.lib ? list(e.npc.tags) : list(tagLoad()[e.id]);
 }
@@ -165,7 +161,7 @@ function npcTags(e) {
     sp = speciesNames(),
     text = [e.title, list(n.traits).join(" "), e.summary, e.group].join(" ");
   if (e.ship)
-    return {type: ["Starship"], who: [], source: [e.lib ? "My NPCs" : "Book"], group: [e.group], quadrant: [nfQuadOf((e.ship || {}).group, [])].filter(Boolean), era: nfEraOf(e, n, ""), book: nfBookOf(e, e.ship), weapons: [], values: [], ability: nfAbilitiesOf(e.ship), scale: nfScaleOf(e.ship.scale), species: [], role: [], tag: userTagsOf(e)};
+    return {type: ["Starship"], who: [], source: [e.lib ? "My NPCs" : "Book"], group: [e.group], quadrant: nfQuadOf((e.ship || {}).group, []), fed: nfFedOf((e.ship || {}).group, []), era: nfEraOf(e, n, ""), book: nfBookOf(e, e.ship), weapons: [], values: [], ability: nfAbilitiesOf(e.ship), scale: nfScaleOf(e.ship.scale), species: [], role: [], tag: userTagsOf(e)};
   const isCreature = n.creature || n.category === "creature" || e.group === "Creatures";
   const species = list(n.traits)
     .map(t => sp.get(String(t).toLowerCase()))
@@ -176,7 +172,8 @@ function npcTags(e) {
     type: [isCreature ? "Creature" : {minor: "Minor", notable: "Notable", major: "Major"}[n.category] || "Other"],
     source: [e.lib ? "My NPCs" : "Book"],
     group: [grp],
-    quadrant: isCreature ? [] : [nfQuadOf(grp, species)].filter(Boolean),
+    quadrant: isCreature ? [] : nfQuadOf(grp, species),
+    fed: isCreature ? [] : nfFedOf(grp, species),
     era: nfEraOf(e, n, grp),
     book: nfBookOf(e, n),
     weapons: nfWeaponsOf(n),

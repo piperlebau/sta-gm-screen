@@ -882,6 +882,13 @@ function fromNpc(n, name) {
     page: n.page || 0
   };
 }
+// what the NPC's species looks like, with Memory Alpha's pictures (common.js loreHtml): its first species trait
+function npcLore(e) {
+  const n = e.npc || {},
+    sp = typeof speciesNames === "function" ? speciesNames() : new Map(),
+    name = list(n.traits).map(t => sp.get(String(t).toLowerCase())).find(Boolean);
+  return name ? loreHtml(name, true) : "";
+}
 function openNpc(e) {
   showDrawer(
     e.title,
@@ -890,7 +897,7 @@ function openNpc(e) {
       <label for="npcCount">How many</label>
       <input id="npcCount" type="number" inputmode="numeric" value="${typeof npcPickCount !== "undefined" && npcPickCount ? npcPickCount : 1}" min="1" max="8">
       <button class="btn pri" data-s="add" data-npc="${e.id}">Add to roster</button></div><p class="sub" id="addMsg" aria-live="polite">
-      </p><p>${e.summary}</p>${statBlockHtml(e.npc)}${e.npc && e.npc.notes ? html`<p class="sub">${e.npc.notes}</p>` : ""}`,
+      </p><p>${e.summary}</p>${statBlockHtml(e.npc)}${e.npc && e.npc.notes ? html`<p class="sub">${e.npc.notes}</p>` : ""}${npcLore(e)}`,
     e.page
       ? "Core Rulebook, page " + e.page
       : e.source

@@ -148,6 +148,8 @@ def one_name_each(page, code):
     dup = [n for n, k in collections.Counter(a or b for a, b in names).items() if k > 1]
     if dup: raise SystemExit(page + ": declared more than once at the top level: " + ", ".join(sorted(dup)))
 GEAR_JS = "const GEARLIST = " + json.dumps(opt("gearlist.json") or {"standard": {}, "items": []}, ensure_ascii=False).replace("</", "<\\/") + ";\n"  # data/gearlist.json (gear.js)
+# species facts from Memory Alpha for cards and NPC filters (data/species_lore.json, approved 2026-12-25; common.js loreOf)
+GEAR_JS += "const SPECIES_LORE = " + json.dumps(opt("species_lore.json") or {"species": {}}, ensure_ascii=False).replace("</", "<\\/") + ";\n"
 app = GEAR_JS + app
 one_name_each("GM page", app)
 html = with_fonts((root / "src/template.html").read_text()).replace("/*DATA*/[]", blob).replace("/*APP*/", app)

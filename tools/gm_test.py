@@ -3286,6 +3286,24 @@ async def threat1225(b):
     check("no page errors (threat1225)", not errs, errs[:2])
 
 
+async def lore1225(b):
+    """2026-12-25, species facts from Memory Alpha (data/species_lore.json, approved by the owner): the species card shows
+    homeworld, quadrant, Federation line, looks and a link; an NPC's card shows its species' looks; the quadrant and
+    Federation filters read the facts."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate("openDetail('sp-core-vulcan')"); await pg.wait_for_timeout(150)
+    t = await pg.inner_text("#dbody")
+    href = await pg.evaluate("(document.querySelector('#dbody a[href*=\"memory-alpha\"]') || {}).href || ''")
+    check("a species card shows its Memory Alpha facts and a link", "In Star Trek" in t and "Beta Quadrant" in t and "founding member, 2161" in t and href.endswith("/wiki/Vulcan"), t[-400:])
+    check("the link opens in a new tab and sends no referrer", await pg.evaluate("(a => a.target === '_blank' && /noopener/.test(a.rel))(document.querySelector('#dbody a[href*=\"memory-alpha\"]'))"))
+    await pg.evaluate("closeDetail(); openNpc(byId['npc-klingon-warrior'])"); await pg.wait_for_timeout(150)
+    t = await pg.inner_text("#dbody")
+    check("an NPC's card shows what its species looks like, with the pictures link", "Klingon:" in t and "Pictures on Memory Alpha" in t, t[-300:])
+    r = await pg.evaluate("[npcTags(byId['npc-klingon-warrior']).quadrant, npcTags(byId['npc-klingon-warrior']).fed, npcTags(byId['npc-section-31-operative']).fed, loreQuads('Ktarian'), loreQuads('Lysian')]")
+    check("filters: Klingons Beta and not members; Starfleet members; inferred and unknown quadrants", r == [["Beta"], ["Not a member"], ["Member"], ["Alpha", "Beta"], []], r)
+    check("no page errors (lore1225)", not errs, errs[:2])
+
+
 async def trauma1225(b):
     """2026-12-25, ruling R125: Trauma and scars, an optional rule (23rd Century Campaign Guide pp. 20 and 21), off by
     default and switched on in Campaign settings: a value marked as Trauma, 2 less maximum Stress, Determination drawn
@@ -3364,7 +3382,7 @@ async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225), ("ptspend1225", ptspend1225), ("mods1225", mods1225), ("det1225", det1225), ("tele1225", tele1225), ("gear1225", gear1225), ("threat1225", threat1225), ("trauma1225", trauma1225)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225), ("ptspend1225", ptspend1225), ("mods1225", mods1225), ("det1225", det1225), ("tele1225", tele1225), ("gear1225", gear1225), ("threat1225", threat1225), ("trauma1225", trauma1225), ("lore1225", lore1225)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()
