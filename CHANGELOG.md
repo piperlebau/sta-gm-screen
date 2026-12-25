@@ -3,6 +3,10 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 NPC maker: unused homemade-bonus code removed
+
+- Species picker: removed the unused "homemade bonus" group and label (Gorn, Tholian and Borg have book +1s, Allies and Adversaries pp. 64, 96, 40), and the unused GF helper.
+
 ## 2026-12-25 NPC maker: no invented rules or values; book names for three items
 
 - NPC maker: removed every invented part (owner's call, 12-25).

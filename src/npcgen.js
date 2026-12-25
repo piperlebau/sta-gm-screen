@@ -157,19 +157,6 @@ const GEN_AFF = {
     value: "Home and family come first"
   }
 };
-// group flavour: values and named special rules in our own words, built on the Core rule types (pp. 349-350)
-const GF = (name, type, t, extra) => [
-  name + " (" + type + ")",
-  {
-    Familiarity: "When " + t + ", reduce the Difficulty by 2, to a minimum of 0.",
-    Proficiency: "When " + t + ", the first bonus d20 is free.",
-    Guidance: "When assisting another NPC " + t + ", re-roll the assist die.",
-    Threatening: "When " + t + " and buying extra d20s with Threat, re-roll one d20.",
-    "Additional Threat Spent": "When " + t + ", may spend 1 Threat to " + extra + ".",
-    Substitution: "When " + t + ", may use " + extra + " instead.",
-    homemade: t
-  }[type]
-];
 // faction special rules and values (GEN_FLAV) were removed at the owner's request (12-25): their names, tasks and values
 // were invented. The GM writes an NPC's values (Core p. 349); its special rules come from its job and keywords below.
 // role: attribute priority, department priority, focuses, the task its rules apply to, trait
@@ -1090,33 +1077,27 @@ function genSpeciesOptions(sel, aff, find) {
       const x = GEN_EXTRA_SPECIES.find(x => x[0] === t);
       return x ? x[4] : "tng";
     };
-  // species whose +1s a book now prints (Allies and Adversaries) sit with the book species, not the homemade ones
-  const book = bookE.map(x => x.title).concat(GEN_EXTRA_SPECIES.filter(x => x[5]).map(x => x[0])).sort(),
-    extra = GEN_EXTRA_SPECIES.filter(x => !x[5]).map(x => x[0]),
-    all = new Set(book.concat(extra));
+  // Gorn, Tholian and Borg: their +1s are printed in Allies and Adversaries, so they sit with the book species
+  const book = bookE.map(x => x.title).concat(GEN_EXTRA_SPECIES.map(x => x[0])).sort(),
+    all = new Set(book);
   const common = (GEN_COMMON[aff] || []).filter(t => all.has(t) && ok(t) && eraOf(t) !== "other");
-  const o = (t, hm) => html`<option value="${t}"${t === sel ? " selected" : ""}>${t}${hm ? " (homemade bonus)" : ""}</option>`;
+  const o = t => html`<option value="${t}"${t === sel ? " selected" : ""}>${t}</option>`;
   const grp = (label, l) => (l.length ? html`<optgroup label="${raw(label)}">${raw(l.join(""))}</optgroup>` : "");
   const rest = t => ok(t) && !common.includes(t);
   return (
     grp(
       "Usual for this group",
-      common.map(t => o(t, extra.includes(t)))
+      common.map(t => o(t))
     ) +
     grp(
       "TNG era, stats in your books",
       book.filter(t => rest(t) && eraOf(t) === "tng").map(t => o(t))
     ) +
     grp(
-      "TNG era, homemade bonus",
-      extra.filter(t => rest(t) && eraOf(t) === "tng").map(t => o(t, true))
-    ) +
-    grp(
       "Just after the TNG era (Lower Decks, Prodigy)",
       book
         .filter(t => rest(t) && eraOf(t) === "after")
         .map(t => o(t))
-        .concat(extra.filter(t => rest(t) && eraOf(t) === "after").map(t => o(t, true)))
     ) +
     grp(
       "Other eras, stats in your books",
