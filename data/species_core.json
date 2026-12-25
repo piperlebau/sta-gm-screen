@@ -50,7 +50,14 @@
   "attributes": "+1 Insight, +1 Presence, +1 Reason",
   "ability": {
    "name": "Telepathic",
-   "text": "You can sense nearby living minds and read thoughts and emotions. Each Betazoid has either the Telepathy or Empathy talent; part-Betazoids usually have Empathy."
+   "text": "You can sense nearby living minds and read thoughts and emotions. Each Betazoid has either the Telepathy or Empathy talent; part-Betazoids usually have Empathy.",
+   "grants": {
+    "pick": 1,
+    "from": [
+     "Telepathy",
+     "Empathy"
+    ]
+   }
   },
   "talents": [],
   "notes": "Sensitive to telepathic attacks; uneasy around animals."

@@ -2898,11 +2898,57 @@ async def bought1225(b):
     check("species abilities count unlisted: Divergent Physiology by the Exosex trait, Feline Form (Species pp. 28, 98)", r == ["Divergent Physiology", "", "Feline Form"], r)
     check("no page errors (bought1225)", not errs, errs[:2])
 
+async def tele1225(b):
+    """2026-12-25, group C2: telepathy (Core pp. 101, 103, 156; Species pp. 22, 34, 80, 81, 110; A&A pp. 20, 65) and
+    Momentum-gain talents and roles (Core pp. 137, 223; Species pp. 36, 63, 67, 101, 127; 24th Century Crew p. 22)."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC, {"name": "Lwaxana", "species": "Betazoid", "role": "Chief Medical Officer", "special": [{"name": "Telepathic"}, {"name": "Telepathy"}, {"name": "Telepathic Projection"}, {"name": "The Spice of Life"}]})
+    await pg.evaluate(PC, {"id": "pc2", "name": "Nog", "species": "Ferengi", "special": [{"name": "See All, Admit Nothing"}]})
+    await pg.evaluate("""() => { state.chars.push({id: 'ms', name: 'Shielded One', kind: 'notable', side: 'gm', sceneId: cur().id, attributes: {control: 9, daring: 9, fitness: 9, insight: 9, presence: 9, reason: 9},
+      departments: {command: 2, conn: 1, engineering: 1, security: 2, medicine: 1, science: 1}, focuses: [], special: [{name: 'Mind-Shielded'}], attacks: [], injuries: [], stress: 0, stressMax: 0, pthreat: 3, pthreatMax: 3});
+      state.momentum = 0; state.threat = 9; save(); pools(); renderRoster(); renderScene(); }""")
+    await pg.evaluate("openRoll(charById('pc1')); $('#rAttr').value = 'insight'; $('#rDept').value = 'medicine'; rollFill(); rollInput()"); await pg.wait_for_timeout(150)
+    tal = await pg.inner_text("#rTal")
+    check("telepathy: the listed talent shows, not the Betazoid ability; it names the minds here it can't reach", "Telepathy" in tal and "Telepathy or Empathy" not in tal and "Nog (telepaths can't read Ferengi minds" in tal and "Shielded One (Mind-Shielded" in tal, tal[:300])
+    check("Chief Medical Officer waits for an assistant", "Chief Medical Officer" not in tal)
+    await pg.select_option("#rAsst", "pc2"); await pg.dispatch_event("#rAsst", "input"); await pg.wait_for_timeout(100)
+    check("assisted Medicine: the CMO's bonus Momentum, ticked", await pg.locator('#rTal [data-tk="chiefmedicalofficer"]').is_checked())
+    check("The Spice of Life: a new pair, ticked to start with", await pg.locator('#rTal [data-tk="thespiceoflife"]').is_checked())
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "3 4"); await pg.fill("#rADie", "5"); await pg.click("#rGo"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[state.momentum, charById('pc1').pairs, state.log.some(l => /The Spice of Life/.test(l.text))]")
+    check("rolled: 1 Momentum in before the dice, the pair recorded", r[0] >= 1 and r[1] == ["insight+medicine"] and r[2], r)
+    check("the result shows the CMO's bonus Momentum", "Chief Medical Officer: 1 bonus Momentum" in await pg.inner_text("#rResult"))
+    await pg.evaluate("closeDlg(); openRoll(charById('pc1')); $('#rAttr').value = 'insight'; $('#rDept').value = 'medicine'; rollFill(); rollInput()"); await pg.wait_for_timeout(150)
+    check("the same pair again this mission: no Spice of Life", "Spice of Life" not in await pg.inner_text("#rTal"))
+    # See All, Admit Nothing: an NPC's complications
+    await pg.evaluate("closeDlg(); state.momentum = 0; save(); pools(); openRoll(charById('ms')); $('#rAttr').value = 'control'; $('#rDept').value = 'security'; rollFill(); rollInput()"); await pg.wait_for_timeout(150)
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "20 20"); await pg.click("#rGo"); await pg.wait_for_timeout(150)
+    check("an NPC's two complications: See All, Admit Nothing offers 2 Momentum", await pg.locator('#rResult [data-r="seeall"][data-n="2"]').count() == 1)
+    await pg.click('#rResult [data-r="seeall"]'); await pg.wait_for_timeout(100)
+    check("See All, Admit Nothing: 2 Momentum, once", await pg.evaluate("state.momentum") == 2 and await pg.locator('#rResult [data-r="seeall"]').count() == 0)
+    # Telepathic Projection against a Mind-Shielded NPC
+    await pg.evaluate("closeDlg(); attackDlg(charById('pc1'))"); await pg.wait_for_timeout(150)
+    await pg.evaluate("() => { const o = [...$('#kW').options].find(o => /Telepathic Projection/.test(o.text)); $('#kW').value = o.value; $('#kT').value = 'ms'; attackInput({target: $('#kW')}); attackInput({target: $('#kT')}); }"); await pg.wait_for_timeout(100)
+    k = await pg.inner_text("#kSum")
+    check("Telepathic Projection at a Mind-Shielded mind: no effect, as an alert", "no effect" in k and await pg.evaluate("$('#kSum').className") == "alert", k)
+    await pg.evaluate("() => { $('#kT').value = 'pc2'; attackInput({target: $('#kT')}); }"); await pg.wait_for_timeout(80)
+    check("at a Ferengi: the GM's call", "the GM's call" in await pg.inner_text("#kSum"))
+    # a Medusan in the scene: the hit dialog fills in the gaze
+    await pg.evaluate("closeDlg(); charById('pc2').species = 'Medusan'; save(); hitDlg(charById('pc1'))"); await pg.wait_for_timeout(150)
+    await pg.click('#dlgBody [data-h="medusa"]'); await pg.wait_for_timeout(100)
+    check("a Medusan's form: a Betazoid takes Deadly 3, Piercing", await pg.evaluate("[$('#hSev').value, $('#hType').value, $('#hPierce') ? $('#hPierce').checked : true].join()") == "3,Deadly,true")
+    # Sokath and Threat Awareness
+    await pg.evaluate("closeDlg(); Object.assign(charById('pc2'), {species: 'Child of Tama', values: ['Shaka, when the walls fell']}); save(); valueDlg(charById('pc2'))"); await pg.wait_for_timeout(150)
+    check("a Tamarian's value use offers Sokath, His Eyes Uncovered", await pg.evaluate("!$('#vSokW').hidden && $('#vFaithW').hidden"))
+    r = await pg.evaluate("closeDlg(); charById('pc2').special.push({name: 'Threat Awareness'}); state.momentum = 3; [state.threat = 5, closeKnit(cur()), state.threat = 3, closeKnit(cur())]")
+    check("Threat Awareness: shown as a scene starts with Threat over twice the players", "Threat Awareness (Nog)" in r[1] and "Threat Awareness" not in r[3], r)
+    check("no page errors (tele1225)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225), ("tele1225", tele1225)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

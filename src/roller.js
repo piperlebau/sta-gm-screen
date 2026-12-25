@@ -298,6 +298,7 @@ function talCtx(side, base, buy, buyT, buyM) {
     po: $("#rPO").checked && !$("#rPO").disabled,
     asAttr: as ? $("#rAsA").value : "",
     asDept: as ? $("#rAsD").value : "",
+    assisted: !!(as || sh), // someone or the ship assists (the Chief Medical Officer's benefit, Core p. 137)
     strafe: side === "crew" && !!(cur().strafeRe && cur().strafeRe.round === cur().round), // Strafing Run (play.js)
     xa: extraAssists(!!sh, num("rAT", 0), num("rAT2", 0)) // a second assistant who would cost 1 (Project Manager)
   };
@@ -310,7 +311,9 @@ function talOthers(who, side) {
     near = state.chars.filter(x => x.sceneId === cur().id && !isShip(x) && !x.defeated && x !== who && isCrew(x)),
     // the other player characters, wherever they are: Collaboration and Methodical Planning need no presence (Core pp. 149 and 150)
     pcs = state.chars.filter(x => x.kind === "pc" && !x.defeated && x !== who && (!x.practice || x.sceneId === cur().id)),
+    sh = $("#rShip") ? charById($("#rShip").value) : null,
     out = as ? [{c: as, role: "assist"}] : [];
+  if (sh) out.push({c: sh, role: "ship"}); // the ship that assists (High-Resolution Sensors, Core p. 223)
   if (side === "crew") pcs.forEach(c => out.push({c, role: "ally"}));
   // a non-player character here who is hard to find (Guile and Cunning, The Shroud): GM-only, like this roller
   if (side === "crew") hiders(cur().id, who).forEach(c => out.push({c, role: "hider"}));
@@ -351,7 +354,12 @@ function rollSetup() {
   roll.tal = roll.tal || {};
   if ($("#rTal")) talentRead(roll.tal);
   // talents can add free dice, remove one, change the Difficulty and complication range, and cost Momentum or Threat
-  const tc = talCtx(side, base, db0.buy, db0.cost > useM0, useM0 > 0),
+  const tc = Object.assign(talCtx(side, base, db0.buy, db0.cost > useM0, useM0 > 0), {
+      // The Spice of Life (Species p. 67): this attribute + department not yet used this mission
+      newPair: !!who && !isShip(who) && !list(who.pairs).includes(rollPair()),
+      // the minds here that telepathy can't reach, for the telepathy rows (rules.js telepathyMind)
+      minds: rollMinds(who)
+    }),
     rows = (who && !isShip(who) ? talentRows(who, tc) : []).concat(...talOthers(who, side).map(o => talentRows(o.c, tc, o.role))),
     tm = talentMods(rows, roll.tal, base),
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
@@ -419,6 +427,14 @@ function rollSetup() {
     rows
   };
 }
+// the attribute + department of this roll, as The Spice of Life counts them ("" with Reputation in place of a department)
+const rollPair = () => ($("#rAttr") && $("#rDept") && !repOn() ? $("#rAttr").value + "+" + $("#rDept").value : "");
+// the others in the scene whose minds telepathy can't reach (rules.js telepathyMind): [{name, m}]
+const rollMinds = who =>
+  state.chars
+    .filter(x => x !== who && x.sceneId === cur().id && !isShip(x) && !x.defeated)
+    .map(x => ({name: x.name, m: telepathyMind(x, speciesName(x))}))
+    .filter(x => x.m);
 // real dice (mockup E1): one box per die, in the foot so they never scroll away (common.js paintDiceBoxes)
 function diceBoxes(s, c) {
   const wrap = $("#rBoxes");
@@ -858,6 +874,7 @@ function rollShow() {
           ${d.k === "trait" && !d.done ? html`<div class="rCompT"><input id="rCt${i}" type="text" maxlength="60" placeholder="The problem, such as Coolant leak" aria-label="Complication ${i + 1}: the problem"><button type="button" class="btn" data-r="ctadd" data-i="${i}">Add to the scene</button></div>` : ""}</div>`;
       })}</div>`;
     }
+    if (nComp) h += seeAllBox(nComp);
     // positions.js: the Guard it was for, Aim before an attack, Stress recovered with this roll's Momentum
     h += html`${guardBox(ok)}${aimNote()}${recoverBox(ok, mom)}${coreBox(ok)}`;
     // a plain task's Momentum: spends with − and +, the rest to the pool (or Threat), all shown before Done (mockup E2)
@@ -903,6 +920,27 @@ function rollShow() {
   $("#rResult").innerHTML = h;
   if (roll.attack) attackCalc();
   if (roll.ship) shipBoxCalc();
+}
+// The Spice of Life (Species p. 67): the holder's attribute + department pair counts as used this mission, and a ticked row
+// puts 1 Momentum into the pool before the dice (roster.js clears c.pairs as the mission ends)
+function rollGain(c, s) {
+  const pr = rollPair();
+  if (c && !isShip(c) && pr && hasTalent(c, "The Spice of Life") && !list(c.pairs).includes(pr)) c.pairs = list(c.pairs).concat(pr);
+  if (!(s.tm && s.tm.gain)) return;
+  const was = state.momentum;
+  state.momentum = Math.min(6, state.momentum + s.tm.gain);
+  addLog((c ? c.name : "The crew") + ": The Spice of Life, 1 Momentum into the pool before rolling (now " + state.momentum + (state.momentum === was ? ": the pool is full" : "") + ").", cur().id);
+}
+// See All, Admit Nothing (Species p. 127): whenever a non-player character suffers a complication, a holder may add 1
+// Momentum. A complication bought off with Threat isn't suffered (Core p. 258). Player characters not Defeated hold it.
+const seeAllWho = () => state.chars.filter(x => x.kind === "pc" && !x.defeated && !x.practice && hasTalent(x, "See All, Admit Nothing"));
+function seeAllBox(nComp) {
+  const who = rollWho(),
+    h = seeAllWho()[0];
+  if (!h || roll.setup.side !== "gm" || !who || isCrew(who) || isShip(who)) return "";
+  const n = nComp - list(roll.cdec).filter(d => d && d.k === "threat").length;
+  if (roll.seeAll) return html`<p class="sub">See All, Admit Nothing (${h.name}): ${String(roll.seeAll)} Momentum added.</p>`;
+  return n > 0 ? html`<div class="rSec"><button type="button" class="btn" data-r="seeall" data-n="${String(n)}">See All, Admit Nothing: add ${String(n)} Momentum</button><p class="sub">${h.name}'s talent: 1 Momentum for each complication the NPC suffers (Species p. 127). A complication bought off doesn't count.</p></div>` : "";
 }
 // complication i as Threat (dir 1) or taken back (dir -1)
 function compThreat(i, dir) {
@@ -990,6 +1028,7 @@ onDlg("r", b => {
       shipTurnUsed(rollWho());
       state.momentum -= s.useM;
       state.threat = Math.max(0, state.threat + s.addT - s.spendT + sx.add - sx.spend);
+      rollGain(rollWho(), s);
       if (roll.attack) roll.attack.talSev = (s.tm && s.tm.sev) || 0; // To Battle!
       // Killer's Instinct: a Deadly attack adds no Threat
       if (roll.attack && roll.attack.deadly && !(s.tm && s.tm.deadlyFree)) state.threat = s.side === "gm" ? Math.max(0, state.threat - 1) : state.threat + 1;
@@ -1140,6 +1179,18 @@ onDlg("r", b => {
     pools();
     rollShow();
     return rollInput();
+  }
+  // See All, Admit Nothing (Species p. 127): 1 Momentum for each complication the NPC suffered, once for this roll
+  if (a === "seeall") {
+    const h = seeAllWho()[0],
+      n = clamp(+b.dataset.n || 0, 0, 5);
+    if (roll.seeAll || !h || !n) return;
+    roll.seeAll = n;
+    state.momentum = Math.min(6, state.momentum + n);
+    addLog(h.name + ": See All, Admit Nothing. The NPC's " + (n === 1 ? "complication adds" : n + " complications add") + " " + n + " Momentum (now " + state.momentum + ").", cur().id);
+    save();
+    pools();
+    return rollShow();
   }
   if (a === "cost") {
     roll.cost = b.dataset.v === "1";

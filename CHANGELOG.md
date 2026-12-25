@@ -3,6 +3,43 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Telepathy and Momentum gain (C2, Claude Opus 5.5)
+- Telepathy: the Telepathic ability (Core pp. 101, 103) maps to the Telepathy row: an Aenar's works as Telepathy; a
+  Betazoid's shows the listed Telepathy or Empathy, or a line asking which when the sheet lists neither (talentfx.js
+  teleOf). The builder asks a Betazoid for Telepathy or Empathy in the species step, free, and puts it on the sheet
+  (ruling R66; data ability.grants, rules.js abilityTalents; Lifepath and All at once); a Medusan gets Telepathy and
+  Telepathic Projection the same way, and in the roller and attack list even when the sheet doesn't list them
+  (Species p. 80). charcode.js checkCharacter doesn't count those free talents among the 4.
+- Minds telepathy can't reach (rules.js telepathyMind): immune (Vau N'Akat, Species p. 110; Mind-Shielded, A&A p. 20;
+  Genetic Chameleon, A&A p. 65, which the NPC maker now gives Gorn NPCs as a species rule), can't be read (Ferengi, Core
+  p. 106; Breen, Species p. 22; Changelings, Species p. 34 and A&A p. 56), resists (androids, Species p. 10). The GM
+  roller's Telepathy, Empathy, Telepathic and Kzinti Telepath lines name those here (new row field more(ctx)); the
+  attack dialog warns on Telepathic Projection: no effect on an immune mind (alert, not blocked), the GM's call on one
+  that can't be read (owner question below), harder on one that resists.
+- Kzinti Telepath (Species p. 73) and Natural Bond (p. 71): reminder rows. Medusan gaze (p. 81): with a Medusan in the
+  scene, the hit dialog has a button that fills in Deadly 5, Piercing, Debilitating in the name; Severity 3 for a
+  Betazoid or Aenar (rules.js medusanGaze).
+- Momentum gain: Chief Medical Officer (Core p. 137, new row field job: a role's benefit) and Open and Insightful
+  (Species p. 101, with its re-roll: talentMods now offers re of ticked rows) are bonus-Momentum tick boxes, on to start
+  with; Technical Teamwork (A&A p. 101) ticked only when task and assist both use Engineering; High-Resolution Sensors
+  (Core p. 223: a new "ship" role for the assisting ship, also sent to the phone with the GM's call) starts unticked,
+  since the app doesn't know whether the ship is in combat.
+- The Spice of Life (Species p. 67): the holder's attribute + department pairs this mission (c.pairs, cleared as the
+  mission ends); a new pair is a tick box (fx gain) that puts 1 Momentum in the pool as the dice are rolled, on the GM
+  roller and the phone (boot.js applyAction reads gain and pair).
+- See All, Admit Nothing (Species p. 127): on a GM roll for an NPC, a button adds 1 Momentum for each complication not
+  bought off (Core p. 258: buying off means not suffering it), once per roll.
+- Moments: TALENT_MOMENTS rows may have when(o, who); Threat Awareness (Species p. 63) shows in the new scene's note
+  when the Threat pool is over twice the player characters; Close-Knit Crew uses when too (unchanged behaviour);
+  Emergency Response (24th Century Crew p. 22) is a scene-start reminder; Sokath, His Eyes Uncovered (Species p. 36) is
+  a tick box in the values dialog for a Tamarian (Child of Tama), like Faith of the Heart.
+- Questions for the owner: (1) Telepathic Projection against minds that "can't be read" (Ferengi, Breen, Changelings):
+  no effect, or harmed? (2) the Medusan gaze's "telepathic species": only Betazoid and Aenar, or also Vulcans, Deltans
+  or anyone with Telepathy? (3) Technical Teamwork: does "assists on a task using Engineering" mean the task's
+  department or the assist's? The app shows it for either.
+- Tests: rules (15 checks), gm tele1225, builder (Betazoid pick). docs/rules/modifiers.json: 24 entries handled
+  (8 code, 16 shown).
+
 ## 2026-12-25 Bought dice made free (C1, Claude Opus 5.5)
 - Roller tick boxes for the first bought die free: Feline Form, Horn-Sense, Let No Challenge Stand, Quick Learner,
   Unreadable Face, Divergent Physiology (free die and 1 bonus Momentum; Endosex/Exosex from the bracket or the trait),

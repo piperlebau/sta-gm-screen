@@ -491,7 +491,7 @@ function hitDlg(c) {
       <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
       <input id="hName" type="text" placeholder="Disruptor burn">
       ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${getDownWho(c).length ? html`<label class="chk"><input id="hGetDown" type="checkbox"> Get Down! (${getDownWho(c).join(", ")}): in cover, within Close range of them: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone || getDownWho(c).length ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
-      <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>
+      <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>${medusaBtn(c)}
       <p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}; Chilling: Allies and Adversaries.</p>`,
     null,
     null,
@@ -564,6 +564,24 @@ function hitDlg(c) {
     }
   );
 }
+// a Medusan here (Species pp. 80, 81): seeing its form without a protective visor is a Deadly 5 Injury, Debilitating and
+// Piercing, Severity 3 for a telepathic species (rules.js medusanGaze). The button fills in the hit; the GM can change it
+const medusaHere = c => state.chars.some(x => x !== c && x.sceneId === c.sceneId && !isShip(x) && /^medusan$/i.test(speciesName(x)));
+function medusaBtn(c) {
+  if (isShip(c) || /^medusan$/i.test(speciesName(c)) || !medusaHere(c)) return "";
+  const g = medusanGaze(speciesName(c));
+  return html`<button type="button" class="btn" data-h="medusa">They saw a Medusan's form: Deadly ${String(g.sev)}, Piercing</button><p class="sub">Unless they wear a protective visor. Debilitating; telepathic species take Severity 3. A Medusan who shows its form on purpose to do harm adds 1 Threat for each creature it affects (Species p. 81).</p>`;
+}
+onDlg("h=medusa", () => {
+  const c = dlg.hitChar;
+  if (!c) return;
+  const g = medusanGaze(speciesName(c));
+  $("#hSev").value = String(g.sev);
+  $("#hType").value = g.type;
+  $("#hName").value = "Medusan's form (Debilitating)";
+  if ($("#hPierce")) $("#hPierce").checked = g.pierce;
+  if ($("#dlgBody").oninput) $("#dlgBody").oninput();
+});
 onDlg("h", b => {
   if (!dlg.hitChar) return;
   const c = dlg.hitChar,
@@ -1350,6 +1368,7 @@ onDlg("endx", b => {
       c.vuses = [];
       c.cb = null;
     });
+  state.chars.forEach(c => c.pairs && (c.pairs = [])); // The Spice of Life counts each attribute + department afresh each mission (Species p. 67)
   addLog("Mission ended" + (did.length ? ": " + did.join(", ") : "") + ".", cur().id);
   save();
   pools();
@@ -1359,14 +1378,11 @@ onDlg("endx", b => {
   else endSessionDlg();
 });
 // Close-Knit Crew (Core p. 149) as a scene begins: a reminder when the pool holds fewer Momentum than the holders present
+// Threat Awareness (Species p. 63) when the Threat pool holds more than twice the players (the player characters)
 function closeKnit(sc) {
-  const r = talentMoment(
-    state.chars.filter(x => x.sceneId === sc.id && isCrew(x)),
-    "scene",
-    speciesName,
-    1
-  )[0];
-  return (r && state.momentum < r.who.length ? " " + momentLines([r])[0] : "") + startTalents(sc);
+  const o = {momentum: state.momentum, threat: state.threat, players: state.chars.filter(x => x.kind === "pc" && !x.practice).length},
+    rows = talentMoment(state.chars.filter(x => x.sceneId === sc.id && isCrew(x)), "scene", speciesName, 1, o);
+  return (rows.length ? " " + momentLines(rows).join(" ") : "") + startTalents(sc);
 }
 // Quick Survey, Well-Informed and Studious (Core p. 150) as a scene begins
 function startTalents(sc) {

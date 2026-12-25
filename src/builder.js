@@ -306,7 +306,7 @@ const VIEWS = {
     const panel = sp
       ? html`<div class="sheet" id="spPanel"><b>${sp.name}</b> ${pg(sp.page, spBook(sp))}
         <p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}.</p>
-        ${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${implantsHtml("species", sp)}${mixHtml("species.mix", sp, d.species.mix)}${sp.seen && sp.seen.length ? html`<p class="sub">On screen in: ${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""} (Memory Alpha)</p>` : ""}${
+        ${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${grantsHtml("species.tele", sp, d.species.tele)}${implantsHtml("species", sp)}${mixHtml("species.mix", sp, d.species.mix)}${sp.seen && sp.seen.length ? html`<p class="sub">On screen in: ${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""} (Memory Alpha)</p>` : ""}${
           b.choose
             ? html`<p><b>Choose ${raw(b.choose)}:</b></p><div class="row">${b.from.map(a =>
                 pick(
@@ -618,7 +618,7 @@ const VIEWS = {
         ${raw(MEANINGS)}`)}
       ${sec(3, "Species", sp && picks.length >= b.choose, html`<label for="aSp">Species</label><select id="aSp" data-sel="aao.species"><option value="">Choose</option>
         ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => s.era === era && (!(camp && camp.species) || spAllowed(s) || s.id === c.species)).map(s => html`<option value="${raw(s.id)}"${s.id === c.species ? " selected" : ""}>${s.name}</option>`)}</optgroup>`)}</select>
-        ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}</p>${implantsHtml("aao", sp)}${mixHtml("aao.mix", sp, d.aao.mix)}${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${
+        ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}</p>${implantsHtml("aao", sp)}${mixHtml("aao.mix", sp, d.aao.mix)}${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${grantsHtml("aao.tele", sp, d.aao.tele)}${
           b.choose ? html`<p><b>Choose ${raw(b.choose)}:</b></p><div class="row">${b.from.map(a => pick("aao.spPick", a, picks.includes(a), cap(a), !picks.includes(a) && picks.length >= b.choose))}</div>` : ""
         }` : ""}`)}
       ${sec(4, "Two departments", CIP.splits[c.split] && c.d1 && c.d2, html`<div class="row">${pick("aao.split", "53", c.split === "53", "5 and 3")}${pick("aao.split", "44", c.split === "44", "4 and 4")}</div>
@@ -763,7 +763,7 @@ function sheetOut(r) {
   const talents = r.talentsAuto
     .map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name)
     .filter(Boolean)
-    .concat(d.fin.talents || []);
+    .concat(list(r.spTalents), d.fin.talents || []); // the species ability's free talents too (a Betazoid's pick)
   const life = [
     sp && sp.name,
     (LP.environments.find(x => x.id === d.env.id) || {}).name,
@@ -815,6 +815,15 @@ const aaoSp = () => spOf(d.aao.species);
 // mixed heritage (Core p. 99): the other parent's species, picked beside the primary one
 const aaoSp2 = () => (d.aao.mix && d.aao.mix !== d.aao.species ? spOf(d.aao.mix) || null : null);
 // Borg implants (Liberated Borg, Species pp. 76 and 77): one to three, picked with the species
+// talents the species ability grants (rules.js abilityTalents): a pick when there is a choice (a Betazoid's Telepathy or
+// Empathy, Core p. 103, ruling R66), a line when there isn't (a Medusan's two, Species p. 80)
+function grantsHtml(key, sp, chosen) {
+  const ag = abilityTalents(sp, chosen);
+  if (!ag.from.length) return "";
+  return ag.choose
+    ? html`<p><b>Your species ability gives you one of these talents, free:</b></p><div class="row">${ag.from.map(n => pick(key, n, ag.got.includes(n), n))}</div>`
+    : html`<p class="sub">Your species ability gives you the ${ag.got.join(" and ")} talents, free.</p>`;
+}
 function implantsHtml(scope, sp) {
   if (!sp || !list(sp.implants).length) return "";
   const o = scope === "aao" ? d.aao : d.species,
@@ -863,7 +872,7 @@ function aaoSheet() {
     traits: [sp && (sp.trait || sp.name), aaoSp2() && (aaoSp2().trait || aaoSp2().name), String(c.trait || "").trim()].filter(Boolean),
     heritage: aaoSp2() ? aaoSp2().name : "",
     implants: sp && list(sp.implants).length ? list(c.implants) : [], // Borg implants (Species p. 77)
-    talents: r.talents.map(n => talNamed("aao", n)),
+    talents: list(r.spTalents).concat(r.talents.map(n => talNamed("aao", n))), // the species ability's free talents first
     role: role ? role.name : "",
     rank: "",
     pastime: "",

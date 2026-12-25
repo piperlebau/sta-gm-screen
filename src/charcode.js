@@ -46,10 +46,12 @@ function checkCharacter(o) {
     bad.push("attributes over the limit (" + aMax + (up ? "" : ", only one at " + aMax) + ")");
   if (D6.some(k => dp[k] > dMax) || (!up && D6.filter(k => dp[k] === dMax).length > 1))
     bad.push("departments over the limit (" + dMax + (up ? "" : ", only one at " + dMax) + ")");
-  const nf = (o.focuses || []).length + (op.focuses || 0),
-    nt = (o.talents || []).length + (op.talents || 0);
   // six focuses, plus any the species ability, talents or role grant (Core p. 132)
   const sp = typeof speciesEntry === "function" ? speciesEntry(o.species) : null,
+    // the species ability's free talents don't count among the 4 (a Betazoid's Telepathy or Empathy, rules.js abilityTalents)
+    free = sp && typeof abilityTalents === "function" ? abilityTalents(sp, o.talents).got.filter(t => (o.talents || []).includes(t)).length : 0,
+    nf = (o.focuses || []).length + (op.focuses || 0),
+    nt = (o.talents || []).length - free + (op.talents || 0),
     tx = (o.talents || []).map(n => (typeof DATA !== "undefined" ? DATA.find(e => e.section === "talents" && e.title === n) || {} : {}).summary),
     fn = 6 + extraFocuses([sp && sp.ability && sp.ability.text].concat(tx)) + (ROLE_FOCUSES[o.role] || 0);
   if (nf !== fn) bad.push(nf + " focuses, not " + fn);

@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, crewProtection, shipTalentReq, shutAttrs, shutCount, implantsOf, stdIssueWpn, isFatigued, fatigueTask, shipTalentNamed, talentWithChoice, speciesProtRated, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteBonus, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, resistStress, sensorSuites, setAlert, ALERTS, shipTalentMods, hasCloak, protoAssist, cloakProto, cloakDiff, canTarget, cloakMod, cloakOn, cloakOff});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, crewProtection, shipTalentReq, shutAttrs, shutCount, implantsOf, stdIssueWpn, isFatigued, fatigueTask, shipTalentNamed, talentWithChoice, speciesProtRated, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteBonus, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, resistStress, sensorSuites, setAlert, ALERTS, shipTalentMods, hasCloak, protoAssist, cloakProto, cloakDiff, canTarget, cloakMod, cloakOn, cloakOff, telepathyMind, mindsLine, medusanGaze, abilityTalents});";
 vm.runInContext(
   "const GEARLIST = " + fs.readFileSync(path.join(root, "data", "gearlist.json"), "utf8") + ";\n" +
     ["common.js", "rules.js", "gear.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") +
@@ -365,6 +365,18 @@ check(
   "Lifepath: where each point came from is recorded",
   rr.src.at.control.some(x => /Human/.test(x))
 );
+{
+  // a Betazoid picks Telepathy or Empathy free in the species step (Core p. 103, ruling R66); a Medusan gets both its talents
+  const bz = JSON.parse(JSON.stringify(dd));
+  bz.species = {id: "betazoid", pick: []};
+  const b0 = L.derive(bz, null);
+  bz.species.tele = "Empathy";
+  const b1 = L.derive(bz, null),
+    md = Object.assign(JSON.parse(JSON.stringify(dd)), {species: {id: (grab("SPECIES").find(s => s.name === "Medusan") || {}).id, pick: []}});
+  eq("Lifepath: a Betazoid must pick Telepathy or Empathy, free; a Medusan has Telepathy and Telepathic Projection",
+    [(b0.issues.species || []).some(x => /Telepathy or Empathy/.test(x)), b1.issues.species || [], b1.spTalents, b1.talentNeed === rr.talentNeed, L.derive(md, null).spTalents],
+    [true, [], ["Empathy"], true, ["Telepathy", "Telepathic Projection"]]);
+}
 let bad = draft();
 bad.car.attrs = {daring: 3};
 check(
@@ -867,6 +879,55 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
       [true, 0, 0, 0]);
     eq("Meticulous Analysis (Species p. 17): a reminder with a success", R.talentMods(rows(pc([{name: "Meticulous Analysis"}]), {}), {}, 2).after.map(a => a.on), ["ok"]);
   }
+  // telepathy and minds it can't reach; Momentum-gain talents and roles (2026-12-25, group C2)
+  {
+    R.speciesName = c => String((c && c.species) || ""); // sheetview.js, for the species abilities
+    const pc = (sp, o) => Object.assign({id: "p1", name: "PC", kind: "pc", special: sp}, o || {}),
+      npc = (sp, o) => Object.assign({id: "n1", name: "NPC", kind: "npc", side: "gm", special: sp}, o || {}),
+      rows = (c, o, role) => R.talentRows(c, ctx(o), role),
+      ns = (c, o, role) => rows(c, o, role).map(r => r.e.n),
+      mods = (c, o, role) => {
+        const r = rows(c, o, role);
+        return R.talentMods(r, Object.fromEntries(r.map(x => [x.key, {on: true}])), 2);
+      };
+    eq("Telepathic (Core pp. 101, 103): an Aenar's works as Telepathy; a Betazoid's asks which; listed Telepathy or Empathy shows instead; unlisted, the species still counts",
+      [rows(pc([{name: "Telepathic"}], {species: "Aenar"}), {})[0].e.s.slice(0, 20), /Telepathy or Empathy/.test(rows(pc([{name: "Telepathic"}], {species: "Betazoid"}), {})[0].e.s), ns(pc([{name: "Telepathic"}, {name: "Empathy"}], {species: "Betazoid"}), {}), ns(pc([], {species: "Betazoid"}), {}), ns(pc([{name: "Telepathy"}], {species: "Aenar"}), {})],
+      ["Your species ability", true, ["Empathy"], ["Telepathic"], ["Telepathy"]]);
+    eq("Medusan (Species p. 80): Telepathy and Telepathic Projection without the sheet listing them; Projection's weapon too",
+      [ns(pc([], {species: "Medusan"}), {}), ns(pc([], {species: "Medusan"}), {atk: "ranged"}), R.speciesWeapons({special: []}, [], "Medusan").map(w => w.name), R.speciesWeapons({special: []}, [], "Human").length],
+      [["Telepathy"], ["Telepathy", "Telepathic Projection"], ["Telepathic Projection"], 0]);
+    const q = {name: "Quark", m: R.telepathyMind({}, "Ferengi")};
+    eq("minds telepathy can't reach: Ferengi and Breen can't be read, Vau N'Akat, Mind-Shielded and Genetic Chameleon are immune, androids resist; others none (Core p. 106; Species pp. 10, 22, 34, 110; A&A pp. 20, 56, 65)",
+      [R.telepathyMind({}, "Ferengi").k, R.telepathyMind({}, "Breen").k, R.telepathyMind({}, "Changeling").k, R.telepathyMind({}, "Vau N'Akat").k, R.telepathyMind({special: [{name: "Mind-Shielded"}]}, "Human").k, R.telepathyMind({special: [{name: "Genetic Chameleon (species)"}]}, "").k, R.telepathyMind({}, "android").k, R.telepathyMind({}, "Human")],
+      ["unread", "unread", "unread", "immune", "immune", "immune", "resists", null]);
+    eq("the telepathy rows name the minds here they can't reach", [/Here: Quark \(telepaths can't read Ferengi minds, Core p. 106\)/.test(rows(pc([{name: "Telepathy"}]), {minds: [q]})[0].s), /Here:/.test(rows(pc([{name: "Kzinti Telepath"}]), {minds: [q]})[0].s), rows(pc([{name: "Telepathy"}]), {})[0].s === rows(pc([{name: "Telepathy"}]), {})[0].e.s],
+      [true, true, true]);
+    eq("Kzinti Telepath and Natural Bond (Species pp. 71, 73): reminders; Natural Bond only with Presence + Command",
+      [/1 Stress/.test(rows(pc([{name: "Kzinti Telepath"}]), {})[0].e.s), ns(pc([{name: "Natural Bond"}]), {attr: "presence", dept: "command"}), ns(pc([{name: "Natural Bond"}]), {attr: "insight", dept: "command"})],
+      [true, ["Natural Bond"], []]);
+    eq("Medusan gaze (Species p. 81): Deadly 5 Piercing, Severity 3 for a Betazoid or Aenar", [R.medusanGaze("Human"), R.medusanGaze("Betazoid").sev, R.medusanGaze("aenar").sev], [{sev: 5, type: "Deadly", pierce: true}, 3, 3]);
+    const cmo = o => mods(pc([], {role: "Chief Medical Officer"}), o).after.map(a => a.bonus);
+    eq("Chief Medical Officer (Core p. 137): an assisted Medicine task, 1 bonus Momentum; not unassisted, not another department, not another role",
+      [cmo({dept: "medicine", assisted: true}), cmo({dept: "medicine"}), cmo({dept: "science", assisted: true}), mods(pc([], {role: "Ship's Doctor"}), {dept: "medicine", assisted: true}).after.length],
+      [[1], [], [], 0]);
+    eq("Open and Insightful (Species p. 101): assisting with Insight or Reason, a re-roll and 1 bonus Momentum; not with Control",
+      [[mods(pc([{name: "Open and Insightful"}]), {asAttr: "insight"}, "assist").re.length, mods(pc([{name: "Open and Insightful"}]), {asAttr: "reason"}, "assist").after[0].bonus], ns(pc([{name: "Open and Insightful"}]), {asAttr: "control"}, "assist")],
+      [[1, 1], []]);
+    const tt = o => rows(npc([{name: "Technical Teamwork"}]), o, "assist");
+    eq("Technical Teamwork (A&A p. 101): an NPC assisting; ticked to start with only when task and assist both use Engineering; never a player character's",
+      [tt({dept: "engineering", asDept: "engineering"})[0].w, !!tt({dept: "engineering", asDept: "science"})[0].w, tt({dept: "conn", asDept: "conn"}).length, ns(pc([{name: "Technical Teamwork"}]), {dept: "engineering", asDept: "engineering"}, "assist").length],
+      ["", true, 0, 0]);
+    eq("High-Resolution Sensors (Core p. 223): the ship's Sensors assist; asks about combat, so starts unticked",
+      [ns({id: "s1", name: "Ship", kind: "ship", special: [{name: "High-Resolution Sensors"}]}, {shipSys: "sensors"}, "ship"), ns({id: "s1", name: "Ship", kind: "ship", special: [{name: "High-Resolution Sensors"}]}, {shipSys: "weapons"}, "ship").length, R.talentMods(rows({id: "s1", name: "Ship", kind: "ship", special: [{name: "High-Resolution Sensors"}]}, {shipSys: "sensors"}, "ship"), {}, 2).after.length],
+      [["High-Resolution Sensors"], 0, 0]);
+    eq("The Spice of Life (Species p. 67): a new attribute + department this mission puts 1 Momentum in before the dice; a used pair doesn't",
+      [mods(pc([{name: "The Spice of Life"}]), {newPair: true}).gain, ns(pc([{name: "The Spice of Life"}]), {newPair: false}).length, mods(pc([{name: "Bold"}]), {}).gain],
+      [1, 0, 0]);
+    eq("species abilities that grant talents (rules.js abilityTalents): a Betazoid picks one of two; a Medusan has both",
+      [R.abilityTalents({ability: {grants: {pick: 1, from: ["Telepathy", "Empathy"]}}}, "Empathy"), R.abilityTalents({ability: {grants: {pick: 1, from: ["Telepathy", "Empathy"]}}}, ["Bold"]).left, R.abilityTalents({ability: {grants: {pick: 2, from: ["Telepathy", "Telepathic Projection"]}}}).got, R.abilityTalents({ability: {}}).from],
+      [{got: ["Empathy"], left: 0, choose: true, from: ["Telepathy", "Empathy"], n: 1}, 1, ["Telepathy", "Telepathic Projection"], []]);
+    delete R.speciesName;
+  }
   eq("Warrior's Spirit's blade or bat'leth needs no Escalation; another heavy blade does", [R.stdIssueWpn({special: [{name: "Warrior's Spirit"}]}, {name: "Heavy blade (bat'leth)"}), R.stdIssueWpn({special: []}, {name: "Heavy blade (bat'leth)"})], [true, false]);
 }
 // species in play (Core p. 154; Species Sourcebook pp. 10, 11, 65, 102 and 103)
@@ -1048,6 +1109,15 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     R.talentMoment([{name: "Data", special: [{name: "Studious"}, {name: "Quick Survey"}]}, {name: "Troi", special: [{name: "Well-Informed"}]}], "start", sp, 1).map(r => r.n + ":" + r.who),
     ["Quick Survey:Data", "Well-Informed:Troi", "Studious:Data"]
   );
+  // with the pools as the scene begins: Close-Knit Crew below the holders, Threat Awareness over twice the players
+  const ka = [{name: "Saru", special: [{name: "Threat Awareness"}, {name: "Close-Knit Crew"}]}, {name: "Tilly", special: [{name: "Close-Knit Crew"}, {name: "Emergency Response"}]}],
+    at = o => R.talentMoment(ka, "scene", sp, 1, o).map(r => r.n);
+  eq("moments: Threat Awareness when Threat is over twice the players; Close-Knit Crew below the holders here (Species p. 63; Core p. 149)",
+    [at({momentum: 1, threat: 9, players: 4}), at({momentum: 2, threat: 8, players: 4}), R.talentMoment(ka, "scene", sp, 1).length],
+    [["Close-Knit Crew", "Threat Awareness"], [], 2]);
+  eq("moments: Emergency Response as a scene starts (24th Century Crew p. 22); Sokath for a Tamarian's value use (Species p. 36)",
+    [R.talentMoment(ka, "start", sp, 1).map(r => r.n + ":" + r.who), R.talentMoment([{name: "Dathon", species: "Child of Tama", special: []}], "value", sp, 1).map(r => r.n)],
+    [["Emergency Response:Tilly"], ["Sokath, His Eyes Uncovered"]]);
 }
 // ---- batch 3: ship combat (Core pp. 185, 220 to 225, 303, 305, 308, 309, 311)
 {

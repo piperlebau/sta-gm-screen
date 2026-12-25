@@ -94,11 +94,52 @@ function speciesWeapons(c, ws, sp) {
   // Assimilation Tubules (a Borg implant, Species p. 77)
   if (hasTalent(c, "Assimilation Tubules") && !out.some(w => /assimilation tubules/i.test(w.name || "")))
     out = out.concat({name: "Assimilation Tubules", type: "Melee", injury: "Deadly", severity: 3, size: "1H", qualities: "Debilitating, Intense", escalation: 0});
-  if (hasTalent(c, "Telepathic Projection") && !out.some(w => /telepathic projection/i.test(w.name || "")))
+  // a Medusan has the talent from its species ability, listed or not (Sublime Mind, Hideous Form, Species p. 80)
+  if ((hasTalent(c, "Telepathic Projection") || /^medusan$/i.test(String(sp || "").trim())) && !out.some(w => /telepathic projection/i.test(w.name || "")))
     out = out.concat({name: "Telepathic Projection", type: "Ranged", injury: "Stun, Deadly", severity: 3, size: "", qualities: "Piercing", escalation: 0, attr: "presence"});
   if (hasTalent(c, "Psychokinesis") && !out.some(w => /psychokinesis/i.test(w.name || "")))
     out = out.concat({name: "Psychokinesis", type: "Ranged", injury: "Stun, Deadly", severity: 3, size: "", qualities: "", escalation: 0});
   return out;
+}
+// ---- minds that telepathy can't reach. k: "immune" (immune to telepathy: no Telepathy, Empathy or Telepathic Projection,
+// which reaches any mind "other than those immune to telepathy", Core p. 156), "unread" (telepaths, and for some empaths,
+// can't read or sense them; the books don't say whether Telepathic Projection still harms them: the GM's call), "resists"
+// (a telepathy task on them is harder, Core p. 156)
+const MIND_SPECIES = {
+  Ferengi: {k: "unread", why: "telepaths can't read Ferengi minds", p: "Core p. 106"},
+  Breen: {k: "unread", why: "telepaths and empaths can't detect their thoughts or emotions", p: "Species p. 22"},
+  Changeling: {k: "unread", why: "telepaths and empaths can't detect their thoughts or emotions", p: "Species p. 34; A&A p. 56"},
+  "Vau N'Akat": {k: "immune", why: "their minds are impervious to telepathy", p: "Species p. 110"},
+  Android: {k: "resists", why: "highly resistant to telepathy", p: "Species p. 10"}
+};
+// NPC special rules (Allies and Adversaries): Mind-Shielded (p. 20), the Gorn's Genetic Chameleon (p. 65)
+const MIND_RULES = [
+  [/^mind-?shielded\b/i, {k: "immune", why: "Mind-Shielded: immune to Telepathy, Empathy and Telepathic Projection", p: "A&A p. 20"}],
+  [/^genetic chameleon\b/i, {k: "immune", why: "Genetic Chameleon: immune to telepathy", p: "A&A p. 65"}]
+];
+// c's mind against telepathy, or null. sp: c's species (sheetview.js speciesName)
+function telepathyMind(c, sp) {
+  const r = MIND_RULES.find(([re]) => list(c && c.special).some(s => re.test(String((s && s.name) || "").trim())));
+  if (r) return r[1];
+  const k = Object.keys(MIND_SPECIES).find(n => n.toLowerCase() === String(sp || "").trim().toLowerCase());
+  return k ? MIND_SPECIES[k] : null;
+}
+// "Quark (telepaths can't read Ferengi minds, Core p. 106)" for each mind in ms ([{name, m}])
+const mindsLine = ms => ms.map(x => x.name + " (" + x.m.why + ", " + x.m.p + ")").join("; ");
+// Sublime Mind, Hideous Form (Medusan, Species pp. 80, 81): a corporeal being who sees a Medusan's form without a protective
+// visor suffers a Deadly 5 Injury, Debilitating and Piercing; telepathic species count its Severity as 3. The species the
+// Core calls telepathic by their ability (Betazoid p. 103, Aenar p. 101); the GM judges any other
+const TELEPATHIC_SPECIES = ["Betazoid", "Aenar"];
+const medusanGaze = sp => ({sev: TELEPATHIC_SPECIES.some(n => n.toLowerCase() === String(sp || "").trim().toLowerCase()) ? 3 : 5, type: "Deadly", pierce: true});
+// talents a species ability grants (ability.grants = {pick, from}): each Betazoid has Telepathy or Empathy, picked free in the
+// species step (Core p. 103, ruling R66); a Medusan has Telepathy and Telepathic Projection (Species p. 80). chosen: the pick
+function abilityTalents(sp, chosen) {
+  const g = sp && sp.ability && sp.ability.grants,
+    from = g ? list(g.from) : [];
+  if (!from.length) return {got: [], left: 0, choose: false, from: [], n: 0};
+  const n = clamp(+g.pick || 1, 1, from.length),
+    got = n >= from.length ? from.slice() : [...new Set([].concat(chosen || []).filter(x => from.includes(x)))].slice(0, n);
+  return {got, left: n - got.length, choose: n < from.length, from, n};
 }
 // Extra dice (Core p. 255 and p. 257): free dice from talents still count among the three extra dice a task can have,
 // so bought dice continue the 1, 2, 3 price ladder after them, and a task never rolls more than 5d20.

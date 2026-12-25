@@ -53,6 +53,8 @@ function normalize(s) {
     if (c.allGot) c.allGot = String(c.allGot);
     if (c.precUsed) c.precUsed = String(c.precUsed); // the scene they last used Precautions (roster.js) // the scene they last used I'm Giving It All She's Got! (stations.js)
     if (c.challenged) c.challenged = list(c.challenged).filter(v => list(c.values).includes(v));
+    // The Spice of Life (Species p. 67): the attribute + department pairs used this mission (roller.js rollGain)
+    if (c.pairs) c.pairs = list(c.pairs).filter(p => typeof p === "string" && /^[a-z]+\+[a-z]+$/.test(p)).slice(0, 36);
     // character development (develop.js): personal log, value uses this adventure, call back, awards, Reprimands left over
     if (c.kind === "pc") {
       ["plog", "vuses", "awards"].forEach(k => (c[k] = Array.isArray(c[k]) ? c[k] : []));

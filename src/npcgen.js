@@ -1143,6 +1143,8 @@ function genPerson(o, ctx) {
     const ab = sp.ability;
     if (ab && ab.text && !/Stress|Determination/.test(ab.text)) spRule = [{name: ab.name + " (species)", text: ab.text}];
   } else if (extra) {
+    // Gorn NPCs commonly have Genetic Chameleon (A&A p. 65): talentfx.js and attack.js read it as immune to telepathy
+    if (spName === "Gorn") spRule = [{name: "Genetic Chameleon (species)", text: "Immune to telepathy, and sensors or tricorders can't pick out a single Gorn's life signs (A&A p. 65)."}];
     const any = extra[1] === "any";
     bonus = any ? at.slice(0, 3) : extra[1];
     spNote =
