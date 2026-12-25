@@ -740,7 +740,7 @@
    "If the deadline can be pushed back, such as a patrol that can be delayed, a successful stalling task adds one interval, plus one more per 2 Momentum. Each complication takes one away.",
    "When tasks can run in parallel, use intervals to track who is busy."
   ],
-  "example": "A bomb goes off in 6 minutes, with 1-minute intervals. Opening the casing succeeds with 2 Momentum spent: 1 minute used, 5 left. The next task fails, you allow success at cost, and its complication adds a minute: 3 minutes used, 2 left.",
+  "example": "A bomb goes off in 6 minutes, with 1-minute intervals. Opening the casing succeeds with 2 Momentum spent: 1 minute used, 5 left. The next task fails with a complication, and the GM allows success at cost, which brings a second complication. Each adds a minute: 4 minutes used, 1 left (p. 270).",
   "keywords": [
    "timed challenge",
    "countdown",

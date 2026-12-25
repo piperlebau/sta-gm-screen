@@ -547,7 +547,7 @@
     [
      "Ready",
      "Major",
-     "Hold a major action for a trigger."
+     "Hold a major action for a trigger. It is lost if the trigger hasn't happened by your next turn."
     ],
     [
      "Other task",

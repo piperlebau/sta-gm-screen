@@ -83,7 +83,7 @@ const TERMS = [
     "reserve",
     /\breserve power\b/,
     "Reserve Power",
-    "Spare power the ship starts each scene with. Reroute Power, Regenerate Shields and Warp use it up; the Regain Power action gets it back.",
+    "Spare power the ship starts each scene with. Reroute Power, Regenerate Shields and Warp use it up; the Regain Power action gets it back. NPC ships have none, but count as having it to go to warp (Core p. 296; Technical Manual p. 19).",
     "Core p. 185"
   ],
   ["regain", /\bregain power\b/, "Regain Power", "A major action that gets the ship's Reserve Power back.", "Core p. 303"],
@@ -140,7 +140,7 @@ const TERMS = [
     "complication",
     /\bcomplications?\b/,
     "Complication",
-    "A problem from a roll of 20 (or another number in the complication range). The GM turns it into trouble, such as a new trait, unless it is bought off by adding 2 Threat (p. 258).",
+    "A problem from a roll of 20 (or another number in the complication range). The GM turns it into trouble, such as a new trait, unless it is bought off: a player character adds 2 Threat (p. 258); for an NPC, the GM spends 2 Threat (p. 326).",
     "Core pp. 258 to 259"
   ],
   [

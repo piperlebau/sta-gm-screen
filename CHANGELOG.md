@@ -3,6 +3,24 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Recheck of new text: 12 fixes
+
+- Checked 291 items against the books with exact quotes (docs/check/recheck-1225.md): 276 Correct. A random sample of 60 earlier Correct items held (59, the other a page range).
+- Fixed: the Time pressure example (4 intervals used, 1 left, Core p. 270); Ready lost at the next turn (p. 300); Telepathy's blocking task (p. 156); Venomous attacks against it (p. 352); Overseer in combat only (Species p. 113); the card's Determination line (Directives, Special Technique, p. 262); no Stress back from Relentless or Cold-Blooded Supremacy while Fatigued (p. 278); Project Manager's team Impact (Technical Manual p. 11); the Reserve Power and Complication glossary entries (pp. 296, 326; Technical Manual p. 19); the forcefield text to match R16; the Captain's Yacht cite (p. 220); the torpedo page range.
+- Verified stamps updated for the 276 Correct items.
+
+## 2026-12-25 HANDOFF and helper briefs tidied
+
+- HANDOFF section 1 now holds her current standards: no facts from memory, exact short quotes with pages then a labelled reading, no generic "you", plain explanations on request, the work mode, no invented content, Memory Alpha links only.
+- Sections 2 to 4: the real clone path, the /tmp/chk book text and the evidence tool, the zip command as used.
+- Section 9 lists only open work (history stays here); the artifact slugs moved to section 4.
+- docs/helpers/README.md: the accuracy-check tools and two reporting lessons.
+
+## 2026-12-25 Help: the hit steps match the hit dialog
+
+- The hit steps shown with Help on now follow the card's Pool first switch, say that an ally adds Threat (Core p. 347), count a Massive NPC's three Injuries (Core p. 368), include cover in Protection and say that an uncontrolled supporting character can't avoid (Core p. 145). The dialog keeps its one page reference (DESIGN.md rule 4). Before, they always said Personal Threat first and always said Defeated.
+- The other Help steps (rolls, ship damage, extended tasks, first-session walkthrough) were checked against the books on 12-24 and still match the app.
+
 ## 2026-12-25 NPC maker: unused homemade-bonus code removed
 
 - Species picker: removed the unused "homemade bonus" group and label (Gorn, Tholian and Borg have book +1s, Allies and Adversaries pp. 64, 96, 40), and the unused GF helper.

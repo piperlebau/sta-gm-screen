@@ -470,7 +470,7 @@ function shipHit(c, o, rnd) {
   return {out, d, shaken, breaches};
 }
 
-// ---- starship weapons (pp. 226 to 229): energy type and mount, or torpedo type; damage gains the Weapons bonus
+// ---- starship weapons (pp. 226 to 230): energy type and mount, or torpedo type; damage gains the Weapons bonus
 const ENERGY_T = [
   ["Antiproton Beam", "High Yield"],
   ["Disruptor", "Intense"],
@@ -1355,9 +1355,11 @@ function detAfter(c, n, o) {
     if (!(x.id in out.stress)) out.stress[x.id] = was;
     out.lines.push(x.name + " recovers " + got + " Stress (" + why + ").");
   };
-  if (hasSpecial(c, "Relentless")) rec(c, 2, "Relentless, Species p. 69");
+  // a Fatigued character recovers Stress only by resting or with an ally's help (Core p. 278): Relentless and Cold-Blooded
+  // Supremacy don't say otherwise (the Breen talent on Species p. 23 has to say so outright)
+  if (hasSpecial(c, "Relentless") && !isFatigued(c)) rec(c, 2, "Relentless, Species p. 69");
   if (n > 0) return out;
-  if (o.task && hasSpecial(c, "Cold-Blooded Supremacy")) rec(c, +o.task.diff || 0, "Cold-Blooded Supremacy, Species p. 125");
+  if (o.task && hasSpecial(c, "Cold-Blooded Supremacy") && !isFatigued(c)) rec(c, +o.task.diff || 0, "Cold-Blooded Supremacy, Species p. 125");
   const crew = list(o.crew).filter(x => x && x !== c && !x.defeated && (x.kind === "pc" || x.kind === "support"));
   crew
     .filter(x => x.sceneId === c.sceneId && speciesHas(x, "Risian", "Clarity in Peace"))

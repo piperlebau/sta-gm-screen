@@ -303,7 +303,7 @@ const GEN_KEYS = [
       at: "insight",
       fo: "Telepathy",
       tr: "Telepathic",
-      rule: ["Telepathy", "You sense surface thoughts and emotions of most nearby living beings and talk telepathically with empaths, telepaths and those you know extremely well. You cannot switch this off except against resistant beings. Singling out minds or searching memories needs a task, harder in difficult conditions. (Core p. 156)"]
+      rule: ["Telepathy", "You sense surface thoughts and emotions of most nearby living beings and talk telepathically with empaths, telepaths and those you know extremely well. You can't choose not to sense those nearby, except beings resistant to telepathy. Picking out one mind in a crowd, searching a mind for thoughts or memories, or blocking out nearby minds each needs a task, harder when it's stressful, crowded or the target resists. (Core p. 156)"]
     }
   ],
   [
@@ -537,7 +537,7 @@ const GEN_CRULE = {
     "Once per encounter, an opposed Presence + Command or Security task; anyone who ties or fails is knocked prone."
   ],
   toolUser: ["Tool User", "Not self-aware, but can learn to use simple tools and devices."],
-  venom: ["Venomous", "Delivers toxins with its attacks: an attack by it can carry a venom trait, and the GM decides what it does (Core p. 352)."],
+  venom: ["Venomous", "Delivers toxins: an attack by it, or against it, can carry a venom trait, and the GM decides what it does (Core p. 352)."],
   massive: ["Massive", "Must suffer three Injuries before it is Defeated (Core p. 368)."]
 };
 const GEN_CKEYS = [

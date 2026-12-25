@@ -63,7 +63,7 @@ const TALENT_FX_MORE = [
   {n: "Gunship Diplomacy", w: () => "Talking down an enemy to force a ceasefire, after their side lost 1 Notable or Major NPC or 2 Minor NPCs, or their ship took a Breach", s: "The first die you buy is free.", fx: {free: 1}}, // 24th Century Crew p. 22
   {n: "The Power of Math", w: () => "A task that needs precise calculations", s: "Ignore Difficulty added for lacking tools, and the first die you buy is free.", fx: {free: 1}}, // Technical Manual p. 12
   // Technical Manual p. 11: the team the holder named for a project they began (up to their Command) assists at no extra cost
-  {n: "Project Manager", t: c => !!c.xa, w: () => "A technical project you began, and the assistants are on your team", s: "No Momentum or Threat for the extra assistant. (Each team member's Impact is 1 higher on its extended task.)", fx: {freeAssist: 1}},
+  {n: "Project Manager", t: c => !!c.xa, w: () => "A technical project you began, and the assistants are on your team", s: "No Momentum or Threat for the extra assistant. (Each team member's Impact is 1 higher on its extended task. The team is up to your Command rating in characters.)", fx: {freeAssist: 1}},
   {n: "Meticulous Analysis", w: () => "Scanning or studying unidentified phenomena", s: "On a success, you may spend 2 Momentum for an extra roll at once: Reason + the same department and focus, Difficulty 0, no dice bought. Each success is 1 more Momentum for this task.", res: "ok"}, // Species p. 17
   // non-player characters' special rules (holder npc means never a player character; Healthy Suspicions is also the
   // Cardassian species ability, Core p. 104, which works differently)

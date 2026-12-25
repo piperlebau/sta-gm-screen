@@ -1434,6 +1434,8 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("Relentless: gaining recovers 2 Stress (Species p. 69)", [k.stress, r.stress, r.offers.length], [3, {k: 5}, 0]);
   R.detAfter(k, -1, {crew: [k]});
   eq("Relentless: spending recovers 2 too", k.stress, 1);
+  k.stress = k.stressMax; R.detAfter(k, -1, {crew: [k]});
+  eq("Relentless: no Stress back while Fatigued (only rest or an ally, Core p. 278)", k.stress, k.stressMax);
   let x = pc("x", {species: "Xindi-Reptilian", special: sp("Cold-Blooded Supremacy"), stress: 6});
   R.detAfter(x, -1, {crew: [x], task: {diff: 3}});
   eq("Cold-Blooded Supremacy: spent on a task, Stress equal to its Difficulty (Species p. 125)", x.stress, 3);

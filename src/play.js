@@ -307,7 +307,7 @@ function valueDlg(c) {
       <div id="vSpendWrap"><label for="vHow">Benefit</label><select id="vHow">${
         det && det.table ? det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`) : html`<option>Spent</option>`
       }${hasTalent(c, "Spirit of Discovery") ? html`<option value="${SPIRIT}">${SPIRIT}: add 3 Momentum to the group pool (Core p. 152)</option>` : ""}${
-        hasSpecial(c, "Overseer") ? html`<option value="${OVERSEER}">${OVERSEER}: their Assist or Direct this turn helps two allies, not one (Species p. 113)</option>` : ""
+        hasSpecial(c, "Overseer") ? html`<option value="${OVERSEER}">${OVERSEER}: their Assist or Direct in combat this turn helps two allies, not one (Species p. 113)</option>` : ""
       }</select>${
         hasTalent(c, "The Ends Justify the Means") && det && det.table
           ? html`<div id="vHow2W" hidden><label for="vHow2">Second benefit (The Ends Justify the Means, a Directive: Core p. 152)</label><select id="vHow2">${det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`)}</select></div>`
