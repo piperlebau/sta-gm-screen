@@ -998,6 +998,7 @@ function detBox(dr, mom) {
       ? html`<p class="sub">Deep Determination: ${c.name} could have spent Determination here and didn't. Once a mission, ${DEEP_COST} Momentum buys 1 (Species p. 68).</p><div class="cardBtns"><button type="button" class="btn" data-r="detx" data-v="deep">${DEEP_COST} Momentum${left >= DEEP_COST ? " from this roll" : " from the pool"} for 1 Determination</button></div>`
       : ""
   }</div>`;
+}
 // The Spice of Life (Species p. 67): the holder's attribute + department pair counts as used this mission, and a ticked row
 // puts 1 Momentum into the pool before the dice (roster.js clears c.pairs as the mission ends)
 function rollGain(c, s) {
