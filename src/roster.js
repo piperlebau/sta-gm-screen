@@ -136,7 +136,9 @@ function npcBtns(c) {
   const R = npcRules(c);
   return html`${usesThreat(c) && list(c.values).length ? html`<button class="btn" data-c="nval">Use a value</button>` : ""}${
     R.fastRecovery && list(c.injuries).some(j => j.sev) ? html`<button class="btn" data-c="fastrec">Fast Recovery</button>` : ""
-  }${hasTalent(c, "Threat Gesture") && !c.defeated && c.gestured !== c.sceneId ? html`<button class="btn" data-c="gesture">Threat Gesture</button>` : ""}<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>`;
+  }${hasTalent(c, "Threat Gesture") && !c.defeated && c.gestured !== c.sceneId ? html`<button class="btn" data-c="gesture">Threat Gesture</button>` : ""}${
+    commodoreOk(c) ? html`<button class="btn" data-c="commodore">Commodore: give 1 Determination</button>` : ""
+  }<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>`;
 }
 function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
@@ -329,6 +331,7 @@ $("#roster").addEventListener("click", ev => {
     }
     if (a === "fat") return shutDlg(c);
     if (a === "nval") return npcValueDlg(c);
+    if (a === "commodore") return commodoreDlg(c);
     if (a === "fastrec") return fastRecDlg(c);
     if (a === "gesture") return gestureDlg(c);
     if (a === "poolfirst") {
@@ -524,6 +527,16 @@ const stressOpts = (c, sev, defy) => stressTaken(c, sev, {sceneId: c.sceneId, sp
 // a hit's choice as an LCARS action pill: what it is, then what it does (mockups G3, G4, J2)
 const hAct = (h, name, detail, pri) =>
   html`<button type="button" class="btn hAct${pri ? " pri" : ""}" data-h="${h}"><b>${name}</b>${detail ? html`<small>${detail}</small>` : ""}</button>`;
+// Because We Feel Like It (a Terran talent, Species p. 109): once an adventure, attacked: +1 Determination
+onDlg("bwg", b => {
+  const c = dlg.hitChar;
+  if (!c || detUsed(c, "bwgain")) return;
+  detUse(c, "bwgain");
+  detGain(c, "Because We Feel Like It: attacked, Species p. 109");
+  b.hidden = true;
+  save();
+  renderRoster();
+});
 function hitDlg(c) {
   panelPart("combat");
   hitReq.from = "";
@@ -536,7 +549,11 @@ function hitDlg(c) {
       <input id="hName" type="text" placeholder="Disruptor burn">
       ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${getDownWho(c).length ? html`<label class="chk"><input id="hGetDown" type="checkbox"> Get Down! (${getDownWho(c).join(", ")}): in cover, within Close range of them: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone || getDownWho(c).length ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
       ${isCrew(c) && hasTalent(c, "Adaptive Shielding") ? html`<label class="chk"><input id="hEnergy" type="checkbox"> An energy weapon: roll for Adaptive Shielding first</label>` : ""}${c.kind === "minor" && !hasTalent(c, "Durable") ? html`<label class="chk"><input id="hTough" type="checkbox"> Tougher than they look: a trait lets this Minor NPC avoid it</label>` : ""}
-      <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>
+      <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>${
+        c.kind === "pc" && hasSpecial(c, "Because We Feel Like It") && !detUsed(c, "bwgain")
+          ? html`<div class="trkBtns"><button type="button" class="btn" data-bwg="go">Because We Feel Like It: gain 1 Determination for being attacked (once an adventure)</button></div>`
+          : ""
+      }
       <p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}${passWho(c).length || uncontrolled(c) ? ", 145" : ""}${karagiteOk(c, hitMission()) ? ", 173" : ""}; Chilling${c.kind === "minor" ? ", Tougher than they Look" : ""}${npcRules(c).pff ? ", Personal Force Field" : ""}: Allies and Adversaries${isCrew(c) && (stunImmune(speciesName(c)) || defiant(speciesName(c)) || hasTalent(c, "Adaptive Shielding") || hasTalent(c, "Familiar with Suffering")) ? "; Species Sourcebook" : ""}.</p>`,
     null,
     null,
@@ -692,6 +709,7 @@ function applyHit(c, h, a) {
       c.pthreat -= pay.personal;
       state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
       c.avoided = true;
+      threatSpent(pay.personal + pay.pool); // The Will of the Prophets (play.js)
     }
   } else if (a === "take" || a === "ff") {
     const t = a === "ff" ? "Stun" : type;
@@ -870,6 +888,7 @@ onDrawer("s", b => {
     state.chars.push(ship);
     if (reinf) {
       state.threat -= sc;
+      threatSpent(sc);
       addLog(ship.name + " arrives as reinforcements: " + sc + " Threat spent" + (gut ? " (2 more for Gut Feeling)" : "") + ".", cur().id);
     }
     save();
@@ -1450,6 +1469,8 @@ onDlg("endx", b => {
   }
   state.reversalUsed = false; // a new adventure may have its own Reversal (Core p. 328)
   state.missionNo = (state.missionNo || 1) + 1; // once-a-mission benefits (Intense Defiance, the Karagite Order) come back
+  state.chars.forEach(c => (c.detUsed = {})); // once-a-mission and once-an-adventure Determination rules (rules.js detUsed)
+  state.detOffers = [];
   // a challenged value stays crossed out until it is rewritten (Core p. 167): the personal log, Edit my character or the
   // GM's edit clears it, by changing the value
   if (on("emChal")) {

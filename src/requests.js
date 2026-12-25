@@ -50,8 +50,8 @@ function playerDefine(a, c) {
   if (what === "value" && o.values > 0 && text) {
     c.values = list(c.values).concat(text);
     o.values--;
-    c.det = Math.min(3, (c.det || 0) + 1);
-    said = c.name + " names the value \u201c" + text + "\u201d and gains 1 Determination (Core p. 143).";
+    const g = detAdd(c, 1);
+    said = c.name + " names the value \u201c" + text + "\u201d and gains 1 Determination (Core p. 143)." + (g.lost ? "" : detChanged(c, 1).text);
   } else if (what === "focus" && o.focuses > 0 && text) {
     c.focuses = list(c.focuses).concat(text);
     o.focuses--;

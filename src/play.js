@@ -267,6 +267,15 @@ function valueDlg(c) {
     isChallenged(c, v)
       ? html`<option disabled>${v} (challenged: rewrite it at the end of the mission)</option>`
       : html`<option>${v}</option>`;
+  // Determination without a value: the Commanding Officer's gift (Core p. 135), Because We Feel Like It (Species p. 109),
+  // and a counselling scene with the Ship's Counselor (Core p. 138)
+  const others = state.chars.filter(x => x !== c && x.kind === "pc" && !x.defeated),
+    co = hasRole(c, "co", state.coId) && others.length,
+    bw = hasSpecial(c, "Because We Feel Like It"),
+    couns = state.chars.filter(x => x !== c && hasRole(x, "counselor") && !x.defeated && !detUsed(x, "counsel")),
+    chal = list(c.challenged).filter(v => list(c.values).includes(v)),
+    cou = couns.length && chal.length,
+    extra = co || bw || cou;
   openDlg(
     c.name + ": values",
     html`${
@@ -274,24 +283,46 @@ function valueDlg(c) {
         ? html`<label for="vWhich">Value or Directive</label><select id="vWhich">${vals.map(opt)}${dirs.map(v => html`<option value="Directive: ${v}">Directive: ${v}</option>`)}</select>`
         : html`<p class="alert">${c.name} has no values to use${vals.length ? " until the challenged ones are rewritten" : " yet"}, and there are no Directives. Add them on the sheet or in the scene first.</p>`
     }
-      <label for="vDo">What happens</label><select id="vDo">
-      <option value="spend">It helps: spend 1 Determination</option>
+      ${any || extra ? html`<label for="vDo">What happens</label>` : ""}<select id="vDo"${any || extra ? "" : " hidden"}>${
+        any
+          ? html`<option value="spend">It helps: spend 1 Determination</option>
       <option value="challenge">It gets in the way, and they go against it: gain 1 Determination</option>
-      <option value="comply">It gets in the way, and they give in to it: gain 1 Determination</option></select>
+      <option value="comply">It gets in the way, and they give in to it: gain 1 Determination</option>`
+          : ""
+      }${co ? html`<option value="give">Commanding Officer: spend 1 to give another character 1 (no value needed)</option>` : ""}${
+        bw
+          ? html`<option value="bwspend"${detUsed(c, "bwspend") ? " disabled" : ""}>Because We Feel Like It: spend 1 without a value (once an adventure${detUsed(c, "bwspend") ? ", used" : ""})</option>
+          <option value="bwgain"${detUsed(c, "bwgain") ? " disabled" : ""}>Because We Feel Like It: attacked or hindered, gain 1 (once an adventure${detUsed(c, "bwgain") ? ", used" : ""})</option>`
+          : ""
+      }${cou ? html`<option value="counsel">Counselling scene: rewrite a crossed-out value now and gain 1</option>` : ""}</select>
+      ${co ? html`<div id="vGiveW" hidden><label for="vGive">Who gets it (someone they can communicate with)</label><select id="vGive">${others.map(x => html`<option value="${x.id}">${x.name} (${String(x.det || 0)} of 3)</option>`)}</select></div>` : ""}
+      ${
+        cou
+          ? html`<div id="vCouW" hidden>${couns.length > 1 ? html`<label for="vCouBy">The counselor</label><select id="vCouBy">${couns.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>` : html`<input type="hidden" id="vCouBy" value="${couns[0].id}">`}
+          <label for="vCouOld">The crossed-out value</label><select id="vCouOld">${chal.map(v => html`<option>${v}</option>`)}</select>
+          <label for="vCouNew">The value, rewritten</label><input id="vCouNew" type="text" maxlength="120"></div>`
+          : ""
+      }
       <div id="vSpendWrap"><label for="vHow">Benefit</label><select id="vHow">${
         det && det.table ? det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`) : html`<option>Spent</option>`
-      }${hasTalent(c, "Spirit of Discovery") ? html`<option value="${SPIRIT}">${SPIRIT}: add 3 Momentum to the group pool (Core p. 152)</option>` : ""}</select>${
+      }${hasTalent(c, "Spirit of Discovery") ? html`<option value="${SPIRIT}">${SPIRIT}: add 3 Momentum to the group pool (Core p. 152)</option>` : ""}${
+        hasSpecial(c, "Overseer") ? html`<option value="${OVERSEER}">${OVERSEER}: their Assist or Direct this turn helps two allies, not one (Species p. 113)</option>` : ""
+      }</select>${
         hasTalent(c, "The Ends Justify the Means") && det && det.table
           ? html`<div id="vHow2W" hidden><label for="vHow2">Second benefit (The Ends Justify the Means, a Directive: Core p. 152)</label><select id="vHow2">${det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`)}</select></div>`
           : ""
-      }${/quchha/i.test(speciesName(c)) && det && det.table ? html`<label class="chk"><input type="checkbox" id="vAmb"> Superior Ambition: add 3 Threat for a second benefit</label><div id="vAmbW"><label for="vAmb2">Second benefit</label><select id="vAmb2">${det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`)}</select></div>` : ""}${hasTalent(c, "Orb Experience") ? html`<p class="sub">Orb Experience (Core p. 151): once a session, with the value from the vision, two benefits, or 2 Determination instead of 1.</p>` : ""}<div id="vTalW" hidden><label for="vTal">The talent, for the rest of this scene (they must meet its requirements)</label>
+      }${/quchha/i.test(speciesName(c)) && det && det.table ? html`<label class="chk"><input type="checkbox" id="vAmb"> Superior Ambition: add 3 Threat for a second benefit</label><div id="vAmbW"><label for="vAmb2">Second benefit</label><select id="vAmb2">${det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`)}</select></div>` : ""}${hasTalent(c, "Orb Experience") ? html`<p class="sub">Orb Experience (Core p. 151): once a session, with the value from the vision, two benefits, or 2 Determination instead of 1.</p>` : ""}${
+        list(c.awards).includes(COCHRANE) && !detUsed(c, "cochrane") && det && det.table
+          ? html`<label class="chk"><input type="checkbox" id="vCoch"> Cochrane Medal of Excellence: a task with the medal's focus, so a second benefit (once a mission, Core p. 173)</label><div id="vCochW" hidden><label for="vCoch2">Second benefit</label><select id="vCoch2">${det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`)}</select></div>`
+          : ""
+      }<div id="vTalW" hidden><label for="vTal">The talent, for the rest of this scene (they must meet its requirements)</label>
       <input id="vTal" list="vTalL" maxlength="60"><datalist id="vTalL">${DATA.filter(e => e.section === "talents").map(e => html`<option value="${e.title}"></option>`)}</datalist></div></div>
       <div id="vCompWrap"><label for="vComp">The complication (optional: it goes on the scene as a trait)</label>
       <input id="vComp" type="text" maxlength="80"></div>
       <label class="chk" id="vFaithW" hidden><input id="vFaith" type="checkbox"> Faith of the Heart: also put 1 Momentum into the pool</label>
       <p class="hint" id="vHint"></p><div id="vCb"></div>
       <p id="vMsg" class="sub" aria-live="polite">Determination now ${c.det} of 3. Nobody holds more than 3; any extra is lost.</p>
-      ${any ? html`<div class="trkBtns"><button type="button" class="btn pri" data-val="go">Record it</button></div>` : ""}`,
+      ${any || extra ? html`<div class="trkBtns"><button type="button" class="btn pri" data-val="go">Record it</button></div>` : ""}`,
     null,
     null,
     () => {
@@ -303,14 +334,26 @@ function valueDlg(c) {
         dlg.cbFor = which;
         $("#vCb").innerHTML = callBackHtml(c, which);
       }
-      $("#vSpendWrap").hidden = act !== "spend";
+      const free = ["give", "bwspend", "bwgain", "counsel"].includes(act); // no value or Directive involved
+      if ($("#vWhich")) $("#vWhich").hidden = $("label[for=vWhich]").hidden = free;
+      if ($("#vGiveW")) $("#vGiveW").hidden = act !== "give";
+      if ($("#vCouW")) $("#vCouW").hidden = act !== "counsel";
+      if ($("#vCochW")) $("#vCochW").hidden = !$("#vCoch").checked;
+      $("#vCb").hidden = free;
+      $("#vSpendWrap").hidden = act !== "spend" && act !== "bwspend";
       $("#vTalW").hidden = !/special technique/i.test($("#vHow").value); // Special Technique: which talent (p. 262)
       if ($("#vHow2W")) $("#vHow2W").hidden = !dir;
       // Faith of the Heart (Human, Core p. 107): a value, not a Directive, used to gain or spend Determination
-      $("#vFaithW").hidden = !faithOf(c) || dir || !$("#vWhich");
+      $("#vFaithW").hidden = !faithOf(c) || dir || !$("#vWhich") || free;
       $("#vCompWrap").hidden = act !== "comply";
-      $("#vHint").textContent =
-        act === "spend"
+      $("#vHint").textContent = free
+        ? {
+            give: "The Commanding Officer spends 1 so someone they can communicate with gains 1. It needn't come from a value. Core p. 135.",
+            bwspend: "Once an adventure, spend 1 with no value that fits. Nothing goes in the personal log. Species p. 109.",
+            bwgain: "Once an adventure, when they are attacked, or someone acts directly to hinder or defy them. Nothing goes in the personal log. Species p. 109.",
+            counsel: "Once a mission, the counselor spends a scene with them. At its end they rewrite the value now, not at the mission's end, and gain 1. Core p. 138."
+          }[act]
+        : act === "spend"
           ? "Spend when a value or Directive fits what they are doing. Core p. 262."
           : act === "challenge"
             ? (dir
@@ -326,16 +369,18 @@ function valueDlg(c) {
 onDlg("val=go", () => {
   const c = state.chars.find(x => x.id === dlg.valFor);
   if (!c) return;
-  const which = $("#vWhich").value,
-    act = $("#vDo").value,
+  const act = $("#vDo").value,
+    free = ["give", "bwspend", "bwgain", "counsel"].includes(act),
+    which = $("#vWhich") && !free ? $("#vWhich").value : "",
     how = $("#vHow").value,
     dir = which.startsWith("Directive: "),
     m = $("#vMsg");
-  if (act === "spend" && c.det < 1) {
+  if ((act === "spend" || act === "give" || act === "bwspend") && c.det < 1) {
     m.textContent = c.name + " has no Determination to spend.";
     m.className = "alert";
     return;
   }
+  if (free) return valFree(c, act, how);
   let text;
   const faith = !$("#vFaithW").hidden && $("#vFaith").checked && !dir;
   if (act === "spend") {
@@ -346,15 +391,18 @@ onDlg("val=go", () => {
     // Superior Ambition (Klingon QuchHa', Species p. 64): add 3 Threat for two benefits
     const amb = $("#vAmb") && $("#vAmb").checked ? $("#vAmb2").value : "";
     if (amb) state.threat += 3;
-    text = c.name + " spent Determination on “" + which + "”: " + how + (how2 ? ", and " + how2 + " (The Ends Justify the Means)" : "") + (amb ? ", and " + amb + " (Superior Ambition: +3 Threat)" : "") + (got ? ", " + st.slice(0, 60) + " for the rest of the scene" : "") + ". Now " + c.det + " of 3.";
+    // Cochrane Medal of Excellence (Core p. 173): once a mission, on a task with the medal's focus, two benefits
+    const coch = $("#vCoch") && $("#vCoch").checked ? $("#vCoch2").value : "";
+    if (coch) detUse(c, "cochrane");
+    text = c.name + " spent Determination on “" + which + "”: " + how + (how2 ? ", and " + how2 + " (The Ends Justify the Means)" : "") + (amb ? ", and " + amb + " (Superior Ambition: +3 Threat)" : "") + (coch ? ", and " + coch + " (Cochrane Medal of Excellence)" : "") + (got ? ", " + st.slice(0, 60) + " for the rest of the scene" : "") + ". Now " + c.det + " of 3.";
     if (how === SPIRIT) {
       state.momentum = Math.min(6, state.momentum + 3); // Spirit of Discovery (p. 152)
       text += " The pool is now " + state.momentum + ".";
     }
+    text += detChanged(c, -1).text;
   } else {
-    const before = c.det;
-    c.det = Math.min(3, c.det + 1);
-    const now = " Determination now " + c.det + " of 3" + (c.det === before ? ": they already had 3, so the extra point is lost." : ".");
+    const g = detAdd(c, 1);
+    const now = " Determination now " + c.det + " of 3" + (g.lost ? ": they already had 3, so the extra point is lost." : "." + detChanged(c, 1).text);
     if (act === "challenge") {
       if (!dir) c.challenged = [...new Set(list(c.challenged).concat(which))];
       text =
@@ -376,18 +424,74 @@ onDlg("val=go", () => {
     state.momentum = Math.min(6, state.momentum + 1);
     text += " Faith of the Heart: 1 Momentum into the pool, now " + state.momentum + ".";
   }
-  addLog(text, c.sceneId);
-  notifyChar(c, text);
-  save();
-  pools(); // Faith of the Heart, Spirit of Discovery and Superior Ambition change the pools
-  renderRoster();
-  renderScene();
-  closeDlg();
+  valDone(c, text);
   if (act === "spend" && /inspiration/i.test(how)) pushTo(c, {kind: "reroll"});
 });
+function valDone(c, text) {
+  if (text) {
+    addLog(text, c.sceneId);
+    notifyChar(c, text);
+  }
+  save();
+  pools(); // Faith of the Heart, Spirit of Discovery, Superior Ambition and the Executive Officer change the pools
+  renderRoster();
+  renderScene();
+  renderIncoming();
+  closeDlg();
+}
+// Determination with no value: the Commanding Officer's gift (Core p. 135), Because We Feel Like It (Species p. 109; nothing
+// goes in the personal log), a counselling scene (Core p. 138)
+function valFree(c, act, how) {
+  let text;
+  if (act === "give") {
+    const t = charById($("#vGive").value);
+    if (!t || t === c) return;
+    c.det -= 1;
+    text = c.name + ", Commanding Officer, spends 1 Determination (now " + c.det + " of 3) to give " + t.name + " 1 (Core p. 135)." + detChanged(c, -1).text;
+    addLog(text, c.sceneId);
+    notifyChar(c, text);
+    detGain(t, "from " + c.name + ", Commanding Officer");
+    return valDone(c, "");
+  } else if (act === "bwspend") {
+    if (detUsed(c, "bwspend")) return;
+    detUse(c, "bwspend");
+    c.det -= 1;
+    const st = /special technique/i.test(how) ? $("#vTal").value.trim() : "",
+      got = st && stGrant(c, st, c.sceneId);
+    text = c.name + " spent Determination with no value (Because We Feel Like It, Species p. 109): " + how + (got ? ", " + st.slice(0, 60) + " for the rest of the scene" : "") + ". Now " + c.det + " of 3.";
+    if (how === SPIRIT) {
+      state.momentum = Math.min(6, state.momentum + 3);
+      text += " The pool is now " + state.momentum + ".";
+    }
+    text += detChanged(c, -1).text;
+  } else if (act === "bwgain") {
+    if (detUsed(c, "bwgain")) return;
+    detUse(c, "bwgain");
+    detGain(c, "Because We Feel Like It: attacked or hindered, Species p. 109");
+    return valDone(c, "");
+  } else if (act === "counsel") {
+    const by = charById($("#vCouBy").value),
+      from = $("#vCouOld").value,
+      to = $("#vCouNew").value.trim().slice(0, 120),
+      i = list(c.values).indexOf(from);
+    if (!to) return $("#vCouNew").focus();
+    if (!by || i < 0) return;
+    detUse(by, "counsel");
+    c.values[i] = to;
+    c.challenged = list(c.challenged).filter(v => v !== from && list(c.values).includes(v));
+    text = c.name + " rewrites “" + from + "” as “" + to + "” after a counselling scene with " + by.name + " (Ship's Counselor, once a mission, Core p. 138).";
+    addLog(text, c.sceneId);
+    detGain(c, "the counselling scene");
+    return valDone(c, "");
+  }
+  valDone(c, text);
+  if (/inspiration/i.test(how) && act === "bwspend") pushTo(c, {kind: "reroll"});
+}
 
 // Faith of the Heart: the Human species ability (Core p. 107)
 const SPIRIT = "Spirit of Discovery"; // a Determination benefit only its holders have (Core p. 152)
+const OVERSEER = "Overseer"; // the Vorta talent's benefit (Species p. 113): normal requirements apply, so a value is needed
+const COCHRANE = "Cochrane Medal of Excellence"; // rules.js AWARDS
 const faithOf = c => !!c && c.kind === "pc" && talentMoment([c], "value", speciesName, 1).length > 0;
 // Keeping the initiative (Core p. 260 Momentum table: 2, Immediate; not again until an opponent has acted)
 // an ally NPC takes its turns on the players' side (the owner's ruling, 2026-12-03, after Modiphius's 2e "Jem'Hadar" example of play)
@@ -647,6 +751,7 @@ function spendAct(how) {
     addLog("GM undid: " + l.text, cur().id);
     const c = state.chars.find(x => x.id === l.charId);
     if (c && l.det != null) c.det = l.det;
+    Object.entries(l.stress || {}).forEach(([id, v]) => (x => x && (x.stress = v))(charById(id)));
     if (c && l.unchallenge) c.challenged = list(c.challenged).filter(v => v !== l.unchallenge);
     if (l.inbox) state.inbox = (state.inbox || []).filter(x => x.id !== l.inbox);
     if (c && l.vuse) unnoteValueUse(c, l.vuse);
@@ -707,9 +812,10 @@ function playerValue(a, c) {
     dir = v.startsWith("Directive: "),
     ok = dir ? (state.directives || []).includes(v.slice(11)) : list(c.values).includes(v) && !isChallenged(c, v);
   if (!ok || !["challenge", "comply"].includes(a.act)) return;
-  const before = c.det;
-  c.det = Math.min(3, c.det + 1);
-  const now = " Determination " + c.det + " of 3" + (c.det === before ? ": they already had 3, so the extra point is lost." : ".");
+  const before = c.det,
+    g = detAdd(c, 1),
+    r = g.lost ? {text: "", stress: {}} : detChanged(c, 1);
+  const now = " Determination " + c.det + " of 3" + (g.lost ? ": they already had 3, so the extra point is lost." : "." + r.text);
   let text, inbox;
   if (a.act === "challenge") {
     if (!dir) c.challenged = [...new Set(list(c.challenged).concat(v))];
@@ -732,7 +838,8 @@ function playerValue(a, c) {
     det: before,
     unchallenge: a.act === "challenge" && !dir ? v : "",
     inbox,
-    vuse
+    vuse,
+    stress: r.stress // Relentless: the Stress it recovered comes back with an Undo
   };
   if (!dir && faithOf(c)) text += " Faith of the Heart: they may also put 1 Momentum into the pool (Core p. 107).";
   addLog(text, c.sceneId);
@@ -744,12 +851,132 @@ function playerDet(a, c) {
   if (!c || c.kind !== "pc" || c.det < 1) return;
   c.det -= 1;
   const v = String(a.value || "").slice(0, 160),
-    how = String(a.how || "Moment of inspiration").slice(0, 60);
+    how = String(a.how || "Moment of inspiration").slice(0, 60),
+    // a re-roll is spent on a task roll: the phone sends its Difficulty (Cold-Blooded Supremacy)
+    r = detChanged(c, -1, a.diff != null ? {task: {diff: clamp(+a.diff || 0, 0, 9)}} : {});
   if (v) noteValueUse(c, v, "+");
   if (a.tal && stGrant(c, a.tal, c.sceneId)) addLog(c.name + " has " + String(a.tal).slice(0, 60) + " for the rest of the scene (Special Technique).", c.sceneId);
-  addLog(c.name + " spent Determination" + (v ? " on \u201c" + v + "\u201d" : "") + ": " + how + ". Now " + c.det + " of 3.", c.sceneId);
+  addLog(c.name + " spent Determination" + (v ? " on \u201c" + v + "\u201d" : "") + ": " + how + ". Now " + c.det + " of 3." + r.text, c.sceneId);
   save();
+  pools();
   renderRoster();
+  renderIncoming();
+}
+// the Commanding Officer's gift from a phone (Core p. 135): 1 of theirs to another player character, no value needed
+function playerDetGive(a, c) {
+  const t = charById(String(a.to || ""));
+  if (!c || c.kind !== "pc" || c.det < 1 || !hasRole(c, "co", state.coId) || !t || t === c || t.kind !== "pc") return;
+  c.det -= 1;
+  addLog(c.name + ", Commanding Officer, spends 1 Determination (now " + c.det + " of 3) to give " + t.name + " 1 (Core p. 135)." + detChanged(c, -1).text, c.sceneId);
+  detGain(t, "from " + c.name + ", Commanding Officer");
+  save();
+  pools();
+  renderRoster();
+  renderIncoming();
+}
+// after a phone roll (rules.js detRoll): Unyielding Resolve gives the spent point back on a failure; Deep Determination
+// buys 1 for 3 Momentum from the pool (the phone saves the roll's Momentum first). The GM page checks both again.
+function playerDetRoll(a, c) {
+  if (!c || c.kind !== "pc") return;
+  if (a.k === "unyielding" && detRoll(c, {spent: true, ok: false}).unyielding) detGain(c, "Unyielding Resolve: the task failed, Species p. 14");
+  else if (a.k === "deep" && detRoll(c, {ok: true, canSpend: true}).deep && state.momentum >= DEEP_COST) {
+    state.momentum -= DEEP_COST;
+    detUse(c, "deep");
+    detGain(c, "Deep Determination: " + DEEP_COST + " Momentum, once a mission, Species p. 68");
+  } else return;
+  save();
+  pools();
+  renderRoster();
+  renderIncoming();
+}
+
+// ---- Determination gained or spent: what follows it (rules.js detAfter). Stress recovered is applied and returned as a
+// sentence (r.text, with a leading space) for the caller's log line; the choices go into Incoming (state.detOffers).
+// Veteran's d20 is rolled here unless the table uses real dice, when Incoming asks for it. r.stress: Stress before, by id.
+function detChanged(c, n, o) {
+  const r = detAfter(c, n, Object.assign({crew: state.chars.filter(isCrew), co: state.coId}, o)),
+    more = [];
+  r.offers.forEach(x => {
+    if (x.k === "vet" && !realDice()) return more.push(vetRoll(c, d20()));
+    state.detOffers = list(state.detOffers)
+      .concat(Object.assign({id: uid()}, x))
+      .slice(-8);
+  });
+  r.text = r.lines.concat(more).map(t => " " + t).join("");
+  return r;
+}
+// Veteran (Core p. 128): the d20 against Control; at or under, the point comes straight back. Returns the sentence.
+function vetRoll(c, die) {
+  const ctl = (c.attributes || {}).control || 0;
+  if (!veteranRegains(c, die)) return "Veteran: " + die + " is over Control " + ctl + ", so the point is spent.";
+  return "Veteran: " + die + " is at or under Control " + ctl + ", so " + c.name + " regains it." + detGainText(c);
+}
+// one point given back or gained from a rule (not the card's stepper): the gain, and what follows it, as a sentence
+function detGainText(c) {
+  const g = detAdd(c, 1);
+  if (g.lost) return " " + c.name + " already had 3, so it is lost.";
+  return " Determination " + g.now + " of 3." + detChanged(c, 1).text;
+}
+// c gains 1 Determination from a rule: logged and sent to their phone
+function detGain(c, why) {
+  const text = c.name + " gains 1 Determination (" + why + ")." + detGainText(c);
+  addLog(text, c.sceneId);
+  notifyChar(c, text);
+  return text;
+}
+// Incoming's Determination cards: Veteran's d20 with real dice, the Executive Officer's 3 Momentum
+function detOfferItems() {
+  return list(state.detOffers)
+    .map(x => {
+      const c = charById(x.charId),
+        by = x.byId ? charById(x.byId) : null;
+      if (!c || (x.k === "xo" && !by)) return null;
+      if (x.k === "vet")
+        return {
+          type: "Determination",
+          need: true,
+          title: "Veteran: " + c.name + " rolls a d20",
+          text: "They spent Determination. At or under their Control of " + ((c.attributes || {}).control || 0) + ", it comes straight back (Core p. 128).",
+          btns: [["At or under", "dof", "yes", x.id, 1], ["Over", "dof", "no", x.id]]
+        };
+      return {
+        type: "Determination",
+        need: true,
+        title: "Executive Officer: " + c.name + " spent Determination",
+        text:
+          "If " + by.name + " is in communication with " + c.name + ", they may spend " + XO_COST + " Momentum, or add " + XO_COST + " Threat (Immediate), so " + c.name + " regains the point (Core pp. 136 and 260). The pool has " + state.momentum + ".",
+        btns: (state.momentum >= XO_COST ? [[XO_COST + " Momentum", "dof", "m", x.id, 1]] : []).concat([["Add " + XO_COST + " Threat", "dof", "t", x.id, state.momentum < XO_COST ? 1 : 0], ["No", "dof", "no", x.id]])
+      };
+    })
+    .filter(Boolean);
+}
+function detOfferAct(id, how) {
+  const x = list(state.detOffers).find(y => y.id === id);
+  if (!x) return;
+  state.detOffers = state.detOffers.filter(y => y !== x);
+  const c = charById(x.charId),
+    by = x.byId ? charById(x.byId) : null;
+  if (c && x.k === "vet" && how !== "no") {
+    const text = c.name + ": Veteran, the d20 is at or under Control, so they regain the point." + detGainText(c);
+    addLog(text, c.sceneId);
+    notifyChar(c, text);
+  } else if (c && by && x.k === "xo" && (how === "m" || how === "t")) {
+    if (how === "m" && state.momentum < XO_COST) return renderIncoming();
+    if (how === "m") state.momentum -= XO_COST;
+    else state.threat += XO_COST;
+    detGain(c, by.name + ", Executive Officer: " + (how === "m" ? XO_COST + " Momentum" : XO_COST + " Threat added"));
+  }
+  save();
+  pools();
+  renderRoster();
+  renderIncoming();
+}
+// The Will of the Prophets (Core p. 102): the GM spent n Threat at once (the pool and an NPC's Personal Threat)
+function threatSpent(n) {
+  prophetsDue(state.chars, n).forEach(c => {
+    detUse(c, "prophets");
+    detGain(c, "The Will of the Prophets: the GM spent " + n + " Threat at once, once an adventure, Core p. 102");
+  });
 }
 {
   const rs = renderScene;

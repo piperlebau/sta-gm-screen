@@ -14,7 +14,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 const expose =
-  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, crewProtection, shipTalentReq, shutAttrs, shutCount, implantsOf, stdIssueWpn, isFatigued, fatigueTask, shipTalentNamed, talentWithChoice, speciesProtRated, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteBonus, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, threatPay, npcRuleThreat, deadlyFreeBy, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, resistStress, sensorSuites, setAlert, ALERTS, shipTalentMods, hasCloak, protoAssist, cloakProto, cloakDiff, canTarget, cloakMod, cloakOn, cloakOff, roleIs, calibrateDmg, stressTaken, defiant, defyRecoverOk, stunImmune, karagiteOk, uncontrolled, KARAGITE});";
+  "\n;Object.assign(this, {QUALITY, TERMS, termify, packCode, unpackCode, html, raw, SafeHtml, ATTR, DEPT, SYS, cap, clamp, list, d20, BUY, scoreDie, rollTally, isShip, structBonus, shipResistance, shipShields, totalBreaches, SYSHIT, shipHit, ENERGY_T, MOUNT_T, TORP_T, buildWeapon, wType, refitWeapon, wQual, hasQ, versOf, qName, fireQuals, dmgCost, devCostOf, spendTotals, inScope, campSpeciesOk, campEnvOk, campCareerOk, campEventStatus, makeLifepath, isChallenged, usableValues, talentKey, hasTalent, frameShip, refitsDue, stressRule, stressAttr, stressMaxOf, isFatigued, shutAttr, fatigueTask, defendSuccesses, isDying, oppGain, oppSet, stGrant, stExpire, creatureProt, intensiveDepts, talentReq, sepKind, sepSection, sepRejoin, startingThreat, focusFor, CIP, cipDerive, cipOpenText, diceBuy, MAX_RANGE, extraAssists, TURN_CONDS, condsEnding, glanceOn, speciesProtection, isSmallCraft, sysDamage, talentRows, talentMods, speciesWeapons, healDept, talentProtection, crewProtection, shipTalentReq, shutAttrs, shutCount, implantsOf, stdIssueWpn, isFatigued, fatigueTask, shipTalentNamed, talentWithChoice, speciesProtRated, breachDiff, repOf, repRange, repTally, arcNeed, arcLength, callBackable, devChange, extraFocuses, supTalents, SHRUG, shrugsOf, shrugStress, emotionPotency, cleanStance, stanceOf, reachDiff, attackStance, aimReroll, guardDiff, guardEnds, repTask, RECOVER, recoverOk, REST, recoverStress, EXTRA_MAJOR, directCost, extraMajorUsed, TALENT_MOMENTS, talentMoment, momentLines, shieldMarks, shieldMax, shieldsToggle, rerouteOn, rerouteBonus, rerouteAdd, rerouteUse, enginesDestroyed, coreBreach, coreRoll, regenAmount, regainDiff, powerSaved, TAL_AGAIN, talBase, talAgainOk, talNextCopy, talChoicesTaken, TAL_EXCLUDES, talChoiceKey, talentWithChoice, npcRules, MASSIVE_INJURIES, injuryDefeats, fitnessRoll, fastRecover, npcSpend, threatPay, npcRuleThreat, deadlyFreeBy, NPC_VALUE, escOpts, escAdded, gearEsc, oneHandDiff, FORCEFIELD, socialSeverity, resistStress, sensorSuites, setAlert, ALERTS, shipTalentMods, hasCloak, protoAssist, cloakProto, cloakDiff, canTarget, cloakMod, cloakOn, cloakOff, roleIs, calibrateDmg, stressTaken, defiant, defyRecoverOk, stunImmune, karagiteOk, uncontrolled, KARAGITE, DET_MAX, hasRole, hasSpecial, speciesHas, detUsed, detUse, detAdd, detAfter, veteranRegains, XO_COST, prophetsDue, npcValueCost, detRoll, DEEP_COST, oldAsDirt});";
 vm.runInContext(
   "const GEARLIST = " + fs.readFileSync(path.join(root, "data", "gearlist.json"), "utf8") + ";\n" +
     ["common.js", "rules.js", "gear.js", "lifepath.js", "inplay.js", "terms.js", "talentfx.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") +
@@ -1332,6 +1332,60 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("Personal Force Field is Xirel's NPC rule, not the forcefield gear (A&A p. 79)", [R.npcRules({special: [{name: "Personal Force Field"}]}).pff, R.npcRules({ff: "on"}).pff], [true, false]);
   const sh = {scale: 4, breaches: {weapons: 2}};
   eq("Independent Weapon Power: one Weapons breach ignored (TM p. 15)", [R.sysDamage(sh, "weapons").n, R.sysDamage(sh, "weapons", 1).n, R.sysDamage(sh, "weapons").destroyed, R.sysDamage(sh, "weapons", 1).destroyed], [2, 1, true, false]);
+}
+// ---- Determination gained or spent (rules.js detAfter and friends; Core pp. 128, 135 to 138, 262; Species; A&A; Tech Manual)
+{
+  R.speciesName = c => c.species || ""; // sheetview.js on the pages
+  const pc = (name, o) => Object.assign({id: name, name, kind: "pc", sceneId: "s1", det: 1, stress: 5, stressMax: 10, attributes: {control: 9}, special: []}, o),
+    sp = (...n) => n.map(name => ({name}));
+  eq("det: gains stop at 3, the extra is lost", (c => [R.detAdd(c, 1), c.det])(pc("a", {det: 3})), [{was: 3, now: 3, lost: 1}, 3]);
+  eq("det: a spend takes 1", (c => [R.detAdd(c, -1).now, c.det])(pc("a")), [0, 0]);
+  let k = pc("k", {special: sp("Relentless")}),
+    r = R.detAfter(k, 1, {crew: [k]});
+  eq("Relentless: gaining recovers 2 Stress (Species p. 69)", [k.stress, r.stress, r.offers.length], [3, {k: 5}, 0]);
+  R.detAfter(k, -1, {crew: [k]});
+  eq("Relentless: spending recovers 2 too", k.stress, 1);
+  let x = pc("x", {species: "Xindi-Reptilian", special: sp("Cold-Blooded Supremacy"), stress: 6});
+  R.detAfter(x, -1, {crew: [x], task: {diff: 3}});
+  eq("Cold-Blooded Supremacy: spent on a task, Stress equal to its Difficulty (Species p. 125)", x.stress, 3);
+  R.detAfter(x, -1, {crew: [x]});
+  eq("Cold-Blooded Supremacy: not when it isn't spent on a task roll", x.stress, 3);
+  let a1 = pc("a1"),
+    ri = pc("ri", {species: "Risian", stress: 4}),
+    away = pc("away", {species: "Risian", sceneId: "s2", stress: 4});
+  r = R.detAfter(a1, -1, {crew: [a1, ri, away]});
+  eq("Clarity in Peace: an ally spends with the Risian here: both recover 2 (Species p. 100)", [a1.stress, ri.stress, away.stress], [3, 2, 4]);
+  R.detAfter(ri, -1, {crew: [a1, ri]});
+  eq("Clarity in Peace: not when the Risian spends their own", [a1.stress, ri.stress], [3, 2]);
+  R.detAfter(a1, 1, {crew: [a1, ri]});
+  eq("Clarity in Peace: not on a gain", ri.stress, 2);
+  let v = pc("v", {special: sp("Veteran")}),
+    xo = pc("xo", {role: "Executive Officer"}),
+    md = pc("md", {special: sp("Multi-Discipline (Executive Officer)")});
+  r = R.detAfter(v, -1, {crew: [v, xo, md]});
+  eq("Veteran and the XO: offers after a spend (Core pp. 128 and 136)", r.offers, [{k: "vet", charId: "v"}, {k: "xo", charId: "v", byId: "xo"}, {k: "xo", charId: "v", byId: "md"}]);
+  eq("Veteran: no offer on a gain", R.detAfter(v, 1, {crew: [v]}).offers, []);
+  eq("XO: not for their own spend", R.detAfter(xo, -1, {crew: [xo]}).offers, []);
+  eq("Veteran: read from the specials, not the notes", R.detAfter(pc("n", {notes: "A veteran of the Dominion War"}), -1, {crew: []}).offers, []);
+  eq("Veteran: at or under Control regains it", [R.veteranRegains(v, 9), R.veteranRegains(v, 10), R.veteranRegains(v, 1)], [true, false, true]);
+  eq("roles: CO by role or as named at the mission's end, counselor however written", [R.hasRole(pc("c", {role: "Commanding Officer"}), "co"), R.hasRole(pc("c2"), "co", "c2"), R.hasRole(pc("c3"), "co", "zz"), R.hasRole(pc("s", {role: "Ship\u2019s (or Station\u2019s) Counselor"}), "counselor"), R.hasRole(pc("s2", {role: "Counselor"}), "counselor"), R.hasRole({id: "n", kind: "npc", role: "Commanding Officer"}, "co")], [true, true, false, true, true, false]);
+  const baj = pc("baj", {species: "Bajoran"}),
+    baj2 = pc("baj2", {species: "Bajoran"});
+  R.detUse(baj2, "prophets");
+  eq("The Will of the Prophets: 3 or more Threat at once, once an adventure (Core p. 102)", [R.prophetsDue([baj, baj2, a1], 3).map(c => c.id), R.prophetsDue([baj], 2).length], [["baj"], 0]);
+  const xir = {id: "xir", kind: "notable", special: sp("More Latinum Than You Can Imagine")};
+  eq("More Latinum Than You Can Imagine: 1 Threat in a Bargain over valuables (A&A p. 79)", [R.npcValueCost(xir, true), R.npcValueCost(xir, false), R.npcValueCost({special: []}, true)], [1, 3, 3]);
+  const bz = pc("bz", {species: "Barzan"}),
+    kt = pc("kt", {species: "Ktarian"}),
+    wb = pc("wb", {special: sp("Wrote the Book")});
+  eq("Unyielding Resolve: spent and failed (Species p. 14)", [R.detRoll(bz, {spent: true, ok: false}).unyielding, R.detRoll(bz, {spent: true, ok: true}).unyielding, R.detRoll(bz, {ok: false}).unyielding], [true, false, false]);
+  eq("Deep Determination: succeeded, could have spent, didn't (Species p. 68)", [R.detRoll(kt, {ok: true, canSpend: true}).deep, R.detRoll(kt, {ok: true, canSpend: false}).deep, R.detRoll(kt, {ok: true, spent: true, canSpend: true}).deep], [true, false, false]);
+  R.detUse(kt, "deep");
+  eq("Deep Determination: once a mission", R.detRoll(kt, {ok: true, canSpend: true}).deep, false);
+  eq("Wrote the Book: spent on a successful Engineering task (Technical Manual p. 11)", [R.detRoll(wb, {spent: true, ok: true, dept: "engineering"}).double, R.detRoll(wb, {spent: true, ok: true, dept: "science"}).double, R.detRoll(wb, {ok: true, dept: "engineering"}).double], [true, false, false]);
+  const h = pc("h", {special: sp("Old as Dirt")});
+  eq("Old as Dirt: a focus and a Difficulty under the department (Species p. 53)", [R.oldAsDirt(h, true, 3, 4), R.oldAsDirt(h, true, 4, 4), R.oldAsDirt(h, false, 1, 4), R.oldAsDirt(pc("h0", {det: 0, special: sp("Old as Dirt")}), true, 1, 4)], [true, false, false, false]);
+  delete R.speciesName;
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

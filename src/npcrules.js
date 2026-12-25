@@ -18,6 +18,43 @@ function npcArrivals() {
   });
 }
 
+// Commodore (A&A p. 103): once an adventure, the NPC spends 3 Threat so a player character it can communicate with gains
+// 1 Determination. Read from the NPC's special list only (a rank in the notes is not the rule).
+const COMMODORE_COST = 3;
+const commodoreOk = c => !!c && !isCrew(c) && !c.defeated && hasSpecial(c, "Commodore") && !detUsed(c, "commodore");
+function commodoreDlg(c) {
+  const pcs = state.chars.filter(x => x.kind === "pc" && !x.defeated),
+    pay = npcSpend(c, COMMODORE_COST, state.threat, !!c.ally);
+  dlg.commodore = c.id;
+  openDlg(
+    c.name + ": Commodore",
+    html`<p class="sub">Once an adventure, ${COMMODORE_COST} Threat: a player character ${c.name} can communicate with gains 1 Determination. A&amp;A p. 103.</p>${
+      pcs.length
+        ? html`<label for="cmdWho">Who</label><select id="cmdWho">${pcs.map(x => html`<option value="${x.id}">${x.name} (${String(x.det || 0)} of 3)</option>`)}</select>
+          <div class="trkBtns"><button type="button" class="btn pri" data-cmd="go"${pay.ok ? "" : " disabled"}>Give 1 Determination: ${c.ally && !pay.personal ? "add" : "spend"} ${String(COMMODORE_COST)} Threat</button></div>${pay.ok ? "" : html`<p class="alert">Not enough Threat.</p>`}`
+        : html`<p class="alert">There are no player characters.</p>`
+    }`
+  );
+  $("#dlgCancel").textContent = "Cancel";
+}
+onDlg("cmd", () => {
+  const c = charById(dlg.commodore),
+    t = charById($("#cmdWho").value);
+  if (!commodoreOk(c) || !t) return;
+  const pay = npcSpend(c, COMMODORE_COST, state.threat, !!c.ally);
+  if (!pay.ok) return;
+  c.pthreat = (c.pthreat || 0) - pay.personal;
+  state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
+  detUse(c, "commodore");
+  addLog(c.name + " uses Commodore: " + COMMODORE_COST + " Threat (A&A p. 103).", c.sceneId);
+  threatSpent(pay.personal + pay.pool); // The Will of the Prophets (play.js)
+  detGain(t, "from " + c.name + ", Commodore");
+  closeDlg();
+  save();
+  pools();
+  renderRoster();
+});
+
 // NPC values (p. 346): against them, +3 Personal Threat; for them, 3 Threat for one of Determination's benefits
 function npcValueDlg(c) {
   dlg.nval = c.id;
@@ -31,7 +68,11 @@ function npcValueDlg(c) {
         det && det.table ? det.table.rows.map(r => html`<option value="${r[0]}">${r[0]}: ${r[2]}</option>`) : html`<option>Determination's benefit</option>`
       }</select><div class="trkBtns"><button type="button" class="btn pri" data-nv="help"${pay.ok ? "" : " disabled"}>It helps: ${
         c.ally ? (pay.personal ? pay.personal + " Personal Threat" + (pay.add ? ", add " + pay.add + " Threat" : "") : "add " + NPC_VALUE + " Threat") : "spend " + NPC_VALUE + " Threat"
-      }</button><button type="button" class="btn" data-nv="hurt">It works against them: +${String(NPC_VALUE)} Personal Threat</button></div>
+      }</button>${
+        hasSpecial(c, "More Latinum Than You Can Imagine") && npcSpend(c, 1, state.threat, !!c.ally).ok
+          ? html`<button type="button" class="btn" data-nv="bargain">It helps, in a Bargain over valuable items: 1 Threat (More Latinum Than You Can Imagine, A&amp;A p. 79)</button>`
+          : ""
+      }<button type="button" class="btn" data-nv="hurt">It works against them: +${String(NPC_VALUE)} Personal Threat</button></div>
       <p class="hint">NPCs have no Determination. Spending: ${c.poolFirst ? "the pool first, then Personal Threat" : "Personal Threat first, then the pool"} (${String(c.pthreat || 0)} Personal Threat now; switch on the card)${pay.ok ? "" : html`: not enough Threat`}. Against them, the 3 go on their Personal Threat, even past its starting amount.</p><p class="cite">Rules: Core pp. 262 and 346${c.ally ? ", 347" : ""}.</p>`,
     null,
     null,
@@ -47,12 +88,14 @@ onDlg("nv", b => {
     c.pthreat = (c.pthreat || 0) + NPC_VALUE;
     addLog(c.name + "'s value “" + v + "” works against them: +" + NPC_VALUE + " Personal Threat (Core p. 346).", c.sceneId);
   } else {
-    const pay = npcSpend(c, NPC_VALUE, state.threat, !!c.ally);
+    const cost = npcValueCost(c, b.dataset.nv === "bargain"),
+      pay = npcSpend(c, cost, state.threat, !!c.ally);
     if (!pay.ok) return;
     c.pthreat -= pay.personal;
     state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
     const how = [pay.personal ? pay.personal + " Personal" : "", pay.pool ? pay.pool + " from the pool" : "", pay.add ? pay.add + " added to the pool" : ""].filter(Boolean).join(", ");
-    addLog(c.name + " uses the value “" + v + "”: " + $("#nvHow").value + " (" + NPC_VALUE + " Threat: " + how + ", Core p. 346).", c.sceneId);
+    addLog(c.name + " uses the value “" + v + "”: " + $("#nvHow").value + " (" + cost + " Threat: " + how + (cost < NPC_VALUE ? ", More Latinum Than You Can Imagine, A&A p. 79" : ", Core p. 346") + ").", c.sceneId);
+    threatSpent(pay.personal + pay.pool); // The Will of the Prophets (play.js)
   }
   closeDlg();
   save();

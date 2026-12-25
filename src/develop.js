@@ -73,14 +73,15 @@ function callBack(c, v, entryId) {
   const e = list(c.plog).find(x => x.id === entryId);
   if (!e || c.cb || e.called) return;
   e.called = true;
-  const before = c.det;
-  c.det = Math.min(3, (c.det || 0) + 1);
+  const g = detAdd(c, 1);
   c.cb = {entry: e.id, v, title: e.title};
-  const text = c.name + " called back to “" + e.title + "” with “" + v + "”: a milestone at the end of this adventure. Determination " + c.det + " of 3" + (c.det === before ? " (they already had 3)." : ".");
+  const r = g.lost ? {text: "", stress: {}} : detChanged(c, 1),
+    text = c.name + " called back to “" + e.title + "” with “" + v + "”: a milestone at the end of this adventure. Determination " + c.det + " of 3" + (g.lost ? " (they already had 3)." : "." + r.text);
   addLog(text, c.sceneId);
   notifyChar(c, text);
   save();
   renderRoster();
+  return r.stress;
 }
 
 // the same from a phone (the player decides, p. 167): checked here, and the GM can undo it, which is the veto. A vetoed
@@ -90,8 +91,8 @@ function playerCallBack(a, c) {
   const v = String(a.value || "").slice(0, 160),
     e = list(c.values).includes(v) && !isChallenged(c, v) ? callBackable(c, v).find(x => x.id === String(a.entry || "")) : null;
   if (!e) return;
-  const before = c.det;
-  callBack(c, v, e.id);
+  const before = c.det,
+    stress = callBack(c, v, e.id);
   state.lastSpend = {
     id: uid(),
     n: 0,
@@ -100,7 +101,8 @@ function playerCallBack(a, c) {
     title: c.name + " called back to an earlier adventure",
     text: c.name + " called back to \u201c" + e.title + "\u201d with \u201c" + v + "\u201d. Undo is the GM's veto.",
     det: before,
-    callback: e.id
+    callback: e.id,
+    stress
   };
   save();
   renderSpend();

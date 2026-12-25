@@ -146,6 +146,7 @@ onDlg("rs", b => {
     c.pthreat -= pay.personal;
     state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
     c.avoided = true;
+    threatSpent(pay.personal + pay.pool); // The Will of the Prophets (play.js)
     addLog(c.name + " resists the request: " + sev + " Threat (Core pp. 278 and 280).", c.sceneId);
   }
   closeDlg();

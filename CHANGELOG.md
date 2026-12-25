@@ -72,6 +72,29 @@ Format:
 - Not built, questions for the owner: Tactical Maneuvers (c24 p. 22), Tactical Countermeasures (TM p. 12).
 - Tests: rules (19 checks), gm mods1225. docs/rules/modifiers.json: 18 entries now code.
 
+## 2026-12-25 Determination gained or spent (Claude Opus 5.5)
+- One helper for what follows a gain or spend (rules.js detAfter, play.js detChanged), called by the value dialog, the
+  roller (die set to 1, re-roll, Old as Dirt), the phone's actions (value, spend, die set to 1, re-roll, call back,
+  Creation in Play value) and every rule below that gives a point. The card steppers stay manual.
+- Applied: Relentless (2 Stress on a gain or spend), Cold-Blooded Supremacy (Stress = Difficulty when spent on a task
+  roll; the phone now sends the Difficulty), Clarity in Peace (a Risian in the scene: both recover 2), Veteran (d20 vs
+  Control, rolled at once; with Real dice Incoming asks). An Undo of a phone value or call back puts the Stress back.
+- Incoming: the Executive Officer's 3 Momentum (or 3 Threat, Immediate) so an ally regains a spent point.
+- Value dialog: the Commanding Officer's gift (also a phone button); Because We Feel Like It (spend with no value, gain
+  when attacked or hindered; once an adventure each; the hit dialog offers the gain too); a counselling scene with the
+  Ship's Counselor (rewrite a crossed-out value now, +1; once a mission per counselor); Overseer as a benefit; the
+  Cochrane Medal's second benefit (once a mission; the roller also offers a free re-roll after Perfect Opportunity).
+- Roller and phone result: Unyielding Resolve (a button to regain the point after a failure), Deep Determination
+  (3 Momentum for 1, once a mission), Wrote the Book (Momentum doubled), Old as Dirt (a tick: success with no dice).
+- The Will of the Prophets: called where the GM pays Threat in one go (play.js threatSpent); An NPC's Personal Threat
+  counts. Commodore (A&A p. 103): an NPC card button. More Latinum Than You Can Imagine: a Bargain tick in the roller
+  and a 1-Threat button in the NPC value dialog (rules.js npcValueCost).
+- Once-a-mission and once-an-adventure uses: c.detUsed, cleared at End the mission; offers: state.detOffers.
+- Readings to confirm: a point lost to the cap of 3 doesn't count as a gain for Relentless; a point given back
+  (Veteran, XO, Unyielding Resolve) does.
+- Not built: Trauma (23rd Century Campaign Guide p. 21), a question for the owner (see the report).
+- docs/rules/modifiers.json: 20 entries now code or shown (180 missing). Tests: rules (Determination block), gm det1225.
+
 ## 2026-12-25 Fixes from the rule-modifier recheck
 - An NPC with Killer's Instinct can attack Deadly at 0 Threat (roller check and attack dialog now match the free cost).
 - Warrior's Spirit's standard-issue blade or bat'leth no longer charges Escalation the first time it is used.

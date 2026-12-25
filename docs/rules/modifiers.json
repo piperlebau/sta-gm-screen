@@ -3352,9 +3352,9 @@
 "book": "species",
 "page": 69,
 "effect": "Gaining or spending Determination recovers 2 Stress.",
-"handled": "missing",
-"where": "src/play.js (Determination dialog)",
-"note": ""
+"handled": "code",
+"where": "src/rules.js:detAfter",
+"note": "Same build as Relentless above."
 },
 {
 "mechanic": "stress-recovery",
@@ -3374,9 +3374,9 @@
 "book": "species",
 "page": 100,
 "effect": "Ally spends Determination: both recover 2 Stress.",
-"handled": "missing",
-"where": "src/play.js (Determination dialog)",
-"note": ""
+"handled": "code",
+"where": "src/rules.js:detAfter",
+"note": "Each spend by another crew member with a Risian in the same scene: both recover 2 Stress, applied and logged; Undo puts phone-side changes back."
 },
 {
 "mechanic": "stress-recovery",
@@ -3440,9 +3440,9 @@
 "book": "species",
 "page": 125,
 "effect": "Spending Determination on a task recovers Stress equal to Difficulty.",
-"handled": "missing",
-"where": "src/roller.js",
-"note": ""
+"handled": "code",
+"where": "src/rules.js:detAfter",
+"note": "Spent on a task roll (GM roller and the phone's die set to 1 or re-roll, which now send the Difficulty)."
 },
 {
 "mechanic": "stress-recovery",
@@ -5343,9 +5343,9 @@
 "book": "core",
 "page": 135,
 "effect": "Give your Determination to another.",
-"handled": "missing",
-"where": "src/play.js:valueDlg",
-"note": ""
+"handled": "code",
+"where": "src/play.js:valFree; src/play.js:playerDetGive; src/player.js:pGiveDlg",
+"note": "Value dialog option and a phone button; the target gains 1 (max 3), and what follows a spend and a gain runs (rules.js detAfter). Also for whoever the GM named commanding officer at the last mission's end (state.coId)."
 },
 {
 "mechanic": "determination",
@@ -5354,9 +5354,9 @@
 "book": "core",
 "page": 136,
 "effect": "Ally regains spent point for 3 Momentum.",
-"handled": "missing",
-"where": "src/play.js:valueDlg",
-"note": ""
+"handled": "code",
+"where": "src/rules.js:detAfter; src/play.js:detOfferItems; src/play.js:detOfferAct",
+"note": "After an ally's spend, Incoming offers each XO (role or Multi-Discipline) 3 Momentum or 3 Threat (Immediate, p. 260); the GM confirms they are in communication."
 },
 {
 "mechanic": "determination",
@@ -5365,9 +5365,9 @@
 "book": "core",
 "page": 138,
 "effect": "Early value rewrite gives 1.",
-"handled": "missing",
-"where": "src/develop.js",
-"note": ""
+"handled": "code",
+"where": "src/play.js:valFree",
+"note": "Value dialog option for a character with a crossed-out value when another crew member is a Ship's Counselor who hasn't counselled this mission: the value is rewritten now and they gain 1. The assist-die re-roll half of the role is not part of this entry."
 },
 {
 "mechanic": "determination",
@@ -5508,9 +5508,9 @@
 "book": "core",
 "page": 173,
 "effect": "Once a mission: two benefits.",
-"handled": "missing",
-"where": "src/play.js:valueDlg",
-"note": "text only in rules.js AWARDS (development dialog)"
+"handled": "code",
+"where": "src/play.js:valueDlg (vCoch); src/roller.js:cochReroll",
+"note": "Value dialog: a second benefit. Roller: after Perfect Opportunity with a focus ticked, a free re-roll tile. Once a mission; the GM confirms the focus is the medal's (the app doesn't store which)."
 },
 {
 "mechanic": "determination",
@@ -5519,9 +5519,9 @@
 "book": "core",
 "page": 128,
 "effect": "Spend: d20 <= Control refunds it.",
-"handled": "missing",
-"where": "src/play.js:valueDlg; src/roller.js",
-"note": ""
+"handled": "code",
+"where": "src/rules.js:detAfter; src/play.js:vetRoll; src/play.js:detOfferAct",
+"note": "Every spend (GM and phone). Rolled at once; with Real dice on, Incoming asks whether the d20 was at or under Control. Read from the sheet's specials only (not notes), so the lifepath step's name never triggers it."
 },
 {
 "mechanic": "determination",
@@ -5530,9 +5530,9 @@
 "book": "core",
 "page": 102,
 "effect": "Bajoran: +1 when GM spends 3+ Threat.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_MOMENTS",
-"note": "no Threat-spend reminder"
+"handled": "code",
+"where": "src/play.js:threatSpent; src/rules.js:prophetsDue",
+"note": "Called where the GM spends Threat in one go: the Spend dialog, roller costs and NPC values, Avoid Injury, reinforcements, resisting requests, social dice, extended-task Threat, Commodore. An NPC's Personal Threat counts as Threat spent. Once an adventure (cleared at End the mission)."
 },
 {
 "mechanic": "determination",
@@ -5574,9 +5574,9 @@
 "book": "species",
 "page": 14,
 "effect": "Barzan: refund on failure.",
-"handled": "missing",
-"where": "src/roller.js",
-"note": "species data only"
+"handled": "code",
+"where": "src/roller.js:detBox; src/player.js:pDetHtml; src/rules.js:detRoll",
+"note": "A button once the task has failed after Determination was spent on it (the GM or player presses it when no more re-rolls will change the result)."
 },
 {
 "mechanic": "determination",
@@ -5585,9 +5585,9 @@
 "book": "species",
 "page": 53,
 "effect": "Horta: spend to auto-succeed.",
-"handled": "missing",
-"where": "src/roller.js",
-"note": ""
+"handled": "code",
+"where": "src/roller.js:oldAsDirtSync; src/rules.js:oldAsDirt",
+"note": "A roller tick when a focus is picked and the Difficulty is under the department, with a value or Directive (the normal requirement, p. 262). The task succeeds with no dice: no Momentum, no complications."
 },
 {
 "mechanic": "determination",
@@ -5607,9 +5607,9 @@
 "book": "species",
 "page": 68,
 "effect": "Ktarian: 3 Momentum for 1.",
-"handled": "missing",
-"where": "src/play.js",
-"note": ""
+"handled": "code",
+"where": "src/roller.js:detBox; src/player.js:pDetHtml; src/rules.js:detRoll",
+"note": "A button after a success when they held a point and a value or Directive and spent none. GM roller pays from the roll's Momentum, else the pool; the phone pays from the pool. Once a mission."
 },
 {
 "mechanic": "determination",
@@ -5618,9 +5618,9 @@
 "book": "species",
 "page": 69,
 "effect": "Recover 2 Stress on gain/spend.",
-"handled": "missing",
-"where": "src/play.js:valueDlg",
-"note": ""
+"handled": "code",
+"where": "src/rules.js:detAfter",
+"note": "Every gain or spend that isn't a manual stepper change: value dialog, roller, phone actions, call back, Creation in Play, gifts and refunds. A point lost to the cap of 3 counts as no gain."
 },
 {
 "mechanic": "determination",
@@ -5629,9 +5629,9 @@
 "book": "species",
 "page": 100,
 "effect": "Risian: both recover 2 Stress.",
-"handled": "missing",
-"where": "src/play.js:valueDlg",
-"note": ""
+"handled": "code",
+"where": "src/rules.js:detAfter",
+"note": "Same build as the Risian entry above."
 },
 {
 "mechanic": "determination",
@@ -5651,9 +5651,9 @@
 "book": "species",
 "page": 109,
 "effect": "Spend without a value; gain when attacked.",
-"handled": "missing",
-"where": "src/play.js:valueDlg",
-"note": "dialog requires a value or Directive"
+"handled": "code",
+"where": "src/play.js:valFree; src/roster.js:hitDlg",
+"note": "Value dialog: spend with no value, or gain when attacked or hindered, each once an adventure, with no value-use note (no personal log). The hit dialog offers the gain too."
 },
 {
 "mechanic": "determination",
@@ -5662,9 +5662,9 @@
 "book": "species",
 "page": 113,
 "effect": "Assist/Direct to two allies.",
-"handled": "missing",
-"where": "src/play.js",
-"note": ""
+"handled": "shown",
+"where": "src/play.js:valueDlg (OVERSEER)",
+"note": "A benefit in the value dialog (a value is needed, as the talent says); the second ally's assist or Direct is the GM's to apply."
 },
 {
 "mechanic": "determination",
@@ -5673,9 +5673,9 @@
 "book": "species",
 "page": 125,
 "effect": "Recover Stress = Difficulty.",
-"handled": "missing",
-"where": "src/roller.js",
-"note": ""
+"handled": "code",
+"where": "src/rules.js:detAfter",
+"note": "Same build as idx 312."
 },
 {
 "mechanic": "determination",
@@ -5717,9 +5717,9 @@
 "book": "tm",
 "page": 11,
 "effect": "Engineering spend doubles Momentum.",
-"handled": "missing",
-"where": "src/roller.js",
-"note": "Technical Manual talent"
+"handled": "code",
+"where": "src/rules.js:detRoll; src/roller.js:rollShow; src/player.js:tally",
+"note": "Applied whenever Determination was spent on the roll (die set to 1 or re-roll) and an Engineering task succeeds: GM roller and phone."
 },
 {
 "mechanic": "determination",
@@ -5739,9 +5739,9 @@
 "book": "aa",
 "page": 79,
 "effect": "Xirel: 1 Threat instead of 3.",
-"handled": "missing",
-"where": "src/npcrules.js",
-"note": "A&A NPC not in app"
+"handled": "code",
+"where": "src/rules.js:npcValueCost; src/roller.js:nvCost; src/npcrules.js:npcValueDlg",
+"note": "The GM ticks that a Bargain over valuable items is on the table (roller), or picks the 1-Threat button (value dialog)."
 },
 {
 "mechanic": "determination",
@@ -5750,9 +5750,9 @@
 "book": "aa",
 "page": 103,
 "effect": "NPC gives a PC 1 Determination.",
-"handled": "missing",
-"where": "src/play.js",
-"note": "A&A NPC not in app"
+"handled": "code",
+"where": "src/npcrules.js:commodoreDlg",
+"note": "Card button on an NPC whose special list has Commodore; 3 Threat (Personal first), once an adventure."
 }
 ]
 }

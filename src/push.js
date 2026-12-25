@@ -279,6 +279,7 @@ onDlg("call=send", async b => {
   if (sent && ct.names.length) {
     // the talents' cost is paid now; the line is the GM's only (it names the NPC)
     ct.pays.forEach(p => payThreat(p.h, p.pay.personal + p.pay.pool + p.pay.add, !!p.h.ally));
+    threatSpent(ct.pays.reduce((n, p) => n + p.pay.personal + p.pay.pool, 0)); // The Will of the Prophets (play.js)
     const paid = ct.pays.map(p => p.h.name + ": " + payWords(p.pay)).join("; ");
     addLog(c.name + "'s roll: " + ct.names.join(", ") + " (+" + ct.diff + " Difficulty" + (paid ? "; Threat " + paid : "") + ").", c.sceneId, "", {gm: true});
     save();
@@ -473,7 +474,10 @@ onDlg("sp", b => {
     return;
   }
   if (k === "m") state.momentum -= n;
-  else state.threat -= n;
+  else {
+    state.threat -= n;
+    threatSpent(n); // The Will of the Prophets (play.js)
+  }
   addLog(
     "Spent " + n + " " + P.name + (b.dataset.what ? ": " + b.dataset.what + (times > 1 ? " \u00d7 " + times : "") : "") + ".",
     cur().id

@@ -41,6 +41,8 @@ function normalize(s) {
   s.lieChecks = Array.isArray(s.lieChecks) ? s.lieChecks.filter(x => x && typeof x === "object") : []; // social.js
   s.guide = !!s.guide;
   s.coId = typeof s.coId === "string" ? s.coId : "";
+  // Determination choices waiting in Incoming: Veteran's d20 with real dice, the Executive Officer's spend (play.js)
+  s.detOffers = Array.isArray(s.detOffers) ? s.detOffers.filter(x => x && typeof x === "object" && x.id && x.charId).slice(-8) : [];
   s.missionTitle = typeof s.missionTitle === "string" ? s.missionTitle : "";
   // which mission this is, counted up by End the mission (roster.js): once-a-mission uses compare with it
   s.missionNo = Math.max(1, parseInt(s.missionNo, 10) || 1);
@@ -63,6 +65,8 @@ function normalize(s) {
       if (!c.msUp || typeof c.msUp !== "object") c.msUp = {attr: {}, dept: {}};
       if (c.cb && typeof c.cb !== "object") c.cb = null;
     }
+    // once-a-mission and once-an-adventure Determination rules (rules.js detUsed): cleared when the mission ends
+    c.detUsed = c.detUsed && typeof c.detUsed === "object" && !Array.isArray(c.detUsed) ? c.detUsed : {};
     // positions in a fight (rules.js cleanStance) and the round of an extra major action (rules.js extraMajorUsed)
     // a ship's Reroute Power, Prepare at Tactical, warp core and Secondary Reactors (batch 3, rules.js)
     if (c.kind === "ship") {
