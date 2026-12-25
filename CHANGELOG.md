@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Her calls on the builders' readings R135 to R143
+- Accepted as built (now by "agreed"): R135 Relentless, R136 The Will of the Prophets, R137 Unyielding Resolve as a
+  button, R139 Executive Officer (the GM confirms), R140 Long-Term Mission (take 1 off before halving or doubling),
+  R141 Heightened Senses (assume the Augment talent), R142 Colony and free dice, R143 No Idle Threat's refund stays.
+- R138 replaced by R144: Clarity in Peace asks each time. Incoming offers Both, Only the one who spent it, Only the
+  Risian, or Neither (rules.js detAfter returns an offer; play.js detOfferAct). Tests changed to match.
+
 ## 2026-12-25 Tidying for faster, safer work (her eight picks)
 - Merges: gm_test.py and phone_test.py find their test parts themselves (any top-level `async def name(b):`), and
   rules_test.js exposes every top-level name of its sources, so neither has a hand-kept list. The other books' talent

@@ -1220,6 +1220,15 @@ function detOfferItems() {
           text: "They spent " + (x.n || 3) + " Threat at once. At or under their Control of " + ((c.attributes || {}).control || 0) + ", 1 Threat comes back to " + (x.pt ? "their Personal Threat" : "the pool") + " (A&A p. 63).",
           btns: [["At or under", "dof", "yes", x.id, 1], ["Over", "dof", "no", x.id]]
         };
+      // Clarity in Peace (Species p. 100): each may recover 2 Stress (asked each time, ruling R138)
+      if (x.k === "clarity" && by)
+        return {
+          type: "Determination",
+          need: true,
+          title: "Clarity in Peace: " + c.name + " spent Determination with " + by.name + " here",
+          text: "Each of them may recover 2 Stress (Species p. 100).",
+          btns: [["Both", "dof", "both", x.id, 1], ["Only the one who spent it", "dof", "spender", x.id], ["Only the Risian", "dof", "risian", x.id], ["Neither", "dof", "no", x.id]]
+        };
       if (x.k === "vet")
         return {
           type: "Determination",
@@ -1253,6 +1262,17 @@ function detOfferAct(id, how) {
   } else if (c && x.k === "nalok") {
     const ctl = (c.attributes || {}).control || 0;
     addLog(c.name + ": " + nalokApply(c, {v: 0, control: ctl, ok: how === "yes", to: x.pt ? "personal" : "pool"}), c.sceneId);
+  } else if (c && by && x.k === "clarity" && how !== "no") {
+    const got = [];
+    [[c, how === "both" || how === "spender"], [by, how === "both" || how === "risian"]].forEach(([who, yes]) => {
+      const n = yes ? recoverStress(who, 2) : 0;
+      if (n) got.push(who.name + " recovers " + n + " Stress");
+    });
+    if (got.length) {
+      const text = got.join("; ") + " (Clarity in Peace, Species p. 100).";
+      addLog(text, c.sceneId);
+      [c, by].forEach(who => notifyChar(who, text));
+    }
   } else if (c && x.k === "vet" && how !== "no") {
     const text = c.name + ": Veteran, the d20 is at or under Control, so they regain the point." + detGainText(c);
     addLog(text, c.sceneId);

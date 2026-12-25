@@ -1442,11 +1442,9 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     ri = pc("ri", {species: "Risian", stress: 4}),
     away = pc("away", {species: "Risian", sceneId: "s2", stress: 4});
   r = R.detAfter(a1, -1, {crew: [a1, ri, away]});
-  eq("Clarity in Peace: an ally spends with the Risian here: both recover 2 (Species p. 100)", [a1.stress, ri.stress, away.stress], [3, 2, 4]);
-  R.detAfter(ri, -1, {crew: [a1, ri]});
-  eq("Clarity in Peace: not when the Risian spends their own", [a1.stress, ri.stress], [3, 2]);
-  R.detAfter(a1, 1, {crew: [a1, ri]});
-  eq("Clarity in Peace: not on a gain", ri.stress, 2);
+  eq("Clarity in Peace: an ally spends with the Risian here: an offer, nothing recovered yet (Species p. 100; ruling R138, asked each time)",
+    [r.offers.filter(x => x.k === "clarity").map(x => x.byId), a1.stress, ri.stress, away.stress], [["ri"], 5, 4, 4]);
+  eq("Clarity in Peace: not when the Risian spends their own, nor on a gain", [R.detAfter(ri, -1, {crew: [a1, ri]}).offers.some(x => x.k === "clarity"), R.detAfter(a1, 1, {crew: [a1, ri]}).offers.some(x => x.k === "clarity")], [false, false]);
   let v = pc("v", {special: sp("Veteran")}),
     xo = pc("xo", {role: "Executive Officer"}),
     md = pc("md", {special: sp("Multi-Discipline (Executive Officer)")});

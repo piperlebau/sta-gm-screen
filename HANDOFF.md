@@ -243,8 +243,8 @@ Subagents (your judgment):
 10. **Rule modifiers (docs/rules/modifiers.json), 12-25:** the eight groups she picked are built and merged (CHANGELOG
    2026-12-25 entries A, B, C1, C2, D, E, F). 75 entries still missing, mostly rare (play 1); triage notes per entry in
    the builders' outputs (summarised in the registry's notes). To build next, with her rulings already made: R129 (rifle
-   mode, every switch +2) and R130 (Exocomp: 1 Stress pays Opportunity 1). For her review: the builders' readings
-   R135 to R143 (by "lead" in rulings.json). Her answers tonight: R118 to R134.
+   mode, every switch +2) and R130 (Exocomp: 1 Stress pays Opportunity 1). Her calls on the builders' readings R135 to R143
+   are DONE (12-25: all accepted except Clarity in Peace, now asked each time, R144). Her answers tonight: R118 to R134.
 
 - **Test suite follow-ups (audit 12-24):** the suites open every card in the roster (`STA_OPEN_ALL`, a layout users
   never see since the 12-15 board); move tests to a helper that focuses the character first. gm `features` forces the

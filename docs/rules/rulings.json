@@ -2648,7 +2648,7 @@
   {
    "id": "R135",
    "date": "2026-12-25",
-   "by": "lead",
+   "by": "agreed",
    "topic": "Relentless counting",
    "ruling": "A Determination point lost to the cap of 3 isn't a gain; a point given back (Veteran, Executive Officer, Unyielding Resolve) is.",
    "pages": [],
@@ -2656,13 +2656,13 @@
    "status": "active",
    "replaced_by": "",
    "where": "src/rules.js:detAfter",
-   "source": "builders' readings of 12-25, not yet put to her",
+   "source": "builders' readings of 12-25; she accepted them on 12-25 after a book check",
    "stale_markers": []
   },
   {
    "id": "R136",
    "date": "2026-12-25",
-   "by": "lead",
+   "by": "agreed",
    "topic": "The Will of the Prophets",
    "ruling": "An NPC's Personal Threat counts as Threat the GM spent; it applies to every Bajoran player character, wherever they are.",
    "pages": [],
@@ -2670,13 +2670,13 @@
    "status": "active",
    "replaced_by": "",
    "where": "src/play.js:threatSpent",
-   "source": "builders' readings of 12-25, not yet put to her",
+   "source": "builders' readings of 12-25; she accepted them on 12-25 after a book check",
    "stale_markers": []
   },
   {
    "id": "R137",
    "date": "2026-12-25",
-   "by": "lead",
+   "by": "agreed",
    "topic": "Unyielding Resolve",
    "ruling": "A button after the failure, not automatic, since a re-roll may still follow.",
    "pages": [],
@@ -2684,7 +2684,7 @@
    "status": "active",
    "replaced_by": "",
    "where": "src/roller.js",
-   "source": "builders' readings of 12-25, not yet put to her",
+   "source": "builders' readings of 12-25; she accepted them on 12-25 after a book check",
    "stale_markers": []
   },
   {
@@ -2695,8 +2695,8 @@
    "ruling": "Applied automatically though the book says 'may'.",
    "pages": [],
    "basis": "silent",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R144",
    "where": "src/rules.js:detAfter",
    "source": "builders' readings of 12-25, not yet put to her",
    "stale_markers": []
@@ -2704,7 +2704,7 @@
   {
    "id": "R139",
    "date": "2026-12-25",
-   "by": "lead",
+   "by": "agreed",
    "topic": "Executive Officer",
    "ruling": "The GM confirms the XO is in communication (the app can't tell).",
    "pages": [],
@@ -2712,13 +2712,13 @@
    "status": "active",
    "replaced_by": "",
    "where": "src/play.js:detChanged",
-   "source": "builders' readings of 12-25, not yet put to her",
+   "source": "builders' readings of 12-25; she accepted them on 12-25 after a book check",
    "stale_markers": []
   },
   {
    "id": "R140",
    "date": "2026-12-25",
-   "by": "lead",
+   "by": "agreed",
    "topic": "Long-Term Mission",
    "ruling": "Its -1 Crew Support is applied where Aging Relic's +1 is, before Extensive Automation halves and Abundant Personnel doubles.",
    "pages": [],
@@ -2726,13 +2726,13 @@
    "status": "active",
    "replaced_by": "",
    "where": "src/rules.js:frameShip",
-   "source": "builders' readings of 12-25, not yet put to her",
+   "source": "builders' readings of 12-25; she accepted them on 12-25 after a book check",
    "stale_markers": []
   },
   {
    "id": "R141",
    "date": "2026-12-25",
-   "by": "lead",
+   "by": "agreed",
    "topic": "Heightened Senses",
    "ruling": "With no text on the sheet, the Human Augment version (2 Difficulty lower) is assumed; text saying the die is free gives the custom species version.",
    "pages": [],
@@ -2740,13 +2740,13 @@
    "status": "active",
    "replaced_by": "",
    "where": "src/talentfx.js",
-   "source": "builders' readings of 12-25, not yet put to her",
+   "source": "builders' readings of 12-25; she accepted them on 12-25 after a book check",
    "stale_markers": []
   },
   {
    "id": "R142",
    "date": "2026-12-25",
-   "by": "lead",
+   "by": "agreed",
    "topic": "Colony and free dice",
    "ruling": "Colony's free dice and a free-die talent both count, within 5 dice.",
    "pages": [],
@@ -2754,13 +2754,13 @@
    "status": "active",
    "replaced_by": "",
    "where": "src/talentfx.js",
-   "source": "builders' readings of 12-25, not yet put to her",
+   "source": "builders' readings of 12-25; she accepted them on 12-25 after a book check",
    "stale_markers": []
   },
   {
    "id": "R143",
    "date": "2026-12-25",
-   "by": "lead",
+   "by": "agreed",
    "topic": "No Idle Threat refund",
    "ruling": "Once given back, the refund stays even if a later re-roll turns the failure into a success.",
    "pages": [],
@@ -2768,7 +2768,26 @@
    "status": "active",
    "replaced_by": "",
    "where": "src/roller.js",
-   "source": "builders' readings of 12-25, not yet put to her",
+   "source": "builders' readings of 12-25; she accepted them on 12-25 after a book check",
+   "stale_markers": []
+  },
+  {
+   "id": "R144",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Clarity in Peace",
+   "ruling": "Asked each time: Incoming offers both, either one or neither the 2 Stress, since the book says each 'may' recover it.",
+   "pages": [
+    [
+     "species",
+     100
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/play.js:detOfferAct",
+   "source": "her 12-25 answer",
    "stale_markers": []
   }
  ]

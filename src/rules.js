@@ -1335,11 +1335,12 @@ function detAdd(c, n) {
 }
 // what follows when c gains (n > 0) or spends (n < 0) Determination. Stress recovered is applied here; choices are
 // returned as offers. o: {crew: every crew member (the XO and Risians are looked for there), task: {diff} when it was
-// spent on a task roll, co: state.coId}. Returns {lines (for the log), offers: [{k: "vet" | "xo", charId, byId}],
+// spent on a task roll, co: state.coId}. Returns {lines (for the log), offers: [{k: "vet" | "xo" | "clarity", charId, byId}],
 // stress: {id: Stress before}, so an Undo can put it back}.
 //   Relentless (Ktarian talent, Species p. 69): gaining or spending recovers 2 Stress.
 //   Cold-Blooded Supremacy (Xindi-Reptilian, Species p. 125): spent on a task roll, recover Stress equal to its Difficulty.
-//   Clarity in Peace (Risian, Species p. 100): an ally spends it with the Risian in the scene: both recover 2 Stress.
+//   Clarity in Peace (Risian, Species p. 100): an ally spends it with the Risian in the scene: each may recover 2 Stress
+//   (an offer: the owner's call R138, 12-25, is to ask each time).
 //   Veteran (Core p. 128): spending it, roll a d20; at or under Control, it comes straight back (veteranRegains).
 //   Executive Officer (Core p. 136): an ally in communication spends it: the XO may pay 3 Momentum (Immediate) to give it back.
 function detAfter(c, n, o) {
@@ -1359,10 +1360,7 @@ function detAfter(c, n, o) {
   const crew = list(o.crew).filter(x => x && x !== c && !x.defeated && (x.kind === "pc" || x.kind === "support"));
   crew
     .filter(x => x.sceneId === c.sceneId && speciesHas(x, "Risian", "Clarity in Peace"))
-    .forEach(r => {
-      rec(c, 2, "Clarity in Peace: " + r.name + " is here, Species p. 100");
-      rec(r, 2, "Clarity in Peace, Species p. 100");
-    });
+    .forEach(r => out.offers.push({k: "clarity", charId: c.id, byId: r.id}));
   if (hasSpecial(c, "Veteran")) out.offers.push({k: "vet", charId: c.id});
   crew.filter(x => hasRole(x, "xo", o.co)).forEach(x => out.offers.push({k: "xo", charId: c.id, byId: x.id}));
   return out;

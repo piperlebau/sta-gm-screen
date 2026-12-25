@@ -3170,7 +3170,10 @@ async def det1225(b):
     await pg.fill("#rDiff", "5"); await pg.dispatch_event("#rDiff", "input"); await pg.check("#rPO"); await pg.click('[data-r="poval"][data-v="Duty first"]')
     await pg.select_option("#rMode", "digital"); await pg.click("#rGo"); await pg.wait_for_timeout(150)
     d = await pg.evaluate("[charById('bz').det, charById('bz').stress, charById('rs').stress]")
-    check("Clarity in Peace: the Risian is here, so both recover 2 Stress", d == [1, 3, 1], d)
+    check("Clarity in Peace: the Risian is here, so Incoming asks (ruling R138); nothing recovered yet", d == [1, 5, 3] and await pg.evaluate("state.detOffers.some(x => x.k === 'clarity')"), d)
+    await pg.evaluate("detOfferAct(state.detOffers.find(x => x.k === 'clarity').id, 'both')"); await pg.wait_for_timeout(80)
+    d = await pg.evaluate("[charById('bz').stress, charById('rs').stress]")
+    check("…Both: each recovers 2 Stress", d == [3, 1], d)
     check("Unyielding Resolve: the task failed, so the point can come back", await pg.is_visible('[data-r="detx"][data-v="uy"]'))
     await pg.click('[data-r="detx"][data-v="uy"]'); await pg.wait_for_timeout(120)
     check("…and it does, once", await pg.evaluate("charById('bz').det") == 2 and await pg.locator('[data-r="detx"][data-v="uy"]').count() == 0)
@@ -3193,7 +3196,7 @@ async def det1225(b):
     d = await pg.evaluate("""() => { charById('co').det = 2; charById('kt').det = 0; applyAction({t: 'detgive', charId: 'co', to: 'kt'});
       applyAction({t: 'roll', charId: 'xr', po: true, diff: 3, useM: 0, addT: 0});
       return [charById('co').det, charById('kt').det, charById('xr').det, charById('xr').stress]; }""")
-    check("from a phone: the CO's gift; Cold-Blooded Supremacy recovers 3 (the Difficulty), and the Risian here 2 more", d == [1, 1, 0, 1], d)
+    check("from a phone: the CO's gift; Cold-Blooded Supremacy recovers 3 (the Difficulty); the Risian here is an offer (R144)", d == [1, 1, 0, 3] and await pg.evaluate("state.detOffers.some(x => x.k === 'clarity' && x.charId === 'xr')"), d)
     check("no page errors (det1225)", not errs, errs[:2])
 
 
