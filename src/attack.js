@@ -48,6 +48,24 @@ function escPay(A, w, esc) {
   }
   pools();
 }
+// what a Deadly attack by A costs, in words, and whether it is free (Core p. 290; rules.js deadlyFreeBy): Killer's Instinct
+// and the like make it free; Predatory Posture and the like may, ticked in the roller. An NPC with Personal Threat may pay
+// from that (pp. 346 and 347).
+function deadlyWords(A) {
+  const f = deadlyFreeBy(A, state.threat, state.chars.filter(x => x.kind === "pc" && !x.practice).length),
+    crewA = !!(A && crewSide(A)),
+    pt = ptPays(A) && (A.pthreat || 0) > 0,
+    may = f.maybe.length ? " (none with " + f.maybe.join(" or ") + ", ticked in the roll)" : "";
+  return {
+    free: !!f.auto,
+    maybe: f.maybe,
+    text: f.auto
+      ? "costs no Threat (" + f.auto + ")"
+      : crewA
+        ? "adds 1 Threat" + (pt ? " or takes 1 Personal Threat" : "") + may
+        : "costs 1 Threat" + (pt ? ", Personal Threat first (" + A.pthreat + ")" : " (" + state.threat + " left)") + may
+  };
+}
 function attackDlg(c) {
   panelPart("combat");
   const f = fighters();
@@ -122,8 +140,7 @@ function attackFill(lists) {
   const wNow = weaponsFor(A)[+$("#kW").value],
     io = injuryOpts(wNow),
     setting = io.length > 1 && !isMelee(wNow || {}),
-    crewA = !!(A && crewSide(A)),
-    dCost = A && hasTalent(A, "Killer's Instinct") ? "costs no Threat (Killer's Instinct)" : crewA ? "adds 1 Threat" : "costs 1 Threat (" + state.threat + " left)";
+    dCost = deadlyWords(A).text;
   $("#kI").innerHTML = io
     .map(o => {
       const word = setting ? (o === "Stun" ? "Set to stun" : "Set to kill") : o,
@@ -206,8 +223,11 @@ function attackInput(ev) {
     diff = ($("#kO").checked ? Math.max(0, num("kOS", 0)) : m ? 1 : 2) + st.diff + one,
     deadly = $("#kI").value === "Deadly",
     escT = esc && $("#kEsc").checked && !esc.gear && !crewSide(A) ? 1 : 0,
-    dFree = !!(A && hasTalent(A, "Killer's Instinct")),
-    broke = A && !crewSide(A) && state.threat < (deadly && !dFree ? 1 : 0) + escT;
+    dw = deadlyWords(A),
+    // an adversary needs the Threat: Personal Threat pays the Deadly 1 first (Core p. 346); the Escalation option is the pool's
+    // (ruling R105). A rule that may make it free is the roller's to tick, so it doesn't block here.
+    dNeed = deadly && !dw.free && !dw.maybe.length ? 1 : 0,
+    broke = A && !crewSide(A) && (state.threat < escT || !threatPay(A, dNeed, state.threat - escT, false, ptPays(A)).ok);
   $("#kSum").textContent =
     "Difficulty " +
     diff +
@@ -217,7 +237,7 @@ function attackInput(ev) {
     "." +
     (A && reachDiff(A, m) ? " " + A.name + " is within Reach of an enemy: the roll adds 1." : "") +
     (one ? " In one hand: +1." : "") +
-    (deadly ? (dFree ? " Deadly costs no Threat (Killer's Instinct)." : A && crewSide(A) ? " Choosing Deadly adds 1 Threat." : " Choosing Deadly costs 1 Threat.") : "");
+    (deadly ? " Deadly " + dw.text + "." : "");
   // Trek words (owner, 12-11): a ranged attacker opens fire, a melee one closes in
   if (A) $("#dlgTitle").textContent = A.name + (m ? " closes in" : " opens fire");
   $("#kRo").innerHTML = html`<span class="k-ro-key">${m ? "Melee" : "Ranged"}</span><span>${m ? "Daring" : "Control"}</span><span>Security</span><span class="k-ro-key">Difficulty</span><span class="k-ro-num">${wait ? "?" : String(diff)}</span>`;
@@ -244,10 +264,13 @@ onDlg("k", b => {
       db = diceBuy(0, num("kDB", 0)),
       crew = crewSide(T),
       useM = crew && $("#kDM").checked ? Math.min(state.momentum, db.cost) : 0,
-      addT = crew ? db.cost - useM : 0;
-    // bought dice: a player pays Momentum or adds Threat, an NPC spends Threat (Core pp. 255 and 256)
-    if (!again && !crew && db.cost > state.threat) {
-      $("#kOR").textContent = "Not enough Threat: " + db.cost + " for " + db.buy + (db.buy === 1 ? " die" : " dice") + ", and you have " + state.threat + ".";
+      addT = crew ? db.cost - useM : 0,
+      // bought dice: a player pays Momentum or adds Threat, an NPC spends Threat (Core pp. 255 and 256); an NPC with Personal
+      // Threat pays from that first, ally or adversary (pp. 346 and 347)
+      tPay = threatPay(T, crew ? addT : db.cost, state.threat, crew, ptPays(T));
+    if (!again && !tPay.ok) {
+      $("#kOR").textContent =
+        "Not enough Threat: " + db.cost + " for " + db.buy + (db.buy === 1 ? " die" : " dice") + ", and you have " + state.threat + (tPay.personal ? " and " + tPay.personal + " Personal Threat" : "") + ".";
       return;
     }
     // The Ushaan re-rolls any number of the dice (Core p. 151): only the ticked ones; Warrior's Spirit re-rolls the pool (p. 153)
@@ -259,7 +282,8 @@ onDlg("k", b => {
     }
     if (!again) {
       state.momentum -= useM;
-      state.threat = Math.max(0, state.threat + addT - (crew ? 0 : db.cost));
+      if (tPay.personal) T.pthreat = Math.max(0, (T.pthreat || 0) - tPay.personal);
+      state.threat = Math.max(0, state.threat + tPay.add - tPay.pool);
       // an NPC spends Threat where a player character would add it (Core p. 347), so its bought dice count too (p. 153)
       dlg.def = {t: T.id, n: db.n, threat: addT > 0 || (!crew && db.cost > 0), used: false};
     } else dlg.def.used = true;
@@ -293,7 +317,7 @@ onDlg("k", b => {
         ", " +
         s +
         (s === 1 ? " success." : " successes.") +
-        (!again && db.cost ? (useM ? " " + useM + " Momentum spent." : "") + (addT ? " " + addT + " Threat added." : "") + (!crew ? " " + db.cost + " Threat spent." : "") : ""),
+        (!again && db.cost ? (useM ? " " + useM + " Momentum spent." : "") + (payWords(tPay) ? " Threat: " + payWords(tPay) + "." : "") : ""),
       cur().id
     );
     // Warrior's Spirit or The Ushaan: one re-roll of the defence, when the dice were bought by adding Threat
@@ -519,14 +543,15 @@ onDlg("r=counter", () => {
     deadly = type === "Deadly";
   if (!w) return;
   if (deadly && !injuryOpts(w).includes("Deadly")) return ($("#kCWarn").textContent = w.name + " can only Stun.");
-  // Deadly: crew add 1 Threat, NPCs pay 1 (Core p. 290); Killer's Instinct makes it free (p. 153), for NPCs too (p. 349)
-  const dCost = deadly && !hasTalent(T, "Killer's Instinct") ? 1 : 0;
-  if (dCost && !crewSide(T) && state.threat < 1)
-    return ($("#kCWarn").textContent = "A Deadly counterattack costs 1 Threat, and you have 0.");
-  if (dCost) state.threat = crewSide(T) ? state.threat + 1 : state.threat - 1;
+  // Deadly: crew add 1 Threat, NPCs pay 1 (Core p. 290), Personal Threat first for an NPC that holds it (pp. 346 and 347);
+  // Killer's Instinct and the like make it free (p. 153, for NPCs too, p. 349; rules.js deadlyFreeBy)
+  const dCost = deadly && !deadlyWords(T).free ? 1 : 0,
+    dPay = threatPay(T, dCost, state.threat, crewSide(T), ptPays(T));
+  if (!dPay.ok) return ($("#kCWarn").textContent = "A Deadly counterattack costs 1 Threat, and you have 0.");
+  if (dCost) payThreat(T, dCost, crewSide(T));
   const kept = oppKeep(T, gain - 2),
     wn = w.name.replace(/\s*\(.*\)$/, "");
-  addLog(T.name + " won the opposed attack and counterattacks " + A.name + " with " + wn + (kept ? ". " + kept : "."), cur().id);
+  addLog(T.name + " won the opposed attack and counterattacks " + A.name + " with " + wn + (dCost ? " (Deadly: " + payWords(dPay) + ")" : "") + (kept ? ". " + kept : "."), cur().id);
   save();
   pools();
   roll = null;

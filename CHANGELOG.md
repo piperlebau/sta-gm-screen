@@ -27,6 +27,28 @@ Format:
 - Test change: the no-he-or-she check keeps the rule name "Every Man Has His Price" (a source name, like Sokath).
 - Tests: rules (12 checks), gm bought1225. docs/rules/modifiers.json: 25 entries handled (24 code, 1 shown).
 
+## 2026-12-25 NPC Personal Threat, NPC Threat rules and Deadly-cost extras (Claude Opus 5.5)
+- Personal Threat pays an NPC's own Threat (Core pp. 346 and 347): bought dice, its own talents' Threat and the Deadly 1
+  in the roller (rollSetup; the cost line and log show the split), defence dice and counterattacks in the attack dialog,
+  and the hider talents on Ask to roll (an ally hider now adds instead of spending). An allied Notable/Major NPC pays
+  Personal Threat instead of adding. The card's pool-first switch still turns it round. rules.js threatPay; roster.js
+  payThreat. Keep the Initiative is unchanged (a question for the owner).
+- Deadly without the Threat: Controlled Force (c24 p. 22), Choose to Live (A&A p. 95), Predatory Posture (Species p. 73),
+  No Idle Threat (A&A p. 71), Accustomed to Violence with Determination (Species p. 108) as roller rows; the attack
+  dialog's text and its 0-Threat block use rules.js deadlyFreeBy. Out of Necessity (Species p. 61) is a reminder on a
+  successful Deadly attack. Target rows: Choose to Live and Accustomed to Violence (+1 Difficulty for 1 Threat), Don't
+  Look Threatening (Species p. 127: a GM-side attacker pays 1 more).
+- Tough, Born to the Darkness and the itronok's Threatening (A&A pp. 20, 91, 113): every NPC's edit form has a
+  Personal Threat box that follows the usual amount plus these rules until typed (formPT, rules.js npcRuleThreat;
+  printed stat blocks already include them, R73). A Minor NPC with Personal Threat gets the stepper and spends it
+  (roster.js holdsPT) but still can't Avoid Injury.
+- talentfx.js: a talent may have two rows told apart by t; species (sp) rows now work for other people's rows; the
+  holder of a row is an adversary for any NPC kind (it checked kind "npc", which no NPC has, so an adversary's talent
+  Threat was added to the pool instead of spent, Core p. 347).
+- Test changed: gm playtest's "Deadly NPC1 attack with 0 Threat is stopped" now empties the Klingon Veteran's Personal
+  Threat first, since that now pays the Deadly 1. New: rules (threatPay, npcRuleThreat, deadlyFreeBy, the rows), gm
+  ptspend1225. Skipped (owner questions): Interlink Node, Nalok's refund.
+
 ## 2026-12-25 Fixes from the rule-modifier recheck
 - An NPC with Killer's Instinct can attack Deadly at 0 Threat (roller check and attack dialog now match the free cost).
 - Warrior's Spirit's standard-issue blade or bat'leth no longer charges Escalation the first time it is used.

@@ -13,6 +13,23 @@ const isCrew = c => c.kind === "pc" || c.kind === "support";
 const crewSide = c => !!c && (isCrew(c) || !!c.ally);
 const usesStress = c => isCrew(c) && c.stressMax > 0;
 const usesThreat = c => c.kind === "notable" || c.kind === "major";
+// holds Personal Threat (Core p. 346): Notable and Major NPCs, and a Minor NPC or creature a special rule gives some (Tough,
+// A&A p. 20; rules.js npcRuleThreat). Only Notable and Major NPCs use it to Avoid Injury (usesThreat)
+const holdsPT = c => !!c && (usesThreat(c) || (!isCrew(c) && !isShip(c) && (c.pthreatMax || 0) > 0));
+const ptPays = c => !!c && !isShip(c) && !isCrew(c) && holdsPT(c);
+// c pays n Threat now (Core pp. 346 and 347; rules.js threatPay): Personal Threat first for an NPC that holds it, then the
+// pool for an adversary, or added to the pool for the crew and allies. Applied only when ok. Returns the split.
+function payThreat(c, n, crew) {
+  const pay = threatPay(c, n, state.threat, crew, ptPays(c));
+  if (pay.ok) {
+    if (pay.personal) c.pthreat = Math.max(0, (c.pthreat || 0) - pay.personal);
+    state.threat = Math.max(0, state.threat - pay.pool + pay.add);
+  }
+  return pay;
+}
+// the split in words: "1 Personal Threat, 1 from the pool"
+const payWords = pay =>
+  [pay.personal ? pay.personal + " Personal Threat" : "", pay.pool ? pay.pool + " from the pool" : "", pay.add ? pay.add + " added to the pool" : ""].filter(Boolean).join(", ");
 // NPCs and NPC ships can be hidden from the players (c.hidden): new ones start hidden, older saves without the flag stay
 // visible. The table server leaves hidden ones out of everything it sends to phones (local/server.js, veiled).
 const hideable = c => !isCrew(c) && !(isShip(c) && c.side !== "gm");
@@ -136,7 +153,7 @@ function cardHtml(c) {
       .join(". ");
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
-    ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${usesThreat(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>` : ""}
+    ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values fits the moment, for a re-roll or a die set to 1.</p>` : ""}${holdsPT(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>` : ""}
     <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? shut + " shut down. Tap to change." : "Tap to choose what shuts down."}">Fatigued: +1 Difficulty, ${shut ? shut + " shut down" : "choose " + (shutCount(c) > 1 ? "two attributes" : "an attribute") + " to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
@@ -178,7 +195,7 @@ function whoLine(c) {
     tn = ini > 1 ? ", turns " + (c.turns || 0) + " of " + ini : "";
   const sw = sensorWord(c);
   const kd = k => (sw ? (KIND[k] || "").replace(/^[A-Z][a-z]/, x => x.toLowerCase()) : KIND[k] || ""); // "Hostile, minor NPC"
-  return html`<span>${sw ? sw + ", " : ""}${usesThreat(c) ? kd(c.kind) + ", Personal Threat " + c.pthreat : c.kind === "minor" ? (sw ? "minor" : "Minor") + ": any Injury defeats it" : kd(c.kind)}${tn}${hid}</span>`;
+  return html`<span>${sw ? sw + ", " : ""}${usesThreat(c) ? kd(c.kind) + ", Personal Threat " + c.pthreat : c.kind === "minor" ? (sw ? "minor" : "Minor") + ": any Injury defeats it" + (holdsPT(c) ? ", Personal Threat " + c.pthreat : "") : kd(c.kind) + (holdsPT(c) ? ", Personal Threat " + c.pthreat : "")}${tn}${hid}</span>`;
 }
 function renderRoster() {
   const here = state.chars.filter(c => c.sceneId === cur().id),
@@ -852,11 +869,11 @@ function editChar(c, kind) {
     cell = eNum;
   const g = (keys, src, pre, max) => keys.map(x => cell(pre + x, cap(x), src[x] ?? 0, 0, max));
   const txt = (id, capT, val, ph) => eText(id, capT, val, ph);
-  const crew = k === "pc" || k === "support",
-    thr = k === "notable" || k === "major";
+  const crew = k === "pc" || k === "support";
   const lim = [
     crew ? cell("eStress", "Max Stress", c ? c.stressMax : k === "pc" ? stressMaxOf({attributes: A, departments: Dp}, stressTexts(c)) : 0, 0, 20, true) : "",
-    thr ? cell("ePT", "Personal Threat", c ? c.pthreatMax : k === "major" ? 6 : 3, 0, 12, true) : "",
+    // every NPC: a Minor NPC or creature has none unless a special rule gives some (Tough, A&A p. 20)
+    !crew ? cell("ePT", "Personal Threat", c ? c.pthreatMax || 0 : ptBase(k), 0, 12, true) : "",
     cell("eProt", "Protection", c ? c.protection : 0, 0, 5, true)
   ];
   openDlg(
@@ -868,7 +885,7 @@ function editChar(c, kind) {
             ? "Max Stress follows Fitness (Control for Vulcans) until you type your own. "
             : "Max Stress: 0 with no values, half Fitness with one, Fitness with two or more. "
           : ""
-      }<span id="eStressWhy"></span></p>${row(
+      }<span id="eStressWhy"></span><span id="ePTWhy"></span></p>${row(
         "Forcefield",
         html`<select id="eFF" aria-label="Personal forcefield">${[["", "None"], ["on", "Working"], ["out", "Burnt out"]].map(([v, t]) => html`<option value="${v}"${(c ? c.ff || "" : "") === v ? " selected" : ""}>${t}</option>`)}</select>`
       )}<p class="eWhy">Personal forcefield: Protection ${String(FORCEFIELD)}; it can be sacrificed to turn an Injury to Stun.</p>${txt("eTr", "Traits", c ? list(c.traits).join(", ") : "", "Human, Starfleet officer, separated by commas")}${txt(
@@ -902,7 +919,7 @@ function editChar(c, kind) {
       t.stressMax = crew ? Math.max(0, num("eStress", 0)) : 0;
       t.stress = clamp(t.stress, 0, t.stressMax);
       if (!isFatigued(t)) t.shut = "";
-      const pm = thr ? Math.max(0, num("ePT", 0)) : 0;
+      const pm = !crew ? Math.max(0, num("ePT", 0)) : 0;
       if (!c) t.pthreat = pm;
       t.pthreatMax = pm;
       t.pthreat = clamp(t.pthreat, 0, pm);
@@ -926,8 +943,28 @@ function editChar(c, kind) {
       save();
       renderRoster();
     },
-    k === "pc" ? ev => formStress(c, ev) : null
+    k === "pc" ? ev => formStress(c, ev) : !crew ? ev => formPT(c, k, ev) : null
   );
+}
+// an NPC's usual Personal Threat (Core p. 346): Notable 3, Major 6, others none
+const ptBase = k => (k === "major" ? 6 : k === "notable" ? 3 : 0);
+// the NPC form's Personal Threat follows the usual amount plus what special rules add (rules.js npcRuleThreat: Tough,
+// Born to the Darkness, Threatening; A&A pp. 20, 91 and 113) until the GM types a number of their own. A printed stat block
+// already includes them (ruling R73), so an NPC whose number doesn't match keeps it.
+function formPT(c, k, ev) {
+  const el = $("#ePT");
+  if (!el) return;
+  const rules = npcRuleThreat({kind: k, special: c ? c.special : [], notes: $("#eNotes") ? $("#eNotes").value : ""}),
+    want = ptBase(k) + rules.reduce((n, r) => n + r.n, 0);
+  if (!ev) el.dataset.auto = !c || (c.pthreatMax || 0) === want ? "1" : "";
+  else if (ev.target === el) el.dataset.auto = el.value === "" || +el.value === want ? "1" : "";
+  if (el.dataset.auto) el.value = want;
+  const said = rules.map(r => r.name + " +" + r.n + " (A&A p. " + r.page + ")").join(", ");
+  $("#ePTWhy").textContent = rules.length
+    ? "Personal Threat: " + said + (el.dataset.auto ? ", included." : ". Typed by hand: the rules give " + want + "; a printed stat block already includes them.")
+    : k === "minor" || k === "creature"
+      ? "Personal Threat: none, unless a special rule gives some (Tough +2, A&A p. 20; write it in Notes)."
+      : "";
 }
 // the PC form's maximum Stress follows Fitness (Control for a Vulcan: species ability, Core p. 113) until the GM types a
 // number of their own. An existing character whose maximum already matches the rule keeps following it.
@@ -1228,7 +1265,7 @@ function endSceneDlg() {
     "End this scene",
     html`<p>When it ends:</p><ul class="endList">
       <li>${m ? html`Momentum drops by 1 (${raw(m)} to ${raw(m - 1)}).` : "Momentum is already 0, so it stays there."}</li>
-      <li>Turns and rounds start again.${here.some(c => usesThreat(c)) ? " NPCs' Personal Threat refills." : ""}</li>
+      <li>Turns and rounds start again.${here.some(c => holdsPT(c)) ? " NPCs' Personal Threat refills." : ""}</li>
       ${here.some(c => isShip(c)) ? html`<li>Ships' shields come back to full${here.some(c => isShip(c) && c.side !== "gm") ? ", and the crew's ship gets its Reserve Power back" : ""}.</li>` : ""}
       <li>Traits: you choose which to keep.</li></ul>
       <label class="chk"><input type="checkbox" id="endNoRest"${state.threat >= 2 ? "" : " disabled"}> No Time to Rest: spend 2 Threat. The next scene follows at once: no Momentum lost, shields and Reserve Power stay as they are, and lingering effects go on.</label>

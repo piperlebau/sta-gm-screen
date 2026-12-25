@@ -849,7 +849,8 @@ async def playtest(b):
     check("no page errors (Stress)", not errs, errs[:2])
     # F5, F6: focus, opposed melee by default, defender's Momentum, Deadly Threat, NPC1 leftover to Threat, starting Threat
     pg, errs = await fresh(b)
-    await pg.evaluate(PC); await pg.evaluate(NPC1, "Klingon Veteran"); await pg.evaluate("state.threat = 0; save(); pools();")
+    # its Personal Threat would pay the Deadly 1 first (Core p. 346; ptspend1225): emptied, so the pool is what's tested
+    await pg.evaluate(PC); await pg.evaluate(NPC1, "Klingon Veteran"); await pg.evaluate("state.threat = 0; charById('npc1').pthreat = 0; save(); pools();")
     await pg.click('#roster .card[data-id="npc1"] [data-c="attack"]')
     await pg.select_option("#kW", label=await pg.evaluate("[...document.querySelectorAll('#kW option')].find(o => o.text.startsWith(\"Bat'leth\")).text"))
     check("a melee attack starts opposed", await pg.is_checked("#kO"))
@@ -2898,11 +2899,52 @@ async def bought1225(b):
     check("species abilities count unlisted: Divergent Physiology by the Exosex trait, Feline Form (Species pp. 28, 98)", r == ["Divergent Physiology", "", "Feline Form"], r)
     check("no page errors (bought1225)", not errs, errs[:2])
 
+
+async def ptspend1225(b):
+    """2026-12-25, NPC Personal Threat and the Deadly cost: a Notable or Major NPC pays its own Threat (bought dice, the
+    Deadly 1) from Personal Threat first (Core pp. 346 and 347); Choose to Live (A&A p. 95) makes its Deadly attacks free;
+    Tough gives a Minor NPC Personal Threat (A&A p. 20)."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC, {})
+    await pg.evaluate(NPC, ["Klingon Veteran", "kv"])
+    await pg.evaluate("() => { state.threat = 0; charById('kv').pthreat = 2; save(); renderRoster(); renderScene(); }")
+    await pg.locator('#roster .card[data-id="kv"] [data-c="attack"]').click()
+    await pg.select_option("#kT", "pc1")
+    await pg.select_option("#kW", label=await pg.locator("#kW option", has_text="Deadly").first.inner_text())
+    await pg.evaluate("$('#kO').checked = false; attackInput({target: $('#kO')})")
+    t = await pg.inner_text("#kSum")
+    check("a Notable NPC with Personal Threat can attack Deadly with an empty pool", not await pg.is_disabled('[data-k="go"]') and "Personal Threat first" in t, t)
+    await atk_go(pg); await pg.select_option("#rMode", "manual")
+    await pg.fill("#rBuy", "1"); await pg.dispatch_event("#rBuy", "input")
+    c = await pg.inner_text("#rCost")
+    check("the cost line shows Personal Threat paying", "from Personal Threat" in c, c)
+    await pg.fill("#rDice", "1 1 1"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
+    r = await pg.evaluate("[state.threat, charById('kv').pthreat, state.log.some(x => /pays 2 of the roll's Threat from Personal Threat/.test(x.text))]")
+    check("the bought die and the Deadly 1 come from Personal Threat, not the pool", r == [0, 0, True], r)
+    await pg.evaluate("closeDlg(); roll = null")
+    await pg.evaluate("() => { const c = charById('kv'); c.special = (c.special || []).concat({name: 'Choose to Live', text: 'Its Deadly attacks cost no Threat.'}); c.pthreat = 0; state.threat = 0; save(); renderRoster(); renderScene(); }")
+    await pg.locator('#roster .card[data-id="kv"] [data-c="attack"]').click()
+    await pg.select_option("#kT", "pc1")
+    await pg.select_option("#kW", label=await pg.locator("#kW option", has_text="Deadly").first.inner_text())
+    await pg.evaluate("$('#kO').checked = false; attackInput({target: $('#kO')})")
+    check("Choose to Live: Deadly costs nothing, so an empty pool doesn't block it", not await pg.is_disabled('[data-k="go"]') and "Choose to Live" in await pg.inner_text("#kSum"))
+    await atk_go(pg); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 1"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
+    check("Choose to Live: the roll went ahead and took no Threat", await pg.evaluate("[state.threat, !!roll && roll.applied]") == [0, True])
+    await pg.evaluate("closeDlg(); roll = null; editChar(null, 'minor')"); await pg.wait_for_timeout(100)
+    check("a new Minor NPC has a Personal Threat box, 0 to start with", await pg.input_value("#ePT") == "0")
+    await pg.fill("#eName", "Tough Brute"); await pg.fill("#eNotes", "Tough."); await pg.dispatch_event("#eNotes", "input")
+    check("Tough in the notes: Personal Threat 2 (A&A p. 20)", await pg.input_value("#ePT") == "2" and "Tough +2" in await pg.inner_text("#ePTWhy"))
+    await pg.click("#dlgOk"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("(() => { const c = state.chars.find(x => x.name === 'Tough Brute'); return [c.pthreatMax, c.pthreat, holdsPT(c), usesThreat(c)]; })()")
+    check("the Minor NPC holds 2 Personal Threat but still can't Avoid Injury", r == [2, 2, True, False], r)
+    check("its card shows the Personal Threat stepper", await pg.evaluate("String(cardHtml(state.chars.find(x => x.name === 'Tough Brute'))).includes('Personal Threat')"))
+    check("no page errors (ptspend1225)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225), ("ptspend1225", ptspend1225)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

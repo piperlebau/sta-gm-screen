@@ -30,9 +30,9 @@
 "book": "core",
 "page": 347,
 "effect": "Allied Notable/Major NPC may pay from Personal Threat instead of adding to Threat.",
-"handled": "missing",
-"where": "src/roller.js:onDlg(\"r\")",
-"note": "Allies (crewSide) correctly add 1 Threat like players, but the Personal Threat alternative isn't offered for the Deadly cost."
+"handled": "code",
+"where": "src/rules.js:threatPay; src/roller.js:rollSetup; src/attack.js:deadlyWords; src/attack.js:onDlg(\"r=counter\")",
+"note": "An allied Notable/Major NPC's Deadly 1 (and its other roll costs) comes from Personal Threat first, the rest added to the pool; the card's pool-first switch turns that round. Counterattacks too (built 12-25)."
 },
 {
 "mechanic": "deadly-cost",
@@ -63,9 +63,9 @@
 "book": "aa",
 "page": 95,
 "effect": "M'Ran's Deadly attacks cost no Threat.",
-"handled": "missing",
-"where": "src/roller.js:onDlg(\"r\")",
-"note": "A&A NPC, not in app data."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX; src/talentfx.js:TALENT_OTHER; src/rules.js:deadlyFreeBy",
+"note": "Keyed on the NPC's special rules list (its value of the same name doesn't count): its Deadly attacks are free, and the attack dialog doesn't block them at 0 Threat; as a target it may spend 1 Threat for +1 Difficulty (built 12-25)."
 },
 {
 "mechanic": "deadly-cost",
@@ -74,9 +74,9 @@
 "book": "aa",
 "page": 71,
 "effect": "After a failed intimidation, pirates' Deadly attacks are free next round.",
-"handled": "missing",
-"where": "src/roller.js:onDlg(\"r\")",
-"note": "Also aa p. 86. A&A NPCs, not in app data."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX; src/rules.js:deadlyFreeBy",
+"note": "A tick on the pirates' Deadly attack ('last round their intimidation with bought dice failed') waives its Threat; on the intimidation itself, a failure reminder to give back the Threat spent on bought dice (built 12-25)."
 },
 {
 "mechanic": "deadly-cost",
@@ -85,9 +85,9 @@
 "book": "c24",
 "page": 22,
 "effect": "No Threat for Deadly while the pool exceeds the number of player characters.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "Only in data/c24.json text; no row or deadlyFree."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX; src/rules.js:deadlyFreeBy; src/attack.js:deadlyWords",
+"note": "Ticked when the pool (before the roll) holds more Threat than the player characters; hidden when it doesn't. The phone can't count the player characters, so there it asks (built 12-25)."
 },
 {
 "mechanic": "deadly-cost",
@@ -96,9 +96,9 @@
 "book": "species",
 "page": 73,
 "effect": "After adding 2 Threat for the stance, Deadly attacks add no Threat that scene.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "Only in data/species_b.json text."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX; src/rules.js:deadlyFreeBy",
+"note": "Two rows: on a Deadly attack, a tick for 'took the stance this scene' that waives the Deadly Threat; otherwise a re-roll reminder for intimidation. The 2 Threat for the stance is the GM's to add (built 12-25)."
 },
 {
 "mechanic": "deadly-cost",
@@ -107,9 +107,9 @@
 "book": "species",
 "page": 108,
 "effect": "Spending Determination on a Deadly attack waives its Threat.",
-"handled": "missing",
-"where": "src/roller.js:onDlg(\"r\")",
-"note": "Its other part (add 1 Threat to raise a Deadly attacker's Difficulty) is also absent from TALENT_OTHER."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX; src/talentfx.js:TALENT_OTHER; src/talentfx.js:talentRows",
+"note": "Both parts: Determination on a Deadly attack waives its Threat; as the target of a Deadly attack, add 1 Threat for +1 Difficulty. talentRows now matches species (sp) for other people's rows too (built 12-25)."
 },
 {
 "mechanic": "deadly-cost",
@@ -118,9 +118,9 @@
 "book": "species",
 "page": 127,
 "effect": "Attacking the holder costs 1 Threat on top of any Deadly cost.",
-"handled": "missing",
-"where": "src/attack.js:attackInput",
-"note": "Only in data/species_b.json text."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_OTHER; src/talentfx.js:talentMods; src/roller.js:rollSetup",
+"note": "A target row the GM ticks when the conditions hold: the attacker on the GM's side pays 1 Threat more (Personal Threat first for an NPC). Not offered when a player character attacks a holder (question for the owner, 12-25)."
 },
 {
 "mechanic": "max-stress",
@@ -1614,9 +1614,9 @@
 "book": "species",
 "page": 61,
 "effect": "Once a mission, an escalating action adds no Threat if it succeeds.",
-"handled": "missing",
-"where": "src/gear.js:gearCost, src/attack.js:atkEsc",
-"note": "Text only (data/species_a.json). Mostly about lethal force (see deadly-cost), but also covers an escalating item."
+"handled": "shown",
+"where": "src/talentfx.js:TALENT_FX",
+"note": "On a Deadly attack the roller reminds: once a mission, if it succeeds, take the Deadly Threat back off the pool; plus the intimidation re-roll. Not done: an escalating item obtained with gear (question for the owner, 12-25)."
 },
 {
 "mechanic": "obtain-cost",
@@ -1801,9 +1801,9 @@
 "book": "core",
 "page": 346,
 "effect": "A Notable or Major NPC may pay its dice from its own Personal Threat.",
-"handled": "missing",
-"where": "src/roller.js (spendT), src/rules.js:npcSpend",
-"note": "npcSpend is used only for values; bought dice always come from the GM pool. Same gap as out-C 'Personal Threat for any NPC spend'."
+"handled": "code",
+"where": "src/roller.js:rollSetup; src/rules.js:threatPay; src/attack.js:onDlg(\"k\")",
+"note": "Bought dice and the roller's own talent Threat: Personal Threat first for a Notable/Major NPC (or any NPC holding some), ally or adversary; the cost line and log show the split. Defence dice in the attack dialog too (built 12-25)."
 },
 {
 "mechanic": "bought-dice",
@@ -2912,9 +2912,9 @@
 "book": "core",
 "page": 346,
 "effect": "Any Threat an NPC spends may come from its Personal Threat.",
-"handled": "missing",
-"where": "src/roller.js onDlg() roll handler (s.spendT, Deadly dT), src/play.js:renderInit (data-init g), src/attack.js (defence dice)",
-"note": "Partly done: Values, Avoid Injury and social costs use Personal Threat; bought dice, Deadly, Keep the Initiative and defence dice don't."
+"handled": "code",
+"where": "src/roller.js:rollSetup; src/attack.js:onDlg(\"k\"); src/attack.js:onDlg(\"r=counter\"); src/push.js:callTal; src/roster.js:payThreat",
+"note": "Now also bought dice, the roller's own talents, the Deadly 1, defence dice, counterattacks and Ask to roll's hider talents (Guile and Cunning). Not: Keep the Initiative (question for the owner, 12-25) and a target's own talent Threat in someone else's roll (pool)."
 },
 {
 "mechanic": "npc-threat",
@@ -3055,9 +3055,9 @@
 "book": "aa",
 "page": 20,
 "effect": "+2 Personal Threat, even for Minor NPCs.",
-"handled": "missing",
-"where": "src/roster.js:usesThreat, src/roster.js:editChar",
-"note": "Minor NPCs and creatures get no Personal Threat field at all."
+"handled": "code",
+"where": "src/rules.js:npcRuleThreat; src/roster.js:formPT; src/roster.js:holdsPT",
+"note": "Every NPC's form has a Personal Threat box; Tough (special rule or notes) adds 2 even for a Minor NPC. A Minor NPC with Personal Threat gets the stepper and spends it (rolls, Durable), but still can't Avoid Injury (built 12-25)."
 },
 {
 "mechanic": "npc-threat",
@@ -3066,9 +3066,9 @@
 "book": "aa",
 "page": 91,
 "effect": "Reman NPCs: +1 Personal Threat (Minor/Notable), +2 Major.",
-"handled": "missing",
-"where": "src/roster.js:usesThreat, src/npcgen.js",
-"note": "Not applied by the generator; a Minor gets none."
+"handled": "code",
+"where": "src/rules.js:npcRuleThreat; src/roster.js:formPT",
+"note": "For an NPC the GM builds or edits: Born to the Darkness adds 1 to the form's Personal Threat (2 for a Major), and a Minor NPC can then hold and spend it. Printed stat blocks already include it (R73). The NPC maker doesn't give Remans the rule (built 12-25)."
 },
 {
 "mechanic": "npc-threat",
@@ -3077,9 +3077,9 @@
 "book": "aa",
 "page": 113,
 "effect": "Minor creature with +3 Personal Threat.",
-"handled": "missing",
-"where": "src/roster.js:usesThreat",
-"note": "A minor creature can't hold Personal Threat in the app."
+"handled": "code",
+"where": "src/rules.js:npcRuleThreat; src/roster.js:formPT",
+"note": "The itronok is a Notable NPC whose printed 6 already includes it (R73). For an NPC the GM builds or edits: a special rule or note 'Threatening' that speaks of Personal Threat adds 3 to the form's Personal Threat; Core's Threatening re-roll rule doesn't count (built 12-25)."
 },
 {
 "mechanic": "npc-threat",
@@ -3112,7 +3112,7 @@
 "effect": "Adjunct Drone's Personal Threat pays for any drone.",
 "handled": "missing",
 "where": "src/rules.js:npcSpend",
-"note": "npcSpend only ever draws on the acting NPC's own pool."
+"note": "npcSpend only ever draws on the acting NPC's own pool. Skipped 12-25: question for the owner (order of drawing, which NPCs count as Borg drones)."
 },
 {
 "mechanic": "npc-threat",
@@ -3123,7 +3123,7 @@
 "effect": "Big spends may refund 1 Threat to his Personal Threat.",
 "handled": "missing",
 "where": "src/rules.js:npcSpend",
-"note": ""
+"note": "Skipped 12-25: question for the owner (a spend mixing Personal Threat and the pool; the app rolls or reminds)."
 },
 {
 "mechanic": "stress-recovery",
@@ -5640,9 +5640,9 @@
 "book": "species",
 "page": 108,
 "effect": "Terran: spending makes Deadly free.",
-"handled": "missing",
-"where": "src/talentfx.js (deadlyFree)",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX",
+"note": "Terran (by species or the ability's name): with Determination spent on a Deadly attack (an NPC's value use), the Deadly Threat is waived, ticked to start with (built 12-25)."
 },
 {
 "mechanic": "determination",
