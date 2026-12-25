@@ -2575,6 +2575,201 @@
    "where": "src/talentfx.js",
    "source": "her 12-25 answers after a recheck of the books and a web search",
    "stale_markers": []
+  },
+  {
+   "id": "R132",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Trauma challenge",
+   "ruling": "Challenging a Trauma gives no Determination: the Trauma text replaces the usual challenge and leaves it out.",
+   "pages": [
+    [
+     "c23",
+     21
+    ],
+    [
+     "core",
+     263
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/play.js:traumaAct",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R133",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Trauma comply while Fatigued",
+   "ruling": "The 2 Stress (plus potency) comes back even when Fatigued: the Trauma's own rule beats the general Fatigued limit.",
+   "pages": [
+    [
+     "c23",
+     21
+    ],
+    [
+     "core",
+     278
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/play.js:traumaAct",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R134",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Familiar with Suffering and Trauma",
+   "ruling": "It cuts a Trauma's Stress cost to 1 like any other Stress, once a scene.",
+   "pages": [
+    [
+     "species",
+     95
+    ],
+    [
+     "c23",
+     21
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/rules.js:traumaSpend",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R135",
+   "date": "2026-12-25",
+   "by": "lead",
+   "topic": "Relentless counting",
+   "ruling": "A Determination point lost to the cap of 3 isn't a gain; a point given back (Veteran, Executive Officer, Unyielding Resolve) is.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/rules.js:detAfter",
+   "source": "builders' readings of 12-25, not yet put to her",
+   "stale_markers": []
+  },
+  {
+   "id": "R136",
+   "date": "2026-12-25",
+   "by": "lead",
+   "topic": "The Will of the Prophets",
+   "ruling": "An NPC's Personal Threat counts as Threat the GM spent; it applies to every Bajoran player character, wherever they are.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/play.js:threatSpent",
+   "source": "builders' readings of 12-25, not yet put to her",
+   "stale_markers": []
+  },
+  {
+   "id": "R137",
+   "date": "2026-12-25",
+   "by": "lead",
+   "topic": "Unyielding Resolve",
+   "ruling": "A button after the failure, not automatic, since a re-roll may still follow.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/roller.js",
+   "source": "builders' readings of 12-25, not yet put to her",
+   "stale_markers": []
+  },
+  {
+   "id": "R138",
+   "date": "2026-12-25",
+   "by": "lead",
+   "topic": "Clarity in Peace",
+   "ruling": "Applied automatically though the book says 'may'.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/rules.js:detAfter",
+   "source": "builders' readings of 12-25, not yet put to her",
+   "stale_markers": []
+  },
+  {
+   "id": "R139",
+   "date": "2026-12-25",
+   "by": "lead",
+   "topic": "Executive Officer",
+   "ruling": "The GM confirms the XO is in communication (the app can't tell).",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/play.js:detChanged",
+   "source": "builders' readings of 12-25, not yet put to her",
+   "stale_markers": []
+  },
+  {
+   "id": "R140",
+   "date": "2026-12-25",
+   "by": "lead",
+   "topic": "Long-Term Mission",
+   "ruling": "Its -1 Crew Support is applied where Aging Relic's +1 is, before Extensive Automation halves and Abundant Personnel doubles.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/rules.js:frameShip",
+   "source": "builders' readings of 12-25, not yet put to her",
+   "stale_markers": []
+  },
+  {
+   "id": "R141",
+   "date": "2026-12-25",
+   "by": "lead",
+   "topic": "Heightened Senses",
+   "ruling": "With no text on the sheet, the Human Augment version (2 Difficulty lower) is assumed; text saying the die is free gives the custom species version.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/talentfx.js",
+   "source": "builders' readings of 12-25, not yet put to her",
+   "stale_markers": []
+  },
+  {
+   "id": "R142",
+   "date": "2026-12-25",
+   "by": "lead",
+   "topic": "Colony and free dice",
+   "ruling": "Colony's free dice and a free-die talent both count, within 5 dice.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/talentfx.js",
+   "source": "builders' readings of 12-25, not yet put to her",
+   "stale_markers": []
+  },
+  {
+   "id": "R143",
+   "date": "2026-12-25",
+   "by": "lead",
+   "topic": "No Idle Threat refund",
+   "ruling": "Once given back, the refund stays even if a later re-roll turns the failure into a success.",
+   "pages": [],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/roller.js",
+   "source": "builders' readings of 12-25, not yet put to her",
+   "stale_markers": []
   }
  ]
 }
