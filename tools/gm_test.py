@@ -2856,11 +2856,53 @@ async def recheck1223(b):
     check("Guile and Cunning: an ally adds the Threat, an adversary spends it (p. 347)", r == [False, True], r)
     check("no page errors (recheck1223)", not errs, errs[:2])
 
+async def bought1225(b):
+    """2026-12-25, the bought-dice group: NPC special rules and Sourcebook talents that free the first bought die show in
+    the roller (Core pp. 349, 358, 360); Colony X gives X free dice (A&A p. 116); No Idle Threat gives back the Threat for
+    bought dice when the intimidation fails (A&A p. 86); Project Manager waives the second assistant's cost (TM p. 11)."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(NPC, ["DaiMon Skel", "skel"]); await pg.evaluate(NPC, ["Cardassian Soldier", "cs"])
+    await pg.evaluate("state.threat = 6; save(); pools(); openRoll(charById('skel'))"); await pg.wait_for_timeout(200)
+    await pg.evaluate("$('#rAttr').value = 'presence'; $('#rDept').value = 'command'; $('#rDiff').value = 2; rollFill(); rollInput()"); await pg.wait_for_timeout(100)
+    check("DaiMon Skel: his deal rule is offered, unticked", "Make a Deal" in await pg.inner_text("#rTal") and (await pg.inner_text("#rRead")).startswith("2 dice"), await pg.inner_text("#rRead"))
+    await pg.check('#rTal [data-tk="youcantmakeadealifyouredead"]'); await pg.wait_for_timeout(80)
+    check("ticked: a third die at no cost", (await pg.inner_text("#rRead")).startswith("3 dice") and "Threat" not in await pg.inner_text("#rCost"), [await pg.inner_text("#rRead"), await pg.inner_text("#rCost")])
+    await pg.evaluate("closeDlg(); openRoll(charById('cs')); $('#rAttr').value = 'insight'; $('#rDept').value = 'security'; rollFill(); rollInput()"); await pg.wait_for_timeout(150)
+    check("a Cardassian Soldier's Healthy Suspicions is offered", "Healthy Suspicions" in await pg.inner_text("#rTal"))
+    await pg.evaluate(PC, {"special": [{"name": "Healthy Suspicions", "text": "Add 1 Threat to ask whether an NPC is lying."}, {"name": "Project Manager"}]})
+    await pg.evaluate("closeDlg(); openRoll(charById('pc1')); $('#rAttr').value = 'control'; $('#rDept').value = 'engineering'; rollFill(); rollInput()"); await pg.wait_for_timeout(150)
+    tal = await pg.inner_text("#dlgBody")
+    check("a player character's Cardassian ability isn't the NPC rule; Project Manager waits for a second assistant", "Healthy Suspicions" not in tal and "Project Manager" not in tal)
+    await pg.evaluate("$('#rAT').value = 12; $('#rAD').value = 2; $('#rAT2').value = 11; $('#rAD2').value = 2; rollInput({target: $('#rAT2')})"); await pg.wait_for_timeout(100)
+    check("two assistants: the second costs 1, and Project Manager is offered", "second assistant" in await pg.inner_text("#rCost") and "Project Manager" in await pg.inner_text("#rTal"), await pg.inner_text("#rCost"))
+    await pg.check('#rTal [data-tk="projectmanager"]'); await pg.wait_for_timeout(80)
+    check("ticked: the second assistant costs nothing", "second assistant" not in await pg.inner_text("#rCost") and await pg.evaluate("rollSetup().xa") == 0)
+    await pg.evaluate("""() => { state.chars.push({id: 'py', name: 'Pyrosome', kind: 'notable', side: 'gm', sceneId: cur().id, attributes: {control: 9, daring: 11, fitness: 13, insight: 10, presence: 8, reason: 5},
+      departments: {command: 3, conn: 2, engineering: 0, security: 3, medicine: 0, science: 1}, focuses: [], special: [{name: 'Colony 3'}], attacks: [], injuries: []}); save(); renderRoster(); renderScene(); }""")
+    await pg.evaluate("closeDlg(); openRoll(charById('py')); $('#rAttr').value = 'fitness'; $('#rDept').value = 'security'; rollFill(); rollInput()"); await pg.wait_for_timeout(150)
+    check("Colony 3: ticked to start with, 5 dice and nothing to pay", (await pg.inner_text("#rRead")).startswith("5 dice") and not (await pg.inner_text("#rCost")).startswith("Costs"), [await pg.inner_text("#rRead"), await pg.inner_text("#rCost")])
+    await pg.evaluate("$('#rBuy').value = 2; rollInput({target: $('#rBuy')})"); await pg.wait_for_timeout(80)
+    check("with 3 free dice no more can be bought", await pg.input_value("#rBuy") == "0", await pg.input_value("#rBuy"))
+    await pg.evaluate("""() => { state.chars.push({id: 'pir', name: 'Pirate', kind: 'minor', side: 'gm', sceneId: cur().id, attributes: {control: 8, daring: 9, fitness: 9, insight: 7, presence: 9, reason: 7},
+      departments: {command: 2, conn: 1, engineering: 1, security: 2, medicine: 0, science: 0}, focuses: [], special: [{name: 'No Idle Threat'}], attacks: [], injuries: []}); state.threat = 6; save(); pools(); renderRoster(); renderScene(); }""")
+    await pg.evaluate("closeDlg(); openRoll(charById('pir')); $('#rAttr').value = 'presence'; $('#rDept').value = 'command'; $('#rDiff').value = 3; rollFill(); rollInput()"); await pg.wait_for_timeout(150)
+    check("No Idle Threat waits for bought dice", "No Idle Threat" not in await pg.inner_text("#rTal"))
+    await pg.evaluate("$('#rBuy').value = 2; rollInput({target: $('#rBuy')})"); await pg.wait_for_timeout(80)
+    await pg.check('#rTal [data-tk="noidlethreat"]'); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "15 16 17 18"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
+    check("the failed intimidation paid 3 Threat for its dice", await pg.evaluate("state.threat") == 3 and await pg.locator('#rResult [data-r="refund"]').count() == 1, await pg.evaluate("state.threat"))
+    await pg.click('#rResult [data-r="refund"]'); await pg.wait_for_timeout(100)
+    check("No Idle Threat: the 3 come back, once, and the log says so", await pg.evaluate("state.threat") == 6 and await pg.locator('#rResult [data-r="refund"]').count() == 0 and await pg.evaluate("state.log.some(l => /No Idle Threat/.test(l.text))"))
+    r = await pg.evaluate("""() => { const j = {id: 'rj', name: 'Jelna', kind: 'pc', species: 'Rigellian Jelna', traits: ['Rigellian Jelna', 'Exosex'], special: []}, ca = {id: 'ca', name: 'Cat', kind: 'pc', species: 'Caitian', special: []};
+      const n = (c, attr) => talentRows(c, {crew: true, attr, dept: 'conn'}).map(r => r.e.n).join();
+      return [n(j, 'daring'), n(j, 'insight'), n(ca, 'fitness')]; }""")
+    check("species abilities count unlisted: Divergent Physiology by the Exosex trait, Feline Form (Species pp. 28, 98)", r == ["Divergent Physiology", "", "Feline Form"], r)
+    check("no page errors (bought1225)", not errs, errs[:2])
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
         b = await launch(p)
-        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223)]:
+        for name, fn in [("features", features), ("roll_dialog", roll_dialog), ("board", board), ("end_scene", end_scene), ("engine", engine), ("playtest", playtest), ("wiring", wiring), ("redesign", redesign), ("sheets", sheets), ("ships_talents", ships_talents), ("species", species), ("stations", stations), ("helm", helm), ("develop", develop), ("fight", fight), ("ships3", ships3), ("crew4", crew4), ("leftovers", leftovers), ("borg1224", borg1224), ("adventure", adventure), ("opposed", opposed), ("smalls", smalls), ("saucer", saucer), ("sensors", sensors), ("fixes1210", fixes1210), ("roll1210", roll1210), ("attack1211", attack1211), ("frame1211", frame1211), ("strip1215", strip1215), ("board1215", board1215), ("turns1216", turns1216), ("popcard1216", popcard1216), ("defence1216", defence1216), ("a11y1216", a11y1216), ("smalls1216", smalls1216), ("owner1216", owner1216), ("typedrr1216", typedrr1216), ("smallcraft1216", smallcraft1216), ("hidetal1217", hidetal1217), ("cloak1216", cloak1216), ("proto1217", proto1217), ("gesture1217", gesture1217), ("env1217", env1217), ("social1217", social1217), ("recheck1223", recheck1223), ("bought1225", bought1225)]:
             if not only or name in only:
                 t0 = time.monotonic(); await fn(b); await close_all(); print("  [%s: %.0f s]" % (name, time.monotonic() - t0))
         await b.close()

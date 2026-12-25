@@ -1911,9 +1911,9 @@
 "book": "core",
 "page": 349,
 "effect": "NPC rule: first bought die free on its named kind of task.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX, src/roller.js (rFree)",
-"note": "npcgen.js writes many '(Proficiency)' rules, but the roller has no row for them; the GM must use the generic 'Free dice from talents' stepper."
+"handled": "code",
+"where": "src/talentfx.js:NPC_TYPE_FX, src/talentfx.js:npcTypeFx, src/talentfx.js:talentRows",
+"note": "An NPC's 'Proficiency' or 'Name (Proficiency)' rule gets a tick box with its own text as the task; not for player characters. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -1922,9 +1922,9 @@
 "book": "core",
 "page": 358,
 "effect": "First bought die free when judging whether someone lies.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX, src/roller.js (rFree)",
-"note": "In data/npcs.json (Soldier, Glinn, Gul Tremak p. 359) as text only; no roller row. Also aa p. 50."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (holder npc, fx free 1), src/talentfx.js:talentRows",
+"note": "NPCs only: the Cardassian player-character ability of the same name (Core p. 104) works differently and doesn't get this row. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -1933,9 +1933,9 @@
 "book": "core",
 "page": 360,
 "effect": "Free bonus die dealing with foes he beat or who outmatch him.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "Text only in data/npcs.json. Also the Ferengi Privateer, aa p. 62."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talentRows",
+"note": "Also the Ferengi Privateer (aa p. 62). The Core version adds a free bonus die and A&A says the first bought die is free: the same tick box. The never-Deadly half is a reminder line. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -1944,9 +1944,9 @@
 "book": "species",
 "page": 28,
 "effect": "First bought die free balancing or climbing.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX (sp rows)",
-"note": "Species text only; the GM can use the 'Free dice from talents' stepper."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (sp Caitian, fx free 1), src/talentfx.js:talentRows",
+"note": "Shows for a Caitian even when the sheet doesn't list it. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -1955,9 +1955,9 @@
 "book": "species",
 "page": 49,
 "effect": "First bought die free detecting or analysing sound or vibration.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talentRows",
+"note": "Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -1966,9 +1966,9 @@
 "book": "species",
 "page": 85,
 "effect": "First bought die free against someone who threatened or attacked you this scene.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "Also the Nausicaan Heavy, aa p. 78."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talRow",
+"note": "The talent needs a challenge earlier this scene; the Nausicaan Heavy's rule (aa p. 78) has no scene limit, so the situation line follows the holder. The 1 Threat for each turn without retaliating is a reminder line. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -1977,9 +1977,9 @@
 "book": "species",
 "page": 87,
 "effect": "First bought die free on a task you've seen an ally try this adventure.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talentRows",
+"note": "Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -1988,9 +1988,9 @@
 "book": "species",
 "page": 90,
 "effect": "First bought die free lying to another species.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX (sp rows)",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (sp Osnullus, fx free 1), src/talentfx.js:talentRows",
+"note": "Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -1999,9 +1999,9 @@
 "book": "species",
 "page": 98,
 "effect": "First bought die free on Insight/Reason (endosex) or Daring/Fitness (exosex) tasks.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX (sp rows)",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (sp, xOf, fx free 1 bonus 1), src/talentfx.js:DIVERGENT",
+"note": "The choice comes from the bracket on the sheet or the Endosex/Exosex trait; unknown, it shows on all four attributes with a question. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2010,9 +2010,9 @@
 "book": "species",
 "page": 101,
 "effect": "First bought die free dissuading others from conflict.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talentRows",
+"note": "Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2021,9 +2021,9 @@
 "book": "species",
 "page": 105,
 "effect": "First bought die free studying or handling radiation or exotic particles.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talentRows",
+"note": "Ignoring one radiation or particle trait is a reminder line (set the trait to No effect). Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2032,9 +2032,9 @@
 "book": "species",
 "page": 129,
 "effect": "First bought die free creating a strategy or tactics trait.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talentRows",
+"note": "The extra minor action after an enemy complication is a reminder line. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2043,9 +2043,9 @@
 "book": "species",
 "page": 132,
 "effect": "First bought die free detecting with the chosen keen sense.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": ""
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (text), src/talentfx.js:talentRows",
+"note": "Keyed on the sheet's text: a Heightened Senses whose text says the die is free gets this row; otherwise the Human Augment talent's row (Species p. 55: 2 Difficulty lower, floor 0), added at the same time because no row existed for it either. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2054,9 +2054,9 @@
 "book": "species",
 "page": 17,
 "effect": "The follow-up Difficulty 0 roll can't buy dice.",
-"handled": "missing",
-"where": "src/roller.js",
-"note": "Text only (data/species_a.json)."
+"handled": "shown",
+"where": "src/talentfx.js:TALENT_FX (res ok)",
+"note": "A reminder with a success: the follow-up roll (Difficulty 0, no bought dice, successes become Momentum for the first task) is rolled by the GM as a new roll; there is no follow-up button. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2076,9 +2076,9 @@
 "book": "c24",
 "page": 22,
 "effect": "First bought die free talking down an enemy that has taken casualties.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "Only in data/c24.json text."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talentRows",
+"note": "Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2087,9 +2087,9 @@
 "book": "tm",
 "page": 12,
 "effect": "First bought die free on precise calculations.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "Technical Manual talent not in app data."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talentRows",
+"note": "Ignoring Difficulty for lacking tools is a reminder line. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2098,9 +2098,9 @@
 "book": "tm",
 "page": 11,
 "effect": "Team members on the project assist without the extra-assistant cost.",
-"handled": "missing",
-"where": "src/rules.js:extraAssists",
-"note": "Technical Manual talent not in app data."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (freeAssist), src/talentfx.js:TALENT_OTHER (ally), src/roller.js:rollSetup (xa), src/roller.js:talCtx",
+"note": "A tick box when there is a second assistant, held by the roller or another player character; the app doesn't track the team, so the GM ticks it. The Impact +1 is a reminder line. GM roller only (the phone has no second assistant). Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2120,9 +2120,9 @@
 "book": "aa",
 "page": 44,
 "effect": "First bought die free tempting someone with Persuasion.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "A&A NPC not in the library."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1)",
+"note": "Shown when a focus is ticked. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2131,9 +2131,9 @@
 "book": "aa",
 "page": 62,
 "effect": "First bought die free intimidating with fines or soliciting a bribe.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "A&A NPC not in the library."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talentRows",
+"note": "Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2142,9 +2142,9 @@
 "book": "aa",
 "page": 86,
 "effect": "Threat paid for dice is refunded if the intimidation fails.",
-"handled": "missing",
-"where": "src/roller.js (spendT)",
-"note": "Also aa p. 71. A&A NPCs not in the library."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (refund), src/roller.js:rollSetup (diceT), src/roller.js:rollShow, src/roller.js:onDlg(\"r\")",
+"note": "Tick box on an NPC's non-attack roll with bought dice; on a failure a result button gives back the dice's Threat once. The free Deadly attacks next round are a reminder line. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2153,9 +2153,9 @@
 "book": "aa",
 "page": 92,
 "effect": "After a failed Science task, first bought die free on later Science tasks this scene.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "A&A NPC not in the library."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1)",
+"note": "Science tasks only; the earlier failure is the GM's call. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2164,9 +2164,9 @@
 "book": "aa",
 "page": 102,
 "effect": "First bought die free on First Aid.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "Named differently from the First Response row, so it wouldn't match. A&A NPC not in the library."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talentRows",
+"note": "Its own row (any First Aid, may always Succeed at Cost), separate from the First Response talent. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2175,9 +2175,9 @@
 "book": "aa",
 "page": 105,
 "effect": "First bought die free on Science tasks with its specialist focuses.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "A&A NPC not in the library."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1)",
+"note": "Science with a focus ticked; whether it is one of the chosen fields is the GM's call. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2186,9 +2186,9 @@
 "book": "aa",
 "page": 116,
 "effect": "Gains X free dice on every roll, within the normal limit.",
-"handled": "missing",
-"where": "src/roller.js (rFree)",
-"note": "A&A creature not in the library."
+"handled": "code",
+"where": "src/talentfx.js:NPC_TYPE_FX (colony), src/talentfx.js:talentMods, src/roller.js:rollInput (maxBuy)",
+"note": "A rule named 'Colony 3' (or 'Colony X', read as 3) is ticked to start with and adds that many free dice within the 3; the GM lowers the number in the name as the rating drops. Built 2026-12-25."
 },
 {
 "mechanic": "bought-dice",
@@ -2197,9 +2197,9 @@
 "book": "qs",
 "page": 33,
 "effect": "First bought die free on Dom-Jot or on staying hidden with Security.",
-"handled": "missing",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "Text only in data/npcs_quickstart.json."
+"handled": "code",
+"where": "src/talentfx.js:TALENT_FX (fx free 1), src/talentfx.js:talentRows",
+"note": "Stealth Proficiency only with Security. Built 2026-12-25."
 },
 {
 "mechanic": "extra-actions",

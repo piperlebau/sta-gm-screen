@@ -298,7 +298,8 @@ function talCtx(side, base, buy, buyT, buyM) {
     po: $("#rPO").checked && !$("#rPO").disabled,
     asAttr: as ? $("#rAsA").value : "",
     asDept: as ? $("#rAsD").value : "",
-    strafe: side === "crew" && !!(cur().strafeRe && cur().strafeRe.round === cur().round) // Strafing Run (play.js)
+    strafe: side === "crew" && !!(cur().strafeRe && cur().strafeRe.round === cur().round), // Strafing Run (play.js)
+    xa: extraAssists(!!sh, num("rAT", 0), num("rAT2", 0)) // a second assistant who would cost 1 (Project Manager)
   };
 }
 // talents held by others in the scene that bear on this roll: the assistant, allies, the attack's target, and for a GM
@@ -356,7 +357,8 @@ function rollSetup() {
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
     // one assistant is free; each one after it costs 1 Momentum or adds 1 Threat (Core p. 255). A ship's assist doesn't
     // count: a ship action is helped by the ship and up to one character, unless the GM allows more (p. 178)
-    xa = extraAssists(!!($("#rShip") && $("#rShip").value), num("rAT", 0), num("rAT2", 0)),
+    // Project Manager (Technical Manual p. 11): the holder's project team assists at no extra cost
+    xa = tm.freeAssist ? 0 : extraAssists(!!($("#rShip") && $("#rShip").value), num("rAT", 0), num("rAT2", 0)),
     cost = db.cost + tm.cost + xa + xm.cost,
     // Direct comes out of Momentum and never becomes Threat (p. 289); the rest, a second major action included (p. 288),
     // from Momentum first only when "Pay with Momentum first" is ticked
@@ -377,6 +379,7 @@ function rollSetup() {
     useM,
     addT: (side === "crew" ? cost - useM : 0) + tm.threat + nvPay.add, // Threat a talent adds always goes into the pool
     spendT: (side === "gm" ? cost : 0) + tm.spendT + nvPay.pool,
+    diceT: side === "gm" ? db.cost : 0, // the Threat spent on bought dice alone (No Idle Threat gives it back)
     nvPay,
     target: clamp(num("rTarget", 10) - dept0 + dept, 1, 20),
     dept,
@@ -622,7 +625,7 @@ function rollInput(ev) {
           "'s turn this round (Core p. 291)" +
           (asw.acted ? "; they have already acted." : ".");
   // free dice use up the extra-dice slots, so the stepper stops where a task reaches 5d20
-  const mb = diceBuy(num("rFree", 0), 0).maxBuy;
+  const mb = diceBuy(num("rFree", 0) + ((s.tm && s.tm.free) || 0), 0).maxBuy;
   $("#rBuy").max = String(mb);
   if (num("rBuy", 0) > mb) {
     $("#rBuy").value = String(mb);
@@ -832,6 +835,11 @@ function rollShow() {
     }</div>`;
   } else {
     if (s.tm) h += talentResult(s.tm, ok, s.diff);
+    // No Idle Threat (A&A pp. 71, 86): on a failure, the Threat spent on bought dice comes back
+    if (s.tm && s.tm.refund && !ok && s.diceT && roll.applied)
+      h += roll.refunded
+        ? html`<p class="sub">No Idle Threat: the ${s.diceT} Threat for bought dice came back.</p>`
+        : html`<div class="rSec"><button type="button" class="btn" data-r="refund">No Idle Threat: get back the ${s.diceT} Threat spent on dice</button></div>`;
     if (roll.shipAct) h += shipActBox(ok, mom);
     // the failure first: succeeding at a cost adds a complication below
     if (plain && !ok && s.side === "crew")
@@ -1120,6 +1128,19 @@ onDlg("r", b => {
     return;
   }
   // succeed at a cost (Core p. 259): the GM's offer to a player character on a failed task
+  // No Idle Threat (A&A pp. 71, 86): the failed intimidation's bought dice give their Threat back, once
+  if (a === "refund") {
+    const s = roll.setup,
+      c = rollWho();
+    if (roll.refunded || !s || !s.diceT) return;
+    roll.refunded = true;
+    state.threat += s.diceT;
+    addLog((c ? c.name : "The NPC") + ": No Idle Threat. The intimidation failed, so the " + s.diceT + " Threat spent on bought dice comes back (A&A p. 86).", cur().id);
+    save();
+    pools();
+    rollShow();
+    return rollInput();
+  }
   if (a === "cost") {
     roll.cost = b.dataset.v === "1";
     rollShow();

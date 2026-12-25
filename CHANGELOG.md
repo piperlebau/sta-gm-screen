@@ -3,6 +3,30 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Bought dice made free (C1, Claude Opus 5.5)
+- Roller tick boxes for the first bought die free: Feline Form, Horn-Sense, Let No Challenge Stand, Quick Learner,
+  Unreadable Face, Divergent Physiology (free die and 1 bonus Momentum; Endosex/Exosex from the bracket or the trait),
+  Peaceful Existence, Particle Engineering, Master Strategist, Heightened Senses (custom species), Gunship Diplomacy,
+  The Power of Math, and the NPC rules Healthy Suspicions, You Can't Make a Deal If You're Dead, Dom-Jot Shark,
+  Stealth Proficiency, Temptation of the Queen, Every Man Has His Price, Learning Through Adversity, First Responder
+  and Specialist Research. Side clauses (extra minor action, ignore a trait, Threat for not retaliating) are reminder lines.
+- talentfx.js: a name can key several rows (the first whose text, holder and t tests pass wins). New fields: holder
+  "npc" (Healthy Suspicions never matches the Cardassian player ability, Core p. 104), text (Heightened Senses: a
+  text saying the die is free is the custom species ability, Species p. 132; otherwise the Human Augment talent,
+  Species p. 55, 2 Difficulty lower, a row added too since none existed), xOf (a choice read from the character).
+  Rows also get the holder as w's third argument. A species row no longer comes back through the species path when
+  the sheet lists it and its test fails.
+- NPC rules by kind (NPC_TYPE_FX): "Proficiency" and "Name (Proficiency)" (npcgen.js) get a free-die tick box with
+  their own text; "Colony 3" gives 3 free dice, ticked to start with (A&A p. 116).
+- No Idle Threat (A&A pp. 71, 86): an NPC's non-attack roll with bought dice; ticked, a failed roll shows a button that
+  gives back the Threat spent on the dice, once (rollSetup diceT). Project Manager (Technical Manual p. 11): with a
+  second assistant, a tick box (the roller's or another player character's) waives that assistant's cost.
+- Meticulous Analysis (Species p. 17): a reminder with a success (the follow-up roll is the GM's new roll).
+- The GM roller's buy stepper now counts free dice from talents when it sets its maximum (it only counted the Free dice
+  stepper; rollSetup already clamped the dice, so only the stepper and its note change).
+- Test change: the no-he-or-she check keeps the rule name "Every Man Has His Price" (a source name, like Sokath).
+- Tests: rules (12 checks), gm bought1225. docs/rules/modifiers.json: 25 entries handled (24 code, 1 shown).
+
 ## 2026-12-25 Fixes from the rule-modifier recheck
 - An NPC with Killer's Instinct can attack Deadly at 0 Threat (roller check and attack dialog now match the free cost).
 - Warrior's Spirit's standard-issue blade or bat'leth no longer charges Escalation the first time it is used.

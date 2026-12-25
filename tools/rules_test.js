@@ -821,6 +821,52 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("talents: Edosian Multi-Tasking isn't the Core Override talent; Empath and Deltan Pheromones show (Species pp. 39, 41)",
     [nm([{name: "Multi-Tasking", text: "You may perform one additional minor action per turn for free."}]).length, nm([{name: "Multi-Tasking", text: "When you attempt the Override major action"}]).length, nm([{name: "Empath"}]), nm([{name: "Deltan Pheromones"}])],
     [0, 1, ["Empath"], ["Deltan Pheromones"]]);
+  // the first bought die free: Species Sourcebook, other books' talents and NPC special rules (2026-12-25)
+  {
+    const npc = sp => ({id: "n1", name: "NPC", kind: "npc", side: "gm", special: sp}),
+      pc = sp => ({id: "p1", name: "PC", kind: "pc", special: sp}),
+      rows = (c, o) => R.talentRows(c, ctx(o)),
+      ns = (c, o) => rows(c, o).map(r => r.name),
+      free = (c, o) => {
+        const r = rows(c, o);
+        return R.talentMods(r, Object.fromEntries(r.map(x => [x.key, {on: true}])), 2).free;
+      };
+    eq("free first die: Feline Form, Horn-Sense, Quick Learner, Gunship Diplomacy, The Power of Math, You Can't Make a Deal If You're Dead, Every Man Has His Price, Dom-Jot Shark (Species pp. 28, 49, 87; c24 p. 22; TM p. 12; Core p. 360; A&A p. 62; QS p. 33)",
+      ["Feline Form", "Horn-Sense", "Quick Learner", "Unreadable Face", "Peaceful Existence", "Particle Engineering", "Master Strategist", "Gunship Diplomacy", "The Power of Math", "You Can't Make a Deal If You're Dead", "Every Man Has His Price", "Dom-Jot Shark", "First Responder", "Let No Challenge Stand"].map(n => free(npc([{name: n}]), {}) + (rows(npc([{name: n}]), {})[0].w ? "w" : "")),
+      Array(14).fill("1w"));
+    eq("NPC rules: Stealth Proficiency only with Security, Learning Through Adversity and Specialist Research only for Science (Specialist Research with a focus), Temptation of the Queen with a focus",
+      [ns(npc([{name: "Stealth Proficiency"}]), {dept: "security"}).length, ns(npc([{name: "Stealth Proficiency"}]), {}).length, ns(npc([{name: "Learning Through Adversity"}]), {dept: "science"}).length, ns(npc([{name: "Specialist Research"}]), {dept: "science"}).length, ns(npc([{name: "Specialist Research"}]), {dept: "science", focus: true}).length, ns(npc([{name: "Temptation of the Queen"}]), {focus: true}).length, ns(npc([{name: "Temptation of the Queen"}]), {}).length],
+      [1, 0, 1, 0, 1, 1, 0]);
+    eq("Healthy Suspicions: the NPC rule frees a die; the Cardassian player character's same-named ability isn't it (Core pp. 104, 358)",
+      [free(npc([{name: "Healthy Suspicions"}]), {}), ns(pc([{name: "Healthy Suspicions", text: "Add 1 Threat to ask whether an NPC is lying."}]), {}).length], [1, 0]);
+    eq("Let No Challenge Stand: a player character's talent needs this scene; the Nausicaan Heavy's rule doesn't (Species p. 85, A&A p. 78)",
+      [/this scene/.test(rows(pc([{name: "Let No Challenge Stand"}]), {})[0].w), /this scene/.test(rows(npc([{name: "Let No Challenge Stand"}]), {})[0].w)], [true, false]);
+    const hs = t => rows(pc([{name: "Heightened Senses (Hearing)", text: t}]), {diff: 3}),
+      hsM = t => R.talentMods(hs(t), {heightenedsenses: {on: true}}, 3);
+    eq("Heightened Senses: the custom species ability frees a die; the Human Augment talent (also with no text) is 2 easier (Species pp. 55, 132)",
+      [[hsM("The first additional die you buy is free.").free, hsM("The first additional die you buy is free.").diff], [hsM("2 Difficulty easier, with a floor of 0.").free, hsM("2 Difficulty easier, with a floor of 0.").diff], hsM("").diff, /hearing/.test(hs("")[0].w)],
+      [[1, 3], [0, 1], 1, true]);
+    eq("Proficiency (Core p. 349): a named one and a bare one free a die and show their own task; a player character's doesn't count",
+      [free(npc([{name: "Marksman (Proficiency)", text: "When making a ranged attack from cover, the first bonus d20 is free."}]), {}), rows(npc([{name: "Marksman (Proficiency)", text: "When making a ranged attack from cover, the first bonus d20 is free."}]), {})[0].e.s.slice(0, 11), free(npc([{name: "Proficiency", text: "When attempting repairs, the first bonus d20 is free."}]), {}), ns(pc([{name: "Ace Pilot (Proficiency)"}]), {}).length],
+      [1, "When making", 1, 0]);
+    eq("two Proficiency rules show as two rows; a talent whose name has a bracket still finds its own row", [ns(npc([{name: "Marksman (Proficiency)"}, {name: "Tracker (Proficiency)"}]), {}), rows(npc([{name: "Defuse the Tension (Proficiency)"}]), {})[0].e.n], [["Marksman (Proficiency)", "Tracker (Proficiency)"], "Defuse the Tension"]);
+    const col = sp => R.talentMods(rows(npc(sp), {}), {}, 2);
+    eq("Colony X (A&A p. 116): X free dice, ticked to start with, within the 3; Colony 0 none; with a first free die, still 5d20 at most",
+      [col([{name: "Colony 3"}]).free, col([{name: "Colony 2"}]).free, col([{name: "Colony X"}]).free, rows(npc([{name: "Colony 0"}]), {}).length, R.diceBuy(R.talentMods(rows(npc([{name: "Colony 3"}, {name: "Proficiency"}]), {}), {proficiency: {on: true}}, 2).free, 2).n],
+      [3, 2, 3, 0, 5]);
+    const dv = (sp, attr, traits) => rows(Object.assign(pc(sp), {traits: traits || []}), {attr});
+    eq("Divergent Physiology (Species p. 98): Exosex trait covers Daring, not Insight; (Endosex) covers Reason; unknown shows with a question; free die and 1 bonus Momentum",
+      [dv([{name: "Divergent Physiology"}], "daring", ["Rigellian Jelna", "Exosex"]).length, dv([{name: "Divergent Physiology"}], "insight", ["Exosex"]).length, dv([{name: "Divergent Physiology (Endosex)"}], "reason").length, !!dv([{name: "Divergent Physiology"}], "fitness")[0].w, dv([{name: "Divergent Physiology (Endosex)"}], "control").length, R.talentMods(dv([{name: "Divergent Physiology (Exosex)"}], "fitness"), {divergentphysiology: {on: true}}, 2).after[0].bonus],
+      [1, 0, 1, true, 0, 1]);
+    const pm = o => R.talentMods(rows(pc([{name: "Project Manager"}]), o), {projectmanager: {on: true}}, 2).freeAssist;
+    eq("Project Manager (TM p. 11): shown only with a second assistant; ticked, it waives that cost; another player's counts as an ally's",
+      [ns(pc([{name: "Project Manager"}]), {}).length, pm({xa: 1}), R.talentRows(pc([{name: "Project Manager"}]), ctx({xa: 1}), "ally").length], [0, true, 1]);
+    const nit = (c, o) => R.talentMods(rows(c, o), {noidlethreat: {on: true}}, 2).refund;
+    eq("No Idle Threat (A&A p. 86): an NPC buying dice, not on an attack; ticked, a failure refunds; never a player character",
+      [nit(npc([{name: "No Idle Threat"}]), {buy: 1}), ns(npc([{name: "No Idle Threat"}]), {buy: 0}).length, ns(npc([{name: "No Idle Threat"}]), {buy: 1, atk: "ranged"}).length, ns(pc([{name: "No Idle Threat"}]), {buy: 1}).length],
+      [true, 0, 0, 0]);
+    eq("Meticulous Analysis (Species p. 17): a reminder with a success", R.talentMods(rows(pc([{name: "Meticulous Analysis"}]), {}), {}, 2).after.map(a => a.on), ["ok"]);
+  }
   eq("Warrior's Spirit's blade or bat'leth needs no Escalation; another heavy blade does", [R.stdIssueWpn({special: [{name: "Warrior's Spirit"}]}, {name: "Heavy blade (bat'leth)"}), R.stdIssueWpn({special: []}, {name: "Heavy blade (bat'leth)"})], [true, false]);
 }
 // species in play (Core p. 154; Species Sourcebook pp. 10, 11, 65, 102 and 103)
@@ -1159,7 +1205,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
 {
   const fs = require("fs"),
     G = /\b(he|she|his|her|him|himself|herself)\b/i,
-    keep = /I'm Giving It All She's Got|Sokath, His Eyes Uncovered/;
+    keep = /I'm Giving It All She's Got|Sokath, His Eyes Uncovered|Every Man Has His Price/;
   const bad = [];
   fs.readdirSync("src").filter(f => f.endsWith(".js")).forEach(f =>
     fs.readFileSync("src/" + f, "utf8").split("\n").forEach((l, i) => {

@@ -15,8 +15,16 @@
 //   attack adds no Threat, stress: Stress taken afterwards equal to the original Difficulty. on: ticked to start with (for
 //   talents that always apply when they fit). res: a reminder shown with the result only on a success ("ok") or a failure.
 //   re: a re-roll the talent allows (1 die, "any" number, or the whole "pool"): the phone offers it as a button after rolling.
+//   refund: an NPC gets back the Threat spent on bought dice if the task fails (a button with the result), colony: that
+//   many free dice (Colony X), freeAssist: the second assistant costs nothing.
+// More entry fields: holder "npc" (never for a player character), text (the sheet's text must match: a same-named rule
+// from another book), xOf(holder) (the bracketed choice read from the character when the sheet's name has none).
+// NPC_TYPE_FX: special rules matched by their kind rather than their name ("Marksman (Proficiency)", "Colony 3").
 const DEPT_RE = x => new RegExp("^" + x + "$", "i");
 const talIs = (x, v) => !x || x === "X" || DEPT_RE(x).test(v); // the bracketed choice is unknown, or matches
+const isPC = h => !!h && (h.kind === "pc" || h.kind === "support");
+// Divergent Physiology (Species p. 98): the attributes each choice covers; unknown covers all four
+const DIVERGENT = x => (/^endosex$/i.test(x) ? ["insight", "reason"] : /^exosex$/i.test(x) ? ["daring", "fitness"] : ["insight", "reason", "daring", "fitness"]);
 const TALENT_FX = [
   // general (pp. 149 to 150)
   {n: "Back-Up Plans", s: "If the task fails, add 1 Momentum to the group pool (an ally failing while you are here counts too).", t: c => c.crew, res: "fail"},
@@ -68,6 +76,39 @@ const TALENT_FX = [
   {n: "Calm and Logical", w: () => "A mood or emotional trait would affect the task", s: "Take 1 Stress to ignore that trait for this task: set it to No effect above."},
   {n: "Neural Interface", re: 1, w: () => "Linked to the computer the task uses", s: "Re-roll one d20."},
   {n: "Sensory Replacement", re: 1, w: () => "Finding something hidden, or a detail your artificial sense picks up", s: "Re-roll one d20."},
+  // the first bought die free: Species Sourcebook abilities and talents, other books' talents, and non-player characters'
+  // special rules (read against each page on 2026-12-25)
+  {n: "Feline Form", sp: "Caitian", w: () => "Keeping your balance, or climbing", s: "The first die you buy is free.", fx: {free: 1}}, // Species p. 28
+  {n: "Horn-Sense", w: () => "Detecting or analysing sound or vibration of any kind", s: "The first die you buy is free.", fx: {free: 1}}, // Species p. 49
+  {n: "Let No Challenge Stand", w: (c, x, h) => "Intimidating or attacking someone who intimidated or attacked you earlier" + (isPC(h) ? " this scene" : ""), s: "The first die you buy is free. While someone who threatened or attacked you is here in an action scene, each turn of yours that ends without striking back at them costs 1 Threat (a player character adds it, an NPC spends it).", fx: {free: 1}}, // Species p. 85; the Nausicaan Heavy, A&A p. 78 (no scene limit)
+  {n: "Quick Learner", w: () => "A task you saw an ally attempt earlier this adventure", s: "The first die you buy is free.", fx: {free: 1}}, // Species p. 87
+  {n: "Unreadable Face", sp: "Osnullus", w: () => "Misleading or lying to someone of another species", s: "The first die you buy is free.", fx: {free: 1}}, // Species p. 90
+  // Species p. 98: the choice is in brackets on the sheet, or the Endosex or Exosex trait
+  {n: "Divergent Physiology", sp: "Rigellian Jelna", xOf: h => ((Array.isArray(h && h.traits) ? h.traits.join(" ") : String((h && h.traits) || "")).match(/\b(endo|exo)sex\b/i) || [""])[0], t: (c, x) => DIVERGENT(x).includes(c.attr), w: (c, x) => (/^(endo|exo)sex$/i.test(x) ? "" : "If this attribute is your physiology's (Endosex: Insight or Reason; Exosex: Daring or Fitness)"), s: "The first die you buy is free, and 1 bonus Momentum on a success (it can't be saved).", fx: {free: 1, bonus: 1}},
+  {n: "Peaceful Existence", w: () => "Talking a person or group out of turning to conflict", s: "The first die you buy is free.", fx: {free: 1}}, // Species p. 101
+  {n: "Particle Engineering", w: () => "Studying or manipulating radiation or exotic particles", s: "The first die you buy is free, and you may ignore one trait for radiation or exotic particles: set it to No effect above.", fx: {free: 1}}, // Species p. 105
+  {n: "Master Strategist", w: () => "Creating a trait about strategy or tactics", s: "The first die you buy is free. With such a trait of yours in play, whenever a hostile NPC gets a complication, a player character who hasn't acted yet this round may take an extra minor action straight away (your pick).", fx: {free: 1}}, // Species p. 129
+  // two rules share this name (Species pp. 55 and 132): the custom species ability says its die is free; the Human Augment
+  // talent, the only one in the app's data, is the default
+  {n: "Heightened Senses", text: /\bfree\b|costs? nothing/i, w: (c, x) => "Detecting something hidden, or making out details, with " + (x && x !== "X" ? x.toLowerCase() : "your species' keen sense"), s: "The first die you buy is free. Obtain Information with that sense can tell you things others couldn't detect.", fx: {free: 1}},
+  {n: "Heightened Senses", notText: /\bfree\b|costs? nothing/i, w: (c, x) => "Perceiving or detecting something with " + (x && x !== "X" ? x.toLowerCase() : "your chosen sense"), s: "2 Difficulty lower (not below 0). You can also detect things with it that a normal Human couldn't.", fx: {diff: -2, floor: 0}},
+  {n: "Gunship Diplomacy", w: () => "Talking down an enemy to force a ceasefire, after their side lost 1 Notable or Major NPC or 2 Minor NPCs, or their ship took a Breach", s: "The first die you buy is free.", fx: {free: 1}}, // 24th Century Crew p. 22
+  {n: "The Power of Math", w: () => "A task that needs precise calculations", s: "Ignore Difficulty added for lacking tools, and the first die you buy is free.", fx: {free: 1}}, // Technical Manual p. 12
+  // Technical Manual p. 11: the team the holder named for a project they began (up to their Command) assists at no extra cost
+  {n: "Project Manager", t: c => !!c.xa, w: () => "A technical project you began, and the assistants are on your team", s: "No Momentum or Threat for the extra assistant. (Each team member's Impact is 1 higher on its extended task.)", fx: {freeAssist: 1}},
+  {n: "Meticulous Analysis", w: () => "Scanning or studying unidentified phenomena", s: "On a success, you may spend 2 Momentum for an extra roll at once: Reason + the same department and focus, Difficulty 0, no dice bought. Each success is 1 more Momentum for this task.", res: "ok"}, // Species p. 17
+  // non-player characters' special rules (holder npc means never a player character; Healthy Suspicions is also the
+  // Cardassian species ability, Core p. 104, which works differently)
+  {n: "Healthy Suspicions", holder: "npc", w: () => "Working out whether someone is lying", s: "The first die you buy is free.", fx: {free: 1}}, // Core pp. 358, 359; A&A p. 50
+  {n: "You Can't Make a Deal If You're Dead", w: () => "Making a deal with, or persuading, an enemy they incapacitated earlier or who clearly outmatches them", s: "The first die you buy is free. (They never make a Deadly attack.)", fx: {free: 1}}, // Core p. 360; A&A p. 62
+  {n: "Dom-Jot Shark", w: () => "A task to do with the game of Dom-Jot", s: "The first die you buy is free.", fx: {free: 1}}, // Quickstart p. 33
+  {n: "Stealth Proficiency", t: c => c.dept === "security", w: () => "Staying hidden or unnoticed", s: "The first die you buy is free.", fx: {free: 1}}, // Quickstart p. 33
+  {n: "Temptation of the Queen", t: c => !!c.focus, w: () => "Tempting someone to aid or join the Collective, with the Persuasion focus", s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 44
+  {n: "Every Man Has His Price", w: () => "Intimidating with the threat of fines or heavy financial penalties, or angling for a bribe", s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 62
+  {n: "No Idle Threat", holder: "npc", t: c => !c.atk && !c.shipAtk && c.buy > 0, w: () => "Intimidating or coercing someone with a threat of violence", s: "If it fails, the Threat spent on bought dice comes back (a button with the result), and their side's Deadly attacks cost no Threat next round.", fx: {refund: 1}}, // A&A pp. 71, 86
+  {n: "Learning Through Adversity", t: c => c.dept === "science", w: () => "A Science task of theirs failed earlier this scene", s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 92
+  {n: "First Responder", w: () => "The First Aid action", s: "The first die you buy is free, and the task may always Succeed at Cost.", fx: {free: 1}}, // A&A p. 102
+  {n: "Specialist Research", t: c => c.dept === "science" && !!c.focus, w: (c, x) => "If the focus is one of their research fields" + (x && x !== "X" ? " (" + x + ")" : ""), s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 105
   // Command (pp. 156 to 157)
   {n: "Bolster", t: c => c.dept === "command" && c.crew, w: () => "An action scene", s: "On a success: each 1 Momentum spent lets one ally who can see and hear you recover 1 Stress (each ally only 1 Stress each time).", res: "ok"},
   {n: "Bargain", re: 1, w: () => "Persuading someone you made a Negotiation offer to", s: "Re-roll one d20."},
@@ -169,6 +210,7 @@ const TALENT_OTHER = [
   {n: "Expedition Expert", role: "ally", re: 1, w: () => "They prepared for this away mission (2 Momentum), and the task is crossing terrain or avoiding a hazard", s: "Re-roll one d20 (the team has re-rolls up to their Science in all)."},
   {n: "Strafing Run", role: "ally", re: 1, on: 1, t: c => !!c.strafe && (!!c.atk || c.shipAtk), s: "They flew Attack Pattern and the crew kept the initiative for free: re-roll one d20 on this attack."},
   {n: "Hands-On Pilot", role: "ally", t: c => c.dept === "conn", w: () => "Piloting their ship", s: "Complication range +1 when anyone else pilots it.", fx: {range: 1}},
+  {n: "Project Manager", role: "ally", t: c => !!c.xa, w: () => "A technical project they began, and you and the assistants are on their team", s: "No Momentum or Threat for the extra assistant (Technical Manual p. 11).", fx: {freeAssist: 1}},
   // the target of the attack, and the target's side
   {n: "Defensive Training", role: "target", t: (c, x) => !!c.atk && talIs(x, c.atk), w: (c, x) => (x && x !== "X" ? "" : "If they trained against this kind of attack"), s: "1 Difficulty harder.", fx: {diff: 1}, on: 1},
   {n: "Killer's Instinct", role: "target", t: c => !!c.atk && c.deadly, s: "They may add 1 Threat to make this Deadly attack 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
@@ -225,29 +267,69 @@ const talKey = s =>
     .toLowerCase()
     .replace(/\(.*?\)/g, "")
     .replace(/[^a-z0-9]/g, "");
-const TALENT_BY = Object.fromEntries(TALENT_FX.map(e => [talKey(e.n), e]));
+// each name keys a list: the first entry whose text, holder and t tests pass is the one that applies
+const TALENT_BY = {};
+TALENT_FX.forEach(e => (TALENT_BY[talKey(e.n)] = TALENT_BY[talKey(e.n)] || []).push(e));
 const TALENT_OTHER_BY = {};
-TALENT_OTHER.forEach(e => ((TALENT_OTHER_BY[e.role] = TALENT_OTHER_BY[e.role] || {})[talKey(e.n)] = e));
+TALENT_OTHER.forEach(e => {
+  const by = (TALENT_OTHER_BY[e.role] = TALENT_OTHER_BY[e.role] || {});
+  (by[talKey(e.n)] = by[talKey(e.n)] || []).push(e);
+});
+// NPC special rules known by their kind (Core p. 349; A&A p. 116). m(name) gives the match; make(match, text) the entry
+const NPC_TYPE_FX = [
+  // Proficiency: "Proficiency", or a named one such as "Marksman (Proficiency)" (npcgen.js); the text names its task
+  {
+    m: n => /^\s*proficiency\s*$/i.test(n) || /\(\s*proficiency\s*\)\s*$/i.test(n),
+    make: (mt, text, name) => ({n: name, w: () => "If this is the task it names", s: text || "On its named task, the first die it buys is free (Core p. 349).", fx: {free: 1}})
+  },
+  // Colony X (the Tuscadian pyrosome): X free dice on every task, within the usual 3; the rating starts at 3 and drops
+  // as it sheds Injuries, so the number in the rule's name is the current rating
+  {
+    m: n => n.match(/^\s*colony\s+(\d+|x)\b/i),
+    make: mt => {
+      const x = /^\d+$/.test(mt[1]) ? Math.min(3, +mt[1]) : 3;
+      return {n: "Colony", t: () => x > 0, s: "Colony " + x + ": " + x + (x === 1 ? " free die" : " free dice") + " on every task roll, no Threat (A&A p. 116). Lower the number in the rule's name as the rating drops.", fx: {colony: x}, on: 1};
+    }
+  }
+];
+function npcTypeFx(name, text) {
+  for (const k of NPC_TYPE_FX) {
+    const mt = k.m(name);
+    if (mt) return Object.assign(k.make(mt, text, name.trim()), {holder: "npc"});
+  }
+  return null;
+}
 // the talents of c that bear on a roll with context ctx: [{key, name, label, x, e, w}]. role: "" for the roller, or the
 // holder's part (TALENT_OTHER). ctx = {crew, attr, dept, focus, focusName, diff, buy, buyT, buyM, shipSys, shipAtk, aimed,
 // atk ("melee" | "ranged" | ""), deadly, po, asAttr, asDept (the assistant's)}
 function talentRows(c, ctx, role) {
   const seen = new Set(),
+    listed = new Set(),
     by = role ? TALENT_OTHER_BY[role] || {} : TALENT_BY,
-    sp = !role && typeof speciesName === "function" ? String(speciesName(c) || "").trim() : "";
+    sp = !role && typeof speciesName === "function" ? String(speciesName(c) || "").trim() : "",
+    // notText and text: a same-named rule from another book (Edosian Multi-Tasking, the two Heightened Senses); holder
+    // npc: a special rule that a player character's same-named ability doesn't share (Healthy Suspicions)
+    fits = (e, text) => !(e.notText && e.notText.test(text)) && !(e.text && !e.text.test(text)) && !(e.holder === "npc" && isPC(c));
   return list(c && c.special)
     .map(it => {
       const name = String(it.name || ""),
-        e = by[talKey(name)],
+        text = String(it.text || ""),
         m = name.match(/\(([^)]*)\)/),
-        x = m ? m[1].trim() : "";
-      if (!e || seen.has(e.n) || (e.notText && e.notText.test(it.text || "")) || (e.t && !e.t(ctx, x))) return null; // notText: a same-named talent from another book (Edosian Multi-Tasking)
+        x0 = m ? m[1].trim() : "",
+        cands = (by[talKey(name)] || []).filter(e => fits(e, text)),
+        typed = !role && !cands.length ? npcTypeFx(name, text) : null; // "Marksman (Proficiency)", "Colony 3"
+      cands.forEach(e => listed.add(e.n));
+      const xs = e => x0 || (e.xOf ? e.xOf(c) : ""),
+        e = (typed && fits(typed, text) ? [typed] : cands).find(e => !e.t || e.t(ctx, xs(e)));
+      if (!e || seen.has(e.n)) return null;
       seen.add(e.n);
-      return talRow(c, ctx, role, e, name, x);
+      return talRow(c, ctx, role, e, name, xs(e));
     })
     .concat(
       // a species ability the sheet doesn't list still counts (an android imported from a PDF, say)
-      TALENT_FX.filter(e => sp && e.sp && e.sp.toLowerCase() === sp.toLowerCase() && !seen.has(e.n) && (!e.t || e.t(ctx, ""))).map(e => talRow(c, ctx, role, e, e.n, ""))
+      TALENT_FX.filter(e => sp && e.sp && e.sp.toLowerCase() === sp.toLowerCase() && !listed.has(e.n) && !seen.has(e.n) && (!e.t || e.t(ctx, e.xOf ? e.xOf(c) : ""))).map(e =>
+        talRow(c, ctx, role, e, e.n, e.xOf ? e.xOf(c) : "")
+      )
     )
     .filter(Boolean);
 }
@@ -259,14 +341,14 @@ function talRow(c, ctx, role, e, name, x) {
     who: role ? c.name + (ROLE_WORD[role] ? ", " + ROLE_WORD[role] : "") : "",
     x,
     e,
-    w: e.w ? e.w(ctx, x) : "",
+    w: e.w ? e.w(ctx, x, c) : "",
     collab: e.fx && e.fx.collab ? (c.departments || {})[ctx.dept] || 0 : 0,
     npc: !!c && (c.kind === "npc" || c.side === "gm") && !c.ally // an adversary NPC pays Threat from the pool where a player adds it; an ally adds it like a player (Core p. 347)
   };
 }
 // what the ticked rows change. st = {key: {on, pick}}; base = the Difficulty before talents (traits and Fatigued included)
 function talentMods(rows, st, base) {
-  const m = {free: 0, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, assistOne: false, collab: null, spendT: 0, sev: 0, bonus: 0, stress: 0, diff: base, used: [], after: [], re: []};
+  const m = {free: 0, colony: 0, freeAssist: false, refund: false, drop: 0, auto: 0, range: 0, cost: 0, threat: 0, crit: false, shipCrit: false, one: false, deadlyFree: false, assistOne: false, collab: null, spendT: 0, sev: 0, bonus: 0, stress: 0, diff: base, used: [], after: [], re: []};
   // increases first, so a floor applies to the final Difficulty
   const up = r => (r.e.fx && r.e.fx.diff > 0 ? 1 : 0);
   rows.slice().sort((a, b) => up(b) - up(a)).forEach(r => {
@@ -283,6 +365,9 @@ function talentMods(rows, st, base) {
       v = k => (f[k] === "pick" ? p : f[k] || 0);
     m.used.push(r.label);
     m.free = Math.min(1, m.free + v("free")); // every such talent frees the same first bought die
+    m.colony = Math.max(m.colony, v("colony")); // Colony X: X more free dice (A&A p. 116)
+    m.freeAssist = m.freeAssist || !!f.freeAssist; // Project Manager: the extra assistant costs nothing
+    m.refund = m.refund || !!f.refund; // No Idle Threat: the dice's Threat back on a failure
     m.drop += v("drop");
     m.auto += v("auto");
     if (f.range !== "cut") m.range += v("range");
@@ -308,6 +393,8 @@ function talentMods(rows, st, base) {
     if (f.bonus) m.after.push({on: "ok", text: r.label + ": ", bonus: f.bonus === "diff" ? "diff" : v("bonus")});
     if (f.stress) m.after.push({on: "", text: r.label + ": take " + base + " Stress."});
   });
+  // Colony's dice come on top of a first-die-free talent; diceBuy keeps the total within the 3 extra dice
+  m.free += m.colony;
   return m;
 }
 // the panel's markup: checkboxes for talents that change numbers, plain lines for reminders
