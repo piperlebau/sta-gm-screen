@@ -3350,6 +3350,14 @@ async def trauma1225(b):
     check("the mission's end restores the challenged Trauma and resets its cost", r == [0, 0, True], r)
     await pg.evaluate("closeDlg(); campaignDlg()"); await pg.wait_for_timeout(100); await pg.uncheck("#cpTrauma"); await pg.click("#dlgOk"); await pg.wait_for_timeout(100)
     check("switched off: the maximum Stress comes back", await pg.evaluate("[charById('pc1').stressMax, charById('pc1').tsm]") == [9, 0])
+    r = await pg.evaluate("(() => { const c = charById('pc1'); return [String(cardHtml(c)).includes('data-c=\"trauma\"'), detValues(c).includes('" + T + "'), traumaTag(c, '" + T + "', traumaOn()), traumaSpend(c, '" + T + "').ok]; })()")
+    check("switched off: no Trauma button; the old Trauma is an ordinary value again, with no Stress cost", r == [False, True, "", True], r)
+    await pg.evaluate("() => { const c = charById('pc1'); c.det = 1; c.stress = 0; save(); renderRoster(); }")
+    await pg.locator('#roster .card[data-id="pc1"] [data-c="value"]').click(); await pg.wait_for_timeout(100)
+    await pg.select_option("#vDo", "challenge"); await pg.select_option("#vWhich", T); await pg.wait_for_timeout(80)
+    await pg.click('[data-val="go"]'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[charById('pc1').det, charById('pc1').stress, (charById('pc1').tcross || []).length]")
+    check("switched off: challenging it works as in the Core, 1 Determination and no Stress", r == [2, 0, 0], r)
     check("no page errors (trauma1225)", not errs, errs[:2])
 
 async def main():
