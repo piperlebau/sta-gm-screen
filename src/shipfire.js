@@ -56,6 +56,7 @@ function fireDlg(c) {
     "Fire: " + c.name,
     html`<label for="fW">Weapon</label><select id="fW">${ws.map(wOpt)}<option value="ram">Ram: collision damage (Core p. 302)</option></select>
       <div id="fRamW" hidden>${field("fZones", "Zones it moved this turn before the collision", 0, 0, 9)}</div>
+      <div id="fTManW" hidden>${chk("fTMan", "Tactical Maneuvers: use this positioning trait's benefit, +1 damage (once per trait)")}</div>
       <div id="fHiewW" hidden>${chk("fHiew", "Reserve Power is rerouted to Weapons: +2 damage (High-Intensity Energy Weapons)")}</div>
       <label for="fT">Target</label><select id="fT">
       ${targets.map(x => html`<option value="${x.id}">${x.name}${x.side === c.side ? " (same side)" : ""}${x.cloaked ? ", cloaked" + (cloakMod(c, x) ? ": +" + cloakMod(c, x) + " Difficulty" : "") : ""}</option>`)}</select>
@@ -147,6 +148,8 @@ function fireNow() {
   const firer = !npc && $("#fBy") ? charById($("#fBy").value) : null,
     cto = !!firer && !ram && roleIs(firer, "Chief Tactical Officer"),
     munitions = !!firer && !ram && hasTalent(firer, "Calibrated Munitions"),
+    // Tactical Maneuvers (24th Century Campaign Guide p. 22): with a positioning trait, once per trait (ruling R119)
+    tman = !!firer && hasTalent(firer, "Tactical Maneuvers"),
     // Independent Weapon Power (TM p. 15): an energy weapon ignores one breach on Weapons when it fires
     iwp = !ram && !torp && /energy/i.test(wType(w)) && hasTalent(c, "Independent Weapon Power");
   const sc = !!T && isSmallCraft(T) && !isSmallCraft(c),
@@ -196,10 +199,11 @@ function fireNow() {
     tnBy,
     tn,
     tnOn,
-    dmg: (+w.damage || 0) + (salvo ? 1 : 0) + (ram ? 0 : calibrateDmg($("#fCal").checked, munitions, wq)) + (rftl ? 1 : 0) + (hiew && $("#fHiew").checked ? 2 : 0) + (weak === "dmg" ? 2 : 0),
+    dmg: (+w.damage || 0) + (salvo ? 1 : 0) + (ram ? 0 : calibrateDmg($("#fCal").checked, munitions, wq)) + (rftl ? 1 : 0) + (hiew && $("#fHiew").checked ? 2 : 0) + (weak === "dmg" ? 2 : 0) + (tman && $("#fTMan").checked ? 1 : 0),
     firer,
     cto,
     munitions,
+    tman,
     iwp,
     fts,
     hiew,
@@ -226,7 +230,7 @@ const shotOf = f => ({
   weak: f.weak,
   threat: f.threat,
   sys: $("#fSys").value,
-  res: ($("#fMod").checked ? (f.asm ? 3 : 2) : 0) + (f.glance ? 2 : 0),
+  res: ($("#fMod").checked ? modShieldRes(f.T, condBy(f.T, "mod")) : 0) + (f.glance ? 2 : 0),
   opp: f.opp ? $("#fOK").value : "",
   torp: f.torp,
   ram: f.ram,
@@ -276,6 +280,7 @@ function fireInput() {
   $("#fAoS").hidden = !f.aos;
   $("#fRamW").hidden = !f.ram;
   $("#fHiewW").hidden = !f.hiew;
+  $("#fTManW").hidden = !f.tman;
   $("#fOppBox").hidden = !f.opp;
   $("#fDefRoll").hidden = !f.T || crewT;
   $("#fOWrow").hidden = !f.opp || !crewT || !local;
@@ -345,7 +350,9 @@ function fireInput() {
     (f.fts ? " Fast Targeting Systems: with a Targeting Solution, also re-roll one d20." : "") +
     (f.rftl ? " Rapid-Fire Torpedo Launcher: +1 damage, and Tactical may re-roll one d20." : "") +
     (f.pds ? " " + f.T.name + "'s Point Defense System gives it Cover against torpedoes." : "") +
-    (f.asm && $("#fMod").checked ? " " + f.T.name + "'s Adaptive Shield Modulator makes it +3 Resistance." : "") +
+    ($("#fMod").checked && (f.asm || modShieldRes(f.T, condBy(f.T, "mod")) !== 2)
+      ? " Modulated shields: +" + modShieldRes(f.T, condBy(f.T, "mod")) + " Resistance" + (f.asm ? " (Adaptive Shield Modulator +1)" : "") + (hasTalent(condBy(f.T, "mod"), "Tactical Countermeasures") ? " (Tactical Countermeasures: " + condBy(f.T, "mod").name + "'s Security)" : "") + "."
+      : "") +
     (f.cto ? " " + f.firer.name + " is the Chief Tactical Officer: extra damage costs 1 Momentum a point." : "") +
     (f.munitions && hasQ(wQual(f.w), "Calibration") ? " Calibrated Munitions: +1 damage with a Calibration weapon." : "") +
     (f.iwp && (f.c.breaches || {}).weapons ? " Independent Weapon Power: one Weapons breach is ignored for this shot." : "");

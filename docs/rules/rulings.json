@@ -2233,6 +2233,102 @@
    "where": "ships.json",
    "source": "her 12-24 book-issue calls (B10)",
    "stale_markers": []
+  },
+  {
+   "id": "R118",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Tactical Countermeasures",
+   "ruling": "Modulate Shields with Tactical Countermeasures gives the officer's Security in place of the +2 (Adaptive Shield Modulator still adds its further +1).",
+   "pages": [
+    [
+     "tm",
+     12
+    ],
+    [
+     "core",
+     305
+    ],
+    [
+     "core",
+     218
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/rules.js:modShieldRes",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R119",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Tactical Maneuvers",
+   "ruling": "Each positioning trait gives its benefit once: +1 Severity on the next attack or +1 Protection (ships: +1 Damage or +1 Resistance); the +1 Protection or Resistance lasts while the trait stands.",
+   "pages": [
+    [
+     "c24",
+     22
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/talentfx.js; src/shipfire.js",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R120",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Keep the Initiative and Personal Threat",
+   "ruling": "An NPC keeping the initiative pays from the GM's pool only: it benefits another NPC, so it isn't an option affecting that NPC directly.",
+   "pages": [
+    [
+     "core",
+     346
+    ],
+    [
+     "core",
+     264
+    ],
+    [
+     "aa",
+     43
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/play.js",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
+  },
+  {
+   "id": "R121",
+   "date": "2026-12-25",
+   "by": "owner",
+   "topic": "Don't Look Threatening against player characters",
+   "ruling": "A player character who attacks the holder adds 1 Threat, mirroring the adversary's spend.",
+   "pages": [
+    [
+     "species",
+     127
+    ],
+    [
+     "core",
+     347
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/talentfx.js",
+   "source": "her 12-25 answers after a recheck of the books and a web search",
+   "stale_markers": []
   }
  ]
 }

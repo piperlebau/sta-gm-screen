@@ -41,6 +41,8 @@ const TALENT_FX = [
   // species (Core pp. 151 to 154; To Battle! is Species p. 65) and augments (p. 155)
   {n: "The Ushaan", re: "any", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: re-roll any number of dice."},
   {n: "Warrior's Spirit", re: "pool", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: re-roll the whole pool."},
+  // Tactical Maneuvers (24th Century Campaign Guide p. 22): once per positioning trait (ruling R119); the Protection choice is a reminder
+  {n: "Tactical Maneuvers", t: c => !!c.atk, w: () => "You have a trait for an advantageous position and haven't used its benefit", s: "Severity +1 on this attack (or take +1 Protection instead, while the trait stands). Once per trait.", fx: {sev: 1}},
   {n: "To Battle!", t: c => c.atk === "melee" && c.buyT, s: "A melee attack with dice bought by adding Threat: Severity +1.", fx: {sev: 1}, on: 1},
   {n: "Joined", w: () => "A past host had expertise in this field (twice an adventure)", s: "Gain that focus for the rest of the adventure: tick Focus."},
   {n: "Incisive Scrutiny", t: c => c.attr === "control" || c.attr === "insight", s: "On a success: ask one question, as if you had spent Momentum on Obtain Information.", res: "ok"},
@@ -72,11 +74,10 @@ const TALENT_FX = [
   {n: "Predatory Posture", re: 1, t: c => !c.atk, w: () => "Threatening, coercing or intimidating someone, after taking the predatory stance this scene (2 Threat)", s: "Re-roll one d20 (Species p. 73)."},
   {n: "Out of Necessity", t: c => !!c.atk && c.deadly, w: () => "Once a mission: you insist that lethal force is necessary", s: "If the attack succeeds, its Deadly Threat doesn't count: take it back off the pool (Species p. 61).", res: "ok"},
   {n: "Out of Necessity", re: 1, t: c => !c.atk, w: () => "Using intimidation or threats to make an enemy back down from a fight", s: "Re-roll one d20 (Species p. 61)."},
-  {n: "Controlled Force", t: c => !!c.atk && c.deadly && !(c.pcs > 0 && !(c.pool > c.pcs)), w: c => (c.pcs > 0 ? "" : "The Threat pool holds more Threat than there are player characters"), s: "With more Threat in the pool than there are player characters, your Deadly attack adds none (Continuing Mission 2024 p. 22).", fx: {deadlyFree: 1}, on: 1},
+  {n: "Controlled Force", t: c => !!c.atk && c.deadly && !(c.pcs > 0 && !(c.pool > c.pcs)), w: c => (c.pcs > 0 ? "" : "The Threat pool holds more Threat than there are player characters"), s: "With more Threat in the pool than there are player characters, your Deadly attack adds none (24th Century Campaign Guide p. 22).", fx: {deadlyFree: 1}, on: 1},
   // NPC special rules from Allies and Adversaries (keyed on the NPC's special rules list, so a same-named value doesn't count)
   {n: "Choose to Live", t: c => !!c.atk && c.deadly, s: "Their Deadly attacks cost no Threat (A&A p. 95).", fx: {deadlyFree: 1}, on: 1},
   {n: "No Idle Threat", t: c => !!c.atk && c.deadly, w: () => "Last round, their intimidation with bought dice failed", s: "Their Deadly attacks cost no Threat this round (A&A p. 71).", fx: {deadlyFree: 1}},
-  {n: "No Idle Threat", t: c => !c.atk && !c.crew && c.buy > 0, w: () => "Intimidating or coercing someone with a threat of violence", s: "If it fails, the Threat spent on bought dice comes back to the pool, and their Deadly attacks cost no Threat next round (A&A p. 71).", res: "fail"},
   {n: "Deltan Pheromones", w: () => "Persuading a creature your pheromones affect (the GM decides which species resist)", s: "3 bonus Momentum on a success, to spend now; complication range +2.", fx: {bonus: 3, range: 2}},
   {n: "Pheromones", w: () => "Persuading or commanding males of a species your pheromones affect", s: "2 bonus Momentum on a success, to spend now. (With females of those species, complication range +1 instead.)", fx: {bonus: 2}},
   {n: "Wary", re: 1, w: () => "Watching for an enemy or hazard", s: "Re-roll one d20."},
@@ -230,7 +231,8 @@ const TALENT_OTHER = [
   {n: "Choose to Live", role: "target", t: c => !!c.atk && c.deadly, s: "They may spend 1 Threat to make this Deadly attack 1 Difficulty harder (A&A p. 95).", fx: {diff: 1, threat: 1}},
   // Yridian talent (Species p. 127): the attacker pays 1 Threat more. Only for an attacker on the GM's side: what a player
   // character attacking a holder pays is a question for the owner
-  {n: "Don't Look Threatening", role: "target", t: c => !!c.atk && !c.crew, w: () => "Another ally of theirs without this talent is within Close range, and any weapon they carry has Hidden", s: "The attacker must spend 1 Threat to attack them, on top of any Deadly cost.", fx: {atkThreat: 1}},
+  // a player character who attacks the holder adds the 1 Threat instead (Core p. 347 mirror; ruling R121)
+  {n: "Don't Look Threatening", role: "target", t: c => !!c.atk, w: () => "Another ally of theirs without this talent is within Close range, and any weapon they carry has Hidden", s: "The attacker pays 1 Threat to attack them (a player character adds it), on top of any Deadly cost.", fx: {atkThreat: 1}},
   {n: "Close Protection", role: "guard", t: c => !!c.atk, w: () => "They protected the target after a successful attack, and this is the first attack on the target since, before their next turn", s: "1 Difficulty harder.", fx: {diff: 1}},
   {n: "Guile and Cunning", role: "foe", w: () => "Detecting them or uncovering their actions", s: "They may add 1 Threat: 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
   // The Shroud (Jem'Hadar, p. 361; the Jem'Hadar First pays 2): 1 Threat as a minor action turns it on; it ends when they attack or choose to

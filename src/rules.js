@@ -200,6 +200,11 @@ const shipResistance = s => (isSmallCraft(s) ? 0 : Math.ceil((s.scale || 1) / 2)
 const shipShields = s => ((s.systems || {}).structure || 0) + (s.scale || 0) + ((s.departments || {}).security || 0);
 // station actions that last "until your next turn" (Core pp. 302 and 305): Modulate Shields, Attack Pattern, Evasive
 // Action, Defensive Fire. condBy names who took each ("" = the ship itself), condRound the round it was taken in.
+// Modulate Shields (Core p. 305): +2 Resistance until the next turn of whoever took it. Tactical Countermeasures (Technical
+// Manual p. 12): the officer's Security instead of the 2 (ruling R118). Adaptive Shield Modulator (p. 218): a further +1.
+// by = who took the action (stations.js condBy), or null
+const modShieldRes = (ship, by) =>
+  (by && !isShip(by) && hasTalent(by, "Tactical Countermeasures") ? clamp((by.departments || {}).security || 0, 0, 5) : 2) + (ship && hasTalent(ship, "Adaptive Shield Modulator") ? 1 : 0);
 const TURN_CONDS = ["mod", "pattern", "evasive", "dfire"];
 // the ones on ship s that end as `by` ("" = the ship) starts a turn in round `round`: theirs, taken in an earlier round
 const condsEnding = (s, by, round) =>
@@ -1478,7 +1483,7 @@ function npcRuleThreat(c) {
 }
 // Deadly attacks that cost no Threat (Core p. 290 sets the cost). auto: a rule that always applies (Killer's Instinct, Core
 // p. 153; an NPC's Choose to Live, A&A p. 95; Controlled Force while the pool holds more Threat than there are player
-// characters, Continuing Mission 2024 p. 22). maybe: rules that apply only in a situation the GM confirms in the roller
+// characters, 24th Century Campaign Guide p. 22). maybe: rules that apply only in a situation the GM confirms in the roller
 // (Predatory Posture after the stance, Species p. 73; No Idle Threat the round after a failed intimidation, A&A p. 71;
 // Accustomed to Violence with Determination spent, Species p. 108). pool and pcs: the Threat pool and the number of player
 // characters (pcs 0 when unknown).

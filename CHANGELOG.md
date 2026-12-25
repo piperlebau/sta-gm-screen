@@ -3,6 +3,18 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Her rulings R118 to R121, and the merge of groups A, B, C1 and D
+- R118 Tactical Countermeasures: Modulate Shields gives the officer's Security instead of +2 (rules.js modShieldRes; the
+  Fire and Damage dialogs use it; Adaptive Shield Modulator still adds 1).
+- R119 Tactical Maneuvers: once per positioning trait; a roller row (+1 Severity) and a Fire tick (+1 damage); the +1
+  Protection or Resistance is a reminder.
+- R120 Keep the Initiative stays pool only for NPCs (no change).
+- R121 Don't Look Threatening: a player character attacking the holder adds 1 Threat. Test changed: the A-group check
+  that it isn't offered to a player now expects it to be (the ruling reversed that reading).
+- Merge: the duplicate No Idle Threat reminder row from group A was dropped (group C1's row does the refund); the
+  Will of the Prophets count no longer adds the Deadly 1 twice (it's in spendT or Personal Threat now).
+- Book name: "Continuing Mission 2024" in three comments was wrong; it is the 24th Century Campaign Guide.
+
 ## 2026-12-25 Bought dice made free (C1, Claude Opus 5.5)
 - Roller tick boxes for the first bought die free: Feline Form, Horn-Sense, Let No Challenge Stand, Quick Learner,
   Unreadable Face, Divergent Physiology (free die and 1 bonus Momentum; Endosex/Exosex from the bracket or the trait),

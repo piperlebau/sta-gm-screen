@@ -326,7 +326,7 @@ function talCtx(side, base, buy, buyT, buyM) {
     asDept: as ? $("#rAsD").value : "",
     strafe: side === "crew" && !!(cur().strafeRe && cur().strafeRe.round === cur().round), // Strafing Run (play.js)
     xa: extraAssists(!!sh, num("rAT", 0), num("rAT2", 0)), // a second assistant who would cost 1 (Project Manager)
-    // Controlled Force (Continuing Mission 2024 p. 22): the pool before this roll, and the number of player characters
+    // Controlled Force (24th Century Campaign Guide p. 22): the pool before this roll, and the number of player characters
     pool: state.threat,
     pcs: state.chars.filter(x => x.kind === "pc" && !x.practice).length
   };

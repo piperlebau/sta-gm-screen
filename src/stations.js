@@ -56,7 +56,7 @@ const STATION_ACTS = [
     s: "A minor action. The shields stay down until someone takes Prepare to raise them; a second minor action this turn costs 1 Momentum or adds 1 Threat (an NPC spends Threat)."},
   {k: "found", st: "Tactical", n: "Found some other way", go: c => (list(c.foundBy).includes("*") ? "Hidden again" : "They can target it"), show: c => !!c.cloaked,
     s: "The GM's call (p. 220 allows any way of detecting it): every ship may target it. The book gives no Difficulty for this, so pick one: +2 like Reveal, +1 like Anti-Cloak Sensors, or none."},
-  {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it. Not at 0 shields."},
+  {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it (Tactical Countermeasures: their Security instead). Not at 0 shields."},
   {k: "dfire", st: "Tactical", n: "Defensive Fire", cond: "dfire", not: "evasive",
     s: "No roll now: until its next turn, attacks on this ship are opposed by Daring + Security, assisted by Weapons + Security. Winning lets it spend 2 Momentum to hit back. Not with Evasive Action."},
   {k: "tractor", st: "Tactical", n: "Tractor Beam", roll: ["control", "security"], assist: ["structure", "security"], diff: () => 2, target: true,

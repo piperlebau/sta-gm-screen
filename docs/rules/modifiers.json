@@ -120,7 +120,7 @@
 "effect": "Attacking the holder costs 1 Threat on top of any Deadly cost.",
 "handled": "code",
 "where": "src/talentfx.js:TALENT_OTHER; src/talentfx.js:talentMods; src/roller.js:rollSetup",
-"note": "A target row the GM ticks when the conditions hold: the attacker on the GM's side pays 1 Threat more (Personal Threat first for an NPC). Not offered when a player character attacks a holder (question for the owner, 12-25)."
+"note": "A target row the GM ticks when the conditions hold: the attacker on the GM's side pays 1 Threat more (Personal Threat first for an NPC). Not offered when a player character attacks a holder (question for the owner, 12-25). Ruling R121: a player attacker adds 1 Threat."
 },
 {
 "mechanic": "max-stress",
@@ -1064,9 +1064,9 @@
 "book": "tm",
 "page": 12,
 "effect": "Field trait gives allies +1 vs one energy weapon type.",
-"handled": "missing",
-"where": "src/roster.js:protOf",
-"note": "Technical Manual talent not in app data."
+"handled": "code",
+"where": "src/rules.js:modShieldRes; src/shipfire.js",
+"note": "Ruling R118: Security replaces the +2."
 },
 {
 "mechanic": "protection",
@@ -1097,9 +1097,9 @@
 "book": "c24",
 "page": 22,
 "effect": "With a position trait, +1 Protection option.",
-"handled": "missing",
-"where": "src/roster.js:protOf",
-"note": "Only in data/c24.json text."
+"handled": "code",
+"where": "src/talentfx.js; src/shipfire.js",
+"note": "Ruling R119: once per trait; +1 Protection/Resistance is a reminder."
 },
 {
 "mechanic": "protection",
@@ -4265,9 +4265,9 @@
 "book": "tm",
 "page": 12,
 "effect": "Modulate Shields adds Security to Resistance.",
-"handled": "missing",
-"where": "src/shipfire.js:shotOf",
-"note": "Technical Manual talent"
+"handled": "code",
+"where": "src/rules.js:modShieldRes; src/shipfire.js",
+"note": "Ruling R118: Security replaces the +2."
 },
 {
 "mechanic": "ship-numbers",
@@ -4276,9 +4276,9 @@
 "book": "c24",
 "page": 22,
 "effect": "With a position trait: +1 damage or +1 Resistance.",
-"handled": "missing",
-"where": "src/shipfire.js:fireNow",
-"note": "c24 talent is in data/c24.json but has no effect or reminder"
+"handled": "code",
+"where": "src/talentfx.js; src/shipfire.js",
+"note": "Ruling R119: once per trait; +1 Protection/Resistance is a reminder."
 },
 {
 "mechanic": "ship-numbers",

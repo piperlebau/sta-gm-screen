@@ -183,7 +183,7 @@ function damageDlg(c) {
   dlg.dmgShip = c;
   openDlg(
     "Damage to " + c.name,
-    html`${field("sdDmg", "Damage of the attack, after any Momentum", 6, 1, 40)}${field("sdRes", "Extra Resistance (2 if shields were modulated)", list(c.conds).includes("mod") ? 2 : 0, 0, 6)}
+    html`${field("sdDmg", "Damage of the attack, after any Momentum", 6, 1, 40)}${field("sdRes", "Extra Resistance (modulated shields: usually 2)", list(c.conds).includes("mod") ? modShieldRes(c, condBy(c, "mod")) : 0, 0, 8)}
       <label class="chk"><input id="sdPierce" type="checkbox"> Piercing: ignore Resistance</label>
       <label for="sdSys">System hit</label><select id="sdSys"><option value="">Roll for it</option>
       ${SYS.map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>
