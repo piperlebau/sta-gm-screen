@@ -3,6 +3,31 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-25 Obtain costs and standard issue (build E, Claude Opus 5.5)
+- Fill standard gear asks the career: Starfleet, another military or civilian (guessed from the rank, as before). Another
+  military gets a uniform and the GM's pick of phaser type-2 or disruptor pistol (Core p. 141). Medical staff's Standard
+  line says "Tricorder (or a medical tricorder)" (p. 141; gear.duty is kept when filled).
+- Standard issue from talents, species and traits: Custom Tools (TM p. 11), Heirloom and its Blade form (Species p. 111),
+  Barzan breather implants (p. 14), a breathing apparatus for the Breathing Apparatus trait (p. 16). Named items live in
+  gear.stdx; the Fill panel reminds the GM of the species/trait/disability rule.
+- Edit standard issue (Gear panel): the GM adds or removes gear-list items (armour too: Put on is then free), names other
+  items, and marks weapons standard (gear.stdw: no Escalation to draw them, rules.js stdIssueWpn). Core p. 239 leaves
+  other cultures' variations to the GM.
+- Obtain gear: a Needed button per priced pick (free for the task ahead, Opportunity and Escalation, p. 238, read like R83);
+  a tick for armour that is part of a culture's uniform (no Escalation, p. 239); a 32nd-century uniform's environment suit
+  free, ticked from year 3100 for anyone not a civilian (TM p. 43); the Illicit Goods / Opportunity Plus Instinct seller's
+  2 Threat (A&A pp. 63, 87), once, whether time matters or not; with the Merchant, gear-list items the GM must allow (the
+  multi-key) for 1 Threat (p. 138), and unticking the Merchant takes such picks off.
+- Science lab (p. 189) on the gear list: Opportunity 2, named by the GM, a Potency 2 scene trait; once a scene, up to the
+  crew ship's Science a mission (state.labs, cleared when the mission ends). Modular Laboratories (p. 224): the first
+  costs 0, the second 1 (registry entry 148 was n/a for lack of labs; now code).
+- Not built, questions for the owner: Exocomp micro-replicator (Species p. 46), Xirel's "Escalation 2" (A&A p. 79),
+  32nd-century rifle mode (TM p. 43).
+- Test change: builder_test's exported-gear check listed exactly carried, std, worn; gear now also keeps duty (and stdx,
+  civ when they apply), so it checks those three are there and nothing unknown.
+- Tests: rules (12 checks), gm gear1225 (with the design audit on its dialogs). docs/rules/modifiers.json: 13 entries
+  handled (9 code, 4 shown), 148 among them.
+
 ## 2026-12-25 Bought dice made free (C1, Claude Opus 5.5)
 - Roller tick boxes for the first bought die free: Feline Form, Horn-Sense, Let No Challenge Stand, Quick Learner,
   Unreadable Face, Divergent Physiology (free die and 1 bonus Momentum; Endosex/Exosex from the bracket or the trait),

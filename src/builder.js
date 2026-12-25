@@ -643,7 +643,7 @@ const VIEWS = {
       <p class="ok">Done. Attributes total ${raw(r.totA)}, departments ${raw(r.totD)}, all within the limits.</p>${sheetBox(r)}
       <p>Talents: ${ch.talents.join(", ")}.</p>
       ${ch.role ? html`<p>Role: ${ch.role}.</p>` : ""}${ch.rank ? html`<p>Rank: ${ch.rank}.</p>` : ""}
-      <p class="sub">Equipment: ${gearLine(lpGear())} ${pg(LP.equipment.page)}</p><h3>Character sheet</h3>
+      <p class="sub">Equipment: ${gearLine(lpGear(r.traits))} ${pg(LP.equipment.page)}</p><h3>Character sheet</h3>
       <p class="sub">Print a one-page character record, or fill the official sheet from your own Core Rulebook (p. 371).</p>
       <div class="row"><button class="btn" data-act="record">Print character record</button>
       <button class="btn" data-act="sheet">Show on the official sheet</button></div>${atTable ? "" : tableBlock(ch)}<div class="row"><button class="btn" data-act="reset">Start a new character</button>
@@ -750,10 +750,11 @@ function talentList(r) {
       })}</div>`;
 }
 // starting gear (Core p. 141; gear.js): from the role, rank, career and its major department
-function lpGear() {
+// traits: the character's traits, for equipment a trait needs (the Breathing Apparatus trait, Species p. 16)
+function lpGear(traits) {
   const role = LP.roles.find(x => x.id === d.fin.role);
   const sp = list(SPECIES).find(s => s.id === d.species.id);
-  return startingGear({role: role ? role.name : "", rank: d.fin.rank || "", major: d.car.major || "", starfleet: /^sf-/.test(d.car.id || ""), talents: d.fin.talents || [], implants: list(d.species.implants), species: sp ? sp.name : "", batleth: !!d.fin.batleth});
+  return startingGear({role: role ? role.name : "", rank: d.fin.rank || "", major: d.car.major || "", starfleet: /^sf-/.test(d.car.id || ""), talents: d.fin.talents || [], implants: list(d.species.implants), species: sp ? sp.name : "", batleth: !!d.fin.batleth, traits: list(traits)});
 }
 const gearLine = sg =>
   gearStdNames(sg.gear).join(", ") + (sg.weapons.length ? ". Weapons: " + sg.weapons.join(", ") : ". No sidearm (civilian)") + ".";
@@ -777,8 +778,8 @@ function sheetOut(r) {
     kind: "sta2e-character",
     v: 1,
     method: "lifepath",
-    weapons: lpGear().weapons,
-    gear: lpGear().gear,
+    weapons: lpGear(r.traits).weapons,
+    gear: lpGear(r.traits).gear,
     name: String(d.fin.name || "").trim(),
     pronouns: d.fin.pronouns || "",
     species: sp ? sp.name : "",
@@ -1535,7 +1536,7 @@ function sheetLines(r) {
       pastimes: ch.pastime,
       ability: sp && sp.ability ? sp.ability.name + ": " + sp.ability.text : "",
       special: role ? "Role benefit (" + role.name + "): " + role.benefit : "",
-      equip: gearLine(lpGear())
+      equip: gearLine(lpGear(ch.traits))
     }
   };
 }

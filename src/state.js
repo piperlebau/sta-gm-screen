@@ -42,6 +42,8 @@ function normalize(s) {
   s.guide = !!s.guide;
   s.coId = typeof s.coId === "string" ? s.coId : "";
   s.missionTitle = typeof s.missionTitle === "string" ? s.missionTitle : "";
+  // science labs set up this mission (gearpanel.js labOk, Core p. 189): cleared when the mission ends
+  s.labs = Array.isArray(s.labs) ? s.labs.filter(x => x && typeof x === "object").map(x => ({sceneId: String(x.sceneId || ""), name: String(x.name || "").slice(0, 40)})) : [];
   // personal logs stopped part-way, waiting in Incoming (develop.js)
   if (!s.devPending || typeof s.devPending !== "object" || !Array.isArray(s.devPending.ids) || !s.devPending.ids.length) s.devPending = null;
   if (s.crewSupport && typeof s.crewSupport !== "object") s.crewSupport = null;
@@ -92,6 +94,11 @@ function normalize(s) {
       c.stag = !!c.stag;
       c.ff = ["on", "out"].includes(c.ff) ? c.ff : "";
       c.drawn = list(c.drawn).map(String);
+      // gear (gear.js gearClean): named standard items and standard weapons, lists when present
+      if (c.gear && typeof c.gear === "object") {
+        if (c.gear.stdx != null) c.gear.stdx = list(c.gear.stdx).map(String);
+        if (c.gear.stdw != null) c.gear.stdw = list(c.gear.stdw).map(String);
+      }
     }
     // hidden from players (roster.js hideable): only NPCs and NPC ships; a save without the flag stays visible
     c.hidden = !!c.hidden && c.kind !== "pc" && c.kind !== "support" && !(c.kind === "ship" && c.side !== "gm");

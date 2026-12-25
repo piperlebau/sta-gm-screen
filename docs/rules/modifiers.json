@@ -1185,9 +1185,9 @@
 "book": "core",
 "page": 141,
 "effect": "Military (non-Starfleet) characters get a type-2 or disruptor pistol as standard.",
-"handled": "missing",
-"where": "src/gear.js:startingGear",
-"note": "Comment at gear.js:34 says military careers aren't in the builder; a non-Starfleet character with a rank gets Starfleet gear (starfleet = !!rankOf(c) in gearpanel.js:14), without one gets no sidearm."
+"handled": "code",
+"where": "src/gearpanel.js:gearFillOpts, src/gear.js:startingGear",
+"note": "Fill standard gear asks the career: Starfleet, another military or civilian (from the rank, as before). Another military gets a uniform and the GM's pick of phaser type-2 or disruptor pistol. The builder has no military careers."
 },
 {
 "mechanic": "standard-issue",
@@ -1207,9 +1207,9 @@
 "book": "core",
 "page": 239,
 "effect": "Other cultures' standard kit differs (armour, disruptors); the GM decides.",
-"handled": "missing",
-"where": "src/gear.js:startingGear, src/gear.js:gearClean",
-"note": "No way to give a character a different standard list: std accepts only gear-list ids with a std duty, and armour or a disruptor can't be made standard."
+"handled": "shown",
+"where": "src/gearpanel.js:gearDlg (Edit standard issue), src/gear.js:gearClean, src/rules.js:stdIssueWpn",
+"note": "Edit standard issue in the Gear panel: any gear-list item (armour too, then Put on is free), a named item, and weapons marked standard (no Escalation to draw). The GM decides the variations, as the book says."
 },
 {
 "mechanic": "standard-issue",
@@ -1251,9 +1251,9 @@
 "book": "core",
 "page": 141,
 "effect": "Medical staff may carry a medical tricorder in place of the standard one.",
-"handled": "missing",
-"where": "src/gear.js:gearStdNames",
-"note": "Only in data/gearlist.json standard.note, which no code displays; the Standard line always says Tricorder."
+"handled": "code",
+"where": "src/gear.js:gearStdNames, src/gear.js:gearMedical",
+"note": "The Standard line says Tricorder (or a medical tricorder) for medical staff: the duty kept when gear is filled (gear.duty), or a medkit as standard for gear filled before."
 },
 {
 "mechanic": "standard-issue",
@@ -1262,9 +1262,9 @@
 "book": "core",
 "page": 141,
 "effect": "A character whose trait or species needs it gets the compensating equipment as standard.",
-"handled": "missing",
-"where": "src/gear.js:gearStdNames",
-"note": "Only in data/gearlist.json standard.note, which no code displays (e.g. Barzan breather, Benzite breathing apparatus, species pp. 14, 16)."
+"handled": "code",
+"where": "src/gear.js:startingGear (NEED_STD), src/gearpanel.js:gearDlg",
+"note": "Fill standard gear adds Barzan breather implants (Species p. 14) and a breathing apparatus for the Breathing Apparatus trait (Species p. 16); the Fill panel reminds the GM of the rule, and Edit standard issue names any other item (e.g. a Medusan's containment pod)."
 },
 {
 "mechanic": "standard-issue",
@@ -1372,9 +1372,9 @@
 "book": "species",
 "page": 111,
 "effect": "The shape-shifting heirloom item is standard issue.",
-"handled": "missing",
+"handled": "code",
 "where": "src/gear.js:startingGear",
-"note": "Text only (data/species_b.json)."
+"note": "Heirloom (a special) puts the heirloom in standard issue and a Blade (one of its forms) in the weapons. Its other forms and the Heavy Blade's Threat are not modelled."
 },
 {
 "mechanic": "standard-issue",
@@ -1405,9 +1405,9 @@
 "book": "tm",
 "page": 11,
 "effect": "Adds a Custom Tools equipment trait to standard issue, stacking with the toolkit.",
-"handled": "missing",
-"where": "src/gear.js:gearStdNames",
-"note": "Technical Manual talent not in app data."
+"handled": "code",
+"where": "src/gear.js:startingGear",
+"note": "Custom Tools (typed as a special) puts a named Custom Tools item in standard issue. Its Impact +1 and regaining it near a replicator are not modelled here."
 },
 {
 "mechanic": "standard-issue",
@@ -1416,9 +1416,9 @@
 "book": "tm",
 "page": 43,
 "effect": "A 32nd-century Starfleet uniform counts as always having an environment suit.",
-"handled": "missing",
-"where": "src/gearpanel.js:gearOffer, src/gear.js:gearCost",
-"note": "No era handling past the 24th century; the suit still costs Opportunity 2 (or the deadly-environment tick)."
+"handled": "code",
+"where": "src/gearpanel.js:obtainDlg (suit32), src/gear.js:gearCost, src/gearpanel.js:gearDlg",
+"note": "From campaign year 3100, Obtain gear ticks 'a 32nd-century uniform deploys one' for anyone not a civilian (the GM can untick it for a service without one): the environment suit is free. The Gear panel says so too."
 },
 {
 "mechanic": "obtain-cost",
@@ -1449,9 +1449,9 @@
 "book": "core",
 "page": 238,
 "effect": "Items the task ahead requires (e.g. EVA suits) are free.",
-"handled": "missing",
-"where": "src/gear.js:gearCost, src/gearpanel.js:obDraw",
-"note": "Only the environment suit has a free tick. For any other needed item the GM's only way is No hurry, which frees the whole order, not one item."
+"handled": "shown",
+"where": "src/gearpanel.js:obDraw, src/gear.js:gearCost",
+"note": "A Needed button on each priced pick in Obtain gear: the GM grants it free, Opportunity and Escalation (read as free like no hurry, R83)."
 },
 {
 "mechanic": "obtain-cost",
@@ -1493,9 +1493,9 @@
 "book": "core",
 "page": 239,
 "effect": "Escalation 0 for armour that is part of a culture's uniform (Klingons, Cardassians).",
-"handled": "missing",
-"where": "src/gear.js:gearCost, data/gearlist.json (armour esc 1)",
-"note": "A Klingon or Cardassian obtaining body armour is charged Escalation 1."
+"handled": "shown",
+"where": "src/gearpanel.js:obDraw (obUArm), src/gear.js:gearCost (uniformArmour)",
+"note": "A tick in Obtain gear when body armour is picked: armour that is part of their culture's standard uniform has no Escalation. Who that is (Klingons and Cardassians are the book's examples) is the GM's call (p. 239); Opportunity stays."
 },
 {
 "mechanic": "obtain-cost",
@@ -1570,9 +1570,9 @@
 "book": "core",
 "page": 138,
 "effect": "The Merchant can supply unavailable or illegal items for +1 Threat each.",
-"handled": "missing",
-"where": "src/gearpanel.js:gearOffer, src/gear.js:obtainableWeapons",
-"note": "Partly done: Weapons marked not available are offered for 1 Threat each; GM-only gear-list items are not."
+"handled": "code",
+"where": "src/gearpanel.js:gearOffer, src/gear.js:gearCost",
+"note": "With the Merchant ticked, weapons marked not available and gear-list items the GM must allow (gm, e.g. the Orion multi-key) are offered, 1 Threat each; unticking the Merchant takes them off the list."
 },
 {
 "mechanic": "obtain-cost",
@@ -1625,9 +1625,9 @@
 "book": "core",
 "page": 189,
 "effect": "A specialised lab is obtained as Potency 2 equipment for Opportunity 2.",
-"handled": "missing",
-"where": "src/gearpanel.js:gearOffer, data/gearlist.json",
-"note": "No lab in the gear list; also the per-mission limit (ship's Science)."
+"handled": "code",
+"where": "src/gearpanel.js:labOk, src/gear.js:gearCost, data/gearlist.json",
+"note": "A Science lab in Obtain gear: Opportunity 2, named by the GM, a Potency 2 scene trait. Offered once a scene and while this mission's labs (state.labs, cleared at the mission's end) are under the crew ship's Science."
 },
 {
 "mechanic": "obtain-cost",
@@ -1636,9 +1636,9 @@
 "book": "core",
 "page": 224,
 "effect": "First lab costs Opportunity 0, the second 1.",
-"handled": "n/a",
-"where": "src/gearpanel.js:gearOffer",
-"note": "No labs to obtain. Also on the U.S.S. Challenger, qs p. 40. Not modelled in the app (rechecked 2026-12-25)."
+"handled": "code",
+"where": "src/gear.js:gearCost (modular), src/gearpanel.js:labOk",
+"note": "With Modular Laboratories on the crew ship, the mission's first lab costs 0 and the second 1."
 },
 {
 "mechanic": "obtain-cost",
@@ -1713,9 +1713,9 @@
 "book": "aa",
 "page": 87,
 "effect": "Buying items from this NPC adds 2 Threat.",
-"handled": "missing",
-"where": "src/gearpanel.js:obState",
-"note": "Same rule for Nalok, aa p. 63. A&A NPCs not in the library."
+"handled": "shown",
+"where": "src/gearpanel.js:illicitSeller, src/gearpanel.js:obDraw (obIll)",
+"note": "With an NPC in the scene who has Illicit Goods or Opportunity Plus Instinct Equals Profit, Obtain gear offers a tick: bought from them adds 2 Threat once, whether time matters or not."
 },
 {
 "mechanic": "obtain-cost",

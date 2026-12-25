@@ -1,7 +1,26 @@
 // The GM's Gear panel for a character (mockup R1): standard issue on one line, what they carry (2 of 2) and what they wear.
 // Putting something down is free. A character made before gear lists, or all at once, gets "Fill standard gear" (from
-// their rank and role; a rank means Starfleet here). Personal Effects (Core p. 150): name the item, and it's carried.
-// Obtaining anything new is the Obtain gear panel (mockup R2).
+// their rank and role, and their career: Starfleet, another military or a civilian, guessed from whether they have a rank).
+// Personal Effects (Core p. 150): name the item, and it's carried. Edit standard issue: the GM's variations for other
+// cultures (p. 239: armour, disruptors) and items a species or trait needs (p. 141). Obtaining anything new is the Obtain
+// gear panel (mockup R2).
+const campYear = () => +((state.campaign || {}).year || 0);
+// the Fill options from the panel's choices (dlg.gearMajor, gearCareer, gearArm), for this character
+function gearFillOpts(c) {
+  const byRole = !!DUTY_ROLE[c.role],
+    car = dlg.gearMajorFor === c.id ? dlg.gearCareer : rankOf(c) ? "starfleet" : "civilian";
+  return {
+    role: c.role || "",
+    rank: c.rank || "",
+    major: byRole || dlg.gearMajorFor !== c.id ? "" : dlg.gearMajor,
+    starfleet: car === "starfleet",
+    military: car === "military",
+    sidearm: dlg.gearArm,
+    talents: list(c.special).map(x => x.name),
+    traits: list(c.traits),
+    species: speciesName(c)
+  };
+}
 function gearDlg(c) {
   dlg.gearFor = c.id;
   const g = c.gear,
@@ -10,24 +29,57 @@ function gearDlg(c) {
   if (!g) {
     // the role decides the duty when it can; otherwise the career's major department, guessed and shown to confirm
     const byRole = !!DUTY_ROLE[c.role];
-    if (dlg.gearMajorFor !== c.id) (dlg.gearMajorFor = c.id), (dlg.gearMajor = gearGuessMajor(c));
-    const sg = startingGear({role: c.role || "", rank: c.rank || "", major: byRole ? "" : dlg.gearMajor, starfleet: !!rankOf(c), talents: list(c.special).map(x => x.name), species: speciesName(c)});
-    body = html`${
+    if (dlg.gearMajorFor !== c.id) (dlg.gearMajorFor = c.id), (dlg.gearMajor = gearGuessMajor(c)), (dlg.gearCareer = rankOf(c) ? "starfleet" : "civilian"), (dlg.gearArm = MIL_SIDEARMS[0]);
+    const sg = startingGear(gearFillOpts(c)),
+      opts = (id, label, cur, rows) => html`<label for="${id}">${label}</label><select id="${id}">${rows.map(([v, n]) => html`<option value="${v}"${cur === v ? " selected" : ""}>${n}</option>`)}</select>`;
+    body = html`${opts("gearCareer", "Their career", dlg.gearCareer, [
+      ["starfleet", "Starfleet"],
+      ["military", "Another military"],
+      ["civilian", "Civilian"]
+    ])}${dlg.gearCareer === "military" ? opts("gearArm", "Their sidearm", dlg.gearArm, MIL_SIDEARMS.map(n => [n, n])) : ""}${
       byRole
         ? ""
-        : html`<label for="gearMajor">Their career's major department (a guess from their highest department: check it)</label><select id="gearMajor">${[
+        : opts("gearMajor", "Their career's major department (a guess from their highest department: check it)", dlg.gearMajor, [
             ["security", "Security"],
             ["engineering", "Engineering"],
             ["medicine", "Medicine"],
             ["", "Another department"]
-          ].map(([v, n]) => html`<option value="${v}"${dlg.gearMajor === v ? " selected" : ""}>${n}</option>`)}</select>`
+          ])
     }<p>No gear list yet. From ${byRole ? "their rank and role" : "their rank and major department"}, standard issue would be:</p>
       <p class="svGear"><b>Standard</b> ${gearStdNames(sg.gear).join(", ")}.${sg.weapons.length ? " Weapons: " + sg.weapons.join(", ") + "." : " No sidearm."}</p>
+      <p class="sub">A character whose species, a trait or a disability makes ordinary conditions hard also gets what they need as standard: add it with Edit standard issue after filling.</p>
       <div class="trkBtns"><button type="button" class="btn pri" data-gear="fill">Fill standard gear</button></div><p class="cite">Rules: Core p. 141.</p>`;
+  } else if (dlg.gearEdit === c.id) {
+    const std = list(g.std),
+      stdw = list(g.stdw),
+      rows = std.map(id => ["g", id, gearName({id})]).concat(list(g.stdx).map((n, i) => ["x", i, n])),
+      addable = GEARLIST.items.filter(x => x.kind !== "team" && !std.includes(x.id)),
+      ws = list(c.attacks).filter(a => a && a.name && !/^unarmed/i.test(a.name)),
+      more = WEAPONS().filter(w => w.name !== "Unarmed strike" && !ws.some(a => a.name === w.name));
+    body = html`<p class="sub">Standard issue is always on hand and costs nothing. Other cultures' standard kit can differ, such as armour or a disruptor: you decide.</p>
+      <p class="lbl">Standard issue, besides uniform, communicator and tricorder</p>${
+        rows.length
+          ? html`<ul class="gearList">${rows.map(([k, v, n]) => html`<li><span>${n}</span><button type="button" class="btn" data-gear="${(k === "g" ? "grm:" : "xrm") + v}" aria-label="${"Remove " + n}">Remove</button></li>`)}</ul>`
+          : html`<p class="sub">Nothing more.</p>`
+      }${
+        addable.length
+          ? html`<label for="gearStdG">Add from the gear list</label><div class="row"><select id="gearStdG">${addable.map(x => html`<option value="${x.id}">${x.name}${x.kind === "worn" ? ", worn" : ""}</option>`)}</select><button type="button" class="btn" data-gear="gadd">Add</button></div>`
+          : ""
+      }<label for="gearStdX">Or name one: a species need, a talent's item</label><div class="row"><input id="gearStdX" maxlength="60" placeholder="Breathing apparatus"><button type="button" class="btn" data-gear="xadd">Add</button></div>
+      <p class="lbl">Standard weapons: no Escalation to draw them</p>${
+        ws.length ? ws.map(a => html`<label class="chk"><input type="checkbox" data-gstdw="${a.name}"${stdw.includes(a.name) ? " checked" : ""}> ${a.name}</label>`) : html`<p class="sub">No weapons yet.</p>`
+      }${
+        more.length
+          ? html`<label for="gearStdW">Add a weapon as standard issue</label><div class="row"><select id="gearStdW">${more.map(w => html`<option>${w.name}</option>`)}</select><button type="button" class="btn" data-gear="wadd">Add</button></div>`
+          : ""
+      }<div class="trkBtns"><button type="button" class="btn pri" data-gear="done">Done</button></div><p class="cite">Rules: Core pp. 141, 239.</p>`;
   } else {
     const w = gearWorn(g),
-      over = gearOver(g);
-    body = html`<p class="svGear"><b>Standard</b> ${gearStdNames(g).join(", ")}. Always on hand.</p>
+      over = gearOver(g),
+      wear = list(g.std).map(gearItem).filter(x => x && x.kind === "worn" && x.id !== g.worn);
+    body = html`<p class="svGear"><b>Standard</b> ${gearStdNames(g).join(", ")}. Always on hand.</p>${
+      campYear() >= 3100 && !g.civ ? html`<p class="sub">Their uniform deploys an environment suit when needed (32nd century, Technical Manual).</p>` : ""
+    }
       <p class="lbl">Carried: ${String(gearLoad(g))} of 2</p>${
         list(g.carried).length
           ? html`<ul class="gearList">${g.carried.map(
@@ -40,15 +92,23 @@ function gearDlg(c) {
         w
           ? html`<ul class="gearList"><li><span>${w.name}, Protection ${String(w.prot)}</span><button type="button" class="btn" data-gear="off">Take off</button></li></ul>`
           : html`<p class="sub">Nothing worn.</p>`
-      }${
+      }${wear.length ? html`<div class="row">${wear.map(x => html`<button type="button" class="btn" data-gear="${"wear:" + x.id}">${"Put on " + x.name.toLowerCase()}</button>`)}</div>` : ""}${
         pe
           ? html`<label for="gearPE">Personal Effects: which item?</label><div class="row"><input id="gearPE" maxlength="60" placeholder="Grandmother's tricorder"><button type="button" class="btn" data-gear="pe">Carry it</button></div>`
           : ""
-      }<p class="cite">Rules: Core pp. 240, 244.</p>`;
+      }<div class="row"><button type="button" class="btn" data-gear="edit">Edit standard issue</button></div><p class="cite">Rules: Core pp. 141, 240, 244.</p>`;
   }
-  openDlg(rankName(c) + "'s gear", body, g ? "Obtain gear" : null, g ? () => obtainDlg(c) : null, ev => {
+  openDlg(rankName(c) + "'s gear", body, g && dlg.gearEdit !== c.id ? "Obtain gear" : null, g && dlg.gearEdit !== c.id ? () => obtainDlg(c) : null, ev => {
     const t = ev && ev.target;
-    if (t && t.id === "gearMajor") (dlg.gearMajor = t.value), gearDlg(c);
+    if (!t) return;
+    if (t.id === "gearMajor") (dlg.gearMajor = t.value), gearDlg(c);
+    else if (t.id === "gearCareer") (dlg.gearCareer = t.value), gearDlg(c);
+    else if (t.id === "gearArm") (dlg.gearArm = t.value), gearDlg(c);
+    else if (t.dataset && t.dataset.gstdw && c.gear) {
+      const n = t.dataset.gstdw;
+      c.gear.stdw = t.checked ? list(c.gear.stdw).filter(x => x !== n).concat(n) : list(c.gear.stdw).filter(x => x !== n);
+      gearChanged(c, rankName(c) + ": " + n + (t.checked ? " is a standard weapon." : " is no longer a standard weapon."));
+    }
   });
   $("#dlgCancel").textContent = "Close";
 }
@@ -67,7 +127,7 @@ onDlg("gear", b => {
     v = b.dataset.gear;
   if (!c) return;
   if (v === "fill") {
-    const sg = startingGear({role: c.role || "", rank: c.rank || "", major: DUTY_ROLE[c.role] || dlg.gearMajorFor !== c.id ? "" : dlg.gearMajor, starfleet: !!rankOf(c), talents: list(c.special).map(x => x.name), species: speciesName(c)});
+    const sg = startingGear(gearFillOpts(c));
     c.gear = sg.gear;
     const wt = typeof WEAPONS === "function" ? WEAPONS() : [];
     sg.weapons.forEach(n => {
@@ -78,6 +138,51 @@ onDlg("gear", b => {
   }
   const g = c.gear;
   if (!g) return;
+  if (v === "edit" || v === "done") {
+    dlg.gearEdit = v === "edit" ? c.id : "";
+    return gearDlg(c);
+  }
+  if (v === "gadd") {
+    const id = String(($("#gearStdG") || {}).value || "");
+    if (!gearItem(id) || list(g.std).includes(id)) return;
+    g.std = list(g.std).concat(id).slice(0, 12);
+    return gearChanged(c, rankName(c) + ": " + gearName({id}) + " is standard issue.");
+  }
+  if (/^grm:/.test(v)) {
+    const id = v.slice(4);
+    if (!list(g.std).includes(id)) return;
+    g.std = g.std.filter(x => x !== id);
+    return gearChanged(c, rankName(c) + ": " + gearName({id}) + " is no longer standard issue.");
+  }
+  if (v === "xadd") {
+    const n = String(($("#gearStdX") || {}).value || "").trim().slice(0, 60);
+    if (!n) return $("#gearStdX").focus();
+    if (list(g.stdx).includes(n)) return gearDlg(c);
+    g.stdx = list(g.stdx).concat(n).slice(0, 6);
+    return gearChanged(c, rankName(c) + ": " + n + " is standard issue.");
+  }
+  if (/^xrm\d+$/.test(v)) {
+    const n = list(g.stdx)[+v.slice(3)];
+    if (!n) return;
+    g.stdx = g.stdx.filter(x => x !== n);
+    return gearChanged(c, rankName(c) + ": " + n + " is no longer standard issue.");
+  }
+  if (v === "wadd") {
+    const n = String(($("#gearStdW") || {}).value || ""),
+      w = WEAPONS().find(x => x.name === n);
+    if (!w) return;
+    if (!list(c.attacks).some(a => a.name === n)) c.attacks = list(c.attacks).concat(w);
+    g.stdw = list(g.stdw).filter(x => x !== n).concat(n).slice(0, 6);
+    return gearChanged(c, rankName(c) + ": " + n + " is a standard weapon.");
+  }
+  if (/^wear:/.test(v)) {
+    const i = gearItem(v.slice(5));
+    if (!i || i.kind !== "worn" || !list(g.std).includes(i.id)) return;
+    const was = gearWorn(g);
+    g.worn = i.id;
+    c.protection = Math.max(0, (+c.protection || 0) - ((was && was.prot) || 0) + (i.prot || 0));
+    return gearChanged(c, rankName(c) + " put on the " + i.name.toLowerCase() + " (standard issue): Protection " + c.protection + ".");
+  }
   if (/^drop\d+$/.test(v)) {
     const e = g.carried[+v.slice(4)];
     if (!e) return;
@@ -122,17 +227,41 @@ function gearOffer(c) {
   const yr = +((state.campaign || {}).year || 0),
     era = x => (!x.from || !yr || yr >= x.from) && (!x.era || !yr || (x.era === "23rd" ? yr < 2300 : x.era === "24th" ? yr >= 2300 && yr < 2400 : true)),
     std = list(c.gear && c.gear.std),
-    it = GEARLIST.items.filter(x => !std.includes(x.id) && !x.gm && era(x));
+    merch = !!(dlg.ob && dlg.ob.merchant),
+    lab = labOk(c),
+    // with a Merchant's benefit, items the GM must allow (gm) too (Core p. 138: 1 Threat each); a lab only while one can be set up
+    it = GEARLIST.items.filter(x => !std.includes(x.id) && (!x.gm || merch) && era(x) && (x.id !== "lab" || lab.ok));
   return {
     item: it.filter(x => x.kind === "item" || x.kind === "trait"), // a trait kind (pattern enhancers, R87) is listed with items
     worn: it.filter(x => x.kind === "worn"),
     team: it.filter(x => x.kind === "team"),
     // with a Merchant's benefit, weapons not normally available too (Core p. 138: 1 Threat each)
-    weapon: obtainableWeapons(WEAPONS()).concat(dlg.ob && dlg.ob.merchant ? list(WEAPONS()).filter(w => /not available/i.test(String(w.cost || ""))) : [])
+    weapon: obtainableWeapons(WEAPONS()).concat(merch ? list(WEAPONS()).filter(w => /not available/i.test(String(w.cost || ""))) : [])
   };
 }
+// science labs (Core p. 189): once a scene, and up to the ship's Science a mission (state.labs: those set up this mission,
+// cleared when it ends). Modular Laboratories (p. 224) makes the first free and the second cost 1.
+function labOk(c) {
+  const sc = gearScene(c),
+    sh = typeof crewShip === "function" ? crewShip() : null,
+    max = sh ? +((sh.departments || {}).science || 0) : null,
+    used = list(state.labs).length;
+  return {ok: !list(state.labs).some(l => l.sceneId === sc.id) && (max == null || used < max), used, max, modular: !!sh && hasTalent(sh, "Modular Laboratories")};
+}
+// an NPC in the scene who sells illegal goods: Illicit Goods (the Orion smuggler, A&A p. 87) or Opportunity Plus Instinct
+// Equals Profit (Nalok, A&A p. 63). Obtaining one or more items from them adds 2 Threat, whether time matters or not.
+const ILLICIT = ["Illicit Goods", "Opportunity Plus Instinct Equals Profit"];
+const illicitSeller = c => {
+  const sc = gearScene(c);
+  for (const x of state.chars.filter(x => x.sceneId === sc.id && !isCrew(x) && !isShip(x) && !x.defeated && !x.hidden)) {
+    const r = ILLICIT.find(n => list(x.special).some(sp => talentKey(sp.name) === talentKey(n)));
+    if (r) return {who: x, rule: r};
+  }
+  return null;
+};
 function obtainDlg(c, ask) {
-  dlg.ob = {charId: c.id, now: gearHurry(c), picks: [], sickbay: false, deadly: false, merchant: false, cut: false, mom: null, ask: ask ? ask.id : ""};
+  // suit32: a 32nd-century uniform deploys an environment suit (Technical Manual p. 43): ticked for anyone in uniform
+  dlg.ob = {charId: c.id, now: gearHurry(c), picks: [], sickbay: false, deadly: false, merchant: false, cut: false, mom: null, ask: ask ? ask.id : "", uarm: false, suit32: campYear() >= 3100 && !(c.gear && c.gear.civ), illicit: false, labName: ""};
   if (ask) dlg.ob.picks = list(ask.picks).slice(0, 8);
   obDraw();
 }
@@ -140,10 +269,26 @@ function obState() {
   const o = dlg.ob,
     c = o && charById(o.charId);
   if (!c) return null;
-  const cost = gearCost(o.picks, {wt: WEAPONS(), now: o.now, sickbay: o.sickbay, deadly: o.deadly, drawn: c.drawn, role: c.role, merchant: o.merchant, cutOne: o.cut && !!cutOneBy(c)}),
+  const lab = labOk(c),
+    seller = o.illicit ? illicitSeller(c) : null,
+    cost = gearCost(o.picks, {
+      wt: WEAPONS(),
+      now: o.now,
+      sickbay: o.sickbay,
+      deadly: o.deadly,
+      drawn: c.drawn,
+      role: c.role,
+      merchant: o.merchant,
+      cutOne: o.cut && !!cutOneBy(c),
+      uniformArmour: o.uarm,
+      suit32: o.suit32 && campYear() >= 3100,
+      labs: lab.used,
+      modular: lab.modular
+    }),
     maxM = Math.min(cost.opp, state.momentum || 0),
-    mom = o.mom == null ? maxM : clamp(o.mom, 0, maxM);
-  return {o, c, cost, maxM, mom, threat: cost.opp - mom + cost.esc + cost.rare};
+    mom = o.mom == null ? maxM : clamp(o.mom, 0, maxM),
+    ill = seller ? 2 : 0;
+  return {o, c, cost, maxM, mom, ill, seller, threat: cost.opp - mom + cost.esc + cost.rare + ill};
 }
 // the load after obtaining: worn armour and teams aren't carried; a weapon or a large item counts as it is
 function obOver(c, picks) {
@@ -156,45 +301,66 @@ function obOver(c, picks) {
 function obDraw() {
   const s = obState();
   if (!s) return;
-  const {o, c, cost, maxM, mom, threat} = s,
+  const {o, c, cost, maxM, mom, threat, seller} = s,
     off = gearOffer(c),
     infos = o.picks.map(p => gearPickInfo(p, WEAPONS())),
     med = infos.some(i => i && i.medical),
     suit = o.picks.some(p => p.id === "evsuit"),
+    arm = infos.some(i => i && i.id === "armour" && i.esc),
+    lab = o.picks.some(p => p.id === "lab"),
+    sell = illicitSeller(c),
+    pay = mom + threat,
     over = obOver(c, o.picks),
     opt = (k, x) => html`<option value="${k + ":" + (x.id || x.name)}">${x.name}${k === "w" ? "" : ""}</option>`;
   const lines = cost.lines.map((l, i) => {
     const tag = {item: "Item", worn: "Worn", team: "Team", trait: "Scene trait", weapon: "Weapon"}[l.kind] || "Item",
       inf = infos[i] || {},
-      what = [inf.kind === "worn" ? "Protection " + inf.prot : "", inf.large ? "Two-handed: fills both hands" : "", inf.kind === "team" || inf.kind === "trait" ? "A scene trait" : ""].filter(Boolean).join(", "),
-      price = o.now ? [l.opp ? "Opp. " + l.opp : "", l.esc ? "Esc. " + l.esc : ""].filter(Boolean).join(" · ") || "Free" : "Free";
-    return html`<li><span><i class="sub">${tag}</i> <b>${l.name}</b>${what ? html` <span class="sub">${what}</span>` : ""}</span><span class="obCost">${price}</span><button type="button" class="btn" data-ob="${"rm" + i}" aria-label="${"Remove " + l.name}">Remove</button></li>`;
+      what = [inf.kind === "worn" ? "Protection " + inf.prot : "", inf.large ? "Two-handed: fills both hands" : "", inf.kind === "team" || inf.kind === "trait" ? "A scene trait" + (inf.potency > 1 ? ", Potency " + inf.potency : "") : ""].filter(Boolean).join(", "),
+      price = o.now ? (l.need ? "Free: needed" : [l.opp ? "Opp. " + l.opp : "", l.esc ? "Esc. " + l.esc : "", l.rare ? "1 Threat" : ""].filter(Boolean).join(" · ") || "Free") : "Free",
+      // an item needed for the task ahead is the GM's to grant free (Core p. 238): one at a time, only when time matters
+      need = o.now && (l.need || l.opp || l.esc) ? html`<button type="button" class="btn" data-ob="${"need" + i}" aria-pressed="${String(!!l.need)}" aria-label="${"Needed for the task ahead: " + l.name + " free"}">Needed</button>` : "";
+    return html`<li><span><i class="sub">${tag}</i> <b>${l.name}</b>${what ? html` <span class="sub">${what}</span>` : ""}</span><span class="obCost">${price}</span>${need}<button type="button" class="btn" data-ob="${"rm" + i}" aria-label="${"Remove " + l.name}">Remove</button></li>`;
   });
-  const body = html`${o.ask ? html`<div class="row"><p class="svGear"><b>Asked for</b> on their phone.</p><button type="button" class="btn" data-ob="decline">Decline</button></div>` : ""}<label for="obTime">Time</label><select id="obTime"><option value="calm"${o.now ? "" : " selected"}>No hurry (Free)</option><option value="now"${o.now ? " selected" : ""}>Time matters (Pay the costs)</option></select>
+  const lb = labOk(c),
+    body = html`${o.ask ? html`<div class="row"><p class="svGear"><b>Asked for</b> on their phone.</p><button type="button" class="btn" data-ob="decline">Decline</button></div>` : ""}<label for="obTime">Time</label><select id="obTime"><option value="calm"${o.now ? "" : " selected"}>No hurry (Free)</option><option value="now"${o.now ? " selected" : ""}>Time matters (Pay the costs)</option></select>
     <label for="obAdd">Obtain</label><div class="row"><select id="obAdd"><option value="">Choose an item, armour, a team or a weapon</option>
       <optgroup label="Items">${off.item.map(x => opt("g", x))}</optgroup><optgroup label="Armour and suits">${off.worn.map(x => opt("g", x))}</optgroup>
       <optgroup label="Teams">${off.team.map(x => opt("g", x))}</optgroup><optgroup label="Weapons">${off.weapon.map(x => opt("w", x))}</optgroup></select><button type="button" class="btn" data-ob="add">Add</button></div>
     ${lines.length ? html`<ul class="gearList">${lines}</ul>` : html`<p class="sub">Nothing chosen yet.</p>`}${over ? html`<p class="gearOver">Too much to carry: ${String(over)} over. Overburdened unless something is put down.</p>` : ""}${
-      o.now && med ? html`<label class="chk"><input type="checkbox" id="obSick"${o.sickbay ? " checked" : ""}> In sickbay: medical devices cost 1 less</label>` : ""
-    }${o.now && merchantFor(c) ? html`<label class="chk"><input type="checkbox" id="obMerch"${o.merchant ? " checked" : ""}> ${merchantFor(c).name}'s Merchant benefit (once an adventure): no Opportunity on up to three items, and items not normally available for 1 Threat each</label>` : ""}${
-      o.now && cutOneBy(c) ? html`<label class="chk"><input type="checkbox" id="obCut"${o.cut ? " checked" : ""}> ${cutOneBy(c)} (once a session): 1 less Opportunity on one item</label>` : ""
-    }${o.now && suit ? html`<label class="chk"><input type="checkbox" id="obDeadly"${o.deadly ? " checked" : ""}> A mission in a deadly environment: the suit is free</label>` : ""}${
+      lab
+        ? html`<label for="obLab">Which lab? Name it for its field</label><input id="obLab" maxlength="40" placeholder="Genetics Lab" value="${o.labName}"><p class="sub">A Potency 2 scene trait. Labs this mission: ${String(lb.used)}${lb.max == null ? "" : " of " + lb.max + " (the ship's Science)"}; one a scene.${lb.modular ? " Modular Laboratories: the first costs nothing, the second 1." : ""}</p>`
+        : ""
+    }${o.now && med ? html`<label class="chk"><input type="checkbox" id="obSick"${o.sickbay ? " checked" : ""}> In sickbay: medical devices cost 1 less</label>` : ""}${
+      o.now && merchantFor(c) ? html`<label class="chk"><input type="checkbox" id="obMerch"${o.merchant ? " checked" : ""}> ${merchantFor(c).name}'s Merchant benefit (once an adventure): no Opportunity on up to three items, and items not normally available for 1 Threat each</label>` : ""
+    }${o.now && cutOneBy(c) ? html`<label class="chk"><input type="checkbox" id="obCut"${o.cut ? " checked" : ""}> ${cutOneBy(c)} (once a session): 1 less Opportunity on one item</label>` : ""}${
+      o.now && suit ? html`<label class="chk"><input type="checkbox" id="obDeadly"${o.deadly ? " checked" : ""}> A mission in a deadly environment: the suit is free</label>` : ""
+    }${o.now && suit && campYear() >= 3100 ? html`<label class="chk"><input type="checkbox" id="obSuit32"${o.suit32 ? " checked" : ""}> A 32nd-century uniform deploys one when needed: the suit is free</label>` : ""}${
+      o.now && arm ? html`<label class="chk"><input type="checkbox" id="obUArm"${o.uarm ? " checked" : ""}> Armour is part of their culture's standard uniform, as for Klingons and Cardassians: no Escalation</label>` : ""
+    }${sell && o.picks.length ? html`<label class="chk"><input type="checkbox" id="obIll"${o.illicit ? " checked" : ""}> Bought from the seller with ${sell.rule}: adds 2 Threat</label>` : ""}${
       o.now && cost.opp ? field("obMom", "Opportunity " + cost.opp + ": from Momentum, the rest adds Threat", mom, 0, maxM) : ""
     }
-    <p class="svGear"><b>${o.now ? (cost.opp + cost.esc ? "Costs" : "Free") : "Free"}</b> ${
-      o.now && cost.opp + cost.esc
-        ? (mom ? "Momentum " + state.momentum + " to " + (state.momentum - mom) + ". " : "") + "Threat " + state.threat + " to " + (state.threat + threat) + (cost.esc ? " (Escalation " + cost.esc + ")" : "") + "."
-        : "No hurry: nothing to pay."
+    <p class="svGear"><b>${pay ? "Costs" : "Free"}</b> ${
+      pay
+        ? (mom ? "Momentum " + state.momentum + " to " + (state.momentum - mom) + ". " : "") + "Threat " + state.threat + " to " + (state.threat + threat) + (cost.esc ? " (Escalation " + cost.esc + ")" : "") + (seller ? " (2 for dealing with " + seller.who.name + ")" : "") + "."
+        : o.now ? "Nothing to pay." : "No hurry: nothing to pay."
     }</p><p class="cite">Rules: Core pp. 238 to 240.</p>`;
-  const label = !o.picks.length ? "Obtain" : o.now && mom + threat ? "Obtain: " + [mom ? mom + " Momentum" : "", threat ? threat + " Threat" : ""].filter(Boolean).join(", ") : "Obtain: free";
+  const label = !o.picks.length ? "Obtain" : pay ? "Obtain: " + [mom ? mom + " Momentum" : "", threat ? threat + " Threat" : ""].filter(Boolean).join(", ") : "Obtain: free";
   openDlg(o.ask ? rankName(c) + " asks for gear" : rankName(c) + " obtains gear", body, label, obApply, ev => {
     const t = ev && ev.target;
     if (!t) return;
     if (t.id === "obTime") (o.now = t.value === "now"), (o.mom = null), obDraw();
     else if (t.id === "obSick") (o.sickbay = t.checked), (o.mom = null), obDraw();
     else if (t.id === "obDeadly") (o.deadly = t.checked), (o.mom = null), obDraw();
-    else if (t.id === "obMerch") (o.merchant = t.checked), (o.mom = null), obDraw();
-    else if (t.id === "obCut") (o.cut = t.checked), (o.mom = null), obDraw();
+    else if (t.id === "obSuit32") (o.suit32 = t.checked), (o.mom = null), obDraw();
+    else if (t.id === "obUArm") (o.uarm = t.checked), (o.mom = null), obDraw();
+    else if (t.id === "obIll") (o.illicit = t.checked), obDraw();
+    else if (t.id === "obMerch") {
+      o.merchant = t.checked;
+      // without the Merchant, what only the Merchant could supply comes off the list
+      if (!o.merchant) o.picks = o.picks.filter(p => (i => !i || !((i.kind === "weapon" && /not available/i.test(String((i.w || {}).cost || ""))) || (i.kind !== "weapon" && i.gm)))(gearPickInfo(p, WEAPONS())));
+      (o.mom = null), obDraw();
+    } else if (t.id === "obCut") (o.cut = t.checked), (o.mom = null), obDraw();
+    else if (t.id === "obLab") o.labName = String(t.value || "").slice(0, 40);
     else if (t.id === "obMom") o.mom = clamp(num("obMom", mom), 0, maxM), obLabel();
   });
   $("#dlgOk").disabled = !o.picks.length;
@@ -204,7 +370,7 @@ function obDraw() {
 function obLabel() {
   const s = obState();
   if (!s) return;
-  $("#dlgOk").textContent = s.o.now && s.mom + s.threat ? "Obtain: " + [s.mom ? s.mom + " Momentum" : "", s.threat ? s.threat + " Threat" : ""].filter(Boolean).join(", ") : "Obtain: free";
+  $("#dlgOk").textContent = s.mom + s.threat ? "Obtain: " + [s.mom ? s.mom + " Momentum" : "", s.threat ? s.threat + " Threat" : ""].filter(Boolean).join(", ") : "Obtain: free";
 }
 onDlg("ob", b => {
   const o = dlg.ob,
@@ -228,8 +394,10 @@ onDlg("ob", b => {
     if (!x) return $("#obAdd").focus();
     const [k, ...rest] = x.split(":"),
       id = rest.join(":");
+    if (id === "lab" && o.picks.some(p => p.id === "lab")) return obDraw(); // one lab a scene (Core p. 189)
     o.picks = o.picks.concat(k === "w" ? {k: "w", name: id} : {k: "g", id}).slice(0, 8);
-  } else if (/^rm\d+$/.test(v)) o.picks = o.picks.filter((_, i) => i !== +v.slice(2));
+  } else if (/^need\d+$/.test(v)) o.picks = o.picks.map((p, i) => (i === +v.slice(4) ? Object.assign({}, p, {need: !p.need}) : p));
+  else if (/^rm\d+$/.test(v)) o.picks = o.picks.filter((_, i) => i !== +v.slice(2));
   o.mom = null;
   obDraw();
 });
@@ -246,7 +414,7 @@ function gearOverTrait(c) {
 function obApply() {
   const s = obState();
   if (!s || !s.o.picks.length) return;
-  const {o, c, cost, mom, threat} = s,
+  const {o, c, cost, mom, threat, seller} = s,
     sc = gearScene(c),
     got = [];
   c.gear = c.gear || {std: [], carried: [], worn: ""};
@@ -258,8 +426,14 @@ function obApply() {
       const was = gearWorn(c.gear);
       c.gear.worn = i.id;
       c.protection = Math.max(0, (+c.protection || 0) - ((was && was.prot) || 0) + (i.prot || 0));
+    } else if (i.id === "lab") {
+      // a science lab (Core p. 189): named for its field, Potency 2; counted for the mission
+      const n = String(o.labName || "").trim().slice(0, 40) || "Science Lab";
+      got[got.length - 1] = n;
+      sc.traits = list(sc.traits).concat({id: uid(), name: n, potency: i.potency || 2});
+      state.labs = list(state.labs).concat({sceneId: sc.id, name: n});
     } else if (i.kind === "team" || i.kind === "trait") {
-      sc.traits = list(sc.traits).concat({id: uid(), name: i.name, potency: 1});
+      sc.traits = list(sc.traits).concat({id: uid(), name: i.name, potency: i.potency || 1});
     } else if (i.kind === "weapon") {
       c.gear.carried = list(c.gear.carried).concat({name: i.name, large: i.large, wpn: true});
       if (!list(c.attacks).some(a => a.name === i.name)) c.attacks = list(c.attacks).concat(i.w);
@@ -273,14 +447,24 @@ function obApply() {
   }
   const cutBy = cost.cut ? cutOneBy(c) : "";
   if (cutBy) c.cutUsed = state.sessionStart;
-  const paid = o.now && mom + threat;
+  const paid = mom + threat > 0;
   if (paid) {
     state.momentum = Math.max(0, (state.momentum || 0) - mom);
     state.threat = (state.threat || 0) + threat;
   }
   gearOverTrait(c);
   const words = got.join(", ") + (paid ? ": " + [mom ? mom + " Momentum" : "", threat ? "+" + threat + " Threat" : ""].filter(Boolean).join(", ") + (cost.esc ? " (Escalation " + cost.esc + ")" : "") : o.now ? ": free" : ": no hurry, free") + " (Core pp. 238, 239).";
-  addLog(rankName(c) + " obtains " + words + (o.now && o.merchant && merchantFor(c) ? " " + merchantFor(c).name + "'s Merchant benefit used for this adventure (Core p. 138)." : "") + (cutBy ? " " + cutBy + " used for this session." : ""), c.sceneId);
+  const needed = cost.lines.filter(l => l.need).map(l => l.name);
+  addLog(
+    rankName(c) +
+      " obtains " +
+      words +
+      (needed.length ? " Needed for the task ahead, so free: " + needed.join(", ") + "." : "") +
+      (seller ? " Bought from " + seller.who.name + " (" + seller.rule + "): 2 Threat of it." : "") +
+      (o.now && o.merchant && merchantFor(c) ? " " + merchantFor(c).name + "'s Merchant benefit used for this adventure (Core p. 138)." : "") +
+      (cutBy ? " " + cutBy + " used for this session." : ""),
+    c.sceneId
+  );
   if (o.ask) {
     state.gearAsks = list(state.gearAsks).filter(x => x.id !== o.ask);
     notifyChar(c, "Your GM gave you: " + got.join(", ") + ".");

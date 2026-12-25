@@ -1350,6 +1350,7 @@ onDlg("endx", b => {
       c.vuses = [];
       c.cb = null;
     });
+  if (!dev) state.labs = []; // science labs count per mission (Core p. 189)
   addLog("Mission ended" + (did.length ? ": " + did.join(", ") : "") + ".", cur().id);
   save();
   pools();

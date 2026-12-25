@@ -632,8 +632,10 @@ function stGrant(c, name, sceneId) {
 function stExpire(c, sceneId) {
   c.special = list(c.special).filter(s => !(s && s.scene && s.scene === sceneId));
 }
-// standard issue from a talent costs no Escalation: Warrior's Spirit's blade or bat'leth (Core p. 153)
-const stdIssueWpn = (c, w) => !!w && hasTalent(c, "Warrior's Spirit") && /^(Blade|Heavy blade \(bat'leth\))$/.test(w.name || "");
+// standard issue costs no Escalation: Warrior's Spirit's blade or bat'leth (Core p. 153), or a weapon the GM made standard
+// issue for the character's culture (p. 239; gear.stdw, the Gear panel's Edit standard issue)
+const stdIssueWpn = (c, w) =>
+  !!w && ((hasTalent(c, "Warrior's Spirit") && /^(Blade|Heavy blade \(bat'leth\))$/.test(w.name || "")) || list(c && c.gear && c.gear.stdw).includes(w.name));
 const hasTalent = (c, name) =>
   list(c && c.special).some(s => talentKey(s.name) === talentKey(name)) || new RegExp("\\b" + name + "\\b", "i").test((c && c.notes) || "");
 // Advanced Sensor Suites (Core p. 219): when the ship's Sensors assist a task, the ship rolls two dice instead of one.
