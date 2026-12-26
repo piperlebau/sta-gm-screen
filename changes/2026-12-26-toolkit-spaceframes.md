@@ -17,3 +17,5 @@
 - The Odyssey's Aquarius-class escort is in the NPC ships list, used as printed (its printed Shields, Resistance and damage
   are 1 over its systems: book-issues B38).
 - Toolkit pages are cited as "Game Toolkit p. N" with no page button, since the rulebook viewer doesn't open that book.
+- The 15 Core classes have short descriptions too, so every spaceframe's notes describe the class. The Sheet "Ship class
+  service years" has them in a Description column.

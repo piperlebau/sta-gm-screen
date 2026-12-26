@@ -793,6 +793,7 @@ check("talents: found in special rules or notes", R.hasTalent({special: [{name: 
   check("toolkit: every class, profile and pod talent is a known ship talent", gt.flatMap(f => f.talents).concat(SF.profiles.flatMap(p => p.talents), SF.pods.flatMap(p => p.talents)).every(known), gt.flatMap(f => f.talents).concat(SF.profiles.flatMap(p => p.talents), SF.pods.flatMap(p => p.talents)).filter(n => !known(n)));
   check("toolkit: every special rule has its text", gt.every(f => f.special.every(n => SF.specialRules[n])), gt.flatMap(f => f.special).filter(n => !SF.specialRules[n]));
   check("toolkit: every weapon is a known type and mount", gt.every(f => f.weapons.every(w => w.kind === "tractor" || (w.kind === "torpedo" ? R.TORP_T.some(x => x[0] === w.t) : R.ENERGY_T.some(x => x[0] === w.t) && R.MOUNT_T.some(x => x[0] === w.m)))));
+  check("every spaceframe has a description for the ship's notes", SF.frames.every(f => f.about && f.about.length > 60), SF.frames.filter(f => !f.about).map(f => f.id));
   check("toolkit: each class has a description and builds", gt.every(f => f.about && R.frameShip(SF, {frame: f.id, profile: "multirole", anySys: "engines", pod: "sensors", year: f.year})));
   const tk = o => R.frameShip(SF, Object.assign({profile: "multirole", anySys: "structure", ptalent: "Rugged Design", more: [], tch: {}}, o));
   const neb = tk({frame: "nebula", pod: "sensors", year: 2361});
