@@ -2972,6 +2972,19 @@
    "replaced_by": "",
    "where": "spaceframes.json",
    "source": "chat 12-26"
+  },
+  {
+   "id": "R153",
+   "date": "2026-12-26",
+   "by": "owner",
+   "topic": "Ship service years: sources",
+   "ruling": "The book first, then Memory Alpha, then Memory Beta, with inference last. Each year says where it came from; inferred years are marked. Where the book gives only a century or decade, a Memory Alpha year inside it is used.",
+   "pages": [],
+   "basis": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "where": "docs/research/ships-1226.json; Sheet 'Ship class service years'",
+   "source": "chat 12-26"
   }
  ]
 }

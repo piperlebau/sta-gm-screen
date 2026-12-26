@@ -223,9 +223,9 @@ History is in CHANGELOG.md. This list holds only what is open.
    version); automatic talent detection; zones and a map; GM challenges (pp. 327 to 333); the small gaps in
    docs/core-coverage.md (Augment and Cyborg traits, cybernetics, identical items, the Orion multi-key, variable time
    limits, pastimes, other mission profiles).
-3. **She wants these; ask before you start each:** NPC Squads (big: mockup first); ship class service years (waiting
-   on her "Your call" column in the Sheet "Ship class service years", artifact BjTvCt1cL4ZatRZNuzPjK5; data in
-   docs/research/ships-1226.json; then era filters for NPC ships and spaceframes). Done 12-26: R129, R130, Casualties,
+3. **She wants these; ask before you start each:** NPC Squads (big: mockup first); ship class service years (the Sheet
+   "Ship class service years", artifact BjTvCt1cL4ZatRZNuzPjK5, has final "Use" columns N to Q by R153; waiting on
+   her to look over the Memory Beta and inferred rows; then era filters for NPC ships and spaceframes). Done 12-26: R129, R130, Casualties,
    Fatigue and Values, NPC squads, the Game Toolkit's 17 spaceframes, pods, 5 profiles and 4 talents (R152).
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
