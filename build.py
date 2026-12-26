@@ -251,12 +251,18 @@ tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page",
 lib = (root / "dist" / "pdf.min.js").read_text() if (root / "dist" / "pdf.min.js").exists() else ""
 wrk = (root / "dist" / "pdf.worker.min.js").read_text() if (root / "dist" / "pdf.worker.min.js").exists() else ""
 b = with_fonts((root / "src/builder.html").read_text())
-for k, v in [("/*LIFEPATH*/{}", jsstr(lp)), ("/*SPECIES*/[]", jsstr(sp)), ("/*TALENTS*/[]", jsstr(tal)), ('/*FONTCSS*/""', jsstr(FONT_CSS)), ('/*PDFLIB*/""', jsstr(lib)), ('/*PDFWORKER*/""', jsstr(wrk))]:
+for k, v in [("/*LIFEPATH*/{}", jsstr(lp)), ("/*SPECIES*/[]", jsstr(sp)), ("/*TALENTS*/[]", jsstr(tal))]:
     assert b.count(k) == 1, k
     b = b.replace(k, v)
 bapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "lifepath.js", "inplay.js", "builder.js"])
 bapp = GEAR_JS + bapp
 one_name_each("builder", bapp)
 b = b.replace("/*APP*/", bapp.replace("</", "<\\/"))
-parses("builder", b); (root / "dist" / "builder.html").write_text(stamp(b)); (loc / "builder.html").write_text(stamp(b))
-print("builder:", len(sp), "species,", len(tal), "talents;", len(b) // 1024, "KB")
+# two builds: the single file (dist/builder.html, the PDF reader built in) and the served one (the table server's
+# public/builder.html and the hosted builder, dist/builder-hosted.html): it loads pdf.min.js from beside it
+assert b.count('/*PDFLIB*/""') == 1 and b.count('/*PDFWORKER*/""') == 1
+one = b.replace('/*PDFLIB*/""', jsstr(lib)).replace('/*PDFWORKER*/""', jsstr(wrk))
+served = b.replace('/*PDFLIB*/""', '""').replace('/*PDFWORKER*/""', '""')
+parses("builder", one); parses("builder (served)", served)
+(root / "dist" / "builder.html").write_text(stamp(one)); (root / "dist" / "builder-hosted.html").write_text(stamp(served)); (loc / "builder.html").write_text(stamp(served))
+print("builder:", len(sp), "species,", len(tal), "talents;", len(one) // 1024, "KB single file,", len(served) // 1024, "KB served")

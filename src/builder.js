@@ -124,18 +124,20 @@ const bookGet = k => idb("readonly", s => s.get(k)).catch(() => null);
 let lib = null,
   docs = {},
   view = null;
+// the PDF reader: built in (the single-file builder), or the pdf.min.js beside this page (the table server and the
+// hosted builder, which serve it as its own file, so the builder is 1.4 MB smaller)
 async function pdfLib() {
   if (lib) return lib;
-  if (!PDFLIB) throw new Error("no viewer");
   await new Promise((res, rej) => {
     const s = document.createElement("script");
-    s.src = URL.createObjectURL(new Blob([PDFLIB], {type: "text/javascript"}));
+    s.src = PDFLIB ? URL.createObjectURL(new Blob([PDFLIB], {type: "text/javascript"})) : "pdf.min.js";
     s.onload = res;
-    s.onerror = rej;
+    s.onerror = () => rej(new Error("no viewer"));
     document.head.appendChild(s);
   });
   lib = window.pdfjsLib;
-  lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([PDFWORKER], {type: "text/javascript"}));
+  if (!lib) throw new Error("no viewer");
+  lib.GlobalWorkerOptions.workerSrc = PDFLIB ? URL.createObjectURL(new Blob([PDFWORKER], {type: "text/javascript"})) : "pdf.worker.min.js";
   return lib;
 }
 async function openPage(p, book) {
@@ -1213,6 +1215,14 @@ document.addEventListener("click", ev => {
     if (a === "selAll") return $("#codeBox").select();
     if (a === "record") return printRecord();
     if (a === "printSheet") return printSheet();
+    if (a === "saveSheet") {
+      const im = $("#shImg");
+      if (!im) return;
+      return fetch(im.src)
+        .then(r => r.blob())
+        .then(bl => saveFile(t.dataset.name + "-sheet.png", bl, "image/png"))
+        .then(r => ($("#shMsg").textContent = r.msg));
+    }
     if (a === "clearMoveA") {
       d.fin.moveA = [];
       return render();
@@ -1245,15 +1255,10 @@ document.addEventListener("click", ev => {
       localStorage.setItem("sta.built", JSON.stringify(ch));
     } catch (e) {}
     if (a === "file") {
-      const u = URL.createObjectURL(new Blob([JSON.stringify(ch, null, 1)], {type: "application/json"})),
-        l = document.createElement("a");
-      l.href = u;
-      l.download = name + ".sta.json";
-      document.body.appendChild(l);
-      l.click();
-      l.remove();
-      setTimeout(() => URL.revokeObjectURL(u), 5000);
-      $("#outMsg").textContent = "Saved as " + name + ".sta.json.";
+      // on claude.ai the viewer asks first (the downloads capability); a plain download everywhere else
+      saveFile(name + ".sta.json", JSON.stringify(ch, null, 1)).then(r => {
+        $("#outMsg").textContent = r.ok ? r.msg : r.msg.replace("Use Copy instead", "Use Copy code instead");
+      });
     }
     if (a === "code") {
       (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject())
@@ -1672,7 +1677,7 @@ async function officialSheet() {
           .replace(/\s+/g, "-") || "character";
     $("#shMsg").textContent = "Drawn from your copy of the Core Rulebook, for your personal use.";
     $("#shOut").innerHTML = html`<div class="row">
-      <a class="btn pri" download="${name}-sheet.png" href="${raw(url)}" style="display:inline-flex;align-items:center;text-decoration:none">Save as image</a>
+      <button class="btn pri" data-act="saveSheet" data-name="${name}">Save as image</button>
       <button class="btn" data-act="printSheet">Print</button></div>
       <img id="shImg" alt="Your character on the official character sheet" src="${raw(url)}" style="width:100%;border-radius:6px;background:#fff">`;
   } catch (e) {

@@ -148,6 +148,20 @@ async def again(b):
     check("Borg implants go on the sheet, and Cardiopulmonary Reinforcement adds 2 Stress", bi == ["Cortical Node|Cardiopulmonary Reinforcement", 2, 11], bi)
     check("the official sheet has a Reputation box at 3", await pg.evaluate("SHEET.line.reputation.join()") == "488,163,88")
     check("no page errors (again)", not errs, errs[:2])
+async def pdf_reader(b):
+    """2026-12-26: the single-file builder has the PDF reader built in; the served one (table server, hosted builder)
+    loads pdf.min.js from beside it, so it is 1.4 MB smaller. Both must reach the reader for the official sheet."""
+    pg, errs = await fresh(b, 390, 844, "dist/builder.html")
+    check("single-file builder: the built-in PDF reader loads", await pg.evaluate("pdfLib().then(l => !!l.getDocument)"))
+    check("the record's typefaces come from the page's own font styles", await pg.evaluate("FONT_CSS.split('@font-face').length - 1") == 5)
+    with Server(8846 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        sp = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); sp.set_default_timeout(8000)
+        sp.on("pageerror", lambda e: errs.append("served " + str(e)))
+        await sp.goto("http://127.0.0.1:" + srv.port + "/builder.html"); await sp.wait_for_timeout(800)
+        check("served builder: no built-in copy, and pdf.min.js beside it loads", await sp.evaluate("PDFLIB === '' && pdfLib().then(l => !!l.getDocument && /pdf.worker.min.js$/.test(l.GlobalWorkerOptions.workerSrc))"))
+    check("no page errors (pdf_reader)", not errs, errs[:2])
+
+
 async def main():
     async with async_playwright() as p:
         b = await launch(p)
@@ -281,7 +295,7 @@ async def main():
         check("character record carries the two typefaces itself (rule 16)", rec.count("@font-face") == 5 and "googleapis" not in rec)
         await pg.click('[data-go="done"]'); await pg.click('[data-act="sheet"]'); await settle(400)
         check("official sheet asks for the player's own Core Rulebook", "My rulebooks" in await pg.inner_text("#dlgBody") and "p. 371" in await pg.inner_text("#dlgBody")); await pg.click("#dlgClose")
-        core = pathlib.Path("/mnt/user-data/uploads/771616704-STA2e-Core-Rulebook-DIGITAL-v1-0-1.pdf")
+        core = next((x for x in [pathlib.Path("/mnt/user-data/uploads/771616704-STA2e-Core-Rulebook-DIGITAL-v1-0-1.pdf"), pathlib.Path("/home/claude/sta-books/771616704-STA2e-Core-Rulebook-DIGITAL-v1-0-1.pdf")] if x.exists()), pathlib.Path("/nonexistent"))
         if core.exists():
             await pg.click("#booksBtn"); await settle(300); await pg.set_input_files('[data-book="core"]', str(core))
             await pg.wait_for_function("document.querySelector('#bkMsg').textContent.includes('added')", timeout=90000); await pg.click("#dlgClose")
@@ -358,6 +372,7 @@ async def main():
         await all_at_once(b)
         await redesign(b)
         await again(b)
+        await pdf_reader(b)
         await b.close()
 asyncio.run(main())
 print("BUILDER OK" if not fails else "BUILDER FAILED: " + ", ".join(fails)); sys.exit(1 if fails else 0)

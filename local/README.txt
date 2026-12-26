@@ -10,16 +10,18 @@ What this is
 One-time setup
   1. Install Node.js (LTS version) from https://nodejs.org
      Accept the default options.
-  2. Unzip this folder somewhere you will find it again, such as Documents.
+  2. Unzip the file. It makes one folder, sta-gm-screen. Put that folder
+     somewhere you will find it again, such as Documents.
 
 Each session
   1. Double-click start.bat. A black window opens and your browser opens the
      GM screen at http://localhost:8080
   2. The first time, Windows Firewall asks about Node.js. Tick "Private
      networks" and choose Allow.
-  3. The black window lists an address such as http://192.168.1.23:8080
-     The same address is shown at the bottom left of the GM screen.
-     Players type it into the browser on their phone or laptop.
+  3. Press "Join code" in the left column of the GM screen. Players scan the
+     code with their phone camera, or type the address shown (such as
+     http://192.168.1.23:8080) into their browser. The black window lists
+     the same address.
   4. Leave the black window open while you play. Close it to stop.
 
 Players
@@ -43,7 +45,8 @@ Your campaign
     over by itself.
 
 Rulebook PDFs
-  - Use "Rulebook files" at the bottom left of the GM screen, as before.
+  - Press "Campaign" in the left column, then "Campaign file", then "set up
+    your rulebook PDFs". Or press any page link and choose the PDF there.
     The PDFs stay in your browser. They are not copied into this folder and
     are never sent to players.
 
@@ -62,9 +65,9 @@ If players cannot connect
     through Windows Firewall" and allow Node.js on Private networks.
 
 Ask, the NPC generator, and player questions: using an Anthropic API key
-  This is the recommended setup. It is fast, it is billed per use (roughly
-  one or two cents per question on Sonnet, far less on Haiku), and it lets
-  players send rules questions from their own devices.
+  This is the recommended setup. It is fast, it is billed per use (the
+  Claude Console shows current prices), and it lets players send rules
+  questions from their own devices.
 
   1. Create an API key in the Claude Console: https://platform.claude.com
      Add a small amount of credit. If the Console offers a monthly spending
@@ -72,9 +75,10 @@ Ask, the NPC generator, and player questions: using an Anthropic API key
   2. Open config.json in this folder with Notepad and paste the key between
      the quotes after "anthropicApiKey". Leave "useClaudeCode" as false and
      "localModel" empty.
-  3. Optional: to use the cheaper, smaller model, add this line inside the
-     braces:    "claudeModel": "claude-haiku-5-5",
-     Without it the server uses claude-sonnet-5-5.
+  3. Optional: to use another model, add a line inside the braces, such as
+         "claudeModel": "claude-haiku-5-5",
+     Without it the server uses claude-sonnet-5-5. The Claude Console lists
+     the current model names.
   4. Start the server with start.bat. The black window says
      "AI features: on, using your API key".
 
@@ -84,11 +88,12 @@ Ask, the NPC generator, and player questions: using an Anthropic API key
   Player questions
   - Players tap Ask in their view. The question goes to your GM screen,
     which answers it from YOUR rulebook PDF, so load the PDF first under
-    "Rulebook files".
+    Campaign, then Campaign file.
   - Answers use only the player-facing chapters (up to page 314), the
     player's own character, and the scene's traits. NPC stat blocks, your
     notes, and the Gamemaster chapters are never included.
-  - Each question appears in your Scene strip so you can see what was asked.
+  - Each question shows as a note on your scene ("Name asked: ...") so you
+    can see what was asked.
   - Each player can ask once every 15 seconds.
   - To switch player questions off, open Ask on your screen and untick
     "Let players send rules questions from their devices".
@@ -108,6 +113,9 @@ Alternative: using your own Claude account through Claude Code
      setting to:    "useClaudeCode": true,
   4. Start the server with start.bat. The black window says
      "AI features: on, using Claude Code with your Claude account".
+
+  With Claude Code, player questions don't go out by themselves: they wait
+  under "Waiting for you" in Ask until you press Answer.
 
   If a question fails, the black window shows the reason. "Could not be
   started" means Windows cannot find the claude command: reinstall Claude

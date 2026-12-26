@@ -94,9 +94,12 @@ Publish and deliver after each batch:
 1. GM page: artifact slug `43a6f3c8-fc86-40cb-a516-119bc50cb1e6`. Do get_artifact for the live version. Then do
    publish_files with `[{as: "index.html", path: "/home/claude/sta-gm-screen/dist/index.html"}]`, shared_live "public"
    and artifact_title "STA 2e GM Screen".
-2. Local server zip `sta-gm-screen-local.zip`: `cd local && zip -qr /home/claude/out/sta-gm-screen-local.zip server.js
-   start.bat README.txt config.json OFL-*.txt public -x "public/campaign.json"`. Send it.
-3. Character builder: `dist/builder.html`, delivered as `sta-character-builder.html`.
+2. Local server zip `sta-gm-screen-local.zip`: `sh tools/make_zip.sh` (one top folder, sta-gm-screen/, no
+   campaign.json). Send it once, when you report finished work, not after every step (her call, 12-26).
+3. Character builder: artifact slug `2848afa4-0f7f-4991-8f31-26279ad59004` (private; she shares the link). Publish
+   `dist/builder-hosted.html` as index.html; pdf.min.js and pdf.worker.min.js sit beside it. It declares downloads
+   (character file and sheet image go through the viewer's save). Don't send the builder file any more (12-26).
+   `dist/builder.html` stays the single-file version, with the PDF reader built in.
 4. Player reference: artifact slug `8a2cac54-6af2-4d68-aa89-7abd1652acc2`. She shares it herself.
    It must hold no GM data (smoke.py checks).
 

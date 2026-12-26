@@ -1,44 +1,4 @@
 // ---- campaign export and import
-// saving a file: the artifact viewer's downloads capability when the page runs on claude.ai (the viewer asks first), a plain download everywhere else
-let dlNs = null;
-const inViewer = !!(window.claude && window.claude.use);
-(async () => {
-  try {
-    if (inViewer) dlNs = await claude.use("downloads");
-  } catch (e) {
-    dlNs = null;
-  }
-})();
-const canSaveFiles = () => (inViewer ? !!dlNs : true);
-async function saveFile(name, text) {
-  if (inViewer) {
-    if (!dlNs) return {ok: false, msg: "Saving files isn't available here. Use Copy instead."};
-    try {
-      await dlNs.save({filename: name, data: text});
-      return {ok: true, msg: "Saved as " + name + "."};
-    } catch (e) {
-      const c = e && e.code;
-      return {
-        ok: false,
-        msg:
-          c === "declined"
-            ? "Not saved."
-            : c === "rate_limited"
-              ? "Another save is waiting for an answer. Try again in a moment."
-              : "Saving files isn't available here. Use Copy instead."
-      };
-    }
-  }
-  const u = URL.createObjectURL(new Blob([text], {type: "application/json"})),
-    l = document.createElement("a");
-  l.href = u;
-  l.download = name;
-  document.body.appendChild(l);
-  l.click();
-  l.remove();
-  setTimeout(() => URL.revokeObjectURL(u), 5000);
-  return {ok: true, msg: "Saved as " + name + "."};
-}
 function backupText() {
   return JSON.stringify({app: "sta-gm-screen", exported: new Date().toISOString(), state}, null, 1);
 }

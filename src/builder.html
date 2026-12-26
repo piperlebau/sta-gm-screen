@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STA 2e Character Builder</title>
-<style>
+<style id="fontCss">
 /*FONTS*/
+</style>
+<style>
 /*KIT*/
 /* the old names; every value now comes from the parts kit (design/kit/tokens.json, 12-15) */
 :root{--bg:var(--k-surface);--panel:var(--k-raised);--band:var(--k-band);--line:var(--k-hairline);--ink:var(--k-ink);--dim:var(--k-ink-muted);--apricot:var(--k-number);--sky:var(--k-action);--lilac:var(--k-frame);--head:var(--k-font-display)}
@@ -188,7 +190,9 @@ const SPECIES = /*SPECIES*/[];
 const TALENTS = /*TALENTS*/[];
 const PDFLIB = /*PDFLIB*/"";
 const PDFWORKER = /*PDFWORKER*/"";
-const FONT_CSS = /*FONTCSS*/""; // the two typefaces, for the printable record (it opens as its own page)
+// the two typefaces, for the printable record (it opens as its own page): read from this page's own font styles, so
+// they are in the file once
+const FONT_CSS = (document.getElementById("fontCss") || {}).textContent || "";
 /*APP*/
 </script>
 </body>

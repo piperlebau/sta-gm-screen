@@ -3,6 +3,14 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-26 Deliverables tidied
+
+- The zip unzips into one folder, sta-gm-screen (`sh tools/make_zip.sh`). Its README names today's controls (Join code; Campaign, then Campaign file, for the rulebook PDFs), drops prices and points to the Claude Console, and says player questions wait for the GM with Claude Code.
+- The character builder is now a private artifact the owner shares by link. Saving the character file and the sheet image goes through the viewer's save prompt (the downloads capability); the save helper moved to common.js for every page.
+- The served builder (table server and the hosted one) loads the PDF reader from beside it: 579 KB instead of 2 MB. The fonts are in the builder once. The single-file builder still has the reader built in.
+- Ten superseded STA artifacts moved to an "STA archive" folder on the Artifacts page (nothing deleted).
+- Builder test: the official sheet now renders from sta-books when the upload isn't there; a check that both builders reach the PDF reader.
+
 ## 2026-12-25 Her calls R145 to R147
 
 - Breaches (R146): Damage Control was +1 for every other breach on the system. Now separate breaches are Difficulty 2; the breach dialog has "Combined into one Potent breach" (the GM's choice, Core p. 310), +1 per degree past the first (p. 301). Long-term repairs are Difficulty 3, 2 if patched (p. 312); a Potent breach takes longer instead.

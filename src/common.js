@@ -352,3 +352,43 @@ function loreHtml(name, short) {
   const facts = [l.home ? "Homeworld: " + l.home : "", loreQuadText(l), l.fed ? "Federation: " + l.fed : "", l.contact ? "First contact: " + l.contact : ""].filter(Boolean);
   return html`<h3>In Star Trek</h3>${facts.length ? html`<p class="sub">${facts.join(". ")}.</p>` : ""}${l.looks ? html`<p>${l.looks}</p>` : ""}<p class="sub">${from}${link}</p>`;
 }
+// ---- saving a file (all pages; the GM page's backups, the builder's character file and sheet image): the artifact viewer's downloads capability when the page runs on claude.ai (the viewer asks first), a plain download everywhere else
+let dlNs = null;
+const inViewer = typeof window !== "undefined" && !!(window.claude && window.claude.use); // (no window in the rules tests)
+(async () => {
+  try {
+    if (inViewer) dlNs = await claude.use("downloads");
+  } catch (e) {
+    dlNs = null;
+  }
+})();
+const canSaveFiles = () => (inViewer ? !!dlNs : true);
+async function saveFile(name, text, type) {
+  if (inViewer) {
+    if (!dlNs) return {ok: false, msg: "Saving files isn't available here. Use Copy instead."};
+    try {
+      await dlNs.save({filename: name, data: text});
+      return {ok: true, msg: "Saved as " + name + "."};
+    } catch (e) {
+      const c = e && e.code;
+      return {
+        ok: false,
+        msg:
+          c === "declined"
+            ? "Not saved."
+            : c === "rate_limited"
+              ? "Another save is waiting for an answer. Try again in a moment."
+              : "Saving files isn't available here. Use Copy instead."
+      };
+    }
+  }
+  const u = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], {type: type || "application/json"})),
+    l = document.createElement("a");
+  l.href = u;
+  l.download = name;
+  document.body.appendChild(l);
+  l.click();
+  l.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 5000);
+  return {ok: true, msg: "Saved as " + name + "."};
+}

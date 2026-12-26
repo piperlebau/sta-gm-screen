@@ -7,3 +7,4 @@ shot.py
 dist/builder.html
 dist/reference.html
 local/public/builder.html
+dist/builder-hosted.html
