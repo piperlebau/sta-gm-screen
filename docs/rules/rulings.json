@@ -2985,6 +2985,37 @@
    "replaced_by": "",
    "where": "",
    "source": "chat 12-26"
+  },
+  {
+   "id": "R154",
+   "date": "2026-12-26",
+   "by": "owner",
+   "topic": "Campaign era",
+   "ruling": "Campaign settings pick an era first (Enterprise, 23rd century, TNG, late 24th century, Picard, 32nd century), which fills in a typical year the GM can change. Era-dependent lists follow the era and year instead of assuming TNG.",
+   "pages": [],
+   "basis": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "chat 12-26"
+  },
+  {
+   "id": "R155",
+   "date": "2026-12-26",
+   "by": "owner",
+   "topic": "Species by era",
+   "ruling": "Each species records which eras' shows it appears in (Memory Alpha). A species seen in an earlier era stays shown in every later era.",
+   "pages": [
+    [
+     "species",
+     4
+    ]
+   ],
+   "basis": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "chat 12-26"
   }
  ]
 }

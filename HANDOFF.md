@@ -227,6 +227,10 @@ History is in CHANGELOG.md. This list holds only what is open.
    "Ship class service years", artifact BjTvCt1cL4ZatRZNuzPjK5, has final "Use" columns N to Q by R153; waiting on
    her to look over the Memory Beta and inferred rows; then era filters for NPC ships and spaceframes). Done 12-26: R129, R130, Casualties,
    Fatigue and Values, NPC squads, the Game Toolkit's 17 spaceframes, pods, 5 profiles and 4 talents (R152).
+3b. **Approved 12-26, not started:** the era setting (R154: era first, then year; species lists, ship classes, NPC maker and
+   builder options follow it); species era research for every era (R155: seen in an earlier era stays shown later);
+   a plan for the 23rd Century Campaign Guide (list its contents and ask before building). The ship list mockup (canvas
+   row T) waits for her changes.
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
    15. The coverage shortlist: docs/coverage/missing-shortlist-1218.md.
