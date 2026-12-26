@@ -442,6 +442,48 @@
    "w": 1280,
    "x": 3190,
    "y": 19060
+  },
+  "S1-squad-add.dc.html": {
+   "h": 670,
+   "title": "S1 Add a squad from the NPC list",
+   "w": 1280,
+   "x": 0,
+   "y": 20230
+  },
+  "S2-squad-card.dc.html": {
+   "h": 670,
+   "title": "S2 The squad's card",
+   "w": 1280,
+   "x": 1360,
+   "y": 20230
+  },
+  "S3-squad-roll.dc.html": {
+   "h": 670,
+   "title": "S3 A squad rolls: leader plus assists",
+   "w": 1280,
+   "x": 2720,
+   "y": 20230
+  },
+  "S4-squad-attack.dc.html": {
+   "h": 670,
+   "title": "S4 A squad attacks: severity +1 per two",
+   "w": 1280,
+   "x": 4080,
+   "y": 20230
+  },
+  "S5-squad-hit.dc.html": {
+   "h": 670,
+   "title": "S5 Hitting a squad: one Defeated, more for Momentum",
+   "w": 1280,
+   "x": 0,
+   "y": 21010
+  },
+  "S6-squad-complication.dc.html": {
+   "h": 670,
+   "title": "S6 A squad's complication; Interpose",
+   "w": 1280,
+   "x": 1360,
+   "y": 21010
   }
  },
  "createdOnFiles": {

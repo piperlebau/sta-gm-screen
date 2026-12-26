@@ -11,6 +11,9 @@ BOOKS = {
     "screen": "STA2e-Game-Screen.pdf", "sheets": "STA2e-Reference-Sheets.pdf",
 }
 SRC = "/home/claude/sta-books"
+# books whose pages carry no number line the text keeps: the offset found from the book's own index (12-26: Allies and
+# Adversaries' index puts the Gorn Hegemony at p. 60, which is PDF page 64; 55 of 60 index entries sit 4 pages on)
+KNOWN = {"aa": 4}
 def pages(pdf):
     out = subprocess.run(["pdftotext", "-raw", pdf, "-"], capture_output=True, text=True).stdout
     return out.split("\f")
@@ -22,7 +25,7 @@ def printed(t):
 def run(key):
     pg = pages(os.path.join(SRC, BOOKS[key]))
     offs = collections.Counter(i - printed(t) for i, t in enumerate(pg, 1) if printed(t) is not None)
-    off = offs.most_common(1)[0][0] if offs and offs.most_common(1)[0][1] >= 5 else 0
+    off = offs.most_common(1)[0][0] if offs and offs.most_common(1)[0][1] >= 5 else KNOWN.get(key, 0)
     d = f"/tmp/chk/{key}"; os.makedirs(d, exist_ok=True)
     for i, t in enumerate(pg, 1):
         n = i - off

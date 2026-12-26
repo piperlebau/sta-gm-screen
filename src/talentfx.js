@@ -169,7 +169,7 @@ const TALENT_OTHER = [
   {n: "Chief of Staff", role: "assist", t: c => c.dept === "medicine", s: "On a Medicine task they assist, every assistant may re-roll their assist die."},
   // Species p. 101 (Risian): ticked, the re-roll is offered too
   {n: "Open and Insightful", role: "assist", re: 1, t: c => c.asAttr === "insight" || c.asAttr === "reason", s: "They assist with Insight or Reason: you may re-roll one d20, and 1 bonus Momentum on a success (it can't be saved).", fx: {bonus: 1}, on: 1},
-  // the Starfleet Engineer's rule (A&A p. 101): ticked to start with only when both the task and the assist use Engineering
+  // the Starfleet Engineer's rule (A&A p. 97): ticked to start with only when both the task and the assist use Engineering
   // the task's department, however the engineer assists (ruling R131)
   {n: "Technical Teamwork", role: "assist", holder: "npc", t: c => c.dept === "engineering", s: "They assist on an Engineering task: 1 bonus Momentum on a success (on an Engineering extended task, Impact +1 instead: leave this unticked).", fx: {bonus: 1}, on: 1},
   // the ship that assists (Core p. 223)
@@ -188,7 +188,7 @@ const TALENT_OTHER = [
   {n: "Defensive Training", role: "target", t: (c, x) => !!c.atk && talIs(x, c.atk), w: (c, x) => (x && x !== "X" ? "" : "If they trained against this kind of attack"), s: "1 Difficulty harder.", fx: {diff: 1}, on: 1},
   {n: "Killer's Instinct", role: "target", t: c => !!c.atk && c.deadly, s: "They may add 1 Threat to make this Deadly attack 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
   {n: "Accustomed to Violence", role: "target", sp: "Terran", t: c => !!c.atk && c.deadly, s: "They may add 1 Threat to make this Deadly attack 1 Difficulty harder (Species p. 108).", fx: {diff: 1, threat: 1}},
-  {n: "Choose to Live", role: "target", t: c => !!c.atk && c.deadly, s: "They may spend 1 Threat to make this Deadly attack 1 Difficulty harder (A&A p. 95).", fx: {diff: 1, threat: 1}},
+  {n: "Choose to Live", role: "target", t: c => !!c.atk && c.deadly, s: "They may spend 1 Threat to make this Deadly attack 1 Difficulty harder (A&A p. 91).", fx: {diff: 1, threat: 1}},
   // Yridian talent (Species p. 127): the attacker pays 1 Threat more. Only for an attacker on the GM's side: what a player
   // character attacking a holder pays is a question for the owner
   // a player character who attacks the holder adds the 1 Threat instead (Core p. 347 mirror; ruling R121)
@@ -262,7 +262,7 @@ TALENT_OTHER.forEach(e => {
   const by = (TALENT_OTHER_BY[e.role] = TALENT_OTHER_BY[e.role] || {});
   (by[talKey(e.n)] = by[talKey(e.n)] || []).push(e);
 });
-// NPC special rules known by their kind (Core p. 349; A&A p. 116). m(name) gives the match; make(match, text) the entry
+// NPC special rules known by their kind (Core p. 349; A&A p. 112). m(name) gives the match; make(match, text) the entry
 const NPC_TYPE_FX = [
   // Proficiency: "Proficiency", or a named one such as "Marksman (Proficiency)" (npcgen.js); the text names its task
   {
@@ -275,7 +275,7 @@ const NPC_TYPE_FX = [
     m: n => n.match(/^\s*colony\s+(\d+|x)\b/i),
     make: mt => {
       const x = /^\d+$/.test(mt[1]) ? Math.min(3, +mt[1]) : 3;
-      return {n: "Colony", t: () => x > 0, s: "Colony " + x + ": " + x + (x === 1 ? " free die" : " free dice") + " on every task roll, no Threat (A&A p. 116). Lower the number in the rule's name as the rating drops.", fx: {colony: x}, on: 1};
+      return {n: "Colony", t: () => x > 0, s: "Colony " + x + ": " + x + (x === 1 ? " free die" : " free dice") + " on every task roll, no Threat (A&A p. 112). Lower the number in the rule's name as the rating drops.", fx: {colony: x}, on: 1};
     }
   }
 ];
@@ -359,7 +359,7 @@ function talentMods(rows, st, base) {
     if (r.e.re) m.re.push({name: r.label, n: r.e.re}); // a re-roll that comes with the numbers (Open and Insightful)
     m.gain += v("gain"); // Momentum into the pool before the dice (The Spice of Life)
     m.free = Math.min(1, m.free + v("free")); // every such talent frees the same first bought die
-    m.colony = Math.max(m.colony, v("colony")); // Colony X: X more free dice (A&A p. 116)
+    m.colony = Math.max(m.colony, v("colony")); // Colony X: X more free dice (A&A p. 112)
     m.freeAssist = m.freeAssist || !!f.freeAssist; // Project Manager: the extra assistant costs nothing
     m.refund = m.refund || !!f.refund; // No Idle Threat: the dice's Threat back on a failure
     m.drop += v("drop");

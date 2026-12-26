@@ -26,8 +26,8 @@ const TALENT_FX_MORE = [
   {n: "Out of Necessity", re: 1, t: c => !c.atk, w: () => "Using intimidation or threats to make an enemy back down from a fight", s: "Re-roll one d20 (Species p. 61)."},
   {n: "Controlled Force", t: c => !!c.atk && c.deadly && !(c.pcs > 0 && !(c.pool > c.pcs)), w: c => (c.pcs > 0 ? "" : "The Threat pool holds more Threat than there are player characters"), s: "With more Threat in the pool than there are player characters, your Deadly attack adds none (24th Century Campaign Guide p. 22).", fx: {deadlyFree: 1}, on: 1},
   // NPC special rules from Allies and Adversaries (keyed on the NPC's special rules list, so a same-named value doesn't count)
-  {n: "Choose to Live", t: c => !!c.atk && c.deadly, s: "Their Deadly attacks cost no Threat (A&A p. 95).", fx: {deadlyFree: 1}, on: 1},
-  {n: "No Idle Threat", t: c => !!c.atk && c.deadly, w: () => "Last round, their intimidation with bought dice failed", s: "Their Deadly attacks cost no Threat this round (A&A p. 71).", fx: {deadlyFree: 1}},
+  {n: "Choose to Live", t: c => !!c.atk && c.deadly, s: "Their Deadly attacks cost no Threat (A&A p. 91).", fx: {deadlyFree: 1}, on: 1},
+  {n: "No Idle Threat", t: c => !!c.atk && c.deadly, w: () => "Last round, their intimidation with bought dice failed", s: "Their Deadly attacks cost no Threat this round (A&A p. 67).", fx: {deadlyFree: 1}},
   {n: "Deltan Pheromones", w: () => "Persuading a creature your pheromones affect (the GM decides which species resist)", s: "3 bonus Momentum on a success, to spend now; complication range +2.", fx: {bonus: 3, range: 2}},
   {n: "Pheromones", w: () => "Persuading or commanding males of a species your pheromones affect", s: "2 bonus Momentum on a success, to spend now. (With females of those species, complication range +1 instead.)", fx: {bonus: 2}},
   {n: "Wary", re: 1, w: () => "Watching for an enemy or hazard", s: "Re-roll one d20."},
@@ -48,7 +48,7 @@ const TALENT_FX_MORE = [
   // special rules (read against each page on 2026-12-25)
   {n: "Feline Form", sp: "Caitian", w: () => "Keeping your balance, or climbing", s: "The first die you buy is free.", fx: {free: 1}}, // Species p. 28
   {n: "Horn-Sense", w: () => "Detecting or analysing sound or vibration of any kind", s: "The first die you buy is free.", fx: {free: 1}}, // Species p. 49
-  {n: "Let No Challenge Stand", w: (c, x, h) => "Intimidating or attacking someone who intimidated or attacked you earlier" + (isPC(h) ? " this scene" : ""), s: "The first die you buy is free. While someone who threatened or attacked you is here in an action scene, each turn of yours that ends without striking back at them costs 1 Threat (a player character adds it, an NPC spends it).", fx: {free: 1}}, // Species p. 85; the Nausicaan Heavy, A&A p. 78 (no scene limit)
+  {n: "Let No Challenge Stand", w: (c, x, h) => "Intimidating or attacking someone who intimidated or attacked you earlier" + (isPC(h) ? " this scene" : ""), s: "The first die you buy is free. While someone who threatened or attacked you is here in an action scene, each turn of yours that ends without striking back at them costs 1 Threat (a player character adds it, an NPC spends it).", fx: {free: 1}}, // Species p. 85; the Nausicaan Heavy, A&A p. 74 (no scene limit)
   {n: "Quick Learner", w: () => "A task you saw an ally attempt earlier this adventure", s: "The first die you buy is free.", fx: {free: 1}}, // Species p. 87
   {n: "Unreadable Face", sp: "Osnullus", w: () => "Misleading or lying to someone of another species", s: "The first die you buy is free.", fx: {free: 1}}, // Species p. 90
   // Species p. 98: the choice is in brackets on the sheet, or the Endosex or Exosex trait
@@ -67,14 +67,14 @@ const TALENT_FX_MORE = [
   {n: "Meticulous Analysis", w: () => "Scanning or studying unidentified phenomena", s: "On a success, you may spend 2 Momentum for an extra roll at once: Reason + the same department and focus, Difficulty 0, no dice bought. Each success is 1 more Momentum for this task.", res: "ok"}, // Species p. 17
   // non-player characters' special rules (holder npc means never a player character; Healthy Suspicions is also the
   // Cardassian species ability, Core p. 104, which works differently)
-  {n: "Healthy Suspicions", holder: "npc", w: () => "Working out whether someone is lying", s: "The first die you buy is free.", fx: {free: 1}}, // Core pp. 358, 359; A&A p. 50
-  {n: "You Can't Make a Deal If You're Dead", w: () => "Making a deal with, or persuading, an enemy they incapacitated earlier or who clearly outmatches them", s: "The first die you buy is free. (They never make a Deadly attack.)", fx: {free: 1}}, // Core p. 360; A&A p. 62
+  {n: "Healthy Suspicions", holder: "npc", w: () => "Working out whether someone is lying", s: "The first die you buy is free.", fx: {free: 1}}, // Core pp. 358, 359; A&A p. 46
+  {n: "You Can't Make a Deal If You're Dead", w: () => "Making a deal with, or persuading, an enemy they incapacitated earlier or who clearly outmatches them", s: "The first die you buy is free. (They never make a Deadly attack.)", fx: {free: 1}}, // Core p. 360; A&A p. 58
   {n: "Dom-Jot Shark", w: () => "A task to do with the game of Dom-Jot", s: "The first die you buy is free.", fx: {free: 1}}, // Quickstart p. 33
   {n: "Stealth Proficiency", t: c => c.dept === "security", w: () => "Staying hidden or unnoticed", s: "The first die you buy is free.", fx: {free: 1}}, // Quickstart p. 33
-  {n: "Temptation of the Queen", t: c => !!c.focus, w: () => "Tempting someone to aid or join the Collective, with the Persuasion focus", s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 44
-  {n: "Every Man Has His Price", w: () => "Intimidating with the threat of fines or heavy financial penalties, or angling for a bribe", s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 62
-  {n: "No Idle Threat", holder: "npc", t: c => !c.atk && !c.shipAtk && c.buy > 0, w: () => "Intimidating or coercing someone with a threat of violence", s: "If it fails, the Threat spent on bought dice comes back (a button with the result), and their side's Deadly attacks cost no Threat next round.", fx: {refund: 1}}, // A&A pp. 71, 86
-  {n: "Learning Through Adversity", t: c => c.dept === "science", w: () => "A Science task of theirs failed earlier this scene", s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 92
-  {n: "First Responder", w: () => "The First Aid action", s: "The first die you buy is free, and the task may always Succeed at Cost.", fx: {free: 1}}, // A&A p. 102
-  {n: "Specialist Research", t: c => c.dept === "science" && !!c.focus, w: (c, x) => "If the focus is one of their research fields" + (x && x !== "X" ? " (" + x + ")" : ""), s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 105
+  {n: "Temptation of the Queen", t: c => !!c.focus, w: () => "Tempting someone to aid or join the Collective, with the Persuasion focus", s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 40
+  {n: "Every Man Has His Price", w: () => "Intimidating with the threat of fines or heavy financial penalties, or angling for a bribe", s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 58
+  {n: "No Idle Threat", holder: "npc", t: c => !c.atk && !c.shipAtk && c.buy > 0, w: () => "Intimidating or coercing someone with a threat of violence", s: "If it fails, the Threat spent on bought dice comes back (a button with the result), and their side's Deadly attacks cost no Threat next round.", fx: {refund: 1}}, // A&A pp. 67, 82
+  {n: "Learning Through Adversity", t: c => c.dept === "science", w: () => "A Science task of theirs failed earlier this scene", s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 88
+  {n: "First Responder", w: () => "The First Aid action", s: "The first die you buy is free, and the task may always Succeed at Cost.", fx: {free: 1}}, // A&A p. 98
+  {n: "Specialist Research", t: c => c.dept === "science" && !!c.focus, w: (c, x) => "If the focus is one of their research fields" + (x && x !== "X" ? " (" + x + ")" : ""), s: "The first die you buy is free.", fx: {free: 1}}, // A&A p. 101
 ];

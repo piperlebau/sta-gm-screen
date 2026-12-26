@@ -18,7 +18,7 @@ function npcArrivals() {
   });
 }
 
-// Commodore (A&A p. 103): once an adventure, the NPC spends 3 Threat so a player character it can communicate with gains
+// Commodore (A&A p. 99): once an adventure, the NPC spends 3 Threat so a player character it can communicate with gains
 // 1 Determination. Read from the NPC's special list only (a rank in the notes is not the rule).
 const COMMODORE_COST = 3;
 const commodoreOk = c => !!c && !isCrew(c) && !c.defeated && hasSpecial(c, "Commodore") && !detUsed(c, "commodore");
@@ -28,7 +28,7 @@ function commodoreDlg(c) {
   dlg.commodore = c.id;
   openDlg(
     c.name + ": Commodore",
-    html`<p class="sub">Once an adventure, ${COMMODORE_COST} Threat: a player character ${c.name} can communicate with gains 1 Determination. A&amp;A p. 103.</p>${
+    html`<p class="sub">Once an adventure, ${COMMODORE_COST} Threat: a player character ${c.name} can communicate with gains 1 Determination. A&amp;A p. 99.</p>${
       pcs.length
         ? html`<label for="cmdWho">Who</label><select id="cmdWho">${pcs.map(x => html`<option value="${x.id}">${x.name} (${String(x.det || 0)} of 3)</option>`)}</select>
           <div class="trkBtns"><button type="button" class="btn pri" data-cmd="go"${pay.ok ? "" : " disabled"}>Give 1 Determination: ${c.ally && !pay.personal ? "add" : "spend"} ${String(COMMODORE_COST)} Threat</button></div>${pay.ok ? "" : html`<p class="alert">Not enough Threat.</p>`}`
@@ -45,7 +45,7 @@ onDlg("cmd", () => {
   if (!pay.ok) return;
   const pn = npcPay(c, pay); // Interlink Node, Nalok's rule, The Will of the Prophets (roster.js)
   detUse(c, "commodore");
-  addLog(c.name + " uses Commodore: " + COMMODORE_COST + " Threat (A&A p. 103)." + pn, c.sceneId);
+  addLog(c.name + " uses Commodore: " + COMMODORE_COST + " Threat (A&A p. 99)." + pn, c.sceneId);
   detGain(t, "from " + c.name + ", Commodore");
   closeDlg();
   save();
@@ -68,7 +68,7 @@ function npcValueDlg(c) {
         c.ally ? (pay.personal ? pay.personal + " Personal Threat" + (pay.add ? ", add " + pay.add + " Threat" : "") : "add " + NPC_VALUE + " Threat") : "spend " + NPC_VALUE + " Threat"
       }</button>${
         hasSpecial(c, "More Latinum Than You Can Imagine") && npcSpend(c, 1, state.threat, !!c.ally).ok
-          ? html`<button type="button" class="btn" data-nv="bargain">It helps, in a Bargain over valuable items: 1 Threat (More Latinum Than You Can Imagine, A&amp;A p. 79)</button>`
+          ? html`<button type="button" class="btn" data-nv="bargain">It helps, in a Bargain over valuable items: 1 Threat (More Latinum Than You Can Imagine, A&amp;A p. 75)</button>`
           : ""
       }<button type="button" class="btn" data-nv="hurt">It works against them: +${String(NPC_VALUE)} Personal Threat</button></div>
       <p class="hint">NPCs have no Determination. Spending: ${c.poolFirst ? "the pool first, then Personal Threat" : "Personal Threat first, then the pool"} (${String(c.pthreat || 0)} Personal Threat now; switch on the card)${pay.ok ? "" : html`: not enough Threat`}. Against them, the 3 go on their Personal Threat, even past its starting amount.</p><p class="cite">Rules: Core pp. 262 and 346${c.ally ? ", 347" : ""}.</p>`,
@@ -91,7 +91,7 @@ onDlg("nv", b => {
     if (!pay.ok) return;
     const how = payWords(pay),
       pn = npcPay(c, pay); // Interlink Node, Nalok's rule, The Will of the Prophets (roster.js)
-    addLog(c.name + " uses the value “" + v + "”: " + $("#nvHow").value + " (" + cost + " Threat: " + how + (cost < NPC_VALUE ? ", More Latinum Than You Can Imagine, A&A p. 79" : ", Core p. 346") + ")." + pn, c.sceneId);
+    addLog(c.name + " uses the value “" + v + "”: " + $("#nvHow").value + " (" + cost + " Threat: " + how + (cost < NPC_VALUE ? ", More Latinum Than You Can Imagine, A&A p. 75" : ", Core p. 346") + ")." + pn, c.sceneId);
   }
   closeDlg();
   save();

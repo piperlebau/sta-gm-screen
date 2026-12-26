@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-26 Allies and Adversaries page numbers fixed; NPC squads mockup
+
+- Every Allies and Adversaries page the app cited was 4 too high: the book's PDF has 4 front pages and its pages carry no number the text keeps, so the page files counted PDF pages. 87 citations in code, data and tests, and the registers' A&A pages, are now the printed pages (the book's own index: Gorn Hegemony p. 60, NPC squads p. 11); each checked against the printed page's text. tools/lookup/prepare_pages.py has the offset for this book (KNOWN).
+- Mockup row S (NPC squads, Allies and Adversaries p. 11) on the canvas, for her review: design/canvas-a/gen19.py.
+
 ## 2026-12-26 Optional rules: Casualties, and Fatigue and Values
 
 - Campaign settings, "Optional rules in play": two new switches, off by default (23rd Century Campaign Guide pp. 18 and 19).

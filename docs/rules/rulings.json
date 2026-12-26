@@ -397,7 +397,7 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js:1273, roster.js",
-   "source": "HANDOFF 10 (A&A p. 79 reads it as a free avoid)"
+   "source": "HANDOFF 10 (A&A p. 75 reads it as a free avoid)"
   },
   {
    "id": "R17",
@@ -1437,7 +1437,7 @@
    "pages": [
     [
      "aa",
-     20
+     16
     ]
    ],
    "basis": "text",
@@ -2009,7 +2009,7 @@
     ],
     [
      "aa",
-     57
+     53
     ]
    ],
    "basis": "split",
@@ -2093,7 +2093,7 @@
    "date": "2026-12-24",
    "by": "owner",
    "topic": "Occupation of Bajor start",
-   "ruling": "2319 (pp. 14, 28; A&A p. 50; Core p. 25), with a note that the p. 130 timeline says 2328.",
+   "ruling": "2319 (pp. 14, 28; A&A p. 46; Core p. 25), with a note that the p. 130 timeline says 2328.",
    "pages": [
     [
      "c24",
@@ -2297,7 +2297,7 @@
     ],
     [
      "aa",
-     43
+     39
     ]
    ],
    "basis": "silent",
@@ -2370,7 +2370,7 @@
    "pages": [
     [
      "aa",
-     43
+     39
     ]
    ],
    "basis": "silent",
@@ -2389,7 +2389,7 @@
    "pages": [
     [
      "aa",
-     63
+     59
     ]
    ],
    "basis": "silent",
@@ -2493,7 +2493,7 @@
    "pages": [
     [
      "aa",
-     79
+     75
     ],
     [
      "core",
@@ -2558,7 +2558,7 @@
    "pages": [
     [
      "aa",
-     101
+     97
     ],
     [
      "core",

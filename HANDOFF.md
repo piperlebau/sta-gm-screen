@@ -104,7 +104,7 @@ Publish and deliver after each batch:
    It must hold no GM data (smoke.py checks).
 
 Other artifacts:
-- Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to R). Its pages and generators are in
+- Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to S). Its pages and generators are in
   design/canvas-a/ (README there). Publish changed pages with mode "patch".
 - Parts kit: slug 6d86f9e8-7e12-43bb-bf5e-a3979d0ddb78 (its project/ is design/kit/). Send changed files, then
   design-system.json last, with lastChange updated.

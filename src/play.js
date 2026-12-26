@@ -791,7 +791,7 @@ function turnDone(c) {
   // init: the offer to keep the initiative, while both sides still have someone to act. turn: whose turn it is now, the
   // other side's, or this side's again when the other side has no one left; "" when the round is over (Core p. 277)
   // Slowing (Core p. 227): a ship of this side hit by it this round, so no one aboard can keep the initiative
-  const slowed = state.chars.some(x => x.sceneId === sc.id && isShip(x) && sideOf(x) === side && x.slowed === sc.round) || c.chilled === sc.round; // and Chilling (A&A p. 46)
+  const slowed = state.chars.some(x => x.sceneId === sc.id && isShip(x) && sideOf(x) === side && x.slowed === sc.round) || c.chilled === sc.round; // and Chilling (A&A p. 42)
   sc.init = !slowed && left(sc, other) && left(sc, side) ? {side, by: c.name, id: c.id} : null;
   sc.turn = left(sc, other) ? other : left(sc, side) ? side : "";
   sc.acting = "";
@@ -821,7 +821,7 @@ function freeKeep(sc) {
 // the environment's turn (Core p. 328): once a round, at the point in the order the GM chooses, it adds its Threat
 const envTurnBtn = sc =>
   +sc.envT && sc.envDue === sc.round ? html`<button class="btn" data-init="env">The environment's turn: +${String(sc.envT)} Threat (p. 328)</button> ` : "";
-// the NPCs' own free keeps (A&A pp. 68, 83 and 89): Quick to Action in a combat's first round, Decisive Leadership once a
+// the NPCs' own free keeps (A&A pp. 64, 79 and 85): Quick to Action in a combat's first round, Decisive Leadership once a
 // round, for that NPC or its allies
 function npcFreeKeep(sc) {
   const foes = state.chars.filter(x => x.sceneId === sc.id && !crewSide(x) && !x.defeated && !isShip(x));
@@ -1247,13 +1247,13 @@ function detOfferItems() {
           text: "\u201c" + (x.v || "") + "\u201d is crossed out. Once the task or situation is resolved, their Stress fills to the maximum (" + c.stressMax + ") and they are Fatigued (23rd Century Campaign Guide p. 21).",
           btns: [["Resolved: fill Stress", "dof", "yes", x.id, 1]]
         };
-      // Nalok's rule with real dice (roster.js nalokCheck; A&A p. 63, R124)
+      // Nalok's rule with real dice (roster.js nalokCheck; A&A p. 59, R124)
       if (x.k === "nalok")
         return {
           type: "Threat",
           need: true,
           title: "Never Spend More: " + c.name + " rolls a d20",
-          text: "They spent " + (x.n || 3) + " Threat at once. At or under their Control of " + ((c.attributes || {}).control || 0) + ", 1 Threat comes back to " + (x.pt ? "their Personal Threat" : "the pool") + " (A&A p. 63).",
+          text: "They spent " + (x.n || 3) + " Threat at once. At or under their Control of " + ((c.attributes || {}).control || 0) + ", 1 Threat comes back to " + (x.pt ? "their Personal Threat" : "the pool") + " (A&A p. 59).",
           btns: [["At or under", "dof", "yes", x.id, 1], ["Over", "dof", "no", x.id]]
         };
       // Clarity in Peace (Species p. 100): each may recover 2 Stress (asked each time, ruling R138)

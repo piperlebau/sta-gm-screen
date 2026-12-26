@@ -64,7 +64,7 @@ function openRoll(c) {
       }<p class="hint" id="rXH"></p></div>
       <div class="two"><span>${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>
       ${numStep("rRange", "Complication range", 1, 1, 5)}</span></div><div id="rCrewOnly2">
-      ${chk("rPO", '<span id="rPOL">Spend 1 Determination: one die is set to 1</span>', false)}<div id="rOldW" hidden>${chk("rOld", "Old as Dirt: spend 1 Determination to succeed without rolling (a focus applies, Difficulty under the department; Species p. 53)", false)}</div><div id="rLatW" hidden>${chk("rLat", "More Latinum Than You Can Imagine: a Bargain over valuable items in a social conflict, so a value costs 1 Threat (A&amp;A p. 79)", false)}</div><div id="rPOV" hidden><p class="k-group-label">Drawing on</p><div class="k-choice" id="rPOVals"></div></div></div>
+      ${chk("rPO", '<span id="rPOL">Spend 1 Determination: one die is set to 1</span>', false)}<div id="rOldW" hidden>${chk("rOld", "Old as Dirt: spend 1 Determination to succeed without rolling (a focus applies, Difficulty under the department; Species p. 53)", false)}</div><div id="rLatW" hidden>${chk("rLat", "More Latinum Than You Can Imagine: a Bargain over valuable items in a social conflict, so a value costs 1 Threat (A&amp;A p. 75)", false)}</div><div id="rPOV" hidden><p class="k-group-label">Drawing on</p><div class="k-choice" id="rPOVals"></div></div></div>
       ${ships.length || away.length ? html`<label for="rShip">Ship assisting</label><select id="rShip">${raw(shipOpts(ships, away))}</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">${opt(SYS)}</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">${opt(DEPT)}</select></span></div><div id="rBreach"></div>` : ""}
       <div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
       ${field("rAD", "Assist: its department rating", 0, 0, 5)}</span></div>
@@ -212,7 +212,7 @@ function rollFill() {
   $("#rFocusC").hidden = !!fl.length;
   $("#rFocusList").textContent = fp ? fp + " fits this attack, so it is picked: pick No focus if it doesn't apply." : "";
   $("#rFocusList").hidden = !fp;
-  // More Latinum Than You Can Imagine (A&A p. 79): the NPC's Bargain tick
+  // More Latinum Than You Can Imagine (A&A p. 75): the NPC's Bargain tick
   if ($("#rLatW")) {
     $("#rLatW").hidden = !(npcValueOn(c) && hasSpecial(c, "More Latinum Than You Can Imagine"));
     if ($("#rLatW").hidden) $("#rLat").checked = false;
@@ -917,7 +917,7 @@ function rollShow() {
     }</div>`;
   } else {
     if (s.tm) h += talentResult(s.tm, ok, s.diff);
-    // No Idle Threat (A&A pp. 71, 86): on a failure, the Threat spent on bought dice comes back
+    // No Idle Threat (A&A pp. 67, 82): on a failure, the Threat spent on bought dice comes back
     if (s.tm && s.tm.refund && !ok && s.diceT && roll.applied)
       h += roll.refunded
         ? html`<p class="sub">No Idle Threat: the ${s.diceT} Threat for bought dice came back.</p>`
@@ -1144,7 +1144,7 @@ onDlg("r", b => {
       // (the Deadly 1 is in spendT or pay.personal now; Personal Threat counts as Threat the GM spent)
       const spentAll = s.spendT + sx.spend + ((s.pay && s.pay.personal + (s.pay.link || 0)) || 0) + ((s.po && c && npcValueOn(c) && s.nvPay.personal + (s.nvPay.link || 0)) || 0);
       if (s.side === "gm") threatSpent(spentAll);
-      // Nalok's rule (A&A p. 63, R124): the roll's Threat spent at once; back to Personal Threat if any of it came from there
+      // Nalok's rule (A&A p. 59, R124): the roll's Threat spent at once; back to Personal Threat if any of it came from there
       if (s.side === "gm" && c && !isCrew(c)) {
         const nk = nalokCheck(c, spentAll, ((s.pay && s.pay.personal) || 0) + ((s.po && npcValueOn(c) && s.nvPay.personal) || 0));
         if (nk) addLog(c.name + ":" + nk, cur().id);
@@ -1258,7 +1258,7 @@ onDlg("r", b => {
         pay = npcSpend(c, cost, state.threat, !!c.ally);
       if (!pay.ok) return;
       const pn = npcPay(c, pay); // Interlink Node, Nalok's rule, The Will of the Prophets (roster.js)
-      addLog(c.name + " uses a value (" + cost + " Threat) to re-roll " + dn + (cost < NPC_VALUE ? " (More Latinum Than You Can Imagine, A&A p. 79)." : " (Core p. 346).") + pn, cur().id);
+      addLog(c.name + " uses a value (" + cost + " Threat) to re-roll " + dn + (cost < NPC_VALUE ? " (More Latinum Than You Can Imagine, A&A p. 75)." : " (Core p. 346).") + pn, cur().id);
     } else if (roll.rrWhy === "talent" || roll.rrWhy === "aim") addLog((c ? c.name : "The roller") + " re-rolls " + dn + (roll.rrWhy === "aim" ? " (Aim)." : " (a talent)."), cur().id);
     roll.picked.forEach(i => (roll.dice[i] = typed ? +roll.rrTyped[i] : d20()));
     roll.rrTyped = {};
@@ -1281,14 +1281,14 @@ onDlg("r", b => {
     return;
   }
   // succeed at a cost (Core p. 259): the GM's offer to a player character on a failed task
-  // No Idle Threat (A&A pp. 71, 86): the failed intimidation's bought dice give their Threat back, once
+  // No Idle Threat (A&A pp. 67, 82): the failed intimidation's bought dice give their Threat back, once
   if (a === "refund") {
     const s = roll.setup,
       c = rollWho();
     if (roll.refunded || !s || !s.diceT) return;
     roll.refunded = true;
     state.threat += s.diceT;
-    addLog((c ? c.name : "The NPC") + ": No Idle Threat. The intimidation failed, so the " + s.diceT + " Threat spent on bought dice comes back (A&A p. 86).", cur().id);
+    addLog((c ? c.name : "The NPC") + ": No Idle Threat. The intimidation failed, so the " + s.diceT + " Threat spent on bought dice comes back (A&A p. 82).", cur().id);
     save();
     pools();
     rollShow();

@@ -2,8 +2,8 @@
 // Species come from Core, the Species Sourcebook and, for Gorn, Tholian and Borg, Allies and Adversaries. Creature rules are paraphrased from Core pp. 350-352.
 const GEN_EXTRA_SPECIES = [
   // species outside Core and the Species Sourcebook whose +1s a book prints: [name, +1s ("any": the GM picks any three),
-  // description in our own words, where seen (Memory Alpha), era, the book (Allies and Adversaries: Gorn p. 64, Tholian p. 96,
-  // Borg p. 40)]. The 25 species with invented +1s were removed at the owner's request (12-25).
+  // description in our own words, where seen (Memory Alpha), era, the book (Allies and Adversaries: Gorn p. 60, Tholian p. 92,
+  // Borg p. 36)]. The 25 species with invented +1s were removed at the owner's request (12-25).
   [
     "Gorn",
     ["daring", "fitness", "reason"],
@@ -783,8 +783,8 @@ function genPerson(o, ctx) {
     const ab = sp.ability;
     if (ab && ab.text && !/Stress|Determination/.test(ab.text)) spRule = [{name: ab.name + " (species)", text: ab.text}];
   } else if (extra) {
-    // Gorn NPCs commonly have Genetic Chameleon (A&A p. 65): talentfx.js and attack.js read it as immune to telepathy
-    if (spName === "Gorn") spRule = [{name: "Genetic Chameleon (species)", text: "Immune to telepathy, and sensors or tricorders can't pick out a single Gorn's life signs (A&A p. 65)."}];
+    // Gorn NPCs commonly have Genetic Chameleon (A&A p. 61): talentfx.js and attack.js read it as immune to telepathy
+    if (spName === "Gorn") spRule = [{name: "Genetic Chameleon (species)", text: "Immune to telepathy, and sensors or tricorders can't pick out a single Gorn's life signs (A&A p. 61)."}];
     const any = extra[1] === "any";
     bonus = any ? at.slice(0, 3) : extra[1];
     spNote =

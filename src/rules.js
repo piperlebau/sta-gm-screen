@@ -89,7 +89,7 @@ function speciesWeapons(c, ws, sp) {
   if (hasTalent(c, "Nerve Pinch") && !out.some(w => /nerve pinch/i.test(w.name || "")))
     out = out.concat({name: "Nerve Pinch", type: "Melee", injury: "Stun", severity: 3, size: "", qualities: "Intense", escalation: 0, nerve: true});
   // Telepathic Projection (Core p. 156): Presence + Security, Difficulty 2 (+1 per range band past Close, shown by
-  // talentfx.js), Stun or Deadly 3, Piercing; no effect on minds immune to telepathy (A&A p. 20 Mind-Shielded). Psychokinesis
+  // talentfx.js), Stun or Deadly 3, Piercing; no effect on minds immune to telepathy (A&A p. 16 Mind-Shielded). Psychokinesis
   // (p. 156) used violently: Control + Security, Difficulty 2, Stun or Deadly 3; its 1 Threat is a tick box (talentfx.js)
   // Assimilation Tubules (a Borg implant, Species p. 77)
   if (hasTalent(c, "Assimilation Tubules") && !out.some(w => /assimilation tubules/i.test(w.name || "")))
@@ -108,14 +108,14 @@ function speciesWeapons(c, ws, sp) {
 const MIND_SPECIES = {
   Ferengi: {k: "unread", why: "telepaths can't read Ferengi minds", p: "Core p. 106"},
   Breen: {k: "unread", why: "telepaths and empaths can't detect their thoughts or emotions", p: "Species p. 22"},
-  Changeling: {k: "unread", why: "telepaths and empaths can't detect their thoughts or emotions", p: "Species p. 34; A&A p. 56"},
+  Changeling: {k: "unread", why: "telepaths and empaths can't detect their thoughts or emotions", p: "Species p. 34; A&A p. 52"},
   "Vau N'Akat": {k: "immune", why: "their minds are impervious to telepathy", p: "Species p. 110"},
   Android: {k: "resists", why: "highly resistant to telepathy", p: "Species p. 10"}
 };
-// NPC special rules (Allies and Adversaries): Mind-Shielded (p. 20), the Gorn's Genetic Chameleon (p. 65)
+// NPC special rules (Allies and Adversaries): Mind-Shielded (p. 16), the Gorn's Genetic Chameleon (p. 61)
 const MIND_RULES = [
-  [/^mind-?shielded\b/i, {k: "immune", why: "Mind-Shielded: immune to Telepathy, Empathy and Telepathic Projection", p: "A&A p. 20"}],
-  [/^genetic chameleon\b/i, {k: "immune", why: "Genetic Chameleon: immune to telepathy", p: "A&A p. 65"}]
+  [/^mind-?shielded\b/i, {k: "immune", why: "Mind-Shielded: immune to Telepathy, Empathy and Telepathic Projection", p: "A&A p. 16"}],
+  [/^genetic chameleon\b/i, {k: "immune", why: "Genetic Chameleon: immune to telepathy", p: "A&A p. 61"}]
 ];
 // c's mind against telepathy, or null. sp: c's species (sheetview.js speciesName)
 function telepathyMind(c, sp) {
@@ -1400,7 +1400,7 @@ const XO_COST = 3;
 // Bajoran player character gains 1. n = the Threat spent (the pool and an NPC's Personal Threat). Returns who gains.
 const prophetsDue = (chars, n) =>
   n >= 3 ? list(chars).filter(c => c && c.kind === "pc" && !c.defeated && !detUsed(c, "prophets") && speciesHas(c, "Bajoran", "The Will of the Prophets")) : [];
-// More Latinum Than You Can Imagine (A&A p. 79, Xirel): in a social conflict, a Bargain over valuables: a value costs 1
+// More Latinum Than You Can Imagine (A&A p. 75, Xirel): in a social conflict, a Bargain over valuables: a value costs 1
 // Threat, not 3. bargain: the GM ticked that such a Bargain is on the table.
 const npcValueCost = (c, bargain) => (bargain && hasSpecial(c, "More Latinum Than You Can Imagine") ? 1 : NPC_VALUE);
 // after a task roll. r = {spent: Determination was spent on it, ok, canSpend: they could have (a point and a value or
@@ -1531,10 +1531,10 @@ function npcRules(c) {
     hyperAgile: !!find(/^hyper-?agile\b/i),
     multiLimbed: !!find(/^multi-?limbed\b/i),
     intensive: !!find(/^intensive training\b/i),
-    // Xirel's Personal Force Field (A&A p. 79): an NPC rule, not the Core forcefield gear (c.ff): avoiding an Injury may burn
+    // Xirel's Personal Force Field (A&A p. 75): an NPC rule, not the Core forcefield gear (c.ff): avoiding an Injury may burn
     // the field out instead of costing Threat
     pff: !!find(/^personal force ?field\b/i),
-    // Borg Adjunct Drone (A&A p. 43) and Nalok (A&A p. 63): rules.js npcSpend, nalokDue
+    // Borg Adjunct Drone (A&A p. 39) and Nalok (A&A p. 59): rules.js npcSpend, nalokDue
     interlink: list(c && c.special).some(x => x && !x.implant && /^interlink node\b/i.test(String(x.name || "").trim())),
     nalok: !!find(/^never spend more\b/i),
     extra
@@ -1570,7 +1570,7 @@ function fastRecover(c, v) {
 // p. 346: an NPC pays from the pool, its Personal Threat, or both in any combination. Personal Threat first by default;
 // c.poolFirst (the card's "Pool first" switch) saves Personal Threat for later. Personal Threat only pays for that NPC's
 // own options and abilities, which is all this is used for.
-// Interlink Node (A&A p. 43; ruling R123): a Borg drone NPC's Threat comes from its own Personal Threat, then an Adjunct
+// Interlink Node (A&A p. 39; ruling R123): a Borg drone NPC's Threat comes from its own Personal Threat, then an Adjunct
 // Drone's (an NPC in the scene with that special rule), then the pool. The split then has link (that many from the Adjunct)
 // and linkId. With the card's "Pool first" switch: the pool, its own, then the Adjunct's (an ally still adds it all). Only
 // when state is there (the GM page). c.linkSpent: the Adjunct's Threat already set aside in the same roll (roller.js).
@@ -1608,7 +1608,7 @@ function linkOf(c, chars) {
 }
 // the Threat a split spends (Personal, the Adjunct's and the pool's; what an ally adds isn't spent)
 const paySpent = p => (p ? (p.personal || 0) + (p.link || 0) + (p.pool || 0) : 0);
-// Nalok's "Never Spend More for an Acquisition Than You Have To" (A&A p. 63; ruling R124): a spend of 3 or more at once rolls
+// Nalok's "Never Spend More for an Acquisition Than You Have To" (A&A p. 59; ruling R124): a spend of 3 or more at once rolls
 // a d20; at or under Control, 1 Threat comes back: to Personal Threat if any of the spend came from it, else to the pool
 const NALOK_MIN = 3;
 const nalokDue = (c, n) => !!c && !crewKind(c) && !isShip(c) && npcRules(c).nalok && n >= NALOK_MIN;
@@ -1625,26 +1625,26 @@ function threatPay(c, cost, pool, crew, pt) {
   if (pt) return npcSpend(c, cost, pool, crew);
   return crew ? {ok: true, personal: 0, pool: 0, add: cost} : {ok: Math.max(0, pool || 0) >= cost, personal: 0, pool: cost, add: 0};
 }
-// Personal Threat an NPC's special rules add (Allies and Adversaries): Tough +2, even for a Minor NPC (p. 20); Born to the
-// Darkness +1, or +2 for a Major NPC (p. 91); the itronok's Threatening +3 (p. 113; Core's Threatening rule type is a re-roll,
+// Personal Threat an NPC's special rules add (Allies and Adversaries): Tough +2, even for a Minor NPC (p. 16); Born to the
+// Darkness +1, or +2 for a Major NPC (p. 87); the itronok's Threatening +3 (p. 109; Core's Threatening rule type is a re-roll,
 // so only one whose text speaks of Personal Threat counts). A printed stat block already includes them (ruling R73), so this
-// is for an NPC the GM builds or changes (p. 20). [{name, n, page}]
+// is for an NPC the GM builds or changes (p. 16). [{name, n, page}]
 function npcRuleThreat(c) {
   if (!c || c.kind === "pc" || c.kind === "support") return [];
   const sp = list(c.special),
     notes = String(c.notes || ""),
     named = re => sp.some(s => re.test(String((s && s.name) || ""))) || re.test(notes),
     out = [];
-  if (named(/\btough\b/i) && !named(/\bextremely tough\b/i)) out.push({name: "Tough", n: 2, page: 20});
-  if (named(/\bborn to the darkness\b/i)) out.push({name: "Born to the Darkness", n: c.kind === "major" ? 2 : 1, page: 91});
+  if (named(/\btough\b/i) && !named(/\bextremely tough\b/i)) out.push({name: "Tough", n: 2, page: 16});
+  if (named(/\bborn to the darkness\b/i)) out.push({name: "Born to the Darkness", n: c.kind === "major" ? 2 : 1, page: 87});
   if (sp.some(s => /^threatening\b/i.test(String((s && s.name) || "")) && /personal threat/i.test(String((s && s.text) || ""))) || /\bthreatening\b[^.]*\bpersonal threat\b/i.test(notes))
-    out.push({name: "Threatening", n: 3, page: 113});
+    out.push({name: "Threatening", n: 3, page: 109});
   return out;
 }
 // Deadly attacks that cost no Threat (Core p. 290 sets the cost). auto: a rule that always applies (Killer's Instinct, Core
-// p. 153; an NPC's Choose to Live, A&A p. 95; Controlled Force while the pool holds more Threat than there are player
+// p. 153; an NPC's Choose to Live, A&A p. 91; Controlled Force while the pool holds more Threat than there are player
 // characters, 24th Century Campaign Guide p. 22). maybe: rules that apply only in a situation the GM confirms in the roller
-// (Predatory Posture after the stance, Species p. 73; No Idle Threat the round after a failed intimidation, A&A p. 71;
+// (Predatory Posture after the stance, Species p. 73; No Idle Threat the round after a failed intimidation, A&A p. 67;
 // Accustomed to Violence with Determination spent, Species p. 108). pool and pcs: the Threat pool and the number of player
 // characters (pcs 0 when unknown).
 function deadlyFreeBy(c, pool, pcs) {
@@ -1672,7 +1672,7 @@ const NPC_VALUE = 3;
 // the scene, to one NPC of that type (c.esc lists the ones added). The chip stays offered after that: the GM's call
 const escOpts = c => list(c && c.attacks).filter(a => +a.escalation > 0).map(a => a.name);
 // the Threat an Escalation option costs: 1 (Core p. 347), or the number it's marked with ("Escalation 2", Xirel's pistol,
-// A&A p. 79; ruling R128)
+// A&A p. 75; ruling R128)
 const escCost = (c, name) => Math.max(1, +(list(c && c.attacks).find(a => a.name === name) || {}).escalation || 1);
 const escAdded = (c, name) => !escOpts(c).includes(name) || list(c && c.esc).includes(name);
 

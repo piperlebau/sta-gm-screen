@@ -248,8 +248,8 @@ function labOk(c) {
     used = list(state.labs).length;
   return {ok: !list(state.labs).some(l => l.sceneId === sc.id) && (max == null || used < max), used, max, modular: !!sh && hasTalent(sh, "Modular Laboratories")};
 }
-// an NPC in the scene who sells illegal goods: Illicit Goods (the Orion smuggler, A&A p. 87) or Opportunity Plus Instinct
-// Equals Profit (Nalok, A&A p. 63). Obtaining one or more items from them adds 2 Threat, whether time matters or not.
+// an NPC in the scene who sells illegal goods: Illicit Goods (the Orion smuggler, A&A p. 83) or Opportunity Plus Instinct
+// Equals Profit (Nalok, A&A p. 59). Obtaining one or more items from them adds 2 Threat, whether time matters or not.
 const ILLICIT = ["Illicit Goods", "Opportunity Plus Instinct Equals Profit"];
 const illicitSeller = c => {
   const sc = gearScene(c);

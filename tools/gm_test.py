@@ -2862,7 +2862,7 @@ async def gear1225(b):
     """2026-12-25, obtain costs and standard issue (build E): Fill standard gear for another military (type-2 or disruptor),
     a trait's or talent's standard items (Core p. 141; Species p. 16; TM p. 11); Edit standard issue (p. 239: armour worn
     as standard, a standard weapon without Escalation); in Obtain gear, an item needed for the task ahead free (p. 238),
-    the Illicit Goods seller's 2 Threat (A&A p. 87), a science lab (p. 189) with Modular Laboratories (p. 224), the
+    the Illicit Goods seller's 2 Threat (A&A p. 83), a science lab (p. 189) with Modular Laboratories (p. 224), the
     Merchant's not-normally-available gear-list items (p. 138), the 32nd-century uniform's suit (TM p. 43), and armour that
     is part of a culture's uniform (p. 239)."""
     pg, errs = await fresh(b, 1280, 670)
@@ -2944,8 +2944,8 @@ async def gear1225(b):
 
 async def bought1225(b):
     """2026-12-25, the bought-dice group: NPC special rules and Sourcebook talents that free the first bought die show in
-    the roller (Core pp. 349, 358, 360); Colony X gives X free dice (A&A p. 116); No Idle Threat gives back the Threat for
-    bought dice when the intimidation fails (A&A p. 86); Project Manager waives the second assistant's cost (TM p. 11)."""
+    the roller (Core pp. 349, 358, 360); Colony X gives X free dice (A&A p. 112); No Idle Threat gives back the Threat for
+    bought dice when the intimidation fails (A&A p. 82); Project Manager waives the second assistant's cost (TM p. 11)."""
     pg, errs = await fresh(b, 1280, 800)
     await pg.evaluate(NPC, ["DaiMon Skel", "skel"]); await pg.evaluate(NPC, ["Cardassian Soldier", "cs"])
     await pg.evaluate("state.threat = 6; save(); pools(); openRoll(charById('skel'))"); await pg.wait_for_timeout(200)
@@ -2987,8 +2987,8 @@ async def bought1225(b):
 
 async def ptspend1225(b):
     """2026-12-25, NPC Personal Threat and the Deadly cost: a Notable or Major NPC pays its own Threat (bought dice, the
-    Deadly 1) from Personal Threat first (Core pp. 346 and 347); Choose to Live (A&A p. 95) makes its Deadly attacks free;
-    Tough gives a Minor NPC Personal Threat (A&A p. 20)."""
+    Deadly 1) from Personal Threat first (Core pp. 346 and 347); Choose to Live (A&A p. 91) makes its Deadly attacks free;
+    Tough gives a Minor NPC Personal Threat (A&A p. 16)."""
     pg, errs = await fresh(b, 1280, 670)
     await pg.evaluate(PC, {})
     await pg.evaluate(NPC, ["Klingon Veteran", "kv"])
@@ -3018,7 +3018,7 @@ async def ptspend1225(b):
     await pg.evaluate("closeDlg(); roll = null; editChar(null, 'minor')"); await pg.wait_for_timeout(100)
     check("a new Minor NPC has a Personal Threat box, 0 to start with", await pg.input_value("#ePT") == "0")
     await pg.fill("#eName", "Tough Brute"); await pg.fill("#eNotes", "Tough."); await pg.dispatch_event("#eNotes", "input")
-    check("Tough in the notes: Personal Threat 2 (A&A p. 20)", await pg.input_value("#ePT") == "2" and "Tough +2" in await pg.inner_text("#ePTWhy"))
+    check("Tough in the notes: Personal Threat 2 (A&A p. 16)", await pg.input_value("#ePT") == "2" and "Tough +2" in await pg.inner_text("#ePTWhy"))
     await pg.click("#dlgOk"); await pg.wait_for_timeout(150)
     r = await pg.evaluate("(() => { const c = state.chars.find(x => x.name === 'Tough Brute'); return [c.pthreatMax, c.pthreat, holdsPT(c), usesThreat(c)]; })()")
     check("the Minor NPC holds 2 Personal Threat but still can't Avoid Injury", r == [2, 2, True, False], r)
@@ -3065,7 +3065,7 @@ async def mods1225(b):
     await pg.click('[data-h="res1"]'); await pg.click('[data-h="resok"]')
     check("at or under Fitness: negated, no Stress, no Injury", await pg.evaluate("[charById('brg').stress, charById('brg').injuries.length].join()") == "0,0" and "Adaptive Shielding" in await pg.evaluate("state.log.map(x => x.text).join('|')"))
     await pg.evaluate("state.guide = false; save()")
-    # Tougher than they Look (A&A p. 26)
+    # Tougher than they Look (A&A p. 22)
     await pg.evaluate("""() => { state.chars.push({id: 'mn', name: 'Guard', kind: 'minor', sceneId: cur().id, stress: 0, stressMax: 0, det: 0, pthreat: 0, pthreatMax: 0, protection: 0, injuries: [], defeated: false, acted: false,
       attributes: {control: 8, daring: 8, fitness: 9, insight: 7, presence: 7, reason: 7}, departments: {command: 0, conn: 0, engineering: 0, medicine: 0, science: 0, security: 2}, focuses: [], traits: [], attacks: [], special: []}); save(); renderRoster(); }""")
     await hit("mn")
@@ -3089,7 +3089,7 @@ async def mods1225(b):
     await pg.click('[data-h="kara"]'); await pg.wait_for_timeout(80)
     check("no Stress, no Injury, used for the mission", await pg.evaluate("[charById('kar').stress, charById('kar').injuries.length, charById('kar').karagite === state.missionNo].join()") == "9,0,true")
     await hit("kar"); check("not twice in a mission", await pg.locator('[data-h="kara"]').count() == 0); await pg.click("#dlgCancel")
-    # Xirel's Personal Force Field (A&A p. 79)
+    # Xirel's Personal Force Field (A&A p. 75)
     await pg.evaluate("""() => { state.chars.push({id: 'xi', name: 'Vanna Xirel', kind: 'major', sceneId: cur().id, stress: 0, stressMax: 0, det: 0, pthreat: 0, pthreatMax: 10, protection: 3, injuries: [], defeated: false, acted: false,
       attributes: {control: 9, daring: 10, fitness: 8, insight: 7, presence: 10, reason: 11}, departments: {command: 5, conn: 2, engineering: 2, medicine: 1, science: 3, security: 3}, focuses: [], traits: [], attacks: [], values: [], special: [{name: 'Personal Force Field', text: ''}]}); state.threat = 0; save(); renderRoster(); pools(); }""")
     await hit("xi")
@@ -3129,7 +3129,7 @@ async def mods1225(b):
 async def det1225(b):
     """2026-12-25, rules that act when Determination is gained or spent (rules.js detAfter; play.js detChanged): the
     Commanding Officer's gift (Core p. 135), Relentless (Species p. 69), the Executive Officer (p. 136), Veteran with real
-    dice (p. 128), the Will of the Prophets (p. 102), Commodore (A&A p. 103), Clarity in Peace (Species p. 100),
+    dice (p. 128), the Will of the Prophets (p. 102), Commodore (A&A p. 99), Clarity in Peace (Species p. 100),
     Unyielding Resolve (Species p. 14), Old as Dirt (Species p. 53), Wrote the Book (Technical Manual p. 11)."""
     pg, errs = await fresh(b, 1280, 670)
     await pg.evaluate(PC, {"id": "co", "name": "Captain Long-Named Commanding Officer", "role": "Commanding Officer", "det": 2, "values": ["Duty first"]})
@@ -3201,7 +3201,7 @@ async def det1225(b):
 
 
 async def tele1225(b):
-    """2026-12-25, group C2: telepathy (Core pp. 101, 103, 156; Species pp. 22, 34, 80, 81, 110; A&A pp. 20, 65) and
+    """2026-12-25, group C2: telepathy (Core pp. 101, 103, 156; Species pp. 22, 34, 80, 81, 110; A&A pp. 16, 61) and
     Momentum-gain talents and roles (Core pp. 137, 223; Species pp. 36, 63, 67, 101, 127; 24th Century Crew p. 22)."""
     pg, errs = await fresh(b, 1280, 800)
     await pg.evaluate(PC, {"name": "Lwaxana", "species": "Betazoid", "role": "Chief Medical Officer", "special": [{"name": "Telepathic"}, {"name": "Telepathy"}, {"name": "Telepathic Projection"}, {"name": "The Spice of Life"}]})
@@ -3248,7 +3248,7 @@ async def tele1225(b):
 
 
 async def threat1225(b):
-    """2026-12-25, rulings R123 and R124 (A&A pp. 43 and 63): a Borg drone pays its Threat from its own Personal Threat,
+    """2026-12-25, rulings R123 and R124 (A&A pp. 39 and 59): a Borg drone pays its Threat from its own Personal Threat,
     then the Adjunct Drone's (Interlink Node), then the pool; Nalok's spend of 3 or more rolls a d20 for 1 Threat back
     (with Real dice, Incoming asks)."""
     pg, errs = await fresh(b, 1280, 670)

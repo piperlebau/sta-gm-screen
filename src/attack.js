@@ -256,7 +256,7 @@ function attackInput(ev) {
   if (wait)
     $("#kSum").textContent =
       "Opposed: " + (T ? T.name : "the target") + " defends first. Roll for them" + ($("#kDefCall").hidden ? "" : ", ask their phone") + ", or type their successes (real dice). Their successes are the Difficulty.";
-  // Telepathic Projection can't reach a mind immune to telepathy (Core p. 156; A&A p. 20); the others are the GM's call
+  // Telepathic Projection can't reach a mind immune to telepathy (Core p. 156; A&A p. 16); the others are the GM's call
   const tmind = T && /telepathic projection/i.test(w.name || "") ? telepathyMind(T, speciesName(T)) : null;
   if (tmind)
     $("#kSum").textContent +=

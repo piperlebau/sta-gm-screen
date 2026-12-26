@@ -860,7 +860,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
         const r = rows(c, o);
         return R.talentMods(r, Object.fromEntries(r.map(x => [x.key, {on: true}])), 2).free;
       };
-    eq("free first die: Feline Form, Horn-Sense, Quick Learner, Gunship Diplomacy, The Power of Math, You Can't Make a Deal If You're Dead, Every Man Has His Price, Dom-Jot Shark (Species pp. 28, 49, 87; c24 p. 22; TM p. 12; Core p. 360; A&A p. 62; QS p. 33)",
+    eq("free first die: Feline Form, Horn-Sense, Quick Learner, Gunship Diplomacy, The Power of Math, You Can't Make a Deal If You're Dead, Every Man Has His Price, Dom-Jot Shark (Species pp. 28, 49, 87; c24 p. 22; TM p. 12; Core p. 360; A&A p. 58; QS p. 33)",
       ["Feline Form", "Horn-Sense", "Quick Learner", "Unreadable Face", "Peaceful Existence", "Particle Engineering", "Master Strategist", "Gunship Diplomacy", "The Power of Math", "You Can't Make a Deal If You're Dead", "Every Man Has His Price", "Dom-Jot Shark", "First Responder", "Let No Challenge Stand"].map(n => free(npc([{name: n}]), {}) + (rows(npc([{name: n}]), {})[0].w ? "w" : "")),
       Array(14).fill("1w"));
     eq("NPC rules: Stealth Proficiency only with Security, Learning Through Adversity and Specialist Research only for Science (Specialist Research with a focus), Temptation of the Queen with a focus",
@@ -868,7 +868,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
       [1, 0, 1, 0, 1, 1, 0]);
     eq("Healthy Suspicions: the NPC rule frees a die; the Cardassian player character's same-named ability isn't it (Core pp. 104, 358)",
       [free(npc([{name: "Healthy Suspicions"}]), {}), ns(pc([{name: "Healthy Suspicions", text: "Add 1 Threat to ask whether an NPC is lying."}]), {}).length], [1, 0]);
-    eq("Let No Challenge Stand: a player character's talent needs this scene; the Nausicaan Heavy's rule doesn't (Species p. 85, A&A p. 78)",
+    eq("Let No Challenge Stand: a player character's talent needs this scene; the Nausicaan Heavy's rule doesn't (Species p. 85, A&A p. 74)",
       [/this scene/.test(rows(pc([{name: "Let No Challenge Stand"}]), {})[0].w), /this scene/.test(rows(npc([{name: "Let No Challenge Stand"}]), {})[0].w)], [true, false]);
     const hs = t => rows(pc([{name: "Heightened Senses (Hearing)", text: t}]), {diff: 3}),
       hsM = t => R.talentMods(hs(t), {heightenedsenses: {on: true}}, 3);
@@ -880,7 +880,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
       [1, "When making", 1, 0]);
     eq("two Proficiency rules show as two rows; a talent whose name has a bracket still finds its own row", [ns(npc([{name: "Marksman (Proficiency)"}, {name: "Tracker (Proficiency)"}]), {}), rows(npc([{name: "Defuse the Tension (Proficiency)"}]), {})[0].e.n], [["Marksman (Proficiency)", "Tracker (Proficiency)"], "Defuse the Tension"]);
     const col = sp => R.talentMods(rows(npc(sp), {}), {}, 2);
-    eq("Colony X (A&A p. 116): X free dice, ticked to start with, within the 3; Colony 0 none; with a first free die, still 5d20 at most",
+    eq("Colony X (A&A p. 112): X free dice, ticked to start with, within the 3; Colony 0 none; with a first free die, still 5d20 at most",
       [col([{name: "Colony 3"}]).free, col([{name: "Colony 2"}]).free, col([{name: "Colony X"}]).free, rows(npc([{name: "Colony 0"}]), {}).length, R.diceBuy(R.talentMods(rows(npc([{name: "Colony 3"}, {name: "Proficiency"}]), {}), {proficiency: {on: true}}, 2).free, 2).n],
       [3, 2, 3, 0, 5]);
     const dv = (sp, attr, traits) => rows(Object.assign(pc(sp), {traits: traits || []}), {attr});
@@ -891,7 +891,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     eq("Project Manager (TM p. 11): shown only with a second assistant; ticked, it waives that cost; another player's counts as an ally's",
       [ns(pc([{name: "Project Manager"}]), {}).length, pm({xa: 1}), R.talentRows(pc([{name: "Project Manager"}]), ctx({xa: 1}), "ally").length], [0, true, 1]);
     const nit = (c, o) => R.talentMods(rows(c, o), {noidlethreat: {on: true}}, 2).refund;
-    eq("No Idle Threat (A&A p. 86): an NPC buying dice, not on an attack; ticked, a failure refunds; never a player character",
+    eq("No Idle Threat (A&A p. 82): an NPC buying dice, not on an attack; ticked, a failure refunds; never a player character",
       [nit(npc([{name: "No Idle Threat"}]), {buy: 1}), ns(npc([{name: "No Idle Threat"}]), {buy: 0}).length, ns(npc([{name: "No Idle Threat"}]), {buy: 1, atk: "ranged"}).length, ns(pc([{name: "No Idle Threat"}]), {buy: 1}).length],
       [true, 0, 0, 0]);
     eq("Meticulous Analysis (Species p. 17): a reminder with a success", R.talentMods(rows(pc([{name: "Meticulous Analysis"}]), {}), {}, 2).after.map(a => a.on), ["ok"]);
@@ -914,7 +914,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
       [ns(pc([], {species: "Medusan"}), {}), ns(pc([], {species: "Medusan"}), {atk: "ranged"}), R.speciesWeapons({special: []}, [], "Medusan").map(w => w.name), R.speciesWeapons({special: []}, [], "Human").length],
       [["Telepathy"], ["Telepathy", "Telepathic Projection"], ["Telepathic Projection"], 0]);
     const q = {name: "Quark", m: R.telepathyMind({}, "Ferengi")};
-    eq("minds telepathy can't reach: Ferengi and Breen can't be read, Vau N'Akat, Mind-Shielded and Genetic Chameleon are immune, androids resist; others none (Core p. 106; Species pp. 10, 22, 34, 110; A&A pp. 20, 56, 65)",
+    eq("minds telepathy can't reach: Ferengi and Breen can't be read, Vau N'Akat, Mind-Shielded and Genetic Chameleon are immune, androids resist; others none (Core p. 106; Species pp. 10, 22, 34, 110; A&A pp. 16, 52, 61)",
       [R.telepathyMind({}, "Ferengi").k, R.telepathyMind({}, "Breen").k, R.telepathyMind({}, "Changeling").k, R.telepathyMind({}, "Vau N'Akat").k, R.telepathyMind({special: [{name: "Mind-Shielded"}]}, "Human").k, R.telepathyMind({special: [{name: "Genetic Chameleon (species)"}]}, "").k, R.telepathyMind({}, "android").k, R.telepathyMind({}, "Human")],
       ["unread", "unread", "unread", "immune", "immune", "immune", "resists", null]);
     eq("the telepathy rows name the minds here they can't reach", [/Here: Quark \(telepaths can't read Ferengi minds, Core p. 106\)/.test(rows(pc([{name: "Telepathy"}]), {minds: [q]})[0].s), /Here:/.test(rows(pc([{name: "Kzinti Telepath"}]), {minds: [q]})[0].s), rows(pc([{name: "Telepathy"}]), {})[0].s === rows(pc([{name: "Telepathy"}]), {})[0].e.s],
@@ -931,7 +931,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
       [[mods(pc([{name: "Open and Insightful"}]), {asAttr: "insight"}, "assist").re.length, mods(pc([{name: "Open and Insightful"}]), {asAttr: "reason"}, "assist").after[0].bonus], ns(pc([{name: "Open and Insightful"}]), {asAttr: "control"}, "assist")],
       [[1, 1], []]);
     const tt = o => rows(npc([{name: "Technical Teamwork"}]), o, "assist");
-    eq("Technical Teamwork (A&A p. 101; ruling R131): an NPC assisting on an Engineering task, however it assists; not another task; never a player character's",
+    eq("Technical Teamwork (A&A p. 97; ruling R131): an NPC assisting on an Engineering task, however it assists; not another task; never a player character's",
       [tt({dept: "engineering", asDept: "science"}).length, tt({dept: "conn", asDept: "engineering"}).length, ns(pc([{name: "Technical Teamwork"}]), {dept: "engineering", asDept: "engineering"}, "assist").length],
       [1, 0, 0]);
     eq("Escalation options: 1 Threat, or the marked number (Xirel's Escalation 2, ruling R128); the Medusan gaze is Severity 3 for Vulcans and Deltans too (R127)",
@@ -1226,7 +1226,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("Threat to pay: an allied NPC pays Personal Threat instead of adding (p. 347)", R.threatPay({pthreat: 1}, 3, 0, true, true), {ok: true, personal: 1, pool: 0, add: 2});
   eq("Threat to pay: pool first when the card says so", R.threatPay({pthreat: 3, poolFirst: true}, 2, 1, false, true), {ok: true, personal: 1, pool: 1, add: 0});
   eq("Threat to pay: nothing to pay", R.threatPay({pthreat: 3}, 0, 0, false, true), {ok: true, personal: 0, pool: 0, add: 0});
-  // Personal Threat from NPC special rules (A&A pp. 20, 91 and 113); a printed stat block already includes them (R73)
+  // Personal Threat from NPC special rules (A&A pp. 16, 87 and 109); a printed stat block already includes them (R73)
   const sumPT = c => R.npcRuleThreat(c).reduce((n, r) => n + r.n, 0);
   eq("NPC rules' Personal Threat: Tough +2 even for a Minor NPC, from the list or the notes", [sumPT({kind: "minor", special: [{name: "Tough", text: ""}]}), sumPT({kind: "minor", notes: "Tough. Hits hard."})], [2, 2]);
   eq("NPC rules' Personal Threat: Born to the Darkness +1, +2 for a Major NPC", [sumPT({kind: "notable", special: [{name: "Born to the Darkness"}]}), sumPT({kind: "major", special: [{name: "Born to the Darkness"}]})], [1, 2]);
@@ -1445,7 +1445,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("Perfect Soldier: Jem'Hadar take no Stun Injuries (Species p. 58)", [R.stunImmune("Jem'Hadar"), R.stunImmune("Jem’Hadar"), R.stunImmune("Vorta")], [true, true, false]);
   eq("Karagite Order of Heroism: once a mission (Core p. 173)", [R.karagiteOk({awards: [R.KARAGITE]}, 3), R.karagiteOk({awards: [R.KARAGITE], karagite: 3}, 3), R.karagiteOk({awards: [R.KARAGITE], karagite: 2}, 3), R.karagiteOk({awards: []}, 3)], [true, false, true, false]);
   eq("uncontrolled: supporting characters only (Core p. 145)", [R.uncontrolled({kind: "support", unctl: true}), R.uncontrolled({kind: "pc", unctl: true}), R.uncontrolled({kind: "support"})], [true, false, false]);
-  eq("Personal Force Field is Xirel's NPC rule, not the forcefield gear (A&A p. 79)", [R.npcRules({special: [{name: "Personal Force Field"}]}).pff, R.npcRules({ff: "on"}).pff], [true, false]);
+  eq("Personal Force Field is Xirel's NPC rule, not the forcefield gear (A&A p. 75)", [R.npcRules({special: [{name: "Personal Force Field"}]}).pff, R.npcRules({ff: "on"}).pff], [true, false]);
   const sh = {scale: 4, breaches: {weapons: 2}};
   eq("Independent Weapon Power: one Weapons breach ignored (TM p. 15)", [R.sysDamage(sh, "weapons").n, R.sysDamage(sh, "weapons", 1).n, R.sysDamage(sh, "weapons").destroyed, R.sysDamage(sh, "weapons", 1).destroyed], [2, 1, true, false]);
 }
@@ -1490,7 +1490,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   R.detUse(baj2, "prophets");
   eq("The Will of the Prophets: 3 or more Threat at once, once an adventure (Core p. 102)", [R.prophetsDue([baj, baj2, a1], 3).map(c => c.id), R.prophetsDue([baj], 2).length], [["baj"], 0]);
   const xir = {id: "xir", kind: "notable", special: sp("More Latinum Than You Can Imagine")};
-  eq("More Latinum Than You Can Imagine: 1 Threat in a Bargain over valuables (A&A p. 79)", [R.npcValueCost(xir, true), R.npcValueCost(xir, false), R.npcValueCost({special: []}, true)], [1, 3, 3]);
+  eq("More Latinum Than You Can Imagine: 1 Threat in a Bargain over valuables (A&A p. 75)", [R.npcValueCost(xir, true), R.npcValueCost(xir, false), R.npcValueCost({special: []}, true)], [1, 3, 3]);
   const bz = pc("bz", {species: "Barzan"}),
     kt = pc("kt", {species: "Ktarian"}),
     wb = pc("wb", {special: sp("Wrote the Book")});
@@ -1510,7 +1510,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   const yr = {id: "y", name: "Y", kind: "notable", special: [{name: "Don't Look Threatening"}]};
   eq("Don't Look Threatening: shown to a player attacker too", R.talentRows(yr, {crew: true, atk: "ranged"}, "target").map(r => r.e.n), ["Don't Look Threatening"]);
 }
-// rulings R123 (Interlink Node) and R124 (Nalok's refund), A&A pp. 43 and 63
+// rulings R123 (Interlink Node) and R124 (Nalok's refund), A&A pp. 39 and 59
 {
   const adj = {id: "adj", name: "Adjunct", kind: "notable", sceneId: "s1", traits: ["Borg", "Vulcan", "Adjunct Drone"], pthreat: 3, special: [{name: "Interlink Node", text: ""}]},
     dr = {id: "dr", name: "Tactical Drone 1", kind: "minor", sceneId: "s1", traits: ["Borg"], pthreat: 0},

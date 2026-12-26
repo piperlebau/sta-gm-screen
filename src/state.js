@@ -121,7 +121,7 @@ function normalize(s) {
       c.drawn = list(c.drawn).map(String);
       // avoiding Injury (rules.js): the scene Familiar with Suffering was used, the mission of Intense Defiance's recovery and
       // of the Karagite Order of Heroism, an uncontrolled supporting character (Core p. 145) and whose Bynar partner they
-      // are (support.js), a Personal Force Field that burnt out (A&A p. 79)
+      // are (support.js), a Personal Force Field that burnt out (A&A p. 75)
       c.fws = typeof c.fws === "string" ? c.fws : "";
       c.defyM = Math.max(0, parseInt(c.defyM, 10) || 0);
       c.karagite = Math.max(0, parseInt(c.karagite, 10) || 0);

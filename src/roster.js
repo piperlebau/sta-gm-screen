@@ -14,7 +14,7 @@ const crewSide = c => !!c && (isCrew(c) || !!c.ally);
 const usesStress = c => isCrew(c) && c.stressMax > 0;
 const usesThreat = c => c.kind === "notable" || c.kind === "major";
 // holds Personal Threat (Core p. 346): Notable and Major NPCs, and a Minor NPC or creature a special rule gives some (Tough,
-// A&A p. 20; rules.js npcRuleThreat). Only Notable and Major NPCs use it to Avoid Injury (usesThreat)
+// A&A p. 16; rules.js npcRuleThreat). Only Notable and Major NPCs use it to Avoid Injury (usesThreat)
 const holdsPT = c => !!c && (usesThreat(c) || (!isCrew(c) && !isShip(c) && (c.pthreatMax || 0) > 0));
 // a Borg drone with an Adjunct Drone in the scene pays through Interlink Node too (rules.js linkOf; ruling R123)
 const ptPays = c => !!c && !isShip(c) && !isCrew(c) && (holdsPT(c) || !!linkOf(c, state.chars));
@@ -40,14 +40,14 @@ function npcPay(c, pay, o) {
   if (!o || o.prophets !== false) threatSpent(paySpent(pay));
   return t;
 }
-// after an NPC's split is applied: the Adjunct Drone's share (Interlink Node, A&A p. 43, R123), then Nalok's refund (A&A
+// after an NPC's split is applied: the Adjunct Drone's share (Interlink Node, A&A p. 39, R123), then Nalok's refund (A&A
 // p. 63, R124) unless o.nalok is false (the roller checks a roll's whole spend once). A sentence with a leading space, or "".
 function npcPaid(c, pay, o) {
   let t = "";
   const a = pay && pay.link > 0 ? charById(pay.linkId) : null;
   if (a) {
     a.pthreat = Math.max(0, (a.pthreat || 0) - pay.link);
-    t += " " + pay.link + " of it from " + a.name + "'s Personal Threat (Interlink Node, A&A p. 43).";
+    t += " " + pay.link + " of it from " + a.name + "'s Personal Threat (Interlink Node, A&A p. 39).";
   }
   if (!o || o.nalok !== false) t += nalokCheck(c, paySpent(pay), (pay && pay.personal) || 0);
   return t;
@@ -59,13 +59,13 @@ function nalokCheck(c, n, personal) {
     state.detOffers = list(state.detOffers)
       .concat({id: uid(), k: "nalok", charId: c.id, pt: personal > 0, n})
       .slice(-8);
-    return " " + c.name + " spent " + n + " at once: roll a d20 for Never Spend More (Incoming, A&A p. 63).";
+    return " " + c.name + " spent " + n + " at once: roll a d20 for Never Spend More (Incoming, A&A p. 59).";
   }
   return " " + nalokApply(c, nalokRoll(c, d20(), personal));
 }
 // the d20's result: 1 Threat back where it came from. Returns the sentence.
 function nalokApply(c, r) {
-  const head = "Never Spend More (A&A p. 63): " + (r.v ? r.v + (r.ok ? " is at or under" : " is over") : r.ok ? "at or under" : "over") + " Control " + r.control;
+  const head = "Never Spend More (A&A p. 59): " + (r.v ? r.v + (r.ok ? " is at or under" : " is over") : r.ok ? "at or under" : "over") + " Control " + r.control;
   if (!r.ok) return head + ", so nothing comes back.";
   if (r.to === "personal") c.pthreat = (c.pthreat || 0) + 1;
   else state.threat += 1;
@@ -622,7 +622,7 @@ function hitDlg(c) {
         o = gate.o;
         note = gate.note;
       } else if (c.kind === "minor" && (hasTalent(c, "Durable") || ($("#hTough") && $("#hTough").checked))) {
-        // Durable (A&A p. 20), or a trait that makes it tougher than it looks (A&A p. 26): this Minor NPC may spend Threat
+        // Durable (A&A p. 16), or a trait that makes it tougher than it looks (A&A p. 22): this Minor NPC may spend Threat
         // to Avoid Injury after all
         const why = hasTalent(c, "Durable") ? "Durable" : "Tougher than they look",
           pay = npcSpend(c, sev, state.threat, !!c.ally);
@@ -660,7 +660,7 @@ function hitDlg(c) {
             o.replace(' pri"', '"');
       } else if (usesThreat(c)) {
         const pay = npcSpend(c, sev, state.threat, !!c.ally),
-          // Xirel's Personal Force Field (A&A p. 79): avoid at no Threat by burning the field out
+          // Xirel's Personal Force Field (A&A p. 75): avoid at no Threat by burning the field out
           pff = R.pff && !c.pffOut && !(c.kind === "notable" && c.avoided) ? hAct("pff", "Evade: burn out the force field", "No Threat. Its Protection from the field is gone.", !(c.ally || pay.ok)) : "";
         if (c.kind === "notable" && c.avoided) note = " Already avoided once this scene.";
         else if (c.ally)
@@ -748,7 +748,7 @@ const precBtn = c => {
 function applyHit(c, h, a) {
   const {sev, type} = h;
   hitAskClear(c);
-  if ($("#hChill") && $("#hChill").checked) c.chilled = cur().round; // Chilling (A&A p. 46): play.js turnDone
+  if ($("#hChill") && $("#hChill").checked) c.chilled = cur().round; // Chilling (A&A p. 42): play.js turnDone
   if (a === "prec") {
     const x = precWho(c)[0];
     if (x) {
@@ -791,11 +791,11 @@ function applyHit(c, h, a) {
     c.karagite = hitMission();
     addLog(c.name + " avoids the Injury for free: the Karagite Order of Heroism, once this mission (Core p. 173).", c.sceneId);
   } else if (a === "pff") {
-    // Xirel's Personal Force Field (A&A p. 79): an Avoid that costs no Threat; the field burns out and its Protection goes
+    // Xirel's Personal Force Field (A&A p. 75): an Avoid that costs no Threat; the field burns out and its Protection goes
     c.pffOut = true;
     c.protection = 0;
     c.avoided = true;
-    addLog(c.name + " avoids the Injury by burning out the Personal Force Field: no Threat, and no more Protection from it (A&A p. 79).", c.sceneId);
+    addLog(c.name + " avoids the Injury by burning out the Personal Force Field: no Threat, and no more Protection from it (A&A p. 75).", c.sceneId);
   } else if (/^pass-/.test(a)) {
     // an uncontrolled supporting character takes a player character's Injury and is Defeated at once (Core p. 145)
     const x = passWho(c).find(y => y.id === a.slice(5));
@@ -1042,7 +1042,7 @@ function editChar(c, kind) {
   const lim = [
     // the base maximum: what Trauma takes off is added back here (c.tsm; rules.js traumaSync)
     crew ? cell("eStress", "Max Stress", c ? c.stressMax + (c.tsm || 0) : k === "pc" ? stressMaxOf({attributes: A, departments: Dp}, stressTexts(c)) : 0, 0, 20, true) : "",
-    // every NPC: a Minor NPC or creature has none unless a special rule gives some (Tough, A&A p. 20)
+    // every NPC: a Minor NPC or creature has none unless a special rule gives some (Tough, A&A p. 16)
     !crew ? cell("ePT", "Personal Threat", c ? c.pthreatMax || 0 : ptBase(k), 0, 12, true) : "",
     cell("eProt", "Protection", c ? c.protection : 0, 0, 5, true)
   ];
@@ -1126,7 +1126,7 @@ function editChar(c, kind) {
 // an NPC's usual Personal Threat (Core p. 346): Notable 3, Major 6, others none
 const ptBase = k => (k === "major" ? 6 : k === "notable" ? 3 : 0);
 // the NPC form's Personal Threat follows the usual amount plus what special rules add (rules.js npcRuleThreat: Tough,
-// Born to the Darkness, Threatening; A&A pp. 20, 91 and 113) until the GM types a number of their own. A printed stat block
+// Born to the Darkness, Threatening; A&A pp. 16, 87 and 109) until the GM types a number of their own. A printed stat block
 // already includes them (ruling R73), so an NPC whose number doesn't match keeps it.
 function formPT(c, k, ev) {
   const el = $("#ePT");
@@ -1140,7 +1140,7 @@ function formPT(c, k, ev) {
   $("#ePTWhy").textContent = rules.length
     ? "Personal Threat: " + said + (el.dataset.auto ? ", included." : ". Typed by hand: the rules give " + want + "; a printed stat block already includes them.")
     : k === "minor" || k === "creature"
-      ? "Personal Threat: none, unless a special rule gives some (Tough +2, A&A p. 20; write it in Notes)."
+      ? "Personal Threat: none, unless a special rule gives some (Tough +2, A&A p. 16; write it in Notes)."
       : "";
 }
 // the PC form's maximum Stress follows Fitness (Control for a Vulcan: species ability, Core p. 113) until the GM types a
