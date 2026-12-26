@@ -3458,6 +3458,35 @@ async def rifle1226(b):
     check("no page errors (rifle1226)", not errs, errs[:2])
 
 
+async def optional1226(b):
+    """2026-12-26, two optional rules from the 23rd Century Campaign Guide, each behind its Campaign switch: Casualties
+    (p. 18: a d20 per breach for each player character when the scene ends) and Fatigue and Values (p. 19; R148, R149)."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC, {"values": ["Logic is the beginning of wisdom"]})
+    await pg.evaluate("""() => { const sh = Object.values(byId).find(e => e.ship && e.title === 'Constitution-class').ship; const c = fromShip(sh, 'USS Ajax', 'crew'); c.id = 'aj'; state.chars.push(c); save(); renderRoster(); }""")
+    check("both rules are off by default: no Fatigue and Values button", await pg.locator('#roster [data-c="fvtie"]').count() == 0)
+    await pg.evaluate("campaignDlg()"); await pg.wait_for_timeout(150)
+    check("the Campaign window has both switches, off", await pg.evaluate("[$('#cpCas').checked, $('#cpFV').checked].join()") == "false,false")
+    await pg.evaluate("$('#cpCas').checked = true; $('#cpFV').checked = true; $('#dlgOk').click()"); await pg.wait_for_timeout(150)
+    check("saved on", await pg.evaluate("[state.campaign.casualties, state.campaign.fatigueValues].join()") == "true,true")
+    # Casualties: two breaches this scene, one player character: 2d20 at scene end
+    await pg.evaluate("charById('aj').sceneBreaches = 2; state.guide = false; endScene()"); await pg.wait_for_timeout(150)
+    log = await pg.evaluate("state.log.map(x => x.text).join('\\n')")
+    check("scene end: a casualty report rolled for each player character", "Casualty reports, 2 breaches: T'Lir (" in log and "next of kin" in log, log[-300:])
+    check("the scene's breach count starts again", await pg.evaluate("charById('aj').sceneBreaches") == 0)
+    await pg.evaluate("endScene()"); await pg.wait_for_timeout(100)
+    check("no breaches this scene: no report", (await pg.evaluate("state.log.map(x => x.text).join('\\n')")).count("Casualty reports") == 1)
+    # Fatigue and Values: tie a value to Reason, become Fatigued, shut Reason down
+    await pg.evaluate("fvTieDlg(charById('pc1'))"); await pg.wait_for_timeout(150)
+    await pg.evaluate("$('#fvVal').value = 'Logic is the beginning of wisdom'; $('#fvAttr').value = 'reason'; $('#dlgOk').click()"); await pg.wait_for_timeout(150)
+    check("the tie is saved", await pg.evaluate("JSON.stringify(charById('pc1').fvTie)") == '{"value":"Logic is the beginning of wisdom","attr":"reason"}')
+    await pg.evaluate("const c = charById('pc1'); c.det = 0; c.stress = c.stressMax; shutDlg(c)"); await pg.wait_for_timeout(150)
+    await pg.click('[data-pickfor="shutA"] [data-pk="reason"]'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[charById('pc1').det, charById('pc1').shut, charById('pc1').fvPaid]")
+    check("shutting the tied attribute down gives 1 Determination, once (R148, R149)", r == [1, "reason", True], r)
+    check("no page errors (optional1226)", not errs, errs[:2])
+
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:

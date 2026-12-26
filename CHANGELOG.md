@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-26 Optional rules: Casualties, and Fatigue and Values
+
+- Campaign settings, "Optional rules in play": two new switches, off by default (23rd Century Campaign Guide pp. 18 and 19).
+- Casualties: when a scene ends after the crew's ship suffered breaches, each player character rolls a d20 per breach on the Random Casualties table; the log gives the report (with Real dice, what to roll). The Reputation question about writing to the next of kin now also shows whenever Casualties is on.
+- Fatigue and Values: a player character's card has "Fatigue and Values" to tie one value to one attribute. When Fatigue shuts that attribute down (on the GM screen or from the phone), they gain 1 Determination, once each time they are Fatigued (her rulings R148 and R149).
+
 ## 2026-12-26 R129 rifle mode and R130 the Exocomp's micro-replicator
 
 - 32nd century (campaign year 3100 or later): the attack window has "Rifle mode" for a Phaser type-2 or a Disruptor pistol: a Prepare minor action, +2 Threat each time (an adversary spends 2), no Opportunity; "Back to" the pistol is free (Technical Manual p. 43; R129).

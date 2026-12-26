@@ -443,6 +443,7 @@ function shipHit(c, o, rnd) {
       sys = pick || SYSHIT(roll20),
       was = totalBreaches(c) > c.scale;
     c.breaches[sys] = (c.breaches[sys] || 0) + breaches;
+    c.sceneBreaches = (c.sceneBreaches || 0) + breaches; // for Casualties at the scene's end (23rd Century Campaign Guide p. 18)
     // a new breach to a patched system brings its patched breaches back (p. 312)
     if (c.patched && c.patched[sys]) {
       out.push("The patches on " + cap(sys) + " give way.");
@@ -1119,6 +1120,24 @@ const TRAUMA_STRESS = 2,
   TRAUMA_COMPLY = 2,
   SCAR_KINDS = ["physical", "emotional", "reputational"];
 const traumaOn = () => typeof state !== "undefined" && !!(state && state.campaign && state.campaign.trauma);
+// the other optional rules of the 23rd Century Campaign Guide (pp. 18 and 19), each off by default
+const casualtiesOn = () => typeof state !== "undefined" && !!(state && state.campaign && state.campaign.casualties);
+const fvOn = () => typeof state !== "undefined" && !!(state && state.campaign && state.campaign.fatigueValues);
+// Random Casualties (23rd Century Campaign Guide p. 18): one d20 per breach the ship suffered, for each player
+const casualtyOf = v => (v <= 6 ? {injured: 1, killed: 1} : v <= 9 ? {injured: 2, killed: 0} : v <= 12 ? {injured: 1, killed: 0} : {injured: 0, killed: 0});
+function casualtyReport(dice) {
+  return list(dice).reduce((t, v) => {
+    const x = casualtyOf(v);
+    return {injured: t.injured + x.injured, killed: t.killed + x.killed, dice: t.dice.concat(v)};
+  }, {injured: 0, killed: 0, dice: []});
+}
+// Fatigue and Values (23rd Century Campaign Guide p. 19; rulings R148 and R149): a player character's value tied to an
+// attribute (c.fvTie {value, attr}) gives 1 Determination when Fatigue shuts that attribute down, once each time they are
+// Fatigued (c.fvPaid, cleared when they stop being Fatigued). The tied value must still be one of theirs, not crossed out.
+function fvDue(c, on) {
+  const t = c && c.fvTie;
+  return !!(on && c.kind === "pc" && t && t.attr && isFatigued(c) && !c.fvPaid && (c.shut === t.attr || c.shut2 === t.attr) && list(c.values).includes(t.value) && !(typeof isChallenged === "function" && isChallenged(c, t.value)));
+}
 const isTrauma = (c, v) => !!c && c.kind === "pc" && list(c.trauma).includes(v) && list(c.values).includes(v);
 const traumasOf = c => (c && c.kind === "pc" ? list(c.values).filter(v => list(c.trauma).includes(v)) : []);
 // each Trauma takes 2 off maximum Stress (p. 21), while the switch is on
@@ -1300,7 +1319,7 @@ const REST = {breather: 4, break: 8, sleep: 99};
 function recoverStress(c, n) {
   const was = c.stress || 0;
   c.stress = clamp(was - Math.max(0, n || 0), 0, c.stressMax || 0);
-  if (!isFatigued(c)) c.shut = c.shut2 = "";
+  if (!isFatigued(c)) (c.shut = c.shut2 = ""), (c.fvPaid = false);
   return was - c.stress;
 }
 

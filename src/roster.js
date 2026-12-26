@@ -210,7 +210,7 @@ function cardHtml(c) {
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="request">Request</button>`
     }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : k === "hinder" ? " (1 Stress)" : ""}</button>`)}
     <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${npcBtns(c)}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
-    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>${traumaOn() ? html`<button class="btn" data-c="trauma">Trauma and scars</button>` : ""}` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button><button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${
+    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>${traumaOn() ? html`<button class="btn" data-c="trauma">Trauma and scars</button>` : ""}${fvOn() ? html`<button class="btn" data-c="fvtie">Fatigue and Values</button>` : ""}` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button><button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${
       defyRecoverOk(c, speciesName(c), hitMission()) && !c.defeated ? html`<button class="btn" data-c="defy">Intense Defiance: recover 1 Stress</button>` : ""
     }${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn${sheetOpen.has(c.id) ? " on" : ""}" data-c="open" aria-expanded="${String(sheetOpen.has(c.id))}">${sheetOpen.has(c.id) ? "Hide sheet" : "Sheet"}</button>${veilBtn(c, c.hidden)}</div>${sheetOpen.has(c.id) ? raw(inlineSheet(c)) : ""}</div>`;
@@ -417,6 +417,7 @@ $("#roster").addEventListener("click", ev => {
     if (a === "call") return callRoll(c);
     if (a === "value") return valueDlg(c);
     if (a === "trauma") return traumaDlg(c); // play.js; an optional rule (23rd Century Campaign Guide pp. 20 and 21)
+    if (a === "fvtie") return fvTieDlg(c); // play.js; an optional rule (23rd Century Campaign Guide p. 19)
     if (a === "back") return backDlg(c);
     if (a === "attack") return attackDlg(c);
     if (a === "request") return socialDlg(c);
@@ -477,6 +478,7 @@ function shutDlg(c) {
       if (a && dlg.shutChar && (!two || (b && b !== a))) {
         dlg.shutChar.shut = a;
         dlg.shutChar.shut2 = b;
+        fvShut(dlg.shutChar);
         save();
         renderRoster();
         closeDlg();
@@ -1604,6 +1606,26 @@ function startTalents(sc) {
   const lines = momentLines(talentMoment(state.chars.filter(x => x.sceneId === sc.id && isCrew(x)), "start", speciesName, 1));
   return lines.length ? " " + lines.join(" ") : "";
 }
+// Casualties (23rd Century Campaign Guide p. 18), an optional rule: at the end of starship combat each player character
+// rolls a d20 for each breach the crew's ship suffered in the scene, on the Random Casualties table. Real dice: the log says
+// what to roll. The scene's breach count starts again either way.
+function casualtyReports(sc, here) {
+  const ships = here.filter(c => isShip(c) && c.side !== "gm"),
+    n = ships.reduce((t, s) => t + (s.sceneBreaches || 0), 0),
+    pcs = here.filter(c => c.kind === "pc" && !c.practice);
+  ships.forEach(s => (s.sceneBreaches = 0));
+  if (!casualtiesOn() || !n || !pcs.length) return;
+  const tail = " Name every crew member killed; the GM may ask another player to say something about them. Writing to their next of kin is a positive influence on that officer's next Reputation roll. (23rd Century Campaign Guide p. 18)";
+  if (realDice()) {
+    addLog("Casualty reports: each player character rolls " + n + "d20 (one per breach) on the Random Casualties table: 1 to 6, 1 injured and 1 killed; 7 to 9, 2 injured; 10 to 12, 1 injured; 13 to 20, none." + tail, sc.id);
+    return;
+  }
+  const lines = pcs.map(c => {
+    const r = casualtyReport(Array.from({length: n}, () => d20()));
+    return c.name + " (" + r.dice.join(", ") + "): " + (r.injured || r.killed ? [r.injured ? r.injured + " injured" : "", r.killed ? r.killed + " killed" : ""].filter(Boolean).join(", ") : "no casualties");
+  });
+  addLog("Casualty reports, " + n + (n === 1 ? " breach" : " breaches") + ": " + lines.join("; ") + "." + tail, sc.id);
+}
 function endScene(newName, into) {
   const sc = cur(),
     // No Time to Rest (Game Toolkit p. 38): 2 Threat, and the scenes run together: no Momentum lost, no shield or Reserve
@@ -1614,6 +1636,7 @@ function endScene(newName, into) {
     here = state.chars.filter(c => c.sceneId === sc.id),
     ships = here.some(isShip) && !noRest;
   if (typeof dlg === "object") dlg.noRest = false;
+  casualtyReports(sc, here);
   if (noRest) state.threat -= 2;
   else state.momentum = Math.max(0, had - 1); // Core p. 261
   // talents from Special Technique last the scene (p. 262); with No Time to Rest they're lingering effects and go on

@@ -1372,6 +1372,14 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     R.rifleSwitch(c, R.rifleOpts(c, 3190, wt)[0], wt);
     eq("back to the pistol, and the next switch to rifle costs 2 again", [c.attacks[0].name, c.rifle, R.rifleOpts(c, 3190, wt)[0].cost], ["Phaser type-2", "", 2]);
   }
+  eq("Random Casualties (23rd Century Campaign Guide p. 18): 1-6 one injured and one killed, 7-9 two injured, 10-12 one injured, 13-20 none",
+    [R.casualtyReport([1, 6, 7, 10, 13, 20])].map(r => [r.injured, r.killed]), [[5, 2]]);
+  {
+    const c = {kind: "pc", stress: 9, stressMax: 9, values: ["Logic first"], fvTie: {value: "Logic first", attr: "reason"}, shut: "reason", challenged: []};
+    eq("Fatigue and Values: due when Fatigue shuts the tied attribute down, the rule on, once (R148)", [R.fvDue(c, true), R.fvDue(c, false), R.fvDue(Object.assign({}, c, {shut: "fitness"}), true), R.fvDue(Object.assign({}, c, {fvPaid: true}), true), R.fvDue(Object.assign({}, c, {challenged: ["Logic first"]}), true)], [true, false, false, false, false]);
+    R.recoverStress(c, 1);
+    eq("recovering from Fatigue clears the once-a-Fatigue mark", [c.fvPaid, c.shut], [false, ""]);
+  }
   check("gear: pattern enhancers cost 3 as a set of three (Opportunity 1 each, pp. 240, 247)", R.gearCost([{k: "g", id: "enhancers"}], {now: true}).opp === 3);
   check("gear: The Great Material Continuum / Expert Quartermaster cut 1 Opportunity on one item (Core p. 106, Species p. 15)", R.gearCost([{k: "g", id: "enhancers"}], {now: true, cutOne: true}).opp === 2);
   check("gear: through a Merchant, a weapon not normally available adds 1 Threat (Core p. 138)", R.gearCost([{k: "w", name: "Disruptor pistol"}], {now: true, merchant: true, wt: [{name: "Disruptor pistol", cost: "Not available", size: "1H"}]}).rare === 1);

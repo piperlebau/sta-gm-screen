@@ -13,8 +13,11 @@ const campDefault = () => ({
   homeworlds: C24_HOMEWORLDS.map(h => h[0]),
   vigilante: true,
   history: true,
-  // optional rules for play, each off by default (the owner's decision, 2026-12-10): Trauma and scars (rules.js, play.js)
-  trauma: false
+  // optional rules for play, each off by default (the owner's decision, 2026-12-10): Trauma and scars (rules.js, play.js);
+  // Casualties and Fatigue and Values (23rd Century Campaign Guide pp. 18 and 19; 12-26)
+  trauma: false,
+  casualties: false,
+  fatigueValues: false
 });
 function campSpecies() {
   const seen = new Set();
@@ -76,6 +79,10 @@ function campaignDlg() {
       <h3>Optional rules in play</h3>
       ${chk("cpTrauma", "Trauma and scars (23rd Century Campaign Guide)", c.trauma)}
       <p class="hint">Trauma: values rewritten after a breaking point, each 2 less maximum Stress. Scars: lasting traits that can give Determination.</p>
+      ${chk("cpCas", "Casualties (23rd Century Campaign Guide)", c.casualties)}
+      <p class="hint">When a scene with starship combat ends: each player character rolls a d20 for each breach the crew's ship suffered, for injured and killed crew.</p>
+      ${chk("cpFV", "Fatigue and Values (23rd Century Campaign Guide)", c.fatigueValues)}
+      <p class="hint">A player character may tie a value to an attribute: when Fatigue shuts that attribute down, they gain 1 Determination.</p>
       <label for="cpCode">Campaign code for players</label><textarea id="cpCode" readonly rows="3"></textarea>
       <div class="trkBtns"><button type="button" class="btn" data-cp="copy">Copy code</button>
       ${state.campaign ? html`<button type="button" class="btn" data-cp="clear">Clear settings</button>` : ""}</div>
@@ -109,7 +116,9 @@ function campRead() {
     homeworlds: C24_HOMEWORLDS.map(h => h[0]).filter(id => $("#cpHw-" + id).checked),
     vigilante: $("#cpVig").checked,
     history: $("#cpHist").checked,
-    trauma: !!($("#cpTrauma") && $("#cpTrauma").checked)
+    trauma: !!($("#cpTrauma") && $("#cpTrauma").checked),
+    casualties: !!($("#cpCas") && $("#cpCas").checked),
+    fatigueValues: !!($("#cpFV") && $("#cpFV").checked)
   };
 }
 function campInput(ev) {

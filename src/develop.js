@@ -15,7 +15,8 @@ const REP_POS = [
 // the 23rd Century Campaign Guide adds one (p. 18), shown when the campaign year is before 2300. The GM, or a published
 // mission, may add more of their own (Core p. 170): the extra boxes below the lists
 const REP_POS_23 = "Wrote to the next of kin of crew who died (from the 23rd Century Campaign Guide)";
-const repPos = () => (+((state.campaign || {}).year || 0) && +(state.campaign || {}).year < 2300 ? REP_POS.concat(REP_POS_23) : REP_POS);
+// also whenever the Casualties optional rule is on (that page's own rule)
+const repPos = () => ((+((state.campaign || {}).year || 0) && +(state.campaign || {}).year < 2300) || casualtiesOn() ? REP_POS.concat(REP_POS_23) : REP_POS);
 const REP_NEG = [
   "The mission failed",
   "Challenged a mission Directive",

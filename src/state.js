@@ -80,6 +80,9 @@ function normalize(s) {
         .filter(x => x && typeof x === "object" && typeof x.name === "string" && list(c.traits).includes(x.name))
         .map(x => ({name: x.name.slice(0, 60), kind: SCAR_KINDS.includes(x.kind) ? x.kind : "physical"}));
       c.scarSess = Math.max(0, parseInt(c.scarSess, 10) || 0);
+      // Fatigue and Values (23rd Century Campaign Guide p. 19): the tied value, while it is still theirs
+      c.fvTie = c.fvTie && typeof c.fvTie === "object" && list(c.values).includes(c.fvTie.value) && ATTR.includes(c.fvTie.attr) ? {value: String(c.fvTie.value), attr: c.fvTie.attr} : null;
+      c.fvPaid = !!c.fvPaid;
       traumaSync(c, !!(s.campaign && s.campaign.trauma));
     }
     // once-a-mission and once-an-adventure Determination rules (rules.js detUsed): cleared when the mission ends
@@ -87,6 +90,7 @@ function normalize(s) {
     // positions in a fight (rules.js cleanStance) and the round of an extra major action (rules.js extraMajorUsed)
     // a ship's Reroute Power, Prepare at Tactical, warp core and Secondary Reactors (batch 3, rules.js)
     if (c.kind === "ship") {
+      c.sceneBreaches = Math.max(0, parseInt(c.sceneBreaches, 10) || 0); // breaches this scene, for Casualties
       c.rerouted = [...new Set(list(c.rerouted).concat(c.reroute ? [c.reroute] : []))].filter(k => SYS.includes(k)); // Reroute Power (rules.js); c.reroute was one system
       delete c.reroute;
       c.shieldsDown = !!c.shieldsDown;

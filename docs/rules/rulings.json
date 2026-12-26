@@ -2862,6 +2862,48 @@
    ],
    "basis": "text",
    "where": "src/roster.js:endScene"
+  },
+  {
+   "date": "2026-12-26",
+   "by": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "source": "her 12-26 answers (evidence, a web search: no clarification found)",
+   "stale_markers": [],
+   "basis": "silent",
+   "id": "R148",
+   "topic": "Fatigue and Values: when it triggers",
+   "ruling": "Only when Fatigue shuts down the attribute the value is tied to (as in the book's example), once each time the character is Fatigued.",
+   "pages": [
+    [
+     "c23",
+     19
+    ]
+   ],
+   "where": "src/rules.js:fvDue"
+  },
+  {
+   "date": "2026-12-26",
+   "by": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "source": "her 12-26 answers (evidence, a web search: no clarification found)",
+   "stale_markers": [],
+   "basis": "silent",
+   "id": "R149",
+   "topic": "Fatigue and Values: what 'invoked negatively' gives",
+   "ruling": "1 Determination; the shut-down attribute is the cost (no complication). The 2e Core has no rule named 'invoked negatively'.",
+   "pages": [
+    [
+     "c23",
+     19
+    ],
+    [
+     "core",
+     263
+    ]
+   ],
+   "where": "src/play.js:fvShut"
   }
  ]
 }

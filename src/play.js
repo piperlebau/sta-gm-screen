@@ -595,6 +595,42 @@ function valTrauma(c, v, act, faith) {
   valDone(c, text);
 }
 // the GM's Trauma and scars dialog, from a player character's card while the switch is on
+// ---- Fatigue and Values (23rd Century Campaign Guide p. 19; R148, R149), an optional rule: a value tied to an attribute
+function fvShut(c) {
+  if (!fvDue(c, fvOn())) return;
+  c.fvPaid = true;
+  detGain(c, "Fatigue and Values: \u201c" + c.fvTie.value + "\u201d is tied to " + cap(c.fvTie.attr) + ", which Fatigue shut down; 23rd Century Campaign Guide p. 19");
+}
+function fvTieDlg(c) {
+  const t = c.fvTie || {},
+    vals = list(c.values);
+  dlg.fvFor = c.id;
+  openDlg(
+    c.name + ": Fatigue and Values",
+    html`<p>Tie one value to one attribute. When Fatigue shuts that attribute down, ${c.name} gains 1 Determination.</p>${
+      vals.length
+        ? html`<label for="fvVal">Value</label><select id="fvVal"><option value="">Not tied</option>${vals.map(v => html`<option${v === t.value ? " selected" : ""}>${v}</option>`)}</select>
+          ${pickGrid("fvAttr", ATTR, "Attribute")}`
+        : html`<p class="sub">No values yet.</p>`
+    }<p class="cite">Rules: 23rd Century Campaign Guide p. 19.</p>`,
+    "Save",
+    () => {
+      const x = charById(dlg.fvFor);
+      if (!x) return;
+      const v = $("#fvVal") ? $("#fvVal").value : "",
+        at = $("#fvAttr") ? $("#fvAttr").value : "";
+      x.fvTie = v && ATTR.includes(at) ? {value: v, attr: at} : null;
+      addLog(x.name + (x.fvTie ? ": \u201c" + v + "\u201d is tied to " + cap(at) + " (Fatigue and Values)." : ": no value tied (Fatigue and Values)."), x.sceneId);
+      save();
+      renderRoster();
+      closeDlg();
+    }
+  );
+  if ($("#fvAttr")) {
+    $("#fvAttr").value = t.attr || "";
+    pickSync("fvAttr", Object.fromEntries(ATTR.map(k => [k, (c.attributes || {})[k] ?? 0])));
+  }
+}
 function traumaDlg(c) {
   dlg.trFor = c.id;
   const ts = traumasOf(c),

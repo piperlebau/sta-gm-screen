@@ -223,9 +223,8 @@ History is in CHANGELOG.md. This list holds only what is open.
    version); automatic talent detection; zones and a map; GM challenges (pp. 327 to 333); the small gaps in
    docs/core-coverage.md (Augment and Cyborg traits, cybernetics, identical items, the Orion multi-key, variable time
    limits, pastimes, other mission profiles).
-3. **She wants these; ask before you start each:** Casualties, Fatigue and Values optional rules (each with its own
-   switch, like Trauma, R125); R129 (rifle mode, every switch +2) and R130 (Exocomp: 1 Stress pays Opportunity 1), both
-   pending in rulings.json; NPC Squads (big: mockup first); ship class service years (needs research).
+3. **She wants these; ask before you start each:** NPC Squads (big: mockup first); ship class service years (needs
+   research). Done 12-26: R129, R130, and the Casualties and Fatigue and Values switches.
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
    15. The coverage shortlist: docs/coverage/missing-shortlist-1218.md.
