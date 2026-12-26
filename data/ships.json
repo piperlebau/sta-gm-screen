@@ -813,7 +813,8 @@
     "text": "See page 224."
    }
   ],
-  "missionProfile": ""
+  "missionProfile": "",
+  "look": "Shaped like a scarab beetle, with jets underneath and a large hatch in its belly; about 68 m long. Its nacelles glow blue (later purple)."
  },
  {
   "id": "jemhadar-battlecruiser",
@@ -897,7 +898,8 @@
     "text": "See page 225."
    }
   ],
-  "missionProfile": ""
+  "missionProfile": "",
+  "look": "About 640 m long and 570 m across, with a wide-arc torpedo launcher at the front and a beam emitter on top."
  },
  {
   "id": "shuttlepod",
@@ -950,7 +952,8 @@
     "text": "1 or 2, plus 2 passengers."
    }
   ],
-  "missionProfile": ""
+  "missionProfile": "",
+  "look": "A winged craft shaped like a small space shuttle, about the size of a minivan, with hatches on the roof, sides and rear; a pilot's chair, two seats behind, and two benches that double as bunks."
  },
  {
   "id": "shuttlecraft",
@@ -1011,7 +1014,8 @@
     "text": "Some carry an escape transporter. Opportunity cost 1."
    }
   ],
-  "missionProfile": ""
+  "missionProfile": "",
+  "look": "About 6 m long: a short shuttle with a distinctive nose, a big rear hatch, two nacelles and bench seats in the back."
  },
  {
   "id": "runabout",
@@ -1081,6 +1085,7 @@
     "text": "One module, fitted at a starbase, a surface facility or a ship with Extensive Shuttlebays. Opportunity cost 1 each: cargo, combat (+1 weapon damage and +2 Shields, escalation cost 1), long duration quarters for 4, passengers (10, or 40 for 2 hours in an emergency), or sensors (+1 Computers and Sensors and the High-Resolution Sensors talent). See page 234."
    }
   ],
-  "missionProfile": ""
+  "missionProfile": "",
+  "look": "About 23 m long, with wing pylons holding a swappable module (a mission module or sensor pod) and a warp core running along its spine."
  }
 ]

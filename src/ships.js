@@ -257,7 +257,7 @@ function openShipEntry(e) {
   const midScene = cur().round > 1 || state.chars.some(c => c.sceneId === cur().id && (c.acted || c.turns));
   showDrawer(
     e.title,
-    html`<p class="meta">${e.group}, <strong>${e.cost || ""}</strong></p><p>${e.summary}</p>${shipBlockHtml(e.ship)}
+    html`<p class="meta">${e.group}, <strong>${e.cost || ""}</strong></p><p>${e.summary}</p>${e.ship.look ? html`<p><b>Looks:</b> ${e.ship.look}</p>` : ""}${shipBlockHtml(e.ship)}
       <label for="shipName">Name (optional)</label><input id="shipName" type="text" maxlength="60" placeholder="${e.title}">
       <div class="addRow"><label for="shipSide">Add as</label><select id="shipSide"><option value="gm">NPC ship</option>
       <option value="crew">Player ship</option></select><button class="btn pri" data-s="addship" data-ship="${e.id}">Add to roster</button>

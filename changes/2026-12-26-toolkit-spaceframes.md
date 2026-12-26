@@ -19,3 +19,5 @@
 - Toolkit pages are cited as "Game Toolkit p. N" with no page button, since the rulebook viewer doesn't open that book.
 - The 15 Core classes have short descriptions too, so every spaceframe's notes describe the class. The Sheet "Ship class
   service years" has them in a Description column.
+- Every spaceframe and the five other NPC ships have a short physical description ("Looks:"), from the books first and
+  Memory Alpha second. It shows in a built ship's notes, the spaceframe library entry and the NPC ship drawer.

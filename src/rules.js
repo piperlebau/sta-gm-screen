@@ -932,6 +932,7 @@ function frameShip(SF, ch) {
         craft +
         "." +
         (F.about ? " " + F.about : "") +
+        (F.look ? " Looks: " + F.look : "") +
         (F.yearNote ? " " + F.yearNote : "")
     })
   };
