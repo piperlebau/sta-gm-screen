@@ -80,7 +80,7 @@ function attackDlg(c) {
     "Attack",
     html`<label for="kA">Attacker</label><select id="kA" data-tile-max="12">
       ${f.map(x => html`<option value="${x.id}"${x === a0 ? " selected" : ""}>${x.name}</option>`)}</select><label for="kW">Weapon</label>
-      <select id="kW"></select><label for="kT">Target</label><select id="kT" data-tile-max="12"></select><label for="kI" id="kIL">Injury</label><select id="kI">
+      <select id="kW"></select><div id="kRifle" class="cardBtns" hidden></div><label for="kT">Target</label><select id="kT" data-tile-max="12"></select><label for="kI" id="kIL">Injury</label><select id="kI">
       </select><div id="kIRo" class="k-row" hidden><span class="k-cap">Injury</span><p class="k-readout"><span class="k-ro-key" id="kIRoK"></span><span class="k-ro-txt" id="kIRoT"></span></p></div><div id="kChW" hidden><label for="kCh">Charged: took the Prepare minor action first</label><select id="kCh">
       <option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option>
       <option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option>
@@ -137,6 +137,17 @@ function attackFill(lists) {
       })
       .join("");
   }
+  // 32nd century: the Prepare switch between pistol and rifle (Technical Manual p. 43; R129)
+  const ro = rifleOpts(A, campYear(), WEAPONS()),
+    adv = A && !crewSide(A);
+  $("#kRifle").hidden = !ro.length;
+  $("#kRifle").innerHTML = ro
+    .map((o, i) =>
+      o.toRifle
+        ? html`<button type="button" class="btn" data-k="${"rifle" + i}"${adv && state.threat < 2 ? " disabled" : ""}>Rifle mode: ${o.rifle} (Prepare, ${adv ? "spend 2 Threat" : "+2 Threat"})</button>`
+        : html`<button type="button" class="btn" data-k="${"rifle" + i}">Back to ${o.pistol} (Prepare)</button>`
+    )
+    .join("");
   const lastI = A && A.lastAtk && weaponsFor(A)[+$("#kW").value] && weaponsFor(A)[+$("#kW").value].name === A.lastAtk.w ? A.lastAtk.i : "";
   const wNow = weaponsFor(A)[+$("#kW").value],
     io = injuryOpts(wNow),
@@ -256,7 +267,26 @@ function attackInput(ev) {
   $('[data-k="go"]').disabled = !!broke || wait;
   rowMarks();
 }
+// the rifle-mode switch (Technical Manual p. 43; R129): Escalation 2 each time to rifle mode, paid now; back is free
+function rifleDo(b) {
+  const A = state.chars.find(x => x.id === $("#kA").value),
+    o = rifleOpts(A, campYear(), WEAPONS())[+b.dataset.k.slice(5)];
+  if (!A || !o) return;
+  const adv = !crewSide(A);
+  if (o.toRifle && adv && state.threat < 2) return;
+  const w = rifleSwitch(A, o, WEAPONS());
+  if (o.toRifle) state.threat = adv ? state.threat - 2 : state.threat + 2;
+  addLog(A.name + (o.toRifle ? " switches to rifle mode: " + w.name + " (Prepare minor action; Escalation, " + (adv ? "2 Threat spent" : "+2 Threat") + ")." : " switches back to the " + w.name + " (Prepare minor action)."), A.sceneId);
+  save();
+  pools();
+  renderRoster();
+  attackFill(true);
+  const wi = weaponsFor(A).findIndex(x => x.name === w.name);
+  if (wi >= 0) $("#kW").value = String(wi);
+  attackFill(false);
+}
 onDlg("k", b => {
+  if (/^rifle\d+$/.test(b.dataset.k)) return rifleDo(b);
   const A = state.chars.find(x => x.id === $("#kA").value),
     T = state.chars.find(x => x.id === $("#kT").value),
     w = weaponsFor(A)[+$("#kW").value];

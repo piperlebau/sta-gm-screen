@@ -3,6 +3,11 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-26 R129 rifle mode and R130 the Exocomp's micro-replicator
+
+- 32nd century (campaign year 3100 or later): the attack window has "Rifle mode" for a Phaser type-2 or a Disruptor pistol: a Prepare minor action, +2 Threat each time (an adversary spends 2), no Opportunity; "Back to" the pistol is free (Technical Manual p. 43; R129).
+- An Exocomp obtaining gear can replicate a small tool or one-handed item whose Opportunity is 1 for 1 Stress instead ("1 Stress" on its line in Obtain gear; Species p. 46; R130). Escalation still applies.
+
 ## 2026-12-26 The GM screen on a phone
 
 - At phone width the GM's panels (roll, attack, hit, NPC maker and the rest) cover the whole screen, like the phone page's dialogs. Their tiles take the phone layout: the caption above, ratings small at the top left, tiles wrapping to fit; the roll's two columns stack; button bars wrap. Before, the roll and NPC maker tiles overlapped and were cut off.

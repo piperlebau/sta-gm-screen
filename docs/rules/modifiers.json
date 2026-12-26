@@ -1604,9 +1604,9 @@
 "kind": "ability",
 "book": "species",
 "page": 46,
-"effect": "Can make small tools and one-handed items: Opportunity 1 and 1 Stress each.",
-"handled": "missing",
-"where": "src/gearpanel.js:obtainDlg",
+"effect": "Small tools and one-handed items with Opportunity 1: 1 Stress each instead of the Opportunity (R130).",
+"handled": "code",
+"where": "src/gear.js:gearCost",
 "note": "Ruling R130 (to build): 1 Stress pays the Opportunity 1."
 },
 {
@@ -1737,8 +1737,8 @@
 "book": "tm",
 "page": 43,
 "effect": "Switching a programmable phaser to rifle is Escalation 2, no Opportunity.",
-"handled": "missing",
-"where": "src/attack.js:atkEsc",
+"handled": "code",
+"where": "src/attack.js:rifleDo",
 "note": "Ruling R129 (to build): every switch +2."
 },
 {

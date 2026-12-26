@@ -2524,9 +2524,9 @@
     ]
    ],
    "basis": "text",
-   "status": "pending",
+   "status": "active",
    "replaced_by": "",
-   "where": "",
+   "where": "src/rules.js:rifleSwitch",
    "source": "her 12-25 answers after a recheck of the books and a web search",
    "stale_markers": []
   },
@@ -2543,9 +2543,9 @@
     ]
    ],
    "basis": "silent",
-   "status": "pending",
+   "status": "active",
    "replaced_by": "",
-   "where": "",
+   "where": "src/gear.js:gearCost",
    "source": "her 12-25 answers after a recheck of the books and a web search",
    "stale_markers": []
   },

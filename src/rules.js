@@ -1713,3 +1713,28 @@ const KARAGITE = "Karagite Order of Heroism";
 const karagiteOk = (c, mission) => list(c && c.awards).includes(KARAGITE) && c.karagite !== mission;
 // an uncontrolled supporting character (Core p. 145) can't avoid Injuries; a player character's Injury may be passed to one
 const uncontrolled = c => !!c && c.kind === "support" && !!c.unctl;
+// ---- 32nd-century programmable-matter weapons (Technical Manual p. 43; ruling R129): a Prepare minor action switches a
+// Phaser type-2 to a Phaser rifle (type-3), or a Disruptor pistol to a Disruptor rifle, and back. Every switch to rifle mode
+// counts as Escalation: 2 Threat (an adversary spends 2), no Opportunity; back to the pistol is free. c.rifle: the pistol
+// now in rifle mode. Only in a campaign set in 3100 or later.
+const RIFLE_MODE = {"Phaser type-2": "Phaser rifle (type-3)", "Disruptor pistol": "Disruptor rifle"};
+function rifleOpts(c, year, wt) {
+  if (!c || +year < 3100) return [];
+  const has = n => list(c.attacks).some(a => a && a.name === n),
+    out = [];
+  for (const [p, r] of Object.entries(RIFLE_MODE)) {
+    if (c.rifle === p && has(r)) out.push({pistol: p, rifle: r, toRifle: false, cost: 0});
+    else if (has(p) && list(wt).some(w => w.name === r)) out.push({pistol: p, rifle: r, toRifle: true, cost: 2});
+  }
+  return out;
+}
+// make the switch on c's attacks; returns the weapon now in hand. The rifle's own Escalation is paid by the switch.
+function rifleSwitch(c, o, wt) {
+  const from = o.toRifle ? o.pistol : o.rifle,
+    to = list(wt).find(w => w.name === (o.toRifle ? o.rifle : o.pistol)) || {name: o.toRifle ? o.rifle : o.pistol};
+  c.attacks = list(c.attacks).map(a => (a && a.name === from ? Object.assign({}, to) : a));
+  c.rifle = o.toRifle ? o.pistol : "";
+  if (o.toRifle && !list(c.drawn).includes(o.rifle)) c.drawn = list(c.drawn).concat(o.rifle);
+  return to;
+}
+

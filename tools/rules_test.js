@@ -1356,6 +1356,22 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   check("gear: two items fit", R.gearOver({carried: [{id: "torch"}, {id: "beacon"}]}) === 0);
   check("gear: a third is one too many", R.gearOver({carried: [{id: "torch"}, {id: "beacon"}, {id: "imager"}]}) === 1);
   check("gear: the major department guess: the highest department if it's Security, Engineering or Medicine", R.gearGuessMajor({departments: {command: 2, security: 4, engineering: 3}}) === "security" && R.gearGuessMajor({departments: {science: 5, medicine: 4}}) === "" && R.gearGuessMajor({}) === "");
+  {
+    const wt = [{name: "Phaser type-2", size: "1H", cost: "Opp. 1"}, {name: "Phaser rifle (type-3)", size: "2H", cost: "Opp. 1, Esc. 2"}];
+    const c1 = R.gearCost([{k: "g", id: "toolkit", rep: true}, {k: "g", id: "armour", rep: true}, {k: "w", name: "Phaser type-2", rep: true}, {k: "w", name: "Phaser rifle (type-3)", rep: true}], {now: true, rep: true, wt});
+    eq("Exocomp micro-replicator: a small tool and a one-handed weapon at Opportunity 1 cost 1 Stress each instead; worn armour and a two-handed rifle don't qualify (Species p. 46; R130)",
+      [c1.stress, c1.opp, c1.lines.map(l => l.rep)], [2, 2, [true, false, true, false]]);
+    eq("not an Exocomp, or no hurry: no replicating", [R.gearCost([{k: "g", id: "toolkit", rep: true}], {now: true}).stress, R.gearCost([{k: "g", id: "toolkit", rep: true}], {now: false, rep: true}).stress], [0, 0]);
+  }
+  {
+    const wt = [{name: "Phaser type-2", severity: 4, size: "1H"}, {name: "Phaser rifle (type-3)", severity: 5, size: "2H"}],
+      c = {attacks: [{name: "Phaser type-2", severity: 4}], drawn: []};
+    eq("rifle mode: only in 3100 or later (Technical Manual p. 43; R129)", [R.rifleOpts(c, 2371, wt).length, R.rifleOpts(c, 3190, wt).map(o => [o.toRifle, o.cost])], [0, [[true, 2]]]);
+    const w = R.rifleSwitch(c, R.rifleOpts(c, 3190, wt)[0], wt);
+    eq("switched: the rifle in hand, its Escalation paid by the switch; back again is free", [w.name, c.attacks[0].name, c.drawn.includes("Phaser rifle (type-3)"), R.rifleOpts(c, 3190, wt).map(o => [o.toRifle, o.cost])], ["Phaser rifle (type-3)", "Phaser rifle (type-3)", true, [[false, 0]]]);
+    R.rifleSwitch(c, R.rifleOpts(c, 3190, wt)[0], wt);
+    eq("back to the pistol, and the next switch to rifle costs 2 again", [c.attacks[0].name, c.rifle, R.rifleOpts(c, 3190, wt)[0].cost], ["Phaser type-2", "", 2]);
+  }
   check("gear: pattern enhancers cost 3 as a set of three (Opportunity 1 each, pp. 240, 247)", R.gearCost([{k: "g", id: "enhancers"}], {now: true}).opp === 3);
   check("gear: The Great Material Continuum / Expert Quartermaster cut 1 Opportunity on one item (Core p. 106, Species p. 15)", R.gearCost([{k: "g", id: "enhancers"}], {now: true, cutOne: true}).opp === 2);
   check("gear: through a Merchant, a weapon not normally available adds 1 Threat (Core p. 138)", R.gearCost([{k: "w", name: "Disruptor pistol"}], {now: true, merchant: true, wt: [{name: "Disruptor pistol", cost: "Not available", size: "1H"}]}).rare === 1);

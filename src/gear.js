@@ -165,6 +165,9 @@ function roleCut(role, p, i) {
 // free (p. 238): no Opportunity or Escalation ("free", as for no hurry: R83). A gear-list item the GM must allow (gm) is not
 // normally available: through the Merchant, 1 Threat (p. 138). A science lab (p. 189): labs, the number set up this mission
 // before it; with Modular Laboratories (p. 224, o.modular) the first costs 0 and the second 1.
+// an Exocomp's micro-replicator (Species p. 46; ruling R130): a small tool or a one-handed item whose Opportunity is 1 may
+// be paid for with 1 Stress instead. Small tools: items carried in one hand (not large); one-handed weapons (1H).
+const repOk = i => !!i && (+i.opp || 0) === 1 && ((i.kind === "item" && !i.large) || (i.kind === "weapon" && /^1H$/i.test(String((i.w || {}).size || "").trim())));
 function gearCost(picks, o) {
   o = o || {};
   let merch = 0,
@@ -182,6 +185,8 @@ function gearCost(picks, o) {
       if (i.medical && o.sickbay) opp = Math.max(0, opp - 1);
       if (roleCut(o.role, p, i)) opp = Math.max(0, opp - 1);
       if (p.need) opp = esc = 0;
+      const rep = !!(o.rep && p.rep && !p.need && repOk(i) && o.now);
+      if (rep) opp = 0; // 1 Stress instead (R130)
       if (o.merchant && merch < 3 && opp) (opp = 0), merch++;
       if (i.id === "evsuit" && (o.deadly || o.suit32)) opp = 0;
       if (i.id === "armour" && o.uniformArmour) esc = 0;
@@ -191,11 +196,11 @@ function gearCost(picks, o) {
       if (!o.now) opp = esc = 0;
       // an item not normally available, through the Merchant's benefit: 1 Threat each (Core p. 138)
       const rare = (i.kind === "weapon" && /not available/i.test(String((i.w || {}).cost || ""))) || (i.kind !== "weapon" && i.gm) ? 1 : 0;
-      return {name: i.name, kind: i.kind, opp, esc, rare: o.now ? rare : 0, need: !!p.need};
+      return {name: i.name, kind: i.kind, opp, esc, rare: o.now ? rare : 0, need: !!p.need, rep, repOk: !!o.rep && o.now && !p.need && repOk(i)};
     }).filter(Boolean);
   // cutOne: The Great Material Continuum (Core p. 106) or Expert Quartermaster (Species p. 15), once a session: 1 less
   // Opportunity on one item (the first that costs any)
   const cut = o.cutOne ? lines.find(l => l.opp > 0) : null;
   if (cut) (cut.opp -= 1), (cut.cut = true);
-  return {lines, opp: lines.reduce((n, l) => n + l.opp, 0), esc: lines.reduce((n, l) => n + l.esc, 0), rare: lines.reduce((n, l) => n + l.rare, 0), cut: !!cut};
+  return {lines, opp: lines.reduce((n, l) => n + l.opp, 0), esc: lines.reduce((n, l) => n + l.esc, 0), rare: lines.reduce((n, l) => n + l.rare, 0), cut: !!cut, stress: lines.filter(l => l.rep).length};
 }

@@ -282,6 +282,7 @@ function obState() {
       cutOne: o.cut && !!cutOneBy(c),
       uniformArmour: o.uarm,
       suit32: o.suit32 && campYear() >= 3100,
+      rep: /^exocomp$/i.test(speciesName(c)), // the micro-replicator (Species p. 46; R130)
       labs: lab.used,
       modular: lab.modular
     }),
@@ -316,10 +317,12 @@ function obDraw() {
     const tag = {item: "Item", worn: "Worn", team: "Team", trait: "Scene trait", weapon: "Weapon"}[l.kind] || "Item",
       inf = infos[i] || {},
       what = [inf.kind === "worn" ? "Protection " + inf.prot : "", inf.large ? "Two-handed: fills both hands" : "", inf.kind === "team" || inf.kind === "trait" ? "A scene trait" + (inf.potency > 1 ? ", Potency " + inf.potency : "") : ""].filter(Boolean).join(", "),
-      price = o.now ? (l.need ? "Free: needed" : [l.opp ? "Opp. " + l.opp : "", l.esc ? "Esc. " + l.esc : "", l.rare ? "1 Threat" : ""].filter(Boolean).join(" · ") || "Free") : "Free",
+      price = o.now ? (l.need ? "Free: needed" : l.rep ? "1 Stress" + (l.esc ? " · Esc. " + l.esc : "") : [l.opp ? "Opp. " + l.opp : "", l.esc ? "Esc. " + l.esc : "", l.rare ? "1 Threat" : ""].filter(Boolean).join(" · ") || "Free") : "Free",
       // an item needed for the task ahead is the GM's to grant free (Core p. 238): one at a time, only when time matters
+      // an Exocomp replicates it for 1 Stress instead of its Opportunity (Species p. 46; R130), while the Stress track has room
+      rep = l.repOk ? html`<button type="button" class="btn" data-ob="${"rep" + i}" aria-pressed="${String(!!l.rep)}"${!l.rep && (c.stress || 0) + cost.stress >= (c.stressMax || 0) ? " disabled" : ""} aria-label="${"Replicate " + l.name + " for 1 Stress"}">1 Stress</button>` : "",
       need = o.now && (l.need || l.opp || l.esc) ? html`<button type="button" class="btn" data-ob="${"need" + i}" aria-pressed="${String(!!l.need)}" aria-label="${"Needed for the task ahead: " + l.name + " free"}">Needed</button>` : "";
-    return html`<li><span><i class="sub">${tag}</i> <b>${l.name}</b>${what ? html` <span class="sub">${what}</span>` : ""}</span><span class="obCost">${price}</span>${need}<button type="button" class="btn" data-ob="${"rm" + i}" aria-label="${"Remove " + l.name}">Remove</button></li>`;
+    return html`<li><span><i class="sub">${tag}</i> <b>${l.name}</b>${what ? html` <span class="sub">${what}</span>` : ""}</span><span class="obCost">${price}</span>${rep}${need}<button type="button" class="btn" data-ob="${"rm" + i}" aria-label="${"Remove " + l.name}">Remove</button></li>`;
   });
   const lb = labOk(c),
     body = html`${o.ask ? html`<div class="row"><p class="svGear"><b>Asked for</b> on their phone.</p><button type="button" class="btn" data-ob="decline">Decline</button></div>` : ""}<label for="obTime">Time</label><select id="obTime"><option value="calm"${o.now ? "" : " selected"}>No hurry (Free)</option><option value="now"${o.now ? " selected" : ""}>Time matters (Pay the costs)</option></select>
@@ -397,6 +400,7 @@ onDlg("ob", b => {
     if (id === "lab" && o.picks.some(p => p.id === "lab")) return obDraw(); // one lab a scene (Core p. 189)
     o.picks = o.picks.concat(k === "w" ? {k: "w", name: id} : {k: "g", id}).slice(0, 8);
   } else if (/^need\d+$/.test(v)) o.picks = o.picks.map((p, i) => (i === +v.slice(4) ? Object.assign({}, p, {need: !p.need}) : p));
+  else if (/^rep\d+$/.test(v)) o.picks = o.picks.map((p, i) => (i === +v.slice(3) ? Object.assign({}, p, {rep: !p.rep}) : p));
   else if (/^rm\d+$/.test(v)) o.picks = o.picks.filter((_, i) => i !== +v.slice(2));
   o.mom = null;
   obDraw();
@@ -447,6 +451,9 @@ function obApply() {
   }
   const cutBy = cost.cut ? cutOneBy(c) : "";
   if (cutBy) c.cutUsed = state.sessionStart;
+  // the micro-replicator's Stress (Species p. 46; R130)
+  const repd = cost.lines.filter(l => l.rep).map(l => l.name);
+  if (repd.length) c.stress = Math.min(c.stressMax || 0, (c.stress || 0) + repd.length);
   const paid = mom + threat > 0;
   if (paid) {
     state.momentum = Math.max(0, (state.momentum || 0) - mom);
@@ -460,6 +467,7 @@ function obApply() {
       " obtains " +
       words +
       (needed.length ? " Needed for the task ahead, so free: " + needed.join(", ") + "." : "") +
+      (repd.length ? " Replicated with the micro-replicator: " + repd.join(", ") + ", " + repd.length + " Stress (Species p. 46)." : "") +
       (seller ? " Bought from " + seller.who.name + " (" + seller.rule + "): 2 Threat of it." : "") +
       (o.now && o.merchant && merchantFor(c) ? " " + merchantFor(c).name + "'s Merchant benefit used for this adventure (Core p. 138)." : "") +
       (cutBy ? " " + cutBy + " used for this session." : ""),

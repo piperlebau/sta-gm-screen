@@ -3432,6 +3432,32 @@ async def calls1225(b):
     check("no page errors (calls1225)", not errs, errs[:2])
 
 
+async def rifle1226(b):
+    """2026-12-26, R129 and R130: in a 32nd-century campaign the attack window switches a Phaser type-2 to rifle mode for 2
+    Threat and back for free (Technical Manual p. 43); an Exocomp replicates a small tool for 1 Stress instead of its
+    Opportunity (Species p. 46)."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC, {"attacks": [{"name": "Phaser type-2", "type": "Ranged", "injury": "Stun or Deadly", "severity": 4, "size": "1H", "qualities": "Charge", "cost": "Standard"}]})
+    await pg.evaluate(NPC, ["Klingon Warrior", "npc1"])
+    await pg.evaluate("state.campaign = {year: 3190}; state.threat = 0; save(); attackDlg(charById('pc1'))"); await pg.wait_for_timeout(200)
+    check("32nd century: the attack window offers rifle mode", await pg.locator('#kRifle [data-k="rifle0"]').count() == 1 and "+2 Threat" in await pg.inner_text("#kRifle"))
+    await pg.click('#kRifle [data-k="rifle0"]'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[charById('pc1').attacks.map(a => a.name).join(), state.threat, weaponsFor(charById('pc1'))[+$('#kW').value].name]")
+    check("rifle mode: the rifle in hand and selected, 2 Threat added", r == ["Phaser rifle (type-3)", 2, "Phaser rifle (type-3)"], r)
+    await pg.click('#kRifle [data-k="rifle0"]'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[charById('pc1').attacks.map(a => a.name).join(), state.threat]")
+    check("back to the pistol for free", r == ["Phaser type-2", 2], r)
+    await pg.evaluate("closeDlg(); state.campaign = {year: 2371}; attackDlg(charById('pc1'))"); await pg.wait_for_timeout(150)
+    check("24th century: no rifle mode", await pg.locator('#kRifle button').count() == 0)
+    await pg.evaluate("closeDlg(); const c = charById('pc1'); c.species = 'Exocomp'; c.stress = 0; state.momentum = 0; state.threat = 0; obtainDlg(c); dlg.ob.now = true; dlg.ob.picks = [{k: 'g', id: 'toolkit'}]; obDraw()"); await pg.wait_for_timeout(150)
+    check("Exocomp: the toolkit can be replicated for 1 Stress", await pg.locator('[data-ob="rep0"]').count() == 1)
+    await pg.click('[data-ob="rep0"]'); await pg.wait_for_timeout(100)
+    await pg.evaluate("obApply()"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[charById('pc1').stress, state.threat, list(charById('pc1').gear.carried).some(g => g.id === 'toolkit')]")
+    check("replicated: 1 Stress, no Threat for the Opportunity, the toolkit carried", r == [1, 0, True], r)
+    check("no page errors (rifle1226)", not errs, errs[:2])
+
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
