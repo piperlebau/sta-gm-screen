@@ -3487,6 +3487,50 @@ async def optional1226(b):
     check("no page errors (optional1226)", not errs, errs[:2])
 
 
+async def squads1226(b):
+    """2026-12-26, NPC squads (Allies and Adversaries p. 11; R150, R151), behind the Campaign switch: add Minor NPCs as one
+    squad; the leader's roll has the members' assist dice and buys one die at most; attacks +1 severity per two standing; a
+    hit Defeats a member, more for Momentum; a squad from separate Minor NPCs; Split up; extended task Impact."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC, {})
+    await pg.evaluate("openNpc(byId['npc-klingon-warrior'])"); await pg.wait_for_timeout(150)
+    check("switch off: no squad choice in the NPC drawer", await pg.locator("#npcSquad").count() == 0)
+    await pg.evaluate("closeDetail(); state.campaign = {squads: true}; save(); openNpc(byId['npc-klingon-warrior'])"); await pg.wait_for_timeout(150)
+    await pg.fill("#npcCount", "4"); await pg.check("#npcSquad"); await pg.click('[data-s="add"]'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("(c => [c && c.name, c && c.squad.members.length, state.chars.filter(x => x.src === c.src).length, sqStanding(c), sqBonus(c)])(state.chars.find(x => x.squad))")
+    check("4 Klingon Warriors added as one squad card", r == ["Klingon Warrior squad", 3, 1, 4, 2], r)
+    await pg.evaluate("closeDetail(); const c = state.chars.find(x => x.squad); c.id = 'sq'; save(); renderRoster(); openRoll(charById('sq'))"); await pg.wait_for_timeout(200)
+    await pg.click('[data-pickfor="rAttr"] [data-pk="daring"]'); await pg.click('[data-pickfor="rDept"] [data-pk="security"]'); await pg.wait_for_timeout(150)
+    check("a squad buys one die at most", await pg.evaluate("$('#rBuy').max") == "1")
+    await pg.click("#rGo"); await pg.wait_for_timeout(250)
+    r = await pg.evaluate("[list(roll.sqDice).length, document.querySelectorAll('#rResult .rDie').length]")
+    check("the leader's roll carries 3 assist dice, one per other member", r[0] == 3 and r[1] >= 5, r)
+    await pg.evaluate("closeDlg(); state.threat = 5; attackDlg(charById('sq'))"); await pg.wait_for_timeout(200)
+    await pg.evaluate("$('#rMode') && ($('#rMode').value = 'digital')")
+    sev = await pg.evaluate("(() => { const A = charById('sq'), w = weaponsFor(A)[+$('#kW').value]; return [+w.severity, atkBase({weapon: w, sqSev: sqBonus(A)})]; })()")
+    check("a squad's attack: +2 severity with 4 standing", sev[1] == sev[0] + 2, sev)
+    await pg.evaluate("closeDlg(); state.momentum = 3; hitDlg(charById('sq'))"); await pg.wait_for_timeout(200)
+    await pg.fill("#hSqN", "1"); await pg.dispatch_event("#hSqN", "input"); await pg.wait_for_timeout(150)
+    check("hitting the squad: one member, and one more for 2 Momentum", "2 members defeated" in (await pg.inner_text("#hOpts")).lower(), await pg.inner_text("#hOpts"))
+    await pg.click('[data-h="squad"]'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[sqStanding(charById('sq')), state.momentum, charById('sq').defeated]")
+    check("2 Defeated, 2 Momentum spent, the leader still up", r == [2, 1, False], r)
+    # an extended task worked by the squad: Impact +1 (2 standing)
+    await pg.evaluate("""() => { const sc = cur(); sc.tracks.push({id: 'k1', name: 'Breach the door', kind: 'extended', size: 12, done: 0, diff: 2, res: 1, bt: 0}); tracks = sc.tracks; save(); renderTracks(); recordOn(sc.tracks[0]); }"""); await pg.wait_for_timeout(150)
+    await pg.select_option("#rSq", "sq"); await pg.fill("#rDept", "3"); await pg.dispatch_event("#rDept", "input"); await pg.wait_for_timeout(100)
+    check("extended task: the squad adds Impact +1 for 2 standing", "Fills 3 boxes" in await pg.inner_text("#rOut"), await pg.inner_text("#rOut"))
+    await pg.evaluate("closeDlg(); sqSplit(charById('sq'))"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[!!charById('sq').squad, state.chars.filter(x => /Klingon Warrior/.test(x.name)).length, state.chars.filter(x => /Klingon Warrior/.test(x.name) && x.defeated).length]")
+    check("Split up: every member its own card again, the Defeated still Defeated", r == [False, 4, 2], r)
+    # a squad made from separate Minor NPCs, mixed kinds allowed (R151)
+    await pg.evaluate(NPC, ["Romulan Uhlan", "u1"])
+    await pg.evaluate("squadDlg(charById('u1'))"); await pg.wait_for_timeout(150)
+    await pg.evaluate("document.querySelectorAll('.sqPick').forEach(x => x.checked = !state.chars.find(c => c.id === x.value).defeated); $('#dlgOk').click()"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[charById('u1').squad.members.length, sqStanding(charById('u1'))]")
+    check("Make a squad: the other Minor NPCs here join, any kind", r == [2, 3], r)
+    check("no page errors (squads1226)", not errs, errs[:2])
+
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:

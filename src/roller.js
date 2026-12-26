@@ -76,7 +76,7 @@ function openRoll(c) {
       <div id="rResult" aria-live="polite"></div><div class="rBar"><div class="rRaw"><label for="rMode">Dice</label><select id="rMode">
       <option value="digital"${realDice() ? "" : " selected"}>Roll for me</option><option value="manual"${realDice() ? " selected" : ""}>I will type in what was rolled</option></select>
       <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
-      <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">${field("rADie", "Assist die, if any", 0, 0, 20)}${field("rADie2", "Second assist die, if any", 0, 0, 20)}<div id="rSuiteW" hidden>${field("rADie3", "Ship's second die (Advanced Sensor Suites)", 0, 0, 20)}</div></div></div><div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b><span id="rRoA" class="rRoW" hidden></span><span id="rRoD" class="rRoW" hidden></span>
+      <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20"><div id="rSqW" hidden><label for="rSqDice">The squad's assist dice, one per member</label><input id="rSqDice" type="text" inputmode="numeric" placeholder="7 12"></div>${field("rADie", "Assist die, if any", 0, 0, 20)}${field("rADie2", "Second assist die, if any", 0, 0, 20)}<div id="rSuiteW" hidden>${field("rADie3", "Ship's second die (Advanced Sensor Suites)", 0, 0, 20)}</div></div></div><div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b><span id="rRoA" class="rRoW" hidden></span><span id="rRoD" class="rRoW" hidden></span>
       <div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div></div><p id="rBoxSay" class="rBoxSay" hidden></p><div id="rBoxes" class="rBoxes" hidden></div><div class="trkBtns k-foot">
       <button type="button" class="btn pri" data-r="applyhit" id="rApply" hidden>Apply the hit</button><button type="button" class="btn pri" data-r="done" id="rDone" hidden>Done</button><button type="button" class="btn pri" data-r="reroll" id="rRR" hidden>Re-roll</button>
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button><button type="button" class="lnk rModeL" data-r="mode" id="rModeL"></button>
@@ -373,7 +373,8 @@ function rollSetup() {
   const who = rollWho(),
     fat = fatigueTask(who, $("#rAttr").value, 0),
     side = rollSide(),
-    buy0 = num("rBuy", 0),
+    // a squad buys one die at most; its assist dice don't count (Allies and Adversaries p. 11)
+    buy0 = who && who.squad ? Math.min(1, num("rBuy", 0)) : num("rBuy", 0),
     db0 = diceBuy(num("rFree", 0), buy0),
     useM0 = side === "crew" && $("#rUseM").checked ? Math.min(state.momentum, db0.cost) : 0,
     xm = rollExtra(who, side),
@@ -470,6 +471,8 @@ function rollSetup() {
     auto: old ? tm.diff : tm.auto + extraOf(who, $("#rAttr").value),
     ex: extraOf(who, $("#rAttr").value),
     assistOne: tm.assistOne,
+    // the squad's members standing assist the leader, each with its own ratings (Allies and Adversaries p. 11)
+    sq: who && who.squad && $("#rAttr").value && $("#rDept").value ? sqAssists(who, $("#rAttr").value, $("#rDept").value) : [],
     opp: oppInfo(), // someone resists (opposed.js)
     tm,
     rows
@@ -485,6 +488,8 @@ const rollMinds = who =>
     .filter(x => x.m);
 // real dice (mockup E1): one box per die, in the foot so they never scroll away (common.js paintDiceBoxes)
 function diceBoxes(s, c) {
+  const sw = $("#rSqW");
+  if (sw) sw.hidden = !(s.manual && !roll.applied && list(s.sq).length); // a squad's assist dice (Allies and Adversaries p. 11)
   const wrap = $("#rBoxes");
   if (!wrap) return {lead: 0, as: "", names: []};
   if (!s.manual || roll.applied) {
@@ -703,7 +708,7 @@ function rollInput(ev) {
           "'s turn this round (Core p. 291)" +
           (asw.acted ? "; they have already acted." : ".");
   // free dice use up the extra-dice slots, so the stepper stops where a task reaches 5d20
-  const mb = diceBuy(num("rFree", 0) + ((s.tm && s.tm.free) || 0), 0).maxBuy;
+  const mb = Math.min(diceBuy(num("rFree", 0) + ((s.tm && s.tm.free) || 0), 0).maxBuy, rollWho() && rollWho().squad ? 1 : 9);
   $("#rBuy").max = String(mb);
   if (num("rBuy", 0) > mb) {
     $("#rBuy").value = String(mb);
@@ -795,7 +800,7 @@ function rollShow() {
       at: s.at,
       ad: s.sad ?? s.ad,
       af: s.af,
-      more: (roll.assist3 ? [{v: roll.assist3, at: s.at, ad: s.sad ?? s.ad, af: s.af, range: s.arange || 0}] : []).concat(roll.assist2 ? [{v: roll.assist2, at: s.at2, ad: s.ad2, af: s.af2}] : []),
+      more: (roll.assist3 ? [{v: roll.assist3, at: s.at, ad: s.sad ?? s.ad, af: s.af, range: s.arange || 0}] : []).concat(roll.assist2 ? [{v: roll.assist2, at: s.at2, ad: s.ad2, af: s.af2}] : [], list(roll.sqDice)),
       diff: s.diff,
       range: s.range,
       arange: s.arange || 0,
@@ -873,7 +878,8 @@ function rollShow() {
     roll.dice.map((v, i) => dcol(v, i, s.target, s.sdept ?? s.dept, s.focus, tagged && i === 0 ? pname : "")).join("") +
     (roll.assist ? dcol(roll.assist, -1, s.at, s.sad ?? s.ad, s.af, as1, compA) : "") +
     (roll.assist3 ? dcol(roll.assist3, -1, s.at, s.sad ?? s.ad, s.af, as1 + ", second die", compA) : "") +
-    (roll.assist2 ? dcol(roll.assist2, -1, s.at2, s.ad2, s.af2, as2n) : "");
+    (roll.assist2 ? dcol(roll.assist2, -1, s.at2, s.ad2, s.af2, as2n) : "") +
+    list(roll.sqDice).map(m => dcol(m.v, -1, m.at, m.ad, false, m.name)).join("");
   const pa = roll.attack && !roll.ship ? roll.attack : null,
     word = pa ? (ok ? "Hit" : "Miss") : ok ? "Success" : cost ? "Success, at a cost" : "Failure",
     line =
@@ -1113,6 +1119,7 @@ onDlg("r", b => {
       state.threat = Math.max(0, state.threat + s.addT - s.spendT + sx.add - sx.spend);
       rollGain(rollWho(), s);
       if (roll.attack) roll.attack.talSev = (s.tm && s.tm.sev) || 0; // To Battle!
+      if (roll.attack) roll.attack.sqSev = rollWho() && rollWho().squad ? sqBonus(rollWho()) : 0; // a squad (A&A p. 11)
       // the Deadly cost is in s.addT or s.spendT (Killer's Instinct and the like waive it: rollSetup)
       const c = rollWho();
       if (c && s.pay.personal) {
@@ -1179,6 +1186,9 @@ onDlg("r", b => {
     }
     roll.setup = s;
     roll.dice = dice;
+    // the squad's assist dice (Allies and Adversaries p. 11): rolled, or typed with real dice
+    const typed = s.manual ? ($("#rSqDice").value.match(/\d+/g) || []).map(Number).filter(v => v >= 1 && v <= 20) : [];
+    roll.sqDice = list(s.sq).map((m, i) => Object.assign({}, m, {v: s.manual ? typed[i] || 0 : d20(), range: s.range})).filter(m => m.v);
     roll.assist = assist;
     roll.assist2 = assist2;
     roll.assist3 = assist3;

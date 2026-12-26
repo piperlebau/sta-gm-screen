@@ -2904,6 +2904,44 @@
     ]
    ],
    "where": "src/play.js:fvShut"
+  },
+  {
+   "date": "2026-12-26",
+   "by": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "source": "her 12-26 answers (evidence; a web search found nothing more)",
+   "stale_markers": [],
+   "basis": "text",
+   "id": "R150",
+   "topic": "NPC squads: counting for severity and Impact",
+   "ruling": "+1 for every two members standing, the leader included (4 standing: +2; 3: +1).",
+   "pages": [
+    [
+     "aa",
+     11
+    ]
+   ],
+   "where": "src/rules.js:sqBonus"
+  },
+  {
+   "date": "2026-12-26",
+   "by": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "source": "her 12-26 answers (evidence; a web search found nothing more)",
+   "stale_markers": [],
+   "basis": "text",
+   "id": "R151",
+   "topic": "NPC squads: mixed kinds",
+   "ruling": "A squad may hold any Minor NPCs (the book: all the Minor NPCs in one zone); each member assists with its own ratings.",
+   "pages": [
+    [
+     "aa",
+     11
+    ]
+   ],
+   "where": "src/roster.js:squadDlg"
   }
  ]
 }

@@ -8,7 +8,8 @@ const isMelee = w => /melee/i.test(w.type || "");
 // personal weapon qualities (Core pp. 241 to 242): a Charge adds Area, Intense or Piercing after the Prepare minor action
 const pQuals = a => wQual(a.weapon).concat(a.charge ? [a.charge] : []);
 // talSev: Severity a talent adds to this attack once rolled (To Battle!, Species Sourcebook p. 65)
-const atkBase = a => Math.max(1, (+a.weapon.severity || 1) - (a.charge === "Area" ? 1 : 0) + (a.talSev || 0));
+// sqSev: a squad's +1 for every two members standing (Allies and Adversaries p. 11; R150)
+const atkBase = a => Math.max(1, (+a.weapon.severity || 1) - (a.charge === "Area" ? 1 : 0) + (a.talSev || 0) + (a.sqSev || 0));
 // what a target could drop when disarmed (Core p. 293): 1 Momentum for a one-handed weapon, 2 for a two-handed one
 function disarmOpts(T) {
   const held = list(T && T.attacks).filter(

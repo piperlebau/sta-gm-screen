@@ -1756,4 +1756,31 @@ function rifleSwitch(c, o, wt) {
   if (o.toRifle && !list(c.drawn).includes(o.rifle)) c.drawn = list(c.drawn).concat(o.rifle);
   return to;
 }
+// ---- NPC squads (Allies and Adversaries p. 11; an optional rule behind its Campaign switch; rulings R150, R151): Minor
+// NPCs acting as one, on the leader's card. c.squad = {members: [NPC objects, each with defeated]}; the leader is the card
+// itself. One turn and one set of actions; the leader rolls and each other member standing assists with its own ratings;
+// a squad buys one die at most; attacks +1 severity and extended tasks +1 Impact for every two standing, the leader
+// included (R150); members may be any Minor NPCs (R151).
+const squadsOn = () => typeof state !== "undefined" && !!(state && state.campaign && state.campaign.squads);
+const sqMembers = c => list(c && c.squad && c.squad.members).filter(m => m && !m.defeated);
+const sqStanding = c => (c && c.squad ? sqMembers(c).length + (c.defeated ? 0 : 1) : 0);
+const sqBonus = c => Math.floor(sqStanding(c) / 2);
+// the assist dice: each member standing, with the leader's attribute and department in its own ratings (Core p. 255)
+const sqAssists = (c, attr, dept) =>
+  sqMembers(c).map(m => {
+    const d = +((m.departments || {})[dept] || 0);
+    return {name: m.name, at: Math.min(20, +((m.attributes || {})[attr] || 0) + d), ad: d, af: false};
+  });
+// an attack on the squad: one member Defeated, and each more one the attacker pays for (2 Momentum, 1 with Area); the
+// leader goes last. Returns the names Defeated.
+function sqHit(c, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const m = sqMembers(c)[0];
+    if (m) (m.defeated = true), out.push(m.name);
+    else if (!c.defeated) (c.defeated = true), out.push(c.name);
+  }
+  return out;
+}
+const sqHitCost = (extra, area) => Math.max(0, extra) * (area ? 1 : 2);
 

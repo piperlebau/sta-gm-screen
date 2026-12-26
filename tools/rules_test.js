@@ -1380,6 +1380,14 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     R.recoverStress(c, 1);
     eq("recovering from Fatigue clears the once-a-Fatigue mark", [c.fvPaid, c.shut], [false, ""]);
   }
+  {
+    const m = (n, d) => ({name: n, attributes: {daring: 9}, departments: {security: d}, defeated: false}),
+      L = {name: "Lead", kind: "minor", squad: {members: [m("A", 2), m("B", 1), m("C", 0)]}};
+    eq("NPC squads: 4 standing, +2; the members assist with their own ratings (Allies and Adversaries p. 11; R150, R151)",
+      [R.sqStanding(L), R.sqBonus(L), R.sqAssists(L, "daring", "security").map(x => [x.at, x.ad])], [4, 2, [[11, 2], [10, 1], [9, 0]]]);
+    eq("a hit Defeats members first, the leader last; extra members cost 2 Momentum each, 1 with Area", [R.sqHit(L, 2), R.sqStanding(L), R.sqBonus(L), R.sqHitCost(2, false), R.sqHitCost(2, true)], [["A", "B"], 2, 1, 4, 2]);
+    eq("then the leader", [R.sqHit(L, 2), L.defeated, R.sqStanding(L)], [["C", "Lead"], true, 0]);
+  }
   check("gear: pattern enhancers cost 3 as a set of three (Opportunity 1 each, pp. 240, 247)", R.gearCost([{k: "g", id: "enhancers"}], {now: true}).opp === 3);
   check("gear: The Great Material Continuum / Expert Quartermaster cut 1 Opportunity on one item (Core p. 106, Species p. 15)", R.gearCost([{k: "g", id: "enhancers"}], {now: true, cutOne: true}).opp === 2);
   check("gear: through a Merchant, a weapon not normally available adds 1 Threat (Core p. 138)", R.gearCost([{k: "w", name: "Disruptor pistol"}], {now: true, merchant: true, wt: [{name: "Disruptor pistol", cost: "Not available", size: "1H"}]}).rare === 1);

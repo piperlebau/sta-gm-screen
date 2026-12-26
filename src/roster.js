@@ -175,6 +175,58 @@ function npcChips(c) {
       : html`<button class="chip" data-c="esc${String(i)}" aria-label="Add ${n} for ${String(escCost(c, n))} Threat as it enters the scene (Escalation, Core p. 347)" title="The book adds it when the NPC is brought into the scene">${n}: add for ${String(escCost(c, n))} Threat</button>`
   )}`;
 }
+// make a squad, or add to one: the other Minor NPCs here, ticked, join this card's squad (Allies and Adversaries p. 11)
+function squadDlg(c) {
+  dlg.sqFor = c.id;
+  const others = state.chars.filter(x => x !== c && x.kind === "minor" && !x.squad && x.sceneId === c.sceneId && !x.defeated && !isShip(x));
+  openDlg(
+    c.squad ? "Add to " + c.name + "'s squad" : "Make a squad led by " + c.name,
+    html`<p>The Minor NPCs in one zone act as one squad: one turn, the leader rolls and every other member assists. Five or fewer works best.</p>
+      ${others.map(x => html`<label class="chk"><input type="checkbox" class="sqPick" value="${x.id}"${others.length + sqStanding(c) <= 5 ? " checked" : ""}> ${x.name}</label>`)}
+      <p class="cite">Rules: Allies and Adversaries p. 11.</p>`,
+    c.squad ? "Add to the squad" : "Make the squad",
+    () => {
+      const L = charById(dlg.sqFor);
+      if (!L) return;
+      const ids = [...document.querySelectorAll(".sqPick:checked")].map(x => x.value),
+        join = state.chars.filter(x => ids.includes(x.id));
+      if (!join.length) return;
+      L.squad = {members: list(L.squad && L.squad.members).concat(join.map(x => Object.assign({}, x, {squad: null})))};
+      state.chars = state.chars.filter(x => !ids.includes(x.id));
+      addLog(L.name + " leads a squad: " + join.map(x => x.name).join(", ") + " join (Allies and Adversaries p. 11).", L.sceneId);
+      save();
+      renderRoster();
+      closeDlg();
+    }
+  );
+}
+// a complication on a squad is cancelled by leaving one member behind: Defeated (Allies and Adversaries p. 11)
+function sqLeave(c) {
+  const m = sqMembers(c)[0];
+  if (!m) return;
+  m.defeated = true;
+  addLog(c.name + "'s squad leaves " + m.name + " behind to cancel a complication: Defeated (Allies and Adversaries p. 11).", c.sceneId);
+  save();
+  renderRoster();
+}
+// Interpose (1 Threat): the squad takes an attack aimed at an aligned NPC within Reach (Allies and Adversaries p. 11)
+function sqInterpose(c) {
+  if (state.threat < 1) return;
+  state.threat -= 1;
+  addLog(c.name + "'s squad interposes: the attack on an NPC within Reach targets the squad instead (1 Threat, Allies and Adversaries p. 11).", c.sceneId);
+  save();
+  pools();
+  renderRoster();
+}
+// back to one card each; Defeated members stay Defeated
+function sqSplit(c) {
+  const ms = list(c.squad && c.squad.members).map(m => Object.assign({}, m, {id: m.id && !charById(m.id) ? m.id : uid(), sceneId: c.sceneId, squad: null}));
+  c.squad = null;
+  state.chars.push(...ms);
+  addLog(c.name + "'s squad splits up: each member has its own card again.", c.sceneId);
+  save();
+  renderRoster();
+}
 function npcBtns(c) {
   if (isCrew(c)) return "";
   const R = npcRules(c);
@@ -182,8 +234,19 @@ function npcBtns(c) {
     R.fastRecovery && list(c.injuries).some(j => j.sev) ? html`<button class="btn" data-c="fastrec">Fast Recovery</button>` : ""
   }${hasTalent(c, "Threat Gesture") && !c.defeated && c.gestured !== c.sceneId ? html`<button class="btn" data-c="gesture">Threat Gesture</button>` : ""}${
     commodoreOk(c) ? html`<button class="btn" data-c="commodore">Commodore: give 1 Determination</button>` : ""
-  }<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>`;
+  }<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>${sqBtns(c)}`;
 }
+// NPC squads (Allies and Adversaries p. 11): form one from the Minor NPCs here, and the squad's own actions
+function sqBtns(c) {
+  if (!squadsOn() || c.kind !== "minor" || isShip(c)) return "";
+  const others = state.chars.filter(x => x !== c && x.kind === "minor" && !x.squad && x.sceneId === c.sceneId && !x.defeated && !isShip(x));
+  return html`${others.length ? html`<button class="btn" data-c="squp">${c.squad ? "Add to the squad" : "Make a squad"}</button>` : ""}${
+    c.squad && sqMembers(c).length && !c.defeated
+      ? html`<button class="btn" data-c="sqleave">Leave one behind</button><button class="btn" data-c="sqint"${state.threat < 1 ? " disabled" : ""}>Interpose: 1 Threat</button>`
+      : ""
+  }${c.squad ? html`<button class="btn" data-c="sqsplit">Split up</button>` : ""}`;
+}
+const sqLine = c => (c.squad ? html`<p class="cmean"><b>Squad</b> ${String(sqStanding(c))} of ${String(list(c.squad.members).length + 1)} standing: the leader rolls, ${String(sqMembers(c).length)} assist; attacks and Impact +${String(sqBonus(c))}; buys 1 die at most (Allies and Adversaries p. 11).</p>` : "");
 function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
   const fat = isFatigued(c),
@@ -199,7 +262,7 @@ function cardHtml(c) {
       .join(". ");
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
-    ${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values or a Directive fits the moment: a re-roll, a die set to 1, or a talent for the scene.</p>` : ""}${holdsPT(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>` : ""}
+    ${sqLine(c)}${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values or a Directive fits the moment: a re-roll, a die set to 1, or a talent for the scene.</p>` : ""}${holdsPT(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>` : ""}
     <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? shut + " shut down. Tap to change." : "Tap to choose what shuts down."}">Fatigued: +1 Difficulty, ${shut ? shut + " shut down" : "choose " + (shutCount(c) > 1 ? "two attributes" : "an attribute") + " to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
@@ -375,6 +438,10 @@ $("#roster").addEventListener("click", ev => {
     }
     if (a === "fat") return shutDlg(c);
     if (a === "nval") return npcValueDlg(c);
+    if (a === "squp") return squadDlg(c);
+    if (a === "sqleave") return sqLeave(c);
+    if (a === "sqint") return sqInterpose(c);
+    if (a === "sqsplit") return sqSplit(c);
     if (a === "commodore") return commodoreDlg(c);
     if (a === "fastrec") return fastRecDlg(c);
     if (a === "gesture") return gestureDlg(c);
@@ -598,6 +665,10 @@ function hitDlg(c) {
       ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${getDownWho(c).length ? html`<label class="chk"><input id="hGetDown" type="checkbox"> Get Down! (${getDownWho(c).join(", ")}): in cover, within Close range of them: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone || getDownWho(c).length ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
       ${isCrew(c) && hasTalent(c, "Adaptive Shielding") ? html`<label class="chk"><input id="hEnergy" type="checkbox"> An energy weapon: roll for Adaptive Shielding first</label>` : ""}${c.kind === "minor" && !hasTalent(c, "Durable") ? html`<label class="chk"><input id="hTough" type="checkbox"> Tougher than they look: a trait lets this Minor NPC avoid it</label>` : ""}
       <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>${medusaBtn(c)}${
+        c.squad && sqMembers(c).length && !c.defeated
+          ? html`<p class="k-group-label">The squad</p>${field("hSqN", "More members hit (the attacker pays for each)", 0, 0, sqStanding(c) - 1)}<label class="chk"><input id="hSqA" type="checkbox"> An Area weapon: 1 Momentum each, not 2</label>`
+          : ""
+      }${
         c.kind === "pc" && hasSpecial(c, "Because We Feel Like It") && !detUsed(c, "bwgain")
           ? html`<div class="trkBtns"><button type="button" class="btn" data-bwg="go">Because We Feel Like It: gain 1 Determination for being attacked (once an adventure)</button></div>`
           : ""
@@ -628,6 +699,12 @@ function hitDlg(c) {
           pay = npcSpend(c, sev, state.threat, !!c.ally);
         o = (c.ally || pay.ok ? hAct("avoid", "Evade: spend " + sev + " Threat (" + why + ")", why + ": this Minor NPC may avoid it. No Injury.", true) : "") + (injuryDefeats(c, n) ? hAct("down", hitStun() ? "Knocked out" : "Killed", c.name + " is Defeated (Core p. 291).", !(c.ally || pay.ok)) : take) + ff;
         if (!c.ally && !pay.ok) note = " Not enough Threat to avoid it.";
+      } else if (c.squad && sqMembers(c).length && !c.defeated) {
+        // a squad: one member takes the Injury and is Defeated; each more one costs the attacker (Allies and Adversaries p. 11)
+        const k = 1 + clamp(num("hSqN", 0), 0, sqStanding(c) - 1),
+          pay = sqHitCost(k - 1, $("#hSqA") && $("#hSqA").checked);
+        o = hAct("squad", k === 1 ? "One member Defeated" : k + " members Defeated", (pay ? pay + " Momentum from the pool. " : "") + "Then " + (sqStanding(c) - k) + " standing: a squad loses a member per hit.", true);
+        if (pay > state.momentum) note = " Not enough Momentum in the pool for " + (k - 1) + " more.";
       } else if ((c.kind === "minor" || (c.kind === "support" && !c.stressMax)) && injuryDefeats(c, n)) {
         o = hAct("down", hitStun() ? "Knocked out" : "Killed", c.name + " is Defeated (Core p. 291).", true) + ff;
         note = " This character cannot avoid Injuries.";
@@ -824,6 +901,13 @@ function applyHit(c, h, a) {
       why += "; Wrathful: +2 Threat";
     }
     addLog(c.name + " " + why + ".", c.sceneId);
+  } else if (a === "squad") {
+    const k = 1 + clamp(num("hSqN", 0), 0, sqStanding(c) - 1),
+      pay = sqHitCost(k - 1, $("#hSqA") && $("#hSqA").checked);
+    if (pay > state.momentum) return;
+    state.momentum -= pay;
+    const who = sqHit(c, k);
+    addLog(c.name + ": " + who.join(", ") + (who.length === 1 ? " is" : " are") + " Defeated" + (pay ? " (" + pay + " Momentum for the extra " + (k === 2 ? "one" : "ones") + ")" : "") + "; " + sqStanding(c) + " standing (Allies and Adversaries p. 11).", c.sceneId);
   } else if (a === "down") {
     c.defeated = true;
     c.injuries.push({name: type === "Deadly" ? "Killed" : "Unconscious", type, sev});
@@ -898,7 +982,9 @@ function openNpc(e) {
     html`<p class="meta">${e.group}, <strong>${e.cost || ""}</strong></p><div class="addRow">
       <label for="npcCount">How many</label>
       <input id="npcCount" type="number" inputmode="numeric" value="${typeof npcPickCount !== "undefined" && npcPickCount ? npcPickCount : 1}" min="1" max="8">
-      <button class="btn pri" data-s="add" data-npc="${e.id}">Add to roster</button></div><p class="sub" id="addMsg" aria-live="polite">
+      <button class="btn pri" data-s="add" data-npc="${e.id}">Add to roster</button></div>${
+        squadsOn() && e.npc && e.npc.category === "minor" ? html`<label class="chk"><input type="checkbox" id="npcSquad"> As one squad: the leader rolls, the others assist (two or more)</label>` : ""
+      }<p class="sub" id="addMsg" aria-live="polite">
       </p><p>${e.summary}</p>${statBlockHtml(e.npc)}${e.npc && e.npc.notes ? html`<p class="sub">${e.npc.notes}</p>` : ""}${npcLore(e)}`,
     e.page
       ? "Core Rulebook, page " + e.page
@@ -925,11 +1011,19 @@ onDrawer("s", b => {
     if (!e) return;
     const n = clamp(num("npcCount", 1), 1, 8);
     npcPickCount = 0;
-    const have = state.chars.filter(c => c.src === e.npc.id).length;
-    for (let i = 0; i < n; i++) state.chars.push(fromNpc(e.npc, n > 1 || have ? e.title + " " + (have + i + 1) : e.title));
+    const have = state.chars.filter(c => c.src === e.npc.id).length,
+      made = Array.from({length: n}, (_, i) => fromNpc(e.npc, n > 1 || have ? e.title + " " + (have + i + 1) : e.title));
+    // as one squad (Allies and Adversaries p. 11): the first is the leader and holds the others
+    if (n > 1 && $("#npcSquad") && $("#npcSquad").checked) {
+      const L = made[0];
+      L.name = e.title + " squad";
+      L.squad = {members: made.slice(1)};
+      state.chars.push(L);
+      addLog(L.name + ": " + n + " " + e.title + " acting as one squad (Allies and Adversaries p. 11).", L.sceneId);
+    } else state.chars.push(...made);
     save();
     renderRoster();
-    $("#addMsg").textContent = "Added " + n + " to the roster.";
+    $("#addMsg").textContent = "Added " + n + " to the roster" + (n > 1 && $("#npcSquad") && $("#npcSquad").checked ? ", as one squad." : ".");
     return;
   }
   if (a === "libdel") {

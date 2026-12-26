@@ -239,10 +239,13 @@ function editTrack(t) {
   );
 }
 function recordOn(t) {
+  // a squad working on an extended task: +1 Impact for every two members standing (Allies and Adversaries p. 11; R150)
+  const sqs = squadsOn() ? state.chars.filter(x => x.squad && x.sceneId === cur().id && !x.defeated) : [],
+    sqI = () => (sqs.find(x => x.id === ($("#rSq") || {}).value) ? sqBonus(sqs.find(x => x.id === $("#rSq").value)) : 0);
   const calc = () =>
     isC(t)
       ? Math.max(1, t.impact - t.res) + Math.max(0, Math.min(3, num("rThreat", 0)))
-      : Math.max(0, Math.max(1, num("rDept", 3) - t.res) + Math.floor(Math.max(0, num("rMom", 0)) / 2) - Math.max(0, num("rComp", 0)));
+      : Math.max(0, Math.max(1, num("rDept", 3) - t.res) + sqI() + Math.floor(Math.max(0, num("rMom", 0)) / 2) - Math.max(0, num("rComp", 0)));
   openDlg(
     isC(t) ? "Record trigger: " + t.name : "Record success: " + t.name,
     html`${
@@ -253,7 +256,7 @@ function recordOn(t) {
               field("rMom", "Momentum spent on additional progress (2 per extra box, from the pool)", 0, 0, 12, 2) +
               field("rComp", "Complications used to reduce Impact", 0, 0, 5)
           )
-    }<p id="rOut" class="out"></p>${guideOn() ? raw(guideTrack(t)) : ""}
+    }${!isC(t) && sqs.length ? html`<label for="rSq">Worked by a squad</label><select id="rSq"><option value="">No squad</option>${sqs.map(x => html`<option value="${x.id}">${x.name}: Impact +${String(sqBonus(x))}</option>`)}</select>` : ""}<p id="rOut" class="out"></p>${guideOn() ? raw(guideTrack(t)) : ""}
       <p class="sub">Impact = rating, less Resistance ${t.res} (never below 1)${isC(t) ? ", plus Threat." : ", plus 1 per 2 Momentum, less 1 per complication."}</p>`,
     "Fill boxes",
     () => {

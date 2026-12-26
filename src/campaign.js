@@ -17,7 +17,8 @@ const campDefault = () => ({
   // Casualties and Fatigue and Values (23rd Century Campaign Guide pp. 18 and 19; 12-26)
   trauma: false,
   casualties: false,
-  fatigueValues: false
+  fatigueValues: false,
+  squads: false
 });
 function campSpecies() {
   const seen = new Set();
@@ -83,6 +84,8 @@ function campaignDlg() {
       <p class="hint">When a scene with starship combat ends: each player character rolls a d20 for each breach the crew's ship suffered, for injured and killed crew.</p>
       ${chk("cpFV", "Fatigue and Values (23rd Century Campaign Guide)", c.fatigueValues)}
       <p class="hint">A player character may tie a value to an attribute: when Fatigue shuts that attribute down, they gain 1 Determination.</p>
+      ${chk("cpSq", "NPC squads (Allies and Adversaries)", c.squads)}
+      <p class="hint">Minor NPCs act as one squad on one card: the leader rolls, the others assist, attacks and Impact grow with its size.</p>
       <label for="cpCode">Campaign code for players</label><textarea id="cpCode" readonly rows="3"></textarea>
       <div class="trkBtns"><button type="button" class="btn" data-cp="copy">Copy code</button>
       ${state.campaign ? html`<button type="button" class="btn" data-cp="clear">Clear settings</button>` : ""}</div>
@@ -118,7 +121,8 @@ function campRead() {
     history: $("#cpHist").checked,
     trauma: !!($("#cpTrauma") && $("#cpTrauma").checked),
     casualties: !!($("#cpCas") && $("#cpCas").checked),
-    fatigueValues: !!($("#cpFV") && $("#cpFV").checked)
+    fatigueValues: !!($("#cpFV") && $("#cpFV").checked),
+    squads: !!($("#cpSq") && $("#cpSq").checked)
   };
 }
 function campInput(ev) {

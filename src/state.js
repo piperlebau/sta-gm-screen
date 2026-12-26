@@ -89,6 +89,8 @@ function normalize(s) {
     c.detUsed = c.detUsed && typeof c.detUsed === "object" && !Array.isArray(c.detUsed) ? c.detUsed : {};
     // positions in a fight (rules.js cleanStance) and the round of an extra major action (rules.js extraMajorUsed)
     // a ship's Reroute Power, Prepare at Tactical, warp core and Secondary Reactors (batch 3, rules.js)
+    // an NPC squad (Allies and Adversaries p. 11): the other members, each a Minor NPC object
+    if (c.squad) c.squad = c.kind === "minor" && typeof c.squad === "object" ? {members: list(c.squad.members).filter(m => m && typeof m === "object" && m.name).map(m => Object.assign({}, m, {defeated: !!m.defeated}))} : null;
     if (c.kind === "ship") {
       c.sceneBreaches = Math.max(0, parseInt(c.sceneBreaches, 10) || 0); // breaches this scene, for Casualties
       c.rerouted = [...new Set(list(c.rerouted).concat(c.reroute ? [c.reroute] : []))].filter(k => SYS.includes(k)); // Reroute Power (rules.js); c.reroute was one system

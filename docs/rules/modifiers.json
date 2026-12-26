@@ -2111,9 +2111,9 @@
 "book": "aa",
 "page": 11,
 "effect": "A squad may buy only one extra die; its assist dice don't count.",
-"handled": "n/a",
-"where": "src/rules.js:diceBuy",
-"note": "Optional rule; no squad model. Not modelled in the app (rechecked 2026-12-25)."
+"handled": "code",
+"where": "src/roller.js:rollSetup",
+"note": "Built 12-26 behind the NPC squads switch."
 },
 {
 "mechanic": "bought-dice",
@@ -2871,9 +2871,9 @@
 "book": "aa",
 "page": 11,
 "effect": "Optional squads: 1 Threat to redirect an attack onto the squad.",
-"handled": "n/a",
-"where": "src/push.js:spendDlg",
-"note": "Optional rule; no squad model. Not modelled in the app (rechecked 2026-12-25)."
+"handled": "code",
+"where": "src/roster.js:sqInterpose",
+"note": "Built 12-26 behind the NPC squads switch."
 },
 {
 "mechanic": "threat-spends",

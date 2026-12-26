@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-26 NPC squads (Allies and Adversaries p. 11), an optional rule
+
+- Campaign settings: "NPC squads", off by default. Mockup row S, approved.
+- Add Minor NPCs "As one squad" from the NPC drawer, or "Make a squad" from a Minor NPC's card with the other Minor NPCs in the scene (any kinds, R151). The squad is the leader's card: "Squad: 4 of 5 standing".
+- The leader's roll adds an assist die for each other member standing, with that member's ratings; a squad buys one die at most. Attacks get +1 severity and extended tasks +1 Impact ("Worked by a squad") for every two standing, the leader included (R150).
+- A hit on the squad Defeats one member; more members cost the attacker 2 Momentum each (1 with an Area weapon). "Leave one behind" cancels a complication; "Interpose: 1 Threat"; "Split up" gives each member its own card again.
+
 ## 2026-12-26 Allies and Adversaries page numbers fixed; NPC squads mockup
 
 - Every Allies and Adversaries page the app cited was 4 too high: the book's PDF has 4 front pages and its pages carry no number the text keeps, so the page files counted PDF pages. 87 citations in code, data and tests, and the registers' A&A pages, are now the printed pages (the book's own index: Gorn Hegemony p. 60, NPC squads p. 11); each checked against the printed page's text. tools/lookup/prepare_pages.py has the offset for this book (KNOWN).
