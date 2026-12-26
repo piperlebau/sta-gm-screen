@@ -2,14 +2,15 @@
 // Species come from Core, the Species Sourcebook and, for Gorn, Tholian and Borg, Allies and Adversaries. Creature rules are paraphrased from Core pp. 350-352.
 const GEN_EXTRA_SPECIES = [
   // species outside Core and the Species Sourcebook whose +1s a book prints: [name, +1s ("any": the GM picks any three),
-  // description in our own words, where seen (Memory Alpha), era, the book (Allies and Adversaries: Gorn p. 60, Tholian p. 92,
+  // description in our own words, where seen (Memory Alpha), the era first seen (all three in Enterprise, Memory Alpha
+  // 12-26; ruling R155), the book (Allies and Adversaries: Gorn p. 60, Tholian p. 92,
   // Borg p. 36)]. The 25 species with invented +1s were removed at the owner's request (12-25).
   [
     "Gorn",
     ["daring", "fitness", "reason"],
     "Cold-blooded reptilians, about two metres tall and far stronger than most humanoids.",
     "Lower Decks and earlier series",
-    "after",
+    "ent",
     "Allies and Adversaries"
   ],
 
@@ -18,7 +19,7 @@ const GEN_EXTRA_SPECIES = [
     ["control", "daring", "fitness"],
     "Crystalline non-humanoids who prize punctuality and accuracy and fiercely guard their borders.",
     "earlier series; mentioned in The Next Generation and Deep Space Nine",
-    "tng",
+    "ent",
     "Allies and Adversaries"
   ],
 
@@ -27,7 +28,7 @@ const GEN_EXTRA_SPECIES = [
     "any",
     "Cybernetic drones of the Collective, linked in one hive mind and directed by the Borg Queen.",
     "The Next Generation, Voyager, First Contact",
-    "tng",
+    "ent",
     "Allies and Adversaries"
   ]
 ];
@@ -910,7 +911,8 @@ function genPerson(o, ctx) {
     group: o.group || (typeof NF_GROUP !== "undefined" && NF_GROUP[o.aff]) || GEN_GROUP[o.aff] || o.aff,
     homemade: true,
     generated: true,
-    era: "TNG",
+    // the NPC filter's era code for the campaign's era (tags.js NF_ERA_CODE); the TNG era when none is set
+    era: {ent: "ENT", c23: "TOS", tng: "TNG", late24: "TNG", c25: "PIC", c32: "DIS32"}[campEra(state.campaign)] || "TNG",
     page: 0,
     blurb:
       o.blurb ||
@@ -1071,38 +1073,28 @@ function genSpeciesOptions(sel, aff, find) {
       .trim(),
     ok = t => !f || t.toLowerCase().includes(f);
   const bookE = DATA.filter(x => x.section === "species"),
+    // the era each species is first seen on screen (ruling R155); "" when it isn't seen on screen
     eraOf = t => {
       const b = bookE.find(x => x.title === t);
-      if (b) return b.era || "tng";
+      if (b) return b.eraFrom || "";
       const x = GEN_EXTRA_SPECIES.find(x => x[0] === t);
-      return x ? x[4] : "tng";
-    };
+      return x ? x[4] : "";
+    },
+    era = campEra(state.campaign),
+    seen = t => (era ? eraIdx(eraOf(t)) >= 0 && eraIdx(eraOf(t)) <= eraIdx(era) : true);
   // Gorn, Tholian and Borg: their +1s are printed in Allies and Adversaries, so they sit with the book species
   const book = bookE.map(x => x.title).concat(GEN_EXTRA_SPECIES.map(x => x[0])).sort(),
     all = new Set(book);
-  const common = (GEN_COMMON[aff] || []).filter(t => all.has(t) && ok(t) && eraOf(t) !== "other");
+  const common = (GEN_COMMON[aff] || []).filter(t => all.has(t) && ok(t) && seen(t));
   const o = t => html`<option value="${t}"${t === sel ? " selected" : ""}>${t}</option>`;
   const grp = (label, l) => (l.length ? html`<optgroup label="${raw(label)}">${raw(l.join(""))}</optgroup>` : "");
   const rest = t => ok(t) && !common.includes(t);
+  // with a campaign era: the eras up to it first, then the rest under one "ask" heading; without one, every era in order
+  const upTo = era ? CAMP_ERAS.slice(0, eraIdx(era) + 1) : CAMP_ERAS;
   return (
-    grp(
-      "Usual for this group",
-      common.map(t => o(t))
-    ) +
-    grp(
-      "TNG era, stats in your books",
-      book.filter(t => rest(t) && eraOf(t) === "tng").map(t => o(t))
-    ) +
-    grp(
-      "Just after the TNG era (Lower Decks, Prodigy)",
-      book
-        .filter(t => rest(t) && eraOf(t) === "after")
-        .map(t => o(t))
-    ) +
-    grp(
-      "Other eras, stats in your books",
-      book.filter(t => rest(t) && eraOf(t) === "other").map(t => o(t))
-    )
+    grp("Usual for this group", common.map(t => o(t))) +
+    upTo.map(e => grp("First seen: " + e.name, book.filter(t => rest(t) && eraOf(t) === e.id).map(t => o(t)))).join("") +
+    grp(era ? "Not seen by " + eraName(era) + " (ask your group)" : "Not seen on screen", book.filter(t => rest(t) && (era ? !seen(t) : eraIdx(eraOf(t)) < 0)).map(t => o(t)))
   );
 }
 function genDlg() {

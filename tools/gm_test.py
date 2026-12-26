@@ -107,13 +107,17 @@ async def features(b):
     check("Help: firing explains damage and spends nothing", "If it hits:" in await pg.inner_text("#rGuide") and await pg.evaluate("state.threat") == th); await pg.click("#dlgCancel")
     await pg.evaluate("document.querySelector('#newScene').click()"); await pg.click('[data-end="here"]'); await pg.wait_for_timeout(100)
     check("a new scene restores ship shields", await pg.evaluate("state.chars.filter(c => c.kind === 'ship').every(c => c.shields === c.shieldsMax && !(c.persist || []).length)"))
-    await pg.click("#campBtn"); await pg.fill("#cpYear", "2371"); await pg.select_option("#cpScope", "near"); await pg.wait_for_timeout(50)
-    await pg.click("#cpList summary"); await pg.check('.cpSp[value="Kelpien"]'); await pg.uncheck("#cpHw-ferenginar"); await pg.wait_for_timeout(50)
+    await pg.click("#campBtn"); await pg.select_option("#cpEra", "tng"); await pg.dispatch_event("#cpEra", "input")
+    check("picking an era fills in its typical year", await pg.input_value("#cpYear") == "2371")
+    await pg.select_option("#cpScope", "era"); await pg.dispatch_event("#cpScope", "input"); await pg.wait_for_timeout(50)
+    await pg.click("#cpList summary")
+    check("seen by the TNG era: a species first seen in the 23rd century is in, one first seen in Lower Decks isn't", await pg.is_checked('.cpSp[value="Kelpien"]') and not await pg.is_checked('.cpSp[value="Brikar"]'))
+    await pg.check('.cpSp[value="Brikar"]'); await pg.uncheck("#cpHw-ferenginar"); await pg.wait_for_timeout(50)
     code = await pg.input_value("#cpCode"); await pg.click("#dlgOk"); await pg.wait_for_timeout(100)
     cmp = await pg.evaluate("state.campaign")
-    check("campaign settings save the year, species changes and options", cmp["year"] == 2371 and cmp["species"] == {"scope": "near", "plus": ["Kelpien"], "minus": []} and "ferenginar" not in cmp["homeworlds"] and len(cmp["homeworlds"]) == 3, cmp)
+    check("campaign settings save the era, year, species changes and options", cmp["era"] == "tng" and cmp["year"] == 2371 and cmp["species"] == {"scope": "era", "plus": ["Brikar"], "minus": []} and "ferenginar" not in cmp["homeworlds"] and len(cmp["homeworlds"]) == 3, cmp)
     check("campaign code holds the same settings", json.loads(base64.urlsafe_b64decode(code.split(":", 1)[1] + "==").decode()) == cmp)
-    check("the log notes the campaign settings", await pg.evaluate("state.log.some(x => /Campaign settings saved. Campaign year 2371/.test(x.text))"))
+    check("the log notes the campaign settings", await pg.evaluate("state.log.some(x => /Campaign settings saved. TNG era. Campaign year 2371/.test(x.text))"))
     check("NPC notes travel into the roster", await pg.evaluate("fromNpc(Object.assign({}, byId['npc-section-31-operative'].npc, {notes: 'Met on Starbase 47.'}), 'Op').notes") == "Met on Starbase 47.")
     await pg.evaluate("(() => { const c = fromShip({scale: 3, systems: {weapons: 9, structure: 8}, departments: {security: 2}}, 'Shuttle Galileo', 'crew'); c.id = 'nw'; c.notes = 'phasers, one torpedo'; state.chars.push(c); const o = fromShip({scale: 3, systems: {}, departments: {}, weapons: [{name: 'Old phaser banks', range: 'Medium', damage: 5}, {name: 'Old torpedoes', range: 'Long', damage: 4}]}, 'Old Ship', 'crew'); o.id = 'ow'; state.chars.push(o); save(); renderRoster(); })()")
     await pg.click('#roster .card[data-id="nw"] [data-c="fire"]'); await pg.wait_for_timeout(100)
@@ -329,11 +333,11 @@ async def features(b):
     await pg.click('[data-gk="person"]'); await pg.wait_for_timeout(150)
     check("usual species for the group are listed first", await pg.evaluate("document.querySelector('#gSp optgroup').label") == "Usual for this group")
     groups = await pg.evaluate("[...document.querySelectorAll('#gSp optgroup')].map(g => g.label)")
-    check("maker species are grouped by era", "TNG era, stats in your books" in groups and "Other eras, stats in your books" in groups and groups.index("TNG era, stats in your books") < groups.index("Other eras, stats in your books"), groups)
+    check("with no campaign era, maker species are grouped by the era they're first seen, in order", groups[1:4] == ["First seen: Enterprise", "First seen: 23rd century", "First seen: TNG era"], groups)
     check("species from other eras are kept out of the usual list", await pg.evaluate("[...document.querySelectorAll('#gSp optgroup')[0].querySelectorAll('option')].every(o => o.value !== 'Klingon QuchHa\\'')"))
     await pg.fill("#gSpFind", "gor"); await pg.wait_for_timeout(150)
     check("typing finds a species and picks it", await pg.input_value("#gSp") == "Gorn" and "Gorn" in await pg.inner_text("#gPrev"))
-    check("Gorn are filed just after the TNG era", await pg.evaluate("document.querySelector('#gSp option[value=\"Gorn\"]').parentElement.label") == "Just after the TNG era (Lower Decks, Prodigy)")
+    check("Gorn are filed as first seen in Enterprise (Memory Alpha)", await pg.evaluate("document.querySelector('#gSp option[value=\"Gorn\"]').parentElement.label") == "First seen: Enterprise")
     await pg.click('[data-gk="creature"]'); await pg.wait_for_timeout(150); await pg.select_option("#gTier", "major"); await pg.select_option("#gSz", "huge"); await pg.fill("#gKw", "venomous, armored"); await pg.wait_for_timeout(200)
     prev = await pg.inner_text("#gPrev"); check("creature maker: size, type and keywords", "Massive" in prev and "Venomous" in prev, prev[:200]); await pg.click("#dlgCancel")
     await pg.evaluate("""(() => { state.chars.push({id: 'sv1', name: 'Lt. Mira Okafor', kind: 'pc', rank: 'Lieutenant', role: 'Science Officer', pronouns: 'she/her', sceneId: cur().id, stress: 2, stressMax: 10, det: 1, injuries: [], defeated: false,
@@ -3487,6 +3491,29 @@ async def optional1226(b):
     check("no page errors (optional1226)", not errs, errs[:2])
 
 
+
+
+async def era1226(b):
+    """2026-12-26, the campaign's era (R154, R155): an era with no year typed still sets the year; the NPC maker's species
+    list follows the era (species first seen later under one 'ask' heading); the spaceframe builder starts in the era's
+    year; a made NPC carries the era for the NPC filters."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.click("#campBtn"); await pg.select_option("#cpEra", "c23"); await pg.dispatch_event("#cpEra", "input")
+    check("the 23rd century fills in 2265", await pg.input_value("#cpYear") == "2265")
+    await pg.fill("#cpYear", "2381"); await pg.dispatch_event("#cpYear", "input")
+    check("a year typed moves the era to match", await pg.input_value("#cpEra") == "late24")
+    await pg.select_option("#cpEra", "c23"); await pg.dispatch_event("#cpEra", "input"); await pg.click("#dlgOk"); await pg.wait_for_timeout(100)
+    check("saved: the era and its year", await pg.evaluate("[state.campaign.era, state.campaign.year]") == ["c23", 2265])
+    await pg.evaluate("genDlg()"); await pg.wait_for_timeout(150)
+    groups = await pg.evaluate("[...document.querySelectorAll('#gSp optgroup')].map(g => g.label)")
+    check("in the 23rd century the maker lists eras up to it, then the rest to ask about", "First seen: TNG era" not in groups and "Not seen by 23rd century (ask your group)" in groups and "First seen: 23rd century" in groups, groups)
+    check("Vorta (first seen in the TNG era) is under 'ask'", await pg.evaluate("document.querySelector('#gSp option[value=\"Vorta\"]').parentElement.label") == "Not seen by 23rd century (ask your group)")
+    await pg.click("#dlgCancel")
+    await pg.evaluate("editShip(null)"); await pg.click('[data-sfopen="1"]')
+    check("the spaceframe builder starts in the campaign's year", await pg.input_value("#sfYear") == "2265")
+    await pg.click("#dlgCancel")
+    check("a made NPC is filed under the campaign's century", await pg.evaluate("genNpc({kind: 'person', tier: 'minor', aff: 'Starfleet', role: 'security', seed: 3}, genCtx()).era") == "TOS")
+    check("no page errors (era)", not errs, errs[:2])
 
 async def toolkit1226(b):
     """2026-12-26, the Game Toolkit's spaceframes (pp. 6 to 28; R152): 17 classes in the builder, the mission pod picker

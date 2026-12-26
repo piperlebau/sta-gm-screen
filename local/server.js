@@ -173,7 +173,7 @@ const server = http.createServer(async (req, res) => {
         for (const g of gms) sse(g, "players", {players: players.size, chars: onlineChars()}); }
       return;
     }
-    if (p === "/api/campaign") { const c = state && state.campaign; return json(res, 200, {campaign: c && typeof c === "object" ? {v: 1, year: +c.year || 0, minAge: +c.minAge || 18, species: c.species || null, homeworlds: Array.isArray(c.homeworlds) ? c.homeworlds : [], vigilante: !!c.vigilante, history: !!c.history} : null}); }
+    if (p === "/api/campaign") { const c = state && state.campaign; return json(res, 200, {campaign: c && typeof c === "object" ? {v: 1, era: typeof c.era === "string" && /^[a-z0-9]{1,8}$/.test(c.era) ? c.era : "", year: +c.year || 0, minAge: +c.minAge || 18, species: c.species || null, homeworlds: Array.isArray(c.homeworlds) ? c.homeworlds : [], vigilante: !!c.vigilante, history: !!c.history} : null}); }
     if (p === "/api/state" && req.method === "GET") { if (!gm) return json(res, 403, {error: "gm only"}); return json(res, 200, {state}); }
     if (p === "/api/state" && req.method === "PUT") { if (!gm) return json(res, 403, {error: "gm only"}); const b = await body(req, 8e6); if (!b || b.v !== 1) return json(res, 400, {error: "bad state"}); state = b; persist(); broadcast(); return json(res, 200, {ok: true}); }
     if (p === "/api/action" && req.method === "POST") {

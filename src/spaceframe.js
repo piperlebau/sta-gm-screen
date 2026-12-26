@@ -7,7 +7,8 @@ const sfTalents = () =>
     .filter(e => e && /^Starship talents/.test(e.group || "")) // the Core's and the 24th Century guide's (c24 p. 23: usable at creation)
     .sort((a, b) => a.title.localeCompare(b.title));
 function spaceframeDlg() {
-  const year = (state.campaign && +state.campaign.year) || 2371;
+  // the campaign's year, else its era's typical year (R154), else the Core book's default era
+  const year = (state.campaign && +state.campaign.year) || (CAMP_ERAS.find(e => e.id === campEra(state.campaign)) || {}).year || 2371;
   dlg.sf = {frame: "", profile: "", anySys: "", ptalent: "", more: [], record: "", pod: "", x: "", year, refits: [], name: "", registry: "", side: "crew", tch: {}, crew: "", mrSys: "", mrFrom: "", mrTo: ""};
   openDlg(
     "Build from a spaceframe",
@@ -17,7 +18,7 @@ function spaceframeDlg() {
       <p class="hint">A Federation ship gets "U.S.S." in front of its name unless you type another prefix.</p>
       <div class="two"><span><label for="sfSide">Whose ship</label><select id="sfSide"><option value="crew">The players' ship</option><option value="gm">An NPC ship</option></select></span>
       <span id="sfCrewW"><label for="sfCrew">NPC crew quality</label><select id="sfCrew"><option value="">Choose</option>${Object.keys(CREWQ).map(q => sfOpt(q, q))}</select></span></div>
-      ${field("sfYear", "Year of play", year, 2100, 2500)}
+      ${field("sfYear", "Year of play", year, 2100, 3200)}
       <label for="sfFrame">Spaceframe</label><select id="sfFrame"></select>
       <label for="sfProf">Mission profile</label><select id="sfProf">${SPACEFRAMES.profiles.map(p => sfOpt(p.id, p.name + " (" + (p.book ? p.book + " " : "") + "p. " + p.page + ")"))}</select><p class="sub" id="sfProfOnly" hidden></p>
       <div id="sfAnyW"><label for="sfAny">The mission profile adds 1 to</label><select id="sfAny">${SYS.map(k => sfOpt(k, cap(k)))}</select></div>

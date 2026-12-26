@@ -82,6 +82,16 @@ SERIES = {"TOS": "The Original Series", "TAS": "The Animated Series", "TNG": "Th
 FILMS = ["", "The Motion Picture", "The Wrath of Khan", "The Search for Spock", "The Voyage Home", "The Final Frontier", "The Undiscovered Country", "Generations", "First Contact",
          "Insurrection", "Nemesis", "Star Trek (2009)", "Into Darkness", "Beyond", "Section 31"]
 def seen_names(codes): return [FILMS[int(c[4:])] if c.startswith("film") else SERIES.get(c, c) for c in codes or []]
+# the era a species is first seen on screen (ruling R155), from the series codes: Discovery counts as the 23rd century
+# (its first seasons) unless the entry says otherwise ("from"); Short Treks and the Section 31 film need a "from"
+ERA_ORDER = ["ent", "c23", "tng", "late24", "c25", "c32"]
+CODE_ERA = {"ENT": "ent", "TOS": "c23", "TAS": "c23", "SNW": "c23", "DIS": "c23", "TNG": "tng", "DS9": "tng", "VOY": "tng", "LD": "late24", "PRO": "late24", "PIC": "c25"}
+CODE_ERA.update({f"film{n}": "c23" for n in (1, 2, 3, 4, 5, 6, 11, 12, 13)}); CODE_ERA.update({f"film{n}": "tng" for n in (7, 8, 9, 10)})
+def era_from(er):
+    if er.get("from"): return er["from"]
+    es = [CODE_ERA[c] for c in er.get("seen") or [] if c in CODE_ERA]
+    return min(es, key=ERA_ORDER.index) if es else ""
+ERA_NAME = {"ent": "Enterprise", "c23": "the 23rd century", "tng": "the TNG era", "late24": "the late 24th century", "c25": "the 25th century", "c32": "the 32nd century"}
 ERA_WORD = {"tng": "Seen in the TNG era", "after": "Seen just after the TNG era (Lower Decks, Prodigy)", "other": "Not seen in the TNG era"}
 def species_entry(s, group, book):
     d = []
@@ -92,10 +102,10 @@ def species_entry(s, group, book):
     for t in s.get("talents") or []: d.append("Talent, " + t["name"] + ": " + t["text"])
     if s.get("notes"): d.append(s["notes"])
     er = ERA.get(s["name"]) or {}
-    if er: d.append(ERA_WORD[er["era"]] + ". On screen in: " + ", ".join(seen_names(er.get("seen"))) + "." + (" " + er["note"] if er.get("note") else "") + " (Memory Alpha)")
+    if er: d.append(("First seen on screen: " + ERA_NAME[era_from(er)] if era_from(er) else "Not seen on screen") + ". On screen in: " + ", ".join(seen_names(er.get("seen"))) + "." + (" " + er["note"] if er.get("note") else "") + " (Memory Alpha)")
     return {"id": "sp-" + book + "-" + s["id"], "section": "species", "group": group, "title": s["name"], "cost": s.get("attributes") or "", "summary": s.get("summary") or "", "explain": s.get("summary") or "", "details": d,
             "page": s.get("page") or 0, "book": book, "keywords": ["species", s.get("trait") or ""] + [t["name"] for t in s.get("talents") or []] + (["tng era"] if er.get("era") == "tng" else []), "ability": ab or None,
-            "era": er.get("era") or "", "implants": s.get("implants") or None}
+            "era": er.get("era") or "", "eraFrom": era_from(er), "implants": s.get("implants") or None}
 for s in opt("species_core.json"): data.append(species_entry(s, "Core Rulebook", "core"))
 sb = opt("species_a.json") + opt("species_b.json")
 for i in range(0, len(sb), 12):
@@ -247,7 +257,7 @@ sp = []
 for f, book in [("species_core.json", "core"), ("species_a.json", "species"), ("species_b.json", "species")]:
     for e in opt(f):
         er = ERA.get(e["name"]) or {}
-        sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents", "implants")} | {"book": book, "era": er.get("era") or "tng", "seen": seen_names(er.get("seen")), "eraNote": er.get("note") or ""})
+        sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents", "implants")} | {"book": book, "era": er.get("era") or "tng", "eraFrom": era_from(er), "seen": seen_names(er.get("seen")), "eraNote": er.get("note") or ""})
 sp.sort(key=lambda e: e["name"])
 if ERA: assert not [e["name"] for e in sp if e["name"] not in ERA], [e["name"] for e in sp if e["name"] not in ERA]
 tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "requirement", "text", "page", "book")} | {"category": "24th Century, any character"} for e in C24.get("talents") or []]  # no department in the book (c24 p. 22)

@@ -204,18 +204,16 @@ const pg = (p, book) =>
     ? html`<button class="pg" data-page="${raw(p)}" data-bk="${raw(book || "core")}" aria-label="Open ${BOOKS[book || "core"]} page ${raw(p)}">p. ${raw(p)}</button>`
     : "";
 const spBook = s => (s && s.book === "core" ? "core" : "species");
-// TNG-era grouping (data/species_era.json, from Memory Alpha). Other eras stay hidden unless asked for, searched for, or already chosen.
-const ERAS = [
-  ["tng", "Seen in the TNG era"],
-  ["after", "Seen just after it: Lower Decks and Prodigy (2380 to 2385)"],
-  ["other", "Seen in other eras"]
-];
+// grouped by the era each species is first seen on screen (data/species_era.json, from Memory Alpha; ruling R155). With a
+// campaign era, species not yet seen by then stay hidden unless asked for, searched for, or already chosen.
+const ERAS = CAMP_ERAS.map(e => [e.id, "First seen: " + e.name + " (" + e.detail + ")"]).concat([["", "Not seen on screen"]]);
+const spEra = () => campEra(camp);
 const spVisible = (s, q, all) =>
   camp && camp.species
     ? (spAllowed(s) || s.id === d.species.id) && (!q || s.name.toLowerCase().includes(q))
     : q
       ? s.name.toLowerCase().includes(q)
-      : s.era !== "other" || all || s.id === d.species.id;
+      : (spEra() ? seenBy(s, spEra()) : eraIdx(s.eraFrom) >= 0) || all || s.id === d.species.id;
 
 // ---- small UI helpers
 function dlg(h) {
@@ -331,20 +329,20 @@ const VIEWS = {
             {id: s.id, name: s.name, summary: s.summary},
             s.id === d.species.id,
             html`<span class="sub">${s.attributes}, ${s.book === "core" ? "Core" : "Species Sourcebook"}</span>
-            ${s.era !== "tng" && s.seen && s.seen.length ? html`<span class="sub eraTag">Seen in ${s.seen.join(", ")}</span>` : ""}`
+            ${s.seen && s.seen.length ? html`<span class="sub eraTag">Seen in ${s.seen.join(", ")}</span>` : ""}`
           )
-        ).replace("<button ", html`<button data-era="${raw(s.era)}"${hide ? " hidden" : ""} `) + (s.id === d.species.id ? panel : "")
+        ).replace("<button ", html`<button data-era="${raw(s.eraFrom)}"${hide ? " hidden" : ""} `) + (s.id === d.species.id ? panel : "")
       );
     };
     const list = ERAS.map(([era, label]) => {
-      const L = SPECIES.filter(s => s.era === era);
+      const L = SPECIES.filter(s => (s.eraFrom || "") === era);
       return html`<h3 class="eraHead" data-erah="${raw(era)}"${L.some(s => spVisible(s, q, all)) ? "" : " hidden"}>${raw(label)}</h3>
         ${raw(L.map(item).join(""))}`;
     }).join("");
     return html`<h2>Step 1: Species</h2>
       <p>Start at 7 in every attribute and 1 in every department. Your species gives a trait, +1 to three attributes, and a Species Ability. ${pg(99)}
-      </p>${raw(MEANINGS)}<p class="sub">Species seen in the TNG era come first. The Species Sourcebook says any species can appear in any era if your group agrees ${pg(4, "species")}.</p>
-      ${camp && camp.species ? html`<p class="ok">Your GM's campaign allows ${raw(SPECIES.filter(spAllowed).length)} species.</p>` : html`<label class="chk"><input type="checkbox" data-spall="1"${all ? " checked" : ""}> Show species from other eras (ask your GM)</label>`}
+      </p>${raw(MEANINGS)}<p class="sub">Species are grouped by the era they are first seen on screen; one seen earlier can appear in any later era. The Species Sourcebook says any species can appear in any era if your group agrees ${pg(4, "species")}.</p>
+      ${camp && camp.species ? html`<p class="ok">Your GM's campaign allows ${raw(SPECIES.filter(spAllowed).length)} species.</p>` : spEra() ? html`<label class="chk"><input type="checkbox" data-spall="1"${all ? " checked" : ""}> Show species first seen after ${raw(eraName(spEra()))} (ask your GM)</label>` : ""}
       <label for="t-spq">Find a species</label>
       <input type="text" id="t-spq" data-text="species.q" value="${d.species.q || ""}" placeholder="Type a name (searches every era)">
       <div class="opts" id="spList">${raw(list)}</div>`;
@@ -370,7 +368,7 @@ const VIEWS = {
       if (e.attr.special === "otherSpecies")
         h += html`<label for="envOther">The species that raised you</label><select id="envOther" data-sel="env.other">
           <option value="">Choose</option>
-          ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => s.era === era && (!sp || s.id !== sp.id)).map(s => html`<option value="${raw(s.id)}"${s.id === d.env.other ? " selected" : ""}>${s.name}</option>`)}</optgroup>`)}
+          ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => (s.eraFrom || "") === era && (!sp || s.id !== sp.id)).map(s => html`<option value="${raw(s.id)}"${s.id === d.env.other ? " selected" : ""}>${s.name}</option>`)}</optgroup>`)}
           </select>`;
       const ao = envAttrOpts(e, sp);
       h += html`<p>Attribute +1:</p><div class="row">
@@ -619,7 +617,7 @@ const VIEWS = {
         <div class="aAttrs">${A.map(a => html`<button type="button" class="aAt${has(a) ? " set" : ""}" data-aat="${raw(a)}"><span>${cap(a)}</span><b>${has(a) ? raw(CIP.attrs[c.attr[a]]) : "–"}${r.spAt.includes(a) ? html`<small> +1</small>` : ""}</b></button>`)}</div>
         ${raw(MEANINGS)}`)}
       ${sec(3, "Species", sp && picks.length >= b.choose, html`<label for="aSp">Species</label><select id="aSp" data-sel="aao.species"><option value="">Choose</option>
-        ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => s.era === era && (!(camp && camp.species) || spAllowed(s) || s.id === c.species)).map(s => html`<option value="${raw(s.id)}"${s.id === c.species ? " selected" : ""}>${s.name}</option>`)}</optgroup>`)}</select>
+        ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => (s.eraFrom || "") === era && (!(camp && camp.species) || spAllowed(s) || s.id === c.species)).map(s => html`<option value="${raw(s.id)}"${s.id === c.species ? " selected" : ""}>${s.name}</option>`)}</optgroup>`)}</select>
         ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}</p>${implantsHtml("aao", sp)}${mixHtml("aao.mix", sp, d.aao.mix)}${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${grantsHtml("aao.tele", sp, d.aao.tele)}${
           b.choose ? html`<p><b>Choose ${raw(b.choose)}:</b></p><div class="row">${b.from.map(a => pick("aao.spPick", a, picks.includes(a), cap(a), !picks.includes(a) && picks.length >= b.choose))}</div>` : ""
         }` : ""}`)}

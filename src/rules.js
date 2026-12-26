@@ -1483,11 +1483,29 @@ function focusFor(focuses, o) {
 }
 
 // ---- campaign settings for the builder (the GM screen sets them; the builder and the GM's arrival check apply them)
-const inScope = (scope, s) => scope === "all" || (scope === "tng" && s.era === "tng") || (scope === "near" && s.era !== "other");
+// The campaign's era (ruling R154): picked first, it fills in a typical year the GM can change. Years from the shows.
+const CAMP_ERAS = [
+  {id: "ent", name: "Enterprise", detail: "the 22nd century: Star Trek: Enterprise", from: 2100, to: 2199, year: 2155},
+  {id: "c23", name: "23rd century", detail: "Discovery's first seasons, Strange New Worlds, the original series and films", from: 2200, to: 2299, year: 2265},
+  {id: "tng", name: "TNG era", detail: "The Next Generation, Deep Space Nine, Voyager", from: 2300, to: 2379, year: 2371},
+  {id: "late24", name: "Late 24th century", detail: "Lower Decks, Prodigy", from: 2380, to: 2399, year: 2381},
+  {id: "c25", name: "25th century", detail: "Picard", from: 2400, to: 2999, year: 2401},
+  {id: "c32", name: "32nd century", detail: "Discovery's later seasons", from: 3000, to: 3200, year: 3190}
+];
+const eraIdx = id => CAMP_ERAS.findIndex(e => e.id === id);
+const eraOfYear = y => ((+y && CAMP_ERAS.find(e => +y >= e.from && +y <= e.to)) || {}).id || "";
+const campEra = c => (c && (c.era || eraOfYear(c.year))) || "";
+const eraName = id => (CAMP_ERAS.find(e => e.id === id) || {}).name || "";
+// a species is in an era once it has been seen on screen by then: seen earlier stays seen later (ruling R155). s.eraFrom
+// is the era it is first seen in (build.py, from data/species_era.json); "" when it isn't seen on screen at all
+const seenBy = (s, era) => !!s && eraIdx(s.eraFrom) >= 0 && eraIdx(s.eraFrom) <= eraIdx(era);
+// scopes: "era" = seen by the campaign's era; "tng" and "near" are the settings saved before 12-26, read the same way
+const inScope = (scope, s, camp) =>
+  scope === "all" || (scope === "era" ? (campEra(camp) ? seenBy(s, campEra(camp)) : eraIdx(s.eraFrom) >= 0) : scope === "tng" ? seenBy(s, "tng") : scope === "near" ? seenBy(s, "late24") : true);
 function campSpeciesOk(camp, s) {
   const sp = camp && camp.species;
   if (!sp || !s) return true;
-  return list(sp.plus).includes(s.name) || (inScope(sp.scope, s) && !list(sp.minus).includes(s.name));
+  return list(sp.plus).includes(s.name) || (inScope(sp.scope, s, camp) && !list(sp.minus).includes(s.name));
 }
 const campEnvOk = (camp, e) => !camp || !e || e.book !== "c24" || list(camp.homeworlds).includes(e.id);
 const campCareerOk = (camp, c) => !camp || !c || c.book !== "c24" || camp.vigilante !== false;

@@ -1,12 +1,15 @@
 // ---- campaign settings for the Lifepath builder: the year, which species, which 24th Century Campaign Guide options.
 // Players get them from the table server (/api/campaign) or as a campaign code. The builder has the same rules (builder.js, campAllowed).
+// "tng" and "near" are scopes saved before the era setting (12-26): still read, offered only to a campaign that has one
 const CAMP_SCOPES = [
   ["all", "Any species"],
-  ["tng", "Seen in the TNG era"],
-  ["near", "TNG era and just after (Lower Decks, Prodigy)"]
+  ["era", "Seen on screen by the campaign's era"],
+  ["tng", "Seen on screen by the TNG era"],
+  ["near", "Seen on screen by Lower Decks and Prodigy"]
 ];
 const campDefault = () => ({
   v: 1,
+  era: "",
   year: 0,
   minAge: 18,
   species: {scope: "all", plus: [], minus: []},
@@ -23,7 +26,7 @@ const campDefault = () => ({
 function campSpecies() {
   const seen = new Set();
   return DATA.filter(e => e.section === "species" && !seen.has(e.title) && seen.add(e.title))
-    .map(e => ({name: e.title, era: e.era || "tng"}))
+    .map(e => ({name: e.title, era: e.era || "", eraFrom: e.eraFrom || ""}))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 const campAllowed = campSpeciesOk; // rules.js
@@ -33,6 +36,7 @@ function campSummary(c) {
   const n = campSpecies().filter(s => campAllowed(c, s)).length,
     hw = list(c.homeworlds).length;
   return (
+    (campEra(c) ? eraName(campEra(c)) + ". " : "") +
     (c.year ? "Campaign year " + c.year + ". " : "Any year. ") +
     "Species: " +
     (CAMP_SCOPES.find(x => x[0] === c.species.scope) || CAMP_SCOPES[0])[1] +
@@ -56,23 +60,24 @@ function campaignDlg() {
   const c = Object.assign(campDefault(), state.campaign || {}),
     all = campSpecies();
   const chk = (id, label, on) => html`<label class="chk"><input id="${id}" type="checkbox"${on ? " checked" : ""}> ${label}</label>`;
-  const eras = [
-    ["tng", "Seen in the TNG era"],
-    ["after", "Seen just after it (Lower Decks, Prodigy)"],
-    ["other", "Seen in other eras"]
-  ];
+  // the fine-tune list, by the era each species is first seen on screen (ruling R155)
+  const eras = CAMP_ERAS.map(e => [e.id, "First seen: " + e.name]).concat([["", "Not seen on screen"]]);
   const spBox = s =>
-    html`<label class="chk"><input type="checkbox" class="cpSp" value="${s.name}" data-era="${s.era}"${campAllowed(c, s) ? " checked" : ""}> ${s.name}</label>`;
+    html`<label class="chk"><input type="checkbox" class="cpSp" value="${s.name}" data-from="${s.eraFrom}"${campAllowed(c, s) ? " checked" : ""}> ${s.name}</label>`;
+  const scopes = CAMP_SCOPES.filter(([k]) => k === "all" || k === "era" || k === c.species.scope);
   openDlg(
     "Campaign settings",
     html`<div class="trkBtns" style="margin-top:0"><button type="button" class="btn" data-cp="file">Campaign file: save, move or restore</button></div>
       <p class="sub">What players can pick in the Lifepath builder. With the table server running, the builder at the join address uses these by itself. Otherwise, give players the campaign code below.</p>
-      <div class="two"><span>${field("cpYear", "Campaign year (blank for any)", c.year || "", 2100, 2600)}</span><span>
+      <label for="cpEra">Era</label><select id="cpEra"><option value="">Any era</option>
+      ${CAMP_ERAS.map(e => html`<option value="${e.id}"${e.id === campEra(c) ? " selected" : ""}>${e.name}: ${e.detail}</option>`)}</select>
+      <p class="hint">Picking an era fills in a typical year; change it to the year you want.</p>
+      <div class="two"><span>${field("cpYear", "Campaign year (blank for any)", c.year || "", 2100, 3200)}</span><span>
       ${field("cpAge", "Youngest age for a career event", c.minAge, 5, 80)}</span></div>
       <label for="cpScope">Species players can choose</label><select id="cpScope">
-      ${CAMP_SCOPES.map(([k, l]) => html`<option value="${k}"${k === c.species.scope ? " selected" : ""}>${l}</option>`)}</select>
+      ${scopes.map(([k, l]) => html`<option value="${k}"${k === c.species.scope ? " selected" : ""}>${l}</option>`)}</select>
       <details id="cpList"><summary>Fine-tune the list: <span id="cpN"></span> allowed</summary>
-      ${eras.map(([era, label]) => html`<p class="sub" style="margin:10px 0 0">${label}</p><div class="cpGrid">${all.filter(s => s.era === era).map(spBox)}</div>`)}</details>
+      ${eras.filter(([era]) => all.some(s => s.eraFrom === era)).map(([era, label]) => html`<p class="sub" style="margin:10px 0 0">${label}</p><div class="cpGrid">${all.filter(s => s.eraFrom === era).map(spBox)}</div>`)}</details>
       <h3>From the 24th Century Campaign Guide</h3>
       ${C24_HOMEWORLDS.map(([id, name]) => chk("cpHw-" + id, name + " as a homeworld", list(c.homeworlds).includes(id)))}
       ${chk("cpVig", "Vigilante career path", c.vigilante)}
@@ -104,16 +109,19 @@ function campRead() {
   const scope = $("#cpScope").value,
     plus = [],
     minus = [],
-    y = num("cpYear", 0);
+    y = num("cpYear", 0),
+    year = y >= 2100 && y <= 3200 ? y : 0,
+    era = $("#cpEra").value || eraOfYear(year);
   document.querySelectorAll(".cpSp").forEach(el => {
-    const s = {name: el.value, era: el.dataset.era},
-      def = inScope(scope, s);
+    const s = {name: el.value, eraFrom: el.dataset.from},
+      def = inScope(scope, s, {era, year});
     if (el.checked && !def) plus.push(s.name);
     if (!el.checked && def) minus.push(s.name);
   });
   return {
     v: 1,
-    year: y >= 2100 && y <= 2600 ? y : 0,
+    era,
+    year,
     minAge: clamp(num("cpAge", 18), 5, 80),
     species: {scope, plus, minus},
     homeworlds: C24_HOMEWORLDS.map(h => h[0]).filter(id => $("#cpHw-" + id).checked),
@@ -127,8 +135,20 @@ function campRead() {
 }
 function campInput(ev) {
   if (!$("#cpScope")) return;
-  if (ev && ev.target && ev.target.id === "cpScope")
-    document.querySelectorAll(".cpSp").forEach(el => (el.checked = inScope($("#cpScope").value, {name: el.value, era: el.dataset.era})));
+  // an era picked: its typical year, unless the year already falls in it; a year typed: the era it falls in
+  if (ev && ev.target && ev.target.id === "cpEra") {
+    const E = CAMP_ERAS.find(e => e.id === $("#cpEra").value), y = num("cpYear", 0);
+    if (E && !(y >= E.from && y <= E.to)) $("#cpYear").value = E.year;
+  }
+  if (ev && ev.target && ev.target.id === "cpYear" && eraOfYear(num("cpYear", 0))) $("#cpEra").value = eraOfYear(num("cpYear", 0));
+  // the species boxes go back to the scope's list when the scope changes, or the era does under "seen by the era";
+  // otherwise the GM's own ticks stay
+  const eraNow = $("#cpEra").value, eraWas = $("#cpEra").dataset.was || eraNow;
+  $("#cpEra").dataset.was = eraNow;
+  if (ev && ev.target && (ev.target.id === "cpScope" || (eraNow !== eraWas && $("#cpScope").value === "era"))) {
+    const y = num("cpYear", 0), ctx = {era: $("#cpEra").value || eraOfYear(y), year: y};
+    document.querySelectorAll(".cpSp").forEach(el => (el.checked = inScope($("#cpScope").value, {name: el.value, eraFrom: el.dataset.from}, ctx)));
+  }
   const c = campRead();
   $("#cpN").textContent = document.querySelectorAll(".cpSp:checked").length + " of " + document.querySelectorAll(".cpSp").length;
   $("#cpCode").value = campCode(c);

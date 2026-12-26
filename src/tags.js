@@ -104,7 +104,7 @@ const NF_QUAD_GROUP = {
   "The Maquis": ["Alpha"], "Klingon Empire": ["Beta"], "Romulan Star Empire": ["Beta"], Dominion: ["Gamma"], "The Borg Collective": ["Delta"]
 };
 // the era an NPC or ship belongs to (her ask, 12-24). Only ones clearly tied to an era get one; the rest are timeless and
-// show under every era (her call). The NPC maker's NPCs are TNG era. Book ships: by their class's service era
+// show under every era (her call). The NPC maker's NPCs take the campaign's era (TNG when none is set). Book ships: by their class's service era
 const NF_ERAS = ["22nd century", "23rd century", "24th century", "25th century", "32nd century"];
 const NF_ERA_CODE = {ENT: "22nd century", TOS: "23rd century", TNG: "24th century", PIC: "25th century", DIS32: "32nd century"};
 const NF_SHIP_ERA = {

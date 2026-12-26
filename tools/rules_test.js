@@ -266,23 +266,32 @@ const camp = {
 eq(
   "species: in scope, added, removed, out of scope",
   [
-    {name: "Human", era: "tng"},
-    {name: "Kelpien", era: "other"},
-    {name: "Vorta", era: "tng"},
-    {name: "Xahean", era: "other"}
+    {name: "Human", eraFrom: "ent"},
+    {name: "Kelpien", eraFrom: "c23"},
+    {name: "Vorta", eraFrom: "tng"},
+    {name: "Xahean", eraFrom: "late24"}
   ].map(s => R.campSpeciesOk(camp, s)),
   [true, true, false, false]
 );
-eq("species: no campaign allows all", R.campSpeciesOk(null, {name: "Xahean", era: "other"}), true);
+eq("species: no campaign allows all", R.campSpeciesOk(null, {name: "Xahean", eraFrom: "late24"}), true);
+// the scopes read the era a species is first seen; seen earlier stays seen later (ruling R155). "tng" and "near" are the
+// settings saved before the era setting; "era" follows the campaign's era (R154)
+const SP5 = ["ent", "tng", "late24", "c32", ""].map(e => ({eraFrom: e}));
 eq(
   "scopes",
-  ["all", "tng", "near"].map(sc => [R.inScope(sc, {era: "tng"}), R.inScope(sc, {era: "after"}), R.inScope(sc, {era: "other"})]),
+  ["all", "tng", "near"].map(sc => SP5.map(s => R.inScope(sc, s))),
   [
-    [true, true, true],
-    [true, false, false],
-    [true, true, false]
+    [true, true, true, true, true],
+    [true, true, false, false, false],
+    [true, true, true, false, false]
   ]
 );
+eq("scope by the campaign's era: up to the 23rd century, and with no era every species seen on screen",
+  [SP5.map(s => R.inScope("era", s, {era: "c23"})), SP5.map(s => R.inScope("era", s, {year: 2390})), SP5.map(s => R.inScope("era", s, {}))],
+  [[true, false, false, false, false], [true, true, true, false, false], [true, true, true, true, false]]);
+eq("eras: a year's era, an era picked over its year, typical years",
+  [R.eraOfYear(2265), R.eraOfYear(3190), R.eraOfYear(0), R.campEra({year: 2381}), R.campEra({era: "tng", year: 2390}), R.CAMP_ERAS.map(e => e.year)],
+  ["c23", "c32", "", "late24", "tng", [2155, 2265, 2371, 2381, 2401, 3190]]);
 eq(
   "homeworlds and careers from the guide",
   [

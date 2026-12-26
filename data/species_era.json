@@ -44,13 +44,13 @@
  "Klingon QuchHa'": {"era": "other", "seen": ["TOS","ENT","DIS"], "note": "Deep Space Nine only mentions them as history."},
  "Klowahkan": {"era": "after", "seen": ["LD"]},
  "Ktarian": {"era": "tng", "seen": ["TNG","DS9","VOY","ENT","film7"]},
- "Kwejian": {"era": "other", "seen": ["DIS"]},
+ "Kwejian": {"era": "other", "seen": ["DIS"], "from": "c32", "note": "First seen in Discovery's 32nd-century seasons, so its era is the 32nd century."},
  "Kzinti": {"era": "after", "seen": ["TAS","LD","PIC"], "note": "Memory Alpha's First Contact and Voyager notes are background, not appearances."},
  "Lanthanite": {"era": "other", "seen": ["SNW"]},
  "Liberated Borg": {"era": "tng", "seen": ["TNG","VOY","PIC"]},
  "Lurian": {"era": "tng", "seen": ["TNG","DS9","VOY","DIS","LD","PRO"]},
  "Medusan": {"era": "after", "seen": ["TOS","PIC","PRO"]},
- "Nanokin": {"era": "other", "seen": ["film14"], "note": "From the Section 31 film, set in the early 24th century."},
+ "Nanokin": {"era": "other", "seen": ["film14"], "note": "From the Section 31 film, set in the early 24th century.", "from": "tng"},
  "Nausicaan": {"era": "tng", "seen": ["TNG","DS9","VOY","ENT","DIS","LD","SNW"]},
  "Ocampa": {"era": "tng", "seen": ["VOY"]},
  "Blue Orion": {"era": "after", "seen": ["TAS","LD"], "note": "House Azure."},
@@ -73,5 +73,6 @@
  "Xindi-Primate": {"era": "other", "seen": ["ENT"]},
  "Xindi-Reptilian": {"era": "after", "seen": ["ENT","PRO"]},
  "Yridian": {"era": "tng", "seen": ["TNG","DS9","VOY","ENT"]},
- "Zakdorn": {"era": "tng", "seen": ["TNG","ENT","LD"]}
+ "Zakdorn": {"era": "tng", "seen": ["TNG","ENT","LD"]},
+ "_from": "from: the era a species is first seen in, where the series codes alone can't tell (Discovery covers the 23rd and 32nd centuries; Short Treks and the Section 31 film vary). Otherwise build.py works it out from seen (ruling R155)."
 }
