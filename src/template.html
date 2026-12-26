@@ -908,7 +908,7 @@ body:not(.player) #dlgBody .spRow{grid-template-columns:minmax(0,1fr)}
 body:not(.player) #dlgBody .spEachW{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
 }
 /* a small phone (360 px): a long word in a rules table may break, so the table fits its panel */
-@media (max-width:420px){body:not(.player) .pbody td,body:not(.player) .pbody th{overflow-wrap:anywhere;hyphens:auto}}
+@media (max-width:420px){body:not(.player) .pbody td,body:not(.player) .pbody th{hyphens:auto}}
 body:not(.player) #dlg.docked .pick{gap:var(--k-space-2)}
 body:not(.player) #dlg.docked .rLess{margin:var(--k-space-4) 0 var(--k-space-2)}
 /* an on/off choice is a tile that stays pressed (parts kit ChoiceTiles); the box stays, so it's clear what a tap does */
