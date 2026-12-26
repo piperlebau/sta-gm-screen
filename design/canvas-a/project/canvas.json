@@ -484,6 +484,34 @@
    "w": 1280,
    "x": 1360,
    "y": 21010
+  },
+  "T1-spaceframes-phone.dc.html": {
+   "h": 844,
+   "title": "T1 Spaceframes on the phone: short rows by faction and year",
+   "w": 390,
+   "x": 0,
+   "y": 21800
+  },
+  "T2-spaceframe-statblock.dc.html": {
+   "h": 844,
+   "title": "T2 Tap a class: its stat block, in parts",
+   "w": 390,
+   "x": 470,
+   "y": 21800
+  },
+  "T3-npc-ships-phone.dc.html": {
+   "h": 844,
+   "title": "T3 NPC ships: plain names, grouped by faction",
+   "w": 390,
+   "x": 940,
+   "y": 21800
+  },
+  "T4-spaceframes-wide.dc.html": {
+   "h": 670,
+   "title": "T4 On a wide screen: list and stat block side by side",
+   "w": 1280,
+   "x": 1410,
+   "y": 21800
   }
  },
  "createdOnFiles": {
@@ -714,7 +742,17 @@
   "R1-gear-card.dc.html",
   "R2-gear-requisition.dc.html",
   "R3-gear-phone.dc.html",
-  "R4-gear-incoming.dc.html"
+  "R4-gear-incoming.dc.html",
+  "S1-squad-add.dc.html",
+  "S2-squad-card.dc.html",
+  "S3-squad-roll.dc.html",
+  "S4-squad-attack.dc.html",
+  "S5-squad-hit.dc.html",
+  "S6-squad-complication.dc.html",
+  "T1-spaceframes-phone.dc.html",
+  "T2-spaceframe-statblock.dc.html",
+  "T3-npc-ships-phone.dc.html",
+  "T4-spaceframes-wide.dc.html"
  ],
  "pages": [],
  "title": "STA GM screen: LCARS pop-ups (option a)"
