@@ -23,3 +23,7 @@ Lessons from those runs:
 - Never pass on a helper's claim about a rule without its quote and page. Run the verifier, then read the page
   yourself for every finding and every failed quote.
 - When reporting to the owner: the quote (short, exact, with page), then the reading, labelled. No generic "you".
+- The page text files (/tmp/chk) follow the PDF's hidden text order, which can list a page's boxes in a different order
+  from the printed page (Game Toolkit p. 27). A check against those files can't catch that, because the data came from
+  them too. For numbers in boxes or tables, check against tools/layout_audit.py (it reads each word's position) or the
+  page image. Shipped data was checked this way on 12-26: no errors.

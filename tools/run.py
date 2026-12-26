@@ -1,5 +1,5 @@
 """Run the tests in two tiers. The browser suites (builder, gm, phone) run side by side; --serial runs them in turn.
-  python3 tools/run.py quick    after every change, about 2 minutes: rules, books (the rule registers), join address, smoke, privacy, design (phone, GM and builder strict)
+  python3 tools/run.py quick    after every change, about 2 minutes: rules, books (the rule registers), layout (data numbers against the PDFs by position), join address, smoke, privacy, design (phone, GM and builder strict)
   python3 tools/run.py full     before publishing: quick, then the builder, GM and phone suites
   python3 tools/run.py gm phone one or more suites by name
 Add --build to run build.py first. Each suite's output goes to /tmp/sta-tests/<suite>.log; a failure prints its last lines."""
@@ -8,6 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SUITES = {
     "rules": ["node", "tools/rules_test.js"],
     "books": ["python3", "tools/books_test.py"],
+    "layout": ["python3", "-I", "tools/layout_audit.py"],
     "ip": ["node", "tools/ip_test.js"],
     "smoke": ["python3", "tools/smoke.py"],
     "privacy": ["python3", "tools/privacy_test.py"],
@@ -16,7 +17,7 @@ SUITES = {
     "gm": ["python3", "tools/gm_test.py"],
     "phone": ["python3", "tools/phone_test.py"],
 }
-QUICK = ["rules", "books", "ip", "smoke", "privacy", "design"]
+QUICK = ["rules", "books", "layout", "ip", "smoke", "privacy", "design"]
 TIERS = {"quick": QUICK, "full": QUICK + ["builder", "gm", "phone"]}
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 names = [n for a in (args or ["quick"]) for n in TIERS.get(a, [a])]
