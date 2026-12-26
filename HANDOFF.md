@@ -224,7 +224,7 @@ History is in CHANGELOG.md. This list holds only what is open.
    docs/core-coverage.md (Augment and Cyborg traits, cybernetics, identical items, the Orion multi-key, variable time
    limits, pastimes, other mission profiles).
 3. **She wants these; ask before you start each:** NPC Squads (big: mockup first); ship class service years (needs
-   research). Done 12-26: R129, R130, and the Casualties and Fatigue and Values switches.
+   research: waiting on her review of the Sheet "Ship class service years", artifact BjTvCt1cL4ZatRZNuzPjK5, data in docs/research/ships-1226.json; 7 classes unread because Memory Alpha showed a bot check). Done 12-26: R129, R130, Casualties, Fatigue and Values, NPC squads.
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
    15. The coverage shortlist: docs/coverage/missing-shortlist-1218.md.

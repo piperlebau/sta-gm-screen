@@ -1,0 +1,205 @@
+{
+ "_about": "Ship class service years, research 12-26 (Memory Alpha, first pass). Review Sheet: claude.ai artifact BjTvCt1cL4ZatRZNuzPjK5. Not built into the app until she approves.",
+ "rows": [
+  {
+   "class": "NX",
+   "book": 2151,
+   "ma_first": 2151,
+   "ma_last": 2161,
+   "still": false,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/NX_class",
+   "notes": "Matches book 2151. Columbia (NX-02, 2154) has no stated end. Enterprise later kept as a museum ship, not in service."
+  },
+  {
+   "class": "Constitution",
+   "book": 2243,
+   "ma_first": 2245,
+   "ma_last": 2401,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Constitution_class",
+   "notes": "Book says 2243; MA's first launch is 2245. Refit 2265, Constitution II early 2270s. Phased out by 2401 except training ships; Excalibur listed active 2384."
+  },
+  {
+   "class": "Excelsior",
+   "book": 2285,
+   "ma_first": 2290,
+   "ma_last": 2380,
+   "still": false,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Excelsior_class",
+   "notes": "Built early 2280s (prototype trials 2285, fits book 2285) but first firm active service 2290; Enterprise-B 2293. Ship tables go to 2379. Excelsior II is a separate successor by 2401."
+  },
+  {
+   "class": "Ambassador",
+   "book": 2335,
+   "ma_first": 2340,
+   "ma_last": 2374,
+   "still": false,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Ambassador_class",
+   "notes": "No exact year; first dated ship is Enterprise-C (lost 2344). Book 2335 is earlier but not contradicted ('by the 2340s'). Exeter is the last dated ship."
+  },
+  {
+   "class": "California",
+   "book": 2358,
+   "ma_first": 2380,
+   "ma_last": 2382,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/California_class",
+   "notes": "Page only says late 24th century; Northridge listed 2360s but its class is uncertain. Book 2358 is far earlier than anything MA dates. Cerritos active 2382."
+  },
+  {
+   "class": "Galaxy",
+   "book": 2359,
+   "ma_first": 2363,
+   "ma_last": 2401,
+   "still": false,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Galaxy_class",
+   "notes": "First quote is from the USS Enterprise (NCC-1701-D) page; class page says mid-2360s. Book 2359 is earlier. No Galaxys in the 2401 fleet otherwise; Enterprise-D a museum ship 2402."
+  },
+  {
+   "class": "Intrepid",
+   "book": 2371,
+   "ma_first": 2370,
+   "ma_last": 2379,
+   "still": false,
+   "checked": "Not read: the class page wouldn't load",
+   "url": "https://memory-alpha.fandom.com/wiki/USS_Intrepid_(NCC-74600)",
+   "notes": "Intrepid class page could not be read; used lead-ship page. Voyager launched 2371 (book 2371). Last year is only the lead ship's; class likely served later. Recheck."
+  },
+  {
+   "class": "Sovereign",
+   "book": 2371,
+   "ma_first": 2372,
+   "ma_last": 2401,
+   "still": true,
+   "checked": "Not read: the class page wouldn't load",
+   "url": "https://memory-alpha.fandom.com/wiki/Enterprise_history",
+   "notes": "Sovereign class page could not be read. First from Enterprise history (Enterprise-E); last from USS Jaresh-Inyo page. Book 2371 is one year earlier."
+  },
+  {
+   "class": "Constitution III",
+   "book": 2396,
+   "ma_first": 2401,
+   "ma_last": 2402,
+   "still": true,
+   "checked": "Not read: the class page wouldn't load",
+   "url": "https://memory-alpha.fandom.com/wiki/Constitution_III_class",
+   "notes": "Class built late 24th century, no exact year; Titan-A seen 2401. Book 2396 fits 'late 24th century'."
+  },
+  {
+   "class": "D7",
+   "book": 2257,
+   "ma_first": 2257,
+   "ma_last": 2377,
+   "still": false,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/D7_class",
+   "notes": "Matches book 2257. Fleet backbone late 2250s-2270s; largely replaced by K't'inga by the 2270s. The 2377 ship is a lone holdout; page also says retired for decades."
+  },
+  {
+   "class": "B'rel",
+   "book": 2280,
+   "ma_first": 2285,
+   "ma_last": 2384,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Klingon_Bird-of-Prey",
+   "notes": "MA page is Klingon Bird-of-Prey; B'rel is only a table/designation name. Last ship tagged B'rel: Lurin's, impounded 2369. 2384 is the type generally. Book 2280 fits."
+  },
+  {
+   "class": "T'Liss",
+   "book": 2260,
+   "ma_first": 2266,
+   "ma_last": 2268,
+   "still": false,
+   "checked": "Not read: the class page wouldn't load",
+   "url": "https://memory-alpha.fandom.com/wiki/Unnamed_Romulan_Birds-of-Prey",
+   "notes": "T'Liss is not an MA name; used the 23rd-century Romulan Bird-of-Prey. Main page unreadable. First quote from Outpost 4 page. Book 2260 is earlier."
+  },
+  {
+   "class": "D'Deridex",
+   "book": 2350,
+   "ma_first": 2364,
+   "ma_last": 2366,
+   "still": false,
+   "checked": "Not read: the class page wouldn't load",
+   "url": "https://memory-alpha.fandom.com/wiki/Romulan_history",
+   "notes": "Class page unreadable. First from The Neutral Zone (episode) page (set 2364); last from Romulan history. Last is surely too early; class seen later. Book 2350 earlier. Recheck."
+  },
+  {
+   "class": "Galor",
+   "book": 2348,
+   "ma_first": 2367,
+   "ma_last": 2374,
+   "still": false,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Galor_class",
+   "notes": "Ship tables run 2367-2372; 2374 is ships under construction. Type-3 sub-class late 2360s. Book 2348 far earlier than MA's first date."
+  },
+  {
+   "class": "D'Kora",
+   "book": 2350,
+   "ma_first": 2364,
+   "ma_last": 2383,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/D'Kora_class",
+   "notes": "Book 2350 earlier than MA's first sighting. Last date from ship table only."
+  },
+  {
+   "class": "Jem'Hadar Attack Ship",
+   "book": null,
+   "ma_first": 2370,
+   "ma_last": 2375,
+   "still": false,
+   "checked": "Not read: the class page wouldn't load",
+   "url": "https://memory-alpha.fandom.com/wiki/Jem%27Hadar_fighters_024",
+   "notes": "Jem'Hadar fighter class page unreadable; used MA's list of unnamed fighters. One sits in a Vulcan museum in 2380 (not service)."
+  },
+  {
+   "class": "Jem'Hadar Battlecruiser",
+   "book": null,
+   "ma_first": 2373,
+   "ma_last": 2373,
+   "still": false,
+   "checked": "Not read: the class page wouldn't load",
+   "url": "https://memory-alpha.fandom.com/wiki/Unnamed_Jem%27Hadar_battle_cruisers",
+   "notes": "Main page unreadable; the unnamed-ships page dates only 2373. Real span is likely wider (Dominion War). Recheck."
+  },
+  {
+   "class": "Shuttlepod",
+   "book": null,
+   "ma_first": 2151,
+   "ma_last": 2161,
+   "still": false,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Shuttlepod_(22nd_century)",
+   "notes": "USS Franklin's pod lasted to its loss in the mid-2160s (no exact year). 2370 holoprogram not counted."
+  },
+  {
+   "class": "Shuttlecraft (Type 6)",
+   "book": null,
+   "ma_first": 2364,
+   "ma_last": 2374,
+   "still": false,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Type_6_shuttlecraft",
+   "notes": "Covers Type 6 only; first is 'prior to 2364', so earlier is possible. Kin types (Type 7, 8, etc.) not checked."
+  },
+  {
+   "class": "Runabout (Danube class)",
+   "book": null,
+   "ma_first": 2368,
+   "ma_last": 2374,
+   "still": false,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Danube_class",
+   "notes": "Ship table empty in fetched copy; later Dominion War use undated on the page. Yellowstone class is a separate upgrade."
+  }
+ ]
+}
