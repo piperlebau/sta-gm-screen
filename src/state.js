@@ -286,6 +286,8 @@ const docked = () => !document.body.classList.contains("player");
 function dockDlg() {
   const d = $("#dlg"), top = $("#top"), side = $("#side"), main = $("#main");
   if (!d || !top || !main) return;
+  // a phone (12-26): the panel covers the whole screen, like the phone page's dialogs
+  if (innerWidth <= 760) return Object.assign(d.style, {left: "0px", top: "0px", width: innerWidth + "px", height: innerHeight + "px"});
   const m = main.getBoundingClientRect(), t = top.getBoundingClientRect(),
     s = side && side.offsetParent ? side.getBoundingClientRect() : null,
     left = Math.max(m.left, t.left),

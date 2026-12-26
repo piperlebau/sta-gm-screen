@@ -3,6 +3,12 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-26 The GM screen on a phone
+
+- At phone width the GM's panels (roll, attack, hit, NPC maker and the rest) cover the whole screen, like the phone page's dialogs. Their tiles take the phone layout: the caption above, ratings small at the top left, tiles wrapping to fit; the roll's two columns stack; button bars wrap. Before, the roll and NPC maker tiles overlapped and were cut off.
+- The Threat window's rows stack; long words in rules tables break on small phones.
+- Design test: the GM screen at 390 and 360 px wide (views and twelve panels): nothing sideways, no words spilling out of a button, no tap targets on top of each other.
+
 ## 2026-12-26 Deliverables tidied
 
 - The zip unzips into one folder, sta-gm-screen (`sh tools/make_zip.sh`). Its README names today's controls (Join code; Campaign, then Campaign file, for the rulebook PDFs), drops prices and points to the Claude Console, and says player questions wait for the GM with Claude Code.

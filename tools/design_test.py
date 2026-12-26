@@ -182,6 +182,64 @@ async def gm(b, srv):
                 if await pg.evaluate("document.querySelector('#dlg').open"): await pg.click("#dlgCancel"); await pg.wait_for_timeout(80)
         yield pg
 
+# The GM screen on a phone (12-26, her ask: preview and prep on a phone). The page scrolls down there, so instead of rule 9's
+# fit the check is: nothing sideways (no sideways scroll, nothing off the right edge), no words spilling out of a button or
+# tile, and no tap targets on top of each other (the visible part of each, clipped by the boxes that scroll or clip it).
+PHONE = r"""(sel) => {
+  const root = document.querySelector(sel) || document.body, out = [], W = innerWidth;
+  // checkVisibility: also hides what sits in a closed <details>
+  const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && el.checkVisibility({checkVisibilityCSS: true}) && !el.closest('[hidden], .sr, .rRaw'); };
+  // a bar that stays put (sticky) is meant to sit over what scrolls under it
+  const pinned = el => { for (let a = el; a && a !== root; a = a.parentElement) if (/sticky|fixed/.test(getComputedStyle(a).position)) return a; return null; };
+  const name = el => (el.id ? '#' + el.id : el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '')) + ' "' + (el.textContent || el.value || '').trim().slice(0, 24) + '"';
+  const sideways = el => { for (let a = el.parentElement; a; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return true; return false; };
+  const shown = el => { let r = el.getBoundingClientRect(), x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom;
+    for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a); if (!/visible/.test(s.overflowX + s.overflowY) || /hidden|auto|scroll|clip/.test(s.overflowX + s.overflowY)) { const q = a.getBoundingClientRect(); x0 = Math.max(x0, q.left); y0 = Math.max(y0, q.top); x1 = Math.min(x1, q.right); y1 = Math.min(y1, q.bottom); } }
+    return {x0, y0, x1: Math.min(x1, innerWidth), y1: Math.min(y1, innerHeight)}; };
+  for (const el of root.querySelectorAll('button, a, label, p, h1, h2, h3, b, input, select, textarea, td, th, .sub')) {
+    if (!vis(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (!sideways(el) && r.right > W + 1) out.push('off the right edge: ' + name(el));
+    if (/BUTTON|LABEL/.test(el.tagName) && el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX === 'visible') out.push('words spill out of: ' + name(el));
+  }
+  const taps = [...root.querySelectorAll('button, a.btn, select, input:not([type=hidden]), label.chk')].filter(vis).map(el => [el, shown(el)]).filter(([, v]) => v.x1 - v.x0 > 4 && v.y1 - v.y0 > 4);
+  for (let i = 0; i < taps.length; i++) for (let j = i + 1; j < taps.length; j++) {
+    const [ea, a] = taps[i], [eb, b] = taps[j];
+    if (ea.contains(eb) || eb.contains(ea) || pinned(ea) !== pinned(eb)) continue;
+    if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 4 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 4) out.push('tap targets overlap: ' + name(ea) + ' / ' + name(eb));
+  }
+  if (document.documentElement.scrollWidth > W + 1) out.unshift('the page scrolls sideways');
+  return [...new Set(out)];
+}"""
+
+async def gm_phone(b, w=390, h=844):
+    surf = "gm"
+    pg = await (await b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True)).new_page(); pg.set_default_timeout(8000)
+    errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    await pg.goto("file://" + str(ROOT / "dist/index.html")); await pg.wait_for_timeout(1500)
+    if await pg.evaluate("document.querySelector('#dlg').open"): await pg.click("#dlgCancel")
+    await pg.evaluate(PC, {"species": "Klingon", "focuses": ["Phasers", "Hand-to-hand combat"]}); await pg.evaluate(NPC, ["Klingon Warrior", "npc1"]); await pg.evaluate(SCENE)
+    await pg.evaluate("""() => { const sh = Object.values(byId).find(e => e.ship && e.title === 'Constitution-class').ship; const c = fromShip(sh, 'USS Ajax', 'crew'); c.id = 'aj'; c.breaches = {engines: 2}; state.chars.push(c); save(); renderRoster(); }""")
+    async def look(where, sel):
+        await pg.wait_for_timeout(200)
+        v = await pg.evaluate(PHONE, sel)
+        todo.setdefault(surf, []).extend(f"phone {w}: " + where + ": " + x for x in v)
+        print(("ok   " if not v else "TODO ") + surf + f" / phone {w}: " + where + ("" if not v else " (" + str(len(v)) + ")"))
+        for x in v[:12]: print("       " + x)
+    for view in ["scene", "rules", "notes", "start"]:
+        await pg.evaluate("v => setView(v)", view); await look(view + " view", "body")
+    await pg.evaluate("setView('scene')"); await pg.click('[data-x="pc1"]'); await look("a character in focus", "body")
+    for where, js in [("roll", "openRoll(charById('pc1'))"), ("attack", "$('#focus .card[data-id=\"pc1\"] [data-c=\"attack\"]').click()"),
+                      ("take a hit", "hitDlg(charById('pc1'))"), ("an NPC takes a hit", "hitDlg(charById('npc1'))"), ("end scene", "$('#newScene').click()"),
+                      ("NPC maker", "genDlg()"), ("add a character", "$('#addChar').click()"), ("campaign", "campaignDlg()"), ("Ask", "$('#askBtn').click()"),
+                      ("Momentum", "$('#mInfo').click()"), ("Threat", "$('#tInfo').click()"), ("a breach", "breachDlg(charById('aj'), 'engines')")]:
+        for _ in range(3):
+            if await pg.evaluate("document.querySelector('#dlg').open"): await pg.evaluate("closeDlg()"); await pg.wait_for_timeout(80)
+        await pg.evaluate(js)
+        await look(where, "#dlg" if await opened(pg) else "body")
+    todo.setdefault(surf, []).extend(f"phone {w}: page error: " + e for e in errs[:3])
+    await pg.context.close()
+
 async def phone(b, srv, gm_page):
     surf = "phone"
     ph = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page(); ph.set_default_timeout(8000)
@@ -264,6 +322,8 @@ async def main():
         await builder(b)
         await reference(b)
         await offline(b)
+        await gm_phone(b)
+        await gm_phone(b, 360, 740)  # a small Android phone
         await b.close()
     k = {s: sorted(set(v)) for s, v in kit_todo.items() if v}
     if k:
