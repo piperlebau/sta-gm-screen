@@ -65,11 +65,11 @@
    "class": "Intrepid",
    "book": 2371,
    "ma_first": 2370,
-   "ma_last": 2379,
-   "still": false,
-   "checked": "Not read: the class page wouldn't load",
-   "url": "https://memory-alpha.fandom.com/wiki/USS_Intrepid_(NCC-74600)",
-   "notes": "Intrepid class page could not be read; used lead-ship page. Voyager launched 2371 (book 2371). Last year is only the lead ship's; class likely served later. Recheck."
+   "ma_last": null,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Intrepid_class",
+   "notes": "Class page: entered service by 2370. Infobox: active 2370s to 2400s, no exact last year."
   },
   {
    "class": "Sovereign",
@@ -77,9 +77,9 @@
    "ma_first": 2372,
    "ma_last": 2401,
    "still": true,
-   "checked": "Not read: the class page wouldn't load",
-   "url": "https://memory-alpha.fandom.com/wiki/Enterprise_history",
-   "notes": "Sovereign class page could not be read. First from Enterprise history (Enterprise-E); last from USS Jaresh-Inyo page. Book 2371 is one year earlier."
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Sovereign_class",
+   "notes": "Class page: Enterprise-E launched 2372; ships in 2401 armada and Frontier Day."
   },
   {
    "class": "Constitution III",
@@ -87,9 +87,9 @@
    "ma_first": 2401,
    "ma_last": 2402,
    "still": true,
-   "checked": "Not read: the class page wouldn't load",
+   "checked": "Yes",
    "url": "https://memory-alpha.fandom.com/wiki/Constitution_III_class",
-   "notes": "Class built late 24th century, no exact year; Titan-A seen 2401. Book 2396 fits 'late 24th century'."
+   "notes": "Class page: built late 24th century, no exact year. Titan-A renamed Enterprise-G 2402."
   },
   {
    "class": "D7",
@@ -115,21 +115,21 @@
    "class": "T'Liss",
    "book": 2260,
    "ma_first": 2266,
-   "ma_last": 2268,
+   "ma_last": 2267,
    "still": false,
-   "checked": "Not read: the class page wouldn't load",
-   "url": "https://memory-alpha.fandom.com/wiki/Unnamed_Romulan_Birds-of-Prey",
-   "notes": "T'Liss is not an MA name; used the 23rd-century Romulan Bird-of-Prey. Main page unreadable. First quote from Outpost 4 page. Book 2260 is earlier."
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Romulan_Bird-of-Prey",
+   "notes": "Not an MA name; Romulan Bird-of-Prey page. Active 2266-2267; museum/antique survivors to 2399."
   },
   {
    "class": "D'Deridex",
    "book": 2350,
    "ma_first": 2364,
-   "ma_last": 2366,
+   "ma_last": 2380,
    "still": false,
-   "checked": "Not read: the class page wouldn't load",
-   "url": "https://memory-alpha.fandom.com/wiki/Romulan_history",
-   "notes": "Class page unreadable. First from The Neutral Zone (episode) page (set 2364); last from Romulan history. Last is surely too early; class seen later. Book 2350 earlier. Recheck."
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/D%27deridex_class",
+   "notes": "Class page: first seen 2364; circa 2380 vs Borg cubes."
   },
   {
    "class": "Galor",
@@ -157,19 +157,19 @@
    "ma_first": 2370,
    "ma_last": 2375,
    "still": false,
-   "checked": "Not read: the class page wouldn't load",
-   "url": "https://memory-alpha.fandom.com/wiki/Jem%27Hadar_fighters_024",
-   "notes": "Jem'Hadar fighter class page unreadable; used MA's list of unnamed fighters. One sits in a Vulcan museum in 2380 (not service)."
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Jem%27Hadar_fighter",
+   "notes": "Class page: first met 2370; Breen refit late 2375."
   },
   {
    "class": "Jem'Hadar Battlecruiser",
    "book": null,
    "ma_first": 2373,
-   "ma_last": 2373,
+   "ma_last": null,
    "still": false,
-   "checked": "Not read: the class page wouldn't load",
-   "url": "https://memory-alpha.fandom.com/wiki/Unnamed_Jem%27Hadar_battle_cruisers",
-   "notes": "Main page unreadable; the unnamed-ships page dates only 2373. Real span is likely wider (Dominion War). Recheck."
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Jem%27Hadar_battle_cruiser",
+   "notes": "Class page: 2373 first wave; no last year given."
   },
   {
    "class": "Shuttlepod",
