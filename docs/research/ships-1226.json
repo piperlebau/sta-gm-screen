@@ -200,6 +200,193 @@
    "checked": "Yes",
    "url": "https://memory-alpha.fandom.com/wiki/Danube_class",
    "notes": "Ship table empty in fetched copy; later Dominion War use undated on the page. Yellowstone class is a separate upgrade."
+  },
+  {
+   "class": "Freedom",
+   "book": 2148,
+   "book_src": "Game Toolkit",
+   "ma_first": null,
+   "ma_last": null,
+   "still": false,
+   "checked": "Not read: the page wouldn't load",
+   "url": "https://memory-alpha.fandom.com/wiki/Freedom_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Walker",
+   "book": 2195,
+   "book_src": "Game Toolkit",
+   "ma_first": null,
+   "ma_last": 2249,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Walker_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Pioneer",
+   "book": 2241,
+   "book_src": "Game Toolkit",
+   "ma_first": null,
+   "ma_last": null,
+   "still": false,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Pioneer_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Crossfield",
+   "book": 2255,
+   "book_src": "Game Toolkit",
+   "ma_first": 2256,
+   "ma_last": 3190,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Crossfield_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Miranda",
+   "book": 2264,
+   "book_src": "Game Toolkit",
+   "ma_first": 2264,
+   "ma_last": 2378,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Miranda_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Oberth",
+   "book": 2269,
+   "book_src": "Game Toolkit",
+   "ma_first": 2278,
+   "ma_last": 2381,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Oberth_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Columbia",
+   "book": 2284,
+   "book_src": "Game Toolkit",
+   "ma_first": null,
+   "ma_last": null,
+   "still": false,
+   "checked": "No page",
+   "url": "",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Constellation",
+   "book": 2285,
+   "book_src": "Game Toolkit",
+   "ma_first": 2278,
+   "ma_last": 2374,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Constellation_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Nebula",
+   "book": 2361,
+   "book_src": "Game Toolkit",
+   "ma_first": 2368,
+   "ma_last": 2378,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Nebula_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Akira",
+   "book": 2368,
+   "book_src": "Game Toolkit",
+   "ma_first": 2371,
+   "ma_last": 2401,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Akira_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Nova",
+   "book": 2368,
+   "book_src": "Game Toolkit",
+   "ma_first": 2370,
+   "ma_last": 2401,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Nova_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Defiant",
+   "book": 2371,
+   "book_src": "Game Toolkit",
+   "ma_first": 2370,
+   "ma_last": 2401,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Defiant_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Luna",
+   "book": 2372,
+   "book_src": "Game Toolkit",
+   "ma_first": 2379,
+   "ma_last": 2401,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Luna_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Sagan",
+   "book": 2401,
+   "book_src": "Game Toolkit",
+   "ma_first": 2401,
+   "ma_last": 2401,
+   "still": true,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Sagan_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Odyssey",
+   "book": 2381,
+   "book_src": "Game Toolkit",
+   "ma_first": 2381,
+   "ma_last": 2401,
+   "still": false,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Odyssey_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Vor'cha",
+   "book": 2367,
+   "book_src": "Game Toolkit",
+   "ma_first": 2367,
+   "ma_last": 2374,
+   "still": null,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Vor%27cha_class",
+   "notes": "See the Sheet's notes column."
+  },
+  {
+   "class": "Mogai",
+   "book": 2374,
+   "book_src": "Game Toolkit",
+   "ma_first": null,
+   "ma_last": 2379,
+   "still": null,
+   "checked": "Yes",
+   "url": "https://memory-alpha.fandom.com/wiki/Valdore_type",
+   "notes": "See the Sheet's notes column."
   }
  ]
 }
