@@ -175,6 +175,77 @@
   "missionProfile": "Multirole Explorer"
  },
  {
+  "id": "aquarius-escort",
+  "name": "Aquarius-class Escort",
+  "group": "Federation (Starfleet)",
+  "page": 23,
+  "book": "Game Toolkit",
+  "blurb": "The small escort carried by an Odyssey-class ship, launched from its aft slip; short-range, warp-capable, and crewed from its parent ship.",
+  "traits": [
+   "Federation Starship",
+   "Aquarius class",
+   "Escort Vessel"
+  ],
+  "scale": 2,
+  "systems": {
+   "communications": 10,
+   "computers": 10,
+   "engines": 8,
+   "sensors": 10,
+   "structure": 6,
+   "weapons": 10
+  },
+  "departments": {
+   "command": 1,
+   "conn": 4,
+   "engineering": 2,
+   "medicine": 1,
+   "science": 2,
+   "security": 4
+  },
+  "resistance": 2,
+  "shields": 13,
+  "crewQuality": "",
+  "crewAttribute": 0,
+  "crewDepartment": 0,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Phaser Arrays",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 5,
+    "qualities": "Versatile 2, Area or Spread"
+   },
+   {
+    "name": "Phaser Cannons",
+    "type": "Energy",
+    "range": "Close",
+    "damage": 7,
+    "qualities": "Versatile 2"
+   },
+   {
+    "name": "Photon Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 6,
+    "qualities": "High Yield"
+   }
+  ],
+  "special": [
+   {
+    "name": "Compact Vessel",
+    "text": "See page 196."
+   },
+   {
+    "name": "Part of its parent ship",
+    "text": "No Crew Support or talents of its own; its crew are the Odyssey's. Game Toolkit p. 23."
+   }
+  ],
+  "missionProfile": ""
+ },
+ {
   "id": "d7-battlecruiser",
   "name": "D7 Battlecruiser",
   "group": "Klingon Empire",

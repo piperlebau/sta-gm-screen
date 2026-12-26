@@ -247,7 +247,8 @@ function fromShip(n, name, side) {
     special: list(n.special).slice(),
     injuries: [],
     notes: "",
-    page: n.page || 0
+    page: n.page || 0,
+    book: n.book || "" // a Game Toolkit ship (the Aquarius) names its book; the rest are Core
   };
   setAlert(c, window.STA_SHIP_ALERT || "none"); // no alert until the captain declares one at the start of a fight (Game Toolkit p. 29; ruling R97; tests may start at Red)
   return c;
@@ -264,7 +265,7 @@ function openShipEntry(e) {
       <label class="chk" id="shipReinfL">
       <input id="shipReinf" type="checkbox"${midScene ? " checked" : ""}> Arriving during the scene: spend ${(e.ship.scale || 1) + (state.chars.some(x => x.sceneId === cur().id && isCrew(x) && hasTalent(x, "Gut Feeling")) ? 2 : 0)} Threat (reinforcements, Core p. 326; Gut Feeling adds 2, p. 149)</label>
       <p class="sub" id="addMsg" aria-live="polite"></p>`,
-    "Core Rulebook, page " + e.page
+    e.ship && e.ship.book ? e.ship.book + " p. " + e.ship.page : "Core Rulebook, page " + e.page
   );
 }
 function openShipSheet(c) {
@@ -275,7 +276,7 @@ function openShipSheet(c) {
       ${shipBlockHtml(c)}${c.notes ? html`<h3>Notes</h3><p>${c.notes}</p>` : ""}
       <div class="trkBtns"><button class="btn pri" data-s="editship">Edit</button>
       <button class="btn" data-s="remove">Remove from roster</button></div>`,
-    c.page ? "Core Rulebook, page " + c.page : ""
+    c.page ? (c.book ? c.book + " p. " + c.page : "Core Rulebook, page " + c.page) : ""
   );
 }
 const CREWQ = {Basic: [8, 1], Proficient: [9, 2], Talented: [10, 3], Exceptional: [11, 4]};

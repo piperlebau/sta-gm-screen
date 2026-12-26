@@ -73,8 +73,8 @@ for n in json.loads((out_dir / "npcs_quickstart.json").read_text()) if (out_dir 
 def opt(name):
     f = out_dir / name
     return json.loads(f.read_text()) if f.exists() else []
-for n in opt("ships.json"):
-    data.append({"id": "ship-" + n["id"], "section": "npcs", "group": "Starships", "title": n["name"], "cost": "Scale " + str(n.get("scale", "?")), "summary": n.get("blurb") or "", "page": n.get("page") or 0,
+for n in opt("ships.json"):  # a ship from another book (the Game Toolkit's Aquarius) has its page in the text and no page button
+    data.append({"id": "ship-" + n["id"], "section": "npcs", "group": "Starships", "title": n["name"], "cost": "Scale " + str(n.get("scale", "?")), "summary": (n.get("blurb") or "") + (" (" + n["book"] + " p. " + str(n["page"]) + ")" if n.get("book") else ""), "page": 0 if n.get("book") else n.get("page") or 0,
                  "keywords": (n.get("traits") or []) + [w["name"] for w in n.get("weapons") or []] + ["ship", "starship", "vessel", n.get("group") or ""], "ship": n})
 ERA = {k: v for k, v in json.loads((out_dir / "species_era.json").read_text()).items() if not k.startswith("_")} if (out_dir / "species_era.json").exists() else {}
 SERIES = {"TOS": "The Original Series", "TAS": "The Animated Series", "TNG": "The Next Generation", "DS9": "Deep Space Nine", "VOY": "Voyager", "ENT": "Enterprise", "DIS": "Discovery",
@@ -119,16 +119,19 @@ _cap = lambda k: k[:1].upper() + k[1:]
 for f in _sf.get("frames") or []:
     w = ", ".join((x["name"] + (" (Strength " + str(x["strength"]) + ")" if x.get("strength") else "") if x.get("name") else None) or (x["t"] + " " + x["m"] if x["kind"] == "energy" else x["t"] + " Torpedoes" if x["kind"] == "torpedo" else "Tractor Beam (Strength " + str(x["strength"]) + ")") for x in f["weapons"])
     data.append({"id": "sf-" + f["id"], "section": "starships", "group": "Spaceframes", "title": f["name"] + " class", "cost": "Launched " + str(f["year"]) + ", Scale " + str(f["scale"]),
-                 "summary": "Systems: " + ", ".join(_cap(k) + " " + str(v) for k, v in f["systems"].items()) + ". Departments: " + ", ".join("+" + str(v) + " " + _cap(k) for k, v in f["depts"].items()) + ". Weapons: " + w + "." + (" Talents: " + ", ".join(f["talents"]) + "." if f["talents"] else "") + (" Special rules: " + ", ".join(f["special"]) + "." if f["special"] else "") + " Usual mission profiles: " + ", ".join(f["profiles"]) + ".",
-                 "page": f["page"], "keywords": ["spaceframe", "starship class", "ship class", f["name"]] + f["traits"]})
+                 "summary": "Systems: " + ", ".join(_cap(k) + " " + str(v) for k, v in f["systems"].items()) + ". Departments: " + ", ".join("+" + str(v) + " " + _cap(k) for k, v in f["depts"].items()) + ". Weapons: " + w + "." + (" Talents: " + ", ".join(f["talents"]) + "." if f["talents"] else "") + (" Special rules: " + ", ".join(f["special"]) + "." if f["special"] else "") + " Usual mission profiles: " + ", ".join(f["profiles"]) + "." + (" " + f["about"] if f.get("about") else "") + (" " + f["yearNote"] if f.get("yearNote") else "") + (" (" + f["book"] + " p. " + str(f["page"]) + ")" if f.get("book") else ""),
+                 "page": 0 if f.get("book") else f["page"], "keywords": ["spaceframe", "starship class", "ship class", f["name"]] + f["traits"]})
 for p in _sf.get("profiles") or []:
     data.append({"id": "mp-" + p["id"], "section": "starships", "group": "Mission profiles", "title": p["name"], "cost": "+1 " + ("to any one system" if p["system"] == "any" else _cap(p["system"])),
-                 "summary": "Departments: " + ", ".join(_cap(k) + " " + str(v) for k, v in p["depts"].items()) + ". Pick one talent: " + ", ".join(p["talents"]) + ".", "page": p["page"], "keywords": ["mission profile", "starship creation"]})
+                 "summary": "Departments: " + ", ".join(_cap(k) + " " + str(v) for k, v in p["depts"].items()) + ". Pick one talent: " + ", ".join(p["talents"]) + "." + (" (" + p["book"] + " p. " + str(p["page"]) + ")" if p.get("book") else ""), "page": 0 if p.get("book") else p["page"], "keywords": ["mission profile", "starship creation"]})
 for r in _sf.get("records") or []:
     other = r.get("book")  # a Technical Manual record: the page goes in the text, with no page button (as for ship talents)
     data.append({"id": "sr-" + r["id"], "section": "starships", "group": "Service records", "title": r["name"], "cost": r["rule"], "summary": r["text"] + (" (" + other + " p. " + str(r["page"]) + ")" if other else ""), "page": 0 if other else r["page"], "keywords": ["service record", "starship creation"]})
 for n, txt in (_sf.get("specialRules") or {}).items():
-    data.append({"id": "sfr-" + n.lower().replace(" ", "-"), "section": "starships", "group": "Spaceframe special rules", "title": n, "summary": txt, "page": 208 if n == "Prototype" else 196, "keywords": ["spaceframe", "special rule"]})
+    data.append({"id": "sfr-" + n.lower().replace(" ", "-"), "section": "starships", "group": "Spaceframe special rules", "title": n, "summary": txt, "page": 0 if "Game Toolkit" in txt else 208 if n == "Prototype" else 196, "keywords": ["spaceframe", "special rule"]})
+for p in _sf.get("pods") or []:  # Game Toolkit p. 16: no page button, the page is in the text
+    data.append({"id": "pod-" + p["id"], "section": "starships", "group": "Mission pods", "title": p["name"], "cost": " and ".join(f["name"] for f in _sf.get("frames") or [] if "Mission Pod" in f["special"]) + " classes",
+                 "summary": ", ".join("+" + str(v) + " " + _cap(k) for k, v in list(p["systems"].items()) + list(p["depts"].items())) + "; talents " + " and ".join(p["talents"]) + "." + (" " + p["note"] if p.get("note") else "") + " (Game Toolkit p. 16)", "page": 0, "keywords": ["mission pod", "spaceframe", "starship creation"]})
 for t in C24.get("shipTalents") or []:
     data.append({"id": "shiptal-c24-" + t["id"], "section": "starships", "group": "Starship talents (24th Century)", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "keywords": ["starship talent", "ship talent", "24th century"]})
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):

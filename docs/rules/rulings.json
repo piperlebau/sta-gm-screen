@@ -2942,6 +2942,36 @@
     ]
    ],
    "where": "src/roster.js:squadDlg"
+  },
+  {
+   "id": "R152",
+   "date": "2026-12-26",
+   "by": "owner",
+   "topic": "Double launch years",
+   "ruling": "A spaceframe with two launch years uses the first (Luna 2372, Odyssey 2381, Miranda 2264); the other year and why go in the ship's notes with a short description of the class.",
+   "pages": [
+    [
+     "toolkit",
+     11
+    ],
+    [
+     "toolkit",
+     20
+    ],
+    [
+     "toolkit",
+     22
+    ],
+    [
+     "core",
+     193
+    ]
+   ],
+   "basis": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "where": "spaceframes.json",
+   "source": "chat 12-26"
   }
  ]
 }

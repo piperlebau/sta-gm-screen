@@ -775,10 +775,15 @@ function shipName(n, F) {
   const fed = list(F.traits).some(x => /federation/i.test(x));
   return fed && !/^(u\.?s\.?s\.?|n\.?x\.?)\s/i.test(t) && !/^[A-Z]\.[A-Z]\.[A-Z]\.\s/.test(t) ? "U.S.S. " + t : t;
 }
+// a mission pod in words: what it adds, its two talents and any note (Game Toolkit p. 16)
+const podLine = p =>
+  Object.keys(p.systems).map(k => "+" + p.systems[k] + " " + cap(k)).concat(Object.keys(p.depts).map(k => "+" + p.depts[k] + " " + cap(k))).join(", ") +
+  "; talents " + p.talents.join(" and ") + "." + (p.note ? " " + p.note : "") + " (Game Toolkit p. 16)";
 const refitsDue = (F, year, R) => Math.max(0, Math.floor(((+year || F.year) - F.year) / 10)) + ((R && R.refits) || 0);
 function frameShip(SF, ch) {
   const F = SF.frames.find(f => f.id === ch.frame),
-    P = SF.profiles.find(p => p.id === ch.profile),
+    // Classified Design (Game Toolkit p. 10): the class always takes its one profile
+    P = SF.profiles.find(p => p.id === ((F && F.profileOnly) || ch.profile)),
     R = SF.records.find(r => r.id === ch.record) || null;
   if (!F || !P) return null;
   const warn = [],
@@ -788,6 +793,11 @@ function frameShip(SF, ch) {
   const psys = P.system === "any" ? ch.anySys : P.system;
   if (SYS.includes(psys)) bump(psys, "Mission profile");
   else warn.push("Pick the system the mission profile improves.");
+  // a mission pod (Game Toolkit pp. 6 and 16): systems and departments, and two of the starting talents
+  const podded = F.special.includes("Mission Pod"),
+    Pod = podded ? (SF.pods || []).find(p => p.id === ch.pod) || null : null;
+  if (podded && !Pod) warn.push("Mission Pod: pick the pod the ship carries.");
+  if (Pod) Object.keys(Pod.systems).forEach(k => Array.from({length: Pod.systems[k]}, () => bump(k, "Mission pod")));
   const due = refitsDue(F, ch.year, R),
     picked = list(ch.refits)
       .slice(0, due)
@@ -803,7 +813,7 @@ function frameShip(SF, ch) {
     else bump(k, "Refit");
   });
   if (picked.length < due) warn.push("Refits: " + (due - picked.length) + " still to pick.");
-  const departments = Object.fromEntries(DEPT.map(k => [k, (P.depts[k] || 0) + (F.depts[k] || 0)]));
+  const departments = Object.fromEntries(DEPT.map(k => [k, (P.depts[k] || 0) + (F.depts[k] || 0) + ((Pod && Pod.depts[k]) || 0)]));
   DEPT.forEach(k => {
     if (departments[k] > 5) {
       warn.push(cap(k) + " is over 5: move the extra to another department.");
@@ -820,13 +830,17 @@ function frameShip(SF, ch) {
       else if (q.gm) warn.push(n + ": " + q.gm + ".");
       return q.ok;
     }),
-    talents = F.talents.filter(t => t !== swap).concat(chosen).map(n => shipTalentNamed(n, ch.tch)),
+    // a pod talent the ship already has from its class or profile: another talent goes in its place (Game Toolkit p. 16)
+    podDup = Pod ? Pod.talents.filter(n => F.talents.concat(ch.ptalent ? [ch.ptalent] : []).some(t => talentKey(t) === talentKey(n))) : [],
+    podT = Pod ? Pod.talents.filter(n => !podDup.includes(n)) : [],
+    talents = F.talents.filter(t => t !== swap).concat(podT, chosen).map(n => shipTalentNamed(n, ch.tch)),
     key = n => talentKey(n),
     has = n => talents.some(t => key(t) === key(n)),
     repeatable = ["Adaptable Energy Weapons", "Expanded Munitions"].map(key);
   talents.forEach((t, i) => {
     if (talents.findIndex(u => key(u) === key(t)) !== i && !repeatable.includes(key(t))) warn.push(t + " can only be taken once.");
   });
+  podDup.forEach(n => warn.push("Mission pod: the ship already has " + n + ", so pick another talent in its place."));
   if (talents.length < F.scale)
     warn.push("Talents: " + talents.length + " of " + F.scale + "; pick " + (F.scale - talents.length) + " more.");
   if (talents.length > F.scale) warn.push("Talents: " + talents.length + ", more than its Scale of " + F.scale + ".");
@@ -871,6 +885,7 @@ function frameShip(SF, ch) {
     if (b.kind === "tractor") w.qualities = "Strength " + (b.strength + mods.tractor);
     if (b.kind === "energy") w.damage += mods.energy;
     if (b.name) w.name = b.name;
+    if (b.q) w.qualities = [w.qualities, b.q].filter(Boolean).join(", "); // Pulse Phaser Cannons: Spread (Game Toolkit p. 19)
     return w;
   });
   // the Constitution's third trait (Core p. 198): a member world's starship, when mostly crewed by one species
@@ -879,6 +894,7 @@ function frameShip(SF, ch) {
   const special = talents
     .map(n => ({name: n, text: ""}))
     .concat(F.special.map(n => ({name: n, text: SF.specialRules[n] || ""})))
+    .concat(Pod ? [{name: "Mission pod: " + Pod.name, text: podLine(Pod)}] : [])
     .concat(R ? [{name: R.rule + " (" + R.name + ")", text: R.text + " (" + (R.book ? R.book + " " : "") + "p. " + R.page + ")"}] : []);
   return {
     due,
@@ -914,7 +930,9 @@ function frameShip(SF, ch) {
           .join("") +
         ". Small Craft Readiness " +
         craft +
-        "."
+        "." +
+        (F.about ? " " + F.about : "") +
+        (F.yearNote ? " " + F.yearNote : "")
     })
   };
 }

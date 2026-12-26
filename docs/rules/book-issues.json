@@ -636,6 +636,42 @@
     ]
    ],
    "ruling": "R106"
+  },
+  {
+   "id": "B38",
+   "kind": "contradiction",
+   "summary": "Aquarius-class Escort: the printed Shields 13, Resistance 2 and weapon damage (5, 7, 6) are each 1 more than its printed Structure 6 and Weapons 10 give by the formulas. Used as printed (R94).",
+   "pages": [
+    [
+     "toolkit",
+     23
+    ]
+   ],
+   "ruling": "R94"
+  },
+  {
+   "id": "B39",
+   "kind": "ambiguous",
+   "summary": "Three spaceframes print two launch years: Luna 2372 / 2375, Odyssey 2381 (Verity) / 2398 (Odyssey), Miranda 2264 (re-engineered 2274).",
+   "pages": [
+    [
+     "toolkit",
+     11
+    ],
+    [
+     "toolkit",
+     20
+    ],
+    [
+     "toolkit",
+     22
+    ],
+    [
+     "core",
+     193
+    ]
+   ],
+   "ruling": "R152"
   }
  ]
 }

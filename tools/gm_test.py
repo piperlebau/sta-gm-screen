@@ -523,7 +523,7 @@ async def features(b):
     await pg.evaluate("editShip(null)"); await pg.click('[data-sfopen="1"]')
     check("Add a starship leads to the spaceframe builder", await pg.inner_text("#dlgTitle") == "Build from a spaceframe")
     await pg.fill("#sfYear", "2250"); await pg.dispatch_event("#sfYear", "input")
-    check("classes not yet launched in the year of play can't be picked", await pg.locator("#sfFrame option:disabled").count() == 13 and await pg.input_value("#sfFrame") == "constitution")
+    check("classes not yet launched in the year of play can't be picked", await pg.locator("#sfFrame option:disabled").count() == 27 and await pg.input_value("#sfFrame") == "constitution")
     await pg.fill("#sfYear", "2371"); await pg.dispatch_event("#sfYear", "input")
     await pg.select_option("#sfFrame", "galaxy"); await pg.select_option("#sfProf", "multirole"); await pg.select_option("#sfAny", "engines")
     check("it counts the refits and the talents still to pick", "1 refit" in await pg.inner_text("#sfRefN") and await pg.locator(".sfMoreT").count() == 3 and "still to pick" in await pg.inner_text("#sfWarn"))
@@ -3486,6 +3486,39 @@ async def optional1226(b):
     check("shutting the tied attribute down gives 1 Determination, once (R148, R149)", r == [1, "reason", True], r)
     check("no page errors (optional1226)", not errs, errs[:2])
 
+
+
+async def toolkit1226(b):
+    """2026-12-26, the Game Toolkit's spaceframes (pp. 6 to 28; R152): 17 classes in the builder, the mission pod picker
+    for the Nebula and Luna, the Crossfield locked to Technical Testbed, the five extra profiles, and the class's
+    description and other launch year in the built ship's notes."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate("editShip(null)"); await pg.click('[data-sfopen="1"]')
+    await pg.fill("#sfYear", "2380"); await pg.dispatch_event("#sfYear", "input")
+    ops = await pg.evaluate("[...$('#sfFrame').options].map(o => [o.value, o.disabled])")
+    check("the builder lists all 32 classes; the Odyssey (2381) and Sagan (2401) wait in 2380", len(ops) == 32 and dict(ops)["odyssey"] and dict(ops)["sagan"] and not dict(ops)["mogai"] and not dict(ops)["freedom"], ops)
+    check("a Toolkit class says its book", "Game Toolkit" in await pg.evaluate("[...$('#sfFrame').options].find(o => o.value === 'nova').text"))
+    check("the five Toolkit profiles are offered with their book", await pg.evaluate("[...$('#sfProf').options].filter(o => /Game Toolkit/.test(o.text)).length") == 5)
+    await pg.select_option("#sfFrame", "nova"); await pg.dispatch_event("#sfFrame", "input")
+    check("no pod picker for a class without a pod", not await pg.is_visible("#sfPod"))
+    await pg.select_option("#sfFrame", "nebula"); await pg.dispatch_event("#sfFrame", "input")
+    check("a Nebula asks for its mission pod", await pg.is_visible("#sfPod") and "Mission Pod: pick" in await pg.inner_text("#sfWarn") and "mission pod two" in await pg.inner_text("#sfMoreN"))
+    await pg.select_option("#sfProf", "multirole"); await pg.select_option("#sfAny", "engines"); await pg.select_option("#sfPod", "sensors"); await pg.dispatch_event("#sfPod", "input")
+    prev = await pg.inner_text("#sfPrev")
+    check("the Sensors pod shows in the preview, with its talents", "Mission pod: Sensors" in prev and "Advanced Sensor Suites" in prev and "High-Resolution Sensors" in prev, prev[:400])
+    check("with the pod's two talents, 2 more to pick (Scale 5)", await pg.locator(".sfMoreT").count() == 2, await pg.inner_text("#sfMoreN"))
+    await pg.select_option("#sfFrame", "crossfield"); await pg.dispatch_event("#sfFrame", "input")
+    check("a Crossfield is locked to Technical Testbed (Classified Design)", await pg.input_value("#sfProf") == "testbed" and await pg.is_disabled("#sfProf") and "Classified Design" in await pg.inner_text("#sfProfOnly"))
+    await pg.select_option("#sfFrame", "luna"); await pg.dispatch_event("#sfFrame", "input")
+    check("leaving the Crossfield frees the profile again", not await pg.is_disabled("#sfProf"))
+    await pg.select_option("#sfPod", "warp"); await pg.fill("#sfName", "Titan"); await pg.dispatch_event("#sfName", "input"); await pg.click("#dlgOk")
+    v = await pg.evaluate("(() => { const c = state.chars.find(c => c.name === 'U.S.S. Titan'); return c && [c.book, c.page, /2375/.test(c.notes), /Cetaceans/.test(c.notes)]; })()")
+    check("a built Luna keeps its book, page, other launch year and description", v == ["Game Toolkit", 20, True, True], v)
+    await pg.evaluate("openShipSheet(state.chars.find(c => c.name === 'U.S.S. Titan'))")
+    check("its sheet cites the Toolkit page, with no Core page button", await pg.inner_text("#dfoot") == "Game Toolkit p. 20" and await pg.is_disabled("#dfoot"))
+    await pg.evaluate("openShipEntry(byId['ship-aquarius-escort'])")
+    check("the Aquarius escort is in the NPC ships list, cited to the Toolkit", "Shields: 13" in await pg.inner_text("#dbody") and await pg.inner_text("#dfoot") == "Game Toolkit p. 23")
+    check("no page errors (Toolkit spaceframes)", not errs, errs[:2])
 
 async def squads1226(b):
     """2026-12-26, NPC squads (Allies and Adversaries p. 11; R150, R151), behind the Campaign switch: add Minor NPCs as one

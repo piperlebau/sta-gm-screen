@@ -65,6 +65,13 @@ eq("d20 rolls 1 to 20", [lo, hi], [1, 20]);
 eq("Weapons and Structure bonus table", [6, 7, 8, 9, 10, 11, 12, 13, 14].map(R.structBonus), [0, 1, 1, 2, 2, 3, 3, 4, 4]);
 const BOOK = JSON.parse(fs.readFileSync(path.join(root, "data/ships.json"), "utf8"));
 for (const s of BOOK) {
+  // the Aquarius escort's printed Shields, Resistance and damage are each 1 over its printed systems (book-issues B38):
+  // used as printed (R94)
+  if (s.id === "aquarius-escort") {
+    eq("Aquarius escort: as printed (Game Toolkit p. 23)", [s.shields, s.resistance, s.weapons.map(w => w.damage)], [13, 2, [5, 7, 6]]);
+    eq("Aquarius escort: one over the formulas, as book-issues B38 says", [R.shipShields(s), R.shipResistance(s)], [12, 1]);
+    continue;
+  }
   // the book's stat blocks are used as printed (ruling R94): the printed numbers are the bare formulas, talents not added
   eq(s.name + ": shields = Structure + Scale + Security, as printed", R.shipShields(s), s.shields);
   eq(s.name + ": Resistance = half Scale, rounded up, + Structure bonus, as printed", R.shipResistance(s), s.resistance);
@@ -777,6 +784,29 @@ check("talents: found in special rules or notes", R.hasTalent({special: [{name: 
   check("spaceframe: Major Refit swaps one of the class's talents", !sw.ship.special.some(x => x.name === "Modular Laboratories") && sw.ship.special.some(x => x.name === "Improved Hull Integrity") && sw.ship.special.some(x => x.name === "Rugged Design") && sw.ship.resistance === mr({mrSys: "computers"}).ship.resistance + 1, sw.ship.special.map(x => x.name));
   check("spaceframe: no swap without Major Refit", ent({mrFrom: "Modular Laboratories", mrTo: "Improved Hull Integrity"}).ship.special.some(x => x.name === "Modular Laboratories"));
   check("spaceframe: an NPC ship asks for its crew quality", ent({side: "gm"}).warn.some(w => /crew's quality/.test(w)) && !ent({side: "gm", crew: "Talented"}).warn.some(w => /crew's quality/.test(w)));
+  // ---- the Game Toolkit's 17 spaceframes, 5 profiles and 11 mission pods (Game Toolkit pp. 6 to 28)
+  const gt = SF.frames.filter(f => f.book === "Game Toolkit");
+  eq("toolkit: 17 spaceframes", gt.length, 17);
+  eq("toolkit: 5 more mission profiles and 11 pods", [SF.profiles.filter(p => p.book === "Game Toolkit").length, SF.pods.length], [5, 11]);
+  const tn = Object.keys(SF.talentReq).map(R.talentKey),
+    known = n => tn.includes(R.talentKey(n.replace(/\s*\([^)]*\)$/, "")));
+  check("toolkit: every class, profile and pod talent is a known ship talent", gt.flatMap(f => f.talents).concat(SF.profiles.flatMap(p => p.talents), SF.pods.flatMap(p => p.talents)).every(known), gt.flatMap(f => f.talents).concat(SF.profiles.flatMap(p => p.talents), SF.pods.flatMap(p => p.talents)).filter(n => !known(n)));
+  check("toolkit: every special rule has its text", gt.every(f => f.special.every(n => SF.specialRules[n])), gt.flatMap(f => f.special).filter(n => !SF.specialRules[n]));
+  check("toolkit: every weapon is a known type and mount", gt.every(f => f.weapons.every(w => w.kind === "tractor" || (w.kind === "torpedo" ? R.TORP_T.some(x => x[0] === w.t) : R.ENERGY_T.some(x => x[0] === w.t) && R.MOUNT_T.some(x => x[0] === w.m)))));
+  check("toolkit: each class has a description and builds", gt.every(f => f.about && R.frameShip(SF, {frame: f.id, profile: "multirole", anySys: "engines", pod: "sensors", year: f.year})));
+  const tk = o => R.frameShip(SF, Object.assign({profile: "multirole", anySys: "structure", ptalent: "Rugged Design", more: [], tch: {}}, o));
+  const neb = tk({frame: "nebula", pod: "sensors", year: 2361});
+  check("toolkit: the Sensors pod adds 2 Sensors, 1 Science and two talents", neb.ship.systems.sensors === 10 && neb.ship.departments.science === 3 && ["Advanced Sensor Suites", "High-Resolution Sensors"].every(n => neb.ship.special.some(x => x.name === n)), [neb.ship.systems, neb.ship.departments]);
+  check("toolkit: a pod class asks for its pod", tk({frame: "nebula", year: 2361}).warn.some(w => /Mission Pod: pick/.test(w)) && !neb.warn.some(w => /Mission Pod: pick/.test(w)));
+  const dup = R.frameShip(SF, {frame: "nebula", profile: "science", ptalent: "High-Resolution Sensors", pod: "sensors", year: 2361, more: [], tch: {}});
+  check("toolkit: a pod talent the ship already has asks for another (p. 16)", dup.warn.some(w => /already has High-Resolution Sensors/.test(w)) && dup.ship.special.filter(x => x.name === "High-Resolution Sensors").length === 1);
+  const cf = tk({frame: "crossfield", year: 2260});
+  check("toolkit: Classified Design makes a Crossfield a Technical Testbed", cf.profile.id === "testbed" && cf.ship.systems.engines === 9, [cf.profile.id, cf.ship.systems.engines]);
+  const df = tk({frame: "defiant", year: 2371});
+  check("toolkit: Pulse Phaser Cannons have Spread", df.ship.weapons.some(w => w.name === "Pulse Phaser Cannons" && /Spread/.test(w.qualities) && w.range === "Close"), df.ship.weapons);
+  check("toolkit: the Luna's second year is in the ship's notes", /2375/.test(tk({frame: "luna", pod: "warp", year: 2380}).ship.notes));
+  check("toolkit: Freedom's Grappler Cable is Strength 1", tk({frame: "freedom", year: 2150}).ship.weapons.some(w => w.name === "Grappler Cable" && w.qualities === "Strength 1"));
+  check("toolkit: 25th-century talents wait for the 25th century", !R.shipTalentReq(SF.talentReq["Regenerative Hull"], tk({frame: "sagan", year: 2401}).ship, 2390).ok && R.shipTalentReq(SF.talentReq["Regenerative Hull"], tk({frame: "sagan", year: 2401}).ship, 2401).ok);
 }
 
 // ---- Creation in Play (Core pp. 142 and 143)
