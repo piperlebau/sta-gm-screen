@@ -242,6 +242,10 @@ History is in CHANGELOG.md. This list holds only what is open.
 3e. **12-27, in progress: ruling audit** (her call: rulings may rest on lead misstatements). 127 active rulings + 39
    book issues in /tmp/ra/items-00..03.json, brief tools/recheck/ruling_brief.md, verify with
    tools/recheck/ruling_verify.py. Bring her only the ones needing review, as fresh questions with quotes and pages.
+3f. **Feature request (12-27, when convenient): cast tracker.** A campaign-long list of supporting characters and
+   recurring NPCs. Players see the supporting cast with stats so they can pick who to play (Core p. 144); recurring
+   NPCs are GM-only, with a proposed per-NPC "known to the crew" switch showing name, role and shared notes (no
+   stats). Awaiting her OK on that split; mockup on the design canvas before building.
    The 5 rulings by "lead" go to her regardless. Claim-check batches 00-03 treated rulings as settled.
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
