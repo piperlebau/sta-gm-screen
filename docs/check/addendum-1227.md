@@ -54,3 +54,9 @@ book first, then Memory Alpha, then Memory Beta, then inference (R153). For thes
 - A claim the book doesn't make is NOT Wrong by itself. List each such claim in the note as "not in the book: <claim>",
   verdict Correct unless the book contradicts it. The lead checks those against Memory Alpha.
 Rules text (stats, abilities, talents, costs) is still judged against the book only.
+
+### Rulings can be wrong (added 12-27)
+The owner made her rulings from what the lead told her, and the lead has made misstatements. So a ruling settles an
+item only if its premise holds. When an item follows a ruling, check the ruling against the pages too: if the book
+is not in fact silent, the books don't in fact disagree, or the ruling's own statement of the book is wrong, give the
+verdict Unclear and start the note with "ruling premise: Rxx" and why. Otherwise Correct, "follows Rxx".
