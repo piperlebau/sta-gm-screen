@@ -3,6 +3,19 @@
 // the Core Rulebook pages it names. A step's button does that step in the app. "Practise" opens a throwaway scene with a
 // test character and a Klingon Warrior; finishing removes it and puts Momentum and Threat back.
 // Each step leads with one line to act on; "note" holds the detail and exceptions in smaller type.
+// "opt": a step for an optional rule, shown on the GM page only while its Campaign switch is on; the player reference
+// shows it with its name in front, since players can't see the GM's switches (12-27).
+const SHEET_OPT = {
+  squads: ["NPC squads", () => typeof squadsOn === "function" && squadsOn()],
+  casualties: ["Casualties", () => typeof casualtiesOn === "function" && casualtiesOn()],
+  fv: ["Fatigue and Values", () => typeof fvOn === "function" && fvOn()],
+  trauma: ["Scars and Trauma", () => typeof traumaOn === "function" && traumaOn()]
+};
+function sheetSteps(s, labelled) {
+  return s.steps
+    .filter(st => !st.opt || labelled || SHEET_OPT[st.opt][1]())
+    .map(st => (st.opt && labelled ? Object.assign({}, st, {t: "If your GM uses " + SHEET_OPT[st.opt][0] + ": " + st.t}) : st));
+}
 const SHEETS = [
   {
     id: "task",
@@ -48,7 +61,17 @@ const SHEETS = [
         try: "Take a hit on the test character, severity 3, and avoid it. Then set their Stress to 9 and take another: there's room for 1, so they fill the track and take a complication. At 10 of 10 they can't avoid at all."
       },
       {t: "An Injury that lands Defeats them: prone, and out for the rest of the scene.", note: "With a Deadly Injury they're also Dying, and die at the end of the scene without medical attention.", try: "Take one more hit on the test character, and take the Injury."},
-      {t: "First Aid: an ally in Reach rolls Daring + Medicine, Difficulty 2 (an android, exocomp or hologram is repaired with Engineering instead: Species Sourcebook pp. 10, 46 and 50).", note: "On a success the patient is no longer Defeated.", act: "revive", try: "Revive the test character."}
+      {
+        opt: "squads",
+        t: "A squad of Minor NPCs hit: one member is Defeated, and each 2 Momentum Defeats one more (1 with an Area weapon). Members fall first, the leader last.",
+        note: "A squad can pay 1 Threat to step in front of an attack aimed at an allied NPC within Reach (Allies and Adversaries p. 11). The Hit dialog on the squad's card counts it."
+      },
+      {t: "First Aid: an ally in Reach rolls Daring + Medicine, Difficulty 2 (an android, exocomp or hologram is repaired with Engineering instead: Species Sourcebook pp. 10, 46 and 50).", note: "On a success the patient is no longer Defeated.", act: "revive", try: "Revive the test character."},
+      {
+        opt: "trauma",
+        t: "A complication when an Injury is removed can leave a scar.",
+        note: "A scar is a permanent trait: physical, emotional or reputational, named with the player. You can also give one after torture, long captivity or a great loss (23rd Century Campaign Guide p. 20)."
+      }
     ]
   },
   {
@@ -63,6 +86,11 @@ const SHEETS = [
         note: "The one the story points to, or the highest Daring if unclear. If the NPCs clearly have the jump, as in an ambush, an NPC can go first; if it's unclear, 1 Threat lets one."
       },
       {t: "That character takes one major action and one minor action (a second minor action costs 1 Momentum, p. 288).", note: "Press Turn done on the board when they're done, or tap their turn word in In this scene.", try: "Tap Ready on the test character's row."},
+      {
+        opt: "squads",
+        t: "A squad takes one turn together: the leader rolls, and each member standing assists with its own ratings.",
+        note: "It buys at most 1 extra die. Its attacks gain 1 severity, and its extended tasks 1 Impact, for every two standing, the leader counted (Allies and Adversaries p. 11; ruling R150)."
+      },
       {
         t: "The other side picks who goes next, from those who haven't acted.",
         note: "To keep the initiative instead: 2 Momentum (a player can add 2 Threat instead; NPCs pay 2 Threat). Whoever gets the turn then hands the next one to the other side.",
@@ -229,6 +257,33 @@ const SHEETS = [
       },
       {t: "Comply: they give in to the value and take a complication. Then they gain 1 Determination.", note: "The complication may make what they're trying harder, or rule it out (p. 263).", act: "values"},
       {
+        opt: "fv",
+        t: "When Fatigue shuts down the attribute a value is tied to, the character gains 1 Determination.",
+        note: "Once each time they're Fatigued, with no complication. The player ties one value to one attribute (23rd Century Campaign Guide p. 19; rulings R148, R149)."
+      },
+      {
+        opt: "trauma",
+        t: "A value challenged while Fatigued or Injured becomes a Trauma at the end of the session.",
+        note: "So can a value about someone who dies, or an organization that betrays them. The player rewrites it and marks it (T); each Trauma takes 2 off maximum Stress (23rd Century Campaign Guide p. 21)."
+      },
+      {
+        opt: "trauma",
+        t: "A Trauma that fits lets them spend Determination, at a cost of 1 Stress, 1 more each time it's used this adventure.",
+        note: "If a Trauma and an ordinary value both fit, the Trauma must be used. A Fatigued character can't pay the Stress.",
+        act: "values"
+      },
+      {
+        opt: "trauma",
+        t: "A Trauma that gets in the way: you can ask them to challenge it or comply.",
+        note: "Challenge: crossed out until the mission ends; afterwards Stress to the maximum and Fatigued, and no Determination (ruling R132). Comply: a complication, 2 Stress back (1 more per potency of its trait), then 1 Determination.",
+        act: "values"
+      },
+      {
+        opt: "trauma",
+        t: "A scar that makes one of their tasks harder or impossible gives 1 Determination, the first time each session.",
+        note: "23rd Century Campaign Guide p. 20."
+      },
+      {
         t: "Directives work the same way.",
         note: "A complication from a Directive is reluctance to break orders; challenging one is knowingly disobeying for a good reason, and accepting what follows (p. 262)."
       }
@@ -263,7 +318,7 @@ const SHEETS = [
       },
       {
         t: "Below half shields the ship is shaken. Below a quarter, shaken again, or a breach if this hit already shook it. At 0, a breach.",
-        note: "Shaken: brace for impact, lose Reserve Power, or casualties (p. 308). A breach hits a random system: tasks it assists are 1 harder; it's destroyed at half the Scale, and past the Scale the ship has critical damage (pp. 310 and 311)."
+        note: "Shaken: brace for impact, lose Reserve Power, or casualties (p. 308). A breach hits a random system: tasks it assists are 1 harder; it's destroyed at half the Scale, and past the Scale the ship has critical damage (pp. 310 and 311). Breaches on one system are Potent only when you combine them (ruling R146)."
       },
       {t: "Patch breaches in battle with Damage Control; proper repairs come later.", note: "Tap the breach on the ship's card (pp. 303 and 312)."},
       {t: "When everyone has acted, start the next round.", note: "When the scene ends, shields go back to full (p. 308).", act: "next"}
@@ -280,11 +335,21 @@ const SHEETS = [
       {t: "Before the scene ends, check for anyone Dying.", note: "A character Defeated with a Deadly Injury dies at the end of the scene without medical attention."},
       {
         t: "End the scene: 1 Momentum leaves the pool.",
-        note: "Turns start again. NPCs' Personal Threat refills, and a Notable NPC can avoid an Injury again. Ships' shields come back to full. You decide which traits stay.",
+        note: "Turns start again. NPCs' Personal Threat refills, and a Notable NPC can avoid an Injury again. Ships' shields come back to full. You decide which traits stay. Someone with No Time to Rest keeps their position and Special Technique (ruling R147).",
         act: "endscene"
+      },
+      {
+        opt: "casualties",
+        t: "After starship combat, each player rolls a d20 for every breach the ship took: the table gives crew injured and killed.",
+        note: "Each officer reports to the captain, and every crew member killed is named. Writing to their next of kin counts as a positive influence on that officer's next Reputation roll (23rd Century Campaign Guide p. 18). Ending the scene asks for the reports."
       },
       {t: "Pick where the story goes: the same place, or somewhere new.", note: "Somewhere new opens a new scene and brings the crew over."},
       {t: "Ending a session changes nothing by the rules.", note: "Momentum, Threat, Determination and injuries carry on until the mission ends."},
+      {
+        opt: "trauma",
+        t: "At the end of a session, values challenged while Fatigued or Injured are rewritten as Trauma.",
+        note: "The app asks for the new wording when the session ends (23rd Century Campaign Guide p. 21)."
+      },
       {
         t: "End the mission: Determination back to 1 for each player character, Momentum to 0.",
         note: "Threat for the next adventure: 2 per player character, more for a tense one, less for a quiet one. Challenged values get rewritten. Anyone still injured: decide with the players what treatment happened.",

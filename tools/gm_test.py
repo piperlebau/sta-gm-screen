@@ -3493,6 +3493,33 @@ async def optional1226(b):
 
 
 
+
+async def sheets1227(b):
+    """2026-12-27, Step by step brought up to date: each optional rule's steps show only while its Campaign switch is on
+    (NPC squads, Casualties, Fatigue and Values, Scars and Trauma); the player reference shows them, named."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.click('#rail [data-s="__rules"]'); await pg.wait_for_timeout(150)
+    await pg.click('#drawerHead [data-ds="__steps"]'); await pg.wait_for_timeout(150)
+    async def body(sheet):
+        await pg.click(f'#stepsView [data-sheet="{sheet}"]'); await pg.wait_for_timeout(100)
+        return await pg.inner_text("#stepsView .sheetBody")
+    off = {k: await body(k) for k in ("hit", "round", "det", "end", "ship")}
+    check("with the optional rules off, none of their steps show", not any(w in off["hit"] + off["round"] + off["det"] + off["end"] for w in ("squad", "Trauma", "scar", "Fatigue and Values", "every breach the ship took")), off["det"][-300:])
+    check("ship combat says breaches are Potent only when combined (R146)", "Potent only when you combine them" in off["ship"])
+    check("ending a scene mentions No Time to Rest (R147)", "No Time to Rest" in off["end"])
+    await pg.evaluate("state.campaign = Object.assign({}, state.campaign || {}, {squads: true, casualties: true, fatigueValues: true, trauma: true}); save()")
+    on = {k: await body(k) for k in ("hit", "round", "det", "end")}
+    check("NPC squads on: the hit and round sheets explain squads", "A squad of Minor NPCs hit" in on["hit"] and "A squad takes one turn together" in on["round"])
+    check("Scars and Trauma on: scars on the hit sheet, Trauma on Determination and the end of a session", "leave a scar" in on["hit"] and "becomes a Trauma" in on["det"] and "rewritten as Trauma" in on["end"])
+    check("Fatigue and Values on: its Determination step shows", "tied to" in on["det"])
+    check("Casualties on: the casualty reports after starship combat", "every breach the ship took" in on["end"])
+    check("the sheet list counts the steps shown", "12 steps" in await pg.inner_text('#stepsView [data-sheet="det"]'))
+    rp = await pg.context.new_page(); await rp.goto((ROOT / "dist" / "reference.html").as_uri()); await rp.wait_for_timeout(300)
+    steps = await rp.evaluate("[].concat(byId['guide-hit'].steps, byId['guide-det'].steps).join(' | ')")
+    check("the player reference shows the optional steps, named", "If your GM uses NPC squads: " in steps and "If your GM uses Scars and Trauma: " in steps, steps[:200])
+    await rp.close()
+    check("no page errors (sheets 12-27)", not errs, errs[:2])
+
 async def era1226(b):
     """2026-12-26, the campaign's era (R154, R155): an era with no year typed still sets the year; the NPC maker's species
     list follows the era (species first seen later under one 'ask' heading); the spaceframe builder starts in the era's

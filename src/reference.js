@@ -17,9 +17,9 @@ const REF_SHEETS = ["task", "hit", "round", "pools", "extended", "social", "det"
       group: "In the order it happens",
       title: s.title,
       page: String(s.page),
-      summary: s.steps[0].t,
+      summary: sheetSteps(s, true)[0].t,
       explain: "Written for the GM: “you” is the GM, and “the player” is you. Full rules: Core " + s.pages + ".",
-      steps: s.steps.map(x => x.t + (x.note ? " " + x.note : "")),
+      steps: sheetSteps(s, true).map(x => x.t + (x.note ? " " + x.note : "")),
       details: also.length ? ["See also: " + also.join("; ") + "."] : []
     });
   });

@@ -178,7 +178,7 @@ function renderSheets() {
   stepsBox.innerHTML = html`<nav class="sheetList" aria-label="Cheat sheets">${SHEETS.map(
     x =>
       html`<button type="button" class="sheetBtn" data-sheet="${x.id}" aria-current="${String(x.id === s.id)}"><b>${x.title}</b><span>${
-        inPractice() && state.practice.sheet === x.id ? "Practising, step " + ((pracStep[x.id] || 0) + 1) + " of " + x.steps.length : x.steps.length + " steps, " + x.pages
+        inPractice() && state.practice.sheet === x.id ? "Practising, step " + ((pracStep[x.id] || 0) + 1) + " of " + sheetSteps(x).length : sheetSteps(x).length + " steps, " + x.pages
       }</span></button>`
   )}</nav><section class="sheet" aria-labelledby="sheetHead"><h2 class="fbar f-coral" id="sheetHead">${s.title}</h2>${
     prac
@@ -190,14 +190,14 @@ function renderSheets() {
               ? html`<button type="button" class="btn" data-prac="go">Back to the practice scene</button>`
               : html`<button type="button" class="btn pri" data-prac="start">Practise with a test character</button>`
         }<button type="button" class="btn" data-pin="${s.id}"${state.pin && state.pin.sheet === s.id ? " disabled" : ""}>${state.pin && state.pin.sheet === s.id ? "Pinned beside the scene" : "Pin beside the scene"}</button><button type="button" class="btn" data-pg="${String(s.page)}">Open the rulebook, ${s.pages}</button></div>`
-  }<div class="sheetBody"><ol class="steps">${s.steps.map((st, i) => {
+  }<div class="sheetBody"><ol class="steps">${sheetSteps(s).map((st, i) => {
     const done = prac && i < at,
       now = prac && i === at,
       a = st.act && ACTS[st.act];
     return html`<li class="${done ? "done" : now ? "now" : ""}"${now ? raw(' aria-current="step"') : ""}><span class="num" aria-hidden="true">${done ? raw(tick) : String(i + 1)}</span><div><p>${st.t}</p>${st.note ? html`<p class="note">${st.note}</p>` : ""}${
       prac && now && st.try ? html`<p class="try">Try it: ${st.try}</p>` : ""
     }</div><div class="acts">${a ? html`<button type="button" class="btn" data-act="${st.act}" data-i="${String(i)}">${a[0]}</button>` : ""}${
-      now ? html`<button type="button" class="btn" data-step="${String(i + 1)}">${i + 1 < s.steps.length ? "Next step" : "Start again"}</button>` : ""
+      now ? html`<button type="button" class="btn" data-step="${String(i + 1)}">${i + 1 < sheetSteps(s).length ? "Next step" : "Start again"}</button>` : ""
     }</div></li>`;
   })}</ol><p class="sheetMore">More detail: ${s.more
     .filter(id => byId[id])
@@ -244,7 +244,7 @@ stepsBox.addEventListener("click", ev => {
     runAct(b.dataset.act);
   } else if (b.dataset.step) {
     const s = SHEETS.find(x => x.id === sheetOn);
-    pracStep[sheetOn] = +b.dataset.step % s.steps.length;
+    pracStep[sheetOn] = +b.dataset.step % sheetSteps(s).length;
     renderSheets();
     const n = stepsBox.querySelector("li.now [data-step]");
     if (n) n.focus();
@@ -277,16 +277,16 @@ function renderPin() {
     box.innerHTML = "";
     return;
   }
-  const at = clamp(p.step || 0, 0, s.steps.length - 1),
+  const at = clamp(p.step || 0, 0, sheetSteps(s).length - 1),
     tick = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2"></path></svg>';
-  box.innerHTML = html`<h3 class="fbar f-coral" id="pinHead">${s.title}</h3><div class="pinTools"><p class="sub">Pinned in place of Rolls and notes. Step ${String(at + 1)} of ${String(s.steps.length)}.</p><button type="button" class="btn" data-ppg="${String(s.page)}">${s.pages}</button><button type="button" class="btn" data-punpin="1">Unpin</button></div>
-    <ol class="steps pinSteps">${s.steps.map((st, i) => {
+  box.innerHTML = html`<h3 class="fbar f-coral" id="pinHead">${s.title}</h3><div class="pinTools"><p class="sub">Pinned in place of Rolls and notes. Step ${String(at + 1)} of ${String(sheetSteps(s).length)}.</p><button type="button" class="btn" data-ppg="${String(s.page)}">${s.pages}</button><button type="button" class="btn" data-punpin="1">Unpin</button></div>
+    <ol class="steps pinSteps">${sheetSteps(s).map((st, i) => {
       const done = i < at,
         now = i === at,
         a = st.act && ACTS[st.act];
       return html`<li class="${done ? "done" : now ? "now" : ""}"${now ? raw(' aria-current="step"') : ""}><button type="button" class="num" data-pstep="${String(i)}" aria-label="${"Step " + (i + 1) + (done ? ", done" : "") + ": make it the current step"}">${done ? raw(tick) : String(i + 1)}</button><div><p>${st.t}</p>${now && st.note ? html`<p class="note">${st.note}</p>` : ""}</div><div class="acts">${
         a ? html`<button type="button" class="btn" data-pact="${st.act}" data-i="${String(i)}">${a[0]}</button>` : ""
-      }${now ? html`<button type="button" class="btn" data-pnext="${String(i + 1)}">${i + 1 < s.steps.length ? "Next step" : "Start again"}</button>` : ""}</div></li>`;
+      }${now ? html`<button type="button" class="btn" data-pnext="${String(i + 1)}">${i + 1 < sheetSteps(s).length ? "Next step" : "Start again"}</button>` : ""}</div></li>`;
     })}</ol>`;
 }
 $("#pinBlock").addEventListener("click", ev => {
@@ -301,7 +301,7 @@ $("#pinBlock").addEventListener("click", ev => {
   }
   if (b.dataset.ppg) return showPdf(+b.dataset.ppg, "core");
   if (b.dataset.pstep || b.dataset.pnext) {
-    state.pin.step = (+(b.dataset.pstep || b.dataset.pnext) || 0) % (s ? s.steps.length : 1);
+    state.pin.step = (+(b.dataset.pstep || b.dataset.pnext) || 0) % (s ? sheetSteps(s).length : 1);
     save();
     renderPin();
     const n = $("#pinBlock li.now [data-pnext]");
@@ -397,13 +397,13 @@ function practiceBar() {
 function sheetSearch() {
   if (!tokens.length || !$("#cols").firstElementChild) return;
   const hits = SHEETS.filter(s => {
-    const text = (s.title + " " + s.steps.map(x => x.t + " " + (x.note || "")).join(" ")).toLowerCase();
+    const text = (s.title + " " + sheetSteps(s).map(x => x.t + " " + (x.note || "")).join(" ")).toLowerCase();
     return tokens.every(t => text.includes(t));
   });
   if (!hits.length) return;
   $("#cols").insertAdjacentHTML(
     "afterbegin",
-    html`<section class="panel sheetHits"><h2 class="strip c0">Step by step</h2><div class="pbody">${hits.map(s => html`<button type="button" class="row" data-sheethit="${s.id}"><b>${s.title}</b> <span class="sub">${s.steps.length} steps</span></button>`)}</div></section>`
+    html`<section class="panel sheetHits"><h2 class="strip c0">Step by step</h2><div class="pbody">${hits.map(s => html`<button type="button" class="row" data-sheethit="${s.id}"><b>${s.title}</b> <span class="sub">${sheetSteps(s).length} steps</span></button>`)}</div></section>`
   );
 }
 $("#cols").addEventListener("click", ev => {
