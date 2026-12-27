@@ -188,7 +188,7 @@
   "name": "Voice of Authority",
   "category": "General",
   "requirement": "Presence 11+",
-  "text": "Assisting with Presence, you can pay 2 Threat to count your assistance die as a 1 and skip the roll.",
+  "text": "When you assist using Presence, you can add 2 Threat to count your assistance die as a 1 instead of rolling it.",
   "page": 150
  },
  {
@@ -196,7 +196,7 @@
   "name": "Well-Informed",
   "category": "General",
   "requirement": "",
-  "text": "Paying 1 Threat as a scene opens lets you put two questions to the gamemaster about the location or circumstances, working like Obtain Information. Answers reflect what your contacts and rumors have told you.",
+  "text": "As a scene opens, you can add 1 Threat to put two questions to the gamemaster about the location or circumstances, working like Obtain Information. Answers reflect what your contacts and rumors have told you.",
   "page": 150
  },
  {
@@ -300,7 +300,7 @@
   "name": "Greed is Eternal",
   "category": "Species (Ferengi)",
   "requirement": "Ferengi, or gamemaster's permission",
-  "text": "Whenever you stand to gain personally from a negotiation, social conflicts included, 1 Threat lets you roll your whole dice pool again.",
+  "text": "Whenever you stand to gain personally from a negotiation, social conflicts included, you can add 1 Threat to roll your whole dice pool again.",
   "page": 152
  },
  {
@@ -1101,7 +1101,7 @@
   "name": "Learn from Failure",
   "category": "Science",
   "requirement": "Science 4+",
-  "text": "After a failed Science task, 3 Threat lets you create a trait that stands for what you learned. Every success you rolled on that failed task reduces the cost by 1.",
+  "text": "After a failed Science task, you can add 3 Threat to create a trait that stands for what you learned. Every success you rolled on that failed task reduces the cost by 1.",
   "page": 163
  },
  {

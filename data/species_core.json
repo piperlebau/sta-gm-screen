@@ -141,7 +141,7 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Presence",
   "ability": {
    "name": "Never at Face Value",
-   "text": "One time per scene, 1 Threat buys a question to the gamemaster about the situation, just like Momentum spent on Obtain Information."
+   "text": "Once per scene, you can add 1 Threat to ask the gamemaster a question about the situation, as with Momentum spent on Obtain Information."
   },
   "talents": [],
   "notes": "Reputation as thieves and pirates cuts both ways."
