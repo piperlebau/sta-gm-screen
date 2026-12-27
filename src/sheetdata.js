@@ -64,7 +64,7 @@ const SHEETS = [
       {t: "An Injury they don't avoid Defeats them: they fall prone and are out for the rest of the scene.", note: "A Deadly Injury also leaves them Dying: they die at the end of the scene unless they get medical attention.", try: "Take one more hit on the test character, and take the Injury."},
       {
         opt: "squads",
-        t: "When a squad of Minor NPCs is hit, one member is Defeated. Each 2 Momentum Defeats one more (each 1 with an Area weapon). The leader falls last.",
+        t: "When a squad of Minor NPCs is hit, one member is Defeated. Each 2 Momentum Defeats one more (each 1 with an Area weapon). You choose which (ruling R156).",
         note: "A squad can pay 1 Threat to take an attack aimed at an allied NPC within Reach (Allies and Adversaries p. 11). The Hit dialog on the squad's card counts the losses."
       },
       {t: "To revive them, an ally in Reach gives First Aid: Daring + Medicine, Difficulty 2.", note: "On a success, the patient is no longer Defeated. An android, exocomp or hologram is repaired with Engineering instead (Species Sourcebook pp. 10, 46 and 50).", act: "revive", try: "Revive the test character."},

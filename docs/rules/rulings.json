@@ -3016,6 +3016,24 @@
    "replaced_by": "",
    "where": "",
    "source": "chat 12-26"
+  },
+  {
+   "id": "R156",
+   "date": "2026-12-27",
+   "by": "owner",
+   "topic": "NPC squads: who falls when hit",
+   "ruling": "The GM chooses which squad member is Defeated, and which further members for the attacker's Momentum. The Hit dialog lists members first and the leader last, with the first member ticked.",
+   "pages": [
+    [
+     "aa",
+     11
+    ]
+   ],
+   "basis": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "where": "src/rules.js",
+   "source": "chat 12-27"
   }
  ]
 }

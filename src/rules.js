@@ -1808,15 +1808,24 @@ const sqAssists = (c, attr, dept) =>
     const d = +((m.departments || {})[dept] || 0);
     return {name: m.name, at: Math.min(20, +((m.attributes || {})[attr] || 0) + d), ad: d, af: false};
   });
-// an attack on the squad: one member Defeated, and each more one the attacker pays for (2 Momentum, 1 with Area); the
-// leader goes last. Returns the names Defeated.
-function sqHit(c, n) {
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const m = sqMembers(c)[0];
-    if (m) (m.defeated = true), out.push(m.name);
-    else if (!c.defeated) (c.defeated = true), out.push(c.name);
-  }
+// an attack on the squad: one member Defeated, and each more one the attacker pays for (2 Momentum, 1 with Area).
+// The book doesn't say which member: the GM picks (ruling R156). sqWho lists those standing, members first and the
+// leader ("L") last; picks: keys from sqWho, or a number to take them in that order. Returns the names Defeated.
+const sqWho = c => list(c && c.squad && c.squad.members)
+  .map((m, i) => (m && !m.defeated ? {k: "m" + i, name: m.name} : null))
+  .filter(Boolean)
+  .concat(c && !c.defeated ? [{k: "L", name: c.name}] : []);
+function sqHit(c, picks) {
+  const keys = typeof picks === "number" ? sqWho(c).slice(0, picks).map(w => w.k) : list(picks),
+    out = [];
+  keys.forEach(k => {
+    if (k === "L") {
+      if (!c.defeated) (c.defeated = true), out.push(c.name);
+      return;
+    }
+    const m = list(c.squad && c.squad.members)[+String(k).slice(1)];
+    if (m && !m.defeated) (m.defeated = true), out.push(m.name);
+  });
   return out;
 }
 const sqHitCost = (extra, area) => Math.max(0, extra) * (area ? 1 : 2);

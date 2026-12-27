@@ -652,6 +652,8 @@ onDlg("bwg", b => {
   save();
   renderRoster();
 });
+// the squad's Hit dialog: who falls is the GM's choice (ruling R156); members are offered first, the leader last
+const sqPicked = () => Array.from(document.querySelectorAll(".hSqW:checked")).map(x => x.value);
 function hitDlg(c) {
   panelPart("combat");
   hitReq.from = "";
@@ -666,7 +668,7 @@ function hitDlg(c) {
       ${isCrew(c) && hasTalent(c, "Adaptive Shielding") ? html`<label class="chk"><input id="hEnergy" type="checkbox"> An energy weapon: roll for Adaptive Shielding first</label>` : ""}${c.kind === "minor" && !hasTalent(c, "Durable") ? html`<label class="chk"><input id="hTough" type="checkbox"> Tougher than they look: a trait lets this Minor NPC avoid it</label>` : ""}
       <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>${medusaBtn(c)}${
         c.squad && sqMembers(c).length && !c.defeated
-          ? html`<p class="k-group-label">The squad</p>${field("hSqN", "More members hit (the attacker pays for each)", 0, 0, sqStanding(c) - 1)}<label class="chk"><input id="hSqA" type="checkbox"> An Area weapon: 1 Momentum each, not 2</label>`
+          ? html`<p class="k-group-label">The squad: who falls? Each after the first costs the attacker 2 Momentum.</p>${sqWho(c).map((w, i) => html`<label class="chk"><input class="hSqW" type="checkbox" value="${w.k}"${raw(i ? "" : " checked")}> ${w.name}${w.k === "L" ? " (leader)" : ""}</label>`)}<label class="chk"><input id="hSqA" type="checkbox"> An Area weapon: 1 Momentum each, not 2</label>`
           : ""
       }${
         c.kind === "pc" && hasSpecial(c, "Because We Feel Like It") && !detUsed(c, "bwgain")
@@ -701,10 +703,11 @@ function hitDlg(c) {
         if (!c.ally && !pay.ok) note = " Not enough Threat to avoid it.";
       } else if (c.squad && sqMembers(c).length && !c.defeated) {
         // a squad: one member takes the Injury and is Defeated; each more one costs the attacker (Allies and Adversaries p. 11)
-        const k = 1 + clamp(num("hSqN", 0), 0, sqStanding(c) - 1),
+        const k = sqPicked().length,
           pay = sqHitCost(k - 1, $("#hSqA") && $("#hSqA").checked);
-        o = hAct("squad", k === 1 ? "One member Defeated" : k + " members Defeated", (pay ? pay + " Momentum from the pool. " : "") + "Then " + (sqStanding(c) - k) + " standing: a squad loses a member per hit.", true);
-        if (pay > state.momentum) note = " Not enough Momentum in the pool for " + (k - 1) + " more.";
+        o = !k ? "" : hAct("squad", k === 1 ? "One member Defeated" : k + " members Defeated", (pay ? pay + " Momentum from the pool. " : "") + "Then " + (sqStanding(c) - k) + " standing: a squad loses a member per hit.", true);
+        if (!k) note = " Tick who falls.";
+        else if (pay > state.momentum) note = " Not enough Momentum in the pool for " + (k - 1) + " more.";
       } else if ((c.kind === "minor" || (c.kind === "support" && !c.stressMax)) && injuryDefeats(c, n)) {
         o = hAct("down", hitStun() ? "Knocked out" : "Killed", c.name + " is Defeated (Core p. 291).", true) + ff;
         note = " This character cannot avoid Injuries.";
@@ -902,11 +905,12 @@ function applyHit(c, h, a) {
     }
     addLog(c.name + " " + why + ".", c.sceneId);
   } else if (a === "squad") {
-    const k = 1 + clamp(num("hSqN", 0), 0, sqStanding(c) - 1),
+    const picks = sqPicked(),
+      k = picks.length,
       pay = sqHitCost(k - 1, $("#hSqA") && $("#hSqA").checked);
-    if (pay > state.momentum) return;
+    if (!k || pay > state.momentum) return;
     state.momentum -= pay;
-    const who = sqHit(c, k);
+    const who = sqHit(c, picks);
     addLog(c.name + ": " + who.join(", ") + (who.length === 1 ? " is" : " are") + " Defeated" + (pay ? " (" + pay + " Momentum for the extra " + (k === 2 ? "one" : "ones") + ")" : "") + "; " + sqStanding(c) + " standing (Allies and Adversaries p. 11).", c.sceneId);
   } else if (a === "down") {
     c.defeated = true;
