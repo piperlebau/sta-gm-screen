@@ -239,6 +239,10 @@ History is in CHANGELOG.md. This list holds only what is open.
    tools/recheck/full_verify.py; read the page for every finding before fixing. Part 2: recheck the ~1,550 that
    passed before, same addendum. The 12-25 run's files are in /tmp/fc-1225. Before stating what has been checked,
    read docs/check/ (her rule: no facts from memory).
+3e. **12-27, in progress: ruling audit** (her call: rulings may rest on lead misstatements). 127 active rulings + 39
+   book issues in /tmp/ra/items-00..03.json, brief tools/recheck/ruling_brief.md, verify with
+   tools/recheck/ruling_verify.py. Bring her only the ones needing review, as fresh questions with quotes and pages.
+   The 5 rulings by "lead" go to her regardless. Claim-check batches 00-03 treated rulings as settled.
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
    15. The coverage shortlist: docs/coverage/missing-shortlist-1218.md.
