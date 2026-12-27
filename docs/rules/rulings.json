@@ -1333,11 +1333,12 @@
      175
     ]
    ],
-   "basis": "silent",
+   "basis": "split",
    "status": "active",
    "replaced_by": "",
    "where": "",
-   "source": "HANDOFF 10"
+   "source": "HANDOFF 10",
+   "audit_1227": "Kept 12-27. Core p. 171 step 5 literally counts only 20s; step 4 and the p. 172 table widen the range. The books disagree; the ruling keeps the table meaningful."
   },
   {
    "id": "R68",
@@ -2817,7 +2818,7 @@
    "where": "src/roller.js:seeAllBox"
   },
   {
-   "date": "2026-12-25",
+   "date": "2026-12-27",
    "by": "owner",
    "status": "active",
    "replaced_by": "",
@@ -2825,7 +2826,7 @@
    "stale_markers": [],
    "id": "R146",
    "topic": "Damage Control and breaches on one system",
-   "ruling": "Breaches are Potent only when the GM combines them; separate breaches on one system are each Difficulty 2 for Damage Control. A Potent breach adds 1 per degree past the first, and takes Potency times as long to repair properly (not harder).",
+   "ruling": "Damage Control Difficulty is 2, +1 for each additional breach to the same system (p. 312). Breaches are Potent only when the GM combines them (p. 310); repairing a Potent breach: the GM either multiplies the time by its Potency or makes it an extended task (p. 310).",
    "pages": [
     [
      "core",
@@ -2841,7 +2842,8 @@
     ]
    ],
    "basis": "text",
-   "where": "src/rules.js:breachDiff"
+   "where": "src/rules.js:breachDiff",
+   "audit_1227": "Revised 12-27 after the ruling audit: the earlier wording (each breach Difficulty 2; Potent only slower) contradicted pp. 312 and 310."
   },
   {
    "date": "2026-12-25",
