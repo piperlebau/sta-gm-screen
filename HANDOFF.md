@@ -233,6 +233,12 @@ History is in CHANGELOG.md. This list holds only what is open.
 3c. **12-27:** done: Bedside Manner wording; Step by step sheets updated (optional-rule steps carry `opt` and show
    only while that switch is on; sheetSteps(s, labelled) in src/sheetdata.js). Page citations in code comments
    checked (tools/cite_check.py; 3 wrong pages and 3 unclear books fixed).
+3d. **12-27, in progress: full claim check of everything** (her call). Part 1: the 1,286 items never or not recently
+   claim-checked (docs/check/gap-1227.md), in /tmp/fc/items-00..16.json, helpers write /tmp/fc/out-NN.jsonl, brief
+   tools/recheck/full_brief.md + /tmp/fc/addendum.md (copy kept in docs/check/addendum-1227.md). Verify with
+   tools/recheck/full_verify.py; read the page for every finding before fixing. Part 2: recheck the ~1,550 that
+   passed before, same addendum. The 12-25 run's files are in /tmp/fc-1225. Before stating what has been checked,
+   read docs/check/ (her rule: no facts from memory).
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
    15. The coverage shortlist: docs/coverage/missing-shortlist-1218.md.
