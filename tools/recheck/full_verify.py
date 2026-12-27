@@ -41,8 +41,8 @@ for f in sorted(glob.glob("/tmp/fc/out-*.jsonl")):
             h = hits(t) if t else set()
             if len(h) > 40: h = {k for k in h if any(lnorm(t) in lnorm(x) for p, x in SEC.get(k[0], []) if p == k[1])}
             need |= h
-            for m in re.finditer(r"\b(?:(Species|Toolkit|TM|Technical Manual|24th Century|c24|Quickstart|A&A|Allies)[^.;]{0,30}?)?\bpp?\. (\d+)", it.get("line", "")):
-                bk = {"Species": "species", "Toolkit": "toolkit", "TM": "tm", "Technical Manual": "tm", "24th Century": "c24", "c24": "c24", "Quickstart": "qs", "A&A": "aa", "Allies": "aa"}.get(m.group(1) or "", "core")
+            for m in re.finditer(r"\b(?:(Species|Toolkit|TM|Technical Manual|23rd Century|c23|24th Century|c24|Quickstart|A&A|Allies)[^.;]{0,30}?)?\bpp?\. (\d+)", it.get("line", "")):
+                bk = {"Species": "species", "Toolkit": "toolkit", "TM": "tm", "Technical Manual": "tm", "23rd Century": "c23", "c23": "c23", "24th Century": "c24", "c24": "c24", "Quickstart": "qs", "A&A": "aa", "Allies": "aa"}.get(m.group(1) or "", "core")
                 need.add((bk, int(m.group(2))))
         miss = need - read
         if miss: bad.append((rid, f"{len(miss)} pages not accounted for", sorted(miss)[:6]))
