@@ -240,7 +240,7 @@ const SHEETS = [
       {t: "Each player character starts the mission with 1 Determination, and can hold up to 3.", note: "Anything over 3 is lost at once (p. 261)."},
       {
         t: "To spend 1 Determination, one of their values or a mission Directive must apply to what they are doing.",
-        note: "A challenged value is crossed out and can't be used until it is rewritten, which they do at the end of the mission (pp. 263 and 166).",
+        note: "A challenged value is crossed out and can't be used until it is rewritten. They can rewrite it at the end of the mission; if they don't, it stays crossed out (pp. 263 and 167).",
         act: "values",
         try: "Open the test character's values and spend Determination with Here to learn."
       },
@@ -253,7 +253,7 @@ const SHEETS = [
       {t: "When a value would make things harder, you can offer 1 Determination: they either challenge it or comply with it.", note: "A player can suggest this too (p. 263)."},
       {
         t: "Challenge: they act against the value and cross it out. Once the task is resolved, they gain 1 Determination.",
-        note: "At the end of the mission, they rewrite the value to show how they have changed (pp. 263 and 166). Once per mission, a Ship's Counselor's counselling scene lets them rewrite it straight away, with 1 more Determination (p. 138).",
+        note: "At the end of the mission, they can rewrite the value to show how they have changed (pp. 263, 166 and 167). Once per mission, a Ship's Counselor's counselling scene lets them rewrite it straight away, with 1 more Determination (p. 138).",
         act: "values"
       },
       {t: "Comply: they follow the value and take a complication, then gain 1 Determination.", note: "The complication may make what they are attempting harder, or impossible (p. 263).", act: "values"},
@@ -353,7 +353,7 @@ const SHEETS = [
       },
       {
         t: "End the mission: set each player character's Determination to 1, and Momentum to 0.",
-        note: "Threat for the next adventure: 2 per player character, more for a tense one, less for a quiet one. Challenged values are rewritten. Anyone still injured needs medical treatment: Control + Medicine, with Difficulty and hours equal to the severity; +1 to the Difficulty and complication range if the Injury wasn't first treated with First Aid (pp. 292 and 293).",
+        note: "Threat for the next adventure: 2 per player character, more for a tense one, less for a quiet one. Players can rewrite challenged values (p. 167). Anyone still injured needs medical treatment: Control + Medicine, with Difficulty and hours equal to the severity; +1 to the Difficulty and complication range if the Injury wasn't first treated with First Aid (pp. 292 and 293).",
         act: "endmission"
       }
     ]
