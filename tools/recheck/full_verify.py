@@ -47,7 +47,9 @@ for f in sorted(glob.glob("/tmp/fc/out-*.jsonl")):
         miss = need - read
         if miss: bad.append((rid, f"{len(miss)} pages not accounted for", sorted(miss)[:6]))
         for x in r.get("pages_read") or []:
-            if x.get("use") in ("adds", "conflict") and r.get("verdict") == "Correct": bad.append((rid, "a page adds or conflicts but the verdict is Correct"))
+            # a conflict or addition settled by an owner ruling may stay Correct, if the note names the ruling (12-27)
+            if x.get("use") in ("adds", "conflict") and r.get("verdict") == "Correct" and not re.search(r"\bR\d{2,3}\b", r.get("note") or ""):
+                bad.append((rid, "a page adds or conflicts but the verdict is Correct and no ruling is named"))
 missing = [k for k in items if k not in seen]
 print("answered", len(seen), "of", len(items), "| missing", len(missing))
 print("verdicts", collections.Counter(r.get("verdict") for r in seen.values()))

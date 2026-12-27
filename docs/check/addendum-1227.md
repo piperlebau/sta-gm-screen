@@ -41,3 +41,8 @@
 17. Optional vs automatic: "at the gamemaster's discretion" turned into "always", or the reverse.
 18. Ties and negatives: "more than" vs "at least"; "can" vs "cannot"; who wins a tie.
 19. Names: a talent, item or rule term misspelled or misnamed.
+
+### Recording pages honestly (added 12-27)
+Mark each page's use for what it actually says. If a page conflicts with or adds to the app's text and an active
+ruling settles it, keep "conflict" or "adds", give the verdict Correct, and name the ruling in the note ("follows
+R108"); the verifier accepts that. Never relabel a page to get past the verifier.
