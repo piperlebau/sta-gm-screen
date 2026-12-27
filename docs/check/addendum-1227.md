@@ -25,3 +25,19 @@
 3. Numbers stated as fixed when the book gives a range or leaves them open.
 4. Remarks about the book ("the book doesn't say", "the book gives no X"): check them too.
 5. Order of steps (before or after the roll; after the GM describes the outcome).
+6. Who or what it applies to: player characters only, or NPCs and supporting characters too; characters or ships;
+   "an ally" or "any character"; the user or the target.
+7. Timing and how long it lasts: start or end of a turn; this turn, next turn, scene, session, adventure, mission
+   (all different).
+8. Triggers and conditions: "on a success" vs "when you attempt"; a requirement or "when attacked" left out.
+9. The kind of cost: Momentum, Threat, Determination or Stress mixed up; Immediate or Repeatable missing.
+10. Limits and rounding: round up or down; minimum 1, maximum 5d20, a cap of 3.
+11. Ranges and zones: Reach, Close, Medium, Long; the same zone or more than one.
+12. Combining: "instead of" vs "in addition to"; whether bonuses stack.
+13. Terms used loosely: trait vs complication, Difficulty vs complication range, Injury vs Stress, assist vs Direct.
+14. Mixed-up versions: first edition terms, an older printing, or the Quickstart where it differs from the Core.
+15. A book example treated as the rule, or a rule taken from an example that contradicts the rule text.
+16. Rules the app added: a statement no page supports and no ruling covers is Wrong (say so in the note).
+17. Optional vs automatic: "at the gamemaster's discretion" turned into "always", or the reverse.
+18. Ties and negatives: "more than" vs "at least"; "can" vs "cannot"; who wins a tie.
+19. Names: a talent, item or rule term misspelled or misnamed.
