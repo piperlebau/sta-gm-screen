@@ -116,7 +116,7 @@ const SHEETS = [
       },
       {
         t: "Spend Momentum to improve the result.",
-        note: "Common spends: buy d20s (1, 2, 3), create a trait (2), keep the initiative (2), obtain information (1 per question), reduce time (2), a swift action (2), an extra minor action (1). Players can suggest others that fit the scene; you can veto ones that don't (p. 261)."
+        note: "Common spends: buy d20s (1, 2, 3), create a trait (2), keep the initiative (2), obtain information (1 per question), reduce time (2), a swift action (2; its task is 1 harder), an extra minor action (1). Players can suggest others that fit the scene; you can veto ones that don't (p. 261)."
       },
       {t: "Unspent Momentum goes into the group pool, which holds 6.", note: "Anything over 6 is lost unless it is spent at once. On a later success, any player can spend from the pool.", try: "The Momentum bar in the header is the group pool."},
       {t: "A player can pay an immediate spend by adding Threat instead, point for point.", note: "The immediate spends are mainly buying dice and keeping the initiative. After the roll, other spends need Momentum."},
@@ -176,7 +176,7 @@ const SHEETS = [
       },
       {
         t: "Before the roll, either side can use a social tool. Each one takes an action and usually leaves a trait.",
-        note: "Deception: opposed, and the liar rolls first. The target needs as many successes as the liar to see through it (pp. 256 and 281); a fooled target gains a trait for the lie. Evidence: a trait that makes the request possible, or 1 easier. Intimidation: opposed; for either side, it is easier from a position of strength. Success leaves a fear trait; failure makes further threats harder that scene. It breeds hostility either way. Negotiation: an offer trait, and a complication for its cost (pp. 280 to 283).",
+        note: "Deception: opposed, and the liar rolls first. The target needs as many successes as the liar to see through it (pp. 256 and 281); a fooled target gains a trait for the lie, and each lie widens the liar's complication range by 1. Evidence: a trait that makes the request possible, or 1 easier. Intimidation: opposed; for either side, it is easier from a position of strength. Success leaves a fear trait; failure makes further threats harder that scene. It breeds hostility either way. Negotiation: an offer trait, and a complication for its cost (pp. 280 to 283).",
         act: "trait",
         try: "Add the trait Outnumbered to the scene: the Klingon's intimidation worked."
       },
@@ -190,7 +190,7 @@ const SHEETS = [
       {t: "If the resister wins, the request is refused. Nothing else happens.", note: "", try: "If the test character won, the phaser stays put."},
       {
         t: "If the asker wins, the resister gives in, or keeps refusing by suffering Stress.",
-        note: "The Stress equals the asker's successes, +1 for each 2 Momentum the asker spends, and +1 for each lie that worked and each piece of evidence accepted. NPCs have no Stress: a Notable NPC can spend Threat to avoid a consequence once per scene; a Major NPC can do so as long as it has Threat (pp. 278 and 280).",
+        note: "The Stress equals the asker's successes, +1 for each 2 Momentum the asker spends, and +1 for each lie that worked and each piece of evidence accepted. NPCs have no Stress: a Notable NPC can spend the same amount in Threat to avoid a consequence once per scene; a Major NPC can do so as long as it has Threat (pp. 278, 280 to 282).",
         act: "stress",
         try: "If the Klingon won, mark the test character's Stress, or hand over the phaser."
       }
@@ -265,7 +265,7 @@ const SHEETS = [
       {
         opt: "trauma",
         t: "At the end of the session, a value challenged while Fatigued or Injured becomes a Trauma.",
-        note: "So can a value about someone who dies, or about an organization that betrays them or suffers a disaster they caused. The player rewrites it and marks it (T). Each Trauma lowers maximum Stress by 2 (23rd Century Campaign Guide p. 21)."
+        note: "So can a value about a positive relationship with someone who dies, or a positive belief in an organization that betrays them or suffers a disaster they caused. The player rewrites it and marks it (T). Each Trauma lowers maximum Stress by 2 (23rd Century Campaign Guide p. 21)."
       },
       {
         opt: "trauma",
@@ -309,7 +309,7 @@ const SHEETS = [
       },
       {
         t: "Fire: Control + Security, assisted by the ship's Weapons + Security. Difficulty 2 for energy weapons, 3 for torpedoes.",
-        note: "Firing a torpedo adds 1 Threat. Evasive Action or Defensive Fire makes the attack an opposed task (pp. 305 to 307).",
+        note: "Firing a torpedo adds 1 Threat, or 3 for a salvo (p. 229); for an NPC ship, you spend it instead. Evasive Action or Defensive Fire makes the attack an opposed task (pp. 305 to 307).",
         act: "fire"
       },
       {
@@ -319,7 +319,7 @@ const SHEETS = [
       },
       {
         t: "Below half shields, the ship is shaken. Below a quarter, it is shaken again, or takes a breach if this hit already shook it. At 0, it takes a breach.",
-        note: "Shaken: the captain, or the highest-ranking character aboard, chooses or rolls brace for impact, lose Reserve Power, or casualties; NPC ships always brace (p. 308). A breach is a trait on the system hit, rolled on the Random System Hit table unless Targeting Solutions picked it (p. 307): it usually makes tasks that system assists harder, or impossible (p. 310). A system with breaches equal to half the ship's Scale or more is destroyed. More breaches in total than the Scale is critical damage (pp. 310 and 311). Breaches on one system are Potent only when you combine them (ruling R146)."
+        note: "Shaken: the captain, or the highest-ranking character aboard, chooses or rolls brace for impact, lose Reserve Power, or casualties; NPC ships always brace (p. 308). A breach is a trait on the system hit, rolled on the Random System Hit table unless Targeting Solutions picked it (p. 307); like any trait, it usually makes tasks harder, or some impossible (p. 310). A system with breaches equal to half the ship's Scale or more is destroyed. More breaches in total than the Scale is critical damage (pp. 310 and 311). Breaches on one system are Potent only when you combine them (ruling R146)."
       },
       {t: "During battle, patch breaches with Damage Control. Full repairs come later.", note: "Tap the breach on the ship's card (pp. 303 and 312)."},
       {t: "When everyone has acted, start the next round.", note: "When the scene ends, shields return to full (p. 308).", act: "next"}
@@ -336,7 +336,7 @@ const SHEETS = [
       {t: "Before ending the scene, check whether anyone is Dying.", note: "A character Defeated by a Deadly Injury dies at the end of the scene unless they get medical attention."},
       {
         t: "End the scene: remove 1 Momentum from the pool.",
-        note: "Everyone's turn resets. NPCs' Personal Threat refills, and Notable NPCs can avoid an Injury again. Ships' shields return to full. Situation traits end; location and character traits stay (p. 251). A character with No Time to Rest keeps their position and Special Technique (ruling R147).",
+        note: "Everyone's turn resets. NPCs' Personal Threat refills, and Notable NPCs can avoid an Injury again. Ships' shields return to full. Situation traits end; location and character traits stay (p. 251). If you spend 2 Threat on No Time to Rest (Game Toolkit p. 38): no Momentum is lost, shields and Reserve Power aren't restored, no Stress is recovered, and lingering effects carry on.",
         act: "endscene"
       },
       {
