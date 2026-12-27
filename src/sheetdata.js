@@ -27,7 +27,7 @@ const SHEETS = [
     steps: [
       {t: "The player chooses an attribute and a department, and a focus if one applies.", note: "Add the two ratings together: that is the target number.", act: "call"},
       {t: "Set the Difficulty, usually 0 to 5.", note: "The task needs that many successes."},
-      {t: "Build the dice pool: 2d20, plus any dice from talents and any bought dice.", note: "Up to 3 dice can be bought with Momentum or Threat: the first costs 1, the second 2 more, the third 3 more. The pool is never more than 5d20."},
+      {t: "Build the dice pool: 2d20, plus any dice from talents and other effects, and any bought dice.", note: "Up to 3 dice can be bought with Momentum or Threat: the first costs 1, the second 2 more, the third 3 more. The pool is never more than 5d20."},
       {t: "If another character or the ship helps, they assist."},
       {
         t: "Roll. Each die at or under the target number is one success.",
@@ -36,7 +36,7 @@ const SHEETS = [
         try: "Roll for the test character: pick an attribute and a department, set Difficulty 2, and roll."
       },
       {t: "If the successes equal or beat the Difficulty, the task succeeds.", note: "Each success over the Difficulty becomes 1 Momentum.", try: "The roll's result says whether it passed and how much Momentum it made."},
-      {t: "Describe what happens.", note: "On a success, the player can spend Momentum first. Then apply any complications."}
+      {t: "Describe what happens.", note: "On a success, the player can then spend Momentum to improve the result. Then apply any complications."}
     ]
   },
   {
@@ -53,7 +53,7 @@ const SHEETS = [
       },
       {
         t: "On a success, the target suffers an Injury at the weapon's severity.",
-        note: "Each 2 Momentum adds 1 severity, up to 2 more. Protection lowers it, but not below 1. If the attack was opposed and the defender won, they can step out of Reach, or spend 2 Momentum to hit back."
+        note: "Each 2 Momentum adds 1 severity, up to 2 more. Protection lowers it, but not below 1. If the attack was opposed and the defender won, they can step out of Reach (in melee), or spend 2 Momentum to hit back."
       },
       {
         t: "A player character can avoid the Injury by marking Stress equal to the severity.",
@@ -71,7 +71,7 @@ const SHEETS = [
       {
         opt: "trauma",
         t: "If removing an Injury causes a complication, it can leave a scar.",
-        note: "A scar is a permanent trait: physical, emotional or reputational. Name it with the player. You can also give one after torture, long captivity or a great loss (23rd Century Campaign Guide p. 20)."
+        note: "A scar is a permanent trait: physical, emotional or reputational. Name it with the player. You can also give one after torture, long captivity or the loss of a loved one (23rd Century Campaign Guide p. 20)."
       }
     ]
   },
@@ -116,13 +116,13 @@ const SHEETS = [
       },
       {
         t: "Spend Momentum to improve the result.",
-        note: "Common spends: buy d20s (1, 2, 3), create a trait (2), keep the initiative (2), obtain information (1 per question), reduce time (2), a swift action (2), an extra minor action (1). Players can suggest others that fit the scene."
+        note: "Common spends: buy d20s (1, 2, 3), create a trait (2), keep the initiative (2), obtain information (1 per question), reduce time (2), a swift action (2), an extra minor action (1). Players can suggest others that fit the scene; you can veto ones that don't (p. 261)."
       },
       {t: "Unspent Momentum goes into the group pool, which holds 6.", note: "Anything over 6 is lost unless it is spent at once. On a later success, any player can spend from the pool.", try: "The Momentum bar in the header is the group pool."},
       {t: "A player can pay an immediate spend by adding Threat instead, point for point.", note: "The immediate spends are mainly buying dice and keeping the initiative. After the roll, other spends need Momentum."},
       {
         t: "You gain Threat when the players take risks.",
-        note: "2 for each complication a player ignores, 1 for escalation such as lethal force, and 1 for each point paid in place of Momentum. Also 1 for each point of NPC Momentum left unspent, and 1 or 2 for a dangerous new scene or an NPC raising the alarm. An adventure starts with 2 per player character."
+        note: "2 for each complication a player ignores, 1 for escalation such as lethal force, and 1 for each point paid in place of Momentum. Also 1 for each point of Momentum an NPC chooses to spend on Threat, and 1 or 2 for a dangerous new scene or an NPC raising the alarm. An adventure starts with 2 per player character."
       },
       {
         t: "Spend Threat to cause trouble and to power NPCs.",
@@ -176,7 +176,7 @@ const SHEETS = [
       },
       {
         t: "Before the roll, either side can use a social tool. Each one takes an action and usually leaves a trait.",
-        note: "Deception: opposed, and the liar rolls first. The target needs as many successes as the liar to see through it (pp. 256 and 281); a fooled target gains a trait for the lie. Evidence: a trait that makes the request possible, or 1 easier. Intimidation: opposed, and easier from a position of strength. It leaves a fear trait, or makes later threats harder, and breeds hostility. Negotiation: an offer trait, and a complication for its cost (pp. 280 to 283).",
+        note: "Deception: opposed, and the liar rolls first. The target needs as many successes as the liar to see through it (pp. 256 and 281); a fooled target gains a trait for the lie. Evidence: a trait that makes the request possible, or 1 easier. Intimidation: opposed; for either side, it is easier from a position of strength. Success leaves a fear trait; failure makes further threats harder that scene. It breeds hostility either way. Negotiation: an offer trait, and a complication for its cost (pp. 280 to 283).",
         act: "trait",
         try: "Add the trait Outnumbered to the scene: the Klingon's intimidation worked."
       },
@@ -227,7 +227,7 @@ const SHEETS = [
         note: "Starting in the middle of the action (a cold open) works well. A dangerous place can add 1 or 2 Threat as the scene starts (pp. 318 and 325).",
         act: "trait"
       },
-      {t: "Ask each player why their character is there.", note: "Their answers give you ideas and tie them into the scene (p. 318)."}
+      {t: "If it isn't clear why they're there, ask each player.", note: "Their answers give you ideas and tie them into the scene (p. 318)."}
     ]
   },
   {
@@ -240,7 +240,7 @@ const SHEETS = [
       {t: "Each player character starts the mission with 1 Determination, and can hold up to 3.", note: "Anything over 3 is lost at once (p. 261)."},
       {
         t: "To spend 1 Determination, one of their values or a mission Directive must apply to what they are doing.",
-        note: "A challenged value is crossed out and can't be used until it is rewritten, which they can do at the end of the mission (pp. 263 and 166).",
+        note: "A challenged value is crossed out and can't be used until it is rewritten, which they do at the end of the mission (pp. 263 and 166).",
         act: "values",
         try: "Open the test character's values and spend Determination with Here to learn."
       },
@@ -260,17 +260,17 @@ const SHEETS = [
       {
         opt: "fv",
         t: "When Fatigue shuts down the attribute a value is tied to, the character gains 1 Determination.",
-        note: "Once each time they become Fatigued, with no complication. Each player ties one value to one attribute (23rd Century Campaign Guide p. 19; rulings R148, R149)."
+        note: "Once each time they become Fatigued, with no complication. A player may tie one value to one attribute (23rd Century Campaign Guide p. 19; rulings R148, R149)."
       },
       {
         opt: "trauma",
         t: "At the end of the session, a value challenged while Fatigued or Injured becomes a Trauma.",
-        note: "So can a value about someone who dies, or an organization that betrays them. The player rewrites it and marks it (T). Each Trauma lowers maximum Stress by 2 (23rd Century Campaign Guide p. 21)."
+        note: "So can a value about someone who dies, or about an organization that betrays them or suffers a disaster they caused. The player rewrites it and marks it (T). Each Trauma lowers maximum Stress by 2 (23rd Century Campaign Guide p. 21)."
       },
       {
         opt: "trauma",
         t: "A Trauma that applies lets them spend Determination, at a cost of 1 Stress, plus 1 for each earlier use this adventure.",
-        note: "If a Trauma and an ordinary value both apply, they must use the Trauma. A Fatigued character can't pay the Stress.",
+        note: "If a Trauma and an ordinary value both apply, they must use the Trauma. A Fatigued character can't pay the Stress (Core p. 278).",
         act: "values"
       },
       {
@@ -300,7 +300,7 @@ const SHEETS = [
     steps: [
       {
         t: "Each player character at a station gets one turn. An NPC ship gets one turn for each point of its Scale.",
-        note: "An NPC crew rolls with its crew quality (from Basic, 8 and 1, to Exceptional, 11 and 4) and always counts a focus. An NPC ship can use each system once per round; each repeat costs 1 Threat (p. 296)."
+        note: "An NPC crew rolls with its crew quality (from Basic, 8 and 1, to Exceptional, 11 and 4) and always counts a focus. An NPC ship can attempt one task assisted by each system per round; each extra task with the same system costs 1 Threat (p. 296)."
       },
       {
         t: "On their turn, the character takes a minor action and a major action from their station.",
@@ -319,7 +319,7 @@ const SHEETS = [
       },
       {
         t: "Below half shields, the ship is shaken. Below a quarter, it is shaken again, or takes a breach if this hit already shook it. At 0, it takes a breach.",
-        note: "Shaken: the captain, or the highest-ranking character aboard, chooses or rolls brace for impact, lose Reserve Power, or casualties; NPC ships always brace (p. 308). A breach is a trait on a random system (p. 307): it usually makes tasks that system assists harder, or impossible (p. 310). A system with breaches equal to half the ship's Scale or more is destroyed. More breaches in total than the Scale is critical damage (pp. 310 and 311). Breaches on one system are Potent only when you combine them (ruling R146)."
+        note: "Shaken: the captain, or the highest-ranking character aboard, chooses or rolls brace for impact, lose Reserve Power, or casualties; NPC ships always brace (p. 308). A breach is a trait on the system hit, rolled on the Random System Hit table unless Targeting Solutions picked it (p. 307): it usually makes tasks that system assists harder, or impossible (p. 310). A system with breaches equal to half the ship's Scale or more is destroyed. More breaches in total than the Scale is critical damage (pp. 310 and 311). Breaches on one system are Potent only when you combine them (ruling R146)."
       },
       {t: "During battle, patch breaches with Damage Control. Full repairs come later.", note: "Tap the breach on the ship's card (pp. 303 and 312)."},
       {t: "When everyone has acted, start the next round.", note: "When the scene ends, shields return to full (p. 308).", act: "next"}
@@ -336,7 +336,7 @@ const SHEETS = [
       {t: "Before ending the scene, check whether anyone is Dying.", note: "A character Defeated by a Deadly Injury dies at the end of the scene unless they get medical attention."},
       {
         t: "End the scene: remove 1 Momentum from the pool.",
-        note: "Everyone's turn resets. NPCs' Personal Threat refills, and Notable NPCs can avoid an Injury again. Ships' shields return to full. You decide which traits remain. A character with No Time to Rest keeps their position and Special Technique (ruling R147).",
+        note: "Everyone's turn resets. NPCs' Personal Threat refills, and Notable NPCs can avoid an Injury again. Ships' shields return to full. Situation traits end; location and character traits stay (p. 251). A character with No Time to Rest keeps their position and Special Technique (ruling R147).",
         act: "endscene"
       },
       {
@@ -348,12 +348,12 @@ const SHEETS = [
       {t: "Ending a session doesn't reset anything.", note: "Momentum, Threat, Determination and Injuries carry over until the mission ends."},
       {
         opt: "trauma",
-        t: "At the end of a session, values challenged while Fatigued or Injured are rewritten as Trauma.",
+        t: "At the end of a session, rewrite each value that became a Trauma, and mark it (T).",
         note: "When you end the session, the app asks for the new wording (23rd Century Campaign Guide p. 21)."
       },
       {
         t: "End the mission: set each player character's Determination to 1, and Momentum to 0.",
-        note: "Threat for the next adventure: 2 per player character, more for a tense one, less for a quiet one. Challenged values are rewritten. For anyone still injured, decide with the players what treatment they received.",
+        note: "Threat for the next adventure: 2 per player character, more for a tense one, less for a quiet one. Challenged values are rewritten. Anyone still injured needs medical treatment: Control + Medicine, with Difficulty and hours equal to the severity; +1 to the Difficulty and complication range if the Injury wasn't first treated with First Aid (pp. 292 and 293).",
         act: "endmission"
       }
     ]

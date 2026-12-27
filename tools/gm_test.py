@@ -3510,7 +3510,7 @@ async def sheets1227(b):
     await pg.evaluate("state.campaign = Object.assign({}, state.campaign || {}, {squads: true, casualties: true, fatigueValues: true, trauma: true}); save()")
     on = {k: await body(k) for k in ("hit", "round", "det", "end")}
     check("NPC squads on: the hit and round sheets explain squads", "When a squad of Minor NPCs is hit" in on["hit"] and "A squad takes one turn together" in on["round"])
-    check("Scars and Trauma on: scars on the hit sheet, Trauma on Determination and the end of a session", "leave a scar" in on["hit"] and "becomes a Trauma" in on["det"] and "rewritten as Trauma" in on["end"])
+    check("Scars and Trauma on: scars on the hit sheet, Trauma on Determination and the end of a session", "leave a scar" in on["hit"] and "becomes a Trauma" in on["det"] and "became a Trauma" in on["end"])
     check("Fatigue and Values on: its Determination step shows", "tied to" in on["det"])
     check("Casualties on: the casualty reports after starship combat", "every breach the ship took" in on["end"])
     check("the sheet list counts the steps shown", "12 steps" in await pg.inner_text('#stepsView [data-sheet="det"]'))
