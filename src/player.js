@@ -2036,7 +2036,7 @@ function onPush(d) {
     $("#dlgBody").dataset.hid = d.hid;
   }
 }
-// a request went against them: comply, or refuse at a cost (mockup Q4; Core pp. 277, 280). Picked, then sent.
+// a request went against them: comply, or refuse at a cost (mockup Q4; Core pp. 279 and 280). Picked, then sent.
 let socShown = "",
   socAsk = null;
 function socPickShow(d) {

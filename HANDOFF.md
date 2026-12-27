@@ -231,8 +231,8 @@ History is in CHANGELOG.md. This list holds only what is open.
    Campaign Guide plan (docs/plan/c23-plan.md: she picks what to build); her changes to the ship list mockup (canvas
    row T); then ship classes by era using the service years (R153).
 3c. **12-27:** done: Bedside Manner wording; Step by step sheets updated (optional-rule steps carry `opt` and show
-   only while that switch is on; sheetSteps(s, labelled) in src/sheetdata.js). Next: check ~370 page citations in
-   code comments.
+   only while that switch is on; sheetSteps(s, labelled) in src/sheetdata.js). Page citations in code comments
+   checked (tools/cite_check.py; 3 wrong pages and 3 unclear books fixed).
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
    15. The coverage shortlist: docs/coverage/missing-shortlist-1218.md.

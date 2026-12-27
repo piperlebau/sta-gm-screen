@@ -90,7 +90,7 @@ function speciesWeapons(c, ws, sp) {
     out = out.concat({name: "Nerve Pinch", type: "Melee", injury: "Stun", severity: 3, size: "", qualities: "Intense", escalation: 0, nerve: true});
   // Telepathic Projection (Core p. 156): Presence + Security, Difficulty 2 (+1 per range band past Close, shown by
   // talentfx.js), Stun or Deadly 3, Piercing; no effect on minds immune to telepathy (A&A p. 16 Mind-Shielded). Psychokinesis
-  // (p. 156) used violently: Control + Security, Difficulty 2, Stun or Deadly 3; its 1 Threat is a tick box (talentfx.js)
+  // (Core p. 156) used violently: Control + Security, Difficulty 2, Stun or Deadly 3; its 1 Threat is a tick box (talentfx.js)
   // Assimilation Tubules (a Borg implant, Species p. 77)
   if (hasTalent(c, "Assimilation Tubules") && !out.some(w => /assimilation tubules/i.test(w.name || "")))
     out = out.concat({name: "Assimilation Tubules", type: "Melee", injury: "Deadly", severity: 3, size: "1H", qualities: "Debilitating, Intense", escalation: 0});
@@ -872,7 +872,7 @@ function frameShip(SF, ch) {
   }
   // Small Craft Readiness (p. 186): Scale - 1, up by Scale - 1 more with Extensive Shuttlebays (p. 223), then +2 with
   // Industrial Replicators (TM p. 16) and -1 for a Long-Term Mission (TM p. 14); none for a Compact Vessel, which launches
-  // no small craft (p. 196)
+  // no small craft (Core p. 196)
   const craft = F.special.includes("Compact Vessel") ? 0 : Math.max(0, Math.max(0, F.scale - 1) * (has("Extensive Shuttlebays") ? 2 : 1) + mods.craft - (ltm ? 1 : 0));
   // service records that don't fit the ship's age (p. 216): decades of service, or brand new and first of the class
   const age = (+ch.year || F.year) - F.year;
@@ -1727,7 +1727,7 @@ const FORCEFIELD = 3;
 
 // ---- batch 6: resisting a request with Stress (Core pp. 279 to 282): the asker's successes, +1 for each 2 Momentum spent
 // (Repeatable), +1 for each lie that worked and each piece of evidence the target accepted. A lie or evidence counts as an
-// extra success for the asker: +1 to the Difficulty the resister must beat (p. 279; the p. 282 example; in the roller, the
+// extra success for the asker: +1 to the Difficulty the resister must beat (pp. 280 and 281; the p. 282 example; in the roller, the
 // opposed part's "In their favour") and +1 to the Stress cost if the asker wins (here). The book is unclear on the second
 // half; the owner chose both, 12-17.
 const socialSeverity = o => {

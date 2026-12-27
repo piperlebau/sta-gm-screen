@@ -162,7 +162,7 @@ function roleCut(role, p, i) {
 // more options (o): uniformArmour, body armour that is part of their culture's standard uniform, such as Klingons' and
 // Cardassians' (Core p. 239): Escalation 0, the GM's tick; suit32, a 32nd-century uniform that deploys an environment
 // suit (Technical Manual p. 43): the suit is free. A pick with need: true is needed for the task ahead, which the GM grants
-// free (p. 238): no Opportunity or Escalation ("free", as for no hurry: R83). A gear-list item the GM must allow (gm) is not
+// free (Core p. 238): no Opportunity or Escalation ("free", as for no hurry: R83). A gear-list item the GM must allow (gm) is not
 // normally available: through the Merchant, 1 Threat (p. 138). A science lab (p. 189): labs, the number set up this mission
 // before it; with Modular Laboratories (p. 224, o.modular) the first costs 0 and the second 1.
 // an Exocomp's micro-replicator (Species p. 46; ruling R130): a small tool or a one-handed item whose Opportunity is 1 may

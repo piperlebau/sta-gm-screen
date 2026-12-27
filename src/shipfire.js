@@ -109,7 +109,7 @@ const ramWeapon = (c, zones) => ({
   name: "Ram",
   type: "Ram",
   range: "Close",
-  damage: (c.scale || 1) + Math.ceil(zones / 2), // half the zones moved, rounded up (Core p. 254)
+  damage: (c.scale || 1) + Math.ceil(zones / 2), // half the zones moved, rounded up (Core p. 309)
   qualities: "Intense, Devastating, Piercing"
 });
 function fireNow() {
