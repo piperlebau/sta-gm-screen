@@ -1193,11 +1193,12 @@
      132
     ]
    ],
-   "basis": "split",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "charcode.js:44, inplay.js, lifepath.js",
-   "source": "HANDOFF 10 (Kemal, Quickstart p. 46, has two at 4)"
+   "source": "HANDOFF 10 (Kemal, Quickstart p. 46, has two at 4)",
+   "audit_1227": "Basis relabelled: Core pp. 127 and 132 only lower the ceiling; the books don't disagree."
   },
   {
    "id": "R61",
@@ -1284,18 +1285,19 @@
    "date": "",
    "by": "agreed",
    "topic": "Mixed heritage",
-   "ruling": "The second species is kept as 'heritage'; only the builder uses it.",
+   "ruling": "The second species is kept as 'heritage'; used for talent requirements at creation and in play (p. 99).",
    "pages": [
     [
      "core",
      99
     ]
    ],
-   "basis": "silent",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "",
-   "source": "HANDOFF 10"
+   "source": "HANDOFF 10",
+   "audit_1227": "Core p. 99 counts the character as both species for talent requirements whenever a talent is taken; the app already does this in play, so 'only the builder uses it' was wrong."
   },
   {
    "id": "R66",
@@ -1714,11 +1716,11 @@
    "pages": [
     [
      "core",
-     256
+     295
     ],
     [
      "core",
-     295
+     296
     ]
    ],
    "basis": "split",
@@ -1726,7 +1728,8 @@
    "replaced_by": "",
    "where": "starships.json, opposed.js",
    "source": "her 12-24 revisit",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "The pursuit example is on Core p. 296, not p. 295."
   },
   {
    "id": "R96",
@@ -1787,15 +1790,11 @@
    "pages": [
     [
      "core",
-     289
-    ],
-    [
-     "core",
      298
     ],
     [
      "sheets",
-     17
+     9
     ]
    ],
    "basis": "split",
@@ -1803,7 +1802,8 @@
    "replaced_by": "",
    "where": "starships.json",
    "source": "her 12-24 book-issue calls (B04)",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "The second-major-action wording is on Reference Sheets pp. 9, 11, 13 and 15, not p. 17."
   },
   {
    "id": "R99",
@@ -2055,7 +2055,7 @@
     ],
     [
      "species",
-     92
+     86
     ]
    ],
    "basis": "silent",
@@ -2063,7 +2063,8 @@
    "replaced_by": "",
    "where": "species_b.json",
    "source": "her 12-24 book-issue calls (B34)",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "The Ocampa ability is on Species p. 86 (p. 92 is the Pakled)."
   },
   {
    "id": "R111",
@@ -2097,15 +2098,15 @@
    "pages": [
     [
      "c24",
-     8
-    ],
-    [
-     "c24",
      14
     ],
     [
      "c24",
-     130
+     28
+    ],
+    [
+     "aa",
+     46
     ]
    ],
    "basis": "split",
@@ -2113,7 +2114,8 @@
    "replaced_by": "",
    "where": "c24.json",
    "source": "her 12-24 book-issue calls (B28)",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "2319 is printed on c24 pp. 14 and 28 and A&A p. 46; Core p. 25 and c24 p. 8 only imply it."
   },
   {
    "id": "R113",
@@ -2197,7 +2199,7 @@
    "pages": [
     [
      "core",
-     350
+     352
     ]
    ],
    "basis": "text",
@@ -2205,7 +2207,8 @@
    "replaced_by": "",
    "where": "gm.json",
    "source": "her 12-24 book-issue calls (B12)",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "The Machine rule is on Core p. 352, not p. 350."
   },
   {
    "id": "R117",

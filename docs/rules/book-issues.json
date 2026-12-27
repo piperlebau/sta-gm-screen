@@ -24,14 +24,19 @@
   {
    "id": "B02",
    "kind": "contradiction",
-   "summary": "Pursuit tie: p. 295's rule says more successes; its example says at least as many.",
+   "summary": "Pursuit tie: p. 295's rule says more successes; the p. 296 example says at least as many.",
    "pages": [
     [
      "core",
      295
+    ],
+    [
+     "core",
+     296
     ]
    ],
-   "ruling": "R95"
+   "ruling": "R95",
+   "audit_1227": "Pages corrected in the 12-27 ruling audit."
   },
   {
    "id": "B03",
@@ -76,10 +81,11 @@
     ],
     [
      "sheets",
-     17
+     9
     ]
    ],
-   "ruling": "R98"
+   "ruling": "R98",
+   "audit_1227": "Pages corrected in the 12-27 ruling audit."
   },
   {
    "id": "B05",
@@ -228,10 +234,11 @@
    "pages": [
     [
      "core",
-     350
+     352
     ]
    ],
-   "ruling": "R116"
+   "ruling": "R116",
+   "audit_1227": "Pages corrected in the 12-27 ruling audit."
   },
   {
    "id": "B13",
@@ -488,7 +495,7 @@
   {
    "id": "B28",
    "kind": "contradiction",
-   "summary": "c24 Occupation of Bajor: 2319 on p. 14 and p. 8; 2328 on the p. 130 timeline.",
+   "summary": "c24 Occupation of Bajor: 2319 on pp. 14 and 28 (and A&A p. 46); p. 8 implies it; 2328 on the p. 130 timeline.",
    "pages": [
     [
      "c24",
@@ -500,10 +507,19 @@
     ],
     [
      "c24",
+     28
+    ],
+    [
+     "c24",
      130
+    ],
+    [
+     "aa",
+     46
     ]
    ],
-   "ruling": "R112"
+   "ruling": "R112",
+   "audit_1227": "Pages corrected in the 12-27 ruling audit."
   },
   {
    "id": "B29",
@@ -588,10 +604,11 @@
     ],
     [
      "species",
-     92
+     86
     ]
    ],
-   "ruling": "R110"
+   "ruling": "R110",
+   "audit_1227": "Pages corrected in the 12-27 ruling audit."
   },
   {
    "id": "B35",
