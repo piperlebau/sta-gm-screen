@@ -46,3 +46,11 @@
 Mark each page's use for what it actually says. If a page conflicts with or adds to the app's text and an active
 ruling settles it, keep "conflict" or "adds", give the verdict Correct, and name the ruling in the note ("follows
 R108"); the verifier accepts that. Never relabel a page to get past the verifier.
+
+### Descriptions (added 12-27, ruling R153)
+Ship and species descriptions ("about", "look", "yearNote", "summary" of a ship or species, species lore) draw on the
+book first, then Memory Alpha, then Memory Beta, then inference (R153). For these fields:
+- Contradicting the book is Wrong.
+- A claim the book doesn't make is NOT Wrong by itself. List each such claim in the note as "not in the book: <claim>",
+  verdict Correct unless the book contradicts it. The lead checks those against Memory Alpha.
+Rules text (stats, abilities, talents, costs) is still judged against the book only.
