@@ -906,10 +906,10 @@
   },
   {
    "id": "R41",
-   "date": "2026-12-09",
+   "date": "2026-12-28",
    "by": "owner",
    "topic": "Advanced Sensor Suites and a patched breach",
-   "ruling": "A patched Sensors breach does not stop the second die.",
+   "ruling": "A patched breach's penalties are removed, so a patched Sensors breach doesn't stop Advanced Sensor Suites' second die. Patched breaches still count toward a destroyed system and critical damage, since Damage Control 'cannot remove the breaches' (p. 312).",
    "pages": [
     [
      "core",
@@ -928,7 +928,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js sensorSuites",
-   "source": "CHANGELOG 12-09"
+   "source": "CHANGELOG 12-09",
+   "audit_1227": "Extended 12-28 (B22): patched breaches still count toward destroyed and critical."
   },
   {
    "id": "R42",
@@ -1880,10 +1881,10 @@
   },
   {
    "id": "R99",
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "by": "owner",
    "topic": "Ramming damage",
-   "ruling": "Each ship's own movement adds to the damage it takes and deals; the rammer's distance counts for the rammer.",
+   "ruling": "Collision damage is each ship's Scale plus half the zones moved before the collision, and that movement adds to both ships' damage, as in the p. 309 example (the Odyssey, which never moved, deals Scale 6 +1).",
    "pages": [
     [
      "core",
@@ -1899,7 +1900,8 @@
    "replaced_by": "",
    "where": "shipfire.js",
    "source": "her 12-24 book-issue calls (B16)",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "Revised 12-28 to follow the example; the app's code already did."
   },
   {
    "id": "R100",
@@ -1950,22 +1952,23 @@
   },
   {
    "id": "R102",
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "by": "owner",
    "topic": "Breaches after emergency separation",
-   "ruling": "Earlier breaches count for both sections only for normal Saucer Separation and Reconnection; after an emergency split they stay on the saucer's card for the GM to move.",
+   "ruling": "Normal Saucer Separation: the ongoing effects of earlier breaches apply to both sections (p. 196), but the breaches don't count twice toward a destroyed system or critical damage. After an emergency split they stay on the saucer's card for the GM to move.",
    "pages": [
     [
      "core",
      196
     ]
    ],
-   "basis": "silent",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "stations.js saucerSplit",
    "source": "her 12-24 book-issue calls (B30)",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "Revised 12-28: p. 196 says effects apply to both, not that the breaches count on both."
   },
   {
    "id": "R103",
