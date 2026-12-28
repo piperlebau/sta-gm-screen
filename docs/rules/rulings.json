@@ -431,7 +431,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js:1273, roster.js",
-   "source": "HANDOFF 10 (A&A p. 75 reads it as a free avoid)"
+   "source": "HANDOFF 10 (A&A p. 75 reads it as a free avoid)",
+   "audit_1227": "Checked 12-28: Core p. 245 says the field 'may also be sacrificed when you avoid an injury' and the Injury becomes Stun, which only works if the sacrifice replaces avoiding; 'Deadly hits only' follows because Stun to Stun changes nothing (an inference). A&A p. 75 is Xirel's own rule. Kept."
   },
   {
    "id": "R17",
@@ -525,10 +526,10 @@
   },
   {
    "id": "R22",
-   "date": "",
+   "date": "2026-12-28",
    "by": "agreed",
    "topic": "Brak'lul",
-   "ruling": "A note beside Defeated and Dying, not a roller row.",
+   "ruling": "A note wherever First Aid applies: beside Defeated and Dying, and when treating an Injury on someone not Defeated (pp. 289, 292); not a roller row.",
    "pages": [
     [
      "core",
@@ -539,7 +540,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "",
-   "source": "HANDOFF 10"
+   "source": "HANDOFF 10",
+   "audit_1227": "Extended 12-28: First Aid also treats an Injury on someone not Defeated."
   },
   {
    "id": "R23",
@@ -1286,7 +1288,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js:904",
-   "source": "CHANGELOG 12-17 (replaces 12 and 5)"
+   "source": "CHANGELOG 12-17 (replaces 12 and 5)",
+   "audit_1227": "Checked 12-28: p. 99 calls the species ability 'a talent', but p. 132 lists it apart from the four talents and pp. 146 and 147 treat it separately. Kept."
   },
   {
    "id": "R63",
@@ -2011,7 +2014,8 @@
    "replaced_by": "",
    "where": "develop.js",
    "source": "her 12-24 book-issue calls (B33)",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "Checked 12-28: p. 172 lists ship command 'or' high rank as alternatives; 'can be combined' joins non-Starfleet with one of them (foreign ambassador: 4). Kept."
   },
   {
    "id": "R105",
@@ -2573,7 +2577,8 @@
    "replaced_by": "",
    "where": "src/rules.js:medusanGaze",
    "source": "her 12-25 answers after a recheck of the books and a web search",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "Checked 12-28: the Medusan rule says 'telepathic species' (Species p. 81), a species-level test, so individual telepaths (the Kzinti Telepath talent, p. 73) don't count; Medusans are incorporeal and not affected by their own gaze. Kept."
   },
   {
    "id": "R128",
@@ -2880,7 +2885,8 @@
    "replaced_by": "",
    "where": "src/play.js:detOfferAct",
    "source": "her 12-25 answer",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "Checked 12-28: 'both you and that ally may… recover 2 Stress each' (Species p. 100). Letting either recover alone can't hurt anyone, since recovering Stress has no downside; kept."
   },
   {
    "date": "2026-12-27",
