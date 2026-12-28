@@ -3276,7 +3276,7 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js shipTalentMods, buildShip",
-   "source": "inference under R157 while fixing the 12-27 findings; for her review. The Core has no capacity rating (p. 186), and TM p. 16 adds its bonus after Extensive Shuttlebays, which raises Readiness (p. 223)."
+   "source": "inference under R157 while fixing the 12-27 findings; for her review. Core p. 186 does use 'capacity', for how many craft a ship can carry, as different from Readiness (how many can be active), but gives it no number to change; and TM p. 16 adds its bonus after Extensive Shuttlebays, which raises Readiness (p. 223)."
   },
   {
    "id": "R163",
