@@ -278,3 +278,5 @@ choice over the literal text. Replaced rulings stay, marked, with what replaced 
 - New ruling: add it to rulings.json (and stale_markers on the one it replaces), then run `python3 tools/run.py books`.
   The books suite fails if code, data or tests still use a replaced ruling's wording.
 - Her standard (R93): follow the literal text; where it is ambiguous or contradicts itself, ask, and record the answer.
+- Her standard (R157, 12-28): where a specific rule is silent, apply the book's general rule unless something
+  actually contradicts it; silence isn't a contradiction. Check every such inference critically and label it.

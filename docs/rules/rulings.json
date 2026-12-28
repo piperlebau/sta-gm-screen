@@ -1840,11 +1840,27 @@
   },
   {
    "id": "R98",
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "by": "owner",
    "topic": "Second major action",
-   "ruling": "Ship combat: 2 Momentum after a successful task (p. 298). Character combat: no success needed (p. 289).",
+   "ruling": "A second major action costs 2 Momentum after a successful task, in any combat: it isn't an Immediate spend, and only Immediate spends skip waiting for a successful task (Core pp. 259 to 261). p. 298 states it for ship combat; p. 289 doesn't repeat it but doesn't contradict it.",
    "pages": [
+    [
+     "core",
+     259
+    ],
+    [
+     "core",
+     260
+    ],
+    [
+     "core",
+     261
+    ],
+    [
+     "core",
+     289
+    ],
     [
      "core",
      298
@@ -1854,13 +1870,13 @@
      9
     ]
    ],
-   "basis": "split",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "starships.json",
    "source": "her 12-24 book-issue calls (B04)",
    "stale_markers": [],
-   "audit_1227": "The second-major-action wording is on Reference Sheets pp. 9, 11, 13 and 15, not p. 17."
+   "audit_1227": "Revised 12-28: the old 'personal combat: no success needed' treated p. 289's silence as a rule. Follows R157."
   },
   {
    "id": "R99",
@@ -3116,6 +3132,19 @@
    "where": "src/rules.js",
    "source": "chat 12-27",
    "audit_1227": "Kept 12-27 after the audit showed A&A p. 11's extras are 'hit an additional target' by the attacker; she chose GM picks all, knowing that."
+  },
+  {
+   "id": "R157",
+   "date": "2026-12-28",
+   "by": "owner",
+   "topic": "Method: general rules",
+   "ruling": "Where a specific rule is silent, the book's general rule applies, unless something actually contradicts it. Silence is not a contradiction. Every such inference is checked critically against the pages before it is used, and labelled as an inference.",
+   "pages": [],
+   "basis": "owner",
+   "status": "active",
+   "replaced_by": "",
+   "where": "",
+   "source": "her answer 12-28"
   }
  ]
 }
