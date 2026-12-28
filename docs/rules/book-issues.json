@@ -645,14 +645,31 @@
   {
    "id": "B37",
    "kind": "ambiguous",
-   "summary": "'Protection 2' on species abilities (Changeling, Hologram, Horta) could be a set rating or a bonus.",
+   "summary": "Species Protection wording varies: 'Protection 2' (Changeling, p. 34), 'you have 2 Protection' (Hologram, p. 50), 'Protection 3' (Horta, p. 53), '+1 Protection' (several). Set rating or bonus isn't defined; the books say 'stacks' where they mean it (Core p. 108, Species p. 11).",
    "pages": [
     [
      "species",
      34
+    ],
+    [
+     "species",
+     50
+    ],
+    [
+     "species",
+     53
+    ],
+    [
+     "species",
+     11
+    ],
+    [
+     "core",
+     108
     ]
    ],
-   "ruling": "R106"
+   "ruling": "R106",
+   "audit_1227": "Facts corrected 12-27 (Horta is 3; the Hologram is worded 'you have 2 Protection')."
   },
   {
    "id": "B38",
