@@ -2412,22 +2412,27 @@
   },
   {
    "id": "R123",
-   "date": "2026-12-25",
+   "date": "2026-12-27",
    "by": "owner",
    "topic": "Interlink Node",
-   "ruling": "A Borg drone's Threat comes from its own Personal Threat, then the Adjunct Drone's, then the pool.",
+   "ruling": "A Borg drone may pay Threat from the pool, its own Personal Threat, or the Adjunct Drone's (A&A p. 39), in any combination (Core p. 346); the GM chooses each time, the app suggests own, then Adjunct's, then pool.",
    "pages": [
     [
      "aa",
      39
+    ],
+    [
+     "core",
+     346
     ]
    ],
-   "basis": "silent",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "src/rules.js:npcSpend; src/roster.js:npcPaid",
    "source": "her 12-25 answers after a recheck of the books and a web search",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "Revised 12-27: p. 346 allows any combination."
   },
   {
    "id": "R124",
@@ -2892,7 +2897,7 @@
    "audit_1227": "Revised 12-27 after the ruling audit: the earlier wording (each breach Difficulty 2; Potent only slower) contradicted pp. 312 and 310."
   },
   {
-   "date": "2026-12-25",
+   "date": "2026-12-27",
    "by": "owner",
    "status": "active",
    "replaced_by": "",
@@ -2900,7 +2905,7 @@
    "stale_markers": [],
    "id": "R147",
    "topic": "No Time to Rest and lingering effects",
-   "ruling": "Positions (prone, Reach, Aim, Guard) and Special Technique talents are lingering effects: with No Time to Rest they carry into the next scene and end when that scene ends.",
+   "ruling": "With No Time to Rest (Toolkit p. 38), effects that would end with the scene carry into the next one: traits, prone, Reach and Special Technique talents, ending when that scene ends. Effects with their own turn-based end (Aim: this turn; Guard: until the start of the next turn) still end on time.",
    "pages": [
     [
      "toolkit",
@@ -2912,7 +2917,8 @@
     ]
    ],
    "basis": "text",
-   "where": "src/roster.js:endScene"
+   "where": "src/roster.js:endScene",
+   "audit_1227": "Revised 12-27: Aim and Guard end on their own timing (pp. 288, 289)."
   },
   {
    "date": "2026-12-26",
