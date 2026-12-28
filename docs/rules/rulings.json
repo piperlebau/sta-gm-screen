@@ -347,21 +347,22 @@
   },
   {
    "id": "R14",
-   "date": "2026-12-03",
+   "date": "2026-12-27",
    "by": "owner",
    "topic": "Allies' turns",
-   "ruling": "Allied NPCs take their turns on the players' side.",
+   "ruling": "Allied NPCs who follow the crew are treated as supporting characters (A&A p. 19): one a player runs takes that player's turn instead of their own character (Core p. 144); an uncontrolled one gets no turn, acts only when Directed, and may assist once a round (Core p. 145).",
    "pages": [
     [
      "core",
      347
     ]
    ],
-   "basis": "silent",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "play.js",
-   "source": "play.js:391"
+   "source": "play.js:391",
+   "audit_1227": "Revised 12-27: the earlier 'silent' premise missed A&A p. 19."
   },
   {
    "id": "R15",
@@ -401,21 +402,22 @@
   },
   {
    "id": "R17",
-   "date": "",
+   "date": "2026-12-27",
    "by": "agreed",
    "topic": "Guard ends",
-   "ruling": "Guard ends when the guarded character starts or finishes a turn in a later round.",
+   "ruling": "Guard lasts until the start of the guarded character's next turn (Core p. 289).",
    "pages": [
     [
      "core",
      289
     ]
    ],
-   "basis": "silent",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "rules.js",
-   "source": "HANDOFF 10"
+   "source": "HANDOFF 10",
+   "audit_1227": "Revised 12-27: p. 289 gives the end point; the earlier 'silent' premise was wrong."
   },
   {
    "id": "R18",
@@ -1619,16 +1621,22 @@
   },
   {
    "id": "R90",
-   "date": "2026-12-11",
-   "by": "lead",
+   "date": "2026-12-27",
+   "by": "owner",
    "topic": "Uniform colours",
-   "ruling": "From 2350 or no year: command red, operations gold, sciences blue; before 2270: command gold, operations red, sciences blue; between: none.",
-   "pages": [],
-   "basis": "silent",
+   "ruling": "Uniform colours follow Technical Manual p. 41 by campaign year: pre-Federation piping gold command, blue sciences and medical, red operations and security; 2230 to the mid-2250s gold command, silver sciences, copper operations, white medical; from the late 2250s the original scheme on the tunic; later red command, blue sciences and medical, gold operations and security.",
+   "pages": [
+    [
+     "tm",
+     41
+    ]
+   ],
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "",
-   "source": "HANDOFF 10"
+   "source": "HANDOFF 10",
+   "audit_1227": "Revised 12-27: the lead had called the book silent; TM p. 41 gives the eras."
   },
   {
    "id": "R91",
@@ -3038,7 +3046,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "src/rules.js",
-   "source": "chat 12-27"
+   "source": "chat 12-27",
+   "audit_1227": "Kept 12-27 after the audit showed A&A p. 11's extras are 'hit an additional target' by the attacker; she chose GM picks all, knowing that."
   }
  ]
 }
