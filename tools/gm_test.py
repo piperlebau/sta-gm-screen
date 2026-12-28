@@ -70,7 +70,7 @@ async def features(b):
     await pg.click('#roster .card[data-id="aj"] [data-c="shaken"]'); await pg.wait_for_timeout(100)
     check("the choice offers the three results and a roll", await pg.locator('#dlgBody [data-sk]').count() == 4)
     res0 = await pg.evaluate("state.chars.find(c => c.id === 'aj').reserve"); await pg.click('#dlgBody [data-sk="brace"]'); await pg.wait_for_timeout(100)
-    check("Brace for impact is kept on the card and Reserve Power is untouched", "Braced: next turn has no major action" in await pg.inner_text('#roster .card[data-id="aj"]') and await pg.evaluate("state.chars.find(c => c.id === 'aj').reserve") == res0 and "the captain chose" in await pg.inner_text("#dlgBody"))
+    check("Brace for impact is kept on the card and Reserve Power is untouched", "Braced: next turn has no major action" in await pg.inner_text('#roster .card[data-id="aj"]') and await pg.evaluate("state.chars.find(c => c.id === 'aj').reserve") == res0 and "chosen aboard" in await pg.inner_text("#dlgBody"))
     await pg.click("#dlgCancel"); await pg.click('#roster .card[data-id="aj"] [data-c="cd-brace"]'); await pg.wait_for_timeout(50)
     check("a kept result can be cleared", "Braced" not in await pg.inner_text('#roster .card[data-id="aj"]'))
     await pg.evaluate("(() => { const c = state.chars.find(x => x.id === 'd7'); c.shields = c.shieldsMax; shipHit(c, {dmg: 13}); save(); renderRoster(); })()")
@@ -3646,6 +3646,52 @@ async def squads1226(b):
     r = await pg.evaluate("[charById('u1').squad.members.length, sqStanding(charById('u1'))]")
     check("Make a squad: the other Minor NPCs here join, any kind", r == [2, 3], r)
     check("no page errors (squads1226)", not errs, errs[:2])
+
+
+async def findships1228(b):
+    """2026-12-28, the 194 findings, ships: the player picks how an Immediate spend is paid (Core p. 264); emergency saucer
+    separation isn't stopped by a Structure breach (p. 196); Defensive Fire uses the energy weapon chosen (p. 305); an NPC
+    ship's second major action (p. 298); Slowing stops only those aboard (p. 227); Gut Feeling once a spend (p. 149)."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC, {"special": [{"name": "More Power!"}]})
+    await pg.evaluate(PC, {"id": "pc2", "name": "Okafor", "special": [{"name": "Gut Feeling"}]})
+    await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
+      const add = (t, n, side, id, o) => { const c = Object.assign(fromShip(sh(t), n, side), {id, sceneId: cur().id}, o); state.chars.push(c); return c; };
+      add('Constitution-class', 'USS Ajax', 'crew', 'aj', {reserve: true}).special.push({name: 'Secondary Reactors'});
+      add('D7 Battlecruiser', 'IKS Gorkon', 'gm', 'd7'); add('D7 Battlecruiser', 'IKS Amar', 'gm', 'd8');
+      state.momentum = 6; state.threat = 9; save(); pools(); renderRoster(); renderScene(); stationsDlg(charById('aj')); }""")
+    await pg.select_option("#stBy", "pc2"); await pg.check("#stMore"); await pg.select_option("#stSys2", "structure"); await pg.select_option("#stSec", "1")
+    await pg.click('[data-sta="reroute"]'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[state.momentum, state.threat, charById('aj').reserve, state.log.some(l => /1 Momentum and 1 Threat added, Reserve Power back/.test(l.text)), dlg.stBy]")
+    check("Secondary Reactors: 1 Momentum and 1 Threat added, as picked, with Momentum still in the pool", r[:4] == [3, 10, True, True], r)
+    # an emergency separation with a Structure breach
+    r = await pg.evaluate("""() => { const c = charById('aj'); c.special = c.special.filter(x => !/Saucer/.test(x.name)).concat({name: 'Saucer Separation'}); c.breaches = {structure: 1};
+      const a = sepBlocked(c); c.special = c.special.map(x => x.name === 'Saucer Separation' ? {name: 'Saucer Separation and Reconnection'} : x); const z = sepBlocked(c); c.breaches = {}; return [a, z]; }""")
+    check("a Structure breach stops the Reconnect kind, not the emergency kind", r == [False, True], r)
+    # Defensive Fire: the weapon chosen fires back; none, no action
+    r = await pg.evaluate("""() => { const c = charById('aj'); c.weapons = [{name: 'Phaser Banks', type: 'Energy', damage: 6}, {name: 'Phaser Array', type: 'Energy', damage: 7}, {name: 'Photon Torpedoes', type: 'Torpedo', damage: 5}]; save(); stationsDlg(c);
+      $('#stDfW').value = 'Phaser Array'; document.querySelector('[data-sta="dfire"]').click(); const w = dfWeapon(charById('aj')).name;
+      const d = charById('aj'); d.conds = []; d.weapons = d.weapons.slice(2); stationsDlg(d); return [w, document.querySelector('[data-sta="dfire"]').disabled]; }""")
+    check("Defensive Fire: the chosen energy weapon; not without one", r == ["Phaser Array", True], r)
+    # an NPC ship: a second major action in its turn
+    await pg.evaluate("closeDlg(); state.threat = 9; save(); openRoll(charById('d7'))"); await pg.wait_for_timeout(100)
+    check("no second major action before its first", await pg.is_hidden("#rXW"))
+    await pg.evaluate("closeDlg(); charById('d7').turns = 1; openRoll(charById('d7')); $('#rDiff').value = 1; $('#rXMaj').checked = true; rollInput()"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[rollSetup().diff, rollSetup().spendT, /second major action in its turn 1/i.test($('#dlgBody').textContent)]")
+    check("its second: +1 Difficulty, 2 Threat, the same turn", r == [2, 2, True], r)
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 2"); await pg.evaluate("rollInput()"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[charById('d7').turns, shipSecondOk(charById('d7')), state.threat]")
+    check("the turn isn't counted twice, and there's no third", r[:2] == [1, False] and r[2] >= 7, r)
+    # Slowing: only the ship that was hit
+    r = await pg.evaluate("""() => { closeDlg(); const sc = cur(), a = charById('d7'), z = charById('d8'); a.slowed = sc.round; a.turns = z.turns = 0; a.acted = z.acted = false; state.chars.filter(x => isCrew(x)).forEach(x => x.acted = false);
+      sc.keptBy = ''; turnDone(z); const ok = !!sc.init; turnDone(a); return [ok, !!sc.init]; }""")
+    check("Slowing: the other ship may still keep the initiative", r == [True, False], r)
+    # Gut Feeling: 2 more, once for the whole spend; the holder may be elsewhere
+    await pg.evaluate("state.scenes.push(Object.assign({}, JSON.parse(JSON.stringify(cur())), {id: 'elsewhere', name: 'Planet'})); charById('pc2').sceneId = 'elsewhere'; state.threat = 12; save(); openShipEntry(byId[Object.keys(byId).find(k => byId[k].ship && byId[k].title === 'D7 Battlecruiser')])"); await pg.wait_for_timeout(100)
+    await pg.check("#shipReinf"); await pg.check("#shipGut"); await pg.click('[data-s="addship"]'); await pg.uncheck("#shipGut"); await pg.click('[data-s="addship"]'); await pg.wait_for_timeout(100)
+    sc = await pg.evaluate("charById('d7').scale")
+    check("two ships together: Scale each, and 2 once", await pg.evaluate("state.threat") == 12 - 2 * sc - 2, [await pg.evaluate("state.threat"), sc])
+    check("no page errors (findships1228)", not errs, errs[:2])
 
 
 async def main():

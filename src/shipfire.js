@@ -80,7 +80,7 @@ function fireDlg(c) {
       <label for="fSys">System hit</label><select id="fSys"><option value="">Roll for it</option>
       ${SYS.map(k => html`<option value="${k}">${cap(k)} (Targeting Solution)</option>`)}</select></details>
       <label class="chk" id="fTnW" hidden><input id="fTn" type="checkbox"> <span id="fTnL"></span></label>
-      <div id="fPSW" hidden><label for="fPS">Piercing Salvo (Core p. 162): the torpedo gains Piercing for 2, Immediate (Threat may pay, p. 264)</label><select id="fPS"><option value="">Not used</option><option value="2">2 Momentum</option><option value="1">1 Momentum and 1 Threat</option><option value="0">2 Threat</option></select></div>
+      <div id="fPSW" hidden><label for="fPS">Piercing Salvo (Core p. 162): the torpedo gains Piercing for 2 Momentum. It's Immediate, so they may add Threat instead (p. 264)</label><select id="fPS"><option value="">Not used</option><option value="2">2 Momentum</option><option value="1">1 Momentum, and add 1 Threat</option><option value="0">Add 2 Threat</option></select></div>
       <div id="fWeakW" hidden><label for="fWeak">The target was scanned for weakness</label><select id="fWeak"><option value="dmg">+2 damage</option><option value="pierce">Piercing</option><option value="">Not on this attack</option></select></div>
       <ul class="fQ" id="fQ"></ul><p class="out" id="fSum"></p><p class="sub" id="fWarn" aria-live="polite"></p><div class="trkBtns">
       ${c.side === "gm" ? html`<button type="button" class="btn pri" data-f="now">Roll now</button><button type="button" class="btn" data-f="go">Set up the roll first</button>` : html`<button type="button" class="btn pri" data-f="go">Continue to the roll</button>`}
@@ -92,14 +92,14 @@ function fireDlg(c) {
   $("#dlgCancel").textContent = "Cancel";
   if (rerouteBonus(c, "weapons") && $("#fHiew")) $("#fHiew").checked = true; // the power is there (Core p. 185)
 }
-// Piercing Salvo (Core p. 162): 2, Immediate, paid as the torpedo is fired; Threat pays whatever Momentum doesn't (p. 264)
+// Piercing Salvo (Core p. 162): 2, Immediate, paid as the torpedo is fired; the player adds Threat for what they don't pay in Momentum (p. 264)
 function psPay(f) {
   if (!f || f.psM < 0 || !f.psBy) return;
   const m = Math.min(f.psM, state.momentum),
     t = 2 - m;
   state.momentum -= m;
   state.threat += t;
-  addLog(f.psBy.name + "'s Piercing Salvo: the torpedo gains Piercing (" + [m ? m + " Momentum" : "", t ? t + " Threat" : ""].filter(Boolean).join(", ") + ").", f.c.sceneId);
+  addLog(f.psBy.name + "'s Piercing Salvo: the torpedo gains Piercing (" + [m ? m + " Momentum" : "", t ? t + " Threat added" : ""].filter(Boolean).join(", ") + ").", f.c.sceneId);
   save();
   pools();
 }
@@ -129,6 +129,7 @@ function fireNow() {
   // starship talents that change attacks (Core pp. 218 to 225)
   const fts = hasTalent(c, "Fast Targeting Systems"),
     hiew = !ram && !torp && /energy/i.test(wType(w)) && hasTalent(c, "High-Intensity Energy Weapons"),
+    // the +1 damage is part of the salvo benefit: the Jem'Hadar Battlecruiser's printed torpedoes don't have it (p. 367; R161)
     rftl = salvo && hasTalent(c, "Rapid-Fire Torpedo Launcher"),
     pds = !!T && torp && hasTalent(T, "Point Defense System") && !((T.breaches || {}).weapons > 0),
     asm = !!T && hasTalent(T, "Adaptive Shield Modulator");
@@ -148,8 +149,9 @@ function fireNow() {
   const firer = !npc && $("#fBy") ? charById($("#fBy").value) : null,
     cto = !!firer && !ram && roleIs(firer, "Chief Tactical Officer"),
     munitions = !!firer && !ram && hasTalent(firer, "Calibrated Munitions"),
-    // Tactical Maneuvers (24th Century Campaign Guide p. 22): with a positioning trait, once per trait (ruling R119)
-    tman = !!firer && hasTalent(firer, "Tactical Maneuvers"),
+    // Tactical Maneuvers (24th Century Campaign Guide p. 22): with a positioning trait, once per trait (ruling R119). It's the
+    // ship's next attack, whoever fires
+    tman = !npc && !ram && state.chars.some(x => x.sceneId === c.sceneId && isCrew(x) && !isShip(x) && hasTalent(x, "Tactical Maneuvers")),
     // Independent Weapon Power (TM p. 15): an energy weapon ignores one breach on Weapons when it fires
     iwp = !ram && !torp && /energy/i.test(wType(w)) && hasTalent(c, "Independent Weapon Power");
   const sc = !!T && isSmallCraft(T) && !isSmallCraft(c),
@@ -579,7 +581,8 @@ onDlg("f", async b => {
   if (b.dataset.f === "now") $("#rGo").click();
 });
 
-// ---- costs the roller adds: torpedoes (p. 229), an NPC ship using one system twice in a round (p. 296); each NPC ship roll is one of its turns
+// ---- costs the roller adds: torpedoes (p. 229), an NPC ship using one system twice in a round (p. 296); each NPC ship roll is one of its
+// turns, unless it is a second major action in the turn it just took (p. 298)
 function npcSysUse() {
   const c = rollWho(),
     sh = $("#rShip") ? charById($("#rShip").value) : null,
@@ -598,8 +601,11 @@ function shipRollCost() {
   if (again) txt.push(cap(u.sys) + " already assisted a task this round: 1 Threat to use it again.");
   if (who && isShip(who) && who.side === "gm") {
     if (list(who.conds).includes("brace")) txt.push("Braced: this turn has no major action.");
+    const s2 = $("#rXMaj") && $("#rXMaj").checked && shipSecondOk(who);
     txt.push(
-      (who.turns || 0) >= who.scale
+      s2
+        ? "A second major action in its turn " + who.turns + " of " + who.scale + "."
+        : (who.turns || 0) >= who.scale
         ? "It has used all " + who.scale + " of its turns this round."
         : "This counts as its turn " + ((who.turns || 0) + 1) + " of " + who.scale + "."
     );
@@ -610,8 +616,16 @@ function shipRollPaid() {
   const u = npcSysUse();
   if (u) u.c.sysUsed = Object.assign({}, u.c.sysUsed, {[u.sys]: 1});
 }
-function shipTurnUsed(c) {
+// an NPC ship's second major action (Core p. 298): 2 Threat after a successful task, +1 Difficulty, in the turn it has just
+// taken, once a turn (c.xMajT: the round and turn it was used in)
+const shipTurnKey = c => cur().round + ":" + (c.turns || 0);
+const shipSecondOk = c => !!c && isShip(c) && c.side === "gm" && (c.turns || 0) > 0 && c.xMajT !== shipTurnKey(c);
+function shipTurnUsed(c, second) {
   if (!c || !isShip(c) || c.side !== "gm") return;
+  if (second) {
+    c.xMajT = shipTurnKey(c);
+    return;
+  }
   condsTurnStart(c); // its station effects from an earlier round end as its next turn starts (stations.js)
   c.turns = Math.min(c.scale, (c.turns || 0) + 1);
   c.acted = c.turns >= c.scale;
@@ -658,7 +672,7 @@ function shipHitBox(ok, mom, fail, comps) {
         t += " " + T.name + " won the opposed task and may move 1 zone.";
       }
       else {
-        const back = shipWeapons(T).find(w => /energy/i.test(wType(w)));
+        const back = dfWeapon(T);
         t +=
           " " + T.name + " won the opposed task with " + fail + " Momentum." + (back && fail >= 2 ? " For 2 of it, it can fire back." : "");
         if (back && fail >= 2)
@@ -757,7 +771,7 @@ onDlg(["r=shiphit", "r=shipback"], b => {
     return r;
   };
   if (b.dataset.r === "shipback") {
-    const w = shipWeapons(T).find(x => /energy/i.test(wType(x)));
+    const w = dfWeapon(T);
     if (!w) return;
     hit(A, +w.damage || 1, "", wQual(w), A.name + " takes the return fire: ", {left: hasQ(wQual(w), "High Yield")});
     addLog(T.name + " fired back at " + A.name + " with " + w.name + ". " + out.join(" "), cur().id);
@@ -790,7 +804,7 @@ onDlg(["r=shiphit", "r=shipback"], b => {
       );
     }
     if (/energy/i.test(wType(f.weapon)) && hasTalent(T, "Siphoning Shields"))
-      out.push("Siphoning Shields: adding 2 Threat restores " + ((T.departments || {}).security || 0) + " of " + T.name + "'s shields.");
+      out.push("Siphoning Shields: " + (T.side === "gm" ? "spending" : "adding") + " 2 Threat restores " + ((T.departments || {}).security || 0) + " of " + T.name + "'s shields.");
     if (hasQ(f.qs, "Jamming"))
       out.push("Jamming: until the round ends, " + T.name + "'s tasks assisted by Comms or Sensors are +1 Difficulty.");
     if (hasQ(f.qs, "Slowing")) {

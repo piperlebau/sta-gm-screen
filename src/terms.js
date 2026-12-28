@@ -1,7 +1,7 @@
 // ---- the glossary, shared by the GM screen and the phone: weapon qualities (shown on ship sheets and in the Fire dialog)
 // and the tap-to-explain words in phone notes and ship tags. Short summaries in our own words, with the page for the full rule.
 const QUALITY = {
-  Area: "Hit more ships in the same zone: 1 Momentum for each extra target.",
+  Area: "Hit more ships in the same zone: 1 Momentum for each extra target. The attack may Succeed at Cost.",
   Calibration: "Needs a Prepare minor action earlier in the same turn before it can fire.",
   Cumbersome: "+1 Difficulty. A Cumbersome torpedo cannot be fired as a salvo.",
   Dampening: "A hit drains the target's Reserve Power.",
@@ -11,7 +11,7 @@ const QUALITY = {
   "High Yield": "If the hit breaches a system, it causes one more breach.",
   Intense: "Extra damage costs only 1 Momentum a point.",
   Jamming: "Until the round ends, the target's tasks assisted by Comms or Sensors are +1 Difficulty.",
-  Persistent: "Spend 1 to 3 Momentum: for that many rounds, the target takes half the weapon's damage again at the end of each round.",
+  Persistent: "Spend 1 to 3 Momentum: for that many rounds, the target takes half the weapon's damage (rounded up) again at the end of each round.",
   Piercing: "The weapon ignores the target's Resistance.",
   Slowing: "Until the round ends, the target's crew can't Keep the Initiative.",
   Spread: "Devastating Attack costs 1 Momentum instead of 2, and can be bought more than once.",
@@ -91,7 +91,7 @@ const TERMS = [
     "shaken",
     /\bshaken\b/,
     "Shaken",
-    "Minor damage. It happens when the shields drop below half, and again below a quarter; if one hit does both, the second is a breach instead. The captain picks one result: Brace for impact, Losing power, or Casualties and minor damage. NPC ships always pick Brace for impact.",
+    "Minor damage. It happens when the shields drop below half, and again below a quarter; if one hit does both, the second is a breach instead. The captain, or the highest-ranking character aboard, picks or rolls one result: Brace for impact, Losing power, or Casualties and minor damage. NPC ships always pick Brace for impact. A Depleting weapon never makes a ship shaken.",
     "Core pp. 308 to 309"
   ],
   [

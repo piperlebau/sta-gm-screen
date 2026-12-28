@@ -309,7 +309,7 @@ const SHEETS = [
       },
       {
         t: "Fire: Control + Security, assisted by the ship's Weapons + Security. Difficulty 2 for energy weapons, 3 for torpedoes.",
-        note: "Firing a torpedo adds 1 Threat, or 3 for a salvo (p. 229); for an NPC ship, you spend it instead. Evasive Action or Defensive Fire makes the attack an opposed task (pp. 305 to 307).",
+        note: "Firing a torpedo adds 1 Threat, or 3 for a salvo (p. 229); for an NPC ship, you spend it instead. Evasive Action or Defensive Fire makes the attack an opposed task (pp. 302, 305 to 307).",
         act: "fire"
       },
       {

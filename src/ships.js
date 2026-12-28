@@ -100,6 +100,8 @@ const SHAKE_OPTS = [
   ["casualty", "Casualties and minor damage", "the ship takes a complication."]
 ];
 const SHIP_COND = {brace: "Braced: next turn has no major action", regain: "Next Regain Power +1 Difficulty"};
+// a player character with Gut Feeling, wherever they are (Core p. 149 sets no place)
+const gutWho = () => state.chars.find(x => x.kind === "pc" && !x.practice && hasTalent(x, "Gut Feeling"));
 function shakenPickHtml(c) {
   if (!c || !c.shakenPending) return "";
   return html`<div class="atkBox skBox">
@@ -140,7 +142,7 @@ onDlg("sk", b => {
     while (v >= 19) v = d20();
     k = v <= 6 ? "brace" : v <= 12 ? "power" : "casualty";
   }
-  const msg = c.name + (v ? ", shaken: rolled " + v + ". " : ", shaken: the captain chose. ") + shakenApply(c, k);
+  const msg = c.name + (v ? ", shaken: rolled " + v + ". " : ", shaken: chosen aboard. ") + shakenApply(c, k);
   c.shakenPending--;
   addLog(msg, c.sceneId);
   if (!c.hidden) state.chars.filter(x => x.kind === "pc" && x.sceneId === c.sceneId).forEach(x => notifyChar(x, msg));
@@ -153,29 +155,43 @@ onDlg("sk", b => {
   save();
   renderRoster();
 });
-// Precautions (Core p. 157): once a scene, a crew member here prevents a breach on the crew's ship (characters: roster.js precWho)
-const precShipWho = sh => (sh && sh.side !== "gm" ? state.chars.filter(x => x.sceneId === sh.sceneId && isCrew(x) && !x.defeated && hasTalent(x, "Precautions") && x.precUsed !== sh.sceneId) : []);
-// the Karagite Order of Heroism (Core p. 173): once a mission, a holder aboard the crew's ship ignores one breach for 2
-// Momentum (Immediate: Threat pays what the pool lacks, p. 264) and a complication; not in a mission they avoided an Injury with it
-const karaShipWho = sh => (sh && sh.side !== "gm" ? state.chars.filter(x => x.sceneId === sh.sceneId && x.kind === "pc" && !x.defeated && karagiteOk(x, state.missionNo || 1)) : []);
+// an Immediate spend by a player (Core p. 264): Momentum, or Threat they add, or some of each, as they choose. immSel: the
+// picker; immOn: it's used; immM: the Momentum in it; immPay: pays n and says how
+const immWords = (m, t) => [m ? m + " Momentum" : "", t ? t + " Threat added" : ""].filter(Boolean).join(" and ");
+const immSel = (id, n, label) =>
+  html`<label for="${id}">${label}</label><select id="${id}"><option value="">Not used</option>${Array.from({length: n + 1}, (_, i) => n - i)
+    .filter(m => m <= state.momentum)
+    .map(m => html`<option value="${String(m)}">${immWords(m, n - m)}</option>`)}</select>`;
+const immOn = id => !!$("#" + id) && $("#" + id).value !== "";
+const immM = id => (immOn(id) ? +$("#" + id).value : 0);
+function immPay(n, m) {
+  const mm = clamp(m, 0, Math.min(n, state.momentum));
+  state.momentum -= mm;
+  state.threat += n - mm;
+  return immWords(mm, n - mm);
+}
+// Precautions (Core p. 157): once a scene, someone on the ship's side here prevents a breach on it, an NPC on their own ship
+// included (A&A p. 45). Characters: roster.js precWho
+const precShipWho = sh => (sh ? state.chars.filter(x => x.sceneId === sh.sceneId && !isShip(x) && sideOf(x) === sideOf(sh) && !x.defeated && hasTalent(x, "Precautions") && x.precUsed !== sh.sceneId) : []);
+// the Karagite Order of Heroism (Core p. 173): once a mission, a holder ignores one breach on their ship, wherever they are,
+// for 2 Momentum (Immediate) and a complication; not in a mission they avoided an Injury with it
+const karaShipWho = sh => (sh && sh.side !== "gm" ? state.chars.filter(x => x.kind === "pc" && !x.defeated && karagiteOk(x, state.missionNo || 1)) : []);
 function precShipChk(sh, id) {
   const x = precShipWho(sh)[0],
     k = karaShipWho(sh)[0];
   return html`${x ? html`<label class="chk"><input id="${id}" type="checkbox"> Precautions (${x.name}): prevent a breach from this hit</label>` : ""}${
-    k ? html`<label class="chk"><input id="${id}K" type="checkbox"> Karagite Order of Heroism (${k.name}): 2 Momentum and a complication to ignore a breach</label>` : ""
+    k ? immSel(id + "K", 2, "Karagite Order of Heroism (" + k.name + "): ignore a breach and take a complication") : ""
   }`;
 }
-const karaShipOn = id => !!$("#" + id + "K") && $("#" + id + "K").checked;
+let karaMom = 0;
+const karaShipOn = id => ((karaMom = immM(id + "K")), immOn(id + "K")); // and how it is paid, for precShipDone
 function precShipDone(sh, o) {
   const k = o.karagited && karaShipWho(sh)[0];
   if (k) {
-    const m = Math.min(2, state.momentum),
-      t = 2 - m;
-    state.momentum -= m;
-    state.threat += t;
+    const paid = immPay(2, karaMom);
     k.karagite = state.missionNo || 1;
     cur().note = k.name + " used the Karagite Order of Heroism: give them a complication.";
-    addLog(k.name + "'s Karagite Order of Heroism: a breach on " + sh.name + " is ignored for " + [m ? m + " Momentum" : "", t ? t + " Threat" : ""].filter(Boolean).join(" and ") + ", and a complication; used for this mission (Core p. 173).", sh.sceneId);
+    addLog(k.name + "'s Karagite Order of Heroism: a breach on " + sh.name + " is ignored for " + paid + ", and a complication; used for this mission (Core p. 173).", sh.sceneId);
     pools();
   }
   const x = o.prevented && precShipWho(sh)[0];
@@ -267,7 +283,8 @@ function openShipEntry(e) {
       <option value="crew">Player ship</option></select><button class="btn pri" data-s="addship" data-ship="${e.id}">Add to roster</button>
       </div>
       <label class="chk" id="shipReinfL">
-      <input id="shipReinf" type="checkbox"${midScene ? " checked" : ""}> Arriving during the scene: spend ${(e.ship.scale || 1) + (state.chars.some(x => x.sceneId === cur().id && isCrew(x) && hasTalent(x, "Gut Feeling")) ? 2 : 0)} Threat (reinforcements, Core p. 326; Gut Feeling adds 2, p. 149)</label>
+      <input id="shipReinf" type="checkbox"${midScene ? " checked" : ""}> Arriving during the scene: spend ${e.ship.scale || 1} Threat (reinforcements, Core p. 326)</label>
+      ${gutWho() ? html`<label class="chk"><input id="shipGut" type="checkbox"${midScene ? " checked" : ""}> Gut Feeling (${gutWho().name}): 2 more Threat, once for everyone arriving together (p. 149)</label>` : ""}
       <p class="sub" id="addMsg" aria-live="polite"></p>`,
     e.ship && e.ship.book ? e.ship.book + " p. " + e.ship.page : "Core Rulebook, page " + e.page
   );

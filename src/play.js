@@ -805,8 +805,11 @@ function turnDone(c) {
   sc.strafeRe = null;
   // init: the offer to keep the initiative, while both sides still have someone to act. turn: whose turn it is now, the
   // other side's, or this side's again when the other side has no one left; "" when the round is over (Core p. 277)
-  // Slowing (Core p. 227): a ship of this side hit by it this round, so no one aboard can keep the initiative
-  const slowed = state.chars.some(x => x.sceneId === sc.id && isShip(x) && sideOf(x) === side && x.slowed === sc.round) || c.chilled === sc.round; // and Chilling (A&A p. 42)
+  // Slowing (Core p. 227): no one aboard a ship hit by it this round can keep the initiative. The ship itself; the crew when
+  // their own ship was hit (not an allied one); other characters when every ship of their side here was, as the app doesn't
+  // know which one they're aboard
+  const own = state.chars.filter(x => x.sceneId === sc.id && isShip(x) && sideOf(x) === side && !x.ally),
+    slowed = (isShip(c) ? c.slowed === sc.round : side === "crew" ? own.some(x => x.slowed === sc.round) : own.length > 0 && own.every(x => x.slowed === sc.round)) || c.chilled === sc.round; // and Chilling (A&A p. 42)
   sc.init = !slowed && left(sc, other) && left(sc, side) ? {side, by: c.name, id: c.id} : null;
   sc.turn = left(sc, other) ? other : left(sc, side) ? side : "";
   sc.acting = "";

@@ -850,7 +850,7 @@ function hitNextOpen(next) {
   if ($("#dlgBody").oninput) $("#dlgBody").oninput();
 }
 // Precautions (Core p. 157): once a scene, someone else in the crew prevents an ally's Injury (a ship's Breach: ships.js precShipWho)
-const precWho = c => state.chars.filter(x => x !== c && x.sceneId === c.sceneId && isCrew(x) && !x.defeated && hasTalent(x, "Precautions") && x.precUsed !== c.sceneId);
+const precWho = c => state.chars.filter(x => x !== c && x.sceneId === c.sceneId && !isShip(x) && sideOf(x) === sideOf(c) && !x.defeated && hasTalent(x, "Precautions") && x.precUsed !== c.sceneId);
 const precBtn = c => {
   const x = precWho(c)[0];
   return x ? html`<button type="button" class="btn" data-h="prec">Precautions (${x.name}): prevent this Injury</button>` : "";
@@ -1076,8 +1076,8 @@ onDrawer("s", b => {
     const have = state.chars.filter(c => c.src === e.ship.id).length,
       side = $("#shipSide").value,
       nm = ($("#shipName").value || "").trim().slice(0, 60),
-      // reinforcements cost the Scale (p. 326), 2 more with a Gut Feeling holder in the scene (p. 149)
-      gut = state.chars.some(x => x.sceneId === cur().id && isCrew(x) && hasTalent(x, "Gut Feeling")),
+      // reinforcements cost the Scale (p. 326), 2 more with Gut Feeling, once for each spend (p. 149)
+      gut = !!$("#shipGut") && $("#shipGut").checked,
       sc = (e.ship.scale || 1) + (gut ? 2 : 0);
     const reinf = side === "gm" && $("#shipReinf") && $("#shipReinf").checked;
     if (reinf && state.threat < sc) {
@@ -1773,6 +1773,7 @@ function endScene(newName, into) {
   for (const c of here) {
     c.acted = false;
     c.turns = 0;
+    c.xMajT = "";
     c.avoided = false;
     c.pthreat = c.pthreatMax || 0; // p. 346
     if (isShip(c) && !noRest) {

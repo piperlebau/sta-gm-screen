@@ -361,7 +361,7 @@ function talOthers(who, side) {
 // so the crew pay both with Momentum only (pp. 260, 264, 289; rulings R03 and R98 in docs/rules/rulings.json)
 const rollAtk = () => !!(roll.attack || roll.ship); // an Attack, in person or a ship's
 function rollExtra(who, side) {
-  const used = !!who && !isShip(who) && extraMajorUsed(who, cur().round),
+  const used = !!who && (isShip(who) ? !shipSecondOk(who) : extraMajorUsed(who, cur().round)),
     pool = side === "crew" ? state.momentum : Infinity,
     d0 = used ? null : rollDirector(),
     dShort = !!d0 && directCost(d0) > pool,
@@ -670,10 +670,10 @@ function rollInput(ev) {
         ? "Direct costs " + directCost(rollDirector()) + " Momentum and the group has " + state.momentum + ". It can't be paid with Threat."
         : s.xm.second
           ? s.xm.cost + (s.side === "gm" ? " Threat" : " Momentum") + ", after a successful task, and +1 Difficulty." + (swiftOne(c, rollAtk()) ? " Fire at Will: 1 less, if the first major action was also an Attack." : "")
-          : s.xm.sShort && c && !isShip(c)
+          : s.xm.sShort && c
             ? "A second major action costs " + extraMajorCost(c, rollAtk()) + " Momentum and the group has " + state.momentum + ". It can't be paid with Threat."
             : "";
-  $("#rXW").hidden = !c || isShip(c);
+  $("#rXW").hidden = !c || (isShip(c) && !roll.applied && !shipSecondOk(c));
   let t =
     (after ? "Difficulty " + s.diff + " after " + after + ". " : "") +
     (s.ex ? "Extraordinary " + cap($("#rAttr").value) + " " + s.ex + ": " + s.ex + " automatic success" + (s.ex > 1 ? "es" : "") + " (Core p. 350). " : "") +
@@ -1122,7 +1122,7 @@ onDlg("r", b => {
     if (!roll.applied) {
       const sx = shipRollCost();
       shipRollPaid();
-      shipTurnUsed(rollWho());
+      shipTurnUsed(rollWho(), s.xm.second);
       state.momentum -= s.useM;
       state.threat = Math.max(0, state.threat + s.addT - s.spendT + sx.add - sx.spend);
       rollGain(rollWho(), s);

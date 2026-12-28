@@ -3225,6 +3225,58 @@
    "replaced_by": "",
    "where": "rules.js cloakOff",
    "source": "inference under R157 while building the 12-27 rulings; for her review. R34 returns the shields to their previous total; lowered shields' previous state is lowered (maximum 0, p. 305)."
+  },
+  {
+   "id": "R161",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "Rapid-Fire Torpedo Launcher's damage",
+   "ruling": "The +1 Damage applies when the ship fires a salvo, not to every torpedo.",
+   "pages": [
+    [
+     "core",
+     225
+    ],
+    [
+     "core",
+     367
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "shipfire.js fireNow",
+   "source": "inference under R157 while fixing the 12-27 findings; for her review. p. 225 gives the +1 in the salvo rule's paragraph. The Jem'Hadar Battlecruiser has the talent, and its printed photon torpedoes are 6: base 3 and +3 for Weapons 12, with no +1."
+  },
+  {
+   "id": "R162",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "Small Craft Capacity in the Technical Manual",
+   "ruling": "Industrial Replicators' +2 and a Long-Term Mission's -1 to 'Small Craft Capacity' change Small Craft Readiness.",
+   "pages": [
+    [
+     "tm",
+     14
+    ],
+    [
+     "tm",
+     16
+    ],
+    [
+     "core",
+     186
+    ],
+    [
+     "core",
+     223
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js shipTalentMods, buildShip",
+   "source": "inference under R157 while fixing the 12-27 findings; for her review. The Core has no capacity rating (p. 186), and TM p. 16 adds its bonus after Extensive Shuttlebays, which raises Readiness (p. 223)."
   }
  ]
 }

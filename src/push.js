@@ -408,6 +408,7 @@ const POOL = {
 function spendTalentNote(row) {
   const crew = state.chars.filter(x => x.sceneId === cur().id && isCrew(x)),
     m = /acts first/i.test(row) ? "first" : /reinforcement|reversal/i.test(row) ? "reinf" : /keep the initiative/i.test(row) ? "keep" : "";
+  if (m === "reinf") return gutWho() ? momentLines(talentMoment([gutWho()], m, speciesName, cur().round)).join(" ") : ""; // wherever they are
   return m ? momentLines(talentMoment(crew, m, speciesName, cur().round)).join(" ") : "";
 }
 function spendDlg(k) {

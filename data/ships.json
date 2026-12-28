@@ -240,7 +240,7 @@
    },
    {
     "name": "Part of its parent ship",
-    "text": "No Crew Support or talents of its own; its crew are the Odyssey's. Game Toolkit p. 23."
+    "text": "No Crew Support or talents of its own, but it can improve with character advancement. Its crew are the Odyssey's. It launches like a small craft without using Small Craft Capacity, as an NPC ally, or commanded by a player if the GM agrees. Game Toolkit p. 23."
    }
   ],
   "missionProfile": ""
@@ -802,7 +802,7 @@
   "special": [
    {
     "name": "Anti-Cloak Sensors",
-    "text": "Dominion vessels can always attack cloaked ships, but attacks against a cloaked ship are one Difficulty higher."
+    "text": "Their scanners reliably detect cloaked vessels. Dominion vessels can always attack cloaked ships, but attacks against a cloaked ship are one Difficulty higher."
    },
    {
     "name": "Improved Impulse Drive",
@@ -875,7 +875,7 @@
   "special": [
    {
     "name": "Anti-Cloak Sensors",
-    "text": "Dominion vessels can always attack cloaked ships, but attacks against a cloaked ship are one Difficulty higher."
+    "text": "Their scanners reliably detect cloaked vessels. Dominion vessels can always attack cloaked ships, but attacks against a cloaked ship are one Difficulty higher."
    },
    {
     "name": "Advanced Transporters",
@@ -1007,7 +1007,7 @@
    },
    {
     "name": "Armed option",
-    "text": "A Phaser Bank (Energy, Medium, Damage 2, Versatile 2) removes Unarmed. Escalation cost 1. The book gives no Weapons rating for it, so set one in the ship editor if it fires."
+    "text": "A Phaser Bank (Energy, Medium, Damage 2, Versatile 2) removes Unarmed. Escalation cost 1. Its Weapons rating is then 5 (the book gives none; ruling R48): set it in the ship editor."
    },
    {
     "name": "Transporter option",
@@ -1082,7 +1082,7 @@
    },
    {
     "name": "Modules",
-    "text": "One module, fitted at a starbase, a surface facility or a ship with Extensive Shuttlebays. Opportunity cost 1 each: cargo, combat (+1 weapon damage and +2 Shields, escalation cost 1), long duration quarters for 4, passengers (10, or 40 for 2 hours in an emergency), or sensors (+1 Computers and Sensors and the High-Resolution Sensors talent). See page 234."
+    "text": "One module, fitted at a starbase, a surface facility or a ship with Extensive Shuttlebays. Opportunity cost 1 each: cargo, combat (+1 weapon damage and +2 Shields, escalation cost 1), long duration quarters for 4, passengers for at most 2 hours (10, or 40 in an emergency), or sensors (+1 Computers and Sensors and the High-Resolution Sensors talent). See page 234."
    }
   ],
   "missionProfile": "",

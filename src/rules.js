@@ -233,7 +233,7 @@ function talentWithChoice(name, v) {
   return String(name).replace(/\s*\([^)]*\)\s*$/, "") + " (" + (/^[a-z]+$/.test(v) ? cap(v) : v) + ")";
 }
 
-// ---- starships (pp. 226 to 229 and 306 to 310)
+// ---- starships (pp. 185, 226 to 229 and 306 to 310)
 const isShip = c => c.kind === "ship";
 const structBonus = v => (v >= 13 ? 4 : v >= 11 ? 3 : v >= 9 ? 2 : v >= 7 ? 1 : 0); // also the Weapons damage bonus
 // small craft have 0 Resistance unless a talent says otherwise (Core p. 232)
@@ -241,7 +241,7 @@ const shipResistance = s => (isSmallCraft(s) ? 0 : Math.ceil((s.scale || 1) / 2)
 const shipShields = s => ((s.systems || {}).structure || 0) + (s.scale || 0) + ((s.departments || {}).security || 0);
 // station actions that last "until your next turn" (Core pp. 302 and 305): Modulate Shields, Attack Pattern, Evasive
 // Action, Defensive Fire. condBy names who took each ("" = the ship itself), condRound the round it was taken in.
-// Modulate Shields (Core p. 305): +2 Resistance until the next turn of whoever took it. Tactical Countermeasures (Technical
+// Modulate Shields (Core p. 305): +2 Resistance until the next turn of whoever took it; not at 0 shields (stations.js). Tactical Countermeasures (Technical
 // Manual p. 12): plus the officer's Security (ruling R118). Adaptive Shield Modulator (p. 218): a further +1.
 // by = who took the action (stations.js condBy), or null
 const modShieldRes = (ship, by) =>
@@ -416,13 +416,14 @@ function shipHit(c, o, rnd) {
     if (c.shields === 0) breaches++;
     out.push(d + " damage" + (o.pierce ? " (Piercing)" : " after Resistance") + ": shields " + before + " to " + c.shields + ".");
   }
-  // Precautions (Core p. 157): one breach from this hit prevented (o.prevented tells the caller it was used)
+  // Precautions (Core p. 157), once a scene (ships.js precShipWho): one breach from this hit prevented (o.prevented tells the caller it was used)
   if (o.prevent && breaches > 0) {
     breaches--;
     o.prevented = true;
     out.push("Precautions: one breach prevented.");
   }
-  // the Karagite Order of Heroism (Core p. 173): a holder pays 2 Momentum and takes a complication to ignore one breach
+  // the Karagite Order of Heroism (Core p. 173): once a mission, a holder pays 2 Momentum (Immediate) and takes a
+  // complication to ignore one breach (ships.js karaShipWho)
   if (o.karagite && breaches > 0) {
     breaches--;
     o.karagited = true;
@@ -467,7 +468,7 @@ function shipHit(c, o, rnd) {
       out.push(
         "Critical damage: the ship can take no further actions." +
           (c.side === "gm" ? " You may rule an NPC ship destroyed at this point." : "") +
-          (c.breaches.engines >= Math.ceil(c.scale / 2) ? " Engines are destroyed too: roll for a reactor breach each round." : "")
+          (c.breaches.engines >= Math.ceil(c.scale / 2) ? " Engines are destroyed too: roll for a reactor breach at the end of each round." : "")
       );
     // an NPC ship is defeated by more breaches than its Scale, or more on one system than half its Scale (Core p. 348)
     if (c.side === "gm" && !c.defeated && npcShipBeaten(c)) {
@@ -664,7 +665,8 @@ function talentReq(req, who) {
 // talents and weapons, and rejoin with a major action. "Saucer Separation" (Constitution, Excelsior and others): an
 // emergency, systems halved (round up), rejoined only in a drydock. Either way each section is a ship of Scale 1 less, with
 // what comes from Scale worked out again. Breaches from before count for both only for the Reconnect kind (p. 196; the
-// emergency kind stays on the saucer's card, ruling R102). Neither with a Structure breach.
+// emergency kind stays on the saucer's card, ruling R102). The Reconnect kind can't separate or
+// reconnect with a Structure breach; the emergency kind has no such limit (p. 196).
 const sepKind = s => (hasTalent(s, "Saucer Separation and Reconnection") ? "reconnect" : hasTalent(s, "Saucer Separation") ? "emergency" : "");
 // one section's numbers: Resistance and the shields' maximum keep what talents or the GM added on top of the rule
 // (a polarized hull's shields are its Structure); energy weapons and a tractor beam's Strength follow the Scale (refitWeapon)
@@ -767,7 +769,8 @@ function shipTalentNamed(n, tch) {
 }
 // what a ship's talents add on top of the formulas, kept on a built ship (c.mods) so editing it later keeps them
 // Independent Weapon Power (Technical Manual p. 15): energy weapons +1 damage. Industrial Replicators (TM p. 16): small craft
-// +2, added after Extensive Shuttlebays
+// +2, added after Extensive Shuttlebays. The TM says Small Craft Capacity; read as Readiness, the only small craft rating
+// (ruling R162)
 const shipTalentMods = has => ({
   res: (has("Ablative Armor") ? 2 : 0) + (has("Improved Hull Integrity") ? 1 : 0),
   shields: has("Advanced Shields") ? 5 : 0,
@@ -799,7 +802,7 @@ function frameShip(SF, ch) {
   const warn = [],
     systems = Object.assign({}, F.systems);
   // nothing raises a system past 12, though a spaceframe may start higher (p. 194)
-  const bump = (k, why) => (systems[k] >= 12 ? warn.push(why + ": " + cap(k) + " can't go above 12.") : (systems[k] += 1));
+  const bump = (k, why) => (systems[k] >= 12 ? warn.push(why + ": " + cap(k) + " can't go above 12. Give the point to another system in Edit ship (Core p. 194).") : (systems[k] += 1));
   const psys = P.system === "any" ? ch.anySys : P.system;
   if (SYS.includes(psys)) bump(psys, "Mission profile");
   else warn.push("Pick the system the mission profile improves.");
@@ -971,11 +974,11 @@ const AWARDS = [
   {n: "Christopher Pike Medal of Valor", cost: 4, cond: "An officer in command who led the crew through several hard missions, in personal danger on at least two.", ben: "Once per mission, on a Direct task, their d20 counts as a 1."},
   {n: "Cochrane Medal of Excellence", cost: 3, cond: "A major contribution to a field of science or engineering.", ben: "Pick one related focus. Once per mission, spending Determination on a task with it gives two of the benefits instead of one."},
   {n: "Grankite Order of Tactics", cost: 3, cond: "Outstanding tactics in combat or a crisis that saved the mission, the ship or the crew.", ben: "Once per mission, a trait they create for a strategy or tactic gets +1 Potency."},
-  {n: "Karagite Order of Heroism", cost: 3, cond: "Faced extreme danger against overwhelming odds, survived, and defended a Federation world or outpost.", ben: "Once per mission: avoid an Injury for free, or, when their ship would take breaches, spend 2 Momentum and take a complication to ignore one. Only one of the two each mission."},
+  {n: "Karagite Order of Heroism", cost: 3, cond: "Faced extreme danger against overwhelming odds, survived, and defended a Federation world or outpost.", ben: "Once per mission: avoid an Injury for free, or, when their ship would take breaches, spend 2 Momentum (Immediate: you may add Threat instead) and take a complication to ignore one. Only one of the two each mission."},
   {n: "Legion of Honor", cost: 4, cond: "None.", ben: "Once per mission: 2 bonus Momentum on a successful task (not saved), or ignore one complication before its effect is announced."},
   {n: "Palm Leaf of (X) Peace Mission", cost: 3, cond: "The mission made peace between warring sides or brought a treaty; everyone on it qualifies.", ben: "Once per mission, on a Persuade task to prevent violence: spend Momentum equal to its Difficulty to succeed."},
   {n: "Star Cross", cost: 3, cond: "None.", ben: "Once per mission, before a task a focus applies to: dice at or under twice the department rating score 2."},
-  {n: "Starfleet Citation for Conspicuous Gallantry", cost: 2, cond: "Succeeded at a particularly heroic, risky or daring action.", ben: "Once per mission, after paying an Immediate Momentum spend with Threat: roll 1d20, and at or under Daring, 1 Threat comes off the pool."},
+  {n: "Starfleet Citation for Conspicuous Gallantry", cost: 2, cond: "Succeeded at a particularly heroic, risky or daring action.", ben: "Once per mission, after paying an Immediate Momentum spend by adding Threat: roll 1d20, and at or under Daring, 1 Threat comes off the pool."},
   {n: "Starfleet Decoration of Gallantry", cost: 2, cond: "Faced an extremely hard or dangerous situation and triumphed.", ben: "Once per mission, halve an Injury's Severity before avoiding it."},
   {n: "Starfleet Medal of Honor", cost: 5, cond: "None; it can be earned more than once.", ben: "Once per mission for each one held (once per task): 2 bonus Momentum on a successful task (not saved)."},
   {n: "Starfleet Surgeons' Decoration", cost: 3, cond: "A medical officer who went above and beyond to save patients or ease a medical crisis.", ben: "Once per mission, one Medicine task is 2 easier, to a minimum of 1."}

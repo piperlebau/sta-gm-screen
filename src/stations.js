@@ -31,13 +31,13 @@ const STATION_ACTS = [
   // saucer separation (Core p. 196): the Galaxy's kind is a roll, the emergency kind isn't; rejoining is a major action, no roll
   {k: "sepR", st: "Operations", n: "Saucer separation", rare: true, roll: ["control", "conn"], assist: ["structure", "engineering"], diff: () => 3, show: c => sepKind(c) === "reconnect" && !c.sep, noStruct: true,
     s: "The ship parts into two, each Scale 1 less with the same systems, talents and weapons; the saucer can't go to warp. Not with a Structure breach.", done: "the saucer separates."},
-  {k: "sepE", st: "Operations", n: "Emergency saucer separation", rare: true, go: "Separate", show: c => sepKind(c) === "emergency" && !c.sep, noStruct: true,
-    s: "No roll. Two ships of Scale 1 less with systems halved; the saucer can't go to warp or launch small craft. They rejoin only at a drydock. Not with a Structure breach."},
+  {k: "sepE", st: "Operations", n: "Emergency saucer separation", rare: true, go: "Separate", show: c => sepKind(c) === "emergency" && !c.sep,
+    s: "No roll. Two ships of Scale 1 less with systems halved; the saucer can't go to warp or launch small craft. They rejoin only at a drydock."},
   {k: "join", st: "Operations", n: "Reconnect the saucer", go: "Reconnect", show: c => !!c.sep, noStruct: true,
-    s: "A major action, no roll (only at a drydock after an emergency separation). Damage either section took stays. Not with a Structure breach in either."},
+    s: "A major action, no roll. Not with a Structure breach in either section. After an emergency separation: only at a drydock, and a breach doesn't matter. Damage either section took stays."},
   // two more for the Emergency manoeuvres box: ramming (p. 309; Fire works it out) and abandoning ship (p. 311)
   {k: "ram", st: "Helm", n: "Ram another ship", rare: true, go: "Set up the ram", show: c => state.chars.some(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated),
-    s: "Both ships take the other's collision damage: Scale, +1 for each zone moved first, Devastating and Piercing; the rammer's is Intense too."},
+    s: "Both ships take the other's collision damage: Scale, plus half the zones moved first (rounded up), Devastating and Piercing; the rammer's is Intense too."},
   {k: "abandon", st: "Command", n: "Abandon ship", rare: true, go: c => (c.abandon ? "Cancel the order" : "Give the order"),
     s: "The commanding officer's order. At least half the crew are off by the end of this round, the rest the next round."},
   {k: "pod", st: "Anyone", n: "Launch an escape pod", rare: true, roll: ["daring", "conn"], diff: () => 0, show: c => !!c.abandon,
@@ -58,7 +58,7 @@ const STATION_ACTS = [
     s: "The GM's call (p. 220 allows any way of detecting it): every ship may target it. The book gives no Difficulty for this, so pick one: +2 like Reveal, +1 like Anti-Cloak Sensors, or none."},
   {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it (Tactical Countermeasures: plus their Security). Not at 0 shields."},
   {k: "dfire", st: "Tactical", n: "Defensive Fire", cond: "dfire", not: "evasive",
-    s: "No roll now: until its next turn, attacks on this ship are opposed by Daring + Security, assisted by Weapons + Security. Winning lets it spend 2 Momentum to hit back. Not with Evasive Action."},
+    s: "Choose one energy weapon. No roll now: until the next turn of whoever took it, attacks on this ship are opposed by their Daring + Security, assisted by the ship's Weapons + Security. Winning lets them spend 2 Momentum to hit back with that weapon. Not with Evasive Action."},
   {k: "tractor", st: "Tactical", n: "Tractor Beam", roll: ["control", "security"], assist: ["structure", "security"], diff: () => 2, target: true,
     s: "Holds a target within Close range. Breaking free is a task at Difficulty equal to the beam's Strength."},
   // breaking free of a tractor beam (Core p. 231): four of the book's ways, each at Difficulty equal to the beam's Strength;
@@ -86,13 +86,16 @@ const STATION_ACTS = [
   {k: "rally", st: "Command", n: "Rally", roll: ["presence", "command"], diff: () => 0, s: "Generates Momentum to use now or save for the group."}
 ];
 Object.assign(SHIP_COND, {
-  mod: "Shields modulated: +2 Resistance until its next turn",
+  mod: "Shields modulated: extra Resistance until the next turn of whoever took it",
   pattern: "Attack Pattern: attacks on it are 1 easier until the helm's next turn",
   evasive: "Evasive Action: attacks on it are opposed tasks, and its own are 1 harder",
   dfire: "Defensive Fire: attacks on it are opposed tasks",
   weak: "Scanned for weakness: the next attack on it gets +2 damage or Piercing",
   tractor: "Held by a tractor beam"
 });
+// a ship's energy weapons, and the one chosen for Defensive Fire (Core p. 305)
+const energyWeps = c => shipWeapons(c).filter(w => /energy/i.test(wType(w)));
+const dfWeapon = c => energyWeps(c).find(w => w.name === c.dfW) || energyWeps(c)[0];
 // the crew who can take a station action on a players' ship: its crew in the ship's scene
 const stationCrew = c => state.chars.filter(x => x.sceneId === c.sceneId && isCrew(x) && !isShip(x) && !x.defeated);
 // who took a marked action (Attack Pattern, Evasive Action, Defensive Fire), or null for an NPC ship's crew
@@ -152,11 +155,12 @@ onDlg("sta=allgot", b => {
   renderRoster();
   stationsDlg(c);
 });
-// More Power! (Core p. 160): with Reroute Power, 2 Momentum sends Reserve Power to a second system too
+// More Power! (Core p. 160): with Reroute Power, 2 Momentum sends Reserve Power to a second system too. Only when its
+// holder takes the action: ticking it makes them the one who does
 function moreBtn(crew, c) {
   const who = crew.filter(x => hasTalent(x, "More Power!"));
   return who.length && state.momentum >= 2
-    ? html`<label class="chk"><input id="stMore" type="checkbox"> More Power! (${who.map(x => x.name).join(", ")}): 2 Momentum, and a second system</label><label class="sr" for="stSys2">Second system</label><select id="stSys2">${rerouteSys(c).map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>`
+    ? html`<label class="chk"><input id="stMore" type="checkbox"> More Power! (${who.map(x => x.name).join(" or ")} takes this action): 2 Momentum, and a second system</label><label class="sr" for="stSys2">Second system</label><select id="stSys2">${rerouteSys(c).map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>`
     : "";
 }
 // the systems Reserve Power can go to: a small craft's two (p. 232); never Weapons with Independent Weapon Power (TM p. 15)
@@ -202,20 +206,20 @@ function stationsDlg(c) {
                 }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
               : a.sys
                 ? html`<label class="sr" for="stSys">System</label><select id="stSys">${rerouteSys(c).map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>${isSmallCraft(c) ? html`<p class="hint">A small craft reroutes power only to enable Warp (Engines) or Regenerate Shields (Structure), with no other benefit (p. 232).</p>` : ""}<button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${moreBtn(crew, c)}${
-                    hasTalent(c, "Secondary Reactors") && !c.secUsed ? html`<label class="chk"><input id="stSec" type="checkbox"> Secondary Reactors: 2 Momentum to keep Reserve Power (Immediate: Threat for what the pool lacks)</label>` : ""
+                    hasTalent(c, "Secondary Reactors") && !c.secUsed ? html`${immSel("stSec", 2, "Secondary Reactors (once a scene): keep Reserve Power")}` : ""
                   }`
                 : a.alert
                   ? html`<label class="sr" for="stAlert">Alert status</label><select id="stAlert">${ALERTS.map(([k, n]) => html`<option value="${k}"${k === (c.alert || "none") ? " selected" : ""}>${n}</option>`)}</select><button type="button" class="btn" data-sta="alert">Declare</button>`
                 : a.minor
                   ? html`<button type="button" class="btn" data-sta="${a.k}"${upOff ? " disabled" : ""}>${a.k === "decloak" ? "Decloak" : a.k === "shields" ? (c.shieldsDown ? "Raise shields" : "Lower shields") : c.disarmed ? "Arm weapons" : "Disarm weapons"}</button>${upOff ? html`<p class="hint">Not while cloaked: the shields are down.</p>` : ""}`
                   : a.cond
-                ? html`<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${(a.not && list(c.conds).includes(a.not)) || (a.cond === "mod" && !c.shields && !list(c.conds).includes("mod")) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) + (condOld(c, a.cond) ? ", last round: take it again" : "") : "Mark it"}</button>`
+                ? html`${a.cond === "dfire" && !list(c.conds).includes("dfire") && energyWeps(c).length > 1 ? html`<label class="sr" for="stDfW">Energy weapon</label><select id="stDfW">${energyWeps(c).map(w => html`<option>${w.name}</option>`)}</select>` : ""}<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${(a.not && list(c.conds).includes(a.not)) || (a.cond === "mod" && !c.shields && !list(c.conds).includes("mod")) || (a.cond === "dfire" && !energyWeps(c).length) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) + (condOld(c, a.cond) ? ", last round: take it again" : "") : "Mark it"}</button>`
                 : ""
           }</div>${protoWarp ? html`<p class="hint">Its early cloak can't be used at warp (p. 208): decloak first.</p>` : off && !(isSmallCraft(c) && SC_POWER[a.k]) ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${
             a.k === "reveal" && state.chars.some(x => x.sceneId === c.sceneId && x.cloaked && x !== c && hasTalent(x, "Reduced Sensor Silhouette"))
               ? html`<p class="hint">A hidden ship here has Reduced Sensor Silhouette: detecting it is 1 harder (p. 225).</p>`
               : ""
-          }${a.k === "regain" ? allGotBtn(c, crew) : ""}${a.noStruct && sepBlocked(c) ? html`<p class="hint">Not with a Structure breach.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
+          }${a.k === "regain" ? allGotBtn(c, crew) : ""}${a.noStruct && sepBlocked(c) ? html`<p class="hint">Not with a Structure breach.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.cond === "dfire" && !energyWeps(c).length ? html`<p class="hint">It needs an energy weapon.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
           };
           const acts = STATION_ACTS.filter(a => (!a.held || list(c.conds).includes("tractor")) && (!a.show || a.show(c))),
             rare = acts.filter(a => a.rare);
@@ -232,7 +236,9 @@ onDlg("sta", b => {
   const c = charById(dlg.stShip),
     a = STATION_ACTS.find(x => x.k === b.dataset.sta);
   if (!c || !a) return;
-  const by = $("#stBy") ? charById($("#stBy").value) : null;
+  let by = $("#stBy") ? charById($("#stBy").value) : null;
+  // More Power! works only when its holder takes the action (Core p. 160)
+  if (a.k === "reroute" && $("#stMore") && $("#stMore").checked && !(by && hasTalent(by, "More Power!"))) by = stationCrew(c).find(x => hasTalent(x, "More Power!")) || by;
   if (by) dlg.stBy = by.id;
   // separating without a roll, or reconnecting (Core p. 196)
   if (a.go) {
@@ -305,7 +311,9 @@ onDlg("sta", b => {
       if (!rerouteSys(c).includes($("#stSys").value)) return;
       const sys = $("#stSys").value,
         more = !!($("#stMore") && $("#stMore").checked && state.momentum >= 2) && $("#stSys2").value !== sys ? $("#stSys2").value : "", // More Power! (p. 160)
-        sec = !!($("#stSec") && $("#stSec").checked); // Secondary Reactors, once a scene (p. 225): Immediate, so Threat can pay (pp. 264, 325)
+        sec = immOn("stSec"), // Secondary Reactors, once a scene (p. 225): Immediate, so the player may add Threat (p. 264)
+        secM = immM("stSec");
+      let secT = "";
       rerouteAdd(c, sys);
       if (more) {
         rerouteAdd(c, more);
@@ -313,13 +321,11 @@ onDlg("sta", b => {
       }
       if (c.side !== "gm") c.reserve = sec;
       if (sec) {
-        const m = Math.min(2, state.momentum);
-        state.momentum -= m;
-        state.threat += 2 - m;
+        secT = immPay(2, secM);
         c.secUsed = true;
       }
       addLog(
-        c.name + ": Reserve Power rerouted to " + cap(sys) + who + (more ? " and " + cap(more) + " (More Power!: 2 Momentum)" : "") + (isSmallCraft(c) ? ", to enable " + (sys === "engines" ? "Warp" : "Regenerate Shields") + " (a small craft, p. 232)." : ". The next task each assists: the ship's die counts as a 1, each complication as two.") + (sec ? " Secondary Reactors: 2 Momentum, Reserve Power back." : ""),
+        c.name + ": Reserve Power rerouted to " + cap(sys) + who + (more ? " and " + cap(more) + " (More Power!: 2 Momentum)" : "") + (isSmallCraft(c) ? ", to enable " + (sys === "engines" ? "Warp" : "Regenerate Shields") + " (a small craft, p. 232)." : ". The next task each assists: the ship's die counts as a 1, each complication as two.") + (sec ? " Secondary Reactors: " + secT + ", Reserve Power back." : ""),
         c.sceneId
       );
     } else if (a.k === "decloak") {
@@ -343,10 +349,16 @@ onDlg("sta", b => {
     const on = !list(c.conds).includes(a.cond);
     if (on && a.not && list(c.conds).includes(a.not)) return;
     if (on && a.cond === "mod" && !c.shields) return; // not at 0 shields (Core p. 305)
+    // Defensive Fire: a single energy weapon, chosen now (p. 305)
+    if (on && a.cond === "dfire") {
+      const w = energyWeps(c).find(x => x.name === ($("#stDfW") || {}).value) || energyWeps(c)[0];
+      if (!w) return;
+      c.dfW = w.name;
+    }
     c.conds = on ? list(c.conds).concat(a.cond) : list(c.conds).filter(k => k !== a.cond);
     c.condBy = Object.assign({}, c.condBy, {[a.cond]: on && by ? by.id : ""}); // who flew or fired it: their talents apply (Fire)
     c.condRound = Object.assign({}, c.condRound, {[a.cond]: (state.scenes.find(x => x.id === c.sceneId) || cur()).round || 1});
-    addLog(c.name + (on ? ": " + a.n + (by ? " (" + by.name + ")" : "") + "." : ": " + a.n + " ended."), c.sceneId);
+    addLog(c.name + (on ? ": " + a.n + (by ? " (" + by.name + ")" : "") + (a.cond === "dfire" ? ", with " + c.dfW : "") + "." : ": " + a.n + " ended."), c.sceneId);
     if (on) helmTalents(c, a.cond, by);
     save();
     pools();
@@ -408,7 +420,7 @@ function shipActBox(ok, mom) {
     c = A && charById(A.id),
     tn =
       c && A.kind === "regain" && hasTalent(c, "Improved Power Systems")
-        ? "Improved Power Systems: 1 Momentum ignores the complications on this roll."
+        ? "Improved Power Systems: 1 Momentum (Immediate: you may add Threat instead) ignores the complications on this roll."
         : c && A.kind === "patch" && hasTalent(c, "Improved Damage Control")
           ? "Improved Damage Control: re-roll one d20 if it helps."
           : c && A.kind === "repair" && hasTalent(c, "Improved Damage Control")
@@ -462,14 +474,16 @@ function sepParts(c) {
     d = c.sep.part === "saucer" ? o : c;
   return s && d && s.sep && s.sep.snap ? {s, d} : null;
 }
+// the Structure-breach limit is the Reconnect kind's alone (p. 196)
 const structHit = c => !!c && ((c.breaches || {}).structure || 0) > 0;
 function sepBlocked(c) {
   const p = sepParts(c);
+  if (p ? p.s.sep.snap.kind === "emergency" : sepKind(c) === "emergency") return false;
   return p ? structHit(p.s) || structHit(p.d) : structHit(c);
 }
 function saucerSplit(c) {
   const kind = sepKind(c);
-  if (!kind || c.sep || structHit(c)) return "";
+  if (!kind || c.sep || sepBlocked(c)) return "";
   const half = kind === "emergency",
     sec = sepSection(c, half),
     snap = {
