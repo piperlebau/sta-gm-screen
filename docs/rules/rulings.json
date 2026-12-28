@@ -1646,10 +1646,10 @@
   },
   {
    "id": "R87",
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "by": "owner",
    "topic": "Pattern enhancers",
-   "ruling": "3 for a set of three (Core pp. 240, 247); placed, they make a scene trait rather than a carried item (TM p. 57).",
+   "ruling": "Pattern enhancers cost 3 for a set of three (Core pp. 240, 247) and are ordinary equipment: once acquired they become a trait, like any item (TM p. 57, Core p. 238).",
    "pages": [
     [
      "core",
@@ -1668,7 +1668,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "gearlist.json, gearpanel.js",
-   "source": "her 12-24 call"
+   "source": "her 12-24 call",
+   "audit_1227": "Revised 12-28: TM p. 57 doesn't make placed enhancers a scene trait rather than a carried item."
   },
   {
    "id": "R90",
@@ -2107,10 +2108,10 @@
   },
   {
    "id": "R109",
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "by": "owner",
    "topic": "Eidetic Memory",
-   "ruling": "The task is rolled, as the ability says, an exception to Difficulty 0 tasks not being rolled.",
+   "ruling": "Eidetic Memory: spending the 1 Momentum buys one Obtain Information question about the recalled event; the Difficulty 0 task isn't rolled unless the GM chooses (Core p. 254), and then any Momentum generated may also be spent on questions (Species pp. 126 and 127).",
    "pages": [
     [
      "core",
@@ -2121,12 +2122,13 @@
      126
     ]
    ],
-   "basis": "silent",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "species_b.json",
    "source": "her 12-24 book-issue calls (B20)",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "Revised 12-28: the old ruling said the ability calls for a roll; it doesn't."
   },
   {
    "id": "R110",
@@ -2422,10 +2424,10 @@
   },
   {
    "id": "R122",
-   "date": "2026-12-25",
+   "date": "2026-12-28",
    "by": "owner",
    "topic": "Out of Necessity",
-   "ruling": "It waives the Threat of an action that escalates: lethal force always, and actions the rules or GM call escalation (lying under a reputation trait, breaking a disguise, switching a phaser to rifle mode). Not an item's Obtain Escalation cost, which has no success to meet the talent's condition.",
+   "ruling": "Out of Necessity (once per mission) waives the escalation of any action that would cause it, as long as the action succeeds: lethal force, switching to rifle mode, breaking a disguise, and obtaining an item with an Escalation cost. An action with no roll succeeds if it happens (as Difficulty 0 tasks do, Core p. 254).",
    "pages": [
     [
      "species",
@@ -2444,12 +2446,13 @@
      43
     ]
    ],
-   "basis": "silent",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "src/talentfx.js",
    "source": "her 12-25 answers after a recheck of the books and a web search",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "Revised 12-28: excluding items while including other unrolled actions was inconsistent."
   },
   {
    "id": "R123",
