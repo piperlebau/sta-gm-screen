@@ -30,6 +30,8 @@ function normalize(s) {
       x.adv = {a: x.adv.a, s: x.adv.s, r: x.adv.r === "pass" || x.adv.r === "fail" ? x.adv.r : ""};
     else delete x.adv;
   });
+  // the date in the campaign year the stardate is worked out from (rules.js stardateOf)
+  s.sdDate = {m: clamp(parseInt((s.sdDate || {}).m, 10) || 1, 1, 12), d: clamp(parseInt((s.sdDate || {}).d, 10) || 1, 1, 31)};
   s.notes = s.notes || "";
   s.log = Array.isArray(s.log) ? s.log.slice(-40) : [];
   s.shareLog = !!s.shareLog;
@@ -108,6 +110,8 @@ function normalize(s) {
       c.core = ["stable", "ejected", "gone"].includes(c.core) ? c.core : "";
       c.secUsed = !!c.secUsed;
       c.tractorStr = Math.max(0, parseInt(c.tractorStr, 10) || 0); // the Strength of the beam holding it (stations.js)
+      // a separated section's penalties from breaches the other card counts (stations.js saucerSplit; ruling R102)
+      c.brFx = Object.fromEntries(SYS.filter(k => +((c.brFx || {})[k]) > 0).map(k => [k, Math.min(9, parseInt(c.brFx[k], 10) || 0)]));
       if (c.sep && (typeof c.sep !== "object" || !c.sep.other)) delete c.sep; // a separated section (stations.js saucerSplit)
       if (c.abandon && !(typeof c.abandon === "object" && c.abandon.round > 0)) c.abandon = null; // the abandon ship order (stations.js)
     }
@@ -127,6 +131,8 @@ function normalize(s) {
       // are (support.js), a Personal Force Field that burnt out (A&A p. 75)
       c.fws = typeof c.fws === "string" ? c.fws : "";
       c.defyM = Math.max(0, parseInt(c.defyM, 10) || 0);
+      c.oonM = Math.max(0, parseInt(c.oonM, 10) || 0); // the mission Out of Necessity was used in (rules.js oonOk)
+      c.payOrder = PAY_ORDERS.includes(c.payOrder) ? c.payOrder : ""; // Interlink Node: which Threat pays first (rules.js npcSpend)
       c.karagite = Math.max(0, parseInt(c.karagite, 10) || 0);
       c.unctl = !!c.unctl && (c.kind === "support" || c.ally); // no turn of their own (rules.js noTurn)
       c.partnerOf = c.kind === "support" && typeof c.partnerOf === "string" ? c.partnerOf : "";

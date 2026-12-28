@@ -71,7 +71,7 @@ function npcValueDlg(c) {
           ? html`<button type="button" class="btn" data-nv="bargain">It helps, in a Bargain over valuable items: 1 Threat (More Latinum Than You Can Imagine, A&amp;A p. 75)</button>`
           : ""
       }<button type="button" class="btn" data-nv="hurt">It works against them: +${String(NPC_VALUE)} Personal Threat</button></div>
-      <p class="hint">NPCs have no Determination. Spending: ${c.poolFirst ? "the pool first, then Personal Threat" : "Personal Threat first, then the pool"} (${String(c.pthreat || 0)} Personal Threat now; switch on the card)${pay.ok ? "" : html`: not enough Threat`}. Against them, the 3 go on their Personal Threat, even past its starting amount.</p><p class="cite">Rules: Core pp. 262 and 346${c.ally ? ", 347" : ""}.</p>`,
+      <p class="hint">NPCs have no Determination. Spending: ${linkOf(c, state.chars) ? payOrderWords(c) : c.poolFirst ? "the pool first, then Personal Threat" : "Personal Threat first, then the pool"} (${String(c.pthreat || 0)} Personal Threat now; switch on the card)${pay.ok ? "" : html`: not enough Threat`}. Against them, the 3 go on their Personal Threat, even past its starting amount.</p><p class="cite">Rules: Core pp. 262 and 346${c.ally ? ", 347" : ""}.</p>`,
     null,
     null,
     null

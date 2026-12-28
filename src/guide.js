@@ -4,7 +4,7 @@ const guideOn = () => gmHelp;
 function guideHit(c) {
   const sevIn = num("hSev", 3),
     p = pierced() ? 0 : protOf(c, hitStun()) + coverProt(),
-    from = c.poolFirst ? "from the pool first, then Personal Threat (" + (c.pthreat || 0) + ")" : "from Personal Threat (" + (c.pthreat || 0) + ") first, then the pool",
+    from = linkOf(c, state.chars) ? "from " + payOrderWords(c) : c.poolFirst ? "from the pool first, then Personal Threat (" + (c.pthreat || 0) + ")" : "from Personal Threat (" + (c.pthreat || 0) + ") first, then the pool",
     // p. 346: the pool, Personal Threat or both in any mix; the card's Pool first switch sets the order. An ally adds it (p. 347)
     pay = c.ally ? "adding Threat equal to the severity, as an ally" : "spending Threat equal to the severity, " + from;
   const who =

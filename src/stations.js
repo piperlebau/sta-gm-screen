@@ -56,7 +56,7 @@ const STATION_ACTS = [
     s: "A minor action. The shields return at their previous total (shields lowered before it cloaked stay lowered)."},
   {k: "found", st: "Tactical", n: "Found some other way", go: c => (list(c.foundBy).includes("*") ? "Hidden again" : "They can target it"), show: c => !!c.cloaked,
     s: "The GM's call (p. 220 allows any way of detecting it): every ship may target it. The book gives no Difficulty for this, so pick one: +2 like Reveal, +1 like Anti-Cloak Sensors, or none."},
-  {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it (Tactical Countermeasures: their Security instead). Not at 0 shields."},
+  {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it (Tactical Countermeasures: plus their Security). Not at 0 shields."},
   {k: "dfire", st: "Tactical", n: "Defensive Fire", cond: "dfire", not: "evasive",
     s: "No roll now: until its next turn, attacks on this ship are opposed by Daring + Security, assisted by Weapons + Security. Winning lets it spend 2 Momentum to hit back. Not with Evasive Action."},
   {k: "tractor", st: "Tactical", n: "Tractor Beam", roll: ["control", "security"], assist: ["structure", "security"], diff: () => 2, target: true,
@@ -482,6 +482,7 @@ function saucerSplit(c) {
       shields: c.shields,
       weapons: JSON.parse(JSON.stringify(list(c.weapons))),
       breaches: Object.assign({}, c.breaches),
+      once: true, // those count on the saucer's card only (rules.js sepRejoin)
       traits: list(c.traits).slice(),
       secShields: sec.shields
     },
@@ -493,13 +494,18 @@ function saucerSplit(c) {
     crewSupport: 0, // the crew's Crew Support stays with the ship's own card
     traits: snap.traits.concat("Commanded from main engineering")
   });
-  // earlier breaches count for both sections only for Saucer Separation and Reconnect (p. 196); the emergency kind says
-  // nothing, so they stay on the saucer's card (the original) for the GM to move (ruling R102)
-  if (half) d.breaches = {};
+  // Saucer Separation and Reconnect: the ongoing effects of earlier breaches apply to both sections (p. 196), but the
+  // breaches count once toward a destroyed system or critical damage, on the saucer's card (the original); the other card
+  // has their penalties (d.brFx; a patched breach has none). The emergency kind says nothing, so they stay on the saucer's
+  // card for the GM to move (ruling R102)
+  d.brFx = half ? {} : Object.fromEntries(SYS.map(k => [k, sysDamage(c, k).n]).filter(([, n]) => n > 0));
+  d.breaches = {};
+  d.patched = {};
+  d.bpot = {};
   c.sep = {part: "saucer", other: d.id, snap};
   d.sep = {part: "drive", other: c.id};
   state.chars.splice(state.chars.indexOf(c) + 1, 0, d);
-  return snap.name + " separates into " + c.name + " and " + d.name + ", each Scale " + c.scale + (half ? " with systems halved" : "") + (totalBreaches(c) ? (half ? "; breaches from before stay on the saucer's card (the book doesn't say where they go)" : "; breaches from before count for both") : "") + " (Core p. 196).";
+  return snap.name + " separates into " + c.name + " and " + d.name + ", each Scale " + c.scale + (half ? " with systems halved" : "") + (totalBreaches(c) ? (half ? "; breaches from before stay on the saucer's card (move them if you like)" : "; breaches from before are on the saucer's card, and their effects apply to both") : "") + " (Core p. 196).";
 }
 function saucerJoin(c) {
   const p = sepParts(c);
@@ -508,6 +514,7 @@ function saucerJoin(c) {
     m = sepRejoin(snap, p.s, p.d);
   Object.assign(p.s, {name: snap.name, scale: snap.scale, systems: snap.systems, resistance: snap.resistance, shieldsMax: snap.shieldsMax, shields: m.shields, weapons: snap.weapons, breaches: m.breaches, traits: snap.traits});
   p.s.patched = Object.fromEntries(Object.entries(p.s.patched || {}).map(([k, v]) => [k, Math.min(v, m.breaches[k] || 0)]));
+  p.s.brFx = {};
   delete p.s.sep;
   state.chars = state.chars.filter(x => x !== p.d);
   return snap.name + " is whole again" + (snap.kind === "emergency" ? " (at a drydock)" : "") + ": shields " + m.shields + " of " + snap.shieldsMax + ", " + totalBreaches(p.s) + (totalBreaches(p.s) === 1 ? " breach" : " breaches") + " (Core p. 196).";

@@ -78,8 +78,10 @@ function startingGear(o) {
 // carrying (Core p. 240): two items, or one large item or two-handed weapon. Each item past that: Overburdened, counted
 // in items, so two large items are 1 over (the owner's ruling of 2026-12-23, the literal reading). gearLoad is the space
 // used, for "Carried N of 2" (a large item fills both).
-const gearLoad = g => list(g && g.carried).reduce((n, e) => n + (e.large ? 2 : 1), 0);
-const gearOverList = items => (n => Math.max(0, n - (items.some(e => e && e.large) ? 1 : 2)))(items.length);
+// count: a set that is several items (three pattern enhancers: each identical item is its own, Core p. 240; ruling R87)
+const gearUnits = e => +((e && ((e.id && gearItem(e.id)) || e)) || {}).count || 1;
+const gearLoad = g => list(g && g.carried).reduce((n, e) => n + (e.large ? 2 : gearUnits(e)), 0);
+const gearOverList = items => (n => Math.max(0, n - (items.some(e => e && e.large) ? 1 : 2)))(items.reduce((n, e) => n + gearUnits(e), 0));
 const gearOver = g => gearOverList(list(g && g.carried));
 const gearWorn = g => gearItem(g && g.worn);
 const hasMedkit = g => !!g && (list(g.std).includes("medkit") || list(g.carried).some(e => e.id === "medkit"));
@@ -130,8 +132,9 @@ function gearSheetHtml(c) {
 }
 
 // ---- obtaining gear (Core pp. 238 to 240; mockups R2 to R4). A pick: {k: "g", id} from the gear list, or {k: "w", name}
-// from the weapons table (wt: its rows, with cost and size). No hurry: everything is free (p. 238). Time matters: each
-// pick's Opportunity (Momentum or Threat), and its Escalation (always Threat) once per kind (p. 240); a weapon already
+// from the weapons table (wt: its rows, with cost and size). No hurry: no Opportunity cost (p. 238). Time matters: each
+// pick's Opportunity (Momentum or Threat). Either way its Escalation (always Threat), once per kind (p. 240): that reflects
+// danger, not time (p. 239; ruling R83); a weapon already
 // drawn (c.drawn) pays no Escalation again. Medical devices cost 1 less in sickbay (p. 246); an environment suit is free
 // for a mission in a deadly environment (p. 245).
 const gearOpp = cost => {
@@ -162,7 +165,7 @@ function roleCut(role, p, i) {
 // more options (o): uniformArmour, body armour that is part of their culture's standard uniform, such as Klingons' and
 // Cardassians' (Core p. 239): Escalation 0, the GM's tick; suit32, a 32nd-century uniform that deploys an environment
 // suit (Technical Manual p. 43): the suit is free. A pick with need: true is needed for the task ahead, which the GM grants
-// free (Core p. 238): no Opportunity or Escalation ("free", as for no hurry: R83). A gear-list item the GM must allow (gm) is not
+// free (Core p. 238): no Opportunity, but its Escalation ("free" read as for no hurry: rulings R83 and R158). A gear-list item the GM must allow (gm) is not
 // normally available: through the Merchant, 1 Threat (p. 138). A science lab (p. 189): labs, the number set up this mission
 // before it; with Modular Laboratories (p. 224, o.modular) the first costs 0 and the second 1.
 // an Exocomp's micro-replicator (Species p. 46; ruling R130): a small tool or a one-handed item whose Opportunity is 1 may
@@ -184,7 +187,7 @@ function gearCost(picks, o) {
       }
       if (i.medical && o.sickbay) opp = Math.max(0, opp - 1);
       if (roleCut(o.role, p, i)) opp = Math.max(0, opp - 1);
-      if (p.need) opp = esc = 0;
+      if (p.need) opp = 0;
       const rep = !!(o.rep && p.rep && !p.need && repOk(i) && o.now);
       if (rep) opp = 0; // 1 Stress instead (R130)
       if (o.merchant && merch < 3 && opp) (opp = 0), merch++;
@@ -193,7 +196,8 @@ function gearCost(picks, o) {
       const key = p.k + ":" + (p.id || p.name);
       if (seen.has(key) || (i.kind === "weapon" && list(o.drawn).includes(i.name))) esc = 0;
       seen.add(key);
-      if (!o.now) opp = esc = 0;
+      if (!o.now) opp = 0;
+      if (o.noEsc) esc = 0; // Out of Necessity (R122)
       // an item not normally available, through the Merchant's benefit: 1 Threat each (Core p. 138)
       const rare = (i.kind === "weapon" && /not available/i.test(String((i.w || {}).cost || ""))) || (i.kind !== "weapon" && i.gm) ? 1 : 0;
       return {name: i.name, kind: i.kind, opp, esc, rare: o.now ? rare : 0, need: !!p.need, rep, repOk: !!o.rep && o.now && !p.need && repOk(i)};

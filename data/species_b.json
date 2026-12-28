@@ -943,7 +943,7 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Eidetic Memory",
-   "text": "Spend 1 Momentum (and a major action in combat) to attempt an Insight + Science task, Difficulty 0, to recall an event you witnessed. Momentum spent may be used to Obtain Information about that memory. This task is rolled, as the ability says, though Difficulty 0 tasks usually aren't (ruling R109)."
+   "text": "Spend 1 Momentum (and a major action in combat) to attempt an Insight + Science task, Difficulty 0, to recall an event you witnessed. The Momentum spent buys one Obtain Information question about that memory. If the GM has the task rolled, any Momentum it generates may buy more."
   },
   "talents": [
    {

@@ -40,6 +40,32 @@ function npcPay(c, pay, o) {
   if (!o || o.prophets !== false) threatSpent(paySpent(pay));
   return t;
 }
+// Interlink Node: which Threat a Borg drone pays from first, for this cost and the next (rules.js npcSpend; ruling R123)
+const orderWords = k => [...k].map(x => PAY_FROM[x]).join(", then ");
+const payOrderWords = c => orderWords(payOrderOf(c, !!linkOf(c, state.chars)));
+function payOrderDlg(c) {
+  const a = linkOf(c, state.chars),
+    now = payOrderOf(c, !!a);
+  if (!a) return;
+  dlg.payFor = c.id;
+  openDlg(
+    c.name + ": which Threat pays?",
+    html`<p>${c.name} may pay from its own Personal Threat (${String(c.pthreat || 0)}), from ${a.name}'s (${String(a.pthreat || 0)}) and from the pool (${String(state.threat)}), in any combination. Choose the order before it pays.</p>
+      <div class="cardBtns">${PAY_ORDERS.map(k => html`<button type="button" class="btn${k === now ? " pri" : ""}" data-payord="${k}" aria-pressed="${String(k === now)}">${cap(orderWords(k))}</button>`)}</div><p class="cite">Rules: Core p. 346, Allies and Adversaries p. 39.</p>`,
+    null,
+    null
+  );
+  $("#dlgCancel").textContent = "Close";
+}
+onDlg("payord", b => {
+  const c = charById(dlg.payFor);
+  if (!c || !PAY_ORDERS.includes(b.dataset.payord)) return;
+  c.payOrder = b.dataset.payord;
+  addLog(c.name + " now spends " + payOrderWords(c) + " (Interlink Node, A&A p. 39).", c.sceneId);
+  closeDlg();
+  save();
+  renderRoster();
+});
 // after an NPC's split is applied: the Adjunct Drone's share (Interlink Node, A&A p. 39, R123), then Nalok's refund (A&A
 // p. 63, R124) unless o.nalok is false (the roller checks a roll's whole spend once). A sentence with a leading space, or "".
 function npcPaid(c, pay, o) {
@@ -262,7 +288,7 @@ function cardHtml(c) {
       .join(". ");
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
-    ${sqLine(c)}${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values or a Directive fits the moment: a re-roll, a die set to 1, or a talent for the scene.</p>` : ""}${holdsPT(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>` : ""}
+    ${sqLine(c)}${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values or a Directive fits the moment: a re-roll, a die set to 1, or a talent for the scene.</p>` : ""}${holdsPT(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}${linkOf(c, state.chars) ? "" : html`<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>`}` : ""}${linkOf(c, state.chars) ? html`<p class="cmean"><button type="button" class="lnk" data-c="payord">Spends ${payOrderWords(c)}</button> (change; Core p. 346, A&amp;A p. 39)</p>` : ""}
     <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? shut + " shut down. Tap to change." : "Tap to choose what shuts down."}">Fatigued: +1 Difficulty, ${shut ? shut + " shut down" : "choose " + (shutCount(c) > 1 ? "two attributes" : "an attribute") + " to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
@@ -445,6 +471,7 @@ $("#roster").addEventListener("click", ev => {
     if (a === "commodore") return commodoreDlg(c);
     if (a === "fastrec") return fastRecDlg(c);
     if (a === "gesture") return gestureDlg(c);
+    if (a === "payord") return payOrderDlg(c);
     if (a === "poolfirst") {
       // p. 346: pool, Personal Threat or both in any combination; this keeps Personal Threat for later (Avoid Injury, say)
       c.poolFirst = !c.poolFirst;
@@ -1764,6 +1791,11 @@ function endScene(newName, into) {
       c.secUsed = false; // Secondary Reactors, once a scene (p. 225)
     }
     if (!isShip(c) && !noRest) c.stance = {}; // positions belong to the scene: prone, Reach, Aim and Guard end with it
+    // No Time to Rest: Aim was for that turn only, and Guard still ends at the start of their next turn (pp. 288, 289; R147)
+    else if (!isShip(c) && c.stance) {
+      const {aim, guard, ...st} = c.stance;
+      c.stance = guard ? Object.assign(st, {guard: {round: 0}}) : st;
+    }
     if (isDying(c)) addLog(c.name + " was Dying when the scene ended (Core p. 292).", sc.id);
   }
   sc.round = 1;

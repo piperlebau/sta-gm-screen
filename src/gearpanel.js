@@ -204,9 +204,9 @@ onDlg("gear", b => {
   }
 });
 
-// ---- Obtain gear (mockup R2; R4 when a phone asked). Time first: no hurry is free; time matters (the default with a
-// hostile NPC in the scene or a challenge under way, her answer of 12-18) pays each pick's Opportunity from Momentum or
-// Threat and its Escalation in Threat. What's added: items carried, armour worn (one at a time), weapons (carried and in
+// ---- Obtain gear (mockup R2; R4 when a phone asked). Time first: no hurry costs no Opportunity; time matters (the default
+// with a hostile NPC in the scene or a challenge under way, her answer of 12-18) pays each pick's Opportunity from Momentum
+// or Threat. Its Escalation adds Threat either way (ruling R83). What's added: items carried, armour worn (one at a time), weapons (carried and in
 // their weapons; Escalation recorded in c.drawn so the first attack doesn't charge it again), teams as scene traits.
 const gearScene = c => state.scenes.find(s => s.id === c.sceneId) || cur();
 // another player character with the Merchant role (Core p. 138): their benefit can pay for this character's gear
@@ -232,7 +232,7 @@ function gearOffer(c) {
     // with a Merchant's benefit, items the GM must allow (gm) too (Core p. 138: 1 Threat each); a lab only while one can be set up
     it = GEARLIST.items.filter(x => !std.includes(x.id) && (!x.gm || merch) && era(x) && (x.id !== "lab" || lab.ok));
   return {
-    item: it.filter(x => x.kind === "item" || x.kind === "trait"), // a trait kind (pattern enhancers, R87) is listed with items
+    item: it.filter(x => x.kind === "item" || x.kind === "trait"), // a trait kind (a science lab) is listed with items
     worn: it.filter(x => x.kind === "worn"),
     team: it.filter(x => x.kind === "team"),
     // with a Merchant's benefit, weapons not normally available too (Core p. 138: 1 Threat each)
@@ -279,6 +279,7 @@ function obState() {
       drawn: c.drawn,
       role: c.role,
       merchant: o.merchant,
+      noEsc: o.oon && oonOk(c, state.missionNo || 1),
       cutOne: o.cut && !!cutOneBy(c),
       uniformArmour: o.uarm,
       suit32: o.suit32 && campYear() >= 3100,
@@ -296,7 +297,7 @@ function obOver(c, picks) {
   const add = list(picks)
     .map(p => gearPickInfo(p, WEAPONS()))
     .filter(i => i && (i.kind === "item" || i.kind === "weapon"))
-    .map(i => ({large: !!i.large}));
+    .map(i => ({large: !!i.large, count: i.count}));
   return gearOverList(list(c.gear && c.gear.carried).concat(add));
 }
 function obDraw() {
@@ -316,16 +317,16 @@ function obDraw() {
   const lines = cost.lines.map((l, i) => {
     const tag = {item: "Item", worn: "Worn", team: "Team", trait: "Scene trait", weapon: "Weapon"}[l.kind] || "Item",
       inf = infos[i] || {},
-      what = [inf.kind === "worn" ? "Protection " + inf.prot : "", inf.large ? "Two-handed: fills both hands" : "", inf.kind === "team" || inf.kind === "trait" ? "A scene trait" + (inf.potency > 1 ? ", Potency " + inf.potency : "") : ""].filter(Boolean).join(", "),
-      price = o.now ? (l.need ? "Free: needed" : l.rep ? "1 Stress" + (l.esc ? " · Esc. " + l.esc : "") : [l.opp ? "Opp. " + l.opp : "", l.esc ? "Esc. " + l.esc : "", l.rare ? "1 Threat" : ""].filter(Boolean).join(" · ") || "Free") : "Free",
+      what = [inf.kind === "worn" ? "Protection " + inf.prot : "", inf.large ? "Two-handed: fills both hands" : "", inf.count > 1 ? "Counts as " + inf.count + " items carried" : "", inf.kind === "team" || inf.kind === "trait" ? "A scene trait" + (inf.potency > 1 ? ", Potency " + inf.potency : "") : ""].filter(Boolean).join(", "),
+      price = [l.rep ? "1 Stress" : l.opp ? "Opp. " + l.opp : "", l.esc ? "Esc. " + l.esc : "", l.rare ? "1 Threat" : ""].filter(Boolean).join(" · ") || "Free",
       // an item needed for the task ahead is the GM's to grant free (Core p. 238): one at a time, only when time matters
       // an Exocomp replicates it for 1 Stress instead of its Opportunity (Species p. 46; R130), while the Stress track has room
       rep = l.repOk ? html`<button type="button" class="btn" data-ob="${"rep" + i}" aria-pressed="${String(!!l.rep)}"${!l.rep && (c.stress || 0) + cost.stress >= (c.stressMax || 0) ? " disabled" : ""} aria-label="${"Replicate " + l.name + " for 1 Stress"}">1 Stress</button>` : "",
-      need = o.now && (l.need || l.opp || l.esc) ? html`<button type="button" class="btn" data-ob="${"need" + i}" aria-pressed="${String(!!l.need)}" aria-label="${"Needed for the task ahead: " + l.name + " free"}">Needed</button>` : "";
+      need = o.now && (l.need || l.opp) ? html`<button type="button" class="btn" data-ob="${"need" + i}" aria-pressed="${String(!!l.need)}" aria-label="${"Needed for the task ahead: " + l.name + ", no Opportunity cost"}">Needed</button>` : "";
     return html`<li><span><i class="sub">${tag}</i> <b>${l.name}</b>${what ? html` <span class="sub">${what}</span>` : ""}</span><span class="obCost">${price}</span>${rep}${need}<button type="button" class="btn" data-ob="${"rm" + i}" aria-label="${"Remove " + l.name}">Remove</button></li>`;
   });
   const lb = labOk(c),
-    body = html`${o.ask ? html`<div class="row"><p class="svGear"><b>Asked for</b> on their phone.</p><button type="button" class="btn" data-ob="decline">Decline</button></div>` : ""}<label for="obTime">Time</label><select id="obTime"><option value="calm"${o.now ? "" : " selected"}>No hurry (Free)</option><option value="now"${o.now ? " selected" : ""}>Time matters (Pay the costs)</option></select>
+    body = html`${o.ask ? html`<div class="row"><p class="svGear"><b>Asked for</b> on their phone.</p><button type="button" class="btn" data-ob="decline">Decline</button></div>` : ""}<label for="obTime">Time</label><select id="obTime"><option value="calm"${o.now ? "" : " selected"}>No hurry (No Opportunity cost)</option><option value="now"${o.now ? " selected" : ""}>Time matters (Pay the costs)</option></select>
     <label for="obAdd">Obtain</label><div class="row"><select id="obAdd"><option value="">Choose an item, armour, a team or a weapon</option>
       <optgroup label="Items">${off.item.map(x => opt("g", x))}</optgroup><optgroup label="Armour and suits">${off.worn.map(x => opt("g", x))}</optgroup>
       <optgroup label="Teams">${off.team.map(x => opt("g", x))}</optgroup><optgroup label="Weapons">${off.weapon.map(x => opt("w", x))}</optgroup></select><button type="button" class="btn" data-ob="add">Add</button></div>
@@ -338,8 +339,8 @@ function obDraw() {
     }${o.now && cutOneBy(c) ? html`<label class="chk"><input type="checkbox" id="obCut"${o.cut ? " checked" : ""}> ${cutOneBy(c)} (once a session): 1 less Opportunity on one item</label>` : ""}${
       o.now && suit ? html`<label class="chk"><input type="checkbox" id="obDeadly"${o.deadly ? " checked" : ""}> A mission in a deadly environment: the suit is free</label>` : ""
     }${o.now && suit && campYear() >= 3100 ? html`<label class="chk"><input type="checkbox" id="obSuit32"${o.suit32 ? " checked" : ""}> A 32nd-century uniform deploys one when needed: the suit is free</label>` : ""}${
-      o.now && arm ? html`<label class="chk"><input type="checkbox" id="obUArm"${o.uarm ? " checked" : ""}> Armour is part of their culture's standard uniform, as for Klingons and Cardassians: no Escalation</label>` : ""
-    }${sell && o.picks.length ? html`<label class="chk"><input type="checkbox" id="obIll"${o.illicit ? " checked" : ""}> Bought from the seller with ${sell.rule}: adds 2 Threat</label>` : ""}${
+      arm ? html`<label class="chk"><input type="checkbox" id="obUArm"${o.uarm ? " checked" : ""}> Armour is part of their culture's standard uniform, as for Klingons and Cardassians: no Escalation</label>` : ""
+    }${(cost.esc || o.oon) && oonOk(c, state.missionNo || 1) ? html`<label class="chk"><input type="checkbox" id="obOon"${o.oon ? " checked" : ""}> Out of Necessity (once a mission): no Escalation (Species p. 61)</label>` : ""}${sell && o.picks.length ? html`<label class="chk"><input type="checkbox" id="obIll"${o.illicit ? " checked" : ""}> Bought from the seller with ${sell.rule}: adds 2 Threat</label>` : ""}${
       o.now && cost.opp ? field("obMom", "Opportunity " + cost.opp + ": from Momentum, the rest adds Threat", mom, 0, maxM) : ""
     }
     <p class="svGear"><b>${pay ? "Costs" : "Free"}</b> ${
@@ -357,6 +358,7 @@ function obDraw() {
     else if (t.id === "obSuit32") (o.suit32 = t.checked), (o.mom = null), obDraw();
     else if (t.id === "obUArm") (o.uarm = t.checked), (o.mom = null), obDraw();
     else if (t.id === "obIll") (o.illicit = t.checked), obDraw();
+    else if (t.id === "obOon") (o.oon = t.checked), obDraw();
     else if (t.id === "obMerch") {
       o.merchant = t.checked;
       // without the Merchant, what only the Merchant could supply comes off the list
@@ -441,7 +443,7 @@ function obApply() {
     } else if (i.kind === "weapon") {
       c.gear.carried = list(c.gear.carried).concat({name: i.name, large: i.large, wpn: true});
       if (!list(c.attacks).some(a => a.name === i.name)) c.attacks = list(c.attacks).concat(i.w);
-      if (i.esc && !list(c.drawn).includes(i.name)) c.drawn = list(c.drawn).concat(i.name); // paid now, or free with no hurry
+      if (i.esc && !list(c.drawn).includes(i.name)) c.drawn = list(c.drawn).concat(i.name); // paid now
     } else c.gear.carried = list(c.gear.carried).concat({id: i.id});
   });
   // a medkit brings its hypospray (p. 246; Sheet row 39)
@@ -449,6 +451,8 @@ function obApply() {
     const h = WEAPONS().find(w => w.name === "Anesthetic hypospray");
     if (h) c.attacks = list(c.attacks).concat(h);
   }
+  const oon = o.oon && oonOk(c, state.missionNo || 1);
+  if (oon) c.oonM = state.missionNo || 1;
   const cutBy = cost.cut ? cutOneBy(c) : "";
   if (cutBy) c.cutUsed = state.sessionStart;
   // the micro-replicator's Stress (Species p. 46; R130)
@@ -466,10 +470,11 @@ function obApply() {
     rankName(c) +
       " obtains " +
       words +
-      (needed.length ? " Needed for the task ahead, so free: " + needed.join(", ") + "." : "") +
+      (needed.length ? " Needed for the task ahead, so no Opportunity cost: " + needed.join(", ") + "." : "") +
       (repd.length ? " Replicated with the micro-replicator: " + repd.join(", ") + ", " + repd.length + " Stress (Species p. 46)." : "") +
       (seller ? " Bought from " + seller.who.name + " (" + seller.rule + "): 2 Threat of it." : "") +
       (o.now && o.merchant && merchantFor(c) ? " " + merchantFor(c).name + "'s Merchant benefit used for this adventure (Core p. 138)." : "") +
+      (oon ? " Out of Necessity, used for this mission: no Escalation (Species p. 61)." : "") +
       (cutBy ? " " + cutBy + " used for this session." : ""),
     c.sceneId
   );

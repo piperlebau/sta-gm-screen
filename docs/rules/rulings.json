@@ -1562,10 +1562,7 @@
    "replaced_by": "R83",
    "where": "gear.js gearCost",
    "source": "CHANGELOG 12-18",
-   "stale_markers": [
-    "Escalation still paid",
-    "Escalation is still paid"
-   ]
+   "note": "R83 was revised back to this reading on 12-27, so its wording is no longer stale."
   },
   {
    "id": "R83",
@@ -3162,6 +3159,72 @@
    "replaced_by": "",
    "where": "",
    "source": "her answer 12-28"
+  },
+  {
+   "id": "R158",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "Needed items and Escalation",
+   "ruling": "An item the GM grants because the task ahead needs it costs no Opportunity (Core p. 238), but its Escalation is still added.",
+   "pages": [
+    [
+     "core",
+     238
+    ],
+    [
+     "core",
+     239
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gear.js gearCost",
+   "source": "inference under R157 while building the 12-27 rulings; for her review. p. 238 uses 'free' for needed items as it does for no hurry, so R83's reading (free of the time cost, not the danger) applies to both."
+  },
+  {
+   "id": "R159",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "A set of pattern enhancers carried",
+   "ruling": "A set of three pattern enhancers counts as three items carried.",
+   "pages": [
+    [
+     "core",
+     240
+    ],
+    [
+     "core",
+     247
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gearlist.json count, gear.js gearUnits",
+   "source": "inference under R157 while building the 12-27 rulings; for her review. R87 makes them ordinary items; p. 240 treats identical items as separate items and lets a character carry two."
+  },
+  {
+   "id": "R160",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "Shields lowered before cloaking",
+   "ruling": "If a ship's shields were already lowered when it cloaked, they stay lowered when it decloaks, until a Prepare or an alert raises them.",
+   "pages": [
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     305
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js cloakOff",
+   "source": "inference under R157 while building the 12-27 rulings; for her review. R34 returns the shields to their previous total; lowered shields' previous state is lowered (maximum 0, p. 305)."
   }
  ]
 }

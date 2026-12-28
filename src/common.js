@@ -308,11 +308,20 @@ const rankName = (c, full) => {
   return r && c && c.name ? (full ? r : RANK_SHORT[r] || r) + " " + c.name : (c && c.name) || "";
 };
 // Uniform colours by department, from the character's role (or its one top department), for the PADD header and the
-// scene list. The colours follow the era's uniforms: from the 2350s (the TNG era, and the Core book's default with no
-// campaign year) command red, operations gold, sciences blue; before 2270 (Enterprise, Discovery, the original series)
-// command gold, operations red, sciences blue. The film era's uniforms between them don't mark the department this way,
-// so those years show none. Approximate dates (owner, 12-11).
-const DEPT_COL = {command: "#E5675A", ops: "#E3C25E", sci: "#6F9BE0"};
+// scene list. The colours follow Technical Manual p. 41 by campaign year (ruling R90): from the 2350s (and with no campaign
+// year) command red, operations and security gold, sciences and medical blue; before that command gold, operations and
+// security red, sciences and medical blue, except from 2230 to the mid-2250s: command gold, sciences silver, operations
+// copper, medical white. The maroon tunics give no division colours, so those years show none. p. 41 gives no year for
+// them: 2270 is the earlier ruling's (12-11). "The mid-2250s" is read as up to 2256.
+const DEPT_COL = {command: "#E5675A", ops: "#E3C25E", sci: "#6F9BE0"},
+  DEPT_COL_2230 = {command: DEPT_COL.ops, sci: "#C3CAD6", ops: "#C98A5B", med: "#F2F2EE"};
+// within sciences, a medical character: their role, or Medicine over Science
+const uniformMed = c => {
+  const r = String((c && (c.role || (c.fin && c.fin.role))) || ""),
+    d = (c && c.departments) || {},
+    v = k => +(d[k] || d[k.toLowerCase()] || 0);
+  return /medic|doctor|counsel|nurse/i.test(r) || (!/scien/i.test(r) && v("Medicine") > v("Science"));
+};
 function uniformDept(c) {
   const r = String((c && (c.role || (c.fin && c.fin.role))) || "").toLowerCase();
   if (/scien|medic|doctor|counsel|nurse/.test(r)) return "sci";
@@ -329,6 +338,7 @@ function uniformColour(c, year) {
   const k = uniformDept(c),
     y = +year || 0;
   if (!k || (y >= 2270 && y < 2350)) return "";
+  if (y >= 2230 && y < 2257) return DEPT_COL_2230[k === "sci" && uniformMed(c) ? "med" : k];
   return y && y < 2270 ? {command: DEPT_COL.ops, ops: DEPT_COL.command, sci: DEPT_COL.sci}[k] : DEPT_COL[k];
 }
 

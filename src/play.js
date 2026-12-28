@@ -185,7 +185,10 @@ $("#drawerHead").addEventListener("click", ev => {
     true
   );
 }
-// Session clock: time since this session started, and the campaign year, at the top of the rail
+// Session clock: time since this session started, and the stardate or campaign year, at the top of the rail. The stardate
+// the GM typed, or from 2323 on the one worked out from the campaign year and the date (rules.js stardateOf)
+const stardateNow = () => state.stardate || stardateOf((state.campaign || {}).year, (state.sdDate || {}).m, (state.sdDate || {}).d);
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 function sessionClock() {
   let b = $("#sessClock");
   if (!b) {
@@ -193,26 +196,38 @@ function sessionClock() {
     b.type = "button";
     b.id = "sessClock";
     $("#rail h1").after(b);
-    b.onclick = () =>
+    b.onclick = () => {
+      const y = +(state.campaign || {}).year || 0,
+        dt = state.sdDate || {m: 1, d: 1},
+        calc = y >= STARDATE_FROM,
+        read = () => ({m: +$("#sdM").value, d: num("sdD", 1)});
       openDlg(
         "Session clock and stardate",
-        html`<p>The clock shows how long this session has been running.</p>
-          <label for="sdIn">Stardate (optional)</label><input id="sdIn" maxlength="20" placeholder="For example 47634.4" value="${state.stardate || ""}">
-          <p class="sub">You set it: there's no one official way to work it out from the year. Players see it on their phones.</p>
+        html`<p>The clock shows how long this session has been running.</p>${
+          calc
+            ? html`<div class="two"><span><label for="sdM">Month in ${String(y)}</label><select id="sdM">${MONTHS.map((n, i) => html`<option value="${String(i + 1)}"${dt.m === i + 1 ? " selected" : ""}>${n}</option>`)}</select></span><span>${numStep("sdD", "Day", dt.d, 1, 31)}</span></div>
+          <p class="sub">Calculated stardate: <b id="sdCalc">${stardateOf(y, dt.m, dt.d)}</b>. 1000 units are a year (Core p. 16).</p>`
+            : ""
+        }
+          <label for="sdIn">${calc ? "Or type a stardate" : "Stardate (optional)"}</label><input id="sdIn" maxlength="20" placeholder="For example 47634.4" value="${state.stardate || ""}">
+          <p class="sub">${calc ? "Leave it empty to use the calculated one." : y ? "Before 2323 several stardate formats were used, so type it (Core p. 16)." : "Set the campaign year to have it calculated, from 2323 on (Core p. 16)."} Players see it on their phones.</p>
           <label class="chk"><input type="checkbox" id="sdRestart"> Restart the clock: a new session begins</label>`,
         "Save",
         () => {
           state.stardate = $("#sdIn").value.trim().slice(0, 20);
+          if (calc) state.sdDate = read();
           if ($("#sdRestart").checked) state.sessionStart = Date.now();
           save();
           sessionClock();
-        }
+        },
+        () => $("#sdCalc") && ($("#sdCalc").textContent = stardateOf(y, read().m, read().d))
       );
+    };
   }
   const min = Math.max(0, Math.floor((Date.now() - (state.sessionStart || Date.now())) / 60000)),
     t = Math.floor(min / 60) + ":" + String(min % 60).padStart(2, "0"),
     yr = state.campaign && state.campaign.year;
-  const sd = state.stardate;
+  const sd = stardateNow();
   b.innerHTML = html`<span>Session</span><b>${t}</b><span>${sd ? "Stardate " + sd : yr ? "Year " + yr : "No year set"}</span>`;
   b.setAttribute("aria-label", "Session time " + t + (sd ? ", stardate " + sd : yr ? ", campaign year " + yr : "") + ". Tap to set the stardate or restart the clock.");
 }

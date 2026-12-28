@@ -1022,15 +1022,16 @@ function rollGain(c, s) {
   addLog((c ? c.name : "The crew") + ": The Spice of Life, 1 Momentum into the pool before rolling (now " + state.momentum + (state.momentum === was ? ": the pool is full" : "") + ").", cur().id);
 }
 // See All, Admit Nothing (Species p. 127): whenever a non-player character suffers a complication, a holder may add 1
-// Momentum. A complication bought off with Threat isn't suffered (Core p. 258). Player characters not Defeated hold it.
+// Momentum. One the GM buys off counts too: the NPC suffers it, then it is bought off (Core pp. 265, 326; ruling R145).
+// Player characters not Defeated hold it.
 const seeAllWho = () => state.chars.filter(x => x.kind === "pc" && !x.defeated && !x.practice && hasTalent(x, "See All, Admit Nothing"));
 function seeAllBox(nComp) {
   const who = rollWho(),
     h = seeAllWho()[0];
   if (!h || roll.setup.side !== "gm" || !who || isCrew(who) || isShip(who)) return "";
-  const n = nComp - list(roll.cdec).filter(d => d && d.k === "threat").length;
+  const n = nComp;
   if (roll.seeAll) return html`<p class="sub">See All, Admit Nothing (${h.name}): ${String(roll.seeAll)} Momentum added.</p>`;
-  return n > 0 ? html`<div class="rSec"><button type="button" class="btn" data-r="seeall" data-n="${String(n)}">See All, Admit Nothing: add ${String(n)} Momentum</button><p class="sub">${h.name}'s talent: 1 Momentum for each complication the NPC suffers (Species p. 127). A complication bought off doesn't count.</p></div>` : "";
+  return n > 0 ? html`<div class="rSec"><button type="button" class="btn" data-r="seeall" data-n="${String(n)}">See All, Admit Nothing: add ${String(n)} Momentum</button><p class="sub">${h.name}'s talent: 1 Momentum for each complication the NPC suffers (Species p. 127), bought off or not.</p></div>` : "";
 }
 // complication i as Threat (dir 1) or taken back (dir -1)
 function compThreat(i, dir) {

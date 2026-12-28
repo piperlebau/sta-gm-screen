@@ -703,6 +703,8 @@ check(
     );
     const snap = {breaches: {engines: 1}, shields: 20, shieldsMax: 22, secShields: 20},
       j = R.sepRejoin(snap, {breaches: {engines: 1, weapons: 1}, shields: 15}, {breaches: {engines: 2}, shields: 20});
+    eq("rejoining: breaches from before, counted once, stay (R102)", R.sepRejoin(Object.assign({}, snap, {once: true, breaches: {engines: 1}}), {breaches: {engines: 1}}, {breaches: {weapons: 1}}).breaches, {engines: 1, weapons: 1});
+    eq("a separated section: an earlier breach's penalty, not its count (p. 196; R102)", R.sysDamage({scale: 1, breaches: {}, brFx: {engines: 1}}, "engines"), {n: 1, all: 0, destroyed: false, critical: false});
     eq("rejoining: damage either section took stays (ruling)", [j.breaches, j.shields], [{engines: 2, weapons: 1}, 15]);
   }
   eq("starting Threat is 2 per player character (p. 264)", [R.startingThreat(3), R.startingThreat(0)], [6, 0]);
@@ -1134,6 +1136,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("recover: never below 0", [R.recoverStress(a, 99), a.stress], [4, 0]);
   eq("rest: breather 4, break 8, sleep all", [R.REST.breather, R.REST.break, R.REST.sleep >= 20], [4, 8, true]);
   eq("second major action: Fire at Will takes 1 off for an Attack only (Core p. 161)", [R.extraMajorCost({}, true), R.extraMajorCost({special: [{name: "Fire at Will"}]}, true), R.extraMajorCost({special: [{name: "Fire at Will"}]}, false)], [2, 1, 2]);
+  eq("stardate: 1000 units a year from 2323; 44000 starts 2367 (Core p. 16; R91)", [R.stardateOf(2367, 1, 1), R.stardateOf(2323), R.stardateOf(2322, 5, 5), R.stardateOf(0), R.stardateOf(2371, 12, 31)], ["44000.0", "0.0", "", "", "48997.3"]);
   eq("second major action: 2 Momentum and +1 Difficulty", R.EXTRA_MAJOR, {cost: 2, diff: 1});
   eq(
     "Direct: 1 Momentum, none with Crisis Management",
@@ -1433,7 +1436,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   check("gear: pattern enhancers cost 3 as a set of three (Opportunity 1 each, pp. 240, 247)", R.gearCost([{k: "g", id: "enhancers"}], {now: true}).opp === 3);
   check("gear: The Great Material Continuum / Expert Quartermaster cut 1 Opportunity on one item (Core p. 106, Species p. 15)", R.gearCost([{k: "g", id: "enhancers"}], {now: true, cutOne: true}).opp === 2);
   check("gear: through a Merchant, a weapon not normally available adds 1 Threat (Core p. 138)", R.gearCost([{k: "w", name: "Disruptor pistol"}], {now: true, merchant: true, wt: [{name: "Disruptor pistol", cost: "Not available", size: "1H"}]}).rare === 1);
-  check("gear: pattern enhancers make a scene trait, not a carried item (TM p. 57; R87)", R.gearPickInfo({k: "g", id: "enhancers"}, []).kind === "trait");
+  check("gear: pattern enhancers are carried items, three of them (TM p. 57, Core p. 240; R87)", R.gearPickInfo({k: "g", id: "enhancers"}, []).kind === "item" && R.gearOver({carried: [{id: "enhancers"}]}) === 1 && R.gearLoad({carried: [{id: "enhancers"}]}) === 3 && R.gearOver({carried: [{id: "medkit"}, {id: "torch"}]}) === 0);
   check("gear: counted in items: two large items are 1 over, a large one and a small one 1 over, a large one and two small 2 (p. 240)", [[{large: true}, {large: true}], [{large: true}, {id: "torch"}], [{large: true}, {id: "torch"}, {id: "beacon"}]].map(x => R.gearOver({carried: x})).join() === "1,1,2");
   check("gear: a large item counts as two", R.gearLoad({carried: [{name: "Phaser rifle", large: true}]}) === 2);
   const cl = R.gearClean({std: ["medkit", "nope"], carried: [{id: "torch"}, {id: "bogus"}, {name: "Heirloom bat'leth", pe: true}], worn: "torch"});
@@ -1446,9 +1449,10 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   // obtaining (Core pp. 238 to 240, 245, 246)
   const wt = [{name: "Phaser rifle (type-3)", size: "2H", cost: "Opp. 1, Esc. 2"}, {name: "Phaser type-1", size: "1H", cost: "Standard"}, {name: "Disruptor pistol", size: "1H", cost: "Not available"}, {name: "Unarmed strike", size: "1H", cost: ""}];
   const gc = (picks, o) => R.gearCost(picks, Object.assign({wt, now: true}, o));
-  check("obtain: no hurry is free", gc([{k: "g", id: "armour"}, {k: "w", name: "Phaser rifle (type-3)"}], {now: false}).opp === 0 && gc([{k: "g", id: "armour"}], {now: false}).esc === 0);
+  check("obtain: no hurry costs no Opportunity, but Escalation is added (pp. 238, 239; R83)", (x => x.opp === 0 && x.esc === 3)(gc([{k: "g", id: "armour"}, {k: "w", name: "Phaser rifle (type-3)"}], {now: false})) && gc([{k: "g", id: "torch"}], {now: false}).esc === 0);
   const m = gc([{k: "g", id: "armour"}, {k: "w", name: "Phaser rifle (type-3)"}, {k: "g", id: "team-science"}]);
   check("obtain: the mockup's example: Opportunity 3, Escalation 3", m.opp === 3 && m.esc === 3, m);
+  check("obtain: Out of Necessity takes the Escalation off, once a mission (Species p. 61; R122)", gc([{k: "g", id: "armour"}], {noEsc: true}).esc === 0 && R.oonOk({special: [{name: "Out of Necessity"}]}, 2) && !R.oonOk({special: [{name: "Out of Necessity"}], oonM: 2}, 2) && !R.oonOk({special: []}, 2));
   check("obtain: a security team costs Escalation 1", gc([{k: "g", id: "team-security"}]).esc === 1);
   check("obtain: two of the same: Opportunity each, Escalation once (p. 240)", (x => x.opp === 2 && x.esc === 1)(gc([{k: "g", id: "armour"}, {k: "g", id: "armour"}])));
   check("obtain: a weapon already drawn pays no Escalation again", gc([{k: "w", name: "Phaser rifle (type-3)"}], {drawn: ["Phaser rifle (type-3)"]}).esc === 0);
@@ -1474,7 +1478,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     const cx = R.gearClean({std: ["armour"], stdx: ["Heirloom", "Heirloom", ""], stdw: ["Disruptor pistol"], duty: "medical", carried: [], worn: "armour"});
     check("gear: cleaning keeps standard armour, named standard items, standard weapons and the duty", JSON.stringify(cx) === JSON.stringify({std: ["armour"], carried: [], worn: "armour", duty: "medical", stdx: ["Heirloom"], stdw: ["Disruptor pistol"]}), cx);
     check("gear: a weapon the GM made standard costs no Escalation (p. 239)", R.stdIssueWpn({gear: {stdw: ["Phaser rifle (type-3)"]}}, {name: "Phaser rifle (type-3)"}) && !R.stdIssueWpn({gear: {}}, {name: "Phaser rifle (type-3)"}));
-    check("obtain: an item needed for the task ahead is free, Opportunity and Escalation (p. 238)", (x => x.opp === 0 && x.esc === 0 && x.lines[0].need)(gc([{k: "g", id: "armour", need: true}])) && gc([{k: "g", id: "armour"}, {k: "g", id: "torch", need: true}]).opp === 1);
+    check("obtain: an item needed for the task ahead costs no Opportunity; its Escalation is added (pp. 238, 239; R158)", (x => x.opp === 0 && x.esc === 1 && x.lines[0].need)(gc([{k: "g", id: "armour", need: true}])) && gc([{k: "g", id: "armour"}, {k: "g", id: "torch", need: true}]).opp === 1);
     check("obtain: armour that is part of their culture's uniform has no Escalation (p. 239)", (x => x.esc === 0 && x.opp === 1)(gc([{k: "g", id: "armour"}], {uniformArmour: true})) && gc([{k: "g", id: "forcefield"}], {uniformArmour: true}).esc === 2);
     check("obtain: a 32nd-century uniform makes the environment suit free (TM p. 43)", gc([{k: "g", id: "evsuit"}], {suit32: true}).opp === 0);
     check("obtain: through a Merchant, a gear-list item the GM must allow adds 1 Threat (p. 138)", gc([{k: "g", id: "multikey"}], {merchant: true}).rare === 1 && gc([{k: "g", id: "torch"}], {merchant: true}).rare === 0);
@@ -1556,7 +1560,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
 // rulings R118 (Tactical Countermeasures) and R121 (Don't Look Threatening against a player)
 {
   const off = {kind: "pc", departments: {security: 4}, special: [{name: "Tactical Countermeasures"}]}, ship = {kind: "ship", scale: 4, special: [{name: "Adaptive Shield Modulator"}]};
-  eq("Modulate Shields: 2; Tactical Countermeasures uses Security instead; Adaptive Shield Modulator a further 1", [R.modShieldRes({}, null), R.modShieldRes({}, off), R.modShieldRes(ship, off), R.modShieldRes(ship, null)], [2, 4, 5, 3]);
+  eq("Modulate Shields: 2; Tactical Countermeasures adds Security (R118); Adaptive Shield Modulator a further 1", [R.modShieldRes({}, null), R.modShieldRes({}, off), R.modShieldRes(ship, off), R.modShieldRes(ship, null)], [2, 6, 7, 3]);
   const yr = {id: "y", name: "Y", kind: "notable", special: [{name: "Don't Look Threatening"}]};
   eq("Don't Look Threatening: shown to a player attacker too", R.talentRows(yr, {crew: true, atk: "ranged"}, "target").map(r => r.e.n), ["Don't Look Threatening"]);
 }
@@ -1575,6 +1579,8 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("Interlink Node: own Personal Threat, then the Adjunct's, then the pool", R.npcSpend(med, 5, 4, false), {ok: true, personal: 1, pool: 1, add: 0, link: 3, linkId: "adj"});
   eq("Interlink Node: a Minor drone pays from the Adjunct, and can afford what the pool alone can't", [R.npcSpend(dr, 2, 0, false), R.threatPay(dr, 4, 0, false, true).ok], [{ok: true, personal: 0, pool: 0, add: 0, link: 2, linkId: "adj"}, false]);
   eq("Interlink Node: pool first keeps both Personal Threats for last", R.npcSpend(Object.assign({}, med, {poolFirst: true}), 3, 2, false), {ok: true, personal: 1, pool: 2, add: 0});
+  eq("Interlink Node: the GM's order, the Adjunct's before its own or after the pool (R123)", [R.npcSpend(Object.assign({}, med, {payOrder: "aop"}), 4, 2, false), R.npcSpend(Object.assign({}, med, {payOrder: "opa"}), 3, 1, false), R.npcSpend(Object.assign({}, med, {payOrder: "poa"}), 9, 2, false).ok],
+    [{ok: true, personal: 1, pool: 0, add: 0, link: 3, linkId: "adj"}, {ok: true, personal: 1, pool: 1, add: 0, link: 1, linkId: "adj"}, false]);
   eq("Interlink Node: Threat already set aside in the same roll", R.npcSpend(Object.assign({}, dr, {linkSpent: 2}), 2, 5, false), {ok: true, personal: 0, pool: 1, add: 0, link: 1, linkId: "adj"});
   eq("Interlink Node: a defeated Adjunct, or one on the other side, doesn't pay", [R.linkOf(dr, [Object.assign({}, adj, {defeated: true})]), R.linkOf(dr, [Object.assign({}, adj, {ally: true})])], [null, null]);
   eq("Interlink Node: the Threat a split spends", R.paySpent({personal: 1, link: 2, pool: 1, add: 4}), 4);

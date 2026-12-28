@@ -145,7 +145,7 @@ function attackFill(lists) {
   $("#kRifle").innerHTML = ro
     .map((o, i) =>
       o.toRifle
-        ? html`<button type="button" class="btn" data-k="${"rifle" + i}"${adv && state.threat < 2 ? " disabled" : ""}>Rifle mode: ${o.rifle} (Prepare, ${adv ? "spend 2 Threat" : "+2 Threat"})</button>`
+        ? html`<button type="button" class="btn" data-k="${"rifle" + i}"${adv && state.threat < 2 ? " disabled" : ""}>Rifle mode: ${o.rifle} (Prepare, ${adv ? "spend 2 Threat" : "+2 Threat"})</button>${oonOk(A, state.missionNo || 1) ? html`<button type="button" class="btn" data-k="${"rifle" + i + "n"}">Rifle mode, Out of Necessity: no Threat (once a mission)</button>` : ""}`
         : html`<button type="button" class="btn" data-k="${"rifle" + i}">Back to ${o.pistol} (Prepare)</button>`
     )
     .join("");
@@ -271,13 +271,16 @@ function attackInput(ev) {
 // the rifle-mode switch (Technical Manual p. 43; R129): Escalation 2 each time to rifle mode, paid now; back is free
 function rifleDo(b) {
   const A = state.chars.find(x => x.id === $("#kA").value),
-    o = rifleOpts(A, campYear(), WEAPONS())[+b.dataset.k.slice(5)];
+    o = rifleOpts(A, campYear(), WEAPONS())[parseInt(b.dataset.k.slice(5), 10)];
   if (!A || !o) return;
-  const adv = !crewSide(A);
-  if (o.toRifle && adv && state.threat < 2) return;
+  const adv = !crewSide(A),
+    // Out of Necessity (Species p. 61; ruling R122): no Escalation, once a mission
+    oon = o.toRifle && /n$/.test(b.dataset.k) && oonOk(A, state.missionNo || 1);
+  if (o.toRifle && !oon && adv && state.threat < 2) return;
   const w = rifleSwitch(A, o, WEAPONS());
-  if (o.toRifle) state.threat = adv ? state.threat - 2 : state.threat + 2;
-  addLog(A.name + (o.toRifle ? " switches to rifle mode: " + w.name + " (Prepare minor action; Escalation, " + (adv ? "2 Threat spent" : "+2 Threat") + ")." : " switches back to the " + w.name + " (Prepare minor action)."), A.sceneId);
+  if (oon) A.oonM = state.missionNo || 1;
+  else if (o.toRifle) state.threat = adv ? state.threat - 2 : state.threat + 2;
+  addLog(A.name + (o.toRifle ? " switches to rifle mode: " + w.name + " (Prepare minor action; " + (oon ? "Out of Necessity, used for this mission: no Escalation, Species p. 61" : "Escalation, " + (adv ? "2 Threat spent" : "+2 Threat")) + ")." : " switches back to the " + w.name + " (Prepare minor action)."), A.sceneId);
   save();
   pools();
   renderRoster();

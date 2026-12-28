@@ -2069,6 +2069,12 @@ async def saucer(b):
     await pg.click('[data-sact="apply"]')
     parts = await pg.evaluate("state.chars.filter(c => isShip(c)).map(c => [c.name, c.scale, c.shieldsMax])")
     check("saucer: two cards, Scale 1 less, shields worked out again", len(parts) == 2 and all(p[1] == full[0] - 1 and p[2] == full[1] - 1 for p in parts) and "(saucer)" in parts[0][0], [full, parts])
+    # breaches from before: counted on the saucer, their effects on both (p. 196; ruling R102)
+    r = await pg.evaluate("""() => { const e = Object.values(byId).find(x => x.ship && x.title === 'Galaxy-class'), t = fromShip(e.ship, 'USS Test', 'crew');
+      t.id = 'tst'; t.sceneId = cur().id; t.breaches = {engines: 2}; t.patched = {engines: 1}; state.chars.push(t); saucerSplit(t); save(); renderRoster();
+      const o = charById(t.sep.other), out = [totalBreaches(t), totalBreaches(o), sysDamage(o, 'engines').n, /effects of an earlier breach/.test(shipCardHtml(o))];
+      saucerJoin(t); out.push(totalBreaches(t), sysDamage(t, 'engines').n); state.chars = state.chars.filter(x => x.id !== 'tst'); save(); renderRoster(); return out; }""")
+    check("saucer: earlier breaches count once, and their effects apply to both", r == [2, 0, 1, True, 2, 1], r)
     d = await pg.evaluate("charById('ent').sep.other")
     await pg.evaluate("(d) => { charById('ent').breaches = {weapons: 1}; charById(d).breaches = {engines: 1}; save(); }", d)
     await pg.click("#dlgCancel"); await pg.evaluate("(d) => stationsDlg(charById(d))", d)
@@ -2416,6 +2422,18 @@ async def frame1211(b):
       uniformColour({role: 'Commanding Officer'}, 2265), uniformColour({role: 'Chief Engineer'}, 2265), uniformColour({role: 'Commanding Officer'}, 2290),
       uniformColour({departments: {Science: 4, Medicine: 3, Command: 2}}, 0), uniformColour({departments: {Science: 3, Command: 3}}, 0)]""")
     check("uniform colours follow the era and the role", cols == ["#6F9BE0", "#E5675A", "#E3C25E", "#E3C25E", "#E5675A", "", "#6F9BE0", ""], cols)
+    cols = await pg.evaluate("['Commanding Officer', 'Science Officer', 'Chief Engineer', 'Chief Medical Officer'].map(r => uniformColour({role: r}, 2240)).concat(uniformColour({role: 'Chief Medical Officer'}, 2258), uniformColour({role: 'Commanding Officer'}, 2155))")
+    check("2230 to the mid-2250s: gold, silver, copper, white; the original scheme before and after (TM p. 41; R90)", cols == ["#E3C25E", "#C3CAD6", "#C98A5B", "#F2F2EE", "#6F9BE0", "#E3C25E"], cols)
+    # the stardate worked out from the campaign year (Core p. 16; R91)
+    await pg.evaluate("state.stardate = ''; state.campaign = Object.assign({}, state.campaign || {}, {year: 2364}); save(); sessionClock()")
+    check("a stardate worked out from the campaign year", "stardate 41000.0" in (await pg.inner_text("#sessClock")).lower(), await pg.inner_text("#sessClock"))
+    await pg.click("#sessClock"); await pg.select_option("#sdM", "7"); await pg.dispatch_event("#sdM", "input")
+    check("the date in the year moves it", await pg.inner_text("#sdCalc") == "41497.3", await pg.inner_text("#sdCalc"))
+    await pg.click("#dlgOk"); await pg.wait_for_timeout(100)
+    check("saved: the rail shows it", "stardate 41497.3" in (await pg.inner_text("#sessClock")).lower() and await pg.evaluate("state.sdDate.m") == 7)
+    await pg.evaluate("state.campaign.year = 2265; sessionClock()")
+    check("before 2323: the year, until the GM types one", "year 2265" in (await pg.inner_text("#sessClock")).lower())
+    await pg.evaluate("state.campaign.year = 0; save(); sessionClock()")
     # the table run found this: an opposed miss showed Apply the hit, and applying it logged a hit (fixed: .atkHit only)
     await pg.evaluate("crypto.getRandomValues = a => { a[0] = 19; return a; }; attackDlg(charById('kw'))"); await pg.wait_for_timeout(100)
     await atk_go(pg); await pg.wait_for_timeout(100); await pg.click('#rGo'); await pg.wait_for_timeout(200)
@@ -2906,12 +2924,12 @@ async def gear1225(b):
     for v in ["g:forcefield", "g:torch"]:
         await pg.select_option("#obAdd", v); await pg.click('#dlgBody [data-ob="add"]'); await pg.wait_for_timeout(80)
     await pg.click('#dlgBody [data-ob="need1"]'); await pg.wait_for_timeout(100)
-    check("the torch is needed for the task ahead: free", "Free: needed" in await pg.inner_text("#dlgBody") and await pg.inner_text("#dlgOk") == "Obtain: 3 Threat", await pg.inner_text("#dlgOk"))
+    check("the torch is needed for the task ahead: free", await pg.get_attribute('#dlgBody [data-ob="need1"]', "aria-pressed") == "true" and await pg.inner_text("#dlgOk") == "Obtain: 3 Threat", await pg.inner_text("#dlgOk"))
     await pg.check("#obIll"); await pg.wait_for_timeout(100)
     check("bought from the smuggler: 2 Threat more", await pg.inner_text("#dlgOk") == "Obtain: 5 Threat", await pg.inner_text("#dlgOk"))
     await design("Obtain gear, needed and a seller")
     await pg.click("#dlgOk"); await pg.wait_for_timeout(150)
-    r = await pg.evaluate("[state.threat, state.log.some(l => /Needed for the task ahead, so free: Plasma torch/.test(l.text) && /Illicit Goods/.test(l.text))]")
+    r = await pg.evaluate("[state.threat, state.log.some(l => /Needed for the task ahead, so no Opportunity cost: Plasma torch/.test(l.text) && /Illicit Goods/.test(l.text))]")
     check("obtained: Threat 5 to 10, the log says what was free and why the 2", r == [10, True], r)
     # a science lab, with Modular Laboratories on the crew's ship (Science 1)
     await pg.evaluate("""() => { state.chars = state.chars.filter(c => c.id !== 'sm'); state.chars.push({id: 'shp', name: 'USS Ajax', kind: 'ship', side: 'crew', sceneId: cur().id, departments: {science: 1}, systems: {}, special: [{name: 'Modular Laboratories'}], breaches: {}});
@@ -3268,6 +3286,9 @@ async def threat1225(b):
       state.threat = 0; save(); renderRoster(); renderScene(); }""")
     r = await pg.evaluate("[ptPays(charById('dr')), ptPays(charById('hu')), ptPays(charById('pc1'))]")
     check("Interlink Node: a Borg drone with an Adjunct here pays through it; a Liberated Borg doesn't count", r == [True, False, False], r)
+    await pg.evaluate("payOrderDlg(charById('dr'))"); await pg.click('[data-payord="pao"]')
+    check("Interlink Node: the GM picks which Threat pays first (R123)", await pg.evaluate("[charById('dr').payOrder, payOrderWords(charById('dr'))].join('|')") == "pao|the pool, then the Adjunct's, then its own")
+    await pg.evaluate("charById('dr').payOrder = ''; closeDlg()")
     await pg.evaluate("openRoll(charById('dr'))"); await pg.click('#rPick [data-pk="daring"]'); await pg.click('#rPick [data-pk="security"]')
     await pg.select_option("#rMode", "manual"); await pg.fill("#rBuy", "2"); await pg.dispatch_event("#rBuy", "input"); await pg.wait_for_timeout(80)
     await pg.fill("#rDice", "1 2 3 4"); await pg.click("#rGo"); await pg.wait_for_timeout(150)
@@ -3431,6 +3452,11 @@ async def calls1225(b):
     await pg.evaluate("""() => { const c = state.chars.find(x => x.kind === 'pc'); c.stance = {prone: true}; c.special = list(c.special).concat([{name: 'Quick to Action', text: 'x', scene: cur().id}]);
       state.threat = 3; dlg.noRest = true; endScene('Corridor'); }""")
     r = await pg.evaluate("(c => [!!c.stance.prone, list(c.special).some(s => s.name === 'Quick to Action' && s.scene === c.sceneId), state.threat])(state.chars.find(x => x.kind === 'pc'))")
+    st = await pg.evaluate("""() => { const c = state.chars.find(x => x.kind === 'pc'), keep = JSON.stringify(c.stance), cu = cur(); const t = state.threat, m = state.momentum;
+      cu.round = 3; c.stance = {prone: true, aim: 3, guard: {round: 3}}; state.threat = 2; dlg.noRest = true; endScene();
+      const x = state.chars.find(x => x.kind === 'pc'), before = Object.assign({}, x.stance); stanceTurn(x, false); const after = Object.assign({}, x.stance);
+      x.stance = JSON.parse(keep); state.threat = t; state.momentum = m; return [!!before.aim, !!before.guard, !!before.prone, !!after.guard]; }""")
+    check("No Time to Rest: Aim is over, Guard lasts to their next turn (R147)", st == [False, True, True, False], st)
     check("No Time to Rest: prone and the Special Technique talent carry into the next scene; 2 Threat spent", r == [True, True, 1], r)
     await pg.evaluate("endScene()")
     r = await pg.evaluate("(c => [!!(c.stance || {}).prone, list(c.special).some(s => s.name === 'Quick to Action')])(state.chars.find(x => x.kind === 'pc'))")

@@ -244,14 +244,12 @@ History is in CHANGELOG.md. This list holds only what is open.
    all 127 active rulings and 39 book issues; she decided every flagged one 12-27/28: 45 rulings changed or
    confirmed, each with an audit_1227 field saying what and why.
    **Next, in this order:**
-   a. Change the code to match the revised rulings: R03 (no Threat for an extra major action), R08 (resister's win:
-      no further effect), R14 (allies as supporting characters), R17 (Guard), R22 (Brak'lul note), R34 (shields
-      return on decloaking), R41 (patched breaches still count toward destroyed and critical), R42, R83 (Escalation
-      still added with no hurry), R87 (enhancers ordinary gear), R90 (TM p. 41 uniform eras), R91 (stardate from
-      2323), R98 (second major action needs a success in any combat), R99 (code already right), R102, R109, R118,
-      R122, R123, R145, R146 (+1 per extra breach on a system; Potent: time or extended task), R147. The Step by
-      step ship sheet cites R146: recheck that line.
-   b. Fix the 194 findings. Read each page yourself first; several depend on (a). Patterns: 'Threat only for what
+   a. Done 12-28: the code follows the revised rulings (changes/2026-12-28-revised-rulings.md). Not published yet: ask
+      her. For her review: R158, R159, R160 (inferences by the lead), and that an NPC marked Ally starts Uncontrolled
+      (no turn until "Played"). R90's year 2270: Memory Alpha search extracts put the tunics' end in the early 2270s, a
+      grey uniform in the mid-2270s and maroon by 2278; the page itself wasn't read.
+   b. Fix the 194 findings. Read each page yourself first; (a) already fixed some, so check
+      the current text before you change it. Patterns: 'Threat only for what
       the pool lacks' (wrong: p. 264 lets players pay some or all of an Immediate spend with Threat); who adds vs
       spends Threat (a player adds; the GM or an NPC spends, also when an NPC holds a talent); 'on a success' added
       where the book has none; 'Personal Threat first' (the 12-24 check flagged it too; see what was decided then).

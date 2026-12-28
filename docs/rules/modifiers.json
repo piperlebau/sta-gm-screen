@@ -1617,8 +1617,8 @@
 "page": 61,
 "effect": "Once a mission, an escalating action adds no Threat if it succeeds.",
 "handled": "shown",
-"where": "src/talentfx.js:TALENT_FX",
-"note": "On a Deadly attack the roller reminds: once a mission, if it succeeds, take the Deadly Threat back off the pool; plus the intimidation re-roll. Not done: an escalating item obtained with gear (question for the owner, 12-25)."
+"where": "src/talentfx.js:TALENT_FX; src/rules.js:oonOk; src/gearpanel.js:obtainDlg; src/attack.js:rifleDo",
+"note": "R122. On a Deadly attack the roller reminds: once a mission, if it succeeds, take the Escalation's Threat back off the pool; plus the intimidation re-roll. Obtaining gear and switching to rifle mode offer it (no Escalation, once a mission). A broken disguise isn't tracked by the app."
 },
 {
 "mechanic": "obtain-cost",

@@ -108,6 +108,13 @@ function veilText(m, s) {
   return String(s).replace(m.re, (x, at, all) => (!m.hid.has(x.toLowerCase()) ? x : at === 0 || /[.!?:]\s*$/.test(all.slice(0, at)) ? "Someone unseen" : "someone unseen"));
 }
 const veilAll = (m, v) => !m ? v : typeof v === "string" ? veilText(m, v) : Array.isArray(v) ? v.map(x => veilAll(m, x)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, veilAll(m, x)])) : v;
+// the stardate from 2323 on: 1000 units a year (Core p. 16; ruling R91); src/rules.js stardateOf has the same sum
+function stardateOf(year, m, d) {
+  const y = +year || 0, lim = (v, a, b) => Math.max(a, Math.min(b, +v || a));
+  if (y < 2323) return "";
+  const t0 = Date.UTC(y, 0, 1), t = Math.min(Date.UTC(y, lim(m, 1, 12) - 1, lim(d, 1, 31)), Date.UTC(y, 11, 31));
+  return ((y - 2323) * 1000 + (1000 * (t - t0)) / (Date.UTC(y + 1, 0, 1) - t0)).toFixed(1);
+}
 function publicView(charId) {
   // the GM's practice scene (Step by step, Practise) and its test characters never reach the phones
   // scenes the GM has prepared ahead (x.prep) are left out too, with everyone in them but the crew, until the GM starts them;
@@ -128,8 +135,8 @@ function publicView(charId) {
     // (Collaboration, Strafing Run; talentfx.js, TALENT_OTHER role "ally")
     pcs: chars.filter(crew).map(c => Object.assign({id: c.id, name: c.name}, c.kind === "pc" && !c.defeated ? {tal: (Array.isArray(c.special) ? c.special : []).map(x => String((x && x.name) || "")).filter(Boolean).slice(0, 40), departments: c.departments || {}} : {})),
     ship: playerShip(chars, sc),
-    // the campaign year (for uniform colours) and the stardate the GM set, if any
-    year: (s.campaign && +s.campaign.year) || 0, stardate: String(s.stardate || "").slice(0, 20),
+    // the campaign year (for uniform colours) and the stardate: the GM's, or worked out from 2323 on (stardateOf)
+    year: (s.campaign && +s.campaign.year) || 0, stardate: String(s.stardate || stardateOf(s.campaign && s.campaign.year, s.sdDate && s.sdDate.m, s.sdDate && s.sdDate.d)).slice(0, 20),
     // the optional Trauma and scars rule (23rd Century Campaign Guide pp. 20 and 21): the phone shows a Trauma's cost
     trauma: !!(s.campaign && s.campaign.trauma),
     // a log line that names a hidden character, or one marked GM only (log.js addLog), is left out entirely

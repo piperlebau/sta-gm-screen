@@ -2257,10 +2257,10 @@ function gearAskCount() {
     picks = gearAskPicks(),
     cost = gearCost(picks, {wt: PWEAPONS(), now: true, drawn: c.drawn, role: c.role}),
     add = picks.map(p => gearPickInfo(p, PWEAPONS())).filter(i => i && (i.kind === "item" || i.kind === "weapon")),
-    over = gearOverList(list(c.gear && c.gear.carried).concat(add.map(i => ({large: !!i.large})))),
+    over = gearOverList(list(c.gear && c.gear.carried).concat(add.map(i => ({large: !!i.large, count: i.count})))),
     b = $('#dlgBody [data-pgear="send"]');
   $("#pGearCost").textContent = picks.length
-    ? "If time matters: Opportunity " + cost.opp + ", from Momentum or Threat" + (cost.esc ? "; Escalation " + cost.esc + ", adds Threat" : "") + ". With no hurry, it's free."
+    ? "If time matters: Opportunity " + cost.opp + ", from Momentum or Threat" + (cost.esc ? "; Escalation " + cost.esc + ", adds Threat" : "") + ". With no hurry, " + (cost.esc ? "only the Escalation is paid." : "it's free.")
     : "Tick what you want.";
   $("#pGearOver").hidden = !over;
   $("#pGearOver").textContent = over ? "Too much to carry: " + over + " over. You'd be Overburdened unless you put something down." : "";

@@ -1006,6 +1006,9 @@ async def frame1211(b):
             await settle(300)
             if await pl.evaluate("!!(pub.me && pub.me.rank)"): break
         head = (await pl.inner_text(".pWho")).lower()
+        # with none typed, the server works it out from the campaign year (Core p. 16; ruling R91), the same as the GM screen
+        await gm.evaluate("state.stardate = ''; state.campaign = Object.assign({}, state.campaign || {}, {year: 2371}); state.sdDate = {m: 7, d: 1}; save()"); await settle(800)
+        check("the phone's calculated stardate matches the GM screen's", await pl.evaluate("pub.stardate") == await gm.evaluate("stardateNow()") == "48495.9", [await pl.evaluate("pub.stardate"), await gm.evaluate("stardateNow()")])
         check("PADD header: rank, ship, stardate", "lt. t'lir" in head and "uss calloway" in head and "stardate 47634.4" in head, head[:120])
         check("PADD header: the science department's blue", "#6F9BE0" in (await pl.get_attribute(".pWho", "style") or ""))
         check("Red Alert colours the phone's frame, not its buttons", await pl.evaluate("document.body.dataset.alert") == "red"

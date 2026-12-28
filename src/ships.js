@@ -46,6 +46,7 @@ function shipCardHtml(c) {
         const pt = (c.patched || {})[k] || 0;
         return html`<button class="chip bad" data-c="br-${k}" aria-label="Patch or repair a ${k} breach">${cap(k)} breach${br[k] > 1 ? " " + br[k] : ""}${pt ? ", " + pt + " patched" : ""}${sysDamage(c, k).destroyed ? ", destroyed" : ""}</button>`;
       })}
+      ${SYS.filter(k => (c.brFx || {})[k]).map(k => html`<button class="chip bad" data-c="fx-${k}" aria-label="End the effects of the earlier ${k} breaches">${cap(k)}: effects of ${c.brFx[k] > 1 ? c.brFx[k] + " earlier breaches" : "an earlier breach"} ×</button>`)}
       ${list(c.persist).map((p, i) => html`<button class="chip bad" data-c="pe-${i}" aria-label="Stop the Persistent damage from ${p.name}">${p.name}: ${p.dmg} a round, ${p.rounds} left ×</button>`)}
       ${c.shakenPending ? html`<button class="chip bad" data-c="shaken">Shaken: the captain picks a result</button>` : ""}
       ${list(c.rerouted).map(k => html`<button class="chip" data-c="rr-${k}" aria-label="Clear the power rerouted to ${cap(k)}">Reserve Power rerouted to ${cap(k)} ×</button>`)}
@@ -72,7 +73,10 @@ function shipAction(c, a) {
   else if (a.startsWith("rr-")) rerouteUse(c, a.slice(3));
   else if (a === "core") return (coreDlg(c), true);
   else if (a === "reserve") c.reserve = !c.reserve;
-  else if (a.startsWith("br-")) return (breachDlg(c, a.slice(3)), true);
+  else if (a.startsWith("fx-")) {
+    delete c.brFx[a.slice(3)]; // patched or repaired
+    addLog(c.name + ": the earlier " + cap(a.slice(3)) + " breach no longer affects this section.", c.sceneId);
+  } else if (a.startsWith("br-")) return (breachDlg(c, a.slice(3)), true);
   else if (a === "stations") return (stationsDlg(c), true);
   else if (a === "shipcode") return (shipCodeDlg(c), true);
   else if (a.startsWith("pe-")) c.persist = list(c.persist).filter((p, i) => i !== +a.slice(3));

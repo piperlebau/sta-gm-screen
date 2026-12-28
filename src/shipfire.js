@@ -351,7 +351,7 @@ function fireInput() {
     (f.rftl ? " Rapid-Fire Torpedo Launcher: +1 damage, and Tactical may re-roll one d20." : "") +
     (f.pds ? " " + f.T.name + "'s Point Defense System gives it Cover against torpedoes." : "") +
     ($("#fMod").checked && (f.asm || modShieldRes(f.T, condBy(f.T, "mod")) !== 2)
-      ? " Modulated shields: +" + modShieldRes(f.T, condBy(f.T, "mod")) + " Resistance" + (f.asm ? " (Adaptive Shield Modulator +1)" : "") + (hasTalent(condBy(f.T, "mod"), "Tactical Countermeasures") ? " (Tactical Countermeasures: " + condBy(f.T, "mod").name + "'s Security)" : "") + "."
+      ? " Modulated shields: +" + modShieldRes(f.T, condBy(f.T, "mod")) + " Resistance" + (f.asm ? " (Adaptive Shield Modulator +1)" : "") + (hasTalent(condBy(f.T, "mod"), "Tactical Countermeasures") ? " (2, plus " + condBy(f.T, "mod").name + "'s Security for Tactical Countermeasures)" : "") + "."
       : "") +
     (f.cto ? " " + f.firer.name + " is the Chief Tactical Officer: extra damage costs 1 Momentum a point." : "") +
     (f.munitions && hasQ(wQual(f.w), "Calibration") ? " Calibrated Munitions: +1 damage with a Calibration weapon." : "") +

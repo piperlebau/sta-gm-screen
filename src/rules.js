@@ -242,10 +242,10 @@ const shipShields = s => ((s.systems || {}).structure || 0) + (s.scale || 0) + (
 // station actions that last "until your next turn" (Core pp. 302 and 305): Modulate Shields, Attack Pattern, Evasive
 // Action, Defensive Fire. condBy names who took each ("" = the ship itself), condRound the round it was taken in.
 // Modulate Shields (Core p. 305): +2 Resistance until the next turn of whoever took it. Tactical Countermeasures (Technical
-// Manual p. 12): the officer's Security instead of the 2 (ruling R118). Adaptive Shield Modulator (p. 218): a further +1.
+// Manual p. 12): plus the officer's Security (ruling R118). Adaptive Shield Modulator (p. 218): a further +1.
 // by = who took the action (stations.js condBy), or null
 const modShieldRes = (ship, by) =>
-  (by && !isShip(by) && hasTalent(by, "Tactical Countermeasures") ? clamp((by.departments || {}).security || 0, 0, 5) : 2) + (ship && hasTalent(ship, "Adaptive Shield Modulator") ? 1 : 0);
+  2 + (by && !isShip(by) && hasTalent(by, "Tactical Countermeasures") ? clamp((by.departments || {}).security || 0, 0, 5) : 0) + (ship && hasTalent(ship, "Adaptive Shield Modulator") ? 1 : 0);
 const TURN_CONDS = ["mod", "pattern", "evasive", "dfire"];
 // the ones on ship s that end as `by` ("" = the ship) starts a turn in round `round`: theirs, taken in an earlier round
 const condsEnding = (s, by, round) =>
@@ -267,7 +267,8 @@ function sysDamage(sh, sys, ignore) {
   const sc = (sh && sh.scale) || 1,
     all = (sh && sys && (sh.breaches || {})[sys]) || 0,
     still = Math.max(0, all - Math.max(0, +ignore || 0)),
-    n = Math.max(0, still - ((sh && sys && (sh.patched || {})[sys]) || 0));
+    // the ongoing effects of breaches from before a saucer separation: a penalty only, never a count (p. 196; R102)
+    n = Math.max(0, still - ((sh && sys && (sh.patched || {})[sys]) || 0)) + ((sh && sys && (sh.brFx || {})[sys]) || 0);
   return {n, all, destroyed: still > 0 && still >= Math.ceil(sc / 2), critical: !!sh && totalBreaches(sh) > sc};
 }
 // a breach's Damage Control Difficulty: 2, +1 for each additional breach to the same system, Potent or not (p. 312; ruling
@@ -683,13 +684,14 @@ function sepSection(s, half) {
   return t;
 }
 // rejoining: the book doesn't say what happens to damage taken while apart. Ruling (2026-12-03): what either section took
-// stays. Per system, the breaches from before plus what each section gained (or repaired) since; the shields, what the
+// stays. Per system, what both cards hold: the breaches from before count on the saucer's card only (ruling R102;
+// snap.once), or on both in a save from before 12-28, so one lot comes off. The shields, what the
 // ship had before less what both sections lost since they parted (snap.secShields: what each section started with).
 function sepRejoin(snap, a, b) {
   const keys = [...new Set(Object.keys(snap.breaches || {}).concat(Object.keys(a.breaches || {}), Object.keys(b.breaches || {})))],
     br = Object.fromEntries(
       keys.map(k => {
-        const p = (snap.breaches || {})[k] || 0;
+        const p = snap.once ? 0 : (snap.breaches || {})[k] || 0;
         return [k, Math.max(0, ((a.breaches || {})[k] || 0) + ((b.breaches || {})[k] || 0) - p)];
       })
     ),
@@ -1449,6 +1451,17 @@ const DEEP_COST = 3;
 // spending Determination succeeds without rolling
 const oldAsDirt = (c, focus, diff, deptRating) => !!c && c.kind === "pc" && hasSpecial(c, "Old as Dirt") && !!focus && (+diff || 0) < (+deptRating || 0) && (c.det || 0) > 0;
 
+// ---- Stardates (Core p. 16; ruling R91). From 2323 on, 1000 units a year: 44000.1 is 1 January 2367, so 2323 starts at 0.
+// Before 2323 there were several formats, so the GM types it. local/server.js has the same sum for the phones
+const STARDATE_FROM = 2323;
+function stardateOf(year, m, d) {
+  const y = +year || 0;
+  if (y < STARDATE_FROM) return "";
+  const t0 = Date.UTC(y, 0, 1),
+    t = Math.min(Date.UTC(y, clamp(+m || 1, 1, 12) - 1, clamp(+d || 1, 1, 31)), Date.UTC(y, 11, 31));
+  return ((y - STARDATE_FROM) * 1000 + (1000 * (t - t0)) / (Date.UTC(y + 1, 0, 1) - t0)).toFixed(1);
+}
+
 // ---- Extra actions (pp. 289 and 298): a second major action costs 2 Momentum (an NPC's, 2 Threat) and its task is +1
 // Difficulty; being Directed gives one without the +1. Nobody takes more than two major actions in a round, so either
 // can happen once a round (c.xMaj holds the round). Direct: one leader per side, 1 Momentum (none with Crisis
@@ -1617,29 +1630,34 @@ function fastRecover(c, v) {
 // Threat an NPC spends (p. 346): its own Personal Threat first, then the GM's pool. An ally (p. 347) adds to the pool what
 // its Personal Threat doesn't cover. ok: false when an adversary can't pay.
 // p. 346: an NPC pays from the pool, its Personal Threat, or both in any combination. Personal Threat first by default;
-// c.poolFirst (the card's "Pool first" switch) saves Personal Threat for later. Personal Threat only pays for that NPC's
+// c.poolFirst (the switch on the card) saves Personal Threat for later. Personal Threat only pays for that NPC's
 // own options and abilities, which is all this is used for.
-// Interlink Node (A&A p. 39; ruling R123): a Borg drone NPC's Threat comes from its own Personal Threat, then an Adjunct
-// Drone's (an NPC in the scene with that special rule), then the pool. The split then has link (that many from the Adjunct)
-// and linkId. With the card's "Pool first" switch: the pool, its own, then the Adjunct's (an ally still adds it all). Only
-// when state is there (the GM page). c.linkSpent: the Adjunct's Threat already set aside in the same roll (roller.js).
+// Interlink Node (A&A p. 39; ruling R123): a Borg drone NPC may pay from its own Personal Threat, an Adjunct Drone's (an NPC
+// in the scene with that special rule) and the pool, in any combination (Core p. 346). Suggested: its own, the Adjunct's,
+// then the pool; the GM changes the order on the card before paying (c.payOrder; roster.js payOrderDlg). The split then has
+// link (that many from the Adjunct) and linkId. Only when state is there (the GM page). c.linkSpent: the Adjunct's Threat
+// already set aside in the same roll (roller.js). An ally adds what Personal Threat ahead of the pool doesn't cover.
+const PAY_FROM = {o: "its own", a: "the Adjunct's", p: "the pool"},
+  PAY_ORDERS = ["oap", "opa", "aop", "apo", "poa", "pao"];
+// the order it pays in now: with an Adjunct here all three sources; otherwise its own first, or the pool first
+const payOrderOf = (c, linked) => (linked && c && PAY_ORDERS.includes(c.payOrder) ? c.payOrder : c && c.poolFirst ? "poa" : "oap");
 function npcSpend(c, cost, poolThreat, ally) {
-  const pt = Math.max(0, (c && c.pthreat) || 0),
-    pool = Math.max(0, poolThreat || 0),
-    adj = linkOf(c, typeof state !== "undefined" && state ? state.chars : []),
-    lk = adj ? Math.max(0, (adj.pthreat || 0) - ((c && c.linkSpent) || 0)) : 0,
-    withLink = (r, n) => (n > 0 ? Object.assign(r, {link: n, linkId: adj.id}) : r);
-  if (c && c.poolFirst) {
-    if (ally) return {ok: true, personal: 0, pool: 0, add: cost};
-    const fromPool = Math.min(pool, cost),
-      personal = Math.min(pt, cost - fromPool),
-      link = Math.min(lk, cost - fromPool - personal);
-    return withLink({ok: fromPool + personal + link >= cost, personal, pool: fromPool, add: 0}, link);
+  const adj = linkOf(c, typeof state !== "undefined" && state ? state.chars : []),
+    have = {
+      o: Math.max(0, (c && c.pthreat) || 0),
+      a: adj ? Math.max(0, (adj.pthreat || 0) - ((c && c.linkSpent) || 0)) : 0,
+      p: ally ? cost : Math.max(0, poolThreat || 0)
+    },
+    got = {o: 0, a: 0, p: 0};
+  let left = cost;
+  for (const k of payOrderOf(c, !!adj)) {
+    got[k] = Math.min(have[k], left);
+    left -= got[k];
   }
-  const personal = Math.min(pt, cost),
-    link = Math.min(lk, cost - personal),
-    rest = cost - personal - link;
-  return withLink(ally ? {ok: true, personal, pool: 0, add: rest} : {ok: personal + link + pool >= cost, personal, pool: rest, add: 0}, link);
+  // what an adversary can't pay is still shown as the pool's share
+  const short = left > 0 && !ally && payOrderOf(c, !!adj).endsWith("p") ? left : 0,
+    r = {ok: left <= 0, personal: got.o, pool: ally ? 0 : got.p + short, add: ally ? got.p : 0};
+  return got.a > 0 ? Object.assign(r, {link: got.a, linkId: adj.id}) : r;
 }
 // a Borg drone NPC (R123): a Borg trait, or Borg in its name or species. Never the crew (a Liberated Borg's implant of the
 // same name, Species p. 77, is a different thing)
@@ -1788,6 +1806,9 @@ const noTurn = c => !!c && !!c.unctl && (c.kind === "support" || (!!c.ally && c.
 // Phaser type-2 to a Phaser rifle (type-3), or a Disruptor pistol to a Disruptor rifle, and back. Every switch to rifle mode
 // counts as Escalation: 2 Threat (an adversary spends 2), no Opportunity; back to the pistol is free. c.rifle: the pistol
 // now in rifle mode. Only in a campaign set in 3100 or later.
+// Out of Necessity (Kellerun, Species p. 61; ruling R122): once a mission, no Escalation for one action that would cause it,
+// as long as it succeeds; one with no roll succeeds if it happens. c.oonM: the mission it was used in
+const oonOk = (c, mission) => !!c && hasTalent(c, "Out of Necessity") && c.oonM !== mission;
 const RIFLE_MODE = {"Phaser type-2": "Phaser rifle (type-3)", "Disruptor pistol": "Disruptor rifle"};
 function rifleOpts(c, year, wt) {
   if (!c || +year < 3100) return [];
