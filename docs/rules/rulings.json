@@ -1906,7 +1906,7 @@
    "date": "2026-12-24",
    "by": "owner",
    "topic": "Full repair of breaches",
-   "ruling": "Show both: days or more, usually between adventures (p. 312), with the sidebar's guide of about 6 hours per breach.",
+   "ruling": "Show both: breaches can't be fully repaired in combat or during an adventure, and full repairs take days or more (p. 312 main text); the sidebar says this is often handled between adventures and a single breach takes about 6 hours of undisturbed work.",
    "pages": [
     [
      "core",
@@ -1918,7 +1918,8 @@
    "replaced_by": "",
    "where": "starships.json",
    "source": "her 12-24 book-issue calls (B15)",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "Wording corrected 12-27 ('usually between adventures' softened the main text); the outcome is unchanged."
   },
   {
    "id": "R102",
