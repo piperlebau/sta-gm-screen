@@ -3415,6 +3415,44 @@
    "replaced_by": "",
    "where": "gearpanel.js labOk",
    "source": "inference under R157 while fixing the 12-27 findings; for her review. p. 189: 'A player may establish' one once per scene, then 'Players may establish' a number per mission."
+  },
+  {
+   "id": "R170",
+   "date": "2026-12-28",
+   "by": "owner",
+   "topic": "Supporting characters' maximum Stress",
+   "ruling": "Core p. 278 governs: no value, no Stress; one value, half Fitness (rounded up); two or more values (or a supervisory character, p. 147), as a main character. 'Half the amount of initial Stress' elsewhere is read as the one-value amount.",
+   "pages": [
+    [
+     "core",
+     278
+    ],
+    [
+     "core",
+     291
+    ],
+    [
+     "core",
+     147
+    ],
+    [
+     "qs",
+     26
+    ],
+    [
+     "screen",
+     2
+    ],
+    [
+     "sheets",
+     2
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "support.js supStress",
+   "source": "her 12-28 answer to the lead's recommendation (3d c)"
   }
  ]
 }

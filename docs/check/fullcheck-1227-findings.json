@@ -290,8 +290,9 @@
     18
    ]
   ],
-  "needs_second_pass": true,
-  "outcome": "Fixed 12-28: characters."
+  "needs_second_pass": false,
+  "outcome": "Fixed 12-28: characters.",
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C180",
@@ -312,8 +313,9 @@
     20
    ]
   ],
-  "needs_second_pass": true,
-  "outcome": "Fixed 12-28: characters."
+  "needs_second_pass": false,
+  "outcome": "Fixed 12-28: characters.",
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C186",
@@ -334,8 +336,9 @@
     243
    ]
   ],
-  "needs_second_pass": true,
-  "outcome": "Fixed 12-28: gear and data."
+  "needs_second_pass": false,
+  "outcome": "Fixed 12-28: gear and data.",
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C193",
@@ -2812,8 +2815,9 @@
     238
    ]
   ],
-  "needs_second_pass": true,
-  "outcome": "Fixed 12-28: gear and data."
+  "needs_second_pass": false,
+  "outcome": "Fixed 12-28: gear and data.",
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D101",
@@ -2862,8 +2866,9 @@
     300
    ]
   ],
-  "needs_second_pass": true,
-  "outcome": "Fixed 12-28: ships."
+  "needs_second_pass": false,
+  "outcome": "Fixed 12-28: ships.",
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D108",
@@ -2924,8 +2929,9 @@
     259
    ]
   ],
-  "needs_second_pass": true,
-  "outcome": "Fixed 12-28: gear and data."
+  "needs_second_pass": false,
+  "outcome": "Fixed 12-28: gear and data.",
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D13",
@@ -4676,8 +4682,9 @@
     136
    ]
   ],
-  "needs_second_pass": true,
-  "outcome": "Fixed 12-28: gear and data."
+  "needs_second_pass": false,
+  "outcome": "Fixed 12-28: gear and data.",
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X26",
@@ -4694,8 +4701,9 @@
     137
    ]
   ],
-  "needs_second_pass": true,
-  "outcome": "Fixed 12-28: gear and data."
+  "needs_second_pass": false,
+  "outcome": "Fixed 12-28: gear and data.",
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X28",
@@ -4716,8 +4724,9 @@
     137
    ]
   ],
-  "needs_second_pass": true,
-  "outcome": "Fixed 12-28: gear and data."
+  "needs_second_pass": false,
+  "outcome": "Fixed 12-28: gear and data.",
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X29",
@@ -4738,8 +4747,9 @@
     137
    ]
   ],
-  "needs_second_pass": true,
-  "outcome": "Fixed 12-28: gear and data."
+  "needs_second_pass": false,
+  "outcome": "Fixed 12-28: gear and data.",
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X34",
@@ -4756,8 +4766,9 @@
     138
    ]
   ],
-  "needs_second_pass": true,
-  "outcome": "Fixed 12-28: gear and data."
+  "needs_second_pass": false,
+  "outcome": "Fixed 12-28: gear and data.",
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C109",
@@ -4778,7 +4789,8 @@
     242
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C110",
@@ -4791,7 +4803,8 @@
     65
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C111",
@@ -4804,7 +4817,8 @@
     11
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C112",
@@ -4930,7 +4944,8 @@
     43
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C120",
@@ -4951,7 +4966,8 @@
     286
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C121",
@@ -4972,7 +4988,8 @@
     290
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C123",
@@ -5006,7 +5023,8 @@
     43
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C127",
@@ -5615,7 +5633,8 @@
     93
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C169",
@@ -5632,7 +5651,8 @@
     151
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C170",
@@ -5649,7 +5669,8 @@
     171
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C172",
@@ -5662,7 +5683,8 @@
     170
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C173",
@@ -5683,7 +5705,8 @@
     175
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): A refused elevation or promotion spends no Acclaim (p. 172): added."
  },
  {
   "rid": "C174",
@@ -5704,7 +5727,8 @@
     167
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C175",
@@ -5717,7 +5741,8 @@
     189
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C176",
@@ -5738,7 +5763,8 @@
     169
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): Replacing a talent needs its requirements met (p. 167): added."
  },
  {
   "rid": "C177",
@@ -5755,7 +5781,8 @@
     91
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C178",
@@ -5776,7 +5803,8 @@
     164
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C179",
@@ -5797,7 +5825,8 @@
     175
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C181",
@@ -5814,7 +5843,8 @@
     20
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C182",
@@ -5831,7 +5861,8 @@
     140
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C183",
@@ -5848,7 +5879,8 @@
     141
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C184",
@@ -5865,7 +5897,8 @@
     14
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C185",
@@ -5886,7 +5919,8 @@
     141
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C187",
@@ -5903,7 +5937,8 @@
     153
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "C188",
@@ -17253,7 +17288,8 @@
     351
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D10",
@@ -17287,7 +17323,8 @@
     109
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D102",
@@ -17308,7 +17345,8 @@
     48
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D103",
@@ -17329,7 +17367,8 @@
     150
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D104",
@@ -17350,7 +17389,8 @@
     57
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D105",
@@ -17383,7 +17423,8 @@
     155
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D106",
@@ -17404,7 +17445,8 @@
     163
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D107",
@@ -17429,7 +17471,8 @@
     43
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D11",
@@ -17626,7 +17669,8 @@
     52
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "D20",
@@ -19812,7 +19856,8 @@
     109
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "U0",
@@ -19825,7 +19870,8 @@
     5
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "U10",
@@ -19846,7 +19892,8 @@
     151
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "U100",
@@ -20036,7 +20083,8 @@
     172
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "U110",
@@ -20173,7 +20221,8 @@
     175
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "U120",
@@ -21334,7 +21383,8 @@
     76
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "U20",
@@ -23513,7 +23563,8 @@
     246
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X1",
@@ -23530,7 +23581,8 @@
     246
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X10",
@@ -23543,7 +23595,8 @@
     240
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X11",
@@ -23556,7 +23609,8 @@
     240
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X12",
@@ -23569,7 +23623,8 @@
     240
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X13",
@@ -23582,7 +23637,8 @@
     56
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X14",
@@ -23595,7 +23651,8 @@
     56
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X15",
@@ -23608,7 +23665,8 @@
     56
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X16",
@@ -23621,7 +23679,8 @@
     120
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X17",
@@ -23634,7 +23693,8 @@
     120
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X18",
@@ -23647,7 +23707,8 @@
     120
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X19",
@@ -23664,7 +23725,8 @@
     135
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X2",
@@ -23681,7 +23743,8 @@
     246
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X20",
@@ -23694,7 +23757,8 @@
     136
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X21",
@@ -23707,7 +23771,8 @@
     136
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X23",
@@ -23724,7 +23789,8 @@
     136
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X24",
@@ -23737,7 +23803,8 @@
     137
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X25",
@@ -23754,7 +23821,8 @@
     137
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X27",
@@ -23767,7 +23835,8 @@
     137
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X3",
@@ -23780,7 +23849,8 @@
     246
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X30",
@@ -23797,7 +23867,8 @@
     138
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): Limits made exact: a value challenged this mission; rewritten at the end of the scene."
  },
  {
   "rid": "X31",
@@ -23810,7 +23881,8 @@
     138
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X32",
@@ -23827,7 +23899,8 @@
     138
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X33",
@@ -23844,7 +23917,8 @@
     138
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X35",
@@ -23861,7 +23935,8 @@
     138
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X36",
@@ -23874,7 +23949,8 @@
     139
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X37",
@@ -23891,7 +23967,8 @@
     139
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): The 'deeper study' sentence was missing: added."
  },
  {
   "rid": "X38",
@@ -23946,7 +24023,8 @@
     246
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X40",
@@ -24114,7 +24192,8 @@
     215
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X48",
@@ -24169,7 +24248,8 @@
     246
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X50",
@@ -24336,7 +24416,8 @@
     247
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X60",
@@ -24383,7 +24464,8 @@
     239
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X8",
@@ -24396,7 +24478,8 @@
     240
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  },
  {
   "rid": "X9",
@@ -24409,6 +24492,7 @@
     240
    ]
   ],
-  "needs_second_pass": true
+  "needs_second_pass": false,
+  "second_pass": "12-28 (lead): read against its pages with checks 1 to 19; no further change."
  }
 ]

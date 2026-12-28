@@ -1101,7 +1101,7 @@
    "name": "Ship's Counselor",
    "group": "Service",
    "page": 138,
-   "benefit": "Re-roll your assist die when helping someone with a negative emotional trait. Once per mission, a scene of counselling lets someone who challenged a value rewrite it straight away and gain 1 Determination."
+   "benefit": "Re-roll your assist die when helping someone with a negative emotional trait. Once per mission, a scene of counselling lets someone who challenged a value this mission rewrite it as the scene ends and gain 1 Determination."
   },
   {
    "id": "communications-officer",
@@ -1150,7 +1150,7 @@
    "name": "Translator",
    "group": "Other",
    "page": 139,
-   "benefit": "Spend 2 Momentum (Immediate) to get a basic grasp of an unfamiliar language; social tasks in it have complication range 18 to 20."
+   "benefit": "Spend 2 Momentum (Immediate) to get a basic grasp of an unfamiliar language; social tasks in it then have a complication on 18 to 20. If the GM allows, deeper study removes that and covers complex ideas."
   }
  ],
  "ranks": {

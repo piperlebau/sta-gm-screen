@@ -253,10 +253,11 @@ History is in CHANGELOG.md. This list holds only what is open.
       worked through. full_verify.py can't be rerun: the helpers' raw answers (/tmp/fc/out-*.jsonl) were not kept, so
       the 12 items it still failed can't be named. The 16 'Correct' notes that mention another page or 'handled
       elsewhere' were read, and seven of their pages checked; none needed a change.
-      Next time, commit the raw answers.
-   c. Bring her as a question: supporting characters' Stress. The Game Screen and Reference Sheets p. 2 halve it
-      for all supporting characters; Core p. 278 only for those with one value. No ruling yet.
-   d. Second pass on the 84 items marked needs_second_pass (checked before checks 6 to 19 were added).
+      Next time, record the failing item ids in the repo
+      (not the raw answers: they quote the books).
+   c. Done 12-28: supporting characters' Stress. Core p. 278 governs (R170, her answer); the app already did this.
+   d. Done 12-28: second pass on the 84 items: 4 small gaps fixed (Translator, Counselor, replacing a talent, a refused
+      promotion), the rest unchanged; `second_pass` in the findings file. Not on the live pages yet.
    e. Part 2: recheck the ~1,550 items that passed before 12-27, with the same addendum (her call 12-27).
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most

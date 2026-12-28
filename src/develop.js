@@ -32,10 +32,10 @@ const REP_NEG = [
 const ACCLAIM = [
   {k: "award", n: "An award", cost: "its cost"},
   {k: "commend", n: "Commend another main character (commanding officer only)", cost: 1, co: true, s: "One more positive influence on their roll; before they roll."},
-  {k: "elevate", n: "Elevation: a non-commissioned officer becomes an officer", cost: 3, s: "The commanding officer may refuse; the GM picks the rank."},
+  {k: "elevate", n: "Elevation: a non-commissioned officer becomes an officer", cost: 3, s: "The commanding officer may refuse, and then no Acclaim is spent. The GM picks the rank."},
   {k: "favor", n: "A favor from an NPC met this adventure (not an enemy)", cost: "1 to 4", s: "1, +1 if not Starfleet, and +1 if they command a ship or +2 for an admiral, ambassador or the like (one or the other, ruling R104)."},
   {k: "rep", n: "Reputation +1 (once per adventure)", cost: "the new rating"},
-  {k: "promote", n: "Promotion", cost: 3, s: "The commanding officer may refuse. A commander can't promote anyone to commander or above, a captain to captain or above."},
+  {k: "promote", n: "Promotion", cost: 3, s: "The commanding officer may refuse, and then no Acclaim is spent. A commander can't promote anyone to commander or above, a captain to captain or above."},
   {k: "status", n: "Status: a trait for an achievement, or remove a negative one", cost: 3, s: "A commanding officer may give the ship the trait instead."}
 ];
 const REPRIMAND = [
@@ -311,7 +311,7 @@ function devWriteLog(c) {
 // the changes this entry allows: an adjustment if any value was used (p. 167); a milestone change, or an arc change
 // instead (p. 169)
 const DEV_WHAT = {
-  adjust: [["attr", "Swap attribute points: one up 1, one down 1 (7 to 11)"], ["dept", "Swap department points: one up 1, one down 1 (1 to 4)"], ["focus", "Replace a focus"], ["talent", "Replace a talent"], ["support", "Adjust a supporting character the same way"]],
+  adjust: [["attr", "Swap attribute points: one up 1, one down 1 (7 to 11)"], ["dept", "Swap department points: one up 1, one down 1 (1 to 4)"], ["focus", "Replace a focus"], ["talent", "Replace a talent (they must meet the new one's requirements)"], ["support", "Adjust a supporting character the same way"]],
   milestone: [["attr", "An attribute +1 (up to 11, once each by milestones)"], ["dept", "A department +1 (up to 4, once each by milestones)"], ["focus", "A new focus"], ["talent", "A new talent"], ["support", "Train a supporting character: +1 attribute or department, or a focus (up to 6) or talent (up to 4)"], ["shipsys", "Ship: swap system points (6 to 11)"], ["shipdept", "Ship: swap department points (1 to 4)"], ["shiptal", "Ship: replace a talent"]],
   arc: [["attr", "An attribute +1 (up to 12)"], ["dept", "A department +1 (up to 5)"], ["value", "A new value"], ["shipsys", "Ship: a system +1 (each system once)"], ["shipdept", "Ship: a department +1 (up to 5, each once)"], ["shiptal", "Ship: one more talent"]]
 };
