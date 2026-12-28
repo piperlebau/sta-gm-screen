@@ -529,7 +529,7 @@
   {
    "id": "R24",
    "date": "2026-12-11",
-   "by": "lead",
+   "by": "owner",
    "topic": "Weapon injury setting",
    "ruling": "A ranged weapon with both shows 'Setting'; a melee weapon with both shows 'Injury'; one type shows a readout.",
    "pages": [],
@@ -537,7 +537,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "attack.js",
-   "source": "HANDOFF 10"
+   "source": "HANDOFF 10",
+   "audit_1227": "Approved by her 12-27 (the lead had decided it alone)."
   },
   {
    "id": "R25",
@@ -1640,16 +1641,22 @@
   },
   {
    "id": "R91",
-   "date": "2026-12-11",
-   "by": "lead",
+   "date": "2026-12-27",
+   "by": "owner",
    "topic": "Stardate",
-   "ruling": "The GM types it; the app does not calculate it.",
-   "pages": [],
-   "basis": "silent",
+   "ruling": "From 2323 on, the app calculates the stardate: 1000 units a year, 44000.1 = 1 January 2367 (Core p. 16). Before 2323 (multiple formats, p. 16) the GM types it.",
+   "pages": [
+    [
+     "core",
+     16
+    ]
+   ],
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "",
-   "source": "HANDOFF 10"
+   "source": "HANDOFF 10",
+   "audit_1227": "Revised 12-27: the lead had said the app can't calculate it; Core p. 16 gives the formula."
   },
   {
    "id": "R92",
@@ -2512,12 +2519,13 @@
      347
     ]
    ],
-   "basis": "silent",
+   "basis": "split",
    "status": "active",
    "replaced_by": "",
    "where": "src/rules.js:escCost",
    "source": "her 12-25 answers after a recheck of the books and a web search",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "Kept 12-27 knowing p. 347 says 1 Threat: A&A prints 40 'Escalation 1' and one 'Escalation 2' with no explanation, and Core p. 239 defines gear 'Escalation X' as the Threat added."
   },
   {
    "id": "R129",
