@@ -2896,7 +2896,7 @@
    "replaced_by": "",
    "source": "her 12-26 answers (evidence, a web search: no clarification found)",
    "stale_markers": [],
-   "basis": "silent",
+   "basis": "split",
    "id": "R148",
    "topic": "Fatigue and Values: when it triggers",
    "ruling": "Only when Fatigue shuts down the attribute the value is tied to (as in the book's example), once each time the character is Fatigued.",
@@ -2906,7 +2906,8 @@
      19
     ]
    ],
-   "where": "src/rules.js:fvDue"
+   "where": "src/rules.js:fvDue",
+   "audit_1227": "Kept 12-27 knowing the rule sentence triggers on any Fatigue; she chose the example's reading (the tied attribute shut down)."
   },
   {
    "date": "2026-12-26",
