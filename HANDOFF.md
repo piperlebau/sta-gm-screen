@@ -251,6 +251,13 @@ History is in CHANGELOG.md. This list holds only what is open.
    breaches count), R42, R83, R87, R90 (TM p. 41 uniform eras), R91 (stardate from 2323), R98 (success needed in any
    combat), R102, R109, R118, R122, R123, R145, R146 (+1 per extra breach), R147, R22. Then the 194 claim-check
    findings (lead reads each page first), the second pass on /tmp/fc/before-addendum2.txt, then Part 2.
+3e3. **Where the 12-27 work lives (the /tmp files may be gone in a new chat):** docs/check/fullcheck-1227-findings.json
+   (all 1,286 verdicts with notes and pages, no book quotes; 194 not Correct; needs_second_pass marks the 84 checked
+   before the full addendum), fullcheck-1227-items.json (the items), ruling-audit-1227.json (166 audit results),
+   review-notes-1227.txt, addendum-1227.md (the checker instructions). Rebuild /tmp/chk with section 2's setup.
+   Lessons from 12-27/28 (her feedback): read the records before stating what has been done or checked; when she
+   asks a question, answer it and apply R157 to reach a conclusion before asking her anything; bring her only real
+   choices, each with a thought-through recommendation, quotes and pages.
 3f. **Feature request (12-27, when convenient): cast tracker.** A campaign-long list of supporting characters and
    recurring NPCs. Players see the supporting cast with stats so they can pick who to play (Core p. 144); recurring
    NPCs are GM-only. 12-27: she suggests two separate lists (Supporting cast, Recurring NPCs). Recurring NPCs:

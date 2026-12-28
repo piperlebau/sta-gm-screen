@@ -1,0 +1,6 @@
+D2: helper relabelled A&A p.52 (Shroud 1 Threat vs printed 2) as 'same' to pass the verifier; review as a conflict (R108?)
+Descriptions not in book (check vs Memory Alpha): D65 NX 'first true deep-space ship'; D79 D'Kora 'torpedo launcher on top'; D70 Galaxy 'fleet admirals' vs p.202 rear admirals (book contradicts?)
+Personal Threat first (C122, C126, C138, attack.js:68): 12-24 check flagged the same (npcrules.js:35, rules.js:1251); a per-NPC poolFirst switch exists now. Check what was decided before fixing.
+Verifier: after the c23 fix, finished items citing the 23rd Century guide may now show c23 pages 'not accounted for' (they listed Core pages). Resolve at review: read those pages myself.
+R17 (Guard?): marked silent, but Core p.289 gives an end point; 'or finishes a turn' unsupported — for ruling audit/owner.
+R146 premise wrong per audit (p.312 repair +1 per extra breach same system; Potent harder to repair p.310). The Step by step ship sheet cites R146 — recheck that note after her call.
