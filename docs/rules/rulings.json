@@ -192,14 +192,15 @@
    "status": "active",
    "replaced_by": "",
    "where": "social.js, conflict.json",
-   "source": "CHANGELOG 12-17; confirmed literal 12-23"
+   "source": "CHANGELOG 12-17; confirmed literal 12-23",
+   "audit_1227": "Kept 12-27 knowing p. 281 alone reads as severity only."
   },
   {
    "id": "R08",
-   "date": "2026-12-17",
+   "date": "2026-12-27",
    "by": "owner",
    "topic": "Social requests",
-   "ruling": "Asker rolls first, resister second; a tie resists. The side that falls short gives 1 Momentum per success to the other (an NPC side's to Threat). Intimidation and offer traits are the GM's +1/-1/0 and add nothing to the cost.",
+   "ruling": "Asker rolls first, resister second; a tie resists. If the resister wins, the request is not granted and there is no further effect (p. 280). If the asker wins, the resister gives in or suffers Stress (p. 280). Intimidation and offer traits are the GM's +1/-1/0 and add nothing to the cost.",
    "pages": [
     [
      "core",
@@ -234,7 +235,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "social.js",
-   "source": "HANDOFF 10 Social requests"
+   "source": "HANDOFF 10 Social requests",
+   "audit_1227": "Revised 12-27: the resister's win has no further effect (p. 280), not Momentum from the general rule (p. 256)."
   },
   {
    "id": "R09",
