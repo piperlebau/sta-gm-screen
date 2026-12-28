@@ -3317,6 +3317,104 @@
    "replaced_by": "",
    "where": "rules.js oldAsDirt",
    "source": "inference under R157 while fixing the 12-27 findings; for her review. The book says the character automatically succeeds at that task roll; an automatic success replaces the roll."
+  },
+  {
+   "id": "R165",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "An undefined department in play",
+   "ruling": "A task that uses an undefined department waits until the player gives it one of the ratings left.",
+   "pages": [
+    [
+     "core",
+     143
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "roller.js rollInput",
+   "source": "inference under R157 while fixing the 12-27 findings; for her review. p. 143 says the player 'may' define it then and gives no rating for one left blank, so there is nothing to roll with otherwise."
+  },
+  {
+   "id": "R166",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "A consequence's Impact",
+   "ruling": "A consequence's Impact is its rating less Resistance, never below 1; Threat spent to worsen it is added after that.",
+   "pages": [
+    [
+     "core",
+     271
+    ],
+    [
+     "core",
+     331
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "tracker.js recordOn",
+   "source": "inference under R157 while fixing the 12-27 findings; for her review. p. 331 gives no minimum, but builds consequences on the extended task, whose minimum is 1 (p. 271), and has each Threat raise the Impact by 1."
+  },
+  {
+   "id": "R167",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "Civilians and uniforms",
+   "ruling": "Civilians start with no uniform; Starfleet and military characters do.",
+   "pages": [
+    [
+     "core",
+     141
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gear.js gearStdNames",
+   "source": "inference under R157 while fixing the 12-27 findings; for her review. p. 141 says 'All Starfleet and military characters receive their uniforms'; its summary lists uniforms without saying who, so the sentence that names who decides."
+  },
+  {
+   "id": "R168",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "Personal Effects",
+   "ruling": "The item from Personal Effects is carried from the start, with no cost to obtain it.",
+   "pages": [
+    [
+     "core",
+     150
+    ],
+    [
+     "core",
+     238
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gearpanel.js",
+   "source": "inference under R157 while fixing the 12-27 findings; for her review. The talent says 'You possess' the item, and obtaining is for what a character doesn't have."
+  },
+  {
+   "id": "R169",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "Science labs in a scene",
+   "ruling": "Each player may establish one science lab a scene; all of them together, up to the ship's Science a mission.",
+   "pages": [
+    [
+     "core",
+     189
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gearpanel.js labOk",
+   "source": "inference under R157 while fixing the 12-27 findings; for her review. p. 189: 'A player may establish' one once per scene, then 'Players may establish' a number per mission."
   }
  ]
 }

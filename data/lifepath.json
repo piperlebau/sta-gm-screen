@@ -1045,7 +1045,7 @@
    "name": "Chief Engineer",
    "group": "Service",
    "page": 136,
-   "benefit": "Engineering teams cost 1 less opportunity cost (minimum 0). On repairs or pushing the ship past its limits, spend 1 Momentum (Immediate) to re-roll a d20."
+   "benefit": "Engineering teams cost 1 less opportunity cost (minimum 0). On a task to repair a starship or push the ship past its normal limits, you may spend 1 Momentum (Immediate) to re-roll a d20."
   },
   {
    "id": "chief-of-security",
@@ -1073,7 +1073,7 @@
    "name": "Navigator",
    "group": "Service",
    "page": 137,
-   "benefit": "Use Conn instead of Science for astrophysics or stellar navigation. When you attempt or assist maneuvering through dangerous terrain, spend 1 Momentum to ignore a complication (Repeatable)."
+   "benefit": "Use Conn instead of Science for astrophysics or stellar navigation. Flying a starship through difficult or dangerous terrain: 1 Momentum ignores a complication, on your task or one you assist (Repeatable)."
   },
   {
    "id": "science-officer",
@@ -1087,14 +1087,14 @@
    "name": "Chief Medical Officer",
    "group": "Service",
    "page": 137,
-   "benefit": "Medical equipment and teams cost 1 less opportunity cost (minimum 0). Medicine tasks where you have assistance give 1 bonus Momentum."
+   "benefit": "Medical equipment and teams cost 1 less opportunity cost (minimum 0). Medicine tasks where you have assistance give 1 bonus Momentum. A ship has a chief medical officer or a ship's doctor, not both."
   },
   {
    "id": "ships-doctor",
    "name": "Ship's Doctor",
    "group": "Service",
    "page": 137,
-   "benefit": "Two extra focuses, both in medical fields. Your ship can't use Crew Support to bring in medical supporting characters."
+   "benefit": "Two extra focuses, both in medical fields. Your ship can't use Crew Support to bring in medical supporting characters. A ship has a chief medical officer or a ship's doctor, not both."
   },
   {
    "id": "counselor",
@@ -1129,7 +1129,7 @@
    "name": "Intelligence Agent",
    "group": "Other",
    "page": 138,
-   "benefit": "Once per adventure, create a trait for information, resources or access from your contacts, with no task or cost."
+   "benefit": "Once per adventure, create a trait for information, resources or access from a contact or your agency, with no task or cost."
   },
   {
    "id": "merchant",

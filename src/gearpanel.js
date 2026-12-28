@@ -1,7 +1,7 @@
 // The GM's Gear panel for a character (mockup R1): standard issue on one line, what they carry (2 of 2) and what they wear.
 // Putting something down is free. A character made before gear lists, or all at once, gets "Fill standard gear" (from
 // their rank and role, and their career: Starfleet, another military or a civilian, guessed from whether they have a rank).
-// Personal Effects (Core p. 150): name the item, and it's carried. Edit standard issue: the GM's variations for other
+// Personal Effects (Core p. 150): name the item, and it's carried from the start (ruling R168). Edit standard issue: the GM's variations for other
 // cultures (p. 239: armour, disruptors) and items a species or trait needs (p. 141). Obtaining anything new is the Obtain
 // gear panel (mockup R2).
 const campYear = () => +((state.campaign || {}).year || 0);
@@ -78,7 +78,7 @@ function gearDlg(c) {
       over = gearOver(g),
       wear = list(g.std).map(gearItem).filter(x => x && x.kind === "worn" && x.id !== g.worn);
     body = html`<p class="svGear"><b>Standard</b> ${gearStdNames(g).join(", ")}. Always on hand.</p>${
-      campYear() >= 3100 && !g.civ ? html`<p class="sub">Their uniform deploys an environment suit when needed (32nd century, Technical Manual).</p>` : ""
+      campYear() >= 3100 && !g.civ && !g.mil ? html`<p class="sub">Their uniform deploys an environment suit when needed (32nd century, Technical Manual).</p>` : ""
     }
       <p class="lbl">Carried: ${String(gearLoad(g))} of 2</p>${
         list(g.carried).length
@@ -114,7 +114,7 @@ function gearDlg(c) {
 }
 function gearChanged(c, words) {
   if (words) addLog(words, c.sceneId);
-  // a medkit holds the hypospray (Core p. 246; Sheet row 39): with no medkit left, the hypospray goes from their weapons,
+  // a medkit holds the hypospray (Core p. 242): with no medkit left, the hypospray goes from their weapons,
   // unless they obtained one on its own (p. 243: Opportunity 1)
   gearOverTrait(c);
   if (!hasMedkit(c.gear) && !list(c.gear.carried).some(g => g && g.name === "Anesthetic hypospray")) c.attacks = list(c.attacks).filter(a => a.name !== "Anesthetic hypospray");
@@ -227,26 +227,26 @@ function gearOffer(c) {
   const yr = +((state.campaign || {}).year || 0),
     era = x => (!x.from || !yr || yr >= x.from) && (!x.era || !yr || (x.era === "23rd" ? yr < 2300 : x.era === "24th" ? yr >= 2300 && yr < 2400 : true)),
     std = list(c.gear && c.gear.std),
-    merch = !!(dlg.ob && dlg.ob.merchant),
+    merch = !!(dlg.ob && (dlg.ob.merchant || dlg.ob.gmOk)),
     lab = labOk(c),
-    // with a Merchant's benefit, items the GM must allow (gm) too (Core p. 138: 1 Threat each); a lab only while one can be set up
+    // with a Merchant's benefit (Core p. 138: 1 Threat each) or the GM's say-so (p. 239: usually after a task), rarer items (gm) too; a lab only while one can be set up
     it = GEARLIST.items.filter(x => !std.includes(x.id) && (!x.gm || merch) && era(x) && (x.id !== "lab" || lab.ok));
   return {
     item: it.filter(x => x.kind === "item" || x.kind === "trait"), // a trait kind (a science lab) is listed with items
     worn: it.filter(x => x.kind === "worn"),
     team: it.filter(x => x.kind === "team"),
-    // with a Merchant's benefit, weapons not normally available too (Core p. 138: 1 Threat each)
+    // and weapons not normally available, the same two ways
     weapon: obtainableWeapons(WEAPONS()).concat(merch ? list(WEAPONS()).filter(w => /not available/i.test(String(w.cost || ""))) : [])
   };
 }
-// science labs (Core p. 189): once a scene, and up to the ship's Science a mission (state.labs: those set up this mission,
+// science labs (Core p. 189): each player once a scene, and all of them together up to the ship's Science a mission; ruling R169 (state.labs: those set up this mission,
 // cleared when it ends). Modular Laboratories (p. 224) makes the first free and the second cost 1.
 function labOk(c) {
   const sc = gearScene(c),
     sh = typeof crewShip === "function" ? crewShip() : null,
     max = sh ? +((sh.departments || {}).science || 0) : null,
     used = list(state.labs).length;
-  return {ok: !list(state.labs).some(l => l.sceneId === sc.id) && (max == null || used < max), used, max, modular: !!sh && hasTalent(sh, "Modular Laboratories")};
+  return {ok: !list(state.labs).some(l => l.sceneId === sc.id && (!l.by || l.by === c.id)) && (max == null || used < max), used, max, modular: !!sh && hasTalent(sh, "Modular Laboratories")};
 }
 // an NPC in the scene who sells illegal goods: Illicit Goods (the Orion smuggler, A&A p. 83) or Opportunity Plus Instinct
 // Equals Profit (Nalok, A&A p. 59). Obtaining one or more items from them adds 2 Threat, whether time matters or not.
@@ -260,8 +260,9 @@ const illicitSeller = c => {
   return null;
 };
 function obtainDlg(c, ask) {
-  // suit32: a 32nd-century uniform deploys an environment suit (Technical Manual p. 43): ticked for anyone in uniform
-  dlg.ob = {charId: c.id, now: gearHurry(c), picks: [], sickbay: false, deadly: false, merchant: false, cut: false, mom: null, ask: ask ? ask.id : "", uarm: false, suit32: campYear() >= 3100 && !(c.gear && c.gear.civ), illicit: false, labName: ""};
+  // suit32: a 32nd-century uniform deploys an environment suit (Technical Manual p. 43): ticked for a Starfleet uniform. For
+  // another service the GM ticks it if they are as well equipped
+  dlg.ob = {charId: c.id, now: gearHurry(c), picks: [], sickbay: false, deadly: false, merchant: false, cut: false, mom: null, ask: ask ? ask.id : "", uarm: false, gmOk: false, suit32: campYear() >= 3100 && !(c.gear && (c.gear.civ || c.gear.mil)), illicit: false, labName: ""};
   if (ask) dlg.ob.picks = list(ask.picks).slice(0, 8);
   obDraw();
 }
@@ -279,6 +280,7 @@ function obState() {
       drawn: c.drawn,
       role: c.role,
       merchant: o.merchant,
+      gmOk: o.gmOk,
       noEsc: o.oon && oonOk(c, state.missionNo || 1),
       cutOne: o.cut && !!cutOneBy(c),
       uniformArmour: o.uarm,
@@ -335,10 +337,11 @@ function obDraw() {
         ? html`<label for="obLab">Which lab? Name it for its field</label><input id="obLab" maxlength="40" placeholder="Genetics Lab" value="${o.labName}"><p class="sub">A Potency 2 scene trait. Labs this mission: ${String(lb.used)}${lb.max == null ? "" : " of " + lb.max + " (the ship's Science)"}; one a scene.${lb.modular ? " Modular Laboratories: the first costs nothing, the second 1." : ""}</p>`
         : ""
     }${o.now && med ? html`<label class="chk"><input type="checkbox" id="obSick"${o.sickbay ? " checked" : ""}> In sickbay: medical devices cost 1 less</label>` : ""}${
-      o.now && merchantFor(c) ? html`<label class="chk"><input type="checkbox" id="obMerch"${o.merchant ? " checked" : ""}> ${merchantFor(c).name}'s Merchant benefit (once an adventure): no Opportunity on up to three items, and items not normally available for 1 Threat each</label>` : ""
+      o.now && merchantFor(c) ? html`<label class="chk"><input type="checkbox" id="obMerch"${o.merchant ? " checked" : ""}> ${merchantFor(c).name}'s Merchant benefit (once an adventure): no Opportunity on up to three items, and items not normally available, adding 1 Threat each</label>` : ""
+    }${html`<label class="chk"><input type="checkbox" id="obGm"${o.gmOk ? " checked" : ""}> List rarer items too: you allow them, usually after a task to make, find or negotiate for one</label>`
     }${o.now && cutOneBy(c) ? html`<label class="chk"><input type="checkbox" id="obCut"${o.cut ? " checked" : ""}> ${cutOneBy(c)} (once a session): 1 less Opportunity on one item</label>` : ""}${
-      o.now && suit ? html`<label class="chk"><input type="checkbox" id="obDeadly"${o.deadly ? " checked" : ""}> A mission in a deadly environment: the suit is free</label>` : ""
-    }${o.now && suit && campYear() >= 3100 ? html`<label class="chk"><input type="checkbox" id="obSuit32"${o.suit32 ? " checked" : ""}> A 32nd-century uniform deploys one when needed: the suit is free</label>` : ""}${
+      o.now && suit ? html`<label class="chk"><input type="checkbox" id="obDeadly"${o.deadly ? " checked" : ""}> A mission in a deadly environment: you may waive the suit's cost</label>` : ""
+    }${o.now && suit && campYear() >= 3100 ? html`<label class="chk"><input type="checkbox" id="obSuit32"${o.suit32 ? " checked" : ""}> A 32nd-century Starfleet uniform, or one as well equipped, deploys one when needed: the suit is free</label>` : ""}${
       arm ? html`<label class="chk"><input type="checkbox" id="obUArm"${o.uarm ? " checked" : ""}> Armour is part of their culture's standard uniform, as for Klingons and Cardassians: no Escalation</label>` : ""
     }${(cost.esc || o.oon) && oonOk(c, state.missionNo || 1) ? html`<label class="chk"><input type="checkbox" id="obOon"${o.oon ? " checked" : ""}> Out of Necessity (once a mission): no Escalation (Species p. 61)</label>` : ""}${sell && o.picks.length ? html`<label class="chk"><input type="checkbox" id="obIll"${o.illicit ? " checked" : ""}> Bought from the seller with ${sell.rule}: adds 2 Threat</label>` : ""}${
       o.now && cost.opp ? field("obMom", "Opportunity " + cost.opp + ": from Momentum, the rest adds Threat", mom, 0, maxM) : ""
@@ -359,10 +362,11 @@ function obDraw() {
     else if (t.id === "obUArm") (o.uarm = t.checked), (o.mom = null), obDraw();
     else if (t.id === "obIll") (o.illicit = t.checked), obDraw();
     else if (t.id === "obOon") (o.oon = t.checked), obDraw();
-    else if (t.id === "obMerch") {
-      o.merchant = t.checked;
-      // without the Merchant, what only the Merchant could supply comes off the list
-      if (!o.merchant) o.picks = o.picks.filter(p => (i => !i || !((i.kind === "weapon" && /not available/i.test(String((i.w || {}).cost || ""))) || (i.kind !== "weapon" && i.gm)))(gearPickInfo(p, WEAPONS())));
+    else if (t.id === "obMerch" || t.id === "obGm") {
+      if (t.id === "obGm") o.gmOk = t.checked;
+      else o.merchant = t.checked;
+      // with neither the Merchant nor the GM's say-so, rarer items come off the list
+      if (!o.merchant && !o.gmOk) o.picks = o.picks.filter(p => (i => !i || !((i.kind === "weapon" && /not available/i.test(String((i.w || {}).cost || ""))) || (i.kind !== "weapon" && i.gm)))(gearPickInfo(p, WEAPONS())));
       (o.mom = null), obDraw();
     } else if (t.id === "obCut") (o.cut = t.checked), (o.mom = null), obDraw();
     else if (t.id === "obLab") o.labName = String(t.value || "").slice(0, 40);
@@ -437,7 +441,7 @@ function obApply() {
       const n = String(o.labName || "").trim().slice(0, 40) || "Science Lab";
       got[got.length - 1] = n;
       sc.traits = list(sc.traits).concat({id: uid(), name: n, potency: i.potency || 2});
-      state.labs = list(state.labs).concat({sceneId: sc.id, name: n});
+      state.labs = list(state.labs).concat({sceneId: sc.id, name: n, by: c.id});
     } else if (i.kind === "team" || i.kind === "trait") {
       sc.traits = list(sc.traits).concat({id: uid(), name: i.name, potency: i.potency || 1});
     } else if (i.kind === "weapon") {
@@ -446,7 +450,7 @@ function obApply() {
       if (i.esc && !list(c.drawn).includes(i.name)) c.drawn = list(c.drawn).concat(i.name); // paid now
     } else c.gear.carried = list(c.gear.carried).concat({id: i.id});
   });
-  // a medkit brings its hypospray (p. 246; Sheet row 39)
+  // a medkit brings its hypospray (Core p. 242)
   if (hasMedkit(c.gear) && !list(c.attacks).some(a => a.name === "Anesthetic hypospray")) {
     const h = WEAPONS().find(w => w.name === "Anesthetic hypospray");
     if (h) c.attacks = list(c.attacks).concat(h);

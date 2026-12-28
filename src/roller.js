@@ -67,6 +67,7 @@ function openRoll(c) {
       ${numStep("rRange", "Complication range", 1, 1, 5)}</span></div><div id="rCrewOnly2">
       ${chk("rPO", '<span id="rPOL">Spend 1 Determination: one die is set to 1</span>', false)}<div id="rOldW" hidden>${chk("rOld", "Old as Dirt: spend 1 Determination to succeed without rolling (a focus applies, Difficulty under the department; Species p. 53)", false)}</div><div id="rLatW" hidden>${chk("rLat", "More Latinum Than You Can Imagine: a Bargain over valuable items in a social conflict, so a value costs 1 Threat (A&amp;A p. 75)", false)}</div><div id="rPOV" hidden><p class="k-group-label">Drawing on</p><div class="k-choice" id="rPOVals"></div></div></div>
       ${ships.length || away.length ? html`<label for="rShip">Ship assisting</label><select id="rShip">${raw(shipOpts(ships, away))}</select><div class="two" id="rShipPick" hidden><span><label for="rSys">Ship system</label><select id="rSys">${opt(SYS)}</select></span><span><label for="rSDept">Ship department</label><select id="rSDept">${opt(DEPT)}</select></span></div><div id="rBreach"></div>` : ""}
+      <div id="rSuiteW" hidden>${chk("rSuite", "The ship rolls a second die (Advanced Sensor Suites: optional)", true)}</div>
       <div class="two"><span>${field("rAT", "Assist: its target number (0 for none)", 0, 0, 20)}</span><span>
       ${field("rAD", "Assist: its department rating", 0, 0, 5)}</span></div>
       ${chk("rAF", "The assist has a focus (a ship always does)", true)}
@@ -373,6 +374,7 @@ function rollExtra(who, side) {
     second = !used && !dir && !sShort && !!($("#rXMaj") && $("#rXMaj").checked);
   return {used, dir, second, dShort, sShort, cost: second ? xc : dir ? directCost(dir) : 0};
 }
+const rSuiteCan = () => !!($("#rShip") && sensorSuites(charById($("#rShip").value), $("#rSys").value));
 function rollSetup() {
   const who = rollWho(),
     fat = fatigueTask(who, $("#rAttr").value, 0),
@@ -470,8 +472,8 @@ function rollSetup() {
     as2: !!roll.as2, // the character assisting has the second die (Voice of Authority makes that one a 1)
     // Reroute Power to the system the ship assists with (Core p. 185): its die counts as a 1, complications count double
     reroute: !!($("#rShip") && rerouteBonus(charById($("#rShip").value), $("#rSys").value)),
-    // Advanced Sensor Suites (Core p. 219): the ship rolls a second die when its Sensors assist
-    suite: !!($("#rShip") && sensorSuites(charById($("#rShip").value), $("#rSys").value)),
+    // Advanced Sensor Suites (Core p. 219): the ship may roll a second die when its Sensors assist, not with a breach there
+    suite: rSuiteCan() && $("#rSuite").checked,
     manual: $("#rMode").value === "manual",
     po: $("#rPO").checked && !$("#rPO").disabled,
     one: tm.one,
@@ -518,6 +520,12 @@ function diceBoxes(s, c) {
 }
 function rollInput(ev) {
   const id = ev && ev.target ? ev.target.id : "";
+  if (id === "rCostN" && roll && roll.cost) {
+    roll.costN = clamp(num("rCostN", 1), 1, 5);
+    rollShow();
+    addLog(roll.logText, cur().id, roll.logId);
+    return;
+  }
   rowMarks(); // the roller's row says Rolling (board.js)
   // a ship and a character can both assist: the character's die is then the second (rollFill)
   if ((id === "rAsst" || id === "rShip") && !($("#rShip") && $("#rShip").value) && !($("#rAsst") && $("#rAsst").value)) {
@@ -598,7 +606,7 @@ function rollInput(ev) {
   if (plainR) $("#rDone").textContent = momLeft(rs.side, Math.max(0, (roll.mom || 0) - spendOf(roll.spend || {}))).done;
   // a second attack this turn is a second major action (Core p. 289): Attack again is there, but not the main button
   $("#rAgain").classList.toggle("pri", !plainR && !roll.attack);
-  $("#rAgain").title = roll.attack ? "A second attack this turn is a second major action: 2 Momentum after a successful task, Difficulty +1 (Core pp. 289, 298)" : "";
+  $("#rAgain").title = roll.attack ? "A second attack this turn is a second major action: 2 " + (rs && rs.side === "gm" ? "Threat" : "Momentum") + " after a successful task, Difficulty +1 (Core pp. 289, 298)" : "";
   $("#rRR").hidden = $("#rRRX").hidden = !rrOn;
   // the button says what's still needed: a die, then (for Determination) the value drawn on
   const valNeed = roll.rrWhy === "det" && !roll.rrVal;
@@ -619,7 +627,8 @@ function rollInput(ev) {
     $("#rCost").textContent = "Choose an attribute and a department for " + c.name + " to roll.";
     return;
   }
-  // Creation in Play (Core p. 143): an open department is set the first time a task uses it, not rolled as 0
+  // Creation in Play (Core p. 143): an open department is set the first time a task uses it. The book says the player
+  // may define it then, and gives no rating for one left blank, so the app asks for it (ruling R165)
   const dk = repOn() ? "" : $("#rDept").value;
   if (c && c.open && (c.open.depts || []).length && dk && !(c.departments || {})[dk]) {
     $("#rGo").disabled = true;
@@ -856,12 +865,15 @@ function rollShow() {
   const who = rollWho(),
     pname = who ? who.name : s.side === "gm" ? "The NPC" : "The crew member",
     plain = !roll.attack && !roll.ship && !s.opp && !roll.shipAct,
-    cost = !ok && plain && s.side === "crew" && !!roll.cost, // succeed at a cost (Core p. 259): it works, with 1 more complication
-    nComp = comps + (cost ? 1 : 0),
+    cost = !ok && plain && s.side === "crew" && !!roll.cost, // succeed at a cost (Core p. 259): it works, with 1 more complication, or
+    // more if the GM says so when offering it (p. 259; Technical Manual p. 27)
+    costN = cost ? clamp(+roll.costN || 1, 1, 5) : 0,
+    costSay = costN + (costN === 1 ? " more complication" : " more complications"),
+    nComp = comps + costN,
     // typed real dice can be re-rolled too: the new values are typed in (12-16, council review M2)
     canRR = !(roll.ship && roll.ship.done),
     rr = !!roll.rr && canRR;
-  if (cost) roll.logText += " It succeeds at a cost: 1 more complication, no Momentum.";
+  if (cost) roll.logText += " It succeeds at a cost: " + costSay + ", no Momentum.";
   const capOf = (v, t, d, f, isComp) => {
     const sc = scoreDie(v, t, d, f);
     let a = sc === 2 ? "2 successes" : sc === 1 ? "1 success" : "Miss",
@@ -893,7 +905,7 @@ function rollShow() {
     word = pa ? (ok ? "Hit" : "Miss") : ok ? "Success" : cost ? "Success, at a cost" : "Failure",
     line =
       total + (total === 1 ? " success" : " successes") + " against Difficulty " + s.diff +
-      (ok ? (pa ? ": severity " + atkBase(pa) + ", " + (pa.deadly ? "Deadly." : "Stun.") : ".") : cost ? ". It works anyway: 1 more complication, no Momentum." : ": " + (s.diff - total) + " short.");
+      (ok ? (pa ? ": severity " + atkBase(pa) + ", " + (pa.deadly ? "Deadly." : "Stun.") : ".") : cost ? ". It works anyway: " + costSay + ", no Momentum." : ": " + (s.diff - total) + " short.");
   let h = html`<div class="rHead"><div class="rVerdict"><p class="rWord ${ok ? "ok" : cost ? "cost" : "bad"}">${word}</p><p class="rWhy">${line}</p>${
     canRR && !rr ? raw('<button type="button" class="btn rRRin" data-r="rrmode">Re-roll some dice</button>') : ""
   }</div><div class="dice rDice">${raw(dice)}</div></div>`;
@@ -940,7 +952,7 @@ function rollShow() {
     if (roll.shipAct) h += shipActBox(ok, mom);
     // the failure first: succeeding at a cost adds a complication below
     if (plain && !ok && s.side === "crew")
-      h += html`<div class="rSec"><p class="k-group-label">The failure</p><div class="k-choice" style="--k-cols:2"><button type="button" class="k-tile" data-r="cost" data-v="0" aria-pressed="${cost ? "false" : "true"}"><b>It fails</b></button><button type="button" class="k-tile" data-r="cost" data-v="1" aria-pressed="${cost ? "true" : "false"}"><b>Succeed at a cost</b><small>If failing would stall the story: 1 more complication, no Momentum</small></button></div></div>`;
+      h += html`<div class="rSec"><p class="k-group-label">The failure</p><div class="k-choice" style="--k-cols:2"><button type="button" class="k-tile" data-r="cost" data-v="0" aria-pressed="${cost ? "false" : "true"}"><b>It fails</b></button><button type="button" class="k-tile" data-r="cost" data-v="1" aria-pressed="${cost ? "true" : "false"}"><b>Succeed at a cost</b><small>If failing would stall the story: ${cost ? costSay : "1 or more complications"}, no Momentum</small></button></div>${cost ? html`<label for="rCostN">Complications it costs (say how many when you offer it)</label><select id="rCostN">${[1, 2, 3, 4, 5].map(n => html`<option${n === costN ? " selected" : ""}>${String(n)}</option>`)}</select>` : ""}</div>`;
     // each complication is its own decision: a trait in the scene, or Threat (the players' side trades it, the GM buys it off)
     if (nComp) {
       roll.cdec = (roll.cdec || []).slice(0, nComp);
@@ -949,7 +961,7 @@ function rollShow() {
         roll.ship ? html`<p class="sub">On an attack, you can also take 1 off the damage for each (below).</p>` : ""
       }${Array.from({length: nComp}, (_, i) => {
         const d = roll.cdec[i] || {};
-        return html`<div class="rComp"><span class="rCompN">Complication ${i + 1}<small>${cost && i === nComp - 1 ? "the cost" : comps > 1 ? "" : ""}</small></span>
+        return html`<div class="rComp"><span class="rCompN">Complication ${i + 1}<small>${cost && i >= comps ? "the cost" : comps > 1 ? "" : ""}</small></span>
           <button type="button" class="k-tile k-small" data-r="ctrait" data-i="${i}" aria-pressed="${d.k === "trait" ? "true" : "false"}"><b>Add it as a trait</b><small>${d.done ? "Added: " + d.name : "Name the problem"}</small></button>
           <button type="button" class="k-tile k-small" data-r="comp" data-i="${i}" data-n="2"${gm ? ' data-gm="1"' : ""} aria-pressed="${d.k === "threat" ? "true" : "false"}"${gm && d.k !== "threat" && state.threat < 2 ? " disabled" : ""}><b>${gm ? "Buy it off" : "Trade it for Threat"}</b><small>${gm ? "2 Threat (you have " + state.threat + ")" : "The GM gains 2"}</small></button>
           ${d.k === "trait" && !d.done ? html`<div class="rCompT"><input id="rCt${i}" type="text" maxlength="60" placeholder="The problem, such as Coolant leak" aria-label="Complication ${i + 1}: the problem"><button type="button" class="btn" data-r="ctadd" data-i="${i}">Add to the scene</button></div>` : ""}</div>`;
@@ -1329,6 +1341,7 @@ onDlg("r", b => {
   }
   if (a === "cost") {
     roll.cost = b.dataset.v === "1";
+    roll.costN = 1;
     rollShow();
     rollInput();
     addLog(roll.logText, cur().id, roll.logId);

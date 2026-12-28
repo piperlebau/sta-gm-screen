@@ -3717,6 +3717,30 @@ async def findpeople1228(b):
     check("no page errors (findpeople1228)", not errs, errs[:2])
 
 
+async def findrolls1228(b):
+    """2026-12-28, the 194 findings, rolls, social and gear: success at a cost may cost more than one complication (Core p. 259); a
+    consequence's and an extended task's payments (pp. 261, 271); bought dice in social conflict (p. 264); rarer gear on the
+    GM's say-so (p. 239); one science lab a scene for each player (p. 189, R169)."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC, {"id": "pc1", "name": "Tal", "role": "Science Officer"}); await pg.evaluate(PC, {"id": "pc2", "name": "Roe", "role": ""})
+    await pg.evaluate("openRoll(charById('pc1'))")
+    await pg.wait_for_timeout(100)
+    await pg.evaluate("$('#rAttr').value = 'control'; $('#rDept').value = 'science'; rollFill(); $('#rMode').value = 'manual'; rollInput(); $('#rDice').value = '19 19'; rollInput()")
+    await pg.click('[data-r="go"]'); await pg.wait_for_timeout(100)
+    await pg.click('[data-r="cost"][data-v="1"]'); await pg.wait_for_timeout(80)
+    a = await pg.locator("#rResult .rComp").count(); await pg.select_option("#rCostN", "2", force=True); await pg.wait_for_timeout(80)
+    check("succeed at a cost: 1 complication, or more if the GM says", [a, await pg.locator("#rResult .rComp").count()] == [1, 2] and "2 more complications" in await pg.evaluate("roll.logText"), a)
+    r = await pg.evaluate("""() => { closeDlg(); state.momentum = 3; state.threat = 0; const c = charById('pc1'); soPayDice(c, 1); const x = [state.momentum, state.threat];
+      soPayDice(c, 1, true); return x.concat(state.momentum, state.threat, manipulates({special: [{name: 'Manipulative', text: 'may re-roll her dice pool'}]}), manipulates({special: [{name: 'Manipulative', text: 'you may reroll 1d20'}]})); }""")
+    check("social dice: Momentum first, or Threat by choice; Taris's Manipulative only re-rolls", r == [2, 0, 2, 1, False, True], r)
+    await pg.evaluate("obtainDlg(charById('pc1'))"); await pg.wait_for_timeout(80)
+    n = await pg.locator("#obAdd option").count(); await pg.check("#obGm"); await pg.wait_for_timeout(80)
+    check("rarer items are listed when the GM allows them", await pg.locator("#obAdd option").count() > n)
+    r = await pg.evaluate("[gearCost([{k: 'g', id: 'multikey'}], {now: true, gmOk: true, wt: WEAPONS()}).rare, (state.labs = [{sceneId: cur().id, name: 'X', by: 'pc1'}], labOk(charById('pc1')).ok), labOk(charById('pc2')).ok]")
+    check("no Threat for the GM's say-so; one lab a scene each", r == [0, False, True], r)
+    check("no page errors (findrolls1228)", not errs, errs[:2])
+
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:

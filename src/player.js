@@ -255,7 +255,7 @@ function condHtml(c) {
 function stanceHtml(c) {
   const s = stanceOf(c),
     out = [
-      s.prone ? "Prone: ranged attacks on you from Medium range or further are +1 Difficulty, and in cover you have +1 Protection; melee and Close attacks gain 2 Momentum. No movement major actions." : "",
+      s.prone ? "Prone: ranged attacks on you from Medium range or further are +1 Difficulty, and in cover you have +1 Protection; melee and Close attacks gain 2 bonus Momentum (it can't be saved). No movement major actions." : "",
       s.reach ? "Within Reach of an enemy: +1 Difficulty to anything but a melee attack." : "",
       s.aim && s.aim === pRound() ? "Aimed: re-roll one d20 on an attack this turn." : "",
       s.guard ? "Guarded: attacks on you are +1 Difficulty until your next turn." : ""
@@ -714,7 +714,7 @@ function openRoll(call, atk) {
       <option value="manual">I will type in what I rolled</option></select></div><div id="rResult" aria-live="polite"></div><div class="rBar"><div id="rManual" class="rRaw" hidden>
       <label for="rDice">Dice you rolled, with spaces</label><input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20">
       ${as ? html`<label for="rADie">${as.name}'s assist die</label><input id="rADie" type="number" inputmode="numeric" min="1" max="20">` : ""}
-      ${as && as.suite ? html`<label for="rADie3">${as.name}'s second die</label><input id="rADie3" type="number" inputmode="numeric" min="1" max="20">` : ""}
+      ${as && as.suite ? html`${chk("rSuite", as.name + " rolls a second die (Advanced Sensor Suites: optional)", true)}<label for="rADie3">${as.name}'s second die</label><input id="rADie3" type="number" inputmode="numeric" min="1" max="20">` : ""}
       ${as2 ? html`<label for="rADie2">${as2.name}'s assist die</label><input id="rADie2" type="number" inputmode="numeric" min="1" max="20">` : ""}
       </div><div class="rReadBox"><p id="rChip" class="rChip"></p><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div><div id="rBoxes" class="rBoxes" hidden></div><div class="trkBtns">
       <button type="button" class="btn pri" data-r="go" id="rGo">Roll</button>
@@ -738,6 +738,8 @@ function openRoll(call, atk) {
   rollInfo();
 }
 // this roll's attribute + department, as The Spice of Life counts them ("" with Reputation in place of a department)
+// Advanced Sensor Suites (Core p. 219): the ship may roll two dice; the player can turn the second off
+const pSuite = as => !!(as && as.suite && !($("#rSuite") && !$("#rSuite").checked));
 // this roll is an Attack: in person, or a ship's from their station
 const pAtk = () => !!(roll && (roll.atk || (roll.call && roll.call.shot)));
 const pPair = () => ($("#rAttr") && $("#rDept") && !pRepOn() ? $("#rAttr").value + "+" + $("#rDept").value : "");
@@ -851,7 +853,7 @@ function rollInfo() {
   if (s.manual && !roll.applied && !need) {
     const slots = [];
     if (ca && $("#rADie")) slots.push(["rADie", ca.name]);
-    if (ca && ca.suite && $("#rADie3")) slots.push(["rADie3", ca.name + ", second"]);
+    if (pSuite(ca) && $("#rADie3")) slots.push(["rADie3", ca.name + ", second"]);
     if (ca2 && $("#rADie2")) slots.push(["rADie2", ca2.name]);
     miss = paintDiceBoxes(bw, s.n, slots);
   } else {
@@ -1438,7 +1440,7 @@ onDlg("r", async b => {
         if (v >= 1 && v <= 20) assist = v;
         if (as.reroute) assist = 1; // Reroute Power (Core p. 185)
         const v3 = num("rADie3", 0);
-        if (as.suite && v3 >= 1 && v3 <= 20) assist3 = v3;
+        if (pSuite(as) && v3 >= 1 && v3 <= 20) assist3 = v3;
       }
       if (as2) {
         const v = num("rADie2", 0);
@@ -1449,7 +1451,7 @@ onDlg("r", async b => {
       if (s.po) dice[0] = 1;
       if (s.one) dice[s.po && dice.length > 1 ? 1 : 0] = 1; // Meticulous: one die counts as a 1
       if (as) assist = as.reroute ? 1 : d20(); // Reroute Power: the ship's die counts as a 1 (Core p. 185)
-      if (as && as.suite) assist3 = d20(); // Advanced Sensor Suites: the second ship die is rolled, rerouted power or not
+      if (pSuite(as)) assist3 = d20(); // Advanced Sensor Suites: the second ship die is rolled, rerouted power or not
       if (as2) assist2 = d20();
     }
     if (!roll.applied) {
@@ -2010,7 +2012,7 @@ function onPush(d) {
     } else {
       detCredit = true;
       noteBar(
-        "Determination spent on a Moment of inspiration. After your next roll, tap \u201cSpend Determination to re-roll\u201d: it is already paid.",
+        "Moment of inspiration, already paid: roll first, look at the dice, then tap \u201cSpend Determination to re-roll\u201d and pick which.",
         true
       );
     }
@@ -2039,7 +2041,7 @@ function onPush(d) {
         ${d.note ? html`<p class="alert">${d.note}</p>` : ""}<div class="hOpts">
         ${d.avoid ? html`<button type="button" class="btn hAct pri" data-hit="avoid"><b>${d.avoid}</b>${d.avoidD ? html`<small>${d.avoidD}</small>` : ""}</button>` : ""}
         <button type="button" class="btn hAct" data-hit="take"><b>${d.take}</b>${d.takeD ? html`<small>${d.takeD}</small>` : ""}</button></div>
-        <p class="sub">Evading costs Stress equal to the severity; any Injury defeats you (Core p. 292).</p>`, "combat"
+        <p class="sub">To evade (Avoid Injury) costs Stress equal to the severity; any Injury defeats you (Core p. 292).</p>`, "combat"
     );
     $("#dlgBody").dataset.hid = d.hid;
   }

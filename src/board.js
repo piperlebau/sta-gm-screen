@@ -54,7 +54,7 @@ function focusHtml(c, here) {
   return html`<div class="fFrame" style="--c:${focusColour(c)}"><h2 class="fHead"><i class="fCap"></i><b>${name}</b><i class="fBar"></i>${state1 ? html`<b class="fState">${state1}</b><i class="fEnd"></i>` : ""}</h2>
     <div class="fBody">${raw(body)}</div>${
       done
-        ? html`<button type="button" class="btn turn fDone" data-id="${who.id}">Turn done</button>${gmHelp ? html`<p class="sub fHint">${tside === "crew" ? "Then the GM's turn, or another player keeps the initiative for 2 Momentum (Core p. 277)." : "Then the players' turn: they choose who acts, unless another NPC keeps the initiative for 2 Threat (Core pp. 260 and 277)."}</p>` : ""}`
+        ? html`<button type="button" class="btn turn fDone" data-id="${who.id}">Turn done</button>${gmHelp ? html`<p class="sub fHint">${tside === "crew" ? "Then the GM's turn, unless they keep the initiative for another player: 2 Momentum, or add 2 Threat (Core pp. 260 and 277)." : "Then the players' turn: they choose who acts, unless another NPC keeps the initiative for 2 Threat (Core pp. 260 and 277)."}</p>` : ""}`
         : // already acted (a roll or an attack marks the turn): on to whoever is next
           acted
           ? html`<button type="button" class="btn fDone" data-fx="__next">${ns === "crew" ? "Next: the players' turn" : ns ? "Next: the GM's turn" : "Who's next?"}</button>`

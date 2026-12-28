@@ -49,7 +49,7 @@ function startingGear(o) {
     weapons = [];
   if (o.starfleet) weapons.push(duty === "security" || seniorRank(o.rank) ? "Phaser type-2" : "Phaser type-1");
   else if (o.military) weapons.push(MIL_SIDEARMS.includes(o.sidearm) ? o.sidearm : MIL_SIDEARMS[0]);
-  // a medkit holds a hypospray (Core p. 246), which is also a weapon (Sheet row 39)
+  // a medkit holds a hypospray (Core p. 242), which is also a weapon (its line is on p. 243)
   if (std.includes("medkit")) weapons.push("Anesthetic hypospray");
   // talents and species that make an item standard issue: Warrior's Spirit's mek'leth (a blade) or bat'leth (Core p. 153),
   // The Ushaan's Ushaan-tor (a blade, p. 151), a Terran's dagger (Species p. 108), Piratical Understanding's multi-key
@@ -72,7 +72,7 @@ function startingGear(o) {
   NEED_STD.forEach(n => {
     if ((n.species && n.species.test(String(o.species || "").trim())) || (n.trait && list(o.traits).some(t => n.trait.test(String(t).trim())))) stdx.push(n.name);
   });
-  return {gear: Object.assign({std, carried: [], worn: "", duty}, stdx.length ? {stdx} : {}, o.starfleet || o.military ? {} : {civ: true}), weapons, duty};
+  return {gear: Object.assign({std, carried: [], worn: "", duty}, stdx.length ? {stdx} : {}, o.starfleet ? {} : o.military ? {mil: true} : {civ: true}), weapons, duty};
 }
 
 // carrying (Core p. 240): two items, or one large item or two-handed weapon. Each item past that: Overburdened, counted
@@ -87,7 +87,7 @@ const gearWorn = g => gearItem(g && g.worn);
 const hasMedkit = g => !!g && (list(g.std).includes("medkit") || list(g.carried).some(e => e.id === "medkit"));
 
 // what everyone has plus their standard issue, as one line
-// civilians get no uniform (Core p. 141: uniforms are for Starfleet and military characters). Medical staff may use a
+// civilians get no uniform (Core p. 141 gives them to Starfleet and military characters; ruling R167). Medical staff may use a
 // medical tricorder (p. 141): duty "medical", or for gear filled before the duty was kept, a medkit as standard. stdx:
 // standard items named rather than on the gear list (a talent's, a species need, the GM's).
 const gearMedical = g => !!g && (typeof g.duty === "string" ? g.duty === "medical" : list(g.std).includes("medkit"));
@@ -115,7 +115,8 @@ function gearClean(x) {
     ...(typeof x.duty === "string" ? {duty: ["security", "engineering", "medical", "comms"].includes(x.duty) ? x.duty : ""} : {}),
     ...(stdx.length ? {stdx} : {}),
     ...(stdw.length ? {stdw} : {}),
-    ...(x.civ ? {civ: true} : {})
+    ...(x.civ ? {civ: true} : {}),
+    ...(x.mil ? {mil: true} : {})
   };
 }
 
@@ -166,7 +167,7 @@ function roleCut(role, p, i) {
 // Cardassians' (Core p. 239): Escalation 0, the GM's tick; suit32, a 32nd-century uniform that deploys an environment
 // suit (Technical Manual p. 43): the suit is free. A pick with need: true is needed for the task ahead, which the GM grants
 // free (Core p. 238): no Opportunity, but its Escalation ("free" read as for no hurry: rulings R83 and R158). A gear-list item the GM must allow (gm) is not
-// normally available: through the Merchant, 1 Threat (p. 138). A science lab (p. 189): labs, the number set up this mission
+// normally available: through the Merchant, 1 Threat (p. 138), or when the GM allows it (o.gmOk, p. 239), which adds none. A science lab (p. 189): labs, the number set up this mission
 // before it; with Modular Laboratories (p. 224, o.modular) the first costs 0 and the second 1.
 // an Exocomp's micro-replicator (Species p. 46; ruling R130): a small tool or a one-handed item whose Opportunity is 1 may
 // be paid for with 1 Stress instead. Small tools: items carried in one hand (not large); one-handed weapons (1H).
@@ -200,7 +201,7 @@ function gearCost(picks, o) {
       if (o.noEsc) esc = 0; // Out of Necessity (R122)
       // an item not normally available, through the Merchant's benefit: 1 Threat each (Core p. 138)
       const rare = (i.kind === "weapon" && /not available/i.test(String((i.w || {}).cost || ""))) || (i.kind !== "weapon" && i.gm) ? 1 : 0;
-      return {name: i.name, kind: i.kind, opp, esc, rare: o.now ? rare : 0, need: !!p.need, rep, repOk: !!o.rep && o.now && !p.need && repOk(i)};
+      return {name: i.name, kind: i.kind, opp, esc, rare: o.now && !o.gmOk ? rare : 0, need: !!p.need, rep, repOk: !!o.rep && o.now && !p.need && repOk(i)};
     }).filter(Boolean);
   // cutOne: The Great Material Continuum (Core p. 106) or Expert Quartermaster (Species p. 15), once a session: 1 less
   // Opportunity on one item (the first that costs any)

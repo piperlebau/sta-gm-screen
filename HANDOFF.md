@@ -248,13 +248,12 @@ History is in CHANGELOG.md. This list holds only what is open.
       her. For her review: R158, R159, R160 (inferences by the lead), and that an NPC marked Ally starts Uncontrolled
       (no turn until "Played"). R90's year 2270: Memory Alpha search extracts put the tunics' end in the early 2270s, a
       grey uniform in the mid-2270s and maroon by 2278; the page itself wasn't read.
-   b. Fix the 194 findings. Read each page yourself first; (a) already fixed some, so check
-      the current text before you change it. Patterns: 'Threat only for what
-      the pool lacks' (wrong: p. 264 lets players pay some or all of an Immediate spend with Threat); who adds vs
-      spends Threat (a player adds; the GM or an NPC spends, also when an NPC holds a talent); 'on a success' added
-      where the book has none; 'Personal Threat first' (the 12-24 check flagged it too; see what was decided then).
-      Also docs/check/review-notes-1227.txt, and the 12 items full_verify.py still fails (mostly chunk 15's 'adds,
-      handled elsewhere' Correct items: read those pages yourself).
+   b. Done 12-28: the 194 findings (changes/2026-12-28-findings-194.md; each has an `outcome` in the findings file).
+      Not published yet: ask her. For her review: R158 to R169 (inferences by the lead). review-notes-1227.txt is
+      worked through. full_verify.py can't be rerun: the helpers' raw answers (/tmp/fc/out-*.jsonl) were not kept, so
+      the 12 items it still failed can't be named. The 16 'Correct' notes that mention another page or 'handled
+      elsewhere' were read, and seven of their pages checked; none needed a change.
+      Next time, commit the raw answers.
    c. Bring her as a question: supporting characters' Stress. The Game Screen and Reference Sheets p. 2 halve it
       for all supporting characters; Core p. 278 only for those with one value. No ruling yet.
    d. Second pass on the 84 items marked needs_second_pass (checked before checks 6 to 19 were added).

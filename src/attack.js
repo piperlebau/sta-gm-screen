@@ -28,7 +28,8 @@ const defTalent = T => (hasTalent(T, "Warrior's Spirit") ? "Warrior's Spirit" : 
 // the target's position for this attack (rules.js attackStance): a ranged attack opposed is one into cover (p. 287)
 const atkStance = (T, m) => attackStance(T, {melee: m, far: !!($("#kFar") && $("#kFar").checked), cover: !m && $("#kO").checked});
 // Escalation for this weapon, if any is still to pay: gear a crew member obtains (Core p. 239: Esc. N from the weapons table,
-// once per kind), or an NPC's Escalation option (p. 347: 1 Threat, kept in c.esc)
+// once per kind), or an NPC's Escalation option, which the GM adds as the NPC enters
+// the scene (p. 347: 1 Threat, or its number, R128; kept in c.esc)
 function atkEsc(A, w) {
   if (!A || !w) return null;
   if (isCrew(A)) {
@@ -36,7 +37,7 @@ function atkEsc(A, w) {
     return n && !list(A.drawn).includes(w.name) && !stdIssueWpn(A, w) ? {gear: true, n, label: "Just obtained: Escalation " + n + ", adds " + n + " Threat"} : null;
   }
   const k = escCost(A, w.name);
-  return escAdded(A, w.name) ? null : {gear: false, n: k, label: "An Escalation option: add it now for " + k + " Threat"};
+  return escAdded(A, w.name) ? null : {gear: false, n: k, label: "An Escalation option not added yet: " + k + " Threat, as they enter the scene (Core p. 347)"};
 }
 function escPay(A, w, esc) {
   if (esc.gear) {
@@ -44,9 +45,9 @@ function escPay(A, w, esc) {
     A.drawn = list(A.drawn).concat(w.name);
     addLog(A.name + " obtains " + w.name + ": Escalation " + esc.n + ", +" + esc.n + " Threat (Core p. 239).", A.sceneId);
   } else {
-    state.threat = crewSide(A) ? state.threat + esc.n : Math.max(0, state.threat - esc.n);
+    state.threat = Math.max(0, state.threat - esc.n); // the GM's spend, for an ally too (ruling R105)
     A.esc = list(A.esc).concat(w.name);
-    addLog(A.name + " gets " + w.name + " (Escalation, " + (crewSide(A) ? "+" : "") + esc.n + " Threat, Core p. 347).", A.sceneId);
+    addLog(A.name + " gets " + w.name + " (Escalation, " + esc.n + " Threat spent, Core p. 347).", A.sceneId);
   }
   pools();
 }
@@ -85,7 +86,7 @@ function attackDlg(c) {
       </select><div id="kIRo" class="k-row" hidden><span class="k-cap">Injury</span><p class="k-readout"><span class="k-ro-key" id="kIRoK"></span><span class="k-ro-txt" id="kIRoT"></span></p></div><div id="kChW" hidden><label for="kCh">Charged: took the Prepare minor action first</label><select id="kCh">
       <option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option>
       <option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option>
-      <option value="Area">Yes, Area: severity 1 less, and it can hit others nearby</option></select></div><label class="chk" id="kOneW" hidden>
+      <option value="Area">Yes, Area: severity 1 less, and it can hit others in the same zone for 1 Momentum each</option></select></div><label class="chk" id="kOneW" hidden>
       <input id="kOne" type="checkbox"> Used in one hand<span class="hint">: a two-handed weapon, Difficulty +1</span></label>
       <label class="chk" id="kEscW" hidden><input id="kEsc" type="checkbox"> <span id="kEscL"></span></label><label class="chk">
       <input id="kO" type="checkbox"> Opposed<span class="hint">: the target is aware and defending in melee, or is in cover</span></label>
@@ -235,12 +236,12 @@ function attackInput(ev) {
     one = oneHandDiff(w, $("#kOne").checked),
     diff = ($("#kO").checked ? Math.max(0, num("kOS", 0)) : m ? 1 : 2) + st.diff + one,
     deadly = $("#kI").value === "Deadly",
-    escT = esc && $("#kEsc").checked && !esc.gear && !crewSide(A) ? esc.n : 0,
+    escT = esc && $("#kEsc").checked && !esc.gear ? esc.n : 0,
     dw = deadlyWords(A),
-    // an adversary needs the Threat: Personal Threat pays the Deadly 1 first (Core p. 346); the Escalation option is the pool's
+    // an adversary needs the Threat for a Deadly attack, from Personal Threat or the pool in the order set on the card (Core p. 346); the Escalation option is the pool's
     // (ruling R105). A rule that may make it free is the roller's to tick, so it doesn't block here.
     dNeed = deadly && !dw.free && !dw.maybe.length ? 1 : 0,
-    broke = A && !crewSide(A) && (state.threat < escT || !threatPay(A, dNeed, state.threat - escT, false, ptPays(A)).ok);
+    broke = A && (state.threat < escT || (!crewSide(A) && !threatPay(A, dNeed, state.threat - escT, false, ptPays(A)).ok));
   $("#kSum").textContent =
     "Difficulty " +
     diff +
@@ -306,8 +307,8 @@ onDlg("k", b => {
       crew = crewSide(T),
       useM = crew && $("#kDM").checked ? Math.min(state.momentum, db.cost) : 0,
       addT = crew ? db.cost - useM : 0,
-      // bought dice: a player pays Momentum or adds Threat, an NPC spends Threat (Core pp. 255 and 256); an NPC with Personal
-      // Threat pays from that first, ally or adversary (pp. 346 and 347)
+      // bought dice: a player or an ally pays Momentum or adds Threat, an adversary spends Threat (Core pp. 255 and 347); an NPC with Personal
+      // Threat may pay from that, ally or adversary, in the order set on its card (pp. 346 and 347)
       tPay = threatPay(T, crew ? addT : db.cost, state.threat, crew, ptPays(T));
     if (!again && !tPay.ok) {
       $("#kOR").textContent =
@@ -540,7 +541,8 @@ onDlg("r=applyhit", () => {
   if ($("#dlgBody").oninput) $("#dlgBody").oninput();
 });
 // the defender won an opposed attack (Core pp. 256 and 290): they gain 1 Momentum per success short. They may spend 2 to
-// Counterattack, hitting the attacker with one of their weapons; the rest is saved (crew: the Momentum pool; NPCs: Threat)
+// Counterattack, hitting the attacker with one of their weapons, or spend it on anything else, as if they had succeeded (p. 256);
+// what isn't spent is saved (crew: the Momentum pool; NPCs: Threat)
 function oppWinBox(a, T, gain) {
   const A = state.chars.find(x => x.id === a.attackerId),
     crew = crewSide(T),
@@ -559,7 +561,7 @@ function oppWinBox(a, T, gain) {
         <span><label for="kCI">Injury</label><select id="kCI"><option>Stun</option><option>Deadly</option></select></span></div>
         <div class="trkBtns"><button type="button" class="btn pri" data-r="counter">Counterattack ${A.name}</button>`
       : html`<div class="trkBtns">`
-  }<button type="button" class="btn${gain >= 2 && A && ws.length ? "" : " pri"}" data-r="oppbank">${save}</button></div><p class="sub">In melee, ${T.name} may instead move out of Reach (Core p. 290).</p><p class="sub" id="kCWarn"></p></div>`;
+  }<button type="button" class="btn${gain >= 2 && A && ws.length ? "" : " pri"}" data-r="oppbank">${save}</button></div><p class="sub">In melee, ${T.name} may instead move out of Reach (Core p. 290). The Momentum can also go on any other spend: save it first, then spend it (p. 256).</p><p class="sub" id="kCWarn"></p></div>`;
 }
 function oppKeep(T, n) {
   if (n <= 0) return "";
@@ -594,7 +596,7 @@ onDlg("r=counter", () => {
     deadly = type === "Deadly";
   if (!w) return;
   if (deadly && !injuryOpts(w).includes("Deadly")) return ($("#kCWarn").textContent = w.name + " can only Stun.");
-  // Deadly: crew add 1 Threat, NPCs pay 1 (Core p. 290), Personal Threat first for an NPC that holds it (pp. 346 and 347);
+  // Deadly: crew and allies add 1 Threat, adversaries spend 1 (Core p. 290), from Personal Threat or the pool in the order set on the card (pp. 346 and 347);
   // Killer's Instinct and the like make it free (p. 153, for NPCs too, p. 349; rules.js deadlyFreeBy)
   const dCost = deadly && !deadlyWords(T).free ? 1 : 0,
     dPay = threatPay(T, dCost, state.threat, crewSide(T), ptPays(T));

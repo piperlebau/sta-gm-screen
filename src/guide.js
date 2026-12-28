@@ -6,7 +6,7 @@ function guideHit(c) {
     p = pierced() ? 0 : protOf(c, hitStun()) + coverProt(),
     from = linkOf(c, state.chars) ? "from " + payOrderWords(c) : c.poolFirst ? "from the pool first, then Personal Threat (" + (c.pthreat || 0) + ")" : "from Personal Threat (" + (c.pthreat || 0) + ") first, then the pool",
     // p. 346: the pool, Personal Threat or both in any mix; the card's Pool first switch sets the order. An ally adds it (p. 347)
-    pay = c.ally ? "adding Threat equal to the severity, as an ally" : "spending Threat equal to the severity, " + from;
+    pay = c.ally ? "adding Threat equal to the severity, as an ally, or paying from Personal Threat (" + (c.pthreat || 0) + ")" : "spending Threat equal to the severity, " + from;
   const who =
     c.kind === "minor" || (c.kind === "support" && !c.stressMax)
       ? c.name + " cannot avoid Injuries."

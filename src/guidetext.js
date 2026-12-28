@@ -14,7 +14,7 @@ function guideRollSteps(g) {
         g.n +
         "d20" +
         (g.buy
-          ? ": 2, plus " + g.buy + " bought for " + g.cost + (g.crew ? " Momentum (add Threat for any you cannot pay)." : " Threat.")
+          ? ": 2, plus " + g.buy + " bought for " + g.cost + (g.crew ? " Momentum (you may add Threat instead of any of it)." : " Threat.")
           : "."),
       g.po ? "Before rolling, spend 1 Determination and set one die to 1." : "",
       "Target number " + g.target + (g.tlabel ? " (" + g.tlabel + ")" : "") + ". Each die at or under it is 1 success.",

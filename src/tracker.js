@@ -253,14 +253,16 @@ function recordOn(t) {
         ? field("rThreat", "Threat spent to worsen it (0 to 3, from the pool)", 0, 0, 3)
         : raw(
             field("rDept", "Department rating used (or the ship's, if it assisted)", 3, 0, 5) +
-              field("rMom", "Momentum spent on additional progress (2 per extra box, from the pool)", 0, 0, 12, 2) +
+              field("rMom", "Momentum spent on additional progress (2 per extra box)", 0, 0, 12, 2) +
+              field("rMomR", "How much of it came straight from this roll, not the pool", 0, 0, 12) +
               field("rComp", "Complications used to reduce Impact", 0, 0, 5)
           )
     }${!isC(t) && sqs.length ? html`<label for="rSq">Worked by a squad</label><select id="rSq"><option value="">No squad</option>${sqs.map(x => html`<option value="${x.id}">${x.name}: Impact +${String(sqBonus(x))}</option>`)}</select>` : ""}<p id="rOut" class="out"></p>${guideOn() ? raw(guideTrack(t)) : ""}
       <p class="sub">Impact = rating, less Resistance ${t.res} (never below 1)${isC(t) ? ", plus Threat." : ", plus 1 per 2 Momentum, less 1 per complication."}</p>`,
     "Fill boxes",
     () => {
-      // the Momentum or Threat spent comes out of its pool (Core pp. 271 and 331): 2 Momentum a box, or 1 to 3 Threat
+      // Momentum may come from this roll, the pool or both (Core p. 261), so only the pool's part is taken from it: 2 a box
+      // (p. 271). A consequence takes 1 to 3 Threat (p. 331)
       const p = trackPay(t);
       if (p.short) return;
       if (p.mom) state.momentum -= p.mom;
@@ -269,7 +271,7 @@ function recordOn(t) {
         threatSpent(p.thr); // The Will of the Prophets (play.js)
       }
       if (p.mom || p.thr) {
-        addLog(t.name + ": spent " + (p.mom ? p.mom + " Momentum on extra progress." : p.thr + " Threat to worsen it."), cur().id);
+        addLog(t.name + ": spent " + (p.mom ? p.mom + " Momentum from the pool on extra progress." : p.thr + " Threat to worsen it."), cur().id);
         save();
         pools();
       }
@@ -289,7 +291,7 @@ function recordOn(t) {
         " of " +
         t.size +
         "." +
-        (p.mom ? " Takes " + p.mom + " Momentum from the pool (" + state.momentum + " now)." : "") +
+        (p.mom ? " Takes " + p.mom + " Momentum from the pool (" + state.momentum + " now), the rest from the roll." : "") +
         (p.thr ? " Takes " + p.thr + " Threat from the pool (" + state.threat + " now)." : "") +
         (p.short ? " The pool only has " + (isC(t) ? state.threat + " Threat." : state.momentum + " Momentum.") : "");
       $("#rOut").className = p.short ? "alert" : "out";
@@ -299,7 +301,8 @@ function recordOn(t) {
 }
 // what recording progress takes from the pools: whole boxes of Momentum (2 each), or the Threat spent on a consequence
 function trackPay(t) {
-  const mom = isC(t) ? 0 : 2 * Math.floor(Math.max(0, num("rMom", 0)) / 2),
+  const all = isC(t) ? 0 : 2 * Math.floor(Math.max(0, num("rMom", 0)) / 2),
+    mom = Math.max(0, all - (isC(t) ? 0 : clamp(num("rMomR", 0), 0, all))),
     thr = isC(t) ? Math.max(0, Math.min(3, num("rThreat", 0))) : 0;
   return {mom, thr, short: mom > state.momentum || thr > state.threat};
 }
