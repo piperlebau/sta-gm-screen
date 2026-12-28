@@ -788,7 +788,9 @@ function setup() {
     ),
     tm = talentMods(rows, roll.tal, base),
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
-    cost = db.cost + tm.cost + xmC,
+    // bonus Momentum with no success condition pays for bought dice first (Core p. 260; talentfx.js pre)
+    bon = $("#rUseM").checked ? Math.min(tm.pre, db.cost) : 0,
+    cost = db.cost - bon + tm.cost + xmC,
     useM = Math.min(pub.momentum, $("#rUseM").checked ? cost : xmC),
     rep = pRepOn() ? repOf(c) : null, // Reputation in place of the department (Core p. 169)
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : rep != null ? rep : (c.departments || {})[$("#rDept").value] || 0; // Collaboration: the ally's rating
@@ -802,6 +804,7 @@ function setup() {
   return {
     n: Math.max(1, db.n - tm.drop),
     cost,
+    bon,
     useM,
     addT: cost - useM + tm.threat,
     gain: tm.gain, // The Spice of Life: 1 Momentum into the pool before the dice (the GM screen adds it, boot.js)
@@ -909,7 +912,8 @@ function rollInfo() {
     (s.xmaj ? "Second major action: +1, and " + extraMajorCost(me, pAtk()) + " Momentum" + (swiftOne(me, pAtk()) ? " (Fire at Will, if the first was also an Attack)" : "") + ". " : "") +
     (s.diff !== s.base ? "Difficulty " + s.diff + " after talents. " : "") +
     (s.fat.needPick ? "Choose the attribute that shuts down: tap Fatigued on your card. " : "") +
-    (s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
+    (s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "") +
+    (s.bon ? " " + s.bon + " bonus Momentum pays for dice." : "");
   if (roll.applied) $("#rCost").textContent = s.cost ? "Costs for this roll are already paid." : "";
   if (g) {
     const as = roll.call && roll.call.assist,
@@ -1060,7 +1064,7 @@ function showResult() {
   let h = html`<div class="rHead"><div class="rVerdict"><p class="rWord ${op0 ? "cost" : t.ok ? "ok" : "bad"}">${word}</p><p class="rWhy">${line}</p><p id="rSent" aria-live="polite"></p></div><div class="dice rDice">${raw(dice)}</div></div>`;
   if ((roll.assist || roll.assist2) && t.lead === 0 && t.aS)
     h += '<p class="sub">The ship\'s die succeeded, but it only counts when you score at least one success yourself.</p>';
-  if (s.tm) h += talentResult(s.tm, t.ok, s.diff);
+  if (s.tm) h += talentResult(s.tm, t.ok, s.diff, s.bon);
   if (t.comps) {
     roll.ctraded = roll.ctraded || [];
     h += html`<div class="rSec"><p class="k-group-label">${t.comps}${t.comps === 1 ? " complication: something goes wrong" : " complications: things go wrong"}</p><p class="sub">The GM names the problem, and it becomes a trait. Or trade it: the GM gains 2 Threat instead.</p>${Array.from(

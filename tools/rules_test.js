@@ -966,6 +966,16 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     eq("Chief Medical Officer (Core p. 137): an assisted Medicine task, 1 bonus Momentum; not unassisted, not another department, not another role",
       [cmo({dept: "medicine", assisted: true}), cmo({dept: "medicine"}), cmo({dept: "science", assisted: true}), mods(pc([], {role: "Ship's Doctor"}), {dept: "medicine", assisted: true}).after.length],
       [[1], [], [], 0]);
+    {
+      const ctx = {crew: true, diff: 2, atk: "melee", deadly: true}, rowOf = (k, n, x, role) => R.talentRows(Object.assign({name: "H", special: [{name: n}]}, k), Object.assign({}, ctx, x), role)[0],
+        gm = {kind: "notable"}, al = {kind: "notable", ally: true}, pc = {kind: "pc"};
+      eq("who pays a talent's Threat: an adversary spends, an ally or player character adds (Core p. 347)", [gm, al, pc].map(k => /may (\w+) 1 Threat/.exec(rowOf(k, "Choose to Live", {}, "target").s)[1]), ["spend", "add", "add"]);
+      eq("an NPC's Extra Effort costs Threat, not Stress (A&A p. 77)", [gm, pc].map(k => { const r = rowOf(k, "Extra Effort", {atk: ""}); return [R.talentMods([r], {[r.key]: {on: true}}, 3).stress, /Threat/.test(r.s)]; }), [[0, true], [3, false]]);
+      const ph = rowOf(pc, "Deltan Pheromones", {atk: ""}), m = R.talentMods([ph], {[ph.key]: {on: true}}, 2);
+      check("bonus Momentum with no success condition: pays for dice, and the rest shows on a failure too (Species p. 39, Core p. 260)", m.pre === 3 && /2 bonus Momentum, to spend now on Immediate/.test(String(R.talentResult(m, false, 2, 1))) && !/bonus/.test(String(R.talentResult(m, true, 2, 3))));
+      eq("The Shroud: a player character's trait, an NPC's +3 (Species p. 59, Core p. 361)", [rowOf(pc, "The Shroud", {}, "foe").e.fx.diff, rowOf(al, "The Shroud", {}, "foe").e.fx.diff], [1, 3]);
+      eq("Paranoia: the Romulan ability, not the Terran talent (Core p. 110, Species p. 109)", ["Romulan", "Terran"].map(sp => R.talentMoment([{name: "A", special: [{name: "Paranoia"}]}], "first", () => sp, 1).length), [1, 0]);
+    }
     eq("Open and Insightful (Species p. 101): assisting with Insight or Reason, a re-roll and 1 bonus Momentum; not with Control",
       [[mods(pc([{name: "Open and Insightful"}]), {asAttr: "insight"}, "assist").re.length, mods(pc([{name: "Open and Insightful"}]), {asAttr: "reason"}, "assist").after[0].bonus], ns(pc([{name: "Open and Insightful"}]), {asAttr: "control"}, "assist")],
       [[1, 1], []]);

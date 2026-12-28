@@ -56,7 +56,7 @@ function callTalHtml(c) {
   const rows = callTalRows(c);
   return rows.length
     ? html`<div class="talBox" id="cTal"><p class="sub">Their talents that may apply (only you see these). Tick one to use it.</p>${rows.map(
-        r => html`<div class="talRow"><label class="chk"><input type="checkbox" data-ctk="${r.key}"> <span><b>${r.label}</b> <span class="talW">${r.w}:</span> ${r.e.s}</span></label></div>`
+        r => html`<div class="talRow"><label class="chk"><input type="checkbox" data-ctk="${r.key}"> <span><b>${r.label}</b> <span class="talW">${r.w}:</span> ${r.s}</span></label></div>`
       )}</div>`
     : "";
 }

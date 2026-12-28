@@ -403,7 +403,9 @@ function rollSetup() {
     // count: a ship action is helped by the ship and up to one character, unless the GM allows more (p. 178)
     // Project Manager (Technical Manual p. 11): the holder's project team assists at no extra cost
     xa = tm.freeAssist ? 0 : extraAssists(!!($("#rShip") && $("#rShip").value), num("rAT", 0), num("rAT2", 0)),
-    cost = db.cost + tm.cost + xa + xm.cost,
+    // bonus Momentum with no success condition pays for bought dice first (Core p. 260; talentfx.js pre): it can't be saved
+    bon = side !== "crew" || $("#rUseM").checked ? Math.min(tm.pre, db.cost) : 0,
+    cost = db.cost - bon + tm.cost + xa + xm.cost,
     // a Direct or a second major action comes out of Momentum and never becomes Threat (pp. 264, 289; ruling R03); the
     // rest from Momentum first only when "Pay with Momentum first" is ticked
     dirC = xm.cost,
@@ -429,6 +431,7 @@ function rollSetup() {
     deptKey: repOn() ? "" : $("#rDept").value,
     buy: db.buy,
     cost,
+    bon,
     xa,
     xm,
     side,
@@ -437,7 +440,7 @@ function rollSetup() {
     addT: (side === "crew" ? tm.threat - tm.ownT : tm.threat) + nvPay.add + pay.add,
     spendT: (side === "gm" ? tm.spendT - tm.ownT : tm.spendT) + nvPay.pool + pay.pool,
     // the Threat spent from the pool on bought dice alone (No Idle Threat gives it back)
-    diceT: side === "gm" ? Math.min(db.cost, pay.pool) : 0,
+    diceT: side === "gm" ? Math.min(db.cost - bon, pay.pool) : 0,
     nvPay,
     pay,
     dT,
@@ -684,7 +687,8 @@ function rollInput(ev) {
         : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".")) +
       (s.xa ? " That includes 1 for the second assistant: only the first is free (Core p. 255)." : "") +
       (s.xm.cost ? " That includes " + s.xm.cost + " for " + (s.xm.dir ? "Direct." : "the second major action.") : "");
-  // Personal Threat pays first (Core pp. 346 and 347; the card's switch turns that round)
+  if (s.bon) t += " " + s.bon + " bonus Momentum pays for dice.";
+  // Personal Threat pays first, unless the card's switch says the pool does (Core pp. 346 and 347: any combination)
   if (s.pay.personal && c)
     t +=
       " " +
@@ -925,7 +929,7 @@ function rollShow() {
         : ""
     }</div>`;
   } else {
-    if (s.tm) h += talentResult(s.tm, ok, s.diff);
+    if (s.tm) h += talentResult(s.tm, ok, s.diff, s.bon);
     // No Idle Threat (A&A pp. 67, 82): on a failure, the Threat spent on bought dice comes back
     if (s.tm && s.tm.refund && !ok && s.diceT && roll.applied)
       h += roll.refunded
