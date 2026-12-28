@@ -246,6 +246,11 @@ History is in CHANGELOG.md. This list holds only what is open.
 3e. **12-27, in progress: ruling audit** (her call: rulings may rest on lead misstatements). 127 active rulings + 39
    book issues in /tmp/ra/items-00..03.json, brief tools/recheck/ruling_brief.md, verify with
    tools/recheck/ruling_verify.py. Bring her only the ones needing review, as fresh questions with quotes and pages.
+3e2. **12-28: ruling audit decisions done.** 45 rulings touched (field audit_1227 in rulings.json says what and why).
+   Code still to change to match: R03 (no Threat for an extra major action), R08, R14, R17, R34, R41 (patched
+   breaches count), R42, R83, R87, R90 (TM p. 41 uniform eras), R91 (stardate from 2323), R98 (success needed in any
+   combat), R102, R109, R118, R122, R123, R145, R146 (+1 per extra breach), R147, R22. Then the 194 claim-check
+   findings (lead reads each page first), the second pass on /tmp/fc/before-addendum2.txt, then Part 2.
 3f. **Feature request (12-27, when convenient): cast tracker.** A campaign-long list of supporting characters and
    recurring NPCs. Players see the supporting cast with stats so they can pick who to play (Core p. 144); recurring
    NPCs are GM-only. 12-27: she suggests two separate lists (Supporting cast, Recurring NPCs). Recurring NPCs:
