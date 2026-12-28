@@ -288,13 +288,22 @@
     [
      "core",
      256
+    ],
+    [
+     "core",
+     258
+    ],
+    [
+     "core",
+     282
     ]
    ],
-   "basis": "silent",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "social.js",
-   "source": "CHANGELOG 12-09"
+   "source": "CHANGELOG 12-09",
+   "audit_1227": "Kept 12-27; it follows 'External Factors in Opposed Tasks' (pp. 256 to 258), not a gap fill."
   },
   {
    "id": "R12",
@@ -914,10 +923,10 @@
   },
   {
    "id": "R42",
-   "date": "2026-12-01",
+   "date": "2026-12-27",
    "by": "owner",
    "topic": "Glancing Impact",
-   "ruling": "+2 Resistance only after the pilot wins an opposed Evasive Action roll, until the start of the pilot's next turn.",
+   "ruling": "Glancing Impact: taking the Evasive Action major action gives the piloted ship +2 Resistance until the start of the pilot's next turn. 2e Evasive Action has no roll of its own (p. 302), so 'succeed at' is read as taking it.",
    "pages": [
     [
      "core",
@@ -928,11 +937,12 @@
      302
     ]
    ],
-   "basis": "silent",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "rules.js glanceOn",
-   "source": "rules.js:182"
+   "source": "rules.js:182",
+   "audit_1227": "Revised 12-27: the old reading (only after winning an opposed roll) only helped later attacks."
   },
   {
    "id": "R43",
