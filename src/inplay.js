@@ -101,7 +101,7 @@ function cipDerive(c, ctx) {
 function cipOpenText(o) {
   if (!o) return "";
   const p = [];
-  if (o.values) p.push(o.values + (o.values === 1 ? " value" : " values") + " (each gives 1 Determination when named)");
+  if (o.values) p.push(o.values + (o.values === 1 ? " value" : " values") + " (each gives 1 Determination when defined during a task it applies to)");
   if (o.focuses) p.push(o.focuses + (o.focuses === 1 ? " focus" : " focuses"));
   if (o.talents) p.push(o.talents + (o.talents === 1 ? " talent" : " talents"));
   if (o.depts && o.depts.length) p.push("departments at " + o.depts.join(", "));

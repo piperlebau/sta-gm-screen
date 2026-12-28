@@ -3277,6 +3277,46 @@
    "replaced_by": "",
    "where": "rules.js shipTalentMods, buildShip",
    "source": "inference under R157 while fixing the 12-27 findings; for her review. The Core has no capacity rating (p. 186), and TM p. 16 adds its bonus after Extensive Shuttlebays, which raises Readiness (p. 223)."
+  },
+  {
+   "id": "R163",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "'Gain N Protection'",
+   "ruling": "'You gain N Protection' (Feral Aggression) is a bonus that adds to armour, like '+N Protection'.",
+   "pages": [
+    [
+     "species",
+     29
+    ],
+    [
+     "core",
+     351
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js TALENT_PROT",
+   "source": "inference under R157 while fixing the 12-27 findings; for her review. R106 covers '+N Protection' and 'Protection N', not this wording. To gain 1 is to have 1 more; read as a rating, the talent would do nothing for anyone in armour. The app counted it as a rating before."
+  },
+  {
+   "id": "R164",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "Old as Dirt: no dice",
+   "ruling": "Spending Determination for Old as Dirt succeeds without rolling, so it gives no Momentum and no complications.",
+   "pages": [
+    [
+     "species",
+     53
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js oldAsDirt",
+   "source": "inference under R157 while fixing the 12-27 findings; for her review. The book says the character automatically succeeds at that task roll; an automatic success replaces the roll."
   }
  ]
 }

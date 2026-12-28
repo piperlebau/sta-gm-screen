@@ -258,7 +258,7 @@ async def table(b):
         check("hit notes on the phone have tappable words", await pl.locator('#pNoteBar [data-term="shaken"]').count() == 1 and await pl.locator('#pNoteBar [data-term="piercing"]').count() == 1)
         await pl.click('#pNoteBar [data-term="shaken"]'); await pl.wait_for_timeout(100)
         tip = await pl.inner_text("#pNoteBar .termTip")
-        check("tapping a word explains it, with the page", "Shaken." in tip and "The captain picks one result" in tip and "Core pp. 308 to 309" in tip, tip)
+        check("tapping a word explains it, with the page", "Shaken." in tip and "the highest-ranking character aboard, picks or rolls one result" in tip and "Core pp. 308 to 309" in tip, tip)
         await pl.click('#pNoteBar [data-term="piercing"]'); await pl.wait_for_timeout(100)
         check("tapping another word swaps the explanation", "ignores the target's Resistance" in await pl.inner_text("#pNoteBar .termTip"))
         await pl.click('#pNoteBar [data-term="piercing"]'); await pl.wait_for_timeout(100)

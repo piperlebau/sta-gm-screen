@@ -37,8 +37,8 @@ function genPrompt(desc, cat) {
     "Attacks: 1 to 3, chosen only by name from this list: " +
     wp +
     ".\n" +
-    "Special rules must come from this list, each naming the specific task it covers: Familiarity (that task is 2 Difficulty easier); Proficiency (first bought d20 is free on that task); Guidance (re-roll the d20 when assisting in that way); Threatening (re-roll one d20 when buying dice with Threat on that task); Substitution (use a different named department for that task); Additional Threat Spend (spend 1 Threat for a named small benefit); Menacing 1 (add 1 Threat when this NPC enters a scene).\n" +
-    "Values are short first-person statements of belief. Protection is 0, or 1 if they wear armour.\n\n" +
+    "Special rules must come from this list, each naming the specific task it covers: Familiarity (it may reduce that task's Difficulty by 2, minimum 0); Proficiency (first bought d20 is free on that task); Guidance (re-roll the d20 when assisting in that way); Threatening (re-roll one d20 when buying dice with Threat on that task); Substitution (use a different named department for that task); Additional Threat Spent (on tasks with a named department, it may spend 1 Threat for a named small benefit); Menacing 1 (add 1 Threat when this NPC enters a scene).\n" +
+    "Values are short first-person statements of belief. Protection is 0, or what they wear: 1 for an armored vest, 2 for body armor, 3 for a personal forcefield.\n\n" +
     'Reply with only a JSON object, no other text: {"name":string,"category":"minor"|"notable"|"major","species":string,"blurb":string (max 15 words),"traits":[species, role],"values":[string],"focuses":[string],"attributes":{control,daring,fitness,insight,presence,reason},"departments":{command,conn,engineering,medicine,science,security},"protection":number,"attacks":[{"name":string}],"special":[{"name":string,"text":string (one sentence)}],"notes":string (two sentences: personality and how to play them)}'
   );
 }

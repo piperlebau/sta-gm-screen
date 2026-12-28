@@ -68,10 +68,10 @@ function npcValueDlg(c) {
         c.ally ? (pay.personal ? pay.personal + " Personal Threat" + (pay.add ? ", add " + pay.add + " Threat" : "") : "add " + NPC_VALUE + " Threat") : "spend " + NPC_VALUE + " Threat"
       }</button>${
         hasSpecial(c, "More Latinum Than You Can Imagine") && npcSpend(c, 1, state.threat, !!c.ally).ok
-          ? html`<button type="button" class="btn" data-nv="bargain">It helps, in a Bargain over valuable items: 1 Threat (More Latinum Than You Can Imagine, A&amp;A p. 75)</button>`
+          ? html`<button type="button" class="btn" data-nv="bargain">It helps, in a social conflict with a Bargain over valuable items: 1 Threat (More Latinum Than You Can Imagine, A&amp;A p. 75)</button>`
           : ""
-      }<button type="button" class="btn" data-nv="hurt">It works against them: +${String(NPC_VALUE)} Personal Threat</button></div>
-      <p class="hint">NPCs have no Determination. Spending: ${linkOf(c, state.chars) ? payOrderWords(c) : c.poolFirst ? "the pool first, then Personal Threat" : "Personal Threat first, then the pool"} (${String(c.pthreat || 0)} Personal Threat now; switch on the card)${pay.ok ? "" : html`: not enough Threat`}. Against them, the 3 go on their Personal Threat, even past its starting amount.</p><p class="cite">Rules: Core pp. 262 and 346${c.ally ? ", 347" : ""}.</p>`,
+      }<button type="button" class="btn" data-nv="hurt">It works against them: a complication, then +${String(NPC_VALUE)} Personal Threat</button></div>
+      <p class="hint">NPCs have no Determination. Spending: ${linkOf(c, state.chars) ? payOrderWords(c) : c.poolFirst ? "the pool first, then Personal Threat" : "Personal Threat first, then the pool"} (${String(c.pthreat || 0)} Personal Threat now; switch on the card)${pay.ok ? "" : html`: not enough Threat`}. Against them: name the complication, which can make an action harder or stop it. The 3 go on their Personal Threat, even past its starting amount.</p><p class="cite">Rules: Core pp. 262 and 346${c.ally ? ", 347" : ""}; Allies and Adversaries p. 12.</p>`,
     null,
     null,
     null
@@ -84,7 +84,7 @@ onDlg("nv", b => {
   const v = $("#nvWhich").value;
   if (b.dataset.nv === "hurt") {
     c.pthreat = (c.pthreat || 0) + NPC_VALUE;
-    addLog(c.name + "'s value “" + v + "” works against them: +" + NPC_VALUE + " Personal Threat (Core p. 346).", c.sceneId);
+    addLog(c.name + "'s value “" + v + "” works against them: give them a complication; +" + NPC_VALUE + " Personal Threat (Core p. 346, A&A p. 12).", c.sceneId);
   } else {
     const cost = npcValueCost(c, b.dataset.nv === "bargain"),
       pay = npcSpend(c, cost, state.threat, !!c.ally);

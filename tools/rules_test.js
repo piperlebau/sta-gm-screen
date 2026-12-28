@@ -848,7 +848,7 @@ check("talents: found in special rules or notes", R.hasTalent({special: [{name: 
   check("fill in now: the final limits apply (Untapped Potential caps departments at 4)", r.issues.some(x => /Departments go over the limit: 4/.test(x)), r.issues);
   r = R.cipDerive(Object.assign({}, full, {talents: [], later: {command: 3, conn: 3}}), ctx(vulcan));
   check("fill in now: each of 3, 2, 2 and 1 is used once", r.issues.some(x => /Each of 3, 2, 2 and 1/.test(x)) && r.dp.conn === 0, [r.issues, r.dp]);
-  eq("in play: the open slots in words", R.cipOpenText({values: 3, focuses: 6, talents: 4, depts: [3, 2, 2, 1]}), "3 values (each gives 1 Determination when named); 6 focuses; 4 talents; departments at 3, 2, 2, 1");
+  eq("in play: the open slots in words", R.cipOpenText({values: 3, focuses: 6, talents: 4, depts: [3, 2, 2, 1]}), "3 values (each gives 1 Determination when defined during a task it applies to); 6 focuses; 4 talents; departments at 3, 2, 2, 1");
 }
 
 // ---- extra dice (Core p. 255 and p. 257)
@@ -1018,9 +1018,9 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("Durability: Protection 2 is a rating, not added (Core p. 155; R106)", [R.crewProtection({special: [{name: "Durability"}]}, 0, "Human", false), R.crewProtection({special: [{name: "Durability"}]}, 1, "Human", false), R.crewProtection({special: [{name: "Durability"}]}, 3, "Human", false)], [2, 2, 3]);
   eq("Protection: a rated species ability and armour, the higher counts; a bonus adds (R106)", [R.crewProtection({}, 1, "Changeling", false), R.crewProtection({}, 1, "Klingon", false), R.crewProtection({special: [{name: "Ablative Hide"}]}, 1, "Brikar", false), R.crewProtection({special: [{name: "Duranium Polyalloy Construction"}]}, 1, "Android", true)], [2, 2, 3, 3]);
   eq(
-    "Sourcebook talents: Ablative Hide and Feral Aggression are ratings, not bonuses (R106); Regenerative Healing +1 against Stun only (pp. 25, 29, 55)",
+    "Sourcebook talents: Ablative Hide is a rating (R106), Feral Aggression a bonus (R163); Regenerative Healing +1 against Stun only (pp. 25, 29, 55)",
     [R.talentProtection({special: [{name: "Ablative Hide"}]}, false), R.talentProtection({special: [{name: "Feral Aggression"}]}, true), R.talentProtection({special: [{name: "Regenerative Healing"}]}, false), R.talentProtection({special: [{name: "Regenerative Healing"}]}, true)],
-    [0, 0, 0, 1]
+    [0, 1, 0, 1]
   );
   const fist = R.speciesWeapons({special: [{name: "Martial Artist"}, {name: "Mean Right Hook"}, {name: "Applied Force"}]}, [{name: "Unarmed Strike", type: "Melee", injury: "Stun", severity: 2, qualities: ""}, {name: "Phaser"}], "Human");
   eq("Martial Artist, Mean Right Hook, Applied Force: the Unarmed Strike is Stun or Deadly, Intense, Severity +1; other weapons untouched (Core pp. 161, 162)", [fist[0].injury, fist[0].qualities, fist[0].severity, fist[1].severity], ["Stun, Deadly", "Intense", 3, undefined]);
@@ -1147,6 +1147,9 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("rest: breather 4, break 8, sleep all", [R.REST.breather, R.REST.break, R.REST.sleep >= 20], [4, 8, true]);
   eq("second major action: Fire at Will takes 1 off for an Attack only (Core p. 161)", [R.extraMajorCost({}, true), R.extraMajorCost({special: [{name: "Fire at Will"}]}, true), R.extraMajorCost({special: [{name: "Fire at Will"}]}, false)], [2, 1, 2]);
   eq("stardate: 1000 units a year from 2323; 44000 starts 2367 (Core p. 16; R91)", [R.stardateOf(2367, 1, 1), R.stardateOf(2323), R.stardateOf(2322, 5, 5), R.stardateOf(0), R.stardateOf(2371, 12, 31)], ["44000.0", "0.0", "", "", "48997.3"]);
+  eq("who holds Determination: player characters, and supporting characters with a value (Core pp. 144, 147)", [{kind: "pc"}, {kind: "support", values: ["x"]}, {kind: "support", values: []}, {kind: "major", values: ["x"]}].map(R.holdsDet), [true, true, false, false]);
+  eq("Multi-Discipline can't give the Commanding Officer benefit (Core p. 157)", [R.hasRole({kind: "pc", special: [{name: "Multi-Discipline (Commanding Officer)"}]}, "co"), R.hasRole({kind: "pc", special: [{name: "Multi-Discipline (Executive Officer)"}]}, "xo")], [false, true]);
+  eq("The Will of the Prophets and Clarity in Peace: Defeated doesn't matter (Core p. 102, Species p. 100)", [R.prophetsDue([{kind: "pc", defeated: true, species: "Bajoran", special: [{name: "The Will of the Prophets"}]}], 3).length, R.detAfter({id: "a", kind: "pc", sceneId: "s"}, -1, {crew: [{id: "b", kind: "pc", sceneId: "s", defeated: true, special: [{name: "Clarity in Peace"}]}]}).offers.map(o => o.k)], [1, ["clarity"]]);
   eq("second major action: 2 Momentum and +1 Difficulty", R.EXTRA_MAJOR, {cost: 2, diff: 1});
   eq(
     "Direct: 1 Momentum, none with Crisis Management",

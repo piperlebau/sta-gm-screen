@@ -12,9 +12,13 @@ const isCrew = c => c.kind === "pc" || c.kind === "support";
 // the players' side for Momentum and Threat: the crew, and an NPC the GM marks as an ally (Core p. 347)
 const crewSide = c => !!c && (isCrew(c) || !!c.ally);
 const usesStress = c => isCrew(c) && c.stressMax > 0;
-const usesThreat = c => c.kind === "notable" || c.kind === "major";
-// holds Personal Threat (Core p. 346): Notable and Major NPCs, and a Minor NPC or creature a special rule gives some (Tough,
-// A&A p. 16; rules.js npcRuleThreat). Only Notable and Major NPCs use it to Avoid Injury (usesThreat)
+const usesThreat = c => c.kind === "notable" || c.kind === "major" || (c.kind === "creature" && (c.pthreatMax || 0) > 0);
+// a Notable NPC avoids an Injury once a scene, a Major one without limit (Core p. 346). The app's own Creature kind doesn't say
+// which it is: under 6 Personal Threat it counts as Notable
+const avoidsOnce = c => c.kind === "notable" || (c.kind === "creature" && (c.pthreatMax || 0) < 6);
+// holds Personal Threat (Core p. 346): Notable and Major NPCs, a creature with some (Core p. 368), and a Minor NPC a special rule gives some (Tough,
+// A&A p. 16; rules.js npcRuleThreat). These use it to Avoid Injury (usesThreat); a Minor
+// NPC only with Durable (A&A p. 16) or a trait that makes it tougher than it looks (p. 22), in the Hit dialog
 const holdsPT = c => !!c && (usesThreat(c) || (!isCrew(c) && !isShip(c) && (c.pthreatMax || 0) > 0));
 // a Borg drone with an Adjunct Drone in the scene pays through Interlink Node too (rules.js linkOf; ruling R123)
 const ptPays = c => !!c && !isShip(c) && !isCrew(c) && (holdsPT(c) || !!linkOf(c, state.chars));
@@ -67,7 +71,7 @@ onDlg("payord", b => {
   renderRoster();
 });
 // after an NPC's split is applied: the Adjunct Drone's share (Interlink Node, A&A p. 39, R123), then Nalok's refund (A&A
-// p. 63, R124) unless o.nalok is false (the roller checks a roll's whole spend once). A sentence with a leading space, or "".
+// p. 59, R124) unless o.nalok is false (the roller checks a roll's whole spend once). A sentence with a leading space, or "".
 function npcPaid(c, pay, o) {
   let t = "";
   const a = pay && pay.link > 0 ? charById(pay.linkId) : null;
@@ -237,9 +241,9 @@ function sqLeave(c) {
 }
 // Interpose (1 Threat): the squad takes an attack aimed at an aligned NPC within Reach (Allies and Adversaries p. 11)
 function sqInterpose(c) {
-  if (state.threat < 1) return;
-  state.threat -= 1;
-  addLog(c.name + "'s squad interposes: the attack on an NPC within Reach targets the squad instead (1 Threat, Allies and Adversaries p. 11).", c.sceneId);
+  const pay = payThreat(c, 1, false);
+  if (!pay.ok) return;
+  addLog(c.name + "'s squad interposes: the attack on an NPC of their side within Reach targets the squad instead (1 Threat" + (pay.add ? " added" : "") + ", Allies and Adversaries p. 11).", c.sceneId);
   save();
   pools();
   renderRoster();
@@ -272,7 +276,7 @@ function sqBtns(c) {
       : ""
   }${c.squad ? html`<button class="btn" data-c="sqsplit">Split up</button>` : ""}`;
 }
-const sqLine = c => (c.squad ? html`<p class="cmean"><b>Squad</b> ${String(sqStanding(c))} of ${String(list(c.squad.members).length + 1)} standing: the leader rolls, ${String(sqMembers(c).length)} assist; attacks and Impact +${String(sqBonus(c))}; buys 1 die at most (Allies and Adversaries p. 11).</p>` : "");
+const sqLine = c => (c.squad ? html`<p class="cmean"><b>Squad</b> ${String(sqStanding(c))} of ${String(list(c.squad.members).length + 1)} standing: the leader rolls, ${String(sqMembers(c).length)} assist; the severity of Injuries it inflicts and Impact +${String(sqBonus(c))}; buys 1 die at most (Allies and Adversaries p. 11).</p>` : "");
 function cardHtml(c) {
   if (isShip(c)) return shipCardHtml(c);
   const fat = isFatigued(c),
@@ -288,7 +292,7 @@ function cardHtml(c) {
       .join(". ");
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
-    ${sqLine(c)}${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much more they can take. They mark it to shrug off a hit.</p>` : ""}${c.kind === "pc" ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values or a Directive fits the moment: a re-roll, a die set to 1, or a talent for the scene.</p>` : ""}${holdsPT(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}${linkOf(c, state.chars) ? "" : html`<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>`}` : ""}${linkOf(c, state.chars) ? html`<p class="cmean"><button type="button" class="lnk" data-c="payord">Spends ${payOrderWords(c)}</button> (change; Core p. 346, A&amp;A p. 39)</p>` : ""}
+    ${sqLine(c)}${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much they have suffered. They can take more, up to the maximum, to avoid an Injury.</p>` : ""}${holdsDet(c) ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values or a Directive fits the moment: a re-roll, a die set to 1, or a talent for the scene.</p>` : ""}${holdsPT(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}${linkOf(c, state.chars) ? "" : html`<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>`}` : ""}${linkOf(c, state.chars) ? html`<p class="cmean"><button type="button" class="lnk" data-c="payord">Spends ${payOrderWords(c)}</button> (change; Core p. 346, A&amp;A p. 39)</p>` : ""}
     <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? shut + " shut down. Tap to change." : "Tap to choose what shuts down."}">Fatigued: +1 Difficulty, ${shut ? shut + " shut down" : "choose " + (shutCount(c) > 1 ? "two attributes" : "an attribute") + " to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
@@ -299,8 +303,8 @@ function cardHtml(c) {
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="request">Request</button>`
     }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : k === "hinder" ? " (1 Stress)" : ""}</button>`)}
     <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${npcBtns(c)}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
-    ${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>${traumaOn() ? html`<button class="btn" data-c="trauma">Trauma and scars</button>` : ""}${fvOn() ? html`<button class="btn" data-c="fvtie">Fatigue and Values</button>` : ""}` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button><button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${
-      defyRecoverOk(c, speciesName(c), hitMission()) && !c.defeated ? html`<button class="btn" data-c="defy">Intense Defiance: recover 1 Stress</button>` : ""
+    ${c.kind !== "pc" && holdsDet(c) ? html`<button class="btn" data-c="value">Use a value</button>` : ""}${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>${traumaOn() ? html`<button class="btn" data-c="trauma">Trauma and scars</button>` : ""}${fvOn() ? html`<button class="btn" data-c="fvtie">Fatigue and Values</button>` : ""}` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button><button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${
+      defyRecoverOk(c, speciesName(c), hitMission()) && !c.defeated ? html`<button class="btn" data-c="defy">Just became Fatigued: Intense Defiance, add 2 Threat to recover 1 Stress</button>` : ""
     }${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn${sheetOpen.has(c.id) ? " on" : ""}" data-c="open" aria-expanded="${String(sheetOpen.has(c.id))}">${sheetOpen.has(c.id) ? "Hide sheet" : "Sheet"}</button>${veilBtn(c, c.hidden)}</div>${sheetOpen.has(c.id) ? raw(inlineSheet(c)) : ""}</div>`;
 }
@@ -665,9 +669,10 @@ function hitGate(c, R) {
 }
 const adaptOn = c => isCrew(c) && hasTalent(c, "Adaptive Shielding") && !!$("#hEnergy") && $("#hEnergy").checked;
 const hitMission = () => state.missionNo || 1;
-// an uncontrolled supporting character in the scene may take a player character's Injury instead (Core p. 145)
-const passWho = c => (c.kind === "pc" ? state.chars.filter(x => x.sceneId === c.sceneId && uncontrolled(x) && !x.defeated) : []);
-// Evade with Stress: Familiar with Suffering and Intense Defiance change how much (rules.js stressTaken)
+// an uncontrolled supporting character in the scene may take a player character's Injury instead (Core p. 145). A
+// supporting character a player is using this scene is a player character too (p. 144)
+const passWho = c => (c.kind === "pc" || (c.kind === "support" && !uncontrolled(c)) ? state.chars.filter(x => x.sceneId === c.sceneId && uncontrolled(x) && !x.defeated) : []);
+// Evade (Avoid Injury, Core p. 292; the owner's word, 12-11) with Stress: Familiar with Suffering and Intense Defiance change how much (rules.js stressTaken)
 const stressOpts = (c, sev, defy) => stressTaken(c, sev, {sceneId: c.sceneId, species: speciesName(c), defy});
 // a hit's choice as an LCARS action pill: what it is, then what it does (mockups G3, G4, J2)
 const hAct = (h, name, detail, pri) =>
@@ -771,8 +776,8 @@ function hitDlg(c) {
       } else if (usesThreat(c)) {
         const pay = npcSpend(c, sev, state.threat, !!c.ally),
           // Xirel's Personal Force Field (A&A p. 75): avoid at no Threat by burning the field out
-          pff = R.pff && !c.pffOut && !(c.kind === "notable" && c.avoided) ? hAct("pff", "Evade: burn out the force field", "No Threat. Its Protection from the field is gone.", !(c.ally || pay.ok)) : "";
-        if (c.kind === "notable" && c.avoided) note = " Already avoided once this scene.";
+          pff = R.pff && !c.pffOut && !(avoidsOnce(c) && c.avoided) ? hAct("pff", "Evade: burn out the force field", "No Threat. Its Protection from the field is gone.", !(c.ally || pay.ok)) : "";
+        if (avoidsOnce(c) && c.avoided) note = " Already avoided once this scene.";
         else if (c.ally)
           o = hAct("avoid", "Evade", (pay.personal ? pay.personal + " Personal Threat" + (pay.link ? ", " + pay.link + " by Interlink Node" : "") + (pay.add ? ", " : "") : "") + (pay.add ? "add " + pay.add + " Threat (an ally)" : "") + ". No Injury.", true);
         else if (pay.ok)
@@ -1170,8 +1175,8 @@ function editChar(c, kind) {
   const lim = [
     // the base maximum: what Trauma takes off is added back here (c.tsm; rules.js traumaSync)
     crew ? cell("eStress", "Max Stress", c ? c.stressMax + (c.tsm || 0) : k === "pc" ? stressMaxOf({attributes: A, departments: Dp}, stressTexts(c)) : 0, 0, 20, true) : "",
-    // every NPC: a Minor NPC or creature has none unless a special rule gives some (Tough, A&A p. 16)
-    !crew ? cell("ePT", "Personal Threat", c ? c.pthreatMax || 0 : ptBase(k), 0, 12, true) : "",
+    // every NPC: a Minor NPC has none unless a special rule gives some (Tough, A&A p. 16)
+    !crew ? cell("ePT", "Personal Threat", c ? c.pthreatMax || 0 : ptBase(k, 0), 0, 12, true) : "",
     cell("eProt", "Protection", c ? c.protection : 0, 0, 5, true)
   ];
   openDlg(
@@ -1181,7 +1186,7 @@ function editChar(c, kind) {
         crew
           ? k === "pc"
             ? "Max Stress follows Fitness (Control for Vulcans) until you type your own. "
-            : "Max Stress: 0 with no values, half Fitness with one, Fitness with two or more. "
+            : "Max Stress: 0 with no values; half Fitness, rounded up, with one; with two or more, the same as a main character (Fitness, or Control for a Vulcan, plus what their species and talents add). "
           : ""
       }<span id="eStressWhy"></span><span id="ePTWhy"></span></p>${row(
         "Forcefield",
@@ -1251,8 +1256,9 @@ function editChar(c, kind) {
     k === "pc" ? ev => formStress(c, ev) : !crew ? ev => formPT(c, k, ev) : null
   );
 }
-// an NPC's usual Personal Threat (Core p. 346): Notable 3, Major 6, others none
-const ptBase = k => (k === "major" ? 6 : k === "notable" ? 3 : 0);
+// an NPC's usual Personal Threat: Notable 3, Major 6 plus 1 for each value (Core p. 349), Minor none. A creature is a Notable
+// or Major NPC (p. 368), or a small one like a Minor NPC: the GM types it
+const ptBase = (k, values) => (k === "major" ? 6 + (values || 0) : k === "notable" ? 3 : 0);
 // the NPC form's Personal Threat follows the usual amount plus what special rules add (rules.js npcRuleThreat: Tough,
 // Born to the Darkness, Threatening; A&A pp. 16, 87 and 109) until the GM types a number of their own. A printed stat block
 // already includes them (ruling R73), so an NPC whose number doesn't match keeps it.
@@ -1260,14 +1266,16 @@ function formPT(c, k, ev) {
   const el = $("#ePT");
   if (!el) return;
   const rules = npcRuleThreat({kind: k, special: c ? c.special : [], notes: $("#eNotes") ? $("#eNotes").value : ""}),
-    want = ptBase(k) + rules.reduce((n, r) => n + r.n, 0);
+    want = ptBase(k, ($("#eVal") ? $("#eVal").value : "").split(/;/).filter(x => x.trim()).length) + rules.reduce((n, r) => n + r.n, 0);
   if (!ev) el.dataset.auto = !c || (c.pthreatMax || 0) === want ? "1" : "";
   else if (ev.target === el) el.dataset.auto = el.value === "" || +el.value === want ? "1" : "";
   if (el.dataset.auto) el.value = want;
   const said = rules.map(r => r.name + " +" + r.n + " (A&A p. " + r.page + ")").join(", ");
   $("#ePTWhy").textContent = rules.length
     ? "Personal Threat: " + said + (el.dataset.auto ? ", included." : ". Typed by hand: the rules give " + want + "; a printed stat block already includes them.")
-    : k === "minor" || k === "creature"
+    : k === "creature"
+      ? "Personal Threat: 3 for a Notable creature, or 6 plus 1 for each value for a Major one (Core pp. 349 and 368). A small one has none."
+      : k === "minor"
       ? "Personal Threat: none, unless a special rule gives some (Tough +2, A&A p. 16; write it in Notes)."
       : "";
 }
@@ -1652,7 +1660,6 @@ function endMissionDlg() {
   const pcs = state.chars.filter(c => c.kind === "pc"),
     hurt = state.chars.filter(c => isCrew(c) && (c.injuries || []).length),
     chal = pcs.filter(c => list(c.challenged).length),
-    thr = startingThreat(pcs.length),
     box = (id, on, text) => html`<label class="chk"><input type="checkbox" id="${id}"${on ? " checked" : ""}> ${text}</label>`;
   openDlg(
     "End the mission",
@@ -1660,7 +1667,7 @@ function endMissionDlg() {
       ${box("emDet", true, html`Determination back to 1 for every player character (each mission starts with 1)`)}
       ${box("emMom", true, html`Momentum to 0 (a mission starts with none); it is ${raw(state.momentum)} now`)}
       ${chal.length ? box("emChal", true, html`Ask players to rewrite their challenged values: ${chal.map(c => c.name).join(", ")}. They stay crossed out until rewritten`) : ""}
-      ${pcs.length ? box("emThr", false, html`Set Threat to ${raw(thr)} for the next mission (2 for each player character); it is ${raw(state.threat)} now`) : ""}
+      ${pcs.length ? html`${box("emThr", false, html`Set Threat to 2 for each player character present next mission; it is ${raw(state.threat)} now`)}${numStep("emThrN", "Player characters present", pcs.length, 0, 12)}` : ""}
       ${mains().length ? box("emDev", true, html`Personal logs and Reputation, one main character at a time`) : ""}
       ${state.devPending ? html`<p class="alert">Last adventure's personal logs are still waiting in Incoming. Finish them first: stopping this mission's walk part-way would replace them.</p>` : ""}
       ${hurt.length ? html`<p class="alert">Still injured: ${hurt.map(c => c.name).join(", ")}. Decide with the players what treatment happened between missions.</p>` : ""}
@@ -1701,7 +1708,7 @@ onDlg("endx", b => {
     did.push("players asked to rewrite challenged values");
   }
   if (on("emThr")) {
-    state.threat = startingThreat(pcs.length);
+    state.threat = startingThreat(num("emThrN", pcs.length));
     did.push("Threat " + state.threat);
   }
   // without the walk, this adventure's value notes and call back end here

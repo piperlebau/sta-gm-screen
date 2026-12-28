@@ -522,12 +522,12 @@ const GEN_CRULE = {
   immunePain: ["Immune to Pain", "Ignores Stun Injuries and cannot be Defeated by a Stun attack."],
   immunePoison: ["Immune to Poison", "Unaffected by poisons, venoms and toxins."],
   vacuum: ["Immune to Vacuum", "Takes no Injuries from hard vacuum or pressure extremes and cannot suffocate."],
-  incorporeal: ["Incorporeal", "+3 Protection (some special energy may ignore it); passes through rough terrain but not solid barriers."],
+  incorporeal: ["Incorporeal", "+3 Protection (some special energy may ignore it); passes through rough terrain but not larger or heavier barriers."],
   initiative: ["Initiative 2", "Takes two turns each round."],
   menacing: ["Menacing 2", "When it enters a scene, add 2 Threat."],
   mimicry: ["Mimicry", "Can copy a sound, scent or appearance it has encountered."],
   multiLimbed: ["Multi-Limbed", "When it hits with an attack, add 1 Threat."],
-  resilient: ["Resilient", "When it would suffer an Injury, roll a d20: at or under its Fitness, the Injury is ignored."],
+  resilient: ["Resilient", "When it would suffer an Injury, roll a d20: at or under its Fitness, the Injury is ignored. Roll before deciding to spend Threat to avoid it."],
   sense: [
     "Sense Spectrum",
     "Perceives the world in a way humanoids cannot, such as X-rays, very high sounds or subspace particles. The book sets no game effect: the GM decides what it reveals."

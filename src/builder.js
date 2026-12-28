@@ -289,7 +289,7 @@ const VIEWS = {
     return html`<h2>Make a character</h2><div class="ways">
       <button type="button" class="opt way" data-go="aao"><b>All at once</b><span class="tag">Good for a first session</span>
       <span class="sub">About five minutes on one screen: role, attributes, species, two departments and a value. The rest gets decided as you play. Core p. 142.</span></button>
-      <button type="button" class="opt way" data-go="species"><b>Lifepath</b><span class="tag">About 20 minutes: best before the session</span><span class="sub">Seven steps that tell your backstory: species, where you grew up, career and the events that shaped you. Pick or roll a d20 for most; Experience (Veteran if random) and Finishing Touches are chosen. Core p. 97.</span></button></div>
+      <button type="button" class="opt way" data-go="species"><b>Lifepath</b><span class="tag">About 20 minutes: best before the session</span><span class="sub">Seven steps that tell your backstory: species, where you grew up, career and the events that shaped you. Pick or roll a d20 for most; Experience (Veteran if random) and Finishing Touches are chosen. Jem'Hadar and Vorta have their own version of steps two and three, and Lanthanites are always Veterans (Species pp. 59, 74 and 113). Core p. 97.</span></button></div>
       <p class="sub">Everything here follows the Core Rulebook, chapter 4. Descriptions are summaries; add your PDF under <b>My rulebooks</b> to open the real pages. Your progress is saved on this device as you go.
       </p>${has ? html`<div class="ok">You have a Lifepath character in progress. Tap Lifepath to carry on, or start again.</div><div class="row"><button class="btn" data-act="reset">Start a new character</button></div>` : ""}
       <h3>Your GM's campaign</h3>
@@ -749,7 +749,8 @@ function talentList(r) {
         return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= r.talentNeed || t.chk.excl) ? " disabled" : ""}><span><b>${t.name}</b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}</span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}</span>`}</span></label>${on ? raw(talChoiceHtml("fin", t.name, r.focuses)) : ""}</div>${talCopies("fin", t, chosen, r.talentNeed, r.focuses)}`;
       })}</div>`;
 }
-// starting gear (Core p. 141; gear.js): from the role, rank, career and its major department
+// starting gear (Core p. 141; gear.js): from the role, rank, career and its major department, plus talents
+    // and species abilities that make an item standard issue
 // traits: the character's traits, for equipment a trait needs (the Breathing Apparatus trait, Species p. 16)
 function lpGear(traits) {
   const role = LP.roles.find(x => x.id === d.fin.role);

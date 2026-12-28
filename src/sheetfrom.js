@@ -56,7 +56,7 @@ function cleanSheet(x) {
     // the species ability says what the implants cost (Species p. 76)
     const n = implantsOf(extra).length,
       ab = extra.special.find(s => s.name === "Borg Implants");
-    if (ab && n) ab.text = "Implants: " + implantsOf(extra).join(", ") + ". Medicine tasks on you +" + n + " Difficulty; your social tasks' complication range +" + n + ". " + ab.text;
+    if (ab && n) ab.text = "Implants: " + implantsOf(extra).join(", ") + ". Medicine tasks on you +" + n + " Difficulty; complication range of tasks related to social interaction +" + n + ". " + ab.text;
   }
   // Creation in Play: what is still open, to be named during play (Core p. 143); departments only from 3, 2, 2 and 1
   if (x.open && typeof x.open === "object") {

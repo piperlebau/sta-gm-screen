@@ -285,7 +285,7 @@ function valueDlg(c) {
       : html`<option value="${v}">${v}${tOn && isTrauma(c, v) ? " (" + traumaTag(c, v, true) + ")" : ""}</option>`;
   // Determination without a value: the Commanding Officer's gift (Core p. 135), Because We Feel Like It (Species p. 109),
   // and a counselling scene with the Ship's Counselor (Core p. 138)
-  const others = state.chars.filter(x => x !== c && x.kind === "pc" && !x.defeated),
+  const others = state.chars.filter(x => x !== c && holdsDet(x)), // the gift may go to anyone who holds Determination (Core p. 135)
     co = hasRole(c, "co", state.coId) && others.length,
     bw = hasSpecial(c, "Because We Feel Like It"),
     couns = state.chars.filter(x => x !== c && hasRole(x, "counselor") && !x.defeated && !detUsed(x, "counsel")),
@@ -396,7 +396,7 @@ function valueDlg(c) {
                 ? "They knowingly disobey the Directive and accept what follows."
                 : "They act against the value: it is crossed out and can't be used until they rewrite it at the end of the mission.") +
               " They gain the point once the task is done. Core p. 263."
-            : "They follow the value or Directive and take a complication: the GM says how it gets in the way, or stops them. Core p. 263.";
+            : "They follow the value or Directive and take a complication: it makes the action harder or stops them. Talk through with the player how it plays out. Core p. 263.";
       if (!tr && tOn && act === "challenge" && !dir && !free && traumaRisk(c)) $("#vHint").textContent += " They are Fatigued or Injured, so the value becomes a Trauma at the end of the session.";
     }
   );
@@ -577,7 +577,7 @@ function traumaAct(c, v, act, o) {
       .slice(-8);
     text = c.name + " challenges the Trauma \u201c" + v + "\u201d: crossed out until the mission ends. Once the task is resolved, their Stress fills to the maximum and they are Fatigued (Incoming asks; 23rd Century Campaign Guide p. 21).";
   } else {
-    const extra = o.phone ? 0 : clamp(parseInt(o.extra, 10) || 0, 0, 3),
+    const extra = o.phone ? 0 : clamp(parseInt(o.extra, 10) || 0, 0, 9),
       comp = String(o.comp || "").trim().slice(0, 80),
       sc = state.scenes.find(x => x.id === c.sceneId) || cur();
     if (comp) sc.traits.push({id: uid(), name: comp, potency: 1 + extra});
@@ -588,7 +588,7 @@ function traumaAct(c, v, act, o) {
     if (o.phone) {
       inbox = uid();
       state.inbox = (state.inbox || [])
-        .concat({id: inbox, charId: c.id, title: c.name + ": complies with a Trauma", text: "\u201c" + v + "\u201d gets in their way: say how, or add it as a trait. Each potency added to the trait gives 1 more Stress back.", comps: 1, trauma: true})
+        .concat({id: inbox, charId: c.id, title: c.name + ": complies with a Trauma", text: "\u201c" + v + "\u201d gets in their way: agree with the player how it plays out, or add it as a trait. Each potency added to the trait gives 1 more Stress back.", comps: 1, trauma: true})
         .slice(-8);
     }
     text =
@@ -1143,7 +1143,7 @@ function playerValue(a, c) {
     inbox = uid();
     text = c.name + " complies with \u201c" + v + "\u201d and takes a complication." + now;
     state.inbox = (state.inbox || [])
-      .concat({id: inbox, charId: c.id, title: c.name + ": complies with a value", text: "\u201c" + v + "\u201d gets in their way: say how, or add it as a trait.", comps: 1})
+      .concat({id: inbox, charId: c.id, title: c.name + ": complies with a value", text: "\u201c" + v + "\u201d gets in their way: agree with the player how it plays out, or add it as a trait.", comps: 1})
       .slice(-8);
   }
   const vuse = noteValueUse(c, v, a.act === "challenge" ? "!" : "-");
@@ -1169,7 +1169,7 @@ function playerValue(a, c) {
   renderSpend();
 }
 function playerDet(a, c) {
-  if (!c || c.kind !== "pc" || c.det < 1) return;
+  if (!holdsDet(c) || !(c.det > 0)) return;
   const v = String(a.value || "").slice(0, 160),
     ts = traumaOn() && isTrauma(c, v) ? traumaSpend(c, v) : null;
   // a Trauma they can't pay the Stress for (the phone doesn't offer it; this is for a stale screen)
@@ -1187,10 +1187,11 @@ function playerDet(a, c) {
   renderRoster();
   renderIncoming();
 }
-// the Commanding Officer's gift from a phone (Core p. 135): 1 of theirs to another player character, no value needed
+// the Commanding Officer's gift from a phone (Core p. 135): 1 of theirs to another character they can communicate
+// with who holds Determination (rules.js holdsDet), no value needed
 function playerDetGive(a, c) {
   const t = charById(String(a.to || ""));
-  if (!c || c.kind !== "pc" || c.det < 1 || !hasRole(c, "co", state.coId) || !t || t === c || t.kind !== "pc") return;
+  if (!c || c.kind !== "pc" || c.det < 1 || !hasRole(c, "co", state.coId) || !t || t === c || !holdsDet(t)) return;
   c.det -= 1;
   addLog(c.name + ", Commanding Officer, spends 1 Determination (now " + c.det + " of 3) to give " + t.name + " 1 (Core p. 135)." + detChanged(c, -1).text, c.sceneId);
   detGain(t, "from " + c.name + ", Commanding Officer");
@@ -1274,7 +1275,7 @@ function detOfferItems() {
           text: "They spent " + (x.n || 3) + " Threat at once. At or under their Control of " + ((c.attributes || {}).control || 0) + ", 1 Threat comes back to " + (x.pt ? "their Personal Threat" : "the pool") + " (A&A p. 59).",
           btns: [["At or under", "dof", "yes", x.id, 1], ["Over", "dof", "no", x.id]]
         };
-      // Clarity in Peace (Species p. 100): each may recover 2 Stress (asked each time, ruling R138)
+      // Clarity in Peace (Species p. 100): each may recover 2 Stress (asked each time, ruling R144)
       if (x.k === "clarity" && by)
         return {
           type: "Determination",

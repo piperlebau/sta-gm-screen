@@ -57,6 +57,7 @@ function openRoll(c) {
       }<div id="rTal" hidden></div><div id="rCrewOnly">${chk("rUseM", "Pay for bought dice with Momentum first, then add Threat", true)}</div>
       <div id="rGuide" hidden></div>
       <div id="rMore"><h3 class="fbar rLess">Less often</h3>
+      <div class="two" id="rSqW" hidden><span><label for="rSqA">Squad assists with</label><select id="rSqA"><option value="">The leader's attribute</option>${opt(ATTR)}</select></span><span><label for="rSqD">Department</label><select id="rSqD"><option value="">The leader's department</option>${opt(DEPT)}</select></span></div>
       <div id="rXW">${chk("rXMaj", "A second major action this turn", false)}${
         others.length > 1
           ? html`<label for="rDir">Directed by</label><select id="rDir"><option value="">Nobody</option>${others.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>`
@@ -106,6 +107,7 @@ const rollDirector = () => {
 function rollFill() {
   const c = rollWho();
   $("#rPick").hidden = !c || isShip(c);
+  $("#rSqW").hidden = !(c && c.squad); // an assistant needn't use the leader's ratings (Core p. 256)
   $("#rCrewOnly").hidden = rollSide() !== "crew";
   // an NPC's value (Core p. 346): 3 Threat for Determination's benefit, so a Notable or Major NPC with values sees it too
   $("#rCrewOnly2").hidden = rollSide() !== "crew" && !npcValueOn(rollWho());
@@ -221,8 +223,8 @@ function rollFill() {
   if (po) {
     // Determination needs a value of theirs, or a mission Directive, that fits what they're doing (Core p. 262)
     const nv = npcValueOn(c),
-      pcDet = c && c.kind === "pc" && c.det > 0,
-      dv = c && c.kind === "pc" ? detValues(c) : [],
+      pcDet = holdsDet(c) && c.det > 0,
+      dv = holdsDet(c) ? detValues(c) : [],
       ok = (pcDet && dv.length > 0) || (nv && npcSpend(c, nvCost(c), state.threat, !!c.ally).ok);
     po.disabled = !ok;
     if (!ok) po.checked = false;
@@ -478,7 +480,7 @@ function rollSetup() {
     ex: extraOf(who, $("#rAttr").value),
     assistOne: tm.assistOne,
     // the squad's members standing assist the leader, each with its own ratings (Allies and Adversaries p. 11)
-    sq: who && who.squad && $("#rAttr").value && $("#rDept").value ? sqAssists(who, $("#rAttr").value, $("#rDept").value) : [],
+    sq: who && who.squad && $("#rAttr").value && $("#rDept").value ? sqAssists(who, ($("#rSqA") && $("#rSqA").value) || $("#rAttr").value, ($("#rSqD") && $("#rSqD").value) || $("#rDept").value) : [],
     opp: oppInfo(), // someone resists (opposed.js)
     tm,
     rows
@@ -900,7 +902,7 @@ function rollShow() {
   if (rr) {
     // picking dice to re-roll (Core p. 262 Moment of Inspiration; talents; Aim): the reason is optional, Determination is paid
     // Determination needs a value of theirs, or a mission Directive, that fits what they're doing (Core p. 262)
-    const pc = who && who.kind === "pc",
+    const pc = holdsDet(who),
       nv = npcValueOn(who),
       dvals = pc ? detValues(who) : [],
       why = [
@@ -1027,8 +1029,9 @@ function rollGain(c, s) {
 }
 // See All, Admit Nothing (Species p. 127): whenever a non-player character suffers a complication, a holder may add 1
 // Momentum. One the GM buys off counts too: the NPC suffers it, then it is bought off (Core pp. 265, 326; ruling R145).
-// Player characters not Defeated hold it.
-const seeAllWho = () => state.chars.filter(x => x.kind === "pc" && !x.defeated && !x.practice && hasTalent(x, "See All, Admit Nothing"));
+// Any player
+// character may hold it, Defeated or not: the talent sets no such condition.
+const seeAllWho = () => state.chars.filter(x => x.kind === "pc" && !x.practice && hasTalent(x, "See All, Admit Nothing"));
 function seeAllBox(nComp) {
   const who = rollWho(),
     h = seeAllWho()[0];

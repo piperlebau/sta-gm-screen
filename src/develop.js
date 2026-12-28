@@ -12,11 +12,10 @@ const REP_POS = [
   "Directly helped save innocent lives or fellow crew",
   "Did all they reasonably could to help people in urgent need"
 ];
-// the 23rd Century Campaign Guide adds one (p. 18), shown when the campaign year is before 2300. The GM, or a published
+// the 23rd Century Campaign Guide's optional Casualties rule adds one (p. 18), shown while that rule is on. The GM, or a published
 // mission, may add more of their own (Core p. 170): the extra boxes below the lists
 const REP_POS_23 = "Wrote to the next of kin of crew who died (from the 23rd Century Campaign Guide)";
-// also whenever the Casualties optional rule is on (that page's own rule)
-const repPos = () => ((+((state.campaign || {}).year || 0) && +(state.campaign || {}).year < 2300) || casualtiesOn() ? REP_POS.concat(REP_POS_23) : REP_POS);
+const repPos = () => (casualtiesOn() ? REP_POS.concat(REP_POS_23) : REP_POS);
 const REP_NEG = [
   "The mission failed",
   "Challenged a mission Directive",
@@ -568,6 +567,9 @@ function devSpend(c, what, costAttr) {
   const stWhere = what === "status" ? ($("#dvSt-" + (acc ? "a" : "r") + "status") || {}).value || "me" : "",
     ship = stWhere === "ship" ? crewShip() : null;
   if (stWhere === "off" && !list(c.traits).includes(trait)) return msg("They don't have that trait: type it as it is written on the sheet.");
+  // a scar: only a reputational one, and only with Acclaim (23rd Century Campaign Guide p. 20)
+  const sc = stWhere === "off" ? list(c.scars).find(x => x.name === trait) : null;
+  if (sc && !(acc && sc.kind === "reputational")) return msg(sc.kind === "reputational" ? "A reputational scar goes only by spending Acclaim." : sc.kind === "emotional" ? "An emotional scar goes with a character arc, not here." : "A physical scar can't be removed this way.");
   else if (what === "commend" && !other) return;
   if (cost > r.pool) return msg("Not enough " + (acc ? "Acclaim" : "Reprimands") + ".");
   let text;

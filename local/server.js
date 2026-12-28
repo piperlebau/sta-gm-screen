@@ -133,7 +133,7 @@ function publicView(charId) {
     ask: !!(USE_CLAUDE || LLM_MODEL || API_KEY), momentum: s.momentum || 0, threat: s.threat || 0, me: me && (({lastAtk, ownerCid, ...rest}) => Object.assign(rest, Array.isArray(rest.plog) ? {plog: rest.plog.map(e => (e && typeof e === "object" ? Object.assign({}, e, {title: veilText(m, e.title || ""), text: veilText(m, e.text || "")}) : e))} : {}, rest.cb && typeof rest.cb === "object" ? {cb: Object.assign({}, rest.cb, {title: veilText(m, rest.cb.title || "")})} : {}))(me), guide: !!s.guide, directives: (s.directives || []).map(String).slice(0, 8),
     // the other player characters' talent names and department ratings: their talents can bear on this player's rolls
     // (Collaboration, Strafing Run; talentfx.js, TALENT_OTHER role "ally")
-    pcs: chars.filter(crew).map(c => Object.assign({id: c.id, name: c.name}, c.kind === "pc" && !c.defeated ? {tal: (Array.isArray(c.special) ? c.special : []).map(x => String((x && x.name) || "")).filter(Boolean).slice(0, 40), departments: c.departments || {}} : {})),
+    pcs: chars.filter(crew).map(c => Object.assign({id: c.id, name: c.name}, c.kind === "pc" || (c.kind === "support" && (c.values || []).length) ? {det: true} : {}, c.kind === "pc" && !c.defeated ? {tal: (Array.isArray(c.special) ? c.special : []).map(x => String((x && x.name) || "")).filter(Boolean).slice(0, 40), departments: c.departments || {}} : {})),
     ship: playerShip(chars, sc),
     // the campaign year (for uniform colours) and the stardate: the GM's, or worked out from 2323 on (stardateOf)
     year: (s.campaign && +s.campaign.year) || 0, stardate: String(s.stardate || stardateOf(s.campaign && s.campaign.year, s.sdDate && s.sdDate.m, s.sdDate && s.sdDate.d)).slice(0, 20),

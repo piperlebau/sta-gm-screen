@@ -178,7 +178,7 @@ function compTraitDlg(x) {
     "Add the complication as a trait",
     html`<p class="sub">${x.text}</p><label for="ctName">The problem, as a trait in ${sceneLabel(sc, state.scenes.indexOf(sc))}</label>
       <input id="ctName" type="text" maxlength="60" placeholder="Jammed tricorder">${
-        x.trauma ? field("ctPot", "Potency added to it: 1 more Stress back each", 0, 0, 3) : ""
+        x.trauma ? field("ctPot", "Potency added to it: 1 more Stress back each", 0, 0, 9) : ""
       }<div class="trkBtns"><button type="button" class="btn pri" data-ct="add">Add trait</button></div>`
   );
   $("#dlgBody").dataset.ct = x.id;

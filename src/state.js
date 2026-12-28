@@ -137,7 +137,8 @@ function normalize(s) {
       c.unctl = !!c.unctl && (c.kind === "support" || c.ally); // no turn of their own (rules.js noTurn)
       c.partnerOf = c.kind === "support" && typeof c.partnerOf === "string" ? c.partnerOf : "";
       c.pffOut = !!c.pffOut;
-      // the ship's EMH and its crew holograms (support.js, Core pp. 219 and 222): no Crew Support, no improvements
+      // the ship's EMH and its crew holograms (support.js, Core pp. 219 and 222): no Crew Support, no automatic improvement when
+      // introduced (they can still improve through character advances)
       c.emh = !!c.emh && c.kind === "support";
       c.aech = !!c.aech && c.kind === "support";
 

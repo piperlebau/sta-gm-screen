@@ -36,11 +36,11 @@ function speciesProtection(name, stun) {
 const speciesProtRated = name => !!(SPECIES_PROT[String(name || "").trim()] || {}).rate;
 // Protection from talents (all: against every attack; stun: more against Stun attacks only): Durability, Protection 2 (Core
 // p. 155). Species Sourcebook: Duranium Polyalloy Construction +1 (p. 11), Ablative Hide 2 to 3 (p. 25), Feral Aggression +1
-// (p. 29), Regenerative Healing +1 against Stun (p. 55), Defensive Posture 1 to 2 (p. 97). Liberated Borg implants (p. 77)
+// (p. 29: "gain 1 Protection", read as a bonus; ruling R163), Regenerative Healing +1 against Stun (p. 55), Defensive Posture 1 to 2 (p. 97). Liberated Borg implants (p. 77)
 // aren't recorded as talents: the GM sets their Protection on the card.
 // rate: a rating ("You gain Protection 2", "Your Protection is increased to 3"), compared with the others, not added
 // Borg implants (Species p. 77) count here too: Exo-Plating +1, Cortical Node +1 against Stun
-const TALENT_PROT = {"Exo-Plating": {all: 1}, "Cortical Node": {stun: 1}, Durability: {rate: 2}, "Duranium Polyalloy Construction": {all: 1}, "Ablative Hide": {rate: 3}, "Feral Aggression": {rate: 1}, "Regenerative Healing": {stun: 1}, "Defensive Posture": {rate: 2}};
+const TALENT_PROT = {"Exo-Plating": {all: 1}, "Cortical Node": {stun: 1}, Durability: {rate: 2}, "Duranium Polyalloy Construction": {all: 1}, "Ablative Hide": {rate: 3}, "Feral Aggression": {all: 1}, "Regenerative Healing": {stun: 1}, "Defensive Posture": {rate: 2}};
 const talentProtection = (c, stun) => Object.entries(TALENT_PROT).reduce((s, [n, p]) => s + (hasTalent(c, n) ? (p.all || 0) + (stun ? p.stun || 0 : 0) : 0), 0);
 // a crew character's Protection: the highest rating (armour or a forcefield, a rated species ability, a rated talent) plus
 // every bonus (ruling R106)
@@ -128,7 +128,7 @@ function telepathyMind(c, sp) {
 const mindsLine = ms => ms.map(x => x.name + " (" + x.m.why + ", " + x.m.p + ")").join("; ");
 // Sublime Mind, Hideous Form (Medusan, Species pp. 80, 81): a corporeal being who sees a Medusan's form without a protective
 // visor suffers a Deadly 5 Injury, Debilitating and Piercing; telepathic species count its Severity as 3. The species the
-// Core calls telepathic by their ability (Betazoid p. 103, Aenar p. 101); the GM judges any other
+// Core calls telepathic by their ability (Betazoid p. 103, Aenar p. 101); Vulcans and Deltans count too (ruling R127); the GM judges any other
 const TELEPATHIC_SPECIES = ["Betazoid", "Aenar", "Vulcan", "Deltan"]; // the species the books call telepathic (ruling R127)
 const medusanGaze = sp => ({sev: TELEPATHIC_SPECIES.some(n => n.toLowerCase() === String(sp || "").trim().toLowerCase()) ? 3 : 5, type: "Deadly", pierce: true});
 // talents a species ability grants (ability.grants = {pick, from}): each Betazoid has Telepathy or Empathy, picked free in the
@@ -1165,7 +1165,8 @@ function casualtyReport(dice) {
 }
 // Fatigue and Values (23rd Century Campaign Guide p. 19; rulings R148 and R149): a player character's value tied to an
 // attribute (c.fvTie {value, attr}) gives 1 Determination when Fatigue shuts that attribute down, once each time they are
-// Fatigued (c.fvPaid, cleared when they stop being Fatigued). The tied value must still be one of theirs, not crossed out.
+// Fatigued (c.fvPaid, cleared when they stop being Fatigued). The tied value must still be one of theirs, not crossed out
+// (a crossed-out value can't be used, Core p. 263).
 function fvDue(c, on) {
   const t = c && c.fvTie;
   return !!(on && c.kind === "pc" && t && t.attr && isFatigued(c) && !c.fvPaid && (c.shut === t.attr || c.shut2 === t.attr) && list(c.values).includes(t.value) && !(typeof isChallenged === "function" && isChallenged(c, t.value)));
@@ -1359,7 +1360,9 @@ function recoverStress(c, n) {
 // place for the GM screen and for the phone's actions (the GM page applies those); the phone reads the same tests.
 // A player character holds at most 3; any more is lost.
 const DET_MAX = 3;
-// roles (Core pp. 135 to 138), from c.role or Multi-Discipline's extra role benefit (p. 157). The commanding officer is
+// who holds Determination: a player character, and a supporting character with a value (Core pp. 144 and 147)
+const holdsDet = c => !!c && (c.kind === "pc" || (c.kind === "support" && list(c.values).length > 0));
+// roles (Core pp. 135 to 138), from c.role or Multi-Discipline's extra role benefit (p. 157: never Commanding Officer). The commanding officer is
 // also whoever the GM named at the last mission's end (state.coId, develop.js), passed as co.
 const ROLE_RE = {co: /^commanding officer$/, xo: /^executive officer$/, counselor: /^((ship|station)'?s )?counsel+or$/};
 const roleWord = s =>
@@ -1372,7 +1375,7 @@ const roleWord = s =>
 function hasRole(c, k, co) {
   if (!c || !(c.kind === "pc" || c.kind === "support") || !ROLE_RE[k]) return false;
   if (k === "co" && co && c.id === co) return true;
-  return ROLE_RE[k].test(roleWord(c.role)) || list(c.special).some(s => (m => !!m && ROLE_RE[k].test(roleWord(m[1])))(String((s && s.name) || "").match(/^multi-?discipline\s*\((.*)\)\s*$/i)));
+  return ROLE_RE[k].test(roleWord(c.role)) || (k !== "co" && list(c.special).some(s => (m => !!m && ROLE_RE[k].test(roleWord(m[1])))(String((s && s.name) || "").match(/^multi-?discipline\s*\((.*)\)\s*$/i))));
 }
 // a talent read from the sheet's specials only, never the notes: "Veteran" is also a lifepath step, "Commodore" a rank,
 // and notes often say "a veteran of the war"
@@ -1397,7 +1400,7 @@ function detAdd(c, n) {
 //   Relentless (Ktarian talent, Species p. 69): gaining or spending recovers 2 Stress.
 //   Cold-Blooded Supremacy (Xindi-Reptilian, Species p. 125): spent on a task roll, recover Stress equal to its Difficulty.
 //   Clarity in Peace (Risian, Species p. 100): an ally spends it with the Risian in the scene: each may recover 2 Stress
-//   (an offer: the owner's call R138, 12-25, is to ask each time).
+//   (an offer, asked each time: ruling R144). Present is enough: a Defeated Risian counts.
 //   Veteran (Core p. 128): spending it, roll a d20; at or under Control, it comes straight back (veteranRegains).
 //   Executive Officer (Core p. 136): an ally in communication spends it: the XO may pay 3 Momentum (Immediate) to give it back.
 function detAfter(c, n, o) {
@@ -1416,8 +1419,9 @@ function detAfter(c, n, o) {
   if (hasSpecial(c, "Relentless") && !isFatigued(c)) rec(c, 2, "Relentless, Species p. 69");
   if (n > 0) return out;
   if (o.task && hasSpecial(c, "Cold-Blooded Supremacy") && !isFatigued(c)) rec(c, +o.task.diff || 0, "Cold-Blooded Supremacy, Species p. 125");
-  const crew = list(o.crew).filter(x => x && x !== c && !x.defeated && (x.kind === "pc" || x.kind === "support"));
-  crew
+  const all = list(o.crew).filter(x => x && x !== c && (x.kind === "pc" || x.kind === "support")),
+    crew = all.filter(x => !x.defeated);
+  all
     .filter(x => x.sceneId === c.sceneId && speciesHas(x, "Risian", "Clarity in Peace"))
     .forEach(r => out.offers.push({k: "clarity", charId: c.id, byId: r.id}));
   if (hasSpecial(c, "Veteran")) out.offers.push({k: "vet", charId: c.id});
@@ -1429,9 +1433,9 @@ const veteranRegains = (c, die) => die >= 1 && die <= (((c && c.attributes) || {
 // the Executive Officer's spend (Core p. 136): 3 Momentum, Immediate, so Threat may pay for it one for one (p. 260)
 const XO_COST = 3;
 // The Will of the Prophets (Bajoran, Core p. 102): once an adventure, when the GM pays 3 Threat or more in one go, each
-// Bajoran player character gains 1. n = the Threat spent (the pool and an NPC's Personal Threat). Returns who gains.
+// Bajoran player character gains 1, Defeated or not (ruling R136). n = the Threat spent (the pool and an NPC's Personal Threat). Returns who gains.
 const prophetsDue = (chars, n) =>
-  n >= 3 ? list(chars).filter(c => c && c.kind === "pc" && !c.defeated && !detUsed(c, "prophets") && speciesHas(c, "Bajoran", "The Will of the Prophets")) : [];
+  n >= 3 ? list(chars).filter(c => c && c.kind === "pc" && !detUsed(c, "prophets") && speciesHas(c, "Bajoran", "The Will of the Prophets")) : [];
 // More Latinum Than You Can Imagine (A&A p. 75, Xirel): in a social conflict, a Bargain over valuables: a value costs 1
 // Threat, not 3. bargain: the GM ticked that such a Bargain is on the table.
 const npcValueCost = (c, bargain) => (bargain && hasSpecial(c, "More Latinum Than You Can Imagine") ? 1 : NPC_VALUE);
@@ -1450,7 +1454,8 @@ function detRoll(c, r) {
   };
 }
 const DEEP_COST = 3;
-// Old as Dirt (Horta talent, Species p. 53): with a focus that applies and a Difficulty lower than the department used,
+// Old as Dirt (Horta talent, Species p. 53; no dice are rolled, so no Momentum or complications:
+// ruling R164): with a focus that applies and a Difficulty lower than the department used,
 // spending Determination succeeds without rolling
 const oldAsDirt = (c, focus, diff, deptRating) => !!c && c.kind === "pc" && hasSpecial(c, "Old as Dirt") && !!focus && (+diff || 0) < (+deptRating || 0) && (c.det || 0) > 0;
 
@@ -1735,7 +1740,7 @@ function deadlyFreeBy(c, pool, pcs) {
   ].filter(Boolean);
   return {auto, maybe};
 }
-// NPC values (p. 346): working against them adds 3 to their Personal Threat (over the scene's starting amount: only a value
+// NPC values (p. 346; A&A p. 12): working against them is a complication, then adds 3 to their Personal Threat (over the scene's starting amount: only a value
 // refills it mid-scene); helping them costs 3 Threat for a Determination benefit
 const NPC_VALUE = 3;
 // Escalation options (p. 347): an NPC's attacks marked Escalation, each added for 1 Threat when the NPC is brought into
@@ -1801,6 +1806,7 @@ const stunImmune = species => /^jem.?hadar$/i.test(String(species || "").trim())
 const KARAGITE = "Karagite Order of Heroism";
 const karagiteOk = (c, mission) => list(c && c.awards).includes(KARAGITE) && c.karagite !== mission;
 // an uncontrolled supporting character (Core p. 145) can't avoid Injuries; a player character's Injury may be passed to one
+// in the same scene, who is then Defeated (roster.js passWho)
 const uncontrolled = c => !!c && c.kind === "support" && !!c.unctl;
 // no turn of their own (Core p. 145): an uncontrolled supporting character, or an allied NPC following the crew whom no player
 // runs (A&A p. 19; ruling R14). They act when Directed, and may assist once a round
@@ -1841,7 +1847,8 @@ const squadsOn = () => typeof state !== "undefined" && !!(state && state.campaig
 const sqMembers = c => list(c && c.squad && c.squad.members).filter(m => m && !m.defeated);
 const sqStanding = c => (c && c.squad ? sqMembers(c).length + (c.defeated ? 0 : 1) : 0);
 const sqBonus = c => Math.floor(sqStanding(c) / 2);
-// the assist dice: each member standing, with the leader's attribute and department in its own ratings (Core p. 255)
+// the assist dice: each member standing, with its own ratings (Core p. 255; ruling R151). They use the leader's attribute and
+// department unless the GM picks others: an assistant needn't use the same (p. 256)
 const sqAssists = (c, attr, dept) =>
   sqMembers(c).map(m => {
     const d = +((m.departments || {})[dept] || 0);

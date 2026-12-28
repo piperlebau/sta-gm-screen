@@ -192,7 +192,7 @@ function whoHtml(c) {
   const dc = uniformColour(c, pub.year),
     on = [pub.ship && pub.ship.name, pub.stardate && "Stardate " + pub.stardate].filter(Boolean).join(". ");
   return html`<div class="pWho"${dc ? raw(' style="--dept:' + dc + '"') : ""}><div><h1>${rankName(c)}</h1>${sub ? html`<p>${sub}</p>` : ""}${on ? html`<p class="pOn">${on}</p>` : ""}</div><button type="button" class="btn" data-pa="attack"${out}>Attack</button></div>
-    ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${c.kind === "pc" ? step("Determination", c.det, 3, "det") : ""}${
+    ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${holdsDet(c) ? step("Determination", c.det, 3, "det") : ""}${
       c.kind === "pc" && c.det > 0 && hasRole(c, "co") && pCoTargets().length ? html`<p><button type="button" class="lnk" data-pa="give"${out}>Give 1 Determination (Commanding Officer)</button></p>` : ""
     }${pShrugHtml(c)}${pLieHtml(c)}`;
 }
@@ -225,9 +225,9 @@ onDlg("preq", () => {
   openRoll({callId: "", attr: "", dept: "", diff: 0, focus: "", assist: null, what: "Your request" + (t ? " of " + t.name : "") + ": \u201c" + text + "\u201d", soc: {role: "a", req: {tgt, text}}});
 });
 // Mental Discipline and Superior Metabolism (rules.js SHRUG): the player takes Stress to shrug something off; the GM screen
-// applies it. Not while Fatigued or Defeated (Core p. 278)
+// applies it. Not while Fatigued (Core p. 278)
 function pShrugHtml(c) {
-  const ks = c.stressMax > 0 && !c.defeated && !isFatigued(c) ? shrugsOf(c, speciesName(c)) : [];
+  const ks = c.stressMax > 0 && !isFatigued(c) ? shrugsOf(c, speciesName(c)) : [];
   return ks.length
     ? html`<div class="pRow">${ks.map(k => html`<button type="button" class="btn" data-pa="shrug:${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : k === "hinder" ? " (1 Stress)" : ""}</button>`)}</div>`
     : "";
@@ -339,8 +339,9 @@ $("#me").addEventListener("click", ev => {
   } else if (a === "roll") openRoll();
   else send({t: a.slice(0, -1), d: a.endsWith("+") ? 1 : -1});
 });
-// the Commanding Officer's gift (Core p. 135): 1 Determination to another player character, no value needed
-const pCoTargets = () => list(pub && pub.pcs).filter(x => x.id !== pub.me.id && x.tal); // tal: a player character not Defeated
+// the Commanding Officer's gift (Core p. 135): 1 Determination to another character they can communicate with who holds it,
+// no value needed
+const pCoTargets = () => list(pub && pub.pcs).filter(x => x.id !== pub.me.id && x.det);
 function pGiveDlg() {
   openDlg(
     "Give 1 Determination",
@@ -490,7 +491,7 @@ function valueSheet(v) {
           : html`${v.startsWith("Directive: ") ? "Knowingly go against it and accept what follows." : "Act against it. It's crossed out now, and you rewrite it at the end of the mission."} You gain 1 Determination once this is done.`
       }</span></button>
       <button type="button" class="valOpt comply" data-vu="comply"><b>Comply with it</b><span class="sub">${
-        tr ? "Give in to it: the GM gives you a complication. You recover 2 Stress, and gain 1 Determination." : "Let it hold you back: the GM gives you a complication, and you gain 1 Determination."
+        tr ? "Give in to it and take a complication: agree with the GM how it plays out. You recover 2 Stress, and gain 1 Determination." : "Let it hold you back and take a complication: agree with the GM how it plays out. You gain 1 Determination."
       }</span></button>${
         cbs.length
           ? html`<div class="valOpt"><b>Call back</b><p class="sub">Once an adventure, as you use this value: say how an earlier adventure with it shapes what's happening now. You gain 1 Determination, and a milestone when this adventure ends.</p>
@@ -704,7 +705,7 @@ function openRoll(call, atk) {
       ${chk("rUseM", "Pay with Momentum first, then add Threat", true)}<div id="rTal" hidden></div><details id="rMore">
       <summary>More options: Determination, talents, complication range</summary><div class="two"><span>
       ${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>${numStep("rRange", "Complication range", 1, 1, 5)}</span></div>
-      ${chk("rPO", "Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0))}${
+      ${chk("rPO", "Spend 1 Determination on a value or Directive that fits: one die is set to 1", false, !(holdsDet(c) && c.det > 0 && (detUsable(c, !!pub.trauma).length || (pub.directives || []).length)))}${
         call && call.opp
           ? ""
           : chk("rXMaj", "A second major action this turn: 2 Momentum after a successful task, +1 Difficulty", false, extraMajorUsed(c, pRound()) || pub.momentum < extraMajorCost(c, pAtk()))
@@ -1149,7 +1150,7 @@ function showResult() {
     !roll.rerolled &&
     !roll.banked &&
     !roll.hitSent &&
-    c.kind === "pc" &&
+    holdsDet(c) &&
     (c.det > 0 || detCredit) &&
     (detUsable(c, !!pub.trauma).length || (pub.directives || []).length || detCredit)
   )

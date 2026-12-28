@@ -336,7 +336,7 @@ const SHEETS = [
       {t: "Before ending the scene, check whether anyone is Dying.", note: "A character Defeated by a Deadly Injury dies at the end of the scene unless they get medical attention."},
       {
         t: "End the scene: remove 1 Momentum from the pool.",
-        note: "Everyone's turn resets. NPCs' Personal Threat refills, and Notable NPCs can avoid an Injury again. Ships' shields return to full. Situation traits end; location and character traits stay (p. 251). If you spend 2 Threat on No Time to Rest (Game Toolkit p. 38): no Momentum is lost, shields and Reserve Power aren't restored, no Stress is recovered, and lingering effects carry on.",
+        note: "Everyone's turn resets. NPCs' Personal Threat refills, and Notable NPCs can avoid an Injury again. Ships' shields return to full. Situation traits end; location traits and most character traits stay (p. 251). If you spend 2 Threat on No Time to Rest (Game Toolkit p. 38): no Momentum is lost, shields and Reserve Power aren't restored, no Stress is recovered, and lingering effects carry on.",
         act: "endscene"
       },
       {

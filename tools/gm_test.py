@@ -3694,6 +3694,29 @@ async def findships1228(b):
     check("no page errors (findships1228)", not errs, errs[:2])
 
 
+async def findpeople1228(b):
+    """2026-12-28, the 194 findings, characters: a creature with Personal Threat can avoid an Injury (Core p. 368); a Major NPC
+    starts at 6 plus 1 a value (p. 349); a played supporting character can pass an Injury (p. 144); the Commanding Officer's
+    gift reaches a supporting character with a value (p. 135); starting Threat counts who is present (p. 264)."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC, {"role": "Commanding Officer", "values": ["Duty"], "det": 2})
+    await pg.evaluate(PC, {"id": "s1", "name": "Ensign Tal", "kind": "support", "values": ["Prove myself"], "det": 0, "unctl": False, "stressMax": 5, "stress": 0})
+    await pg.evaluate(PC, {"id": "s2", "name": "Crewman Roe", "kind": "support", "values": [], "unctl": True, "stressMax": 0})
+    await pg.evaluate("""() => { state.chars.push({id: 'cr', name: 'Moopsy', kind: 'creature', side: 'gm', sceneId: cur().id, attributes: {}, departments: {}, focuses: [], values: ['Moopsy!'], special: [], attacks: [], injuries: [], pthreat: 3, pthreatMax: 3});
+      state.threat = 0; save(); renderRoster(); renderScene(); hitDlg(charById('cr')); }""")
+    await pg.wait_for_timeout(100)
+    check("a creature with Personal Threat may avoid the Injury", await pg.locator('#hOpts [data-h="avoid"]').count() == 1)
+    r = await pg.evaluate("[avoidsOnce(charById('cr')), avoidsOnce({kind: 'creature', pthreatMax: 8}), ptBase('major', 2), passWho(charById('s1')).map(x => x.id), passWho(charById('s2')).length]")
+    check("once a scene like a Notable; a Major NPC 6 + values; a played supporting character passes an Injury", r == [True, False, 8, ["s2"], 0], r)
+    await pg.evaluate("closeDlg(); valueDlg(charById('pc1'))"); await pg.select_option("#vDo", "give"); await pg.wait_for_timeout(50)
+    check("the gift: supporting characters with a value are offered, others not", await pg.evaluate("[...$('#vGive').options].map(o => o.value).join()") == "s1")
+    await pg.evaluate("closeDlg(); playerDetGive({to: 's1'}, charById('pc1'))")
+    check("the gift: 1 of theirs becomes 1 of the ensign's", await pg.evaluate("[charById('pc1').det, charById('s1').det].join()") == "1,1")
+    await pg.evaluate("closeDlg(); endMissionDlg()"); await pg.uncheck("#emDev"); await pg.check("#emThr"); await pg.evaluate("$('#emThrN').value = 3"); await pg.click('[data-endx="mission"]')
+    check("starting Threat: 2 for each player character present", await pg.evaluate("state.threat") == 6, await pg.evaluate("state.threat"))
+    check("no page errors (findpeople1228)", not errs, errs[:2])
+
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:
