@@ -390,21 +390,30 @@
   },
   {
    "id": "R15",
-   "date": "2026-12-03",
+   "date": "2026-12-27",
    "by": "owner",
    "topic": "Menacing when hidden",
-   "ruling": "A hidden NPC's Menacing adds its Threat when it is revealed in the active scene.",
+   "ruling": "The app's hidden flag stages an NPC before it enters the story, so its Menacing adds Threat when it is revealed: that is when it enters the scene (Core p. 352). An NPC whose own text says otherwise follows it: the Founder adds none if it enters concealed in the fiction (A&A p. 55); Culluh adds his when the crew encounter him (A&A p. 73).",
    "pages": [
     [
      "core",
      352
+    ],
+    [
+     "aa",
+     55
+    ],
+    [
+     "aa",
+     73
     ]
    ],
-   "basis": "silent",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "npcrules.js",
-   "source": "npcrules.js:6"
+   "source": "npcrules.js:6",
+   "audit_1227": "Clarified 12-27: hidden is staging, not concealment in the fiction; the A&A exceptions noted."
   },
   {
    "id": "R16",
@@ -1462,7 +1471,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "",
-   "source": "rulings audit 12-17"
+   "source": "rulings audit 12-17",
+   "audit_1227": "Kept 12-27 knowing no page says whether natural Protection and armour add; the books say 'stacks' when they do (Core p. 108)."
   },
   {
    "id": "R73",
@@ -1550,10 +1560,10 @@
   },
   {
    "id": "R83",
-   "date": "2026-12-23",
+   "date": "2026-12-27",
    "by": "owner",
    "topic": "No hurry costs",
-   "ruling": "With no time pressure, obtaining gear is free, Escalation included (p. 238).",
+   "ruling": "With no time pressure, obtaining gear costs no Momentum (p. 238); an item's Escalation is still added, since it reflects danger, not time (p. 239).",
    "pages": [
     [
      "core",
@@ -1568,7 +1578,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "gear.js gearCost",
-   "source": "recheck-1223 call B1"
+   "source": "recheck-1223 call B1",
+   "audit_1227": "Revised 12-27 (back to the old R82 reading): 'free' is about the time cost."
   },
   {
    "id": "R84",
