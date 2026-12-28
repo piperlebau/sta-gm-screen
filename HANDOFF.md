@@ -104,7 +104,7 @@ Publish and deliver after each batch:
    It must hold no GM data (smoke.py checks).
 
 Other artifacts:
-- Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to S). Its pages and generators are in
+- Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to T; row T is the ship list mockup she hasn't marked up yet). Its pages and generators are in
   design/canvas-a/ (README there). Publish changed pages with mode "patch".
 - Parts kit: slug 6d86f9e8-7e12-43bb-bf5e-a3979d0ddb78 (its project/ is design/kit/). Send changed files, then
   design-system.json last, with lastChange updated.
@@ -151,6 +151,10 @@ Other artifacts:
 Rulings and checks:
 - The books are the authority. Where a book is unclear, make a ruling, label it, and let her decide.
 - An own-words summary must be as accurate as the rule. Do not drop a condition, a number or an exception.
+- Her method (R157, 12-28): where a specific rule is silent, apply the book's general rule unless something actually
+  contradicts it. Check every such inference critically and label it as one. Use it yourself before asking her.
+- Before stating what has been done, checked or decided, read the record (HANDOFF, docs/check, rulings.json, git
+  log). Rulings made on facts you gave her are only as good as those facts (the 12-27 audit changed 45).
 - Before asking her a rules question or writing a ruling here, search CHANGELOG ("answer", "her", "owner"), this
   section and the Sheet's F and G columns for an earlier answer. On 12-16 her answer 8 (12-10) was missed, asked again
   and recorded the other way round.
@@ -233,36 +237,47 @@ History is in CHANGELOG.md. This list holds only what is open.
 3c. **12-27:** done: Bedside Manner wording; Step by step sheets updated (optional-rule steps carry `opt` and show
    only while that switch is on; sheetSteps(s, labelled) in src/sheetdata.js). Page citations in code comments
    checked (tools/cite_check.py; 3 wrong pages and 3 unclear books fixed).
-3d. **12-27, in progress: full claim check of everything** (her call). Part 1: the 1,286 items never or not recently
-   claim-checked (docs/check/gap-1227.md), in /tmp/fc/items-00..16.json, helpers write /tmp/fc/out-NN.jsonl, brief
-   tools/recheck/full_brief.md + /tmp/fc/addendum.md (copy kept in docs/check/addendum-1227.md). Verify with
-   tools/recheck/full_verify.py; read the page for every finding before fixing. Part 2: recheck the ~1,550 that
-   passed before, same addendum. The 12-25 run's files are in /tmp/fc-1225. Before stating what has been checked,
-   read docs/check/ (her rule: no facts from memory).
-   12-27 status: Part 1 done (1,286 items: 1,094 Correct, 100 Incomplete, 54 Wrong, 29 Unclear, 9 Page). Verifier
-   failures being fixed by the chunk 02 helper; 6 chunk-15 'adds, handled elsewhere' items for the lead to review.
-   Not yet done: lead review of the 192 findings, second pass (checks 6-19) on items finished before 12-27's
-   addendum (/tmp/fc/before-addendum2.txt), Part 2. Ruling questions 1-9 sent to her; register page fixes done.
-3e. **12-27, in progress: ruling audit** (her call: rulings may rest on lead misstatements). 127 active rulings + 39
-   book issues in /tmp/ra/items-00..03.json, brief tools/recheck/ruling_brief.md, verify with
-   tools/recheck/ruling_verify.py. Bring her only the ones needing review, as fresh questions with quotes and pages.
-3e2. **12-28: ruling audit decisions done.** 45 rulings touched (field audit_1227 in rulings.json says what and why).
-   Code still to change to match: R03 (no Threat for an extra major action), R08, R14, R17, R34, R41 (patched
-   breaches count), R42, R83, R87, R90 (TM p. 41 uniform eras), R91 (stardate from 2323), R98 (success needed in any
-   combat), R102, R109, R118, R122, R123, R145, R146 (+1 per extra breach), R147, R22. Then the 194 claim-check
-   findings (lead reads each page first), the second pass on /tmp/fc/before-addendum2.txt, then Part 2.
-3e3. **Where the 12-27 work lives (the /tmp files may be gone in a new chat):** docs/check/fullcheck-1227-findings.json
-   (all 1,286 verdicts with notes and pages, no book quotes; 194 not Correct; needs_second_pass marks the 84 checked
-   before the full addendum), fullcheck-1227-items.json (the items), ruling-audit-1227.json (166 audit results),
-   review-notes-1227.txt, addendum-1227.md (the checker instructions). Rebuild /tmp/chk with section 2's setup.
+3d. **12-27/28: full claim check, Part 1 done; ruling audit done.** Read docs/check/claimcheck-1227.md, gap-1227.md
+   and addendum-1227.md first. Part 1 checked the 1,286 items never or not recently claim-checked (including the code
+   comments citing pages): 1,092 Correct, 194 not (docs/check/fullcheck-1227-findings.json, notes and pages, no book
+   quotes; the items are in fullcheck-1227-items.json). The ruling audit (docs/check/ruling-audit-1227.json) checked
+   all 127 active rulings and 39 book issues; she decided every flagged one 12-27/28: 45 rulings changed or
+   confirmed, each with an audit_1227 field saying what and why.
+   **Next, in this order:**
+   a. Change the code to match the revised rulings: R03 (no Threat for an extra major action), R08 (resister's win:
+      no further effect), R14 (allies as supporting characters), R17 (Guard), R22 (Brak'lul note), R34 (shields
+      return on decloaking), R41 (patched breaches still count toward destroyed and critical), R42, R83 (Escalation
+      still added with no hurry), R87 (enhancers ordinary gear), R90 (TM p. 41 uniform eras), R91 (stardate from
+      2323), R98 (second major action needs a success in any combat), R99 (code already right), R102, R109, R118,
+      R122, R123, R145, R146 (+1 per extra breach on a system; Potent: time or extended task), R147. The Step by
+      step ship sheet cites R146: recheck that line.
+   b. Fix the 194 findings. Read each page yourself first; several depend on (a). Patterns: 'Threat only for what
+      the pool lacks' (wrong: p. 264 lets players pay some or all of an Immediate spend with Threat); who adds vs
+      spends Threat (a player adds; the GM or an NPC spends, also when an NPC holds a talent); 'on a success' added
+      where the book has none; 'Personal Threat first' (the 12-24 check flagged it too; see what was decided then).
+      Also docs/check/review-notes-1227.txt, and the 12 items full_verify.py still fails (mostly chunk 15's 'adds,
+      handled elsewhere' Correct items: read those pages yourself).
+   c. Bring her as a question: supporting characters' Stress. The Game Screen and Reference Sheets p. 2 halve it
+      for all supporting characters; Core p. 278 only for those with one value. No ruling yet.
+   d. Second pass on the 84 items marked needs_second_pass (checked before checks 6 to 19 were added).
+   e. Part 2: recheck the ~1,550 items that passed before 12-27, with the same addendum (her call 12-27).
+   Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
+   the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
+   4 helpers at once; a stopped helper keeps its work, so resume it with SendMessage after the reset.
+3e. **Text rewrite (her direction 12-26/27):** on-screen text should be instructions, not conversation or
+   disclaimers. Rewrite from first principles ('what does the GM need to do here?'), short complete sentences,
+   keep who decides, keep what the app does for you; cut source remarks, remarks about the book and reassurance.
+   Done: the Step by step sheets (claim-checked twice). Next: the Player Reference in the player's voice ('what
+   does the player need to do here?'): it now reuses the GM sheets. Then the rest of the GM screen, one screen at
+   a time, claim-checking every rewritten rule sentence.
    Lessons from 12-27/28 (her feedback): read the records before stating what has been done or checked; when she
    asks a question, answer it and apply R157 to reach a conclusion before asking her anything; bring her only real
-   choices, each with a thought-through recommendation, quotes and pages.
+   choices, each with a thought-through recommendation, quotes and pages. Never say she decided something unless a
+   record shows it.
 3f. **Feature request (12-27, when convenient): cast tracker.** A campaign-long list of supporting characters and
    recurring NPCs. Players see the supporting cast with stats so they can pick who to play (Core p. 144); recurring
    NPCs are GM-only. 12-27: she suggests two separate lists (Supporting cast, Recurring NPCs). Recurring NPCs:
    GM-only, no player view at all (her call 12-27). Mockup on the design canvas before building.
-   The 5 rulings by "lead" go to her regardless. Claim-check batches 00-03 treated rulings as settled.
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
    15. The coverage shortlist: docs/coverage/missing-shortlist-1218.md.
@@ -270,15 +285,13 @@ History is in CHANGELOG.md. This list holds only what is open.
    supporting characters refuse with Stress (check the book first).
 7. **Only when someone plays one:** other species abilities, Jem'Hadar and Borg extras, Sourcebook species talents,
    Multi-Discipline (a second role), service records.
-8. **Leftovers:** Inertia needs zones. Check Bedside Manner and Triage in the code.
+8. **Leftovers:** Inertia needs zones.
 9. **Test suite follow-ups (audit 12-24):** move tests off the open-all layout (`STA_OPEN_ALL`) to a helper that
    focuses the character first. gm `features` forces the Ajax to Resistance 3; move it to the book's 4 (R32). Not yet
    tested: an extra minor action paid with Threat (R03), Direct refusing Threat, and phone_test's privacy checks in the
    quick tier. About 100 s of fixed pauses could become settle()/until() waits.
 10. **Rule 1 standing calls:** the copy check fails at 24 shared words. Do not reword the 181 fields that share 7 to 11
    words (her call, 12-18).
-11. **Not checked against the books yet:** the ~370 code comments citing pages added since the 12-24 full check
-   (she chose on-screen text first, 12-25). List them with the 12-25 recheck's method (docs/check/).
 
 ## 10. Rulings to keep
 The rulings live in **docs/rules/rulings.json** (one source; read it before judging any rule). Each has the question,
