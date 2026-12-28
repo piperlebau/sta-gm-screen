@@ -1068,10 +1068,10 @@
   },
   {
    "id": "R50",
-   "date": "",
-   "by": "lead",
+   "date": "2026-12-27",
+   "by": "owner",
    "topic": "Shield marks",
-   "ruling": "Drawn at below half and below a quarter.",
+   "ruling": "Shield marks and shaken at below half and below a quarter of maximum (Core p. 309, Game Screen p. 2, Reference Sheets pp. 4 and 18), not pp. 185 and 308's 'halfway along the track (round up)'; they differ by one point on some tracks.",
    "pages": [
     [
      "core",
@@ -1084,13 +1084,18 @@
     [
      "core",
      309
+    ],
+    [
+     "screen",
+     2
     ]
    ],
-   "basis": "silent",
+   "basis": "split",
    "status": "active",
    "replaced_by": "",
    "where": "",
-   "source": "HANDOFF 10"
+   "source": "HANDOFF 10",
+   "audit_1227": "Approved by her 12-27 after the audit showed the books differ slightly (the lead had called it silent)."
   },
   {
    "id": "R51",
