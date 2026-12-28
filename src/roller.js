@@ -357,17 +357,19 @@ function talOthers(who, side) {
     });
   return out;
 }
-// a second major action or a Direct for this roll (Core p. 289): once a round, never both. Direct is paid with Momentum
-// only; a second major action may add Threat when Momentum runs short (p. 288; ruling R03 in docs/rules/rulings.json)
+// a second major action or a Direct for this roll (Core p. 289): once a round, never both. Neither is an Immediate spend,
+// so the crew pay both with Momentum only (pp. 260, 264, 289; rulings R03 and R98 in docs/rules/rulings.json)
+const rollAtk = () => !!(roll.attack || roll.ship); // an Attack, in person or a ship's
 function rollExtra(who, side) {
   const used = !!who && !isShip(who) && extraMajorUsed(who, cur().round),
     pool = side === "crew" ? state.momentum : Infinity,
     d0 = used ? null : rollDirector(),
     dShort = !!d0 && directCost(d0) > pool,
     dir = dShort ? null : d0,
-    sShort = false, // an extra major action may add Threat when Momentum runs short (p. 288; the owner, 12-17)
+    xc = extraMajorCost(who, rollAtk()),
+    sShort = !used && !dir && xc > pool,
     second = !used && !dir && !sShort && !!($("#rXMaj") && $("#rXMaj").checked);
-  return {used, dir, second, dShort, sShort, cost: second ? EXTRA_MAJOR.cost : dir ? directCost(dir) : 0};
+  return {used, dir, second, dShort, sShort, cost: second ? xc : dir ? directCost(dir) : 0};
 }
 function rollSetup() {
   const who = rollWho(),
@@ -376,8 +378,9 @@ function rollSetup() {
     // a squad buys one die at most; its assist dice don't count (Allies and Adversaries p. 11)
     buy0 = who && who.squad ? Math.min(1, num("rBuy", 0)) : num("rBuy", 0),
     db0 = diceBuy(num("rFree", 0), buy0),
-    useM0 = side === "crew" && $("#rUseM").checked ? Math.min(state.momentum, db0.cost) : 0,
     xm = rollExtra(who, side),
+    // the Momentum left for dice once a Direct or a second major action is paid
+    useM0 = side === "crew" && $("#rUseM").checked ? Math.min(Math.max(0, state.momentum - xm.cost), db0.cost) : 0,
     // Fatigued +1 (Core p. 278); within Reach of an enemy +1 unless it's a melee attack (p. 286); a second major action +1 (p. 289)
     base =
       Math.max(0, num("rDiff", 1) + traitMod()) +
@@ -401,9 +404,9 @@ function rollSetup() {
     // Project Manager (Technical Manual p. 11): the holder's project team assists at no extra cost
     xa = tm.freeAssist ? 0 : extraAssists(!!($("#rShip") && $("#rShip").value), num("rAT", 0), num("rAT2", 0)),
     cost = db.cost + tm.cost + xa + xm.cost,
-    // Direct comes out of Momentum and never becomes Threat (p. 289); the rest, a second major action included (p. 288),
-    // from Momentum first only when "Pay with Momentum first" is ticked
-    dirC = xm.dir ? xm.cost : 0,
+    // a Direct or a second major action comes out of Momentum and never becomes Threat (pp. 264, 289; ruling R03); the
+    // rest from Momentum first only when "Pay with Momentum first" is ticked
+    dirC = xm.cost,
     useM = side === "crew" ? Math.min(state.momentum, dirC + ($("#rUseM").checked ? cost - dirC : 0)) : 0,
     dept0 = clamp(num("rDeptV", 0), 0, 5),
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : dept0, // Collaboration: the ally's department rating
@@ -590,7 +593,7 @@ function rollInput(ev) {
   if (plainR) $("#rDone").textContent = momLeft(rs.side, Math.max(0, (roll.mom || 0) - spendOf(roll.spend || {}))).done;
   // a second attack this turn is a second major action (Core p. 289): Attack again is there, but not the main button
   $("#rAgain").classList.toggle("pri", !plainR && !roll.attack);
-  $("#rAgain").title = roll.attack ? "A second attack this turn is a second major action: 2 Momentum, Difficulty +1 (Core p. 289)" : "";
+  $("#rAgain").title = roll.attack ? "A second attack this turn is a second major action: 2 Momentum after a successful task, Difficulty +1 (Core pp. 289, 298)" : "";
   $("#rRR").hidden = $("#rRRX").hidden = !rrOn;
   // the button says what's still needed: a die, then (for Determination) the value drawn on
   const valNeed = roll.rrWhy === "det" && !roll.rrVal;
@@ -663,9 +666,9 @@ function rollInput(ev) {
       : s.xm.dShort
         ? "Direct costs " + directCost(rollDirector()) + " Momentum and the group has " + state.momentum + ". It can't be paid with Threat."
         : s.xm.second
-          ? "2 Momentum (or Threat), and +1 Difficulty."
+          ? s.xm.cost + (s.side === "gm" ? " Threat" : " Momentum") + ", after a successful task, and +1 Difficulty." + (swiftOne(c, rollAtk()) ? " Fire at Will: 1 less, if the first major action was also an Attack." : "")
           : s.xm.sShort && c && !isShip(c)
-            ? "A second major action costs 2 Momentum and the group has " + state.momentum + ". It can't be paid with Threat."
+            ? "A second major action costs " + extraMajorCost(c, rollAtk()) + " Momentum and the group has " + state.momentum + ". It can't be paid with Threat."
             : "";
   $("#rXW").hidden = !c || isShip(c);
   let t =
@@ -1174,7 +1177,7 @@ onDlg("r", b => {
         }
       }
       const A = roll.attack && !s.xm.dir && state.chars.find(x => x.id === roll.attack.attackerId);
-      if (A && !isShip(A) && !A.acted) {
+      if (A && !isShip(A) && !A.acted && takesTurns(A)) {
         if (isCrew(A)) crewActed(A);
         else A.acted = true;
         turnDone(A);

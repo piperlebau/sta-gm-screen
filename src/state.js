@@ -96,6 +96,7 @@ function normalize(s) {
       c.rerouted = [...new Set(list(c.rerouted).concat(c.reroute ? [c.reroute] : []))].filter(k => SYS.includes(k)); // Reroute Power (rules.js); c.reroute was one system
       delete c.reroute;
       c.shieldsDown = !!c.shieldsDown;
+      c.cloakLow = !!c.cloakLow; // its shields were lowered before it cloaked (rules.js cloakOff)
       c.disarmed = !!c.disarmed;
       c.cloaked = !!c.cloaked; // Cloaking Device (Core p. 220)
       c.foundBy = list(c.foundBy);
@@ -127,7 +128,7 @@ function normalize(s) {
       c.fws = typeof c.fws === "string" ? c.fws : "";
       c.defyM = Math.max(0, parseInt(c.defyM, 10) || 0);
       c.karagite = Math.max(0, parseInt(c.karagite, 10) || 0);
-      c.unctl = !!c.unctl && c.kind === "support";
+      c.unctl = !!c.unctl && (c.kind === "support" || c.ally); // no turn of their own (rules.js noTurn)
       c.partnerOf = c.kind === "support" && typeof c.partnerOf === "string" ? c.partnerOf : "";
       c.pffOut = !!c.pffOut;
       // the ship's EMH and its crew holograms (support.js, Core pp. 219 and 222): no Crew Support, no improvements

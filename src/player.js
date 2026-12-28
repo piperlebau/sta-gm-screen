@@ -170,10 +170,10 @@ function turnHtml(c) {
   else if (sc.next === "crew") [k, word, sub] = ["side", "Crew's turn", where + " Decide together who goes next."];
   else if (sc.next === "npc") [k, word, sub] = ["wait", "Waiting", where + " The NPCs go next."];
   const tr = sc.traits.map(t => t.name + (t.potency > 1 ? " " + t.potency : "")),
-    tu = sc.turns.filter(t => t.crew).map(t => t.name + (t.id === c.id ? " (you)" : "") + " " + (t.acted ? "acted" : "ready")),
+    tu = sc.turns.filter(t => t.crew && !t.noTurn).map(t => t.name + (t.id === c.id ? " (you)" : "") + " " + (t.acted ? "acted" : "ready")),
     // the NPCs on their own line, numbered ones grouped (Typical Voiced × 4, 2 ready), so it stays short (review 12-16)
     grp = {};
-  for (const t of sc.turns.filter(t => !t.crew)) (grp[t.name.replace(/\s+\d+$/, "")] = grp[t.name.replace(/\s+\d+$/, "")] || []).push(t);
+  for (const t of sc.turns.filter(t => !t.crew && !t.noTurn)) (grp[t.name.replace(/\s+\d+$/, "")] = grp[t.name.replace(/\s+\d+$/, "")] || []).push(t);
   const nu = Object.entries(grp).map(([n, g]) => {
     const r = g.filter(t => !t.acted).length;
     return (g.length > 1 ? n + " × " + g.length : g[0].name) + " " + (!r ? "acted" : g.length > 1 && r < g.length ? r + " ready" : "ready");
@@ -707,7 +707,7 @@ function openRoll(call, atk) {
       ${chk("rPO", "Spend 1 Determination: one die is set to 1", false, !(c.kind === "pc" && c.det > 0))}${
         call && call.opp
           ? ""
-          : chk("rXMaj", "A second major action this turn: 2 Momentum (or Threat), +1 Difficulty", false, extraMajorUsed(c, pRound()))
+          : chk("rXMaj", "A second major action this turn: 2 Momentum after a successful task, +1 Difficulty", false, extraMajorUsed(c, pRound()) || pub.momentum < extraMajorCost(c, pAtk()))
       }</details>
       <label for="rMode">Dice</label><select id="rMode"><option value="digital">Roll for me</option>
       <option value="manual">I will type in what I rolled</option></select></div><div id="rResult" aria-live="polite"></div><div class="rBar"><div id="rManual" class="rRaw" hidden>
@@ -737,6 +737,8 @@ function openRoll(call, atk) {
   rollInfo();
 }
 // this roll's attribute + department, as The Spice of Life counts them ("" with Reputation in place of a department)
+// this roll is an Attack: in person, or a ship's from their station
+const pAtk = () => !!(roll && (roll.atk || (roll.call && roll.call.shot)));
 const pPair = () => ($("#rAttr") && $("#rDept") && !pRepOn() ? $("#rAttr").value + "+" + $("#rDept").value : "");
 const focusOn = () => ($("#rFocusSel") ? !!$("#rFocusSel").value : $("#rFocus").checked);
 function setup() {
@@ -745,9 +747,10 @@ function setup() {
     as = call && call.assist,
     buy0 = num("rBuy", 0),
     db0 = diceBuy(num("rFree", 0), buy0),
-    useM0 = $("#rUseM").checked ? Math.min(pub.momentum, db0.cost) : 0,
     po = $("#rPO").checked && !$("#rPO").disabled,
-    xmaj = !!($("#rXMaj") && $("#rXMaj").checked && !$("#rXMaj").disabled), // Threat may pay for it (p. 288; ruling R03)
+    xmaj = !!($("#rXMaj") && $("#rXMaj").checked && !$("#rXMaj").disabled && (roll.applied || pub.momentum >= extraMajorCost(c, pAtk()))), // Momentum only, never Threat (pp. 260, 264; ruling R03)
+    xmC = xmaj ? extraMajorCost(c, pAtk()) : 0,
+    useM0 = $("#rUseM").checked ? Math.min(Math.max(0, pub.momentum - xmC), db0.cost) : 0,
     melee = !!(roll.atk && /melee/i.test((roll.atk.weapon || {}).type || "")),
     // Fatigued +1 (Core p. 278); within Reach of an enemy +1 unless it's a melee attack (p. 286); a second major action +1 (p. 289)
     base =
@@ -785,8 +788,8 @@ function setup() {
     ),
     tm = talentMods(rows, roll.tal, base),
     db = diceBuy(num("rFree", 0) + tm.free, buy0),
-    cost = db.cost + tm.cost + (xmaj ? EXTRA_MAJOR.cost : 0),
-    useM = Math.min(pub.momentum, $("#rUseM").checked ? cost : 0),
+    cost = db.cost + tm.cost + xmC,
+    useM = Math.min(pub.momentum, $("#rUseM").checked ? cost : xmC),
     rep = pRepOn() ? repOf(c) : null, // Reputation in place of the department (Core p. 169)
     dept = tm.collab != null ? clamp(tm.collab, 0, 5) : rep != null ? rep : (c.departments || {})[$("#rDept").value] || 0; // Collaboration: the ally's rating
   // Aim before this attack (p. 288): a re-roll like a talent's, one die (two with Accurate, none with Inaccurate)
@@ -903,7 +906,7 @@ function rollInfo() {
     (s.fat.on && socFirst() ? "Fatigued: 1 success less (Core p. 256). " : "") +
     (s.fat.on && !(roll.call && (roll.call.opp || roll.call.soc)) ? "Fatigued: Difficulty " + s.diff + " includes +1. " : "") +
     (s.reach ? "Within Reach of an enemy: +1. " : "") +
-    (s.xmaj ? "Second major action: +1, and 2 Momentum. " : "") +
+    (s.xmaj ? "Second major action: +1, and " + extraMajorCost(me, pAtk()) + " Momentum" + (swiftOne(me, pAtk()) ? " (Fire at Will, if the first was also an Attack)" : "") + ". " : "") +
     (s.diff !== s.base ? "Difficulty " + s.diff + " after talents. " : "") +
     (s.fat.needPick ? "Choose the attribute that shuts down: tap Fatigued on your card. " : "") +
     (s.cost ? "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".") : "");
@@ -1069,7 +1072,7 @@ function showResult() {
   const sh = roll.call && roll.call.shot,
     op = roll.call && roll.call.opp;
   if (!t.ok && !op && !socRole()) h += '<p class="sub">The GM may offer success at a cost: you succeed, but something goes wrong too.</p>';
-  if (socRole()) h += html`<p class="sub">${socFirst() ? "The other side rolls next." : t.ok ? "You hold out." : "You fall short: comply, or refuse at a cost."} The GM screen works out any Momentum.</p>`;
+  if (socRole()) h += html`<p class="sub">${socRole() === "r" && t.ok ? "You hold out: the request is refused." : (socFirst() ? "The other side rolls next." : t.ok ? "You hold out." : "You fall short: comply, or refuse at a cost.") + " The GM screen works out any Momentum."}</p>`;
   // someone resisted this call (the GM's Call for a roll, opposed.js): they won if it failed, 1 Momentum per success short
   const rs = roll.call && roll.call.res;
   if (rs && !rs.soc && !t.ok && oppGain(s.diff, t.total, rs.tie))

@@ -1116,7 +1116,7 @@
   "group": "Breaches and repairs",
   "page": 310,
   "summary": "A breach is a negative trait on one system; enough of them destroy the system, cripple the ship, and finally destroy it.",
-  "explain": "Each breach is serious damage tied to the system that was hit. Like any negative trait it raises the Difficulty of related tasks or makes them impossible, and you name it to suit: a hull breach on a deck, phasers offline. Several breaches on one system combine into a single trait with potency.",
+  "explain": "Each breach is serious damage tied to the system that was hit. Like any negative trait it raises the Difficulty of related tasks or makes them impossible, and you name it to suit: a hull breach on a deck, phasers offline. The GM may combine several breaches into one trait with Potency.",
   "table": {
    "columns": [
     "Threshold",

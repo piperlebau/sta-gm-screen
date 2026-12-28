@@ -3,8 +3,8 @@
 // - The asker rolls first; their successes, +1 per lie believed and per piece of evidence accepted (fixed, her ruling
 //   12-17), and each intimidation or offer trait the GM marks as helping (+1) or against (-1) the asker (p. 251), set the
 //   Difficulty to resist. No attribute + department is ever preset (p. 280).
-// - The resister rolls second; a tie resists (p. 256). Whoever falls short, the other side gains 1 Momentum per success
-//   short (p. 256); an NPC side's goes into Threat (p. 325).
+// - The resister rolls second; a tie resists (p. 256). If they resist, nothing further happens (p. 280; ruling R08). If they
+//   fall short, the asker's side gains 1 Momentum per success short (p. 256); an NPC side's goes into Threat (p. 325).
 // - Lost: comply, or refuse. A player character takes Stress equal to the cost (the asker's successes, +1 per lie and
 //   evidence, +1 per 2 Momentum the asker's side spends; p. 280); overflowing fills the track with a complication; a
 //   Fatigued one can only comply (pp. 277, 278). NPCs have no Stress: a Notable spends that much Threat once a scene, a
@@ -157,7 +157,7 @@ function soDraw() {
       name = T ? T.name : "They";
     title = won ? name + " resisted" : name + " failed to resist";
     body = html`<div class="soBig${won ? " ok" : ""}"><span class="n">${String(g.rSucc)}<small>of ${String(diff)}</small></span><span class="t"><b>${title}</b><span>${
-      won ? "The request is refused." + (g.rSucc > diff ? " " + (g.rSucc - diff) + " Momentum over." : "") : short + " short: the asker's side gains " + short + (soSide(c) === "crew" ? " Momentum." : " Threat.")
+      won ? "The request is refused, with no further effect." : short + " short: the asker's side gains " + short + (soSide(c) === "crew" ? " Momentum." : " Threat.")
     }</span></span></div>`;
     if (!won) {
       const opts = soOutcomes(T, cost);
@@ -408,9 +408,7 @@ function soApply() {
     name = T ? T.name : "They";
   let line = "";
   if (won) {
-    const over = g.rSucc - diff,
-      gain = over > 0 && T ? soGain(soSide(T), over) : "";
-    line = name + " resists " + c.name + "'s request." + (gain ? " " + gain + "." : "");
+    line = name + " resists " + c.name + "'s request.";
     sc.refused = list(sc.refused).concat({tgt: g.tgt, text: String(g.text).trim().toLowerCase(), sig: soSig(sc, g.tgt)});
   } else {
     const gain = soGain(soSide(c), diff - g.rSucc),

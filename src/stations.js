@@ -53,7 +53,7 @@ const STATION_ACTS = [
   {k: "cloak", st: "Tactical", n: "Cloak", roll: ["control", "engineering"], assist: ["engines", "security"], diff: c => cloakDiff(c), reserve: true, show: c => hasCloak(c) && !c.cloaked, done: "the ship cloaks.",
     s: "A major action. Cloaked, it can't attack and can't be attacked unless found; its shields are down. Uses Reserve Power (an NPC ship needs none)."},
   {k: "decloak", st: "Tactical", n: "Decloak", minor: true, show: c => !!c.cloaked,
-    s: "A minor action. The shields stay down until someone takes Prepare to raise them; a second minor action this turn costs 1 Momentum or adds 1 Threat (an NPC spends Threat)."},
+    s: "A minor action. The shields return at their previous total (shields lowered before it cloaked stay lowered)."},
   {k: "found", st: "Tactical", n: "Found some other way", go: c => (list(c.foundBy).includes("*") ? "Hidden again" : "They can target it"), show: c => !!c.cloaked,
     s: "The GM's call (p. 220 allows any way of detecting it): every ship may target it. The book gives no Difficulty for this, so pick one: +2 like Reveal, +1 like Anti-Cloak Sensors, or none."},
   {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it (Tactical Countermeasures: their Security instead). Not at 0 shields."},
@@ -324,7 +324,7 @@ onDlg("sta", b => {
       );
     } else if (a.k === "decloak") {
       cloakOff(c);
-      addLog(c.name + " decloaks" + who + ". Its shields are still down: Prepare at Tactical raises them.", c.sceneId);
+      addLog(c.name + " decloaks" + who + ". " + (c.shieldsDown ? "Its shields were lowered before it cloaked: Prepare at Tactical raises them." : "Its shields return: " + c.shields + " of " + c.shieldsMax + "."), c.sceneId);
     } else if (a.k === "shields") {
       if (c.cloaked && c.shieldsDown) return; // down while cloaked (p. 220)
       addLog(c.name + (shieldsToggle(c) ? " lowers its shields" : " raises its shields, " + c.shields + " of " + c.shieldsMax) + who + ".", c.sceneId);
@@ -597,7 +597,7 @@ function breachDlg(c, sys) {
     d = breachDiff(c, sys);
   openDlg(
     cap(sys) + " breach: " + c.name,
-    html`<p>${cap(sys)}: ${n} ${n === 1 ? "breach" : "breaches"}${pt ? ", " + pt + " patched" : ""}. Damage Control is Difficulty ${d}: 2, +1 for each degree of Potency past the first if the breaches here are combined into one Potent breach, and +1 more if a breach here came from a Devastating attack (including a ram or collision; add it in the roller). Core pp. 227, 301, 310 and 312.</p>${
+    html`<p>${cap(sys)}: ${n} ${n === 1 ? "breach" : "breaches"}${pt ? ", " + pt + " patched" : ""}. Damage Control is Difficulty ${d}: 2, +1 for each additional breach on this system, and +1 more if a breach here came from a Devastating attack (including a ram or collision; add it in the roller). Core pp. 227, 301, 310 and 312.</p>${
       n >= 2
         ? html`<label for="brPot">Combined into one Potent breach (the GM's choice)</label><select id="brPot"><option value="0">No: separate breaches</option>${Array.from({length: n - 1}, (_, i) => i + 2).map(p => html`<option value="${String(p)}"${breachPot(c, sys) === p ? " selected" : ""}>Yes, Potency ${String(p)}</option>`)}</select>`
         : ""
@@ -606,7 +606,7 @@ function breachDlg(c, sys) {
       <p class="sub">Presence + Engineering from operations or engineering, or Daring + Engineering at the damage after a Change Position minor action. A patch stops the penalties, but the breach stays until proper repairs, and a new breach here brings the patches back.</p>
       <div class="cardBtns"><button type="button" class="btn" data-brd="patch-roll"${pt >= n ? " disabled" : ""}>Roll Damage Control</button><button type="button" class="btn" data-brd="patch"${pt >= n ? " disabled" : ""}>Patched</button></div>
       <h3>Proper repairs, out of battle</h3>
-      <p class="sub">About 6 hours a breach${breachPot(c, sys) ? ", times its Potency" : ""}. Undisturbed, no roll is needed. Under pressure: Control + Engineering, Difficulty ${pt ? "2 (patched)" : "3"}. Docked at a starbase: 2 easier, in half the time. The crew can work on as many breaches at once as the ship's Engineering.</p>
+      <p class="sub">About 6 hours a breach.${breachPot(c, sys) ? " A Potent breach: multiply the time by its Potency, or make the repair an extended task (p. 310)." : ""} Undisturbed, no roll is needed. Under pressure: Control + Engineering, Difficulty ${pt ? "2 (patched)" : "3"}. Docked at a starbase: 2 easier, in half the time. The crew can work on as many breaches at once as the ship's Engineering.</p>
       <div class="cardBtns"><button type="button" class="btn" data-brd="repair-roll">Roll a repair</button><button type="button" class="btn pri" data-brd="repair">Repaired</button></div>`,
     null,
     null
@@ -638,7 +638,8 @@ onDlg("brd", b => {
   }
   const pt = (c.patched || {})[sys] || 0,
     d = breachDiff(c, sys);
-  // long-term repairs (p. 312): Difficulty 3, 2 if patched; a Potent breach takes longer, not harder (p. 310)
+  // long-term repairs (p. 312): Difficulty 3, 2 if patched; for a Potent one the GM multiplies the time or makes it an
+  // extended task (p. 310; ruling R146)
   shipActRoll(c, {n: REPAIR_ACTS[act.kind].n + " (" + cap(sys) + ")", roll: act.kind === "patch" ? ["presence", "engineering"] : ["control", "engineering"], diff: act.kind === "patch" ? d : pt ? 2 : 3}, act);
 });
 

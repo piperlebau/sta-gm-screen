@@ -1282,10 +1282,10 @@ async def stations(b):
     check("a breach chip opens patch and repair choices, not an instant removal", await chip.count() == 1)
     await chip.click()
     body = await pg.inner_text("#dlgBody")
-    # R146 (12-25): separate breaches stay Difficulty 2; only breaches the GM combines are Potent (Core pp. 301, 310)
-    check("the breach dialog: two separate breaches are Difficulty 2, Damage Control and proper repairs", "Damage Control is Difficulty 2" in body and "6 hours" in body, body[:200])
+    # R146: +1 for each additional breach on the system (Core p. 312)
+    check("the breach dialog: two breaches on one system are Difficulty 3, Damage Control and proper repairs", "Damage Control is Difficulty 3" in body and "6 hours" in body, body[:200])
     await pg.click('[data-brd="patch-roll"]')
-    check("Damage Control rolls Presence + Engineering at the breach's Difficulty", await pg.evaluate("[$('#rAttr').value, $('#rDept').value, $('#rDiff').value].join()") == "presence,engineering,2")
+    check("Damage Control rolls Presence + Engineering at the breach's Difficulty", await pg.evaluate("[$('#rAttr').value, $('#rDept').value, $('#rDiff').value].join()") == "presence,engineering,3")
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 2"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
     await pg.click('[data-sact="apply"]')
     check("a success patches one breach: it stops counting for penalties", await pg.evaluate("[charById('aj').patched.weapons, sysDamage(charById('aj'), 'weapons').n].join()") == "1,1")
@@ -1382,13 +1382,12 @@ async def helm(b):
     check("Defensive Fire can't be marked during Evasive Action", await pg.evaluate("document.querySelector('[data-sta=\"dfire\"]').disabled"))
     await pg.evaluate("closeDlg(); fireDlg(charById('d7'))")
     got = await pg.evaluate("[$('#fOpp').checked, $('#fOK').value, fireNow().glance, shotOf(fireNow()).res].join()")
-    check("an attack on the evading ship is opposed by Evasive Action; no Glancing Impact before the pilot wins (ruled 2026-12-01)", got == "true,evasive,false,0", got)
+    check("an attack on the evading ship is opposed by Evasive Action, and Glancing Impact gives +2 Resistance (R42)", got == "true,evasive,true,2", got)
     await pg.click('[data-f="go"]'); await pg.wait_for_timeout(100)
     await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "20 20"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
-    check("the pilot wins the opposed roll: Glancing Impact is announced and kept", "Glancing Impact" in await pg.inner_text("#rResult") and await pg.evaluate("charById('aj').glanceAt === charById('aj').condRound.evasive"))
     await pg.evaluate("closeDlg(); fireDlg(charById('d7'))")
     got = await pg.evaluate("[fireNow().glance, shotOf(fireNow()).res].join()")
-    check("after the win, the next attack faces +2 Resistance (Glancing Impact)", got == "true,2", got)
+    check("the next attack still faces +2 Resistance (Glancing Impact)", got == "true,2", got)
     await pg.evaluate("closeDlg(); fireDlg(charById('aj'))"); await pg.select_option("#fT", "d7"); await pg.dispatch_event("#fT", "input")
     got = await pg.evaluate("[$('#fEva').checked, fireNow().prec, fireNow().mods].join()")
     check("its own attacks: Evasive Action ticked, but Precise Evasion takes the +1 off", got == "true,true,0", got)
@@ -1876,7 +1875,9 @@ async def leftovers(b):
     check("Escalation: 1 Threat adds the option", await pg.evaluate("[state.threat, charById('kv').esc.join()].join()") == f"{t0 - 1},Bat'leth")
     await pg.click('#roster .card[data-id="kv"] [data-c="ally"]')
     check("an ally rolls on the players' side", await pg.evaluate("charById('kv').ally && (openRoll(charById('kv')), rollSide()) === 'crew'")); await pg.click("#dlgCancel")
-    check("an ally takes its turns on the players' side", await pg.evaluate("sideOf(charById('kv'))") == "crew" and "crew" in (await pg.get_attribute('#roster .turn[data-id="kv"]', "class")).split())
+    check("an uncontrolled ally gets no turn (A&A p. 19; ruling R14)", await pg.evaluate("sideOf(charById('kv'))") == "crew" and await pg.locator('#roster .turn[data-id="kv"]').count() == 0)
+    await pg.click('#roster .card[data-id="kv"] [data-c="unctl"]')
+    check("an ally a player runs takes a turn on the players' side", await pg.evaluate("!charById('kv').unctl") and "crew" in (await pg.get_attribute('#roster .turn[data-id="kv"]', "class")).split())
     await pg.evaluate("charById('kv').esc = []; save(); renderRoster()"); t0 = await pg.evaluate("state.threat")
     await pg.click('#roster .card[data-id="kv"] [data-c="esc0"]')
     check("Escalation for an ally: the GM still spends 1 Threat (R105)", await pg.evaluate("[state.threat, charById('kv').esc.join()].join()") == f"{t0 - 1},Bat'leth")
@@ -2119,7 +2120,7 @@ async def sensors(b):
 
 async def fixes1210(b):
     """2026-12-10 fixes: Sensor range (Core p. 304), alert status (Game Toolkit p. 29), an Engines breach stops an NPC ship's
-    warp (Technical Manual p. 19), Direct is Momentum only and a second major action may add Threat (ruling R03), Reversal
+    warp (Technical Manual p. 19), Direct and a second major action are Momentum only (ruling R03), Reversal
     is 2 per PC present."""
     pg, errs = await fresh(b, 1280, 670)
     await pg.evaluate(PC)
@@ -2148,16 +2149,16 @@ async def fixes1210(b):
     check("warp: not with an Engines breach", await pg.is_disabled('[data-sta="warp"]'))
     await pg.evaluate("closeDlg(); charById('d7').patched = {engines: 1}; save(); stationsDlg(charById('d7'))")
     check("warp: a patched breach doesn't stop it", not await pg.is_disabled('[data-sta="warp"]'))
-    # a second major action: Momentum, or Threat (p. 288; the owner, 12-17, replacing answer 3 of 12-10)
+    # a second major action: Momentum only, never Threat (pp. 260, 264; ruling R03, revised 12-27)
     await pg.evaluate("closeDlg(); charById('pc1').acted = false; state.momentum = 1; save(); pools(); openRoll(charById('pc1')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); rollInput()")
-    check("extra major: can be taken with 1 Momentum (Threat makes up the rest)", not await pg.is_disabled("#rXMaj"))
-    await pg.check("#rXMaj")
-    got = await pg.evaluate("(() => { const s = rollSetup(); return [s.cost, s.useM, s.addT]; })()")
-    check("extra major: 1 Momentum and 1 Threat", got == [2, 1, 1], got)
+    check("extra major: not with 1 Momentum, and it says why", await pg.is_disabled("#rXMaj") and "can't be paid with Threat" in await pg.evaluate("$('#rXH').textContent"), await pg.evaluate("$('#rXH').textContent"))
     await pg.evaluate("closeDlg(); state.momentum = 2; save(); pools(); openRoll(charById('pc1')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); rollInput()")
     await pg.check("#rXMaj"); await pg.uncheck("#rUseM")
     got = await pg.evaluate("(() => { const s = rollSetup(); return [s.cost, s.useM, s.addT]; })()")
-    check("extra major: with Pay with Momentum unticked, it adds Threat like the rest", got == [2, 0, 2], got)
+    check("extra major: 2 Momentum even with Pay with Momentum unticked", got == [2, 2, 0], got)
+    await pg.evaluate("$('#rBuy').value = 1; rollInput()")
+    got = await pg.evaluate("(() => { const s = rollSetup(); return [s.cost, s.useM, s.addT]; })()")
+    check("extra major: a bought die may still add Threat", got == [3, 2, 1], got)
     # Reversal: 2 Threat per player character present
     await pg.evaluate("closeDlg()"); await pg.evaluate(PC, {"id": "pc2", "name": "Rhys"})
     await pg.evaluate("state.threat = 10; save(); pools();"); await pg.click("#tInfo")
@@ -2442,7 +2443,7 @@ async def hidetal1217(b):
 async def cloak1216(b):
     """2026-12-16 the Cloaking Device (Core pp. 220, 304, 305, 367; the owner's answers 7 to 9 of 2026-12-10, answer 8
     confirmed 12-16): cloak, no attacks, targets only once found, +2 after Reveal or +1 with Anti-Cloak Sensors, It moved,
-    decloak with the shields still down until Prepare, and the T'Liss's early cloak."""
+    decloak with the shields back at their previous total (R34), and the T'Liss's early cloak."""
     pg, errs = await fresh(b, 1280, 800)
     await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
       const add = (t, n, side, id) => { const c = fromShip(sh(t), n, side); c.id = id; c.hidden = false; state.chars.push(c); };
@@ -2483,10 +2484,8 @@ async def cloak1216(b):
     check("the GM's other way: anyone may target it", await pg.evaluate("canTarget(charById('aj'), charById('bp'))"))
     await pg.click('[data-sta="found"]')
     await pg.click('[data-sta="decloak"]')
-    check("decloaked: shields still down until Prepare (answer 8)", await pg.evaluate("(() => { const c = charById('bp'); return [c.cloaked, c.shieldsDown, c.shields] })()") == [False, True, 0])
-    check("the log says so", "shields are still down" in await pg.evaluate("state.log.map(x => x.text).join(' ')"))
-    await pg.click('[data-sta="shields"]')
-    check("Prepare raises them to what they were", await pg.evaluate("charById('bp').shields") == sh0)
+    check("decloaked: the shields return at their previous total (R34)", await pg.evaluate("(() => { const c = charById('bp'); return [c.cloaked, c.shieldsDown, c.shields] })()") == [False, False, sh0])
+    check("the log says so", "Its shields return" in await pg.evaluate("state.log.map(x => x.text).join(' ')"))
     await pg.evaluate("closeDlg(); stationsDlg(charById('tl'))")
     check("the T'Liss's early cloak is Difficulty 3 (p. 208)", "Cloak Control + Engineering, Difficulty 3" in await pg.inner_text("#dlgBody"))
     await pg.evaluate("closeDlg(); cloakOn(charById('tl')); stationsDlg(charById('tl'))")
@@ -2556,6 +2555,9 @@ async def social1217(b):
     await pg.click('[data-so="pick"][data-sov="refuse"]'); await pg.wait_for_timeout(80)
     check("the Notable refuses with Threat: the cost is 3 + 1 for the evidence", "4 threat" in (await pg.inner_text('[data-so="apply"]')).lower(), await pg.inner_text('[data-so="apply"]'))
     await pg.click('[data-so="apply"]'); await pg.wait_for_timeout(100)
+    n0 = await pg.evaluate("[state.threat, state.momentum].join()")
+    await pg.evaluate("socialDlg(charById('pc1'), 'vr'); dlg.so.text = 'Stand down'; dlg.so.aSucc = 1; dlg.so.rSucc = 6; dlg.so.step = 'out'; soDraw(); soApply()")
+    check("the resister wins by more: refused, with no further effect (p. 280; ruling R08)", await pg.evaluate("[state.threat, state.momentum].join()") == n0 and await pg.evaluate("cur().refused.some(r => r.text === 'stand down')"))
     check("4 Threat spent, the asker's side gains 3 Momentum for 3 short", await pg.evaluate("state.threat") == 2 and await pg.evaluate("state.momentum") == 3, (await pg.evaluate("state.threat"), await pg.evaluate("state.momentum")))
     await pg.evaluate("socialDlg(charById('pc1'), 'vr'); dlg.so.text = 'Surrender'; dlg.so.aSucc = 2; dlg.so.rSucc = 0; dlg.so.step = 'out'; soDraw()"); await pg.wait_for_timeout(100)
     check("a Notable refuses once a scene", await pg.is_disabled('[data-so="pick"][data-sov="refuse"]'))
@@ -3420,10 +3422,10 @@ async def calls1225(b):
     await pg.evaluate("""() => { const sh = Object.values(byId).find(e => e.ship && e.title === 'Constitution-class').ship;
       const c = fromShip(sh, 'USS Ajax', 'crew'); c.id = 'aj'; c.breaches = {engines: 2}; state.chars.push(c); save(); renderRoster(); breachDlg(c, 'engines'); }""")
     t = await pg.inner_text("#dlgBody")
-    check("two separate breaches: Damage Control Difficulty 2, a Combined choice offered", "Damage Control is Difficulty 2" in t and await pg.locator("#brPot").count() == 1, t[:200])
+    check("two separate breaches: Damage Control Difficulty 3, a Combined choice offered", "Damage Control is Difficulty 3" in t and await pg.locator("#brPot").count() == 1, t[:200])
     await pg.select_option("#brPot", "2"); await pg.wait_for_timeout(150)
     t = await pg.inner_text("#dlgBody")
-    check("combined into Potency 2: Difficulty 3, saved on the ship", "Damage Control is Difficulty 3" in t and await pg.evaluate("charById('aj').bpot.engines") == 2, t[:200])
+    check("combined into Potency 2: Difficulty 3, times the time or an extended task, saved on the ship", "Damage Control is Difficulty 3" in t and "extended task" in t and await pg.evaluate("charById('aj').bpot.engines") == 2, t[:200])
     await pg.evaluate("closeDlg()")
     await pg.evaluate(PC, {})
     await pg.evaluate("""() => { const c = state.chars.find(x => x.kind === 'pc'); c.stance = {prone: true}; c.special = list(c.special).concat([{name: 'Quick to Action', text: 'x', scene: cur().id}]);

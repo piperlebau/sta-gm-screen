@@ -131,13 +131,9 @@ eq("the helm's next turn (round 2) ends their Evasive Action, not the other stat
 eq("taken this round: it stays", R.condsEnding(c, "tac", 2), []);
 c = ship({side: "gm", conds: ["pattern"], condRound: {pattern: 1}});
 eq("an NPC ship's own effect ends at its next turn", R.condsEnding(c, "", 2), ["pattern"]);
-// Glancing Impact (Core p. 158, ruled 2026-12-01): only after the pilot wins during this Evasive Action
+// Glancing Impact (Core p. 158; ruling R42): from taking Evasive Action, while its effect lasts
 c = ship({conds: ["evasive"], condRound: {evasive: 2}});
-eq("Glancing Impact: no win yet, no Resistance", R.glanceOn(c, true), false);
-c.glanceAt = 2;
-eq("Glancing Impact: after a win in this Evasive Action", [R.glanceOn(c, true), R.glanceOn(c, false)], [true, false]);
-c.condRound.evasive = 3;
-eq("Glancing Impact: Evasive Action taken again needs a new win", R.glanceOn(c, true), false);
+eq("Glancing Impact: +2 Resistance once Evasive Action is taken, with the talent only", [R.glanceOn(c, true), R.glanceOn(c, false), R.glanceOn(ship(), true)], [true, false, false]);
 c = ship();
 r = R.shipHit(c, {dmg: 2});
 eq("hit: never below 1", [r.d, c.shields], [1, 13]);
@@ -865,11 +861,11 @@ eq("sysDamage: Scale 4, 1 breach, 2 destroyed, 5 in all critical; Scale 1 small 
   [R.sysDamage({scale: 4, breaches: {weapons: 1}}, "weapons"), R.sysDamage({scale: 4, breaches: {weapons: 2}}, "weapons").destroyed,
    R.sysDamage({scale: 4, breaches: {weapons: 2, engines: 3}}, "sensors").critical, R.sysDamage({scale: 1, breaches: {engines: 1}}, "engines").destroyed],
   [{n: 1, all: 1, destroyed: false, critical: false}, true, true, true]);
-eq("a patched breach stops counting for penalties and destruction, but still counts for critical damage and repairs (pp. 303, 312)",
+eq("a patched breach stops counting for penalties, but still counts for a destroyed system, critical damage and repairs (p. 312; R41)",
   [R.sysDamage({scale: 4, breaches: {weapons: 2}, patched: {weapons: 1}}, "weapons"), R.breachDiff({breaches: {weapons: 2}}, "weapons"), R.sysDamage({scale: 2, breaches: {weapons: 2, engines: 1}, patched: {weapons: 2}}, "engines").critical],
-  [{n: 1, all: 2, destroyed: false, critical: false}, 2, true]);
-eq("Damage Control: separate breaches stay Difficulty 2; a Potent breach adds 1 per degree past the first, never more than the breaches there (pp. 301, 310; R146)",
-  [R.breachDiff({breaches: {weapons: 3}, bpot: {weapons: 3}}, "weapons"), R.breachDiff({breaches: {weapons: 2}, bpot: {weapons: 3}}, "weapons"), R.breachDiff({breaches: {weapons: 1}, bpot: {weapons: 2}}, "weapons")],
+  [{n: 1, all: 2, destroyed: true, critical: false}, 3, true]);
+eq("Damage Control: 2, +1 for each additional breach on the system, Potent or not (p. 312; R146)",
+  [R.breachDiff({breaches: {weapons: 3}, bpot: {weapons: 3}}, "weapons"), R.breachDiff({breaches: {weapons: 2}}, "weapons"), R.breachDiff({breaches: {weapons: 1}}, "weapons")],
   [4, 3, 2]);
 eq("small craft have 0 Resistance (p. 232)", [R.shipResistance({scale: 2, systems: {structure: 7}, traits: ["Light Starship", "Small Craft"]}), R.shipResistance({scale: 2, systems: {structure: 7}})], [0, 2]);
 eq("automatic successes count for the leader, so the assist die counts too", R.rollTally({dice: [19], target: 11, dept: 2, assist: 3, at: 12, ad: 2, diff: 2, auto: 1}).total, 2);
@@ -1137,6 +1133,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("recover: clears Stress and Fatigue", [R.recoverStress(f, 2), f.stress, f.shut], [2, 8, ""]);
   eq("recover: never below 0", [R.recoverStress(a, 99), a.stress], [4, 0]);
   eq("rest: breather 4, break 8, sleep all", [R.REST.breather, R.REST.break, R.REST.sleep >= 20], [4, 8, true]);
+  eq("second major action: Fire at Will takes 1 off for an Attack only (Core p. 161)", [R.extraMajorCost({}, true), R.extraMajorCost({special: [{name: "Fire at Will"}]}, true), R.extraMajorCost({special: [{name: "Fire at Will"}]}, false)], [2, 1, 2]);
   eq("second major action: 2 Momentum and +1 Difficulty", R.EXTRA_MAJOR, {cost: 2, diff: 1});
   eq(
     "Direct: 1 Momentum, none with Crisis Management",
@@ -1345,9 +1342,11 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   check("the GM's +2 and Anti-Cloak Sensors: the best way, +1", R.cloakMod(Object.assign({}, jem, {id: "e"}), bop) === 1 && R.cloakMod({id: "x", special: []}, bop) === 2);
   bop.foundAnyD = 0; bop.foundBy = ["*"];
   R.cloakOff(bop);
-  check("decloaked: shields still down until Prepare (answer 8)", !bop.cloaked && bop.shieldsDown && bop.shields === 0 && !bop.foundBy.length && R.cloakMod(ent, bop) === 0);
-  R.shieldsToggle(bop);
-  check("Prepare raises them to what they were", !bop.shieldsDown && bop.shields === 9);
+  check("decloaked: the shields return at their previous total (R34)", !bop.cloaked && !bop.shieldsDown && bop.shields === 9 && !bop.foundBy.length && R.cloakMod(ent, bop) === 0);
+  R.shieldsToggle(bop); R.cloakOn(bop); R.cloakOff(bop);
+  check("decloaked: shields lowered before it cloaked stay lowered", bop.shieldsDown && bop.shields === 0);
+  R.cloakOn(bop); R.setAlert(bop, "red");
+  check("cloaked: an alert doesn't raise the shields until it decloaks", bop.shieldsDown && bop.shields === 0 && (R.cloakOff(bop), !bop.shieldsDown && bop.shields === 9));
 }
 // Experimental Vessel (Core p. 216; her answer 9 for the T'Liss): the ship's assist die has complication range +2
 {

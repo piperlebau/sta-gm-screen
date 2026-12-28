@@ -319,9 +319,9 @@ const SHEETS = [
       },
       {
         t: "Below half shields, the ship is shaken. Below a quarter, it is shaken again, or takes a breach if this hit already shook it. At 0, it takes a breach.",
-        note: "Shaken: the captain, or the highest-ranking character aboard, chooses or rolls brace for impact, lose Reserve Power, or casualties; NPC ships always brace (p. 308). A breach is a trait on the system hit, rolled on the Random System Hit table unless Targeting Solutions picked it (p. 307); like any trait, it usually makes tasks harder, or some impossible (p. 310). A system with breaches equal to half the ship's Scale or more is destroyed. More breaches in total than the Scale is critical damage (pp. 310 and 311). Breaches on one system are Potent only when you combine them (ruling R146)."
+        note: "Shaken: the captain, or the highest-ranking character aboard, chooses or rolls brace for impact, lose Reserve Power, or casualties; NPC ships always brace (p. 308). A breach is a trait on the system hit, rolled on the Random System Hit table unless Targeting Solutions picked it (p. 307); like any trait, it usually makes tasks harder, or some impossible (p. 310). A system with breaches equal to half the ship's Scale or more is destroyed. More breaches in total than the Scale is critical damage (pp. 310 and 311). Patched breaches still count toward both (p. 312). Breaches on one system are Potent only when you combine them (p. 310)."
       },
-      {t: "During battle, patch breaches with Damage Control. Full repairs come later.", note: "Tap the breach on the ship's card (pp. 303 and 312)."},
+      {t: "During battle, patch breaches with Damage Control. Full repairs come later.", note: "Difficulty 2, +1 for each additional breach on that system. Tap the breach on the ship's card (pp. 303 and 312)."},
       {t: "When everyone has acted, start the next round.", note: "When the scene ends, shields return to full (p. 308).", act: "next"}
     ]
   },

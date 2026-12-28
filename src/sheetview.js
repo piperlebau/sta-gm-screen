@@ -67,7 +67,8 @@ function devSheetHtml(c) {
   }`;
 }
 // Fatigued, Defeated and Dying in plain words (Core pp. 278 and 292), for the sheet, the GM's card and the phone
-// Brak'lul (Core p. 108): whoever gives a Klingon First Aid may re-roll a d20. Shown with Defeated on the sheet, card and phone
+// Brak'lul (Core p. 108): whoever gives a Klingon First Aid may re-roll a d20. Shown on the sheet, card and phone wherever
+// First Aid applies: with Defeated and Dying, and with an Injury on someone not Defeated (pp. 289, 292; ruling R22)
 const brakNote = c =>
   hasTalent(c, "Brak'lul") || /^klingon$/i.test(String(speciesName(c) || "").trim()) ? "Brak'lul: whoever gives them First Aid may re-roll one d20 (Core p. 108)" : "";
 // Second Wind (Core p. 150): shown with Defeated, like Brak'lul
@@ -85,6 +86,8 @@ function conditionHtml(c) {
       ? html`<p class="cond dying"><b>Dying.</b> Defeated with a Deadly Injury: dies at the end of the scene without medical attention (First Aid, Daring + ${healDept(c, speciesName(c))}, Difficulty 2). Core p. 292.${brak}</p>`
       : c.defeated
         ? html`<p class="cond">Defeated: can't take actions for the rest of the scene. Core p. 292.${brak}</p>`
-        : ""
+        : list(c.injuries).length && brakNote(c)
+          ? html`<p class="cond">Injured. ${brakNote(c)}.</p>`
+          : ""
   }`;
 }

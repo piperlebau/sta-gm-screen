@@ -3904,7 +3904,7 @@
 "kind": "talent",
 "book": "core",
 "page": 158,
-"effect": "Successful Evasive Action: +2 ship Resistance.",
+"effect": "Taking Evasive Action: +2 ship Resistance until the start of the pilot's next turn (R42).",
 "handled": "code",
 "where": "src/rules.js:glanceOn; src/shipfire.js:shotOf",
 "note": ""

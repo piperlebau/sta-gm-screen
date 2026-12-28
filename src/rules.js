@@ -250,10 +250,10 @@ const TURN_CONDS = ["mod", "pattern", "evasive", "dfire"];
 // the ones on ship s that end as `by` ("" = the ship) starts a turn in round `round`: theirs, taken in an earlier round
 const condsEnding = (s, by, round) =>
   list(s && s.conds).filter(k => TURN_CONDS.includes(k) && ((s.condBy || {})[k] || "") === (by || "") && ((s.condRound || {})[k] || 0) < round);
-// Glancing Impact (Core p. 158, the owner's ruling 2026-12-01): +2 Resistance only once the pilot has won an opposed
-// roll against an attack during this Evasive Action, until their next turn. glanceAt = the round of the Evasive Action
-// the win came in; gi = the pilot has the talent
-const glanceOn = (T, gi) => !!gi && !!T && list(T.conds).includes("evasive") && !!T.glanceAt && T.glanceAt === (T.condRound || {}).evasive;
+// Glancing Impact (Core p. 158): +2 Resistance from taking Evasive Action until the start of the pilot's next turn, when
+// that action's effect ends too. The action has no roll of its own (p. 302), so taking it counts as succeeding (ruling
+// R42). gi = the pilot has the talent
+const glanceOn = (T, gi) => !!gi && !!T && list(T.conds).includes("evasive");
 const totalBreaches = c => SYS.reduce((a, k) => a + ((c.breaches || {})[k] || 0), 0);
 // small craft (Core pp. 232 and 233): shuttles and runabouts carry the Small Craft trait
 const isSmallCraft = c => !!c && (c.traits || []).some(t => /^small craft$/i.test(String(t).trim()));
@@ -261,21 +261,23 @@ const isSmallCraft = c => !!c && (c.traits || []).some(t => /^small craft$/i.tes
 // usually makes the task harder; a system with breaches of at least half the Scale is destroyed and the task fails;
 // more breaches than the Scale is critical damage, and the ship can take no actions at all
 // Damage Control patches a breach (Core pp. 303 and 312): it stops imposing penalties or effects but is still there, so
-// a patched breach doesn't count here, but does count toward critical damage and for repairs
+// a patched breach isn't in n (the penalty), but does count toward a destroyed system, critical damage and repairs (R41)
 // ignore: breaches that don't count this time (Independent Weapon Power, TM p. 15: one on Weapons when an energy weapon fires)
 function sysDamage(sh, sys, ignore) {
   const sc = (sh && sh.scale) || 1,
     all = (sh && sys && (sh.breaches || {})[sys]) || 0,
-    n = Math.max(0, all - ((sh && sys && (sh.patched || {})[sys]) || 0) - Math.max(0, +ignore || 0));
-  return {n, all, destroyed: n > 0 && n >= Math.ceil(sc / 2), critical: !!sh && totalBreaches(sh) > sc};
+    still = Math.max(0, all - Math.max(0, +ignore || 0)),
+    n = Math.max(0, still - ((sh && sys && (sh.patched || {})[sys]) || 0));
+  return {n, all, destroyed: still > 0 && still >= Math.ceil(sc / 2), critical: !!sh && totalBreaches(sh) > sc};
 }
-// a breach's Damage Control Difficulty (p. 301): 2, +1 per degree of Potency past the first. Breaches are combined into a
-// Potent trait only when the GM chooses to (p. 310; ruling R146): sh.bpot[sys] is that Potency, at most the breaches there
+// a breach's Damage Control Difficulty: 2, +1 for each additional breach to the same system, Potent or not (p. 312; ruling
+// R146). Breaches are combined into a Potent trait only when the GM chooses to (p. 310), which changes how long repairs
+// take: sh.bpot[sys] is that Potency, at most the breaches there
 const breachPot = (sh, sys) => {
   const p = Math.min(+((sh.bpot || {})[sys]) || 0, (sh.breaches || {})[sys] || 0);
   return p >= 2 ? p : 0;
 };
-const breachDiff = (sh, sys) => 2 + Math.max(0, breachPot(sh, sys) - 1);
+const breachDiff = (sh, sys) => 2 + Math.max(0, ((sh.breaches || {})[sys] || 0) - 1);
 const SYSHIT = v =>
   v === 1 ? "communications" : v === 2 ? "computers" : v <= 6 ? "engines" : v <= 9 ? "sensors" : v <= 17 ? "structure" : "weapons";
 // ---- batch 3: ship combat (Core pp. 185, 220 to 225, 303, 305, 308, 309 and 311)
@@ -302,9 +304,10 @@ function shieldsToggle(c) {
 }
 // ---- Cloaking Device (Core p. 220). Cloaking: a major action at Tactical, Control + Engineering, Difficulty 2, assisted
 // by Engines + Security, using Reserve Power (an NPC ship needs none: the owner's answer 7 of 2026-12-10). Cloaked: the
-// ship can't attack, and can't be attacked unless the attacker has found a way to detect it; its shields are down (the
-// lowered state of Prepare, p. 305). Decloaking is a minor action; the shields stay down until a Prepare raises them (the
-// owner's answer 8 of 2026-12-10, confirmed 12-16: the book gives no other way to raise them). The T'Liss's early cloak
+// ship can't attack, and can't be attacked unless the attacker has found a way to detect it; its shields are down
+// (maximum 0). Decloaking is a minor action, and the shields return at their previous total: p. 220 has them down only
+// while cloaked (ruling R34, an inference under R157). Shields already lowered before it cloaked (c.cloakLow) stay
+// lowered until a Prepare or an alert raises them (p. 305). The T'Liss's early cloak
 // (p. 208, answer 9): Difficulty 3, and no warp while cloaked.
 const hasCloak = c => hasTalent(c, "Cloaking Device");
 const cloakProto = c => hasTalent(c, "Prototype") && (/t-?liss/i.test((c && c.src) || "") || list(c && c.traits).some(t => /t'?liss/i.test(t)));
@@ -332,15 +335,19 @@ function cloakOn(c) {
   const sc = typeof state !== "undefined" && state.scenes ? state.scenes.find(x => x.id === c.sceneId) : null;
   c.cloakSeen = !c.hidden && !(sc && sc.prep);
   c.cloakT = Date.now();
-  if (!c.shieldsDown) shieldsToggle(c); // down, keeping what they were for when they're raised again
+  c.cloakLow = !!c.shieldsDown;
+  if (!c.shieldsDown) shieldsToggle(c); // down, keeping what they were for when it decloaks
 }
 function cloakOff(c) {
   c.foundAnyD = 0;
   // the time it spent cloaked and unfound by the players' ships stays hidden from their phones after it decloaks (server.js)
   const crewFound = list(c.foundBy).some(id => id === "*" || (typeof state !== "undefined" && state.chars.some(x => x.id === id && isShip(x) && x.side !== "gm")));
   if (c.cloaked && c.side === "gm" && !crewFound && c.cloakT) c.cloakGaps = list(c.cloakGaps).concat([[c.cloakT, Date.now()]]).slice(-10);
+  const back = c.cloaked && c.shieldsDown && !c.cloakLow;
   c.cloaked = false;
+  c.cloakLow = false;
   c.foundBy = [];
+  if (back) shieldsToggle(c);
 }
 // alert status at the start of a starship fight (Game Toolkit p. 29): Red raises shields and arms weapons, Yellow raises
 // shields only, "none" is Core p. 305 (both down until Prepare). A ship has no alert until one is declared: new ships and
@@ -353,7 +360,8 @@ const ALERTS = [
 ];
 function setAlert(c, lvl) {
   c.alert = lvl;
-  if ((lvl !== "none") === !!c.shieldsDown) shieldsToggle(c); // raise them if they're down, lower them if they're up
+  if (c.cloaked) c.cloakLow = lvl === "none"; // down while cloaked (p. 220): this is what they return to
+  else if ((lvl !== "none") === !!c.shieldsDown) shieldsToggle(c); // raise them if they're down, lower them if they're up
   c.disarmed = lvl !== "red";
 }
 // Reroute Power (pp. 185 and 303): Reserve Power sent to a system. The next task that system assists, the ship's die
@@ -1319,8 +1327,8 @@ function aimReroll(c, round, weapon) {
   return hasQ(q, "Inaccurate") ? 0 : hasQ(q, "Accurate") ? 2 : 1;
 }
 // Guard (p. 289): Insight + Security, Difficulty 0, or 1 to protect an ally within Reach; it lasts until the start of the
-// guarded character's next turn. Ruling, as for the station effects: the app ends it when they start or finish a turn in
-// a later round.
+// guarded character's next turn (ruling R17). The app sees a turn start when the GM picks them to act on their side's turn
+// (board.js focusOn), or at the latest with their first roll or their Turn done in a later round.
 const guardDiff = (self, other) => (self && other && self !== other ? 1 : 0);
 const guardEnds = (c, round) => !!stanceOf(c).guard && round > stanceOf(c).guard.round;
 
@@ -1444,10 +1452,14 @@ const oldAsDirt = (c, focus, diff, deptRating) => !!c && c.kind === "pc" && hasS
 // ---- Extra actions (pp. 289 and 298): a second major action costs 2 Momentum (an NPC's, 2 Threat) and its task is +1
 // Difficulty; being Directed gives one without the +1. Nobody takes more than two major actions in a round, so either
 // can happen once a round (c.xMaj holds the round). Direct: one leader per side, 1 Momentum (none with Crisis
-// Management), and the leader assists with Control + Command. An extra minor action (1 Momentum) and an extra major action
-// (2) may add Threat instead: p. 288 opens with extra actions coming from Momentum or Threat (the owner, 12-17, replacing
-// her answers 2 and 3 of 12-10). Direct is no extra action: Momentum only (p. 289).
+// Management), and the leader assists with Control + Command. Only an extra minor action (1 Momentum, Immediate) may add
+// Threat instead (pp. 264, 288). An extra major action isn't Immediate: 2 Momentum, no Threat, and only after a successful
+// task, in any combat (pp. 260, 289, 298; rulings R03 and R98). Direct is Momentum only too (p. 289).
 const EXTRA_MAJOR = {cost: 2, diff: 1};
+// Fire at Will (Core p. 161): 1 instead of 2 when both major actions are Attacks. The app knows only this one is, so the
+// roller says so beside the cost
+const swiftOne = (c, attack) => !!attack && hasTalent(c, "Fire at Will");
+const extraMajorCost = (c, attack) => EXTRA_MAJOR.cost - (swiftOne(c, attack) ? 1 : 0);
 const directCost = leader => (hasTalent(leader, "Crisis Management") ? 0 : 1);
 const extraMajorUsed = (c, round) => !!c && !!round && c.xMaj === round;
 
@@ -1769,6 +1781,9 @@ const KARAGITE = "Karagite Order of Heroism";
 const karagiteOk = (c, mission) => list(c && c.awards).includes(KARAGITE) && c.karagite !== mission;
 // an uncontrolled supporting character (Core p. 145) can't avoid Injuries; a player character's Injury may be passed to one
 const uncontrolled = c => !!c && c.kind === "support" && !!c.unctl;
+// no turn of their own (Core p. 145): an uncontrolled supporting character, or an allied NPC following the crew whom no player
+// runs (A&A p. 19; ruling R14). They act when Directed, and may assist once a round
+const noTurn = c => !!c && !!c.unctl && (c.kind === "support" || (!!c.ally && c.kind !== "ship"));
 // ---- 32nd-century programmable-matter weapons (Technical Manual p. 43; ruling R129): a Prepare minor action switches a
 // Phaser type-2 to a Phaser rifle (type-3), or a Disruptor pistol to a Disruptor rifle, and back. Every switch to rifle mode
 // counts as Escalation: 2 Threat (an adversary spends 2), no Opportunity; back to the pistol is free. c.rifle: the pistol

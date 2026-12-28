@@ -18,7 +18,7 @@ function fireDlg(c) {
     targets = here.filter(x => canTarget(c, x));
   // cloaked, a ship can't attack at all, ramming included (p. 220; a ram is an attack, p. 302)
   if (c.cloaked) {
-    openDlg("Fire: " + c.name, html`<p>${c.name} is cloaked, so it can't attack (Core p. 220). Decloak first: a minor action at Tactical, in Stations. Its shields stay down until a Prepare raises them.</p>`, null, null, null);
+    openDlg("Fire: " + c.name, html`<p>${c.name} is cloaked, so it can't attack (Core p. 220). Decloak first: a minor action at Tactical, in Stations.</p>`, null, null, null);
     $("#dlgCancel").textContent = "Close";
     return;
   }
@@ -345,7 +345,7 @@ function fireInput() {
       : " if it hits.") +
     (f.threat ? (f.npc ? " Costs " + f.threat + " Threat." : " Adds " + f.threat + " Threat.") : "") +
     (f.helm ? (f.helm === f.c ? " Its helm assists too (Attack Pattern): the crew's numbers." : " " + f.helm.name + " assists too from the helm (Attack Pattern): Control + Conn.") : "") +
-    (f.glance ? " " + f.T.name + "'s pilot has Glancing Impact and won an opposed roll during this Evasive Action: +2 Resistance against this hit." : "") +
+    (f.glance ? " " + f.T.name + "'s pilot has Glancing Impact and took Evasive Action: +2 Resistance against this hit." : "") +
     (again ? " Weapons already assisted a task this round: 1 more Threat to fire again." : "") +
     (f.fts ? " Fast Targeting Systems: with a Targeting Solution, also re-roll one d20." : "") +
     (f.rftl ? " Rapid-Fire Torpedo Launcher: +1 damage, and Tactical may re-roll one d20." : "") +
@@ -656,16 +656,6 @@ function shipHitBox(ok, mom, fail, comps) {
     if (f.opp && fail > 0) {
       if (f.opp === "evasive") {
         t += " " + T.name + " won the opposed task and may move 1 zone.";
-        // Glancing Impact (p. 158): winning gives +2 Resistance until the pilot's next turn (rules.js glanceOn)
-        if (list(T.conds).includes("evasive") && hasTalent(condBy(T, "evasive"), "Glancing Impact")) {
-          if (!f.giSet) {
-            f.giSet = 1;
-            f.giPrev = T.glanceAt || 0;
-            T.glanceAt = (T.condRound || {}).evasive || 1;
-            save();
-          }
-          t += " Glancing Impact: " + T.name + " has +2 Resistance until " + condBy(T, "evasive").name + "'s next turn.";
-        }
       }
       else {
         const back = shipWeapons(T).find(w => /energy/i.test(wType(w)));
@@ -677,12 +667,6 @@ function shipHitBox(ok, mom, fail, comps) {
       }
     }
     return html`<div class="atkBox"><p class="alert">${t}</p>${btn}</div>`;
-  }
-  // a re-roll turned the miss into a hit: the pilot didn't win after all
-  if (f.giSet) {
-    f.giSet = 0;
-    T.glanceAt = f.giPrev || 0;
-    save();
   }
   const v = versOf(f.qs),
     cost = dmgCost(f.qs, f.cto),

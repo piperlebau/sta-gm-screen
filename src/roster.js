@@ -234,7 +234,7 @@ function npcBtns(c) {
     R.fastRecovery && list(c.injuries).some(j => j.sev) ? html`<button class="btn" data-c="fastrec">Fast Recovery</button>` : ""
   }${hasTalent(c, "Threat Gesture") && !c.defeated && c.gestured !== c.sceneId ? html`<button class="btn" data-c="gesture">Threat Gesture</button>` : ""}${
     commodoreOk(c) ? html`<button class="btn" data-c="commodore">Commodore: give 1 Determination</button>` : ""
-  }<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>${sqBtns(c)}`;
+  }<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>${c.ally ? html`<button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${sqBtns(c)}`;
 }
 // NPC squads (Allies and Adversaries p. 11): form one from the Minor NPCs here, and the squad's own actions
 function sqBtns(c) {
@@ -254,7 +254,7 @@ function cardHtml(c) {
     sh = usesStress(c) && !c.defeated && !fat ? shrugsOf(c, speciesName(c)) : [],
     out = [
       c.defeated ? "Defeated: no actions for the rest of the scene" : "",
-      c.defeated ? brakNote(c) : "",
+      c.defeated || list(c.injuries).length ? brakNote(c) : "", // First Aid also treats an Injury (p. 289; ruling R22)
       c.defeated ? windNote(c) : "",
       emotionPotency(c, speciesName(c)) ? "Mental Discipline: while Fatigued, emotional traits on them are +1 Potency (Core p. 113)" : ""
     ]
@@ -318,7 +318,7 @@ function renderRoster() {
   let popCard = "";
   const rows = order.map(c => {
     const side = isShip(c) && c.side !== "gm" ? "ship" : isCrew(c) ? "crew" : "npc",
-      turns = !c.defeated && !(isShip(c) && c.side !== "gm"),
+      turns = !c.defeated && takesTurns(c),
       tside = sideOf(c) === "crew" ? "crew" : "npc",
       word = c.acted ? "Acted" : tside === nextSide ? "Next" : "Ready",
       open = cardOpen(c),
@@ -451,7 +451,8 @@ $("#roster").addEventListener("click", ev => {
       addLog(c.name + " now spends " + (c.poolFirst ? "the pool first, keeping Personal Threat." : "Personal Threat first.") + " (Core p. 346)", c.sceneId);
     } else if (a === "ally") {
       c.ally = !c.ally;
-      addLog(c.name + (c.ally ? " is an ally in this scene: it uses group Momentum and adds Threat as a player would (Core p. 347)." : " is an adversary again."), c.sceneId);
+      c.unctl = c.ally; // until a player runs them (A&A p. 19; ruling R14)
+      addLog(c.name + (c.ally ? " is an ally in this scene, using group Momentum and adding Threat as a player would (Core p. 347), and follows the crew: no turn of their own, but they act when Directed and may assist once a round (A&A p. 19, Core p. 145)." : " is an adversary again."), c.sceneId);
     } else if (/^esc\d+$/.test(a)) {
       const n = escOpts(c)[+a.slice(3)];
       if (!n || escAdded(c, n)) return;
@@ -467,10 +468,12 @@ $("#roster").addEventListener("click", ev => {
       addLog(c.name + " gets " + n + " (Escalation, " + k + " Threat, Core p. 347).", c.sceneId);
       pools();
     } else if (a === "unctl") {
-      // a supporting character no player is playing this scene (Core pp. 144 and 145): no Avoid Injury, and a player
-      // character's Injury can be passed to them
+      // a supporting character no player is playing this scene (Core pp. 144 and 145): no turn, no Avoid Injury, and a
+      // player character's Injury can be passed to them. An allied NPC works the same for turns (A&A p. 19; ruling R14)
       c.unctl = !c.unctl;
-      addLog(c.name + (c.unctl ? " is uncontrolled: they follow orders, can't avoid Injuries, and may take a player character's Injury (Core p. 145)." : " is played by a player this scene."), c.sceneId);
+      if (c.ally)
+        addLog(c.name + (c.unctl ? " is uncontrolled: no turn of their own, but they act when Directed and may assist once a round (A&A p. 19, Core p. 145)." : " is run by a player, taking that player's turn instead of their own character (A&A p. 19, Core p. 144)."), c.sceneId);
+      else addLog(c.name + (c.unctl ? " is uncontrolled: no turn of their own; they follow orders, can't avoid Injuries, and may take a player character's Injury (Core p. 145)." : " is played by a player this scene."), c.sceneId);
     } else if (a === "defy") {
       // Intense Defiance (Kellerun, Species p. 60): once a mission, on becoming Fatigued, add 2 Threat to recover 1 Stress
       if (!defyRecoverOk(c, speciesName(c), hitMission())) return;
@@ -1489,7 +1492,7 @@ $("#traits").addEventListener("click", ev => {
   })
 );
 $("#nextRound").onclick = () => {
-  const waiting = state.chars.filter(c => c.sceneId === cur().id && !c.defeated && !isShip(c) && !c.acted);
+  const waiting = state.chars.filter(c => c.sceneId === cur().id && !c.defeated && !isShip(c) && !c.acted && takesTurns(c));
   if (!waiting.length) return nextRoundGo();
   openDlg(
     "Start round " + (cur().round + 1) + "?",
@@ -1748,7 +1751,6 @@ function endScene(newName, into) {
     if (isShip(c) && !noRest) {
       c.shields = c.shieldsMax; // p. 308
       if (c.side !== "gm") c.reserve = true; // a ship starts each scene with Reserve Power (pp. 185 and 319)
-      c.glanceAt = 0;
       c.persist = [];
       c.sysUsed = {};
       c.regainTries = 0; // Regain Power gets harder with each try in a scene (p. 303)

@@ -23,7 +23,10 @@ function focusOn(id) {
   if (acts && sc.init && sideOf(c) !== sc.init.side) sc.init = null;
   if ((sc.acting || "") !== (acts ? id : "")) {
     sc.acting = acts ? id : "";
-    if (acts) patience(c); // their turn begins (Species p. 103)
+    if (acts) {
+      patience(c); // their turn begins (Species p. 103)
+      if (nextTurnSide() === turnSide(c)) stanceTurn(c, false); // and a Guard from an earlier round ends (Core p. 289)
+    }
     save();
   }
   renderRoster();

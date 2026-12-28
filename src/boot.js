@@ -99,7 +99,7 @@ function applyAction(a) {
     // a second major action from the phone (Core p. 289): once a round
     if (a.xmaj && c) {
       c.xMaj = charRound(c);
-      addLog(c.name + " takes a second major action this turn: 2 Momentum, +1 Difficulty.", c.sceneId);
+      addLog(c.name + " takes a second major action this turn, paid with Momentum: +1 Difficulty.", c.sceneId);
     }
   } else if (a.t === "recover")
     playerRecover(a, c); // Stress recovered with a roll's Momentum (positions.js)
