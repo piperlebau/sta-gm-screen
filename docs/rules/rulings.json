@@ -58,11 +58,19 @@
   },
   {
    "id": "R03",
-   "date": "2026-12-17",
+   "date": "2026-12-27",
    "by": "owner",
    "topic": "Extra actions paid with Threat",
-   "ruling": "Players may add Threat for an extra minor or major action (p. 288 opens with Momentum or Threat). Direct stays Momentum only.",
+   "ruling": "Players may add Threat for an extra minor action (1 Momentum, Immediate, p. 288; Immediate spends only, p. 264). An extra major action costs 2 Momentum, with no Threat option (pp. 260, 289, 293). Direct stays Momentum only.",
    "pages": [
+    [
+     "core",
+     260
+    ],
+    [
+     "core",
+     264
+    ],
     [
      "core",
      288
@@ -70,13 +78,18 @@
     [
      "core",
      289
+    ],
+    [
+     "core",
+     293
     ]
    ],
-   "basis": "split",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "rules.js EXTRA_MAJOR, roller.js sShort, player.js xmaj",
-   "source": "CHANGELOG 12-17 answers"
+   "source": "CHANGELOG 12-17 answers",
+   "audit_1227": "Revised 12-27: every page pricing the extra major action says 2 Momentum, never Immediate or Threat; the old ruling rested on p. 288's opening sentence alone."
   },
   {
    "id": "R04",
