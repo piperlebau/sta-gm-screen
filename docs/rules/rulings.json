@@ -717,10 +717,10 @@
   },
   {
    "id": "R34",
-   "date": "2026-12-16",
+   "date": "2026-12-28",
    "by": "owner",
    "topic": "Cloaked shields",
-   "ruling": "While cloaked, shields are down (maximum 0); after decloaking they stay down until Prepare raises them.",
+   "ruling": "While cloaked, shields are down (maximum 0) (p. 220). When the cloak drops, they return at their previous total: p. 220 covers only 'while cloaked', and neither the Prepare rule for lowered shields (p. 305) nor shields knocked to 0 (p. 309) applies. Inference under R157.",
    "pages": [
     [
      "core",
@@ -729,13 +729,18 @@
     [
      "core",
      305
+    ],
+    [
+     "core",
+     309
     ]
    ],
-   "basis": "silent",
+   "basis": "text",
    "status": "active",
    "replaced_by": "",
    "where": "rules.js, shipfire.js",
-   "source": "HANDOFF 10 (answer 8, 12-10; 'go by the book' 12-16)"
+   "source": "HANDOFF 10 (answer 8, 12-10; 'go by the book' 12-16)",
+   "audit_1227": "Revised 12-28 by applying R157: the old ruling read 'down' as 'lowered'."
   },
   {
    "id": "R35",
