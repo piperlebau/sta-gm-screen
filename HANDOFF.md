@@ -249,7 +249,7 @@ History is in CHANGELOG.md. This list holds only what is open.
       (no turn until "Played"). R90's year 2270: Memory Alpha search extracts put the tunics' end in the early 2270s, a
       grey uniform in the mid-2270s and maroon by 2278; the page itself wasn't read.
    b. Done 12-28: the 194 findings (changes/2026-12-28-findings-194.md; each has an `outcome` in the findings file).
-      Published 12-28 (GM page, her yes; from commit 16d0bc8). For her review: R158 to R169 (inferences by the lead). review-notes-1227.txt is
+      Published 12-28 (GM page, builder and player reference, her yes; from commit 16d0bc8). For her review: R158 to R169 (inferences by the lead). review-notes-1227.txt is
       worked through. full_verify.py can't be rerun: the helpers' raw answers (/tmp/fc/out-*.jsonl) were not kept, so
       the 12 items it still failed can't be named. The 16 'Correct' notes that mention another page or 'handled
       elsewhere' were read, and seven of their pages checked; none needed a change.
