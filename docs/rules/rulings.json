@@ -2285,10 +2285,10 @@
   },
   {
    "id": "R118",
-   "date": "2026-12-25",
+   "date": "2026-12-27",
    "by": "owner",
    "topic": "Tactical Countermeasures",
-   "ruling": "Modulate Shields with Tactical Countermeasures gives the officer's Security in place of the +2 (Adaptive Shield Modulator still adds its further +1).",
+   "ruling": "Modulate Shields with Tactical Countermeasures: the action's +2 plus the officer's Security (TM p. 12 doesn't say 'instead'); Adaptive Shield Modulator adds its further +1.",
    "pages": [
     [
      "tm",
@@ -2303,12 +2303,13 @@
      218
     ]
    ],
-   "basis": "silent",
+   "basis": "split",
    "status": "active",
    "replaced_by": "",
    "where": "src/rules.js:modShieldRes",
    "source": "her 12-25 answers after a recheck of the books and a web search",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1227": "Revised 12-27: TM uses 'instead' when replacing (Calibrated Munitions), Core uses 'further' when adding (Adaptive Shield Modulator); neither appears, she chose to add."
   },
   {
    "id": "R119",
@@ -2846,7 +2847,7 @@
    "stale_markers": []
   },
   {
-   "date": "2026-12-25",
+   "date": "2026-12-27",
    "by": "owner",
    "status": "active",
    "replaced_by": "",
@@ -2854,7 +2855,7 @@
    "stale_markers": [],
    "id": "R145",
    "topic": "See All, Admit Nothing and bought-off complications",
-   "ruling": "A complication the GM buys off with Threat isn't suffered, so it doesn't trigger the talent.",
+   "ruling": "An NPC complication the GM buys off still triggers See All, Admit Nothing: the NPC suffers it, then it is bought off (pp. 265, 326).",
    "pages": [
     [
      "species",
@@ -2863,10 +2864,19 @@
     [
      "core",
      258
+    ],
+    [
+     "core",
+     265
+    ],
+    [
+     "core",
+     326
     ]
    ],
-   "basis": "silent",
-   "where": "src/roller.js:seeAllBox"
+   "basis": "split",
+   "where": "src/roller.js:seeAllBox",
+   "audit_1227": "Revised 12-27: p. 258 frames buying off as not suffering (PCs); the NPC rule says the NPC suffers it, then the GM may buy it off."
   },
   {
    "date": "2026-12-27",
