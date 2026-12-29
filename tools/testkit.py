@@ -36,12 +36,49 @@ ACT_JS = r"""(() => {
 })();"""
 CTXS = []
 QUIET = 150
+# rows of facts line up (DESIGN.md, "Rows of facts line up"): in a stack of like rows, the coloured chips of one column start
+# and end at the same place. Returns what doesn't. launch() watches every window the suites open, and b.close() fails on any.
+RAGGED = r"""root => {
+  const out = [], vis = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && !el.closest('[hidden]'); };
+  const own = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+  const filled = el => !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(getComputedStyle(el).backgroundColor);
+  const nm = el => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : '');
+  const tap = 'button, a, input, select, textarea, summary, label';
+  for (const box of root.querySelectorAll('*')) {
+    if (box.closest('.fFrame, .lbar') || /^(TABLE|THEAD|TBODY|TR|P|SVG)$/i.test(box.tagName) || (getComputedStyle(box).display.includes('flex') && getComputedStyle(box).flexWrap === 'wrap')) continue; // tables line up by themselves; wrapped chips are a flow, not rows
+    const kids = [...box.children].filter(k => getComputedStyle(k).display === 'contents' || vis(k)), by = {};
+    if (kids.length < 2) continue;
+    kids.filter(k => !k.matches('.lbar')).forEach(k => { const c = nm(k).split('.').slice(0, 2).join('.'); (by[c] = by[c] || []).push(k); });
+    for (const rows of Object.values(by)) {
+      if (rows.length < 2) continue;
+      const chips = rows.map(r => [...r.querySelectorAll('*')].filter(e => vis(e) && !e.closest('table') && own(e) && filled(e) && !e.closest(tap) && e.getBoundingClientRect().height <= 70).map(e => e.getBoundingClientRect()));
+      const n = Math.min(...chips.map(c => c.length));
+      if (!n) continue;
+      const tops = chips.map(c => Math.round(c[0].top));
+      if (new Set(tops).size < tops.length) continue; // side by side, not a stack
+      for (let i = 0; i < n; i++) {
+        const l = chips.map(c => Math.round(c[i].left)), r = chips.map(c => Math.round(c[i].right));
+        if (Math.max(...l) - Math.min(...l) > 4 || Math.max(...r) - Math.min(...r) > 4) { out.push('chips of different widths, column ' + (i + 1) + ': ' + nm(box) + ' > ' + nm(rows[0]) + ' "' + rows.slice(0, 3).map(x => x.textContent.trim().replace(/\s+/g, ' ').slice(0, 26)).join(' | ') + '"'); break; }
+      }
+    }
+  }
+  return [...new Set(out)];
+}"""
+RAG = {}
+RAG_WATCH = "(() => { const f = " + RAGGED + "; const seen = new Set(), raf = window.requestAnimationFrame.bind(window); let on = 0, last = 0; const go = () => { if (Date.now() - last < 100) return raf(go); on = 0; last = Date.now(); if (document.body) f(document.body).forEach(x => { if (!seen.has(x)) { seen.add(x); window.ragReport((((document.querySelector('#dlg[open] #dlgTitle') || {}).textContent) || 'page') + ': ' + x); } }); }; new MutationObserver(() => { if (!on) { on = 1; raf(() => raf(go)); } }).observe(document, {subtree: true, childList: true, attributes: true}); })();"
 async def launch(p):
     b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     orig = b.new_context
     async def new_context(*a, **k):
-        ctx = await orig(*a, **k); await ctx.add_init_script(ACT_JS); CTXS.append(ctx); return ctx
+        ctx = await orig(*a, **k); await ctx.add_init_script(ACT_JS); CTXS.append(ctx)
+        await ctx.expose_function("ragReport", lambda x: RAG.setdefault(x.split(": ", 1)[1], x)); await ctx.add_init_script(RAG_WATCH)
+        return ctx
     b.new_context = new_context
+    shut_b = b.close
+    async def close():
+        check("rows of facts line up in every window opened", not RAG, "\n       ".join([""] + list(RAG.values())))
+        await shut_b()
+    b.close = close
     return b
 async def close_all():
     """Close every page opened so far (between suite parts), so settle() only watches live ones."""

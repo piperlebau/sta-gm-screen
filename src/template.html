@@ -309,7 +309,7 @@ body:not(.player) #dlgBody .grid6.form{grid-template-columns:repeat(6,minmax(0,1
 .tgTyped label{margin:0}
 #dlgBody .tgTyped input.eText{width:64px;height:44px}
 #dlgBody .tgSucc{font-size:30px;line-height:1;font-weight:600;margin-right:12px;color:var(--ink,#fff)}
-.tgRow>.chip{justify-self:start}
+.tgRow>.chip{justify-self:start;min-width:190px;box-sizing:border-box}
 /* Social request panel (social.js; mockup row Q). Tool rows: one line each, the kind in the part colour */
 .soAdd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px}
 .soAdd .soAddCap{font:500 16px/20px var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--k-part-social);margin-right:6px}
@@ -327,10 +327,11 @@ body:not(.player) #dlgBody .grid6.form{grid-template-columns:repeat(6,minmax(0,1
 .soGo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .soTyped{display:flex;gap:8px;align-items:center}
 #dlgBody .soTyped input.eText{width:72px;height:44px}
-.soFold{display:grid;grid-template-columns:132px auto 1fr;align-items:center;gap:12px;min-height:44px;margin-bottom:8px}
+.soFold{display:grid;grid-template-columns:132px 132px 1fr;align-items:center;gap:12px;min-height:44px;margin-bottom:8px}
 .soFoldCap{font:500 15px/18px var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--k-on-color);background:var(--k-part-social);align-self:stretch;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 10px 6px;border-radius:22px 0 0 22px}
 .soFoldWhere{font:500 17px/20px var(--head);background:var(--apricot);color:var(--k-on-color);align-self:stretch;display:flex;align-items:flex-end;padding:0 12px 6px}
 .soFoldTxt{font-size:14px}
+@media(max-width:600px){.soFold{grid-template-columns:132px 132px}.soFoldTxt{grid-column:1/-1}}
 .soBig{display:flex;align-items:center;gap:14px;border-radius:0 30px 30px 0;background:var(--k-alert-fill,#3a1a1a);margin-bottom:10px}
 .soBig.ok{background:var(--band)}
 .soBig .n{font:500 40px/1 var(--head);background:var(--k-alert,#f88);color:var(--k-on-color);padding:8px 14px;border-radius:30px 0 0 30px;display:flex;flex-direction:column;align-items:center}
@@ -903,7 +904,7 @@ select.k-tiled{position:absolute!important;width:1px!important;height:1px!import
 #dlgBody .pickRow{margin:0 0 6px}
 #dlgBody .k-row{margin:6px 0}
 #dlgBody .k-row > .k-cap{display:flex;align-items:flex-end;justify-content:flex-end;min-height:var(--k-size-tile);margin:0;padding:0 12px 9px;border-radius:22px 0 0 22px;background:var(--k-part,var(--k-frame));color:var(--k-on-color);font:600 15px/1.1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;text-align:right}
-#dlgBody .pickPair{display:block}
+#dlgBody .pickPair{display:block}.player .pickPair .pickL{min-width:104px;box-sizing:border-box}
 #dlgBody label.k-group-label{color:var(--k-part,var(--k-frame));font:600 15px/1.2 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase}
 #dlgBody .k-row-col{min-width:0}
 .player #dlgBody .k-row{display:block}
@@ -1113,7 +1114,7 @@ body:not(.player) #sceneLow #noteScene2:focus{outline:2px solid var(--k-line);ou
 #focus.sheet .fFrame,#focus.sheet .fBody,#focus.sheet .fBody>.card{flex:1 1 auto;min-height:0}
 #focus.sheet .iSheet{flex:1 1 auto;min-height:0;overflow-y:auto}
 .iSheet{border-top:2px solid var(--k-frame);padding:10px 8px 4px 0;font-size:14px}
-.iSheet .svGrid,.iSheet .grid6{display:flex;gap:3px;margin:0 0 8px}
+.iSheet .svGrid,.iSheet .grid6{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:3px;margin:0 0 8px}
 .iSheet .svCell,.iSheet .grid6>span{flex:1;background:var(--k-band);display:flex;flex-direction:column;justify-content:flex-end;padding:4px 8px 5px;min-height:44px;font:600 12px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--k-ink-muted)}
 .iSheet .svCell b,.iSheet .grid6>span b{font-size:24px;color:var(--k-number);line-height:1}
 .iSheet .svCell:first-child,.iSheet .grid6>span:first-child{border-radius:16px 0 0 16px;padding-left:12px}.iSheet .svCell:last-child,.iSheet .grid6>span:last-child{border-radius:0 16px 16px 0}

@@ -119,6 +119,8 @@ Keep: costs, limits, who decides when nothing else shows it, why a choice is off
 
 A stack of label and value chips uses columns: every label one width, every value one width, the notes starting at the same
 place (`.castRows` in src/template.html). Chips sized to their own words look ragged.
+The GM, phone and builder tests measure this in every window they open and fail on a ragged stack (`RAGGED` in
+tools/testkit.py). Tables, wrapped chips and section bars don't count.
 
 ## Words about characters (the owner, 2026-12-17)
 
