@@ -1,8 +1,9 @@
 // ---- the player reference (dist/reference.html), for reading away from the table: the player rules (the same entries as
 // the phone), the step-by-step sheets about them, the glossary, and the player's own character from the builder. No
 // server and nothing from the GM: the character stays in this browser.
-// The step-by-step sheets whose rules sit in the player chapters (Core pp. 257 to 312). "Starting a mission" and "Ending a
-// scene or a mission" are the GM's jobs, so they stay on the GM screen. "You" in the sheets is the GM.
+// The step-by-step sheets whose rules sit in the player chapters (Core pp. 257 to 312), in the players' wording
+// (data/player_rules.json). "Starting a mission" and "Ending a scene or a mission" are the GM's jobs, so they stay on the GM screen.
+const PGUIDES = /*PGUIDES*/{};
 const REF_SHEETS = ["task", "hit", "round", "pools", "extended", "social", "det", "ship"];
 (() => {
   const add = e => {
@@ -15,15 +16,15 @@ const REF_SHEETS = ["task", "hit", "round", "pools", "extended", "social", "det"
       id: "guide-" + s.id,
       section: "guides",
       group: "In the order it happens",
-      title: s.title,
+      title: PGUIDES[s.id].title,
       page: String(s.page),
-      summary: sheetSteps(s, true)[0].t,
-      explain: "Written for the GM: “you” is the GM, and “the player” is you. Full rules: Core " + s.pages + ".",
-      steps: sheetSteps(s, true).map(x => x.t + (x.note ? " " + x.note : "")),
+      summary: PGUIDES[s.id].steps[0],
+      explain: "Core " + s.pages + ".",
+      steps: PGUIDES[s.id].steps.map(x => (x.opt ? "If your GM uses " + SHEET_OPT[x.opt][0] + ": " + x.t : x)),
       details: also.length ? ["See also: " + also.join("; ") + "."] : []
     });
   });
-  TERMS.forEach(([key, , title, text, page]) => add({id: "word-" + key, section: "words", group: "Glossary", title, summary: text + ".", page: String(page || "").replace(/^Core pp?\. /, "")}));
+  TERMS.forEach(([key, , title, text, page]) => add({id: "word-" + key, section: "words", group: "Glossary", title, summary: text.replace(/[.]?$/, "."), page: String(page || "").replace(/^Core pp?\. /, "")}));
 })();
 // the template asks for this on the GM and phone pages; there's no one to ask here. Campaign settings are the GM's.
 function askDlg() {}
@@ -72,7 +73,7 @@ const refShipTalent = t => t.text || (DATA.find(e => e.section === "starships" &
 function refShipHtml(msg) {
   const s = refShipText ? (readShip(refShipText) || {}).ship : null;
   if (!s)
-    return html`<h2 class="pName">Our ship</h2><p class="sub">Your GM can give you a code for the crew's ship: on the GM screen, the ship's card, For players.</p>
+    return html`<h2 class="pName">Our ship</h2><p class="sub">Ask your GM for the ship's code. On the GM screen it's on the ship's card, under For players.</p>
       <label for="refShipCode">Ship code</label><textarea id="refShipCode" rows="3" placeholder="STA2E-SHIP:..."></textarea>
       <p id="refShipMsg" class="${msg ? "alert" : "sub"}" aria-live="polite">${msg || ""}</p><div class="row"><button type="button" class="btn pri" data-ref="ship">Show our ship</button></div>`;
   const grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`,
@@ -83,15 +84,15 @@ function refShipHtml(msg) {
     ${br.length ? html`<p class="sub">Damage when the code was copied${s.at ? " (" + s.at + ")" : ""}: ${br.map(k => cap(k) + " breach" + (s.breaches[k] > 1 ? " " + s.breaches[k] : "")).join(", ")}.</p>` : ""}
     ${s.weapons.length ? html`<h3 class="rgroup" style="padding-left:0">Weapons</h3>${s.weapons.map(w => html`<p class="sb"><b>${w.name}</b> ${[w.range, w.damage ? "damage " + w.damage : "", w.qualities].filter(Boolean).join(", ")}</p>`)}` : ""}
     ${s.special.length ? html`<h3 class="rgroup" style="padding-left:0">Talents and special rules</h3>${s.special.map(t => html`<p class="sb"><b>${t.name}.</b> ${refShipTalent(t)}</p>`)}` : ""}
-    <p class="sub">A snapshot from your GM${s.at ? ", " + s.at : ""}. Ask for a new code after a refit.</p>${msg ? html`<p class="alert">${msg}</p>` : ""}
+    <p class="sub">${s.at ? "Copied " + s.at + ". " : ""}Ask your GM for a new code after a refit.</p>${msg ? html`<p class="alert">${msg}</p>` : ""}
     <div class="row"><button type="button" class="btn" data-ref="shipforget">Use a different ship code</button></div>`;
 }
 function renderMe(msg, shipMsg) {
   const r = refText ? refChar(refText) : null;
   $("#me").innerHTML =
     r && r.c
-      ? html`${sheetViewHtml(r.c)}<p class="sub">Your character as the builder made it. What changes in play (Stress, rewritten values, your personal log) is on the GM's screen.</p>${msg ? html`<p class="alert">${msg}</p>` : ""}<div class="row"><button type="button" class="btn" data-ref="forget">Use a different character</button></div>`
-      : html`<h2 class="pName">My character</h2><p class="sub">Load the file or code the character builder gave you. It stays in this browser; nothing is sent anywhere.</p>
+      ? html`${sheetViewHtml(r.c)}<p class="sub">Changes in play (Stress, rewritten values, your personal log) are on the GM's screen, not here.</p>${msg ? html`<p class="alert">${msg}</p>` : ""}<div class="row"><button type="button" class="btn" data-ref="forget">Use a different character</button></div>`
+      : html`<h2 class="pName">My character</h2><p class="sub">Load the file or code from the character builder. It stays in this browser.</p>
         <label for="refFile">Character file</label><input type="file" id="refFile" accept=".json,application/json">
         <label for="refCode">Or paste a character code</label><textarea id="refCode" rows="4" placeholder="STA2E:..."></textarea>
         <p id="refMsg" class="${msg ? "alert" : "sub"}" aria-live="polite">${msg || ""}</p><div class="row"><button type="button" class="btn pri" data-ref="load">Show my character</button></div>`;

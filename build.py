@@ -187,7 +187,21 @@ loc = root / "local" / "public"; loc.mkdir(parents=True, exist_ok=True)
 for f in ["pdf.min.js", "pdf.worker.min.js"]:
     if (root / "dist" / f).exists(): shutil.copy(root / "dist" / f, loc / f)
 PSEC = ["tasks", "conflict", "starships", "gear", "species", "talents"]
-pdata = [e for e in data if e["section"] in PSEC]
+# the players' wording (data/player_rules.json, checked by tools/player_text.py): "you" is the player
+PTEXT = json.loads((root / "data" / "player_rules.json").read_text())
+def for_player(e):
+    p = PTEXT["rules"].get(e["id"])
+    if not p: return e
+    e = {**e, **{k: v for k, v in p.items() if k not in ("base", "cells") and v is not None}}
+    for k in [k for k, v in p.items() if v is None]: e.pop(k, None)
+    if p.get("cells"):
+        t = json.dumps(e["table"], ensure_ascii=False)
+        for old, new in p["cells"]:
+            old, new = json.dumps(old, ensure_ascii=False)[1:-1], json.dumps(new, ensure_ascii=False)[1:-1]
+            assert t.count(old) == 1, (e["id"], old); t = t.replace(old, new)
+        e["table"] = json.loads(t)
+    return e
+pdata = [for_player(e) for e in data if e["section"] in PSEC]
 TURN = [("On your turn", ["minor-actions", "major-actions", "attack", "combat-momentum"]), ("Any time you roll", ["task-roll", "buying-dice", "momentum-spends", "determination", "assistance"]),
         ("When you are hurt", ["stress", "injuries", "recovering-stress"]), ("At a ship station", ["standard-ship-actions", "command-actions", "comms-actions", "helm-actions", "ops-actions", "sensor-actions", "tactical-actions", "ship-momentum"])]
 by = {e["id"]: e for e in pdata}; turn = []
@@ -243,6 +257,7 @@ t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#saveNote,.row.ask,.p
 rapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "sheetview.js", "charcode.js", "sheetfrom.js", "sheetdata.js", "reference.js"])
 rapp = GEAR_JS + rapp
 one_name_each("player reference", rapp)
+rapp = swap(rapp, "/*PGUIDES*/{}", json.dumps({i: {k: v for k, v in g.items() if k != "base"} for i, g in PTEXT["guides"].items()}, ensure_ascii=False))
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", rapp)
 parses("player reference", t); (root / "dist" / "reference.html").write_text(stamp(t))
 print("player reference:", len(t) // 1024, "KB")

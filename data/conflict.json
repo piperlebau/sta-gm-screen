@@ -44,7 +44,7 @@
 "summary":"A minor action moves one zone and a major action moves two; rough ground and barriers cost Momentum to cross.",
 "explain":"Ordinary movement is free of rolls. Difficult terrain fills a zone and obstacles sit between zones. Leaving difficult terrain or crossing an obstacle costs Momentum, paid as an Immediate spend, so it can also be paid by adding Threat. A character short of Momentum can use the Sprint major action, which includes a Difficulty 0 task whose successes pay the cost.",
 "table":{"columns":["Cost","Difficult terrain","Obstacle"],"rows":[["1","Thick mud, loose sand, stairs","Waist-high barrier or a short jump"],["2","Swamp, unstable rubble","Chest-high barrier or a long jump"],["3","Steep slope, fast-flowing water","Barrier taller than you, or a long running jump"]]},
-"details":["Movement minor action: up to one zone. Not allowed with an enemy within Reach, or in the same turn as a movement major action.","Sprint major action: two zones.","Suitable gear or physiology can reduce a terrain cost by 1, at your discretion.","The book gives two different tasks for Sprint: Fitness + Security on page 287 and Fitness + Conn on page 289. Pick one for your table."],
+"details":["Movement minor action: up to one zone. Not allowed with an enemy within Reach, or in the same turn as a movement major action.","Sprint major action: two zones.","Suitable gear or physiology can reduce a terrain cost by 1, at your discretion.","Sprint uses Fitness + Security (p. 287) or Fitness + Conn (p. 289): the player picks."],
 "keywords":["move","sprint","difficult terrain","obstacle","climb","jump","terrain cost"]},
 
 {"id":"distance-perception","title":"Seeing and talking at a distance","group":"Zones and movement","page":286,

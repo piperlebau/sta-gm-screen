@@ -4,7 +4,7 @@ No argument: lists every violation as a to-do and exits 0. With surfaces (gm, ph
 on any violation. Uses the table server on port 8861 + PORT_OFFSET; not at the same time as the other server tests."""
 import asyncio, os, sys
 from playwright.async_api import async_playwright
-from testkit import shut, PC, NPC, Server, ROOT
+from testkit import shut, PC, NPC, Server, ROOT, RAGGED
 
 AUDIT = r"""([sel, rules]) => {
   const root = document.querySelector(sel), out = [];
@@ -290,6 +290,10 @@ async def reference(b):
             departments: {command: 2, conn: 2, engineering: 3, medicine: 1, science: 4, security: 2}, values: ["Logic guides my choices"], focuses: ["Astrophysics"], talents: ["Studious"], weapons: ["Phaser type-2"]})""")
         await pg.fill("#refCode", code); await pg.click('[data-ref="load"]'); await pg.wait_for_timeout(200)
         await audit(pg, surf, f"my character {w}x{h}", "body", [1, 2, 7])
+        rag = await pg.evaluate("root => (" + RAGGED + ")(document.body)", None); await pg.click('[data-ptab="rules"]')  # rows of facts line up, on the sheet and in every section
+        for s in ["turn", "guides", "tasks", "conflict", "starships", "gear", "species", "talents", "words"]:
+            await pg.evaluate("s => { location.hash = s; }", s); await pg.wait_for_timeout(120); rag += await pg.evaluate("() => (" + RAGGED + ")(document.body)")
+        todo.setdefault(surf, []).extend(f"{w}x{h}: " + x for x in rag)
         await pg.context.close()
 
 async def offline(b):

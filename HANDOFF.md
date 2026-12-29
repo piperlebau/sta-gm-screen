@@ -270,8 +270,9 @@ History is in CHANGELOG.md. This list holds only what is open.
 3e. **Text rewrite (her direction 12-26/27):** on-screen text should be instructions, not conversation or
    disclaimers. Rewrite from first principles ('what does the GM need to do here?'), short complete sentences,
    keep who decides, keep what the app does for you; cut source remarks, remarks about the book and reassurance.
-   Done: the Step by step sheets (claim-checked twice). Next: the Player Reference in the player's voice ('what
-   does the player need to do here?'): it now reuses the GM sheets. Then the rest of the GM screen, one screen at
+   Done: the Step by step sheets (claim-checked twice). Done 12-29: the Player Reference (and the phone's
+   rules) in the player's voice: data/player_rules.json, checked by tools/player_text.py
+   (changes/2026-12-29-player-reference-text.md); not on the live pages yet: ask her. Next: the rest of the GM screen, one screen at
    a time, claim-checking every rewritten rule sentence.
    Likely filler found by a scan, 12-28 (judge each in place): develop.js:372, push.js:58, push.js:360,
    shipfire.js:28, social.js:181, player.js:2246, stations.js:522.

@@ -47,7 +47,7 @@ async def main():
         check("reference: 8 step-by-step guides, the GM's two left out", await rp.evaluate("DATA.filter(e => e.section === 'guides').map(e => e.id.slice(6)).join()") == "task,hit,round,pools,extended,social,det,ship")
         check("reference: a guide's see-also names only entries on this page", await rp.evaluate("DATA.filter(e => e.section === 'guides').every(e => (e.details[0] || '').replace(/^See also: /, '').replace(/[.]$/, '').split('; ').every(t => !t || DATA.some(x => x.title === t)))"))
         await rp.evaluate("openDetail('guide-hit')"); await rp.wait_for_timeout(100)
-        check("reference: a guide opens with its steps", "How it runs" in await rp.inner_text("#dbody") and "Written for the GM" in await rp.inner_text("#dbody"))
+        check("reference: a guide opens with its steps", "How it runs" in await rp.inner_text("#dbody") and "When you are hit" in await rp.inner_text("#dbody"))
         await rp.evaluate("closeDetail()")
         await rp.fill("#q", "resistance"); await rp.wait_for_timeout(200); check("reference: search finds words too", await rp.locator('#cols .row[data-id^="word-"]').count() >= 1); await rp.fill("#q", "")
         code = await rp.evaluate("""packCode("STA2E:", {kind: "sta2e-character", name: "T'Lera", species: "Vulcan", attributes: {control: 10, daring: 8, fitness: 9, insight: 10, presence: 8, reason: 11},

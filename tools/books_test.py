@@ -9,6 +9,7 @@
   the books aren't prepared in /tmp/sta/raw).
 - Page citations: every data entry's cited page has its name on it (tools/lookup/page_check.py; accepted cases in
   docs/rules/page-exceptions.json).
+- Player wording (tools/player_text.py): each player version was written from the current GM version, and says "you" for the player.
 - Verified stamps (tools/recheck/stamps.py): rule text changed since its last book check is listed as a warning.
 """
 import glob, json, os, re, subprocess, sys
@@ -93,6 +94,8 @@ if os.path.isdir("/tmp/chk/core"):
     r = subprocess.run(["python3", "-I", "tools/lookup/page_check.py"], cwd=ROOT, capture_output=True, text=True)
     if r.returncode: fails.append("page citations: " + r.stdout.strip()[-600:])
 else: warns.append("page check skipped: page files not prepared (sh tools/setup.sh)")
+r = subprocess.run([sys.executable, "tools/player_text.py"], cwd=ROOT, capture_output=True, text=True)  # the players' wording keeps up with the GM's
+if r.returncode: fails.append("player text: " + (r.stdout.strip() or r.stderr.strip())[-600:])
 r = subprocess.run(["python3", "-I", "tools/recheck/stamps.py", "changed"], cwd=ROOT, capture_output=True, text=True)
 for l in r.stdout.splitlines():
     if "changed since" in l and not re.search(r"\b0 changed since", l): warns.append("since the last book check: " + l.strip())

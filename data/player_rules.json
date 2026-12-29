@@ -1,0 +1,904 @@
+{
+ "about": "What players read (the phone and the player reference), where \"you\" is the player. A field here replaces the GM version's; null removes it; cells: [text in the table, its replacement]. tools/player_text.py checks it.",
+ "rules": {
+  "task-roll": {
+   "base": "bc5960a042",
+   "summary": "Attribute + department is your target number. Roll at least 2d20: each die at or under it is a success.",
+   "explain": "Every uncertain action uses this roll. The GM gives you the Difficulty before you roll, so you can decide what to spend.",
+   "steps": [
+    "Choose the attribute and department that fit what you're doing, plus a focus if one fits. Attribute + department = your target number.",
+    "The GM sets the Difficulty, normally 0 to 5.",
+    "Build your pool: 2d20, plus any dice from talents, plus up to three bought dice. Five dice is the most you can roll.",
+    "If another character or the ship helps, they assist.",
+    "Roll. Each die at or under your target number is 1 success.",
+    "With a focus that fits, each die at or under your department rating is 2 successes. Without one, only a 1 is.",
+    "Each die showing 20 (or inside a widened complication range) causes a complication.",
+    "You succeed if your successes equal or beat the Difficulty. Every success beyond it becomes 1 Momentum.",
+    "Spend Momentum to improve the result. Then the GM applies any complications."
+   ]
+  },
+  "when-to-roll": {
+   "base": "ac1ae1e5b3",
+   "title": "When you roll",
+   "summary": "You roll only when the outcome is in doubt. Otherwise the GM says yes or no.",
+   "explain": "Say what you want to do. The GM answers yes (it happens), no (you can't do it right now), or maybe (you roll).",
+   "details": [
+    "After a 'no', ask what would change it. It is usually missing time, tools or access, not skill.",
+    "If a different attribute or department fits your approach better, suggest it. The GM decides."
+   ]
+  },
+  "buying-dice": {
+   "base": "6dc00d8508",
+   "summary": "Buy up to three extra d20s for a roll with Momentum, or by adding Threat. Each costs more than the last.",
+   "explain": "Buy dice after the GM sets the Difficulty and before you roll. Pay any part of the cost by adding Threat instead of spending Momentum.",
+   "details": [
+    "You can never roll more than 5d20. Dice from talents are added first and count toward the five.",
+    "Dice a talent makes cheaper still count toward the three you can buy.",
+    "Determination doesn't add dice. It improves the ones you have."
+   ],
+   "example": "The pool holds 2 Momentum and you want two extra dice (total cost 3). Spend the 2 Momentum and add 1 Threat for the rest."
+  },
+  "assistance": {
+   "base": "9b966fc948",
+   "summary": "To help someone, roll one d20 against your own target number. Your successes count only if the leader scores at least one.",
+   "explain": "One character leads the task. To assist, say how you help, then roll 1d20 with the attribute, department and focus that fit your part. They don't have to match the leader's.",
+   "details": [
+    "The first assistant is free. Each one after that costs 1 Momentum or adds 1 Threat.",
+    "You only ever roll 1d20 to assist, and it can cause a complication.",
+    "If the leader scores no successes, the task fails whatever the assistants roll.",
+    "In an action scene, assisting uses up your turn."
+   ]
+  },
+  "opposed-tasks": {
+   "base": "b0fcc122a8",
+   "summary": "When one character acts against another, the defender rolls first. Their successes become the attacker's Difficulty.",
+   "explain": "Use this when someone resists what you do, or when you resist them: dodging a blow, or sneaking past a guard. The one resisting is reactive. The one acting is active.",
+   "details": [
+    "Either side can be assisted."
+   ],
+   "steps": [
+    "The reactive character rolls and counts successes.",
+    "That count drops by 1 for each factor against them, to a minimum of 0. Factors in their favour add to it.",
+    "The GM adjusts for anything else that affects the active character's task.",
+    "The active character rolls against the resulting Difficulty.",
+    "If the active character wins, they get their goal and any Momentum as usual.",
+    "If they fail, the reactive character gains 1 Momentum for each success the active character fell short, and can spend it at once.",
+    "Resolve complications from both rolls last."
+   ]
+  },
+  "complications": {
+   "base": "08f5136b74",
+   "summary": "Each die that rolls a 20 causes a problem once the task is resolved, whether you succeeded or not.",
+   "explain": "The GM decides what the complication is, normally a negative trait on you or the scene. If you don't want it, add 2 Threat instead. Some things widen the range of rolls that cause complications without making the task harder.",
+   "details": [
+    "In an extended task, a complication may reduce Impact by 1 instead."
+   ],
+   "example": "Your hail to an unknown ship succeeds, but one die shows 20. The GM adds the trait Mistranslation, which will make the next attempt to talk harder."
+  },
+  "success-at-cost": {
+   "base": "b00f58f79a",
+   "summary": "The GM may let a failed roll succeed anyway. In exchange, you take an automatic complication.",
+   "explain": "The GM can offer this before the roll or after seeing the dice. If you accept, the task works and you take one complication, on top of any from 20s you rolled.",
+   "details": [
+    "You can't spend Momentum on a task that succeeded this way.",
+    "You can add 2 Threat to avoid the automatic complication, like any other.",
+    "The GM can ask for more than one complication, but must say so when making the offer."
+   ],
+   "example": "Your disguise treatment fails the roll. The GM lets it work, but it will wear off sooner than planned."
+  },
+  "rerolls": {
+   "base": "3e7860afba",
+   "summary": "Choose which dice to roll again. The new results replace the old ones, even if they are worse.",
+   "explain": "A re-roll says how many dice you can roll again, or allows the whole pool. You can always re-roll fewer and keep the results you like.",
+   "details": [
+    "You can re-roll a die you have already re-rolled, unless the ability says otherwise."
+   ]
+  },
+  "observation": {
+   "base": "9c78303de7",
+   "summary": "On a success you learn the essential fact. Spend Momentum to learn more.",
+   "explain": "To notice or find something, you usually roll Insight or Reason with whichever department fits. Each Momentum you then spend on Obtain Information buys one more question."
+  },
+  "setting-difficulty": {
+   "base": "8bae25984f",
+   "title": "Difficulty",
+   "summary": "Difficulty is the number of successes you need. The GM sets it and tells you before you roll.",
+   "explain": "Most tasks start at 1. Each trait that hinders you raises it by 1, and each one that helps lowers it by 1. Some traits make a task possible or impossible instead. Without the right tools, a task is harder or impossible.\nTo lower a Difficulty, point out a trait that helps you or remove one that doesn't."
+  },
+  "difficulty-zero": {
+   "base": "bf097c3e4e",
+   "summary": "A Difficulty 0 task succeeds without a roll and earns no Momentum, unless the GM lets you roll.",
+   "explain": "Normally you skip the dice: it works, nothing goes wrong, and no Momentum is earned or spent on it. If the GM lets you roll, every success becomes Momentum, but any 20 still causes a complication.",
+   "details": [
+    "Whenever a calculation needs rounding, round up."
+   ]
+  },
+  "momentum-basics": {
+   "base": "4051d808c2",
+   "summary": "Successes beyond the Difficulty become Momentum. Spend it to improve the result, or save it in a shared pool of up to 6.",
+   "explain": "After you succeed, spend Momentum a point at a time. You see each result before you choose the next. What's left goes into the pool the whole group shares. On a later success, anyone can spend from the pool as well as what they just rolled.",
+   "details": [
+    "The group starts each mission with no Momentum.",
+    "The pool can't hold more than 6. The rest is lost unless you spend it at once.",
+    "When a scene ends, the pool loses 1.",
+    "Bonus Momentum from talents or gear can't be saved, and may be limited to one use.",
+    "You can use most spends once per task, or once per round in a conflict. Repeatable spends have no limit.",
+    "You can suggest your own spends. The GM decides if they fit the scene."
+   ],
+   "example": "Your scan succeeds with 3 Momentum. You spend 1 on a question, hear the answer, spend 1 more on a follow-up, and save the last point for the group."
+  },
+  "momentum-spends": {
+   "base": "c7ce007497",
+   "summary": "The seven standard things you can buy with Momentum, and what they cost.",
+   "explain": "You can use an Immediate spend at any time, without succeeding at a task first, and you can pay for it by adding Threat. You can buy a Repeatable spend as many times as you can afford.",
+   "details": [
+    "If your character has no way to learn the answer to an Obtain Information question, the GM says so and you get the Momentum back.",
+    "NPCs can Keep the Initiative too, paying with Threat."
+   ],
+   "cells": [
+    [
+     "You answer truthfully, though not necessarily completely.",
+     "The GM answers truthfully, but may leave things out."
+    ]
+   ]
+  },
+  "paying-with-threat": {
+   "base": "fa6c82ec3c",
+   "summary": "You can pay for any Immediate spend by adding that much Threat to the GM's pool instead of spending Momentum.",
+   "explain": "It works one for one, and you can split a cost between Momentum and Threat. The GM uses that Threat against you later. In practice, the Immediate spends are buying dice and keeping the initiative.",
+   "details": [
+    "After the dice are rolled, you can only spend Momentum you earned or have in the pool. You can't add Threat to pay for Obtain Information, extra damage, or other spends that aren't Immediate."
+   ]
+  },
+  "determination": {
+   "base": "e9b2b6178e",
+   "summary": "Spend it for a powerful boost when one of your values, or a mission Directive, supports what you're doing.",
+   "explain": "You start each mission with 1 Determination and can never hold more than 3. To spend a point, name the value or Directive that fits the action. Then choose one of three benefits.",
+   "details": null,
+   "example": "Your science officer's value is about never abandoning a puzzle. You spend 1 Determination before a hard analysis roll and set one die to 1.",
+   "cells": [
+    [
+     "You may refuse talents that make no sense.",
+     "The GM can refuse one that makes no sense."
+    ]
+   ]
+  },
+  "gaining-determination": {
+   "base": "3e1cffcbc3",
+   "summary": "When one of your values makes things harder, act against it or give in to it. Either way you gain 1 Determination.",
+   "explain": "The GM can offer this when your value conflicts with what you're trying to do. You can suggest it too. You choose how to respond, and gain the Determination once the situation is resolved.",
+   "example": "You distrust Cardassians and are asked to rely on one. Complying might mean refusing the help and taking a complication. Challenging means accepting it and crossing out the value.",
+   "cells": [
+    [
+     "The character acts against the belief. Cross the value out for the rest of the mission and rewrite it afterwards to show how the character changed.",
+     "You act against the belief. Cross the value out for the rest of the mission, then rewrite it to show how you changed."
+    ],
+    [
+     "The character gives in to the belief and takes a complication. It may make the action harder or rule it out entirely.",
+     "You give in to the belief and take a complication. It may make the action harder, or impossible."
+    ]
+   ]
+  },
+  "directives": {
+   "base": "2674c44b79",
+   "summary": "Directives are values the whole group shares for one mission. The GM sets them.",
+   "explain": "A Directive is an order, a restriction or a principle, like the Prime Directive. Use it as you would your own value: act with its backing to spend Determination, take a complication from following it, or knowingly break it for good reason."
+  },
+  "threat-basics": {
+   "base": "a01fd3f473",
+   "title": "Threat: how you add to it",
+   "summary": "Threat is the GM's version of Momentum. Your risks add to it, and the GM spends it to cause trouble.",
+   "explain": "Each adventure starts with 2 Threat for every player character. The GM may start with more or less. It grows as you play.",
+   "details": [
+    "Player characters don't normally spend Threat."
+   ],
+   "cells": [
+    [
+     "Player ignores a complication",
+     "You ignore a complication"
+    ],
+    [
+     "Player pays for an Immediate spend with Threat",
+     "You pay for an Immediate spend with Threat"
+    ],
+    [
+     "1 or 2, at your discretion",
+     "1 or 2, the GM decides"
+    ]
+   ]
+  },
+  "threat-spends": {
+   "base": "f98d3d9711",
+   "title": "What the GM spends Threat on",
+   "summary": "Complications, reinforcements, changes to the scene, and anything NPCs would do with Momentum.",
+   "explain": "NPCs have no Momentum pool, so the GM pays Threat when they buy dice or keep the initiative. When an action would make you add Threat, an NPC doing the same thing spends that much."
+  },
+  "traits": {
+   "base": "daebf04f78",
+   "summary": "A trait is a short phrase stating one important fact. It makes actions easier, harder, possible, or impossible.",
+   "explain": "To use a trait, finish the sentence 'because of this trait, the action is...' with easier, harder, possible, impossible, or unchanged. Easier or harder usually means 1 Difficulty down or up. A trait lasts as long as the fact stays true.\nSuggest traits you think a scene should have."
+  },
+  "changing-traits": {
+   "base": "054f64b0bf",
+   "summary": "Add, remove, or change a trait with a task, usually Difficulty 2, or by spending 2 Momentum after a related success.",
+   "explain": "The new trait must follow from what you did. A strong trait can have a number, its potency: it counts as that many copies of the same trait. Instead of creating a trait, you can raise or lower the potency of one by 1.",
+   "details": [
+    "An ordinary trait has potency 1, which isn't written down.",
+    "The GM can spend 2 Threat to create a negative trait or make one worse."
+   ]
+  },
+  "technobabble": {
+   "base": "fce40c4b14",
+   "summary": "Random tables of technical and medical jargon, for naming problems and their fixes.",
+   "explain": "A technical problem is often a trait on the scene, and your fix is a trait you create to counter it. Roll a d20 for the wording: engineering and science terms on page 266, medical conditions and treatments on page 267."
+  },
+  "challenges": {
+   "base": "b0e25070b8",
+   "summary": "A challenge is a problem broken into two or more key tasks that must all succeed, often in a set order.",
+   "explain": "The GM sets the key tasks, their Difficulties, and what a failure means. If the GM allows it, you can also try other tasks that don't count toward completion: remove a complication, set up a trait, or build Momentum.",
+   "details": [
+    "Group challenge: once you have attempted or assisted a task, you can't assist again, and each further task you attempt is 1 Difficulty harder than the last."
+   ]
+  },
+  "time-pressure": {
+   "base": "d198594b18",
+   "summary": "Some challenges have a clock. Each task normally takes two intervals, and something happens when they run out.",
+   "explain": "The GM says how long an interval is, how many you have, and what happens at zero. Each attempt uses two intervals, whether you succeed or fail.",
+   "details": [
+    "After a success, spend 2 Momentum to take one interval less.",
+    "After a failure, add 2 Threat to take one interval less: you gave up early.",
+    "A task never takes less than one interval.",
+    "The GM may add one interval for each complication.",
+    "The GM may set a task at more than two intervals.",
+    "If the deadline can be pushed back, a successful stalling task adds one interval, plus one more for each 2 Momentum. Complications can take them away.",
+    "When tasks run at the same time, intervals show who is still busy."
+   ],
+   "example": "A bomb goes off in 6 minutes, with 1-minute intervals. You open the casing and spend 2 Momentum: 1 minute used, 5 left. The next task fails with a complication, and the GM allows success at cost, which brings a second complication. Each adds a minute: 4 minutes used, 1 left (p. 270)."
+  },
+  "extended-tasks": {
+   "base": "0a42b34e9b",
+   "summary": "One big job done under pressure. Each successful roll fills boxes on a track, and the job is done when all are filled.",
+   "explain": "The GM sets three numbers. The progress track is how many boxes there are. The Difficulty is what each roll must beat. Resistance, if any, is how many fewer boxes each success fills.\nImpact is how many boxes your success fills: your rating in the department you rolled.",
+   "details": [
+    "Additional progress (Repeatable): 2 Momentum adds 1 to Impact.",
+    "Each complication may reduce Impact by 1.",
+    "Traits in the scene change the Difficulty as usual.",
+    "An extended consequence is the reverse: failures and complications fill a track toward something bad (p. 331)."
+   ],
+   "steps": [
+    "Attempt a task against the extended task's Difficulty.",
+    "On a success, or a success at cost, work out Impact: your rating in the department you used. If the ship assisted, you can use its department instead.",
+    "Subtract the Resistance from Impact, but never below 1.",
+    "Fill that many boxes on the track."
+   ],
+   "example": "Track 12, Difficulty 3, Resistance 2. You have Conn 4 and succeed with 2 Momentum to spare: Impact 4, less 2 for Resistance, plus 1 for the Momentum, fills 3 boxes."
+  },
+  "breakthroughs": {
+   "base": "27d86cefa9",
+   "summary": "Some extended tasks have two marked boxes, halfway and three-quarters along. Reaching one changes the situation.",
+   "explain": "The GM decides what changes when you fill a marked box. The job may get easier, harder or just different: the Difficulty or Resistance moves by 1, your next success gets +2 Impact, a trait appears or goes, or something happens.",
+   "details": [
+    "First breakthrough: the halfway box, rounding up. On a 12-box track it is box 6; on a 9-box track, box 5.",
+    "Second breakthrough: halfway through the boxes left after the first, rounding up. On a 12-box track it is box 9."
+   ]
+  },
+  "rounds-and-turns": {
+   "base": "9f92edf583",
+   "summary": "You get one turn each round, and turns pass back and forth between the two sides.",
+   "explain": "On your turn, take one major action and one minor action. You can buy one extra minor action for 1 Momentum, but not the same one twice (pp. 288, 293). Then the other side chooses who goes next. When everyone who can act has acted, a new round starts.",
+   "details": [
+    "Keep the initiative: at the end of your turn, 2 Momentum (or 2 Threat) hands the next turn to an ally. After that ally acts, the turn must go to the other side."
+   ],
+   "steps": [
+    "The GM picks who acts first, normally a player character: whoever the story points to, or the one with the highest Daring.",
+    "If the NPCs clearly have the jump, such as an ambush, an NPC goes first.",
+    "If it is unclear, the GM can spend 1 Threat to let an NPC go first.",
+    "After an enemy's turn, your side chooses who goes next, from those who haven't acted.",
+    "When one side has nobody left to act, the other side finishes its remaining turns."
+   ]
+  },
+  "stress": {
+   "base": "5e51e41c80",
+   "summary": "Avoid an Injury by marking Stress equal to its severity. Your maximum is your Fitness.",
+   "explain": "When something bad would happen to you, most often an Injury, you can mark Stress instead. The amount is its severity, usually 1 to 5. Species, talents and other things can change your maximum.",
+   "details": [
+    "If the Stress won't all fit, fill the track and take a complication too.",
+    "At maximum Stress you are Fatigued.",
+    "The GM can also give you Stress for harsh conditions: extreme heat or cold, thin air, exhaustion, hunger, poison, radiation or disease.",
+    "Supporting characters use Stress differently. See 'NPCs, supporting characters, and harm'."
+   ],
+   "example": "You have Fitness 11 and 8 Stress marked. A severity 4 attack hits you. Only 3 Stress fits, so you fill the track, take a complication, and are now Fatigued."
+  },
+  "fatigue": {
+   "base": "4798e54c67",
+   "summary": "At maximum Stress you are Fatigued: every task is 1 harder and one attribute stops working.",
+   "explain": "You can still act, but you can take no more Stress, so you can't avoid the next Injury. Choose one attribute: any task using it fails automatically until you are no longer Fatigued.",
+   "details": [
+    "All your tasks are at +1 Difficulty.",
+    "You can only recover Stress by resting or with an ally's help."
+   ]
+  },
+  "recovering-stress": {
+   "base": "0fad752dcf",
+   "summary": "Recover Stress by resting, or spend Momentum to recover some during the action.",
+   "explain": "Rest only works outside a conflict. During one, after you succeed at a task you can spend Momentum to recover your own Stress, or an ally's if they can hear you.",
+   "details": [
+    "Poor conditions can halve what rest restores. Excellent ones can increase it.",
+    "The GM may allow other ways, such as stimulants, usually at a cost."
+   ]
+  },
+  "npc-harm": {
+   "base": "12265343f8",
+   "summary": "Minor NPCs drop on any hit. Notable and Major NPCs can spend Threat to avoid Injuries. Supporting characters depend on their values.",
+   "explain": "Only main characters use the full Stress rules. A supporting character's Stress depends on how many values they have.",
+   "details": [
+    "NPCs are never Fatigued."
+   ],
+   "cells": [
+    [
+     "Threat equal to severity, as often as you can pay",
+     "Threat equal to severity, as often as the GM can pay"
+    ]
+   ]
+  },
+  "zones-and-range": {
+   "base": "497cecca4e",
+   "summary": "The battlefield is split into zones, and distance is counted in zones.",
+   "explain": "A zone can be any size: a room, an alley, the area around a parked shuttle. Know which zone you are in and what is in it, such as cover, difficult ground or hazards.",
+   "details": [
+    "While an enemy is within Reach, every task that isn't a melee attack is at +1 Difficulty.",
+    "Say you are entering or leaving Reach as part of any move into or inside a zone."
+   ]
+  },
+  "movement-terrain": {
+   "base": "8cabc7d0db",
+   "summary": "A minor action moves one zone and a major action moves two. Rough ground and barriers cost Momentum to cross.",
+   "explain": "Moving normally needs no roll. Leaving difficult terrain or crossing an obstacle costs Momentum. It is an Immediate spend, so you can add Threat instead. Short of Momentum? Use the Sprint major action: it includes a Difficulty 0 task, and its successes pay the cost.",
+   "details": [
+    "Movement minor action: up to one zone. Not with an enemy within Reach, or in the same turn as a movement major action.",
+    "Sprint major action: two zones. Roll Fitness + Security (p. 287) or Fitness + Conn (p. 289): you pick.",
+    "The GM may let suitable gear or physiology reduce a terrain cost by 1."
+   ]
+  },
+  "distance-perception": {
+   "base": "6ae68ab6dc",
+   "summary": "Noticing things is 1 harder for each range band beyond Close, and past Close range you have to shout.",
+   "explain": "Without a communicator or a scanning device, distance limits what you can notice and who can hear you.",
+   "details": [
+    "Traits such as darkness or smoke raise the Difficulty further, or block your view completely.",
+    "Touch works only within Reach. Most species smell only strong odours beyond Reach. Keen-nosed species detect scents within Close range, at +1 Difficulty per zone beyond."
+   ]
+  },
+  "cover-prone": {
+   "base": "42ec198b4e",
+   "summary": "In cover, you roll to defend against ranged attacks. Lying prone helps against distant shots and hurts up close.",
+   "explain": "Cover is a trait on a zone or on something in it. If it's on something in the zone, you have to be within Reach of it. In cover, roll Control + Security to set the Difficulty of ranged attacks against you. If you win, you can counterattack.",
+   "details": [
+    "Prone: ranged attacks from Medium range or beyond are at +1 Difficulty against you, and cover gives you +1 Protection.",
+    "Prone: attackers in melee, or shooting from the same zone, get 2 bonus Momentum. You can't take movement major actions.",
+    "Using a door or a console takes a minor action. A complex one may need a major action and a task."
+   ]
+  },
+  "falling": {
+   "base": "3218a66dcc",
+   "summary": "A fall can cause an Injury, slow you down, separate you from the group, or give you a complication.",
+   "explain": "The GM decides what happens. You might have to climb back, need a task to rejoin the others, or take a complication such as a twisted ankle, which you can avoid with Stress. A truly dangerous drop can cause an Injury you can't avoid."
+  },
+  "minor-actions": {
+   "base": "f3f613bead",
+   "summary": "Quick things you do without a roll. You can use each one once per turn.",
+   "explain": "You get one minor action every turn. A second costs 1 Momentum, or add 1 Threat instead."
+  },
+  "major-actions": {
+   "base": "bd4d1f21af",
+   "summary": "The main thing you do on your turn, usually with a task.",
+   "explain": "You get one major action per turn. A second costs 2 Momentum, and any task in it is 1 Difficulty harder. You can't take more than two major actions in a round.",
+   "details": [
+    "Direct: only one character per side can use it, the ranking officer or a named leader. The extra action doesn't get the +1 Difficulty of a bought second action.",
+    "Guard an ally: the task becomes Difficulty 1, the ally must be within Reach, and it lasts until their next turn.",
+    "Ready: when the trigger happens, your readied action interrupts the current turn. If it hasn't happened by your next turn, the action is lost.",
+    "Assist: if you haven't acted yet, you can declare it the moment the other character rolls, even out of turn. You give up your own turn later."
+   ],
+   "cells": [
+    [
+     "Anything else you allow, including steps of a challenge or extended task.",
+     "Anything else the GM allows, including steps of a challenge or extended task."
+    ]
+   ]
+  },
+  "attack": {
+   "base": "10d1476e12",
+   "summary": "Melee is Daring + Security at Difficulty 1. Ranged is Control + Security at Difficulty 2. A hit causes an Injury.",
+   "explain": "There is no damage roll. A hit inflicts one Injury, with a severity set by the weapon. Say before you roll whether the attack is Stun or Deadly.",
+   "steps": [
+    "Name your weapon, your target, and Stun or Deadly. Choosing Deadly adds 1 Threat.",
+    "Melee: the target must be within Reach. Roll Daring + Security, Difficulty 1. If the target sees it coming and can defend, it is an opposed task against their Daring + Security.",
+    "Ranged: the target must be visible. Roll Control + Security, Difficulty 2. If the target has cover, it is an opposed task against their Control + Security.",
+    "On a success, the target suffers an Injury. You can spend 2 Momentum per +1 severity, up to +2.",
+    "If the task was opposed and the defender won, they can step out of Reach (melee only) or spend 2 Momentum to injure the attacker.",
+    "The injured character can avoid the Injury with Stress (or Threat, for NPCs who are allowed to)."
+   ],
+   "example": "You fire a phaser on stun at a Klingon in the open: Control + Security, Difficulty 2. Two successes hit. The Klingon is a Minor NPC, so they are knocked out and can't avoid it."
+  },
+  "injuries": {
+   "base": "437ee83cb6",
+   "summary": "An Injury you don't avoid takes you out of the scene.",
+   "explain": "An Injury is a trait named after what caused it. Its severity, normally 1 to 5, is how much Stress it costs to avoid and how hard it is to treat. If you take one, you are Defeated: you fall prone and can take no actions for the rest of the scene unless someone revives you.",
+   "details": [
+    "Avoid Injury: mark Stress equal to the severity. You ignore the Injury and aren't Defeated.",
+    "Protection, from armour or similar, lowers the severity of an incoming Injury by its rating, to a minimum of 1.",
+    "If your weapon can do either, such as a phaser, choose Stun or Deadly when you name the target, or when you spend Momentum on a counterattack."
+   ],
+   "example": "A disruptor (Deadly, severity 4) hits you while you wear Protection 1 armour. Severity drops to 3. You mark 3 Stress and stay in the fight."
+  },
+  "healing": {
+   "base": "65786153d7",
+   "summary": "First aid gets someone moving, or stops an Injury hindering them. Removing the Injury takes hours.",
+   "explain": "There are three separate jobs. Reviving ends the Defeated state. Treating an Injury stops its penalties, but it is still there and a complication can reopen it. Full healing removes it, and can't be done during a fight."
+  },
+  "minor-injuries": {
+   "base": "8e0dffbe27",
+   "summary": "Cuts, sprains and burns can be complications. They hinder you without Defeating you.",
+   "explain": "These don't count as Injuries, but they raise Difficulty where they matter. Treat one like a severity 1 Injury. A complication can also make an Injury you already have worse, adding 1 to its severity. If you roll a complication as the medic, it can land on your patient."
+  },
+  "combat-momentum": {
+   "base": "1dbe6ced2c",
+   "summary": "The standard spends, plus extra severity, disarming and more.",
+   "explain": "All the usual Momentum spends work in a fight. You can use an Immediate spend at any point in your turn, and pay for it by adding Threat. You can use a spend that is neither Immediate nor Repeatable once per turn."
+  },
+  "persuasion": {
+   "base": "746484d038",
+   "summary": "One side asks for something. The other agrees or resists. If they resist, it is an opposed task with Stress at stake.",
+   "explain": "If the other side has no reason to refuse and it costs them nothing unreasonable, they agree, with no roll. If they resist, roll the attribute and department that fit what you say or do. None are fixed.",
+   "details": [
+    "Once refused, you can't make the same request again unless you change it or the situation changes. Social tools can change the situation.",
+    "Break a large demand into smaller requests, one at a time.",
+    "NPCs can make requests of you too.",
+    "Long negotiations, trials and crises can be challenges or extended tasks."
+   ],
+   "steps": [
+    "The asker rolls. Their successes set the Difficulty. Traits from deception, evidence, intimidation or negotiation can shift it.",
+    "The resister rolls against that Difficulty.",
+    "If the resister succeeds, the request is refused and nothing more happens.",
+    "If the resister fails, they give in, or hold out by taking Stress equal to the asker's successes. The asker can spend 2 Momentum per +1 to that amount (Repeatable)."
+   ],
+   "example": "You ask a freighter master to hand over a passenger, and roll 3 successes. The master rolls only 1, so they give in or take 3 Stress to keep refusing. A Notable or Major NPC spends 3 Threat instead."
+  },
+  "social-tools": {
+   "base": "500c5f2845",
+   "summary": "Four ways to make a request possible, easier, or more costly to refuse.",
+   "explain": "Each tool is an action that usually creates a trait. Use one or more, before or between requests.",
+   "details": [
+    "Each lie that worked counts as an extra success for you: the target needs 1 more success to resist, and 1 more Stress if they resist after losing. It also widens your complication range by 1.",
+    "Each piece of evidence the target accepts also adds that extra success and Stress.",
+    "If you roll a complication while lying, it can expose the lie and make the target suspicious.",
+    "Don't mix threats and offers: few people bargain willingly with someone who has just threatened them."
+   ],
+   "cells": [
+    [
+     "Opposed task: the liar rolls first. To see through the lie, the target needs as many successes as the liar (a tie sees through it; p. 280 says \"more\", but the opposed-task rule on p. 256 and the example on p. 281 say a tie is enough). Success creates a trait for the lie the target now believes.",
+     "Opposed task: the liar rolls first. The target needs as many successes as the liar to see through the lie. If they fail, you create a trait for the lie they now believe."
+    ],
+    [
+     "None named in the rules.",
+     "None."
+    ]
+   ]
+  },
+  "lying-to-players": {
+   "base": "b0ee0793e7",
+   "title": "If you suspect an NPC is lying",
+   "summary": "Ask the GM for a task to read the NPC.",
+   "explain": "The GM may tell you openly that your character believes a lie. Going along with it can earn you Determination if one of your values fits.",
+   "details": [
+    "If you keep checking what NPCs say, each check can add 1 Threat: they take offence."
+   ]
+  },
+  "talking-in-combat": {
+   "base": "8d42fabb08",
+   "summary": "You can make requests during a fight, with words or actions.",
+   "explain": "Demanding a surrender or calling a truce uses the same rules. You don't have to speak: a warning shot is a threat, and a feigned retreat or a sensor decoy is a deception."
+  },
+  "ship-assist": {
+   "base": "788b1acfc1",
+   "summary": "When you act through the ship, it rolls one assist die: a system plus a department. It always counts as having a focus.",
+   "explain": "A ship has six systems: Communications, Computers, Engines, Sensors, Structure and Weapons. It has the same six departments as you. When you fly, scan or fire, the ship rolls 1d20 against the system + department that fit the task.\nA ship die at or under the department rating scores 2 successes. Like any assistance, it only counts if you score at least one success yourself.",
+   "details": [
+    "Only one other character can assist on a ship task, unless the GM allows more.",
+    "Actions aboard the ship but not with it, such as surgery in sickbay, normally get no ship die. The location may still help."
+   ],
+   "example": "Scanning a nebula: you roll Reason + Science. The ship rolls 1d20 against Sensors 10 + Science 3 = 13. A 3 or less on the ship's die counts as two successes."
+  },
+  "ship-stats": {
+   "base": "2b8f82bdc1",
+   "explain": "Scale runs from 1 (shuttles) through 3 to 6 (most starships) up to 8 or more (starbases, Borg cubes)."
+  },
+  "reserve-power": {
+   "base": "0c4d5c642f",
+   "summary": "Spare energy your ship starts each scene with. Use it to boost one ship action, or to pay for certain big ones.",
+   "explain": "Once used, it is gone until someone at operations or in engineering succeeds at the Regain Power action.\nTo boost an action, take the Reroute Power action: the next time the system you choose assists a task, the ship's die counts as a rolled 1, which is two successes. Every complication on that task counts twice.\nRegenerate Shields and Warp both need it. For those, roll the ship's die normally.",
+   "details": [
+    "If your ship is shaken and takes the 'losing power' result, it loses its Reserve Power.",
+    "NPC ships have no Reserve Power, but count as having it for the Warp action unless their Engines are breached (TM p. 19)."
+   ]
+  },
+  "ship-locations": {
+   "base": "ed353c48f5",
+   "explain": "At the proper station, its specialist tasks are easier. You can work from somewhere else, but it is harder."
+  },
+  "transporters": {
+   "base": "860504afc7",
+   "summary": "Control + Engineering, assisted by Sensors + Science. Difficulty starts at 0 and rises without pads, or from remote controls.",
+   "explain": "A transporter room moves up to six people. Shields block transport both ways: neither your shields nor the target's can be up.",
+   "details": [
+    "If you fail, nothing happens. A complication might put you off target, drain power, or mean the system needs a reset.",
+    "To beat a normal limit, such as beaming through shields, create a trait for it first. The GM may add 1 Difficulty or widen the complication range.",
+    "Cargo transporters work the same way, but can't move living beings without significant modification, which also cuts their capacity (p. 188)."
+   ]
+  },
+  "ship-combat-basics": {
+   "base": "e91dfc2fb7",
+   "summary": "You act once per round from your station, with one minor and one major action.",
+   "explain": "Starship combat uses the same rounds and alternating turns as any other conflict. On your turn, work one bridge station: take actions from its list, or from the ones open to every station.",
+   "details": [
+    "You can work only one station per turn, and can't use one someone else is at.",
+    "An extra minor action costs 1 Momentum, or adds 1 Threat.",
+    "You get a second major action from the Direct action, or by spending 2 Momentum after a success, which adds 1 Difficulty. Nobody gets more than two major actions in a round.",
+    "Talking is free, including across the ship, unless internal communications are damaged.",
+    "You can still use personal combat actions, for example against boarders.",
+    "An NPC ship takes one turn per point of Scale."
+   ]
+  },
+  "ship-range": {
+   "base": "7380fea7ba",
+   "summary": "Space is divided into zones around planets, clouds and debris. Range is counted in zones, as on foot.",
+   "explain": "Each zone has something in it, such as a moon, an asteroid cluster, the edge of a nebula, or empty space. Zones can be above and below one another. Some have terrain effects."
+  },
+  "ship-terrain": {
+   "base": "841b6e979d",
+   "explain": "You can't leave a zone of difficult terrain until the cost is paid. It is an Immediate spend, so you can add Threat instead. Short of Momentum? The helm can use the Maneuver action: a Difficulty 0 task, and its successes pay the cost.",
+   "details": [
+    "Moving only one zone on Impulse reduces the cost by 1.",
+    "Hazardous terrain: if you pay with Threat, the GM spends that Threat at once to damage the ship or give it a negative trait."
+   ]
+  },
+  "going-to-warp": {
+   "base": "1ff4df35ea",
+   "explain": "Warp takes you out of a battle, or across it quickly. The GM may let a failed roll succeed at cost: the ship moves as you intended and takes an extra complication. Otherwise it stays put.",
+   "details": [
+    "Pursuit: each chasing ship must also go to warp and score at least as many successes as the fleeing ship did. If it does, it catches up, and the fleeing crew decides what to do next.",
+    "Leaving normally ends the scene."
+   ],
+   "steps": [
+    "Your ship needs Reserve Power. Going to warp uses it up.",
+    "At the helm, take the Prepare minor action.",
+    "Then take the Warp major action: Control + Conn, Difficulty 1, assisted by the ship's Engines + Conn.",
+    "On a success, move up to as many zones as the ship's Engines rating, or leave the battlefield."
+   ]
+  },
+  "npc-ships": {
+   "base": "92a191548d",
+   "summary": "An NPC ship uses one Crew Quality for every roll and takes as many turns as its Scale.",
+   "explain": "Its crew always counts as having a focus.",
+   "details": [
+    "In a round, it can make only one task assisted by each system. Each further task with the same system costs the GM 1 Threat.",
+    "It has no Reserve Power, but counts as having it for the Warp action unless its Engines are breached (TM p. 19).",
+    "When shaken, it always takes Brace for Impact.",
+    "The GM may have an NPC ship destroyed as soon as it takes critical damage."
+   ]
+  },
+  "standard-ship-actions": {
+   "base": "76674d1d14",
+   "explain": "You can take these wherever you are sitting.",
+   "cells": [
+    [
+     "Whatever else you allow.",
+     "Whatever else the GM allows."
+    ]
+   ]
+  },
+  "command-actions": {
+   "base": "f374509683",
+   "explain": "Command makes the other stations more effective. An executive officer in a second command seat can use these too, but can't contradict the commanding officer."
+  },
+  "comms-actions": {
+   "base": "f6369af92d",
+   "explain": "Opening a channel, answering a hail, or speaking to the ship takes no action. Do it at any time. Jamming is a trait. For other work, such as encryption, interception or coordinating teams, use Create Trait or a Difficulty 0 task for Momentum."
+  },
+  "helm-actions": {
+   "base": "6a90446e88",
+   "explain": "Moving is a minor action, so you can still use your major action to evade, attack or maneuver."
+  },
+  "ops-actions": {
+   "base": "79a01ea5ce",
+   "summary": "Operations manages Reserve Power, shield regeneration, damage control and transporters. The navigator supports the helm.",
+   "explain": "Take these from the operations station or from main engineering. A navigator has no actions of their own: assist the helm, or create traits such as a plotted course."
+  },
+  "sensor-actions": {
+   "base": "cc2fdc7047",
+   "explain": "All sensor tasks are +1 Difficulty per range band beyond Close, and interference traits apply. Launch a probe to measure range from somewhere else."
+  },
+  "tactical-actions": {
+   "base": "2d879cf294",
+   "explain": "Arm your weapons before you fire, and raise shields to make them count. Both use the Prepare minor action. Other ships can detect armed weapons.",
+   "details": [
+    "Defensive Fire and Evasive Action can't protect the ship at the same time.",
+    "As a ship fight starts, before anyone acts, the captain can declare an alert. It raises shields and arms weapons without using these actions (Game Toolkit p. 29)."
+   ]
+  },
+  "ship-attack": {
+   "base": "dfa470ca5b",
+   "summary": "Control + Security, assisted by the ship. Difficulty 2 for energy weapons, 3 for torpedoes. Then roll for the system hit.",
+   "explain": "A hit deals the weapon's damage and strikes one system. Which system matters once the shields begin to fail.",
+   "steps": [
+    "Pick one weapon. It must be armed.",
+    "Pick a visible target within that weapon's range.",
+    "Roll Control + Security, assisted by the ship's Weapons + Security. Difficulty 2 for energy weapons, 3 for torpedoes. Firing torpedoes adds 1 Threat.",
+    "If the target is using Evasive Action or Defensive Fire, the attack is an opposed task.",
+    "On a hit, roll d20 for the system struck, unless a Targeting Solution lets you choose.",
+    "Apply damage. See 'Damage, shields, and being shaken'."
+   ]
+  },
+  "ship-damage": {
+   "base": "49b8e88e87",
+   "summary": "Resistance reduces damage, and the rest comes off shields. Falling below half, a quarter, and to zero shakes or breaches the ship.",
+   "explain": "Maximum shields equal the ship's Structure + Scale + Security. They reset at the start of each scene.",
+   "details": [
+    "When your ship is shaken, the commanding officer chooses the result or rolls for it.",
+    "A breach lands on the system that was hit."
+   ]
+  },
+  "ship-momentum": {
+   "base": "d65d4115e4",
+   "summary": "Extra spends for ship combat, on top of the usual list.",
+   "explain": "All the standard and personal combat spends still apply, including keeping the initiative and buying dice."
+  },
+  "ship-cover": {
+   "base": "846a4a2830",
+   "summary": "Some zones make ships harder to hit or harder to find.",
+   "explain": "Cover makes attacks harder, and concealment makes finding and targeting a ship harder, or impossible. Both are traits on a zone. To beat cover, change your angle of attack or clear it away. To beat concealment, find another way to detect the target."
+  },
+  "collision": {
+   "base": "8bb93a7dd9",
+   "explain": "A collision can be an accident, such as a complication while docking, or the helm's Ram action. Collision damage has the Devastating and Piercing qualities. A ship that rams on purpose also gains Intense."
+  },
+  "breaches": {
+   "base": "6ec30a3ca8",
+   "summary": "A breach is serious damage to one system. Enough of them destroy the system, cripple the ship, and finally destroy it.",
+   "explain": "A breach is a negative trait, such as a hull breach on a deck or phasers offline. It makes tasks with that system harder, or impossible. The GM may combine several breaches into one trait with Potency.",
+   "details": [
+    "If the Engines system is destroyed and the ship has critical damage, the reactor may explode. See 'Reactor breach'.",
+    "The GM may have an NPC ship destroyed as soon as it takes critical damage."
+   ]
+  },
+  "abandon-ship": {
+   "base": "a8cce86dec",
+   "summary": "Reach an escape pod with a minor action and an easy task. The rest of the crew gets off over two rounds.",
+   "explain": "The commanding officer can give the order when the ship is crippled or doomed. To board and launch a pod, take the Change Position minor action, then a Daring + Conn task at Difficulty 0. A pod is built for four and holds six at a push. At least half the remaining crew gets off during the round the order is given, and the rest in the round after."
+  },
+  "repairs": {
+   "base": "96a789d524",
+   "summary": "In battle, patch a breach to remove its penalties. Repairing it fully takes about six hours.",
+   "explain": "A patch works around the damage and doesn't fix it. If a patched system takes a new breach, all its patched breaches return.",
+   "details": [
+    "The ship can have as many full repairs under way at once as its Engineering rating.",
+    "Docked at a suitable station: Difficulty is 2 lower and the work takes half the time.",
+    "For a breach with potency, the GM either multiplies the repair time by the potency or makes it an extended task."
+   ],
+   "cells": [
+    [
+     "Not during combat or an adventure: days or more, usually between adventures (p. 312). The sidebar's guide: about 6 hours per breach.",
+     "Not during combat or an adventure: usually between adventures. About 6 hours per breach (p. 312)."
+    ]
+   ]
+  },
+  "ship-weapons": {
+   "base": "78ad02dac1",
+   "explain": "An energy weapon's damage depends on how it is mounted, plus the bonus from the ship's Weapons rating. You can't fire beyond a weapon's listed range. Torpedoes are Difficulty 3 and add 1 Threat (damage: p. 229).",
+   "details": [
+    "Common pairings: phasers are Versatile 2, disruptors Intense, phased polaron beams Intense and Piercing.",
+    "Mines are a third weapon type, with their own rules (Technical Manual p. 17)."
+   ]
+  },
+  "obtaining-gear": {
+   "base": "7036bfaf47",
+   "summary": "You always have your standard issue gear. Anything else costs Momentum if time matters, and weapons may add Threat.",
+   "explain": "Most items are traits: a tricorder lets you scan for things you couldn't detect without one, or makes a related task 1 easier.\nWith no time pressure, extra gear is free. If time matters, each item has an Opportunity cost, paid in Momentum. It is an Immediate spend, so you can add Threat instead. Aggressive items also have an Escalation cost, which adds Threat.",
+   "details": [
+    "Each extra copy of an item costs its Opportunity again. Pay Escalation once per kind of item.",
+    "Rarer items need the GM's permission and usually a task, or a challenge to invent them.",
+    "Some tasks already assume you have the right item. Without it, the task is harder or impossible."
+   ]
+  },
+  "carrying-and-teams": {
+   "base": "c1be0c085a",
+   "summary": "You can carry two extra items or one large one. You can also call on a team of crew as if it were equipment.",
+   "explain": "On top of standard issue and what you wear, you can carry two items, or one large item or two-handed weapon, and wear one suit. Each item past that gives you an Overburdened trait.\nA team is about six people from one department, such as a Science Team. It works like equipment: a trait that makes tasks easier or possible. It costs Opportunity 1. A security team also costs Escalation 1. A supporting character is different: one person with their own statistics."
+  },
+  "weapon-stats": {
+   "base": "02c9ad7691",
+   "summary": "A weapon's line gives its type, Injury type, severity, size and qualities.",
+   "explain": "For example: 'Disruptor Pistol: Ranged, Deadly 4, Size 1H, Intense'. Ranged is the attack type. Deadly is the kind of Injury; if a weapon lists both Stun and Deadly, you choose. The number is the severity: what it costs in Stress to avoid, and how hard the wound is to treat. 1H or 2H is one- or two-handed. The words after that are qualities, explained below.",
+   "details": [
+    "A two-handed weapon used in one hand is +1 Difficulty."
+   ]
+  },
+  "weapons-table": {
+   "base": "d830f51b9f",
+   "explain": "Pay these costs when you fetch a weapon under time pressure. 'Not available' weapons aren't Starfleet issue: you get one only if the GM allows it, usually through a task (p. 239).",
+   "details": [
+    "Improvised weapons: the GM sets the statistics. Severity is typically 2, more if two-handed or especially destructive, and they are always Cumbersome."
+   ]
+  },
+  "armour": {
+   "base": "ce3d5ca2b8",
+   "summary": "Armour gives Protection, which lowers the severity of Injuries you take. You can wear only one kind.",
+   "explain": "Subtract your Protection from an incoming Injury's severity, to a minimum of 1. The Injury then costs less Stress to avoid.",
+   "details": [
+    "Personal forcefield: instead of avoiding a Deadly Injury, you can sacrifice the field. The Injury becomes a Stun Injury and the field burns out (p. 245).",
+    "Armour that is part of a standard uniform (Klingons, Cardassians) has Escalation 0 (p. 239)."
+   ],
+   "cells": [
+    [
+     "Opportunity 2, which you may waive for a mission in a deadly environment",
+     "Opportunity 2. The GM may waive it for a mission in a deadly environment"
+    ]
+   ]
+  },
+  "notable-gear": {
+   "base": "6ce5a0c3da",
+   "summary": "Most tools are plain traits. These have a cost or an effect of their own.",
+   "explain": "Tricorders, communicators and PADDs are standard issue and free. A medkit is standard for medical staff and Opportunity 1 for others. An engineering toolkit is standard for engineers and Opportunity 1 for others."
+  },
+  "mines": {
+   "base": "c3b055f40f",
+   "details": [
+    "Mines deal only their listed damage: no ship or station bonus.",
+    "Cumbersome mine: one mine, 1 less to avoid, and the field is gone once it goes off. Depleting or Intense mine: +1 damage for each success short, and Depleting stops the target being Shaken. Hidden X: only an active scan finds the field, and avoiding it is X harder.",
+    "The Minelayer refit adds one mine type. Expanded Munitions adds more (TM p. 16)."
+   ]
+  },
+  "stations": {
+   "base": "6dba603b38"
+  },
+  "reactor-breach": {
+   "base": "2631166434"
+  }
+ },
+ "guides": {
+  "task": {
+   "base": "6ec3aaf242",
+   "title": "Attempting a task",
+   "steps": [
+    "Choose the attribute and department that fit what you're doing, and a focus if one applies. Attribute + department = your target number.",
+    "The GM sets the Difficulty, usually 0 to 5. You need that many successes.",
+    "Build your dice pool: 2d20, plus any dice from talents. You can buy up to 3 more with Momentum or Threat: the first costs 1, the second 2 more, the third 3 more. You can never roll more than 5d20.",
+    "If another character or the ship helps, they assist.",
+    "Roll. Each die at or under your target number is 1 success. With a focus that applies, a die at or under your department rating is 2. Without one, only a 1 is.",
+    "Each 20 is a complication, and so is any number in a widened complication range.",
+    "If your successes equal or beat the Difficulty, you succeed. Each success over it becomes 1 Momentum.",
+    "Spend Momentum to improve the result, then save the rest. The GM applies any complications. Add 2 Threat to avoid one."
+   ]
+  },
+  "hit": {
+   "base": "7190bfc170",
+   "title": "Attacking and getting hit",
+   "steps": [
+    "To attack, choose a weapon, a target, and Stun or Deadly. Choosing Deadly adds 1 Threat.",
+    "Melee: the target must be in Reach. Roll Daring + Security, Difficulty 1. If they see it coming and can defend, it is opposed by their Daring + Security.",
+    "Ranged: the target must be in sight. Roll Control + Security, Difficulty 2. If they have cover, it is opposed by their Control + Security.",
+    "On a success, the target suffers an Injury at the weapon's severity. Each 2 Momentum adds 1 severity, up to 2 more. Their Protection lowers it, but not below 1.",
+    "If you defended in an opposed attack and won, you can step out of Reach (in melee), or spend 2 Momentum to hit back.",
+    {
+     "opt": "squads",
+     "t": "When you hit a squad of Minor NPCs, one member is Defeated. Each 2 Momentum Defeats one more (each 1 with an Area weapon). The GM chooses which."
+    },
+    "When you are hit, you can avoid the Injury by marking Stress equal to its severity. If it won't all fit, fill the track and take a complication. If you are already at full Stress (Fatigued), you can't avoid it.",
+    "If you don't avoid it, you are Defeated: you fall prone and are out for the rest of the scene. With a Deadly Injury you are also Dying: you die at the end of the scene unless you get medical attention.",
+    "To revive someone in Reach, give First Aid: Daring + Medicine, Difficulty 2. They are no longer Defeated. Repair an android, exocomp or hologram with Engineering instead (Species Sourcebook pp. 10, 46 and 50).",
+    {
+     "opt": "trauma",
+     "t": "If removing an Injury causes a complication, it can leave a scar: a permanent trait, physical, emotional or reputational. Name it with the GM. The GM can also give you one after torture, long captivity or the loss of a loved one (23rd Century Campaign Guide p. 20)."
+    }
+   ]
+  },
+  "round": {
+   "base": "6d55c7c25a",
+   "title": "A combat round",
+   "steps": [
+    "The GM chooses who acts first, normally a player character. If the NPCs clearly have the jump, as in an ambush, an NPC can go first. If it's unclear, the GM can pay 1 Threat for that.",
+    "On your turn, take one major action and one minor action. A second minor action costs 1 Momentum, or add 1 Threat (p. 288).",
+    "After your turn, the GM chooses which enemy goes next. To keep the initiative instead, spend 2 Momentum or add 2 Threat: an ally goes next, and then an enemy.",
+    "After an enemy's turn, your side chooses who goes next, from those who haven't acted.",
+    "No one takes two turns in a round. When one side has no one left to act, the other side takes its remaining turns.",
+    "When everyone has acted, the next round starts."
+   ]
+  },
+  "pools": {
+   "base": "57fd47dcb6",
+   "title": "Spending Momentum and Threat",
+   "steps": [
+    "Each success over the Difficulty becomes 1 Momentum. Spend it one point at a time: you see each result before you choose the next.",
+    "Common spends: buy d20s (1, 2, 3), create a trait (2), keep the initiative (2), obtain information (1 per question), reduce time (2), a swift action (2; its task is 1 harder), an extra minor action (1). You can suggest others. The GM can refuse ones that don't fit the scene (p. 261).",
+    "What you don't spend goes into the group pool, which holds 6. Anything over 6 is lost unless you spend it at once. On a later success, anyone can spend from the pool.",
+    "You can pay for an Immediate spend by adding Threat instead, point for point. That is mainly buying dice and keeping the initiative. After the roll, other spends need Momentum.",
+    "You also add Threat when you take risks: 2 for each complication you avoid, and 1 for escalation such as lethal force.",
+    "The GM spends Threat on complications, reinforcements and NPCs.",
+    "When a scene ends, the pool loses 1 Momentum. Each mission starts with an empty pool."
+   ]
+  },
+  "extended": {
+   "base": "e4296292fe",
+   "title": "Extended tasks",
+   "steps": [
+    "The GM sets the number of boxes on the track, the Difficulty, and any Resistance.",
+    "Attempt a task at that Difficulty. Succeeding at a cost also counts.",
+    "On a success, your Impact is your rating in the department you used. If the ship assisted, you can use its department rating instead. Talents can change it.",
+    "Subtract the Resistance from Impact (minimum 1) and fill that many boxes. Each 2 Momentum adds 1 Impact (Repeatable). Each complication can take 1 away.",
+    "Some tracks have breakthroughs, at the halfway and three-quarter boxes. When you fill one, the GM decides how the situation changes: better, worse or just different.",
+    "When every box is filled, the task is complete."
+   ]
+  },
+  "social": {
+   "base": "2bdd4326ba",
+   "title": "Social conflict: making a request",
+   "steps": [
+    "Say what you are asking for, one request at a time. Break a big goal into smaller requests.",
+    "The other side yields or resists. If they yield, they agree as far as is reasonable, with no roll. If they resist, it becomes an opposed task. Once refused, you can't make the same request again unless it, or the situation, changes (p. 279).",
+    "Before the roll, you can use a social tool: deception, evidence, intimidation or negotiation. Each takes an action and usually leaves a trait that helps you, at a risk (pp. 280 to 283).",
+    "The asker rolls first, with whatever attribute and department fit what they say. Their successes set the Difficulty. Traits from social tools can raise or lower it.",
+    "The resister rolls. They need at least as many successes as the asker scored. If they get them, the request is refused and nothing else happens.",
+    "If the asker wins, the resister gives in, or keeps refusing by suffering Stress. The Stress equals the asker's successes, +1 for each 2 Momentum the asker spends, and +1 for each lie that worked and each piece of evidence accepted.",
+    "NPCs have no Stress. A Notable NPC can spend that much Threat to keep refusing, once per scene. A Major NPC can do it as long as the GM has Threat (p. 278)."
+   ]
+  },
+  "det": {
+   "base": "303d565bd8",
+   "title": "Determination and values",
+   "steps": [
+    "You start each mission with 1 Determination, and can hold up to 3 (p. 261).",
+    "To spend 1, one of your values or a mission Directive must apply to what you are doing.",
+    "Spend it on one of these: re-roll any of your d20s after rolling; set one d20 to a 1, after buying dice and before rolling; or use a talent you don't have for the rest of the scene. You must meet the talent's requirements, and the GM can refuse one that makes no sense (p. 262).",
+    "When a value would make things harder, the GM can offer you 1 Determination. You can suggest it too. Challenge the value or comply with it (p. 263).",
+    "Challenge: act against the value and cross it out. Once the task is resolved, gain 1 Determination. You can't use the value until you rewrite it. At the end of the mission, you can rewrite it to show how you have changed (pp. 263, 166 and 167). Once per mission, a counselling scene with a Ship's Counselor lets you rewrite it straight away, with 1 more Determination (p. 138).",
+    "Comply: follow the value and take a complication, then gain 1 Determination. The complication may make what you are attempting harder, or impossible (p. 263).",
+    "Directives work the same way. Complying means being reluctant to break orders. Challenging one means knowingly disobeying for a good reason, and accepting the consequences (p. 262).",
+    {
+     "opt": "fv",
+     "t": "You can tie one value to one attribute. When Fatigue shuts down that attribute, gain 1 Determination, with no complication. This works once each time you become Fatigued (23rd Century Campaign Guide p. 19)."
+    },
+    {
+     "opt": "trauma",
+     "t": "At the end of the session, a value you challenged while Fatigued or Injured becomes a Trauma. So can a value about a positive relationship with someone who dies, or a positive belief in an organization that betrays you or suffers a disaster you caused. Rewrite it and mark it (T). Each Trauma lowers your maximum Stress by 2 (23rd Century Campaign Guide p. 21)."
+    },
+    {
+     "opt": "trauma",
+     "t": "You can spend Determination through a Trauma that applies, at a cost of 1 Stress, plus 1 for each earlier use this adventure. If a Trauma and an ordinary value both apply, you must use the Trauma. You can't pay the Stress while Fatigued (Core p. 278)."
+    },
+    {
+     "opt": "trauma",
+     "t": "When a Trauma gets in your way, the GM can ask you to challenge it or comply with it. Challenge: cross it out until the mission ends. Once the task is resolved, your Stress goes to maximum, you become Fatigued, and you gain no Determination. Comply: take a complication and recover 2 Stress (1 more per point of the trait's potency), then gain 1 Determination."
+    },
+    {
+     "opt": "trauma",
+     "t": "The first time each session a scar makes one of your tasks harder or impossible, gain 1 Determination (23rd Century Campaign Guide p. 20)."
+    }
+   ]
+  },
+  "ship": {
+   "base": "e67592c1e5",
+   "title": "Starship combat: a round",
+   "steps": [
+    "You get one turn each round, at one station. An NPC ship gets one turn for each point of its Scale (p. 296).",
+    "On your turn, take a minor action and a major action from your station, or from the ones open to every station (pp. 300 to 305).",
+    "To fire, roll Control + Security, assisted by the ship's Weapons + Security. Difficulty 2 for energy weapons, 3 for torpedoes. Firing a torpedo adds 1 Threat, or 3 for a salvo (p. 229). If the target uses Evasive Action or Defensive Fire, the attack is an opposed task (pp. 302, 305 to 307).",
+    "On a hit, subtract the target's Resistance from the damage (minimum 1) and take the rest off its shields. Each 2 Momentum adds 1 damage (Repeatable). A complication can take 1 off. A hit on a ship already at 0 shields is a breach instead (pp. 307 and 309).",
+    "Below half shields, a ship is shaken. Below a quarter, it is shaken again, or takes a breach if this hit already shook it. At 0, it takes a breach.",
+    "When your ship is shaken, the captain, or the highest-ranking character aboard, chooses or rolls one: brace for impact, lose Reserve Power, or casualties (p. 308).",
+    "A breach is a trait on the system hit. It usually makes tasks harder, or some impossible (p. 310). A system with breaches equal to half the ship's Scale or more is destroyed. More breaches in total than the Scale is critical damage (pp. 310 and 311). Patched breaches still count toward both (p. 312).",
+    "Patch breaches during battle with Damage Control: Presence + Engineering, Difficulty 2, +1 for each additional breach on that system (pp. 303 and 312). Full repairs come later.",
+    "When everyone has acted, the next round starts. When the scene ends, shields return to full (p. 308)."
+   ]
+  }
+ }
+}
