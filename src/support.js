@@ -355,8 +355,7 @@ onDlg(["sw", "swt", "swp"], b => {
   }
   const a = b.dataset.sw;
   if (a === "csReset") {
-    crewSupport().used = 0;
-    crewSupport().deptUsed = {};
+    castNewAdventure(); // cast.js
     save();
     addLog("New adventure: Crew Support reset.", cur().id);
     return supDraw();
@@ -369,6 +368,7 @@ onDlg(["sw", "swt", "swp"], b => {
     // the Emergency Medical Hologram (Core p. 222): one more supporting character, no Crew Support
     if (!emhShip()) return;
     const c = emhChar(state.campaign && state.campaign.year);
+    castIn(c);
     state.chars.push(c);
     addLog(c.name + " is activated: the ship's EMH, no Crew Support (Core p. 222).", c.sceneId);
     dlg.sw = null;
@@ -412,6 +412,7 @@ onDlg(["sw", "swt", "swp"], b => {
       notes: dlg.sw.notes.trim(),
       page: 0
     };
+    castIn(c); // on this mission from now on (cast.js)
     // a Bynar partner (Species p. 26) always comes along, uncontrolled; a crew hologram (Core p. 219) is the ship's
     const by = dlg.sw.bynar ? bynarFor() : null,
       free = by ? "Bynar Pair" : dlg.sw.aech && holoShip() ? "Advanced Emergency Crew Holograms" : "";
@@ -449,26 +450,17 @@ const supStress = c =>
       : 0;
 
 // bringing one back in a later adventure: one improvement each time
-const IMP = {value: 4, attr: 1, dept: 1, focus: 3, talent: 4};
 // Constant Presence (Core p. 149): bringing them back no longer costs Crew Support
 // a Bynar partner (Species p. 26), the EMH (Core p. 222) and a crew hologram (p. 219) need none either
 const backCost = c => (hasTalent(c, "Constant Presence") || c.partnerOf || c.emh || c.aech ? 0 : c.supervisory ? 2 : 1);
-// the EMH and crew holograms don't improve when they are brought in (Core pp. 219 and 222)
-const noImprove = c => !!(c.emh || c.aech);
-// talents they could take when brought back: a different one each time (p. 146); their own species' talents too
-const backTalents = c => {
-  const sp = String(speciesName(c) || "").trim().toLowerCase();
-  return DATA.filter(
-    x => x.section === "talents" && x.group !== "Experience" && !hasTalent(c, x.title) && (!/^Species/.test(x.group) || (!!sp && String(x.cost || "").toLowerCase().startsWith(sp + ",")))
-  );
-};
 // Advanced Team Dynamics (Core p. 156): the main characters who hold it (the builder checks the CO or XO requirement)
 const atdWho = () => state.chars.filter(x => x.kind === "pc" && hasTalent(x, "Advanced Team Dynamics")).map(x => x.name);
 const FREE_WHY = {
   ap: "Abundant Personnel: the extra Crew Support is paid. Pick one improvement. Core p. 196.",
-  atd: "Advanced Team Dynamics: one more improvement, free. Core p. 156."
+  atd: "Advanced Team Dynamics: one more improvement, free. Core p. 156.",
+  due: "Pick one improvement. Core p. 146."
 };
-const FREE_LOG = {ap: "Abundant Personnel, Core p. 196", atd: "Advanced Team Dynamics, Core p. 156"};
+const FREE_LOG = {ap: "Abundant Personnel, Core p. 196", atd: "Advanced Team Dynamics, Core p. 156", due: "back in a new adventure, Core p. 146"};
 // ap: Abundant Personnel's improvement for a supporting character just introduced (Core p. 196), already paid for
 function backDlg(c, ap) {
   const fr = Array.isArray(ap) ? ap : ap ? ["ap"] : []; // improvements already paid for or free, taken one at a time
@@ -509,39 +501,47 @@ function backDlg(c, ap) {
   $("#dlgCancel").textContent = "Close";
   dlg.bkFor = c.id;
 }
-onDlg("back", () => {
-  const c = state.chars.find(x => x.id === dlg.bkFor);
-  if (!c) return;
-  const im = (c.improved = c.improved || {}),
-    w = $("#bkWhat") ? $("#bkWhat").value : "";
+// one improvement (Core p. 146), from the GM here or from the player's phone (cast.js): what: value, attr, dept, focus or
+// talent; v: its text, rating or name. A talent whose requirement they don't meet is the GM's to allow, and the log says so
+function improve(c, w, v) {
+  v = String(v || "").trim().slice(0, 160);
+  if (!impLeft(c, w)) return {ok: false, why: "That one is used up."};
   let what = "";
   if (w === "value" || w === "focus") {
-    const v = $("#bkTxt").value.trim();
-    if (!v) {
-      $("#bkMsg").textContent = "Write it in first.";
-      return;
-    }
-    (w === "value" ? c.values : c.focuses).push(v.slice(0, 160));
-    what = (w === "value" ? "value “" : "focus “") + v + "”";
+    if (!v) return {ok: false, why: "Write it in first."};
+    const k = w === "value" ? "values" : "focuses";
+    c[k] = list(c[k]).concat(v);
+    what = w + " \u201c" + v + "\u201d";
   } else if (w === "talent") {
-    const t = DATA.find(x => x.section === "talents" && x.title === $("#bkTal").value);
+    const t = talEntry(v);
+    if (!t || hasTalent(c, t.title)) return {ok: false, why: "Pick a talent they don't have."};
     const r = talReqOf(c, t.title);
     c.special = list(c.special).concat({name: t.title, text: t.summary});
     what = "talent " + t.title + (r.ok ? "" : " (requirement " + r.why + " not met: the GM allowed it)");
-  } else if (w === "attr") {
-    const k = $("#bkKey").value;
-    c.attributes[k]++;
-    what = "+1 " + cap(k);
-  } else if (w === "dept") {
-    const k = $("#bkKey").value;
-    c.departments[k]++;
-    what = "+1 " + cap(k);
+  } else {
+    const o = w === "attr" ? c.attributes : c.departments;
+    if (!(w === "attr" ? ATTR : DEPT).includes(v)) return {ok: false, why: "Pick which one."};
+    o[v] = (+o[v] || 0) + 1;
+    what = "+1 " + cap(v);
   }
-  if (w) im[w] = (im[w] || 0) + 1;
+  c.improved = Object.assign({}, c.improved, {[w]: ((c.improved || {})[w] || 0) + 1});
   c.stressMax = supStress(c);
-  c.stress = Math.min(c.stress, c.stressMax);
+  c.stress = Math.min(+c.stress || 0, c.stressMax);
+  return {ok: true, what};
+}
+onDlg("back", () => {
+  const c = state.chars.find(x => x.id === dlg.bkFor);
+  if (!c) return;
+  const w = $("#bkWhat") ? $("#bkWhat").value : "",
+    r = w ? improve(c, w, w === "value" || w === "focus" ? $("#bkTxt").value : w === "talent" ? $("#bkTal").value : $("#bkKey").value) : {ok: true, what: ""};
+  if (!r.ok) {
+    $("#bkMsg").textContent = r.why;
+    return;
+  }
+  const what = r.what;
   if (list(dlg.bkFree).length) {
     const fr = dlg.bkFree;
+    if (fr[0] === "due") delete c.impDue;
     addLog(c.name + (what ? " gets a new " + what : " gets no improvement") + " (" + FREE_LOG[fr[0]] + ").", c.sceneId);
     save();
     renderRoster();
@@ -550,6 +550,8 @@ onDlg("back", () => {
   }
   c.sceneId = cur().id;
   c.defeated = false;
+  delete c.impDue; // taken here, or passed over
+  castIn(c); // on this mission from now on (cast.js)
   const cost = backCost(c),
     own = cost ? csSpend(supDept(c), cost) : 0;
   addLog(c.name + " is back" + (what ? ", with a new " + what : "") + ". " + (cost ? csLogText(supDept(c), own) : c.partnerOf || c.emh || c.aech ? "No Crew Support." : "Constant Presence: no Crew Support, and 1 Determination the first time they are used this adventure."), c.sceneId);

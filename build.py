@@ -147,7 +147,7 @@ for t in C24.get("shipTalents") or []:
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
     data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "sheetfrom.js", "gearpanel.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js", "castlib.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "sheetfrom.js", "gearpanel.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "cast.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
 SF = opt("spaceframes.json") or {"frames": [], "profiles": [], "records": [], "specialRules": {}, "refitTable": []}
 SF["talentReq"] = {t["name"]: t.get("requirement") or "" for t in (opt("ship_talents.json") or []) + (C24.get("shipTalents") or [])}  # Core pp. 218 to 225; c24 p. 23
 app = "const SPACEFRAMES = " + json.dumps(SF, ensure_ascii=False).replace("</", "<\\/") + ";\n" + app
@@ -216,7 +216,7 @@ t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</tit
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
 t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#saveNote,.row.ask{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
-papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "guidetext.js", "terms.js", "talentfx_more.js", "talentfx.js", "sheetview.js", "charcode.js", "player.js"])
+papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "guidetext.js", "terms.js", "talentfx_more.js", "talentfx.js", "sheetview.js", "charcode.js", "castlib.js", "player.js", "playercast.js"])
 papp = GEAR_JS + papp
 one_name_each("player page", papp)
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", papp)

@@ -279,12 +279,10 @@ History is in CHANGELOG.md. This list holds only what is open.
    asks a question, answer it and apply R157 to reach a conclusion before asking her anything; bring her only real
    choices, each with a thought-through recommendation, quotes and pages. Never say she decided something unless a
    record shows it.
-3f. **Feature request (12-27, when convenient): cast tracker.** A campaign-long list of supporting characters and
-   recurring NPCs. Players see the supporting cast with stats so they can pick who to play (Core p. 144); recurring
-   NPCs are GM-only. 12-27: she suggests two separate lists (Supporting cast, Recurring NPCs). Recurring NPCs:
-   GM-only, no player view at all (her call 12-27). Mockup on the design canvas before building.
-   12-28: her decisions and the plan are in docs/plan/cast-tracker.md; the mockup is canvas row U
-   (U1 to U8, design/canvas-a/gen21.py). Waiting on her look before building.
+3f. **Cast tracker: built 12-28** (changes/2026-12-28-cast-tracker.md; docs/plan/cast-tracker.md; src/cast.js,
+   castlib.js, playercast.js; tests cast1228 in gm_test and phone_test). Not on the live pages yet: ask her. Different
+   from the mockup: on a phone a tap opens the sheet at once, and Keep is a chip on the NPC card (a button made the
+   card's buttons wrap at 1024).
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
    15. The coverage shortlist: docs/coverage/missing-shortlist-1218.md.

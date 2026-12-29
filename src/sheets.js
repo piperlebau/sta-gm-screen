@@ -76,9 +76,7 @@ const ACTS = {
     "",
     null,
     () => {
-      const cs = crewSupport();
-      cs.used = 0;
-      cs.deptUsed = {};
+      castNewAdventure(); // cast.js
       addLog("New adventure: Crew Support reset.", cur().id);
       save();
     }

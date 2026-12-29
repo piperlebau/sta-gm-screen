@@ -293,7 +293,7 @@ function cardHtml(c) {
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
     ${sqLine(c)}${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much they have suffered. They can take more, up to the maximum, to avoid an Injury.</p>` : ""}${holdsDet(c) ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values or a Directive fits the moment: a re-roll, a die set to 1, or a talent for the scene.</p>` : ""}${holdsPT(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}${linkOf(c, state.chars) ? "" : html`<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>`}` : ""}${linkOf(c, state.chars) ? html`<p class="cmean"><button type="button" class="lnk" data-c="payord">Spends ${payOrderWords(c)}</button> (change; Core p. 346, A&amp;A p. 39)</p>` : ""}
-    <div class="chips">${veilChip(c.hidden)}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? shut + " shut down. Tap to change." : "Tap to choose what shuts down."}">Fatigued: +1 Difficulty, ${shut ? shut + " shut down" : "choose " + (shutCount(c) > 1 ? "two attributes" : "an attribute") + " to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
+    <div class="chips">${veilChip(c.hidden)}${keepable(c) && !inPractice() ? html`<button class="chip${c.kept ? " on" : ""}" data-c="keep" aria-label="${c.kept ? "Kept: open Recurring NPCs" : "Keep in Recurring NPCs"}">${c.kept ? "Kept" : "Keep"}</button>` : ""}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? shut + " shut down. Tap to change." : "Tap to choose what shuts down."}">Fatigued: +1 Difficulty, ${shut ? shut + " shut down" : "choose " + (shutCount(c) > 1 ? "two attributes" : "an attribute") + " to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
       // Defeated: Revive leads and the actions it can't take are gone, not greyed out (DESIGN.md rule 6)
@@ -303,7 +303,7 @@ function cardHtml(c) {
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="request">Request</button>`
     }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : k === "hinder" ? " (1 Stress)" : ""}</button>`)}
     <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${npcBtns(c)}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
-    ${c.kind !== "pc" && holdsDet(c) ? html`<button class="btn" data-c="value">Use a value</button>` : ""}${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>${traumaOn() ? html`<button class="btn" data-c="trauma">Trauma and scars</button>` : ""}${fvOn() ? html`<button class="btn" data-c="fvtie">Fatigue and Values</button>` : ""}` : ""}${c.kind === "support" ? html`<button class="btn" data-c="back">Bring back</button><button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${
+    ${c.kind !== "pc" && holdsDet(c) ? html`<button class="btn" data-c="value">Use a value</button>` : ""}${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>${traumaOn() ? html`<button class="btn" data-c="trauma">Trauma and scars</button>` : ""}${fvOn() ? html`<button class="btn" data-c="fvtie">Fatigue and Values</button>` : ""}` : ""}${c.kind === "support" ? html`${c.impDue ? html`<button class="btn" data-c="improve">Improve</button>` : ""}${onMission(c) ? "" : html`<button class="btn" data-c="back">Bring back</button>`}<button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${
       defyRecoverOk(c, speciesName(c), hitMission()) && !c.defeated ? html`<button class="btn" data-c="defy">Just became Fatigued: Intense Defiance, add 2 Threat to recover 1 Stress</button>` : ""
     }${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn${sheetOpen.has(c.id) ? " on" : ""}" data-c="open" aria-expanded="${String(sheetOpen.has(c.id))}">${sheetOpen.has(c.id) ? "Hide sheet" : "Sheet"}</button>${veilBtn(c, c.hidden)}</div>${sheetOpen.has(c.id) ? raw(inlineSheet(c)) : ""}</div>`;
@@ -336,11 +336,11 @@ function whoLine(c) {
     tn = ini > 1 ? ", turns " + (c.turns || 0) + " of " + ini : "";
   const sw = sensorWord(c);
   const kd = k => (sw ? (KIND[k] || "").replace(/^[A-Z][a-z]/, x => x.toLowerCase()) : KIND[k] || ""); // "Hostile, minor NPC"
-  return html`<span>${sw ? sw + ", " : ""}${usesThreat(c) ? kd(c.kind) + ", Personal Threat " + c.pthreat : c.kind === "minor" ? (sw ? "minor" : "Minor") + ": any Injury defeats it" + (holdsPT(c) ? ", Personal Threat " + c.pthreat : "") : kd(c.kind) + (holdsPT(c) ? ", Personal Threat " + c.pthreat : "")}${tn}${hid}</span>`;
+  return html`<span>${sw ? sw + ", " : ""}${usesThreat(c) ? kd(c.kind) + ", Personal Threat " + c.pthreat : c.kind === "minor" ? (sw ? "minor" : "Minor") + ": any Injury defeats it" + (holdsPT(c) ? ", Personal Threat " + c.pthreat : "") : kd(c.kind) + (holdsPT(c) ? ", Personal Threat " + c.pthreat : "")}${c.playedBy && charById(c.playedBy) ? ", " + charById(c.playedBy).name + "'s player" : ""}${tn}${hid}</span>`;
 }
 function renderRoster() {
   const here = state.chars.filter(c => c.sceneId === cur().id),
-    away = state.chars.filter(c => c.sceneId !== cur().id),
+    away = state.chars.filter(c => c.sceneId !== cur().id && !offStage(c)), // those in no scene are in the cast lists (cast.js)
     order = [...here.filter(isCrew), ...here.filter(c => !isCrew(c) && !isShip(c)), ...here.filter(isShip)],
     t = turnOf(cur()),
     nextSide = t ? (t === "crew" ? "crew" : "npc") : "", // whose turn it is now (play.js turnDone; Core p. 277)
@@ -468,6 +468,8 @@ $("#roster").addEventListener("click", ev => {
     }
     if (a === "fat") return shutDlg(c);
     if (a === "nval") return npcValueDlg(c);
+    if (a === "keep") return castKeep(c); // cast.js
+    if (a === "improve") return backDlg(c, ["due"]); // support.js
     if (a === "squp") return squadDlg(c);
     if (a === "sqleave") return sqLeave(c);
     if (a === "sqint") return sqInterpose(c);
@@ -502,6 +504,7 @@ $("#roster").addEventListener("click", ev => {
       // a supporting character no player is playing this scene (Core pp. 144 and 145): no turn, no Avoid Injury, and a
       // player character's Injury can be passed to them. An allied NPC works the same for turns (A&A p. 19; ruling R14)
       c.unctl = !c.unctl;
+      if (c.unctl) c.playedBy = ""; // the phone goes back to its own character (playercast.js)
       if (c.ally)
         addLog(c.name + (c.unctl ? " is uncontrolled: no turn of their own, but they act when Directed and may assist once a round (A&A p. 19, Core p. 145)." : " is run by a player, taking that player's turn instead of their own character (A&A p. 19, Core p. 144)."), c.sceneId);
       else addLog(c.name + (c.unctl ? " is uncontrolled: no turn of their own; they follow orders, can't avoid Injuries, and may take a player character's Injury (Core p. 145)." : " is played by a player this scene."), c.sceneId);
@@ -972,7 +975,7 @@ function openSheet(c) {
     html`${isCrew(c) ? html`<p class="meta">${KIND[c.kind]}</p>${sheetViewHtml(c, {name: false})}` : html`<p class="meta">${KIND[c.kind]}</p>${statBlockHtml(c)}${c.notes ? html`<h3>Notes</h3><p>${c.notes}</p>` : ""}`}
       <div class="trkBtns"><button class="btn pri" data-s="edit">Edit</button><button class="btn" data-s="copy">Duplicate</button>
       ${isCrew(c) ? "" : html`<button class="btn" data-s="lib">Save to My NPCs</button>`}
-      <button class="btn" data-s="remove">Remove from roster</button></div>`,
+      <button class="btn" data-s="remove">${c.kept ? "Take out of the scene" : "Remove from roster"}</button></div>`,
     c.page ? "Core Rulebook, page " + c.page : ""
   );
 }
@@ -1126,7 +1129,8 @@ onDrawer("s", b => {
     closeDetail();
   } else if (a === "remove") {
     if (b.dataset.sure) {
-      state.chars = state.chars.filter(x => x !== c);
+      if (c.kept) castOff(c); // a recurring NPC stays on the list (cast.js)
+      else state.chars = state.chars.filter(x => x !== c);
       sheetChar = null;
       save();
       renderRoster();
@@ -1394,6 +1398,7 @@ $("#sceneTabs").addEventListener("change", ev => {
   state.active = 0;
   state.chars.forEach(c => {
     if (c.sceneId === gone.id) {
+      if (c.kept || isSup(c)) return castOff(c); // back to the cast lists (cast.js)
       c.sceneId = state.scenes[0].id;
       c.acted = false;
     }
@@ -1658,7 +1663,8 @@ function endSessionDlg() {
 // ---- End mission: the book's resets, listed first and each one optional (Core pp. 259, 261, 263, 264)
 function endMissionDlg() {
   const pcs = state.chars.filter(c => c.kind === "pc"),
-    hurt = state.chars.filter(c => isCrew(c) && (c.injuries || []).length),
+    hurt = state.chars.filter(c => isCrew(c) && !c.dead && (c.injuries || []).length),
+    cast = state.chars.filter(c => isSup(c) && !offStage(c) && !c.partnerOf && !noImprove(c)),
     chal = pcs.filter(c => list(c.challenged).length),
     box = (id, on, text) => html`<label class="chk"><input type="checkbox" id="${id}"${on ? " checked" : ""}> ${text}</label>`;
   openDlg(
@@ -1668,6 +1674,7 @@ function endMissionDlg() {
       ${box("emMom", true, html`Momentum to 0 (a mission starts with none); it is ${raw(state.momentum)} now`)}
       ${chal.length ? box("emChal", true, html`Ask players to rewrite their challenged values: ${chal.map(c => c.name).join(", ")}. They stay crossed out until rewritten`) : ""}
       ${pcs.length ? html`${box("emThr", false, html`Set Threat to 2 for each player character present next mission; it is ${raw(state.threat)} now`)}${numStep("emThrN", "Player characters present", pcs.length, 0, 12)}` : ""}
+      ${cast.length ? box("emCast", true, html`Supporting characters out of the scenes, back to the Supporting cast list: ${cast.map(c => c.name).join(", ")}`) : ""}
       ${mains().length ? box("emDev", true, html`Personal logs and Reputation, one main character at a time`) : ""}
       ${state.devPending ? html`<p class="alert">Last adventure's personal logs are still waiting in Incoming. Finish them first: stopping this mission's walk part-way would replace them.</p>` : ""}
       ${hurt.length ? html`<p class="alert">Still injured: ${hurt.map(c => c.name).join(", ")}. Decide with the players what treatment happened between missions.</p>` : ""}
@@ -1692,6 +1699,7 @@ onDlg("endx", b => {
     did.push("Momentum 0");
   }
   state.reversalUsed = false; // a new adventure may have its own Reversal (Core p. 328)
+  castMissionEnd(on("emCast")); // missions noted, Crew Support full again (cast.js)
   state.missionNo = (state.missionNo || 1) + 1; // once-a-mission benefits (Intense Defiance, the Karagite Order) come back
   state.chars.forEach(c => (c.detUsed = {})); // once-a-mission and once-an-adventure Determination rules (rules.js detUsed)
   // a challenged Trauma comes back, as it was; its rising Stress cost starts again (23rd Century Campaign Guide p. 21)
@@ -1720,6 +1728,7 @@ onDlg("endx", b => {
   state.chars.forEach(c => c.pairs && (c.pairs = [])); // The Spice of Life counts each attribute + department afresh each mission (Species p. 67)
 
 
+  if (!dev) state.missionTitle = ""; // with the walk, develop.js clears it when it ends
   if (!dev) state.labs = []; // science labs count per mission (Core p. 189)
   addLog("Mission ended" + (did.length ? ": " + did.join(", ") : "") + ".", cur().id);
   save();

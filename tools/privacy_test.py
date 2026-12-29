@@ -82,6 +82,14 @@ try:
     check("a prepared scene, its traits and its NPCs never reach a phone (a log line naming one is left out)", all(k not in prep + anon2 for k in ["Galorndon", "Ion storm", "Tavek", "is waiting"]))
     st3["scenes"][-1]["prep"] = False; put(st3); started = sse("/api/events")
     check("once started, a phone with no character sees it", "Galorndon" in started)
+    # the cast tracker (src/cast.js): a recurring NPC waiting in no scene, the GM's notes and the dead never reach a phone
+    st4 = json.loads(json.dumps(state)); st4["castPub"] = {"left": 1, "rows": [{"id": "su1", "name": "Tolan", "last": "Villain Rising"}]}
+    st4["chars"] += [{"id": "k1", "sceneId": "off", "name": "Quartermaster Ilm", "kind": "notable", "kept": {"feel": "SECRET-FEEL", "stand": "", "notes": "SECRET-KEPT"}, "missions": [], "injuries": [], "attributes": {}, "departments": {}},
+                     {"id": "su1", "sceneId": "s1", "name": "Tolan", "kind": "support", "castNote": "SECRET-CASTNOTE", "playedBy": "pc1", "injuries": [], "attributes": {}, "departments": {}},
+                     {"id": "su2", "sceneId": "off", "name": "Dorrin", "kind": "support", "dead": {"n": 1, "t": ""}, "injuries": [], "attributes": {}, "departments": {}}]
+    put(st4); c1 = sse("/api/events?char=pc1&cid=x"); c2 = sse("/api/events?char=su1&cid=x"); c3 = sse("/api/events?char=su2&cid=x")
+    check("no recurring NPC, GM's note or dead character reaches a phone", all(k not in c1 + c2 + c3 for k in ["Ilm", "SECRET", "Dorrin"]))
+    check("the cast list and who they play do", '"play":"su1"' in c1 and '"left":1' in c1 and '"name":"Tolan"' in c2)
     put(st2)
     r = subprocess.run(["node", "-e", """const {veilMatcher, veilText} = require(process.argv[1]);
       const m = veilMatcher([{name: 'Klingon Warrior', kind: 'minor', hidden: true}, {name: 'Klingon Warrior 2', kind: 'minor'}, {name: 'Kor', kind: 'ship', side: 'gm', hidden: true}, {name: 'Rhea', kind: 'pc', hidden: true}]);

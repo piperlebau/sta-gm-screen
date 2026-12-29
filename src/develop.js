@@ -359,14 +359,8 @@ function devFields(c, mode, what) {
   if (w === "shiptal") return mode === "arc" && what === w ? text(p + "Text", "The new ship talent") : html`${pick(p + "Old", "Ship talent to replace", list(sh.special).map(x => x.name))}${text(p + "Text", "The new ship talent")}`;
   return "";
 }
-// ---- talents gained in play (pp. 146 and 167): checked against the talent list's requirement (rules.js talentReq), never
-// blocked (the GM can allow it), and given the list's text, so one such as Tough changes maximum Stress (p. 150)
-const talEntry = n => (n ? DATA.find(e => e.section === "talents" && talentKey(e.title) === talentKey(n)) : null);
-function talReqOf(c, n) {
-  const e = talEntry(n);
-  if (!c || !e) return {ok: true};
-  return talentReq(e.cost, {species: speciesName(c), species2: c.heritage || "", at: c.attributes, dp: c.departments, support: c.kind === "support", inPlay: true});
-}
+// ---- talents gained in play (pp. 146 and 167): talEntry and talReqOf are in castlib.js. The list's text goes on the sheet, so one
+// such as Tough changes maximum Stress (p. 150)
 function talNote(c, n) {
   const r = talReqOf(c, n);
   return r.ok ? "" : (r.gm ? "The GM's call: " : "Doesn't meet the requirement: ") + r.why + ". You can still allow it.";

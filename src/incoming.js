@@ -71,6 +71,7 @@ function incomingItems() {
   out.push(...lieCheckItems()); // "Is someone lying?" from a phone (social.js)
   out.push(...socReqItems()); // a request made from a phone (social.js)
   out.push(...gearAskItems()); // gear asked for on a phone (gearpanel.js)
+  out.push(...castAskItems()); // a supporting character asked for on a phone (cast.js)
   out.push(...detOfferItems()); // Veteran's d20 with real dice, the Executive Officer's 3 Momentum (play.js)
   for (const x of state.inbox || [])
     out.push({
@@ -149,6 +150,7 @@ $("#inList").addEventListener("click", ev => {
   if (d.lc) return lieCheckAct(d.id, d.lc);
   if (d.srq) return socReqAct(d.id, d.srq);
   if (d.gq) return gearAskAct(d.id, d.gq);
+  if (d.cq) return castAskAct(d.id, d.cq);
   if (d.dof) return detOfferAct(d.id, d.dof);
   if (d.dvp === "go") return devResume();
   if (d.dvp === "drop") {

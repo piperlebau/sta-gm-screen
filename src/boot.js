@@ -111,6 +111,8 @@ function applyAction(a) {
     if (c && (what || n(a.n)))
       addLog(c.name + (what ? " spends the roll's Momentum: " + what + "." : "") + (n(a.n) ? " " + n(a.n) + " saved to the pool" + (n(a.lost) ? "; " + n(a.lost) + " lost, the pool is full." : ".") : ""), c.sceneId);
   }
+  else if (a.t === "castback" && c) castBack(c); // cast.js
+  else if (a.t === "improve" && c) castImprove(c, a);
   else if (a.t === "define") playerDefine(a, c);
   else if (a.t === "valuse") playerValue(a, c);
   else if (a.t === "comp") {
@@ -122,6 +124,9 @@ function applyAction(a) {
     return;
   } else if (a.t === "gearask") {
     gearAskFromPhone(c, a);
+    return;
+  } else if (a.t === "castask") {
+    castAskFromPhone(c, a);
     return;
   } else if (a.t === "newpc") {
     playerNewPc(a);
@@ -195,7 +200,7 @@ function applyAction(a) {
     const g = await (await fetch("api/state", {cache: "no-store"})).json();
     sync.doc = {
       set: async d => {
-        const x = await fetch("api/state", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d)});
+        const x = await fetch("api/state", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign(d, {castPub: castPublic()}))}); // the phones' cast list (cast.js)
         if (!x.ok) throw new Error("save failed");
       }
     };

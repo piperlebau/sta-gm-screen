@@ -227,7 +227,7 @@ function npcBarHtml() {
     )
     .join("");
   return html`<section class="panel xwide npcBar"><h2 class="strip c2">Find or make NPCs</h2><div class="pbody"><div class="cardBtns">
-    <button class="btn pri" data-gen="1">Make an NPC</button><button class="btn" data-gen="ai">Describe an NPC</button>
+    <button class="btn pri" data-gen="1">Make an NPC</button><button class="btn" data-gen="ai">Describe an NPC</button><button class="btn" data-castopen="npc">Recurring NPCs</button><button class="btn" data-castopen="sup">Supporting cast</button>
     <button class="chip${npcF.bookOnly ? " on" : ""}" aria-pressed="${String(!!npcF.bookOnly)}" data-nfbook="1" title="Show only NPCs from the books. Hides your saved and generated NPCs (My NPCs).">Book only
     </button><span class="sub" aria-live="polite">Showing ${raw(shown)} of ${all.length}</span>
     ${on ? html`<button class="lnk" data-nfclear="1">Clear filters</button>` : ""}</div><details${chips ? " open" : ""}>
@@ -236,8 +236,9 @@ function npcBarHtml() {
     ${raw(rows)}</details></div></section>`;
 }
 document.addEventListener("click", ev => {
-  const c = ev.target.closest("[data-nf],[data-nfclear],[data-gen],[data-nfbook]");
+  const c = ev.target.closest("[data-nf],[data-nfclear],[data-gen],[data-nfbook],[data-castopen]");
   if (!c || !c.closest("#cols")) return;
+  if (c.dataset.castopen) return castDlg(c.dataset.castopen); // cast.js
   if (c.dataset.gen) {
     if (c.dataset.gen === "ai") aiGenDlg();
     else genDlg();

@@ -1058,6 +1058,45 @@ def parts():
     src = open(__file__).read()
     return [(n, globals()[n]) for n in re.findall(r"^async def ([A-Za-z0-9_]+)\(b\):", src, re.M)]
 
+async def cast1228(b):
+    """2026-12-28, the cast tracker (Core pp. 144 to 146): a player browses the supporting cast and asks to play one; the GM
+    approves, which uses Crew Support; the player chooses the improvement of one who is back; then goes back to their own."""
+    with Server(8852 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate("""() => { const sh = state.chars.find(isShip); sh.crewSupport = 2; state.missionNo = 2; state.missionTitle = 'Ashes';
+          const mk = (id, name, o) => state.chars.push(Object.assign({id, name, kind: 'support', sceneId: 'off', rank: '', species: 'Bajoran', traits: ['Bajoran', 'Nurse'], attributes: {control: 10, daring: 8, fitness: 7, insight: 10, presence: 9, reason: 9}, departments: {command: 1, conn: 2, engineering: 2, security: 1, medicine: 4, science: 3},
+            focuses: ['Triage'], values: [], special: [], dept: 'medicine', improved: {}, stress: 0, stressMax: 0, det: 0, injuries: [], attacks: [], introM: 1, missions: [{n: 1, t: 'The Long Quiet'}], castNote: 'SECRET-CAST'}, o));
+          mk('s1', 'Tolan', {}); mk('s2', 'Vesh', {dept: 'security', introM: 2, sceneId: cur().id}); mk('s3', 'Ibarra', {supervisory: true, dept: 'engineering', values: ['Do it right']}); save(); renderRoster(); }""")
+        await settle(900)
+        await pl.click('[data-pa="cast"]'); t = await pl.inner_text("#dlgBody"); await pl.screenshot(path="/tmp/cast_phone1.png")
+        check("the phone lists who is on this mission and who is available", "ON THIS MISSION" in t.upper() and "AVAILABLE: 2 CREW SUPPORT LEFT" in t.upper() and "Uses 2 Crew Support" in t, t)
+        check("the GM's note on them is not sent", "SECRET-CAST" not in await pl.evaluate("JSON.stringify(pub)"))
+        await pl.click('[data-cast="s1"]'); t = await pl.inner_text("#dlgBody"); await pl.screenshot(path="/tmp/cast_phone2.png")
+        check("their sheet, the cost and the improvement due", "The Long Quiet" in t and "Triage" in t and "1 Crew Support (2 left)" in t and "choose one improvement" in t, t)
+        await pl.click('[data-castask="s1"]'); await settle(900)
+        check("the GM is asked in Incoming", "player asks to play Tolan" in await gm.inner_text("#inList"), await gm.inner_text("#inList"))
+        await tap_in(gm, '[data-cq="go"]'); await gm.wait_for_timeout(150); await gm.screenshot(path="/tmp/cast_gm1.png")
+        t = await gm.inner_text("#dlgBody"); check("the GM sees the cost before saying yes", "2 \u2192 1" in t and "1 improvement" in t, t)
+        await gm.click('[data-castq="ok"]'); await settle(1200)
+        check("approved: the phone plays Tolan, 1 Crew Support used", (await pl.inner_text("#me h1")).title() == "Tolan" and await gm.evaluate("state.crewSupport.used") == 1 and await gm.evaluate("[charById('s1').playedBy, charById('s1').sceneId === cur().id, !!charById('s1').unctl].join()") == "pc1,true,false", await pl.inner_text("#me"))
+        await pl.reload(); await pl.wait_for_timeout(1000); check("a reload keeps them playing Tolan", (await pl.inner_text("#me h1")).title() == "Tolan")
+        await pl.click('[data-pa="improve"]'); await pl.screenshot(path="/tmp/cast_phone3.png"); await pl.click('[data-imp="attr"]'); await pl.select_option("#pImpV", "reason", force=True); await pl.click('[data-impgo="attr"]'); await settle(900)
+        check("the player's improvement is applied once", await gm.evaluate("[charById('s1').attributes.reason, charById('s1').improved.attr, !!charById('s1').impDue].join()") == "10,1,false" and await pl.locator('[data-pa="improve"]').count() == 0)
+        await gm.evaluate("applyAction({t: 'improve', charId: 's1', w: 'dept', v: 'medicine'})"); check("no second improvement without one due", await gm.evaluate("charById('s1').departments.medicine") == 4)
+        await pl.click('[data-pa="cast"]'); await pl.click('[data-cast="s2"]'); await pl.click('[data-castask="s2"]'); await settle(900); await tap_in(gm, '[data-cq="go"]'); await gm.click('[data-castq="ok"]'); await settle(1200)
+        check("changing to one already on the mission is free, and the first is uncontrolled", (await pl.inner_text("#me h1")).title() == "Vesh" and await gm.evaluate("[state.crewSupport.used, charById('s1').unctl, charById('s1').playedBy].join()") == "1,true,")
+        await pl.click('[data-pa="castback"]'); await settle(1200)
+        check("back to their own character", (await pl.inner_text("#me h1")).upper().startswith("T'LIR") and await gm.evaluate("[charById('s2').unctl, charById('s2').playedBy].join()") == "true,", await pl.inner_text("#me h1"))
+        await pl.wait_for_timeout(400); check("and they stay there", (await pl.inner_text("#me h1")).upper().startswith("T'LIR"))
+        await pl.click('[data-pa="cast"]'); check("too little Crew Support: shown, not to be picked", await pl.is_disabled('[data-cast="s3"]')); await shut(pl)
+        await pl.click('[data-pa="cast"]'); await pl.click('[data-cast="s1"]'); await pl.click('[data-castask="s1"]'); await settle(900); await tap_in(gm, '[data-cq="no"]'); await settle(900)
+        check("declined: the player is told, nothing changes", "declined" in await pl.inner_text("body") and (await pl.inner_text("#me h1")).upper().startswith("T'LIR")); await shut(pl)
+        await gm.evaluate("castPlay(charById('s2'), charById('pc1'))"); await settle(1200); check("playing Vesh again", (await pl.inner_text("#me h1")).title() == "Vesh")
+        await gm.evaluate("castDlg('sup', 's2')"); await gm.click('[data-castdo="dead"]'); await settle(1200)
+        check("a character who dies sends the phone home and leaves the players' list", (await pl.inner_text("#me h1")).upper().startswith("T'LIR") and "Vesh" not in await pl.evaluate("JSON.stringify([pub.cast, pub.pcs])"))
+        check("no page errors (cast)", not errs, errs[:3])
+
+
 async def main():
     only = sys.argv[1:]
     async with async_playwright() as p:

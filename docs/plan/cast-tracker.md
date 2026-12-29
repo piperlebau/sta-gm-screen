@@ -1,6 +1,6 @@
 # Cast tracker: plan (12-28)
 
-Two separate campaign-long lists. Nothing is built yet. Mockup on the design canvas first, then her yes.
+Two separate campaign-long lists. Built 12-28 from the mockup (canvas row U), with her yes.
 
 ## Supporting cast (players and GM)
 **Her decisions, 12-28**

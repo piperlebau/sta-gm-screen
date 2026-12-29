@@ -129,6 +129,7 @@ function draw() {
   // Ask only when the GM's screen can answer (a rules model is set up); otherwise it would be a dead end (DESIGN.md rule 6)
   $("#pAsk").hidden = !pub.ask;
   helpSync();
+  if (castSync()) return; // the phone changes to a supporting character, or back (playercast.js)
   const c = pub.me;
   if (!c) {
     $("#rollBtn").hidden = true; // nothing to roll for until a character is picked (rule 6; review 12-16)
@@ -147,11 +148,11 @@ function draw() {
   document.body.dataset.alert = (pub.ship && !pub.ship.defeated && pub.ship.alert !== "none" && pub.ship.alert) || "";
   $("#rollBtn").hidden = false;
   $("#rollBtn").disabled = !!c.defeated; // a Defeated character can't take actions (Core p. 292); the turn block says so
-  $("#me").innerHTML = html`${turnHtml(c)}${helpOn() ? helpHtml() : ""}${whoHtml(c)}${condHtml(c)}${adHtml(c)}${valuesHtml(c)}${focusHtml(c)}${talentHtml(c)}${moreHtml(c)}${gearPHtml(c)}${shipHtml(pub.ship)}${logHtml()}<details class="pStation">
+  $("#me").innerHTML = html`${turnHtml(c)}${pImpHtml(c)}${helpOn() ? helpHtml() : ""}${whoHtml(c)}${condHtml(c)}${adHtml(c)}${valuesHtml(c)}${focusHtml(c)}${talentHtml(c)}${moreHtml(c)}${gearPHtml(c)}${shipHtml(pub.ship)}${logHtml()}<details class="pStation">
     <summary>Bridge station: ${(STATIONS.find(s => s[0] === myStation) || STATIONS[0])[1]}</summary>
     <label for="pStation" class="sub">Which station you sit at, for the On your turn list in Rules</label><select id="pStation" class="pSel">
     ${STATIONS.map(s => html`<option value="${raw(s[0])}"${s[0] === myStation ? " selected" : ""}>${raw(s[1])}</option>`)}</select>
-    </details><div class="pEnd"><button type="button" class="btn" data-pa="edit">Edit my character</button><button type="button" class="btn" data-pa="switch">Not my character</button></div>`;
+    </details><div class="pEnd">${pCastBtns(c)}${castHomeId ? "" : html`<button type="button" class="btn" data-pa="edit">Edit my character</button><button type="button" class="btn" data-pa="switch">Not my character</button>`}</div>`;
 }
 // the turn block (DESIGN.md rule 10): Your turn, Waiting, Acted or Defeated, with the scene and round
 function turnHtml(c) {
@@ -316,6 +317,9 @@ $("#me").addEventListener("click", ev => {
   const a = b.dataset.pa;
   if (a === "edit") return sheetForm(pub.me);
   if (a === "gear") return gearAskDlg();
+  if (a === "cast") return pCastDlg(); // playercast.js
+  if (a === "castback") return castGoBack();
+  if (a === "improve") return pImproveDlg();
   if (a === "attack") return atkDlg();
   if (a === "shut") return shutPick();
   if (a === "shrug:toxin") return pToxin();

@@ -42,6 +42,8 @@ function normalize(s) {
   s.socReqs = Array.isArray(s.socReqs) ? s.socReqs.filter(x => x && typeof x === "object") : []; // social.js
   s.lieChecks = Array.isArray(s.lieChecks) ? s.lieChecks.filter(x => x && typeof x === "object") : []; // social.js
   s.guide = !!s.guide;
+  s.castAsks = Array.isArray(s.castAsks) ? s.castAsks.filter(x => x && typeof x === "object" && x.id && x.who && x.sup).slice(-8) : []; // cast.js
+  delete s.castPub; // worked out for the phones with each save (cast.js castPublic)
   s.coId = typeof s.coId === "string" ? s.coId : "";
   // Determination choices waiting in Incoming: Veteran's d20 with real dice, the Executive Officer's spend (play.js)
   s.detOffers = Array.isArray(s.detOffers) ? s.detOffers.filter(x => x && typeof x === "object" && x.id && x.charId).slice(-8) : [];
@@ -59,7 +61,19 @@ function normalize(s) {
   s.active = Math.max(0, Math.min(s.scenes.length - 1, s.active || 0));
   s.chars = s.chars || [];
   s.chars.forEach(c => {
-    if (!s.scenes.some(x => x.id === c.sceneId)) c.sceneId = s.scenes[0].id;
+    // the cast tracker (cast.js): a supporting character or a kept NPC can wait in no scene
+    if (c.kind === "support" || c.kept) {
+      const mis = m => (m && typeof m === "object" && +m.n > 0 ? {n: parseInt(m.n, 10), t: String(m.t || "").slice(0, 80)} : null);
+      c.missions = list(c.missions).map(mis).filter(Boolean).slice(-60);
+      if (c.kind === "support") {
+        c.introM = c.introM == null ? s.missionNo : Math.max(0, parseInt(c.introM, 10) || 0);
+        c.dead = mis(c.dead);
+        c.playedBy = typeof c.playedBy === "string" && s.chars.some(x => x.id === c.playedBy && x.kind === "pc") ? c.playedBy : "";
+        c.castNote = String(c.castNote || "").slice(0, 2000);
+        delete c.kept;
+      } else c.kept = c.kind === "pc" || c.kind === "ship" || typeof c.kept !== "object" ? null : Object.fromEntries(["feel", "stand", "notes"].map(k => [k, String(c.kept[k] || "").slice(0, 2000)]));
+    }
+    if (!s.scenes.some(x => x.id === c.sceneId)) c.sceneId = c.sceneId === "off" && (c.kind === "support" || c.kept) ? "off" : s.scenes[0].id;
     if (c.allGot) c.allGot = String(c.allGot);
     if (c.precUsed) c.precUsed = String(c.precUsed); // the scene they last used Precautions (roster.js) // the scene they last used I'm Giving It All She's Got! (stations.js)
     if (c.challenged) c.challenged = list(c.challenged).filter(v => list(c.values).includes(v));

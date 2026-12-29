@@ -223,15 +223,19 @@ async def features(b):
     sc = await pg.evaluate("(() => { const c = state.chars.find(c => c.name === 'PO Tess Kirby'); return c && {k: c.kind, at: c.attributes, dp: c.departments, st: c.stressMax, f: c.focuses.length, v: c.values.length, cs: state.crewSupport, tr: c.traits}; })()")
     check("supporting character added with species bonus, no values, no Stress", sc and sc["k"] == "support" and sc["at"]["control"] == 11 and sc["at"]["reason"] == 10 and sc["dp"]["engineering"] == 4 and sc["st"] == 0 and sc["v"] == 0 and sc["f"] == 3 and "Technician" in sc["tr"], sc)
     check("Crew Support counted", sc and sc["cs"]["used"] == 1 and sc["cs"]["limit"] == 4, sc)
+    await pg.evaluate("state.chars.forEach(c => c.kind === 'support' && (c.introM = 0)); renderRoster()")  # a later adventure
     await pg.locator('#roster .card:has-text("PO Tess Kirby") [data-c="back"]').click(); await pg.select_option("#bkWhat", "value"); await pg.wait_for_timeout(100); await pg.fill("#bkTxt", "Leave it better than you found it"); await pg.click('[data-back="go"]')
     sc = await pg.evaluate("(() => { const c = state.chars.find(c => c.name === 'PO Tess Kirby'); return {v: c.values.length, st: c.stressMax, cs: state.crewSupport.used, imp: c.improved}; })()")
     check("bringing back with a value gives Stress of half Fitness", sc["v"] == 1 and sc["st"] == 5 and sc["cs"] == 2, sc)
+    await pg.evaluate("state.chars.forEach(c => c.kind === 'support' && (c.introM = 0)); renderRoster()")  # a later adventure
     await pg.locator('#roster .card:has-text("PO Tess Kirby") [data-c="back"]').click(); await pg.select_option("#bkWhat", "attr"); await pg.wait_for_timeout(100); await pg.select_option("#bkKey", "fitness"); await pg.click('[data-back="go"]')
+    await pg.evaluate("state.chars.forEach(c => c.kind === 'support' && (c.introM = 0)); renderRoster()")  # a later adventure
     await pg.locator('#roster .card:has-text("PO Tess Kirby") [data-c="back"]').click()
     check("one-time improvements disappear once taken", await pg.locator('#bkWhat option[value="attr"]').count() == 0); await pg.click("#dlgCancel")
     # a talent already held isn't offered again (Core p. 146); Constant Presence: no Crew Support to bring them back (p. 149)
     await pg.evaluate("(() => { const c = state.chars.find(c => c.name === 'PO Tess Kirby'); c.special = list(c.special).concat({name: 'Constant Presence', text: 'x'}); save(); })()")
     cs0 = await pg.evaluate("state.crewSupport.used")
+    await pg.evaluate("state.chars.forEach(c => c.kind === 'support' && (c.introM = 0)); renderRoster()")  # a later adventure
     await pg.locator('#roster .card:has-text("PO Tess Kirby") [data-c="back"]').click(); await pg.select_option("#bkWhat", "talent"); await pg.wait_for_timeout(100)
     check("bring back: a talent they hold isn't offered again", await pg.locator('#bkTal option:text-is("Constant Presence")').count() == 0 and await pg.locator('#bkTal option:text-is("Tough")').count() == 1)
     await pg.select_option("#bkTal", "Tough"); await pg.click('[data-back="go"]')
@@ -3739,6 +3743,35 @@ async def findrolls1228(b):
     r = await pg.evaluate("[gearCost([{k: 'g', id: 'multikey'}], {now: true, gmOk: true, wt: WEAPONS()}).rare, (state.labs = [{sceneId: cur().id, name: 'X'}], labOk(charById('pc1')).ok), labOk(charById('pc2')).ok]")
     check("no Threat for the GM's say-so; one lab a scene for the whole crew", r == [0, False, False], r)
     check("no page errors (findrolls1228)", not errs, errs[:2])
+
+
+async def cast1228(b):
+    """2026-12-28, the cast tracker on the GM's screen: Keep, the two lists, notes, off stage, the end of a mission."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC, {"id": "pc1", "name": "Tal", "role": ""})
+    await pg.evaluate("""() => { const e = Object.values(byId).find(x => x.npc && x.npc.category === 'notable'); const c = fromNpc(e.npc, 'Vrel'); c.id = 'n1'; state.chars.push(c); state.missionTitle = 'First Light';
+      const s = {id: 's1', name: 'Tolan', kind: 'support', sceneId: cur().id, species: 'Bajoran', traits: ['Bajoran', 'Nurse'], attributes: {control: 10, daring: 8, fitness: 7, insight: 10, presence: 9, reason: 9}, departments: {command: 1, conn: 2, engineering: 2, security: 1, medicine: 4, science: 3}, focuses: ['Triage'], values: [], special: [], dept: 'medicine', improved: {}, stress: 0, stressMax: 0, det: 0, injuries: [], attacks: []};
+      state.chars.push(s); normalize(state); state.crewSupport = {limit: 3, used: 2}; save(); renderRoster(); }""")
+    await pg.click('#roster .card[data-id="n1"] [data-c="keep"]'); check("Keep on an NPC's card, then Kept opens the record", await pg.inner_text('#roster .card[data-id="n1"] [data-c="keep"]') == "Kept")
+    await pg.click('#roster .card[data-id="n1"] [data-c="keep"]'); await pg.fill("#cast-feel", "Respects Tal."); await pg.fill("#cast-notes", "Wants the codes."); await pg.wait_for_timeout(100); await pg.screenshot(path="/tmp/cast_gm3.png")
+    check("the record keeps the notes and the mission", await pg.evaluate("[charById('n1').kept.feel, charById('n1').kept.notes].join('|')") == "Respects Tal.|Wants the codes." and "First Light" in await pg.inner_text("#dlgBody"))
+    await pg.click('[data-castdo="out"]'); check("out of the scene, still on the list, not under In other scenes", await pg.evaluate("charById('n1').sceneId") == "off" and "Vrel" not in await pg.inner_text("#roster") and "VREL" in (await pg.inner_text("#dlgBody")).upper())
+    r = await pg.evaluate("(() => { const s = normalize(JSON.parse(JSON.stringify(state))); return [s.chars.find(c => c.id === 'n1').sceneId, s.chars.find(c => c.id === 'n1').kept.feel, 'castPub' in s]; })()"); check("a saved campaign keeps them waiting", r == ["off", "Respects Tal.", False], r)
+    await pg.click('[data-castdo="in"]'); check("and back in", await pg.evaluate("charById('n1').sceneId === cur().id"))
+    await pg.click("#dlgCancel"); await pg.evaluate("section = 'npcs'; location.hash = 'npcs'"); await pg.wait_for_timeout(200)
+    if not await pg.is_visible('[data-castopen="sup"]'): await pg.click('#rail [data-s="npcs"]')
+    await pg.click('[data-castopen="sup"]'); await pg.wait_for_timeout(100); await pg.screenshot(path="/tmp/cast_gm2.png")
+    t = await pg.inner_text("#dlgBody"); check("the supporting cast opens from the NPCs", "TOLAN" in t.upper() and "1 CREW SUPPORT LEFT" not in t.upper().split("AVAILABLE")[0] and "Medicine 4, Science 3" in t, t)
+    await pg.click("#dlgCancel"); await pg.evaluate("endMissionDlg()"); check("End mission offers to clear the supporting cast from the scenes", "Tolan" in await pg.inner_text("#dlgBody")); await pg.uncheck("#emDev"); await pg.click('[data-endx="mission"]'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[charById('s1').sceneId, state.crewSupport.used, state.missionNo, missionsText(charById('s1')), missionsText(charById('n1')), onMission(charById('s1'))]"); check("the mission is noted, Crew Support starts again", r == ["off", 0, 2, "First Light", "First Light, Mission 2", False], r)
+    await pg.evaluate("castDlg('sup', 's1')"); check("next mission: available, an improvement due", "One due on joining" in await pg.inner_text("#dlgBody") and "Bring in: 1 Crew Support" in await pg.inner_text("#dlg"))
+    await pg.click('[data-castdo="in"]'); await pg.select_option("#bkWhat", "focus", force=True); await pg.wait_for_timeout(60); await pg.fill("#bkTxt", "Surgery"); await pg.click('[data-back="go"]')
+    r = await pg.evaluate("[charById('s1').sceneId === cur().id, state.crewSupport.used, charById('s1').focuses.join(), missionsText(charById('s1'))]"); check("the GM can bring them in with the improvement", r == [True, 1, "Triage,Surgery", "First Light, Mission 2"], r)
+    await pg.evaluate("castDlg('sup', 's1')"); await pg.click('[data-castdo="dead"]'); t = (await pg.inner_text("#dlgBody")).upper(); check("the dead stay on the GM's list", "DEAD (HIDDEN FROM PLAYERS)" in t and "IN MISSION 2" in t, t)
+    await pg.click('[data-castdo="dead"]'); check("and it can be undone", await pg.evaluate("!charById('s1').dead"))
+    await pg.evaluate("castDlg('npc', 'n1')"); await pg.click('[data-castdo="drop"]'); await pg.click('[data-castdo="drop"]'); check("off the list after a second tap; one in a scene stays in it", await pg.evaluate("!!charById('n1') && !charById('n1').kept"))
+    await pg.evaluate("charById('s1').introM = missionNow(); state.crewSupport.used = 2; castNewAdventure(); state.chars = normalize(JSON.parse(JSON.stringify(state))).chars"); check("a new adventure without End mission: nobody introduced yet", await pg.evaluate("[onMission(charById('s1')), state.crewSupport.used].join()") == "false,0")
+    check("no page errors (cast)", not errs, errs[:3])
 
 
 async def main():
