@@ -132,12 +132,12 @@ function castAskDlg(x) {
     p = charById(x.who),
     k = castCost(s),
     left = csLeft(),
-    row = (cap, big, txt) => html`<div class="sumLine castRow"><b>${cap}</b> <span>${big}</span>${txt ? html` <span class="sub">${txt}</span>` : ""}</div>`;
+    row = (cap, big, txt) => html`<div class="castRow"><b>${cap}</b><span>${big}</span><small>${txt}</small></div>`;
   openDlg(
     "Play " + rankName(s) + "?",
-    html`${row("Asked by", p.name + "'s player", "For " + sceneLabel(cur(), state.active) + ".")}${row(p.name, sceneWord(p), p.sceneId === cur().id ? "In this scene too." : "")}${s.playedBy ? "" : row(s.name, sceneWord(s), s.defeated ? "Defeated." : "")}${
+    html`<div class="castRows">${row("Asked by", p.name + "'s player", "For " + sceneLabel(cur(), state.active) + ".")}${row(p.name, sceneWord(p), p.sceneId === cur().id ? "In this scene too." : "")}${s.playedBy ? "" : row(s.name, sceneWord(s), s.defeated ? "Defeated." : "")}${
       !onMission(s) && canImprove(s) ? row("Returning", "1 improvement", p.name + "'s player chooses it on their phone.") : ""
-    }${k.cost && left != null ? row("Crew Support", left + " \u2192 " + (left - k.cost + Math.min(k.cost, csDeptLeft(supDept(s)))), "") : ""}${k.ok ? "" : html`<p class="alert">${k.why}.</p>`}
+    }${k.cost && left != null ? row("Crew Support", left + " \u2192 " + (left - k.cost + Math.min(k.cost, csDeptLeft(supDept(s)))), "") : ""}</div>${k.ok ? "" : html`<p class="alert">${k.why}.</p>`}
       <p class="cite">Rules: Core pp. 144, 146.</p>
       <div class="trkBtns k-foot castF"><button type="button" class="btn" data-castq="no">Decline</button><button type="button" class="btn pri" data-castq="ok">${k.cost ? "Approve: " + k.cost + " Crew Support" : "Approve"}</button></div>`
   );

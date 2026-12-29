@@ -115,6 +115,11 @@ write it as a label or a short instruction. Cut:
 
 Keep: costs, limits, who decides when nothing else shows it, why a choice is off, and rules with their page.
 
+## Rows of facts line up (the owner, 2026-12-28)
+
+A stack of label and value chips uses columns: every label one width, every value one width, the notes starting at the same
+place (`.castRows` in src/template.html). Chips sized to their own words look ragged.
+
 ## Words about characters (the owner, 2026-12-17)
 
 Characters and NPCs can be any gender. Text about a character the app doesn't know (anything built from a name, every
