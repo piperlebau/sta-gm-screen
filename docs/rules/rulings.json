@@ -3163,7 +3163,7 @@
   {
    "id": "R158",
    "date": "2026-12-28",
-   "by": "lead",
+   "by": "owner",
    "topic": "Needed items and Escalation",
    "ruling": "An item the GM grants because the task ahead needs it costs no Opportunity (Core p. 238), but its Escalation is still added.",
    "pages": [
@@ -3180,12 +3180,12 @@
    "status": "active",
    "replaced_by": "",
    "where": "gear.js gearCost",
-   "source": "inference under R157 while building the 12-27 rulings; for her review. p. 238 uses 'free' for needed items as it does for no hurry, so R83's reading (free of the time cost, not the danger) applies to both."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while building the 12-27 rulings. p. 238 uses 'free' for needed items as it does for no hurry, so R83's reading (free of the time cost, not the danger) applies to both."
   },
   {
    "id": "R159",
    "date": "2026-12-28",
-   "by": "lead",
+   "by": "owner",
    "topic": "A set of pattern enhancers carried",
    "ruling": "A set of three pattern enhancers counts as three items carried.",
    "pages": [
@@ -3202,12 +3202,12 @@
    "status": "active",
    "replaced_by": "",
    "where": "gearlist.json count, gear.js gearUnits",
-   "source": "inference under R157 while building the 12-27 rulings; for her review. R87 makes them ordinary items; p. 240 treats identical items as separate items and lets a character carry two."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while building the 12-27 rulings. R87 makes them ordinary items; p. 240 treats identical items as separate items and lets a character carry two."
   },
   {
    "id": "R160",
    "date": "2026-12-28",
-   "by": "lead",
+   "by": "owner",
    "topic": "Shields lowered before cloaking",
    "ruling": "If a ship's shields were already lowered when it cloaked, they stay lowered when it decloaks, until a Prepare or an alert raises them.",
    "pages": [
@@ -3224,12 +3224,12 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js cloakOff",
-   "source": "inference under R157 while building the 12-27 rulings; for her review. R34 returns the shields to their previous total; lowered shields' previous state is lowered (maximum 0, p. 305)."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while building the 12-27 rulings. R34 returns the shields to their previous total; lowered shields' previous state is lowered (maximum 0, p. 305)."
   },
   {
    "id": "R161",
    "date": "2026-12-28",
-   "by": "lead",
+   "by": "owner",
    "topic": "Rapid-Fire Torpedo Launcher's damage",
    "ruling": "The +1 Damage applies when the ship fires a salvo, not to every torpedo.",
    "pages": [
@@ -3246,12 +3246,12 @@
    "status": "active",
    "replaced_by": "",
    "where": "shipfire.js fireNow",
-   "source": "inference under R157 while fixing the 12-27 findings; for her review. p. 225 gives the +1 in the salvo rule's paragraph. The Jem'Hadar Battlecruiser has the talent, and its printed photon torpedoes are 6: base 3 and +3 for Weapons 12, with no +1."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while fixing the 12-27 findings. p. 225 gives the +1 in the salvo rule's paragraph. The Jem'Hadar Battlecruiser has the talent, and its printed photon torpedoes are 6: base 3 and +3 for Weapons 12, with no +1."
   },
   {
    "id": "R162",
    "date": "2026-12-28",
-   "by": "lead",
+   "by": "owner",
    "topic": "Small Craft Capacity in the Technical Manual",
    "ruling": "Industrial Replicators' +2 and a Long-Term Mission's -1 to 'Small Craft Capacity' change Small Craft Readiness.",
    "pages": [
@@ -3276,12 +3276,12 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js shipTalentMods, buildShip",
-   "source": "inference under R157 while fixing the 12-27 findings; for her review. Core p. 186 does use 'capacity', for how many craft a ship can carry, as different from Readiness (how many can be active), but gives it no number to change; and TM p. 16 adds its bonus after Extensive Shuttlebays, which raises Readiness (p. 223)."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while fixing the 12-27 findings. Core p. 186 does use 'capacity', for how many craft a ship can carry, as different from Readiness (how many can be active), but gives it no number to change; and TM p. 16 adds its bonus after Extensive Shuttlebays, which raises Readiness (p. 223)."
   },
   {
    "id": "R163",
    "date": "2026-12-28",
-   "by": "lead",
+   "by": "owner",
    "topic": "'Gain N Protection'",
    "ruling": "'You gain N Protection' (Feral Aggression) is a bonus that adds to armour, like '+N Protection'.",
    "pages": [
@@ -3298,12 +3298,12 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js TALENT_PROT",
-   "source": "inference under R157 while fixing the 12-27 findings; for her review. R106 covers '+N Protection' and 'Protection N', not this wording. To gain 1 is to have 1 more; read as a rating, the talent would do nothing for anyone in armour. The app counted it as a rating before."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while fixing the 12-27 findings. R106 covers '+N Protection' and 'Protection N', not this wording. To gain 1 is to have 1 more; read as a rating, the talent would do nothing for anyone in armour. The app counted it as a rating before."
   },
   {
    "id": "R164",
    "date": "2026-12-28",
-   "by": "lead",
+   "by": "owner",
    "topic": "Old as Dirt: no dice",
    "ruling": "Spending Determination for Old as Dirt succeeds without rolling, so it gives no Momentum and no complications.",
    "pages": [
@@ -3316,12 +3316,12 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js oldAsDirt",
-   "source": "inference under R157 while fixing the 12-27 findings; for her review. The book says the character automatically succeeds at that task roll; an automatic success replaces the roll."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while fixing the 12-27 findings. The book says the character automatically succeeds at that task roll; an automatic success replaces the roll."
   },
   {
    "id": "R165",
    "date": "2026-12-28",
-   "by": "lead",
+   "by": "owner",
    "topic": "An undefined department in play",
    "ruling": "A task that uses an undefined department waits until the player gives it one of the ratings left.",
    "pages": [
@@ -3334,12 +3334,12 @@
    "status": "active",
    "replaced_by": "",
    "where": "roller.js rollInput",
-   "source": "inference under R157 while fixing the 12-27 findings; for her review. p. 143 says the player 'may' define it then and gives no rating for one left blank, so there is nothing to roll with otherwise."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while fixing the 12-27 findings. p. 143 says the player 'may' define it then and gives no rating for one left blank, so there is nothing to roll with otherwise."
   },
   {
    "id": "R166",
    "date": "2026-12-28",
-   "by": "lead",
+   "by": "owner",
    "topic": "A consequence's Impact",
    "ruling": "A consequence's Impact is its rating less Resistance, never below 1; Threat spent to worsen it is added after that.",
    "pages": [
@@ -3356,12 +3356,12 @@
    "status": "active",
    "replaced_by": "",
    "where": "tracker.js recordOn",
-   "source": "inference under R157 while fixing the 12-27 findings; for her review. p. 331 gives no minimum, but builds consequences on the extended task, whose minimum is 1 (p. 271), and has each Threat raise the Impact by 1."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while fixing the 12-27 findings. p. 331 gives no minimum, but builds consequences on the extended task, whose minimum is 1 (p. 271), and has each Threat raise the Impact by 1."
   },
   {
    "id": "R167",
    "date": "2026-12-28",
-   "by": "lead",
+   "by": "owner",
    "topic": "Civilians and uniforms",
    "ruling": "Civilians start with no uniform; Starfleet and military characters do.",
    "pages": [
@@ -3374,7 +3374,7 @@
    "status": "active",
    "replaced_by": "",
    "where": "gear.js gearStdNames",
-   "source": "inference under R157 while fixing the 12-27 findings; for her review. p. 141 says 'All Starfleet and military characters receive their uniforms'; its summary lists uniforms without saying who, so the sentence that names who decides."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while fixing the 12-27 findings. p. 141 says 'All Starfleet and military characters receive their uniforms'; its summary lists uniforms without saying who, so the sentence that names who decides."
   },
   {
    "id": "R168",
@@ -3411,8 +3411,8 @@
     ]
    ],
    "basis": "silent",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R171",
    "where": "gearpanel.js labOk",
    "source": "inference under R157 while fixing the 12-27 findings; for her review. p. 189: 'A player may establish' one once per scene, then 'Players may establish' a number per mission."
   },
@@ -3453,6 +3453,24 @@
    "replaced_by": "",
    "where": "support.js supStress",
    "source": "her 12-28 answer to the lead's recommendation (3d c)"
+  },
+  {
+   "id": "R171",
+   "date": "2026-12-28",
+   "by": "owner",
+   "topic": "Science labs in a scene",
+   "ruling": "One science lab a scene for the whole crew, up to the ship's Science a mission.",
+   "pages": [
+    [
+     "core",
+     189
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gearpanel.js labOk",
+   "source": "her answer 12-28, replacing R169"
   }
  ]
 }

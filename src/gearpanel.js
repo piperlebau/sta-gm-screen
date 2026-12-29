@@ -239,14 +239,14 @@ function gearOffer(c) {
     weapon: obtainableWeapons(WEAPONS()).concat(merch ? list(WEAPONS()).filter(w => /not available/i.test(String(w.cost || ""))) : [])
   };
 }
-// science labs (Core p. 189): each player once a scene, and all of them together up to the ship's Science a mission; ruling R169 (state.labs: those set up this mission,
+// science labs (Core p. 189): one a scene for the whole crew, and up to the ship's Science a mission; ruling R171 (state.labs: those set up this mission,
 // cleared when it ends). Modular Laboratories (p. 224) makes the first free and the second cost 1.
 function labOk(c) {
   const sc = gearScene(c),
     sh = typeof crewShip === "function" ? crewShip() : null,
     max = sh ? +((sh.departments || {}).science || 0) : null,
     used = list(state.labs).length;
-  return {ok: !list(state.labs).some(l => l.sceneId === sc.id && (!l.by || l.by === c.id)) && (max == null || used < max), used, max, modular: !!sh && hasTalent(sh, "Modular Laboratories")};
+  return {ok: !list(state.labs).some(l => l.sceneId === sc.id) && (max == null || used < max), used, max, modular: !!sh && hasTalent(sh, "Modular Laboratories")};
 }
 // an NPC in the scene who sells illegal goods: Illicit Goods (the Orion smuggler, A&A p. 83) or Opportunity Plus Instinct
 // Equals Profit (Nalok, A&A p. 59). Obtaining one or more items from them adds 2 Threat, whether time matters or not.
@@ -441,7 +441,7 @@ function obApply() {
       const n = String(o.labName || "").trim().slice(0, 40) || "Science Lab";
       got[got.length - 1] = n;
       sc.traits = list(sc.traits).concat({id: uid(), name: n, potency: i.potency || 2});
-      state.labs = list(state.labs).concat({sceneId: sc.id, name: n, by: c.id});
+      state.labs = list(state.labs).concat({sceneId: sc.id, name: n});
     } else if (i.kind === "team" || i.kind === "trait") {
       sc.traits = list(sc.traits).concat({id: uid(), name: i.name, potency: i.potency || 1});
     } else if (i.kind === "weapon") {

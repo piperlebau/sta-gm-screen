@@ -3720,7 +3720,7 @@ async def findpeople1228(b):
 async def findrolls1228(b):
     """2026-12-28, the 194 findings, rolls, social and gear: success at a cost may cost more than one complication (Core p. 259); a
     consequence's and an extended task's payments (pp. 261, 271); bought dice in social conflict (p. 264); rarer gear on the
-    GM's say-so (p. 239); one science lab a scene for each player (p. 189, R169)."""
+    GM's say-so (p. 239); one science lab a scene for the whole crew (p. 189, R171)."""
     pg, errs = await fresh(b, 1280, 800)
     await pg.evaluate(PC, {"id": "pc1", "name": "Tal", "role": "Science Officer"}); await pg.evaluate(PC, {"id": "pc2", "name": "Roe", "role": ""})
     await pg.evaluate("openRoll(charById('pc1'))")
@@ -3736,8 +3736,8 @@ async def findrolls1228(b):
     await pg.evaluate("obtainDlg(charById('pc1'))"); await pg.wait_for_timeout(80)
     n = await pg.locator("#obAdd option").count(); await pg.check("#obGm"); await pg.wait_for_timeout(80)
     check("rarer items are listed when the GM allows them", await pg.locator("#obAdd option").count() > n)
-    r = await pg.evaluate("[gearCost([{k: 'g', id: 'multikey'}], {now: true, gmOk: true, wt: WEAPONS()}).rare, (state.labs = [{sceneId: cur().id, name: 'X', by: 'pc1'}], labOk(charById('pc1')).ok), labOk(charById('pc2')).ok]")
-    check("no Threat for the GM's say-so; one lab a scene each", r == [0, False, True], r)
+    r = await pg.evaluate("[gearCost([{k: 'g', id: 'multikey'}], {now: true, gmOk: true, wt: WEAPONS()}).rare, (state.labs = [{sceneId: cur().id, name: 'X'}], labOk(charById('pc1')).ok), labOk(charById('pc2')).ok]")
+    check("no Threat for the GM's say-so; one lab a scene for the whole crew", r == [0, False, False], r)
     check("no page errors (findrolls1228)", not errs, errs[:2])
 
 
