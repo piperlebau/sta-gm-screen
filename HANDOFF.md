@@ -280,7 +280,7 @@ History is in CHANGELOG.md. This list holds only what is open.
    choices, each with a thought-through recommendation, quotes and pages. Never say she decided something unless a
    record shows it.
 3f. **Cast tracker: built 12-28** (changes/2026-12-28-cast-tracker.md; docs/plan/cast-tracker.md; src/cast.js,
-   castlib.js, playercast.js; tests cast1228 in gm_test and phone_test). Not on the live pages yet: ask her. Different
+   castlib.js, playercast.js; tests cast1228 in gm_test and phone_test). On the live GM page since 2026-12-29 (zip sent); builder and reference not updated since 12-28. Different
    from the mockup: on a phone a tap opens the sheet at once, and Keep is a chip on the NPC card (a button made the
    card's buttons wrap at 1024).
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
