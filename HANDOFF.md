@@ -245,12 +245,11 @@ History is in CHANGELOG.md. This list holds only what is open.
    confirmed, each with an audit_1227 field saying what and why.
    **Next, in this order:**
    a. Done 12-28: the code follows the revised rulings (changes/2026-12-28-revised-rulings.md), published with (b).
-      For her review: an NPC marked Ally starts Uncontrolled
-      (no turn until "Played"). R90's year 2270: Memory Alpha search extracts put the tunics' end in the early 2270s, a
+      A new ally starts Uncontrolled: R172. R90's year 2270: Memory Alpha search extracts put the tunics' end in the early 2270s, a
       grey uniform in the mid-2270s and maroon by 2278; the page itself wasn't read.
    b. Done 12-28: the 194 findings (changes/2026-12-28-findings-194.md; each has an `outcome` in the findings file).
       Published 12-28 (GM page, builder and player reference, her yes; from commit 16d0bc8). She went through R158 to R169 on
-      12-28: all kept but R169, now R171 (one lab a scene for the whole crew); R168 (Personal Effects) still to confirm. review-notes-1227.txt is
+      12-28: all kept but R169, now R171 (one lab a scene for the whole crew). All live on the GM page. review-notes-1227.txt is
       worked through. full_verify.py can't be rerun: the helpers' raw answers (/tmp/fc/out-*.jsonl) were not kept, so
       the 12 items it still failed can't be named. The 16 'Correct' notes that mention another page or 'handled
       elsewhere' were read, and seven of their pages checked; none needed a change.

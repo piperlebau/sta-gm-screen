@@ -3379,7 +3379,7 @@
   {
    "id": "R168",
    "date": "2026-12-28",
-   "by": "lead",
+   "by": "owner",
    "topic": "Personal Effects",
    "ruling": "The item from Personal Effects is carried from the start, with no cost to obtain it.",
    "pages": [
@@ -3396,7 +3396,7 @@
    "status": "active",
    "replaced_by": "",
    "where": "gearpanel.js",
-   "source": "inference under R157 while fixing the 12-27 findings; for her review. The talent says 'You possess' the item, and obtaining is for what a character doesn't have."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while fixing the 12-27 findings. The talent says 'You possess' the item, and obtaining is for what a character doesn't have."
   },
   {
    "id": "R169",
@@ -3471,6 +3471,32 @@
    "replaced_by": "",
    "where": "gearpanel.js labOk",
    "source": "her answer 12-28, replacing R169"
+  },
+  {
+   "id": "R172",
+   "date": "2026-12-28",
+   "by": "lead",
+   "topic": "A new ally's turn",
+   "ruling": "An NPC marked as an ally is uncontrolled (no turn of their own) until a player runs them.",
+   "pages": [
+    [
+     "aa",
+     19
+    ],
+    [
+     "core",
+     144
+    ],
+    [
+     "core",
+     145
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "roster.js ally",
+   "source": "She said 'whatever the rules say' (12-28). A&A p. 19 allows two ways: controlled by a player, or directed as an uncontrolled supporting character. With no player running them, the second applies."
   }
  ]
 }
