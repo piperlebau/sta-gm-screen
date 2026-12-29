@@ -25,7 +25,7 @@ U1 = (HEADER("SUPPORTING CAST")
              + ppick("Nurse Tolan", "Bajoran nurse. Medicine 4, Science 3", True)
              + ppick("Crewman Vesh", "Andorian security. Security 4, Conn 3")
              + ppick("Chief Ibarra", "Human transporter chief. Uses 2 Crew Support"))
-      + phone_bar("Back", "See Tolan's sheet"))
+      + phone_bar("Back", "See sheet"))
 
 # U2: the same list when no Crew Support is left: the reason stands where the count was.
 U2 = (HEADER("SUPPORTING CAST")
@@ -36,7 +36,7 @@ U2 = (HEADER("SUPPORTING CAST")
              + LBL("Unavailable: no Crew Support left")
              + OFF(ppick("Crewman Vesh", "Andorian security. Security 4, Conn 3"))
              + OFF(ppick("Chief Ibarra", "Human transporter chief. Engineering 4")))
-      + phone_bar("Back", "See Raman's sheet"))
+      + phone_bar("Back", "See sheet"))
 
 # U3: the sheet, short, then the ask.
 def stat(n, v): return (f'<span style="display:flex;justify-content:space-between;align-items:baseline;background:#3B3460;border-radius:0 14px 14px 0;padding:3px 12px 3px 10px">'
@@ -48,7 +48,7 @@ U3 = (HEADER("NURSE TOLAN")
              + LBL("Departments") + GRID([("COMMAND", 1), ("SECURITY", 1), ("CONN", 2), ("MEDICINE", 4), ("ENGINEERING", 2), ("SCIENCE", 3)])
              + LBL("Focuses") + P("Emergency Medicine, Triage, Bajoran Faith")
              + LBL("To play Tolan") + P("1 Crew Support (2 left). Returning: choose one improvement."))
-      + phone_bar("Back", "Ask to play Tolan"))
+      + phone_bar("Back", "Ask to play"))
 
 # U4: approved, and a return: the player chooses the improvement (p. 146), each kind up to its limit.
 U4 = (HEADER("IMPROVE NURSE TOLAN")
@@ -96,9 +96,9 @@ U6SUM = ('<div class="h4"><div class="ro"><span class="k">Crew support</span><sp
          '<span class="txt"></span></div></div>')
 U7 = COLS(row("CAPTAIN VREL", "Klingon, 3 missions", True) + row("DR. OSSA KEEL", "Trill, 2 missions") + row("QUARTERMASTER ILM", "Ferengi, 1 mission") + row("ADMIRAL TREVANE", "Human, 4 missions"),
           text("Missions", "First Light, The Long Quiet, Ashes of Narendra")
-          + note("How they feel about the crew", "Respects Okafor. Thinks T'Lir lied to him.")
+          + note("How they feel about the crew", "Respects Okafor. Thinks T'Lir lied.")
           + note("Where things stand", "Alive. Owes the crew one favor.")
-          + note("Private notes", "Wants the codes for his brother, not the Empire."))
+          + note("Private notes", "Wants the codes for a brother, not the Empire."))
 U7SUM = ""
 
 # U8: keeping an NPC, from their card in a scene.
@@ -117,8 +117,8 @@ F = {
  "U3-cast-sheet-phone.dc.html": ("U3 Their sheet, then ask to play them", U3, PH, PT),
  "U4-cast-improve-phone.dc.html": ("U4 Approved: the player picks an improvement", U4, PH, PT),
  "U5-cast-incoming.dc.html": ("U5 You say yes or no", BOARD() + panel("Play Nurse Tolan?", U5, quiet("Decline") + main("Approve: 1 Crew Support"), U5SUM + RULES("pp. 144, 146")), HEAD, TAIL),
- "U6-cast-gm.dc.html": ("U6 Your view of the supporting cast", BOARD("NPCS") + panel("Supporting cast", U6, quiet("Close") + quiet("Open sheet") + main("Bring Tolan in: 1 Crew Support"), U6SUM), HEAD, TAIL),
- "U7-recurring-npcs.dc.html": ("U7 Recurring NPCs, only on your screen", BOARD("NPCS") + panel("Recurring NPCs (private)", U7, quiet("Close") + quiet("Take off the list") + main("Put Vrel in this scene"), U7SUM), HEAD, TAIL),
+ "U6-cast-gm.dc.html": ("U6 Your view of the supporting cast", BOARD("NPCS") + panel("Supporting cast", U6, quiet("Close") + quiet("Open sheet") + main("Bring in: 1 Crew Support"), U6SUM), HEAD, TAIL),
+ "U7-recurring-npcs.dc.html": ("U7 Recurring NPCs, only on your screen", BOARD("NPCS") + panel("Recurring NPCs (private)", U7, quiet("Close") + quiet("Take off the list") + main("Put in this scene"), U7SUM), HEAD, TAIL),
  "U8-keep-npc.dc.html": ("U8 Keeping an NPC, from their card", BOARD(rows=U8ROWS) + panel("Quartermaster Ilm", U8, main("Close"), U8SUM), HEAD, TAIL),
 }
 if __name__ == "__main__":

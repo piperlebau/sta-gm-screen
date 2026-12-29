@@ -107,7 +107,7 @@ Before a line goes on a screen or a mockup, ask: does a button, title or label a
 write it as a label or a short instruction. Cut:
 
 - **Repeating the button.** "Pick someone who could be in the scene that is starting. Your GM says yes first." above a
-  button that says "Ask to play Tolan". Cut.
+  button that says "Ask to play". Cut.
 - **Reassurance and narration.** "Only you see this list." became "(private)" in the title. "Your GM said yes. Choose
   one improvement for Tolan." became "Choose one".
 - **Explaining the app.** "The app fills in the missions; you write the rest." "After you tap Keep, it reads Kept." Cut.
