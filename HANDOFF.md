@@ -24,6 +24,9 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
 - Work mode (12-25): finish the work in progress, report briefly, then wait. Ask before anything big.
 - She likes a mockup before a build. "The council" means the three fresh-agent seats (designer, GM, player).
 - Say "updated" about an artifact, not "published": she reads "published" as shared.
+- **No filler in on-screen text (12-28: she called a mockup line "silly and AI feeling").** Mockups too, on the first
+  draft. The test and examples are in DESIGN.md, "On-screen text". Look out for it in every screen you touch, and
+  read every new line once more before you show her.
 - If she is short with you, keep working normally. Do not apologise too much.
 - Do not repeat her email addresses. Do not help share the Claude account login.
 - Memory Alpha: she gives permission to read any page that is not an ad.
@@ -270,6 +273,8 @@ History is in CHANGELOG.md. This list holds only what is open.
    Done: the Step by step sheets (claim-checked twice). Next: the Player Reference in the player's voice ('what
    does the player need to do here?'): it now reuses the GM sheets. Then the rest of the GM screen, one screen at
    a time, claim-checking every rewritten rule sentence.
+   Likely filler found by a scan, 12-28 (judge each in place): develop.js:372, push.js:58, push.js:360,
+   shipfire.js:28, social.js:181, player.js:2246, stations.js:522.
    Lessons from 12-27/28 (her feedback): read the records before stating what has been done or checked; when she
    asks a question, answer it and apply R157 to reach a conclusion before asking her anything; bring her only real
    choices, each with a thought-through recommendation, quotes and pages. Never say she decided something unless a

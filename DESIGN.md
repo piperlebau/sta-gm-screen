@@ -101,6 +101,20 @@ https://claude.ai/artifact/EXSjhj4BrdkApWsDwo6qBD. Its source is kept in design/
 Its README says which control to use when. The older mockups (2026-11-25 spec, 2026-11-26 canvas) still set the board's
 layout above.
 
+## On-screen text: no filler (the owner, 2026-12-28)
+
+Before a line goes on a screen or a mockup, ask: does a button, title or label already say this? If yes, cut it. If not,
+write it as a label or a short instruction. Cut:
+
+- **Repeating the button.** "Pick someone who could be in the scene that is starting. Your GM says yes first." above a
+  button that says "Ask to play Tolan". Cut.
+- **Reassurance and narration.** "Only you see this list." became "(private)" in the title. "Your GM said yes. Choose
+  one improvement for Tolan." became "Choose one".
+- **Explaining the app.** "The app fills in the missions; you write the rest." "After you tap Keep, it reads Kept." Cut.
+- **Chatty wording.** "Okafor's player has them this scene" became "Played by Okafor's player".
+
+Keep: costs, limits, who decides when nothing else shows it, why a choice is off, and rules with their page.
+
 ## Words about characters (the owner, 2026-12-17)
 
 Characters and NPCs can be any gender. Text about a character the app doesn't know (anything built from a name, every
