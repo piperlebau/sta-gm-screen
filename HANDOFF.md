@@ -278,6 +278,7 @@ History is in CHANGELOG.md. This list holds only what is open.
    recurring NPCs. Players see the supporting cast with stats so they can pick who to play (Core p. 144); recurring
    NPCs are GM-only. 12-27: she suggests two separate lists (Supporting cast, Recurring NPCs). Recurring NPCs:
    GM-only, no player view at all (her call 12-27). Mockup on the design canvas before building.
+   12-28: her decisions and the plan are in docs/plan/cast-tracker.md. Next: the mockup.
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
    15. The coverage shortlist: docs/coverage/missing-shortlist-1218.md.
