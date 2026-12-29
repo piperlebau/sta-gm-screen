@@ -512,6 +512,62 @@
    "w": 1280,
    "x": 1410,
    "y": 21800
+  },
+  "U1-cast-phone.dc.html": {
+   "h": 844,
+   "title": "U1 The phone: who can I play?",
+   "w": 390,
+   "x": 0,
+   "y": 23064
+  },
+  "U2-cast-phone-full.dc.html": {
+   "h": 844,
+   "title": "U2 The same list with no Crew Support left",
+   "w": 390,
+   "x": 470,
+   "y": 23064
+  },
+  "U3-cast-sheet-phone.dc.html": {
+   "h": 844,
+   "title": "U3 Their sheet, then ask to play them",
+   "w": 390,
+   "x": 940,
+   "y": 23064
+  },
+  "U4-cast-improve-phone.dc.html": {
+   "h": 844,
+   "title": "U4 Approved: the player picks an improvement",
+   "w": 390,
+   "x": 1410,
+   "y": 23064
+  },
+  "U5-cast-incoming.dc.html": {
+   "h": 670,
+   "title": "U5 You say yes or no",
+   "w": 1280,
+   "x": 0,
+   "y": 24018
+  },
+  "U6-cast-gm.dc.html": {
+   "h": 670,
+   "title": "U6 Your view of the supporting cast",
+   "w": 1280,
+   "x": 1360,
+   "y": 24018
+  },
+  "U7-recurring-npcs.dc.html": {
+   "h": 670,
+   "title": "U7 Recurring NPCs, only on your screen",
+   "w": 1280,
+   "x": 2720,
+   "y": 24018
+  },
+  "U8-keep-npc.dc.html": {
+   "h": 670,
+   "title": "U8 Keeping an NPC, from their card",
+   "w": 1280,
+   "x": 4080,
+   "y": 24018
   }
  },
  "createdOnFiles": {
@@ -677,6 +733,21 @@
    "text": "R: gear (Sheet rows 10, 12, 37, 39 to 46, 59; Core pp. 238 to 246). A carried-gear list on each character, and one Obtain gear panel.",
    "x": 0,
    "y": 18760
+  },
+  "rowU": {
+   "kind": "title1",
+   "maxW": 4500,
+   "text": "U: the cast tracker (12-28; Core pp. 144 and 146). A supporting cast the players can browse, and Recurring NPCs only the GM sees.",
+   "x": 0,
+   "y": 22764
+  },
+  "cueU": {
+   "fill": "purple",
+   "size": "m",
+   "w": 460,
+   "x": 1900,
+   "y": 23064,
+   "text": "How it runs:\n1. At the start of a scene, a player opens Supporting cast on their phone, reads a sheet and asks to play someone.\n2. The GM approves or declines. Approving uses Crew Support, unless they are already on this mission.\n3. Someone back from an earlier mission gets one improvement. Their player picks it.\n4. When someone dies, they leave the players' list. The GM still sees them.\n5. Tap Keep on an NPC's card to add them to Recurring NPCs. The app fills in their missions; the GM writes the rest.\n\nNot decided yet: both lists open from NPCs, and the GM can write notes on supporting characters too."
   }
  },
  "order": [
@@ -752,7 +823,15 @@
   "T1-spaceframes-phone.dc.html",
   "T2-spaceframe-statblock.dc.html",
   "T3-npc-ships-phone.dc.html",
-  "T4-spaceframes-wide.dc.html"
+  "T4-spaceframes-wide.dc.html",
+  "U1-cast-phone.dc.html",
+  "U2-cast-phone-full.dc.html",
+  "U3-cast-sheet-phone.dc.html",
+  "U4-cast-improve-phone.dc.html",
+  "U5-cast-incoming.dc.html",
+  "U6-cast-gm.dc.html",
+  "U7-recurring-npcs.dc.html",
+  "U8-keep-npc.dc.html"
  ],
  "pages": [],
  "title": "STA GM screen: LCARS pop-ups (option a)"

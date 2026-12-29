@@ -9,7 +9,8 @@ v = lambda x: "var(--" + x[1:-1] + ")" if x.startswith("{") else x
 ROOT = ":root{" + "".join(f"--{t['name']}:{v(t['value'])};" for t in tk["color"]["tokens"])
 ROOT += "".join(f"--{t['name']}:{t['value']};" for f in ("spacing", "radius", "size") for t in tk[f]["tokens"])
 ROOT += "".join(f"--font-{k}:{x};" for k, x in tk["type"]["families"].items()) + "}"
-BUNDLE = "\n".join(l for l in open(K + "components/bundle.css").read().splitlines() if "preview only" not in l and not l.startswith("/*"))
+# comments go first, whole: a leftover line with an apostrophe swallowed every rule after it, the buttons' included (12-28)
+BUNDLE = "\n".join(l for l in re.sub(r"/\*.*?\*/", "", open(K + "components/bundle.css").read(), flags=re.S).splitlines() if "preview only" not in l)
 BUNDLE = re.sub(r"\s+", " ", BUNDLE)
 
 HEAD = """<!doctype html>

@@ -11,10 +11,14 @@ Two separate campaign-long lists. Nothing is built yet. Mockup on the design can
 - They belong to the whole group; a player picks one at the start of a scene (Core p. 144).
 - Introducing one counts against the ship's Crew Support for the adventure. One made earlier doesn't count until
   introduced (p. 146). So the list shows which are in play this mission and how much Crew Support is left, and the GM's
-  approval introduces the character by the existing path in support.js (which also handles the improvement for a return).
+  approval introduces the character by the existing path in support.js.
+- Someone introduced in an earlier adventure gets an improvement, and the player introducing them chooses it (p. 146).
+- Some cost more or nothing (supervisory 2, p. 147; department pools and holograms, support.js), and a ship with a Ship's
+  Doctor can't bring in medical ones (p. 137). The list must show these.
 
 **Lead's defaults, to show her in the mockup**
 - Each entry is a short card: name, role, species, best departments. Tap it for the full sheet.
+- Both lists open from NPCs. The GM can write notes on supporting characters too.
 - "Play" is off, with the reason, when Crew Support is used up or another player is playing them.
 
 ## Recurring NPCs (GM only, no player view: her call 12-27)

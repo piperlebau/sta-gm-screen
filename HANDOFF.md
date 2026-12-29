@@ -104,7 +104,7 @@ Publish and deliver after each batch:
    It must hold no GM data (smoke.py checks).
 
 Other artifacts:
-- Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to T; row T is the ship list mockup she hasn't marked up yet). Its pages and generators are in
+- Mockup canvas: slug 4ba9d820-8b8f-423d-bcfe-7f8a89ba2171 (rows A to U; row T is the ship list mockup she hasn't marked up yet, row U the cast tracker). Its pages and generators are in
   design/canvas-a/ (README there). Publish changed pages with mode "patch".
 - Parts kit: slug 6d86f9e8-7e12-43bb-bf5e-a3979d0ddb78 (its project/ is design/kit/). Send changed files, then
   design-system.json last, with lastChange updated.
@@ -278,7 +278,8 @@ History is in CHANGELOG.md. This list holds only what is open.
    recurring NPCs. Players see the supporting cast with stats so they can pick who to play (Core p. 144); recurring
    NPCs are GM-only. 12-27: she suggests two separate lists (Supporting cast, Recurring NPCs). Recurring NPCs:
    GM-only, no player view at all (her call 12-27). Mockup on the design canvas before building.
-   12-28: her decisions and the plan are in docs/plan/cast-tracker.md. Next: the mockup.
+   12-28: her decisions and the plan are in docs/plan/cast-tracker.md; the mockup is canvas row U
+   (U1 to U8, design/canvas-a/gen21.py). Waiting on her look before building.
 4. **Rule modifiers:** 75 entries in docs/rules/modifiers.json are still "missing", mostly rare (play 1).
 5. **Build list leftovers** (docs/check/build-list-1218.md): items 9, 11, 13 (the starship reinforcement button), 14,
    15. The coverage shortlist: docs/coverage/missing-shortlist-1218.md.
