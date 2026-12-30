@@ -67,3 +67,10 @@ the entry's id; a field there replaces the GM version's, `null` removes it, `cel
 the player). For a data item with one, judge the player version too, claim by claim. If only the player version is off,
 give the verdict that fits it and start the note with "player version:". A GM-only fact left out of the player version
 is not a finding; a condition, limit or cost the player needs is.
+
+### Proposed fixes (added 12-30)
+For every item that isn't Correct, add to its line "fix": a list of [file, exact old text, new text], where the old text
+occurs once in the file. Write the new text in the app's plain style and in your own words, never the book's. Leave
+"fix" out and say so in the note when a ruling is needed or code must change in more than one place. For code, say what
+the code does wrong with an example input. Report only what a table would play or read differently: skip differences of
+pure phrasing.

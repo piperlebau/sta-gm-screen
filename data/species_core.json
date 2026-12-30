@@ -169,7 +169,7 @@
   "attributes": "+1 Control, +1 Fitness, +1 Insight",
   "ability": {
    "name": "Sturdy",
-   "text": "You gain +1 Protection against Stun attacks only. A complication caused by a physical hindrance, or by being stunned, dazed or disoriented, can be dismissed, trait included, if you take 1 Stress."
+   "text": "You gain +1 Protection against Stun attacks only. When you get a complication that is a physical hindrance, or that leaves you stunned, dazed or disoriented, you may take 1 Stress to dismiss it, trait included."
   },
   "talents": [],
   "notes": "Keen smell, hearing and spatial sense; high tolerance for drugs and toxins."

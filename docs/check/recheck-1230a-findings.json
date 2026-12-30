@@ -1,0 +1,279 @@
+[
+ {
+  "rid": "D775",
+  "where": "talents.json[38]",
+  "verdict": "Unclear",
+  "note": "The trigger is one or more complications, but the benefit is worded for a single one ('that complication'), here and in the NPC version (A&A p. 57). With two complications it isn't settled whether 1 Threat covers both, as the app says, or only one. No ruling covers it, so no fix is given; a ruling is needed. A trigger of one or more followed by one payment favours the app's reading. The rest of the text is right.",
+  "pages": [
+   [
+    "core",
+    152
+   ]
+  ],
+  "outcome": "open: ask her (does 1 Threat cover every complication? the app says yes)"
+ },
+ {
+  "rid": "D781",
+  "where": "talents.json[44]",
+  "verdict": "Incomplete",
+  "note": "The app makes the females' headaches certain where the book says they happen often. It also leaves out that the GM decides which species are affected, immune or react differently, with most reacting as Humans and Orions do, so a table can't tell what happens with a species the text doesn't name. A&A p. 81 (NPC version) carries the same qualifiers.",
+  "pages": [
+   [
+    "core",
+    153
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D795",
+  "where": "talents.json[58]",
+  "verdict": "Incomplete",
+  "note": "The app refers to 'that sense' but never says the implant replaces one of the character's senses, so nobody is told to pick one or which sense the second half of the re-roll covers.",
+  "pages": [
+   [
+    "core",
+    155
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D796",
+  "where": "talents.json[59]",
+  "verdict": "Incomplete",
+  "note": "Two slips. The task is only something the GM may ask for (the Telepathy talent is the one that always needs it). Resistance to telepathy also raises the Difficulty, and the app lists only stress and crowds.",
+  "pages": [
+   [
+    "core",
+    155
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D798",
+  "where": "talents.json[61]",
+  "verdict": "Incomplete",
+  "note": "The range spend is Immediate too, which is what lets it be made with no roll and paid with Threat; the app marks only the force spend. It also omits that the GM decides on anything past Long range.",
+  "pages": [
+   [
+    "core",
+    156
+   ],
+   [
+    "core",
+    260
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D804",
+  "where": "talents.json[67]",
+  "verdict": "Incomplete",
+  "note": "The app doesn't say whose Command task sets it off, so it reads as if anyone's would. It has to be the talent holder's own success.",
+  "pages": [
+   [
+    "core",
+    156
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D825",
+  "where": "talents.json[88]",
+  "verdict": "Wrong",
+  "note": "Read literally, the reduction (and the wider complication range with it) happens on every such task and the player only picks 1, 2 or 3. The app's 'may' makes the whole thing optional. The roller also offers it as a choice (src/talentfx.js line 88), so if the lead wants it optional it needs a ruling.",
+  "pages": [
+   [
+    "core",
+    158
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D836",
+  "where": "talents.json[99]",
+  "verdict": "Wrong",
+  "note": "The player adds 2 Threat to the pool. '2 Threat gets you some' reads on a GM screen as Threat being spent. The button and code already add it correctly.",
+  "pages": [
+   [
+    "core",
+    159
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D888",
+  "where": "talents.json[151]",
+  "verdict": "Wrong",
+  "note": "Loose term: 'directing other people' reads as the app's Direct major action, which is a named action with a fixed assist of Control + Command (p. 289). The talent covers a task you attempt yourself to coordinate people, or to coerce someone. By the app's text a doctor using Direct would assist with Medicine. The app's own roll hint (src/talentfx.js:144) already says coordinating.",
+  "pages": [
+   [
+    "core",
+    164
+   ],
+   [
+    "core",
+    289
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D890",
+  "where": "talents.json[153]",
+  "verdict": "Incomplete",
+  "note": "Small. The talent cuts the price of the whole Create Trait spend, which also changes, strengthens or removes a trait (p. 260; tasks.json lists it that way). The app says only 'creating' one, so a doctor would still pay 2 to remove a trait from a patient. The roll hint in src/talentfx.js:153 has the same wording, so the fix is one line in each file.",
+  "pages": [
+   [
+    "core",
+    165
+   ],
+   [
+    "core",
+    260
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D703",
+  "where": "species_core.json[11].ability",
+  "verdict": "Wrong",
+  "note": "The test is what the complication is, not where it came from. The app lets a Tellarite drop anything that being hindered or stunned leads to (a dropped tricorder), and doesn't plainly cover a complication that is itself the hindrance (a twisted ankle from a bad roll). The other pages are the creature rule of the same name (can't be knocked prone) or the ordinary word.",
+  "pages": [
+   [
+    "core",
+    111
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2235",
+  "where": "src/talentfx.js:81",
+  "verdict": "Incomplete",
+  "note": "The comment's pages are right, and so are the Bolster, Cold Reading and Defuse the Tension rows. The Bargain row (line 83) drops two things. The re-roll is for the next Persuade task only, but the row offers it on every one after an offer. In an extended task the holder's Impact is also 1 higher, which the row never says (Cold Reading's row does give its extended-task half). Example: after one offer, three Persuade rolls each show the re-roll. The talent's own text in data/talents.json has both.",
+  "pages": [
+   [
+    "core",
+    156
+   ],
+   [
+    "core",
+    157
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2236",
+  "where": "src/talentfx.js:86",
+  "verdict": "Incomplete",
+  "note": "The comment's pages are right. Two rows leave out half a talent. Spacewalk (line 91) never says that a task low or zero gravity makes impossible can still be tried at +1 Difficulty. Zero-G Combat has no row for the holder as a target, though the panel lists other talents that make an attack harder: a player with it, attacked in zero gravity by an untrained enemy, gets no +1 prompt in the GM's roller. Smaller: Push the Limits always reads 'Add 1 Threat', even for an adversary NPC, who spends it (the maths does spend it); a GM can give an NPC any talent (p. 349), though no printed one has this. Starship Expert's 'on a success' isn't in the talent but comes to the same thing, since neither use is an Immediate spend.",
+  "pages": [
+   [
+    "core",
+    158
+   ],
+   [
+    "core",
+    159
+   ],
+   [
+    "core",
+    347
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2237",
+  "where": "src/talentfx.js:98",
+  "verdict": "Incomplete",
+  "note": "The comment's pages are right. The Maintenance Specialist row (line 102) gives half the talent: any equipment trait the holder creates also lets whoever uses that item ignore the first complication. No other row says it, so a crewmate rolling with the item gets no reminder. Smaller: Percussive Maintenance and Transporter Chief always read 'Add', also for an adversary NPC, who spends (p. 347); the maths is right, and no printed NPC has either.",
+  "pages": [
+   [
+    "core",
+    159
+   ],
+   [
+    "core",
+    160
+   ],
+   [
+    "core",
+    161
+   ],
+   [
+    "core",
+    347
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2238",
+  "where": "src/talentfx.js:111",
+  "verdict": "Incomplete",
+  "note": "The comment's pages are right. The Lead Investigator row (line 119) gives only the re-roll. The talent also adds one question whenever Momentum is spent on Obtain Information about a crime scene or evidence, just what a table does with the Momentum from this roll. No other row carries it (Studious has a scene reminder for its own version). Core p. 194 and the Technical Manual use the heading for other things.",
+  "pages": [
+   [
+    "core",
+    161
+   ],
+   [
+    "core",
+    162
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2239",
+  "where": "src/talentfx.js:121",
+  "verdict": "Incomplete",
+  "note": "The comment's pages are right, and all rows but one match. Testing a Theory (line 127) shows only on Engineering and Science tasks. That limit belongs to the free die; the re-roll for a hypothesis trait is for any task tied to it. Example: the holder made a trait for how an anomaly behaves and rolls Conn to fly through it; the row stays hidden and nobody is told of the re-roll. The fix adds a second row for the other departments; the file already allows two rows for a name.",
+  "pages": [
+   [
+    "core",
+    162
+   ],
+   [
+    "core",
+    163
+   ],
+   [
+    "core",
+    164
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2254",
+  "where": "src/talentfx.js:213",
+  "verdict": "Wrong",
+  "note": "The comment is right about the page and the effect, but the code under it doesn't do what it says. It leaves the Terran talent out only when the holder's species is Terran (line 244), and that talent is open to anyone the GM allows. Example: a Mirror Universe Andorian with Paranoia from Species p. 109 (the builder lets the GM allow it) sets off 'an adversary going first costs 1 more Threat', so the GM pays a Threat nobody is owed. Only Romulans have the Core ability, so a holder of any other known species has the Terran one. The fix compares with the row's own species; it still shows for a sheet with no species. The other pages use the word in passing.",
+  "pages": [
+   [
+    "core",
+    99
+   ],
+   [
+    "core",
+    110
+   ],
+   [
+    "species",
+    109
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ }
+]

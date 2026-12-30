@@ -80,15 +80,15 @@ const TALENT_FX = [
   ...TALENT_FX_MORE, // talentfx_more.js: species abilities, other books' talents, NPC rules
   // Command (pp. 156 to 157)
   {n: "Bolster", t: c => c.dept === "command" && c.crew, w: () => "An action scene", s: "On a success: each 1 Momentum spent lets one ally who can see and hear you recover 1 Stress (each ally only 1 Stress each time).", res: "ok"},
-  {n: "Bargain", re: 1, w: () => "Persuading someone you made a Negotiation offer to", s: "Re-roll one d20."},
+  {n: "Bargain", re: 1, w: () => "Your next Persuade task with someone you made a Negotiation offer to", s: "Re-roll one d20. If the social conflict with them is an extended task, your Impact is 1 higher."},
   {n: "Cold Reading", w: () => "Social conflict", s: "On a success: 1 bonus Momentum for Obtain Information about someone involved. If the conflict with them is an extended task, you may ignore its Resistance."},
   {n: "Defuse the Tension", w: () => "Persuading someone not to turn to violence", s: "The first die you buy is free.", fx: {free: 1}},
   // Conn (pp. 158 to 159)
   {n: "Hands-On Pilot", t: c => !!c.shipSys, w: () => "Warp, Evasive Action or Attack Pattern", s: "The ship's die scores 2 at up to double its department.", fx: {shipCrit: 1}},
   {n: "Pathfinder", w: () => "Plotting a course through unknown territory", s: "1 to 3 Difficulty lower (not below 1); complication range up 1 for each point taken off.", fx: {diff: "pick", range: "cut", pick: 3, floor: 1, pickLabel: "Difficulty lower by"}},
   {n: "Precision Maneuvering", re: 1, w: () => "Careful maneuvering, or a risk of collision", s: "Re-roll one d20."},
-  {n: "Push the Limits", t: c => c.dept === "conn", w: () => "The environment or engine damage made it harder", s: "Add 1 Threat to ignore that increase.", fx: {diff: "pick", pick: 3, floor: 0, threat: 1, pickLabel: "increase ignored"}},
-  {n: "Spacewalk", w: () => "Low or zero gravity made it harder", s: "Ignore that increase.", fx: {diff: "pick", pick: 3, floor: 0, pickLabel: "increase ignored"}},
+  {n: "Push the Limits", t: c => c.dept === "conn", w: () => "The environment or engine damage made it harder", s: v => cap(v) + " 1 Threat to ignore that increase.", fx: {diff: "pick", pick: 3, floor: 0, threat: 1, pickLabel: "increase ignored"}},
+  {n: "Spacewalk", w: () => "Low or zero gravity made it harder", s: "Ignore that increase. If it makes a normally possible task impossible, you may still try it, at 1 Difficulty harder.", fx: {diff: "pick", pick: 3, floor: 0, pickLabel: "increase ignored"}},
   {n: "Covering Advance", w: () => "A task to maneuver your ship", s: "On a success, you may spend 2 Momentum to cover allied ships. The next enemy ship to attack before your next turn, if your ship is the closest to it and it targets someone else, has that attack's Difficulty equal to your ship's Scale.", res: "ok"},
   {n: "Visit Every Star", w: () => "A navigation task", s: "1 bonus Momentum on a success, to spend now.", fx: {bonus: 1}},
   {n: "Starship Expert", t: c => c.dept === "conn", w: () => "Identifying a type of starship, or understanding an unknown one", s: "On a success: 1 bonus Momentum, only for Obtain Information or a weakness trait (an unknown kind of ship, or identifying one)."},
@@ -98,12 +98,12 @@ const TALENT_FX = [
   // Engineering (pp. 159 to 161)
   {n: "I Know My Ship", w: () => "Tracking down a technical fault on your ship", s: "The first die you buy is free.", fx: {free: 1}},
   {n: "Jury-Rig", t: c => c.dept === "engineering", w: () => "A repair (once per device; repairing it again later is +1 Difficulty)", s: "2 Difficulty lower (not below 0). It lasts one scene, 1 Momentum for each scene more.", fx: {diff: -2, floor: 0}},
-  {n: "Maintenance Specialist", t: c => c.dept === "engineering", s: "Ignore the first complication on the task."},
+  {n: "Maintenance Specialist", t: c => c.dept === "engineering", s: "Ignore the first complication on the task. If you create an equipment trait, whoever uses that item in a task may ignore the first complication too."},
   {n: "Meticulous", w: () => "A timed challenge or extended task", s: "Before rolling, one die counts as a 1. The task takes one interval longer.", fx: {one: 1}},
   {n: "Past the Redline", w: c => (c.shipSys ? "" : "Using advanced technology"), s: "Raise the complication range by 1 to 3; on a success, that much bonus Momentum, to spend now.", fx: {range: "pick", bonus: "pick", pick: 3, pickLabel: "range raised by"}},
-  {n: "Percussive Maintenance", t: c => c.dept === "engineering" && c.attr === "daring", w: () => "Control + Engineering, done with Daring instead", s: "Add 1 Threat. On a success, cut one interval without spending Momentum.", fx: {threat: 1}},
+  {n: "Percussive Maintenance", t: c => c.dept === "engineering" && c.attr === "daring", w: () => "Control + Engineering, done with Daring instead", s: v => cap(v) + " 1 Threat. On a success, cut one interval without spending Momentum.", fx: {threat: 1}},
   {n: "Procedural Compliance", t: c => c.dept === "engineering", s: "Remove one d20 before rolling for 1 automatic success.", fx: {drop: 1, auto: 1}},
-  {n: "Transporter Chief", w: () => "Operating, fixing or altering a transporter", s: "Add 2 Threat: 2 Difficulty lower (not below 0).", fx: {threat: 2, diff: -2, floor: 0}},
+  {n: "Transporter Chief", w: () => "Operating, fixing or altering a transporter", s: v => cap(v) + " 2 Threat: 2 Difficulty lower (not below 0).", fx: {threat: 2, diff: -2, floor: 0}},
   {n: "In the Nick of Time", t: c => c.dept === "engineering" || c.dept === "science", w: () => "Part of an extended task", s: "On a success: your Impact is 1 higher.", res: "ok"},
   {n: "Miracle Worker", t: c => c.dept === "engineering", w: () => "Overcoming an extended task", s: "On a success: you may raise your Impact by 1 for 1 Momentum instead of 2.", res: "ok"},
   {n: "Right Tool for the Right Job", w: () => "Using an engineering tool you obtained with an Opportunity Cost", s: "Its trait is 1 Potency higher (usually Potency 2). In an extended task, whoever uses it has Impact 1 higher."},
@@ -117,7 +117,7 @@ const TALENT_FX = [
   {n: "Interrogation", w: () => "Coercing someone to reveal information in social conflict", s: "On a success: one free Obtain Information question.", res: "ok"},
   {n: "Close Protection", t: c => !!c.atk && c.crew, s: "On a hit: 1 Momentum to protect an ally within Close range, so the next attack on them before your next turn is 1 harder.", res: "ok"},
   {n: "Precision Targeting", re: 1, t: c => c.shipAtk && c.aimed, s: "A starship attack at a chosen system: re-roll one d20."},
-  {n: "Lead Investigator", re: 1, w: () => "Finding or analysing evidence of a crime", s: "Re-roll one d20."},
+  {n: "Lead Investigator", re: 1, w: () => "Finding or analysing evidence of a crime", s: "Re-roll one d20. When you spend Momentum on Obtain Information about a crime scene or evidence, you may ask one more question."},
   // Science (pp. 162 to 164)
   {n: "Expedition Expert", re: 1, w: () => "You prepared for this away mission (2 Momentum), and the task is crossing terrain or getting around a hazard or obstacle", s: "Re-roll one d20 (the team has re-rolls up to your Science in all)."},
   {n: "Applied Research", w: () => "Once a scene: a task tied to Obtain Information from this scene", s: "The first die you buy is free.", fx: {free: 1}},
@@ -126,6 +126,7 @@ const TALENT_FX = [
   {n: "Baffling Briefing", t: c => c.dept === "command", w: () => "Deceiving someone in social conflict with your technical knowledge", s: "You may use Science instead of Command: change the department above."},
   {n: "Did the Reading", s: "Spend 1 Momentum (Immediate: you may add Threat instead) to use Science and count a focus. Each later use this scene costs 1 more."},
   {n: "Testing a Theory", t: c => c.dept === "engineering" || c.dept === "science", w: () => "You succeeded at a task in this field earlier this adventure", s: "The first die you buy is free. (Also: on a task tied to a hypothesis trait you made, you may re-roll one d20.)", fx: {free: 1}},
+  {n: "Testing a Theory", re: 1, t: c => c.dept !== "engineering" && c.dept !== "science", w: () => "Tied to a hypothesis trait you made about something unknown", s: "Re-roll one d20."},
   {n: "Theory into Practice", t: c => c.dept === "engineering" || c.dept === "science", w: () => "Using Testing a Theory's free die, or your hypothesis trait", s: "2 bonus Momentum on a success, to spend now.", fx: {bonus: 2}},
   {n: "Learn from Failure", t: c => c.dept === "science", s: "If it fails, you may add 3 Threat, 1 less for each success rolled, to create a trait for what you learned.", res: "fail"},
   {n: "Walking Encyclopedia", s: "Once a session, spend 2 Momentum (Immediate: you may add Threat instead) for a new focus for the session (its tasks are complication range +1)."},
@@ -150,7 +151,7 @@ const TALENT_FX = [
   {n: "Practice Makes Perfect", t: c => c.dept === "medicine", w: () => "The same kind of injury or illness you treated this scene", s: "1 Difficulty lower.", fx: {diff: -1, floor: 0}},
   {n: "Psychoanalyst", t: c => c.dept === "medicine", w: () => "Social conflict", s: "Raise the complication range by 1 to 3: one Obtain Information question for each. A complication from this task leaves them offended or upset.", fx: {range: "pick", pick: 3, pickLabel: "range raised by"}},
   {n: "Quick Study", w: () => "Something unfamiliar: a practice, technique, procedure or species", s: "Ignore Difficulty or complication range added for being unfamiliar."},
-  {n: "Fellowship Specialty", t: (c, x) => c.dept === "medicine" && c.focus && (!c.focusName || talIs(x, c.focusName)), w: (c, x) => (x && x !== "X" && c.focusName ? "" : "If the focus that applies is your chosen one"), s: "On a success: creating a trait with Momentum costs only 1.", res: "ok"},
+  {n: "Fellowship Specialty", t: (c, x) => c.dept === "medicine" && c.focus && (!c.focusName || talIs(x, c.focusName)), w: (c, x) => (x && x !== "X" && c.focusName ? "" : "If the focus that applies is your chosen one"), s: "On a success: adding, changing, strengthening or removing a trait with Momentum costs only 1.", res: "ok"},
   {n: "Diagnostic Expertise", t: c => c.dept === "medicine", w: () => "Diagnosing a medical problem", s: "On a success: one Obtain Information question for each die bought with Momentum.", res: "ok"}
 ];
 // talents held by someone else that bear on this roll. role: "assist" (the holder is the assistant), "ally" (another player
@@ -188,6 +189,7 @@ const TALENT_OTHER = [
   {n: "Project Manager", role: "ally", t: c => !!c.xa, w: () => "A technical project they began, and you and the assistants are on their team", s: "No Momentum or Threat for the extra assistant, and each team member's Impact is 1 higher on its extended task. The team is up to their Command rating in characters (Technical Manual p. 11).", fx: {freeAssist: 1}},
   // the target of the attack, and the target's side
   {n: "Defensive Training", role: "target", t: (c, x) => !!c.atk && talIs(x, c.atk), w: (c, x) => (x && x !== "X" ? "" : "If they trained against this kind of attack"), s: "1 Difficulty harder.", fx: {diff: 1}, on: 1},
+  {n: "Zero-G Combat", role: "target", t: c => !!c.atk, w: () => "In zero or micro gravity, against an attacker without similar training", s: "1 Difficulty harder.", fx: {diff: 1}},
   {n: "Killer's Instinct", role: "target", t: c => !!c.atk && c.deadly, s: v => "They may " + v + " 1 Threat to make this Deadly attack 1 Difficulty harder.", fx: {diff: 1, threat: 1}},
   {n: "Accustomed to Violence", role: "target", sp: "Terran", t: c => !!c.atk && c.deadly, s: v => "They may " + v + " 1 Threat to make this Deadly attack 1 Difficulty harder (Species p. 108).", fx: {diff: 1, threat: 1}},
   {n: "Choose to Live", role: "target", t: c => !!c.atk && c.deadly, s: v => "They may " + v + " 1 Threat to make this Deadly attack 1 Difficulty harder (A&A p. 91).", fx: {diff: 1, threat: 1}},
@@ -240,7 +242,7 @@ function talentMoment(chars, m, spOf, round, o) {
   return TALENT_MOMENTS.filter(e => e.m === m && !(e.first && round > 1))
     .map(e => {
       const who = list(chars)
-        .filter(c => c && !c.defeated && ((hasTalent(c, e.n) && !(e.notSp && spOf && spOf(c) === e.notSp)) || (e.sp && spOf && spOf(c) === e.sp)))
+        .filter(c => c && !c.defeated && ((hasTalent(c, e.n) && !(e.notSp && spOf && spOf(c) && spOf(c) !== e.sp)) || (e.sp && spOf && spOf(c) === e.sp)))
         .map(c => c.name);
       return who.length && !(o && e.when && !e.when(o, who)) ? {n: e.n, s: e.s, who} : null;
     })

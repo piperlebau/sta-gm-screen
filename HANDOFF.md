@@ -36,7 +36,7 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
   and values were removed). Book content, her own content, or nothing. Ask her if something has no source.
 - Memory Alpha pictures: link to the page only. Do not copy pictures.
 - Her table: the Enterprise-D (Galaxy class) in 2364. Players: a Saurian, a Klingon, a Vulcan and an android.
-- Her game runs on Sunday evenings. Her weekly usage limit resets on Tuesday at 6 pm.
+- Her game runs on Sunday evenings. Don't bring up or plan around her weekly usage unless she says to (her words, 12-30).
 
 ## 2. Start a new chat
 1. Attach the two private repos with add_repo (access "push"). Clone them one at a time:
@@ -263,9 +263,9 @@ History is in CHANGELOG.md. This list holds only what is open.
       promotion), the rest unchanged; `second_pass` in the findings file. Live on all three pages 12-28.
    e. Part 2: recheck the ~1,550 items that passed before 12-27, with the same addendum (her call 12-27).
       First batch of 200 done 12-29 (changes/2026-12-29-recheck-batch-1.md): 135 Correct, 58 fixed, 6 open calls for her
-      (docs/check/recheck-1229-findings.json, outcome "open"), 1 optional rule not built. Not on the live pages. Next: ask
-      her what her usage reads, then decide how to do the other ~1,350: species, talents, NPCs, ships, lifepath and the
-      rest of the code. Leave out recheck-1229-items.json and fullcheck-1227-items.json. Four helpers did 200 in about
+      (docs/check/recheck-1229-findings.json, outcome "open"), 1 optional rule not built. Not on the live pages. She said 12-30
+      not to wait on usage, so carry on with the other 1,272 in batches of about 200: talents, species, NPCs, ships, lifepath and
+      the rest of the code. Leave out recheck-1229-items.json and fullcheck-1227-items.json. Four helpers did 200 in about
       8 minutes and used about 1.6 million tokens.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most

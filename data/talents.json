@@ -357,7 +357,7 @@
   "name": "Pheromones",
   "category": "Species (Orion)",
   "requirement": "Orion female, or gamemaster's permission",
-  "text": "You gain 2 bonus Momentum on tasks to persuade or command males of species affected by your pheromones. Affected females suffer headaches, so tasks to interact with them have complication range +1. Vulcans are immune; Denobulans become drowsy.",
+  "text": "You gain 2 bonus Momentum on tasks to persuade or command males of species affected by your pheromones. Affected females often suffer headaches, and then tasks to interact with them have complication range +1. Vulcans are immune; Denobulans become drowsy. Most species react much as Humans and Orions do, but the gamemaster decides which are affected, which are immune and which react in some other way.",
   "page": 153
  },
  {
@@ -469,7 +469,7 @@
   "name": "Sensory Replacement",
   "category": "Augment and Cybernetic",
   "requirement": "Cyborg trait",
-  "text": "You gain the Artificial Sense trait. When attempting a task to find something hidden, or details that sense normally cannot perceive, you may re-roll one d20.",
+  "text": "An implant takes the place of one of your senses, usually sight or hearing, and you gain the Artificial Sense trait. When attempting a task to find something hidden, or details the replaced sense normally cannot perceive, you may re-roll one d20.",
   "page": 155
  },
  {
@@ -477,7 +477,7 @@
   "name": "Empathy",
   "category": "Esoteric",
   "requirement": "Gamemaster's discretion",
-  "text": "You sense the emotions of most nearby living beings and can talk telepathically with empaths, telepaths and those you know extremely well. You cannot switch this off except against resistant beings. Singling out or blocking emotions needs a task, harder when stressful or crowded.",
+  "text": "You sense the emotions of most nearby living beings and can talk telepathically with empaths, telepaths and those you know extremely well. You cannot switch this off except against resistant beings. Singling out one person's emotions in a crowd, or blocking out those nearby, may need a task, harder when it's stressful, crowded or the target resists telepathy.",
   "page": 155
  },
  {
@@ -493,7 +493,7 @@
   "name": "Psychokinesis",
   "category": "Esoteric",
   "requirement": "Gamemaster's discretion",
-  "text": "You can move objects at Close range with the force your body could exert, with concentration and never violently. 1 Momentum (Immediate, Repeatable) adds one more person's worth of force; reaching Medium range costs 1 Momentum, Long 2. To strike instead, add 1 Threat: a Control + Security Ranged Attack at Difficulty 2, a Stun or Deadly Injury of Severity 3.",
+  "text": "You can move objects at Close range with the force your body could exert, with concentration and never violently. 1 Momentum (Immediate, Repeatable) adds one more person's worth of force; reaching Medium range costs 1 Momentum, Long 2 (Immediate), and anything farther is up to the gamemaster. To strike instead, add 1 Threat: a Control + Security Ranged Attack at Difficulty 2, a Stun or Deadly Injury of Severity 3.",
   "page": 156
  },
  {
@@ -541,7 +541,7 @@
   "name": "Bolster",
   "category": "Command",
   "requirement": "Command 3+",
-  "text": "Once a Command task succeeds in an action scene, 1 Momentum (Repeatable) lets one ally who can see and hear you recover 1 Stress. You may affect several allies, but each recovers only 1 Stress per use.",
+  "text": "When a Command task you attempt succeeds in an action scene, 1 Momentum (Repeatable) lets one ally who can see and hear you recover 1 Stress. You may affect several allies, but each recovers only 1 Stress per use.",
   "page": 156
  },
  {
@@ -709,7 +709,7 @@
   "name": "Pathfinder",
   "category": "Conn",
   "requirement": "Conn 4+",
-  "text": "When plotting a course through unknown territory, you may reduce the Difficulty by 1, 2 or 3, to a minimum of 1. The task's complication range increases by 1 per point reduced.",
+  "text": "When plotting a course through unknown territory, reduce the Difficulty by 1, 2 or 3 (you pick which), to a minimum of 1. The task's complication range increases by 1 per point reduced.",
   "page": 158
  },
  {
@@ -797,7 +797,7 @@
   "name": "I'm Giving It All She's Got!",
   "category": "Engineering",
   "requirement": "Engineering 4+",
-  "text": "One time per scene, when your turn begins with the ship out of Reserve Power, 2 Threat gets you some.",
+  "text": "One time per scene, when your turn begins with the ship out of Reserve Power, you may add 2 Threat to gain Reserve Power.",
   "page": 159
  },
  {
@@ -1213,7 +1213,7 @@
   "name": "Doctor's Orders",
   "category": "Medicine",
   "requirement": "Medicine 4+",
-  "text": "Directing other people, or pushing someone toward or away from a given course of action, can be done with Medicine in place of Command.",
+  "text": "On a task to organize other people, or to pressure someone into or out of a given course of action, you may use Medicine in place of Command.",
   "page": 164
  },
  {
@@ -1229,7 +1229,7 @@
   "name": "Fellowship Specialty",
   "category": "Medicine",
   "requirement": "Medicine 4+",
-  "text": "Choose a focus. With a successful Medicine task to which that focus applies, creating a trait with Momentum costs just 1.",
+  "text": "Choose a focus. After a successful Medicine task to which that focus applies, adding, changing, strengthening or removing a trait with Momentum costs just 1.",
   "page": 165
  },
  {
