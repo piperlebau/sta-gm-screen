@@ -1124,6 +1124,12 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   const me = {},
     ally = {};
   eq("Guard: Difficulty 0 for yourself, 1 for an ally", [R.guardDiff(me, me), R.guardDiff(me, ally)], [0, 1]);
+  eq("Guard: Protective Instinct has no added Difficulty for an ally (Species p. 121)", R.guardDiff(Object.assign({}, me, {special: [{name: "Protective Instinct"}]}), ally), 0);
+  const cp = "Supporting character only; at least two values and at least two other talents", sup = {support: true, species: "Human", at: {}, dp: {}, inPlay: true};
+  eq("Constant Presence: supporting characters with two values and two other talents (Core p. 149)", [Object.assign({values: 2, talents: 2}, sup), Object.assign({values: 1, talents: 2}, sup), Object.assign({values: 2, talents: 2}, sup, {support: false})].map(w => R.talentReq(cp, w).ok), [true, false, false]);
+  eq("a talent that asks only for the species: met by that species, the GM's call for others (Species p. 39)", [R.talentReq("Deltan", {species: "Deltan"}).ok, R.talentReq("Deltan", {species: "Human"}).gm], [true, true]);
+  eq("a toxin's Stress has no set most but their own track (Species p. 102)", [R.shrugCost({stressMax: 9}, "toxin", 7), R.shrugCost({stressMax: 9}, "toxin", 40)], [7, 9]);
+  check("a supporting character with no values who took a player character's Deadly Injury is Dying (Core p. 145)", R.isDying({kind: "support", defeated: true, stressMax: 0, injuries: [{type: "Deadly", taken: true}]}));
   eq(
     "Guard: ends in a later round",
     [R.guardEnds({stance: {guard: {round: 2}}}, 2), R.guardEnds({stance: {guard: {round: 2}}}, 3), R.guardEnds({}, 3)],

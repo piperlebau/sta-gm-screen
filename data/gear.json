@@ -6,7 +6,7 @@
   "page": 238,
   "cost": "Opportunity = Momentum, Escalation = Threat",
   "summary": "Standard issue gear is always on hand; anything else costs Momentum if time matters, and weapons may add Threat.",
-  "explain": "Most items are simply traits: a tricorder lets a character scan for things they could not otherwise detect, or makes a related task 1 easier. Characters always have their standard issue kit, and you should hand out anything the mission cannot work without, such as environment suits.\nIf there is no time pressure, extra gear is free. If time matters, each item has an Opportunity cost paid in Momentum. It is an Immediate spend, so it can be paid by adding Threat. Aggressive items also have an Escalation cost, paid by adding Threat.",
+  "explain": "Most items are simply traits: a tricorder lets a character scan for things they could not otherwise detect, or makes a related task 1 easier. Characters always have their standard issue kit, and you should hand out anything the mission cannot work without, such as environment suits.\nIf there is no time pressure, extra gear costs no Momentum. If time matters, each item has an Opportunity cost paid in Momentum. It is an Immediate spend, so it can be paid by adding Threat. Aggressive items also have an Escalation cost, paid by adding Threat even when time doesn't matter.",
   "table": {
    "columns": [
     "Cost",
@@ -130,7 +130,7 @@
   },
   "details": [
    "A two-handed weapon used in one hand is +1 Difficulty.",
-   "'Escalation 1' in front of a weapon in an NPC stat block means you pay 1 Threat to give that NPC the weapon."
+   "'Escalation 1' in front of a weapon in an NPC stat block means you can pay 1 Threat, as that NPC enters the scene, to give it the weapon. One Threat gives one option to one NPC (p. 347)."
   ],
   "keywords": [
    "weapon qualities",
@@ -156,7 +156,7 @@
   "group": "Weapons and armour",
   "page": 243,
   "summary": "Statistics for common melee and ranged weapons.",
-  "explain": "Costs apply to player characters fetching the weapon under time pressure. 'Not available' weapons are not Starfleet issue: a character gets one only at the GM's discretion, usually through a task (p. 239).",
+  "explain": "The Opportunity cost applies when a player character fetches the weapon under time pressure. The Escalation cost always applies. 'Not available' weapons are not Starfleet issue: a character gets one only at the GM's discretion, usually through a task (p. 239).",
   "table": {
    "columns": [
     "Weapon",
@@ -434,7 +434,7 @@
     [
      "Universal translator",
      "In communicators; separate unit Opportunity 1",
-     "Without one, no conversation with unknown languages."
+     "Built into Starfleet communicators since the late 23rd century. Without one, no conversation with unknown languages."
     ],
     [
      "Plasma torch, mass spectrometer, beacon, holo-imager",

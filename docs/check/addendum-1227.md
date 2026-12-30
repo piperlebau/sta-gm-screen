@@ -60,3 +60,10 @@ The owner made her rulings from what the lead told her, and the lead has made mi
 item only if its premise holds. When an item follows a ruling, check the ruling against the pages too: if the book
 is not in fact silent, the books don't in fact disagree, or the ruling's own statement of the book is wrong, give the
 verdict Unclear and start the note with "ruling premise: Rxx" and why. Otherwise Correct, "follows Rxx".
+
+### Player versions (added 12-29)
+Rules in tasks, conflict, starships and gear also have a player version in data/player_rules.json (`rules`, keyed by
+the entry's id; a field there replaces the GM version's, `null` removes it, `cells` swaps text in the table; "you" is
+the player). For a data item with one, judge the player version too, claim by claim. If only the player version is off,
+give the verdict that fits it and start the note with "player version:". A GM-only fact left out of the player version
+is not a finding; a condition, limit or cost the player needs is.

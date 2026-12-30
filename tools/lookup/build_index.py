@@ -50,7 +50,7 @@ def walk(x):
         for v in x.values(): walk(v)
     elif isinstance(x, list):
         for v in x: walk(v)
-for f in glob.glob(os.path.join(ROOT, "data", "*.json")): walk(json.load(open(f)))
+for f in [x for x in sorted(glob.glob(os.path.join(ROOT, "data", "*.json"))) if not x.endswith("player_rules.json")]: walk(json.load(open(f)))
 def clean(s):
     s = re.sub(r"^Box: ", "", s)
     s = re.sub(r"\s*\((species|talent|.*?)\)$", "", s, flags=re.I) if re.search(r"\((species|talent|species ability)\)$", s, re.I) else s
@@ -97,7 +97,7 @@ def walk2(x, path):
         for k, v in x.items(): walk2(v, f"{path}.{k}")
     elif isinstance(x, list):
         for i, v in enumerate(x): walk2(v, f"{path}[{i}]")
-for f in sorted(glob.glob(os.path.join(ROOT, "data", "*.json"))):
+for f in [x for x in sorted(glob.glob(os.path.join(ROOT, "data", "*.json"))) if not x.endswith("player_rules.json")]:  # the players' wording: tools/player_text.py
     walk2(json.load(open(f)), os.path.basename(f))
 os.makedirs(os.path.join(ROOT, "docs", "lookup"), exist_ok=True)
 for name, obj in (("sections", sections), ("terms", terms), ("app-map", app)):

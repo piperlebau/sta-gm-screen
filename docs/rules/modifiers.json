@@ -3431,10 +3431,10 @@
 "kind": "talent",
 "book": "species",
 "page": 121,
-"effect": "Guarding an ally recovers 2 Stress.",
-"handled": "missing",
-"where": "src/positions.js (Guard)",
-"note": ""
+"effect": "Guarding an ally recovers 2 Stress and has no added Difficulty.",
+"handled": "code",
+"where": "src/rules.js:guardDiff; src/positions.js:guardBox",
+"note": "Not offered while Fatigued (Core p. 278)."
 },
 {
 "mechanic": "stress-recovery",

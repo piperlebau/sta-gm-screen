@@ -999,7 +999,7 @@ function shrugApply(c, k, n, fromPhone) {
 function toxinDlg(c) {
   openDlg(
     c.name + ": shrug off a toxin",
-    html`<p>Superior Metabolism: take Stress to shrug off a toxin's effects. Most toxins need 1; you may rule a potent one needs more. Species Sourcebook p. 102.</p>${numStep("shN", "Stress", 1, 1, 5)}
+    html`<p>Superior Metabolism: take Stress to shrug off a toxin's effects. Most toxins need 1; you may rule a potent one needs more. Species Sourcebook p. 102.</p>${numStep("shN", "Stress", 1, 1, Math.max(1, c.stressMax || 1))}
       <div class="trkBtns"><button type="button" class="btn pri" data-shrug="toxin">Take the Stress</button></div><p class="sub" id="shMsg" aria-live="polite"></p>`,
     null,
     null,

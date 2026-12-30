@@ -918,7 +918,7 @@ function applyHit(c, h, a) {
     // an uncontrolled supporting character takes a player character's Injury and is Defeated at once (Core p. 145)
     const x = passWho(c).find(y => y.id === a.slice(5));
     if (!x) return;
-    x.injuries.push({name: h.name || type + " injury", type, sev});
+    x.injuries.push({name: h.name || type + " injury", type, sev, taken: true});
     x.defeated = true;
     addLog(c.name + "'s Injury goes to " + x.name + ", an uncontrolled supporting character, who is Defeated" + (type === "Deadly" ? " and needs medical attention or dies" : "") + " (Core p. 145).", c.sceneId);
   } else if (a === "none" || a === "inv" || a === "pain" || a === "resok" || a === "jh") {

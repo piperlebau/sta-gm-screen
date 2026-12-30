@@ -151,7 +151,7 @@ function diceBuy(free, buy) {
 // the complication range never goes past 5: complications on 16 to 20 (Core p. 258)
 const MAX_RANGE = 5;
 // assistants a task pays for (Core p. 255): the first is free, each after it costs 1 Momentum or 1 Threat. A ship's
-// assist is not one of them (p. 178: a ship action is helped by the ship and up to one character). at, at2: the two
+// assist is not one of them (p. 178: a ship action is helped by the ship and up to one character, or more if the GM allows). at, at2: the two
 // assist target numbers (0 = none)
 // Experimental Vessel (the Prototype service record, p. 216; the T'Liss stat block points there, p. 365, her answer 9):
 // when the ship assists, its die's complication range is 2 more (18 to 20), until a milestone refit works out the
@@ -288,8 +288,8 @@ const SYSHIT = v =>
 // book's damage rule ("below half") is one further on, and that is what the app does.
 const shieldMarks = max => (max > 0 ? [Math.ceil(max / 2), Math.ceil(max / 4)] : []);
 // Prepare at Tactical (p. 305): lowered shields make the maximum 0; raised, they come back to the maximum, or to what was
-// left if the ship had taken damage (kept in shieldsKeep). Ruling: shields count as raised and weapons as armed until
-// someone takes Prepare.
+// left if the ship had taken damage (kept in shieldsKeep). Ruling R97: down and not armed until
+// an alert or a Prepare raises them.
 const shieldMax = c => (c && c.shieldsDown ? 0 : (c && c.shieldsMax) || 0);
 function shieldsToggle(c) {
   if (!c.shieldsDown) {
@@ -627,7 +627,7 @@ function talentReq(req, who) {
     w = who || {};
   if (!q) return {ok: true};
   if (/only available during character creation/i.test(q) && w.inPlay) return {ok: false, why: q};
-  if (/supporting character only|only available during character creation|^novice|^veteran/i.test(q)) return {ok: false, why: q};
+  if (/only available during character creation|^novice|^veteran/i.test(q) || (/supporting character only/i.test(q) && !w.support)) return {ok: false, why: q};
   const sp = String(w.species || "").toLowerCase(),
     sp2 = String(w.species2 || "").toLowerCase(); // mixed heritage counts as both (Core p. 99)
   const sm = q.match(/^([A-Za-z' -]+?)(?: female)?, or gamemaster's permission/i);
@@ -650,6 +650,13 @@ function talentReq(req, who) {
     .forEach(c => {
       if (/^main character( only)?$/i.test(c)) {
         if (w.support) fail = true;
+        return;
+      }
+      if (/^supporting character only$/i.test(c) || isSp(c.toLowerCase())) return; // checked above; or the talent asks only for their own species
+      // Constant Presence (p. 149): at least two values and at least two other talents
+      const counts = c.match(/^at least two values and at least two other talents$/i);
+      if (counts && w.values != null && w.talents != null) {
+        if (w.values < 2 || w.talents < 2) fail = true;
         return;
       }
       const alts = c.split(/ or /i).map(alt => alt.split(/ and /i).map(stat));
@@ -703,7 +710,7 @@ function sepRejoin(snap, a, b) {
   return {breaches: br, shields: clamp(had - lost, 0, snap.shieldsMax || 0)};
 }
 // Special Technique (Core p. 262): a talent they don't have, for the rest of the scene. Kept in c.special marked with the
-// scene, so every talent reminder sees it; endScene takes it away. Requirements and a veto are the GM's (the book says so).
+// scene, so every talent reminder sees it; endScene takes it away. They must meet its requirements, and the GM can veto it.
 function stGrant(c, name, sceneId) {
   const n = String(name || "").trim().slice(0, 60);
   if (!c || !n || hasTalent(c, n)) return false;
@@ -1122,7 +1129,7 @@ const SHRUG = {
   hinder: {ab: "Sturdy", sp: "Tellarite", label: "Ignore a physical complication", log: "ignored a physical complication (Sturdy): remove its trait, if it has one", page: "Core p. 111"}
 };
 const shrugsOf = (c, sp) => Object.keys(SHRUG).filter(k => hasTalent(c, SHRUG[k].ab) || String(sp || "").trim().toLowerCase() === SHRUG[k].sp.toLowerCase());
-const shrugCost = (c, k, n) => (k === "emotion" ? (hasTalent(c, "Kolinahr") ? 1 : 2) : k === "hinder" ? 1 : clamp(parseInt(n, 10) || 1, 1, 5));
+const shrugCost = (c, k, n) => (k === "emotion" ? (hasTalent(c, "Kolinahr") ? 1 : 2) : k === "hinder" ? 1 : clamp(parseInt(n, 10) || 1, 1, Math.max(1, (c && c.stressMax) || 1))); // no most in the book: up to their whole track
 // taking that Stress (pp. 277 and 278): not without a Stress track or while Fatigued; past the maximum, the track fills
 // and a complication follows
 function shrugStress(c, k, n) {
@@ -1270,14 +1277,14 @@ function defendSuccesses(succ, c, attr) {
   return f.fails ? 0 : Math.max(0, succ - (f.on ? 1 : 0));
 }
 // Dying: Defeated with a Deadly Injury; dies at the end of the scene without medical attention. Minor NPCs and supporting
-// characters with no values are killed outright by a Deadly hit instead (p. 291), so they are never Dying.
+// characters with no values are killed outright by a Deadly hit instead (p. 291), so they are never Dying, unless they took the
+// Injury for a player character: then they need medical attention or die (p. 145; j.taken).
 const isDying = c =>
   !!c &&
   !!c.defeated &&
   c.kind !== "minor" &&
   c.kind !== "ship" &&
-  !(c.kind === "support" && !c.stressMax) &&
-  list(c.injuries).some(j => j.type === "Deadly");
+  list(c.injuries).some(j => j.type === "Deadly" && (j.taken || !(c.kind === "support" && !c.stressMax)));
 // ---- positions in a fight (pp. 286 to 289), kept on the character as c.stance:
 // prone (until they stand), reach (within Reach of an enemy: the GM sets it), aim (the round they took Aim, for an Attack
 // that turn), guard ({round}: attacks against them +1 Difficulty until the start of their next turn)
@@ -1332,10 +1339,11 @@ function aimReroll(c, round, weapon) {
   const q = wQual(weapon || {});
   return hasQ(q, "Inaccurate") ? 0 : hasQ(q, "Accurate") ? 2 : 1;
 }
-// Guard (p. 289): Insight + Security, Difficulty 0, or 1 to protect an ally within Reach; it lasts until the start of the
+// Guard (p. 289): Insight + Security, Difficulty 0, or 1 to protect an ally within Reach (not with Protective Instinct, Species
+// p. 121, which also gives back 2 Stress on the attempt); it lasts until the start of the
 // guarded character's next turn (ruling R17). The app sees a turn start when the GM picks them to act on their side's turn
 // (board.js focusOn), or at the latest with their first roll or their Turn done in a later round.
-const guardDiff = (self, other) => (self && other && self !== other ? 1 : 0);
+const guardDiff = (self, other) => (self && other && self !== other && !hasTalent(self, "Protective Instinct") ? 1 : 0);
 const guardEnds = (c, round) => !!stanceOf(c).guard && round > stanceOf(c).guard.round;
 
 // ---- Reputation in place of a department (p. 169): with someone who knows the character only by reputation, and never

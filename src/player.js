@@ -237,7 +237,7 @@ function pToxin() {
   openDlg(
     "Shrug off a toxin",
     html`<p>Superior Metabolism: take Stress to shrug off a toxin's effects. Most toxins need 1; the GM may rule a potent one needs more. Species Sourcebook p. 102.</p>
-      <div class="pRow">${[1, 2, 3].map(n => html`<button type="button" class="btn" data-pshrug="${String(n)}">${String(n)} Stress</button>`)}</div><p class="sub" id="pShMsg" aria-live="polite"></p>`
+      <div class="pRow">${[1, 2, 3, 4, 5, 6].map(n => html`<button type="button" class="btn" data-pshrug="${String(n)}">${String(n)} Stress</button>`)}</div><p class="sub" id="pShMsg" aria-live="polite"></p>`
   );
 }
 onDlg("pshrug", async el => {

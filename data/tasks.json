@@ -37,7 +37,7 @@
   "summary": "Only roll when the outcome is in doubt; otherwise just say yes or no.",
   "explain": "The game assumes trained officers succeed at their jobs when they have time and tools. When a player states a goal, you have three answers. Yes: it simply happens. No: it cannot be done right now, usually because something is missing. Maybe: success is uncertain, and that is the only case that needs dice.",
   "details": [
-   "A 'no' usually means missing time, tools, or access, not lack of skill. Tell the player what would change it to a 'maybe'.",
+   "A 'no' usually means missing time, tools, or access, not lack of skill.",
    "You may swap the attribute and department pairing when a player's approach calls for a different one."
   ],
   "keywords": [
@@ -100,7 +100,7 @@
   "page": 255,
   "cost": "First helper free",
   "summary": "Helpers each roll one d20 against their own target number, and their successes count only if the leader scores at least one.",
-  "explain": "One character leads the task and the others assist. Each assistant describes how they help, then rolls a single d20 using whatever attribute, department, and focus suits their contribution, which need not match the leader's. Their successes are added to the leader's total, but only when the leader gets at least one success alone.",
+  "explain": "One character leads the task and the others assist. Each assistant describes how they help. If you agree, they roll a single d20 using whatever attribute, department, and focus suits their contribution, which need not match the leader's. Their successes are added to the leader's total, but only when the leader gets at least one success alone.",
   "details": [
    "The first assistant is free. Each one after that costs 1 Momentum or adds 1 Threat.",
    "An assistant only ever rolls 1d20, and that die can cause a complication.",
@@ -150,9 +150,9 @@
   "title": "Complications and complication range",
   "group": "Attempting a task",
   "page": 258,
-  "cost": "2 Threat to avoid",
+  "cost": "Add 2 Threat to avoid",
   "summary": "Each die that rolls a 20 creates a problem after the task resolves, whether or not the task succeeded.",
-  "explain": "A complication is a new difficulty that arises from the attempt, normally a negative trait you place on the character or scene. It takes effect once the task is resolved and is separate from success or failure. If the player does not want it, or you have nothing fitting in mind, it can be traded for 2 Threat instead. Some circumstances widen the range of die results that cause complications without making the task itself harder.",
+  "explain": "A complication is a new difficulty that arises from the attempt, normally a negative trait you place on the character or scene. It takes effect once the task is resolved and is separate from success or failure. If the player does not want it, or you have nothing fitting in mind, add 2 Threat instead. Some circumstances widen the range of die results that cause complications without making the task itself harder.",
   "table": {
    "columns": [
     "Complication range",
@@ -251,7 +251,7 @@
   "group": "Difficulty",
   "page": 254,
   "summary": "Start at 1 for most tasks, then move it up or down for each trait or circumstance that matters, and always tell the players the number.",
-  "explain": "Difficulty is the number of successes needed. Pick a base figure for the task, usually 1, then look at the traits in play: each one that hinders raises it by 1 and each one that helps lowers it by 1. Some traits do not change the number at all but make the task possible or impossible. The assumed baseline is that the character has proper tools; lacking them makes the task harder or impossible.",
+  "explain": "Difficulty is the number of successes needed. Pick a base figure for the task, usually 1, then look at the traits in play: each one that hinders usually raises it by 1, and each one that helps usually lowers it by 1. Some traits do not change the number at all but make the task possible or impossible. The assumed baseline is that the character has proper tools; lacking them may make the task harder, or impossible.",
   "table": {
    "columns": [
     "Difficulty",
@@ -382,7 +382,7 @@
      "Take a second major action this turn. Any task in it is 1 Difficulty harder."
     ],
     [
-     "Extra minor action",
+     "Extra minor action (Immediate)",
      "1",
      "Take one more minor action this turn. No minor action may be repeated in a turn."
     ]
@@ -410,7 +410,7 @@
   "group": "Momentum",
   "page": 264,
   "summary": "Players may cover any Immediate Momentum spend by adding the same number of points to your Threat pool.",
-  "explain": "This is how players act when the pool is empty: they take a risk now and you get resources to cause trouble later. It works one for one, and a cost can be split between Momentum and Threat. It applies only to Immediate spends, in practice buying dice and keeping the initiative.",
+  "explain": "This is how players act when the pool is empty: they take a risk now and you get resources to cause trouble later. It works one for one, and a cost can be split between Momentum and Threat. It applies only to Immediate spends, mainly buying dice, keeping the initiative, an extra minor action, and crossing difficult terrain or obstacles.",
   "details": [
    "After the dice are rolled, a player can only spend Momentum they earned or have in the pool. They cannot add Threat to pay for Obtain Information, extra damage, or other spends that are not Immediate."
   ],
@@ -503,7 +503,7 @@
   "group": "Determination",
   "page": 262,
   "summary": "Directives are mission-wide values set by you, such as standing orders, that any player may use to spend or gain Determination.",
-  "explain": "A Directive belongs to the whole group for one mission. It represents an order, a restriction, or a principle of the service, with the Prime Directive as the classic case. Players use a Directive exactly as they would a personal value: acting with its backing to spend Determination, taking a complication from following it, or knowingly breaking it for good reason.",
+  "explain": "A Directive belongs to the whole group for one mission. It represents an order, a restriction, or a principle of the service, with the Prime Directive as the classic case. Players use a Directive exactly as they would a personal value: acting with its backing to spend Determination, taking a complication from following it, or knowingly breaking it for good reason and facing the consequences.",
   "keywords": [
    "prime directive",
    "orders",
@@ -711,7 +711,7 @@
   "group": "Challenges and extended tasks",
   "page": 268,
   "summary": "A challenge is a problem broken into two or more key tasks that must all succeed, often in a set order.",
-  "explain": "Use a challenge when one roll would be too little for the problem. Decide the key tasks, the Difficulty of each, whether they must be done in sequence, and what failure means for each one: try again, or succeed at cost with a trait that makes later steps harder. Players may also attempt side tasks that do not count toward completion but remove complications, set up traits, or build Momentum.",
+  "explain": "Use a challenge when one roll would be too little for the problem. Decide the key tasks, the Difficulty of each, whether they must be done in sequence, and what failure means for each one: try again, or succeed at cost with a trait that makes later steps harder. If you allow it, players may also attempt side tasks that do not count toward completion but remove complications, set up traits, or build Momentum.",
   "details": [
    "Group challenge: once a character has attempted or assisted a task, they cannot assist again, and each further task they attempt is 1 Difficulty harder, stacking each time. This pushes the whole crew to take part."
   ],
@@ -756,7 +756,7 @@
   "group": "Challenges and extended tasks",
   "page": 271,
   "summary": "One big job done under pressure. Draw a row of boxes; each successful roll fills some, and the job is done when all are filled.",
-  "explain": "Use an extended task for work that would be routine with time to spare but is being done in danger or in a hurry. Think of it as a hit-point bar for a problem.\nYou set three numbers. The progress track is how many boxes there are (the size of the job). The Difficulty is what each roll must beat. Resistance, if any, is how many boxes are knocked off each success because the job is stubborn.\nImpact is how many boxes one success fills: the character's rating in the department they rolled.",
+  "explain": "Use an extended task for work that would be routine with time to spare but is being done in danger or in a hurry. Think of it as a hit-point bar for a problem.\nYou set three numbers. The progress track is how many boxes there are (the size of the job). The Difficulty is the number of successes each roll needs. Resistance, if any, is how many boxes are knocked off each success because the job is stubborn.\nImpact is how many boxes one success fills: the character's rating in the department they rolled.",
   "steps": [
    "The character attempts a task against the extended task's Difficulty.",
    "On a success, or a success at cost, work out Impact: the rating of the department used. If the ship assisted, its department may be used instead.",
@@ -785,7 +785,7 @@
   "group": "Challenges and extended tasks",
   "page": 272,
   "summary": "Two marked boxes on a progress track, at the halfway and three-quarter points. When progress reaches one, you change the situation.",
-  "explain": "A breakthrough is a milestone, not a roll. You mark two boxes on the progress track in advance. The moment the players' progress reaches a marked box, something about the job changes, and you decide what. It might get easier because they have cracked the hard part, harder because a new problem surfaces, or simply different.\nBreakthroughs are optional. Their purpose is to stop a long extended task from being the same roll five times in a row.\nTypical changes: the Difficulty or Resistance moves by 1, the next success gets +2 Impact, a trait appears or disappears, or an event happens such as enemies arriving. The Gamemaster section lists these under 'Extended tasks: when to use them and breakthrough effects'.",
+  "explain": "A breakthrough is a milestone, not a roll. You mark two boxes on the progress track in advance. The moment the players' progress reaches a marked box, something about the job changes, and you decide what. It might get easier because they have cracked the hard part, harder because a new problem surfaces, or simply different.\nBreakthroughs are optional.\nTypical changes: the Difficulty or Resistance moves by 1, the next roll gets +2 Impact, a trait appears or disappears, or an event happens such as enemies arriving. The Gamemaster section lists these under 'Extended tasks: when to use them and breakthrough effects'.",
   "details": [
    "First breakthrough: the halfway box, rounding up. On a 12-box track it is box 6; on a 9-box track, box 5.",
    "Second breakthrough: halfway through the boxes left after the first, rounding up. On a 12-box track it is box 9."

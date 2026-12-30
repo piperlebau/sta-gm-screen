@@ -96,7 +96,7 @@
   "details": [
    "Other effects a trait can justify: extra damage or a damage quality, more or less Protection or Resistance, a wider complication range, heavier consequences.",
    "Optional: mark a trait beneficial (cheaper Momentum spends, a bonus on an extended task, acting through a team) or detrimental (blocks an option such as keeping the initiative or assisting, or lowers Protection or Resistance).",
-   "Traits last while true. Location traits can carry into the next scene; situation traits rarely outlast the scene."
+   "Traits last while true. Location traits can carry into the next scene; situation traits end with the scene."
   ],
   "example": "An enemy has the complication Shield Generator Damaged. You rule that attacks against it gain Piercing.",
   "keywords": [
@@ -114,7 +114,7 @@
   "group": "Running scenes",
   "page": 322,
   "summary": "Keep a list of the characters' values and build pressure on them; set Directives to shape the mission.",
-  "explain": "Before a session, check the list for values that clash between two characters, bonds that could be strained, values an adversary or situation could test, and values that conflict with a Directive. A handful of such moments per adventure is enough, and whoever missed out gets priority next time. Specific NPCs, especially returning ones, are the easiest way to apply pressure.",
+  "explain": "Before a session, check the list for values that clash between two characters, bonds that could be strained, values an adversary or situation could test, and values that conflict with a Directive. A handful of such moments per adventure is enough, and whoever missed out gets priority next time. Specific NPCs, especially returning ones, are an easy way to apply pressure.",
   "table": {
    "columns": [
     "Directive type",
@@ -130,7 +130,7 @@
     [
      "Prohibition",
      "An action command forbids, such as the Prime Directive",
-     "An extra way to earn Determination, by taking a complication or by challenging it"
+     "An extra way to earn Determination, by taking a complication, or by challenging it and facing the consequences later"
     ]
    ]
   },
@@ -234,12 +234,12 @@
     [
      "Create a complication",
      "2",
-     "Must follow from something that just happened."
+     "Must come naturally from the current situation. A failed task or an NPC's action is a good moment."
     ],
     [
      "Minor NPC reinforcement",
      "1 each",
-     "Arrive at the start of a round and can act in it."
+     "There must be a logical reason they arrive. They arrive at the start of a round and can act in it."
     ],
     [
      "Notable NPC reinforcement",
@@ -259,7 +259,7 @@
     [
      "Escalation option on an NPC",
      "1",
-     "Adds one listed upgrade to one NPC as it enters."
+     "Adds one listed upgrade to one NPC as it enters. An option marked with a number costs that much."
     ],
     [
      "Extra NPC ship task with the same system",
@@ -286,7 +286,7 @@
   "group": "Threat",
   "page": 326,
   "summary": "Seven kinds of environmental and story effects, from flickering lights to ending the scene outright.",
-  "explain": "These use what you already described in the scene. Pick the smallest effect that does the job.",
+  "explain": "These use what you already described in the scene.",
   "table": {
    "columns": [
     "Effect",
@@ -460,7 +460,7 @@
   "group": "Extended tasks and challenges",
   "page": 331,
   "summary": "A trouble track that fills when things go wrong, ending in something bad such as an alarm or a collapse.",
-  "explain": "This is an extended task in reverse. Nobody rolls against it. You define the triggers, usually failed tasks, complications, risky actions, or certain NPC actions. Each trigger marks spaces equal to the consequence's Impact, which is normally 3 or 4, less any Resistance.",
+  "explain": "This is an extended task in reverse. Nobody rolls against it. You define the triggers, usually failed tasks, complications, risky actions, or certain NPC actions. Each trigger marks spaces equal to the consequence's Impact, which is normally 3 or 4, less any Resistance, to a minimum of 1.",
   "table": {
    "columns": [
     "Setback effect",
@@ -599,7 +599,7 @@
   },
   "details": [
    "NPCs have no Stress and no Determination.",
-   "When an NPC's value works against them, add 3 to their Personal Threat. When it helps, they may spend 3 Threat for a Determination effect.",
+   "When an NPC's value works against them, add 3 to their Personal Threat. They also suffer a complication (Allies and Adversaries p. 12). When it helps, they may spend 3 Threat for a Determination effect.",
    "Notable and Major NPCs may also spend Threat to avoid a consequence, as with an Injury; a Notable NPC once a scene for both together (p. 278)."
   ],
   "keywords": [
@@ -731,7 +731,7 @@
   "page": 347,
   "cost": "1 Threat",
   "summary": "Spend 1 Threat as an NPC enters to give it one of its listed Escalation upgrades.",
-  "explain": "Many stat blocks mark heavier weapons or abilities as Escalation. Each costs 1 Threat, applied to one NPC of that type when it joins the scene. For ship battles, compare turns: an NPC ship acts once per point of Scale, so one Scale 3 ship gets about half the turns of a typical player crew. Small ships should come in groups whose combined Scale matches or exceeds the players' ship. Avoid giving your side far more turns than the players have.",
+  "explain": "Many stat blocks mark heavier weapons or abilities as Escalation. Each costs 1 Threat, applied to one NPC of that type when it joins the scene. An option marked with a number costs that much. For ship battles, compare turns: an NPC ship acts once per point of Scale, so one Scale 3 ship gets about half the turns of a typical player crew. Small ships should come in groups whose combined Scale matches or exceeds the players' ship. Avoid giving your side far more turns than the players have.",
   "keywords": [
    "escalation",
    "upgrade npc",
@@ -746,7 +746,7 @@
   "group": "NPC special abilities",
   "page": 349,
   "summary": "The 'Special rules' lines at the end of a stat block: named abilities that let that NPC bend the normal rules, like talents do for players.",
-  "explain": "Every NPC stat block ends with a short list headed Special Rule or Special Rules. Each one is an exception to the normal rules that applies only to that NPC. They are what make a Klingon fight differently from a Romulan who has the same numbers. Read them before the scene starts, because most of them tell you when to spend Threat.\nThey come from three places. Species abilities and talents are shared with player characters of that species and are described in the talents chapter. General NPC rules are simple templates such as 'this task is easier' or 'first extra die is free'. Creature rules cover non-humanoid traits such as flight or natural armour.",
+  "explain": "Every NPC stat block ends with a short list headed Special Rule or Special Rules. Each one is an exception to the normal rules that applies only to that NPC. They are what make a Klingon fight differently from a Romulan who has the same numbers. Read them before the scene starts: some cost Threat to use.\nThey come from three places. Species abilities and talents are shared with player characters of that species. The abilities are in the species entries (pp. 100 to 113); the talents are in the talents chapter. General NPC rules are simple templates such as 'this task is easier' or 'first extra die is free'. Creature rules cover non-humanoid traits such as flight or natural armour.",
   "table": {
    "columns": [
     "Kind",
@@ -778,7 +778,7 @@
   },
   "details": [
    "A stat block that says 'see page X' points to the full text of a talent or a special rule on that page.",
-   "'Escalation' in a stat block is different: it marks optional upgrades that cost you 1 Threat to switch on.",
+   "'Escalation' in a stat block is different: it marks optional upgrades you can add as the NPC enters, for 1 Threat, or the number shown.",
    "A number after a rule's name, such as Menacing 2 or Camouflaged 1, is how strong it is."
   ],
   "keywords": [
@@ -822,7 +822,7 @@
     ],
     [
      "Substitution",
-     "On a chosen task, use a different named department, or a focus with a different department."
+     "On a chosen task, use a different named department, a focus with a different department, or both."
     ],
     [
      "Threatening",
@@ -868,7 +868,7 @@
     ],
     [
      "Aquatic",
-     "In liquid, moves up to two zones with a minor action and cannot drown there."
+     "In liquid, moves up to two zones with a minor action and cannot drown. Out of liquid, it can."
     ],
     [
      "Camouflaged X",
@@ -1000,7 +1000,7 @@
    "rows": [
     [
      "Immune to cold",
-     "No Stress or Injuries from extreme cold."
+     "Unaffected by extreme cold, including its Stress and Injuries."
     ],
     [
      "Immune to disease",
@@ -1012,7 +1012,7 @@
     ],
     [
      "Immune to heat",
-     "No Stress or Injuries from extreme heat or fire."
+     "Unaffected by extreme heat, including Stress and Injuries from fire."
     ],
     [
      "Immune to pain",
@@ -1020,7 +1020,7 @@
     ],
     [
      "Immune to poison",
-     "No Stress or Injuries from toxins."
+     "Unaffected by any poison, venom or toxin, including Stress and Injuries from them."
     ],
     [
      "Immune to vacuum",

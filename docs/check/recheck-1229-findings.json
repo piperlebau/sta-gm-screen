@@ -1,0 +1,1363 @@
+[
+ {
+  "rid": "D87",
+  "where": "gm.json[3]",
+  "verdict": "Wrong",
+  "note": "The app says situation traits rarely outlast the scene, which leaves room for exceptions. Core pp. 251 and 321 both make the end of the scene the outer limit for them. The app's own Traits entry (tasks.json[19]) has it right. Everything else in the entry matches.",
+  "pages": [
+   [
+    "core",
+    251
+   ],
+   [
+    "core",
+    321
+   ],
+   [
+    "core",
+    322
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D88",
+  "where": "gm.json[4]",
+  "verdict": "Incomplete",
+  "note": "The Prohibition row says a player can earn Determination by challenging the Directive but leaves out that the consequences come later (p. 323). Wording only: the app calls specific NPCs the easiest way to apply pressure; the book says an easy way.",
+  "pages": [
+   [
+    "core",
+    322
+   ],
+   [
+    "core",
+    323
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D90",
+  "where": "gm.json[6]",
+  "verdict": "Wrong",
+  "note": "The complication row says it must follow from something that just happened. The must is only that it comes naturally from the current situation (pp. 265, 326); \"because something happened\" is a rule of thumb, and nothing says \"just\". Page 265's own example takes a complication from a standing radiation trait. The reinforcement rows also leave out p. 265's need for a logical reason, which tasks.json[18] states.",
+  "pages": [
+   [
+    "core",
+    265
+   ],
+   [
+    "core",
+    326
+   ],
+   [
+    "screen",
+    2
+   ],
+   [
+    "sheets",
+    2
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D91",
+  "where": "gm.json[7]",
+  "verdict": "Wrong",
+  "note": "The table matches in every row. The line \"Pick the smallest effect that does the job\" is the app's own advice: pp. 326 to 328 give no such guidance and no ruling covers it.",
+  "pages": [
+   [
+    "core",
+    326
+   ],
+   [
+    "core",
+    327
+   ],
+   [
+    "core",
+    328
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D94",
+  "where": "gm.json[10]",
+  "verdict": "Incomplete",
+  "note": "The app takes Resistance off Impact with no floor. Extended tasks never go below 1 (p. 271), consequences share that structure (p. 331), and ruling R166 sets the minimum of 1.",
+  "pages": [
+   [
+    "core",
+    271
+   ],
+   [
+    "core",
+    331
+   ],
+   [
+    "core",
+    332
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D96",
+  "where": "gm.json[12]",
+  "verdict": "Incomplete",
+  "note": "When an NPC's value works against it, the app only adds 3 Personal Threat. Allies and Adversaries p. 12, restating that rule, has the NPC suffer a complication as well. Core p. 346 leaves the complication out, so this is a condition from another book. The rest matches.",
+  "pages": [
+   [
+    "aa",
+    12
+   ],
+   [
+    "core",
+    346
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D99",
+  "where": "gm.json[15]",
+  "verdict": "Incomplete",
+  "note": "The app says each Escalation option costs 1 Threat. Xirel's pistol (Allies and Adversaries p. 75) is marked 2, and ruling R128 makes a numbered option cost its number. gm.json[6] and gm.json[16] repeat the flat 1.",
+  "pages": [
+   [
+    "aa",
+    75
+   ],
+   [
+    "core",
+    347
+   ],
+   [
+    "core",
+    348
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D100",
+  "where": "gm.json[16]",
+  "verdict": "Wrong",
+  "note": "Two statements fail. Species abilities are not in the talents chapter: they are in the species entries on pp. 100 to 113 (pp. 348, 349), and only the talents start on p. 149. And most stat-block special rules do not tell the GM when to spend Threat: in Core pp. 353 to 362 about 12 of 51 entries mention Threat at all, and p. 358's Cardassian rules never do. The flat 1 Threat for Escalation also ignores numbered options (R128).",
+  "pages": [
+   [
+    "core",
+    349
+   ],
+   [
+    "core",
+    358
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D101",
+  "where": "gm.json[17]",
+  "verdict": "Incomplete",
+  "note": "Substitution reads as one or the other; p. 349 allows either or both. All other rows match.",
+  "pages": [
+   [
+    "core",
+    349
+   ],
+   [
+    "core",
+    351
+   ],
+   [
+    "core",
+    352
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D102",
+  "where": "gm.json[18]",
+  "verdict": "Incomplete",
+  "note": "The Aquatic row leaves out its drawback: out of liquid the creature can drown (p. 350). The other 24 rows match; the machine misprint note follows R116, Natural Protection R72, Threat gesture R13.",
+  "pages": [
+   [
+    "core",
+    350
+   ],
+   [
+    "core",
+    351
+   ],
+   [
+    "core",
+    352
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D103",
+  "where": "gm.json[19]",
+  "verdict": "Incomplete",
+  "note": "Cold, heat and poison immunity cover every effect from that source, with Stress and Injuries as part of it (p. 351). The app limits them to Stress and Injuries, so penalties or traits from cold, heat or poison would wrongly still apply. The other rows match.",
+  "pages": [
+   [
+    "core",
+    351
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D902",
+  "where": "tasks.json[1]",
+  "verdict": "Wrong",
+  "note": "Only one line fails: telling the GM to say what would turn a no into a maybe is the app's own advice, not on p. 253 or anywhere the lookup finds, and no ruling covers it. The player version's line about asking what would change it is the same addition. The rest matches.",
+  "pages": [
+   [
+    "core",
+    253
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D904",
+  "where": "tasks.json[3]",
+  "verdict": "Incomplete",
+  "note": "Both versions go straight from describing the help to rolling. Page 255 makes the assist depend on the GM agreeing, and Quickstart p. 13 gives the GM the final say. The player version needs this most.",
+  "pages": [
+   [
+    "core",
+    255
+   ],
+   [
+    "core",
+    256
+   ],
+   [
+    "qs",
+    13
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D906",
+  "where": "tasks.json[5]",
+  "verdict": "Wrong",
+  "note": "Cost wording only. The cost line says 2 Threat to avoid, and the text says traded for 2 Threat; neither says the player adds it, so on a GM screen it reads as a payment (addendum check 1; pp. 258, 264). The player version has no cost of its own, so it inherits the same line. The rules in the entry match.",
+  "pages": [
+   [
+    "core",
+    258
+   ],
+   [
+    "core",
+    259
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D908",
+  "where": "tasks.json[7]",
+  "verdict": "Unclear",
+  "note": "ruling premise: R115 calls the no-second-re-roll limit the Xindi-Reptilian talent's own. Species p. 125 says the opposite: it describes the limit as the normal rule. Core p. 253 is silent. The GM version leaves out that the talent calls it normal, and the player version flatly allows re-rolling a die twice. Worth asking the owner again.",
+  "pages": [
+   [
+    "core",
+    253
+   ],
+   [
+    "species",
+    125
+   ]
+  ],
+  "outcome": "open: ask her (R115's premise: Species p. 125 calls the limit normal)"
+ },
+ {
+  "rid": "D910",
+  "where": "tasks.json[9]",
+  "verdict": "Wrong",
+  "note": "Two fixed effects the book leaves open, in both the GM and player versions. The app says every hindering trait adds 1 and every helpful one takes off 1; p. 321 gives that as the common effect, and a trait may do something else. It also says missing tools make a task harder or impossible, where p. 256 says they may. The table and example match.",
+  "pages": [
+   [
+    "core",
+    254
+   ],
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    321
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D913",
+  "where": "tasks.json[12]",
+  "verdict": "Incomplete",
+  "note": "The Extra minor action row is not marked Immediate. Page 298 marks it Immediate, p. 288 lets Threat pay for it, and ruling R03 allows that. As written, a reader would think it needs a successful task and Momentum only. Both versions share the table. The other six rows match.",
+  "pages": [
+   [
+    "core",
+    260
+   ],
+   [
+    "core",
+    288
+   ],
+   [
+    "core",
+    298
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D914",
+  "where": "tasks.json[13]",
+  "verdict": "Wrong",
+  "note": "Both versions say the Immediate spends are, in practice, buying dice and keeping the initiative. Page 264 lists those two, but the extra minor action is Immediate (p. 298, payable with Threat under R03) and so is crossing difficult terrain or an obstacle (p. 287). The rest matches.",
+  "pages": [
+   [
+    "core",
+    264
+   ],
+   [
+    "core",
+    287
+   ],
+   [
+    "core",
+    288
+   ],
+   [
+    "core",
+    298
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D917",
+  "where": "tasks.json[16]",
+  "verdict": "Incomplete",
+  "note": "Both versions mention knowingly breaking a Directive for good reason but leave out that the character must be willing to face the consequences (pp. 262, 323). A player choosing to challenge one needs that.",
+  "pages": [
+   [
+    "core",
+    262
+   ],
+   [
+    "core",
+    323
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D923",
+  "where": "tasks.json[22]",
+  "verdict": "Incomplete",
+  "note": "The GM version says players may also attempt side tasks, as if by right. Page 268 leaves it to the GM's discretion. The player version has this right. The rest matches.",
+  "pages": [
+   [
+    "core",
+    268
+   ],
+   [
+    "core",
+    269
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D925",
+  "where": "tasks.json[24]",
+  "verdict": "Wrong",
+  "note": "Both versions say each roll must beat the Difficulty. Equalling it is enough (p. 257). Everything else, including the example, matches p. 271.",
+  "pages": [
+   [
+    "core",
+    257
+   ],
+   [
+    "core",
+    271
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D926",
+  "where": "tasks.json[25]",
+  "verdict": "Wrong",
+  "note": "Both versions give the +2 Impact to the next success. Page 330 gives it to the next roll, so a failed roll uses it up; gm.json[9] says it correctly. The line about not repeating the same roll five times is the app's own reading of the purpose. The rest matches.",
+  "pages": [
+   [
+    "core",
+    272
+   ],
+   [
+    "core",
+    330
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D43",
+  "where": "conflict.json[0]",
+  "verdict": "Page",
+  "note": "Rules are right, both versions. The ban on repeating a minor action in a turn is only on p. 260, but the text cites pp. 288 and 293 for it (the player version cites them for exactly that); add p. 260. Side note: a creature with a higher Initiative rating acts more than once a round (p. 351), a specific exception to the general one-turn rule quoted here.",
+  "pages": [
+   [
+    "core",
+    260
+   ],
+   [
+    "core",
+    264
+   ],
+   [
+    "core",
+    277
+   ],
+   [
+    "core",
+    288
+   ],
+   [
+    "core",
+    293
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D46",
+  "where": "conflict.json[3]",
+  "verdict": "Incomplete",
+  "note": "Both versions: the table lets anyone spend Momentum on their own Stress, but a Fatigued character can only recover by resting or through an ally (same passage; the app has it only in the Fatigued entry). Player version also says other ways come 'usually' at a cost; the book says there should always be one.",
+  "pages": [
+   [
+    "core",
+    278
+   ],
+   [
+    "qs",
+    20
+   ],
+   [
+    "sheets",
+    5
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D50",
+  "where": "conflict.json[7]",
+  "verdict": "Wrong",
+  "note": "Both versions: the book says communicators make distance trivial, but of scanners only that they can let you detect what you otherwise couldn't. It never says a scan ignores the range Difficulty, so 'scanning devices remove the distance problem' (GM details; the player explain says the same) is the app's own. The rest is right.",
+  "pages": [
+   [
+    "core",
+    286
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D51",
+  "where": "conflict.json[8]",
+  "verdict": "Incomplete",
+  "note": "Both versions: 'if you win, you can counterattack' leaves out its price, 2 Momentum (p. 290). Everything else is right.",
+  "pages": [
+   [
+    "core",
+    285
+   ],
+   [
+    "core",
+    287
+   ],
+   [
+    "core",
+    288
+   ],
+   [
+    "core",
+    290
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D52",
+  "where": "conflict.json[9]",
+  "verdict": "Incomplete",
+  "note": "A&A p. 17 (Vertical movement and falling) isn't in the item's page list but adds what the entry lacks: if a fall injures, it should be Deadly with severity half the metres fallen, rounded up, about 3 m a floor. It also lets that Injury be avoided, where Core p. 287 says it can't be, so the flat 'can't avoid' in both versions needs the owner's call (no ruling or book issue covers it).",
+  "pages": [
+   [
+    "aa",
+    17
+   ],
+   [
+    "core",
+    287
+   ]
+  ],
+  "outcome": "open: ask her (A&A p. 17 and Core p. 287 differ on falls)"
+ },
+ {
+  "rid": "D54",
+  "where": "conflict.json[11]",
+  "verdict": "Incomplete",
+  "note": "Both versions say a second major action costs 2 Momentum without the condition R98 fixes: it can only be bought after a successful task (p. 298; the Momentum-spends entry, conflict.json[16], already says so). The other pages are ship station actions.",
+  "pages": [
+   [
+    "core",
+    288
+   ],
+   [
+    "core",
+    289
+   ],
+   [
+    "core",
+    298
+   ],
+   [
+    "sheets",
+    9
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D56",
+  "where": "conflict.json[13]",
+  "verdict": "Wrong",
+  "note": "Wording only, but it points the wrong way: the Deadly row (shared by both versions, no player cell swap) says it costs the attacker 1 Threat. A player adds 1 Threat to the pool; only an NPC attacker spends it (p. 326). The attack entry already says 'adds'. The rest is right.",
+  "pages": [
+   [
+    "core",
+    290
+   ],
+   [
+    "core",
+    292
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D59",
+  "where": "conflict.json[16]",
+  "verdict": "Incomplete",
+  "note": "Both versions. (1) The extra minor action row isn't marked Immediate, and the text says only Immediate spends can be paid with Threat, so it reads as Momentum only; R03 (p. 298) and the app's own Minor actions entry allow 1 Threat. (2) 'All the usual spends work in a fight' misses that Reduce Time can't be used in an action scene (p. 260). Also, the GM version says Immediate spends are 'paid with Threat': a player adds it; the player version words this right.",
+  "pages": [
+   [
+    "core",
+    260
+   ],
+   [
+    "core",
+    278
+   ],
+   [
+    "core",
+    290
+   ],
+   [
+    "core",
+    293
+   ],
+   [
+    "core",
+    298
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D60",
+  "where": "conflict.json[17]",
+  "verdict": "Unclear",
+  "note": "ruling premise: R08 and R114 contradict each other, and both are active. R08 (revised 12-27) says a resister who wins gets no further effect and no Momentum; R114 says they keep Momentum (p. 256) as well. Both versions say 'nothing more happens', which follows R08 and p. 280 (so does social.js:164) but not R114. Everything else matches the pages.",
+  "pages": [
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    279
+   ],
+   [
+    "core",
+    280
+   ],
+   [
+    "core",
+    281
+   ]
+  ],
+  "outcome": "open: ask her (R08 and R114 contradict each other; the app follows R08)"
+ },
+ {
+  "rid": "D61",
+  "where": "conflict.json[18]",
+  "verdict": "Wrong",
+  "note": "GM version only: the bullet on lies ends with the liar's complication range widening by 1, and the next bullet says each accepted piece of evidence 'does the same'. Evidence never widens the range (p. 282); it only adds the extra success and Stress. The player version already words it right. The rest follows R05 and R07.",
+  "pages": [
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    279
+   ],
+   [
+    "core",
+    280
+   ],
+   [
+    "core",
+    281
+   ],
+   [
+    "core",
+    282
+   ],
+   [
+    "core",
+    283
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D64",
+  "where": "gear.json[0]",
+  "verdict": "Incomplete",
+  "note": "Both versions say extra gear is free when there is no time pressure and never say its Escalation is still added, which is R83 (and what the app's own gear dialog and phone text do). Note that p. 238 itself says the gear is free without that reservation; R83 reads p. 239's 'when obtained' over it. Everything else is right.",
+  "pages": [
+   [
+    "core",
+    238
+   ],
+   [
+    "core",
+    239
+   ],
+   [
+    "core",
+    240
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D66",
+  "where": "gear.json[2]",
+  "verdict": "Incomplete",
+  "note": "GM version only: the line on 'Escalation 1' weapons says you pay 1 Threat to give the NPC the weapon, without the timing. Page 347 (uncited here) allows it when the NPC is brought into the scene, one option for one NPC of that type. The quality table is right in both versions; pp. 226 and 227 and TM p. 17 are starship or mine qualities of the same names.",
+  "pages": [
+   [
+    "core",
+    241
+   ],
+   [
+    "core",
+    242
+   ],
+   [
+    "core",
+    347
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D67",
+  "where": "gear.json[3]",
+  "verdict": "Wrong",
+  "note": "The whole table matches p. 243. What's off is the explain line in both versions: it says the costs apply when a weapon is fetched under time pressure, but by R83 only the Opportunity part does; the Escalation in the same column (heavy blade 1, rifle and grenade 2) is added either way. Settled: Jem'Hadar rifle 5 as gear, 4 in stat blocks (R108); 32nd-century rifle mode (R129). For the lead: TM pp. 102 to 104 describe several later disruptors (Klingon about 2260 on, Romulan and Cardassian from the 2360s, the Jem'Hadar pistol) as having a stun setting, while the Core table is Deadly only; the TM gives no statistics, and no ruling covers it. The toolkit, core 197 to 235 and 363 to 367 pages list starship weapons only.",
+  "pages": [
+   [
+    "aa",
+    53
+   ],
+   [
+    "core",
+    239
+   ],
+   [
+    "core",
+    241
+   ],
+   [
+    "core",
+    242
+   ],
+   [
+    "core",
+    243
+   ],
+   [
+    "core",
+    361
+   ],
+   [
+    "tm",
+    43
+   ],
+   [
+    "tm",
+    102
+   ],
+   [
+    "tm",
+    103
+   ],
+   [
+    "tm",
+    104
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D69",
+  "where": "gear.json[5]",
+  "verdict": "Incomplete",
+  "note": "Both versions: the universal translator row just says it is in communicators. The book dates that (late 23rd century on, p. 247; from the 2255 to 2270 model in TM p. 36), so in an Enterprise-era or early 23rd-century campaign the row is wrong; the gear list entry carries the date. Pattern enhancers follow R87. The rest is right.",
+  "pages": [
+   [
+    "core",
+    141
+   ],
+   [
+    "core",
+    245
+   ],
+   [
+    "core",
+    246
+   ],
+   [
+    "core",
+    247
+   ],
+   [
+    "tm",
+    36
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D75",
+  "where": "gearlist.json.items[12]",
+  "verdict": "Unclear",
+  "note": "Follows Core p. 247, but TM p. 36 (not in the item's page list) says the 2255 to 2270 communicators already had universal translation. That decides whether a Discovery or original-series crew has one built in. No ruling or book issue covers it; src/roster.js:1454 uses the same Core date.",
+  "pages": [
+   [
+    "core",
+    247
+   ],
+   [
+    "tm",
+    36
+   ]
+  ],
+  "outcome": "open: ask her (Core p. 247 and TM p. 36 date the built-in translator differently)"
+ },
+ {
+  "rid": "D78",
+  "where": "gearlist.json.items[16]",
+  "verdict": "Unclear",
+  "note": "The note keeps the book's own ambiguous wording (it can burn out 'when avoiding an Injury'), but R16 settled it as instead of avoiding, for Deadly Injuries only. The armour entry (gear.json[4]) and the Hit dialog follow R16, so this note tells the reader something different from the rest of the app. Match it to R16.",
+  "pages": [
+   [
+    "core",
+    239
+   ],
+   [
+    "core",
+    244
+   ],
+   [
+    "core",
+    245
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "C1687",
+  "where": "src/rules.js:154",
+  "verdict": "Incomplete",
+  "note": "Code comment only, nothing shown and no number wrong: it gives the one-character limit flatly, but p. 178 lets the GM allow more. The ship's own assist not costing anything is right.",
+  "pages": [
+   [
+    "core",
+    178
+   ],
+   [
+    "core",
+    302
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D708",
+  "where": "starships.json[0]",
+  "verdict": "Wrong",
+  "note": "GM and player version: the example is wrong. Surgery in sickbay is the one case p. 190 names where the ship can assist (Sensors or Computers + Medicine), and the app's own 'Stations and facilities' entry says so. Everything else matches. Listed pages without the rule: c23 77 and the tm pages use the words in passing.",
+  "pages": [
+   [
+    "core",
+    178
+   ],
+   [
+    "core",
+    180
+   ],
+   [
+    "core",
+    181
+   ],
+   [
+    "core",
+    182
+   ],
+   [
+    "core",
+    190
+   ],
+   [
+    "core",
+    256
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D709",
+  "where": "starships.json[1]",
+  "verdict": "Incomplete",
+  "note": "The entry starts its Scale range at shuttles and says to use the formulas to check or build a ship, but the Resistance and Crew Support formulas don't hold for small craft: 0 Resistance and no Crew Support (p. 232). The small-craft cards and the code do have this; this table doesn't. GM and player version alike. The other listed pages are stat blocks, indexes or passing uses.",
+  "pages": [
+   [
+    "core",
+    182
+   ],
+   [
+    "core",
+    185
+   ],
+   [
+    "core",
+    186
+   ],
+   [
+    "core",
+    223
+   ],
+   [
+    "core",
+    226
+   ],
+   [
+    "core",
+    232
+   ],
+   [
+    "core",
+    296
+   ],
+   [
+    "core",
+    309
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D711",
+  "where": "starships.json[3]",
+  "verdict": "Incomplete",
+  "note": "Three dropped qualifiers. (1) Operations and Tactical drop 'usually' for the ship's assist, and list things that use a different pair: transporters are Sensors + Science (p. 190), regenerating shields Structure + Engineering (p. 303), tractor beam Structure + Security (p. 305). (2) Holodeck: the separate Threat pool is the GM's option, for extended simulations, not automatic (p. 189). (3) Main engineering: 'most' bridge functions, not all (p. 188). Same in the player version. Core 220 and 224 mention shuttlebays and lab talents, 196, 198, 199, 231 and the other books use the words in passing. Science lab follows R171.",
+  "pages": [
+   [
+    "core",
+    186
+   ],
+   [
+    "core",
+    187
+   ],
+   [
+    "core",
+    188
+   ],
+   [
+    "core",
+    189
+   ],
+   [
+    "core",
+    190
+   ],
+   [
+    "core",
+    303
+   ],
+   [
+    "core",
+    305
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D715",
+  "where": "starships.json[7]",
+  "verdict": "Wrong",
+  "note": "Wording of the Threat direction (addendum check 1): the GM text says the cost 'may be paid with Threat' and 'if the crew pays with Threat'; the book has the crew ADD Threat (p. 297). The player version says 'add' in the first place but still 'if you pay with Threat' in the hazard line. Numbers and conditions are right. The rule and cost table are on p. 297; the entry cites 296, where the section starts.",
+  "pages": [
+   [
+    "core",
+    296
+   ],
+   [
+    "core",
+    297
+   ],
+   [
+    "core",
+    302
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D716",
+  "where": "starships.json[8]",
+  "verdict": "Page",
+  "note": "GM version: the pursuit note says the book's example is on p. 295; it is on p. 296 (the rule text is on 295). Issue B02 and R95's audit note already say 296, but R95's own ruling text still says 295. The tie itself follows R95. Player version is correct.",
+  "pages": [
+   [
+    "core",
+    295
+   ],
+   [
+    "core",
+    296
+   ],
+   [
+    "core",
+    302
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D717",
+  "where": "starships.json[9]",
+  "verdict": "Incomplete",
+  "note": "The entry gives only critical damage (total breaches over the Scale). p. 348 says an NPC ship is also defeated when one system has more breaches than half its Scale. The code does this (npcShipBeaten, R43); neither the GM nor the player entry says it. A&A p. 13 (a named NPC may take one of the ship's turns) is an option, not a missing condition. Stat-block pages 209, 363 to 367 and toolkit 22 are consistent.",
+  "pages": [
+   [
+    "core",
+    296
+   ],
+   [
+    "core",
+    298
+   ],
+   [
+    "core",
+    308
+   ],
+   [
+    "core",
+    311
+   ],
+   [
+    "core",
+    348
+   ],
+   [
+    "tm",
+    19
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D718",
+  "where": "starships.json[10]",
+  "verdict": "Incomplete",
+  "note": "A second seat 'exists if' the department is 4 or higher; the book says a ship 'may have' one at 4+ (pp. 301, 303, 304, 305), so the rating allows it and the group's bridge layout (p. 194) decides. R49 covers merged stations, not this. Small. Same text in the player version. The astrometrics lab (c24 23) is a talent; the other pages use the words in passing.",
+  "pages": [
+   [
+    "core",
+    299
+   ],
+   [
+    "core",
+    301
+   ],
+   [
+    "core",
+    303
+   ],
+   [
+    "core",
+    304
+   ],
+   [
+    "core",
+    305
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D721",
+  "where": "starships.json[13]",
+  "verdict": "Incomplete",
+  "note": "This row gives Damage Control as Difficulty 2, +1 'per extra potency' only (the wording of pp. 301 and 303). p. 312 sets it at 2, +1 for each additional breach to the same system, which is what the active ruling R146, the 'Damage control and repairs' entry and the app's breach dialog use. Two separate breaches on one system read as Difficulty 2 here and 3 there. Same table in the player version.",
+  "pages": [
+   [
+    "core",
+    301
+   ],
+   [
+    "core",
+    312
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D722",
+  "where": "starships.json[14]",
+  "verdict": "Wrong",
+  "note": "GM version only, the intro line: it says the helm's maneuvers change attacks 'for the rest of the round'. Attack Pattern and Evasive Action last until the helm's next turn, which runs into the next round (p. 302; R38 and R39 build on that). The table below it has the right timing, and the player version drops the line. The rest is correct.",
+  "pages": [
+   [
+    "core",
+    302
+   ],
+   [
+    "core",
+    309
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D723",
+  "where": "starships.json[15]",
+  "verdict": "Incomplete",
+  "note": "The Damage Control row gives Damage Control as Difficulty 2, +1 'per extra potency' only (the wording of pp. 301 and 303). p. 312 sets it at 2, +1 for each additional breach to the same system, which is what the active ruling R146, the 'Damage control and repairs' entry and the app's breach dialog use. Two separate breaches on one system read as Difficulty 2 here and 3 there. Same table in the player version.",
+  "pages": [
+   [
+    "core",
+    303
+   ],
+   [
+    "core",
+    312
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D725",
+  "where": "starships.json[17]",
+  "verdict": "Incomplete",
+  "note": "Only the alert line, in both versions: it says an alert raises shields and arms weapons, which is Red only; Yellow raises shields without arming weapons. The next highest-ranking character present can also declare it, not just the captain (Toolkit p. 29; R97 lists Red, Yellow or none). The station actions are all correct.",
+  "pages": [
+   [
+    "core",
+    305
+   ],
+   [
+    "toolkit",
+    29
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D727",
+  "where": "starships.json[19]",
+  "verdict": "Incomplete",
+  "note": "The shaken result is chosen or rolled by the captain or the highest-ranking character aboard (pp. 308, 309); both versions name only the commanding officer, which leaves no one when the captain is off the ship. Everything else is correct. p. 298 and TM p. 19 only touch the ship's turns and Reserve Power.",
+  "pages": [
+   [
+    "core",
+    306
+   ],
+   [
+    "core",
+    308
+   ],
+   [
+    "core",
+    309
+   ],
+   [
+    "core",
+    310
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D730",
+  "where": "starships.json[22]",
+  "verdict": "Wrong",
+  "note": "Contradicts the active ruling R99 (revised 12-28) and the app's own code: the distance the rammer moved adds to BOTH ships' damage, as in the p. 309 example, where the target that never moved still deals Scale 6 + 1. The summary says each ship counts the zones 'it moved', and the example explains the 7 by giving the target two zones of movement of its own. Same in the player version (it keeps the summary and example). The entry also doesn't say half rounds up (R44). Listed stat-block pages 185, 202, 204, 363, 367 state no collision rule.",
+  "pages": [
+   [
+    "core",
+    302
+   ],
+   [
+    "core",
+    309
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D732",
+  "where": "starships.json[24]",
+  "verdict": "Incomplete",
+  "note": "Both responses can only be tried by characters in Engineering (p. 311); neither version says where you must be, and it costs a Change Position to get there from the bridge. The rest is correct.",
+  "pages": [
+   [
+    "core",
+    311
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D733",
+  "where": "starships.json[25]",
+  "verdict": "Incomplete",
+  "note": "GM version: 'half the remaining crew' in the round of the order; the book says at least half (p. 311). The player version and the Abandon ship action both already say 'at least half'. Small.",
+  "pages": [
+   [
+    "core",
+    311
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D734",
+  "where": "starships.json[26]",
+  "verdict": "Incomplete",
+  "note": "player version: the full-repair row drops the main text's 'days or more' and gives only about 6 hours per breach, and its summary does the same. R101 says to show both. The GM version shows both and is correct (R101, R146).",
+  "pages": [
+   [
+    "core",
+    310
+   ],
+   [
+    "core",
+    312
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "D736",
+  "where": "starships.json[28]",
+  "verdict": "Incomplete",
+  "note": "A ship must roll as soon as it moves within Close range of the mines, and again at the end of each round it stays there; both versions give only the end-of-round roll, so a ship passing through would never roll (TM p. 17). Also a loose term: Minelayer is a ship talent (TM p. 16), not a refit, which is a different rule (Core p. 217). All 14 table rows match p. 18.",
+  "pages": [
+   [
+    "tm",
+    16
+   ],
+   [
+    "tm",
+    17
+   ],
+   [
+    "tm",
+    18
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "C1711",
+  "where": "src/rules.js:290",
+  "verdict": "Wrong",
+  "note": "The first half is right. The comment then goes on (src/rules.js:291 and 292) to give as a ruling that shields count as raised and weapons as armed until someone takes Prepare. That is R30, replaced by R97: no alert, shields down and weapons not armed, until the captain declares one. The code follows R97 (ships.js:273, roster.js:1805, and the alert comment at rules.js:353); only this comment is stale. R30's stale markers don't catch this wording.",
+  "pages": [
+   [
+    "core",
+    305
+   ],
+   [
+    "toolkit",
+    29
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "C1740",
+  "where": "src/rules.js:622",
+  "verdict": "Wrong",
+  "note": "Tested the function: with support true, Constant Presence's requirement gives {ok: false} with no gm flag, because the 'supporting character only' pattern fails everyone before the support flag is looked at. So a supporting character with two values and two other talents, the very one p. 149 allows, is shown \"doesn't meet\" when brought back (support.js) or trained (develop.js), and the log says the GM allowed an unmet requirement. Lesser: a requirement that is just a species ('Deltan', 'Horta', 'Brikar', 'Hologram') gives \"the GM's call\" even for that species, though the book asks nothing more (Species p. 39); the builder isn't affected because it treats own-species talents separately. The rest of the function matches.",
+  "pages": [
+   [
+    "core",
+    149
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "C1746",
+  "where": "src/rules.js:705",
+  "verdict": "Wrong",
+  "note": "Comment only. The line itself is right, but its next sentence says requirements and a veto are both the GM's and that the book says so. p. 262 gives the GM only the veto; meeting the prerequisites is a must. The text on screen (play.js:334) already says they must meet the requirements, though nothing checks the talent picked.",
+  "pages": [
+   [
+    "core",
+    262
+   ],
+   [
+    "sheets",
+    6
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "C1782",
+  "where": "src/rules.js:986",
+  "verdict": "Incomplete",
+  "note": "The count matches the Core. Species p. 87 offers the GM an option for Ocampa: a milestone after one adventure and an arc after two. The app has no way to use it (arcNeed is always 3 plus arcs done). Optional and small.",
+  "pages": [
+   [
+    "core",
+    168
+   ],
+   [
+    "core",
+    169
+   ],
+   [
+    "species",
+    87
+   ]
+  ],
+  "outcome": "not built: optional rule for Ocampa (Species p. 87)"
+ },
+ {
+  "rid": "C1783",
+  "where": "src/rules.js:991",
+  "verdict": "Unclear",
+  "note": "The part in this line follows R63, and its premise holds: pp. 168 and 169 don't say whether a finished arc's adventures count again. Not settled by any ruling: the chain stops when the value was rewritten. Tested: adventure 1 uses A; adventure 2 calls back with A, challenges it and rewrites it as B; adventure 3 calls back to 2 with B. The code counts 2 and gives no arc. p. 167 treats the entry as belonging to B as well, and p. 168 gives an arc when the adventure called back to was a milestone; 'a single value' can be read either way. A call for the owner.",
+  "pages": [
+   [
+    "core",
+    168
+   ]
+  ],
+  "outcome": "open: ask her (a value rewritten partway through an arc)"
+ },
+ {
+  "rid": "C1793",
+  "where": "src/rules.js:1117",
+  "verdict": "Incomplete",
+  "note": "The comment matches. The numbers don't: shrugCost stops at 5, the GM's dialog (play.js:1002) offers 1 to 5 and the phone (player.js:240) only 1 to 3. The book sets no top amount, so a GM who rules 4 can't be answered from the phone. Small.",
+  "pages": [
+   [
+    "species",
+    102
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "C1806",
+  "where": "src/rules.js:1169",
+  "verdict": "Unclear",
+  "note": "p. 263 is cited for 'a crossed-out value can't be used', but neither it nor any other page says so. It is the natural sense of crossing it out, yet it is the app's inference and no ruling covers it. rules.js:1140 makes the same claim. A short ruling would settle it.",
+  "pages": [
+   [
+    "core",
+    263
+   ]
+  ],
+  "outcome": "open: ask her (no page says outright that a crossed-out value can't be used)"
+ },
+ {
+  "rid": "C1819",
+  "where": "src/rules.js:1273",
+  "verdict": "Incomplete",
+  "note": "'Never Dying' leaves out p. 145: when an uncontrolled supporting character takes a player character's Deadly Injury, they are Defeated and need medical attention or die. The app's own log for that choice says so (roster.js:923), but isDying gives false if they have no values, so the card shows no Dying warning and the end of the scene doesn't list them. pp. 145 and 291 differ for such a character and no ruling covers it.",
+  "pages": [
+   [
+    "core",
+    145
+   ],
+   [
+    "core",
+    291
+   ],
+   [
+    "core",
+    292
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ },
+ {
+  "rid": "C1826",
+  "where": "src/rules.js:1335",
+  "verdict": "Incomplete",
+  "note": "The Core rule is stated right and follows R17. The code always sets Difficulty 1 for an ally; the Xindi-Insectoid talent Protective Instinct (Species p. 121) drops that increase and gives back 2 Stress. The app has the talent's text but nothing in the Guard dialog or roll uses it (docs/rules/modifiers.json already lists its Stress half as missing, not the Difficulty half).",
+  "pages": [
+   [
+    "core",
+    289
+   ],
+   [
+    "species",
+    121
+   ]
+  ],
+  "outcome": "fixed 12-29"
+ }
+]

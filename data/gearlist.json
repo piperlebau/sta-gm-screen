@@ -18,7 +18,7 @@
   {"id": "vest", "name": "Armored Vest", "kind": "worn", "prot": 1, "opp": 0, "esc": 0, "book": "core", "page": 244, "note": "Standard issue."},
   {"id": "armour", "name": "Body Armor", "kind": "worn", "prot": 2, "opp": 1, "esc": 1, "book": "core", "page": 244},
   {"id": "evsuit", "name": "Environment suit", "kind": "worn", "prot": 1, "opp": 2, "esc": 0, "book": "core", "page": 245, "note": "Free for a mission in a deadly environment. In the 32nd century a Starfleet uniform counts as one (TM p. 43)."},
-  {"id": "forcefield", "name": "Personal forcefield", "kind": "worn", "prot": 3, "opp": 1, "esc": 2, "book": "core", "page": 245, "note": "When avoiding an Injury, it can burn out to make the Injury a stun Injury."},
+  {"id": "forcefield", "name": "Personal forcefield", "kind": "worn", "prot": 3, "opp": 1, "esc": 2, "book": "core", "page": 245, "note": "Instead of avoiding a Deadly Injury, burn it out: the Injury becomes a Stun Injury."},
   {"id": "team-command", "name": "Command team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240},
   {"id": "team-conn", "name": "Conn team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240},
   {"id": "team-engineering", "name": "Engineering team", "kind": "team", "opp": 1, "esc": 0, "book": "core", "page": 240},

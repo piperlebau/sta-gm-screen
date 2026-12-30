@@ -96,11 +96,24 @@ function guardBox(ok) {
   const g = roll && roll.guard,
     T = g ? charById(g.for) : null;
   if (!T) return "";
-  if (!ok) return html`<p class="alert">The Guard failed: no protection.</p>`;
+  // Protective Instinct (Species p. 121): 2 Stress back on the attempt, whether or not it succeeds
+  const who = charById(g.by),
+    pi = who && who !== T && !g.rest && who.stress > 0 && !isFatigued(who) && hasTalent(who, "Protective Instinct") ? html`<div class="trkBtns"><button type="button" class="btn" data-r="guardrest">Recover 2 Stress (Protective Instinct)</button></div>` : "";
+  if (!ok) return html`<p class="alert">The Guard failed: no protection.</p>${pi}`;
   return g.done
-    ? html`<p class="out">${T.name} is guarded until the start of their next turn.</p>`
-    : html`<div class="trkBtns"><button type="button" class="btn pri" data-r="guard">Guard ${T.name}</button></div>`;
+    ? html`<p class="out">${T.name} is guarded until the start of their next turn.</p>${pi}`
+    : html`<div class="trkBtns"><button type="button" class="btn pri" data-r="guard">Guard ${T.name}</button></div>${pi}`;
 }
+onDlg("r=guardrest", () => {
+  const g = roll && roll.guard,
+    c = g ? charById(g.by) : null;
+  if (!c || g.rest) return;
+  g.rest = true;
+  addLog(c.name + " recovers " + recoverStress(c, 2) + " Stress for guarding an ally (Protective Instinct, Species Sourcebook p. 121).", c.sceneId);
+  save();
+  renderRoster();
+  rollShow();
+});
 onDlg("r=guard", () => {
   const g = roll && roll.guard,
     T = g ? charById(g.for) : null;

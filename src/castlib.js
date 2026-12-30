@@ -11,7 +11,7 @@ const talEntry = n => (n ? DATA.find(e => e.section === "talents" && talentKey(e
 function talReqOf(c, n) {
   const e = talEntry(n);
   if (!c || !e) return {ok: true};
-  return talentReq(e.cost, {species: speciesName(c), species2: c.heritage || "", at: c.attributes, dp: c.departments, support: c.kind === "support", inPlay: true});
+  return talentReq(e.cost, {species: speciesName(c), species2: c.heritage || "", at: c.attributes, dp: c.departments, support: c.kind === "support", values: list(c.values).length, talents: list(c.special).filter(x => talEntry(x.name) && talentKey(x.name) !== talentKey(n)).length, inPlay: true});
 }
 // talents they could take when brought back: a different one each time (p. 146); their own species' talents too
 const backTalents = c => {

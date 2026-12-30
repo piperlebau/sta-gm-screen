@@ -40,7 +40,7 @@
   },
   "details": [
    "Only one other character may assist on a ship task, unless you allow more.",
-   "Actions taken aboard the ship but not with it, such as surgery in sickbay, get no ship die by default, though the location may help."
+   "Actions taken aboard the ship but not with it get no ship die by default, though the location may help. In sickbay, the ship can assist medical tasks (p. 190)."
   ],
   "example": "Scanning a nebula: the officer rolls Reason + Science. The ship rolls 1d20 against Sensors 10 + Science 3 = 13. A 3 or less on the ship's die counts as two successes.",
   "keywords": [
@@ -58,7 +58,7 @@
   "group": "Ship basics",
   "page": 182,
   "summary": "Scale is the ship's size, and most of its defensive numbers are worked out from Scale and Structure.",
-  "explain": "Scale runs from 1 (shuttles) through 3 to 6 (most starships) up to 8 or more (starbases, Borg cubes). Use these formulas to check or build a ship's numbers.",
+  "explain": "Scale runs from 1 (shuttles) through 3 to 6 (most starships) up to 8 or more (starbases, Borg cubes). Use these formulas to check or build a ship's numbers. Small craft differ: they have 0 Resistance, unless a talent adds some, and no Crew Support (p. 232).",
   "table": {
    "columns": [
     "Number",
@@ -152,7 +152,7 @@
     ],
     [
      "Operations",
-     "Power, transporters, environment, shields. Ship assists with Computers + Engineering."
+     "Power, transporters, environment, shields. Ship usually assists with Computers + Engineering. Transporters use Sensors + Science, and regenerating shields uses Structure + Engineering."
     ],
     [
      "Science station",
@@ -160,7 +160,7 @@
     ],
     [
      "Tactical",
-     "Weapons, shields, tractor beams, internal security. Ship assists with Weapons + Security."
+     "Weapons, shields, tractor beams, internal security. Ship usually assists with Weapons + Security. Tractor beams use Structure + Security."
     ],
     [
      "Multi-role console",
@@ -168,7 +168,7 @@
     ],
     [
      "Main engineering",
-     "Its own tasks are 1 easier. Bridge functions can be run from here at +1 complication range."
+     "Its own tasks are 1 easier. Most bridge functions can be run from here at +1 complication range."
     ],
     [
      "Sickbay",
@@ -184,7 +184,7 @@
     ],
     [
      "Holodeck",
-     "Run simulated tasks as real, with a separate Threat pool of 1 per character. Simulated injuries vanish unless safeties fail."
+     "Run simulated tasks as real. For a long or dangerous simulation, the GM can use a separate Threat pool of 1 per character. Simulated injuries vanish unless safeties fail."
     ]
    ]
   },
@@ -326,7 +326,7 @@
   "group": "Starship combat basics",
   "page": 296,
   "summary": "Gravity wells, nebulae, and debris cost Momentum to leave, and hazardous versions can damage the ship.",
-  "explain": "A zone of difficult terrain cannot be left until the cost is paid. It is an Immediate spend, so it may be paid with Threat. A helm officer short of Momentum can use the Maneuver action, a Difficulty 0 task whose successes pay the cost.",
+  "explain": "A zone of difficult terrain cannot be left until the cost is paid. It is an Immediate spend, so the crew can add Threat instead. A helm officer short of Momentum can use the Maneuver action, a Difficulty 0 task whose successes pay the cost.",
   "table": {
    "columns": [
     "Cost",
@@ -349,7 +349,7 @@
   },
   "details": [
    "Moving only one zone on Impulse reduces the cost by 1.",
-   "Hazardous terrain: if the crew pays with Threat, you spend that Threat at once to damage the ship or give it a negative trait. The hazard sets the damage."
+   "Hazardous terrain: if the crew adds Threat to pay the cost, you spend that Threat at once to damage the ship or give it a negative trait. The hazard sets the damage."
   ],
   "keywords": [
    "nebula",
@@ -375,7 +375,7 @@
    "On a success, either move up to as many zones as the ship's Engines score, or leave the battlefield."
   ],
   "details": [
-   "Pursuit: each chasing ship must also go to warp and score at least as many successes as the fleeing ship did (the book's example on p. 295; its rule text says more, ruling R95). If it does, it catches up and the fleeing crew must decide what to do next.",
+   "Pursuit: each chasing ship must also go to warp and score at least as many successes as the fleeing ship did (the book's example on p. 296; its rule text on p. 295 says more, ruling R95). If it does, it catches up and the fleeing crew must decide what to do next.",
    "Leaving normally ends the scene."
   ],
   "keywords": [
@@ -428,7 +428,7 @@
    "In a round, the ship may make only one task assisted by each system. Each further task with the same system costs 1 Threat.",
    "NPC ships have no Reserve Power, but count as having it for the Warp action unless their Engines are breached (TM p. 19).",
    "When shaken, an NPC ship always takes Brace for Impact.",
-   "At your discretion, an NPC ship that takes critical damage is simply destroyed.",
+   "An NPC ship is defeated by more breaches than its Scale, or by more breaches to one system than half its Scale (p. 348). At your discretion, critical damage simply destroys it.",
    "Very large ships (Scale 7 and up): take every turn, or only as many as the players took and convert each spare turn into an extra die, or take as many as the scene needs and narrate the rest."
   ],
   "keywords": [
@@ -446,7 +446,7 @@
   "group": "Bridge actions",
   "page": 299,
   "summary": "Seven positions, each with its own actions; smaller bridges combine several into one station.",
-  "explain": "Which positions are separate depends on the ship's bridge layout. Helm and navigator are often merged as conn. A second command, operations, sensor, or tactical seat exists if the ship's matching department is 4 or higher.",
+  "explain": "Which positions are separate depends on the ship's bridge layout. Helm and navigator are often merged as conn. The ship may have a second command, operations, sensor, or tactical seat if its matching department is 4 or higher.",
   "table": {
    "columns": [
     "Position",
@@ -635,7 +635,7 @@
    "rows": [
     [
      "Damage control",
-     "Presence + Engineering, Difficulty 2 (+1 per extra potency)",
+     "Presence + Engineering, Difficulty 2 (+1 per additional breach on that system)",
      "Patch one breach so it stops imposing penalties."
     ],
     [
@@ -665,7 +665,7 @@
   "group": "Bridge actions",
   "page": 302,
   "summary": "The helm moves the ship with minor actions and uses major actions for evasion, attack runs, ramming, and warp.",
-  "explain": "Movement itself is a minor action, which leaves the helm's major action free for manoeuvres that change how attacks work for the rest of the round.",
+  "explain": "Movement itself is a minor action, which leaves the helm's major action free for manoeuvres that change how attacks work until the helm's next turn.",
   "table": {
    "columns": [
     "Action",
@@ -757,7 +757,7 @@
     ],
     [
      "Damage control",
-     "Presence + Engineering, Difficulty 2 (+1 per extra potency)",
+     "Presence + Engineering, Difficulty 2 (+1 per additional breach on that system)",
      "Patch one breach."
     ],
     [
@@ -900,7 +900,7 @@
   },
   "details": [
    "Defensive Fire and Evasive Action cannot protect the ship at the same time.",
-   "Game Toolkit p. 29: as a ship fight starts, before anyone acts, the captain may declare an alert that raises shields and arms weapons without these actions (ruling R97)."
+   "Game Toolkit p. 29: as a ship fight starts, before anyone acts, the captain, or the next highest-ranking character present, may declare an alert without using these actions. Yellow raises shields. Red also arms weapons (ruling R97)."
   ],
   "keywords": [
    "fire",
@@ -1019,7 +1019,7 @@
    ]
   },
   "details": [
-   "The commanding officer may choose the shaken result or roll for it. NPC ships always brace.",
+   "The captain, or the highest-ranking character aboard, chooses the shaken result or rolls for it. NPC ships always brace.",
    "A breach lands on the system that was hit."
   ],
   "example": "A ship with 17 maximum shields has 14 left and Resistance 5. An attack for 11 becomes 6, leaving 8 shields. That is below half of 17, so the ship is shaken.",
@@ -1099,9 +1099,9 @@
   "title": "Collisions and ramming",
   "group": "Attacks and damage",
   "page": 309,
-  "summary": "Each ship takes the other's collision damage: its Scale plus half the zones it moved beforehand.",
+  "summary": "Each ship takes the other's collision damage: its Scale plus half the zones moved before the collision.",
   "explain": "Collisions happen by accident, such as a complication while docking, or on purpose with the helm's Ram action. Collision damage has the Devastating and Piercing qualities, and a ship that rams deliberately also gains Intense.",
-  "example": "A Scale 3 ship moves two zones and rams: 3 + 1 = 4 damage to the target. A Scale 6 target that had moved two zones deals 6 + 1 = 7 back.",
+  "example": "A Scale 3 ship moves two zones and rams a Scale 6 ship that hasn't moved. The target takes 3 + 1 = 4 damage. The rammer takes 6 + 1 = 7, because the movement adds to both ships' damage.",
   "keywords": [
    "ram",
    "collision",
@@ -1177,7 +1177,7 @@
    ]
   },
   "details": [
-   "Not every ship is able to eject its reactor."
+   "Only characters in Engineering can attempt either response. Not every ship is able to eject its reactor."
   ],
   "keywords": [
    "warp core breach",
@@ -1194,7 +1194,7 @@
   "group": "Breaches and repairs",
   "page": 311,
   "summary": "Player characters reach an escape pod with a minor action and an easy task; the rest of the crew evacuates over two rounds.",
-  "explain": "The commanding officer can give the order when the ship is crippled or doomed. Boarding and launching a pod takes a Change Position minor action and a Daring + Conn task at Difficulty 0. A pod is built for four and holds six at a push. Assume half the remaining crew gets off during the round the order is given, and the other half in the round after. What happens to them next is up to you.",
+  "explain": "The commanding officer can give the order when the ship is crippled or doomed. Boarding and launching a pod takes a Change Position minor action and a Daring + Conn task at Difficulty 0. A pod is built for four and holds six at a push. Assume at least half the remaining crew gets off during the round the order is given, and the rest in the round after. What happens to them next is up to you.",
   "keywords": [
    "escape pod",
    "evacuate",
@@ -1375,7 +1375,7 @@
   "page": 17,
   "book": "tm",
   "summary": "A third kind of ship weapon: mines left in a zone that go off when a ship comes within Close range.",
-  "explain": "Laying a minefield takes a Control + Conn task at Difficulty 0, assisted by Computers + Security, and not during combat. It makes no Momentum: its successes become the Difficulty for any ship that enters. Setting mines adds 2 Threat. A ship within Close range of the zone rolls Control + Conn, assisted by Sensors + Security, at the end of each round. On a failure a mine goes off: its damage, +1 for every 2 successes short. Each mine that goes off lowers the Difficulty by 1; at 0 the field is gone. Routine scans usually show a minefield.",
+  "explain": "Laying a minefield takes a Control + Conn task at Difficulty 0, assisted by Computers + Security, and not during combat. It makes no Momentum: its successes become the Difficulty for any ship that enters. Setting mines adds 2 Threat. A ship rolls Control + Conn, assisted by Sensors + Security, when it moves within Close range of the mines, and again at the end of each round it stays there. On a failure a mine goes off: its damage, +1 for every 2 successes short. Each mine that goes off lowers the Difficulty by 1; at 0 the field is gone. Routine scans usually show a minefield.",
   "table": {
    "columns": [
     "Mine",
@@ -1458,7 +1458,7 @@
   "details": [
    "Mines deal only their listed damage: no ship or station bonus.",
    "Cumbersome mine: one mine, 1 less to avoid, and the field is gone once it goes off. Depleting or Intense mine: +1 damage for each success short, and Depleting stops the target being Shaken. Hidden X: only an active scan finds the field, and avoiding it is X harder.",
-   "The Minelayer refit adds one mine type; Expanded Munitions adds more (TM p. 16)."
+   "The Minelayer talent adds one mine type; Expanded Munitions adds more (TM p. 16)."
   ],
   "keywords": [
    "mine",

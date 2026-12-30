@@ -262,8 +262,11 @@ History is in CHANGELOG.md. This list holds only what is open.
    d. Done 12-28: second pass on the 84 items: 4 small gaps fixed (Translator, Counselor, replacing a talent, a refused
       promotion), the rest unchanged; `second_pass` in the findings file. Live on all three pages 12-28.
    e. Part 2: recheck the ~1,550 items that passed before 12-27, with the same addendum (her call 12-27).
-      First batch of about 200 is scheduled for 12-29, 9:10pm Eastern (after her weekly usage resets); then stop,
-      ask her what her usage reads, and decide how to do the rest.
+      First batch of 200 done 12-29 (changes/2026-12-29-recheck-batch-1.md): 135 Correct, 58 fixed, 6 open calls for her
+      (docs/check/recheck-1229-findings.json, outcome "open"), 1 optional rule not built. Not on the live pages. Next: ask
+      her what her usage reads, then decide how to do the other ~1,350: species, talents, NPCs, ships, lifepath and the
+      rest of the code. Leave out recheck-1229-items.json and fullcheck-1227-items.json. Four helpers did 200 in about
+      8 minutes and used about 1.6 million tokens.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
    4 helpers at once; a stopped helper keeps its work, so resume it with SendMessage after the reset.
