@@ -3,7 +3,7 @@
   "id": "android",
   "name": "Android",
   "page": 10,
-  "summary": "Artificial beings, mostly built in the Federation on Soong-type positronic designs: highly resistant to many hazards, yet often met with suspicion over their personhood.",
+  "summary": "Artificial beings made by many cultures; the best known are the positronic Soong-type androids and those of Coppelius. Highly resistant to many hazards, yet often met with suspicion over their personhood.",
   "trait": "Android",
   "attributes": "+1 Control, +1 Fitness, +1 Reason",
   "ability": {
@@ -13,7 +13,7 @@
   "talents": [
    {
     "name": "Biosynthetic Construction",
-    "text": "Gain a second species trait, the species you pass for. Spotting you as an android needs a Difficulty 3 Reason + Engineering or Medicine task with a tricorder. Healed by Engineering or Medicine. Exclusive with Duranium Polyalloy Construction.",
+    "text": "Gain a second species trait, the species you pass for. Spotting you as an android needs a close look with a tricorder or something like it, and a Difficulty 3 Reason + Engineering or Medicine task. Healed by Engineering or Medicine. Exclusive with Duranium Polyalloy Construction.",
     "page": 11,
     "requirement": "Android; at character creation or with GM permission; not with Duranium Polyalloy Construction",
     "excludes": "Duranium Polyalloy Construction",
@@ -36,12 +36,12 @@
   "id": "aurelian",
   "name": "Aurelian",
   "page": 12,
-  "summary": "Winged, bird-like people who love open skies, honor the study of history and often serve as Federation science officers.",
+  "summary": "Winged, bird-like people who love open skies, known for studying history and for their work with the Federation Science Council. The few in Starfleet are mostly science officers.",
   "trait": "Aurelian",
   "attributes": "+1 Daring, +1 Fitness, +1 Insight",
   "ability": {
    "name": "Airborne Avian",
-   "text": "Flight is available whenever you use a Movement minor action or Sprint major action: you cover one more zone and pass over difficult terrain and obstacles on the ground. Strong weather may count as difficult terrain. In enclosed spaces, increase the complication range of your tasks by 2."
+   "text": "Flight is available whenever you use a Movement minor action or Sprint major action: you cover one more zone and pass over difficult terrain and obstacles on the ground. Strong weather may count as difficult terrain. In any enclosed space, and the inside of a starship counts, increase the complication range of your tasks by 2."
   },
   "talents": [
    {
@@ -112,7 +112,7 @@
    },
    {
     "name": "Thorough and Methodical",
-    "text": "When you buy dice with Momentum on a Reason task, treat one die as having rolled your target number, a success. You cannot spend Momentum to reduce time, and cannot use this if you act first in a combat round.",
+    "text": "When you buy dice with Momentum on a Reason task, you may set one die aside before rolling: it isn't rolled and counts as your target number, a success. You cannot spend Momentum to reduce time, and cannot use this if you act first in a combat round.",
     "page": 17,
     "requirement": "Benzite, or gamemaster's permission",
     "book": "species"
@@ -369,7 +369,7 @@
   "talents": [
    {
     "name": "Altered Changeling",
-    "text": "You can mimic a specific individual and hold the form indefinitely; the form's trait gains +2 Potency. Changing form costs 2 Stress, and you lose vacuum immunity. Cannot be taken with Morphogenic Mastery.",
+    "text": "You can mimic a specific individual so closely that even blood tests and thorough bio-scans almost never expose you, and hold the form indefinitely; the form's trait gains +2 Potency. Changing form costs 2 Stress, and you lose vacuum immunity. Cannot be taken with Morphogenic Mastery.",
     "page": 35,
     "requirement": "Changeling; not with Morphogenic Mastery",
     "excludes": "Morphogenic Mastery",
@@ -512,7 +512,7 @@
   "attributes": "+1 Insight, +1 Reason, +1 Presence",
   "ability": {
    "name": "Transtemporal Awareness",
-   "text": "When a scene has a phenomenon caused by timeline changes, alternate dimensions or extradimensional entities, the GM must tell you something is wrong. Adding 1, 2 or 3 Threat buys the same number of Obtain Information questions concerning it."
+   "text": "When a scene has a phenomenon caused by timeline changes, alternate dimensions or extradimensional entities, the GM must tell you something is wrong. Adding 1, 2 or 3 Threat buys the same number of Obtain Information questions concerning it. If the GM agrees, a character of any species may take this ability in place of a talent (p. 45)."
   },
   "talents": [
    {
@@ -541,7 +541,7 @@
   "attributes": "+1 Control, +1 Daring, +1 Reason",
   "ability": {
    "name": "Technological Life",
-   "text": "You have +1 Protection against Stun attacks and recover from injuries with Engineering, not Medicine. Your micro-replicator makes small one-handed tools and items for your own use, with opportunity cost 1, for 1 Stress each. You cannot use tools made for other creatures."
+   "text": "You have +1 Protection against Stun attacks and recover from injuries with Engineering, not Medicine. Your micro-replicator makes small tools, and one-handed items, for your own use, with opportunity cost 1, for 1 Stress each. You cannot use tools made for other creatures."
   },
   "talents": [
    {
@@ -599,7 +599,7 @@
   "attributes": "+1 to any three",
   "ability": {
    "name": "Photonic",
-   "text": "You have 2 Protection. Injuries and fatigue represent holomatrix disruption or emitter damage, and you recover using Engineering, not Medicine. You cannot be present in a scene without holo-emitters. You have no pastime."
+   "text": "You have 2 Protection. Injuries and fatigue represent holomatrix disruption or emitter damage. Injuries are healed with Engineering, not Medicine; Stress and fatigue recover as normal. You cannot be present in a scene without holo-emitters. You have no pastime."
   },
   "talents": [
    {
@@ -718,12 +718,12 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Insight",
   "ability": {
    "name": "Perfect Soldier",
-   "text": "Your Unarmed Strike may inflict Deadly Injuries and has Intense. You have 1 Protection, no Stun Injuries, and +1 Difficulty on peaceful interaction (except Dominion superiors). Daily ketracel-white: recover 4 Stress per scene, no normal rest; without it, no Stress recovery and Withdrawal Symptoms."
+   "text": "Your Unarmed Strike may inflict Deadly Injuries and has Intense. You have 1 Protection, no Stun Injuries, and +1 Difficulty on peaceful interaction (except with a direct Dominion superior). Daily ketracel-white: recover 4 Stress at the start of each scene, no normal rest; without it, no Stress recovery and Withdrawal Symptoms."
   },
   "talents": [
    {
     "name": "The Shroud",
-    "text": "Using the Prepare minor action, you gain the Shrouded trait and are nearly invisible, raising Difficulty to detect you; you cannot be attacked unless the attacker detects you another way. Ends when you attack or Prepare again. Unusable without ketracel-white.",
+    "text": "Using the Prepare minor action, you gain the Shrouded trait and are nearly invisible, raising Difficulty to detect you; you cannot be attacked unless the attacker detects you another way. Ends when you attack, or when you take another Prepare in order to drop it. Unusable without ketracel-white.",
     "page": 59,
     "requirement": "Jem'Hadar",
     "book": "species"
@@ -736,7 +736,7 @@
     "book": "species"
    }
   ],
-  "notes": "Lifepath: a Hatchery replaces Environment and Upbringing, and the career is Starfleet (Enlisted) (p. 59). Gamma Hatchery: a value on Dominion tradition; +1 Control, Fitness and Reason, then +1 more to one of them; +1 Security and +1 any other department; one focus (combat or ship operations); one talent. Alpha Hatchery (bred in 2374): a value on their conditioning and superiority; +1 Daring, Presence and Insight, then +1 more to one of them; +1 Command and +1 any other department; one focus (leadership in battle); one talent. The builder doesn't offer Hatcheries: ask your GM to adjust by hand.",
+  "notes": "Lifepath: a Hatchery replaces Environment and Upbringing, and the career is Starfleet (Enlisted) (p. 59). Gamma Hatchery: a value on Dominion tradition; +1 Control, Fitness and Reason, then +1 more to one of them; +1 Security and +1 any other department; one focus (typically combat or ship operations); one talent. Alpha Hatchery (bred in 2374): a value on their conditioning and superiority; +1 Daring, Presence and Insight, then +1 more to one of them; +1 Command and +1 any other department; one focus (typically leadership in battle); one talent. The builder doesn't offer Hatcheries: ask your GM to adjust by hand.",
   "book": "species"
  },
  {
@@ -753,7 +753,7 @@
   "talents": [
    {
     "name": "Out of Necessity",
-    "text": "Once per mission, when your action would cause escalation (such as lethal force), insist it is necessary and ignore the escalation if it succeeds. Reroll 1d20 on intimidation or threat tasks to make an enemy back down.",
+    "text": "Once per mission, when your action would cause escalation (such as lethal force), insist it is necessary and ignore the escalation if it succeeds. Reroll 1d20 on intimidation or threat tasks to make an enemy back down from a fight.",
     "page": 61,
     "requirement": "Kellerun, or gamemaster's permission",
     "book": "species"

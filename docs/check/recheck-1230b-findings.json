@@ -1,0 +1,444 @@
+[
+ {
+  "rid": "D428",
+  "where": "species_a.json[0]",
+  "verdict": "Wrong",
+  "note": "Summary line only; stats, notes and trait note are right. It says androids are mostly Federation-built on Soong-type positronic designs. The book says many civilizations have made them, and the only ones the Federation mass-produced (the A500) were bioneural, not positronic. The app's own notes field says the same as the book. Low impact: description, no numbers.",
+  "pages": [
+   [
+    "c24",
+    83
+   ],
+   [
+    "species",
+    10
+   ],
+   [
+    "species",
+    11
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D430",
+  "where": "species_a.json[0].talents[0]",
+  "verdict": "Incomplete",
+  "note": "The app says the check needs a tricorder. The book asks for a close examination with a tricorder or a similar tool, so a medical scanner or a sickbay biobed would do, and a passing scan would not. By the app's text a doctor without a tricorder can't try. Small.",
+  "pages": [
+   [
+    "species",
+    11
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D432",
+  "where": "species_a.json[1]",
+  "verdict": "Wrong",
+  "note": "Summary line only; stats and the Novolare note are right. It says Aurelians often serve as Federation science officers. The book says only a few are in Starfleet, that science officer is the usual post among those few, and that they are known for work with the Federation Science Council. Low impact: description, no numbers.",
+  "pages": [
+   [
+    "species",
+    12
+   ],
+   [
+    "species",
+    13
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D433",
+  "where": "species_a.json[1].ability",
+  "verdict": "Incomplete",
+  "note": "The app says only 'enclosed spaces'. The book counts the inside of a starship as one, so the penalty applies to every task in most shipboard scenes. A table reading the app would likely think a bridge or corridor doesn't count and never apply it.",
+  "pages": [
+   [
+    "species",
+    12
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D443",
+  "where": "species_a.json[3].talents[1]",
+  "verdict": "Incomplete",
+  "note": "The chosen die is set aside and isn't rolled. The app says to treat one die as having rolled your target number, which reads as fixing a die after the roll. Example: a player rolls 3, 18, 20; by the app they'd turn the 20 into a success and lose the complication. By the book the die is picked before any are rolled, so a complication on the others stands.",
+  "pages": [
+   [
+    "species",
+    17
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D478",
+  "where": "species_a.json[12].talents[0]",
+  "verdict": "Incomplete",
+  "note": "The app leaves out that blood tests and thorough bio-scans almost never expose this Changeling, which is what sets the talent apart from Morphogenic Mastery. Example: security runs a blood test on the impostor; by the app's text the GM would let it work as on any Changeling.",
+  "pages": [
+   [
+    "species",
+    35
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D497",
+  "where": "species_a.json[17].ability",
+  "verdict": "Incomplete",
+  "note": "Everything the app says about how the ability works is right. The p. 45 box also lets the GM allow any player character to buy it in place of a talent, and nothing in the app's data or code says so. Low stakes: the holder plays it the same way. TM p. 9 only offers a trait of a similar name; the A&A pages list it as an NPC trait.",
+  "pages": [
+   [
+    "species",
+    44
+   ],
+   [
+    "species",
+    45
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D501",
+  "where": "species_a.json[18].ability",
+  "verdict": "Wrong",
+  "note": "The app makes everything the replicator makes both small and one-handed. The book has two groups: small tools, and one-handed items of any size. By the app text a Blade or Bludgeon (1H, Opportunity 1, Core p. 243) could be refused as not small; the book and R130 allow it, and the app's own gear code (src/gear.js:172) follows the book.",
+  "pages": [
+   [
+    "species",
+    46
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D509",
+  "where": "species_a.json[20].ability",
+  "verdict": "Wrong",
+  "note": "The app sentence joins injuries and fatigue, so it reads as if fatigue is also cleared with Engineering. The book moves only injury recovery to Engineering; a Fatigued character still recovers Stress by resting or with an ally's help (Core p. 278). The pastime, holo-emitter and Protection statements are right. R106 covers the Protection wording. The conflict marks on Core p. 278, qs p. 20 and c23 p. 19 are for the fatigue reading only.",
+  "pages": [
+   [
+    "c23",
+    19
+   ],
+   [
+    "core",
+    278
+   ],
+   [
+    "qs",
+    20
+   ],
+   [
+    "species",
+    50
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D524",
+  "where": "species_a.json[24]",
+  "verdict": "Wrong",
+  "note": "Both hatchery focuses are only typically on those subjects; the app states the subject as fixed, so a player would think no other focus is allowed. The rest of the note (values, attributes, departments, career, 2374) matches.",
+  "pages": [
+   [
+    "species",
+    58
+   ],
+   [
+    "species",
+    59
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D525",
+  "where": "species_a.json[24].ability",
+  "verdict": "Incomplete",
+  "note": "Two conditions are lost. The 4 Stress comes back at the start of each scene, not at any time in it; and the exception to the +1 Difficulty is only for a direct superior, not any senior figure in the Dominion.",
+  "pages": [
+   [
+    "species",
+    58
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D526",
+  "where": "species_a.json[24].talents[0]",
+  "verdict": "Wrong",
+  "note": "The app ends the shroud on any later Prepare. In the book a second Prepare ends it only when it is taken for that purpose, so a shrouded player character can Prepare an item or a task and stay hidden. The NPC version (Core p. 361, A&A p. 52) costs Threat and a flat +3 and is a separate rule, but it too ends only on a minor action taken to end it.",
+  "pages": [
+   [
+    "species",
+    59
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D530",
+  "where": "species_a.json[25].talents[0]",
+  "verdict": "Incomplete",
+  "note": "The re-roll is only for making an enemy back down from a fight. The app leaves out the fight, so it would also cover, say, threatening someone into dropping a demand in a negotiation. The roller's own row (src/talentfx_more.js:26) has the limit. The escalation half follows R122.",
+  "pages": [
+   [
+    "species",
+    61
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D544",
+  "where": "species_b.json[0]",
+  "verdict": "Wrong",
+  "note": "The summary says Ktarians refuse to act without a clear advantage. Both pages say only that they dislike going into things without one. A player would take the app's version as a rule of conduct. The rest matches.",
+  "pages": [
+   [
+    "species",
+    68
+   ],
+   [
+    "species",
+    69
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D554",
+  "where": "species_b.json[2].talents[0]",
+  "verdict": "Incomplete",
+  "note": "Small. The Stress is due for every attempt, and an enemy may push back against an attempt. The app speaks of a mind-reading and an enemy you read, so a failed try looks free. The roll hint (src/talentfx.js:75) already says it right. The c23 pages only mention the Kzinti as a power.",
+  "pages": [
+   [
+    "species",
+    73
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D561",
+  "where": "species_b.json[4].ability",
+  "verdict": "Incomplete",
+  "note": "Small. The book lets a player take implants; the app tells them to choose one to three, which reads as at least one being compulsory. The builder's heading (src/builder.js:833) says the same, though it doesn't stop a player with none, so the fix covers both texts. The rest is right.",
+  "pages": [
+   [
+    "species",
+    76
+   ],
+   [
+    "species",
+    77
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D580",
+  "where": "species_b.json[6].ability",
+  "verdict": "Wrong",
+  "note": "The lower Severity goes by species, not by whether a character is a telepath. Ruling R127 reads it that way and leaves out individual telepaths such as a Kzinti with the talent. The app's word, telepaths, would give them Severity 3 instead of 5. The code and the button (src/rules.js:132, src/roster.js:815) have it right.",
+  "pages": [
+   [
+    "species",
+    80
+   ],
+   [
+    "species",
+    81
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D585",
+  "where": "species_b.json[7].talents[0]",
+  "verdict": "Incomplete",
+  "note": "Small. Behaving oddly for the species may draw scrutiny; the app makes it certain, which takes the call away from the GM. The rest is right.",
+  "pages": [
+   [
+    "species",
+    83
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D590",
+  "where": "species_b.json[8].talents[1]",
+  "verdict": "Incomplete",
+  "note": "The Threat half loses its conditions. It applies only in action scenes, it falls due at the end of each of the holder's own turns, and it is a must. An enemy who only tried to threaten or attack counts, where the app needs one who managed it, and trying to strike back is enough to avoid it. A&A p. 74 is the NPC version, which spends Threat instead.",
+  "pages": [
+   [
+    "species",
+    85
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D591",
+  "where": "species_b.json[9]",
+  "verdict": "Incomplete",
+  "note": "Small and optional. The sidebar the note draws on (p. 87) also offers the GM faster development for Ocampa: a value-tied milestone after one adventure and an arc after two. Neither this entry nor the code mentions it (C1782 found the same gap in the count). The Reman entry does point to its own optional rule. Not in the Species book: that they are from the Delta Quadrant, though c24 p. 62 places them there.",
+  "pages": [
+   [
+    "species",
+    86
+   ],
+   [
+    "species",
+    87
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D624",
+  "where": "species_b.json[17].ability",
+  "verdict": "Incomplete",
+  "note": "The higher cost for strong toxins is stated as automatic for any potent one. The book leaves it to the GM, and only for especially strong toxins; the default for common ones is 1. The claws part is right (R23).",
+  "pages": [
+   [
+    "species",
+    102
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D630",
+  "where": "species_b.json[18].talents[1]",
+  "verdict": "Incomplete",
+  "note": "The app puts ignoring a radiation or particle trait in its own sentence, so it reads as always on, for instance in a firefight in a radioactive cave. The book makes it part of what you get when attempting a task to study or manipulate radiation or exotic particles.",
+  "pages": [
+   [
+    "species",
+    105
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D634",
+  "where": "species_b.json[19].talents[1]",
+  "verdict": "Incomplete",
+  "note": "The app doesn't say whose Presence task it is, so it can be read as paying out after an ally's success. It must be your own. The resting part is right.",
+  "pages": [
+   [
+    "species",
+    107
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D637",
+  "where": "species_b.json[20].talents[0]",
+  "verdict": "Incomplete",
+  "note": "The app gives being attacked or hindered as the trigger for gaining Determination and leaves out the third one, someone directly defying you. A Terran whose order is openly refused would miss the point. It also drops that a hindrance has to be a direct action by someone.",
+  "pages": [
+   [
+    "species",
+    109
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D638",
+  "where": "species_b.json[20].talents[1]",
+  "verdict": "Wrong",
+  "note": "'Your universe' reads as the character's home, the Mirror Universe. The test is whether the counterpart is alive and active in the universe the character is in now. A Terran posing as a living Prime officer in the Prime Universe adds 1 Threat a scene; read the app's way, they add none.",
+  "pages": [
+   [
+    "species",
+    109
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D641",
+  "where": "species_b.json[21].ability",
+  "verdict": "Incomplete",
+  "note": "The app doesn't say whose Injuries. Only Injuries the Vau N'Akat has suffered count as 2 Severity lower; as written, a Vau N'Akat medic would get it on every patient.",
+  "pages": [
+   [
+    "species",
+    110
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D649",
+  "where": "species_b.json[23].ability",
+  "verdict": "Wrong",
+  "note": "The app ends the field whenever you Prepare again. The book ends it when you make an attack or spend a Prepare on purpose to drop it, so a Prepare for something else, such as setting up a tool, leaves you hidden.",
+  "pages": [
+   [
+    "species",
+    114
+   ],
+   [
+    "species",
+    115
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D664",
+  "where": "species_b.json[27]",
+  "verdict": "Wrong",
+  "note": "The summary says Primates in Starfleet mostly serve as engineers, designers and researchers. The book says they are the Xindi seen most often in Starfleet and hold all sorts of roles there; the design, engineering and research work is what Federation membership opened to them.",
+  "pages": [
+   [
+    "species",
+    122
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D667",
+  "where": "species_b.json[27].talents[1]",
+  "verdict": "Incomplete",
+  "note": "Two conditions are missing: the trait ends with the scene (the app says only 'while it lasts'), and it comes when you begin a social conflict, where the app has any social conflict starting. The honesty test also covers the whole scene, not just the task being rolled.",
+  "pages": [
+   [
+    "species",
+    123
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D678",
+  "where": "species_b.json[30].talents[0]",
+  "verdict": "Incomplete",
+  "note": "The app leaves out that the Zakdorn chooses who gets the extra minor action, that it must be another player character, and that it is taken at once. As written, the Zakdorn could take it, or it could be saved for that character's turn.",
+  "pages": [
+   [
+    "species",
+    129
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ }
+]

@@ -830,7 +830,7 @@ function implantsHtml(scope, sp) {
   if (!sp || !list(sp.implants).length) return "";
   const o = scope === "aao" ? d.aao : d.species,
     got = list(o.implants);
-  return html`<fieldset class="implants"><legend>Borg implants: choose one to three (${String(got.length)} chosen)</legend>${sp.implants.map(
+  return html`<fieldset class="implants"><legend>Borg implants: choose up to three (${String(got.length)} chosen)</legend>${sp.implants.map(
     i => html`<label class="chk"><input type="checkbox" data-imp="${scope + "|" + i.name}"${got.includes(i.name) ? " checked" : ""}${!got.includes(i.name) && got.length >= 3 ? " disabled" : ""}> <b>${i.name}</b>: ${i.text}</label>`
   )}<p class="sub">Each makes Medicine tasks on you 1 harder, and widens your social complication range by 1. ${pg(77, "species")}</p></fieldset>`;
 }

@@ -3,7 +3,7 @@
   "id": "ktarian",
   "name": "Ktarian",
   "page": 68,
-  "summary": "Tough, single-minded Federation people from Ktaris, who combine two native species' traits and refuse to act without a clear advantage.",
+  "summary": "Tough, single-minded Federation people from Ktaris, who combine two native species' traits and dislike going into anything without a clear advantage.",
   "trait": "Ktarian",
   "attributes": "+1 Control, +1 Reason, and either +1 Presence or +1 Fitness",
   "ability": {
@@ -71,7 +71,7 @@
   "talents": [
    {
     "name": "Kzinti Telepath",
-    "text": "Works like the Telepathy talent (core rulebook, p.156), but each mind-reading costs you 1 Stress. An enemy you read may suffer 2 Stress (NPCs spend 2 Threat) to force you out.",
+    "text": "Works like the Telepathy talent (core rulebook, p.156), but each time you try to read a mind you suffer 1 Stress. An enemy whose mind you try to read may suffer 2 Stress (NPCs spend 2 Threat) to force you out.",
     "page": 73,
     "requirement": "Kzinti, or gamemaster's permission",
     "book": "species"
@@ -126,7 +126,7 @@
   "attributes": "+1 Control, +1 Fitness, +1 Reason",
   "ability": {
    "name": "Borg Implants",
-   "text": "You are a Cyborg and may take cybernetic talents. Choose one to three Borg implants (the list is on p. 77). Medicine tasks on you are harder by 1 Difficulty for each implant, and social tasks have their complication range raised by the same. When you reach a milestone, you may remove one implant on top of your other changes."
+   "text": "You are a Cyborg and may take cybernetic talents. You may choose up to three Borg implants (the list is on p. 77). Medicine tasks on you are harder by 1 Difficulty for each implant, and social tasks have their complication range raised by the same. When you reach a milestone, you may remove one implant on top of your other changes."
   },
   "talents": [
    {
@@ -253,7 +253,7 @@
   "attributes": "+1 Reason, +1 Insight, +1 Presence",
   "ability": {
    "name": "Sublime Mind, Hideous Form",
-   "text": "You have no body but have the Telepathy and Telepathic Projection talents. Corporeal beings who see you suffer a Deadly 5 Injury (Debilitating, Piercing) unless visored; Severity 3 for telepaths. You travel in a carried containment pod.",
+   "text": "You have no body but have the Telepathy and Telepathic Projection talents. Corporeal beings who see you suffer a Deadly 5 Injury (Debilitating, Piercing) unless visored; Severity 3 for telepathic species. You travel in a carried containment pod.",
    "grants": {
     "pick": 2,
     "from": [
@@ -295,7 +295,7 @@
   "talents": [
    {
     "name": "Lifelike Conveyance",
-    "text": "Choose a species for your conveyance to pass as: you have that species' physical abilities, not its mind, and acting unlike one of them draws scrutiny. Detecting that it is artificial is Difficulty 4, even with technology. Its autopilot can attempt tasks of Difficulty 1 or higher but cannot buy extra d20s.",
+    "text": "Choose a species for your conveyance to pass as: you have that species' physical abilities, not its mind, and acting unlike one of them can draw scrutiny. Detecting that it is artificial is Difficulty 4, even with technology. Its autopilot can attempt tasks of Difficulty 1 or higher but cannot buy extra d20s.",
     "page": 83,
     "requirement": "Nanokin, or gamemaster's permission",
     "book": "species"
@@ -332,7 +332,7 @@
    },
    {
     "name": "Let No Challenge Stand",
-    "text": "Against someone who already intimidated or attacked you this scene, your first bonus die on intimidate or attack tasks is free. While such an enemy is present, add 1 Threat each turn you do not retaliate.",
+    "text": "Against someone who already intimidated or attacked you this scene, your first bonus die on intimidate or attack tasks is free. In an action scene, while anyone who has tried to threaten or attack you is present, you must add 1 Threat at the end of each of your turns on which you do not try to retaliate against them.",
     "page": 85,
     "requirement": "Nausicaan, or gamemaster's permission",
     "book": "species"
@@ -367,7 +367,7 @@
     "book": "species"
    }
   ],
-  "notes": "Lifespan is only about ten years; discuss character duration in Session 0.",
+  "notes": "Lifespan is only about ten years; discuss character duration in Session 0. Optional: the gamemaster may let an Ocampa reach a value-tied milestone after one adventure and complete a character arc after two (p. 87).",
   "book": "species"
  },
  {
@@ -583,7 +583,7 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Reason",
   "ability": {
    "name": "Superior Metabolism",
-   "text": "When exposed to a toxin, you may suffer 1 or more Stress to shrug it off; most need 1, potent ones more. Your claws mean unarmed strikes can inflict Stun or Deadly Injuries."
+   "text": "When exposed to a toxin, you may at once suffer 1 or more Stress to shrug it off. For most common toxins 1 is enough; the GM may ask for more against an unusually strong one. Your claws mean unarmed strikes can inflict Stun or Deadly Injuries."
   },
   "talents": [
    {
@@ -625,7 +625,7 @@
    },
    {
     "name": "Particle Engineering",
-    "text": "On a task to study or manipulate radiation or exotic particles, your first bought d20 costs nothing. You also ignore the harmful effects of one trait that stands for radiation or exotic particles.",
+    "text": "On a task to study or manipulate radiation or exotic particles, your first bought d20 costs nothing. On that task you may also ignore the harmful effects of one trait that stands for radiation or exotic particles.",
     "page": 105,
     "requirement": "Son'a, or gamemaster's permission",
     "book": "species"
@@ -655,7 +655,7 @@
    },
    {
     "name": "Infectious Nature",
-    "text": "After a Presence task succeeds, 1 Momentum buys a trait for your upbeat attitude. If you and an ally rest and spend a good share of that rest together (the whole Breather, half a break, or an hour of a longer rest), each of you recovers 1 extra Stress.",
+    "text": "After you succeed at a Presence task, you may spend 1 Momentum to create a trait for your upbeat attitude. If you and an ally rest and spend a good share of that rest together (the whole Breather, half a break, or an hour of a longer rest), each of you recovers 1 extra Stress.",
     "page": 107,
     "requirement": "Talaxian, or gamemaster's permission",
     "book": "species"
@@ -677,14 +677,14 @@
   "talents": [
    {
     "name": "Because We Feel Like It",
-    "text": "Once per adventure, spend Determination without needing a value. Once per adventure, when attacked or hindered, gain 1 Determination. Neither use adds a log entry.",
+    "text": "Once per adventure, spend Determination without needing a value. Once per adventure, when you are attacked, or someone acts directly to get in your way or defy you, you may gain 1 Determination. Neither use adds a log entry.",
     "page": 109,
     "requirement": "Terran, or gamemaster's permission",
     "book": "species"
    },
    {
     "name": "Doppelganger",
-    "text": "Requires the Mirror Universe trait. You have a Prime Universe counterpart of some standing, made with the GM, and you look exactly like them: you can pass as them, and spotting you is Difficulty 5. If the counterpart is alive and active in your universe, add 1 Threat each scene you impersonate them.",
+    "text": "Requires the Mirror Universe trait. You have a Prime Universe counterpart of some standing, made with the GM, and you look exactly like them: you can pass as them, and spotting you is Difficulty 5. If the counterpart is currently alive and active in the universe you are in now, add 1 Threat each scene you impersonate them.",
     "page": 109,
     "requirement": "Mirror Universe trait",
     "book": "species"
@@ -708,7 +708,7 @@
   "attributes": "+1 Control, +1 Daring, +1 Reason",
   "ability": {
    "name": "Neuroflux",
-   "text": "Recover 2 Stress at the start of any scene. When healing Injuries, treat Severity as 2 lower. You can operate Vau N'Akat technology directly without controls, making your eyes and skin patterns glow."
+   "text": "Recover 2 Stress at the start of any scene. When your own Injuries are healed, treat their Severity as 2 lower. You can operate Vau N'Akat technology directly without controls, making your eyes and skin patterns glow."
   },
   "talents": [
    {
@@ -768,7 +768,7 @@
   "attributes": "+1 Control, +1 Insight, +1 Reason",
   "ability": {
    "name": "Camouflage Field",
-   "text": "Use Prepare and suffer 1 Stress to gain the Camouflaged trait: detecting you is harder, and you cannot be attacked unless found another way. It ends when you attack or Prepare again. Each use in a scene costs 1 more Stress."
+   "text": "Use Prepare and suffer 1 Stress to gain the Camouflaged trait: detecting you is harder, and you cannot be attacked unless found another way. It ends when you attack, or when you use a Prepare to drop it. Each use in a scene costs 1 more Stress."
   },
   "talents": [
    {
@@ -880,7 +880,7 @@
   "id": "xindi-primate",
   "name": "Xindi-Primate",
   "page": 122,
-  "summary": "Ambitious, honest and inventive human-like Xindi, widely trusted, who most often serve in Starfleet as engineers, designers and researchers.",
+  "summary": "Ambitious, honest and inventive human-like Xindi, widely trusted, who took up design, engineering and research work in the Federation and are the Xindi seen most often in Starfleet, in all sorts of roles.",
   "trait": "Xindi-Primate",
   "attributes": "+1 Daring, +1 Reason, +1 Presence",
   "ability": {
@@ -897,7 +897,7 @@
    },
    {
     "name": "Voice of the Xindi",
-    "text": "When a social conflict begins, you may create a trait for your reputation for honesty. While it lasts you may reroll 1d20 on Persuasion tasks if staying honest; any deception adds 1 Threat.",
+    "text": "When you begin a social conflict, you may create an extra trait for your reputation for honesty and fairness; it ends with the scene. While you have it, you may reroll 1d20 on Persuasion tasks if you stay fully honest all scene; any attempt at deception adds 1 Threat at once.",
     "page": 123,
     "requirement": "Xindi-Primate, or gamemaster's permission",
     "book": "species"
@@ -977,7 +977,7 @@
   "talents": [
    {
     "name": "Master Strategist",
-    "text": "The first bonus d20 on Create a Trait tasks about strategy or tactics is free. While such a trait is active, when an enemy NPC suffers a complication, a PC yet to act may take an extra minor action.",
+    "text": "The first bonus d20 on Create a Trait tasks about strategy or tactics is free. While such a trait is active, each time an enemy NPC suffers a complication, you may choose another player character yet to act this round, who may take an extra minor action at once.",
     "page": 129,
     "requirement": "Zakdorn, or gamemaster's permission",
     "book": "species"

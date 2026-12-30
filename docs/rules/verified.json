@@ -6885,8 +6885,8 @@
 "hash": "aa152eb1a9a68a08"
 },
 "species_a.json[0].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "dea5b1e287b5bfc5"
 },
 "species_a.json[0].talents[0]": {
@@ -6895,58 +6895,58 @@
 "hash": "3caf6e91bdebe341"
 },
 "species_a.json[0].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "e3983aefe42dda42"
 },
 "species_a.json[10]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "4868920c56bedfb7"
 },
 "species_a.json[10].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "e61e576119026e25"
 },
 "species_a.json[10].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "a3b89bde25e64929"
 },
 "species_a.json[10].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "13200316580eca2e"
 },
 "species_a.json[11]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "5ae85a3786c4f150"
 },
 "species_a.json[11].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "f2c63ec9886f8d02"
 },
 "species_a.json[11].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "fce9577b5e5c3328"
 },
 "species_a.json[11].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "b096cdc0d361ad8f"
 },
 "species_a.json[12]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
-"hash": "62d439f21f62f2ba"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "685af570159a5c82"
 },
 "species_a.json[12].ability": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "66e766229309209f"
 },
 "species_a.json[12].talents[0]": {
@@ -6955,94 +6955,94 @@
 "hash": "1c9ba3519f6ed59f"
 },
 "species_a.json[12].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "cb3e7df90ce8d6b5"
 },
 "species_a.json[13]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "47e89ea2921d8c76"
 },
 "species_a.json[13].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "f365f265eff8a846"
 },
 "species_a.json[13].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "f3b00ac0125f40bc"
 },
 "species_a.json[13].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "fbddbbeaea70950f"
 },
 "species_a.json[14]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "6df8192e2fdc9c34"
 },
 "species_a.json[14].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "3454fbc222f310a7"
 },
 "species_a.json[14].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "2e41ad55bf372303"
 },
 "species_a.json[14].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "e14b666749dc90ca"
 },
 "species_a.json[15]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "81425a204c0581d9"
 },
 "species_a.json[15].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "152541d633adbb0a"
 },
 "species_a.json[15].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "c3ac652192830222"
 },
 "species_a.json[15].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "1c0e989629b1ba9b"
 },
 "species_a.json[16]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "3837835b173b7e22"
 },
 "species_a.json[16].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "a1ed016ce50a8147"
 },
 "species_a.json[16].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "60aaa2ad7a5e3f65"
 },
 "species_a.json[16].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "43a6f0846fa5a944"
 },
 "species_a.json[17]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
-"hash": "b868db2eee32dede"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "f31925896f9bf483"
 },
 "species_a.json[17].ability": {
 "check": "fullcheck-1224",
@@ -7050,19 +7050,19 @@
 "hash": "dc0aa9a3052fdced"
 },
 "species_a.json[17].talents[0]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "f3c44956f6e7a736"
 },
 "species_a.json[17].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "0e240b7bb3e23b70"
 },
 "species_a.json[18]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
-"hash": "72d192fe7fb6e45b"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "0d473160db17d9e0"
 },
 "species_a.json[18].ability": {
 "check": "recheck-1225",
@@ -7070,33 +7070,33 @@
 "hash": "094ec0c549c1c9c8"
 },
 "species_a.json[18].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "6edad5efa7d1ed7d"
 },
 "species_a.json[18].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "be5f64c0f67725b9"
 },
 "species_a.json[19]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "4cdea28f4c6bda33"
 },
 "species_a.json[19].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "884affa58264a0b0"
 },
 "species_a.json[19].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "3e9f9cb4110a14d9"
 },
 "species_a.json[19].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "259c9043b5d7a718"
 },
 "species_a.json[1]": {
@@ -7110,19 +7110,19 @@
 "hash": "6e34c067e7e02df4"
 },
 "species_a.json[1].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "71f83511179f689e"
 },
 "species_a.json[1].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "e450acc4ca2306db"
 },
 "species_a.json[20]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "873589744bbd7f67"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "80b752bb168c0ac7"
 },
 "species_a.json[20].ability": {
 "check": "fullcheck-1224",
@@ -7130,73 +7130,73 @@
 "hash": "07e6a79221b8f7c5"
 },
 "species_a.json[20].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "111778e71a87e811"
 },
 "species_a.json[20].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "d187d4ca98c557db"
 },
 "species_a.json[21]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "a0d0025d70e99bc7"
 },
 "species_a.json[21].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "fd138f628e5fab2a"
 },
 "species_a.json[21].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "572a9d9485056bcb"
 },
 "species_a.json[21].talents[1]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "6f957b6c6c5e3ff0"
 },
 "species_a.json[22]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "65da1d6f01939085"
 },
 "species_a.json[22].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "7188aed8c71d857d"
 },
 "species_a.json[22].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "46b7813764840b83"
 },
 "species_a.json[22].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "84eef3cad8502dbc"
 },
 "species_a.json[23]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "988bb88fd5783797"
 },
 "species_a.json[23].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "558f80ea270ef136"
 },
 "species_a.json[23].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "622317b7ef95dc82"
 },
 "species_a.json[23].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "6cb26cb04cfbaca5"
 },
 "species_a.json[24]": {
@@ -7215,18 +7215,18 @@
 "hash": "3d111d6af546a8f0"
 },
 "species_a.json[24].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "34609beed33b2e46"
 },
 "species_a.json[25]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "b638dc81b79752b1"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "0882706279ae2bb3"
 },
 "species_a.json[25].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "0e65de9cc3518582"
 },
 "species_a.json[25].talents[0]": {
@@ -7235,103 +7235,103 @@
 "hash": "c0c41c4d4f568a96"
 },
 "species_a.json[25].talents[1]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "b5f62ab1afab0af0"
 },
 "species_a.json[26]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "92d4410c9b157bde"
 },
 "species_a.json[26].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "2087bebae681b92d"
 },
 "species_a.json[26].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "c82babea2675f9c2"
 },
 "species_a.json[26].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "25d92ad73c2fa5e2"
 },
 "species_a.json[27]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "7af31569c1223233"
 },
 "species_a.json[27].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "1f4ae7b722b6f378"
 },
 "species_a.json[27].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "884c015302aa9a52"
 },
 "species_a.json[27].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "61784966e3d4e710"
 },
 "species_a.json[28]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "c417e8db46ced9fc"
 },
 "species_a.json[28].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "56334b437f203e4f"
 },
 "species_a.json[28].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "8570cae9512f06e7"
 },
 "species_a.json[28].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "b2050a5f8643f485"
 },
 "species_a.json[2]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "b0e95a15f6406bcb"
 },
 "species_a.json[2].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "9e336bde85686f69"
 },
 "species_a.json[2].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "9b86e7bafa78d0d1"
 },
 "species_a.json[2].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "5c9d576bb756d16b"
 },
 "species_a.json[3]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "021575ed2f2464e4"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "a0f2a16a9f1ba89f"
 },
 "species_a.json[3].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "cd961fd97a9f4c15"
 },
 "species_a.json[3].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "8bb4fff138dcf6ec"
 },
 "species_a.json[3].talents[1]": {
@@ -7340,123 +7340,123 @@
 "hash": "012b7aad7bec8a5c"
 },
 "species_a.json[4]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "bd27c808e3500290"
 },
 "species_a.json[4].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "42dad3a499d0aae3"
 },
 "species_a.json[4].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "36733e769748bc9c"
 },
 "species_a.json[4].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "2a2efb0a862da8ea"
 },
 "species_a.json[5]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "fb3fd1f47ac43fa2"
 },
 "species_a.json[5].ability": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "f6dd795f664dbaac"
 },
 "species_a.json[5].talents[0]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "5c0f35ca5ba7ad66"
 },
 "species_a.json[5].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "a3cedce4648ece5c"
 },
 "species_a.json[6]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "4b8a2391de9641e6"
 },
 "species_a.json[6].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "4f105b44c503aaae"
 },
 "species_a.json[6].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "065539e089c1f329"
 },
 "species_a.json[6].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "d66176b8c4c51613"
 },
 "species_a.json[7]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "6399b419ce230bd8"
 },
 "species_a.json[7].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "d55b2cfebe3d75d5"
 },
 "species_a.json[7].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "7e6825d5d6da9cb1"
 },
 "species_a.json[7].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "ab77d0b5f1e9029b"
 },
 "species_a.json[8]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "de9673d56c6cd761"
 },
 "species_a.json[8].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "d5959864bdcab2ec"
 },
 "species_a.json[8].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "ebeafabb4d3e439a"
 },
 "species_a.json[8].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "6e385d0fff9afe61"
 },
 "species_a.json[9]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "c8ad894eda8e2ee4"
 },
 "species_a.json[9].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "f624aa34e856684d"
 },
 "species_a.json[9].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "8691d1f40630b177"
 },
 "species_a.json[9].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "63e4c7973c7eaadd"
 },
 "species_b.json[0]": {
@@ -7465,164 +7465,164 @@
 "hash": "b138dc2b906a2e6a"
 },
 "species_b.json[0].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "1d168aa2711edff6"
 },
 "species_b.json[0].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "5d0ea4c7062d9534"
 },
 "species_b.json[0].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "a53dc61de80119e3"
 },
 "species_b.json[10]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "4c9a54b375e6c505"
 },
 "species_b.json[10].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "3ff560efc75ed4ff"
 },
 "species_b.json[10].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "b13ef5257adce2fa"
 },
 "species_b.json[10].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "b374a95d1d4f78bd"
 },
 "species_b.json[11]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "2b834733ac7af18f"
 },
 "species_b.json[11].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "41a46c5f434fc910"
 },
 "species_b.json[11].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "cec70a8057478ec8"
 },
 "species_b.json[11].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "de08e6ee04468d38"
 },
 "species_b.json[12]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "39bab4723e0087ec"
 },
 "species_b.json[12].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "b42544cada97a58e"
 },
 "species_b.json[12].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "dc338043e15b36c3"
 },
 "species_b.json[12].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "a2a1bb4068dac270"
 },
 "species_b.json[13]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "20a773e10c483846"
 },
 "species_b.json[13].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "01e80bafc03b79ff"
 },
 "species_b.json[13].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "ab55d556c2673ceb"
 },
 "species_b.json[13].talents[1]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "034964c162823a8a"
 },
 "species_b.json[14]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "09dc68f5dbb0ab2e"
 },
 "species_b.json[14].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "1078ca7ff6373bd5"
 },
 "species_b.json[14].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "dcdd67a3db7acea1"
 },
 "species_b.json[14].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "29a5b8136b6e1c20"
 },
 "species_b.json[15]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "67c2ae09c59109aa"
 },
 "species_b.json[15].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "5d12c139795f351b"
 },
 "species_b.json[15].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "778f59331cdc2f2c"
 },
 "species_b.json[15].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "afc9a649cd940ae7"
 },
 "species_b.json[16]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "eff55cbac71080dd"
 },
 "species_b.json[16].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "dd495adcf52b0699"
 },
 "species_b.json[16].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "59ce3f48510018a8"
 },
 "species_b.json[16].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "004dcd615617d64e"
 },
 "species_b.json[17]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
-"hash": "4230e2016cdbe7e4"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "0dfd38479816a57c"
 },
 "species_b.json[17].ability": {
 "check": "fullcheck-1224",
@@ -7630,28 +7630,28 @@
 "hash": "a127974be21d9bf4"
 },
 "species_b.json[17].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "eaf961fc83273dcc"
 },
 "species_b.json[17].talents[1]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "0d342eaabfb6fc80"
 },
 "species_b.json[18]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "01041884283fc4d1"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "c3d37f8756577e41"
 },
 "species_b.json[18].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "7aaae89ffdc6070f"
 },
 "species_b.json[18].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "0ffc3385ab0ef48b"
 },
 "species_b.json[18].talents[1]": {
@@ -7660,18 +7660,18 @@
 "hash": "8a9ca222247ae21b"
 },
 "species_b.json[19]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "2394d1a4e2fc40ad"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "6d1a4214f4e4a49a"
 },
 "species_b.json[19].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "8e8575db7d122833"
 },
 "species_b.json[19].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "efb86a0c270d5e0b"
 },
 "species_b.json[19].talents[1]": {
@@ -7680,33 +7680,33 @@
 "hash": "cbfcf4e34bfbe4be"
 },
 "species_b.json[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "ea4acb1075004870"
 },
 "species_b.json[1].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "2d96fdcfc3d70554"
 },
 "species_b.json[1].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "27bf1e35aea89ee8"
 },
 "species_b.json[1].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "f43034480ededd9b"
 },
 "species_b.json[20]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "3a1669c1e7a90c2e"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "d499234f362a3d55"
 },
 "species_b.json[20].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "d80478bdc18b936d"
 },
 "species_b.json[20].talents[0]": {
@@ -7720,14 +7720,14 @@
 "hash": "d646648572b31c9a"
 },
 "species_b.json[20].talents[2]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "a05960212dad386c"
 },
 "species_b.json[21]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "dc8fea5a8e70c4f4"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "9917004979a98ba5"
 },
 "species_b.json[21].ability": {
 "check": "fullcheck-1224",
@@ -7735,39 +7735,39 @@
 "hash": "645873de089d091c"
 },
 "species_b.json[21].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "5f18ffbfb249ac5e"
 },
 "species_b.json[21].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "f3ffe88afaffb3ee"
 },
 "species_b.json[22]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "82d2eeb3211d92bb"
 },
 "species_b.json[22].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "75332c2692113ce5"
 },
 "species_b.json[22].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "05c4d39b012388ac"
 },
 "species_b.json[22].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "0c52b5ef28a6965a"
 },
 "species_b.json[23]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "4833502f6f4395d8"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "d7b2072d20b55fc9"
 },
 "species_b.json[23].ability": {
 "check": "fullcheck-1224",
@@ -7775,73 +7775,73 @@
 "hash": "2e855bb4e9ac3dbd"
 },
 "species_b.json[23].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "df21951a89089eb7"
 },
 "species_b.json[23].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "41e123f7148a9794"
 },
 "species_b.json[24]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "fbab121b46019cc8"
 },
 "species_b.json[24].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "334017cab8f95ae4"
 },
 "species_b.json[24].talents[0]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "b0e65c36175a0ee0"
 },
 "species_b.json[24].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "0ae030c971c2f196"
 },
 "species_b.json[25]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "e0fda3cc1f34af4f"
 },
 "species_b.json[25].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "02146b190a79d68c"
 },
 "species_b.json[25].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "678aac63032a08d1"
 },
 "species_b.json[25].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "bf0df8dd7d82eccd"
 },
 "species_b.json[26]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "2014c66dc8404ead"
 },
 "species_b.json[26].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "4a4484e3b019b546"
 },
 "species_b.json[26].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "55b66a43d98f2d64"
 },
 "species_b.json[26].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "b9bc5a53b8c03714"
 },
 "species_b.json[27]": {
@@ -7850,13 +7850,13 @@
 "hash": "67d98c3fbe852b3d"
 },
 "species_b.json[27].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "1ebf58ed312aba60"
 },
 "species_b.json[27].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "5ceb62ee57f31d02"
 },
 "species_b.json[27].talents[1]": {
@@ -7865,53 +7865,53 @@
 "hash": "38cf1af7024a483d"
 },
 "species_b.json[28]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "bd1f33a5fe17e731"
 },
 "species_b.json[28].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "27b945ef874e7825"
 },
 "species_b.json[28].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "bf490872a63921b7"
 },
 "species_b.json[28].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "3549454808f509ad"
 },
 "species_b.json[29]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
-"hash": "fbb922af3ec2ff1a"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "8153718371e12033"
 },
 "species_b.json[29].ability": {
-"check": "recheck-1225",
-"date": "2026-12-25",
-"hash": "46cd8324ed627a23"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "65da43d6e820b4f6"
 },
 "species_b.json[29].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "116146ca6945807c"
 },
 "species_b.json[29].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "bf9dc9f872ecfc68"
 },
 "species_b.json[2]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "c5f0eef895b221ca"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "724e457c4ac84b2b"
 },
 "species_b.json[2].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "e1007d4743082cc1"
 },
 "species_b.json[2].talents[0]": {
@@ -7920,18 +7920,18 @@
 "hash": "34ae9b3964437131"
 },
 "species_b.json[2].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "942f8a008d07ec8a"
 },
 "species_b.json[30]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "57e14c7cd360f660"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "960ca6f2669f3da7"
 },
 "species_b.json[30].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "700b756e483895e2"
 },
 "species_b.json[30].talents[0]": {
@@ -7940,34 +7940,34 @@
 "hash": "abb7da97fb31ea98"
 },
 "species_b.json[30].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "578a69cb475e5961"
 },
 "species_b.json[3]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "e15846e466f484ec"
 },
 "species_b.json[3].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "f0754e815c378a73"
 },
 "species_b.json[3].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "bddce3be7413b1ed"
 },
 "species_b.json[3].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "d9b35962dfd14e9c"
 },
 "species_b.json[4]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
-"hash": "42ca87461c8c5cf1"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "7c1b8100405f8bb1"
 },
 "species_b.json[4].ability": {
 "check": "fullcheck-1224",
@@ -7975,94 +7975,94 @@
 "hash": "9bfefad3f18657eb"
 },
 "species_b.json[4].implants[0]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "809d14124aa3b00f"
 },
 "species_b.json[4].implants[10]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "d13f14c21b2e5afb"
 },
 "species_b.json[4].implants[1]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "1ea06d24f85b0a09"
 },
 "species_b.json[4].implants[2]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "03fa7f32f2c205e9"
 },
 "species_b.json[4].implants[3]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "da0a0c6bfc65cea1"
 },
 "species_b.json[4].implants[4]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "7b11cf8007645df0"
 },
 "species_b.json[4].implants[5]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "9512600e4313b4b7"
 },
 "species_b.json[4].implants[6]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "5ce2914ef3913d04"
 },
 "species_b.json[4].implants[7]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "2844bea6e3b5fc80"
 },
 "species_b.json[4].implants[8]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "e3441b575e81895f"
 },
 "species_b.json[4].implants[9]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "0615043b51f9c877"
 },
 "species_b.json[4].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "45720116f0d50188"
 },
 "species_b.json[4].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "9e856562176c6276"
 },
 "species_b.json[5]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "f1e7839c4f725190"
 },
 "species_b.json[5].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "2e1acddb2b0392cc"
 },
 "species_b.json[5].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "fb4508f245aa05f5"
 },
 "species_b.json[5].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "638189dcb2f42576"
 },
 "species_b.json[6]": {
-"check": "recheck-1225",
-"date": "2026-12-25",
-"hash": "90445c43b0e0a13f"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "2471284b280c1adf"
 },
 "species_b.json[6].ability": {
 "check": "recheck-1225",
@@ -8070,23 +8070,23 @@
 "hash": "0311bcaafb95cefe"
 },
 "species_b.json[6].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "089c3c4511450bbc"
 },
 "species_b.json[6].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "59b9e6622caaed75"
 },
 "species_b.json[7]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "d128c60647a95915"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "df07600c02c00087"
 },
 "species_b.json[7].ability": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "6df9f4c4a9a80b0d"
 },
 "species_b.json[7].talents[0]": {
@@ -8095,23 +8095,23 @@
 "hash": "41b2004487e139a5"
 },
 "species_b.json[7].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "4e7383e38d0615df"
 },
 "species_b.json[8]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
-"hash": "8f1db9d24154f163"
+"check": "recheck-1230b",
+"date": "2026-12-30",
+"hash": "aa7b71ca6496784c"
 },
 "species_b.json[8].ability": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "d5fd9f4924c9ba07"
 },
 "species_b.json[8].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "feedb178ea948a14"
 },
 "species_b.json[8].talents[1]": {
@@ -8125,18 +8125,18 @@
 "hash": "f3818e7bc27c3633"
 },
 "species_b.json[9].ability": {
-"check": "recheck-1225",
-"date": "2026-12-25",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "bd27df19328c8a8a"
 },
 "species_b.json[9].talents[0]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "f36af7cf475514c7"
 },
 "species_b.json[9].talents[1]": {
-"check": "fullcheck-1224",
-"date": "2026-12-24",
+"check": "recheck-1230b",
+"date": "2026-12-30",
 "hash": "12a6d89eb277bbd5"
 },
 "species_core.json[0]": {
