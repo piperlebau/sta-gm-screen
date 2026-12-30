@@ -10,3 +10,8 @@ Results by batch are in docs/check/recheck-1230*-findings.json (outcome: fixed, 
   talent or summary. The ones that change play as read: the Jem'Hadar shroud and Xahean camouflage end only when they
   attack or use a Prepare to drop them; Vau N'Akat heal only their own Injuries more easily; the Nausicaan talent's Threat
   is owed only in action scenes; Benzites set a die aside before rolling.
+- **Batch 4 (1230c): NPCs, ships, ship talents, spaceframes, character creation, 24th century, adventures, 269 items.** 259 Correct,
+  10 fixed (and the runabout, for the same line as the other small craft). No stat block number was wrong. Play changes as read: small craft can't use Reroute Power for a boost;
+  Automatic Return's shuttles fly back to the ship; the Starfleet Officer card says how to make a specialist (Core p. 353);
+  Thyran re-rolls his whole pool; the targ's Rush is a melee attack from any adjacent zone.
+- With this, every rules entry in data/ has been rechecked since 12-27. What's left is code.

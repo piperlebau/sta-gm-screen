@@ -941,7 +941,7 @@
   "special": [
    {
     "name": "Small craft",
-    "text": "0 Resistance and no Crew Support. Its small power plant powers actions only through Reroute Power. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
+    "text": "0 Resistance and no Crew Support. It can reroute power only to enable an action that needs power, such as going to warp, with no boost to the ship's die. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
    },
    {
     "name": "Rugged Design",
@@ -995,7 +995,7 @@
   "special": [
    {
     "name": "Small craft",
-    "text": "0 Resistance and no Crew Support. Its small power plant powers actions only through Reroute Power. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
+    "text": "0 Resistance and no Crew Support. It can reroute power only to enable an action that needs power, such as going to warp, with no boost to the ship's die. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
    },
    {
     "name": "Rugged Design",
@@ -1070,7 +1070,7 @@
   "special": [
    {
     "name": "Small craft",
-    "text": "0 Resistance and no Crew Support. Its small power plant powers actions only through Reroute Power. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
+    "text": "0 Resistance and no Crew Support. It can reroute power only to enable an action that needs power, such as going to warp, with no boost to the ship's die. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
    },
    {
     "name": "Rugged Design",

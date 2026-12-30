@@ -5,7 +5,7 @@
   "category": "minor",
   "group": "Starfleet",
   "page": 353,
-  "blurb": "Typical rank-and-file Starfleet crew member.",
+  "blurb": "Typical rank-and-file Starfleet crew member. For a specialist, add 1 to two different departments (a conn officer: Engineering and Conn).",
   "traits": [
    "Species (add 3 points to attributes based on species)",
    "Starfleet Officer"
@@ -306,7 +306,7 @@
    },
    {
     "name": "Accomplished Strategist",
-    "text": "Spend 1 Threat to re-roll when creating a trait for a strategy or plan."
+    "text": "When he rolls to create a trait for a strategy or plan, he may spend 1 Threat to re-roll his dice pool."
    },
    {
     "name": "Counter-Ploy",
@@ -586,7 +586,7 @@
   "category": "minor",
   "group": "Romulan Star Empire",
   "page": 356,
-  "blurb": "Rank-and-file Romulan soldier. Focuses as printed (p. 356), though they match T'Mek's list word for word and Minor NPCs are usually made without focuses (p. 348).",
+  "blurb": "Rank-and-file Romulan soldier. Focuses as printed (p. 356), though they match T'Mek's list word for word and the book says Minor NPCs never have focuses (p. 346).",
   "traits": [
    "Romulan",
    "Soldier"
@@ -1937,7 +1937,7 @@
   "special": [
    {
     "name": "Rush",
-    "text": "Major action to charge an enemy within Medium range, move adjacent and attack; a hit knocks the enemy prone."
+    "text": "Major action to charge an enemy within Medium range: move to any adjacent zone and make a melee attack on that enemy; a hit also knocks them prone."
    }
   ],
   "creature": true
@@ -1988,7 +1988,7 @@
   "category": "minor",
   "group": "Gamma Scorpii V (The Gorgon's Gaze)",
   "page": 339,
-  "blurb": "Pre-industrial native of Gamma Scorpii V. Adjust scores for their tier; Safety and Procurement tiers carry bows and knives.",
+  "blurb": "Pre-industrial native of Gamma Scorpii V. You may adjust scores for their tier; bows and knives are more likely in the Safety and Procurement tiers.",
   "traits": [
    "Voiced",
    "Their tier"

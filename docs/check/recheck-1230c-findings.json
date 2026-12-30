@@ -1,0 +1,144 @@
+[
+ {
+  "rid": "D257",
+  "where": "ship_talents.json[8]",
+  "verdict": "Incomplete",
+  "note": "The talent picks a single trait: that one is either ignored (if it raises the Difficulty) or turned from impossible to +1 Difficulty. The app limits only the first half to one trait, so with one hindering trait and one blocking trait in play it reads as fixing both. The hint in src/stations.js line 178 words it more closely ('one that makes it impossible') and can stay.",
+  "pages": [
+   [
+    "core",
+    219
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D260",
+  "where": "ship_talents.json[11]",
+  "verdict": "Wrong",
+  "note": "The shuttles' home base is the ship itself, not the starbase or colony. The app says the shuttles know a home base as the ship does, so a shuttle left alone for 10 days would be played as flying to the starbase instead of back to the ship.",
+  "pages": [
+   [
+    "core",
+    220
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D300",
+  "where": "ship_talents.json[51]",
+  "verdict": "Incomplete",
+  "note": "The talent ignores any one trait affecting the roll to go to warp, whatever that trait does. The app covers only a trait that makes it harder, so a trait that makes warp impossible, which the talent can also set aside, is left out (the app's own Advanced Transporters text treats 'harder' and 'impossible' as separate effects).",
+  "pages": [
+   [
+    "core",
+    225
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D372",
+  "where": "ships.json[11].special[0]",
+  "verdict": "Incomplete",
+  "note": "The limit is on Reroute Power itself: a small craft may take it only to enable an action that needs power, so it never gets the usual boost (ship's die counts as a 1). The text turns this round and drops the limit, which R96 and the app's own station hint state. The same sentence is on the runabout (ships.json[13], outside this chunk).",
+  "pages": [
+   [
+    "core",
+    232
+   ],
+   [
+    "core",
+    233
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D376",
+  "where": "ships.json[12].special[0]",
+  "verdict": "Incomplete",
+  "note": "The limit is on Reroute Power itself: a small craft may take it only to enable an action that needs power, so it never gets the usual boost (ship's die counts as a 1). The text turns this round and drops the limit, which R96 and the app's own station hint state. The same sentence is on the runabout (ships.json[13], outside this chunk).",
+  "pages": [
+   [
+    "core",
+    232
+   ],
+   [
+    "core",
+    233
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D151",
+  "where": "npcs.json[0]",
+  "verdict": "Incomplete",
+  "note": "All printed numbers match, but the stat block's gamemaster note is missing: +1 to two different departments makes a type of officer. Played from the card, every specialist has 1 in everything.",
+  "pages": [
+   [
+    "core",
+    353
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D163",
+  "where": "npcs.json[3].special[1]",
+  "verdict": "Incomplete",
+  "note": "The text only says 're-roll'. The book re-rolls the whole dice pool; other NPC cards in the app say one d20, any number or the pool, so a GM can't tell which and may re-roll a single die.",
+  "pages": [
+   [
+    "core",
+    354
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D175",
+  "where": "npcs.json[7]",
+  "verdict": "Wrong",
+  "note": "Every number, focus and attack matches p. 356, and using the printed focuses follows R94. The remark about the book is off: p. 346 says Minor NPCs never have focuses, not 'usually'; p. 348 only leaves focuses out of the building steps.",
+  "pages": [
+   [
+    "core",
+    346
+   ],
+   [
+    "core",
+    356
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D233",
+  "where": "npcs.json[25].special[0]",
+  "verdict": "Incomplete",
+  "note": "The book moves the targ to any adjacent zone (one zone) and gives it a melee attack. 'Move adjacent' reads as moving next to the enemy, and the kind of attack is missing.",
+  "pages": [
+   [
+    "core",
+    370
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "D236",
+  "where": "npcs.json[27]",
+  "verdict": "Incomplete",
+  "note": "The numbers match p. 339. The blurb makes two loose statements firm: adjusting the scores is optional, and the Safety and Procurement tiers are only more likely to carry bows and knives, so any Voiced may or may not have them.",
+  "pages": [
+   [
+    "core",
+    339
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ }
+]
