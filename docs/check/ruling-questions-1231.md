@@ -23,6 +23,16 @@ bringing each one. One at a time, with an example from play; say what is inferen
 **Before recommending, ask what the rule is for** (her catch on question 4, 12-31): Core p. 239 says Escalation marks gear that expects greater danger, and R83 already said so. The lead read that
 page the same turn, argued over the word 'free' and a feeling of fairness, and recommended against it. Test each recommendation against the reason the page or an earlier ruling gives.
 
+**Purpose check, 12-31 (her question).** One reader (the lead), not independent. Looked at the 135 rulings that aren't 'Says so' against the reason a page or earlier ruling gives; pages reread
+only where a stated reason could change the answer, otherwise the second check's notes were used. Many rules state no reason. The four answers (Q1 to Q4) hold. What it changed:
+- **Q15 (new, was on the small list): R105, an ally NPC's Escalation.** Core 347: Escalation marks an NPC made more dangerous, and an ally treats adding to Threat as a player character does.
+  Spending the GM's Threat to arm the crew's own ally lowers the danger instead of raising it. Suggest: add the Threat.
+- **Q8, R156:** squads exist so that many Minor NPCs don't get unwieldy (A&A 11), which leans to the GM picking who falls, the ruling as it stands, against the second check.
+- **Q10, falls:** Core 287 calls an Injury the least interesting result and lists others (stuck, separated, a slow climb back, a complication): any fall screen should offer those too.
+- **Q7, R38:** Core 296 says an NPC ship's turns stand for different crew acting, which leans to the ruling as it stands.
+- **Q13, Direct:** player talents are built on it, so it leans to phones having it.
+- **R143 (small):** the refund makes up for a threat that failed, so a re-roll that succeeds should take it back.
+
 **One NPC's text is not evidence for a general rule** (she asked, 12-31). By the pages cited, 15 of 153 rulings cite a single NPC's entry or an NPC ship's stat block; 12 are about that NPC,
 ship, weapon or date, or use it only for those who have it. Three are wider: R120 (cites the Adjunct Drone; rests on Core 346), R128 (Xirel's pistol is the only printed 2; Core 239 supports
 it), R161 (Jem'Hadar Battlecruiser block; rests on Core 225). The same care goes for one species' ability or one talent: R106 (cites only Species 34, the Changeling), R163 (Species 29), and
