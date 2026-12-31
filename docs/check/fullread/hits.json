@@ -2358,5 +2358,1837 @@
 "bears": "exception",
 "why": "A Notable or Major NPC commanding a ship takes one of its turns as a character aboard, so an effect that NPC starts could run until the NPC's own next turn, not the ship's first turn of the next round.",
 "part": 4
+},
+{
+"ruling": "R126",
+"book": "aa",
+"page": 16,
+"bears": "for",
+"why": "States outright that Mind-Shielded beings block Telepathic Projection, which the ruling treats as immune.",
+"part": 5
+},
+{
+"ruling": "N2",
+"book": "aa",
+"page": 17,
+"bears": "detail",
+"why": "The A&A version is worded as the GM's choice, with distance estimated at about 3 m per building floor or starship deck, a figure the ruling leaves out.",
+"part": 5
+},
+{
+"ruling": "R14",
+"book": "aa",
+"page": 19,
+"bears": "detail",
+"why": "Allied NPCs working closely with the crew save to and spend from the group pool, spending with the players' agreement. The ruling says nothing about Momentum for allies.",
+"part": 5
+},
+{
+"ruling": "R105",
+"book": "aa",
+"page": 19,
+"bears": "against",
+"why": "Moderate to weak. A follower treated as a supporting character arguably pays Escalation as players' characters do, by adding 1 Threat, not by the GM spending 1 from the pool 'as for any NPC'.",
+"part": 5
+},
+{
+"ruling": "R172",
+"book": "aa",
+"page": 19,
+"bears": "exception",
+"why": "The supporting-character treatment (and so the uncontrolled default) is given only for subordinates and followers. Allied superiors and VIPs sit in a separate heading with no such rule, so an allied admiral being turnless by default has no support here.",
+"part": 5
+},
+{
+"ruling": "R156",
+"book": "aa",
+"page": 22,
+"bears": "detail",
+"why": "Weak. A squad member with a suitable trait (or the Durable rule, p. 16) could Avoid the Injury, so a hit need not always make a member fall.",
+"part": 5
+},
+{
+"ruling": "R25",
+"book": "aa",
+"page": 23,
+"bears": "against",
+"why": "This is written for player characters directing a supporting character or another player character aboard ship. If 'GM roller only' means players have no Direct, it conflicts; if it only describes where NPC Direct sits in the app, it does not.",
+"part": 5
+},
+{
+"ruling": "R155",
+"book": "aa",
+"page": 26,
+"bears": "detail",
+"why": "The book prints its own tables of which species to meet in each century from the 22nd to the 32nd, a book source beside Memory Alpha. The two table captions appear to be swapped.",
+"part": 5
+},
+{
+"ruling": "R149",
+"book": "aa",
+"page": 30,
+"bears": "for",
+"why": "Weak, and about NPC values (3 Threat). It treats 'prevented from a course of action' as a full alternative to a complication when a value is used negatively, as the ruling does for the shut-down attribute.",
+"part": 5
+},
+{
+"ruling": "N5",
+"book": "aa",
+"page": 37,
+"bears": "detail",
+"why": "Exoplating says only that Severity can reach 0; it still speaks of an Injury and never says the hit then causes none. The ruling is an inference.",
+"part": 5
+},
+{
+"ruling": "R123",
+"book": "aa",
+"page": 37,
+"bears": "detail",
+"why": "Weak. The Threat Protocols cost is put on the gamemaster, not the drone, so whether it may come from the drone's or Adjunct's Personal Threat is not stated; the cost is also waived once any drone is attacked.",
+"part": 5
+},
+{
+"ruling": "R123",
+"book": "aa",
+"page": 39,
+"bears": "detail",
+"why": "The Adjunct must be in the scene and it is the Adjunct who spends. The three ordinary drone blocks (pp. 38 and 39) all print Personal Threat 0, so the app's first suggestion, 'own', is normally empty.",
+"part": 5
+},
+{
+"ruling": "R129",
+"book": "aa",
+"page": 42,
+"bears": "exception",
+"why": "32nd-century Breen Soldiers switch their programmable-matter pistol to rifle for 1 Threat, not the 2 an adversary pays under the ruling, and the text says this replaces the usual Escalation.",
+"part": 5
+},
+{
+"ruling": "R20",
+"book": "aa",
+"page": 42,
+"bears": "detail",
+"why": "A character hit by a Chilling weapon loses Keep the Initiative until the end of the round, so a free Keep the Initiative button should at least warn. Whether a free use is still 'the Momentum spend' is unstated.",
+"part": 5
+},
+{
+"ruling": "R73",
+"book": "aa",
+"page": 44,
+"bears": "for",
+"why": "Every Major NPC in this chapter prints 6 plus the number of values, plus 2 for Tough or 4 for Extremely Tough: Trakal 2 values and Tough 10, Rusad 2 values 8, the Founder 3 values 9, Xirel 4 values 10, Culluh 4 values and Tough 12, Issklar 14. So Tough is already in the figure even where, as here, the entry doesn't say 'included'.",
+"part": 5
+},
+{
+"ruling": "R129",
+"book": "aa",
+"page": 45,
+"bears": "exception",
+"why": "Weak. The 32nd-century Thot Gren's rifle mode is printed with no Escalation mark at all, so on a literal reading she pays nothing to use it.",
+"part": 5
+},
+{
+"ruling": "R25",
+"book": "aa",
+"page": 52,
+"bears": "detail",
+"why": "Weak. A Founder or Vorta using Direct contributes two dice, a case the ruling's Direct option doesn't mention.",
+"part": 5
+},
+{
+"ruling": "R12",
+"book": "aa",
+"page": 53,
+"bears": "detail",
+"why": "Weak. Bodyguard is another Difficulty change to an attack, which belongs with Guard, prone and Reach; the ruling names only those three.",
+"part": 5
+},
+{
+"ruling": "R25",
+"book": "aa",
+"page": 54,
+"bears": "detail",
+"why": "The Vorta Administrator's Overseer lets one Direct (or Assist) cover two allies for 3 Threat if the value or Directive helps.",
+"part": 5
+},
+{
+"ruling": "R24",
+"book": "aa",
+"page": 58,
+"bears": "exception",
+"why": "Weak. The Ferengi Privateer's phaser is printed Stun/Deadly, so 'Setting' would offer Deadly, but this NPC never uses it.",
+"part": 5
+},
+{
+"ruling": "R124",
+"book": "aa",
+"page": 59,
+"bears": "detail",
+"why": "The text covers a spend that was his Personal Threat; it says nothing about a mixed spend, so 'if any of the spend came from it' is the ruling's own extension.",
+"part": 5
+},
+{
+"ruling": "N9",
+"book": "aa",
+"page": 59,
+"bears": "detail",
+"why": "Weak. Obtaining through Nalok carries its own 2 Threat per trade, whatever the number of items, separate from each item's Escalation.",
+"part": 5
+},
+{
+"ruling": "N5",
+"book": "aa",
+"page": 61,
+"bears": "detail",
+"why": "Thick Hide has the same wording as Exoplating: Severity may be 0, but the text never says no Injury results. It also adds +1 Protection against Stun attacks.",
+"part": 5
+},
+{
+"ruling": "R73",
+"book": "aa",
+"page": 63,
+"bears": "for",
+"why": "Says outright that the printed figure already includes Extremely Tough.",
+"part": 5
+},
+{
+"ruling": "R26",
+"book": "aa",
+"page": 64,
+"bears": "exception",
+"why": "Issklar's Dauntless replaces the usual price: a flat 2 Threat ignores the attempt outright, whatever the cost would have been and without first losing.",
+"part": 5
+},
+{
+"ruling": "R20",
+"book": "aa",
+"page": 64,
+"bears": "detail",
+"why": "The NPC version of Decisive Leadership is limited to once a round and can be used by an ally; the ruling states neither.",
+"part": 5
+},
+{
+"ruling": "R143",
+"book": "aa",
+"page": 67,
+"bears": "for",
+"why": "'Immediately' supports treating the refund as done at the failure. The ability also makes Deadly attacks free next round, which would raise the same question after a re-roll.",
+"part": 5
+},
+{
+"ruling": "R08",
+"book": "aa",
+"page": 68,
+"bears": "detail",
+"why": "A printed Difficulty increase on persuading this NPC, tied to the offer made, not left to the GM's +1/-1/0. The same rule is on the Orion Smuggler (p. 83).",
+"part": 5
+},
+{
+"ruling": "R15",
+"book": "aa",
+"page": 70,
+"bears": "detail",
+"why": "The Archaeologist's Dubious Provenance adds Threat on entering a scene like Menacing, but it isn't called Menacing, so a reveal rule keyed to that name would miss it.",
+"part": 5
+},
+{
+"ruling": "R131",
+"book": "aa",
+"page": 71,
+"bears": "for",
+"why": "Weak. When the writers mean the department the assistant uses, they say so; that contrast supports reading Technical Teamwork by the assisted task's department.",
+"part": 5
+},
+{
+"ruling": "R73",
+"book": "aa",
+"page": 72,
+"bears": "for",
+"why": "A Minor NPC normally has no Personal Threat; this one has Tough (+2) and prints exactly 2, so Tough is already counted.",
+"part": 5
+},
+{
+"ruling": "R98",
+"book": "aa",
+"page": 75,
+"bears": "exception",
+"why": "For the Vigilante a second major action costs 1, not 2, with no Difficulty increase.",
+"part": 5
+},
+{
+"ruling": "R12",
+"book": "aa",
+"page": 75,
+"bears": "detail",
+"why": "This +1 Difficulty turns into a success for the defender in an opposed attack. That differs from a change to the final Difficulty after the defender's successes, and could affect the defender's own margin and Momentum.",
+"part": 5
+},
+{
+"ruling": "R16",
+"book": "aa",
+"page": 75,
+"bears": "exception",
+"why": "Xirel's Personal Force Field pays for Avoid Injury itself, so the hit is avoided outright, and nothing limits it to Deadly hits. The ruling's 'becomes Stun, Deadly hits only' doesn't fit hers.",
+"part": 5
+},
+{
+"ruling": "R21",
+"book": "aa",
+"page": 76,
+"bears": "for",
+"why": "The NPC version of Warrior's Spirit is printed with exactly the ruling's reading, though only for melee attacks and defence against them. M'Ran's Qalankhkai (p. 91) says the same.",
+"part": 5
+},
+{
+"ruling": "R20",
+"book": "aa",
+"page": 79,
+"bears": "detail",
+"why": "The NPC version of Quick to Action holds only in the first round and covers allies; the free button would need that limit.",
+"part": 5
+},
+{
+"ruling": "R05",
+"book": "aa",
+"page": 81,
+"bears": "exception",
+"why": "That Wasn't Me lets the GM cancel the detection roll for some Orion NPCs, so neither a tie nor a win sees through the lie.",
+"part": 5
+},
+{
+"ruling": "R09",
+"book": "aa",
+"page": 81,
+"bears": "exception",
+"why": "For Orion NPCs with That Wasn't Me, an 'Is someone lying?' check can be overridden for 2 Threat paid by the GM, a step the check needs to allow.",
+"part": 5
+},
+{
+"ruling": "R03",
+"book": "aa",
+"page": 83,
+"bears": "exception",
+"why": "This NPC pays nothing for an extra minor action, and the same entry makes Swift Action cost 1, not 2. The ruling is written for players, so this matters only if the NPC side uses the same costs.",
+"part": 5
+},
+{
+"ruling": "R98",
+"book": "aa",
+"page": 83,
+"bears": "exception",
+"why": "The Orion Assassin also takes a second major action for 1, without the Difficulty increase.",
+"part": 5
+},
+{
+"ruling": "R24",
+"book": "aa",
+"page": 84,
+"bears": "exception",
+"why": "Take Them Alive gives Bashak-Ral and Syndicate NPCs under his command a Stun or Deadly choice on Deadly-only weapons, where the ruling shows only a readout.",
+"part": 5
+},
+{
+"ruling": "R26",
+"book": "aa",
+"page": 84,
+"bears": "exception",
+"why": "Same as Issklar (p. 64): a flat 2 Threat ignores the attempt, not a refusal cost worked out after losing.",
+"part": 5
+},
+{
+"ruling": "R25",
+"book": "aa",
+"page": 85,
+"bears": "exception",
+"why": "Naraas's Crisis Management makes Direct free, so an NPC Direct that always charges would be wrong for her. It also shows NPCs normally pay a cost for Direct, which the ruling doesn't mention.",
+"part": 5
+},
+{
+"ruling": "R20",
+"book": "aa",
+"page": 85,
+"bears": "detail",
+"why": "Again a once-a-round limit, usable by allies, that the ruling leaves out.",
+"part": 5
+},
+{
+"ruling": "R127",
+"book": "aa",
+"page": 87,
+"bears": "exception",
+"why": "The book describes some Remans as telepathic, so the list of telepathic species (Betazoids, Aenar, Vulcans, Deltans) isn't complete. It is 'some', so probably decided character by character.",
+"part": 5
+},
+{
+"ruling": "R73",
+"book": "aa",
+"page": 88,
+"bears": "for",
+"why": "A Minor NPC printing exactly 1 matches Born to the Darkness's +1 for Minor NPCs (p. 87), so it is already included. The Reman Bodyguard (p. 89, Notable) prints 4, which is 3 plus 1.",
+"part": 5
+},
+{
+"ruling": "R134",
+"book": "aa",
+"page": 89,
+"bears": "detail",
+"why": "The NPC version works only on an Injury's Severity and says nothing of Stress. If the players' talent has the same wording, stretching it to a Trauma's Stress cost is an inference.",
+"part": 5
+},
+{
+"ruling": "R09",
+"book": "aa",
+"page": 91,
+"bears": "detail",
+"why": "Weak. For a Qowat Milat sister like M'Ran the answer to 'Is someone lying?' is fixed, since she can't lie in a social conflict.",
+"part": 5
+},
+{
+"ruling": "R127",
+"book": "aa",
+"page": 93,
+"bears": "detail",
+"why": "Weak. Tholians have a rule named Crystalline Telepathy, but it is radiation signalling between Tholians, so it probably doesn't make them a telepathic species.",
+"part": 5
+},
+{
+"ruling": "R131",
+"book": "aa",
+"page": 97,
+"bears": "detail",
+"why": "The NPC version of Technical Teamwork gives +1 Impact in place of the bonus Momentum on an Engineering-related extended task. Its 'assists on a task using Engineering' has the same double meaning, so it doesn't settle the ruling.",
+"part": 5
+},
+{
+"ruling": "R14",
+"book": "aa",
+"page": 99,
+"bears": "detail",
+"why": "Faith of the Heart (also the MACO, p. 100) works differently for an allied NPC: using a value adds group Momentum instead of Threat, so the app's ally mark changes the result.",
+"part": 5
+},
+{
+"ruling": "R105",
+"book": "aa",
+"page": 99,
+"bears": "for",
+"why": "Weak. A friendly Starfleet NPC who helps the players still pays with Threat, which fits the GM paying Threat for an ally's costs.",
+"part": 5
+},
+{
+"ruling": "R135",
+"book": "aa",
+"page": 99,
+"bears": "detail",
+"why": "Weak. Another source of Determination, from an NPC's ability. It would count as a gain under the ruling, which doesn't list it.",
+"part": 5
+},
+{
+"ruling": "R129",
+"book": "aa",
+"page": 105,
+"bears": "exception",
+"why": "A second programmable-matter weapon that switches for 1 Threat, not 2, this time a Starfleet agent from the future. With the Breen (p. 42), every A&A switch priced in this part costs 1.",
+"part": 5
+},
+{
+"ruling": "R142",
+"book": "aa",
+"page": 112,
+"bears": "detail",
+"why": "Supports the 5-dice cap. As Colony starts at 3, its free dice already fill the limit, so a free-die talent adds nothing until the Colony rating drops.",
+"part": 5
+},
+{
+"ruling": "R43",
+"book": "aa",
+"page": 113,
+"bears": "detail",
+"why": "Weak. Cosmozoans have ship-style profiles and take breaches, but these aren't system damage, so whether 'a system is destroyed' defeats them is unclear.",
+"part": 5
+},
+{
+"ruling": "N7",
+"book": "aa",
+"page": 113,
+"bears": "exception",
+"why": "Weak. Spaceborne creatures use a ship profile but are treated as Notable NPCs, so giving 'each NPC ship' a Reserve Power charge shouldn't extend to them.",
+"part": 5
+},
+{
+"ruling": "R73",
+"book": "aa",
+"page": 115,
+"bears": "for",
+"why": "Says outright that Deadly is already in the printed figure. The Itronok (p. 109), with Threatening, likewise prints 6, which is the Notable 3 plus 3.",
+"part": 5
+},
+{
+"ruling": "R150",
+"book": "aa",
+"page": 129,
+"bears": "detail",
+"why": "Weak. The index marks squads as optional rules, which the three squad rulings (R150, R151, R156) don't say.",
+"part": 5
+},
+{
+"ruling": "R155",
+"book": "species",
+"page": 4,
+"bears": "detail",
+"why": "The book allows any of its species in any era if the GM and group agree, so the era filter should be a default the table can lift, not a limit.",
+"part": 5
+},
+{
+"ruling": "R65",
+"book": "species",
+"page": 8,
+"bears": "detail",
+"why": "Variant species (Blue Orion, Human Augment) carry two species traits and qualify for both species' talents by themselves. That is a second route to double talent access, apart from the 'heritage' field.",
+"part": 5
+},
+{
+"ruling": "R126",
+"book": "species",
+"page": 10,
+"bears": "detail",
+"why": "Androids are a third case, 'highly resistant' to telepathy, neither unreadable nor immune. The ruling's two lists don't include them; the GM's call seems the natural place.",
+"part": 5
+},
+{
+"ruling": "R106",
+"book": "species",
+"page": 11,
+"bears": "against",
+"why": "Weak. If '+N Protection' always added, the stacking note would be unnecessary, so it may hint that two bonuses don't stack unless stated. It can also be read as a simple reminder.",
+"part": 5
+},
+{
+"ruling": "R155",
+"book": "species",
+"page": 12,
+"bears": "exception",
+"why": "Weak. The book puts Aurelians in contact with Humans from the early days, while its example characters come from The Animated Series and Prodigy. Going only by a species' first appearance could hide it from the Enterprise era.",
+"part": 5
+},
+{
+"ruling": "R10",
+"book": "species",
+"page": 13,
+"bears": "for",
+"why": "Independent support for Fitness + Conn as a Sprint pair. It leans toward Conn as the intended one, and a Novolare Aurelian loses this re-roll if the player picks Fitness + Security.",
+"part": 5
+},
+{
+"ruling": "R137",
+"book": "species",
+"page": 14,
+"bears": "for",
+"why": "'Still fails' points to the final result, which fits waiting for any re-roll before giving the point back.",
+"part": 5
+},
+{
+"ruling": "R135",
+"book": "species",
+"page": 14,
+"bears": "for",
+"why": "Weak. The text says 'regain', which fits counting a returned point as a gain, but it doesn't address counters like Relentless.",
+"part": 5
+},
+{
+"ruling": "R83",
+"book": "species",
+"page": 15,
+"bears": "detail",
+"why": "Weak. The Barzan Expert Quartermaster talent lowers only the Opportunity cost, once a session, and leaves Escalation alone, so it has no use when there is no hurry.",
+"part": 5
+},
+{
+"ruling": "R15",
+"book": "aa",
+"page": 49,
+"bears": "detail",
+"why": "For the Concealed NPCs (also the Klingon Infiltrator p. 78, Orion Assassin p. 83, Tal Shiar Assassin p. 90 and the Founder p. 55) the reveal itself costs the GM 1 Threat, the opposite direction to Menacing's gain.",
+"part": 5
+},
+{
+"ruling": "R133",
+"book": "species",
+"page": 23,
+"bears": "against",
+"why": "Disregard for Hardship (Breen) shows that when the writers want a recovery to beat the Fatigued limit they say so outright; the ruling gives that to the Trauma rule by inference. Comparison of wording only.",
+"part": 6
+},
+{
+"ruling": "R163",
+"book": "species",
+"page": 22,
+"bears": "exception",
+"why": "The Breen refrigeration suit uses the same 'gain 1 Protection' wording, but reads as the solid form's 1 Protection got without the Stress, so suit and solid form arguably don't add to 2. The ruling names only Feral Aggression.",
+"part": 6
+},
+{
+"ruling": "R106",
+"book": "species",
+"page": 25,
+"bears": "detail",
+"why": "A third wording the ruling doesn't cover: Ablative Hide raises the Brikar's own 2 to 3, i.e. it sets the rating, not a +3.",
+"part": 6
+},
+{
+"ruling": "R114",
+"book": "species",
+"page": 19,
+"bears": "detail",
+"why": "Verbal Warfare applies to any win, so a resister who wins gets 2 bonus Momentum too, though bonus Momentum can't be saved while the ruling says the winner keeps Momentum.",
+"part": 6
+},
+{
+"ruling": "R67",
+"book": "species",
+"page": 21,
+"bears": "detail",
+"why": "Weak. Talents can ignore a complication (also Three-Dimensional Thinking, p. 31); the ruling counts dice in the range, so it should say whether an ignored one still counts.",
+"part": 6
+},
+{
+"ruling": "R122",
+"book": "species",
+"page": 33,
+"bears": "detail",
+"why": "Weak. Disguise escalation is the GM's option here ('may rule'), and the trigger is acting contrary to the disguise, not only breaking it.",
+"part": 6
+},
+{
+"ruling": "R23",
+"book": "species",
+"page": 28,
+"bears": "for",
+"why": "The Caitian version of claws has the same either-type reading; the ruling names only Saurians, and Caitians should get it too.",
+"part": 6
+},
+{
+"ruling": "N3",
+"book": "species",
+"page": 53,
+"bears": "against",
+"why": "Weak. Horta characters (first contact 2267, so after 2255) are said to carry a universal translator as well as a communicator, as if the communicator doesn't do it alone.",
+"part": 6
+},
+{
+"ruling": "R130",
+"book": "species",
+"page": 46,
+"bears": "detail",
+"why": "The ruling leaves out 'for your own use' (not for handing to others) and that the 1 Stress is per item.",
+"part": 6
+},
+{
+"ruling": "R98",
+"book": "species",
+"page": 40,
+"bears": "detail",
+"why": "The second major action normally comes with a Difficulty increase, which neither R98 nor R03 mentions; Edosians can pay 1 Stress to skip it.",
+"part": 6
+},
+{
+"ruling": "R49",
+"book": "species",
+"page": 40,
+"bears": "exception",
+"why": "An Edosian using a taken station by Override can avoid the +1 the ruling gives.",
+"part": 6
+},
+{
+"ruling": "R03",
+"book": "species",
+"page": 41,
+"bears": "exception",
+"why": "Multi-Tasking (Edosian): the first extra minor action each turn costs no Momentum and so no Threat.",
+"part": 6
+},
+{
+"ruling": "R106",
+"book": "species",
+"page": 51,
+"bears": "detail",
+"why": "Weak. A penalty to Protection; under 'the highest rating counts' it isn't said whether it cuts the hologram's own 2 or the final figure when armour is higher.",
+"part": 6
+},
+{
+"ruling": "R149",
+"book": "species",
+"page": 39,
+"bears": "detail",
+"why": "Weak. An emotional trait is offered as a natural consequence of a negative value, and of becoming Fatigued; the ruling says the shutdown is the whole cost.",
+"part": 6
+},
+{
+"ruling": "R23",
+"book": "species",
+"page": 58,
+"bears": "for",
+"why": "Jem'Hadar get the same kind of unarmed option, with Intense added; the ruling names only Saurians.",
+"part": 6
+},
+{
+"ruling": "R127",
+"book": "species",
+"page": 80,
+"bears": "against",
+"why": "Weak. Says telepaths in general, not only members of four species, resist the gaze; the rule on p. 81 still says 'Telepathic species'. A single telepath (Kzinti Telepath, p. 73) is a GM call the ruling doesn't mention.",
+"part": 6
+},
+{
+"ruling": "R127",
+"book": "species",
+"page": 73,
+"bears": "detail",
+"why": "A character who is a telepath but whose species isn't telepathic as a whole; the ruling goes by species and doesn't say what these get.",
+"part": 6
+},
+{
+"ruling": "R133",
+"book": "species",
+"page": 60,
+"bears": "for",
+"why": "The Kellerun ability lets a Fatigued character recover Stress without saying it beats the limit, so a specific recovery can override it unsaid; it counters the Breen wording on p. 23. Here Fatigue itself is the trigger, though.",
+"part": 6
+},
+{
+"ruling": "R26",
+"book": "species",
+"page": 60,
+"bears": "detail",
+"why": "Weak. A Kellerun refusing a request can pay 1 Stress less than the cost by adding 1 Threat.",
+"part": 6
+},
+{
+"ruling": "R22",
+"book": "species",
+"page": 65,
+"bears": "exception",
+"why": "QuchHa' characters have the Klingon trait (p. 64) but not Brak'lul until treated, so the note mustn't appear for everyone with the Klingon trait.",
+"part": 6
+},
+{
+"ruling": "R65",
+"book": "species",
+"page": 76,
+"bears": "exception",
+"why": "A liberated Borg may have two or more other species, so one 'second species' field isn't enough; mixed heritage is also required for them, not optional.",
+"part": 6
+},
+{
+"ruling": "N5",
+"book": "species",
+"page": 77,
+"bears": "detail",
+"why": "The liberated Borg's Exo-Plating is a Protection bonus and doesn't cut severity, so the ruling can only be about another Exoplating (it names no source).",
+"part": 6
+},
+{
+"ruling": "R148",
+"book": "species",
+"page": 77,
+"bears": "detail",
+"why": "A Borg with a Cortical Node shuts down two attributes; the ruling speaks of 'the attribute' and doesn't say whether two tied values could both trigger.",
+"part": 6
+},
+{
+"ruling": "R23",
+"book": "species",
+"page": 72,
+"bears": "for",
+"why": "Kzinti claws have the same wording as Caitians' (p. 28); the ruling names only Saurians.",
+"part": 6
+},
+{
+"ruling": "R163",
+"book": "species",
+"page": 97,
+"bears": "against",
+"why": "The Chelon ability (p. 96) says 'Your shell gives you Protection 1', a rating under R106, yet this talent calls it Protection 'you gain'. So the book doesn't keep 'gain' for bonuses, which is what the ruling rests on.",
+"part": 6
+},
+{
+"ruling": "R63",
+"book": "species",
+"page": 87,
+"bears": "exception",
+"why": "Optional: the GM may shorten the chains for Ocampa characters, so an arc's required length isn't always the Core one.",
+"part": 6
+},
+{
+"ruling": "R127",
+"book": "species",
+"page": 94,
+"bears": "detail",
+"why": "Remans are partly telepathic (Telepathy and Telepathic Projection open to them, p. 95), and the ruling's list doesn't mention them; 'some' may be why, but it needs a GM call.",
+"part": 6
+},
+{
+"ruling": "R127",
+"book": "species",
+"page": 86,
+"bears": "against",
+"why": "Weak. The book gives a whole species telepathic abilities, though dormant, and the ruling's list leaves the Ocampa out. A trained one (Kes) would arguably count.",
+"part": 6
+},
+{
+"ruling": "R103",
+"book": "species",
+"page": 92,
+"bears": "exception",
+"why": "The Pakled ability is a formula in place of plain Fitness and is a species ability, not a talent. The ruling only covers talent bonuses, so a one-value Pakled supporting character isn't settled (half of Fitness +3, or half Fitness, then +3).",
+"part": 6
+},
+{
+"ruling": "R86",
+"book": "species",
+"page": 89,
+"bears": "detail",
+"why": "Talents can add standard-issue items, so filling standard gear from the career alone would miss this one.",
+"part": 6
+},
+{
+"ruling": "R23",
+"book": "species",
+"page": 96,
+"bears": "for",
+"why": "Rigellian Chelons also get either type, at a fixed severity 3 with Debilitating; the ruling names only Saurians.",
+"part": 6
+},
+{
+"ruling": "R170",
+"book": "species",
+"page": 118,
+"bears": "exception",
+"why": "Xindi-Arboreals base maximum Stress on Control, so a one-value Arboreal supporting character would arguably take half Control, not 'half Fitness'.",
+"part": 6
+},
+{
+"ruling": "R103",
+"book": "species",
+"page": 118,
+"bears": "exception",
+"why": "Same case: 'halve Fitness' is the wrong attribute for a Xindi-Arboreal.",
+"part": 6
+},
+{
+"ruling": "R08",
+"book": "species",
+"page": 113,
+"bears": "exception",
+"why": "The ruling says intimidation adds nothing to the cost; with the Vorta's Manipulative talent it adds 1.",
+"part": 6
+},
+{
+"ruling": "R07",
+"book": "species",
+"page": 113,
+"bears": "against",
+"why": "Glosses social Severity as the Stress cost only, where the ruling reads 'severity is both' Difficulty and Stress. The gloss is on one talent, so moderate at most. It also adds 1 to the cost of a refused lie, on top of the ruling's +1.",
+"part": 6
+},
+{
+"ruling": "R25",
+"book": "species",
+"page": 113,
+"bears": "exception",
+"why": "A player character's talent works on Direct (also Voice of the Founders, p. 112: 2d20 when Directing), so a GM-roller-only Direct leaves a Vorta player without it, and one Direct can reach two allies.",
+"part": 6
+},
+{
+"ruling": "R127",
+"book": "species",
+"page": 112,
+"bears": "detail",
+"why": "Weak. Another species where only some are telepaths; the ruling goes by species and doesn't say what these get.",
+"part": 6
+},
+{
+"ruling": "R86",
+"book": "species",
+"page": 108,
+"bears": "detail",
+"why": "Standard gear also comes from a species ability (Terran dagger) or talent (Vau N'Akat heirloom, p. 111), not only from the career's department.",
+"part": 6
+},
+{
+"ruling": "R122",
+"book": "species",
+"page": 111,
+"bears": "detail",
+"why": "Weak. Another weapon-form switch that adds Threat, not in the ruling's list; the text doesn't call it escalation.",
+"part": 6
+},
+{
+"ruling": "R12",
+"book": "species",
+"page": 111,
+"bears": "detail",
+"why": "Weak. A shield form that both counts as cover and gives the defender a success; the ruling only lists factors that add 1 and changes to the final Difficulty.",
+"part": 6
+},
+{
+"ruling": "R115",
+"book": "species",
+"page": 125,
+"bears": "against",
+"why": "The words 'as normal' say the once-only limit is the normal rule, not this talent's own. R115 is already replaced by N1.",
+"part": 7
+},
+{
+"ruling": "N1",
+"book": "species",
+"page": 125,
+"bears": "for",
+"why": "A talent sidebar treats 'no second re-roll of the same die' as the general rule.",
+"part": 7
+},
+{
+"ruling": "R106",
+"book": "species",
+"page": 124,
+"bears": "detail",
+"why": "A Protection rating that changes with the attack type: the 'highest rating' comparison has to be made per attack (Stun or Deadly), not once per character.",
+"part": 7
+},
+{
+"ruling": "R109",
+"book": "species",
+"page": 126,
+"bears": "detail",
+"why": "In combat it also takes a major action, which the ruling leaves out.",
+"part": 7
+},
+{
+"ruling": "R109",
+"book": "species",
+"page": 126,
+"bears": "against",
+"why": "Weak: on the literal wording the 1 Momentum pays for attempting the task, so the task is what is bought; the ruling makes the 1 Momentum buy a question directly. p. 127's 'Momentum spent may be used to Obtain Information' can be read either way.",
+"part": 7
+},
+{
+"ruling": "R121",
+"book": "species",
+"page": 127,
+"bears": "detail",
+"why": "The cost only applies while an ally without the talent is within Close range, and it is on top of a Deadly Attack's Threat; the ruling's text states neither.",
+"part": 7
+},
+{
+"ruling": "R121",
+"book": "species",
+"page": 127,
+"bears": "detail",
+"why": "No cost if the holder openly carries weapons; the ruling leaves the condition out.",
+"part": 7
+},
+{
+"ruling": "R03",
+"book": "species",
+"page": 129,
+"bears": "exception",
+"why": "Tactical Voice (Zakdorn) makes the extra major action 1 Momentum instead of 2 when it is Assist or Direct, in combat.",
+"part": 7
+},
+{
+"ruling": "R98",
+"book": "species",
+"page": 129,
+"bears": "exception",
+"why": "Same talent: the second major action costs 1, not 2, if it is Assist or Direct.",
+"part": 7
+},
+{
+"ruling": "R03",
+"book": "species",
+"page": 129,
+"bears": "exception",
+"why": "'Direct stays Momentum only' has a case where Direct costs nothing: Tactical Voice.",
+"part": 7
+},
+{
+"ruling": "R25",
+"book": "species",
+"page": 129,
+"bears": "against",
+"why": "A species talent written for player characters is built on taking Direct, so a player needs Direct too; a GM-roller-only Direct leaves the holder nowhere to use it.",
+"part": 7
+},
+{
+"ruling": "R08",
+"book": "species",
+"page": 132,
+"bears": "exception",
+"why": "Scary (custom species ability): intimidating with dice bought by adding Threat does raise the cost to resist by 1, though the ruling says intimidation adds nothing to the cost.",
+"part": 7
+},
+{
+"ruling": "R11",
+"book": "species",
+"page": 132,
+"bears": "detail",
+"why": "Weak: with Scary, intimidation also gives a re-roll and +1 Severity, beyond a +1 opposed-roll factor.",
+"part": 7
+},
+{
+"ruling": "R07",
+"book": "species",
+"page": 131,
+"bears": "detail",
+"why": "Affable (custom species ability): an honest Persuade success adds 1 to the Severity with no lie or evidence involved, so lies and evidence aren't the only source.",
+"part": 7
+},
+{
+"ruling": "R126",
+"book": "species",
+"page": 131,
+"bears": "detail",
+"why": "Custom species with Artificial Life-Form are 'highly resistant' to telepathy: neither listed as unreadable nor as immune in the ruling.",
+"part": 7
+},
+{
+"ruling": "R127",
+"book": "species",
+"page": 132,
+"bears": "detail",
+"why": "Weak: a custom species built with Psychic (Telepathy) is telepathic as a species and isn't on the ruling's list.",
+"part": 7
+},
+{
+"ruling": "R147",
+"book": "species",
+"page": 131,
+"bears": "exception",
+"why": "Weak: for an Aquatic custom species prone is permanent on land, so it doesn't end with any scene.",
+"part": 7
+},
+{
+"ruling": "R163",
+"book": "species",
+"page": 132,
+"bears": "detail",
+"why": "Weak, cuts both ways: here 'gain' goes with a bonus, but this book writes the plus sign when it means one, unlike 'You gain N Protection'.",
+"part": 7
+},
+{
+"ruling": "N8",
+"book": "toolkit",
+"page": 6,
+"bears": "detail",
+"why": "Weak: Four-Nacelle Stability changes the going-to-warp task's Difficulty, a condition the ruling doesn't mention.",
+"part": 7
+},
+{
+"ruling": "R98",
+"book": "toolkit",
+"page": 13,
+"bears": "exception",
+"why": "Weak: Preferential Targeting (Columbia class) gives an extra attack for 3 Momentum after causing a breach, outside the 2-Momentum second major action.",
+"part": 7
+},
+{
+"ruling": "R03",
+"book": "toolkit",
+"page": 17,
+"bears": "exception",
+"why": "Akira's Specialized Shuttlebay: an extra minor action that costs neither Momentum nor Threat.",
+"part": 7
+},
+{
+"ruling": "R162",
+"book": "toolkit",
+"page": 23,
+"bears": "for",
+"why": "Unexpected second place where 'Small Craft Capacity' is used for what launching a small craft uses up, which fits reading it as Small Craft Readiness.",
+"part": 7
+},
+{
+"ruling": "R94",
+"book": "toolkit",
+"page": 23,
+"bears": "detail",
+"why": "The Aquarius stat block prints Shields 13; Structure 6 + Scale 2 + Security 4 is 12 by the shields formula as I remember it (not in my pages, so check). A printed block that may not match, not named in the ruling.",
+"part": 7
+},
+{
+"ruling": "R172",
+"book": "toolkit",
+"page": 23,
+"bears": "detail",
+"why": "Weak: an allied ship, not just an allied character, can be NPC-run or player-run, and the book makes it the GM's choice.",
+"part": 7
+},
+{
+"ruling": "R31",
+"book": "toolkit",
+"page": 29,
+"bears": "exception",
+"why": "The alert does change mid-fight in one case: a hit puts the ship on Red at once, with no Prepare. R97 has it; R31 reads as if only Prepare works once anyone has acted.",
+"part": 7
+},
+{
+"ruling": "R97",
+"book": "toolkit",
+"page": 29,
+"bears": "detail",
+"why": "Not only the captain: whoever ranks highest among those present can declare it.",
+"part": 7
+},
+{
+"ruling": "N7",
+"book": "toolkit",
+"page": 29,
+"bears": "detail",
+"why": "Ablative Armor Generator is one more use of Reserve Power; an NPC ship with it isn't covered by the house rule's two uses (Reroute Power, Regenerate Shields).",
+"part": 7
+},
+{
+"ruling": "R118",
+"book": "toolkit",
+"page": 29,
+"bears": "detail",
+"why": "Weak: with Ablative Armor deployed there is no Modulate Shields for Tactical Countermeasures to add to.",
+"part": 7
+},
+{
+"ruling": "N2",
+"book": "toolkit",
+"page": 34,
+"bears": "detail",
+"why": "Weak: general advice that harm from a failed task carries a severity and can be avoided, which leans to the Allies and Adversaries version of falls.",
+"part": 7
+},
+{
+"ruling": "R97",
+"book": "toolkit",
+"page": 38,
+"bears": "exception",
+"why": "With No Time to Rest the next scene starts moments later with short-term effects carried over, so setting No alert (shields down, weapons unarmed) at the scene's end wouldn't fit.",
+"part": 7
+},
+{
+"ruling": "R113",
+"book": "toolkit",
+"page": 38,
+"bears": "exception",
+"why": "With No Time to Rest, 'until the end of the scene' effects carry on, so rerouted power would last into the next scene. R147's list of what carries doesn't name rerouted power.",
+"part": 7
+},
+{
+"ruling": "R147",
+"book": "toolkit",
+"page": 38,
+"bears": "detail",
+"why": "Covers every short-term effect: a ship's rerouted power, raised shields and alert status too, not only the personal effects the ruling lists.",
+"part": 7
+},
+{
+"ruling": "N7",
+"book": "toolkit",
+"page": 38,
+"bears": "detail",
+"why": "Weak: the option denies the player characters their Reserve Power; the house rule's 'one charge a scene' doesn't say whether an NPC ship gets a new charge then.",
+"part": 7
+},
+{
+"ruling": "R03",
+"book": "screen",
+"page": 2,
+"bears": "against",
+"why": "The same table marks Keep the Initiative and Buy D20s 'Immediate' but not Extra Minor Action. If it isn't Immediate, Threat can't pay for it and it needs a successful task. Conflicts with Core p. 288 as the ruling cites it.",
+"part": 7
+},
+{
+"ruling": "R03",
+"book": "sheets",
+"page": 3,
+"bears": "against",
+"why": "Same table as the Game Screen: no 'Immediate' on the extra minor action, though other spends in the table carry the word.",
+"part": 7
+},
+{
+"ruling": "R98",
+"book": "screen",
+"page": 2,
+"bears": "for",
+"why": "In the personal combat table (p. 293) it is not marked Immediate while other spends are, which backs 'only after a successful task' outside ship combat too.",
+"part": 7
+},
+{
+"ruling": "R98",
+"book": "sheets",
+"page": 3,
+"bears": "detail",
+"why": "The ruling leaves out the +1 Difficulty on the second major action's task.",
+"part": 7
+},
+{
+"ruling": "R100",
+"book": "screen",
+"page": 2,
+"bears": "against",
+"why": "Weak: the screen lists Ram as one of the Difficulties of 'a Control + Security task, assisted by the ship's Weapons + Security', with no separate Daring + Conn; it does point to p. 302.",
+"part": 7
+},
+{
+"ruling": "R100",
+"book": "sheets",
+"page": 3,
+"bears": "against",
+"why": "Weak: same text on the reference sheet, under Control + Security.",
+"part": 7
+},
+{
+"ruling": "R26",
+"book": "screen",
+"page": 2,
+"bears": "detail",
+"why": "The once a scene is one shared use: a Notable NPC who refused a request can't also avoid an Injury that scene, and the other way round. The ruling reads as a separate allowance for refusing.",
+"part": 7
+},
+{
+"ruling": "N7",
+"book": "screen",
+"page": 2,
+"bears": "detail",
+"why": "Weak: Dampening weapons (and the 'Losing Power!' damage result) can take an NPC ship's one charge without it being used; the house rule doesn't mention that.",
+"part": 7
+},
+{
+"ruling": "R25",
+"book": "sheets",
+"page": 6,
+"bears": "against",
+"why": "'Each side' includes the players' side: a player character leader may Direct too, so it isn't a GM-only action.",
+"part": 7
+},
+{
+"ruling": "R25",
+"book": "sheets",
+"page": 10,
+"bears": "against",
+"why": "Listed among the Command station's major actions, which players use on their own ship. If the ruling means only NPC leaders Direct, the sheet says otherwise.",
+"part": 7
+},
+{
+"ruling": "R113",
+"book": "sheets",
+"page": 14,
+"bears": "against",
+"why": "The sheet has rerouted power apply to the next action using the system, not to every action until the scene ends.",
+"part": 7
+},
+{
+"ruling": "R146",
+"book": "sheets",
+"page": 10,
+"bears": "against",
+"why": "The sheet raises Damage Control by the chosen breach's Potency, not by the number of breaches on the system: two uncombined breaches would each be Difficulty 2, and a combined Breach 2 would be 3.",
+"part": 7
+},
+{
+"ruling": "R146",
+"book": "sheets",
+"page": 14,
+"bears": "against",
+"why": "Same wording again under Operations/Engineering; so the ruling's p. 312 count and the action text differ.",
+"part": 7
+},
+{
+"ruling": "R101",
+"book": "sheets",
+"page": 14,
+"bears": "detail",
+"why": "Weak: only combat is ruled out here, not the rest of the adventure.",
+"part": 7
+},
+{
+"ruling": "R10",
+"book": "sheets",
+"page": 6,
+"bears": "against",
+"why": "Weak: the rules card gives only Fitness + Conn for Sprint, and only when there is difficult or hazardous terrain.",
+"part": 7
+},
+{
+"ruling": "N2",
+"book": "sheets",
+"page": 7,
+"bears": "detail",
+"why": "The general Injury rules name falls as an Injury source, then say every source has a severity and may be avoided for Stress. That backs the Allies and Adversaries version against a fall that can't be avoided and has no severity.",
+"part": 7
+},
+{
+"ruling": "N2",
+"book": "sheets",
+"page": 7,
+"bears": "detail",
+"why": "Falls are among the sources listed just above, so the Core option without a severity is at odds with this general rule.",
+"part": 7
+},
+{
+"ruling": "R03",
+"book": "sheets",
+"page": 8,
+"bears": "against",
+"why": "Not marked Immediate, on a page that says only spends listed as Immediate can be paid with Threat. The same sheets, p. 9 (from Core p. 298), do mark it Immediate, so the book is inconsistent.",
+"part": 7
+},
+{
+"ruling": "R03",
+"book": "sheets",
+"page": 9,
+"bears": "for",
+"why": "The starship version marks it Immediate, which settles that Threat can pay in ship combat at least.",
+"part": 7
+},
+{
+"ruling": "R03",
+"book": "sheets",
+"page": 8,
+"bears": "detail",
+"why": "An extra minor action can't repeat one already taken that turn; the ruling leaves it out.",
+"part": 7
+},
+{
+"ruling": "R98",
+"book": "sheets",
+"page": 9,
+"bears": "detail",
+"why": "Hard cap the ruling leaves out, counting a Directed action too.",
+"part": 7
+},
+{
+"ruling": "N5",
+"book": "sheets",
+"page": 8,
+"bears": "detail",
+"why": "Protection never takes severity to 0, so the ruling can only apply if Exoplating or Thick Hide reduce severity by their own text without that floor. If they work through Protection, this goes against it.",
+"part": 7
+},
+{
+"ruling": "R109",
+"book": "sheets",
+"page": 8,
+"bears": "detail",
+"why": "Weak: if the 1 Momentum is an Obtain Information question, it comes back when there is no answer to give.",
+"part": 7
+},
+{
+"ruling": "R49",
+"book": "sheets",
+"page": 9,
+"bears": "exception",
+"why": "Override doesn't reach the command station, so 'a taken station can be used by Override at +1' fails for that one.",
+"part": 7
+},
+{
+"ruling": "N8",
+"book": "sheets",
+"page": 12,
+"bears": "detail",
+"why": "Going to warp also needs a Prepare minor action that turn, which the ruling doesn't mention.",
+"part": 7
+},
+{
+"ruling": "R99",
+"book": "sheets",
+"page": 17,
+"bears": "detail",
+"why": "Collision damage ignores Resistance (Piercing), is harder to repair (Devastating), and only the rammer's is Intense. The ruling gives only the number.",
+"part": 7
+},
+{
+"ruling": "R139",
+"book": "sheets",
+"page": 17,
+"bears": "detail",
+"why": "Weak: aboard one ship communication is the default; a Communications breach is what can break it, and the app does know about breaches.",
+"part": 7
+},
+{
+"ruling": "R147",
+"book": "qs",
+"page": 7,
+"bears": "against",
+"why": "Weak: traits aren't effects that end with the scene in the first place, so a trait may already outlast a scene without No Time to Rest, and needn't end when the next one does.",
+"part": 7
+},
+{
+"ruling": "N1",
+"book": "qs",
+"page": 9,
+"bears": "detail",
+"why": "Weak: the general Re-rolls box states no explicit once-per-die limit; 'the new results stand' is the nearest it comes to one.",
+"part": 7
+},
+{
+"ruling": "R109",
+"book": "qs",
+"page": 10,
+"bears": "against",
+"why": "If the Difficulty 0 recall task isn't rolled, no Momentum may be spent on it, so a question bought through it would need the roll. The ruling gives the question without one.",
+"part": 7
+},
+{
+"ruling": "R122",
+"book": "qs",
+"page": 10,
+"bears": "for",
+"why": "Backs the inference that an action with no roll counts as succeeding.",
+"part": 7
+},
+{
+"ruling": "R150",
+"book": "qs",
+"page": 12,
+"bears": "against",
+"why": "Weak: if '+1 for every two members' is taken as half the members, the general rule rounds 3 members up to +2, not the ruling's +1. 'For every two' can also be read as full pairs.",
+"part": 7
+},
+{
+"ruling": "R142",
+"book": "qs",
+"page": 12,
+"bears": "for",
+"why": "The ruling cites no page; this says free dice from talents count towards the limit on extra dice.",
+"part": 7
+},
+{
+"ruling": "R145",
+"book": "qs",
+"page": 13,
+"bears": "against",
+"why": "Here buying off is what happens instead of suffering the complication, so an NPC whose complication is bought off never suffers it and the talent wouldn't trigger.",
+"part": 7
+},
+{
+"ruling": "R145",
+"book": "screen",
+"page": 2,
+"bears": "for",
+"why": "The order here is the ruling's: suffered first, then bought off. It pulls against the Quickstart p. 13 wording.",
+"part": 7
+},
+{
+"ruling": "R05",
+"book": "qs",
+"page": 13,
+"bears": "against",
+"why": "Weak: read plainly, the liar is the one attempting something and the target resists, and the active side wins ties, which would let the lie stand. The ruling's reading makes the target the active side, as the second roller.",
+"part": 7
+},
+{
+"ruling": "R08",
+"book": "qs",
+"page": 13,
+"bears": "against",
+"why": "Weak: by this general definition the asker is the active side, who rolls second and wins ties; the ruling has the asker roll first and lose ties, resting on the social rules instead.",
+"part": 7
+},
+{
+"ruling": "R98",
+"book": "qs",
+"page": 14,
+"bears": "detail",
+"why": "A task that only Succeeded at Cost doesn't open the 2-Momentum second major action, though it is technically a success.",
+"part": 7
+},
+{
+"ruling": "R03",
+"book": "qs",
+"page": 15,
+"bears": "against",
+"why": "The same table marks Create Opportunity and Keep the Initiative '(Immediate)' but not this, so Threat couldn't pay for it.",
+"part": 7
+},
+{
+"ruling": "R03",
+"book": "qs",
+"page": 16,
+"bears": "against",
+"why": "The box under this heads a list of Immediate spends with only Buy d20s and Keep the Initiative on this page (it may run on to p. 17, which isn't in my part), so an extra minor action isn't there.",
+"part": 7
+},
+{
+"ruling": "R20",
+"book": "qs",
+"page": 15,
+"bears": "detail",
+"why": "Weak: a free Keep the Initiative still can't be used twice running by one side; the ruling mentions no such limit on its button.",
+"part": 7
+},
+{
+"ruling": "R45",
+"book": "qs",
+"page": 15,
+"bears": "detail",
+"why": "Weak: Strafing Run's free Keep the Initiative wouldn't work if the side had already kept the initiative to reach the helm's turn.",
+"part": 7
+},
+{
+"ruling": "R135",
+"book": "qs",
+"page": 18,
+"bears": "against",
+"why": "Weak. The excess is described as discarded once it is there, which can be read as gained and then thrown away; the ruling says a point lost to the cap isn't a gain.",
+"part": 8
+},
+{
+"ruling": "R15",
+"book": "qs",
+"page": 18,
+"bears": "for",
+"why": "The trigger is arriving in the scene, which fits adding Menacing's Threat at the reveal rather than when staged.",
+"part": 8
+},
+{
+"ruling": "R10",
+"book": "qs",
+"page": 22,
+"bears": "for",
+"why": "The quickstart prints the same split as Core: Fitness + Security in the terrain text (p. 22), Fitness + Conn in the action table (p. 24).",
+"part": 8
+},
+{
+"ruling": "R03",
+"book": "qs",
+"page": 23,
+"bears": "against",
+"why": "Weak. It follows directly on 'one major action and one minor action' and doesn't limit the Threat option to minor actions, so it can be read as allowing Threat for an extra major action. The specific entries on pp. 24 and 27 name only Momentum.",
+"part": 8
+},
+{
+"ruling": "R03",
+"book": "qs",
+"page": 27,
+"bears": "against",
+"why": "The quickstart's table doesn't mark this spend Immediate (Keep the Initiative and Buy D20s are marked), so by this table it couldn't be paid with Threat. Conflicts with Core p. 288 as the ruling cites it.",
+"part": 8
+},
+{
+"ruling": "R98",
+"book": "qs",
+"page": 24,
+"bears": "detail",
+"why": "Cap the ruling leaves out: two major actions a round in all, including one gained by being Directed.",
+"part": 8
+},
+{
+"ruling": "R98",
+"book": "qs",
+"page": 27,
+"bears": "for",
+"why": "Personal combat table; not marked Immediate or Repeatable, and the page says such spends are once per turn.",
+"part": 8
+},
+{
+"ruling": "N2",
+"book": "qs",
+"page": 25,
+"bears": "against",
+"why": "Falling from great heights is listed just before as a source of Injury, so a fall should have a severity. That goes against offering a version with none given.",
+"part": 8
+},
+{
+"ruling": "N5",
+"book": "qs",
+"page": 26,
+"bears": "against",
+"why": "Weak: the general rule floors severity at 1. It covers Protection, so it only counters N5 if Exoplating and Thick Hide are read as Protection.",
+"part": 8
+},
+{
+"ruling": "R170",
+"book": "qs",
+"page": 26,
+"bears": "against",
+"why": "The next sentence gives these supporting characters 'only half the amount of initial Stress' without separating one value from two or more. The ruling already knows this wording and reads it as the one-value case; this is one more place that has it.",
+"part": 8
+},
+{
+"ruling": "R146",
+"book": "qs",
+"page": 35,
+"bears": "for",
+"why": "A single breach repaired at Difficulty 2 in the adventure text.",
+"part": 8
+},
+{
+"ruling": "R40",
+"book": "qs",
+"page": 40,
+"bears": "exception",
+"why": "On a Constitution class ship the sections can't rejoin in play at all, so adding up breaches and lost shields never comes up during a scene.",
+"part": 8
+},
+{
+"ruling": "R102",
+"book": "qs",
+"page": 40,
+"bears": "detail",
+"why": "The emergency split of this older class has its own full rule (halved systems, Scale 1 less, no warp or small craft for the saucer) and says nothing about which section earlier breaches go to; that silence is why the ruling leaves it to the GM.",
+"part": 8
+},
+{
+"ruling": "R94",
+"book": "qs",
+"page": 40,
+"bears": "for",
+"why": "A second book prints Resistance 3 for a Scale 4 Constitution class ship, so the 3 isn't a one-off misprint.",
+"part": 8
+},
+{
+"ruling": "N7",
+"book": "qs",
+"page": 40,
+"bears": "for",
+"why": "Secondary Reactors at the 2-point price and once a scene, as the house rule prices it in Threat. Here it is tied to taking the Reroute Power action, which the ruling doesn't mention.",
+"part": 8
+},
+{
+"ruling": "R146",
+"book": "qs",
+"page": 40,
+"bears": "detail",
+"why": "Rugged Design prices a second patched breach by its Potency, a number for Potent breaches that the ruling doesn't mention.",
+"part": 8
+},
+{
+"ruling": "R135",
+"book": "qs",
+"page": 41,
+"bears": "for",
+"why": "Veteran's wording is 'regains', which backs counting a point given back as a gain.",
+"part": 8
+},
+{
+"ruling": "R163",
+"book": "qs",
+"page": 44,
+"bears": "for",
+"why": "Tellarite Sturdy also says 'gains 1 Protection' as a species bonus. Weak: the page has no armour to add it to.",
+"part": 8
+},
+{
+"ruling": "R60",
+"book": "qs",
+"page": 46,
+"bears": "for",
+"why": "A printed officer with Untapped Potential who has two departments at 4 and none above, plus Daring 11. That matches 'several may sit at it' and the ceilings of 4 and 11.",
+"part": 8
+},
+{
+"ruling": "R109",
+"book": "tm",
+"page": 10,
+"bears": "against",
+"why": "Weak: a sister talent (Analytical Recall) costs 1 Momentum and does have the Difficulty 0 task rolled, with its Momentum spent on Obtain Information. It suggests the Momentum in this kind of talent buys the attempt rather than a question.",
+"part": 8
+},
+{
+"ruling": "R118",
+"book": "tm",
+"page": 12,
+"bears": "for",
+"why": "Calibrated Munitions, on the same page, does say 'instead' where a talent replaces an action's number. Tactical Countermeasures doesn't, which backs adding Security to the action's +2.",
+"part": 8
+},
+{
+"ruling": "R147",
+"book": "tm",
+"page": 13,
+"bears": "detail",
+"why": "Combat Stimulants lasts for the scene and has a price at the scene's end. The ruling doesn't say whether the crash is put off along with the effect.",
+"part": 8
+},
+{
+"ruling": "R140",
+"book": "tm",
+"page": 16,
+"bears": "against",
+"why": "Where this book does state an order between a flat change and another talent, the flat change goes last. R140 puts Long-Term Mission's -1 before the halving and doubling, and p. 14 gives no order. By analogy only: it's about small craft, not Crew Support.",
+"part": 8
+},
+{
+"ruling": "R162",
+"book": "tm",
+"page": 16,
+"bears": "detail",
+"why": "The order for Industrial Replicators' +2 is printed; the ruling leaves it out.",
+"part": 8
+},
+{
+"ruling": "R41",
+"book": "tm",
+"page": 15,
+"bears": "detail",
+"why": "Extended Sensor Range has the same kind of cut-off as Advanced Sensor Suites, so the patched-breach question comes up for it too. The ruling names only Advanced Sensor Suites.",
+"part": 8
+},
+{
+"ruling": "R161",
+"book": "tm",
+"page": 15,
+"bears": "for",
+"why": "Weak: another torpedo talent that applies to salvos only, so a salvo-only reading of Rapid-Fire is in keeping.",
+"part": 8
+},
+{
+"ruling": "R52",
+"book": "tm",
+"page": 17,
+"bears": "detail",
+"why": "Weak: Reveal also finds hidden mines. The ruling speaks only of hidden ships.",
+"part": 8
+},
+{
+"ruling": "N7",
+"book": "tm",
+"page": 19,
+"bears": "detail",
+"why": "The ruling lets NPC ships warp without the charge but leaves out this condition.",
+"part": 8
+},
+{
+"ruling": "N7",
+"book": "tm",
+"page": 19,
+"bears": "for",
+"why": "Backs 'warp doesn't use the charge', and the sidebar says it covers the transwarp options too. It also says that, strictly, NPC ships have no Reserve Power, which is why N7 is a house rule.",
+"part": 8
+},
+{
+"ruling": "R33",
+"book": "tm",
+"page": 19,
+"bears": "for",
+"why": "The same reasoning for warp backs letting NPC ships cloak without Reserve Power, though cloaking isn't named.",
+"part": 8
+},
+{
+"ruling": "R146",
+"book": "tm",
+"page": 20,
+"bears": "exception",
+"why": "On a ship with a protostar drive every Engines breach is Potent from the start. The ruling says breaches are Potent only when the GM combines them.",
+"part": 8
+},
+{
+"ruling": "N7",
+"book": "tm",
+"page": 20,
+"bears": "exception",
+"why": "With a protostar drive, Secondary Reactors would cost 3 Threat, not the 2 the ruling gives.",
+"part": 8
+},
+{
+"ruling": "N8",
+"book": "tm",
+"page": 20,
+"bears": "detail",
+"why": "The special drives replace the Warp action's effect, add a task and always need the charge. The ruling covers ordinary warp only.",
+"part": 8
+},
+{
+"ruling": "R158",
+"book": "tm",
+"page": 24,
+"bears": "exception",
+"why": "For unusual equipment that an objective can't be done without, getting it is itself a task, challenge or extended task, not something simply granted free because the task needs it.",
+"part": 8
+},
+{
+"ruling": "R41",
+"book": "tm",
+"page": 42,
+"bears": "detail",
+"why": "Weak: Detached Nacelles is a third effect that switches off on breaches, so the patched-breach reading would need to cover it too.",
+"part": 8
+},
+{
+"ruling": "R129",
+"book": "tm",
+"page": 43,
+"bears": "detail",
+"why": "The switch takes a Prepare minor action, which the ruling leaves out; switching back carries no Threat.",
+"part": 8
+},
+{
+"ruling": "N10",
+"book": "tm",
+"page": 43,
+"bears": "for",
+"why": "The book itself puts 2 Threat on a Disruptor Rifle here, which backs Escalation 2 for it. It is about 32nd-century rifle mode, not the price table.",
+"part": 8
+},
+{
+"ruling": "R80",
+"book": "tm",
+"page": 43,
+"bears": "detail",
+"why": "In the 32nd century a uniformed character has a suit without it being on the carried list or being obtained.",
+"part": 8
+},
+{
+"ruling": "N3",
+"book": "tm",
+"page": 36,
+"bears": "detail",
+"why": "The 2255 to 2270 communicators do translate on their own; a link to a larger computer improves it. The entries for 2270 to 2350 don't mention translation, so carrying it on through those years is an inference.",
+"part": 8
+},
+{
+"ruling": "N3",
+"book": "tm",
+"page": 48,
+"bears": "detail",
+"why": "Weak: automatic translation still needs a language sample, so an unknown language isn't translated fully at once.",
+"part": 8
+},
+{
+"ruling": "N3",
+"book": "tm",
+"page": 49,
+"bears": "against",
+"why": "Puts translating communicators about fifty years before the ruling's 2255. TM p. 36 lists the feature only under 'circa 2255-2270', so the two pages pull apart, and the ruling follows the later one.",
+"part": 8
+},
+{
+"ruling": "N3",
+"book": "tm",
+"page": 49,
+"bears": "detail",
+"why": "Before communicators had it built in there was a separate small translator, so an earlier crew isn't without one.",
+"part": 8
+},
+{
+"ruling": "R87",
+"book": "tm",
+"page": 57,
+"bears": "against",
+"why": "The Technical Manual's own entry prints Opportunity 1. It can mean 1 each (3 for a set, as the ruling has it) or 1 for the entry, since the text says they're used in sets of three. The ruling cites this page but doesn't mention its price.",
+"part": 8
+},
+{
+"ruling": "R159",
+"book": "tm",
+"page": 57,
+"bears": "detail",
+"why": "Weak: the singular suggests one trait for what was acquired. The page also gives later handheld and smaller versions, so size varies by year. It says nothing about how many items a set counts as.",
+"part": 8
+},
+{
+"ruling": "R24",
+"book": "tm",
+"page": 73,
+"bears": "exception",
+"why": "A ranged weapon with three injury types, one of them Harmless (medicine works, no injury). The type comes from the cartridge loaded, not from a Stun or Deadly setting.",
+"part": 8
 }
 ]
