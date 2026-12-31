@@ -274,6 +274,7 @@ History is in CHANGELOG.md. This list holds only what is open.
       6 R14: Direct only for a major action with a task above Difficulty 0 (Core p. 145; correct R14's words and roster.js's log line).
       7 NPC ships: her house rule, one Reserve Power charge a scene each, for Reroute Power or Regenerate Shields. Warp and cloaking (R33) don't use it;
       no Regain Power; Secondary Reactors can bring it back once for 2 Threat (told her these details 12-30).
+      8 Warp: both ways work, straight from Reserve Power or with it already rerouted to Engines; one charge either way, die rolled as usual.
       5 (Borg and Gorn, hit cut to severity 0): **no Injury**, her call 12-30. For the record: Core p. 291 says Minor NPCs are Defeated by any successful attack, but p. 347 and A&A p. 10 say by
       any Injury. No designer answer found online. The official **Second Edition Errata (August 2026)** is
       checked against the app (docs/check/errata-2026-08.md): 4 things fixed, two questions left for her after the 12 (R03; shooting into melee).
