@@ -2519,7 +2519,7 @@ async def cloak1216(b):
     check("no page errors (cloak1216)", not errs, errs[:2])
 
 async def proto1217(b):
-    """2026-12-17 Experimental Vessel (Core p. 216; her answer 9 for the T'Liss): a prototype ship's assist die is a
+    """2026-12-17 Experimental Vessel (Core p. 216): a prototype ship's assist die is a
     complication at 18 to 20 until a milestone refit; and Tachyon Detection Field (Game Toolkit p. 29): Reveal finds every
     hidden ship."""
     pg, errs = await fresh(b, 1280, 800)

@@ -157,11 +157,11 @@ const MAX_RANGE = 5;
 // assistants a task pays for (Core p. 255): the first is free, each after it costs 1 Momentum or 1 Threat. A ship's
 // assist is not one of them (p. 178: a ship action is helped by the ship and up to one character, or more if the GM allows). at, at2: the two
 // assist target numbers (0 = none)
-// Experimental Vessel (the Prototype service record, p. 216; the T'Liss stat block points there, p. 365, her answer 9):
+// Experimental Vessel (the Prototype service record, p. 216; not the T'Liss, whose stat block prints that page for its own
+// Prototype rule on p. 208, its cloak limits: ruling R192):
 // when the ship assists, its die's complication range is 2 more (18 to 20), until a milestone refit works out the
 // problems (c.protoFixed, set in Edit ship)
-const protoAssist = c =>
-  !!c && !c.protoFixed && (hasTalent(c, "Experimental Vessel") || list(c.special).some(s => talentKey(s.name) === talentKey("Prototype") && /\b216\b/.test(s.text || "")));
+const protoAssist = c => !!c && !c.protoFixed && hasTalent(c, "Experimental Vessel");
 const extraAssists = (ship, at, at2) => (!ship && +at > 0 && +at2 > 0 ? 1 : 0);
 // arange: the first assist die's own complication range when it differs (Experimental Vessel, p. 216); a more die's range
 // likewise (m.range)

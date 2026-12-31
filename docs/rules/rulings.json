@@ -812,11 +812,11 @@
     ]
    ],
    "basis": "split",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R192",
    "where": "rules.js:95, cloakProto",
    "source": "CHANGELOG 12-10 answer 9",
-   "audit_1231": "Her own earlier answer (answer 9, CHANGELOG). The checks read 'page 216' on p. 365 as a misprint for p. 208; not changed, put back to her"
+   "audit_1231": "Replaced 12-31 by her"
   },
   {
    "id": "R37",
@@ -4024,6 +4024,32 @@
    "replaced_by": "",
    "where": "roster.js escTake, attack.js",
    "source": "her answer after the ruling checks (docs/check/ruling-questions-1231.md), 12-31"
+  },
+  {
+   "id": "R192",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "T'Liss",
+   "ruling": "Only its own Prototype rule: Difficulty 3 to cloak and no warp while cloaked (p. 208). The 'page 216' on its stat block is read as a misprint, so no 18 to 20 on its die.",
+   "pages": [
+    [
+     "core",
+     208
+    ],
+    [
+     "core",
+     216
+    ],
+    [
+     "core",
+     365
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "ships.json, rules.js protoAssist and cloakProto",
+   "source": "her answer 12-31, replacing answer 9 of 12-10: the printed systems are the p. 208 frame plus the profile's +1 Engines, without p. 216's two extra refits"
   }
  ]
 }

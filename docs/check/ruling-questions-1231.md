@@ -61,3 +61,4 @@ Telepathic Projection against Ferengi, Breen and Changelings (R126): ANSWERED 12
 fever), 'Dramatis Personae' (Odo has a seizure but isn't controlled); nothing found for Breen.
 Medusans (R127): ANSWERED 12-31, anyone with the Telepathy talent counts too. **Built 12-31:** R127, R39, R143 (tests small1231, bought1225, rules_test.js).
 **T'Liss (R36) not changed:** the lead proposed it as a simple fix without saying that the ruling was her own earlier answer (answer 9). Put back to her.
+T'Liss: ANSWERED 12-31, only the cloak rule (R192). Told her too that on 12-10 she had ruled the extra minor action not Immediate in ship combat either; R184 (her 12-31 answer) stays unless she says so.

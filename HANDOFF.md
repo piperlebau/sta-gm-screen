@@ -284,7 +284,7 @@ History is in CHANGELOG.md. This list holds only what is open.
       text, one reading each. Neither covered whether the app follows every ruling. App checks done 12-31 by reading the code, not tested: QuchHa' and Brak'lul, Override and command,
       Reprimands only on a failure, a challenged Trauma past Familiar with Suffering, No Time to Rest with alerts and rerouted power, homeworlds and species open in every era.
       Not done: Out of Necessity for torpedoes; two roles in a 23rd-century game; That Wasn't Me in the lie check (a reminder only); the errata FAQ's shooting into melee; the small list
-      is done too (12-31: 3 questions answered, R39, R127 and R143 built, 9 left as they are); only T'Liss (R36, her own answer 9) is back with her.
+      is done too (12-31: 3 questions answered, R39, R127 and R143 built, 9 left as they are); T'Liss is R192. The live pages don't have the small list yet (asked, not answered).
       Before proposing a change to a ruling, look up who made it (CHANGELOG, rulings.json `by`) and say so.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most

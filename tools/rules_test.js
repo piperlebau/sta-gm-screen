@@ -1377,12 +1377,12 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   check("cloaked: an alert doesn't raise the shields, nor does decloaking", bop.shieldsDown && bop.shields === 0 && (R.cloakOff(bop), bop.shieldsDown));
   R.shieldsToggle(bop);
 }
-// Experimental Vessel (Core p. 216; her answer 9 for the T'Liss): the ship's assist die has complication range +2
+// Experimental Vessel (Core p. 216; not the T'Liss, R192): the ship's assist die has complication range +2
 {
   const rec = {special: [{name: "Experimental Vessel (Prototype)", text: ""}]},
     tl = {special: [{name: "Prototype", text: "See page 216."}]},
     frame = {special: [{name: "Prototype", text: "Its early cloak can't be used at warp."}]};
-  check("Experimental Vessel: the record, and the T'Liss stat block's pointer to p. 216; not the T'Liss frame's cloak rule", R.protoAssist(rec) && R.protoAssist(tl) && !R.protoAssist(frame));
+  check("Experimental Vessel: the record; not the T'Liss, by its stat block or its frame (R192)", R.protoAssist(rec) && !R.protoAssist(tl) && !R.protoAssist(frame));
   check("a milestone refit works it out", !R.protoAssist(Object.assign({protoFixed: true}, rec)));
   const t = R.rollTally({dice: [5, 6], target: 10, dept: 1, assist: 18, at: 10, ad: 1, diff: 1, range: 1, arange: 3});
   check("the ship's die at 18 is a complication (18 to 20), the character's range is unchanged", t.comps === 1 && t.compA(18) && !t.comp(18));
