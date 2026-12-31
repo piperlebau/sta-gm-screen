@@ -815,7 +815,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js:95, cloakProto",
-   "source": "CHANGELOG 12-10 answer 9"
+   "source": "CHANGELOG 12-10 answer 9",
+   "audit_1231": "Her own earlier answer (answer 9, CHANGELOG). The checks read 'page 216' on p. 365 as a misprint for p. 208; not changed, put back to her"
   },
   {
    "id": "R37",
@@ -894,7 +895,7 @@
    "date": "",
    "by": "agreed",
    "topic": "Station effects 'until your next turn'",
-   "ruling": "End when the taker's next turn starts (or ends, if they take no station action); with no taker on a players' ship, at the round's end.",
+   "ruling": "End when the taker's next turn starts, whatever they do with it; with no taker on a players' ship, at the round's end.",
    "pages": [
     [
      "core",
@@ -917,7 +918,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "stations.js",
-   "source": "HANDOFF 10"
+   "source": "HANDOFF 10",
+   "audit_1231": "The bracket about taking no station action is gone (told to her 12-31 with the small list; she raised no objection)"
   },
   {
    "id": "R40",
@@ -2578,14 +2580,15 @@
    "replaced_by": "",
    "where": "src/rules.js:telepathyMind",
    "source": "her 12-25 answers after a recheck of the books and a web search",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1231": "Confirmed by her 12-31"
   },
   {
    "id": "R127",
    "date": "2026-12-25",
    "by": "owner",
    "topic": "Medusan gaze and telepathic species",
-   "ruling": "Severity 3 for Betazoids, Aenar, Vulcans and Deltans: the species the books call telepathic.",
+   "ruling": "Severity 3 for Betazoids, Aenar, Vulcans and Deltans, and for any character with the Telepathy talent; 5 for everyone else.",
    "pages": [
     [
      "species",
@@ -2606,6 +2609,10 @@
     [
      "species",
      38
+    ],
+    [
+     "species",
+     80
     ]
    ],
    "basis": "silent",
@@ -2614,7 +2621,8 @@
    "where": "src/rules.js:medusanGaze",
    "source": "her 12-25 answers after a recheck of the books and a web search",
    "stale_markers": [],
-   "audit_1227": "Checked 12-28: the Medusan rule says 'telepathic species' (Species p. 81), a species-level test, so individual telepaths (the Kzinti Telepath talent, p. 73) don't count; Medusans are incorporeal and not affected by their own gaze. Kept."
+   "audit_1227": "Checked 12-28: the Medusan rule says 'telepathic species' (Species p. 81), a species-level test, so individual telepaths (the Kzinti Telepath talent, p. 73) don't count; Medusans are incorporeal and not affected by their own gaze. Kept.",
+   "audit_1231": "Widened by her 12-31"
   },
   {
    "id": "R128",
@@ -2895,14 +2903,24 @@
    "date": "2026-12-25",
    "by": "agreed",
    "topic": "No Idle Threat refund",
-   "ruling": "Once given back, the refund stays even if a later re-roll turns the failure into a success.",
-   "pages": [],
+   "ruling": "The refund stands only if the attempt ends as a failure: a re-roll that makes it succeed takes the Threat back.",
+   "pages": [
+    [
+     "aa",
+     67
+    ],
+    [
+     "aa",
+     82
+    ]
+   ],
    "basis": "silent",
    "status": "active",
    "replaced_by": "",
    "where": "src/roller.js",
    "source": "builders' readings of 12-25; she accepted them on 12-25 after a book check",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1231": "Turned round 12-31 (told to her with the small list; she raised no objection)"
   },
   {
    "id": "R144",
@@ -3336,7 +3354,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js TALENT_PROT",
-   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while fixing the 12-27 findings. R106 covers '+N Protection' and 'Protection N', not this wording. To gain 1 is to have 1 more; read as a rating, the talent would do nothing for anyone in armour. The app counted it as a rating before."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while fixing the 12-27 findings. R106 covers '+N Protection' and 'Protection N', not this wording. To gain 1 is to have 1 more; read as a rating, the talent would do nothing for anyone in armour. The app counted it as a rating before.",
+   "audit_1231": "Confirmed by her 12-31"
   },
   {
    "id": "R164",

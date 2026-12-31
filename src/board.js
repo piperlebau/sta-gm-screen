@@ -26,6 +26,7 @@ function focusOn(id) {
     if (acts) {
       if (nextTurnSide() === turnSide(c)) patience(c); // on their side's turn, it begins (Species p. 103); otherwise with Turn done (play.js)
       if (nextTurnSide() === turnSide(c)) stanceTurn(c, false); // and a Guard from an earlier round ends (Core p. 289)
+      if (nextTurnSide() === turnSide(c)) condsTurnStart(c); // and so do the station effects they took (R39; stations.js)
     }
     save();
   }

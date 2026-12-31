@@ -3010,6 +3010,10 @@ async def bought1225(b):
     check("the failed intimidation paid 3 Threat for its dice", await pg.evaluate("state.threat") == 3 and await pg.locator('#rResult [data-r="refund"]').count() == 1, await pg.evaluate("state.threat"))
     await pg.click('#rResult [data-r="refund"]'); await pg.wait_for_timeout(100)
     check("No Idle Threat: the 3 come back, once, and the log says so", await pg.evaluate("state.threat") == 6 and await pg.locator('#rResult [data-r="refund"]').count() == 0 and await pg.evaluate("state.log.some(l => /No Idle Threat/.test(l.text))"))
+    await pg.click('#rResult [data-r="pick"][data-i="0"]'); await pg.click('#rResult [data-r="pick"][data-i="1"]'); await pg.click('[data-r="rrwhy"][data-v="talent"]')
+    for i in "01": await pg.fill(f'[data-rrv="{i}"]', "1"); await pg.dispatch_event(f'[data-rrv="{i}"]', "input")
+    await pg.click("#rRR"); await pg.wait_for_timeout(120)
+    r = await pg.evaluate("[roll.ok, state.threat, roll.refunded]"); check("a re-roll that makes it succeed takes the refund back (R143)", r == [True, 3, False], r)
     r = await pg.evaluate("""() => { const j = {id: 'rj', name: 'Jelna', kind: 'pc', species: 'Rigellian Jelna', traits: ['Rigellian Jelna', 'Exosex'], special: []}, ca = {id: 'ca', name: 'Cat', kind: 'pc', species: 'Caitian', special: []};
       const n = (c, attr) => talentRows(c, {crew: true, attr, dept: 'conn'}).map(r => r.e.n).join();
       return [n(j, 'daring'), n(j, 'insight'), n(ca, 'fitness')]; }""")
@@ -3835,6 +3839,18 @@ async def recheck1230(b):
     await pg.select_option("#vDo", "bwspend", force=True); await pg.dispatch_event("#vDo", "input"); await pg.check("#vCoch"); await pg.wait_for_timeout(60); await pg.click('[data-val="go"]'); await pg.wait_for_timeout(100)
     r = await pg.evaluate("[charById('pc1').det, !!detUsed(charById('pc1'), 'cochrane'), state.log.some(l => /Because We Feel Like It.*and .*Cochrane Medal/.test(l.text))]"); check("the Cochrane Medal's second benefit counts with Because We Feel Like It too", r == [1, True, True], r)
     check("no page errors (recheck1230)", not errs, errs[:3])
+
+
+async def small1231(b):
+    """2026-12-31, the small list: a station effect ends as its taker's next turn starts, whatever they then do (R39)."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC)
+    await pg.evaluate("""() => { const S = Object.values(byId).filter(e => e.ship), p = fromShip(S.find(x => x.title === 'Constitution-class').ship, 'USS Ajax', 'crew'); p.id = 'ps'; p.sceneId = cur().id; state.chars.push(p); normalize(state);
+      const s = charById('ps'); s.conds = ['mod']; s.condBy = {mod: 'pc1'}; s.condRound = {mod: 1}; cur().round = 1; cur().acting = ''; charById('pc1').acted = false; save(); renderRoster(); }""")
+    await pg.evaluate("focusOn('pc1')"); a = await pg.evaluate("list(charById('ps').conds).includes('mod')")
+    await pg.evaluate("(() => { cur().round = 2; cur().acting = ''; cur().turn = 'crew'; charById('pc1').acted = false; save(); focusOn('pc1'); })()"); z = await pg.evaluate("list(charById('ps').conds).includes('mod')")
+    check("Modulate Shields lasts the round, and ends when its taker's next turn starts (R39)", [a, z] == [True, False], [a, z])
+    check("no page errors (small1231)", not errs, errs[:3])
 
 
 async def rulings1231(b):

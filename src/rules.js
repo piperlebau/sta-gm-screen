@@ -128,9 +128,13 @@ function telepathyMind(c, sp) {
 const mindsLine = ms => ms.map(x => x.name + " (" + x.m.why + ", " + x.m.p + ")").join("; ");
 // Sublime Mind, Hideous Form (Medusan, Species pp. 80, 81): a corporeal being who sees a Medusan's form without a protective
 // visor suffers a Deadly 5 Injury, Debilitating and Piercing; telepathic species count its Severity as 3. The species the
-// Core calls telepathic by their ability (Betazoid p. 103, Aenar p. 101); Vulcans and Deltans count too (ruling R127); the GM judges any other
+// Core calls telepathic by their ability (Betazoid p. 103, Aenar p. 101); Vulcans and Deltans count too, and so does
+// any character with the Telepathy talent, whatever their species (p. 80; ruling R127)
 const TELEPATHIC_SPECIES = ["Betazoid", "Aenar", "Vulcan", "Deltan"]; // the species the books call telepathic (ruling R127)
-const medusanGaze = sp => ({sev: TELEPATHIC_SPECIES.some(n => n.toLowerCase() === String(sp || "").trim().toLowerCase()) ? 3 : 5, type: "Deadly", pierce: true});
+const isTelepath = (c, sp) =>
+  TELEPATHIC_SPECIES.some(n => n.toLowerCase() === String(sp || "").trim().toLowerCase()) ||
+  list(c && c.special).some(s => ["Telepathy", "Telepathic Projection"].some(n => talentKey(s && s.name) === talentKey(n)));
+const medusanGaze = (sp, c) => ({sev: isTelepath(c, sp) ? 3 : 5, type: "Deadly", pierce: true});
 // talents a species ability grants (ability.grants = {pick, from}): each Betazoid has Telepathy or Empathy, picked free in the
 // species step (Core p. 103, ruling R66); a Medusan has Telepathy and Telepathic Projection (Species p. 80). chosen: the pick
 function abilityTalents(sp, chosen) {

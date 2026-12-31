@@ -825,8 +825,8 @@ function hitDlg(c) {
 const medusaHere = c => state.chars.some(x => x !== c && x.sceneId === c.sceneId && !isShip(x) && /^medusan$/i.test(speciesName(x)));
 function medusaBtn(c) {
   if (isShip(c) || /^medusan$/i.test(speciesName(c)) || !medusaHere(c)) return "";
-  const g = medusanGaze(speciesName(c));
-  return html`<button type="button" class="btn" data-h="medusa">They saw a Medusan's form: Deadly ${String(g.sev)}, Piercing</button><p class="sub">Unless they wear a protective visor. Debilitating; telepathic species take Severity 3. A Medusan who shows its form on purpose to do harm adds 1 Threat for each creature it affects (Species p. 81).</p>`;
+  const g = medusanGaze(speciesName(c), c);
+  return html`<button type="button" class="btn" data-h="medusa">They saw a Medusan's form: Deadly ${String(g.sev)}, Piercing</button><p class="sub">Unless they wear a protective visor. Debilitating; a telepath takes Severity 3. A Medusan who shows its form on purpose to do harm adds 1 Threat for each creature it affects (Species p. 81).</p>`;
 }
 // a fall from a known height (A&A p. 17): Deadly, severity half the metres rounded up; it can be avoided. R176
 onDlg("h=fall", () => {
@@ -840,7 +840,7 @@ onDlg("h=fall", () => {
 onDlg("h=medusa", () => {
   const c = dlg.hitChar;
   if (!c) return;
-  const g = medusanGaze(speciesName(c));
+  const g = medusanGaze(speciesName(c), c);
   $("#hSev").value = String(g.sev);
   $("#hType").value = g.type;
   $("#hName").value = "Medusan's form (Debilitating)";

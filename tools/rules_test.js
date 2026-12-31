@@ -961,6 +961,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     eq("Kzinti Telepath and Natural Bond (Species pp. 71, 73): reminders; Natural Bond only with Presence + Command",
       [/1 Stress/.test(rows(pc([{name: "Kzinti Telepath"}]), {})[0].e.s), ns(pc([{name: "Natural Bond"}]), {attr: "presence", dept: "command"}), ns(pc([{name: "Natural Bond"}]), {attr: "insight", dept: "command"})],
       [true, ["Natural Bond"], []]);
+    eq("Medusan gaze: anyone with the Telepathy talent takes Severity 3, whatever their species (R127)", [["Telepathy"], ["Crystalline Telepathy"], []].map(t => R.medusanGaze("Reman", {special: t.map(name => ({name})), notes: "immune to telepathy"}).sev), [3, 5, 5]);
     eq("Medusan gaze (Species p. 81): Deadly 5 Piercing, Severity 3 for a Betazoid or Aenar", [R.medusanGaze("Human"), R.medusanGaze("Betazoid").sev, R.medusanGaze("aenar").sev], [{sev: 5, type: "Deadly", pierce: true}, 3, 3]);
     const cmo = o => mods(pc([], {role: "Chief Medical Officer"}), o).after.map(a => a.bonus);
     eq("Chief Medical Officer (Core p. 137): an assisted Medicine task, 1 bonus Momentum; not unassisted, not another department, not another role",

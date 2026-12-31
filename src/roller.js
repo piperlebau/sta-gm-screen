@@ -833,7 +833,7 @@ function rollShow() {
     aS = T.aS,
     total = T.total,
     comps = T.comps * (s.reroute ? 2 : 1), // Reroute Power: each complication counts as two (Core p. 185)
-    ok = T.ok,
+    ok = (roll.ok = T.ok),
     // Determination and the rules that read it after the roll (rules.js detRoll): Wrote the Book doubles the Momentum
     rw = rollWho(),
     dr = (roll.dr = detRoll(rw, {spent: !!roll.detSpent, ok, canSpend: !!rw && rw.det > 0 && detValues(rw).length > 0, dept: s.deptKey})),
@@ -1338,6 +1338,13 @@ onDlg("r", b => {
     pools();
     renderRoster();
     rollShow();
+    // No Idle Threat: the attempt succeeded after all, so the Threat that came back is spent again (R143)
+    if (roll.refunded && roll.ok) {
+      roll.refunded = false;
+      state.threat = Math.max(0, state.threat - roll.setup.diceT);
+      save();
+      pools();
+    }
     rollInput();
     addLog(roll.logText.replace(" rolled ", " re-rolled to "), cur().id, roll.logId);
     return;

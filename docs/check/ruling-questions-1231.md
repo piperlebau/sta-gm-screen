@@ -59,3 +59,5 @@ R39 effects end when the taker's next turn starts, always; R143 the No Idle Thre
 R148, R135, R140, R120. Still to ask: Telepathic Projection against unreadable minds (R126), who counts as telepathic for a Medusan (R127).
 Telepathic Projection against Ferengi, Breen and Changelings (R126): ANSWERED 12-31, the GM decides each time; ruling kept. Evidence shown: DS9 'Fascination' (Quark is affected by Lwaxana's Zanthi
 fever), 'Dramatis Personae' (Odo has a seizure but isn't controlled); nothing found for Breen.
+Medusans (R127): ANSWERED 12-31, anyone with the Telepathy talent counts too. **Built 12-31:** R127, R39, R143 (tests small1231, bought1225, rules_test.js).
+**T'Liss (R36) not changed:** the lead proposed it as a simple fix without saying that the ruling was her own earlier answer (answer 9). Put back to her.
