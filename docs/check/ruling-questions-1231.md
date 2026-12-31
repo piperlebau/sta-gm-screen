@@ -57,3 +57,5 @@ torpedoes; two roles in a 23rd-century game. The A&A NPCs aren't in the NPC list
 T'Liss keeps only the cloak limits of Core p. 208 (p. 365's 'page 216' read as a misprint: the systems are the p. 208 frame plus the profile's +1 Engines, without p. 216's two extra refits);
 R39 effects end when the taker's next turn starts, always; R143 the No Idle Threat refund is undone if a re-roll makes the attempt succeed. Left as they are: R161, R150, R10, R145, R146,
 R148, R135, R140, R120. Still to ask: Telepathic Projection against unreadable minds (R126), who counts as telepathic for a Medusan (R127).
+Telepathic Projection against Ferengi, Breen and Changelings (R126): ANSWERED 12-31, the GM decides each time; ruling kept. Evidence shown: DS9 'Fascination' (Quark is affected by Lwaxana's Zanthi
+fever), 'Dramatis Personae' (Odo has a seizure but isn't controlled); nothing found for Breen.
