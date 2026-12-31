@@ -295,7 +295,8 @@ History is in CHANGELOG.md. This list holds only what is open.
       clearly says otherwise: fix, short list to her. Shaky judgment call or badly explained before: to her one at a time with an example. Results go in
       docs/check/ruling-review-1231.json. Build the 12 answers together with what the review changes.
       First pass 12-31 by one reader, no quotes recorded per ruling, so 'holds' means nothing found against it, **not verified**. A second, independent
-      check with helpers was offered; she hasn't said yes. Four questions for her, one at a time: Q1 Fatigued recovery (R133 and the Risian), Q2 extra minor action for Threat (R03),
+      check is running (her yes, 12-31): four helpers, 142 rulings and her 11 new ones, blind to earlier verdicts, a page quote for each (tools/recheck/rulings_brief.md,
+      rulings_verify.py; working files in /tmp/rc2). Not covered: whether the app's code follows each ruling. Four questions for her, one at a time: Q1 Fatigued recovery (R133 and the Risian), Q2 extra minor action for Threat (R03),
       Q3 a resister's Momentum (R08 against R114), Q4 Escalation when gear is free (R83, R158). Then the optional shooting-into-melee rule from the errata's FAQ.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
