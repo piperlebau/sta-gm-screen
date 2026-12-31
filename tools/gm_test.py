@@ -3853,6 +3853,92 @@ async def small1231(b):
     check("no page errors (small1231)", not errs, errs[:3])
 
 
+async def oldrulings1231(b):
+    """2026-12-31, the older rulings that no test covered: what the app does for each, from the ruling's own words."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC); await pg.evaluate(NPC, ["Romulan Uhlan", "ru"])
+    async def ck(name, js, want):
+        try: got = await pg.evaluate(js)
+        except Exception as e: got = "ERROR " + str(e)[:300]
+        check(name, got == want, got)
+    await pg.evaluate("""() => { const k = charById('ru'), p = charById('pc1'); k.kind = 'notable'; k.hidden = false; p.stress = 0; p.stressMax = 9; p.stance = {}; state.threat = 9; state.momentum = 0; save(); }""")
+    # ---- social (R05, R07, R08, R11)
+    TOOLS = "const sc = cur(); sc.refused = []; sc.social = [{id: 'a', tgt: 'ru', k: 'lie', name: 'L', by: 'pc1'}, {id: 'b', tgt: 'ru', k: 'lie', name: 'S', by: 'pc1', secret: true}, {id: 'c', tgt: 'ru', k: 'evidence', name: 'E', by: 'pc1'}, {id: 'd', tgt: 'ru', k: 'intim', name: 'I', eff: 1, by: 'pc1'}, {id: 'e', tgt: 'ru', k: 'offer', name: 'O', eff: -1, by: 'pc1'}];"
+    await ck("a tie sees through a lie (R05)", "(() => { dlg.so = {id: 'pc1', tgt: 'ru'}; const t = {k: 'lie', lS: 3}; return [soToolNeed(t), 3 >= soToolNeed(t), 2 >= soToolNeed(t)]; })()", [3, True, False])
+    await ck("two lies and evidence: +3 to the Difficulty and to the cost; intimidation and an offer move only the Difficulty (R07, R08)", "(() => { " + TOOLS + " const a = soAdds(sc, 'ru'); return [a.fixed, a.traits, a.diff]; })()", [3, 0, 3])
+    await ck("each believed lie widens the liar's complication range by 1, a secret one too (R07)", "(() => { " + TOOLS + " return [soRange(sc, charById('pc1')), soRange(sc, charById('ru'))]; })()", [3, 1])
+    await ck("who holds the stronger position moves a threat by 1 each (R11)", "[-1, 0, 2].map(pos => { dlg.so = {id: 'pc1', tgt: 'ru'}; return soToolNeed({k: 'intim', lS: 2, pos}); })", [1, 2, 4])
+    # ---- opposed tasks (R12): 1 each way, a tie to the active side; stance comes on top of the defender's successes
+    await ck("opposed: favour +1 each, hindrance -1 each; a tie meets the Difficulty (R12)", "[oppSet(2, 1, 0, false), oppSet(2, 0, 2, false), rollTally({dice: [5, 6], target: 10, dept: 1, focus: false, diff: oppSet(2, 0, 0, false)}).ok]", [1, 4, True])
+    await ck("guarded and prone from far: +2; prone up close: no Difficulty, 2 bonus Momentum (R12, R18)", "(() => { const T = {stance: {guard: {round: 1}, prone: true}}, a = attackStance(T, {far: true}), z = attackStance({stance: {prone: true}}, {far: false}); return [a.diff, a.mom, z.diff, z.mom]; })()", [2, 0, 0, 2])
+    await pg.evaluate("(() => { charById('ru').stance = {prone: true}; save(); attackDlg(charById('pc1')); })()"); await pg.wait_for_timeout(100)
+    await ck("the Attack dialog asks how far off a prone target is, for a ranged weapon only (R18)", "(() => { const s = $('#kW'), out = []; [...s.options].forEach((o, i) => { s.selectedIndex = i; s.dispatchEvent(new Event('input', {bubbles: true})); s.dispatchEvent(new Event('change', {bubbles: true})); out.push([/Melee/.test(o.text), $('#kFarW').hidden]); }); return out.length > 0 && out.every(([m, h]) => m === h); })()", True)
+    await pg.evaluate("closeDlg(); charById('ru').stance = {}; save()")
+    # ---- forcefield: a Deadly hit only (R16)
+    await pg.evaluate("(() => { const p = charById('pc1'); p.ff = 'on'; save(); renderRoster(); })()")
+    r = []
+    for deadly in (False, True):
+        await pg.evaluate("hitDlg(charById('pc1'))"); await pg.wait_for_timeout(100)
+        await pg.evaluate("d => { const s = $('#hType') || $('#hT'); if (s) { s.value = d ? 'Deadly' : 'Stun'; s.dispatchEvent(new Event('input', {bubbles: true})); s.dispatchEvent(new Event('change', {bubbles: true})); } if ($('#hSev')) { $('#hSev').value = 6; $('#hSev').dispatchEvent(new Event('input', {bubbles: true})); } }", deadly); await pg.wait_for_timeout(100)
+        r.append(await pg.locator('#dlg [data-h="ff"]').count()); await pg.evaluate("closeDlg()")
+    check("the forcefield can be sacrificed against a Deadly hit, not a Stun one (R16)", r == [0, 1], r)
+    await pg.evaluate("delete charById('pc1').ff; save()")
+    # ---- free Keep the Initiative (R20)
+    await ck("Quick to Action keeps the initiative free in round one only (R20)", "(() => { const p = charById('pc1'), sc = cur(), keep = list(p.special); p.special = keep.concat({name: 'Quick to Action', text: 'x'}); const out = [1, 2].map(n => { sc.round = n; return !!freeKeep(sc); }); sc.round = 1; p.special = keep; return out; })()", [True, False])
+    # ---- ships
+    await pg.evaluate("""() => { const S = Object.values(byId).filter(e => e.ship), add = (t, n, side, id) => { const c = fromShip(S.find(x => x.title === t).ship, n, side); c.id = id; c.sceneId = cur().id; state.chars.push(c); };
+      add('Constitution-class', 'USS Ajax', 'crew', 'aj'); add('D7 Battlecruiser', 'IKS Gorkon', 'gm', 'd7'); normalize(state); save(); renderRoster(); }""")
+    await ck("a patched Sensors breach doesn't stop Advanced Sensor Suites, but still counts (R41)", "(() => { const s = {scale: 4, special: [{name: 'Advanced Sensor Suites', text: ''}], breaches: {sensors: 1}, patched: {sensors: 0}}, a = sensorSuites(s, 'sensors'); s.patched.sensors = 1; return [a, sensorSuites(s, 'sensors'), sysDamage(s, 'sensors').all]; })()", [False, True, 1])
+    await ck("destroyed at half the Scale; an NPC ship is out past half, or past its Scale in all (R43)", "(() => { const s = br => ({scale: 4, breaches: br}); return [sysDamage(s({weapons: 1}), 'weapons').destroyed, sysDamage(s({weapons: 2}), 'weapons').destroyed, npcShipBeaten(s({weapons: 2})), npcShipBeaten(s({weapons: 3})), npcShipBeaten(s({weapons: 1, sensors: 1, engines: 1, computers: 1})), npcShipBeaten(s({weapons: 2, sensors: 1, engines: 1, computers: 1}))]; })()", [False, True, False, True, False, True])
+    await ck("shield marks: below half and below a quarter of the maximum (R50)", "[shieldMarks(17), shieldMarks(14), shieldMarks(12)]", [[9, 5], [7, 4], [6, 3]])
+    await ck("the armed shuttlecraft's Weapons 5 is told (R48)", "JSON.stringify(Object.values(byId).find(e => e.ship && e.title === 'Shuttlecraft').ship.special || Object.values(byId).find(e => e.ship && e.title === 'Shuttlecraft').ship.talents).includes('Weapons rating is then 5')", True)
+    r = []
+    for z in (0, 3, 4):
+        await pg.evaluate("fireDlg(charById('aj'))"); await pg.wait_for_timeout(60)
+        r.append(await pg.evaluate("z => { $('#fW').value = 'ram'; $('#fT').value = 'd7'; $('#fZones').value = z; fireInput(); const f = fireNow(); return [f.w.damage, f.back]; }", z)); await pg.evaluate("closeDlg()")
+    sc = await pg.evaluate("[charById('aj').scale, charById('d7').scale]")
+    check("a ram: each ship's Scale plus half the zones, rounded up, both ways (R44, R99)", r == [[sc[0] + h, sc[1] + h] for h in (0, 2, 2)], [r, sc])
+    # Tactical Maneuvers, the ship's part (R119)
+    await pg.evaluate("(() => { const p = charById('pc1'); p.special = list(p.special).concat({name: 'Tactical Maneuvers', text: 'x'}); save(); fireDlg(charById('aj')); })()"); await pg.wait_for_timeout(60)
+    await ck("Tactical Maneuvers: +1 damage when its benefit is used (R119)", "(() => { $('#fTMan').checked = false; fireInput(); const a = fireNow().dmg; $('#fTMan').checked = true; fireInput(); return [!$('#fTManW').hidden, fireNow().dmg - a]; })()", [True, 1])
+    await pg.evaluate("closeDlg(); (() => { const p = charById('pc1'); p.special = p.special.filter(x => x.name !== 'Tactical Maneuvers'); save(); })()")
+    # ---- minds (R126)
+    await ck("Ferengi, Breen and Changelings can't be read; Vau N'Akat, Mind-Shielded and the Gorn's Genetic Chameleon are immune (R126)", "['Ferengi', 'Breen', 'Changeling', 'Gorn', \"Vau N'Akat\", 'Human'].map(n => { const m = telepathyMind({special: []}, n); return m && m.k; }).concat((telepathyMind({special: [{name: 'Mind-Shielded'}]}, 'Human') || {}).k, (telepathyMind({special: [{name: 'Genetic Chameleon'}]}, 'Gorn') || {}).k)", ["unread", "unread", "unread", None, "immune", None, "immune", "immune"])
+    # ---- consequences (R166)
+    await pg.evaluate("(() => { state.threat = 9; recordOn({id: 'cq', type: 'consequence', kind: 'consequence', name: 'Fire', impact: 2, res: 4, boxes: 9, fill: 0}); $('#rThreat') && (($('#rThreat').value = 2), $('#rThreat').dispatchEvent(new Event('input', {bubbles: true}))); })()"); await pg.wait_for_timeout(60)
+    t = await pg.inner_text("#rOut"); check("a consequence: Impact never below 1, then the Threat (R166)", "3" in t, t); await pg.evaluate("closeDlg()")
+    # ---- gear (R85, R159, R168)
+    await ck("the same item twice at once: one Escalation, two Opportunity costs (R85)", "(() => { const w = gearCost([{k: 'gl', id: 'armour'}, {k: 'gl', id: 'armour'}], {now: true}); return w.lines.map(l => [l.opp > 0, l.esc > 0]); })()", [[True, True], [True, False]])
+    await ck("a set of three pattern enhancers is three items carried (R159)", "[gearUnits({id: 'enhancers'}), gearOverList([{id: 'enhancers'}])]", [3, 1])
+    # ---- the data the rulings name (R107, R108, R111, R112, R117, R48)
+    await ck("the T'Liss's Disruptor Banks: Close (R107)", "(Object.values(byId).find(e => e.ship && /T.Liss/.test(e.title)).ship.weapons.find(w => /Disruptor/.test(w.name)) || {}).range", "Close")
+    await ck("the Jem'Hadar plasma rifle: Deadly 4 in the stat blocks (R108)", "Object.values(byId).filter(e => e.npc && /Jem.Hadar/.test(e.title)).flatMap(e => list(fromNpc(e.npc, 'j').attacks).filter(w => /plasma rifle/i.test(w.name)).map(w => JSON.stringify(w).includes('4') ? 4 : w))", [4, 4])
+    # ---- a Klingon's Brak'lul where First Aid applies (R22)
+    await ck("Brak'lul is noted for an injured or Defeated character who has it, not before (R22)", "(() => { const p = charById('pc1'), n = f => /whoever gives them First Aid/.test(roster_(f)); function roster_(f) { f(); save(); renderRoster(); return $('#roster .card[data-id=\"pc1\"]').textContent; } const keep = JSON.stringify(p), out = [n(() => (p.special = list(p.special).concat({name: \"Brak'lul\", text: 'x'}))), n(() => (p.injuries = [{id: 'i', name: 'Burn', sev: 3}])), n(() => ((p.injuries = []), (p.defeated = true)))]; Object.assign(p, JSON.parse(keep)); p.defeated = false; save(); renderRoster(); return out; })()", [False, True, True])
+    # ---- supporting characters trained by milestones: 11 and 4 (R62)
+    await ck("milestone training stops at 11 and 4 (R62)", "(() => { const go = (at, dp, w) => devChange({kind: 'support', attributes: {control: at}, departments: {security: dp}, focuses: [], special: []}, {what: w, up: w === 'attr' ? 'control' : 'security'}, 'train').ok; return [go(10, 3, 'attr'), go(11, 3, 'attr'), go(10, 3, 'dept'), go(10, 4, 'dept')]; })()", [True, False, True, False])
+    # ---- keeping the initiative comes from the pool, never from Personal Threat (R120), and not twice running (R20)
+    await ck("Keep the Initiative for the NPCs: the pool only (R120)", "(() => { const k = charById('ru'); k.pthreat = 6; k.kind = 'major'; const f = th => { state.threat = th; cur().init = {side: 'gm', by: k.name}; cur().keptBy = ''; renderInit(); return !!$('#initBar [data-init=\"g\"]'); }; const out = [f(1), f(2)]; $('#initBar [data-init=\"g\"]').click(); return out.concat(state.threat, k.pthreat); })()", [False, True, 0, 6])
+    await ck("a free keep isn't offered twice running (R20)", "(() => { const p = charById('pc1'), keep = list(p.special); p.special = keep.concat({name: 'Quick to Action', text: 'x'}); cur().round = 1; const f = kept => { cur().init = {side: 'crew', by: p.name}; cur().keptBy = kept; renderInit(); return !!$('#initBar [data-init=\"f\"]'); }; const out = [f(''), f('crew')]; p.special = keep; cur().init = null; cur().keptBy = ''; renderInit(); return out; })()", [True, False])
+    # ---- ramming rolls Daring + Conn (R100)
+    await pg.evaluate("(() => { charById('aj').disarmed = false; fireDlg(charById('aj')); $('#fW').value = 'ram'; $('#fT').value = 'd7'; fireInput(); $('#dlgBody [data-f=\"go\"]').click(); })()"); await pg.wait_for_timeout(120)
+    await ck("a ram rolls Daring + Conn, with the ship's Engines + Conn (R100)", "['rAttr', 'rDept', 'rSys', 'rSDept'].map(i => $('#' + i).value)", ["daring", "conn", "engines", "conn"]); await pg.evaluate("closeDlg()")
+    # ---- a bought-off complication still counts (R145)
+    await pg.evaluate("(() => { charById('pc1').special = list(charById('pc1').special).concat({name: 'See All, Admit Nothing', text: 'x'}); state.threat = 9; state.momentum = 0; save(); openRoll(charById('ru')); $('#rAttr').value = 'control'; $('#rDept').value = 'security'; rollFill(); rollInput(); })()"); await pg.wait_for_timeout(120)
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "20 3"); await pg.click("#rGo"); await pg.wait_for_timeout(120); await pg.click('[data-r="comp"][data-gm]'); await pg.wait_for_timeout(120)
+    await ck("See All, Admit Nothing: a complication the GM bought off still gives 1 Momentum (R145)", "[state.threat, !!$('#rResult [data-r=\"seeall\"][data-n=\"1\"]')]", [7, True]); await pg.evaluate("closeDlg()")
+    # ---- a supporting character's Stress (R170), and a favor's cost (R104)
+    await ck("supporting Stress: no value none; one, half Fitness; two or supervisory, all of it (R170)", "(() => { const f = o => supStress(Object.assign({kind: 'support', values: [], attributes: {fitness: 9, control: 7}, special: [], traits: []}, o)); return [f({}), f({values: ['a']}), f({values: ['a', 'b']}), f({supervisory: true})]; })()", [0, 5, 9, 9])
+    # ---- what the text says, for the rulings that are only text
+    r = []
+    for q, rx in (("R95", "as many successes as the fleeing"), ("R101", "about 6 hours per breach"), ("R111", "Officially a Romulan attack"), ("R112", "2319 to 2369"), ("R116", "heat and cold"), ("R117", "p. 213 is a misprint"), ("R10", "Fitness . Conn"), ("R109", "Momentum spent buys one Obtain Information")):
+        if not any(re.search(rx, f.read_text(), re.I) for f in (ROOT / "data").glob("*.json")): r.append(q)
+    check("the text gives the rulings that are only text (R10, R95, R101, R109, R111, R112, R116, R117)", not r, r)
+    # ---- rerouted power goes with the scene (R113)
+    await ck("rerouted power not used goes when the scene ends (R113)", "(() => { charById('aj').rerouted = ['weapons']; save(); endScene('Next'); return list(charById('aj').rerouted).length; })()", 0)
+    check("no page errors (oldrulings1231)", not errs, errs[:3])
+
+
 async def rulings1231(b):
     """2026-12-31, the owner's answers after the ruling checks: Trauma while Fatigued, severity 0, a die re-rolled once,
     falls, a resister's Momentum, Threat Gesture once, an NPC ship's one Reserve Power charge, Warp on rerouted power,

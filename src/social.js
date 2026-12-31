@@ -31,8 +31,9 @@ const soSig = (sc, tgt) => soTools(sc, tgt).map(t => t.id + ":" + (t.eff || 0)).
 const soRefusedBefore = (sc, tgt, text) => list(sc.refused).some(r => r.tgt === tgt && r.text === String(text).trim().toLowerCase() && r.sig === soSig(sc, tgt));
 // a quick roll: dice against attribute + department, a focus doubling 1 to the department (p. 257), or to twice it with the
 // holder's Dedicated Focus (p. 163; ded)
-// range: the complication range, 1 wider for each lie of theirs that is believed (p. 281)
-const soRange = (sc, c) => clamp(1 + list(sc && sc.social).filter(t => t.k === "lie" && !t.secret && t.by === (c && c.id)).length, 1, 5);
+// range: the complication range, 1 wider for each lie of theirs that is believed (p. 281); a secret one is, until it is
+// seen through, as it is for the cost (R07)
+const soRange = (sc, c) => clamp(1 + list(sc && sc.social).filter(t => t.k === "lie" && t.by === (c && c.id)).length, 1, 5);
 function soDice(c, a, d, focus, n, ded, range) {
   const t = ((c && c.attributes) || {})[a] || 0,
     dv = ((c && c.departments) || {})[d] || 0,
