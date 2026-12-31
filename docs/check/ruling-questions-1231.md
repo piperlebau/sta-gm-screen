@@ -14,7 +14,7 @@ bringing each one. One at a time, with an example from play; say what is inferen
 | 7 | (ANSWERED 12-31: R38 stands) NPC ship "until your next turn" | R38 | A&A 13: a Notable or Major NPC aboard takes one of its turns |
 | 8 | (ANSWERED 12-31: house rule, one type of NPC per squad; the GM picks who falls) NPC squads: who picks who falls | R156 | - |
 | 9 | (ANSWERED 12-31: from 2200) Translators: which date | N3 | TM 49: early 2200s; Core 32: 23rd century |
-| 10 | Falls: three routes, not two | N2 | Core 327, 328: hazard with severity, a task to avoid it; Quickstart 25, Sheets 7: every Injury source has a severity |
+| 10 | (ANSWERED 12-31: show everything, with when to use each) Falls: three routes, not two | N2 | Core 327, 328: hazard with severity, a task to avoid it; Quickstart 25, Sheets 7: every Injury source has a severity |
 | 11 | Ocampa Esoteric Talents: GM approval too? | R110 | - |
 | 12 | Science labs: once a scene per player or for the crew | R171 | - |
 | 13 | Direct: should players have it on their phones? | R25 | Core 145, 152, 161, 173; Species 113, 129; Sheets 6, 10; A&A 23 |
