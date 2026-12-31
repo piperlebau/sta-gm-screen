@@ -277,6 +277,7 @@ History is in CHANGELOG.md. This list holds only what is open.
       8 Warp: both ways work, straight from Reserve Power or with it already rerouted to Engines; one charge either way, die rolled as usual.
       9 Escalation: **every time** an item is obtained, weapons and gear alike (several of the same at once: one cost, R85). Defaults told to her 12-31:
       something kept isn't charged again; removing it from the sheet and obtaining it again is. c.drawn must be cleared when a weapon leaves the sheet.
+      10 Andorian Plasma, Disruptor and Jem'Hadar Plasma rifles have Escalation 2 (their pistols 0); the Merchant's 1 Threat is on top.
       5 (Borg and Gorn, hit cut to severity 0): **no Injury**, her call 12-30. For the record: Core p. 291 says Minor NPCs are Defeated by any successful attack, but p. 347 and A&A p. 10 say by
       any Injury. No designer answer found online. The official **Second Edition Errata (August 2026)** is
       checked against the app (docs/check/errata-2026-08.md): 4 things fixed, two questions left for her after the 12 (R03; shooting into melee).
