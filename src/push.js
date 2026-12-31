@@ -55,7 +55,7 @@ const callTalRows = c => hiders(c.sceneId, c).flatMap(h => talentRows(h, {crew: 
 function callTalHtml(c) {
   const rows = callTalRows(c);
   return rows.length
-    ? html`<div class="talBox" id="cTal"><p class="sub">Their talents that may apply (only you see these). Tick one to use it.</p>${rows.map(
+    ? html`<div class="talBox" id="cTal"><p class="sub">Their talents that may apply</p>${rows.map(
         r => html`<div class="talRow"><label class="chk"><input type="checkbox" data-ctk="${r.key}"> <span><b>${r.label}</b> <span class="talW">${r.w}:</span> ${r.s}</span></label></div>`
       )}</div>`
     : "";
@@ -104,7 +104,7 @@ const QUICK_ROLLS = [
   ["Push through", "fitness", "security"]
 ];
 function quickRollsHtml() {
-  return html`<p class="sub" style="margin:8px 0 2px">Quick picks (common choices; change either half if it fits better)</p>
+  return html`<p class="sub" style="margin:8px 0 2px">Quick picks</p>
     <div class="cardBtns">
     ${QUICK_ROLLS.map((q, i) => html`<button type="button" class="chip" data-qr="${i}" title="${cap(q[1])} + ${cap(q[2])}">${raw(q[0])} <span class="sub">${cap(q[1])} + ${cap(q[2])}</span></button>`)}</div>`;
 }
@@ -164,7 +164,7 @@ function callRoll(c) {
       ${oppHtml()}${sceneTraitsHtml("cTraits", "ct")}${callTalHtml(c)}
       ${all.length ? html`<label for="cShip">Ship assisting</label><select id="cShip"><option value="">None</option>${ships.map(x => html`<option value="${x.id}">${x.name}</option>`)}${away.map(x => html`<option value="${x.id}">${x.name}, in ${sn(x.sceneId)}</option>`)}</select><div class="two" id="cShipPick" hidden><span><label for="cSys">Ship system</label><select id="cSys"></select></span><span><label for="cSDept">Ship department</label><select id="cSDept"></select></span></div>
         <label class="chk" id="cBr" hidden><input id="cBrOn" type="checkbox" checked> <span id="cBrL"></span></label><p class="alert" id="cShipStop" hidden></p>` : ""}
-      <p id="cMsg" class="sub" aria-live="polite">They tap Roll and the result comes back to Incoming and the roll log.</p>
+      <p id="cMsg" class="sub" aria-live="polite"></p>
       <div class="trkBtns callSend"><div class="callPrev"><p class="sub">${c.name}'s phone will show:</p><p class="out" id="cPrev"></p></div><button type="button" class="btn pri" data-call="send">Send to ${c.name}</button></div>`,
     null,
     null,
@@ -357,7 +357,7 @@ async function askHit(c, h) {
   }
   hitReq.ask = {hid, charId: c.id, h: Object.assign({}, h), from};
   askSave(c, "hit", hid, push, {h: Object.assign({}, h), from});
-  if (out) out.textContent = "Sent to " + c.name + "'s phone. Waiting for them to choose. You can still choose here.";
+  if (out) out.textContent = "Sent to " + c.name + "'s phone. Wait, or choose here.";
 }
 function hitAskClear(c) {
   const kept = (state.asks || []).find(x => x.kind === "hit" && x.charId === c.id),
@@ -399,7 +399,7 @@ const POOL = {
   },
   t: {
     name: "Threat",
-    text: "The GM's pool. It grows when players take risks or pay with it, and the GM spends it to make trouble.",
+    text: "Your pool. It grows when players take risks or add Threat to pay for something. You spend it to make trouble.",
     tables: ["spending-threat", "narrative-threat"]
   }
 };

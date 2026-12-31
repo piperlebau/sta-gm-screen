@@ -126,7 +126,7 @@ async function showPdf(printed, book) {
         blob = await idb("readonly", s => s.get(BOOK.key));
       } catch (e) {}
       if (!blob) {
-        pdfMsg("To see the real page, choose your " + BOOK.title + " PDF. You only need to do this once on this device.");
+        pdfMsg("To see the page, choose your " + BOOK.title + " PDF, once on this device.");
         needFile(true);
         return;
       }
@@ -321,7 +321,7 @@ async function bookListHtml() {
 async function setupDlg() {
   openDlg(
     "Set up your rulebooks",
-    html`<p>Choose your rulebook PDFs once and this screen can open pages, search the text, and answer questions from them. You can pick them all in one go.</p>
+    html`<p>Choose your rulebook PDFs to open pages, search the text and ask questions. You can pick several at once.</p>
       <div id="bkList"></div>
       <label class="btn pri" for="bkFiles" style="display:inline-flex;align-items:center;margin-top:12px;cursor:pointer;color:var(--bg)">Choose PDF files</label>
       <input id="bkFiles" type="file" accept="application/pdf,.pdf" multiple><label class="chk">
@@ -329,7 +329,7 @@ async function setupDlg() {
       <p class="sub" style="margin-top:12px">
       <button type="button" class="lnk" data-bk="open" style="padding:0">Back up, move, or import your campaign</button></p>
       <p id="bkMsg" class="alert" hidden></p>
-      <p class="sub">The files stay in this browser on this device. They are not uploaded or stored with the page. Each device needs this done once.</p>`,
+      <p class="sub">The files stay in this browser on this device and are never uploaded. Do this once on each device.</p>`,
     null,
     null,
     null

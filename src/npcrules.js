@@ -156,7 +156,7 @@ function gestureDraw() {
     ta = g.ta,
     td = g.td,
     rows = tgTargets(c);
-  $("#dlgBody").innerHTML = html`<p>It rears up, roars or flares its spines: one roll against everyone it threatens. Each character who ties or fails is knocked prone.</p>
+  $("#dlgBody").innerHTML = html`<p>One roll against everyone it threatens. Each character who ties or fails is knocked prone.</p>
     <div class="eRows">${eRow(
       "It rolls",
       html`<select id="tgDept" aria-label="Its department">${["command", "security"].map(d => html`<option value="${d}"${g.dept === d ? " selected" : ""}>Presence + ${cap(d)}</option>`)}</select>`
@@ -175,7 +175,7 @@ function gestureDraw() {
           )}${eRow(
             "Their department",
             html`<select id="tgTD" aria-label="Their department"><option value="" disabled${td ? "" : " selected"} hidden>Pick one</option>${DEPT.map(d => html`<option value="${d}"${d === td ? " selected" : ""}>${cap(d)}</option>`)}</select>`
-          )}</div><p class="eWhy">Whatever fits how they face it, your call (pp. 89, 256): steady nerves, a soldier's training, knowing the animal. Typed successes don't need it.</p><p class="sub" id="tgMsg" aria-live="polite"></p>
+          )}</div><p class="eWhy">Choose what fits how they face it (pp. 89, 256): steady nerves, a soldier's training, knowing the animal. Typed successes don't need it.</p><p class="sub" id="tgMsg" aria-live="polite"></p>
           ${
             rows.length
               ? rows.map(x => {

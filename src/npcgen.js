@@ -530,7 +530,7 @@ const GEN_CRULE = {
   resilient: ["Resilient", "When it would suffer an Injury, roll a d20: at or under its Fitness, the Injury is ignored. Roll before deciding to spend Threat to avoid it."],
   sense: [
     "Sense Spectrum",
-    "Perceives the world in a way humanoids cannot, such as X-rays, very high sounds or subspace particles. The book sets no game effect: the GM decides what it reveals."
+    "Perceives the world in a way humanoids cannot, such as X-rays, very high sounds or subspace particles. The GM decides what it reveals."
   ],
   sturdy: ["Sturdy", "Cannot be knocked prone."],
   threatGesture: [
@@ -793,7 +793,7 @@ function genPerson(o, ctx) {
       ": " +
       extra[2] +
       // every extra species has its +1s from a book: invented ones were removed (the owner, 12-25)
-      (" +1 to " + bonus.join(", ") + (any ? " (the book lets the GM pick any three; these suit the role)" : "") + ", from " + extra[5] + ".") +
+      (" +1 to " + bonus.join(", ") + (any ? " (any three: these suit the role)" : "") + ", from " + extra[5] + ".") +
       " Seen in " +
       extra[3] +
       " (Memory Alpha).";

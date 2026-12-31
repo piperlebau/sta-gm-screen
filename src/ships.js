@@ -28,7 +28,7 @@ function shipBlockHtml(o) {
     <h3>Systems</h3>${grid(SYS, o.systems)}
     <h3>Departments</h3>${grid(DEPT, o.departments)}
     ${weapons.length ? html`<h3>Weapons</h3><ul>${weapons.map(w => html`<li><b>${w.name}</b>: ${wLine(w)}</li>`)}</ul>` : ""}
-    ${notes ? html`<details class="qNotes"><summary>What these qualities do</summary><ul>${notes}</ul><p class="sub">Short summaries. Core Rulebook pages 226 to 229 have the full rules.</p></details>` : ""}
+    ${notes ? html`<details class="qNotes"><summary>What these qualities do</summary><ul>${notes}</ul><p class="sub">Rules: Core pp. 226 to 229.</p></details>` : ""}
     ${list(o.special).length ? html`<h3>Talents and special rules</h3><ul>${o.special.map(s => html`<li><b>${s.name}</b>: ${specialText(s)}</li>`)}</ul>` : ""}`;
 }
 function shipCardHtml(c) {
@@ -312,7 +312,7 @@ function editShip(c) {
   const npc = c && c.side === "gm";
   openDlg(
     c ? "Edit " + c.name : "Add a starship",
-    html`${c ? "" : html`<p class="sub">Or <button type="button" class="lnk" data-sfopen="1">build it from a spaceframe</button>, step by step as in the book.</p>`}
+    html`${c ? "" : html`<p class="sub">Or <button type="button" class="lnk" data-sfopen="1">build it from a spaceframe</button>.</p>`}
       <div class="eRows">${eText("sName", "Name", c ? c.name : "", "U.S.S. Calloway")}${eText("sReg", "Registry", c ? c.registry || "" : "", "NCC-71834", ' maxlength="20"')}
       ${eRow("Whose ship", html`<select id="sSide" aria-label="Whose ship"><option value="crew"${npc ? "" : " selected"}>The players' ship</option><option value="gm"${npc ? " selected" : ""}>An NPC ship</option></select>`)}
       ${eRow("Scale", eNum("sScale", "Scale", c ? c.scale : 4, 1, 12, true))}
@@ -416,9 +416,9 @@ function shipCode(c) {
 function shipCodeDlg(c) {
   openDlg(
     c.name + " for players",
-    html`<p>Players paste this code into the player reference, under My character, to see the ship: its systems, talents, weapons and damage.</p>
+    html`<p>Players paste this code into the Player Reference, under My character.</p>
       <label for="shipCodeOut">Ship code</label><textarea id="shipCodeOut" rows="5" readonly>${shipCode(c)}</textarea>
-      <p class="sub">It's a snapshot: after a refit or a fight, copy it again.</p>
+      <p class="sub">After a refit or a fight, send them a new one.</p>
       <div class="trkBtns"><button type="button" class="btn pri" data-scode="copy">Copy</button></div><p id="scodeMsg" class="sub" aria-live="polite"></p>`
   );
   $("#dlgCancel").textContent = "Close";
@@ -429,6 +429,6 @@ onDlg("scode", async () => {
     $("#scodeMsg").textContent = "Copied.";
   } catch (e) {
     $("#shipCodeOut").select();
-    $("#scodeMsg").textContent = "Select it and copy it yourself: this browser won't let the page do it.";
+    $("#scodeMsg").textContent = "Select the code and copy it.";
   }
 });

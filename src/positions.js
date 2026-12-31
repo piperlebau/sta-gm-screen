@@ -143,7 +143,7 @@ function restDlg(c) {
     c.name + ": rest",
     html`<label for="restKind">Rest</label><select id="restKind"><option value="breather">A breather: a few minutes, 4 Stress</option>
       <option value="break">A break: half an hour or more, 8 Stress</option><option value="sleep">Sleep: all of it</option></select>
-      ${field("restN", "Stress recovered", 4, 1, 99)}<p class="hint">Only outside a conflict. The GM may give less in poor conditions, down to about half, or more with good food or friends. Resting with a Bolian or Talaxian, or talking it over with an El-Aurian who has the talent for it, adds 1.</p>${
+      ${field("restN", "Stress recovered", 4, 1, 99)}<p class="hint">Only outside a conflict. You may give less in poor conditions, down to about half, or more with good food or friends. Resting with a Bolian or Talaxian, or talking it over with an El-Aurian who has the talent for it, adds 1.</p>${
         crew.length > 1
           ? html`<label class="chk"><input id="restAll" type="checkbox"> Everyone here who has Stress (${crew.length})</label>`
           : ""

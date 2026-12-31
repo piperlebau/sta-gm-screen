@@ -40,7 +40,7 @@
    ]
   },
   "details": [
-   "Each extra copy of an item costs its Opportunity again. Escalation is paid once per kind of item.",
+   "Several of the same item at once: Opportunity for each, Escalation once (p. 240). Obtaining it again later costs its Escalation again.",
    "Rarer items need your permission and usually a task, or a challenge to invent them.",
    "You decide whether an item's benefit is already assumed in a task's Difficulty. If it is, lacking the item makes the task harder or impossible."
   ],
@@ -156,7 +156,7 @@
   "group": "Weapons and armour",
   "page": 243,
   "summary": "Statistics for common melee and ranged weapons.",
-  "explain": "The Opportunity cost applies when a player character fetches the weapon under time pressure. The Escalation cost always applies. 'Not available' weapons are not Starfleet issue: a character gets one only at the GM's discretion, usually through a task (p. 239). The rifles' Escalation of 2 is this table's ruling, from the general rule for rifles on that page.",
+  "explain": "The Opportunity cost applies when a player character fetches the weapon under time pressure. The Escalation cost always applies. 'Not available' weapons are not Starfleet issue: a character gets one only at the GM's discretion, usually through a task (p. 239). The rifles' Escalation of 2 comes from the general rule for rifles on that page.",
   "table": {
    "columns": [
     "Weapon",
@@ -378,7 +378,7 @@
    ]
   },
   "details": [
-   "Personal forcefield: instead of avoiding a Deadly Injury, the wearer may sacrifice the field. The Injury becomes a Stun Injury and the field burns out (p. 245; ruling R16).",
+   "Personal forcefield: instead of avoiding a Deadly Injury, the wearer may sacrifice the field. The Injury becomes a Stun Injury and the field burns out (p. 245).",
    "Armour that is part of a standard uniform (Klingons, Cardassians) has Escalation 0 (p. 239)."
   ],
   "keywords": [

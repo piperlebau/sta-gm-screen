@@ -413,7 +413,7 @@
   "name": "T'Liss-class Bird of Prey",
   "group": "Romulan Star Empire",
   "page": 365,
-  "blurb": "23rd-century Romulan experimental scout and reconnaissance vessel. Disruptor Banks at Close range as printed (p. 365); the weapon table makes banks Medium (ruling R107).",
+  "blurb": "23rd-century Romulan experimental scout and reconnaissance vessel. Disruptor Banks at Close range as printed (p. 365); the weapon table makes banks Medium.",
   "traits": [
    "Romulan Bird of Prey",
    "Experimental"
@@ -1007,7 +1007,7 @@
    },
    {
     "name": "Armed option",
-    "text": "A Phaser Bank (Energy, Medium, Damage 2, Versatile 2) removes Unarmed. Escalation cost 1. Its Weapons rating is then 5 (the book gives none; ruling R48): set it in the ship editor."
+    "text": "A Phaser Bank (Energy, Medium, Damage 2, Versatile 2) removes Unarmed. Escalation cost 1. Its Weapons rating is then 5 (the book gives none): set it in the ship editor."
    },
    {
     "name": "Transporter option",

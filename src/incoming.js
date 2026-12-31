@@ -79,7 +79,7 @@ function incomingItems() {
       type: "Roll",
       need: true,
       title: x.title,
-      text: x.text + " Stays until you add the problem as a trait, or mark it done.",
+      text: x.text,
       btns: [["Add a trait", "ib", "trait", x.id, 1], ["Done", "ib", "done", x.id]]
     });
   const l = state.lastSpend;
@@ -90,7 +90,6 @@ function incomingItems() {
       need: false,
       title: x.title,
       text: x.text,
-      foot: x.keep ? "" : "Moves to the roll log in a few seconds.",
       btns: x.keep ? [["Done", "ib", "gone", x.id]] : [["Keep", "ib", "keep", x.id]]
     });
   return out;

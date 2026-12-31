@@ -263,7 +263,7 @@ function attackInput(ev) {
   if (tmind)
     $("#kSum").textContent +=
       " " + T.name + ": " + tmind.why + " (" + tmind.p + ")" +
-      (tmind.k === "immune" ? ", so Telepathic Projection has no effect on them." : tmind.k === "unread" ? ". The book doesn't say whether Telepathic Projection still harms them: the GM's call." : ". The GM may make it harder.");
+      (tmind.k === "immune" ? ", so Telepathic Projection has no effect on them." : tmind.k === "unread" ? ". Whether Telepathic Projection harms them is your call." : ". You may make it harder.");
   $("#kSum").className = broke || (tmind && tmind.k === "immune") ? "alert" : "out";
   if (broke) $("#kSum").textContent += " You have " + state.threat + " Threat: " + (escT ? "not enough to add " + w.name + (deadly ? " and attack Deadly" : "") + "." : "choose Stun, or add Threat first.");
   $('[data-k="go"]').disabled = !!broke || wait;

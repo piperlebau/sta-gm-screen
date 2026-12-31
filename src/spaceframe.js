@@ -12,7 +12,7 @@ function spaceframeDlg() {
   dlg.sf = {frame: "", profile: "", anySys: "", ptalent: "", more: [], record: "", pod: "", x: "", year, refits: [], name: "", registry: "", side: "crew", tch: {}, crew: "", mrSys: "", mrFrom: "", mrTo: ""};
   openDlg(
     "Build from a spaceframe",
-    html`<p class="sub">Pick a class and how it is fitted out; the numbers follow the book's starship creation steps (Core pp. 192 to 217).</p>
+    html`<p class="sub">Rules: Core pp. 192 to 217.</p>
       <div class="two"><span><label for="sfName">Name</label><input id="sfName" type="text" maxlength="60" placeholder="Calloway"></span>
       <span><label for="sfReg">Registry</label><input id="sfReg" type="text" maxlength="20" placeholder="NCC-71834"></span></div>
       <p class="hint">A Federation ship gets "U.S.S." in front of its name unless you type another prefix.</p>

@@ -99,7 +99,7 @@ function openReqs(only) {
     "Characters from players",
     html`<div id="reqList">
       ${rs.map(r => html`<div class="card"><b>${r.sheet.name}</b>${r.check ? html`<p class="${r.check.ok ? "sub" : "alert"}">${r.check.ok ? "\u2713 " : "\u26a0 "}${r.check.text}</p>` : ""}${reqSummary(r.sheet)}<div class="cardBtns"><button type="button" class="btn pri" data-rq="ok" data-id="${r.id}">Add to this scene</button><button type="button" class="btn" data-rq="open" data-id="${r.id}">Add and open sheet</button><button type="button" class="btn" data-rq="no" data-id="${r.id}">Decline</button></div></div>`)}
-      </div><p class="sub">Adding sends the character to that player's device. Declining tells them it was not added.</p>`
+      </div>`
   );
 }
 onDlg("rq", b => reqAct(b.dataset.id, b.dataset.rq));
@@ -136,7 +136,7 @@ function reqAct(id, how) {
 function importCharDlg() {
   openDlg(
     "Add a character from the builder",
-    '<p class="sub">Players make these with the Lifepath builder (builder.html). It goes straight into this scene.</p><label for="icFile">Character file</label><input type="file" id="icFile" accept=".json,application/json"><label for="icCode">Or paste a character code</label><textarea id="icCode" rows="4" placeholder="STA2E:..."></textarea><p id="icMsg" class="sub" aria-live="polite"></p><div class="trkBtns"><button type="button" class="btn pri" data-ic="go">Add to this scene</button></div>',
+    '<p class="sub">Made with the Lifepath builder.</p><label for="icFile">Character file</label><input type="file" id="icFile" accept=".json,application/json"><label for="icCode">Or paste a character code</label><textarea id="icCode" rows="4" placeholder="STA2E:..."></textarea><p id="icMsg" class="sub" aria-live="polite"></p><div class="trkBtns"><button type="button" class="btn pri" data-ic="go">Add to this scene</button></div>',
     null,
     null,
     null

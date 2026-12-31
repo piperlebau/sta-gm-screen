@@ -222,10 +222,10 @@ function supDraw() {
   const by = bynarFor(),
     holo = holoShip();
   if (st === 1)
-    h += html`${emhShip() ? html`<div class="trkBtns"><button type="button" class="btn" data-sw="emh">Bring in the ship's EMH</button></div><p class="sub">The Emergency Medical Hologram costs no Crew Support. Its numbers are the book's, for the campaign year.</p>` : ""}${
+    h += html`${emhShip() ? html`<div class="trkBtns"><button type="button" class="btn" data-sw="emh">Bring in the ship's EMH</button></div><p class="sub">The Emergency Medical Hologram costs no Crew Support. Its numbers follow the campaign year.</p>` : ""}${
       by ? html`<label class="chk"><input type="checkbox" id="swBynar"${dlg.sw.bynar ? " checked" : ""}> A Bynar partner: no Crew Support</label><p class="sub">${by.name}'s partner since childhood: a Bynar with one value that is one of ${by.name}'s or refers to it. They always come along, uncontrolled.</p>` : ""
     }${holo || dlg.sw.aech ? html`<label class="chk"><input type="checkbox" id="swAech"${dlg.sw.aech ? " checked" : ""}> A crew hologram: no Crew Support</label><p class="sub">Advanced Emergency Crew Holograms: ${state.chars.filter(x => x.aech).length} of ${holoCap(csShip())} made. Species trait Hologram; switched on or off as a minor action; they stay aboard and don't improve when brought in.</p>` : ""}
-      <p>What does this person do aboard? Pick their department and a short trait for their job.</p><label class="chk">
+      <p>Pick their department and a short trait for their job.</p><label class="chk">
       <input type="checkbox" id="swSup"${dlg.sw.sup ? " checked" : ""}> Supervisory (a senior officer: better ratings, four focuses, one value, Stress, costs 2 Crew Support)</label>
       <label for="swDept">Department</label><select id="swDept"><option value="">Choose</option>
       ${DEPT.map(x => html`<option value="${raw(x)}"${dlg.sw.dept === x ? " selected" : ""}>${cap(x)}</option>`)}</select>

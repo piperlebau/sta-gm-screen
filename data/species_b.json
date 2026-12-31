@@ -349,7 +349,7 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Extraordinary Mind",
-   "text": "The first time each scene you Obtain Information after succeeding at a task using one of your focuses, that use is free. You may also buy talents from the core rulebook's Esoteric Talents list (p. 155). This is the permission: the GM needn't approve each one (this table's ruling)."
+   "text": "The first time each scene you Obtain Information after succeeding at a task using one of your focuses, that use is free. You may also buy talents from the core rulebook's Esoteric Talents list (p. 155), with no approval needed from the GM."
   },
   "talents": [
    {

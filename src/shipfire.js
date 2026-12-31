@@ -25,7 +25,7 @@ function fireDlg(c) {
   if (!ws.length) {
     openDlg(
       "Fire: " + c.name,
-      html`<p>${c.name} has no weapons that can fire yet.${/phaser|torpedo|disruptor|cannon|beam/i.test(c.notes || "") ? " Weapons written in its notes don't count." : ""} Add them in Edit: pick the kind, and the damage is worked out for you.</p>
+      html`<p>${c.name} has no weapons to fire.${/phaser|torpedo|disruptor|cannon|beam/i.test(c.notes || "") ? " Weapons written in its notes don't count." : ""}</p>
         <div class="trkBtns"><button type="button" class="btn pri" data-f="edit">Add weapons</button></div>`,
       null,
       null,
@@ -56,7 +56,7 @@ function fireDlg(c) {
     "Fire: " + c.name,
     html`<label for="fW">Weapon</label><select id="fW">${ws.map(wOpt)}<option value="ram">Ram: collision damage (Core p. 302)</option></select>
       <div id="fRamW" hidden>${field("fZones", "Zones it moved this turn before the collision", 0, 0, 9)}</div>
-      <div id="fTManW" hidden>${chk("fTMan", "Tactical Maneuvers: use this positioning trait's benefit, +1 damage (or skip this and take +1 Resistance while the trait stands; once per trait)")}</div>
+      <div id="fTManW" hidden>${chk("fTMan", "Tactical Maneuvers: +1 damage from the positioning trait, once per trait (unticked, take +1 Resistance while it stands)")}</div>
       <div id="fHiewW" hidden>${chk("fHiew", "Reserve Power is rerouted to Weapons: +2 damage (High-Intensity Energy Weapons)")}</div>
       <label for="fT">Target</label><select id="fT">
       ${targets.map(x => html`<option value="${x.id}">${x.name}${x.side === c.side ? " (same side)" : ""}${x.cloaked ? ", cloaked" + (cloakMod(c, x) ? ": +" + cloakMod(c, x) + " Difficulty" : "") : ""}</option>`)}</select>
@@ -729,7 +729,7 @@ function shipHitBox(ok, mom, fail, comps) {
   ];
   const compSel = sel(
     "xComp",
-    "Complications: take 1 off the damage for each (the GM's choice, Core p. 309)",
+    "Complications: take 1 off the damage for each (your choice, Core p. 309)",
     Math.min(5, comps || 0),
     i => "−" + i + " damage"
   );
@@ -895,7 +895,7 @@ function openShotDlg(sid) {
   openDlg(
     f.by + " fires " + f.weapon.name + " at " + (T ? T.name : "the target"),
     html`<p class="sub">${p.res.text || ""}</p>
-      ${sp ? html`<p class="out">${f.by} chose: ${spendLine(sp, f)}.</p>` : !f.done ? html`<p class="sub">${f.by} is still choosing how to spend the Momentum. You can wait, or set it here.</p>` : ""}
+      ${sp ? html`<p class="out">${f.by} chose: ${spendLine(sp, f)}.</p>` : !f.done ? html`<p class="sub">${f.by} is choosing how to spend the Momentum. Wait, or set it here.</p>` : ""}
       ${shipHitBox(p.res.ok, p.res.mom, 0, p.res.comps)}`,
     null,
     null,

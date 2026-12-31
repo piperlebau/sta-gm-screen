@@ -203,14 +203,14 @@ function sessionClock() {
         read = () => ({m: +$("#sdM").value, d: num("sdD", 1)});
       openDlg(
         "Session clock and stardate",
-        html`<p>The clock shows how long this session has been running.</p>${
+        html`${
           calc
             ? html`<div class="two"><span><label for="sdM">Month in ${String(y)}</label><select id="sdM">${MONTHS.map((n, i) => html`<option value="${String(i + 1)}"${dt.m === i + 1 ? " selected" : ""}>${n}</option>`)}</select></span><span>${numStep("sdD", "Day", dt.d, 1, 31)}</span></div>
           <p class="sub">Calculated stardate: <b id="sdCalc">${stardateOf(y, dt.m, dt.d)}</b>. 1000 units are a year (Core p. 16).</p>`
             : ""
         }
           <label for="sdIn">${calc ? "Or type a stardate" : "Stardate (optional)"}</label><input id="sdIn" maxlength="20" placeholder="For example 47634.4" value="${state.stardate || ""}">
-          <p class="sub">${calc ? "Leave it empty to use the calculated one." : y ? "Before 2323 several stardate formats were used, so type it (Core p. 16)." : "Set the campaign year to have it calculated, from 2323 on (Core p. 16)."} Players see it on their phones.</p>
+          <p class="sub">${calc ? "Leave it empty to use the calculated one." : y ? "Before 2323, type it: there were several formats (Core p. 16)." : "Set the campaign year to calculate it, from 2323 on (Core p. 16)."} Players see it on their phones.</p>
           <label class="chk"><input type="checkbox" id="sdRestart"> Restart the clock: a new session begins</label>`,
         "Save",
         () => {
@@ -338,7 +338,7 @@ function valueDlg(c) {
       <label class="chk" id="vFaithW" hidden><input id="vFaith" type="checkbox"> Faith of the Heart: also put 1 Momentum into the pool</label>
       <label class="chk" id="vSokW" hidden><input id="vSok" type="checkbox"> ${SOKATH}: they refer back to an earlier use of this value, so 1 Momentum into the pool</label>
       <p class="hint" id="vHint"></p><div id="vCb"></div>
-      <p id="vMsg" class="sub" aria-live="polite">Determination now ${c.det} of 3. Nobody holds more than 3; any extra is lost.</p>
+      <p id="vMsg" class="sub" aria-live="polite">Determination now ${c.det} of 3. Any extra is lost.</p>
       ${any || extra ? html`<div class="trkBtns"><button type="button" class="btn pri" data-val="go">Record it</button></div>` : ""}`,
     null,
     null,
@@ -379,15 +379,15 @@ function valueDlg(c) {
             spend: ts.ok
               ? "A Trauma: they suffer " + ts.cost + " Stress to spend it, 1 more each time this adventure. When a Trauma and an ordinary value both fit, they must use the Trauma."
               : ts.why,
-            challenge: "They push past the Trauma: it is crossed out until the mission ends, not rewritten. Once the task is resolved, their Stress fills to the maximum and they are Fatigued (Incoming asks). The book gives no Determination for this.",
+            challenge: "They push past the Trauma: it is crossed out until the mission ends, not rewritten. Once the task is resolved, their Stress fills to the maximum and they are Fatigued (confirm it in Incoming). They gain no Determination.",
             comply: "They give in: a complication, then " + (isFatigued(c) ? "" : TRAUMA_COMPLY + " Stress back (1 more for each potency added to its trait) and ") + "1 Determination." + (isFatigued(c) ? " No Stress back: they are Fatigued." : "")
           }[act] + " 23rd Century Campaign Guide p. 21."
         : free
         ? {
-            give: "The Commanding Officer spends 1 so someone they can communicate with gains 1. It needn't come from a value. Core p. 135.",
-            bwspend: "Once an adventure, spend 1 with no value that fits. Nothing goes in the personal log. Species p. 109.",
-            bwgain: "Once an adventure, when they are attacked, or someone acts directly to hinder or defy them. Nothing goes in the personal log. Species p. 109.",
-            counsel: "Once a mission, the counselor spends a scene with a character who challenged a value this mission (not one left crossed out from an earlier mission). At its end they may rewrite it now, not at the mission's end, and gain 1. Core p. 138."
+            give: "The Commanding Officer spends 1, and someone they can communicate with gains 1. Core p. 135.",
+            bwspend: "Once an adventure, spend 1 with no value that fits. Species p. 109.",
+            bwgain: "Once an adventure, when they are attacked, or someone acts directly to hinder or defy them. Species p. 109.",
+            counsel: "Once a mission, the counselor spends a scene with a character who challenged a value this mission. At its end, that character may rewrite the value now and gain 1. A value crossed out in an earlier mission doesn't count. Core p. 138."
           }[act]
         : act === "spend"
           ? "Spend when a value or Directive fits what they are doing. Core p. 262."
@@ -396,7 +396,7 @@ function valueDlg(c) {
                 ? "They knowingly disobey the Directive and accept what follows."
                 : "They act against the value: it is crossed out and can't be used until they rewrite it at the end of the mission.") +
               " They gain the point once the task is done. Core p. 263."
-            : "They follow the value or Directive and take a complication: it makes the action harder or stops them. Talk through with the player how it plays out. Core p. 263.";
+            : "They follow the value or Directive and take a complication that makes the action harder or stops it. Agree with the player how it plays out. Core p. 263.";
       if (!tr && tOn && act === "challenge" && !dir && !free && traumaRisk(c)) $("#vHint").textContent += " They are Fatigued or Injured, so the value becomes a Trauma at the end of the session.";
     }
   );
@@ -692,7 +692,7 @@ function traumaDlg(c) {
       }
       <label for="trScar">A new scar (a lasting trait)</label><input id="trScar" type="text" maxlength="60">${kinds("trScarKind")}
       <div class="trkBtns"><button type="button" class="btn" data-tr="scar">Add the scar</button></div>
-      <p class="hint">Scars come from overcoming a Trauma, a complication as an Injury is removed, Reprimands spent on status (always reputational), or anything harrowing the GM chooses. The first time in a session one makes a task harder or impossible, 1 Determination.</p>
+      <p class="hint">Scars come from overcoming a Trauma, a complication as an Injury is removed, Reprimands spent on status (always reputational), or anything harrowing you choose. The first time in a session one makes a task harder or impossible, 1 Determination.</p>
       <p id="trMsg" class="sub" aria-live="polite"></p><p class="cite">Rules: 23rd Century Campaign Guide pp. 20 and 21.</p>`,
     null,
     null,
@@ -897,7 +897,7 @@ $("#initBar").addEventListener("click", ev => {
     const n = clamp(+sc.envT || 0, 0, 3);
     sc.envDue = 0;
     state.threat += n;
-    addLog("Round " + sc.round + ": the environment's turn adds " + n + " Threat (Core p. 328). Spend it to make things worse.", sc.id);
+    addLog("Round " + sc.round + ": the environment's turn adds " + n + " Threat (Core p. 328).", sc.id);
     save();
     pools();
     return renderInit();

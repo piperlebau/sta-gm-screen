@@ -34,7 +34,7 @@ function guideHit(c) {
       injuryDefeats(c, n)
         ? "If it is not avoided, the " + $("#hType").value + " Injury lands and " + c.name + " is Defeated."
         : "If it is not avoided, the Injury lands. " + c.name + " is Massive: Defeated only by the third Injury. This would be Injury " + n + ".",
-      "Then choose below how it is taken; the card updates itself."
+      "Choose below how it is taken."
     ],
     "" // the dialog has its own page reference (DESIGN.md rule 4): Core pp. 277, 292, 346, 347, 145 and 368
   );

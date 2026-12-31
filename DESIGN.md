@@ -113,7 +113,15 @@ write it as a label or a short instruction. Cut:
 - **Explaining the app.** "The app fills in the missions; you write the rest." "After you tap Keep, it reads Kept." Cut.
 - **Chatty wording.** "Okafor's player has them this scene" became "Played by Okafor's player".
 
+- **Remarks about the book.** "The book gives no Difficulty for this, so pick one." became "Pick the Difficulty". "Step by step as in the
+  book." Cut. A house rule still says "House rule".
+- **Our own ruling numbers.** "(ruling R156)" means nothing to another GM. They belong in code comments and rulings.json
+  (books_test.py fails on one in screen text).
+
 Keep: costs, limits, who decides when nothing else shows it, why a choice is off, and rules with their page.
+
+On the GM screen, say "you" and "your call", not "the GM". Text the phones share keeps "the GM".
+To list a file's on-screen words, use tools/screen_text.js; it parses the code, so nothing is skipped.
 
 ## Rows of facts line up (the owner, 2026-12-28)
 

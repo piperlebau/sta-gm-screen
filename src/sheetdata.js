@@ -64,7 +64,7 @@ const SHEETS = [
       {t: "An Injury they don't avoid Defeats them: they fall prone and are out for the rest of the scene.", note: "A Deadly Injury also leaves them Dying: they die at the end of the scene unless they get medical attention.", try: "Take one more hit on the test character, and take the Injury."},
       {
         opt: "squads",
-        t: "When a squad of Minor NPCs is hit, one member is Defeated. Each 2 Momentum Defeats one more (each 1 with an Area weapon). You choose which (ruling R156).",
+        t: "When a squad of Minor NPCs is hit, one member is Defeated. Each 2 Momentum Defeats one more (each 1 with an Area weapon). You choose which.",
         note: "A squad can pay 1 Threat to take an attack aimed at an allied NPC within Reach (Allies and Adversaries p. 11). The Hit dialog on the squad's card counts the losses."
       },
       {t: "To revive them, an ally in Reach gives First Aid: Daring + Medicine, Difficulty 2.", note: "On a success, the patient is no longer Defeated. An android, exocomp or hologram is repaired with Engineering instead (Species Sourcebook pp. 10, 46 and 50).", act: "revive", try: "Revive the test character."},
@@ -90,7 +90,7 @@ const SHEETS = [
       {
         opt: "squads",
         t: "A squad takes one turn together: the leader rolls, and each member still standing assists with its own ratings.",
-        note: "It can buy at most 1 extra die. For every two members standing, leader included, its attacks gain 1 severity and its extended tasks 1 Impact (Allies and Adversaries p. 11; ruling R150)."
+        note: "It can buy at most 1 extra die. For every two members standing, leader included, its attacks gain 1 severity and its extended tasks 1 Impact (Allies and Adversaries p. 11)."
       },
       {
         t: "The other side then chooses who goes next, from those who haven't acted.",
@@ -260,7 +260,7 @@ const SHEETS = [
       {
         opt: "fv",
         t: "When Fatigue shuts down the attribute a value is tied to, the character gains 1 Determination.",
-        note: "Once each time they become Fatigued, with no complication. A player may tie one value to one attribute (23rd Century Campaign Guide p. 19; rulings R148, R149)."
+        note: "Once each time they become Fatigued, with no complication. A player may tie one value to one attribute (23rd Century Campaign Guide p. 19)."
       },
       {
         opt: "trauma",
@@ -276,7 +276,7 @@ const SHEETS = [
       {
         opt: "trauma",
         t: "When a Trauma gets in the way, you can ask them to challenge it or comply with it.",
-        note: "Challenge: it is crossed out until the mission ends. Once the task is resolved, their Stress goes to maximum, they become Fatigued, and they gain no Determination (ruling R132). Comply: they take a complication and recover 2 Stress (1 more per point of the trait's potency), then gain 1 Determination.",
+        note: "Challenge: it is crossed out until the mission ends. Once the task is resolved, their Stress goes to maximum, they become Fatigued, and they gain no Determination. Comply: they take a complication, recover 2 Stress (1 more for each potency added to its trait; none while Fatigued), then gain 1 Determination.",
         act: "values"
       },
       {

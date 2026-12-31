@@ -121,7 +121,7 @@ async def features(b):
     check("NPC notes travel into the roster", await pg.evaluate("fromNpc(Object.assign({}, byId['npc-section-31-operative'].npc, {notes: 'Met on Starbase 47.'}), 'Op').notes") == "Met on Starbase 47.")
     await pg.evaluate("(() => { const c = fromShip({scale: 3, systems: {weapons: 9, structure: 8}, departments: {security: 2}}, 'Shuttle Galileo', 'crew'); c.id = 'nw'; c.notes = 'phasers, one torpedo'; state.chars.push(c); const o = fromShip({scale: 3, systems: {}, departments: {}, weapons: [{name: 'Old phaser banks', range: 'Medium', damage: 5}, {name: 'Old torpedoes', range: 'Long', damage: 4}]}, 'Old Ship', 'crew'); o.id = 'ow'; state.chars.push(o); save(); renderRoster(); })()")
     await pg.click('#roster .card[data-id="nw"] [data-c="fire"]'); await pg.wait_for_timeout(100)
-    check("every ship has Fire; with no weapons it says so and offers Add weapons", "has no weapons that can fire yet" in await pg.inner_text("#dlgBody") and "notes don't count" in await pg.inner_text("#dlgBody"))
+    check("every ship has Fire; with no weapons it says so and offers Add weapons", "has no weapons to fire" in await pg.inner_text("#dlgBody") and "notes don't count" in await pg.inner_text("#dlgBody"))
     await pg.click('[data-f="edit"]'); await pg.wait_for_timeout(100)
     check("Add weapons opens the weapon builder", await pg.locator("#sWT").count() == 1 and "Shuttle Galileo" in await pg.inner_text("#dlgTitle")); await pg.click("#dlgCancel")
     check("old weapons without a type can still fire (type taken from the name)", await pg.evaluate("shipWeapons(state.chars.find(c => c.id === 'ow')).map(w => wType(w)).join()") == "Energy,Torpedo")
@@ -3271,7 +3271,7 @@ async def tele1225(b):
     k = await pg.inner_text("#kSum")
     check("Telepathic Projection at a Mind-Shielded mind: no effect, as an alert", "no effect" in k and await pg.evaluate("$('#kSum').className") == "alert", k)
     await pg.evaluate("() => { $('#kT').value = 'pc2'; attackInput({target: $('#kT')}); }"); await pg.wait_for_timeout(80)
-    check("at a Ferengi: the GM's call", "the GM's call" in await pg.inner_text("#kSum"))
+    check("at a Ferengi: your call", "is your call" in await pg.inner_text("#kSum"))
     # a Medusan in the scene: the hit dialog fills in the gaze
     await pg.evaluate("closeDlg(); charById('pc2').species = 'Medusan'; save(); hitDlg(charById('pc1'))"); await pg.wait_for_timeout(150)
     await pg.click('#dlgBody [data-h="medusa"]'); await pg.wait_for_timeout(100)
@@ -4093,6 +4093,12 @@ async def oldrulings1231c(b):
     await pg.evaluate("(() => { const p = charById('pc1'); p.role = 'Navigator'; p.rank = 'Ensign'; p.gear = null; p.attacks = []; p.departments = {command: 2, conn: 2, engineering: 3, medicine: 1, science: 2, security: 4}; dlg.gearMajorFor = ''; save(); gearDlg(p); })()"); await pg.wait_for_timeout(100)
     a = await pg.input_value("#gearMajor"); await pg.select_option("#gearMajor", "medicine"); await pg.wait_for_timeout(100); await pg.click('[data-gear="fill"]'); await pg.wait_for_timeout(100)
     r = [a, await pg.evaluate("charById('pc1').gear.std.includes('medkit')")]; check("Fill's career department: guessed, and the GM's change is what counts (R86)", r == ["security", True], r); await pg.evaluate("closeDlg()")
+    # ---- a roll opened over Ask to roll: the opposed part writes to the roll, not the window it replaced (found 12-31)
+    await pg.evaluate("(() => { callRoll(charById('pc1')); openRoll(charById('pc1')); $('#rOpp').click(); $('#rOS').value = 3; $('#rOS').dispatchEvent(new Event('input', {bubbles: true})); })()"); await pg.wait_for_timeout(100)
+    r = await pg.input_value("#rDiff"); check("Someone resists works in a roll opened over Ask to roll", r == "3" and not errs, [r, errs[:1]]); await pg.evaluate("closeDlg()")
+    # ---- the end of a session says where the campaign is saved, whichever way that is (12-31)
+    r = await pg.evaluate("['device', 'cloud'].map(m => { const was = sync.mode; sync.mode = m; endSessionDlg(); const t = $('#dlgBody').textContent, c = $('#dlgCancel').textContent; closeDlg(); sync.mode = was; return [/this device only/.test(t), /your account/.test(t), c]; })")
+    check("Session over: this device only, or the account", r == [[True, False, "Close"], [False, True, "Close"]], r)
     check("no page errors (oldrulings1231c)", not errs, errs[:3])
 
 

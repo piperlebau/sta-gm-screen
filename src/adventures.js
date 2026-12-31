@@ -19,7 +19,7 @@ function advDlg() {
   const made = advMade(a);
   openDlg(
     "Prepare from an adventure",
-    html`<p><b>${a.title}</b>: ${a.blurb}</p><p class="hint">Tick the scenes to prepare. Each becomes a prepared scene with notes in our own words, its NPCs (hidden) and buttons that open your PDF at its pages. Each also adds a tab, so prepare a few at a time: Act 1 is ticked to start. Skip any you won't run, come back for more later, and add your own scenes between them.</p>
+    html`<p><b>${a.title}</b>: ${a.blurb}</p><p class="hint">Tick the scenes to prepare, a few at a time: each adds a tab. A prepared scene has notes, hidden NPCs and buttons for its pages.</p>
       <div id="advList">${a.scenes.map(
         s =>
           html`<label class="chk"><input type="checkbox" data-adv="${s.id}"${made.has(s.id) ? " disabled" : advFirst(a).includes(s.id) ? " checked" : ""}> ${s.name}${
@@ -64,7 +64,7 @@ function renderAdvRow() {
       html`<button type="button" class="btn${read ? " pri" : ""}" data-advp="${String(p)}" aria-label="${read ? "Read aloud: " : ""}${bk.title}, page ${String(p)}">${read ? "Read aloud, p. " : "p. "}${String(p)}</button>`,
     tally =
       s.test || s.id === "act3"
-        ? html`<span class="sub">Tests passed: ${String(advPassed(a))} of ${String(advTried(a))} tried (the book asks for ${String(a.pass)} of ${String(a.tests)})</span>`
+        ? html`<span class="sub">Tests passed: ${String(advPassed(a))} of ${String(advTried(a))} tried (needs ${String(a.pass)} of ${String(a.tests)})</span>`
         : "";
   row.innerHTML = html`<span class="rl">Adventure</span>${reads.map(p => btn(p, true))}${list(s.pages).map(p => btn(p, false))}${
     s.test

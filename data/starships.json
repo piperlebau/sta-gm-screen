@@ -369,13 +369,13 @@
   "summary": "With Reserve Power and a Prepare action, the helm rolls Control + Conn at Difficulty 1 to jump several zones or leave the fight.",
   "explain": "Warp is the way out of a battle, or a way to cross it quickly. It can succeed at cost: on a failed roll the ship either stays put, or moves as intended and takes an extra complication.",
   "steps": [
-   "Reserve Power is routed to the engines.",
+   "The ship uses its Reserve Power, or power already rerouted to Engines.",
    "Helm takes the Prepare minor action.",
    "Helm takes the Warp major action: Control + Conn, Difficulty 1, assisted by the ship's Engines + Conn.",
    "On a success, either move up to as many zones as the ship's Engines score, or leave the battlefield."
   ],
   "details": [
-   "Pursuit: each chasing ship must also go to warp and score at least as many successes as the fleeing ship did (the book's example on p. 296; its rule text on p. 295 says more, ruling R95). If it does, it catches up and the fleeing crew must decide what to do next.",
+   "Pursuit: each chasing ship must also go to warp and score at least as many successes as the fleeing ship did (the example on p. 296; p. 295 says \"more\"). If it does, it catches up and the fleeing crew must decide what to do next.",
    "Leaving normally ends the scene."
   ],
   "keywords": [
@@ -706,7 +706,7 @@
     [
      "Warp",
      "Major",
-     "Needs Reserve Power and a Prepare action. Control + Conn, Difficulty 1, assisted by Engines + Conn. Success: move zones equal to Engines, or leave the battle."
+     "Needs Reserve Power (or power already rerouted to Engines) and a Prepare action. Control + Conn, Difficulty 1, assisted by Engines + Conn. Success: move zones equal to Engines, or leave the battle."
     ]
    ]
   },
@@ -900,7 +900,7 @@
   },
   "details": [
    "Defensive Fire and Evasive Action cannot protect the ship at the same time.",
-   "Game Toolkit p. 29: as a ship fight starts, before anyone acts, the captain, or the next highest-ranking character present, may declare an alert without using these actions. Yellow raises shields. Red also arms weapons (ruling R97)."
+   "Game Toolkit p. 29: as a ship fight starts, before anyone acts, the captain, or the next highest-ranking character present, may declare an alert without using these actions. Yellow raises shields. Red also arms weapons."
   ],
   "keywords": [
    "fire",

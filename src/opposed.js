@@ -6,7 +6,8 @@ const oppTie = () => !!($("#rOTie") && $("#rOTie").checked);
 const oppOn = () => !!($("#rOpp") && $("#rOpp").checked && !$("#rOppBox").hidden);
 // where the part sits: the roller, or Call for a roll (push.js callRoll sets dlg.oppAt: its Difficulty field, who is asked)
 // (openDlg runs the input handler before callRoll can set it, so with no roller on screen this asks nothing of it)
-const oppAt = () => dlg.oppAt || ($("#rWho") ? {diff: "rDiff", who: rollWho(), side: rollSide(), roller: true} : {diff: "cDiff", who: null, side: "crew"});
+// dlg.oppAt can be left from a Call for a roll that another dialog took over (12-31), so it counts only while its field is there
+const oppAt = () => (dlg.oppAt && $("#" + dlg.oppAt.diff) ? dlg.oppAt : null) || ($("#rWho") ? {diff: "rDiff", who: rollWho(), side: rollSide(), roller: true} : {diff: "cDiff", who: null, side: "crew"});
 function oppHtml() {
   const opt = arr => html`${arr.map(x => html`<option value="${x}">${cap(x)}</option>`)}`;
   return html`<div id="rOppBox"><label class="chk"><input id="rOpp" type="checkbox"> Someone resists: an opposed task<span class="hint">: they roll first, and their successes set the Difficulty</span></label>
@@ -17,7 +18,7 @@ function oppHtml() {
     <div class="two"><span>${numStep("rOB", "Extra dice they buy", 0, 0, 3)}</span><span>${numStep("rOC", "Their complication range", 1, 1, 5)}</span></div>
     <label class="chk" id="rOUMW"><input id="rOUM" type="checkbox" checked> They pay with Momentum first, then add Threat</label>
     <div class="two"><span>${numStep("rOM", "Things against them: each 1 less", 0, 0, 5)}</span><span>${numStep("rOP", "In their favour: each 1 more (a lie that worked, evidence accepted)", 0, 0, 5)}</span></div>
-    <label class="chk"><input id="rOTie" type="checkbox"> A tie goes to them<span class="hint">: the GM's call (no core rule needs it since rulings R05 and R95). The roller needs more successes than they scored.</span></label>
+    <label class="chk"><input id="rOTie" type="checkbox"> A tie goes to them<span class="hint">: your call. The roller then needs more successes than they scored.</span></label>
     <div class="trkBtns"><button type="button" class="btn" data-op="roll">Roll for them</button></div>
     ${field("rOS", "Their successes (type them in if you rolled real dice)", 0, 0, 9)}<p class="sub" id="rOR" aria-live="polite"></p>
     <p class="cite">Rules: Core pp. 256 to 258.</p></div></div>`;

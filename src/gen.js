@@ -83,7 +83,7 @@ function aiGenDlg() {
     "Describe an NPC",
     html`<label for="gDesc">Describe the NPC</label><textarea id="gDesc" rows="4" placeholder="A tired Romulan customs officer who takes bribes but hates being lied to"></textarea>
       <label for="gCat">Category</label><select id="gCat"><option value="any">Let ${aiWho()} choose</option><option value="minor">Minor</option><option value="notable">Notable</option><option value="major">Major</option></select>
-      <p class="sub">${cap(aiWho())} writes the stat block from the rulebook's NPC recipe. You see it before anything is added, and can edit it afterwards.</p><p id="gMsg" class="alert" hidden></p>
+      <p class="sub">${cap(aiWho())} writes the stat block with the Core NPC rules. Check it before you add it.</p><p id="gMsg" class="alert" hidden></p>
       <div class="trkBtns"><button type="button" class="btn pri" data-g="go">Write the NPC</button><button type="button" class="btn" data-gmaker="1">Use the NPC maker instead</button></div>`,
     null,
     null,
@@ -123,7 +123,7 @@ async function genRun() {
       npc.name,
       html`<p class="meta">Generated, <strong>${KIND[npc.category]}</strong></p><p>${npc.blurb}</p>${statBlockHtml(npc)}
         ${npc.notes ? html`<h3>How to play them</h3><p>${npc.notes}</p>` : ""}
-        <p class="sub">Written by Claude from your description. Check the numbers before relying on them.</p>
+        <p class="sub">Written by Claude from your description. Check the numbers.</p>
         <div class="trkBtns"><button class="btn pri" data-s="genadd">Add to roster</button><button class="btn" data-s="gensave">Save to My NPCs</button><button class="btn" data-s="genagain">Try again</button></div>
         <p class="sub" id="genMsg" aria-live="polite"></p>`,
       ""

@@ -301,10 +301,12 @@ History is in CHANGELOG.md. This list holds only what is open.
    keep who decides, keep what the app does for you; cut source remarks, remarks about the book and reassurance.
    Done: the Step by step sheets (claim-checked twice). Done 12-29: the Player Reference (and the phone's
    rules) in the player's voice: data/player_rules.json, checked by tools/player_text.py
-   (changes/2026-12-29-player-reference-text.md); not on the live pages yet: ask her. Next: the rest of the GM screen, one screen at
-   a time, claim-checking every rewritten rule sentence.
-   Likely filler found by a scan, 12-28 (judge each in place): develop.js:372, push.js:58, push.js:360,
-   shipfire.js:28, social.js:181, player.js:2246, stations.js:522.
+   (changes/2026-12-29-player-reference-text.md); on the live pages. **Done 12-31: the GM screen's own windows and cards** (every on-screen line in
+   src/ but the phone's and builder's files was read; changes/2026-12-31-gm-text.md). Not on the live pages yet: ask her.
+   Next: the GM's rules pages (data/conflict, starships, tasks, gm, gear .json: explain, details, tables), claim-checking every
+   rewritten rule sentence; then the phones' own text (player.js, playercast.js), then the builder.
+   When a ruling changes a rule, search the rules text on both sides (data/*.json, player_rules.json, sheetdata.js) for the old
+   wording: on 12-31 R173, R175, R180 and R181 were in the app but not in its written rules.
    Lessons from 12-27/28 (her feedback): read the records before stating what has been done or checked; when she
    asks a question, answer it and apply R157 to reach a conclusion before asking her anything; bring her only real
    choices, each with a thought-through recommendation, quotes and pages. Never say she decided something unless a

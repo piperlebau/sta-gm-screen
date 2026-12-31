@@ -95,7 +95,7 @@ function chooserHtml(here) {
     const list1 = ready.length ? mine : picks.filter(p => p.turns && p.ready);
     const title = !ready.length ? "Who acts next?" : ns === "crew" ? "Players' turn: who acts?" : "GM's turn: which NPC acts?";
     const sub = !ready.length
-      ? "That side has no one left to act this round, so the others carry on."
+      ? "That side has no one left to act: the other side carries on."
       : !others
         ? (ns === "crew" ? "The NPCs have all acted, so the players carry on" : "The players have all acted, so the NPCs carry on") + " until everyone has had a turn (Core p. 277)."
         : ns === "crew"
@@ -106,7 +106,7 @@ function chooserHtml(here) {
       <div class="fPicks">${list1.map(pill)}</div></div>`;
   }
   return html`<div class="fFrame" style="--c:var(--k-frame)"><h2 class="fHead"><i class="fCap"></i><b>Who acts?</b><i class="fBar"></i></h2>
-    <p class="sub">Tap a character to act for them. In a fight, you pick who goes first: a player character, the highest Daring if unclear; an NPC if they clearly have the jump; or spend 1 Threat to let an NPC go first when it's in doubt (Core p. 277).</p><div class="fPicks">${picks.map(pill)}</div></div>`;
+    <p class="sub">Tap a character to act for them. In a fight, choose who goes first: normally a player character (the highest Daring if unclear), or an NPC if the NPCs clearly have the jump. If it's in doubt, spend 1 Threat for an NPC to go first (Core p. 277).</p><div class="fPicks">${picks.map(pill)}</div></div>`;
 }
 function renderFocus() {
   const f = $("#focus");
@@ -283,7 +283,7 @@ function notesDlg() {
   openDlg(
     "Notes: " + sceneLabel(cur(), state.active),
     html`<label class="sr" for="noteBig">Notes for this scene</label><textarea id="noteBig" class="noteBig" placeholder="Clues, names, what happened here">${cur().notes || ""}</textarea>
-      <p class="sub">Saved as you type. <button type="button" class="lnk" data-nt="all">All notes</button> has every scene and the whole campaign.</p>`,
+      <p class="sub"><button type="button" class="lnk" data-nt="all">All notes</button>: every scene and the whole campaign.</p>`,
     "",
     null,
     () => {

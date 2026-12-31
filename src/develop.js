@@ -32,8 +32,8 @@ const REP_NEG = [
 const ACCLAIM = [
   {k: "award", n: "An award", cost: "its cost"},
   {k: "commend", n: "Commend another main character (commanding officer only)", cost: 1, co: true, s: "One more positive influence on their roll; before they roll."},
-  {k: "elevate", n: "Elevation: a non-commissioned officer becomes an officer", cost: 3, s: "The commanding officer may refuse, and then no Acclaim is spent. The GM picks the rank."},
-  {k: "favor", n: "A favor from an NPC met this adventure (not an enemy)", cost: "1 to 4", s: "1, +1 if not Starfleet, and +1 if they command a ship or +2 for an admiral, ambassador or the like (one or the other, ruling R104)."},
+  {k: "elevate", n: "Elevation: a non-commissioned officer becomes an officer", cost: 3, s: "The commanding officer may refuse, and then no Acclaim is spent. You pick the rank."},
+  {k: "favor", n: "A favor from an NPC met this adventure (not an enemy)", cost: "1 to 4", s: "1, +1 if not Starfleet, and +1 if they command a ship or +2 for an admiral, ambassador or the like (one or the other)."},
   {k: "rep", n: "Reputation +1 (once per adventure)", cost: "the new rating"},
   {k: "promote", n: "Promotion", cost: 3, s: "The commanding officer may refuse, and then no Acclaim is spent. A commander can't promote anyone to commander or above, a captain to captain or above."},
   {k: "status", n: "Status: a trait for an achievement, or remove one that hinders you", cost: 3, s: "A commanding officer may give the ship the trait instead."}
@@ -99,7 +99,7 @@ function playerCallBack(a, c) {
     who: c.name,
     charId: c.id,
     title: c.name + " called back to an earlier adventure",
-    text: c.name + " called back to \u201c" + e.title + "\u201d with \u201c" + v + "\u201d. Undo is the GM's veto.",
+    text: c.name + " called back to \u201c" + e.title + "\u201d with \u201c" + v + "\u201d. Undo vetoes it.",
     det: before,
     callback: e.id,
     stress
@@ -172,7 +172,7 @@ function devDraw() {
       html`<p>Each main character in turn: a log entry for this adventure, the changes it allows, then a Reputation roll. Core pp. 166 to 175.</p>
         <label for="dvTitle">This adventure's title</label><input id="dvTitle" type="text" maxlength="80" value="${d.title}" placeholder="The Celestial Algorithm">
         <label for="dvCo">Commanding officer (rolls first)</label><select id="dvCo"><option value="">None of the main characters</option>${pcs.map(c => html`<option value="${c.id}"${c.id === d.co ? " selected" : ""}>${c.name}</option>`)}</select>
-        <p class="sub">Stop keeps the rest for later: it waits in Incoming until you continue.</p>
+        <p class="sub">Stop keeps the rest in Incoming.</p>
         <div class="trkBtns"><button type="button" class="btn pri" data-dv="begin">Begin</button><button type="button" class="btn" data-dv="skip">Skip all of it</button></div>`,
       null,
       null
@@ -247,7 +247,7 @@ onDlg("dv", b => {
     if (!c || !$("#cbWhich")) return;
     callBack(c, v, $("#cbWhich").value);
     $("#vCb").innerHTML = callBackHtml(c, v);
-    $("#vMsg").textContent = "Determination now " + c.det + " of 3. Nobody holds more than 3; any extra is lost.";
+    $("#vMsg").textContent = "Determination now " + c.det + " of 3. Any extra is lost.";
     return;
   }
   if (!d) return;
@@ -476,7 +476,7 @@ function devRepHtml(c) {
     <p class="sub" style="margin:8px 0 0">Negative influences: each adds 1 Difficulty${extraN ? html` (+${String(extraN)} shame by association)` : ""}</p>${q(REP_NEG, "dvNeg")}
     <div class="two"><span><label for="dvXP">Your own questions answered yes: positive</label><input id="dvXP" type="number" min="0" max="5" value="${String((r && r.xp) || 0)}"${r ? " disabled" : ""}></span>
     <span><label for="dvXN">negative</label><input id="dvXN" type="number" min="0" max="5" value="${String((r && r.xn) || 0)}"${r ? " disabled" : ""}></span></div>
-    <p class="sub">The GM, or a published mission, may add questions of their own.</p>`];
+    <p class="sub">You, or a published mission, may add questions.</p>`];
   if (!r)
     return html`${h}<label for="dvDice">Dice, if rolled at the table (leave empty to roll here)</label><input id="dvDice" type="text" inputmode="numeric" placeholder="4 12 19">
       <div class="trkBtns"><button type="button" class="btn pri" data-dv="roll">Roll</button><button type="button" class="btn" data-dv="typed">Count the typed dice</button><button type="button" class="btn" data-dv="next">Skip the roll</button></div><p id="dvMsg" class="alert" aria-live="polite"></p>`;

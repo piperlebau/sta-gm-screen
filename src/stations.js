@@ -55,7 +55,7 @@ const STATION_ACTS = [
   {k: "decloak", st: "Tactical", n: "Decloak", minor: true, show: c => !!c.cloaked,
     s: "A minor action. The shields stay down until someone raises them: Prepare, another minor action."},
   {k: "found", st: "Tactical", n: "Found some other way", go: c => (list(c.foundBy).includes("*") ? "Hidden again" : "They can target it"), show: c => !!c.cloaked,
-    s: "The GM's call (p. 220 allows any way of detecting it): every ship may target it. The book gives no Difficulty for this, so pick one: +2 like Reveal, +1 like Anti-Cloak Sensors, or none."},
+    s: "Your call, for any other way of detecting it (p. 220): every ship may target it. Pick the Difficulty: +2 like Reveal, +1 like Anti-Cloak Sensors, or none."},
   {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it (Tactical Countermeasures: plus their Security). Not at 0 shields."},
   {k: "dfire", st: "Tactical", n: "Defensive Fire", cond: "dfire", not: "evasive",
     s: "Choose one energy weapon. No roll now: until the next turn of whoever took it, attacks on this ship are opposed by their Daring + Security, assisted by the ship's Weapons + Security. Winning lets them spend 2 Momentum to hit back with that weapon. Not with Evasive Action."},
@@ -178,7 +178,7 @@ function stationsDlg(c) {
     by = crew.find(x => x.id === dlg.stBy) || crew[0];
   openDlg(
     "Station actions: " + c.name,
-    html`<p class="sub">Major actions from the bridge stations that change the ship's numbers. Firing is in Fire. Core pp. 300 to 305.</p>${
+    html`<p class="sub">To attack, use Fire on the ship's card. Core pp. 300 to 305.</p>${
       hasTalent(c, "Advanced Transporters") && rerouteOn(c, "sensors")
         ? html`<p class="hint">Advanced Transporters (Core p. 219): with power rerouted to Sensors, a transporter task ignores one trait that makes it harder; one that makes it impossible adds 1 Difficulty instead.</p>`
         : ""
@@ -237,7 +237,7 @@ function stationsDlg(c) {
           const acts = STATION_ACTS.filter(a => (!a.held || list(c.conds).includes("tractor")) && (!a.show || a.show(c))),
             rare = acts.filter(a => a.rare);
           return html`${["Operations", "Tactical", "Sensors", "Helm", "Command"].map(st => html`<h3>${st}</h3>${acts.filter(a => a.st === st && !a.rare).map(a => row(a, false))}`)}${
-            rare.length ? html`<details class="rare"><summary>Emergency manoeuvres</summary><p class="alert">A last resort, rarely seen: think twice.</p>${rare.map(a => row(a, true))}</details>` : ""
+            rare.length ? html`<details class="rare"><summary>Emergency manoeuvres</summary>${rare.map(a => row(a, true))}</details>` : ""
           }`;
         })()}`,
     null,
@@ -669,14 +669,14 @@ function breachDlg(c, sys) {
     cap(sys) + " breach: " + c.name,
     html`<p>${cap(sys)}: ${n} ${n === 1 ? "breach" : "breaches"}${pt ? ", " + pt + " patched" : ""}. Damage Control is Difficulty ${d}: 2, +1 for each additional breach on this system, and +1 more if a breach here came from a Devastating attack (including a ram or collision; add it in the roller). Core pp. 227, 301, 310 and 312.</p>${
       n >= 2
-        ? html`<label for="brPot">Combined into one Potent breach (the GM's choice)</label><select id="brPot"><option value="0">No: separate breaches</option>${Array.from({length: n - 1}, (_, i) => i + 2).map(p => html`<option value="${String(p)}"${breachPot(c, sys) === p ? " selected" : ""}>Yes, Potency ${String(p)}</option>`)}</select>`
+        ? html`<label for="brPot">Combined into one Potent breach (your choice)</label><select id="brPot"><option value="0">No: separate breaches</option>${Array.from({length: n - 1}, (_, i) => i + 2).map(p => html`<option value="${String(p)}"${breachPot(c, sys) === p ? " selected" : ""}>Yes, Potency ${String(p)}</option>`)}</select>`
         : ""
     }
       <h3>In battle: Damage Control</h3>
       <p class="sub">Presence + Engineering from operations, engineering or communications, or Daring + Engineering at the damage after a Change Position minor action. A patch stops the penalties, but the breach stays until proper repairs, and a new breach here brings the patches back.</p>
       <div class="cardBtns"><button type="button" class="btn" data-brd="patch-roll"${pt >= n ? " disabled" : ""}>Roll Damage Control</button><button type="button" class="btn" data-brd="patch"${pt >= n ? " disabled" : ""}>Patched</button></div>
       <h3>Proper repairs, out of battle</h3>
-      <p class="sub">Not in combat or during an adventure: it may take days or more, usually between adventures. The sidebar's guide is about 6 hours a breach (p. 312).${breachPot(c, sys) ? " A Potent breach: multiply the time by its Potency, or make the repair an extended task (p. 310)." : ""} Undisturbed, no roll is needed. Under pressure: Control + Engineering, Difficulty ${pt ? "2 (patched)" : "3"}, +1 for a breach from a Devastating attack. Docked at a starbase: 2 easier, in half the time. The crew can work on as many breaches at once as the ship's Engineering.</p>
+      <p class="sub">Not in combat or during an adventure: days or more, usually between adventures. As a guide, one breach takes about 6 hours (p. 312).${breachPot(c, sys) ? " A Potent breach: multiply the time by its Potency, or make the repair an extended task (p. 310)." : ""} Undisturbed, no roll is needed. Under pressure: Control + Engineering, Difficulty ${pt ? "2 (patched)" : "3"}, +1 for a breach from a Devastating attack. Docked at a starbase: 2 easier, in half the time. The crew can work on as many breaches at once as the ship's Engineering.</p>
       <div class="cardBtns"><button type="button" class="btn" data-brd="repair-roll">Roll a repair</button><button type="button" class="btn pri" data-brd="repair">Repaired</button></div>`,
     null,
     null

@@ -77,7 +77,7 @@ function openRoll(c) {
       ${chk("rAF2", "The second assist has a focus", true)}</div>
       </div>
       <div id="rResult" aria-live="polite"></div><div class="rBar"><div class="rRaw"><label for="rMode">Dice</label><select id="rMode">
-      <option value="digital"${realDice() ? "" : " selected"}>Roll for me</option><option value="manual"${realDice() ? " selected" : ""}>I will type in what was rolled</option></select>
+      <option value="digital"${realDice() ? "" : " selected"}>Roll for me</option><option value="manual"${realDice() ? " selected" : ""}>Type in what was rolled</option></select>
       <div id="rManual" hidden><label for="rDice">Dice rolled, separated by spaces or commas</label>
       <input id="rDice" type="text" inputmode="numeric" placeholder="3 16 20"><div id="rSqW" hidden><label for="rSqDice">The squad's assist dice, one per member</label><input id="rSqDice" type="text" inputmode="numeric" placeholder="7 12"></div>${field("rADie", "Assist die, if any", 0, 0, 20)}${field("rADie2", "Second assist die, if any", 0, 0, 20)}<div id="rSuiteW" hidden>${field("rADie3", "Ship's second die (Advanced Sensor Suites)", 0, 0, 20)}</div></div></div><div class="rTgtRow"><span class="rTgtL">Target</span><b id="rTgt">–</b><span id="rRoA" class="rRoW" hidden></span><span id="rRoD" class="rRoW" hidden></span>
       <div class="rReadBox"><p id="rRead" class="rRead"></p><p id="rCost" class="sub"></p></div></div><p id="rBoxSay" class="rBoxSay" hidden></p><div id="rBoxes" class="rBoxes" hidden></div><div class="trkBtns k-foot">
@@ -289,7 +289,7 @@ function traitMod() {
 // phone, so a roll comes out the same with or without a phone (council review M4, 12-16)
 function sceneTraitsHtml(boxId, pre) {
   return cur().traits.length
-    ? html`<div id="${boxId}"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its number.</p>${cur().traits.map(
+    ? html`<div id="${boxId}"><p class="sub" style="margin:10px 0 0">Scene traits that affect this task</p><p class="hint">Ask: because of this trait, is the task easier or harder? That usually means 1 Difficulty down or up, times its Potency.</p>${cur().traits.map(
         (t, i) =>
           html`<div class="rtRow"><label for="${pre}${i}">${t.name}${t.potency > 1 ? " " + t.potency : ""}</label><select id="${pre}${i}" data-pot="${t.potency || 1}" data-trait="${t.name}"><option value="0">No effect</option><option value="1">+${t.potency || 1} Difficulty</option><option value="-1">−${t.potency || 1} Difficulty</option></select></div>`
       )}</div>`
@@ -566,7 +566,7 @@ function rollInput(ev) {
   const poNeed = poPC && !roll.poVal && !roll.applied;
   const miss = diceBoxes(s, c);
   $("#rGo").textContent = poNeed ? "Pick what they draw on" : s.manual ? (miss.lead ? miss.lead + (miss.lead === 1 ? " die" : " dice") + " to go" : miss.as ? "Count without " + miss.as + "'s die" : "Count the dice") : "Roll";
-  $("#rModeL").textContent = s.manual ? "Let the app roll" : "Type real dice";
+  $("#rModeL").textContent = s.manual ? "Roll here" : "Type real dice";
   $("#rModeL").hidden = roll.applied;
   $("#rGo").hidden = roll.applied;
   $("#rForm").hidden = roll.applied;
@@ -692,7 +692,7 @@ function rollInput(ev) {
     (s.ex ? "Extraordinary " + cap($("#rAttr").value) + " " + s.ex + ": " + s.ex + " automatic success" + (s.ex > 1 ? "es" : "") + " (Core p. 350). " : "") +
     (s.fat.needPick ? c.name + " is Fatigued: choose the attribute that shuts down on their card. " : "") +
     // Difficulty 0 (Core p. 254): no roll is needed and no Momentum comes of it, unless the GM chooses to roll
-    (s.diff === 0 ? "Difficulty 0: it succeeds without a roll, with no Momentum. Roll only if you allow it: then every success is Momentum. " : "");
+    (s.diff === 0 ? "Difficulty 0: it succeeds without a roll, with no Momentum. You may ask for a roll anyway: then every success is Momentum. " : "");
   if (s.cost)
     t +=
       (s.side === "gm"
@@ -1066,7 +1066,7 @@ function detBox(dr, mom) {
       : ""
   }${
     dr.deep && left + state.momentum >= DEEP_COST
-      ? html`<p class="sub">Deep Determination: ${c.name} could have spent Determination here and didn't. Once a mission, ${DEEP_COST} Momentum buys 1 (Species p. 68).</p><div class="cardBtns"><button type="button" class="btn" data-r="detx" data-v="deep">${DEEP_COST} Momentum${left >= DEEP_COST ? " from this roll" : left ? " (" + left + " from this roll, " + (DEEP_COST - left) + " from the pool)" : " from the pool"} for 1 Determination</button></div>`
+      ? html`<p class="sub">Deep Determination: ${c.name} succeeded without spending Determination. Once a mission, ${DEEP_COST} Momentum then buys 1 (Species p. 68).</p><div class="cardBtns"><button type="button" class="btn" data-r="detx" data-v="deep">${DEEP_COST} Momentum${left >= DEEP_COST ? " from this roll" : left ? " (" + left + " from this roll, " + (DEEP_COST - left) + " from the pool)" : " from the pool"} for 1 Determination</button></div>`
       : ""
   }</div>`;
 }

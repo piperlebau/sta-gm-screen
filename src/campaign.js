@@ -68,10 +68,10 @@ function campaignDlg() {
   openDlg(
     "Campaign settings",
     html`<div class="trkBtns" style="margin-top:0"><button type="button" class="btn" data-cp="file">Campaign file: save, move or restore</button></div>
-      <p class="sub">What players can pick in the Lifepath builder. With the table server running, the builder at the join address uses these by itself. Otherwise, give players the campaign code below.</p>
+      <p class="sub">What players can pick in the Lifepath builder. The builder at the join address follows these. Anywhere else, give players the campaign code below.</p>
       <label for="cpEra">Era</label><select id="cpEra"><option value="">Any era</option>
       ${CAMP_ERAS.map(e => html`<option value="${e.id}"${e.id === campEra(c) ? " selected" : ""}>${e.name}: ${e.detail}</option>`)}</select>
-      <p class="hint">Picking an era fills in a typical year; change it to the year you want.</p>
+      
       <div class="two"><span>${field("cpYear", "Campaign year (blank for any)", c.year || "", 2100, 3200)}</span><span>
       ${field("cpAge", "Youngest age for a career event", c.minAge, 5, 80)}</span></div>
       <label for="cpScope">Species players can choose</label><select id="cpScope">

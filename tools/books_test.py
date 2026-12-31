@@ -40,6 +40,13 @@ for r in R:
 I = J("docs/rules/book-issues.json")["issues"]
 for i in I:
     if i["ruling"] != "open" and i["ruling"] not in ids: fails.append(f"{i['id']}: links to missing ruling {i['ruling']}")
+# our own ruling numbers (R122) are for the files, never for a screen (12-31). Comments in the code may name them;
+# species_era.json's note is for build.py
+for f in sorted(_g.glob(os.path.join(ROOT, "src", "*.js")) + _g.glob(os.path.join(ROOT, "data", "*.json"))):
+    if f.endswith("species_era.json"): continue
+    for n, line in enumerate(open(f, encoding="utf-8"), 1):
+        code = re.split(r"(?:^|\s)//(?:\s|$)", line)[0] if f.endswith(".js") else line
+        if re.search(r"\brulings? R\d+", code): fails.append(f"{os.path.relpath(f, ROOT)}:{n} shows a ruling number on screen")
 open_issues = [i["id"] for i in I if i["ruling"] == "open"]
 if open_issues: warns.append(f"{len(open_issues)} open book issues (calls for the owner): " + ", ".join(open_issues))
 pend = [r["id"] for r in R if r["status"] == "pending"]

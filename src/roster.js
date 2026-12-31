@@ -212,7 +212,7 @@ function npcChips(c) {
   }${ex.map((n, i) =>
     escAdded(c, n)
       ? html`<span class="chip">${n}: added (Escalation)</span>`
-      : html`<button class="chip" data-c="esc${String(i)}" aria-label="Add ${n} for ${String(escCost(c, n))} Threat as it enters the scene (Escalation, Core p. 347)" title="The book adds it when the NPC is brought into the scene">${n}: ${c.ally ? "+" + String(escCost(c, n)) + " Threat (an ally)" : "add for " + String(escCost(c, n)) + " Threat"}</button>`
+      : html`<button class="chip" data-c="esc${String(i)}" aria-label="Add ${n} for ${String(escCost(c, n))} Threat as it enters the scene (Escalation, Core p. 347)" title="Add it when the NPC is brought into the scene">${n}: ${c.ally ? "+" + String(escCost(c, n)) + " Threat (an ally)" : "add for " + String(escCost(c, n)) + " Threat"}</button>`
   )}`;
 }
 // make a squad, or add to one: the other Minor NPCs here, ticked, join this card's squad (Allies and Adversaries p. 11)
@@ -223,7 +223,7 @@ function squadDlg(c) {
     c.squad ? "Add to " + c.name + "'s squad" : "Make a squad led by " + c.name,
     html`<p>Minor NPCs of one type in the same zone act as one squad: one turn, the leader rolls and every other member assists. Five or fewer works best.</p>
       ${others.map(x => html`<label class="chk"><input type="checkbox" class="sqPick" value="${x.id}"${others.length + sqStanding(c) <= 5 ? " checked" : ""}> ${x.name}</label>`)}
-      <p class="cite">Rules: Allies and Adversaries p. 11. One type per squad is this table's house rule; the book allows any Minor NPCs in the zone.</p>`,
+      <p class="cite">Rules: Allies and Adversaries p. 11. House rule: one type per squad.</p>`,
     c.squad ? "Add to the squad" : "Make the squad",
     () => {
       const L = charById(dlg.sqFor);
@@ -495,7 +495,7 @@ $("#roster").addEventListener("click", ev => {
     } else if (a === "ally") {
       c.ally = !c.ally;
       c.unctl = c.ally; // follows the crew until the GM says they take a turn (R185)
-      addLog(c.name + (c.ally ? " is an ally in this scene, using group Momentum and adding Threat as a player would (Core p. 347), and follows the crew: no turn of their own. They take minor actions and may assist once a round; a major action with a task above Difficulty 0 needs Direct (A&A p. 19, Core p. 145). A superior or anyone acting on their own: tap Follows the crew." : " is an adversary again."), c.sceneId);
+      addLog(c.name + (c.ally ? " is an ally in this scene, using group Momentum and adding Threat as a player would (Core p. 347), and follows the crew: no turn of their own. They take minor actions and may assist once a round; a major action with a task above Difficulty 0 needs Direct (A&A p. 19, Core p. 145). For a superior, or anyone acting on their own, tap Follows the crew." : " is an adversary again."), c.sceneId);
     } else if (/^esc\d+$/.test(a)) {
       const n = escOpts(c)[+a.slice(3)];
       if (!n || escAdded(c, n)) return;
@@ -785,7 +785,7 @@ function hitDlg(c) {
           o = html`<p class="sub hOr">${c.name}'s phone isn't connected, so ask them out loud.</p>` + o;
         else if (local && c.kind === "pc")
           o =
-            hAct("ask", "Hail " + rankName(c), "Evading or taking the hit is the player's call (Core p. 292). Their answer lands here.", true) +
+            hAct("ask", "Hail " + rankName(c), "Evading or taking the hit is the player's call (Core p. 292).", true) +
             '<p class="k-group-label hOr">Or choose for them, if they answer out loud</p>' +
             o.replace(' pri"', '"');
       } else if (usesThreat(c)) {
@@ -1059,8 +1059,8 @@ function openNpc(e) {
         : e.lib
         ? "My NPC library, saved on this device"
         : e.npc.creature
-          ? "Homemade, built with the Core creature rules (pp. 350 to 352); not from a book"
-          : "Homemade, built with the Core NPC rules (pp. 348 to 350); not from a book"
+          ? "Homemade, built with the Core creature rules (pp. 350 to 352)"
+          : "Homemade, built with the Core NPC rules (pp. 348 to 350)"
   );
   if (typeof tagEditorHtml === "function") $("#dbody").insertAdjacentHTML("beforeend", tagEditorHtml(e));
   if (e.lib)
@@ -1339,7 +1339,7 @@ function formStress(c, ev) {
 $("#addChar").onclick = () => {
   openDlg(
     "Add to roster",
-    '<label for="aKind">What are you adding?</label><select id="aKind" data-tile-max="12"><option value="pc" data-name="Player character" data-detail="Made here">Player character</option><option value="supwiz" data-name="Supporting" data-detail="Step by step">Supporting character, step by step</option><option value="support" data-name="Supporting" data-detail="Quick form">Supporting character, quick form</option><option value="file" data-name="Player character" data-detail="From a builder file or code">Player character from a builder file or code</option><option value="book" data-name="From the book" data-detail="An NPC or starship">NPC or starship from the rulebook</option><option value="ship" data-name="Starship" data-detail="Your own">Custom starship</option><option value="gen" data-name="Generate an NPC" data-detail="From a description">Generate an NPC from a description</option><option value="minor" data-name="Minor NPC" data-detail="Your own">Custom Minor NPC</option><option value="notable" data-name="Notable NPC" data-detail="Your own">Custom Notable NPC</option><option value="major" data-name="Major NPC" data-detail="Your own">Custom Major NPC</option></select><p class="sub">Rulebook NPCs open the NPC list. Pick one and choose Add to roster.</p>',
+    '<label for="aKind">What are you adding?</label><select id="aKind" data-tile-max="12"><option value="pc" data-name="Player character" data-detail="Made here">Player character</option><option value="supwiz" data-name="Supporting" data-detail="Step by step">Supporting character, step by step</option><option value="support" data-name="Supporting" data-detail="Quick form">Supporting character, quick form</option><option value="file" data-name="Player character" data-detail="From a builder file or code">Player character from a builder file or code</option><option value="book" data-name="From the book" data-detail="An NPC or starship">NPC or starship from the rulebook</option><option value="ship" data-name="Starship" data-detail="Your own">Custom starship</option><option value="gen" data-name="Generate an NPC" data-detail="From a description">Generate an NPC from a description</option><option value="minor" data-name="Minor NPC" data-detail="Your own">Custom Minor NPC</option><option value="notable" data-name="Notable NPC" data-detail="Your own">Custom Notable NPC</option><option value="major" data-name="Major NPC" data-detail="Your own">Custom Major NPC</option></select>',
     "Continue",
     () => {
       const k = $("#aKind").value;
@@ -1384,7 +1384,7 @@ function renderTabs() {
   }`;
   $("#sceneActs").innerHTML = html`<button class="btn" id="addScene" title="A second scene running at the same time, such as an away team while others stay on the bridge">Add a scene alongside</button>
     <button class="btn" id="prepScene" title="Set up a later scene: its name, traits, notes and NPCs. Players see nothing of it until you start it">Prepare a scene</button>${
-      ADVENTURES.length ? html`<button class="btn" id="advScenes" title="Prepared scenes from a published adventure you own: notes in our own words, its NPCs, and buttons that open your PDF at its pages">Prepare from an adventure</button>` : ""
+      ADVENTURES.length ? html`<button class="btn" id="advScenes" title="Scenes from a published adventure you own: notes, NPCs, and buttons for its pages">Prepare from an adventure</button>` : ""
     }
     ${state.scenes.length > 1 ? html`<button class="btn" id="delScene" title="Remove this scene; its characters move to the first scene">Remove scene</button>` : ""}`;
 }
@@ -1461,7 +1461,7 @@ document.addEventListener("click", ev => {
   if (sc.round > 1 || state.chars.some(c => c.sceneId === sc.id && (c.acted || c.turns))) {
     openDlg(
       red ? "Stand down" : "Battle stations",
-      html`<p>The alert is set at the start of a fight, before anyone acts (Game Toolkit p. 29). Now that turns have been taken, raising or lowering the shields and arming the weapons each take a Prepare minor action at Tactical (Core p. 305).</p><p class="sub">Open ${s.name}'s stations to take it.</p>`,
+      html`<p>An alert is set at the start of a fight, before anyone acts (Game Toolkit p. 29). Once turns have been taken, raising or lowering the shields and arming the weapons each take a Prepare minor action at Tactical (Core p. 305).</p><p class="sub">Open ${s.name}'s stations to take it.</p>`,
       "",
       null
     );
@@ -1609,17 +1609,17 @@ function endSceneDlg() {
   openDlg(
     "End this scene",
     html`<p>When it ends:</p><ul class="endList">
-      <li>${m ? html`Momentum drops by 1 (${raw(m)} to ${raw(m - 1)}).` : "Momentum is already 0, so it stays there."}</li>
+      <li>${m ? html`Momentum drops by 1 (${raw(m)} to ${raw(m - 1)}).` : "Momentum stays at 0."}</li>
       <li>Turns and rounds start again.${here.some(c => holdsPT(c)) ? " NPCs' Personal Threat refills." : ""}</li>
       ${here.some(c => isShip(c)) ? html`<li>Ships' shields come back to full${here.some(c => isShip(c) && c.side !== "gm") ? ", and the crew's ship gets its Reserve Power back" : ""}.</li>` : ""}
       <li>Traits: you choose which to keep.</li></ul>
       <label class="chk"><input type="checkbox" id="endNoRest"${state.threat >= 2 ? "" : " disabled"}> No Time to Rest: spend 2 Threat. The next scene follows at once: no Momentum lost, shields and Reserve Power stay as they are, and lingering effects go on.</label>
       ${dying.map(c => html`<p class="alert endDying"><b>${c.name} is Dying.</b> Without medical attention they die when the scene ends.
-        ${" "}Treat them first, or end it anyway: their card stays marked so you can decide what happened.</p>`)}
-      <p>Then where does the story go?</p><div class="endPick k-choice" style="--k-cols:${preps.length ? 3 : 2}">
+        ${" "}Treat them first, or end the scene: their card stays marked, and you decide what happened.</p>`)}
+      <p>Where does the story go next?</p><div class="endPick k-choice" style="--k-cols:${preps.length ? 3 : 2}">
       <button type="button" class="k-tile" data-end="here"><b>Same place</b><small>Everyone stays. Remove the traits that no longer apply.</small></button>
-      <button type="button" class="k-tile" data-end="new"><b>Somewhere new</b><small>Opens a new scene and brings the crew over. This one stays as you left it.</small></button>${
-        preps.length ? html`<button type="button" class="k-tile" data-end="prep"><b>One you prepared</b><small>Starts it and brings the crew over. This one stays as you left it.</small></button>` : ""
+      <button type="button" class="k-tile" data-end="new"><b>Somewhere new</b><small>Opens a new scene with the crew in it.</small></button>${
+        preps.length ? html`<button type="button" class="k-tile" data-end="prep"><b>One you prepared</b><small>Starts it with the crew in it.</small></button>` : ""
       }</div>${
         test
           ? html`<fieldset class="endTest"><legend>How did the test go?</legend>${[
@@ -1628,7 +1628,7 @@ function endSceneDlg() {
               ["", "Decide later"]
             ].map(([v, t]) => html`<label class="chk"><input type="radio" name="endTestR" value="${v}"${test.r === v ? " checked" : ""}> ${t}</label>`)}</fieldset>`
           : ""
-      }<p class="cite">Rules: Core pp. 185, 261, 292, 308, 319 and 346 No Time to Rest: the Game Toolkit.</p>
+      }<p class="cite">Rules: Core pp. 185, 261, 292, 308, 319 and 346. No Time to Rest: the Game Toolkit.</p>
       <div id="endPrep" hidden><p>Which one?</p><div class="trkBtns">${preps.map(
         x => html`<button type="button" class="btn" data-end="${"p:" + x.id}">${sceneLabel(x, state.scenes.indexOf(x))}</button>`
       )}</div></div>
@@ -1668,7 +1668,7 @@ onDlg("end", b => {
 // ---- End session: the scene has ended; everyone is told, and the campaign is saved (and can be backed up)
 function endSessionDlg() {
   const pcs = state.chars.filter(c => c.kind === "pc");
-  pcs.forEach(c => notifyChar(c, "The session is over. Your character stays in the GM's campaign for next time."));
+  pcs.forEach(c => notifyChar(c, "The session is over."));
   addLog("Session ended.", cur().id);
   state.sessionNo = (state.sessionNo || 1) + 1; // a scar's Determination is once a session (play.js traumaDlg)
   // values challenged while Fatigued or Injured are rewritten as Trauma now (23rd Century Campaign Guide p. 21)
@@ -1676,13 +1676,13 @@ function endSessionDlg() {
   save();
   openDlg(
     "Session over",
-    html`<ul class="endList"><li>Each player's phone has been told; their characters stay in this campaign.</li>
-      <li>The campaign is saved ${local ? "on the table server and on this device" : "on this device"}. A backup file keeps it safe if this browser's data is cleared.</li>
+    html`<ul class="endList"><li>${sync.mode === "device" ? "Saved on this device only. Make a backup file in case this browser's data is cleared." : local ? "Saved on the table server and on this device." : "Saved to your account and on this device."}</li>
       <li>Momentum, Threat, Determination and injuries stay as they are until the mission ends.</li>${due.map(
         c => html`<li>${c.name} challenged ${list(c.tdue).map(v => "\u201c" + v + "\u201d").join(", ")} while Fatigued or Injured: rewrite it as a Trauma now. <button type="button" class="btn" data-endx="trauma" data-id="${c.id}">Rewrite as Trauma</button></li>`
       )}</ul>
       <div class="trkBtns"><button type="button" class="btn pri" data-endx="backup">Back up the campaign</button></div>`
   );
+  $("#dlgCancel").textContent = "Close"; // the session is already over: there is nothing to cancel
 }
 // ---- End mission: the book's resets, listed first and each one optional (Core pp. 259, 261, 263, 264)
 function endMissionDlg() {
@@ -1693,7 +1693,7 @@ function endMissionDlg() {
     box = (id, on, text) => html`<label class="chk"><input type="checkbox" id="${id}"${on ? " checked" : ""}> ${text}</label>`;
   openDlg(
     "End the mission",
-    html`<p>Tick what to do now. Each can be changed later on the cards and pools.</p>
+    html`<p>Tick what to do now.</p>
       ${box("emDet", true, html`Determination back to 1 for every player character (each mission starts with 1)`)}
       ${box("emMom", true, html`Momentum to 0 (a mission starts with none); it is ${raw(state.momentum)} now`)}
       ${chal.length ? box("emChal", true, html`Ask players to rewrite their challenged values: ${chal.map(c => c.name).join(", ")}. They stay crossed out until rewritten`) : ""}
@@ -1865,7 +1865,7 @@ function endScene(newName, into) {
       (into ? "The prepared scene has started. " : "New scene. ") +
       "The crew came over from " +
       sceneLabel(sc, state.scenes.indexOf(sc)) +
-      ", which stays as you left it." +
+      "." +
       closeKnit(ns);
     pools();
     return switchScene(state.scenes.indexOf(ns));

@@ -87,11 +87,11 @@
    "example": "Your disguise treatment fails the roll. The GM lets it work, but it will wear off sooner than planned."
   },
   "rerolls": {
-   "base": "678a9f1e9b",
+   "base": "9281d5398f",
    "summary": "Choose which dice to roll again. The new results replace the old ones, even if they are worse.",
-   "explain": "A re-roll says how many dice you can roll again, or allows the whole pool. You can always re-roll fewer and keep the results you like. You can re-roll each die only once on a task.",
+   "explain": "A re-roll says how many dice you can roll again, or allows the whole pool. You can always re-roll fewer and keep the results you like.",
    "details": [
-    "You can re-roll a die you have already re-rolled, unless the ability says otherwise."
+    "You can't re-roll a die you have already re-rolled on this task (Species p. 125)."
    ]
   },
   "observation": {
@@ -563,14 +563,14 @@
    ]
   },
   "going-to-warp": {
-   "base": "77a40e40cf",
+   "base": "1e51818f55",
    "explain": "Warp takes you out of a battle, or across it quickly. The GM may let a failed roll succeed at cost: the ship moves as you intended and takes an extra complication. Otherwise it stays put.",
    "details": [
     "Pursuit: each chasing ship must also go to warp and score at least as many successes as the fleeing ship did. If it does, it catches up, and the fleeing crew decides what to do next.",
     "Leaving normally ends the scene."
    ],
    "steps": [
-    "Your ship needs Reserve Power. Going to warp uses it up.",
+    "Your ship needs Reserve Power, or power already rerouted to Engines. Going to warp uses it up.",
     "At the helm, take the Prepare minor action.",
     "Then take the Warp major action: Control + Conn, Difficulty 1, assisted by the ship's Engines + Conn.",
     "On a success, move up to as many zones as the ship's Engines rating, or leave the battlefield."
@@ -606,7 +606,7 @@
    "explain": "Opening a channel, answering a hail, or speaking to the ship takes no action. Do it at any time. Jamming is a trait. For other work, such as encryption, interception or coordinating teams, use Create Trait or a Difficulty 0 task for Momentum."
   },
   "helm-actions": {
-   "base": "c54d28e34e",
+   "base": "fb7a7d4d6a",
    "explain": "Moving is a minor action, so you can still use your major action to evade, attack or maneuver."
   },
   "ops-actions": {
@@ -619,7 +619,7 @@
    "explain": "All sensor tasks are +1 Difficulty per range band beyond Close, and interference traits apply. Launch a probe to measure range from somewhere else."
   },
   "tactical-actions": {
-   "base": "909465c3d1",
+   "base": "7d64e4d046",
    "explain": "Arm your weapons before you fire, and raise shields to make them count. Both use the Prepare minor action. Other ships can detect armed weapons.",
    "details": [
     "Defensive Fire and Evasive Action can't protect the ship at the same time.",
@@ -701,11 +701,11 @@
    ]
   },
   "obtaining-gear": {
-   "base": "b63e3dc21b",
+   "base": "36cb099d64",
    "summary": "You always have your standard issue gear. Anything else costs Momentum if time matters, and weapons may add Threat.",
    "explain": "Most items are traits: a tricorder lets you scan for things you couldn't detect without one, or makes a related task 1 easier.\nWith no time pressure, extra gear costs no Momentum. If time matters, each item has an Opportunity cost, paid in Momentum. It is an Immediate spend, so you can add Threat instead. Aggressive items also have an Escalation cost, which adds Threat even when time doesn't matter.",
    "details": [
-    "Each extra copy of an item costs its Opportunity again. Pay Escalation once per kind of item.",
+    "Several of the same item at once: pay Opportunity for each, but Escalation once (p. 240). If you obtain it again later, pay its Escalation again.",
     "Rarer items need the GM's permission and usually a task, or a challenge to invent them.",
     "Some tasks already assume you have the right item. Without it, the task is harder or impossible."
    ]
@@ -724,14 +724,14 @@
    ]
   },
   "weapons-table": {
-   "base": "6e5b4cee12",
+   "base": "cf24eb3207",
    "explain": "Pay the Opportunity cost when you fetch a weapon under time pressure. The Escalation cost always applies. 'Not available' weapons aren't Starfleet issue: you get one only if the GM allows it, usually through a task (p. 239).",
    "details": [
     "Improvised weapons: the GM sets the statistics. Severity is typically 2, more if two-handed or especially destructive, and they are always Cumbersome."
    ]
   },
   "armour": {
-   "base": "ce3d5ca2b8",
+   "base": "a1c108de73",
    "summary": "Armour gives Protection, which lowers the severity of Injuries you take. You can wear only one kind.",
    "explain": "Subtract your Protection from an incoming Injury's severity, to a minimum of 1. The Injury then costs less Stress to avoid.",
    "details": [
@@ -781,7 +781,7 @@
    ]
   },
   "hit": {
-   "base": "7190bfc170",
+   "base": "7ff8fb18c0",
    "title": "Attacking and getting hit",
    "steps": [
     "To attack, choose a weapon, a target, and Stun or Deadly. Choosing Deadly adds 1 Threat.",
@@ -803,7 +803,7 @@
    ]
   },
   "round": {
-   "base": "c2fbf2dbec",
+   "base": "170a95e46b",
    "title": "A combat round",
    "steps": [
     "The GM chooses who acts first, normally a player character. If the NPCs clearly have the jump, as in an ambush, an NPC can go first. If it's unclear, the GM can pay 1 Threat for that.",
@@ -853,7 +853,7 @@
    ]
   },
   "det": {
-   "base": "303d565bd8",
+   "base": "abb6fb13d7",
    "title": "Determination and values",
    "steps": [
     "You start each mission with 1 Determination, and can hold up to 3 (p. 261).",
@@ -877,7 +877,7 @@
     },
     {
      "opt": "trauma",
-     "t": "When a Trauma gets in your way, the GM can ask you to challenge it or comply with it. Challenge: cross it out until the mission ends. Once the task is resolved, your Stress goes to maximum, you become Fatigued, and you gain no Determination. Comply: take a complication and recover 2 Stress (1 more per point of the trait's potency), then gain 1 Determination."
+     "t": "When a Trauma gets in your way, the GM can ask you to challenge it or comply with it. Challenge: cross it out until the mission ends. Once the task is resolved, your Stress goes to maximum, you become Fatigued, and you gain no Determination. Comply: take a complication, recover 2 Stress (1 more for each potency added to its trait; none while Fatigued), then gain 1 Determination."
     },
     {
      "opt": "trauma",

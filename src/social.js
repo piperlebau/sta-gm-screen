@@ -94,7 +94,7 @@ function soRollHtml(who, p, canPhone) {
   )}${eRow(
     "Department",
     html`<select id="${p}D" aria-label="Department" data-tile-max="8"><option value="" disabled${g[p + "D"] ? "" : " selected"} hidden>Pick one</option>${DEPT.map(d => html`<option value="${d}"${g[p + "D"] === d ? " selected" : ""}>${cap(d)}</option>`)}</select>`
-  )}${eRow("Focus", html`<label class="chk eAuto"><input id="${p}F" type="checkbox"${g[p + "Focus"] ? " checked" : ""}> A focus fits: a 1 up to the department counts double</label>${hasTalent(who, "Dedicated Focus") ? html`<label class="chk eAuto"><input id="${p}FD" type="checkbox"${g[p + "Ded"] ? " checked" : ""}> It is their Dedicated Focus: up to twice the department (p. 163)</label>` : ""}`)}${eRow(
+  )}${eRow("Focus", html`<label class="chk eAuto"><input id="${p}F" type="checkbox"${g[p + "Focus"] ? " checked" : ""}> A focus fits: dice at or under the department count double</label>${hasTalent(who, "Dedicated Focus") ? html`<label class="chk eAuto"><input id="${p}FD" type="checkbox"${g[p + "Ded"] ? " checked" : ""}> It is their Dedicated Focus: up to twice the department (p. 163)</label>` : ""}`)}${eRow(
     "Bought dice",
     eNum(p + "B", "Bought dice", g[p + "Buy"] || 0, 0, 3)
   )}<p class="eWhy">${soSide(who) === "crew" ? "1, then 2, then 3 more: from Momentum, or add Threat instead of any of it (pp. 255, 264)." : "1, then 2, then 3 more Threat (p. 255)."}</p>
@@ -143,7 +143,7 @@ function soDraw() {
   } else if (g.step === "ask") {
     if (g.aHow === "phone") {
       body = soFoldHtml("The asker rolls", "On their phone", "Waiting for the roll" + (g.aA && g.aD ? ": " + cap(g.aA) + " + " + cap(g.aD) + " suggested." : "; they pick what fits there.")) +
-        html`<div class="trkBtns"><button type="button" class="btn" data-so="takeover" data-sop="a">Take over</button><span class="sub">Roll or type it here instead; the phone is told.</span></div>`;
+        html`<div class="trkBtns"><button type="button" class="btn" data-so="takeover" data-sop="a">Take over</button><span class="sub">Roll or type it here instead.</span></div>`;
     } else body = html`<p class="sub">The asker rolls first: pick what fits the approach.</p><div class="eRows">${soRollHtml(c, "a", local && isCrew(c) && c.kind === "pc")}</div>`;
     ro = html`<span class="k">Difficulty to resist</span><span class="n">?</span><span class="txt">The asker's successes ${add.diff >= 0 ? "+ " + add.diff : "− " + -add.diff}.</span>`;
     foot = html`<button type="button" class="btn" data-so="back">Back</button>`;
@@ -154,7 +154,7 @@ function soDraw() {
       (T
         ? g.rHow === "phone"
           ? soFoldHtml("They resist", "On their phone", "Waiting for the roll against Difficulty " + diff + (g.rA && g.rD ? ": " + cap(g.rA) + " + " + cap(g.rD) + " suggested." : "; they pick what fits there.")) +
-            html`<div class="trkBtns"><button type="button" class="btn" data-so="takeover" data-sop="r">Take over</button><span class="sub">Roll or type it here instead; the phone is told.</span></div>`
+            html`<div class="trkBtns"><button type="button" class="btn" data-so="takeover" data-sop="r">Take over</button><span class="sub">Roll or type it here instead.</span></div>`
           : html`<p class="sub">They resist: pick what fits the refusal.</p><div class="eRows">${soRollHtml(T, "r", phone)}</div>`
         : html`<p class="sub">Someone not listed resists: type their successes.</p><div class="eRows"><div class="trkBtns soGo"><span class="soTyped"><label for="rN">Successes</label><input id="rN" class="eText" type="number" min="0" max="12" value="0"><button type="button" class="btn" data-so="typed" data-sop="r">Use typed</button></span></div></div>`);
     ro = html`<span class="k">They need</span><span class="n">${String(diff)}</span><span class="txt">${String(diff)} or more resists; a tie resists.</span>`;
@@ -184,7 +184,7 @@ function soDraw() {
           ? eRow(
               "Their phone",
               html`<button type="button" class="btn" data-so="askpick">${g.askSent ? "Send again" : "Ask their phone"}</button><span class="sub">${
-                g.askSent ? "Sent: they choose on their phone. You can still pick here." : "They choose comply or refuse there; it applies here."
+                g.askSent ? "Waiting for their phone. Or pick here." : "They comply or refuse there."
               }</span>`
             )
           : ""
@@ -548,7 +548,7 @@ function soToolDraw() {
           (t.play === "secret"
             ? eRow(
                 "Asking costs",
-                html`<label class="chk"><input id="soLC" type="checkbox"${cur().lieCost ? " checked" : ""}> Each "Is someone lying?" adds 1 Threat this scene</label><span class="sub">For players who ask about everything (p. 282). Their phones say so before they tap.</span>`
+                html`<label class="chk"><input id="soLC" type="checkbox"${cur().lieCost ? " checked" : ""}> Each "Is someone lying?" adds 1 Threat this scene</label><span class="sub">For players who ask about everything (p. 282).</span>`
               )
             : "")
           )
@@ -749,7 +749,7 @@ function lieCheckItems() {
       title: c.name + " asks: is someone lying?",
       text: lies.length
         ? lies.map(t => (charById(t.by) || {}).name + " lied: " + t.name + ". To see through it, " + c.name + " needs " + ((t.ls || 0) + soFat(c)) + " or more successes.").join(" ") + " Call for a roll; whatever fits how they look."
-        : "No secret lie was told to them. Call for a roll anyway, so the table can't tell.",
+        : "No secret lie was told to them. Call for a roll anyway, so they can't tell.",
       btns: lies.length ? lies.map((t, i) => [lies.length > 1 ? "Seen through: " + t.name : "Seen through", "lc", "seen:" + t.id, x.id, i ? 0 : 1]).concat([[lies.length > 1 ? "Done" : "Still believed", "lc", "done", x.id]]) : [["Done", "lc", "done", x.id, 1]]
     });
   }
