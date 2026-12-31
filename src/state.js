@@ -39,6 +39,7 @@ function normalize(s) {
   s.directives = Array.isArray(s.directives) ? s.directives : [];
   s.pendingHits = Array.isArray(s.pendingHits) ? s.pendingHits : [];
   s.oppWins = Array.isArray(s.oppWins) ? s.oppWins.filter(x => x && typeof x === "object") : []; // opposed.js
+  s.directs = Array.isArray(s.directs) ? s.directs.filter(x => x && typeof x === "object" && x.id && x.by && x.to).slice(-6) : []; // direct.js
   s.socReqs = Array.isArray(s.socReqs) ? s.socReqs.filter(x => x && typeof x === "object") : []; // social.js
   s.lieChecks = Array.isArray(s.lieChecks) ? s.lieChecks.filter(x => x && typeof x === "object") : []; // social.js
   s.guide = !!s.guide;
@@ -229,6 +230,7 @@ function save(noHist) {
     if (list(c.drawn).length) c.drawn = c.drawn.filter(n => list(c.attacks).some(a => a && a.name === n));
   });
   npcArrivals(); // Menacing NPCs entering the active scene add their Threat (npcrules.js)
+  if (typeof setLead === "function") setLead(cur()); // who is in charge, for the phones (direct.js)
   state.updated = Date.now();
   const now = snap();
   if (!noHist && undo.saved !== null && undo.saved !== now) {

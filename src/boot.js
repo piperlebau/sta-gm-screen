@@ -119,6 +119,11 @@ function applyAction(a) {
   else if (a.t === "improve" && c) castImprove(c, a);
   else if (a.t === "define") playerDefine(a, c);
   else if (a.t === "valuse") playerValue(a, c);
+  else if (a.t === "direct" && c) {
+    playerDirect(c, a); // direct.js
+    renderIncoming();
+    renderInit();
+  }
   else if (a.t === "comp") {
     state.threat += n(a.n);
     incomingCompTraded(c, n(a.n));
@@ -174,6 +179,7 @@ function applyAction(a) {
   } else if (a.t === "result") {
     const sc = (c && state.scenes.find(x => x.id === c.sceneId)) || cur();
     addLog(String(a.text || ""), sc.id);
+    if (c && c.directed && a.dir === c.directed.id) c.directed = null; // the leader's die was used (direct.js)
     const ask0 = (state.asks || []).find(x => x.kind === "call" && x.id === String(a.callId || ""));
     oppPhoneResult(c, a); // someone resisted this call: their Momentum if the roll failed (opposed.js)
     socialPhoneResult(c, a, ask0); // a request's roll: the social panel carries on (social.js)

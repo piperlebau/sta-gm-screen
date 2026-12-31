@@ -1514,6 +1514,19 @@ const extraMajorDiff = c => (swiftNpc(c) ? 0 : EXTRA_MAJOR.diff);
 // Direct for free: Crisis Management; Tactical Voice (Species p. 129)
 const freeDirect = c => ["Crisis Management", "Tactical Voice"].find(n => hasTalent(c, n)) || "";
 const directCost = leader => (freeDirect(leader) ? 0 : 1);
+// who is in charge (Core p. 289: the highest-ranking person, or a nominated leader): whoever the GM named, if they're here;
+// else the highest rank, ties to the Commanding Officer, then the Executive Officer. No ranks at all: the CO or XO, or nobody
+const RANK_LVL = [[/fleet\s*admiral/i, 14], [/vice.?admiral/i, 12], [/rear.?admiral/i, 11], [/admiral/i, 13], [/commodore/i, 10], [/fleet captain/i, 9.5], [/lieutenant commander/i, 7], [/commander/i, 8], [/captain/i, 9], [/lieutenant.*j(unio|r|\.?g)/i, 5], [/lieutenant/i, 6], [/ensign/i, 4], [/chief petty/i, 3], [/petty/i, 2], [/cadet|crewman/i, 1]];
+const rankLvl = c => {
+  const r = String((c && (c.rank || (c.fin && c.fin.rank))) || "");
+  return (r && (RANK_LVL.find(([re]) => re.test(r)) || [])[1]) || 0;
+};
+function inCharge(all, named) {
+  const L = list(all).find(x => x.id === named);
+  if (L) return L;
+  const lvl = c => rankLvl(c) * 10 + (rolesOf(c).some(r => /commanding officer/i.test(r)) ? 2 : rolesOf(c).some(r => /executive officer/i.test(r)) ? 1 : 0);
+  return list(all).filter(x => lvl(x) > 0).sort((a, b) => lvl(b) - lvl(a))[0] || null;
+}
 const extraMajorUsed = (c, round) => !!c && !!round && c.xMaj === round;
 
 // opposed attack lost (pp. 256 and 290): the defender gains 1 Momentum per success short, and may spend 2 to Counterattack

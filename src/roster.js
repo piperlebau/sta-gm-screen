@@ -315,7 +315,7 @@ function cardHtml(c) {
     <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${npcBtns(c)}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
     ${c.kind !== "pc" && holdsDet(c) ? html`<button class="btn" data-c="value">Use a value</button>` : ""}${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>${traumaOn() ? html`<button class="btn" data-c="trauma">Trauma and scars</button>` : ""}${fvOn() ? html`<button class="btn" data-c="fvtie">Fatigue and Values</button>` : ""}` : ""}${c.kind === "support" ? html`${c.impDue ? html`<button class="btn" data-c="improve">Improve</button>` : ""}${onMission(c) ? "" : html`<button class="btn" data-c="back">Bring back</button>`}<button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${
       defyRecoverOk(c, speciesName(c), hitMission()) && !c.defeated ? html`<button class="btn" data-c="defy">Just became Fatigued: Intense Defiance, add 2 Threat to recover 1 Stress</button>` : ""
-    }${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
+    }${isCrew(c) && !c.defeated ? html`<button class="btn" data-c="lead" aria-pressed="${String(isLead(c))}" title="Who may Direct from their phone: the highest rank here, unless you name someone (Core p. 289)">${isLead(c) ? "In charge" : "Put in charge"}</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn${sheetOpen.has(c.id) ? " on" : ""}" data-c="open" aria-expanded="${String(sheetOpen.has(c.id))}">${sheetOpen.has(c.id) ? "Hide sheet" : "Sheet"}</button>${veilBtn(c, c.hidden)}</div>${sheetOpen.has(c.id) ? raw(inlineSheet(c)) : ""}</div>`;
 }
 // In this scene (fresh layout): one row per character with its turn; tapping a name opens its card under it. One card is
@@ -511,6 +511,12 @@ $("#roster").addEventListener("click", ev => {
       c.esc = list(c.esc).concat(n);
       addLog(c.name + " gets " + n + " (Escalation, " + how + ", Core p. 347).", c.sceneId);
       pools();
+    } else if (a === "lead") {
+      const sc = state.scenes.find(x => x.id === c.sceneId) || cur();
+      sc.lead = sc.lead === c.id ? "" : c.id;
+      setLead(sc);
+      const L = charById(sc.leadId);
+      addLog(L ? L.name + " is in charge in this scene" + (sc.lead ? "." : ", by rank.") : "Nobody is in charge in this scene.", sc.id);
     } else if (a === "unctl") {
       // a supporting character no player is playing this scene (Core pp. 144 and 145): no turn, no Avoid Injury, and a
       // player character's Injury can be passed to them. An allied NPC who follows the crew works the same for turns (A&A p. 19; R14, R185)

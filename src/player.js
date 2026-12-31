@@ -195,8 +195,40 @@ function whoHtml(c) {
   return html`<div class="pWho"${dc ? raw(' style="--dept:' + dc + '"') : ""}><div><h1>${rankName(c)}</h1>${sub ? html`<p>${sub}</p>` : ""}${on ? html`<p class="pOn">${on}</p>` : ""}</div><button type="button" class="btn" data-pa="attack"${out}>Attack</button></div>
     ${c.stressMax > 0 ? step("Stress", c.stress, c.stressMax, "stress") : ""}${holdsDet(c) ? step("Determination", c.det, 3, "det") : ""}${
       c.kind === "pc" && c.det > 0 && hasRole(c, "co") && pCoTargets().length ? html`<p><button type="button" class="lnk" data-pa="give"${out}>Give 1 Determination (Commanding Officer)</button></p>` : ""
-    }${pShrugHtml(c)}${pLieHtml(c)}`;
+    }${pDirectHtml(c)}${pShrugHtml(c)}${pLieHtml(c)}`;
 }
+// Direct (Core p. 289; ruling R190), on the phone of whoever is in charge: the GM screen carries it out (direct.js)
+const pDirWho = () => ((pub.scene && pub.scene.turns) || []).filter(t => (t.crew || t.ally) && t.id !== pub.me.id);
+const pDirected = () => (d => (d && d.id !== pDirUsed && d.round === ((pub.scene && pub.scene.round) || 1) ? d : null))(pub.me && pub.me.directed);
+let pDirUsed = "";
+function pDirectHtml(c) {
+  const sc = pub.scene,
+    d = pDirected();
+  return html`${d && !c.defeated ? html`<p class="pBad pDird">${d.name} directs you: take one major action now. Their die is added to your next roll.</p>` : ""}${
+    sc && sc.lead === c.id && !c.defeated && !c.acted && pDirWho().length
+      ? html`<div class="pRow"><span>You are in charge. Order one ally to act now: it is your major action.</span><button type="button" class="btn go" data-pa="direct">Direct an ally</button></div>`
+      : ""
+  }`;
+}
+function pDirectDlg() {
+  const cost = directCost(pub.me),
+    short = pub.momentum < cost;
+  openDlg(
+    "Direct an ally",
+    html`<label for="pDirT">Who acts</label><select id="pDirT" class="pSel" data-tile-max="8">${pDirWho().map(t => html`<option value="${t.id}">${t.name}${t.noTurn ? " (your GM rolls)" : ""}</option>`)}</select>
+      <p class="sub">They must be able to hear you. They take one major action now, and you assist with Control + Command: your die against ${String(((pub.me.attributes || {}).control || 0) + ((pub.me.departments || {}).command || 0))}.</p>
+      <p class="${short ? "alert" : "sub"}" id="pDirMsg">${short ? "It costs 1 Momentum, and the group has none. Threat can't pay for it." : cost ? "It costs 1 Momentum. The group has " + pub.momentum + "." : "It costs nothing (" + freeDirect(pub.me) + ")."}</p>
+      <div class="trkBtns"><button type="button" class="btn pri" data-pdir="go"${short ? " disabled" : ""}>Direct them</button></div><p class="cite">Rules: Core p. 289.</p>`,
+    "combat"
+  );
+}
+onDlg("pdir", async b => {
+  b.disabled = true;
+  if (await send({t: "direct", to: $("#pDirT").value})) return $("#dlg").close();
+  $("#pDirMsg").textContent = "Not sent: the GM screen isn't open.";
+  $("#pDirMsg").className = "alert";
+  b.disabled = false;
+});
 // always there while someone not of the crew is in the scene (mockup Q7; Core p. 282): it never says whether anyone lied
 function pLieHtml(c) {
   const sc = pub.scene;
@@ -324,6 +356,7 @@ $("#me").addEventListener("click", ev => {
   if (a === "shut") return shutPick();
   if (a === "shrug:toxin") return pToxin();
   if (a === "req") return pReqDlg();
+  if (a === "direct") return pDirectDlg();
   if (a === "give") return pGiveDlg();
   if (a === "lie") {
     b.disabled = true;
@@ -644,14 +677,17 @@ const PWEAPONS = () => {
 };
 let detCredit = false;
 function openRoll(call, atk) {
-  const c = pub.me;
+  const c = pub.me,
+    // ordered by the leader (direct.js): their die joins this roll, unless the roll already has a second assist
+    dirBy = call && (call.assist2 || call.opp || call.soc) ? null : pDirected();
   roll = {
     applied: false,
     dice: [],
     assist: null,
     mom: 0,
     used: 0,
-    call: call || null,
+    call: dirBy ? Object.assign({callId: ""}, call, {assist2: {name: dirBy.name, at: dirBy.at, ad: dirBy.ad, af: false}}) : call || null,
+    dir: dirBy ? dirBy.id : "",
     atk: atk || null,
     picked: [],
     rerolling: false,
@@ -674,7 +710,7 @@ function openRoll(call, atk) {
   const chk = (id, label, on, dis) =>
     html`<label class="chk"><input id="${id}" type="checkbox"${on ? " checked" : ""}${dis ? " disabled" : ""}> ${raw(label)}</label>`;
   const as = call && call.assist,
-    as2 = call && call.assist2,
+    as2 = roll.call && roll.call.assist2,
     asT = (as ? " " + as.name + " assists with " + (as.suite ? "two dice (Advanced Sensor Suites)" : "one die") + " against " + as.at + "." + (as.reroute ? " Its power is rerouted: " + (as.suite ? "one of them" : "that die") + " counts as a 1, and each complication counts as two." : "") : "") + (as2 ? " " + as2.name + " assists too, against " + as2.at + "." : "");
   const head = atk
     ? html`<p class="out">
@@ -696,7 +732,7 @@ function openRoll(call, atk) {
           ? html`<p class="out">
             ${call.what ? html`${call.what}: ` : ""}${cap(call.attr)} + ${cap(call.dept)}, Difficulty ${call.diff}${call.focus ? html`, using your ${call.focus} focus` : ""}.${asT}
             </p>${call.res ? html`<p class="sub">${call.res.name} is resisting: their roll set the Difficulty. If you fail, they gain Momentum (Core p. 256).</p>` : ""}<p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>`
-          : '<p class="sub hint">Not sure which attribute and department? Ask the GM what to roll.</p>';
+          : html`${dirBy ? html`<p class="out">${dirBy.name} directs you: their die assists, against ${String(dirBy.at)}.</p>` : ""}<p class="sub hint">Not sure which attribute and department? Ask the GM what to roll.</p>`;
   openDlg(
     atk ? "Attack " + atk.targetName : call && call.soc && call.soc.req ? "Make a request" : call ? "The GM asks for a roll" : c.name + " rolls",
     html`<div id="rHeadW">${raw(head)}</div><div id="rGuide" hidden></div><div id="rForm"><div class="two pickPair"><span>${pickGrid("rAttr", ATTR, "Attribute")}</span>
@@ -1341,6 +1377,7 @@ function sendResult(verb) {
         ": " +
         lineOf(t)
     });
+  if (roll.dir) pDirUsed = roll.dir;
   send({
     t: "result",
     callId: (roll.call && roll.call.callId) || "",
@@ -1348,6 +1385,7 @@ function sendResult(verb) {
     ...(roll.call && (roll.call.res || roll.call.soc) ? {ok: !!t.ok, tot: t.total, diff: s.diff} : {}),
     // a request made from the phone: the GM screen opens it at the resist step (social.js socialFromPhone)
     ...(roll.call && roll.call.soc && roll.call.soc.req ? {socReq: roll.call.soc.req} : {}),
+    ...(roll.dir ? {dir: roll.dir} : {}),
     atk: !!(roll.atk || (roll.call && roll.call.shot)),
     comps: t.comps || 0,
     text:
