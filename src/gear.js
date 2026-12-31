@@ -139,8 +139,8 @@ function gearSheetHtml(c) {
 // ---- obtaining gear (Core pp. 238 to 240; mockups R2 to R4). A pick: {k: "g", id} from the gear list, or {k: "w", name}
 // from the weapons table (wt: its rows, with cost and size). No hurry: no Opportunity cost (p. 238). Time matters: each
 // pick's Opportunity (Momentum or Threat). Either way its Escalation (always Threat), once per kind (p. 240): that reflects
-// danger, not time (p. 239; ruling R83); a weapon already
-// drawn (c.drawn) pays no Escalation again. Medical devices cost 1 less in sickbay (p. 246); an environment suit is free
+// danger, not time (p. 239; ruling R83). It is paid every time an item is obtained (R181); c.drawn lists the weapons
+// they hold that are paid for, so attacking with one charges nothing more. Medical devices cost 1 less in sickbay (p. 246); an environment suit is free
 // for a mission in a deadly environment (p. 245).
 const gearOpp = cost => {
   const m = String(cost || "").match(/opp(?:ortunity)?\.?\s*(\d+)/i);
@@ -202,7 +202,7 @@ function gearCost(picks, o) {
       if (i.id === "evsuit" && (o.deadly || o.suit32)) opp = 0;
       if (i.id === "armour" && o.uniformArmour) esc = 0;
       const key = p.k + ":" + (p.id || p.name);
-      if (seen.has(key) || (i.kind === "weapon" && list(o.drawn).includes(i.name))) esc = 0;
+      if (seen.has(key)) esc = 0; // several of the same at once: one Escalation (p. 240); each later time pays again (R181)
       seen.add(key);
       if (!o.now) opp = 0;
       if (o.noEsc) esc = 0; // Out of Necessity (R122)

@@ -51,7 +51,7 @@ function normalize(s) {
   // which mission this is, counted up by End the mission (roster.js): once-a-mission uses compare with it
   s.missionNo = Math.max(1, parseInt(s.missionNo, 10) || 1);
   // science labs set up this mission (gearpanel.js labOk, Core p. 189): cleared when the mission ends
-  s.labs = Array.isArray(s.labs) ? s.labs.filter(x => x && typeof x === "object").map(x => ({sceneId: String(x.sceneId || ""), name: String(x.name || "").slice(0, 40)})) : [];
+  s.labs = Array.isArray(s.labs) ? s.labs.filter(x => x && typeof x === "object").map(x => ({sceneId: String(x.sceneId || ""), name: String(x.name || "").slice(0, 40), by: String(x.by || "")})) : [];
   // which session this is, counted up by End the session (roster.js): a scar's Determination is once a session (rules.js)
   s.sessionNo = Math.max(1, parseInt(s.sessionNo, 10) || 1);
   // personal logs stopped part-way, waiting in Incoming (develop.js)
@@ -112,7 +112,8 @@ function normalize(s) {
       c.rerouted = [...new Set(list(c.rerouted).concat(c.reroute ? [c.reroute] : []))].filter(k => SYS.includes(k)); // Reroute Power (rules.js); c.reroute was one system
       delete c.reroute;
       c.shieldsDown = !!c.shieldsDown;
-      c.cloakLow = !!c.cloakLow; // its shields were lowered before it cloaked (rules.js cloakOff)
+      c.cloakLow = !!c.cloakLow; // it decloaked and nobody has raised its shields yet (rules.js cloakOff)
+      c.powUsed = !!c.powUsed; // an NPC ship's one Reserve Power charge a scene (rules.js powerLeft)
       c.disarmed = !!c.disarmed;
       c.cloaked = !!c.cloaked; // Cloaking Device (Core p. 220)
       c.foundBy = list(c.foundBy);
@@ -223,6 +224,10 @@ function undoUI() {
   if (b) b.disabled = !undo.stack.length;
 }
 function save(noHist) {
+  // a weapon taken off the sheet is no longer paid for: obtaining it again costs its Escalation again (R181)
+  state.chars.forEach(c => {
+    if (list(c.drawn).length) c.drawn = c.drawn.filter(n => list(c.attacks).some(a => a && a.name === n));
+  });
   npcArrivals(); // Menacing NPCs entering the active scene add their Threat (npcrules.js)
   state.updated = Date.now();
   const now = snap();

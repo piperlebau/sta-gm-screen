@@ -145,7 +145,7 @@
   "paying-with-threat": {
    "base": "738d6c64cc",
    "summary": "You can pay for any Immediate spend by adding that much Threat to the GM's pool instead of spending Momentum.",
-   "explain": "It works one for one, and you can split a cost between Momentum and Threat. The GM uses that Threat against you later. The Immediate spends are mainly buying dice, keeping the initiative, an extra minor action, and crossing difficult terrain or obstacles.",
+   "explain": "It works one for one, and you can split a cost between Momentum and Threat. The GM uses that Threat against you later. The Immediate spends are mainly buying dice, keeping the initiative, an extra minor action in ship combat, and crossing difficult terrain or obstacles.",
    "details": [
     "After the dice are rolled, you can only spend Momentum you earned or have in the pool. You can't add Threat to pay for Obtain Information, extra damage, or other spends that aren't Immediate."
    ]
@@ -283,9 +283,9 @@
    ]
   },
   "rounds-and-turns": {
-   "base": "c68454a2b1",
+   "base": "bdc8e77692",
    "summary": "You get one turn each round, and turns pass back and forth between the two sides.",
-   "explain": "On your turn, take one major action and one minor action. You can buy one extra minor action for 1 Momentum, but not the same one twice (pp. 260, 288). Then the other side chooses who goes next. When everyone who can act has acted, a new round starts.",
+   "explain": "On your turn, take one major action and one minor action. After a successful task you can buy one extra minor action for 1 Momentum, but not the same one twice (pp. 260, 288). Then the other side chooses who goes next. When everyone who can act has acted, a new round starts.",
    "details": [
     "Keep the initiative: at the end of your turn, 2 Momentum (or 2 Threat) hands the next turn to an ally. After that ally acts, the turn must go to the other side."
    ],
@@ -380,14 +380,14 @@
    ]
   },
   "falling": {
-   "base": "3218a66dcc",
+   "base": "d97bf22809",
    "summary": "A fall can cause an Injury, slow you down, separate you from the group, or give you a complication.",
-   "explain": "The GM decides what happens. You might have to climb back, need a task to rejoin the others, or take a complication such as a twisted ankle, which you can avoid with Stress. A truly dangerous drop can cause an Injury you can't avoid."
+   "explain": "The GM decides what happens. You might have to climb back, need a task to rejoin the others, or take a complication such as a twisted ankle, which you can avoid with Stress. If a fall does Injure you, it is usually Deadly, with a severity of half the metres you fell, and you can avoid it like any other Injury. A truly dangerous drop can cause one you can't avoid."
   },
   "minor-actions": {
-   "base": "f3f613bead",
+   "base": "a3176ac9ac",
    "summary": "Quick things you do without a roll. You can use each one once per turn.",
-   "explain": "You get one minor action every turn. A second costs 1 Momentum, or add 1 Threat instead."
+   "explain": "You get one minor action every turn. A second costs 1 Momentum, after a successful task. You can't pay for it with Threat, except in ship combat."
   },
   "major-actions": {
    "base": "a52b227015",
@@ -442,7 +442,7 @@
    "explain": "These don't count as Injuries, but they raise Difficulty where they matter. Treat one like a severity 1 Injury. A complication can also make an Injury you already have worse, adding 1 to its severity. If you roll a complication as the medic, it can land on your patient."
   },
   "combat-momentum": {
-   "base": "3b92a508b2",
+   "base": "0bb24fdbcd",
    "summary": "The standard spends, plus extra severity, disarming and more.",
    "explain": "The usual Momentum spends work in a fight, except Reduce Time. You can use an Immediate spend at any point in your turn, and pay for it by adding Threat. You can use a spend that is neither Immediate nor Repeatable once per turn."
   },
@@ -514,12 +514,12 @@
    "explain": "Scale runs from 1 (shuttles) through 3 to 6 (most starships) up to 8 or more (starbases, Borg cubes). Small craft differ from these formulas: they have 0 Resistance, unless a talent adds some, and no Crew Support (p. 232)."
   },
   "reserve-power": {
-   "base": "0c4d5c642f",
+   "base": "a060e04a80",
    "summary": "Spare energy your ship starts each scene with. Use it to boost one ship action, or to pay for certain big ones.",
-   "explain": "Once used, it is gone until someone at operations or in engineering succeeds at the Regain Power action.\nTo boost an action, take the Reroute Power action: the next time the system you choose assists a task, the ship's die counts as a rolled 1, which is two successes. Every complication on that task counts twice.\nRegenerate Shields and Warp both need it. For those, roll the ship's die normally.",
+   "explain": "Once used, it is gone until someone at operations or in engineering succeeds at the Regain Power action.\nTo boost an action, take the Reroute Power action: the next time the system you choose assists a task, the ship's die counts as a rolled 1, which is two successes. Every complication on that task counts twice.\nRegenerate Shields and Warp both need it. For those, roll the ship's die normally. Warp can also use power already rerouted to Engines.",
    "details": [
     "If your ship is shaken and takes the 'losing power' result, it loses its Reserve Power.",
-    "NPC ships have no Reserve Power, but count as having it for the Warp action unless their Engines are breached (TM p. 19)."
+    "NPC ships go to Warp without Reserve Power, unless their Engines are breached. House rule: each has one charge a scene, for Reroute Power or Regenerate Shields."
    ]
   },
   "ship-locations": {
@@ -577,12 +577,12 @@
    ]
   },
   "npc-ships": {
-   "base": "bf3e02ce75",
+   "base": "ad9000b618",
    "summary": "An NPC ship uses one Crew Quality for every roll and takes as many turns as its Scale.",
    "explain": "Its crew always counts as having a focus.",
    "details": [
     "In a round, it can make only one task assisted by each system. Each further task with the same system costs the GM 1 Threat.",
-    "It has no Reserve Power, but counts as having it for the Warp action unless its Engines are breached (TM p. 19).",
+    "It goes to Warp without Reserve Power, unless its Engines are breached. House rule: it has one charge a scene, for Reroute Power or Regenerate Shields.",
     "When shaken, it always takes Brace for Impact. It is defeated by more breaches than its Scale, or by more breaches to one system than half its Scale (p. 348).",
     "The GM may have an NPC ship destroyed as soon as it takes critical damage."
    ]
@@ -724,7 +724,7 @@
    ]
   },
   "weapons-table": {
-   "base": "4965063b05",
+   "base": "6e5b4cee12",
    "explain": "Pay the Opportunity cost when you fetch a weapon under time pressure. The Escalation cost always applies. 'Not available' weapons aren't Starfleet issue: you get one only if the GM allows it, usually through a task (p. 239).",
    "details": [
     "Improvised weapons: the GM sets the statistics. Severity is typically 2, more if two-handed or especially destructive, and they are always Cumbersome."
@@ -746,7 +746,7 @@
    ]
   },
   "notable-gear": {
-   "base": "884e26dd3e",
+   "base": "a80f592239",
    "summary": "Most tools are plain traits. These have a cost or an effect of their own.",
    "explain": "Tricorders, communicators and PADDs are standard issue and free. A medkit is standard for medical staff and Opportunity 1 for others. An engineering toolkit is standard for engineers and Opportunity 1 for others."
   },
@@ -803,11 +803,11 @@
    ]
   },
   "round": {
-   "base": "6d55c7c25a",
+   "base": "c2fbf2dbec",
    "title": "A combat round",
    "steps": [
     "The GM chooses who acts first, normally a player character. If the NPCs clearly have the jump, as in an ambush, an NPC can go first. If it's unclear, the GM can pay 1 Threat for that.",
-    "On your turn, take one major action and one minor action. A second minor action costs 1 Momentum, or add 1 Threat (p. 288).",
+    "On your turn, take one major action and one minor action. After a successful task, a second minor action costs 1 Momentum (p. 288).",
     "After your turn, the GM chooses which enemy goes next. To keep the initiative instead, spend 2 Momentum or add 2 Threat: an ally goes next, and then an enemy.",
     "After an enemy's turn, your side chooses who goes next, from those who haven't acted.",
     "No one takes two turns in a round. When one side has no one left to act, the other side takes its remaining turns.",

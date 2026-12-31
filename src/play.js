@@ -371,7 +371,7 @@ function valueDlg(c) {
       if (tOn)
         for (const o of $("#vDo").options) {
           if (!o.dataset.plain) o.dataset.plain = o.textContent;
-          const t = {spend: "It helps: spend 1 Determination and suffer " + traumaCost(c, which) + " Stress", challenge: "It gets in the way, and they push past it: Stress fills, no Determination", comply: "It gets in the way, and they give in to it: 2 Stress back, gain 1 Determination"}[o.value];
+          const t = {spend: "It helps: spend 1 Determination and suffer " + traumaCost(c, which) + " Stress", challenge: "It gets in the way, and they push past it: Stress fills, no Determination", comply: "It gets in the way, and they give in to it: " + (isFatigued(c) ? "gain 1 Determination (no Stress back while Fatigued)" : "2 Stress back, gain 1 Determination")}[o.value];
           o.textContent = tr && t ? t : o.dataset.plain;
         }
       $("#vHint").textContent = tr
@@ -380,7 +380,7 @@ function valueDlg(c) {
               ? "A Trauma: they suffer " + ts.cost + " Stress to spend it, 1 more each time this adventure. When a Trauma and an ordinary value both fit, they must use the Trauma."
               : ts.why,
             challenge: "They push past the Trauma: it is crossed out until the mission ends, not rewritten. Once the task is resolved, their Stress fills to the maximum and they are Fatigued (Incoming asks). The book gives no Determination for this.",
-            comply: "They give in: a complication, then " + TRAUMA_COMPLY + " Stress back (1 more for each potency added to its trait) and 1 Determination."
+            comply: "They give in: a complication, then " + (isFatigued(c) ? "" : TRAUMA_COMPLY + " Stress back (1 more for each potency added to its trait) and ") + "1 Determination." + (isFatigued(c) ? " No Stress back: they are Fatigued." : "")
           }[act] + " 23rd Century Campaign Guide p. 21."
         : free
         ? {
@@ -586,19 +586,20 @@ function traumaAct(c, v, act, o) {
       comp = String(o.comp || "").trim().slice(0, 80),
       sc = state.scenes.find(x => x.id === c.sceneId) || cur();
     if (comp) sc.traits.push({id: uid(), name: comp, potency: 1 + extra});
-    const back = recoverStress(c, traumaComply(comp ? extra : 0)),
+    const tired = isFatigued(c),
+      back = recoverStress(c, traumaComply(comp ? extra : 0, tired)),
       g = detAdd(c, 1),
       r = g.lost ? {text: "", stress: {}} : detChanged(c, 1);
     Object.assign(before.stress, Object.fromEntries(Object.entries(r.stress || {}).filter(([id]) => id !== c.id)));
     if (o.phone) {
       inbox = uid();
       state.inbox = (state.inbox || [])
-        .concat({id: inbox, charId: c.id, title: c.name + ": complies with a Trauma", text: "\u201c" + v + "\u201d gets in their way: agree with the player how it plays out, or add it as a trait. Each potency added to the trait gives 1 more Stress back.", comps: 1, trauma: true})
+        .concat({id: inbox, charId: c.id, tired, title: c.name + ": complies with a Trauma", text: "\u201c" + v + "\u201d gets in their way: agree with the player how it plays out, or add it as a trait." + (tired ? "" : " Each potency added to the trait gives 1 more Stress back."), comps: 1, trauma: true})
         .slice(-8);
     }
     text =
       c.name + " gives in to the Trauma \u201c" + v + "\u201d and takes a complication" + (comp ? ": " + comp + (extra ? ", Potency " + (1 + extra) : "") : "") +
-      ". " + back + " Stress back, now " + c.stress + " of " + c.stressMax + ". Determination " + c.det + " of 3" +
+      ". " + (tired ? "No Stress back while Fatigued" : back + " Stress back, now " + c.stress + " of " + c.stressMax) + ". Determination " + c.det + " of 3" +
       (g.lost ? ": they already had 3, so the extra point is lost." : "." + r.text) + " (23rd Century Campaign Guide p. 21)";
   }
   const vuse = noteValueUse(c, v, act === "comply" ? "-" : "!"); // a Trauma counts as a value for advancement (p. 21)

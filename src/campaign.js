@@ -90,7 +90,7 @@ function campaignDlg() {
       ${chk("cpFV", "Fatigue and Values (23rd Century Campaign Guide)", c.fatigueValues)}
       <p class="hint">A player character may tie a value to an attribute: when Fatigue shuts that attribute down, they gain 1 Determination.</p>
       ${chk("cpSq", "NPC squads (Allies and Adversaries)", c.squads)}
-      <p class="hint">Minor NPCs act as one squad on one card: the leader rolls, the others assist, attacks and Impact grow with its size.</p>
+      <p class="hint">Minor NPCs of one type act as one squad on one card (one type is a house rule): the leader rolls, the others assist, attacks and Impact grow with its size.</p>
       <label for="cpCode">Campaign code for players</label><textarea id="cpCode" readonly rows="3"></textarea>
       <div class="trkBtns"><button type="button" class="btn" data-cp="copy">Copy code</button>
       ${state.campaign ? html`<button type="button" class="btn" data-cp="clear">Clear settings</button>` : ""}</div>

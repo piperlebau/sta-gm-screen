@@ -362,7 +362,7 @@ function talOthers(who, side) {
   return out;
 }
 // a second major action or a Direct for this roll (Core p. 289): once a round, never both. Neither is an Immediate spend,
-// so the crew pay both with Momentum only (pp. 260, 264, 289; rulings R03 and R98 in docs/rules/rulings.json)
+// so the crew pay both with Momentum only (pp. 260, 264, 289; rulings R184 and R98 in docs/rules/rulings.json)
 const rollAtk = () => !!(roll.attack || roll.ship); // an Attack, in person or a ship's
 function rollExtra(who, side) {
   const used = !!who && (isShip(who) ? !shipSecondOk(who) : extraMajorUsed(who, cur().round)),
@@ -411,7 +411,7 @@ function rollSetup() {
     // bonus Momentum with no success condition pays for bought dice first (Core p. 260; talentfx.js pre): it can't be saved
     bon = side !== "crew" || $("#rUseM").checked ? Math.min(tm.pre, db.cost) : 0,
     cost = db.cost - bon + tm.cost + xa + xm.cost,
-    // a Direct or a second major action comes out of Momentum and never becomes Threat (pp. 264, 289; ruling R03); the
+    // a Direct or a second major action comes out of Momentum and never becomes Threat (pp. 264, 289; ruling R184); the
     // rest from Momentum first only when "Pay with Momentum first" is ticked
     dirC = xm.cost,
     useM = side === "crew" ? Math.min(state.momentum, dirC + ($("#rUseM").checked ? cost - dirC : 0)) : 0,
@@ -905,7 +905,7 @@ function rollShow() {
       sc = scoreDie(v, t, d, f),
       [a, b] = capOf(v, t, d, f, isC),
       isA = i < 0;
-    return html`<div class="rDie${rr && !isA ? " rrOn" : ""}"><span class="rDieWho">${label || ""}</span><button type="button" class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${isC ? " comp" : ""}${roll.picked.includes(i) ? " pick" : ""}" data-r="pick" data-i="${i}"${isA || !canRR ? " disabled" : ""} aria-pressed="${roll.picked.includes(i) ? "true" : "false"}" aria-label="${isA ? label + "'s die " : "Die "}${raw(v)}: ${a}">${raw(v)}</button><span class="rCap">${rr && roll.picked.includes(i) ? "Picked to re-roll" : a}<small>${b}</small></span></div>`;
+    return html`<div class="rDie${rr && !isA ? " rrOn" : ""}"><span class="rDieWho">${label || ""}</span><button type="button" class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${isC ? " comp" : ""}${roll.picked.includes(i) ? " pick" : ""}" data-r="pick" data-i="${i}"${isA || !canRR || rrGone(roll, i) ? " disabled" : ""} aria-pressed="${roll.picked.includes(i) ? "true" : "false"}" aria-label="${isA ? label + "'s die " : "Die "}${raw(v)}: ${a}">${raw(v)}</button><span class="rCap">${rr && roll.picked.includes(i) ? "Picked to re-roll" : a}<small>${b}</small></span></div>`;
   };
   const dice =
     roll.dice.map((v, i) => dcol(v, i, s.target, s.sdept ?? s.dept, s.focus, tagged && i === 0 ? pname : "")).join("") +
@@ -919,7 +919,7 @@ function rollShow() {
       total + (total === 1 ? " success" : " successes") + " against Difficulty " + s.diff +
       (ok ? (pa ? ": severity " + atkBase(pa) + ", " + (pa.deadly ? "Deadly." : "Stun.") : ".") : cost ? ". It works anyway: " + costSay + ", no Momentum." : ": " + (s.diff - total) + " short.");
   let h = html`<div class="rHead"><div class="rVerdict"><p class="rWord ${ok ? "ok" : cost ? "cost" : "bad"}">${word}</p><p class="rWhy">${line}</p>${
-    canRR && !rr ? raw('<button type="button" class="btn rRRin" data-r="rrmode">Re-roll some dice</button>') : ""
+    canRR && !rr && rrLeft(roll) ? raw('<button type="button" class="btn rRRin" data-r="rrmode">Re-roll some dice</button>') : ""
   }</div><div class="dice rDice">${raw(dice)}</div></div>`;
   if ((roll.assist || roll.assist2) && lead === 0 && aS)
     h += '<p class="sub">The assist die succeeded, but it does not count because the leader scored no successes.</p>';
@@ -936,7 +936,7 @@ function rollShow() {
         ["talent", "A talent", "", false],
         ["aim", "Aim", "", false]
       ].filter(Boolean);
-    h += html`<div class="rSec"><p class="k-group-label">Pick the dice to re-roll</p><p class="k-group-label">Re-rolled because of</p><div class="k-choice" style="--k-cols:${why.length}">${why.map(
+    h += html`<div class="rSec"><p class="k-group-label">Pick the dice to re-roll${roll.dice.some((_, i) => rrGone(roll, i)) ? ": each die once" : ""}</p><p class="k-group-label">Re-rolled because of</p><div class="k-choice" style="--k-cols:${why.length}">${why.map(
       ([k, n, d, off]) =>
         html`<button type="button" class="k-tile" data-r="rrwhy" data-v="${k}" aria-pressed="${roll.rrWhy === k ? "true" : "false"}"${off ? " disabled" : ""}><b>${n}</b>${d ? html`<small>${d}</small>` : ""}</button>`
     )}</div>${
@@ -1261,7 +1261,7 @@ onDlg("r", b => {
   // picking dice to re-roll (mockup E4): tapping a die starts it with that die picked
   if (a === "pick") {
     const i = +b.dataset.i;
-    if (i < 0) return;
+    if (i < 0 || rrGone(roll, i)) return; // each die once (R175)
     roll.rr = true;
     roll.picked = roll.picked.includes(i) ? roll.picked.filter(x => x !== i) : roll.picked.concat(i);
     rollShow();
@@ -1329,6 +1329,7 @@ onDlg("r", b => {
       addLog(c.name + " uses a value (" + cost + " Threat) to re-roll " + dn + (cost < NPC_VALUE ? " (More Latinum Than You Can Imagine, A&A p. 75)." : " (Core p. 346).") + pn, cur().id);
     } else if (roll.rrWhy === "talent" || roll.rrWhy === "aim") addLog((c ? c.name : "The roller") + " re-rolls " + dn + (roll.rrWhy === "aim" ? " (Aim)." : " (a talent)."), cur().id);
     roll.picked.forEach(i => (roll.dice[i] = typed ? +roll.rrTyped[i] : d20()));
+    rrMark(roll, roll.picked);
     roll.rrTyped = {};
     roll.picked = [];
     roll.rr = false;

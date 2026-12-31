@@ -28,7 +28,7 @@ const defTalent = T => (hasTalent(T, "Warrior's Spirit") ? "Warrior's Spirit" : 
 // the target's position for this attack (rules.js attackStance): a ranged attack opposed is one into cover (p. 287)
 const atkStance = (T, m) => attackStance(T, {melee: m, far: !!($("#kFar") && $("#kFar").checked), cover: !m && $("#kO").checked});
 // Escalation for this weapon, if any is still to pay: gear a crew member obtains (Core p. 239: Esc. N from the weapons table,
-// once per kind), or an NPC's Escalation option, which the GM adds as the NPC enters
+// each time it is obtained, R181), or an NPC's Escalation option, which the GM adds as the NPC enters
 // the scene (p. 347: 1 Threat, or its number, R128; kept in c.esc)
 function atkEsc(A, w) {
   if (!A || !w) return null;
@@ -37,7 +37,7 @@ function atkEsc(A, w) {
     return n && !list(A.drawn).includes(w.name) && !stdIssueWpn(A, w) ? {gear: true, n, label: "Just obtained: Escalation " + n + ", adds " + n + " Threat"} : null;
   }
   const k = escCost(A, w.name);
-  return escAdded(A, w.name) ? null : {gear: false, n: k, label: "An Escalation option not added yet: " + k + " Threat, as they enter the scene (Core p. 347)"};
+  return escAdded(A, w.name) ? null : {gear: false, n: k, label: "An Escalation option not added yet: " + (A.ally ? "adds " : "") + k + " Threat, as they enter the scene (Core p. 347)"};
 }
 function escPay(A, w, esc) {
   if (esc.gear) {
@@ -45,9 +45,9 @@ function escPay(A, w, esc) {
     A.drawn = list(A.drawn).concat(w.name);
     addLog(A.name + " obtains " + w.name + ": Escalation " + esc.n + ", +" + esc.n + " Threat (Core p. 239).", A.sceneId);
   } else {
-    state.threat = Math.max(0, state.threat - esc.n); // the GM's spend, for an ally too (ruling R105)
+    const how = escTake(A, esc.n); // roster.js: an ally's adds Threat (R191)
     A.esc = list(A.esc).concat(w.name);
-    addLog(A.name + " gets " + w.name + " (Escalation, " + esc.n + " Threat spent, Core p. 347).", A.sceneId);
+    addLog(A.name + " gets " + w.name + " (Escalation, " + how + ", Core p. 347).", A.sceneId);
   }
   pools();
 }

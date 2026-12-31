@@ -237,14 +237,14 @@ function gearOffer(c) {
     weapon: obtainableWeapons(WEAPONS()).concat(merch ? list(WEAPONS()).filter(w => /not available/i.test(String(w.cost || ""))) : [])
   };
 }
-// science labs (Core p. 189): one a scene for the whole crew, and up to the ship's Science a mission; ruling R171 (state.labs: those set up this mission,
+// science labs (Core p. 189): one a scene for each player, and up to the ship's Science a mission for the crew; ruling R189 (state.labs: those set up this mission, by: who by,
 // cleared when it ends). Modular Laboratories (p. 224) makes the first free and the second cost 1.
 function labOk(c) {
   const sc = gearScene(c),
     sh = typeof crewShip === "function" ? crewShip() : null,
     max = sh ? +((sh.departments || {}).science || 0) : null,
     used = list(state.labs).length;
-  return {ok: !list(state.labs).some(l => l.sceneId === sc.id) && (max == null || used < max), used, max, modular: !!sh && hasTalent(sh, "Modular Laboratories")};
+  return {ok: !list(state.labs).some(l => l.sceneId === sc.id && (!l.by || l.by === c.id)) && (max == null || used < max), used, max, modular: !!sh && hasTalent(sh, "Modular Laboratories")};
 }
 // an NPC in the scene who sells illegal goods: Illicit Goods (the Orion smuggler, A&A p. 83) or Opportunity Plus Instinct
 // Equals Profit (Nalok, A&A p. 59). Obtaining one or more items from them adds 2 Threat, whether time matters or not.
@@ -275,7 +275,6 @@ function obState() {
       now: o.now,
       sickbay: o.sickbay,
       deadly: o.deadly,
-      drawn: c.drawn,
       role: rolesOf(c),
       merchant: o.merchant,
       gmOk: o.gmOk,
@@ -332,7 +331,7 @@ function obDraw() {
       <optgroup label="Teams">${off.team.map(x => opt("g", x))}</optgroup><optgroup label="Weapons">${off.weapon.map(x => opt("w", x))}</optgroup></select><button type="button" class="btn" data-ob="add">Add</button></div>
     ${lines.length ? html`<ul class="gearList">${lines}</ul>` : html`<p class="sub">Nothing chosen yet.</p>`}${over ? html`<p class="gearOver">Too much to carry: ${String(over)} over. Overburdened unless something is put down.</p>` : ""}${
       lab
-        ? html`<label for="obLab">Which lab? Name it for its field</label><input id="obLab" maxlength="40" placeholder="Genetics Lab" value="${o.labName}"><p class="sub">A Potency 2 scene trait. Labs this mission: ${String(lb.used)}${lb.max == null ? "" : " of " + lb.max + " (the ship's Science)"}; one a scene.${lb.modular ? " Modular Laboratories: the first costs nothing, the second 1." : ""}</p>`
+        ? html`<label for="obLab">Which lab? Name it for its field</label><input id="obLab" maxlength="40" placeholder="Genetics Lab" value="${o.labName}"><p class="sub">A Potency 2 scene trait. Labs this mission: ${String(lb.used)}${lb.max == null ? "" : " of " + lb.max + " (the ship's Science)"}; one a scene for each player.${lb.modular ? " Modular Laboratories: the first costs nothing, the second 1." : ""}</p>`
         : ""
     }${o.now && med ? html`<label class="chk"><input type="checkbox" id="obSick"${o.sickbay ? " checked" : ""}> In sickbay: medical devices cost 1 less</label>` : ""}${
       merchantFor(c) ? html`<label class="chk"><input type="checkbox" id="obMerch"${o.merchant ? " checked" : ""}> ${merchantFor(c).name}'s Merchant benefit (once an adventure): ${o.now ? "no Opportunity on up to three items, and " : ""}items not normally available, adding 1 Threat each</label>` : ""
@@ -439,7 +438,7 @@ function obApply() {
       const n = String(o.labName || "").trim().slice(0, 40) || "Science Lab";
       got[got.length - 1] = n;
       sc.traits = list(sc.traits).concat({id: uid(), name: n, potency: i.potency || 2});
-      state.labs = list(state.labs).concat({sceneId: sc.id, name: n});
+      state.labs = list(state.labs).concat({sceneId: sc.id, name: n, by: c.id});
     } else if (i.kind === "team" || i.kind === "trait") {
       sc.traits = list(sc.traits).concat({id: uid(), name: i.name, potency: i.potency || 1});
     } else if (i.kind === "weapon") {

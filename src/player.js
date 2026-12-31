@@ -495,7 +495,7 @@ function valueSheet(v) {
           : html`${v.startsWith("Directive: ") ? "Knowingly go against it and accept what follows." : "Act against it. It's crossed out now, and you rewrite it at the end of the mission."} You gain 1 Determination once this is done.`
       }</span></button>
       <button type="button" class="valOpt comply" data-vu="comply"><b>Comply with it</b><span class="sub">${
-        tr ? "Give in to it and take a complication: agree with the GM how it plays out. You recover 2 Stress, and gain 1 Determination." : "Let it hold you back and take a complication: agree with the GM how it plays out. You gain 1 Determination."
+        tr ? "Give in to it and take a complication: agree with the GM how it plays out. " + (isFatigued(pub.me) ? "You gain 1 Determination, but recover no Stress while Fatigued." : "You recover 2 Stress, and gain 1 Determination.") : "Let it hold you back and take a complication: agree with the GM how it plays out. You gain 1 Determination."
       }</span></button>${
         cbs.length
           ? html`<div class="valOpt"><b>Call back</b><p class="sub">Once an adventure, as you use this value: say how an earlier adventure with it shapes what's happening now. You gain 1 Determination, and a milestone when this adventure ends.</p>
@@ -755,7 +755,7 @@ function setup() {
     buy0 = num("rBuy", 0),
     db0 = diceBuy(num("rFree", 0), buy0),
     po = $("#rPO").checked && !$("#rPO").disabled,
-    xmaj = !!($("#rXMaj") && $("#rXMaj").checked && !$("#rXMaj").disabled && (roll.applied || pub.momentum >= extraMajorCost(c, pAtk()))), // Momentum only, never Threat (pp. 260, 264; ruling R03)
+    xmaj = !!($("#rXMaj") && $("#rXMaj").checked && !$("#rXMaj").disabled && (roll.applied || pub.momentum >= extraMajorCost(c, pAtk()))), // Momentum only, never Threat (pp. 260, 264; ruling R184)
     xmC = xmaj ? extraMajorCost(c, pAtk()) : 0,
     useM0 = $("#rUseM").checked ? Math.min(Math.max(0, pub.momentum - xmC), db0.cost) : 0,
     melee = !!(roll.atk && /melee/i.test((roll.atk.weapon || {}).type || "")),
@@ -1069,10 +1069,10 @@ function showResult() {
       [x, y] = capOf(v, tg, d, f, ship),
       on = roll.picked.includes(i),
       face =
-        roll.rerolling && i >= 0
+        roll.rerolling && i >= 0 && !rrGone(roll, i)
           ? html`<button type="button" class="die pick${on ? " on" : ""}" data-pick="${i}" aria-pressed="${String(on)}" aria-label="Die showing ${raw(v)}. Tap to re-roll it.">${raw(v)}</button>`
           : html`<span class="die${sc === 2 ? " crit" : sc === 1 ? " hit" : ""}${(ship ? t.compA : t.comp)(v) ? " comp" : ""}">${raw(v)}</span>`;
-    return html`<div class="rDie"><span class="rDieWho">${who || ""}</span>${raw(face)}<span class="rCap">${roll.rerolling && on ? "Picked to re-roll" : x}<small>${y}</small></span></div>`;
+    return html`<div class="rDie"><span class="rDieWho">${who || ""}</span>${raw(face)}<span class="rCap">${roll.rerolling && on ? "Picked to re-roll" : roll.rerolling && i >= 0 && rrGone(roll, i) ? "Already re-rolled" : x}<small>${y}</small></span></div>`;
   };
   const op0 = roll.call && (roll.call.opp || socFirst()),
     sd = (s.tm && s.tm.shipCrit ? 2 : 1),
@@ -1171,6 +1171,7 @@ function showResult() {
       <div class="trkBtns">${pRedoBtn()}</div></div>`;
   else if (
     !roll.rerolled &&
+    rrLeft(roll) &&
     !roll.banked &&
     !roll.hitSent &&
     holdsDet(c) &&
@@ -1181,7 +1182,7 @@ function showResult() {
       </button></p>`;
   // talents that allow a re-roll: one button each, used once per roll (talentfx.js re)
   const tre = (s.tm && s.tm.re) || [];
-  if (!roll.rerolling && tre.some(r => !(roll.talUsed || []).includes(r.name)))
+  if (!roll.rerolling && rrLeft(roll) && tre.some(r => !(roll.talUsed || []).includes(r.name)))
     h += html`<div class="cardBtns">${tre.map((r, i) =>
       (roll.talUsed || []).includes(r.name)
         ? ""
@@ -1396,6 +1397,7 @@ onDlg("pick", pk => {
   if (!roll || !roll.rerolling) return;
   if ($("#rVal")) roll.rerollVal = $("#rVal").value;
   const i = +pk.dataset.pick;
+  if (rrGone(roll, i)) return;
   roll.picked = roll.picked.includes(i)
     ? roll.picked.filter(x => x !== i)
     : roll.reTal && typeof roll.reTal.n === "number"
@@ -1533,7 +1535,7 @@ onDlg("r", async b => {
     const r = (roll.s.tm.re || [])[+b.dataset.i];
     if (!r || (roll.talUsed || []).includes(r.name)) return;
     roll.reTal = r;
-    roll.picked = r.n === "pool" ? roll.dice.map((_, i) => i) : [];
+    roll.picked = r.n === "pool" ? roll.dice.map((_, i) => i).filter(i => !rrGone(roll, i)) : [];
     roll.rerolling = true;
     if (r.n !== "pool" || roll.s.manual) {
       showResult();
@@ -1566,6 +1568,7 @@ onDlg("r", async b => {
     roll.picked.forEach((i, k) => {
       roll.dice[i] = fresh[k];
     });
+    rrMark(roll, roll.picked);
     roll.rerolling = false;
     if (tr) roll.talUsed = (roll.talUsed || []).concat(tr.name);
     else roll.rerolled = true;
@@ -2302,7 +2305,7 @@ const gearAskPicks = () =>
 function gearAskCount() {
   const c = pub.me,
     picks = gearAskPicks(),
-    cost = gearCost(picks, {wt: PWEAPONS(), now: true, drawn: c.drawn, role: rolesOf(c)}),
+    cost = gearCost(picks, {wt: PWEAPONS(), now: true, role: rolesOf(c)}),
     add = picks.map(p => gearPickInfo(p, PWEAPONS())).filter(i => i && (i.kind === "item" || i.kind === "weapon")),
     over = gearOverList(list(c.gear && c.gear.carried).concat(add.map(i => ({large: !!i.large, count: i.count})))),
     b = $('#dlgBody [data-pgear="send"]');

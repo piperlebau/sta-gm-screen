@@ -297,7 +297,7 @@ function shieldsToggle(c) {
     c.shieldsDown = true;
     c.shields = 0;
   } else {
-    c.shieldsDown = false;
+    c.shieldsDown = c.cloakLow = false;
     c.shields = clamp(c.shieldsKeep == null ? c.shieldsMax : c.shieldsKeep, 0, c.shieldsMax);
     c.shieldsKeep = null;
   }
@@ -306,9 +306,9 @@ function shieldsToggle(c) {
 // ---- Cloaking Device (Core p. 220). Cloaking: a major action at Tactical, Control + Engineering, Difficulty 2, assisted
 // by Engines + Security, using Reserve Power (an NPC ship needs none: the owner's answer 7 of 2026-12-10). Cloaked: the
 // ship can't attack, and can't be attacked unless the attacker has found a way to detect it; its shields are down
-// (maximum 0). Decloaking is a minor action, and the shields return at their previous total: p. 220 has them down only
-// while cloaked (ruling R34, an inference under R157). Shields already lowered before it cloaked (c.cloakLow) stay
-// lowered until a Prepare or an alert raises them (p. 305). The T'Liss's early cloak
+// (maximum 0). Decloaking is a minor action, and the shields stay down until someone raises them with Prepare (p. 305; the
+// owner's ruling R186, from the general rule and the shows): c.cloakLow marks that, and a hit still raises them, since it
+// sends the ship to Red (Game Toolkit p. 29). The T'Liss's early cloak
 // (p. 208, answer 9): Difficulty 3, and no warp while cloaked.
 const hasCloak = c => hasTalent(c, "Cloaking Device");
 const cloakProto = c => hasTalent(c, "Prototype") && (/t-?liss/i.test((c && c.src) || "") || list(c && c.traits).some(t => /t'?liss/i.test(t)));
@@ -336,19 +336,17 @@ function cloakOn(c) {
   const sc = typeof state !== "undefined" && state.scenes ? state.scenes.find(x => x.id === c.sceneId) : null;
   c.cloakSeen = !c.hidden && !(sc && sc.prep);
   c.cloakT = Date.now();
-  c.cloakLow = !!c.shieldsDown;
-  if (!c.shieldsDown) shieldsToggle(c); // down, keeping what they were for when it decloaks
+  c.cloakLow = false;
+  if (!c.shieldsDown) shieldsToggle(c); // down, keeping what they were for when someone raises them
 }
 function cloakOff(c) {
   c.foundAnyD = 0;
   // the time it spent cloaked and unfound by the players' ships stays hidden from their phones after it decloaks (server.js)
   const crewFound = list(c.foundBy).some(id => id === "*" || (typeof state !== "undefined" && state.chars.some(x => x.id === id && isShip(x) && x.side !== "gm")));
   if (c.cloaked && c.side === "gm" && !crewFound && c.cloakT) c.cloakGaps = list(c.cloakGaps).concat([[c.cloakT, Date.now()]]).slice(-10);
-  const back = c.cloaked && c.shieldsDown && !c.cloakLow;
+  c.cloakLow = c.cloaked && !!c.shieldsDown;
   c.cloaked = false;
-  c.cloakLow = false;
   c.foundBy = [];
-  if (back) shieldsToggle(c);
 }
 // alert status at the start of a starship fight (Game Toolkit p. 29): Red raises shields and arms weapons, Yellow raises
 // shields only, "none" is Core p. 305 (both down until Prepare). A ship has no alert until one is declared: new ships and
@@ -361,13 +359,19 @@ const ALERTS = [
 ];
 function setAlert(c, lvl) {
   c.alert = lvl;
-  if (c.cloaked) c.cloakLow = lvl === "none"; // down while cloaked (p. 220): this is what they return to
-  else if ((lvl !== "none") === !!c.shieldsDown) shieldsToggle(c); // raise them if they're down, lower them if they're up
+  // down while cloaked, whatever the alert (p. 220)
+  if (!c.cloaked && ((lvl !== "none") === !!c.shieldsDown)) shieldsToggle(c); // raise them if they're down, lower them if they're up
   c.disarmed = lvl !== "red";
 }
 // Reroute Power (pp. 185 and 303): Reserve Power sent to a system. The next task that system assists, the ship's die
 // counts as a 1, and each complication counts as two. A ship can hold it in several systems at once (c.rerouted): a
 // later reroute doesn't cancel an earlier one, and the book's More Power! example (p. 313) has Weapons and Structure.
+// Reserve Power: a players' ship's (c.reserve), or an NPC ship's one charge a scene for Reroute Power or Regenerate Shields
+// (house rule, the owner's, R179: the book gives NPC ships none, Core p. 296). c.powUsed: that charge is gone. Warp and
+// cloaking don't use it, and there is no Regain Power for it
+const powerLeft = c => !!c && (c.side === "gm" ? !c.powUsed : !!c.reserve);
+const powerUse = c => (c.side === "gm" ? (c.powUsed = true) : (c.reserve = false));
+const POWER_GM = ["reroute", "regen"];
 const rerouteOn = (c, sys) => !!c && !!sys && list(c.rerouted).includes(sys);
 // the Reroute Power benefit (the ship's die counts as a 1, each complication as two, p. 185) never applies to a small craft:
 // it can only reroute power to enable an action that needs power (p. 232; ruling R96, the literal reading)
@@ -479,7 +483,7 @@ function shipHit(c, o, rnd) {
   if (!shaken && !breaches) out.push("No further effect.");
   // a ship at Yellow or no alert that is hit by an attack goes to Red at once (Game Toolkit p. 29); persistent damage and
   // a nearby reactor blast aren't attacks (o.notAttack)
-  if (c.alert && c.alert !== "red" && !c.defeated && !o.notAttack) {
+  if (((c.alert && c.alert !== "red") || (c.cloakLow && !c.cloaked)) && !c.defeated && !o.notAttack) {
     setAlert(c, "red");
     out.push("It goes to Red alert: shields raised (" + c.shields + " of " + c.shieldsMax + "), weapons armed.");
   }
@@ -1208,7 +1212,17 @@ const detUsable = (c, on) => usableValues(c).filter(v => !on || !isTrauma(c, v) 
 // a short note for a value's tile or option: "Trauma: 2 Stress"
 const traumaTag = (c, v, on) => (on && isTrauma(c, v) ? "Trauma: " + traumaCost(c, v) + " Stress" : "");
 // comply with a Trauma: a complication, 2 Stress back and 1 more for each potency added to the complication's trait
-const traumaComply = extra => TRAUMA_COMPLY + clamp(parseInt(extra, 10) || 0, 0, 5);
+// None while Fatigued: that recovers only by resting or through another character (Core p. 278, 23rd Century Campaign Guide
+// p. 19; ruling R173)
+// a die may be re-rolled once at most, whatever the reason (Species p. 125 'as normal'; ruling R175). The marks belong to
+// one set of dice: a new roll has a new array
+const rrGone = (roll, i) => !!(roll && roll.rrDone && roll.rrDone.of === roll.dice && roll.rrDone.i.includes(i));
+const rrMark = (roll, picked) => {
+  const was = roll.rrDone && roll.rrDone.of === roll.dice ? roll.rrDone.i : [];
+  roll.rrDone = {of: roll.dice, i: was.concat(picked)};
+};
+const rrLeft = roll => !!(roll && roll.dice) && roll.dice.some((_, i) => !rrGone(roll, i));
+const traumaComply = (extra, tired) => (tired ? 0 : TRAUMA_COMPLY + clamp(parseInt(extra, 10) || 0, 0, 5));
 // challenging a value while Fatigued or Injured makes it a Trauma at the end of the session (p. 21)
 const traumaRisk = c => !!c && c.kind === "pc" && (isFatigued(c) || list(c.injuries).some(j => j && j.sev));
 // every value a Trauma: the character retires (p. 21)
@@ -1487,9 +1501,9 @@ function stardateOf(year, m, d) {
 // ---- Extra actions (pp. 289 and 298): a second major action costs 2 Momentum (an NPC's, 2 Threat) and its task is +1
 // Difficulty; being Directed gives one without the +1. Nobody takes more than two major actions in a round, so either
 // can happen once a round (c.xMaj holds the round). Direct: one leader per side, 1 Momentum (none with Crisis
-// Management), and the leader assists with Control + Command. Only an extra minor action (1 Momentum, Immediate) may add
-// Threat instead (pp. 264, 288). An extra major action isn't Immediate: 2 Momentum, no Threat, and only after a successful
-// task, in any combat (pp. 260, 289, 298; rulings R03 and R98). Direct is Momentum only too (p. 289).
+// Management), and the leader assists with Control + Command. An extra minor action is 1 Momentum: after a successful
+// task in personal combat; Immediate, so Threat too, in ship combat (p. 298; the August 2026 errata took the word off p. 288; R184). An extra major action isn't Immediate: 2 Momentum, no Threat, and only after a successful
+// task, in any combat (pp. 260, 289, 298; rulings R184 and R98). Direct is Momentum only too (p. 289).
 const EXTRA_MAJOR = {cost: 2, diff: 1};
 // Fire at Will (Core p. 161): 1 instead of 2 when both major actions are Attacks. The app knows only this one is, so the
 // roller says so beside the cost
@@ -1612,6 +1626,8 @@ function npcRules(c) {
     // Always the Underdog; Quick, Efficient, and Deadly (A&A pp. 75 and 83): a second major action costs 1, with no +1
     swift: !!find(/^always the underdog\b|^quick, efficient,? and deadly\b/i),
     // "Immune to Pain", or one entry naming several sources ("Immune to Fear and Pain")
+    // Exoplating, Thick Hide (A&A pp. 37 and 61): Protection can take an Injury's severity to 0, and then there is no Injury (R174)
+    toZero: !!find(/^(exoplating|thick hide)\b/i),
     immunePain: sp.some(s => /^immune to\b/i.test(s.n) && /\bpain\b/i.test(s.n)),
     resilient: !!find(/^resilient\b/i),
     fastRecovery: !!find(/^fast recovery\b/i),
@@ -1861,16 +1877,21 @@ function rifleSwitch(c, o, wt) {
   if (o.toRifle && !list(c.drawn).includes(o.rifle)) c.drawn = list(c.drawn).concat(o.rifle);
   return to;
 }
-// ---- NPC squads (Allies and Adversaries p. 11; an optional rule behind its Campaign switch; rulings R150, R151): Minor
+// ---- NPC squads (Allies and Adversaries p. 11; an optional rule behind its Campaign switch; rulings R150, R187): Minor
 // NPCs acting as one, on the leader's card. c.squad = {members: [NPC objects, each with defeated]}; the leader is the card
 // itself. One turn and one set of actions; the leader rolls and each other member standing assists with its own ratings;
 // a squad buys one die at most; attacks +1 severity and extended tasks +1 Impact for every two standing, the leader
-// included (R150); members may be any Minor NPCs (R151).
+// included (R150). House rule, the owner's (R187): a squad is one type of Minor NPC; one may have another weapon (Escalation).
+const fallSev = m => Math.max(1, Math.ceil((+m || 0) / 2)); // A&A p. 17
+const sqKin = (a, b) => {
+  const n = x => String((x && x.name) || "").replace(/\s+(squad|\d+)$/i, "").trim().toLowerCase();
+  return !!a && !!b && (a.src && b.src ? a.src === b.src : n(a) === n(b));
+};
 const squadsOn = () => typeof state !== "undefined" && !!(state && state.campaign && state.campaign.squads);
 const sqMembers = c => list(c && c.squad && c.squad.members).filter(m => m && !m.defeated);
 const sqStanding = c => (c && c.squad ? sqMembers(c).length + (c.defeated ? 0 : 1) : 0);
 const sqBonus = c => Math.floor(sqStanding(c) / 2);
-// the assist dice: each member standing, with its own ratings (Core p. 255; ruling R151). They use the leader's attribute and
+// the assist dice: each member standing, with its own ratings (Core p. 255). They use the leader's attribute and
 // department unless the GM picks others: an assistant needn't use the same (p. 256)
 const sqAssists = (c, attr, dept) =>
   sqMembers(c).map(m => {

@@ -23,9 +23,9 @@ const scPowerNote = (c, a) =>
     : "";
 const STATION_ACTS = [
   {k: "regen", st: "Operations", n: "Regenerate Shields", roll: ["control", "engineering"], assist: ["structure", "engineering"], reserve: true,
-    diff: c => 2 + (c.shields === 0 ? 1 : 0), s: "Shields back equal to the roller's Engineering, +2 for each Momentum spent. 1 harder at 0 shields. Uses Reserve Power."},
+    diff: c => Math.max(0, 2 + (c.shields === 0 ? 1 : 0) - (hasTalent(c, "Regenerative Shielding") ? 1 : 0)), s: "Shields back equal to the roller's Engineering, +2 for each Momentum spent. 1 harder at 0 shields. Uses Reserve Power."},
   {k: "regain", st: "Operations", n: "Regain Power", roll: ["control", "engineering"], diff: c => regainDiff(c, 1 + (c.regainTries || 0) + (list(c.conds).includes("regain") ? 1 : 0)),
-    s: "Reserve Power back. 1 harder for each try this scene. It may Succeed at Cost."},
+    show: c => c.side !== "gm", s: "Reserve Power back. 1 harder for each try this scene. It may Succeed at Cost."},
   {k: "freeO", st: "Operations", n: "Break free: modulate the shields", held: true, roll: ["insight", "engineering"], assist: ["structure", "security"], diff: c => c.tractorStr || 2,
     s: "This ship is held by a tractor beam. Success frees it.", done: "the ship breaks free of the tractor beam."},
   // saucer separation (Core p. 196): the Galaxy's kind is a roll, the emergency kind isn't; rejoining is a major action, no roll
@@ -53,7 +53,7 @@ const STATION_ACTS = [
   {k: "cloak", st: "Tactical", n: "Cloak", roll: ["control", "engineering"], assist: ["engines", "security"], diff: c => cloakDiff(c), reserve: true, show: c => hasCloak(c) && !c.cloaked, done: "the ship cloaks.",
     s: "A major action. Cloaked, it can't attack and can't be attacked unless found; its shields are down. Uses Reserve Power (an NPC ship needs none)."},
   {k: "decloak", st: "Tactical", n: "Decloak", minor: true, show: c => !!c.cloaked,
-    s: "A minor action. The shields return at their previous total (shields lowered before it cloaked stay lowered)."},
+    s: "A minor action. The shields stay down until someone raises them: Prepare, another minor action."},
   {k: "found", st: "Tactical", n: "Found some other way", go: c => (list(c.foundBy).includes("*") ? "Hidden again" : "They can target it"), show: c => !!c.cloaked,
     s: "The GM's call (p. 220 allows any way of detecting it): every ship may target it. The book gives no Difficulty for this, so pick one: +2 like Reveal, +1 like Anti-Cloak Sensors, or none."},
   {k: "mod", st: "Tactical", n: "Modulate Shields", cond: "mod", s: "No roll: +2 Resistance until the next turn of whoever took it (Tactical Countermeasures: plus their Security). Not at 0 shields."},
@@ -82,7 +82,7 @@ const STATION_ACTS = [
   {k: "moved", st: "Helm", n: "It moved", go: "It moved", show: c => !!c.cloaked && list(c.foundBy).some(x => x !== "*"),
     s: "This cloaked ship has moved: the ships that found it with Reveal lose it (p. 304)."},
   {k: "warp", st: "Helm", n: "Warp", roll: ["control", "conn"], assist: ["engines", "conn"], diff: () => 1, reserve: true,
-    s: "Moves as many zones as Engines, or leaves the battle. Needs Reserve Power and a Prepare minor action first."},
+    s: "Moves as many zones as Engines, or leaves the battle. Needs a Prepare minor action first, and uses Reserve Power or power already rerouted to Engines (an NPC ship needs neither)."},
   {k: "rally", st: "Command", n: "Rally", roll: ["presence", "command"], diff: () => 0, s: "Generates Momentum to use now or save for the group."}
 ];
 Object.assign(SHIP_COND, {
@@ -165,6 +165,11 @@ function moreBtn(crew, c) {
 }
 // the systems Reserve Power can go to: a small craft's two (p. 232); never Weapons with Independent Weapon Power (TM p. 15)
 const rerouteSys = c => (isSmallCraft(c) ? Object.values(SC_POWER) : SYS).filter(k => !(k === "weapons" && hasTalent(c, "Independent Weapon Power")));
+// no power for this action: a players' ship needs Reserve Power (Warp also takes power already rerouted to Engines, Core pp.
+// 295 and 302; R180); an NPC ship needs its charge for two of them only (R179)
+// Regenerative Shielding (24th Century Campaign Guide p. 23): Regenerate Shields needs none and is 1 easier
+const stFree = (c, a) => a.k === "regen" && hasTalent(c, "Regenerative Shielding");
+const stPowerOff = (c, a) => !!a.reserve && !stFree(c, a) && (c.side === "gm" ? POWER_GM.includes(a.k) && !powerLeft(c) : !c.reserve && !(a.k === "warp" && rerouteOn(c, "engines")));
 function stationsDlg(c) {
   panelPart("ship");
   dlg.stShip = c.id;
@@ -188,7 +193,7 @@ function stationsDlg(c) {
           // an NPC ship has no Reserve Power but may still Warp, unless its Engines have an unpatched breach (Technical
           // Manual p. 19, the owner's answer 7 of 2026-12-10)
           const protoWarp = a.k === "warp" && c.cloaked && cloakProto(c), // the T'Liss's early cloak (p. 208)
-            off = protoWarp || (a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0) || (isSmallCraft(c) && SC_POWER[a.k] ? scPowerOff(c, a) : a.reserve && c.side !== "gm" && !c.reserve),
+            off = protoWarp || (a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0) || (isSmallCraft(c) && SC_POWER[a.k] ? scPowerOff(c, a) : stPowerOff(c, a)),
             upOff = a.k === "shields" && c.cloaked && c.shieldsDown, // down while cloaked (p. 220)
             need = (a.target && !foes.length) || (a.noStruct && sepBlocked(c));
           return html`<div class="stAct"><p><b>${rare ? a.st + ": " + a.n : a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}${scPowerNote(c, a)}</p><div class="cardBtns">${
@@ -206,16 +211,22 @@ function stationsDlg(c) {
                 }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
               : a.sys
                 ? html`<label class="sr" for="stSys">System</label><select id="stSys">${rerouteSys(c).map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>${isSmallCraft(c) ? html`<p class="hint">A small craft reroutes power only to enable Warp (Engines) or Regenerate Shields (Structure), with no other benefit (p. 232).</p>` : ""}<button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${moreBtn(crew, c)}${
-                    c.side !== "gm" && hasTalent(c, "Secondary Reactors") && !c.secUsed ? html`${immSel("stSec", 2, "Secondary Reactors (once a scene): keep Reserve Power")}` : ""
+                    hasTalent(c, "Secondary Reactors") && !c.secUsed
+                      ? c.side === "gm"
+                        ? state.threat >= 2
+                          ? html`<label class="chk"><input id="stSecG" type="checkbox"> Secondary Reactors (once a scene): spend 2 Threat, keep Reserve Power</label>`
+                          : ""
+                        : html`${immSel("stSec", 2, "Secondary Reactors (once a scene): keep Reserve Power")}`
+                      : ""
                   }`
                 : a.alert
                   ? html`<label class="sr" for="stAlert">Alert status</label><select id="stAlert">${ALERTS.map(([k, n]) => html`<option value="${k}"${k === (c.alert || "none") ? " selected" : ""}>${n}</option>`)}</select><button type="button" class="btn" data-sta="alert">Declare</button>`
                 : a.minor
-                  ? html`<button type="button" class="btn" data-sta="${a.k}"${upOff ? " disabled" : ""}>${a.k === "decloak" ? "Decloak" : a.k === "shields" ? (c.shieldsDown ? "Raise shields" : "Lower shields") : c.disarmed ? "Arm weapons" : "Disarm weapons"}</button>${upOff ? html`<p class="hint">Not while cloaked: the shields are down.</p>` : ""}`
+                  ? html`<button type="button" class="btn" data-sta="${a.k}"${upOff ? " disabled" : ""}>${a.k === "decloak" ? "Decloak" : a.k === "shields" ? (c.shieldsDown ? "Raise shields" : "Lower shields") : c.disarmed ? "Arm weapons" : "Disarm weapons"}</button>${a.k === "decloak" ? (c.side === "gm" ? (state.threat >= 1 ? html`<label class="chk"><input id="stUpG" type="checkbox"> Raise shields too: an extra minor action, 1 Threat</label>` : "") : html`${immSel("stUp", 1, "Raise shields too (an extra minor action)")}`) : ""}${upOff ? html`<p class="hint">Not while cloaked: the shields are down.</p>` : ""}`
                   : a.cond
                 ? html`${a.cond === "dfire" && !list(c.conds).includes("dfire") && energyWeps(c).length > 1 ? html`<label class="sr" for="stDfW">Energy weapon</label><select id="stDfW">${energyWeps(c).map(w => html`<option>${w.name}</option>`)}</select>` : ""}<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${(a.not && list(c.conds).includes(a.not)) || (a.cond === "mod" && !c.shields && !list(c.conds).includes("mod")) || (a.cond === "dfire" && !energyWeps(c).length) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) + (condOld(c, a.cond) ? ", last round: take it again" : "") : "Mark it"}</button>`
                 : ""
-          }</div>${protoWarp ? html`<p class="hint">Its early cloak can't be used at warp (p. 208): decloak first.</p>` : a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0 ? html`<p class="hint">An unpatched Engines breach stops an NPC ship going to warp (Technical Manual p. 19).</p>` : off && !(isSmallCraft(c) && SC_POWER[a.k]) ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${
+          }</div>${protoWarp ? html`<p class="hint">Its early cloak can't be used at warp (p. 208): decloak first.</p>` : a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0 ? html`<p class="hint">An unpatched Engines breach stops an NPC ship going to warp (Technical Manual p. 19).</p>` : off && !(isSmallCraft(c) && SC_POWER[a.k]) ? html`<p class="hint">${c.side === "gm" ? "Reserve Power is used: an NPC ship has one charge a scene (house rule)." : "Reserve Power is used: Regain Power first."}</p>` : ""}${
             a.k === "reveal" && state.chars.some(x => x.sceneId === c.sceneId && x.cloaked && x !== c && hasTalent(x, "Reduced Sensor Silhouette"))
               ? html`<p class="hint">A hidden ship here has Reduced Sensor Silhouette: detecting it is 1 harder (p. 225).</p>`
               : a.k === "scan" && foes.some(x => hasTalent(x, "Reduced Sensor Silhouette"))
@@ -309,12 +320,13 @@ onDlg("sta", b => {
     condsTurnStart(by || (c.side === "gm" ? c : null));
     const who = by ? " (" + by.name + ")" : "";
     if (a.k === "reroute") {
-      if (c.side !== "gm" && !c.reserve) return;
+      if (!powerLeft(c)) return;
       if (!rerouteSys(c).includes($("#stSys").value)) return;
       const sys = $("#stSys").value,
         more = !!($("#stMore") && $("#stMore").checked && state.momentum >= 2) && $("#stSys2").value !== sys ? $("#stSys2").value : "", // More Power! (p. 160)
         sec = immOn("stSec"), // Secondary Reactors, once a scene (p. 225): Immediate, so the player may add Threat (p. 264)
-        secM = immM("stSec");
+        secM = immM("stSec"),
+        secG = c.side === "gm" && !!$("#stSecG") && $("#stSecG").checked && state.threat >= 2;
       let secT = "";
       rerouteAdd(c, sys);
       if (more) {
@@ -322,17 +334,35 @@ onDlg("sta", b => {
         state.momentum -= 2;
       }
       if (c.side !== "gm") c.reserve = sec;
+      else if (secG) {
+        threatSpent(2);
+        state.threat -= 2;
+        c.secUsed = true;
+        secT = "2 Threat";
+      } else c.powUsed = true;
       if (sec) {
         secT = immPay(2, secM);
         c.secUsed = true;
       }
       addLog(
-        c.name + ": Reserve Power rerouted to " + cap(sys) + who + (more ? " and " + cap(more) + " (More Power!: 2 Momentum)" : "") + (isSmallCraft(c) ? ", to enable " + (sys === "engines" ? "Warp" : "Regenerate Shields") + " (a small craft, p. 232)." : ". The next task each assists: the ship's die counts as a 1, each complication as two.") + (sec ? " Secondary Reactors: " + secT + ", Reserve Power back." : ""),
+        c.name + ": Reserve Power rerouted to " + cap(sys) + who + (more ? " and " + cap(more) + " (More Power!: 2 Momentum)" : "") + (isSmallCraft(c) ? ", to enable " + (sys === "engines" ? "Warp" : "Regenerate Shields") + " (a small craft, p. 232)." : ". The next task each assists: the ship's die counts as a 1, each complication as two.") + (secT ? " Secondary Reactors: " + secT + ", Reserve Power back." : ""),
         c.sceneId
       );
     } else if (a.k === "decloak") {
+      const upG = !!$("#stUpG") && $("#stUpG").checked && state.threat >= 1,
+        up = upG || immOn("stUp"),
+        upM = immM("stUp");
       cloakOff(c);
-      addLog(c.name + " decloaks" + who + ". " + (c.shieldsDown ? "Its shields were lowered before it cloaked: Prepare at Tactical raises them." : "Its shields return: " + c.shields + " of " + c.shieldsMax + "."), c.sceneId);
+      let paid = "";
+      if (up && c.shieldsDown) {
+        if (upG) {
+          threatSpent(1);
+          state.threat -= 1;
+          paid = "1 Threat";
+        } else paid = immPay(1, upM);
+        shieldsToggle(c);
+      }
+      addLog(c.name + " decloaks" + who + ". " + (paid ? "An extra minor action (" + paid + ") raises its shields: " + c.shields + " of " + c.shieldsMax + "." : "Its shields are down until someone raises them: Prepare at Tactical (Core pp. 220 and 305)."), c.sceneId);
     } else if (a.k === "shields") {
       if (c.cloaked && c.shieldsDown) return; // down while cloaked (p. 220)
       addLog(c.name + (shieldsToggle(c) ? " lowers its shields" : " raises its shields, " + c.shields + " of " + c.shieldsMax) + who + ".", c.sceneId);
@@ -370,9 +400,9 @@ onDlg("sta", b => {
   const act = {kind: a.k, id: c.id, target: a.target && $("#stT") ? $("#stT").value : ""};
   if (b.dataset.ok) {
     // rolled elsewhere: it costs the same as a roll here (shipActRoll)
-    if (a.k === "regen" && c.side !== "gm") {
-      if (isSmallCraft(c)) rerouteUse(c, SC_POWER.regen);
-      else c.reserve = false;
+    if (a.k === "regen" && !stFree(c, a)) {
+      if (isSmallCraft(c) && c.side !== "gm") rerouteUse(c, SC_POWER.regen);
+      else powerUse(c);
     }
     if (a.k === "regain") {
       c.regainTries = (c.regainTries || 0) + 1;
@@ -389,7 +419,15 @@ function shipActRoll(c, a, act) {
     // a small craft uses the power rerouted for it (p. 232); used up first, so the ship's die is rolled as usual
     rerouteUse(c, SC_POWER[a.k]);
     addLog(c.name + ": the power rerouted to " + cap(SC_POWER[a.k]) + " goes to " + a.n + " (a small craft); the ship's die is rolled as usual.", c.sceneId);
-  } else if (a.reserve && c.side !== "gm") {
+  } else if (stFree(c, a)) {
+    // no power needed
+  } else if (a.reserve && c.side === "gm") {
+    if (POWER_GM.includes(a.k)) powerUse(c);
+  } else if (a.k === "warp" && rerouteOn(c, "engines")) {
+    // the charge was spent on Reroute Power; it goes on the warp, and the ship's die is rolled as usual (R180)
+    rerouteUse(c, "engines");
+    addLog(c.name + ": the power rerouted to Engines goes to Warp; the ship's die is rolled as usual.", c.sceneId);
+  } else if (a.reserve) {
     // the action uses the ship's Reserve Power; Improved Warp Drive (Core p. 224): going to warp, a d20 at or under
     // Engines keeps it
     const v = a.k === "warp" && hasTalent(c, "Improved Warp Drive") ? d20() : 0;

@@ -156,7 +156,7 @@
   "group": "Weapons and armour",
   "page": 243,
   "summary": "Statistics for common melee and ranged weapons.",
-  "explain": "The Opportunity cost applies when a player character fetches the weapon under time pressure. The Escalation cost always applies. 'Not available' weapons are not Starfleet issue: a character gets one only at the GM's discretion, usually through a task (p. 239).",
+  "explain": "The Opportunity cost applies when a player character fetches the weapon under time pressure. The Escalation cost always applies. 'Not available' weapons are not Starfleet issue: a character gets one only at the GM's discretion, usually through a task (p. 239). The rifles' Escalation of 2 is this table's ruling, from the general rule for rifles on that page.",
   "table": {
    "columns": [
     "Weapon",
@@ -283,7 +283,7 @@
      "4",
      "2H",
      "Accurate, Intense",
-     "Not available"
+     "Not available, Escalation 2"
     ],
     [
      "Disruptor pistol",
@@ -301,7 +301,7 @@
      "5",
      "2H",
      "Accurate, Intense",
-     "Not available"
+     "Not available, Escalation 2"
     ],
     [
      "Jem'Hadar plasma pistol",
@@ -319,7 +319,7 @@
      "5",
      "2H",
      "Accurate, Debilitating",
-     "Not available"
+     "Not available, Escalation 2"
     ]
    ]
   },
@@ -434,7 +434,7 @@
     [
      "Universal translator",
      "In communicators; separate unit Opportunity 1",
-     "Built into Starfleet communicators since the late 23rd century. Without one, no conversation with unknown languages."
+     "Built into Starfleet communicators from 2200 on (Technical Manual p. 49). Without one, no conversation with unknown languages."
     ],
     [
      "Plasma torch, mass spectrometer, beacon, holo-imager",

@@ -118,7 +118,7 @@
   "summary": "A once-per-scene surge of spare energy that either boosts one ship action or pays for certain big ones.",
   "explain": "A ship either has Reserve Power or does not. It starts every scene with it. Once used it is gone until someone at operations or in engineering succeeds at the Regain Power action.\nUsed as a boost, through the Reroute Power action: the next time the chosen system assists a task, the ship's die counts as a rolled 1, which is two successes. The risk is that every complication on that task counts twice.\nUsed as fuel: Regenerate Shields and going to Warp cannot be attempted without spending it. In those cases the ship's die is rolled normally.",
   "details": [
-   "NPC ships have no Reserve Power, but count as having it for the Warp action unless their Engines are breached (TM p. 19).",
+   "NPC ships go to Warp without Reserve Power, unless their Engines are breached (Technical Manual p. 19), and cloak without it. House rule: each has one charge a scene, for Reroute Power or Regenerate Shields; the book gives them none (Core p. 296).",
    "A shaken ship that takes the 'losing power' result loses it."
   ],
   "keywords": [
@@ -426,7 +426,7 @@
   "details": [
    "Turns per round equal the ship's Scale.",
    "In a round, the ship may make only one task assisted by each system. Each further task with the same system costs 1 Threat.",
-   "NPC ships have no Reserve Power, but count as having it for the Warp action unless their Engines are breached (TM p. 19).",
+   "NPC ships go to Warp without Reserve Power, unless their Engines are breached (Technical Manual p. 19), and cloak without it. House rule: each has one charge a scene, for Reroute Power or Regenerate Shields; the book gives them none (Core p. 296).",
    "When shaken, an NPC ship always takes Brace for Impact.",
    "An NPC ship is defeated by more breaches than its Scale, or by more breaches to one system than half its Scale (p. 348). At your discretion, critical damage simply destroys it.",
    "Very large ships (Scale 7 and up): take every turn, or only as many as the players took and convert each spare turn into an extra die, or take as many as the scene needs and narrate the rest."

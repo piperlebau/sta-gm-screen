@@ -802,9 +802,9 @@ onDlg(["r=shiphit", "r=shipback"], b => {
     if (hasQ(f.qs, "Dampening"))
       [T]
         .concat(x.area)
-        .filter(s => s.side !== "gm" && s.reserve)
+        .filter(powerLeft)
         .forEach(s => {
-          s.reserve = false;
+          powerUse(s);
           out.push("Dampening: " + s.name + " loses Reserve Power.");
         });
     if (x.per) {

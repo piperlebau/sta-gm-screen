@@ -25,6 +25,16 @@ const ptPays = c => !!c && !isShip(c) && !isCrew(c) && (holdsPT(c) || !!linkOf(c
 // c pays n Threat now (Core pp. 346 and 347; rules.js threatPay): Personal Threat first for an NPC that holds it, then the
 // pool for an adversary, or added to the pool for the crew and allies. Applied only when ok. Returns the split, with
 // note: what Interlink Node and Nalok's rule did (npcPaid), for the caller's log line.
+// an Escalation option's Threat: an adversary's comes out of the GM's pool; an ally's is added to it, or paid from their
+// Personal Threat (Core p. 347; R191). Returns the words for the log
+function escTake(c, k) {
+  if (c.ally) {
+    const pay = payThreat(c, k, true);
+    return [pay.personal ? pay.personal + " Personal Threat" : "", pay.add ? pay.add + " Threat added" : ""].filter(Boolean).join(", ") || "no Threat";
+  }
+  state.threat = Math.max(0, state.threat - k);
+  return k + " Threat spent";
+}
 function payThreat(c, n, crew) {
   const pay = threatPay(c, n, state.threat, crew, ptPays(c));
   if (pay.ok) {
@@ -202,18 +212,18 @@ function npcChips(c) {
   }${ex.map((n, i) =>
     escAdded(c, n)
       ? html`<span class="chip">${n}: added (Escalation)</span>`
-      : html`<button class="chip" data-c="esc${String(i)}" aria-label="Add ${n} for ${String(escCost(c, n))} Threat as it enters the scene (Escalation, Core p. 347)" title="The book adds it when the NPC is brought into the scene">${n}: add for ${String(escCost(c, n))} Threat</button>`
+      : html`<button class="chip" data-c="esc${String(i)}" aria-label="Add ${n} for ${String(escCost(c, n))} Threat as it enters the scene (Escalation, Core p. 347)" title="The book adds it when the NPC is brought into the scene">${n}: ${c.ally ? "+" + String(escCost(c, n)) + " Threat (an ally)" : "add for " + String(escCost(c, n)) + " Threat"}</button>`
   )}`;
 }
 // make a squad, or add to one: the other Minor NPCs here, ticked, join this card's squad (Allies and Adversaries p. 11)
 function squadDlg(c) {
   dlg.sqFor = c.id;
-  const others = state.chars.filter(x => x !== c && x.kind === "minor" && !x.squad && x.sceneId === c.sceneId && !x.defeated && !isShip(x));
+  const others = state.chars.filter(x => x !== c && x.kind === "minor" && !x.squad && x.sceneId === c.sceneId && !x.defeated && !isShip(x) && sqKin(x, c));
   openDlg(
     c.squad ? "Add to " + c.name + "'s squad" : "Make a squad led by " + c.name,
-    html`<p>The Minor NPCs in one zone act as one squad: one turn, the leader rolls and every other member assists. Five or fewer works best.</p>
+    html`<p>Minor NPCs of one type in the same zone act as one squad: one turn, the leader rolls and every other member assists. Five or fewer works best.</p>
       ${others.map(x => html`<label class="chk"><input type="checkbox" class="sqPick" value="${x.id}"${others.length + sqStanding(c) <= 5 ? " checked" : ""}> ${x.name}</label>`)}
-      <p class="cite">Rules: Allies and Adversaries p. 11.</p>`,
+      <p class="cite">Rules: Allies and Adversaries p. 11. One type per squad is this table's house rule; the book allows any Minor NPCs in the zone.</p>`,
     c.squad ? "Add to the squad" : "Make the squad",
     () => {
       const L = charById(dlg.sqFor);
@@ -264,7 +274,7 @@ function npcBtns(c) {
     R.fastRecovery && list(c.injuries).some(j => j.sev) ? html`<button class="btn" data-c="fastrec">Fast Recovery</button>` : ""
   }${hasTalent(c, "Threat Gesture") && !c.defeated && c.gestured !== c.sceneId ? html`<button class="btn" data-c="gesture">Threat Gesture</button>` : ""}${
     commodoreOk(c) ? html`<button class="btn" data-c="commodore">Commodore: give 1 Determination</button>` : ""
-  }<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>${c.ally ? html`<button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${sqBtns(c)}`;
+  }<button class="btn" data-c="ally" aria-pressed="${String(!!c.ally)}">${c.ally ? "Ally" : "Adversary"}</button>${c.ally ? html`<button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}" title="An ally who follows the crew has no turn of their own; one who acts on their own takes a turn on the crew's side">${c.unctl ? "Follows the crew" : "Takes a turn"}</button>` : ""}${sqBtns(c)}`;
 }
 // NPC squads (Allies and Adversaries p. 11): form one from the Minor NPCs here, and the squad's own actions
 function sqBtns(c) {
@@ -484,29 +494,30 @@ $("#roster").addEventListener("click", ev => {
       addLog(c.name + " now spends " + (c.poolFirst ? "the pool first, keeping Personal Threat." : "Personal Threat first.") + " (Core p. 346)", c.sceneId);
     } else if (a === "ally") {
       c.ally = !c.ally;
-      c.unctl = c.ally; // until a player runs them (A&A p. 19; ruling R14)
-      addLog(c.name + (c.ally ? " is an ally in this scene, using group Momentum and adding Threat as a player would (Core p. 347), and follows the crew: no turn of their own, but they act when Directed and may assist once a round (A&A p. 19, Core p. 145)." : " is an adversary again."), c.sceneId);
+      c.unctl = c.ally; // follows the crew until the GM says they take a turn (R185)
+      addLog(c.name + (c.ally ? " is an ally in this scene, using group Momentum and adding Threat as a player would (Core p. 347), and follows the crew: no turn of their own. They take minor actions and may assist once a round; a major action with a task above Difficulty 0 needs Direct (A&A p. 19, Core p. 145). A superior or anyone acting on their own: tap Follows the crew." : " is an adversary again."), c.sceneId);
     } else if (/^esc\d+$/.test(a)) {
       const n = escOpts(c)[+a.slice(3)];
       if (!n || escAdded(c, n)) return;
-      // the GM spends 1 Threat, for an ally too: Escalation is the GM's spend, not the NPC's own ability (p. 347; ruling R105)
+      // the GM spends the Threat; an ally's Escalation adds it instead, since arming them raises the danger (p. 347; R191), or
+      // comes from their Personal Threat
       const k = escCost(c, n);
-      if (state.threat < k) {
+      if (!c.ally && state.threat < k) {
         openDlg("Escalation", html`<p>Adding ${n} costs ${String(k)} Threat, and the pool holds ${String(state.threat)}.</p>`, null, null, null);
         $("#dlgCancel").textContent = "Close";
         return;
       }
-      state.threat -= k;
+      const how = escTake(c, k);
       c.esc = list(c.esc).concat(n);
-      addLog(c.name + " gets " + n + " (Escalation, " + k + " Threat, Core p. 347).", c.sceneId);
+      addLog(c.name + " gets " + n + " (Escalation, " + how + ", Core p. 347).", c.sceneId);
       pools();
     } else if (a === "unctl") {
       // a supporting character no player is playing this scene (Core pp. 144 and 145): no turn, no Avoid Injury, and a
-      // player character's Injury can be passed to them. An allied NPC works the same for turns (A&A p. 19; ruling R14)
+      // player character's Injury can be passed to them. An allied NPC who follows the crew works the same for turns (A&A p. 19; R14, R185)
       c.unctl = !c.unctl;
       if (c.unctl) c.playedBy = ""; // the phone goes back to its own character (playercast.js)
       if (c.ally)
-        addLog(c.name + (c.unctl ? " is uncontrolled: no turn of their own, but they act when Directed and may assist once a round (A&A p. 19, Core p. 145)." : " is run by a player, taking that player's turn instead of their own character (A&A p. 19, Core p. 144)."), c.sceneId);
+        addLog(c.name + (c.unctl ? " follows the crew: no turn of their own. They take minor actions and may assist once a round; a major action with a task above Difficulty 0 needs Direct (A&A p. 19, Core p. 145)." : " takes a turn on the crew's side (Core p. 277). If a player runs them, it is instead of that player's own character's turn (Core p. 144)."), c.sceneId);
       else addLog(c.name + (c.unctl ? " is uncontrolled: no turn of their own; they follow orders, can't avoid Injuries, and may take a player character's Injury (Core p. 145)." : " is played by a player this scene."), c.sceneId);
     } else if (a === "defy") {
       // Intense Defiance (Kellerun, Species p. 60): once a mission, on becoming Fatigued, add 2 Threat to recover 1 Stress
@@ -639,10 +650,11 @@ const hitStun = () => !$("#hType") || $("#hType").value !== "Deadly";
 // Get Down! (Core p. 161): the holder and allies within Close range, in cover, +1 Protection (ticked by the GM: no zones)
 const coverProt = () => ($("#hCover") && $("#hCover").checked ? 1 : 0) + ($("#hGetDown") && $("#hGetDown").checked ? 1 : 0);
 const getDownWho = c => (isCrew(c) ? state.chars.filter(x => x.sceneId === c.sceneId && isCrew(x) && hasTalent(x, "Get Down!")).map(x => x.name) : []);
-const hitSev = c => Math.max(1, num("hSev", 3) - (pierced() ? 0 : protOf(c, hitStun()) + coverProt()));
+const hitSev = c => Math.max(npcRules(c).toZero && !pierced() ? 0 : 1, num("hSev", 3) - (pierced() ? 0 : protOf(c, hitStun()) + coverProt()));
 // what stops an Injury before any choice to avoid it (Core pp. 351 and 352): Invulnerable (unless its weakness is used),
 // Immune to Pain against Stun, and Resilient's d20
 function hitGate(c, R) {
+  if (R.toZero && hitSev(c) === 0) return {o: '<button type="button" class="btn pri" data-h="zero">No Injury</button>', note: " Its Protection takes the severity to 0, so there is no Injury (A&A pp. 37 and 61)."};
   const f = ((c.attributes || {}).fitness || 0);
   if (R.invulnerable && !($("#hWeak") && $("#hWeak").checked)) {
     const v = R.invulnerable,
@@ -699,12 +711,12 @@ function hitDlg(c) {
   dlg.resil = null; // Resilient's d20, once rolled (p. 352)
   openDlg(
     rankName(c, true) + " is hit",
-    html`<div id="hHead" class="hHead"></div><p id="hOut" class="out"></p><div id="hOpts" class="hOpts"></div><p class="k-group-label hEditL">The hit</p>${field("hSev", "Severity of the attack or hazard", 3, 1, 9)}<label for="hType">Injury type</label><select id="hType">
+    html`<div id="hHead" class="hHead"></div><p id="hOut" class="out"></p><div id="hOpts" class="hOpts"></div><p class="k-group-label hEditL">The hit</p>${field("hSev", "Severity of the attack or hazard", 3, 1, 30)}<label for="hType">Injury type</label><select id="hType">
       <option>Stun</option><option>Deadly</option></select><label for="hName">Name of the injury, if it lands</label>
       <input id="hName" type="text" placeholder="Disruptor burn">
       ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${getDownWho(c).length ? html`<label class="chk"><input id="hGetDown" type="checkbox"> Get Down! (${getDownWho(c).join(", ")}): in cover, within Close range of them: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone || getDownWho(c).length ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
       ${isCrew(c) && hasTalent(c, "Adaptive Shielding") ? html`<label class="chk"><input id="hEnergy" type="checkbox"> An energy weapon: roll for Adaptive Shielding first</label>` : ""}${c.kind === "minor" && !hasTalent(c, "Durable") ? html`<label class="chk"><input id="hTough" type="checkbox"> Tougher than they look: a trait lets this Minor NPC avoid it</label>` : ""}
-      <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>${medusaBtn(c)}${
+      <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>${isShip(c) ? "" : html`<div class="trkBtns hFall"><label for="hFall">A fall: metres</label><input id="hFall" class="eText" type="number" inputmode="numeric" min="1" max="60" placeholder="9"><button type="button" class="btn" data-h="fall">Use</button></div>`}${medusaBtn(c)}${
         c.squad && sqMembers(c).length && !c.defeated
           ? html`<p class="k-group-label">The squad: who falls? Each after the first costs the attacker 2 Momentum.</p>${sqWho(c).map((w, i) => html`<label class="chk"><input class="hSqW" type="checkbox" value="${w.k}"${raw(i ? "" : " checked")}> ${w.name}${w.k === "L" ? " (leader)" : ""}</label>`)}<label class="chk"><input id="hSqA" type="checkbox"> An Area weapon: 1 Momentum each, not 2</label>`
           : ""
@@ -713,7 +725,7 @@ function hitDlg(c) {
           ? html`<div class="trkBtns"><button type="button" class="btn" data-bwg="go">Because We Feel Like It: gain 1 Determination for being attacked (once an adventure)</button></div>`
           : ""
       }
-      <p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}${passWho(c).length || uncontrolled(c) ? ", 145" : ""}${karagiteOk(c, hitMission()) ? ", 173" : ""}; Chilling${c.kind === "minor" ? ", Tougher than they Look" : ""}${npcRules(c).pff ? ", Personal Force Field" : ""}: Allies and Adversaries${isCrew(c) && (stunImmune(speciesName(c)) || defiant(speciesName(c)) || hasTalent(c, "Adaptive Shielding") || hasTalent(c, "Familiar with Suffering")) ? "; Species Sourcebook" : ""}.</p>`,
+      <p class="cite">Rules: a fall, Allies and Adversaries p. 17 and Core p. 287; Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}${passWho(c).length || uncontrolled(c) ? ", 145" : ""}${karagiteOk(c, hitMission()) ? ", 173" : ""}; Chilling${c.kind === "minor" ? ", Tougher than they Look" : ""}${npcRules(c).pff ? ", Personal Force Field" : ""}: Allies and Adversaries${isCrew(c) && (stunImmune(speciesName(c)) || defiant(speciesName(c)) || hasTalent(c, "Adaptive Shielding") || hasTalent(c, "Familiar with Suffering")) ? "; Species Sourcebook" : ""}.</p>`,
     null,
     null,
     () => {
@@ -816,6 +828,15 @@ function medusaBtn(c) {
   const g = medusanGaze(speciesName(c));
   return html`<button type="button" class="btn" data-h="medusa">They saw a Medusan's form: Deadly ${String(g.sev)}, Piercing</button><p class="sub">Unless they wear a protective visor. Debilitating; telepathic species take Severity 3. A Medusan who shows its form on purpose to do harm adds 1 Threat for each creature it affects (Species p. 81).</p>`;
 }
+// a fall from a known height (A&A p. 17): Deadly, severity half the metres rounded up; it can be avoided. R176
+onDlg("h=fall", () => {
+  const m = Math.floor(+$("#hFall").value || 0);
+  if (!dlg.hitChar || m < 1) return $("#hFall").focus();
+  $("#hSev").value = String(fallSev(m));
+  $("#hType").value = "Deadly";
+  if (!$("#hName").value.trim()) $("#hName").value = "Fall";
+  if ($("#dlgBody").oninput) $("#dlgBody").oninput();
+});
 onDlg("h=medusa", () => {
   const c = dlg.hitChar;
   if (!c) return;
@@ -923,10 +944,11 @@ function applyHit(c, h, a) {
     x.injuries.push({name: h.name || type + " injury", type, sev, taken: true});
     x.defeated = true;
     addLog(c.name + "'s Injury goes to " + x.name + ", an uncontrolled supporting character, who is Defeated" + (type === "Deadly" ? " and needs medical attention or dies" : "") + " (Core p. 145).", c.sceneId);
-  } else if (a === "none" || a === "inv" || a === "pain" || a === "resok" || a === "jh") {
+  } else if (a === "none" || a === "zero" || a === "inv" || a === "pain" || a === "resok" || a === "jh") {
     const R = npcRules(c);
-    let why =
-      a === "pain"
+    let why = a === "zero"
+      ? "takes no Injury: its Protection takes the severity to 0 (Allies and Adversaries pp. 37 and 61)"
+      : a === "pain"
         ? "is Immune to Pain: the Stun Injury has no effect (Core p. 351)"
         : a === "jh"
           ? "is a Jem'Hadar: Perfect Soldier means no Stun Injuries (Species p. 58)"
@@ -1453,7 +1475,7 @@ document.addEventListener("click", ev => {
   renderScene();
 });
 // quick picks for the trait box (council M10): story traits on one character, such as a lost communicator (Core p. 247:
-// without it they can't call the ship, and since the late 23rd century it is also their universal translator)
+// without it they can't call the ship, and from 2200 it is also their universal translator, R177)
 function traitSuggest() {
   const dl = $("#traitSug");
   if (!dl) return;
@@ -1797,6 +1819,7 @@ function endScene(newName, into) {
     c.pthreat = c.pthreatMax || 0; // p. 346
     if (isShip(c) && !noRest) {
       c.shields = c.shieldsMax; // p. 308
+      c.powUsed = false; // an NPC ship's charge (R179)
       if (c.side !== "gm") c.reserve = true; // a ship starts each scene with Reserve Power (pp. 185 and 319)
       c.persist = [];
       c.sysUsed = {};

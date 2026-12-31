@@ -86,7 +86,7 @@ const SHEETS = [
         t: "Choose who acts first: normally a player character.",
         note: "Pick the one the story points to, or the highest Daring if that is unclear. If the NPCs clearly have the jump, as in an ambush, an NPC can go first. If it's unclear, 1 Threat lets an NPC go first."
       },
-      {t: "That character takes one major action and one minor action.", note: "A second minor action costs 1 Momentum (p. 288). When they're done, press Turn done on the board, or tap their turn word in In this scene.", try: "Tap Ready on the test character's row."},
+      {t: "That character takes one major action and one minor action.", note: "After a successful task, a second minor action costs 1 Momentum (p. 288). When they're done, press Turn done on the board, or tap their turn word in In this scene.", try: "Tap Ready on the test character's row."},
       {
         opt: "squads",
         t: "A squad takes one turn together: the leader rolls, and each member still standing assists with its own ratings.",

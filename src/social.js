@@ -3,7 +3,8 @@
 // - The asker rolls first; their successes, +1 per lie believed and per piece of evidence accepted (fixed, her ruling
 //   12-17), and each intimidation or offer trait the GM marks as helping (+1) or against (-1) the asker (p. 251), set the
 //   Difficulty to resist. No attribute + department is ever preset (p. 280).
-// - The resister rolls second; a tie resists (p. 256). If they resist, nothing further happens (p. 280; ruling R08). If they
+// - The resister rolls second; a tie resists (p. 256). If they resist, the request does nothing more (p. 280),
+//   and they gain 1 Momentum per success over the Difficulty (p. 257; ruling R114). If they
 //   fall short, the asker's side gains 1 Momentum per success short (p. 256); an NPC side's goes into Threat (p. 325).
 // - Lost: comply, or refuse. A player character takes Stress equal to the cost (the asker's successes, +1 per lie and
 //   evidence, +1 per 2 Momentum the asker's side spends; p. 280); overflowing fills the track with a complication; a
@@ -160,11 +161,12 @@ function soDraw() {
   } else if (g.step === "out") {
     const won = g.rSucc >= diff,
       short = won ? 0 : diff - g.rSucc,
+      over = won && T ? g.rSucc - diff : 0,
       cost = costBase + Math.floor((g.mom || 0) / 2),
       name = T ? T.name : "They";
     title = won ? name + " resisted" : name + " failed to resist";
     body = html`<div class="soBig${won ? " ok" : ""}"><span class="n">${String(g.rSucc)}<small>of ${String(diff)}</small></span><span class="t"><b>${title}</b><span>${
-      won ? "The request is refused, with no further effect." : short + " short: the asker's side gains " + short + (soSide(c) === "crew" ? " Momentum." : " Threat.")
+      won ? "The request is refused." + (over ? " Their side gains " + over + (soSide(T) === "crew" ? " Momentum." : " Threat.") : "") : short + " short: the asker's side gains " + short + (soSide(c) === "crew" ? " Momentum." : " Threat.")
     }</span></span></div>`;
     if (!won) {
       const opts = soOutcomes(T, cost);
@@ -424,7 +426,8 @@ function soApply() {
     name = T ? T.name : "They";
   let line = "";
   if (won) {
-    line = name + " resists " + c.name + "'s request.";
+    const kept = T ? soGain(soSide(T), g.rSucc - diff) : "";
+    line = name + " resists " + c.name + "'s request" + (kept ? ": " + kept + " (Core p. 257)" : "") + ".";
     sc.refused = list(sc.refused).concat({tgt: g.tgt, text: String(g.text).trim().toLowerCase(), sig: soSig(sc, g.tgt)});
   } else {
     // the Momentum the asker's side spends on the cost comes from what they just won, then the pool, or Threat (p. 261)

@@ -1266,7 +1266,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     beast = {kind: "notable", attributes: {fitness: 9}, special: [{name: "Resilient"}, {name: "Fast Recovery"}, {name: "Extraordinary Fitness 1"}], extraordinary: {reason: 2}};
   const r = R.npcRules(dragon);
   eq("NPC rules: Menacing 3, Initiative 2, Massive", [r.menacing, r.initiative, r.massive, r.immunePain], [3, 2, true, false]);
-  eq("NPC rules: no special rules means one turn, nothing else", R.npcRules({}), {menacing: 0, initiative: 1, massive: false, swarm: 0, swift: false, immunePain: false, resilient: false, fastRecovery: false, invulnerable: null, natProt: 0, incorporeal: false, hyperAgile: false, multiLimbed: false, intensive: false, pff: false, interlink: false, nalok: false, extra: {}});
+  eq("NPC rules: no special rules means one turn, nothing else", R.npcRules({}), {menacing: 0, initiative: 1, massive: false, swarm: 0, swift: false, toZero: false, immunePain: false, resilient: false, fastRecovery: false, invulnerable: null, natProt: 0, incorporeal: false, hyperAgile: false, multiLimbed: false, intensive: false, pff: false, interlink: false, nalok: false, extra: {}});
   eq("NPC rules: Immune to Pain, alone or with other sources", [R.npcRules(jh).immunePain, R.npcRules({special: [{name: "Immune to Fear and Pain"}]}).immunePain, R.npcRules({special: [{name: "Immune to Cold"}]}).immunePain], [true, true, false]);
   eq("NPC rules: Extraordinary from the name and the maker's field", R.npcRules(beast).extra, {reason: 2, fitness: 1});
   eq("NPC rules: Invulnerable and its variations", [R.npcRules({special: [{name: "Invulnerable (Staggered)", text: ""}]}).invulnerable, R.npcRules({special: [{name: "Invulnerable", text: "Specific weakness: dilithium. Wrathful."}]}).invulnerable], [{weakness: false, staggered: true, wrathful: false}, {weakness: true, staggered: false, wrathful: true}]);
@@ -1364,11 +1364,12 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   check("the GM's +2 and Anti-Cloak Sensors: the best way, +1", R.cloakMod(Object.assign({}, jem, {id: "e"}), bop) === 1 && R.cloakMod({id: "x", special: []}, bop) === 2);
   bop.foundAnyD = 0; bop.foundBy = ["*"];
   R.cloakOff(bop);
-  check("decloaked: the shields return at their previous total (R34)", !bop.cloaked && !bop.shieldsDown && bop.shields === 9 && !bop.foundBy.length && R.cloakMod(ent, bop) === 0);
-  R.shieldsToggle(bop); R.cloakOn(bop); R.cloakOff(bop);
-  check("decloaked: shields lowered before it cloaked stay lowered", bop.shieldsDown && bop.shields === 0);
+  check("decloaked: the shields stay down until raised (R186)", !bop.cloaked && bop.shieldsDown && bop.cloakLow && bop.shields === 0 && !bop.foundBy.length && R.cloakMod(ent, bop) === 0);
+  R.shieldsToggle(bop);
+  check("then Prepare raises them to what they were", !bop.shieldsDown && !bop.cloakLow && bop.shields === 9);
   R.cloakOn(bop); R.setAlert(bop, "red");
-  check("cloaked: an alert doesn't raise the shields until it decloaks", bop.shieldsDown && bop.shields === 0 && (R.cloakOff(bop), !bop.shieldsDown && bop.shields === 9));
+  check("cloaked: an alert doesn't raise the shields, nor does decloaking", bop.shieldsDown && bop.shields === 0 && (R.cloakOff(bop), bop.shieldsDown));
+  R.shieldsToggle(bop);
 }
 // Experimental Vessel (Core p. 216; her answer 9 for the T'Liss): the ship's assist die has complication range +2
 {
@@ -1474,7 +1475,17 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   check("obtain: Out of Necessity takes the Escalation off, once a mission (Species p. 61; R122)", gc([{k: "g", id: "armour"}], {noEsc: true}).esc === 0 && R.oonOk({special: [{name: "Out of Necessity"}]}, 2) && !R.oonOk({special: [{name: "Out of Necessity"}], oonM: 2}, 2) && !R.oonOk({special: []}, 2));
   check("obtain: a security team costs Escalation 1", gc([{k: "g", id: "team-security"}]).esc === 1);
   check("obtain: two of the same: Opportunity each, Escalation once (p. 240)", (x => x.opp === 2 && x.esc === 1)(gc([{k: "g", id: "armour"}, {k: "g", id: "armour"}])));
-  check("obtain: a weapon already drawn pays no Escalation again", gc([{k: "w", name: "Phaser rifle (type-3)"}], {drawn: ["Phaser rifle (type-3)"]}).esc === 0);
+  check("obtain: a weapon pays its Escalation every time (R181)", gc([{k: "w", name: "Phaser rifle (type-3)"}], {drawn: ["Phaser rifle (type-3)"]}).esc === 2);
+  check("falls: severity half the metres, rounded up (A&A p. 17; R176)", R.fallSev(9) === 5 && R.fallSev(1) === 1 && R.fallSev(6) === 3);
+  check("squads: one type, by stat block or by name (house rule R187)", R.sqKin({src: "a", name: "X"}, {src: "a", name: "Y"}) && !R.sqKin({src: "a", name: "X"}, {src: "b", name: "X"}) && R.sqKin({name: "Guard 1"}, {name: "Guard 12"}) && !R.sqKin({name: "Guard 1"}, {name: "Thug 1"}));
+  {
+    const r = {dice: [3, 4]};
+    R.rrMark(r, [0]);
+    const a = [R.rrGone(r, 0), R.rrGone(r, 1), R.rrLeft(r)];
+    R.rrMark(r, [1]);
+    check("re-rolls: each die once, and a new roll starts again (R175)", JSON.stringify(a) === "[true,false,true]" && !R.rrLeft(r) && ((r.dice = [5]), R.rrLeft(r)));
+    check("Reserve Power: an NPC ship's one charge (R179)", (s => R.powerLeft(s) && (R.powerUse(s), !R.powerLeft(s)))({side: "gm"}) && (s => R.powerLeft(s) && (R.powerUse(s), !s.reserve))({side: "crew", reserve: true}));
+  }
   check("obtain: medical devices 1 less in sickbay (p. 246)", gc([{k: "g", id: "medkit"}], {sickbay: true}).opp === 0 && gc([{k: "g", id: "torch"}], {sickbay: true}).opp === 1);
   check("obtain: the environment suit is free in a deadly environment (p. 245)", gc([{k: "g", id: "evsuit"}], {deadly: true}).opp === 0 && gc([{k: "g", id: "evsuit"}]).opp === 2);
   check("obtain: a two-handed weapon is large", R.gearPickInfo({k: "w", name: "Phaser rifle (type-3)"}, wt).large === true);
@@ -1635,7 +1646,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("Trauma for Determination: Familiar with Suffering cuts it to 1", R.traumaSpend(Object.assign(t(), {special: [{name: "Familiar with Suffering"}], tuse: {"Never again": 3}}), "Never again").cost, 1);
   eq("Trauma: what they can draw on, with the switch on and off", [R.detUsable(Object.assign(t(), {stress: 8}), true), R.detUsable(Object.assign(t(), {stress: 8}), false).length, R.traumaTag(b, "Never again", true), R.traumaTag(b, "Never again", false)], [["Duty first", "Trust the crew"], 3, "Trauma: 1 Stress", ""]);
   eq("Trauma: a challenged one is crossed out", [R.isChallenged(Object.assign(t(), {tcross: ["Never again"]}), "Never again"), R.usableValues(Object.assign(t(), {tcross: ["Never again"]})).length], [true, 2]);
-  eq("Trauma: complying gives 2 Stress back, 1 more per potency added", [R.traumaComply(0), R.traumaComply(2)], [2, 4]);
+  eq("Trauma: complying gives 2 Stress back, 1 more per potency added; none while Fatigued (R173)", [R.traumaComply(0), R.traumaComply(2), R.traumaComply(2, true)], [2, 4, 0]);
   eq("Trauma: challenging while Fatigued or Injured makes one", [R.traumaRisk(t()), R.traumaRisk(Object.assign(t(), {stress: 8})), R.traumaRisk(Object.assign(t(), {injuries: [{name: "Cut", sev: 2}]})), R.traumaRisk(Object.assign(t(), {kind: "support", stress: 8}))], [false, true, true, false]);
   eq("Trauma: every value one, and the character retires", [R.traumaRetire(t()), R.traumaRetire(Object.assign(t(), {values: ["Never again"]}))], [false, true]);
   eq("Trauma: a reworded value keeps its mark, by text or by place", [R.keepMarks(["a", "b"], ["b", "a"], ["a"]), R.keepMarks(["a", "b"], ["a", "c"], ["b"]), R.keepMarks(["a", "b"], ["c"], ["b"])], [["a"], ["c"], []]);

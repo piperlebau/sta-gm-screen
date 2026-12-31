@@ -40,7 +40,7 @@ function shipCardHtml(c) {
     <span class="sub">${c.side === "gm" ? "NPC ship" : "Player ship"}${c.registry ? ", " + c.registry : ""}, Scale ${c.scale}, Resistance ${c.resistance}</span></div>
     ${stepper(c.shieldsDown ? (c.cloaked ? "Shields down" : "Shields lowered") : "Shields", c.shields, shieldMax(c), "sh", shieldMarks(c.shieldsMax).map(k => k - 1))}
     <div class="chips">
-      ${veilChip(c.hidden)}${c.side === "gm" ? "" : html`<button class="chip${c.reserve ? "" : " bad"}" data-c="reserve" aria-pressed="${String(!!c.reserve)}">Reserve Power: ${c.reserve ? "available" : "used"}</button>`}
+      ${veilChip(c.hidden)}${html`<button class="chip${powerLeft(c) ? "" : " bad"}" data-c="reserve" aria-pressed="${String(powerLeft(c))}">Reserve Power: ${powerLeft(c) ? "available" : "used"}</button>`}
       ${c.defeated ? html`<span class="chip bad">Destroyed</span>` : crit ? html`<span class="chip bad">Critical damage: no actions</span>` : ""}
       ${SYS.filter(k => br[k]).map(k => {
         const pt = (c.patched || {})[k] || 0;
@@ -72,7 +72,7 @@ function shipAction(c, a) {
   else if (a === "sh-") c.shields = clamp(c.shields - 1, 0, shieldMax(c));
   else if (a.startsWith("rr-")) rerouteUse(c, a.slice(3));
   else if (a === "core") return (coreDlg(c), true);
-  else if (a === "reserve") c.reserve = !c.reserve;
+  else if (a === "reserve") c.side === "gm" ? (c.powUsed = !c.powUsed) : (c.reserve = !c.reserve);
   else if (a.startsWith("fx-")) {
     delete c.brFx[a.slice(3)]; // patched or repaired
     addLog(c.name + ": the earlier " + cap(a.slice(3)) + " breach no longer affects this section.", c.sceneId);

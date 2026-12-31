@@ -208,8 +208,7 @@ function gestureLand(x, n, how) {
     prone = n <= bar,
     gain = prone ? 0 : gestureGain(n - bar),
     // the creature won: its successes over the target's are Momentum, which an NPC banks as Threat (pp. 256 and 325)
-    bank = prone ? bar - n : 0;
-  if (bank) state.threat += bank;
+    bank = prone ? gestureBank(c, x.sceneId, bar - n) : 0;
   g.done[x.id] = prone ? "prone" : "firm";
   if (prone) x.stance = Object.assign({}, stanceOf(x), {prone: true});
   addLog(
@@ -220,6 +219,16 @@ function gestureLand(x, n, how) {
   pools();
   renderRoster();
   gestureDraw();
+}
+// one gesture, one lot of Momentum: its biggest margin over anyone knocked prone (R183). Each result adds only what beats
+// the margin already banked. Returns what was added to Threat
+function gestureBank(c, scene, margin) {
+  const was = c.tgBank && c.tgBank.scene === scene ? c.tgBank.n : 0,
+    add = Math.max(0, margin - was);
+  if (!add) return 0;
+  c.tgBank = {scene, n: was + add};
+  state.threat += add;
+  return add;
 }
 // the players' side's Momentum for beating the creature, up to a full pool (6)
 function gestureGain(n) {
