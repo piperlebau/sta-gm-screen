@@ -1053,6 +1053,11 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
     {id: "x", ms: "a", cbv: "Other", rewrote: [{from: "Old", to: "New"}], called: false}
   ];
   eq("arc length: back to a milestone (b) gives 3; to the first use gives 2; a different value stops the chain", [R.arcLength(log, "b", "Duty"), R.arcLength(log, "a", "Duty"), R.arcLength(log, "x", "Duty")], [3, 2, 2]);
+  {
+    // Duty used in a, called back to from b (a milestone), which rewrote it as Honour; c called back to b under the new words
+    const L = [{id: "a", uses: [{v: "Duty"}]}, {id: "b", uses: [{v: "Duty"}], rewrote: [{from: "Duty", to: "Honour"}], ms: "a", cbv: "Duty"}, {id: "c", uses: [{v: "Honour"}], ms: "b", cbv: "Honour"}];
+    eq("arc length: rewriting the value partway doesn't break the arc (R178)", [R.arcLength(L, "b", "Honour"), R.arcLength(L, "c", "Honour"), R.arcLength(L, "c", "Duty")], [3, 4, 2]);
+  }
   eq("arc length: a finished arc's adventures don't count again, the completing one included", [R.arcLength(log, "c", "Duty"), R.arcLength(log, "d", "Duty")], [1, 2]);
   const lc = {plog: log.map(e => Object.assign({}, e, {called: e.id === "b"}))};
   eq("call back: entries where the value was used, or written as a rewrite, and not used up", [R.callBackable(lc, "Duty").map(e => e.id), R.callBackable(lc, "New").map(e => e.id), R.callBackable(lc, "Old").length], [["a"], ["x"], 0]);
@@ -1446,7 +1451,7 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   {
     const m = (n, d) => ({name: n, attributes: {daring: 9}, departments: {security: d}, defeated: false}),
       L = {name: "Lead", kind: "minor", squad: {members: [m("A", 2), m("B", 1), m("C", 0)]}};
-    eq("NPC squads: 4 standing, +2; the members assist with their own ratings (Allies and Adversaries p. 11; R150, R151)",
+    eq("NPC squads: 4 standing, +2; the members assist with their own ratings (Allies and Adversaries p. 11; R150, R187)",
       [R.sqStanding(L), R.sqBonus(L), R.sqAssists(L, "daring", "security").map(x => [x.at, x.ad])], [4, 2, [[11, 2], [10, 1], [9, 0]]]);
     eq("a hit Defeats members first, the leader last; extra members cost 2 Momentum each, 1 with Area", [R.sqHit(L, 2), R.sqStanding(L), R.sqBonus(L), R.sqHitCost(2, false), R.sqHitCost(2, true)], [["A", "B"], 2, 1, 4, 2]);
     eq("then the leader", [R.sqHit(L, 2), L.defeated, R.sqStanding(L)], [["C", "Lead"], true, 0]);

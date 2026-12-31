@@ -87,9 +87,9 @@
    "example": "Your disguise treatment fails the roll. The GM lets it work, but it will wear off sooner than planned."
   },
   "rerolls": {
-   "base": "3e7860afba",
+   "base": "678a9f1e9b",
    "summary": "Choose which dice to roll again. The new results replace the old ones, even if they are worse.",
-   "explain": "A re-roll says how many dice you can roll again, or allows the whole pool. You can always re-roll fewer and keep the results you like.",
+   "explain": "A re-roll says how many dice you can roll again, or allows the whole pool. You can always re-roll fewer and keep the results you like. You can re-roll each die only once on a task.",
    "details": [
     "You can re-roll a die you have already re-rolled, unless the ability says otherwise."
    ]

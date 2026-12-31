@@ -1884,7 +1884,7 @@ async def leftovers(b):
     check("an ally a player runs takes a turn on the players' side", await pg.evaluate("!charById('kv').unctl") and "crew" in (await pg.get_attribute('#roster .turn[data-id="kv"]', "class")).split())
     await pg.evaluate("charById('kv').esc = []; save(); renderRoster()"); t0 = await pg.evaluate("state.threat")
     await pg.click('#roster .card[data-id="kv"] [data-c="esc0"]')
-    check("Escalation for an ally: the GM still spends 1 Threat (R105)", await pg.evaluate("[state.threat, charById('kv').esc.join()].join()") == f"{t0 - 1},Bat'leth")
+    check("Escalation for an ally adds 1 Threat (R191)", await pg.evaluate("[state.threat + (charById('kv').pthreatMax ? charById('kv').pthreatMax - charById('kv').pthreat : 0), charById('kv').esc.join()].join()") == f"{t0 + 1},Bat'leth", await pg.evaluate("[state.threat, charById('kv').pthreat]"))
     check("one-value supporting Stress: half Fitness rounded up, then talent bonuses (R103)", await pg.evaluate("[supStress({kind: 'support', values: ['v'], attributes: {fitness: 9}, special: [{name: 'Tough', text: 'Your maximum Stress increases by 2.'}], species: 'Human'}), supStress({kind: 'support', values: ['v', 'w'], attributes: {fitness: 9}, special: [{name: 'Tough', text: 'Your maximum Stress increases by 2.'}], species: 'Human'})].join()") == "7,11")
     # gear: a forcefield, a two-handed weapon in one hand, Escalation as it is obtained
     await pg.evaluate(PC, {"ff": "on"})
@@ -2130,7 +2130,7 @@ async def sensors(b):
 
 async def fixes1210(b):
     """2026-12-10 fixes: Sensor range (Core p. 304), alert status (Game Toolkit p. 29), an Engines breach stops an NPC ship's
-    warp (Technical Manual p. 19), Direct and a second major action are Momentum only (ruling R03), Reversal
+    warp (Technical Manual p. 19), Direct and a second major action are Momentum only (ruling R184), Reversal
     is 2 per PC present."""
     pg, errs = await fresh(b, 1280, 670)
     await pg.evaluate(PC)
@@ -2159,7 +2159,7 @@ async def fixes1210(b):
     check("warp: not with an Engines breach", await pg.is_disabled('[data-sta="warp"]'))
     await pg.evaluate("closeDlg(); charById('d7').patched = {engines: 1}; save(); stationsDlg(charById('d7'))")
     check("warp: a patched breach doesn't stop it", not await pg.is_disabled('[data-sta="warp"]'))
-    # a second major action: Momentum only, never Threat (pp. 260, 264; ruling R03, revised 12-27)
+    # a second major action: Momentum only, never Threat (pp. 260, 264; ruling R184)
     await pg.evaluate("closeDlg(); charById('pc1').acted = false; state.momentum = 1; save(); pools(); openRoll(charById('pc1')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); rollInput()")
     check("extra major: not with 1 Momentum, and it says why", await pg.is_disabled("#rXMaj") and "can't be paid with Threat" in await pg.evaluate("$('#rXH').textContent"), await pg.evaluate("$('#rXH').textContent"))
     await pg.evaluate("closeDlg(); state.momentum = 2; save(); pools(); openRoll(charById('pc1')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); rollInput()")
@@ -2465,7 +2465,7 @@ async def hidetal1217(b):
 async def cloak1216(b):
     """2026-12-16 the Cloaking Device (Core pp. 220, 304, 305, 367; the owner's answers 7 to 9 of 2026-12-10, answer 8
     confirmed 12-16): cloak, no attacks, targets only once found, +2 after Reveal or +1 with Anti-Cloak Sensors, It moved,
-    decloak with the shields back at their previous total (R34), and the T'Liss's early cloak."""
+    decloak with the shields down until raised (R186), and the T'Liss's early cloak."""
     pg, errs = await fresh(b, 1280, 800)
     await pg.evaluate("""() => { const sh = t => Object.values(byId).find(e => e.ship && e.title === t).ship;
       const add = (t, n, side, id) => { const c = fromShip(sh(t), n, side); c.id = id; c.hidden = false; state.chars.push(c); };
@@ -2506,8 +2506,12 @@ async def cloak1216(b):
     check("the GM's other way: anyone may target it", await pg.evaluate("canTarget(charById('aj'), charById('bp'))"))
     await pg.click('[data-sta="found"]')
     await pg.click('[data-sta="decloak"]')
-    check("decloaked: the shields return at their previous total (R34)", await pg.evaluate("(() => { const c = charById('bp'); return [c.cloaked, c.shieldsDown, c.shields] })()") == [False, False, sh0])
-    check("the log says so", "Its shields return" in await pg.evaluate("state.log.map(x => x.text).join(' ')"))
+    check("decloaked: the shields stay down (R186)", await pg.evaluate("(() => { const c = charById('bp'); return [c.cloaked, c.shieldsDown, c.shields] })()") == [False, True, 0])
+    await pg.click('[data-sta="shields"]')
+    check("Prepare raises them to their previous total", await pg.evaluate("[charById('bp').shieldsDown, charById('bp').shields]") == [False, sh0])
+    r = await pg.evaluate("(() => { const c = charById('bp'); cloakOn(c); state.threat = 3; save(); stationsDlg(c); $('#stUpG').checked = true; document.querySelector('[data-sta=decloak]').click(); return [c.cloaked, c.shieldsDown, c.shields, state.threat]; })()")
+    check("decloaking with an extra minor action, 1 Threat: shields up at once", r == [False, False, sh0, 2], r)
+    check("the log says so", "Its shields are down until someone raises them" in await pg.evaluate("state.log.map(x => x.text).join(' ')"))
     await pg.evaluate("closeDlg(); stationsDlg(charById('tl'))")
     check("the T'Liss's early cloak is Difficulty 3 (p. 208)", "Cloak Control + Engineering, Difficulty 3" in await pg.inner_text("#dlgBody"))
     await pg.evaluate("closeDlg(); cloakOn(charById('tl')); stationsDlg(charById('tl'))")
@@ -2579,8 +2583,8 @@ async def social1217(b):
     await pg.click('[data-so="apply"]'); await pg.wait_for_timeout(100)
     n0 = await pg.evaluate("[state.threat, state.momentum].join()")
     await pg.evaluate("socialDlg(charById('pc1'), 'vr'); dlg.so.text = 'Stand down'; dlg.so.aSucc = 1; dlg.so.rSucc = 6; dlg.so.step = 'out'; soDraw(); soApply()")
-    check("the resister wins by more: refused, with no further effect (p. 280; ruling R08)", await pg.evaluate("[state.threat, state.momentum].join()") == n0 and await pg.evaluate("cur().refused.some(r => r.text === 'stand down')"))
-    check("4 Threat spent, the asker's side gains 3 Momentum for 3 short", await pg.evaluate("state.threat") == 2 and await pg.evaluate("state.momentum") == 3, (await pg.evaluate("state.threat"), await pg.evaluate("state.momentum")))
+    check("the resister wins by 4: refused, and their side gains 4 Threat (p. 257; ruling R114)", await pg.evaluate("[state.threat - 4, state.momentum].join()") == n0 and await pg.evaluate("cur().refused.some(r => r.text === 'stand down')"))
+    check("4 Threat spent, the asker's side gains 3 Momentum for 3 short", await pg.evaluate("state.threat") == 6 and await pg.evaluate("state.momentum") == 3, (await pg.evaluate("state.threat"), await pg.evaluate("state.momentum")))
     await pg.evaluate("socialDlg(charById('pc1'), 'vr'); dlg.so.text = 'Surrender'; dlg.so.aSucc = 2; dlg.so.rSucc = 0; dlg.so.step = 'out'; soDraw()"); await pg.wait_for_timeout(100)
     check("a Notable refuses once a scene", await pg.is_disabled('[data-so="pick"][data-sov="refuse"]'))
     await pg.evaluate("socialDlg(charById('pc1'), 'mn'); dlg.so.aSucc = 2; dlg.so.rSucc = 0; dlg.so.step = 'out'; soDraw()"); await pg.wait_for_timeout(100)
@@ -3607,7 +3611,7 @@ async def toolkit1226(b):
     check("no page errors (Toolkit spaceframes)", not errs, errs[:2])
 
 async def squads1226(b):
-    """2026-12-26, NPC squads (Allies and Adversaries p. 11; R150, R151), behind the Campaign switch: add Minor NPCs as one
+    """2026-12-26, NPC squads (Allies and Adversaries p. 11; R150, R187), behind the Campaign switch: add Minor NPCs as one
     squad; the leader's roll has the members' assist dice and buys one die at most; attacks +1 severity per two standing; a
     hit Defeats a member, more for Momentum; a squad from separate Minor NPCs; Split up; extended task Impact."""
     pg, errs = await fresh(b, 1280, 800)
@@ -3643,12 +3647,12 @@ async def squads1226(b):
     await pg.evaluate("closeDlg(); sqSplit(charById('sq'))"); await pg.wait_for_timeout(100)
     r = await pg.evaluate("[!!charById('sq').squad, state.chars.filter(x => /Klingon Warrior/.test(x.name)).length, state.chars.filter(x => /Klingon Warrior/.test(x.name) && x.defeated).length]")
     check("Split up: every member its own card again, the Defeated still Defeated", r == [False, 4, 2], r)
-    # a squad made from separate Minor NPCs, mixed kinds allowed (R151)
-    await pg.evaluate(NPC, ["Romulan Uhlan", "u1"])
+    # a squad made from separate Minor NPCs, one type only (house rule R187)
+    await pg.evaluate(NPC, ["Romulan Uhlan", "u1"]); await pg.evaluate(NPC, ["Romulan Uhlan", "u2"]); await pg.evaluate(NPC, ["Romulan Uhlan", "u3"])
     await pg.evaluate("squadDlg(charById('u1'))"); await pg.wait_for_timeout(150)
     await pg.evaluate("document.querySelectorAll('.sqPick').forEach(x => x.checked = !state.chars.find(c => c.id === x.value).defeated); $('#dlgOk').click()"); await pg.wait_for_timeout(150)
     r = await pg.evaluate("[charById('u1').squad.members.length, sqStanding(charById('u1'))]")
-    check("Make a squad: the other Minor NPCs here join, any kind", r == [2, 3], r)
+    check("Make a squad: the others of its type join, not the Klingons", r == [2, 3], r)
     check("no page errors (squads1226)", not errs, errs[:2])
 
 
@@ -3724,7 +3728,7 @@ async def findpeople1228(b):
 async def findrolls1228(b):
     """2026-12-28, the 194 findings, rolls, social and gear: success at a cost may cost more than one complication (Core p. 259); a
     consequence's and an extended task's payments (pp. 261, 271); bought dice in social conflict (p. 264); rarer gear on the
-    GM's say-so (p. 239); one science lab a scene for the whole crew (p. 189, R171)."""
+    GM's say-so (p. 239); one science lab a scene for each player (p. 189, R189)."""
     pg, errs = await fresh(b, 1280, 800)
     await pg.evaluate(PC, {"id": "pc1", "name": "Tal", "role": "Science Officer"}); await pg.evaluate(PC, {"id": "pc2", "name": "Roe", "role": ""})
     await pg.evaluate("openRoll(charById('pc1'))")
@@ -3831,6 +3835,55 @@ async def recheck1230(b):
     await pg.select_option("#vDo", "bwspend", force=True); await pg.dispatch_event("#vDo", "input"); await pg.check("#vCoch"); await pg.wait_for_timeout(60); await pg.click('[data-val="go"]'); await pg.wait_for_timeout(100)
     r = await pg.evaluate("[charById('pc1').det, !!detUsed(charById('pc1'), 'cochrane'), state.log.some(l => /Because We Feel Like It.*and .*Cochrane Medal/.test(l.text))]"); check("the Cochrane Medal's second benefit counts with Because We Feel Like It too", r == [1, True, True], r)
     check("no page errors (recheck1230)", not errs, errs[:3])
+
+
+async def rulings1231(b):
+    """2026-12-31, the owner's answers after the ruling checks: Trauma while Fatigued, severity 0, a die re-rolled once,
+    falls, a resister's Momentum, Threat Gesture once, an NPC ship's one Reserve Power charge, Warp on rerouted power,
+    Escalation each time, science labs per player, allies' turns, one type per squad, who is in charge."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC); await pg.evaluate(NPC, ["Klingon Warrior", "kw"]); await pg.evaluate(NPC, ["Romulan Uhlan", "ru"])
+    r = await pg.evaluate("""() => { const c = charById('pc1'); c.values = ['Never again']; c.det = 0; c.stress = c.stressMax; const t = traumaAct(c, 'Never again', 'comply', {comp: 'Freezes', extra: 1}).text; const a = [c.stress === c.stressMax, c.det, /No Stress back while Fatigued/.test(t)]; c.stress = 4; c.det = 0; traumaAct(c, 'Never again', 'comply', {}); a.push(c.stress); c.stress = 0; return a; }""")
+    check("a Trauma: no Stress back while Fatigued, 2 otherwise (R173)", r == [True, 1, True, 2], r)
+    # Exoplating: severity 0 is no Injury; Piercing gets past it
+    await pg.evaluate("(() => { const k = charById('kw'); k.protection = 3; k.special = list(k.special).concat({name: 'Exoplating', text: ''}); save(); hitDlg(k); $('#hSev').value = 3; $('#dlgBody').oninput(); })()")
+    check("Exoplating: Protection takes the severity to 0, so No Injury (R174)", await pg.locator('[data-h="zero"]').count() == 1)
+    await pg.check("#hPierce"); check("Piercing gets past it", await pg.locator('[data-h="zero"]').count() == 0); await pg.uncheck("#hPierce")
+    await pg.click('[data-h="zero"]'); check("and it stays up", not await pg.evaluate("charById('kw').defeated"))
+    await pg.evaluate("hitDlg(charById('pc1'))"); await pg.fill("#hFall", "9"); await pg.click('[data-h="fall"]')
+    r = await pg.evaluate("[$('#hSev').value, $('#hType').value, $('#hName').value, $('#dlg').open]"); check("a fall of 9 metres: Deadly 5 (R176)", r == ["5", "Deadly", "Fall", True], r); await pg.click("#dlgCancel")
+    # a die once
+    await pg.evaluate("openRoll(charById('pc1'))"); await pg.click('#rPick [data-pk="reason"]'); await pg.click('#rPick [data-pk="science"]')
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "19 18"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    await pg.click('#rResult [data-r="pick"][data-i="0"]'); await pg.click('[data-r="rrwhy"][data-v="talent"]'); await pg.fill('[data-rrv="0"]', "17"); await pg.dispatch_event('[data-rrv="0"]', "input"); await pg.click("#rRR"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[roll.dice.join(), document.querySelector('#rResult [data-i=\"0\"]').disabled, document.querySelector('#rResult [data-i=\"1\"]').disabled]")
+    check("a die re-rolled can't be picked again; the other can (R175)", r == ["17,18", True, False], r); await pg.evaluate("closeDlg()")
+    # Threat Gesture: once, the biggest margin
+    r = await pg.evaluate("(() => { const k = charById('kw'); state.threat = 0; const s = k.sceneId; return [gestureBank(k, s, 2), gestureBank(k, s, 1), gestureBank(k, s, 3), state.threat]; })()")
+    check("Threat Gesture: 2, then a smaller margin, then 3: 3 Threat in all (R183)", r == [2, 0, 1, 3], r)
+    # ships: one charge for an NPC ship; Warp on rerouted power
+    await pg.evaluate("""() => { const S = Object.values(byId).filter(e => e.ship), e = fromShip(S.find(x => /Bird/.test(x.title)).ship, 'Korvat', 'gm'), p = fromShip(S.find(x => x.title === 'Constitution-class').ship, 'USS Ajax', 'crew');
+      e.id = 'es'; p.id = 'ps'; e.sceneId = p.sceneId = cur().id; state.chars.push(e, p); normalize(state); save(); renderRoster(); stationsDlg(charById('es')); }""")
+    body = await pg.inner_text("#dlgBody")
+    check("an NPC ship has no Regain Power, and may reroute", "Regain Power" not in body and await pg.is_enabled('[data-sta="reroute"]'))
+    await pg.click('[data-sta="reroute"]'); await pg.wait_for_timeout(80)
+    check("its one charge is used: no second Reroute, no Regenerate, but Warp still (R179)", await pg.is_disabled('[data-sta="reroute"]') and await pg.is_disabled('[data-sta="regen"]:not([data-ok])') and await pg.is_enabled('[data-sta="warp"]') and "one charge a scene" in await pg.inner_text("#dlgBody"))
+    r = await pg.evaluate("""() => { const p = charById('ps'), w = STATION_ACTS.find(a => a.k === 'warp'); p.reserve = false; p.rerouted = []; const a = stPowerOff(p, w); p.rerouted = ['engines']; const b = stPowerOff(p, w); shipActRoll(p, w, {kind: 'warp', id: 'ps'}); const s = [a, b, p.rerouted.length, p.reserve]; closeDlg(); return s; }""")
+    check("Warp runs on power rerouted to Engines, and uses it (R180)", r == [True, False, 0, False], r)
+    # Escalation each time; a rifle off the sheet is no longer paid for
+    r = await pg.evaluate("""() => { const c = charById('pc1'), w = WEAPONS().find(x => x.name === 'Phaser rifle (type-3)'), had = c.attacks; c.attacks = list(c.attacks).concat(w); c.drawn = [w.name]; save(); const a = atkEsc(c, w); c.attacks = had; save(); const n = atkEsc(c, w); return [a, n && n.n, gearEsc(WEAPONS().find(x => x.name === 'Disruptor rifle').cost), gearEsc(WEAPONS().find(x => x.name === 'Disruptor pistol').cost)]; }""")
+    check("Escalation: kept, no charge; off the sheet and back, 2 again; a disruptor rifle 2, its pistol 0 (R181, R182)", r == [None, 2, 2, 0], r)
+    r = await pg.evaluate("(() => { const c = charById('pc1'); state.labs = [{sceneId: cur().id, name: 'Genetics Lab', by: 'x'}]; const a = labOk(c).ok; state.labs[0].by = 'pc1'; const b = labOk(c).ok; state.labs = []; return [a, b]; })()")
+    check("science labs: another player's doesn't use up yours (R189)", r == [True, False], r)
+    r = await pg.evaluate("(() => { squadDlg(charById('kw')); const n = document.querySelectorAll('.sqPick').length; closeDlg(); return n; })()"); check("a squad takes only its own type (R187)", r == 0, r)
+    # allies: follows the crew, or takes a turn
+    await pg.evaluate("(() => { const k = charById('ru'); k.ally = true; k.unctl = true; save(); })()")
+    r = await pg.evaluate("(() => { const k = charById('ru'), a = takesTurns(k); k.unctl = false; return [a, takesTurns(k), sideOf(k)]; })()"); check("an ally follows the crew, or takes a turn on their side (R185)", r == [False, True, "crew"], r)
+    # who is in charge: rank, then whoever the GM names
+    r = await pg.evaluate("""() => { const c = charById('pc1'); c.rank = 'Lieutenant'; const k = Object.assign(JSON.parse(JSON.stringify(c)), {id: 'cap', name: 'Okafor', rank: 'Captain'}); state.chars.push(k); save(); const a = cur().leadId; nameLead(c, true); const b = cur().leadId; nameLead(c, false); return [a, b, cur().leadId]; }""")
+    check("in charge: the highest rank, unless the GM names someone (R190)", r == ["cap", "pc1", "cap"], r)
+    await pg.evaluate("posDlg(charById('pc1'))"); check("the Position window says who is in charge", await pg.locator("#posLead").count() == 1 and not await pg.is_checked("#posLead")); await pg.click("#dlgCancel")
+    check("no page errors (rulings1231)", not errs, errs[:3])
 
 
 async def main():

@@ -274,7 +274,7 @@ onDlg("tg", async b => {
     // their phone rolls against the creature's successes; a tie goes to the creature, and the result comes back through
     // oppPhoneResult (opposed.js), which knocks them prone on a failure
     const callId = uid(),
-      res = {name: c.name, side: "gm", set: g.succ + 1, tie: true, gesture: true},
+      res = {name: c.name, side: "gm", set: g.succ + 1, tie: true, gesture: true, from: c.id},
       push = {kind: "call", callId, attr: ta, dept: td, diff: g.succ + 1, focus: "", what: "Stand firm against " + c.name + "'s Threat Gesture", assist: null, res};
     b.disabled = true;
     const sent = await pushTo(x, push);

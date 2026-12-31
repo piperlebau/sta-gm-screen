@@ -315,7 +315,7 @@ function cardHtml(c) {
     <button class="btn" data-c="hit">Take a hit</button>${c.defeated ? "" : html`<button class="btn" data-c="pos">Position</button>`}${npcBtns(c)}${usesStress(c) && c.stress > 0 ? html`<button class="btn" data-c="rest">Rest</button>` : ""}
     ${c.kind !== "pc" && holdsDet(c) ? html`<button class="btn" data-c="value">Use a value</button>` : ""}${c.kind === "pc" ? html`<button class="btn" data-c="value">Use a value</button>${traumaOn() ? html`<button class="btn" data-c="trauma">Trauma and scars</button>` : ""}${fvOn() ? html`<button class="btn" data-c="fvtie">Fatigue and Values</button>` : ""}` : ""}${c.kind === "support" ? html`${c.impDue ? html`<button class="btn" data-c="improve">Improve</button>` : ""}${onMission(c) ? "" : html`<button class="btn" data-c="back">Bring back</button>`}<button class="btn" data-c="unctl" aria-pressed="${String(!!c.unctl)}">${c.unctl ? "Uncontrolled" : "Played"}</button>` : ""}${
       defyRecoverOk(c, speciesName(c), hitMission()) && !c.defeated ? html`<button class="btn" data-c="defy">Just became Fatigued: Intense Defiance, add 2 Threat to recover 1 Stress</button>` : ""
-    }${isCrew(c) && !c.defeated ? html`<button class="btn" data-c="lead" aria-pressed="${String(isLead(c))}" title="Who may Direct from their phone: the highest rank here, unless you name someone (Core p. 289)">${isLead(c) ? "In charge" : "Put in charge"}</button>` : ""}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
+    }${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
     <button class="btn${sheetOpen.has(c.id) ? " on" : ""}" data-c="open" aria-expanded="${String(sheetOpen.has(c.id))}">${sheetOpen.has(c.id) ? "Hide sheet" : "Sheet"}</button>${veilBtn(c, c.hidden)}</div>${sheetOpen.has(c.id) ? raw(inlineSheet(c)) : ""}</div>`;
 }
 // In this scene (fresh layout): one row per character with its turn; tapping a name opens its card under it. One card is
@@ -511,12 +511,6 @@ $("#roster").addEventListener("click", ev => {
       c.esc = list(c.esc).concat(n);
       addLog(c.name + " gets " + n + " (Escalation, " + how + ", Core p. 347).", c.sceneId);
       pools();
-    } else if (a === "lead") {
-      const sc = state.scenes.find(x => x.id === c.sceneId) || cur();
-      sc.lead = sc.lead === c.id ? "" : c.id;
-      setLead(sc);
-      const L = charById(sc.leadId);
-      addLog(L ? L.name + " is in charge in this scene" + (sc.lead ? "." : ", by rank.") : "Nobody is in charge in this scene.", sc.id);
     } else if (a === "unctl") {
       // a supporting character no player is playing this scene (Core pp. 144 and 145): no turn, no Avoid Injury, and a
       // player character's Injury can be passed to them. An allied NPC who follows the crew works the same for turns (A&A p. 19; R14, R185)
@@ -722,7 +716,7 @@ function hitDlg(c) {
       <input id="hName" type="text" placeholder="Disruptor burn">
       ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${getDownWho(c).length ? html`<label class="chk"><input id="hGetDown" type="checkbox"> Get Down! (${getDownWho(c).join(", ")}): in cover, within Close range of them: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone || getDownWho(c).length ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
       ${isCrew(c) && hasTalent(c, "Adaptive Shielding") ? html`<label class="chk"><input id="hEnergy" type="checkbox"> An energy weapon: roll for Adaptive Shielding first</label>` : ""}${c.kind === "minor" && !hasTalent(c, "Durable") ? html`<label class="chk"><input id="hTough" type="checkbox"> Tougher than they look: a trait lets this Minor NPC avoid it</label>` : ""}
-      <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>${isShip(c) ? "" : html`<div class="trkBtns hFall"><label for="hFall">A fall: metres</label><input id="hFall" class="eText" type="number" inputmode="numeric" min="1" max="60" placeholder="9"><button type="button" class="btn" data-h="fall">Use</button></div>`}${medusaBtn(c)}${
+      <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>${isShip(c) ? "" : html`<label for="hFall">A fall: how many metres (about 3 a deck)</label><div class="row hFall"><input id="hFall" type="number" inputmode="numeric" min="1" max="60" placeholder="9"><button type="button" class="btn" data-h="fall">Set severity</button></div>`}${medusaBtn(c)}${
         c.squad && sqMembers(c).length && !c.defeated
           ? html`<p class="k-group-label">The squad: who falls? Each after the first costs the attacker 2 Momentum.</p>${sqWho(c).map((w, i) => html`<label class="chk"><input class="hSqW" type="checkbox" value="${w.k}"${raw(i ? "" : " checked")}> ${w.name}${w.k === "L" ? " (leader)" : ""}</label>`)}<label class="chk"><input id="hSqA" type="checkbox"> An Area weapon: 1 Momentum each, not 2</label>`
           : ""
@@ -731,7 +725,7 @@ function hitDlg(c) {
           ? html`<div class="trkBtns"><button type="button" class="btn" data-bwg="go">Because We Feel Like It: gain 1 Determination for being attacked (once an adventure)</button></div>`
           : ""
       }
-      <p class="cite">Rules: a fall, Allies and Adversaries p. 17 and Core p. 287; Core pp. ${c.ff ? "245, " : ""}277, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}${passWho(c).length || uncontrolled(c) ? ", 145" : ""}${karagiteOk(c, hitMission()) ? ", 173" : ""}; Chilling${c.kind === "minor" ? ", Tougher than they Look" : ""}${npcRules(c).pff ? ", Personal Force Field" : ""}: Allies and Adversaries${isCrew(c) && (stunImmune(speciesName(c)) || defiant(speciesName(c)) || hasTalent(c, "Adaptive Shielding") || hasTalent(c, "Familiar with Suffering")) ? "; Species Sourcebook" : ""}.</p>`,
+      <p class="cite">Rules: Core pp. ${c.ff ? "245, " : ""}277, 287, 290 to 292${list(c.special).length ? ", 350 to 352" : ""}${passWho(c).length || uncontrolled(c) ? ", 145" : ""}${karagiteOk(c, hitMission()) ? ", 173" : ""}; Chilling${c.kind === "minor" ? ", Tougher than they Look" : ""}${npcRules(c).pff ? ", Personal Force Field" : ""}: Allies and Adversaries${isCrew(c) && (stunImmune(speciesName(c)) || defiant(speciesName(c)) || hasTalent(c, "Adaptive Shielding") || hasTalent(c, "Familiar with Suffering")) ? "; Species Sourcebook" : ""}.</p>`,
     null,
     null,
     () => {

@@ -236,10 +236,10 @@ function attackInput(ev) {
     one = oneHandDiff(w, $("#kOne").checked),
     diff = ($("#kO").checked ? Math.max(0, num("kOS", 0)) : m ? 1 : 2) + st.diff + one,
     deadly = $("#kI").value === "Deadly",
-    escT = esc && $("#kEsc").checked && !esc.gear ? esc.n : 0,
+    escT = esc && $("#kEsc").checked && !esc.gear && !(A && A.ally) ? esc.n : 0,
     dw = deadlyWords(A),
     // an adversary needs the Threat for a Deadly attack, from Personal Threat or the pool in the order set on the card (Core p. 346); the Escalation option is the pool's
-    // (ruling R105). A rule that may make it free is the roller's to tick, so it doesn't block here.
+    // (ruling R191). A rule that may make it free is the roller's to tick, so it doesn't block here.
     dNeed = deadly && !dw.free && !dw.maybe.length ? 1 : 0,
     broke = A && (state.threat < escT || (!crewSide(A) && !threatPay(A, dNeed, state.threat - escT, false, ptPays(A)).ok));
   $("#kSum").textContent =

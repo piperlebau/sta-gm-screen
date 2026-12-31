@@ -997,7 +997,7 @@ const AWARDS = [
 // a character arc needs 3 adventures, and 1 more for each arc already completed (p. 169)
 const arcNeed = done => 3 + (+done || 0);
 // the chain of log entries behind a call back: the entry called back to, then the one it called back to, and so on,
-// while they share the value. Returns how many adventures the arc would hold, counting this one. None of a finished arc's
+// while they share the value, or the value it was rewritten from. Returns how many adventures the arc would hold, counting this one. None of a finished arc's
 // adventures count again, the one that completed it (arcDone) included: the next arc starts fresh (the book doesn't say;
 // the owner, 12-17, replacing "the completing entry starts the next chain"; arcs should be rare, p. 168).
 function arcLength(log, backId, v) {
@@ -1007,7 +1007,10 @@ function arcLength(log, backId, v) {
   while (e && !seen.has(e.id) && !e.arcDone) {
     seen.add(e.id);
     n++;
-    if (!e.ms || e.cbv !== v) break;
+    // a value challenged and rewritten in that adventure carries the arc on: before it, the old words count (R178)
+    const was = (list(e.rewrote).find(r => r.to === v) || {}).from;
+    if (!e.ms || (e.cbv !== v && !(was && e.cbv === was))) break;
+    v = e.cbv;
     e = list(log).find(x => x.id === e.ms);
   }
   return n;

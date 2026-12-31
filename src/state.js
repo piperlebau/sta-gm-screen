@@ -142,6 +142,7 @@ function normalize(s) {
       c.stag = c.stag === "own" ? "own" : !!c.stag;
       c.ff = ["on", "out"].includes(c.ff) ? c.ff : "";
       c.drawn = list(c.drawn).map(String);
+      c.drawnOn = list(c.drawnOn).map(String);
       // avoiding Injury (rules.js): the scene Familiar with Suffering was used, the mission of Intense Defiance's recovery and
       // of the Karagite Order of Heroism, an uncontrolled supporting character (Core p. 145) and whose Bynar partner they
       // are (support.js), a Personal Force Field that burnt out (A&A p. 75)
@@ -227,7 +228,12 @@ function undoUI() {
 function save(noHist) {
   // a weapon taken off the sheet is no longer paid for: obtaining it again costs its Escalation again (R181)
   state.chars.forEach(c => {
-    if (list(c.drawn).length) c.drawn = c.drawn.filter(n => list(c.attacks).some(a => a && a.name === n));
+    if (!list(c.drawn).length) return;
+    // only one that was on the sheet and has gone: a weapon picked from the table for one attack never was
+    const on = c.drawn.filter(n => list(c.attacks).some(a => a && a.name === n)),
+      gone = list(c.drawnOn).filter(n => !on.includes(n));
+    c.drawn = c.drawn.filter(n => !gone.includes(n));
+    c.drawnOn = on;
   });
   npcArrivals(); // Menacing NPCs entering the active scene add their Threat (npcrules.js)
   if (typeof setLead === "function") setLead(cur()); // who is in charge, for the phones (direct.js)

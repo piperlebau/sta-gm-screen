@@ -85,8 +85,8 @@
     ]
    ],
    "basis": "text",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R184",
    "where": "rules.js EXTRA_MAJOR, roller.js sShort, player.js xmaj",
    "source": "CHANGELOG 12-17 answers",
    "audit_1227": "Revised 12-27: every page pricing the extra major action says 2 Momentum, never Immediate or Threat; the old ruling rested on p. 288's opening sentence alone."
@@ -169,7 +169,7 @@
    "date": "2026-12-17",
    "by": "owner",
    "topic": "Lies and evidence in a request",
-   "ruling": "Each lie believed or piece of evidence accepted counts as an extra success for the asker: +1 Difficulty to resist and +1 Stress if they resist after losing (severity is both).",
+   "ruling": "Each lie believed or piece of evidence accepted counts as an extra success for the asker: +1 Difficulty to resist and +1 Stress if they resist after losing (severity is both). Each believed lie also widens the liar's complication range by 1 (p. 281).",
    "pages": [
     [
      "core",
@@ -200,7 +200,7 @@
    "date": "2026-12-27",
    "by": "owner",
    "topic": "Social requests",
-   "ruling": "Asker rolls first, resister second; a tie resists. If the resister wins, the request is not granted and there is no further effect (p. 280). If the asker wins, the resister gives in or suffers Stress (p. 280). Intimidation and offer traits are the GM's +1/-1/0 and add nothing to the cost.",
+   "ruling": "Asker rolls first, resister second; a tie resists. If the resister wins, the request is not granted and does nothing more (p. 280); the resister still gains Momentum (R114). If the asker wins, the resister gives in or suffers Stress (p. 280). Intimidation and offer traits are the GM's +1/-1/0 and add nothing to the cost.",
    "pages": [
     [
      "core",
@@ -236,7 +236,8 @@
    "replaced_by": "",
    "where": "social.js",
    "source": "HANDOFF 10 Social requests",
-   "audit_1227": "Revised 12-27: the resister's win has no further effect (p. 280), not Momentum from the general rule (p. 256)."
+   "audit_1227": "Revised 12-27: the resister's win has no further effect (p. 280), not Momentum from the general rule (p. 256).",
+   "audit_1231": "Reworded 12-31: 'no further effect' is about the request, not the dice (her answer)"
   },
   {
    "id": "R09",
@@ -310,7 +311,7 @@
    "date": "2026-12-17",
    "by": "agreed",
    "topic": "Opposed tasks",
-   "ruling": "Factors for the resister add 1 each; a tie is a success for the active side. Guard, prone and Reach change the final Difficulty after the defender's successes.",
+   "ruling": "Factors for the resister add 1 each, and a hindrance on them takes 1 off; a tie is a success for the active side (in requests and lies the resister rolls second, so a tie resists). Guard, prone and Reach change the final Difficulty after the defender's successes.",
    "pages": [
     [
      "core",
@@ -374,11 +375,19 @@
    "date": "2026-12-27",
    "by": "owner",
    "topic": "Allies' turns",
-   "ruling": "Allied NPCs who follow the crew are treated as supporting characters (A&A p. 19): one a player runs takes that player's turn instead of their own character (Core p. 144); an uncontrolled one gets no turn, acts only when Directed, and may assist once a round (Core p. 145).",
+   "ruling": "Allied NPCs who follow the crew are treated as supporting characters (A&A p. 19): one a player runs takes that player's turn instead of their own character (Core p. 144). An uncontrolled one gets no turn: they take minor actions, may assist once a round, and need Direct only for a major action with a task above Difficulty 0 (Core p. 145). Other allies: R185.",
    "pages": [
     [
      "core",
-     347
+     144
+    ],
+    [
+     "core",
+     145
+    ],
+    [
+     "aa",
+     19
     ]
    ],
    "basis": "text",
@@ -386,14 +395,15 @@
    "replaced_by": "",
    "where": "play.js",
    "source": "play.js:391",
-   "audit_1227": "Revised 12-27: the earlier 'silent' premise missed A&A p. 19."
+   "audit_1227": "Revised 12-27: the earlier 'silent' premise missed A&A p. 19.",
+   "audit_1231": "'Acts only when Directed' was too strict (12-30)"
   },
   {
    "id": "R15",
    "date": "2026-12-27",
    "by": "owner",
    "topic": "Menacing when hidden",
-   "ruling": "The app's hidden flag stages an NPC before it enters the story, so its Menacing adds Threat when it is revealed: that is when it enters the scene (Core p. 352). An NPC whose own text says otherwise follows it: the Founder adds none if it enters concealed in the fiction (A&A p. 55); Culluh adds his when the crew encounter him (A&A p. 73).",
+   "ruling": "The app's hidden flag stages an NPC before it enters the story, so its Menacing adds Threat when it is revealed: that is when it enters the scene (Core p. 352). An NPC whose own text says otherwise follows it: the Founder adds none if it enters concealed in the fiction (A&A p. 55); Culluh adds his when the crew encounter him (A&A p. 73). One truly present but unseen (an ambush) adds it on arrival.",
    "pages": [
     [
      "core",
@@ -432,7 +442,8 @@
    "replaced_by": "",
    "where": "rules.js:1273, roster.js",
    "source": "HANDOFF 10 (A&A p. 75 reads it as a free avoid)",
-   "audit_1227": "Checked 12-28: Core p. 245 says the field 'may also be sacrificed when you avoid an injury' and the Injury becomes Stun, which only works if the sacrifice replaces avoiding; 'Deadly hits only' follows because Stun to Stun changes nothing (an inference). A&A p. 75 is Xirel's own rule. Kept."
+   "audit_1227": "Checked 12-28: Core p. 245 says the field 'may also be sacrificed when you avoid an injury' and the Injury becomes Stun, which only works if the sacrifice replaces avoiding; 'Deadly hits only' follows because Stun to Stun changes nothing (an inference). A&A p. 75 is Xirel's own rule. Kept.",
+   "audit_1231": "Kept 12-31: Core p. 245 supports it without Xirel's own rule (A&A p. 75)"
   },
   {
    "id": "R17",
@@ -494,8 +505,21 @@
    "date": "",
    "by": "owner",
    "topic": "Quick to Action, Decisive Leadership",
-   "ruling": "Shown as reminders with a free Keep the Initiative button.",
-   "pages": [],
+   "ruling": "Shown as reminders with a free Keep the Initiative button. Quick to Action: the first round only; Decisive Leadership: once a round. A side still can't keep it twice before the other side acts (p. 260).",
+   "pages": [
+    [
+     "core",
+     157
+    ],
+    [
+     "core",
+     162
+    ],
+    [
+     "core",
+     260
+    ]
+   ],
    "basis": "silent",
    "status": "active",
    "replaced_by": "",
@@ -590,15 +614,15 @@
    "basis": "silent",
    "where": "roller.js rollDirector",
    "source": "HANDOFF 10",
-   "status": "active",
-   "replaced_by": ""
+   "status": "replaced",
+   "replaced_by": "R190"
   },
   {
    "id": "R26",
    "date": "2026-12-17",
    "by": "owner",
    "topic": "Refusing a request",
-   "ruling": "A player character may refuse after losing by taking Stress equal to the cost (overflow fills the track, a complication, Fatigued; a Fatigued character can only comply). NPCs: a Notable refuses once a scene for Threat equal to the cost, a Major as often as Threat allows, a Minor can't. Asking the same again with nothing new warns.",
+   "ruling": "A player character may refuse after losing by taking Stress equal to the cost (overflow fills the track, a complication, Fatigued; a Fatigued character can only comply). NPCs: a Notable refuses once a scene for Threat equal to the cost, a Major as often as Threat allows, a Minor can't. Asking the same again with nothing new warns. A Notable's one use a scene covers refusing and avoiding an Injury together (p. 278).",
    "pages": [
     [
      "core",
@@ -715,7 +739,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "rules.js:227",
-   "source": "CHANGELOG 12-10 answer 7"
+   "source": "CHANGELOG 12-10 answer 7",
+   "audit_1231": "Support: TM p. 19 waives it for Warp, and NPC stat blocks list the talent. Not R179's charge"
   },
   {
    "id": "R34",
@@ -738,8 +763,8 @@
     ]
    ],
    "basis": "text",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R186",
    "where": "rules.js, shipfire.js",
    "source": "HANDOFF 10 (answer 8, 12-10; 'go by the book' 12-16)",
    "audit_1227": "Revised 12-28 by applying R157: the old ruling read 'down' as 'lowered'."
@@ -861,7 +886,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "stations.js",
-   "source": "CHANGELOG 12-17"
+   "source": "CHANGELOG 12-17",
+   "audit_1231": "Confirmed by her 12-31: a ship's turns stand for different crew (p. 296), and Evasive Action's +1 and Attack Pattern would do nothing otherwise"
   },
   {
    "id": "R39",
@@ -898,7 +924,7 @@
    "date": "2026-12-17",
    "by": "owner",
    "topic": "Saucer rejoin",
-   "ruling": "The breaches and lost shields of both sections add up.",
+   "ruling": "Damage taken since separating adds up: the breaches and lost shields of both sections. The Reconnect kind can't rejoin with a Structure breach; the emergency kind only in a drydock (p. 196).",
    "pages": [
     [
      "core",
@@ -1091,11 +1117,19 @@
    "date": "2026-12-10",
    "by": "owner",
    "topic": "Bridge stations",
-   "ruling": "A new ship starts with all 7 positions; crews can merge them; a merged station keeps a second seat if any part qualifies (ship rating 4+); a taken station can be used by Override at +1.",
+   "ruling": "A new ship starts with all 7 positions; crews can merge them; a merged station keeps a second seat if any part qualifies (ship rating 4+); a taken station can be used by Override at +1. Override never reaches the commanding officer's position (p. 300). A small craft has two positions, or one if flown alone (p. 232).",
    "pages": [
     [
      "core",
      194
+    ],
+    [
+     "core",
+     232
+    ],
+    [
+     "core",
+     299
     ],
     [
      "core",
@@ -1373,7 +1407,7 @@
    "date": "",
    "by": "agreed",
    "topic": "Reprimands",
-   "ruling": "Each die in the complication range adds one.",
+   "ruling": "Each die in the complication range adds one. Complications add Reprimands only when the roll fails.",
    "pages": [
     [
      "core",
@@ -1528,7 +1562,7 @@
    "date": "2026-12-18",
    "by": "owner",
    "topic": "Security staff for gear",
-   "ruling": "Those whose role is security (Chief of Security, Chief Tactical Officer, Bodyguard) or whose career's major department is Security; Chief Engineer engineering; CMO and Ship's Doctor medical; Communications Officer comms.",
+   "ruling": "By role (Chief of Security, Chief Tactical Officer, Bodyguard; Chief Engineer; CMO and Ship's Doctor; Communications Officer) or by the career's major department: Security, Engineering or Medicine.",
    "pages": [
     [
      "core",
@@ -1585,7 +1619,8 @@
    "replaced_by": "",
    "where": "gear.js gearCost",
    "source": "recheck-1223 call B1",
-   "audit_1227": "Revised 12-27 (back to the old R82 reading): 'free' is about the time cost."
+   "audit_1227": "Revised 12-27 (back to the old R82 reading): 'free' is about the time cost.",
+   "audit_1231": "Confirmed by her 12-31"
   },
   {
    "id": "R84",
@@ -1610,7 +1645,7 @@
    "date": "2026-12-23",
    "by": "owner",
    "topic": "Escalation for identical items",
-   "ruling": "Paid once per character, however many.",
+   "ruling": "Paid once per character for several of the same obtained at the same time.",
    "pages": [
     [
      "core",
@@ -1737,7 +1772,7 @@
    "date": "2026-12-24",
    "by": "owner",
    "topic": "Printed stat blocks",
-   "ruling": "The book's NPC and ship stat blocks are used as printed: talents aren't added on top (Constitution Resistance 3, D'Kora Shields 18), the D'Deridex keeps Disruptor Banks 9 and Tractor 5, Moq'var has Personal Threat 8, the Romulan Uhlan has its printed focuses. Each card notes where the book disagrees with itself.",
+   "ruling": "The book's NPC and ship stat blocks are used as printed: talents aren't added on top (Constitution Resistance 3, D'Kora Shields 18), the D'Deridex keeps Disruptor Banks 9 and Tractor 5, Moq'var has Personal Threat 8, the Romulan Uhlan has its printed focuses. Each card notes where the book disagrees with itself. The errata's changes to stat blocks are used.",
    "pages": [
     [
      "core",
@@ -1776,7 +1811,7 @@
    "date": "2026-12-24",
    "by": "owner",
    "topic": "Pursuit tie",
-   "ruling": "A tie goes to the pursuer: it needs at least as many successes as the fleeing ship (the p. 295 example and the opposed-task rule, as for the lie, R05).",
+   "ruling": "A tie goes to the pursuer: it needs at least as many successes as the fleeing ship (the p. 296 example and the opposed-task rule, as for the lie, R05).",
    "pages": [
     [
      "core",
@@ -1981,7 +2016,7 @@
    "date": "2026-12-24",
    "by": "owner",
    "topic": "Stress for a one-value supporting character",
-   "ruling": "Halve Fitness (rounded up), then add talent bonuses to maximum Stress in full.",
+   "ruling": "Halve Fitness (rounded up), then add talent bonuses to maximum Stress in full. A supervisory character isn't halved (R170); a species that uses Control for maximum Stress halves that.",
    "pages": [
     [
      "core",
@@ -2028,8 +2063,8 @@
     ]
    ],
    "basis": "text",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R191",
    "where": "roster.js",
    "source": "her 12-24 book-issue calls (B35)",
    "stale_markers": []
@@ -2144,8 +2179,8 @@
     ]
    ],
    "basis": "silent",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R188",
    "where": "species_b.json",
    "source": "her 12-24 book-issue calls (B34)",
    "stale_markers": [],
@@ -2179,7 +2214,7 @@
    "date": "2026-12-24",
    "by": "owner",
    "topic": "Occupation of Bajor start",
-   "ruling": "2319 (pp. 14, 28; A&A p. 46; Core p. 25), with a note that the p. 130 timeline says 2328.",
+   "ruling": "2319 (pp. 14, 28; A&A p. 46), with a note that the p. 130 timeline says 2328.",
    "pages": [
     [
      "c24",
@@ -2207,7 +2242,7 @@
    "date": "2026-12-24",
    "by": "owner",
    "topic": "Rerouted power",
-   "ruling": "Rerouted power lasts until the end of the scene.",
+   "ruling": "Rerouted power lasts until the next action that uses the system, or the end of the scene if unused.",
    "pages": [
     [
      "core",
@@ -2234,11 +2269,11 @@
    "date": "2026-12-24",
    "by": "owner",
    "topic": "Resister who beats the bar",
-   "ruling": "Both apply: the attempt has no further effect (p. 280) and the winner keeps Momentum (p. 256).",
+   "ruling": "Both apply: the request has no further effect (p. 280), and the resister gains 1 Momentum per success over the Difficulty (p. 257); an NPC's goes to Threat.",
    "pages": [
     [
      "core",
-     256
+     257
     ],
     [
      "core",
@@ -2250,7 +2285,8 @@
    "replaced_by": "",
    "where": "opposed.js",
    "source": "her 12-24 book-issue calls (B17)",
-   "stale_markers": []
+   "stale_markers": [],
+   "audit_1231": "Confirmed by her 12-31"
   },
   {
    "id": "R115",
@@ -2269,8 +2305,8 @@
     ]
    ],
    "basis": "silent",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R175",
    "where": "rules.js",
    "source": "her 12-24 book-issue calls (B19)",
    "stale_markers": []
@@ -2713,8 +2749,8 @@
     ]
    ],
    "basis": "silent",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R173",
    "where": "src/play.js:traumaAct",
    "source": "her 12-25 answers after a recheck of the books and a web search",
    "stale_markers": []
@@ -2724,7 +2760,7 @@
    "date": "2026-12-25",
    "by": "owner",
    "topic": "Familiar with Suffering and Trauma",
-   "ruling": "It cuts a Trauma's Stress cost to 1 like any other Stress, once a scene.",
+   "ruling": "It cuts the Stress cost of using a Trauma to 1 like any other Stress, once a scene. Not a challenged Trauma: that fills the track (c23 p. 21).",
    "pages": [
     [
      "species",
@@ -2929,7 +2965,7 @@
    "stale_markers": [],
    "id": "R146",
    "topic": "Damage Control and breaches on one system",
-   "ruling": "Damage Control Difficulty is 2, +1 for each additional breach to the same system (p. 312). Breaches are Potent only when the GM combines them (p. 310); repairing a Potent breach: the GM either multiplies the time by its Potency or makes it an extended task (p. 310).",
+   "ruling": "Damage Control Difficulty is 2, +1 for each additional breach to the same system (p. 312). Breaches are Potent when the GM combines them (p. 310), from a High Yield weapon (p. 227) or with a protostar drive (TM p. 20); repairing a Potent breach: the GM either multiplies the time by its Potency or makes it an extended task (p. 310).",
    "pages": [
     [
      "core",
@@ -2957,7 +2993,7 @@
    "stale_markers": [],
    "id": "R147",
    "topic": "No Time to Rest and lingering effects",
-   "ruling": "With No Time to Rest (Toolkit p. 38), effects that would end with the scene carry into the next one: traits, prone, Reach and Special Technique talents, ending when that scene ends. Effects with their own turn-based end (Aim: this turn; Guard: until the start of the next turn) still end on time.",
+   "ruling": "With No Time to Rest (Toolkit p. 38), effects that would end with the scene carry into the next one: traits, prone, Reach and Special Technique talents, ending when that scene ends. Effects with their own turn-based end (Aim: this turn; Guard: until the start of the next turn) still end on time. Ships keep their alert, shields and rerouted power too (R97 and R113 give way).",
    "pages": [
     [
      "toolkit",
@@ -3038,8 +3074,8 @@
   {
    "date": "2026-12-26",
    "by": "owner",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R187",
    "source": "her 12-26 answers (evidence; a web search found nothing more)",
    "stale_markers": [],
    "basis": "text",
@@ -3145,7 +3181,8 @@
    "replaced_by": "",
    "where": "src/rules.js",
    "source": "chat 12-27",
-   "audit_1227": "Kept 12-27 after the audit showed A&A p. 11's extras are 'hit an additional target' by the attacker; she chose GM picks all, knowing that."
+   "audit_1227": "Kept 12-27 after the audit showed A&A p. 11's extras are 'hit an additional target' by the attacker; she chose GM picks all, knowing that.",
+   "audit_1231": "Confirmed by her 12-31, with R187"
   },
   {
    "id": "R157",
@@ -3180,7 +3217,8 @@
    "status": "active",
    "replaced_by": "",
    "where": "gear.js gearCost",
-   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while building the 12-27 rulings. p. 238 uses 'free' for needed items as it does for no hurry, so R83's reading (free of the time cost, not the danger) applies to both."
+   "source": "her answer 12-28, keeping the lead's inference. inference under R157 while building the 12-27 rulings. p. 238 uses 'free' for needed items as it does for no hurry, so R83's reading (free of the time cost, not the danger) applies to both.",
+   "audit_1231": "Confirmed by her 12-31: needing the item means the danger is greater, and p. 239 ties Escalation to expected danger"
   },
   {
    "id": "R159",
@@ -3221,8 +3259,8 @@
     ]
    ],
    "basis": "silent",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R186",
    "where": "rules.js cloakOff",
    "source": "her answer 12-28, keeping the lead's inference. inference under R157 while building the 12-27 rulings. R34 returns the shields to their previous total; lowered shields' previous state is lowered (maximum 0, p. 305)."
   },
@@ -3467,8 +3505,8 @@
     ]
    ],
    "basis": "silent",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R189",
    "where": "gearpanel.js labOk",
    "source": "her answer 12-28, replacing R169"
   },
@@ -3493,10 +3531,480 @@
     ]
    ],
    "basis": "text",
-   "status": "active",
-   "replaced_by": "",
+   "status": "replaced",
+   "replaced_by": "R185",
    "where": "roster.js ally",
    "source": "She said 'whatever the rules say' (12-28). A&A p. 19 allows two ways: controlled by a player, or directed as an uncontrolled supporting character. With no player running them, the second applies."
+  },
+  {
+   "id": "R173",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Trauma comply while Fatigued",
+   "ruling": "No Stress comes back while Fatigued: that recovers only by resting or through another character. The complication and the Determination stay. (Clarity in Peace still works: another character sets it off, R144.)",
+   "pages": [
+    [
+     "core",
+     278
+    ],
+    [
+     "c23",
+     19
+    ],
+    [
+     "c23",
+     21
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js traumaComply, play.js traumaAct, incoming.js",
+   "source": "her answer after the ruling checks (docs/check/ruling-questions-1231.md), 12-31"
+  },
+  {
+   "id": "R174",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Exoplating and Thick Hide",
+   "ruling": "A hit whose severity their Protection takes to 0 causes no Injury.",
+   "pages": [
+    [
+     "aa",
+     37
+    ],
+    [
+     "aa",
+     61
+    ],
+    [
+     "core",
+     291
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js npcRules toZero, roster.js hitGate",
+   "source": "her answer 12-30"
+  },
+  {
+   "id": "R175",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Re-rolling a die",
+   "ruling": "A die may be re-rolled once at most on a task, whatever the reason.",
+   "pages": [
+    [
+     "species",
+     125
+    ],
+    [
+     "core",
+     253
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js rrGone and rrMark, roller.js, player.js",
+   "source": "her answer 12-30"
+  },
+  {
+   "id": "R176",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Falls",
+   "ruling": "Show everything with when to use it: story results first (p. 287); an Injury from a known height is Deadly, half the metres rounded up, and can be avoided (A&A p. 17); a fall the GM causes with Threat is 2 for severity 1 and 2 more a point, with a task to avoid it; an unavoidable Injury last.",
+   "pages": [
+    [
+     "core",
+     287
+    ],
+    [
+     "core",
+     327
+    ],
+    [
+     "core",
+     328
+    ],
+    [
+     "aa",
+     17
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "conflict.json falling, roster.js Hit dialog, rules.js fallSev",
+   "source": "her answer after the ruling checks (docs/check/ruling-questions-1231.md), 12-31"
+  },
+  {
+   "id": "R177",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Translators",
+   "ruling": "Starfleet communicators translate on their own from 2200.",
+   "pages": [
+    [
+     "tm",
+     49
+    ],
+    [
+     "core",
+     32
+    ],
+    [
+     "core",
+     247
+    ],
+    [
+     "tm",
+     36
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gearlist.json, gear.json, roster.js traitSuggest",
+   "source": "her answer after the ruling checks (docs/check/ruling-questions-1231.md), 12-31. Core p. 247 says the late 23rd century; Memory Alpha has them in communicators by the 2230s"
+  },
+  {
+   "id": "R178",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Arcs and rewritten values",
+   "ruling": "A character arc goes on when its value is challenged and rewritten partway.",
+   "pages": [
+    [
+     "core",
+     167
+    ],
+    [
+     "core",
+     168
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "develop.js",
+   "source": "her answer 12-30"
+  },
+  {
+   "id": "R179",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "NPC ships and Reserve Power",
+   "ruling": "House rule: each NPC ship has one Reserve Power charge a scene, for Reroute Power or Regenerate Shields. Warp and cloaking need none. No Regain Power; Secondary Reactors keeps the charge once a scene for 2 Threat.",
+   "pages": [
+    [
+     "core",
+     296
+    ],
+    [
+     "tm",
+     19
+    ],
+    [
+     "core",
+     225
+    ]
+   ],
+   "basis": "over-text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js powerLeft, stations.js",
+   "source": "her house rule 12-30"
+  },
+  {
+   "id": "R180",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Warp and rerouted power",
+   "ruling": "A ship may go to warp from Reserve Power, or on power already rerouted to Engines: one charge either way, and the ship's die is rolled as usual.",
+   "pages": [
+    [
+     "core",
+     295
+    ],
+    [
+     "core",
+     302
+    ],
+    [
+     "core",
+     185
+    ]
+   ],
+   "basis": "split",
+   "status": "active",
+   "replaced_by": "",
+   "where": "stations.js stPowerOff and shipActRoll",
+   "source": "her answer 12-30"
+  },
+  {
+   "id": "R181",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Escalation each time",
+   "ruling": "An item's Escalation is paid every time it is obtained, weapons and gear alike. Keeping it isn't charged again; several of the same at once cost one.",
+   "pages": [
+    [
+     "core",
+     239
+    ],
+    [
+     "core",
+     240
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gear.js gearCost, state.js save, attack.js atkEsc",
+   "source": "her answer 12-30"
+  },
+  {
+   "id": "R182",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Foreign rifles",
+   "ruling": "The Andorian plasma, disruptor and Jem'Hadar plasma rifles, printed Not Available, have Escalation 2; the matching pistols 0.",
+   "pages": [
+    [
+     "core",
+     239
+    ],
+    [
+     "core",
+     243
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gear.json weapons table",
+   "source": "her answer 12-30"
+  },
+  {
+   "id": "R183",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Threat Gesture and Momentum",
+   "ruling": "The creature gains Momentum once: its biggest margin over anyone knocked prone.",
+   "pages": [
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     352
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "npcrules.js gestureBank, opposed.js",
+   "source": "her answer 12-30"
+  },
+  {
+   "id": "R184",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Extra actions",
+   "ruling": "An extra minor action costs 1 Momentum. In personal combat it isn't Immediate: after a successful task, never Threat. In ship combat it is Immediate, so Threat can pay. An extra major action costs 2 Momentum, never Threat (R98). Direct is Momentum only.",
+   "pages": [
+    [
+     "core",
+     260
+    ],
+    [
+     "core",
+     264
+    ],
+    [
+     "core",
+     288
+    ],
+    [
+     "core",
+     293
+    ],
+    [
+     "core",
+     298
+    ],
+    [
+     "errata",
+     2
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js EXTRA_MAJOR, conflict.json, player_rules.json",
+   "source": "her answer after the ruling checks (docs/check/ruling-questions-1231.md), 12-31; the August 2026 errata took Immediate off p. 288"
+  },
+  {
+   "id": "R185",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Which allies get a turn",
+   "ruling": "The GM chooses for each ally: follows the crew (the default: no turn, as an uncontrolled supporting character, R14), or takes a turn on the crew's side, run by the GM. A player who runs one gives up their own character's turn.",
+   "pages": [
+    [
+     "aa",
+     18
+    ],
+    [
+     "aa",
+     19
+    ],
+    [
+     "core",
+     145
+    ],
+    [
+     "core",
+     277
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "roster.js ally and unctl, rules.js noTurn",
+   "source": "her answer after the ruling checks (docs/check/ruling-questions-1231.md), 12-31"
+  },
+  {
+   "id": "R186",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Shields after decloaking",
+   "ruling": "They stay down until someone raises them with Prepare at Tactical. A hit raises them, since it sends the ship to Red.",
+   "pages": [
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     305
+    ],
+    [
+     "toolkit",
+     29
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js cloakOff, stations.js decloak",
+   "source": "her answer after the ruling checks (docs/check/ruling-questions-1231.md), 12-31; the shows and C24 p. 67 lean the same way"
+  },
+  {
+   "id": "R187",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "NPC squads: one type",
+   "ruling": "House rule: a squad is one type of Minor NPC. One may carry another weapon (Escalation). The GM picks who falls (R156).",
+   "pages": [
+    [
+     "aa",
+     11
+    ]
+   ],
+   "basis": "over-text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "rules.js sqKin, roster.js squadDlg",
+   "source": "her house rule 12-31"
+  },
+  {
+   "id": "R188",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Ocampa Esoteric Talents",
+   "ruling": "The species ability is the permission: no GM approval for each one. It still takes a talent choice.",
+   "pages": [
+    [
+     "species",
+     87
+    ],
+    [
+     "core",
+     155
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "species_b.json",
+   "source": "her answer after the ruling checks (docs/check/ruling-questions-1231.md), 12-31"
+  },
+  {
+   "id": "R189",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Science labs in a scene",
+   "ruling": "One a scene for each player, up to the ship's Science a mission for the crew.",
+   "pages": [
+    [
+     "core",
+     189
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "gearpanel.js labOk",
+   "source": "her answer after the ruling checks (docs/check/ruling-questions-1231.md), 12-31"
+  },
+  {
+   "id": "R190",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Direct",
+   "ruling": "On players' phones too, for whoever is in charge: the highest rank in the scene, unless the GM names someone else. The GM screen keeps it. It takes the leader's major action.",
+   "pages": [
+    [
+     "core",
+     145
+    ],
+    [
+     "core",
+     289
+    ],
+    [
+     "core",
+     301
+    ]
+   ],
+   "basis": "text",
+   "status": "active",
+   "replaced_by": "",
+   "where": "direct.js, player.js pDirectHtml, roller.js",
+   "source": "her answer after the ruling checks (docs/check/ruling-questions-1231.md), 12-31"
+  },
+  {
+   "id": "R191",
+   "date": "2026-12-31",
+   "by": "owner",
+   "topic": "Escalation for an ally NPC",
+   "ruling": "It adds its Threat to the pool, as a player character's would. A Notable or Major ally may pay from Personal Threat instead.",
+   "pages": [
+    [
+     "core",
+     347
+    ]
+   ],
+   "basis": "silent",
+   "status": "active",
+   "replaced_by": "",
+   "where": "roster.js escTake, attack.js",
+   "source": "her answer after the ruling checks (docs/check/ruling-questions-1231.md), 12-31"
   }
  ]
 }

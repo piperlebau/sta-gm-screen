@@ -48,10 +48,11 @@ function posDlg(c) {
       <p class="hint">+1 Difficulty to any task but a melee attack.</p><label for="posGuard">Guard: protect</label><select id="posGuard">
       <option value="${c.id}">${c.name}</option>${allies.map(x => html`<option value="${x.id}">${x.name}, within Reach</option>`)}</select>
       <p class="hint">A major action: Insight + Security, Difficulty 0, or 1 for an ally. Success: attacks on them +1 Difficulty until their next turn.</p>
-      <div class="trkBtns"><button type="button" class="btn pri" data-pos="guard">Roll Guard</button></div><p class="cite">Rules: Core pp. 286 to 289.</p>`,
+      <div class="trkBtns"><button type="button" class="btn pri" data-pos="guard">Roll Guard</button></div>${crewSide(c) && c.sceneId === cur().id ? html`<label class="chk"><input id="posLead" type="checkbox"${isLead(c) ? " checked" : ""}> In charge here</label><p class="hint">One character on the crew's side may Direct, from their phone or your roller. It is the highest rank in the scene unless you name someone (p. 289).</p>` : ""}<p class="cite">Rules: Core pp. 286 to 289.</p>`,
     null,
     null,
     ev => {
+      if (ev && ev.target && ev.target.id === "posLead") return nameLead(c, ev.target.checked);
       if (!ev || !ev.target || ev.target.id !== "posReach") return;
       c.stance = Object.assign({}, stanceOf(c), {reach: ev.target.checked});
       if (!ev.target.checked) delete c.stance.reach;

@@ -10,6 +10,16 @@ function setLead(sc) {
   const L = inCharge(directScene(sc), sc.lead);
   sc.leadId = L ? L.id : "";
 }
+// the GM names someone (the Position window); unticked, it goes back to the highest rank
+function nameLead(c, on) {
+  const sc = cur();
+  sc.lead = on ? c.id : "";
+  setLead(sc);
+  const L = charById(sc.leadId);
+  addLog(L ? L.name + " is in charge here" + (sc.lead ? "." : ", by rank.") : "Nobody is in charge here.", sc.id);
+  save();
+  renderRoster();
+}
 const isLead = c => !!c && cur().leadId === c.id;
 function playerDirect(c, a) {
   const sc = c && state.scenes.find(x => x.id === c.sceneId),

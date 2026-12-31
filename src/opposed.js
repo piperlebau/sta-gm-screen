@@ -212,7 +212,7 @@ function oppPhoneResult(c, a) {
   const gain = a.ok ? 0 : clamp(oppGain(parseInt(a.diff, 10) || 0, parseInt(a.tot, 10) || 0, res.tie), 0, 9);
   if (gain)
     state.oppWins = state.oppWins
-      .concat({id: uid(), callId: id, charId: c ? c.id : "", name: String(res.name), side: res.side === "crew" ? "crew" : "gm", gain})
+      .concat({id: uid(), callId: id, charId: c ? c.id : "", name: String(res.name), side: res.side === "crew" ? "crew" : "gm", gain, ...(res.gesture && res.from ? {gest: String(res.from), scene: c ? c.sceneId : ""} : {})})
       .slice(-8);
 }
 function oppWinItems() {
@@ -232,7 +232,10 @@ function oppWinAct(id, how) {
   if (!x) return;
   state.oppWins = state.oppWins.filter(y => y !== x);
   if (how === "ok") {
-    if (x.side === "gm") state.threat += x.gain;
+    // a Threat Gesture gains once: only what beats the margin already banked (R183; npcrules.js)
+    const k = x.gest ? charById(x.gest) : null;
+    if (k) x.gain = gestureBank(k, x.scene, x.gain);
+    else if (x.side === "gm") state.threat += x.gain;
     else state.momentum = Math.min(6, state.momentum + x.gain);
     addLog(x.name + " won the opposed task: " + x.gain + " Momentum" + (x.side === "gm" ? " to Threat." : " to the Momentum pool."), cur().id);
   }

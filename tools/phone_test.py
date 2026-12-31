@@ -582,7 +582,7 @@ async def fight(b):
         check("phone: a second major action is +1 and 2 Momentum", await ph.evaluate("[setup().diff, setup().cost].join()") == "3,2")
         await ph.evaluate("$('#rDiff').value = 0; rollInfo()")
         await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", "1 1 2"); await ph.dispatch_event("#rDice", "input"); await ph.click("#rGo"); await settle(800)
-        # Momentum only, never Threat (ruling R03)
+        # Momentum only, never Threat (ruling R184)
         check("phone: the GM screen records the second major action, paid with Momentum", await gm.evaluate("charById('pc1').xMaj") == 1 and await gm.evaluate("state.threat") == 0, await gm.evaluate("[state.momentum, state.threat]"))
         check("phone: Recover Stress offered after a success", await ph.locator("#pRecW").count() == 1)
         await ph.select_option("#pRecW", "pc2"); await ph.click('#rResult [data-r="recover"]'); await settle(800)
@@ -1127,6 +1127,35 @@ async def recheck1230(b):
         r = await pl.evaluate("(() => { const t = pub.scene.turns.find(x => x.id === 'kw'); return [t.hard, attackStance({stance: {}, hard: !!t.hard}, {melee: false}).diff, attackStance({stance: {}, hard: true}, {melee: true}).diff]; })()")
         check("phone: a hard target adds 1 to a ranged attack, not a melee one", r == [1, 1, 0] and "Hyper" not in await pl.evaluate("JSON.stringify(pub.scene)"), r)
         check("no page errors (phone recheck1230)", not errs, errs[:3])
+
+
+async def direct1231(b):
+    """2026-12-31, Direct from a phone (Core p. 289; ruling R190): the leader's phone offers it; an ally with no phone waits in
+    Incoming and the GM's roller opens with the leader set; an ally on a phone gets the leader's die on their next roll."""
+    with Server(8875 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate("""() => { const c = charById('pc1'), k = Object.assign(JSON.parse(JSON.stringify(c)), {id: 'rey', name: 'Reyes', kind: 'support', unctl: true, rank: 'Ensign'}); c.rank = 'Captain'; c.acted = false; state.chars.push(k); state.momentum = 3; save(); renderRoster(); pools(); }"""); await settle(900)
+        check("phone: the one in charge can Direct", await pl.locator('[data-pa="direct"]').count() == 1)
+        await pl.click('[data-pa="direct"]'); t = await pl.inner_text("#dlgBody")
+        check("phone: Direct says who, that it costs 1 Momentum, and the die", "Reyes" in t and "your GM rolls" in t and "1 Momentum" in t and "Control + Command" in t, t)
+        await pl.click('[data-pdir="go"]'); await settle(900)
+        inc = await gm.inner_text("#inList")
+        check("the GM screen has the order waiting, nothing paid yet", "directs" in inc.lower() and "Reyes" in inc and await gm.evaluate("state.momentum") == 3, inc)
+        await gm.evaluate("directAct(state.directs[0].id, 'go')"); await settle(300)
+        r = await gm.evaluate("[$('#rWho').value, $('#rDir').value, $('#rAsst').value, state.directs.length]"); check("Open the roll: Reyes rolls, directed by T'Lir", r == ["rey", "pc1", "pc1", 0], r)
+        await gm.evaluate("closeDlg()")
+        # the other way: an NPC-side captain orders the player on the phone
+        await gm.evaluate("""() => { const c = charById('pc1'), k = charById('rey'); c.rank = 'Lieutenant'; k.rank = 'Captain'; k.unctl = false; k.attributes.control = 10; k.departments.command = 4; save(); renderRoster(); }"""); await settle(700)
+        check("phone: no longer in charge, no Direct", await pl.locator('[data-pa="direct"]').count() == 0)
+        await gm.evaluate("(() => { playerDirect(charById('rey'), {to: 'pc1'}); save(); pools(); renderRoster(); })()"); await settle(900)
+        check("the Momentum is spent, and the leader has acted", await gm.evaluate("[state.momentum, charById('rey').acted, charById('pc1').xMaj === charRound(charById('pc1'))].join()") == "2,true,true")
+        check("phone: told to act now", "directs you" in await pl.inner_text("#me"))
+        await pl.click("#rollBtn"); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="command"]'); await pl.fill("#rDiff", "1"); await pl.dispatch_event("#rDiff", "input")
+        await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "1 20"); await pl.fill("#rADie2", "3"); await pl.dispatch_event("#rADie2", "input"); await pl.click("#rGo"); await settle(900)
+        t = await gm.evaluate("state.log.map(x => x.text).join(' | ')"); check("phone: the leader's die is in the roll", "Reyes 3" in t, t[-300:])
+        check("used once", await gm.evaluate("!charById('pc1').directed") and "directs you" not in await pl.inner_text("#me"))
+        await pl.evaluate("document.querySelector('#dlg').close()"); await pl.click("#rollBtn"); check("phone: the next roll has no such die", await pl.locator("#rADie2").count() == 0)
+        check("no page errors (direct1231)", not errs, errs[:3])
 
 
 async def main():
