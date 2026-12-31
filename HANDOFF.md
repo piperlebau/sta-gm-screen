@@ -275,6 +275,7 @@ History is in CHANGELOG.md. This list holds only what is open.
       is ruling on; thin questions have caused problems before. One at a time, in chat: what the rule is for, a worked example
       from play, what the pages say (and what they don't), what happens in the example under each answer, what the app does now,
       then a recommendation and how sure it is. Reread the whole page first, not the finding's note.
+      Live pages updated 12-31 with her OK ("you can touch the live pages"): GM page 1798701552-856c, builder 1798701553-9c10, Player Reference 1798701554-324f. Zip sent then too.
       **All answered and built 12-31.** The 12 answers of 12-30 and the 14 questions of 12-31 are R173 to R191 in docs/rules/rulings.json, with R08, R14, R26, R40, R113 and others reworded; the
       replaced ones point to them. Evidence and how each was asked: docs/check/ruling-questions-1231.md (its small list and app checks are what is left), ruling-check-1231.json,
       fullread/hits.json, errata-2026-08.md. Tests: rulings1231 (tools/gm_test.py), direct1231 (tools/phone_test.py), rules_test.js. New file: src/direct.js (Direct from a phone).

@@ -3,6 +3,258 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-31 The rulings of 12-30 and 12-31, built
+
+Rulings R173 to R191 (docs/rules/rulings.json); how each was asked is in docs/check/ruling-questions-1231.md.
+
+- **Phones:** Direct, for whoever is in charge: the highest rank in the scene, or whoever the GM ticks in the Position window. The leader's die joins the ally's next roll; an ally with no phone waits in To handle.
+- **Rolls:** each die is re-rolled once at most. Winning against a request gives Momentum. A Threat Gesture gives Momentum once.
+- **Combat:** a fall sets its severity from the metres in the Hit window. Exoplating and Thick Hide can bring a hit to no Injury. An extra minor action can't be paid with Threat in personal combat (August 2026 errata).
+- **Stress:** giving in to a Trauma gives no Stress back while Fatigued.
+- **Ships:** shields stay down after decloaking until raised. An NPC ship has one Reserve Power charge a scene (house rule). Warp also runs on power rerouted to Engines. Regenerative Shielding now works.
+- **Allies and squads:** an ally follows the crew or takes a turn, and their Escalation adds Threat. A squad is one type of Minor NPC (house rule).
+- **Gear:** Escalation is paid every time. Three foreign rifles have Escalation 2. Communicators translate from 2200. Science labs are one a scene for each player.
+- **Characters:** Ocampa need no approval for Esoteric Talents. An arc goes on through a rewritten value.
+
+## 2026-12-30 Recheck of rules that passed before 12-27, batches 2 on
+
+Results by batch are in docs/check/recheck-1230*-findings.json (outcome: fixed, or open for the owner).
+
+- **Batch 2 (1230a): talents, Core species, talent reminders, 204 items.** 187 Correct, 16 fixed, 1 open call. Play changes:
+  Zero-G Combat makes untrained attackers' tasks harder in the GM's roller; Testing a Theory's re-roll shows for every department;
+  the Terran talent Paranoia no longer sets off the Romulan ability's reminder; Bargain's re-roll is for the next Persuade
+  task; Lead Investigator, Maintenance Specialist and Spacewalk show their second half.
+- **Batch 3 (1230b): the species from the Species Sourcebook, 252 items.** 222 Correct, 30 fixed, all in the wording of an ability,
+  talent or summary. The ones that change play as read: the Jem'Hadar shroud and Xahean camouflage end only when they
+  attack or use a Prepare to drop them; Vau N'Akat heal only their own Injuries more easily; the Nausicaan talent's Threat
+  is owed only in action scenes; Benzites set a die aside before rolling.
+- **Batch 4 (1230c): NPCs, ships, ship talents, spaceframes, character creation, 24th century, adventures, 269 items.** 259 Correct,
+  10 fixed (and the runabout, for the same line as the other small craft). No stat block number was wrong. Play changes as read: small craft can't use Reroute Power for a boost;
+  Automatic Return's shuttles fly back to the ship; the Starfleet Officer card says how to make a specialist (Core p. 353);
+  Thyran re-rolls his whole pool; the targ's Rush is a melee attack from any adjacent zone.
+- With this, every rules entry in data/ has been rechecked since 12-27. What's left is code.
+- **Batch 5 (1230d): code, the GM screen's cards, stations, ship fire, social, opposed, roller, attack, positions, 253 items.**
+  200 Correct, 47 fixed, 6 open calls. Play changes: after a success, the pool (or Threat, for an adversary) can be spent with
+  the roll's own Momentum, on the GM screen and the phones, and what isn't spent goes back; a counterattack and a ship's
+  Defensive Fire reply can be paid the same way; a scan for weakness is used up by the next attack, hit or miss; the ship
+  target's ticks don't carry over to a new target; an unarmed ship can ram; an NPC helm's Attack Pattern assists; Regenerate
+  Shields and Regain Power rolled elsewhere cost the same; Area attacks and Warp can always succeed at a cost; Swarm;
+  allied squads; an NPC pays social dice; each lie is seen through on its own.
+- **Batch 6 (1230e): the rest of the code, 294 items.** 255 Correct, 33 fixed, 6 open calls. Play changes: Multi-Discipline
+  gives a role's benefit everywhere (Ship's Doctor, Merchant, gear discounts, focus counts); a career's kit comes on top of a
+  Communications Officer's or Bodyguard's, and a Security career carries a type-2; returning supporting characters can take
+  Sourcebook species talents, and get Abundant Personnel's and Advanced Team Dynamics' extra improvements; a supervisory
+  character starts each adventure with 1 Determination; maximum Stress follows Fitness; Stress to the group goes through the
+  talents; Reach counts in social rolls; the Merchant's rarer items work without a hurry; a creature Staggered in its own turn
+  loses the next one; the phone adds a Hyper-Agile target's Difficulty; Create a Trait also changes, strengthens or removes one.
+- Tests: recheck1230 in gm_test.py and phone_test.py. All suites OK.
+- **The recheck is done:** every item that passed before 12-27 has been checked again. The open calls, with a recommendation each,
+  are in docs/check/rulings-to-ask-1230.md. Nothing here is on the live pages yet.
+
+## 2026-12-29 Recheck of rules that passed before 12-27, first batch (200 of about 1,550)
+
+- Checked: every remaining entry for tasks, conflict, starships, gear and GM rules (113), and 87 rules in src/rules.js.
+  135 Correct, 65 not: 58 fixed, 6 need the owner's call, 1 optional rule not built. Results: docs/check/recheck-1229-findings.json; the
+  items: recheck-1229-items.json. full_verify.py: 0 failures, so no failing item ids. The lead read the book text for every finding.
+- The player versions of the same rules were checked too.
+- Play changes: supporting characters can now meet Constant Presence's requirement; a talent that asks only for a species
+  is met by that species; Protective Instinct works on the Guard roll (no added Difficulty for an ally, 2 Stress back); an
+  uncontrolled supporting character who takes a player character's Deadly Injury shows as Dying (Core p. 145); a toxin
+  can cost more than 5 Stress (3 on the phone before).
+- Text: dropped qualifiers put back, and wrong lines corrected, such as the ramming example (R99), Damage Control's
+  Difficulty (R146) and breakthroughs (the next roll gets +2 Impact, not the next success).
+- tools/lookup/build_index.py leaves out data/player_rules.json (tools/player_text.py checks it).
+
+## 2026-12-29 The Player Reference in the players' voice
+
+- 82 rules entries and the 8 Step by step guides now have a player version (data/player_rules.json): "you" is the player,
+  the GM is "the GM", and lines only the GM needs are gone. The phone uses the same entries, so it changed too.
+- Three entries have player titles: "When you roll", "Difficulty", "If you suspect an NPC is lying". So do "Threat: how you
+  add to it", "What the GM spends Threat on", and the guide "Attacking and getting hit".
+- tools/player_text.py (in the books suite) fails when a GM version changes and the player version hasn't been reread, or
+  when player wording talks to the GM.
+- Fixed on the GM screen: Sprint said to pick one task for the table; the player picks (R10).
+- Fixed: glossary entries ending in two full stops.
+- The design suite checks the page for ragged rows (DESIGN.md, "Rows of facts line up").
+- Lines whose meaning differs from the GM version were checked against Core pp. 238, 253, 258, 259, 263, 264, 268, 269,
+  277, 282, 287, 292, 295 and 311. The other rewrites keep the GM version's rule and only change who "you" is.
+
+## 2026-12-28 Second pass on 84 items
+
+- **Role benefits:** the Translator's penalty can go away with deeper study, if the GM allows (Core p. 139); the
+  Counselor's scene is for a value challenged this mission (p. 138).
+- **After a mission:** a replacement talent's requirements must be met (p. 167); a refused elevation or promotion
+  spends no Acclaim (p. 172).
+- **Ruling R170:** supporting characters' maximum Stress follows Core p. 278. Nothing changes in the app.
+
+## 2026-12-28 The code follows the 12-27/28 rulings (HANDOFF 9, 3d a)
+
+Rules behaviour changed:
+- R03, R98: a second major action is 2 Momentum after a successful task, in any combat, and never Threat, on the GM screen
+  and the phone. The box is off when the pool can't pay. Fire at Will makes it 1 on an attack, and says when that applies.
+- R08: a resister who wins a request gains nothing more. (Lies and threats still follow the opposed task rule, p. 256.)
+- R14: an NPC marked Ally starts Uncontrolled: no turn. "Played" gives it one. Uncontrolled supporting characters no
+  longer get a turn either (Core p. 145): the app listed them before.
+- R17: Guard ends when the GM picks the guarded character to act on their side's turn; before, it could last into the turn.
+- R34: decloaking brings the shields back at their previous total. An alert while cloaked no longer raises them.
+- R41: patched breaches count toward a destroyed system. R146: Damage Control is +1 for each additional breach on the system,
+  Potent or not; a Potent breach's repair names both options (more time, or an extended task).
+- R42: Glancing Impact gives +2 Resistance from taking Evasive Action.
+- R83: Escalation is added with no hurry too. R87: pattern enhancers are carried items.
+- R90: uniform colours by the Technical Manual's eras (silver, copper and white from 2230 to the mid-2250s).
+- R91: from 2323 on, the stardate is worked out from the campaign year and a date; a typed one replaces it.
+- R102: after Saucer Separation, earlier breaches count once (the saucer's card); the other card has their effects.
+- R118: Tactical Countermeasures adds Security to the +2. R122: Out of Necessity is offered when obtaining gear and when
+  switching to rifle mode. R123: the GM picks the order a Borg drone's Threat comes from.
+- R145: See All, Admit Nothing counts complications bought off. R147: Aim and Guard end on time with No Time to Rest.
+- R22: the Brak'lul note also shows with an Injury on a Klingon who isn't Defeated. R109: the Eidetic Memory text.
+- R99: no change; the code already did this.
+
+Fixed on the way: rejoining after an emergency separation lost the breaches from before it.
+
+Inferences to review (by the lead, under R157): R158, R159, R160.
+
+Tests changed because the rule they checked was revised: rules_test.js and gm_test.py for each ruling above.
+
+## 2026-12-28 Rulings reviewed by the owner
+
+- **Science labs:** one a scene for the whole crew, up to the ship's Science a mission (R171, replacing R169; Core p. 189).
+- R158 to R168 are kept as they were. Nothing else changes in the app.
+
+## 2026-12-28 The 194 findings from the claim check
+
+Every finding from the 12-27 check was compared with its book page again. 187 are fixed; 7 needed no change
+(`outcome` in docs/check/fullcheck-1227-findings.json says which).
+
+- **Threat:** players may pay any part of an Immediate spend by adding Threat, even with Momentum in the pool (Core
+  p. 264). A player or an ally adds Threat; the GM or an adversary spends it, also when an NPC has the talent (p. 347).
+- **Talents:** conditions the books don't give are gone ("on a success"), and bonus Momentum pays for bought dice first.
+- **Ships:** attacks, breaches, crew support and ship talents follow the page they cite.
+- **Characters:** creatures with Personal Threat can avoid an Injury; a Major NPC starts at 6 plus 1 a value; played
+  supporting characters can pass on an Injury; starting Threat counts the player characters present.
+- **Rolls:** success at a cost can cost more than one complication (p. 259); Advanced Sensor Suites' second die is
+  optional (p. 219); extra progress can be paid from the roll's own Momentum (p. 261).
+- **Social conflict:** bought dice can be paid with Threat by choice; Dedicated Focus counts; Taris's Manipulative only
+  re-rolls (p. 362).
+- **Gear:** the GM can list rarer items without a Merchant (p. 239); science labs: see the 12-28 rulings note (p. 189); role benefits say "starship" where the book does.
+- **Rulings for the owner's review:** R158 to R169.
+
+## 2026-12-28 Cast tracker
+
+- **Supporting cast (Core pp. 144 to 146):** a campaign-long list. Players open it on their phones, read a sheet and ask
+  to play someone; the GM approves in Incoming, which uses Crew Support. The phone then plays that character until the
+  player goes back to their own. A character back from an earlier mission gets one improvement, chosen by their player.
+- **Recurring NPCs (GM only):** tap Keep on an NPC's card. The list keeps their stats, the missions they were in, how
+  they feel about the crew, where things stand and private notes, and puts them in a scene again.
+- Both open from the NPCs view. A dead character leaves the players' list; the GM still sees them.
+- **End mission** notes who was in the mission, resets Crew Support, and can clear supporting characters from the scenes.
+- A deleted scene sends its supporting characters and recurring NPCs back to their lists.
+- New files: src/cast.js, src/castlib.js, src/playercast.js.
+
+## 2026-12-27 Step by step brought up to date
+
+- Optional-rule steps, shown on the GM page only while that rule's Campaign switch is on, and named in the player
+  reference ("If your GM uses ..."):
+  - NPC squads: a squad hit (one member down, 2 Momentum per extra, 1 with Area; leader last; Interpose for 1 Threat),
+    and a squad's turn (one roll, members assist, one bought die, +1 severity or Impact per two standing).
+  - Scars and Trauma: scars from a complication when an Injury is removed; values becoming Trauma; spending
+    Determination through a Trauma; challenge or comply; a scar's Determination; the end-of-session rewrite.
+  - Fatigue and Values: 1 Determination when the tied attribute is shut down.
+  - Casualties: the casualty reports after starship combat.
+- Ship combat: breaches are Potent only when combined (R146). Ending a scene: No Time to Rest (R147).
+
+## 2026-12-27 Page citations in code comments checked
+
+- New tools/cite_check.py: finds every page citation in code comments (1,056), works out the book, and checks the
+  comment's key words are on the cited page. 905 matched. The other 151 (no testable words, or words only nearby)
+  were read by hand against the page text.
+- Wrong pages fixed (comments only, no behaviour change): ramming damage p. 254 → p. 309; comply or refuse a request
+  pp. 277, 280 → pp. 279 and 280; lies and evidence raising the Difficulty p. 279 → pp. 280 and 281.
+- Ambiguous book made explicit (a Core page right after another book was named): Psychokinesis p. 156, Compact
+  Vessel p. 196, an item needed for the task ahead p. 238.
+- Remaining near/far flags are the checker's limits (the key word is the app's own, or sits on the facing page of a
+  range); all were confirmed by hand on 12-27.
+
+## 2026-12-27 Claim check
+
+Standard (from 12-27): every rule sentence written or reworded is checked claim by claim against the page line: each
+number, each qualifier (usually, may, or, only, at least, once per) and who acts. A word match is not a check.
+
+## Step by step sheets (all steps)
+4 wrong (NPC Momentum to Threat is a choice, p. 265; Momentum is spent after the GM describes, p. 259; the breached
+system is the one hit, p. 307; scars after "loss of a loved one", c23 p. 20), 11 missing qualifiers, 1 rule not from
+the book (injuries at mission end, replaced with p. 292). Value rewriting restored to optional (p. 167), which the
+12-24 full check had already found. Open: squad members fall before the leader (not in A&A p. 11; needs a ruling).
+
+## What the 12-24 full check verified
+Claim level: one claim per number, condition, may/must and actor, with exact quotes checked by script and every
+listed page accounted for (tools/recheck/full_brief.md). 1,540 Correct of 1,774.
+
+## Random sample of 30 items it passed (seed 1227: 20 data, 10 code)
+29 accurate. 1 imprecise: Never at Face Value said "1 Threat buys" where the book says the player adds 1 Threat.
+A sweep for the same pattern found 4 more (Voice of Authority, Well-Informed, Greed is Eternal, Learn from Failure);
+all 5 now say "add N Threat". Don't Look Threatening's "spend" matches the book.
+
+## Conclusion
+The data and code checked on 12-24 hold up (about 3% imprecise, none wrong in the sample). The sheets were the weak
+spot: rewritten several times and only word-checked since. Recheck text changed since 12-24, not everything.
+
+## 2026-12-27 Bedside Manner and Triage checked
+
+- Checked both against Core pp. 164 and 165. Triage was right. Bedside Manner said a "negative" trait; the book says
+  any trait, so the talent text and the roll note now say that. Its extra positive influence on Reputation was right.
+
+## 2026-12-26 Game Toolkit spaceframes
+
+- The spaceframe builder has the Game Toolkit's 17 classes (pp. 7 to 25): Freedom, Walker, Pioneer, Crossfield, Miranda,
+  Oberth, Columbia, Constellation, Nebula, Akira, Nova, Defiant, Luna, Sagan, Odyssey, Vor'cha and Mogai. Each has a short
+  description in our own words, which goes into the built ship's notes.
+- Double launch years use the first, with the other in the notes (ruling R152): Luna 2372, Odyssey 2381, Miranda 2264.
+  Classes launched by the year of play can be picked, as before.
+- Mission pods (pp. 6 and 16): the Nebula and Luna ask for one of 11 pods, which adds systems, departments and two talents.
+  A pod talent the ship already has asks for another talent in its place.
+- The five extra mission profiles (pp. 26 to 28): Civilian Merchant Marine, Reserve Fleet, Colony Support,
+  Logistical/Quartermaster and Technical Testbed. The Crossfield is locked to Technical Testbed (Classified Design).
+  Toolkit p. 27's text layer mixes up its three profiles; the data follows the printed page.
+- New special rules: Four-Nacelle Stability, Mission Pod, Classified Design, Preferential Targeting, Specialized
+  Shuttlebay, Pulse Phaser Cannons (Spread is applied), Aquarius Escort, Quantum Slipstream Burst Drive. Shown as text.
+- Four ship talents from p. 29: Ablative Armor Generator, Ablative Field Projector, Regenerative Hull, Versatile Tractor
+  Beam (25th century or later). Shown as text.
+- The Odyssey's Aquarius-class escort is in the NPC ships list, used as printed (its printed Shields, Resistance and damage
+  are 1 over its systems: book-issues B38).
+- Toolkit pages are cited as "Game Toolkit p. N" with no page button, since the rulebook viewer doesn't open that book.
+- The 15 Core classes have short descriptions too, so every spaceframe's notes describe the class. The Sheet "Ship class
+  service years" has them in a Description column.
+- Every spaceframe and the five other NPC ships have a short physical description ("Looks:"), from the books first and
+  Memory Alpha second. It shows in a built ship's notes, the spaceframe library entry and the NPC ship drawer.
+
+## 2026-12-26 Phone tables keep whole words
+
+- On a phone, rules tables no longer split a word anywhere ("Communic / ations"); long words hyphenate at a proper
+  break instead. Checked at 412 and 360 pixels wide.
+
+## 2026-12-26 Layout audit
+
+- New check, tools/layout_audit.py, in the quick tests: it reads the PDFs by each word's position, pairs every label
+  with the number printed beside it, ties each stat block to the heading above it, and compares the app's numbers.
+  It catches a changed number and a whole stat block swapped with another on the same page.
+- Run over every NPC stat block (29), NPC ship (14), spaceframe (32), mission profile (15) and species' attributes (74):
+  all match the printed pages. The 30 gear costs were checked against the page images: all match.
+
+## 2026-12-26 Campaign era
+
+- Campaign settings pick an era first (Enterprise, 23rd century, TNG era, late 24th century, 25th century, 32nd century),
+  which fills in a typical year (2155, 2265, 2371, 2381, 2401, 3190); the year can still be changed, and a year typed
+  moves the era to match (ruling R154). Years now go up to 3200.
+- Species are grouped by the era they are first seen on screen, from the November Memory Alpha data; a species seen
+  earlier stays available in every later era (ruling R155). The species scope "Seen on screen by the campaign's era"
+  replaces the TNG-only choices (campaigns saved with those still read them the same way). Kwejian counts as 32nd
+  century and the Nanokin as TNG era, where the series codes can't tell.
+- The character builder, the GM's fine-tune list and the NPC maker group species this way; with a campaign era, species
+  first seen later sit under one "ask" heading. Gorn, Tholian and Borg count as first seen in Enterprise (Memory Alpha).
+- The spaceframe builder starts in the campaign's year or its era's year. Made NPCs are filed under the campaign's
+  century in the NPC filters. The table server passes the era to players' builders.
+
 ## 2026-12-26 NPC squads (Allies and Adversaries p. 11), an optional rule
 
 - Campaign settings: "NPC squads", off by default. Mockup row S, approved.
