@@ -25,7 +25,7 @@ page the same turn, argued over the word 'free' and a feeling of fairness, and r
 
 **Purpose check, 12-31 (her question).** One reader (the lead), not independent. Looked at the 135 rulings that aren't 'Says so' against the reason a page or earlier ruling gives; pages reread
 only where a stated reason could change the answer, otherwise the second check's notes were used. Many rules state no reason. The four answers (Q1 to Q4) hold. What it changed:
-- **Q15 (new, was on the small list): R105, an ally NPC's Escalation.** Core 347: Escalation marks an NPC made more dangerous, and an ally treats adding to Threat as a player character does.
+- **Q15 (ANSWERED 12-31: add the Threat; was on the small list): R105, an ally NPC's Escalation.** Core 347: Escalation marks an NPC made more dangerous, and an ally treats adding to Threat as a player character does.
   Spending the GM's Threat to arm the crew's own ally lowers the danger instead of raising it. Suggest: add the Threat.
 - **Q8, R156:** squads exist so that many Minor NPCs don't get unwieldy (A&A 11), which leans to the GM picking who falls, the ruling as it stands, against the second check.
 - **Q10, falls:** Core 287 calls an Injury the least interesting result and lists others (stuck, separated, a slow climb back, a complication): any fall screen should offer those too.
