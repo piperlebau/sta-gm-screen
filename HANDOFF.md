@@ -27,6 +27,13 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
 - **No filler in on-screen text (12-28: she called a mockup line "silly and AI feeling").** Mockups too, on the first
   draft. The test and examples are in DESIGN.md, "On-screen text". Look out for it in every screen you touch, and
   read every new line once more before you show her.
+- **Never overclaim (her words, 12-31: "it's really harmful to the project").** She makes rulings on what you tell her was checked.
+  - Report a check as: how many of how many, how, and what wasn't covered. Get the numbers from a script or file, not from memory.
+  - A lookup that comes back empty, cut short or not found counts as **not checked**. So does anything you only remember reading.
+  - "Verified" needs a quote from the page that tools/recheck/full_verify.py (or the like) has matched. Without one, say "I found nothing against it".
+  - Say who checked it. Your own second look is not an independent check.
+  - Mark what is your inference, and don't say "confident" or "sure" about one unless the page says it. Say what would change your mind.
+  - If you find you overclaimed, say so first, and correct the files too, not only the chat.
 - If she is short with you, keep working normally. Do not apologise too much.
 - Do not repeat her email addresses. Do not help share the Claude account login.
 - Memory Alpha: she gives permission to read any page that is not an ad.
@@ -287,7 +294,8 @@ History is in CHANGELOG.md. This list holds only what is open.
       **Ruling review (her go, 12-31): all 142 active rulings**, each against its pages, the errata, R157 and the other rulings. Holds up: count only. The book
       clearly says otherwise: fix, short list to her. Shaky judgment call or badly explained before: to her one at a time with an example. Results go in
       docs/check/ruling-review-1231.json. Build the 12 answers together with what the review changes.
-      Reread done 12-31. Four questions for her, one at a time: Q1 Fatigued recovery (R133 and the Risian), Q2 extra minor action for Threat (R03),
+      First pass 12-31 by one reader, no quotes recorded per ruling, so 'holds' means nothing found against it, **not verified**. A second, independent
+      check with helpers was offered; she hasn't said yes. Four questions for her, one at a time: Q1 Fatigued recovery (R133 and the Risian), Q2 extra minor action for Threat (R03),
       Q3 a resister's Momentum (R08 against R114), Q4 Escalation when gear is free (R83, R158). Then the optional shooting-into-melee rule from the errata's FAQ.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
