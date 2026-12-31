@@ -18,7 +18,12 @@ bringing each one. One at a time, with an example from play; say what is inferen
 | 11 | Ocampa Esoteric Talents: GM approval too? | R110 | - |
 | 12 | Science labs: once a scene per player or for the crew | R171 | - |
 | 13 | Direct: should players have it on their phones? | R25 | Core 145, 152, 161, 173; Species 113, 129; Sheets 6, 10; A&A 23 |
-| 14 | Personal forcefield: instead of avoiding, or as part of it | R16 | Core 245 against A&A 75 |
+| 14 | (Suggested drop: the doubt leaned on Xirel's own rule, A&A 75; Core 245 alone supports R16) Personal forcefield: instead of avoiding, or as part of it | R16 | Core 245 against A&A 75 |
+
+**One NPC's text is not evidence for a general rule** (she asked, 12-31). By the pages cited, 15 of 153 rulings cite a single NPC's entry or an NPC ship's stat block; 12 are about that NPC,
+ship, weapon or date, or use it only for those who have it. Three are wider: R120 (cites the Adjunct Drone; rests on Core 346), R128 (Xirel's pistol is the only printed 2; Core 239 supports
+it), R161 (Jem'Hadar Battlecruiser block; rests on Core 225). The same care goes for one species' ability or one talent: R106 (cites only Species 34, the Changeling), R163 (Species 29), and
+the Breen and Kellerun lines under question 1 are hints, not rules.
 
 **Small, barely change play (a list for her to pull from):** R36 T'Liss (three readers think p. 216 is a misprint for p. 208), R39, R105 ally NPC's Escalation, R120, R126, R127, R143, R145,
 R146 (count of breaches, p. 312, against Potency, pp. 301, 303), R148 (any attribute, or only the tied one), R150 (3 members: +1 or +2), R161, R163, R10 (GM or player picks), R135, R140.
