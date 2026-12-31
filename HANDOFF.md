@@ -301,6 +301,9 @@ History is in CHANGELOG.md. This list holds only what is open.
       an example), 10 small points that barely change play (a list for her to pull from), 16 wording fixes (reword in the file; the app is to be checked for each).
       N7 is Wrong by the book on purpose (her house rule). Two of her 12-30 answers rested on incomplete evidence from Claude: N2 (falls) and N3 (translators).
       Then the optional shooting-into-melee rule from the errata's FAQ.
+      **Full read (she asked 12-31 whether unusual wording could be covered):** all 1,121 book pages with text (508,000 words) in 11 parts, a helper each, at most 4 at once,
+      read page by page against all 153 rulings (tools/recheck/rulings_fullread_*; working files in /tmp/rc3: log-K, hits-K). Started 12-31 with parts 1 to 4; then 5 to 11.
+      The 12 questions wait for it. Q1 has been put to her twice, no answer yet.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
    4 helpers at once; a stopped helper keeps its work, so resume it with SendMessage after the reset.
