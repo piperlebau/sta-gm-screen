@@ -3,6 +3,13 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-31 The small list
+
+- Medusans: any character with the Telepathy talent takes Severity 3, whatever their species (R127).
+- Ship effects that last "until your next turn" end when that turn starts (R39).
+- No Idle Threat: a re-roll that makes the attempt succeed takes the refund back (R143).
+- The T'Liss keeps only its cloak limits: its die no longer complicates on 18 to 20 (R192).
+
 ## 2026-12-31 The rulings of 12-30 and 12-31, built
 
 Rulings R173 to R191 (docs/rules/rulings.json); how each was asked is in docs/check/ruling-questions-1231.md.
