@@ -294,10 +294,13 @@ History is in CHANGELOG.md. This list holds only what is open.
       **Ruling review (her go, 12-31): all 142 active rulings**, each against its pages, the errata, R157 and the other rulings. Holds up: count only. The book
       clearly says otherwise: fix, short list to her. Shaky judgment call or badly explained before: to her one at a time with an example. Results go in
       docs/check/ruling-review-1231.json. Build the 12 answers together with what the review changes.
-      First pass 12-31 by one reader, no quotes recorded per ruling, so 'holds' means nothing found against it, **not verified**. A second, independent
-      check is running (her yes, 12-31): four helpers, 142 rulings and her 11 new ones, blind to earlier verdicts, a page quote for each (tools/recheck/rulings_brief.md,
-      rulings_verify.py; working files in /tmp/rc2). Not covered: whether the app's code follows each ruling. Four questions for her, one at a time: Q1 Fatigued recovery (R133 and the Risian), Q2 extra minor action for Threat (R03),
-      Q3 a resister's Momentum (R08 against R114), Q4 Escalation when gear is free (R83, R158). Then the optional shooting-into-melee rule from the errata's FAQ.
+      First pass 12-31 by one reader (Claude, ruling-review-1231.json): not verified, and it missed things. **Second check done 12-31**, four helpers blind to
+      earlier verdicts, 153 rulings (142 active, 11 new): docs/check/ruling-check-1231.json. Says so 18, Fits 63, Inference 47, No page 15, Wrong 9, Conflict 1.
+      Every quote was matched to its page by script; that doesn't prove a right reading. Not covered: whether the app follows each ruling; other books
+      were searched by keyword, not read through. After it: 111 rulings need nothing, 12 questions for her (Q1 to Q12 in the file, 16 rulings, one at a time with
+      an example), 10 small points that barely change play (a list for her to pull from), 16 wording fixes (reword in the file; the app is to be checked for each).
+      N7 is Wrong by the book on purpose (her house rule). Two of her 12-30 answers rested on incomplete evidence from Claude: N2 (falls) and N3 (translators).
+      Then the optional shooting-into-melee rule from the errata's FAQ.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
    4 helpers at once; a stopped helper keeps its work, so resume it with SendMessage after the reset.

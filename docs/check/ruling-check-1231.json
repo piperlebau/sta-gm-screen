@@ -1,0 +1,3167 @@
+{
+ "date": "2026-12-31",
+ "method": "Four helpers, blind to earlier verdicts; 153 rulings (142 active, 11 new). A script matched every quote to its page (quotes left out here: no book text in the repo). Other books searched by keyword, not read through; some searches were cut off. Whether the app follows each ruling was not checked.",
+ "questions": [
+  {
+   "q": "Q1",
+   "ids": [
+    "R133",
+    "R144"
+   ],
+   "topic": "Recovering Stress while Fatigued: Trauma and the Risian"
+  },
+  {
+   "q": "Q2",
+   "ids": [
+    "R03"
+   ],
+   "topic": "Extra minor action in personal combat: can it be paid with Threat? Ship combat holds (p. 298)"
+  },
+  {
+   "q": "Q3",
+   "ids": [
+    "R08",
+    "R114"
+   ],
+   "topic": "Does someone who wins against a request keep Momentum?"
+  },
+  {
+   "q": "Q4",
+   "ids": [
+    "R83",
+    "R158"
+   ],
+   "topic": "Escalation on gear taken with no hurry, and on gear the task needs"
+  },
+  {
+   "q": "Q5",
+   "ids": [
+    "R172",
+    "R14"
+   ],
+   "topic": "Which allied NPCs get their own turn (superiors and VIPs against followers)"
+  },
+  {
+   "q": "Q6",
+   "ids": [
+    "R34"
+   ],
+   "topic": "After decloaking, do shields come back by themselves or need Prepare?"
+  },
+  {
+   "q": "Q7",
+   "ids": [
+    "R38"
+   ],
+   "topic": "NPC ship until-next-turn effects: next round, or its very next turn"
+  },
+  {
+   "q": "Q8",
+   "ids": [
+    "R156"
+   ],
+   "topic": "NPC squads: who chooses which member falls"
+  },
+  {
+   "q": "Q9",
+   "ids": [
+    "N3"
+   ],
+   "topic": "Translators: TM p. 49 says early 2200s; she was only shown 2255 and late 23rd century"
+  },
+  {
+   "q": "Q10",
+   "ids": [
+    "N2"
+   ],
+   "topic": "Falls: a third rule, a hazard bought with Threat (Core pp. 327-328); she was only shown two"
+  },
+  {
+   "q": "Q11",
+   "ids": [
+    "R110"
+   ],
+   "topic": "Ocampa Esoteric Talents: is GM approval still needed?"
+  },
+  {
+   "q": "Q12",
+   "ids": [
+    "R171"
+   ],
+   "topic": "Science labs: once a scene per player, or for the crew"
+  }
+ ],
+ "results": [
+  {
+   "id": "R03",
+   "verdict": "Wrong",
+   "pages": [
+    [
+     "errata",
+     2
+    ],
+    [
+     "core",
+     264
+    ],
+    [
+     "core",
+     325
+    ],
+    [
+     "core",
+     288
+    ],
+    [
+     "core",
+     298
+    ]
+   ],
+   "against": "The errata deletes the '(Immediate)' on p. 288 that the ruling cites, and pp. 260, 264 and 293 don't mark the extra minor action Immediate, so in personal combat it has no Immediate route to Threat. From the other side, p. 288's opening line says additional actions (not only minor ones) can be had by adding to Threat, which cuts against 'no Threat option' for the major action.",
+   "note": "Weakest part: the minor action half, whose cited basis was removed by the errata. In ship combat p. 298 still prints '(Immediate)', and the errata doesn't touch it, so the ruling holds there. For personal combat Threat now rests only on p. 288's loose sentence. A corrected ruling: ship combat yes (p. 298); personal combat a table choice, not a stated rule. Under R98's own logic a non-Immediate minor action would also have to wait for a successful task. The major action and Direct halves agree with pp. 260, 289, 293.",
+   "question": "Q2",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R05",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     281
+    ],
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     280
+    ]
+   ],
+   "against": "p. 280 is the specific rule for lies and says the target must score more successes, so a tie would leave them deceived.",
+   "note": "p. 280 disagrees with the p. 281 example and the general rule on pp. 256-257 that equalling the Difficulty succeeds. Two against one, and the example is about lying itself. Not settled outright.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R07",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     281
+    ],
+    [
+     "core",
+     282
+    ],
+    [
+     "core",
+     280
+    ]
+   ],
+   "against": "The per-lie and per-evidence +1 is to severity, applied after the roll. A strict reader would add Stress only and leave the Difficulty alone, or take the Difficulty change from the trait separately.",
+   "note": "The severity half is stated. The Difficulty half comes from p. 280 and p. 281 (evidence as a trait changing Difficulty by 1). Omission: p. 281 also says each lie widens the deceiver's complication range by 1; the ruling doesn't mention it.",
+   "question": "",
+   "small": "",
+   "reword": "each lie widens the liar's complication range by 1 (p. 281)"
+  },
+  {
+   "id": "R08",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     280
+    ],
+    [
+     "core",
+     280
+    ],
+    [
+     "core",
+     283
+    ],
+    [
+     "species",
+     113
+    ]
+   ],
+   "against": "The Mintakan example on p. 282 runs the other way round: the resister (Nuria) rolls first and the asker (Picard) must reach her total, so there a tie would go to the asker.",
+   "note": "Order, tie and outcome follow p. 280 and the Picard/Madred example (4 against 4 resists). Weakest part: the GM's +1/-1/0 for intimidation and offers, which is the general one-step trait effect and not a stated number. 'Adds nothing to the cost' is supported: only lies and evidence are given +1 severity, and the Vorta talent Manipulative (Species p. 113) has to add it for intimidation.",
+   "question": "Q3",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R09",
+   "verdict": "No page",
+   "pages": [
+    [
+     "core",
+     282
+    ]
+   ],
+   "against": "p. 282 offers the Threat only as a response to players asking too often, not as a scene setting from the start.",
+   "note": "When the button shows is an app choice. The testable part fits p. 282: players choose when to check and the GM may treat it as escalation. The page's wording is that the check adds 1 Threat to the GM's pool; 'cost 1 Threat' in the ruling could be misread as the GM paying.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R10",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     287
+    ],
+    [
+     "core",
+     289
+    ]
+   ],
+   "against": "The action's own table entry (p. 289, repeated on the reference sheet) is the place that defines Sprint, so Fitness + Conn could be taken as the only pair.",
+   "note": "The two pages disagree, the quickstart (pp. 22 and 24) repeats the same split, and the errata doesn't settle it. Offering both is safe.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R11",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     282
+    ]
+   ],
+   "against": "p. 282 bases the Difficulty on relative strength without giving a number, so a GM could set a larger swing than 1, or treat the strength gap as one factor however many reasons there are.",
+   "note": "p. 282 calls it an opposed task, so the general factor rule on pp. 256 and 258 is the nearest rule. No page gives '1 each' for intimidation.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R12",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     258
+    ],
+    [
+     "core",
+     258
+    ],
+    [
+     "core",
+     257
+    ],
+    [
+     "core",
+     289
+    ],
+    [
+     "aa",
+     75
+    ]
+   ],
+   "against": "p. 258 adjusts the final Difficulty for factors 'other than the opposing character'; Guard and prone are the opposing character's own, and the Vigilante rule (A&A p. 75) turns a defensive +1 Difficulty into +1 success in an opposed task.",
+   "note": "Tie and factor parts are stated. Putting Guard and prone in the final Difficulty rather than the defender's total is the loose part; the final number is the same either way. The book also has a minus side (a factor against the resister lowers the Difficulty by 1), which the ruling doesn't mention. In social requests and lies the resister is the one rolling second, so there the tie goes to the resister (R05, R08).",
+   "question": "",
+   "small": "",
+   "reword": "a hindrance on the resister lowers the Difficulty by 1; requests and lies are the other way round"
+  },
+  {
+   "id": "R13",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     352
+    ],
+    [
+     "core",
+     256
+    ]
+   ],
+   "against": "'Characters that tie or fail that task' can be read as the targets making the task against the creature's total. The creature rolls Presence + Command or Security, so targets could be expected to use the same.",
+   "note": "Creature active and a tie knocks prone fits p. 352 with the pp. 256-257 tie rule, and the Momentum follows p. 256. Weakest part: 'targets roll whatever fits', which no page says for this rule (only p. 280 for requests).",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R14",
+   "verdict": "Wrong",
+   "pages": [
+    [
+     "core",
+     145
+    ],
+    [
+     "core",
+     144
+    ],
+    [
+     "aa",
+     19
+    ]
+   ],
+   "against": "p. 144 lets an uncontrolled character take minor actions as needed, and p. 145 only demands Direct for a major action whose task is above Difficulty 0. 'Acts only when Directed' is too strict.",
+   "note": "Only that phrase is wrong; N6 corrects it and the pages support N6. The rest agrees with the pages: treated as supporting characters (A&A p. 19), no turn of their own and one assist a round (p. 145). Core p. 144 has the player choose the character for the whole scene, not turn by turn. The pages field lists only Core p. 347; it should list Core pp. 144-145 and A&A p. 19.",
+   "question": "Q5",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R15",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     352
+    ],
+    [
+     "aa",
+     55
+    ],
+    [
+     "aa",
+     73
+    ]
+   ],
+   "against": "If an NPC is truly present but unseen (an ambush, or the cloaked itronok on A&A p. 109, which has Menacing 1), it has entered the scene, and p. 352 adds the Threat at once, not at the reveal.",
+   "note": "The Founder and Culluh parts are stated. Tying the reveal to 'enters the scene' works only while the hidden flag really means 'not in the scene yet'; for an NPC lurking in the scene the page would add it on arrival.",
+   "question": "",
+   "small": "",
+   "reword": "an NPC present but unseen adds it on arrival"
+  },
+  {
+   "id": "R16",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     245
+    ],
+    [
+     "aa",
+     75
+    ]
+   ],
+   "against": "p. 245 says it is sacrificed 'when you avoid an injury', which can be read as alongside avoiding, and it nowhere limits this to Deadly hits. Xirel's version (A&A p. 75) avoids the injury entirely, of any type.",
+   "note": "'Used instead of avoiding' is the sense that makes p. 245 useful and matches the word 'instead' on A&A p. 75. 'Deadly hits only' is a deduction: turning Stun into Stun does nothing. Xirel needs her own version, and the ruling doesn't say so.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R17",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     289
+    ],
+    [
+     "core",
+     289
+    ]
+   ],
+   "against": "Nothing found: the quickstart (p. 24) and reference sheet (p. 6) repeat the same wording.",
+   "note": "Both cases (yourself or an ally) are stated.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R18",
+   "verdict": "No page",
+   "pages": [
+    [
+     "core",
+     288
+    ]
+   ],
+   "against": "p. 288 also turns on Close range and melee (2 bonus Momentum), so one yes/no question has to drive both effects.",
+   "note": "How the app asks is a design choice; the wording it uses matches p. 288.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R20",
+   "verdict": "No page",
+   "pages": [
+    [
+     "core",
+     162
+    ],
+    [
+     "core",
+     157
+    ]
+   ],
+   "against": "A free button with no limits would let the table break the talents' limits: first round only for one, once a round for the other.",
+   "note": "App choice. Only the cost is waived: the p. 260 limit (not again until the other side has taken a turn) still applies.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R21",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "aa",
+     76
+    ],
+    [
+     "core",
+     347
+    ]
+   ],
+   "against": "The Core talent (p. 153) says 'by adding Threat', and Core p. 347 has NPCs spend Threat as their stand-in for Momentum, so on Core alone it could be argued the NPC never 'adds' anything.",
+   "note": "A&A p. 76 prints the NPC version outright, for melee attacks and defence. The ruling should cite it. It covers melee only; the ruling's words 'attacking or defending' leave that out. It is written for NPCs generally; an allied NPC buying dice by adding Threat follows p. 347.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R22",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     108
+    ],
+    [
+     "core",
+     289
+    ]
+   ],
+   "against": "'First Aid to heal you' could be read as only the injury-treating half, not the half that ends Defeated.",
+   "note": "Both uses are the First Aid action on p. 289, so the note belongs in both places. It doesn't reach full healing (the Control + Medicine task on pp. 292-293), which isn't First Aid. 'Not a roller row' is a layout choice no page can test. Someone must be treating the Klingon; it doesn't help self-treatment.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R23",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "species",
+     102
+    ]
+   ],
+   "against": "Core p. 292 says an unarmed attack inflicts Stun, but the species ability is the specific exception.",
+   "note": "Stated outright. A Deadly choice still adds 1 Threat (p. 290).",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R24",
+   "verdict": "No page",
+   "pages": [
+    [
+     "core",
+     292
+    ]
+   ],
+   "against": "The book uses one idea for all weapons, a choice of injury type, and never separates 'setting' from 'injury'.",
+   "note": "Label choice only. The choice itself, offered whenever both types are listed, matches p. 292.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R25",
+   "verdict": "No page",
+   "pages": [
+    [
+     "core",
+     289
+    ],
+    [
+     "core",
+     289
+    ]
+   ],
+   "against": "Direct is open to one character on each side, so a player's captain can use it; keeping it off the phones leaves a player action to the GM's screen.",
+   "note": "Where the button sits is an app choice. 'Uses the leader's turn' is slightly loose: Direct is the leader's major action (p. 289), and they still have their minor action and may buy a second major action.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R26",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     280
+    ],
+    [
+     "core",
+     277
+    ],
+    [
+     "core",
+     278
+    ],
+    [
+     "core",
+     278
+    ],
+    [
+     "core",
+     279
+    ]
+   ],
+   "against": "p. 278 gives a Notable one use a scene for 'a consequence or injury' together, so refusing a request and avoiding an Injury share the same single use; the ruling reads as if refusals had their own.",
+   "note": "Most parts are stated. Weakest: 'a Minor can't' is by omission (p. 278 names only Notable and Major). It also leaves out supporting characters without a value: they have no Stress (p. 278), so they couldn't refuse after losing either. p. 279 forbids the unchanged repeat; the app only warns.",
+   "question": "",
+   "small": "",
+   "reword": "a Notable's one use a scene covers refusing and avoiding an Injury (p. 278): check social.js"
+  },
+  {
+   "id": "R72",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     352
+    ],
+    [
+     "core",
+     244
+    ],
+    [
+     "core",
+     108
+    ]
+   ],
+   "against": "No page says how natural Protection combines with armour. p. 244 only bars wearing two suits, and natural hide isn't worn, so adding the two is not excluded.",
+   "note": "The books say 'stacks' when they mean it (Core p. 108, Species p. 11), which favours the higher value counting. Agrees with R106.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R98",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     298
+    ],
+    [
+     "core",
+     260
+    ],
+    [
+     "core",
+     289
+    ]
+   ],
+   "against": "pp. 260, 289 and 293 give the personal combat version with no condition, only 'during your turn', and p. 288 says additional actions may also be had by adding to Threat, which would need no success.",
+   "note": "Stated for ship combat; for personal combat it follows from the Immediate rule on p. 260. By the same reasoning the extra minor action, no longer Immediate in personal combat after the errata, would need a success too, which is not how R03 treats it.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R105",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     347
+    ],
+    [
+     "core",
+     347
+    ]
+   ],
+   "against": "For an ally, p. 347 turns Threat costs round: 'would add to Threat' works as for player characters and abilities that cost Threat add to the pool. On that reading arming an ally with an Escalation option adds 1 Threat instead of spending it.",
+   "note": "The Escalation text speaks of the gamemaster's own spend and of any NPC, so the ruling is a fair reading, but the ally paragraph is a real rival and no page decides. It also says a flat 1, while R128 makes a numbered option cost its number (Xirel's 2).",
+   "question": "",
+   "small": "an ally NPC's Escalation option: spend 1 Threat or add 1",
+   "reword": ""
+  },
+  {
+   "id": "R114",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     280
+    ],
+    [
+     "core",
+     257
+    ],
+    [
+     "species",
+     19
+    ]
+   ],
+   "against": "'No further effect' is the specific rule for resisting a request and could be read as cancelling everything, Momentum included.",
+   "note": "The Betelgeusian ability (Species p. 19) shows that winning a social opposed task does yield Momentum. The better page for the resister is p. 257: under p. 280 they roll second, so their extra successes are ordinary Momentum; p. 256's shortfall rule is for the side that set the Difficulty.",
+   "question": "Q3",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R116",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     352
+    ]
+   ],
+   "against": "The August 2026 errata doesn't correct the line, so 'cost' stands as printed.",
+   "note": "'Cost' makes no sense here, and the same page and p. 351 pair heat with cold. An obvious misprint; no page confirms it in words.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R120",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     346
+    ],
+    [
+     "core",
+     260
+    ],
+    [
+     "aa",
+     39
+    ]
+   ],
+   "against": "The NPC is the one who keeps the initiative and p. 346 says 'whenever that NPC spends one or more Threat' it may use its own pool, so its own turn-end option could count as affecting it.",
+   "note": "A reasonable reading, not stated. It is too absolute for one case: the Adjunct Drone may spend its Personal Threat on other Borg drones, so handing the turn to a drone could be paid that way, as R123 allows. The ruling cites A&A p. 39 but doesn't carve this out.",
+   "question": "",
+   "small": "exception for the Adjunct Drone",
+   "reword": ""
+  },
+  {
+   "id": "R121",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "species",
+     127
+    ],
+    [
+     "core",
+     265
+    ]
+   ],
+   "against": "The talent only says 'spend', and p. 264 says player characters typically do not spend Threat, so against a player attacker it could simply have no effect.",
+   "note": "The mirror rule on pp. 265 and 347 runs from player to NPC; the ruling runs it backwards, which is sensible but unstated. The talent's conditions still apply: another ally without the talent within Close range of the holder, and no unhidden weapon.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R122",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "species",
+     61
+    ],
+    [
+     "core",
+     254
+    ],
+    [
+     "tm",
+     43
+    ],
+    [
+     "species",
+     33
+    ]
+   ],
+   "against": "'As long as the action itself was successful' points at actions with a roll. Obtaining an item is an escalation cost paid on p. 239, not clearly 'an action that would cause escalation'.",
+   "note": "Once a mission, the success condition and lethal force are stated. Rifle mode and disguise are each called escalation. Weakest parts: items with an Escalation cost, and success for an action with no roll. Species p. 33 should be cited for disguise. The same logic would cover suspicion checks treated as escalation (p. 282).",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R123",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "aa",
+     39
+    ],
+    [
+     "core",
+     346
+    ]
+   ],
+   "against": "It is the Adjunct that spends, and p. 346's 'any combination' names only two pools (the GM's and the NPC's own), so mixing all three in one payment isn't stated.",
+   "note": "Close to stated: the Adjunct's pool may be used on any drone. The three-way mix is the inferred part. Works only while the Adjunct is in the scene and doesn't cover the Queen, who isn't called a drone. The suggested order is an app choice.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R124",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "aa",
+     59
+    ],
+    [
+     "aa",
+     59
+    ]
+   ],
+   "against": "'If the Threat spent was Nalok's Personal Threat' can equally mean all of it, which would send the refund from a mixed spend to the GM's pool.",
+   "note": "Trigger, roll and the unmixed cases are stated. Only the mixed spend is a choice between two readings. Refilling Personal Threat mid-scene breaks the general rule on Core p. 346, but this is the specific exception.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R126",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     156
+    ],
+    [
+     "core",
+     106
+    ],
+    [
+     "species",
+     22
+    ],
+    [
+     "aa",
+     16
+    ],
+    [
+     "species",
+     110
+    ]
+   ],
+   "against": "The talent excepts only minds immune to telepathy. Ferengi, Breen and Changelings are never called immune, so by the table's own method the general rule applies and the attack simply works.",
+   "note": "The immune list is supported (Gorn, A&A pp. 60-61; Vau N'Akat; Mind-Shielded). Leaving the unreadable ones to the GM is cautious, not derived from a page. Gap: androids and synths are 'highly resistant' to telepathy (Species pp. 10, 131), neither group in the ruling. A&A p. 16 and pp. 60-61 should be cited.",
+   "question": "",
+   "small": "telepathic attack on Ferengi, Breen, Changelings",
+   "reword": ""
+  },
+  {
+   "id": "R127",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "species",
+     81
+    ],
+    [
+     "core",
+     101
+    ],
+    [
+     "core",
+     113
+    ],
+    [
+     "species",
+     38
+    ],
+    [
+     "species",
+     80
+    ]
+   ],
+   "against": "p. 80 says telepaths in general resist, which points at anyone with the Telepathy talent (a Reman, Vorta or Kzinti telepath) and not only four species.",
+   "note": "Each of the four is called telepathic, but no page gives a list. Not covered: Ocampa, with 'powerful, latent telepathic abilities' (Species p. 86); custom species built as Psychic with Telepathy (p. 132); individual telepaths. Medusans are also called telepathic, but the injury is for corporeal onlookers.",
+   "question": "",
+   "small": "who counts as telepathic for a Medusan",
+   "reword": ""
+  },
+  {
+   "id": "R128",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "aa",
+     75
+    ],
+    [
+     "core",
+     347
+    ],
+    [
+     "core",
+     239
+    ]
+   ],
+   "against": "Core p. 347 sets a flat 1 Threat for any option and never mentions a number, so Xirel's pistol could cost 1 like the rest.",
+   "note": "The printed number only means something if it is the cost, as with gear on p. 239. I listed every Escalation mark in the Core and A&A text: all other NPC options print 'Escalation 1' and none is unmarked, so the 'unmarked ones cost 1' half has nothing to apply to.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R145",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "species",
+     127
+    ],
+    [
+     "core",
+     265
+    ]
+   ],
+   "against": "p. 258 says the complication 'can instead be bought off' if you don't want to suffer it, which means a bought-off complication was never suffered and the talent doesn't trigger.",
+   "note": "pp. 265 and 326, the pages about NPCs, use the same words as the talent ('suffers a complication') and put the buying off after it. p. 258 pulls the other way, and the ruling lists it without saying so.",
+   "question": "",
+   "small": "bought-off complication and See All, Admit Nothing",
+   "reword": ""
+  },
+  {
+   "id": "R163",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "species",
+     29
+    ],
+    [
+     "core",
+     351
+    ]
+   ],
+   "against": "The books use 'gain N' and 'have N' for the same ability: Breen 'gain 1 Protection' (Species p. 22) but 'have 1 Protection' (A&A p. 42); incorporeal beings 'gains 3' (Core p. 351) but 'have 3' (Species p. 132). And Brak'lul's 'gain 1 Protection' needs the added words 'which stacks' (Core p. 108).",
+   "note": "No page settles it, but the wording evidence leans against the ruling, since R106 treats 'have N' as a rating that doesn't add. The different ruling would be: Feral Aggression gives Protection 1 and the higher value counts. In favour of the ruling: +1 is what makes a talent worth taking with armour. Worth asking the owner again.",
+   "question": "",
+   "small": "Feral Aggression and armour",
+   "reword": ""
+  },
+  {
+   "id": "R172",
+   "verdict": "Wrong",
+   "pages": [
+    [
+     "core",
+     277
+    ],
+    [
+     "aa",
+     19
+    ],
+    [
+     "aa",
+     19
+    ]
+   ],
+   "against": "Only allies following the crew's lead are treated as supporting characters. Superiors and VIPs (A&A pp. 18-19) roll their own tasks and earn Momentum, so the general turn rule on p. 277 gives them a turn.",
+   "note": "Right for followers, too wide for every NPC 'marked as an ally'. R14 limits itself to allies who follow the crew, and the pages support that. Fix: make 'uncontrolled' the default for followers and let the GM give a superior or independent ally a turn. As a mere app default the GM can switch, it would be harmless, but the ruling doesn't say it can be switched.",
+   "question": "Q5",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "N1",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "species",
+     125
+    ]
+   ],
+   "against": "The Core re-roll rule (p. 253) sets no such limit, and the only page that mentions one is a single species talent.",
+   "note": "'(as normal)' treats the limit as the general rule, which supports N1 over R115. R115 is still in all.json; N1 says it replaces it, and the pages back N1. No page in the Core states the rule itself.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "N2",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     287
+    ],
+    [
+     "aa",
+     17
+    ]
+   ],
+   "against": "There is a third route: Core pp. 327-328 list falling as an immediate hazard bought with Threat, with severity 1 for 2 Threat and +1 for each 2 more. 'Both rules' isn't the full set.",
+   "note": "Both quoted rules are given correctly. A&A p. 17 also says 'if you wish', so the GM's pick fits. The hazard table is the missing option.",
+   "question": "Q10",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "N5",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "aa",
+     37
+    ],
+    [
+     "aa",
+     61
+    ],
+    [
+     "core",
+     291
+    ]
+   ],
+   "against": "The rule says the severity becomes 0, not that there is no Injury. A character who suffers an Injury is Defeated whatever its severity (p. 292), and a Minor NPC falls to any successful attack (p. 291).",
+   "note": "Without this ruling the ability would do nothing for a Minor drone or hatchling, which suggests the ruling is what was meant. No page says it in words.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "N6",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     145
+    ],
+    [
+     "aa",
+     19
+    ]
+   ],
+   "against": "Assisting is also a major action and needs no Direct, but only once a round and only to help player characters; the ruling doesn't repeat that limit.",
+   "note": "Stated for uncontrolled supporting characters and carried to allies who follow the crew by A&A p. 19. The pages support this over R14's 'acts only when Directed'.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "N11",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     256
+    ],
+    [
+     "core",
+     257
+    ],
+    [
+     "core",
+     352
+    ]
+   ],
+   "against": "Every rule for Momentum compares one roll with one Difficulty. With several targets, the smallest margin, or the margin over the highest total, is just as defensible, and the biggest margin is the most generous to the creature.",
+   "note": "One roll giving Momentum once is sensible, since one task yields one set of Momentum. Which margin to use is not on any page. Doesn't clash with R13, which gives Momentum to targets who beat the creature.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R31",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "toolkit",
+     29
+    ],
+    [
+     "core",
+     305
+    ]
+   ],
+   "against": "One alert change does happen mid-fight: a ship hit by an attack 'immediately enters red alert status' (Toolkit p. 29). The page doesn't expressly forbid a later declaration either; it only says when the declaration happens.",
+   "note": "Timing and the Prepare route are both printed. How the button behaves is an app choice. The ruling should keep the hit-means-Red exception, which R97 already has.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R33",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "tm",
+     19
+    ],
+    [
+     "core",
+     296
+    ],
+    [
+     "core",
+     220
+    ]
+   ],
+   "against": "Read literally, p. 220 needs Reserve Power and p. 296 says NPC ships have none, so they could never cloak. The Technical Manual waives this only for Warp and says nothing about cloaking.",
+   "note": "The best support isn't on the cited pages: TM p. 19 makes the same allowance for Warp, and NPC stat blocks (Core pp. 364, 365) list Cloaking Device, which would otherwise be useless. Extending the Warp waiver to cloaking is still an inference. Add TM p. 19 to the citation.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R34",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     305
+    ]
+   ],
+   "against": "P. 305 is the only rule for how shields that are down come back, and it uses the Prepare minor action. By the table's own method (R157, the general rule fills a silence), a decloaked ship would have to raise its shields with Prepare. P. 220 never says they come back by themselves.",
+   "note": "Weakest part: that shields return with no action. The total they return to is the same under either reading (previous total). This is a close call: a different ruling would be 'decloak with one minor action, raise shields with Prepare', which costs 1 Momentum for a second minor action in the same turn.",
+   "question": "Q6",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R35",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     304
+    ],
+    [
+     "core",
+     367
+    ],
+    [
+     "core",
+     220
+    ]
+   ],
+   "against": "P. 220 gives no number for other ways of finding a cloaked ship. The only general precedent is Reveal's +2, so +2 could be the default rather than a free choice. Nothing says the lowest applies.",
+   "note": "The +2 and +1 are printed for two named methods only. Letting the GM pick for any other method, and never adding them, is the table's own filling. Nothing found contradicts it.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R36",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     365
+    ],
+    [
+     "core",
+     208
+    ]
+   ],
+   "against": "The '216' looks like a misprint for 208. The frame's own special rule on p. 208 is named PROTOTYPE, while p. 216's rule is named EXPERIMENTAL VESSEL. The stat block's systems are exactly the frame plus the Pathfinder profile's +1 Engines (pp. 208, 214), so p. 216's two extra refits aren't there; nor is the 'Prototype' trait that p. 216 gives.",
+   "note": "The ruling applies two rules where the evidence suggests one was meant. The page supports 216 only by its printed number. Better supported: only the p. 208 cloak limits, with no 18 to 20 complication range, treated as a misprint in the way R117 treats the Galor pages. If the table keeps stat blocks strictly as printed (R94), then it's the p. 208 half that isn't on the stat block.",
+   "question": "",
+   "small": "T'Liss: p. 216 may be a misprint for p. 208",
+   "reword": ""
+  },
+  {
+   "id": "R38",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     296
+    ],
+    [
+     "core",
+     302
+    ]
+   ],
+   "against": "Literally, the NPC ship's next turn is often later in the same round, so the effect would end then. The book handles a similar phrase that way: Brace for Impact costs the ship's next turn (p. 308), and in the p. 313 example the Lakota pays it on its very next turn, in the same round. R93 also says to follow the literal text.",
+   "note": "P. 296 also says those turns represent 'the individual actions of that ship's crew', which gives the ruling its basis: the same crew member acts again next round. No page settles it. The literal reading is shorter and weaker for NPC ships, so this ruling favours them, and the choice should be recorded as such.",
+   "question": "Q7",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R39",
+   "verdict": "Wrong",
+   "pages": [
+    [
+     "core",
+     302
+    ],
+    [
+     "core",
+     158
+    ]
+   ],
+   "against": "The part in brackets is the problem: 'or ends, if they take no station action'. Where the book is exact, these effects stop at the START of the next turn, whatever the character does with it. No page makes the end depend on taking a station action.",
+   "note": "Weakest part: the bracket. The main part (ends when the taker's next turn starts) is right. The practical effect is small: little can attack or be attacked during that one turn, apart from a readied action or an Override to fire. The last part (round's end when nobody took it) is on no page. Fix: always end at the start of the taker's next turn. R17 and R42 already read 'next turn' that way.",
+   "question": "",
+   "small": "the bracket about taking no station action",
+   "reword": ""
+  },
+  {
+   "id": "R40",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     196
+    ]
+   ],
+   "against": "P. 196 says nothing about combining damage. Breaches from before the split 'apply equally to both sections', so if both cards carry them, adding up on rejoining counts them twice. Shields lost before the split could be doubled in the same way.",
+   "note": "No page covers this. It works with R102 only if a breach from before the split is recorded once; the ruling should say 'damage taken since separating'. It should also mention that the ship can't reconnect if either part has a breach to Structure (p. 196).",
+   "question": "",
+   "small": "",
+   "reword": "damage taken since separating"
+  },
+  {
+   "id": "R41",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     301
+    ],
+    [
+     "core",
+     312
+    ],
+    [
+     "core",
+     219
+    ]
+   ],
+   "against": "The ruling treats a patched breach as gone for the talent but present for destruction. One could argue the reverse of each: the breach isn't removed, so the ship still has a breach to Sensors; or 'any … effects' includes counting toward a destroyed system. P. 312 also says patched breaches 'return' with a new breach, which hints they weren't counting.",
+   "note": "Weakest part: that patched breaches keep counting toward a destroyed system. 'Cannot remove the breaches' supports it better than the alternative, but it isn't stated. The ruling leaves out that a new breach on the system brings the patched ones' penalties back (p. 312).",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R42",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     158
+    ],
+    [
+     "core",
+     302
+    ]
+   ],
+   "against": "Evasive Action does involve a roll: the pilot's Daring + Conn in the opposed task, with 'If you win the opposed task'. 'Succeed at' could mean winning that roll, so the +2 would start only after dodging an attack.",
+   "note": "Reading it as taking the action fits better: the bonus lasts for the action's own duration, 'until the start of your next turn', and the action itself has no task to succeed at. The word 'succeed' keeps this from being Says so.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R43",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     311
+    ],
+    [
+     "core",
+     348
+    ]
+   ],
+   "against": "P. 348 says NPC ships are defeated 'in the same way as the players' ship', yet p. 311 has no one-system route to critical damage for a player ship. On odd Scales, the general rounding rule (p. 254) could move 'past half' by one if half is rounded up first.",
+   "note": "Both thresholds are printed. The table might note how it treats half of an odd Scale: for Scale 5, 'past half' is 3 unrounded, or 4 if half is rounded up first.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R44",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     254
+    ],
+    [
+     "core",
+     302
+    ],
+    [
+     "core",
+     185
+    ]
+   ],
+   "against": "The p. 185 list says 'include', so it might not be complete. No page says outright that ramming needs no Reserve Power.",
+   "note": "The rounding is stated by the general rule. The Reserve Power part rests on Ram lacking the 'Requires Reserve Power' line that Warp has in the same table on p. 302.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R45",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     159
+    ]
+   ],
+   "against": "The text has no time limit beyond 'and then'. If a captain Directs the pilot to take Attack Pattern, one could argue the group's next Keep the Initiative should be free too.",
+   "note": "'You take … and then Keep' and p. 277's 'At the end of your turn' both point to the pilot's own turn. The usual limit still applies: a side can't Keep the Initiative twice running (p. 260).",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R46",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     158
+    ],
+    [
+     "core",
+     277
+    ]
+   ],
+   "against": "'In a row' could mean the pilot's consecutive major actions or consecutive uses of the talent, not rounds. It also isn't stated whether a second pilot at the helm breaks the run.",
+   "note": "With one turn a round, consecutive turns and consecutive rounds are nearly the same for a player character, so the ruling is sound for them. Counting per pilot follows from 'you'. A pilot run by an NPC ship with several turns is not covered.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R48",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     233
+    ],
+    [
+     "core",
+     228
+    ]
+   ],
+   "against": "The small-craft rule says 'Unarmed Small Craft have a Weapons system of 0' (p. 232) and nothing replaces it for an armed one. Any value up to 6 fits equally well, and the smallest armed craft with printed values, the Attack Fighter, has 7 (p. 235).",
+   "note": "The printed Damage 2 is Scale 1 + 1 for banks with no Weapons bonus, so Weapons must be 6 or lower (p. 226). 5 matches the shuttle's other systems. No page gives the number, as the ruling says.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R49",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     299
+    ],
+    [
+     "core",
+     300
+    ],
+    [
+     "core",
+     301
+    ]
+   ],
+   "against": "P. 299 says you 'cannot take actions from a specific station if another character is already at that station', which could be read as blocking Override too. Override also excludes the commanding officer's position, which the ruling leaves out.",
+   "note": "Weakest part: a merged station keeping a second seat; no page covers it. Printed: the seven positions, merging, and second positions at 4+ for Command, Operations, Sensor Operations and Tactical. Starting with all seven apart is an app default; the book says stations are typically grouped. Add 'never the command position' to the Override part.",
+   "question": "",
+   "small": "Override never covers the command position",
+   "reword": ""
+  },
+  {
+   "id": "R50",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     309
+    ],
+    [
+     "screen",
+     2
+    ],
+    [
+     "core",
+     308
+    ]
+   ],
+   "against": "Pp. 185, 272 and 308 all describe breakthrough points that count as soon as the track reaches them, so on an even track exactly half would already trigger.",
+   "note": "Four pages (Core p. 309, Screen p. 2, Sheets pp. 4 and 18) say 'below', and both worked examples use it: p. 310 'less than half shields' and p. 313 'below 50%'. The one-point difference checks out: on an 18 track, 9 against 8.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R51",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "c24",
+     23
+    ]
+   ],
+   "against": "Each talent needs a system rating of 10 or more, so few can be met by a bare spaceframe before the mission profile and refits are added.",
+   "note": "Stated outright for creation. That they appear in the app's spaceframe builder is an app choice; it should check the 10+ requirements.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R52",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "toolkit",
+     29
+    ]
+   ],
+   "against": "Only on a success: the talent triggers when a character 'succeeds at a Reveal major action', which stays Difficulty 3 (Core p. 304).",
+   "note": "Stated outright. The talent also needs the 25th century or later and Science 3+.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R53",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     216
+    ],
+    [
+     "core",
+     216
+    ]
+   ],
+   "against": "P. 167 has no option called a 'refit'; the milestone choices for ships are systems, departments and talents. So what the refit costs (a whole milestone or an extra) isn't clear.",
+   "note": "The effect and its removal are printed. The control in Edit ship is an app choice. The same rule also gives two additional refits at creation, which the ruling doesn't mention.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R54",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     220
+    ],
+    [
+     "core",
+     304
+    ],
+    [
+     "core",
+     302
+    ],
+    [
+     "core",
+     367
+    ]
+   ],
+   "against": "'Never both' isn't printed: a Dominion ship that also succeeds at Reveal could be read as facing +2 or +3. In the late 24th century the improved Romulan cloak lets a warbird fire while cloaked (24th Century Guide p. 67), though that is background text with no rule.",
+   "note": "Weakest part: '+1, never both'. Because Dominion ships 'may always attack' without Reveal, using their own +1 alone is the better reading. Everything else is printed. A GM running the Scimitar would need an exception to 'can't attack'.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R95",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     296
+    ],
+    [
+     "core",
+     295
+    ],
+    [
+     "core",
+     256
+    ]
+   ],
+   "against": "The rule itself, on p. 295, says 'more', so a tie should let the fleeing ship go. A specific rule normally beats a general one, and the example could be the slip. The errata doesn't touch either.",
+   "note": "The two pages disagree outright. The example and the opposed-task rule both point to a tie going to the pursuer, two against one. The ruling cites the example as p. 295; the 'at least 4' text is on p. 296, and p. 295 holds the opposing rule.",
+   "question": "",
+   "small": "",
+   "reword": "the example is on p. 296"
+  },
+  {
+   "id": "R96",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     232
+    ],
+    [
+     "core",
+     185
+    ],
+    [
+     "core",
+     303
+    ]
+   ],
+   "against": "P. 303 says Regenerate Shields reroutes power to 'the shield emitters', not to Structure. It also reads as if the rerouting is part of the action, so a small craft might need no separate Reroute Power.",
+   "note": "Weakest part: 'Regenerate Shields: Structure', which is on no page; it is inferred from the task being assisted by Structure + Engineering. 'Only to enable' and the ordinary die are printed.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R97",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "toolkit",
+     29
+    ],
+    [
+     "toolkit",
+     29
+    ]
+   ],
+   "against": "Core never says shields start lowered. P. 319 tells the GM to 'restore the ship's Shields to full' at each scene's end, and p. 305 speaks of lowering them, which could suggest up is normal. In the p. 313 example an NPC ship arrives with weapons armed and shields up.",
+   "note": "Weakest part: new ships and every scene's end resetting to No alert. The Toolkit implies it (raising shields otherwise needs 'separate actions') but doesn't state it, and 'No alert' isn't a printed status. The choice at the start and hit-means-Red are printed. Any officer who is next in rank may declare it, not only the captain. NPC ships should be allowed to start with shields up.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R99",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     309
+    ],
+    [
+     "core",
+     309
+    ]
+   ],
+   "against": "The rule can be read as each ship using the zones it moved itself, so a ship that stayed still would deal only its Scale. The example doesn't say outright that the Odyssey never moved.",
+   "note": "The only movement mentioned in the example is the attacker's two zones, and the Odyssey still gets the +1. The example is a Scale 6 ship with 'the distance moved', which supports one shared bonus.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R100",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     302
+    ],
+    [
+     "core",
+     307
+    ]
+   ],
+   "against": "P. 307 and Reference Sheets p. 17 name Control + Security for the attack step and then list the Ram Attack in that same step, which read alone would make ramming Control + Security.",
+   "note": "P. 307 itself sends the reader to p. 302 for Ram, and the specific action names its own pair. One exception to 'other attacks': Automated Defenses (p. 219) rolls the ship's Weapons + Security with no officer.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R101",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     312
+    ],
+    [
+     "core",
+     312
+    ],
+    [
+     "core",
+     312
+    ],
+    [
+     "core",
+     312
+    ]
+   ],
+   "against": "The main text's flat 'cannot … during an adventure' clashes with the sidebar, whose Voyager example has the crew repairing breaches themselves under a task roll. Showing both leaves the GM to pick.",
+   "note": "Both texts are on the page as described. Not mentioned: a ship can work on as many breaches at once as its Engineering rating, and a starbase halves the time and lowers the Difficulty by 2.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R102",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     196
+    ]
+   ],
+   "against": "Each section 'operate[s] as two distinct ships' with a Scale 1 lower. 'Apply equally to both' could mean each carries the breaches in full, including toward a destroyed system or critical damage.",
+   "note": "Weakest part: that the breaches don't count twice. The first half is printed. The page says 'ongoing effects', not the breaches themselves, which leans the ruling's way without settling it. For the emergency split (Saucer Separation) the page says nothing about earlier breaches, so leaving them to the GM is fair. See R40: adding up on rejoining must not double these.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R107",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     365
+    ],
+    [
+     "core",
+     228
+    ]
+   ],
+   "against": "'Close' is probably a misprint. Banks are Medium in the weapon table, and the D'Deridex's Disruptor Banks on the same page are Medium. The T'Liss's Damage 7 is the banks figure (Scale 4 + 1, + 2 for Weapons 9), not the cannon figure of 8.",
+   "note": "The stat block does print Close, and the table's policy is to use stat blocks as printed with a note (R94), so the ruling follows its own method. On the evidence alone, Medium is the likelier intent. R117 corrects a similar slip rather than keeping it.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R113",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     185
+    ],
+    [
+     "core",
+     303
+    ],
+    [
+     "core",
+     319
+    ]
+   ],
+   "against": "As worded, the ruling is misleading. Rerouted power doesn't last through the scene: it is used up by the next action with that system. Neither page puts a time limit on unused power.",
+   "note": "I read it as 'unused rerouted power is lost at the end of the scene'. That is a fair inference, since Reserve Power comes back each scene (pp. 185, 319). Taken literally it would be Wrong. Reword: 'lasts until the next task that system assists, or the end of the scene if unused.'",
+   "question": "",
+   "small": "",
+   "reword": "lasts until used, or the end of the scene if unused"
+  },
+  {
+   "id": "R117",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     223
+    ],
+    [
+     "core",
+     225
+    ],
+    [
+     "core",
+     366
+    ]
+   ],
+   "against": "Nothing found. Pp. 213 and 214 do name both talents, but only as choices in mission profiles, not their rules.",
+   "note": "The talents' rules are on 223 and 225, and the D'Kora on the same page 366 cites 223 for the same sensors talent. The errata doesn't mention the slip.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R118",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "tm",
+     12
+    ],
+    [
+     "core",
+     305
+    ],
+    [
+     "core",
+     218
+    ]
+   ],
+   "against": "The talent could be giving the action's new amount in place of 2. Stacked, Security 5 gives +7, or +8 with the Modulator, which with a ship's own Resistance would cut most hits to 1.",
+   "note": "The wording on the same page helps the ruling more than the ruling says: Calibrated Munitions there reads 'increases by 2 instead of 1', and Improved Shield Recharge (Core p. 224) says 'instead of the normal amount'. When the books mean replace, they say so. Still not stated outright.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R146",
+   "verdict": "Wrong",
+   "pages": [
+    [
+     "core",
+     227
+    ],
+    [
+     "tm",
+     20
+    ],
+    [
+     "core",
+     312
+    ],
+    [
+     "core",
+     303
+    ]
+   ],
+   "against": "'Breaches are Potent only when the GM combines them' is contradicted: the High Yield quality (photon torpedoes have it) lets the attacker raise a breach's Potency, and a protostar drive raises it automatically. Pp. 301 and 303 also raise Damage Control's Difficulty by 1 per extra degree of Potency, which the ruling leaves out.",
+   "note": "Weakest part: the word 'only'. The p. 312 Difficulty and the two p. 310 repair choices are printed correctly. Fix: a breach can be Potent through High Yield (attacker's choice), a protostar drive, or the GM combining breaches; Damage Control is Difficulty 2, +1 per additional degree of Potency (pp. 301, 303) or per additional breach to that system (p. 312). Whether both increases add up for one system isn't stated.",
+   "question": "",
+   "small": "",
+   "reword": "a breach is also Potent through High Yield (Core p. 227) or a protostar drive (TM p. 20)"
+  },
+  {
+   "id": "R160",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     305
+    ],
+    [
+     "core",
+     220
+    ]
+   ],
+   "against": "No page describes shields after decloaking at all. If the cloak alone takes shields down and lets them return, one could argue they return however they stood in the ship's normal state.",
+   "note": "The most natural result: nothing has raised them, so p. 305 keeps them at a maximum of 0. This holds whether or not R34 is right, because under the alternative to R34 every decloaked ship would need a Prepare. A hit that sends the ship to Red would also raise them (Toolkit p. 29).",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R161",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     225
+    ]
+   ],
+   "against": "'Also, the weapon's Damage rating is increased by 1' is a separate sentence with no condition, and 'the weapon's Damage rating' reads like a permanent change to the launcher. Compare 'the attack's Damage rating' for a salvo on p. 229.",
+   "note": "A close call. 'Also' most naturally carries on from 'When the ship fires a torpedo salvo', and the talent is about salvos. The Jem'Hadar Battlecruiser has the talent and prints torpedo Damage 6 (3 + 3), without the +1 (p. 367). That evidence is weak, since other stat blocks also leave talent bonuses out: the Constitution's Resistance and the D'Kora's Shields.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R162",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "tm",
+     16
+    ],
+    [
+     "core",
+     223
+    ],
+    [
+     "core",
+     186
+    ]
+   ],
+   "against": "P. 186 expressly says a ship's capacity is not its Small Craft Readiness. Taken at its word, the Technical Manual changes how many craft are carried, not how many can be active.",
+   "note": "Only Readiness has a rating to add to; carried craft are 'as many as we need' (p. 186). Telling the reader to apply the +2 after Extensive Shuttlebays, which changes Readiness, shows what is meant. Core p. 220 and Toolkit p. 23 use 'small craft capacity' the same loose way.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "N7",
+   "verdict": "Wrong",
+   "pages": [
+    [
+     "core",
+     296
+    ],
+    [
+     "tm",
+     19
+    ],
+    [
+     "core",
+     225
+    ]
+   ],
+   "against": "The book gives NPC ships no Reserve Power at all, so the main part departs from it. 'Can't Regain Power' also makes Improved Power Systems useless on stat blocks that list it (the Galaxy, p. 363, and the Jem'Hadar Battlecruiser, p. 367).",
+   "note": "This is the owner's house rule, so 'Wrong' only means that the book says otherwise, not that the table should drop it. A reason for it exists in the book: NPC stat blocks list talents that need Reserve Power (Secondary Reactors, Backup EPS Conduits, High-Intensity Energy Weapons). Warp being free matches TM p. 19; cloaking being free is R33's inference; 2 Threat for Secondary Reactors matches the talent's 2 Momentum. TM p. 19 adds that a breach to Engines stops an NPC ship going to warp, which isn't mentioned. The ruling cites no page.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "N8",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     295
+    ],
+    [
+     "core",
+     185
+    ],
+    [
+     "core",
+     302
+    ]
+   ],
+   "against": "If the crew took the separate Reroute Power action to Engines first, p. 185 says the next task that system assists counts the ship's die as a 1, and Warp is assisted by Engines + Conn. That would give the 1, not an ordinary die.",
+   "note": "P. 295 requires rerouting, p. 302 only requires Reserve Power, so allowing both routes for one charge fits. Weakest part: the ordinary die after a Reroute Power action. P. 185's line about 'these actions', which lists Warp, supports it, but the general Reroute Power benefit points the other way. The ruling cites no page and leaves out the Prepare minor action needed in combat.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R19",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     169
+    ],
+    [
+     "core",
+     257
+    ]
+   ],
+   "against": "p. 169 only swaps Reputation into the target number. It never says the critical-success threshold for a focus also changes, so a strict reader keeps the replaced department's rating for that.",
+   "note": "Target number: stated. 'For the whole task' (the focus range): not stated. p. 171's Reputation roll, where dice at or under Reputation score 2, points the same way, but p. 172 says that roll isn't a task. The ruling should also carry p. 169's limits: only toward someone who knows you by reputation alone, and not in disguise.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R60",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     132
+    ],
+    [
+     "qs",
+     46
+    ]
+   ],
+   "against": "The bracket on p. 132 follows the 'not more than one at 12' clause, so it could be read as carrying over a limit of one at the new ceiling.",
+   "note": "The book's own novice, Kemal, has two departments at 4, which supports 'several may sit at it' for departments. I found no example with two attributes at 11. 'Only the ceiling drops' is about ratings; the talent also caps rank (pp. 127, 140).",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R61",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     132
+    ],
+    [
+     "core",
+     137
+    ]
+   ],
+   "against": "The final check on p. 132 says flatly 'six focuses'.",
+   "note": "Ship's Doctor is the role that grants focuses, and it is on p. 137, which the ruling doesn't cite.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R62",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     167
+    ],
+    [
+     "core",
+     167
+    ]
+   ],
+   "against": "The milestone's supporting-character option gives limits for focuses and talents and none for attributes or departments; the 11 and 4 limits are printed only under the main character's own options.",
+   "note": "The 11 and 4 ceilings are borrowed, not printed for this case; the adjustment option above it says 'as described above', which helps. The talents part is well supported: pp. 146 and 147 list the Species Ability apart from the four talent options, and p. 132 counts it apart for main characters. The ruling is silent on p. 167's 'each only once' limit.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R63",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     169
+    ],
+    [
+     "core",
+     167
+    ]
+   ],
+   "against": "The book only bars calling back to the same entry twice. The last adventure of a finished arc hasn't been called back to, so a player could extend a three-adventure arc by one and claim the four-adventure arc.",
+   "note": "The first half (length) is stated on p. 169. 'None of a finished arc's adventures count again' is stated nowhere. p. 168 says the next arc takes more time and effort, which favours the ruling, since extending an old chain would take one more adventure. Species p. 87 offers shorter arcs for Ocampa as a GM option.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R64",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     154
+    ],
+    [
+     "core",
+     154
+    ]
+   ],
+   "against": "Former Initiate describes someone who failed to be chosen, and the ban can be read as the two talents never belonging together.",
+   "note": "First half: stated. Second half: only silence. Joined's requirement is Trill or GM permission, with no bar on a former Initiate.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R65",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     99
+    ]
+   ],
+   "against": "One stored heritage may be too few: Species p. 76 tells Liberated Borg to pick one (or more) other species, though Core p. 99 limits a character to the two most prominent.",
+   "note": "p. 99 sets no time limit, so creation and play are both covered. 'Kept as heritage' is an app label. p. 99 also gives both species' traits, which the ruling doesn't mention.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R66",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     103
+    ],
+    [
+     "core",
+     155
+    ]
+   ],
+   "against": "p. 103 doesn't say in words that the player picks, and it says part-Betazoid characters generally have Empathy, so the choice isn't wholly open for them.",
+   "note": "It is part of the Species Ability, gained in step one (p. 99). The app could note the part-Betazoid line for mixed heritage.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R67",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     171
+    ],
+    [
+     "core",
+     172
+    ],
+    [
+     "core",
+     175
+    ]
+   ],
+   "against": "Step 5 on p. 171 says 'rolled a 20', not 'in the complication range'.",
+   "note": "The p. 172 table would do nothing unless dice in the wider range also count. Two problems with the ruling as written: it omits that this happens only when the Reputation roll fails (p. 171), and it cites pp. 174 and 175 where the rule is on pp. 171 and 172.",
+   "question": "",
+   "small": "",
+   "reword": "extra Reprimands only when the roll fails; pp. 171, 172"
+  },
+  {
+   "id": "R68",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "species",
+     127
+    ]
+   ],
+   "against": "The sentence follows the talent's own 'add 1 Momentum to the group pool', so it may mean only Momentum gained through this talent.",
+   "note": "The literal words don't limit the source, so the ruling follows them. Not settled outright.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R80",
+   "verdict": "No page",
+   "pages": [
+    [
+     "core",
+     240
+    ]
+   ],
+   "against": "Nothing in the books asks for a list; p. 238 says standard issue items are simply assumed to be there.",
+   "note": "An app choice. The carrying limit on p. 240 makes it useful; standard issue and worn gear shouldn't count toward the limit.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R81",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     141
+    ],
+    [
+     "core",
+     246
+    ],
+    [
+     "core",
+     247
+    ]
+   ],
+   "against": "The book gives toolkits to any engineering-division character and medkits to all Starfleet medical personnel. As worded, the ruling extends only security by career major, so an engineer who isn't Chief Engineer, or a nurse, would miss their standard kit.",
+   "note": "No page lists who counts as security personnel, so that part is inference and reasonable (p. 122 has a Security division). If the app really limits engineering and medical gear to the named roles, that part contradicts pp. 141 and 246: apply the career-major test to all departments. Senior officers also get the type-2 phaser (p. 141).",
+   "question": "",
+   "small": "",
+   "reword": "name every career department"
+  },
+  {
+   "id": "R83",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     238
+    ],
+    [
+     "core",
+     239
+    ]
+   ],
+   "against": "p. 238 says 'for free' without excepting Escalation, so a player could argue that nothing at all is paid.",
+   "note": "p. 239 ties only the Momentum cost to time and defines Escalation as Threat added when the item is obtained. That favours the ruling, but no page puts the two together.",
+   "question": "Q4",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R84",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     240
+    ]
+   ],
+   "against": "A large item uses the whole allowance of two, so a second large item could be counted as two over.",
+   "note": "The text counts additional items, which gives 1 for the second large item. No example covers it.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R85",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     240
+    ]
+   ],
+   "against": "'However many' could be read as once ever for that character, while N9 charges again each time the item is obtained.",
+   "note": "The rule is written for a character obtaining items, so each character pays. The wording overlaps N9: R85 is right for several at once, and p. 240 doesn't clearly say what happens when an identical one is fetched later. Worth adding 'at the same time' to R85.",
+   "question": "",
+   "small": "",
+   "reword": "several at the same time"
+  },
+  {
+   "id": "R86",
+   "verdict": "No page",
+   "pages": [
+    [
+     "core",
+     122
+    ]
+   ],
+   "against": "The highest final rating need not be the career major: p. 120 adds only +2, and other steps can lift another department higher.",
+   "note": "An app shortcut that the GM checks. The guess can be wrong or tied, so the confirmation step matters.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R87",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     247
+    ],
+    [
+     "core",
+     240
+    ],
+    [
+     "tm",
+     57
+    ]
+   ],
+   "against": "The Technical Manual heads its entry 'Pattern Enhancers (Opportunity 1)', in the plural, and says they were used in sets of three, so 1 could be the price of a working set.",
+   "note": "Core prices a single enhancer, and TM p. 57 also opens by describing one device, so 3 is the better reading. No page prints a price for a set. TM p. 57 supports the trait part directly.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R104",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     172
+    ]
+   ],
+   "against": "The increases 'can be combined', so someone might add both the ship-command and the high-rank increases.",
+   "note": "The text joins those two increases with 'or', and the highest example is 4. The errata only corrects Glory to Acclaim there.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R109",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "species",
+     127
+    ],
+    [
+     "core",
+     254
+    ]
+   ],
+   "against": "Core p. 254 says that when a Difficulty 0 task isn't rolled the character cannot spend any Momentum on it, which cuts against getting a question from the 1 Momentum without a roll.",
+   "note": "The ability's own words make the Momentum spent usable for questions, and the specific rule should win, but the text is loosely written. The ruling leaves out that it takes a major action in combat (Species p. 126).",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R110",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     155
+    ],
+    [
+     "species",
+     87
+    ]
+   ],
+   "against": "The Species Ability says outright that an Ocampa may purchase these talents. If the GM must still approve each one, that sentence grants nothing, because anyone can take them with GM approval. The specific permission may well replace the general limit.",
+   "note": "Weak. No page says approval is still needed for Ocampa. A different ruling would say the Species Ability is the permission and the GM's approval isn't needed. I find that at least as good a reading. The sentence is on Species p. 87, not p. 86.",
+   "question": "Q11",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R129",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "tm",
+     43
+    ],
+    [
+     "tm",
+     43
+    ],
+    [
+     "core",
+     347
+    ]
+   ],
+   "against": "Core p. 264 sets the general price of an escalating action at 1 Threat.",
+   "note": "The specific 2 beats the general 1. 'Every' follows from the cost being tied to switching. Core p. 347, not p. 264, supports the adversary part. Switching back to pistol costs nothing.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R130",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "species",
+     46
+    ]
+   ],
+   "against": "The sentence could be read as making an item that still costs Opportunity 1, with the Stress on top.",
+   "note": "'By suffering 1 Stress' reads as the way to pay, but 'instead of' isn't printed. The ruling leaves out that the items are for the Exocomp's own use. Nothing waives an Escalation cost.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R159",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     247
+    ],
+    [
+     "core",
+     240
+    ]
+   ],
+   "against": "TM p. 57 calls the acquired gear a single trait and says enhancers were used in sets of three, so a set could be one carried item. Each is also about a meter long deployed, so they might count as large.",
+   "note": "No page says how a set counts for carrying. Three items follows from counting each obtained item separately and agrees with R87's price. Under R84 one person carrying a set is Overburdened by 1.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R164",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "species",
+     53
+    ],
+    [
+     "core",
+     254
+    ]
+   ],
+   "against": "p. 254 is about Difficulty 0 tasks only. The talent speaks of succeeding at 'that task roll', so a player could argue the dice are still rolled for Momentum with success guaranteed.",
+   "note": "The nearest rule supports no roll, no Momentum and no complications. Other automatic successes (Core pp. 151, 174; Species p. 77) don't explain it either.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R165",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     143
+    ]
+   ],
+   "against": "The player 'may' define it, which leaves room to attempt the task without doing so; p. 99 gives every department a starting 1 in the lifepath, which could serve as a default.",
+   "note": "p. 143 gives no number for an undefined department and has the task attempted with the newly defined one, so waiting is the natural result. Another route would be a talent or Reputation that swaps in a different rating; the app should allow that.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R167",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     141
+    ],
+    [
+     "core",
+     141
+    ]
+   ],
+   "against": "The summary on the same page lists uniforms for a starting character with no restriction, while it does restrict the sidearm. Read alone, that gives civilians uniforms too.",
+   "note": "The page disagrees with itself; the full sentence is the clearer statement.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R168",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     150
+    ],
+    [
+     "core",
+     238
+    ]
+   ],
+   "against": "The talent says the item isn't standard issue, and p. 238 makes characters fetch anything beyond standard issue. TM p. 11's custom tools talent says outright that its item joins the standard issue gear; this one doesn't.",
+   "note": "'You possess' and p. 141's contrast between gear obtained for a mission and personal effects support the ruling. No page says the item is always on the character or free of an Escalation cost.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R171",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     189
+    ],
+    [
+     "core",
+     189
+    ]
+   ],
+   "against": "'A player may ... once per scene' most simply limits each player, so two players could set up two labs in one scene. The next limit switches to the plural 'Players' for the shared total.",
+   "note": "Weak on the scene limit: the page can be read either way, and I lean toward once per player per scene. The mission limit (the ship's Science rating) is stated. The ruling also doesn't mention Opportunity 2 or Potency 2.",
+   "question": "Q12",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R103",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     278
+    ],
+    [
+     "core",
+     150
+    ]
+   ],
+   "against": "p. 278 fixes the maximum at half Fitness without mentioning bonuses, and a GM could halve the whole main-character total instead.",
+   "note": "The talents raise 'maximum Stress', so adding them after halving is the direct reading, but no page gives the order. The ruling should exclude supervisory characters, who have one value and full Fitness (p. 147, and R170). It also doesn't cover species that change the base: Vulcan and Xindi-Arboreal use Control, and Pakled uses Fitness +3.",
+   "question": "",
+   "small": "",
+   "reword": "not supervisory characters"
+  },
+  {
+   "id": "R170",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     278
+    ],
+    [
+     "core",
+     147
+    ],
+    [
+     "core",
+     291
+    ]
+   ],
+   "against": "p. 291, the Quickstart, the Game Screen and the Reference Sheets give half Stress to supporting characters with one or more values and make no exception for two or more.",
+   "note": "p. 278 is the only page that sorts by number of values, so it is the better rule. The errata doesn't resolve the difference.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R106",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "species",
+     34
+    ],
+    [
+     "core",
+     108
+    ],
+    [
+     "core",
+     244
+    ]
+   ],
+   "against": "The books don't use the wording consistently. NPC Incorporeal 'gains 3 Protection' (Core p. 351), while the same ability for species says 'have 3 Protection' (Species p. 132). Sturdy is '+1' in Core p. 111 and '1 Protection' in the Quickstart p. 44.",
+   "note": "No page states the rule. Texts that say 'stacks' (Core p. 108, Species p. 11) imply that stacking isn't automatic, which supports it. The line between R106 and R163 is unclear for Durability (Core p. 155), 'You gain Protection 2': R106's form with R163's verb. It needs a decision.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R108",
+   "verdict": "Says so",
+   "pages": [
+    [
+     "core",
+     243
+    ],
+    [
+     "core",
+     361
+    ],
+    [
+     "aa",
+     53
+    ]
+   ],
+   "against": "It is the same weapon, so one of the numbers may be a misprint; other rifles, such as the disruptor rifle, match between table and stat blocks.",
+   "note": "All numbers are as printed, and the errata doesn't touch them. Keeping both is the table's choice; the books don't explain the difference.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R73",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "aa",
+     63
+    ],
+    [
+     "aa",
+     115
+    ],
+    [
+     "aa",
+     11
+    ]
+   ],
+   "against": "Only some blocks say 'included'. Tough, Born to the Darkness and the itronok's Threatening don't, so a reader could add them on top.",
+   "note": "I checked the arithmetic for every block I found with these talents: 3 for a Notable, or 6 plus 1 a value for a Major (pp. 11, 12), plus the talent equals the printed number each time. That covers pp. 44, 45, 62 to 64, 71 to 73, 88, 89, 94, 95, 109 and 115. So the blocks already include them, though the book doesn't say so for all.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R94",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     363
+    ],
+    [
+     "core",
+     366
+    ],
+    [
+     "core",
+     356
+    ],
+    [
+     "core",
+     365
+    ]
+   ],
+   "against": "The ship talents say to increase the values (pp. 219, 223). By p. 185 the printed Resistance 3 and Shields 18 are the bases without the talents, so the book's own rules give 4 and 23.",
+   "note": "Every printed number quoted in the ruling is right, and Moq'var's 8 is marked as including Hardy. Using blocks as printed is the table's choice, not a book rule. It needs one exception: the errata removes Charge from the Romulan Uhlan's dagger (p. 356), so 'as printed' must mean as corrected.",
+   "question": "",
+   "small": "",
+   "reword": "the errata overrides the printed dagger"
+  },
+  {
+   "id": "N3",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "tm",
+     36
+    ],
+    [
+     "tm",
+     49
+    ],
+    [
+     "core",
+     247
+    ]
+   ],
+   "against": "Two pages give other dates: TM p. 49 says the early 2200s, and Core p. 247 says the late 23rd century.",
+   "note": "Weak: the pages truly disagree. 2255 comes from TM p. 36's entry for communicators of about 2255 to 2270, which is the only one tied to a model and year. A game set from about 2200 to 2254 could fairly use TM p. 49 instead. The ruling cites no page and should cite these.",
+   "question": "Q9",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "N4",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     167
+    ],
+    [
+     "core",
+     168
+    ]
+   ],
+   "against": "p. 168 says an arc is connected by a single value, and a rewritten value could be seen as a different one.",
+   "note": "p. 167 lets a call back follow the value into its new form, and arcs are built from call backs. The arc rule itself doesn't repeat this.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "N9",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     239
+    ],
+    [
+     "core",
+     240
+    ]
+   ],
+   "against": "Core pp. 264 and 325 say that carrying large or powerful weapons can itself count as escalation, so keeping one isn't always free of further Threat.",
+   "note": "The last part is stated. 'Every time' follows from the cost being tied to obtaining. The middle part holds for the item's own cost only; the GM can still call for 1 Threat when a rifle is carried into a populated place. R85's wording, 'once per character', overlaps this one.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "N10",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     239
+    ],
+    [
+     "core",
+     239
+    ],
+    [
+     "core",
+     138
+    ]
+   ],
+   "against": "The weapon table prints 'Not Available' instead of any cost, and the Merchant role (p. 138) prices items such as disruptors for a Starfleet crew at 1 Threat each, pistols included.",
+   "note": "The general categories on p. 239 give 2 for rifles and 0 for small sidearms, and TM p. 43 also charges 2 for turning a disruptor pistol into a rifle. NPC blocks mark these rifles Escalation 1, but that is the price of an NPC option (p. 347). The ruling needs to say how it works with the Merchant's 1 Threat. The errata's FAQ lets the GM alter these costs.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R90",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "tm",
+     41
+    ],
+    [
+     "tm",
+     41
+    ],
+    [
+     "c23",
+     124
+    ]
+   ],
+   "against": "p. 41 dates nothing between the pre-Federation jumpsuits and 2230, so those decades are unsupported. The maroon start year is not on the cited page.",
+   "note": "All the colours and dated bands match TM p. 41. Weakest part: 2270. TM p. 41 gives no year, but the 23rd Century Guide p. 124 (chapter '2270-2299') says the maroon uniforms were introduced 'during this era'. That gives a book source near 2270, though not an exact year; it should be cited. The ruling is silent on 2161 to 2230.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R91",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     16
+    ],
+    [
+     "core",
+     16
+    ],
+    [
+     "core",
+     78
+    ]
+   ],
+   "against": "Core p. 78 pairs 2378 with stardate 54683.1, which the formula puts in 2377 (2367 + 10.68).",
+   "note": "The formula is p. 16's. I checked the arithmetic: 0.1 unit is about 53 minutes, matching '0053'; 50893.5 gives 2373, matching C24 p. 17. That 1000 units a year starts exactly in 2323 is read from 'Prior to 2323', not stated. One printed log (Core p. 78) is a year off.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R92",
+   "verdict": "No page",
+   "pages": [],
+   "against": "Nothing in the books bears on phones, screens or dice modes.",
+   "note": "App standard only. No book search was made because there is no rule in it to test.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R93",
+   "verdict": "No page",
+   "pages": [],
+   "against": "R157 fills silence with the general rule, while this one says to ask when the text is unclear; the line between 'ambiguous' and 'silent' is not drawn.",
+   "note": "Working method. No page states a rule of interpretation. Not a direct clash with R157, but the two overlap.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R111",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "c24",
+     13
+    ],
+    [
+     "c24",
+     13
+    ],
+    [
+     "c24",
+     27
+    ]
+   ],
+   "against": "C24 p. 35 has a Romulan writer counting 'the Tomed attack of 2311' among Romulan efforts, which fits badly with a Starfleet false flag. p. 27 tells its version as plain history, not as a cover story.",
+   "note": "p. 13 itself gives both the official and the secret version, so the order is well supported. Weakest part: p. 27 never calls itself official, and its motive (a misread warp test) differs from p. 13's rogue admiral.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R112",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "c24",
+     14
+    ],
+    [
+     "c24",
+     28
+    ],
+    [
+     "aa",
+     46
+    ],
+    [
+     "c24",
+     130
+    ]
+   ],
+   "against": "C24 p. 130 says 2328. Core p. 25 does not give 2319 at all: it says 'at the onset of the 24th century' and 'over 50 years'.",
+   "note": "Three pages against one. C24 p. 28 also has a 2355 letter saying Bajor has suffered 'for over thirty years', which rules out 2328. Correct the citation: Core p. 25 supports an early date but not the year.",
+   "question": "",
+   "small": "",
+   "reword": "drop Core p. 25"
+  },
+  {
+   "id": "R115",
+   "verdict": "Conflict",
+   "pages": [
+    [
+     "species",
+     125
+    ],
+    [
+     "core",
+     253
+    ]
+   ],
+   "against": "The words '(as normal)' in the Xindi talent say the limit is the ordinary rule, not the talent's own. The Core's re-roll sidebar never states a limit, which is the ruling's only support.",
+   "note": "Replaced by N1 (a die may be re-rolled at most once), which says so itself. The pages support N1, though only through that one bracket in the Species Sourcebook. R115 should be retired, not kept beside N1.",
+   "question": "",
+   "small": "",
+   "reword": "replaced by N1"
+  },
+  {
+   "id": "R119",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "c24",
+     22
+    ]
+   ],
+   "against": "The talent gives the benefit while you 'have such a trait' and never says once. It could be read as choosing afresh each turn or attack while the trait stands.",
+   "note": "The numbers are printed. 'Once per trait' is not, and neither is how long the +1 Protection lasts; tying it to the trait is the nearest reading of 'if you have'.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R125",
+   "verdict": "No page",
+   "pages": [
+    [
+     "c23",
+     18
+    ]
+   ],
+   "against": "Trauma rests on scars (C23 p. 20) when an arc ends one, so 'the whole subsystem' needs scars too; the ruling doesn't say so.",
+   "note": "A choice about what to build. C23 p. 18 agrees with it: the rules are optional and should be discussed with the group first. C24 pp. 20-21 on psychological trauma is roleplaying advice with no mechanics that I found.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R131",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "aa",
+     97
+    ],
+    [
+     "core",
+     255
+    ]
+   ],
+   "against": "'Assists on a task using Engineering' can equally mean the engineer assists by using Engineering.",
+   "note": "'Using Engineering' sits next to 'task', and the second half of the rule turns on the task ('Engineering-related extended task'). Core p. 156's Advisor shows the other wording: 'using your Command'. The grammar stays open.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R132",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "c23",
+     21
+    ],
+    [
+     "core",
+     263
+    ]
+   ],
+   "against": "The Trauma text never says challenging gives no Determination. By R157, silence would let Core p. 263's 1 Determination through.",
+   "note": "C23 p. 21 says Trauma works differently from other values and rewrites both options in full. It repeats 'gain 1 Determination' under Comply and leaves it out under Challenge, so the omission looks deliberate. It is still an argument from omission and should be labelled so.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R133",
+   "verdict": "Wrong",
+   "pages": [
+    [
+     "c23",
+     19
+    ],
+    [
+     "core",
+     278
+    ],
+    [
+     "species",
+     23
+    ],
+    [
+     "c23",
+     21
+    ]
+   ],
+   "against": "The Trauma text says you recover 2 Stress and lists no exception. Its Challenge option leaves you Fatigued, so a GM may feel Comply is meant as a way back.",
+   "note": "The Trauma rule is silent on Fatigue, and the limit is repeated two pages earlier in the same guide. Where the writers want an exception they print it (Species p. 23, Disregard for Hardship). Under R157 a silent specific rule leaves the general one standing. A corrected ruling: while Fatigued, complying gives the 1 Determination and the complication but no Stress back. The GM can still allow it as a house rule.",
+   "question": "Q1",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R134",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "species",
+     95
+    ],
+    [
+     "c23",
+     21
+    ]
+   ],
+   "against": "The Stress here is a price paid 'in order to' spend Determination, and the climbing price is the point of the rule; cutting it blunts that.",
+   "note": "The talent covers any time you 'suffer 1 or more Stress', and the Trauma rule uses the same verb. No page exempts Stress paid as a cost. Not covered by the ruling: a challenged Trauma fills the track; the talent would cut that Stress to 1, but the text still makes you Fatigued.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R135",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "species",
+     69
+    ],
+    [
+     "core",
+     261
+    ],
+    [
+     "core",
+     128
+    ]
+   ],
+   "against": "'Excess is discarded' can be read as gaining the point first and then losing it, which would trigger Relentless. 'Regain' is also not the talent's word, 'gain'.",
+   "note": "Weakest part: the lost point. The page leans slightly against it and nothing settles it. The second part is firmer: Core p. 262 calls the ordinary gain from a Directive 'regain Determination'.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R136",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     102
+    ],
+    [
+     "core",
+     346
+    ]
+   ],
+   "against": "Core p. 346 calls Personal Threat 'a separate Threat pool' and has the NPC spend it, while the ability asks that the gamemaster spend.",
+   "note": "No page joins the two. 'Wherever they are' is also from silence: Clarity in Peace (Species p. 100) says 'present in the scene' when that is wanted, and this ability doesn't.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R137",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "species",
+     14
+    ],
+    [
+     "core",
+     262
+    ]
+   ],
+   "against": "The regain is not worded as optional ('you regain'), so a missed button press would lose a point the page gives outright.",
+   "note": "The button is an app choice. The reason behind it holds: the page depends on whether the task 'still' fails, and re-rolls come after the dice. The app should prompt, so that the point isn't forgotten.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R139",
+   "verdict": "No page",
+   "pages": [
+    [
+     "core",
+     136
+    ]
+   ],
+   "against": "Nothing found against it. The page sets the condition and doesn't say who judges it.",
+   "note": "Who ticks the box is an app choice. The condition itself is on Core p. 136.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R140",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     223
+    ],
+    [
+     "core",
+     196
+    ],
+    [
+     "tm",
+     14
+    ]
+   ],
+   "against": "'Half its normal value' could mean half the standard allotment, which Core p. 186 sets at the ship's Scale. Then the -1 comes after halving: Scale 6 gives 2, not the ruling's 3.",
+   "note": "Doubling last is printed (Core p. 196). Weakest part: taking the -1 before halving. No page orders those two, and the choice changes the result at some Scales.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R141",
+   "verdict": "No page",
+   "pages": [
+    [
+     "species",
+     55
+    ],
+    [
+     "species",
+     132
+    ]
+   ],
+   "against": "The Species Sourcebook prints two different abilities under one name, so any default will be wrong for some characters, silently.",
+   "note": "Which one to assume is an app choice. Both versions are described correctly. A visible label for the version in use would remove the risk.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R142",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "aa",
+     112
+    ],
+    [
+     "core",
+     257
+    ]
+   ],
+   "against": "Colony 3 already fills the limit of three bonus dice, so a free die can only matter once the rating has dropped.",
+   "note": "The limit is printed. That a second source of free dice also counts follows from Core p. 257 (add bonus d20s 'from talents and other game effects'); no page puts the two together.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R143",
+   "verdict": "Wrong",
+   "pages": [
+    [
+     "aa",
+     67
+    ],
+    [
+     "core",
+     253
+    ]
+   ],
+   "against": "'Immediately refunded' can be read as a payment made at the moment of failure, with nothing on the page to take it back.",
+   "note": "Moderate confidence, and a rare case. The refund depends on the attempt failing. A re-roll replaces the result, so an attempt that ends as a success never failed, and the page gives no refund. R137 treats the same timing the other way: it waits because a re-roll may follow. A corrected ruling: refund when the result is final, or take it back if a re-roll succeeds.",
+   "question": "",
+   "small": "refund stands after a successful re-roll",
+   "reword": ""
+  },
+  {
+   "id": "R144",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "species",
+     100
+    ]
+   ],
+   "against": "There is one 'may' for the pair, so it could be the Risian's single yes or no. The ruling says the book says 'each may', which isn't its wording: 'each' goes with the 2 Stress.",
+   "note": "Letting each person decline is the natural reading. The app should also check 'present in the scene'. For a Fatigued Risian the recovery is not from an ally's help, so Core p. 278 would block it; the ruling doesn't mention this.",
+   "question": "Q1",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R147",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "toolkit",
+     38
+    ],
+    [
+     "toolkit",
+     38
+    ],
+    [
+     "core",
+     289
+    ]
+   ],
+   "against": "The Toolkit says lingering effects 'won't end' without giving a new end point, and makes no exception for effects timed by turns.",
+   "note": "The carry-over is printed. Weakest parts, both inferred: that effects end with the next scene, and that Aim and Guard still run out on time. Gap to settle: R97 sets No alert (shields down) at every scene's end, and R113 ends rerouted power with the scene. Read literally, neither allows for this option.",
+   "question": "",
+   "small": "",
+   "reword": "R97 and R113 give way to No Time to Rest: check the app"
+  },
+  {
+   "id": "R148",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "c23",
+     19
+    ],
+    [
+     "c23",
+     19
+    ]
+   ],
+   "against": "The rule sentence says only 'when the character becomes Fatigued'. It never says the tied attribute has to be the one shut down.",
+   "note": "The example and its last line ('when their reliance on logic fails them') only make sense if the tied attribute goes. 'Once each time' follows from 'becomes'. The rule and its example are loose against each other, so this isn't 'Says so'.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R149",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "c23",
+     19
+    ],
+    [
+     "core",
+     263
+    ]
+   ],
+   "against": "The Core's ordinary way of using a value negatively (Comply, p. 263) costs a complication, and the optional rule never says that is waived.",
+   "note": "'In exchange for' names the price as the shut-down attribute. The amount, 1, isn't on C23 p. 19; it comes from Core p. 263.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R150",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "aa",
+     11
+    ]
+   ],
+   "against": "The page doesn't say whether Defeated members still count as being in the squad.",
+   "note": "The leader counts: the page speaks of 'each NPC in the squad other than the leader', so the leader is in the squad. Weakest part: 'standing' is an inference, though a sensible one.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R151",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "aa",
+     11
+    ],
+    [
+     "core",
+     255
+    ]
+   ],
+   "against": "The page says a squad is all the Minor NPCs in the zone, not any that the GM picks, and its examples (mobs, gangs) suggest like with like.",
+   "note": "Mixed kinds follow from 'all'. Own ratings come from the general assistance rule. No page mentions mixed squads directly.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R152",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "toolkit",
+     20
+    ],
+    [
+     "toolkit",
+     22
+    ],
+    [
+     "toolkit",
+     11
+    ],
+    [
+     "core",
+     195
+    ]
+   ],
+   "against": "The book labels 2398 with the class's own name ship, and the Luna class had only its prototype until 2375. Taking the later year would usually give a ship one or two fewer refits.",
+   "note": "The first year is when each spaceframe first entered service, which is how Core p. 195 defines the entry. I listed every 'Launch year' line in the books: these three are the only doubles.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R153",
+   "verdict": "No page",
+   "pages": [],
+   "against": "The app's own year may differ from a table's canon; nothing in the books ranks outside sources.",
+   "note": "A choice of sources. The Memory Alpha and Memory Beta years were not checked: the brief rules out the web.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R154",
+   "verdict": "No page",
+   "pages": [
+    [
+     "core",
+     30
+    ]
+   ],
+   "against": "The Core groups its eras by century (pp. 31 to 39), while this list goes by TV series and splits the 24th century.",
+   "note": "An app choice. The list is finer than the book's in places and leaves out the centuries between Picard and the 32nd. I skimmed the era chapter rather than reading all of it.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R155",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "species",
+     4
+    ]
+   ],
+   "against": "The cited page says any species in that book can appear in any era if the table agrees. A list that hides species by era works against that unless the table can override it.",
+   "note": "The ruling mentions no override. If the app has a 'show all' choice, this is a harmless default and fits p. 4; if not, p. 4 contradicts it. I did not look at the app. Its era data for each species was not checked (no web).",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R156",
+   "verdict": "Wrong",
+   "pages": [
+    [
+     "core",
+     290
+    ],
+    [
+     "aa",
+     11
+    ],
+    [
+     "aa",
+     11
+    ]
+   ],
+   "against": "The squad text says only that 'a single NPC' falls, not who picks. Because the squad acts as one, the GM choosing is a workable reading for the first casualty.",
+   "note": "Moderate confidence. The squad rule is silent on who picks, and the general rule gives the target to the attacker (Core p. 290), so R157's own method points to the attacker. Weakest part: the extra targets, which the attacker pays Momentum to hit. The ruling gives no reason for departing from this. A corrected ruling: the attacker names the member, or leaves it to the GM; the tick-list default can stay.",
+   "question": "Q8",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R157",
+   "verdict": "No page",
+   "pages": [],
+   "against": "The Core rarely states which rule wins, so this is the table's own principle, and it can't settle cases where the general rule itself is loose.",
+   "note": "A working method. R133 and R156 in this batch don't follow it. R132 argues from an omission, which sits awkwardly with 'silence is not a contradiction'.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R158",
+   "verdict": "Inference",
+   "pages": [
+    [
+     "core",
+     238
+    ],
+    [
+     "core",
+     239
+    ]
+   ],
+   "against": "'For free' in plain words means at no cost, and p. 239 calls escalation 'an additional cost'. Read literally, a needed item should add no Threat.",
+   "note": "The other side: p. 238 also uses 'for free' for the lack of a Momentum cost, and p. 239 says Threat is added whenever the item is obtained. The book doesn't settle it. This is a close call and should be labelled an inference.",
+   "question": "Q4",
+   "small": "",
+   "reword": ""
+  },
+  {
+   "id": "R166",
+   "verdict": "Fits",
+   "pages": [
+    [
+     "core",
+     331
+    ],
+    [
+     "core",
+     271
+    ],
+    [
+     "core",
+     331
+    ]
+   ],
+   "against": "p. 331 gives Resistance with no minimum of 1, and says Threat raises the Impact itself, which could mean before Resistance is taken off.",
+   "note": "The minimum and the order come from the extended task steps (p. 271: Resistance, then extra progress), which p. 331 says apply. The order only matters when Resistance reaches the rating. The ruling leaves out the limit of 3 Threat.",
+   "question": "",
+   "small": "",
+   "reword": ""
+  }
+ ]
+}
