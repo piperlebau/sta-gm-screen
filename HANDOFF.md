@@ -301,9 +301,10 @@ History is in CHANGELOG.md. This list holds only what is open.
       an example), 10 small points that barely change play (a list for her to pull from), 16 wording fixes (reword in the file; the app is to be checked for each).
       N7 is Wrong by the book on purpose (her house rule). Two of her 12-30 answers rested on incomplete evidence from Claude: N2 (falls) and N3 (translators).
       Then the optional shooting-into-melee rule from the errata's FAQ.
-      **Full read (she asked 12-31 whether unusual wording could be covered):** all 1,121 book pages with text (508,000 words) in 11 parts, a helper each, at most 4 at once,
-      read page by page against all 153 rulings (tools/recheck/rulings_fullread_*; working files in /tmp/rc3: log-K, hits-K). Started 12-31. Parts 1 to 8 are in (docs/check/fullread/hits.json, without the quotes); 9 to 11 running.
-      The 12 questions wait for it. Q1 has been put to her twice, no answer yet.
+      **Full read done 12-31** (she asked whether unusual wording could be covered): 1,121 of 1,121 pages with text, one reading each, a line quoted from the second half of
+      each; the other 39 pages are full-page art (looked at). 608 notes: against 108, exception 117, detail 281, for 102; many weak or repeated (docs/check/fullread/hits.json).
+      61 rulings had nothing against them or excepted. **Next: docs/check/ruling-questions-1231.md**, 14 questions one at a time (Q1 put to her, not answered), then the small list,
+      the wording, the app checks, then build. Not covered: whether the app follows each ruling; lines read but not recognised.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
    4 helpers at once; a stopped helper keeps its work, so resume it with SendMessage after the reset.

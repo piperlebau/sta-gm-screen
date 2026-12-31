@@ -1,0 +1,33 @@
+# Questions for the owner, from the two ruling checks of 12-31
+
+Evidence: docs/check/ruling-check-1231.json (independent check) and docs/check/fullread/hits.json (every page read; `bears` and `why` by ruling). Reread the pages before
+bringing each one. One at a time, with an example from play; say what is inference.
+
+| # | Question | Rulings | New since she last saw it |
+|---|---|---|---|
+| 1 | Stress back while Fatigued: Trauma, and the Risian | R133, R144 | Breen talent says "even if Fatigued" (Species 23); the Kellerun ability (Species 60) is triggered by becoming Fatigued |
+| 2 | Extra minor action in personal combat for Threat? | R03 | Eight tables or lists leave out Immediate; Core 298 and Sheets 9 (ships) have it; Core 288's opening line |
+| 3 | Does someone who wins against a request keep Momentum? | R08, R114 | Species 19: winning a social opposed task gives Momentum |
+| 4 | Escalation on gear taken with no hurry, or needed for the task | R83, R158 | - |
+| 5 | Which allied NPCs get a turn of their own | R14, R172 | A&A 18, 19: superiors and VIPs are apart from followers |
+| 6 | Shields after decloaking | R34 | - |
+| 7 | NPC ship "until your next turn" | R38 | A&A 13: a Notable or Major NPC aboard takes one of its turns |
+| 8 | NPC squads: who picks who falls | R156 | - |
+| 9 | Translators: which date | N3 | TM 49: early 2200s; Core 32: 23rd century |
+| 10 | Falls: three routes, not two | N2 | Core 327, 328: hazard with severity, a task to avoid it; Quickstart 25, Sheets 7: every Injury source has a severity |
+| 11 | Ocampa Esoteric Talents: GM approval too? | R110 | - |
+| 12 | Science labs: once a scene per player or for the crew | R171 | - |
+| 13 | Direct: should players have it on their phones? | R25 | Core 145, 152, 161, 173; Species 113, 129; Sheets 6, 10; A&A 23 |
+| 14 | Personal forcefield: instead of avoiding, or as part of it | R16 | Core 245 against A&A 75 |
+
+**Small, barely change play (a list for her to pull from):** R36 T'Liss (three readers think p. 216 is a misprint for p. 208), R39, R105 ally NPC's Escalation, R120, R126, R127, R143, R145,
+R146 (count of breaches, p. 312, against Potency, pp. 301, 303), R148 (any attribute, or only the tied one), R150 (3 members: +1 or +2), R161, R163, R10 (GM or player picks), R135, R140.
+
+**Wording only:** the `reword` notes in ruling-check-1231.json; also R40 (no rejoining with a Structure breach, or outside a drydock for the plain kind), R134 (only the cost of using a Trauma),
+R49 (small craft two positions; not command by Override), R20 (once a round against first round only), R113 (used by the next action).
+
+**App already does (code read, not tested):** saucer rejoin limits, a patched breach coming back, the liar's complication range, half Control for a Vulcan, Devastating repairs +1, Fire at Will,
+Tactical Voice, Manipulative, Xirel's field, Depleting, Slowing.
+**App to check:** Sturdy and Immune to Fear against Threat Gesture and intimidation; That Wasn't Me against "Is someone lying?"; QuchHa' and Brak'lul; command excluded from Override; No Time to
+Rest with alerts and rerouted power; the homeworld Environment options in every era; a "show all" for species by era; Familiar with Suffering when a Trauma is challenged; Out of Necessity for
+torpedoes; two roles in a 23rd-century game. The A&A NPCs aren't in the NPC list, so their exceptions matter only if she adds them.

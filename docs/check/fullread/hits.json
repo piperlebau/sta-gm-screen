@@ -4190,5 +4190,677 @@
 "bears": "exception",
 "why": "A ranged weapon with three injury types, one of them Harmless (medicine works, no injury). The type comes from the cartridge loaded, not from a Stun or Deadly setting.",
 "part": 8
+},
+{
+"ruling": "R24",
+"book": "tm",
+"page": 86,
+"bears": "exception",
+"why": "A ranged weapon printed with neither Stun nor Deadly, and no severity: it fits none of the ruling's three cases. Its Injury is replaced by the Transport Inhibited trait, which stays until a major action removes the device.",
+"part": 9
+},
+{
+"ruling": "R81",
+"book": "tm",
+"page": 97,
+"bears": "for",
+"why": "Weak, fiction. Supports weapons going to security staff, and adds that the commanding officer can direct otherwise (p. 98 says the same of the 2366 rifles).",
+"part": 9
+},
+{
+"ruling": "R154",
+"book": "tm",
+"page": 97,
+"bears": "detail",
+"why": "Weak. TM pp. 96 to 104 dates each weapon model (EM-33 c. 2130, phase pistol c. 2151, laser pistol c. 2250, phasers from c. 2255, and so on), a book source for era-dependent gear lists.",
+"part": 9
+},
+{
+"ruling": "R122",
+"book": "tm",
+"page": 100,
+"bears": "detail",
+"why": "Another action that causes escalation, missing from the ruling's list: a phaser's maximum setting used to collapse a building or start a rockslide. By the ruling's own wording ('any action that would cause it') Out of Necessity should cover it.",
+"part": 9
+},
+{
+"ruling": "R24",
+"book": "tm",
+"page": 102,
+"bears": "detail",
+"why": "Weak, fiction. Klingon disruptor pistols have stun settings from c. 2260 but not c. 2150 (p. 101 says so of the rifle), so whether 'Setting' shows could depend on the model; no game statistics are given.",
+"part": 9
+},
+{
+"ruling": "R24",
+"book": "tm",
+"page": 104,
+"bears": "detail",
+"why": "Weak, fiction. The Jem'Hadar pistol is described with a stun setting; if the gear table prints it as Deadly only, the two books differ.",
+"part": 9
+},
+{
+"ruling": "R108",
+"book": "tm",
+"page": 104,
+"bears": "detail",
+"why": "Weak. The Technical Manual calls the Jem'Hadar rifle a polaron disruptor rifle, not a plasma rifle, and gives no severity, so it doesn't settle 4 against 5.",
+"part": 9
+},
+{
+"ruling": "R97",
+"book": "tm",
+"page": 105,
+"bears": "detail",
+"why": "Weak, fiction. A ship at Yellow Alert with its shields deliberately down, which the ruling pairs only with No alert: a crew may want the alert without raised shields.",
+"part": 9
+},
+{
+"ruling": "N3",
+"book": "tm",
+"page": 91,
+"bears": "exception",
+"why": "Weak, fiction. In a 23rd-century story (year not given) translation fails for nearly a day on first contact with an unknown language, and p. 126 solves it by telepathy: automatic translation shouldn't be taken to cover wholly new languages.",
+"part": 9
+},
+{
+"ruling": "R154",
+"book": "c23",
+"page": 5,
+"bears": "detail",
+"why": "The guide splits the 23rd century into four periods (2200 to 2255, 2256 to 2258, 2259 to 2269, 2270 to 2299), each with its own technology, politics and character advice; the ruling has one '23rd century' era, so its typical year carries more weight than it seems.",
+"part": 9
+},
+{
+"ruling": "R154",
+"book": "c23",
+"page": 9,
+"bears": "exception",
+"why": "The homeworld Environment options (Andoria to Vulcan) come from a 23rd-century book but are valid in every era, so that list shouldn't follow the campaign era.",
+"part": 9
+},
+{
+"ruling": "R167",
+"book": "c23",
+"page": 12,
+"bears": "detail",
+"why": "Weak. The Free Trader is one more career path outside Starfleet and the military, so by the ruling it starts with no uniform; an app list that knows only the Core's careers would miss it.",
+"part": 9
+},
+{
+"ruling": "R86",
+"book": "c23",
+"page": 13,
+"bears": "detail",
+"why": "Weak. The Free Trader career's main department is a choice of Command or Conn, and one other department may be lowered by 1 to raise another. It fits guessing and then asking the GM.",
+"part": 9
+},
+{
+"ruling": "R154",
+"book": "c23",
+"page": 13,
+"bears": "detail",
+"why": "These career events depend on the character's own age, not the campaign year: an older character in a later era can still have one. They are also chosen, never rolled ('they are not random').",
+"part": 9
+},
+{
+"ruling": "R133",
+"book": "c23",
+"page": 19,
+"bears": "against",
+"why": "The limit is restated two pages before the Trauma rules, in the same optional-rules section, and Comply (p. 21) says only 'recovering 2 Stress' without mentioning Fatigue. The other reading: a Fatigued character who complies takes the complication and Determination but recovers no Stress. The ruling rests on the specific rule beating the general one, which the page doesn't say.",
+"part": 9
+},
+{
+"ruling": "R148",
+"book": "c23",
+"page": 19,
+"bears": "against",
+"why": "Read literally, the trigger is becoming Fatigued, whichever attribute shuts down. The limit to the tied attribute comes only from the example that follows (logic and Reason), which does support the ruling.",
+"part": 9
+},
+{
+"ruling": "R149",
+"book": "c23",
+"page": 19,
+"bears": "for",
+"why": "The rule's closing line names Determination as the result and no complication. It gives no number: 1 is an inference.",
+"part": 9
+},
+{
+"ruling": "R125",
+"book": "c23",
+"page": 20,
+"bears": "detail",
+"why": "Trauma leans on the separate optional Scars rule: overcoming a Trauma leaves a scar, a permanent trait that gives 1 Determination the first time each session it raises a Difficulty or makes a task impossible. Building 'the whole' Trauma subsystem needs at least that much of Scars.",
+"part": 9
+},
+{
+"ruling": "R135",
+"book": "c23",
+"page": 20,
+"bears": "detail",
+"why": "Weak. A scar is another source of Determination, once a session, worded as a gain; under the ruling it should count unless lost to the cap of 3.",
+"part": 9
+},
+{
+"ruling": "R133",
+"book": "c23",
+"page": 21,
+"bears": "detail",
+"why": "The extra recovery applies only when Comply's complication creates a trait and the player chooses to add potency to it. Comply also gives 1 Determination once finished.",
+"part": 9
+},
+{
+"ruling": "R132",
+"book": "c23",
+"page": 21,
+"bears": "for",
+"why": "This line is in Comply only. Challenge, in the paragraph before, lists its results in full (Stress to the maximum, Fatigued, Trauma restored later) and has no such line, which supports reading the omission as meant. The page never says outright that Challenge gives none.",
+"part": 9
+},
+{
+"ruling": "R134",
+"book": "c23",
+"page": 21,
+"bears": "exception",
+"why": "Challenging a Trauma also costs Stress. If the talent cut that to 1, the character would still 'immediately become Fatigued' by the text; the ruling seems to cover only the cost of spending Determination on a Trauma, and should say which it means.",
+"part": 9
+},
+{
+"ruling": "R63",
+"book": "c23",
+"page": 21,
+"bears": "detail",
+"why": "A Trauma counts like a value for arcs, with an extra payoff: if it was challenged every time, it may be rewritten as an ordinary value, and the character gains a scar.",
+"part": 9
+},
+{
+"ruling": "N4",
+"book": "c23",
+"page": 21,
+"bears": "exception",
+"why": "A challenged Trauma is not rewritten, unlike a challenged value, so its arc carries on with the same wording. In the other direction, a value can be rewritten as a Trauma without being challenged, a rewrite partway that the ruling doesn't mention.",
+"part": 9
+},
+{
+"ruling": "R103",
+"book": "c23",
+"page": 21,
+"bears": "detail",
+"why": "Weak. The ruling gives the order for halving and bonuses but not for this reduction; it matters only if a supporting character's value is a Trauma.",
+"part": 9
+},
+{
+"ruling": "R81",
+"book": "c23",
+"page": 26,
+"bears": "for",
+"why": "Fiction supporting gear by department in the first half of the 23rd century, which the ruling reaches from roles and careers.",
+"part": 9
+},
+{
+"ruling": "R153",
+"book": "c23",
+"page": 26,
+"bears": "detail",
+"why": "Weak. A decade only, the case the ruling covers with a Memory Alpha year inside it. If a spaceframe entry prints an exact year, that year must lie in the 2240s to agree with this page.",
+"part": 9
+},
+{
+"ruling": "R153",
+"book": "c23",
+"page": 33,
+"bears": "detail",
+"why": "An exact book year for the Klingon D7, outside the spaceframe entries, so 'the book first' should find it. The page muddles itself: it goes on to 'few would be produced before the outbreak of the war', which began in 2256 (p. 35).",
+"part": 9
+},
+{
+"ruling": "R155",
+"book": "c23",
+"page": 36,
+"bears": "exception",
+"why": "If the Ferengi are recorded for an earlier era's show, 'stays shown in every later era' lists them as ordinary for a 23rd-century game, while the book has only accidental run-ins then.",
+"part": 9
+},
+{
+"ruling": "R155",
+"book": "c23",
+"page": 51,
+"bears": "detail",
+"why": "Weak. The book puts Tzenkethi (and on pp. 50 and 51 Cardassians and Ferengi) in play in 2256 to 2258; an era list built only from which shows they appear in would leave them out of that era.",
+"part": 10
+},
+{
+"ruling": "R90",
+"book": "c23",
+"page": 58,
+"bears": "detail",
+"why": "Weak, a picture caption. From 2258 to 2264 medical has its own insignia apart from sciences (the 2250s caption on p. 51 has none), while the ruling returns to one blue group for sciences and medical from the late 2250s. It says nothing about colours.",
+"part": 10
+},
+{
+"ruling": "R97",
+"book": "c23",
+"page": 60,
+"bears": "exception",
+"why": "Weak. A ship hit by its Starfleet command code loses shields, deflectors and weapons until repaired, so neither an alert nor Prepare raises or arms them.",
+"part": 10
+},
+{
+"ruling": "R101",
+"book": "c23",
+"page": 60,
+"bears": "detail",
+"why": "Weak. Systems can be out of action without breaches, and these are repaired as normal repairs; the ruling speaks only of breaches.",
+"part": 10
+},
+{
+"ruling": "R153",
+"book": "c23",
+"page": 81,
+"bears": "detail",
+"why": "The running text gives a year for Excelsior, Constellation and Centaur (2285, the last two named across pp. 81 and 82). Under 'the book first' this prose year counts, and should be compared with whatever the spaceframe entries say.",
+"part": 10
+},
+{
+"ruling": "R153",
+"book": "c23",
+"page": 83,
+"bears": "detail",
+"why": "A year for the K't'inga in the running text: 2270.",
+"part": 10
+},
+{
+"ruling": "R111",
+"book": "c23",
+"page": 83,
+"bears": "detail",
+"why": "Weak. Gives the year 2311 and ties it to the Romulan withdrawal; it does not name a culprit, so it fits either story.",
+"part": 10
+},
+{
+"ruling": "R155",
+"book": "c23",
+"page": 84,
+"bears": "exception",
+"why": "The Ferengi were met in 2151 but not identified, so 'a species seen in an earlier era stays shown in every later era' would show them in the 23rd century, when Starfleet does not know them. A warning would suit, not necessarily a removal.",
+"part": 10
+},
+{
+"ruling": "R155",
+"book": "c23",
+"page": 55,
+"bears": "detail",
+"why": "Weak. Same point for Romulans before 2266: present in the era, but unknown to Starfleet characters.",
+"part": 10
+},
+{
+"ruling": "R35",
+"book": "c23",
+"page": 80,
+"bears": "for",
+"why": "Weak, fiction only. A cloak that can be found by another way than sensors or Reveal: a case for the GM's own pick.",
+"part": 10
+},
+{
+"ruling": "R81",
+"book": "c23",
+"page": 104,
+"bears": "detail",
+"why": "In a 23rd-century game a character may hold two roles without Multi-Discipline, picking one role's benefit for the mission. The ruling goes by 'the role' and doesn't say what happens with two (say science officer and chief of security).",
+"part": 10
+},
+{
+"ruling": "R139",
+"book": "c23",
+"page": 104,
+"bears": "exception",
+"why": "A first officer who is also science officer (T'Pol, Spock, Saru are the book's examples) without Multi-Discipline has the Executive Officer benefit only on missions where they picked it. Communication alone isn't enough then.",
+"part": 10
+},
+{
+"ruling": "R81",
+"book": "c23",
+"page": 105,
+"bears": "detail",
+"why": "In later eras no one holds the communications officer role, so the comms category would have no holder by role; the book passes the duties to the chief of security and the operations manager.",
+"part": 10
+},
+{
+"ruling": "R154",
+"book": "c23",
+"page": 105,
+"bears": "detail",
+"why": "The list of roles depends on the era too: Communications Officer belongs to the 23rd century and fades out early in the 24th.",
+"part": 10
+},
+{
+"ruling": "N3",
+"book": "c23",
+"page": 105,
+"bears": "for",
+"why": "Said of 2200 to 2255, so it fits translation being standard only from 2255. It says 'often', so not never, before that date.",
+"part": 10
+},
+{
+"ruling": "R90",
+"book": "c23",
+"page": 85,
+"bears": "detail",
+"why": "A caption with dates for one set of rank insignia, 2270s to 2340s. The span fits the gap the maroon tunics would fill before the 2350s scheme; the ruling says the book gives no year. It dates the insignia, not the tunics, so it is only indirect.",
+"part": 10
+},
+{
+"ruling": "R155",
+"book": "c23",
+"page": 85,
+"bears": "detail",
+"why": "A book date for first contact, which an era list built from the shows would miss. It sits oddly with p. 51, where the Federation courts the Tzenkethi during the war.",
+"part": 10
+},
+{
+"ruling": "R155",
+"book": "c23",
+"page": 93,
+"bears": "detail",
+"why": "Among the questions for playing characters of other civilizations in 2256 to 2258. The book offers Betazoids, Bajorans and Cardassians for that era; a list from which shows they appear in might hide them.",
+"part": 10
+},
+{
+"ruling": "R90",
+"book": "c23",
+"page": 124,
+"bears": "detail",
+"why": "The chapter on 2270 to 2299 places the maroon uniforms' introduction in that era, with the films. Still no exact year, so 2270 is the earliest date this fits, not a confirmed one.",
+"part": 10
+},
+{
+"ruling": "R91",
+"book": "c23",
+"page": 130,
+"bears": "for",
+"why": "The timeline gives stardates such as 1207.3 for 2256 and 1051.8 for 2258 (not in order), next to 2258.42 for the Kelvin timeline. That supports letting the GM type stardates before 2323.",
+"part": 10
+},
+{
+"ruling": "R153",
+"book": "c23",
+"page": 130,
+"bears": "detail",
+"why": "Weak. A year for one ship in a timeline: any Constitution-class launch year has to be 2245 or earlier.",
+"part": 10
+},
+{
+"ruling": "R155",
+"book": "c23",
+"page": 113,
+"bears": "detail",
+"why": "Weak. Suggests Cardassians for 2200 to 2255, an era where a list from the shows may not have them.",
+"part": 10
+},
+{
+"ruling": "R154",
+"book": "c24",
+"page": 9,
+"bears": "exception",
+"why": "The homeworld Environment options (Bajor, Cardassia Prime, Ferenginar, Freecloud) come from an era guide but are open in every era. If the app treats them as an era-dependent list, it hides options the book allows.",
+"part": 10
+},
+{
+"ruling": "R154",
+"book": "c24",
+"page": 13,
+"bears": "detail",
+"why": "The dated career events depend on the event's date and the character's age, not only on the campaign era: a 2380s officer may have the Battle of Wolf 359 or, if old enough, the Tomed Incident.",
+"part": 10
+},
+{
+"ruling": "R154",
+"book": "c24",
+"page": 5,
+"bears": "detail",
+"why": "The guide has a playable period of its own from 2300 to 2359 (the 'Lost Era', p. 4). The ruling's list goes from the 23rd century straight to TNG, so these years have no era to pick unless one of the neighbours covers them.",
+"part": 10
+},
+{
+"ruling": "R111",
+"book": "c24",
+"page": 13,
+"bears": "detail",
+"why": "On this page the official story is a rogue admiral, not an attack by the Star Empire. The ruling's 'a Romulan attack' should name the rogue admiral.",
+"part": 10
+},
+{
+"ruling": "R112",
+"book": "c24",
+"page": 8,
+"bears": "for",
+"why": "A page the ruling doesn't cite: 50 years ending in 2369 gives 2319, against the timeline's 2328.",
+"part": 10
+},
+{
+"ruling": "R81",
+"book": "c24",
+"page": 12,
+"bears": "detail",
+"why": "The Vigilante career path has no fixed major department: the player picks Security or Conn. It only counts as a security career when Security was picked, and the career's name alone doesn't tell.",
+"part": 10
+},
+{
+"ruling": "R86",
+"book": "c24",
+"page": 12,
+"bears": "detail",
+"why": "For a Vigilante the major department is one of two, so the guess from the highest rating needs the GM's check, as the ruling already asks.",
+"part": 10
+},
+{
+"ruling": "R167",
+"book": "c24",
+"page": 12,
+"bears": "detail",
+"why": "Weak. A character can have a civilian-looking career path (Vigilante, with Kira as an example on p. 11) and still serve in a uniformed military, so the career path alone doesn't decide who starts with a uniform.",
+"part": 10
+},
+{
+"ruling": "R91",
+"book": "c24",
+"page": 17,
+"bears": "for",
+"why": "The book dates this battle to 2373. The ruling's formula puts 50893.5 late in 2373, so an independent date agrees with it.",
+"part": 10
+},
+{
+"ruling": "R91",
+"book": "c23",
+"page": 131,
+"bears": "for",
+"why": "Within 2267 the timeline gives 2947.3, 3012.4, 3143.3 and 3201.7, but 2259 has 2341.4 and 2293 has 9521.6: no steady 1000 a year, so calculating before 2323 wouldn't work.",
+"part": 10
+},
+{
+"ruling": "R125",
+"book": "c24",
+"page": 21,
+"bears": "detail",
+"why": "Weak, advice and not a rule. The guide expects a trauma may be resolved in play; the ruling doesn't say whether the subsystem lets a Trauma end.",
+"part": 10
+},
+{
+"ruling": "N7",
+"book": "c24",
+"page": 23,
+"bears": "exception",
+"why": "Regenerative Shielding: an NPC ship with this talent should not spend its one charge a scene on Regenerate Shields. The ruling names no talent exception on that side.",
+"part": 11
+},
+{
+"ruling": "R96",
+"book": "c24",
+"page": 23,
+"bears": "exception",
+"why": "Weak: a craft with this talent would need no reroute to Structure to regenerate. Needs Structure 10+, so a small craft is unlikely to have it.",
+"part": 11
+},
+{
+"ruling": "R49",
+"book": "c24",
+"page": 23,
+"bears": "detail",
+"why": "Astrometrics Lab gives a ship a second place, off the bridge, that serves as Navigator and Sensor Operations, on top of the 7 positions the ruling counts.",
+"part": 11
+},
+{
+"ruling": "R113",
+"book": "c24",
+"page": 23,
+"bears": "detail",
+"why": "Weak: Enhanced Impulse Thrust (and High-Gain Transceivers, 'the next task') tie a one-use benefit to a reroute, so that benefit is spent once even though rerouted power lasts the scene.",
+"part": 11
+},
+{
+"ruling": "R119",
+"book": "c24",
+"page": 22,
+"bears": "detail",
+"why": "Weak: the trait's holder picks one benefit; the text states no duration and no 'once', so 'once' and 'while the trait stands' are the table's inference.",
+"part": 11
+},
+{
+"ruling": "N5",
+"book": "c24",
+"page": 22,
+"bears": "detail",
+"why": "Weak: Measured Strike is another way a Severity can be cut to 0 (a Severity 2 attack), here by the attacker's choice, and the book still speaks of a successful attack. The ruling covers only Exoplating and Thick Hide.",
+"part": 11
+},
+{
+"ruling": "R111",
+"book": "c24",
+"page": 35,
+"bears": "against",
+"why": "Weak: an intercepted Tal Shiar memo of 2350 claims the Tomed attack as Romulan work, which sits badly with the secret that Starfleet Intelligence staged it. In-fiction and unreliable, but the GM may want it.",
+"part": 11
+},
+{
+"ruling": "R111",
+"book": "c24",
+"page": 27,
+"bears": "detail",
+"why": "Weak: the official story's figures: 2311, a collision with a Federation border outpost, over 4,000 dead.",
+"part": 11
+},
+{
+"ruling": "R112",
+"book": "c24",
+"page": 28,
+"bears": "for",
+"why": "Kai Opaka's message is dated 2355: over thirty years fits 2319 and does not fit the p. 130 timeline's 2328 (27 years).",
+"part": 11
+},
+{
+"ruling": "R153",
+"book": "c24",
+"page": 31,
+"bears": "detail",
+"why": "Weak: a book decade for the Ambassador class in running text, not in a spaceframe entry; 'the book first' would have to weigh it.",
+"part": 11
+},
+{
+"ruling": "R153",
+"book": "c24",
+"page": 50,
+"bears": "detail",
+"why": "Weak: a book year for the Vor'cha in running text, with wider service only in the 2370s; 'the book first' would have to weigh it.",
+"part": 11
+},
+{
+"ruling": "R152",
+"book": "c24",
+"page": 63,
+"bears": "for",
+"why": "Weak: the 2370s chapter puts the Luna class in that decade, which fits the first year, 2372.",
+"part": 11
+},
+{
+"ruling": "R54",
+"book": "c24",
+"page": 67,
+"bears": "exception",
+"why": "The improved Romulan cloak of the 2370s (only a few ships, the Scimitar among them) lets a ship fire while cloaked, but 'a cloaked ship can't attack' names no exception. Background text with no game numbers.",
+"part": 11
+},
+{
+"ruling": "R34",
+"book": "c24",
+"page": 67,
+"bears": "exception",
+"why": "The same improved cloak reads as working together with raised shields, so shields down to 0 while cloaked wouldn't hold for the Scimitar and its few sisters. Background text with no game numbers.",
+"part": 11
+},
+{
+"ruling": "R33",
+"book": "c24",
+"page": 67,
+"bears": "for",
+"why": "Weak: background support for some Romulan ships cloaking without a heavy power cost; it speaks only of this improved cloak, so it implies older cloaks cost more.",
+"part": 11
+},
+{
+"ruling": "R153",
+"book": "c24",
+"page": 74,
+"bears": "detail",
+"why": "Weak: the book dates the California class before the war began (December 2373, p. 60), in running text and not in a spaceframe entry.",
+"part": 11
+},
+{
+"ruling": "R154",
+"book": "c24",
+"page": 107,
+"bears": "detail",
+"why": "The Operations Manager role begins in 2300-2350, so an era-dependent role list should leave it out, or mark it, for the Enterprise and 23rd-century eras.",
+"part": 11
+},
+{
+"ruling": "R154",
+"book": "c24",
+"page": 106,
+"bears": "detail",
+"why": "Ship's counselors begin in 2300-2359, so the Counselor role is also tied to era: not standard aboard before 2300.",
+"part": 11
+},
+{
+"ruling": "R81",
+"book": "c24",
+"page": 106,
+"bears": "for",
+"why": "Weak: Chief Tactical Officer and Chief of Security are treated as one job on many ships, which supports counting both as security staff.",
+"part": 11
+},
+{
+"ruling": "R91",
+"book": "c24",
+"page": 130,
+"bears": "for",
+"why": "The timeline pairs a year with stardates (46392, and 46731.5 to 46735.2, both 2369). The app's formula puts 46000 at the start of 2369, so both fall inside the right year.",
+"part": 11
+},
+{
+"ruling": "R125",
+"book": "c24",
+"page": 128,
+"bears": "detail",
+"why": "Weak pointer: the index shows the 24th Century guide also has a Psychological Trauma section on its p. 20, which the ruling (23rd Century guide p. 21 only) doesn't cite. That page is not in my part.",
+"part": 11
+},
+{
+"ruling": "R98",
+"book": "c24",
+"page": 23,
+"bears": "detail",
+"why": "Weak: a reminder that the second major action normally has a raised Difficulty, which the ruling doesn't mention, and that Advanced Targeting Systems can waive it for attacks on the two chosen ships.",
+"part": 11
 }
 ]
