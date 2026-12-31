@@ -442,6 +442,8 @@ eq(
     den = Object.assign(draft(), {species: {id: "denobulan", pick: []}});
   den.fin.talents = ["Visit Every Star"];
   eq("Lifepath: a Denobulan with Visit Every Star finishes with 9 focuses", LT2.derive(den, null).focusNeed, 9);
+  den.fin.role = "ships-doctor";
+  eq("Lifepath: the Ship's Doctor's two focuses come on top (R61)", LT2.derive(den, null).focusNeed, 11);
   const ctx = {A: L.A, D: L.D, F: LP.final, species: L.spOf("denobulan"), spBonus: L.spBonus, spAttrs: L.spAttrs, roles: LP.roles, talents: grab("TALENTS")};
   eq("Creation in Play: a Denobulan Ship's Doctor has 10 focuses open", R.cipDerive({role: "ships-doctor"}, ctx).open.focuses, 10);
 }

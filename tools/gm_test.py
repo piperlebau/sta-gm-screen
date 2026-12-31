@@ -4025,6 +4025,77 @@ async def oldrulings1231b(b):
     check("no page errors (oldrulings1231b)", not errs, errs[:3])
 
 
+async def oldrulings1231c(b):
+    """2026-12-31, third pass: parts of the older rulings still untested once the older tests were read uncut: when an effect
+    ends, the players' side of a rule, and whether the rule reaches the roller."""
+    pg, errs = await fresh(b, 1280, 800)
+    await pg.evaluate(PC); await pg.evaluate(PC, {"id": "hlm", "name": "Helm"}); await pg.evaluate(NPC, ["Klingon Warrior", "kw"])
+    async def ck(name, js, want):
+        try: got = await pg.evaluate(js)
+        except Exception as e: got = "ERROR " + str(e)[:300]
+        check(name, got == want, got)
+    await pg.evaluate("""() => { const S = Object.values(byId).filter(e => e.ship), add = (t, n, side, id) => { const c = fromShip(S.find(x => x.title === t).ship, n, side); c.id = id; c.sceneId = cur().id; state.chars.push(c); };
+      add('Constitution-class', 'USS Ajax', 'crew', 'aj'); add('D7 Battlecruiser', 'IKS Gorkon', 'gm', 'd7'); charById('kw').hidden = false; charById('kw').name = 'Kor'; normalize(state); state.threat = 9; state.momentum = 0; save(); renderRoster(); }""")
+    # ---- Guard stays until their next turn (R17)
+    await ck("Guard: still there later the same round and as the next begins; gone when their turn starts (R17)", "(() => { const p = charById('pc1'), g = () => !!stanceOf(p).guard; cur().round = 1; p.acted = false; p.stance = {guard: {round: 1}}; p.acted = true; turnDone(p); const a = g(); nextRoundGo(); const b = g(); cur().turn = 'crew'; cur().acting = ''; save(); focusOn('pc1'); return [a, b, g()]; })()", [True, True, False])
+    # ---- Battle stations once someone has acted in round one (R31)
+    await pg.evaluate("(() => { state.chars.forEach(c => { c.acted = false; c.turns = 0; }); cur().round = 1; setAlert(charById('aj'), 'none'); charById('pc1').acted = true; save(); renderRoster(); renderScene(); })()"); await pg.click("#alertBtn"); await pg.wait_for_timeout(120)
+    r = ["Prepare" in await pg.inner_text("#dlgBody"), await pg.evaluate("charById('aj').alert")]; check("Battle stations, round one, once someone has acted: Prepare, and no alert (R31)", r == [True, "none"], r); await pg.evaluate("closeDlg(); charById('pc1').acted = false; save()")
+    # ---- an NPC ship's own effect: this round's later turns keep it, the round turning over too, its next turn ends it (R38)
+    await ck("an NPC ship's effect lasts past its other turns and the round's end, to its first turn next round (R38)", "(() => { const s = charById('d7'), h = () => list(s.conds).includes('evasive'); cur().round = 1; s.conds = ['evasive']; s.condBy = {}; s.condRound = {evasive: 1}; save(); condsTurnStart(s); const a = h(); nextRoundGo(); const b = h(); condsTurnStart(s); return [a, b, h()]; })()", [True, True, False])
+    # ---- rejoining: both sections' lost shields and breaches (R40), and what an emergency split leaves where (R102)
+    await ck("rejoining adds up what both sections lost (R40)", "(() => { const j = sepRejoin({breaches: {}, shields: 20, shieldsMax: 22, secShields: 20, once: true}, {breaches: {weapons: 1}, shields: 15}, {breaches: {engines: 2}, shields: 17}); return [j.shields, j.breaches.weapons, j.breaches.engines]; })()", [12, 1, 2])
+    await ck("an emergency split leaves earlier breaches on the saucer's card, no effect on the other (R102)", "(() => { const e = Object.values(byId).find(x => x.ship && x.title === 'Constitution-class'), t = fromShip(e.ship, 'USS Test', 'crew'); t.id = 'tst'; t.sceneId = cur().id; t.breaches = {engines: 1}; t.special = list(t.special).filter(x => !/Saucer/.test(x.name)).concat({name: 'Saucer Separation'}); state.chars.push(t); saucerSplit(t); const o = charById(t.sep.other), r = [totalBreaches(t), totalBreaches(o), sysDamage(o, 'engines').n]; state.chars = state.chars.filter(x => x !== t && x !== o); save(); return r; })()", [1, 0, 0])
+    # ---- Glancing Impact: only with the talent, and until the pilot's next turn (R42)
+    await ck("Glancing Impact: +2 while evading, gone at the pilot's next turn, none without it (R42)", "(() => { const s = charById('aj'), p = charById('hlm'); p.special = [{name: 'Glancing Impact', text: 'x'}]; cur().round = 1; s.conds = ['evasive']; s.condBy = {evasive: 'hlm'}; s.condRound = {evasive: 1}; save(); const g = () => { fireDlg(charById('d7')); $('#fT').value = 'aj'; fireInput(); const r = shotOf(fireNow()).res; closeDlg(); return r; }; const a = g(); p.special = []; const b = g(); p.special = [{name: 'Glancing Impact', text: 'x'}]; cur().round = 2; condsTurnStart(p); const c = g(); p.special = []; return [a, b, c]; })()", [2, 0, 0])
+    # ---- Efficient Evasion: a round missed breaks the row (R46)
+    await ck("Efficient Evasion: two rounds in a row, not with one skipped (R46)", "(() => { const s = charById('aj'), p = charById('hlm'), f = n => { cur().round = n; helmTalents(s, 'evasive', p); return state.momentum; }; p.special = [{name: 'Efficient Evasion', text: 'x'}]; state.momentum = 0; s.evaLast = null; const r = [f(1), f(2), f(4), f(5)]; p.special = []; state.momentum = 0; cur().round = 1; return r; })()", [0, 1, 1, 2])
+    # ---- Experimental Vessel reaches the roller (R53)
+    await ck("Experimental Vessel: the roller gives the ship's die 18 to 20, until worked out (R53)", "(() => { const s = charById('aj'), keep = s.special; s.special = list(s.special).concat({name: 'Experimental Vessel (Prototype)', text: ''}); const f = fixed => { s.protoFixed = fixed; openRoll(charById('pc1')); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; rollFill(); $('#rShip').value = 'aj'; $('#rSys').value = 'sensors'; $('#rSDept').value = 'science'; rollFill(); rollInput(); const r = rollSetup(); closeDlg(); return [r.range, r.arange]; }; const r = [f(false), f(true)]; s.special = keep; s.protoFixed = false; return r; })()", [[1, 3], [1, 0]])
+    # ---- uniform colours, the whole table (R90)
+    await ck("uniform colours: every department, each era and its edges (R90)", "(() => { const R = ['Commanding Officer', 'Science Officer', 'Chief Medical Officer', 'Chief Engineer', 'Chief of Security'], N = {'#E5675A': 'red', '#E3C25E': 'gold', '#6F9BE0': 'blue', '#C3CAD6': 'silver', '#C98A5B': 'copper', '#F2F2EE': 'white', '': '-'}; return [2155, 2229, 2230, 2256, 2257, 2269, 2270, 2349, 2350, 2401].map(y => R.map(role => N[uniformColour({role}, y)]).join(' ')); })()",
+        ["gold blue blue red red"] * 2 + ["gold silver white copper copper"] * 2 + ["gold blue blue red red"] * 2 + ["- - - - -"] * 2 + ["red blue blue gold gold"] * 2)
+    # ---- a small craft: Structure opens Regenerate Shields (R96)
+    await ck("a small craft's power to Structure opens Regenerate Shields, not Warp (R96)", "(() => { const S = Object.values(byId).find(e => e.ship && e.title === 'Shuttlecraft').ship, c = fromShip(S, 'Galileo', 'crew'); c.id = 'sh'; c.sceneId = cur().id; c.reserve = true; state.chars.push(c); setAlert(c, 'red'); c.shields = 2; rerouteAdd(c, 'structure'); save(); stationsDlg(c); const d = k => $('[data-sta=\"' + k + '\"]:not([data-ok])').disabled, r = [d('regen'), d('warp')]; closeDlg(); state.chars = state.chars.filter(x => x !== c); save(); return r; })()", [False, True])
+    # ---- the players' side gains it too (R114)
+    await ck("a player character who resists by 2 gains the crew 2 Momentum (R114)", "(() => { state.momentum = 0; state.threat = 9; cur().social = []; charById('pc1').stress = 0; socialDlg(charById('kw'), 'pc1'); dlg.so.text = 'Yield'; dlg.so.aSucc = 1; dlg.so.rSucc = 3; dlg.so.step = 'out'; soDraw(); soApply(); const r = [state.momentum, state.threat]; state.momentum = 0; return r; })()", [2, 9])
+    # ---- Tactical Countermeasures reaches the shot (R118)
+    await ck("Tactical Countermeasures: a shot at the ship meets 2 + the officer's Security (R118)", "(() => { const s = charById('aj'), p = charById('pc1'); p.special = [{name: 'Tactical Countermeasures', text: 'x'}]; s.conds = ['mod']; s.condBy = {mod: 'pc1'}; s.condRound = {mod: 1}; save(); fireDlg(charById('d7')); $('#fT').value = 'aj'; fireInput(); $('#fMod').checked = true; fireInput(); const r = shotOf(fireNow()).res; closeDlg(); p.special = []; s.conds = []; return r - (p.departments.security || 0); })()", 2)
+    # ---- the gaze: every species named (R127)
+    await ck("the Medusan gaze: Betazoid and Aenar 3 as well (R127)", "['Betazoid', 'Aenar', 'Vulcan', 'Deltan', 'Klingon'].map(n => medusanGaze(n, {}).sev)", [3, 3, 3, 3, 5])
+    # ---- a numbered Escalation option is paid in full (R128)
+    await ck("Escalation 2 costs 2 Threat from the card, a plain one 1 (R128)", "(() => { const k = charById('kw'), f = n => { k.ally = false; k.unctl = false; k.pthreat = 0; k.esc = []; k.attacks = [{name: 'Odd pistol', type: 'Ranged', injury: 'Deadly', severity: 4, size: '1H', qualities: '', escalation: n}]; state.threat = 9; save(); renderRoster(); $('#roster .card[data-id=\"kw\"] [data-c=\"esc0\"]').click(); return state.threat; }; return [f(2), f(1)]; })()", [7, 8])
+    # ---- Unyielding Resolve waits for the button (R137)
+    await pg.evaluate("(() => { const p = charById('pc1'); p.species = 'Barzan'; p.traits = ['Barzan']; p.special = [{name: 'Unyielding Resolve', text: 'x'}]; p.values = ['Go on']; p.det = 1; p.stress = 0; p.injuries = []; save(); openRoll(p); $('#rAttr').value = 'reason'; $('#rDept').value = 'science'; $('#rDiff').value = 5; rollFill(); rollInput(); })()")
+    await pg.check("#rPO"); await pg.dispatch_event("#rPO", "input"); await pg.click('[data-r="poval"][data-v="Go on"]'); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "20 19"); await pg.dispatch_event("#rDice", "input"); await pg.click("#rGo"); await pg.wait_for_timeout(120)
+    a = await pg.evaluate("[roll.ok, charById('pc1').det]"); await pg.click('[data-r="detx"][data-v="uy"]'); await pg.wait_for_timeout(100)
+    r = a + [await pg.evaluate("charById('pc1').det"), await pg.locator('[data-r="detx"][data-v="uy"]').count()]; check("Unyielding Resolve: nothing comes back by itself; the button gives the point, once (R137)", r == [False, 0, 1, 0], r)
+    await pg.evaluate("closeDlg(); (() => { const p = charById('pc1'); p.species = 'Human'; p.traits = ['Human']; p.special = []; p.values = []; save(); })()")
+    # ---- Clarity in Peace: one of them, or neither (R144)
+    await ck("Clarity in Peace: the spender, the Risian, or neither recovers 2 (R144)", "(() => { const a = charById('pc1'), b = charById('hlm'); return ['spender', 'risian', 'no'].map(how => { a.stress = b.stress = 5; state.detOffers = [{id: 'x', k: 'clarity', charId: 'pc1', byId: 'hlm'}]; detOfferAct('x', how); return [a.stress, b.stress, state.detOffers.length]; }); })()", [[3, 5, 0], [5, 3, 0], [5, 5, 0]])
+    # ---- Fatigue and Values comes back with a new Fatigue (R148)
+    await ck("Fatigue and Values: due again only after they stop being Fatigued (R148)", "(() => { const p = charById('pc1'); p.values = ['V']; p.fvTie = {value: 'V', attr: 'reason'}; p.stress = p.stressMax; p.shut = 'reason'; p.fvPaid = true; const a = fvDue(p, true); recoverStress(p, 3); const b = [p.shut, !!p.fvPaid]; p.stress = p.stressMax; p.shut = 'reason'; const c = fvDue(p, true); p.stress = 0; p.shut = ''; p.values = []; p.fvTie = null; p.fvPaid = false; return [a, b, c]; })()", [False, ["", False], True])
+    # ---- Rapid-Fire Torpedo Launcher: a single torpedo does its printed damage (R161)
+    await ck("Rapid-Fire Torpedo Launcher: a single torpedo has its printed damage, a salvo 2 more (R161)", "(() => { const s = charById('aj'); s.special = list(s.special).concat({name: 'Rapid-Fire Torpedo Launcher', text: 'x'}); setAlert(s, 'red'); save(); fireDlg(s); const i = shipWeapons(s).findIndex(w => /torpedo/i.test(w.name)); $('#fW').value = String(i); $('#fT').value = 'd7'; fireInput(); $('#fSalvo').checked = false; fireInput(); const a = fireNow().dmg; $('#fSalvo').checked = true; fireInput(); const z = fireNow().dmg, p = +shipWeapons(s)[i].damage; closeDlg(); return [a - p, z - p]; })()", [0, 2])
+    # ---- Feral Aggression with armour (R163)
+    await ck("Feral Aggression adds to armour (R163)", "[0, 2].map(a => crewProtection({special: [{name: 'Feral Aggression'}]}, a, 'Human', false))", [1, 3])
+    # ---- an unset department: the rating picked fills it and the roll opens (R165)
+    await pg.evaluate("(() => { const p = charById('pc1'); p.departments.command = 0; p.open = {depts: [3, 2]}; save(); openRoll(p); $('#rAttr').value = 'presence'; $('#rDept').value = 'command'; rollFill(); rollInput(); })()"); await pg.wait_for_timeout(100)
+    a = await pg.is_disabled("#rGo"); await pg.click('[data-r="setdept"][data-n="3"]'); await pg.wait_for_timeout(120)
+    r = [a, await pg.is_disabled("#rGo"), await pg.evaluate("[charById('pc1').departments.command, charById('pc1').open.depts.join(), rollSetup().dept].join('|')")]; check("an unset department: the roll waits, then uses the rating picked (R165)", r == [True, False, "3|2|3"], r); await pg.evaluate("closeDlg()")
+    # ---- the other half of the data rulings (R107, R108, R111, R112), and ordinary ship fire's pair (R100)
+    await ck("the Jem'Hadar plasma rifle as gear: Deadly 5 (R108)", "(w => [w.injury, +w.severity])(WEAPONS().find(w => /Jem.Hadar plasma rifle/.test(w.name)))", ["Deadly", 5])
+    t = (ROOT / "data" / "c24.json").read_text() + (ROOT / "data" / "ships.json").read_text()
+    r = [x in t for x in ("reveals Starfleet Intelligence staged it", "The p. 130 timeline says 2328", "the weapon table makes banks Medium")]; check("the notes beside the data: Tomed's secret, Bajor's 2328, banks at Medium (R111, R112, R107)", r == [True] * 3, r)
+    await pg.evaluate("(() => { const s = charById('aj'); setAlert(s, 'red'); save(); fireDlg(s); $('#fW').value = '0'; $('#fT').value = 'd7'; fireInput(); $('#dlgBody [data-f=\"go\"]').click(); })()"); await pg.wait_for_timeout(120)
+    await ck("other ship attacks roll Control + Security (R100)", "['rAttr', 'rDept'].map(i => $('#' + i).value)", ["control", "security"]); await pg.evaluate("closeDlg()")
+    # ---- the GM changes the guessed career department (R86)
+    await pg.evaluate("(() => { const p = charById('pc1'); p.role = 'Navigator'; p.rank = 'Ensign'; p.gear = null; p.attacks = []; p.departments = {command: 2, conn: 2, engineering: 3, medicine: 1, science: 2, security: 4}; dlg.gearMajorFor = ''; save(); gearDlg(p); })()"); await pg.wait_for_timeout(100)
+    a = await pg.input_value("#gearMajor"); await pg.select_option("#gearMajor", "medicine"); await pg.wait_for_timeout(100); await pg.click('[data-gear="fill"]'); await pg.wait_for_timeout(100)
+    r = [a, await pg.evaluate("charById('pc1').gear.std.includes('medkit')")]; check("Fill's career department: guessed, and the GM's change is what counts (R86)", r == ["security", True], r); await pg.evaluate("closeDlg()")
+    check("no page errors (oldrulings1231c)", not errs, errs[:3])
+
+
 async def rulings1231(b):
     """2026-12-31, the owner's answers after the ruling checks: Trauma while Fatigued, severity 0, a die re-rolled once,
     falls, a resister's Momentum, Threat Gesture once, an NPC ship's one Reserve Power charge, Warp on rerouted power,

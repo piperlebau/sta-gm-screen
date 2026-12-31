@@ -865,6 +865,11 @@ async def social1217(b):
         await gm.evaluate(NPC, ["Romulan Uhlan", "vr"])
         await gm.evaluate("() => { const v = charById('vr'); v.kind = 'notable'; v.hidden = false; v.name = 'Commander Vrel'; charById('pc1').stress = 6; state.threat = 5; save(); renderRoster(); }"); await settle(800)
         check("Q7: the phone offers Is someone lying? with an NPC in the scene", await pl.is_visible('[data-pa="lie"]'))
+        # with nobody but the crew here, no button; with no cost set, a check is free (R09)
+        await gm.evaluate("charById('vr').sceneId = 'elsewhere'; save()"); await settle(900); a = await pl.locator('[data-pa="lie"]').count()
+        await gm.evaluate("charById('vr').sceneId = cur().id; save()"); await settle(900); await pl.click('[data-pa="lie"]'); await settle(900)
+        r = [a, await gm.evaluate("[state.lieChecks.length, state.threat]")]; check("Q7: no button with only the crew here; a check costs nothing unless the GM says so (R09)", r == [0, [1, 5]], r)
+        await gm.evaluate("state.lieChecks = []; save(); renderIncoming()"); await settle(400)
         # a secret lie first: nothing about it reaches the phone
         await gm.evaluate("socialDlg(charById('vr'), 'pc1')"); await gm.wait_for_timeout(150)
         await gm.click('[data-so="add"][data-sok="lie"]'); await gm.fill("#soTN", "The Ajax already surrendered"); await gm.dispatch_event("#soTN", "input")
@@ -1149,6 +1154,12 @@ async def oon1231(b):
         r = [await gm.evaluate("[state.threat, charById('pc1').oonM]"), await pl.evaluate("(() => { roll = {dice: [1, 2], deadT: 1, tal: {}}; return String(pDetHtml({ok: true})).includes('data-r=\"oon\"'); })()")]
         await pl.evaluate("send({t: 'detroll', k: 'oon'})"); await settle(700)
         check("phone: the Threat comes back once a mission, and it isn't offered again (R122)", r == [[5, 1], False] and await gm.evaluate("state.threat") == 5, r)
+        await shut(pl)
+        # a prone target: the phone asks how far off, for a ranged attack only (R18)
+        await gm.evaluate("(() => { charById('npc1').stance = {prone: true}; charById('pc1').attacks = [{name: 'Phaser type-2', type: 'Ranged', injury: 'Stun', severity: 4, size: '1H', qualities: ''}, {name: 'Knife', type: 'Melee', injury: 'Deadly', severity: 2, size: '1H', qualities: ''}]; save(); })()"); await settle(900)
+        q = await pl.evaluate("""() => { const keep = roll; const b = document.querySelector('#me [data-pa="attack"]'); b.click(); const out = {}; const s = $('#pW'), t = $('#pT'); t.value = 'npc1'; t.dispatchEvent(new Event('input', {bubbles: true}));
+          [...s.options].forEach(o => { s.value = o.value; s.dispatchEvent(new Event('input', {bubbles: true})); out[/Knife/.test(o.text) ? 'melee' : 'ranged'] = $('#pFarW').hidden; }); $('#dlg').close(); roll = keep; return out; }""")
+        check("phone: From Medium range or further, for a ranged attack on a prone target only (R18)", q == {"ranged": False, "melee": True}, q)
         check("no page errors (oon1231)", not errs, errs[:3])
 
 

@@ -33,8 +33,9 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
   - "Verified" needs a quote from the page that tools/recheck/full_verify.py (or the like) has matched. Without one, say "I found nothing against it".
   - Say who checked it. Your own second look is not an independent check.
   - Mark what is your inference, and don't say "confident" or "sure" about one unless the page says it. Say what would change your mind.
-  - **No shortcuts in a check (her question, 12-31: "have you taken shortcuts often? they could be a cause of issues").** A ruling counts as
-    checked only when a test covers every part of it: read the test's body, not its title, and list each part of the ruling against it.
+  - **No shortcuts in a check (her words, 12-31: "you really must stop taking shortcuts").** A ruling counts as checked only when a test covers
+    every part of it. Read the whole test uncut (watch for your own `cut`, `head` and truncated output: a clipped printout is not "read"),
+    and list each part of the ruling against it: the numbers, both sides, who it leaves out, when it ends, and that it reaches the roller.
     Click every new button in a test. If you skip a step, say so before you give the result, not after she asks.
   - If you find you overclaimed, say so first, and correct the files too, not only the chat.
 - If she is short with you, keep working normally. Do not apologise too much.
