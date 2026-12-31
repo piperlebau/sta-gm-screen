@@ -349,7 +349,7 @@
   },
   "details": [
    "Moving only one zone on Impulse reduces the cost by 1.",
-   "Hazardous terrain: if the crew adds Threat to pay the cost, you spend that Threat at once to damage the ship or give it a negative trait. The hazard sets the damage."
+   "Hazardous terrain: if the crew adds Threat to pay the cost, you spend that Threat at once to damage the ship or give it a trait that hinders it. The hazard sets the damage."
   ],
   "keywords": [
    "nebula",
@@ -1115,8 +1115,8 @@
   "title": "Breaches, destroyed systems, and critical damage",
   "group": "Breaches and repairs",
   "page": 310,
-  "summary": "A breach is a negative trait on one system; enough of them destroy the system, cripple the ship, and finally destroy it.",
-  "explain": "Each breach is serious damage tied to the system that was hit. Like any negative trait it raises the Difficulty of related tasks or makes them impossible, and you name it to suit: a hull breach on a deck, phasers offline. The GM may combine several breaches into one trait with Potency.",
+  "summary": "A breach is a trait on one system; enough of them destroy the system, cripple the ship, and finally destroy it.",
+  "explain": "Each breach is serious damage tied to the system that was hit. Like any trait that hinders you, it raises the Difficulty of related tasks or makes them impossible, and you name it to suit: a hull breach on a deck, phasers offline. The GM may combine several breaches into one trait with Potency.",
   "table": {
    "columns": [
     "Threshold",

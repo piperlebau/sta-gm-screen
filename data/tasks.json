@@ -152,7 +152,7 @@
   "page": 258,
   "cost": "Add 2 Threat to avoid",
   "summary": "Each die that rolls a 20 creates a problem after the task resolves, whether or not the task succeeded.",
-  "explain": "A complication is a new difficulty that arises from the attempt, normally a negative trait you place on the character or scene. It takes effect once the task is resolved and is separate from success or failure. If the player does not want it, or you have nothing fitting in mind, add 2 Threat instead. Some circumstances widen the range of die results that cause complications without making the task itself harder.",
+  "explain": "A complication is a new difficulty that arises from the attempt, normally a trait you place on the character or scene that makes things harder. It takes effect once the task is resolved and is separate from success or failure. If the player does not want it, or you have nothing fitting in mind, add 2 Threat instead. Some circumstances widen the range of die results that cause complications without making the task itself harder.",
   "table": {
    "columns": [
     "Complication range",
@@ -575,7 +575,7 @@
     [
      "Complication",
      "2",
-     "Create a negative trait that follows naturally from the situation."
+     "Create a trait that follows naturally from the situation."
     ],
     [
      "Remove an NPC's complication",
@@ -678,7 +678,7 @@
   "explain": "Any action that would change the situation can change a trait, provided the new trait follows from what the character did. A trait with an unusually strong effect can be given a number, its potency, and then counts as that many copies of the same trait. Instead of creating a new trait, a character may raise or lower the potency of an existing one by 1.",
   "details": [
    "An ordinary trait has potency 1, which is not written down.",
-   "You can do the same with Threat: 2 Threat creates a negative trait or worsens one."
+   "You can do the same with Threat: 2 Threat creates a trait that hinders the characters, or worsens one."
   ],
   "example": "Smoke in a corridor makes shooting 1 harder. A ruptured conduit worsens it to Thick Smoke 2, making it 2 harder. An engineer who vents the corridor reduces it back to Smoke.",
   "keywords": [
@@ -715,7 +715,7 @@
   "details": [
    "Group challenge: once a character has attempted or assisted a task, they cannot assist again, and each further task they attempt is 1 Difficulty harder, stacking each time. This pushes the whole crew to take part."
   ],
-  "example": "Restarting a warp core: bring it to temperature (Difficulty 2; failing still continues but adds a negative trait), inject fuel (Difficulty 3, plus 1 if that trait exists; retry on failure), then stabilise the reaction (Difficulty 2; retry on failure).",
+  "example": "Restarting a warp core: bring it to temperature (Difficulty 2; failing still continues but adds a trait that hinders the work), inject fuel (Difficulty 3, plus 1 if that trait exists; retry on failure), then stabilise the reaction (Difficulty 2; retry on failure).",
   "keywords": [
    "key tasks",
    "group challenge",

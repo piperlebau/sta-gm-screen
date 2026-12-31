@@ -187,7 +187,9 @@ def run(parts):
                     h = find_name(book, x["page"], x["name"])
                     mine = [t for t, lx, ly in lines if attr_set(t) == want]
                     if h is None: probs.append(f"{x['name']} ({book} p. {x['page']}): {len(lines)} ATTRIBUTES lines and its heading not found")
-    probs = [p for p in probs if p]
+    # the August 2026 errata corrects these printed lines (docs/check/errata-2026-08.md); the exact numbers, so a slip still shows
+    errata = ["Strategic and Diplomatic Operations (core p. 215): command app 3 page 2, engineering app 2 page 3, security app 2 page 1, science app 2 page 3"]
+    probs = [p for p in probs if p and p not in errata]
     for p in probs: print("CHECK " + p)
     print(f"LAYOUT AUDIT: {n} items, {len(probs)} to look at")
     return len(probs)

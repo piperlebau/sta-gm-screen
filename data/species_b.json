@@ -897,7 +897,7 @@
    },
    {
     "name": "Voice of the Xindi",
-    "text": "When you begin a social conflict, you may create an extra trait for your reputation for honesty and fairness; it ends with the scene. While you have it, you may reroll 1d20 on Persuasion tasks if you stay fully honest all scene; any attempt at deception adds 1 Threat at once.",
+    "text": "When you begin a social conflict, you may create an extra trait for your reputation for honesty and fairness; it ends with the scene. While you have it, you may reroll 1d20 on Persuade tasks if you stay fully honest all scene; any attempt at deception adds 1 Threat at once.",
     "page": 123,
     "requirement": "Xindi-Primate, or gamemaster's permission",
     "book": "species"

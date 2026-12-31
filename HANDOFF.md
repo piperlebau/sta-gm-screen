@@ -272,9 +272,8 @@ History is in CHANGELOG.md. This list holds only what is open.
       continues when its value is rewritten (p. 167 links the two wordings).
       None is built yet: build them together after the 12.
       Open: ruling 5 (severity 0). Found 12-30: Core p. 291 says Minor NPCs are Defeated by any successful attack, but p. 347 and A&A p. 10 say by
-      any Injury. No designer answer found online. The official **Second Edition Errata (August 2026)** is on modiphius.net's Star Trek Adventures
-      downloads page, Errata tab: about 71 entries over 14 books. The app was never checked against it. It answers none of the 12. Do that check
-      (R03 cites p. 288's "(Immediate)" on extra minor actions, which the errata removes).
+      any Injury. No designer answer found online. The official **Second Edition Errata (August 2026)** is
+      checked against the app (docs/check/errata-2026-08.md): 4 things fixed, two questions left for her after the 12 (R03; shooting into melee).
       **After the 12 (she asked 12-30 whether to revisit old rulings; proposed, she hasn't said go):** the 82 active rulings whose basis is silent,
       split or owner: reread the pages, compare with the app, list the ones that barely change play, bring her the rest one at a time.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;

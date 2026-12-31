@@ -67,9 +67,9 @@
    ]
   },
   "complications": {
-   "base": "ae61b614c6",
+   "base": "636cde8a74",
    "summary": "Each die that rolls a 20 causes a problem once the task is resolved, whether you succeeded or not.",
-   "explain": "The GM decides what the complication is, normally a negative trait on you or the scene. If you don't want it, add 2 Threat instead. Some things widen the range of rolls that cause complications without making the task harder.",
+   "explain": "The GM decides what the complication is, normally a trait on you or the scene that makes things harder. If you don't want it, add 2 Threat instead. Some things widen the range of rolls that cause complications without making the task harder.",
    "details": [
     "In an extended task, a complication may reduce Impact by 1 instead."
    ],
@@ -208,7 +208,7 @@
    ]
   },
   "threat-spends": {
-   "base": "f98d3d9711",
+   "base": "f5a284fe61",
    "title": "What the GM spends Threat on",
    "summary": "Complications, reinforcements, changes to the scene, and anything NPCs would do with Momentum.",
    "explain": "NPCs have no Momentum pool, so the GM pays Threat when they buy dice or keep the initiative. When an action would make you add Threat, an NPC doing the same thing spends that much."
@@ -219,12 +219,12 @@
    "explain": "To use a trait, finish the sentence 'because of this trait, the action is...' with easier, harder, possible, impossible, or unchanged. Easier or harder usually means 1 Difficulty down or up. A trait lasts as long as the fact stays true.\nSuggest traits you think a scene should have."
   },
   "changing-traits": {
-   "base": "054f64b0bf",
+   "base": "1a64931096",
    "summary": "Add, remove, or change a trait with a task, usually Difficulty 2, or by spending 2 Momentum after a related success.",
    "explain": "The new trait must follow from what you did. A strong trait can have a number, its potency: it counts as that many copies of the same trait. Instead of creating a trait, you can raise or lower the potency of one by 1.",
    "details": [
     "An ordinary trait has potency 1, which isn't written down.",
-    "The GM can spend 2 Threat to create a negative trait or make one worse."
+    "The GM can spend 2 Threat to create a trait that hinders you, or make one worse."
    ]
   },
   "technobabble": {
@@ -233,7 +233,7 @@
    "explain": "A technical problem is often a trait on the scene, and your fix is a trait you create to counter it. Roll a d20 for the wording: engineering and science terms on page 266, medical conditions and treatments on page 267."
   },
   "challenges": {
-   "base": "ae1e19c590",
+   "base": "0eb025f7d4",
    "summary": "A challenge is a problem broken into two or more key tasks that must all succeed, often in a set order.",
    "explain": "The GM sets the key tasks, their Difficulties, and what a failure means. If the GM allows it, you can also try other tasks that don't count toward completion: remove a complication, set up a trait, or build Momentum.",
    "details": [
@@ -555,11 +555,11 @@
    "explain": "Each zone has something in it, such as a moon, an asteroid cluster, the edge of a nebula, or empty space. Zones can be above and below one another. Some have terrain effects."
   },
   "ship-terrain": {
-   "base": "76eff3133e",
+   "base": "e01be3a50e",
    "explain": "You can't leave a zone of difficult terrain until the cost is paid. It is an Immediate spend, so you can add Threat instead. Short of Momentum? The helm can use the Maneuver action: a Difficulty 0 task, and its successes pay the cost.",
    "details": [
     "Moving only one zone on Impulse reduces the cost by 1.",
-    "Hazardous terrain: if you add Threat to pay the cost, the GM spends that Threat at once to damage the ship or give it a negative trait."
+    "Hazardous terrain: if you add Threat to pay the cost, the GM spends that Threat at once to damage the ship or give it a trait that hinders it."
    ]
   },
   "going-to-warp": {
@@ -663,9 +663,9 @@
    "explain": "A collision can be an accident, such as a complication while docking, or the helm's Ram action. Collision damage has the Devastating and Piercing qualities. A ship that rams on purpose also gains Intense."
   },
   "breaches": {
-   "base": "6ec30a3ca8",
+   "base": "47361ec504",
    "summary": "A breach is serious damage to one system. Enough of them destroy the system, cripple the ship, and finally destroy it.",
-   "explain": "A breach is a negative trait, such as a hull breach on a deck or phasers offline. It makes tasks with that system harder, or impossible. The GM may combine several breaches into one trait with Potency.",
+   "explain": "A breach is a trait, such as a hull breach on a deck or phasers offline. It makes tasks with that system harder, or impossible. The GM may combine several breaches into one trait with Potency.",
    "details": [
     "If the Engines system is destroyed and the ship has critical damage, the reactor may explode. See 'Reactor breach'.",
     "The GM may have an NPC ship destroyed as soon as it takes critical damage."

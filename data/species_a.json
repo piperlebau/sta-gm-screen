@@ -814,7 +814,7 @@
   "talents": [
    {
     "name": "Cruel",
-    "text": "When identifying an enemy's weaknesses or sensitive matters, reduce the Difficulty by 1. If the enemy has a trait reflecting that weakness, you may reroll a single d20 on your next attack or Persuasion task against them.",
+    "text": "When identifying an enemy's weaknesses or sensitive matters, reduce the Difficulty by 1. If the enemy has a trait reflecting that weakness, you may reroll a single d20 on your next attack or Persuade task against them.",
     "page": 65,
     "requirement": "QuchHa' or gamemaster's permission",
     "book": "species"

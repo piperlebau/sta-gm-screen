@@ -36,7 +36,7 @@ const ACCLAIM = [
   {k: "favor", n: "A favor from an NPC met this adventure (not an enemy)", cost: "1 to 4", s: "1, +1 if not Starfleet, and +1 if they command a ship or +2 for an admiral, ambassador or the like (one or the other, ruling R104)."},
   {k: "rep", n: "Reputation +1 (once per adventure)", cost: "the new rating"},
   {k: "promote", n: "Promotion", cost: 3, s: "The commanding officer may refuse, and then no Acclaim is spent. A commander can't promote anyone to commander or above, a captain to captain or above."},
-  {k: "status", n: "Status: a trait for an achievement, or remove a negative one", cost: 3, s: "A commanding officer may give the ship the trait instead."}
+  {k: "status", n: "Status: a trait for an achievement, or remove one that hinders you", cost: 3, s: "A commanding officer may give the ship the trait instead."}
 ];
 const REPRIMAND = [
   {k: "court", n: "Court martial", cost: 5, s: "Arrested and tried, played out in the game."},
