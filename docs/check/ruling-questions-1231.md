@@ -17,7 +17,7 @@ bringing each one. One at a time, with an example from play; say what is inferen
 | 10 | (ANSWERED 12-31: show everything, with when to use each) Falls: three routes, not two | N2 | Core 327, 328: hazard with severity, a task to avoid it; Quickstart 25, Sheets 7: every Injury source has a severity |
 | 11 | (ANSWERED 12-31: no approval needed) Ocampa Esoteric Talents: GM approval too? | R110 | - |
 | 12 | (ANSWERED 12-31: once a scene for each player) Science labs: once a scene per player or for the crew | R171 | - |
-| 13 | Direct: should players have it on their phones? | R25 | Core 145, 152, 161, 173; Species 113, 129; Sheets 6, 10; A&A 23 |
+| 13 | (ANSWERED 12-31: on phones too, for whoever is in charge) Direct: should players have it on their phones? | R25 | Core 145, 152, 161, 173; Species 113, 129; Sheets 6, 10; A&A 23 |
 | 14 | (DROPPED 12-31, her yes: the doubt leaned on Xirel's own rule, A&A 75; R16 stays) Personal forcefield: instead of avoiding, or as part of it | R16 | Core 245 against A&A 75 |
 
 **Before recommending, ask what the rule is for** (her catch on question 4, 12-31): Core p. 239 says Escalation marks gear that expects greater danger, and R83 already said so. The lead read that
