@@ -279,7 +279,7 @@ History is in CHANGELOG.md. This list holds only what is open.
       is ruling on; thin questions have caused problems before. One at a time, in chat: what the rule is for, a worked example
       from play, what the pages say (and what they don't), what happens in the example under each answer, what the app does now,
       then a recommendation and how sure it is. Reread the whole page first, not the finding's note.
-      Live pages updated 12-31 with her OK ("you can touch the live pages"): GM page 1798748060-c1a2, builder 1798748061-033e, Player Reference 1798748062-af55 (third update that day, with the older-ruling fixes; she said yes to each). Zip sent then too.
+      Live pages updated 12-31 with her OK ("you can touch the live pages"): GM page 1798753623-dfd9, builder 1798753624-f344, Player Reference 1798753625-eed3 (fourth update that day, with the GM windows' text; she said yes to each). Zip sent then too.
       **All answered and built 12-31.** The 12 answers of 12-30 and the 14 questions of 12-31 are R173 to R191 in docs/rules/rulings.json, with R08, R14, R26, R40, R113 and others reworded; the
       replaced ones point to them. Evidence and how each was asked: docs/check/ruling-questions-1231.md (its small list and app checks are what is left), ruling-check-1231.json,
       fullread/hits.json, errata-2026-08.md. Tests: rulings1231 (tools/gm_test.py), direct1231 (tools/phone_test.py), rules_test.js. New file: src/direct.js (Direct from a phone).
@@ -302,7 +302,8 @@ History is in CHANGELOG.md. This list holds only what is open.
    Done: the Step by step sheets (claim-checked twice). Done 12-29: the Player Reference (and the phone's
    rules) in the player's voice: data/player_rules.json, checked by tools/player_text.py
    (changes/2026-12-29-player-reference-text.md); on the live pages. **Done 12-31: the GM screen's own windows and cards** (every on-screen line in
-   src/ but the phone's and builder's files was read; changes/2026-12-31-gm-text.md). Not on the live pages yet: ask her.
+   src/ but the phone's and builder's files was read; CHANGELOG.md, 12-31). On the live pages since 12-31. The talent notes (talentfx.js,
+   talentfx_more.js) were only searched for filler, not read line by line: read them with the rules pages.
    Next: the GM's rules pages (data/conflict, starships, tasks, gm, gear .json: explain, details, tables), claim-checking every
    rewritten rule sentence; then the phones' own text (player.js, playercast.js), then the builder.
    When a ruling changes a rule, search the rules text on both sides (data/*.json, player_rules.json, sheetdata.js) for the old

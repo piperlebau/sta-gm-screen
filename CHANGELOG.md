@@ -3,6 +3,16 @@
 One entry per task, newest first. Whoever does the work fills this in and commits.
 
 Format:
+## 2026-12-31 The GM screen's windows and cards: text rewrite
+- Cut narration, reassurance and remarks about the book from the GM's windows (end a scene, session and mission, values, stations, repairs,
+  Fire, requests, NPC groups, settings, adventures, rulebooks, ship codes). Rule sentences that changed were checked against their pages.
+- No ruling numbers on screen any more; books_test.py fails on one.
+- Rules text brought up to the rulings: a die re-rolled once (the players' version said both, R175); no Stress back from a Trauma while Fatigued
+  (R173); Warp on power already rerouted to Engines (R180); Escalation again each time an item is obtained (R181).
+- Fixed: "Someone resists" did nothing in a roll opened over Ask to roll (it wrote to the window that had gone).
+- "Session over" closes with Close, not Cancel.
+- tools/screen_text.js lists the on-screen words with a real parser.
+
 ## 2026-12-31 The older rulings checked against the app
 - Fixed: a secret lie now widens the liar's complication range by 1 until it is seen through, as a believed lie does (Core p. 281; R07).
 - Fixed: "Rifle mode, Out of Necessity" did nothing when tapped (R122).
