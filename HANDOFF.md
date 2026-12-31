@@ -304,7 +304,7 @@ History is in CHANGELOG.md. This list holds only what is open.
       Then the optional shooting-into-melee rule from the errata's FAQ.
       **Full read done 12-31** (she asked whether unusual wording could be covered): 1,121 of 1,121 pages with text, one reading each, a line quoted from the second half of
       each; the other 39 pages are full-page art (looked at). 608 notes: against 108, exception 117, detail 281, for 102; many weak or repeated (docs/check/fullread/hits.json).
-      61 rulings had nothing against them or excepted. **Next: docs/check/ruling-questions-1231.md**, questions one at a time (Q1 answered 12-31; Q14 dropped, R16 stays; Q2 put to her), then the small list,
+      61 rulings had nothing against them or excepted. **Next: docs/check/ruling-questions-1231.md**, questions one at a time (Q1 answered 12-31; Q14 dropped, R16 stays; Q2 answered 12-31: follow the errata: in personal combat an extra minor action isn't Immediate, so no Threat and only after a successful task; in ship combat (Core p. 298) it stays Immediate, Threat allowed; replaces that part of R03, not built; data/conflict.json's table says Immediate; Q3 put to her), then the small list,
       the wording, the app checks, then build. Not covered: whether the app follows each ruling; lines read but not recognised.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most

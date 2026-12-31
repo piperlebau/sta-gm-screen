@@ -6,7 +6,7 @@ bringing each one. One at a time, with an example from play; say what is inferen
 | # | Question | Rulings | New since she last saw it |
 |---|---|---|---|
 | 1 | (ANSWERED 12-31: Trauma no; Risian yes when another character sets it off) Stress back while Fatigued: Trauma, and the Risian | R133, R144 | Breen talent says "even if Fatigued" (Species 23); the Kellerun ability (Species 60) is triggered by becoming Fatigued |
-| 2 | Extra minor action in personal combat for Threat? | R03 | Eight tables or lists leave out Immediate; Core 298 and Sheets 9 (ships) have it; Core 288's opening line |
+| 2 | (ANSWERED 12-31: follow the errata; personal combat no, ships yes) Extra minor action in personal combat for Threat? | R03 | Eight tables or lists leave out Immediate; Core 298 and Sheets 9 (ships) have it; Core 288's opening line |
 | 3 | Does someone who wins against a request keep Momentum? | R08, R114 | Species 19: winning a social opposed task gives Momentum |
 | 4 | Escalation on gear taken with no hurry, or needed for the task | R83, R158 | - |
 | 5 | Which allied NPCs get a turn of their own | R14, R172 | A&A 18, 19: superiors and VIPs are apart from followers |
