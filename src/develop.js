@@ -367,10 +367,18 @@ function talNote(c, n) {
 }
 // after a talent is added or swapped in: its text from the list, and a main character's maximum Stress worked out again
 // if it was following the rule before (a number typed by hand stays)
-function talGained(c, n, stressBefore) {
+function talGained(c, n) {
   const e = talEntry(n),
     s = list(c.special).find(x => x && x.name === n && !x.text);
   if (e && s) s.text = e.summary;
+}
+// Fitness or a talent changed: a main character's maximum follows if it was following the rule before; a supporting character's is
+// worked out again (p. 278)
+function stressAgain(c, stressBefore) {
+  if (c.kind === "support") {
+    if (c.stressMax === stressBefore) c.stressMax = supStress(c);
+    return;
+  }
   if (c.kind !== "pc") return;
   const after = stressMaxOf(c, stressTexts(c));
   // the base maximum is c.stressMax + c.tsm (what Trauma takes off; rules.js traumaSync)
@@ -431,13 +439,15 @@ function devApplyChanges(c) {
       tw = w === "talent" ? c : w === "support" && sub.what === "talent" ? charById(v(p + "Sup")) : null, // who gains a talent
       tn = String(ch.text || "").trim().slice(0, 80),
       req = tw ? talReqOf(tw, tn) : {ok: true},
-      before = tw ? stressMaxOf(tw, stressTexts(tw)) : 0,
+      sw = w === "support" ? charById(v(p + "Sup")) : c, // whose Stress may change
+      before = !sw ? 0 : sw.kind === "support" ? supStress(sw) : stressMaxOf(sw, stressTexts(sw)),
       r = devChange(c, ch, mode, sh, charById(v(p + "Sup")));
     if (!r.ok) {
       $("#dvMsg").textContent = r.why;
       return;
     }
-    if (tw) talGained(tw, tn, before);
+    if (tw) talGained(tw, tn);
+    if (sw) stressAgain(sw, before);
     out.push(r.text + (req.ok ? "" : " (requirement " + req.why + " not met: the GM allowed it)"));
   }
   if (e) e.changes = out;

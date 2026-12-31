@@ -220,9 +220,9 @@ function makeLifepath(LP, SPECIES, TALENTS) {
     if ((d.fin.talents || []).includes("Orb Experience")) r.values.push(d.fin.orbValue || ""); // Orb Experience's (p. 151)
     r.focuses.push(...(d.fin.focuses || []));
     // six focuses, plus any the species ability, a chosen talent or the role grants (p. 132)
-    const tTexts = (d.fin.talents || []).map(n => (list(TALENTS).concat(list(sp && sp.talents)).find(t => t && t.name === n) || {}).text),
+    const tTexts = (d.fin.talents || []).map(n => (list(TALENTS).concat(list(sp && sp.talents), list(r.species2 && r.species2.talents)).find(t => t && t.name === n) || {}).text),
       role = list(LP.roles).find(x => x.id === d.fin.role);
-    r.focusNeed = F.focuses + extraFocuses([sp && sp.ability && sp.ability.text, role && role.benefit].concat(tTexts));
+    r.focusNeed = F.focuses + extraFocuses([sp && sp.ability && sp.ability.text, role && role.benefit].concat(tTexts)) + ((d.fin.talents || []).includes("Multi-Discipline") ? ROLE_FOCUSES[(list(LP.roles).find(x => x.id === (d.fin.tch || {}).multidiscipline) || {}).name || (d.fin.tch || {}).multidiscipline] || 0 : 0);
     const nf = r.focuses.filter(Boolean).length;
     if (nf < r.focusNeed) need("tal", "You have " + nf + " focuses; this character finishes with " + r.focusNeed + ".");
     r.talentNeed = F.talents - r.talentsAuto.length;

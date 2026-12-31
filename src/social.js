@@ -30,15 +30,18 @@ const soSig = (sc, tgt) => soTools(sc, tgt).map(t => t.id + ":" + (t.eff || 0)).
 const soRefusedBefore = (sc, tgt, text) => list(sc.refused).some(r => r.tgt === tgt && r.text === String(text).trim().toLowerCase() && r.sig === soSig(sc, tgt));
 // a quick roll: dice against attribute + department, a focus doubling 1 to the department (p. 257), or to twice it with the
 // holder's Dedicated Focus (p. 163; ded)
-function soDice(c, a, d, focus, n, ded) {
+// range: the complication range, 1 wider for each lie of theirs that is believed (p. 281)
+const soRange = (sc, c) => clamp(1 + list(sc && sc.social).filter(t => t.k === "lie" && !t.secret && t.by === (c && c.id)).length, 1, 5);
+function soDice(c, a, d, focus, n, ded, range) {
   const t = ((c && c.attributes) || {})[a] || 0,
     dv = ((c && c.departments) || {})[d] || 0,
     dice = Array.from({length: 2 + clamp(n || 0, 0, 3)}, d20);
-  return {dice, succ: dice.reduce((s, v) => s + scoreDie(v, t + dv, focus && ded ? dv * 2 : dv, !!focus), 0), comps: dice.filter(v => v === 20).length, target: t + dv};
+  return {dice, succ: dice.reduce((s, v) => s + scoreDie(v, t + dv, focus && ded ? dv * 2 : dv, !!focus), 0) + extraOf(c, a), comps: dice.filter(v => v >= 21 - (range || 1)).length, target: t + dv};
 }
 // the number the one asked must reach: the asker's successes (soLand takes 1 off for a Fatigued asker, p. 256) and the
 // tools, +1 if the one asked is Fatigued (Core pp. 256, 258, 278)
-const soFat = c => (c && isFatigued(c) ? 1 : 0);
+// and within Reach of an enemy, +1 (p. 286)
+const soFat = c => (c && isFatigued(c) ? 1 : 0) + (c ? reachDiff(c, false) : 0);
 const soDiff = (g, sc) => Math.max(0, g.aSucc + soAdds(sc, g.tgt).diff) + soFat(g.tgt ? charById(g.tgt) : null);
 // an allied NPC is on the crew's side: group Momentum, and it adds Threat as a player would (p. 347)
 const soSide = c => (crewSide(c) ? "crew" : "gm");
@@ -167,7 +170,7 @@ function soDraw() {
       const opts = soOutcomes(T, cost);
       body += html`<div class="eRows">${eRow(
         "Momentum on the cost",
-        html`${eNum("soM", "Momentum spent", g.mom || 0, 0, 12)}<span class="sub">+1 to the cost for every 2 spent, by the asker's side</span>`
+        html`${eNum("soM", "Momentum spent", g.mom || 0, 0, soMomMax(c, soDiff(g, sc) - g.rSucc))}<span class="sub">+1 to the cost for every 2 spent, by the asker's side</span>`
       )}${eRow(
         "They",
         html`<div class="soPick" role="radiogroup" aria-label="What they do">${opts.map(
@@ -241,7 +244,7 @@ function soInput(e) {
     if ($("#" + p + "B")) g[p + "Buy"] = clamp(num(p + "B", 0), 0, 3);
   });
   if ($("#soM") && e && e.target && e.target.id === "soM") {
-    g.mom = clamp(num("soM", 0), 0, 12);
+    g.mom = clamp(num("soM", 0), 0, soMomMax(charById(g.id), soDiff(g, cur()) - g.rSucc));
     if (g.askSent) return soAskPick();
     return soDraw();
   }
@@ -269,6 +272,8 @@ function soLand(p, succ, how, line) {
       d = defendSuccesses(succ, who, dlg.so[p + "A"]);
     if (d !== succ) line += " Fatigued: " + d + (d === 1 ? " success counts." : " successes count.");
     succ = d;
+    // within Reach of an enemy, a roll that sets the bar scores 1 less (pp. 256 and 286)
+    if (succ && reachDiff(who, false)) (succ -= 1), (line += " Within Reach of an enemy: 1 less.");
   }
   if (p === "l" || p === "t") {
     const t = dlg.so.tool;
@@ -350,9 +355,10 @@ onDlg("so", async b => {
   const who = p === "a" || p === "l" ? c : T;
   // the phone's player picks what fits there (whatever the GM picked here is only a suggestion)
   if (k === "roll" && (!g[p + "A"] || !g[p + "D"])) return soMsg("Pick the attribute and department first: whatever fits.");
+  if (k === "roll" && (p === "r" || p === "t") && fatigueTask(who, g[p + "A"], 0).fails) return soMsg(cap(g[p + "A"]) + " is shut down while " + who.name + " is Fatigued: a roll with it fails (p. 278). Pick another, or type 0 successes.");
   if (k === "roll") {
-    const r = soDice(who, g[p + "A"], g[p + "D"], g[p + "Focus"], g[p + "Buy"], g[p + "Ded"]);
-    if (g[p + "Buy"]) soPayDice(who, g[p + "Buy"], g[p + "Thr"]);
+    if (g[p + "Buy"] && !soPayDice(who, g[p + "Buy"], g[p + "Thr"])) return soMsg("Not enough Threat for that many dice: " + BUY[g[p + "Buy"]] + " needed.");
+    const r = soDice(who, g[p + "A"], g[p + "D"], g[p + "Focus"], g[p + "Buy"], g[p + "Ded"], p === "a" || p === "l" ? soRange(sc, who) : 1);
     return soLand(p, r.succ, "Here", cap(g[p + "A"]) + " + " + cap(g[p + "D"]) + ", rolled " + r.dice.join(", ") + ": " + r.succ + (r.succ === 1 ? " success." : " successes.") + (r.comps ? " " + r.comps + " complication" + (r.comps > 1 ? "s." : ".") : ""));
   }
   if (k === "phone") {
@@ -370,6 +376,7 @@ onDlg("so", async b => {
               : "Stand up to " + c.name + "'s threat"
             : c.name + " asks: " + (g.text || "a request") + ". Resist it",
       push = {kind: "call", callId, attr: g[p + "A"], dept: g[p + "D"], diff, focus: "", assist: null, what, soc: {role: p, by: c.id}};
+    if ((p === "a" || p === "l") && soRange(sc, who) > 1) push.range = soRange(sc, who); // lies of theirs that are believed (p. 281)
     if (p === "r" || p === "t") push.res = {name: c.name, side: soSide(c), set: diff, soc: true};
     b.disabled = true;
     if (!(await pushTo(who, push))) {
@@ -377,6 +384,7 @@ onDlg("so", async b => {
       return soMsg("Not open on their phone: roll here or type it.");
     }
     askSave(who, "call", callId, push);
+    g.calls = Object.assign({}, g.calls, {[callId]: p}); // so a re-roll of it replaces the first dice
     if (p === "l" || p === "t") g.tool[p + "How"] = "phone";
     else g[p + "How"] = "phone";
     addLog("Called for a roll from " + who.name + ": " + push.what + ", " + cap(g[p + "A"]) + " + " + cap(g[p + "D"]) + ".", sc.id);
@@ -395,15 +403,16 @@ onDlg("so", async b => {
 // Threat for all of it (thr): their choice (p. 264)
 function soPayDice(who, n, thr) {
   const cost = BUY[n] || 0;
-  if (soSide(who) !== "crew") {
-    threatSpent(Math.min(state.threat, cost)); // The Will of the Prophets (play.js)
-    state.threat = Math.max(0, state.threat - cost);
-    return;
-  }
-  const m = thr ? 0 : Math.min(state.momentum, cost);
+  const crew = soSide(who) === "crew",
+    m = crew && !thr ? Math.min(state.momentum, cost) : 0,
+    pay = threatPay(who, cost - m, state.threat, crew, ptPays(who)); // an NPC's Personal Threat too (pp. 346 and 347)
+  if (!pay.ok) return false;
   state.momentum -= m;
-  state.threat += cost - m;
+  npcPay(who, pay);
+  return true;
 }
+// the most the asker's side can put into the cost: what they won by, and the pool (or Threat)
+const soMomMax = (c, short) => Math.min(12, Math.max(0, short) + (soSide(c) === "crew" ? state.momentum : state.threat));
 function soApply() {
   const g = dlg.so,
     c = charById(g.id),
@@ -418,17 +427,19 @@ function soApply() {
     line = name + " resists " + c.name + "'s request.";
     sc.refused = list(sc.refused).concat({tgt: g.tgt, text: String(g.text).trim().toLowerCase(), sig: soSig(sc, g.tgt)});
   } else {
-    const gain = soGain(soSide(c), diff - g.rSucc),
-      mom = g.mom || 0,
+    // the Momentum the asker's side spends on the cost comes from what they just won, then the pool, or Threat (p. 261)
+    const short = diff - g.rSucc,
+      mom = Math.min(g.mom || 0, soMomMax(c, short)),
+      from = Math.max(0, mom - short),
       cost = g.aSucc + add.fixed + Math.floor(mom / 2);
-    // the Momentum the asker's side spent on the cost
-    if (mom) {
-      if (soSide(c) === "crew") state.momentum = Math.max(0, state.momentum - mom);
+    if (from) {
+      if (soSide(c) === "crew") state.momentum = Math.max(0, state.momentum - from);
       else {
-        threatSpent(Math.min(state.threat, mom));
-        state.threat = Math.max(0, state.threat - mom);
+        threatSpent(from);
+        state.threat = Math.max(0, state.threat - from);
       }
     }
+    const gain = soGain(soSide(c), Math.max(0, short - mom));
     if (g.pick === "comply") line = name + " gives in to " + c.name + "'s request" + (gain ? "; " + gain : "") + ".";
     else if (g.pick === "refuse") {
       if (T && isCrew(T)) {
@@ -460,6 +471,9 @@ function soApply() {
 function socialPhoneResult(c, a, ask) {
   const g = dlg.so,
     s = ask && ask.push && ask.push.soc;
+  // a re-roll of a call that has already come back (its ask is gone)
+  const again = !s && g && g.calls && g.calls[String(a.callId || "")];
+  if (again && typeof a.tot === "number" && (again === "l" || again === "t" ? g.tool : true)) return soLand(again, a.tot, "On their phone", "re-rolled on their phone: " + a.tot + (a.tot === 1 ? " success." : " successes."));
   if (!s || !g || g.id !== s.by || typeof a.tot !== "number") return;
   const p = s.role;
   if ((p === "l" || p === "t" ? g.tool && g.tool[p + "How"] : g[p + "How"]) !== "phone") return;
@@ -732,7 +746,7 @@ function lieCheckItems() {
       text: lies.length
         ? lies.map(t => (charById(t.by) || {}).name + " lied: " + t.name + ". To see through it, " + c.name + " needs " + ((t.ls || 0) + soFat(c)) + " or more successes.").join(" ") + " Call for a roll; whatever fits how they look."
         : "No secret lie was told to them. Call for a roll anyway, so the table can't tell.",
-      btns: lies.length ? [["Seen through", "lc", "seen", x.id, 1], ["Still believed", "lc", "done", x.id]] : [["Done", "lc", "done", x.id, 1]]
+      btns: lies.length ? lies.map((t, i) => [lies.length > 1 ? "Seen through: " + t.name : "Seen through", "lc", "seen:" + t.id, x.id, i ? 0 : 1]).concat([[lies.length > 1 ? "Done" : "Still believed", "lc", "done", x.id]]) : [["Done", "lc", "done", x.id, 1]]
     });
   }
   return out;
@@ -740,16 +754,19 @@ function lieCheckItems() {
 function lieCheckAct(id, v) {
   const x = list(state.lieChecks).find(y => y.id === id);
   if (!x) return;
-  state.lieChecks = state.lieChecks.filter(y => y !== x);
   const c = charById(x.charId),
-    sc = state.scenes.find(s => s.id === x.sceneId);
-  if (v === "seen" && c && sc) {
+    sc = state.scenes.find(s => s.id === x.sceneId),
+    // each lie is its own opposed task (p. 280): one button a lie, and the check stays while others are left to judge
+    one = String(v).startsWith("seen:") ? String(v).slice(5) : "",
+    mine = t => t.k === "lie" && t.secret && c && t.tgt === c.id;
+  if (!(one && sc && list(sc.social).some(t => mine(t) && t.id !== one))) state.lieChecks = state.lieChecks.filter(y => y !== x);
+  if (one && c && sc) {
     // found out (p. 281): the lie's trait goes, and the liar takes a complication
-    for (const t of list(sc.social).filter(t => t.k === "lie" && t.secret && t.tgt === c.id)) {
+    for (const t of list(sc.social).filter(t => mine(t) && t.id === one)) {
       const by = charById(t.by);
       addLog(c.name + " sees through " + (by ? by.name : "a") + "'s lie: " + t.name + ". " + (by ? by.name : "The liar") + " takes a complication (p. 281).", sc.id);
     }
-    sc.social = list(sc.social).filter(t => !(t.k === "lie" && t.secret && t.tgt === c.id));
+    sc.social = list(sc.social).filter(t => !(mine(t) && t.id === one));
     renderScene();
   }
   save();

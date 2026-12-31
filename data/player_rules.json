@@ -886,7 +886,7 @@
    ]
   },
   "ship": {
-   "base": "e67592c1e5",
+   "base": "75f15b4f14",
    "title": "Starship combat: a round",
    "steps": [
     "You get one turn each round, at one station. An NPC ship gets one turn for each point of its Scale (p. 296).",

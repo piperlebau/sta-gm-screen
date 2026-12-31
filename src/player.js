@@ -708,7 +708,7 @@ function openRoll(call, atk) {
       ${numStep("rDiff", "Difficulty (ask the GM)", 1, 0, 9)}</span><span>${numStep("rBuy", "Extra dice bought", 0, 0, 3)}</span></div>
       ${chk("rUseM", "Pay with Momentum first, then add Threat", true)}<div id="rTal" hidden></div><details id="rMore">
       <summary>More options: Determination, talents, complication range</summary><div class="two"><span>
-      ${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>${numStep("rRange", "Complication range", 1, 1, 5)}</span></div>
+      ${numStep("rFree", "Free dice from talents", 0, 0, 3)}</span><span>${numStep("rRange", "Complication range", (call && call.range) || 1, 1, 5)}</span></div>
       ${chk("rPO", "Spend 1 Determination on a value or Directive that fits: one die is set to 1", false, !(holdsDet(c) && c.det > 0 && (detUsable(c, !!pub.trauma).length || (pub.directives || []).length)))}${
         call && call.opp
           ? ""
@@ -761,7 +761,7 @@ function setup() {
     melee = !!(roll.atk && /melee/i.test((roll.atk.weapon || {}).type || "")),
     // Fatigued +1 (Core p. 278); within Reach of an enemy +1 unless it's a melee attack (p. 286); a second major action +1 (p. 289)
     base =
-      Math.max(0, num("rDiff", 1)) + (call && (call.opp || call.soc) ? 0 : (isFatigued(c) ? 1 : 0) + reachDiff(c, melee) + (xmaj ? EXTRA_MAJOR.diff : 0));
+      Math.max(0, num("rDiff", 1)) + (call && (call.opp || call.soc) ? 0 : (isFatigued(c) ? 1 : 0) + reachDiff(c, melee) + (xmaj ? EXTRA_MAJOR.diff : 0)); // a request's number holds the resister's Reach already (social.js soFat)
   roll.tal = roll.tal || {};
   if ($("#rTal")) talentRead(roll.tal);
   // the player's talents that bear on this roll (talentfx.js): ticked ones change the numbers here
@@ -830,7 +830,7 @@ function setup() {
     one: tm.one,
     auto: tm.auto,
     xmaj,
-    reach: call && call.opp ? 0 : reachDiff(c, melee),
+    reach: call && (call.opp || call.soc) ? 0 : reachDiff(c, melee),
     tm,
     rows
   };
@@ -914,6 +914,7 @@ function rollInfo() {
   }
   $("#rCost").textContent =
     (s.fat.on && socFirst() ? "Fatigued: 1 success less (Core p. 256). " : "") +
+    (socFirst() && reachDiff(me, false) ? "Within Reach of an enemy: 1 success less (Core p. 286). " : "") +
     (s.fat.on && !(roll.call && (roll.call.opp || roll.call.soc)) ? "Fatigued: Difficulty " + s.diff + " includes +1. " : "") +
     (s.reach ? "Within Reach of an enemy: +1. " : "") +
     (s.xmaj ? "Second major action: +1, and " + extraMajorCost(me, pAtk()) + " Momentum" + (swiftOne(me, pAtk()) ? " (Fire at Will, if the first was also an Attack)" : "") + ". " : "") +
@@ -984,7 +985,7 @@ function tally() {
   if (as && as.reroute) t.comps *= 2; // Reroute Power: each complication counts as two (Core p. 185)
   // defending in an opposed task while Fatigued: 1 less success, or none with the shut-down attribute (Core pp. 256 and 278)
   if (roll.call && roll.call.opp) t.total = defendSuccesses(t.total, pub.me, s.attr);
-  if (socFirst()) t.total = defendSuccesses(t.total, pub.me, s.attr);
+  if (socFirst()) t.total = Math.max(0, defendSuccesses(t.total, pub.me, s.attr) - reachDiff(pub.me, false)); // and 1 less within Reach (p. 286)
   // Wrote the Book (Technical Manual p. 11): Determination spent on a successful Engineering task doubles its Momentum
   if (detRoll(pub.me, {spent: !!roll.detSpent, ok: t.ok, dept: pDeptKey()}).double) t.mom *= 2;
   if (socRole()) t.mom = 0;
@@ -1009,10 +1010,24 @@ function lineOf(t) {
       : "failure, " + (roll.s.diff - t.total) + " short.")
   );
 }
+// after a success, Momentum from the pool may be spent with the roll's own (Core p. 261). It leaves the pool as it is added;
+// what isn't spent goes back (free: what is unspent now)
+function pDrawHtml(free) {
+  const n = roll.drawn || 0,
+    have = (pub && pub.momentum) || 0;
+  if (!have && !n) return "";
+  return html`<div class="rSec"><div class="rSpend${n ? " on" : ""}"><span><b>Use the group pool too</b><small>The pool has ${have}. What you don't spend goes back.</small></span><button type="button" class="stepB" data-r="draw" data-d="-1" aria-label="One less from the pool"${n && free > 0 ? "" : " disabled"}>−</button><output aria-label="From the pool">${n}</output><button type="button" class="stepB" data-r="draw" data-d="1" aria-label="One more from the pool"${have ? "" : " disabled"}>+</button></div></div>`;
+}
+function pDrawBack() {
+  const n = roll && roll.drawn && !roll.banked ? Math.min(roll.drawn, Math.max(0, (roll.mom || 0) - (roll.used || 0))) : 0;
+  if (roll) roll.drawn = 0;
+  if (n) send({t: "draw", d: -n});
+}
+$("#dlg").addEventListener("close", pDrawBack);
 // Momentum spends after a task (Core p. 260), as on the GM screen (roller.js SPENDS): [key, name, cost each, what it does]
 const PSPENDS = [
   ["info", "Obtain Information", 1, "1 each: a question for the GM"],
-  ["trait", "Create a trait", 2, "2: a new advantage; tell the GM. Once per task (p. 261)", 1],
+  ["trait", "Create a trait", 2, "2: add a trait that follows from this task, or change, strengthen or remove one; tell the GM. Once per task, and once a round in a conflict (pp. 260, 261)", 1],
   ["other", "Something else", 1, "1 each: any other spend"]
 ];
 const pSpent = () => PSPENDS.reduce((a, [k, , each]) => a + ((roll.spend || {})[k] || 0) * each, 0);
@@ -1032,14 +1047,15 @@ function showResult() {
     c = pub.me,
     a = roll.atk,
     as = roll.call && roll.call.assist;
-  roll.mom = t.mom;
+  if (!t.ok) pDrawBack();
+  roll.mom = t.mom + (roll.drawn || 0); // with what was added from the pool (Core p. 261)
   roll.comps = t.comps;
-  const left = Math.max(0, t.mom - roll.used);
+  const left = Math.max(0, roll.mom - roll.used);
   // the answer first (mockups F3 and F4): the verdict, then each die with what it scored and why
   // ship: the ship's die, whose range is 2 wider on a prototype (Experimental Vessel, p. 216)
   const capOf = (v, tg, d, f, ship) => {
     const sc = scoreDie(v, tg, d, f),
-      r = ship && as && as.proto ? s.range + 2 : s.range;
+      r = ship && as && as.proto ? Math.min(MAX_RANGE, s.range + 2) : s.range;
     let x = sc === 2 ? "2 successes" : sc === 1 ? "1 success" : "Miss",
       y = sc === 2 ? (v === 1 ? "a 1 counts twice" : "a focus, and " + v + " is at or under " + d) : sc === 1 ? v + " is at or under " + tg : v + " is over " + tg;
     if ((ship ? t.compA : t.comp)(v)) {
@@ -1087,13 +1103,13 @@ function showResult() {
   // someone resisted this call (the GM's Call for a roll, opposed.js): they won if it failed, 1 Momentum per success short
   const rs = roll.call && roll.call.res;
   if (rs && !rs.soc && !t.ok && oppGain(s.diff, t.total, rs.tie))
-    h += html`<p class="alert">${rs.name} won the opposed task and gains ${oppGain(s.diff, t.total, rs.tie)} Momentum: ${rs.side === "gm" ? "the GM adds it to Threat" : "it goes to the Momentum pool"} (Core p. 256).</p>`;
+    h += html`<p class="alert">${rs.name} won the opposed task and gains ${oppGain(s.diff, t.total, rs.tie)} Momentum: ${rs.side === "gm" ? "the GM may spend it now, and the rest goes to Threat" : "they may spend it now, and the rest goes to the Momentum pool"} (Core p. 256).</p>`;
   if (sh)
     h += !t.ok
       ? '<p class="alert">Miss.</p>'
       : roll.hitSent
         ? html`<p class="out">${roll.spendText || "Hit sent to the GM."}</p>`
-        : shotSpendHtml(sh, t.mom);
+        : pDrawHtml(left) + shotSpendHtml(sh, roll.mom);
   if (a) {
     if (!t.ok)
       h +=
@@ -1119,6 +1135,7 @@ function showResult() {
         }<div class="trkBtns"><button type="button" class="btn pri" data-r="hit">Send the hit to the GM</button></div></div>`;
     }
   }
+  if (t.ok && !sh && !op && !socRole() && !roll.banked && !roll.rerolling) h += pDrawHtml(left - (a ? 0 : pSpent()));
   h += pRecoverHtml(t.ok, left) + pDetHtml(t);
   if (left && !roll.banked && !sh && !op && !a && !roll.rerolling) {
     const sp = (roll.spend = roll.spend || {info: 0, trait: 0, other: 0});
@@ -1181,6 +1198,8 @@ function showResult() {
 }
 const pDeptKey = () => ($("#rDept") && !pRepOn() ? $("#rDept").value : "");
 // after the roll (rules.js detRoll): Wrote the Book's doubled Momentum, Unyielding Resolve, Deep Determination
+// what this roll can put toward Deep Determination: its Momentum not yet spent or saved
+const pDeepOwn = () => (roll.banked ? 0 : Math.min(DEEP_COST, Math.max(0, (roll.mom || 0) - (roll.used || 0) - pSpent())));
 function pDetHtml(t) {
   const c = pub.me,
     dr = detRoll(c, {spent: !!roll.detSpent, ok: t.ok, canSpend: c.det > 0 && (detUsable(c, !!pub.trauma).length || (pub.directives || []).length) > 0, dept: pDeptKey()});
@@ -1189,8 +1208,8 @@ function pDetHtml(t) {
       ? html`<p class="sub">Unyielding Resolve: you spent Determination and the task still failed. Once you won't re-roll, you regain the point (Species p. 14).</p><div class="cardBtns"><button type="button" class="btn" data-r="uy">Regain the point</button></div>`
       : ""
   }${
-    dr.deep && !roll.deepDone && (pub.momentum || 0) >= DEEP_COST
-      ? html`<p class="sub">Deep Determination: you could have spent Determination here and didn't. Once a mission, ${DEEP_COST} Momentum from the pool buys 1 (Species p. 68).</p><div class="cardBtns"><button type="button" class="btn" data-r="deep">${DEEP_COST} Momentum for 1 Determination</button></div>`
+    dr.deep && !roll.deepDone && pDeepOwn() + (pub.momentum || 0) >= DEEP_COST
+      ? html`<p class="sub">Deep Determination: you could have spent Determination here and didn't. Once a mission, ${DEEP_COST} Momentum buys 1, from this roll first, then the pool (Species p. 68).</p><div class="cardBtns"><button type="button" class="btn" data-r="deep">${DEEP_COST} Momentum for 1 Determination</button></div>`
       : ""
   }`;
 }
@@ -1271,7 +1290,8 @@ onDlg("r=shotsend", async b => {
   const x = shotPick();
   if (x.left < 0) return;
   b.disabled = true;
-  if (await send({t: "shotspend", sid: roll.call.shot.sid, add: x.add, dev: x.dev, per: x.per, area: x.area})) {
+  if (await send({t: "shotspend", sid: roll.call.shot.sid, add: x.add, dev: x.dev, per: x.per, area: x.area, draw: roll.drawn || 0})) {
+    roll.drawn = 0; // spent, or saved with the rest as the GM applies the hit
     roll.hitSent = true;
     roll.spendText = "Sent to the GM: " + shotLine(x) + ". The GM applies the hit.";
     showResult();
@@ -1283,14 +1303,16 @@ function pRecoverHtml(ok, left) {
   const c = pub.me,
     done = roll.recov || 0,
     op = roll.call && (roll.call.opp || roll.call.shot || roll.call.soc);
-  if (!ok || op || roll.banked || done >= RECOVER.max || left < RECOVER.cost) return "";
-  const who = (recoverOk(c, c) && c.stress > 0 ? [{id: c.id, name: "You"}] : []).concat(
-    ((pub.scene || {}).turns || []).filter(t => t.crew && t.id !== c.id)
+  if (!ok || op || roll.banked || done >= RECOVER.max) return "";
+  const attr = String((roll.s && roll.s.attr) || ($("#rAttr") && $("#rAttr").value) || ""),
+    ally = recoverCost(c, "ally", attr, speciesName(c)); // Amiable: 1 for an ally's (Species p. 20)
+  const who = (recoverOk(c, c) && c.stress > 0 && left >= RECOVER.cost ? [{id: c.id, name: "You"}] : []).concat(
+    left >= ally ? ((pub.scene || {}).turns || []).filter(t => t.crew && t.id !== c.id) : []
   );
   if (!who.length) return "";
-  const most = Math.min(RECOVER.max - done, Math.floor(left / RECOVER.cost));
-  return html`<div class="atkBox"><label for="pRecW">Recover Stress: 2 Momentum each</label><select id="pRecW">${who.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>
-    <label for="pRecN">How much</label><select id="pRecN">${Array.from({length: most}, (_, i) => html`<option value="${i + 1}">${i + 1} for ${(i + 1) * RECOVER.cost} Momentum</option>`)}</select>
+  const most = Math.min(RECOVER.max - done, Math.floor(left / ally));
+  return html`<div class="atkBox"><label for="pRecW">Recover Stress, for you or an ally who can hear you: 2 Momentum each${ally < RECOVER.cost ? " (Amiable: 1 each for an ally)" : ""}</label><select id="pRecW">${who.map(x => html`<option value="${x.id}">${x.name}</option>`)}</select>
+    <label for="pRecN">How much</label><select id="pRecN">${Array.from({length: most}, (_, i) => html`<option value="${i + 1}">${i + 1}${ally < RECOVER.cost ? "" : " for " + (i + 1) * RECOVER.cost + " Momentum"}</option>`)}</select>
     <div class="trkBtns"><button type="button" class="btn" data-r="recover">Recover Stress</button></div></div>`;
 }
 function sendResult(verb) {
@@ -1490,10 +1512,12 @@ onDlg("r", async b => {
   }
   if (a === "uy" || a === "deep") {
     b.disabled = true;
-    if (!(await send({t: "detroll", k: a === "uy" ? "unyielding" : "deep"}))) {
+    const own = a === "deep" ? pDeepOwn() : 0;
+    if (!(await send({t: "detroll", k: a === "uy" ? "unyielding" : "deep", own}))) {
       b.disabled = false;
       return;
     }
+    roll.used = (roll.used || 0) + own;
     roll[a === "uy" ? "uyDone" : "deepDone"] = true;
     return showResult();
   }
@@ -1552,14 +1576,16 @@ onDlg("r", async b => {
     return;
   }
   if (a === "recover") {
-    const n = clamp(+$("#pRecN").value || 1, 1, RECOVER.max - (roll.recov || 0)),
-      who = $("#pRecW").value;
+    const who = $("#pRecW").value,
+      each = recoverCost(pub.me, who, String((roll.s && roll.s.attr) || ""), speciesName(pub.me)),
+      n = Math.min(clamp(+$("#pRecN").value || 1, 1, RECOVER.max - (roll.recov || 0)), Math.floor(Math.max(0, roll.mom - roll.used) / each));
+    if (n < 1) return;
     b.disabled = true;
-    if (!(await send({t: "recover", who, n}))) {
+    if (!(await send({t: "recover", who, n, cost: n * each}))) {
       b.disabled = false;
       return;
     }
-    roll.used += n * RECOVER.cost;
+    roll.used += n * each;
     roll.recov = (roll.recov || 0) + n;
     showResult();
     return;
@@ -1591,6 +1617,7 @@ onDlg("r", async b => {
     b.disabled = true;
     if (await send({t: "bank", n})) {
       roll.banked = true;
+      roll.drawn = 0;
       b.textContent = n + " sent to the pool";
     }
     return;
@@ -1604,6 +1631,15 @@ onDlg("r", async b => {
       showResult();
     } else b.disabled = false;
     return;
+  }
+  if (a === "draw") {
+    const d = +b.dataset.d;
+    if (d < 0 && !(roll.drawn > 0)) return;
+    b.disabled = true;
+    if (!(await send({t: "draw", d}))) return (b.disabled = false);
+    roll.drawn = (roll.drawn || 0) + d;
+    pub.momentum = clamp(((pub && pub.momentum) || 0) - d, 0, 6); // the next update from the GM's page says the same
+    return showResult();
   }
   if (a === "sp") {
     const sp = (roll.spend = roll.spend || {info: 0, trait: 0, other: 0});
@@ -1639,7 +1675,7 @@ function lastAtk() {
 // a target's position as the GM marked it (Core pp. 288 and 289): guarded, prone (rules.js attackStance)
 const pAtkStance = (t, m) =>
   attackStance(
-    {stance: Object.assign({}, t.prone ? {prone: true} : {}, t.guard ? {guard: {round: 0}} : {})},
+    {stance: Object.assign({}, t.prone ? {prone: true} : {}, t.guard ? {guard: {round: 0}} : {}), hard: !!t.hard},
     {melee: m, far: !!($("#pFar") && $("#pFar").checked), cover: !m && $("#pO").checked}
   );
 function atkDlg() {
@@ -2266,7 +2302,7 @@ const gearAskPicks = () =>
 function gearAskCount() {
   const c = pub.me,
     picks = gearAskPicks(),
-    cost = gearCost(picks, {wt: PWEAPONS(), now: true, drawn: c.drawn, role: c.role}),
+    cost = gearCost(picks, {wt: PWEAPONS(), now: true, drawn: c.drawn, role: rolesOf(c)}),
     add = picks.map(p => gearPickInfo(p, PWEAPONS())).filter(i => i && (i.kind === "item" || i.kind === "weapon")),
     over = gearOverList(list(c.gear && c.gear.carried).concat(add.map(i => ({large: !!i.large, count: i.count})))),
     b = $('#dlgBody [data-pgear="send"]');

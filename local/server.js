@@ -152,7 +152,7 @@ function publicView(charId) {
       // someone not of the crew is here to talk with: the phone offers "Is someone lying?" (Core p. 282), and says when
       // the GM made each check cost 1 Threat
       talk: chars.some(c => c.sceneId === sc.id && !c.defeated && !crew(c) && c.kind !== "ship" && !veiled(c) && !cloakHid(c, all)), lieCost: !!sc.lieCost, traits: (sc.traits || []).map(t => ({name: t.name, potency: t.potency || 1})),
-      turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !veiled(c) && !cloakHid(c, all) && !(c.kind === "ship" && c.side !== "gm")).map(c => Object.assign({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c)}, c.ally && !crew(c) ? {ally: true} : {}, c.unctl && (c.kind === "support" || c.ally) ? {noTurn: true} : {}, c.stance && c.stance.prone ? {prone: true} : {}, c.stance && c.stance.guard ? {guard: true} : {}))} : null
+      turns: chars.filter(c => c.sceneId === sc.id && !c.defeated && !veiled(c) && !cloakHid(c, all) && !(c.kind === "ship" && c.side !== "gm")).map(c => Object.assign({id: c.id, name: c.name, acted: !!c.acted, crew: crew(c)}, c.ally && !crew(c) ? {ally: true} : {}, c.unctl && (c.kind === "support" || c.ally) ? {noTurn: true} : {}, c.stance && c.stance.prone ? {prone: true} : {}, c.stance && c.stance.guard ? {guard: true} : {}, (c.special || []).some(x => /^hyper-?agile\b/i.test(String((x && x.name) || ""))) ? {hard: 1} : {}))} : null
   };
 }
 

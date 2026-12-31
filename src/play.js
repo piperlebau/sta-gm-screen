@@ -387,7 +387,7 @@ function valueDlg(c) {
             give: "The Commanding Officer spends 1 so someone they can communicate with gains 1. It needn't come from a value. Core p. 135.",
             bwspend: "Once an adventure, spend 1 with no value that fits. Nothing goes in the personal log. Species p. 109.",
             bwgain: "Once an adventure, when they are attacked, or someone acts directly to hinder or defy them. Nothing goes in the personal log. Species p. 109.",
-            counsel: "Once a mission, the counselor spends a scene with them. At its end they rewrite the value now, not at the mission's end, and gain 1. Core p. 138."
+            counsel: "Once a mission, the counselor spends a scene with a character who challenged a value this mission (not one left crossed out from an earlier mission). At its end they may rewrite it now, not at the mission's end, and gain 1. Core p. 138."
           }[act]
         : act === "spend"
           ? "Spend when a value or Directive fits what they are doing. Core p. 262."
@@ -509,7 +509,12 @@ function valFree(c, act, how) {
     c.det -= 1;
     const st = /special technique/i.test(how) ? $("#vTal").value.trim() : "",
       got = st && stGrant(c, st, c.sceneId);
-    text = c.name + " spent Determination with no value (Because We Feel Like It, Species p. 109): " + how + (got ? ", " + st.slice(0, 60) + " for the rest of the scene" : "") + ". Now " + c.det + " of 3.";
+    // the two that give a second benefit aren't tied to a value, so they can be used here too
+    const amb = $("#vAmb") && $("#vAmb").checked ? $("#vAmb2").value : "",
+      coch = $("#vCoch") && $("#vCoch").checked ? $("#vCoch2").value : "";
+    if (amb) state.threat += 3;
+    if (coch) detUse(c, "cochrane");
+    text = c.name + " spent Determination with no value (Because We Feel Like It, Species p. 109): " + how + (amb ? ", and " + amb + " (Superior Ambition: +3 Threat)" : "") + (coch ? ", and " + coch + " (Cochrane Medal of Excellence)" : "") + (got ? ", " + st.slice(0, 60) + " for the rest of the scene" : "") + ". Now " + c.det + " of 3.";
     if (how === SPIRIT) {
       state.momentum = Math.min(6, state.momentum + 3);
       text += " The pool is now " + state.momentum + ".";
@@ -788,7 +793,7 @@ const sideOf = c => ((isShip(c) ? c.side !== "gm" : crewSide(c)) ? "crew" : "gm"
 // whose turn it is: "crew", "gm" or "" (anyone). A campaign saved before 12-16 has only the offer: the other side's.
 const turnOf = sc => (sc.turn != null ? sc.turn : sc.init && sc.init.side ? (sc.init.side === "crew" ? "gm" : "crew") : "");
 // who can still take a turn: not an uncontrolled character (rules.js noTurn). Players' ships don't take turns (their crew do); NPC ships take as many as their Scale (pp. 296 and 348; p. 298 lets the GM take fewer for very large ships)
-const takesTurns = x => !(isShip(x) && x.side !== "gm") && !noTurn(x);
+const takesTurns = x => !(isShip(x) && x.side !== "gm") && !noTurn(x) && !(x.kind === "pc" && state.chars.some(s => s.playedBy === x.id && s.sceneId === x.sceneId)); // nor a main character whose player is playing someone else here (Core p. 144)
 const left = (sc, side) => state.chars.some(x => x.sceneId === sc.id && !x.defeated && !x.acted && takesTurns(x) && sideOf(x) === side);
 function turnDone(c) {
   // a revived character's Stun Injury goes at the end of their next turn (Core p. 292)
@@ -953,8 +958,10 @@ function turnInit(c) {
     turnDone(c);
     patience(c);
     if (c.stag) {
-      c.stag = false; // Staggered (p. 351): the turn it lost has passed
-      addLog(c.name + " is no longer Staggered.", c.sceneId);
+      // Staggered (p. 351) in its own turn, by a counterattack: that turn isn't the one it loses
+      const own = c.stag === "own";
+      c.stag = own;
+      if (!own) addLog(c.name + " is no longer Staggered.", c.sceneId); // the turn it lost has passed
     }
   } else if (undone) {
     const sc = state.scenes.find(x => x.id === c.sceneId);
@@ -1205,8 +1212,8 @@ function playerDetGive(a, c) {
 function playerDetRoll(a, c) {
   if (!c || c.kind !== "pc") return;
   if (a.k === "unyielding" && detRoll(c, {spent: true, ok: false}).unyielding) detGain(c, "Unyielding Resolve: the task failed, Species p. 14");
-  else if (a.k === "deep" && detRoll(c, {ok: true, canSpend: true}).deep && state.momentum >= DEEP_COST) {
-    state.momentum -= DEEP_COST;
+  else if (a.k === "deep" && detRoll(c, {ok: true, canSpend: true}).deep && state.momentum + clamp(parseInt(a.own, 10) || 0, 0, DEEP_COST) >= DEEP_COST) {
+    state.momentum -= DEEP_COST - clamp(parseInt(a.own, 10) || 0, 0, DEEP_COST); // the roll's own Momentum first (a.own), the rest from the pool
     detUse(c, "deep");
     detGain(c, "Deep Determination: " + DEEP_COST + " Momentum, once a mission, Species p. 68");
   } else return;

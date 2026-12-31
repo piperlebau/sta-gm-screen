@@ -782,6 +782,7 @@
   "talents": [
    {
     "name": "Predator's Insight",
+     "excludes": "Threat Awareness",
     "text": "Studying a person or starship successfully makes creating a trait for a weakness you spotted cost 1 less. Requires Post-Vahar'ai.",
     "page": 63,
     "requirement": "Kelpien, Post-Vahar'ai trait",
@@ -789,6 +790,7 @@
    },
    {
     "name": "Threat Awareness",
+     "excludes": "Predator's Insight",
     "text": "When each scene starts, if Threat is more than double the player count, the group pool gains 1 Momentum. Requires Pre-Vahar'ai.",
     "page": 63,
     "requirement": "Kelpien, Pre-Vahar'ai trait",

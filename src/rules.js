@@ -445,7 +445,7 @@ function shipHit(c, o, rnd) {
   if (breaches && o.hy && o.hy.left) {
     breaches++;
     o.hy.left = false;
-    out.push("High Yield adds a breach.");
+    out.push("High Yield adds a breach (or the attacker may raise the Potency of one it caused by 1 instead).");
   }
   if (breaches) {
     const pick = o.sys || "",
@@ -1314,7 +1314,11 @@ function attackStance(T, o) {
     out.diff++;
     out.why.push("guarded: +1 Difficulty");
   }
-  if (!melee && npcRules(T).hyperAgile) {
+  // (the phone gets only that the target is hard to hit, never the rule's name: server.js turns)
+  if (!melee && T && T.hard) {
+    out.diff++;
+    out.why.push("hard to hit: +1 Difficulty");
+  } else if (!melee && npcRules(T).hyperAgile) {
     out.diff++;
     out.why.push("Hyper-Agile: +1 Difficulty for a ranged attack (p. 351)");
   }
@@ -1355,6 +1359,8 @@ const repTask = (c, attr) => ({target: (((c && c.attributes) || {})[attr] || 0) 
 // an ally who can hear; a Fatigued character can't clear their own this way (an ally can). Rest outside conflict: a
 // breather 4, a break 8, sleep all of it; the GM may give less in poor conditions, more in good ones.
 const RECOVER = {cost: 2, max: 3};
+// Amiable (Species p. 20): 1 for an ally's Stress after a success with Presence
+const recoverCost = (c, who, attr, sp) => (who && who !== c && who !== (c && c.id) && attr === "presence" && (hasTalent(c, "Amiable") || /^bolian$/i.test(String(sp || ""))) ? 1 : RECOVER.cost);
 const recoverOk = (roller, who) => !!who && (who !== roller || !isFatigued(roller));
 const REST = {breather: 4, break: 8, sleep: 99};
 function recoverStress(c, n) {
@@ -1372,7 +1378,7 @@ const DET_MAX = 3;
 const holdsDet = c => !!c && (c.kind === "pc" || (c.kind === "support" && list(c.values).length > 0));
 // roles (Core pp. 135 to 138), from c.role or Multi-Discipline's extra role benefit (p. 157: never Commanding Officer). The commanding officer is
 // also whoever the GM named at the last mission's end (state.coId, develop.js), passed as co.
-const ROLE_RE = {co: /^commanding officer$/, xo: /^executive officer$/, counselor: /^((ship|station)'?s )?counsel+or$/};
+const ROLE_RE = {doctor: /^(ship|station)'?s doctor$/, co: /^commanding officer$/, xo: /^executive officer$/, counselor: /^((ship|station)'?s )?counsel+or$/};
 const roleWord = s =>
   String(s || "")
     .trim()
@@ -1488,8 +1494,12 @@ const EXTRA_MAJOR = {cost: 2, diff: 1};
 // Fire at Will (Core p. 161): 1 instead of 2 when both major actions are Attacks. The app knows only this one is, so the
 // roller says so beside the cost
 const swiftOne = (c, attack) => !!attack && hasTalent(c, "Fire at Will");
-const extraMajorCost = (c, attack) => EXTRA_MAJOR.cost - (swiftOne(c, attack) ? 1 : 0);
-const directCost = leader => (hasTalent(leader, "Crisis Management") ? 0 : 1);
+const swiftNpc = c => !!c && c.kind !== "pc" && c.kind !== "support" && npcRules(c).swift;
+const extraMajorCost = (c, attack) => EXTRA_MAJOR.cost - (swiftOne(c, attack) || swiftNpc(c) ? 1 : 0);
+const extraMajorDiff = c => (swiftNpc(c) ? 0 : EXTRA_MAJOR.diff);
+// Direct for free: Crisis Management; Tactical Voice (Species p. 129)
+const freeDirect = c => ["Crisis Management", "Tactical Voice"].find(n => hasTalent(c, n)) || "";
+const directCost = leader => (freeDirect(leader) ? 0 : 1);
 const extraMajorUsed = (c, round) => !!c && !!round && c.xMaj === round;
 
 // opposed attack lost (pp. 256 and 290): the defender gains 1 Momentum per success short, and may spend 2 to Counterattack
@@ -1598,6 +1608,9 @@ function npcRules(c) {
     menacing: Math.min(9, numOf(/^menacing (\d+)/i)),
     initiative: clamp(numOf(/^initiative (\d+)/i) || 1, 1, 4),
     massive: !!find(/^massive\b/i),
+    swarm: numOf(/^swarm (\d+)/i), // Defeated by its Xth Injury (A&A p. 16)
+    // Always the Underdog; Quick, Efficient, and Deadly (A&A pp. 75 and 83): a second major action costs 1, with no +1
+    swift: !!find(/^always the underdog\b|^quick, efficient,? and deadly\b/i),
     // "Immune to Pain", or one entry naming several sources ("Immune to Fear and Pain")
     immunePain: sp.some(s => /^immune to\b/i.test(s.n) && /\bpain\b/i.test(s.n)),
     resilient: !!find(/^resilient\b/i),
@@ -1629,7 +1642,9 @@ function creatureProt(c, base) {
 const intensiveDepts = d => Object.fromEntries(Object.entries(d || {}).map(([k, v]) => [k, Math.max(1, +v || 0)]));
 // Massive (p. 368): three Injuries before it is Defeated; anyone else, the first Injury they don't avoid
 const MASSIVE_INJURIES = 3;
-const injuryDefeats = (c, count) => !npcRules(c).massive || count >= MASSIVE_INJURIES;
+// a Swarm X falls to its Xth (A&A p. 16)
+const injuriesTaken = c => (npcRules(c).massive ? MASSIVE_INJURIES : Math.max(1, npcRules(c).swarm));
+const injuryDefeats = (c, count) => count >= injuriesTaken(c);
 // Resilient (p. 352) and Fast Recovery (p. 350): a d20 at or under the creature's Fitness
 const fitnessRoll = (c, v) => {
   const f = ((c && c.attributes) || {}).fitness || 0;

@@ -14,9 +14,9 @@ const fightStart = c => {
 // it up, and the ship's die is rolled as usual. A Sublight craft (the Shuttlepod, p. 233) has no warp at all.
 const SC_POWER = {warp: "engines", regen: "structure"};
 const isSublight = c => list(c && c.traits).some(t => /^sublight$/i.test(String(t).trim()));
-const scPowerOff = (c, a) => isSmallCraft(c) && c.side !== "gm" && SC_POWER[a.k] && ((a.k === "warp" && isSublight(c)) || !rerouteOn(c, SC_POWER[a.k]));
+const scPowerOff = (c, a) => isSmallCraft(c) && !!SC_POWER[a.k] && ((a.k === "warp" && isSublight(c)) || (c.side !== "gm" && !rerouteOn(c, SC_POWER[a.k])));
 const scPowerNote = (c, a) =>
-  isSmallCraft(c) && c.side !== "gm" && SC_POWER[a.k]
+  isSmallCraft(c) && SC_POWER[a.k] && (c.side !== "gm" || (a.k === "warp" && isSublight(c)))
     ? a.k === "warp" && isSublight(c)
       ? " A sublight craft can't go to warp (p. 233)."
       : " A small craft needs power rerouted to " + cap(SC_POWER[a.k]) + " first (p. 232)" + (rerouteOn(c, SC_POWER[a.k]) ? ": it is." : ".")
@@ -188,7 +188,7 @@ function stationsDlg(c) {
           // an NPC ship has no Reserve Power but may still Warp, unless its Engines have an unpatched breach (Technical
           // Manual p. 19, the owner's answer 7 of 2026-12-10)
           const protoWarp = a.k === "warp" && c.cloaked && cloakProto(c), // the T'Liss's early cloak (p. 208)
-            off = protoWarp || (isSmallCraft(c) && SC_POWER[a.k] ? scPowerOff(c, a) : (a.reserve && c.side !== "gm" && !c.reserve) || (a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0)),
+            off = protoWarp || (a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0) || (isSmallCraft(c) && SC_POWER[a.k] ? scPowerOff(c, a) : a.reserve && c.side !== "gm" && !c.reserve),
             upOff = a.k === "shields" && c.cloaked && c.shieldsDown, // down while cloaked (p. 220)
             need = (a.target && !foes.length) || (a.noStruct && sepBlocked(c));
           return html`<div class="stAct"><p><b>${rare ? a.st + ": " + a.n : a.n}</b> ${a.roll ? html`<span class="sub">${cap(a.roll[0])} + ${cap(a.roll[1])}, Difficulty ${a.diff(c)}${a.assist ? ", assisted by " + cap(a.assist[0]) + " + " + cap(a.assist[1]) : ""}</span>` : ""}<br>${a.s}${scPowerNote(c, a)}</p><div class="cardBtns">${
@@ -206,7 +206,7 @@ function stationsDlg(c) {
                 }${a.k === "regen" ? html`</div><div class="two"><span>${field("stEng", "If rolled elsewhere: the roller's Engineering", 2, 0, 5)}</span><span>${field("stM", "Momentum spent, +2 shields each", 0, 0, 6)}</span>` : ""}`
               : a.sys
                 ? html`<label class="sr" for="stSys">System</label><select id="stSys">${rerouteSys(c).map(k => html`<option value="${k}">${cap(k)}</option>`)}</select>${isSmallCraft(c) ? html`<p class="hint">A small craft reroutes power only to enable Warp (Engines) or Regenerate Shields (Structure), with no other benefit (p. 232).</p>` : ""}<button type="button" class="btn" data-sta="${a.k}"${off ? " disabled" : ""}>Reroute</button>${moreBtn(crew, c)}${
-                    hasTalent(c, "Secondary Reactors") && !c.secUsed ? html`${immSel("stSec", 2, "Secondary Reactors (once a scene): keep Reserve Power")}` : ""
+                    c.side !== "gm" && hasTalent(c, "Secondary Reactors") && !c.secUsed ? html`${immSel("stSec", 2, "Secondary Reactors (once a scene): keep Reserve Power")}` : ""
                   }`
                 : a.alert
                   ? html`<label class="sr" for="stAlert">Alert status</label><select id="stAlert">${ALERTS.map(([k, n]) => html`<option value="${k}"${k === (c.alert || "none") ? " selected" : ""}>${n}</option>`)}</select><button type="button" class="btn" data-sta="alert">Declare</button>`
@@ -215,10 +215,12 @@ function stationsDlg(c) {
                   : a.cond
                 ? html`${a.cond === "dfire" && !list(c.conds).includes("dfire") && energyWeps(c).length > 1 ? html`<label class="sr" for="stDfW">Energy weapon</label><select id="stDfW">${energyWeps(c).map(w => html`<option>${w.name}</option>`)}</select>` : ""}<button type="button" class="btn" data-sta="${a.k}" aria-pressed="${String(list(c.conds).includes(a.cond))}"${(a.not && list(c.conds).includes(a.not)) || (a.cond === "mod" && !c.shields && !list(c.conds).includes("mod")) || (a.cond === "dfire" && !energyWeps(c).length) ? " disabled" : ""}>${list(c.conds).includes(a.cond) ? "Marked" + condWho(c, a.cond) + (condOld(c, a.cond) ? ", last round: take it again" : "") : "Mark it"}</button>`
                 : ""
-          }</div>${protoWarp ? html`<p class="hint">Its early cloak can't be used at warp (p. 208): decloak first.</p>` : off && !(isSmallCraft(c) && SC_POWER[a.k]) ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${
+          }</div>${protoWarp ? html`<p class="hint">Its early cloak can't be used at warp (p. 208): decloak first.</p>` : a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0 ? html`<p class="hint">An unpatched Engines breach stops an NPC ship going to warp (Technical Manual p. 19).</p>` : off && !(isSmallCraft(c) && SC_POWER[a.k]) ? html`<p class="hint">Reserve Power is used: Regain Power first.</p>` : ""}${
             a.k === "reveal" && state.chars.some(x => x.sceneId === c.sceneId && x.cloaked && x !== c && hasTalent(x, "Reduced Sensor Silhouette"))
               ? html`<p class="hint">A hidden ship here has Reduced Sensor Silhouette: detecting it is 1 harder (p. 225).</p>`
-              : ""
+              : a.k === "scan" && foes.some(x => hasTalent(x, "Reduced Sensor Silhouette"))
+                ? html`<p class="hint">Reduced Sensor Silhouette (${foes.filter(x => hasTalent(x, "Reduced Sensor Silhouette")).map(x => x.name).join(", ")}): scanning it is 1 harder too; add it in the roller (p. 225).</p>`
+                : ""
           }${a.k === "regain" ? allGotBtn(c, crew) : ""}${a.noStruct && sepBlocked(c) ? html`<p class="hint">Not with a Structure breach.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.cond === "dfire" && !energyWeps(c).length ? html`<p class="hint">It needs an energy weapon.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
           };
           const acts = STATION_ACTS.filter(a => (!a.held || list(c.conds).includes("tractor")) && (!a.show || a.show(c))),
@@ -367,6 +369,15 @@ onDlg("sta", b => {
   }
   const act = {kind: a.k, id: c.id, target: a.target && $("#stT") ? $("#stT").value : ""};
   if (b.dataset.ok) {
+    // rolled elsewhere: it costs the same as a roll here (shipActRoll)
+    if (a.k === "regen" && c.side !== "gm") {
+      if (isSmallCraft(c)) rerouteUse(c, SC_POWER.regen);
+      else c.reserve = false;
+    }
+    if (a.k === "regain") {
+      c.regainTries = (c.regainTries || 0) + 1;
+      c.conds = list(c.conds).filter(k => k !== "regain");
+    }
     shipActApply(act, a.k === "regen" ? num("stEng", 2) : 0, a.k === "regen" ? num("stM", 0) : 0);
     return stationsDlg(c);
   }
@@ -551,7 +562,7 @@ function shipActApply(A, eng, m, atCost) {
     msg = c.name + " found a weakness in " + T.name + ": the next attack on it gets +2 damage or Piercing.";
   } else if (A.kind === "tractor" && T) {
     T.conds = [...new Set(list(T.conds).concat("tractor"))];
-    const st = list(c.weapons).find(w => /tractor/i.test(w.name || "")),
+    const st = list(c.weapons).find(w => /tractor/i.test(wType(w) + " " + (w.name || ""))),
       str = st ? (String(st.qualities || "").match(/Strength (\d+)/) || [])[1] : "";
     T.tractorStr = parseInt(str, 10) || 0;
     msg = c.name + " holds " + T.name + " in a tractor beam" + (str ? ": breaking free is Difficulty " + str : "") + ".";
@@ -624,10 +635,10 @@ function breachDlg(c, sys) {
         : ""
     }
       <h3>In battle: Damage Control</h3>
-      <p class="sub">Presence + Engineering from operations or engineering, or Daring + Engineering at the damage after a Change Position minor action. A patch stops the penalties, but the breach stays until proper repairs, and a new breach here brings the patches back.</p>
+      <p class="sub">Presence + Engineering from operations, engineering or communications, or Daring + Engineering at the damage after a Change Position minor action. A patch stops the penalties, but the breach stays until proper repairs, and a new breach here brings the patches back.</p>
       <div class="cardBtns"><button type="button" class="btn" data-brd="patch-roll"${pt >= n ? " disabled" : ""}>Roll Damage Control</button><button type="button" class="btn" data-brd="patch"${pt >= n ? " disabled" : ""}>Patched</button></div>
       <h3>Proper repairs, out of battle</h3>
-      <p class="sub">About 6 hours a breach.${breachPot(c, sys) ? " A Potent breach: multiply the time by its Potency, or make the repair an extended task (p. 310)." : ""} Undisturbed, no roll is needed. Under pressure: Control + Engineering, Difficulty ${pt ? "2 (patched)" : "3"}. Docked at a starbase: 2 easier, in half the time. The crew can work on as many breaches at once as the ship's Engineering.</p>
+      <p class="sub">Not in combat or during an adventure: it may take days or more, usually between adventures. The sidebar's guide is about 6 hours a breach (p. 312).${breachPot(c, sys) ? " A Potent breach: multiply the time by its Potency, or make the repair an extended task (p. 310)." : ""} Undisturbed, no roll is needed. Under pressure: Control + Engineering, Difficulty ${pt ? "2 (patched)" : "3"}, +1 for a breach from a Devastating attack. Docked at a starbase: 2 easier, in half the time. The crew can work on as many breaches at once as the ship's Engineering.</p>
       <div class="cardBtns"><button type="button" class="btn" data-brd="repair-roll">Roll a repair</button><button type="button" class="btn pri" data-brd="repair">Repaired</button></div>`,
     null,
     null
@@ -713,7 +724,7 @@ function coreDlg(c) {
         ${field("coreDie", "Die rolled (blank: roll for me)", "", 1, 20)}<div class="trkBtns"><button type="button" class="btn pri" data-core="roll">Count the roll</button></div>${
           c.core === "ejected"
             ? ""
-            : html`<p class="sub">Stop it: stabilize the reactor (an extended task, Progress ${(c.systems || {}).engines || 0}, Difficulty 3, often Daring or Control + Engineering), or eject it (Daring + Engineering, Difficulty 2), or abandon ship.</p>
+            : html`<p class="sub">Stop it, from Engineering: stabilize the reactor (an extended task, Progress ${(c.systems || {}).engines || 0}, Difficulty 3, often Daring or Control + Engineering), or eject it if this ship can (Daring + Engineering, Difficulty 2). Or abandon ship.</p>
               <div class="cardBtns"><button type="button" class="btn" data-core="stab">Start Stabilize the reactor</button><button type="button" class="btn" data-core="eject">Roll Eject the reactor</button>
               <button type="button" class="btn" data-core="stable">It's stabilized</button><button type="button" class="btn" data-core="ejected">It's ejected</button></div>`
         }<p class="cite">Rules: Core p. 311.</p>`

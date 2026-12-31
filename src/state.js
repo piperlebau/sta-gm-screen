@@ -137,7 +137,7 @@ function normalize(s) {
       if (typeof c.met !== "string") c.met = c.sceneId;
       c.ally = !!c.ally && !(c.kind === "pc" || c.kind === "support");
       c.esc = list(c.esc).map(String);
-      c.stag = !!c.stag;
+      c.stag = c.stag === "own" ? "own" : !!c.stag;
       c.ff = ["on", "out"].includes(c.ff) ? c.ff : "";
       c.drawn = list(c.drawn).map(String);
       // avoiding Injury (rules.js): the scene Familiar with Suffering was used, the mission of Intense Defiance's recovery and

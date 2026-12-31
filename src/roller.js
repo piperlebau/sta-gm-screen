@@ -15,6 +15,7 @@ function rollSide() {
   return c ? (crewSide(c) ? "crew" : "gm") : $("#rWho").value === "other-gm" ? "gm" : "crew";
 }
 function openRoll(c) {
+  drawBack();
   roll = {applied: false, dice: [], assist: null, picked: [], tal: {}};
   const here = state.chars.filter(x => x.sceneId === cur().id && !x.defeated && !(isShip(x) && x.side !== "gm"));
   const ships = state.chars.filter(x => x.sceneId === cur().id && isShip(x) && !x.defeated),
@@ -390,7 +391,7 @@ function rollSetup() {
       Math.max(0, num("rDiff", 1) + traitMod()) +
       (fat.on ? 1 : 0) +
       reachDiff(who, !!(roll.attack && roll.attack.melee)) +
-      (xm.second ? EXTRA_MAJOR.diff : 0);
+      (xm.second ? extraMajorDiff(who) : 0);
   roll.tal = roll.tal || {};
   if ($("#rTal")) talentRead(roll.tal);
   // talents can add free dice, remove one, change the Difficulty and complication range, and cost Momentum or Threat
@@ -659,7 +660,7 @@ function rollInput(ev) {
       s.tmod ? "traits" : "",
       s.fat.on ? "Fatigued +1" : "",
       rch ? "Reach +1" : "",
-      s.xm.second ? "second major action +1" : "",
+      s.xm.second && extraMajorDiff(c) ? "second major action +1" : "",
       s.diff !== s.base ? "talents" : ""
     ]
       .filter(Boolean)
@@ -675,12 +676,12 @@ function rollInput(ev) {
     : s.xm.dir
       ? s.xm.dir.name +
         " Directs: " +
-        (s.xm.cost ? "1 Momentum" : "no cost (Crisis Management)") +
+        (s.xm.cost ? "1 Momentum" : "no cost (" + freeDirect(s.xm.dir) + ")") +
         ", and assists with Control + Command. No +1 Difficulty."
       : s.xm.dShort
         ? "Direct costs " + directCost(rollDirector()) + " Momentum and the group has " + state.momentum + ". It can't be paid with Threat."
         : s.xm.second
-          ? s.xm.cost + (s.side === "gm" ? " Threat" : " Momentum") + ", after a successful task, and +1 Difficulty." + (swiftOne(c, rollAtk()) ? " Fire at Will: 1 less, if the first major action was also an Attack." : "")
+          ? s.xm.cost + (s.side === "gm" ? " Threat" : " Momentum") + ", after a successful task" + (extraMajorDiff(c) ? ", and +1 Difficulty." : ". No +1 Difficulty for them.") + (hasTalent(c, "Tactical Voice") ? " Tactical Voice: 1 less, if this one is Assist or Direct." : "") + (/^edosian$/i.test(String(speciesName(c) || "")) ? " An Edosian may take 1 Stress to skip the +1 (Species p. 40)." : "") + (swiftOne(c, rollAtk()) ? " Fire at Will: 1 less, if the first major action was also an Attack." : "")
           : s.xm.sShort && c
             ? "A second major action costs " + extraMajorCost(c, rollAtk()) + " Momentum and the group has " + state.momentum + ". It can't be paid with Threat."
             : "";
@@ -721,7 +722,9 @@ function rollInput(ev) {
     t +=
       s.xm.dir === asw
         ? " Directing is " + asw.name + "'s major action this turn (Core p. 289)" + (asw.acted ? "; they have already acted." : ".")
-        : " In a fight, assisting uses up " +
+        : noTurn(asw)
+          ? " In a fight, " + asw.name + " has no turn of their own, but may assist once a round (Core p. 145)."
+          : " In a fight, assisting uses up " +
           asw.name +
           "'s turn this round (Core p. 291)" +
           (asw.acted ? "; they have already acted." : ".");
@@ -791,11 +794,11 @@ function rollInput(ev) {
 // Momentum spends offered after a task (Core p. 260): [key, name, cost each, what it does]
 const SPENDS = [
   ["info", "Obtain Information", 1, "1 each: a question for the GM"],
-  ["trait", "Create a trait", 2, "2: a new advantage in the scene; once per task, not Repeatable (p. 261)", 1],
+  ["trait", "Create a trait", 2, "2: add a trait that follows from this task, or change, strengthen or remove one; once per task, and once a round in a conflict (pp. 260, 261)", 1],
   ["other", "Something else", 1, "1 each: any other spend"]
 ];
 const spendOf = sp => SPENDS.reduce((a, [k, , each]) => a + (sp[k] || 0) * each, 0);
-// what the leftover Momentum does: the players' pool holds 6 (Core p. 261), an NPC's goes to Threat
+// what the leftover Momentum does: the players' pool, allies' too, holds 6 (Core pp. 261 and 347); an adversary's goes to Threat
 function momLeft(side, left) {
   if (side === "gm") return {put: left, lost: 0, text: left ? left + " left: Threat goes from " + state.threat + " to " + (state.threat + left) + "." : "None left.", done: left ? "Done: " + left + " to Threat" : "Done"};
   const put = Math.min(left, Math.max(0, 6 - state.momentum)),
@@ -834,7 +837,8 @@ function rollShow() {
     // Determination and the rules that read it after the roll (rules.js detRoll): Wrote the Book doubles the Momentum
     rw = rollWho(),
     dr = (roll.dr = detRoll(rw, {spent: !!roll.detSpent, ok, canSpend: !!rw && rw.det > 0 && detValues(rw).length > 0, dept: s.deptKey})),
-    mom = Math.max(0, T.mom * (dr.double ? 2 : 1) - (roll.spentM || 0)); // Momentum already spent on a station action's effect
+    drawn = ok && !roll.cost ? roll.drawn || 0 : drawBack(), // added from the pool to spend with it (p. 261)
+    mom = Math.max(0, T.mom * (dr.double ? 2 : 1) + drawn - (roll.spentM || 0)); // Momentum already spent on a station action's effect
   roll.mom = mom;
   {
     const who = rollWho(),
@@ -854,7 +858,7 @@ function rollShow() {
       " against Difficulty " +
       s.diff +
       ", " +
-      (ok ? "success" + (mom ? ", " + mom + " Momentum" : "") : "failure") +
+      (ok ? "success" + (mom > drawn ? ", " + (mom - drawn) + " Momentum" : "") : "failure") +
       (comps ? ", " + comps + (comps === 1 ? " complication" : " complications") : "") +
       "." +
       (s.tm && s.tm.used.length ? " Talents used: " + s.tm.used.join(", ") + "." : "") +
@@ -865,7 +869,15 @@ function rollShow() {
   const who = rollWho(),
     pname = who ? who.name : s.side === "gm" ? "The NPC" : "The crew member",
     plain = !roll.attack && !roll.ship && !s.opp && !roll.shipAct,
-    cost = !ok && plain && s.side === "crew" && !!roll.cost, // succeed at a cost (Core p. 259): it works, with 1 more complication, or
+    // a failure that may Succeed at a Cost (p. 259): a plain task if the GM allows it; an Area attack (pp. 226, 241), Warp (p. 296),
+    // and a Daring task that isn't opposed with No Pain, No Gain (p. 150) always may
+    canCost =
+      (plain && s.side === "crew") ||
+      (!!roll.attack && hasQ(pQuals(roll.attack), "Area")) ||
+      (!!roll.ship && hasQ(roll.ship.qs, "Area")) ||
+      (!!roll.shipAct && roll.shipAct.kind === "warp") ||
+      (!!roll.attack && !roll.attack.opposed && roll.attack.melee && hasTalent(rw, "No Pain, No Gain")),
+    cost = !ok && canCost && !!roll.cost, // succeed at a cost (Core p. 259): it works, with 1 more complication, or
     // more if the GM says so when offering it (p. 259; Technical Manual p. 27)
     costN = cost ? clamp(+roll.costN || 1, 1, 5) : 0,
     costSay = costN + (costN === 1 ? " more complication" : " more complications"),
@@ -949,9 +961,9 @@ function rollShow() {
       h += roll.refunded
         ? html`<p class="sub">No Idle Threat: the ${s.diceT} Threat for bought dice came back.</p>`
         : html`<div class="rSec"><button type="button" class="btn" data-r="refund">No Idle Threat: get back the ${s.diceT} Threat spent on dice</button></div>`;
-    if (roll.shipAct) h += shipActBox(ok, mom);
+    if (roll.shipAct) h += shipActBox(ok || cost, mom);
     // the failure first: succeeding at a cost adds a complication below
-    if (plain && !ok && s.side === "crew")
+    if (canCost && !ok)
       h += html`<div class="rSec"><p class="k-group-label">The failure</p><div class="k-choice" style="--k-cols:2"><button type="button" class="k-tile" data-r="cost" data-v="0" aria-pressed="${cost ? "false" : "true"}"><b>It fails</b></button><button type="button" class="k-tile" data-r="cost" data-v="1" aria-pressed="${cost ? "true" : "false"}"><b>Succeed at a cost</b><small>If failing would stall the story: ${cost ? costSay : "1 or more complications"}, no Momentum</small></button></div>${cost ? html`<label for="rCostN">Complications it costs (say how many when you offer it)</label><select id="rCostN">${[1, 2, 3, 4, 5].map(n => html`<option${n === costN ? " selected" : ""}>${String(n)}</option>`)}</select>` : ""}</div>`;
     // each complication is its own decision: a trait in the scene, or Threat (the players' side trades it, the GM buys it off)
     if (nComp) {
@@ -968,6 +980,7 @@ function rollShow() {
       })}</div>`;
     }
     if (nComp) h += seeAllBox(nComp);
+    h += drawBox(ok, mom);
     // positions.js: the Guard it was for, Aim before an attack, Stress recovered with this roll's Momentum
     h += html`${guardBox(ok)}${aimNote()}${recoverBox(ok, mom)}${coreBox(ok)}${detBox(dr, mom)}`;
     // a plain task's Momentum: spends with − and +, the rest to the pool (or Threat), all shown before Done (mockup E2)
@@ -981,7 +994,7 @@ function rollShow() {
       }
       const left = mom - spent,
         m = momLeft(s.side, left);
-      h += html`<div class="rSec rMom"><div class="rMomHead"><span class="k-group-label">${mom} Momentum from this roll</span><span class="k-pips">${raw(
+      h += html`<div class="rSec rMom"><div class="rMomHead"><span class="k-group-label">${mom} Momentum${drawn ? ", " + drawn + " from the pool" : " from this roll"}</span><span class="k-pips">${raw(
         '<span class="k-pip rSpent"></span>'.repeat(spent) + '<span class="k-pip" data-full></span>'.repeat(left)
       )}</span><span class="sub">${(spent ? spent + " spent. " : "") + m.text}</span><button type="button" class="lnk" data-r="spends">What can it buy?</button></div><div class="rSpends">${SPENDS.map(
         ([k, n, each, d, mx]) =>
@@ -991,7 +1004,7 @@ function rollShow() {
   }
   h += '<div class="trkBtns">';
   // an NPC's attack puts its leftover Momentum into Threat from the hit box itself (attack.js), so it can't be lost or paid twice
-  if (!rr && !plain && mom && !roll.ship && !roll.attack)
+  if (!rr && !plain && mom && !roll.ship && !roll.attack && !roll.bankDone)
     h +=
       s.side === "gm"
         ? html`<button type="button" class="btn pri" data-r="bank">Add ${mom} to Threat</button>`
@@ -1002,30 +1015,52 @@ function rollShow() {
   h += '</div><p class="sub" id="rNote"></p>';
   if (s.opp) h = h.replace('<div class="trkBtns">', html`${oppBox(ok, total)}<div class="trkBtns">`);
   if (roll.attack) {
-    const box = attackBox(ok, mom, oppGain(s.diff, total));
+    const box = attackBox(ok || cost, mom, oppGain(s.diff, total));
     h = h.replace('<div class="trkBtns">', html`${raw(box)}<div class="trkBtns">`);
   }
   if (roll.ship) {
     dlg.shot = {f: roll.ship, mom, comps, logText: roll.logText, logId: roll.logId, redraw: rollShow};
-    const box = shipHitBox(ok, mom, s.diff - total, comps);
+    const box = shipHitBox(ok || cost, mom, s.diff - total, comps);
     h = h.replace('<div class="trkBtns">', html`${raw(box)}<div class="trkBtns">`);
   }
   $("#rResult").innerHTML = h;
   if (roll.attack) attackCalc();
   if (roll.ship) shipBoxCalc();
 }
+// after a success, Momentum from the pool may be spent with the roll's own (Core p. 261), and an adversary's side may use
+// Threat (p. 265). It is taken as it is added; what isn't spent goes back when the roll ends (drawBack)
+function drawBox(ok, mom) {
+  const gm = roll.setup.side === "gm",
+    n = roll.drawn || 0,
+    have = gm ? state.threat : state.momentum;
+  if (!ok || roll.cost || roll.bankDone || (roll.ship && roll.ship.done) || (!have && !n)) return "";
+  return html`<div class="rSec"><div class="rSpend${n ? " on" : ""}"><span><b>${gm ? "Use Threat too" : "Use the group pool too"}</b><small>${gm ? "Threat" : "The pool"} has ${have}. What you don't spend goes back.</small></span><button type="button" class="stepB" data-r="draw" data-d="-1" aria-label="One less from ${gm ? "Threat" : "the pool"}"${n && mom - spendOf(roll.spend || {}) > 0 ? "" : " disabled"}>−</button><output aria-label="From ${gm ? "Threat" : "the pool"}">${n}</output><button type="button" class="stepB" data-r="draw" data-d="1" aria-label="One more from ${gm ? "Threat" : "the pool"}"${have ? "" : " disabled"}>+</button></div></div>`;
+}
+// the roll ends, or stops being a success: what was drawn and not spent goes back. Gives 0, what is left drawn
+function drawBack() {
+  const n = roll && roll.drawn ? Math.min(roll.drawn, roll.mom || 0) : 0;
+  if (roll) roll.drawn = 0;
+  if (n) {
+    if (roll.setup && roll.setup.side === "gm") state.threat += n;
+    else state.momentum = Math.min(6, state.momentum + n);
+    save();
+    pools();
+  }
+  return 0;
+}
+$("#dlg").addEventListener("close", drawBack);
 // after the roll: Wrote the Book's doubled Momentum, Unyielding Resolve's point back, Deep Determination's purchase
 function detBox(dr, mom) {
   const c = rollWho(),
     left = mom - spendOf(roll.spend || {});
   if (!c || !(dr.double || dr.unyielding || dr.deep)) return "";
   return html`<div class="rSec">${dr.double ? html`<p class="sub">Wrote the Book: Determination was spent on this Engineering task and it succeeded, so its Momentum is doubled (Technical Manual p. 11).</p>` : ""}${
-    dr.unyielding && !roll.uyDone
+    dr.unyielding && !roll.uyDone && !roll.cost
       ? html`<p class="sub">Unyielding Resolve: Determination was spent on this task and it failed. Once nothing more will change the result, ${c.name} regains the point (Species p. 14).</p><div class="cardBtns"><button type="button" class="btn" data-r="detx" data-v="uy">Regain the point</button></div>`
       : ""
   }${
-    dr.deep && (left >= DEEP_COST || state.momentum >= DEEP_COST)
-      ? html`<p class="sub">Deep Determination: ${c.name} could have spent Determination here and didn't. Once a mission, ${DEEP_COST} Momentum buys 1 (Species p. 68).</p><div class="cardBtns"><button type="button" class="btn" data-r="detx" data-v="deep">${DEEP_COST} Momentum${left >= DEEP_COST ? " from this roll" : " from the pool"} for 1 Determination</button></div>`
+    dr.deep && left + state.momentum >= DEEP_COST
+      ? html`<p class="sub">Deep Determination: ${c.name} could have spent Determination here and didn't. Once a mission, ${DEEP_COST} Momentum buys 1 (Species p. 68).</p><div class="cardBtns"><button type="button" class="btn" data-r="detx" data-v="deep">${DEEP_COST} Momentum${left >= DEEP_COST ? " from this roll" : left ? " (" + left + " from this roll, " + (DEEP_COST - left) + " from the pool)" : " from the pool"} for 1 Determination</button></div>`
       : ""
   }</div>`;
 }
@@ -1047,7 +1082,7 @@ const seeAllWho = () => state.chars.filter(x => x.kind === "pc" && !x.practice &
 function seeAllBox(nComp) {
   const who = rollWho(),
     h = seeAllWho()[0];
-  if (!h || roll.setup.side !== "gm" || !who || isCrew(who) || isShip(who)) return "";
+  if (!h || (who ? isCrew(who) || isShip(who) : roll.setup.side !== "gm")) return ""; // an allied NPC counts too
   const n = nComp;
   if (roll.seeAll) return html`<p class="sub">See All, Admit Nothing (${h.name}): ${String(roll.seeAll)} Momentum added.</p>`;
   return n > 0 ? html`<div class="rSec"><button type="button" class="btn" data-r="seeall" data-n="${String(n)}">See All, Admit Nothing: add ${String(n)} Momentum</button><p class="sub">${h.name}'s talent: 1 Momentum for each complication the NPC suffers (Species p. 127), bought off or not.</p></div>` : "";
@@ -1378,15 +1413,29 @@ onDlg("r", b => {
       roll.uyDone = true;
       detGain(c, "Unyielding Resolve: the task failed, Species p. 14");
     } else if (b.dataset.v === "deep" && dr.deep) {
-      if ((roll.mom || 0) - spendOf(roll.spend || {}) >= DEEP_COST) roll.spentM = (roll.spentM || 0) + DEEP_COST;
-      else if (state.momentum >= DEEP_COST) state.momentum -= DEEP_COST;
-      else return;
+      // the roll's own first, the rest from the pool (p. 261)
+      const own = Math.min(DEEP_COST, Math.max(0, (roll.mom || 0) - spendOf(roll.spend || {})));
+      if (own + state.momentum < DEEP_COST) return;
+      roll.spentM = (roll.spentM || 0) + own;
+      state.momentum -= DEEP_COST - own;
       detUse(c, "deep");
       detGain(c, "Deep Determination: " + DEEP_COST + " Momentum, once a mission, Species p. 68");
     } else return;
     save();
     pools();
     renderRoster();
+    rollShow();
+    return rollInput();
+  }
+  // Momentum from the pool to spend with the roll's own (Core p. 261); an adversary draws on Threat (p. 265)
+  if (a === "draw") {
+    const d = +b.dataset.d,
+      k = roll.setup.side === "gm" ? "threat" : "momentum";
+    if (roll.bankDone || (d > 0 ? state[k] < 1 : !(roll.drawn > 0 && (roll.mom || 0) - spendOf(roll.spend || {}) > 0))) return;
+    state[k] -= d;
+    roll.drawn = (roll.drawn || 0) + d;
+    save();
+    pools();
     rollShow();
     return rollInput();
   }
@@ -1418,6 +1467,7 @@ onDlg("r", b => {
       state.momentum += m.put;
       addLog(m.put + " Momentum saved to the pool" + (m.lost ? "; " + m.lost + " lost, the pool is full." : "."), cur().id);
     }
+    roll.drawn = 0; // what was left of it has just gone back
     save();
     pools();
     renderScene();
@@ -1449,6 +1499,8 @@ onDlg("r", b => {
       state.momentum += put;
       b.textContent = put + " saved" + (put < want ? ", pool is full" : "");
     }
+    roll.drawn = 0;
+    roll.bankDone = true;
     b.disabled = true;
     save();
     pools();

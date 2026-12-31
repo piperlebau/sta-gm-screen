@@ -24,7 +24,7 @@ function focusOn(id) {
   if ((sc.acting || "") !== (acts ? id : "")) {
     sc.acting = acts ? id : "";
     if (acts) {
-      patience(c); // their turn begins (Species p. 103)
+      if (nextTurnSide() === turnSide(c)) patience(c); // on their side's turn, it begins (Species p. 103); otherwise with Turn done (play.js)
       if (nextTurnSide() === turnSide(c)) stanceTurn(c, false); // and a Guard from an earlier round ends (Core p. 289)
     }
     save();

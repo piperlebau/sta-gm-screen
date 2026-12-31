@@ -1,0 +1,1123 @@
+[
+ {
+  "rid": "C1510",
+  "where": "src/roster.js:16",
+  "verdict": "Incomplete",
+  "note": "The rule for Notable and Major NPCs is right. The app's guess for a Creature (avoidsOnce, line 18) is not: it treats 6 or more Personal Threat as a Major NPC. The itronok (A&A p. 109) is a Notable NPC printed with 6, because Threatening adds 3, so one typed in as a Creature may avoid Injuries without limit instead of once a scene. Example: kind creature, pthreatMax 6, special Threatening: avoidsOnce gives false. Tough (+2) can do the same with one more. Take off what special rules added before comparing with 6.",
+  "pages": [
+   [
+    "aa",
+    109
+   ],
+   [
+    "core",
+    346
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1530",
+  "where": "src/roster.js:246",
+  "verdict": "Incomplete",
+  "note": "The sentence is right for an adversary's squad. A squad marked as an ally still spends the GM's Threat, though Core p. 347 has an ally's Threat costs add to the pool. sqInterpose calls payThreat(c, 1, false), so c's side is never looked at and the 'added' ending of this line can't appear (allied squad, pool 3: the pool goes to 2 instead of 4). The button is also greyed out when the pool is 0, which should not stop an ally, nor a leader with Personal Threat. The 12-28 fix only changed the words. Change in src/roster.js: in sqInterpose, payThreat(c, 1, false) becomes payThreat(c, 1, !!c.ally); in sqBtns, the sqint button is disabled only when !c.ally && state.threat < 1 && !(c.pthreat > 0), and its label reads 'Interpose: add 1 Threat' for an ally.",
+  "pages": [
+   [
+    "aa",
+    11
+   ],
+   [
+    "core",
+    347
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1541",
+  "where": "src/roster.js:488",
+  "verdict": "Unclear",
+  "note": "ruling premise: R14. It says an uncontrolled ally acts only when Directed, citing Core p. 145. The book asks for Direct only for a major action whose task is above Difficulty 0. Without it, they still take minor actions on orders (p. 144) and Difficulty 0 major actions, as part of the player characters' actions (p. 145). This log line repeats the ruling ('they act when Directed'), so a table would charge Momentum for a Direct to move an ally or have them open a door. The Momentum, Threat, no-turn and assist parts are right. No fix list: the ruling's words need correcting first. Then this line could read 'no turn of their own: they follow orders for minor actions and simple tasks, need Direct for a task above Difficulty 0, and may assist once a round'.",
+  "pages": [
+   [
+    "aa",
+    19
+   ],
+   [
+    "core",
+    144
+   ],
+   [
+    "core",
+    145
+   ],
+   [
+    "core",
+    347
+   ]
+  ],
+  "outcome": "open: owner ruling (R14 wording)"
+ },
+ {
+  "rid": "C1546",
+  "where": "src/roster.js:509",
+  "verdict": "Unclear",
+  "note": "ruling premise: R14. It says an uncontrolled ally acts only when Directed, citing Core p. 145. The book asks for Direct only for a major action whose task is above Difficulty 0. Without it, they still take minor actions on orders (p. 144) and Difficulty 0 major actions, as part of the player characters' actions (p. 145). This log line repeats the ruling ('they act when Directed'), so a table would charge Momentum for a Direct to move an ally or have them open a door. The other half (run by a player, taking that player's turn) and the assist limit are right. No fix list: the ruling's words need correcting first. Then this line could read 'no turn of their own: they follow orders for minor actions and simple tasks, need Direct for a task above Difficulty 0, and may assist once a round'.",
+  "pages": [
+   [
+    "aa",
+    19
+   ],
+   [
+    "core",
+    144
+   ],
+   [
+    "core",
+    145
+   ]
+  ],
+  "outcome": "open: owner ruling (R14 wording)"
+ },
+ {
+  "rid": "C1557",
+  "where": "src/roster.js:623",
+  "verdict": "Incomplete",
+  "note": "The general rule is right, but Exoplating (Borg drones, A&A p. 37) and Thick Hide (Gorn, A&A p. 61) let Protection take the severity down to 0. hitSev (src/roster.js line 642) always stops at 1. Example: a Borg drone, Protection 2, hit by a Stun 2 unarmed strike: the dialog says Severity 1 and that the drone is Defeated or must spend 1 Threat. docs/rules/modifiers.json already lists this as missing. Code change in more than one place: rules.js npcRules gets a flag for /^exo-?plating|^thick hide/i on an NPC's special list; hitSev uses 0 as its floor for them; hitDlg offers 'No Injury' at Severity 0. The book doesn't spell out what a Severity 0 Injury does (no Injury at all, or one avoided for 0 Threat, which most Minor NPCs can't do), so that needs a ruling.",
+  "pages": [
+   [
+    "aa",
+    37
+   ],
+   [
+    "aa",
+    61
+   ],
+   [
+    "core",
+    242
+   ],
+   [
+    "core",
+    292
+   ]
+  ],
+  "outcome": "open: owner ruling"
+ },
+ {
+  "rid": "C1569",
+  "where": "src/roster.js:725",
+  "verdict": "Incomplete",
+  "note": "Massive is right. But the test on this line (injuryDefeats, rules.js) counts Injuries only for Massive, and Swarm X (A&A p. 16) works the same way with X Injuries. Example: an NPC with the special rule 'Swarm 4': the dialog says the first hit makes it Defeated; the book says the fourth does. docs/rules/modifiers.json has no Swarm entry. Code change in more than one place: rules.js npcRules reads Swarm X from the name (like Menacing X) and injuryDefeats compares the count with X for a Swarm; in roster.js, hitDlg's 'Injury n of 3: Massive' text and applyHit's 'is Massive' log line use that number and name.",
+  "pages": [
+   [
+    "aa",
+    16
+   ],
+   [
+    "core",
+    368
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1584",
+  "where": "src/roster.js:860",
+  "verdict": "Incomplete",
+  "note": "The comment is right, and precWho finds holders on either side, but hitDlg adds the button (precBtn) only in the branch for a crew character who can take Stress. It is missing when the ally who is hit is an uncontrolled supporting character with a value, or an allied Notable or Major NPC, and an NPC holder such as Thot Gren (A&A p. 45) can never use it for another NPC. The ship half (ships.js precShipWho) does cover NPCs. Example: a player character with Precautions, an allied Notable NPC is hit: no Precautions choice. Change in src/roster.js hitDlg: take precBtn(c) out of the crew branch's 'o +=' line, and after the whole if/else chain add it when there is no gate. Leave it off Minor NPCs and supporting characters with no values if p. 291 is read literally: a hit Defeats them without an Injury (A&A p. 10 words it as an Injury, so that is the GM's or the owner's call).",
+  "pages": [
+   [
+    "aa",
+    45
+   ],
+   [
+    "core",
+    157
+   ],
+   [
+    "core",
+    291
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1613",
+  "where": "src/roster.js:1264",
+  "verdict": "Wrong",
+  "note": "A creature's size doesn't decide this; its NPC category does. The cited page's own Moopsy has the trait Small and is a Notable NPC with 3 Personal Threat, while the very large Galardonian Spider-Cow (A&A p. 109) is a Minor NPC with 0. Creatures come as Minor, Notable or Major NPCs. The on-screen sentence has the same fault (C1615).",
+  "pages": [
+   [
+    "aa",
+    109
+   ],
+   [
+    "core",
+    368
+   ],
+   [
+    "core",
+    369
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1615",
+  "where": "src/roster.js:1281",
+  "verdict": "Wrong",
+  "note": "'A small one has none' ties it to size. On the cited p. 368 the Moopsy is Small and has 3 Personal Threat (Notable); the very large spider-cow (A&A p. 109) has 0 (Minor). A GM making a small but dangerous creature would leave out its Personal Threat, and then it can't avoid an Injury. The Notable and Major numbers are right.",
+  "pages": [
+   [
+    "aa",
+    109
+   ],
+   [
+    "core",
+    349
+   ],
+   [
+    "core",
+    368
+   ],
+   [
+    "core",
+    369
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2134",
+  "where": "src/stations.js:64",
+  "verdict": "Incomplete",
+  "note": "The four ways, their pairs and 'Difficulty equal to the Strength' are right. But the Strength is read by looking for 'tractor' in the weapon's name (shipActApply, src/stations.js line 554), so a ship with a Grappler Cable gives none, and breaking free falls back to Difficulty 2. Freedom class (Strength 1, Game Toolkit p. 7): the target is told Difficulty 2, should be 1. The NX (Strength 2) is right only by luck, and wrong with High-Power Tractor Beam. The weapon's type is 'Tractor Beam', so test that. The same fallback of 2 applies when a ship with no beam at all (a shuttle) uses the Tractor Beam row, which is offered to every ship.",
+  "pages": [
+   [
+    "core",
+    196
+   ],
+   [
+    "core",
+    197
+   ],
+   [
+    "core",
+    231
+   ],
+   [
+    "toolkit",
+    7
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2140",
+  "where": "src/stations.js:137",
+  "verdict": "Wrong",
+  "note": "The once-a-scene limit is kept as the scene's id and never cleared. endScene (src/roster.js) keeps the same id when the crew play on in the same place, so the talent stays used in the next scene. Example, run in the built page: use the button, End scene without a new place, spend Reserve Power again: the button never comes back, though Secondary Reactors and the Regain Power count do reset. Also true when the crew return to an earlier scene. Precautions (x.precUsed; src/roster.js precWho, src/ships.js precShipWho) has the same fault; the fix clears both.",
+  "pages": [
+   [
+    "core",
+    159
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2146",
+  "where": "src/stations.js:189",
+  "verdict": "Wrong",
+  "note": "The comment is right for full-size ships, but the test below it skips NPC small craft: for one, scPowerOff returns false, so the Engines-breach test is never reached. An NPC runabout with an Engines breach, and an NPC Shuttlepod (Sublight, no warp at all), both get a live Warp button (run in the built page: Shuttlepod, side gm, Roll enabled, no message).",
+  "pages": [
+   [
+    "core",
+    233
+   ],
+   [
+    "core",
+    296
+   ],
+   [
+    "core",
+    303
+   ],
+   [
+    "tm",
+    19
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2150",
+  "where": "src/stations.js:218",
+  "verdict": "Wrong",
+  "note": "The early-cloak hint is right. The other hint is shown whenever the button is off, so an NPC ship whose Engines are breached is told its Reserve Power is used and to take Regain Power first (seen in the built page: D7, 1 Engines breach). It has no Reserve Power; it can't warp until the breach is patched. Not in the fix: a players' ship with Regenerative Shielding (24th Century p. 23) also has Regenerate Shields locked with this hint once Reserve Power is used, though the talent needs none and makes the task 1 easier. That needs a change to the regen action's diff, to `off` in stationsDlg, and to shipActRoll so it doesn't spend the power (a known gap in the coverage list).",
+  "pages": [
+   [
+    "c24",
+    23
+   ],
+   [
+    "core",
+    208
+   ],
+   [
+    "core",
+    296
+   ],
+   [
+    "tm",
+    19
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2151",
+  "where": "src/stations.js:220",
+  "verdict": "Incomplete",
+  "note": "The talent raises tasks to scan the ship as well as to detect it. The hint covers only detecting and appears only on Reveal, so Scan for Weakness on such a ship (the printed T'Liss and D'Deridex have the talent) is set up at Difficulty 2 with no warning; it should be 3.",
+  "pages": [
+   [
+    "core",
+    225
+   ],
+   [
+    "core",
+    304
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2158",
+  "where": "src/stations.js:314",
+  "verdict": "Wrong",
+  "note": "Right for a players' ship. The picker has no side check, so it also shows for an NPC ship; the printed D'Deridex has the talent. There it offers to spend the players' Momentum pool or to add to Threat, for a ship with no Reserve Power to get back. Run in the built page: D'Deridex, 2 Momentum picked, Reroute: the players' pool went from 4 to 2.",
+  "pages": [
+   [
+    "core",
+    225
+   ],
+   [
+    "core",
+    264
+   ],
+   [
+    "core",
+    296
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2159",
+  "where": "src/stations.js:328",
+  "verdict": "Unclear",
+  "note": "The log is right for players' ships (small craft follow R96). For NPC ships the app allows Reroute Power, and Regenerate Shields, every turn at no cost: the die counts as a 1 each time, and shields come back again and again. By the text an NPC ship has no Reserve Power, and only Warp is excepted (TM p. 19); R33 covers the cloak alone. But printed NPC ships carry talents that depend on it (High-Intensity Energy Weapons on the Jem'Hadar Battlecruiser). No fix given: ruling needed on whether NPC ships may take these two actions, and how often. If not, stationsDlg should switch both off for side gm.",
+  "pages": [
+   [
+    "core",
+    185
+   ],
+   [
+    "core",
+    232
+   ],
+   [
+    "core",
+    296
+   ],
+   [
+    "core",
+    303
+   ],
+   [
+    "tm",
+    19
+   ]
+  ],
+  "outcome": "open: owner ruling"
+ },
+ {
+  "rid": "C2164",
+  "where": "src/stations.js:382",
+  "verdict": "Unclear",
+  "note": "The talent is right. How the power is spent on Warp isn't settled: pp. 185 and 302 only ask for Reserve Power (the app's way), while p. 295 and its example have it rerouted to Engines first, as the app's own Going to warp steps say (data/starships.json). A crew that follows those steps in Stations is blocked: rerouting to Engines uses the power, then Warp is off and says to Regain Power (run in the built page). Not in the fixes: ruling needed. Suggested: let a full-size ship warp with power already rerouted to Engines, using that up (rerouteUse) with the die rolled as usual, as small craft do; change `off` in stationsDlg and the reserve branch of shipActRoll.",
+  "pages": [
+   [
+    "core",
+    185
+   ],
+   [
+    "core",
+    224
+   ],
+   [
+    "core",
+    295
+   ],
+   [
+    "core",
+    296
+   ],
+   [
+    "core",
+    302
+   ]
+  ],
+  "outcome": "open: owner ruling"
+ },
+ {
+  "rid": "C2167",
+  "where": "src/stations.js:442",
+  "verdict": "Incomplete",
+  "note": "The talent's numbers are right. The box built here offers only the Momentum this roll made (0 to mom), so a crew that succeeds with none left over is offered no extra shields even with 6 in the pool, which they may spend after a success. The same limit is in the ship hit box (shipHitBox and shipSpendCalc in src/shipfire.js) and the personal hit box (attackSpend in src/attack.js), so it's an app-wide choice to settle once. No fix given, since it changes several places: for shields, in shipActResult let #saM run to mom + state.momentum for a players' ship, and in the sact handler take what exceeds the roll's Momentum from state.momentum, adding only the roll's part to roll.spentM.",
+  "pages": [
+   [
+    "core",
+    224
+   ],
+   [
+    "core",
+    261
+   ],
+   [
+    "core",
+    303
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2172",
+  "where": "src/stations.js:542",
+  "verdict": "Wrong",
+  "note": "regenAmount is right. But the 'It worked' button (a success rolled at the table) reaches this without the action's cost: Regenerate Shields leaves Reserve Power available, and Regain Power doesn't count the try, so the next is no harder. Only the Roll button pays both (shipActRoll). Run in the built page: shields 3 to 5, Reserve Power still available; then Regain Power by 'It worked', tries still 0.",
+  "pages": [
+   [
+    "core",
+    224
+   ],
+   [
+    "core",
+    303
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2176",
+  "where": "src/stations.js:608",
+  "verdict": "Incomplete",
+  "note": "The comment is right. The dialog it introduces says the bridge version is taken from operations or engineering; Damage Control is a communications action too (p. 301), so a communications officer would be told to Override at +1. The app's own repairs entry in data/starships.json names communications.",
+  "pages": [
+   [
+    "core",
+    301
+   ],
+   [
+    "core",
+    303
+   ],
+   [
+    "core",
+    312
+   ],
+   [
+    "sheets",
+    10
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2178",
+  "where": "src/stations.js:630",
+  "verdict": "Incomplete",
+  "note": "R101 says to show both statements on full repairs. This dialog gives only the 6 hours and 'out of battle', and drops that it isn't done during an adventure and may take days or more (as was fixed in the player rules on 12-29). It also leaves out the +1 for a breach from a Devastating attack: the paragraph above gives it for Damage Control only, but the quality covers any task to repair the breach.",
+  "pages": [
+   [
+    "core",
+    227
+   ],
+   [
+    "core",
+    310
+   ],
+   [
+    "core",
+    312
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2185",
+  "where": "src/stations.js:719",
+  "verdict": "Incomplete",
+  "note": "The dialog this citation closes gives both ways to stop it but drops two limits: only characters in Engineering may try them, so someone on the bridge has to get there first, and some ships can't eject the reactor at all. The app's Reactor breach entry in data/starships.json has both.",
+  "pages": [
+   [
+    "core",
+    311
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2001",
+  "where": "src/shipfire.js:137",
+  "verdict": "Wrong",
+  "note": "The numbers are right; when the scan is used up isn't. It serves the next attack made on the ship, hit or miss. The app clears the mark only when a hit is applied with the bonus chosen, so after a miss, or a hit with 'Not on this attack', it stays for a later shot. Run in the built page: scanned D7, a miss, the mark is still there. No fix given, since it changes several places in src/shipfire.js: clear 'weak' from the target when the shot is rolled, once in shipRollPaid (from roll.ship.targetId) and once in playerShot where p.paid is first set; drop the clearing line in the r=shiphit handler; and take the 'Not on this attack' choice out of #fWeak. The shot already carries its own damage and qualities, so nothing else changes.",
+  "pages": [
+   [
+    "core",
+    302
+   ],
+   [
+    "core",
+    304
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2008",
+  "where": "src/shipfire.js:159",
+  "verdict": "Unclear",
+  "note": "The numbers and conditions are right. The tick box says the pilot moved 'since their last turn', but the talent gives no end point: it could last until their next turn, for the round, or longer. No ruling covers it. Ruling needed (until the start of the pilot's next turn, like the other helm effects, is what the app plays); then word the box that way.",
+  "pages": [
+   [
+    "core",
+    159
+   ]
+  ],
+  "outcome": "open: owner ruling"
+ },
+ {
+  "rid": "C2009",
+  "where": "src/shipfire.js:164",
+  "verdict": "Wrong",
+  "note": "The comment is right, but fireInput ticks 'This ship is taking Evasive Action' from the mark alone, without the test two lines on that an NPC ship's effect from an earlier round has ended. By R38 it ends at the ship's first turn of the next round. Example, run in the built page: a D7 takes Evasive Action in round 1 and fires first thing in round 2: Difficulty 3 where it should be 2.",
+  "pages": [
+   [
+    "core",
+    158
+   ],
+   [
+    "core",
+    302
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2013",
+  "where": "src/shipfire.js:270",
+  "verdict": "Wrong",
+  "note": "The box ticks itself for a target with modulated shields but never unticks when the target changes, so the next target keeps the +2 Resistance. Run in the built page: pick a D7 with modulated shields, then an unmodulated D'Deridex: the box stays ticked and the shot carries +2 Resistance. The opposed box just above does the same: after a target taking Evasive Action, the next one is still rolled against as opposed.",
+  "pages": [
+   [
+    "core",
+    302
+   ],
+   [
+    "core",
+    305
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2015",
+  "where": "src/shipfire.js:372",
+  "verdict": "Wrong",
+  "note": "The comment is right, but an unarmed ship can't ram. Fire opens on the first weapon and switches the roll buttons off; choosing Ram clears the warning but nothing switches them back on. Every ship starts unarmed (R97), so a ship that never armed its weapons can't ram through the app, from Fire or from Stations. Run in the built page: unarmed Constitution, Ram chosen, the button stays off. The suite's 'ramming still works' check looks only at the warning text.",
+  "pages": [
+   [
+    "core",
+    302
+   ],
+   [
+    "core",
+    305
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2019",
+  "where": "src/shipfire.js:567",
+  "verdict": "Wrong",
+  "note": "An NPC ship never gets the helm's die. For one, both the helm and the shooter are the ship itself, so the test that the helm isn't the shooter skips the lines that would fill it in, while the Fire summary says its helm assists. Run in the built page: D7 with Attack Pattern fires, second assist target number 0. Two smaller mismatches: a ram is an attack but is left out here and on the phone, though the summary still promises the assist; and when the pilot is also the one firing (a small craft) the summary says they assist themselves.",
+  "pages": [
+   [
+    "core",
+    302
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2033",
+  "where": "src/ships.js:103",
+  "verdict": "Incomplete",
+  "note": "gutWho() takes kind pc only, so a supporting character who gained Gut Feeling is never counted (checked in the app: hasTalent true, gutWho none). The book gives general talents to every type of character. Example: a supporting character with the talent and a Scale 6 ship arriving: the app asks 6 Threat and shows no box, the book 8. The same function feeds the reinforcement and Reversal prompts. The comment above it should say 'a crew member'. A minor case.",
+  "pages": [
+   [
+    "core",
+    149
+   ],
+   [
+    "core",
+    167
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2038",
+  "where": "src/ships.js:174",
+  "verdict": "Incomplete",
+  "note": "The comment states the limit, but precShipWho offers the box for any ship on the same side in the scene, and the box doesn't say so. Example: Gren and two NPC warships here; damage to the escort Gren isn't aboard still offers Precautions (Thot Gren). The app can't tell who is aboard, so the label should say it. Minor.",
+  "pages": [
+   [
+    "aa",
+    45
+   ],
+   [
+    "core",
+    157
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2050",
+  "where": "src/social.js:6",
+  "verdict": "Incomplete",
+  "note": "The comment follows R08 (note R114, for opposed.js, reads p. 280 with the winner keeping Momentum; R08 is later and names this panel). The code judges only the first dice from a phone: boot.js drops the ask after the first result, so when the player then re-rolls (Determination or a talent), the second result has no ask.push.soc and socialPhoneResult returns. Example: Difficulty 4, the player rolls 2, spends Determination and re-rolls to 4: the panel still says failed to resist, 2 short, and gives the asker 2 Momentum. Change: in src/social.js keep each phone call's callId and role on dlg.so when the call is sent, and let socialPhoneResult accept a later result with the same callId until the request is applied (update aSucc, or rSucc with the pick cleared, and redraw; the liar's target the same way through g.tool); src/boot.js must pass it even when the ask is gone. No fix line: more than one place.",
+  "pages": [
+   [
+    "core",
+    255
+   ],
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    280
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2051",
+  "where": "src/social.js:7",
+  "verdict": "Wrong",
+  "note": "The comment is right; soApply (src/social.js) isn't. (1) It saves the gain first, capped at 6, then takes the Momentum spent on the cost from the pool. Pool 6, 2 short, 2 spent on the cost: the app ends at 4, the book at 6 (checked in the app). (2) The stepper goes to 12 with no check: pool 0, 1 short, 12 entered adds 6 to the cost for 1 Momentum; an NPC side likewise spends Threat it doesn't have. Change: in soDraw's 'out' step cap soM at (pool, or Threat for an NPC side) + the successes short; in soInput clamp g.mom the same way; in soApply spend from the gain first, take only the rest from the pool, and pass what is left of the gain to soGain. No fix line: more than one place.",
+  "pages": [
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    259
+   ],
+   [
+    "core",
+    280
+   ],
+   [
+    "core",
+    325
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2061",
+  "where": "src/social.js:40",
+  "verdict": "Incomplete",
+  "note": "Only half of p. 278 is applied to the one resisting: soLand strips a shut-down attribute for the asker or liar (roles a and l), not for the resister or target (r and t). Example: a Fatigued player character with Reason shut down, resisting with Reason + Command by Roll here: the successes count and can resist (checked in the app). The phone and the main roller already block it.",
+  "pages": [
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    258
+   ],
+   [
+    "core",
+    278
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2074",
+  "where": "src/social.js:394",
+  "verdict": "Wrong",
+  "note": "The comment is right for the prices; soPayDice has no check and only touches the pool. Example: pool 1, a Major NPC with 6 Personal Threat buys 3 dice (cost 6): the app takes 1 from the pool, leaves Personal Threat at 6, and rolls 5 dice anyway (checked in the app). attack.js (defroll) already does this right. Change in src/social.js: in the so handler's roll branch, before soDice, work out threatPay(who, the Threat part of the cost, state.threat, crewSide(who), ptPays(who)); if it isn't ok, soMsg that there isn't enough Threat and stop; soPayDice then applies the Momentum part and npcPay(who, pay) instead of changing the pool itself. No fix line: more than one place.",
+  "pages": [
+   [
+    "core",
+    255
+   ],
+   [
+    "core",
+    260
+   ],
+   [
+    "core",
+    346
+   ],
+   [
+    "core",
+    347
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2087",
+  "where": "src/social.js:554",
+  "verdict": "Incomplete",
+  "note": "The text is right but the panel's own dice ignore it: soDice counts a complication only on a 20, and nothing tells the GM or the phone about the wider range when the liar goes on to make the request. Example: one believed lie, the asker rolls 19 and 4 with Roll here: the log shows no complication; the book gives one. Change in src/social.js: soDice takes a range (1 + the believed lies in this scene's sc.social told by the roller, at most 5) and counts v >= 21 - range; the so handler passes it for roles a and l; soRollHtml says it for real dice; the phone's call carries it too (src/player.js would add it to its range). No fix line: more than one place.",
+  "pages": [
+   [
+    "core",
+    258
+   ],
+   [
+    "core",
+    280
+   ],
+   [
+    "core",
+    281
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2094",
+  "where": "src/social.js:747",
+  "verdict": "Incomplete",
+  "note": "Right for one lie, not for several. lieCheckAct removes every secret lie told to that character and gives each liar a complication, though the item lists a separate number for each. Example: two secret lies needing 2 and 4, the player rolls 3: Seen through clears both, Still believed keeps both (checked in the app). The book has each deception as its own opposed task. Change in src/social.js: lieCheckItems gives one Seen through button per lie (value seen:<lie id>), and lieCheckAct clears only that lie. No fix line: more than one place. Uncommon.",
+  "pages": [
+   [
+    "core",
+    280
+   ],
+   [
+    "core",
+    281
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1199",
+  "where": "src/opposed.js:88",
+  "verdict": "Incomplete",
+  "note": "The comment says it pays the way an attack's defender does, but attack.js lets a Notable or Major NPC use Personal Threat and this doesn't. Example: pool 0, a Major NPC with 6 Personal Threat resists and buys 1 die: the app refuses for want of Threat (checked in the app); with Threat in the pool it always takes it from there. Change in src/opposed.js, the op handler: when T is set, pay = threatPay(T, side === 'crew' ? addT : db.cost, state.threat, side === 'crew', ptPays(T)); refuse on !pay.ok (naming Personal Threat too), then npcPay(T, pay) in place of the state.threat line, and word the log from the split. No fix line: more than one place.",
+  "pages": [
+   [
+    "core",
+    255
+   ],
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    346
+   ],
+   [
+    "core",
+    347
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1205",
+  "where": "src/opposed.js:188",
+  "verdict": "Incomplete",
+  "note": "follows R13 for the rule. The code acts on the phone's first dice: they are knocked prone at once, and when the player re-rolls (Determination, a talent) and beats the creature, the second result is ignored, because boot.js has dropped the ask and oppPhoneResult has nothing to match. Example: the creature has 3, the player 2, re-rolled to 5: still prone, no Momentum (checked in the app). Change: in src/opposed.js remember the gesture call (callId, res, and that it caused the prone) after the first result; on a later result with the same callId that succeeds, clear that prone and pay the Momentum; src/boot.js needn't change if oppPhoneResult keeps the record itself. No fix line: more than one place.",
+  "pages": [
+   [
+    "core",
+    255
+   ],
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    352
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1206",
+  "where": "src/opposed.js:189",
+  "verdict": "Wrong",
+  "note": "follows R13 for who is active. The gain is measured from the creature's successes alone, though the phone raised the bar for a Fatigued target. Example: the creature has 3, a Fatigued player needs 5 and rolls 6: they set 5, the creature is 2 short, so 2 Momentum; the app adds 3 (checked in the app). The phone sends its final Difficulty, so measure from that. (Roll here in src/npcrules.js, gestureLand, leaves Fatigue out altogether: the same target there stands firm on 4.)",
+  "pages": [
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    278
+   ],
+   [
+    "core",
+    352
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1415",
+  "where": "src/roller.js:11",
+  "verdict": "Incomplete",
+  "note": "extraOf is right, but only the main roller and the opposed box call it. Rolls the app makes elsewhere for an NPC leave it out: defending against an attack (src/attack.js, the defroll branch: add extraOf(T, at) to rolled), social rolls made here (src/social.js soDice: add extraOf(c, a) to succ), and a Threat Gesture (src/npcrules.js, the tg roll branch: add extraOf(c, 'presence')). Example: a creature with Extraordinary Daring 1 defends in melee and rolls 1 success: the app sets Difficulty 1, the book 2. No printed NPC in data/ has the rule; the NPC maker gives it. No fix line: more than one place.",
+  "pages": [
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    350
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1465",
+  "where": "src/roller.js:667",
+  "verdict": "Incomplete",
+  "note": "The rule itself is right, but the cost and the +1 the hint shows (and the roll charges) ignore abilities that change them. Example: a Zakdorn with Tactical Voice Directs in combat and the app says 1 Momentum and takes it, or blocks Direct when the pool is 0; the talent makes it free, as Crisis Management does. Code in more than one place, so no fix list: in src/rules.js directCost return 0 for Tactical Voice as well as Crisis Management; in src/roller.js rollInput (#rXH) name whichever talent applies instead of the fixed Crisis Management. Also not handled anywhere in src: Tactical Voice's Swift Action for 1 Momentum when the second action is Assist or Direct; an NPC with Always the Underdog (A&A p. 75) or Quick, Efficient, and Deadly (A&A p. 83), charged 2 Threat and +1 instead of 1 and no +1 (rules.js extraMajorCost, and EXTRA_MAJOR.diff in roller.js rollSetup); an Edosian's option of 1 Stress to skip the +1 (talentfx.js has no reminder). Fly-By and Fire at Will do have reminders.",
+  "pages": [
+   [
+    "aa",
+    75
+   ],
+   [
+    "aa",
+    83
+   ],
+   [
+    "core",
+    289
+   ],
+   [
+    "species",
+    40
+   ],
+   [
+    "species",
+    129
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1471",
+  "where": "src/roller.js:718",
+  "verdict": "Incomplete",
+  "note": "For an uncontrolled supporting character or ally (rules.js noTurn) the hint says assisting uses up their turn this round. They have none (p. 145, R14): they may assist once a round. Example: pick an uncontrolled nurse under Who assists.",
+  "pages": [
+   [
+    "core",
+    145
+   ],
+   [
+    "core",
+    291
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1475",
+  "where": "src/roller.js:794",
+  "verdict": "Incomplete",
+  "note": "Two gaps. (1) The + buttons for these spends count only this roll's Momentum, so with 1 from the roll and 4 in the pool a player can't buy a 2 Momentum trait, though p. 261 lets them spend from the pool as well. (2) The text says once per task but leaves out the once-a-round limit in a conflict. For (2), change the text to \"2: a new trait in the scene; once per task, and once a round in a conflict (p. 261)\". For (1), src/roller.js rollShow: allow left + state.momentum for the crew side (for the GM side, state.threat, p. 265) in the + button's disabled test and in the while loop that trims spends; in the done handler take what the roll doesn't cover from the pool; let the text say how much comes from the pool. The phone's list (src/player.js PSPENDS, pLeft) has the same gap. Same root: C1387, C1485, C931, C967.",
+  "pages": [
+   [
+    "core",
+    260
+   ],
+   [
+    "core",
+    261
+   ],
+   [
+    "qs",
+    16
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1476",
+  "where": "src/roller.js:798",
+  "verdict": "Incomplete",
+  "note": "Comment only. Threat is right for an adversary; an allied NPC's leftover goes to the group pool. The code does that (rollSide uses crewSide).",
+  "pages": [
+   [
+    "core",
+    261
+   ],
+   [
+    "core",
+    265
+   ],
+   [
+    "core",
+    347
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1479",
+  "where": "src/roller.js:869",
+  "verdict": "Incomplete",
+  "note": "The numbers in the comment are right. The code it describes offers the option only on a plain crew task (plain excludes attacks, ship weapons, station actions and opposed tasks). Example: a grenade (Area) misses, or an unopposed Daring melee attack by someone with No Pain, No Gain misses, and the box says only Miss; a failed Warp shows no option either, though the books let all three Succeed at Cost. NPCs that may always do so (Starfleet Medic, A&A p. 98; the task a Cardassian Glinn aids, Core p. 358) never see it. Code in more than one place: src/roller.js rollShow, let cost and the failure tiles also apply when roll.attack has Area (pQuals) or the roll is an unopposed Daring attack by a No Pain, No Gain holder, when roll.ship has Area, and when the station action is warp (as src/stations.js shipActResult already does for Regain Power); then attackBox, shipHitBox and shipActResult must treat it as a success with 0 Momentum.",
+  "pages": [
+   [
+    "aa",
+    98
+   ],
+   [
+    "core",
+    150
+   ],
+   [
+    "core",
+    226
+   ],
+   [
+    "core",
+    241
+   ],
+   [
+    "core",
+    259
+   ],
+   [
+    "core",
+    296
+   ],
+   [
+    "core",
+    358
+   ],
+   [
+    "qs",
+    28
+   ],
+   [
+    "screen",
+    2
+   ],
+   [
+    "sheets",
+    1
+   ],
+   [
+    "sheets",
+    4
+   ],
+   [
+    "sheets",
+    5
+   ],
+   [
+    "tm",
+    27
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1484",
+  "where": "src/roller.js:1024",
+  "verdict": "Incomplete",
+  "note": "Right when the task fails (the button waits, R137). But if the GM lets it Succeed at a Cost, p. 259 counts the task as successful, and the box still says it failed and offers the point. Example: a Barzan spends 1 Determination, falls short, the GM picks Succeed at a cost, and the app still hands the point back.",
+  "pages": [
+   [
+    "core",
+    259
+   ],
+   [
+    "species",
+    14
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1485",
+  "where": "src/roller.js:1028",
+  "verdict": "Incomplete",
+  "note": "The text is right, but the button needs all 3 from the roll or all 3 from the pool. With 2 left from the roll and 1 in the pool it doesn't appear, though p. 261 lets a player spend both together. Code in more than one place, src/roller.js: in detBox show it when left + state.momentum >= DEEP_COST and let the label name both amounts; in the detx handler take what the roll has first (roll.spentM) and the rest from state.momentum.",
+  "pages": [
+   [
+    "core",
+    261
+   ],
+   [
+    "species",
+    68
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1488",
+  "where": "src/roller.js:1043",
+  "verdict": "Incomplete",
+  "note": "Bought-off complications follow R145. But seeAllBox shows the button only for rolls on the GM's side, so an NPC marked as an ally who rolls a 20 gives no button; the talent says any NPC. It also shows nothing for Other NPC (one not in the roster). Example: an allied Starfleet medic rolls a 20 with a Yridian holder in play. If two characters hold the talent, only the first is counted.",
+  "pages": [
+   [
+    "core",
+    347
+   ],
+   [
+    "species",
+    127
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C931",
+  "where": "src/attack.js:13",
+  "verdict": "Incomplete",
+  "note": "The costs are right. But the hit box pays for Disarm (and extra severity and Area targets) only from the roll's own Momentum. Example: a player hits with 1 Momentum and 4 in the pool and wants to disarm a rifle (2): the app says that is 1 Momentum more than they have, and with 0 Momentum the options don't appear. p. 261 lets a player who succeeded also spend from the pool; an NPC may use Threat the same way (p. 265). Code in more than one place, src/attack.js: attackBox, add state.momentum (crew side) or state.threat (GM side) to avail; attackSpend, work out what the pool covers; attackCalc, disable only past that total and say how much the pool pays; applyhit, take that amount off. The phone's hit box (src/player.js) and shipfire.js have the same limit.",
+  "pages": [
+   [
+    "core",
+    261
+   ],
+   [
+    "core",
+    265
+   ],
+   [
+    "core",
+    293
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C967",
+  "where": "src/attack.js:544",
+  "verdict": "Incomplete",
+  "note": "The comment is right. But oppWinBox offers the Counterattack only when the win itself gave 2 Momentum. Example: Worf wins the defence by 1 with 3 in the pool; the book prices the counterattack at 2 Momentum, he counts as having succeeded, and p. 261 then lets him add from the pool, but the app offers only Save 1 to the pool. An NPC can use Threat the same way (p. 265). Code in more than one place, src/attack.js: oppWinBox and the counter handler, test gain + state.momentum (crew) or gain + state.threat (GM) >= 2, and take what the gain doesn't cover from that pool; keep back a Threat for a Deadly one. Same root as C931.",
+  "pages": [
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    261
+   ],
+   [
+    "core",
+    290
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1381",
+  "where": "src/positions.js:51",
+  "verdict": "Incomplete",
+  "note": "The numbers and hints are right. The Guard list (posDlg, allies) matches by isCrew, which leaves out NPCs marked as allies: a player character can't Guard an allied NPC, and an adversary's list offers that allied NPC as if they were on its side. The rest of the app uses crewSide for this.",
+  "pages": [
+   [
+    "core",
+    286
+   ],
+   [
+    "core",
+    289
+   ],
+   [
+    "core",
+    347
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1385",
+  "where": "src/positions.js:149",
+  "verdict": "Incomplete",
+  "note": "The three amounts are right. The hint says half in poor conditions as a fixed rule; the book leaves it to the GM and says it may be cut by as much as half. The dialog also never says rest is only outside a conflict, or that a Bolian, a Talaxian or a listening El-Aurian adds 1 (their cards do; the number can be raised by hand).",
+  "pages": [
+   [
+    "core",
+    278
+   ],
+   [
+    "species",
+    20
+   ],
+   [
+    "species",
+    45
+   ],
+   [
+    "species",
+    107
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1387",
+  "where": "src/positions.js:184",
+  "verdict": "Incomplete",
+  "note": "The limits are right, two gaps in who pays what. (1) Only this roll's Momentum counts: succeed with 1 and 5 in the pool and the box doesn't appear, though p. 261 lets a player who succeeded spend from the pool too. (2) A Bolian (Amiable) who succeeds with Presence pays 1, not 2, for an ally's Stress; the app always charges 2 and gives no reminder. Code in more than one place: src/positions.js recoverBox and the recover handler, use mom + state.momentum and take the shortfall from the pool; make the cost 1 when the roller has Amiable, the attribute is Presence and the Stress is an ally's; also src/player.js pRecoverHtml and playerRecover.",
+  "pages": [
+   [
+    "core",
+    261
+   ],
+   [
+    "core",
+    278
+   ],
+   [
+    "species",
+    20
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ }
+]

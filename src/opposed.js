@@ -98,12 +98,14 @@ onDlg("op", () => {
     useM = side === "crew" && $("#rOUM").checked ? Math.min(state.momentum, db.cost) : 0,
     range = clamp(num("rOC", 1), 1, 5),
     addT = side === "crew" ? db.cost - useM : 0;
-  if (side === "gm" && db.cost > state.threat) {
-    $("#rOR").textContent = "Not enough Threat: " + db.cost + " for " + db.buy + (db.buy === 1 ? " die" : " dice") + ", and you have " + state.threat + ".";
+  const pay = threatPay(T, side === "crew" ? addT : db.cost, state.threat, side === "crew", !!T && ptPays(T));
+  if (!pay.ok) {
+    $("#rOR").textContent = "Not enough Threat: " + db.cost + " for " + db.buy + (db.buy === 1 ? " die" : " dice") + ", and you have " + state.threat + (pay.personal ? " and " + pay.personal + " Personal Threat" : "") + ".";
     return;
   }
   state.momentum -= useM;
-  state.threat = Math.max(0, state.threat + addT - (side === "gm" ? db.cost : 0));
+  if (T) npcPay(T, pay);
+  else state.threat = Math.max(0, state.threat - pay.pool) + pay.add;
   const d = Array.from({length: db.n}, d20),
     rolled = d.reduce((x, v) => x + scoreDie(v, tn, dv, foc), 0) + (T ? extraOf(T, at) : 0),
     s = T ? defendSuccesses(rolled, T, at) : rolled, // Fatigued sets 1 less, or none with the shut-down attribute (pp. 256 and 278)
@@ -133,7 +135,7 @@ onDlg("op", () => {
       ", " +
       s +
       (s === 1 ? " success." : " successes.") +
-      (db.cost ? (useM ? " " + useM + " Momentum spent." : "") + (addT ? " " + addT + " Threat added." : "") + (side === "gm" ? " " + db.cost + " Threat spent." : "") : ""),
+      (db.cost ? (useM ? " " + useM + " Momentum spent." : "") + (pay.personal || pay.pool || pay.add ? " Threat: " + payWords(pay) + "." : "") : ""),
     cur().id
   );
   save();
@@ -182,17 +184,29 @@ function oppPhoneResult(c, a) {
   if (!id) return;
   const ask = (state.asks || []).find(x => x.kind === "call" && x.id === id),
     old = state.oppWins.find(x => x.callId === id),
-    res = (ask && ask.push && ask.push.res) || old;
+    kept = list(state.callKeep).find(x => x.id === id),
+    res = (ask && ask.push && ask.push.res) || (kept && kept.res) || old;
   if (!res || res.soc) return; // a request's resist roll: the social panel settles the Momentum (social.js)
   state.oppWins = state.oppWins.filter(x => x.callId !== id);
   // a Threat Gesture (p. 352): a failure (a tie included) knocks them prone; beating it is the reactive side winning, 1
   // Momentum per success the creature fell short (p. 256). set is the creature's successes + 1
+  // the call is remembered, so a re-roll of it counts (the ask itself goes with the first result)
+  if (!kept) state.callKeep = list(state.callKeep).concat({id, res: Object.assign({}, res)}).slice(-8);
+  const mem = list(state.callKeep).find(x => x.id === id).res;
+  if (res.gesture && c && a.ok && mem.felled) {
+    c.stance = Object.assign({}, stanceOf(c));
+    delete c.stance.prone;
+    mem.felled = false;
+    addLog(c.name + " re-rolled and isn't knocked prone after all.", c.sceneId);
+  }
   if (res.gesture && c && !a.ok && !stanceOf(c).prone) {
+    mem.felled = true;
     c.stance = Object.assign({}, stanceOf(c), {prone: true});
     addLog(c.name + " is knocked prone by " + res.name + "'s Threat Gesture.", c.sceneId);
   }
-  if (res.gesture && c && a.ok) {
-    const put = gestureGain((parseInt(a.tot, 10) || 0) - ((+res.set || 1) - 1));
+  if (res.gesture && c && a.ok && !mem.firm) {
+    mem.firm = true;
+    const put = gestureGain((parseInt(a.tot, 10) || 0) - ((parseInt(a.diff, 10) || +res.set || 1) - 1));
     addLog(c.name + " stands firm against " + res.name + "'s Threat Gesture" + (put ? ": +" + put + " Momentum (p. 256)." : "."), c.sceneId);
   }
   const gain = a.ok ? 0 : clamp(oppGain(parseInt(a.diff, 10) || 0, parseInt(a.tot, 10) || 0, res.tie), 0, 9);

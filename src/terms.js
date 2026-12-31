@@ -8,7 +8,7 @@ const QUALITY = {
   Depleting: "Never makes the target shaken, but extra damage costs only 1 Momentum a point.",
   Devastating: "Breaches from this weapon are +1 Difficulty to repair.",
   Hidden: "Concealed from scans; finding it is a scan at the listed Difficulty.",
-  "High Yield": "If the hit breaches a system, it causes one more breach.",
+  "High Yield": "If the hit breaches a system, the attacker picks: one more breach, or +1 Potency on a breach it caused.",
   Intense: "Extra damage costs only 1 Momentum a point.",
   Jamming: "Until the round ends, the target's tasks assisted by Comms or Sensors are +1 Difficulty.",
   Persistent: "Spend 1 to 3 Momentum: for that many rounds, the target takes half the weapon's damage (rounded up) again at the end of each round.",
@@ -98,7 +98,7 @@ const TERMS = [
     "shields",
     /\bshields\b/,
     "Shields",
-    "The ship's deflectors. Damage comes off them first. Below half and below a quarter the ship is shaken (if one hit does both, the second is a breach instead); at 0, every hit is a breach. A new scene starts them at maximum again.",
+    "The ship's deflectors. Damage comes off them first. Below half and below a quarter the ship is shaken (if one hit does both, the second is a breach instead); a hit that takes them to 0 also causes a breach, and so does every hit after that. A new scene starts them at maximum again.",
     "Core pp. 306 to 309"
   ],
   [

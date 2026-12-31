@@ -718,8 +718,13 @@ function talChoiceHtml(scope, n, focuses) {
 const talNamed = (scope, n) => talentWithChoice(talBase(n), ((d[scope] || {}).tch || {})[talChoiceKey(n)]);
 const exclCheck = (t, chosen) => (t.excludes && chosen.includes(t.excludes) ? {ok: false, excl: t.excludes} : {ok: true});
 // a talent's check: a Sourcebook species talent's own exclusion, or the requirement plus Former Initiate and Joined (p. 154)
+// what a few of them need besides the species (Species pp. 53 and 71): Veteran at the career step, or the GM; the Empathy talent
+const mineCheck = (t, chosen, r) =>
+  (t.name === "Old as Dirt" && (d.exp || {}).id !== "veteran") || (t.name === "Natural Bond" && !chosen.concat(list(r && r.talentsAuto)).some(n => /^empathy$/i.test(n)))
+    ? {ok: false, gm: true}
+    : exclCheck(t, chosen);
 const talCheck = (t, chosen, r) =>
-  t.mine ? exclCheck(t, chosen) : TAL_EXCLUDES[t.name] && chosen.includes(TAL_EXCLUDES[t.name]) ? {ok: false, excl: TAL_EXCLUDES[t.name]} : reqCheck(t, r);
+  t.mine ? mineCheck(t, chosen, r) : TAL_EXCLUDES[t.name] && chosen.includes(TAL_EXCLUDES[t.name]) ? {ok: false, excl: TAL_EXCLUDES[t.name]} : reqCheck(t, r);
 // a talent that may be taken again (rules.js TAL_AGAIN): its further copies, each with its own choice, and a button for one more
 function talCopies(scope, t, chosen, need, focuses) {
   if (!chosen.includes(t.name) || !talAgainOk(t.name)) return "";

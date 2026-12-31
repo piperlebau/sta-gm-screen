@@ -35,7 +35,7 @@ function stanceTurn(c, ended) {
 function posDlg(c) {
   const s = stanceOf(c),
     r = charRound(c),
-    allies = state.chars.filter(x => x.sceneId === c.sceneId && x !== c && !x.defeated && !isShip(x) && isCrew(x) === isCrew(c));
+    allies = state.chars.filter(x => x.sceneId === c.sceneId && x !== c && !x.defeated && !isShip(x) && crewSide(x) === crewSide(c));
   dlg.posFor = c.id;
   openDlg(
     c.name + ": position",
@@ -142,7 +142,7 @@ function restDlg(c) {
     c.name + ": rest",
     html`<label for="restKind">Rest</label><select id="restKind"><option value="breather">A breather: a few minutes, 4 Stress</option>
       <option value="break">A break: half an hour or more, 8 Stress</option><option value="sleep">Sleep: all of it</option></select>
-      ${field("restN", "Stress recovered", 4, 1, 99)}<p class="hint">Half in poor conditions; more with good food or friends.</p>${
+      ${field("restN", "Stress recovered", 4, 1, 99)}<p class="hint">Only outside a conflict. The GM may give less in poor conditions, down to about half, or more with good food or friends. Resting with a Bolian or Talaxian, or talking it over with an El-Aurian who has the talent for it, adds 1.</p>${
         crew.length > 1
           ? html`<label class="chk"><input id="restAll" type="checkbox"> Everyone here who has Stress (${crew.length})</label>`
           : ""
@@ -187,28 +187,32 @@ function recoverBox(ok, mom) {
   const s = roll.setup,
     me = rollWho(),
     done = roll.recov || 0;
-  if (!ok || s.side !== "crew" || done >= RECOVER.max || mom < RECOVER.cost) return "";
-  const who = state.chars.filter(x => x.sceneId === cur().id && usesStress(x) && x.stress > 0 && recoverOk(me, x));
+  if (!ok || s.side !== "crew" || done >= RECOVER.max) return "";
+  const each = x => recoverCost(me, x, $("#rAttr") ? $("#rAttr").value : "", me ? speciesName(me) : ""),
+    who = state.chars.filter(x => x.sceneId === cur().id && usesStress(x) && x.stress > 0 && recoverOk(me, x) && mom >= each(x));
   if (!who.length) return "";
-  const most = Math.min(RECOVER.max - done, Math.floor(mom / RECOVER.cost));
-  return html`<div class="atkBox"><label for="rRecW">Recover Stress: 2 Momentum each${done ? ", " + (RECOVER.max - done) + " more at most" : ""}</label>
+  const cheap = who.some(x => each(x) < RECOVER.cost),
+    most = Math.min(RECOVER.max - done, Math.floor(mom / (cheap ? 1 : RECOVER.cost)));
+  return html`<div class="atkBox"><label for="rRecW">Recover Stress, for the roller or an ally who can hear them: 2 Momentum each${cheap ? " (Amiable: 1 each for an ally)" : ""}${done ? ", " + (RECOVER.max - done) + " more at most" : ""}</label>
     <select id="rRecW">${who.map(x => html`<option value="${x.id}">${x.name}, Stress ${x.stress} of ${x.stressMax}</option>`)}</select>
-    <label for="rRecN">How much</label><select id="rRecN">${Array.from({length: most}, (_, i) => html`<option value="${i + 1}">${i + 1} for ${(i + 1) * RECOVER.cost} Momentum</option>`)}</select>
+    <label for="rRecN">How much</label><select id="rRecN">${Array.from({length: most}, (_, i) => html`<option value="${i + 1}">${i + 1}${cheap ? "" : " for " + (i + 1) * RECOVER.cost + " Momentum"}</option>`)}</select>
     <div class="trkBtns"><button type="button" class="btn" data-r="recover">Recover Stress</button></div></div>`;
 }
 onDlg("r=recover", () => {
   if (!roll || !roll.setup) return;
   const x = charById($("#rRecW").value),
-    n = clamp(+$("#rRecN").value || 1, 1, RECOVER.max - (roll.recov || 0));
-  if (!x || roll.mom < n * RECOVER.cost) return;
-  roll.spentM = (roll.spentM || 0) + n * RECOVER.cost;
+    me0 = rollWho(),
+    each = recoverCost(me0, x, $("#rAttr") ? $("#rAttr").value : "", me0 ? speciesName(me0) : ""),
+    n = Math.min(clamp(+$("#rRecN").value || 1, 1, RECOVER.max - (roll.recov || 0)), Math.floor((roll.mom || 0) / each));
+  if (!x || n < 1) return;
+  roll.spentM = (roll.spentM || 0) + n * each;
   roll.recov = (roll.recov || 0) + n;
   const got = recoverStress(x, n),
     me = rollWho();
   addLog(
     (me ? me.name : "The crew") +
       " spent " +
-      n * RECOVER.cost +
+      n * each +
       " Momentum: " +
       x.name +
       " recovers " +
@@ -233,7 +237,7 @@ function playerRecover(a, c) {
   addLog(
     c.name +
       " spent " +
-      n * RECOVER.cost +
+      clamp(parseInt(a.cost, 10) || n * RECOVER.cost, n, n * RECOVER.cost) +
       " Momentum from their roll: " +
       (T === c ? "they recover " : T.name + " recovers ") +
       got +
@@ -258,17 +262,19 @@ function groupStressDlg() {
     "Stress to the group",
     html`<label for="gsWhy">Why</label><select id="gsWhy">${STRESS_WHY.map(w => html`<option>${w}</option>`)}</select>
       ${field("gsN", "Stress each", 1, 1, 10)}<p class="lbl">Who</p>${who.map(
-        c => html`<label class="chk"><input type="checkbox" data-gsw="${c.id}" checked> ${rankName(c)} <span class="sub">Stress ${String(c.stress || 0)} of ${String(c.stressMax || 0)}</span></label>`
+        c => html`<label class="chk"><input type="checkbox" data-gsw="${c.id}" checked> ${rankName(c)} <span class="sub">Stress ${String(c.stress || 0)} of ${String(c.stressMax || 0)}</span></label>${defiant(speciesName(c)) ? html`<label class="chk"><input type="checkbox" id="gsD_${c.id}"> Intense Defiance: ${c.name} takes 1 less, and adds 1 Threat</label>` : ""}`
       )}<p class="gearOver" id="gsOver" hidden></p><p class="cite">Rules: Core p. 277.</p>`,
     "Mark the Stress",
     groupStressApply,
     groupStressPreview
   );
 }
+// what each suffers: Familiar with Suffering takes it to 1 once a scene; Intense Defiance, ticked, 1 less for 1 Threat (rules.js stressTaken)
+const gsTaken = (c, n) => stressTaken(c, n, {sceneId: c.sceneId, species: speciesName(c), defy: !!($("#gsD_" + c.id) && $("#gsD_" + c.id).checked)});
 const gsPicked = () => [...document.querySelectorAll("#dlgBody [data-gsw]:checked")].map(x => charById(x.dataset.gsw)).filter(Boolean);
 function groupStressPreview() {
   const n = clamp(num("gsN", 1), 1, 10),
-    full = gsPicked().filter(c => (c.stress || 0) + n > (c.stressMax || 0));
+    full = gsPicked().filter(c => (c.stress || 0) + gsTaken(c, n).n > (c.stressMax || 0));
   $("#gsOver").hidden = !full.length;
   $("#gsOver").textContent = full.length ? "Past their maximum: " + full.map(c => c.name).join(", ") + ". The track fills and each suffers a complication." : "";
   $("#dlgOk").disabled = !gsPicked().length;
@@ -278,10 +284,13 @@ function groupStressApply() {
     why = $("#gsWhy").value,
     sc = cur(),
     got = gsPicked().map(c => {
-      const room = Math.max(0, (c.stressMax || 0) - (c.stress || 0)),
-        over = n > room;
-      c.stress = (c.stress || 0) + Math.min(n, room);
-      notifyChar(c, why + ": you suffer " + n + " Stress" + (over ? "; your track is full: a complication." : ", now " + c.stress + " of " + c.stressMax + "."));
+      const st = gsTaken(c, n),
+        room = Math.max(0, (c.stressMax || 0) - (c.stress || 0)),
+        over = st.n > room;
+      c.stress = (c.stress || 0) + Math.min(st.n, room);
+      if (st.fws) c.fws = c.sceneId;
+      if (st.threat) state.threat += st.threat;
+      notifyChar(c, why + ": you suffer " + st.n + " Stress" + (over ? "; your track is full: a complication." : ", now " + c.stress + " of " + c.stressMax + "."));
       return c.name + " " + (over ? "full (" + c.stress + " of " + c.stressMax + "), a complication" : c.stress + " of " + c.stressMax);
     });
   if (!got.length) return;

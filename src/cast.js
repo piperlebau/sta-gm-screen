@@ -64,7 +64,7 @@ function castCost(c) {
   const cost = backCost(c),
     own = cost ? Math.min(cost, csDeptLeft(supDept(c))) : 0;
   // Ship's Doctor (Core p. 137): no Crew Support for medical supporting characters
-  if (cost && supDept(c) === "medicine" && state.chars.some(x => x.kind === "pc" && /ship'?s doctor|station'?s doctor/i.test(String(x.role || "")))) return {cost, ok: false, why: "The crew has a Ship's Doctor"};
+  if (cost && supDept(c) === "medicine" && state.chars.some(x => x.kind === "pc" && hasRole(x, "doctor"))) return {cost, ok: false, why: "The crew has a Ship's Doctor"};
   if (csLimit() && crewSupport().used + cost - own > csLimit()) return {cost, ok: false, why: "Not enough Crew Support"};
   return {cost, ok: true, why: ""};
 }
@@ -136,8 +136,9 @@ function castAskDlg(x) {
   openDlg(
     "Play " + rankName(s) + "?",
     html`<div class="castRows">${row("Asked by", p.name + "'s player", "For " + sceneLabel(cur(), state.active) + ".")}${row(p.name, sceneWord(p), p.sceneId === cur().id ? "In this scene too." : "")}${s.playedBy ? "" : row(s.name, sceneWord(s), s.defeated ? "Defeated." : "")}${
-      !onMission(s) && canImprove(s) ? row("Returning", "1 improvement", p.name + "'s player chooses it on their phone.") : ""
+      !onMission(s) && canImprove(s) ? row("Returning", "1 improvement", p.name + "'s player chooses it on their phone." + (atdDue() ? " Advanced Team Dynamics: one more, free." : "")) : ""
     }${k.cost && left != null ? row("Crew Support", left + " \u2192 " + (left - k.cost + Math.min(k.cost, csDeptLeft(supDept(s)))), "") : ""}</div>${k.ok ? "" : html`<p class="alert">${k.why}.</p>`}
+      ${!onMission(s) && canImprove(s) && abundant() ? html`<label class="chk"><input id="caAP" type="checkbox"> Abundant Personnel: 1 more Crew Support for one more improvement</label>` : ""}
       <p class="cite">Rules: Core pp. 144, 146.</p>
       <div class="trkBtns k-foot castF"><button type="button" class="btn" data-castq="no">Decline</button><button type="button" class="btn pri" data-castq="ok">${k.cost ? "Approve: " + k.cost + " Crew Support" : "Approve"}</button></div>`
   );
@@ -146,25 +147,28 @@ function castAskDlg(x) {
 }
 onDlg("castq", b => {
   const x = list(state.castAsks).find(y => y.id === dlg.castAsk),
-    ok = b.dataset.castq === "ok";
+    ok = b.dataset.castq === "ok",
+    ap = !!($("#caAP") && $("#caAP").checked);
   closeDlg();
   if (!x) return;
   if (!ok) return castAskAct(x.id, "no");
   state.castAsks = state.castAsks.filter(y => y !== x);
-  castPlay(charById(x.sup), charById(x.who));
+  castPlay(charById(x.sup), charById(x.who), {ap});
   renderIncoming();
 });
 // p's player plays s in this scene: whoever they had before is uncontrolled again (Core p. 145)
-function castPlay(s, p) {
+function castPlay(s, p, o) {
   if (!s || !p) return;
   const k = castCost(s),
     fresh = !onMission(s);
   let how = "";
   if (fresh) {
-    if (canImprove(s)) s.impDue = true;
-    if (k.cost) how = " " + csLogText(supDept(s), csSpend(supDept(s), k.cost));
+    const ap = !!(o && o.ap) && abundant() && canImprove(s) ? 1 : 0; // Abundant Personnel: 1 more Crew Support, one more improvement (p. 196)
+    if (canImprove(s)) s.impDue = 1 + ap + (atdDue() ? 1 : 0);
+    if (k.cost + ap) how = " " + csLogText(supDept(s), csSpend(supDept(s), k.cost + ap));
     s.defeated = false;
     castIn(s);
+    supDetNew(s);
   }
   state.chars.filter(x => x !== s && x.playedBy === p.id).forEach(castRelease);
   s.sceneId = cur().id;
@@ -186,6 +190,11 @@ function castBack(c) {
   castRelease(c);
   addLog((p ? p.name + "'s player goes back to " + p.name + ". " : "") + rankName(c) + " is uncontrolled.", c.sceneId);
 }
+// one taken: more can be due (Abundant Personnel, Advanced Team Dynamics)
+function impTaken(c) {
+  if (+c.impDue > 1 && canImprove(c)) c.impDue = +c.impDue - 1;
+  else delete c.impDue;
+}
 // the improvement chosen on the phone: only one that is due, and only a talent whose requirement they meet
 function castImprove(c, a) {
   if (!isSup(c) || !c.impDue) return;
@@ -195,7 +204,7 @@ function castImprove(c, a) {
   if (w === "talent" && !talReqOf(c, v).ok) return notifyChar(c, c.name + " doesn't meet that talent's requirement.");
   const r = improve(c, w, v);
   if (!r.ok) return notifyChar(c, r.why);
-  delete c.impDue;
+  impTaken(c);
   addLog(rankName(c) + " gets a new " + r.what + " (" + FREE_LOG.due + ").", c.sceneId);
 }
 

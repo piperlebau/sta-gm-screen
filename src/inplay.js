@@ -13,7 +13,8 @@ function cipFocuses(c, ctx, talents) {
   const sp = ctx.species || null,
     role = list(ctx.roles).find(x => x.id === (c || {}).role),
     tx = list(talents).map(n => (list(ctx.talents).concat(list(sp && sp.talents)).find(t => t && t.name === n) || {}).text);
-  return CIP.focuses + extraFocuses([sp && sp.ability && sp.ability.text, role && role.benefit].concat(tx));
+  const md = list(talents).some(n => /^multi-?discipline \(ship'?s doctor\)$/i.test(n)) ? ROLE_FOCUSES["Ship's Doctor"] : 0; // the role benefit, through Multi-Discipline (p. 157)
+  return CIP.focuses + md + extraFocuses([sp && sp.ability && sp.ability.text, role && role.benefit].concat(tx));
 }
 function cipDerive(c, ctx) {
   c = c || {};

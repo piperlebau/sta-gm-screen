@@ -12,7 +12,7 @@ function gearFillOpts(c) {
   return {
     role: c.role || "",
     rank: c.rank || "",
-    major: byRole || dlg.gearMajorFor !== c.id ? "" : dlg.gearMajor,
+    major: dlg.gearMajorFor !== c.id ? "" : dlg.gearMajor,
     starfleet: car === "starfleet",
     military: car === "military",
     sidearm: dlg.gearArm,
@@ -37,9 +37,7 @@ function gearDlg(c) {
       ["military", "Another military"],
       ["civilian", "Civilian"]
     ])}${dlg.gearCareer === "military" ? opts("gearArm", "Their sidearm", dlg.gearArm, MIL_SIDEARMS.map(n => [n, n])) : ""}${
-      byRole
-        ? ""
-        : opts("gearMajor", "Their career's major department (a guess from their highest department: check it)", dlg.gearMajor, [
+      opts("gearMajor", "Their career's major department (a guess from their highest department: check it)", dlg.gearMajor, [
             ["security", "Security"],
             ["engineering", "Engineering"],
             ["medicine", "Medicine"],
@@ -210,7 +208,7 @@ onDlg("gear", b => {
 // their weapons; Escalation recorded in c.drawn so the first attack doesn't charge it again), teams as scene traits.
 const gearScene = c => state.scenes.find(s => s.id === c.sceneId) || cur();
 // another player character with the Merchant role (Core p. 138): their benefit can pay for this character's gear
-const merchantFor = c => state.chars.find(x => x !== c && x.kind === "pc" && x.role === "Merchant" && !x.defeated);
+const merchantFor = c => state.chars.find(x => x !== c && x.kind === "pc" && rolesOf(x).includes("Merchant") && !x.defeated);
 // once a session, 1 less Opportunity on one item: The Great Material Continuum (Ferengi, Core p. 106), Expert Quartermaster
 // (Barzan, Species p. 15). The session is the session clock's (play.js state.sessionStart)
 const cutOneBy = c =>
@@ -278,7 +276,7 @@ function obState() {
       sickbay: o.sickbay,
       deadly: o.deadly,
       drawn: c.drawn,
-      role: c.role,
+      role: rolesOf(c),
       merchant: o.merchant,
       gmOk: o.gmOk,
       noEsc: o.oon && oonOk(c, state.missionNo || 1),
@@ -337,7 +335,7 @@ function obDraw() {
         ? html`<label for="obLab">Which lab? Name it for its field</label><input id="obLab" maxlength="40" placeholder="Genetics Lab" value="${o.labName}"><p class="sub">A Potency 2 scene trait. Labs this mission: ${String(lb.used)}${lb.max == null ? "" : " of " + lb.max + " (the ship's Science)"}; one a scene.${lb.modular ? " Modular Laboratories: the first costs nothing, the second 1." : ""}</p>`
         : ""
     }${o.now && med ? html`<label class="chk"><input type="checkbox" id="obSick"${o.sickbay ? " checked" : ""}> In sickbay: medical devices cost 1 less</label>` : ""}${
-      o.now && merchantFor(c) ? html`<label class="chk"><input type="checkbox" id="obMerch"${o.merchant ? " checked" : ""}> ${merchantFor(c).name}'s Merchant benefit (once an adventure): no Opportunity on up to three items, and items not normally available, adding 1 Threat each</label>` : ""
+      merchantFor(c) ? html`<label class="chk"><input type="checkbox" id="obMerch"${o.merchant ? " checked" : ""}> ${merchantFor(c).name}'s Merchant benefit (once an adventure): ${o.now ? "no Opportunity on up to three items, and " : ""}items not normally available, adding 1 Threat each</label>` : ""
     }${html`<label class="chk"><input type="checkbox" id="obGm"${o.gmOk ? " checked" : ""}> List rarer items too: you allow them, usually after a task to make, find or negotiate for one</label>`
     }${o.now && cutOneBy(c) ? html`<label class="chk"><input type="checkbox" id="obCut"${o.cut ? " checked" : ""}> ${cutOneBy(c)} (once a session): 1 less Opportunity on one item</label>` : ""}${
       o.now && suit ? html`<label class="chk"><input type="checkbox" id="obDeadly"${o.deadly ? " checked" : ""}> A mission in a deadly environment: you may waive the suit's cost</label>` : ""
@@ -477,7 +475,7 @@ function obApply() {
       (needed.length ? " Needed for the task ahead, so no Opportunity cost: " + needed.join(", ") + "." : "") +
       (repd.length ? " Replicated with the micro-replicator: " + repd.join(", ") + ", " + repd.length + " Stress (Species p. 46)." : "") +
       (seller ? " Bought from " + seller.who.name + " (" + seller.rule + "): 2 Threat of it." : "") +
-      (o.now && o.merchant && merchantFor(c) ? " " + merchantFor(c).name + "'s Merchant benefit used for this adventure (Core p. 138)." : "") +
+      (o.merchant && merchantFor(c) ? " " + merchantFor(c).name + "'s Merchant benefit used for this adventure (Core p. 138)." : "") +
       (oon ? " Out of Necessity, used for this mission: no Escalation (Species p. 61)." : "") +
       (cutBy ? " " + cutBy + " used for this session." : ""),
     c.sceneId

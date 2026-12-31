@@ -43,11 +43,15 @@ const NEED_STD = [
   {name: "Breathing apparatus", trait: /^breathing apparatus$/i}
 ];
 function startingGear(o) {
+  // security staff: a security role, or a career whose major department is Security (ruling R81). A Communications Officer or a
+  // Bodyguard comes from some division too, so its kit is added to the role's
   const duty = gearDuty(o.role, o.major),
-    std = (GEARLIST.items || []).filter(x => x.std && x.std === duty).map(x => x.id),
+    dept = DUTY_DEPT[o.major] || "",
+    kits = [duty].concat(duty === "comms" || o.role === "Bodyguard" ? dept : []),
+    std = (GEARLIST.items || []).filter(x => x.std && kits.includes(x.std)).map(x => x.id),
     stdx = [],
     weapons = [];
-  if (o.starfleet) weapons.push(duty === "security" || seniorRank(o.rank) ? "Phaser type-2" : "Phaser type-1");
+  if (o.starfleet) weapons.push(duty === "security" || dept === "security" || seniorRank(o.rank) ? "Phaser type-2" : "Phaser type-1");
   else if (o.military) weapons.push(MIL_SIDEARMS.includes(o.sidearm) ? o.sidearm : MIL_SIDEARMS[0]);
   // a medkit holds a hypospray (Core p. 242), which is also a weapon (its line is on p. 243)
   if (std.includes("medkit")) weapons.push("Anesthetic hypospray");
@@ -72,7 +76,7 @@ function startingGear(o) {
   NEED_STD.forEach(n => {
     if ((n.species && n.species.test(String(o.species || "").trim())) || (n.trait && list(o.traits).some(t => n.trait.test(String(t).trim())))) stdx.push(n.name);
   });
-  return {gear: Object.assign({std, carried: [], worn: "", duty}, stdx.length ? {stdx} : {}, o.starfleet ? {} : o.military ? {mil: true} : {civ: true}), weapons, duty};
+  return {gear: Object.assign({std, carried: [], worn: "", duty: kits.includes("medical") ? "medical" : duty}, stdx.length ? {stdx} : {}, o.starfleet ? {} : o.military ? {mil: true} : {civ: true}), weapons, duty};
 }
 
 // carrying (Core p. 240): two items, or one large item or two-handed weapon. Each item past that: Overburdened, counted
@@ -147,7 +151,7 @@ const obtainableWeapons = wt => list(wt).filter(w => w.name !== "Unarmed strike"
 function gearPickInfo(p, wt) {
   if (p.k === "w") {
     const w = list(wt).find(x => x.name === p.name);
-    return w ? {name: w.name, kind: "weapon", opp: gearOpp(w.cost), esc: gearEsc(w.cost), large: /^2H$/i.test(String(w.size || "").trim()), w} : null;
+    return w ? {name: w.name, kind: "weapon", medical: /hypospray/i.test(w.name), opp: gearOpp(w.cost), esc: gearEsc(w.cost), large: /^2H$/i.test(String(w.size || "").trim()), w} : null;
   }
   const g = gearItem(p.id);
   return g ? Object.assign({}, g, {opp: g.opp || 0, esc: g.esc || 0}) : null;
@@ -155,7 +159,10 @@ function gearPickInfo(p, wt) {
 // role benefits that lower Opportunity by 1, to 0 at least (Core pp. 136, 137): the Chief Engineer's engineering teams; the
 // Chief of Security's weapons and security teams; the Chief Medical Officer's medical equipment and medical teams. The
 // Merchant's (p. 138), once an adventure, takes the Opportunity off up to three items for other player characters (o.merchant).
+// roles: the character's own and any gained through Multi-Discipline (p. 157; rolesOf)
+const rolesOf = c => [c && c.role].concat(list(c && c.special).map(s => (String((s && s.name) || "").match(/^multi-?discipline\s*\((.*)\)\s*$/i) || [])[1])).filter(Boolean);
 function roleCut(role, p, i) {
+  if (Array.isArray(role)) return role.some(r => roleCut(r, p, i));
   const id = p.id || "";
   return (
     (role === "Chief Engineer" && id === "team-engineering") ||
@@ -191,7 +198,7 @@ function gearCost(picks, o) {
       if (p.need) opp = 0;
       const rep = !!(o.rep && p.rep && !p.need && repOk(i) && o.now);
       if (rep) opp = 0; // 1 Stress instead (R130)
-      if (o.merchant && merch < 3 && opp) (opp = 0), merch++;
+      if (o.merchant && merch < 3 && opp && i.kind !== "team") (opp = 0), merch++; // equipment, not personnel (pp. 138, 240)
       if (i.id === "evsuit" && (o.deadly || o.suit32)) opp = 0;
       if (i.id === "armour" && o.uniformArmour) esc = 0;
       const key = p.k + ":" + (p.id || p.name);
@@ -201,7 +208,7 @@ function gearCost(picks, o) {
       if (o.noEsc) esc = 0; // Out of Necessity (R122)
       // an item not normally available, through the Merchant's benefit: 1 Threat each (Core p. 138)
       const rare = (i.kind === "weapon" && /not available/i.test(String((i.w || {}).cost || ""))) || (i.kind !== "weapon" && i.gm) ? 1 : 0;
-      return {name: i.name, kind: i.kind, opp, esc, rare: o.now && !o.gmOk ? rare : 0, need: !!p.need, rep, repOk: !!o.rep && o.now && !p.need && repOk(i)};
+      return {name: i.name, kind: i.kind, opp, esc, rare: !o.gmOk ? rare : 0, need: !!p.need, rep, repOk: !!o.rep && o.now && !p.need && repOk(i)};
     }).filter(Boolean);
   // cutOne: The Great Material Continuum (Core p. 106) or Expert Quartermaster (Species p. 15), once a session: 1 less
   // Opportunity on one item (the first that costs any)

@@ -261,12 +261,9 @@ History is in CHANGELOG.md. This list holds only what is open.
    c. Done 12-28: supporting characters' Stress. Core p. 278 governs (R170, her answer); the app already did this.
    d. Done 12-28: second pass on the 84 items: 4 small gaps fixed (Translator, Counselor, replacing a talent, a refused
       promotion), the rest unchanged; `second_pass` in the findings file. Live on all three pages 12-28.
-   e. Part 2: recheck the ~1,550 items that passed before 12-27, with the same addendum (her call 12-27).
-      First batch of 200 done 12-29 (changes/2026-12-29-recheck-batch-1.md): 135 Correct, 58 fixed, 6 open calls for her
-      (docs/check/recheck-1229-findings.json, outcome "open"), 1 optional rule not built. Not on the live pages. She said 12-30
-      not to wait on usage, so carry on with the other 1,272 in batches of about 200: talents, species, NPCs, ships, lifepath and
-      the rest of the code. Leave out recheck-1229-items.json and fullcheck-1227-items.json. Four helpers did 200 in about
-      8 minutes and used about 1.6 million tokens.
+   e. Done 12-30: Part 2, the recheck of the 1,472 items that passed before 12-27, in six batches (changes/2026-12-29-recheck-batch-1.md,
+      changes/2026-12-30-recheck-batches.md; docs/check/recheck-12*-findings.json). Every fix is in and tested. Not on the live pages:
+      ask her. **Next: her answers to docs/check/rulings-to-ask-1230.md** (12 changes, 4 to confirm), then build them.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
    4 helpers at once; a stopped helper keeps its work, so resume it with SendMessage after the reset.

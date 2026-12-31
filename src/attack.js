@@ -330,7 +330,7 @@ onDlg("k", b => {
       dlg.def = {t: T.id, n: db.n, threat: addT > 0 || (!crew && db.cost > 0), used: false};
     } else dlg.def.used = true;
     const d = ush ? dlg.def.d.map((v, i) => (pick.includes(i) ? d20() : v)) : Array.from({length: again ? dlg.def.n : db.n}, d20),
-      rolled = d.reduce((x, v) => x + scoreDie(v, tn, T.departments.security || 0, !!foc), 0),
+      rolled = d.reduce((x, v) => x + scoreDie(v, tn, T.departments.security || 0, !!foc), 0) + extraOf(T, at),
       s = defendSuccesses(rolled, T, at), // Fatigued sets 1 less, or none with the shut-down attribute (Core pp. 256 and 278)
       fat = s !== rolled ? (shutAttrs(T).includes(at) ? ", none: " + cap(at) + " is shut down while Fatigued" : ", 1 less for Fatigued") : "";
     $("#kOS").value = s;
@@ -551,17 +551,19 @@ function oppWinBox(a, T, gain) {
       0,
       ws.findIndex(w => isMelee(w) === a.melee)
     ),
+    // 2 for the Counterattack: what they won first, the rest from the pool (Core p. 261), or Threat for an adversary (p. 265)
+    can = gain + (crew ? state.momentum : state.threat) >= 2,
     save = crew ? "Save " + gain + " to the Momentum pool" : "Add " + gain + " to Threat";
   roll.oppN = gain;
   if (roll.oppDone) return html`<p class="alert">Miss. ${roll.oppDone}</p>`;
   return html`<div class="atkBox kBox"><p><b>Miss.</b> ${T.name} won the opposed task and gains ${gain} Momentum (Core p. 256).</p>${
-    gain >= 2 && A && ws.length
-      ? html`<p class="sub" style="margin:8px 0 0">Counterattack: ${T.name} spends 2 of it to hit ${A.name} back (Core p. 290)${gain > 2 ? html`; the other ${gain - 2} ${crew ? "go to the Momentum pool" : "go to Threat"}` : ""}.</p>
+    can && A && ws.length
+      ? html`<p class="sub" style="margin:8px 0 0">Counterattack: ${T.name} spends 2${gain < 2 ? " (" + gain + " of it, and " + (2 - gain) + (crew ? " from the pool" : " Threat") + ")" : " of it"} to hit ${A.name} back (Core p. 290)${gain > 2 ? html`; the other ${gain - 2} ${crew ? "go to the Momentum pool" : "go to Threat"}` : ""}.</p>
         <div class="two"><span><label for="kCW">Weapon</label><select id="kCW">${ws.map((w, i) => html`<option value="${i}"${i === first ? " selected" : ""}>${w.name} (${w.injury || ""} ${w.severity ?? ""})</option>`)}</select></span>
         <span><label for="kCI">Injury</label><select id="kCI"><option>Stun</option><option>Deadly</option></select></span></div>
         <div class="trkBtns"><button type="button" class="btn pri" data-r="counter">Counterattack ${A.name}</button>`
       : html`<div class="trkBtns">`
-  }<button type="button" class="btn${gain >= 2 && A && ws.length ? "" : " pri"}" data-r="oppbank">${save}</button></div><p class="sub">In melee, ${T.name} may instead move out of Reach (Core p. 290). The Momentum can also go on any other spend: save it first, then spend it (p. 256).</p><p class="sub" id="kCWarn"></p></div>`;
+  }<button type="button" class="btn${can && A && ws.length ? "" : " pri"}" data-r="oppbank">${save}</button></div><p class="sub">In melee, ${T.name} may instead move out of Reach (Core p. 290). The Momentum can also go on any other spend: save it first, then spend it (p. 256).</p><p class="sub" id="kCWarn"></p></div>`;
 }
 function oppKeep(T, n) {
   if (n <= 0) return "";
@@ -590,7 +592,9 @@ onDlg("r=counter", () => {
     T = state.chars.find(x => x.id === a.targetId),
     A = state.chars.find(x => x.id === a.attackerId),
     gain = roll.oppN || 0;
-  if (!T || !A || gain < 2) return;
+  const more = Math.max(0, 2 - gain), // from the pool or Threat
+    crewT = crewSide(T);
+  if (!T || !A || (crewT ? state.momentum : state.threat) < more) return;
   const w = weaponsFor(T).filter(x => !list(T.dropped).includes(x.name))[+$("#kCW").value],
     type = $("#kCI").value,
     deadly = type === "Deadly";
@@ -599,12 +603,14 @@ onDlg("r=counter", () => {
   // Deadly: crew and allies add 1 Threat, adversaries spend 1 (Core p. 290), from Personal Threat or the pool in the order set on the card (pp. 346 and 347);
   // Killer's Instinct and the like make it free (p. 153, for NPCs too, p. 349; rules.js deadlyFreeBy)
   const dCost = deadly && !deadlyWords(T).free ? 1 : 0,
-    dPay = threatPay(T, dCost, state.threat, crewSide(T), ptPays(T));
-  if (!dPay.ok) return ($("#kCWarn").textContent = "A Deadly counterattack costs 1 Threat, and you have 0.");
+    dPay = threatPay(T, dCost, state.threat - (crewT ? 0 : more), crewSide(T), ptPays(T));
+  if (!dPay.ok) return ($("#kCWarn").textContent = "A Deadly counterattack costs 1 Threat, and you have " + (state.threat - (crewT ? 0 : more)) + ".");
+  if (crewT) state.momentum -= more;
+  else state.threat -= more;
   const dNote = dCost ? payThreat(T, dCost, crewSide(T)).note || "" : "";
   const kept = oppKeep(T, gain - 2),
     wn = w.name.replace(/\s*\(.*\)$/, "");
-  addLog(T.name + " won the opposed attack and counterattacks " + A.name + " with " + wn + (dCost ? " (Deadly: " + payWords(dPay) + ")" : "") + (kept ? ". " + kept : ".") + dNote, cur().id);
+  addLog(T.name + " won the opposed attack and counterattacks " + A.name + " with " + wn + (dCost ? " (Deadly: " + payWords(dPay) + ")" : "") + (more ? " (" + more + (crewT ? " Momentum from the pool" : " Threat") + ")" : "") + (kept ? ". " + kept : ".") + dNote, cur().id);
   save();
   pools();
   roll = null;

@@ -203,10 +203,12 @@ function gestureLand(x, n, how) {
   const g = dlg.tg,
     c = g && charById(g.id);
   if (!c || !x || g.succ == null) return;
-  const prone = n <= g.succ,
-    gain = prone ? 0 : gestureGain(n - g.succ),
+  // a Fatigued target needs 1 more to stand firm (pp. 256 and 278)
+  const bar = g.succ + (isFatigued(x) ? 1 : 0),
+    prone = n <= bar,
+    gain = prone ? 0 : gestureGain(n - bar),
     // the creature won: its successes over the target's are Momentum, which an NPC banks as Threat (pp. 256 and 325)
-    bank = prone ? g.succ - n : 0;
+    bank = prone ? bar - n : 0;
   if (bank) state.threat += bank;
   g.done[x.id] = prone ? "prone" : "firm";
   if (prone) x.stance = Object.assign({}, stanceOf(x), {prone: true});
@@ -237,7 +239,7 @@ onDlg("tg", async b => {
   if (k === "roll" || k === "set") {
     const tn = ((c.attributes || {}).presence || 0) + ((c.departments || {})[g.dept] || 0),
       d = k === "roll" ? [d20(), d20()] : [];
-    g.succ = k === "roll" ? d.reduce((a, v) => a + scoreDie(v, tn, (c.departments || {})[g.dept] || 0, false), 0) : clamp(num("tgS", 0), 0, 9);
+    g.succ = k === "roll" ? d.reduce((a, v) => a + scoreDie(v, tn, (c.departments || {})[g.dept] || 0, false), 0) + extraOf(c, "presence") : clamp(num("tgS", 0), 0, 9);
     c.gestured = c.sceneId; // once per encounter
     addLog(c.name + " makes a Threat Gesture (Presence + " + cap(g.dept) + "): " + (d.length ? "rolled " + d.join(", ") + ", " : "") + g.succ + (g.succ === 1 ? " success" : " successes") + ". Anyone who ties or fails is knocked prone.", c.sceneId);
     save();
@@ -256,7 +258,7 @@ onDlg("tg", async b => {
   if (k === "here") {
     const tn = ((x.attributes || {})[ta] || 0) + ((x.departments || {})[td] || 0),
       d = [d20(), d20()],
-      n = d.reduce((a, v) => a + scoreDie(v, tn, (x.departments || {})[td] || 0, false), 0);
+      n = fatigueTask(x, ta, 0).fails ? 0 : d.reduce((a, v) => a + scoreDie(v, tn, (x.departments || {})[td] || 0, false), 0); // none with the shut-down attribute (p. 278)
     return gestureLand(x, n, "rolled " + d.join(", ") + ",");
   }
   if (k === "ask") {

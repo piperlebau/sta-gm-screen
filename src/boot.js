@@ -104,7 +104,11 @@ function applyAction(a) {
   } else if (a.t === "recover")
     playerRecover(a, c); // Stress recovered with a roll's Momentum (positions.js)
   else if (a.t === "callback") playerCallBack(a, c); // the call back, from the player (develop.js)
-  else if (a.t === "bank") {
+  // Momentum from the pool to spend with a successful roll's own (Core p. 261): d 1 takes one, below 0 puts them back
+  else if (a.t === "draw") {
+    const d = clamp(parseInt(a.d, 10) || 0, -6, 1);
+    state.momentum = clamp(state.momentum - d, 0, 6);
+  } else if (a.t === "bank") {
     state.momentum = Math.min(6, state.momentum + n(a.n));
     // the phone's Done (mockup F3): what the roll's Momentum bought, and what was saved
     const what = String(a.what || "").slice(0, 160);

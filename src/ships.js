@@ -101,7 +101,7 @@ const SHAKE_OPTS = [
 ];
 const SHIP_COND = {brace: "Braced: next turn has no major action", regain: "Next Regain Power +1 Difficulty"};
 // a player character with Gut Feeling, wherever they are (Core p. 149 sets no place)
-const gutWho = () => state.chars.find(x => x.kind === "pc" && !x.practice && hasTalent(x, "Gut Feeling"));
+const gutWho = () => state.chars.find(x => isCrew(x) && !x.practice && hasTalent(x, "Gut Feeling"));
 function shakenPickHtml(c) {
   if (!c || !c.shakenPending) return "";
   return html`<div class="atkBox skBox">
@@ -179,7 +179,7 @@ const karaShipWho = sh => (sh && sh.side !== "gm" ? state.chars.filter(x => x.ki
 function precShipChk(sh, id) {
   const x = precShipWho(sh)[0],
     k = karaShipWho(sh)[0];
-  return html`${x ? html`<label class="chk"><input id="${id}" type="checkbox"> Precautions (${x.name}): prevent a breach from this hit</label>` : ""}${
+  return html`${x ? html`<label class="chk"><input id="${id}" type="checkbox"> Precautions (${x.name}), only for their own ship: prevent a breach from this hit</label>` : ""}${
     k ? immSel(id + "K", 2, "Karagite Order of Heroism (" + k.name + "): ignore a breach and take a complication") : ""
   }`;
 }

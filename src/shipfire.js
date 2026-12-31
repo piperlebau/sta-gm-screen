@@ -81,7 +81,7 @@ function fireDlg(c) {
       ${SYS.map(k => html`<option value="${k}">${cap(k)} (Targeting Solution)</option>`)}</select></details>
       <label class="chk" id="fTnW" hidden><input id="fTn" type="checkbox"> <span id="fTnL"></span></label>
       <div id="fPSW" hidden><label for="fPS">Piercing Salvo (Core p. 162): the torpedo gains Piercing for 2 Momentum. It's Immediate, so they may add Threat instead (p. 264)</label><select id="fPS"><option value="">Not used</option><option value="2">2 Momentum</option><option value="1">1 Momentum, and add 1 Threat</option><option value="0">Add 2 Threat</option></select></div>
-      <div id="fWeakW" hidden><label for="fWeak">The target was scanned for weakness</label><select id="fWeak"><option value="dmg">+2 damage</option><option value="pierce">Piercing</option><option value="">Not on this attack</option></select></div>
+      <div id="fWeakW" hidden><label for="fWeak">The target was scanned for weakness</label><select id="fWeak"><option value="dmg">+2 damage</option><option value="pierce">Piercing</option></select></div>
       <ul class="fQ" id="fQ"></ul><p class="out" id="fSum"></p><p class="sub" id="fWarn" aria-live="polite"></p><div class="trkBtns">
       ${c.side === "gm" ? html`<button type="button" class="btn pri" data-f="now">Roll now</button><button type="button" class="btn" data-f="go">Set up the roll first</button>` : html`<button type="button" class="btn pri" data-f="go">Continue to the roll</button>`}
       <button type="button" class="btn" data-f="phone" id="fPhone" hidden>Send to their phone</button></div>`,
@@ -245,8 +245,8 @@ function fireInput() {
   if (T0 && dlg.fire.lastO !== T0.id) {
     dlg.fire.lastO = T0.id;
     const ok = ["evasive", "dfire"].find(k => list(T0.conds).includes(k));
+    $("#fOpp").checked = !!ok; // the last target's doesn't carry over
     if (ok) {
-      $("#fOpp").checked = true;
       $("#fOK").value = ok;
       dlg.fire.oppBy = (condBy(T0, ok) || {}).id || "";
     }
@@ -255,7 +255,8 @@ function fireInput() {
   if (!dlg.fire.evaSet) {
     dlg.fire.evaSet = true;
     const A0 = charById(dlg.fire.shipId);
-    if (A0 && list(A0.conds).includes("evasive")) {
+    // not an NPC ship's from an earlier round: this shot is its next turn, so that has ended (ruling R38)
+    if (A0 && list(A0.conds).includes("evasive") && !(A0.side === "gm" && !(A0.condBy || {}).evasive && condOld(A0, "evasive"))) {
       $("#fEva").checked = true;
       $("#fMore").open = true;
     }
@@ -270,10 +271,8 @@ function fireInput() {
   // a new target: its modulated shields tick themselves (Modulate Shields, p. 305)
   if (f.T && dlg.fire.lastT !== f.T.id) {
     dlg.fire.lastT = f.T.id;
-    if (list(f.T.conds).includes("mod")) {
-      $("#fMod").checked = true;
-      $("#fMore").open = true; // show why the Resistance went up
-    }
+    $("#fMod").checked = list(f.T.conds).includes("mod");
+    if ($("#fMod").checked) $("#fMore").open = true; // show why the Resistance went up
   }
   if (f.tnBy) $("#fTnL").textContent = f.tnBy.name + " flew " + f.T.name + " with Impulse or Warp since their last turn (Thread the Needle): +" + f.tn + " Difficulty";
   $("#fSalvo").disabled = f.cumb;
@@ -346,7 +345,7 @@ function fireInput() {
         "."
       : " if it hits.") +
     (f.threat ? (f.npc ? " Costs " + f.threat + " Threat." : " Adds " + f.threat + " Threat.") : "") +
-    (f.helm ? (f.helm === f.c ? " Its helm assists too (Attack Pattern): the crew's numbers." : " " + f.helm.name + " assists too from the helm (Attack Pattern): Control + Conn.") : "") +
+    (f.helm && f.helm !== f.firer ? (f.helm === f.c ? " Its helm assists too (Attack Pattern): the crew's numbers." : " " + f.helm.name + " assists too from the helm (Attack Pattern): Control + Conn.") : "") +
     (f.glance ? " " + f.T.name + "'s pilot has Glancing Impact and took Evasive Action: +2 Resistance against this hit." : "") +
     (again ? " Weapons already assisted a task this round: 1 more Threat to fire again." : "") +
     (f.fts ? " Fast Targeting Systems: with a Targeting Solution, also re-roll one d20." : "") +
@@ -370,10 +369,10 @@ function fireInput() {
   else if (f.bw.n) warn.push(bs + " has " + (f.bw.n === 1 ? "a breach" : f.bw.n + " breaches") + ": the roll counts +" + f.bw.n + " Difficulty unless you set it to no effect there.");
   if (f.T && f.w.range === "Close") warn.push("Close range only: the target must be in the same zone.");
   // Prepare at Tactical (Core p. 305): weapons attacks need armed weapons; ramming is no weapons attack
-  if (f.c.disarmed && !f.ram) {
-    warn.push("The weapons aren't armed: take Prepare at Tactical first (Stations).");
-    document.querySelectorAll('#dlgBody [data-f="go"], #dlgBody [data-f="now"], #dlgBody [data-f="phone"]').forEach(x => (x.disabled = true));
-  }
+  const unarmed = !!f.c.disarmed && !f.ram;
+  if (unarmed) warn.push("The weapons aren't armed: take Prepare at Tactical first (Stations).");
+  // set both ways: choosing Ram switches the buttons back on
+  document.querySelectorAll('#dlgBody [data-f="go"], #dlgBody [data-f="now"], #dlgBody [data-f="phone"]').forEach(x => (x.disabled = unarmed));
   if (f.opp && f.T) {
     const ds = $("#fOK").value === "evasive" ? "structure" : "weapons",
       dd = sysDamage(f.T, ds);
@@ -498,7 +497,7 @@ onDlg("f", async b => {
         // Reroute Power to this system (Core p. 185): the ship's die counts as a 1, each complication as two
         reroute: rerouteBonus(f.c, sys)
       },
-      assist2: f.helm && !f.ram && f.helm !== P && !isShip(f.helm) ? {name: f.helm.name, at: ((f.helm.attributes || {}).control || 0) + ((f.helm.departments || {}).conn || 0), ad: (f.helm.departments || {}).conn || 0, af: true} : null,
+      assist2: f.helm && f.helm !== P && !isShip(f.helm) ? {name: f.helm.name, at: ((f.helm.attributes || {}).control || 0) + ((f.helm.departments || {}).conn || 0), ad: (f.helm.departments || {}).conn || 0, af: true} : null,
       shot: {
         sid,
         weapon: f.w.name,
@@ -565,7 +564,7 @@ onDlg("f", async b => {
   $("#rDiff").value = f.diff;
   rollFill();
   // Attack Pattern: the helm's die beside the ship's (Core p. 302); an NPC ship's helm rolls with its crew's numbers
-  if (f.helm && f.helm !== by && !f.ram) {
+  if (f.helm && (isShip(f.helm) || f.helm !== by)) {
     if (isShip(f.helm)) {
       $("#rAT2").value = (f.helm.crewAttribute || 9) + (f.helm.crewDepartment || 2);
       $("#rAD2").value = f.helm.crewDepartment || 2;
@@ -612,9 +611,15 @@ function shipRollCost() {
   }
   return {spend: (npc ? t : 0) + again, add: npc ? 0 : t, text: txt.join(" ")};
 }
+// a weakness found by a scan serves the next attack on that ship, hit or miss (Core p. 304)
+function weakUsed(f) {
+  const T = f && charById(f.targetId);
+  if (T) T.conds = list(T.conds).filter(k => k !== "weak");
+}
 function shipRollPaid() {
   const u = npcSysUse();
   if (u) u.c.sysUsed = Object.assign({}, u.c.sysUsed, {[u.sys]: 1});
+  weakUsed(roll && roll.ship);
 }
 // an NPC ship's second major action (Core p. 298): 2 Threat after a successful task, +1 Difficulty, in the turn it has just
 // taken, once a turn (c.xMajT: the round and turn it was used in)
@@ -668,14 +673,16 @@ function shipHitBox(ok, mom, fail, comps) {
     let t = "Miss.",
       btn = "";
     if (f.opp && fail > 0) {
+      f.won = fail;
       if (f.opp === "evasive") {
         t += " " + T.name + " won the opposed task and may move 1 zone.";
       }
       else {
-        const back = dfWeapon(T);
+        const back = dfWeapon(T),
+          canBack = fail + (T.side === "gm" ? state.threat : state.momentum) >= 2; // its Momentum and the pool's (Core p. 261; Threat, p. 265)
         t +=
-          " " + T.name + " won the opposed task with " + fail + " Momentum." + (back && fail >= 2 ? " For 2 of it, it can fire back." : "");
-        if (back && fail >= 2)
+          " " + T.name + " won the opposed task with " + fail + " Momentum." + (back && canBack ? " For 2, it can fire back." : "");
+        if (back && canBack)
           btn = html`<div class="trkBtns">
             <button type="button" class="btn" data-r="shipback">${T.name} fires back: ${back.name}, damage ${back.damage}</button></div>`;
       }
@@ -774,6 +781,11 @@ onDlg(["r=shiphit", "r=shipback"], b => {
     const w = dfWeapon(T);
     if (!w) return;
     hit(A, +w.damage || 1, "", wQual(w), A.name + " takes the return fire: ", {left: hasQ(wQual(w), "High Yield")});
+    // it costs 2: the Momentum they won first, then the pool (or Threat); what's left of the win is kept
+    const net = (f.won || 0) - 2;
+    if (T.side === "gm") state.threat = Math.max(0, state.threat + net);
+    else state.momentum = clamp(state.momentum + net, 0, 6);
+    if (net) out.push(Math.abs(net) + (net > 0 ? " Momentum left over " + (T.side === "gm" ? "added to Threat." : "saved to the pool.") : (T.side === "gm" ? " Threat" : " Momentum from the pool") + " spent as well."));
     addLog(T.name + " fired back at " + A.name + " with " + w.name + ". " + out.join(" "), cur().id);
   } else {
     const x = shipSpendCalc();
@@ -781,7 +793,6 @@ onDlg(["r=shiphit", "r=shipback"], b => {
     const total = x.total,
       hy = {left: hasQ(f.qs, "High Yield")};
     hit(T, total, f.sys, f.qs, T.name + ": ", hy);
-    if (f.weak) T.conds = list(T.conds).filter(k => k !== "weak"); // the weakness found by a scan is used up
     if (x.meas && measuredBy(f)) out.push("Measured Strike (" + measuredBy(f).name + "): 2 less damage, and " + T.name + " takes a complication to do with its " + cap(f.sys) + ".");
     for (let i = 0; i < x.dev; i++)
       hit(T, Math.ceil(total / 2), "", f.qs, "Devastating Attack (" + Math.ceil(total / 2) + " damage): ", hy);
@@ -838,6 +849,7 @@ onDlg(["r=shiphit", "r=shipback"], b => {
     );
   }
   f.done = true;
+  if (roll && roll.ship === f) roll.drawn = 0; // spent, or saved with the rest
   f.hit = [...new Set(hitIds)];
   // saved with the game, so stored as a plain string
   f.html = String(html`<div class="atkBox"><p class="alert">${out.map((t, i) => (i ? html`<br>${t}` : t))}</p></div>`);
@@ -911,6 +923,7 @@ function playerShot(a, c) {
     state.threat += p.shot.threat;
     addLog(c.name + "'s torpedo " + (p.shot.salvo ? "salvo adds " : "adds ") + p.shot.threat + " Threat.", c.sceneId);
   }
+  if (!p.paid) weakUsed(p.shot);
   p.paid = true;
   p.res = {
     ok: !!a.ok,
@@ -937,6 +950,7 @@ function playerShotSpend(a, c) {
   const p = (state.shots || {})[a.sid];
   if (!p || !c || c.id !== p.shot.charId || p.shot.done || !p.res || !p.res.ok) return;
   const n = v => clamp(parseInt(v, 10) || 0, 0, 20);
+  p.res.mom += Math.min(6, n(a.draw)); // added from the pool on the phone, already taken from it (boot.js)
   p.spend = {
     add: n(a.add),
     dev: n(a.dev),

@@ -15,7 +15,7 @@ const usesStress = c => isCrew(c) && c.stressMax > 0;
 const usesThreat = c => c.kind === "notable" || c.kind === "major" || (c.kind === "creature" && (c.pthreatMax || 0) > 0);
 // a Notable NPC avoids an Injury once a scene, a Major one without limit (Core p. 346). The app's own Creature kind doesn't say
 // which it is: under 6 Personal Threat it counts as Notable
-const avoidsOnce = c => c.kind === "notable" || (c.kind === "creature" && (c.pthreatMax || 0) < 6);
+const avoidsOnce = c => c.kind === "notable" || (c.kind === "creature" && (c.pthreatMax || 0) - npcRuleThreat(c).reduce((n, r) => n + r.n, 0) < 6);
 // holds Personal Threat (Core p. 346): Notable and Major NPCs, a creature with some (Core p. 368), and a Minor NPC a special rule gives some (Tough,
 // A&A p. 16; rules.js npcRuleThreat). These use it to Avoid Injury (usesThreat); a Minor
 // NPC only with Durable (A&A p. 16) or a trait that makes it tougher than it looks (p. 22), in the Hit dialog
@@ -241,7 +241,7 @@ function sqLeave(c) {
 }
 // Interpose (1 Threat): the squad takes an attack aimed at an aligned NPC within Reach (Allies and Adversaries p. 11)
 function sqInterpose(c) {
-  const pay = payThreat(c, 1, false);
+  const pay = payThreat(c, 1, !!c.ally); // an ally's adds to the pool (Core p. 347)
   if (!pay.ok) return;
   addLog(c.name + "'s squad interposes: the attack on an NPC of their side within Reach targets the squad instead (1 Threat" + (pay.add ? " added" : "") + ", Allies and Adversaries p. 11).", c.sceneId);
   save();
@@ -272,7 +272,7 @@ function sqBtns(c) {
   const others = state.chars.filter(x => x !== c && x.kind === "minor" && !x.squad && x.sceneId === c.sceneId && !x.defeated && !isShip(x));
   return html`${others.length ? html`<button class="btn" data-c="squp">${c.squad ? "Add to the squad" : "Make a squad"}</button>` : ""}${
     c.squad && sqMembers(c).length && !c.defeated
-      ? html`<button class="btn" data-c="sqleave">Leave one behind</button><button class="btn" data-c="sqint"${state.threat < 1 ? " disabled" : ""}>Interpose: 1 Threat</button>`
+      ? html`<button class="btn" data-c="sqleave">Leave one behind</button><button class="btn" data-c="sqint"${!c.ally && state.threat < 1 && !(c.pthreat > 0) ? " disabled" : ""}>Interpose: ${c.ally ? "add 1 Threat" : "1 Threat"}</button>`
       : ""
   }${c.squad ? html`<button class="btn" data-c="sqsplit">Split up</button>` : ""}`;
 }
@@ -726,7 +726,7 @@ function hitDlg(c) {
       const n = list(c.injuries).filter(j => j.sev).length + 1,
         take = injuryDefeats(c, n)
           ? hAct("take", "Take the hit", ($("#hName").value.trim() || "The Injury") + " (" + $("#hType").value + "). " + c.name + " is Defeated.")
-          : hAct("take", "Take the hit", "Injury " + n + " of " + MASSIVE_INJURIES + ": Massive, so it stays up."),
+          : hAct("take", "Take the hit", "Injury " + n + " of " + injuriesTaken(c) + ": " + (R.massive ? "Massive" : "a Swarm") + ", so it stays up."),
         // personal forcefield (p. 245), the batch 6 ruling: instead of avoiding, a Deadly Injury becomes Stun and the field burns out
         ff = c.ff === "on" && !hitStun() ? hAct("ff", "Sacrifice the forcefield", "A Stun Injury instead; the field burns out.") : "";
       if (gate) {
@@ -767,7 +767,7 @@ function hitDlg(c) {
           o = evade("avoid", st, true) + (dy ? evade("defy", dy, false) : "");
           if (st.fws) note = " Familiar with Suffering: the first Stress they suffer this scene is 1.";
         }
-        o += kara + take + ff + precBtn(c) + passWho(c).map(x => hAct("pass-" + x.id, "Pass the Injury", x.name + ", uncontrolled, takes it and is Defeated."));
+        o += kara + take + ff + passWho(c).map(x => hAct("pass-" + x.id, "Pass the Injury", x.name + ", uncontrolled, takes it and is Defeated."));
         // the player's call (Core p. 292): when their phone is connected, the hail comes first; when it isn't, say so
         if (local && c.kind === "pc" && !list(local.chars).includes(c.id))
           o = html`<p class="sub hOr">${c.name}'s phone isn't connected, so ask them out loud.</p>` + o;
@@ -788,6 +788,8 @@ function hitDlg(c) {
         else note = pff ? " Not enough Threat: only the force field can stop it." : " Not enough Threat to avoid it.";
         o += pff + take + ff;
       } else o = take + ff;
+      // Precautions covers any ally who would suffer an Injury (Core p. 157), not those a hit Defeats outright (p. 291)
+      if (!gate && c.kind !== "minor" && !c.squad && !(c.kind === "support" && !c.stressMax)) o += precBtn(c);
       $("#hOut").textContent =
         "Severity " +
         sev +
@@ -903,7 +905,7 @@ function applyHit(c, h, a) {
     c.injuries.push({name: h.name || t + " injury", type: t, sev});
     // Massive (p. 368): Defeated by the third Injury
     if (injuryDefeats(c, c.injuries.filter(j => j.sev).length)) c.defeated = true;
-    else addLog(c.name + " is Massive: Injury " + c.injuries.filter(j => j.sev).length + " of " + MASSIVE_INJURIES + ", still standing (Core p. 368).", c.sceneId);
+    else addLog(c.name + " is " + (npcRules(c).massive ? "Massive" : "a Swarm") + ": Injury " + c.injuries.filter(j => j.sev).length + " of " + injuriesTaken(c) + ", still standing (" + (npcRules(c).massive ? "Core p. 368" : "A&A p. 16") + ").", c.sceneId);
   } else if (a === "kara") {
     // the Karagite Order of Heroism (Core p. 173): once a mission, and then not for a breach too
     c.karagite = hitMission();
@@ -934,7 +936,7 @@ function applyHit(c, h, a) {
               ? "is Resilient: rolled " + (dlg.resil ? dlg.resil.v : "") + ", at or under Fitness, so the Injury is not inflicted (Core p. 352)"
               : "can't be Injured (Invulnerable, Core p. 351)";
     if (a === "inv" && R.invulnerable && R.invulnerable.staggered) {
-      c.stag = true;
+      c.stag = ((state.scenes.find(x => x.id === c.sceneId) || {}).acting === c.id) ? "own" : true;
       why += "; Staggered: it takes no actions on its next turn";
     }
     if (a === "inv" && R.invulnerable && R.invulnerable.wrathful) {
@@ -1261,7 +1263,7 @@ function editChar(c, kind) {
   );
 }
 // an NPC's usual Personal Threat: Notable 3, Major 6 plus 1 for each value (Core p. 349), Minor none. A creature is a Notable
-// or Major NPC (p. 368), or a small one like a Minor NPC: the GM types it
+// or Major NPC (p. 368), or a Minor one with none (p. 369), whatever its size: the GM types it
 const ptBase = (k, values) => (k === "major" ? 6 + (values || 0) : k === "notable" ? 3 : 0);
 // the NPC form's Personal Threat follows the usual amount plus what special rules add (rules.js npcRuleThreat: Tough,
 // Born to the Darkness, Threatening; A&A pp. 16, 87 and 109) until the GM types a number of their own. A printed stat block
@@ -1278,7 +1280,7 @@ function formPT(c, k, ev) {
   $("#ePTWhy").textContent = rules.length
     ? "Personal Threat: " + said + (el.dataset.auto ? ", included." : ". Typed by hand: the rules give " + want + "; a printed stat block already includes them.")
     : k === "creature"
-      ? "Personal Threat: 3 for a Notable creature, or 6 plus 1 for each value for a Major one (Core pp. 349 and 368). A small one has none."
+      ? "Personal Threat: 3 for a Notable creature, or 6 plus 1 for each value for a Major one (Core pp. 349 and 368). One that is a Minor NPC has none, whatever its size."
       : k === "minor"
       ? "Personal Threat: none, unless a special rule gives some (Tough +2, A&A p. 16; write it in Notes)."
       : "";
@@ -1791,6 +1793,7 @@ function endScene(newName, into) {
     c.turns = 0;
     c.xMajT = "";
     c.avoided = false;
+    if (!noRest) c.allGot = c.precUsed = ""; // once a scene (I'm Giving It All She's Got!, Precautions): the next scene may keep this one's id
     c.pthreat = c.pthreatMax || 0; // p. 346
     if (isShip(c) && !noRest) {
       c.shields = c.shieldsMax; // p. 308

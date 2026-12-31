@@ -70,7 +70,7 @@ function guideShip(c) {
       "A system with " + sysDead + " or more breaches is destroyed. More than " + c.scale + " breaches in total is critical damage.",
       "Change the shields yourself with the buttons on the ship's card."
     ],
-    "Core pp. 309 to 311."
+    "Core pp. 307 to 311."
   );
 }
 function guideTrack(t) {
@@ -82,7 +82,7 @@ function guideTrack(t) {
           "Fill that many boxes with +."
         ]
       : [
-          "Impact is the department rating used (the ship's, if it assisted), less Resistance " + t.res + ", never below 1.",
+          "Impact is the department rating used (or the ship's, if it assisted and they prefer it), less Resistance " + t.res + ", never below 1.",
           "Add 1 for each 2 Momentum spent on extra progress. Take away 1 for each complication used against it.",
           "Fill that many boxes with +." + (t.bt ? " Reaching a marked box is a breakthrough: decide what changes." : "")
         ],

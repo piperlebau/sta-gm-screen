@@ -877,7 +877,7 @@ async def social1217(b):
         await pl.click('[data-pa="lie"]'); await settle(1000)
         inc = await gm.inner_text("#inList")
         check("the GM sees the check, the lie and the number to beat; 1 Threat", "is someone lying" in inc.lower() and "needs 2" in inc and await gm.evaluate("state.threat") == 6, inc[:300])
-        await gm.click('[data-lc="seen"]'); await settle(300)
+        await gm.click('[data-lc^="seen"]'); await settle(300)
         check("seen through: the lie goes, the liar takes a complication", await gm.evaluate("!list(cur().social).some(t => t.k === 'lie')") and "takes a complication" in await gm.evaluate("state.log.map(x => x.text).join(' ')"))
         # the request: Vrel asks; T'Lir resists on the phone and loses
         await gm.fill("#soQ", "Hand over the access codes"); await gm.dispatch_event("#soQ", "input")
@@ -1095,6 +1095,38 @@ async def cast1228(b):
         await gm.evaluate("castDlg('sup', 's2')"); await gm.click('[data-castdo="dead"]'); await settle(1200)
         check("a character who dies sends the phone home and leaves the players' list", (await pl.inner_text("#me h1")).upper().startswith("T'LIR") and "Vesh" not in await pl.evaluate("JSON.stringify([pub.cast, pub.pcs])"))
         check("no page errors (cast)", not errs, errs[:3])
+
+
+async def recheck1230(b):
+    """2026-12-30, the recheck on the phone: the pool spent with a roll's own Momentum and put back if it isn't, Deep
+    Determination paid from the roll first, a hard-to-hit target (Hyper-Agile) without its rule named."""
+    with Server(8874 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        async def roll(dice):
+            await pl.click('#rollBtn'); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="command"]')
+            await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", dice); await pl.click("#rGo"); await settle(600)
+        await gm.evaluate("state.momentum = 3; save(); pools()"); await settle(600)
+        await roll("1 4")
+        await pl.click('[data-r="draw"][data-d="1"]'); await settle(700)
+        check("phone: one from the pool to spend with the roll's own", await gm.evaluate("state.momentum") == 2 and await pl.inner_text('#rResult [data-r="draw"][data-d="-1"] + output') == "1")
+        await pl.click('[data-r="draw"][data-d="-1"]'); await settle(700)
+        check("phone: and back", await gm.evaluate("state.momentum") == 3)
+        await pl.click('[data-r="draw"][data-d="1"]'); await settle(700); await pl.click('[data-r="sp"][data-k="info"][data-d="1"]'); await pl.click("#rDone"); await settle(900)
+        check("phone: 2 of its own and 1 drawn, 1 spent, 2 saved: the pool is 4", await gm.evaluate("state.momentum") == 4, await gm.evaluate("state.momentum"))
+        # Deep Determination: 1 success over the Difficulty is 2 Momentum, the pool pays the third
+        await gm.evaluate("(() => { const c = charById('pc1'); c.det = 1; c.special = [{name: 'Deep Determination', text: ''}]; c.values = ['Duty']; state.momentum = 1; save(); renderRoster(); pools(); })()"); await settle(900)
+        await roll("1 4")
+        n = await pl.locator('[data-r="deep"]').count()
+        check("phone: Deep Determination counts the roll's Momentum and the pool together (Species p. 68)", n == 1, await pl.inner_text("#rResult"))
+        if n:
+            await pl.click('[data-r="deep"]'); await settle(900)
+            r = await gm.evaluate("[state.momentum, charById('pc1').det]"); check("phone: the roll's own pays first", r == [0, 2], r)
+            await pl.click("#rDone"); await settle(700); check("phone: and isn't saved as well", await gm.evaluate("state.momentum") == 0, await gm.evaluate("state.momentum"))
+        # Hyper-Agile (p. 351): the phone adds the Difficulty and doesn't name the rule
+        await gm.evaluate(NPC, ["Klingon Warrior", "kw"]); await gm.evaluate("(() => { const k = charById('kw'); k.special = list(k.special).concat({name: 'Hyper-Agile', text: 'x'}); save(); renderRoster(); })()"); await settle(900)
+        r = await pl.evaluate("(() => { const t = pub.scene.turns.find(x => x.id === 'kw'); return [t.hard, attackStance({stance: {}, hard: !!t.hard}, {melee: false}).diff, attackStance({stance: {}, hard: true}, {melee: true}).diff]; })()")
+        check("phone: a hard target adds 1 to a ranged attack, not a melee one", r == [1, 1, 0] and "Hyper" not in await pl.evaluate("JSON.stringify(pub.scene)"), r)
+        check("no page errors (phone recheck1230)", not errs, errs[:3])
 
 
 async def main():

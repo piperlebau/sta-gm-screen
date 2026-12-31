@@ -52,8 +52,10 @@ function checkCharacter(o) {
     free = sp && typeof abilityTalents === "function" ? abilityTalents(sp, o.talents).got.filter(t => (o.talents || []).includes(t)).length : 0,
     nf = (o.focuses || []).length + (op.focuses || 0),
     nt = (o.talents || []).length - free + (op.talents || 0),
-    tx = (o.talents || []).map(n => (typeof DATA !== "undefined" ? DATA.find(e => e.section === "talents" && e.title === n) || {} : {}).summary),
-    fn = 6 + extraFocuses([sp && sp.ability && sp.ability.text].concat(tx)) + (ROLE_FOCUSES[o.role] || 0);
+    // a Sourcebook species talent is only in its species' entry ("Talent, Name: text")
+    spTal = n => (typeof DATA !== "undefined" ? DATA : []).filter(e => e.section === "species").reduce((a, e) => a.concat(e.details || []), []).find(x => String(x).startsWith("Talent, " + n + ":")),
+    tx = (o.talents || []).map(n => (typeof DATA !== "undefined" ? DATA.find(e => e.section === "talents" && e.title === n) || {} : {}).summary || spTal(n)),
+    fn = 6 + extraFocuses([sp && sp.ability && sp.ability.text].concat(tx)) + (ROLE_FOCUSES[o.role] || 0) + ((o.talents || []).some(t => /^multi-?discipline \(ship'?s doctor\)$/i.test(t)) ? ROLE_FOCUSES["Ship's Doctor"] : 0);
   if (nf !== fn) bad.push(nf + " focuses, not " + fn);
   if (nt !== 4) bad.push(nt + " talents, not 4");
   const nv = (o.values || []).length + (op.values || 0),

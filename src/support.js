@@ -86,7 +86,7 @@ function csLine(cost, dept) {
     <button type="button" class="btn" data-sw="csReset">New adventure</button>
     ${rest && cs.limit && cs.used + rest > csLimit() ? html`<span class="alert">This would go over the limit.</span>` : ""}</div>${
       // Ship's Doctor (Core p. 137): the ship can't use Crew Support to bring in medical supporting characters
-      dept === "medicine" && state.chars.some(x => x.kind === "pc" && /ship'?s doctor|station'?s doctor/i.test(String(x.role || "")))
+      dept === "medicine" && state.chars.some(x => x.kind === "pc" && hasRole(x, "doctor"))
         ? html`<p class="alert">The crew has a Ship's Doctor: Crew Support can't bring in a medical supporting character (Core p. 137).</p>`
         : ""
     }
@@ -454,7 +454,13 @@ const supStress = c =>
 // a Bynar partner (Species p. 26), the EMH (Core p. 222) and a crew hologram (p. 219) need none either
 const backCost = c => (hasTalent(c, "Constant Presence") || c.partnerOf || c.emh || c.aech ? 0 : c.supervisory ? 2 : 1);
 // Advanced Team Dynamics (Core p. 156): the main characters who hold it (the builder checks the CO or XO requirement)
+// the first supporting character introduced this mission, new or brought back, is the one it covers
+const atdDue = () => atdWho().length > 0 && !state.chars.some(x => isSup(x) && onMission(x));
 const atdWho = () => state.chars.filter(x => x.kind === "pc" && hasTalent(x, "Advanced Team Dynamics")).map(x => x.name);
+// a supervisory character starts each adventure they are introduced in with 1 Determination (Core p. 147)
+function supDetNew(c) {
+  if (c.supervisory) c.det = 1;
+}
 const FREE_WHY = {
   ap: "Abundant Personnel: the extra Crew Support is paid. Pick one improvement. Core p. 196.",
   atd: "Advanced Team Dynamics: one more improvement, free. Core p. 156.",
@@ -474,6 +480,7 @@ function backDlg(c, ap) {
     ap ? "Improve " + c.name : "Bring back " + c.name,
     html`${ap ? html`<p>${FREE_WHY[fr[0]]}</p>` : html`<p>Each time a supporting character returns in a new adventure, pick one improvement. Core p. 146.</p>`}
       ${ap || !backCost(c) ? "" : csLine(backCost(c), supDept(c))}${ap || backCost(c) ? "" : c.partnerOf || c.emh || c.aech ? html`<p class="sub">No Crew Support needed.</p>` : html`<p class="sub">Constant Presence: no Crew Support needed, and they gain 1 Determination the first time they are used this adventure (Core p. 149).</p>`}${done ? html`<p class="alert">${noImprove(c) ? c.name + " doesn't improve when brought in." : c.name + " has every improvement already."} They can still be brought back.</p>` : html`<label for="bkWhat">Improvement</label><select id="bkWhat">${can("value") ? html`<option value="value">A value (${raw(n("value"))} of 4)</option>` : ""}${can("focus") ? html`<option value="focus">A focus (${raw(n("focus"))} of 3)</option>` : ""}${can("talent") ? html`<option value="talent">A talent (${raw(n("talent"))} of 4)</option>` : ""}${can("attr") ? html`<option value="attr">+1 to an attribute (once)</option>` : ""}${can("dept") ? html`<option value="dept">+1 to a department (once)</option>` : ""}</select><div id="bkIn"></div>`}
+      ${!ap && canImprove(c) && atdDue() ? html`<label class="chk"><input id="bkATD" type="checkbox" checked> Advanced Team Dynamics (${atdWho().join(", ")}): the first one introduced this mission gets one more improvement, free</label>` : ""}${!ap && canImprove(c) && abundant() ? html`<label class="chk"><input id="bkAP" type="checkbox"> Abundant Personnel: 1 more Crew Support for one more improvement</label>` : ""}
       <p id="bkMsg" class="sub" aria-live="polite"></p><div class="trkBtns">
       <button type="button" class="btn pri" data-back="go">${ap ? "Improve them" : "Bring them in"}</button></div>`,
     null,
@@ -541,7 +548,7 @@ onDlg("back", () => {
   const what = r.what;
   if (list(dlg.bkFree).length) {
     const fr = dlg.bkFree;
-    if (fr[0] === "due") delete c.impDue;
+    if (fr[0] === "due") impTaken(c);
     addLog(c.name + (what ? " gets a new " + what : " gets no improvement") + " (" + FREE_LOG[fr[0]] + ").", c.sceneId);
     save();
     renderRoster();
@@ -551,12 +558,19 @@ onDlg("back", () => {
   c.sceneId = cur().id;
   c.defeated = false;
   delete c.impDue; // taken here, or passed over
+  // more improvements as they are introduced, new or brought back (Core pp. 146, 156, 196)
+  const more = [];
+  if ($("#bkATD") && $("#bkATD").checked) more.push("atd");
+  const apOn = !!($("#bkAP") && $("#bkAP").checked) && canImprove(c);
+  if (apOn) more.push("ap");
   castIn(c); // on this mission from now on (cast.js)
-  const cost = backCost(c),
+  supDetNew(c);
+  const cost = backCost(c) + (apOn ? 1 : 0),
     own = cost ? csSpend(supDept(c), cost) : 0;
   addLog(c.name + " is back" + (what ? ", with a new " + what : "") + ". " + (cost ? csLogText(supDept(c), own) : c.partnerOf || c.emh || c.aech ? "No Crew Support." : "Constant Presence: no Crew Support, and 1 Determination the first time they are used this adventure."), c.sceneId);
   save();
   renderRoster();
   renderScene();
   closeDlg();
+  if (more.length && canImprove(c)) backDlg(c, more);
 });

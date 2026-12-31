@@ -1,0 +1,801 @@
+[
+ {
+  "rid": "C975",
+  "where": "src/board.js:27",
+  "verdict": "Wrong",
+  "note": "The code gives the Momentum when the GM taps the character's name, even while it is the other side's turn; the talent gives it only when their own turn begins. Example: NPC A acts, the GM keeps the initiative (or it is still the NPCs' turn), and the GM taps the Saurian to look at the card: +1 Momentum goes into the pool at once, and the players can spend it before that turn starts. The Guard line just below already checks the side. With the same check nothing is lost: turnInit (play.js) still gives it when their turn is ticked done.",
+  "pages": [
+   [
+    "species",
+    103
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C988",
+  "where": "src/boot.js:94",
+  "verdict": "Unclear",
+  "note": "R85 says the cost is paid once per character, however many, but not whether that lasts past the time the items are obtained. The code makes it last for the whole campaign: c.drawn is never cleared, not at a mission's end and not when the weapon is put down. Example: a phaser rifle obtained in mission 1 (2 Threat) and put away costs no Escalation when obtained again in mission 5. Things that aren't weapons are treated the other way: a personal forcefield that burns out and is obtained again adds its 2 Threat each time, as only weapons go into c.drawn (gearpanel.js obApply). A ruling is needed: once per mission, each time something is obtained afresh, or once for good, and the same for weapons and gear. No fix until then.",
+  "pages": [
+   [
+    "core",
+    239
+   ],
+   [
+    "core",
+    240
+   ]
+  ],
+  "outcome": "open: owner ruling"
+ },
+ {
+  "rid": "C996",
+  "where": "src/builder.js:569",
+  "verdict": "Incomplete",
+  "note": "The number asked for is too low for two kinds of character. (1) Multi-Discipline with Ship's Doctor picked as the extra role benefit (the builder offers it) should add two medical focuses, but the count reads only the main role, so the page asks for six in all, not eight. (2) A mixed-heritage character who takes a focus-granting talent of the second species, such as The Long View (Edosian, Species p. 41, +2), isn't given the extras: only the first species' talents are searched. Change in src/lifepath.js where r.focusNeed is set: add ROLE_FOCUSES[(d.fin.tch || {}).multidiscipline] || 0 when d.fin.talents includes Multi-Discipline, and look the talents' text up in the second species (and the variants' original species) as well as sp.talents. In the same place Multi-Discipline with Expert should add the Expert's extra value (p. 138), as d.fin.role === \"expert\" does, with its box in builder.js per(). src/inplay.js cipFocuses and cipValues need the same for Creation in Play. No single-line fix.",
+  "pages": [
+   [
+    "core",
+    132
+   ],
+   [
+    "core",
+    137
+   ],
+   [
+    "core",
+    157
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1006",
+  "where": "src/builder.js:720",
+  "verdict": "Incomplete",
+  "note": "The Former Initiate part follows R64 and is right. But a character's own Sourcebook species talents (t.mine) get only the exclusion check: whatever else they require counts as met, so they are listed among the ones the player qualifies for, with no \"Needs GM permission\". Examples: a Novice Horta is offered Old as Dirt, which needs Veteran at creation or the GM (Species p. 53); a Kelpien is offered both Predator's Insight and Threat Awareness, which need opposite traits (p. 63), and may take both; a Kwejian without Empathy is offered Natural Bond (p. 71). The requirement is printed in small type, but every other talent in the list is flagged when it isn't met. Change talCheck in src/builder.js: for t.mine, after exclCheck passes, return {ok: false, gm: true} when the requirement names something beyond the species that the builder can't confirm: Old as Dirt unless d.exp.id is \"veteran\", the two Vahar'ai talents (or let the player pick the trait and compare), and Natural Bond unless Empathy is among the talents; and give Predator's Insight and Threat Awareness an excludes of each other in data/species_a.json. More than one place, so no single fix.",
+  "pages": [
+   [
+    "core",
+    148
+   ],
+   [
+    "core",
+    154
+   ],
+   [
+    "species",
+    11
+   ],
+   [
+    "species",
+    53
+   ],
+   [
+    "species",
+    63
+   ],
+   [
+    "species",
+    71
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1026",
+  "where": "src/cast.js:66",
+  "verdict": "Incomplete",
+  "note": "Right for a player character whose role is Ship's Doctor. The limit is part of the role benefit, and Multi-Discipline (p. 157) can give that benefit to someone in another role; the app offers Ship's Doctor as its choice. Example: a Science Officer with Multi-Discipline (Ship's Doctor) gets the two focuses, but castCost still lets the crew pay Crew Support for a nurse. Change: in src/rules.js add doctor: /^(ship|station)'?s doctor$/ to ROLE_RE (hasRole already reads Multi-Discipline), then use hasRole(x, \"doctor\") in cast.js castCost and in support.js csLine in place of the test on x.role. Three places, so no single fix.",
+  "pages": [
+   [
+    "core",
+    137
+   ],
+   [
+    "core",
+    157
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1028",
+  "where": "src/cast.js:157",
+  "verdict": "Incomplete",
+  "note": "castPlay makes the player's previous supporting character uncontrolled, but not their main character when that one is in the same scene (a case the dialog itself points out). Both then count as having a turn: takesTurns (play.js) leaves out only uncontrolled supporting characters and allies. Example: in a fight, Ana's captain and the security officer Ana now plays are both here: the board offers the captain a turn as well, and the round isn't over until the captain has acted, so Ana gets two turns a round. The book gives a player one controlled character in a scene. The fix stops the extra turn; the rules on avoiding Injuries while uncontrolled (rules.js uncontrolled) would need the same test.",
+  "pages": [
+   [
+    "core",
+    144
+   ],
+   [
+    "core",
+    145
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1032",
+  "where": "src/castlib.js:16",
+  "verdict": "Incomplete",
+  "note": "The comment says their own species' talents are offered too. That holds for the 14 Core species only: none of the Species Sourcebook's talents are in the data this list reads (build.py leaves them inside each species' entry). Tested with the shipped page's data: a returning Saurian, Deltan, Edosian or any other Sourcebook species gets no species talent on the GM's screen or the phone, and neither lets one be typed in (improve refuses a talent it can't find). An Orion is also never offered Pheromones, because its requirement starts with \"Orion female\". Change: in build.py add each Sourcebook species' talents to the talents section (group \"Species talents\", with name, requirement, text and page); in castlib.js backTalents match the species when the requirement starts with the species name followed by a comma, a semicolon, a space or the end (many read just \"Deltan\"), with an exact species field for those that name a trait instead (Human Augment, Klingon QuchHa', Terran). talReqOf and talGained then also check and copy these talents at a milestone, which they skip today. More than one place, so no single fix.",
+  "pages": [
+   [
+    "core",
+    146
+   ],
+   [
+    "core",
+    153
+   ],
+   [
+    "species",
+    103
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1033",
+  "where": "src/charcode.js:27",
+  "verdict": "Incomplete",
+  "note": "The arriving character check reports a mistake on legal characters. It looks up focus-granting talents only in the talents section, which has no Sourcebook species talents. Tested: an Edosian with The Long View (Species p. 41) and the eight focuses the builder itself asks for gives \"8 focuses, not 6\"; the same for a Hologram with Expanded Programming (p. 51) and for Multi-Discipline (Ship's Doctor). The fix covers those three. Expanded Programming grants up to two, so a Hologram with six or seven would then be flagged instead: accept any number from 6 to fn for it if you want that covered. Multi-Discipline (Expert)'s fifth value isn't counted in vn either, but that shows no error.",
+  "pages": [
+   [
+    "core",
+    132
+   ],
+   [
+    "core",
+    137
+   ],
+   [
+    "core",
+    157
+   ],
+   [
+    "species",
+    41
+   ],
+   [
+    "species",
+    51
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1051",
+  "where": "src/develop.js:234",
+  "verdict": "Unclear",
+  "note": "Right in ordinary play. The open question is a value that is rewritten part-way. Example: V used in adventure 1; adventure 2 calls back to it with V (a milestone), challenges V and rewrites it as W; adventure 3 calls back to adventure 2 with W. The book allows that call back (p. 167), but arcLength stops at the change of wording and counts 2 of the 3 adventures, so no arc. Whether a value and its rewritten form are the \"single value\" an arc needs (p. 168) isn't said, and R63 doesn't cover it. If they are, arcLength (rules.js) should go on from an entry whose rewrote list turns its cbv into v, using the old wording from there. The shorter arcs suggested for Ocampa (Species p. 87) are only an option for the GM. No fix until ruled.",
+  "pages": [
+   [
+    "c23",
+    21
+   ],
+   [
+    "core",
+    167
+   ],
+   [
+    "core",
+    168
+   ],
+   [
+    "core",
+    169
+   ],
+   [
+    "species",
+    87
+   ]
+  ],
+  "outcome": "open: owner ruling"
+ },
+ {
+  "rid": "C1060",
+  "where": "src/develop.js:363",
+  "verdict": "Incomplete",
+  "note": "Maximum Stress is worked out again only when a main character gains or swaps a talent. (1) A milestone, arc or adjustment that changes Fitness (Control for a Vulcan) leaves it alone, though the maximum equals that attribute (p. 277). Example: Fitness 9, maximum 9; the milestone makes Fitness 10, the maximum stays 9, and the Edit form then treats 9 as typed by hand, so it never catches up. (2) talGained returns early for supporting characters, so one trained in Tough or Fitness keeps the old maximum. Change devApplyChanges in src/develop.js: let the changed character be c for attr, dept or talent and the chosen supporting character for support; note stressMaxOf(...) before devChange for either; afterwards run the recalculation at the end of talGained for main characters whatever changed, and set stressMax = supStress(...) for a supporting character. Two functions, so no single fix.",
+  "pages": [
+   [
+    "core",
+    150
+   ],
+   [
+    "core",
+    167
+   ],
+   [
+    "core",
+    277
+   ],
+   [
+    "core",
+    278
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1074",
+  "where": "src/gear.js:9",
+  "verdict": "Incomplete",
+  "note": "When the role is on the list, the career is ignored. That is wrong for two cases. (1) R81 counts as security staff those with a security role or whose career's major department is Security; a Lieutenant who is Communications Officer or Chief Engineer with a Security career gets a phaser type-1, not a type-2. (2) Communications Officer and Bodyguard don't say which division someone is from, but they still cancel the career's kit: a Communications Officer with an Engineering career gets the audio receiver and no toolkit, while a Navigator with the same career gets the toolkit (both run through startingGear). Change src/gear.js startingGear: work out dept = DUTY_DEPT[o.major]; give the type-2 when duty or dept is \"security\"; and for the comms and Bodyguard roles give dept's kit as well as the role's. src/gearpanel.js must then ask for the career's major department for listed roles too (gearFillOpts and gearDlg blank it when DUTY_ROLE has the role), and gearMedical should accept the medkit. More than one place, so no single fix.",
+  "pages": [
+   [
+    "core",
+    141
+   ],
+   [
+    "core",
+    247
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1092",
+  "where": "src/gear.js:137",
+  "verdict": "Unclear",
+  "note": "Right for every item with a printed cost. The open question is the weapons whose cost column says they aren't available. gearCost gives them no Escalation, so a Disruptor rifle got through the Merchant adds 1 Threat in all, while a Phaser rifle adds 2. Page 239 puts a rifle's Escalation at 2, but it also says a cost is listed with the item, and these rows (p. 243) print none. R157 would apply the general rule: 2 for the rifles, 0 for the pistols. A ruling is needed; if yes, give those rows an Escalation in the data (both gearCost and the first attack, attack.js atkEsc, read the cost column).",
+  "pages": [
+   [
+    "core",
+    239
+   ],
+   [
+    "core",
+    240
+   ],
+   [
+    "core",
+    243
+   ]
+  ],
+  "outcome": "open: owner ruling"
+ },
+ {
+  "rid": "C1094",
+  "where": "src/gear.js:139",
+  "verdict": "Incomplete",
+  "note": "The sickbay reduction misses the anesthetic hypospray, because only gear-list items are marked medical and it sits in the weapons table. The book lists the hypospray among the medical devices (p. 246). Example: time matters, in sickbay, a security officer picks Anesthetic hypospray: gearCost asks 1 Opportunity, and with nothing else medical picked the sickbay box isn't shown; the book makes it 0. The same mark also gives a Chief Medical Officer their reduction (C1096). For Escalation after a weapon is drawn, see C988.",
+  "pages": [
+   [
+    "core",
+    240
+   ],
+   [
+    "core",
+    243
+   ],
+   [
+    "core",
+    245
+   ],
+   [
+    "core",
+    246
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1096",
+  "where": "src/gear.js:155",
+  "verdict": "Incomplete",
+  "note": "The three reductions are right for someone in that role. Two things are off. (1) Multi-Discipline (p. 157) can give any of these benefits, and the app offers them as its choice, but gearCost sees only c.role: an Executive Officer with Multi-Discipline (Chief of Security) still pays 1 for a security team, not 0, and merchantFor misses a Multi-Discipline (Merchant). Change: let gearCost take roles, a list of c.role plus the choice in a Multi-Discipline (X) talent; roleCut then checks each role; pass it from gearpanel.js obState and player.js gearAskCount; use the same test in merchantFor. (2) The Merchant's benefit also takes the Opportunity off a team, though it is for items of equipment and personnel aren't (p. 240). Example: a security team alone with the Merchant ticked costs 0 Opportunity and uses up one of the three. The fix below is for (2) only.",
+  "pages": [
+   [
+    "core",
+    136
+   ],
+   [
+    "core",
+    137
+   ],
+   [
+    "core",
+    138
+   ],
+   [
+    "core",
+    157
+   ],
+   [
+    "core",
+    240
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1100",
+  "where": "src/gear.js:169",
+  "verdict": "Incomplete",
+  "note": "The needed-item part follows R83 and R158. The Merchant part, which this comment goes on to explain, holds only when time matters: gearCost adds the 1 Threat for an item not normally available only when o.now is set, and the panel hides the Merchant box when there is no hurry. The benefit (p. 138) adds 1 Threat for each such item whatever the time. Example: Time matters, tick the Merchant, add a Disruptor rifle (1 Threat), then switch to No hurry: the rifle stays and costs nothing. In a calm scene the only way to get one is the GM's box, which adds none. Besides the fix, src/gearpanel.js obDraw should show the obMerch box without o.now, and obApply should log the benefit without o.now.",
+  "pages": [
+   [
+    "core",
+    138
+   ],
+   [
+    "core",
+    238
+   ],
+   [
+    "core",
+    239
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1116",
+  "where": "src/gearpanel.js:232",
+  "verdict": "Incomplete",
+  "note": "The comment is right, but the code ties the Merchant's rarer items to 'Time matters'. The benefit's second half (items not normally available, 1 Threat added for each) has no time condition; only ignoring Opportunity needs one. In gear.js gearCost, rare is 0 unless o.now, and gearpanel.js obDraw shows the Merchant tick only when o.now. So with No hurry the Merchant can't supply a disruptor pistol at all, and if the tick is set under Time matters and the time then changed to No hurry, the pistol stays listed and is free: Threat +0 where the book adds 1 (R83 covers Opportunity and Escalation, not this). The log line (gearpanel.js:480, o.now too) also leaves out that the benefit was used. Change in three places, so no fix list: (1) gear.js gearCost: rare: o.gmOk ? 0 : rare; (2) gearpanel.js obDraw: show the obMerch tick whenever merchantFor(c), with the Opportunity half of its wording only when o.now; (3) gearpanel.js obApply: log the benefit on o.merchant && merchantFor(c), without o.now, when it did something. The 12-27 check accepted this on R83's older wording, since revised.",
+  "pages": [
+   [
+    "core",
+    138
+   ],
+   [
+    "core",
+    239
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1138",
+  "where": "src/guide.js:73",
+  "verdict": "Page",
+  "note": "The steps are right, but the printed citation leaves out p. 307 (the system table it copies) and p. 308 (the Shaken results and NPC ships always bracing). A GM who opens pp. 309 to 311 won't find either table.",
+  "pages": [
+   [
+    "core",
+    307
+   ],
+   [
+    "core",
+    308
+   ],
+   [
+    "core",
+    309
+   ],
+   [
+    "core",
+    311
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1139",
+  "where": "src/guide.js:89",
+  "verdict": "Incomplete",
+  "note": "The citations are right (R166 covers a consequence's minimum of 1), but the extended-task step makes the ship's department automatic when it assisted; p. 271 makes it a choice. An engineer with Engineering 5 helped by a ship with Engineering 2 would be told Impact 2 instead of 5.",
+  "pages": [
+   [
+    "core",
+    271
+   ],
+   [
+    "core",
+    331
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1196",
+  "where": "src/npcrules.js:214",
+  "verdict": "Unclear",
+  "note": "Needs a ruling. Prone, standing firm and the winner's Momentum follow R13, but R13 says nothing on the creature's own Momentum. gestureLand banks its margin over EACH target from its ONE roll: 3 successes against four characters who score 1 each gives 4 x 2 = 8 Threat. p. 352 makes the gesture a single opposed task and p. 256 covers one opponent, so no page says whether Momentum counts once or per target. The app also disagrees with itself: a target who fails on their phone (opposed.js oppPhoneResult, res.gesture branch) goes prone but banks nothing. Once ruled, npcrules.js gestureLand (bank) and opposed.js oppPhoneResult must match. The log's 'p. 256' for banking is loose too: that is pp. 325 and 348.",
+  "pages": [
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    325
+   ],
+   [
+    "core",
+    348
+   ],
+   [
+    "core",
+    352
+   ]
+  ],
+  "outcome": "open: owner ruling"
+ },
+ {
+  "rid": "C1238",
+  "where": "src/play.js:512",
+  "verdict": "Incomplete",
+  "note": "The talent's own rule is right, but valFree ignores two ticks the dialog still shows for this choice. The benefit block (vSpendWrap) is open for 'bwspend', so Superior Ambition (vAmb) and the Cochrane Medal (vCoch) can be ticked, and neither is tied to a value in the book. Example: a QuchHa' with this talent by the GM's permission picks Because We Feel Like It, ticks Superior Ambition and a second benefit, taps Record it: only the first benefit is logged and no Threat is added. With the medal: no second benefit, and the medal isn't marked used. Rare (it needs both on one character). Code: play.js valFree, bwspend branch: read vAmb/vAmb2 (state.threat += 3) and vCoch/vCoch2 (detUse(c, 'cochrane')) as the val=go handler does for 'spend', and add both to the log text; best as one shared helper.",
+  "pages": [
+   [
+    "core",
+    173
+   ],
+   [
+    "species",
+    64
+   ],
+   [
+    "species",
+    109
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1226",
+  "where": "src/play.js:390",
+  "verdict": "Incomplete",
+  "note": "The hint leaves out the condition that the value was challenged during the current mission. That matters because the app keeps a value crossed out past the mission's end until it is rewritten (as p. 167 says), and the list of crossed-out values offers those old ones too: a value challenged last mission and never rewritten could be counselled now for 1 Determination. The app doesn't record when a value was challenged, so the text fix is the simple one.",
+  "pages": [
+   [
+    "core",
+    138
+   ],
+   [
+    "core",
+    167
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1276",
+  "where": "src/play.js:956",
+  "verdict": "Incomplete",
+  "note": "Wrong when the creature is Staggered during its own turn. roster.js sets c.stag = true at any time, and play.js turnInit clears it when that creature's turn is next ticked done, even if that is the turn it was hit in. Example: a Staggered (Invulnerable) creature attacks, the target wins the opposed roll and counterattacks (p. 290), so it is Staggered; the GM ticks its turn done, the log says it is no longer Staggered, and it acts normally next round. The book takes its next turn. Three places: roster.js applyHit (the 'inv' branch): if the creature is the one acting (its scene's sc.acting === c.id), set c.stag = 'own', else true; play.js turnInit: if c.stag is 'own', set it to true and keep it, else clear it and log as now; state.js normalize: keep 'own' instead of !!c.stag.",
+  "pages": [
+   [
+    "core",
+    290
+   ],
+   [
+    "core",
+    351
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1294",
+  "where": "src/play.js:1284",
+  "verdict": "Unclear",
+  "note": "Ruling needed. When the Risian is Fatigued, \"Both\" and \"Only the Risian\" (play.js detOfferAct, recoverStress(by, 2)) still take 2 Stress off them through their own ability. Page 278 limits a Fatigued character to resting or an ally's help, and the app already refuses Relentless and Cold-Blooded Supremacy on that ground (rules.js detAfter), as R157 (general rule where the specific one is silent) would suggest here too. R144 covers only that each choice is optional. The spender's own 2 Stress is fine: the Risian is the helping ally. Example: Risian at 10 of 10 Stress, a crewmate spends Determination, Both: the Risian drops to 8 and is no longer Fatigued. No fix given: if the owner agrees, detOfferAct must skip the Risian when isFatigued(by), and the card must drop those buttons and say why.",
+  "pages": [
+   [
+    "core",
+    278
+   ],
+   [
+    "species",
+    100
+   ]
+  ],
+  "outcome": "open: owner ruling"
+ },
+ {
+  "rid": "C1298",
+  "where": "src/play.js:1327",
+  "verdict": "Unclear",
+  "note": "Same point as C1294: this is the line that logs the recovery applied to a Fatigued Risian. Ruling needed; one decision settles both.",
+  "pages": [
+   [
+    "core",
+    278
+   ],
+   [
+    "species",
+    100
+   ]
+  ],
+  "outcome": "open: owner ruling"
+ },
+ {
+  "rid": "C1333",
+  "where": "src/player.js:762",
+  "verdict": "Incomplete",
+  "note": "The comment is right but the code leaves social rolls out. In player.js setup(), base adds nothing for call.soc, yet rollInfo() still prints \"Within Reach of an enemy: +1.\" and \"Second major action: +1, and 2 Momentum\". Example: a player marked within Reach resists a request that needs 3: the phone prints the +1, shows Difficulty 3 and scores against 3, where p. 286 makes it 4. social.js soDiff adds the resister's Fatigue but not Reach. Change: social.js soDiff: also add reachDiff(charById(g.tgt), false) when g.tgt is set; do the same for the one seeing through a lie, wherever soFat is added for that roll (social.js soToolNeed, and the text at line 733). player.js setup(): return reach 0 when call.soc is set (the GM's number then holds it). Asker or liar (rolls first, no Difficulty): in player.js tally() and social.js soLand take 1 more success off for Reach, and on the phone for a ticked second major action, never below 0 (p. 256), and word the phone's cost line as \"1 success less\" there. More than one place, so no fix list.",
+  "pages": [
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    278
+   ],
+   [
+    "core",
+    280
+   ],
+   [
+    "core",
+    286
+   ],
+   [
+    "core",
+    289
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1350",
+  "where": "src/player.js:1015",
+  "verdict": "Incomplete",
+  "note": "The spend shows only a new advantage. For the same 2 Momentum the player may change, strengthen or remove a trait in play, and what they do must follow from the task; a player reading the phone would not know they can clear a problem trait. The GM roller has the same wording (roller.js SPENDS); both are fixed below.",
+  "pages": [
+   [
+    "core",
+    260
+   ],
+   [
+    "core",
+    261
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1352",
+  "where": "src/player.js:1039",
+  "verdict": "Wrong",
+  "note": "The count of complications is right (rollTally caps the range at 5), but the words under the ship's die are not capped. Example: complication range 4 with a prototype ship assisting: the die's caption says 15 to 20 are complications, when 16 to 20 is the most there can be; range 5 says 14 to 20.",
+  "pages": [
+   [
+    "core",
+    216
+   ],
+   [
+    "core",
+    258
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1353",
+  "where": "src/player.js:1090",
+  "verdict": "Incomplete",
+  "note": "The phone says the winner's Momentum all goes to Threat (or the pool). The winner may first spend it at once as if they had succeeded; only the rest goes there. The GM's own card (opposed.js oppWinItems) already says so.",
+  "pages": [
+   [
+    "core",
+    256
+   ],
+   [
+    "core",
+    347
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1358",
+  "where": "src/player.js:1193",
+  "verdict": "Incomplete",
+  "note": "The phone takes the 3 Momentum from the pool only and shows the button only when the pool already has 3 (pDetHtml: pub.momentum >= DEEP_COST). Momentum from this roll should count too, and the GM roller lets it. Example: pool 0, a success with 3 Momentum: no offer, and Done saves the 3 and closes the roll, so the chance is gone. The comment above playerDetRoll in play.js says the phone saves the roll's Momentum first; it doesn't. Change in three places: player.js pDetHtml: offer when the roll's unspent, unsaved Momentum (pLeft().left; for an attack, roll.mom - roll.used until saved) or the pool has 3, and say which pays; player.js handler for a === \"deep\": when the roll pays, send {t: \"detroll\", k: \"deep\", own: true} and add DEEP_COST to roll.used; play.js playerDetRoll: with a.own, skip the pool check and the deduction, and correct the comment.",
+  "pages": [
+   [
+    "core",
+    259
+   ],
+   [
+    "species",
+    68
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1360",
+  "where": "src/player.js:1280",
+  "verdict": "Incomplete",
+  "note": "The comment is right, but what the player sees drops the hearing condition: the box lists every crewmate in the scene under \"Recover Stress: 2 Momentum each\", so someone far off or cut off can be picked. The GM roller's box (positions.js recoverBox) has the same gap. The app can't tell who hears, so the label should say it.",
+  "pages": [
+   [
+    "core",
+    278
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1364",
+  "where": "src/player.js:1639",
+  "verdict": "Incomplete",
+  "note": "Guard and prone are right, but pAtkStance hands attackStance only those two, so the Hyper-Agile +1 that the same helper adds on the GM screen never reaches the phone. Example: a player fires a phaser from the phone at a Hyper-Agile creature, unopposed: the phone sets Difficulty 2, the GM screen 3. Change in two places: local/server.js publicView, turns: send a plain flag for a creature with the rule, for example {hard: 1}, without naming it (the server needs its own test of c.special for a name starting Hyper-Agile); player.js: pAtkStance adds 1 to diff for a ranged attack when t.hard is set, with a neutral reason such as \"hard to hit: +1 Difficulty\".",
+  "pages": [
+   [
+    "core",
+    288
+   ],
+   [
+    "core",
+    289
+   ],
+   [
+    "core",
+    351
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1872",
+  "where": "src/rules.js:1630",
+  "verdict": "Incomplete",
+  "note": "Swarm X (A&A p. 16) is a second exception: each Injury only depletes the swarm, and the Xth defeats it. The comment says everyone but Massive falls to the first Injury, and injuryDefeats does that: an NPC with the special rule 'Swarm 4' is Defeated by its first Injury. (The app already handles Durable and Tough from the same page.) Code change in several places: rules.js npcRules: add swarm: numOf(/^swarm (\\d+)/i); injuryDefeats: need = r.massive ? MASSIVE_INJURIES : r.swarm || 1, return count >= need; roster.js hitDlg ('Injury n of 3: Massive, so it stays up') and the 'take' log line, and guide.js's 'is Massive: Defeated only by the third Injury': name Swarm and its X when that is the rule. No printed stat block has the rule, so it only matters for an NPC the GM gives it to.",
+  "pages": [
+   [
+    "aa",
+    16
+   ],
+   [
+    "core",
+    292
+   ],
+   [
+    "core",
+    368
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C1955",
+  "where": "src/sheetdata.js:312",
+  "verdict": "Incomplete",
+  "note": "'For an NPC ship, you spend it instead' is only true of an adversary's ship. An NPC ship on the crew's side adds the Threat, as the crew's own ship does (p. 347); the roller already works that way (it goes by the ship's side).",
+  "pages": [
+   [
+    "core",
+    229
+   ],
+   [
+    "core",
+    302
+   ],
+   [
+    "core",
+    305
+   ],
+   [
+    "core",
+    306
+   ],
+   [
+    "core",
+    307
+   ],
+   [
+    "core",
+    347
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2186",
+  "where": "src/support.js:1",
+  "verdict": "Incomplete",
+  "note": "A supervisory character should have 1 Determination when first introduced in each adventure (p. 147), because they have a value. The app gives it only when they are made. Example: one who spent it last mission and is brought back still shows 0 (one who ended on 3 keeps 3); End the mission resets player characters only. Code change in two places, where someone is introduced afresh: support.js, onDlg('back'), after castIn(c); and cast.js castPlay, inside if (fresh), after castIn(s): set det to 1 when c.supervisory. (The page ties it to having a value, so any supporting character with one could be read the same way, holdsDet: the owner's call; Constant Presence's own 1 is separate, p. 149.) Not inside castIn itself, which the end of a mission also calls.",
+  "pages": [
+   [
+    "core",
+    146
+   ],
+   [
+    "core",
+    147
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2190",
+  "where": "src/support.js:57",
+  "verdict": "Incomplete",
+  "note": "Abundant Personnel's extra improvement is for any supporting character being introduced (p. 196), and p. 146 uses 'introduced' for ones made earlier and brought back too. The app offers it only in the New supporting character dialog: bringing back an old one, from their card, the Supporting cast list or a player's request, gives the usual improvement and no way to pay 1 more for a second. Code change in several places: support.js backDlg(c): when abundant() and canImprove(c), a tick box like the creation dialog's; onDlg('back'): add 1 to the csSpend cost and then open backDlg(c, ['ap']); cast.js castAskDlg and castPlay: the same choice (1 more Crew Support, a second improvement due). Comment at support.js:57: 'a new supporting character' should be 'a supporting character being introduced, new or brought back'.",
+  "pages": [
+   [
+    "core",
+    146
+   ],
+   [
+    "core",
+    196
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2206",
+  "where": "src/support.js:456",
+  "verdict": "Incomplete",
+  "note": "The talent covers the first supporting character introduced in a mission, new or brought back (pp. 146 and 156). The app only offers it when one is made: if the first one introduced this mission is an earlier character, brought back from their card, the Supporting cast list or a player's request, they get one improvement and the free extra one is never offered. Code change in several places: support.js backDlg(c): when atdWho().length and canImprove(c), the same tick box as in the New supporting character dialog; onDlg('back'): when ticked, then open backDlg(c, ['atd']); cast.js castAskDlg and castPlay: the same choice for a player's request.",
+  "pages": [
+   [
+    "core",
+    146
+   ],
+   [
+    "core",
+    156
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2317",
+  "where": "src/terms.js:102",
+  "verdict": "Incomplete",
+  "note": "Leaves out that the hit which brings the shields down to 0 also causes a breach (p. 309). As written, only hits after that do. The damage code (rules.js shipHit) already does it.",
+  "pages": [
+   [
+    "core",
+    306
+   ],
+   [
+    "core",
+    308
+   ],
+   [
+    "core",
+    309
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2324",
+  "where": "src/terms.js:134",
+  "verdict": "Incomplete",
+  "note": "Drops the attacker's other choice: raise the Potency of a breach just caused by 1 instead of adding a breach (p. 227). The damage code (rules.js shipHit) only ever adds a breach, which is one of the two legal choices; the text is what a table reads.",
+  "pages": [
+   [
+    "core",
+    227
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ },
+ {
+  "rid": "C2347",
+  "where": "src/tracker.js:310",
+  "verdict": "Incomplete",
+  "note": "The page is right, but the dialog this opens (positions.js groupStressApply and groupStressPreview) marks the full amount on everyone. Every other place in the app that makes a character suffer Stress goes through rules.js stressTaken. Example: 4 Stress from radiation on a Reman with Familiar with Suffering marks 4; it should be 1, the first time that scene, and mark it used. A Kellerun isn't offered Intense Defiance (add 1 Threat to take 1 less). Code change: in both functions use st = stressTaken(c, n, {sceneId: c.sceneId, species: speciesName(c)}) and st.n in place of n for each character, in the 'past their maximum' line and the phone message too; when st.fws, set c.fws = c.sceneId; add a tick box per Kellerun for Intense Defiance (pass defy, add st.threat to state.threat).",
+  "pages": [
+   [
+    "core",
+    277
+   ],
+   [
+    "species",
+    60
+   ],
+   [
+    "species",
+    95
+   ]
+  ],
+  "outcome": "fixed 12-30"
+ }
+]

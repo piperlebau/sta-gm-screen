@@ -2052,7 +2052,7 @@ async def smalls(b):
     # talents gained in play (pp. 146, 150 and 167): requirements flagged, Tough's +2 Stress worked out
     tal = await pg.evaluate("""(() => { const c = charById('pc1'); c.departments.security = 1; const was = c.stressMax = stressMaxOf(c, stressTexts(c));
       const bold = talReqOf(c, 'Bold (Security)'), self = talReqOf(c, 'Self-Reliant');
-      c.special = list(c.special).concat({name: 'Tough', text: ''}); talGained(c, 'Tough', was);
+      c.special = list(c.special).concat({name: 'Tough', text: ''}); talGained(c, 'Tough'); stressAgain(c, was);
       return [bold.ok, self.ok === (c.attributes.control >= 11), c.stressMax - was, list(c.special).find(x => x.name === 'Tough').text.length > 0]; })()""")
     check("smalls: a talent gained in play is checked and Tough adds 2 maximum Stress", tal == [True, True, 2, True], tal)
     check("no page errors (smalls)", not errs, errs[:2])
@@ -3772,6 +3772,65 @@ async def cast1228(b):
     await pg.evaluate("castDlg('npc', 'n1')"); await pg.click('[data-castdo="drop"]'); await pg.click('[data-castdo="drop"]'); check("off the list after a second tap; one in a scene stays in it", await pg.evaluate("!!charById('n1') && !charById('n1').kept"))
     await pg.evaluate("charById('s1').introM = missionNow(); state.crewSupport.used = 2; castNewAdventure(); state.chars = normalize(JSON.parse(JSON.stringify(state))).chars"); check("a new adventure without End mission: nobody introduced yet", await pg.evaluate("[onMission(charById('s1')), state.crewSupport.used].join()") == "false,0")
     check("no page errors (cast)", not errs, errs[:3])
+
+
+async def recheck1230(b):
+    """2026-12-30, the recheck's batches 5 and 6: the pool (or Threat) spent with a roll's own Momentum, a counterattack paid
+    partly from the pool, Swarm, Staggered in its own turn, roles through Multi-Discipline, the extra improvements on a
+    return, Stress that follows Fitness, group Stress through the talents, Reach in a social roll."""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC); await pg.evaluate(NPC, ["Klingon Warrior", "kw"])
+    # drawing on the pool after a success (p. 261)
+    await pg.evaluate("state.momentum = 4; state.threat = 3; save(); pools(); openRoll(charById('pc1'))")
+    await pg.click('#rPick [data-pk="reason"]'); await pg.click('#rPick [data-pk="science"]')
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "14 3"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    for _ in range(2): await pg.click('[data-r="draw"][data-d="1"]')
+    check("the pool can be spent with the roll's own Momentum (p. 261)", await pg.evaluate("state.momentum") == 2 and "2 from the pool" in (await pg.inner_text("#rResult .rMomHead")).lower(), await pg.inner_text("#rResult .rMomHead"))
+    await pg.evaluate("closeDlg()"); await pg.wait_for_timeout(100)
+    check("what isn't spent goes back when the roll closes", await pg.evaluate("state.momentum") == 4)
+    await pg.evaluate("openRoll(charById('pc1'))"); await pg.click('#rPick [data-pk="reason"]'); await pg.click('#rPick [data-pk="science"]')
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "20 19"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    check("nothing to draw on after a failure", await pg.locator('[data-r="draw"]').count() == 0); await pg.evaluate("closeDlg()")
+    r = await pg.evaluate("""() => { const n = o => Object.assign({kind: 'minor', side: 'gm', special: [{name: 'Swarm 3', text: ''}]}, o); return [injuryDefeats(n(), 1), injuryDefeats(n(), 2), injuryDefeats(n(), 3), injuryDefeats({kind: 'minor', special: []}, 1)]; }""")
+    check("Swarm 3: the third Injury defeats it (A&A p. 16)", r == [False, False, True, True], r)
+    r = await pg.evaluate("""() => { const c = charById('kw'); c.stag = 'own'; c.acted = true; turnInit(c); const a = c.stag; c.acted = true; turnInit(c); return [a, c.stag, normalize(JSON.parse(JSON.stringify(Object.assign({}, state, {chars: [Object.assign({}, c, {stag: 'own'})]})))).chars[0].stag]; }""")
+    check("Staggered in its own turn: it is the next turn that is lost (p. 351)", r == [True, False, "own"], r)
+    # Multi-Discipline (p. 157) gives a role's benefit everywhere the role does
+    r = await pg.evaluate("""() => { const c = {kind: 'pc', role: 'Science Officer', special: [{name: "Multi-Discipline (Ship's Doctor)"}]}, m = {kind: 'pc', role: 'Executive Officer', special: [{name: 'Multi-Discipline (Merchant)'}]};
+      return [hasRole(c, 'doctor'), rolesOf(m).includes('Merchant'), rolesOf(c).length]; }""")
+    check("Multi-Discipline counts as the role", r == [True, True, 2], r)
+    g = await pg.evaluate("""() => [startingGear({role: 'Communications Officer', major: 'engineering', starfleet: true}).gear.std, startingGear({role: 'Chief Engineer', major: 'security', starfleet: true}).weapons, startingGear({role: 'Navigator', major: 'engineering', starfleet: true}).gear.std, startingGear({role: 'Communications Officer', major: 'engineering', starfleet: true}).gear.std.includes('toolkit')]""")
+    check("a career's kit comes on top of a Communications Officer's; a security career carries a type-2 (R81)", g[3] and len(g[0]) > len(g[2]) and g[1] == ["Phaser type-2"], g)
+    # a returning supporting character: Sourcebook species talents, Abundant Personnel, Advanced Team Dynamics, 1 Determination
+    r = await pg.evaluate("""() => { const c = {kind: 'support', name: 'Ss', species: 'Saurian', traits: ['Saurian'], attributes: {control: 9}, departments: {}, special: [], focuses: [], values: []};
+      return [backTalents(c).some(x => x.book === 'species'), talEntry('The Long View') && talEntry('The Long View').book, backTalents(Object.assign({}, c, {species: 'Orion', traits: ['Orion']})).some(x => /pheromones/i.test(x.title))]; }""")
+    check("a returning character may take their own Sourcebook species' talents (p. 146)", r == [True, "species", True], r)
+    await pg.evaluate("""() => { charById('pc1').special = [{name: 'Advanced Team Dynamics', text: ''}]; state.crewSupport = {limit: 4, used: 0}; state.missionNo = 2;
+      state.chars.push({id: 's1', name: 'Rell', kind: 'support', supervisory: true, sceneId: 'off', species: 'Bajoran', traits: ['Bajoran', 'Pilot'], attributes: {control: 10, daring: 9, fitness: 8, insight: 9, presence: 9, reason: 9}, departments: {command: 1, conn: 4, engineering: 2, security: 2, medicine: 1, science: 2}, focuses: ['Helm'], values: ['Steady hands'], special: [], dept: 'conn', improved: {}, stress: 0, stressMax: 8, det: 0, injuries: [], attacks: [], introM: 1});
+      state.chars.push({id: 's2', name: 'Oru', kind: 'support', sceneId: 'off', species: 'Bajoran', traits: ['Bajoran', 'Medic'], attributes: {control: 10, daring: 9, fitness: 8, insight: 9, presence: 9, reason: 9}, departments: {command: 1, conn: 1, engineering: 2, security: 2, medicine: 4, science: 2}, focuses: ['Triage'], values: [], special: [], dept: 'medicine', improved: {}, stress: 0, stressMax: 4, det: 0, injuries: [], attacks: [], introM: 1});
+      const sh = Object.values(byId).find(e => e.ship && e.title === 'Constitution-class').ship, s = fromShip(sh, 'USS Ajax', 'crew'); s.id = 'aj'; s.sceneId = cur().id; s.crewSupport = 4; s.special = list(s.special).concat({name: 'Abundant Personnel', text: ''}); state.chars.push(s);
+      normalize(state); save(); renderRoster(); backDlg(charById('s1')); }"""); await pg.wait_for_timeout(100)
+    check("bringing back the mission's first: both extra improvements are offered (pp. 156, 196)", await pg.is_checked("#bkATD") and not await pg.is_checked("#bkAP"))
+    await pg.check("#bkAP"); await pg.select_option("#bkWhat", "attr", force=True); await pg.wait_for_timeout(60); await pg.select_option("#bkKey", "fitness", force=True); await pg.click('[data-back="go"]'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[state.crewSupport.used, charById('s1').det, dlg.bkFree.join(), charById('s1').attributes.fitness, $('#dlg').open]")
+    check("3 Crew Support (2 and 1 more), 1 Determination again, and two more improvements to pick", r == [3, 1, "atd,ap", 9, True], r)
+    await pg.evaluate("closeDlg(); backDlg(charById('s2'))"); await pg.wait_for_timeout(100)
+    check("Advanced Team Dynamics covers only the first one", await pg.locator("#bkATD").count() == 0 and await pg.locator("#bkAP").count() == 1); await pg.evaluate("closeDlg()")
+    # maximum Stress follows Fitness (p. 277), unless it was typed in
+    r = await pg.evaluate("""() => { const c = charById('pc1'), t = () => stressMaxOf(c, stressTexts(c)); c.stressMax = t(); let w = t(); c.attributes.fitness = 10; stressAgain(c, w); const a = c.stressMax; c.stressMax = 14; w = t(); c.attributes.fitness = 11; stressAgain(c, w); const b = c.stressMax; c.stressMax = 9; c.attributes.fitness = 9;
+      const s = charById('s2'); s.values = ['Do no harm']; s.stressMax = supStress(s); w = supStress(s); s.attributes.fitness = 11; stressAgain(s, w); return [a, b, s.stressMax === supStress(s) && s.stressMax > w]; }""")
+    check("maximum Stress follows Fitness, and a typed one stays", r == [10, 14, True], r)
+    # group Stress goes through the talents (Species p. 60; the Reman's own)
+    await pg.evaluate("""() => { const c = charById('pc1'); c.stress = 0; c.special = [{name: 'Familiar with Suffering', text: ''}]; state.chars.push(Object.assign(JSON.parse(JSON.stringify(c)), {id: 'kel', name: 'Kell', species: 'Kellerun', traits: ['Kellerun'], special: []})); save(); groupStressDlg(); }"""); await pg.wait_for_timeout(100)
+    await pg.fill("#gsN", "4"); await pg.dispatch_event("#gsN", "input"); th = await pg.evaluate("state.threat"); await pg.check("#gsD_kel"); await pg.click("#dlgOk"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[charById('pc1').stress, charById('kel').stress, state.threat]"); check("group Stress: Familiar with Suffering takes 1; Intense Defiance takes 1 less for 1 Threat", r == [1, 3, th + 1], r)
+    # Reach raises what a resister needs (p. 286)
+    r = await pg.evaluate("""() => { const c = charById('pc1'); c.stance = {}; const a = soFat(c); c.stance = {reach: true}; const b = soFat(c); c.stance = {}; return b - a; }"""); check("a resister within Reach needs 1 more", r == 1, r)
+    # a second benefit with Because We Feel Like It
+    await pg.evaluate("""() => { const c = charById('pc1'); c.special = [{name: 'Because We Feel Like It', text: ''}]; c.det = 2; c.awards = [COCHRANE]; c.values = ['Duty']; save(); valueDlg(c); }"""); await pg.wait_for_timeout(100)
+    await pg.select_option("#vDo", "bwspend", force=True); await pg.dispatch_event("#vDo", "input"); await pg.check("#vCoch"); await pg.wait_for_timeout(60); await pg.click('[data-val="go"]'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[charById('pc1').det, !!detUsed(charById('pc1'), 'cochrane'), state.log.some(l => /Because We Feel Like It.*and .*Cochrane Medal/.test(l.text))]"); check("the Cochrane Medal's second benefit counts with Because We Feel Like It too", r == [1, True, True], r)
+    check("no page errors (recheck1230)", not errs, errs[:3])
 
 
 async def main():
