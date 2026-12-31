@@ -147,6 +147,7 @@ dialog .trkBtns{margin-top:14px}
 #dhead h2{font:500 30px/1.15 var(--head);letter-spacing:.02em;margin:0;flex:1}
 #dbody{padding:0 20px 16px;overflow:auto;flex:1}
 #dbody .meta{color:var(--dim);margin:0 0 12px}
+#dbody .lead{font-weight:600}
 #dbody .meta strong{color:var(--apricot);font-weight:600}
 #dbody p{font-size:17px;margin:0 0 12px;max-width:60ch}
 #dbody ul,#dbody ol{margin:0 0 14px;padding-left:22px;max-width:60ch}
@@ -1420,7 +1421,8 @@ function openDetail(id){
   $("#dfoot").hidden = false;
   $("#dtitle").textContent = e.title;
   $("#dbody").innerHTML = '<p class="meta">'+esc(secName[e.section]||"")+', '+esc(e.group)+(e.cost?' <strong>'+esc(e.cost)+'</strong>':'')+'</p>' +
-    (e.explain ? e.explain.split("\n").map(x => '<p>'+hl(x)+'</p>').join("") : '<p>'+hl(e.summary)+'</p>') +
+    // the summary comes first: the explanation goes on from it, it doesn't repeat it
+    '<p'+(e.explain ? ' class="lead"' : '')+'>'+hl(e.summary)+'</p>' + (e.explain ? e.explain.split("\n").map(x => '<p>'+hl(x)+'</p>').join("") : "") +
     ((e.steps||[]).length ? '<h3>How it runs</h3><ol>'+e.steps.map(d => '<li>'+hl(d)+'</li>').join("")+'</ol>' : '') +
     tableHtml(e.table) +
     ((e.details||[]).length ? (e.explain ? '<h3>Also</h3>' : '') + '<ul>'+e.details.map(d => '<li>'+hl(d)+'</li>').join("")+'</ul>' : '') +

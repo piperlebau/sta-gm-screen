@@ -168,7 +168,7 @@ function askEntryText(e) {
     ")" +
     (e.cost ? " Cost: " + e.cost + "." : "") +
     "\n" +
-    (e.explain || e.summary || "");
+    [e.summary, e.explain].filter(Boolean).join("\n");
   if ((e.steps || []).length) t += "\nSteps: " + e.steps.map((s, i) => i + 1 + ". " + s).join(" ");
   if (e.table) t += "\nTable (" + (e.table.columns || []).join(" | ") + "): " + e.table.rows.map(r => r.join(" | ")).join("; ");
   if ((e.details || []).length) t += "\nAlso: " + e.details.join(" ");

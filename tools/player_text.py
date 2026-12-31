@@ -34,6 +34,17 @@ if __name__ == "__main__":
             elif p.get("base") != h(src[i]): bad.append(f"{k} {i}: the GM version changed; reread the player version, then: python3 tools/player_text.py accept {i}")
             m = TO_GM.search(json.dumps({a: b for a, b in p.items() if a not in ("base", "cells")}, ensure_ascii=False) + " ".join(c[1] for c in p.get("cells", [])))
             if m: bad.append(f"{k} {i}: talks to the GM or about the source: “{m.group(0)}”")
+    # what a player version leaves out falls back to the GM's text, where "you" is the GM
+    for k, src in groups:
+        for i, p in P[k].items():
+            if i not in src or k != "rules": continue
+            for f in ("title", "summary", "explain", "steps", "details", "example", "table"):
+                if f in p and f != "table" or not src[i].get(f): continue
+                t = json.dumps(src[i][f], ensure_ascii=False)
+                for old, _ in p.get("cells", []) if f == "table" else []: t = t.replace(json.dumps(old, ensure_ascii=False)[1:-1], "")
+                # tables describe what a character does, so "you" there can be the character
+                m = (TO_GM if f == "table" else re.compile(r"\b[Yy]ou(?:r|rs|rself)?\b|\b(?:the|a) players?\b|\bPlayers\b")).search(t)
+                if m: bad.append(f"{k} {i}: players inherit the GM's {f}: “{t[max(0, m.start() - 60):m.end() + 60]}”")
     for i, e in E.items():
         if i not in P["rules"] and (e["section"] in ("tasks", "conflict", "gear") or e["group"] in GROUPS): bad.append(f"rules {i}: no player version")
     for b in bad: print(b)

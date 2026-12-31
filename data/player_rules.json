@@ -155,7 +155,7 @@
    ]
   },
   "determination": {
-   "base": "bde4e40b85",
+   "base": "922c0e181a",
    "summary": "Spend it for a powerful boost when one of your values, or a mission Directive, supports what you're doing.",
    "explain": "You start each mission with 1 Determination and can never hold more than 3. To spend a point, name the value or Directive that fits the action. Then choose one of three benefits.",
    "details": null,
@@ -288,7 +288,7 @@
    ]
   },
   "rounds-and-turns": {
-   "base": "bdc8e77692",
+   "base": "6b3fb557a3",
    "summary": "You get one turn each round, and turns pass back and forth between the two sides.",
    "explain": "On your turn, take one major action and one minor action. After a successful task you can buy one extra minor action for 1 Momentum, but not the same one twice (pp. 260, 288). Then the other side chooses who goes next. When everyone who can act has acted, a new round starts.",
    "details": [
@@ -303,7 +303,7 @@
    ]
   },
   "stress": {
-   "base": "5e51e41c80",
+   "base": "936add7a74",
    "summary": "Avoid an Injury by marking Stress equal to its severity. Your maximum is your Fitness.",
    "explain": "When something bad would happen to you, most often an Injury, you can mark Stress instead. The amount is its severity, usually 1 to 5. Species, talents and other things can change your maximum.",
    "details": [
@@ -315,29 +315,35 @@
    "example": "You have Fitness 11 and 8 Stress marked. A severity 4 attack hits you. Only 3 Stress fits, so you fill the track, take a complication, and are now Fatigued."
   },
   "fatigue": {
-   "base": "4798e54c67",
+   "base": "1b0c64732d",
    "summary": "At maximum Stress you are Fatigued: every task is 1 harder and one attribute stops working.",
    "explain": "You can still act, but you can take no more Stress, so you can't avoid the next Injury. Choose one attribute: any task using it fails automatically until you are no longer Fatigued.",
    "details": [
-    "All your tasks are at +1 Difficulty.",
     "You can only recover Stress by resting or with an ally's help."
    ]
   },
   "recovering-stress": {
-   "base": "5ad19f57ba",
+   "base": "81393c7b22",
    "summary": "Recover Stress by resting, or spend Momentum to recover some during the action.",
    "explain": "Rest only works outside a conflict. During one, after you succeed at a task you can spend Momentum to recover your own Stress, or an ally's if they can hear you.",
    "details": [
     "Poor conditions can halve what rest restores. Excellent ones can increase it. While Fatigued, you can only recover by resting or with an ally's help.",
     "The GM may allow other ways, such as stimulants, at a cost."
+   ],
+   "cells": [
+    [
+     "their own, or an ally's who can hear them",
+     "your own, or an ally's who can hear you"
+    ]
    ]
   },
   "npc-harm": {
-   "base": "12265343f8",
+   "base": "f87e9bd9cf",
    "summary": "Minor NPCs drop on any hit. Notable and Major NPCs can spend Threat to avoid Injuries. Supporting characters depend on their values.",
    "explain": "Only main characters use the full Stress rules. A supporting character's Stress depends on how many values they have.",
    "details": [
-    "NPCs are never Fatigued."
+    "NPCs are never Fatigued.",
+    "A supporting character nobody is playing can't avoid an Injury. You can have one take your character's Injury instead: they are Defeated (p. 145)."
    ],
    "cells": [
     [
@@ -347,7 +353,7 @@
    ]
   },
   "zones-and-range": {
-   "base": "497cecca4e",
+   "base": "4e1334e5b7",
    "summary": "The battlefield is split into zones, and distance is counted in zones.",
    "explain": "A zone can be any size: a room, an alley, the area around a parked shuttle. Know which zone you are in and what is in it, such as cover, difficult ground or hazards.",
    "details": [
@@ -356,17 +362,23 @@
    ]
   },
   "movement-terrain": {
-   "base": "8cabc7d0db",
+   "base": "98c6d9e7c4",
    "summary": "A minor action moves one zone and a major action moves two. Rough ground and barriers cost Momentum to cross.",
    "explain": "Moving normally needs no roll. Leaving difficult terrain or crossing an obstacle costs Momentum. It is an Immediate spend, so you can add Threat instead. Short of Momentum? Use the Sprint major action: it includes a Difficulty 0 task, and its successes pay the cost.",
    "details": [
     "Movement minor action: up to one zone. Not with an enemy within Reach, or in the same turn as a movement major action.",
     "Sprint major action: two zones. Roll Fitness + Security (p. 287) or Fitness + Conn (p. 289): you pick.",
     "The GM may let suitable gear or physiology reduce a terrain cost by 1."
+   ],
+   "cells": [
+    [
+     "Barrier taller than the character",
+     "Barrier taller than you"
+    ]
    ]
   },
   "distance-perception": {
-   "base": "c90577e170",
+   "base": "e2977deb28",
    "summary": "Noticing things is 1 harder for each range band beyond Close, and past Close range you have to shout.",
    "explain": "Distance limits what you can notice and who can hear you. With a communicator, you can talk at any of these ranges. A scanning device, such as a tricorder, lets you detect things you otherwise couldn't.",
    "details": [
@@ -375,7 +387,7 @@
    ]
   },
   "cover-prone": {
-   "base": "6eb45c891c",
+   "base": "3b85c1fc08",
    "summary": "In cover, you roll to defend against ranged attacks. Lying prone helps against distant shots and hurts up close.",
    "explain": "Cover is a trait on a zone or on something in it. If it's on something in the zone, you have to be within Reach of it. In cover, roll Control + Security to set the Difficulty of ranged attacks against you. If you win, you can spend 2 Momentum to counterattack.",
    "details": [
@@ -385,17 +397,18 @@
    ]
   },
   "falling": {
-   "base": "d97bf22809",
+   "base": "6227e139e1",
    "summary": "A fall can cause an Injury, slow you down, separate you from the group, or give you a complication.",
-   "explain": "The GM decides what happens. You might have to climb back, need a task to rejoin the others, or take a complication such as a twisted ankle, which you can avoid with Stress. If a fall does Injure you, it is usually Deadly, with a severity of half the metres you fell, and you can avoid it like any other Injury. A truly dangerous drop can cause one you can't avoid."
+   "explain": "The GM decides what happens. You might have to climb back, need a task to rejoin the others, or take a complication such as a twisted ankle, which you can avoid with Stress. If a fall does Injure you, it is usually Deadly, with a severity of half the metres you fell, and you can avoid it like any other Injury. A truly dangerous drop can cause one you can't avoid.",
+   "details": null
   },
   "minor-actions": {
-   "base": "a3176ac9ac",
+   "base": "1417303be2",
    "summary": "Quick things you do without a roll. You can use each one once per turn.",
    "explain": "You get one minor action every turn. A second costs 1 Momentum, after a successful task. You can't pay for it with Threat, except in ship combat."
   },
   "major-actions": {
-   "base": "a52b227015",
+   "base": "336e8ad381",
    "summary": "The main thing you do on your turn, usually with a task.",
    "explain": "You get one major action per turn. After a successful task, a second costs 2 Momentum, and any task in it is 1 Difficulty harder. You can't take more than two major actions in a round.",
    "details": [
@@ -408,11 +421,23 @@
     [
      "Anything else you allow, including steps of a challenge or extended task.",
      "Anything else the GM allows, including steps of a challenge or extended task."
+    ],
+    [
+     "It uses up the assistant's turn for the round.",
+     "It uses up your turn for the round."
+    ],
+    [
+     "Attacks against the character are +1 Difficulty until their next turn.",
+     "Attacks against you are +1 Difficulty until your next turn."
+    ],
+    [
+     "Hold a major action for a named trigger.",
+     "Hold a major action for a trigger you name."
     ]
    ]
   },
   "attack": {
-   "base": "10d1476e12",
+   "base": "39781a68e7",
    "summary": "Melee is Daring + Security at Difficulty 1. Ranged is Control + Security at Difficulty 2. A hit causes an Injury.",
    "explain": "There is no damage roll. A hit inflicts one Injury, with a severity set by the weapon. Say before you roll whether the attack is Stun or Deadly.",
    "steps": [
@@ -426,7 +451,7 @@
    "example": "You fire a phaser on stun at a Klingon in the open: Control + Security, Difficulty 2. Two successes hit. The Klingon is a Minor NPC, so they are knocked out and can't avoid it."
   },
   "injuries": {
-   "base": "1ef8ad33b1",
+   "base": "e366ddb447",
    "summary": "An Injury you don't avoid takes you out of the scene.",
    "explain": "An Injury is a trait named after what caused it. Its severity, normally 1 to 5, is how much Stress it costs to avoid and how hard it is to treat. If you take one, you are Defeated: you fall prone and can take no actions for the rest of the scene unless someone revives you.",
    "details": [
@@ -437,22 +462,33 @@
    "example": "A disruptor (Deadly, severity 4) hits you while you wear Protection 1 armour. Severity drops to 3. You mark 3 Stress and stay in the fight."
   },
   "healing": {
-   "base": "65786153d7",
+   "base": "f6f7a8a584",
    "summary": "First aid gets someone moving, or stops an Injury hindering them. Removing the Injury takes hours.",
-   "explain": "There are three separate jobs. Reviving ends the Defeated state. Treating an Injury stops its penalties, but it is still there and a complication can reopen it. Full healing removes it, and can't be done during a fight."
+   "explain": "There are three separate jobs. Reviving ends the Defeated state. Treating an Injury stops its penalties, but it is still there and a complication can reopen it. Full healing removes it, and can't be done during a fight.",
+   "details": [
+    "Full healing of an Injury that was never treated is at +1 Difficulty and +1 complication range.",
+    "The surroundings can change the Difficulty: a basic medkit in a cave is harder than a well-stocked sickbay.",
+    "Several Injuries at once can be a challenge, or an extended task with a track of 3 boxes per Injury."
+   ]
   },
   "minor-injuries": {
-   "base": "8e0dffbe27",
+   "base": "dd1cce8db2",
    "summary": "Cuts, sprains and burns can be complications. They hinder you without Defeating you.",
    "explain": "These don't count as Injuries, but they raise Difficulty where they matter. Treat one like a severity 1 Injury. A complication can also make an Injury you already have worse, adding 1 to its severity. If you roll a complication as the medic, it can land on your patient."
   },
   "combat-momentum": {
-   "base": "0bb24fdbcd",
+   "base": "a64c33acac",
    "summary": "The standard spends, plus extra severity, disarming and more.",
-   "explain": "The usual Momentum spends work in a fight, except Reduce Time. You can use an Immediate spend at any point in your turn, and pay for it by adding Threat. You can use a spend that is neither Immediate nor Repeatable once per turn."
+   "explain": "The usual Momentum spends work in a fight, except Reduce Time. You can use an Immediate spend at any point in your turn, and pay for it by adding Threat. You can use a spend that is neither Immediate nor Repeatable once per turn.",
+   "cells": [
+    [
+     "Remove 1 Stress from the character or an ally in earshot",
+     "Remove 1 Stress from yourself or an ally in earshot"
+    ]
+   ]
   },
   "persuasion": {
-   "base": "746484d038",
+   "base": "24e7b0367a",
    "summary": "One side asks for something. The other agrees or resists. If they resist, it is an opposed task with Stress at stake.",
    "explain": "If the other side has no reason to refuse and it costs them nothing unreasonable, they agree, with no roll. If they resist, roll the attribute and department that fit what you say or do. None are fixed.",
    "details": [
@@ -464,13 +500,13 @@
    "steps": [
     "The asker rolls. Their successes set the Difficulty. Traits from deception, evidence, intimidation or negotiation can shift it.",
     "The resister rolls against that Difficulty.",
-    "If the resister succeeds, the request is refused and nothing more happens.",
+    "If the resister succeeds, the request is refused and has no further effect. They still gain any Momentum they rolled.",
     "If the resister fails, they give in, or hold out by taking Stress equal to the asker's successes. The asker can spend 2 Momentum per +1 to that amount (Repeatable)."
    ],
    "example": "You ask a freighter master to hand over a passenger, and roll 3 successes. The master rolls only 1, so they give in or take 3 Stress to keep refusing. A Notable or Major NPC spends 3 Threat instead."
   },
   "social-tools": {
-   "base": "f525dd3522",
+   "base": "25e1c5c2a8",
    "summary": "Four ways to make a request possible, easier, or more costly to refuse.",
    "explain": "Each tool is an action that usually creates a trait. Use one or more, before or between requests.",
    "details": [
@@ -481,17 +517,17 @@
    ],
    "cells": [
     [
-     "Opposed task: the liar rolls first. To see through the lie, the target needs as many successes as the liar (a tie sees through it; p. 280 says \"more\", but the opposed-task rule on p. 256 and the example on p. 281 say a tie is enough). Success creates a trait for the lie the target now believes.",
-     "Opposed task: the liar rolls first. The target needs as many successes as the liar to see through the lie. If they fail, you create a trait for the lie they now believe."
+     "If they fail, it creates a trait for the lie they now believe.",
+     "If they fail, you create a trait for the lie they now believe."
     ],
     [
-     "None named in the rules.",
-     "None."
+     "The offer may cost more than the result is worth",
+     "You may pay more than the result is worth"
     ]
    ]
   },
   "lying-to-players": {
-   "base": "b0ee0793e7",
+   "base": "7c0a4869c9",
    "title": "If you suspect an NPC is lying",
    "summary": "Ask the GM for a task to read the NPC.",
    "explain": "The GM may tell you openly that your character believes a lie. Going along with it can earn you Determination if one of your values fits.",
@@ -500,7 +536,7 @@
    ]
   },
   "talking-in-combat": {
-   "base": "8d42fabb08",
+   "base": "4d17865e3a",
    "summary": "You can make requests during a fight, with words or actions.",
    "explain": "Demanding a surrender or calling a truce uses the same rules. You don't have to speak: a warning shot is a threat, and a feigned retreat or a sensor decoy is a deception."
   },

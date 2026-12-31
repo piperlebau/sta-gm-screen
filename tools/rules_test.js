@@ -1667,5 +1667,12 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   eq("Momentum spends: Immediate only for dice and the initiative", E.filter(r => /Immediate/.test(r[0])).map(r => r[0].split(" (")[0]), ["Buy d20s", "Keep the initiative"]);
   eq("Extra minor action: Immediate in ship combat only", E.filter(r => /^Extra minor/.test(r[0])).map(r => [r[1], /In ship combat this is Immediate/.test(r[2])]), [["1", true]]);
 }
+{ // the written combat rules say what the app does (R05, R114, R184, R191, Core p. 145)
+  const C = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root, "data/conflict.json"), "utf8")).map(e => [e.id, JSON.stringify(e)])),
+    PR = JSON.parse(fs.readFileSync(path.join(root, "data/player_rules.json"), "utf8")).rules;
+  eq("Combat rules text", [/still gain any Momentum/.test(C.persuasion), /still gain any Momentum/.test(JSON.stringify(PR.persuasion)), /as many successes as the liar/.test(C["social-tools"]),
+    /uncontrolled supporting character can't avoid/.test(C["npc-harm"]), /can't avoid an Injury/.test(JSON.stringify(PR["npc-harm"])), /enemy NPC chooses it, spend 1/.test(C.attack),
+    /Extra minor action","1","After a successful task/.test(C["combat-momentum"]), PR.falling.details], [true, true, true, true, true, true, true, null]);
+}
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);
