@@ -1662,5 +1662,10 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   const sc = Object.assign(t(), {traits: ["Human", "Lost arm"], scars: [{name: "Lost arm", kind: "physical"}, {name: "Gone", kind: "emotional"}], scarSess: 2});
   eq("Scars: only those still among the traits; Determination once a session", [R.scarsOf(sc).map(x => x.name), R.scarDetOk(sc, 2), R.scarDetOk(sc, 3), R.scarDetOk(t(), 3)], [["Lost arm"], false, true, false]);
 }
+{ // R184: the spend table names only Immediate what is Immediate in every combat; ship combat's extra minor action is said in its row
+  const E = JSON.parse(fs.readFileSync(path.join(root, "data/tasks.json"), "utf8")).find(e => e.id === "momentum-spends").table.rows;
+  eq("Momentum spends: Immediate only for dice and the initiative", E.filter(r => /Immediate/.test(r[0])).map(r => r[0].split(" (")[0]), ["Buy d20s", "Keep the initiative"]);
+  eq("Extra minor action: Immediate in ship combat only", E.filter(r => /^Extra minor/.test(r[0])).map(r => [r[1], /In ship combat this is Immediate/.test(r[2])]), [["1", true]]);
+}
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

@@ -2,7 +2,7 @@
  "about": "What players read (the phone and the player reference), where \"you\" is the player. A field here replaces the GM version's; null removes it; cells: [text in the table, its replacement]. tools/player_text.py checks it.",
  "rules": {
   "task-roll": {
-   "base": "bc5960a042",
+   "base": "f3ad64f972",
    "summary": "Attribute + department is your target number. Roll at least 2d20: each die at or under it is a success.",
    "explain": "Every uncertain action uses this roll. The GM gives you the Difficulty before you roll, so you can decide what to spend.",
    "steps": [
@@ -18,7 +18,7 @@
    ]
   },
   "when-to-roll": {
-   "base": "24e9c8d26e",
+   "base": "3f92e27676",
    "title": "When you roll",
    "summary": "You roll only when the outcome is in doubt. Otherwise the GM says yes or no.",
    "explain": "Say what you want to do. The GM answers yes (it happens), no (you can't do it right now), or maybe (you roll).",
@@ -28,7 +28,7 @@
    ]
   },
   "buying-dice": {
-   "base": "6dc00d8508",
+   "base": "5db13202fd",
    "summary": "Buy up to three extra d20s for a roll with Momentum, or by adding Threat. Each costs more than the last.",
    "explain": "Buy dice after the GM sets the Difficulty and before you roll. Pay any part of the cost by adding Threat instead of spending Momentum.",
    "details": [
@@ -39,7 +39,7 @@
    "example": "The pool holds 2 Momentum and you want two extra dice (total cost 3). Spend the 2 Momentum and add 1 Threat for the rest."
   },
   "assistance": {
-   "base": "95a7b5412e",
+   "base": "9e8bebdc0b",
    "summary": "To help someone, roll one d20 against your own target number. Your successes count only if the leader scores at least one.",
    "explain": "One character leads the task. To assist, say how you help. If the GM agrees, roll 1d20 with the attribute, department and focus that fit your part. They don't have to match the leader's.",
    "details": [
@@ -50,7 +50,7 @@
    ]
   },
   "opposed-tasks": {
-   "base": "b0fcc122a8",
+   "base": "4b0fdd4067",
    "summary": "When one character acts against another, the defender rolls first. Their successes become the attacker's Difficulty.",
    "explain": "Use this when someone resists what you do, or when you resist them: dodging a blow, or sneaking past a guard. The one resisting is reactive. The one acting is active.",
    "details": [
@@ -67,16 +67,16 @@
    ]
   },
   "complications": {
-   "base": "636cde8a74",
+   "base": "5df8e89762",
    "summary": "Each die that rolls a 20 causes a problem once the task is resolved, whether you succeeded or not.",
    "explain": "The GM decides what the complication is, normally a trait on you or the scene that makes things harder. If you don't want it, add 2 Threat instead. Some things widen the range of rolls that cause complications without making the task harder.",
    "details": [
-    "In an extended task, a complication may reduce Impact by 1 instead."
+    "In an extended task, each complication may reduce Impact by 1."
    ],
    "example": "Your hail to an unknown ship succeeds, but one die shows 20. The GM adds the trait Mistranslation, which will make the next attempt to talk harder."
   },
   "success-at-cost": {
-   "base": "b00f58f79a",
+   "base": "b4154e0870",
    "summary": "The GM may let a failed roll succeed anyway. In exchange, you take an automatic complication.",
    "explain": "The GM can offer this before the roll or after seeing the dice. If you accept, the task works and you take one complication, on top of any from 20s you rolled.",
    "details": [
@@ -87,26 +87,26 @@
    "example": "Your disguise treatment fails the roll. The GM lets it work, but it will wear off sooner than planned."
   },
   "rerolls": {
-   "base": "9281d5398f",
+   "base": "e6a43bc807",
    "summary": "Choose which dice to roll again. The new results replace the old ones, even if they are worse.",
    "explain": "A re-roll says how many dice you can roll again, or allows the whole pool. You can always re-roll fewer and keep the results you like.",
    "details": [
-    "You can't re-roll a die you have already re-rolled on this task (Species p. 125)."
+    "You can't re-roll a die you have already re-rolled on the same task (Species p. 125)."
    ]
   },
   "observation": {
-   "base": "9c78303de7",
+   "base": "6833174d71",
    "summary": "On a success you learn the essential fact. Spend Momentum to learn more.",
    "explain": "To notice or find something, you usually roll Insight or Reason with whichever department fits. Each Momentum you then spend on Obtain Information buys one more question."
   },
   "setting-difficulty": {
-   "base": "8d0f0afcca",
+   "base": "5562944d4b",
    "title": "Difficulty",
    "summary": "Difficulty is the number of successes you need. The GM sets it and tells you before you roll.",
    "explain": "Most tasks start at 1. Each trait that hinders you usually raises it by 1, and each one that helps usually lowers it by 1. Some traits make a task possible or impossible instead. Without the right tools, a task may be harder or impossible.\nTo lower a Difficulty, point out a trait that helps you or remove one that doesn't."
   },
   "difficulty-zero": {
-   "base": "bf097c3e4e",
+   "base": "9d6013708c",
    "summary": "A Difficulty 0 task succeeds without a roll and earns no Momentum, unless the GM lets you roll.",
    "explain": "Normally you skip the dice: it works, nothing goes wrong, and no Momentum is earned or spent on it. If the GM lets you roll, every success becomes Momentum, but any 20 still causes a complication.",
    "details": [
@@ -114,9 +114,9 @@
    ]
   },
   "momentum-basics": {
-   "base": "4051d808c2",
+   "base": "e141aa495f",
    "summary": "Successes beyond the Difficulty become Momentum. Spend it to improve the result, or save it in a shared pool of up to 6.",
-   "explain": "After you succeed, spend Momentum a point at a time. You see each result before you choose the next. What's left goes into the pool the whole group shares. On a later success, anyone can spend from the pool as well as what they just rolled.",
+   "explain": "After you succeed, spend Momentum a point at a time. You see each result before you choose the next. What's left goes into the pool the whole group shares. On a later success, anyone can spend from the pool as well as what they just rolled. Immediate spends can use the pool at any time.",
    "details": [
     "The group starts each mission with no Momentum.",
     "The pool can't hold more than 6. The rest is lost unless you spend it at once.",
@@ -128,9 +128,9 @@
    "example": "Your scan succeeds with 3 Momentum. You spend 1 on a question, hear the answer, spend 1 more on a follow-up, and save the last point for the group."
   },
   "momentum-spends": {
-   "base": "345098b395",
+   "base": "f2ad277e19",
    "summary": "The seven standard things you can buy with Momentum, and what they cost.",
-   "explain": "You can use an Immediate spend at any time, without succeeding at a task first, and you can pay for it by adding Threat. You can buy a Repeatable spend as many times as you can afford.",
+   "explain": "You can use an Immediate spend at any time, without succeeding at a task first, and you can pay for it by adding Threat. The others need a successful task. You can buy a Repeatable spend as many times as you can afford.",
    "details": [
     "If your character has no way to learn the answer to an Obtain Information question, the GM says so and you get the Momentum back.",
     "NPCs can Keep the Initiative too, paying with Threat."
@@ -139,11 +139,15 @@
     [
      "You answer truthfully, though not necessarily completely.",
      "The GM answers truthfully, but may leave things out."
+    ],
+    [
+     "That side can't do it again until an opponent has taken a turn.",
+     "Your side can't do it again until an opponent has taken a turn."
     ]
    ]
   },
   "paying-with-threat": {
-   "base": "738d6c64cc",
+   "base": "a17f12278c",
    "summary": "You can pay for any Immediate spend by adding that much Threat to the GM's pool instead of spending Momentum.",
    "explain": "It works one for one, and you can split a cost between Momentum and Threat. The GM uses that Threat against you later. The Immediate spends are mainly buying dice, keeping the initiative, an extra minor action in ship combat, and crossing difficult terrain or obstacles.",
    "details": [
@@ -151,7 +155,7 @@
    ]
   },
   "determination": {
-   "base": "e9b2b6178e",
+   "base": "bde4e40b85",
    "summary": "Spend it for a powerful boost when one of your values, or a mission Directive, supports what you're doing.",
    "explain": "You start each mission with 1 Determination and can never hold more than 3. To spend a point, name the value or Directive that fits the action. Then choose one of three benefits.",
    "details": null,
@@ -164,32 +168,33 @@
    ]
   },
   "gaining-determination": {
-   "base": "3e1cffcbc3",
+   "base": "f43912b4da",
    "summary": "When one of your values makes things harder, act against it or give in to it. Either way you gain 1 Determination.",
    "explain": "The GM can offer this when your value conflicts with what you're trying to do. You can suggest it too. You choose how to respond, and gain the Determination once the situation is resolved.",
    "example": "You distrust Cardassians and are asked to rely on one. Complying might mean refusing the help and taking a complication. Challenging means accepting it and crossing out the value.",
    "cells": [
     [
-     "The character acts against the belief. Cross the value out for the rest of the mission and rewrite it afterwards to show how the character changed.",
+     "The character acts against the belief. The player crosses the value out for the rest of the mission, then rewrites it to show how the character changed.",
      "You act against the belief. Cross the value out for the rest of the mission, then rewrite it to show how you changed."
     ],
     [
-     "The character gives in to the belief and takes a complication. It may make the action harder or rule it out entirely.",
+     "The character gives in to the belief and takes a complication. It may make the action harder, or impossible.",
      "You give in to the belief and take a complication. It may make the action harder, or impossible."
     ]
    ]
   },
   "directives": {
-   "base": "8ff1d82368",
+   "base": "849b46cc15",
    "summary": "Directives are values the whole group shares for one mission. The GM sets them.",
    "explain": "A Directive is an order, a restriction or a principle, like the Prime Directive. Use it as you would your own value: act with its backing to spend Determination, take a complication from following it, or knowingly break it for good reason and face the consequences."
   },
   "threat-basics": {
-   "base": "a01fd3f473",
+   "base": "676fedb8f4",
    "title": "Threat: how you add to it",
    "summary": "Threat is the GM's version of Momentum. Your risks add to it, and the GM spends it to cause trouble.",
    "explain": "Each adventure starts with 2 Threat for every player character. The GM may start with more or less. It grows as you play.",
    "details": [
+    "The GM says when an action risks escalation, before you commit to it (p. 325).",
     "Player characters don't normally spend Threat."
    ],
    "cells": [
@@ -202,24 +207,24 @@
      "You pay for an Immediate spend with Threat"
     ],
     [
-     "1 or 2, at your discretion",
+     "1 or 2, your call",
      "1 or 2, the GM decides"
     ]
    ]
   },
   "threat-spends": {
-   "base": "f5a284fe61",
+   "base": "9d72a595e3",
    "title": "What the GM spends Threat on",
    "summary": "Complications, reinforcements, changes to the scene, and anything NPCs would do with Momentum.",
    "explain": "NPCs have no Momentum pool, so the GM pays Threat when they buy dice or keep the initiative. When an action would make you add Threat, an NPC doing the same thing spends that much."
   },
   "traits": {
-   "base": "daebf04f78",
+   "base": "c87c123c4a",
    "summary": "A trait is a short phrase stating one important fact. It makes actions easier, harder, possible, or impossible.",
    "explain": "To use a trait, finish the sentence 'because of this trait, the action is...' with easier, harder, possible, impossible, or unchanged. Easier or harder usually means 1 Difficulty down or up. A trait lasts as long as the fact stays true.\nSuggest traits you think a scene should have."
   },
   "changing-traits": {
-   "base": "1a64931096",
+   "base": "cb120ece21",
    "summary": "Add, remove, or change a trait with a task, usually Difficulty 2, or by spending 2 Momentum after a related success.",
    "explain": "The new trait must follow from what you did. A strong trait can have a number, its potency: it counts as that many copies of the same trait. Instead of creating a trait, you can raise or lower the potency of one by 1.",
    "details": [
@@ -228,12 +233,12 @@
    ]
   },
   "technobabble": {
-   "base": "fce40c4b14",
+   "base": "59fd28c79f",
    "summary": "Random tables of technical and medical jargon, for naming problems and their fixes.",
    "explain": "A technical problem is often a trait on the scene, and your fix is a trait you create to counter it. Roll a d20 for the wording: engineering and science terms on page 266, medical conditions and treatments on page 267."
   },
   "challenges": {
-   "base": "0eb025f7d4",
+   "base": "c64d3064c8",
    "summary": "A challenge is a problem broken into two or more key tasks that must all succeed, often in a set order.",
    "explain": "The GM sets the key tasks, their Difficulties, and what a failure means. If the GM allows it, you can also try other tasks that don't count toward completion: remove a complication, set up a trait, or build Momentum.",
    "details": [
@@ -241,7 +246,7 @@
    ]
   },
   "time-pressure": {
-   "base": "d198594b18",
+   "base": "7e7d252c70",
    "summary": "Some challenges have a clock. Each task normally takes two intervals, and something happens when they run out.",
    "explain": "The GM says how long an interval is, how many you have, and what happens at zero. Each attempt uses two intervals, whether you succeed or fail.",
    "details": [
@@ -256,7 +261,7 @@
    "example": "A bomb goes off in 6 minutes, with 1-minute intervals. You open the casing and spend 2 Momentum: 1 minute used, 5 left. The next task fails with a complication, and the GM allows success at cost, which brings a second complication. Each adds a minute: 4 minutes used, 1 left (p. 270)."
   },
   "extended-tasks": {
-   "base": "33c827a892",
+   "base": "0a1878e61e",
    "summary": "One big job done under pressure. Each successful roll fills boxes on a track, and the job is done when all are filled.",
    "explain": "The GM sets three numbers. The progress track is how many boxes there are. The Difficulty is the number of successes each roll needs. Resistance, if any, is how many fewer boxes each success fills.\nImpact is how many boxes your success fills: your rating in the department you rolled.",
    "details": [
@@ -274,9 +279,9 @@
    "example": "Track 12, Difficulty 3, Resistance 2. You have Conn 4 and succeed with 2 Momentum to spare: Impact 4, less 2 for Resistance, plus 1 for the Momentum, fills 3 boxes."
   },
   "breakthroughs": {
-   "base": "f16dc18feb",
+   "base": "425133b913",
    "summary": "Some extended tasks have two marked boxes, halfway and three-quarters along. Reaching one changes the situation.",
-   "explain": "The GM decides what changes when you fill a marked box. The job may get easier, harder or just different: the Difficulty or Resistance moves by 1, the next roll gets +2 Impact, a trait appears or goes, or something happens.",
+   "explain": "The GM decides what changes when you fill a marked box. The job may get easier, harder or just different: the Difficulty or Resistance moves by 1, the next roll gets +2 Impact, a task elsewhere in the scene gets easier or an enemy's gets harder, a trait appears or goes, or something happens.",
    "details": [
     "First breakthrough: the halfway box, rounding up. On a 12-box track it is box 6; on a 9-box track, box 5.",
     "Second breakthrough: halfway through the boxes left after the first, rounding up. On a 12-box track it is box 9."
