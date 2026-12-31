@@ -11,7 +11,7 @@ bringing each one. One at a time, with an example from play; say what is inferen
 | 4 | (ANSWERED 12-31: added in both cases, R83 and R158 stand) Escalation on gear taken with no hurry, or needed for the task | R83, R158 | - |
 | 5 | (ANSWERED 12-31: the GM chooses for each ally, follower by default) Which allied NPCs get a turn of their own | R14, R172 | A&A 18, 19: superiors and VIPs are apart from followers |
 | 6 | (ANSWERED 12-31: they stay down until raised with Prepare) Shields after decloaking | R34 | - |
-| 7 | NPC ship "until your next turn" | R38 | A&A 13: a Notable or Major NPC aboard takes one of its turns |
+| 7 | (ANSWERED 12-31: R38 stands) NPC ship "until your next turn" | R38 | A&A 13: a Notable or Major NPC aboard takes one of its turns |
 | 8 | NPC squads: who picks who falls | R156 | - |
 | 9 | Translators: which date | N3 | TM 49: early 2200s; Core 32: 23rd century |
 | 10 | Falls: three routes, not two | N2 | Core 327, 328: hazard with severity, a task to avoid it; Quickstart 25, Sheets 7: every Injury source has a severity |
