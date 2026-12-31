@@ -20,6 +20,9 @@ bringing each one. One at a time, with an example from play; say what is inferen
 | 13 | Direct: should players have it on their phones? | R25 | Core 145, 152, 161, 173; Species 113, 129; Sheets 6, 10; A&A 23 |
 | 14 | (DROPPED 12-31, her yes: the doubt leaned on Xirel's own rule, A&A 75; R16 stays) Personal forcefield: instead of avoiding, or as part of it | R16 | Core 245 against A&A 75 |
 
+**Before recommending, ask what the rule is for** (her catch on question 4, 12-31): Core p. 239 says Escalation marks gear that expects greater danger, and R83 already said so. The lead read that
+page the same turn, argued over the word 'free' and a feeling of fairness, and recommended against it. Test each recommendation against the reason the page or an earlier ruling gives.
+
 **One NPC's text is not evidence for a general rule** (she asked, 12-31). By the pages cited, 15 of 153 rulings cite a single NPC's entry or an NPC ship's stat block; 12 are about that NPC,
 ship, weapon or date, or use it only for those who have it. Three are wider: R120 (cites the Adjunct Drone; rests on Core 346), R128 (Xirel's pistol is the only printed 2; Core 239 supports
 it), R161 (Jem'Hadar Battlecruiser block; rests on Core 225). The same care goes for one species' ability or one talent: R106 (cites only Species 34, the Changeling), R163 (Species 29), and
