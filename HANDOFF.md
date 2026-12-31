@@ -271,6 +271,9 @@ History is in CHANGELOG.md. This list holds only what is open.
       Answers so far (12-30): 1 a die is re-rolled once at most; 2 falls show both rules and the GM picks; 3 translators from 2255; 4 an arc
       continues when its value is rewritten (p. 167 links the two wordings).
       None is built yet: build them together after the 12.
+      6 R14: Direct only for a major action with a task above Difficulty 0 (Core p. 145; correct R14's words and roster.js's log line).
+      7 NPC ships: her house rule, one Reserve Power charge a scene each, for Reroute Power or Regenerate Shields. Warp and cloaking (R33) don't use it;
+      no Regain Power; Secondary Reactors can bring it back once for 2 Threat (told her these details 12-30).
       5 (Borg and Gorn, hit cut to severity 0): **no Injury**, her call 12-30. For the record: Core p. 291 says Minor NPCs are Defeated by any successful attack, but p. 347 and A&A p. 10 say by
       any Injury. No designer answer found online. The official **Second Edition Errata (August 2026)** is
       checked against the app (docs/check/errata-2026-08.md): 4 things fixed, two questions left for her after the 12 (R03; shooting into melee).
