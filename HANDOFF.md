@@ -268,8 +268,11 @@ History is in CHANGELOG.md. This list holds only what is open.
       is ruling on; thin questions have caused problems before. One at a time, in chat: what the rule is for, a worked example
       from play, what the pages say (and what they don't), what happens in the example under each answer, what the app does now,
       then a recommendation and how sure it is. Reread the whole page first, not the finding's note.
-      Answers so far (12-30): 1 a die is re-rolled once at most; 2 falls show both rules and the GM picks; 3 translators from 2255.
-      None of the three is built yet.
+      Answers so far (12-30): 1 a die is re-rolled once at most; 2 falls show both rules and the GM picks; 3 translators from 2255; 4 an arc
+      continues when its value is rewritten (p. 167 links the two wordings).
+      None is built yet: build them together after the 12.
+      **After the 12 (she asked 12-30 whether to revisit old rulings; proposed, she hasn't said go):** the 82 active rulings whose basis is silent,
+      split or owner: reread the pages, compare with the app, list the ones that barely change play, bring her the rest one at a time.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
    4 helpers at once; a stopped helper keeps its work, so resume it with SendMessage after the reset.
