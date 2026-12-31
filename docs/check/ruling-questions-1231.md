@@ -5,7 +5,7 @@ bringing each one. One at a time, with an example from play; say what is inferen
 
 | # | Question | Rulings | New since she last saw it |
 |---|---|---|---|
-| 1 | Stress back while Fatigued: Trauma, and the Risian | R133, R144 | Breen talent says "even if Fatigued" (Species 23); the Kellerun ability (Species 60) is triggered by becoming Fatigued |
+| 1 | (ANSWERED 12-31: Trauma no; Risian yes when another character sets it off) Stress back while Fatigued: Trauma, and the Risian | R133, R144 | Breen talent says "even if Fatigued" (Species 23); the Kellerun ability (Species 60) is triggered by becoming Fatigued |
 | 2 | Extra minor action in personal combat for Threat? | R03 | Eight tables or lists leave out Immediate; Core 298 and Sheets 9 (ships) have it; Core 288's opening line |
 | 3 | Does someone who wins against a request keep Momentum? | R08, R114 | Species 19: winning a social opposed task gives Momentum |
 | 4 | Escalation on gear taken with no hurry, or needed for the task | R83, R158 | - |
@@ -18,14 +18,14 @@ bringing each one. One at a time, with an example from play; say what is inferen
 | 11 | Ocampa Esoteric Talents: GM approval too? | R110 | - |
 | 12 | Science labs: once a scene per player or for the crew | R171 | - |
 | 13 | Direct: should players have it on their phones? | R25 | Core 145, 152, 161, 173; Species 113, 129; Sheets 6, 10; A&A 23 |
-| 14 | (Suggested drop: the doubt leaned on Xirel's own rule, A&A 75; Core 245 alone supports R16) Personal forcefield: instead of avoiding, or as part of it | R16 | Core 245 against A&A 75 |
+| 14 | (DROPPED 12-31, her yes: the doubt leaned on Xirel's own rule, A&A 75; R16 stays) Personal forcefield: instead of avoiding, or as part of it | R16 | Core 245 against A&A 75 |
 
 **One NPC's text is not evidence for a general rule** (she asked, 12-31). By the pages cited, 15 of 153 rulings cite a single NPC's entry or an NPC ship's stat block; 12 are about that NPC,
 ship, weapon or date, or use it only for those who have it. Three are wider: R120 (cites the Adjunct Drone; rests on Core 346), R128 (Xirel's pistol is the only printed 2; Core 239 supports
 it), R161 (Jem'Hadar Battlecruiser block; rests on Core 225). The same care goes for one species' ability or one talent: R106 (cites only Species 34, the Changeling), R163 (Species 29), and
 the Breen and Kellerun lines under question 1 are hints, not rules.
 
-**Small, barely change play (a list for her to pull from):** R36 T'Liss (three readers think p. 216 is a misprint for p. 208), R39, R105 ally NPC's Escalation, R120, R126, R127, R143, R145,
+**Small, barely change play (a list for her to pull from):** R36 T'Liss (three readers think p. 216 is a misprint for p. 208), R39, R105 ally NPC's Escalation, R106 combining Protection (general rule from one species' ability), R120, R126, R127, R143, R145,
 R146 (count of breaches, p. 312, against Potency, pp. 301, 303), R148 (any attribute, or only the tied one), R150 (3 members: +1 or +2), R161, R163, R10 (GM or player picks), R135, R140.
 
 **Wording only:** the `reword` notes in ruling-check-1231.json; also R40 (no rejoining with a Structure breach, or outside a drydock for the plain kind), R134 (only the cost of using a Trauma),
