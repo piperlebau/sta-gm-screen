@@ -52,3 +52,8 @@ Tactical Voice, Manipulative, Xirel's field, Depleting, Slowing.
 **App to check:** Sturdy and Immune to Fear against Threat Gesture and intimidation; That Wasn't Me against "Is someone lying?"; QuchHa' and Brak'lul; command excluded from Override; No Time to
 Rest with alerts and rerouted power; the homeworld Environment options in every era; a "show all" for species by era; Familiar with Suffering when a Trauma is challenged; Out of Necessity for
 torpedoes; two roles in a 23rd-century game. The A&A NPCs aren't in the NPC list, so their exceptions matter only if she adds them.
+
+**The small list, 12-31 (put to her as 3 questions, 3 fixes, 9 to leave).** Feral Aggression (R163): ANSWERED, it adds to armour, ruling kept. Fixes proposed, not yet confirmed or built:
+T'Liss keeps only the cloak limits of Core p. 208 (p. 365's 'page 216' read as a misprint: the systems are the p. 208 frame plus the profile's +1 Engines, without p. 216's two extra refits);
+R39 effects end when the taker's next turn starts, always; R143 the No Idle Threat refund is undone if a re-roll makes the attempt succeed. Left as they are: R161, R150, R10, R145, R146,
+R148, R135, R140, R120. Still to ask: Telepathic Projection against unreadable minds (R126), who counts as telepathic for a Medusan (R127).
