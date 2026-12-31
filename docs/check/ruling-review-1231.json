@@ -1,0 +1,715 @@
+{
+ "date": "2026-12-31",
+ "results": [
+  {
+   "id": "R03",
+   "result": "ask",
+   "note": "Q2. The errata removes (Immediate) from p. 288, and pp. 260 and 293 never had it, while p. 298 (ships) still has it. The Threat option rests on Immediate (p. 264)."
+  },
+  {
+   "id": "R05",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R07",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R08",
+   "result": "ask",
+   "note": "Q3. Contradicts R114: no further effect for a winning resister, so no Momentum."
+  },
+  {
+   "id": "R09",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R10",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R11",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R12",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R13",
+   "result": "changed",
+   "note": "Extended 12-31: the creature gains Momentum once, its biggest margin."
+  },
+  {
+   "id": "R14",
+   "result": "changed",
+   "note": "Words corrected: Direct only for a major action with a task above Difficulty 0 (p. 145)."
+  },
+  {
+   "id": "R15",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R16",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R17",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R18",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R19",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R20",
+   "result": "holds",
+   "note": "A choice about the app or method, with no page to test."
+  },
+  {
+   "id": "R21",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R22",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R23",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R24",
+   "result": "holds",
+   "note": "A choice about the app or method, with no page to test."
+  },
+  {
+   "id": "R25",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R26",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R31",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R33",
+   "result": "changed",
+   "note": "Extended 12-31: one Reserve Power charge a scene for Reroute Power or Regenerate Shields."
+  },
+  {
+   "id": "R34",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R35",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R36",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R38",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R39",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R40",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R41",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R42",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R43",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R44",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R45",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R46",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R48",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R49",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R50",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R51",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R52",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R53",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R54",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R60",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R61",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R62",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R63",
+   "result": "changed",
+   "note": "Extended 12-30: an arc continues when its value is rewritten."
+  },
+  {
+   "id": "R64",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R65",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R66",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R67",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R68",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R72",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R73",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R80",
+   "result": "holds",
+   "note": "A choice about the app or method, with no page to test."
+  },
+  {
+   "id": "R81",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R83",
+   "result": "ask",
+   "note": "Q4. p. 238 says gear with no time pressure is retrieved for free; p. 239 adds Escalation when an item is obtained. Matters more now Escalation is paid every time."
+  },
+  {
+   "id": "R84",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R85",
+   "result": "changed",
+   "note": "Narrowed by her 12-31 answer: one cost per time obtained, several of the same at once included."
+  },
+  {
+   "id": "R86",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R87",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R90",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R91",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R92",
+   "result": "holds",
+   "note": "A choice about the app or method, with no page to test."
+  },
+  {
+   "id": "R93",
+   "result": "holds",
+   "note": "A choice about the app or method, with no page to test."
+  },
+  {
+   "id": "R94",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R95",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R96",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R97",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R98",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R99",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R100",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R101",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R102",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R103",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R104",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R105",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R106",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R107",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R108",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R109",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R110",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R111",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R112",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R113",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R114",
+   "result": "ask",
+   "note": "Q3. Contradicts R08: a winning resister keeps Momentum. The request panel follows R08, opposed.js follows R114."
+  },
+  {
+   "id": "R115",
+   "result": "changed",
+   "note": "Replaced by her 12-30 answer: once per die."
+  },
+  {
+   "id": "R116",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R117",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R118",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R119",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R120",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R121",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R122",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R123",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R124",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R125",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R126",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R127",
+   "result": "small",
+   "note": "Medusans are called telepathic too (Species p. 80), and some Remans and Kzinti are by talent. Only matters when a Medusan is seen unshielded."
+  },
+  {
+   "id": "R128",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R129",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R130",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R131",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R132",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R133",
+   "result": "ask",
+   "note": "Q1, with the Fatigued Risian (Species p. 100). Made before R157 and against it; C23 p. 19 repeats the Fatigued limit; abilities that work while Fatigued say so (Species p. 23)."
+  },
+  {
+   "id": "R134",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R135",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R136",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R137",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R139",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R140",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R141",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R142",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R143",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R144",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R145",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R146",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R147",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R148",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R149",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R150",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R151",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R152",
+   "result": "holds",
+   "note": "A choice about the app or method, with no page to test."
+  },
+  {
+   "id": "R153",
+   "result": "holds",
+   "note": "A choice about the app or method, with no page to test."
+  },
+  {
+   "id": "R154",
+   "result": "holds",
+   "note": "A choice about the app or method, with no page to test."
+  },
+  {
+   "id": "R155",
+   "result": "holds",
+   "note": "A choice about the app or method, with no page to test."
+  },
+  {
+   "id": "R156",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R157",
+   "result": "holds",
+   "note": "A choice about the app or method, with no page to test."
+  },
+  {
+   "id": "R158",
+   "result": "ask",
+   "note": "Q4. p. 238: needed items are granted for free. Same clash as R83."
+  },
+  {
+   "id": "R159",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R160",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R161",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R162",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R163",
+   "result": "small",
+   "note": "Brak'lul's 'gain 1 Protection which stacks with ... armor' (Core p. 108) suggests a plain 'gain 1 Protection' doesn't stack. Only Feral Aggression (Caitian) is affected, by 1."
+  },
+  {
+   "id": "R164",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R165",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R166",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R167",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R168",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R170",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R171",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  },
+  {
+   "id": "R172",
+   "result": "holds",
+   "note": "Passage reread; nothing in the errata, R157 or another ruling against it."
+  }
+ ]
+}

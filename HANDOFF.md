@@ -287,6 +287,8 @@ History is in CHANGELOG.md. This list holds only what is open.
       **Ruling review (her go, 12-31): all 142 active rulings**, each against its pages, the errata, R157 and the other rulings. Holds up: count only. The book
       clearly says otherwise: fix, short list to her. Shaky judgment call or badly explained before: to her one at a time with an example. Results go in
       docs/check/ruling-review-1231.json. Build the 12 answers together with what the review changes.
+      Reread done 12-31. Four questions for her, one at a time: Q1 Fatigued recovery (R133 and the Risian), Q2 extra minor action for Threat (R03),
+      Q3 a resister's Momentum (R08 against R114), Q4 Escalation when gear is free (R83, R158). Then the optional shooting-into-melee rule from the errata's FAQ.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
    4 helpers at once; a stopped helper keeps its work, so resume it with SendMessage after the reset.
