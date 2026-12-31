@@ -282,8 +282,11 @@ History is in CHANGELOG.md. This list holds only what is open.
       5 (Borg and Gorn, hit cut to severity 0): **no Injury**, her call 12-30. For the record: Core p. 291 says Minor NPCs are Defeated by any successful attack, but p. 347 and A&A p. 10 say by
       any Injury. No designer answer found online. The official **Second Edition Errata (August 2026)** is
       checked against the app (docs/check/errata-2026-08.md): 4 things fixed, two questions left for her after the 12 (R03; shooting into melee).
-      **After the 12 (she asked 12-30 whether to revisit old rulings; proposed, she hasn't said go):** the 82 active rulings whose basis is silent,
-      split or owner: reread the pages, compare with the app, list the ones that barely change play, bring her the rest one at a time.
+      12 Fatigued Risian: open, tied to R133 (Trauma comply). Proposed one rule for both: while Fatigued, Stress comes back only by resting or because of
+      another character, unless the ability says otherwise (Trauma no, Risian yes). C23 p. 19 words the limit 'from the actions of another character'.
+      **Ruling review (her go, 12-31): all 142 active rulings**, each against its pages, the errata, R157 and the other rulings. Holds up: count only. The book
+      clearly says otherwise: fix, short list to her. Shaky judgment call or badly explained before: to her one at a time with an example. Results go in
+      docs/check/ruling-review-1231.json. Build the 12 answers together with what the review changes.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
    4 helpers at once; a stopped helper keeps its work, so resume it with SendMessage after the reset.
