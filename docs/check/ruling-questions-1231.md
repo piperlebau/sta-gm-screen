@@ -10,7 +10,7 @@ bringing each one. One at a time, with an example from play; say what is inferen
 | 3 | (ANSWERED 12-31: yes, Momentum) Does someone who wins against a request keep Momentum? | R08, R114 | Species 19: winning a social opposed task gives Momentum |
 | 4 | (ANSWERED 12-31: added in both cases, R83 and R158 stand) Escalation on gear taken with no hurry, or needed for the task | R83, R158 | - |
 | 5 | (ANSWERED 12-31: the GM chooses for each ally, follower by default) Which allied NPCs get a turn of their own | R14, R172 | A&A 18, 19: superiors and VIPs are apart from followers |
-| 6 | Shields after decloaking | R34 | - |
+| 6 | (ANSWERED 12-31: they stay down until raised with Prepare) Shields after decloaking | R34 | - |
 | 7 | NPC ship "until your next turn" | R38 | A&A 13: a Notable or Major NPC aboard takes one of its turns |
 | 8 | NPC squads: who picks who falls | R156 | - |
 | 9 | Translators: which date | N3 | TM 49: early 2200s; Core 32: 23rd century |
@@ -32,6 +32,9 @@ only where a stated reason could change the answer, otherwise the second check's
 - **Q7, R38:** Core 296 says an NPC ship's turns stand for different crew acting, which leans to the ruling as it stands.
 - **Q13, Direct:** player talents are built on it, so it leans to phones having it.
 - **R143 (small):** the refund makes up for a threat that failed, so a re-roll that succeeds should take it back.
+
+**Where the rules are silent, look at the lore too** (she asked on question 6, 12-31): the books' history and TM pages, then the shows. DS9 'The Way of the Warrior' (drop the cloak, raise shields as
+two orders) and C24 p. 67 (shields interfere with ordinary cloaks) turned the lead's recommendation round. Say what wasn't found.
 
 **One NPC's text is not evidence for a general rule** (she asked, 12-31). By the pages cited, 15 of 153 rulings cite a single NPC's entry or an NPC ship's stat block; 12 are about that NPC,
 ship, weapon or date, or use it only for those who have it. Three are wider: R120 (cites the Adjunct Drone; rests on Core 346), R128 (Xirel's pistol is the only printed 2; Core 239 supports
