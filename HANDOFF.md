@@ -33,6 +33,9 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
   - "Verified" needs a quote from the page that tools/recheck/full_verify.py (or the like) has matched. Without one, say "I found nothing against it".
   - Say who checked it. Your own second look is not an independent check.
   - Mark what is your inference, and don't say "confident" or "sure" about one unless the page says it. Say what would change your mind.
+  - **No shortcuts in a check (her question, 12-31: "have you taken shortcuts often? they could be a cause of issues").** A ruling counts as
+    checked only when a test covers every part of it: read the test's body, not its title, and list each part of the ruling against it.
+    Click every new button in a test. If you skip a step, say so before you give the result, not after she asks.
   - If you find you overclaimed, say so first, and correct the files too, not only the chat.
 - If she is short with you, keep working normally. Do not apologise too much.
 - Do not repeat her email addresses. Do not help share the Claude account login.
@@ -289,8 +292,9 @@ History is in CHANGELOG.md. This list holds only what is open.
    Method: helpers (her OK, 12-27) with tools/recheck/full_brief.md + the addendum; full_verify.py checks quotes;
    the lead reads the page for every finding before changing anything. Mind the 5-hour usage limit: run at most
    4 helpers at once; a stopped helper keeps its work, so resume it with SendMessage after the reset.
-3d2. **12-31: the app checked against the 130 older rulings.** Read docs/check/ruling-app-check-1231.md (counts, method, what it doesn't
-   show). One mismatch, fixed: a secret lie and the liar's complication range (R07). Not on the live GM page yet (asked 12-31).
+3d2. **12-31: the app checked against the 130 older rulings.** Read docs/check/ruling-app-check-1231.md (counts, method, what isn't tested).
+   Three faults, fixed: a secret lie's complication range (R07); Out of Necessity's rifle button and lethal attacks (R122). Not on the live
+   pages yet (asked 12-31).
 3e. **Text rewrite (her direction 12-26/27):** on-screen text should be instructions, not conversation or
    disclaimers. Rewrite from first principles ('what does the GM need to do here?'), short complete sentences,
    keep who decides, keep what the app does for you; cut source remarks, remarks about the book and reassurance.

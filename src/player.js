@@ -816,6 +816,7 @@ function setup() {
       aimed: false,
       atk: roll.atk ? (/melee/i.test((roll.atk.weapon || {}).type || "") ? "melee" : "ranged") : "",
       deadly: !!(roll.atk && roll.atk.deadly),
+      oonUsed: !oonOk(c, pub.mission || 1),
       po,
       strafe: !!(pub.scene && pub.scene.strafe),
       assisted: !!as, // the ship assists (the Chief Medical Officer's benefit, Core p. 137)
@@ -1240,7 +1241,9 @@ const pDeepOwn = () => (roll.banked ? 0 : Math.min(DEEP_COST, Math.max(0, (roll.
 function pDetHtml(t) {
   const c = pub.me,
     dr = detRoll(c, {spent: !!roll.detSpent, ok: t.ok, canSpend: c.det > 0 && (detUsable(c, !!pub.trauma).length || (pub.directives || []).length) > 0, dept: pDeptKey()});
-  return html`${dr.double ? html`<p class="sub">Wrote the Book: you spent Determination on this Engineering task and it succeeded, so its Momentum is doubled (Technical Manual p. 11).</p>` : ""}${
+  // Out of Necessity (Species p. 61; ruling R122): the Threat this Deadly attack added comes back, once a mission
+  const oon = !roll.oonDone && !roll.rerolling && t.ok && roll.deadT && oonOk(c, pub.mission || 1);
+  return html`${oon ? html`<p class="sub">Out of Necessity: the attack succeeded. Once you won't re-roll, you can take back the 1 Threat it added, once a mission (Species p. 61).</p><div class="cardBtns"><button type="button" class="btn" data-r="oon">Take back the 1 Threat</button></div>` : ""}${dr.double ? html`<p class="sub">Wrote the Book: you spent Determination on this Engineering task and it succeeded, so its Momentum is doubled (Technical Manual p. 11).</p>` : ""}${
     dr.unyielding && !roll.uyDone && !roll.rerolling
       ? html`<p class="sub">Unyielding Resolve: you spent Determination and the task still failed. Once you won't re-roll, you regain the point (Species p. 14).</p><div class="cardBtns"><button type="button" class="btn" data-r="uy">Regain the point</button></div>`
       : ""
@@ -1524,6 +1527,7 @@ onDlg("r", async b => {
       roll.applied = true;
       const dt = roll.atk && roll.atk.deadly && !(s.tm && s.tm.deadlyFree) ? 1 : 0, // Killer's Instinct: no Threat for Deadly
         et = (roll.atk && roll.atk.esc) || 0;
+      roll.deadT = dt; // Out of Necessity can take it back
       if (s.cost || s.addT || s.po || dt || s.xmaj || et || s.gain || s.pair)
         await send({
           t: "roll",
@@ -1549,6 +1553,15 @@ onDlg("r", async b => {
     sendResult("rolled");
     rollInfo();
     return;
+  }
+  if (a === "oon") {
+    b.disabled = true;
+    if (!(await send({t: "detroll", k: "oon"}))) {
+      b.disabled = false;
+      return;
+    }
+    roll.oonDone = true;
+    return showResult();
   }
   if (a === "uy" || a === "deep") {
     b.disabled = true;

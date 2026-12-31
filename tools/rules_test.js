@@ -778,6 +778,7 @@ check("talents: found in special rules or notes", R.hasTalent({special: [{name: 
   // Technical Manual records and talents (TM pp. 14 to 16)
   SF.talentReq["Independent Weapon Power"] = SF.talentReq["Industrial Replicators"] = "";
   const ltm = ent({record: "long-term-mission"});
+  check("spaceframe: Long-Term Mission's -1 comes before Extensive Automation halves, as Aging Relic's +1 does (R140)", ent({record: "long-term-mission", more: ["Extensive Automation"]}).ship.crewSupport === 6 && ent({record: "aging-relic", more: ["Extensive Automation"]}).ship.crewSupport === 8, [ent({record: "long-term-mission", more: ["Extensive Automation"]}).ship.crewSupport, ent({record: "aging-relic", more: ["Extensive Automation"]}).ship.crewSupport]);
   check("spaceframe: Long-Term Mission: Crew Support and small craft 1 lower each", ltm.ship.crewSupport === 10 && ltm.ship.smallCraftReady === 4 && ltm.ship.traits.includes("Long-Term Mission") && ltm.ship.special.some(x => /Technical Manual p\. 14/.test(x.text)), [ltm.ship.crewSupport, ltm.ship.smallCraftReady]);
   const ir = ent({more: ["Extensive Shuttlebays", "Industrial Replicators"]});
   check("spaceframe: Industrial Replicators: small craft +2, after Extensive Shuttlebays", ir.ship.smallCraftReady === 12 && ir.ship.mods.craft === 2, ir.ship.smallCraftReady);

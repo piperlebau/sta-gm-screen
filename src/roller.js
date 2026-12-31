@@ -328,6 +328,7 @@ function talCtx(side, base, buy, buyT, buyM) {
     atk: A ? (A.melee ? "melee" : "ranged") : "",
     opp: !!((A && A.opposed) || (F && F.opp) || oppOn()), // an opposed task (No Pain, No Gain doesn't work on one, p. 150)
     deadly: !!(A && A.deadly),
+    oonUsed: !oonOk(rollWho(), state.missionNo || 1),
     po: $("#rPO").checked && !$("#rPO").disabled,
     asAttr: as ? $("#rAsA").value : "",
     asDept: as ? $("#rAsD").value : "",
@@ -961,6 +962,11 @@ function rollShow() {
       h += roll.refunded
         ? html`<p class="sub">No Idle Threat: the ${s.diceT} Threat for bought dice came back.</p>`
         : html`<div class="rSec"><button type="button" class="btn" data-r="refund">No Idle Threat: get back the ${s.diceT} Threat spent on dice</button></div>`;
+    // Out of Necessity (Species p. 61; ruling R122): a Deadly attack that succeeded gives its 1 Threat back, once a mission
+    if (roll.applied && s.dT && ok && (roll.oonBack || (rollWho() && isCrew(rollWho()) && oonOk(rollWho(), state.missionNo || 1))))
+      h += roll.oonBack
+        ? html`<p class="sub">Out of Necessity: the 1 Threat for this Deadly attack came back. Used for this mission.</p>`
+        : html`<div class="rSec"><button type="button" class="btn" data-r="oon">Out of Necessity: take back the 1 Threat for Deadly (once a mission)</button></div>`;
     if (roll.shipAct) h += shipActBox(ok || cost, mom);
     // the failure first: succeeding at a cost adds a complication below
     if (canCost && !ok)
@@ -1345,6 +1351,15 @@ onDlg("r", b => {
       save();
       pools();
     }
+    // Out of Necessity: the attack failed after all, so its Threat is added and the use comes back (R122)
+    if (roll.oonBack && !roll.ok) {
+      const c = rollWho();
+      roll.oonBack = false;
+      if (c) c.oonM = 0;
+      state.threat += 1;
+      save();
+      pools();
+    }
     rollInput();
     addLog(roll.logText.replace(" rolled ", " re-rolled to "), cur().id, roll.logId);
     return;
@@ -1358,6 +1373,13 @@ onDlg("r", b => {
   }
   // succeed at a cost (Core p. 259): the GM's offer to a player character on a failed task
   // No Idle Threat (A&A pp. 67, 82): the failed intimidation's bought dice give their Threat back, once
+  if (a === "oon") {
+    const c = rollWho();
+    if (roll.oonBack || !roll.ok || !oonTake(c)) return;
+    roll.oonBack = true;
+    rollShow();
+    return rollInput();
+  }
   if (a === "refund") {
     const s = roll.setup,
       c = rollWho();

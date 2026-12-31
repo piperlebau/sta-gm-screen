@@ -1129,6 +1129,29 @@ async def recheck1230(b):
         check("no page errors (phone recheck1230)", not errs, errs[:3])
 
 
+async def oon1231(b):
+    """2026-12-31, Out of Necessity on a phone (Species p. 61; R122): a Deadly attack that succeeds can give its 1 Threat back,
+    once a mission."""
+    with Server(8876 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate("(() => { const p = charById('pc1'); p.special = list(p.special).concat({name: 'Out of Necessity', text: 'x'}); p.oonM = 0; state.threat = 6; save(); })()"); await settle(900)
+        r = []
+        for won, dt in ((True, 1), (True, 0), (False, 1)):
+            r.append(await pl.evaluate("([ok, dt]) => { roll = {dice: [1, 2], deadT: dt, tal: {}}; return String(pDetHtml({ok})).includes('data-r=\"oon\"'); }", [won, dt]))
+        check("phone: Out of Necessity offered after a Deadly attack that succeeded, not a Stun one or a miss (R122)", r == [True, False, False], r)
+        # a real Deadly attack: roll it, see its Threat go in, take it back
+        await gm.evaluate(NPC, ["Klingon Warrior", "npc1"]); await gm.evaluate("(() => { const k = charById('npc1'); k.hidden = false; state.momentum = 0; state.threat = 5; charById('pc1').attacks = [{name: 'Phaser type-2', type: 'Ranged', injury: 'Stun or Deadly', severity: 4, size: '1H', qualities: ''}]; save(); renderRoster(); })()"); await settle(900)
+        await pl.click('#me [data-pa="attack"]'); await pl.select_option("#pT", "npc1"); await pl.evaluate("(() => { const i = $('#pI'); i.value = 'Deadly'; i.dispatchEvent(new Event('input', {bubbles: true})); if ($('#pO').checked) $('#pO').click(); })()"); await patk_go(pl); await pl.wait_for_timeout(200)
+        await pl.evaluate("(() => { const m = $('#rMode'); if (m) { m.value = 'manual'; m.dispatchEvent(new Event('input', {bubbles: true})); } })()"); 
+        await pl.evaluate("(() => { const f = $('#rDice'); if (f) { f.value = '1 1'; f.dispatchEvent(new Event('input', {bubbles: true})); } })()"); await pl.click("#rGo"); await settle(900)
+        r = [await gm.evaluate("state.threat"), await pl.locator('[data-r="oon"]').count()]; check("phone: a Deadly attack adds 1 Threat, and Out of Necessity is offered with the result (R122)", r == [6, 1], r)
+        await pl.click('[data-r="oon"]'); await settle(900)
+        r = [await gm.evaluate("[state.threat, charById('pc1').oonM]"), await pl.evaluate("(() => { roll = {dice: [1, 2], deadT: 1, tal: {}}; return String(pDetHtml({ok: true})).includes('data-r=\"oon\"'); })()")]
+        await pl.evaluate("send({t: 'detroll', k: 'oon'})"); await settle(700)
+        check("phone: the Threat comes back once a mission, and it isn't offered again (R122)", r == [[5, 1], False] and await gm.evaluate("state.threat") == 5, r)
+        check("no page errors (oon1231)", not errs, errs[:3])
+
+
 async def direct1231(b):
     """2026-12-31, Direct from a phone (Core p. 289; ruling R190): the leader's phone offers it; an ally with no phone waits in
     Incoming and the GM's roller opens with the leader set; an ally on a phone gets the leader's die on their next roll."""

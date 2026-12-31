@@ -1208,9 +1208,21 @@ function playerDetGive(a, c) {
   renderRoster();
   renderIncoming();
 }
+// Out of Necessity (Species p. 61; ruling R122): a successful Deadly attack's 1 Threat comes back off the pool, once a mission.
+// From the roller, or a phone's result
+function oonTake(c) {
+  if (!c || !isCrew(c) || !oonOk(c, state.missionNo || 1)) return false;
+  c.oonM = state.missionNo || 1;
+  state.threat = Math.max(0, state.threat - 1);
+  addLog(c.name + ": Out of Necessity, used for this mission. The Deadly attack succeeded, so its 1 Threat comes back (Species p. 61).", c.sceneId);
+  save();
+  pools();
+  return true;
+}
 // after a phone roll (rules.js detRoll): Unyielding Resolve gives the spent point back on a failure; Deep Determination
 // buys 1 for 3 Momentum from the pool (the phone saves the roll's Momentum first). The GM page checks both again.
 function playerDetRoll(a, c) {
+  if (a.k === "oon") return void oonTake(c);
   if (!c || c.kind !== "pc") return;
   if (a.k === "unyielding" && detRoll(c, {spent: true, ok: false}).unyielding) detGain(c, "Unyielding Resolve: the task failed, Species p. 14");
   else if (a.k === "deep" && detRoll(c, {ok: true, canSpend: true}).deep && state.momentum + clamp(parseInt(a.own, 10) || 0, 0, DEEP_COST) >= DEEP_COST) {

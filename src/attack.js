@@ -291,7 +291,7 @@ function rifleDo(b) {
   attackFill(false);
 }
 onDlg("k", b => {
-  if (/^rifle\d+$/.test(b.dataset.k)) return rifleDo(b);
+  if (/^rifle\d+n?$/.test(b.dataset.k)) return rifleDo(b); // n: Out of Necessity (R122)
   const A = state.chars.find(x => x.id === $("#kA").value),
     T = state.chars.find(x => x.id === $("#kT").value),
     w = weaponsFor(A)[+$("#kW").value];
