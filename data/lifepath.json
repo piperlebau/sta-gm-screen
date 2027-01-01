@@ -1218,28 +1218,48 @@
     "Seeking to find myself far from home",
     "Always up for an adventure",
     "Never hide who you are",
-    "Some things don't deserve forgiveness"
+    "Some things don't deserve forgiveness",
+    "Loyalty matters most",
+    "Sometimes hope is a choice",
+    "Patience is a virtue",
+    "All's fair in love and politics",
+    "Humility is the best path to honesty"
    ],
    "car": [
     "The mission comes first",
     "I fix what is broken",
     "Our best defense is knowledge",
     "Technology is simpler than people",
-    "I can make something from nothing"
+    "I can make something from nothing",
+    "Admirals don't intimidate me",
+    "Sensors can't tell you everything",
+    "Never leave a stone unturned",
+    "Teamwork makes for success",
+    "Always find ways to be useful"
    ],
    "exp": [
     "Experience will earn me that promotion",
     "Good leaders get their hands dirty",
     "Everyone deserves a second chance",
     "I am surrounded by a team I trust",
-    "You can't let them know what you value"
+    "You can't let them know what you value",
+    "I finish what I start",
+    "\"Weird\" is part of the job",
+    "Listen to opposing viewpoints",
+    "Sometimes you have to take a leap of faith",
+    "The Academy taught me 10 percent of what I know"
    ],
    "fin": [
     "The crew is my family",
     "Act with confidence, even if you don't feel confident",
     "Every puzzle has a solution",
     "Friends are the family you choose",
-    "My knowledge is giving you a fighting chance"
+    "My knowledge is giving you a fighting chance",
+    "Crew comes first",
+    "I'm a good bad influence",
+    "Do better, be better",
+    "Space really wants us dead",
+    "Exploration is the blood that fills my veins"
    ]
   },
   "pastimes": {
@@ -1473,6 +1493,486 @@
     "list": [
      "Logic is the beginning of wisdom, not the end",
      "In accepting the inevitable, one finds peace"
+    ]
+   },
+   "Android": {
+    "page": 10,
+    "book": "species",
+    "list": [
+     "What does it mean to be alive?",
+     "A whole Galaxy to explore and experience"
+    ]
+   },
+   "Aurelian": {
+    "page": 12,
+    "book": "species",
+    "list": [
+     "Soar high and achieve greatness",
+     "I need an open sky and the wind in my feathers"
+    ]
+   },
+   "Barzan": {
+    "page": 14,
+    "book": "species",
+    "list": [
+     "Duty above all",
+     "My skill and resolve are the only resources I need"
+    ]
+   },
+   "Benzite": {
+    "page": 16,
+    "book": "species",
+    "list": [
+     "Report only what you know",
+     "Rushing to conclusions is a sure path to disaster"
+    ]
+   },
+   "Betelgeusian": {
+    "page": 18,
+    "book": "species",
+    "list": [
+     "My foe deserves every respect as a fellow warrior",
+     "My word is absolute, and I will not break it"
+    ]
+   },
+   "Bolian": {
+    "page": 20,
+    "book": "species",
+    "list": [
+     "Who am I going to meet today?",
+     "If you don't speak your mind, how can anyone know you?"
+    ]
+   },
+   "Breen": {
+    "page": 22,
+    "book": "species",
+    "list": [
+     "Your pain does not concern me",
+     "My regard for you lasts only as long as I benefit"
+    ]
+   },
+   "Brikar": {
+    "page": 24,
+    "book": "species",
+    "list": [
+     "Your fear of my appearance blinds you to who I am",
+     "Patience and curiosity are more valuable than aggression"
+    ]
+   },
+   "Bynar": {
+    "page": 26,
+    "book": "species",
+    "list": [
+     "The group endures better than any individual",
+     "All that we are will remain forever in the central computer"
+    ]
+   },
+   "Caitian": {
+    "page": 28,
+    "book": "species",
+    "list": [
+     "War is instinct, conflict is an art",
+     "Family, whether born or found, is the strongest bond"
+    ]
+   },
+   "Cetacean": {
+    "page": 30,
+    "book": "species",
+    "list": [
+     "To seek out strange new oceans",
+     "No thumbs, but I'm still a member of this crew"
+    ]
+   },
+   "Chameloid": {
+    "page": 32,
+    "book": "species",
+    "list": [
+     "I am safest when I'm anonymous",
+     "Which face would you like to meet today?"
+    ]
+   },
+   "Changeling": {
+    "page": 34,
+    "book": "species",
+    "list": [
+     "Solids will never understand us",
+     "The Galaxy is dangerous, and safety comes from order"
+    ]
+   },
+   "Child of Tama": {
+    "page": 36,
+    "book": "species",
+    "list": [
+     "Kiazi's Children, Their Faces Wet (downplaying injury or hardship)",
+     "The River Temarc, in Winter (resistance to being swayed from a decision)"
+    ]
+   },
+   "Deltan": {
+    "page": 38,
+    "book": "species",
+    "list": [
+     "Bodies and minds as one",
+     "You are not ready to feel as deeply as I do"
+    ]
+   },
+   "Edosian": {
+    "page": 40,
+    "book": "species",
+    "list": [
+     "Perspective brings understanding",
+     "Do not mistake contemplation for hesitation"
+    ]
+   },
+   "Efrosian": {
+    "page": 42,
+    "book": "species",
+    "list": [
+     "Specialization furthers knowledge",
+     "The universe shows you the way, as long as you're paying attention"
+    ]
+   },
+   "El-Aurian": {
+    "page": 44,
+    "book": "species",
+    "list": [
+     "You can learn anything if you just pay attention",
+     "I have the time to find the answers I want"
+    ]
+   },
+   "Exocomp": {
+    "page": 46,
+    "book": "species",
+    "list": [
+     "I am the right tool for the job",
+     "I can always adapt"
+    ]
+   },
+   "Grazerite": {
+    "page": 48,
+    "book": "species",
+    "list": [
+     "Patient study yields the best results",
+     "Anger never led to constructive decisions"
+    ]
+   },
+   "Hologram": {
+    "page": 50,
+    "book": "species",
+    "list": [
+     "Photons be free!",
+     "I am not flesh and blood, but I am real"
+    ]
+   },
+   "Horta": {
+    "page": 52,
+    "book": "species",
+    "list": [
+     "Be your best, so that all may thrive",
+     "I am not a monster"
+    ]
+   },
+   "Human Augment": {
+    "page": 54,
+    "book": "species",
+    "list": [
+     "I stand apart because I have to keep part of myself secret",
+     "I'm not dangerous; I just see the world differently"
+    ]
+   },
+   "Illyrian": {
+    "page": 56,
+    "book": "species",
+    "list": [
+     "We seek to live in harmony with nature, not to dominate it",
+     "Your history should not dictate our future"
+    ]
+   },
+   "Jem'Hadar": {
+    "page": 58,
+    "book": "species",
+    "list": [
+     "Obedience brings victory, and victory is life!",
+     "We pledge loyalty to the Founders from now until death"
+    ]
+   },
+   "Kellerun": {
+    "page": 60,
+    "book": "species",
+    "list": [
+     "Harsh action now may prevent something worse later",
+     "I care about what you can do more than who you are"
+    ]
+   },
+   "Kelpien": {
+    "page": 62,
+    "book": "species",
+    "list": [
+     "You call it fear, I call it healthy caution",
+     "I am keenly aware of the coming of danger"
+    ]
+   },
+   "Klingon QuchHa'": {
+    "page": 64,
+    "book": "species",
+    "list": [
+     "There is nothing more honorable than victory",
+     "I am Klingon in my heart, even if I must prove it continually"
+    ]
+   },
+   "Klowahkan": {
+    "page": 66,
+    "book": "species",
+    "list": [
+     "Be a can-alope, not a can't-alope",
+     "Life is too short to be wasted on blandness"
+    ]
+   },
+   "Ktarian": {
+    "page": 68,
+    "book": "species",
+    "list": [
+     "Hold the course until the end",
+     "Only the foolish fail to prepare"
+    ]
+   },
+   "Kwejian": {
+    "page": 70,
+    "book": "species",
+    "list": [
+     "The world gives back what we put into it",
+     "We few carry the legacy of the lost"
+    ]
+   },
+   "Kzinti": {
+    "page": 72,
+    "book": "species",
+    "list": [
+     "Plant-eaters do not deserve my respect",
+     "Once you smell blood, you finish the job"
+    ]
+   },
+   "Lanthanite": {
+    "page": 74,
+    "book": "species",
+    "list": [
+     "Boredom is the worst part of living almost forever",
+     "Sooner or later, everything ends; so enjoy it now"
+    ]
+   },
+   "Liberated Borg": {
+    "page": 76,
+    "book": "species",
+    "list": [
+     "I aspire to perfection on my own terms",
+     "My crew is my collective"
+    ]
+   },
+   "Lurian": {
+    "page": 78,
+    "book": "species",
+    "list": [
+     "Live life fully and unashamedly",
+     "A good story starts with a grand adventure"
+    ]
+   },
+   "Medusan": {
+    "page": 80,
+    "book": "species",
+    "list": [
+     "The universe contains countless wonders waiting to be experienced",
+     "I care not for solitude or isolation"
+    ]
+   },
+   "Nanokin": {
+    "page": 82,
+    "book": "species",
+    "list": [
+     "Not all life is on the same scale as you",
+     "Small things survive big events"
+    ]
+   },
+   "Nausicaan": {
+    "page": 84,
+    "book": "species",
+    "list": [
+     "Do not back down from any challenge",
+     "My strength gives me the right to make the rules"
+    ]
+   },
+   "Ocampa": {
+    "page": 86,
+    "book": "species",
+    "list": [
+     "See all that life has to offer",
+     "Life is short, do not waste it"
+    ]
+   },
+   "Blue Orion": {
+    "page": 88,
+    "book": "species",
+    "list": [
+     "Piracy is our tradition, and should be respected",
+     "Disrespect us at your peril"
+    ]
+   },
+   "Osnullus": {
+    "page": 90,
+    "book": "species",
+    "list": [
+     "I am as strong apart as I am with others",
+     "You can't tell, but this is my happy face"
+    ]
+   },
+   "Pakled": {
+    "page": 92,
+    "book": "species",
+    "list": [
+     "Pakleds are strong!",
+     "I should have the biggest hat"
+    ]
+   },
+   "Reman": {
+    "page": 94,
+    "book": "species",
+    "list": [
+     "We shall no longer bow before anyone",
+     "We do not fear the dark, for it is our home"
+    ]
+   },
+   "Rigellian Chelon": {
+    "page": 96,
+    "book": "species",
+    "list": [
+     "Real power is in the service of others",
+     "I am the role I take in society"
+    ]
+   },
+   "Rigellian Jelna": {
+    "page": 98,
+    "book": "species",
+    "list": [
+     "For the prosperity of all",
+     "The stars are filled with opportunities"
+    ]
+   },
+   "Risian": {
+    "page": 100,
+    "book": "species",
+    "list": [
+     "All that is ours is yours",
+     "I will help you feel better, if you'll let me"
+    ]
+   },
+   "Saurian": {
+    "page": 102,
+    "book": "species",
+    "list": [
+     "Consider carefully, then act decisively",
+     "Needless aggression can blind you to the right decision"
+    ]
+   },
+   "Son'a": {
+    "page": 104,
+    "book": "species",
+    "list": [
+     "We do what we must",
+     "The Federation seeks to hold back those who would challenge it"
+    ]
+   },
+   "Talaxian": {
+    "page": 106,
+    "book": "species",
+    "list": [
+     "It is not cowardice to want to preserve life",
+     "A full belly puts anyone in the right mind to talk"
+    ]
+   },
+   "Terran": {
+    "page": 108,
+    "book": "species",
+    "list": [
+     "Every day is a new battle for supremacy",
+     "Those who rely on others are asking to be betrayed"
+    ]
+   },
+   "Vau N'Akat": {
+    "page": 110,
+    "book": "species",
+    "list": [
+     "There is no barrier we cannot overcome",
+     "All that we need is right here"
+    ]
+   },
+   "Vorta": {
+    "page": 112,
+    "book": "species",
+    "list": [
+     "I serve at the Founders pleasure",
+     "The Dominion philosophy is superior"
+    ]
+   },
+   "Xahean": {
+    "page": 114,
+    "book": "species",
+    "list": [
+     "Seek balance between oneself and the world around you",
+     "You cannot put yourself before your home and your people"
+    ]
+   },
+   "Xindi-Aquatic": {
+    "page": 116,
+    "book": "species",
+    "list": [
+     "The world is too complex to rush to conclusions",
+     "If you want to convince me, show me the proof: don't just tell me"
+    ]
+   },
+   "Xindi-Arboreal": {
+    "page": 118,
+    "book": "species",
+    "list": [
+     "Calm allows the mind to focus",
+     "Quiet words can make more difference than the loudest uproar"
+    ]
+   },
+   "Xindi-Insectoid": {
+    "page": 120,
+    "book": "species",
+    "list": [
+     "Protect our children even at the cost of yourself",
+     "Indecision can be as dangerous as the wrong decision"
+    ]
+   },
+   "Xindi-Primate": {
+    "page": 122,
+    "book": "species",
+    "list": [
+     "Honesty never makes a problem worse",
+     "Dare to find a solution to today's problems"
+    ]
+   },
+   "Xindi-Reptilian": {
+    "page": 124,
+    "book": "species",
+    "list": [
+     "Patience is for the dead",
+     "Strength is in the deeds we accomplish"
+    ]
+   },
+   "Yridian": {
+    "page": 126,
+    "book": "species",
+    "list": [
+     "Don't get involved unless you can get away clean",
+     "Every fact is worth something to someone"
+    ]
+   },
+   "Zakdorn": {
+    "page": 128,
+    "book": "species",
+    "list": [
+     "A coherent strategy is the first line of defense",
+     "Trust me, I know what I'm talking about"
     ]
    }
   }

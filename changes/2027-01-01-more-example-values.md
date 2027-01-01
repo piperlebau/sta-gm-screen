@@ -1,1 +1,2 @@
 - Builder: more example values, and they fit what you picked: your species, your world, your career, and Novice or Veteran. Each shows its page.
+- Builder: every species has two of its own example values, and "More example values" opens more.

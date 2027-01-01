@@ -185,7 +185,7 @@
    },
    {
     "id": "env-egs",
-    "must": "Example values from the character's own species (or where to find them) and the world picked",
+    "must": "Example values from the character's own species and the world picked, with their page",
     "from": "Core p. 116; the owner, 2027-01-01"
    }
   ]

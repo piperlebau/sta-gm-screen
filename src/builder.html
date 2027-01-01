@@ -91,7 +91,10 @@ input[type=checkbox]:checked::after{content:"";width:12px;height:6px;border:soli
 input[type=checkbox]:disabled{opacity:.4;cursor:default}
 fieldset{border:0;padding:0;margin:14px 0}legend{color:var(--tan);font-size:15px;padding:0}
 /* folded help and extras */
-details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blue);text-decoration:underline;text-underline-offset:3px;list-style:none}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:9px;color:var(--lavInk);list-style:none}
+details>summary::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}
+details[open]>summary::after{transform:translateY(3px) rotate(225deg)}
+#mine>summary::after,.sheet>summary::after{display:none}
 details>summary::-webkit-details-marker{display:none}
 .sheet{margin:0}
 .helps{display:grid;gap:0 22px;margin:2px 0}
@@ -151,7 +154,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
  .opt b,.abPick .abN{font-size:23px}.opt .sub,.opt .gain,.tal>label{font-size:16px}
  .row:has(>.pick){max-width:620px}
  .aAttrs{grid-template-columns:repeat(3,minmax(0,1fr))}.ways{grid-template-columns:1fr 1fr;gap:20px}
- #status{position:sticky;top:20px}#status .sheet{display:block;border-top:10px solid var(--tan);padding:10px 0 0}#status .sheet>summary{color:var(--pch);font:600 21px/1.2 var(--head);text-decoration:none}
+ #status{position:sticky;top:20px}#status .sheet{display:block;border-top:10px solid var(--tan);padding:10px 0 0}#status .sheet>summary{color:var(--pch);font:600 21px/1.2 var(--head)}
  #status .grid6{grid-template-columns:repeat(2,minmax(0,1fr))}
  #mine{display:none}
  nav.bot{grid-template-columns:200px 300px;justify-content:start;padding-left:calc(14px + var(--rail) + 30px)}

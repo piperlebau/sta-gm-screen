@@ -259,7 +259,10 @@ const egFor = (group, key, who) => {
   const e = LP.examples[group][key];
   return e ? egs(e.list, e.page, who, e.book) : "";
 };
-const egSpecies = l => l.filter(Boolean).map(s => egFor("species", s.name, s.name) || html`<div class="egs"><p class="sub">${s.name} examples are in the ${SHORT[spBook(s)]} ${pg(s.page, spBook(s))}</p></div>`).join("");
+const egSpecies = l => l.filter(Boolean).map(s => egFor("species", s.name, s.name)).join("");
+// the list of more examples stays open while the player works on a step
+let egOpen = false;
+document.addEventListener("toggle", e => { if (e.target.matches && e.target.matches(".egMore") && e.target.isConnected) egOpen = e.target.open; }, true);
 const egVal = k => {
   const r = derive(),
     first = {
@@ -269,7 +272,8 @@ const egVal = k => {
       aao: () => egSpecies([aaoSp(), aaoSp2()]),
       fin: () => ""
     }[k]();
-  return raw(first + egs(LP.examples.values[k === "aao" ? "fin" : k], LP.examples.values.page, first ? "More" : ""));
+  const all = LP.examples.values[k === "aao" ? "fin" : k];
+  return raw(first + egs(all.slice(0, 3), LP.examples.values.page, first ? "General" : "") + html`<details class="egMore"${egOpen ? " open" : ""}><summary>More example values</summary><div class="egs">${all.slice(3).map(x => html`<p>${x}</p>`)}<p class="sub">The full list is on Core ${pg(LP.examples.values.page)}</p></div></details>`);
 };
 const issues = st => {
   const r = derive();

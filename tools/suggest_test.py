@@ -23,6 +23,7 @@ def need(where, text, b, p, near=0):
         if not any(norm(text) in page(b, q) for q in range(p - near, p + near + 1)): fails.append(f"{where}: '{text}' isn't on {b} p. {p}")
 for k, v in LP["examples"]["values"].items():
     if k != "page": [need("value examples, " + k, x, "core", LP["examples"]["values"]["page"]) for x in v]
+if sum(len(v) for k, v in LP["examples"]["values"].items() if k != "page") > 40: fails.append("general value examples: more than 40, over half of the list on Core p. 96")
 # the ones that fit a pick: never the book's whole list for it
 for g in ("species", "worlds", "careers", "experience"):
     for k, e in LP["examples"][g].items():
