@@ -29,6 +29,9 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
   only reached the GM screen.
 - **A finding that breaks one of her rules is a failure, whatever size it looks** (01-01). The builder's made-up values were found
   twice and filed as "minor".
+- **The builder's new look is on branch `builder-look`** (folder /home/claude/builder-look, `git worktree add`), 2027-01-01. Species, Environment and
+  Talents were sent to the owner; merge nothing until she says yes. The other steps have the look but their words aren't rewritten yet.
+  docs/rules/builder-steps.json `_gaps` lists 16 things the books give that the builder doesn't do; bring them to her after the look.
 - **A redesign starts from the real page and a checklist, never a blank one** (01-01; she found three mockups had quietly lost the
   descriptions, a table row and more). DESIGN.md, "A new look keeps everything the old one did"; tools/steps_test.py checks it.
 - **docs/page-status.md says what each page has been through.** Read it before saying a page is done, and keep it current.
