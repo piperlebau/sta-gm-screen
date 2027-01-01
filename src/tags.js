@@ -138,7 +138,7 @@ const NF_ABILITIES = [
   ["Cloaking", /cloak/i],
   ["Shapeshifting", /shape.?shift|morphogenic|changeling/i],
   ["Stealth", /stealth|camoufl|hidden \d|ambush/i],
-  ["Tough or armoured", /natural protection|armou?r|durab|resilient|sturdy|massive/i],
+  ["Tough or armored", /natural protection|armou?r|durab|resilient|sturdy|massive/i],
   ["Regenerates", /regenerat|fast recovery/i],
   ["Venom or toxin", /venom|toxi|poison/i]
 ];

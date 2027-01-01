@@ -58,7 +58,7 @@
    ],
    "steps": [
     "The reactive character rolls and counts successes.",
-    "That count drops by 1 for each factor against them, to a minimum of 0. Factors in their favour add to it.",
+    "That count drops by 1 for each factor against them, to a minimum of 0. Factors in their favor add to it.",
     "The GM adjusts for anything else that affects the active character's task.",
     "The active character rolls against the resulting Difficulty.",
     "If the active character wins, they get their goal and any Momentum as usual.",
@@ -399,7 +399,7 @@
   "falling": {
    "base": "6227e139e1",
    "summary": "A fall can cause an Injury, slow you down, separate you from the group, or give you a complication.",
-   "explain": "The GM decides what happens. You might have to climb back, need a task to rejoin the others, or take a complication such as a twisted ankle, which you can avoid with Stress. If a fall does Injure you, it is usually Deadly, with a severity of half the metres you fell, and you can avoid it like any other Injury. A truly dangerous drop can cause one you can't avoid.",
+   "explain": "The GM decides what happens. You might have to climb back, need a task to rejoin the others, or take a complication such as a twisted ankle, which you can avoid with Stress. If a fall does Injure you, it is usually Deadly, with a severity of half the meters you fell, and you can avoid it like any other Injury. A truly dangerous drop can cause one you can't avoid.",
    "details": null
   },
   "minor-actions": {
@@ -456,10 +456,10 @@
    "explain": "An Injury is a trait named after what caused it. Its severity, normally 1 to 5, is how much Stress it costs to avoid and how hard it is to treat. If you take one, you are Defeated: you fall prone and can take no actions for the rest of the scene unless someone revives you.",
    "details": [
     "Avoid Injury: mark Stress equal to the severity. You ignore the Injury and aren't Defeated.",
-    "Protection, from armour or similar, lowers the severity of an incoming Injury by its rating, to a minimum of 1.",
+    "Protection, from armor or similar, lowers the severity of an incoming Injury by its rating, to a minimum of 1.",
     "If your weapon can do either, such as a phaser, choose Stun or Deadly when you name the target, or when you spend Momentum on a counterattack."
    ],
-   "example": "A disruptor (Deadly, severity 4) hits you while you wear Protection 1 armour. Severity drops to 3. You mark 3 Stress and stay in the fight."
+   "example": "A disruptor (Deadly, severity 4) hits you while you wear Protection 1 armor. Severity drops to 3. You mark 3 Stress and stay in the fight."
   },
   "healing": {
    "base": "f6f7a8a584",
@@ -568,8 +568,8 @@
    "explain": "At the proper station, its specialist tasks are easier. You can work from somewhere else, but it is harder.",
    "cells": [
     [
-     "Each player, once a scene, Opportunity 2: a specialised lab as a potency 2 trait. The crew can do this up to the ship's Science rating per mission.",
-     "Once a scene for each of you, Opportunity 2: a specialised lab as a potency 2 trait. The crew can do this up to the ship's Science rating per mission."
+     "Each player, once a scene, Opportunity 2: a specialized lab as a potency 2 trait. The crew can do this up to the ship's Science rating per mission.",
+     "Once a scene for each of you, Opportunity 2: a specialized lab as a potency 2 trait. The crew can do this up to the ship's Science rating per mission."
     ],
     [
      "Run simulated tasks as real. For a long or dangerous simulation, you can use a separate Threat pool of 1 per character. Simulated injuries vanish at the end. If the safeties fail, the injuries stay and the separate Threat joins your pool.",
@@ -857,11 +857,11 @@
   },
   "armour": {
    "base": "eda0ee6825",
-   "summary": "Armour gives Protection, which lowers the severity of Injuries you take. You can wear only one kind.",
+   "summary": "Armor gives Protection, which lowers the severity of Injuries you take. You can wear only one kind.",
    "explain": "Subtract your Protection from an incoming Injury's severity, to a minimum of 1. The Injury then costs less Stress to avoid.",
    "details": [
     "Personal forcefield: instead of avoiding a Deadly Injury, you can sacrifice the field. The Injury becomes a Stun Injury and the field burns out (p. 245).",
-    "Armour that is part of a standard uniform (Klingons, Cardassians) has Escalation 0 (p. 239)."
+    "Armor that is part of a standard uniform (Klingons, Cardassians) has Escalation 0 (p. 239)."
    ]
   },
   "notable-gear": {

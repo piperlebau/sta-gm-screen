@@ -18,7 +18,7 @@ function fireDlg(c) {
     targets = here.filter(x => canTarget(c, x));
   // cloaked, a ship can't attack at all, ramming included (p. 220; a ram is an attack, p. 302)
   if (c.cloaked) {
-    openDlg("Fire: " + c.name, html`<p>${c.name} is cloaked, so it can't attack (Core p. 220). Decloak first: a minor action at Tactical, in Stations.</p>`, null, null, null);
+    openDlg("Fire: " + c.name, html`<p>${c.name} is cloaked, so it can't attack (Core p. 220). Decloak first: a minor action at Tactical.</p><div class="trkBtns"><button type="button" class="btn pri" data-tostn="${c.id}">Open Stations</button></div>`, null, null, null);
     $("#dlgCancel").textContent = "Close";
     return;
   }
@@ -82,7 +82,7 @@ function fireDlg(c) {
       <label class="chk" id="fTnW" hidden><input id="fTn" type="checkbox"> <span id="fTnL"></span></label>
       <div id="fPSW" hidden><label for="fPS">Piercing Salvo (Core p. 162): the torpedo gains Piercing for 2 Momentum. It's Immediate, so they may add Threat instead (p. 264)</label><select id="fPS"><option value="">Not used</option><option value="2">2 Momentum</option><option value="1">1 Momentum, and add 1 Threat</option><option value="0">Add 2 Threat</option></select></div>
       <div id="fWeakW" hidden><label for="fWeak">The target was scanned for weakness</label><select id="fWeak"><option value="dmg">+2 damage</option><option value="pierce">Piercing</option></select></div>
-      <ul class="fQ" id="fQ"></ul><p class="out" id="fSum"></p><p class="sub" id="fWarn" aria-live="polite"></p><div class="trkBtns">
+      <ul class="fQ" id="fQ"></ul><p class="out" id="fSum"></p><div class="trkBtns"><p class="sub btnWhy" id="fWarn" aria-live="polite"></p><button type="button" class="btn" id="fArm" data-tostn="${c.id}" hidden>Arm them in Stations</button>
       ${c.side === "gm" ? html`<button type="button" class="btn pri" data-f="now">Roll now</button><button type="button" class="btn" data-f="go">Set up the roll first</button>` : html`<button type="button" class="btn pri" data-f="go">Continue to the roll</button>`}
       <button type="button" class="btn" data-f="phone" id="fPhone" hidden>Send to their phone</button></div>`,
     null,
@@ -370,16 +370,17 @@ function fireInput() {
   if (f.T && f.w.range === "Close") warn.push("Close range only: the target must be in the same zone.");
   // Prepare at Tactical (Core p. 305): weapons attacks need armed weapons; ramming is no weapons attack
   const unarmed = !!f.c.disarmed && !f.ram;
-  if (unarmed) warn.push("The weapons aren't armed: take Prepare at Tactical first (Stations).");
+  if (unarmed) warn.push("The weapons aren't armed: take Prepare at Tactical first, in Stations.");
   // set both ways: choosing Ram switches the buttons back on
   document.querySelectorAll('#dlgBody [data-f="go"], #dlgBody [data-f="now"], #dlgBody [data-f="phone"]').forEach(x => (x.disabled = unarmed));
   if (f.opp && f.T) {
     const ds = $("#fOK").value === "evasive" ? "structure" : "weapons",
       dd = sysDamage(f.T, ds);
     if (dd.critical || dd.destroyed)
-      warn.push(f.T.name + (dd.critical ? " has critical damage, so it can't oppose: use no opposed roll." : "'s " + cap(ds) + " is destroyed, so that defence fails."));
+      warn.push(f.T.name + (dd.critical ? " has critical damage, so it can't oppose: use no opposed roll." : "'s " + cap(ds) + " is destroyed, so that defense fails."));
   }
   $("#fWarn").textContent = warn.join(" ");
+  $("#fArm").hidden = !unarmed;
 }
 onDlg("f", async b => {
   if (!dlg.fire) return;
@@ -796,7 +797,7 @@ onDlg(["r=shiphit", "r=shipback"], b => {
     const total = x.total,
       hy = {left: hasQ(f.qs, "High Yield")};
     hit(T, total, f.sys, f.qs, T.name + ": ", hy);
-    if (x.meas && measuredBy(f)) out.push("Measured Strike (" + measuredBy(f).name + "): 2 less damage, and " + T.name + " takes a complication to do with its " + cap(f.sys) + ".");
+    if (x.meas && measuredBy(f)) out.push("Measured Strike (" + measuredBy(f).name + "): 2 less damage, and " + T.name + " takes a complication to do with its " + cap(f.sys) + "."), compDue(T, "Measured Strike: a complication to do with its " + cap(f.sys) + ".");
     for (let i = 0; i < x.dev; i++)
       hit(T, Math.ceil(total / 2), "", f.qs, "Devastating Attack (" + Math.ceil(total / 2) + " damage): ", hy);
     x.area.forEach(s => hit(s, total, "", f.qs, s.name + " (Area): ", hy));

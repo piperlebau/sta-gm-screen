@@ -23,15 +23,15 @@
     ],
     [
      "Opportunity 2",
-     "Bulky, highly specialised, or slow to set up"
+     "Bulky, highly specialized, or slow to set up"
     ],
     [
      "Escalation 0",
-     "Sidearms, knives, and armour that is part of a uniform"
+     "Sidearms, knives, and armor that is part of a uniform"
     ],
     [
      "Escalation 1",
-     "Large melee weapons, heavier body armour, a security team"
+     "Large melee weapons, heavier body armor, a security team"
     ],
     [
      "Escalation 2",
@@ -76,7 +76,7 @@
  {
   "id": "weapon-stats",
   "title": "Reading a weapon",
-  "group": "Weapons and armour",
+  "group": "Weapons and armor",
   "page": 241,
   "summary": "A weapon's line gives its type, Injury type, severity, size and qualities.",
   "explain": "For example: 'Disruptor Pistol: Ranged, Deadly 4, Size 1H, Intense'. Ranged is the attack type. Deadly is the kind of Injury; if a weapon lists both Stun and Deadly, the attacker chooses. The number is the severity: what it costs in Stress to avoid, and how hard the wound is to treat. 1H or 2H is one- or two-handed. The words after that are qualities, explained below.",
@@ -153,7 +153,7 @@
  {
   "id": "weapons-table",
   "title": "Weapons",
-  "group": "Weapons and armour",
+  "group": "Weapons and armor",
   "page": 243,
   "summary": "Statistics for common melee and ranged weapons.",
   "explain": "A player pays the Opportunity cost when their character fetches a weapon under time pressure. The Escalation cost always applies. 'Not available' weapons aren't Starfleet issue: a character gets one only if you allow it, usually through a task (p. 239).",
@@ -344,10 +344,10 @@
  },
  {
   "id": "armour",
-  "title": "Armour and protective gear",
-  "group": "Weapons and armour",
+  "title": "Armor and protective gear",
+  "group": "Weapons and armor",
   "page": 244,
-  "summary": "Armour gives Protection, which lowers the severity of Injuries the wearer takes. They can wear only one kind.",
+  "summary": "Armor gives Protection, which lowers the severity of Injuries the wearer takes. They can wear only one kind.",
   "explain": "Subtract Protection from an incoming Injury's severity, to a minimum of 1. The Injury then costs less to avoid.",
   "table": {
    "columns": [
@@ -380,11 +380,12 @@
   },
   "details": [
    "Personal forcefield: instead of avoiding a Deadly Injury, the wearer can sacrifice the field. The Injury becomes a Stun Injury and the field burns out (p. 245).",
-   "Armour that is part of a standard uniform (Klingons, Cardassians) has Escalation 0 (p. 239)."
+   "Armor that is part of a standard uniform (Klingons, Cardassians) has Escalation 0 (p. 239)."
   ],
   "keywords": [
    "armor",
-   "armour",
+   "armor",
+    "armour",
    "protection",
    "body armor",
    "ev suit",

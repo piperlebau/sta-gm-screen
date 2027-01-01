@@ -696,7 +696,7 @@ function rollInput(ev) {
   if (s.cost)
     t +=
       (s.side === "gm"
-        ? "Costs " + s.cost + " Threat" + (state.threat < s.spendT ? " (you only have " + state.threat + ")." : ".")
+        ? "Costs " + (s.cost + (s.dT || 0)) + " Threat" + (s.dT ? ", 1 of it for the Deadly attack" : "") + "." + (state.threat < s.spendT ? " Not enough: " + s.spendT + " must come from the pool, and it has " + state.threat + "." : "")
         : "Costs " + s.cost + ": " + s.useM + " Momentum" + (s.addT ? ", and adds " + s.addT + " Threat." : ".")) +
       (s.xa ? " That includes 1 for the second assistant: only the first is free (Core p. 255)." : "") +
       (s.xm.cost ? " That includes " + s.xm.cost + " for " + (s.xm.dir ? "Direct." : "the second major action.") : "");
@@ -704,16 +704,7 @@ function rollInput(ev) {
   // Personal Threat pays first, unless the card's switch says the pool does (Core pp. 346 and 347: any combination)
   if (s.pay.personal && c)
     t +=
-      " " +
-      c.name +
-      " pays " +
-      s.pay.personal +
-      " of this roll's Threat" +
-      (s.dT ? ", the Deadly attack's 1 counted," : "") +
-      " from Personal Threat" +
-      (s.pay.pool ? ", " + s.pay.pool + " from the pool" : "") +
-      (s.pay.add ? ", and adds " + s.pay.add + " to the pool" : "") +
-      ".";
+      " " + c.name + " pays " + s.pay.personal + " from Personal Threat" + (s.pay.pool ? " and " + s.pay.pool + " from the pool" : "") + (s.pay.add ? ", and adds " + s.pay.add + " to the pool" : "") + ".";
   if (s.arange && !roll.applied) t += " The ship is a prototype (p. 216): its die is a complication at " + (21 - s.arange) + " to 20.";
   if (s.reroute && !roll.applied) t += " Reserve Power is rerouted to " + cap($("#rSys").value) + ": the ship's die counts as a 1, and each complication counts as two.";
   if (s.suite && s.at && !roll.applied) t += " Advanced Sensor Suites: the ship rolls two dice" + (s.reroute ? ", and only one of them counts as a 1." : ".");
@@ -893,7 +884,7 @@ function rollShow() {
   if (cost) roll.logText += " It succeeds at a cost: " + costSay + ", no Momentum.";
   const capOf = (v, t, d, f, isComp) => {
     const sc = scoreDie(v, t, d, f);
-    let a = sc === 2 ? "2 successes" : sc === 1 ? "1 success" : "Miss",
+    let a = sc === 2 ? "2 successes" : sc === 1 ? "1 success" : "No success",
       b = sc === 2 ? (v === 1 ? "a 1 counts twice" : "a focus, and " + v + " is at or under " + d) : sc === 1 ? v + " is at or under " + t : v + " is over " + t;
     if (isComp) {
       a += " and a complication";
@@ -1249,6 +1240,7 @@ onDlg("r", b => {
         else A.acted = true;
         turnDone(A);
       }
+      if ((roll.shipAct && roll.shipAct.kind !== "repair") || roll.ship || (roll.aid && roll.aid.k !== "heal")) actDone(c);
       save();
       pools();
       renderRoster();

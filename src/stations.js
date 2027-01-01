@@ -171,6 +171,8 @@ const rerouteSys = c => (isSmallCraft(c) ? Object.values(SC_POWER) : SYS).filter
 const stFree = (c, a) => a.k === "regen" && hasTalent(c, "Regenerative Shielding");
 const stPowerOff = (c, a) => !!a.reserve && !stFree(c, a) && (c.side === "gm" ? POWER_GM.includes(a.k) && !powerLeft(c) : !c.reserve && !(a.k === "warp" && rerouteOn(c, "engines")));
 function stationsDlg(c) {
+  // redrawn after an action: it stays where the GM was
+  const stay = $("#dlg").open && dlg.stShip === c.id && document.querySelector("#dlgBody .stJump") ? $("#dlgBody").scrollTop : 0;
   panelPart("ship");
   dlg.stShip = c.id;
   const foes = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && !x.defeated),
@@ -228,23 +230,39 @@ function stationsDlg(c) {
                 : ""
           }</div>${protoWarp ? html`<p class="hint">Its early cloak can't be used at warp (p. 208): decloak first.</p>` : a.k === "warp" && c.side === "gm" && sysDamage(c, "engines").n > 0 ? html`<p class="hint">An unpatched Engines breach stops an NPC ship going to warp (Technical Manual p. 19).</p>` : off && !(isSmallCraft(c) && SC_POWER[a.k]) ? html`<p class="hint">${c.side === "gm" ? "Reserve Power is used: an NPC ship has one charge a scene (house rule)." : "Reserve Power is used: Regain Power first."}</p>` : ""}${
             a.k === "reveal" && state.chars.some(x => x.sceneId === c.sceneId && x.cloaked && x !== c && hasTalent(x, "Reduced Sensor Silhouette"))
-              ? html`<p class="hint">A hidden ship here has Reduced Sensor Silhouette: detecting it is 1 harder (p. 225).</p>`
+              ? html`<p class="hint">A hidden ship here has Reduced Sensor Silhouette: detecting it is 1 harder (p. 225). The roll adds it when every hidden ship here has it.</p>`
               : a.k === "scan" && foes.some(x => hasTalent(x, "Reduced Sensor Silhouette"))
-                ? html`<p class="hint">Reduced Sensor Silhouette (${foes.filter(x => hasTalent(x, "Reduced Sensor Silhouette")).map(x => x.name).join(", ")}): scanning it is 1 harder too; add it in the roller (p. 225).</p>`
+                ? html`<p class="hint">Reduced Sensor Silhouette (${foes.filter(x => hasTalent(x, "Reduced Sensor Silhouette")).map(x => x.name).join(", ")}): scanning it is 1 harder too (p. 225). The roll adds it.</p>`
                 : ""
           }${a.k === "regain" ? allGotBtn(c, crew) : ""}${a.noStruct && sepBlocked(c) ? html`<p class="hint">Not with a Structure breach.</p>` : ""}${a.cond === "mod" && !c.shields ? html`<p class="hint">Not at 0 shields.</p>` : ""}${a.cond === "dfire" && !energyWeps(c).length ? html`<p class="hint">It needs an energy weapon.</p>` : ""}${a.not && list(c.conds).includes(a.not) ? html`<p class="hint">Not while it has ${STATION_ACTS.find(x => x.k === a.not).n}.</p>` : ""}</div>`;
           };
           const acts = STATION_ACTS.filter(a => (!a.held || list(c.conds).includes("tractor")) && (!a.show || a.show(c))),
             rare = acts.filter(a => a.rare);
-          return html`${["Operations", "Tactical", "Sensors", "Helm", "Command"].map(st => html`<h3>${st}</h3>${acts.filter(a => a.st === st && !a.rare).map(a => row(a, false))}`)}${
-            rare.length ? html`<details class="rare"><summary>Emergency manoeuvres</summary>${rare.map(a => row(a, true))}</details>` : ""
+          const sts = ["Operations", "Tactical", "Sensors", "Helm", "Command"];
+          return html`<div class="stJump" role="group" aria-label="Go to a station">${sts.map(st => html`<button type="button" class="btn" data-stj="${st}">${st}</button>`)}</div>${sts.map(st => html`<h3 data-st="${st}">${st}</h3>${acts.filter(a => a.st === st && !a.rare).map(a => row(a, false))}`)}${
+            rare.length ? html`<details class="rare"><summary>Emergency maneuvers</summary>${rare.map(a => row(a, true))}</details>` : ""
           }`;
         })()}`,
     null,
     null
   );
   $("#dlgCancel").textContent = "Close";
+  if (stay) $("#dlgBody").scrollTop = stay;
 }
+function stJump(st) {
+  const h = document.querySelector('#dlgBody [data-st="' + st + '"]'),
+    bar = document.querySelector("#dlgBody .stJump");
+  // twice: the first time the jump row may not be at its sticky place yet
+  if (h) [0, 1].forEach(() => ($("#dlgBody").scrollTop += h.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 8));
+}
+onDlg("stj", b => stJump(b.dataset.stj));
+// Fire on a cloaked or unarmed ship: straight to the action that fixes it
+onDlg("tostn", b => {
+  const c = charById(b.dataset.tostn);
+  if (!c) return;
+  stationsDlg(c);
+  stJump("Tactical");
+});
 onDlg("sta", b => {
   const c = charById(dlg.stShip),
     a = STATION_ACTS.find(x => x.k === b.dataset.sta);
@@ -272,7 +290,7 @@ onDlg("sta", b => {
       addLog(
         c.abandon
           ? (by ? by.name : "The commanding officer") + " orders all hands to abandon " + c.name + ": at least half the crew off by the end of round " + c.abandon.round + ", everyone by the end of round " + (c.abandon.round + 1) + " (Core p. 311)."
-          : c.name + ": the order to abandon ship is cancelled.",
+          : c.name + ": the order to abandon ship is canceled.",
         c.sceneId
       );
       save();
@@ -392,6 +410,7 @@ onDlg("sta", b => {
     c.condRound = Object.assign({}, c.condRound, {[a.cond]: (state.scenes.find(x => x.id === c.sceneId) || cur()).round || 1});
     addLog(c.name + (on ? ": " + a.n + (by ? " (" + by.name + ")" : "") + (a.cond === "dfire" ? ", with " + c.dfW : "") + "." : ": " + a.n + " ended."), c.sceneId);
     if (on) helmTalents(c, a.cond, by);
+    if (on) actDone(by);
     save();
     pools();
     renderRoster();
@@ -409,6 +428,7 @@ onDlg("sta", b => {
       c.conds = list(c.conds).filter(k => k !== "regain");
     }
     shipActApply(act, a.k === "regen" ? num("stEng", 2) : 0, a.k === "regen" ? num("stM", 0) : 0);
+    actDone(by);
     return stationsDlg(c);
   }
   shipActRoll(c, a, act);
@@ -441,7 +461,12 @@ function shipActRoll(c, a, act) {
   // sensor major actions are 1 harder for each range band beyond Close (Core p. 304)
   const rb = a.range && $("#stRange") ? clamp(+$("#stRange").value || 0, 0, SENSOR_RANGES.length - 1) : 0;
   if (a.range) dlg.stRange = rb;
-  const d = (typeof a.diff === "function" ? a.diff(c) : a.diff) + rb,
+  // Reduced Sensor Silhouette (Core p. 225): detecting or scanning that ship is 1 harder. Reveal finds one at random, so it
+  // counts when every hidden ship here has it
+  const hid = state.chars.filter(x => x.sceneId === c.sceneId && isShip(x) && x !== c && x.cloaked && !x.defeated),
+    sil = x => hasTalent(x, "Reduced Sensor Silhouette"),
+    sl = (a.k === "reveal" && hid.length && hid.every(sil)) || (a.k === "scan" && charById(act.target) && sil(charById(act.target))) ? 1 : 0;
+  const d = (typeof a.diff === "function" ? a.diff(c) : a.diff) + rb + sl,
     by = c.side === "gm" ? c : charById(dlg.stBy);
   closeDlg();
   openRoll(by && by.sceneId === cur().id ? by : undefined);
@@ -459,7 +484,7 @@ function shipActRoll(c, a, act) {
   }
   rollFill();
   rollInput();
-  $("#dlgTitle").textContent = a.n + (rb ? " (" + SENSOR_RANGES[rb] + " range)" : "") + ": " + c.name;
+  $("#dlgTitle").textContent = a.n + (rb ? " (" + SENSOR_RANGES[rb] + " range)" : "") + ": " + c.name + (sl ? ", +1 for Reduced Sensor Silhouette" : "");
   save();
 }
 // the result box in the roll dialog: on a success, apply what the action does; first, the ship talents that bear on it
@@ -594,7 +619,8 @@ function shipActApply(A, eng, m, atCost) {
     msg = c.name + " regenerated shields: " + was + " to " + c.shields + ".";
   } else if (A.kind === "regain") {
     c.reserve = true;
-    msg = c.name + " regained Reserve Power" + (atCost ? ", at a cost: add a complication." : ".");
+    msg = c.name + " regained Reserve Power" + (atCost ? ", at a cost." : ".");
+    if (atCost) compDue(c, "Regain Power succeeded at a cost.");
   } else if (A.kind === "scan" && T) {
     T.conds = [...new Set(list(T.conds).concat("weak"))];
     msg = c.name + " found a weakness in " + T.name + ": the next attack on it gets +2 damage or Piercing.";
@@ -656,7 +682,7 @@ function shipActApply(A, eng, m, atCost) {
 }
 // a breach on the card: patch it in battle, or repair it properly (Core pp. 303 and 312)
 const REPAIR_ACTS = {
-  patch: {n: "Damage Control", done: "patch the breach: it stops imposing penalties until it's properly repaired."},
+  patch: {n: "Damage Control", done: "patch the breach. It gives no more penalties, but it isn't repaired."},
   repair: {n: "Repair", done: "remove one breach."}
 };
 function breachDlg(c, sys) {
@@ -667,13 +693,13 @@ function breachDlg(c, sys) {
     d = breachDiff(c, sys);
   openDlg(
     cap(sys) + " breach: " + c.name,
-    html`<p>${cap(sys)}: ${n} ${n === 1 ? "breach" : "breaches"}${pt ? ", " + pt + " patched" : ""}. Damage Control is Difficulty ${d}: 2, +1 for each additional breach on this system, and +1 more if a breach here came from a Devastating attack (including a ram or collision; add it in the roller). Core pp. 227, 301, 310 and 312.</p>${
+    html`<p>${cap(sys)}: ${n} ${n === 1 ? "breach" : "breaches"}${pt ? ", " + pt + " patched" : ""}. A breach is a trait: each one not patched makes tasks with this system 1 harder, or some of them impossible (your call). Damage Control is Difficulty ${d}: 2, +1 for each additional breach on this system, and +1 more if a breach here came from a Devastating attack (including a ram or collision; add it in the roller). Core pp. 227, 301, 310 and 312.</p>${
       n >= 2
         ? html`<label for="brPot">Combined into one Potent breach (your choice)</label><select id="brPot"><option value="0">No: separate breaches</option>${Array.from({length: n - 1}, (_, i) => i + 2).map(p => html`<option value="${String(p)}"${breachPot(c, sys) === p ? " selected" : ""}>Yes, Potency ${String(p)}</option>`)}</select>`
         : ""
     }
       <h3>In battle: Damage Control</h3>
-      <p class="sub">Presence + Engineering from operations, engineering or communications, or Daring + Engineering at the damage after a Change Position minor action. A patch stops the penalties, but the breach stays until proper repairs, and a new breach here brings the patches back.</p>
+      <p class="sub">Presence + Engineering from operations, engineering or communications, or Daring + Engineering at the damage after a Change Position minor action. A patch stops the penalties, but the breach stays until proper repairs, and a new breach here undoes the patches.</p>
       <div class="cardBtns"><button type="button" class="btn" data-brd="patch-roll"${pt >= n ? " disabled" : ""}>Roll Damage Control</button><button type="button" class="btn" data-brd="patch"${pt >= n ? " disabled" : ""}>Patched</button></div>
       <h3>Proper repairs, out of battle</h3>
       <p class="sub">Not in combat or during an adventure: days or more, usually between adventures. As a guide, one breach takes about 6 hours (p. 312).${breachPot(c, sys) ? " A Potent breach: multiply the time by its Potency, or make the repair an extended task (p. 310)." : ""} Undisturbed, no roll is needed. Under pressure: Control + Engineering, Difficulty ${pt ? "2 (patched)" : "3"}, +1 for a breach from a Devastating attack. Docked at a starbase: 2 easier, in half the time. The crew can work on as many breaches at once as the ship's Engineering.</p>

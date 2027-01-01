@@ -141,8 +141,10 @@ function paintDiceBoxes(wrap, n, slots) {
 }
 const TILE_MAX = 6;
 function tileName(text) {
-  const m = /^(.*\S)\s+\(([^()]*)\)$/.exec(text.trim());
-  return m ? [m[1], m[2]] : [text.trim(), ""];
+  // "Title: what it does" reads as a title and a small line, not a sentence in capitals
+  const t = text.trim(),
+    m = /^(.*\S)\s+\(([^()]*)\)$/.exec(t) || (t.length > 28 && /^(.{2,34}?): (.+)$/.exec(t));
+  return m ? [m[1], m[2][0] === m[2][0].toUpperCase() || / \([^()]*\)$/.test(t) ? m[2] : m[2][0].toUpperCase() + m[2].slice(1)] : [t, ""];
 }
 function tileFit(box) {
   for (const w of box.querySelectorAll(".nw")) {

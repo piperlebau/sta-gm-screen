@@ -301,9 +301,9 @@ function valueDlg(c) {
     }
       ${any || extra ? html`<label for="vDo">What happens</label>` : ""}<select id="vDo"${any || extra ? "" : " hidden"}>${
         any
-          ? html`<option value="spend">It helps: spend 1 Determination</option>
-      <option value="challenge">It gets in the way, and they go against it: gain 1 Determination</option>
-      <option value="comply">It gets in the way, and they give in to it: gain 1 Determination</option>`
+          ? html`<option value="spend">It helps: spend 1 Determination for a benefit</option>
+      <option value="challenge">Challenge it: act against it, cross it out, gain 1 Determination</option>
+      <option value="comply">Comply with it: take a complication, gain 1 Determination</option>`
           : ""
       }${co ? html`<option value="give">Commanding Officer: spend 1 to give another character 1 (no value needed)</option>` : ""}${
         bw
@@ -371,7 +371,7 @@ function valueDlg(c) {
       if (tOn)
         for (const o of $("#vDo").options) {
           if (!o.dataset.plain) o.dataset.plain = o.textContent;
-          const t = {spend: "It helps: spend 1 Determination and suffer " + traumaCost(c, which) + " Stress", challenge: "It gets in the way, and they push past it: Stress fills, no Determination", comply: "It gets in the way, and they give in to it: " + (isFatigued(c) ? "gain 1 Determination (no Stress back while Fatigued)" : "2 Stress back, gain 1 Determination")}[o.value];
+          const t = {spend: "It helps: spend 1 Determination and suffer " + traumaCost(c, which) + " Stress", challenge: "Challenge it: push past it, Stress fills, no Determination", comply: "Comply with it: take a complication, " + (isFatigued(c) ? "gain 1 Determination (no Stress back while Fatigued)" : "2 Stress back, gain 1 Determination")}[o.value];
           o.textContent = tr && t ? t : o.dataset.plain;
         }
       $("#vHint").textContent = tr
@@ -855,8 +855,14 @@ function npcFreeKeep(sc) {
   return d ? {n: "Decisive Leadership", by: d.name} : null;
 }
 function renderInit() {
-  const sc = cur(),
-    i = sc.init;
+  const sc = cur();
+  // everyone who was to go next has fallen since: no turn to pass, nothing to keep
+  const foe = sc.init && (sc.init.side === "crew" ? "gm" : "crew");
+  if (foe && !left(sc, foe) && state.chars.some(x => x.sceneId === sc.id && x.defeated && sideOf(x) === foe)) {
+    sc.turn = left(sc, sc.init.side) ? sc.init.side : "";
+    sc.init = null;
+  }
+  const i = sc.init;
   if (!i) {
     const L = roundStartLines(sc),
       eb = envTurnBtn(sc);

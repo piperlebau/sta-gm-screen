@@ -125,7 +125,7 @@
   "explain": "Use this when someone directly resists an action: dodging a blow, or searching for a character who is sneaking past. The one resisting is reactive. The one acting is active.",
   "steps": [
    "The reactive character rolls against their own target number and counts successes.",
-   "Take 1 off that count for each factor against them, to a minimum of 0. Add 1 for each factor in their favour.",
+   "Take 1 off that count for each factor against them, to a minimum of 0. Add 1 for each factor in their favor.",
    "Adjust for anything else that affects the active character's task, as for any Difficulty.",
    "The active character rolls against the resulting Difficulty.",
    "If the active character wins, they get their goal and any Momentum as usual.",

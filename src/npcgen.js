@@ -8,7 +8,7 @@ const GEN_EXTRA_SPECIES = [
   [
     "Gorn",
     ["daring", "fitness", "reason"],
-    "Cold-blooded reptilians, about two metres tall and far stronger than most humanoids.",
+    "Cold-blooded reptilians, about two meters tall and far stronger than most humanoids.",
     "Lower Decks and earlier series",
     "ent",
     "Allies and Adversaries"
@@ -207,7 +207,7 @@ const GEN_ROLE = {
     at: ["reason", "insight", "control", "presence", "daring", "fitness"],
     dp: ["science", "engineering", "medicine", "command", "conn", "security"],
     fo: ["Astrophysics", "Xenobiology", "Sensor Analysis", "Archaeology", "Temporal Mechanics", "Chemistry"],
-    task: "Science tasks to analyse the unknown",
+    task: "Science tasks to analyze the unknown",
     trait: "Scientist"
   },
   pilot: {
@@ -1258,7 +1258,7 @@ function genKwPaint() {
     frag = last.toLowerCase();
   const done = parts.filter(Boolean).concat(last && genKnows(last, kind) ? [last] : []); // the word being typed shows only once it's recognised
   $("#gKwOk").innerHTML = done
-    .map(w => (genKnows(w, kind) ? html`<span class="chip kwok">✓ ${w}</span>` : html`<span class="chip kwno">${w}: not recognised</span>`))
+    .map(w => (genKnows(w, kind) ? html`<span class="chip kwok">✓ ${w}</span>` : html`<span class="chip kwno">${w}: not recognized</span>`))
     .join("");
   const list = GEN_WORDS[kind],
     have = new Set(done.map(w => w.toLowerCase()));

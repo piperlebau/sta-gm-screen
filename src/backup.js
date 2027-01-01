@@ -6,13 +6,12 @@ function backupDlg() {
   const canDownload = canSaveFiles();
   openDlg(
     "Back up or move your campaign",
-    html`<p>Save everything (roster, scenes, notes, tracks, pools) as a file, or bring a saved campaign in. Your rulebook PDFs are not included:
-      <button type="button" class="lnk" data-bk="books" style="padding:0">set up your rulebook PDFs</button>.</p>
+    html`<p>Save everything (roster, scenes, notes, tracks, pools) as a file, or bring a saved campaign in. Your rulebook PDFs are not included: <button type="button" class="lnk" data-bk="books" style="padding:0">set up your rulebook PDFs</button>.</p>
       <h3>Export</h3><div class="trkBtns">
       ${canDownload ? html`<button type="button" class="btn pri" data-bk="download">Download campaign file</button>` : ""}
       <button type="button" class="btn${canDownload ? "" : " pri"}" data-bk="copy">Copy to clipboard</button></div>
       ${canDownload ? "" : html`<p class="sub">This page cannot save files. Copy the campaign, then paste it into a text file, or straight into Import on the other copy of the screen.</p>`}
-      <h3>Import</h3><label class="btn" for="bkImpFile" style="display:inline-flex;align-items:center;cursor:pointer">Choose a campaign file</label>
+      <h3>Import</h3><label for="bkImpFile">A campaign file</label>
       <input id="bkImpFile" type="file" accept=".json,application/json,text/plain"><label for="bkImpText">Or paste a copied campaign</label>
       <textarea id="bkImpText" rows="3" placeholder="Paste here"></textarea><div class="trkBtns">
       <button type="button" class="btn" data-bk="paste">Import pasted campaign</button></div><p id="bkImpMsg" class="alert" hidden></p>

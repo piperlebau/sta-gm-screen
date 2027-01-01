@@ -87,13 +87,14 @@ function soToolRow(t) {
 }
 // a roll block: attribute and department tiles (none preset), focus, bought dice, then roll here / typed / their phone
 function soRollHtml(who, p, canPhone) {
-  const g = dlg.so;
+  const g = dlg.so,
+    rate = (w, k) => (who && who[w] && who[w][k] != null ? " " + who[w][k] : "");
   return html`${eRow(
     "Attribute",
-    html`<select id="${p}A" aria-label="Attribute" data-tile-max="8"><option value="" disabled${g[p + "A"] ? "" : " selected"} hidden>Pick one</option>${ATTR.map(a => html`<option value="${a}"${g[p + "A"] === a ? " selected" : ""}>${cap(a)}</option>`)}</select>`
+    html`<select id="${p}A" aria-label="Attribute" data-tile-max="8"><option value="" disabled${g[p + "A"] ? "" : " selected"} hidden>Pick one</option>${ATTR.map(a => html`<option value="${a}"${g[p + "A"] === a ? " selected" : ""}>${cap(a)}${rate("attributes", a)}</option>`)}</select>`
   )}${eRow(
     "Department",
-    html`<select id="${p}D" aria-label="Department" data-tile-max="8"><option value="" disabled${g[p + "D"] ? "" : " selected"} hidden>Pick one</option>${DEPT.map(d => html`<option value="${d}"${g[p + "D"] === d ? " selected" : ""}>${cap(d)}</option>`)}</select>`
+    html`<select id="${p}D" aria-label="Department" data-tile-max="8"><option value="" disabled${g[p + "D"] ? "" : " selected"} hidden>Pick one</option>${DEPT.map(d => html`<option value="${d}"${g[p + "D"] === d ? " selected" : ""}>${cap(d)}${rate("departments", d)}</option>`)}</select>`
   )}${eRow("Focus", html`<label class="chk eAuto"><input id="${p}F" type="checkbox"${g[p + "Focus"] ? " checked" : ""}> A focus fits: dice at or under the department count double</label>${hasTalent(who, "Dedicated Focus") ? html`<label class="chk eAuto"><input id="${p}FD" type="checkbox"${g[p + "Ded"] ? " checked" : ""}> It is their Dedicated Focus: up to twice the department (p. 163)</label>` : ""}`)}${eRow(
     "Bought dice",
     eNum(p + "B", "Bought dice", g[p + "Buy"] || 0, 0, 3)
@@ -451,7 +452,7 @@ function soApply() {
         if (!r.ok) return;
         T.stress = r.stress;
         if (r.fws) T.fws = T.sceneId; // Familiar with Suffering, used for this scene (rules.js stressTaken)
-        if (r.comp) sc.note = T.name + " filled the Stress track refusing: give them a complication. They're Fatigued.";
+        if (r.comp) compDue(T, "They filled the Stress track to refuse a request, and are Fatigued.");
         line = T.name + " refuses anyway: " + r.n + " Stress" + (r.fws ? " (Familiar with Suffering)" : "") + (r.comp ? ", the track is full, a complication, and Fatigued" : "") + (gain ? "; the asker's side " + gain : "") + " (Core pp. 277, 280).";
       } else if (T) {
         const pay = npcSpend(T, cost, state.threat, !!T.ally);
@@ -626,10 +627,11 @@ onDlg("sot", b => {
     const cost = (($("#soTC") && $("#soTC").value) || "").trim();
     mk("offer", t.name, 0, {cost});
     addLog(c.name + " makes an offer: " + t.name + (cost ? ". Its cost: " + cost : "") + ".", sc.id);
+    compDue(c, "The cost of their offer: " + t.name + ".", cost); // an offer's cost is a complication (p. 283)
   } else if (t.k === "lie") {
     const secret = t.play === "secret";
     const need = soToolNeed(t);
-    if (!secret && t.tS >= need) addLog(tn + " sees through " + c.name + "'s lie: " + t.name + "." + soToolGain(T, t.tS - need), sc.id);
+    if (!secret && t.tS >= need) addLog(tn + " sees through " + c.name + "'s lie: " + t.name + "." + soToolGain(T, t.tS - need), sc.id), compDue(c, tn + " saw through their lie: " + t.name + ".");
     else {
       if (!secret) gainNote = soToolGain(c, need - t.tS);
       mk("lie", t.name, 1, {secret, ls: t.lS});
@@ -749,8 +751,8 @@ function lieCheckItems() {
       title: c.name + " asks: is someone lying?",
       text: lies.length
         ? lies.map(t => (charById(t.by) || {}).name + " lied: " + t.name + ". To see through it, " + c.name + " needs " + ((t.ls || 0) + soFat(c)) + " or more successes.").join(" ") + " Call for a roll; whatever fits how they look."
-        : "No secret lie was told to them. Call for a roll anyway, so they can't tell.",
-      btns: lies.length ? lies.map((t, i) => [lies.length > 1 ? "Seen through: " + t.name : "Seen through", "lc", "seen:" + t.id, x.id, i ? 0 : 1]).concat([[lies.length > 1 ? "Done" : "Still believed", "lc", "done", x.id]]) : [["Done", "lc", "done", x.id, 1]]
+        : "No secret lie was told to them. Ask for a roll anyway, so they can't tell. Any Difficulty will do.",
+      btns: lies.length ? lies.map((t, i) => [lies.length > 1 ? "Seen through: " + t.name : "Seen through", "lc", "seen:" + t.id, x.id, i ? 0 : 1]).concat([[lies.length > 1 ? "Done" : "Still believed", "lc", "done", x.id]]).concat([["Ask to roll", "lc", "roll", x.id]]) : [["Ask to roll", "lc", "roll", x.id, 1], ["Done", "lc", "done", x.id]]
     });
   }
   return out;
@@ -758,6 +760,12 @@ function lieCheckItems() {
 function lieCheckAct(id, v) {
   const x = list(state.lieChecks).find(y => y.id === id);
   if (!x) return;
+  // the check stays until the roll is judged
+  if (v === "roll" && charById(x.charId)) {
+    callRoll(charById(x.charId));
+    $("#cWhat").value = "Is someone lying?";
+    return callPreview();
+  }
   const c = charById(x.charId),
     sc = state.scenes.find(s => s.id === x.sceneId),
     // each lie is its own opposed task (p. 280): one button a lie, and the check stays while others are left to judge
@@ -769,6 +777,7 @@ function lieCheckAct(id, v) {
     for (const t of list(sc.social).filter(t => mine(t) && t.id === one)) {
       const by = charById(t.by);
       addLog(c.name + " sees through " + (by ? by.name : "a") + "'s lie: " + t.name + ". " + (by ? by.name : "The liar") + " takes a complication (p. 281).", sc.id);
+      compDue(by, c.name + " saw through their lie: " + t.name + ".");
     }
     sc.social = list(sc.social).filter(t => !(mine(t) && t.id === one));
     renderScene();

@@ -291,6 +291,7 @@ function groupStressApply() {
       c.stress = (c.stress || 0) + Math.min(st.n, room);
       if (st.fws) c.fws = c.sceneId;
       if (st.threat) state.threat += st.threat;
+      if (over) compDue(c, "Stress to the group (" + why.toLowerCase() + ") filled their track.");
       notifyChar(c, why + ": you suffer " + st.n + " Stress" + (over ? "; your track is full: a complication." : ", now " + c.stress + " of " + c.stressMax + "."));
       return c.name + " " + (over ? "full (" + c.stress + " of " + c.stressMax + "), a complication" : c.stress + " of " + c.stressMax);
     });

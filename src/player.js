@@ -161,6 +161,7 @@ function turnHtml(c) {
     word = "Ready",
     sub = where;
   if (c.defeated) [k, word, sub] = ["out", "Defeated", where];
+  else if (pDirected()) [k, word, sub] = ["", "Your turn", where + " " + pDirected().name + " directs you."];
   else if (c.acted) [k, word, sub] = ["done", "Acted", where + " Wait for the next round."];
   else if (act && act.id === c.id) [k, word, sub] = ["", "Your turn", where];
   else if (act) [k, word, sub] = ["wait", "Waiting", where + " " + act.name + " is acting."];
@@ -231,7 +232,7 @@ onDlg("pdir", async b => {
 function pLieHtml(c) {
   const sc = pub.scene;
   if (!sc || !sc.talk || c.defeated) return "";
-  return html`<div class="pRow"><span>Doubt what you hear? Your GM calls for a roll; it never says whether anyone lied.${sc.lieCost ? " Each check adds 1 Threat (Core p. 282)." : ""}</span><button type="button" class="btn go" data-pa="lie">Is someone lying?</button></div><p class="sub" id="pLieMsg" hidden></p>
+  return html`<div class="pRow"><span>Doubt what you hear? Your GM calls for a roll; it never says whether anyone lied.${sc.lieCost ? " Each check adds 1 Threat (Core p. 282)." : ""}</span><button type="button" class="btn go" data-pa="lie">Is someone lying?</button></div>
     <div class="pRow"><span>Ask someone here for something: you roll first, then they resist.</span><button type="button" class="btn go" data-pa="req">Make a request</button></div>`;
 }
 // asking from the phone (mockup Q8; Core p. 280): who, what for, then the usual roll (real dice too). The GM screen
@@ -312,12 +313,11 @@ function adHtml(c) {
 }
 function shipHtml(s) {
   if (!s) return "";
-  const grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`,
+  const grid = (keys, src) => html`<div class="grid6 pShipN">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`,
     br = SYS.filter(k => (s.breaches || {})[k]);
   const pct = s.shieldsMax ? Math.round((100 * s.shields) / s.shieldsMax) : 0;
   return html`<div class="card"><h3 class="rgroup" style="padding-left:0">Our ship</h3><div class="cardTop"><b style="font-size:17px">
-    ${s.name}</b><span class="sub">Scale ${s.scale}, Resistance ${s.resistance}</span></div><div class="stp"><span>Shields <b>
-    ${s.shields} / ${s.shieldsMax}</b></span></div><div class="shBar" role="img" aria-label="Shields ${pct} percent">
+    ${s.name}</b><span class="sub">Scale ${s.scale}, Resistance ${s.resistance}</span></div><div class="stp"><span>${s.down ? "Shields down" : html`Shields <b>${s.shields} of ${s.shieldsMax}</b>`}</span></div><div class="shBar" role="img" aria-label="Shields ${pct} percent">
     <i style="width:${pct}%"></i></div><div data-tips="1"><div class="chips">
     <button type="button" class="chip${s.reserve ? "" : " bad"}" data-term="reserve">Reserve Power: ${s.reserve ? "available" : "used"}
     </button>${s.defeated ? html`<button type="button" class="chip bad" data-term="destroyed">Destroyed</button>` : ""}${br.map(k => html`<button type="button" class="chip bad" data-term="breach">${cap(k)} breach${s.breaches[k] > 1 ? " " + s.breaches[k] : ""}</button>`)}${s.shaken ? html`<button type="button" class="chip bad" data-term="shaken">Shaken: the captain is choosing a result</button>` : ""}${list(s.conds).map(k => (k === "brace" ? html`<button type="button" class="chip bad" data-term="brace">Braced: next turn has no major action</button>` : k === "regain" ? html`<button type="button" class="chip bad" data-term="regain">Next Regain Power +1 Difficulty</button>` : ""))}
@@ -360,8 +360,7 @@ $("#me").addEventListener("click", ev => {
     b.disabled = true;
     return send({t: "liecheck"}).then(ok => {
       b.disabled = false;
-      $("#pLieMsg").hidden = false;
-      $("#pLieMsg").textContent = ok ? "Sent. Your GM will call for a roll." : "Not sent: the GM screen isn't open.";
+      noteBar(ok ? "Your GM knows you doubt someone. Wait for their roll." : "Not sent: the GM screen isn't open.");
     });
   }
   if (a === "shrug:emotion") return send({t: "shrug", what: "emotion"});
@@ -734,7 +733,7 @@ function openRoll(call, atk) {
     asT = (as ? " " + as.name + " assists with " + (as.suite ? "two dice (Advanced Sensor Suites)" : "one die") + " against " + as.at + "." + (as.reroute ? " Its power is rerouted: " + (as.suite ? "one of them" : "that die") + " counts as a 1, and each complication counts as two." : "") : "") + (as2 ? " " + as2.name + " assists too, against " + as2.at + "." : "");
   const head = atk
     ? html`<p class="out">
-      ${call.what}. ${cap(call.attr)} + Security, Difficulty ${call.diff}.${atk.deadly ? " Choosing Deadly adds 1 Threat." : ""}</p>`
+      ${call.what}. ${cap(call.attr)} + ${cap(call.dept)}.${atk.deadly ? " Choosing Deadly adds 1 Threat." : ""}</p>`
     : call && call.opp
       ? html`<p class="out">
         ${call.what}: ${cap(call.attr)} + ${cap(call.dept)}.${asT}</p>
@@ -1118,7 +1117,7 @@ function showResult() {
   const capOf = (v, tg, d, f, ship) => {
     const sc = scoreDie(v, tg, d, f),
       r = ship && as && as.proto ? Math.min(MAX_RANGE, s.range + 2) : s.range;
-    let x = sc === 2 ? "2 successes" : sc === 1 ? "1 success" : "Miss",
+    let x = sc === 2 ? "2 successes" : sc === 1 ? "1 success" : "No success",
       y = sc === 2 ? (v === 1 ? "a 1 counts twice" : "a focus, and " + v + " is at or under " + d) : sc === 1 ? v + " is at or under " + tg : v + " is over " + tg;
     if ((ship ? t.compA : t.comp)(v)) {
       x += " and a complication";
@@ -1766,6 +1765,9 @@ const pAtkStance = (t, m) =>
     {stance: Object.assign({}, t.prone ? {prone: true} : {}, t.guard ? {guard: {round: 0}} : {}), hard: !!t.hard},
     {melee: m, far: !!($("#pFar") && $("#pFar").checked), cover: !m && $("#pO").checked}
   );
+const pAtkAttr = (w, m) => w.attr || (m ? "daring" : "control"); // Telepathic Projection uses Presence (rules.js speciesWeapons)
+// Nerve Pinch may use Science or Medicine instead of Security (Core p. 154): the best of the three
+const pAtkDept = (c, w) => (w.nerve ? ["security", "science", "medicine"].reduce((a, k) => ((c.departments || {})[k] > (c.departments || {})[a] ? k : a), "security") : "security");
 function atkDlg() {
   const c = pub.me,
     own = list(c.attacks),
@@ -1824,7 +1826,7 @@ function atkDlg() {
     const wait = $("#pO").checked && $("#pOS").value.trim() === "";
     $('[data-pa2="go"]').disabled = wait;
     $("#pSum").textContent =
-      (m ? "Melee: Daring + Security. The target must be within reach." : "Ranged: Control + Security. The target must be in sight.") +
+      (m ? "Melee: " : "Ranged: ") + cap(pAtkAttr(w, m)) + " + " + cap(pAtkDept(c, w)) + (m ? ". The target must be within Reach." : ". The target must be in sight.") +
       (wait
         ? " " + (tg.name || "The target") + " defends first: the GM rolls for them and tells you their successes. Type them in"
         : " Difficulty " + (($("#pO").checked ? num("pOS", 0) : m ? 1 : 2) + st.diff + oneHandDiff(w, $("#pOne").checked))) +
@@ -1863,11 +1865,8 @@ onDlg("pa2=go", () => {
     };
   openRoll(
     {
-      attr: w.attr || (m ? "daring" : "control"), // Telepathic Projection uses Presence (rules.js speciesWeapons)
-      // Nerve Pinch may use Science or Medicine instead of Security (Core p. 154): the best of the three
-      dept: w.nerve
-        ? ["security", "science", "medicine"].reduce((a, k) => ((c.departments || {})[k] > (c.departments || {})[a] ? k : a), "security")
-        : "security",
+      attr: pAtkAttr(w, m),
+      dept: pAtkDept(c, w),
       diff: ($("#pO").checked ? Math.max(0, num("pOS", 0)) : m ? 1 : 2) + st.diff + oneHandDiff(w, $("#pOne").checked),
       focus: focusFor(c.focuses, {weapon: w, melee: m}), // e.g. Hand Phasers for a phaser
       what: "Attack " + atk.targetName + " with " + w.name
@@ -2406,7 +2405,7 @@ function gearAskDlg() {
     "Ask for gear",
     html`<p class="sub">Your GM decides whether time matters. If it does, each item costs Momentum or Threat.</p>
       ${grp("Items", it.filter(x => x.kind === "item" || x.kind === "trait").map(x => ["g", x.id, x.name, x.era === "23rd" ? "23rd century" : ""]))}
-      ${grp("Armour and suits", it.filter(x => x.kind === "worn").map(x => ["g", x.id, x.name, "Protection " + x.prot + (x.era === "23rd" ? ", 23rd century" : "")]))}
+      ${grp("Armor and suits", it.filter(x => x.kind === "worn").map(x => ["g", x.id, x.name, "Protection " + x.prot + (x.era === "23rd" ? ", 23rd century" : "")]))}
       ${grp("Teams", it.filter(x => x.kind === "team").map(x => ["g", x.id, x.name, ""]))}
       ${grp("Weapons", obtainableWeapons(PWEAPONS()).map(w => ["w", w.name, w.name, /^2H$/i.test(String(w.size || "").trim()) ? "two-handed" : ""]))}
       <p id="pGearCost" class="sub" aria-live="polite"></p><p id="pGearOver" class="pBad" hidden></p>

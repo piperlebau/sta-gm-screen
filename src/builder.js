@@ -506,7 +506,7 @@ const VIEWS = {
             : ""
         }<p class="sub">${E.summary} ${pg(E.page, E.book)}${E.note ? html` ${E.note}` : ""}</p>
           <p>Attribute${Array.isArray(E.attr) ? " (choose one)" : ""}: ${raw(choose("ev." + i + ".attr", E.attr, A, e.attr))}
-          <p>Department${Array.isArray(E.dept) ? " (choose one)" : ""}: ${raw(choose("ev." + i + ".dept", E.dept, D, e.dept))}${txt("ev." + i + ".focus", "Focus", e.focus, "")}${sugg("ev." + i + ".focus", E.focuses)}${E.trait ? txt("ev." + i + ".trait", "Optional trait", e.trait, E.trait) : ""}`;
+          <p>Department${Array.isArray(E.dept) ? " (choose one)" : ""}: ${raw(choose("ev." + i + ".dept", E.dept, D, e.dept))}${txt("ev." + i + ".focus", "Focus", e.focus, "")}${sugg("ev." + i + ".focus", E.focuses.filter(f => !/^A focus /.test(f)))}${E.focuses.filter(f => /^A focus /.test(f)).map(f => html`<p class="sub">Or write in ${f[0].toLowerCase() + f.slice(1)}.</p>`)}${E.trait ? txt("ev." + i + ".trait", "Optional trait", e.trait, E.trait) : ""}`;
       }
     });
     return h;

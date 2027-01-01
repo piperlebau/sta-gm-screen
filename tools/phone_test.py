@@ -33,9 +33,9 @@ async def table(b):
         check("station picker hides other stations", "Tactical actions" not in rows and "Command actions" not in rows and "Minor actions" in rows)
         check("phone shows the readable sheet: six attributes beside six departments", await pl.locator("#me .pAD > div").count() == 12)
         await pl.reload(); await pl.wait_for_timeout(1200); check("station choice is remembered", await pl.input_value("#pStation") == "helm-actions" and "Tactical actions" not in " ".join(await names()))
-        me = await pl.inner_text("#me"); check("player sees the players' ship", "USS Calloway" in me and "Shields 16 / 16" in me and "Reserve Power: available" in me, me[-300:])
+        me = await pl.inner_text("#me"); check("player sees the players' ship", "USS Calloway" in me and "Shields 16 of 16" in me and "Reserve Power: available" in me, me[-300:])
         await gm.locator('#roster .card:has-text("USS Calloway") [data-c="dmg"]').click(); await gm.fill("#sdDmg", "12"); await gm.select_option("#sdSys", "engines"); await gm.click('[data-d="apply"]'); await gm.click("#dlgCancel"); await settle(1000)
-        me = await pl.inner_text("#me"); check("ship damage reaches the player live", "Shields 8 / 16" in me, me[-300:])
+        me = await pl.inner_text("#me"); check("ship damage reaches the player live", "Shields 8 of 16" in me, me[-300:])
         # task 7: roll log
         await gm.locator('#roster .card:has-text("T") [data-c="roll"]').first.click(); await gm.click('[data-pickfor="rAttr"] [data-pk="control"]'); await gm.click('[data-pickfor="rDept"] [data-pk="command"]'); await gm.select_option("#rMode", "manual"); await gm.fill("#rDiff", "1"); await gm.fill("#rDice", "3 19"); await gm.click("#rGo"); await gm.click("#dlgCancel")
         log = await gm.inner_text("#logRow"); check("GM roll is logged in the scene strip", "rolled 3, 19" in log and "success" in log, log)

@@ -5,7 +5,7 @@
   "group": "Running scenes",
   "page": 316,
   "summary": "Describe the scene, name its traits, let the players act, and say what changes. End it when nothing worthwhile is left to do there.",
-  "explain": "Before you start a scene, settle five things: what is happening, when, where, who is there or nearby, and why. You can keep the why secret.\nThen pick a few traits. Most opening traits should be neutral, such as Crowded Streets, and not favour one side.",
+  "explain": "Before you start a scene, settle five things: what is happening, when, where, who is there or nearby, and why. You can keep the why secret.\nThen pick a few traits. Most opening traits should be neutral, such as Crowded Streets, and not favor one side.",
   "steps": [
    "Describe what the characters perceive.",
    "Name the traits in play.",
@@ -32,7 +32,7 @@
  },
  {
   "id": "gm-difficulty",
-  "title": "Difficulty: judgement calls",
+  "title": "Difficulty: judgment calls",
   "group": "Running scenes",
   "page": 319,
   "summary": "Make most tasks Difficulty 1 or 2. Save 4 and 5 for when the scene demands it, and ease off when the dice run cold.",
@@ -311,12 +311,12 @@
     ],
     [
      "Immediate hazard",
-     "See hazard costs",
+     "From 2",
      "Sudden harm to one character, or to a whole zone for double. They can attempt a task to avoid it. The easier that is, the less it costs, to a minimum of 1."
     ],
     [
      "Lingering hazard",
-     "See hazard costs",
+     "From 2",
      "A zone harms everyone in it at the start of each round. Pay when the characters first notice it."
     ],
     [
@@ -974,7 +974,7 @@
   },
   "details": [
    "Threat gesture: choose what the targets roll. One who beats the creature gains 1 Momentum for each success it fell short. Otherwise the creature gains Momentum once, for its biggest margin.",
-   "Natural Protection and armour don't add together. Use the higher.",
+   "Natural Protection and armor don't add together. Use the higher.",
    "Machine: page 352 says 'heat and cost'. Read it as heat and cold."
   ],
   "keywords": [

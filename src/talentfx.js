@@ -46,7 +46,7 @@ const TALENT_FX = [
   {n: "Cautious", re: 1, t: (c, x) => c.buyM && talIs(x, c.dept), w: (c, x) => (x && x !== "X" ? "" : "If this is your chosen department"), s: "You bought dice with Momentum: re-roll one d20."},
   {n: "Constantly Watching", re: 1, w: () => "Locating a hidden enemy or danger", s: "Re-roll one d20."},
   {n: "Dauntless", w: () => "Someone is trying to intimidate or threaten you", s: "Take 2 Stress to ignore the attempt.", ns: v => cap(v) + " 2 Threat to ignore the attempt."},
-  {n: "Extra Effort", s: "1 Difficulty lower (not below 0). Afterwards, take Stress equal to the original Difficulty.", ns: v => "1 Difficulty lower (not below 0). After the roll, " + v + " Threat equal to the original Difficulty.", fx: {diff: -1, floor: 0, stress: 1}},
+  {n: "Extra Effort", s: "1 Difficulty lower (not below 0). Afterward, take Stress equal to the original Difficulty.", ns: v => "1 Difficulty lower (not below 0). After the roll, " + v + " Threat equal to the original Difficulty.", fx: {diff: -1, floor: 0, stress: 1}},
   {n: "Indefatigable", w: () => "Retrying a task that failed earlier this scene", s: "1 Difficulty lower on the retry, and on each later retry.", fx: {diff: -1, floor: 0}},
   {n: "No Pain, No Gain", t: c => c.attr === "daring" && c.crew && !c.opp, s: "If it fails and isn't an opposed task, you may Succeed at Cost.", res: "fail"},
   {n: "Reassuring", t: c => c.attr === "presence" && c.crew, s: "On a success: each 1 Momentum spent lets one ally who can see and hear you recover 1 Stress (at most 3 for each ally).", res: "ok"},
@@ -74,7 +74,7 @@ const TALENT_FX = [
   // Species p. 73: as Telepathy, with a cost
   {n: "Kzinti Telepath", w: () => TELE_W, s: "Works as Telepathy (Core p. 156), but each attempt to read a creature's thoughts costs you 1 Stress. An enemy whose mind you try to read may take 2 Stress (an NPC spends 2 Threat) to force you out. " + TELE_S, more: c => mindsMore(c)},
   // Species p. 71: needs Empathy
-  {n: "Natural Bond", t: c => c.attr === "presence" && c.dept === "command", w: () => "Influencing an animal by projecting emotions into it, or stirring a plant's behaviour or responses", s: "The GM sets the Difficulty by how complex the influence is and how cooperative the creature is."},
+  {n: "Natural Bond", t: c => c.attr === "presence" && c.dept === "command", w: () => "Influencing an animal by projecting emotions into it, or stirring a plant's behavior or responses", s: "The GM sets the Difficulty by how complex the influence is and how cooperative the creature is."},
   {n: "Telepathic Projection", sp: "Medusan", t: c => c.atk === "ranged", w: () => "Attacking with Telepathic Projection", s: "Presence + Security, Difficulty 2, 1 higher for each range band beyond Close; a Stun or Deadly Injury, Severity 3, Piercing (p. 156). It can't reach a mind immune to telepathy."},
   {n: "Psychokinesis", t: c => c.atk === "ranged", w: () => "Striking with psychokinesis", s: v => "Using it violently costs 1 Threat, " + (v === "add" ? "added" : "spent") + ": Control + Security, Difficulty 2, a Stun or Deadly Injury, Severity 3 (p. 156).", fx: {threat: 1}},
   ...TALENT_FX_MORE, // talentfx_more.js: species abilities, other books' talents, NPC rules
@@ -223,7 +223,7 @@ const TALENT_MOMENTS = [
   {n: "Threat Awareness", m: "scene", when: o => o.threat > 2 * o.players, s: "the Threat pool holds more than twice the number of players: add 1 Momentum to the group pool"},
   // as a scene starts (Core pp. 150, 151, 153, 155): shown in the new scene's note
   {n: "Quick Survey", m: "start", s: "they may ask one Obtain Information question for free now, answered only from what their own senses tell them"},
-  {n: "Well-Informed", m: "start", s: "they may add 1 Threat now to ask two Obtain Information questions about the situation or place, answered from contacts and rumours"},
+  {n: "Well-Informed", m: "start", s: "they may add 1 Threat now to ask two Obtain Information questions about the situation or place, answered from contacts and rumors"},
   {n: "Open Book", m: "start", s: "when a character enters the scene, they may spend 1 Momentum (Immediate) to ask one question about that character's emotions or surface thoughts (not someone immune to telepathy)"},
   {n: "Extrasensory Perception", m: "start", s: "at any time they may ask for hints about the situation, and the GM may offer some: each hint they accept adds 1 Threat"},
   {n: "That Wasn't Me", m: "start", s: "when someone tests whether they can trust them: 2 Momentum if sincere, or 2 Threat if lying, and they are believed with no roll"},

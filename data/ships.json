@@ -4,7 +4,8 @@
   "name": "Constitution-class",
   "group": "Federation (Starfleet)",
   "page": 363,
-  "blurb": "Classic 23rd-century Starfleet multirole exploration cruiser. Numbers as printed (p. 363); the book doesn't say whether Improved Hull Integrity (+1 Resistance) is already in its 3.",
+  "blurb": "Classic 23rd-century Starfleet multirole exploration cruiser.",
+  "bookNote": "Resistance 3 is the book's number (p. 363). It doesn't say whether that counts Improved Hull Integrity's +1.",
   "traits": [
    "Federation Starship",
    "Constitution class"
@@ -390,7 +391,8 @@
   "name": "T'Liss-class Bird of Prey",
   "group": "Romulan Star Empire",
   "page": 365,
-  "blurb": "23rd-century Romulan experimental scout and reconnaissance vessel. Disruptor Banks at Close range as printed (p. 365); the weapon table makes banks Medium.",
+  "blurb": "23rd-century Romulan experimental scout and reconnaissance vessel.",
+  "bookNote": "Its Disruptor Banks have Close range (p. 365), though the weapon table makes banks Medium.",
   "traits": [
    "Romulan Bird of Prey",
    "Experimental"
@@ -467,7 +469,8 @@
   "name": "D'Deridex-class Warbird",
   "group": "Romulan Star Empire",
   "page": 365,
-  "blurb": "Mainstay 24th-century Romulan warship, strong against Federation and Klingon ships. Weapons as printed (p. 365): Disruptor Banks 9 and Tractor 5, the Scale 6 figures; the formula at Scale 7 gives 10 and 6.",
+  "blurb": "Mainstay 24th-century Romulan warship, strong against Federation and Klingon ships.",
+  "bookNote": "Disruptor Banks 9 and Tractor 5 are the book's numbers (p. 365). The Scale 7 formula gives 10 and 6.",
   "traits": [
    "Romulan Starship",
    "Imposing"
@@ -618,7 +621,8 @@
   "name": "D'Kora-class Marauder",
   "group": "Ferengi Alliance",
   "page": 366,
-  "blurb": "Largest Ferengi navy ship, also sold to merchants. Numbers as printed (p. 366); the book doesn't say whether Advanced Shields (+5) is already in its 18.",
+  "blurb": "Largest Ferengi navy ship, also sold to merchants.",
+  "bookNote": "Shields 18 is the book's number (p. 366). It doesn't say whether that counts Advanced Shields' +5.",
   "traits": [
    "Ferengi Marauder",
    "D'Kora class",

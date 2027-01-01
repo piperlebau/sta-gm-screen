@@ -90,8 +90,16 @@ function aiGenDlg() {
     null
   );
   $("#dlgCancel").textContent = "Close";
+  if (!sampler) {
+    $("#gMsg").textContent = genOff();
+    $("#gMsg").hidden = false;
+  }
   if (genLast && genLast.desc) $("#gDesc").value = genLast.desc;
 }
+const genOff = () =>
+  local
+    ? "The table server has no AI model set up, so it can't write NPCs. README.txt explains how to add one. The NPC maker works without one."
+    : "Writing NPCs needs this page opened in Claude while signed in. The NPC maker works anywhere.";
 const aiWho = () => (local && local.aiKind === "local" ? "the model on this computer" : "Claude");
 async function genRun() {
   const desc = $("#gDesc").value.trim(),
@@ -102,11 +110,7 @@ async function genRun() {
     };
   if (!desc) return msg("Type a short description first.");
   if (!sampler)
-    return msg(
-      local
-        ? "The table server has no AI model set up, so it can't write NPCs. README.txt explains how to add one. The NPC maker works without one."
-        : "Writing NPCs needs this page opened in Claude while signed in. The NPC maker works anywhere."
-    );
+    return msg(genOff());
   if (genBusy) return;
   genBusy = true;
   msg(

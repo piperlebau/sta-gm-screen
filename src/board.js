@@ -77,7 +77,7 @@ function chooserHtml(here) {
     if (!alive.length) continue;
     const grp = mates.length > 1,
       ready = alive.filter(x => canAct(x) && !x.acted).length,
-      line = grp ? alive.length + " standing, " + (ready ? ready + " ready" : "all acted") : usesStress(c) ? "Stress " + c.stress + " of " + c.stressMax : isShip(c) ? "Shields " + c.shields + " of " + c.shieldsMax : KIND[c.kind] || "";
+      line = grp ? alive.length + " standing, " + (ready ? ready + " ready" : "all acted") : usesStress(c) ? "Stress " + c.stress + " of " + c.stressMax : isShip(c) ? (c.shieldsDown ? "Shields down" : "Shields " + c.shields + " of " + c.shieldsMax) : KIND[c.kind] || "";
     picks.push({c, side: isShip(c) && c.side !== "gm" ? "ship" : turnSide(c), ready: !!ready, turns: alive.some(canAct), name: grp ? c.name.replace(/\s+\d+$/, "") + " × " + mates.length : rankName(c), line});
   }
   const pill = p =>
@@ -232,6 +232,10 @@ function sceneMenu(open) {
   $("#sceneMenuBtn").setAttribute("aria-expanded", String(on));
 }
 $("#sceneMenuBtn").addEventListener("click", () => sceneMenu());
+// a tap anywhere else closes it
+document.addEventListener("pointerdown", ev => {
+  if (!$("#sceneMenu").hidden && !ev.target.closest("#sceneMenu, #sceneMenuBtn, #dlg")) sceneMenu(false);
+});
 $("#sceneMenu").addEventListener("click", ev => {
   if (ev.target.closest("#sceneActs .btn:not(#delScene), #addTrack, #groupStress")) sceneMenu(false); // Remove scene asks for a second tap
 });

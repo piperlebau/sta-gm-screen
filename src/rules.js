@@ -294,6 +294,8 @@ const shieldMarks = max => (max > 0 ? [Math.ceil(max / 2), Math.ceil(max / 4)] :
 // Prepare at Tactical (p. 305): lowered shields make the maximum 0; raised, they come back to the maximum, or to what was
 // left if the ship had taken damage (kept in shieldsKeep). Ruling R97: down and not armed until
 // an alert or a Prepare raises them.
+// what lowered shields come back to when raised (shieldsToggle)
+const shieldsKept = c => (c.shieldsKeep != null ? Math.min(c.shieldsKeep, c.shieldsMax) : c.shieldsMax) + " of " + c.shieldsMax;
 const shieldMax = c => (c && c.shieldsDown ? 0 : (c && c.shieldsMax) || 0);
 function shieldsToggle(c) {
   if (!c.shieldsDown) {

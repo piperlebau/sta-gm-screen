@@ -24,7 +24,9 @@ const REF_SHEETS = ["task", "hit", "round", "pools", "extended", "social", "det"
       details: also.length ? ["See also: " + also.join("; ") + "."] : []
     });
   });
-  TERMS.forEach(([key, , title, text, page]) => add({id: "word-" + key, section: "words", group: "Glossary", title, summary: text.replace(/[.]?$/, "."), page: String(page || "").replace(/^Core pp?\. /, "")}));
+  TERMS.map(x => (x[0] === "tdiff" || x[0] === "tres" ? [x[0], x[1], x[2] + " (extended task)", x[3], x[4]] : x))
+    .sort((a, b) => a[2].localeCompare(b[2]))
+    .forEach(([key, , title, text, page]) => add({id: "word-" + key, section: "words", group: "Glossary", title, summary: text.replace(/[.]?$/, "."), page: String(page || "").replace(/^Core pp?\. /, "")}));
 })();
 // the template asks for this on the GM and phone pages; there's no one to ask here. Campaign settings are the GM's.
 function askDlg() {}

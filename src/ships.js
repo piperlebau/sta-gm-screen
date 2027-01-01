@@ -15,7 +15,7 @@ function shipBlockHtml(o) {
     <h3>Departments</h3>${grid(DEPT, o.departments)}
     ${weapons.length ? html`<h3>Weapons</h3><ul>${weapons.map(w => html`<li><b>${w.name}</b>: ${wLine(w)}</li>`)}</ul>` : ""}
     ${notes ? html`<details class="qNotes"><summary>What these qualities do</summary><ul>${notes}</ul><p class="sub">Rules: Core pp. 226 to 229.</p></details>` : ""}
-    ${list(o.special).length ? html`<h3>${AB_HEAD_SHIP}</h3>${o.special.map(s => abilityHtml(s, o.kind ? o : Object.assign({}, o, {kind: "ship", src: o.id, side: "gm"})))}` : ""}`;
+    ${list(o.special).length ? html`<h3>${AB_HEAD_SHIP}</h3>${o.special.map(s => abilityHtml(s, o.kind ? o : Object.assign({}, o, {kind: "ship", src: o.id, side: "gm"})))}` : ""}${bookNoteHtml(o)}`;
 }
 function shipCardHtml(c) {
   const crit = totalBreaches(c) > c.scale,
@@ -24,7 +24,7 @@ function shipCardHtml(c) {
   return html`<div class="card k-ship${c.defeated ? " down" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}">
     <div class="cardTop"><button class="cname" data-c="open">${c.name}</button>
     <span class="sub">${c.side === "gm" ? "NPC ship" : "Player ship"}${c.registry ? ", " + c.registry : ""}, Scale ${c.scale}, Resistance ${c.resistance}</span></div>
-    ${stepper(c.shieldsDown ? (c.cloaked ? "Shields down" : "Shields lowered") : "Shields", c.shields, shieldMax(c), "sh", shieldMarks(c.shieldsMax).map(k => k - 1))}
+    ${c.shieldsDown ? html`<p class="shDown"><b>Shields down</b> ${shieldsKept(c)} when raised</p>` : stepper("Shields", c.shields, shieldMax(c), "sh", shieldMarks(c.shieldsMax).map(k => k - 1))}
     <div class="chips">
       ${veilChip(c.hidden)}${html`<button class="chip${powerLeft(c) ? "" : " bad"}" data-c="reserve" aria-pressed="${String(powerLeft(c))}">Reserve Power: ${powerLeft(c) ? "available" : "used"}</button>`}
       ${c.defeated ? html`<span class="chip bad">Destroyed</span>` : crit ? html`<span class="chip bad">Critical damage: no actions</span>` : ""}
@@ -36,7 +36,7 @@ function shipCardHtml(c) {
       ${list(c.persist).map((p, i) => html`<button class="chip bad" data-c="pe-${i}" aria-label="Stop the Persistent damage from ${p.name}">${p.name}: ${p.dmg} a round, ${p.rounds} left ×</button>`)}
       ${c.shakenPending ? html`<button class="chip bad" data-c="shaken">Shaken: the captain picks a result</button>` : ""}
       ${list(c.rerouted).map(k => html`<button class="chip" data-c="rr-${k}" aria-label="Clear the power rerouted to ${cap(k)}">Reserve Power rerouted to ${cap(k)} ×</button>`)}
-      ${c.disarmed ? html`<span class="chip bad">Weapons not armed</span>` : ""}${c.shieldsDown ? html`<span class="chip bad">${c.cloaked ? "Shields down" : "Shields lowered"}</span>` : ""}${
+      ${c.disarmed ? html`<span class="chip bad">Weapons not armed</span>` : ""}${
         c.cloaked
           ? html`<span class="chip" title="Core p. 220: it can't attack, nor be attacked unless found">Cloaked</span>${list(c.foundBy).map(id =>
               id === "*" ? html`<span class="chip">Found: anyone may target it</span>` : charById(id) ? html`<span class="chip">Found by ${charById(id).name}</span>` : ""
@@ -50,10 +50,11 @@ function shipCardHtml(c) {
     </div>
     <div class="cardBtns"><button class="btn" data-c="fire">Fire</button><button class="btn" data-c="dmg">Take damage</button><button class="btn" data-c="stations">Stations</button>
     ${c.side === "gm" ? html`<button class="btn" data-c="roll">Roll</button>` : html`<button class="btn" data-c="shipcode">For players</button>`}${state.scenes.length > 1 ? html`<button class="btn" data-c="move">Move</button>` : ""}
-    ${veilBtn(c, c.hidden)}</div>
+    <button class="btn" data-c="sheet">Sheet</button>${veilBtn(c, c.hidden)}</div>
   </div>`;
 }
 function shipAction(c, a) {
+  if (a === "sheet") return (openSheet(c), true);
   if (a === "sh+") c.shields = clamp(c.shields + 1, 0, shieldMax(c));
   else if (a === "sh-") c.shields = clamp(c.shields - 1, 0, shieldMax(c));
   else if (a.startsWith("rr-")) rerouteUse(c, a.slice(3));
@@ -116,7 +117,8 @@ function shakenApply(c, k) {
       ", and the next Regain Power task is +1 Difficulty."
     );
   }
-  return "Casualties and minor damage: the ship takes a complication. Name it and add it as a trait.";
+  compDue(c, "Shaken: casualties and minor damage.");
+  return "Casualties and minor damage: the ship takes a complication.";
 }
 onDlg("sk", b => {
   const c = state.chars.find(x => x.id === b.dataset.skship);
@@ -176,7 +178,7 @@ function precShipDone(sh, o) {
   if (k) {
     const paid = immPay(2, karaMom);
     k.karagite = state.missionNo || 1;
-    cur().note = k.name + " used the Karagite Order of Heroism: give them a complication.";
+    compDue(k, "They used the Karagite Order of Heroism to ignore a breach.");
     addLog(k.name + "'s Karagite Order of Heroism: a breach on " + sh.name + " is ignored for " + paid + ", and a complication; used for this mission (Core p. 173).", sh.sceneId);
     pools();
   }

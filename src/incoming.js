@@ -21,6 +21,12 @@ function incomingAddRoll(c, a) {
   }
   inAnnounce(item.title);
 }
+// a complication the rules just gave someone (a full Stress track, a lie seen through, an offer's cost): it waits in To
+// handle until the GM names it, so it can't be forgotten. name: a first suggestion, when one was already written
+function compDue(c, why, name) {
+  state.inbox = (state.inbox || []).concat({id: uid(), charId: c ? c.id : "", title: (c ? c.name : "Someone") + ": a complication", text: why, comps: 1, name: name || ""}).slice(-8);
+  renderIncoming();
+}
 // a player traded their complication for Threat: that settles it
 function incomingCompTraded(c, n) {
   const box = (state.inbox || []).filter(x => x.charId === (c && c.id));
@@ -104,7 +110,7 @@ function renderIncoming() {
     need = items.filter(x => x.need).length;
   $("#incoming").hidden = !items.length;
   $("#inCount").hidden = !need;
-  $("#inCount").textContent = need + " need you";
+  $("#inCount").textContent = need + " to handle";
   $("#needBtn").hidden = !need;
   $("#needN").textContent = String(need);
   // To handle (needs the GM) above Just in (routine rolls). With more than three, each card shrinks to its title and main
@@ -184,7 +190,7 @@ function compTraitDlg(x) {
   openDlg(
     "Add the complication as a trait",
     html`<p class="sub">${x.text}</p><label for="ctName">The problem, as a trait in ${sceneLabel(sc, state.scenes.indexOf(sc))}</label>
-      <input id="ctName" type="text" maxlength="60" placeholder="Jammed tricorder">${
+      <input id="ctName" type="text" maxlength="60" placeholder="Jammed tricorder" value="${x.name || ""}">${
         x.trauma ? field("ctPot", x.tired ? "Potency added to it" : "Potency added to it: 1 more Stress back each", 0, 0, 9) : ""
       }<div class="trkBtns"><button type="button" class="btn pri" data-ct="add">Add trait</button></div>`
   );

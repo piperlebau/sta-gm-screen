@@ -183,3 +183,11 @@ body.player #dlgBody{overscroll-behavior:contain}
 /* a hit that hasn't gone to the GM: its button is the only main one */
 body.player #dlgBody.hitDue .rBar{display:none}
 #pWarn{margin:8px 0 0}
+
+/* Player Reference, My character: its form, drawn like the windows' fields */
+body.player #me>label,body.player #refShip>label{display:block;margin:14px 0 6px}
+body.player #me textarea{display:block;width:100%;min-height:88px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:10px 12px;font:inherit}
+body.player #me input[type=file]{display:block;border:0;padding:0}
+/* Our ship: two ruled columns, the number at the end of its line, like the character's own ratings */
+body.player .pShipN{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+body.player .pShipN span{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:6px 0}

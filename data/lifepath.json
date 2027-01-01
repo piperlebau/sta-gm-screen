@@ -262,7 +262,7 @@
     "fitness": 1,
     "reason": 2
    },
-   "acceptText": "Disciplined, and practised at debate.",
+   "acceptText": "Disciplined, and practiced at debate.",
    "rebelText": "You looked for something more tangible.",
    "dept": [
     "command",
@@ -504,7 +504,7 @@
     10
    ],
    "page": 123,
-   "summary": "An operative or analyst gathering information on Starfleet's neighbours, sometimes running covert work.",
+   "summary": "An operative or analyst gathering information on Starfleet's neighbors, sometimes running covert work.",
    "trait": "Intelligence Operative",
    "major": [
     "command",
@@ -533,7 +533,7 @@
     12
    ],
    "page": 124,
-   "summary": "An envoy or ambassador speaking for a world or for the Federation, often travelling with Starfleet.",
+   "summary": "An envoy or ambassador speaking for a world or for the Federation, often traveling with Starfleet.",
    "trait": "Diplomat",
    "major": [
     "command"
@@ -650,7 +650,7 @@
     20
    ],
    "page": 126,
-   "summary": "A merchant trading goods or services for latinum and favours across the galaxy's markets.",
+   "summary": "A merchant trading goods or services for latinum and favors across the galaxy's markets.",
    "trait": "Merchant",
    "major": [
     "command"

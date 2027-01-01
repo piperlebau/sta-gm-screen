@@ -43,7 +43,7 @@ function playerDirect(c, a) {
     addLog(c.name + " Directs " + T.name + (cost ? ": 1 Momentum" : ": no cost (" + freeDirect(c) + ")") + ". " + T.name + " takes one major action now, and " + c.name + "'s die assists (Control + Command; Core p. 289).", sc.id);
     crewActed(c);
     turnDone(c);
-    notifyChar(T, rankName(c) + " directs you: take one major action now. Their die is added to your next roll.");
+    notifyChar(T, rankName(c) + " directs you.");
   } else state.directs = list(state.directs).filter(x => x.by !== c.id).concat({id: uid(), by: c.id, to: T.id}).slice(-6);
 }
 function directItems() {

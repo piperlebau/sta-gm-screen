@@ -168,7 +168,7 @@ function editTrack(t) {
       <input id="fBt" type="checkbox"${n.bt ? " checked" : ""}> Mark the halfway and three-quarter boxes</label>
       <p class="hint">Breakthroughs: when progress reaches a marked box, you change something about the job. Core p. 272.</p>
       </div><div id="fChalOnly"><label for="fTasks">Key tasks, one per line, with the Difficulty after a bar</label>
-      <textarea id="fTasks" rows="4" placeholder="Bring the core to temperature | 2&#10;Inject fuel | 3&#10;Stabilise the reaction | 2">
+      <textarea id="fTasks" rows="4" placeholder="Bring the core to temperature | 2&#10;Inject fuel | 3&#10;Stabilize the reaction | 2">
       ${taskText}</textarea><label class="chk">
       <input id="fLin" type="checkbox"${n.linear ? " checked" : ""}> Tasks must be done in order</label><label class="chk">
       <input id="fGroup" type="checkbox"${n.group ? " checked" : ""}> Group challenge: everyone takes part, and each person's further tasks get harder (Core p. 268)</label>

@@ -93,10 +93,10 @@ const callDiff = () => {
 const QUICK_ROLLS = [
   ["Repair or modify", "control", "engineering"],
   ["Jury-rig in a hurry", "daring", "engineering"],
-  ["Scan or analyse", "reason", "science"],
+  ["Scan or analyze", "reason", "science"],
   ["Spot danger", "insight", "security"],
   ["Pilot carefully", "control", "conn"],
-  ["Risky manoeuvre", "daring", "conn"],
+  ["Risky maneuver", "daring", "conn"],
   ["First Aid", "daring", "medicine", 2], // the Difficulty is the book's (Core p. 289)
   ["Read someone", "insight", "command"],
   ["Persuade or lead", "presence", "command"],
@@ -449,7 +449,7 @@ function spendDlg(k) {
         per = /per PC present/i.test(r[1]) ? clamp(pcsHere, 1, 9) : /larger part/i.test(r[1]) ? clamp(Math.ceil(pcsHere / 2), 1, 9) : 1,
         // a Reversal is once per adventure (Core p. 328): used, its button is off until the mission ends
         usedRev = /^reversal$/i.test(r[0]) && !!state.reversalUsed;
-      h += html`<div class="spRow"><div><b>${r[0]}</b> <span class="sub">${r[1]}</span><br><span class="sub">${r[2] || ""}</span>${tn ? html`<br><span class="sub">${tn}</span>` : ""}</div>
+      h += html`<div class="spRow"><div><b>${r[0]}</b> <span class="sub">${r[1]}</span><br><span class="sub">${r[2] || ""}</span>${/ hazard$/i.test(r[0]) ? html` <button type="button" class="lnk" data-hzc="1">What it costs</button>` : ""}${tn ? html`<br><span class="sub">${tn}</span>` : ""}</div>
         ${n ? html`${multi ? html`<span class="spEachW"><label class="sr" for="spE${id}${r[0].length}">How many</label><input class="spEach" id="spE${id}${r[0].length}" type="number" inputmode="numeric" min="1" max="9" value="${per}" aria-label="How many"> ` : html`<span>`}<button type="button" class="btn" data-sp="${n}" data-what="${r[0]}"${n > have || usedRev ? " disabled" : ""}>${usedRev ? "Used this adventure" : html`Spend ${n}${multi ? " each" : ""}`}</button></span>` : pick.length ? html`<span><select class="spAmt" aria-label="How much">${pick.map(v => html`<option${v > have ? " disabled" : ""}>${raw(v)}</option>`)}</select> <button type="button" class="btn" data-sp="pick" data-what="${r[0]}"${pick[0] > have ? " disabled" : ""}>Spend</button></span>` : html`<span></span>`}</div>`;
     }
     h += "</div>";
@@ -508,6 +508,25 @@ onDlg("sp", b => {
   }
   spendDlg(k);
   $("#spMsg").textContent = "Spent " + n + ". Logged in the scene.";
+});
+// a hazard's Threat is worked out from its severity, area and options (Core p. 328)
+onDlg("hzc", () => {
+  openDlg("Hazard costs", tableRuleHtml("hazard-costs"), null, null, null);
+  $("#dlgCancel").textContent = "Close";
+});
+function tableRuleHtml(id) {
+  const e = byId[id];
+  return html`<p>${e.summary}</p><p class="sub">${e.explain}</p>${raw(tableHtml(e.table))}<p class="sub">${e.example}</p><div class="addRow"><label for="hzN">Threat it costs</label><input id="hzN" type="number" inputmode="numeric" min="1" max="99" value="2"><button type="button" class="btn pri" data-hzgo="1">Spend</button></div><p id="hzMsg" class="sub" aria-live="polite"></p><p class="cite">Rules: Core p. ${String(e.page)}.</p>`;
+}
+onDlg("hzgo", () => {
+  const n = clamp(num("hzN", 2), 1, 99);
+  if (n > state.threat) return void ($("#hzMsg").textContent = "Not enough Threat: the pool has " + state.threat + ".");
+  state.threat -= n;
+  threatSpent(n);
+  addLog("Spent " + n + " Threat: a hazard.", cur().id);
+  save();
+  pools();
+  $("#hzMsg").textContent = "Spent " + n + ". The pool has " + state.threat + ".";
 });
 function threatCompDlg() {
   openDlg(

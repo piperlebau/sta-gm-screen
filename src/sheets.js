@@ -97,7 +97,7 @@ function resistDlg(c) {
     c.name + " resists",
     html`<div class="two"><span>${field("rsS", "The asker's successes", 2, 0, 9)}</span><span>${field("rsM", "Momentum the asker spends on it", 0, 0, 12)}</span></div>
       <div class="two"><span>${field("rsL", "Lies that worked", 0, 0, 9)}</span><span>${field("rsE", "Evidence they accepted", 0, 0, 9)}</span></div>
-      <p class="out" id="rsOut"></p><div class="trkBtns" id="rsBtns"></div><p class="hint">Each lie and each piece of evidence also made the roll 1 harder to resist (set it under "In their favour" in the opposed roll). Each lie widens the liar's complication range by 1: set it in their roll.</p><p class="cite">Rules: Core pp. 278 and 280 to 282.</p>`,
+      <p class="out" id="rsOut"></p><div class="trkBtns" id="rsBtns"></div><p class="hint">Each lie and each piece of evidence also made the roll 1 harder to resist (set it under "In their favor" in the opposed roll). Each lie widens the liar's complication range by 1: set it in their roll.</p><p class="cite">Rules: Core pp. 278 and 280 to 282.</p>`,
     null,
     null,
     resistInput
@@ -169,7 +169,7 @@ function renderSheets() {
   stepsBox.innerHTML = html`<nav class="sheetList" aria-label="Cheat sheets">${SHEETS.map(
     x =>
       html`<button type="button" class="sheetBtn" data-sheet="${x.id}" aria-current="${String(x.id === s.id)}"><b>${x.title}</b><span>${
-        inPractice() && state.practice.sheet === x.id ? "Practising, step " + ((pracStep[x.id] || 0) + 1) + " of " + sheetSteps(x).length : sheetSteps(x).length + " steps, " + x.pages
+        inPractice() && state.practice.sheet === x.id ? "Practicing, step " + ((pracStep[x.id] || 0) + 1) + " of " + sheetSteps(x).length : sheetSteps(x).length + " steps, " + x.pages
       }</span></button>`
   )}</nav><section class="sheet" aria-labelledby="sheetHead"><h2 class="fbar f-coral" id="sheetHead">${s.title}</h2>${
     prac
@@ -179,7 +179,7 @@ function renderSheets() {
             ? ""
             : practising()
               ? html`<button type="button" class="btn" data-prac="go">Back to the practice scene</button>`
-              : html`<button type="button" class="btn pri" data-prac="start">Practise with a test character</button>`
+              : html`<button type="button" class="btn pri" data-prac="start">Practice with a test character</button>`
         }<button type="button" class="btn" data-pin="${s.id}"${state.pin && state.pin.sheet === s.id ? " disabled" : ""}>${state.pin && state.pin.sheet === s.id ? "Pinned beside the scene" : "Pin beside the scene"}</button><button type="button" class="btn" data-pg="${String(s.page)}">Open the rulebook, ${s.pages}</button></div>`
   }<div class="sheetBody"><ol class="steps">${sheetSteps(s).map((st, i) => {
     const done = prac && i < at,
@@ -334,7 +334,8 @@ function startPractice(sheet) {
     state.chars.push(n);
   }
   pracStep[sheet] = 0;
-  openCard = pc.id;
+  openCard = ""; // its card would open over the steps
+  focusId = pc.id;
   addLog("Practice started.", sc.id);
   save();
   renderRoster();

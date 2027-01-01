@@ -318,7 +318,7 @@ async def features(b):
     await pg.select_option("#gTier", "notable"); await pg.select_option("#gAff", "Klingon Defense Force"); await pg.wait_for_timeout(150)
     await pg.select_option("#gRole", "security"); await pg.select_option("#gRank", "Lieutenant"); await pg.fill("#gKw", "sniper"); await pg.wait_for_timeout(200)
     await pg.fill("#gKw", "sniper, wizzard, vet"); await pg.wait_for_timeout(150)
-    check("recognised keywords go green with a tick, unknown ones are flagged", await pg.locator("#gKwOk .kwok").all_inner_texts() == ["✓ sniper"] and "wizzard: not recognised" in await pg.inner_text("#gKwOk"))
+    check("recognised keywords go green with a tick, unknown ones are flagged", await pg.locator("#gKwOk .kwok").all_inner_texts() == ["✓ sniper"] and "wizzard: not recognized" in await pg.inner_text("#gKwOk"))
     check("autocomplete suggests while typing", "veteran" in await pg.inner_text("#gKwSug"))
     await pg.click('#gKwSug [data-kw="veteran"]'); await pg.wait_for_timeout(150)
     v = await pg.input_value("#gKw"); fid = await pg.evaluate("document.activeElement.id"); check("tapping a suggestion completes the word", v == "sniper, wizzard, veteran, " and fid == "gKw", (v, fid))
@@ -1185,7 +1185,7 @@ async def ships_talents(b):
     check("a bought defence die adds Threat for a player character", await pg.evaluate("state.threat") == t0 + 1 and await pg.evaluate("state.log.some(l => /T'Lir defended: rolled \\d+, \\d+, \\d+/.test(l.text))"))
     check("Warrior's Spirit offers one re-roll", await pg.is_visible("#kDefRe"))
     await pg.click("#kDefRe"); await pg.wait_for_timeout(80)
-    check("the re-roll is logged, costs nothing more, and is used up", await pg.evaluate("state.log.some(l => /re-rolled their defence with Warrior's Spirit/.test(l.text))") and await pg.evaluate("state.threat") == t0 + 1 and not await pg.is_visible("#kDefRe"))
+    check("the re-roll is logged, costs nothing more, and is used up", await pg.evaluate("state.log.some(l => /re-rolled their defense with Warrior's Spirit/.test(l.text))") and await pg.evaluate("state.threat") == t0 + 1 and not await pg.is_visible("#kDefRe"))
     await pg.evaluate("closeDlg()")
     # council review 12-16: an enemy Klingon defending spends Threat for its dice (Core p. 347), so Warrior's Spirit works too
     await pg.evaluate("charById('kw').special = (charById('kw').special || []).concat({name: \"Warrior's Spirit\", text: 'x'}); state.threat = 3; save(); attackDlg(charById('pc1'))")
@@ -1206,7 +1206,7 @@ async def ships_talents(b):
     before = await pg.evaluate("dlg.def.d.slice()")
     await pg.check('#kDefDice [data-dd="0"]'); await pg.click("#kDefRe"); await pg.wait_for_timeout(80)
     after = await pg.evaluate("dlg.def.d.slice()")
-    check("The Ushaan: only the ticked die is re-rolled, once", after[1:] == before[1:] and await pg.evaluate("state.log.some(l => /re-rolled their defence with The Ushaan/.test(l.text))") and not await pg.is_visible("#kDefRe"), [before, after])
+    check("The Ushaan: only the ticked die is re-rolled, once", after[1:] == before[1:] and await pg.evaluate("state.log.some(l => /re-rolled their defense with The Ushaan/.test(l.text))") and not await pg.is_visible("#kDefRe"), [before, after])
     await pg.evaluate("closeDlg()")
     # the Quickstart adventure's NPCs are in the library, cited by the Quickstart's page
     q = await pg.evaluate("Object.values(byId).filter(e => e.npc && /Quickstart/.test(e.group)).map(e => e.title + '|' + e.source + '|' + e.cost).join(';')")
@@ -1716,7 +1716,7 @@ async def ships3(b):
     # Prepare at Tactical: shields and weapons
     await pg.evaluate("charById('aj').shields = 12; save(); stationsDlg(charById('aj'))")
     await pg.click('[data-sta="shields"]')
-    check("Prepare: lowered shields are 0, maximum 0", await pg.evaluate("[charById('aj').shields, shieldMax(charById('aj'))].join()") == "0,0" and "Shields lowered" in await pg.inner_text('#roster .card[data-id="aj"]'))
+    check("Prepare: lowered shields are 0, maximum 0", await pg.evaluate("[charById('aj').shields, shieldMax(charById('aj'))].join()") == "0,0" and "Shields down 12 of" in " ".join((await pg.inner_text('#roster .card[data-id="aj"]')).split()))
     await pg.click('[data-sta="shields"]')
     check("Prepare: raised, they come back to 12", await pg.evaluate("charById('aj').shields") == 12)
     await pg.click('[data-sta="arm"]')
@@ -4083,10 +4083,11 @@ async def oldrulings1231c(b):
     await pg.evaluate("(() => { const p = charById('pc1'); p.departments.command = 0; p.open = {depts: [3, 2]}; save(); openRoll(p); $('#rAttr').value = 'presence'; $('#rDept').value = 'command'; rollFill(); rollInput(); })()"); await pg.wait_for_timeout(100)
     a = await pg.is_disabled("#rGo"); await pg.click('[data-r="setdept"][data-n="3"]'); await pg.wait_for_timeout(120)
     r = [a, await pg.is_disabled("#rGo"), await pg.evaluate("[charById('pc1').departments.command, charById('pc1').open.depts.join(), rollSetup().dept].join('|')")]; check("an unset department: the roll waits, then uses the rating picked (R165)", r == [True, False, "3|2|3"], r); await pg.evaluate("closeDlg()")
+    v = await pg.evaluate("(() => { const e = Object.values(byId).find(x => x.npc && /Uhlan/.test(x.title)), c = fromNpc(e.npc, 'U'), s = Object.values(byId).find(x => x.ship && /D'Deridex/.test(x.title)); return [/normally have none/.test(statBlockHtml(e.npc)), /normally have none/.test(statBlockHtml(c)), /formula gives 10 and 6/.test(shipBlockHtml(s.ship)), /printed/.test(e.summary + s.summary)]; })()"); check("where the book disagrees with itself: a footnote on the block and the sheet, not the description (R94)", v == [True, True, True, False], v)
     # ---- the other half of the data rulings (R107, R108, R111, R112), and ordinary ship fire's pair (R100)
     await ck("the Jem'Hadar plasma rifle as gear: Deadly 5 (R108)", "(w => [w.injury, +w.severity])(WEAPONS().find(w => /Jem.Hadar plasma rifle/.test(w.name)))", ["Deadly", 5])
     t = (ROOT / "data" / "c24.json").read_text() + (ROOT / "data" / "ships.json").read_text()
-    r = [x in t for x in ("reveals Starfleet Intelligence staged it", "The p. 130 timeline says 2328", "the weapon table makes banks Medium")]; check("the notes beside the data: Tomed's secret, Bajor's 2328, banks at Medium (R111, R112, R107)", r == [True] * 3, r)
+    r = [x in t for x in ("reveals Starfleet Intelligence staged it", "The p. 130 timeline says 2328", "though the weapon table makes banks Medium")]; check("the notes beside the data: Tomed's secret, Bajor's 2328, banks at Medium (R111, R112, R107)", r == [True] * 3, r)
     await pg.evaluate("(() => { const s = charById('aj'); setAlert(s, 'red'); save(); fireDlg(s); $('#fW').value = '0'; $('#fT').value = 'd7'; fireInput(); $('#dlgBody [data-f=\"go\"]').click(); })()"); await pg.wait_for_timeout(120)
     await ck("other ship attacks roll Control + Security (R100)", "['rAttr', 'rDept'].map(i => $('#' + i).value)", ["control", "security"]); await pg.evaluate("closeDlg()")
     # ---- the GM changes the guessed career department (R86)
@@ -4149,6 +4150,47 @@ async def rulings1231(b):
     check("in charge: the highest rank, unless the GM names someone (R190)", r == ["cap", "pc1", "cap"], r)
     await pg.evaluate("posDlg(charById('pc1'))"); check("the Position window says who is in charge", await pg.locator("#posLead").count() == 1 and not await pg.is_checked("#posLead")); await pg.click("#dlgCancel")
     check("no page errors (rulings1231)", not errs, errs[:3])
+
+
+
+async def review1231(b):
+    """2026-12-31, what the GM and designer reviewers found: First Aid needs a medic and a roll; stations, shields, lies"""
+    pg, errs = await fresh(b, 1280, 670)
+    await pg.evaluate(PC); await pg.evaluate(PC, {"id": "pc2", "name": "Okafor"}); await pg.evaluate(NPC, ["Klingon Warrior", "kw"])
+    await pg.evaluate("""() => { const c = charById('pc1'); charById('pc2').departments.medicine = 4; applyHit(c, {sev: 4, type: 'Deadly', name: 'Disruptor burn'}, 'take'); cur().turn = ''; cur().init = null; save(); renderRoster(); }""")
+    check("the list says Dying, not just Defeated", "Dying" in await pg.inner_text('#roster [data-x="pc1"]') if await pg.locator('#roster [data-x="pc1"]').count() else "Dying" in await pg.inner_text("#roster"))
+    await pg.evaluate("aidDlg(charById('pc1'))"); t = await pg.inner_text("#dlgBody")
+    check("First Aid: who treats them, and the book's three jobs (pp. 289, 292, 293)", await pg.input_value("#aidW") == "pc2" and "Daring + Medicine, Difficulty 2" in t and "Daring + Medicine, Difficulty 4" in t and "Control + Medicine, Difficulty 5, complication range 2" in t and "Takes 4 hours" in t, t[:900])
+    await pg.click('[data-aid="revive:-1:roll"]')
+    v = await pg.evaluate("['rWho','rAttr','rDept','rDiff','rRange'].map(x => $('#' + x).value)"); check("the roll is set up for the medic", v == ["pc2", "daring", "medicine", "2", "1"], v)
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "18 19"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    check("a failed roll offers nothing, and the medic's turn is used", await pg.locator("[data-aidok]").count() == 0 and await pg.evaluate("[charById('pc1').defeated, charById('pc2').acted].join()") == "true,true")
+    await pg.evaluate("closeDlg(); charById('pc2').acted = false; aidDlg(charById('pc1'))"); await pg.click('[data-aid="revive:-1:roll"]'); await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "1 2"); await pg.click("#rGo"); await pg.wait_for_timeout(100)
+    await pg.click("[data-aidok]"); v = await pg.evaluate("[charById('pc1').defeated, charById('pc1').injuries.length, isDying(charById('pc1'))].join()"); check("a success revives with one tap; the Injury stays", v == "false,1,false", v)
+    await pg.evaluate("roll.banked = true; closeDlg()")
+    v = await pg.evaluate("""() => { const c = charById('pc1'); aidApply(aidJob(c, 'treat', 0), ''); const a = c.injuries[0].treated, d = aidJob(c, 'heal', 0); c.defeated = true; const b = isDying(c); c.defeated = false; aidApply(d, ''); return [a, d.diff, d.range, b, c.injuries.length]; }""")
+    check("treated: heals at the severity, no wider range, and no longer Dying; healed: gone", v == [1, 4, 1, False, 0], v)
+    # ships: down shields, sheet, station jumps, arming, acted
+    await pg.evaluate("""() => { const S = Object.values(byId).filter(e => e.ship), p = fromShip(S.find(x => x.title === 'Constitution-class').ship, 'USS Ajax', 'crew'), w = fromShip(S.find(x => /Warbird/.test(x.title)).ship, 'Warbird', 'gm'); p.id = 'ps'; w.id = 'wb'; [p, w].forEach(x => { x.sceneId = cur().id; state.chars.push(x); }); normalize(state); p.disarmed = true; p.shieldsDown = false; shieldsToggle(p); w.cloaked = false; save(); renderRoster(); focusOn('ps'); }""")
+    t = " ".join((await pg.inner_text("#focus")).split()); check("lowered shields say what they come back to, and never 0 of 0", "when raised" in t and "0 of 0" not in t, t[:300])
+    await pg.evaluate("document.querySelector('#focus [data-c=\"sheet\"]').click()"); check("a ship's card opens its sheet", "USS Ajax" in await pg.inner_text("#detail"))
+    await pg.evaluate("closeDetail(); fireDlg(charById('ps'))")
+    r = await pg.evaluate("(() => { const w = $('#fWarn').getBoundingClientRect(), d = $('#dlg').getBoundingClientRect(); return [$('#fWarn').textContent, w.bottom <= d.bottom && w.top >= d.top && w.height > 0]; })()"); check("Fire, not armed: the reason is in sight beside the button", "armed" in r[0] and r[1], r)
+    await pg.click("#fArm"); v = await pg.evaluate("(() => { const h = document.querySelector('[data-st=\"Tactical\"]').getBoundingClientRect(), b = $('#dlgBody').getBoundingClientRect(); return h.top >= b.top && h.top < b.top + 120; })()"); check("Arm them opens Stations at Tactical", v, v)
+    await pg.locator('[data-sta="arm"]').scroll_into_view_if_needed(); y = await pg.evaluate("$('#dlgBody').scrollTop"); await pg.click('[data-sta="arm"]'); await pg.wait_for_timeout(80)
+    check("an action leaves Stations where it was", abs(await pg.evaluate("$('#dlgBody').scrollTop") - y) < 30 and not await pg.evaluate("charById('ps').disarmed"), y)
+    await pg.evaluate("dlg.stBy = 'pc1'; charById('pc1').acted = false; stationsDlg(charById('ps'))"); await pg.evaluate("$('#stBy').value = 'pc1'; document.querySelector('[data-sta=\"evasive\"]').click()")
+    check("a major station action marks who took it as having acted", await pg.evaluate("charById('pc1').acted"))
+    await pg.evaluate("charById('pc1').acted = false; stationsDlg(charById('ps')); $('#stBy').value = 'pc1'; document.querySelector('[data-sta=\"arm\"]').click()"); check("a minor one doesn't", not await pg.evaluate("charById('pc1').acted"))
+    # Reduced Sensor Silhouette: added to the roll
+    v = await pg.evaluate("""() => { const w = charById('wb'); w.special = list(w.special).concat({name: 'Reduced Sensor Silhouette'}); w.cloaked = true; shipActRoll(charById('ps'), STATION_ACTS.find(a => a.k === 'reveal'), {kind: 'reveal', id: 'ps'}); const d = $('#rDiff').value; closeDlg(); w.cloaked = false; return d; }"""); check("Reveal counts the hidden ship's Reduced Sensor Silhouette (p. 225)", v == "4", v)
+    # complications wait in To handle
+    v = await pg.evaluate("""() => { state.inbox = []; const c = charById('pc1'); c.stress = c.stressMax - 1; applyHit(c, {sev: 4, type: 'Stun', name: ''}, 'avoid'); return [state.inbox.length, state.inbox[0] && state.inbox[0].title, $('#needN').textContent]; }"""); check("a filled Stress track leaves its complication in To handle", v == [1, "T'Lir: a complication", "1"], v)
+    await pg.evaluate("hitDlg(charById('pc1'))"); t = await pg.inner_text("#dlgBody"); check("hit while Fatigued: no line says they can evade", "can avoid it by marking" not in t, t[:400]); await pg.evaluate("closeDlg()")
+    v = await pg.evaluate("(() => { socialDlg(charById('kw')); return $('#dlgBody').textContent; })()"); await pg.evaluate("closeDlg()")
+    # the offer to keep the initiative goes when the other side has fallen
+    v = await pg.evaluate("""() => { cur().init = {side: 'crew', by: 'Okafor', id: 'pc2'}; ['kw', 'wb'].forEach(i => (charById(i).defeated = true)); renderInit(); return [cur().init, $('#initRow').hidden || !/Next turn/.test($('#initBar').textContent)]; }"""); check("everyone on the other side is down: no turn goes to them", v == [None, True], v)
+    check("no page errors (review1231)", not errs, errs[:3])
 
 
 async def main():

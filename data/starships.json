@@ -176,7 +176,7 @@
     ],
     [
      "Science lab",
-     "Each player, once a scene, Opportunity 2: a specialised lab as a potency 2 trait. The crew can do this up to the ship's Science rating per mission."
+     "Each player, once a scene, Opportunity 2: a specialized lab as a potency 2 trait. The crew can do this up to the ship's Science rating per mission."
     ],
     [
      "Cargo bay or shuttlebay",
@@ -466,7 +466,7 @@
     ],
     [
      "Helm (flight control)",
-     "Movement and manoeuvring"
+     "Movement and maneuvering"
     ],
     [
      "Navigator",
@@ -1172,7 +1172,7 @@
    ],
    "rows": [
     [
-     "Stabilise the reactor",
+     "Stabilize the reactor",
      "Extended task: track equal to the ship's Engines, Difficulty 3, usually Daring or Control + Engineering",
      "The explosion is prevented."
     ],

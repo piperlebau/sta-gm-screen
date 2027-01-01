@@ -12,6 +12,8 @@ function guideHit(c) {
       ? c.name + " cannot avoid Injuries."
       : uncontrolled(c)
         ? c.name + " is uncontrolled (no player is playing them this scene), so they cannot avoid Injuries."
+        : isCrew(c) && c.stress >= c.stressMax
+          ? c.name + " is Fatigued, so they cannot avoid it with Stress."
         : isCrew(c)
           ? c.name +
             " can avoid it by marking Stress equal to the severity (Stress now " +
@@ -20,7 +22,7 @@ function guideHit(c) {
             c.stressMax +
             "). If that would go past " +
             c.stressMax +
-            ", fill the track and take a complication instead. With the track already full, they cannot avoid it."
+            ", fill the track and take a complication instead."
           : c.kind === "notable"
             ? c.name + " can avoid it once per scene by " + pay + "." + (c.avoided ? " They have already avoided one this scene." : "")
             : usesThreat(c)
@@ -34,7 +36,6 @@ function guideHit(c) {
       injuryDefeats(c, n)
         ? "If it is not avoided, the " + $("#hType").value + " Injury lands and " + c.name + " is Defeated."
         : "If it is not avoided, the Injury lands. " + c.name + " is Massive: Defeated only by the third Injury. This would be Injury " + n + ".",
-      "Choose below how it is taken."
     ],
     "" // the dialog has its own page reference (DESIGN.md rule 4): Core pp. 277, 292, 346, 347, 145 and 368
   );

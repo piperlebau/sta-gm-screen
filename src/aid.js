@@ -109,7 +109,7 @@ onDlg("aid", async b => {
     b.disabled = false;
     if (!sent) return void (b.textContent = x.name + "'s phone isn't connected");
     askSave(x, "call", callId, push);
-    state.aidCalls = (state.aidCalls || []).concat(Object.assign({id: callId, by: x.name}, A)).slice(-6);
+    state.aidCalls = (state.aidCalls || []).concat(Object.assign({id: callId, by: x.name, byId: x.id}, A)).slice(-6);
     save();
     return closeDlg();
   }
@@ -149,7 +149,10 @@ function aidPhoneResult(a) {
 function aidAct(id, how) {
   const A = (state.aidCalls || []).find(x => x.id === id);
   state.aidCalls = (state.aidCalls || []).filter(x => x.id !== id);
-  if (A && how === "go") aidApply(A, A.by);
+  if (A && how === "go") {
+    aidApply(A, A.by);
+    if (A.k !== "heal") actDone(charById(A.byId));
+  }
   save();
   renderIncoming();
 }

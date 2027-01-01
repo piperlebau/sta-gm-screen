@@ -132,6 +132,12 @@ const veilBtn = (c, on) =>
   hideable(c)
     ? html`<button class="btn${on ? " pri" : ""}" data-c="veil" aria-pressed="${String(!!on)}">${on ? "Reveal to players" : "Hide from players"}</button>`
     : "";
+// where the book disagrees with itself, a stat block says so at its foot (rulings R94, R107); a roster copy looks it up
+function bookNoteHtml(o) {
+  const e = o.bookNote || !o.src ? null : Object.values(byId).find(x => ((x.npc || x.ship || {}).id || "-") === o.src),
+    n = o.bookNote || (e && (e.npc || e.ship).bookNote);
+  return n ? html`<p class="sub bookNote">${n}</p>` : "";
+}
 function statBlockHtml(o) {
   const line = (label, arr) => (list(arr).length ? html`<p class="sb"><b>${raw(label)}:</b> ${list(arr).join(", ")}</p>` : "");
   const grid = (keys, src, ex) =>
@@ -148,7 +154,7 @@ function statBlockHtml(o) {
                 .join(", ")}${a.escalation ? html` <span class="sub">(costs ${a.escalation} Threat to equip)</span>` : ""}</li>`
           )}</ul>`
         : ""
-    }${list(o.special).length ? html`<h3>${AB_HEAD}</h3>${o.special.map(s => abilityHtml(s, o.kind ? o : Object.assign({}, o, {kind: o.creature || !(o.category in KIND) ? "creature" : o.category, src: o.id, pthreatMax: o.personalThreat})))}` : ""}${list(o.escalation_options).length ? html`<h3>Escalation options (1 Threat each)</h3><ul>${o.escalation_options.map(s => html`<li>${s}</li>`)}</ul>` : ""}`;
+    }${list(o.special).length ? html`<h3>${AB_HEAD}</h3>${o.special.map(s => abilityHtml(s, o.kind ? o : Object.assign({}, o, {kind: o.creature || !(o.category in KIND) ? "creature" : o.category, src: o.id, pthreatMax: o.personalThreat})))}` : ""}${list(o.escalation_options).length ? html`<h3>Escalation options (1 Threat each)</h3><ul>${o.escalation_options.map(s => html`<li>${s}</li>`)}</ul>` : ""}${bookNoteHtml(o)}`;
 }
 // an ability on a card: its name and what kind of thing it is; a tap opens the rest
 const abChip = (x, i, c) => html`<button class="chip ab" data-c="ab${i}">${x.name} <small>${abilityOf(x, c).label}</small></button>`;
@@ -210,7 +216,7 @@ function groupCards(arr) {
 function npcChips(c) {
   const ex = isCrew(c) ? [] : escOpts(c);
   return html`${c.ally ? html`<span class="chip">Ally: uses Momentum, adds Threat</span>` : ""}${c.stag ? html`<span class="chip bad">Staggered: no actions on its next turn</span>` : ""}${
-    c.ff === "on" ? html`<span class="chip">Forcefield: Protection ${String(FORCEFIELD)}</span>` : c.ff === "out" ? html`<span class="chip bad">Forcefield burnt out</span>` : ""
+    c.ff === "on" ? html`<span class="chip">Forcefield: Protection ${String(FORCEFIELD)}</span>` : c.ff === "out" ? html`<span class="chip bad">Forcefield burned out</span>` : ""
   }${ex.map((n, i) =>
     escAdded(c, n)
       ? html`<span class="chip">${n}: added (Escalation)</span>`
@@ -338,12 +344,12 @@ function whoLine(c) {
     max && max <= 20
       ? html`<span class="whoSeg" aria-hidden="true">${raw(Array.from({length: max}, (_, k) => (k < v ? "<i class=on></i>" : "<i></i>")).join(""))}</span>`
       : html`<span class="whoBar" aria-hidden="true"><i style="width:${String(max ? Math.round((100 * v) / max) : 0)}%"></i></span>`;
-  if (c.defeated) return isShip(c) ? "Destroyed" : "Defeated";
   const hid = c.hidden ? ", hidden" : "";
-  if (isDying(c)) return html`<span>Dying${hid}</span>`;
+  if (isDying(c)) return html`<span class="whoBad">Dying${hid}</span>`;
+  if (c.defeated) return isShip(c) ? "Destroyed" : "Defeated";
   if (usesStress(c)) return html`${raw(bar(c.stress, c.stressMax))}<span>Stress ${c.stress} of ${c.stressMax}${hid}</span>`;
   if (isShip(c))
-    return html`${raw(bar(c.shields, c.shieldsMax))}<span>Shields ${c.shields} of ${c.shieldsMax}${c.side === "gm" ? ", turns " + (c.turns || 0) + " of " + c.scale : ""}${hid}</span>`;
+    return html`${c.shieldsDown ? "" : raw(bar(c.shields, c.shieldsMax))}<span>${c.shieldsDown ? "Shields down" : html`Shields ${c.shields} of ${c.shieldsMax}`}${totalBreaches(c) ? html`, <b class="whoBad">${totalBreaches(c) === 1 ? "1 breach" : totalBreaches(c) + " breaches"}</b>` : ""}${c.side === "gm" ? ", turns " + (c.turns || 0) + " of " + c.scale : ""}${hid}</span>`;
   const ini = npcRules(c).initiative,
     tn = ini > 1 ? ", turns " + (c.turns || 0) + " of " + ini : "";
   const sw = sensorWord(c);
@@ -715,7 +721,7 @@ function hitDlg(c) {
       <input id="hName" type="text" placeholder="Disruptor burn">
       ${stanceOf(c).prone ? html`<label class="chk"><input id="hCover" type="checkbox"> Prone in cover: +1 Protection</label>` : ""}${getDownWho(c).length ? html`<label class="chk"><input id="hGetDown" type="checkbox"> Get Down! (${getDownWho(c).join(", ")}): in cover, within Close range of them: +1 Protection</label>` : ""}${protOf(c, true) || protOf(c, false) || stanceOf(c).prone || getDownWho(c).length ? html`<label class="chk"><input id="hPierce" type="checkbox"> Piercing: ignore Protection</label>` : ""}${npcRules(c).invulnerable && npcRules(c).invulnerable.weakness ? html`<label class="chk"><input id="hWeak" type="checkbox"> The attack uses its weakness: it can be Injured</label>` : ""}
       ${isCrew(c) && hasTalent(c, "Adaptive Shielding") ? html`<label class="chk"><input id="hEnergy" type="checkbox"> An energy weapon: roll for Adaptive Shielding first</label>` : ""}${c.kind === "minor" && !hasTalent(c, "Durable") ? html`<label class="chk"><input id="hTough" type="checkbox"> Tougher than they look: a trait lets this Minor NPC avoid it</label>` : ""}
-      <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>${isShip(c) ? "" : html`<label for="hFall">A fall: how many metres (about 3 a deck)</label><div class="row hFall"><input id="hFall" type="number" inputmode="numeric" min="1" max="60" placeholder="9"><button type="button" class="btn" data-h="fall">Set severity</button></div>`}${medusaBtn(c)}${
+      <label class="chk"><input id="hChill" type="checkbox"> A Chilling weapon: no Keep the Initiative for them this round</label>${isShip(c) ? "" : html`<label for="hFall">A fall: how many meters (about 3 a deck)</label><div class="row hFall"><input id="hFall" type="number" inputmode="numeric" min="1" max="60" placeholder="9"><button type="button" class="btn" data-h="fall">Set severity</button></div>`}${medusaBtn(c)}${
         c.squad && sqMembers(c).length && !c.defeated
           ? html`<p class="k-group-label">The squad: who falls? Each after the first costs the attacker 2 Momentum.</p>${sqWho(c).map((w, i) => html`<label class="chk"><input class="hSqW" type="checkbox" value="${w.k}"${raw(i ? "" : " checked")}> ${w.name}${w.k === "L" ? " (leader)" : ""}</label>`)}<label class="chk"><input id="hSqA" type="checkbox"> An Area weapon: 1 Momentum each, not 2</label>`
           : ""
@@ -784,7 +790,7 @@ function hitDlg(c) {
           o = html`<p class="sub hOr">${c.name}'s phone isn't connected, so ask them out loud.</p>` + o;
         else if (local && c.kind === "pc")
           o =
-            hAct("ask", "Hail " + rankName(c), "Evading or taking the hit is the player's call (Core p. 292).", true) +
+            hAct("ask", "Hail " + rankName(c), o.includes("Evade") ? "Evading or taking the hit is the player's call (Core p. 292)." : "Tells their phone. They can't evade this one.", true) +
             '<p class="k-group-label hOr">Or choose for them, if they answer out loud</p>' +
             o.replace(' pri"', '"');
       } else if (usesThreat(c)) {
@@ -827,7 +833,7 @@ function medusaBtn(c) {
   const g = medusanGaze(speciesName(c), c);
   return html`<button type="button" class="btn" data-h="medusa">They saw a Medusan's form: Deadly ${String(g.sev)}, Piercing</button><p class="sub">Unless they wear a protective visor. Debilitating; a telepath takes Severity 3. A Medusan who shows its form on purpose to do harm adds 1 Threat for each creature it affects (Species p. 81).</p>`;
 }
-// a fall from a known height (A&A p. 17): Deadly, severity half the metres rounded up; it can be avoided. R176
+// a fall from a known height (A&A p. 17): Deadly, severity half the meters rounded up; it can be avoided. R176
 onDlg("h=fall", () => {
   const m = Math.floor(+$("#hFall").value || 0);
   if (!dlg.hitChar || m < 1) return $("#hFall").focus();
@@ -903,7 +909,7 @@ function applyHit(c, h, a) {
     if (isCrew(c)) {
       // Familiar with Suffering cuts the Stress to 1 once a scene; Intense Defiance takes 1 off for 1 Threat (rules.js)
       const st = stressOpts(c, sev, a === "defy");
-      if (c.stress + st.n > c.stressMax) cur().note = c.name + " filled the Stress track: give them a complication.";
+      if (c.stress + st.n > c.stressMax) compDue(c, "They filled the Stress track to avoid an Injury.");
       c.stress = clamp(c.stress + st.n, 0, c.stressMax);
       if (st.fws) {
         c.fws = c.sceneId;
@@ -1221,7 +1227,7 @@ function editChar(c, kind) {
           : ""
       }<span id="eStressWhy"></span><span id="ePTWhy"></span></p>${row(
         "Forcefield",
-        html`<select id="eFF" aria-label="Personal forcefield">${[["", "None"], ["on", "Working"], ["out", "Burnt out"]].map(([v, t]) => html`<option value="${v}"${(c ? c.ff || "" : "") === v ? " selected" : ""}>${t}</option>`)}</select>`
+        html`<select id="eFF" aria-label="Personal forcefield">${[["", "None"], ["on", "Working"], ["out", "Burned out"]].map(([v, t]) => html`<option value="${v}"${(c ? c.ff || "" : "") === v ? " selected" : ""}>${t}</option>`)}</select>`
       )}<p class="eWhy">Personal forcefield: Protection ${String(FORCEFIELD)}; it can be sacrificed to turn an Injury to Stun.</p>${txt("eTr", "Traits", c ? list(c.traits).join(", ") : "", "Human, Starfleet officer, separated by commas")}${txt(
         "eFoc",
         "Focuses",
@@ -1342,7 +1348,7 @@ function formStress(c, ev) {
 $("#addChar").onclick = () => {
   openDlg(
     "Add to roster",
-    '<label for="aKind">What are you adding?</label><select id="aKind" data-tile-max="12"><option value="pc" data-name="Player character" data-detail="Made here">Player character</option><option value="supwiz" data-name="Supporting" data-detail="Step by step">Supporting character, step by step</option><option value="support" data-name="Supporting" data-detail="Quick form">Supporting character, quick form</option><option value="file" data-name="Player character" data-detail="From a builder file or code">Player character from a builder file or code</option><option value="book" data-name="From the book" data-detail="An NPC or starship">NPC or starship from the rulebook</option><option value="ship" data-name="Starship" data-detail="Your own">Custom starship</option><option value="gen" data-name="Generate an NPC" data-detail="From a description">Generate an NPC from a description</option><option value="minor" data-name="Minor NPC" data-detail="Your own">Custom Minor NPC</option><option value="notable" data-name="Notable NPC" data-detail="Your own">Custom Notable NPC</option><option value="major" data-name="Major NPC" data-detail="Your own">Custom Major NPC</option></select>',
+    '<label for="aKind">What are you adding?</label><select id="aKind" data-tile-max="12"><option value="pc" data-name="Player character" data-detail="Made here">Player character</option><option value="supwiz" data-name="Supporting" data-detail="Step by step">Supporting character, step by step</option><option value="support" data-name="Supporting" data-detail="Quick form">Supporting character, quick form</option><option value="file" data-name="Player character" data-detail="From a builder file or code">Player character from a builder file or code</option><option value="book" data-name="From the book" data-detail="An NPC or starship">NPC or starship from the rulebook</option><option value="ship" data-name="Starship" data-detail="Your own">Custom starship</option><option value="gen" data-name="Describe an NPC" data-detail="It is written for you">Describe an NPC</option><option value="minor" data-name="Minor NPC" data-detail="Your own">Custom Minor NPC</option><option value="notable" data-name="Notable NPC" data-detail="Your own">Custom Notable NPC</option><option value="major" data-name="Major NPC" data-detail="Your own">Custom Major NPC</option></select>',
     "Continue",
     () => {
       const k = $("#aKind").value;
@@ -1363,6 +1369,17 @@ function crewActed(c) {
   state.chars.forEach(x => {
     if (isShip(x) && x.side !== "gm" && x.sceneId === c.sceneId) x.conds = list(x.conds).filter(k => k !== "brace");
   });
+}
+// a major action taken here (a station action, the ship's weapons, First Aid) ends that character's turn, as an attack does,
+// while the scene has opponents in it
+const inFight = sc => state.chars.some(x => x.sceneId === sc.id && !x.defeated && !crewSide(x) && (isShip(x) || takesTurns(x)));
+function actDone(c) {
+  const sc = c && state.scenes.find(x => x.id === c.sceneId);
+  if (!c || isShip(c) || c.acted || c.defeated || !takesTurns(c) || !sc || !inFight(sc)) return;
+  if (isCrew(c)) crewActed(c);
+  else c.acted = true;
+  turnDone(c);
+  renderInit();
 }
 // the turns are part of the In this scene rows
 function renderTurns() {
@@ -1559,11 +1576,12 @@ $("#traits").addEventListener("click", ev => {
   })
 );
 $("#nextRound").onclick = () => {
-  const waiting = state.chars.filter(c => c.sceneId === cur().id && !c.defeated && !isShip(c) && !c.acted && takesTurns(c));
+  const waiting = state.chars.filter(c => c.sceneId === cur().id && !c.defeated && !isShip(c) && !c.acted && takesTurns(c)),
+    ships = state.chars.filter(c => c.sceneId === cur().id && isShip(c) && !c.defeated && !c.acted && takesTurns(c) && c.turns);
   if (!waiting.length) return nextRoundGo();
   openDlg(
     "Start round " + (cur().round + 1) + "?",
-    html`<p>${waiting.map(c => c.name).join(", ")} ${waiting.length === 1 ? "hasn't" : "haven't"} acted this round. A round ends once everyone has had a turn.</p>
+    html`<p>${waiting.map(c => c.name).join(", ")} ${waiting.length === 1 ? "hasn't" : "haven't"} acted this round. ${ships.map(c => c.name + " has taken " + c.turns + " of its " + c.scale + " turns. ").join("")}A round ends once everyone has had a turn.</p>
       <div class="trkBtns"><button type="button" class="btn pri" data-nr="go">Start the next round anyway</button></div><p class="cite">Rules: Core p. 277.</p>`
   );
   $("#dlgCancel").textContent = "Not yet";
@@ -1616,14 +1634,15 @@ function endSceneDlg() {
       <li>Turns and rounds start again.${here.some(c => holdsPT(c)) ? " NPCs' Personal Threat refills." : ""}</li>
       ${here.some(c => isShip(c)) ? html`<li>Ships' shields come back to full${here.some(c => isShip(c) && c.side !== "gm") ? ", and the crew's ship gets its Reserve Power back" : ""}.</li>` : ""}
       <li>Traits: you choose which to keep.</li></ul>
-      <label class="chk"><input type="checkbox" id="endNoRest"${state.threat >= 2 ? "" : " disabled"}> No Time to Rest: spend 2 Threat. The next scene follows at once: no Momentum lost, shields and Reserve Power stay as they are, and lingering effects go on.</label>
+      <label class="chk"><input type="checkbox" id="endNoRest"${state.threat >= 2 ? "" : " disabled"}> No Time to Rest: spend 2 Threat${state.threat >= 2 ? "" : " (the pool has " + state.threat + ")"}. The next scene follows at once: no Momentum lost, shields and Reserve Power stay as they are, and lingering effects go on.</label>
       ${dying.map(c => html`<p class="alert endDying"><b>${c.name} is Dying.</b> Without medical attention they die when the scene ends.
         ${" "}Treat them first, or end the scene: their card stays marked, and you decide what happened.</p>`)}
       <p>Where does the story go next?</p><div class="endPick k-choice" style="--k-cols:${preps.length ? 3 : 2}">
       <button type="button" class="k-tile" data-end="here"><b>Same place</b><small>Everyone stays. Remove the traits that no longer apply.</small></button>
       <button type="button" class="k-tile" data-end="new"><b>Somewhere new</b><small>Opens a new scene with the crew in it.</small></button>${
         preps.length ? html`<button type="button" class="k-tile" data-end="prep"><b>One you prepared</b><small>Starts it with the crew in it.</small></button>` : ""
-      }</div>${
+      }</div><p>Or stop here:</p><div class="endPick k-choice" style="--k-cols:2"><button type="button" class="k-tile" data-end="session"><b>End the session</b><small>The story carries on next time.</small></button>
+      <button type="button" class="k-tile" data-end="mission"><b>End the mission</b><small>Lists what resets, each one optional.</small></button></div>${
         test
           ? html`<fieldset class="endTest"><legend>How did the test go?</legend>${[
               ["pass", "Passed"],
@@ -1636,9 +1655,7 @@ function endSceneDlg() {
         x => html`<button type="button" class="btn" data-end="${"p:" + x.id}">${sceneLabel(x, state.scenes.indexOf(x))}</button>`
       )}</div></div>
       <div id="endNew" hidden><label for="endName">Where are we now?</label><input id="endName" type="text" maxlength="60" placeholder="Engineering, deck 12">
-      <div class="trkBtns"><button type="button" class="btn pri" data-end="go">Start the new scene</button></div></div>
-      <p>Or stop here:</p><div class="trkBtns"><button type="button" class="btn" data-end="session">End the session</button>
-      <button type="button" class="btn" data-end="mission">End the mission</button></div>`
+      <div class="trkBtns"><button type="button" class="btn pri" data-end="go">Start the new scene</button></div></div>`
   );
   $("#dlgCancel").textContent = "Not yet";
 }
@@ -1647,6 +1664,7 @@ onDlg("end", b => {
   if (k === "new" || k === "prep") {
     $("#endNew").hidden = k !== "new";
     $("#endPrep").hidden = k !== "prep";
+    $("#end" + (k === "new" ? "New" : "Prep")).scrollIntoView({block: "nearest"});
     return k === "new" ? $("#endName").focus() : $("#endPrep button").focus();
   }
   if (k === "go" && !$("#endName").value.trim()) return $("#endName").focus();

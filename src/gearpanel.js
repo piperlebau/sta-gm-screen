@@ -54,7 +54,7 @@ function gearDlg(c) {
       addable = GEARLIST.items.filter(x => x.kind !== "team" && !std.includes(x.id)),
       ws = list(c.attacks).filter(a => a && a.name && !/^unarmed/i.test(a.name)),
       more = WEAPONS().filter(w => w.name !== "Unarmed strike" && !ws.some(a => a.name === w.name));
-    body = html`<p class="sub">Standard issue is always on hand and costs nothing. Other cultures' standard kit can differ, such as armour or a disruptor: you decide.</p>
+    body = html`<p class="sub">Standard issue is always on hand and costs nothing. Other cultures' standard kit can differ, such as armor or a disruptor: you decide.</p>
       <p class="lbl">Standard issue, besides uniform, communicator and tricorder</p>${
         rows.length
           ? html`<ul class="gearList">${rows.map(([k, v, n]) => html`<li><span>${n}</span><button type="button" class="btn" data-gear="${(k === "g" ? "grm:" : "xrm") + v}" aria-label="${"Remove " + n}">Remove</button></li>`)}</ul>`
@@ -86,7 +86,7 @@ function gearDlg(c) {
             )}</ul>`
           : html`<p class="sub">Nothing carried.</p>`
       }${over ? html`<p class="gearOver">Overburdened: ${String(over)} more than they can carry.</p>` : ""}
-      <p class="lbl">Worn: one suit or armour at a time</p>${
+      <p class="lbl">Worn: one suit or armor at a time</p>${
         w
           ? html`<ul class="gearList"><li><span>${w.name}, Protection ${String(w.prot)}</span><button type="button" class="btn" data-gear="off">Take off</button></li></ul>`
           : html`<p class="sub">Nothing worn.</p>`
@@ -326,8 +326,8 @@ function obDraw() {
   });
   const lb = labOk(c),
     body = html`${o.ask ? html`<div class="row"><p class="svGear"><b>Asked for</b> on their phone.</p><button type="button" class="btn" data-ob="decline">Decline</button></div>` : ""}<label for="obTime">Time</label><select id="obTime"><option value="calm"${o.now ? "" : " selected"}>No hurry (No Opportunity cost)</option><option value="now"${o.now ? " selected" : ""}>Time matters (Pay the costs)</option></select>
-    <label for="obAdd">Obtain</label><div class="row"><select id="obAdd"><option value="">Choose an item, armour, a team or a weapon</option>
-      <optgroup label="Items">${off.item.map(x => opt("g", x))}</optgroup><optgroup label="Armour and suits">${off.worn.map(x => opt("g", x))}</optgroup>
+    <label for="obAdd">Obtain</label><div class="row"><select id="obAdd"><option value="">Choose an item, armor, a team or a weapon</option>
+      <optgroup label="Items">${off.item.map(x => opt("g", x))}</optgroup><optgroup label="Armor and suits">${off.worn.map(x => opt("g", x))}</optgroup>
       <optgroup label="Teams">${off.team.map(x => opt("g", x))}</optgroup><optgroup label="Weapons">${off.weapon.map(x => opt("w", x))}</optgroup></select><button type="button" class="btn" data-ob="add">Add</button></div>
     ${lines.length ? html`<ul class="gearList">${lines}</ul>` : html`<p class="sub">Nothing chosen yet.</p>`}${over ? html`<p class="gearOver">Too much to carry: ${String(over)} over. Overburdened unless something is put down.</p>` : ""}${
       lab
@@ -339,7 +339,7 @@ function obDraw() {
     }${o.now && cutOneBy(c) ? html`<label class="chk"><input type="checkbox" id="obCut"${o.cut ? " checked" : ""}> ${cutOneBy(c)} (once a session): 1 less Opportunity on one item</label>` : ""}${
       o.now && suit ? html`<label class="chk"><input type="checkbox" id="obDeadly"${o.deadly ? " checked" : ""}> A mission in a deadly environment: you may waive the suit's cost</label>` : ""
     }${o.now && suit && campYear() >= 3100 ? html`<label class="chk"><input type="checkbox" id="obSuit32"${o.suit32 ? " checked" : ""}> A 32nd-century Starfleet uniform, or one as well equipped, deploys one when needed: the suit is free</label>` : ""}${
-      arm ? html`<label class="chk"><input type="checkbox" id="obUArm"${o.uarm ? " checked" : ""}> Armour is part of their culture's standard uniform, as for Klingons and Cardassians: no Escalation</label>` : ""
+      arm ? html`<label class="chk"><input type="checkbox" id="obUArm"${o.uarm ? " checked" : ""}> Armor is part of their culture's standard uniform, as for Klingons and Cardassians: no Escalation</label>` : ""
     }${(cost.esc || o.oon) && oonOk(c, state.missionNo || 1) ? html`<label class="chk"><input type="checkbox" id="obOon"${o.oon ? " checked" : ""}> Out of Necessity (once a mission): no Escalation (Species p. 61)</label>` : ""}${sell && o.picks.length ? html`<label class="chk"><input type="checkbox" id="obIll"${o.illicit ? " checked" : ""}> Bought from the seller with ${sell.rule}: adds 2 Threat</label>` : ""}${
       o.now && cost.opp ? field("obMom", "Opportunity " + cost.opp + ": from Momentum, the rest adds Threat", mom, 0, maxM) : ""
     }

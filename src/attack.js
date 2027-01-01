@@ -82,7 +82,7 @@ function attackDlg(c) {
     "Attack",
     html`<label for="kA">Attacker</label><select id="kA" data-tile-max="12">
       ${f.map(x => html`<option value="${x.id}"${x === a0 ? " selected" : ""}>${x.name}</option>`)}</select><label for="kW">Weapon</label>
-      <select id="kW"></select><div id="kRifle" class="cardBtns" hidden></div><label for="kT">Target</label><select id="kT" data-tile-max="12"></select><label for="kI" id="kIL">Injury</label><select id="kI">
+      <select id="kW"></select><div id="kRifle" class="cardBtns" hidden></div><label for="kT">Target</label><select id="kT" data-tile-max="12"></select><p class="sub" id="kSame" hidden></p><label for="kI" id="kIL">Injury</label><select id="kI">
       </select><div id="kIRo" class="k-row" hidden><span class="k-cap">Injury</span><p class="k-readout"><span class="k-ro-key" id="kIRoK"></span><span class="k-ro-txt" id="kIRoT"></span></p></div><div id="kChW" hidden><label for="kCh">Charged: took the Prepare minor action first</label><select id="kCh">
       <option value="">No</option><option value="Piercing">Yes, Piercing: ignores Protection</option>
       <option value="Intense">Yes, Intense: extra severity costs 1 Momentum each</option>
@@ -91,7 +91,7 @@ function attackDlg(c) {
       <label class="chk" id="kEscW" hidden><input id="kEsc" type="checkbox"> <span id="kEscL"></span></label><label class="chk">
       <input id="kO" type="checkbox"> Opposed<span class="hint">: the target is aware and defending in melee, or is in cover</span></label>
       <label class="chk" id="kFarW" hidden><input id="kFar" type="checkbox" checked> From Medium range or further<span class="hint">: the target is prone</span></label><div id="kOpp" hidden>
-      <label for="kDF">Target's focus for the defence</label><select id="kDF"></select><div class="two">
+      <label for="kDF">Target's focus for the defense</label><select id="kDF"></select><div class="two">
       <span>${field("kOS", "Target\'s successes (this becomes the Difficulty)", "", 0, 9)}</span><span>${numStep("kDB", "Extra dice the target buys", 0, 0, 3)}</span></div>
       <label class="chk" id="kDMW"><input id="kDM" type="checkbox" checked> Pay with Momentum first, then add Threat</label>
       <p class="hint" id="kTal" hidden></p><div class="trkBtns"><button type="button" class="btn" data-k="defroll">Roll for the target</button><button type="button" class="btn" data-k="defcall" id="kDefCall" hidden></button>
@@ -191,6 +191,8 @@ function attackInput(ev) {
     charge = hasQ(wQual(w), "Charge"),
     m = isMelee(w),
     T = state.chars.find(x => x.id === $("#kT").value);
+  $("#kSame").hidden = !(A && T && crewSide(A) === crewSide(T));
+  $("#kSame").textContent = T ? T.name + " is on the same side." : "";
   // a melee attack is opposed when the target can defend itself, so that is the default (Core p. 290); the GM can untick it
   if (!ev || id === "kA" || id === "kW") $("#kO").checked = m;
   if (!ev || ["kA", "kW", "kT"].includes(id)) {
@@ -325,7 +327,7 @@ onDlg("k", b => {
     if (!again) {
       state.momentum -= useM;
       const pn = npcPay(T, tPay, {prophets: false}); // Interlink Node, Nalok's rule (roster.js)
-      if (pn) addLog(T.name + " buys defence dice:" + pn, cur().id);
+      if (pn) addLog(T.name + " buys defense dice:" + pn, cur().id);
       // an NPC spends Threat where a player character would add it (Core p. 347), so its bought dice count too (p. 153)
       dlg.def = {t: T.id, n: db.n, threat: addT > 0 || (!crew && db.cost > 0), used: false};
     } else dlg.def.used = true;
@@ -353,7 +355,7 @@ onDlg("k", b => {
       ".";
     addLog(
       T.name +
-        (again ? " re-rolled their defence with " + defTalent(T) + ": " : " defended: rolled ") +
+        (again ? " re-rolled their defense with " + defTalent(T) + ": " : " defended: rolled ") +
         d.join(", ") +
         (foc ? " with " + foc : "") +
         ", " +
@@ -643,6 +645,6 @@ async function defCall(A, T, w, b) {
   $("#kOR").textContent = sent
     ? "Sent to " + T.name + "'s phone. Their successes fill in here when they roll."
     : "Nobody has " + T.name + " open on a phone. Roll for them, or ask them to roll and type their successes.";
-  if (sent) addLog("Asked " + T.name + "'s phone to roll their defence against " + A.name + ".", cur().id);
+  if (sent) addLog("Asked " + T.name + "'s phone to roll their defense against " + A.name + ".", cur().id);
   rowMarks();
 }

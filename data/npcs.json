@@ -569,7 +569,8 @@
   "category": "minor",
   "group": "Romulan Star Empire",
   "page": 356,
-  "blurb": "Rank-and-file Romulan soldier. Focuses as printed (p. 356), though they match T'Mek's list word for word and the book says Minor NPCs never have focuses (p. 346).",
+  "blurb": "Rank-and-file Romulan soldier.",
+  "bookNote": "The book gives it focuses (p. 356), though Minor NPCs normally have none (p. 346).",
   "traits": [
    "Romulan",
    "Soldier"
