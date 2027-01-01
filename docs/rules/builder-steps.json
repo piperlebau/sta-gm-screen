@@ -372,6 +372,11 @@
     "id": "car-trait2",
     "must": "Starfleet Sciences: an optional second trait beside Starfleet Officer",
     "from": "Core p. 122"
+   },
+   {
+    "id": "car-stuck",
+    "must": "When a career can't be taken with the departments from earlier steps, says so and what to change",
+    "from": "Core p. 124; found by the robot, 2027-01-01"
    }
   ]
  },

@@ -142,7 +142,13 @@ function makeLifepath(LP, SPECIES, TALENTS) {
         }
       }
       if (c.cap4 && D.some(x => dp[x] > 4))
-        need("car", "This career doesn't allow any department above 4 at this step. Pick different departments.");
+        need(
+          "car",
+          // the Diplomatic Corps always raises Command (p. 124): with Command from both earlier steps it can't be taken
+          c.major.length === 1 && dp[mj] > 4
+            ? cap(mj) + " would be " + dp[mj] + ", and the limit at this step is 4. Choose a different career path, or change the department on your Environment or Upbringing step."
+            : "This career doesn't allow any department above 4 at this step. Pick different departments."
+        );
       if ((d.car.focuses || []).filter(Boolean).length < 3) need("car", "Name three focuses.");
       r.focuses.push(...(d.car.focuses || []).slice(0, 3));
       r.traits.push(d.car.trait || c.trait);

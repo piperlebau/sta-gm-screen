@@ -44,7 +44,7 @@ window.R = {
     const unfit = el.closest('[data-unfit]') || el.__unfit || / #\d+$/.test(el.dataset.tal || ''),  /* a second copy taken off turns back into its Take again button */ mine = own.replace(/^(car\.focuses|fin\.focuses)\.\d+$/, '$1');
     const gone = Object.keys(was).filter(p => !(p in now) && !(own && (p === own || p.startsWith(mine + '=') || p.startsWith(own + '.')))), other = Object.keys(was).filter(p => p in now && now[p] !== was[p] && p !== own && !(own && p.startsWith(own)));
     const lost = gone.concat(other);
-    if (lost.length && !R.told()) R.say('lost', R.name(el) + ' took away ' + lost.slice(0, 3).join(', ') + ' without a word');
+    if (lost.length && (!R.told() || before.includes('|' + R.told() + '|'))) R.say('lost', R.name(el) + ' took away ' + lost.slice(0, 3).join(', ') + ' without a word');
     if (st === step) {
       const same = document.querySelector(k);
       // a name picked from a list, or a tick box, is still in sight
@@ -52,7 +52,8 @@ window.R = {
       if (!el.matches('[data-text], select') && !document.activeElement.closest('#view, #nav, #rail, .rail, #notice, #nextWarn, dialog')) R.say('place', 'the keyboard lost its place after ' + R.name(el));
     }
     if (el.matches('[data-act="talGo"]')) { const g = document.querySelector('#view input[data-tal="' + CSS.escape(el.dataset.n) + '"]'), y = g && g.getBoundingClientRect().top; if (!g || y < 0 || y > foot) R.say('heard', R.name(el) + ' did not go to its talent'); }
-    else if (before === R.screen() && !el.matches('[data-text]')) R.say('heard', R.name(el) + ' did nothing');
+    else if (before === R.screen() && !el.matches('[data-text]') && !(el.dataset.val && R.told().includes(el.dataset.val)))  /* the same answer, still on the screen */
+      R.say('heard', R.name(el) + ' did nothing');
     if (step === 'tal') { const box = R.q('#view input[data-tal]'), miss = (d.fin.talents || []).filter(n => !box.some(b => b.dataset.tal === n && b.checked) && ![...document.querySelectorAll('#view input[data-tal]')].some(b => b.dataset.tal === n && b.checked && b.closest('details'))); if (miss.length) R.say('seen', miss + ' counts but isn\'t on the Talents step'); }
   },
   async tap(el) {
@@ -95,6 +96,7 @@ window.R = {
         const head = {species: 'species.id', env: 'env.id', upb: 'upb.id', car: 'car.id', exp: 'exp.id'}[step], ids = head ? unp(`[data-set="${head}"]`) : [];
         if (head && !(d[step] || {}).id) { await R.tap(R.one(ids)); did = true; }
         else if (/points?/i.test(txt) && step === 'car' && v('[data-cap]').length) { const sum = Object.values(d.car.attrs || {}).reduce((a, b) => a + b, 0), need = (LP.careers.find(c => c.id === d.car.id) || {}).attrNeed; if (sum >= 3) await R.tap(R.one(v('[data-cap][data-n="-1"]'))); else { const p = v('[data-cap][data-n="1"]'), w = p.filter(b => need && need.includes(b.dataset.cap) && !(d.car.attrs || {})[b.dataset.cap]); await R.tap(R.one(w.length ? w : p)); } did = true; }
+        else if (/the limit at this step is 4/.test(txt)) { await R.tap(R.one(unp('[data-set="car.id"]'))); did = true; }
         else if (/above 4/.test(txt)) { const m = R.q('#view [data-set="car.minors"][aria-pressed="true"]'), mj = unp('[data-set="car.major"]'); await R.tap(R.one(mj.concat(m))); did = true; }
         else if (/At least one of those/.test(txt)) { await R.tap(R.one(v('[data-cap][data-n="-1"]'))); did = true; }
         else if (/optional move/.test(txt)) { const m = R.q('#view [data-set="car.swapFrom"][aria-pressed="true"], #view [data-set="car.swapTo"][aria-pressed="true"]'); if (m.length) { await R.tap(m[0]); did = true; } else { d.car.swapFrom = d.car.swapTo = ''; render(); did = true; } }

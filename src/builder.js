@@ -938,6 +938,9 @@ const talNamed = (scope, n) => talentWithChoice(talBase(n), ((d[scope] || {}).tc
 const talCheck = (t, chosen, r) => {
   const x = [t.excludes, TAL_EXCLUDES[t.name]].find(x => x && chosen.includes(x));
   if (x) return {ok: false, excl: x};
+  // Ancient Expertise is for a department already at 4 or 5 (Species p. 75)
+  const min = (TALENT_CHOICE[talChoiceKey(t.name)] || {}).min;
+  if (min && !D.some(k => ((r.dp || {})[k] || 0) >= min)) return {ok: false, min, why: "a department at " + min + " or more"};
   const c = reqCheck(t, r, chosen);
   // opened by the species ability (Species pp. 71, 87 and 95); or the book lets anybody be an augment or a cyborg, with the GM (Core p. 114)
   if (!c.ok && c.gm && [r.species, r.species2].some(s => s && list(s.opens).includes(t.name))) return {ok: true};
@@ -970,7 +973,7 @@ function talRow(scope, t, chosen, r, need, focuses) {
     stop = on ? "" : talStop(t, chosen, r, need),
     T = /^Augment or Cyborg trait$/i.test(t.requirement || "") && on && !r.traits.some(x => /augment|cyborg/i.test(x) && x !== (d[scope].tch || {})[talChoiceKey(t.name) + "Is"]),
     k = scope + ".tch." + talChoiceKey(t.name) + "Is";
-  return html`<div class="tal${on ? " got" : ""}"${stop ? html` data-stop="${stop}"` : ""}><label><input type="checkbox" ${raw(scope === "fin" ? "data-tal" : "data-atal")}="${t.name}"${on ? " checked" : ""}${stop ? " disabled" : ""}><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}</span>${tells(t, c.excl ? stop : !c.ok && c.gm ? "Ask your GM first." : c.role && on ? "Choose that role on the Personal step." : "")}</span></label>${
+  return html`<div class="tal${on ? " got" : ""}"${stop ? html` data-stop="${stop}"` : ""}><label><input type="checkbox" ${raw(scope === "fin" ? "data-tal" : "data-atal")}="${t.name}"${on ? " checked" : ""}${stop ? " disabled" : ""}><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}</span>${tells(t, c.excl || (c.min && !on) ? stop : !c.ok && c.gm ? "Ask your GM first." : c.role && on ? "Choose that role on the Personal step." : "")}</span></label>${
     T ? html`<p class="lab">You are</p><div class="row">${["Augment", "Cyborg"].map(x => pick(k, x, ((d[scope].tch || {})[talChoiceKey(t.name) + "Is"]) === x, x))}</div>` : ""
   }${on ? raw(talChoiceHtml(scope, t.name, focuses)) : ""}</div>${talCopies(scope, t, chosen, need, focuses)}`;
 }
@@ -1306,7 +1309,7 @@ function before(ev) {
   W = null;
   if (!el || el.closest("dialog") || el.closest("#notice")) return;
   const q = el.dataset;
-  if (!$("#notice").hidden && ev.type === "click") hush();
+  if (!$("#notice").hidden && (ev.type === "click" || el.matches("select"))) hush(); // a list changed with the keyboard sends no click
   W = {d: JSON.stringify(d), step, el, key: tapKey(el), top: el.getBoundingClientRect().top, y: scrollY, head: headOf(), roll: !!q.roll, issues: step === "start" || step === "aao" ? {} : derive().issues, own: q.set || q.sel || q.text || (q.tal ? "fin.talents" : q.imp ? "species.implants" : q.move ? "fin." + q.move : q.cap ? "car.attrs" : q.act === "talAgain" ? "fin.talents" : q.act === "clearMoveA" ? "fin.moveA" : q.act === "clearMoveD" ? "fin.moveD" : q.sugg || "")};
 }
 function after(ev) {
