@@ -747,13 +747,13 @@ const VIEWS = {
   },
   tal() {
     const r = derive();
-    let h = html`<h2>Talents</h2><p>You finish with six focuses and four talents. ${pg(132)}</p>`;
+    let h = html`<h2>Talents</h2>`;
     const nf = r.focuses.filter(Boolean).length - (d.fin.focuses || []).filter(Boolean).length;
     if (nf < r.focusNeed)
-      h += html`<h3>Focuses</h3><p>You need ${raw(r.focusNeed - nf)} more${r.focusNeed > F.focuses ? html` (six, plus ${raw(r.focusNeed - F.focuses)} from your species, talents or role, p. 132)` : ""}:</p>
+      h += html`<h3>Focuses</h3><p>You finish with ${r.focusNeed > F.focuses ? html`${raw(r.focusNeed)} focuses: six, plus ${raw(r.focusNeed - F.focuses)} from your species, talents or role` : "six focuses"}. Name ${raw(r.focusNeed - nf)} more. ${pg(132)}</p>
         ${raw(Array.from({length: r.focusNeed - nf}, (_, i) => txt("fin.focuses." + i, "Focus " + (nf + i + 1), (d.fin.focuses || [])[i], "")).join(""))}`;
     h += html`${nf < r.focusNeed ? html`<h3>Talents</h3>` : ""}
-      <p>Pick ${raw(r.talentNeed)}.${r.talentsAuto.length ? html` You also have ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(" and ")}, from your Experience step.` : ""}${r.species && r.species.name === "Human Augment" ? " You may take one or two more that need the Augment trait." : ""}</p>
+      <p>Pick ${raw(r.talentNeed)} talents. ${pg(132)}${r.talentsAuto.length ? html` You also have ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(" and ")}, from your Experience step.` : ""}${r.species && r.species.name === "Human Augment" ? " You may take one or two more that need the Augment trait." : ""}</p>
       <div class="talBar" id="talBar"><b>${raw(list(d.fin.talents).length)} of ${raw(r.talentNeed)}</b>${list(d.fin.talents).filter(n => talBase(n) === n).map(n => html`<button type="button" data-act="talGo" data-n="${n}">${shortTal(n)}</button>`)}</div>${talentList(r)}`;
     return h;
   },
@@ -951,7 +951,7 @@ function talRow(scope, t, chosen, r, need, focuses) {
     stop = on ? "" : talStop(t, chosen, r, need),
     T = /^Augment or Cyborg trait$/i.test(t.requirement || "") && on && !r.traits.some(x => /augment|cyborg/i.test(x) && x !== (d[scope].tch || {})[talChoiceKey(t.name) + "Is"]),
     k = scope + ".tch." + talChoiceKey(t.name) + "Is";
-  return html`<div class="tal${on ? " got" : ""}"${stop ? html` data-stop="${stop}"` : ""}><label><input type="checkbox" ${raw(scope === "fin" ? "data-tal" : "data-atal")}="${t.name}"${on ? " checked" : ""}${stop ? " disabled" : ""}><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}</span>${tells(t, !c.ok && c.gm ? "Ask your GM first." : c.role && on ? "Choose that role on the Personal step." : "")}</span></label>${
+  return html`<div class="tal${on ? " got" : ""}"${stop ? html` data-stop="${stop}"` : ""}><label><input type="checkbox" ${raw(scope === "fin" ? "data-tal" : "data-atal")}="${t.name}"${on ? " checked" : ""}${stop ? " disabled" : ""}><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}</span>${tells(t, c.excl ? stop : !c.ok && c.gm ? "Ask your GM first." : c.role && on ? "Choose that role on the Personal step." : "")}</span></label>${
     T ? html`<p class="lab">You are</p><div class="row">${["Augment", "Cyborg"].map(x => pick(k, x, ((d[scope].tch || {})[talChoiceKey(t.name) + "Is"]) === x, x))}</div>` : ""
   }${on ? raw(talChoiceHtml(scope, t.name, focuses)) : ""}</div>${talCopies(scope, t, chosen, need, focuses)}`;
 }

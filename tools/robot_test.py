@@ -4,6 +4,7 @@ tools/legal_char.py, which was written from the book and not from the builder.
   python3 tools/robot_test.py                     the quick run: 60 characters, two minutes or so (must print ROBOT OK)
   python3 tools/robot_test.py --n 1000            a long run, after a big change
   python3 tools/robot_test.py --seed 17 --say     one character again, tap by tap
+  python3 tools/robot_test.py --n 200 --from 5000 two hundred characters it hasn't played before
   python3 tools/robot_test.py page.html           another build or a mockup
 Always true (the owner, 2027-01-01):
   done      "Done" means complete and legal
@@ -19,7 +20,8 @@ from legal_char import legal, load
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 args = sys.argv[1:]; opt = lambda k, v: type(v)(args[args.index(k) + 1]) if k in args else v
 N, SEED, SAY = opt("--n", 60), opt("--seed", 0), "--say" in args
-files = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--n", "--seed"))]
+FROM = opt("--from", 1)
+files = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--n", "--seed", "--from"))]
 PAGE = str(pathlib.Path(files[0]).resolve()) if files else str(ROOT / "dist/builder.html")
 JS = r"""
 window.R = {
@@ -126,7 +128,7 @@ async def main():
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         pg = await b.new_page(viewport={"width": 390, "height": 844}); pg.set_default_timeout(120000); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await pg.goto("file://" + PAGE); await pg.wait_for_timeout(500); await pg.evaluate(JS)
-        for seed in ([SEED] if SEED else range(1, N + 1)):
+        for seed in ([SEED] if SEED else range(FROM, FROM + N)):
             try: r = await pg.evaluate("s => R.life(s)", seed)
             except Exception as e: errs.append(f"character {seed}: " + str(e).splitlines()[0][:200]); await pg.goto("file://" + PAGE); await pg.evaluate(JS); continue
             taps += len([l for l in r["log"] if not l.startswith("   !!")]); bad = list(r["bad"])
