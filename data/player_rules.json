@@ -795,7 +795,7 @@
    "explain": "The commanding officer can give the order when the ship is crippled or doomed. To board and launch a pod, take the Change Position minor action, then a Daring + Conn task at Difficulty 0. A pod is built for four and holds six at a push. Shuttles work too, and so do transporters if a planet or an allied ship is near enough.\nAt least half the remaining crew gets off during the round the order is given, and the rest in the round after."
   },
   "repairs": {
-   "base": "ddd227ac1a",
+   "base": "a8f1592ec8",
    "summary": "In battle, patch a breach to remove its penalties. Repairing it fully takes about six hours.",
    "explain": "A patch works around the damage and doesn't fix it. If a patched system takes a new breach, all its patched breaches return.",
    "details": [
@@ -814,9 +814,9 @@
    "summary": "A ship weapon has a type, a range, a damage rating and qualities."
   },
   "obtaining-gear": {
-   "base": "36cb099d64",
+   "base": "e3eb081f6a",
    "summary": "You always have your standard issue gear. Anything else costs Momentum if time matters, and weapons may add Threat.",
-   "explain": "Most items are traits: a tricorder lets you scan for things you couldn't detect without one, or makes a related task 1 easier.\nWith no time pressure, extra gear costs no Momentum. If time matters, each item has an Opportunity cost, paid in Momentum. It is an Immediate spend, so you can add Threat instead. Aggressive items also have an Escalation cost, which adds Threat even when time doesn't matter.",
+   "explain": "Most items are traits: a tricorder lets you scan for things you couldn't detect without one, or makes a related task 1 easier.\nIf the mission can't work without an item, such as an environment suit, the GM gives it to you. It costs no Opportunity, but any Escalation still applies.\nWith no time pressure, extra gear costs no Momentum. If time matters, each item has an Opportunity cost, paid in Momentum. It is an Immediate spend, so you can add Threat instead. Aggressive items also have an Escalation cost, which adds Threat even when time doesn't matter.",
    "details": [
     "Several of the same item at once: pay Opportunity for each, but Escalation once (p. 240). If you obtain it again later, pay its Escalation again.",
     "Rarer items need the GM's permission and usually a task, or a challenge to invent them.",
@@ -824,12 +824,12 @@
    ]
   },
   "carrying-and-teams": {
-   "base": "c1be0c085a",
+   "base": "05fea6ddda",
    "summary": "You can carry two extra items or one large one. You can also call on a team of crew as if it were equipment.",
    "explain": "On top of standard issue and what you wear, you can carry two items, or one large item or two-handed weapon, and wear one suit. Each item past that gives you an Overburdened trait.\nA team is about six people from one department, such as a Science Team. It works like equipment: a trait that makes tasks easier or possible. It costs Opportunity 1. A security team also costs Escalation 1. A supporting character is different: one person with their own statistics."
   },
   "weapon-stats": {
-   "base": "bc28af05f3",
+   "base": "68a7897a42",
    "summary": "A weapon's line gives its type, Injury type, severity, size and qualities.",
    "explain": "For example: 'Disruptor Pistol: Ranged, Deadly 4, Size 1H, Intense'. Ranged is the attack type. Deadly is the kind of Injury; if a weapon lists both Stun and Deadly, you choose. The number is the severity: what it costs in Stress to avoid, and how hard the wound is to treat. 1H or 2H is one- or two-handed. The words after that are qualities, explained below.",
    "details": [
@@ -837,31 +837,32 @@
    ]
   },
   "weapons-table": {
-   "base": "cf24eb3207",
+   "base": "ac82127cfd",
    "explain": "Pay the Opportunity cost when you fetch a weapon under time pressure. The Escalation cost always applies. 'Not available' weapons aren't Starfleet issue: you get one only if the GM allows it, usually through a task (p. 239).",
    "details": [
-    "Improvised weapons: the GM sets the statistics. Severity is typically 2, more if two-handed or especially destructive, and they are always Cumbersome."
+    "Improvised weapons: the GM sets the statistics. Severity is typically 2, more if two-handed or especially destructive, and they are always Cumbersome.",
+    "If you carry a medkit, you have a hypospray you can use as a weapon. A two-handed ranged weapon swung as a club counts as a bludgeon (p. 242)."
    ]
   },
   "armour": {
-   "base": "a1c108de73",
+   "base": "eda0ee6825",
    "summary": "Armour gives Protection, which lowers the severity of Injuries you take. You can wear only one kind.",
    "explain": "Subtract your Protection from an incoming Injury's severity, to a minimum of 1. The Injury then costs less Stress to avoid.",
    "details": [
     "Personal forcefield: instead of avoiding a Deadly Injury, you can sacrifice the field. The Injury becomes a Stun Injury and the field burns out (p. 245).",
     "Armour that is part of a standard uniform (Klingons, Cardassians) has Escalation 0 (p. 239)."
-   ],
-   "cells": [
-    [
-     "Opportunity 2, which you may waive for a mission in a deadly environment",
-     "Opportunity 2. The GM may waive it for a mission in a deadly environment"
-    ]
    ]
   },
   "notable-gear": {
-   "base": "a80f592239",
+   "base": "df06a06a92",
    "summary": "Most tools are plain traits. These have a cost or an effect of their own.",
-   "explain": "Tricorders, communicators and PADDs are standard issue and free. A medkit is standard for medical staff and Opportunity 1 for others. An engineering toolkit is standard for engineers and Opportunity 1 for others."
+   "explain": "Tricorders, communicators and PADDs are standard issue and free. A medkit is standard for medical staff and Opportunity 1 for others. An engineering toolkit is standard for engineers and Opportunity 1 for others.",
+   "cells": [
+    [
+     "Without one, a character can't talk with someone whose language they don't know.",
+     "Without one, you can't talk with someone whose language you don't know."
+    ]
+   ]
   },
   "mines": {
    "base": "1e207f44be",

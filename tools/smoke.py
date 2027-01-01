@@ -57,6 +57,16 @@ async def main():
             if (!named || f.hidden) bad.push(e.id + ': ' + t); });
           const m = DATA.find(e => e.id === 'mines'); openDetail('mines'); if (document.querySelector('#dfoot').textContent !== 'Technical Manual p. 17') bad.push('mines');
           closeDetail(); return bad; }"""
+        # every rules table fits the screen it is on, opened and in the lists, on a narrow phone: nothing cut off or hidden to the side
+        WIDE = """async () => { const bad = [], tick = () => new Promise(r => setTimeout(r, 120)), keep = section;
+          for (const e of DATA.filter(e => e.table && !e.dup)) { openDetail(e.id); const d = document.querySelector('#dbody'); if (d.scrollWidth > d.clientWidth + 1) bad.push(e.id); }
+          closeDetail(); let n = 0;
+          for (const s of new Set(DATA.filter(e => e.table).map(e => e.section))) { section = s; renderSection(); await tick();
+            document.querySelectorAll('#cols table').forEach(t => { const b = t.closest('.pbody'); if (b.clientWidth) n++; if (b.scrollWidth > b.clientWidth + 1) bad.push('list: ' + t.previousElementSibling.textContent); }); }
+          section = keep; renderSection(); return [n, bad]; }"""
+        keepv = rp.viewport_size; await rp.set_viewport_size({"width": 360, "height": 800}); await rp.evaluate("document.body.classList.remove('rv')"); await rp.wait_for_timeout(200)
+        n, bad = await rp.evaluate(WIDE); check("reference at 360 px: no rules table runs off the side", n > 50 and bad == [], f"{n} seen; {bad[:5]}")
+        if keepv: await rp.set_viewport_size(keepv)
         bad = await rp.evaluate(FOOT); check("reference: every entry names its own book and page, and offers to open none", bad == [], str(bad[:4]))
         bad = await pg.evaluate(FOOT); check("GM screen: every entry names its own book and page, and only the three rulebooks open", bad == [], str(bad[:4]))
         await rp.evaluate("closeDetail()")

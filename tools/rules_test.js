@@ -1678,8 +1678,18 @@ eq("automatic successes count for the leader, so the assist die counts too", R.r
   const S = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root, "data/starships.json"), "utf8")).map(e => [e.id, JSON.stringify(e)]));
   eq("Ship rules text", [/enemy ship fires them, spend 1 instead/.test(S["ship-attack"]), /Each player, once a scene, Opportunity 2/.test(S["ship-locations"]), /launch or land while the ship's shields are up/.test(S["ship-locations"]),
     /half the zones moved \(round up\)/.test(S["ship-stats"]), /at least as many successes as the fleeing/.test(S["going-to-warp"]), /one charge a scene/.test(S["npc-ships"]), /costs 1 Momentum, or adds 1 Threat/.test(S["ship-combat-basics"]),
-    /Extensive work can take days or more/.test(S.repairs), /instead of every 2/.test(S.mines), /Roll on this table again/.test(S["ship-damage"])], Array(10).fill(true));
+    /take days or more, usually between adventures\. A single breach takes about 6 hours/.test(S.repairs), /instead of every 2/.test(S.mines), /Roll on this table again/.test(S["ship-damage"])], Array(10).fill(true));
   eq("Ship tables on the GM side speak of the character, not you", Object.values(S).filter(t => /\byour? next turn|\byou(r|) (ship|assist|take)/i.test(t)).length, 0);
+}
+{ // the written GM and gear rules say what the app does (R13, R14, R26, R158, R166, R181, R183, R185, A&A p. 12, Core p. 239)
+  const load = f => Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root, "data/" + f + ".json"), "utf8")).map(e => [e.id, e])), G = load("gm"), E = load("gear"), t = e => JSON.stringify(e);
+  eq("GM and gear rules text", [/can't bring in a Major NPC as a reinforcement/.test(t(G["spending-threat"])), /item with an Escalation cost/.test(t(G["gaining-threat"])), /share one use a scene/.test(t(G["npc-categories"])),
+    /You choose whether an ally takes turns/.test(t(G["npc-allies"])), /always mark at least 1/.test(t(G["extended-consequences"])), /gains Momentum once/.test(t(G["creature-rules"])),
+    /costs no Opportunity, but any Escalation still applies/.test(t(E["obtaining-gear"])), /pay its Escalation again/.test(t(E["obtaining-gear"]))], Array(8).fill(true));
+  // push.js turns these two tables into spend buttons: it reads the count to start from out of the cost
+  const cost = (id, n) => G[id].table.rows.find(r => r[0] === n)[1];
+  eq("the Threat tables still drive the spend buttons", [cost("narrative-threat", "Reversal"), cost("narrative-threat", "Divide the group"), cost("spending-threat", "Minor NPC reinforcement"), cost("spending-threat", "NPC acts first in a conflict")],
+    ["2 per PC present", "1 per PC in the larger part", "1 each", "1"]);
 }
 console.log(fails ? "RULES FAILED: " + fails + " of " + n : "RULES OK (" + n + " checks)");
 process.exit(fails ? 1 : 0);

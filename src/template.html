@@ -83,6 +83,20 @@ button{cursor:pointer}
 .row .sum{grid-column:1/-1;color:var(--dim);font-size:14px}
 .row .where{grid-column:1/-1;color:var(--sky);font-size:13px}
 table{width:100%;border-collapse:collapse}
+/* a table that doesn't fit (fitTables): rows as blocks, the values lined up beside their labels */
+table.stack,table.stack tbody{display:block}
+table.stack thead{display:none}
+table.stack tr{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 16px;padding:8px 14px}
+table.stack.many tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+table.stack tbody tr:nth-child(even){background:var(--band)}
+table.stack tbody tr td{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:0;background:none}
+table.stack.many tbody tr td{grid-template-columns:64px minmax(0,1fr);gap:8px}
+table.stack tbody tr td:first-child{display:block;grid-column:1/-1;font-weight:600}
+table.stack td:not(:first-child)::before{content:attr(data-l);color:var(--dim);font-size:13px;line-height:1.6}
+table.stack td>span{min-width:0;overflow-wrap:break-word}
+body table.stack td,body:not(.player) .pbody table.stack td{hyphens:manual}
+table.stack.many tbody tr td.long{grid-column:1/-1}
+table.stack td:not(:first-child):empty::after{content:"–"}
 td,th{padding:6px 14px;text-align:left;vertical-align:top}
 th{color:var(--dim);font-weight:500;font-size:13px}
 tbody tr:nth-child(even) td{background:var(--band)}
@@ -1233,8 +1247,25 @@ function hl(text){
 }
 function tableHtml(t){
   if(!t || !t.rows) return "";
+  const long = (t.columns||[]).map((_, i) => t.rows.some(r => String(r[i] || "").length > 14)); // a full line each when a table with many columns stacks
   return "<table><thead><tr>" + (t.columns||[]).map(c => "<th>"+esc(c)+"</th>").join("") + "</tr></thead><tbody>" +
-    t.rows.map(r => "<tr>" + r.map(c => "<td>"+hl(c)+"</td>").join("") + "</tr>").join("") + "</tbody></table>";
+    t.rows.map(r => "<tr>" + r.map((c, i) => '<td data-l="'+esc((t.columns||[])[i] || "")+'"'+(long[i] ? ' class="long"' : "")+'>'+(c ? "<span>"+hl(c)+"</span>" : "")+"</td>").join("") + "</tr>").join("") + "</tbody></table>";
+}
+// a rules table wider than the space it has stacks: each row becomes a block, its first cell the heading, the rest label and
+// value, lined up (styles: table.stack). Measured, because what fits depends on the words as much as on the columns
+function fitTables(){
+  for(const t of document.querySelectorAll("#cols table, #dbody > table")){
+    const box = t.parentElement, cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    t.classList.remove("stack", "many");
+    if(room > 0 && t.scrollWidth > Math.ceil(room)) t.classList.add("stack", ...(t.querySelectorAll("th").length > 4 ? ["many"] : []));
+  }
+}
+{ // after every redraw, and when the space changes (a turned phone, a list that was hidden)
+  let w = "", due = 0;
+  const later = () => { if(!due) due = requestAnimationFrame(() => { due = 0; fitTables(); }); };
+  new ResizeObserver(() => { const n = $("#cols").clientWidth + "," + $("#dbody").clientWidth; if(n !== w){ w = n; later(); } }).observe($("#cols"));
+  new MutationObserver(later).observe($("#cols"), {childList: true});
+  const ro = new ResizeObserver(() => later()); ro.observe($("#dbody"));
 }
 function rowHtml(e, showWhere){
   return '<button class="row" data-id="'+esc(e.id)+'"><b>'+hl(e.title)+'</b>' +
@@ -1439,6 +1470,7 @@ function openDetail(id){
     (e.section === "species" && typeof loreHtml === "function" ? String(loreHtml(e.title)) : ""); // Memory Alpha facts (common.js)
   const bk = typeof BOOKS !== "undefined" ? BOOKS[e.book || "core"] || BOOKS.core : {title: e.book === "species" ? "Species Sourcebook" : e.book === "c24" ? "24th Century Campaign Guide" : "Core Rulebook"};
   drawerFoot(e.from || bk.title + ", page " + e.page, e.from ? 0 : e.page, e.book);
+  fitTables();
   $("#detail").classList.add("open");
   document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel"));
   const btn = document.querySelector('[data-id="'+CSS.escape(id)+'"]'); if(btn) btn.classList.add("sel");

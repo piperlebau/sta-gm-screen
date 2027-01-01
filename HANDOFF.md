@@ -304,10 +304,12 @@ History is in CHANGELOG.md. This list holds only what is open.
    (changes/2026-12-29-player-reference-text.md); on the live pages. **Done 12-31: the GM screen's own windows and cards** (every on-screen line in
    src/ but the phone's and builder's files was read; CHANGELOG.md, 12-31). On the live pages since 12-31. The talent notes (talentfx.js,
    talentfx_more.js) were only searched for filler, not read line by line: read them with the rules pages.
-   The GM's rules pages, one file at a time, claim-checking every rewritten rule sentence: data/tasks.json and
-   conflict.json done 12-31 (changes/2026-12-31-task-rules-text.md, -combat-rules-text.md), on the live pages 12-31; starships.json done
-   the same way (-ship-rules-text.md), not live yet. Next: gm, gear .json (explain, details, tables). An opened entry shows its summary first, then explain: write them to follow on, not repeat.
-   GM tables should say "the character", not "you"; then the phones' own text (player.js, playercast.js), then the builder.
+   The GM's rules pages are done (12-31): all 102 entries in data/tasks, conflict, starships, gm, gear .json, each compared once with
+   its pages and the rulings. tasks and conflict are on the live pages; starships, gm, gear and the table fix (fitTables) are not yet.
+   An opened entry shows its summary first, then explain: write them to follow on, not repeat. GM tables say "the character", not
+   "you". Before rewriting a file, list the rulings whose "where" names it and check each against the new text: R116 and part of
+   R101 were dropped this way and caught late. Costs in spending-threat and narrative-threat drive the spend buttons (push.js).
+   Next: read the talent notes (talentfx.js, talentfx_more.js) line by line, then the phones' own text (player.js, playercast.js), then the builder.
    When a ruling changes a rule, search the rules text on both sides (data/*.json, player_rules.json, sheetdata.js) for the old
    wording: on 12-31 R173, R175, R180 and R181 were in the app but not in its written rules.
    Lessons from 12-27/28 (her feedback): read the records before stating what has been done or checked; when she
