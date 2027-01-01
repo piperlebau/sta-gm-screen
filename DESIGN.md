@@ -110,6 +110,10 @@ code context use the real app, one job each. Say they are Claude agents, not peo
 - Designer: open every kind of card, list and window on every page; look for dead ends, mixed labels and layout faults,
   and for things that should share a template. Compare with the owner's LCARS reference images (she gave 19 on 12-29; they
   are other people's art, so they are never in this repo: ask her for them).
+**Don't script them** (the owner, 2027-01-01, about a GM told which characters to build, which steps to check and what not to report: "overly
+constraining"). A script gets its own list handed back. Give each seat who they are, the real thing, the situation they're in, and "what do
+you think?", and let them spend their time where they think it matters. Keep only the ground rules: how to open it, what not to touch, say how
+you know each thing, say what you didn't try. Checking rules against pages is a separate job for a book checker, not the GM's opinion.
 Each reports every place they got stuck, guessed or needed the book, with a picture, and lists what they didn't open. Check
 each finding against the app before changing anything, fix the clear ones, search every screen for the same kind (check 3),
 and bring her the real choices.
