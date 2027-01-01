@@ -34,7 +34,7 @@ button{cursor:pointer;border:0}
 .tL .cap{min-height:46px;background:var(--pch);border-radius:22px 0 0 0}.tL .blk{flex:1;background:var(--brick);min-height:28px}
 .tC{background:#000;border-radius:0 0 0 24px;padding:0 10px 10px 14px;min-width:0}
 .tT{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
-h1{font:500 clamp(22px,8.6vw,38px)/1 var(--head);overflow-wrap:anywhere;text-transform:uppercase;color:var(--org);margin:0 0 0 auto;text-align:right;letter-spacing:.01em}
+h1{font:500 clamp(20px,8.1vw,38px)/1 var(--head);overflow-wrap:normal;text-transform:uppercase;color:var(--org);margin:0 0 0 auto;text-align:right;letter-spacing:.01em}
 #booksBtn{min-height:44px;padding:0 11px 5px;border-radius:22px;background:var(--blue);color:#000;font:500 14px/1.05 var(--head);text-transform:uppercase;text-align:right;display:flex;align-items:flex-end;flex:none;max-width:88px}
 .nums{display:grid;grid-template-columns:repeat(3,auto);gap:2px 12px;margin-top:8px}
 .nums>span{display:flex;justify-content:space-between;align-items:baseline;font:400 15px/1.3 var(--head);text-transform:uppercase;letter-spacing:.02em;color:var(--tan)}
@@ -86,6 +86,7 @@ p{margin:6px 0}
 /* buttons */
 .btn{min-height:46px;padding:8px 20px 6px;border-radius:23px;background:var(--tan);color:#000;font:500 17px/1.05 var(--head);text-transform:uppercase;letter-spacing:.02em}
 .btn.pri,.btn[data-roll]{background:var(--org)}
+.opt:disabled{cursor:not-allowed;color:#C9BFDB}.opt:disabled b,.opt:disabled::after{background:#4B4264!important;color:#D8CFEC}
 .btn:disabled{background:#5A4632;color:#F0DCC4;cursor:not-allowed}
 .sugg{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
 .sugg button{min-height:44px;padding:4px 14px;border-radius:22px;background:var(--lav);color:#000;font-size:15px}
@@ -170,6 +171,15 @@ dialog::backdrop{background:rgba(20,16,30,.85)}
 .aTot .todo,.aTot .ready{margin-left:auto}
 .later .row{margin-bottom:6px}.later p{margin:8px 0 4px}
 /* ---- a computer: step names have room, and the character stands beside the list */
+/* a phone zoomed in, or a very small one: names go above what they name, and nothing runs off the side */
+@media (max-width:349px){
+ .nums{grid-template-columns:repeat(2,minmax(0,1fr))!important}h1{font-size:clamp(16px,7.4vw,26px)}.tT{gap:6px}#booksBtn{font-size:12.5px;padding:0 9px 5px;max-width:78px}
+ .abL,.facts,#spPanel :is(.abL,.facts),.follow .facts{grid-template-columns:minmax(0,1fr);gap:0}.abL dd,.facts dd{margin:0 0 6px}.find{grid-template-columns:minmax(0,1fr)}
+ #nav .btn{font-size:16px;padding-left:4px;padding-right:8px}main{overflow-wrap:break-word}
+}
+@media (max-width:289px){.grid6.pts .pick{width:48px}.tT{flex-wrap:wrap}.abH{flex-wrap:wrap}.nums{column-gap:6px!important;font-size:.94em}}
+/* the system's high-contrast colours drop every fill, so what is picked needs a line */
+@media (forced-colors:active){button,.opt b,.abH,summary{border:1px solid}[aria-pressed=true],[aria-current]{outline:3px solid Highlight;outline-offset:-3px}}
 @media (min-width:900px){
  :root{--rail:150px}
  body{padding:12px 12px var(--foot) 12px}

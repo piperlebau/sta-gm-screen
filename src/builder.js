@@ -497,7 +497,7 @@ const VIEWS = {
       all = !!d.species.all,
       got = spAttrs(sp, d.species.pick);
     const panel = sp
-      ? html`<div id="spPanel"><dl class="facts"><dt>Trait</dt><dd>${sp.trait || sp.name}</dd><dt>Attributes</dt><dd>${got.length ? got.map(a => cap(a) + " " + r.at[a]).join(", ") : "Choose three below"}</dd></dl>${
+      ? html`<div id="spPanel"><dl class="facts"><dt>Trait${r.traits.length > 1 ? "s" : ""}</dt><dd>${r.traits.join(", ")}</dd><dt>Attributes</dt><dd>${got.length ? got.map(a => cap(a) + " " + r.at[a]).join(", ") : "Choose three below"}</dd></dl>${
           b.choose
             ? html`<p>Choose ${raw(b.choose === 3 ? "three" : "one")} to raise by 1:</p><div class="row">${b.from.map(a =>
                 pick(
@@ -833,7 +833,7 @@ const VIEWS = {
       bad = Object.entries(r.issues);
     if (bad.length)
       return html`<h2>Almost there</h2><p>A few things still need choosing:</p>
-        ${bad.map(([st, list]) => html`<p><button class="lnk" data-go="${st}">${STEPS.find(s => s[0] === st)[1]}</button>: ${list.join(" ")}</p>`)}`;
+        ${bad.map(([st, list]) => html`<p><button class="lnk" data-go="${st}">${stepName(st)}</button>: ${list.join(" ")}</p>`)}`;
     const ch = sheetOut(r);
     return html`<h2>${ch.name}</h2>${atTable ? tableBlock(ch) : ""}
       <p class="ok">Done. Attributes total ${raw(r.totA)}, departments ${raw(r.totD)}, all within the limits.</p>${blanks(r)}${sheetBox(r)}

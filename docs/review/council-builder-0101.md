@@ -34,3 +34,9 @@ Live or only the mockup? (checked 01-01 on a build of the commit that went live,
 - Every page, not just the builder: the Conn talent Multi-tasking shows the Edosian text on the GM screen, phones and Player Reference too. talentKey
   drops the capital letter, so the two names are one. Look for other pairs.
 - Only the mockup: a 19 or 20 wiping the environment already picked (made by the lead's own fix on 01-01; live rolls again by itself).
+
+Fixed on builder-look, 2027-01-01 (nothing live yet)
+- Everything under "Do first", and from the book checker's list: free talents aren't offered as picks (Aenar, Deltan, Medusan), Natural Bond and Telepathic Projection need the talent they build on, Old as Dirt in place of Veteran, Lanthanites always Veterans,
+  Liberated Borg need a second species, both traits for variants, own trait names (Android, Cetacean), Hologram's second trait, the Sciences track's second trait, traits that come with talents, ranks by career, choices inside talents.
+- Fits 260 to 1280 wide (a phone zoomed to 150%). Phones' own large-text setting wasn't tried on a real phone.
+- Still to build: docs/rules/builder-steps.json, _gaps (9): the Jem'Hadar hatcheries and Vorta Cloning are the biggest. Three rules wait for her: docs/rules/limits.json, "ask".

@@ -179,6 +179,17 @@ async def own_book(b):
     twice = await pg.evaluate("(() => { const l = $$('.egs p:not(.sub)').filter(p => p.getBoundingClientRect().height).map(p => p.textContent.replace(/[’‘]/g, \"'\").trim()); return l.filter((x, i) => l.indexOf(x) !== i); })()")
     check("and none shows twice", not twice, twice)
     await pg.evaluate("render()"); await pg.wait_for_function("document.querySelectorAll('[data-egall] p').length > 60", timeout=8000); check("and it stays after a redraw", True); check("no page error (own book)", not errs, errs)
+async def fits(b):
+    """Nothing runs off the side on any step, from a phone zoomed to 150% (260 wide) to a computer."""
+    src = re.search(r'KIT = r"""(.*?)"""', (root / "tools/steps_test.py").read_text(), re.S)[1]; bad = []; n = 0
+    for w in (260, 320, 360, 390, 768, 1280):
+        pg = await b.new_page(viewport={"width": w, "height": 700}); await pg.goto((root / "dist/builder.html").as_uri()); await pg.wait_for_timeout(400); await pg.evaluate(src + ";0")
+        for st in ("start", "species", "env", "upb", "car", "exp", "ev", "fin", "tal", "per", "done", "aao"):
+            n += 1; x = await pg.evaluate("""st => { T.put(st, st === 'start' ? {} : T.fullOk()); const o = []; document.querySelectorAll('main *, header *, nav *').forEach(e => { const r = e.getBoundingClientRect();
+              if (r.width && r.height && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.sr')) o.push(e.tagName + ' ' + e.textContent.slice(0, 20)); }); return o.slice(0, 2); }""", st)
+            if x: bad.append([w, st] + x)
+        await pg.close()
+    check("nothing runs off the side: %d screens, 260 to 1280 wide" % n, not bad, bad[:5])
 async def main():
     async with async_playwright() as p:
         b = await launch(p)
@@ -331,7 +342,7 @@ async def main():
         await pg.evaluate("d.exp = {id: 'novice', untapped: 'insight'}; d.fin.moveA = []; d.fin.moveD = []; render();")
         r = await pg.evaluate("(() => { const r = derive(); return {aMax: r.aMax, dMax: r.dMax, auto: r.talentsAuto}; })()")
         check("Novice: limits 11 and 4, Untapped Potential granted", r["aMax"] == 11 and r["dMax"] == 4 and r["auto"] == ["untapped-potential"], r)
-        await pg.click('[data-go="per"]'); check("rank list stops at Lieutenant (jg) for a Novice", await pg.locator('#rank option:text-is("Lieutenant")').count() == 0)
+        await pg.click('[data-go="per"]'); check("rank list stops at Lieutenant (jg) for a Novice", await pg.locator('#rank optgroup option:text-is("Lieutenant")').count() == 0 and "Choose another rank" in await pg.inner_text('#status'))
         await pg.click('#booksBtn'); await settle(400); check("rulebook picker opens", await pg.locator('[data-book="core"]').count() == 1); await pg.click("#dlgClose")
         await pg.click('.pg >> nth=0'); await settle(1500); check("page link explains how to add the PDF, or opens it once added", "My rulebooks" in await pg.inner_text("#dlgBody") or await pg.locator("#pv canvas").count() == 1); await pg.click("#dlgClose")
         await pg.screenshot(path="/tmp/builder_fin.png", full_page=False)
@@ -399,6 +410,7 @@ async def main():
         await again(b)
         await pdf_reader(b)
         await own_book(b)
+        await fits(b)
         await b.close()
 asyncio.run(main())
 print("BUILDER OK" if not fails else "BUILDER FAILED: " + ", ".join(fails)); sys.exit(1 if fails else 0)

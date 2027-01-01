@@ -53,7 +53,7 @@
    "rule": "Officer ranks Ensign to Fleet Admiral (12) and enlisted Crewman to Master Chief (9)",
    "page": "140",
    "now": "built",
-   "note": "Cadet is offered (builder.js rankOpts)."
+   "note": "Cadet is offered (builder.js rankLists)."
   },
   {
    "rule": "Two departments: 5 and 3, or 4 and 4; other four blank; one should match division (Starfleet)",

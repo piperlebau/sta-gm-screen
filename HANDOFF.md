@@ -92,6 +92,7 @@ cd /home/claude/sta-gm-screen
 python3 build.py data             # dist/index.html, dist/builder.html, dist/reference.html, local/public/*.html
 node tools/rules_test.js          # rules maths, no browser; must print RULES OK
 python3 tools/run.py quick --build   # after every change: rules, join address, smoke, privacy, design
+python3 tools/robot_test.py --n 250 --from N   # after a builder change: a robot makes 250 characters it hasn't made before (pick a new N); tools/legal_char.py, written from the book and not from the code, checks each one. The quick suite runs 40
 python3 tools/run.py full --build    # before you publish or zip: quick, then builder, gm, phone; must print ALL OK
 python3 tools/gm_test.py <part>      # one part (also phone_test.py, builder_test.py, design_test.py)
 ```
@@ -234,7 +235,7 @@ Subagents (your judgment):
 | `design/kit/` | The parts kit: tokens.json and components. build.py embeds it with a k- prefix. |
 | `data/*.json` | Rules entries, NPCs (npcs.json, npcs_quickstart.json; the homemade lists were removed 12-24), ships, species, talents, gear. Stat blocks only name their abilities; abilities.json, talents.json and ship_talents.json hold them (tools/abil.py). |
 | `local/server.js` | Table server: state, SSE, actions, model proxy. The GM is the loopback address. |
-| `docs/rules/` | The rule registers: rulings.json, book-issues.json, modifiers.json (what changes each mechanic, and whether the app handles it), verified.json (stamps), page-exceptions.json. Checked by `python3 tools/run.py books`. |
+| `docs/rules/` | The rule registers: rulings.json, book-issues.json, modifiers.json (what changes each mechanic, and whether the app handles it), verified.json (stamps), page-exceptions.json. Checked by `python3 tools/run.py books`. limits.json: a decision (built, said, yours, ask) for every rule docs/core-coverage.md says isn't enforced; a row without one fails. build.py stops when two different talents share a name (NAME_TWINS), and tools/names_test.py checks each talent shows its own text on all four pages. |
 | `docs/lookup/` | The lookup table: every term to every page in all ten books, headings and boxes, the app map (pages only). `python3 -I tools/lookup/lookup.py <term> --heads`. |
 | `tools/setup.sh`, `tools/lookup/`, `tools/recheck/` | Session setup; the lookup table and page check; the full-check brief, verifier, modifier brief and stamps. |
 | `docs/` | Coverage, design critique, mockups, checks (docs/check). Superseded reports: docs/archive (with an index). |
