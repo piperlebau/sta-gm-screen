@@ -251,13 +251,17 @@ async function fillEgs() {
   if (!box) return;
   const aao = step === "aao",
     who = aao ? [aaoSp(), aaoSp2()] : step === "env" ? [derive().species, derive().species2] : [];
+  // the ones already on the page aren't said twice
+  const plain = t => String(t).replace(/[’‘]/g, "'").trim(),
+    up = new Set($$(".egs:not([data-egall]) p:not(.sub)").map(p => plain(p.textContent))),
+    fresh = l => l.filter(x => !up.has(plain(x)));
   let h = "";
   for (const sp of who.filter(Boolean)) {
     const l = await bookValues(spBook(sp), sp.page);
-    if (l) h += html`<p class="sub">Every ${sp.name} example, ${SHORT[spBook(sp)]} ${pg(sp.page, spBook(sp))}</p>${l.map(x => html`<p>${x}</p>`)}`;
+    if (l) h += html`<p class="sub">More ${sp.name} examples, ${SHORT[spBook(sp)]} ${pg(sp.page, spBook(sp))}</p>${fresh(l).map(x => html`<p>${x}</p>`)}`;
   }
   const all = await bookValues("core", LP.examples.values.page);
-  if (all) h += html`<p class="sub">Every general example, Core ${pg(LP.examples.values.page)}</p>${all.map(x => html`<p>${x}</p>`)}`;
+  if (all) h += html`<p class="sub">More general examples, Core ${pg(LP.examples.values.page)}</p>${fresh(all).map(x => html`<p>${x}</p>`)}`;
   if (!box.isConnected || !h) return;
   if (all) box.innerHTML = h;
   else if (!box.querySelector(".egMine")) box.insertAdjacentHTML("afterbegin", '<div class="egMine">' + h + "</div>");

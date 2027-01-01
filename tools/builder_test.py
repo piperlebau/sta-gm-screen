@@ -176,6 +176,8 @@ async def own_book(b):
     await pg.click("#dlgClose"); await pg.wait_for_function("document.querySelectorAll('[data-egall] p').length > 60", timeout=60000)
     n = await pg.evaluate("[egRead.core96.length, egRead.species14.length, LP.examples.values.env.concat(LP.examples.values.car, LP.examples.values.exp, LP.examples.values.fin).filter(x => !egRead.core96.some(y => y.replace(/[’‘]/g, \"'\") === x))]")
     check("with them, every example shows: the whole of Core p. 96 and all four of the species' own", n[0] >= 70 and n[1] == 4 and not n[2], n)
+    twice = await pg.evaluate("(() => { const l = $$('.egs p:not(.sub)').filter(p => p.getBoundingClientRect().height).map(p => p.textContent.replace(/[’‘]/g, \"'\").trim()); return l.filter((x, i) => l.indexOf(x) !== i); })()")
+    check("and none shows twice", not twice, twice)
     await pg.evaluate("render()"); await pg.wait_for_function("document.querySelectorAll('[data-egall] p').length > 60", timeout=8000); check("and it stays after a redraw", True); check("no page error (own book)", not errs, errs)
 async def main():
     async with async_playwright() as p:
