@@ -279,7 +279,7 @@ History is in CHANGELOG.md. This list holds only what is open.
       is ruling on; thin questions have caused problems before. One at a time, in chat: what the rule is for, a worked example
       from play, what the pages say (and what they don't), what happens in the example under each answer, what the app does now,
       then a recommendation and how sure it is. Reread the whole page first, not the finding's note.
-      Live pages updated 12-31 with her OK ("you can touch the live pages"): GM page 1798762217-35eb, builder 1798762218-f4dd, Player Reference 1798762220-dad4 (fourth update that day, with the GM windows' text; she said yes to each). Zip sent then too.
+      Live pages updated 12-31 with her OK ("you can touch the live pages"): GM page 1798773216-0482, builder 1798773217-70e5, Player Reference 1798773219-a902 (fourth update that day, with the GM windows' text; she said yes to each). Zip sent then too.
       **All answered and built 12-31.** The 12 answers of 12-30 and the 14 questions of 12-31 are R173 to R191 in docs/rules/rulings.json, with R08, R14, R26, R40, R113 and others reworded; the
       replaced ones point to them. Evidence and how each was asked: docs/check/ruling-questions-1231.md (its small list and app checks are what is left), ruling-check-1231.json,
       fullread/hits.json, errata-2026-08.md. Tests: rulings1231 (tools/gm_test.py), direct1231 (tools/phone_test.py), rules_test.js. New file: src/direct.js (Direct from a phone).
@@ -305,7 +305,7 @@ History is in CHANGELOG.md. This list holds only what is open.
    src/ but the phone's and builder's files was read; CHANGELOG.md, 12-31). On the live pages since 12-31. The talent notes (talentfx.js,
    talentfx_more.js) were only searched for filler, not read line by line: read them with the rules pages.
    The GM's rules pages are done (12-31): all 102 entries in data/tasks, conflict, starships, gm, gear .json, each compared once with
-   its pages and the rulings. tasks and conflict are on the live pages; starships, gm, gear and the table fix (fitTables) are not yet.
+   its pages and the rulings. All of it and the table fix (fitTables) are on the live pages.
    An opened entry shows its summary first, then explain: write them to follow on, not repeat. GM tables say "the character", not
    "you". Before rewriting a file, list the rulings whose "where" names it and check each against the new text: R116 and part of
    R101 were dropped this way and caught late. Costs in spending-threat and narrative-threat drive the spend buttons (push.js).
