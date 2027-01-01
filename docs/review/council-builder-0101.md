@@ -27,3 +27,10 @@ Her choices
 - Things the books give with nowhere to record them: Human Augment extra talents and flaw, Jelna sex, Illyrian attribute, Nanokin and symbiont traits, Kelpien before or after.
 
 Said and not reproduced: "can't take Bold twice".
+
+Live or only the mockup? (checked 01-01 on a build of the commit that went live, 0330ad6)
+- In both: talents taken without qualifying (live needs a search to reach most of them: 20 of 77 show, the list stopped at 80); the hidden talent;
+  Bold with no department; Done silent about blank values; the page jumping and focus lost after a pick; the first tap on a step name after typing.
+- Every page, not just the builder: the Conn talent Multi-tasking shows the Edosian text on the GM screen, phones and Player Reference too. talentKey
+  drops the capital letter, so the two names are one. Look for other pairs.
+- Only the mockup: a 19 or 20 wiping the environment already picked (made by the lead's own fix on 01-01; live rolls again by itself).
