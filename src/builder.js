@@ -746,8 +746,8 @@ function talentList(r) {
   );
   const tq = (d.fin.tq || "").toLowerCase();
   return html`<label for="t-tq">Find a talent</label>
-    <input type="text" id="t-tq" data-text="fin.tq" value="${d.fin.tq || ""}" placeholder="Name or department"><div id="talList">${pool
-      .filter(t => !tq || chosen.includes(t.name) || (t.name + " " + t.category).toLowerCase().includes(tq))
+    <input type="text" id="t-tq" data-text="fin.tq" value="${d.fin.tq || ""}" placeholder="Name, department or a word in it"><div id="talList">${pool
+      .filter(t => !tq || chosen.includes(t.name) || (t.name + " " + t.category + " " + (t.text || "")).toLowerCase().includes(tq))
       .slice(0, 80)
       .map(t => {
         const on = chosen.includes(t.name);
@@ -914,13 +914,13 @@ function aaoTalents(r) {
     q = (d.aao.tq || "").toLowerCase(),
     pool = talentPool(rr).map(t => Object.assign(t, {chk: talCheck(t, chosen, rr)}));
   pool.sort((a, b) => chosen.includes(b.name) - chosen.includes(a.name) || b.chk.ok - a.chk.ok || a.name.localeCompare(b.name));
-  return html`<label for="t-aao.tq">Find a talent</label><input type="text" id="t-aao.tq" data-text="aao.tq" value="${d.aao.tq || ""}" placeholder="Name or department">
+  return html`<label for="t-aao.tq">Find a talent</label><input type="text" id="t-aao.tq" data-text="aao.tq" value="${d.aao.tq || ""}" placeholder="Name, department or a word in it">
     ${(() => {
       const hidden = pool.filter(t => !t.chk.ok && !chosen.includes(t.name)).length;
       return hidden ? html`<p class="sub">${d.aao.tAll ? "Showing every talent." : raw(hidden + " talents need something you don't have yet.")} <button type="button" class="btn" data-act="talAll">${d.aao.tAll ? "Only ones I can take" : "Show all"}</button></p>` : "";
     })()}<div id="aTalList">${pool
       .filter(t => d.aao.tAll || t.chk.ok || chosen.includes(t.name))
-      .filter(t => !q || chosen.includes(t.name) || (t.name + " " + t.category).toLowerCase().includes(q))
+      .filter(t => !q || chosen.includes(t.name) || (t.name + " " + t.category + " " + (t.text || "")).toLowerCase().includes(q))
       .slice(0, 60)
       .map(t => {
         const on = chosen.includes(t.name);

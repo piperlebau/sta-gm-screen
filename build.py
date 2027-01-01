@@ -110,7 +110,7 @@ def species_entry(s, group, book):
     er = ERA.get(s["name"]) or {}
     if er: d.append(("First seen on screen: " + ERA_NAME[era_from(er)] if era_from(er) else "Not seen on screen") + ". On screen in: " + ", ".join(seen_names(er.get("seen"))) + "." + (" " + er["note"] if er.get("note") else "") + " (Memory Alpha)")
     return {"id": "sp-" + book + "-" + s["id"], "section": "species", "group": group, "title": s["name"], "cost": s.get("attributes") or "", "summary": s.get("summary") or "", "details": d,
-            "page": s.get("page") or 0, "book": book, "keywords": ["species", s.get("trait") or ""] + [t["name"] for t in s.get("talents") or []] + (["tng era"] if er.get("era") == "tng" else []), "ability": ab or None,
+            "page": s.get("page") or 0, "book": book, "sab": [a["name"] for a in ([s["ability"]] if isinstance(s.get("ability"), dict) else s.get("ability") or []) if isinstance(a, dict) and a.get("name")], "keywords": ["species", s.get("trait") or ""] + [t["name"] for t in s.get("talents") or []] + (["tng era"] if er.get("era") == "tng" else []), "ability": ab or None,
             "era": er.get("era") or "", "eraFrom": era_from(er), "implants": s.get("implants") or None,
             "tal": [{"name": t["name"], "req": t.get("requirement") or "", "text": t["text"], **{k: t[k] for k in abil.FIELDS if t.get(k)}, "page": t.get("page") or s.get("page") or 0, **({"book": t["book"]} if t.get("book") else {})} for t in s.get("talents") or []] or None}
 for s in opt("species_core.json"): data.append(species_entry(s, "Core Rulebook", "core"))

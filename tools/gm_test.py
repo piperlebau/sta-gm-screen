@@ -4199,6 +4199,8 @@ async def review1231(b):
     await pg.click('[data-r="rrwhy"][data-v="tal0"]'); th = await pg.evaluate("state.threat")
     for i in (0, 1): await pg.fill('[data-rrv="%d"]' % i, "2"); await pg.dispatch_event('[data-rrv="%d"]' % i, "input")
     await pg.click('[data-r="reroll"]:visible'); v = await pg.evaluate("[state.threat, roll.dice.join(), (roll.talUsed || []).join()]"); check("it re-rolls the whole pool for 1 Threat, once", v == [th - 1, "2,2", "Greed Is Eternal"], v)
+    await pg.evaluate("closeDlg()"); await pg.fill("#q", "phaser type"); await pg.wait_for_timeout(250); t = await pg.inner_text("#cols .row[data-id]"); check("searching a weapon's name finds the table it is in, and says so", "In it:" in t and "haser type" in t, t[:300])
+    await pg.fill("#q", "intense"); await pg.wait_for_timeout(250); L = [x.split("\n")[0].lower() for x in await pg.locator("#cols .row[data-id]").all_inner_texts()]; check("searching a species ability finds its species near the top", "andorian" in L[:4], L[:8]); await pg.fill("#q", "")
     check("no page errors (review1231)", not errs, errs[:3])
 
 

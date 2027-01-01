@@ -88,7 +88,7 @@ table.stack,table.stack tbody{display:block}
 table.stack thead{display:none}
 table.stack tr{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 16px;padding:8px 14px}
 table.stack.many tr{grid-template-columns:repeat(2,minmax(0,1fr))}
-table.stack tbody tr:nth-child(even){background:var(--band)}
+table.stack tbody tr:nth-child(even):not(:last-child){background:var(--band)}
 table.stack tbody tr td{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:0;background:none}
 table.stack.many tbody tr td{grid-template-columns:64px minmax(0,1fr);gap:8px}
 table.stack tbody tr td:first-child{display:block;grid-column:1/-1;font-weight:600}
@@ -99,7 +99,7 @@ table.stack.many tbody tr td.long{grid-column:1/-1}
 table.stack td:not(:first-child):empty::after{content:"–"}
 td,th{padding:6px 14px;text-align:left;vertical-align:top}
 th{color:var(--dim);font-weight:500;font-size:13px}
-tbody tr:nth-child(even) td{background:var(--band)}
+tbody tr:nth-child(even):not(:last-child) td{background:var(--band)}
 .thead{display:flex;width:100%;align-items:baseline;gap:8px;border:0;background:transparent;padding:10px 14px 4px;text-align:left;font-weight:600;min-height:44px}
 .thead span{color:var(--sky);font-weight:400;font-size:13px;margin-left:auto;white-space:nowrap}
 mark{background:var(--apricot);color:var(--bg);border-radius:2px;padding:0 1px}
@@ -1073,7 +1073,7 @@ body:not(.player) .trait{display:flex;align-items:stretch;min-height:44px;height
 body:not(.player) .trait .tpot{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:40px;padding:0 6px 5px;border-right:3px solid var(--k-on-color);font:600 22px/1 var(--k-font-display)}
 body:not(.player) .trait .tpot i{font:600 9px/11px var(--k-font-display);font-style:normal;letter-spacing:.08em;text-transform:uppercase}
 body:not(.player) .trait .tname{display:flex;align-items:flex-end;padding:0 18px 8px 10px;font:600 16px/1 var(--k-font-display);letter-spacing:.06em;text-transform:uppercase}
-#dlgBody .traitPot{align-items:center;gap:12px}#dlgBody .traitPot .btn{min-width:56px;font-size:24px}#dlgBody .tpotN{font:600 22px var(--k-font-display);color:var(--k-number)}
+#dlg #dlgBody .traitPot{align-items:center;gap:12px;flex-direction:row;justify-content:flex-start;border:0}#dlgBody .traitPot .btn{min-width:56px;font-size:24px}#dlgBody .tpotN{font:600 22px var(--k-font-display);color:var(--k-number)}
 /* the focus: the character the GM is acting for */
 #focus{flex:none}
 #focus .fFrame{position:relative;padding:0 0 0 22px;display:flex;flex-direction:column;gap:8px}
@@ -1275,10 +1275,12 @@ function fitTables(){
   new MutationObserver(later).observe($("#cols"), {childList: true});
   const ro = new ResizeObserver(() => later()); ro.observe($("#dbody"));
 }
+const rowHits = e => tokens.length ? tableNames(e).concat((e.sab || []).map(n => n + " (species ability)")).filter(n => tokens.every(t => n.toLowerCase().includes(t))) : [];
 function rowHtml(e, showWhere){
   return '<button class="row" data-id="'+esc(e.id)+'"><b>'+hl(e.title)+'</b>' +
     (e.cost ? '<span class="cost">'+hl(e.cost)+'</span>' : '<span></span>') +
     '<span class="sum">'+hl(e.ab ? e.summary.replace(/^(When: .*? )?Effect: (.*?)( Cost: .*| Note: .*)?$/, "$2") : e.summary)+'</span>' +
+    (showWhere && rowHits(e).length ? '<span class="sum">In it: '+hl(rowHits(e).slice(0, 8).join(", "))+'.</span>' : '') +
     (showWhere ? '<span class="where">'+esc(secName[e.section]||e.section)+', '+esc(e.group)+', '+esc(pageOf(e))+'</span>' : '') + '</button>';
 }
 function renderSection(){
@@ -1299,9 +1301,10 @@ function renderSection(){
 // search words: small words such as "how", "do" and "I" are dropped, so "how do I attack" looks for "attack"
 const SEARCH_STOP = new Set("a an and are at be by can could did do does for from get got how i if in into is it its me my of on or should so than that the then there this to was we what when where which who why will with would you your".split(" "));
 const searchWords = q => String(q || "").toLowerCase().split(/[^a-z0-9'+-]+/).filter(t => t.length > 1 && !SEARCH_STOP.has(t));
+const tableNames = e => ((e.table || {}).rows || []).map(r => String(r[0]));
 function score(e){
   if(e.dup) return 0;
-  const f = [[e.title,10],[(e.keywords||[]).join(" "),6],[e.group,3],[e.cost,2],[e.summary,2],[(e.details||[]).join(" "),1],[e.explain,1],[(e.steps||[]).join(" "),1],[e.example,1],[e.table?JSON.stringify(e.table):"",1]];
+  const f = [[e.title,10],[(e.keywords||[]).join(" "),6],[e.group,3],[e.cost,2],[e.summary,2],[(e.details||[]).join(" "),1],[e.explain,1],[(e.steps||[]).join(" "),1],[e.example,1],[tableNames(e).join("; "),8],[(e.sab||[]).join("; "),9],[e.table?JSON.stringify(e.table):"",1]];
   let total = 0, inTitle = 0;
   for(const t of tokens){
     let best = 0;

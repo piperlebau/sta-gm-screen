@@ -6,7 +6,7 @@
 // Scene admin sits behind the Scene button; notes fill their room and open in full in the action panel.
 
 // the colour of a character's side, as in the scene list: crew lilac, NPCs coral, ships blue
-const focusColour = c => (isShip(c) ? "var(--k-action)" : isCrew(c) ? "var(--k-frame)" : "var(--k-side-gm)");
+const focusColour = c => (isShip(c) && crewSide(c) ? "var(--k-action)" : isCrew(c) ? "var(--k-frame)" : "var(--k-side-gm)");
 const canAct = c => !c.defeated && takesTurns(c);
 const turnSide = c => (sideOf(c) === "crew" ? "crew" : "npc");
 function nextTurnSide() {
@@ -259,7 +259,7 @@ function traitDlg(id) {
   openDlg(
     "Trait: " + t.name,
     html`<div class="trkBtns traitPot"><button type="button" class="btn" data-trp="-" aria-label="Lower the Potency"${t.potency <= 1 ? raw(" disabled") : ""}>−</button><b class="tpotN" aria-live="polite">Potency ${String(t.potency)}</b><button type="button" class="btn" data-trp="+" aria-label="Raise the Potency">+</button></div>
-      <div class="trkBtns"><button type="button" class="btn" data-trp="x">Remove the trait</button></div>`
+      <p class="sub">Potency is how many copies of the trait it counts as.</p><div class="trkBtns"><button type="button" class="btn" data-trp="x">Remove the trait</button></div>`
   );
   $("#dlgCancel").textContent = "Done";
 }
@@ -315,7 +315,7 @@ onDlg("nt", () => {
 function rowMarks() {
   const m = {};
   if ($("#dlg").open && $("#kA") && $("#kT")) (m[$("#kA").value] = "acting"), (m[$("#kT").value] = dlg.atkOid ? "phone" : "target");
-  else if ($("#dlg").open && $("#rWho") && $("#rForm")) m[$("#rWho").value] = "rolling";
+  else if ($("#dlg").open && $("#rWho") && $("#rForm") && !(roll && roll.applied)) m[$("#rWho").value] = "rolling";
   // a roll or a hit waiting on a player's phone (push.js askSave): the row says On phone (step 5, 12-16)
   for (const a of state.asks || []) if (!m[a.charId] && (a.kind === "call" || a.kind === "hit")) m[a.charId] = "phone";
   document.querySelectorAll("#roster .who").forEach(r => {

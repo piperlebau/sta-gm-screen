@@ -341,7 +341,7 @@ const cardOpen = c => !!window.STA_OPEN_ALL || openCard === c.id;
 function whoLine(c) {
   // LCARS segments, one per point (a long track falls back to a plain bar)
   const bar = (v, max) =>
-    max && max <= 20
+    max && max <= 30
       ? html`<span class="whoSeg" aria-hidden="true">${raw(Array.from({length: max}, (_, k) => (k < v ? "<i class=on></i>" : "<i></i>")).join(""))}</span>`
       : html`<span class="whoBar" aria-hidden="true"><i style="width:${String(max ? Math.round((100 * v) / max) : 0)}%"></i></span>`;
   const hid = c.hidden ? ", hidden" : "";

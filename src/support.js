@@ -479,7 +479,7 @@ function backDlg(c, ap) {
   openDlg(
     ap ? "Improve " + c.name : "Bring back " + c.name,
     html`${ap ? html`<p>${FREE_WHY[fr[0]]}</p>` : html`<p>Each time a supporting character returns in a new adventure, pick one improvement. Core p. 146.</p>`}
-      ${ap || !backCost(c) ? "" : csLine(backCost(c), supDept(c))}${ap || backCost(c) ? "" : c.partnerOf || c.emh || c.aech ? html`<p class="sub">No Crew Support needed.</p>` : html`<p class="sub">Constant Presence: no Crew Support needed, and they gain 1 Determination the first time they are used this adventure (Core p. 149).</p>`}${done ? html`<p class="alert">${noImprove(c) ? c.name + " doesn't improve when brought in." : c.name + " has every improvement already."} They can still be brought back.</p>` : html`<label for="bkWhat">Improvement</label><select id="bkWhat">${can("value") ? html`<option value="value">A value (${raw(n("value"))} of 4)</option>` : ""}${can("focus") ? html`<option value="focus">A focus (${raw(n("focus"))} of 3)</option>` : ""}${can("talent") ? html`<option value="talent">A talent (${raw(n("talent"))} of 4)</option>` : ""}${can("attr") ? html`<option value="attr">+1 to an attribute (once)</option>` : ""}${can("dept") ? html`<option value="dept">+1 to a department (once)</option>` : ""}</select><div id="bkIn"></div>`}
+      ${ap || !backCost(c) ? "" : csLine(backCost(c), supDept(c))}${ap || backCost(c) ? "" : c.partnerOf || c.emh || c.aech ? html`<p class="sub">No Crew Support needed.</p>` : html`<p class="sub">Constant Presence: no Crew Support needed, and they gain 1 Determination the first time they are used this adventure (Core p. 149).</p>`}${done ? html`<p class="alert">${noImprove(c) ? c.name + " doesn't improve when brought in." : c.name + " has every improvement already."} They can still be brought back.</p>` : html`<label for="bkWhat">Improvement</label><select id="bkWhat">${can("value") ? html`<option value="value">A value (${raw(n("value"))} of 4)</option>` : ""}${can("focus") ? html`<option value="focus">A focus (${raw(n("focus"))} of 3)</option>` : ""}${can("talent") ? html`<option value="talent">A talent (${raw(n("talent"))} of 4)</option>` : ""}${can("attr") ? html`<option value="attr">+1 to an attribute (once)</option>` : ""}${can("dept") ? html`<option value="dept">+1 to a department (once)</option>` : ""}${ap ? "" : html`<option value="later">Choose later</option>`}</select><div id="bkIn"></div>`}
       ${!ap && canImprove(c) && atdDue() ? html`<label class="chk"><input id="bkATD" type="checkbox" checked> Advanced Team Dynamics (${atdWho().join(", ")}): the first one introduced this mission gets one more improvement, free</label>` : ""}${!ap && canImprove(c) && abundant() ? html`<label class="chk"><input id="bkAP" type="checkbox"> Abundant Personnel: 1 more Crew Support for one more improvement</label>` : ""}
       <p id="bkMsg" class="sub" aria-live="polite"></p><div class="trkBtns">
       <button type="button" class="btn pri" data-back="go">${ap ? "Improve them" : "Bring them in"}</button></div>`,
@@ -491,7 +491,9 @@ function backDlg(c, ap) {
       if (!box || box.dataset.w === w) return;
       box.dataset.w = w;
       box.innerHTML =
-        w === "value" || w === "focus"
+        w === "later"
+          ? html`<p class="sub">It waits on their card and on their player's phone.</p>`
+          : w === "value" || w === "focus"
           ? html`<label for="bkTxt">${w === "value" ? "The value" : "The focus"}</label><input id="bkTxt" type="text" maxlength="160">`
           : w === "talent"
             ? html`<label for="bkTal">Talent</label><select id="bkTal">
@@ -539,7 +541,8 @@ function improve(c, w, v) {
 onDlg("back", () => {
   const c = state.chars.find(x => x.id === dlg.bkFor);
   if (!c) return;
-  const w = $("#bkWhat") ? $("#bkWhat").value : "",
+  const later = !!$("#bkWhat") && $("#bkWhat").value === "later",
+    w = $("#bkWhat") && !later ? $("#bkWhat").value : "",
     r = w ? improve(c, w, w === "value" || w === "focus" ? $("#bkTxt").value : w === "talent" ? $("#bkTal").value : $("#bkKey").value) : {ok: true, what: ""};
   if (!r.ok) {
     $("#bkMsg").textContent = r.why;
@@ -558,6 +561,7 @@ onDlg("back", () => {
   c.sceneId = cur().id;
   c.defeated = false;
   delete c.impDue; // taken here, or passed over
+  if (later && canImprove(c)) c.impDue = 1; // chosen later: cast.js
   // more improvements as they are introduced, new or brought back (Core pp. 146, 156, 196)
   const more = [];
   if ($("#bkATD") && $("#bkATD").checked) more.push("atd");

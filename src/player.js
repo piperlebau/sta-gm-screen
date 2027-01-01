@@ -168,13 +168,13 @@ function turnHtml(c) {
   else if (sc.next === "crew") [k, word, sub] = ["side", "Crew's turn", where + " Decide together who goes next."];
   else if (sc.next === "npc") [k, word, sub] = ["wait", "Waiting", where + " The NPCs go next."];
   const tr = sc.traits.map(t => t.name + (t.potency > 1 ? " " + t.potency : "")),
-    tu = sc.turns.filter(t => t.crew && !t.noTurn).map(t => t.name + (t.id === c.id ? " (you)" : "") + " " + (t.acted ? "acted" : "ready")),
+    tu = sc.turns.filter(t => t.crew && !t.noTurn).map(t => t.name + (t.id === c.id ? " (you)" : "") + ": " + (t.acted ? "acted" : "ready")),
     // the NPCs on their own line, numbered ones grouped (Typical Voiced × 4, 2 ready), so it stays short (review 12-16)
     grp = {};
   for (const t of sc.turns.filter(t => !t.crew && !t.noTurn)) (grp[t.name.replace(/\s+\d+$/, "")] = grp[t.name.replace(/\s+\d+$/, "")] || []).push(t);
   const nu = Object.entries(grp).map(([n, g]) => {
     const r = g.filter(t => !t.acted).length;
-    return (g.length > 1 ? n + " × " + g.length : g[0].name) + " " + (!r ? "acted" : g.length > 1 && r < g.length ? r + " ready" : "ready");
+    return (g.length > 1 ? n + " × " + g.length : g[0].name) + ": " + (!r ? "acted" : g.length > 1 && r < g.length ? r + " ready" : "ready");
   });
   return html`<div class="pTurn ${raw(k)}" role="status"><small id="pScene">${sub}</small><b>${word}</b></div>${
     tu.length || nu.length ? html`<p class="pSceneT" id="pTurns">${tu.length ? "Turns: " + tu.join(", ") + "." : ""}${nu.length ? html`${tu.length ? raw("<br>") : ""}NPCs: ${nu.join(", ")}.` : ""}</p>` : ""
@@ -483,9 +483,9 @@ function talentHtml(c) {
 function moreHtml(c) {
   const sp = speciesName(c).toLowerCase(),
     tr = list(c.traits).filter(t => t.toLowerCase() !== sp),
-    atk = list(c.attacks);
+    atk = speciesWeapons(c, list(c.attacks), speciesName(c)); // the ones Attack offers
   if (!tr.length && !atk.length && !c.notes) return "";
-  return html`<div class="pHd"><h2>Traits and weapons</h2></div>${tr.length ? html`<p>Traits: ${tr.map(t => (scarsOf(c).some(x => x.name === t) ? t + " (scar)" : t)).join(", ")}.</p>` : ""}${atk.map(
+  return html`<div class="pHd"><h2>Traits and weapons</h2></div>${tr.length ? html`<p>Traits: ${(speciesName(c) ? [speciesName(c)] : []).concat(tr).map(t => (scarsOf(c).some(x => x.name === t) ? t + " (scar)" : t)).join(", ")}.</p>` : ""}${atk.map(
     a => html`<p><b>${a.name}</b>: ${[a.type, (a.injury || "") + " " + (a.severity ?? ""), a.size, a.qualities].filter(x => x && String(x).trim()).join(", ")}.</p>`
   )}${c.notes ? html`<p class="svNotes">${c.notes}</p>` : ""}`;
 }
