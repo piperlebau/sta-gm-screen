@@ -45,7 +45,7 @@ h4{font:600 18px/1.2 var(--head);color:var(--pch);margin:18px 0 4px}
 p{margin:6px 0}
 .sub{color:var(--dim);font-size:15px}
 .lnk{background:none;color:var(--blue);text-decoration:underline;padding:0;min-height:44px}
-.pg{background:none;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-size:15px;padding:0 2px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;margin:-14px -3px;vertical-align:middle}
+.pg{background:none;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-size:15px;padding:0 2px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:flex-start;margin:-14px -3px -14px 0;vertical-align:middle}
 .egs{margin:6px 0 12px;font-size:15px}.egs p{margin:0 0 5px}.egs .sub{color:var(--tan)}
 .alert,.ok{margin:12px 0}.alert{color:var(--pch)}.ok{color:var(--dim)}
 /* a list to choose from: the name, who or what it is, and what it gives. Quiet until picked */
@@ -111,7 +111,7 @@ details>summary::-webkit-details-marker{display:none}
 .grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;margin:8px 0}
 .grid6>span{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--dim)}.grid6 b{font:600 19px/1.3 var(--head);color:var(--ink)}
 .grid6 .up,.grid6 .up b{color:#fff}.grid6 b{width:34px;text-align:center;flex:none}.grid6 .up b{color:var(--tan)}.grid6 .bad b{color:#FF9E8A;text-decoration:underline}
-.grid6.pts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}.grid6.pts>span{align-items:center}.grid6.pts .pick{min-width:44px;border-radius:0}
+.grid6.pts{grid-template-columns:minmax(0,1fr);gap:5px;max-width:420px}.grid6.pts>span{align-items:center;color:var(--ink);font-size:16px}.grid6.pts>span>span:last-child{display:flex;gap:4px}.grid6.pts .pick{width:60px;font-size:24px}.grid6.pts .pick:last-child{border-radius:0 20px 20px 0}
 #status .sheet{display:none}
 /* the foot: back, the character, next */
 nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1.5fr);gap:4px;background:#000;padding:5px 8px calc(6px + env(safe-area-inset-bottom))}
@@ -149,7 +149,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
  main{padding:22px 24px 40px 30px;display:grid;grid-template-columns:minmax(0,760px) minmax(260px,340px);gap:48px;align-items:start;justify-content:start}
  h2{font-size:44px}
  .opt b,.abPick .abN{font-size:23px}.opt .sub,.opt .gain,.tal>label{font-size:16px}
- .row:has(>.pick),.grid6.pts{max-width:620px}
+ .row:has(>.pick){max-width:620px}
  .aAttrs{grid-template-columns:repeat(3,minmax(0,1fr))}.ways{grid-template-columns:1fr 1fr;gap:20px}
  #status{position:sticky;top:20px}#status .sheet{display:block;border-top:10px solid var(--tan);padding:10px 0 0}#status .sheet>summary{color:var(--pch);font:600 21px/1.2 var(--head);text-decoration:none}
  #status .grid6{grid-template-columns:repeat(2,minmax(0,1fr))}

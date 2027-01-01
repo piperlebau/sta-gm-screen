@@ -23,6 +23,11 @@ def need(where, text, b, p, near=0):
         if not any(norm(text) in page(b, q) for q in range(p - near, p + near + 1)): fails.append(f"{where}: '{text}' isn't on {b} p. {p}")
 for k, v in LP["examples"]["values"].items():
     if k != "page": [need("value examples, " + k, x, "core", LP["examples"]["values"]["page"]) for x in v]
+# the ones that fit a pick: never the book's whole list for it
+for g in ("species", "worlds", "careers", "experience"):
+    for k, e in LP["examples"][g].items():
+        for x in e["list"]: need(f"value examples, {g}, {k}", x, e.get("book", "core"), e["page"])
+        if len(e["list"]) > 2: fails.append(f"value examples, {g}, {k}: more than two")
 for x in LP["examples"]["pastimes"]["list"]: need("pastime examples", x, "core", LP["examples"]["pastimes"]["page"])
 for D, b0 in ((LP, "core"), (C24, "c24")):
     for sec in ("upbringings", "careers", "careerEvents"):

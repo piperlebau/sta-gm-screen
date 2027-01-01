@@ -1216,22 +1216,30 @@
    "env": [
     "We are all connected despite being worlds apart",
     "Seeking to find myself far from home",
-    "Always up for an adventure"
+    "Always up for an adventure",
+    "Never hide who you are",
+    "Some things don't deserve forgiveness"
    ],
    "car": [
     "The mission comes first",
     "I fix what is broken",
-    "Our best defense is knowledge"
+    "Our best defense is knowledge",
+    "Technology is simpler than people",
+    "I can make something from nothing"
    ],
    "exp": [
     "Experience will earn me that promotion",
     "Good leaders get their hands dirty",
-    "Everyone deserves a second chance"
+    "Everyone deserves a second chance",
+    "I am surrounded by a team I trust",
+    "You can't let them know what you value"
    ],
    "fin": [
     "The crew is my family",
     "Act with confidence, even if you don't feel confident",
-    "Every puzzle has a solution"
+    "Every puzzle has a solution",
+    "Friends are the family you choose",
+    "My knowledge is giving you a fighting chance"
    ]
   },
   "pastimes": {
@@ -1243,6 +1251,230 @@
     "Holo-programming",
     "Horseback riding"
    ]
+  },
+  "careers": {
+   "sf-command": {
+    "page": 121,
+    "list": [
+     "The first duty of every Starfleet officer is to the truth"
+    ]
+   },
+   "sf-operations": {
+    "page": 122,
+    "list": [
+     "Get it done right the first time",
+     "Sometimes, you just have to improvise"
+    ]
+   },
+   "sf-sciences": {
+    "page": 122,
+    "list": [
+     "No conclusions until I've run some tests",
+     "I want to see what nobody else has seen"
+    ]
+   },
+   "sf-enlisted": {
+    "page": 123,
+    "list": [
+     "Nowhere else can I get this experience",
+     "Don't call me sir; I work for a living"
+    ]
+   },
+   "sf-intelligence": {
+    "page": 124,
+    "list": [
+     "Trust, but verify",
+     "Insufficient information can result in disaster"
+    ]
+   },
+   "diplomat": {
+    "page": 124,
+    "list": [
+     "The right words can shape countless lives",
+     "Eventually, everyone comes back to the table to talk"
+    ]
+   },
+   "physician": {
+    "page": 125,
+    "list": [
+     "I must respect my patient's wishes",
+     "An ounce of prevention is worth a pound of cure"
+    ]
+   },
+   "scientist": {
+    "page": 125,
+    "list": [
+     "I have devoted my career to this research",
+     "With the right tools, we can solve any problem"
+    ]
+   },
+   "official": {
+    "page": 126,
+    "list": [
+     "The law should serve the needs of the people",
+     "Keeping the wheels of civilization turning is vital"
+    ]
+   },
+   "trader": {
+    "page": 126,
+    "list": [
+     "Today's strangers are tomorrow's customers",
+     "You wouldn't begrudge me a little profit in this venture?"
+    ]
+   },
+   "vigilante": {
+    "page": 12,
+    "book": "c24",
+    "list": [
+     "A law that stops me helping people is no law I wish to obey"
+    ]
+   }
+  },
+  "experience": {
+   "novice": {
+    "page": 127,
+    "list": [
+     "I must prove myself",
+     "The Galaxy isn't what I expected"
+    ]
+   },
+   "veteran": {
+    "page": 128,
+    "list": [
+     "There's not much that can surprise me anymore",
+     "You don't survive this long without facing loss"
+    ]
+   }
+  },
+  "worlds": {
+   "bajor": {
+    "page": 9,
+    "book": "c24",
+    "list": [
+     "I did things that nobody should, to defend my home"
+    ]
+   },
+   "cardassia-prime": {
+    "page": 10,
+    "book": "c24",
+    "list": [
+     "Be careful of who you trust with your secrets"
+    ]
+   },
+   "ferenginar": {
+    "page": 10,
+    "book": "c24",
+    "list": [
+     "If you can't see the cost of your actions, you're not looking hard enough"
+    ]
+   },
+   "freecloud": {
+    "page": 11,
+    "book": "c24",
+    "list": [
+     "Information is power"
+    ]
+   }
+  },
+  "species": {
+   "Andorian": {
+    "page": 100,
+    "list": [
+     "I always repay my debts",
+     "Question my word, question my honor"
+    ]
+   },
+   "Aenar": {
+    "page": 101,
+    "list": [
+     "I perceive things your eyes do not",
+     "Pacifism is not passive"
+    ]
+   },
+   "Bajoran": {
+    "page": 102,
+    "list": [
+     "I help others to be closer to the Prophets",
+     "Survival at any cost"
+    ]
+   },
+   "Betazoid": {
+    "page": 103,
+    "list": [
+     "I can feel your pain",
+     "Do not be what others expect you to be"
+    ]
+   },
+   "Cardassian": {
+    "page": 104,
+    "list": [
+     "State above family; family above self",
+     "If you don't want me knowing, hide it better"
+    ]
+   },
+   "Denobulan": {
+    "page": 105,
+    "list": [
+     "There's always someone new to meet",
+     "My patience exceeds your stubbornness"
+    ]
+   },
+   "Ferengi": {
+    "page": 106,
+    "list": [
+     "Opportunity plus instinct equals profit",
+     "The riskier the road, the greater the profit"
+    ]
+   },
+   "Human": {
+    "page": 107,
+    "list": [
+     "Learn something new every day",
+     "I believe in what the Federation stands for"
+    ]
+   },
+   "Klingon": {
+    "page": 108,
+    "list": [
+     "It is a good day to die!",
+     "Revenge is a dish best served cold"
+    ]
+   },
+   "Orion": {
+    "page": 109,
+    "list": [
+     "Everything has a price",
+     "I am not who you expect me to be"
+    ]
+   },
+   "Romulan": {
+    "page": 110,
+    "list": [
+     "Secrecy is a shield against betrayal",
+     "Even my secrets have secrets!"
+    ]
+   },
+   "Tellarite": {
+    "page": 111,
+    "list": [
+     "No notion is above proper scrutiny",
+     "An idea left unchallenged can be dangerous"
+    ]
+   },
+   "Trill": {
+    "page": 112,
+    "list": [
+     "What can I discover today?",
+     "Who I was is only part of who I am"
+    ]
+   },
+   "Vulcan": {
+    "page": 113,
+    "list": [
+     "Logic is the beginning of wisdom, not the end",
+     "In accepting the inevitable, one finds peace"
+    ]
+   }
   }
  },
  "notes": [

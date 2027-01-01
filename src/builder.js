@@ -252,8 +252,25 @@ const sugg = (key, list) =>
   html`<div class="sugg">${list.map(f => html`<button type="button" data-sugg="${raw(key)}" data-val="${f}">${f}</button>`)}</div>`;
 // real examples from the books, never our own (the owner, 01-01): plain lines under the box with their page, so they don't read
 // as a list to pick from. data/lifepath.json examples; tools/suggest_test.py checks each against its page
-const egs = (list, page) => html`<div class="egs"><p class="sub">Examples from Core ${pg(page)}</p>${list.map(x => html`<p>${x}</p>`)}</div>`;
-const egVal = k => egs(LP.examples.values[k], LP.examples.values.page);
+const SHORT = {core: "Core", species: "Species Sourcebook", c24: "24th Century"};
+const egs = (list, page, who, book) => html`<div class="egs"><p class="sub">${who ? who + (list.length === 1 ? " example, " : " examples, ") : "Examples from "}${SHORT[book || "core"]} ${pg(page, book)}</p>${list.map(x => html`<p>${x}</p>`)}</div>`;
+// the ones that fit what was picked come first: the species' own, the world's, the career's, the experience level's
+const egFor = (group, key, who) => {
+  const e = LP.examples[group][key];
+  return e ? egs(e.list, e.page, who, e.book) : "";
+};
+const egSpecies = l => l.filter(Boolean).map(s => egFor("species", s.name, s.name) || html`<div class="egs"><p class="sub">${s.name} examples are in the ${SHORT[spBook(s)]} ${pg(s.page, spBook(s))}</p></div>`).join("");
+const egVal = k => {
+  const r = derive(),
+    first = {
+      env: () => egSpecies([r.species, r.species2]) + egFor("worlds", d.env.id, (LP.environments.find(x => x.id === d.env.id) || {}).name),
+      car: () => egFor("careers", d.car.id, (LP.careers.find(x => x.id === d.car.id) || {}).name),
+      exp: () => egFor("experience", d.exp.id, (LP.experience.find(x => x.id === d.exp.id) || {}).name),
+      aao: () => egSpecies([aaoSp(), aaoSp2()]),
+      fin: () => ""
+    }[k]();
+  return raw(first + egs(LP.examples.values[k === "aao" ? "fin" : k], LP.examples.values.page, first ? "More" : ""));
+};
 const issues = st => {
   const r = derive();
   return r.issues[st] || [];
@@ -645,7 +662,7 @@ const VIEWS = {
         <p>${c.split === "44" ? "One at 4:" : "At 5:"}</p><div class="row">${D.map(k => pick("aao.d1", k, c.d1 === k))}</div>
         <p>${c.split === "44" ? "The other at 4:" : "At 3:"}</p><div class="row">${D.filter(k => k !== c.d1).map(k => pick("aao.d2", k, c.d2 === k))}</div>
         <p class="sub">A Starfleet officer's first one usually matches their division, such as Medicine for a doctor. The other four stay blank until they come up in play.</p>`)}
-      ${sec(5, "One value", str(c.value), html`${txt("aao.value", "Value", c.value, "", "")}${egVal("fin")}`)}
+      ${sec(5, "One value", str(c.value), html`${txt("aao.value", "Value", c.value, "", "")}${egVal("aao")}`)}
       ${sec(6, "The rest", false, html`<div class="ways">
         <button type="button" class="opt" data-act="fillLater" aria-pressed="${String(!c.fill)}"><b>Leave the rest for play</b><span class="sub">Still open: ${cipOpenText({values: 3, focuses: 6, talents: 4, depts: CIP.later})}. Each one gets named when it first matters.</span></button>
         <button type="button" class="opt" data-act="fillNow" aria-pressed="${String(!!c.fill)}"><b>Fill in everything now</b><span class="sub">Three more values, six focuses, four talents and the other departments. Anything you skip stays open.</span></button></div>
