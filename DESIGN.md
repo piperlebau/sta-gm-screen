@@ -102,14 +102,12 @@ How each seat is briefed: "Briefing the council", below.
 
 **Finished screens** (Piper, 12-31): before a big update of the live pages, three separate Claude agents with no chat and no
 code context use the real app, one job each. Say they are Claude agents, not people.
-- GM: run a fight, a social scene and a ship battle with players waiting, with printed NPCs such as the Ferengi Menial.
-- Player: on a phone, take turns, play a supporting character, get hurt, look up their own talents.
-- Designer: an experienced UI/UX designer and front-end developer, so two passes, looks and usability (the owner, 2027-01-01). Usability
-  means doing real tasks and counting taps and scrolling, thumb reach, target sizes, what you can undo, keyboard and screen reader use, text
-  size at 200 percent, contrast, the on-screen keyboard, and what happens when something goes wrong.
-- Designer: open every kind of card, list and window on every page; look for dead ends, mixed labels and layout faults,
-  and for things that should share a template. Compare with the owner's LCARS reference images (she gave 19 on 12-29; they
-  are other people's art, so they are never in this repo: ask her for them).
+What the three should have touched between them by the end (the lead's checklist, not theirs: if something here wasn't tried, ask a seat to put
+themselves in that situation): a fight, a social scene and a ship battle with players waiting, printed NPCs; on a phone, taking turns, playing a
+supporting character, getting hurt, looking up talents; every kind of card, list and window, real tasks measured in taps and scrolling, target
+sizes, contrast, keyboard and screen reader, text at 200 percent, the on-screen keyboard, undo. The designer gets the owner's LCARS reference
+pictures (other people's art, never in this repo: ask her for them).
+
 **Briefing the council** (the owner, 2027-01-01; for every seat, every time, mockups and finished screens alike)
 - Who they are: the GM is an experienced gamemaster about to run a campaign; the player is new, on a phone, and hasn't read the book; the
   designer is an experienced UI/UX designer and front-end developer, who looks at usability as well as looks.
@@ -120,11 +118,9 @@ code context use the real app, one job each. Say they are Claude agents, not peo
 - Ground rules only: how to open it, what not to touch, say how you know each thing (saw it, tried it, read the page, experience), and what
   you didn't try.
 - Checking rules against pages is a separate job for a book checker, with its own brief.
-- Afterwards ask each one: "What did you leave out, and is anything you told me wrong?" On 01-01 that produced the worst findings and five corrections.
+- Afterwards ask each one: "What did you leave out, and is anything you told me wrong?" On 01-01 that produced the worst findings, and several corrections to what they had said.
 - The lead checks each finding in the app before repeating it to her.
-Each reports every place they got stuck, guessed or needed the book, with a picture, and lists what they didn't open. Check
-each finding against the app before changing anything, fix the clear ones, search every screen for the same kind (check 3),
-and bring her the real choices.
+Then fix the clear ones, search every screen for the same kind (check 3), and bring her the real choices.
 
 ## Layout (fresh layout, approved 2026-11-26: canvas "GM screen at 1280×670: fresh layout")
 
