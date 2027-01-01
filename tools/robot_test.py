@@ -41,7 +41,7 @@ window.R = {
   check(el, k, was, before, st) {
     const now = R.leaves(), foot = document.querySelector('#nav').getBoundingClientRect().top, own = el.dataset.set || el.dataset.sel || el.dataset.text || (el.dataset.tal ? 'fin.talents' : el.dataset.imp ? 'species.implants' : el.dataset.move ? 'fin.' + el.dataset.move : el.dataset.cap ? 'car.attrs' : el.dataset.roll ? el.dataset.roll.replace(/^ev(\d)$/, 'ev.$1') + '.id' : el.dataset.act === 'talAgain' ? 'fin.talents' : el.dataset.act === 'clearMoveA' ? 'fin.moveA' : el.dataset.act === 'clearMoveD' ? 'fin.moveD' : el.dataset.sugg || '');
     // nothing disappears by itself: not what was tapped, and not a pick taken off on purpose
-    const unfit = el.closest('[data-unfit]') || el.__unfit, mine = own.replace(/^(car\.focuses|fin\.focuses)\.\d+$/, '$1');
+    const unfit = el.closest('[data-unfit]') || el.__unfit || / #\d+$/.test(el.dataset.tal || ''),  /* a second copy taken off turns back into its Take again button */ mine = own.replace(/^(car\.focuses|fin\.focuses)\.\d+$/, '$1');
     const gone = Object.keys(was).filter(p => !(p in now) && !(own && (p === own || p.startsWith(mine + '=') || p.startsWith(own + '.')))), other = Object.keys(was).filter(p => p in now && now[p] !== was[p] && p !== own && !(own && p.startsWith(own)));
     const lost = gone.concat(other);
     if (lost.length && !R.told()) R.say('lost', R.name(el) + ' took away ' + lost.slice(0, 3).join(', ') + ' without a word');

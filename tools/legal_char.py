@@ -77,7 +77,12 @@ def legal(sheet, draft, data):
     ch = {"at": at, "dp": dp, "traits": sheet["traits"] + [TRAITS[s] for s in sp if s in TRAITS], "have": have, "species": sp + [ORIGINAL[s] for s in sp if s in ORIGINAL], "veteran": vet, "role": role}
     for s in sp[:1]:
         want = data["species"][s].get("trait") or s
-        if want not in sheet["traits"]: bad.append(f"the {want} trait is missing (p. 99)")
+        own = str(((draft.get("species") or {}).get("asks") or {}).get("type") or "").strip()  # an android or a cetacean may name its own (Species pp. 10 and 30)
+        if want not in sheet["traits"] and not (s in ("Android", "Cetacean") and own in sheet["traits"]): bad.append(f"the {want} trait is missing (p. 99)")
+    if "Liberated Borg" in sp[:1] and len(sp) < 2: bad.append("a Liberated Borg with one species (Species p. 76)")
+    if "Lanthanite" in sp[:1] and not vet: bad.append("a Lanthanite who isn't a Veteran (Species p. 74)")
+    for n in FREE.get(sp[0] if sp else "", []):
+        if n not in have: bad.append(f"{n} missing: the species ability gives it")
     chosen = list((draft.get("fin") or {}).get("talents") or [])
     need = 4 - (1 if nov or vet else 0)
     if len(chosen) != need: bad.append(f"{len(chosen)} talents chosen, not {need} (pp. 127, 128 and 132)")
@@ -98,6 +103,10 @@ def legal(sheet, draft, data):
     R = data["ranks"]; rank = sheet.get("rank") or ""
     if rank and nov and rank in R["officer"] and R["officer"].index(rank) > R["officer"].index(R["untappedMax"]["officer"]): bad.append(f"a Novice ranked {rank} (p. 127)")
     if rank and vet and rank in R["officer"] and R["officer"].index(rank) < R["officer"].index(R["veteranMin"]["officer"]): bad.append(f"a Veteran ranked only {rank} (p. 128)")
+    car = (draft.get("car") or {}).get("id") or ""
+    if rank in R["enlisted"] and car.startswith("sf-") and car != "sf-enlisted": bad.append(f"an officer ranked {rank} (p. 140)")
+    if rank == "Cadet" and car == "sf-enlisted": bad.append("an enlisted Cadet (p. 140)")
+    if rank and nov and rank in R["enlisted"] and R["enlisted"].index(rank) > R["enlisted"].index(R["untappedMax"]["enlisted"]): bad.append(f"a Novice ranked {rank} (p. 127)")
     if rank and vet and rank == "Cadet": bad.append("a Veteran ranked Cadet (p. 128)")
     return bad
 def best(tal, n, chosen, sp):

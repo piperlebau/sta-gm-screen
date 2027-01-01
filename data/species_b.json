@@ -135,7 +135,8 @@
    }
   ],
   "notes": "Lifepath characters always pick the Veteran option at Step Five.",
-  "book": "species"
+  "book": "species",
+  "exp": "veteran"
  },
  {
   "id": "liberated-borg",
@@ -240,7 +241,8 @@
   ],
   "traits2": [
    "Cyborg"
-  ]
+  ],
+  "mixNeed": "Your species before the Borg assimilated you"
  },
  {
   "id": "lurian",
@@ -885,7 +887,11 @@
    }
   ],
   "notes": "Some Vorta may buy Telepathy or Psychokinesis talents; special Vorta lifepath rules apply.",
-  "book": "species"
+  "book": "species",
+  "opens": [
+   "Telepathy",
+   "Psychokinesis"
+  ]
  },
  {
   "id": "xahean",

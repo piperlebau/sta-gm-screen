@@ -146,6 +146,7 @@ function makeLifepath(LP, SPECIES, TALENTS) {
       if ((d.car.focuses || []).filter(Boolean).length < 3) need("car", "Name three focuses.");
       r.focuses.push(...(d.car.focuses || []).slice(0, 3));
       r.traits.push(d.car.trait || c.trait);
+      if (c.trait2 && d.car.trait2) r.traits.push(d.car.trait2); // the Sciences track's specialty, beside Starfleet Officer (Core p. 122)
       r.values.push(d.car.value || "");
     }
     const ex = LP.experience.find(x => x.id === d.exp.id);
@@ -153,6 +154,7 @@ function makeLifepath(LP, SPECIES, TALENTS) {
     else {
       r.values.push(d.exp.value || "");
       if (ex.talent) r.talentsAuto.push(ex.talent);
+      if (sp && sp.exp && ex.id !== sp.exp) need("exp", sp.name + "s are always " + LP.experience.find(x => x.id === sp.exp).name + "s. Choose " + LP.experience.find(x => x.id === sp.exp).name + "."); // Species p. 74
       if (ex.id === "novice" && !d.exp.untapped) need("exp", "Pick the attribute for Untapped Potential.");
     }
     (d.ev || []).slice(0, 2).forEach((e, i) => {

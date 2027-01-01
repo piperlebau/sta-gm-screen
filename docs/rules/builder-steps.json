@@ -112,6 +112,21 @@
     "id": "species-group",
     "must": "Says any species can appear in any era if the group agrees",
     "from": "Species p. 4"
+   },
+   {
+    "id": "species-asks",
+    "must": "What a species asks its player: two traits for a variant, an android's or a cetacean's own trait name, a hologram's second trait, a Benzite's breathing apparatus and the like",
+    "from": "Species pp. 8, 10, 16, 30, 50; the book check, 2027-01-01"
+   },
+   {
+    "id": "species-given",
+    "must": "A talent the species ability gives is on the character, and isn't offered as a pick",
+    "from": "Core p. 101, Species pp. 38 and 80"
+   },
+   {
+    "id": "species-borg",
+    "must": "A Liberated Borg must have a second species",
+    "from": "Species p. 76"
    }
   ]
  },
@@ -352,6 +367,11 @@
     "id": "car-egs",
     "must": "Example values for the career picked, with their page",
     "from": "Core pp. 121 to 126; the owner, 2027-01-01"
+   },
+   {
+    "id": "car-trait2",
+    "must": "Starfleet Sciences: an optional second trait beside Starfleet Officer",
+    "from": "Core p. 122"
    }
   ]
  },
@@ -397,6 +417,16 @@
     "id": "exp-egs",
     "must": "Example values for Novice and Veteran, with their page",
     "from": "Core pp. 127 and 128; the owner, 2027-01-01"
+   },
+   {
+    "id": "exp-always",
+    "must": "A Lanthanite can only be a Veteran, and the step says so",
+    "from": "Species p. 74"
+   },
+   {
+    "id": "exp-dirt",
+    "must": "A Veteran Horta chooses Veteran or Old as Dirt",
+    "from": "Species p. 53"
    }
   ]
  },
@@ -547,6 +577,16 @@
     "id": "tal-first",
     "must": "Ones already taken can be seen without hunting for them",
     "from": "builder (found by the checklist review, 2027-01-01)"
+   },
+   {
+    "id": "tal-builds",
+    "must": "A talent that builds on another needs it, whatever the GM allows",
+    "from": "Species p. 71, Core p. 156"
+   },
+   {
+    "id": "tal-trait",
+    "must": "A talent that gives a trait puts it on the character",
+    "from": "Core pp. 154 and 155, Species pp. 25 and 81"
    }
   ]
  },
@@ -572,6 +612,11 @@
     "id": "per-extra",
     "must": "The Expert's and Orb Experience's extra values, and Warrior's Spirit's blade, when they apply",
     "from": "Core pp. 138, 151 and 153"
+   },
+   {
+    "id": "per-rank-who",
+    "must": "Officers get officer ranks, enlisted crew theirs first, and civilians a title",
+    "from": "Core pp. 123 and 140"
    }
   ]
  },
@@ -701,24 +746,6 @@
   },
   {
    "step": "species",
-   "must": "Liberated Borg are always mixed heritage: a second species must be picked",
-   "from": "Species p. 76",
-   "now": "Optional"
-  },
-  {
-   "step": "exp",
-   "must": "Lanthanites are always Veterans",
-   "from": "Species p. 74",
-   "now": "Said on Start only"
-  },
-  {
-   "step": "species",
-   "must": "A variant species gives both its traits",
-   "from": "Species p. 8",
-   "now": "One trait for Human Augment and Klingon QuchHa'"
-  },
-  {
-   "step": "species",
    "must": "A character can take the Augment or Cyborg trait",
    "from": "Core p. 114",
    "now": "Not offered"
@@ -736,34 +763,10 @@
    "now": "Not shown"
   },
   {
-   "step": "car",
-   "must": "Starfleet Sciences: an optional second trait for the specialty",
-   "from": "Core p. 122",
-   "now": "Mentioned; one box"
-  },
-  {
-   "step": "exp",
-   "must": "Horta Veterans may take Old as Dirt in place of Veteran",
-   "from": "Species p. 53",
-   "now": "Only as well as it"
-  },
-  {
    "step": "ev",
    "must": "More than two events, mixing their gains, with the same totals",
    "from": "Core pp. 98 and 129",
    "now": "Two only"
-  },
-  {
-   "step": "tal",
-   "must": "Talents that give a trait add it (Joined, Sensory Replacement)",
-   "from": "Core pp. 154 and 155",
-   "now": "Not added"
-  },
-  {
-   "step": "tal",
-   "must": "Personal Effects: name the item",
-   "from": "Core p. 150",
-   "now": "Nowhere to name it"
   },
   {
    "step": "per",

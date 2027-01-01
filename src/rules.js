@@ -659,6 +659,7 @@ function talentReq(req, who) {
     have = w.have && w.have.map(plain),
     allow = /gamemaster's permission|GM permission/i.test(q), // the GM may waive it
     wait = [];
+  let hard = false; // a talent it builds on can't be waived: Natural Bond needs Empathy, whoever takes it (Species p. 71)
   // one condition: true, false, or null when it can't be judged here
   const one = s => {
     const c = low(s).trim(),
@@ -678,7 +679,10 @@ function talentReq(req, who) {
       if (!w.role) wait.push(s.trim());
       return !w.role || low(w.role) === (role[1] || role[2]);
     }
-    if (/ talent$/.test(c) || c === "telepathy") return have ? have.includes(c.replace(/ talent$/, "")) : null;
+    if (/ talent$/.test(c) || c === "telepathy") {
+      if (have && !have.includes(c.replace(/ talent$/, ""))) hard = true;
+      return have ? have.includes(c.replace(/ talent$/, "")) : null;
+    }
     if (/^veteran/.test(c)) return w.veteran == null ? null : !!w.veteran;
     if (/ trait$/.test(c) || /^(augment|cyborg)$/.test(c)) return w.traits ? w.traits.some(t => low(t).includes(c.replace(/ trait$/, ""))) : null;
     if (/ female$/.test(c)) return isSp(c.replace(/ female$/, "")) ? null : false; // Pheromones (p. 153): nothing here says which
@@ -697,7 +701,7 @@ function talentReq(req, who) {
         .map(c => or(c.split(/ or /i).map(alt => and(alt.split(/ and (?!at least)/i).map(one)))))
     );
   if (res) return wait.length ? {ok: true, role: wait[0].replace(/ role$/, ""), why: q} : {ok: true};
-  return res === false && !allow ? {ok: false, why: q} : {ok: false, gm: true, why: q};
+  return res === false && (!allow || hard) ? {ok: false, why: q} : {ok: false, gm: true, why: q};
 }
 // ---- saucer separation (Core p. 196). "Saucer Separation and Reconnection" (the Galaxy): the sections keep the systems,
 // talents and weapons, and rejoin with a major action. "Saucer Separation" (Constitution, Excelsior and others): an

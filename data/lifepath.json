@@ -455,7 +455,7 @@
    ],
    "cap4": true,
    "track": "sciences",
-   "traitNote": "You may also take a trait for your specialty, such as Physician.",
+   "trait2": "Your specialty, such as Physician or Psychiatrist.",
    "valueHint": "A belief you formed at the Academy."
   },
   {

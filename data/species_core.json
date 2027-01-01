@@ -23,6 +23,12 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Telepathic",
+   "grants": {
+    "pick": 1,
+    "from": [
+     "Telepathy"
+    ]
+   },
    "effect": "{They} have the Telepathy talent: {they} sense the minds nearby and can read their thoughts. {Their} people think it very wrong to read a mind without permission."
   },
   "talents": [],

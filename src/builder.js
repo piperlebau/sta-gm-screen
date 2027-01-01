@@ -99,7 +99,8 @@ function derive() {
   brings(r, d.species, d.fin);
   r.misfits = (d.fin.talents || []).map(n => ({n, why: misfit(n, d.fin.talents, r)})).filter(x => x.why);
   r.issues = withTalents(r, "fin", d.fin.talents, r.talentNeed);
-  if (d.fin.rank && d.exp.id && !rankOk(d.fin.rank)) (r.issues.per = r.issues.per || []).push("Choose a rank a " + (d.exp.id === "novice" ? "Novice" : "Veteran") + " can have: not " + d.fin.rank + ".");
+  const rk = d.fin.rank && rankNo(d.fin.rank);
+  if (rk) (r.issues.per = r.issues.per || []).push(rk);
   return r;
 }
 // what the species and the talents add to the character: a variant's second trait (Species p. 8), the choices a species asks for, and
@@ -108,9 +109,14 @@ function brings(r, from, scope) {
   const have = () => r.traits.map(t => String(t).toLowerCase()),
     add = t => t && !have().includes(String(t).toLowerCase()) && r.traits.push(t);
   r.asks = [];
+  if (r.species && r.species.mixNeed && !r.species2) r.asks.push({label: r.species.mixNeed}); // Species p. 76
   [r.species, r.species2].filter(Boolean).forEach((sp, i) => {
     list(sp.traits2).forEach(add);
     if (!i) list(sp.asks).forEach(q => {
+        const own = q.what === "text" && String((from.asks || {})[q.id] || "").trim();
+        if (own && q.replace) r.traits[0] = own;
+        else if (own) add(own);
+        if (q.what === "text") return;
         const v = (from.asks || {})[q.id],
           o = list(q.list).find(x => x.name === v);
         if (o) add(o.trait);
@@ -601,7 +607,7 @@ const VIEWS = {
       const ap = d.car.attrs || {},
         used = Object.values(ap).reduce((s, n) => s + n, 0);
       h += html`<h3>${c.name} ${pg(c.page, c.book)}</h3>
-        ${txt("car.trait", "Trait", d.car.trait || c.trait, c.trait, c.traitNote)}${txt("car.value", "Value (you can leave this for later)", d.car.value, "", c.valueHint)}${egVal("car")}
+        ${txt("car.trait", "Trait", d.car.trait || c.trait, c.trait, c.traitNote)}${c.trait2 ? txt("car.trait2", "Second trait (optional)", d.car.trait2, "", c.trait2) : ""}${txt("car.value", "Value (you can leave this for later)", d.car.value, "", c.valueHint)}${egVal("car")}
         <p>Attribute points: ${raw(3 - used)} left. Either +1 to three attributes, or +2 to one and +1 to another.${c.attrNeed ? raw(" At least one must be " + c.attrNeed.map(cap).join(" or ") + ".") : ""}
         </p><div class="grid6 pts">
         ${A.map(a => html`<span><span>${cap(a)} ${ap[a] ? raw("+" + ap[a]) : ""}</span><span><button type="button" class="pick" data-cap="${raw(a)}" data-n="-1" aria-label="Less ${raw(a)}"${ap[a] ? "" : " disabled"}>−</button> <button type="button" class="pick" data-cap="${raw(a)}" data-n="1" aria-label="More ${raw(a)}"${used >= 3 || (ap[a] || 0) >= 2 ? " disabled" : ""}>+</button></span></span>`)}
@@ -623,14 +629,17 @@ const VIEWS = {
     return h;
   },
   exp() {
-    const e = LP.experience.find(x => x.id === d.exp.id);
+    const e = LP.experience.find(x => x.id === d.exp.id),
+      sp = spOf(d.species.id),
+      only = sp && sp.exp,
+      as = vetAs();
     let h = html`<h2>Experience</h2>
-      <p>How far along your career you are. You gain a value and a talent. Choose this rather than rolling. ${pg(127)}</p><div class="opts">
-      ${LP.experience.map(x => opt("exp.id", x, x.id === d.exp.id))}</div>`;
+      <p>How far along your career you are. You gain a value and a talent. Choose this rather than rolling. ${pg(127)}</p>${only ? html`<p>${sp.name}s are always ${LP.experience.find(x => x.id === only).name}s. ${pg(74, "species")}</p>` : ""}<div class="opts">
+      ${LP.experience.map(x => (only && x.id !== only && x.id !== d.exp.id ? raw(String(opt("exp.id", x, false)).replace("<button ", "<button disabled ")) : opt("exp.id", x, x.id === d.exp.id)))}</div>`;
     if (e) {
       const t = LP.experienceTalents.find(x => x.id === e.talent);
       h += html`<h3>${e.name} ${pg(e.page)}</h3>
-        ${txt("exp.value", "Value (you can leave this for later)", d.exp.value, "", e.value)}${egVal("exp")}${t ? abilityHtml({name: t.name}, {kind: "pc"}) : html`<p class="sub">Talent: any one you qualify for, picked in the Talents step, at the end.</p>`}${e.id === "novice" ? html`<p>Untapped Potential attribute:</p><div class="row">${A.map(a => pick("exp.untapped", a, d.exp.untapped === a))}</div>` : ""}`;
+        ${txt("exp.value", "Value (you can leave this for later)", d.exp.value, "", e.value)}${egVal("exp")}${t && sp && sp.vetAs && e.id === "veteran" ? html`<p class="lab">Your talent</p><div class="row">${pick("exp.as", "", !as, t.name)}${pick("exp.as", sp.vetAs, !!as, sp.vetAs)}</div>` : ""}${t ? abilityHtml({name: as || t.name}, as ? {kind: "pc", species: sp.name} : {kind: "pc"}) : html`<p class="sub">Talent: any one you qualify for, picked in the Talents step, at the end.</p>`}${e.id === "novice" ? html`<p>Untapped Potential attribute:</p><div class="row">${A.map(a => pick("exp.untapped", a, d.exp.untapped === a))}</div>` : ""}`;
     }
     return h;
   },
@@ -753,7 +762,7 @@ const VIEWS = {
       h += html`<h3>Focuses</h3><p>You finish with ${r.focusNeed > F.focuses ? html`${raw(r.focusNeed)} focuses: six, plus ${raw(r.focusNeed - F.focuses)} from your species, talents or role` : "six focuses"}. Name ${raw(r.focusNeed - nf)} more. ${pg(132)}</p>
         ${raw(Array.from({length: r.focusNeed - nf}, (_, i) => txt("fin.focuses." + i, "Focus " + (nf + i + 1), (d.fin.focuses || [])[i], "")).join(""))}`;
     h += html`${nf < r.focusNeed ? html`<h3>Talents</h3>` : ""}
-      <p>Pick ${raw(r.talentNeed)} talents. ${pg(132)}${r.talentsAuto.length ? html` You also have ${r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name).join(" and ")}, from your Experience step.` : ""}${r.species && r.species.name === "Human Augment" ? " You may take one or two more that need the Augment trait." : ""}</p>
+      <p>Pick ${raw(r.talentNeed)} talents. ${pg(132)}${r.talentsAuto.length ? html` You also have ${autoNames(r).join(" and ")}, from your Experience step.` : ""}${r.species && r.species.name === "Human Augment" ? " You may take one or two more that need the Augment trait." : ""}</p>
       <div class="talBar" id="talBar"><b>${raw(list(d.fin.talents).length)} of ${raw(r.talentNeed)}</b>${list(d.fin.talents).filter(n => talBase(n) === n).map(n => html`<button type="button" data-act="talGo" data-n="${n}">${shortTal(n)}</button>`)}</div>${talentList(r)}`;
     return h;
   },
@@ -771,8 +780,7 @@ const VIEWS = {
       )}</select>${d.fin.role ? raw((x => html`<p class="sub">${x.benefit} ${pg(x.page)}</p>`)(LP.roles.find(x => x.id === d.fin.role))) : ""}${
         d.fin.role === "expert" ? txt("fin.roleValue", "The Expert's extra value", d.fin.roleValue, "", "What your work means to you. You can leave it to decide in play.") : ""
       }${(d.fin.talents || []).includes("Warrior's Spirit") ? html`<label for="wsBlade">Warrior's Spirit: your standard-issue blade</label><select id="wsBlade" data-sel="fin.batleth"><option value=""${d.fin.batleth ? "" : " selected"}>Mek'leth (a blade)</option><option value="1"${d.fin.batleth ? " selected" : ""}>Bat'leth (a heavy blade)</option></select><p class="sub">${pg(153)}</p>` : ""}${(d.fin.talents || []).includes("Orb Experience") ? txt("fin.orbValue", "Orb Experience's extra value", d.fin.orbValue, "", "A prophecy or insight from your vision (Core p. 151). You can leave it to decide in play.") : ""}
-      <label for="rank">Rank (Starfleet and military)</label><select id="rank" data-sel="fin.rank">
-      <option value="">None, or decide at the table</option>${rankOpts(r)}</select><p class="sub">${pg(LP.ranks.page)}</p>
+      ${raw(rankHtml())}
       <label for="t-notes">Notes (optional)</label><textarea id="t-notes" data-text="fin.notes">${d.fin.notes || ""}</textarea>`;
     return h;
   },
@@ -838,37 +846,48 @@ const VIEWS = {
       </div>`;
   }
 };
-// Novices stop at a rank and Veterans start at one (Core pp. 127 and 128)
-function rankOk(x) {
+// a Horta who is a Veteran may have Old as Dirt in place of the Veteran talent (Species p. 53)
+const vetAs = () => {
+  const sp = spOf(d.species.id);
+  return sp && sp.vetAs && d.exp.id === "veteran" && d.exp.as === sp.vetAs ? sp.vetAs : "";
+};
+// the talents the Experience step gives, by name
+const autoNames = r => list(r.talentsAuto).map(t => (t === "veteran" && vetAs()) || (LP.experienceTalents.find(x => x.id === t) || {}).name).filter(Boolean);
+// who has which ranks (Core pp. 120 to 126 and 140): the Academy's graduates are officers; enlisted crew have their own, and a few earn a
+// commission (p. 123); civilians usually have
+// none, but may have a title, or a commission (p. 123). Novices stop at a rank and Veterans start at one (pp. 127 and 128)
+const isCivil = () => !!d.car.id && !/^sf-/.test(d.car.id);
+function rankLists() {
   const R = LP.ranks,
-    ex = d.exp.id;
-  if (x === "Cadet") return ex !== "veteran";
-  return ["officer", "enlisted"].some(k => {
-    const i = R[k].indexOf(x);
-    return i >= 0 && (ex !== "novice" || i <= R[k].indexOf(R.untappedMax[k])) && (ex !== "veteran" || i >= R[k].indexOf(R.veteranMin[k]));
-  });
+    ex = d.exp.id,
+    ok = k => R[k].filter((x, i) => (ex !== "novice" || i <= R[k].indexOf(R.untappedMax[k])) && (ex !== "veteran" || i >= R[k].indexOf(R.veteranMin[k]))),
+    off = ["Officers", ok("officer")],
+    enl = ["Enlisted", ok("enlisted")],
+    // Cadet (p. 140): a Starfleet Academy student, below Ensign; not for a Veteran, whose lowest officer rank is higher
+    cad = ex === "veteran" ? [] : [["Starfleet Academy", ["Cadet"]]];
+  if (isCivil()) return [off, enl];
+  return d.car.id === "sf-enlisted" ? [enl, ["Officers, with a commission earned since", ok("officer")]] : d.car.id ? cad.concat([off]) : cad.concat([off, enl]);
 }
-function rankOpts(r) {
-  const R = LP.ranks,
-    off = R.officer,
-    enl = R.enlisted,
-    ex = d.exp.id;
-  const ok = (list, kind) =>
-    list.filter(
-      (x, i) => (ex !== "novice" || i <= list.indexOf(R.untappedMax[kind])) && (ex !== "veteran" || i >= list.indexOf(R.veteranMin[kind]))
-    );
-  // Cadet (p. 140): a Starfleet Academy student, below Ensign; not for a Veteran, whose lowest officer rank is higher
-  return html`${ex !== "veteran" ? html`<optgroup label="Starfleet Academy"><option${d.fin.rank === "Cadet" ? " selected" : ""}>Cadet</option></optgroup>` : ""}<optgroup label="Officers">${ok(off, "officer").map(x => html`<option${x === d.fin.rank ? " selected" : ""}>${x}</option>`)}
-    </optgroup><optgroup label="Enlisted">${ok(enl, "enlisted").map(x => html`<option${x === d.fin.rank ? " selected" : ""}>${x}</option>`)}
-    </optgroup>`;
+// why this rank can't be theirs, or ""
+function rankNo(x) {
+  const all = LP.ranks.officer.concat(LP.ranks.enlisted, "Cadet");
+  if (rankLists().some(l => l[1].includes(x)) || (isCivil() && !all.includes(x))) return "";
+  const ex = d.exp.id === "novice" ? "a Novice" : d.exp.id === "veteran" ? "a Veteran" : "";
+  return "Choose another rank. " + (!all.includes(x) ? x + " isn't a Starfleet rank." : LP.ranks.enlisted.includes(x) && !isCivil() && d.car.id !== "sf-enlisted" ? x + " is an enlisted rank, and the Academy trains officers." : x + " isn't a rank for " + (ex || "you") + ".");
 }
+const rankHtml = () =>
+  isCivil()
+    ? html`${txt("fin.rank", "Title or rank (optional)", d.fin.rank, "")}<p class="sub">Most civilians have no rank, but you can have a title, such as Doctor or Professor. You can also have a Starfleet commission, such as Lieutenant. ${pg(123)} ${pg(LP.ranks.page)}</p>`
+    : html`<label for="rank">Rank</label><select id="rank" data-sel="fin.rank"><option value="">None, or decide at the table</option>${d.fin.rank && rankNo(d.fin.rank) ? html`<option selected>${d.fin.rank}</option>` : ""}${rankLists().map(
+        ([g, l]) => html`<optgroup label="${g}">${l.map(x => html`<option${x === d.fin.rank ? " selected" : ""}>${x}</option>`)}</optgroup>`
+      )}</select><p class="sub">${pg(LP.ranks.page)}</p>`;
 // talent requirements: departments and attributes are checked; species, traits and the rest are shown for the GM to judge
 // a variant (Blue Orion, Human Augment, Klingon QuchHa') may also take its original species' talents (Species p. 8)
 const spVariantOf = s =>
   s ? list(SPECIES).filter(o => o !== s && o.name !== s.name && (list(s.also).includes(o.name) || new RegExp("(^|[\\s-])" + o.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[\\s-])").test(s.name))) : [];
 function reqCheck(t, r, chosen) {
   const also = spVariantOf(r.species).concat(spVariantOf(r.species2)).map(s => s.name);
-  return talentReq(t.requirement, {species: r.species && r.species.name, species2: r.species2 && r.species2.name, also, at: r.at, dp: r.dp, traits: r.traits.filter(Boolean), have: list(chosen).concat(list(r.spTalents)), role: roleNow(), veteran: list(r.talentsAuto).includes("veteran")});
+  return talentReq(t.requirement, {species: r.species && r.species.name, species2: r.species2 && r.species2.name, also, at: r.at, dp: r.dp, traits: r.traits.filter(Boolean), have: list(chosen).concat(list(r.spTalents), autoNames(r)), role: roleNow(), veteran: list(r.talentsAuto).includes("veteran")});
 }
 function talentPool(r, all) {
   const sp = r.species,
@@ -886,7 +905,7 @@ function talentPool(r, all) {
       book: spBook(sp),
       mine: true
     }));
-  const auto = new Set(r.talentsAuto.map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name)),
+  const auto = new Set(autoNames(r)),
     free = all ? [] : list(r.spTalents); // what the species ability already gives isn't picked again (Core p. 148)
   return own.concat(
     TALENTS.filter(
@@ -988,9 +1007,7 @@ const gearLine = sg =>
 function sheetOut(r) {
   const role = LP.roles.find(x => x.id === d.fin.role),
     sp = r.species;
-  const talents = r.talentsAuto
-    .map(t => (LP.experienceTalents.find(x => x.id === t) || {}).name)
-    .filter(Boolean)
+  const talents = autoNames(r)
     .concat(list(r.spTalents), d.fin.talents || []); // the species ability's free talents too (a Betazoid's pick)
   const life = [
     sp && sp.name,
@@ -1053,7 +1070,7 @@ function grantsHtml(key, sp, chosen) {
     : html`<p class="sub">Your species ability gives you the ${ag.got.join(" and ")} talents, free.</p>`;
 }
 // what a species asks its player (data: asks): Kelpien before or after Vahar'ai, a Jelna's sex, a Benzite's breathing apparatus, an Illyrian's two
-const asksHtml = (scope, sp) => list(sp.asks).map(q => html`<p class="lab">${q.label}</p><div class="row">${(q.what === "attr" ? A.map(a => ({name: a})) : q.list).map(x => pick(scope + ".asks." + q.id, x.name, ((d[scope] || {}).asks || {})[q.id] === x.name, q.what ? cap(x.name) : x.name))}</div>`);
+const asksHtml = (scope, sp) => list(sp.asks).map(q => q.what === "text" ? txt(scope + ".asks." + q.id, q.label, ((d[scope] || {}).asks || {})[q.id] || (q.replace ? sp.trait || sp.name : ""), "", q.hint) : html`<p class="lab">${q.label}</p><div class="row">${(q.what === "attr" ? A.map(a => ({name: a})) : q.list).map(x => pick(scope + ".asks." + q.id, x.name, ((d[scope] || {}).asks || {})[q.id] === x.name, q.what ? cap(x.name) : x.name))}</div>`);
 function implantsHtml(scope, sp) {
   if (!sp || !list(sp.implants).length) return "";
   const o = scope === "aao" ? d.aao : d.species,
@@ -1065,7 +1082,7 @@ function implantsHtml(scope, sp) {
 function mixHtml(path, sp, v) {
   const id = "s-" + path.replace(".", "-"),
     other = v && v !== sp.id ? spOf(v) : null;
-  return html`<label for="${id}">Mixed heritage: the other parent's species</label><select id="${id}" data-sel="${path}"><option value="">None</option>${SPECIES.filter(
+  return html`<label for="${id}">${sp.mixNeed || "Mixed heritage: the other parent's species"}</label><select id="${id}" data-sel="${path}"><option value="">${sp.mixNeed ? "Choose" : "None"}</option>${SPECIES.filter(
     s => s.id !== sp.id && (spAllowed(s) || s.id === v)
   ).map(s => html`<option value="${s.id}"${s.id === v ? " selected" : ""}>${s.name}</option>`)}</select>${
     other

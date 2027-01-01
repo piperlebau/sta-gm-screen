@@ -32,7 +32,16 @@
   ],
   "notes": "Resistant to vacuum, disease, radiation, suffocation, toxins and telepathy; ionized atmospheres and strong electromagnetic discharges hit hard. The two construction talents exclude each other, and either needs character creation or GM permission. Trait may be renamed (Soong-type, Coppelius). Many cultures have built androids; the bioneural A500 synths of the 2380s were not sapient.",
   "traitNote": "The Android trait: highly resistant to hard vacuum, disease, radiation, suffocation, toxins and telepathy; badly affected by highly ionized atmospheres, intense electromagnetic discharges and the like.",
-  "book": "species"
+  "book": "species",
+  "asks": [
+   {
+    "id": "type",
+    "what": "text",
+    "replace": true,
+    "label": "Species trait",
+    "hint": "You can change it to your type of android, such as Soong-type Android."
+   }
+  ]
  },
  {
   "id": "aurelian",
@@ -379,7 +388,16 @@
    }
   ],
   "notes": "Trait can be renamed for a specific Cetacean species; roughly Human-sized species recommended.",
-  "book": "species"
+  "book": "species",
+  "asks": [
+   {
+    "id": "type",
+    "what": "text",
+    "replace": true,
+    "label": "Species trait",
+    "hint": "If your GM agrees, you can change it to your species of whale or dolphin."
+   }
+  ]
  },
  {
   "id": "chameloid",
@@ -490,6 +508,12 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Empath",
+   "grants": {
+    "pick": 1,
+    "from": [
+     "Empathy"
+    ]
+   },
    "effect": "{They} have the Empathy talent. {They} can also choose the Telepathy talent later, as {their} character advances."
   },
   "talents": [
@@ -705,7 +729,15 @@
    }
   ],
   "notes": "May take a second species trait for the species the hologram emulates.",
-  "book": "species"
+  "book": "species",
+  "asks": [
+   {
+    "id": "look",
+    "what": "text",
+    "label": "Second species trait (optional)",
+    "hint": "The species you were made to look like."
+   }
+  ]
  },
  {
   "id": "horta",
@@ -738,7 +770,8 @@
    }
   ],
   "notes": "Old as Dirt needs Veteran at lifepath step five (replaces the Veteran talent) or GM permission.",
-  "book": "species"
+  "book": "species",
+  "vetAs": "Old as Dirt"
  },
  {
   "id": "human-augment",

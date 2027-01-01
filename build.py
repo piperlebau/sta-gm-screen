@@ -289,7 +289,7 @@ sp = []
 for f, book in [("species_core.json", "core"), ("species_a.json", "species"), ("species_b.json", "species")]:
     for e in opt(f):
         er = ERA.get(e["name"]) or {}
-        sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents", "implants", "traits2", "also", "opens", "asks") if k in e or k not in ("traits2", "also", "opens", "asks")} | {"book": book, "era": er.get("era") or "tng", "eraFrom": era_from(er), "seen": seen_names(er.get("seen")), "eraNote": er.get("note") or ""})
+        sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents", "implants", "traits2", "also", "opens", "asks", "exp", "mixNeed", "vetAs") if k in e or k not in ("traits2", "also", "opens", "asks", "exp", "mixNeed", "vetAs")} | {"book": book, "era": er.get("era") or "tng", "eraFrom": era_from(er), "seen": seen_names(er.get("seen")), "eraNote": er.get("note") or ""})
 sp.sort(key=lambda e: e["name"])
 if ERA: assert not [e["name"] for e in sp if e["name"] not in ERA], [e["name"] for e in sp if e["name"] not in ERA]
 tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} | {"ab": ab_of(e, abil.cat_label(e.get("category")))} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "requirement", "text", "page", "book")} | {"category": "24th Century, any character", "ab": ab_of(e, "24th Century talent")} for e in C24.get("talents") or []]  # no department in the book (c24 p. 22)
