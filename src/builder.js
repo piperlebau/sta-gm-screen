@@ -229,6 +229,8 @@ const opt = (key, o, on, extra) =>
   html`<button type="button" class="opt" data-set="${raw(key)}" data-val="${o.id}" aria-pressed="${String(!!on)}"><b>
     ${o.name}${o.roll ? html` <span class="sub" style="display:inline">${Array.isArray(o.roll) ? raw(o.roll.join("–")) : raw(o.roll)}</span>` : ""}
     </b><span class="sub">${o.summary || ""}</span>${raw(extra || "")}</button>`;
+// the last row of a d20 table that ends in "Roll Again or Choose"
+const again = (roll, what) => html`<p class="optLast"><b>${raw(roll)}</b> ${what || ""}Roll again or choose</p>`;
 const txt = (key, label, val, ph, hint) =>
   html`<label for="t-${raw(key)}">${label}</label>
     <input type="text" id="t-${raw(key)}" data-text="${raw(key)}" value="${val || ""}" placeholder="${ph || ""}" maxlength="120">
@@ -284,9 +286,14 @@ function sheetBox(r) {
     ${r.traits.filter(Boolean).length ? html`<p class="sub">Traits: ${r.traits.filter(Boolean).join(", ")}</p>` : ""}${r.focuses.filter(Boolean).length ? html`<p class="sub">Focuses: ${r.focuses.filter(Boolean).join(", ")}</p>` : ""}${r.values.filter(Boolean).length ? html`<p class="sub">Values: ${r.values.filter(Boolean).join("; ")}</p>` : ""}
     </details>`;
 }
-function rollBtn(what) {
-  return html`<button type="button" class="btn" data-roll="${raw(what)}">Roll a d20</button>`;
+function rollBtn(what, label) {
+  return html`<button type="button" class="btn" data-roll="${raw(what)}">${label || "Roll a d20"}</button>`;
 }
+// a Starfleet officer's track comes from a second roll (Core p. 120)
+const trackOf = c => {
+  const t = c.track && LP.trackRoll.find(x => x.track === c.track);
+  return t ? html`<span class="sub">Track roll ${raw(t.roll.join("–"))}</span>` : "";
+};
 const VIEWS = {
   start() {
     const has = d.species.id || d.env.id || d.car.id;
@@ -357,7 +364,7 @@ const VIEWS = {
       sp = r.species;
     let h = html`<h2>Step 2: Environment</h2><p>Where you grew up. You gain a value, +1 to an attribute and +1 to a department. ${pg(115)}
       </p><div class="row">${rollBtn("env")}<span id="rollOut" class="sub" aria-live="polite">${d.env.rolled || ""}</span></div>
-      <div class="opts">${fromBook(LP.environments, "core").map(x => opt("env.id", x, x.id === d.env.id))}</div>${
+      <div class="opts">${fromBook(LP.environments, "core").map(x => opt("env.id", x, x.id === d.env.id))}${again("19–20")}</div>${
         fromBook(LP.environments, "c24").filter(x => envAllowed(x) || x.id === d.env.id).length
           ? html`${raw(bookHead)}<p class="sub">Specific worlds, open to any species. ${pg(8, "c24")}</p><div class="opts">${fromBook(
               LP.environments,
@@ -387,7 +394,7 @@ const VIEWS = {
     let h = html`<h2>Step 3: Upbringing</h2>
       <p>Your family, education and early influences, and whether you accepted them or rebelled. 3 attribute points, +1 department, a focus and a talent. ${pg(117)}
       </p><div class="row">${rollBtn("upb")}<span id="rollOut" class="sub" aria-live="polite">${d.upb.rolled || ""}</span></div>
-      <div class="opts">${LP.upbringings.map(x => opt("upb.id", x, x.id === d.upb.id))}</div>`;
+      <div class="opts">${LP.upbringings.map(x => opt("upb.id", x, x.id === d.upb.id))}${again("19–20")}</div>`;
     if (u) {
       const bon = o =>
         Object.entries(o)
@@ -409,8 +416,8 @@ const VIEWS = {
       r = derive();
     let h = html`<h2>Step 4: Career Path</h2>
       <p>Your training and profession: a trait, a value, 3 attribute points, +2 to a major department and +1 to two others, three focuses and a talent. ${pg(120)}
-      </p><div class="row">${rollBtn("car")}<span id="rollOut" class="sub" aria-live="polite">${d.car.rolled || ""}</span></div>
-      <div class="opts">${fromBook(LP.careers, "core").map(x => opt("car.id", x, x.id === d.car.id))}</div>${
+      </p><div class="row">${rollBtn("car", d.car.trackDue ? "Roll the track" : "")}<span id="rollOut" class="sub" aria-live="polite">${d.car.rolled || ""}</span></div>
+      <div class="opts">${fromBook(LP.careers, "core").map(x => opt("car.id", x, x.id === d.car.id, trackOf(x)))}${again("19–20", "on the track roll: ")}</div>${
         fromBook(LP.careers, "c24").filter(x => carAllowed(x) || x.id === d.car.id).length
           ? html`${raw(bookHead)}<div class="opts">${fromBook(LP.careers, "c24")
               .filter(x => carAllowed(x) || x.id === d.car.id)
@@ -752,7 +759,6 @@ function talentList(r) {
   return html`<label for="t-tq">Find a talent</label>
     <input type="text" id="t-tq" data-text="fin.tq" value="${d.fin.tq || ""}" placeholder="Name, department or a word in it"><div id="talList">${pool
       .filter(t => !tq || chosen.includes(t.name) || (t.name + " " + t.category + " " + (t.text || "")).toLowerCase().includes(tq))
-      .slice(0, 80)
       .map(t => {
         const on = chosen.includes(t.name);
         return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= r.talentNeed || t.chk.excl) ? " disabled" : ""}><span><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}${t.requirement ? html` <span class="sub">Needs ${t.requirement}</span>` : ""}</span>${abBody(abilityOf({name: t.name}))}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}</span>`}</span></label>${on ? raw(talChoiceHtml("fin", t.name, r.focuses)) : ""}</div>${talCopies("fin", t, chosen, r.talentNeed, r.focuses)}`;
@@ -925,7 +931,6 @@ function aaoTalents(r) {
     })()}<div id="aTalList">${pool
       .filter(t => d.aao.tAll || t.chk.ok || chosen.includes(t.name))
       .filter(t => !q || chosen.includes(t.name) || (t.name + " " + t.category + " " + (t.text || "")).toLowerCase().includes(q))
-      .slice(0, 60)
       .map(t => {
         const on = chosen.includes(t.name);
         return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-atal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= CIP.talents || t.chk.excl) ? " disabled" : ""}><span><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}${t.requirement ? html` <span class="sub">Needs ${t.requirement}</span>` : ""}</span>${abBody(abilityOf({name: t.name}))}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : "You don't meet this yet"}</span>`}</span></label>${on ? raw(talChoiceHtml("aao", t.name, r.focuses)) : ""}</div>${talCopies("aao", t, chosen, CIP.talents, r.focuses)}`;
@@ -1075,36 +1080,34 @@ $("#next").onclick = () => {
 };
 function rollFor(what) {
   const pickRange = (list, v) => list.find(x => (Array.isArray(x.roll) ? v >= x.roll[0] && v <= x.roll[1] : x.roll === v));
-  let v = d20(),
-    again = "";
-  const twice = list => {
-    let o = pickRange(list, v);
-    while (!o) {
-      again += v + ", ";
-      v = d20();
-      o = pickRange(list, v);
-    }
-    return o;
-  };
+  let v = d20();
+  // 19 and 20 on these tables are "Roll Again or Choose" (Core pp. 115, 117 and 120): the player's to settle, so nothing is picked
+  const landed = (o, name) => "Rolled " + v + ": " + (o ? name || o.name : "roll again or choose") + ".";
   if (what === "env") {
-    const o = twice(LP.environments);
-    d.env = {id: o.id, rolled: "Rolled " + (again ? again + "then " : "") + v + ": " + o.name + "."};
+    const o = pickRange(LP.environments, v);
+    d.env = {id: o && o.id, value: d.env.value, rolled: landed(o)};
   } else if (what === "upb") {
-    const o = twice(LP.upbringings);
-    d.upb = {id: o.id, rolled: "Rolled " + (again ? again + "then " : "") + v + ": " + o.name + "."};
+    const o = pickRange(LP.upbringings, v);
+    d.upb = {id: o && o.id, rolled: landed(o)};
   } else if (what === "car") {
     const tracks = LP.careers.filter(x => x.track),
       rest = LP.careers.filter(x => !x.track);
-    let o = rest.find(x => x.roll && v >= x.roll[0] && v <= x.roll[1]),
-      note = "Rolled " + v;
+    // a Starfleet officer rolls again for the track (p. 120); when that came up 19 or 20, the next roll is the track's
+    const again = d.car.trackDue;
+    let o = again ? null : rest.find(x => x.roll && v >= x.roll[0] && v <= x.roll[1]),
+      note = again ? "" : landed(o, o ? o.name : ""),
+      due = false;
     if (!o) {
-      let t = d20(),
-        tr;
-      while (!(tr = LP.trackRoll.find(x => t >= x.roll[0] && t <= x.roll[1]))) t = d20();
-      o = tracks.find(x => x.track === tr.track);
-      note += " (Starfleet Officer), track roll " + t;
+      if (!again) {
+        note = "Rolled " + v + ": Starfleet (Officer). ";
+        v = d20();
+      }
+      const tr = pickRange(LP.trackRoll, v);
+      o = tr && tracks.find(x => x.track === tr.track);
+      due = !o;
+      note += "Track: r" + landed(o).slice(1);
     }
-    d.car = {id: o.id, attrs: {}, minors: [], focuses: [], rolled: note + ": " + o.name + "."};
+    d.car = {id: o && o.id, attrs: {}, minors: [], focuses: [], value: d.car.value, trackDue: due, rolled: note};
   } else if (/^ev\d$/.test(what)) {
     const i = +what[2];
     let e,

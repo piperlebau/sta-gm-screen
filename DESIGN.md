@@ -184,6 +184,23 @@ against its page. tools/habits_test.py counts the habits a pattern can find and 
 
 **A new look starts as a mockup she has seen.** Nothing is built from it until she says yes.
 
+## A new look keeps everything the old one did (the owner, 2027-01-01)
+
+Three builder mockups were drawn by hand from the look. They lost the species descriptions, the "19 to 20" row, the search boxes,
+mixed heritage, implants and more, and the lead didn't notice: a picture looks finished with half the page missing. She did.
+
+1. **Make the mockup from the real page.** Put the new look on a copy of the real code (a git branch in its own folder), never on a
+   page typed out from scratch. Then everything is there until somebody takes it out.
+2. **Write the checklist first.** docs/rules/builder-steps.json lists what each step must show and let you do, from the book page and
+   the live page, table rows included. Have a fresh agent compare it with both: the first one found about 20 things the lead had missed.
+3. **Run the test on the mockup before she sees it**, and on the built page after: `python3 tools/steps_test.py page.html`. It fails on
+   anything missing and on any button that does nothing. It reads the page's data- hooks and its words, so it works for any look.
+4. **Send a list with every mockup:** removed, moved, added. `tools/steps_test.py --changes old.html new.html` starts it. Nothing is
+   removed from the checklist until she agrees.
+
+It can't tell whether a page is clear or good-looking, or catch what the checklist doesn't name. The GM screen and the phones need
+their own checklists before either is redesigned.
+
 ## Rows of facts line up (the owner, 2026-12-28)
 
 A stack of label and value chips uses columns: every label one width, every value one width, the notes starting at the same

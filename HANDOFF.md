@@ -29,6 +29,8 @@ imperative. Use one term for one thing. Put history in CHANGELOG.md, not here.
   only reached the GM screen.
 - **A finding that breaks one of her rules is a failure, whatever size it looks** (01-01). The builder's made-up values were found
   twice and filed as "minor".
+- **A redesign starts from the real page and a checklist, never a blank one** (01-01; she found three mockups had quietly lost the
+  descriptions, a table row and more). DESIGN.md, "A new look keeps everything the old one did"; tools/steps_test.py checks it.
 - **docs/page-status.md says what each page has been through.** Read it before saying a page is done, and keep it current.
 - **No filler in on-screen text (12-28: she called a mockup line "silly and AI feeling").** Mockups too, on the first
   draft. The test and examples are in DESIGN.md, "On-screen text". Look out for it in every screen you touch, and

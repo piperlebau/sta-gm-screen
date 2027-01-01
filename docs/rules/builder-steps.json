@@ -1,0 +1,767 @@
+{
+ "_about": "What every step of the character builder must show and let a player do. Taken from the book pages named here and from the live builder on 2027-01-01. tools/steps_test.py checks each item on dist/builder.html, or on a mockup. An item is removed only when the owner has agreed to lose it: move it to _removed with the date and her words. _gaps lists what the books give that the builder does not do yet: when one is built it becomes an item. A new item needs a check of the same id in tools/steps_test.py.",
+ "start": {
+  "title": "Start",
+  "items": [
+   {
+    "id": "start-two-ways",
+    "must": "Offers All at once and the Lifepath, and says how long each takes",
+    "from": "Core pp. 97 and 142"
+   },
+   {
+    "id": "start-campaign",
+    "must": "Takes the GM's campaign code, says what it allows, and can remove it",
+    "from": "builder"
+   },
+   {
+    "id": "start-books",
+    "must": "My rulebooks opens from every step",
+    "from": "builder"
+   },
+   {
+    "id": "start-resume",
+    "must": "A character in progress is kept on the device, and can be started over (asks twice)",
+    "from": "builder"
+   },
+   {
+    "id": "start-after",
+    "must": "Says what happens to the finished character: a file or code, loaded at the table, approved by the GM",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   }
+  ]
+ },
+ "species": {
+  "title": "Species",
+  "items": [
+   {
+    "id": "species-all",
+    "must": "Every species is listed, with its name",
+    "from": "Core pp. 100 to 113, Species Sourcebook"
+   },
+   {
+    "id": "species-describe",
+    "must": "A description of each species can be read before it is picked",
+    "from": "the owner, 2027-01-01"
+   },
+   {
+    "id": "species-attrs",
+    "must": "Each species' three attributes show before it is picked, or that the player chooses three",
+    "from": "Core p. 99"
+   },
+   {
+    "id": "species-search",
+    "must": "Search by name",
+    "from": "builder"
+   },
+   {
+    "id": "species-era",
+    "must": "The era each species is first seen in shows, and the series it is seen in",
+    "from": "builder (ruling R155)"
+   },
+   {
+    "id": "species-campaign",
+    "must": "With a campaign, only the species it allows; with an era, later species stay hidden until asked for",
+    "from": "builder"
+   },
+   {
+    "id": "species-trait",
+    "must": "The picked species' trait",
+    "from": "Core p. 99"
+   },
+   {
+    "id": "species-ability",
+    "must": "The picked species' ability, in full",
+    "from": "Core p. 99"
+   },
+   {
+    "id": "species-page",
+    "must": "The page it is from",
+    "from": "builder"
+   },
+   {
+    "id": "species-choose3",
+    "must": "A species that lets the player choose its attributes offers the choice, and the step isn't finished without it",
+    "from": "Core p. 107"
+   },
+   {
+    "id": "species-mix",
+    "must": "Mixed heritage: a second species, which gives its trait and counts for talents; attributes and ability stay the first one's",
+    "from": "Core p. 99"
+   },
+   {
+    "id": "species-implants",
+    "must": "Borg implants, up to three, each with what it does",
+    "from": "Species pp. 76 and 77"
+   },
+   {
+    "id": "species-free-talent",
+    "must": "A species ability that gives a talent offers the choice of it",
+    "from": "Core p. 103"
+   },
+   {
+    "id": "species-meanings",
+    "must": "What each attribute and department means can be looked up here",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   },
+   {
+    "id": "species-change",
+    "must": "After a pick, a different species can be picked",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   },
+   {
+    "id": "species-group",
+    "must": "Says any species can appear in any era if the group agrees",
+    "from": "Species p. 4"
+   }
+  ]
+ },
+ "env": {
+  "title": "Environment",
+  "items": [
+   {
+    "id": "env-all",
+    "must": "All six environments with their numbers on the table",
+    "from": "Core p. 115"
+   },
+   {
+    "id": "env-19",
+    "must": "The table's last row shows: 19 to 20, roll again or choose",
+    "from": "Core p. 115"
+   },
+   {
+    "id": "env-describe",
+    "must": "A description of each environment can be read before it is picked",
+    "from": "the owner, 2027-01-01"
+   },
+   {
+    "id": "env-roll",
+    "must": "Roll a d20; the result shows and picks its row",
+    "from": "Core p. 115"
+   },
+   {
+    "id": "env-roll-19",
+    "must": "On a 19 or 20 nothing is picked; the player rolls again or chooses",
+    "from": "Core p. 115"
+   },
+   {
+    "id": "env-c24",
+    "must": "The four worlds from the 24th Century Campaign Guide, unless the campaign leaves them out",
+    "from": "24th Century pp. 8 to 11"
+   },
+   {
+    "id": "env-other",
+    "must": "Another Species' World: pick the species, then one of its attributes",
+    "from": "Core p. 115"
+   },
+   {
+    "id": "env-home",
+    "must": "Homeworld: one of the three attributes the character's species raised",
+    "from": "Core p. 116"
+   },
+   {
+    "id": "env-attr",
+    "must": "Pick the attribute and the department, from the ones the environment lists",
+    "from": "Core pp. 115 and 116"
+   },
+   {
+    "id": "env-value",
+    "must": "A value, which can be left for later, with examples and their page",
+    "from": "Core pp. 96 and 97"
+   },
+   {
+    "id": "env-page",
+    "must": "The page it is from",
+    "from": "builder"
+   },
+   {
+    "id": "env-hint",
+    "must": "What the value should reflect",
+    "from": "Core pp. 115 and 116"
+   },
+   {
+    "id": "env-change",
+    "must": "After a pick, a different one can be picked",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   }
+  ]
+ },
+ "upb": {
+  "title": "Upbringing",
+  "items": [
+   {
+    "id": "upb-all",
+    "must": "All six upbringings with their numbers on the table",
+    "from": "Core p. 117"
+   },
+   {
+    "id": "upb-19",
+    "must": "The table's last row shows: 19 to 20, roll again or choose",
+    "from": "Core p. 117"
+   },
+   {
+    "id": "upb-describe",
+    "must": "A description of each upbringing can be read before it is picked",
+    "from": "builder"
+   },
+   {
+    "id": "upb-roll",
+    "must": "Roll a d20; the result shows and picks its row",
+    "from": "Core p. 117"
+   },
+   {
+    "id": "upb-roll-19",
+    "must": "On a 19 or 20 nothing is picked; the player rolls again or chooses",
+    "from": "Core p. 117"
+   },
+   {
+    "id": "upb-mode",
+    "must": "Accept or rebel, each with its attributes and what it means",
+    "from": "Core pp. 117 to 119"
+   },
+   {
+    "id": "upb-dept",
+    "must": "Pick the department, from the ones it lists",
+    "from": "Core pp. 117 to 119"
+   },
+   {
+    "id": "upb-focus",
+    "must": "A focus, with the book's examples to tap",
+    "from": "Core pp. 117 to 119"
+   },
+   {
+    "id": "upb-page",
+    "must": "The page it is from",
+    "from": "builder"
+   },
+   {
+    "id": "upb-talent",
+    "must": "Says a talent is gained here, and is picked at the end",
+    "from": "Core p. 117"
+   },
+   {
+    "id": "upb-change",
+    "must": "After a pick, a different one can be picked",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   }
+  ]
+ },
+ "car": {
+  "title": "Career",
+  "items": [
+   {
+    "id": "car-all",
+    "must": "Every career path with its numbers on the table, the three Starfleet officer tracks included",
+    "from": "Core p. 120"
+   },
+   {
+    "id": "car-describe",
+    "must": "A description of each career can be read before it is picked",
+    "from": "builder"
+   },
+   {
+    "id": "car-roll",
+    "must": "Roll a d20; the result shows and picks its row",
+    "from": "Core p. 120"
+   },
+   {
+    "id": "car-track",
+    "must": "A roll of 1 to 4 then rolls the track; its numbers show",
+    "from": "Core p. 120"
+   },
+   {
+    "id": "car-track-19",
+    "must": "On a 19 or 20 for the track, the player rolls again or chooses",
+    "from": "Core p. 120"
+   },
+   {
+    "id": "car-c24",
+    "must": "The 24th Century Campaign Guide's career, unless the campaign leaves it out",
+    "from": "24th Century pp. 11 and 12"
+   },
+   {
+    "id": "car-trait",
+    "must": "The career's trait, which can be changed",
+    "from": "Core pp. 120 to 126"
+   },
+   {
+    "id": "car-value",
+    "must": "A value, which can be left for later, with examples and their page",
+    "from": "Core pp. 96 and 120 to 126"
+   },
+   {
+    "id": "car-points",
+    "must": "Three attribute points, all spent: 1, 1 and 1, or 2 and 1",
+    "from": "Core p. 120"
+   },
+   {
+    "id": "car-depts",
+    "must": "A major department at +2 from the career's list, and two others at +1",
+    "from": "Core pp. 120 to 126"
+   },
+   {
+    "id": "car-swap",
+    "must": "Where the book allows it, move a point between two other departments",
+    "from": "Core pp. 125 and 126, 24th Century p. 12"
+   },
+   {
+    "id": "car-focuses",
+    "must": "Three focuses, with the book's examples to tap",
+    "from": "Core pp. 120 to 126"
+   },
+   {
+    "id": "car-meanings",
+    "must": "What each attribute and department means can be looked up here",
+    "from": "builder"
+   },
+   {
+    "id": "car-page",
+    "must": "The page it is from",
+    "from": "builder"
+   },
+   {
+    "id": "car-need",
+    "must": "Says which attribute a career needs, and the step isn't finished without it",
+    "from": "Core pp. 125 and 126, 24th Century p. 12"
+   },
+   {
+    "id": "car-cap4",
+    "must": "No department above 4 at this step, where the career says so",
+    "from": "Core pp. 121 to 124"
+   },
+   {
+    "id": "car-fit",
+    "must": "Says at least one focus should fit the career",
+    "from": "Core p. 120"
+   },
+   {
+    "id": "car-talent",
+    "must": "Says a talent is gained here, and is picked at the end",
+    "from": "Core p. 120"
+   },
+   {
+    "id": "car-change",
+    "must": "After a pick, a different one can be picked",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   }
+  ]
+ },
+ "exp": {
+  "title": "Experience",
+  "items": [
+   {
+    "id": "exp-all",
+    "must": "Novice, Experienced and Veteran, each with a description before it is picked",
+    "from": "Core pp. 127 and 128"
+   },
+   {
+    "id": "exp-norandom",
+    "must": "Says to choose, not roll",
+    "from": "Core p. 127"
+   },
+   {
+    "id": "exp-talent",
+    "must": "The talent Novice and Veteran give, in full",
+    "from": "Core pp. 127 and 128"
+   },
+   {
+    "id": "exp-untapped",
+    "must": "Novice: pick the Untapped Potential attribute",
+    "from": "Core p. 127"
+   },
+   {
+    "id": "exp-value",
+    "must": "A value, which can be left for later, with examples and their page",
+    "from": "Core pp. 96, 127 and 128"
+   },
+   {
+    "id": "exp-hint",
+    "must": "What the value must reflect, for Novice and Veteran",
+    "from": "Core pp. 127 and 128"
+   },
+   {
+    "id": "exp-page",
+    "must": "The page it is from",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   }
+  ]
+ },
+ "ev": {
+  "title": "Events",
+  "items": [
+   {
+    "id": "ev-two",
+    "must": "Two events, each rolled or chosen from all 20, with their numbers",
+    "from": "Core p. 128"
+   },
+   {
+    "id": "ev-different",
+    "must": "The same event can't be picked twice",
+    "from": "builder"
+   },
+   {
+    "id": "ev-history",
+    "must": "The 24th Century Campaign Guide's history, by era, unless the campaign leaves it out",
+    "from": "24th Century pp. 13 to 19"
+   },
+   {
+    "id": "ev-age",
+    "must": "With a campaign year, asks the character's age and closes events they were too young for",
+    "from": "24th Century p. 13"
+   },
+   {
+    "id": "ev-gains",
+    "must": "Each event's description, attribute, department and focus; a choice where the book gives one",
+    "from": "Core pp. 129 to 131"
+   },
+   {
+    "id": "ev-trait",
+    "must": "The optional trait, where the event has one",
+    "from": "Core pp. 129 to 131"
+   },
+   {
+    "id": "ev-years",
+    "must": "Historical events show their years",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   }
+  ]
+ },
+ "fin": {
+  "title": "Limits",
+  "items": [
+   {
+    "id": "fin-value",
+    "must": "The last value, with examples and their page",
+    "from": "Core pp. 96 and 132"
+   },
+   {
+    "id": "fin-blank",
+    "must": "Says how many earlier values are blank",
+    "from": "builder"
+   },
+   {
+    "id": "fin-limits",
+    "must": "Shows the limits, and the lower ones with Untapped Potential",
+    "from": "Core pp. 127 and 132"
+   },
+   {
+    "id": "fin-over",
+    "must": "Points over a limit come off, and the player places them again",
+    "from": "Core p. 132"
+   },
+   {
+    "id": "fin-keep",
+    "must": "When several ratings reach the limit, the player says which one keeps it",
+    "from": "Core p. 132"
+   },
+   {
+    "id": "fin-plus",
+    "must": "+1 to two attributes and two departments",
+    "from": "Core p. 132"
+   },
+   {
+    "id": "fin-now",
+    "must": "The buttons show each rating as it stands",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   },
+   {
+    "id": "fin-page",
+    "must": "The page it is from",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   }
+  ]
+ },
+ "tal": {
+  "title": "Talents",
+  "items": [
+   {
+    "id": "tal-need",
+    "must": "How many talents to pick, and how many are picked",
+    "from": "Core p. 132"
+   },
+   {
+    "id": "tal-read",
+    "must": "What each talent does can be read before it is taken",
+    "from": "builder"
+   },
+   {
+    "id": "tal-all",
+    "must": "Every talent the character can take is offered, their species' talents too",
+    "from": "Core pp. 148 to 165, Species Sourcebook, 24th Century p. 22"
+   },
+   {
+    "id": "tal-cant",
+    "must": "Talents they can't take show what they need",
+    "from": "builder"
+   },
+   {
+    "id": "tal-search",
+    "must": "Search by name, department or a word in it",
+    "from": "builder"
+   },
+   {
+    "id": "tal-choice",
+    "must": "A talent with a choice in it asks for the choice",
+    "from": "Core pp. 149, 155, 157 and 165"
+   },
+   {
+    "id": "tal-again",
+    "must": "A talent the book allows more than once can be taken again",
+    "from": "Core pp. 148 to 155"
+   },
+   {
+    "id": "tal-excl",
+    "must": "Two talents that rule each other out can't both be taken",
+    "from": "Core pp. 149 and 154, Species p. 11"
+   },
+   {
+    "id": "tal-auto",
+    "must": "The talent from Experience shows, and counts",
+    "from": "Core pp. 127 and 128"
+   },
+   {
+    "id": "tal-focuses",
+    "must": "Focuses still missing can be filled in here",
+    "from": "Core p. 132"
+   },
+   {
+    "id": "tal-gm",
+    "must": "Talents that need the GM's permission say so, and can still be taken",
+    "from": "Core pp. 151 and 155"
+   },
+   {
+    "id": "tal-first",
+    "must": "Ones already taken can be seen without hunting for them",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   }
+  ]
+ },
+ "per": {
+  "title": "Personal",
+  "items": [
+   {
+    "id": "per-who",
+    "must": "Name, pronouns, age, pastime (with examples) and notes",
+    "from": "Core pp. 127 and 132 to 134"
+   },
+   {
+    "id": "per-role",
+    "must": "Role, with what it gives",
+    "from": "Core pp. 135 to 139"
+   },
+   {
+    "id": "per-rank",
+    "must": "Rank, only the ones this character's experience allows",
+    "from": "Core pp. 127, 128 and 140"
+   },
+   {
+    "id": "per-extra",
+    "must": "The Expert's and Orb Experience's extra values, and Warrior's Spirit's blade, when they apply",
+    "from": "Core pp. 138, 151 and 153"
+   }
+  ]
+ },
+ "done": {
+  "title": "Done",
+  "items": [
+   {
+    "id": "done-left",
+    "must": "Names every step that isn't finished and opens it",
+    "from": "builder"
+   },
+   {
+    "id": "done-sheet",
+    "must": "The finished ratings, talents, role, rank and equipment",
+    "from": "Core pp. 132 and 141"
+   },
+   {
+    "id": "done-out",
+    "must": "Save a file, copy a code, print the record, show the official sheet",
+    "from": "builder"
+   },
+   {
+    "id": "done-again",
+    "must": "Start a new character",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   },
+   {
+    "id": "done-table",
+    "must": "At the table, Send to the table leads",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   }
+  ]
+ },
+ "aao": {
+  "title": "All at once",
+  "items": [
+   {
+    "id": "aao-all",
+    "must": "Name, role, trait, six ratings to place, species, two departments and a value",
+    "from": "Core pp. 142 and 143"
+   },
+   {
+    "id": "aao-species",
+    "must": "The species' trait, ability, page, mixed heritage, implants, free talent and attribute choice",
+    "from": "Core pp. 99 and 143, Species pp. 76 and 77"
+   },
+   {
+    "id": "aao-rest",
+    "must": "The rest can be left for play or filled in now",
+    "from": "Core pp. 142 and 143"
+   },
+   {
+    "id": "aao-status",
+    "must": "Running totals and how much is left",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   },
+   {
+    "id": "aao-search",
+    "must": "The talents can be searched, and the ones they can't take shown",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   },
+   {
+    "id": "aao-more",
+    "must": "Pronouns, trait suggestions, what the meanings are, and the extra values for the Expert and Orb Experience",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   }
+  ]
+ },
+ "every": {
+  "title": "Every step",
+  "items": [
+   {
+    "id": "every-steps",
+    "must": "Every step can be opened from every other, and the current one is marked",
+    "from": "builder"
+   },
+   {
+    "id": "every-left",
+    "must": "Says what is still to choose; Next on an unfinished step says so, and can be passed",
+    "from": "builder"
+   },
+   {
+    "id": "every-ratings",
+    "must": "The character's twelve ratings so far, with what was raised, and its traits, focuses and values",
+    "from": "builder"
+   },
+   {
+    "id": "every-button",
+    "must": "No button does nothing",
+    "from": "the owner, 2027-01-01"
+   },
+   {
+    "id": "every-totals",
+    "must": "Stress, and the attribute and department totals, show with the ratings",
+    "from": "Core pp. 98 and 132"
+   },
+   {
+    "id": "every-sources",
+    "must": "Where each rating's points came from can be seen",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   },
+   {
+    "id": "every-pagelinks",
+    "must": "A page link opens that page of the player's own PDF, or says how to add it",
+    "from": "builder (found by the checklist review, 2027-01-01)"
+   }
+  ]
+ },
+ "_removed": [],
+ "_gaps": [
+  {
+   "step": "species",
+   "must": "Jem'Hadar: one of two Hatcheries replaces Environment and Upbringing, and the career is Enlisted",
+   "from": "Species p. 59",
+   "now": "Start mentions it; not offered"
+  },
+  {
+   "step": "species",
+   "must": "Vorta: Cloning replaces Environment and Upbringing",
+   "from": "Species p. 113",
+   "now": "Start mentions it; not offered"
+  },
+  {
+   "step": "species",
+   "must": "Liberated Borg are always mixed heritage: a second species must be picked",
+   "from": "Species p. 76",
+   "now": "Optional"
+  },
+  {
+   "step": "exp",
+   "must": "Lanthanites are always Veterans",
+   "from": "Species p. 74",
+   "now": "Said on Start only"
+  },
+  {
+   "step": "species",
+   "must": "A variant species gives both its traits",
+   "from": "Species p. 8",
+   "now": "One trait for Human Augment and Klingon QuchHa'"
+  },
+  {
+   "step": "species",
+   "must": "A character can take the Augment or Cyborg trait",
+   "from": "Core p. 114",
+   "now": "Not offered"
+  },
+  {
+   "step": "species",
+   "must": "What the species' trait means in play",
+   "from": "Core pp. 99 to 113",
+   "now": "Only its name"
+  },
+  {
+   "step": "species",
+   "must": "Sample values, names and naming customs",
+   "from": "Core pp. 100 to 113",
+   "now": "Not shown"
+  },
+  {
+   "step": "car",
+   "must": "Starfleet Sciences: an optional second trait for the specialty",
+   "from": "Core p. 122",
+   "now": "Mentioned; one box"
+  },
+  {
+   "step": "exp",
+   "must": "Horta Veterans may take Old as Dirt in place of Veteran",
+   "from": "Species p. 53",
+   "now": "Only as well as it"
+  },
+  {
+   "step": "ev",
+   "must": "More than two events, mixing their gains, with the same totals",
+   "from": "Core pp. 98 and 129",
+   "now": "Two only"
+  },
+  {
+   "step": "tal",
+   "must": "Talents that give a trait add it (Joined, Sensory Replacement)",
+   "from": "Core pp. 154 and 155",
+   "now": "Not added"
+  },
+  {
+   "step": "tal",
+   "must": "Personal Effects: name the item",
+   "from": "Core p. 150",
+   "now": "Nowhere to name it"
+  },
+  {
+   "step": "per",
+   "must": "Personality, appearance and relationships",
+   "from": "Core pp. 132, 134 and 135",
+   "now": "Only Notes"
+  },
+  {
+   "step": "per",
+   "must": "The Expert picks the focus they are expert in",
+   "from": "Core p. 138",
+   "now": "Not asked"
+  },
+  {
+   "step": "aao",
+   "must": "Starting equipment and pastimes",
+   "from": "Core pp. 142 and 143",
+   "now": "Not shown"
+  }
+ ]
+}
