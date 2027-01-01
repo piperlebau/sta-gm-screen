@@ -37,7 +37,7 @@ async def all_at_once(b):
     # D5
     await pg.click("#back"); await pg.click('[data-go="species"]'); await pg.click(f'[data-set="species.id"][data-val="{await pg.evaluate("SPECIES.find(s => s.name === 'Vulcan').id")}"]')
     await pg.click("#next"); await pg.click('.opt[data-set="env.id"]'); await pg.wait_for_timeout(100)
-    check("Lifepath: the pick opens in place with its follow-ups", await pg.evaluate("!!$('.picked > .opt[aria-pressed=true]') && !!$('.picked .follow h3')") and "choices left for this environment" in (await pg.inner_text(".followHead")).lower())
+    check("Lifepath: the pick opens in place with its follow-ups", await pg.evaluate("!!$('.picked > .opt[aria-pressed=true]') && !!$('.picked .follow h3')") and "Choose a different environment" in (await pg.inner_text(".picked .others")))
     check("the other options fold away", await pg.evaluate("!$('.others').open && $$('.others .opt').length > 3"))
     check("the step tab counts what's left", "to do" in (await pg.inner_text('.steps [data-go="env"]')).lower())
     check("a group still waiting gets a dashed edge", await pg.locator(".follow .row.need").count() >= 1)

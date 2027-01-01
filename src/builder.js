@@ -1003,8 +1003,7 @@ function foldPicked() {
     last = lists[lists.length - 1],
     follow = document.createElement("div"),
     box = document.createElement("div"),
-    others = document.createElement("details"),
-    n = (derive().issues[step] || []).length;
+    others = document.createElement("details");
   follow.className = "follow";
   while (last.nextSibling) follow.appendChild(last.nextSibling);
   box.className = "picked";
@@ -1012,10 +1011,7 @@ function foldPicked() {
   others.innerHTML = "<summary>Choose a different " + thing + "</summary>";
   first.before(box, others);
   while (others.nextSibling) others.appendChild(others.nextSibling);
-  const head = document.createElement("p");
-  head.className = "followHead";
-  head.textContent = n ? n + (n === 1 ? " choice" : " choices") + " left for this " + thing : "Nothing left to choose for this " + thing;
-  box.append(chosen, head, follow);
+  box.append(chosen, others, follow);
   // groups still waiting for a choice get a dashed edge
   $$("#view .follow .row").forEach(row => {
     const ps = [...row.querySelectorAll(".pick")];
