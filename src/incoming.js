@@ -58,6 +58,9 @@ function incomingItems() {
       btns: [["Resolve hit", "ph", "go", h.id, 1], ["Ignore", "ph", "no", h.id]]
     });
   }
+  // First Aid rolled on a phone that worked (aid.js)
+  for (const A of (state.aidCalls || []).filter(x => x.ok && ch(x.pid)))
+    out.push({type: "First Aid", need: true, title: A.by + "'s " + A.n.replace(/^Heal/, "healing roll") + " worked", text: cap(aidWorks(A, ch(A.pid))), btns: [[aidVerb(A, ch(A.pid)), "aidc", "go", A.id, 1], ["Ignore", "aidc", "no", A.id]]});
   for (const r of state.requests || [])
     out.push({
       type: "New crew",
@@ -144,6 +147,7 @@ $("#inList").addEventListener("click", ev => {
     return renderIncoming();
   }
   if (d.ph) return hitAct(d.id, d.ph);
+  if (d.aidc) return aidAct(d.id, d.aidc);
   if (d.rq) return reqAct(d.id, d.rq);
   if (d.spu) return spendAct(d.spu);
   if (d.ow) return oppWinAct(d.id, d.ow);

@@ -1297,7 +1297,8 @@ function defendSuccesses(succ, c, attr) {
   const f = fatigueTask(c, attr, 0);
   return f.fails ? 0 : Math.max(0, succ - (f.on ? 1 : 0));
 }
-// Dying: Defeated with a Deadly Injury; dies at the end of the scene without medical attention. Minor NPCs and supporting
+// Dying: Defeated with a Deadly Injury; dies at the end of the scene without medical attention (an Injury treated with First
+// Aid has had it). Minor NPCs and supporting
 // characters with no values are killed outright by a Deadly hit instead (p. 291), so they are never Dying, unless they took the
 // Injury for a player character: then they need medical attention or die (p. 145; j.taken).
 const isDying = c =>
@@ -1305,7 +1306,7 @@ const isDying = c =>
   !!c.defeated &&
   c.kind !== "minor" &&
   c.kind !== "ship" &&
-  list(c.injuries).some(j => j.type === "Deadly" && (j.taken || !(c.kind === "support" && !c.stressMax)));
+  list(c.injuries).some(j => j.type === "Deadly" && !j.treated && (j.taken || !(c.kind === "support" && !c.stressMax)));
 // ---- positions in a fight (pp. 286 to 289), kept on the character as c.stance:
 // prone (until they stand), reach (within Reach of an enemy: the GM sets it), aim (the round they took Aim, for an Attack
 // that turn), guard ({round}: attacks against them +1 Difficulty until the start of their next turn)

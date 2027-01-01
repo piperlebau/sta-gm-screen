@@ -1081,7 +1081,7 @@ function playerAttackHit(a, c) {
     sev = clamp(parseInt(a.sev, 10) || 1, 1, 20),
     deadly = !!a.deadly;
   state.pendingHits = (state.pendingHits || [])
-    .concat({id: uid(), by: c.name, targetId: T.id, weapon: w, sev, deadly, cover: !!a.cover})
+    .concat({id: uid(), by: c.name, byId: c.id, targetId: T.id, weapon: w, sev, deadly, cover: !!a.cover})
     .slice(-8);
   addLog(c.name + " hit " + T.name + " with " + w + " at severity " + sev + " (" + (deadly ? "Deadly" : "Stun") + ").", c.sceneId);
   save();

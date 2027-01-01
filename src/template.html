@@ -188,7 +188,7 @@ dialog .trkBtns{margin-top:14px}
 #side .pbody{flex:1}
 .rgroup{font:500 17px var(--head);letter-spacing:.02em;color:var(--dim);margin:0;padding:8px 14px 2px}
 .card{padding:8px 14px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
-.card.down{opacity:.62}.card.down.dying{opacity:1}
+.card.down>:not(.cardBtns){opacity:.72}.card.down.dying>*{opacity:1}
 .cardTop{display:flex;flex-direction:column;align-items:flex-start}
 .cname{border:0;background:transparent;font-weight:600;font-size:16px;padding:6px 0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);min-height:36px}
 .stp{display:flex;align-items:center;gap:6px}.stp span{flex:1}
@@ -840,7 +840,7 @@ body:not(.player) #initBar>span{flex:1 1 100%}
 
 /* no coloured stripe on the left (rule 1, kit SceneRow): the name's colour says the side */
 #roster .who{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--k-rule-quiet)}
-#roster .who.down{opacity:.6}
+#roster .who.down{opacity:.8}
 .whoName{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:44px;justify-content:center;border:0;background:none;padding:2px 0;text-align:left;min-width:0}
 .whoName b{font:600 18px/1.05 var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--lilac);overflow-wrap:anywhere}
 .who.npc .whoName b{color:var(--coral)}.who.ship .whoName b{color:var(--sky)}

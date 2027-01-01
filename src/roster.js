@@ -305,12 +305,12 @@ function cardHtml(c) {
   return html`<div class="card k-${c.kind}${c.defeated ? " down" : ""}${isDying(c) ? " dying" : ""}${c.hidden ? " hid" : ""}" data-id="${c.id}"><div class="cardTop"><button class="cname" data-c="open">
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
     ${sqLine(c)}${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much they have suffered. They can take more, up to the maximum, to avoid an Injury.</p>` : ""}${holdsDet(c) ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values or a Directive fits the moment: a re-roll, a die set to 1, or a talent for the scene.</p>` : ""}${holdsPT(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}${linkOf(c, state.chars) ? "" : html`<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>`}` : ""}${linkOf(c, state.chars) ? html`<p class="cmean"><button type="button" class="lnk" data-c="payord">Spends ${payOrderWords(c)}</button> (change; Core p. 346, A&amp;A p. 39)</p>` : ""}
-    <div class="chips">${veilChip(c.hidden)}${keepable(c) && !inPractice() ? html`<button class="chip${c.kept ? " on" : ""}" data-c="keep" aria-label="${c.kept ? "Kept: open Recurring NPCs" : "Keep in Recurring NPCs"}">${c.kept ? "Kept" : "Keep"}</button>` : ""}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? shut + " shut down. Tap to change." : "Tap to choose what shuts down."}">Fatigued: +1 Difficulty, ${shut ? shut + " shut down" : "choose " + (shutCount(c) > 1 ? "two attributes" : "an attribute") + " to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
+    <div class="chips">${veilChip(c.hidden)}${keepable(c) && !inPractice() ? html`<button class="chip${c.kept ? " on" : ""}" data-c="keep" aria-label="${c.kept ? "Kept: open Recurring NPCs" : "Keep in Recurring NPCs"}">${c.kept ? "Kept" : "Keep"}</button>` : ""}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? shut + " shut down. Tap to change." : "Tap to choose what shuts down."}">Fatigued: +1 Difficulty, ${shut ? shut + " shut down" : "choose " + (shutCount(c) > 1 ? "two attributes" : "an attribute") + " to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Injury: ${j.name}. Treat, heal or remove it">${j.name} (${j.type} ${j.sev}${j.treated ? ", treated" : ""}${j.fade && !c.defeated ? ", gone after their next turn" : ""})</button>`)}${stanceChips(c)}
     </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => abChip(x, i, c))}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
       // Defeated: Revive leads and the actions it can't take are gone, not greyed out (DESIGN.md rule 6)
       c.defeated
-        ? html`<button class="btn pri" data-c="revive">Revive (First Aid)</button>`
+        ? html`<button class="btn pri" data-c="revive">First Aid</button>`
         : html`${local && c.kind === "pc" ? html`<button class="btn pri" data-c="call">Ask to roll</button>` : ""}
     <button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="request">Request</button>`
     }${sh.map(k => html`<button class="btn" data-c="shrug-${k}">${SHRUG[k].label}${k === "emotion" ? html` (${String(hasTalent(c, "Kolinahr") ? 1 : 2)} Stress)` : k === "hinder" ? " (1 Stress)" : ""}</button>`)}
@@ -560,11 +560,7 @@ $("#roster").addEventListener("click", ev => {
     // a value working against an NPC can lift Personal Threat over its starting amount (p. 346): + stops at the larger
     else if (a === "pt+") c.pthreat = Math.min(Math.max(c.pthreat, c.pthreatMax), c.pthreat + 1);
     else if (a === "pt-") c.pthreat = Math.max(0, c.pthreat - 1);
-    else if (a === "revive") {
-      // a Stun Injury lasts while Defeated; once revived it goes at the end of their next turn (Core p. 292): turnDone
-      c.defeated = false;
-      c.injuries = c.injuries.map(j => (j.type === "Stun" ? Object.assign({}, j, {fade: 1}) : j));
-    } else if (a.startsWith("inj")) c.injuries.splice(+a.slice(3), 1);
+    else if (a === "revive" || a.startsWith("inj")) return aidDlg(c); // aid.js: who treats them, the roll, what it does
     else if (a.startsWith("drop")) c.dropped = list(c.dropped).filter((w, i) => i !== +a.slice(4));
     else if (a.startsWith("st-")) stanceClear(c, a.slice(3));
     const where = "#" + ((b.closest("#focus, #popCard, #roster") || {}).id || "roster");
@@ -852,6 +848,7 @@ onDlg("h=medusa", () => {
 });
 onDlg("h", b => {
   if (!dlg.hitChar) return;
+  const by = ((state.pendingHits || []).find(x => x.id === dlg.phoneHit) || {}).byId;
   if (dlg.phoneHit && !/^(res1|res0|resroll|medusa|fall)$/.test(b.dataset.h)) hitSettled(dlg.phoneHit); // not for a step on the way (Resilient's roll)
   const c = dlg.hitChar,
     sev = hitSev(c),
@@ -867,6 +864,8 @@ onDlg("h", b => {
     return;
   }
   applyHit(c, {sev, type, name: $("#hName").value.trim()}, a);
+  // the player who landed it hears what it did (not a squad's: its losses show in the scene)
+  if (by && a !== "squad") notifyChar(charById(by), c.name + (c.defeated ? " is Defeated." : a === "avoid" ? " avoided your hit." : a === "take" ? " is Injured, and still standing." : " isn't Injured."), true);
   if (next.length) hitNextOpen(next);
 });
 // an Area attack hits the others one after another, each with its own chance to avoid (Core p. 241)

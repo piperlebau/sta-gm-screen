@@ -131,7 +131,7 @@ onDlg("sk", b => {
   const msg = c.name + (v ? ", shaken: rolled " + v + ". " : ", shaken: chosen aboard. ") + shakenApply(c, k);
   c.shakenPending--;
   addLog(msg, c.sceneId);
-  if (!c.hidden) state.chars.filter(x => x.kind === "pc" && x.sceneId === c.sceneId).forEach(x => notifyChar(x, msg));
+  if (!c.hidden) state.chars.filter(x => x.kind === "pc" && x.sceneId === c.sceneId).forEach(x => notifyChar(x, msg, true));
   const box = b.closest(".skBox");
   if (box) {
     const d = document.createElement("div");

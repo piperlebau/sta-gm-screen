@@ -6,7 +6,7 @@ const ACTS = {
   roll: ["Roll", "Who rolls?", c => !isShip(c), c => openRoll(c)],
   attack: ["Attack", "Who attacks?", c => !isShip(c), c => attackDlg(c)],
   hit: ["Take a hit", "Who is hit?", c => !isShip(c) && !c.defeated, c => hitDlg(c)],
-  revive: ["Revive", "Who is revived?", c => c.defeated && !isShip(c), c => reviveChar(c)],
+  revive: ["First Aid", "Who needs it?", c => c.defeated && !isShip(c), c => aidDlg(c)],
   next: ["Next round", "", null, () => $("#nextRound").click()],
   track: ["Add a track", "", null, () => editTrack(null)],
   tracks: ["Show the tracks", "", null, () => setView("scene")],
@@ -158,13 +158,6 @@ stepsBox.hidden = true;
 $("#cols").before(stepsBox);
 const practising = () => !!(state.practice && state.scenes.some(s => s.id === state.practice.sceneId));
 const inPractice = () => practising() && cur().id === state.practice.sceneId;
-function reviveChar(c) {
-  c.defeated = false;
-  c.injuries = c.injuries.filter(j => j.type !== "Stun");
-  addLog(c.name + " was revived.", c.sceneId);
-  save();
-  renderRoster();
-}
 function renderSheets() {
   const s = SHEETS.find(x => x.id === sheetOn) || SHEETS[0],
     prac = inPractice() && state.practice.sheet === s.id,

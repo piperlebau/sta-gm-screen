@@ -35,8 +35,9 @@ async function pushTo(c, data) {
     return 0;
   }
 }
-function notifyChar(c, text) {
-  if (c && isCrew(c)) pushTo(c, {kind: "note", text});
+// keep: it stays on the phone until the player closes it
+function notifyChar(c, text, keep) {
+  if (c && isCrew(c)) pushTo(c, {kind: "note", text, keep: !!keep});
 }
 
 // call for a roll
@@ -96,7 +97,7 @@ const QUICK_ROLLS = [
   ["Spot danger", "insight", "security"],
   ["Pilot carefully", "control", "conn"],
   ["Risky manoeuvre", "daring", "conn"],
-  ["Treat an injury", "control", "medicine"],
+  ["First Aid", "daring", "medicine", 2], // the Difficulty is the book's (Core p. 289)
   ["Read someone", "insight", "command"],
   ["Persuade or lead", "presence", "command"],
   ["Sneak or hide", "control", "security"],
@@ -218,6 +219,7 @@ onDlg("qr", q => {
   const r = QUICK_ROLLS[+q.dataset.qr];
   $("#cAttr").value = r[1];
   $("#cDept").value = r[2];
+  if (r[3]) $("#cDiff").value = r[3];
   if (!$("#cWhat").value) $("#cWhat").placeholder = r[0];
   document.querySelectorAll("#dlgBody [data-qr]").forEach(x => {
     x.classList.toggle("on", x === q);
@@ -347,7 +349,7 @@ async function askHit(c, h) {
       avoidD: o.avoidD || "",
       note: o.note,
       take: "Take the hit",
-      takeD: (h.name ? h.name + " (" + h.type + "). " : h.type + " Injury. ") + "You're Defeated."
+      takeD: (h.name ? h.name + " (" + h.type + "). " : h.type + " Injury. ") + (h.type === "Deadly" ? "You're Defeated and dying: you die at the end of the scene without medical attention." : "You're Defeated.")
     },
     sent = await pushTo(c, push);
   const out = $("#hOut");
@@ -385,7 +387,8 @@ function notifyHit(c, h, a) {
         ? "Severity " + h.sev + ": you marked Stress and are at " + c.stress + " of " + c.stressMax + "."
         : a === "safe"
           ? "Severity " + h.sev + ": it didn't Injure you."
-          : "You took " + (h.name || h.type + " injury") + " (" + h.type + " " + h.sev + ") and are Defeated.")
+          : "You took " + (h.name || h.type + " injury") + " (" + h.type + " " + h.sev + ") and are " + (isDying(c) ? "Defeated and dying." : "Defeated.")),
+    true
   );
 }
 

@@ -177,7 +177,9 @@ function turnHtml(c) {
   });
   return html`<div class="pTurn ${raw(k)}" role="status"><small id="pScene">${sub}</small><b>${word}</b></div>${
     tu.length || nu.length ? html`<p class="pSceneT" id="pTurns">${tu.length ? "Turns: " + tu.join(", ") + "." : ""}${nu.length ? html`${tu.length ? raw("<br>") : ""}NPCs: ${nu.join(", ")}.` : ""}</p>` : ""
-  }${tr.length ? html`<p class="pSceneT">Scene traits: ${tr.join(", ")}.</p>` : ""}`;
+  }${list(sc.down)
+    .filter(t => t.id !== c.id)
+    .map(t => html`<p class="pBad"><b>${t.name} is ${t.dying ? "dying" : "Defeated"}.</b> ${t.dying ? "They die at the end of the scene without medical attention. " : ""}First Aid, within Reach: Daring + ${healDept(t, speciesName(t))}, Difficulty 2.</p>`)}${tr.length ? html`<p class="pSceneT">Scene traits: ${tr.join(", ")}.</p>` : ""}`;
 }
 const pSeg = (n, max) => html`<span class="pSeg" aria-hidden="true">${Array.from({length: max}, (_, i) => (i < n ? raw('<i class="on"></i>') : raw("<i></i>")))}</span>`;
 function whoHtml(c) {
@@ -555,6 +557,12 @@ onDlg("vu", async b => {
     if (k === "mi") $("#rResult").innerHTML = html`<p class="sub">After you roll, tap <b>Spend Determination to re-roll some dice</b> and pick ${v}.</p>`;
     return;
   }
+  // challenge and comply change the character: the first tap picks, a second button does it
+  if ((k === "challenge" || k === "comply") && !b.dataset.sure) {
+    document.querySelectorAll("#dlgBody .valGo").forEach(x => x.remove());
+    b.insertAdjacentHTML("afterend", html`<div class="trkBtns valGo"><button type="button" class="btn pri" data-vu="${k}" data-sure="1">${k === "challenge" ? "Yes, challenge it" : "Yes, comply with it"}</button></div>`);
+    return b.nextElementSibling.querySelector("button").focus();
+  }
   let a;
   if (k === "stgo") {
     const t = $("#vuTalIn").value.trim();
@@ -686,6 +694,8 @@ const PWEAPONS = () => {
   return e && e.table ? e.table.rows.map(r => ({name: r[0], type: r[1], injury: r[2], severity: +r[3], size: r[4], qualities: r[5], cost: r[6] || ""})) : [];
 };
 let detCredit = false;
+// what is left to do on a roll the GM filled in
+const pFocusAsk = (c, call) => (!call.focus && list(c.focuses).length ? "Pick a focus below if one fits, then tap Roll." : "Everything is filled in. Tap Roll.");
 function openRoll(call, atk) {
   const c = pub.me,
     // ordered by the leader (direct.js): their die joins this roll, unless the roll already has a second assist
@@ -737,11 +747,11 @@ function openRoll(call, atk) {
       : call && call.shot
         ? html`<p class="out">
           ${call.what}: ${cap(call.attr)} + ${cap(call.dept)}, Difficulty ${call.diff}.${asT}
-          </p><p class="sub">If it hits: damage ${call.shot.dmg}. Everything is filled in. Tap Roll.</p>`
+          </p><p class="sub">If it hits: damage ${call.shot.dmg}.${call.shot.threat ? html` Firing adds ${String(call.shot.threat)} Threat.` : ""} ${pFocusAsk(c, call)}</p>${call.shot.torp && hasTalent(c, "Piercing Salvo") ? html`<p class="sub">${call.shot.ps ? "Piercing Salvo is used: the torpedo has Piercing." : "You have Piercing Salvo: for 2 Momentum (Immediate) the torpedo gains Piercing. Tell the GM before you roll."}</p>` : ""}`
         : call
           ? html`<p class="out">
             ${call.what ? html`${call.what}: ` : ""}${cap(call.attr)} + ${cap(call.dept)}, Difficulty ${call.diff}${call.focus ? html`, using your ${call.focus} focus` : ""}.${asT}
-            </p>${call.res ? html`<p class="sub">${call.res.name} is resisting: their roll set the Difficulty. If you fail, they gain Momentum (Core p. 256).</p>` : ""}<p class="sub">Everything is filled in. Tap Roll, or change anything first.</p>`
+            </p>${call.res ? html`<p class="sub">${call.res.name} is resisting: their roll set the Difficulty. If you fail, they gain Momentum (Core p. 256).</p>` : ""}<p class="sub">${pFocusAsk(c, call)}</p>`
           : html`${dirBy ? html`<p class="out">${dirBy.name} directs you: their die assists, against ${String(dirBy.at)}.</p>` : ""}<p class="sub hint">Not sure which attribute and department? Ask the GM what to roll.</p>`;
   openDlg(
     atk ? "Attack " + atk.targetName : call && call.soc && call.soc.req ? "Make a request" : call ? "The GM asks for a roll" : c.name + " rolls",
@@ -1006,7 +1016,7 @@ function rollInfo() {
   // typed dice: Count my dice waits for the dice, with the reason in the pinned bar (independent review)
   if (s.manual && !roll.applied && !/\d/.test($("#rDice").value)) {
     $("#rGo").disabled = true;
-    $("#rCost").textContent = "Type the dice you rolled to count them.";
+    $("#rCost").textContent = "Type the dice you rolled to count them." + (s.cost ? " " + $("#rCost").textContent : "");
   }
 }
 function tally() {
@@ -1406,7 +1416,7 @@ function sendResult(verb) {
     t: "result",
     callId: (roll.call && roll.call.callId) || "",
     // a resisted call: the GM works out the resister's Momentum from these (opposed.js oppPhoneResult)
-    ...(roll.call && (roll.call.res || roll.call.soc) ? {ok: !!t.ok, tot: t.total, diff: s.diff} : {}),
+    ...(roll.call && (roll.call.res || roll.call.soc || roll.call.aid) ? {ok: !!t.ok, tot: t.total, diff: s.diff} : {}),
     // a request made from the phone: the GM screen opens it at the resist step (social.js socialFromPhone)
     ...(roll.call && roll.call.soc && roll.call.soc.req ? {socReq: roll.call.soc.req} : {}),
     ...(roll.dir ? {dir: roll.dir} : {}),
@@ -1548,6 +1558,7 @@ onDlg("r", async b => {
     }
     if (!roll.applied) {
       roll.applied = true;
+      if (roll.call) pWait.call = null;
       const dt = roll.atk && roll.atk.deadly && !(s.tm && s.tm.deadlyFree) ? 1 : 0, // Killer's Instinct: no Threat for Deadly
         et = (roll.atk && roll.atk.esc) || 0;
       roll.deadT = dt; // Out of Necessity can take it back
@@ -1759,8 +1770,10 @@ function atkDlg() {
   const c = pub.me,
     own = list(c.attacks),
     ws = speciesWeapons(c, own.length ? own : PWEAPONS(), speciesName(c)),
-    foes = ((pub.scene || {}).turns || []).filter(t => !t.crew && !t.ally && t.id); // an ally NPC is no target (Core p. 347)
-  if (!foes.length) return openDlg("Attack", "<p>There is nobody to attack in your scene right now.</p>", "combat");
+    foes = ((pub.scene || {}).turns || []).filter(t => !t.crew && !t.ally && t.id && !t.ship), // an ally NPC is no target (Core p. 347)
+    ships = ((pub.scene || {}).turns || []).some(t => t.ship && !t.crew);
+  if (!foes.length)
+    return openDlg("Attack", html`<p>The GM hasn't shown anyone here you can attack.${ships ? " To fire your ship's weapons, tell the GM who is at tactical: the roll comes to their phone." : ""}</p>`, "combat");
   openDlg(
     "Attack",
     html`${own.length ? "" : html`<p class="sub">Your sheet has no weapons yet, so this lists every weapon. Add yours with Edit my character.</p>`}
@@ -1813,7 +1826,7 @@ function atkDlg() {
     $("#pSum").textContent =
       (m ? "Melee: Daring + Security. The target must be within reach." : "Ranged: Control + Security. The target must be in sight.") +
       (wait
-        ? " " + (tg.name || "The target") + " defends first: the GM rolls for them and tells you their successes. Type them in."
+        ? " " + (tg.name || "The target") + " defends first: the GM rolls for them and tells you their successes. Type them in"
         : " Difficulty " + (($("#pO").checked ? num("pOS", 0) : m ? 1 : 2) + st.diff + oneHandDiff(w, $("#pOne").checked))) +
       (st.why.length ? " (" + tg.name + " " + st.why.join("; ") + ")" : "") +
       "." +
@@ -2102,23 +2115,46 @@ function pcAnswer(d) {
   }
 }
 // ---- messages pushed from the GM screen
+// what the GM waits for (a hit, a roll, a request's answer). Closing its window leaves a button above the sheet.
+const pWait = {};
+const WAIT_TXT = {
+  hit: d => ["You're hit", d.type + ", severity " + d.sev],
+  call: d => [d.shot ? "Your shot" : "The GM asks for a roll", d.what || cap(d.attr) + " + " + cap(d.dept)],
+  socpick: d => ["A request", d.asker + " waits for your answer"]
+};
+function pWaitDraw() {
+  let n = $("#pWaitBox");
+  if (!n) {
+    n = document.createElement("div");
+    n.id = "pWaitBox";
+    $("#mePanel").before(n);
+  }
+  const open = $("#dlg").open;
+  n.innerHTML = open ? "" : Object.entries(pWait).map(([k, d]) => d ? html`<button type="button" class="btn hAct pri" data-wait="${k}"><b>${WAIT_TXT[k](d)[0]}</b><small>${WAIT_TXT[k](d)[1]}</small></button>` : "").join("");
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-wait]");
+  if (b && pWait[b.dataset.wait]) onPush(pWait[b.dataset.wait]);
+});
+$("#dlg").addEventListener("close", pWaitDraw);
 let hitShown = "";
 function onPush(d) {
   if (!d || !pub || !pub.me) return;
+  if (WAIT_TXT[d.kind]) pWait[d.kind] = d;
   if (d.kind === "call") {
     if (d.callId && roll && roll.call && roll.call.callId === d.callId && $("#dlg").open) return;
     if (roll && roll.applied === false && $("#dlg").open) $("#dlg").close();
     openRoll(d);
     return;
   }
-  if (d.kind === "note") return noteBar(d.text);
+  if (d.kind === "note") return noteBar(d.text, !!d.keep);
   if (d.kind === "shotdone") {
     if (roll && roll.call && roll.call.shot && roll.call.shot.sid === d.sid) {
       roll.hitSent = true;
       roll.spendText = "The GM applied your hit.";
       if ($("#dlg").open) showResult();
     }
-    return noteBar(d.text || "The GM applied your hit.");
+    return noteBar(d.text || "The GM applied your hit.", true);
   }
   if (d.kind === "reroll") {
     if ($("#dlg").open && roll && roll.applied && roll.s) {
@@ -2137,13 +2173,17 @@ function onPush(d) {
   }
   if (d.kind === "socpick") return socPickShow(d);
   if (d.kind === "socdone") {
+    pWait.socpick = null;
     if (socShown === d.sid && $("#dlg").open) $("#dlg").close();
     socShown = "";
+    pWaitDraw();
     return;
   }
   if (d.kind === "hitdone") {
+    pWait.hit = null;
     if (hitShown === d.hid && $("#dlg").open) $("#dlg").close();
     hitShown = "";
+    pWaitDraw();
     return;
   }
   if (d.kind === "hit") {
@@ -2158,7 +2198,7 @@ function onPush(d) {
         ${d.note ? html`<p class="alert">${d.note}</p>` : ""}<div class="hOpts">
         ${d.avoid ? html`<button type="button" class="btn hAct pri" data-hit="avoid"><b>${d.avoid}</b>${d.avoidD ? html`<small>${d.avoidD}</small>` : ""}</button>` : ""}
         <button type="button" class="btn hAct" data-hit="take"><b>${d.take}</b>${d.takeD ? html`<small>${d.takeD}</small>` : ""}</button></div>
-        <p class="sub">To evade (Avoid Injury) costs Stress equal to the severity; any Injury defeats you (Core p. 292).</p>`, "combat"
+        <p class="sub">To avoid the Injury costs Stress equal to the severity. Any Injury you take defeats you (Core p. 292).</p>`, "combat"
     );
     $("#dlgBody").dataset.hid = d.hid;
   }
@@ -2193,6 +2233,7 @@ onDlg("socgo", async b => {
   b.disabled = true;
   if (await send({t: "socans", sid: socShown, choice: b.dataset.socgo})) {
     socShown = "";
+    pWait.socpick = null;
     $("#dlg").close();
   } else {
     b.disabled = false;
@@ -2205,6 +2246,7 @@ onDlg("hit", async b => {
   const ok = await send({t: "hitans", hid: $("#dlgBody").dataset.hid, choice: b.dataset.hit});
   if (ok) {
     hitShown = "";
+    pWait.hit = null;
     $("#dlg").close();
   } else b.disabled = false;
 });
@@ -2294,6 +2336,8 @@ onDlg("psp", async b => {
   b.dataset.busy = "1";
   const ok = await send({t: "spend", n: +b.dataset.psp, what: b.dataset.what});
   delete b.dataset.busy;
+  b.closest(".spRow").after($("#pspMsg"));
+  $("#pspMsg").className = "out";
   $("#pspMsg").textContent = ok
     ? "Spent " + b.dataset.psp + " on " + b.dataset.what + ". Tell the table what you do with it."
     : "The GM screen is not open, so nothing was spent.";

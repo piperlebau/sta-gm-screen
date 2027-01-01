@@ -183,6 +183,7 @@ function applyAction(a) {
     if (c && c.directed && a.dir === c.directed.id) c.directed = null; // the leader's die was used (direct.js)
     const ask0 = (state.asks || []).find(x => x.kind === "call" && x.id === String(a.callId || ""));
     oppPhoneResult(c, a); // someone resisted this call: their Momentum if the roll failed (opposed.js)
+    aidPhoneResult(a); // First Aid or healing sent to a phone (aid.js)
     socialPhoneResult(c, a, ask0); // a request's roll: the social panel carries on (social.js)
     if (a.socReq && !a.callId) socialFromPhone(c, a); // a request made from the phone (social.js)
     if (a.callId) askDrop("call", String(a.callId));

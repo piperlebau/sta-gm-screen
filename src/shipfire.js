@@ -501,6 +501,9 @@ onDlg("f", async b => {
       shot: {
         sid,
         weapon: f.w.name,
+        torp: f.torp,
+        threat: f.threat,
+        ps: f.psM >= 0,
         dmg: f.dmg,
         target: f.T.name,
         cost: dmgCost(f.qs, f.cto),
@@ -866,7 +869,7 @@ function shipNotify(ship, out) {
   if (ship.side !== "gm")
     state.chars
       .filter(x => x.kind === "pc" && x.sceneId === ship.sceneId)
-      .forEach(x => notifyChar(x, ship.name + " was hit. " + out.join(" ")));
+      .forEach(x => notifyChar(x, ship.name + " was hit. " + out.join(" "), true));
 }
 
 // ---- a shot rolled on a player's phone: waiting, hit (the GM applies it here) or miss

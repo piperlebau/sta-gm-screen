@@ -972,6 +972,7 @@ function rollShow() {
         ? html`<p class="sub">Out of Necessity: the 1 Threat for this Deadly attack came back. Used for this mission.</p>`
         : html`<div class="rSec"><button type="button" class="btn" data-r="oon">Out of Necessity: take back the 1 Threat for Deadly (once a mission)</button></div>`;
     if (roll.shipAct) h += shipActBox(ok || cost, mom);
+    if (roll.aid) h += aidBox(ok || cost);
     // the failure first: succeeding at a cost adds a complication below
     if (canCost && !ok)
       h += html`<div class="rSec"><p class="k-group-label">The failure</p><div class="k-choice" style="--k-cols:2"><button type="button" class="k-tile" data-r="cost" data-v="0" aria-pressed="${cost ? "false" : "true"}"><b>It fails</b></button><button type="button" class="k-tile" data-r="cost" data-v="1" aria-pressed="${cost ? "true" : "false"}"><b>Succeed at a cost</b><small>If failing would stall the story: ${cost ? costSay : "1 or more complications"}, no Momentum</small></button></div>${cost ? html`<label for="rCostN">Complications it costs (say how many when you offer it)</label><select id="rCostN">${[1, 2, 3, 4, 5].map(n => html`<option${n === costN ? " selected" : ""}>${String(n)}</option>`)}</select>` : ""}</div>`;
