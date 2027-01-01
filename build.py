@@ -293,6 +293,16 @@ for f, book in [("species_core.json", "core"), ("species_a.json", "species"), ("
 sp.sort(key=lambda e: e["name"])
 if ERA: assert not [e["name"] for e in sp if e["name"] not in ERA], [e["name"] for e in sp if e["name"] not in ERA]
 tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} | {"ab": ab_of(e, abil.cat_label(e.get("category")))} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "requirement", "text", "page", "book")} | {"category": "24th Century, any character", "ab": ab_of(e, "24th Century talent")} for e in C24.get("talents") or []]  # no department in the book (c24 p. 22)
+# two different talents or species abilities with one name: the pages look them up by name (src/abilities.js), so one would show the
+# other's text, as the Conn talent Multi-tasking showed the Edosian's until 2027-01. The build stops on a new pair. A pair may be listed
+# here once tools/names_test.py shows each with its own text on every page. The key is talentKey in src/rules.js
+NAME_TWINS = {"multi tasking", "paranoia", "telepathic"}
+def name_key(n): return " ".join(re.sub(r"s$", "", w) for w in re.sub(r"[^a-z]+", " ", re.sub(r"\(.*?\)", "", n.lower())).split())
+by_name = {}
+for who, t in [(e["name"], t) for e in sp for t in ([e["ability"]] if e.get("ability") else []) + (e.get("talents") or [])] + [(t["category"], t) for t in tal] + [("first or last steps", t) for t in lp.get("experienceTalents") or []]:
+    by_name.setdefault(name_key(t["name"]), {}).setdefault(t.get("text") or t.get("effect") or "", []).append(t["name"] + " (" + who + ", p. " + str(t.get("page") or "?") + ")")
+clash = {k: sum(v.values(), []) for k, v in by_name.items() if len(v) > 1 and k not in NAME_TWINS}
+if clash: raise SystemExit("build stopped: different talents with one name, so a page would show the wrong one's text: " + "; ".join(" and ".join(v) for v in clash.values()))
 lib = (root / "dist" / "pdf.min.js").read_text() if (root / "dist" / "pdf.min.js").exists() else ""
 wrk = (root / "dist" / "pdf.worker.min.js").read_text() if (root / "dist" / "pdf.worker.min.js").exists() else ""
 b = with_fonts((root / "src/builder.html").read_text())
