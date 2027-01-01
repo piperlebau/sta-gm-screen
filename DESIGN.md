@@ -45,6 +45,34 @@ step 3 puts the kit into the code.
 16. **Works offline.** Fonts and everything else load from the app's own files, never from the internet, so the table
     server runs without it. [checked: no request to another host when each page loads, and both typefaces load]
 
+## The ability template (owner's request, 2026-12-31)
+
+**Use a template wherever the same kind of thing shows up in more than one place** (Piper, 12-31): one record, one look,
+one order, on every page. Abilities are the first.
+- Every talent, species ability and special rule shows: its name, one label, then always in this order When, Effect, Cost,
+  Note, Page. A line that doesn't apply is left out. Nothing else is invented for a single screen.
+- **The label** says what kind of thing it is: "Ferengi talent", "General talent", "Species ability", "NPC rule", "Creature
+  rule", "Ship talent", "Ship special rule", "Klingon NPCs only", "This NPC only". It is set by hand against the book.
+- **When and Cost** are short phrases without a full stop. **Effect** and **Note** are short sentences: what to do.
+- **Cost** is kept as the book's amount ("1 Threat"). The screen words it for whoever pays: a player adds Threat, an enemy
+  spends it, an ally adds it or pays with Personal Threat (R191).
+- **Page** opens the reader's own PDF on the GM screen and in the builder. Our wording explains the rule; the book settles it.
+- Accuracy comes before new wording: keep the book's game terms, numbers and short rules phrases as they are (Piper, 12-31).
+- One heading: "Talents and abilities" for a person or creature, "Talents and special rules" for a ship.
+- Each ability is written once (tools/abil.py says where). A stat block only names it. src/abilities.js shows it everywhere.
+
+## Four checks against dead ends (owner's request, 2026-12-31)
+
+An NPC card said only "See page 152" for months. The checks at the time asked "does it match the book?" and "does it
+open?", never "can I use this without the book?". So:
+1. **A test.** tools/smoke.py opens every NPC, ship and talent and fails if an ability has no label, no effect, or only
+   points to a page; it also reads every rule and table for page pointers.
+2. **One source for each ability** (above), so two screens can't say different things.
+3. **Found one? Search for all.** When a problem turns up on one screen, look for the same kind on every screen (GM,
+   phone, Player Reference, builder) before calling it fixed, and add a test for it.
+4. **A fresh three-seat review of the finished screens** (below), before each big update of the live pages.
+At every card ask: Can I act on this without the book? Do I know what kind of thing it is? Is it worded the same everywhere?
+
 ## Design review: three seats (owner's requests, 2026-12-10 and 12-11)
 Before showing Piper a mockup, and again before building one, review it from three seats and show her the review with it.
 The reviewer is Claude, not a separate person: say so. A fresh subagent (no build context) reviews only at significant
@@ -71,6 +99,17 @@ What the designer checks:
 9. **Up close.** Crop and zoom on small parts (dice, steppers, icons, button labels): misalignment hides at full size.
    The owner caught off-centre dice numbers on the phone that this review missed (2026-12-11).
 Each seat reports "Must fix" and "Smaller", at most five each.
+
+**Finished screens** (Piper, 12-31): before a big update of the live pages, three separate Claude agents with no chat and no
+code context use the real app, one job each. Say they are Claude agents, not people.
+- GM: run a fight, a social scene and a ship battle with players waiting, with printed NPCs such as the Ferengi Menial.
+- Player: on a phone, take turns, play a supporting character, get hurt, look up their own talents.
+- Designer: open every kind of card, list and window on every page; look for dead ends, mixed labels and layout faults,
+  and for things that should share a template. Compare with the owner's LCARS reference images (she gave 19 on 12-29; they
+  are other people's art, so they are never in this repo: ask her for them).
+Each reports every place they got stuck, guessed or needed the book, with a picture, and lists what they didn't open. Check
+each finding against the app before changing anything, fix the clear ones, search every screen for the same kind (check 3),
+and bring her the real choices.
 
 ## Layout (fresh layout, approved 2026-11-26: canvas "GM screen at 1280×670: fresh layout")
 

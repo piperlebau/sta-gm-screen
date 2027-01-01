@@ -747,37 +747,42 @@
  },
  {
   "id": "npc-abilities-explained",
-  "title": "What NPC special abilities are",
+  "title": "What the abilities on an NPC or ship card mean",
   "group": "NPC special abilities",
   "page": 349,
-  "summary": "The Special Rules in a stat block are abilities that let that NPC break the normal rules, as talents do for players.",
-  "explain": "Read them before the scene starts. Some cost Threat to use.\nA rule that says 'see page X' is a talent or a special rule, with its full text on that page. A number after a name, such as Menacing 2 or Camouflaged 1, is how strong it is.",
+  "summary": "Abilities let an NPC or a ship break the normal rules, as talents do for players. Each card says when it works, what it does and what it costs.",
+  "explain": "Read them before the scene starts. The label beside the name says what kind of ability it is. A number in the name, such as Menacing 2, is how strong it is.",
   "table": {
    "columns": [
-    "Kind",
-    "Example",
-    "What it does"
+    "Label",
+    "What it is",
+    "Example"
    ],
    "rows": [
     [
-     "Species talent",
-     "Warrior's Spirit (Klingon), page 153",
-     "In melee, if the Klingon buys dice with Threat, it can re-roll its dice pool."
+     "Ferengi talent, General talent",
+     "A talent from the book's lists. A player character who qualifies can take the same one.",
+     "Greed Is Eternal"
     ],
     [
-     "General NPC rule",
-     "Familiarity",
-     "One chosen kind of task is 2 Difficulty easier."
+     "NPC rule, Creature rule",
+     "A rule from the Core list for NPCs and creatures. Use these when you make your own.",
+     "Immune to Pain, Menacing 2"
     ],
     [
-     "Creature rule",
-     "Natural Protection 2",
-     "The creature has 2 Protection."
+     "This NPC only, Klingon NPCs only",
+     "Printed with that stat block. Players can't take it.",
+     "Lead by Example"
     ],
     [
-     "Leader ability",
-     "Spend Threat for an effect",
-     "After a successful attack, spend 2 Threat to assist another Klingon's next attack (Lead by Example, page 356)."
+     "Ship talent",
+     "A starship talent. A refit can swap it.",
+     "Rugged Design"
+    ],
+    [
+     "Ship special rule",
+     "Built into the ship's class. It can't be removed.",
+     "Landing Gear"
     ]
    ]
   },

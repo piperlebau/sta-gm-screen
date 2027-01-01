@@ -1,6 +1,8 @@
 import json, sys, re, pathlib
 root = pathlib.Path(__file__).parent
 out_dir = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(root / "tools"))
+import abil  # one record for each ability, in one template (tools/abil.py)
 
 # ---- the two typefaces, built into every page so it works without the internet (DESIGN.md rule 16). Both are under the
 # SIL Open Font License 1.1: the licences are in design/kit/fonts/ and go into the table server's folder.
@@ -61,16 +63,20 @@ for e in data:
     for r in (e.get("table") or {}).get("rows", []):
         r[:] = [re.sub(r"^(\d+)-(\d+)$", "\\1\u2011\\2", c) if isinstance(c, str) else c for c in r]
         r[:] = [re.sub(r"^(Opportunity|Escalation) (\d)$", "\\1\u00a0\\2", c) if isinstance(c, str) else c for c in r]
-for n in json.loads((out_dir / "npcs.json").read_text()):
+for n in abil.npcs():
     cat = {"minor": "Minor NPC", "notable": "Notable NPC", "major": "Major NPC"}.get(n.get("category"), "Creature")
     data.append({"id": "npc-" + n["id"], "section": "npcs", "group": n.get("group") or "Other", "title": n["name"], "cost": cat, "summary": n.get("blurb") or "", "page": n.get("page") or 0,
                  "keywords": (n.get("traits") or []) + [a["name"] for a in n.get("attacks") or []] + [s["name"] for s in n.get("special") or []], "npc": n})
 # NPCs from other free adventures the owner has (the Quickstart Guide): numbers and own-words notes, cited by its page
-for n in json.loads((out_dir / "npcs_quickstart.json").read_text()) if (out_dir / "npcs_quickstart.json").exists() else []:
+for n in abil.npcs_quickstart():
     cat = {"minor": "Minor NPC", "notable": "Notable NPC", "major": "Major NPC"}.get(n.get("category"), "Creature")
     data.append({"id": "npc-" + n["id"], "section": "npcs", "group": n.get("group") or "Other", "title": n["name"], "cost": cat + (", named character" if n.get("named") else ""), "summary": n.get("blurb") or "", "page": 0, "source": n.get("source") or "",
                  "keywords": (n.get("traits") or []) + [a["name"] for a in n.get("attacks") or []] + [s["name"] for s in n.get("special") or []] + ["quickstart", "celestial algorithm"] + (["named"] if n.get("named") else []), "npc": n})
+ABIL = {"ships.json": abil.ships, "talents.json": abil.talents, "ship_talents.json": abil.ship_talents}
+# what the ability template shows for an entry in the lists (src/abilities.js): its label, and its lines once they are written
+def ab_of(t, label): return {"label": label, **{k: t[k] for k in abil.FIELDS if t.get(k)}}
 def opt(name):
+    if name in ABIL: return ABIL[name]()
     f = out_dir / name
     return json.loads(f.read_text()) if f.exists() else []
 for n in opt("ships.json"):  # a ship from another book (the Game Toolkit's Aquarius) has its page in the text and no page button
@@ -106,24 +112,24 @@ def species_entry(s, group, book):
     return {"id": "sp-" + book + "-" + s["id"], "section": "species", "group": group, "title": s["name"], "cost": s.get("attributes") or "", "summary": s.get("summary") or "", "explain": s.get("summary") or "", "details": d,
             "page": s.get("page") or 0, "book": book, "keywords": ["species", s.get("trait") or ""] + [t["name"] for t in s.get("talents") or []] + (["tng era"] if er.get("era") == "tng" else []), "ability": ab or None,
             "era": er.get("era") or "", "eraFrom": era_from(er), "implants": s.get("implants") or None,
-            "tal": [{"name": t["name"], "req": t.get("requirement") or "", "text": t["text"], "page": t.get("page") or s.get("page") or 0} for t in s.get("talents") or []] or None}
+            "tal": [{"name": t["name"], "req": t.get("requirement") or "", "text": t["text"], "page": t.get("page") or s.get("page") or 0, **({"book": t["book"]} if t.get("book") else {})} for t in s.get("talents") or []] or None}
 for s in opt("species_core.json"): data.append(species_entry(s, "Core Rulebook", "core"))
 sb = opt("species_a.json") + opt("species_b.json")
 for i in range(0, len(sb), 12):
     chunk = sb[i:i+12]
     for s in chunk: data.append(species_entry(s, "Sourcebook: " + chunk[0]["name"] + " to " + chunk[-1]["name"], "species"))
 for t in opt("talents.json"):
-    data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Species talents" if (t.get("category") or "").lower().startswith("species") else (t.get("category") or "General"), "title": t["name"], "cost": t.get("requirement") or "", "summary": t.get("text") or "", "page": t.get("page") or 0, "keywords": ["talent"], **({"book": t["book"]} if t.get("book") else {})})
+    data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Species talents" if (t.get("category") or "").lower().startswith("species") else (t.get("category") or "General"), "title": t["name"], "cost": t.get("requirement") or "", "summary": t.get("text") or "", "page": t.get("page") or 0, "keywords": ["talent"], "ab": ab_of(t, abil.cat_label(t.get("category"))), **({"book": t["book"]} if t.get("book") else {})})
 ids = set()
 for e in data:
     while e["id"] in ids: e["id"] += "-x"
     ids.add(e["id"])
 C24 = json.loads((out_dir / "c24.json").read_text()) if (out_dir / "c24.json").exists() else {}
 for t in C24.get("talents") or []:
-    data.append({"id": "tal-c24-" + t["id"], "section": "talents", "group": "24th Century Campaign Guide", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "keywords": ["talent", "24th century", (t.get("category") or "").lower()]})
+    data.append({"id": "tal-c24-" + t["id"], "section": "talents", "group": "24th Century Campaign Guide", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "ab": ab_of(t, "24th Century talent"), "keywords": ["talent", "24th century", (t.get("category") or "").lower()]})
 for t in opt("ship_talents.json"):  # Core pp. 218 to 225, own-words summaries; a few from other books carry "book"
     other = t.get("book")  # not a book the rulebook viewer opens: the page goes in the text, with no page button
-    data.append({"id": "shiptal-" + t["id"], "section": "starships", "group": "Starship talents", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"] + (" (" + other + " p. " + str(t["page"]) + ")" if other else ""), "page": 0 if other else t["page"], "keywords": ["starship talent", "ship talent"]})
+    data.append({"id": "shiptal-" + t["id"], "section": "starships", "group": "Starship talents", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"] + (" (" + other + " p. " + str(t["page"]) + ")" if other else ""), "page": 0 if other else t["page"], "ab": ab_of(t, "Ship talent"), "keywords": ["starship talent", "ship talent"]})
 # spaceframes, mission profiles, service records and their special rules (Core pp. 192 to 217) as library entries
 _sf = opt("spaceframes.json") or {}
 _cap = lambda k: k[:1].upper() + k[1:]
@@ -138,15 +144,15 @@ for p in _sf.get("profiles") or []:
 for r in _sf.get("records") or []:
     other = r.get("book")  # a Technical Manual record: the page goes in the text, with no page button (as for ship talents)
     data.append({"id": "sr-" + r["id"], "section": "starships", "group": "Service records", "title": r["name"], "cost": r["rule"], "summary": r["text"] + (" (" + other + " p. " + str(r["page"]) + ")" if other else ""), "page": 0 if other else r["page"], "keywords": ["service record", "starship creation"]})
-for n, txt in (_sf.get("specialRules") or {}).items():
-    data.append({"id": "sfr-" + n.lower().replace(" ", "-"), "section": "starships", "group": "Spaceframe special rules", "title": n, "summary": txt, "page": 0 if "Game Toolkit" in txt else 208 if n == "Prototype" else 196, "keywords": ["spaceframe", "special rule"]})
+for n, t in abil.ship_rules().items():
+    data.append({"id": "sfr-" + n.lower().replace(" ", "-"), "section": "starships", "group": "Spaceframe special rules", "title": n, "cost": "", "summary": t["text"] + (" (" + t["book"] + " pp. ".replace("pp", "pp" if " " in str(t["page"]) else "p") + str(t["page"]) + ")" if t.get("book") else ""), "page": 0 if t.get("book") else t["page"], "ab": ab_of(t, "Ship special rule"), "keywords": ["spaceframe", "special rule"]})
 for p in _sf.get("pods") or []:  # Game Toolkit p. 16: no page button, the page is in the text
     data.append({"id": "pod-" + p["id"], "section": "starships", "group": "Mission pods", "title": p["name"], "cost": " and ".join(f["name"] for f in _sf.get("frames") or [] if "Mission Pod" in f["special"]) + " classes",
                  "summary": ", ".join("+" + str(v) + " " + _cap(k) for k, v in list(p["systems"].items()) + list(p["depts"].items())) + "; talents " + " and ".join(p["talents"]) + "." + (" " + p["note"] if p.get("note") else "") + " (Game Toolkit p. 16)", "page": 0, "keywords": ["mission pod", "spaceframe", "starship creation"]})
 for t in C24.get("shipTalents") or []:
-    data.append({"id": "shiptal-c24-" + t["id"], "section": "starships", "group": "Starship talents (24th Century)", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "keywords": ["starship talent", "ship talent", "24th century"]})
+    data.append({"id": "shiptal-c24-" + t["id"], "section": "starships", "group": "Starship talents (24th Century)", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "book": "c24", "ab": ab_of(t, "Ship talent"), "keywords": ["starship talent", "ship talent", "24th century"]})
 for t in (json.loads((out_dir / "lifepath.json").read_text()).get("experienceTalents") or []):
-    data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "keywords": ["talent", "lifepath"]})
+    data.append({"id": "tal-" + t["id"], "section": "talents", "group": "Experience", "title": t["name"], "cost": t.get("requirement") or "", "summary": t["text"], "page": t["page"], "ab": ab_of(t, "Experience talent"), "keywords": ["talent", "lifepath"]})
 # an entry from a book the rulebook viewer doesn't open says so itself ("from"), or it would show as the Core Rulebook
 for e in data:
     if e.get("npc") or e.get("ship"): continue
@@ -156,8 +162,9 @@ for e in data:
         assert m, "no page and no source: " + e["id"]
         e["from"] = m.group(1)
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js", "castlib.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "direct.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "sheetfrom.js", "gearpanel.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "cast.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
-SF = opt("spaceframes.json") or {"frames": [], "profiles": [], "records": [], "specialRules": {}, "refitTable": []}
+app = (root / "vendor" / "qrcode.js").read_text().replace("</", "<\\/") + "\n" + "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "abilities.js", "gear.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js", "castlib.js", "state.js", "roster.js", "tracker.js", "viewer.js", "backup.js", "ships.js", "spaceframe.js", "roller.js", "attack.js", "positions.js", "opposed.js", "direct.js", "npcrules.js", "social.js", "adventures.js", "shipfire.js", "stations.js", "sheetfrom.js", "gearpanel.js", "gen.js", "ask.js", "requests.js", "incoming.js", "campaign.js", "push.js", "play.js", "board.js", "guidetext.js", "guide.js", "sheetdata.js", "sheets.js", "charcode.js", "sheetview.js", "support.js", "cast.js", "develop.js", "library.js", "npcgen.js", "tags.js", "join.js", "log.js", "boot.js"])
+SF = opt("spaceframes.json")
+SF["specialRules"] = {n: t["text"] for n, t in abil.ship_rules().items()}
 SF["talentReq"] = {t["name"]: t.get("requirement") or "" for t in (opt("ship_talents.json") or []) + (C24.get("shipTalents") or [])}  # Core pp. 218 to 225; c24 p. 23
 app = "const SPACEFRAMES = " + json.dumps(SF, ensure_ascii=False).replace("</", "<\\/") + ";\n" + app
 # published adventures: own-words scene notes and page numbers (adventures.js); the book itself stays the GM's own PDF
@@ -183,6 +190,7 @@ GEAR_JS = "const GEARLIST = " + json.dumps(opt("gearlist.json") or {"standard": 
 # species facts from Memory Alpha for cards and NPC filters (data/species_lore.json, approved 2026-12-25; common.js loreOf)
 GEAR_JS += "const SPECIES_LORE = " + json.dumps(opt("species_lore.json") or {"species": {}}, ensure_ascii=False).replace("</", "<\\/") + ";\n"
 app = GEAR_JS + app
+app = "const NPC_RULES = " + json.dumps(abil.abilities()["npcRules"], ensure_ascii=False).replace("</", "<\\/") + ";\n" + app  # the Core list (pp. 349 to 352), for abilities.js and the NPC maker
 one_name_each("GM page", app)
 html = with_fonts((root / "src/template.html").read_text()).replace("/*DATA*/[]", blob).replace("/*APP*/", app)
 (root / "dist").mkdir(exist_ok=True)
@@ -239,7 +247,7 @@ t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Screen</tit
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Screen</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules and tables"')
 t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#saveNote,.row.ask{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
-papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "guidetext.js", "terms.js", "talentfx_more.js", "talentfx.js", "sheetview.js", "charcode.js", "castlib.js", "player.js", "playercast.js"])
+papp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "abilities.js", "gear.js", "inplay.js", "guidetext.js", "terms.js", "talentfx_more.js", "talentfx.js", "sheetview.js", "charcode.js", "castlib.js", "player.js", "playercast.js"])
 papp = GEAR_JS + papp
 one_name_each("player page", papp)
 t = t.replace("/*DATA*/[]", pblob).replace("/*APP*/", papp)
@@ -263,7 +271,7 @@ t = swap(t, '<title>STA 2e GM Screen</title>', '<title>STA 2e Player Reference</
 t = swap(t, '<h1>STA 2e GM Screen</h1>', '<h1>STA 2e Player Reference</h1>')
 t = swap(t, 'placeholder="Search, or type a question and press Enter"', 'placeholder="Search rules, guides and words"')
 t = swap(t, '</style>', '#mUp,#mDown,#tUp,#tDown,.nav.book,#saveNote,.row.ask,.pools,#rollBtn,#needBtn,.rosterBtn{display:none!important}\n#dfoot{pointer-events:none;text-decoration:none;color:var(--dim)}\n' + (root / 'src/phone.css').read_text() + '</style>')
-rapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "inplay.js", "terms.js", "sheetview.js", "charcode.js", "sheetfrom.js", "sheetdata.js", "reference.js"])
+rapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "abilities.js", "gear.js", "inplay.js", "terms.js", "sheetview.js", "charcode.js", "sheetfrom.js", "sheetdata.js", "reference.js"])
 rapp = GEAR_JS + rapp
 one_name_each("player reference", rapp)
 rapp = swap(rapp, "/*PGUIDES*/{}", json.dumps({i: {k: v for k, v in g.items() if k != "base"} for i, g in PTEXT["guides"].items()}, ensure_ascii=False))
@@ -284,14 +292,14 @@ for f, book in [("species_core.json", "core"), ("species_a.json", "species"), ("
         sp.append({k: e.get(k) for k in ("id", "name", "page", "summary", "trait", "attributes", "ability", "talents", "implants")} | {"book": book, "era": er.get("era") or "tng", "eraFrom": era_from(er), "seen": seen_names(er.get("seen")), "eraNote": er.get("note") or ""})
 sp.sort(key=lambda e: e["name"])
 if ERA: assert not [e["name"] for e in sp if e["name"] not in ERA], [e["name"] for e in sp if e["name"] not in ERA]
-tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "requirement", "text", "page", "book")} | {"category": "24th Century, any character"} for e in C24.get("talents") or []]  # no department in the book (c24 p. 22)
+tal = [{k: e.get(k) for k in ("name", "category", "requirement", "text", "page", "book")} | {"ab": ab_of(e, abil.cat_label(e.get("category")))} for e in opt("talents.json")] + [{k: e.get(k) for k in ("name", "requirement", "text", "page", "book")} | {"category": "24th Century, any character", "ab": ab_of(e, "24th Century talent")} for e in C24.get("talents") or []]  # no department in the book (c24 p. 22)
 lib = (root / "dist" / "pdf.min.js").read_text() if (root / "dist" / "pdf.min.js").exists() else ""
 wrk = (root / "dist" / "pdf.worker.min.js").read_text() if (root / "dist" / "pdf.worker.min.js").exists() else ""
 b = with_fonts((root / "src/builder.html").read_text())
 for k, v in [("/*LIFEPATH*/{}", jsstr(lp)), ("/*SPECIES*/[]", jsstr(sp)), ("/*TALENTS*/[]", jsstr(tal))]:
     assert b.count(k) == 1, k
     b = b.replace(k, v)
-bapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "gear.js", "lifepath.js", "inplay.js", "builder.js"])
+bapp = "\n".join((root / "src" / f).read_text() for f in ["common.js", "rules.js", "abilities.js", "gear.js", "lifepath.js", "inplay.js", "builder.js"])
 bapp = GEAR_JS + bapp
 one_name_each("builder", bapp)
 b = b.replace("/*APP*/", bapp.replace("</", "<\\/"))

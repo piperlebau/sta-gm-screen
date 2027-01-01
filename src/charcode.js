@@ -92,7 +92,7 @@ function readShip(text) {
       systems: rec(o.systems, SYS, 15),
       departments: rec(o.departments, DEPT, 6),
       traits: list(o.traits).slice(0, 8).map(t => s(t, 60)),
-      special: list(o.special).slice(0, 30).map(t => ({name: s(t && t.name, 80), text: s(t && t.text, 600)})),
+      special: list(o.special).slice(0, 30).map(t => Object.assign({name: s(t && t.name, 80), text: s(t && t.text, 600)}, abRead(t))),
       weapons: list(o.weapons).slice(0, 10).map(w => ({name: s(w && w.name, 60), range: s(w && w.range, 20), damage: s(w && w.damage, 20), qualities: s(w && w.qualities, 120)})),
       breaches: rec(o.breaches, SYS, 10),
       at: s(o.at, 10)

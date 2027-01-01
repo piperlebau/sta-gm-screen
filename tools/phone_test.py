@@ -1071,13 +1071,15 @@ async def cast1228(b):
         await gm.evaluate("""() => { const sh = state.chars.find(isShip); sh.crewSupport = 2; state.missionNo = 2; state.missionTitle = 'Ashes';
           const mk = (id, name, o) => state.chars.push(Object.assign({id, name, kind: 'support', sceneId: 'off', rank: '', species: 'Bajoran', traits: ['Bajoran', 'Nurse'], attributes: {control: 10, daring: 8, fitness: 7, insight: 10, presence: 9, reason: 9}, departments: {command: 1, conn: 2, engineering: 2, security: 1, medicine: 4, science: 3},
             focuses: ['Triage'], values: [], special: [], dept: 'medicine', improved: {}, stress: 0, stressMax: 0, det: 0, injuries: [], attacks: [], introM: 1, missions: [{n: 1, t: 'The Long Quiet'}], castNote: 'SECRET-CAST'}, o));
-          mk('s1', 'Tolan', {}); mk('s2', 'Vesh', {dept: 'security', introM: 2, sceneId: cur().id}); mk('s3', 'Ibarra', {supervisory: true, dept: 'engineering', values: ['Do it right']}); save(); renderRoster(); }""")
+          mk('s1', 'Tolan', {special: [{name: 'Orb Experience', ability: false}, {name: 'Indefatigable', text: ''}]}); mk('s2', 'Vesh', {dept: 'security', introM: 2, sceneId: cur().id}); mk('s3', 'Ibarra', {supervisory: true, dept: 'engineering', values: ['Do it right']}); save(); renderRoster(); }""")
         await settle(900)
         await pl.click('[data-pa="cast"]'); t = await pl.inner_text("#dlgBody"); await pl.screenshot(path="/tmp/cast_phone1.png")
         check("the phone lists who is on this mission and who is available", "ON THIS MISSION" in t.upper() and "AVAILABLE: 2 CREW SUPPORT LEFT" in t.upper() and "Uses 2 Crew Support" in t, t)
         check("the GM's note on them is not sent", "SECRET-CAST" not in await pl.evaluate("JSON.stringify(pub)"))
         await pl.click('[data-cast="s1"]'); t = await pl.inner_text("#dlgBody"); await pl.screenshot(path="/tmp/cast_phone2.png")
         check("their sheet, the cost and the improvement due", "The Long Quiet" in t and "Triage" in t and "1 Crew Support (2 left)" in t and "choose one improvement" in t, t)
+        ab = await pl.evaluate("[...document.querySelectorAll('#dlgBody .abF')].map(d => { d.open = true; return d.innerText.replace(/\\s+/g, ' '); })"); await pl.screenshot(path="/tmp/cast_phone4.png")
+        check("each of their abilities has its label and opens to what it does", len(ab) == 2 and "Bajoran talent" in ab[0] and "General talent" in ab[1] and all("Effect" in x and "Page Core Rulebook p." in x for x in ab) and "a task you failed earlier" in ab[1], ab)
         await pl.click('[data-castask="s1"]'); await settle(900)
         check("the GM is asked in Incoming", "player asks to play Tolan" in await gm.inner_text("#inList"), await gm.inner_text("#inList"))
         await tap_in(gm, '[data-cq="go"]'); await gm.wait_for_timeout(150); await gm.screenshot(path="/tmp/cast_gm1.png")

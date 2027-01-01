@@ -143,6 +143,11 @@ Other artifacts:
 10. **Every feature works with the Help and Real dice switches, and from the GM screen** for players without phones.
 11. **Design:** follow DESIGN.md (the LCARS kit, rules 1 to 16). On anything with a screen, do the three-seat review in
     DESIGN.md (the designer, the GM, a player).
+12. **Abilities use one template** (DESIGN.md, "The ability template"): one record each, found by tools/abil.py and shown
+    by src/abilities.js. Never write an ability's text on a stat block or a screen. Use a template wherever the same kind
+    of thing shows in more than one place.
+13. **The four checks against dead ends** (DESIGN.md): the smoke test, one source, search every screen for the same kind
+    of problem, and the three fresh reviewers before each big update of the live pages.
 
 ## 6. How to work
 - Commit after each task. Write a plain message. End it with the attribution lines your session gives you. Add a change
@@ -219,7 +224,7 @@ Subagents (your judgment):
 | `src/gen.js`, `src/ask.js`, `src/npcgen.js`, `src/library.js`, `src/tags.js` | AI NPCs and rules questions, the NPC maker, the NPC library. |
 | `src/terms.js`, `src/sheetdata.js`, `src/sheetfrom.js`, `src/sheetview.js`, `src/guide*.js`, `src/inplay.js` | Glossary, step-by-step sheets, crew sheets, Guide mode, Creation in Play. |
 | `design/kit/` | The parts kit: tokens.json and components. build.py embeds it with a k- prefix. |
-| `data/*.json` | Rules entries, NPCs (npcs.json, npcs_quickstart.json; the homemade lists were removed 12-24), ships, species, talents, gear. |
+| `data/*.json` | Rules entries, NPCs (npcs.json, npcs_quickstart.json; the homemade lists were removed 12-24), ships, species, talents, gear. Stat blocks only name their abilities; abilities.json, talents.json and ship_talents.json hold them (tools/abil.py). |
 | `local/server.js` | Table server: state, SSE, actions, model proxy. The GM is the loopback address. |
 | `docs/rules/` | The rule registers: rulings.json, book-issues.json, modifiers.json (what changes each mechanic, and whether the app handles it), verified.json (stamps), page-exceptions.json. Checked by `python3 tools/run.py books`. |
 | `docs/lookup/` | The lookup table: every term to every page in all ten books, headings and boxes, the app map (pages only). `python3 -I tools/lookup/lookup.py <term> --heads`. |

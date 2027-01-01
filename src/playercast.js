@@ -55,7 +55,7 @@ onDlg("cast", b => {
     r.name,
     html`<p>${[r.sp, r.job].filter(Boolean).join(", ")}.${r.last ? html` Last seen in <b>${r.last}</b>.` : ""}</p>
       <h3>Attributes</h3>${grid(ATTR, r.at)}<h3>Departments</h3>${grid(DEPT, r.dp)}
-      ${line("Focuses", r.foc.join(", "))}${line("Values", r.val.join("; "))}${line("Talents and abilities", r.tal.join(", "))}${line("Stress", r.stress ? String(r.stress) : "")}
+      ${line("Focuses", r.foc.join(", "))}${line("Values", r.val.join("; "))}${r.tal.length ? html`<h3>${AB_HEAD}</h3>${r.tal.map(x => abFold(x, {kind: "support", species: r.sp}))}` : ""}${line("Stress", r.stress ? String(r.stress) : "")}
       ${line("To play them", [r.cost ? r.cost + " Crew Support" + (left != null ? " (" + left + " left)" : "") + "." : "", r.back ? "Returning: choose one improvement." : ""].filter(Boolean).join(" "))}
       <p class="sub" id="pCastMsg" aria-live="polite"></p><div class="pEnd castAsk"><button type="button" class="btn" data-castback="1">Back</button><button type="button" class="btn pri" data-castask="${r.id}">Ask to play</button></div>`
   );

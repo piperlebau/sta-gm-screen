@@ -679,7 +679,7 @@
    ]
   },
   "comms-actions": {
-   "base": "106780ac66",
+   "base": "49468dfffe",
    "explain": "Opening a channel, answering a hail, or speaking to the ship takes no action. Do it at any time. Jamming is a trait. For other work, such as encryption, interception or coordinating teams, use Create Trait or a Difficulty 0 task for Momentum."
   },
   "helm-actions": {
@@ -701,7 +701,7 @@
    ]
   },
   "ops-actions": {
-   "base": "83fe8de81c",
+   "base": "cd956dc0bd",
    "summary": "Operations manages Reserve Power, shield regeneration, damage control and transporters. The navigator supports the helm.",
    "explain": "Take these as major actions, from the operations station or from main engineering. A navigator has no actions of their own: assist the helm, or create traits such as a plotted course.",
    "cells": [

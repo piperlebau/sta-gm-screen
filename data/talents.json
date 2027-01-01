@@ -84,8 +84,9 @@
   "name": "Indefatigable",
   "category": "General",
   "requirement": "Fitness 11+",
-  "text": "If you fail a task and try it again in the same scene, the Difficulty of the retry is 1 lower, as is each further retry after another failure.",
-  "page": 149
+  "page": 149,
+  "when": "Retrying a task {they} failed earlier in the same scene",
+  "effect": "The retry is 1 Difficulty easier, and so is every further retry after another failure."
  },
  {
   "id": "gut-feeling",
@@ -204,8 +205,10 @@
   "name": "Proud and Honorable",
   "category": "Species (Andorian)",
   "requirement": "Andorian, or gamemaster's permission",
-  "text": "On a task to resist pressure to break a promise, betray allies or act dishonorably in some other way, you may succeed automatically by adding Threat equal to its Difficulty.",
-  "page": 151
+  "page": 151,
+  "when": "Resisting pressure to break a promise, betray allies, or act dishonorably in some other way",
+  "effect": "Succeed at the task without rolling.",
+  "cost": "Threat equal to the task's Difficulty"
  },
  {
   "id": "the-ushaan",
@@ -300,16 +303,20 @@
   "name": "Greed is Eternal",
   "category": "Species (Ferengi)",
   "requirement": "Ferengi, or gamemaster's permission",
-  "text": "Whenever you stand to gain personally from a negotiation, social conflicts included, you can add 1 Threat to roll your whole dice pool again.",
-  "page": 152
+  "page": 152,
+  "when": "Negotiating, with a chance to profit personally",
+  "effect": "Re-roll the dice pool.",
+  "cost": "1 Threat"
  },
  {
   "id": "never-place-friendship-above-profit",
   "name": "Never Place Friendship Above Profit",
   "category": "Species (Ferengi)",
   "requirement": "Ferengi, or gamemaster's permission",
-  "text": "When you assist someone, including by the Direct action, and complications occur, you may add 1 Threat to avoid all ill effects of those complications. Other characters involved are affected normally.",
-  "page": 152
+  "page": 152,
+  "when": "Assisting someone, including with Direct, and one or more complications come up",
+  "effect": "Avoid any ill effect from the complications. Everyone else involved is affected as usual.",
+  "cost": "1 Threat"
  },
  {
   "id": "resolute",
@@ -340,8 +347,9 @@
   "name": "Warrior's Spirit",
   "category": "Species (Klingon)",
   "requirement": "Klingon, or gamemaster's permission",
-  "text": "When you make or are targeted by a Melee Attack and buy d20s by adding Threat, you may re-roll your whole dice pool. You also own a mek'leth (blade) or bat'leth (heavy blade) as standard issue.",
-  "page": 153
+  "page": 153,
+  "when": "Making a melee attack, or being the target of one, after buying d20s with Threat",
+  "effect": "Re-roll the dice pool. A mek'leth (a blade) or a bat'leth (a heavy blade) comes as standard issue."
  },
  {
   "id": "to-battle",
@@ -373,16 +381,19 @@
   "name": "Guile and Cunning",
   "category": "Species (Romulan)",
   "requirement": "Romulan, or gamemaster's permission",
-  "text": "When trying to stay hidden or keep your actions unnoticed, you may add 1 Threat to raise the Difficulty of any task to detect you or uncover your actions by 1.",
-  "page": 153
+  "page": 153,
+  "when": "Trying to stay hidden or keep {their} actions unnoticed",
+  "effect": "Tasks to detect {them}, or to work out what {they} are doing, are +1 Difficulty.",
+  "cost": "1 Threat"
  },
  {
   "id": "wary",
   "name": "Wary",
   "category": "Species (Romulan)",
   "requirement": "Romulan, or gamemaster's permission",
-  "text": "Looking out for an enemy or hazard, you can roll one of your d20s a second time.",
-  "page": 154
+  "page": 154,
+  "when": "Detecting an enemy or a hazard",
+  "effect": "Re-roll one d20."
  },
  {
   "id": "incisive-scrutiny",
@@ -437,8 +448,9 @@
   "name": "Nerve Pinch",
   "category": "Species (Vulcan)",
   "requirement": "Vulcan, or gamemaster's permission",
-  "text": "The nerve pinch is a Melee Attack that deals Stun Injuries at Severity 3 with the Intense quality. You may roll it with Science or Medicine in place of Security.",
-  "page": 154
+  "page": 154,
+  "when": "Attacking with a nerve pinch",
+  "effect": "It is a melee attack: Stun 3, Intense. {They} can roll Science or Medicine instead of Security."
  },
  {
   "id": "augmented-ability",
@@ -1037,8 +1049,9 @@
   "name": "Applied Research",
   "category": "Science",
   "requirement": "Science 3+",
-  "text": "Once per scene, when attempting a task related to information gained earlier that scene from Obtain Information, the first bonus die you buy is free.",
-  "page": 162
+  "page": 162,
+  "when": "Once a scene, on a task related to something learned earlier that scene with Obtain Information",
+  "effect": "The first d20 bought is free."
  },
  {
   "id": "baffling-briefing",

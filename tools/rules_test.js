@@ -15,11 +15,12 @@ const ctx = {
 vm.createContext(ctx);
 // every top-level name in the sources is exposed to the tests (no hand-kept list: it conflicted in every merge, 12-25).
 // A second name in one const statement (const A = 1,\n  B = 2) isn't seen by the pattern: list it in EXTRA
-const SRC = ["common.js", "rules.js", "gear.js", "lifepath.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js"],
+const ABIL = JSON.parse(require("child_process").execFileSync("python3", [path.join(root, "tools/abil.py")], {encoding: "utf8", maxBuffer: 1 << 26})); // every ability, filled in
+const SRC = ["common.js", "rules.js", "abilities.js", "gear.js", "lifepath.js", "inplay.js", "terms.js", "talentfx_more.js", "talentfx.js"],
   code = SRC.map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n"),
   EXTRA = ["DEPT", "SCAR_KINDS", "TRAUMA_COMPLY"],
   names = [...new Set([...code.matchAll(/^(?:async )?function\s+([A-Za-z0-9_$]+)|^(?:const|let|class)\s+([A-Za-z0-9_$]+)/gm)].map(m => m[1] || m[2]).concat(EXTRA))];
-vm.runInContext("const GEARLIST = " + fs.readFileSync(path.join(root, "data", "gearlist.json"), "utf8") + ";\n" + code + "\n;Object.assign(this, {" + names.join(", ") + "});", ctx);
+vm.runInContext("const GEARLIST = " + fs.readFileSync(path.join(root, "data", "gearlist.json"), "utf8") + "; const NPC_RULES = " + JSON.stringify(ABIL.npcRules) + ";\n" + code + "\n;Object.assign(this, {" + names.join(", ") + "});", ctx);
 const R = ctx;
 const GEARLIST_OK = () => R.GEARLIST === undefined ? JSON.parse(fs.readFileSync(path.join(root, "data", "gearlist.json"), "utf8")).items.every(x => x.page > 0 && ["core", "tm"].includes(x.book) && ["item", "worn", "team", "trait"].includes(x.kind) && (x.kind !== "worn" || x.prot > 0)) : false;
 let fails = 0,
@@ -63,7 +64,7 @@ eq("d20 rolls 1 to 20", [lo, hi], [1, 20]);
 
 // ---- ships: the formulas against every book ship
 eq("Weapons and Structure bonus table", [6, 7, 8, 9, 10, 11, 12, 13, 14].map(R.structBonus), [0, 1, 1, 2, 2, 3, 3, 4, 4]);
-const BOOK = JSON.parse(fs.readFileSync(path.join(root, "data/ships.json"), "utf8"));
+const BOOK = ABIL.ships;
 for (const s of BOOK) {
   // the Aquarius escort's printed Shields, Resistance and damage are each 1 over its printed systems (book-issues B38):
   // used as printed (R94)
@@ -748,6 +749,7 @@ check("talents: found in special rules or notes", R.hasTalent({special: [{name: 
 // ---- building a ship from a spaceframe (Core pp. 192 to 217)
 {
   const SF = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/spaceframes.json"), "utf8"));
+  SF.specialRules = ABIL.shipRules;
   // as build.py does: each ship talent's requirement, by name
   SF.talentReq = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname, "../data/ship_talents.json"), "utf8")).map(t => [t.name, t.requirement || ""]));
   const g = R.frameShip(SF, {frame: "galaxy", profile: "multirole", anySys: "engines", ptalent: "Rugged Design", more: ["Improved Hull Integrity", "Advanced Shields", "Extensive Shuttlebays"], year: 2371, refits: ["structure"], name: "Venture", tch: {redundantsystems: "engines"}});

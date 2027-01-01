@@ -68,8 +68,6 @@ function refShipKeep(t) {
     return false;
   }
 }
-// a ship talent's text: from the code, or this page's own rules (the starship talents, Core pp. 218 to 225)
-const refShipTalent = t => t.text || (DATA.find(e => e.section === "starships" && talentKey(e.title) === talentKey(t.name)) || {}).summary || "";
 function refShipHtml(msg) {
   const s = refShipText ? (readShip(refShipText) || {}).ship : null;
   if (!s)
@@ -83,7 +81,7 @@ function refShipHtml(msg) {
     <h3 class="rgroup" style="padding-left:0">Systems</h3>${grid(SYS, s.systems)}<h3 class="rgroup" style="padding-left:0">Departments</h3>${grid(DEPT, s.departments)}
     ${br.length ? html`<p class="sub">Damage when the code was copied${s.at ? " (" + s.at + ")" : ""}: ${br.map(k => cap(k) + " breach" + (s.breaches[k] > 1 ? " " + s.breaches[k] : "")).join(", ")}.</p>` : ""}
     ${s.weapons.length ? html`<h3 class="rgroup" style="padding-left:0">Weapons</h3>${s.weapons.map(w => html`<p class="sb"><b>${w.name}</b> ${[w.range, w.damage ? "damage " + w.damage : "", w.qualities].filter(Boolean).join(", ")}</p>`)}` : ""}
-    ${s.special.length ? html`<h3 class="rgroup" style="padding-left:0">Talents and special rules</h3>${s.special.map(t => html`<p class="sb"><b>${t.name}.</b> ${refShipTalent(t)}</p>`)}` : ""}
+    ${s.special.length ? html`<h3 class="rgroup" style="padding-left:0">${AB_HEAD_SHIP}</h3>${s.special.map(t => abFold(t, {kind: "ship"}))}` : ""}
     <p class="sub">${s.at ? "Copied " + s.at + ". " : ""}Ask your GM for a new code after a refit.</p>${msg ? html`<p class="alert">${msg}</p>` : ""}
     <div class="row"><button type="button" class="btn" data-ref="shipforget">Use a different ship code</button></div>`;
 }

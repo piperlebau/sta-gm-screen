@@ -84,7 +84,7 @@ function playerDefine(a, c) {
 function reqSummary(s) {
   return html`<p class="sub">${s.species ? html`${s.species}, ` : ""}${ATTR.map(k => cap(k) + " " + s.attributes[k]).join(", ")}</p>
     <p class="sub">${DEPT.map(k => cap(k) + " " + s.departments[k]).join(", ")}, Stress ${s.stressMax}</p>
-    ${s.focuses.length ? html`<p class="sub">Focuses: ${s.focuses.join(", ")}</p>` : ""}${s.values.length ? html`<p class="sub">Values: ${s.values.join("; ")}</p>` : ""}${s.traits.length ? html`<p class="sub">Traits: ${s.traits.join(", ")}</p>` : ""}${list(s.special).length ? html`<p class="sub">Talents and abilities: ${s.special.map(x => x.name).join(", ")}</p>` : ""}${s.role || s.rank ? html`<p class="sub">${[s.rank, s.role].filter(Boolean).join(", ")}</p>` : ""}${s.open ? html`<p class="sub">Open for play: ${cipOpenText(s.open)}.</p>` : ""}`;
+    ${s.focuses.length ? html`<p class="sub">Focuses: ${s.focuses.join(", ")}</p>` : ""}${s.values.length ? html`<p class="sub">Values: ${s.values.join("; ")}</p>` : ""}${s.traits.length ? html`<p class="sub">Traits: ${s.traits.join(", ")}</p>` : ""}${list(s.special).length ? html`<h3>${AB_HEAD}</h3>${s.special.map(x => abFold(x, Object.assign({kind: "pc"}, s)))}` : ""}${s.role || s.rank ? html`<p class="sub">${[s.rank, s.role].filter(Boolean).join(", ")}</p>` : ""}${s.open ? html`<p class="sub">Open for play: ${cipOpenText(s.open)}.</p>` : ""}`;
 }
 function renderReqs() {
   renderIncoming();

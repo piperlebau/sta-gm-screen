@@ -64,6 +64,25 @@ async def main():
           for (const s of new Set(DATA.filter(e => e.table).map(e => e.section))) { section = s; renderSection(); await tick();
             document.querySelectorAll('#cols table').forEach(t => { const b = t.closest('.pbody'); if (b.clientWidth) n++; if (b.scrollWidth > b.clientWidth + 1) bad.push('list: ' + t.previousElementSibling.textContent); }); }
           section = keep; renderSection(); return [n, bad]; }"""
+        # no dead ends (DESIGN.md, "The ability template"): every ability on every card has its label and says what it does,
+        # in the template's order; no rule, table or talent only sends the reader to a page
+        DEAD = r"""() => { const bad = [], ORDER = ['When', 'Effect', 'Cost', 'Note', 'Page'], point = /\bsee (the |core )?(rule)?(book|pages?|pp?\.)|\brules (are )?on page|^(pages?|pp?\.) \d+\.?$|Not found in the books|this rule names/i,
+            skip = new Set(['technobabble']); // its word lists are the book's own tables (pp. 266 and 267)
+          let n = 0;
+          const words = (id, v) => { if (typeof v === 'string') { if (point.test(v)) bad.push(id + ': ' + v.slice(0, 80)); } else if (Array.isArray(v)) v.forEach(x => words(id, x)); else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => k !== 'from' && k !== 'notes' && words(id, x)); };
+          for (const e of DATA) {
+            const src = e.npc || e.ship; if (!src && !e.ab) { if (!skip.has(e.id.replace(/^turn-/, ''))) words(e.id, [e.summary, e.explain, e.details, e.table, e.tal, e.ability]); continue; }
+            openDetail(e.id); const abs = [...document.querySelectorAll('#dbody .ab')];
+            if (abs.length !== (src ? list(src.special).length : 1)) bad.push(e.id + ': ' + abs.length + ' shown');
+            abs.forEach(a => { n++; const t = s => (a.querySelector(s) || {textContent: ''}).textContent.trim(), dt = [...a.querySelectorAll('dt')].map(x => x.textContent), dd = [...a.querySelectorAll('dd')].map(x => x.textContent.trim()), who = e.id + ' / ' + t('.abN');
+              if ((src && !t('.abN')) || !t('.abK')) bad.push(who + ': no label');
+              if (dt.join() !== ORDER.filter(o => dt.includes(o)).join() || !dt.includes('Effect') || !dt.includes('Page')) bad.push(who + ': lines ' + dt.join());
+              dd.forEach((v, i) => { if (v.length < 4 || (dt[i] !== 'Page' && point.test(v)) || /[{}]|undefined/.test(v)) bad.push(who + ': ' + dt[i] + ' "' + v.slice(0, 60) + '"'); }); });
+            list(src && (src.attacks || src.weapons)).forEach(w => { if (!w.name || !(w.type || w.range) || (e.npc ? w.severity == null : !(w.damage || w.qualities))) bad.push(e.id + ': weapon ' + w.name); });
+          }
+          closeDetail(); return [n, bad]; }"""
+        for who, q in (("GM screen", pg), ("reference", rp)):
+            n, bad = await q.evaluate(DEAD); check(who + ": every ability has a label and says what it does; nothing only points to a page", n > 200 and bad == [], f"{n} seen, {len(bad)} bad: {bad[:8]}")
         keepv = rp.viewport_size; await rp.set_viewport_size({"width": 360, "height": 800}); await rp.evaluate("document.body.classList.remove('rv')"); await rp.wait_for_timeout(200)
         n, bad = await rp.evaluate(WIDE); check("reference at 360 px: no rules table runs off the side", n > 50 and bad == [], f"{n} seen; {bad[:5]}")
         if keepv: await rp.set_viewport_size(keepv)

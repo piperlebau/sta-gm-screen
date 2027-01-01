@@ -1,6 +1,7 @@
 // ---- boot
 function redraw() {
   normalize(state);
+  abFillSaved(state.chars);
   tracks = cur().tracks;
   pools();
   renderRoster();

@@ -111,7 +111,7 @@ function askState() {
             "."
           : "") +
         (list(c.special).length
-          ? " Special abilities: " + c.special.map(x => x.name + (x.text ? " (" + x.text + ")" : "")).join("; ") + "."
+          ? " " + AB_HEAD + ": " + c.special.map(x => abilityText(x, c)).join(" ")
           : "") +
         (c.injuries.length ? " Injuries: " + c.injuries.map(j => j.name + " (" + j.type + " " + j.sev + ")").join(", ") + "." : "") +
         (c.defeated ? " Defeated." : "") +
@@ -377,6 +377,11 @@ onDrawer("open", b => {
   } else openDetail(b.dataset.open);
 });
 onDrawer("pdfp", b => showPdf(+b.dataset.pdfp, b.dataset.book));
+// from a dialog (an ability on a card): the dialog closes, since the page opens beside the board
+onDlg("pdfp", b => {
+  closeDlg();
+  showPdf(+b.dataset.pdfp, b.dataset.book);
+});
 $("#askBtn").onclick = () => askDlg("");
 // Ask shows only when something can answer: Claude (the page opened in Claude) or the table server's model.
 // Without one it was a dead end (DESIGN.md decision 6); the search still works.

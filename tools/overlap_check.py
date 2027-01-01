@@ -10,7 +10,7 @@ hits = []
 def walk(x, path):
     if isinstance(x, dict):
         for k, v in x.items():
-            if isinstance(v, str) and k in ("summary", "text", "valueHint", "traitNote", "note"):
+            if isinstance(v, str) and k in ("summary", "text", "valueHint", "traitNote", "note", "when", "effect", "cost", "explain"):
                 w = norm(v)
                 for i in range(len(w) - N + 1):
                     g = " ".join(w[i:i + N])

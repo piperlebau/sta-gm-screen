@@ -58,24 +58,19 @@
   ],
   "special": [
    {
-    "name": "Improved Hull Integrity",
-    "text": "See page 223."
+    "name": "Improved Hull Integrity"
    },
    {
-    "name": "Modular Laboratories",
-    "text": "See page 224."
+    "name": "Modular Laboratories"
    },
    {
-    "name": "Redundant Systems (Engines)",
-    "text": "See page 225."
+    "name": "Redundant Systems (Engines)"
    },
    {
-    "name": "Rugged Design",
-    "text": "See page 225."
+    "name": "Rugged Design"
    },
    {
-    "name": "Saucer Separation",
-    "text": "See page 196."
+    "name": "Saucer Separation"
    }
   ],
   "missionProfile": "Multirole Explorer"
@@ -140,36 +135,28 @@
   ],
   "special": [
    {
-    "name": "Advanced Research Facilities",
-    "text": "See page 219."
+    "name": "Advanced Research Facilities"
    },
    {
-    "name": "High-Resolution Sensors",
-    "text": "See page 223."
+    "name": "High-Resolution Sensors"
    },
    {
-    "name": "Improved Power Systems",
-    "text": "See page 223."
+    "name": "Improved Power Systems"
    },
    {
-    "name": "Modular Laboratories",
-    "text": "See page 224."
+    "name": "Modular Laboratories"
    },
    {
-    "name": "Redundant Systems (Structure)",
-    "text": "See page 225."
+    "name": "Redundant Systems (Structure)"
    },
    {
-    "name": "Secondary Reactors",
-    "text": "See page 225."
+    "name": "Secondary Reactors"
    },
    {
-    "name": "Abundant Personnel",
-    "text": "See page 196."
+    "name": "Abundant Personnel"
    },
    {
-    "name": "Saucer Separation and Reconnection",
-    "text": "See page 196."
+    "name": "Saucer Separation and Reconnection"
    }
   ],
   "missionProfile": "Multirole Explorer"
@@ -235,12 +222,10 @@
   ],
   "special": [
    {
-    "name": "Compact Vessel",
-    "text": "See page 196."
+    "name": "Compact Vessel"
    },
    {
-    "name": "Part of its parent ship",
-    "text": "No Crew Support or talents of its own, but it can improve with character advancement. Its crew are the Odyssey's. It launches like a small craft without using Small Craft Capacity, as an NPC ally, or commanded by a player if the GM agrees. Game Toolkit p. 23."
+    "name": "Part of its parent ship"
    }
   ],
   "missionProfile": ""
@@ -311,20 +296,16 @@
   ],
   "special": [
    {
-    "name": "Backup EPS Conduits",
-    "text": "See page 220."
+    "name": "Backup EPS Conduits"
    },
    {
-    "name": "Cloaking Device",
-    "text": "See page 220."
+    "name": "Cloaking Device"
    },
    {
-    "name": "Fast Targeting Systems",
-    "text": "See page 223."
+    "name": "Fast Targeting Systems"
    },
    {
-    "name": "Rugged Design",
-    "text": "See page 225."
+    "name": "Rugged Design"
    }
   ],
   "missionProfile": "Battlecruiser"
@@ -390,20 +371,16 @@
   ],
   "special": [
    {
-    "name": "Cloaking Device",
-    "text": "See page 220."
+    "name": "Cloaking Device"
    },
    {
-    "name": "Fast Targeting Systems",
-    "text": "See page 223."
+    "name": "Fast Targeting Systems"
    },
    {
-    "name": "High-Resolution Sensors",
-    "text": "See page 223."
+    "name": "High-Resolution Sensors"
    },
    {
-    "name": "Landing Gear",
-    "text": "See page 196."
+    "name": "Landing Gear"
    }
   ],
   "missionProfile": "Patrol"
@@ -467,24 +444,20 @@
   ],
   "special": [
    {
-    "name": "Cloaking Device",
-    "text": "See page 220."
+    "name": "Cloaking Device"
    },
    {
-    "name": "Electronic Warfare Systems",
-    "text": "See page 222."
+    "name": "Electronic Warfare Systems"
    },
    {
-    "name": "Improved Reaction Control System",
-    "text": "See page 224."
+    "name": "Improved Reaction Control System"
    },
    {
-    "name": "Reduced Sensor Silhouette",
-    "text": "See page 225."
+    "name": "Reduced Sensor Silhouette"
    },
    {
     "name": "Prototype",
-    "text": "See page 208: Difficulty 3 to cloak, and no warp while cloaked. The stat block prints page 216, read as a misprint."
+    "note": "The stat block prints page 216, read as a misprint for 208."
    }
   ],
   "missionProfile": "Pathfinder and Reconnaissance Operations"
@@ -548,32 +521,25 @@
   ],
   "special": [
    {
-    "name": "Cloaking Device",
-    "text": "See page 220."
+    "name": "Cloaking Device"
    },
    {
-    "name": "Electronic Warfare Systems",
-    "text": "See page 222."
+    "name": "Electronic Warfare Systems"
    },
    {
-    "name": "Fast Targeting System",
-    "text": "See page 223."
+    "name": "Fast Targeting Systems"
    },
    {
-    "name": "Improved Damage Control",
-    "text": "See page 223."
+    "name": "Improved Damage Control"
    },
    {
-    "name": "Reduced Sensor Silhouette",
-    "text": "See page 225."
+    "name": "Reduced Sensor Silhouette"
    },
    {
-    "name": "Secondary Reactors",
-    "text": "See page 225."
+    "name": "Secondary Reactors"
    },
    {
-    "name": "Abundant Personnel",
-    "text": "See page 196."
+    "name": "Abundant Personnel"
    }
   ],
   "missionProfile": "Espionage and Intelligence"
@@ -638,11 +604,11 @@
   "special": [
    {
     "name": "High-Resolution Sensors",
-    "text": "See page 223 (the stat block's p. 213 is a misprint)."
+    "note": "The stat block prints page 213, a misprint for 223."
    },
    {
     "name": "Rugged Design",
-    "text": "See page 225 (the stat block's p. 214 is a misprint)."
+    "note": "The stat block prints page 214, a misprint for 225."
    }
   ],
   "missionProfile": "Patrol"
@@ -714,24 +680,19 @@
   ],
   "special": [
    {
-    "name": "Advanced Shields",
-    "text": "See page 219."
+    "name": "Advanced Shields"
    },
    {
-    "name": "Deluxe Galley",
-    "text": "See page 221."
+    "name": "Deluxe Galley"
    },
    {
-    "name": "Diplomatic Suites",
-    "text": "See page 221."
+    "name": "Diplomatic Suites"
    },
    {
-    "name": "Electronic Warfare Systems",
-    "text": "See page 222."
+    "name": "Electronic Warfare Systems"
    },
    {
-    "name": "High-Resolution Sensors",
-    "text": "See page 223."
+    "name": "High-Resolution Sensors"
    }
   ],
   "missionProfile": "Flagship"
@@ -801,16 +762,13 @@
   ],
   "special": [
    {
-    "name": "Anti-Cloak Sensors",
-    "text": "Their scanners reliably detect cloaked vessels. Dominion vessels can always attack cloaked ships, but attacks against a cloaked ship are one Difficulty higher."
+    "name": "Anti-Cloak Sensors"
    },
    {
-    "name": "Improved Impulse Drive",
-    "text": "See page 223."
+    "name": "Improved Impulse Drive"
    },
    {
-    "name": "Improved Reaction Control System",
-    "text": "See page 224."
+    "name": "Improved Reaction Control System"
    }
   ],
   "missionProfile": "",
@@ -874,28 +832,22 @@
   ],
   "special": [
    {
-    "name": "Anti-Cloak Sensors",
-    "text": "Their scanners reliably detect cloaked vessels. Dominion vessels can always attack cloaked ships, but attacks against a cloaked ship are one Difficulty higher."
+    "name": "Anti-Cloak Sensors"
    },
    {
-    "name": "Advanced Transporters",
-    "text": "See page 219."
+    "name": "Advanced Transporters"
    },
    {
-    "name": "Backup EPS Conduits",
-    "text": "See page 220."
+    "name": "Backup EPS Conduits"
    },
    {
-    "name": "High-Intensity Energy Weapons",
-    "text": "See page 223."
+    "name": "High-Intensity Energy Weapons"
    },
    {
-    "name": "Improved Power Systems",
-    "text": "See page 223."
+    "name": "Improved Power Systems"
    },
    {
-    "name": "Rapid Fire Torpedo Launcher",
-    "text": "See page 225."
+    "name": "Rapid-Fire Torpedo Launcher"
    }
   ],
   "missionProfile": "",
@@ -940,20 +892,15 @@
   "weapons": [],
   "special": [
    {
-    "name": "Small craft",
-    "text": "0 Resistance and no Crew Support. It can reroute power only to enable an action that needs power, such as going to warp, with no boost to the ship's die. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
+    "name": "Small craft"
    },
    {
-    "name": "Rugged Design",
-    "text": "See page 225."
-   },
-   {
-    "name": "Crew",
-    "text": "1 or 2, plus 2 passengers."
+    "name": "Rugged Design"
    }
   ],
   "missionProfile": "",
-  "look": "A winged craft shaped like a small space shuttle, about the size of a minivan, with hatches on the roof, sides and rear; a pilot's chair, two seats behind, and two benches that double as bunks."
+  "look": "A winged craft shaped like a small space shuttle, about the size of a minivan, with hatches on the roof, sides and rear; a pilot's chair, two seats behind, and two benches that double as bunks.",
+  "complement": "1 or 2, plus 2 passengers."
  },
  {
   "id": "shuttlecraft",
@@ -994,28 +941,21 @@
   "weapons": [],
   "special": [
    {
-    "name": "Small craft",
-    "text": "0 Resistance and no Crew Support. It can reroute power only to enable an action that needs power, such as going to warp, with no boost to the ship's die. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
+    "name": "Small craft"
    },
    {
-    "name": "Rugged Design",
-    "text": "See page 225."
+    "name": "Rugged Design"
    },
    {
-    "name": "Crew",
-    "text": "1 or 2, plus up to 6 passengers depending on the type."
+    "name": "Armed option"
    },
    {
-    "name": "Armed option",
-    "text": "A Phaser Bank (Energy, Medium, Damage 2, Versatile 2) removes Unarmed. Escalation cost 1. Its Weapons rating is then 5 (the book gives none): set it in the ship editor."
-   },
-   {
-    "name": "Transporter option",
-    "text": "Some carry an escape transporter. Opportunity cost 1."
+    "name": "Transporter option"
    }
   ],
   "missionProfile": "",
-  "look": "About 6 m long: a short shuttle with a distinctive nose, a big rear hatch, two nacelles and bench seats in the back."
+  "look": "About 6 m long: a short shuttle with a distinctive nose, a big rear hatch, two nacelles and bench seats in the back.",
+  "complement": "1 or 2, plus up to 6 passengers depending on the type."
  },
  {
   "id": "runabout",
@@ -1069,23 +1009,141 @@
   ],
   "special": [
    {
-    "name": "Small craft",
-    "text": "0 Resistance and no Crew Support. It can reroute power only to enable an action that needs power, such as going to warp, with no boost to the ship's die. It can land on any solid surface. A full-size ship's attack on it is +1 Difficulty. See pages 232 and 233."
+    "name": "Small craft"
    },
    {
-    "name": "Rugged Design",
-    "text": "See page 225."
+    "name": "Rugged Design"
    },
    {
-    "name": "Crew",
-    "text": "1 to 4."
-   },
-   {
-    "name": "Modules",
-    "text": "One module, fitted at a starbase, a surface facility or a ship with Extensive Shuttlebays. Opportunity cost 1 each: cargo, combat (+1 weapon damage and +2 Shields, escalation cost 1), long duration quarters for 4, passengers for at most 2 hours (10, or 40 in an emergency), or sensors (+1 Computers and Sensors and the High-Resolution Sensors talent). See page 234."
+    "name": "Modules"
    }
   ],
   "missionProfile": "",
-  "look": "About 23 m long, with wing pylons holding a swappable module (a mission module or sensor pod) and a warp core running along its spine."
+  "look": "About 23 m long, with wing pylons holding a swappable module (a mission module or sensor pod) and a warp core running along its spine.",
+  "complement": "1 to 4."
+ },
+ {
+  "id": "captains-yacht",
+  "name": "Captain's Yacht",
+  "group": "Small craft",
+  "page": 235,
+  "blurb": "A large, comfortable shuttle for diplomatic missions. A ship with the Captain's Yacht talent carries one.",
+  "traits": [
+   "Specialized Shuttle",
+   "Small Craft",
+   "Luxurious"
+  ],
+  "scale": 2,
+  "systems": {
+   "communications": 9,
+   "computers": 8,
+   "engines": 8,
+   "sensors": 7,
+   "structure": 7,
+   "weapons": 7
+  },
+  "departments": {
+   "command": 2,
+   "conn": 1,
+   "engineering": 1,
+   "medicine": 0,
+   "science": 0,
+   "security": 0
+  },
+  "resistance": 0,
+  "shields": 9,
+  "crewQuality": "",
+  "crewAttribute": 0,
+  "crewDepartment": 0,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Phaser Banks",
+    "type": "Energy",
+    "range": "Medium",
+    "damage": 4,
+    "qualities": "Versatile 2"
+   },
+   {
+    "name": "Micro-Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 3,
+    "qualities": "High Yield"
+   }
+  ],
+  "special": [
+   {
+    "name": "Small craft"
+   },
+   {
+    "name": "Diplomatic Suites"
+   }
+  ],
+  "missionProfile": "",
+  "complement": "1 or 2, plus up to 10 passengers."
+ },
+ {
+  "id": "attack-fighter",
+  "name": "Attack Fighter",
+  "group": "Small craft",
+  "page": 235,
+  "blurb": "A small, fast combat craft. Most can't go to warp, and even 24th century ones keep up a low warp for less than an hour.",
+  "traits": [
+   "Attack Fighter",
+   "Small Craft",
+   "Agile"
+  ],
+  "scale": 1,
+  "systems": {
+   "communications": 5,
+   "computers": 5,
+   "engines": 7,
+   "sensors": 6,
+   "structure": 5,
+   "weapons": 7
+  },
+  "departments": {
+   "command": 0,
+   "conn": 1,
+   "engineering": 0,
+   "medicine": 0,
+   "science": 0,
+   "security": 2
+  },
+  "resistance": 0,
+  "shields": 8,
+  "crewQuality": "",
+  "crewAttribute": 0,
+  "crewDepartment": 0,
+  "crewSupport": 0,
+  "smallCraft": 0,
+  "weapons": [
+   {
+    "name": "Phaser Cannons",
+    "type": "Energy",
+    "range": "Close",
+    "damage": 4,
+    "qualities": "Versatile 2"
+   },
+   {
+    "name": "Micro-Torpedoes",
+    "type": "Torpedo",
+    "range": "Long",
+    "damage": 3,
+    "qualities": "High Yield"
+   }
+  ],
+  "special": [
+   {
+    "name": "Small craft"
+   },
+   {
+    "name": "Improved Impulse Drive"
+   }
+  ],
+  "missionProfile": "",
+  "complement": "1 or 2."
  }
 ]

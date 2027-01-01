@@ -646,7 +646,7 @@
     ],
     [
      "Transport",
-     "Transporter rules on page 190, +1 Difficulty from the bridge",
+     "Control + Engineering, assisted by Sensors + Science. Difficulty from the bridge: 1 pad to pad, 2 with a pad at one end, 3 with no pads",
      "Beam people or objects."
     ],
     [
@@ -759,7 +759,7 @@
     [
      "Reroute power",
      "Needs Reserve Power",
-     "Boosts the next action using a chosen system. See page 185."
+     "Choose a system. The next time it assists a task, the ship's die counts as a rolled 1, and every complication on that task counts twice."
     ],
     [
      "Damage control",
@@ -768,7 +768,7 @@
     ],
     [
      "Transport",
-     "Transporter rules on page 190, +1 Difficulty from the bridge",
+     "Control + Engineering, assisted by Sensors + Science. Difficulty from the bridge: 1 pad to pad, 2 with a pad at one end, 3 with no pads",
      "Beam people or objects."
     ],
     [

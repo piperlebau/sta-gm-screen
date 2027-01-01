@@ -1,19 +1,4 @@
 // ---- starships
-// a stat block's "See page 223." becomes the talent's summary, when it is one (data/ship_talents.json, c24)
-let talentMap = null;
-function shipTalentEntry(name) {
-  if (!talentMap) {
-    talentMap = {};
-    Object.values(byId).forEach(e => {
-      if (e && /^Starship talents/.test(e.group || "")) talentMap[talentKey(e.title)] = e;
-    });
-  }
-  return talentMap[talentKey(name)];
-}
-const specialText = s => {
-  const t = /^(see page \d+\.?)?$/i.test(String(s.text || "").trim()) && shipTalentEntry(s.name);
-  return t ? t.summary + (t.from ? "" : " (p. " + t.page + ")") : s.text;
-};
 function shipBlockHtml(o) {
   const grid = (keys, src) => html`<div class="grid6">${keys.map(k => html`<span>${cap(k)} <b>${(src || {})[k] ?? 0}</b></span>`)}</div>`;
   const weapons = list(o.weapons).length ? o.weapons : [],
@@ -25,11 +10,12 @@ function shipBlockHtml(o) {
   return html`${list(o.traits).length ? html`<p class="sb"><b>Traits:</b> ${o.traits.join(", ")}</p>` : ""}
     <p class="sb"><b>Scale:</b> ${o.scale} &nbsp; <b>Resistance:</b> ${o.resistance} &nbsp; <b>Shields:</b> ${o.shieldsMax ?? o.shields}</p>
     ${o.crewQuality ? html`<p class="sb"><b>Crew:</b> ${o.crewQuality}${o.crewAttribute ? html` (attribute ${o.crewAttribute}, department ${o.crewDepartment})` : ""}</p>` : ""}
+    ${o.complement ? html`<p class="sb"><b>Carries:</b> ${o.complement}</p>` : ""}
     <h3>Systems</h3>${grid(SYS, o.systems)}
     <h3>Departments</h3>${grid(DEPT, o.departments)}
     ${weapons.length ? html`<h3>Weapons</h3><ul>${weapons.map(w => html`<li><b>${w.name}</b>: ${wLine(w)}</li>`)}</ul>` : ""}
     ${notes ? html`<details class="qNotes"><summary>What these qualities do</summary><ul>${notes}</ul><p class="sub">Rules: Core pp. 226 to 229.</p></details>` : ""}
-    ${list(o.special).length ? html`<h3>Talents and special rules</h3><ul>${o.special.map(s => html`<li><b>${s.name}</b>: ${specialText(s)}</li>`)}</ul>` : ""}`;
+    ${list(o.special).length ? html`<h3>${AB_HEAD_SHIP}</h3>${o.special.map(s => abilityHtml(s, o.kind ? o : Object.assign({}, o, {kind: "ship", src: o.id, side: "gm"})))}` : ""}`;
 }
 function shipCardHtml(c) {
   const crit = totalBreaches(c) > c.scale,
@@ -264,7 +250,8 @@ function fromShip(n, name, side) {
     crewDepartment: n.crewDepartment || 0,
     traits: list(n.traits).slice(),
     weapons: list(n.weapons).slice(),
-    special: list(n.special).slice(),
+    special: list(n.special).map(x => Object.assign({}, x)),
+    complement: n.complement || "",
     injuries: [],
     notes: "",
     page: n.page || 0,
@@ -407,7 +394,7 @@ function shipCode(c) {
     systems: c.systems || {},
     departments: c.departments || {},
     traits: list(c.traits),
-    special: list(c.special).map(t => ({name: t.name, text: t.text || ""})),
+    special: list(c.special).map(t => Object.assign({name: t.name, text: t.text || ""}, abFields(abilityOf(t, c)))),
     weapons: list(c.weapons).map(w => ({name: w.name, range: w.range, damage: w.damage, qualities: w.qualities})),
     breaches: c.breaches || {},
     at: new Date().toISOString().slice(0, 10)

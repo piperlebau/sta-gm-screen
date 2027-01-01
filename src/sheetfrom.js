@@ -101,7 +101,7 @@ function talentSpecial(spName, names, untapped, sp2Name) {
       if (l) text = l.slice(("Talent, " + n + ": ").length);
     });
     if (n === "Untapped Potential" && untapped) text = "Chosen attribute: " + cap(untapped) + ". " + text;
-    out.push({name: n, text: text || "See the rulebook."});
+    out.push({name: n, text});
   });
   return out;
 }

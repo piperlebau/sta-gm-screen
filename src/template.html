@@ -400,7 +400,8 @@ body:not(.player) #dlgBody .grid6.form{grid-template-columns:repeat(6,minmax(0,1
 .rare .alert{margin-top:10px;margin-bottom:8px}
 .rare[open]>:last-child{margin-bottom:10px}
 #rMore summary{cursor:pointer;color:var(--sky);padding:6px 0;min-height:32px}
-#roster .chip.ab,#roster2 .chip.ab{background:transparent;border:1px solid var(--lilac);color:var(--lilac);cursor:pointer}
+#roster .chip.ab,#roster2 .chip.ab,#focus .chip.ab{background:transparent;border:1px solid var(--lilac);color:var(--lilac);cursor:pointer}
+#roster .chip.ab small,#roster2 .chip.ab small,#focus .chip.ab small{color:var(--dim);font-size:.85em;margin-left:4px}
 .plbl{background:none;border:0;color:inherit;font:inherit;padding:4px 2px;cursor:pointer;text-decoration:underline dotted var(--dim);text-underline-offset:4px}
 .spEach{width:56px;margin-right:6px}
 .spRow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -463,6 +464,7 @@ ol.guide li{margin:0 0 6px}
 .svVals{margin:0;padding-left:18px}.svVals li{margin:3px 0;font-style:italic}.svChips{display:flex;flex-wrap:wrap;gap:6px}.svChips span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
 .svLog{margin:0;padding-left:20px}.svLog li{margin:4px 0}.svMs{display:block;font-size:14px;color:var(--apricot)}
 #dlgBody .addRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#dlgBody .addRow select,#dlgBody .addRow input[type=text]{flex:1 1 10em;min-width:0;max-width:100%}#dlgBody .rtRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,13em);gap:8px;align-items:center;margin:4px 0}#dlgBody .devOpt{border-bottom:1px solid var(--line);padding:6px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}#dlgBody .devOpt>span{flex:1 1 16em}#dlgBody .devSec{margin:10px 0}#dlgBody .devSpend select{max-width:100%}
+.ab{border-bottom:1px solid var(--line);padding:6px 0}.abH{margin:0 0 2px}#dbody a{color:var(--sky)}#dbody #shipName,#dbody #shipSide{height:44px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;font:inherit}#dbody label[for=shipName]{display:block;margin-top:8px}.abN{font-weight:600}.abK{color:var(--lilac);font-size:.85em}.abN + .abK{margin-left:6px}.abF summary{cursor:pointer}.abL{display:grid;grid-template-columns:3.6em 1fr;gap:3px 8px;margin:4px 0}.abL dt{color:var(--dim);font-size:.9em}.abL dd{margin:0}.abL .lnk{min-height:0;padding:0;font:inherit;text-align:left}.abL ul{margin:2px 0 0;padding-left:18px}
 .svTal{border-bottom:1px solid var(--line);padding:4px 0}.svTal summary{cursor:pointer;font-weight:600}.svTal p{margin:4px 0 6px;color:var(--dim)}.svAtk{margin:0;padding-left:18px}.svAtk li{margin:3px 0}.svNotes{white-space:pre-wrap;margin:0}.svGear{margin:3px 0}.gearList{list-style:none;margin:4px 0;padding:0}.gearList li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}p.gearOver{color:var(--k-alert)}.gearList .obCost{color:var(--k-number);white-space:nowrap;margin-left:auto}.svGear .gearOver{color:var(--k-alert)}
 #dlgBody .gearList .btn[aria-pressed=true]{background:var(--k-pick);color:var(--k-on-color);box-shadow:inset 0 0 0 3px var(--k-on-color)}
 .pStation{margin-top:12px}.pStation summary{cursor:pointer;color:var(--sky);padding:6px 0}
@@ -1462,7 +1464,7 @@ function openDetail(id){
   $("#dtitle").textContent = e.title;
   $("#dbody").innerHTML = '<p class="meta">'+esc(secName[e.section]||"")+', '+esc(e.group)+(e.cost?' <strong>'+esc(e.cost)+'</strong>':'')+'</p>' +
     // the summary comes first: the explanation goes on from it, it doesn't repeat it
-    '<p'+(e.explain ? ' class="lead"' : '')+'>'+hl(e.summary)+'</p>' + (e.explain ? e.explain.split("\n").map(x => '<p>'+hl(x)+'</p>').join("") : "") +
+    (e.ab && typeof abilityHtml === "function" ? String(abilityHtml(Object.assign({name: e.title, page: e.page, book: e.book, from: e.from, effect: e.summary}, e.ab), null, true)) : '<p'+(e.explain ? ' class="lead"' : '')+'>'+hl(e.summary)+'</p>') + (e.explain ? e.explain.split("\n").map(x => '<p>'+hl(x)+'</p>').join("") : "") +
     ((e.steps||[]).length ? '<h3>How it runs</h3><ol>'+e.steps.map(d => '<li>'+hl(d)+'</li>').join("")+'</ol>' : '') +
     tableHtml(e.table) +
     ((e.details||[]).length ? (e.explain ? '<h3>Also</h3>' : '') + '<ul>'+e.details.map(d => '<li>'+hl(d)+'</li>').join("")+'</ul>' : '') +

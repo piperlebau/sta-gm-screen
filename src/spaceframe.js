@@ -166,7 +166,7 @@ function sfInput() {
     ).map(k => " (+" + sh.crewFor[k] + " " + cap(k) + " only)")} &nbsp; <b>Small Craft Readiness:</b> ${sh.smallCraftReady}</p>
     <h3>Systems</h3>${grid(SYS, sh.systems)}<h3>Departments</h3>${grid(DEPT, sh.departments)}
     <h3>Weapons</h3><ul>${sh.weapons.map(w => html`<li><b>${w.name}</b>: ${[w.range, w.damage ? "damage " + w.damage : "", w.qualities].filter(Boolean).join(", ")}</li>`)}</ul>
-    <h3>Talents and special rules</h3><ul>${sh.special.map(x => html`<li><b>${x.name}</b>${x.text ? html`: ${x.text}` : ""}</li>`)}</ul>`;
+    <h3>${AB_HEAD_SHIP}</h3>${sh.special.map(x => abilityHtml(x, {kind: "ship"}))}`;
   $("#sfWarn").textContent = r.warn.join(" ");
 }
 onDlg("sf=roll", () => {

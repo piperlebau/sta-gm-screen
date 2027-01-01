@@ -82,7 +82,7 @@ function castPublic() {
         return {
           id: c.id, name: rankName(c), sp: speciesName(c), job: list(c.traits).filter(t => t !== speciesName(c))[0] || "", on: onMission(c), cost: k.cost, ok: k.ok, why: k.why,
           by: by ? by.name : "", byId: c.playedBy || "", out: !!c.defeated, last: last ? missionName(last) : "", back: !onMission(c) && canImprove(c),
-          at: c.attributes, dp: c.departments, foc: list(c.focuses), val: list(c.values), tal: list(c.special).map(x => x.name).filter(Boolean), stress: c.stressMax || 0
+          at: c.attributes, dp: c.departments, foc: list(c.focuses), val: list(c.values), tal: list(c.special).filter(x => x.name).map(x => Object.assign({name: x.name}, abFields(abilityOf(x, c)))), stress: c.stressMax || 0
         };
       })
   };

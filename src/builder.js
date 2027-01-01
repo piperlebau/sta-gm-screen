@@ -306,7 +306,7 @@ const VIEWS = {
     const panel = sp
       ? html`<div class="sheet" id="spPanel"><b>${sp.name}</b> ${pg(sp.page, spBook(sp))}
         <p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}.</p>
-        ${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${grantsHtml("species.tele", sp, d.species.tele)}${implantsHtml("species", sp)}${mixHtml("species.mix", sp, d.species.mix)}${sp.seen && sp.seen.length ? html`<p class="sub">On screen in: ${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""} (Memory Alpha)</p>` : ""}${
+        ${sp.ability ? abilityHtml({name: sp.ability.name, ability: true}, {kind: "pc", species: sp.name}) : ""}${grantsHtml("species.tele", sp, d.species.tele)}${implantsHtml("species", sp)}${mixHtml("species.mix", sp, d.species.mix)}${sp.seen && sp.seen.length ? html`<p class="sub">On screen in: ${sp.seen.join(", ")}.${sp.eraNote ? html` ${sp.eraNote}` : ""} (Memory Alpha)</p>` : ""}${
           b.choose
             ? html`<p><b>Choose ${raw(b.choose)}:</b></p><div class="row">${b.from.map(a =>
                 pick(
@@ -446,7 +446,7 @@ const VIEWS = {
     if (e) {
       const t = LP.experienceTalents.find(x => x.id === e.talent);
       h += html`<h3>${e.name} ${pg(e.page)}</h3>
-        ${txt("exp.value", "Value (you can leave this for later)", d.exp.value, "", e.value)}${t ? html`<p><b>Talent: ${t.name}.</b> ${t.text} ${pg(t.page)}</p>` : html`<p class="sub">Talent: any one you qualify for, picked in Step 7.</p>`}${e.id === "novice" ? html`<p>Untapped Potential attribute:</p><div class="row">${A.map(a => pick("exp.untapped", a, d.exp.untapped === a))}</div>` : ""}`;
+        ${txt("exp.value", "Value (you can leave this for later)", d.exp.value, "", e.value)}${t ? abilityHtml({name: t.name}, {kind: "pc"}) : html`<p class="sub">Talent: any one you qualify for, picked in Step 7.</p>`}${e.id === "novice" ? html`<p>Untapped Potential attribute:</p><div class="row">${A.map(a => pick("exp.untapped", a, d.exp.untapped === a))}</div>` : ""}`;
     }
     return h;
   },
@@ -618,7 +618,7 @@ const VIEWS = {
         ${raw(MEANINGS)}`)}
       ${sec(3, "Species", sp && picks.length >= b.choose, html`<label for="aSp">Species</label><select id="aSp" data-sel="aao.species"><option value="">Choose</option>
         ${ERAS.map(([era, label]) => html`<optgroup label="${label}">${SPECIES.filter(s => (s.eraFrom || "") === era && (!(camp && camp.species) || spAllowed(s) || s.id === c.species)).map(s => html`<option value="${raw(s.id)}"${s.id === c.species ? " selected" : ""}>${s.name}</option>`)}</optgroup>`)}</select>
-        ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}</p>${implantsHtml("aao", sp)}${mixHtml("aao.mix", sp, d.aao.mix)}${sp.ability ? html`<p><b>${sp.ability.name}:</b> ${sp.ability.text}</p>` : ""}${grantsHtml("aao.tele", sp, d.aao.tele)}${
+        ${sp ? html`<p class="sub">Trait: ${sp.trait || sp.name}. ${sp.attributes}. ${pg(sp.page, spBook(sp))}</p>${implantsHtml("aao", sp)}${mixHtml("aao.mix", sp, d.aao.mix)}${sp.ability ? abilityHtml({name: sp.ability.name, ability: true}, {kind: "pc", species: sp.name}) : ""}${grantsHtml("aao.tele", sp, d.aao.tele)}${
           b.choose ? html`<p><b>Choose ${raw(b.choose)}:</b></p><div class="row">${b.from.map(a => pick("aao.spPick", a, picks.includes(a), cap(a), !picks.includes(a) && picks.length >= b.choose))}</div>` : ""
         }` : ""}`)}
       ${sec(4, "Two departments", CIP.splits[c.split] && c.d1 && c.d2, html`<div class="row">${pick("aao.split", "53", c.split === "53", "5 and 3")}${pick("aao.split", "44", c.split === "44", "4 and 4")}</div>
@@ -751,7 +751,7 @@ function talentList(r) {
       .slice(0, 80)
       .map(t => {
         const on = chosen.includes(t.name);
-        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= r.talentNeed || t.chk.excl) ? " disabled" : ""}><span><b>${t.name}</b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}</span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}</span>`}</span></label>${on ? raw(talChoiceHtml("fin", t.name, r.focuses)) : ""}</div>${talCopies("fin", t, chosen, r.talentNeed, r.focuses)}`;
+        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-tal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= r.talentNeed || t.chk.excl) ? " disabled" : ""}><span><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}${t.requirement ? html` <span class="sub">Needs ${t.requirement}</span>` : ""}</span>${abBody(abilityOf({name: t.name}))}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : html`You don't meet this yet`}</span>`}</span></label>${on ? raw(talChoiceHtml("fin", t.name, r.focuses)) : ""}</div>${talCopies("fin", t, chosen, r.talentNeed, r.focuses)}`;
       })}</div>`;
 }
 // starting gear (Core p. 141; gear.js): from the role, rank, career and its major department, plus talents
@@ -924,7 +924,7 @@ function aaoTalents(r) {
       .slice(0, 60)
       .map(t => {
         const on = chosen.includes(t.name);
-        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-atal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= CIP.talents || t.chk.excl) ? " disabled" : ""}><span><b>${t.name}</b> <span class="sub">${t.category}${t.requirement ? html`, needs ${t.requirement}` : ""}</span> ${raw(pg(t.page, t.book))}<br><span class="sub">${t.text}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : "You don't meet this yet"}</span>`}</span></label>${on ? raw(talChoiceHtml("aao", t.name, r.focuses)) : ""}</div>${talCopies("aao", t, chosen, CIP.talents, r.focuses)}`;
+        return html`<div class="tal${t.chk.ok || on ? "" : " no"}"><label><input type="checkbox" data-atal="${t.name}"${on ? " checked" : ""}${!on && (chosen.length >= CIP.talents || t.chk.excl) ? " disabled" : ""}><span><span class="ab abPick"><span class="abH">${abName(abilityOf({name: t.name}))}${t.requirement ? html` <span class="sub">Needs ${t.requirement}</span>` : ""}</span>${abBody(abilityOf({name: t.name}))}</span>${t.chk.ok ? "" : html`<br><span class="alert" style="display:inline-block;padding:0 8px;margin:2px 0">${t.chk.excl ? "Not with " + t.chk.excl : t.chk.gm ? "Needs GM permission" : "You don't meet this yet"}</span>`}</span></label>${on ? raw(talChoiceHtml("aao", t.name, r.focuses)) : ""}</div>${talCopies("aao", t, chosen, CIP.talents, r.focuses)}`;
       })}</div>`;
 }
 function aaoEnd() {

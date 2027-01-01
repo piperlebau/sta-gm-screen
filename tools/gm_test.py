@@ -308,7 +308,7 @@ async def features(b):
     bad = await pg.evaluate("""(() => { const bad = []; const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
       for(const aff of Object.keys(GEN_AFF)) for(const role of Object.keys(GEN_ROLE)) for(const tier of ['minor','notable','major']) for(const sp of ['', 'Human', 'Ktarian', 'Gorn', 'Zzz']) {
         const n = genNpc({kind: 'person', tier, aff, role, rank: GEN_AFF[aff].ranks.slice(-1)[0], species: sp, keywords: 'sniper veteran hacker telepath', seed: 3}, genCtx());
-        const at = sum(n.attributes), dp = sum(n.departments), r = n.special.filter(s => !/[(]species[)]$/.test(s.name)).length, want = {minor: [51, 6, 1, 2], notable: [54, 9, 2, 3], major: [59, 16, 4, 4]}[tier];
+        const at = sum(n.attributes), dp = sum(n.departments), r = n.special.filter(s => !s.ability).length, want = {minor: [51, 6, 1, 2], notable: [54, 9, 2, 3], major: [59, 16, 4, 4]}[tier];
         if(at !== want[0] || dp !== want[1] || r < want[2] || r > want[3] || Object.values(n.attributes).some(v => v > 12) || !n.attacks.length) bad.push([aff, role, tier, sp, at, dp, r].join('/')); }
       for(const ct of Object.keys(GEN_CTYPE)) for(const sz of Object.keys(GEN_SIZE)) for(const tier of ['minor','notable','major']) { const n = genNpc({kind: 'creature', tier, ctype: ct, size: sz, keywords: 'venom fly horns', seed: 5}, genCtx());
         if(Object.values(n.attributes).some(v => v < 1 || v > 12) || !n.attacks.length || n.personalThreat !== {minor: 0, notable: 3, major: 6 + n.values.length}[tier]) bad.push(ct + '/' + sz + '/' + tier); }
@@ -351,8 +351,8 @@ async def features(b):
     check("crew sheet reads naturally on the GM screen", await pg.locator("#detail .svCell").count() == 12 and "Lieutenant, Science Officer" in sv and "The data never lies" in sv and "Testing a Theory" in sv and "Phaser type-1" in sv, sv[:200])
     await pg.screenshot(path="/tmp/sheet_gm.png"); await pg.evaluate("closeDetail()")
     n = await pg.evaluate("genNpc({kind: 'person', tier: 'major', aff: 'Klingon Defense Force', role: 'command', seed: 2}, genCtx())")
-    names = [r["name"] for r in n["special"]]
-    check("made NPCs: no invented values or rules (12-25); special rules use Core's template names (p. 349)", n["values"] == [] and len(names) >= 4 and all(x in ["Familiarity", "Proficiency", "Guidance", "Threatening", "Substitution", "Telepathy"] or x.endswith("(species)") for x in names), [n["values"], names])
+    names = [r["name"] for r in n["special"] if not r.get("ability")]  # a species ability is the book's own
+    check("made NPCs: no invented values or rules (12-25); special rules use Core's template names (p. 349)", n["values"] == [] and len(names) >= 4 and all(x in ["Familiarity", "Proficiency", "Guidance", "Threatening", "Substitution", "Telepathy"] for x in names) and all(r.get("label") and r.get("when") for r in n["special"] if not r.get("ability")), [n["values"], names])
     await pg.screenshot(path="/tmp/feature_npcmaker.png")
     check("no page errors (tags and NPC maker)", not errs, errs[:2])
     await pg.evaluate("['sta.npcLibrary','sta.npcTags','sta.npcFilter'].forEach(k => localStorage.removeItem(k))")
@@ -526,7 +526,7 @@ async def features(b):
     check("Rapid-Fire Torpedo Launcher: a salvo does 1 more on top of the salvo's +1", int(sm.split("Damage ")[1].split()[0]) == d1 + 2 and "Rapid-Fire Torpedo Launcher" in sm, sm)
     await pg.click("#dlgCancel")
     await pg.evaluate("openShipEntry(Object.values(byId).find(e => e && e.ship && /Constitution/.test(e.title)))")
-    check("stat blocks explain their talents instead of only giving a page", "A reinforced hull: +1 Resistance. (p. 223)" in await pg.inner_text("#dbody"))
+    check("stat blocks explain their talents instead of only giving a page", (lambda t: "Improved Hull Integrity Ship talent" in t and "Resistance is 1 higher." in t and "Core Rulebook p. 223" in t)(" ".join((await pg.inner_text("#dbody")).split())))
     # building a players' ship from a spaceframe (Core pp. 192 to 217)
     await pg.evaluate("editShip(null)"); await pg.click('[data-sfopen="1"]')
     check("Add a starship leads to the spaceframe builder", await pg.inner_text("#dlgTitle") == "Build from a spaceframe")
@@ -3892,7 +3892,7 @@ async def oldrulings1231(b):
     await ck("a patched Sensors breach doesn't stop Advanced Sensor Suites, but still counts (R41)", "(() => { const s = {scale: 4, special: [{name: 'Advanced Sensor Suites', text: ''}], breaches: {sensors: 1}, patched: {sensors: 0}}, a = sensorSuites(s, 'sensors'); s.patched.sensors = 1; return [a, sensorSuites(s, 'sensors'), sysDamage(s, 'sensors').all]; })()", [False, True, 1])
     await ck("destroyed at half the Scale; an NPC ship is out past half, or past its Scale in all (R43)", "(() => { const s = br => ({scale: 4, breaches: br}); return [sysDamage(s({weapons: 1}), 'weapons').destroyed, sysDamage(s({weapons: 2}), 'weapons').destroyed, npcShipBeaten(s({weapons: 2})), npcShipBeaten(s({weapons: 3})), npcShipBeaten(s({weapons: 1, sensors: 1, engines: 1, computers: 1})), npcShipBeaten(s({weapons: 2, sensors: 1, engines: 1, computers: 1}))]; })()", [False, True, False, True, False, True])
     await ck("shield marks: below half and below a quarter of the maximum (R50)", "[shieldMarks(17), shieldMarks(14), shieldMarks(12)]", [[9, 5], [7, 4], [6, 3]])
-    await ck("the armed shuttlecraft's Weapons 5 is told (R48)", "JSON.stringify(Object.values(byId).find(e => e.ship && e.title === 'Shuttlecraft').ship.special || Object.values(byId).find(e => e.ship && e.title === 'Shuttlecraft').ship.talents).includes('Weapons rating is then 5')", True)
+    await ck("the armed shuttlecraft's Weapons 5 is told (R48)", "JSON.stringify(Object.values(byId).find(e => e.ship && e.title === 'Shuttlecraft').ship.special || Object.values(byId).find(e => e.ship && e.title === 'Shuttlecraft').ship.talents).includes('Set Weapons to 5')", True)
     r = []
     for z in (0, 3, 4):
         await pg.evaluate("fireDlg(charById('aj'))"); await pg.wait_for_timeout(60)
@@ -3932,7 +3932,7 @@ async def oldrulings1231(b):
     await ck("supporting Stress: no value none; one, half Fitness; two or supervisory, all of it (R170)", "(() => { const f = o => supStress(Object.assign({kind: 'support', values: [], attributes: {fitness: 9, control: 7}, special: [], traits: []}, o)); return [f({}), f({values: ['a']}), f({values: ['a', 'b']}), f({supervisory: true})]; })()", [0, 5, 9, 9])
     # ---- what the text says, for the rulings that are only text
     r = []
-    for q, rx in (("R95", "as many successes as the fleeing"), ("R101", "about 6 hours per breach"), ("R111", "Officially a Romulan attack"), ("R112", "2319 to 2369"), ("R116", "heat and cold"), ("R117", "p. 213 is a misprint"), ("R10", "Fitness . Conn"), ("R109", "Momentum spent buys one Obtain Information"), ("R68", "if you have put any Momentum in the group pool earlier")):
+    for q, rx in (("R95", "as many successes as the fleeing"), ("R101", "about 6 hours per breach"), ("R111", "Officially a Romulan attack"), ("R112", "2319 to 2369"), ("R116", "heat and cold"), ("R117", "prints page 213, a misprint for 223"), ("R10", "Fitness . Conn"), ("R109", "Momentum spent buys one Obtain Information"), ("R68", "if you have put any Momentum in the group pool earlier")):
         if not any(re.search(rx, f.read_text(), re.I) for f in (ROOT / "data").glob("*.json")): r.append(q)
     check("the text gives the rulings that are only text (R10, R68, R95, R101, R109, R111, R112, R116, R117)", not r, r)
     # ---- rerouted power goes with the scene (R113)

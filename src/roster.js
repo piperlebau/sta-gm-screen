@@ -148,8 +148,10 @@ function statBlockHtml(o) {
                 .join(", ")}${a.escalation ? html` <span class="sub">(costs ${a.escalation} Threat to equip)</span>` : ""}</li>`
           )}</ul>`
         : ""
-    }${list(o.special).length ? html`<h3>Special abilities</h3><ul>${o.special.map(s => html`<li><b>${s.name}</b>: ${s.text}</li>`)}</ul>` : ""}${list(o.escalation_options).length ? html`<h3>Escalation options (1 Threat each)</h3><ul>${o.escalation_options.map(s => html`<li>${s}</li>`)}</ul>` : ""}`;
+    }${list(o.special).length ? html`<h3>${AB_HEAD}</h3>${o.special.map(s => abilityHtml(s, o.kind ? o : Object.assign({}, o, {kind: o.creature || !(o.category in KIND) ? "creature" : o.category, src: o.id, pthreatMax: o.personalThreat})))}` : ""}${list(o.escalation_options).length ? html`<h3>Escalation options (1 Threat each)</h3><ul>${o.escalation_options.map(s => html`<li>${s}</li>`)}</ul>` : ""}`;
 }
+// an ability on a card: its name and what kind of thing it is; a tap opens the rest
+const abChip = (x, i, c) => html`<button class="chip ab" data-c="ab${i}">${x.name} <small>${abilityOf(x, c).label}</small></button>`;
 function stepper(label, val, max, key, marks) {
   // a track of cells under the numbers when the maximum is small enough to count at a glance; marks: cell counts after
   // which a line is drawn (a ship's shields at half and a quarter, rules.js shieldMarks)
@@ -198,7 +200,7 @@ function groupCards(arr) {
       <div class="ticks">${mates.map(x => {
         const t = x.name.startsWith(base) ? x.name.slice(base.length).trim() || "1" : x.name;
         return html`<button class="tick${x.defeated ? " down" : ""}" data-c="tick" data-m="${x.id}" aria-pressed="${String(!!x.defeated)}" aria-label="${x.name}${x.defeated ? ", defeated. Tap to bring back." : ". Tap to mark defeated."}">${t}</button>`;
-      })}</div>${hid ? html`<div class="chips">${veilChip(true)}</div>` : ""}${list(lead.special).length ? html`<div class="chips abil">${lead.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
+      })}</div>${hid ? html`<div class="chips">${veilChip(true)}</div>` : ""}${list(lead.special).length ? html`<div class="chips abil">${lead.special.map((x, i) => abChip(x, i, lead))}</div>` : ""}
       <p class="hint" style="margin:4px 0">Tap a number when that one is defeated. Minor NPCs go down from any hit they cannot avoid.</p>
       <div class="cardBtns">${alive.length ? html`<button class="btn" data-c="roll">Roll</button><button class="btn" data-c="attack">Attack</button><button class="btn" data-c="hit">Hit one</button>` : ""}${veilBtn(lead, hid)}</div></div>`;
   }
@@ -304,7 +306,7 @@ function cardHtml(c) {
     ${c.name}</button><span class="sub">${KIND[c.kind]}${protWords(c)}</span></div>
     ${sqLine(c)}${usesStress(c) ? html`${stepper("Stress", c.stress, c.stressMax, "stress")}<p class="cmean"><b>Stress</b> How much they have suffered. They can take more, up to the maximum, to avoid an Injury.</p>` : ""}${holdsDet(c) ? html`${stepper("Determination", c.det, 3, "det")}<p class="cmean"><b>Determination</b> Spent when one of their values or a Directive fits the moment: a re-roll, a die set to 1, or a talent for the scene.</p>` : ""}${holdsPT(c) ? html`${stepper("Personal Threat", c.pthreat, c.pthreatMax, "pt")}${linkOf(c, state.chars) ? "" : html`<p class="cmean"><button type="button" class="lnk" data-c="poolfirst" aria-pressed="${String(!!c.poolFirst)}">${c.poolFirst ? "Spends the pool first, keeping Personal Threat" : "Spends Personal Threat first"}</button> (switch; Core p. 346)</p>`}` : ""}${linkOf(c, state.chars) ? html`<p class="cmean"><button type="button" class="lnk" data-c="payord">Spends ${payOrderWords(c)}</button> (change; Core p. 346, A&amp;A p. 39)</p>` : ""}
     <div class="chips">${veilChip(c.hidden)}${keepable(c) && !inPractice() ? html`<button class="chip${c.kept ? " on" : ""}" data-c="keep" aria-label="${c.kept ? "Kept: open Recurring NPCs" : "Keep in Recurring NPCs"}">${c.kept ? "Kept" : "Keep"}</button>` : ""}${c.defeated ? html`<span class="chip bad">Defeated</span>` : ""}${isDying(c) ? html`<span class="chip bad dying">Dying</span>` : ""}${fat ? html`<button class="chip bad" data-c="fat" aria-label="Fatigued: every task +1 Difficulty. ${shut ? shut + " shut down. Tap to change." : "Tap to choose what shuts down."}">Fatigued: +1 Difficulty, ${shut ? shut + " shut down" : "choose " + (shutCount(c) > 1 ? "two attributes" : "an attribute") + " to shut down"}</button>` : ""}${c.kind === "notable" && c.avoided ? html`<span class="chip">Avoid used this scene</span>` : ""}${npcChips(c)}${list(c.dropped).map((w, i) => html`<button class="chip bad" data-c="drop${i}" aria-label="Picked up ${w}">Dropped: ${w} ×</button>`)}${c.injuries.map((j, i) => html`<button class="chip bad" data-c="inj${i}" aria-label="Remove injury ${j.name}">${j.name} (${j.type} ${j.sev}${j.fade && !c.defeated ? ", gone after their next turn" : ""}) ×</button>`)}${stanceChips(c)}
-    </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => html`<button class="chip ab" data-c="ab${i}" title="${x.text || ""}">${x.name}</button>`)}</div>` : ""}
+    </div>${isDying(c) ? html`<p class="cond dying">Dying: dies at the end of the scene without medical attention. Core p. 292.</p>` : ""}${list(c.special).length ? html`<div class="chips abil">${c.special.map((x, i) => abChip(x, i, c))}</div>` : ""}
     ${out ? html`<p class="sub cardWhy">${out}.</p>` : ""}<div class="cardBtns">${
       // Defeated: Revive leads and the actions it can't take are gone, not greyed out (DESIGN.md rule 6)
       c.defeated
@@ -453,7 +455,7 @@ $("#roster").addEventListener("click", ev => {
         opts = T ? (T.what === "dept" ? DEPT : T.what === "attr" ? ATTR : Array.isArray(T.what) ? T.what : list(c.focuses)) : [];
       openDlg(
         x.name,
-        html`<p class="meta">${c.name}, special ability</p><p>${x.text || ""}</p>${
+        html`<p class="meta">${c.name}</p>${abilityHtml(x, c, true)}${
           T
             ? html`<label for="abCh">${T.label}${v ? "" : ": not chosen yet"}</label>${
                 T.what === "focus"
@@ -1028,7 +1030,7 @@ function fromNpc(n, name) {
     values: list(n.values).slice(),
     traits: list(n.traits).slice(),
     attacks: list(n.attacks).slice(),
-    special: list(n.special).slice(),
+    special: list(n.special).map(x => Object.assign({}, x)),
     escalation_options: list(n.escalation_options).slice(),
     notes: String(n.notes || ""),
     page: n.page || 0

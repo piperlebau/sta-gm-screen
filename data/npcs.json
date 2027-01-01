@@ -61,8 +61,7 @@
   ],
   "special": [
    {
-    "name": "Intensive Training",
-    "text": "See page 351."
+    "name": "Intensive Training"
    }
   ]
  },
@@ -133,16 +132,13 @@
   ],
   "special": [
    {
-    "name": "Adaptable",
-    "text": "Spend 2 Threat to gain one focus for the rest of the scene."
+    "name": "Adaptable"
    },
    {
-    "name": "Covert",
-    "text": "Gets an extra d20 on tasks to conceal Section 31 activities or maintain a cover identity."
+    "name": "Covert"
    },
    {
-    "name": "Intensive Training",
-    "text": "See page 351."
+    "name": "Intensive Training"
    }
   ]
  },
@@ -226,16 +222,13 @@
   ],
   "special": [
    {
-    "name": "Considered Every Outcome",
-    "text": "On a successful Reason + Command task, she scores one extra Momentum."
+    "name": "Considered Every Outcome"
    },
    {
-    "name": "Intensive Training",
-    "text": "See page 351."
+    "name": "Intensive Training"
    },
    {
-    "name": "Nerve Pinch (Vulcan Talent)",
-    "text": "See page 154."
+    "name": "Nerve Pinch"
    }
   ]
  },
@@ -301,20 +294,16 @@
   ],
   "special": [
    {
-    "name": "Proud and Honorable",
-    "text": "Spend Threat equal to a task's Difficulty to auto-succeed at resisting coercion into dishonorable acts."
+    "name": "Proud and Honorable"
    },
    {
-    "name": "Accomplished Strategist",
-    "text": "When he rolls to create a trait for a strategy or plan, he may spend 1 Threat to re-roll his dice pool."
+    "name": "Accomplished Strategist"
    },
    {
-    "name": "Counter-Ploy",
-    "text": "Spend 1 Threat to raise an enemy strategy-trait task Difficulty by 1, before the player buys any d20s (p. 320); if it fails, spend 1 more to create his own trait."
+    "name": "Counter-Ploy"
    },
    {
-    "name": "Intensive Training",
-    "text": "See page 351."
+    "name": "Intensive Training"
    }
   ]
  },
@@ -389,8 +378,7 @@
   ],
   "special": [
    {
-    "name": "Warrior's Spirit",
-    "text": "See page 153."
+    "name": "Warrior's Spirit"
    }
   ]
  },
@@ -479,12 +467,10 @@
   ],
   "special": [
    {
-    "name": "Warrior's Spirit",
-    "text": "See page 153."
+    "name": "Warrior's Spirit"
    },
    {
-    "name": "Lead by Example",
-    "text": "After a successful attack, spend 2 Threat to assist another Klingon's next attack using Daring + Command."
+    "name": "Lead by Example"
    }
   ]
  },
@@ -567,16 +553,13 @@
   ],
   "special": [
    {
-    "name": "Hardy",
-    "text": "Shrugs off wounds; Personal Threat is raised by 2, which the book says is included in its printed 8 (p. 356). Its Major NPC rule would give 8 without Hardy (p. 349); the printed 8 is used."
+    "name": "Hardy"
    },
    {
-    "name": "Lead by Example",
-    "text": "After a successful attack, spend 2 Threat to assist another Klingon's next attack using Daring + Command."
+    "name": "Lead by Example"
    },
    {
-    "name": "Warrior's Spirit",
-    "text": "See page 153."
+    "name": "Warrior's Spirit"
    }
   ]
  },
@@ -592,7 +575,12 @@
    "Soldier"
   ],
   "values": [],
-  "focuses": ["Astrophysics", "Composure", "Diplomacy", "Starship Tactics"],
+  "focuses": [
+   "Astrophysics",
+   "Composure",
+   "Diplomacy",
+   "Starship Tactics"
+  ],
   "personalThreat": 0,
   "protection": 0,
   "attributes": {
@@ -651,12 +639,10 @@
   ],
   "special": [
    {
-    "name": "Guile and Cunning",
-    "text": "See page 153."
+    "name": "Guile and Cunning"
    },
    {
-    "name": "Wary",
-    "text": "See page 154."
+    "name": "Wary"
    }
   ]
  },
@@ -736,16 +722,13 @@
   ],
   "special": [
    {
-    "name": "Group Ambush",
-    "text": "Attacking an unaware enemy, spend 2 Threat to raise severity by 1 on its and its subordinates' attacks this round."
+    "name": "Group Ambush"
    },
    {
-    "name": "Guile and Cunning",
-    "text": "See page 153."
+    "name": "Guile and Cunning"
    },
    {
-    "name": "Wary",
-    "text": "See page 154."
+    "name": "Wary"
    }
   ]
  },
@@ -828,16 +811,13 @@
   ],
   "special": [
    {
-    "name": "Guile and Cunning",
-    "text": "See page 153."
+    "name": "Guile and Cunning"
    },
    {
-    "name": "Supreme Authority",
-    "text": "Spend 1 Threat to let a Romulan under her command re-roll a task resisting persuasion or intimidation, even if she is absent."
+    "name": "Supreme Authority"
    },
    {
-    "name": "Wary",
-    "text": "See page 154."
+    "name": "Wary"
    }
   ]
  },
@@ -903,12 +883,10 @@
   ],
   "special": [
    {
-    "name": "Healthy Suspicions",
-    "text": "First d20 is free when trying to tell if someone is lying."
+    "name": "Healthy Suspicions"
    },
    {
-    "name": "Loyal",
-    "text": "When assisting a superior's task, may reroll the assistance die."
+    "name": "Loyal"
    }
   ]
  },
@@ -979,16 +957,13 @@
   ],
   "special": [
    {
-    "name": "Healthy Suspicions",
-    "text": "First d20 is free when trying to tell if someone is lying."
+    "name": "Healthy Suspicions"
    },
    {
-    "name": "Expects Success",
-    "text": "When using Direct or Assist to aid a subordinate, the task may always Succeed at Cost."
+    "name": "Expects Success"
    },
    {
-    "name": "Loyal",
-    "text": "When assisting a superior's task, may reroll the assist die."
+    "name": "Loyal"
    }
   ]
  },
@@ -1062,20 +1037,16 @@
   ],
   "special": [
    {
-    "name": "Cultured",
-    "text": "When speaking at length in social conflict and buying bonus d20s, may re-roll his dice pool."
+    "name": "Cultured"
    },
    {
-    "name": "Healthy Suspicions",
-    "text": "First d20 is free when trying to tell if someone is lying."
+    "name": "Healthy Suspicions"
    },
    {
-    "name": "Loyal",
-    "text": "When assisting a superior's task, may reroll the assistance die."
+    "name": "Loyal"
    },
    {
-    "name": "Ruthless",
-    "text": "Attacking an unprepared or defenseless enemy, spend 1 Threat to re-roll any number of d20s."
+    "name": "Ruthless"
    }
   ]
  },
@@ -1132,8 +1103,7 @@
   ],
   "special": [
    {
-    "name": "Greed Is Eternal",
-    "text": "See page 152."
+    "name": "Greed Is Eternal"
    }
   ]
  },
@@ -1195,12 +1165,10 @@
   ],
   "special": [
    {
-    "name": "Greed Is Eternal",
-    "text": "See page 152."
+    "name": "Greed Is Eternal"
    },
    {
-    "name": "Never Place Friendship Above Profit",
-    "text": "See page 152."
+    "name": "Never Place Friendship Above Profit"
    }
   ]
  },
@@ -1274,16 +1242,13 @@
   ],
   "special": [
    {
-    "name": "Free Advice Is Seldom Cheap",
-    "text": "Social tasks to persuade him get +2 Difficulty until he is offered something in trade."
+    "name": "Free Advice Is Seldom Cheap"
    },
    {
-    "name": "You Can't Make a Deal If You're Dead",
-    "text": "Never makes Deadly attacks; gets a free bonus d20 on a task to make a deal with, or persuade, an enemy he downed or who outmatches him."
+    "name": "You Can't Make a Deal If You're Dead"
    },
    {
-    "name": "Greed Is Eternal",
-    "text": "See page 152."
+    "name": "Greed Is Eternal"
    }
   ]
  },
@@ -1358,20 +1323,16 @@
   ],
   "special": [
    {
-    "name": "Brute Force",
-    "text": "Unarmed Strike gains Intense and may be used with Deadly force."
+    "name": "Brute Force"
    },
    {
-    "name": "The Shroud",
-    "text": "Spend 1 Threat as a minor action to turn nearly invisible: tasks to observe, locate or target them are +3 Difficulty. It ends when they make an Attack, or take a minor action to end it. Lost without ketracel-white."
+    "name": "The Shroud"
    },
    {
-    "name": "Immune to Fear",
-    "text": "See page 351."
+    "name": "Immune to Fear"
    },
    {
-    "name": "Immune to Pain",
-    "text": "See page 351."
+    "name": "Immune to Pain"
    }
   ]
  },
@@ -1451,24 +1412,19 @@
   ],
   "special": [
    {
-    "name": "Brute Force",
-    "text": "Unarmed Strike gains Intense and may be used with Deadly force."
+    "name": "Brute Force"
    },
    {
-    "name": "The Shroud",
-    "text": "Spend 2 Threat as a minor action to turn nearly invisible: tasks to observe, locate or target them are +3 Difficulty. It ends when they make an Attack, or take a minor action to end it. Lost without ketracel-white. 2 as this block prints it; the Warrior's block and A&A p. 52 say 1."
+    "name": "The Shroud"
    },
    {
-    "name": "Victory Is Life",
-    "text": "Add 1 Threat when it or a subordinate inflicts an Injury or achieves an objective."
+    "name": "Victory Is Life"
    },
    {
-    "name": "Immune to Fear",
-    "text": "See page 351."
+    "name": "Immune to Fear"
    },
    {
-    "name": "Immune to Pain",
-    "text": "See page 351."
+    "name": "Immune to Pain"
    }
   ]
  },
@@ -1524,12 +1480,10 @@
   ],
   "special": [
    {
-    "name": "In the Name of the Founders",
-    "text": "Rolls 2d20 instead of 1d20 when using Direct or Assist to command Dominion servants."
+    "name": "In the Name of the Founders"
    },
    {
-    "name": "Manipulative",
-    "text": "If she buys d20s on a deceive or intimidate task, may re-roll her dice pool."
+    "name": "Manipulative"
    }
   ]
  },
@@ -1604,8 +1558,7 @@
   ],
   "special": [
    {
-    "name": "Massive",
-    "text": "Must suffer three Injuries before being defeated."
+    "name": "Massive"
    }
   ],
   "creature": true
@@ -1658,8 +1611,7 @@
   ],
   "special": [
    {
-    "name": "Bone-Dissolving Venom",
-    "text": "A successful injury injects venom that dissolves the victim's skeleton."
+    "name": "Bone-Dissolving Venom"
    }
   ],
   "creature": true
@@ -1723,8 +1675,7 @@
   ],
   "special": [
    {
-    "name": "Venomous",
-    "text": "After a successful bite, spend 1 Threat to inflict a Poisoned Injury; victim stays defeated until cured."
+    "name": "Venomous"
    }
   ],
   "creature": true
@@ -1774,8 +1725,7 @@
   ],
   "special": [
    {
-    "name": "Attach",
-    "text": "Its melee attack attaches instead of injuring; on success it fuses with and controls the victim."
+    "name": "Attach"
    }
   ],
   "creature": true
@@ -1885,8 +1835,7 @@
   ],
   "special": [
    {
-    "name": "Web",
-    "text": "Major action to fill its zone with webbing, making it difficult terrain cost 1 or adding 1 to existing cost."
+    "name": "Web"
    }
   ],
   "creature": true
@@ -1936,8 +1885,7 @@
   ],
   "special": [
    {
-    "name": "Rush",
-    "text": "Major action to charge an enemy within Medium range: move to any adjacent zone and make a melee attack on that enemy; a hit also knocks them prone."
+    "name": "Rush"
    }
   ],
   "creature": true
@@ -1976,8 +1924,7 @@
   "attacks": [],
   "special": [
    {
-    "name": "Klingon Disdain",
-    "text": "Automatically detects any Klingon within Close range; a disguised Klingon needs Control + Command Difficulty 2 to hide disgust."
+    "name": "Klingon Disdain"
    }
   ],
   "creature": true
@@ -2044,12 +1991,10 @@
   ],
   "special": [
    {
-    "name": "Agrarian",
-    "text": "Wilderness tasks are 1 Difficulty easier, to a minimum of 0."
+    "name": "Agrarian"
    },
    {
-    "name": "Community Minded",
-    "text": "Re-roll one d20 on a task to aid another Voiced."
+    "name": "Community Minded"
    }
   ]
  },
@@ -2102,12 +2047,10 @@
   ],
   "special": [
    {
-    "name": "Applied Research",
-    "text": "Once a scene, the first bonus die is free on a task using information he got from an Obtain Information spend that scene."
+    "name": "Applied Research"
    },
    {
-    "name": "Indefatigable",
-    "text": "Retrying a failed task in the same scene is 1 Difficulty easier, and stays easier while he keeps failing."
+    "name": "Indefatigable"
    }
   ]
  }

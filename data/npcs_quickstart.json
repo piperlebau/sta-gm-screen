@@ -67,20 +67,16 @@
   ],
   "special": [
    {
-    "name": "Dom-Jot Shark",
-    "text": "On a task to do with Dom-Jot, the first bonus d20 she buys is free."
+    "name": "Dom-Jot Shark"
    },
    {
-    "name": "Freighter Familiarity",
-    "text": "Engineering repairs on a cargo hauler are 2 Difficulty easier, to a minimum of 0."
+    "name": "Freighter Familiarity"
    },
    {
-    "name": "Stealth Proficiency",
-    "text": "Staying hidden or unnoticed with Security: the first bonus d20 she buys is free."
+    "name": "Stealth Proficiency"
    },
    {
-    "name": "Wary",
-    "text": "Noticing or detecting an enemy or hazard: she may re-roll one d20."
+    "name": "Wary"
    }
   ],
   "notes": "",
@@ -140,8 +136,7 @@
   ],
   "special": [
    {
-    "name": "Wary",
-    "text": "Noticing or detecting an enemy or hazard: may re-roll one d20."
+    "name": "Wary"
    }
   ],
   "notes": "",

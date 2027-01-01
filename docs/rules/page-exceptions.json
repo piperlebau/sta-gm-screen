@@ -24,6 +24,18 @@
   {
    "where": "tasks.json[9]",
    "why": "Topic title; p. 254's heading is 'Task Difficulty'."
+  },
+  {
+   "where": "abilities.json.npcRules[18]",
+   "why": "One entry of 'Immune to X' on p. 351, whose heading has the X."
+  },
+  {
+   "where": "abilities.json.npcRules[20]",
+   "why": "One entry of 'Immune to X' on p. 351, whose heading has the X."
+  },
+  {
+   "where": "abilities.json.shipRules[4]",
+   "why": "p. 196's heading is 'Saucer Separation and Reconnection Capability'; the spaceframes shorten it."
   }
  ]
 }

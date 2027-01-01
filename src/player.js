@@ -467,7 +467,7 @@ function talentHtml(c) {
   const sp = list(c.special),
     ot = (c.open && c.open.talents) || 0;
   if (!sp.length && !ot) return "";
-  return html`<div class="pHd"><h2>Talents and abilities</h2></div>${sp.map(x => html`<details class="pTal"><summary>${x.name}</summary><p>${x.text || ""}</p></details>`)}${openRow(
+  return html`<div class="pHd"><h2>${AB_HEAD}</h2></div>${sp.map(x => abFold(x, c))}${openRow(
     ot,
     "A talent you haven't taken yet",
     " talents you haven't taken yet",

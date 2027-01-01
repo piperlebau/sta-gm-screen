@@ -276,7 +276,7 @@ const GEN_KEYS = [
       dp: "security",
       fo: "Marksmanship",
       wp: "rifle",
-      rule: ["Proficiency", "When making a ranged attack from cover or at long range, the first bonus d20 is free."]
+      rule: ["Proficiency", "Making a ranged attack from cover or at long range"]
     }
   ],
   [
@@ -285,7 +285,7 @@ const GEN_KEYS = [
       at: "fitness",
       dp: "security",
       fo: "Hand-to-Hand Combat",
-      rule: ["Threatening", "When making a melee attack and buying extra d20s with Threat, re-roll one d20."]
+      rule: ["Threatening", "Making a melee attack, after buying d20s with Threat"]
     }
   ],
   [/blade|sword|knife|bat'?leth/, {at: "daring", dp: "security", fo: "Bladed Weapons", wp: "Blade"}],
@@ -295,7 +295,7 @@ const GEN_KEYS = [
       at: "reason",
       dp: "engineering",
       fo: "Computers",
-      rule: ["Familiarity", "When breaking into or controlling computer systems, reduce the Difficulty by 2, to a minimum of 0."]
+      rule: ["Familiarity", "Breaking into or controlling computer systems"]
     }
   ],
   [
@@ -304,7 +304,7 @@ const GEN_KEYS = [
       at: "insight",
       fo: "Telepathy",
       tr: "Telepathic",
-      rule: ["Telepathy", "You sense surface thoughts and emotions of most nearby living beings and talk telepathically with empaths, telepaths and those you know extremely well. You can't choose not to sense those nearby, except beings resistant to telepathy. Picking out one mind in a crowd, searching a mind for thoughts or memories, or blocking out nearby minds each needs a task, harder when it's stressful, crowded or the target resists. (Core p. 156)"]
+      rule: ["Telepathy"]
     }
   ],
   [
@@ -313,7 +313,7 @@ const GEN_KEYS = [
       at: "control",
       dp: "conn",
       fo: "Evasive Maneuvers",
-      rule: ["Proficiency", "When piloting a small craft or ship through danger, the first bonus d20 is free."]
+      rule: ["Proficiency", "Piloting a small craft or ship through danger"]
     }
   ],
   [/medic|doctor|heal|nurse/, {at: "insight", dp: "medicine", fo: "Emergency Medicine", wp: "Anesthetic hypospray"}],
@@ -325,7 +325,7 @@ const GEN_KEYS = [
       at: "presence",
       dp: "command",
       fo: "Negotiation",
-      rule: ["Familiarity", "When negotiating a deal or treaty, reduce the Difficulty by 2, to a minimum of 0."]
+      rule: ["Familiarity", "Negotiating a deal or treaty"]
     }
   ],
   [
@@ -334,7 +334,7 @@ const GEN_KEYS = [
       at: "control",
       dp: "security",
       fo: "Stealth",
-      rule: ["Substitution", "When hiding or moving unseen, may use Control + Security in place of the usual task."]
+      rule: ["Substitution", "Hiding or moving unseen"]
     }
   ],
   [
@@ -343,7 +343,7 @@ const GEN_KEYS = [
       at: "presence",
       dp: "command",
       fo: "Deception",
-      rule: ["Familiarity", "When lying convincingly, reduce the Difficulty by 2, to a minimum of 0."]
+      rule: ["Familiarity", "Lying convincingly"]
     }
   ],
   [
@@ -352,7 +352,7 @@ const GEN_KEYS = [
       at: "presence",
       dp: "command",
       fo: "Leadership",
-      rule: ["Guidance", "When assisting another NPC with orders or a plan, re-roll the assist die."]
+      rule: ["Guidance", "Assisting another NPC with orders or a plan"]
     }
   ],
   [
@@ -368,7 +368,7 @@ const GEN_KEYS = [
     {
       fo: "Survival",
       tr: "Veteran",
-      rule: ["Guidance", "When helping another NPC in a dangerous situation, re-roll the assist die."]
+      rule: ["Guidance", "Helping another NPC in a dangerous situation"]
     }
   ],
   [/rookie|green|cadet|young/, {tr: "Inexperienced"}],
@@ -377,7 +377,7 @@ const GEN_KEYS = [
     /fanatic|zealot|devout|loyal/,
     {
       tr: "Fanatical",
-      rule: ["Threatening", "When acting for their cause and buying extra d20s with Threat, re-roll one d20."]
+      rule: ["Threatening", "Acting for their cause, after buying d20s with Threat"]
     }
   ],
   [/smuggl/, {at: "daring", dp: "conn", fo: "Smuggling"}],
@@ -385,7 +385,7 @@ const GEN_KEYS = [
   [/thief|pickpocket|burglar/, {at: "control", dp: "security", fo: "Lockpicking"}],
   [
     /bodyguard|guard|protect/,
-    {at: "fitness", dp: "security", fo: "Bodyguarding", rule: ["Guidance", "When protecting a charge, re-roll the assist die."]}
+    {at: "fitness", dp: "security", fo: "Bodyguarding", rule: ["Guidance", "Protecting a charge, by assisting another NPC"]}
   ],
   [
     /hunt|track/,
@@ -393,7 +393,7 @@ const GEN_KEYS = [
       at: "insight",
       dp: "security",
       fo: "Tracking",
-      rule: ["Proficiency", "When tracking or ambushing prey, the first bonus d20 is free."]
+      rule: ["Proficiency", "Tracking or ambushing prey"]
     }
   ],
   [/armou?r|armored|heavy/, {pr: 1}],
@@ -496,50 +496,41 @@ const GEN_SIZE = {
   large: {label: "Large", mod: {control: -1, fitness: 2, presence: 1}, sev: 4, pr: 1},
   huge: {label: "Huge", mod: {control: -2, fitness: 3, presence: 2}, sev: 5, pr: 2}
 };
+// a rule from the Core list with the task it covers, or a talent by name (Telepathy)
+function genAbility(name, when) {
+  if (NPC_RULES.some(r => r.name === name)) return ruleAbility(name, name, when);
+  const a = abFields(abKnown({name}, null));
+  return Object.assign({name}, a, {text: a.effect || ""});
+}
+// the creature rules the maker picks from: [the rule in the Core list (NPC_RULES, data/abilities.json), its name here]
 const GEN_CRULE = {
-  // own words, from the Core special rules list (pp. 350-352)
-  amphibious: [
-    "Amphibious",
-    "Moves freely in two environments (for example water and air) and ignores complications for being out of its element in either."
-  ],
-  aquatic: ["Aquatic", "In liquid it moves up to two zones with a minor action and cannot drown; out of liquid it may."],
-  camouflage: ["Camouflaged 2", "Tasks to find it are 2 Difficulty harder."],
-  coordination: ["Coordination", "A group of them works together (sound, sight, scent), so they can create advantages for themselves, or complications for the crew, that stand for tactics and problem-solving."],
-  energy: ["Energy Based", "+2 Protection against energy like its own; anyone touching it takes a Deadly Injury, Severity 1."],
-  extraordinary: ["Extraordinary Fitness 1", "Gains 1 automatic success on tasks using Fitness."],
-  fastRecovery: [
-    "Fast Recovery",
-    "At the start of its turn, if Injured, roll a d20: at or under its Fitness, it removes an Injury (and is no longer Defeated if none remain)."
-  ],
-  flight: [
-    "Flight",
-    "Moves between zones vertically as well as horizontally; in gravity it must move each turn or fall, and falls if stunned."
-  ],
-  formless: ["Formless", "Can squeeze through tiny gaps or change its shape drastically."],
-  hyperAgile: ["Hyper-Agile", "Ranged attacks against it are 1 Difficulty harder."],
-  immuneCold: ["Immune to Cold", "Extreme cold never causes it Stress or Injuries."],
-  immuneHeat: ["Immune to Heat", "Extreme heat and fire never cause it Stress or Injuries."],
-  immunePain: ["Immune to Pain", "Ignores Stun Injuries and cannot be Defeated by a Stun attack."],
-  immunePoison: ["Immune to Poison", "Unaffected by poisons, venoms and toxins."],
-  vacuum: ["Immune to Vacuum", "Takes no Injuries from hard vacuum or pressure extremes and cannot suffocate."],
-  incorporeal: ["Incorporeal", "+3 Protection (some special energy may ignore it); passes through rough terrain but not larger or heavier barriers."],
-  initiative: ["Initiative 2", "Takes two turns each round."],
-  menacing: ["Menacing 2", "When it enters a scene, add 2 Threat."],
-  mimicry: ["Mimicry", "Can copy a sound, scent or appearance it has encountered."],
-  multiLimbed: ["Multi-Limbed", "When it hits with an attack, add 1 Threat."],
-  resilient: ["Resilient", "When it would suffer an Injury, roll a d20: at or under its Fitness, the Injury is ignored. Roll before deciding to spend Threat to avoid it."],
-  sense: [
-    "Sense Spectrum",
-    "Perceives the world in a way humanoids cannot, such as X-rays, very high sounds or subspace particles. The GM decides what it reveals."
-  ],
-  sturdy: ["Sturdy", "Cannot be knocked prone."],
-  threatGesture: [
-    "Threat Gesture",
-    "Once per encounter, an opposed Presence + Command or Security task; anyone who ties or fails is knocked prone."
-  ],
-  toolUser: ["Tool User", "Not self-aware, but can learn to use simple tools and devices."],
-  venom: ["Venomous", "Delivers toxins: an attack by it, or against it, can carry a venom trait, and the GM decides what it does (Core p. 352)."],
-  massive: ["Massive", "Must suffer three Injuries before it is Defeated (Core p. 368)."]
+  amphibious: ["Amphibious"],
+  aquatic: ["Aquatic"],
+  camouflage: ["Camouflaged X", "Camouflaged 2"],
+  coordination: ["Coordination"],
+  energy: ["Energy Based"],
+  extraordinary: ["Extraordinary Attribute X", "Extraordinary Fitness 1"],
+  fastRecovery: ["Fast Recovery"],
+  flight: ["Flight"],
+  formless: ["Formless"],
+  hyperAgile: ["Hyper-Agile"],
+  immuneCold: ["Immune to Cold"],
+  immuneHeat: ["Immune to Heat"],
+  immunePain: ["Immune to Pain"],
+  immunePoison: ["Immune to Poison"],
+  vacuum: ["Immune to Vacuum"],
+  incorporeal: ["Incorporeal"],
+  initiative: ["Initiative X", "Initiative 2"],
+  menacing: ["Menacing X", "Menacing 2"],
+  mimicry: ["Mimicry"],
+  multiLimbed: ["Multi-Limbed"],
+  resilient: ["Resilient"],
+  sense: ["Sense Spectrum"],
+  sturdy: ["Sturdy"],
+  threatGesture: ["Threat Gesture"],
+  toolUser: ["Tool User"],
+  venom: ["Venomous"],
+  massive: ["Massive"]
 };
 const GEN_CKEYS = [
   [/venom|poison|sting/, "venom"],
@@ -782,10 +773,13 @@ function genPerson(o, ctx) {
     spTrait = sp.trait || spName;
     bonus = sp.b.fixed.concat(at.filter(a => sp.b.from.includes(a) && !sp.b.fixed.includes(a)).slice(0, sp.b.choose));
     const ab = sp.ability;
-    if (ab && ab.text && !/Stress|Determination/.test(ab.text)) spRule = [{name: ab.name + " (species)", text: ab.text}];
+    if (ab && ab.text && !/Stress|Determination/.test(ab.text)) spRule = [{name: ab.name, text: ab.text, ability: true}];
   } else if (extra) {
     // Gorn NPCs commonly have Genetic Chameleon (A&A p. 61): talentfx.js and attack.js read it as immune to telepathy
-    if (spName === "Gorn") spRule = [{name: "Genetic Chameleon (species)", text: "Immune to telepathy, and sensors or tricorders can't pick out a single Gorn's life signs (A&A p. 61)."}];
+    if (spName === "Gorn") {
+      const e = "Telepathy has no effect on them, and sensors and tricorders can't pick out a single Gorn's life signs.";
+      spRule = [{name: "Genetic Chameleon", ability: true, effect: e, text: e, page: 61, book: "Allies and Adversaries"}];
+    }
     const any = extra[1] === "any";
     bonus = any ? at.slice(0, 3) : extra[1];
     spNote =
@@ -834,14 +828,14 @@ function genPerson(o, ctx) {
   const nr =
     tier === "minor" ? (hits.some(h => h.rule) ? 2 : 1) : tier === "notable" ? 2 + (hits.filter(h => h.rule).length > 1 ? 1 : 0) : 4;
   const roleRules = [
-    ["Familiarity", "When attempting " + role.task + ", reduce the Difficulty by 2, to a minimum of 0."],
-    ["Proficiency", "When attempting " + role.task + ", the first bonus d20 is free."],
-    ["Guidance", "When assisting another NPC with " + role.task + ", re-roll the assist die."],
-    ["Threatening", "When attempting " + role.task + " and buying extra d20s with Threat, re-roll one d20."]
+    ["Familiarity", "Attempting " + role.task],
+    ["Proficiency", "Attempting " + role.task],
+    ["Guidance", "Assisting another NPC with " + role.task],
+    ["Threatening", "Attempting " + role.task + ", after buying d20s with Threat"]
   ];
   const rules = [];
   const add = r => {
-    if (rules.length < nr && !rules.some(x => x.name === r[0] && x.text === r[1])) rules.push({name: r[0], text: r[1]});
+    if (rules.length < nr && !rules.some(x => x.name === r[0] && x.when === r[1])) rules.push(genAbility(r[0], r[1]));
   };
   hits.forEach(h => {
     if (h.rule) add(h.rule);
@@ -965,8 +959,7 @@ function genCreature(o, ctx) {
   const nr = tier === "minor" ? 2 : tier === "notable" ? 3 : 4,
     extras = ["resilient", "menacing", "fastRecovery", "sturdy", "sense"].sort(() => rnd() - 0.5);
   const keys = [...new Set(want.concat(extras))].slice(0, nr),
-    special = keys.map(k => ({name: GEN_CRULE[k][0], text: GEN_CRULE[k][1]}));
-  if (keys.includes("extraordinary")) special.find(s => s.name.startsWith("Extraordinary")).name = "Extraordinary Fitness 1";
+    special = keys.map(k => ruleAbility(GEN_CRULE[k][0], GEN_CRULE[k][1], k === "extraordinary" ? "Any task using Fitness" : "", true));
   const ex = keys.includes("extraordinary") ? {fitness: 1} : null;
   const attacks = t.atk.map(a => ({
     name: a[0],
