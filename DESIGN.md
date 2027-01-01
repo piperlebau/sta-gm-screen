@@ -98,7 +98,7 @@ What the designer checks:
 8. **Phone and GM screen match.** A change to one is checked on the other.
 9. **Up close.** Crop and zoom on small parts (dice, steppers, icons, button labels): misalignment hides at full size.
    The owner caught off-centre dice numbers on the phone that this review missed (2026-12-11).
-Each seat reports "Must fix" and "Smaller", at most five each.
+How each seat is briefed: "Briefing the council", below.
 
 **Finished screens** (Piper, 12-31): before a big update of the live pages, three separate Claude agents with no chat and no
 code context use the real app, one job each. Say they are Claude agents, not people.
@@ -110,10 +110,18 @@ code context use the real app, one job each. Say they are Claude agents, not peo
 - Designer: open every kind of card, list and window on every page; look for dead ends, mixed labels and layout faults,
   and for things that should share a template. Compare with the owner's LCARS reference images (she gave 19 on 12-29; they
   are other people's art, so they are never in this repo: ask her for them).
-**Don't script them** (the owner, 2027-01-01, about a GM told which characters to build, which steps to check and what not to report: "overly
-constraining"). A script gets its own list handed back. Give each seat who they are, the real thing, the situation they're in, and "what do
-you think?", and let them spend their time where they think it matters. Keep only the ground rules: how to open it, what not to touch, say how
-you know each thing, say what you didn't try. Checking rules against pages is a separate job for a book checker, not the GM's opinion.
+**Briefing the council** (the owner, 2027-01-01; for every seat, every time, mockups and finished screens alike)
+- Who they are: the GM is an experienced gamemaster about to run a campaign; the player is new, on a phone, and hasn't read the book; the
+  designer is an experienced UI/UX designer and front-end developer, who looks at usability as well as looks.
+- The real thing, the situation they're in, and "what do you think?". Let them spend their time where they think it matters. A GM told which
+  characters to build, which steps to check and what not to report was "overly constraining", and handed the lead's own list back.
+- Nothing about length, either way. A word limit or "at most five" cut real findings; "no limits" invites padding. Say instead: tell me what
+  would change something, leave out what wouldn't, and it's fine to have little to say. The lead does the shortening.
+- Ground rules only: how to open it, what not to touch, say how you know each thing (saw it, tried it, read the page, experience), and what
+  you didn't try.
+- Checking rules against pages is a separate job for a book checker, with its own brief.
+- Afterwards ask each one: "What did you leave out, and is anything you told me wrong?" On 01-01 that produced the worst findings and five corrections.
+- The lead checks each finding in the app before repeating it to her.
 Each reports every place they got stuck, guessed or needed the book, with a picture, and lists what they didn't open. Check
 each finding against the app before changing anything, fix the clear ones, search every screen for the same kind (check 3),
 and bring her the real choices.
