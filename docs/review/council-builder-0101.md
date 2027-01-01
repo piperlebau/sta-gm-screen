@@ -14,6 +14,9 @@ Do first
 - * Theory into Practice and Psychoanalyst say "ask your GM" when a rating is too low (Core pp. 164 and 165).
 - "Show me" goes past every species to the bottom (phone)*. Borg implant list squeezed. Small phone: title and numbers collide. Text at 200 percent breaks.
 
+- * No talent requirement is enforced: every talent under "you can't take yet" can be ticked, and Done accepts it. Also live.
+- The book checker's full list, with pages: council-builder-0101-rules-check.md. Not checked by the lead yet, except the starred ones here.
+
 Her choices
 - A last page that is a reward: a personnel file with two or three plain sentences. Same design for "Your character", which is nearly empty.
 - Ask what happened at each career event (optional line; the 24th Century guide p. 13 has questions).
