@@ -104,6 +104,9 @@ Each seat reports "Must fix" and "Smaller", at most five each.
 code context use the real app, one job each. Say they are Claude agents, not people.
 - GM: run a fight, a social scene and a ship battle with players waiting, with printed NPCs such as the Ferengi Menial.
 - Player: on a phone, take turns, play a supporting character, get hurt, look up their own talents.
+- Designer: an experienced UI/UX designer and front-end developer, so two passes, looks and usability (the owner, 2027-01-01). Usability
+  means doing real tasks and counting taps and scrolling, thumb reach, target sizes, what you can undo, keyboard and screen reader use, text
+  size at 200 percent, contrast, the on-screen keyboard, and what happens when something goes wrong.
 - Designer: open every kind of card, list and window on every page; look for dead ends, mixed labels and layout faults,
   and for things that should share a template. Compare with the owner's LCARS reference images (she gave 19 on 12-29; they
   are other people's art, so they are never in this repo: ask her for them).
