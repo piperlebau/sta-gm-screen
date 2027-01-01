@@ -554,7 +554,7 @@ check(
 
 // ---- playtest fixes 2026-11-20: Stress maximum, Fatigued, Dying, opposed attacks, starting Threat, focus for an attack
 {
-  const sp = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/species_core.json"), "utf8")),
+  const sp = ABIL.species["species_core.json"],
     vul = sp.find(s => s.name === "Vulcan").ability.text,
     at = {control: 10, daring: 8, fitness: 9, insight: 9, presence: 8, reason: 12},
     dp = {command: 1, conn: 2, engineering: 2, medicine: 3, science: 5, security: 3};

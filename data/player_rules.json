@@ -114,14 +114,14 @@
    ]
   },
   "momentum-basics": {
-   "base": "e141aa495f",
+   "base": "a2c5b34a90",
    "summary": "Successes beyond the Difficulty become Momentum. Spend it to improve the result, or save it in a shared pool of up to 6.",
    "explain": "After you succeed, spend Momentum a point at a time. You see each result before you choose the next. What's left goes into the pool the whole group shares. On a later success, anyone can spend from the pool as well as what they just rolled. Immediate spends can use the pool at any time.",
    "details": [
     "The group starts each mission with no Momentum.",
     "The pool can't hold more than 6. The rest is lost unless you spend it at once.",
     "When a scene ends, the pool loses 1.",
-    "Bonus Momentum from talents or gear can't be saved, and may be limited to one use.",
+    "Bonus Momentum from talents or gear can't be saved, and may be limited to one kind of spend.",
     "You can use most spends once per task, or once per round in a conflict. Repeatable spends have no limit.",
     "You can suggest your own spends. The GM decides if they fit the scene."
    ],
@@ -184,9 +184,9 @@
    ]
   },
   "directives": {
-   "base": "849b46cc15",
+   "base": "50424b58ff",
    "summary": "Directives are values the whole group shares for one mission. The GM sets them.",
-   "explain": "A Directive is an order, a restriction or a principle, like the Prime Directive. Use it as you would your own value: act with its backing to spend Determination, take a complication from following it, or knowingly break it for good reason and face the consequences."
+   "explain": "A Directive is an order, a restriction or a principle, like the Prime Directive. Use it as you would your own value: act with its backing to spend Determination, take a complication from following it, or knowingly break it for good reason and face the consequences. Either of the last two gains you 1 Determination."
   },
   "threat-basics": {
    "base": "676fedb8f4",
@@ -488,7 +488,7 @@
    ]
   },
   "persuasion": {
-   "base": "24e7b0367a",
+   "base": "5a2e59ca2e",
    "summary": "One side asks for something. The other agrees or resists. If they resist, it is an opposed task with Stress at stake.",
    "explain": "If the other side has no reason to refuse and it costs them nothing unreasonable, they agree, with no roll. If they resist, roll the attribute and department that fit what you say or do. None are fixed.",
    "details": [
@@ -503,10 +503,10 @@
     "If the resister succeeds, the request is refused and has no further effect. They still gain any Momentum they rolled.",
     "If the resister fails, they give in, or hold out by taking Stress equal to the asker's successes. The asker can spend 2 Momentum per +1 to that amount (Repeatable)."
    ],
-   "example": "You ask a freighter master to hand over a passenger, and roll 3 successes. The master rolls only 1, so they give in or take 3 Stress to keep refusing. A Notable or Major NPC spends 3 Threat instead."
+   "example": "You ask a freighter master to hand over a passenger, and roll 3 successes. The master rolls only 1, so they give in. A more important NPC could refuse if the GM spends 3 Threat. If the GM's characters ask something of you and you lose the roll, you can refuse by suffering that much Stress."
   },
   "social-tools": {
-   "base": "25e1c5c2a8",
+   "base": "0ff88da0be",
    "summary": "Four ways to make a request possible, easier, or more costly to refuse.",
    "explain": "Each tool is an action that usually creates a trait. Use one or more, before or between requests.",
    "details": [
@@ -527,7 +527,7 @@
    ]
   },
   "lying-to-players": {
-   "base": "7c0a4869c9",
+   "base": "88e7bfc33d",
    "title": "If you suspect an NPC is lying",
    "summary": "Ask the GM for a task to read the NPC.",
    "explain": "The GM may tell you openly that your character believes a lie. Going along with it can earn you Determination if one of your values fits.",
@@ -564,7 +564,7 @@
    ]
   },
   "ship-locations": {
-   "base": "6cde219c83",
+   "base": "ee28211156",
    "explain": "At the proper station, its specialist tasks are easier. You can work from somewhere else, but it is harder.",
    "cells": [
     [
@@ -572,8 +572,8 @@
      "Once a scene for each of you, Opportunity 2: a specialised lab as a potency 2 trait. The crew can do this up to the ship's Science rating per mission."
     ],
     [
-     "Run simulated tasks as real. For a long or dangerous simulation, you can use a separate Threat pool of 1 per character. Simulated injuries vanish unless safeties fail.",
-     "Simulated tasks work as real ones do. For a long or dangerous simulation, the GM can use a separate Threat pool of 1 per character. Simulated injuries vanish unless safeties fail."
+     "Run simulated tasks as real. For a long or dangerous simulation, you can use a separate Threat pool of 1 per character. Simulated injuries vanish at the end. If the safeties fail, the injuries stay and the separate Threat joins your pool.",
+     "Simulated tasks work as real ones do. For a long or dangerous simulation, the GM can use a separate Threat pool of 1 per character. Simulated injuries vanish at the end. If the safeties fail, the injuries stay and the separate Threat joins the GM's pool."
     ]
    ],
    "details": [
@@ -581,9 +581,9 @@
    ]
   },
   "transporters": {
-   "base": "d2e6209901",
+   "base": "04093c7b59",
    "summary": "Control + Engineering, assisted by Sensors + Science. Difficulty starts at 0 and rises without pads, or from remote controls.",
-   "explain": "A transporter room moves up to six people. Shields block transport both ways: neither your shields nor the target's can be up.",
+   "explain": "A transporter room moves up to six people. Its range is usually 40,000 km in the 24th century. Shields block transport both ways: neither your shields nor the target's can be up.",
    "details": [
     "If you fail, nothing happens. A complication might put you off target, drain power, or mean the system needs a reset.",
     "To beat a normal limit, such as beaming through shields, create a trait for it first. The GM may add 1 Difficulty or widen the complication range.",
@@ -636,12 +636,13 @@
    ]
   },
   "npc-ships": {
-   "base": "2cb80b2c19",
+   "base": "226e0cd989",
    "summary": "An NPC ship uses one Crew Quality for every roll and takes as many turns as its Scale.",
    "explain": "Its crew always counts as having a focus.",
    "details": [
     "In a round, it can make only one task assisted by each system. Each further task with the same system costs the GM 1 Threat.",
     "It goes to Warp without Reserve Power, unless its Engines are breached. House rule: it has one charge a scene, for Reroute Power or Regenerate Shields.",
+    "An effect that lasts until the officer's next turn lasts until that ship's first turn of the next round.",
     "When shaken, it always takes Brace for Impact. It is defeated by more breaches than its Scale, or by more breaches to one system than half its Scale (p. 348).",
     "The GM may have an NPC ship destroyed as soon as it takes critical damage."
    ]
@@ -669,12 +670,16 @@
    ]
   },
   "command-actions": {
-   "base": "3fedce20dc",
+   "base": "3675ec550f",
    "explain": "Command makes the other stations more effective. An executive officer in a second command seat can use these too, but can't contradict the commanding officer.",
    "cells": [
     [
      "An ally on the bridge takes a major action at once, and the officer who gave the order assists with 1d20 on Control + Command.",
      "An ally on the bridge takes a major action at once, and you assist with 1d20 on Control + Command."
+    ],
+    [
+     "On their own turn from command, the officer can assist two characters with one action.",
+     "On your own turn from command, you can assist two characters with one action."
     ]
    ]
   },
@@ -726,11 +731,11 @@
    ]
   },
   "tactical-actions": {
-   "base": "0ee4ad2a12",
+   "base": "d07a77af89",
    "explain": "Arm your weapons before you fire, and raise shields to make them count. Both use the Prepare minor action. Other ships can detect armed weapons.",
    "details": [
     "Defensive Fire and Evasive Action can't protect the ship at the same time.",
-    "As a ship fight starts, before anyone acts, the captain, or the next highest-ranking character present, can declare an alert without using these actions. Yellow raises shields. Red also arms weapons (Game Toolkit p. 29)."
+    "As a ship fight starts, before anyone acts, the captain, or the next highest-ranking character present, can declare an alert without using these actions. Yellow raises shields. Red also arms weapons. A ship that is hit goes to Red at once (Game Toolkit p. 29)."
    ],
    "cells": [
     [
@@ -795,8 +800,14 @@
    "explain": "The commanding officer can give the order when the ship is crippled or doomed. To board and launch a pod, take the Change Position minor action, then a Daring + Conn task at Difficulty 0. A pod is built for four and holds six at a push. Shuttles work too, and so do transporters if a planet or an allied ship is near enough.\nAt least half the remaining crew gets off during the round the order is given, and the rest in the round after."
   },
   "repairs": {
-   "base": "a8f1592ec8",
+   "base": "2522f1c600",
    "summary": "In battle, patch a breach to remove its penalties. Repairing it fully takes about six hours.",
+   "cells": [
+    [
+     "The character arrives at the start of their next turn.",
+     "You arrive at the start of your next turn."
+    ]
+   ],
    "explain": "A patch works around the damage and doesn't fix it. If a patched system takes a new breach, all its patched breaches return.",
    "details": [
     "The ship can have as many full repairs under way at once as its Engineering rating.",
@@ -805,7 +816,7 @@
    ]
   },
   "ship-weapons": {
-   "base": "1e72f21ad8",
+   "base": "a0e46cf342",
    "explain": "An energy weapon's damage depends on how it is mounted and the ship's Scale. A torpedo's is fixed by its type (p. 229). Both add the bonus from the ship's Weapons rating. You can't fire beyond a weapon's listed range. Torpedoes are Difficulty 3 and add 1 Threat.",
    "details": [
     "Common pairings: phasers are Versatile 2, disruptors Intense, phased polaron beams Intense and Piercing.",
@@ -837,10 +848,10 @@
    ]
   },
   "weapons-table": {
-   "base": "ac82127cfd",
+   "base": "11c62cf2ac",
    "explain": "Pay the Opportunity cost when you fetch a weapon under time pressure. The Escalation cost always applies. 'Not available' weapons aren't Starfleet issue: you get one only if the GM allows it, usually through a task (p. 239).",
    "details": [
-    "Improvised weapons: the GM sets the statistics. Severity is typically 2, more if two-handed or especially destructive, and they are always Cumbersome.",
+    "Improvised weapons: the GM can ask you to create a trait first, to build the weapon or set up the trap. Then the GM sets its statistics. Severity is typically 2, more if two-handed or especially destructive, and they are always Cumbersome.",
     "If you carry a medkit, you have a hypospray you can use as a weapon. A two-handed ranged weapon swung as a club counts as a bludgeon (p. 242)."
    ]
   },

@@ -180,11 +180,11 @@
     ],
     [
      "Cargo bay or shuttlebay",
-     "2 Momentum (Immediate) converts it to another use, ready next scene."
+     "2 Momentum (Immediate) converts it to another use, ready next scene. A converted shuttlebay can't launch or receive small craft. A trait for getting more craft ready doubles Small Craft Readiness, from the next scene until the mission ends."
     ],
     [
      "Holodeck",
-     "Run simulated tasks as real. For a long or dangerous simulation, you can use a separate Threat pool of 1 per character. Simulated injuries vanish unless safeties fail."
+     "Run simulated tasks as real. For a long or dangerous simulation, you can use a separate Threat pool of 1 per character. Simulated injuries vanish at the end. If the safeties fail, the injuries stay and the separate Threat joins your pool."
     ]
    ]
   },
@@ -209,7 +209,7 @@
   "group": "Ship basics",
   "page": 190,
   "summary": "Control + Engineering, assisted by Sensors + Science. Difficulty starts at 0 and rises without pads, or from remote controls.",
-  "explain": "A transporter room moves up to six people. Shields block transport both ways: neither ship's shields can be up.",
+  "explain": "A transporter room moves up to six people. Its range is usually 40,000 km in the 24th century. Shields block transport both ways: neither ship's shields can be up.",
   "table": {
    "columns": [
     "Transport",
@@ -429,6 +429,7 @@
   "details": [
    "In a round, the ship can make only one task assisted by each system. Each further task with the same system costs 1 Threat.",
    "It goes to Warp without Reserve Power, unless its Engines are breached (Technical Manual p. 19), and cloaks without it. House rule: it has one charge a scene, for Reroute Power or Regenerate Shields.",
+   "An effect that lasts until the officer's next turn lasts until this ship's first turn of the next round.",
    "When shaken, it always takes Brace for Impact.",
    "It is defeated by more breaches than its Scale, or by more breaches to one system than half its Scale (p. 348). You can have critical damage destroy it.",
    "Scale 7 and up: you don't have to take every turn. You can take only as many as the players do and turn each spare turn into an extra die, or take as many as the scene needs and narrate the rest (p. 298)."
@@ -604,7 +605,7 @@
     [
      "Assist",
      "As normal",
-     "From command, one action can assist two characters."
+     "On their own turn from command, the officer can assist two characters with one action."
     ],
     [
      "Create trait",
@@ -906,7 +907,7 @@
   },
   "details": [
    "Defensive Fire and Evasive Action can't protect the ship at the same time.",
-   "As a ship fight starts, before anyone acts, the captain, or the next highest-ranking character present, can declare an alert without using these actions. Yellow raises shields. Red also arms weapons (Game Toolkit p. 29)."
+   "As a ship fight starts, before anyone acts, the captain, or the next highest-ranking character present, can declare an alert without using these actions. Yellow raises shields. Red also arms weapons. A ship that is hit goes to Red at once (Game Toolkit p. 29)."
   ],
   "keywords": [
    "fire",
@@ -1231,7 +1232,7 @@
     [
      "Repair in person",
      "Daring + Engineering, same Difficulty",
-     "Takes a Change Position minor action to reach the damage."
+     "Takes a Change Position minor action first. The character arrives at the start of their next turn."
     ],
     [
      "Full repair, undisturbed",
@@ -1265,7 +1266,7 @@
   "group": "Attacks and damage",
   "page": 226,
   "summary": "A ship weapon has a type, a range, a damage rating and qualities.",
-  "explain": "An energy weapon's damage depends on how it is mounted and the ship's Scale. A torpedo's is fixed by its type (p. 229). Both add the bonus from the ship's Weapons rating. A weapon can't fire beyond its listed range. Torpedoes are Difficulty 3 and add 1 Threat.",
+  "explain": "An energy weapon's damage depends on how it is mounted and the ship's Scale. A torpedo's is fixed by its type (p. 229). Both add the bonus from the ship's Weapons rating. Energy weapons normally can't be fired at warp. A weapon can't fire beyond its listed range. Torpedoes are Difficulty 3 and add 1 Threat.",
   "table": {
    "columns": [
     "Mount or quality",

@@ -1457,6 +1457,12 @@ function drawerFoot(text, page, book){
 }
 // where an entry comes from, for the lists: another book names itself
 const pageOf = e => e.from || "p. " + e.page;
+// a species' ability and talents, in the ability template (src/abilities.js); the Core talents are entries of their own
+function speciesAbilities(e){
+  if(e.section !== "species" || typeof abilityHtml !== "function") return "";
+  const who = {species: e.title, kind: ""}, names = [...new Set((e.tal||[]).map(t => t.name).concat(DATA.filter(x => x.ab && x.ab.label === e.title + " talent").map(x => x.title)))];
+  return '<h3>Talents and abilities</h3>' + (e.ability && e.ability.text ? abilityHtml({name: e.ability.name, ability: true}, {species: e.title, kind: "pc"}) : "") + names.map(n => abilityHtml({name: n}, null)).join("");
+}
 function openDetail(id){
   const e = byId[id]; if(!e) return;
   if(e.ship){ openShipEntry(e); document.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); return; }
@@ -1467,7 +1473,7 @@ function openDetail(id){
     (e.ab && typeof abilityHtml === "function" ? String(abilityHtml(Object.assign({name: e.title, page: e.page, book: e.book, from: e.from, effect: e.summary}, e.ab), null, true)) : '<p'+(e.explain ? ' class="lead"' : '')+'>'+hl(e.summary)+'</p>') + (e.explain ? e.explain.split("\n").map(x => '<p>'+hl(x)+'</p>').join("") : "") +
     ((e.steps||[]).length ? '<h3>How it runs</h3><ol>'+e.steps.map(d => '<li>'+hl(d)+'</li>').join("")+'</ol>' : '') +
     tableHtml(e.table) +
-    ((e.details||[]).length ? (e.explain ? '<h3>Also</h3>' : '') + '<ul>'+e.details.map(d => '<li>'+hl(d)+'</li>').join("")+'</ul>' : '') +
+    speciesAbilities(e) + ((e.details||[]).length ? (e.explain ? '<h3>Also</h3>' : '') + '<ul>'+e.details.filter(d => !(e.section === "species" && (/^Talent, /.test(d) || (e.ability && e.ability.name && d.startsWith(e.ability.name + ": "))))).map(d => '<li>'+hl(d)+'</li>').join("")+'</ul>' : '') +
     (e.example ? '<div class="ex"><h3>Example</h3>'+e.example.split("\n").map(x => '<p>'+hl(x)+'</p>').join("")+'</div>' : '') +
     (e.section === "species" && typeof loreHtml === "function" ? String(loreHtml(e.title)) : ""); // Memory Alpha facts (common.js)
   const bk = typeof BOOKS !== "undefined" ? BOOKS[e.book || "core"] || BOOKS.core : {title: e.book === "species" ? "Species Sourcebook" : e.book === "c24" ? "24th Century Campaign Guide" : "Core Rulebook"};

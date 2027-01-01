@@ -29,10 +29,10 @@ function abSpecies(name, c, any) {
     all = typeof DATA !== "undefined" ? DATA.filter(e => e.section === "species").map(e => ({n: e.title, a: e.ability, t: e.tal, page: e.page, book: e.book})) : typeof SPECIES !== "undefined" ? SPECIES.map(s => ({n: s.name, a: s.ability, t: s.talents, page: s.page, book: s.book})) : [],
     hit = all.filter(s => s.a && s.a.text && talentKey(s.a.name) === k),
     s = hit.find(h => own.includes(h.n.toLowerCase())) || (any ? hit[0] : null);
-  if (s) return {label: "Species ability", effect: s.a.text, page: s.a.page || s.page, book: s.a.book || s.book};
+  if (s) return Object.assign({effect: s.a.text}, abFields(s.a), {label: "Species ability", page: s.a.page || s.page, book: s.a.book || s.book});
   for (const x of all) {
     const t = list(x.t).find(t => talentKey(t.name) === k);
-    if (t) return {label: x.n + " talent", effect: t.text, page: t.page || x.page, book: t.book || x.book};
+    if (t) return Object.assign({effect: t.text}, abFields(t), {label: x.n + " talent", page: t.page || x.page, book: t.book || x.book});
   }
   return null;
 }

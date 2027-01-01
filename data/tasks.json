@@ -323,7 +323,7 @@
    "The group starts each mission with no Momentum.",
    "The pool can't hold more than 6. The rest is lost unless it's spent at once.",
    "When a scene ends, take 1 Momentum out of the pool.",
-   "Bonus Momentum from talents or gear can't be saved, and may be limited to one use.",
+   "Bonus Momentum from talents or gear can't be saved, and may be limited to one kind of spend.",
    "Most spends can be used once per task, or once per round in a conflict. Repeatable spends have no limit.",
    "Players can suggest their own spends. Allow the ones that fit the scene."
   ],
@@ -503,7 +503,7 @@
   "group": "Determination",
   "page": 262,
   "summary": "Directives are values the whole group shares for one mission. You set them.",
-  "explain": "A Directive is an order, a restriction or a principle, like the Prime Directive. Players use it as they would their own value: act with its backing to spend Determination, take a complication from following it, or knowingly break it for good reason and face the consequences.",
+  "explain": "A Directive is an order, a restriction or a principle, like the Prime Directive. Players use it as they would their own value: act with its backing to spend Determination, take a complication from following it, or knowingly break it for good reason and face the consequences. Either of the last two gains 1 Determination.",
   "keywords": [
    "prime directive",
    "orders",

@@ -642,7 +642,7 @@
     [
      "Actions that add Threat for a player",
      "Cost Threat",
-     "Add Threat"
+     "Add Threat. A Notable or Major ally can spend Personal Threat instead."
     ],
     [
      "Abilities with a Threat cost",
@@ -653,7 +653,7 @@
   },
   "details": [
    "You can let the players roll for an allied NPC and choose how to spend its Momentum.",
-   "You choose whether an ally takes turns. One who only follows the crew takes none, but can take minor actions and assist once a round (p. 145). A player can run one in place of their own character."
+   "You choose whether an ally takes turns. One who only follows the crew takes none, but can take minor actions and assist once a round. For a major action with a task above Difficulty 0, someone has to use Direct on them (p. 145). A player can run one in place of their own character."
   ],
   "keywords": [
    "ally",

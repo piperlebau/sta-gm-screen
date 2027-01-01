@@ -24,8 +24,9 @@ function speciesName(c) {
 // the ability texts that can change maximum Stress (rules.js stressMaxOf): the species ability and the special rules
 function stressTexts(c, spName) {
   const e = speciesEntry(spName == null ? speciesName(c) : spName);
-  // once each: a builder character's special rules repeat the species ability
-  return [...new Set([e && e.ability && e.ability.text].concat((c && c.special ? c.special : []).map(x => x && x.text)).filter(Boolean))];
+  // once each: a builder character's special rules repeat the species ability, by name (a saved one can have older wording)
+  const ab = e && e.ability && e.ability.text ? talentKey(e.ability.name) : "";
+  return [...new Set([e && e.ability && e.ability.text].concat((c && c.special ? c.special : []).filter(x => x && (!ab || talentKey(x.name) !== ab)).map(x => x.text)).filter(Boolean))];
 }
 function sheetViewHtml(c, opt) {
   const showName = !opt || (opt.top !== false && opt.name !== false),

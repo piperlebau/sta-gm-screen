@@ -8,7 +8,8 @@
   "attributes": "+1 Control, +1 Daring, +1 Presence",
   "ability": {
    "name": "Intense",
-   "text": "After a successful task in which you bought extra d20s by adding to Threat, you gain 1 bonus Momentum per d20 bought. This bonus Momentum cannot be saved."
+   "when": "{They} succeed at a task after buying d20s with Threat",
+   "effect": "Gain 1 bonus Momentum for each d20 bought. It can't be saved."
   },
   "talents": [],
   "notes": "Trait covers resisting extreme cold; antennae aid balance; high metabolism."
@@ -22,7 +23,7 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Telepathic",
-   "text": "You can sense nearby living minds and read thoughts, though your culture frowns on doing so without consent. Mechanics follow the Telepathy talent."
+   "effect": "{They} have the Telepathy talent: {they} sense the minds nearby and can read their thoughts. {Their} people think it very wrong to read a mind without permission."
   },
   "talents": [],
   "notes": "Typically blind with heightened other senses; often reluctant toward violence."
@@ -36,7 +37,8 @@
   "attributes": "+1 Control, +1 Daring, +1 Insight",
   "ability": {
    "name": "The Will of the Prophets",
-   "text": "One time each adventure, you receive 1 Determination if the gamemaster uses 3 or more Threat in a single spend."
+   "when": "Once an adventure, when the GM spends 3 or more Threat at once",
+   "effect": "Gain 1 Determination."
   },
   "talents": [],
   "notes": ""
@@ -50,14 +52,14 @@
   "attributes": "+1 Insight, +1 Presence, +1 Reason",
   "ability": {
    "name": "Telepathic",
-   "text": "You can sense nearby living minds and read thoughts and emotions. Each Betazoid has either the Telepathy or Empathy talent; part-Betazoids usually have Empathy.",
    "grants": {
     "pick": 1,
     "from": [
      "Telepathy",
      "Empathy"
     ]
-   }
+   },
+   "effect": "{They} sense the minds nearby. {They} have either the Telepathy talent or the Empathy talent. Part-Betazoids usually have Empathy."
   },
   "talents": [],
   "notes": "Sensitive to telepathic attacks; uneasy around animals."
@@ -71,7 +73,9 @@
   "attributes": "+1 Control, +1 Presence, +1 Reason",
   "ability": {
    "name": "Healthy Suspicions",
-   "text": "When dealing with an NPC, you may add 1 Threat to ask whether that NPC is lying about something. The gamemaster must answer Yes or No truthfully, without saying what the lie is."
+   "when": "Dealing with an NPC",
+   "effect": "Ask the GM whether that NPC is lying about something. The GM has to answer Yes or No truthfully, but doesn't have to say what the lie is.",
+   "cost": "1 Threat"
   },
   "talents": [],
   "notes": "Pseudo-reptilian; prefers warm humid conditions and dislikes bright light."
@@ -85,7 +89,7 @@
   "attributes": "+1 Fitness, +1 Insight, +1 Reason",
   "ability": {
    "name": "Breadth of Study",
-   "text": "You may choose two additional focuses."
+   "effect": "{They} choose two additional focuses."
   },
   "talents": [],
   "notes": "Strong immune system, vulnerable to radiation poisoning; good climbers; no sleep but yearly hibernation."
@@ -99,7 +103,8 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "The Great Material Continuum",
-   "text": "Once per session, when obtaining extra equipment, you may lower an item's Opportunity Cost by 1, to a minimum of 0."
+   "when": "Once a session, when obtaining more equipment",
+   "effect": "One item's Opportunity cost is 1 lower, to a minimum of 0."
   },
   "talents": [],
   "notes": "Sensitive hearing; telepaths cannot read Ferengi minds."
@@ -113,7 +118,8 @@
   "attributes": "Add 1 to any three attributes of your choice",
   "ability": {
    "name": "Faith of the Heart",
-   "text": "Using a value to gain or spend Determination also allows you to put 1 Momentum into the group pool."
+   "when": "{They} use a value to spend or gain Determination",
+   "effect": "Also add 1 Momentum to the group pool."
   },
   "talents": [],
   "notes": "Attribute bonuses are chosen freely."
@@ -127,7 +133,7 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Presence",
   "ability": {
    "name": "Brak'lul",
-   "text": "You gain 1 Protection that stacks with any armor worn. Also, when another character tries First Aid on you, they may re-roll one d20."
+   "effect": "{They} have 1 Protection, added to any armor {they} wear. Anyone giving {them} First Aid can re-roll one d20."
   },
   "talents": [],
   "notes": "Redundant organs can cause medical complications; poor cold tolerance."
@@ -141,7 +147,9 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Presence",
   "ability": {
    "name": "Never at Face Value",
-   "text": "Once per scene, you can add 1 Threat to ask the gamemaster a question about the situation, as with Momentum spent on Obtain Information."
+   "when": "Once a scene",
+   "effect": "Ask the GM one question about the situation, as if with Obtain Information.",
+   "cost": "1 Threat"
   },
   "talents": [],
   "notes": "Reputation as thieves and pirates cuts both ways."
@@ -155,7 +163,8 @@
   "attributes": "+1 Control, +1 Fitness, +1 Reason",
   "ability": {
    "name": "Paranoia",
-   "text": "When an action scene starts and the gamemaster wants an adversary to act first, that costs them 1 more Threat than usual."
+   "when": "An action scene begins, and the GM wants an enemy to take the first turn",
+   "effect": "It costs the GM 1 more Threat than usual."
   },
   "talents": [],
   "notes": "Medicine for Vulcans works poorly on them; sensors can tell Vulcan from Romulan only with difficulty."
@@ -169,7 +178,9 @@
   "attributes": "+1 Control, +1 Fitness, +1 Insight",
   "ability": {
    "name": "Sturdy",
-   "text": "You gain +1 Protection against Stun attacks only. When you get a complication that is a physical hindrance, or that leaves you stunned, dazed or disoriented, you may take 1 Stress to dismiss it, trait included."
+   "when": "{They} suffer a complication that is a physical hindrance, or leaves {they} stunned, dazed or disoriented",
+   "effect": "Ignore it, and remove its trait. {They} also have +1 Protection against Stun attacks.",
+   "cost": "1 Stress"
   },
   "talents": [],
   "notes": "Keen smell, hearing and spatial sense; high tolerance for drugs and toxins."
@@ -183,7 +194,8 @@
   "attributes": "+1 Control, +1 Presence, +1 Reason",
   "ability": {
    "name": "Patient",
-   "text": "After a successful task in which you bought extra d20s by spending Momentum, you gain 1 bonus Momentum per d20 bought. This bonus Momentum cannot be saved."
+   "when": "{They} succeed at a task after buying d20s with Momentum",
+   "effect": "Gain 1 bonus Momentum for each d20 bought. It can't be saved."
   },
   "talents": [],
   "notes": "Resistant to parasites; allergic to venoms; Joined Trill dislike transporters."
@@ -197,7 +209,8 @@
   "attributes": "+1 Control, +1 Fitness, +1 Reason",
   "ability": {
    "name": "Mental Discipline",
-   "text": "Your maximum Stress is based on Control instead of Fitness. You may take 2 Stress to avoid gaining a trait representing an emotional state; if you become Fatigued, such traits gain 1 Potency. Psychic use needs training; see Mind Meld."
+   "when": "{They} would gain a trait for an emotional state",
+   "effect": "{They} can suffer 2 Stress to avoid it. While {they} are Fatigued, emotional traits on {them} have +1 potency. {Their} maximum Stress is based on Control instead of Fitness. Using {their} telepathy takes training: see the Mind Meld talent."
   },
   "talents": [],
   "notes": "Heat tolerant, about three times Human strength, keen senses."

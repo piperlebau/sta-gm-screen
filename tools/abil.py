@@ -72,4 +72,4 @@ def npcs(): return _blocks("npcs.json", False)
 def npcs_quickstart(): return _blocks("npcs_quickstart.json", False)
 def ships(): return _blocks("ships.json", True)
 if __name__ == "__main__":  # everything resolved, for tools/rules_test.js
-    print(json.dumps({"npcs": npcs() + npcs_quickstart(), "ships": ships(), "talents": talents(), "shipTalents": ship_talents(), "shipRules": {n: t["text"] for n, t in ship_rules().items()}, "npcRules": abilities()["npcRules"]}))
+    print(json.dumps({"npcs": npcs() + npcs_quickstart(), "ships": ships(), "talents": talents(), "shipTalents": ship_talents(), "shipRules": {n: t["text"] for n, t in ship_rules().items()}, "npcRules": abilities()["npcRules"], "species": {f: filled_file(f) for f in ("species_core.json", "species_a.json", "species_b.json")}}))

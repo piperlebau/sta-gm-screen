@@ -81,6 +81,8 @@ async def main():
             list(src && (src.attacks || src.weapons)).forEach(w => { if (!w.name || !(w.type || w.range) || (e.npc ? w.severity == null : !(w.damage || w.qualities))) bad.push(e.id + ': weapon ' + w.name); });
           }
           closeDetail(); return [n, bad]; }"""
+        v = await pg.evaluate("""() => { const c = {kind: 'pc', species: 'Pakled', traits: ['Pakled'], attributes: {fitness: 9}, departments: {}, special: [{name: 'Straightforward', text: 'Maximum Stress equals your Fitness +3.'}]}; return stressMaxOf(c, stressTexts(c)); }""")
+        check("a character saved with a species ability's older wording counts it once", v == 12, v)
         for who, q in (("GM screen", pg), ("reference", rp)):
             n, bad = await q.evaluate(DEAD); check(who + ": every ability has a label and says what it does; nothing only points to a page", n > 200 and bad == [], f"{n} seen, {len(bad)} bad: {bad[:8]}")
         keepv = rp.viewport_size; await rp.set_viewport_size({"width": 360, "height": 800}); await rp.evaluate("document.body.classList.remove('rv')"); await rp.wait_for_timeout(200)

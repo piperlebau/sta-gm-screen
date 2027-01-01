@@ -8,22 +8,26 @@
   "attributes": "+1 Control, +1 Reason, and either +1 Presence or +1 Fitness",
   "ability": {
    "name": "Deep Determination",
-   "text": "Once per mission, after a successful task on which you could have spent Determination but chose not to, you may pay 3 Momentum for 1 Determination."
+   "when": "Once a mission, when {they} succeed at a task where {they} could have spent Determination but didn't",
+   "effect": "Gain 1 Determination.",
+   "cost": "3 Momentum"
   },
   "talents": [
    {
     "name": "From a Place of Strength",
-    "text": "Once per scene, when you attempt a task, choose one trait currently helping you on it and raise that trait's Potency by 1 for the duration of that task.",
     "page": 69,
     "requirement": "Ktarian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Once a scene, when attempting a task",
+    "effect": "One trait that helps {them} has +1 potency for that task."
    },
    {
     "name": "Relentless",
-    "text": "Whenever you gain or spend Determination, you recover 2 Stress.",
     "page": 69,
     "requirement": "Ktarian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} gain or spend Determination",
+    "effect": "Recover 2 Stress."
    }
   ],
   "book": "species"
@@ -37,22 +41,26 @@
   "attributes": "+1 Daring, +1 Insight, +1 Presence",
   "ability": {
    "name": "Natural Balance",
-   "text": "You may take the Empathy talent (Core p. 155). You may also reroll 1d20 on a task to understand an alien life-form's nature or behavior."
+   "when": "Understanding an alien life-form's nature or behavior",
+   "effect": "Re-roll one d20. {They} can also choose the Empathy talent."
   },
   "talents": [
    {
     "name": "Bait for the Carrion Reaver",
-    "text": "Once a scene wraps up, you can take up to 3 Momentum from the group pool and remove an equal amount of Threat.",
     "page": 71,
     "requirement": "Kwejian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "At the end of a scene",
+    "effect": "Remove 1 Threat from the pool for each Momentum {they} spend.",
+    "cost": "Up to 3 Momentum, from the group pool"
    },
    {
     "name": "Natural Bond",
-    "text": "Requires the Empathy talent. Make a Presence + Command task to project emotions and influence an animal's behavior; the gamemaster sets Difficulty by complexity and cooperation. Plants can be influenced similarly.",
     "page": 71,
     "requirement": "Kwejian, or gamemaster's permission; Empathy talent",
-    "book": "species"
+    "book": "species",
+    "when": "Influencing animals or plants with {their} empathy",
+    "effect": "Roll Presence + Command to push a feeling into them. The GM sets the Difficulty, from how complex the effect is and how willing the creature is. {They} need the Empathy talent."
    }
   ],
   "book": "species"
@@ -66,22 +74,26 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Presence",
   "ability": {
    "name": "Feline Predator",
-   "text": "You have retractable claws, so unarmed attacks may inflict Stun or Deadly Injuries. Your maximum Stress increases by 2, and on a Fitness test you may suffer 1 Stress to reroll 1d20."
+   "when": "Attempting a Fitness task",
+   "effect": "Suffer 1 Stress to re-roll one d20. {Their} claws mean unarmed attacks can cause Stun or Deadly Injuries. {Their} maximum Stress increases by 2."
   },
   "talents": [
    {
     "name": "Kzinti Telepath",
-    "text": "Works like the Telepathy talent (core rulebook, p.156), but each time you try to read a mind you suffer 1 Stress. An enemy whose mind you try to read may suffer 2 Stress (NPCs spend 2 Threat) to force you out.",
     "page": 73,
     "requirement": "Kzinti, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Reading another creature's thoughts",
+    "effect": "{They} have the Telepathy talent, but suffer 1 Stress each time. An enemy can force {they} out of their mind by suffering 2 Stress. An NPC spends 2 Threat instead."
    },
    {
     "name": "Predatory Posture",
-    "text": "Add 2 Threat to adopt a menacing stance for a scene. Then you may reroll 1d20 on tasks to threaten, coerce or intimidate, and your Deadly Attacks add 0 Threat.",
     "page": 73,
     "requirement": "Kzinti, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} take up a threatening stance",
+    "effect": "Until the scene ends, re-roll one d20 on tasks to threaten, pressure or intimidate, and {their} Deadly attacks add no Threat.",
+    "cost": "2 Threat"
    }
   ],
   "notes": "Rulebook advises a Session 0 discussion of Kzinti patriarchal society.",
@@ -96,22 +108,27 @@
   "attributes": "+1 Control, +1 Fitness, +1 Presence",
   "ability": {
    "name": "Lived Nearly Forever",
-   "text": "Up to twice per adventure, you may declare you have experience in a particular field and gain an extra focus for the rest of the adventure."
+   "when": "Up to twice an adventure",
+   "effect": "Name a field {they} have experience in. {They} gain an extra focus for it until the adventure ends."
   },
   "talents": [
    {
     "name": "Ancient Expertise",
-    "text": "Choose a department rated 4 or 5. When a task uses it and you lack an applicable focus, spend 1 Momentum to count as having one.",
     "page": 75,
     "requirement": "Lanthanite, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Attempting a task with the department {they} chose, when no focus applies",
+    "effect": "{They} count as having a focus that applies. Choose a department rated 4 or 5 when {they} take this talent.",
+    "cost": "1 Momentum"
    },
    {
     "name": "Esoteric Experiences",
-    "text": "When a task uses a department rated 1 or 2, add 2 Threat to use a different department and one of your foci instead, if the gamemaster accepts your explanation.",
     "page": 75,
     "requirement": "Lanthanite, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Attempting a task with a department rated 1 or 2",
+    "effect": "Choose another department and any one of {their} focuses, and explain how they apply. If the GM is convinced, use them instead.",
+    "cost": "2 Threat"
    }
   ],
   "notes": "Lifepath characters always pick the Veteran option at Step Five.",
@@ -126,22 +143,26 @@
   "attributes": "+1 Control, +1 Fitness, +1 Reason",
   "ability": {
    "name": "Borg Implants",
-   "text": "You are a Cyborg and may take cybernetic talents. You may choose up to three Borg implants (the list is on p. 77). Medicine tasks on you are harder by 1 Difficulty for each implant, and social tasks have their complication range raised by the same. When you reach a milestone, you may remove one implant on top of your other changes."
+   "effect": "{They} are a Cyborg, and can choose cybernetic talents. Choose one, two or three Borg implants. For each one, Medicine tasks on {they} are +1 Difficulty, and {their} social tasks have +1 complication range. When {they} reach a milestone, {they} can remove one, as well as {their} other changes."
   },
   "talents": [
    {
     "name": "Collective Insights",
-    "text": "Once per session, as you attempt a task, you may take 1 Stress to gain a focus of your choice until the session ends. The focus must be knowledge the Borg would have assimilated.",
     "page": 77,
     "requirement": "Borg, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Once a session, when attempting a task",
+    "effect": "Gain one more focus of {their} choice until the session ends. It has to be something the Borg would have assimilated.",
+    "cost": "1 Stress"
    },
    {
     "name": "The Pursuit of Perfection",
-    "text": "When you roll for a task, any die that would cause a complication can be rerolled for 1 Stress. You can do so for any number of dice in each roll.",
     "page": 77,
     "requirement": "Borg, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "A d20 {they} rolled would cause a complication",
+    "effect": "Re-roll it. {They} can do this for as many d20s as {they} like.",
+    "cost": "1 Stress for each d20"
    }
   ],
   "notes": "Always mixed heritage: choose the species you were before assimilation.",
@@ -224,22 +245,25 @@
   "attributes": "+1 Control, +1 Fitness, +1 Presence",
   "ability": {
    "name": "Resistant Anatomy",
-   "text": "You have Protection 1 against all attacks, or 2 against Stun. Suffer 1 Stress to ignore effects or traits from toxins, drugs or poisons. The first time each adventure you are Defeated, you recover at once but keep the Injury."
+   "when": "A toxin, drug or poison affects {them}",
+   "effect": "Suffer 1 Stress to ignore its effects and traits. {They} have Protection 1, or 2 against Stun attacks. The first time each adventure that {they} are Defeated, {they} can recover from it at once. {They} keep the Injury that caused it."
   },
   "talents": [
    {
     "name": "Into the Breach",
-    "text": "Succeed at a task roll that uses Daring and you get 1 bonus Momentum. It can't be saved.",
     "page": 79,
     "requirement": "Lurian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} succeed at a Daring task",
+    "effect": "Gain 1 bonus Momentum. It can't be saved."
    },
    {
     "name": "Put Your Hearts into It",
-    "text": "If you bought three extra dice for a task and it succeeds, you get 3 bonus Momentum. It can't be saved.",
     "page": 79,
     "requirement": "Lurian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} succeed at a task after buying three d20s",
+    "effect": "Gain 3 bonus Momentum. It can't be saved."
    }
   ],
   "book": "species"
@@ -253,29 +277,31 @@
   "attributes": "+1 Reason, +1 Insight, +1 Presence",
   "ability": {
    "name": "Sublime Mind, Hideous Form",
-   "text": "You have no body but have the Telepathy and Telepathic Projection talents. Corporeal beings who see you suffer a Deadly 5 Injury (Debilitating, Piercing) unless visored; Severity 3 for telepathic species. You travel in a carried containment pod.",
    "grants": {
     "pick": 2,
     "from": [
      "Telepathy",
      "Telepathic Projection"
     ]
-   }
+   },
+   "when": "Someone with a body sees {them} without a protective visor",
+   "effect": "They suffer a Deadly 5 Injury, Debilitating and Piercing (severity 3 for a telepathic species). {They} have no body. {They} have the Telepathy and Telepathic Projection talents. {They} travel in a containment pod that others carry."
   },
   "talents": [
    {
     "name": "Containment Suit",
-    "text": "You replace your pod with a mobile suit with two arms and two legs, letting you operate technology and interact safely with others. You gain a Containment Suit trait.",
     "page": 81,
     "requirement": "Medusan",
-    "book": "species"
+    "book": "species",
+    "effect": "{They} have a suit with two arms and two legs instead of a pod. {They} can move around and use technology as a humanoid does, and others can be near {them} safely. {They} have the trait Containment Suit."
    },
    {
     "name": "Intuitive Navigator",
-    "text": "When plotting a starship course, you may reduce the task's Difficulty by 2, to a minimum of 0. If it reaches 0, you also gain 2 bonus Momentum on success, which cannot be saved.",
     "page": 81,
     "requirement": "Medusan, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Plotting a starship's course",
+    "effect": "The task is 2 Difficulty easier, to a minimum of 0. If that makes it 0 and {they} succeed, gain 2 bonus Momentum, which can't be saved."
    }
   ],
   "notes": "Intentionally exposing your form to harm others adds 1 Threat per creature affected.",
@@ -290,22 +316,24 @@
   "attributes": "+1 Daring, +1 Insight, +1 Presence",
   "ability": {
    "name": "Tiny Being in a Lifelike Android",
-   "text": "In your conveyance you may act like any other character. Outside it, you cannot be seen by the naked eye and attacks against you automatically fail, but the conveyance runs on autopilot and cannot attempt tasks of Difficulty 1 or higher."
+   "effect": "In {their} conveyance, {they} act like any other character. Outside it, nobody can see {them} with the naked eye, and attacks on {them} fail automatically. The conveyance then runs on autopilot, and can't attempt tasks of Difficulty 1 or higher."
   },
   "talents": [
    {
     "name": "Lifelike Conveyance",
-    "text": "Choose a species for your conveyance to pass as: you have that species' physical abilities, not its mind, and acting unlike one of them can draw scrutiny. Detecting that it is artificial is Difficulty 4, even with technology. Its autopilot can attempt tasks of Difficulty 1 or higher but cannot buy extra d20s.",
     "page": 83,
     "requirement": "Nanokin, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Someone tries to tell that {their} conveyance is artificial",
+    "effect": "The task is Difficulty 4, even with technology. Choose the species it looks like when {they} take this talent. It gives {them} that species' physical abilities, but acting oddly for that species draws attention. Its autopilot can attempt tasks of Difficulty 1 or higher, without buying d20s."
    },
    {
     "name": "Inner Workings",
-    "text": "Away from your conveyance, if you can reach inside a device, an Engineering task to run, sabotage, fix or modify it lets you reroll 1d20.",
     "page": 83,
     "requirement": "Nanokin, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Outside {their} conveyance, working on a device from the inside with Engineering",
+    "effect": "Re-roll one d20."
    }
   ],
   "notes": "You also have the Conveyance trait.",
@@ -320,22 +348,25 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Presence",
   "ability": {
    "name": "Brute Force",
-   "text": "When you make a melee attack or a Fitness task to break or force through an obstacle, you may reroll 1d20 and score 1 bonus Momentum on success (cannot be saved). You have +1 Protection against Stun Attacks."
+   "when": "Making a melee attack, or forcing through an obstacle with Fitness",
+   "effect": "Re-roll one d20. If {they} succeed, gain 1 bonus Momentum, which can't be saved. {They} also have +1 Protection against Stun attacks."
   },
   "talents": [
    {
     "name": "Pack Hunter",
-    "text": "When you or an ally attacks an enemy who was already attacked this round by you or an ally, the attacker may reroll 1d20.",
     "page": 85,
     "requirement": "Nausicaan, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} or an ally attacks an enemy that one of {they} has already attacked this round",
+    "effect": "The attacker can re-roll one d20."
    },
    {
     "name": "Let No Challenge Stand",
-    "text": "Against someone who already intimidated or attacked you this scene, your first bonus die on intimidate or attack tasks is free. In an action scene, while anyone who has tried to threaten or attack you is present, you must add 1 Threat at the end of each of your turns on which you do not try to retaliate against them.",
     "page": 85,
     "requirement": "Nausicaan, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Attacking or intimidating someone who attacked or intimidated {them} earlier this scene",
+    "effect": "The first d20 bought is free. In an action scene, while an enemy who has threatened or attacked {them} is present, add 1 Threat at the end of each of {their} turns in which {they} didn't strike back at them."
    }
   ],
   "book": "species"
@@ -349,22 +380,26 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Extraordinary Mind",
-   "text": "The first time each scene you Obtain Information after succeeding at a task using one of your focuses, that use is free. You may also buy talents from the core rulebook's Esoteric Talents list (p. 155), with no approval needed from the GM."
+   "when": "The first time each scene that {they} use Obtain Information after succeeding at a task with one of {their} focuses",
+   "effect": "It is free. {They} can also choose Esoteric talents without the GM's approval."
   },
   "talents": [
    {
     "name": "Fresh Perspective",
-    "text": "When an ally fails a task using a focus you also have, you may add 1 Threat to create a trait representing your different viewpoint.",
     "page": 87,
     "requirement": "Ocampa, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "An ally fails a task with a focus {they} also have",
+    "effect": "Create a trait for the benefit of {their} point of view.",
+    "cost": "1 Threat"
    },
    {
     "name": "Quick Learner",
-    "text": "When you attempt a task you saw an ally attempt earlier this adventure, the first d20 you purchase is free.",
     "page": 87,
     "requirement": "Ocampa, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Attempting a task {they} have seen an ally attempt this adventure",
+    "effect": "The first d20 bought is free."
    }
   ],
   "notes": "Lifespan is only about ten years; discuss character duration in Session 0. Optional: the gamemaster may let an Ocampa reach a value-tied milestone after one adventure and complete a character arc after two (p. 87).",
@@ -379,22 +414,26 @@
   "attributes": "+1 Control, +1 Fitness, +1 Presence",
   "ability": {
    "name": "Honor Among Thieves",
-   "text": "When an ally tries to lie, cheat or steal from an enemy, spend 1 Momentum (Immediate) to assist that task automatically. This takes no action and does not stop you doing anything else."
+   "when": "An ally attempts to lie to, cheat or steal from an enemy",
+   "effect": "Assist them automatically, as a lookout or a distraction, for example. It doesn't take an action or stop {they} doing anything else.",
+   "cost": "1 Momentum (Immediate)"
   },
   "talents": [
    {
     "name": "Piratical Understanding",
-    "text": "Reroll 1d20 when bypassing a lock or security measure, and spend 1 Momentum (Repeatable) to ignore complications. You also have an Orion Multikey as standard issue.",
     "page": 89,
     "requirement": "Blue Orion, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Getting past a lock or other security",
+    "effect": "Re-roll one d20. {They} can also ignore complications, for 1 Momentum each (Repeatable). {They} have an Orion Multikey as standard issue."
    },
    {
     "name": "True Blue",
-    "text": "When you notice an ally become Defeated, add 1 Momentum to the group pool.",
     "page": 89,
     "requirement": "Blue Orion, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} notice an ally become Defeated",
+    "effect": "Add 1 Momentum to the group pool."
    }
   ],
   "book": "species"
@@ -408,22 +447,27 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Reason",
   "ability": {
    "name": "Unreadable Face",
-   "text": "Lying to or misleading someone of another species means your first bonus d20 costs nothing."
+   "when": "Misleading or lying to a member of another species",
+   "effect": "The first d20 bought is free."
   },
   "talents": [
    {
     "name": "Born to a Task",
-    "text": "Choose one department. When you attempt a task using it, you may suffer 1 Stress to reroll one d20. You may change the department when you gain a milestone.",
     "page": 91,
     "requirement": "Osnullus, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Attempting a task with the department {they} chose",
+    "effect": "Re-roll one d20. Choose the department when {they} take this talent. {They} can change it when {they} reach a milestone.",
+    "cost": "1 Stress"
    },
    {
     "name": "Push Towards a Single Goal",
-    "text": "Assisting an ally, you can take 2 Stress to make your assist die a 1 without rolling it. Each further use in a mission costs 1 more Stress.",
     "page": 91,
     "requirement": "Osnullus, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Assisting an ally",
+    "effect": "{Their} assist die counts as a rolled 1. Don't roll it. Each use after the first in a mission costs 1 Stress more than the last.",
+    "cost": "2 Stress"
    }
   ],
   "book": "species"
@@ -437,22 +481,24 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Insight",
   "ability": {
    "name": "Straightforward",
-   "text": "You have +1 Protection against Stun Attacks, and your maximum Stress equals your Fitness +3."
+   "effect": "{They} have +1 Protection against Stun attacks. {Their} maximum Stress equals {their} Fitness +3."
   },
   "talents": [
    {
     "name": "Make It Go",
-    "text": "When you attempt an Engineering task, you may reduce its Difficulty by 1, 2 or 3; the task's complication range increases by the same amount.",
     "page": 93,
     "requirement": "Pakled, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Attempting an Engineering task",
+    "effect": "Make the task 1, 2 or 3 Difficulty easier. The complication range increases by the same amount."
    },
    {
     "name": "Too Stubborn to Die",
-    "text": "When you take a Deadly Injury, roll 1d20. Rolling at or below your Fitness means the Injury is considered treated, so it will not kill you when the scene ends.",
     "page": 93,
     "requirement": "Pakled, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} suffer a Deadly Injury",
+    "effect": "Roll a d20. At or under {their} Fitness, the Injury counts as treated at once, and {they} don't die from it at the end of the scene."
    }
   ],
   "book": "species"
@@ -466,22 +512,25 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Insight",
   "ability": {
    "name": "Born to the Dark",
-   "text": "Ignore the effects of traits relating to low light or darkness, but penalties from bright-light traits act as if +1 Potency. Maximum Stress +2. You may select the Telepathy and Telepathic Projection talents."
+   "when": "In low light or darkness",
+   "effect": "Ignore the effects of traits for it. Traits for bright light have +1 potency on {them}. {Their} maximum Stress increases by 2. {They} can choose the Telepathy and Telepathic Projection talents."
   },
   "talents": [
    {
     "name": "Familiar with Suffering",
-    "text": "Once per scene, Stress you suffer is cut to 1, however much it was.",
     "page": 95,
     "requirement": "Reman, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Once a scene, when {they} suffer Stress",
+    "effect": "Suffer only 1 Stress."
    },
    {
     "name": "Shock Assault",
-    "text": "When you attack an enemy who has not yet taken a turn this scene, or who is hindered by a trait that does not hinder you, reroll 1d20 and increase the attack's Severity (or Damage in space) by 1.",
     "page": 95,
     "requirement": "Reman, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Attacking an enemy who hasn't taken a turn this scene, or who is hindered by a trait that doesn't hinder {them}",
+    "effect": "Re-roll one d20. The attack has +1 severity, or +1 damage in a ship battle."
    }
   ],
   "notes": "May also buy Romulan species talents. Optional Oppressed Lifepath rules apply.",
@@ -496,22 +545,23 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Insight",
   "ability": {
    "name": "Atavistic Defenses",
-   "text": "Your shell gives Protection 1 and lets you ignore traits from dangerous radiation. Thanks to your beak and toxins, unarmed attacks cause Stun/Deadly 3 Injuries that carry the Debilitating quality."
+   "effect": "{Their} shell gives {them} Protection 1. Ignore the harmful effects of traits for dangerous radiation. {Their} unarmed attacks are Stun or Deadly 3, Debilitating."
   },
   "talents": [
    {
     "name": "Defensive Posture",
-    "text": "Your species Protection increases to 2, and one ally may shelter behind you and gain the benefit of cover.",
     "page": 97,
     "requirement": "Rigellian Chelon, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "effect": "The Protection from {their} species ability is 2. One ally at a time can shelter behind {them}, and counts as being in Cover."
    },
    {
     "name": "Strength in Service",
-    "text": "When you assist an ally, you both recover 1 Stress; if the task succeeds you both recover 1 more, and Momentum spent that task on recovering Stress affects both of you.",
     "page": 97,
     "requirement": "Rigellian Chelon, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Assisting an ally on a task",
+    "effect": "{They} both recover 1 Stress. If the task succeeds, {they} both recover 1 more. Any Momentum from it spent to recover Stress works for both of {they}."
    }
   ],
   "book": "species"
@@ -525,22 +575,25 @@
   "attributes": "+1 Fitness, +1 Presence, +1 Reason",
   "ability": {
    "name": "Divergent Physiology",
-   "text": "Choose Endosex or Exosex and gain the matching trait. Endosex: on Insight or Reason tasks, the first d20 is free and success gives 1 bonus Momentum. Exosex: same for Daring or Fitness tasks. Bonus Momentum cannot be saved."
+   "when": "Attempting an Insight or Reason task (Endosex), or a Daring or Fitness task (Exosex)",
+   "effect": "The first d20 bought is free. If {they} succeed, gain 1 bonus Momentum, which can't be saved. Choose Endosex or Exosex when {they} create the character, and take that trait."
   },
   "talents": [
    {
     "name": "Industrious Mind",
-    "text": "When you succeed at an Engineering or Science task to fix or adapt technology and spend 2 or more Momentum on something else, you may use Create Trait for free once on that task.",
     "page": 99,
     "requirement": "Rigellian Jelna, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} succeed at an Engineering or Science task to fix or adapt technology, and spend 2 or more Momentum on anything else",
+    "effect": "Use Create Trait once on that task, for free."
    },
    {
     "name": "Inquisitive Drive",
-    "text": "If you are the first to attempt a task in a scene, you may reroll 1d20.",
     "page": 99,
     "requirement": "Rigellian Jelna, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} are the first to attempt a task in a scene",
+    "effect": "Re-roll one d20."
    }
   ],
   "book": "species"
@@ -554,22 +607,25 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Clarity in Peace",
-   "text": "When an ally spends Determination while you are in the scene, you and that ally each immediately recover 2 Stress."
+   "when": "An ally spends Determination while {they} are in the scene",
+   "effect": "{They} and that ally each recover 2 Stress."
   },
   "talents": [
    {
     "name": "Open and Insightful",
-    "text": "When you assist using Insight or Reason, the ally you assist may reroll 1d20. If they succeed, they gain 1 bonus Momentum, which cannot be saved.",
     "page": 101,
     "requirement": "Risian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Assisting another character with {their} Insight or Reason",
+    "effect": "They can re-roll one d20. If they succeed, they gain 1 bonus Momentum, which can't be saved."
    },
    {
     "name": "Peaceful Existence",
-    "text": "On a task to talk a person or group out of turning to conflict, your first bought d20 costs nothing.",
     "page": 101,
     "requirement": "Risian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Talking a person or a group out of conflict",
+    "effect": "The first d20 bought is free."
    }
   ],
   "book": "species"
@@ -583,22 +639,26 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Reason",
   "ability": {
    "name": "Superior Metabolism",
-   "text": "When exposed to a toxin, you may at once suffer 1 or more Stress to shrug it off. For most common toxins 1 is enough; the GM may ask for more against an unusually strong one. Your claws mean unarmed strikes can inflict Stun or Deadly Injuries."
+   "when": "{They} are exposed to something toxic",
+   "effect": "Shrug off its effects. Most toxins cost 1 Stress; the GM can rule that a stronger one costs more. {Their} claws mean {their} Unarmed Strike can cause Stun or Deadly Injuries.",
+   "cost": "1 Stress or more"
   },
   "talents": [
    {
     "name": "Hunter's Senses",
-    "text": "On a task to detect hidden creatures or recent passage, one of your d20s counts as rolled 1. On extended tasks to find or track a creature, Impact increases by 1.",
     "page": 103,
     "requirement": "Saurian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Detecting hidden creatures, or telling whether any passed through recently",
+    "effect": "Count one d20 as a rolled 1. In an extended task to find or track a creature, {they} have +1 Impact."
    },
    {
     "name": "Patience Before Aggression",
-    "text": "During combat, letting at least one enemy act ahead of you adds 1 Momentum to the group pool as your turn starts.",
     "page": 103,
     "requirement": "Saurian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "In combat, {their} turn begins, and {they} let at least one enemy act before {them}",
+    "effect": "Add 1 Momentum to the group pool."
    }
   ],
   "notes": "Six nasal canals give a keen sense of smell, and large eyes see far; sharp fangs and claws. A high tolerance for alcohol. Prudent, but fierce when pushed into a fight.",
@@ -613,22 +673,25 @@
   "attributes": "+1 Control, +1 Daring, +1 Insight",
   "ability": {
    "name": "At All Costs",
-   "text": "A successful Deadly Attack gives you 1 bonus Momentum. It can't be saved."
+   "when": "{They} succeed at a Deadly attack",
+   "effect": "Gain 1 bonus Momentum. It can't be saved."
   },
   "talents": [
    {
     "name": "To the Fullest",
-    "text": "When you attempt a task and purchase the maximum number of d20s, after rolling you may choose to either reroll 1d20 or recover 2 Stress.",
     "page": 105,
     "requirement": "Son'a, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Attempting a task, after buying the most d20s {they} can",
+    "effect": "After {they} roll, choose one: re-roll one d20, or recover 2 Stress."
    },
    {
     "name": "Particle Engineering",
-    "text": "On a task to study or manipulate radiation or exotic particles, your first bought d20 costs nothing. On that task you may also ignore the harmful effects of one trait that stands for radiation or exotic particles.",
     "page": 105,
     "requirement": "Son'a, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Studying or manipulating radiation or exotic particles",
+    "effect": "The first d20 bought is free. Ignore the harmful effects of one trait for radiation or exotic particles."
    }
   ],
   "notes": "Ba'ku are not suitable as player characters.",
@@ -643,22 +706,25 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Widely Traveled",
-   "text": "One time per mission, on a task that none of your focuses cover, you can announce that you do have a fitting focus. It lasts for the rest of the adventure."
+   "when": "Once a mission, when attempting a task that none of {their} focuses fit",
+   "effect": "Name a focus that applies. {They} keep it until the adventure ends."
   },
   "talents": [
    {
     "name": "Being of Many Talents",
-    "text": "When you attempt a task where more than one of your focuses applies, you may reroll 1d20.",
     "page": 107,
     "requirement": "Talaxian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Attempting a task where more than one of {their} focuses applies",
+    "effect": "Re-roll one d20."
    },
    {
     "name": "Infectious Nature",
-    "text": "After you succeed at a Presence task, you may spend 1 Momentum to create a trait for your upbeat attitude. If you and an ally rest and spend a good share of that rest together (the whole Breather, half a break, or an hour of a longer rest), each of you recovers 1 extra Stress.",
     "page": 107,
     "requirement": "Talaxian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} succeed at a Presence task, or rest with an ally",
+    "effect": "After a Presence task, {they} can spend 1 Momentum to create a trait for {their} good cheer. When {they} and an ally spend a good part of a rest together (all of a breather, half of a break, or an hour of a longer rest), {they} each recover 1 more Stress."
    }
   ],
   "book": "species"
@@ -672,29 +738,33 @@
   "attributes": "+1 to any three",
   "ability": {
    "name": "Accustomed to Violence",
-   "text": "Facing a Deadly Attack from an enemy, you can make it 1 Difficulty harder by adding 1 Threat. Spending Determination on your Deadly Attack adds no Threat. You always carry a dagger as standard issue."
+   "when": "An enemy makes a Deadly attack against {them}",
+   "effect": "The attack is +1 Difficulty. Also, a Deadly attack {they} spend Determination on adds no Threat. {They} always carry a dagger as standard issue.",
+   "cost": "1 Threat"
   },
   "talents": [
    {
     "name": "Because We Feel Like It",
-    "text": "Once per adventure, spend Determination without needing a value. Once per adventure, when you are attacked, or someone acts directly to get in your way or defy you, you may gain 1 Determination. Neither use adds a log entry.",
     "page": 109,
     "requirement": "Terran, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Once an adventure for each of these",
+    "effect": "Spend Determination without a value that applies. Gain 1 Determination when someone attacks {them}, or acts directly to hinder or defy {them}. Neither goes in {their} log."
    },
    {
     "name": "Doppelganger",
-    "text": "Requires the Mirror Universe trait. You have a Prime Universe counterpart of some standing, made with the GM, and you look exactly like them: you can pass as them, and spotting you is Difficulty 5. If the counterpart is currently alive and active in the universe you are in now, add 1 Threat each scene you impersonate them.",
     "page": 109,
     "requirement": "Mirror Universe trait",
-    "book": "species"
+    "book": "species",
+    "when": "Posing as {their} Prime Universe counterpart",
+    "effect": "{They} look exactly like them, and can pass as them. It takes a Difficulty 5 task to catch {them}. If they are alive and active in the universe {they} are in, add 1 Threat in each scene {they} pose as them. Create the counterpart with the GM: someone of some standing. {They} need the trait Mirror Universe."
    },
    {
     "name": "Paranoia",
-    "text": "Add your Security rating to your maximum Stress.",
     "page": 109,
     "requirement": "Terran, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "effect": "{Their} maximum Stress increases by {their} Security rating."
    }
   ],
   "book": "species"
@@ -708,22 +778,24 @@
   "attributes": "+1 Control, +1 Daring, +1 Reason",
   "ability": {
    "name": "Neuroflux",
-   "text": "Recover 2 Stress at the start of any scene. When your own Injuries are healed, treat their Severity as 2 lower. You can operate Vau N'Akat technology directly without controls, making your eyes and skin patterns glow."
+   "when": "At the start of any scene",
+   "effect": "Recover 2 Stress. When {their} Injuries are healed, count their severity as 2 lower. {They} can work Vau N'Akat technology with {their} mind, without its controls: {their} eyes and the patterns on {their} skin glow."
   },
   "talents": [
    {
     "name": "Heirloom",
-    "text": "You own a shape-shifting heirloom alloy item. While touching it, the Prepare minor action, or 1 Momentum (Immediate) outside your turn, makes it a Blade (Melee, Deadly 3), a Heavy Blade (Melee, Deadly 3, Intense; adds 1 Threat), a shield (counts as cover; 1 automatic success when defending in an opposed task), a simple metal tool with no moving parts or circuitry, or restraints. Out of reach in the same scene: suffer 1 Stress to affect or move it. Damaged: suffer 6 Stress to reform it (p. 111).",
     "page": 111,
     "requirement": "Vau N'Akat, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "effect": "{They} have an heirloom device as standard issue, and know how to use it. If it is out of reach but in the scene, suffer 1 Stress to change it or move it from a distance. If it is damaged, suffer 6 Stress to make it re-form."
    },
    {
     "name": "Share Strength",
-    "text": "As a major action, attempt Control + Command, Difficulty 2 (1 if the target is Vau N'Akat), on an ally within Long range. On success you may suffer up to 5 Stress and the target recovers that much.",
     "page": 111,
     "requirement": "Vau N'Akat, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "As a major action, with an ally within Long range",
+    "effect": "Roll Control + Command, Difficulty 2, or 1 if they are also Vau N'Akat. On a success, suffer up to 5 Stress. They recover the same amount."
    }
   ],
   "notes": "Vau N'Akat minds are immune to telepathy.",
@@ -738,22 +810,26 @@
   "attributes": "+1 Insight, +1 Presence, +1 Reason",
   "ability": {
    "name": "The Voice of the Founders",
-   "text": "When you use Direct or Assist to help or command a fellow Dominion servant (a Jem'Hadar, a lower-status Vorta, or someone from an allied state), you may roll 2d20 for the assist and use both dice. If you are captured, a minor action sets off a termination implant that kills you. When you die, your next clone takes your place as the next mission begins. Some Vorta may take the Telepathy or Psychokinesis talents (Core p. 156)."
+   "when": "Using Direct or Assist for another servant of the Dominion, such as a Jem'Hadar or a lower Vorta",
+   "effect": "Roll 2d20 instead of 1d20, and use both. If {they} are captured, {they} can set off an implant as a minor action, which kills the character at once. Whenever {they} die, {their} next clone takes over at the start of the next mission. Some Vorta can also choose the Telepathy or Psychokinesis talent."
   },
   "talents": [
    {
     "name": "Manipulative",
-    "text": "When you buy d20s on a task to deceive or intimidate, you may reroll 1d20. In social conflict using either, the Stress the target must suffer to resist is increased by 1.",
     "page": 113,
     "requirement": "Vorta, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Deceiving or intimidating someone, after buying d20s",
+    "effect": "Re-roll one d20. If {they} use deception or intimidation in a social conflict, resisting {their} persuasion costs the target 1 more Stress."
    },
    {
     "name": "Overseer",
-    "text": "When you take Assist or Direct in combat, you may spend Determination (the usual requirements apply) to apply the action's effect to two allies instead of one.",
     "page": 113,
     "requirement": "Vorta, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Using Assist or Direct in combat",
+    "effect": "It affects two allies instead of one. The usual rules for spending Determination still apply.",
+    "cost": "1 Determination"
    }
   ],
   "notes": "Some Vorta may buy Telepathy or Psychokinesis talents; special Vorta lifepath rules apply.",
@@ -768,22 +844,27 @@
   "attributes": "+1 Control, +1 Insight, +1 Reason",
   "ability": {
    "name": "Camouflage Field",
-   "text": "Use Prepare and suffer 1 Stress to gain the Camouflaged trait: detecting you is harder, and you cannot be attacked unless found another way. It ends when you attack, or when you use a Prepare to drop it. Each use in a scene costs 1 more Stress."
+   "when": "Using the Prepare minor action",
+   "effect": "{They} gain the trait Camouflaged and turn nearly invisible. Tasks to detect or find {they} are harder. Nobody can attack {them} unless they find another way to detect {them}. It ends when {they} attack, or when {they} use Prepare to end it. Each use after the first in a scene costs 1 Stress more than the last.",
+   "cost": "1 Stress"
   },
   "talents": [
    {
     "name": "Discerning Scientific Mind",
-    "text": "Your Impact is 1 higher on an extended task to work out what a piece of technology is for.",
     "page": 115,
     "requirement": "Xahean, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Working out what a piece of technology is for, in an extended task",
+    "effect": "{They} have +1 Impact."
    },
    {
     "name": "Technopathy",
-    "text": "For 1 Stress, you may work technology within Close range as though you held it. Anyone holding and operating it may cancel or override what you do, and every action or roll it needs still applies.",
     "page": 115,
     "requirement": "Xahean, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Technology is within Close range",
+    "effect": "Operate it as if {they} were holding it. It still takes any action or task it normally needs. Anyone who is holding and operating it can cancel or override what {they} do.",
+    "cost": "1 Stress"
    }
   ],
   "book": "species"
@@ -797,22 +878,24 @@
   "attributes": "+1 Control, +1 Insight, +1 Reason",
   "ability": {
    "name": "Aquatic",
-   "text": "You move freely through water and ignore traits or injuries from extremely cold aquatic conditions. On land you are always considered Prone."
+   "effect": "{They} move freely through water. Ignore traits and Injuries from extremely cold water. On land, {they} always count as prone."
   },
   "talents": [
    {
     "name": "Circumspect",
-    "text": "Outside combat, before rolling a task you may double its time to either reduce its Difficulty by 2, or gain 2 bonus Momentum if it succeeds, which cannot be saved.",
     "page": 117,
     "requirement": "Xindi-Aquatic, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Attempting a task outside combat, before rolling",
+    "effect": "Double the time the task takes. In return, choose one: it is 2 Difficulty easier, or {they} gain 2 bonus Momentum if {they} succeed. That Momentum can't be saved."
    },
    {
     "name": "Seek Consensus",
-    "text": "When you spend Momentum to Obtain Information about another character's goals, perspective or state of mind, creating a trait costs only 1 Momentum. The trait must relate to what you learned.",
     "page": 117,
     "requirement": "Xindi-Aquatic, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} spend Momentum on Obtain Information about another character's goals, outlook or state of mind",
+    "effect": "Creating a trait costs 1 Momentum. It has to relate to what {they} learned."
    }
   ],
   "notes": "Cannot survive long out of water.",
@@ -827,22 +910,26 @@
   "attributes": "+1 Control, +1 Insight, +1 Reason",
   "ability": {
    "name": "Calm Under Pressure",
-   "text": "Your maximum Stress uses Control in place of Fitness. If a trait or effect that stands for fear or panic would affect you, you may take 2 Stress to avoid it."
+   "when": "A trait or effect for fear or panic would affect {them}",
+   "effect": "Avoid it. {Their} maximum Stress is based on Control instead of Fitness.",
+   "cost": "2 Stress"
   },
   "talents": [
    {
     "name": "Patient Counsel",
-    "text": "In a social conflict, when you or an ally spends Momentum to buy d20s on a task, they may ignore the first complication rolled.",
     "page": 119,
     "requirement": "Xindi-Arboreal, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "In a social conflict, {they} or an ally attempts a task after buying d20s with Momentum",
+    "effect": "Whoever is rolling ignores the first complication."
    },
    {
     "name": "Unwavering Calm",
-    "text": "When you suffer Stress to avoid a fear or panic trait, you suffer only 1 Stress instead of 2. Your maximum Stress also increases by 2.",
     "page": 119,
     "requirement": "Xindi-Arboreal, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} suffer Stress to avoid a trait for fear or panic",
+    "effect": "Suffer 1 Stress instead of 2. {Their} maximum Stress increases by 2."
    }
   ],
   "book": "species"
@@ -856,22 +943,25 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Reason",
   "ability": {
    "name": "Insectoid",
-   "text": "Your exoskeleton gives you Protection 1, and your rapid metabolism lets you reroll 1d20 on any task roll using Fitness."
+   "when": "Attempting a Fitness task",
+   "effect": "Re-roll one d20. {They} also have Protection 1."
   },
   "talents": [
    {
     "name": "Protective Instinct",
-    "text": "When you use the Guard major action to protect an ally within Reach, you recover 2 Stress and ignore the normal Difficulty increase for guarding.",
     "page": 121,
     "requirement": "Xindi-Insectoid, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Using the Guard major action to protect an ally within Reach",
+    "effect": "Recover 2 Stress at once. Guarding an ally isn't any harder than guarding yourself."
    },
    {
     "name": "Rapid Processing",
-    "text": "The first time each scene you Obtain Information after succeeding at a task using one of your focuses, that use is free.",
     "page": 121,
     "requirement": "Xindi-Insectoid, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "The first time each scene that {they} use Obtain Information after succeeding at a task with one of {their} focuses",
+    "effect": "It is free."
    }
   ],
   "book": "species"
@@ -885,22 +975,25 @@
   "attributes": "+1 Daring, +1 Reason, +1 Presence",
   "ability": {
    "name": "Adaptable and Talented",
-   "text": "Once per mission, when you attempt a task, choose one of your focuses. For the rest of the mission, each time you succeed at a task using it you score 1 bonus Momentum, which cannot be saved."
+   "when": "Once a mission, when attempting a task",
+   "effect": "Choose one of {their} focuses. On that task, and for the rest of the mission, gain 1 bonus Momentum each time {they} succeed at a task that uses it. It can't be saved."
   },
   "talents": [
    {
     "name": "A Mind for Design",
-    "text": "Paying 2 or more Momentum for Obtain Information with a science or technology focus gets you a hypothesis trait at no cost. When you succeed at an extended science or engineering task, you may spend 2 Momentum to ignore its Resistance for that roll.",
     "page": 123,
     "requirement": "Xindi-Primate, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} spend 2 or more Momentum on Obtain Information with a science or technology focus, or {they} succeed at an extended task in science or engineering",
+    "effect": "After Obtain Information, create a trait for a hypothesis, free. On the extended task, {they} can spend 2 Momentum to ignore its Resistance for that roll."
    },
    {
     "name": "Voice of the Xindi",
-    "text": "When you begin a social conflict, you may create an extra trait for your reputation for honesty and fairness; it ends with the scene. While you have it, you may reroll 1d20 on Persuade tasks if you stay fully honest all scene; any attempt at deception adds 1 Threat at once.",
     "page": 123,
     "requirement": "Xindi-Primate, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} begin a social conflict",
+    "effect": "Create one more trait, for {their} reputation for honesty and fairness. It lasts until the scene ends. While {they} have it and stay completely honest, re-roll one d20 on Persuade tasks. Any attempt to deceive adds 1 Threat at once."
    }
   ],
   "book": "species"
@@ -914,22 +1007,25 @@
   "attributes": "+1 Daring, +1 Fitness, +1 Presence",
   "ability": {
    "name": "Durable Physiology",
-   "text": "You have Protection 1, which increases to 3 against Stun Attacks."
+   "effect": "{They} have Protection 1, or Protection 3 against Stun attacks."
   },
   "talents": [
    {
     "name": "Triumph Against Any Odds",
-    "text": "On a task of Difficulty 3 or higher, you may suffer 1 Stress per d20 to reroll any number of dice, up to half the Difficulty (rounded up), without rerolling dice already rerolled.",
     "page": 125,
     "requirement": "Xindi-Reptilian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Attempting a task of Difficulty 3 or higher",
+    "effect": "Re-roll one d20. {They} can do this more than once, for up to half the task's Difficulty (round up) in d20s. {They} can't re-roll the same d20 twice.",
+    "cost": "1 Stress for each d20"
    },
    {
     "name": "Cold-Blooded Supremacy",
-    "text": "Your maximum Stress goes up by 3. Spend Determination on a task roll and you recover as much Stress as its Difficulty.",
     "page": 125,
     "requirement": "Xindi-Reptilian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "{They} spend Determination on a task",
+    "effect": "Recover Stress equal to the task's Difficulty. {Their} maximum Stress increases by 3."
    }
   ],
   "book": "species"
@@ -943,22 +1039,26 @@
   "attributes": "+1 Control, +1 Insight, +1 Presence",
   "ability": {
    "name": "Eidetic Memory",
-   "text": "Spend 1 Momentum (and a major action in combat) to attempt an Insight + Science task, Difficulty 0, to recall an event you witnessed. The Momentum spent buys one Obtain Information question about that memory. If the GM has the task rolled, any Momentum it generates may buy more."
+   "when": "Remembering an event {they} witnessed",
+   "effect": "Roll Insight + Science, Difficulty 0. The Momentum {they} spent buys one question about the memory, as if with Obtain Information. In combat, this takes a major action. Any Momentum from the roll can buy more questions.",
+   "cost": "1 Momentum"
   },
   "talents": [
    {
     "name": "Don't Look Threatening",
-    "text": "When you are attacked, the attacker must spend 1 Threat (on top of any for a Deadly Attack) if an ally without this talent is within Close range of you. You lose this benefit while carrying weapons without the Hidden X quality.",
     "page": 127,
     "requirement": "Yridian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Someone attacks {them}, while an ally without this talent is within Close range of {them}",
+    "effect": "The attacker has to spend 1 Threat to attack, as well as any Threat for a Deadly attack. This doesn't work while {they} are armed, unless {their} weapons have the Hidden quality."
    },
    {
     "name": "See All, Admit Nothing",
-    "text": "Each NPC complication lets you put 1 Momentum in the group pool. Once in a mission, if you have put any Momentum in the group pool earlier in the mission, you may pay 2 Momentum (Immediate) to create a truth: an advantage drawn from a trivial detail you noticed.",
     "page": 127,
     "requirement": "Yridian, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "An NPC suffers a complication",
+    "effect": "Add 1 Momentum to the group pool. Also, once a mission, after {they} have added any Momentum to the pool, {they} can spend 2 Momentum (Immediate) to create a trait: an advantage from something small {they} noticed earlier."
    }
   ],
   "book": "species"
@@ -972,22 +1072,26 @@
   "attributes": "+1 Insight, +1 Presence, +1 Reason",
   "ability": {
    "name": "Several Moves Ahead",
-   "text": "One time per scene, after creating a trait for a plan or strategy, an additional 1 Momentum can either increase its Potency by 1 or give a second copy to an ally you can communicate with."
+   "when": "Once a scene, when {they} create a trait for a plan or strategy",
+   "effect": "Choose one: the trait has +1 potency, or an ally {they} can communicate with gets a second copy of it.",
+   "cost": "1 Momentum"
   },
   "talents": [
    {
     "name": "Master Strategist",
-    "text": "The first bonus d20 on Create a Trait tasks about strategy or tactics is free. While such a trait is active, each time an enemy NPC suffers a complication, you may choose another player character yet to act this round, who may take an extra minor action at once.",
     "page": 129,
     "requirement": "Zakdorn, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "Creating a trait for strategy or tactics, or an enemy NPC suffers a complication while {they} have such a trait",
+    "effect": "The first d20 bought on the Create Trait task is free. Each time an enemy NPC suffers a complication, choose another player character who hasn't acted this round. They take one more minor action at once."
    },
    {
     "name": "Tactical Voice",
-    "text": "In combat, you may use Direct without paying its normal Momentum cost. Swift Action costs you only 1 Momentum if the second action is Assist or Direct.",
     "page": 129,
     "requirement": "Zakdorn, or gamemaster's permission",
-    "book": "species"
+    "book": "species",
+    "when": "In combat, using Direct or Swift Action",
+    "effect": "Direct costs no Momentum. Swift Action costs 1 Momentum if {their} second action is Assist or Direct."
    }
   ],
   "book": "species"
