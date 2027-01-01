@@ -221,6 +221,8 @@ onDlg("d", b => {
   precShipDone(c, o);
   $("#sdOut").innerHTML = html`<p class="alert">${r.out.join(" ")}</p>${shakenPickHtml(c)}`;
   b.disabled = true;
+  $("#sdPre").textContent = "Applied. " + c.name + " has " + c.shields + " of " + c.shieldsMax + " shields.";
+  $("#sdOut").scrollIntoView({block: "start"}); // the breach and the Shaken choice, in sight
   shipNotify(c, r.out);
   save();
   renderRoster();

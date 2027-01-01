@@ -399,7 +399,7 @@ $("#dlgForm").addEventListener("submit", ev => {
   closeDlg();
   if (f) f();
 });
-$("#dlgCancel").onclick = closeDlg;
+$("#dlgCancel").onclick = () => (typeof rollLeave === "function" && !rollLeave() ? undefined : closeDlg());
 function showDrawer(title, body, foot) {
   panelOnTop(false);
   $("#dtitle").textContent = title;

@@ -710,6 +710,7 @@ function hitDlg(c) {
   panelPart("combat");
   hitReq.from = "";
   dlg.hitChar = c;
+  dlg.phoneHit = "";
   dlg.resil = null; // Resilient's d20, once rolled (p. 352)
   openDlg(
     rankName(c, true) + " is hit",
@@ -851,6 +852,7 @@ onDlg("h=medusa", () => {
 });
 onDlg("h", b => {
   if (!dlg.hitChar) return;
+  if (dlg.phoneHit && !/^(res1|res0|resroll|medusa|fall)$/.test(b.dataset.h)) hitSettled(dlg.phoneHit); // not for a step on the way (Resilient's roll)
   const c = dlg.hitChar,
     sev = hitSev(c),
     type = $("#hType").value,

@@ -1090,16 +1090,20 @@ function playerAttackHit(a, c) {
 function renderHits() {
   renderIncoming();
 }
+// a hit from a phone is dealt with: applied, or ignored
+function hitSettled(id) {
+  state.pendingHits = (state.pendingHits || []).filter(x => x.id !== id);
+  dlg.phoneHit = "";
+  save();
+  renderHits();
+}
 function hitAct(id, how) {
   const h = (state.pendingHits || []).find(x => x.id === id);
   if (!h) return;
-  state.pendingHits = state.pendingHits.filter(x => x !== h);
-  save();
-  renderHits();
-  if (how !== "go") return;
   const T = state.chars.find(x => x.id === h.targetId);
-  if (!T) return;
+  if (how !== "go" || !T) return hitSettled(id);
   hitDlg(T);
+  dlg.phoneHit = id; // it stays in To handle until it is applied: closing the window doesn't drop a player's hit
   $("#hSev").value = h.sev;
   $("#hType").value = h.deadly ? "Deadly" : "Stun";
   $("#hName").value = (h.deadly ? "" : "Stunned by ") + h.weapon + (h.deadly ? " wound" : "");

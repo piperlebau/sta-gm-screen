@@ -105,8 +105,11 @@ function connect() {
   });
   es.addEventListener("state", ev => {
     try {
+      const was = pub && pub.momentum;
       pub = JSON.parse(ev.data);
       draw();
+      // a result on screen shows the pool as it is now, unless something in it is being filled in
+      if (was !== (pub && pub.momentum) && $("#dlg").open && $("#rResult") && $("#rResult").innerHTML && roll && roll.s && roll.applied && !roll.banked && !/^(INPUT|SELECT)$/.test((document.activeElement || {}).tagName || "")) showResult();
       poolRefresh();
     } catch (e) {}
   });
@@ -612,6 +615,8 @@ onDlg("defgo", async b => {
 // the panel's frame takes the part of the game's colour, as on the GM screen: combat red for an attack or a hit, the frame
 // lilac for everything else (step 5, 12-16)
 function openDlg(title, body, part) {
+  pWarn("");
+  $("#dlgBody").classList.remove("hitDue");
   const d = $("#dlg");
   ["task", "combat", "ship", "social"].forEach(p => d.classList.toggle("k-part-" + p, p === (part || "task")));
   $("#dlgBody").oninput = null;
@@ -626,16 +631,28 @@ function openDlg(title, body, part) {
   $("#dlgBody").scrollTop = 0;
 }
 $("#dlgForm").addEventListener("submit", ev => ev.preventDefault());
+// a warning beside Close, where it is always in sight
+function pWarn(text) {
+  const old = $("#pWarn");
+  if (old) old.remove();
+  if (!text) return;
+  const w = document.createElement("p");
+  w.id = "pWarn";
+  w.className = "alert";
+  w.setAttribute("role", "alert");
+  w.textContent = text;
+  $("#dlgBody").after(w);
+}
 $("#dlgCancel").onclick = () => {
+  if (pHitDue() && !roll.hitWarned && $("#dlg").open && $("#rResult")) {
+    roll.hitWarned = true;
+    return pWarn("You haven't sent the hit. Tap Send the hit to the GM, or Close again to drop it.");
+  }
   // Momentum not yet saved: the save row (an attack), or what Done would save (a plain roll)
   const left = roll && roll.applied && !roll.banked ? ($("#rBank") ? num("rBank", 0) : $("#rDone") && !$("#rDone").hidden ? pLeft().put : 0) : 0;
   if (left > 0 && !roll.leftWarned && $("#dlg").open && $("#rResult")) {
     roll.leftWarned = true;
-    const w = document.createElement("p");
-    w.className = "alert";
-    w.textContent = left + " Momentum isn't saved yet. Tap " + ($("#rBank") ? "Save to pool" : "Done") + " to keep it, or Close again to let it go.";
-    $("#rResult").prepend(w);
-    return;
+    return pWarn(left + " Momentum isn't saved yet. Tap " + ($("#rBank") ? "Save to pool" : "Done") + " to keep it, or Close again to let it go.");
   }
   $("#dlg").close();
 };
@@ -804,6 +821,7 @@ function setup() {
       buy: db0.buy,
       buyT: db0.cost > useM0,
       buyM: useM0 > 0,
+      ...diceBy(db0.free, db0.buy, useM0),
       shipSys: as ? as.sys || "" : "",
       shipAtk: !!(call && call.shot),
       aimed: false,
@@ -1062,8 +1080,10 @@ const PSPENDS = [
 ];
 const pSpent = () => PSPENDS.reduce((a, [k, , each]) => a + ((roll.spend || {})[k] || 0) * each, 0);
 // what's left after spends goes to the group pool, which holds 6 (Core p. 261)
+// bonus Momentum from talents is spent first, and can't be saved
+const pBonus = () => (roll && roll.s ? bonusMom(roll.s.tm, tally().ok, roll.s.diff, roll.s.bon) : 0);
 function pLeft() {
-  const left = Math.max(0, (roll.mom || 0) - (roll.used || 0) - pSpent()),
+  const left = Math.max(0, (roll.mom || 0) - (roll.used || 0) - Math.max(0, pSpent() - pBonus())),
     put = Math.min(left, Math.max(0, 6 - ((pub && pub.momentum) || 0)));
   return {left, put, lost: left - put};
 }
@@ -1071,6 +1091,8 @@ function pDoneText() {
   const m = pLeft();
   return m.left && !roll.banked ? "Done: " + m.put + " to the pool" + (m.lost ? ", " + m.lost + " lost" : "") : "Done";
 }
+// a hit that is rolled but not sent: the GM has the roll, not the hit
+const pHitDue = () => !!(roll && roll.applied && roll.dice && roll.dice.length && (roll.atk || (roll.call && roll.call.shot)) && !roll.hitSent && roll.s && tally().ok);
 function showResult() {
   const s = roll.s,
     t = tally(),
@@ -1139,7 +1161,9 @@ function showResult() {
       ? '<p class="alert">Miss.</p>'
       : roll.hitSent
         ? html`<p class="out">${roll.spendText || "Hit sent to the GM."}</p>`
-        : pDrawHtml(left) + shotSpendHtml(sh, roll.mom);
+        : roll.rerolling
+          ? ""
+          : pDrawHtml(left) + shotSpendHtml(sh, roll.mom);
   if (a) {
     if (!t.ok)
       h +=
@@ -1147,13 +1171,14 @@ function showResult() {
           ? html`<p class="alert">Miss. ${a.targetName} won the opposed roll and gains ${oppGain(s.diff, t.total)} Momentum: the GM adds it to Threat${oppGain(s.diff, t.total) >= 2 ? ", or spends 2 to hit you back" : ""}. In melee, they may instead move out of Reach (Core p. 290).</p>`
           : '<p class="alert">Miss.</p>';
     else if (roll.hitSent) h += '<p class="out">Hit sent to the GM.</p>';
-    else {
+    else if (!roll.rerolling) {
       const intense = /intense/i.test(a.weapon.qualities || ""),
         cost = intense ? 1 : 2,
-        bonus = (a.st && a.st.mom) || 0, // a prone target hit up close: bonus Momentum for this hit only (Core p. 288)
+        prone = (a.st && a.st.mom) || 0, // a prone target hit up close: bonus Momentum for this hit only (Core p. 288)
+        bonus = prone + pBonus(),
         maxAdd = Math.min(2, Math.floor((left + bonus) / cost));
       h += html`<div class="atkBox"><p>
-        <b>Hit.</b> ${a.weapon.name}, ${a.deadly ? "Deadly" : "Stun"} severity ${pSev(a)}.${bonus ? " They are prone: " + bonus + " bonus Momentum for this hit, never saved." : ""}</p>${
+        <b>Hit.</b> ${a.weapon.name}, ${a.deadly ? "Deadly" : "Stun"} severity ${pSev(a)}.${prone ? " They are prone: " + prone + " bonus Momentum for this hit, never saved." : ""}</p>${
           maxAdd
             ? html`<label for="pAdd">Spend Momentum on extra severity (${cost} each, at most +2)</label><select id="pAdd">${raw(
                 Array.from(
@@ -1167,20 +1192,21 @@ function showResult() {
   }
   if (t.ok && !sh && !op && !socRole() && !roll.banked && !roll.rerolling) h += pDrawHtml(left - (a ? 0 : pSpent()));
   h += pRecoverHtml(t.ok, left) + pDetHtml(t);
-  if (left && !roll.banked && !sh && !op && !a && !roll.rerolling) {
+  const bm = pBonus();
+  if (left + bm && !roll.banked && !sh && !op && !a && !roll.rerolling) {
     const sp = (roll.spend = roll.spend || {info: 0, trait: 0, other: 0});
-    while (pSpent() > left) {
+    while (pSpent() > left + bm) {
       const k = sp.other ? "other" : sp.info ? "info" : "trait";
       sp[k]--;
     }
     const spent = pSpent(),
       m = pLeft();
-    h += html`<div class="rSec rMom"><div class="rMomHead"><span class="k-group-label">${left} Momentum</span><span class="k-pips">${raw(
-      '<span class="k-pip rSpent"></span>'.repeat(spent) + '<span class="k-pip" data-full></span>'.repeat(m.left)
+    h += html`<div class="rSec rMom"><div class="rMomHead"><span class="k-group-label">${left} Momentum${bm ? ", and " + bm + " bonus to spend now" : ""}</span><span class="k-pips">${raw(
+      '<span class="k-pip rSpent"></span>'.repeat(spent) + '<span class="k-pip" data-full></span>'.repeat(Math.max(0, left + bm - spent))
     )}</span></div><p class="sub" style="margin:0">${(spent ? spent + " spent. " : "") +
       (m.left ? m.left + " left: the pool goes from " + (pub.momentum || 0) + " to " + ((pub.momentum || 0) + m.put) + " of 6." + (m.lost ? " " + m.lost + " lost: the pool is full." : "") : "None left to save.")}</p><div class="rSpends">${PSPENDS.map(
       ([k, n, each, d, mx]) =>
-        html`<div class="rSpend${sp[k] ? " on" : ""}"><span><b>${n}</b><small>${d}</small></span><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="-1" aria-label="One less ${n}"${sp[k] ? "" : " disabled"}>−</button><output aria-label="${n}">${sp[k]}</output><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="1" aria-label="One more ${n}"${m.left >= each && !(mx && sp[k] >= mx) ? "" : " disabled"}>+</button></div>`
+        html`<div class="rSpend${sp[k] ? " on" : ""}"><span><b>${n}</b><small>${d}</small></span><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="-1" aria-label="One less ${n}"${sp[k] ? "" : " disabled"}>−</button><output aria-label="${n}">${sp[k]}</output><button type="button" class="stepB" data-r="sp" data-k="${k}" data-d="1" aria-label="One more ${n}"${left + bm - spent >= each && !(mx && sp[k] >= mx) ? "" : " disabled"}>+</button></div>`
     )}</div></div>`;
   } else if (left && !roll.banked && !sh && !op && a)
     h += html`<div class="trkBtns"><label for="rBank" class="sub">Momentum to save</label>
@@ -1219,6 +1245,8 @@ function showResult() {
         : html`<button type="button" class="btn" data-r="talre" data-i="${i}">${r.name}: re-roll ${r.n === 1 ? "one die" : r.n === "pool" ? "all the dice" : "some dice"}</button>`
     )}</div>`;
   $("#rResult").innerHTML = h;
+  $("#dlgBody").classList.toggle("hitDue", pHitDue());
+  pWarn("");
   paintSent();
   shotCalc();
   const plain = !a && !sh && !op;
@@ -1414,7 +1442,9 @@ function paintSent() {
   if (!el || !roll) return;
   el.textContent =
     roll.sent === "ok"
-      ? "✓ Sent to the GM."
+      ? pHitDue()
+        ? "The GM has your roll. Now send the hit, below."
+        : "✓ Sent to the GM."
       : roll.sent === "fail"
         ? "Not sent: the GM screen isn't reachable. Tell the GM your result."
         : roll.sent === "wait"
@@ -1652,7 +1682,7 @@ onDlg("r", async b => {
         cover: !!(roll.atk.st && roll.atk.st.prot)
       })
     ) {
-      roll.used += Math.max(0, add * (intense ? 1 : 2) - ((roll.atk.st && roll.atk.st.mom) || 0)); // bonus Momentum is spent first
+      roll.used += Math.max(0, add * (intense ? 1 : 2) - ((roll.atk.st && roll.atk.st.mom) || 0) - pBonus()); // bonus Momentum is spent first
       roll.hitSent = true;
       showResult();
     } else b.disabled = false;
@@ -1681,7 +1711,7 @@ onDlg("r", async b => {
   }
   if (a === "draw") {
     const d = +b.dataset.d;
-    if (d < 0 && !(roll.drawn > 0)) return;
+    if (d < 0 ? !(roll.drawn > 0) : !(pub && pub.momentum > 0)) return showResult();
     b.disabled = true;
     if (!(await send({t: "draw", d}))) return (b.disabled = false);
     roll.drawn = (roll.drawn || 0) + d;

@@ -345,6 +345,8 @@ function talRow(c, ctx, role, e, name, x) {
     w: e.w ? e.w(ctx, x, c) : "",
     s: talText(e, c) + (e.more ? e.more(ctx, c) : ""), // what it does, with more(ctx) added (the minds here telepathy can't reach)
     collab: e.fx && e.fx.collab ? (c.departments || {})[ctx.dept] || 0 : 0,
+    nT: ctx.nT || 0, // how many of the bought d20s Threat paid for, and Momentum (Intense, Patient)
+    nM: ctx.nM || 0,
     own: !role, // the roller's own talent: an NPC roller may pay its Threat from Personal Threat (roller.js rollSetup)
     npc: talNpc(c),
     pays: e.ns && isNPC(c) ? (talNpc(c) ? "spend" : "add") : "" // their version costs Threat, not Stress
@@ -358,7 +360,7 @@ function talentMods(rows, st, base) {
   rows.slice().sort((a, b) => up(b) - up(a)).forEach(r => {
     const f = r.e.fx;
     if (!f) {
-      m.after.push({on: r.e.res || "", text: r.label + ": " + (r.w ? r.w + ". " : "") + (r.s || r.e.s)});
+      if (!r.w || r.e.res || r.e.re) m.after.push({on: r.e.res || "", text: r.label + ": " + (r.w ? r.w + ". " : "") + (r.s || r.e.s)});
       if (r.e.re) m.re.push({name: r.label, n: r.e.re});
       return;
     }
@@ -366,7 +368,7 @@ function talentMods(rows, st, base) {
       on = o.on ?? (!!r.e.on && !r.w); // ticked to start with only when the app can tell it fits
     if (!on) return;
     const p = clamp(+o.pick || 1, 1, f.pick || 1),
-      v = k => (f[k] === "pick" ? p : f[k] || 0);
+      v = k => (f[k] === "pick" ? p : f[k] === "nT" || f[k] === "nM" ? r[f[k]] : f[k] || 0);
     m.used.push(r.label);
     if (r.e.re) m.re.push({name: r.label, n: r.e.re}); // a re-roll that comes with the numbers (Open and Insightful)
     m.gain += v("gain"); // Momentum into the pool before the dice (The Spice of Life)
@@ -437,6 +439,24 @@ function talentSync(rows, st) {
   box.dataset.sig = sig;
   box.innerHTML = talentPanel(rows, st);
   box.hidden = !rows.length;
+}
+// which of the d20s bought each side paid for, when a price of 1, 2, 3 is split: Momentum goes first. free: dice that cost nothing
+function diceBy(free, n, useM) {
+  let m = Math.max(0, useM || 0),
+    nT = 0,
+    nM = 0;
+  for (let i = free; i < free + n; i++) {
+    const c = BUY[i + 1] - BUY[i];
+    if (m >= c) nM++;
+    else nT++;
+    m = Math.max(0, m - c);
+  }
+  return {nT, nM};
+}
+// the bonus Momentum ticked talents give on this result, less what already paid for dice: to spend now, never saved
+function bonusMom(m, ok, diff, used) {
+  if (!m || !ok) return 0;
+  return Math.max(0, m.after.reduce((s, a) => s + (a.bonus === "diff" ? +diff || 0 : a.bonus || 0), 0) - (used || 0));
 }
 // what to show with the result: reminders (re-rolls and the like), and what ticked talents mean now that the dice are in
 // used: bonus Momentum already spent on bought dice (fx.pre)

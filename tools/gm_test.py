@@ -549,7 +549,7 @@ async def features(b):
     v = await pg.evaluate("(() => { const c = state.chars.find(c => c.name === 'U.S.S. Venture'); return c && [c.side, c.resistance, c.shieldsMax, c.systems.engines, c.weapons.length, c.special.length]; })()")
     check("Add to roster puts the ship in, ready to fight", v == ["crew", 7, 24, 11, 3, 8], v)
     await pg.evaluate("openShipSheet(state.chars.find(c => c.name === 'U.S.S. Venture'))")
-    check("its talents read as summaries on its sheet", "Small Craft Readiness goes up by Scale minus 1" in await pg.inner_text("#dbody") and "Redundant Systems (Engines)" in await pg.inner_text("#dbody"))
+    check("its talents read as summaries on its sheet", "Small Craft Readiness is higher by the ship's Scale minus 1" in await pg.inner_text("#dbody") and "Redundant Systems (Engines)" in await pg.inner_text("#dbody"))
     await pg.evaluate("editShip(state.chars.find(c => c.name === 'U.S.S. Venture'))"); await pg.check("#sAuto"); await pg.click("#dlgOk")
     v = await pg.evaluate("(() => { const c = state.chars.find(c => c.name === 'U.S.S. Venture'); return [c.resistance, c.shieldsMax, c.registry]; })()")
     check("editing a built ship keeps its talent bonuses and registry", v == [7, 24, "NCC-71854"], v)
@@ -3932,7 +3932,7 @@ async def oldrulings1231(b):
     await ck("supporting Stress: no value none; one, half Fitness; two or supervisory, all of it (R170)", "(() => { const f = o => supStress(Object.assign({kind: 'support', values: [], attributes: {fitness: 9, control: 7}, special: [], traits: []}, o)); return [f({}), f({values: ['a']}), f({values: ['a', 'b']}), f({supervisory: true})]; })()", [0, 5, 9, 9])
     # ---- what the text says, for the rulings that are only text
     r = []
-    for q, rx in (("R95", "as many successes as the fleeing"), ("R101", "about 6 hours per breach"), ("R111", "Officially a Romulan attack"), ("R112", "2319 to 2369"), ("R116", "heat and cold"), ("R117", "prints page 213, a misprint for 223"), ("R10", "Fitness . Conn"), ("R109", "Momentum spent buys one Obtain Information"), ("R68", "if you have put any Momentum in the group pool earlier")):
+    for q, rx in (("R95", "as many successes as the fleeing"), ("R101", "about 6 hours per breach"), ("R111", "Officially a Romulan attack"), ("R112", "2319 to 2369"), ("R116", "heat and cold"), ("R117", "prints page 213, a misprint for 223"), ("R10", "Fitness . Conn"), ("R109", "You roll only if the GM asks|. roll only if the GM asks"), ("R68", "have added any Momentum to the pool")):
         if not any(re.search(rx, f.read_text(), re.I) for f in (ROOT / "data").glob("*.json")): r.append(q)
     check("the text gives the rulings that are only text (R10, R68, R95, R101, R109, R111, R112, R116, R117)", not r, r)
     # ---- rerouted power goes with the scene (R113)

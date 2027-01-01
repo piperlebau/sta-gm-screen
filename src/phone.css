@@ -156,7 +156,7 @@ body.player .rBar #rManual label{margin-top:0}
 /* step 5 (12-16): the phone's panel has the GM panel's LCARS frame. A rail down the left in the part of the game's colour
    (combat red for an attack or a hit, the frame lilac otherwise), the title in that colour over a rule, the buttons over
    another; square on the right, rounded where the rail starts and ends */
-body.player #dlg{border:0;border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap);background:var(--k-ground);padding:14px 12px 12px calc(16px + 12px);position:relative;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+body.player #dlg{border:0;border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap);background:var(--k-ground);padding:14px 12px 12px calc(16px + 12px);position:fixed;inset:0;margin:auto;height:max-content;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
 body.player #dlg::backdrop{background:rgba(0,0,0,.6)}
 body.player #dlg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:var(--k-part,var(--k-frame));border-radius:var(--k-radius-cap) 0 0 var(--k-radius-cap)}
 body.player #dlgTitle{margin:0 0 10px;padding:0 0 8px;border-bottom:2px solid var(--k-part,var(--k-frame));font:500 28px/32px var(--k-font-display);color:var(--k-part,var(--k-frame))}
@@ -173,3 +173,10 @@ body.player #dlgBody input.eText,body.player #dlgBody textarea.eText{border-radi
 body.player #dlgBody .eWhy{margin:-4px 0 10px 2px}
 /* gear (gear.js, player.js gearAskDlg): groups to open, one tick per thing */
 body.player .pGear{margin:6px 0;border-bottom:1px solid var(--line)}body.player .pGear summary{cursor:pointer;font-weight:600;padding:10px 0}body.player .pGear .chk{display:flex;gap:8px;align-items:center;padding:8px 0}
+
+/* an open window stays put: the page behind doesn't scroll, and a scroll past the window's end goes nowhere (review 12-31) */
+html:has(body.player #dlg[open]){overflow:hidden}
+body.player #dlgBody{overscroll-behavior:contain}
+/* a hit that hasn't gone to the GM: its button is the only main one */
+body.player #dlgBody.hitDue .rBar{display:none}
+#pWarn{margin:8px 0 0}

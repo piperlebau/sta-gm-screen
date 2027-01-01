@@ -396,7 +396,7 @@ function rollSetup() {
   roll.tal = roll.tal || {};
   if ($("#rTal")) talentRead(roll.tal);
   // talents can add free dice, remove one, change the Difficulty and complication range, and cost Momentum or Threat
-  const tc = Object.assign(talCtx(side, base, db0.buy, db0.cost > useM0, useM0 > 0), {
+  const tc = Object.assign(talCtx(side, base, db0.buy, db0.cost > useM0, useM0 > 0), diceBy(db0.free, db0.buy, useM0), {
       // The Spice of Life (Species p. 67): this attribute + department not yet used this mission
       newPair: !!who && !isShip(who) && !list(who.pairs).includes(rollPair()),
       // the minds here that telepathy can't reach, for the telepathy rows (rules.js telepathyMind)
@@ -605,7 +605,7 @@ function rollInput(ev) {
   $("#rDone").hidden = !plainR || rrOn;
   // an attack that hit: applying it is the foot's main button (mockup G2)
   $("#rApply").hidden = !roll.applied || rrOn || !$("#rResult .atkHit"); // a hit only: an opposed miss has its own box
-  if (plainR) $("#rDone").textContent = momLeft(rs.side, Math.max(0, (roll.mom || 0) - spendOf(roll.spend || {}))).done;
+  if (plainR) $("#rDone").textContent = momLeft(rs.side, gLeft(spendOf(roll.spend || {}))).done;
   // a second attack this turn is a second major action (Core p. 289): Attack again is there, but not the main button
   $("#rAgain").classList.toggle("pri", !plainR && !roll.attack);
   $("#rAgain").title = roll.attack ? "A second attack this turn is a second major action: 2 " + (rs && rs.side === "gm" ? "Threat" : "Momentum") + " after a successful task, Difficulty +1 (Core pp. 289, 298)" : "";
@@ -799,6 +799,10 @@ const SPENDS = [
   ["other", "Something else", 1, "1 each: any other spend"]
 ];
 const spendOf = sp => SPENDS.reduce((a, [k, , each]) => a + (sp[k] || 0) * each, 0);
+// bonus Momentum the roll's ticked talents give (talentfx.js): spent first, never saved
+const gBonus = ok => (roll && roll.setup ? bonusMom(roll.setup.tm, ok !== false, roll.setup.diff, roll.setup.bon) : 0);
+// the roll's own Momentum left after what is spent
+const gLeft = spent => Math.max(0, (roll.mom || 0) - Math.max(0, spent - gBonus()));
 // what the leftover Momentum does: the players' pool, allies' too, holds 6 (Core pp. 261 and 347); an adversary's goes to Threat
 function momLeft(side, left) {
   if (side === "gm") return {put: left, lost: 0, text: left ? left + " left: Threat goes from " + state.threat + " to " + (state.threat + left) + "." : "None left.", done: left ? "Done: " + left + " to Threat" : "Done"};
@@ -990,17 +994,18 @@ function rollShow() {
     // positions.js: the Guard it was for, Aim before an attack, Stress recovered with this roll's Momentum
     h += html`${guardBox(ok)}${aimNote()}${recoverBox(ok, mom)}${coreBox(ok)}${detBox(dr, mom)}`;
     // a plain task's Momentum: spends with − and +, the rest to the pool (or Threat), all shown before Done (mockup E2)
-    if (plain && mom) {
+    const bm = plain ? gBonus(ok) : 0;
+    if (plain && mom + bm) {
       const sp = (roll.spend = roll.spend || {info: 0, trait: 0, other: 0});
       let spent = spendOf(sp);
-      while (spent > mom) {
+      while (spent > mom + bm) {
         const k = sp.other ? "other" : sp.info ? "info" : "trait";
         sp[k]--;
         spent = spendOf(sp);
       }
-      const left = mom - spent,
-        m = momLeft(s.side, left);
-      h += html`<div class="rSec rMom"><div class="rMomHead"><span class="k-group-label">${mom} Momentum${drawn ? ", " + drawn + " from the pool" : " from this roll"}</span><span class="k-pips">${raw(
+      const left = mom + bm - spent,
+        m = momLeft(s.side, gLeft(spent));
+      h += html`<div class="rSec rMom"><div class="rMomHead"><span class="k-group-label">${mom} Momentum${drawn ? ", " + drawn + " from the pool" : " from this roll"}${bm ? ", and " + bm + " bonus to spend now" : ""}</span><span class="k-pips">${raw(
         '<span class="k-pip rSpent"></span>'.repeat(spent) + '<span class="k-pip" data-full></span>'.repeat(left)
       )}</span><span class="sub">${(spent ? spent + " spent. " : "") + m.text}</span><button type="button" class="lnk" data-r="spends">What can it buy?</button></div><div class="rSpends">${SPENDS.map(
         ([k, n, each, d, mx]) =>
@@ -1480,7 +1485,7 @@ onDlg("r", b => {
     const s = roll.setup,
       sp = roll.spend || {},
       spent = spendOf(sp),
-      m = momLeft(s.side, Math.max(0, (roll.mom || 0) - spent)),
+      m = momLeft(s.side, gLeft(spent)),
       c = rollWho(),
       name = c ? c.name : s.side === "gm" ? "The NPC" : "The crew";
     if (spent)
@@ -1537,10 +1542,24 @@ onDlg("r", b => {
     return;
   }
   if (a === "spends") {
-    closeDlg();
+    // the roll stays open: the list opens over it
     openDetail(cur() && state.chars.some(c => c.sceneId === cur().id && c.acted) ? "combat-momentum" : "momentum-spends");
   }
 });
+// leaving a roll with Momentum that Done would save: the first Close says so, the second lets it go (as on the phones)
+function rollLeave() {
+  if (!$("#dlg").open || !$("#rResult") || !roll || roll.bankDone || roll.leftWarned || !$("#rDone") || $("#rDone").hidden) return true;
+  const m = momLeft(roll.setup && roll.setup.side, gLeft(spendOf(roll.spend || {})));
+  if (!m.put) return true;
+  roll.leftWarned = true;
+  const n = $("#rNote");
+  if (n) {
+    n.className = "alert";
+    n.textContent = m.put + " Momentum isn't saved yet. Press Done to keep it, or Close again to let it go.";
+    n.scrollIntoView({block: "nearest"});
+  }
+  return !n;
+}
 $("#rollBtn").onclick = () => openRoll(null);
 onDlg("pk", pickTap);
 onDlg("nudge", nudgeTap);

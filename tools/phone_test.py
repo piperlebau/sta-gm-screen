@@ -343,6 +343,7 @@ async def incoming(b):
         check("the counter takes you to the first item that needs you", focused == "go", focused)
         await tap_in(gm, '[data-ph="go"]')
         check("Resolve hit opens the hit dialog", await gm.evaluate("document.querySelector('#dlg').open") and await gm.input_value("#hSev") == "3"); await gm.click("#dlgCancel")
+        check("closing that window keeps the hit to resolve", await gm.evaluate("state.pendingHits.length") == 1)
         check("no page errors (D1)", not errs, errs[:2])
 
 async def phone(b):
@@ -414,7 +415,7 @@ async def engine(b):
         # E8 Momentum left unsaved: Close warns once, then closes
         await ph.select_option("#rMode", "manual"); await ph.fill("#rDice", "1 2"); await ph.click("#rGo"); await settle(300)
         await ph.click("#dlgCancel")
-        check("E8 closing with Momentum unsaved warns first", await ph.evaluate("document.querySelector('#dlg').open") and "isn't saved yet" in await ph.inner_text("#rResult"))
+        check("E8 closing with Momentum unsaved warns first", await ph.evaluate("document.querySelector('#dlg').open") and "isn't saved yet" in await ph.inner_text("#pWarn"))
         # E8 the re-roll value stays chosen while dice are picked
         await ph.click('[data-r="det"]'); await ph.select_option("#rVal", "Duty first"); await ph.click('[data-pick="0"]'); await ph.wait_for_timeout(100)
         check("E8 picking a die keeps the chosen value", await ph.input_value("#rVal") == "Duty first")
@@ -1063,6 +1064,34 @@ def parts():
     src = open(__file__).read()
     return [(n, globals()[n]) for n in re.findall(r"^async def ([A-Za-z0-9_]+)\(b\):", src, re.M)]
 
+async def review1231(b):
+    """2026-12-31, what the player reviewer found: a hit that isn't sent, a window that slides away, the pool after buying
+    dice, and a species ability's bonus Momentum"""
+    with Server(8872 + int(os.environ.get("PORT_OFFSET", "0"))) as srv:
+        gm, pl, errs = await gm_and_player(b, srv)
+        await gm.evaluate(NPC, ["Klingon Warrior", "kw"])
+        await gm.evaluate("""() => { const c = charById('pc1'), k = charById('kw'); c.species = 'Andorian'; c.traits = ['Andorian']; c.special = [{name: 'Intense', text: ''}]; c.attacks = [{name: 'Phaser type-2', type: 'Ranged', injury: 'Stun/Deadly', severity: 3, size: '1H', qualities: ''}];
+          k.hidden = false; k.sceneId = c.sceneId; state.momentum = 0; state.threat = 2; save(); renderRoster(); }"""); await settle(900)
+        await pl.click('[data-pa="attack"]'); await pl.select_option("#pT", "kw"); await pl.locator('#dlgBody .btn.pri').last.click(); await pl.wait_for_timeout(300)
+        await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "1 2"); await pl.click("#rGo"); await settle(500)
+        seen = await pl.evaluate("""() => { const b = document.querySelector('[data-r="hit"]').getBoundingClientRect(), d = document.querySelector('#dlg').getBoundingClientRect(); return [b.bottom <= d.bottom && b.top >= d.top, getComputedStyle(document.querySelector('.rBar')).display, document.querySelector('#rSent').textContent]; }""")
+        check("a hit to send: its button is in sight, New roll isn't, and the words say so", seen[0] and seen[1] == "none" and "Now send the hit" in seen[2], seen)
+        await pl.click("#dlgCancel"); check("Close says the hit isn't sent", "haven't sent the hit" in await pl.inner_text("#pWarn") and await pl.evaluate("document.querySelector('#dlg').open"))
+        await pl.click('[data-r="hit"]'); await settle(600); check("then it goes", await gm.evaluate("state.pendingHits.length") == 1)
+        pos = await pl.evaluate("""async () => { const d = document.querySelector('#dlg'), t = d.getBoundingClientRect().top; scrollTo(0, 400); await new Promise(r => setTimeout(r, 100)); return [getComputedStyle(d).position, Math.abs(d.getBoundingClientRect().top - t) < 2]; }""")
+        check("an open window stays put when the page moves", pos == ["fixed", True], pos)
+        await pl.evaluate("document.querySelector('#dlg').close()")
+        # two dice bought with Threat, and a success: 1 bonus Momentum for each, counted, spent first and never saved
+        await pl.click("#rollBtn"); await pl.click('[data-pickfor="rAttr"] [data-pk="control"]'); await pl.click('[data-pickfor="rDept"] [data-pk="security"]')
+        await pl.evaluate("() => { $('#rMore') && ($('#rMore').open = true); $('#rBuy').value = '2'; $('#rBuy').dispatchEvent(new Event('input', {bubbles: true})); }")
+        await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "2 3 20 19"); await pl.click("#rGo"); await settle(900)
+        t = await pl.inner_text("#rResult"); check("Intense: 2 bonus Momentum, to spend now", "1 MOMENTUM, AND 2 BONUS" in t.upper(), t[:700])
+        check("only the roll's own Momentum can be saved", (await pl.inner_text("#rDone")).strip().upper() == "DONE: 1 TO THE POOL", await pl.inner_text("#rDone"))
+        await pl.click('[data-r="sp"][data-k="trait"][data-d="1"]'); check("the bonus is spent first", (await pl.inner_text("#rDone")).strip().upper() == "DONE: 1 TO THE POOL", await pl.inner_text("#rDone"))
+        await pl.click("#rDone"); await settle(700); check("and the pool gets 1", await gm.evaluate("state.momentum") == 1, await gm.evaluate("state.momentum"))
+        await gm.evaluate("state.momentum = 0; save()"); await settle(600)
+        await gm.evaluate("applyAction({t: 'draw', charId: 'pc1', d: 1})"); check("an empty pool gives nothing", await gm.evaluate("state.momentum") == 0)
+        check("no page errors (review1231)", not errs, errs[:2])
 async def cast1228(b):
     """2026-12-28, the cast tracker (Core pp. 144 to 146): a player browses the supporting cast and asks to play one; the GM
     approves, which uses Crew Support; the player chooses the improvement of one who is back; then goes back to their own."""

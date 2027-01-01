@@ -420,7 +420,7 @@ function attackBox(ok, mom, fail) {
   if (!ok) return a.opposed && fail > 0 ? oppWinBox(a, T, fail) : "";
   const qs = pQuals(a),
     cost = hasQ(qs, "Intense") ? 1 : 2,
-    bonus = (a.st && a.st.mom) || 0, // a prone target hit in melee or at Close range: bonus Momentum, never saved (p. 288)
+    bonus = ((a.st && a.st.mom) || 0) + gBonus(), // a prone target hit in melee or at Close range: bonus Momentum, never saved (p. 288)
     avail = mom + bonus,
     maxAdd = Math.min(2, Math.floor(avail / cost)),
     others = hasQ(qs, "Area") ? fighters().filter(x => x.id !== T.id && x.id !== a.attackerId) : [],
@@ -429,7 +429,7 @@ function attackBox(ok, mom, fail) {
   const notes = [
     hasQ(qs, "Piercing") ? "Piercing: it ignores Protection" : "",
     a.charge === "Area" ? "1 less for the Area charge" : "",
-    bonus ? "the target is prone: " + bonus + " bonus Momentum to spend on this hit, never saved" : ""
+    bonus ? (gBonus() ? "talents" + (a.st && a.st.mom ? " and a prone target" : "") : "the target is prone") + ": " + bonus + " bonus Momentum to spend on this hit, never saved" : ""
   ].filter(Boolean);
   const areaBox = x => html`<label class="chk"><input class="kArea" type="checkbox" value="${x.id}"> ${x.name}</label>`;
   return html`<div class="atkBox atkHit kBox rSec">${notes.length ? html`<p class="sub">${notes.join("; ")}.</p>` : ""}
@@ -454,7 +454,7 @@ function attackSpend(a) {
   const spent = add * cost + area.length + (dis ? dis.cost : 0),
     meas = !!$("#kMeas") && $("#kMeas").checked && !!measuredOn(a);
   // bonus Momentum goes first and can't be saved, so only the roll's own Momentum is ever left over
-  const bonus = (a.st && a.st.mom) || 0;
+  const bonus = ((a.st && a.st.mom) || 0) + gBonus();
   return {T, add, area, dis, meas, spent, left: Math.min(roll.mom, roll.mom + bonus - spent)};
 }
 // Measured Strike (c24 p. 22): the attacker aimed this turn before attacking; the Severity drops by 2 for a complication
