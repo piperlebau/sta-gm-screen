@@ -911,11 +911,11 @@ function genPerson(o, ctx) {
     blurb:
       o.blurb ||
       (o.rank ? o.rank + ", " : "") +
-        role.label.toLowerCase() +
-        " of the " +
+        role.label +
+        ", " +
         o.aff +
-        (spName ? " (" + spName + ")" : "") +
-        ". Made with the NPC maker.",
+        (spName ? ", " + spName : "") +
+        ".",
     traits,
     values,
     focuses,
@@ -999,7 +999,7 @@ function genCreature(o, ctx) {
     homemade: true,
     generated: true,
     page: 0,
-    blurb: o.blurb || sz.label + " " + t.label.toLowerCase() + ". Made with the NPC maker using the Core creature rules (pp. 350 to 352).",
+    blurb: o.blurb || sz.label + " " + t.label.toLowerCase() + ".",
     traits: [...new Set(traits)],
     values,
     focuses:

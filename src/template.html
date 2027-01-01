@@ -904,11 +904,11 @@ body:not(.player) #dlg.docked #dlgBody::-webkit-scrollbar-track{background:var(-
 body:not(.player) #dlg.docked #dlgBody::-webkit-scrollbar-thumb{background:var(--k-frame);border-radius:5px}
 body:not(.player) #dlg.docked .trkBtns{flex:none;margin:var(--k-space-3) 0 0;padding-top:var(--k-space-3);border-top:2px solid var(--k-part,var(--k-frame));display:flex;flex-direction:row-reverse;justify-content:space-between;gap:var(--k-space-3)}
 body:not(.player) #dlg.docked .trkBtns:not(:has(.btn:not([hidden]))){display:none}
-body:not(.player) #dlg.docked #dlgBody .stJump{background:var(--k-ground)}body:not(.player) #dlg.docked #dlgBody .trkBtns:has(> .btn.pri){background:var(--k-ground);box-shadow:0 -10px 12px -6px var(--k-ground)}
+body:not(.player) #dlg.docked #dlgBody .stJump{background:var(--k-ground)}body:not(.player) #dlg.docked #dlgBody .atkBox .trkBtns:has(> .btn.pri){position:static;background:none;box-shadow:none;border:0}body:not(.player) #dlg.docked #dlgBody>.trkBtns:has(> .btn.pri){background:var(--k-ground);box-shadow:0 -10px 12px -6px var(--k-ground)}
 body:not(.player) #dlg.docked .rBar{background:var(--k-ground);border-top:2px solid var(--k-part,var(--k-frame));margin-top:var(--k-space-3);padding-top:var(--k-space-3)}
 body:not(.player) #dlg.docked .rBar .trkBtns{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:var(--k-space-3)}
 body:not(.player) #dlg.docked .rBar .trkBtns .pri{margin-left:auto}
-body:not(.player) #dlg.docked .trkBtns[hidden]{display:none!important}
+body:not(.player) #dlg.docked .trkBtns[hidden]{display:none!important}body:not(.player) #dlg.docked #dlgCancel{margin-right:auto}
 body:not(.player) #dlg.docked #dlgBody:focus{outline:none}
 
 /* A short dropdown shown as tiles (common.js tileSelects): the select stays for the code and the tests, out of sight */

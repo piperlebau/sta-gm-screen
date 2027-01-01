@@ -220,7 +220,7 @@ onDlg("qr", q => {
   $("#cAttr").value = r[1];
   $("#cDept").value = r[2];
   if (r[3]) $("#cDiff").value = r[3];
-  if (!$("#cWhat").value) $("#cWhat").placeholder = r[0];
+  if (!$("#cWhat").value || QUICK_ROLLS.some(x => x[0] === $("#cWhat").value)) $("#cWhat").value = r[0]; // the player sees what the roll is for
   document.querySelectorAll("#dlgBody [data-qr]").forEach(x => {
     x.classList.toggle("on", x === q);
     x.setAttribute("aria-pressed", x === q);

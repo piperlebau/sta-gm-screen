@@ -15,7 +15,8 @@
 //   department score 2, shipCrit: the same for the ship's die, one: one die is set to 1 before rolling, deadlyFree: a Deadly
 //   attack adds no Threat, atkThreat: Threat the attacker pays (a target's row), stress: Stress taken afterwards equal to the original Difficulty. on: ticked to start with (for
 //   talents that always apply when they fit). res: a reminder shown with the result only on a success ("ok") or a failure.
-//   re: a re-roll the talent allows (1 die, "any" number, or the whole "pool"): the phone offers it as a button after rolling.
+//   re: a re-roll the talent allows (1 die, "any" number, or the whole "pool"): offered by name after rolling. reT: the
+//   Threat it costs (the GM screen pays it; a phone leaves it to the GM).
 //   refund: an NPC gets back the Threat spent on bought dice if the task fails (a button with the result), colony: that
 //   many free dice (Colony X), freeAssist: the second assistant costs nothing.
 // More entry fields: holder "npc" (never for a player character), text (the sheet's text must match: a same-named rule
@@ -109,6 +110,7 @@ const TALENT_FX = [
   {n: "Right Tool for the Right Job", w: () => "Using an engineering tool you obtained with an Opportunity Cost", s: "Its trait is 1 Potency higher (usually Potency 2). In an extended task, whoever uses it has Impact 1 higher."},
   {n: "Repair Team Leader", t: c => c.dept === "engineering", w: c => (c.act === "patch" ? "" : "Damage Control"), s: "On a success: each 2 Momentum patches one more breach (mark it Patched on that breach).", res: "ok"},
   // Security (pp. 161 to 162)
+  {n: "Lead by Example", holder: "npc", t: c => !!c.atk, s: v => "You may " + v + " 2 Threat to assist another Klingon's next attack with Daring + Command.", res: "ok"},
   {n: "Fire at Will", t: c => !!c.atk || c.shipAtk, s: "Swift Action costs 1 Momentum instead of 2, if the second major action is also an Attack."},
   {n: "Ambush Tactics", t: c => !!c.atk, w: () => "The target is unaware of you, or has a trait or complication that is a weakness", s: "On a hit: Severity +2.", fx: {sev: 2}},
   {n: "Steady Hands", t: c => c.atk === "ranged", w: () => "You took the Aim minor action before this attack", s: "Severity +1, on top of what aiming does.", fx: {sev: 1}},
@@ -361,7 +363,7 @@ function talentMods(rows, st, base) {
     const f = r.e.fx;
     if (!f) {
       if (!r.w || r.e.res || r.e.re) m.after.push({on: r.e.res || "", text: r.label + ": " + (r.w ? r.w + ". " : "") + (r.s || r.e.s)});
-      if (r.e.re) m.re.push({name: r.label, n: r.e.re});
+      if (r.e.re) m.re.push({name: r.label, n: r.e.re, t: r.e.reT || 0});
       return;
     }
     const o = st[r.key] || {},
@@ -411,7 +413,7 @@ function talentMods(rows, st, base) {
 // the panel's markup: checkboxes for talents that change numbers, plain lines for reminders
 function talentPanel(rows, st) {
   if (!rows.length) return "";
-  return html`<div class="talBox"><p class="sub">Talents that may apply. Tick one to use it: the numbers update.</p>${rows.map(r => {
+  return html`<div class="talBox"><p class="sub">Talents that may apply.${rows.some(r => r.e.fx) ? " Tick one to use it: the numbers update." : ""}</p>${rows.map(r => {
     const f = r.e.fx,
       o = st[r.key] || {},
       lead = html`<b>${r.name}</b>${r.who ? html` <span class="talW">(${r.who})</span>` : ""} ${r.w ? html`<span class="talW">${r.w}:</span> ` : ""}${r.s || r.e.s}`;

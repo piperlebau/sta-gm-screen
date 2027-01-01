@@ -14,6 +14,8 @@ function rollSide() {
   const c = rollWho();
   return c ? (crewSide(c) ? "crew" : "gm") : $("#rWho").value === "other-gm" ? "gm" : "crew";
 }
+const rrTals = () => ((roll && roll.setup && roll.setup.tm && roll.setup.tm.re) || []).filter(x => !(roll.talUsed || []).includes(x.name));
+const rrTal = () => (/^tal\d+$/.test((roll && roll.rrWhy) || "") ? rrTals()[+roll.rrWhy.slice(3)] : null);
 function openRoll(c) {
   drawBack();
   roll = {applied: false, dice: [], assist: null, picked: [], tal: {}};
@@ -929,7 +931,9 @@ function rollShow() {
         pc ? ["det", "Determination", !(who.det > 0) ? who.name + " has none" : dvals.length ? who.name + " has " + who.det : "no value or Directive to draw on", !(who.det > 0) || !dvals.length] : null,
         nv ? ["value", "A value", nvCost(who) + " Threat", !npcSpend(who, nvCost(who), state.threat, !!who.ally).ok] : null,
         cochReroll(who, s) ? ["coch", "Cochrane Medal", "Second benefit, once a mission", false] : null,
-        ["talent", "A talent", "", false],
+        // the talents that allow a re-roll on this roll, by name, each once; then any other the app doesn't know about
+        ...rrTals().map((x, i) => ["tal" + i, x.name, (x.n === 1 ? "One die" : x.n === "pool" ? "The whole pool" : "Any dice") + (x.t ? ", " + x.t + " Threat" : ""), !!x.t && !npcSpend(who, x.t, state.threat, !!who.ally).ok]),
+        ["talent", rrTals().length ? "Another talent" : "A talent", "", false],
         ["aim", "Aim", "", false]
       ].filter(Boolean);
     h += html`<div class="rSec"><p class="k-group-label">Pick the dice to re-roll${roll.dice.some((_, i) => rrGone(roll, i)) ? ": each die once" : ""}</p><p class="k-group-label">Re-rolled because of</p><div class="k-choice" style="--k-cols:${why.length}">${why.map(
@@ -1282,6 +1286,8 @@ onDlg("r", b => {
   if (a === "rrwhy") {
     roll.rrWhy = roll.rrWhy === b.dataset.v ? null : b.dataset.v;
     roll.rrVal = null;
+    const T = rrTal();
+    if (T && T.n === "pool") roll.picked = roll.dice.map((_, i) => i).filter(i => !rrGone(roll, i)); // the whole pool goes
     rollShow();
     return rollInput();
   }
@@ -1331,6 +1337,14 @@ onDlg("r", b => {
       if (!pay.ok) return;
       const pn = npcPay(c, pay); // Interlink Node, Nalok's rule, The Will of the Prophets (roster.js)
       addLog(c.name + " uses a value (" + cost + " Threat) to re-roll " + dn + (cost < NPC_VALUE ? " (More Latinum Than You Can Imagine, A&A p. 75)." : " (Core p. 346).") + pn, cur().id);
+    } else if (rrTal()) {
+      const T = rrTal(),
+        pay = T.t ? npcSpend(c, T.t, state.threat, !!c.ally) : null;
+      if (pay && !pay.ok) return;
+      if (T.n === 1 && n > 1) return void ($("#rNote").textContent = T.name + " re-rolls one die.");
+      const pn = pay ? npcPay(c, pay) : "";
+      roll.talUsed = (roll.talUsed || []).concat(T.name);
+      addLog((c ? c.name : "The roller") + " re-rolls " + dn + ": " + T.name + (T.t ? " (" + T.t + " Threat)" : "") + "." + pn, cur().id);
     } else if (roll.rrWhy === "talent" || roll.rrWhy === "aim") addLog((c ? c.name : "The roller") + " re-rolls " + dn + (roll.rrWhy === "aim" ? " (Aim)." : " (a talent)."), cur().id);
     roll.picked.forEach(i => (roll.dice[i] = typed ? +roll.rrTyped[i] : d20()));
     rrMark(roll, roll.picked);
@@ -1553,6 +1567,9 @@ function rollLeave() {
   }
   return !n;
 }
-$("#rollBtn").onclick = () => openRoll(null);
+$("#rollBtn").onclick = () => {
+  const c = charById(boardView() === "scene" ? focusId : openCard);
+  openRoll(c && c.sceneId === cur().id && !c.defeated && !isShip(c) ? c : null);
+};
 onDlg("pk", pickTap);
 onDlg("nudge", nudgeTap);

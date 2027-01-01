@@ -139,6 +139,13 @@ function paintDiceBoxes(wrap, n, slots) {
     gap = slots.find(([k]) => !(val(k) >= 1 && val(k) <= 20));
   return {lead: Math.max(0, n - got), as: gap ? gap[1] : "", names: slots.map(x => x[1])};
 }
+// a window has one row of buttons at its foot: Close at the left, the main action at the right. The window's own last row
+// with a main button takes Close in; otherwise Close keeps its own row
+function footBar(body) {
+  const rows = [...body.querySelectorAll(".trkBtns")],
+    last = rows.pop();
+  return last && last.parentNode === body && last.querySelector(":scope > .btn.pri") && !rows.some(x => x.parentNode === body) ? last : null;
+}
 const TILE_MAX = 6;
 function tileName(text) {
   // "Title: what it does" reads as a title and a small line, not a sentence in capitals
@@ -202,7 +209,7 @@ function tileSelects(root) {
       const shown = opts.filter(o => !o.disabled);
       // pills with a number block need the room: four or more go two to a line (a long weapon name was clipped, 12-11)
       const numd = shown.some(o => o.dataset.num != null && o.dataset.num !== "");
-      box.style.setProperty("--k-cols", +s.dataset.tileCols || (shown.length <= 3 ? shown.length : numd ? 2 : shown.length === 4 || shown.length > 6 ? 4 : 3));
+      box.style.setProperty("--k-cols", document.body.classList.contains("player") && (shown.length > 3 || (shown.length === 3 && shown.some(o => o.text.trim().length > 12))) ? 2 : +s.dataset.tileCols || (shown.length <= 3 ? shown.length : numd ? 2 : shown.length === 4 || shown.length > 6 ? 4 : 3));
       box.innerHTML = shown
         .map(o => {
           // data-detail gives the tile's second line while the option's own text stays the plain name (dropdowns, tests)

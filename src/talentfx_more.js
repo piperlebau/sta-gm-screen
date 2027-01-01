@@ -15,7 +15,7 @@ const TALENT_FX_MORE = [
   {n: "Regimented Mind", w: () => "One later task tied to what you learned by spending Momentum on Obtain Information this scene", s: "1 Difficulty lower.", fx: {diff: -1, floor: 0}},
   {n: "Cultural Flexibility", re: 1, w: () => "Learning about an unfamiliar culture, or behaving well toward its people", s: "Re-roll one d20."},
   {n: "Parent Figure", w: () => "Two or more other characters are involved", s: "Ignore the first complication on the task."},
-  {n: "Greed Is Eternal", w: () => "You stand to gain personally from a negotiation", s: v => "You may " + v + " 1 Threat to re-roll the whole pool."},
+  {n: "Greed Is Eternal", re: "pool", reT: 1, w: () => "You stand to gain personally from a negotiation", s: v => "You may " + v + " 1 Threat to re-roll the whole pool."},
   {n: "Killer's Instinct", t: c => !!c.atk && c.deadly, s: "Your Deadly attack adds no Threat.", fx: {deadlyFree: 1}, on: 1},
   // Deadly attacks without the Threat (Core p. 290 sets the cost; rules.js deadlyFreeBy names them for the attack dialog).
   // A talent may have two rows, told apart by t: only one fits a given roll.

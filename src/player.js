@@ -628,7 +628,15 @@ function openDlg(title, body, part) {
   ["task", "combat", "ship", "social"].forEach(p => d.classList.toggle("k-part-" + p, p === (part || "task")));
   $("#dlgBody").oninput = null;
   $("#dlgTitle").textContent = title;
+  const foot = $("#dlgForm > .trkBtns");
+  foot.hidden = false;
+  if ($("#dlgCancel").parentNode !== foot) foot.prepend($("#dlgCancel")); // lent to the last window's own row
   $("#dlgBody").innerHTML = body;
+  const bar = $("#dlgBody .rBar .trkBtns") || footBar($("#dlgBody"));
+  if (bar) {
+    foot.hidden = true;
+    bar.append($("#dlgCancel"));
+  }
   $("#dlgOk").hidden = true;
   $("#dlgCancel").textContent = "Close";
   watchTiles($("#dlgBody"));
@@ -1246,7 +1254,7 @@ function showResult() {
     h += html`<p><button type="button" class="lnk" data-r="det">Spend Determination to re-roll some dice${detCredit ? " (already paid)" : ""}
       </button></p>`;
   // talents that allow a re-roll: one button each, used once per roll (talentfx.js re)
-  const tre = (s.tm && s.tm.re) || [];
+  const tre = ((s.tm && s.tm.re) || []).filter(r => !r.t);
   if (!roll.rerolling && rrLeft(roll) && tre.some(r => !(roll.talUsed || []).includes(r.name)))
     h += html`<div class="cardBtns">${tre.map((r, i) =>
       (roll.talUsed || []).includes(r.name)
@@ -1616,7 +1624,7 @@ onDlg("r", async b => {
   }
   // a talent's re-roll (talentfx.js re): no Determination; the whole pool goes at once, otherwise the player picks
   if (a === "talre") {
-    const r = (roll.s.tm.re || [])[+b.dataset.i];
+    const r = (roll.s.tm.re || []).filter(x => !x.t)[+b.dataset.i];
     if (!r || (roll.talUsed || []).includes(r.name)) return;
     roll.reTal = r;
     roll.picked = r.n === "pool" ? roll.dice.map((_, i) => i).filter(i => !rrGone(roll, i)) : [];

@@ -374,7 +374,7 @@ function openDlg(title, body, okLabel, onOk, onInput) {
   tileSelects($("#dlgBody"));
   // a dialog with its own bar of buttons (the roll, the attack) uses that bar as the panel's foot, with Cancel in it
   // a dialog with its own bar (the roll, the attack: class k-foot) uses that bar as the panel's foot, and the Close button moves into it
-  const bar = docked() && !onOk && $("#dlgBody .trkBtns.k-foot");
+  const bar = docked() && !onOk && ($("#dlgBody .trkBtns.k-foot") || footBar($("#dlgBody")));
   if (bar) {
     foot.hidden = true;
     bar.append($("#dlgCancel"));

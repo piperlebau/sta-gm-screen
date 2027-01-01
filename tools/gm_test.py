@@ -4190,6 +4190,15 @@ async def review1231(b):
     v = await pg.evaluate("(() => { socialDlg(charById('kw')); return $('#dlgBody').textContent; })()"); await pg.evaluate("closeDlg()")
     # the offer to keep the initiative goes when the other side has fallen
     v = await pg.evaluate("""() => { cur().init = {side: 'crew', by: 'Okafor', id: 'pc2'}; ['kw', 'wb'].forEach(i => (charById(i).defeated = true)); renderInit(); return [cur().init, $('#initRow').hidden || !/Next turn/.test($('#initBar').textContent)]; }"""); check("everyone on the other side is down: no turn goes to them", v == [None, True], v)
+    # a talent's re-roll by name: Greed Is Eternal takes the whole pool and 1 Threat; the Roll button starts on the open card
+    await pg.evaluate("""() => { closeDlg(); const k = charById('kw'); k.defeated = false; k.special = [{name: 'Greed Is Eternal', text: ''}]; k.personalThreat = 0; state.threat = 3; save(); renderRoster(); focusOn('kw'); }""")
+    await pg.click("#rollBtn"); check("Roll starts on the character whose card is open", await pg.input_value("#rWho") == "kw", await pg.input_value("#rWho"))
+    await pg.evaluate("$('#rAttr').value = 'presence'; $('#rDept').value = 'command'; rollInput()")
+    await pg.select_option("#rMode", "manual"); await pg.fill("#rDice", "18 19"); await pg.click("#rGo"); await pg.wait_for_timeout(100); await pg.click('[data-r="rrmode"]')
+    t = await pg.inner_text('[data-r="rrwhy"][data-v="tal0"]'); check("the re-roll names the talent and its cost", "greed is eternal" in t.lower() and "1 threat" in t.lower(), t)
+    await pg.click('[data-r="rrwhy"][data-v="tal0"]'); th = await pg.evaluate("state.threat")
+    for i in (0, 1): await pg.fill('[data-rrv="%d"]' % i, "2"); await pg.dispatch_event('[data-rrv="%d"]' % i, "input")
+    await pg.click('[data-r="reroll"]:visible'); v = await pg.evaluate("[state.threat, roll.dice.join(), (roll.talUsed || []).join()]"); check("it re-rolls the whole pool for 1 Threat, once", v == [th - 1, "2,2", "Greed Is Eternal"], v)
     check("no page errors (review1231)", not errs, errs[:3])
 
 

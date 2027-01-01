@@ -78,8 +78,14 @@ body.player label.chk{min-height:44px;display:flex;align-items:center;gap:10px}
 body.player select,body.player input:not([type=checkbox]):not([type=radio]):not([type=hidden]),body.player textarea{min-height:44px;box-sizing:border-box}
 body.player .pickB{min-height:44px}
 body.player #dlg .trkBtns{flex-wrap:wrap}
+body.player #dlg .trkBtns[hidden]{display:none!important}
 /* the main button stays in sight in long dialogs (Edit my character) */
-body.player #dlgBody .trkBtns:has(> .btn.pri){position:sticky;bottom:0;z-index:2;margin-top:10px;padding:8px 0 4px;background:var(--k-dialog);box-shadow:0 -10px 12px -6px var(--k-dialog)}
+body.player #dlgBody>.trkBtns:has(> .btn.pri){position:sticky;bottom:0;z-index:2;margin-top:10px;padding:8px 0 4px;background:#000;box-shadow:0 -10px 12px -6px #000}
+/* one row at the foot: Close at the left, the main button at the right */
+body.player #dlgBody .trkBtns:has(> #dlgCancel){display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:8px}
+body.player #dlgBody .trkBtns>#dlgCancel{margin-right:auto}
+body.player #dlgBody .rBar{background:#000;border-top:2px solid var(--k-part,var(--k-frame))}
+body.player #dlgBody .atkBox .trkBtns{position:static;background:none;box-shadow:none}
 body.player #dlg .btn{white-space:normal;padding-top:6px;padding-bottom:6px}
 body.player #pNoteBar[hidden]{display:none}
 body.player #pWaitBox .btn{width:100%;margin:0 0 8px}
@@ -179,9 +185,9 @@ body.player .pGear{margin:6px 0;border-bottom:1px solid var(--line)}body.player 
 
 /* an open window stays put: the page behind doesn't scroll, and a scroll past the window's end goes nowhere (review 12-31) */
 html:has(body.player #dlg[open]){overflow:hidden}
-body.player #dlgBody{overscroll-behavior:contain}
+body.player #dlgBody{overscroll-behavior:contain;max-height:calc(100dvh - 120px)}
 /* a hit that hasn't gone to the GM: its button is the only main one */
-body.player #dlgBody.hitDue .rBar{display:none}
+body.player #dlgBody.hitDue .rBar .btn:not(#dlgCancel),body.player #dlgBody.hitDue .rReadBox{display:none}
 #pWarn{margin:8px 0 0}
 
 /* Player Reference, My character: its form, drawn like the windows' fields */

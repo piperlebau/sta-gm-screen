@@ -50,7 +50,7 @@
    ]
   },
   "opposed-tasks": {
-   "base": "4b0fdd4067",
+   "base": "78f9a49a1c",
    "summary": "When one character acts against another, the defender rolls first. Their successes become the attacker's Difficulty.",
    "explain": "Use this when someone resists what you do, or when you resist them: dodging a blow, or sneaking past a guard. The one resisting is reactive. The one acting is active.",
    "details": [
@@ -397,7 +397,7 @@
    ]
   },
   "falling": {
-   "base": "6227e139e1",
+   "base": "53df638700",
    "summary": "A fall can cause an Injury, slow you down, separate you from the group, or give you a complication.",
    "explain": "The GM decides what happens. You might have to climb back, need a task to rejoin the others, or take a complication such as a twisted ankle, which you can avoid with Stress. If a fall does Injure you, it is usually Deadly, with a severity of half the meters you fell, and you can avoid it like any other Injury. A truly dangerous drop can cause one you can't avoid.",
    "details": null
@@ -451,7 +451,7 @@
    "example": "You fire a phaser on stun at a Klingon in the open: Control + Security, Difficulty 2. Two successes hit. The Klingon is a Minor NPC, so they are knocked out and can't avoid it."
   },
   "injuries": {
-   "base": "e366ddb447",
+   "base": "1481a50cea",
    "summary": "An Injury you don't avoid takes you out of the scene.",
    "explain": "An Injury is a trait named after what caused it. Its severity, normally 1 to 5, is how much Stress it costs to avoid and how hard it is to treat. If you take one, you are Defeated: you fall prone and can take no actions for the rest of the scene unless someone revives you.",
    "details": [
@@ -564,7 +564,7 @@
    ]
   },
   "ship-locations": {
-   "base": "ee28211156",
+   "base": "88b3adeb1f",
    "explain": "At the proper station, its specialist tasks are easier. You can work from somewhere else, but it is harder.",
    "cells": [
     [
@@ -825,7 +825,7 @@
    "summary": "A ship weapon has a type, a range, a damage rating and qualities."
   },
   "obtaining-gear": {
-   "base": "e3eb081f6a",
+   "base": "3376ccb75b",
    "summary": "You always have your standard issue gear. Anything else costs Momentum if time matters, and weapons may add Threat.",
    "explain": "Most items are traits: a tricorder lets you scan for things you couldn't detect without one, or makes a related task 1 easier.\nIf the mission can't work without an item, such as an environment suit, the GM gives it to you. It costs no Opportunity, but any Escalation still applies.\nWith no time pressure, extra gear costs no Momentum. If time matters, each item has an Opportunity cost, paid in Momentum. It is an Immediate spend, so you can add Threat instead. Aggressive items also have an Escalation cost, which adds Threat even when time doesn't matter.",
    "details": [
@@ -840,7 +840,7 @@
    "explain": "On top of standard issue and what you wear, you can carry two items, or one large item or two-handed weapon, and wear one suit. Each item past that gives you an Overburdened trait.\nA team is about six people from one department, such as a Science Team. It works like equipment: a trait that makes tasks easier or possible. It costs Opportunity 1. A security team also costs Escalation 1. A supporting character is different: one person with their own statistics."
   },
   "weapon-stats": {
-   "base": "68a7897a42",
+   "base": "e25fddc561",
    "summary": "A weapon's line gives its type, Injury type, severity, size and qualities.",
    "explain": "For example: 'Disruptor Pistol: Ranged, Deadly 4, Size 1H, Intense'. Ranged is the attack type. Deadly is the kind of Injury; if a weapon lists both Stun and Deadly, you choose. The number is the severity: what it costs in Stress to avoid, and how hard the wound is to treat. 1H or 2H is one- or two-handed. The words after that are qualities, explained below.",
    "details": [
@@ -848,7 +848,7 @@
    ]
   },
   "weapons-table": {
-   "base": "11c62cf2ac",
+   "base": "dec90bcd0f",
    "explain": "Pay the Opportunity cost when you fetch a weapon under time pressure. The Escalation cost always applies. 'Not available' weapons aren't Starfleet issue: you get one only if the GM allows it, usually through a task (p. 239).",
    "details": [
     "Improvised weapons: the GM can ask you to create a trait first, to build the weapon or set up the trap. Then the GM sets its statistics. Severity is typically 2, more if two-handed or especially destructive, and they are always Cumbersome.",
@@ -856,7 +856,7 @@
    ]
   },
   "armour": {
-   "base": "eda0ee6825",
+   "base": "5d45136067",
    "summary": "Armor gives Protection, which lowers the severity of Injuries you take. You can wear only one kind.",
    "explain": "Subtract your Protection from an incoming Injury's severity, to a minimum of 1. The Injury then costs less Stress to avoid.",
    "details": [
@@ -888,10 +888,10 @@
    "explain": "Laying a minefield: Control + Conn, Difficulty 0, assisted by Computers + Security. It can't be done during combat. The successes earn no Momentum: they set the Difficulty for any ship that enters. Setting mines adds 2 Threat.\nAvoiding them: the helm rolls Control + Conn, assisted by Sensors + Security, when the ship moves within Close range, and again at the end of each round it stays there.\nIf that fails, a mine goes off. It deals its damage, +1 for every 2 successes short, and the Difficulty drops by 1. At 0 the field is gone. Routine scans usually show a minefield."
   },
   "stations": {
-   "base": "051a5772dc"
+   "base": "0f1f84b507"
   },
   "reactor-breach": {
-   "base": "7e9d5782e5"
+   "base": "6c7b049cad"
   }
  },
  "guides": {

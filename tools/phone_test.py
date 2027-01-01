@@ -1074,7 +1074,7 @@ async def review1231(b):
           k.hidden = false; k.sceneId = c.sceneId; state.momentum = 0; state.threat = 2; save(); renderRoster(); }"""); await settle(900)
         await pl.click('[data-pa="attack"]'); await pl.select_option("#pT", "kw"); await pl.locator('#dlgBody .btn.pri').last.click(); await pl.wait_for_timeout(300)
         await pl.select_option("#rMode", "manual"); await pl.fill("#rDice", "1 2"); await pl.click("#rGo"); await settle(500)
-        seen = await pl.evaluate("""() => { const b = document.querySelector('[data-r="hit"]').getBoundingClientRect(), d = document.querySelector('#dlg').getBoundingClientRect(); return [b.bottom <= d.bottom && b.top >= d.top, getComputedStyle(document.querySelector('.rBar')).display, document.querySelector('#rSent').textContent]; }""")
+        seen = await pl.evaluate("""() => { const b = document.querySelector('[data-r="hit"]').getBoundingClientRect(), d = document.querySelector('.rBar').getBoundingClientRect(); return [b.bottom <= d.top && b.top >= 0, getComputedStyle(document.querySelector('.rBar [data-r]:not([hidden])') || document.querySelector('[data-r=new]')).display, document.querySelector('#rSent').textContent]; }""")
         check("a hit to send: its button is in sight, New roll isn't, and the words say so", seen[0] and seen[1] == "none" and "Now send the hit" in seen[2], seen)
         await pl.click("#dlgCancel"); check("Close says the hit isn't sent", "haven't sent the hit" in await pl.inner_text("#pWarn") and await pl.evaluate("document.querySelector('#dlg').open"))
         await pl.click('[data-r="hit"]'); await settle(600); check("then it goes", await gm.evaluate("state.pendingHits.length") == 1)
